@@ -10,6 +10,7 @@ import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { createApi, takeSessionFromHash } from "./game/api";
+import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
 import { SAVE_KEY, createStore } from "./game/store";
@@ -17,6 +18,7 @@ import { initialLang, saveLang } from "./game/text";
 import type { Lang } from "./game/text";
 import { deviceKind, installMode, rememberSource, sourceOf } from "./game/visit";
 import type { Installer } from "./game/visit";
+import { SessionLostSheet } from "./ui/SessionLostSheet";
 import { SpeedBadge } from "./ui/SpeedBadge";
 
 // D'où vient le joueur : on le lit avant de nettoyer l'adresse, et on ne retient que la première fois.
@@ -96,6 +98,21 @@ if (SERVER !== null && window.location.hash !== "") {
   window.history.replaceState(null, "", window.location.pathname);
 }
 
+/**
+ * Ce qui relie les onglets ouverts sur l'appareil : un verrou pour ne renouveler la session
+ * qu'un onglet à la fois (quand le navigateur en a un), et l'écoute du stockage partagé.
+ */
+function tabLinks(): Pick<ApiDeps, "locks" | "watch"> {
+  const locks = (navigator as { locks?: LockManager }).locks;
+  const watch = (listener: (key: string | null) => void): void => {
+    window.addEventListener("storage", (event) => {
+      listener(event.key);
+    });
+  };
+  if (locks === undefined) return { watch };
+  return { watch, locks: { request: (name, run) => locks.request(name, () => run()) } };
+}
+
 const api =
   SERVER === null || trial
     ? null
@@ -103,6 +120,7 @@ const api =
         ...SERVER,
         fetch: (input, init) => window.fetch(input, init),
         storage: window.localStorage,
+        ...tabLinks(),
         visitInfo: () => ({
           lang: initialLang(window.localStorage, navigator.languages),
           device: deviceKind(
@@ -132,6 +150,19 @@ function Root() {
   return (
     <>
       {speed !== 1 && <SpeedBadge speed={speed} lang={lang} />}
+      {api !== null && (
+        <SessionLostSheet
+          session={api.session}
+          account={api.account}
+          lang={lang}
+          onStartOver={() => {
+            // Le choix du joueur : une nouvelle partie, l'ancienne n'est plus montrée ici.
+            api.session.startOver();
+            window.localStorage.removeItem(SAVE_KEY);
+            window.location.reload();
+          }}
+        />
+      )}
       <App
         store={store}
         account={api?.account ?? null}

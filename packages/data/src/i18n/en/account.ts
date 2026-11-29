@@ -15,6 +15,15 @@ export const enAccount = {
   "account.invalid": "This address does not look right.",
   "account.tooMany": "Too many requests. Try again in a few minutes.",
   "account.failed": "Could not send right now. Try again later.",
+  "session.lost.title": "Your game no longer opens here",
+  "session.lost.text":
+    "This device lost track of your game. If it is linked to an email, get the link that opens it again.",
+  "session.lost.failed": "Could not send. Give the email linked to your game, or try again later.",
+  "session.lost.new": "Start a new game",
+  "session.lost.confirm":
+    "The previous game will only come back on this device through its email, if it has one.",
+  "session.lost.yes": "Yes, start",
+  "session.lost.no": "No, go back",
 
   "menu.feedback": "Give my opinion",
   "menu.install": "Install the game",

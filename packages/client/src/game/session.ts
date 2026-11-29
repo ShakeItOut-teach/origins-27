@@ -55,62 +55,165 @@ export function takeSessionFromHash(hash: string, storage: SessionStorage): bool
   return true;
 }
 
+/** Un verrou partagé par les onglets de l'appareil (`navigator.locks`) : un seul à la fois. */
+export interface SessionLocks {
+  readonly request: <T>(name: string, run: () => Promise<T>) => Promise<T>;
+}
+
+/** Prévient quand un autre onglet change le stockage de l'appareil (événement `storage`). */
+export type StorageWatch = (listener: (key: string | null) => void) => unknown;
+
+/** La session existait, mais le serveur n'en veut plus : le joueur doit choisir quoi faire. */
+export class SessionLostError extends Error {
+  constructor() {
+    super("session perdue");
+    this.name = "SessionLostError";
+  }
+}
+
+export interface SessionStatus {
+  /** Vrai quand la session de l'appareil a été refusée et qu'aucun onglet n'en a de neuve. */
+  readonly lost: () => boolean;
+  readonly subscribe: (listener: () => void) => () => void;
+  /** Le joueur choisit une nouvelle partie : l'appareil oublie la session refusée. */
+  readonly startOver: () => void;
+}
+
 export interface SessionKeeper {
-  /** La session connue, ou `null` s'il n'y en a pas encore. */
+  /** La session rangée sur l'appareil, relue à chaque fois, ou `null` s'il n'y en a pas. */
   readonly current: () => Session | null;
   /** Ouvre ou renouvelle la session ; deux demandes en même temps n'en font qu'une. */
   readonly renew: () => Promise<Session>;
   /** Le compte n'existe plus : l'appareil oublie sa session. */
   readonly forget: () => void;
+  readonly status: SessionStatus;
 }
 
-export function createSessionKeeper(storage: SessionStorage, post: Post): SessionKeeper {
-  let session = loadSession(storage, SESSION_KEY);
+export interface KeeperDeps {
+  readonly storage: SessionStorage;
+  readonly post: Post;
+  readonly locks?: SessionLocks | undefined;
+  readonly watch?: StorageWatch | undefined;
+}
 
-  /** Ouvre ou renouvelle la session. Un compte anonyme est créé seulement s'il n'y en a aucun. */
-  const openSession = async (): Promise<Session> => {
-    if (session !== null) {
-      const renewed = await post(
-        "/auth/v1/token?grant_type=refresh_token",
-        { refresh_token: session.refresh },
-        null,
-      );
-      if (renewed.ok) {
-        const next = readSession(await renewed.json());
-        if (next !== null) return next;
-      } else if (renewed.status !== 400 && renewed.status !== 401) {
-        // Panne ou trop d'appels : on réessaiera. Surtout ne pas créer un nouveau compte,
-        // le joueur perdrait sa partie.
-        throw new Error("serveur indisponible");
-      }
-    }
-    const created = await post("/auth/v1/signup", {}, null);
-    const next = created.ok ? readSession(await created.json()) : null;
-    if (next === null) throw new Error("connexion impossible");
-    return next;
+const LOCK_NAME = "o27.session";
+const REFRESH_PATH = "/auth/v1/token?grant_type=refresh_token";
+
+/** Ce qu'un onglet sait de la session. */
+interface Tab {
+  readonly deps: KeeperDeps;
+  /** La dernière session vue par cet onglet : elle dit si une session existait. */
+  session: Session | null;
+  /** Le jeton de renouvellement refusé par le serveur, tant qu'aucun autre ne l'a remplacé. */
+  lostRefresh: string | null;
+  readonly listeners: Set<() => void>;
+}
+
+function setLost(tab: Tab, refresh: string | null): void {
+  if (tab.lostRefresh === refresh) return;
+  tab.lostRefresh = refresh;
+  for (const listener of tab.listeners) listener();
+}
+
+/** Relit la session sur l'appareil ; une session neuve rangée par un autre onglet lève la perte. */
+function reread(tab: Tab): Session | null {
+  const stored = loadSession(tab.deps.storage, SESSION_KEY);
+  if (stored === null) return null;
+  tab.session = stored;
+  if (stored.refresh !== tab.lostRefresh) setLost(tab, null);
+  return stored;
+}
+
+function save(tab: Tab, next: Session): Session {
+  tab.session = next;
+  tab.deps.storage.setItem(SESSION_KEY, JSON.stringify(next));
+  return next;
+}
+
+function giveUp(tab: Tab, refresh: string): never {
+  setLost(tab, refresh);
+  throw new SessionLostError();
+}
+
+/** Toute première visite : un compte anonyme, gardé sur l'appareil. */
+async function signUp(tab: Tab): Promise<Session> {
+  const created = await tab.deps.post("/auth/v1/signup", {}, null);
+  const next = created.ok ? readSession(await created.json()) : null;
+  if (next === null) throw new Error("connexion impossible");
+  return save(tab, next);
+}
+
+async function refresh(tab: Tab, stale: Session): Promise<Session> {
+  const renewed = await tab.deps.post(REFRESH_PATH, { refresh_token: stale.refresh }, null);
+  if (renewed.ok) {
+    const next = readSession(await renewed.json());
+    if (next === null) throw new Error("réponse illisible");
+    return save(tab, next);
+  }
+  // Panne ou trop d'appels : on réessaiera, avec la même session.
+  if (renewed.status !== 400 && renewed.status !== 401) throw new Error("serveur indisponible");
+  // Refusé : un autre onglet a peut-être fait tourner ce jeton entre-temps.
+  const after = reread(tab);
+  if (after !== null && after.refresh !== stale.refresh) return after;
+  return giveUp(tab, stale.refresh);
+}
+
+/**
+ * Ouvre la session, à son tour. `known` est celle que l'onglet avait en main avant d'attendre :
+ * si l'appareil en a une autre, un autre onglet l'a déjà renouvelée et on la prend telle quelle.
+ * Un compte n'est créé que si aucune session n'a jamais existé.
+ */
+async function open(tab: Tab, known: Session | null): Promise<Session> {
+  const stored = reread(tab);
+  if (stored === null) return known === null ? signUp(tab) : giveUp(tab, known.refresh);
+  if (stored.refresh === tab.lostRefresh) return giveUp(tab, stored.refresh);
+  if (known === null || stored.refresh !== known.refresh) return stored;
+  return refresh(tab, stored);
+}
+
+function withLock<T>(locks: SessionLocks | undefined, run: () => Promise<T>): Promise<T> {
+  return locks === undefined ? run() : locks.request(LOCK_NAME, run);
+}
+
+function statusOf(tab: Tab, forget: () => void): SessionStatus {
+  return {
+    lost: () => tab.lostRefresh !== null,
+    subscribe(listener) {
+      tab.listeners.add(listener);
+      return () => tab.listeners.delete(listener);
+    },
+    startOver() {
+      forget();
+      setLost(tab, null);
+    },
   };
+}
+
+export function createSessionKeeper(deps: KeeperDeps): SessionKeeper {
+  const tab: Tab = {
+    deps,
+    session: loadSession(deps.storage, SESSION_KEY),
+    lostRefresh: null,
+    listeners: new Set(),
+  };
+  deps.watch?.((key) => {
+    if (key === null || key === SESSION_KEY) reread(tab);
+  });
 
   let opening: Promise<Session> | null = null;
   const renew = (): Promise<Session> => {
-    opening ??= openSession()
-      .then((next) => {
-        session = next;
-        storage.setItem(SESSION_KEY, JSON.stringify(next));
-        return next;
-      })
-      .finally(() => {
-        opening = null;
-      });
+    const known = tab.session;
+    opening ??= withLock(deps.locks, () => open(tab, known)).finally(() => {
+      opening = null;
+    });
     return opening;
   };
 
-  return {
-    current: () => session,
-    renew,
-    forget() {
-      session = null;
-      storage.setItem(SESSION_KEY, "");
-      storage.setItem(PREVIOUS_KEY, "");
-    },
+  const forget = (): void => {
+    tab.session = null;
+    deps.storage.setItem(SESSION_KEY, "");
+    deps.storage.setItem(PREVIOUS_KEY, "");
   };
+
+  return { current: () => reread(tab), renew, forget, status: statusOf(tab, forget) };
 }

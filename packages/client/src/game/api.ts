@@ -8,7 +8,7 @@ import type { Order, VisitInfo } from "@o27/data";
 import { createCommunity } from "./community";
 import type { Community } from "./community";
 import { PREVIOUS_KEY, createSessionKeeper, isRecord, loadSession, readSession } from "./session";
-import type { SessionStorage } from "./session";
+import type { Post, SessionLocks, SessionStatus, SessionStorage, StorageWatch } from "./session";
 import type { Remote } from "./store";
 
 export { takeSessionFromHash } from "./session";
@@ -22,6 +22,10 @@ export interface ApiDeps {
   readonly storage: SessionStorage;
   /** Ce que l'appareil dit de lui à chaque visite, pour la mesure d'audience. */
   readonly visitInfo?: () => VisitInfo;
+  /** Le verrou partagé des onglets, pour ne renouveler la session qu'un onglet à la fois. */
+  readonly locks?: SessionLocks;
+  /** Prévient quand un autre onglet change le stockage (une session neuve, par exemple). */
+  readonly watch?: StorageWatch;
 }
 
 /** Résultat d'une demande de lien : envoyé, adresse refusée, trop de demandes, ou panne. */
@@ -35,18 +39,30 @@ export interface Account {
    * cours ; si elle a déjà une partie, le lien ouvre cette partie-là sur cet appareil.
    */
   readonly linkEmail: (email: string, returnTo: string) => Promise<LinkResult>;
+  /** Session perdue : envoie le lien qui rouvre la partie liée à cette adresse, sans jeton. */
+  readonly recover: (email: string, returnTo: string) => Promise<LinkResult>;
 }
 
 export interface Api extends Remote {
   readonly account: Account;
   /** Avis, Muséum, statistiques, suppression du compte. */
   readonly community: Community;
+  /** La session perdue, pour que le joueur choisisse lui-même quoi faire. */
+  readonly session: SessionStatus;
 }
 
 function errorCode(payload: unknown): string {
   if (!isRecord(payload)) return "";
   const code = payload.error_code ?? payload.code;
   return typeof code === "string" ? code : "";
+}
+
+/** Envoie un lien qui ouvre sur cet appareil la partie déjà liée à cette adresse. */
+async function sendOpenLink(post: Post, email: string, returnTo: string): Promise<LinkResult> {
+  const back = `redirect_to=${encodeURIComponent(returnTo)}`;
+  const open = await post(`/auth/v1/otp?${back}`, { email, create_user: false }, null);
+  if (open.ok) return "sent";
+  return open.status === 429 ? "tooMany" : "failed";
 }
 
 export function createApi(deps: ApiDeps): Api {
@@ -69,7 +85,7 @@ export function createApi(deps: ApiDeps): Api {
   const post = (path: string, body: unknown, token: string | null): Promise<Response> =>
     request("POST", path, body, token);
 
-  const keeper = createSessionKeeper(deps.storage, post);
+  const keeper = createSessionKeeper({ ...deps, post });
   const renew = keeper.renew;
 
   /** Appelle la fonction du jeu ; si le jeton est périmé, le renouvelle et réessaie une fois. */
@@ -171,14 +187,13 @@ export function createApi(deps: ApiDeps): Api {
       if (code !== "email_exists") return "failed";
 
       // Cette adresse a déjà une partie : on envoie un lien pour l'ouvrir ici.
-      const open = await post(`/auth/v1/otp?${back}`, { email, create_user: false }, null);
-      if (open.ok) return "sent";
-      return open.status === 429 ? "tooMany" : "failed";
+      return sendOpenLink(post, email, returnTo);
     },
+    recover: (email, returnTo) => sendOpenLink(post, email, returnTo),
   };
 
   // Le compte n'existe plus : la prochaine visite en recevra un neuf.
   const community = createCommunity(call, keeper.forget);
 
-  return { fetchState, sendOrder, account, community };
+  return { fetchState, sendOrder, account, community, session: keeper.status };
 }
