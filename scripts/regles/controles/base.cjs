@@ -1,50 +1,37 @@
 // Contrôles de la base de données : règles d'accès (B-09), fonctions fermées (B-10),
 // migrations jamais retouchées (B-11).
 // On lit toutes les migrations dans l'ordre : ce qui compte est l'état final de la base.
-// Ce contrôle lit des instructions, pas le corps des fonctions : les noms de tables écrits en
-// entier dans un corps et le choix du rôle servi restent au gardien (docs/regles/backend.md).
+// Ce contrôle lit des instructions, pas le corps des fonctions : du SQL fabriqué à l'exécution,
+// les tables nommées dans un corps et le choix du rôle servi restent au gardien
+// (docs/regles/backend.md).
+const { entreParentheses, instructions, objets } = require("./sql.cjs");
 
 const ROLES_DES_JOUEURS = ["public", "anon", "authenticated"];
-
-/** Coupe du SQL en instructions, sans corps de fonction, ni commentaires, ni guillemets. */
-function instructions(texte) {
-  return texte
-    .replace(/\$([A-Za-z0-9_]*)\$[\s\S]*?\$\1\$/g, " $corps$ ")
-    .replace(/--[^\n]*/g, " ")
-    .replace(/\/\*[\s\S]*?\*\//g, " ")
-    .split(";")
-    .map((instruction) => instruction.replace(/"/g, "").replace(/\s+/g, " ").trim().toLowerCase())
-    .filter((instruction) => instruction !== "");
-}
-
-/** Les objets nommés dans un bout d'instruction : `public.a (int), b` → public.a, public.b. */
-function objets(texte) {
-  return texte
-    .replace(/\([^)]*\)/g, " ")
-    .split(",")
-    .map((nom) => /([a-z0-9_]+\.)?([a-z0-9_]+)\s*$/.exec(nom.trim()))
-    .filter((trouve) => trouve !== null)
-    .map(([, schema, nom]) => ({
-      nom: `${schema ?? "public."}${nom}`,
-      complet: schema !== undefined,
-    }));
-}
+const NOM = "([a-z0-9_.]+)";
+const ROUTINE = "(?:function|procedure|routine)";
 
 const rolesNommes = (texte) =>
   ROLES_DES_JOUEURS.filter((role) => new RegExp(`\\b${role}\\b`).test(texte));
+const schemaDe = (nom) => nom.split(".")[0];
 
-function nouvelEtat() {
-  return { tables: new Map(), routines: new Map(), ecarts: [] };
+function signaler(etat, chemin, { regle, nom, message }) {
+  etat.ecarts.push({ regle, fichier: chemin, detail: nom, message });
 }
 
 function nomIncomplet(etat, chemin, objet) {
   if (objet.complet) return;
-  etat.ecarts.push({
-    regle: "B-10/nom",
-    fichier: chemin,
-    detail: objet.nom,
-    message: `${objet.nom} est créé sans son schéma : écris « public.… » en entier`,
-  });
+  const message = `${objet.nom} est créé sans son schéma : écris « public.… » en entier`;
+  signaler(etat, chemin, { regle: "B-10/nom", nom: objet.nom, message });
+}
+
+/** Change le nom sous lequel un objet est suivi : `rename to`, `set schema`. */
+function deplacer(registre, ancien, suite) {
+  const objet = registre.get(ancien);
+  const renomme = /\brename to ([a-z0-9_]+)/.exec(suite)?.[1];
+  const schema = /\bset schema ([a-z0-9_]+)/.exec(suite)?.[1];
+  if (objet === undefined || (renomme === undefined && schema === undefined)) return;
+  registre.delete(ancien);
+  registre.set(`${schema ?? schemaDe(ancien)}.${renomme ?? ancien.split(".")[1]}`, objet);
 }
 
 function tableCreee(etat, chemin, [, noms]) {
@@ -53,45 +40,88 @@ function tableCreee(etat, chemin, [, noms]) {
   etat.tables.set(objet.nom, { chemin, protegee: false });
 }
 
-function accesRegle(etat, _chemin, [, noms, sens]) {
-  const table = etat.tables.get(objets(noms)[0].nom);
-  if (table) table.protegee = sens === "enable";
+/** Un `alter table` peut faire plusieurs choses : on lit chacune, la dernière l'emporte. */
+function tableChangee(etat, _chemin, [, noms, suite]) {
+  const nom = objets(noms)[0].nom;
+  const table = etat.tables.get(nom);
+  if (table === undefined) return;
+  const ouvre = suite.lastIndexOf("disable row level security");
+  const ferme = suite.lastIndexOf("enable row level security");
+  if (ouvre !== -1 || ferme !== -1) table.protegee = ferme > ouvre;
+  deplacer(etat.tables, nom, suite);
 }
+
+const VUE_SANS_REGLES =
+  "lirait les tables sans leurs règles d'accès : une vue se déclare « with (security_invoker = true) », une vue matérialisée demande un ADR";
+
+function vueCreee(etat, chemin, [, materialisee, noms], instruction) {
+  const [objet] = objets(noms);
+  nomIncomplet(etat, chemin, objet);
+  if (materialisee === undefined && /security_invoker\s*=\s*(?:true|on)/.test(instruction)) return;
+  const message = `la vue ${objet.nom} ${VUE_SANS_REGLES}`;
+  signaler(etat, chemin, { regle: "B-09/vue", nom: objet.nom, message });
+}
+
+const CHEMIN_VIDE = /set search_path\s*(?:=|to)\s*''(?!\s*,)/;
+const SECONDE_VERSION =
+  "existe déjà avec d'autres paramètres : une seconde version resterait ouverte. Retire l'ancienne (drop) ou choisis un autre nom";
 
 function routineCreee(etat, chemin, [, noms], instruction) {
   const [objet] = objets(noms);
   nomIncomplet(etat, chemin, objet);
   const avant = etat.routines.get(objet.nom);
+  const parametres = entreParentheses(instruction);
+  if (avant !== undefined && avant.parametres !== parametres) {
+    const message = `${objet.nom} ${SECONDE_VERSION}`;
+    signaler(etat, chemin, { regle: "B-10/nom", nom: objet.nom, message });
+  }
   etat.routines.set(objet.nom, {
     chemin,
+    parametres,
     privilegiee: instruction.includes("security definer"),
-    cheminVide: /set search_path\s*(?:=|to)\s*''/.test(instruction),
+    cheminVide: CHEMIN_VIDE.test(instruction),
     // `create or replace` garde les droits déjà réglés.
     retiree: new Set(avant?.retiree ?? []),
   });
 }
 
-function routineChangee(etat, _chemin, [, noms], instruction) {
-  const routine = etat.routines.get(objets(noms)[0].nom);
-  if (!routine) return;
-  if (instruction.includes("security definer")) routine.privilegiee = true;
-  if (instruction.includes("security invoker")) routine.privilegiee = false;
-  if (/set search_path\s*(?:=|to)\s*''/.test(instruction)) routine.cheminVide = true;
-  else if (/\bsearch_path\b/.test(instruction)) routine.cheminVide = false;
+function routineChangee(etat, _chemin, [, noms, suite]) {
+  const nom = objets(noms)[0].nom;
+  const routine = etat.routines.get(nom);
+  if (routine === undefined) return;
+  if (suite.includes("security definer")) routine.privilegiee = true;
+  if (suite.includes("security invoker")) routine.privilegiee = false;
+  if (CHEMIN_VIDE.test(suite)) routine.cheminVide = true;
+  else if (/\bsearch_path\b|\breset all\b/.test(suite)) routine.cheminVide = false;
+  deplacer(etat.routines, nom, suite);
 }
 
-function droitsRetires(etat, _chemin, [, noms, roles]) {
-  for (const objet of objets(noms)) {
-    const routine = etat.routines.get(objet.nom);
-    rolesNommes(roles).forEach((role) => routine?.retiree.add(role));
+/** Retire (`revoke`) ou rend (`grant`) le droit d'appel aux rôles des joueurs. */
+function reglerLesDroits(routines, sens, roles) {
+  for (const routine of routines) {
+    for (const role of rolesNommes(roles)) {
+      if (sens === "revoke") routine.retiree.add(role);
+      else routine.retiree.delete(role);
+    }
   }
 }
 
-function droitsDonnes(etat, _chemin, [, noms, roles]) {
-  for (const objet of objets(noms)) {
-    const routine = etat.routines.get(objet.nom);
-    rolesNommes(roles).forEach((role) => routine?.retiree.delete(role));
-  }
+function droitsDeQuelquesUnes(etat, _chemin, [, sens, noms, roles]) {
+  const visees = objets(noms).map((objet) => etat.routines.get(objet.nom));
+  reglerLesDroits(
+    visees.filter((routine) => routine !== undefined),
+    sens,
+    roles,
+  );
+}
+
+function droitsDeToutes(etat, _chemin, [, sens, schema, roles]) {
+  const visees = [...etat.routines].filter(([nom]) => schemaDe(nom) === schema);
+  reglerLesDroits(
+    visees.map(([, routine]) => routine),
+    sens,
+    roles,
+  );
 }
 
 const oublier =
@@ -100,23 +130,22 @@ const oublier =
     objets(noms).forEach((objet) => etat[registre].delete(objet.nom));
   };
 
-const ROUTINE = "(?:function|procedure|routine)";
+const RETIRE = "(?: cascade| restrict)?$";
+const DROITS = "^(revoke|grant) .+ on";
 /** Chaque forme d'instruction qui change l'accès, et ce qu'elle fait à l'état de la base. */
 const FORMES = [
-  [/^create (?:or replace )?(?:unlogged )?table (?:if not exists )?([a-z0-9_.]+)/, tableCreee],
+  [new RegExp(`^create (?:or replace )?(?:unlogged )?table (?:if not exists )?${NOM}`), tableCreee],
+  [new RegExp(`^alter table (?:if exists )?(?:only )?${NOM} (.+)$`), tableChangee],
+  [new RegExp(`^drop table (?:if exists )?(.+?)${RETIRE}`), oublier("tables")],
+  [new RegExp(`^create (?:or replace )?(materialized )?view (?:if not exists )?${NOM}`), vueCreee],
+  [new RegExp(`^create (?:or replace )?${ROUTINE} ${NOM}`), routineCreee],
+  [new RegExp(`^alter ${ROUTINE} ${NOM}(.*)$`), routineChangee],
+  [new RegExp(`^drop ${ROUTINE} (?:if exists )?(.+?)${RETIRE}`), oublier("routines")],
   [
-    /^alter table (?:if exists )?(?:only )?([a-z0-9_.]+) (enable|disable) row level security/,
-    accesRegle,
+    new RegExp(`${DROITS} all ${ROUTINE}s in schema ([a-z0-9_]+) (?:from|to) (.+)$`),
+    droitsDeToutes,
   ],
-  [/^drop table (?:if exists )?(.+?)(?: cascade| restrict)?$/, oublier("tables")],
-  [new RegExp(`^create (?:or replace )?${ROUTINE} ([a-z0-9_.]+)`), routineCreee],
-  [new RegExp(`^alter ${ROUTINE} ([a-z0-9_.]+)`), routineChangee],
-  [
-    new RegExp(`^drop ${ROUTINE} (?:if exists )?(.+?)(?: cascade| restrict)?$`),
-    oublier("routines"),
-  ],
-  [new RegExp(`^revoke .+ on ${ROUTINE} (.+) from (.+)$`), droitsRetires],
-  [new RegExp(`^grant .+ on ${ROUTINE} (.+) to (.+)$`), droitsDonnes],
+  [new RegExp(`${DROITS} ${ROUTINE} (.+) (?:from|to) (.+)$`), droitsDeQuelquesUnes],
 ];
 
 function lireInstruction(etat, chemin, instruction) {
@@ -159,7 +188,7 @@ function ecartsDesRoutines(routines) {
 
 /** B-09 : chaque table a ses règles d'accès. B-10 : des fonctions de base fermées. */
 function accesDeLaBase(migrations) {
-  const etat = nouvelEtat();
+  const etat = { tables: new Map(), routines: new Map(), ecarts: [] };
   const dansLOrdre = [...migrations].sort((a, b) => a.chemin.localeCompare(b.chemin));
   for (const { chemin, texte } of dansLOrdre) {
     instructions(texte).forEach((instruction) => {

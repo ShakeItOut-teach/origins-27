@@ -89,21 +89,24 @@ travail. La création de comptes est limitée par adresse. Au-delà : réponse �
 
 Chaque table a ses règles d'accès activées (RLS) dès sa création ; tous les droits sont retirés
 puis rendus un par un. Un joueur ne lit que ce qui est à lui ; il n'écrit jamais directement.
-Chaque règle d'accès a son test.
+Une vue lit avec les droits de celui qui la consulte (`security_invoker`), jamais avec ceux de
+son auteur. Chaque règle d'accès a son test.
 
 - **Pourquoi :** la clé publique du projet est dans le navigateur de tout le monde.
-- **Contrôle :** Machine (`pnpm regles` : toute table créée a sa RLS ; `supabase/tests` en CI).
+- **Contrôle :** Machine (`pnpm regles` : toute table créée a sa RLS et la garde, toute vue est
+  déclarée `security_invoker` ; `supabase/tests` en CI) ; Gardien (SQL fabriqué à l'exécution).
 
 ### B-10 — Des fonctions de base fermées
 
 Toute fonction `security definer` fixe `set search_path = ''` et nomme ses tables en entier
 (`public.…`). Toute fonction voit son droit d'appel retiré à tous
-(`revoke … from public, anon, authenticated`) puis donné au seul rôle prévu.
+(`revoke … from public, anon, authenticated`) puis donné au seul rôle prévu. Un nom de fonction
+n'a qu'une version : pas deux fonctions du même nom avec des paramètres différents.
 
 - **Pourquoi :** c'est la porte par laquelle un joueur deviendrait administrateur.
-- **Contrôle :** Machine (`pnpm regles` : `search_path` vide, droit d'appel retiré aux joueurs,
-  nom complet à la création) ; Gardien (tables nommées en entier dans le corps de la fonction,
-  rôle servi).
+- **Contrôle :** Machine (`pnpm regles` : `search_path` vide, droit d'appel retiré aux joueurs et
+  jamais rendu, nom complet à la création, une seule version par nom) ; Gardien (tables nommées
+  en entier dans le corps de la fonction, rôle servi, SQL fabriqué à l'exécution).
 
 ### B-11 — Des migrations en avant, jamais retouchées
 

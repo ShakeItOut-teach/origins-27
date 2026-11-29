@@ -81,7 +81,8 @@ casse d'une traduction.
 
 - **Pourquoi :** un texte en dur est un texte non traduit, et bientôt deux textes différents.
 - **Contrôle :** Machine (`pnpm regles` : textes écrits entre deux balises ou dans un attribut lu
-  par le joueur ; tests de `data`) ; Gardien (texte passé par une variable ou une propriété).
+  par le joueur ; tests de `data`) ; Gardien (texte passé par une variable, une propriété ou un
+  appel ; signe sans lettre).
 
 ### F-08 — Les jetons de design, et rien d'autre
 
@@ -92,8 +93,9 @@ que pour une valeur calculée : une position, une proportion, une variable CSS.
 
 - **Pourquoi :** une identité se tient par un seul fichier, pas par mille valeurs éparpillées.
 - **Contrôle :** Machine (`pnpm regles` : couleurs et polices écrites dans une feuille de style ;
-  `pnpm lint` : styles en ligne) ; Gardien (valeur coupée sur plusieurs lignes). À construire :
-  contrôle des tailles de texte et des couches, une fois les échelles écrites.
+  `pnpm lint` : styles en ligne, dans tout le client) ; Gardien (police coupée sur plusieurs
+  lignes, couleur fabriquée par le code). À construire : contrôle des tailles de texte et des
+  couches, une fois les échelles écrites.
 
 ### F-09 — Des feuilles de style rangées
 
@@ -182,9 +184,9 @@ Les hooks React sont appelés dans l'ordre, sans condition ; leurs dépendances 
 
 ### F-18 — L'heure et le hasard sont injectés
 
-L'heure du jeu vient de l'horloge passée à l'application, jamais de l'appareil dans un
-composant ou dans `src/game/`. Le hasard ne sert qu'au décor, dans `src/cell/`, jamais à une
-valeur montrée comme vraie.
+L'heure du jeu vient de l'horloge passée à l'application. Dans tout le client, seul
+`src/main.tsx`, qui assemble, lit l'horloge de l'appareil. Le hasard ne sert qu'au décor, dans
+`src/cell/`, jamais à une valeur montrée comme vraie.
 
 - **Pourquoi :** c'est ce qui rend l'interface testable et l'accord avec le serveur exact.
 - **Contrôle :** Machine (`pnpm lint`).

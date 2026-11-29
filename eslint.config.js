@@ -129,24 +129,30 @@ export default tseslint.config(
     },
   },
   {
-    // F-18 : l'heure et le hasard sont injectés. Seul main.tsx, qui assemble, lit l'appareil.
-    files: ["packages/client/src/game/**/*.ts"],
-    ignores: ["**/*.test.ts"],
-    rules: {
-      "no-restricted-properties": ["error", ...SANS_HORLOGE_NI_HASARD],
-      "no-restricted-syntax": ["error", DATE_DE_L_APPAREIL],
-    },
-  },
-  {
-    files: ["packages/client/src/ui/**/*.{ts,tsx}", "packages/client/src/App.tsx"],
-    ignores: ["**/*.test.ts"],
+    // Cahier F, pour TOUT le client, où que soit rangé le fichier : les interdits d'écran, et
+    // l'heure et le hasard injectés (F-18).
+    files: ["packages/client/src/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.{ts,tsx}"],
     rules: {
       "no-restricted-properties": ["error", ...SANS_HORLOGE_NI_HASARD],
       "no-restricted-syntax": ["error", DATE_DE_L_APPAREIL, ...INTERDITS_A_L_ECRAN],
     },
   },
   {
-    files: ["packages/client/src/cell/**/*.tsx", "packages/client/src/main.tsx"],
-    rules: { "no-restricted-syntax": ["error", ...INTERDITS_A_L_ECRAN] },
+    // Deux exceptions, et deux seulement. Le dessin (src/cell) a droit au hasard, pour le
+    // décor. main.tsx assemble l'application : c'est lui qui lit l'horloge de l'appareil et la
+    // passe aux autres. Les interdits d'écran, eux, valent partout.
+    files: ["packages/client/src/cell/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-properties": ["error", SANS_HORLOGE_NI_HASARD[0]],
+    },
+  },
+  {
+    files: ["packages/client/src/main.tsx"],
+    rules: {
+      "no-restricted-properties": "off",
+      "no-restricted-syntax": ["error", ...INTERDITS_A_L_ECRAN],
+    },
   },
 );

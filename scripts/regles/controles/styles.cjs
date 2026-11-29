@@ -29,26 +29,44 @@ const NOMS_DE_COULEUR =
   "whitesmoke yellow yellowgreen";
 
 const COULEUR_ECRITE = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/i;
-const COULEUR_NOMMEE = new RegExp(`\\b(?:${NOMS_DE_COULEUR.split(" ").join("|")})\\b`, "i");
-/** Les déclarations dont la valeur peut porter une couleur, et les variables CSS. */
-const PORTE_UNE_COULEUR =
-  /(?:^|[\s;{])(?:[a-z-]*color|background|border(?:-[a-z-]+)?|outline|fill|stroke|box-shadow|text-shadow|text-decoration|column-rule|filter|--[a-z0-9-]+)\s*:([^;}]*)/gi;
-const POLICE = /(?:^|[\s;{])font(?:-family)?\s*:\s*([^;]*)/i;
-const POLICE_PERMISE = /var\(--font-|^(?:inherit|unset|initial|revert)\b/i;
+/**
+ * Un nom de couleur écrit seul. Collé à un tiret, un point, un dièse ou un guillemet, c'est un
+ * nom de propriété (white-space), de classe (.red), de variable (--plate-gold) ou un texte.
+ */
+const COULEUR_NOMMEE = new RegExp(
+  `(?<![\\w.#"'-])(?:${NOMS_DE_COULEUR.split(" ").join("|")})(?![\\w"'-])`,
+  "i",
+);
+const POLICE = /(?:^|[\s;{])font(-family)?\s*:\s*([^;}]*)/i;
+const JETON_DE_POLICE = "var\\(--font-[a-z0-9-]+\\)";
+const SANS_POLICE = /^(?:inherit|unset|initial|revert)$/i;
 const FORCE = /!\s*important/i;
 
-/** Une adresse (`url(#fade)`) ou une variable (`var(--plate-gold)`) n'est pas une couleur. */
-const sansAdresseNiVariable = (ligne) => ligne.replace(/\b(?:url|var)\([^)]*\)/gi, " ");
+/** Une adresse n'est pas une couleur : url(#fade), url(tan.png). */
+const sansAdresse = (ligne) => ligne.replace(/\burl\([^)]*\)/gi, " ");
+/**
+ * Le nom d'une variable n'est pas une couleur (--plate-gold), mais sa valeur de repli en est
+ * une : de var(--ink, red) on garde « var(, red) ».
+ */
+const sansNomDeVariable = (ligne) => ligne.replace(/var\(\s*--[a-z0-9_-]+/gi, "var(");
 
+/** Une couleur écrite où que ce soit sur la ligne : valeur, repli, dégradé, suite d'une valeur. */
 function aUneCouleur(ligne) {
-  const nue = sansAdresseNiVariable(ligne);
-  if (COULEUR_ECRITE.test(nue)) return true;
-  return [...nue.matchAll(PORTE_UNE_COULEUR)].some(([, valeur]) => COULEUR_NOMMEE.test(valeur));
+  const nue = sansNomDeVariable(sansAdresse(ligne));
+  return COULEUR_ECRITE.test(nue) || COULEUR_NOMMEE.test(nue);
 }
 
+/**
+ * Une police écrite en dur. « font-family » vaut exactement un jeton ; le raccourci « font »
+ * finit par un jeton. Une police de secours s'écrit dans le jeton, pas à côté.
+ */
 function aUnePoliceEnDur(ligne) {
-  const valeur = POLICE.exec(ligne)?.[1];
-  return valeur !== undefined && !POLICE_PERMISE.test(valeur.trim());
+  const trouve = POLICE.exec(ligne);
+  if (trouve === null) return false;
+  const valeur = trouve[2].trim();
+  if (SANS_POLICE.test(valeur)) return false;
+  const attendu = trouve[1] === undefined ? `${JETON_DE_POLICE}$` : `^${JETON_DE_POLICE}$`;
+  return !new RegExp(attendu, "i").test(valeur);
 }
 
 function ecartsDUneLigne(chemin, ligne, numero) {

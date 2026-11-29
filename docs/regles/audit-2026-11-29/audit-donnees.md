@@ -2,7 +2,7 @@ _Relecture du 29/11/2026. Les numéros de règles du cahier F sont ceux du premi
 
 # Audit « données, robots et outillage » contre le livre de règles
 
-Lecture seule de `C:\Users\thier\Desktop\origins-27\regles-et-gardien` (29/11/2026). Fichiers lus en entier : `packages/data/src/**` (dont `i18n/fr.ts`, `en.ts`, `science.ts`), `packages/bots/src/**`, l'outillage racine, chaque `packages/*/package.json` et `tsconfig.json`. Deux petits scripts temporaires (dans le dossier de brouillon, rien dans le dépôt) ont comparé les clés FR/EN, les paramètres `{x}` et cherché les clés de texte que le code ne cite jamais.
+Lecture seule du dépôt (29/11/2026). Fichiers lus en entier : `packages/data/src/**` (dont `i18n/fr.ts`, `en.ts`, `science.ts`), `packages/bots/src/**`, l'outillage racine, chaque `packages/*/package.json` et `tsconfig.json`. Deux petits scripts temporaires (dans le dossier de brouillon, rien dans le dépôt) ont comparé les clés FR/EN, les paramètres `{x}` et cherché les clés de texte que le code ne cite jamais.
 
 ## Écarts
 

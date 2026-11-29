@@ -50,30 +50,29 @@ const estTest = (chemin) => /\.test\.[a-z]+$/.test(chemin);
 const DECRIT_LES_INTERDITS = /^scripts\/regles\//;
 
 // Les motifs sont assemblés par morceaux pour que ce fichier ne se signale pas lui-même.
+const SAUTS = "skip|only|to" + "do|fails";
 const PARTOUT = [
   [new RegExp("eslint-" + "disable"), "C-02", "règle de lint désactivée"],
   [new RegExp("@ts-" + "(?:ignore|expect-error|nocheck)"), "C-01", "contrôle de types désactivé"],
   [new RegExp("prettier-" + "ignore"), "C-02", "mise en forme désactivée"],
   [new RegExp("(?:istanbul|c8|v8) " + "ignore"), "C-02", "code retiré de la couverture"],
+  [new RegExp("\\b(?:to" + "do|fix" + "me)\\b", "i"), "C-04", "« à faire » laissé dans le code"],
+  [new RegExp("\\b(?:HA" + "CK|X" + "XX)\\b"), "C-04", "« à faire » laissé dans le code"],
   [
-    new RegExp("\\b(?:TO" + "DO|FIX" + "ME|HA" + "CK|X" + "XX)\\b"),
-    "C-04",
-    "« à faire » laissé là",
-  ],
-  [
-    new RegExp("\\b(?:it|test|describe|bench|suite)(?:\\.\\w+)*\\.(?:skip|only|to" + "do|fails)"),
+    new RegExp(`\\b(?:it|test|describe|bench|suite)(?:\\.\\w+)*\\.(?:${SAUTS})`),
     "C-02",
     "test ignoré ou isolé",
   ],
   [new RegExp("\\b(?:xit|xtest|xdescribe|fit|fdescribe)\\("), "C-02", "test ignoré ou isolé"],
 ];
-/** Dans un fichier de test, toute forme de saut : `.skipIf`, `.runIf`, `ctx.skip()`… */
+/**
+ * Dans un fichier de test, toute forme de saut ou de nouvel essai : `.skipIf`, `ctx.skip()`,
+ * `it["skip"]`, et les options `{ skip: true }` ou `{ retry: 2 }`.
+ */
 const DANS_UN_TEST = [
-  [
-    new RegExp("\\.(?:skip|only|to" + "do|fails|skipIf|runIf)\\b"),
-    "C-02",
-    "test ignoré ou conditionnel",
-  ],
+  [new RegExp(`\\.(?:${SAUTS}|skipIf|runIf)\\b`), "C-02", "test ignoré ou conditionnel"],
+  [new RegExp(`\\[\\s*["'\`](?:${SAUTS}|skipIf|runIf)["'\`]\\s*\\]`), "C-02", "test ignoré"],
+  [new RegExp(`\\b(?:${SAUTS}|retry|repeats)\\s*:`), "C-02", "test ignoré ou rejoué par option"],
 ];
 
 /** C-01, C-02, C-04 : aucun contrôle affaibli, rien de remis à plus tard dans le code. */
@@ -97,6 +96,13 @@ const estNouvelAdr = (c) => c.etat === "A" && /^docs\/adr\/\d{4}-[a-z0-9-]+\.md$
 /** Un ADR ne couvre un changement que s'il le nomme : un ADR sans rapport n'ouvre rien. */
 const nommeDans = (adrs, mot) => adrs.some((texte) => texte.includes(mot));
 
+const pourMotif = (texte) => texte.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Une bibliothèque est nommée en entier : parler de « zod-extra » ne nomme pas « zod ». */
+const bibliothequeNommee = (adrs, nom) => {
+  const seule = new RegExp(`(?<![\\w@/.-])${pourMotif(nom)}(?![\\w/-])`);
+  return adrs.some((texte) => seule.test(texte));
+};
+
 const CHAMPS_DE_DEPENDANCES = [
   "dependencies",
   "devDependencies",
@@ -110,9 +116,8 @@ const CHAMPS_DE_DEPENDANCES = [
 function dependancesDe(texte) {
   if (texte === null) return {};
   const paquet = JSON.parse(texte);
-  const sources = [paquet, paquet.pnpm ?? {}];
   const toutes = {};
-  for (const source of sources) {
+  for (const source of [paquet, paquet.pnpm ?? {}]) {
     for (const champ of CHAMPS_DE_DEPENDANCES) {
       for (const [nom, version] of Object.entries(source[champ] ?? {})) {
         toutes[`${champ}:${nom}`] = { nom, version: JSON.stringify(version) };
@@ -131,8 +136,17 @@ function dependancesChangees(avant, apres) {
   return [...new Set(changees.map((cle) => (a[cle] ?? b[cle]).nom))];
 }
 
-const commandesDe = (texte) =>
-  texte === null ? "{}" : JSON.stringify(Object.entries(JSON.parse(texte).scripts ?? {}).sort());
+/** Ce qui, dans un `package.json`, règle les contrôles : commandes, outils, réglages glissés là. */
+const REGLAGES = [
+  "scripts",
+  "packageManager",
+  "engines",
+  "prettier",
+  "eslintConfig",
+  "lint-staged",
+];
+const reglagesDe = (texte) =>
+  texte === null ? "{}" : JSON.stringify(REGLAGES.map((champ) => JSON.parse(texte)[champ] ?? null));
 
 const SANS_ADR = "il faut un ADR nouveau (docs/adr) qui le nomme, dans le même changement";
 
@@ -147,19 +161,16 @@ function dependances({ paquets, verrouChange, adrs }) {
   for (const { chemin, avant, apres } of paquets) {
     const changees = dependancesChangees(avant, apres);
     toucheAuxDependances ||= changees.length > 0;
-    for (const nom of changees.filter((n) => !nommeDans(adrs, n))) {
+    for (const nom of changees.filter((n) => !bibliothequeNommee(adrs, n))) {
       ecarts.push({
         regle: "C-07",
         fichier: chemin,
         message: `dépendance « ${nom} » : ${SANS_ADR}`,
       });
     }
-    if (commandesDe(avant) !== commandesDe(apres) && !nommeDans(adrs, "package.json")) {
-      ecarts.push({
-        regle: "C-02",
-        fichier: chemin,
-        message: `les commandes changent : ${SANS_ADR}`,
-      });
+    if (reglagesDe(avant) !== reglagesDe(apres) && !nommeDans(adrs, "package.json")) {
+      const message = `les commandes ou les réglages changent : ${SANS_ADR}`;
+      ecarts.push({ regle: "C-02", fichier: chemin, message });
     }
   }
   // Un verrou qui bouge seul, c'est une dépendance qui change de version sans le dire.
@@ -170,25 +181,30 @@ function dependances({ paquets, verrouChange, adrs }) {
   return ecarts;
 }
 
+const OU_QU_IL_SOIT = "(^|/)";
 /**
- * Les fichiers qui font la barrière : y toucher, c'est changer une règle. À côté de chaque
- * motif, le nom que l'ADR doit citer (le dossier, ou rien : le chemin du fichier lui-même).
+ * Les fichiers qui font la barrière : y toucher, c'est changer une règle. Un fichier de
+ * réglage compte où qu'il soit : placé dans un sous-dossier, il remplacerait celui de la
+ * racine. À côté de chaque motif, le nom que l'ADR doit citer (rien : le chemin du fichier).
  */
 const GARDE_FOUS = [
   [/^docs\/regles\/[^/]+\.md$/, "docs/regles"],
   [/^scripts\/regles\//, "scripts/regles"],
   [/^\.github\/workflows\//, ".github/workflows"],
   [/^\.claude\/agents\//, ".claude/agents"],
-  [/^(packages\/[^/]+\/)?tsconfig(\.base)?\.json$/, "tsconfig"],
-  [/^eslint\.config\.js$/],
-  [/^\.dependency-cruiser\.cjs$/],
-  [/^vitest\.config\.ts$/],
-  [/^commitlint\.config\.js$/],
-  [/^lefthook\.yml$/],
-  [/^\.prettierrc\.json$/],
-  [/^\.prettierignore$/],
-  [/^\.nvmrc$/],
-  [/^pnpm-workspace\.yaml$/],
+  [new RegExp(`${OU_QU_IL_SOIT}[jt]sconfig[^/]*\\.json$`), "tsconfig"],
+  [new RegExp(`${OU_QU_IL_SOIT}(eslint\\.config\\.[a-z]+|\\.eslintrc[^/]*|\\.eslintignore)$`)],
+  [
+    new RegExp(
+      `${OU_QU_IL_SOIT}(\\.prettierrc[^/]*|prettier\\.config\\.[a-z]+|\\.prettierignore)$`,
+    ),
+  ],
+  [new RegExp(`${OU_QU_IL_SOIT}\\.editorconfig$`)],
+  [new RegExp(`${OU_QU_IL_SOIT}vitest\\.(config|workspace)\\.[a-z]+$`)],
+  [new RegExp(`${OU_QU_IL_SOIT}\\.dependency-cruiser\\.[a-z]+$`)],
+  [new RegExp(`${OU_QU_IL_SOIT}commitlint\\.config\\.[a-z]+$`)],
+  [new RegExp(`${OU_QU_IL_SOIT}lefthook[^/]*\\.ya?ml$`)],
+  [new RegExp(`${OU_QU_IL_SOIT}(\\.npmrc|\\.nvmrc|pnpm-workspace\\.yaml)$`)],
 ];
 
 /** C-02 : changer une règle ou son contrôle demande une décision écrite, qui le nomme. */

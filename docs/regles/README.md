@@ -94,13 +94,19 @@ passage ce qu'il reste.
 
 ## Ce que la machine ne garantit pas
 
-Il faut le savoir pour ne pas se croire protégé à tort :
+La barrière attrape l'erreur honnête, pas la ruse. Contourner un contrôle par une écriture
+détournée est une infraction à `C-02`, que le gardien refuse. Il faut connaître ses limites
+pour ne pas se croire protégé à tort :
 
 - Dans `eslint-suppressions.json`, un écart corrigé peut laisser sa place à un autre de la même
   règle de lint, dans le même fichier. Le gardien le voit en relisant ; la machine, non.
-- Les contrôles lisent des formes d'écriture. Une valeur coupée sur plusieurs lignes, un texte
-  passé par une variable, une table nommée dans le corps d'une fonction leur échappent : chaque
+- Les contrôles lisent des formes d'écriture. Un texte passé par une variable, une table
+  nommée dans le corps d'une fonction, du SQL fabriqué à l'exécution leur échappent : chaque
   règle dit ce qui reste au gardien.
+- Deux fonctions du même nom dans un même fichier partagent la même ligne de dette : la place
+  libérée par l'une pourrait servir à l'autre.
+- Retirer une ligne de la liste des contrôles « à construire » ne prouve pas que le contrôle
+  existe : c'est le gardien qui le vérifie.
 - Le verdict est une discipline : un commit de verdict écrit à la main, sans relecture, aurait
   la même forme. Protéger la branche `main` sur GitHub et faire relire par un service lancé par
   la CI fermeraient ce trou ; les deux demandent une décision du propriétaire (ADR 0017).

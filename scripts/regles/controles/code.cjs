@@ -87,16 +87,21 @@ function codeDuJeu(fichiers) {
   return fichiers.filter((f) => estMesure(f.chemin)).flatMap(ecartsDUnFichier);
 }
 
-const AUTRE_LANGAGE = /\.(js|cjs|mjs|jsx|mts|cts)$/;
+/** Ce que le code du jeu a le droit de contenir. Tout le reste échappe à un contrôle. */
+const ADMIS = /\.(ts|tsx|css)$/;
 
-/** C-01 : le code du jeu s'écrit en TypeScript, là où le lint et les types le contrôlent. */
+/**
+ * C-01 : le code du jeu s'écrit en TypeScript, là où le lint, les types et les mesures le
+ * contrôlent. Une table en `.json`, un script en `.cjs` ou tout autre format n'y a pas sa place.
+ */
 function langage(fichiers) {
   return fichiers
-    .filter((f) => DOSSIERS_DU_JEU.test(f.chemin) && AUTRE_LANGAGE.test(f.chemin))
+    .filter((f) => DOSSIERS_DU_JEU.test(f.chemin) && !ADMIS.test(f.chemin))
     .map((f) => ({
       regle: "C-01",
       fichier: f.chemin,
-      message: "le code du jeu s'écrit en .ts ou .tsx : ce fichier échappe au lint et aux types",
+      message:
+        "le code du jeu ne contient que des .ts, .tsx et .css : ce fichier échappe aux contrôles",
     }));
 }
 

@@ -10,8 +10,9 @@ Aucun `any`, aucune assertion non nulle (`!`), aucun `@ts-ignore`, `@ts-expect-e
 `@ts-nocheck`. Un `as` qui force un type sur une valeur venue de l'extérieur (réseau, stockage,
 base) est interdit : on la vérifie d'abord (schéma ou garde de type). Une clé de texte ne se
 fabrique pas par collage suivi d'un `as` : `data` fournit des constructeurs de clés typés. Le
-code du jeu (`packages/*/src`, `supabase/functions`) ne s'écrit qu'en `.ts` ou `.tsx`, là où le
-lint et les types le contrôlent.
+code du jeu (`packages/*/src`, `supabase/functions`) ne contient que des `.ts`, des `.tsx` et
+des feuilles `.css` : tout autre fichier (script `.js`, table `.json`…) échapperait au lint, aux
+types et aux mesures.
 
 - **Pourquoi :** une erreur que le compilateur aurait vue ne doit jamais arriver chez un joueur.
 - **Contrôle :** Machine (`pnpm lint`, `pnpm typecheck`, `pnpm regles`) ; Gardien pour les `as`.
@@ -27,8 +28,9 @@ ligne ajoutée à un registre de dette, pour faire passer un changement.
 Toucher à un fichier de la barrière demande un ADR nouveau, qui le nomme, dans le même
 changement : `docs/regles`, `scripts/regles`, `.claude/agents`, `.github/workflows`, la
 configuration du lint, des types (tous les `tsconfig`), des tests, des frontières, de la mise
-en forme, des commits et des crochets, `.nvmrc`, `pnpm-workspace.yaml`, et les commandes de
-tout `package.json`.
+en forme, des commits et des crochets, `.nvmrc`, `.npmrc`, `pnpm-workspace.yaml`, et les
+commandes et réglages de tout `package.json`. Un fichier de réglage compte où qu'il soit :
+posé dans un sous-dossier, il remplacerait celui de la racine.
 
 - **Pourquoi :** un contrôle qu'on peut éteindre ne contrôle rien.
 - **Contrôle :** Machine (`pnpm lint`, `pnpm regles`) ; Gardien (l'ADR dit-il vrai ?).
@@ -59,8 +61,8 @@ dit ce que la chose est ou fait. Pas de code mort, pas de code mis en commentair
 « à faire plus tard » laissé dans le code : ce qui reste à faire va dans le plan.
 
 - **Pourquoi :** le prochain agent n'a que le code pour comprendre.
-- **Contrôle :** Machine (variables inutilisées ; `pnpm regles` : marques « à faire » refusées) ;
-  Gardien.
+- **Contrôle :** Machine (variables inutilisées ; `pnpm regles` : marques `TODO` et `FIXME`
+  refusées) ; Gardien (une note « à faire » écrite en toutes lettres, du code mort).
 
 ### C-05 — Aucune erreur avalée
 
