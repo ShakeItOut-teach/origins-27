@@ -3,6 +3,7 @@ import { useState, useSyncExternalStore } from "react";
 import type { Account, LinkResult } from "../game/api";
 import type { SessionStatus } from "../game/session";
 import { translate } from "../game/text";
+import "./SessionLostSheet.css";
 import type { Lang } from "../game/text";
 
 interface Props {
@@ -48,7 +49,7 @@ export function SessionLostSheet({ session, account, lang, onStartOver }: Props)
   };
 
   return (
-    <div className="veil veil-bottom">
+    <div className="veil veil-bottom session-lost">
       <div
         className="sheet"
         role="alertdialog"

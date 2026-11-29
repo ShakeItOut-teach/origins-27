@@ -1,0 +1,4 @@
+/* La fiche « session perdue » passe devant tout : le jeu comme la page de titre. */
+.veil.session-lost {
+  z-index: var(--layer-top);
+}
