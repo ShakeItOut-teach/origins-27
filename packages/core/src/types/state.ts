@@ -1,0 +1,237 @@
+// L'état d'un joueur et ce qui le compose.
+import type {
+  AllianceTechId,
+  BannerId,
+  CounterId,
+  DrillId,
+  EvolutionId,
+  GeneFamily,
+  MutationId,
+  OrganelleId,
+  PlaceKind,
+  QuestId,
+  ResourceId,
+  RewardChestKind,
+  TroopId,
+} from "@o27/data";
+import type { Duels, Escort, HumanIntel, Hunt, Raid, Report } from "./combat";
+import type { Crowd } from "./crowd";
+
+/** Un chantier en file, payé d'avance : il démarre quand le précédent s'achève. */
+export interface QueuedBuild {
+  readonly organelle: OrganelleId;
+  readonly toLevel: number;
+  /** Ce qui a été payé, rendu si on le retire de la file. En millionièmes. */
+  readonly paid: { readonly sugar: number; readonly bricks: number };
+}
+
+export interface Construction {
+  readonly organelle: OrganelleId;
+  readonly toLevel: number;
+  readonly endsAt: number;
+  /** Les alliés sont déjà venus aider : on ne les rappelle pas pour le même chantier. */
+  readonly helped: boolean;
+}
+
+/** L'alliance du joueur : sa bannière, ce qu'il y a apporté, et l'état de ses technologies. */
+export interface Alliance {
+  readonly banner: BannerId;
+  /** Jusqu'à cet instant, on change de bannière sans rien perdre. */
+  readonly freeUntil: number;
+  /** Contribution du joueur ; elle fait de lui un Officier. */
+  readonly points: number;
+  /** Crédits à dépenser dans la boutique. */
+  readonly credits: number;
+  /** Jour de saison auquel se rapportent les trois compteurs du jour qui suivent. */
+  readonly day: number;
+  readonly donations: number;
+  readonly helped: number;
+  readonly gift: boolean;
+  /** Points versés dans chaque technologie, par tous les membres, à l'instant `syncedAt`. */
+  readonly tech: Readonly<Record<AllianceTechId, number>>;
+  /** La technologie où les membres versent leurs points ; `null` quand tout est au maximum. */
+  readonly recommended: AllianceTechId | null;
+  readonly syncedAt: number;
+  /** Le candidat pour qui le joueur a voté (sa place) ; absent s'il n'a pas voté. */
+  readonly vote?: number;
+}
+
+/** Un coffre de récompense qui attend d'être ouvert. */
+export interface RewardChest {
+  readonly kind: RewardChestKind;
+  /** Instant où il a été gagné. */
+  readonly at: number;
+  /** Pour un coffre de ligue : la ligue (0 = la plus haute). Sinon 0. */
+  readonly level: number;
+  /** Son contenu : ressources en millionièmes d'unité, énergie et accélérateurs en unités. */
+  readonly sugar: number;
+  readonly bricks: number;
+  readonly proteins: number;
+  readonly energy: number;
+  readonly boosts: number;
+}
+
+/** Les combats du jour, pour la Gazette. */
+export interface DailyRecord {
+  readonly day: number;
+  readonly wins: number;
+  readonly losses: number;
+}
+
+export interface Expedition {
+  /** Le lieu visé (sa case dans le monde). */
+  readonly place: string;
+  readonly kind: PlaceKind;
+  /** Butin fixé au départ, en millionièmes d'unité. */
+  readonly loot: number;
+  /** Énergie dépensée au départ (rendue en cas d'annulation). */
+  readonly energy: number;
+  /** Temps de repos du lieu après le retour. */
+  readonly restMs: number;
+  readonly startedAt: number;
+  readonly returnsAt: number;
+  /** Rappelée par le joueur : elle revient à vide. */
+  readonly cancelled: boolean;
+}
+
+/** Des cellules filles en train de naître, l'une après l'autre. */
+/** L'évolution que le Noyau est en train d'exprimer. */
+export interface Research {
+  readonly evolution: EvolutionId;
+  readonly toLevel: number;
+  readonly endsAt: number;
+}
+
+/** Le prédateur apprivoisé par le joueur, et les gènes qu'il a reçus. */
+export interface Companion {
+  /** Son espèce : le niveau du prédateur d'origine (0 = le plus faible). */
+  readonly species: number;
+  readonly genes: Readonly<Record<GeneFamily, number>>;
+}
+
+export interface Training {
+  readonly troop: TroopId;
+  readonly remaining: number;
+  /** Instant de la prochaine naissance. */
+  readonly nextAt: number;
+}
+
+export interface Quest {
+  readonly id: QuestId;
+  /** Objectif et avancement : un nombre de fois, ou une quantité en millionièmes d'unité. */
+  readonly target: number;
+  readonly progress: number;
+  /** Un défi : facultatif, plus dur, avec un plus gros coffre. */
+  readonly challenge: boolean;
+  /** Son coffre a été ouvert. */
+  readonly claimed: boolean;
+}
+
+export interface DailyQuests {
+  /** Jour de saison auquel ces quêtes appartiennent (1 = premier jour). */
+  readonly day: number;
+  readonly items: readonly Quest[];
+}
+
+export interface PlayerState {
+  readonly version: 11;
+  /**
+   * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
+   * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
+   * simulés.
+   */
+  readonly crowd?: Crowd;
+  /** L'alliance du joueur ; `null` avant l'ouverture des alliances. */
+  readonly alliance: Alliance | null;
+  readonly daily: DailyRecord;
+  /**
+   * La sortie des eaux : quand elle s'achève, et la place obtenue à l'arrivée (0 tant qu'elle
+   * est en cours). `null` tant que le joueur ne l'a pas lancée.
+   */
+  readonly apex: { readonly endsAt: number; readonly place: number } | null;
+  /** Niveau de chaque pouvoir de la recherche militaire. */
+  readonly drills: Readonly<Record<DrillId, number>>;
+  /** Récolte automatique : au retour d'une récolte, les cellules repartent toutes seules. */
+  readonly autoHarvest: boolean;
+  /** Les chantiers qui attendent derrière celui en cours, dans l'ordre. */
+  readonly buildQueue: readonly QueuedBuild[];
+  /** Accélérateurs en réserve : chacun hâte un chantier ou une évolution. */
+  readonly boosts: number;
+  /** Le journal, du plus récent au plus ancien. */
+  readonly reports: readonly Report[];
+  /**
+   * Le concours de la semaine auquel le joueur participe : sa semaine, et son score au départ
+   * (sa progression se mesure à partir de là). `null` hors concours.
+   */
+  readonly contest: { readonly week: number; readonly base: number } | null;
+  /** Les coffres de récompense à ouvrir, du plus ancien au plus récent. */
+  readonly chests: readonly RewardChest[];
+  /** Graine du joueur : fixe son apparence et tous ses tirages. */
+  readonly seed: number;
+  readonly rngState: number;
+  readonly seasonStart: number;
+  /** Instant jusqu'où l'état a été calculé. */
+  readonly now: number;
+  readonly resources: Readonly<Record<ResourceId, number>>;
+  /** Niveau de chaque organite ; 0 = pas encore construit. */
+  readonly organelles: Readonly<Record<OrganelleId, number>>;
+  readonly construction: Construction | null;
+  readonly mutations: readonly MutationId[];
+  /** Mutations proposées, en attente du choix du joueur. */
+  readonly mutationOffer: readonly MutationId[] | null;
+  readonly counters: Readonly<Record<CounterId, number>>;
+  readonly tier: number;
+  /** Sert à limiter le nombre de touchers par seconde. */
+  readonly tapBudgetAt: number;
+  /** Graine de la goutte : la même pour tous les joueurs d'une saison. */
+  readonly worldSeed: number;
+  /** Numéro de place du joueur dans la goutte. */
+  readonly slot: number;
+  /** Points d'énergie, et instant à partir duquel le prochain se regagne. */
+  readonly energy: number;
+  readonly energyAt: number;
+  readonly expedition: Expedition | null;
+  /** Lieux qui se regarnissent : pour chacun, l'instant où il redevient disponible. */
+  readonly placeReadyAt: Readonly<Record<string, number>>;
+  /** Cellules filles à la maison, par type. */
+  readonly troops: Readonly<Record<TroopId, number>>;
+  readonly training: Training | null;
+  readonly hunt: Hunt | null;
+  /** Quêtes du jour ; `null` tant que le joueur n'y a pas droit. */
+  readonly quests: DailyQuests | null;
+  readonly raid: Raid | null;
+  /** Des cellules parties défendre un allié humain ; `null` sinon. */
+  readonly escort: Escort | null;
+  readonly duels: Duels;
+  /** Les humains espionnés : ce que le rapport a appris, jusqu'à ce qu'il expire. */
+  readonly intel: Readonly<Record<string, HumanIntel>>;
+  /** Rivaux espionnés : pour chacun, l'instant où le renseignement expire. */
+  readonly spiedUntil: Readonly<Record<string, number>>;
+  /** Rivaux espionnés : pour chacun, le niveau des Récepteurs qui l'ont espionné. */
+  readonly spyLevels: Readonly<Record<string, number>>;
+  /** Sondes logées dans les Récepteurs, et instant à partir duquel la suivante se forme. */
+  readonly spies: number;
+  readonly spiesAt: number;
+  /** Le joueur ne peut pas être attaqué avant cet instant. */
+  readonly shieldUntil: number;
+  /** Instant de la prochaine attaque subie ; `null` avant le palier des rivaux. */
+  readonly nextRaidAt: number | null;
+  /** Instant à partir duquel le mode absent peut être repris. */
+  readonly awayReadyAt: number;
+  /** Bouclier de nuit : minute du jour (temps universel) où il commence, ou rien s'il n'est pas réglé. */
+  readonly nightStart: number | null;
+  /** Le bouclier de nuit est rompu jusqu'à cet instant : le joueur a attaqué pendant sa nuit. */
+  readonly nightOffUntil: number;
+  /** Instant à partir duquel l'heure de la nuit peut être changée. */
+  readonly nightReadyAt: number;
+  readonly companion: Companion | null;
+  /** Espèce du prédateur que le groupe de chasse en route cherche à apprivoiser, s'il y en a un. */
+  readonly taming: number | null;
+  /** Niveau exprimé de chaque évolution (0 : jamais exprimée). */
+  readonly evolutions: Readonly<Record<EvolutionId, number>>;
+  readonly research: Research | null;
+  /** Zone de l'océan où vit le joueur : 0 = les abysses, puis de plus en plus près de la surface. */
+  readonly zone: number;
+  /** Ce que le joueur a déjà pris dans chaque gisement encore présent, en millionièmes d'unité. */
+  readonly taken: Readonly<Record<string, number>>;
+}

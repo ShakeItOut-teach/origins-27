@@ -1,0 +1,100 @@
+// Ce que rend un ordre : un nouvel état et ses événements, ou une erreur typée.
+import type { GameEvent } from "./events";
+import type { PlayerState } from "./state";
+
+export type OrderErrorCode =
+  /** L'heure fournie est antérieure à l'état. */
+  | "timeBackwards"
+  /** La mécanique n'est pas encore débloquée pour ce joueur. */
+  | "locked"
+  | "tooFast"
+  | "storageFull"
+  | "alreadyBuilt"
+  | "notBuilt"
+  | "maxLevel"
+  | "busy"
+  | "insufficient"
+  | "noOffer"
+  | "notInOffer"
+  | "unknownPlace"
+  | "placeResting"
+  | "noEnergy"
+  | "noExpedition"
+  | "troopsFull"
+  | "noTroops"
+  | "unknownPrey"
+  | "noHunt"
+  /** Le groupe n'est pas (ou plus) face à la proie. */
+  | "notFighting"
+  | "tooLate"
+  | "offerPending"
+  | "noMoreMutations"
+  | "noQuest"
+  | "questNotDone"
+  | "alreadyClaimed"
+  | "unknownRival"
+  | "rivalClosed"
+  | "alreadySpied"
+  | "noRaid"
+  | "awayResting"
+  | "nightResting"
+  | "zoneClosed"
+  | "depleted"
+  | "surface"
+  | "unknownPredator"
+  | "geneMissing"
+  | "dormant"
+  | "needsNucleus"
+  | "researching"
+  | "hasCompanion"
+  | "noCompanion"
+  | "grown"
+  | "unknownEvent"
+  /** On n'espionne ni n'attaque un membre de sa propre alliance. */
+  | "ally"
+  /** Plus aucune sonde dans les Récepteurs : il faut attendre qu'une se forme. */
+  | "noSpies"
+  /** Un vrai joueur tient cette place, et il manque de quoi juger l'attaque (ancien client). */
+  | "human"
+  /** Une espèce humaine encore protégée : avant le palier 6, on ne l'attaque pas. */
+  | "newcomer"
+  /** Une espèce humaine qui n'a pas la moitié de votre puissance. */
+  | "tooWeak"
+  /** Déjà trois attaques aujourd'hui contre cette espèce. */
+  | "tooOften"
+  /** L'espèce visée est à l'abri (bouclier, mode absent, nuit). */
+  | "shielded"
+  /** Cette attaque n'existe pas, ou elle a déjà eu lieu. */
+  | "noAttack"
+  /** On ne renforce qu'une espèce humaine de sa propre bannière. */
+  | "notAlly"
+  /** Le vote du chef n'est pas encore ouvert. */
+  | "voteClosed"
+  /** Seul le chef de la bannière déclare la guerre ou fait la paix. */
+  | "notLeader"
+  | "alreadyAtWar"
+  | "notAtWar"
+  | "noAlliance"
+  | "sameAlliance"
+  | "donationsDone"
+  | "notOfficer"
+  | "noHelp"
+  | "noConstruction"
+  | "alreadyHelped"
+  | "noCredits"
+  | "energyFull"
+  | "noChest"
+  | "noBoost"
+  /** Ni chantier ni évolution en cours : rien à hâter. */
+  | "nothingToBoost"
+  /** La file de chantiers est vide : rien à retirer. */
+  | "queueEmpty";
+
+export type OrderResult =
+  | { readonly ok: true; readonly state: PlayerState; readonly events: readonly GameEvent[] }
+  | { readonly ok: false; readonly error: OrderErrorCode };
+
+export interface Step {
+  readonly state: PlayerState;
+  readonly events: readonly GameEvent[];
+}

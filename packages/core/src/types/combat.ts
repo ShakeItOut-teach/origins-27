@@ -1,0 +1,189 @@
+// Les combats et leurs traces : le journal, le détail d'un combat, les sorties armées
+// (chasse, attaque, renfort), les garde-fous entre humains et l'espionnage.
+import type { PreyKind, ReportKind, ResourceId, TroopId } from "@o27/data";
+
+/** Une ligne du journal : ce qui est arrivé, à qui, et ce que cela a rapporté ou coûté. */
+export interface Report {
+  readonly at: number;
+  readonly kind: ReportKind;
+  /** Victoire, attaque repoussée, récolte rentrée : vrai. Défaite, pillage subi, famine : faux. */
+  readonly won: boolean;
+  /** L'identifiant du rival, de la proie, du lieu ou de l'événement ; vide pour une famine. */
+  readonly who: string;
+  /** Ce qui a été gagné (attaque, chasse, récolte) ou pris (défense perdue), en millionièmes d'unité. */
+  readonly sugar: number;
+  readonly bricks: number;
+  readonly proteins: number;
+  /** Butin perdu parce que la réserve était pleine. */
+  readonly lost: number;
+  /** Cellules filles perdues. */
+  readonly troops: number;
+  /** Le détail du combat (attaques et défenses) ; absent des rapports plus anciens. */
+  readonly battle?: Battle;
+}
+
+/** Une sorte de cellule fille engagée dans un combat. */
+export interface BattleTroop {
+  readonly troop: TroopId;
+  readonly count: number;
+  /** Ce que vaut une cellule : son attaque (ou sa défense), double si elle est du bon type. */
+  readonly each: number;
+  /** Du bon type contre la cible : sa force est multipliée. */
+  readonly strong: boolean;
+  readonly lost: number;
+}
+
+/**
+ * Ce qui s'ajoute (ou se retranche) à la force d'un camp, en plus de ses cellules :
+ * garde d'un organisme, anoxie, bonus d'attaque ou de défense, bulle touchée, Paroi, renforts.
+ */
+export type BattleLineKey =
+  | "guard"
+  | "weakened"
+  | "attackBonus"
+  | "strike"
+  | "rivalAttack"
+  | "wall"
+  | "defenseBonus"
+  | "reinforcements";
+
+export interface BattleLine {
+  readonly key: BattleLineKey;
+  /** Ce que la ligne ajoute à la force du camp (négatif quand elle l'affaiblit). */
+  readonly value: number;
+  /** Le pourcentage qui l'explique, quand il y en a un (bonus, bulle, anoxie) ; sinon 0. */
+  readonly percent: number;
+  /** Pour les renforts d'un allié humain : le nom de son espèce. */
+  readonly name?: string;
+}
+
+export interface BattleSide {
+  readonly troops: readonly BattleTroop[];
+  readonly lines: readonly BattleLine[];
+  /** La force du camp : somme de ses cellules et de ses lignes. */
+  readonly total: number;
+  /** Part de ses cellules perdues, en % ; `null` pour un organisme simulé (rien n'est compté). */
+  readonly lossPercent: number | null;
+}
+
+/** Le détail d'un combat, pour la page du rapport : qui avait quoi, et pourquoi l'un l'a emporté. */
+export interface Battle {
+  /** Le joueur était l'attaquant, ou le défenseur. */
+  readonly mine: "attacker" | "defender";
+  readonly attacker: BattleSide;
+  readonly defender: BattleSide;
+  readonly attackerWon: boolean;
+  /** Le tempérament de la cible (les cellules du bon type comptent double) ; `null` en défense. */
+  readonly kind: PreyKind | null;
+}
+
+export interface Hunt {
+  /** La proie visée (sa case dans le monde, précédée de « h: »). */
+  readonly prey: string;
+  readonly kind: PreyKind;
+  readonly power: number;
+  /** Protéines promises en cas de victoire, en millionièmes d'unité. */
+  readonly proteins: number;
+  readonly energy: number;
+  readonly restMs: number;
+  readonly party: Readonly<Record<TroopId, number>>;
+  readonly startedAt: number;
+  /** Le groupe atteint la proie : le joueur peut la toucher jusqu'à `resolveAt`. */
+  readonly arrivesAt: number;
+  /** Sans toucher du joueur, le sort décide à cet instant. */
+  readonly resolveAt: number;
+  readonly returnsAt: number;
+  /** `null` tant que le combat n'a pas eu lieu. */
+  readonly outcome: {
+    readonly won: boolean;
+    readonly struck: boolean;
+    readonly losses: Readonly<Record<TroopId, number>>;
+  } | null;
+  /** Rappelée avant d'atteindre la proie. */
+  readonly cancelled: boolean;
+}
+
+/** Une attaque contre un rival : comme une chasse, mais le butin se prend chez lui. */
+export interface Raid {
+  /** Le rival visé (sa place dans la goutte, précédée de « r: »). */
+  readonly rival: string;
+  readonly kind: PreyKind;
+  /** Sa garde au moment du départ. */
+  readonly power: number;
+  /** Ce qu'il y avait à prendre au départ, en millionièmes d'unité. */
+  readonly sugar: number;
+  readonly bricks: number;
+  readonly proteins: number;
+  readonly energy: number;
+  readonly restMs: number;
+  readonly party: Readonly<Record<TroopId, number>>;
+  readonly startedAt: number;
+  readonly arrivesAt: number;
+  readonly resolveAt: number;
+  readonly returnsAt: number;
+  readonly outcome: {
+    readonly won: boolean;
+    readonly struck: boolean;
+    readonly losses: Readonly<Record<TroopId, number>>;
+    /** Le détail du combat, pour le rapport ; absent d'une attaque partie avant les rapports détaillés. */
+    readonly battle?: Battle;
+  } | null;
+  readonly cancelled: boolean;
+  /**
+   * Une attaque contre un autre humain : sa place dans l'océan. Le combat a lieu chez le
+   * serveur, qui lit les deux parties ; le moteur attend son résultat.
+   */
+  readonly versus?: number;
+  /** Contre un humain : le joueur a attrapé la bulle pendant la fenêtre du combat. */
+  readonly struck?: boolean;
+}
+
+/** Des cellules filles parties défendre un allié humain attaqué. */
+export interface Escort {
+  /** Le numéro de l'attaque dans la file du serveur. */
+  readonly attack: string;
+  /** La place de l'allié dans l'océan. */
+  readonly slot: number;
+  readonly party: Readonly<Record<TroopId, number>>;
+  readonly startedAt: number;
+  /** Elles comptent dans la défense si elles arrivent avant le combat. */
+  readonly arrivesAt: number;
+  /** Fixé par le serveur après le combat ; `null` tant qu'il n'a pas eu lieu. */
+  readonly returnsAt: number | null;
+  readonly losses: Readonly<Record<TroopId, number>>;
+  readonly battle?: Battle;
+  /** L'allié a tenu. */
+  readonly held: boolean;
+}
+
+/** Les combats entre humains du joueur : pour les garde-fous. */
+export interface Duels {
+  /** Le jour de saison des compteurs `targets`. */
+  readonly day: number;
+  /** Attaques envoyées ce jour-là, par place visée. */
+  readonly targets: Readonly<Record<string, number>>;
+  /** La semaine de saison du compteur `lost` (1 = la première). */
+  readonly week: number;
+  /** Ce que d'autres humains lui ont pris cette semaine, en millionièmes d'unité. */
+  readonly lost: Readonly<Record<ResourceId, number>>;
+}
+
+/** Ce que l'espionnage d'un humain a appris : une photo de sa partie, au niveau du rapport. */
+export interface HumanIntel {
+  readonly at: number;
+  readonly level: number;
+  /** Le total de ses ressources, en millionièmes d'unité. */
+  readonly total: number;
+  /** Ce qu'une attaque peut emporter (protéines : la part prenable), en millionièmes. */
+  readonly sugar: number;
+  readonly bricks: number;
+  readonly proteins: number;
+  /** Sa défense ; 0 si le niveau ne la révèle pas. */
+  readonly defense: number;
+  /** Ses cellules à la maison : bornes basse et haute (égales au plus haut niveau). */
+  readonly troopsLow: number;
+  readonly troopsHigh: number;
+  /** Au plus haut niveau : ses cellules exactes, par type, et la fin de sa protection. */
+  readonly troops: Readonly<Record<TroopId, number>> | null;
+  readonly shieldUntil: number;
+}
