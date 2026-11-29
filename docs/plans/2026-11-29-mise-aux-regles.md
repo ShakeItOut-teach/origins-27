@@ -30,10 +30,17 @@ données n° 1, 2, 3, 4, 7, 27, 32.
 **Le compteur.**
 
 - Écarts à corriger : 168 — 14 bloquants, 81 majeurs, 73 mineurs (plus les 8 déjà résolus).
-- Tâches : 132 — lot 1 : 12 ; lot 2 : 11 ; lot 3 : 11 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 4 ;
+- Tâches : 136 — lot 1 : 12 ; lot 2 : 11 ; lot 3 : 11 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 8 ;
   lot 7 : 29.
 - Les 25 contrôles « à construire » de `docs/regles/dette.json` sont tous rattachés à une
   tâche (cité dans « Terminé quand »).
+
+**Avancement.** Une tâche faite porte « fait le … » dans son titre.
+
+- 29/11/2026 : R-88, R-94 et R-95 sont en ligne (types du moteur et textes rangés par thème).
+  La dette passe de 42 à 39 fichiers ; il reste 14 fichiers trop longs sur 17.
+- Les numéros de ligne cités dans ce plan datent de la relecture du 29/11/2026. Après un
+  découpage ils ne tombent plus juste : chercher par le nom du type, de la fonction ou de la clé.
 
 **Abréviations des chemins.** `client/…`, `core/…`, `data/…`, `server/…`, `bots/…` =
 `packages/<paquet>/src/…` ; `fn` = `supabase/functions/jeu/index.ts` ; `mig/` =
@@ -1292,7 +1299,7 @@ Avant la première étape d'`App.tsx` : le test par palier de R-102, qui fige la
 - **Attend :** rien (plus simple après R-24 et R-08)
 - **Écarts couverts :** (dette `C-03/fichier`)
 
-### R-88 — core/types.ts par sujet
+### R-88 — core/types.ts par sujet — fait le 29/11/2026
 
 - **Règles :** C-03
 - **Gravité :** majeur
@@ -1367,7 +1374,7 @@ Avant la première étape d'`App.tsx` : le test par palier de R-102, qui fige la
 - **Attend :** R-92
 - **Écarts couverts :** (dette `C-03/fichier`)
 
-### R-94 — data/i18n/fr.ts par thème
+### R-94 — data/i18n/fr.ts par thème — fait le 29/11/2026
 
 - **Règles :** C-03
 - **Gravité :** majeur
@@ -1379,7 +1386,7 @@ Avant la première étape d'`App.tsx` : le test par palier de R-102, qui fige la
 - **Attend :** rien
 - **Écarts couverts :** (dette `C-03/fichier`)
 
-### R-95 — data/i18n/en.ts par thème, vérifié morceau par morceau
+### R-95 — data/i18n/en.ts par thème, vérifié morceau par morceau — fait le 29/11/2026
 
 - **Règles :** C-03
 - **Gravité :** majeur
@@ -1454,7 +1461,8 @@ Les 25 contrôles « à construire » de `dette.json` sont livrés ainsi : B-02 
 B-13 R-12, B-14 R-11, B-20 R-08, B-21 R-32, B-22 R-07, B-25 R-26, B-27 R-16, B-28 R-14,
 B-29 R-15, B-30 R-29, B-31 R-24, F-08 R-69, F-11 R-47, F-12 R-45, F-13 R-09, F-19 R-40,
 F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière : ADR dans la
-même PR.
+même PR. Quatre tâches de plus (R-133 à R-136) sont nées des relectures du gardien, le jour
+même : elles ne viennent pas des cinq rapports.
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
 
@@ -1510,6 +1518,66 @@ même PR.
   construit ; livre le contrôle **F-22 « parcours de bout en bout (Playwright) en CI »**.
 - **Attend :** R-102
 - **Écarts couverts :** données n° 6 ; socle n° 29
+
+### R-133 — `pnpm dette` laisse les registres en forme
+
+- **Règles :** C-02, C-15
+- **Gravité :** mineur
+- **Rôle :** tests-qualite
+- **Fichiers :** `package.json` (commande `dette`), un ADR
+- **Constat :** `eslint --prune-suppressions` réécrit `eslint-suppressions.json` sans saut de
+  ligne final ; `pnpm format` échoue ensuite. Les auteurs de R-88 et de R-94 ont dû annuler ce
+  changement à la main.
+- **Terminé quand :** `pnpm dette` remet lui-même le registre en forme ; un essai de la barrière
+  le prouve ; l'ADR nomme `package.json`.
+- **Attend :** rien
+- **Écarts couverts :** aucun des rapports — relectures de R-88 et de R-94
+
+### R-134 — Une clé de texte ne s'écrit que dans un seul fichier
+
+- **Règles :** B-24
+- **Gravité :** mineur
+- **Rôle :** backend-senior
+- **Fichiers :** `data/data.test.ts`
+- **Constat :** `fr.ts` et `en.ts` assemblent neuf morceaux par `{ ...a, ...b }`. Une clé écrite
+  dans deux morceaux serait écrasée sans rien dire, et les types ne le voient pas. Il n'y a
+  aucun doublon aujourd'hui.
+- **Terminé quand :** un test compare la somme des tailles des morceaux au nombre de clés, en
+  français et en anglais, et échoue si une clé est écrite deux fois.
+- **Attend :** rien
+- **Écarts couverts :** aucun des rapports — relecture de R-94
+
+### R-135 — Les règles de lint du livre ont leurs essais
+
+- **Règles :** C-02, F-08, F-11, F-18, F-20
+- **Gravité :** mineur
+- **Rôle :** tests-qualite
+- **Fichiers :** `scripts/regles/`, `eslint.config.js`, `docs/regles/communes.md`, un ADR
+- **Constat :** les interdits d'écran, l'heure et le hasard injectés et les options de test
+  interdites sont écrits dans `eslint.config.js` sans essai automatique : une faute dans un
+  sélecteur les éteindrait sans bruit. Une option de test passée par une variable échappe au
+  lint, et `C-02` ne dit pas que ce cas reste au gardien. `pnpm gardien bon` affiche un
+  avertissement de Node (DEP0190).
+- **Terminé quand :** un essai de la barrière fait passer un fichier fautif par ESLint pour
+  chaque interdit et vérifie le refus ; `C-02` nomme ce qui reste au gardien ; l'avertissement a
+  disparu ; l'ADR nomme ce qu'il touche.
+- **Attend :** rien
+- **Écarts couverts :** aucun des rapports — relectures de l'ADR 0017
+
+### R-136 — Décider si un verdict survit à une simple remise à jour
+
+- **Règles :** C-14
+- **Gravité :** mineur
+- **Rôle :** tests-qualite
+- **Fichiers :** `scripts/regles/gardien.cjs`, `docs/regles/README.md`, un ADR
+- **Constat :** le verdict nomme tout le contenu du dépôt. Quand deux branches sont relues en
+  même temps, la seconde doit être remise à jour sur `main` puis recevoir un second verdict,
+  alors que rien de ce qui a été relu n'a changé (vécu avec R-88 et R-94).
+- **Terminé quand :** un ADR tranche : garder la règle telle quelle, ou faire porter le verdict
+  sur le changement lui-même, qui survit à une remise à jour sans conflit. Si la règle change :
+  essais de la barrière et livre mis à jour dans la même PR.
+- **Attend :** rien
+- **Écarts couverts :** aucun des rapports — mise en ligne de R-88 et de R-94
 
 ## Lot 7 — Mineurs
 
