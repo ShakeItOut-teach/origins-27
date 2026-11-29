@@ -46,8 +46,11 @@ function secrets(fichiers) {
 
 const estCode = (chemin) => /\.(ts|tsx|js|cjs|mjs|jsx|mts|cts|css)$/.test(chemin);
 const estTest = (chemin) => /\.test\.[a-z]+$/.test(chemin);
-/** Les fichiers qui décrivent ces interdits ont le droit de les nommer. */
-const DECRIT_LES_INTERDITS = /^scripts\/regles\//;
+/**
+ * Les fichiers qui décrivent ces interdits ont le droit de les nommer : la barrière elle-même,
+ * et la configuration du lint, qui cite les mots qu'elle refuse.
+ */
+const DECRIT_LES_INTERDITS = /^(scripts\/regles\/|eslint\.config\.js$)/;
 
 // Les motifs sont assemblés par morceaux pour que ce fichier ne se signale pas lui-même.
 const SAUTS = "skip|only|to" + "do|fails";
