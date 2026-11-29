@@ -38,7 +38,7 @@ Chaque palier est livré complet avant de commencer le suivant.
 
 ## Façon de travailler
 
-- Une tâche du plan = une branche = une PR vers `next`. Commits conventionnels (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
+- Une tâche du plan = une branche = une PR vers `main`. Commits conventionnels (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
 - Le test d'abord. Un bug corrigé = un test qui échouait avant.
 - Jamais de règle désactivée, de test ignoré ni de seuil abaissé pour faire passer une PR.
 - Pas de dépendance nouvelle sans ADR. TypeScript reste en version 6 tant que typescript-eslint ne gère pas la 7.

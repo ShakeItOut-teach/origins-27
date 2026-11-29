@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, next]
+    branches: [main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -64,11 +64,11 @@ jobs:
             exit 1
           }
 
-  # main → production (origins-27.pages.dev) ; next → préproduction (next.origins-27.pages.dev).
+  # Une seule branche : main. Chaque push sur main met le jeu en ligne sur origins-27.pages.dev.
   deploy:
-    name: Mise en ligne (${{ github.ref_name == 'main' && 'production' || 'préproduction' }})
+    name: Mise en ligne
     needs: [check, database]
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/next')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -96,7 +96,7 @@ jobs:
         # Cloudflare limite parfois les appels : on réessaie après une pause.
         run: |
           for essai in 1 2 3 4; do
-            if npx --yes wrangler@4 pages deploy dist --project-name=origins-27 --branch="$GITHUB_REF_NAME" --commit-dirty=true; then exit 0; fi
+            if npx --yes wrangler@4 pages deploy dist --project-name=origins-27 --branch=main --commit-dirty=true; then exit 0; fi
             echo "Essai $essai échoué, nouvelle tentative dans 90 secondes."
             sleep 90
           done
@@ -105,8 +105,7 @@ jobs:
   deploy-server:
     name: Mise en ligne du serveur (Supabase)
     needs: [check, database]
-    # Un seul projet Supabase pour main et next : le dernier push déployé fait foi.
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/next')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency:
       group: supabase
@@ -161,7 +160,7 @@ jobs:
           api="https://api.supabase.com/v1/projects/$SUPABASE_PROJECT/config/auth"
           list=$(curl -sf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$api" | jq -r '.uri_allow_list // ""')
           wanted="$list"
-          for site in "https://next.origins-27.pages.dev" "https://origins-27.pages.dev"; do
+          for site in "https://origins-27.pages.dev"; do
             case ",$wanted," in
               *",$site,"*) ;;
               *) wanted="${wanted:+$wanted,}$site" ;;

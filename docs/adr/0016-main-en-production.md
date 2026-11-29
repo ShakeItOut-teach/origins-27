@@ -1,4 +1,4 @@
-# ADR 0016 — main est la production, next la préproduction
+# ADR 0016 — Une seule branche : main
 
 Date : 2026-11-29 · État : acceptée
 
@@ -6,19 +6,20 @@ Date : 2026-11-29 · État : acceptée
 
 Le 29/11/2026, le propriétaire a fait la bascule annoncée par l'ADR 0003 : la branche `main` a été
 remplacée par le contenu de `next`. L'ancien jeu (HTML/JS, GitHub Pages) ne vit plus que dans la
-branche `archive/brouillon-v1`. Jusqu'ici, seule `next` était mise en ligne.
+branche `archive/brouillon-v1`. Deux branches de travail (`main` et `next`) prêtaient à confusion.
 
 ## Décision
 
-- Un push sur `main` met en ligne la **production** : Cloudflare Pages, branche de production du
-  projet `origins-27`, à l'adresse https://origins-27.pages.dev.
-- Un push sur `next` met en ligne la **préproduction** : https://next.origins-27.pages.dev.
-- Les deux déploient le serveur (migrations et fonction `jeu`) sur **le même projet Supabase** :
-  le dernier déploiement fait foi. Les deux déploiements serveur passent l'un après l'autre.
-- On itère sur `next` ; `main` avance quand on veut faire passer `next` en production.
+- **Une seule branche : `main`.** La branche `next` est supprimée.
+- Chaque push sur `main` passe toutes les vérifications, puis met en ligne le jeu sur
+  Cloudflare Pages (https://origins-27.pages.dev) et le serveur sur Supabase (migrations et
+  fonction `jeu`).
+- Une tâche = une branche courte qui part de `main` et y revient (PR ou fusion), puis disparaît.
+- Il n'y a plus de préproduction séparée.
 
 ## Conséquences
 
-- Une migration poussée sur `next` touche aussi la base de la production : elle doit rester
-  compatible avec le client de `main` tant que `main` n'a pas suivi.
+- Ce qui arrive sur `main` est en ligne dans les minutes qui suivent : `pnpm check` doit être vert
+  avant chaque push.
+- L'ancienne adresse de préproduction (next.origins-27.pages.dev) n'est plus mise à jour.
 - L'ancienne adresse GitHub Pages ne sert plus le jeu.

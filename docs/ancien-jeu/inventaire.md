@@ -4,7 +4,7 @@ L'ancien jeu (branche `main`, dossier `js/`) est **la référence de contenu** d
 reprend les mécaniques en entier, on ne les appauvrit pas. Ce tableau dit, pour chaque mécanique,
 où elle en est. Il est tenu par l'agent `memoire-ancien-jeu` : on le met à jour à chaque palier.
 
-Pour lire l'ancien code sans changer de branche : `git show origin/main:js/<fichier>`.
+Pour lire l'ancien code sans changer de branche : `git show origin/archive/brouillon-v1:js/<fichier>`.
 
 États : **repris** (dans le nouveau jeu), **partiel** (une partie seulement), **prévu** (palier
 désigné), **à placer** (pas encore au planning), **écarté** (décision notée).

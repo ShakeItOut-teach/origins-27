@@ -2,8 +2,8 @@
 
 Vous naissez bactérie dans un monde hostile. Irez-vous au bout du chemin pour devenir l'APEX ?
 
-Cette branche (`next`) est la réécriture complète du jeu. Le brouillon précédent est conservé
-dans la branche `archive/brouillon-v1` et reste en ligne tant que la nouvelle version n'est pas prête.
+Jouer : https://origins-27.pages.dev. Une seule branche, `main` : chaque push y met le jeu en ligne.
+L'ancien jeu (le brouillon HTML/JS) est conservé dans la branche `archive/brouillon-v1`.
 
 - L'intention du jeu : [docs/CONCEPT.md](docs/CONCEPT.md)
 - La conception : [docs/specs](docs/specs)
