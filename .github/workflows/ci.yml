@@ -80,7 +80,7 @@ jobs:
             exit 1
           }
 
-  # Règle C-14 : rien ne sort sans le verdict du gardien. Le verdict est un commit qui nomme
+  # Règle C-14 : rien ne sort sans le verdict du gardien. Le verdict est un commit vide qui nomme
   # l'empreinte exacte de ce qui a été relu (`pnpm gardien bon`). Sur une PR, ce contrôle reste
   # rouge tant que le gardien n'a pas relu la dernière version.
   gardien:
@@ -90,8 +90,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          # Le commit et ses parents : le verdict peut être porté par la branche fusionnée.
-          fetch-depth: 2
+          # Le commit, ses parents, et les leurs : le verdict peut être porté par la branche
+          # fusionnée, et il faut le commit d'avant pour vérifier qu'il est vide.
+          fetch-depth: 3
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
       - name: Ce changement a-t-il été relu ?
         run: node scripts/regles/gardien.cjs verifie
 

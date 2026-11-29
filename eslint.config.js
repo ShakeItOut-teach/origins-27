@@ -26,8 +26,9 @@ const DATE_DE_L_APPAREIL = {
 
 const NON_CLIQUABLE =
   "div|span|p|li|ul|ol|section|article|header|footer|main|aside|figure|img|svg|g|path|circle|rect|label|h1|h2|h3|h4|strong|em|i|b";
+// Tout ce qui, dans un style en ligne, relève d'un jeton : couleur, police, espacement, ombre.
 const STYLE_A_JETON =
-  "color|background|backgroundColor|borderColor|outlineColor|fill|stroke|font|fontFamily|fontSize|fontWeight|lineHeight|margin|marginTop|marginRight|marginBottom|marginLeft|padding|paddingTop|paddingRight|paddingBottom|paddingLeft|gap|boxShadow";
+  "/color|background|font|margin|padding|gap|shadow|fill|stroke|lineHeight|border/i";
 
 /** Ce qu'un écran ne fait jamais (cahier F du livre de règles). */
 const INTERDITS_A_L_ECRAN = [
@@ -49,7 +50,7 @@ const INTERDITS_A_L_ECRAN = [
     message: "F-11 : une image a toujours un attribut alt (vide si elle est décorative).",
   },
   {
-    selector: `JSXAttribute[name.name='style'] Property[key.name=/^(${STYLE_A_JETON})$/]`,
+    selector: `JSXAttribute[name.name='style'] Property[key.name=${STYLE_A_JETON}], JSXAttribute[name.name='style'] Property[key.value=${STYLE_A_JETON}]`,
     message:
       "F-08 : couleurs, polices et espacements viennent des jetons de design. Un style en ligne ne porte qu'une valeur calculée (position, proportion, variable CSS).",
   },

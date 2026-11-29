@@ -76,6 +76,7 @@ simple pour le propriétaire du projet, qui n'est pas développeur.
 
 ## Déploiement
 
-Tu peux déployer sans demander d'accord, migrations comprises, une fois toutes les
-vérifications passées. Après le déploiement, vérifie que le service répond ; s'il casse,
+Tu peux déployer sans demander d'accord au propriétaire, migrations comprises, une fois toutes
+les vérifications passées et le verdict BON À SORTIR inscrit par `chef-de-projet` : sans ce
+verdict, rien n'arrive sur `main`. Après le déploiement, vérifie que le service répond ; s'il casse,
 reviens à la version précédente d'abord, analyse ensuite.

@@ -101,7 +101,9 @@ Toute fonction `security definer` fixe `set search_path = ''` et nomme ses table
 (`revoke … from public, anon, authenticated`) puis donné au seul rôle prévu.
 
 - **Pourquoi :** c'est la porte par laquelle un joueur deviendrait administrateur.
-- **Contrôle :** Machine (`pnpm regles`).
+- **Contrôle :** Machine (`pnpm regles` : `search_path` vide, droit d'appel retiré aux joueurs,
+  nom complet à la création) ; Gardien (tables nommées en entier dans le corps de la fonction,
+  rôle servi).
 
 ### B-11 — Des migrations en avant, jamais retouchées
 

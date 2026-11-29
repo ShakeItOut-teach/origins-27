@@ -64,8 +64,9 @@ sans son verdict, rien ne sort.
 
 ## Déploiement
 
-Tu peux déployer sans demander d'accord, une fois toutes les vérifications passées.
-Après le déploiement, ouvre le site en ligne et confirme qu'il fonctionne.
+Tu peux déployer sans demander d'accord au propriétaire, une fois toutes les vérifications
+passées et le verdict BON À SORTIR inscrit par `chef-de-projet` : sans ce verdict, rien
+n'arrive sur `main`. Après le déploiement, ouvre le site en ligne et confirme qu'il fonctionne.
 
 ## Compte rendu
 

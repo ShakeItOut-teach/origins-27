@@ -80,7 +80,8 @@ une seule clé, avec des trous nommés : on ne colle pas deux traductions, on ne
 casse d'une traduction.
 
 - **Pourquoi :** un texte en dur est un texte non traduit, et bientôt deux textes différents.
-- **Contrôle :** Machine (`pnpm regles` : aucun texte dans le JSX ; tests de `data`) ; Gardien.
+- **Contrôle :** Machine (`pnpm regles` : textes écrits entre deux balises ou dans un attribut lu
+  par le joueur ; tests de `data`) ; Gardien (texte passé par une variable ou une propriété).
 
 ### F-08 — Les jetons de design, et rien d'autre
 
@@ -90,8 +91,9 @@ de texte, espacements, couches (`z-index`), durées. PixiJS lit ses couleurs dan
 que pour une valeur calculée : une position, une proportion, une variable CSS.
 
 - **Pourquoi :** une identité se tient par un seul fichier, pas par mille valeurs éparpillées.
-- **Contrôle :** Machine (`pnpm regles`, `pnpm lint`). À construire : contrôle des tailles de
-  texte et des couches, une fois les échelles écrites.
+- **Contrôle :** Machine (`pnpm regles` : couleurs et polices écrites dans une feuille de style ;
+  `pnpm lint` : styles en ligne) ; Gardien (valeur coupée sur plusieurs lignes). À construire :
+  contrôle des tailles de texte et des couches, une fois les échelles écrites.
 
 ### F-09 — Des feuilles de style rangées
 
@@ -100,7 +102,8 @@ leur composant, aucun sélecteur défini deux fois. Jamais de `!important`, sauf
 `src/theme/motion.css`, pour la seule règle « réduire les animations ».
 
 - **Pourquoi :** dans une feuille de 3 800 lignes, chaque retouche casse un écran ailleurs.
-- **Contrôle :** Machine (`pnpm regles`).
+- **Contrôle :** Machine (`pnpm regles` : taille, `!important`) ; Gardien (sélecteur défini deux
+  fois, nom des classes).
 
 ### F-10 — Téléphone d'abord
 

@@ -29,7 +29,8 @@ function existe(commit) {
  */
 function base() {
   const voulu = process.env.REGLES_BASE ?? "";
-  if (voulu !== "" && !/^0+$/.test(voulu) && existe(voulu)) return voulu;
+  // Une base demandée et introuvable est une panne : on ne se rabat pas sur autre chose.
+  if (voulu !== "" && !/^0+$/.test(voulu)) return existe(voulu) ? voulu : null;
   const tete = tenter(["rev-parse", "HEAD"])?.trim() ?? null;
   const commun = tenter(["merge-base", "HEAD", "origin/main"])?.trim() ?? null;
   if (commun !== null && commun !== tete) return commun;
@@ -78,4 +79,9 @@ function changements(commit) {
   return resultat;
 }
 
-module.exports = { git, tenter, base, fichiers, avant, fichiersAvant, changements };
+/** Un commit en une ligne lisible : son début et son titre. */
+function decrire(commit) {
+  return tenter(["log", "-1", "--format=%h « %s »", commit])?.trim() ?? commit;
+}
+
+module.exports = { git, tenter, base, decrire, fichiers, avant, fichiersAvant, changements };

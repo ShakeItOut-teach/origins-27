@@ -43,6 +43,16 @@ Outils ajoutés, pour le développement seulement (rien n'est envoyé aux joueur
 `eslint-plugin-jsx-a11y` n'est pas ajouté : il ne gère pas encore ESLint 10. Les règles
 d'accessibilité contrôlables sont écrites directement dans `eslint.config.js`.
 
+## Les fichiers de la barrière
+
+Les toucher, c'est changer une règle : il faut un ADR nouveau qui les nomme (`C-02`). Cet ADR
+crée ou modifie : `docs/regles`, `scripts/regles`, `.claude/agents`, `.github/workflows`,
+`eslint.config.js`, `vitest.config.ts`, `lefthook.yml`, et les commandes de `package.json`
+(`regles`, `regles:essais`, `dette`, `gardien`, `poids`, `test`, `check`). Sont aussi gardés,
+sans être touchés ici : les `tsconfig`, `.dependency-cruiser.cjs`, `commitlint.config.js`,
+`.prettierrc.json`, `.prettierignore`, `.nvmrc`, `pnpm-workspace.yaml`, et `pnpm-lock.yaml`
+quand il change seul.
+
 ## Pourquoi
 
 - Une règle que personne ne contrôle n'est pas une règle. Ce qu'une machine peut vérifier, elle

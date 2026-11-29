@@ -8,27 +8,29 @@ const controles = require("./controles.cjs");
 const RACINE = path.resolve(__dirname, "..", "..");
 const REGISTRE = "docs/regles/dette.json";
 const REGISTRE_ESLINT = "eslint-suppressions.json";
-const TAILLE_MAX_LUE = 2 * 1024 * 1024;
+const VERROU = "pnpm-lock.yaml";
 
 process.chdir(RACINE);
 
+/** Le texte d'un fichier, ou `null` s'il n'est plus sur le disque. Toute autre panne remonte. */
 function lireTexte(chemin) {
   try {
-    if (fs.statSync(chemin).size > TAILLE_MAX_LUE) return null;
     return fs.readFileSync(chemin, "utf8");
-  } catch {
-    return null;
+  } catch (erreur) {
+    // Un fichier supprimé du disque reste connu de Git tant que le commit n'est pas fait.
+    if (erreur.code === "ENOENT") return null;
+    throw erreur;
   }
 }
 
-function lireJson(texte, parDefaut) {
-  return texte === null ? parDefaut : JSON.parse(texte);
-}
-
-/** Les fichiers du dépôt encore présents sur le disque, avec leur texte. */
+/**
+ * Tous les fichiers du dépôt qui se lisent comme du texte. Aucun n'est laissé de côté pour sa
+ * taille : un fichier qu'on ne lit pas est un fichier qu'on ne contrôle pas.
+ */
 function fichiersLus() {
   return git
     .fichiers()
+    .filter((chemin) => !controles.BINAIRE.test(chemin))
     .map((chemin) => ({ chemin, texte: lireTexte(chemin) }))
     .filter((fichier) => fichier.texte !== null);
 }
@@ -47,25 +49,80 @@ function controlesAjoutes(avant, apres) {
     }));
 }
 
+/** Les écarts qu'on mesure et dont l'existant est compté dans le registre de dette. */
+function ecartsAvecDette(fichiers) {
+  const migrations = fichiers.filter((f) => /^supabase\/migrations\/.*\.sql$/.test(f.chemin));
+  return [
+    ...controles.codeDuJeu(fichiers),
+    ...controles.fonctionServeur(fichiers),
+    ...controles.feuillesDeStyle(fichiers),
+    ...controles.accesDeLaBase(migrations),
+  ];
+}
+
+/** Les écarts qui n'ont droit à aucune dette : interdits dès aujourd'hui, partout. */
+function ecartsSansDette(fichiers, base, changements) {
+  const adrs = changements.filter(controles.estNouvelAdr).map((c) => lireTexte(c.chemin) ?? "");
+  const paquets = changements
+    .filter((c) => /(^|\/)package\.json$/.test(c.chemin))
+    .map((c) => ({
+      chemin: c.chemin,
+      avant: git.avant(base, c.chemin),
+      apres: lireTexte(c.chemin),
+    }));
+  const verrouChange = changements.some((c) => c.chemin === VERROU);
+  return [
+    ...controles.secrets(fichiers),
+    ...controles.controlesAffaiblis(fichiers),
+    ...controles.langage(fichiers),
+    ...controles.migrations(git.fichiersAvant(base, "supabase/migrations"), changements),
+    ...controles.dependances({ paquets, verrouChange, adrs }),
+    ...controles.gardeFous(changements, adrs),
+  ];
+}
+
+/** La dette ne peut que baisser : on compare les deux registres à ce qui est déjà sur main. */
+function ecartsDesRegistres(base, registre) {
+  const ecarts = [];
+  const avant = git.avant(base, REGISTRE);
+  if (avant !== null) {
+    const ancien = JSON.parse(avant);
+    ecarts.push(
+      ...controles.detteQuiBaisse(ancien.ecarts, registre.ecarts, REGISTRE),
+      ...controlesAjoutes(ancien.controles_a_construire, registre.controles_a_construire),
+    );
+  }
+  const eslintAvant = git.avant(base, REGISTRE_ESLINT);
+  const eslintApres = lireTexte(REGISTRE_ESLINT);
+  if (eslintAvant !== null && eslintApres !== null) {
+    const lu = controles.registreEslint;
+    ecarts.push(...controles.detteQuiBaisse(lu(eslintAvant), lu(eslintApres), REGISTRE_ESLINT));
+  }
+  return ecarts;
+}
+
 function afficher(ecart) {
   const ou = ecart.ligne === undefined ? ecart.fichier : `${ecart.fichier}:${String(ecart.ligne)}`;
   console.error(`  ✗ ${ecart.regle.padEnd(16)} ${ou}\n      ${ecart.message}`);
 }
 
 function resumeDeLaDette(mesure, aConstruire) {
-  const lignes = Object.entries(mesure).map(([regle, parFichier]) => {
-    const fichiers = Object.keys(parFichier).length;
-    return `  ${regle.padEnd(18)} ${String(fichiers).padStart(3)} fichier${fichiers > 1 ? "s" : ""}`;
-  });
-  const fichiers = new Set(Object.values(mesure).flatMap((parFichier) => Object.keys(parFichier)));
-  if (lignes.length === 0 && aConstruire.length === 0) {
+  const regles = Object.entries(mesure);
+  if (regles.length === 0 && aConstruire.length === 0) {
     console.log("Dette : zéro. Le code respecte toutes les règles contrôlées par la machine.");
     return;
   }
-  console.log(`Dette restante — ${String(fichiers.size)} fichiers à remettre aux règles :`);
-  lignes.forEach((ligne) => {
-    console.log(ligne);
-  });
+  const touches = new Set(
+    regles.flatMap(([, lignes]) => Object.keys(lignes).map(controles.fichierDe)),
+  );
+  console.log(`Dette restante — ${String(touches.size)} fichiers à remettre aux règles :`);
+  for (const [regle, lignes] of regles) {
+    const fichiers = new Set(Object.keys(lignes).map(controles.fichierDe)).size;
+    const ecarts = Object.keys(lignes).length;
+    console.log(
+      `  ${regle.padEnd(18)} ${String(ecarts).padStart(3)} écarts dans ${String(fichiers)} fichiers`,
+    );
+  }
   if (aConstruire.length > 0) {
     console.log(
       `Contrôles promis par une règle et pas encore construits : ${String(aConstruire.length)}`,
@@ -80,62 +137,30 @@ function principal() {
   const noter = process.argv.includes("--note");
   const fichiers = fichiersLus();
   const base = git.base();
+  if (base === null) {
+    console.error(
+      "Impossible de trouver à quoi comparer ce changement (ni origin/main, ni commit d'avant).",
+    );
+    process.exit(1);
+  }
+  console.log(`Changement comparé à ${git.decrire(base)}`);
   const changements = git.changements(base);
 
-  const avecDette = [
-    ...controles.codeDuJeu(fichiers),
-    ...controles.fonctionServeur(fichiers),
-    ...controles.feuillesDeStyle(fichiers),
-    ...controles.accesDeLaBase(
-      fichiers.filter((f) => /^supabase\/migrations\/.*\.sql$/.test(f.chemin)),
-    ),
-  ];
-
-  const registre = lireJson(lireTexte(REGISTRE), { ecarts: {}, controles_a_construire: [] });
+  const avecDette = ecartsAvecDette(fichiers);
+  const registre = JSON.parse(
+    lireTexte(REGISTRE) ?? '{ "ecarts": {}, "controles_a_construire": [] }',
+  );
   if (noter) {
     registre.ecarts = controles.ranger(controles.compter(avecDette));
     fs.writeFileSync(REGISTRE, `${JSON.stringify(registre, null, 2)}\n`);
     console.log(`Registre mis à jour : ${REGISTRE}`);
   }
   const { mesure, nouveaux, aRetirer } = controles.comparerAuRegistre(avecDette, registre.ecarts);
-
-  const paquets = changements
-    .filter((c) => /(^|\/)package\.json$/.test(c.chemin))
-    .map((c) => ({
-      chemin: c.chemin,
-      avant: git.avant(base, c.chemin),
-      apres: lireTexte(c.chemin),
-    }));
-
   const erreurs = [
-    ...controles.secrets(fichiers),
-    ...controles.controlesAffaiblis(fichiers),
-    ...controles.migrations(git.fichiersAvant(base, "supabase/migrations"), changements),
-    ...controles.dependances(paquets, changements),
-    ...controles.gardeFous(changements),
+    ...ecartsSansDette(fichiers, base, changements),
     ...nouveaux,
+    ...ecartsDesRegistres(base, registre),
   ];
-
-  // La dette ne peut que baisser : on compare les deux registres à ce qui est déjà sur main.
-  const registreAvant = git.avant(base, REGISTRE);
-  if (registreAvant !== null) {
-    const avant = JSON.parse(registreAvant);
-    erreurs.push(
-      ...controles.detteQuiBaisse(avant.ecarts, registre.ecarts, REGISTRE),
-      ...controlesAjoutes(avant.controles_a_construire, registre.controles_a_construire),
-    );
-  }
-  const eslintAvant = git.avant(base, REGISTRE_ESLINT);
-  const eslintApres = lireTexte(REGISTRE_ESLINT);
-  if (eslintAvant !== null && eslintApres !== null) {
-    erreurs.push(
-      ...controles.detteQuiBaisse(
-        controles.registreEslint(eslintAvant),
-        controles.registreEslint(eslintApres),
-        REGISTRE_ESLINT,
-      ),
-    );
-  }
 
   if (erreurs.length > 0) {
     console.error(`Règles enfreintes (docs/regles) — ${String(erreurs.length)} :`);
@@ -145,8 +170,8 @@ function principal() {
     console.error(
       "La dette a baissé : le registre doit le dire. Lance `pnpm dette`, puis recommence.",
     );
-    for (const { regle, fichier, permis, reel } of aRetirer) {
-      console.error(`  ${regle.padEnd(16)} ${fichier} : ${String(permis)} → ${String(reel)}`);
+    for (const { regle, cle, permis, reel } of aRetirer) {
+      console.error(`  ${regle.padEnd(16)} ${cle} : ${String(permis)} → ${String(reel)}`);
     }
   }
   resumeDeLaDette(mesure, registre.controles_a_construire);

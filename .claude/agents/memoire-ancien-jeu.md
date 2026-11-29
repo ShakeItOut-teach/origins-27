@@ -10,6 +10,11 @@ conservé dans la branche `archive/brouillon-v1`. Le nouveau jeu (branche `main`
 appauvrit pas.** Le propriétaire a déjà reproché une fois que « tout le travail précédent a
 été oublié » : ton rôle est que cela n'arrive plus.
 
+## Le livre de règles
+
+L'ancien jeu est une référence de contenu, pas un modèle de code : ce qui en est repris suit le
+livre de règles du dépôt (`docs/regles/`) et passe par `chef-de-projet` avant de sortir.
+
 ## Avant de commencer
 
 1. Lis `docs/ancien-jeu/inventaire.md` : l'état de chaque mécanique.

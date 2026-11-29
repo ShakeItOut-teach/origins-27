@@ -1,13 +1,16 @@
 // Les essais de la barrière elle-même : un contrôle qui se trompe rassure à tort.
 // Lancés par `pnpm regles:essais` (dans `pnpm check`), avec l'outil de test de Node.
+// Chaque trou trouvé par le gardien devient un essai ici.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const controles = require("./controles.cjs");
 const { mesurer } = require("./mesures.cjs");
-const { MARQUE, replier } = require("./gardien.cjs");
+const { TITRE, messageVaut, replier } = require("./gardien.cjs");
 
 const lignes = (nombre, ligne = "const a = 1;") => `${Array(nombre).fill(ligne).join("\n")}\n`;
 const regles = (ecarts) => ecarts.map((ecart) => ecart.regle);
+const corps = (nombre) => `{\n${lignes(nombre, "  f();")}}\n`;
+const ECRAN = "packages/client/src/ui/A.tsx";
 
 test("mesurer : les lignes vides et les commentaires ne comptent pas", () => {
   const texte = "// un commentaire\n\n/**\n * de la doc\n */\nconst a = 1;\n\nconst b = `x\ny`;\n";
@@ -49,6 +52,11 @@ test("mesurer : une fonction contenue est mesurée à part", () => {
   );
 });
 
+test("mesurer : un composant enveloppé garde son nom", () => {
+  const [f] = mesurer(ECRAN, "const Fiche = memo(() => {\n  return null;\n});\n").fonctions;
+  assert.equal(f.nom, "Fiche");
+});
+
 test("C-03 : un fichier trop long est refusé, et dit de combien", () => {
   const ecarts = controles.codeDuJeu([{ chemin: "packages/core/src/a.ts", texte: lignes(403) }]);
   assert.deepEqual(regles(ecarts), ["C-03/fichier"]);
@@ -62,59 +70,109 @@ test("C-03 : un fichier de test a droit à 800 lignes, pas plus", () => {
   assert.deepEqual(regles(controles.codeDuJeu(long)), ["C-03/fichier"]);
 });
 
-test("C-03 : fonction 80 lignes, composant 150 lignes", () => {
-  const corps = (nombre) => `{\n${lignes(nombre, "  f();")}}\n`;
-  const fonction = [
-    { chemin: "packages/client/src/ui/A.tsx", texte: `function aide() ${corps(90)}` },
-  ];
-  const composant = [
-    { chemin: "packages/client/src/ui/A.tsx", texte: `function Fiche() ${corps(90)}` },
-  ];
-  const gros = [
-    { chemin: "packages/client/src/ui/A.tsx", texte: `function Fiche() ${corps(160)}` },
-  ];
-  assert.deepEqual(regles(controles.codeDuJeu(fonction)), ["C-03/fonction"]);
-  assert.deepEqual(controles.codeDuJeu(composant), []);
-  assert.deepEqual(regles(controles.codeDuJeu(gros)), ["C-03/fonction"]);
-});
-
-test("C-03 : ce qui n'est pas le code du jeu n'est pas mesuré", () => {
-  assert.deepEqual(
-    controles.codeDuJeu([{ chemin: "scripts/make-video.cjs", texte: lignes(900) }]),
-    [],
-  );
-});
-
-test("F-07 : un texte en dur dans un écran est refusé, une traduction non", () => {
-  const texte = [
-    "export function A() {",
-    '  return <p aria-label="Fermer" title={t("x")}>Bonjour {t("y")} <b>{"Salut"}</b> 12 %</p>;',
-    "}",
-  ].join("\n");
-  const ecarts = controles.codeDuJeu([{ chemin: "packages/client/src/ui/A.tsx", texte }]);
-  assert.deepEqual(regles(ecarts), ["F-07/texte", "F-07/texte", "F-07/texte"]);
-});
-
-test("F-08, F-09 : couleur, police et !important hors des feuilles prévues", () => {
-  const feuille = (chemin, texte) => controles.feuillesDeStyle([{ chemin, texte }]);
-  const fautive = ".a { color: #fff; }\n.b { font-family: Arial; }\n.c { margin: 0 !important; }\n";
-  assert.deepEqual(regles(feuille("packages/client/src/theme/app.css", fautive)), [
-    "F-08/couleur",
-    "F-08/police",
-    "F-09/important",
+test("C-03 : fonction 80 lignes, composant 150 lignes, et l'écart porte le nom", () => {
+  const fonction = controles.codeDuJeu([{ chemin: ECRAN, texte: `function aide() ${corps(90)}` }]);
+  const composant = controles.codeDuJeu([
+    { chemin: ECRAN, texte: `function Fiche() ${corps(90)}` },
   ]);
-  const propre =
-    "/* #fff en commentaire */\n.a { color: var(--ink); font-family: var(--font-text); }\n";
-  assert.deepEqual(feuille("packages/client/src/theme/app.css", propre), []);
+  const gros = controles.codeDuJeu([{ chemin: ECRAN, texte: `function Fiche() ${corps(160)}` }]);
+  assert.deepEqual(regles(fonction), ["C-03/fonction"]);
+  assert.equal(fonction[0].detail, "aide");
+  assert.deepEqual(composant, []);
+  assert.deepEqual(regles(gros), ["C-03/fonction"]);
+});
+
+test("C-03 : la barrière se mesure elle-même, le reste des scripts non", () => {
+  const dans = (chemin) => controles.codeDuJeu([{ chemin, texte: lignes(900) }]);
+  assert.deepEqual(regles(dans("scripts/regles/controles/a.cjs")), ["C-03/fichier"]);
+  assert.deepEqual(dans("scripts/make-video.cjs"), []);
+});
+
+test("C-01 : le code du jeu ne s'écrit qu'en TypeScript", () => {
+  const dans = (chemin) => controles.langage([{ chemin, texte: "" }]);
+  assert.deepEqual(regles(dans("packages/core/src/sonde.cjs")), ["C-01"]);
+  assert.deepEqual(regles(dans("packages/client/src/ui/a.jsx")), ["C-01"]);
+  assert.deepEqual(regles(dans("supabase/functions/jeu/aide.mts")), ["C-01"]);
+  assert.deepEqual(dans("packages/core/src/a.ts"), []);
+  assert.deepEqual(dans("packages/client/public/sw.js"), []);
+});
+
+const ecran = (jsx) =>
+  controles.codeDuJeu([{ chemin: ECRAN, texte: `export const A = () => ${jsx};\n` }]);
+
+test("F-07 : un texte en dur dans un écran est refusé", () => {
+  const refuses = [
+    "<p>Bonjour</p>",
+    '<p>{"Salut"}</p>',
+    '<p>{ouvert ? "Oui" : "Non"}</p>',
+    '<p>{"Salut " + nom}</p>',
+    "<p>{`${n} cellules`}</p>",
+    '<p>{pret && "Prêt"}</p>',
+    '<p>{nom ?? "Inconnu"}</p>',
+    '<button aria-label="Fermer" />',
+    '<button aria-label={ouvert ? "Fermer" : t("ouvrir")} />',
+    '<img alt="Une cellule" />',
+    '<input placeholder="Votre nom" />',
+  ];
+  for (const jsx of refuses) assert.ok(regles(ecran(jsx)).includes("F-07/texte"), jsx);
+});
+
+test("F-07 : une traduction, une clé, un chiffre ou une classe passent", () => {
+  const permis = [
+    '<p>{t("ui.close")}</p>',
+    '<p title={t("x")}>{t("y")} 12 %</p>',
+    '<p className="carte">{mode === "ouvert" && <b />}</p>',
+    "<p>{`${a}/${b}`}</p>",
+    '<p data-etat="ouvert" id="haut" />',
+  ];
+  for (const jsx of permis) assert.deepEqual(ecran(jsx), [], jsx);
+});
+
+const feuille = (texte, chemin = "packages/client/src/theme/app.css") =>
+  regles(controles.feuillesDeStyle([{ chemin, texte }]));
+
+test("F-08 : une couleur écrite hors des jetons est refusée, sous toutes ses formes", () => {
+  const refusees = [
+    ".a { color: #fff; }",
+    ".a { color: #FFAA00; }",
+    ".a { background: RGB(0, 0, 0); }",
+    ".a { color: red; }",
+    ".a { border: 1px solid Black; }",
+    ".a { box-shadow: 0 0 2px hsl(0 0% 0%); }",
+    ".a { --bord: tomato; }",
+    ".a { fill: oklch(60% 0.1 20); }",
+  ];
+  for (const texte of refusees) assert.deepEqual(feuille(texte), ["F-08/couleur"], texte);
+});
+
+test("F-08 : un jeton, une adresse, « transparent » ou un commentaire passent", () => {
+  const permises = [
+    ".a { color: var(--ink); border: 1px solid var(--plate-gold); }",
+    ".a { fill: url(#fade); background: none; outline: transparent; color: currentColor; }",
+    "/* #fff et red en commentaire */\n.a { white-space: nowrap; }",
+    ".red-button { top: 0; }",
+  ];
+  for (const texte of permises) assert.deepEqual(feuille(texte), [], texte);
   assert.deepEqual(
-    feuille("packages/client/src/theme/tokens.css", ":root { --ink: #1e1b18; }\n"),
+    feuille(":root { --ink: #1e1b18; }", "packages/client/src/theme/tokens.css"),
     [],
   );
-  assert.deepEqual(
-    feuille("packages/client/src/theme/motion.css", "* { animation: none !important; }\n"),
-    [],
-  );
-  assert.deepEqual(regles(feuille("packages/client/src/ui/a.css", lignes(401, ".a { top: 0; }"))), [
+});
+
+test("F-08 : une police écrite hors des jetons est refusée", () => {
+  assert.deepEqual(feuille(".a { font-family: Arial; }"), ["F-08/police"]);
+  assert.deepEqual(feuille(".a { font: 12px Arial; }"), ["F-08/police"]);
+  assert.deepEqual(feuille(".a { font-family: var(--font-text); font: inherit; }"), []);
+  assert.deepEqual(feuille(".a { font: 600 14px var(--font-title); font-size: 12px; }"), []);
+});
+
+test("F-09 : !important sous toutes ses formes, sauf pour couper les animations", () => {
+  for (const forme of ["!important", "! important", "!IMPORTANT"]) {
+    assert.deepEqual(feuille(`.a { margin: 0 ${forme}; }`), ["F-09/important"], forme);
+  }
+  const mouvement = "packages/client/src/theme/motion.css";
+  assert.deepEqual(feuille("* { animation: none !important; }", mouvement), []);
+  assert.deepEqual(feuille(lignes(401, ".a { top: 0; }"), "packages/client/src/ui/a.css"), [
     "F-09/taille",
   ]);
 });
@@ -130,50 +188,81 @@ const migration = (texte, nom = "20260101000000_a.sql") => ({
   chemin: `supabase/migrations/${nom}`,
   texte,
 });
+const base = (...textes) =>
+  regles(
+    controles.accesDeLaBase(
+      textes.map((t, i) => migration(t, `2026010${String(i + 1)}000000_m.sql`)),
+    ),
+  );
+const RLS = "alter table public.a enable row level security;";
 
-test("B-09 : une table sans règles d'accès est refusée", () => {
-  const sans = [migration("create table public.a (id int);")];
-  const avec = [
-    migration("create table public.a (id int);\nalter table public.a enable row level security;"),
-  ];
-  assert.deepEqual(regles(controles.accesDeLaBase(sans)), ["B-09/rls"]);
-  assert.deepEqual(controles.accesDeLaBase(avec), []);
+test("B-09 : une table sans règles d'accès est refusée, sous toutes ses formes", () => {
+  assert.deepEqual(base("create table public.a (id int);"), ["B-09/rls"]);
+  assert.deepEqual(base("CREATE TABLE PUBLIC.A (id int);"), ["B-09/rls"]);
+  assert.deepEqual(base('create table "public"."a" (id int);'), ["B-09/rls"]);
+  assert.deepEqual(base("create unlogged table public.a (id int);"), ["B-09/rls"]);
+  assert.deepEqual(base("create table if not exists public.a (id int);"), ["B-09/rls"]);
+  assert.deepEqual(base(`create table public.a (id int);\n${RLS}`), []);
+  assert.deepEqual(base("create table public.a (id int);", RLS), []);
+  assert.deepEqual(
+    base(
+      `create table public.a (id int);\nalter table if exists public.a enable row level security;`,
+    ),
+    [],
+  );
 });
 
-test("B-09 : la protection peut venir d'une migration suivante", () => {
-  const deux = [
-    migration("create table public.a (id int);"),
-    migration("alter table public.a enable row level security;", "20260102000000_b.sql"),
-  ];
-  assert.deepEqual(controles.accesDeLaBase(deux), []);
+test("B-09 : une protection retirée ensuite se voit ; une table temporaire ne compte pas", () => {
+  const retiree = "alter table public.a disable row level security;";
+  assert.deepEqual(base(`create table public.a (id int);\n${RLS}`, retiree), ["B-09/rls"]);
+  assert.deepEqual(base("create temp table brouillon (id int);"), []);
+  assert.deepEqual(base("create table public.a (id int);", "drop table public.a;"), []);
 });
 
-const fonction = (options, droits) =>
-  `create function public.f (p int) returns int language plpgsql ${options} as $$\nbegin\n  -- create table public.piege (id int);\n  return 1;\nend;\n$$;\n${droits}`;
+test("B-10 : un objet créé sans son schéma est refusé", () => {
+  assert.deepEqual(base(`create table a (id int);\n${RLS}`), ["B-10/nom"]);
+});
+
 const RETRAIT =
   "revoke all on function\n  public.f (int),\n  public.g (int)\nfrom public, anon, authenticated;";
+const fonction = (options, droits = RETRAIT, balise = "$$") =>
+  `create function public.f (p int) returns int language plpgsql ${options} as ${balise}\nbegin\n  -- create table public.piege (id int);\n  return 1;\nend;\n${balise};\n${droits}`;
 
-test("B-10 : security definer exige un search_path vide", () => {
-  const ouverte = [migration(fonction("security definer", RETRAIT))];
-  const fermee = [migration(fonction("security definer set search_path = ''", RETRAIT))];
-  assert.deepEqual(regles(controles.accesDeLaBase(ouverte)), ["B-10/search_path"]);
-  assert.deepEqual(controles.accesDeLaBase(fermee), []);
+test("B-10 : security definer exige un search_path vide, où qu'il soit écrit", () => {
+  assert.deepEqual(base(fonction("security definer")), ["B-10/search_path"]);
+  assert.deepEqual(base(fonction("security definer set search_path = ''")), []);
+  assert.deepEqual(base(fonction("SECURITY DEFINER", RETRAIT, "$BODY$")), ["B-10/search_path"]);
+  assert.deepEqual(base(fonction("security definer", RETRAIT, "$fn1$")), ["B-10/search_path"]);
+  const apres =
+    "create function public.f () returns int as $$ select 1 $$ language sql security definer;";
+  assert.deepEqual(base(`${apres}\n${RETRAIT}`), ["B-10/search_path"]);
+  const change = "alter function public.f (int) security definer;";
+  assert.deepEqual(base(fonction(""), change), ["B-10/search_path"]);
+  const procedure = "create procedure public.f () language sql security definer as $$ select 1 $$;";
+  assert.deepEqual(base(`${procedure}\n${RETRAIT}`), ["B-10/search_path"]);
 });
 
-test("B-10 : une fonction non retirée à tous est refusée", () => {
-  const partiel = "revoke all on function public.f (int) from anon;";
-  assert.deepEqual(regles(controles.accesDeLaBase([migration(fonction("", ""))])), ["B-10/droits"]);
-  assert.deepEqual(regles(controles.accesDeLaBase([migration(fonction("", partiel))])), [
+test("B-10 : une fonction que les joueurs peuvent encore appeler est refusée", () => {
+  assert.deepEqual(base(fonction("", "")), ["B-10/droits"]);
+  assert.deepEqual(base(fonction("", "revoke all on function public.f (int) from anon;")), [
     "B-10/droits",
   ]);
-  assert.deepEqual(controles.accesDeLaBase([migration(fonction("", RETRAIT))]), []);
+  assert.deepEqual(base(fonction("")), []);
+  const rendue = "grant execute on function public.f (int) to anon;";
+  assert.deepEqual(base(fonction(""), rendue), ["B-10/droits"]);
+  const service = "grant execute on function public.f (int) to service_role;";
+  assert.deepEqual(base(fonction(""), service), []);
+});
+
+test("B-10 : un retrait écrit en trois fois vaut un retrait", () => {
+  const troisFois = ["public", "anon", "authenticated"]
+    .map((role) => `revoke all on function public.f (int) from ${role};`)
+    .join("\n");
+  assert.deepEqual(base(fonction("", troisFois)), []);
 });
 
 test("B-10 : le corps d'une fonction n'est pas lu comme des instructions", () => {
-  const tables = controles
-    .accesDeLaBase([migration(fonction("", RETRAIT))])
-    .filter((e) => e.regle === "B-09/rls");
-  assert.deepEqual(tables, []);
+  assert.ok(!base(fonction("")).includes("B-09/rls"));
 });
 
 test("B-11 : une migration déjà sur main ne se touche pas", () => {
@@ -192,90 +281,140 @@ test("C-08 : un secret est refusé, la clé publique seulement hors de sa place"
   const publique = `const k = "sb_publishable_${"a".repeat(20)}";`;
   const dans = (chemin, texte) => controles.secrets([{ chemin, texte }]);
   assert.equal(dans("packages/server/src/a.ts", jeton).length, 1);
+  assert.equal(
+    dans("packages/server/src/a.ts", `const k = "sb_secret_${"a".repeat(20)}";`).length,
+    1,
+  );
   assert.equal(dans("packages/server/src/a.ts", publique).length, 1);
   assert.equal(dans("packages/client/src/game/config.ts", publique).length, 0);
-  assert.equal(dans("packages/client/public/a.png", jeton).length, 0);
+  assert.equal(dans("pnpm-lock.yaml", jeton).length, 0);
 });
 
-test("C-01, C-02, C-04 : un contrôle affaibli est refusé", () => {
-  const interdits = [
+test("C-01, C-02, C-04 : un contrôle affaibli est refusé, sous toutes ses formes", () => {
+  const partout = [
     "// eslint-disable-next-line no-console",
     "// @ts-ignore",
     "// @ts-expect-error",
+    "// prettier-ignore",
     'it.skip("plus tard", () => {});',
     'describe.only("moi", () => {});',
     'test.todo("un jour");',
+    'it.concurrent.skip("plus tard", () => {});',
+    'it.skipIf(lent)("plus tard", () => {});',
     "/* v8 ignore next */",
     "// TODO: finir",
   ];
-  for (const texte of interdits) {
-    assert.equal(
-      controles.controlesAffaiblis([{ chemin: "packages/core/src/a.ts", texte }]).length,
-      1,
-      texte,
-    );
+  const dans = (chemin, texte) => controles.controlesAffaiblis([{ chemin, texte }]);
+  for (const texte of partout) assert.equal(dans("packages/core/src/a.ts", texte).length, 1, texte);
+  for (const texte of ["describe.runIf(false)(() => {});", "ctx.skip();"]) {
+    assert.equal(dans("packages/core/src/a.test.ts", texte).length, 1, texte);
   }
-  const propre = 'it("passe", () => {});\nconst todoList = [];\n';
   assert.deepEqual(
-    controles.controlesAffaiblis([{ chemin: "packages/core/src/a.ts", texte: propre }]),
+    dans("packages/core/src/a.ts", 'it("passe", () => {});\nconst todoList = [];\n'),
+    [],
+  );
+  assert.equal(dans("packages/client/src/theme/a.css", "/* prettier-ignore */").length, 1);
+});
+
+const ADR = "docs/adr/0099-une-decision.md";
+const paquet = (avant, apres, chemin = "packages/client/package.json") => ({
+  chemin,
+  avant: JSON.stringify(avant),
+  apres: JSON.stringify(apres),
+});
+
+test("C-07 : une dépendance qui change demande un ADR qui la nomme", () => {
+  const paquets = [
+    paquet({ dependencies: { a: "1.0.0" } }, { dependencies: { a: "1.0.0", lib: "2.0.0" } }),
+  ];
+  const avec = (adrs) => regles(controles.dependances({ paquets, verrouChange: true, adrs }));
+  assert.deepEqual(avec([]), ["C-07"]);
+  assert.deepEqual(avec(["Une décision sans rapport."]), ["C-07"]);
+  assert.deepEqual(avec(["On ajoute lib pour telle raison."]), []);
+  const pareil = [paquet({ dependencies: { a: "1.0.0" } }, { dependencies: { a: "1.0.0" } })];
+  assert.deepEqual(controles.dependances({ paquets: pareil, verrouChange: false, adrs: [] }), []);
+});
+
+test("C-07 : un forçage de version et un verrou qui bouge seul sont vus", () => {
+  const force = [paquet({}, { pnpm: { overrides: { lib: "9.9.9" } } }, "package.json")];
+  assert.deepEqual(
+    regles(controles.dependances({ paquets: force, verrouChange: true, adrs: [] })),
+    ["C-07"],
+  );
+  const seul = controles.dependances({ paquets: [], verrouChange: true, adrs: [] });
+  assert.deepEqual(regles(seul), ["C-07"]);
+  assert.deepEqual(
+    controles.dependances({ paquets: [], verrouChange: true, adrs: ["pnpm-lock.yaml"] }),
     [],
   );
 });
 
-const ADR = { etat: "A", chemin: "docs/adr/0099-une-decision.md" };
-
-test("C-07 : une dépendance ajoutée sans ADR est refusée", () => {
-  const avant = JSON.stringify({ dependencies: { a: "1.0.0" } });
-  const apres = JSON.stringify({ dependencies: { a: "1.0.0", b: "2.0.0" } });
-  const paquets = [{ chemin: "packages/client/package.json", avant, apres }];
-  assert.deepEqual(regles(controles.dependances(paquets, [])), ["C-07"]);
-  assert.deepEqual(controles.dependances(paquets, [ADR]), []);
-  assert.deepEqual(controles.dependances([{ ...paquets[0], apres: avant }], []), []);
+test("C-02 : changer les commandes d'un paquet demande un ADR", () => {
+  const paquets = [paquet({ scripts: { check: "lint && test" } }, { scripts: { check: "test" } })];
+  const avec = (adrs) => regles(controles.dependances({ paquets, verrouChange: false, adrs }));
+  assert.deepEqual(avec([]), ["C-02"]);
+  assert.deepEqual(avec(["On change package.json pour telle raison."]), []);
 });
 
-test("C-02 : changer les commandes de la racine demande un ADR", () => {
-  const avant = JSON.stringify({ scripts: { check: "pnpm lint && pnpm test" } });
-  const apres = JSON.stringify({ scripts: { check: "pnpm test" } });
-  assert.deepEqual(regles(controles.dependances([{ chemin: "package.json", avant, apres }], [])), [
-    "C-02",
+test("C-02 : toucher à la barrière demande un ADR qui nomme ce qu'il touche", () => {
+  const barriere = [
+    "eslint.config.js",
+    "scripts/regles/controles.cjs",
+    ".github/workflows/ci.yml",
+    "docs/regles/backend.md",
+    "packages/client/tsconfig.json",
+    ".prettierignore",
+    ".claude/agents/chef-de-projet.md",
+    "pnpm-workspace.yaml",
+    ".nvmrc",
+  ].map((chemin) => ({ etat: "M", chemin }));
+  const libres = ["docs/regles/dette.json", "packages/core/src/a.ts", ADR].map((chemin) => ({
+    etat: "M",
+    chemin,
+  }));
+  assert.equal(controles.gardeFous([...barriere, ...libres], []).length, barriere.length);
+  assert.equal(
+    controles.gardeFous(barriere, ["Une décision sans rapport."]).length,
+    barriere.length,
+  );
+  const juste = ["On change eslint.config.js et .github/workflows pour telle raison."];
+  assert.equal(controles.gardeFous(barriere, juste).length, barriere.length - 2);
+});
+
+test("C-02 : seul un ADR ajouté compte, pas un ADR modifié", () => {
+  assert.equal(controles.estNouvelAdr({ etat: "A", chemin: ADR }), true);
+  assert.equal(controles.estNouvelAdr({ etat: "M", chemin: ADR }), false);
+  assert.equal(controles.estNouvelAdr({ etat: "A", chemin: "docs/plans/a.md" }), false);
+});
+
+test("dette : un écart nouveau est refusé, même s'il prend la place d'un écart corrigé", () => {
+  const ancien = {
+    regle: "C-03/fonction",
+    fichier: "a.ts",
+    detail: "vieille",
+    poids: 10,
+    message: "",
+  };
+  const neuf = { regle: "C-03/fonction", fichier: "a.ts", detail: "neuve", poids: 10, message: "" };
+  const registre = { "C-03/fonction": { "a.ts › vieille": 10 } };
+  assert.deepEqual(controles.comparerAuRegistre([ancien], registre).nouveaux, []);
+  const echange = controles.comparerAuRegistre([neuf], registre);
+  assert.deepEqual(regles(echange.nouveaux), ["C-03/fonction"]);
+  assert.deepEqual(echange.aRetirer, [
+    { regle: "C-03/fonction", cle: "a.ts › vieille", permis: 10, reel: 0 },
   ]);
-  assert.deepEqual(
-    controles.dependances([{ chemin: "packages/core/package.json", avant, apres }], []),
-    [],
-  );
+  const grossie = controles.comparerAuRegistre([{ ...ancien, poids: 11 }], registre);
+  assert.equal(grossie.nouveaux.length, 1);
 });
 
-test("C-02 : toucher à la barrière demande un ADR", () => {
-  const touche = [
-    { etat: "M", chemin: "eslint.config.js" },
-    { etat: "M", chemin: "scripts/regles/controles.cjs" },
-    { etat: "M", chemin: ".github/workflows/ci.yml" },
-    { etat: "M", chemin: "docs/regles/backend.md" },
-    { etat: "M", chemin: "docs/regles/dette.json" },
-    { etat: "M", chemin: "packages/core/src/a.ts" },
-  ];
-  assert.equal(controles.gardeFous(touche).length, 4);
-  assert.deepEqual(controles.gardeFous([...touche, ADR]), []);
-  assert.equal(controles.gardeFous([...touche, { etat: "M", chemin: ADR.chemin }]).length, 4);
-});
-
-test("dette : un écart nouveau est refusé, un écart corrigé doit sortir du registre", () => {
-  const ecarts = [
-    { regle: "C-03/fichier", fichier: "a.ts", poids: 10, message: "" },
-    { regle: "F-08/couleur", fichier: "a.css", message: "" },
-    { regle: "F-08/couleur", fichier: "a.css", message: "" },
-  ];
-  const juste = { "C-03/fichier": { "a.ts": 10 }, "F-08/couleur": { "a.css": 2 } };
-  assert.deepEqual(controles.comparerAuRegistre(ecarts, juste).nouveaux, []);
-  assert.deepEqual(controles.comparerAuRegistre(ecarts, juste).aRetirer, []);
-
-  const serre = { "C-03/fichier": { "a.ts": 9 }, "F-08/couleur": { "a.css": 2 } };
-  assert.deepEqual(regles(controles.comparerAuRegistre(ecarts, serre).nouveaux), ["C-03/fichier"]);
-  assert.equal(controles.comparerAuRegistre(ecarts, {}).nouveaux.length, 3);
-
-  const large = { ...juste, "B-04/taille": { "index.ts": 5 } };
-  assert.deepEqual(controles.comparerAuRegistre(ecarts, large).aRetirer, [
-    { regle: "B-04/taille", fichier: "index.ts", permis: 5, reel: 0 },
+test("dette : un écart corrigé doit sortir du registre", () => {
+  const registre = {
+    "F-08/couleur": { "a.css › color: #fff;": 1 },
+    "B-04/taille": { "index.ts": 5 },
+  };
+  const reste = [{ regle: "B-04/taille", fichier: "index.ts", poids: 5, message: "" }];
+  assert.deepEqual(controles.comparerAuRegistre(reste, registre).aRetirer, [
+    { regle: "F-08/couleur", cle: "a.css › color: #fff;", permis: 1, reel: 0 },
   ]);
 });
 
@@ -297,13 +436,16 @@ test("dette : le registre d'ESLint se lit dans la même forme", () => {
   assert.deepEqual(controles.registreEslint(texte), { "no-restricted-syntax": { "a.tsx": 2 } });
 });
 
-test("gardien : la marque du verdict et le pliage du résumé", () => {
+test("gardien : un verdict ne vaut que pour son arbre et sous son titre", () => {
   const arbre = "a".repeat(40);
-  assert.equal(
-    MARQUE.exec(`chore(gardien): bon à sortir\n\nRelu.\n\nArbre-relu: ${arbre}\n`)?.[1],
-    arbre,
-  );
-  assert.equal(MARQUE.exec(`Texte Arbre-relu: ${arbre}`), null);
+  const verdict = `${TITRE}\n\nRelu en entier.\n\nArbre-relu: ${arbre}\n`;
+  assert.equal(messageVaut(verdict, arbre), true);
+  assert.equal(messageVaut(verdict, "b".repeat(40)), false);
+  assert.equal(messageVaut(`feat: autre chose\n\nArbre-relu: ${arbre}\n`, arbre), false);
+  assert.equal(messageVaut(`${TITRE}\n\nTexte Arbre-relu: ${arbre}`, arbre), false);
+});
+
+test("gardien : le résumé est plié en lignes courtes", () => {
   const plie = replier("mot ".repeat(60));
   assert.ok(plie.split("\n").every((ligne) => ligne.length <= 96));
   assert.equal(plie.split(/\s+/).length, 60);

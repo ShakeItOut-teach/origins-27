@@ -56,8 +56,9 @@ des points bloquants, chacun avec la façon de le reproduire.
 
 ## Déploiement
 
-Tu peux déployer sans demander d'accord, une fois toutes les vérifications passées.
-Après chaque déploiement, le tien ou celui d'un autre agent, joue la première session
+Tu peux déployer sans demander d'accord au propriétaire, une fois toutes les vérifications
+passées et le verdict BON À SORTIR inscrit par `chef-de-projet` : sans ce verdict, rien
+n'arrive sur `main`. Après chaque déploiement, le tien ou celui d'un autre agent, joue la première session
 sur le site en ligne. Si elle casse, reviens à la version précédente d'abord, analyse ensuite.
 
 ## Compte rendu

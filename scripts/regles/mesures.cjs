@@ -1,9 +1,15 @@
-// Mesurer un fichier TypeScript : ses lignes de code, ses fonctions, ses textes écrits en dur.
+// Mesurer un fichier de code : ses lignes, ses fonctions, ses textes écrits en dur.
 // On lit l'arbre du programme avec le compilateur TypeScript : aucune approximation par texte.
 const ts = require("typescript");
 
+const GENRES = [
+  [/\.tsx$/, ts.ScriptKind.TSX],
+  [/\.jsx$/, ts.ScriptKind.JSX],
+  [/\.[cm]?ts$/, ts.ScriptKind.TS],
+];
+
 function lire(chemin, texte) {
-  const genre = chemin.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const genre = GENRES.find(([motif]) => motif.test(chemin))?.[1] ?? ts.ScriptKind.JS;
   return ts.createSourceFile(chemin, texte, ts.ScriptTarget.Latest, true, genre);
 }
 
@@ -43,17 +49,24 @@ function estFonction(noeud) {
   );
 }
 
-/** Le nom d'une fonction, pris sur elle ou sur ce qui la reçoit (`const nom = () => …`). */
+function nomPorte(noeud) {
+  const porteNom =
+    ts.isVariableDeclaration(noeud) ||
+    ts.isPropertyAssignment(noeud) ||
+    ts.isPropertyDeclaration(noeud);
+  return porteNom && ts.isIdentifier(noeud.name) ? noeud.name.text : null;
+}
+
+/**
+ * Le nom d'une fonction, pris sur elle ou sur ce qui la reçoit : `const nom = () => …`, ou
+ * `const Fiche = memo(() => …)` quand elle est enveloppée par un appel.
+ */
 function nomDe(noeud) {
   if (noeud.name !== undefined && ts.isIdentifier(noeud.name)) return noeud.name.text;
   if (ts.isConstructorDeclaration(noeud)) return "constructor";
   const parent = noeud.parent;
-  const porteNom =
-    ts.isVariableDeclaration(parent) ||
-    ts.isPropertyAssignment(parent) ||
-    ts.isPropertyDeclaration(parent);
-  if (porteNom && ts.isIdentifier(parent.name)) return parent.name.text;
-  return "(sans nom)";
+  const enveloppe = ts.isCallExpression(parent) ? parent.parent : parent;
+  return nomPorte(enveloppe) ?? "(sans nom)";
 }
 
 const BRANCHES = new Set([
@@ -150,10 +163,58 @@ function fonctions(source, lignes) {
 
 const AVEC_LETTRE = /\p{L}/u;
 /** Les attributs dont la valeur est lue ou vue par le joueur. */
-const ATTRIBUTS_LUS = new Set(["aria-label", "title", "alt", "placeholder", "aria-description"]);
+const ATTRIBUTS_LUS = new Set([
+  "alt",
+  "aria-description",
+  "aria-label",
+  "aria-placeholder",
+  "aria-roledescription",
+  "aria-valuetext",
+  "placeholder",
+  "title",
+]);
 
-function estTexteLitteral(noeud) {
-  return ts.isStringLiteral(noeud) || ts.isNoSubstitutionTemplateLiteral(noeud);
+/** Les opérateurs dont un côté peut être le texte affiché : `a + "…"`, `x || "…"`, `c && "…"`. */
+const COLLE_OU_CHOISIT = new Set([
+  ts.SyntaxKind.PlusToken,
+  ts.SyntaxKind.BarBarToken,
+  ts.SyntaxKind.QuestionQuestionToken,
+]);
+
+/**
+ * Les textes qu'une expression peut afficher : un littéral, un gabarit, les branches d'un choix,
+ * les morceaux d'un collage. On n'entre pas dans un appel : `t("cle")` porte une clé, pas un texte.
+ */
+function textesAffiches(expression) {
+  if (ts.isStringLiteral(expression) || ts.isNoSubstitutionTemplateLiteral(expression)) {
+    return [expression.text];
+  }
+  if (ts.isParenthesizedExpression(expression)) return textesAffiches(expression.expression);
+  if (ts.isTemplateExpression(expression)) {
+    const morceaux = [expression.head.text, ...expression.templateSpans.map((s) => s.literal.text)];
+    const dedans = expression.templateSpans.flatMap((s) => textesAffiches(s.expression));
+    return [morceaux.join(" "), ...dedans];
+  }
+  if (ts.isConditionalExpression(expression)) {
+    return [...textesAffiches(expression.whenTrue), ...textesAffiches(expression.whenFalse)];
+  }
+  if (!ts.isBinaryExpression(expression)) return [];
+  const operateur = expression.operatorToken.kind;
+  if (operateur === ts.SyntaxKind.AmpersandAmpersandToken) return textesAffiches(expression.right);
+  if (!COLLE_OU_CHOISIT.has(operateur)) return [];
+  return [...textesAffiches(expression.left), ...textesAffiches(expression.right)];
+}
+
+/** L'expression qu'un bout d'écran affiche : entre deux balises, ou dans un attribut lu. */
+function expressionAffichee(noeud, source) {
+  if (ts.isJsxExpression(noeud)) {
+    const entreBalises = ts.isJsxElement(noeud.parent) || ts.isJsxFragment(noeud.parent);
+    return entreBalises ? noeud.expression : undefined;
+  }
+  if (!ts.isJsxAttribute(noeud) || !ATTRIBUTS_LUS.has(noeud.name.getText(source))) return undefined;
+  const valeur = noeud.initializer;
+  if (valeur === undefined) return undefined;
+  return ts.isJsxExpression(valeur) ? valeur.expression : valeur;
 }
 
 /** Les textes écrits en dur dans l'écran : entre deux balises, ou dans un attribut lu. */
@@ -165,19 +226,12 @@ function textesEnDur(source) {
     resultat.push({ ligne, texte: texte.trim().replace(/\s+/g, " ").slice(0, 40) });
   };
   const visiter = (noeud) => {
-    if (ts.isJsxText(noeud)) {
-      noter(noeud, noeud.text);
-    } else if (ts.isJsxExpression(noeud) && noeud.expression !== undefined) {
-      const dansUneBalise = ts.isJsxElement(noeud.parent) || ts.isJsxFragment(noeud.parent);
-      if (dansUneBalise && estTexteLitteral(noeud.expression)) {
-        noter(noeud, noeud.expression.text);
-      }
-    } else if (ts.isJsxAttribute(noeud) && ATTRIBUTS_LUS.has(noeud.name.getText(source))) {
-      const valeur = noeud.initializer;
-      if (valeur !== undefined && ts.isStringLiteral(valeur)) noter(noeud, valeur.text);
-      const dedans =
-        valeur !== undefined && ts.isJsxExpression(valeur) ? valeur.expression : undefined;
-      if (dedans !== undefined && estTexteLitteral(dedans)) noter(noeud, dedans.text);
+    if (ts.isJsxText(noeud)) noter(noeud, noeud.text);
+    const affichee = expressionAffichee(noeud, source);
+    if (affichee !== undefined) {
+      textesAffiches(affichee).forEach((texte) => {
+        noter(noeud, texte);
+      });
     }
     ts.forEachChild(noeud, visiter);
   };
@@ -185,14 +239,14 @@ function textesEnDur(source) {
   return resultat;
 }
 
-/** Tout ce qu'on mesure d'un fichier TypeScript, en une fois. */
+/** Tout ce qu'on mesure d'un fichier de code, en une fois. */
 function mesurer(chemin, texte) {
   const source = lire(chemin, texte);
   const lignes = lignesDeCode(source);
   return {
     lignes: lignes.size,
     fonctions: fonctions(source, lignes),
-    textes: chemin.endsWith(".tsx") ? textesEnDur(source) : [],
+    textes: /\.[jt]sx$/.test(chemin) ? textesEnDur(source) : [],
   };
 }
 

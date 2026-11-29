@@ -24,6 +24,10 @@ function principal() {
     process.exit(1);
   }
   const entree = fichiersDEntree();
+  if (!entree.some((fichier) => fichier.genre === "js")) {
+    console.error("Aucun script trouvé dans la page d'entrée : la mesure ne voudrait rien dire.");
+    process.exit(1);
+  }
   const poidsDe = (genre) =>
     entree
       .filter((fichier) => fichier.genre === genre)

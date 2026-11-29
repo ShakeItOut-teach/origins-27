@@ -9,8 +9,9 @@ Tenu par `chef-de-projet`. Voir [README.md](README.md) pour le mode d'emploi.
 Aucun `any`, aucune assertion non nulle (`!`), aucun `@ts-ignore`, `@ts-expect-error` ni
 `@ts-nocheck`. Un `as` qui force un type sur une valeur venue de l'extérieur (réseau, stockage,
 base) est interdit : on la vérifie d'abord (schéma ou garde de type). Une clé de texte ne se
-fabrique pas par collage suivi d'un `as` : `data` fournit des constructeurs de clés typés. Cela
-vaut pour tout le code, `supabase/functions` compris.
+fabrique pas par collage suivi d'un `as` : `data` fournit des constructeurs de clés typés. Le
+code du jeu (`packages/*/src`, `supabase/functions`) ne s'écrit qu'en `.ts` ou `.tsx`, là où le
+lint et les types le contrôlent.
 
 - **Pourquoi :** une erreur que le compilateur aurait vue ne doit jamais arriver chez un joueur.
 - **Contrôle :** Machine (`pnpm lint`, `pnpm typecheck`, `pnpm regles`) ; Gardien pour les `as`.
@@ -18,14 +19,19 @@ vaut pour tout le code, `supabase/functions` compris.
 
 ### C-02 — Aucun contrôle affaibli
 
-Jamais de règle désactivée (`eslint-disable`), de test ignoré (`.skip`, `.only`, `.todo`), de
-plafond relevé, de fichier ajouté à une liste d'exceptions, de ligne ajoutée à un registre de
-dette, pour faire passer un changement. Toucher à un fichier de la barrière (`docs/regles`,
-`scripts/regles`, la configuration du lint, des types, des tests, des frontières, des crochets,
-de la CI, les commandes de `package.json`) demande un ADR dans le même changement.
+Jamais de règle désactivée (`eslint-disable`), de mise en forme désactivée
+(`prettier-ignore`), de test ignoré ou conditionnel (`.skip`, `.only`, `.todo`, `.skipIf`…), de
+code retiré de la couverture, de plafond relevé, de fichier ajouté à une liste d'exceptions, de
+ligne ajoutée à un registre de dette, pour faire passer un changement.
+
+Toucher à un fichier de la barrière demande un ADR nouveau, qui le nomme, dans le même
+changement : `docs/regles`, `scripts/regles`, `.claude/agents`, `.github/workflows`, la
+configuration du lint, des types (tous les `tsconfig`), des tests, des frontières, de la mise
+en forme, des commits et des crochets, `.nvmrc`, `pnpm-workspace.yaml`, et les commandes de
+tout `package.json`.
 
 - **Pourquoi :** un contrôle qu'on peut éteindre ne contrôle rien.
-- **Contrôle :** Machine (`pnpm lint`, `pnpm regles`).
+- **Contrôle :** Machine (`pnpm lint`, `pnpm regles`) ; Gardien (l'ADR dit-il vrai ?).
 
 ### C-03 — Des fichiers et des fonctions courts
 
@@ -76,12 +82,13 @@ connaissent pas : ils partagent `core` et `data`. Aucun cycle.
 
 ### C-07 — Aucune dépendance sans décision
 
-Toute bibliothèque ajoutée, retirée ou changée a son ADR dans le même changement. Les versions
-sont verrouillées (`pnpm-lock.yaml`, installation `--frozen-lockfile`).
+Toute bibliothèque ajoutée, retirée, changée de version ou forcée (`overrides`) a son ADR
+nouveau, qui la nomme, dans le même changement. Les versions sont verrouillées
+(`pnpm-lock.yaml`, installation `--frozen-lockfile`) ; un verrou qui change seul demande aussi
+son ADR.
 
 - **Pourquoi :** chaque bibliothèque est un risque de sécurité, de poids et d'abandon.
-- **Contrôle :** Machine (`pnpm regles` : un `package.json` dont les dépendances changent exige
-  un ADR nouveau dans le même changement).
+- **Contrôle :** Machine (`pnpm regles`) ; Gardien (la bibliothèque est-elle justifiée ?).
 
 ### C-08 — Aucun secret dans le dépôt
 
@@ -136,7 +143,10 @@ Un test instable est un bug : on le répare ou on le supprime, on ne le relance 
 
 Une branche courte qui part de `main` ; une PR qui fait une seule chose et se relit en dix
 minutes ; des commits conventionnels. Un remaniement et un changement de comportement ne
-voyagent pas dans la même PR.
+voyagent pas dans le même commit, et en règle générale pas dans la même PR. Une seule
+exception : quand une correction touche un fichier en dette, qui n'a pas le droit de grossir,
+le remaniement qui y fait de la place — déplacer du code sans le changer — peut la précéder
+dans la même PR, dans son propre commit.
 
 - **Pourquoi :** on ne relit bien que ce qui est petit ; on n'annule bien que ce qui est seul.
 - **Contrôle :** Machine (format des commits, crochet et CI) ; Gardien.
@@ -144,7 +154,9 @@ voyagent pas dans la même PR.
 ### C-14 — Rien ne sort sans le gardien
 
 Tout changement est relu en entier par `chef-de-projet`, qui ne l'a pas écrit. Sans verdict
-**BON À SORTIR** portant sur ce changement précis, il ne part pas. `pnpm check` et la CI sont
+**BON À SORTIR** portant sur ce changement précis, il ne part pas. Le verdict est le dernier
+commit de la branche : un commit vide, au titre fixé, qui nomme l'empreinte de ce qui a été
+relu. La branche rejoint `main` sans que ses commits soient écrasés. `pnpm check` et la CI sont
 au vert avant toute mise en ligne.
 
 - **Pourquoi :** tout le code est écrit par des agents ; il faut un regard qui n'est pas celui

@@ -44,17 +44,21 @@ Celui qui écrit un changement n'est jamais celui qui le déclare bon à sortir.
 2. Le test d'abord, puis le code.
 3. `pnpm check` au vert : format, lint, types, frontières, **règles** (`pnpm regles`), tests.
 4. Le gardien relit tout le changement. S'il n'a rien à refuser, il lance
-   `pnpm gardien bon "…"` : la commande rejoue tous les contrôles, puis inscrit un commit de
-   verdict qui nomme l'empreinte exacte de ce qui a été relu. Un commit ajouté ensuite annule
-   le verdict. Sans verdict, le push vers `main` est refusé.
-5. La CI rejoue tous les contrôles et vérifie le verdict. Verte : le changement part en ligne.
+   `pnpm gardien bon "…"` : la commande rejoue tous les contrôles, puis inscrit le verdict — un
+   commit vide, au titre fixé, qui nomme l'empreinte exacte de ce qui a été relu. Un commit
+   ajouté ensuite annule le verdict. Sans verdict, le push vers `main` est refusé.
+5. La branche rejoint `main` par avance rapide ou par un commit de fusion, jamais en écrasant
+   ses commits : le verdict doit rester le dernier commit de la branche.
+6. La CI rejoue tous les contrôles et vérifie le verdict. Verte : le changement part en ligne.
    Rouge : rien ne part.
 
 ## Changer une règle
 
 Une règle ne se contourne pas, elle se change — par une décision écrite :
 
-1. Un ADR dans `docs/adr/` dit quelle règle change, pourquoi, et ce qu'on risque.
+1. Un ADR nouveau dans `docs/adr/` dit quelle règle change, pourquoi, et ce qu'on risque. Il
+   nomme ce qu'il touche : le fichier de la barrière, ou la dépendance. Un ADR qui parle
+   d'autre chose n'ouvre rien.
 2. Le propriétaire l'accepte.
 3. La règle et son contrôle automatique changent dans la même PR que l'ADR.
 
@@ -64,18 +68,39 @@ passer un changement est une infraction à la règle `C-02`.
 ## La dette : les écarts d'avant les règles
 
 Le jour où ces règles ont été adoptées (29/11/2026), une partie du code ne les respectait pas
-encore. Ces écarts sont **comptés, fichier par fichier**, dans deux registres :
+encore. Ces écarts sont **comptés un par un** dans deux registres :
 
-- `eslint-suppressions.json` — les écarts aux règles de lint (taille, complexité, accessibilité…) ;
-- `docs/regles/dette.json` — les écarts aux autres contrôles (`pnpm regles`).
+- `docs/regles/dette.json` — ce que mesure `pnpm regles` : taille et complexité du code, textes
+  et couleurs en dur, droits de la base. Chaque écart y a sa ligne : cette fonction, ce texte,
+  cette couleur ;
+- `eslint-suppressions.json` — les écarts aux règles de lint ajoutées avec le livre (clic sur
+  un élément sans rôle, heure de l'appareil lue dans un écran, dépendances des hooks). Le
+  compte s'y fait par fichier et par règle de lint.
 
-Trois choses sont garanties par la machine :
+Ce que la machine garantit :
 
-1. **Aucun écart nouveau.** Un fichier neuf, ou un fichier déjà propre, n'a droit à rien.
+1. **Aucun écart nouveau.** Un fichier neuf ou une fonction neuve n'a droit à rien, même dans
+   un fichier déjà en dette. Un écart qui grossit est refusé.
 2. **La dette ne peut que baisser.** Ajouter une ligne à un registre, ou y augmenter un nombre,
    fait échouer `pnpm regles`.
-3. **Un écart corrigé disparaît pour toujours.** Dès qu'un fichier n'a plus besoin de son
-   exception, le contrôle exige qu'on la retire.
+3. **Un écart corrigé disparaît pour toujours.** Dès qu'une ligne du registre n'a plus lieu
+   d'être, le contrôle exige qu'on la retire (`pnpm dette`).
+
+Conséquence voulue : renommer ou déplacer une fonction en dette, c'est d'abord la remettre aux
+règles.
 
 L'objectif est zéro : les deux registres vides, puis supprimés. `pnpm regles` affiche à chaque
 passage ce qu'il reste.
+
+## Ce que la machine ne garantit pas
+
+Il faut le savoir pour ne pas se croire protégé à tort :
+
+- Dans `eslint-suppressions.json`, un écart corrigé peut laisser sa place à un autre de la même
+  règle de lint, dans le même fichier. Le gardien le voit en relisant ; la machine, non.
+- Les contrôles lisent des formes d'écriture. Une valeur coupée sur plusieurs lignes, un texte
+  passé par une variable, une table nommée dans le corps d'une fonction leur échappent : chaque
+  règle dit ce qui reste au gardien.
+- Le verdict est une discipline : un commit de verdict écrit à la main, sans relecture, aurait
+  la même forme. Protéger la branche `main` sur GitHub et faire relire par un service lancé par
+  la CI fermeraient ce trou ; les deux demandent une décision du propriétaire (ADR 0017).
