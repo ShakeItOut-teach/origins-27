@@ -1,0 +1,1961 @@
+# Plan — remettre tout le code aux règles
+
+Date : 2026-11-29 · Rédigé par `chef-de-projet` · Livre de règles : `docs/regles/`
+
+Le 29/11/2026, cinq relecteurs ont lu tout le code contre le livre de règles. Ils ont trouvé
+**176 écarts : 15 bloquants, 86 majeurs, 75 mineurs**. Leurs rapports sont archivés dans
+`docs/regles/audit-2026-11-29/` (avec la correspondance des numéros de règles). Ce plan les
+range en tâches. Il ne recopie pas les rapports : pour le détail d'un écart, ouvrir le rapport
+à la ligne citée (« serveur n° 3 » = ligne 3 du tableau de `audit-serveur.md`).
+
+**Comment s'en servir.** Une tâche = une branche courte partie de `main` = une PR. Le test
+d'abord (il doit échouer avant la correction), puis le code. `pnpm check` au vert. Puis le
+verdict de `chef-de-projet` (`pnpm gardien bon "…"`), sans lequel rien n'arrive sur `main`.
+Après une correction qui fait baisser la dette, lancer `pnpm dette` : la ligne du registre doit
+disparaître ou baisser dans la même PR. Prendre une tâche dont tout ce qu'elle « attend » est
+fait. Dans un lot, la plus urgente est en haut.
+
+**Un fichier en dette ne peut pas grossir.** Une correction qui doit ajouter du code dans un
+fichier ou une fonction déjà trop longs commence par y faire de la place : soit la tâche de
+découpage du lot 5 passe d'abord, soit un commit de remaniement (du code déplacé, rien de
+changé) précède la correction dans la même PR (`C-13`).
+
+**Déjà résolus par la branche `regles-et-gardien`** (8 écarts, aucune tâche) : `pnpm regles`,
+`pnpm gardien` et les deux registres de dette existent ; les plafonds de taille (C-03) sont
+mesurés ; tests ignorés et marques « à faire » sont refusés ; les règles des hooks sont
+branchées ; les planchers de couverture sont dans `vitest.config.ts` ; le format des commits
+est revérifié en CI ; le budget de poids existe (`pnpm poids`). Écarts : serveur n° 17 ;
+données n° 1, 2, 3, 4, 7, 27, 32.
+
+**Le compteur.**
+
+- Écarts à corriger : 168 — 14 bloquants, 81 majeurs, 73 mineurs (plus les 8 déjà résolus).
+- Tâches : 132 — lot 1 : 12 ; lot 2 : 11 ; lot 3 : 11 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 4 ;
+  lot 7 : 29.
+- Les 25 contrôles « à construire » de `docs/regles/dette.json` sont tous rattachés à une
+  tâche (cité dans « Terminé quand »).
+
+**Abréviations des chemins.** `client/…`, `core/…`, `data/…`, `server/…`, `bots/…` =
+`packages/<paquet>/src/…` ; `fn` = `supabase/functions/jeu/index.ts` ; `mig/` =
+`supabase/migrations/` ; `ci.yml` = `.github/workflows/ci.yml`.
+
+**Rôles.** `backend-senior` (serveur, base, moteur, données, robots), `interface-senior` (tout
+ce que le joueur voit), `tests-qualite` (contrôles et tests seuls). Le gardien relit tout.
+
+## Décisions attendues du propriétaire
+
+Ces questions ne se tranchent pas par le code. Tant qu'elles restent ouvertes, les tâches qui
+les attendent ne commencent pas ; tout le reste peut avancer.
+
+**D1 — Le hasard dans les chasses.** Aujourd'hui, une chasse (proie, prédateur, Léviathan,
+apprivoisement) se gagne ou se perd par un tirage, même à armée égale. La consigne du 26/11 ne
+visait que les combats contre joueurs et organismes simulés. Choix : (a) plus de tirage, la
+force décide, comme pour les raids ; (b) garder le tirage pour les chasses et l'écrire dans
+`B-25`. Recommandation : (a), pour une seule règle simple. Bloque R-27.
+
+**D2 — Le joueur n° 501 d'une saison.** Un monde a 500 places, mais rien ne l'impose : tout le
+monde entre dans la même saison. Choix : (a) ouvrir un deuxième monde, identique, pour les
+suivants ; (b) refuser l'entrée et faire attendre la saison suivante. Recommandation : (a) —
+c'est ce qui permet d'accueillir des millions de joueurs. Bloque R-11.
+
+**D3 — Combien de temps on garde les choses avant de les effacer.** Ordres traités, combats,
+espionnages, présences, messages, comptes anonymes abandonnés : rien n'est jamais effacé, et la
+base grossira sans fin. Effacer des données de joueurs demande votre accord écrit.
+Proposition : ordres 7 jours ; combats, espionnages et renforts 30 jours après la fin de leur
+saison ; présences comptées puis effacées après 400 jours ; comptes anonymes sans partie
+30 jours. Bloque R-12 et R-22.
+
+**D4 — Le lien de connexion ouvert sur un autre appareil.** Pour qu'un lien piégé ne puisse
+plus voler une partie, la connexion par e-mail ne marchera que sur l'appareil qui l'a
+demandée. Choix : (a) accepter cette limite ; (b) ajouter un code à recopier, qui marche
+partout. Recommandation : (a) d'abord, (b) plus tard si des joueurs s'en plaignent. Bloque R-02.
+
+**D5 — Les avis après suppression du compte.** La règle `C-09` ne garde que ce qui est sans
+lien avec le joueur et sans texte libre. Aujourd'hui les avis restent, texte compris. Choix :
+(a) garder la note seule, sans lien et sans texte ; (b) tout effacer. Dans les deux cas, les
+textes déjà gardés seront effacés : votre accord est nécessaire. Recommandation : (a). Bloque
+R-23.
+
+**D6 — Les tailles de texte ramenées à l'échelle de la charte.** La charte a 8 tailles ; le
+site en emploie une quinzaine. Les ramener à l'échelle change un peu le rendu de chaque écran
+(12 px devient 11 ou 13…). Choix : (a) accepter, sur captures avant et après ; (b) ajouter des
+tailles à la charte. Recommandation : (a). Bloque R-69.
+
+**D7 — Un relecteur indépendant lancé par la CI.** Le verdict du gardien ne protège pas contre
+un faux verdict écrit à la main (ADR 0017). Un relecteur lancé par la CI elle-même fermerait ce
+trou, mais c'est un service payant. Choix : oui ou non, et à quel prix. Recommandation : oui
+quand le jeu aura ses premiers joueurs réguliers. Ne bloque aucune tâche de ce plan.
+
+## Lot 1 — Ce qui peut coûter une partie à un joueur (bloquants)
+
+### R-01 — Deux onglets ouverts ne font plus perdre la partie
+
+- **Règles :** F-06, F-04, C-16
+- **Gravité :** bloquant
+- **Rôle :** interface-senior
+- **Fichiers :** `client/game/api.ts` (et un `client/game/session.ts` si la PR s'y prête), leurs
+  tests
+- **Constat :** la session n'est lue qu'une fois (`api.ts:89-95`). Un renouvellement refusé
+  crée un compte anonyme neuf qui écrase la session (`api.ts:117-137`). Deux onglets suffisent.
+- **Terminé quand :** test « deux `createApi` sur le même stockage » : le second relit la
+  session de l'autre, aucun compte n'est créé ; renouvellements sérialisés entre onglets ; une
+  session perdue mène à « retrouver ma partie par e-mail », jamais à un compte neuf.
+- **Attend :** rien
+- **Écarts couverts :** socle n° 2
+
+### R-02 — Un lien piégé ne peut plus voler une partie
+
+- **Règles :** F-06
+- **Gravité :** bloquant
+- **Rôle :** interface-senior (avec backend-senior pour `/reprendre`)
+- **Fichiers :** `client/game/api.ts`, `client/main.tsx`, `fn` (`/reprendre`), tests
+- **Constat :** toute session trouvée dans `#access_token=` est adoptée (`api.ts:67-81`,
+  `main.tsx:91-97`), puis `reprendre` déplace la partie de la victime vers ce compte
+  (`fn`:118-136).
+- **Terminé quand :** flux PKCE (ou jeton à usage unique) ; test : `takeSessionFromHash` sans
+  demande préalable rend `false` et `reprendre` n'est pas appelé.
+- **Attend :** décision D4
+- **Écarts couverts :** socle n° 1
+
+### R-03 — Un stockage bloqué ou plein ne donne plus une page blanche
+
+- **Règles :** F-19, F-05
+- **Gravité :** bloquant
+- **Rôle :** interface-senior
+- **Fichiers :** nouveau `client/game/storage.ts`, `client/main.tsx`, `client/App.tsx`,
+  `client/ui/ApexSheets.tsx`
+- **Constat :** `window.localStorage` est lu sans protection dès le chargement du module
+  (`main.tsx:24, 78, 92…`, `App.tsx:230, 250…`). Cookies refusés ou stockage plein : exception,
+  page blanche avant React.
+- **Terminé quand :** un seul module ouvre le stockage, rattrape l'accès et retombe sur un
+  stockage en mémoire ; test avec un stockage dont l'accès et `setItem` lèvent ; plus aucun
+  `window.localStorage` hors de ce module.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 3
+
+### R-04 — Une erreur d'affichage propose de recharger au lieu d'une page blanche
+
+- **Règles :** F-05, F-14, C-05
+- **Gravité :** bloquant
+- **Rôle :** interface-senior
+- **Fichiers :** nouveau `client/ui/ErrorBoundary.tsx`, `client/main.tsx`,
+  `client/cell/CellCanvas.tsx`, `MapCanvas.tsx`, `OceanCanvas.tsx`, textes dans `data`
+- **Constat :** aucune barrière d'erreur (`main.tsx:158-162`) : une exception de rendu démonte
+  tout. `void app.init()` sans `catch` et perte du contexte WebGL non gérée : la cellule
+  disparaît (`CellCanvas.tsx:47-55`).
+- **Terminé quand :** barrière autour de `<App>` et de chaque vue PixiJS ; planche fixe
+  `public/planches/cellule.svg` si PixiJS échoue ; test : un enfant qui lève affiche le bouton
+  « Recharger ».
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 1 ; socle n° 13
+
+### R-05 — Serveur lent ou absent : le joueur voit qu'on attend, et peut réessayer
+
+- **Règles :** F-05, F-04
+- **Gravité :** bloquant
+- **Rôle :** interface-senior
+- **Fichiers :** `client/game/store.ts`, `client/App.tsx`, nouveau `client/ui/SyncBadge.tsx`,
+  textes dans `data`
+- **Constat :** avant la première réponse, l'écran est un `<main>` vide (`App.tsx:652-654`).
+  Le magasin réessaie toutes les 3 s, sans fin et sans attente croissante (`store.ts:27,
+165-168`) ; la file d'ordres est invisible (`store.ts:154-170`).
+- **Terminé quand :** attente croissante avec écart aléatoire (1 s à 60 s), relance au retour
+  du réseau ; `getStatus()` abonnable ; écran d'attente puis « hors ligne » + « Réessayer »
+  après deux échecs ; badge d'envoi toujours visible ; test avec un `Remote` qui rejette.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 2, 18 ; socle n° 4
+
+### R-06 — Un site resté ouvert propose de recharger quand le serveur est plus récent
+
+- **Règles :** C-16, F-04
+- **Gravité :** bloquant
+- **Rôle :** interface-senior
+- **Fichiers :** `client/game/api.ts`, `client/game/store.ts`, écran de mise à jour, textes
+- **Constat :** `deserializeState` refuse toute version > 11 (`core/player.ts:1024-1033`). Le
+  jour où le serveur enverra la version 12, un onglet ouvert renverra ses ordres toutes les 3 s
+  pour toujours, sans rien dire (`api.ts:195-201`).
+- **Terminé quand :** erreur typée `clientTooOld` ; le magasin passe à l'état « mise à jour » et
+  l'écran propose « Recharger » ; test : un état de version 99 ne déclenche aucun réessai.
+- **Attend :** rien (doit sortir avant R-08)
+- **Écarts couverts :** socle n° 3
+
+### R-07 — Revenir après une longue absence ne bloque plus la partie
+
+- **Règles :** B-22, B-21
+- **Gravité :** bloquant
+- **Rôle :** backend-senior
+- **Fichiers :** `core/advance.ts`, `core/apply.ts`, `core/rivals.ts`, tests
+- **Constat :** chaque naissance de cellule fait un tour complet de la boucle d'`advance`
+  (`advance.ts:298, 362-363`), sans plafond. Après le jour 27, minuits et attaques de robots
+  restent des événements (`advance.ts:305-308`, `rivals.ts:635-640`).
+- **Terminé quand :** naissances par lots (`troopsBorn { count }`, l'ancien événement reste lu
+  par le client tant qu'il existe : C-16) ; plus rien de programmé après la saison ; livre le
+  contrôle de `dette.json` **B-22 « 27 jours d'absence et une armée maximale dans un budget
+  fixe »** (compter les tours de boucle).
+- **Attend :** rien
+- **Écarts couverts :** moteur n° 2, 8
+
+### R-08 — Une sauvegarde change de version quand sa forme change
+
+- **Règles :** B-20, C-16, B-27
+- **Gravité :** bloquant
+- **Rôle :** backend-senior
+- **Fichiers :** `core/types.ts`, `core/player.ts`, nouveau `packages/core/fixtures/saves/`
+- **Constat :** la version est restée à 11 alors qu'au moins 8 champs sont arrivés
+  (`types.ts:387`, `player.ts:1054`). Un retour à la version d'avant perdrait ces champs. Les
+  « anciennes sauvegardes » des tests sont refaites à partir d'aujourd'hui (`hunt.test.ts:621`).
+- **Terminé quand :** version 12 et table des versions dans `deserializeState` ; un test fige
+  la liste des clés de `serializeState` avec sa version ; livre le contrôle **B-20 « un exemple
+  figé de chaque version de sauvegarde »** (fichiers jamais régénérés).
+- **Attend :** R-06 en ligne
+- **Écarts couverts :** moteur n° 1, 9
+
+### R-09 — Quitter sa bannière ou relâcher son compagnon demande une confirmation
+
+- **Règles :** F-13
+- **Gravité :** bloquant
+- **Rôle :** interface-senior
+- **Fichiers :** nouveau `client/ui/ConfirmButton.tsx`, `client/ui/AllianceSheet.tsx`,
+  `client/ui/CompanionPanel.tsx`, `client/ui/PoliticsPanel.tsx`, liste des ordres dans `data`
+- **Constat :** « Rejoindre » une autre bannière (`AllianceSheet.tsx:371-380`) et « Relâcher »
+  le compagnon (`CompanionPanel.tsx:106-115`) partent en un toucher, sans retour possible.
+- **Terminé quand :** liste des ordres destructeurs dans `data` ; confirmation en deux temps qui
+  dit ce qui sera perdu ; livre le contrôle **F-13 « chaque ordre irréversible passe par la
+  confirmation »**.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 4, 5
+
+### R-10 — Chaque chemin du serveur a sa limite de débit
+
+- **Règles :** B-08
+- **Gravité :** bloquant
+- **Rôle :** backend-senior
+- **Fichiers :** nouvelle migration (`debits`, `prendre_jeton`), `data` (limites chiffrées),
+  `server/service.ts`, `fn`, `supabase/tests/acces.sql`
+- **Constat :** aucune limite sur `/etat`, `/ordre`, `/fils`… (`fn`:108-545) : un script en
+  boucle charge la base de tous. `donner_avis` et `ecrire_message` comptent puis écrivent sans
+  verrou (`mig/20261125000001`:218).
+- **Terminé quand :** limites écrites dans `data`, tenues par la base, vérifiées avant tout autre
+  travail, réponse `tooMany` ; verrou avant le comptage ; livre le contrôle **B-08 « un test de
+  limite de débit par chemin du serveur »**.
+- **Attend :** rien
+- **Écarts couverts :** serveur n° 1, 22
+
+### R-11 — Un monde a 500 places et la base le tient
+
+- **Règles :** B-14, B-12
+- **Gravité :** bloquant
+- **Rôle :** backend-senior
+- **Fichiers :** nouvelle migration (`prendre_place`, `lire_foule`, colonne `monde`), `data`
+  (taille du monde), `core/crowd.ts`, `server/war.ts`, ADR de répartition
+- **Constat :** les places ne sont pas plafonnées (`mig/20261123000004`:6-23) ; `lire_foule`
+  renvoie toutes les vitrines sans `limit` (`mig/20261128000001`:163-204) ; au-delà de 1 000,
+  des humains deviennent invisibles (`crowd.ts:11`).
+- **Terminé quand :** `lire_foule` bornée ; ADR ; livre le contrôle **B-14 « un monde plein
+  refuse un joueur de plus »** (501 appels à `prendre_place`).
+- **Attend :** décision D2
+- **Écarts couverts :** serveur n° 2
+
+### R-12 — Les tables qui grossissent sont purgées chaque nuit
+
+- **Règles :** B-13, B-27
+- **Gravité :** bloquant
+- **Rôle :** backend-senior
+- **Fichiers :** nouvelle migration (`purger()`, `pg_cron`, index `ordres (recu_le)`),
+  `supabase/tests/acces.sql`
+- **Constat :** aucune purge pour `ordres`, `presences`, `attaques`, `espionnages`, `renforts`,
+  `prises`, `votes_chef`, `guerres`, `vitrines` (`mig/20261123000001`:20-26,
+  `mig/20261127000001`:8-69). `ordres` seule atteindra des milliards de lignes.
+- **Terminé quand :** durées écrites dans `data` comme décidées ; livre le contrôle **B-13 « un
+  test de purge pour chaque table qui grossit »**.
+- **Attend :** décision D3
+- **Écarts couverts :** serveur n° 3
+
+## Lot 2 — Serveur et base : tenir la charge
+
+### R-13 — Votes, guerres, prises et vitrine s'écrivent avec l'état, d'un seul coup
+
+- **Règles :** B-06, B-07, B-03
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** nouvelle migration (`enregistrer` reçoit `p_effets`), `server/service.ts`,
+  `server/politics.ts`, `fn`
+- **Constat :** vote, guerre, paix, espionnage et file d'attaque s'écrivent après l'état, hors
+  transaction (`service.ts:141-154`) ; le chef est revérifié en SQL et le refus ignoré
+  (`politics.ts:24-26`). Prises et vitrine passent par `later()` (`fn`:447, 472-482).
+- **Terminé quand :** test : un effet refusé refuse l'ordre, état inchangé ; `later()` ne sert
+  plus qu'à la mesure d'audience ; le chef se décide dans `core` seulement.
+- **Attend :** rien
+- **Écarts couverts :** serveur n° 4, 5
+
+### R-14 — Un combat illisible ne bloque plus la file des combats
+
+- **Règles :** B-28, B-12
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** nouvelle migration (`attaques_dues` : `for update skip locked`, `essais`),
+  `server/war.ts`, tests
+- **Constat :** toutes les visites rejouent le même combat (`war.ts:185-197`) ; un combat qui
+  lève reste `en_route` et bloque la file de la saison (`mig/20261127000001`:160-181).
+- **Terminé quand :** livre le contrôle **B-28 « une ligne empoisonnée ne bloque pas la file »**.
+- **Attend :** rien
+- **Écarts couverts :** serveur n° 9
+
+### R-15 — Deux combats croisés ne se bloquent plus l'un l'autre
+
+- **Règles :** B-29, B-06, C-10
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** nouvelle migration (`regler_attaque`), `server/war.ts`, `supabase/tests/`
+  (essais à deux sessions par `dblink`), `server/war.test.ts`
+- **Constat :** `regler_attaque` verrouille dans l'ordre reçu (`mig/20261127000001`:216-224) ;
+  `40P01` n'est pas rattrapé. Aucun test d'ordres simultanés en base, ni de `settle` qui lève.
+- **Terminé quand :** verrous par identifiant croissant ; livre le contrôle **B-29 « verrous
+  par identifiant croissant, test à deux sessions »** ; tests deux `enregistrer` simultanés et
+  `war.settle` / `politics.vote` qui lèvent.
+- **Attend :** rien
+- **Écarts couverts :** serveur n° 10, 18
+
+### R-16 — Le site part après le serveur, vérifié par un vrai joueur de test
+
+- **Règles :** B-27, C-16, C-05
+- **Gravité :** majeur
+- **Rôle :** tests-qualite
+- **Fichiers :** `ci.yml` (avec ADR : fichier de la barrière)
+- **Constat :** site et serveur partent en parallèle (`ci.yml`, `deploy` et `deploy-server`
+  ont les mêmes `needs`) ; le contrôle ne vérifie qu'un 401 ; aucun retour arrière.
+  `pages project create … || true` avale toute erreur ; sans secrets, la CI reste verte.
+- **Terminé quand :** `deploy` attend `deploy-server` ; retour à la fonction précédente si le
+  contrôle échoue ; livre le contrôle **B-27 « joueur de test après la mise en ligne, le site
+  après le serveur »** ; sur `main`, des secrets absents font échouer le job.
+- **Attend :** rien
+- **Écarts couverts :** serveur n° 11 ; données n° 31
+
+### R-17 — Toute entrée est bornée, corps compris
+
+- **Règles :** B-02
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `data/schema.ts` (`ResumeRequestSchema`, `DeleteRequestSchema`),
+  `server/` (lecture bornée du corps), `fn`, `scripts/try-function.cjs`
+- **Constat :** `request.json()` lit tout le corps sans plafond (`fn`:119, 140, 243…) ;
+  `/reprendre` et `/supprimer` n'ont pas de schéma (`fn`:121, 141).
+- **Terminé quand :** corps > 8 Kio refusé avant lecture ; livre le contrôle **B-02 « un test
+  entrée invalide et corps trop gros par chemin »**.
+- **Attend :** rien (plus simple après R-97)
+- **Écarts couverts :** serveur n° 6
+
+### R-18 — Le serveur ne répond qu'aux adresses du jeu
+
+- **Règles :** B-17
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `fn` (ou `server/` après R-97), `scripts/try-function.cjs`
+- **Constat :** `Access-Control-Allow-Origin: *` (`fn`:31-35).
+- **Terminé quand :** liste fermée lue dans l'environnement, `Vary: Origin` ; test : une
+  origine étrangère ne reçoit pas l'en-tête.
+- **Attend :** rien
+- **Écarts couverts :** serveur n° 7
+
+### R-19 — Chaque appel à la base a une durée maximale
+
+- **Règles :** B-15
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `fn`, `server/` (adaptateurs), `scripts/try-function.cjs`
+- **Constat :** ni l'auth, ni `rpc`, ni `from` n'ont de durée maximale (`fn`:87, 113, 154, 293,
+  399-437).
+- **Terminé quand :** `abortSignal` sur chaque appel, réponse `busy` (503 + `Retry-After`) ;
+  test avec une fausse base qui ne répond jamais.
+- **Attend :** rien
+- **Écarts couverts :** serveur n° 12
+
+### R-20 — Le jeton se vérifie sur place, la saison se garde une minute
+
+- **Règles :** B-12, B-30
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `fn`, `server/` (cache de saison borné)
+- **Constat :** chaque requête appelle l'auth par le réseau (`fn`:113) puis relit la saison
+  (`fn`:216-222) : deux allers-retours fixes avant le jeu.
+- **Terminé quand :** vérification locale du jeton ; saison en mémoire d'instance, bornée en
+  durée (60 s), même résultat mémoire vidée (test).
+- **Attend :** rien
+- **Écarts couverts :** serveur n° 13
+
+### R-21 — Les statistiques ne relisent plus toute la base
+
+- **Règles :** B-12, B-14, B-13
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** nouvelle migration (`stats_jour`, index `messages_alliance (cree_le)`)
+- **Constat :** `statistiques` compte `auth.users` et lit le jsonb de tous les états à chaque
+  appel (`mig/20261125000001`:240-361) ; `ecrire_message` balaie tous les vieux messages à
+  chaque message (`mig/20261128000001`:233).
+- **Terminé quand :** statistiques pré-agrégées la nuit ; purge des messages déplacée dans
+  `purger()` ; test SQL.
+- **Attend :** R-12
+- **Écarts couverts :** serveur n° 14
+
+### R-22 — Les comptes anonymes sont limités et nettoyés
+
+- **Règles :** B-08, B-13, C-09
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `supabase/config.toml`, nouvelle migration (`transferer`, `purger()`)
+- **Constat :** comptes anonymes illimités et jamais effacés (`config.toml`:7-9) ; après
+  `/reprendre`, le compte vide reste pour toujours (`fn`:118-137).
+- **Terminé quand :** limite par adresse ; `transferer` supprime l'ancien compte ; purge des
+  anonymes sans partie ; tests SQL.
+- **Attend :** décision D3, R-12
+- **Écarts couverts :** serveur n° 15
+
+### R-23 — Supprimer son compte efface aussi le texte de ses avis
+
+- **Règles :** C-09
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** nouvelle migration, `supabase/tests/acces.sql`
+- **Constat :** les avis restent après suppression, texte libre compris
+  (`mig/20261125000001`:47, `acces.sql`:961-963).
+- **Terminé quand :** test : après suppression, aucun avis de ce joueur n'a de texte ni de lien.
+- **Attend :** décision D5
+- **Écarts couverts :** serveur n° 16
+
+## Lot 3 — Moteur et données
+
+### R-24 — Une sauvegarde abîmée donne une erreur propre, plus une panne
+
+- **Règles :** B-31, C-05, B-15
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `core/player.ts`, `core/apply.ts`, `core/ocean.ts`, `server/service.ts`
+- **Constat :** `deserializeState` lève environ 45 `TypeError` sans code (`player.ts:459-1051`),
+  non rattrapées par le serveur (`service.ts:120-123`) : erreur 500 à chaque visite. `migrate`
+  appelle `cellIn` pour qu'il lève (`apply.ts:213-214`).
+- **Terminé quand :** résultat typé `corruptSave` ; `zoneClosed` au lieu de l'exception ; livre
+  le contrôle **B-31 « relecture d'états abîmés sans exception »** (fast-check).
+- **Attend :** rien
+- **Écarts couverts :** moteur n° 10, 20
+
+### R-25 — Les pertes d'une armée se comptent en une fois
+
+- **Règles :** B-22
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `core/hunt.ts`, `core/advance.ts`, `core/leviathan.ts`, tests
+- **Constat :** les pertes sont retirées une cellule à la fois (`hunt.ts:120-127`,
+  `advance.ts:80-84`, `leviathan.ts:108-112`) : 5 millions de tours pour une grosse défense.
+- **Terminé quand :** test d'équivalence sur petites armées (fast-check) ; un million de
+  cellules dans un temps fixe.
+- **Attend :** rien
+- **Écarts couverts :** moteur n° 7
+
+### R-26 — Le robot qui attaque n'est plus tiré au sort
+
+- **Règles :** B-25
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `core/rivals.ts`, tests, `docs/equilibrage/journal.md`
+- **Constat :** l'attaquant est tiré parmi des voisins de forces différentes
+  (`rivals.ts:654-660`) : à défense égale, l'issue dépend de la graine.
+- **Terminé quand :** choix sans tirage, mesuré par les robots ; livre le contrôle **B-25
+  « même combat, trois graines, même issue »** pour les raids, les défenses et les duels.
+- **Attend :** rien
+- **Écarts couverts :** moteur n° 4
+
+### R-27 — Les chasses suivent la règle décidée pour le hasard
+
+- **Règles :** B-25, B-03
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `core/hunt.ts`, `data/balance.ts`, `core/hunt.test.ts`, journal d'équilibrage
+- **Constat :** l'issue d'une chasse est tirée (`hunt.ts:225-229`) ; le test vérifie même que
+  « le sort décide » (`hunt.test.ts:395`). Chances bornées, multiplicateurs et pertes écrits en
+  dur (`hunt.ts:61, 71, 80-81`).
+- **Terminé quand :** si D1 = (a), le contrôle B-25 de R-26 couvre aussi les chasses ; sinon
+  `B-25` est précisé par ADR. Dans les deux cas, les chiffres viennent de `BALANCE.hunt`.
+- **Attend :** décision D1, R-26
+- **Écarts couverts :** moteur n° 3, 15
+
+### R-28 — La mémoire des anneaux de l'océan est bornée
+
+- **Règles :** B-30, B-14
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `core/ocean.ts`, test
+- **Constat :** `ringCache` (`ocean.ts:73, 109`) garde une entrée par monde et par zone, sans
+  jamais se vider.
+- **Terminé quand :** test : 10 000 graines, taille de la mémoire sous un plafond.
+- **Attend :** rien
+- **Écarts couverts :** moteur n° 5
+
+### R-29 — Les mémoires de calcul du moteur passent par un seul module sûr
+
+- **Règles :** B-30, B-19
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** nouveau `core/memo.ts`, `rivals.ts`, `power.ts`, `contest.ts`, `crowd.ts`,
+  `ocean.ts`, `banners.ts`, `alliance.ts`, `world.ts`, `predators.ts`, `events.ts`…
+- **Constat :** environ 20 mémoires dans des `let` de module, à clé écrite à la main
+  (`rivals.ts:146-147`, `power.ts:192-202`, `crowd.ts:18-21`…). Rien ne prouve que le résultat
+  est le même sans elles.
+- **Terminé quand :** livre le contrôle **B-30 « mémoires de calcul bornées, même résultat
+  mémoire vidée »** (lint : pas de `let`/`Map` de module hors `memo.ts`).
+- **Attend :** R-28
+- **Écarts couverts :** moteur n° 6
+
+### R-30 — Le palier d'une mécanique ne s'écrit que dans la table de déblocage
+
+- **Règles :** B-23
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `core/stats.ts`, `rivals.ts`, `versus.ts`, `alliance.ts`, `events.ts`,
+  `quests.ts`, `contest.ts`, `power.ts`, `drills.ts`, `apex.ts`, `genes.ts`, `data/balance.ts`
+- **Constat :** le moteur ouvre des mécaniques entières par `BALANCE.x.tier` (`stats.ts:114`,
+  `rivals.ts:194`, `versus.ts:139`…), en plus de `UNLOCKS`.
+- **Terminé quand :** paliers de mécanique lus dans `UNLOCKS` ; test : chaque `tier` de contenu
+  est au moins celui de sa mécanique.
+- **Attend :** rien
+- **Écarts couverts :** moteur n° 11
+
+### R-31 — Les tests de propriétés jouent tous les ordres, jusqu'au palier 12
+
+- **Règles :** B-19, B-21
+- **Gravité :** majeur
+- **Rôle :** tests-qualite
+- **Fichiers :** `core/engine.test.ts` (ou un générateur partagé)
+- **Constat :** les propriétés ne lancent que des ordres des paliers 0 à 5
+  (`engine.test.ts:281-374`), sans foule.
+- **Terminé quand :** générateur construit depuis `ORDER_TYPES` ; un test échoue si un type
+  d'ordre n'a pas de générateur.
+- **Attend :** rien
+- **Écarts couverts :** moteur n° 12
+
+### R-32 — La taille d'une partie reste bornée après une saison
+
+- **Règles :** B-21
+- **Gravité :** majeur
+- **Rôle :** tests-qualite
+- **Fichiers :** `bots/` ou `core/` (test d'une saison jouée)
+- **Constat :** aucun test de taille de l'état après une saison simulée.
+- **Terminé quand :** livre le contrôle **B-21 « taille de l'état après une saison simulée »**.
+- **Attend :** R-07
+- **Écarts couverts :** moteur n° 13
+
+### R-33 — Le schéma refuse une donnée d'équilibrage incohérente
+
+- **Règles :** B-24
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `data/schema.ts` (`superRefine` par bloc), `data/data.test.ts`
+- **Constat :** `min ≤ max`, zones qui rétrécissent, ligues croissantes, récompenses, paliers de
+  l'APEX… ne sont pas vérifiés entre champs (`schema.ts:326-327, 352-353, 409-410…`).
+- **Terminé quand :** un test « donnée incohérente refusée » par bloc.
+- **Attend :** rien
+- **Écarts couverts :** données n° 10
+
+### R-34 — Aucun chiffre d'équilibrage écrit dans un texte
+
+- **Règles :** B-24, C-15
+- **Gravité :** majeur
+- **Rôle :** backend-senior (avec interface-senior pour l'affichage)
+- **Fichiers :** `data/i18n/fr.ts`, `data/i18n/en.ts`, écrans qui remplissent les trous
+- **Constat :** des dizaines de chiffres en toutes lettres (« 3 jours », « palier 6 », « 5 % »…,
+  `fr.ts:142-143, 169, 304-310…`). Au premier rééquilibrage, le texte mentira.
+- **Terminé quand :** paramètres remplis depuis `BALANCE` ; test : aucun chiffre dans `fr`/`en`
+  hors liste blanche.
+- **Attend :** rien
+- **Écarts couverts :** données n° 11
+
+## Lot 4 — Interface : pannes, accessibilité, justesse
+
+### R-35 — Une réponse sans résumé d'absence ne bloque plus un nouvel appareil
+
+- **Règles :** C-01, F-04, C-16
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/game/api.ts`, `client/game/store.ts`, `client/main.tsx`,
+  `client/App.tsx`
+- **Constat :** `(payload as { absence }).absence` n'est pas vérifié (`api.ts:213`) : sans ce
+  champ, `worthTelling(undefined)` plante et `adopt` n'est jamais appelé. Le type
+  `AbsenceSummary` ment (`App.tsx:1765-1782`, `main.tsx:45`).
+- **Terminé quand :** lecture par schéma tolérant ; test « réponse sans absence ».
+- **Attend :** rien
+- **Écarts couverts :** socle n° 9 ; écrans n° 43
+
+### R-36 — Le réseau : délai maximal, réponses dans l'ordre, relecture au retour
+
+- **Règles :** F-04, C-16
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/game/api.ts`, `client/game/store.ts`, tests
+- **Constat :** `fetch` sans délai : une requête muette bloque tous les ordres (`api.ts:97-111`).
+  Une réponse ancienne peut remplacer un état plus récent (`store.ts:143-150`). Rien ne relit
+  l'état au retour de l'onglet (`store.ts:228-250`).
+- **Terminé quand :** tests « requête muette abandonnée », « réponse lente puis rapide »,
+  « `visibilitychange` relit l'état ».
+- **Attend :** R-05
+- **Écarts couverts :** socle n° 5, 6, 8
+
+### R-37 — Les ordres en attente survivent à la fermeture de l'application
+
+- **Règles :** F-04, F-19
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/game/store.ts`, tests
+- **Constat :** la file d'ordres ne vit qu'en mémoire (`store.ts:117, 137`) ; hors ligne, elle
+  grossit sans limite (un ordre de touchers toutes les 800 ms).
+- **Terminé quand :** file gardée sur l'appareil (clé versionnée de R-40) et rejouée au
+  démarrage ; touchers fusionnés dans la limite du schéma ; test « file relue après
+  redémarrage ».
+- **Attend :** R-40
+- **Écarts couverts :** socle n° 7
+
+### R-38 — Un ordre refusé dit pourquoi
+
+- **Règles :** F-05
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** nouveau `client/game/useOrders.ts`, `client/game/api.ts`, `client/App.tsx`,
+  fiches qui envoient des ordres
+- **Constat :** le résultat de `store.send` est jeté partout (`App.tsx:952-954, 1044…`,
+  `PoliticsPanel.tsx:88`…). Un refus du serveur est annulé à l'écran sans un mot
+  (`api.ts:220-222`).
+- **Terminé quand :** un seul `send` qui rend le résultat ; bande `refusal.<code>` pour tout
+  refus, du moteur ou du serveur ; test. (C'est l'étape 13 du découpage d'`App.tsx`.)
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 17 ; socle n° 10
+
+### R-39 — Un nouvel appareil ne rejoue pas tout le guide d'un joueur avancé
+
+- **Règles :** F-17, F-03
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/App.tsx`, `client/game/guide.ts`
+- **Constat :** `guideSeen` est lu au palier de l'état provisoire (0) avant la réponse du
+  serveur (`App.tsx:263`).
+- **Terminé quand :** la partie jouable ne se monte qu'une fois l'état reçu ; test : appareil
+  neuf, joueur de palier 8, aucune fiche des paliers 0 à 7 ne s'ouvre seule.
+- **Attend :** R-05
+- **Écarts couverts :** écrans n° 23
+
+### R-40 — Toutes les clés du stockage au même endroit, versionnées
+
+- **Règles :** F-19, C-09
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** nouveau `client/game/storageKeys.ts`, `api.ts`, `store.ts`, `speed.ts`,
+  `guide.ts`, `text.ts`, `visit.ts`, `client/App.tsx`, `client/ui/ApexSheets.tsx`,
+  `client/main.tsx`
+- **Constat :** 13 clés dans 8 fichiers, 9 sans version (`App.tsx:123, 125`,
+  `ApexSheets.tsx:135`…). Après suppression du compte, guide, Muséum et langue restent
+  (`main.tsx:140-144`). La source relue n'est pas nettoyée (`visit.ts:45-46`).
+- **Terminé quand :** format `o27.<nom>.v<n>`, ancien nom relu une version ; `clearAll()` à la
+  suppression ; livre le contrôle **F-19 « un test par clé de stockage : absente, ancienne,
+  abîmée »**.
+- **Attend :** R-03
+- **Écarts couverts :** écrans n° 29, 42 ; socle n° 28, 44
+
+### R-41 — L'application installée se met à jour et ne remplit plus l'appareil
+
+- **Règles :** F-21, F-19
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `packages/client/public/sw.js`, `client/main.tsx`, test du programme
+- **Constat :** la réserve `/assets/` grossit à chaque mise en ligne (`sw.js:41-48`) ; une
+  application ouverte garde son ancien code sans limite (`sw.js:13-15`, `main.tsx:71-75`).
+- **Terminé quand :** seuls les fichiers de la version en ligne restent ; mise à jour au retour
+  au premier plan, rechargement à un moment calme ; livre le contrôle **F-21 « test du
+  programme de mise en réserve »**.
+- **Attend :** rien
+- **Écarts couverts :** socle n° 16, 17
+
+### R-42 — Le site est servi avec ses en-têtes de sécurité
+
+- **Règles :** F-20
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** nouveau `packages/client/public/_headers`, `packages/client/vite.config.ts`,
+  test
+- **Constat :** aucune `Content-Security-Policy`, ni `frame-ancestors`, ni `Referrer-Policy`
+  (`index.html`). `sourcemap: true` publie le code source (`vite.config.ts:6`).
+- **Terminé quand :** règle à part pour `/decouvrir/*` et `/discover/*` ; sourcemaps cachées ;
+  livre le contrôle **F-20 « en-têtes de sécurité du site et leur test »**.
+- **Attend :** rien
+- **Écarts couverts :** socle n° 18, 46
+
+### R-43 — Les clés de texte ne se fabriquent plus à la main
+
+- **Règles :** C-01, F-07
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `data` (constructeurs de clés), `client/ui/*.tsx` cités, `client/App.tsx`,
+  `client/game/guide.ts`, `client/game/speed.ts`, `client/game/store.ts`
+- **Constat :** environ 35 clés forcées `as TextKey` (`App.tsx:623, 1091`, `WorldView.tsx:79`…,
+  `guide.ts:61-62`) ; un `as` sur une valeur de l'appareil (`speed.ts:48`) et un élargissement
+  de type (`store.ts:92-93`).
+- **Terminé quand :** plus aucun `as TextKey` ; test qui parcourt tous les identifiants et
+  vérifie chaque clé en FR et EN ; gardes de type à la place des `as`.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 25 ; socle n° 31
+
+### R-44 — Ce qui vient du stockage ou du serveur est vérifié avant d'être affiché
+
+- **Règles :** C-01
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/ui/ApexSheets.tsx`, `client/game/community.ts`
+- **Constat :** planches du Muséum forcées `raw as MuseumPlate[]` (`ApexSheets.tsx:138-145`) ;
+  double `as` sur un statut, et `"toString"` passe (`community.ts:240-241`).
+- **Terminé quand :** `readPlates` réutilisé ; `Object.hasOwn` ; tests avec valeurs abîmées.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 24 ; socle n° 30
+
+### R-45 — Toutes les fiches passent par un seul dialogue accessible
+
+- **Règles :** F-12, F-11
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** nouveau `client/ui/Dialog.tsx`, `SheetFrame.tsx` et ses copies (`App.tsx`,
+  `QuestSheet.tsx`, `AccountSheet.tsx`, `AllianceSheet.tsx`, `RivalsView.tsx`,
+  `FeedsPanel.tsx`, `ChestOverlay.tsx`), `GuidePanel.tsx`
+- **Constat :** aucune fiche ne prend, ne garde ni ne rend le focus, ni ne se ferme par Échap ;
+  fermeture par `onClick` sur un `<div>` (`SheetFrame.tsx:12-38`). Une fiche s'ouvre dans une
+  autre (`FeedsPanel.tsx:361`).
+- **Terminé quand :** livre le contrôle **F-12 « test du composant de dialogue »** ; pile de
+  fiches, une seule modale à la fois ; `pnpm dette` retire les `no-restricted-syntax` de ces
+  fichiers.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 19, 48
+
+### R-46 — Tout se joue au clavier et au lecteur d'écran
+
+- **Règles :** F-11
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/ui/WorldView.tsx`, `client/ui/RaidBubble.tsx`, nouveau
+  `client/ui/Tabs.tsx` (`App.tsx`, `ResearchView.tsx`, `RankingSheet.tsx`,
+  `JournalSheet.tsx`), `client/cell/CellCanvas.tsx`
+- **Constat :** l'océan ne se déplace qu'au doigt (`WorldView.tsx:281-291`) ; onglets sans
+  `tabpanel` ni flèches ; la bulle ignore `click` (`RaidBubble.tsx:93-96`) ; la lame est une
+  `<div role="button">` et Entrée maintenue répète les touchers (`CellCanvas.tsx:125-137`).
+- **Terminé quand :** tests clavier (flèches dans l'océan et les onglets, bulle par `click`,
+  `event.repeat` ignoré).
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 20, 32, 33 ; socle n° 35
+
+### R-47 — Contraste AA partout, anneau de focus visible
+
+- **Règles :** F-11
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/theme/tokens.css` (jeton `--focus`), feuilles de `client/theme/`
+- **Constat :** nom du rival visé en gomme-gutte sur papier (1,81:1, `app.css:4067`), texte os
+  sur gomme-gutte (1,89:1), lignes pâlies par `opacity` ; anneau de focus à 1,81:1
+  (`app.css:538, 635`).
+- **Terminé quand :** `:focus-visible` global ; livre le contrôle **F-11 « contrastes AA des
+  jetons »** ; captures téléphone et ordinateur.
+- **Attend :** R-98
+- **Écarts couverts :** socle n° 21, 22
+
+### R-48 — Un seul crochet PixiJS : boucle arrêtée quand la vue est cachée
+
+- **Règles :** F-16, F-11, C-04
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** nouveau `client/cell/usePixiApp.ts`, `CellCanvas.tsx`, `MapCanvas.tsx`,
+  `OceanCanvas.tsx`
+- **Constat :** vues cachées montées : 3 contextes WebGL et 3 boucles à 60 images/s
+  (`CellCanvas.tsx:63-66`…). « Réduire les animations » ralentit au lieu de figer, lu une fois
+  (`CellCanvas.tsx:27, 81`). Création et destruction copiées trois fois.
+- **Terminé quand :** tests : vue cachée, `ticker` arrêté ; réglage actif, deux images
+  identiques ; destruction complète.
+- **Attend :** R-04
+- **Écarts couverts :** socle n° 12, 14, 34
+
+### R-49 — Ce qui ne bouge pas est dessiné une fois
+
+- **Règles :** F-16
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/cell/` (après découpage), `OceanCanvas.tsx`, `MapCanvas.tsx`
+- **Constat :** chaque image redessine toute la scène (500 organismes, 130 arbres, côtes) et
+  alloue des objets (`draw.ts:252`, `OceanCanvas.tsx:146-149, 178-203`, `MapCanvas.tsx:226`).
+- **Terminé quand :** couches immobiles redessinées seulement au changement de caméra ou de
+  taille ; mesure jointe à la PR (temps par image avant et après).
+- **Attend :** R-48, R-84, R-85
+- **Écarts couverts :** socle n° 11
+
+### R-50 — Une fiche fermée ne calcule rien
+
+- **Règles :** F-16
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/App.tsx`, `client/ui/RankingSheet.tsx`, `client/ui/WorldView.tsx`
+- **Constat :** l'état change toutes les 250 ms ; le classement des 500 organismes est recalculé
+  même caché (`App.tsx:584`), l'océan aussi (`WorldView.tsx:107-111`).
+- **Terminé quand :** test : `RankingSheet` fermé, zéro rendu sur 10 tics ; mesure au
+  profileur jointe.
+- **Attend :** R-74
+- **Écarts couverts :** écrans n° 21
+
+### R-51 — La langue et les termes passent par un contexte, plus par une variable globale
+
+- **Règles :** F-17
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/game/text.ts`, `client/App.tsx`, `client/ui/LexiconSheet.tsx`
+- **Constat :** `setScience(science)` modifie une variable globale pendant le rendu
+  (`App.tsx:253`), lue partout par `translate` (`text.ts:16-37`).
+- **Terminé quand :** `TextContext` et `useText()` ; test.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 22
+
+### R-52 — Les vues lourdes se chargent à la demande
+
+- **Règles :** F-15
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/App.tsx`, `client/ui/MapView.tsx`, `client/ui/AccountSheet.tsx`,
+  `client/main.tsx`, feuilles de polices
+- **Constat :** carte, océan, PixiJS, statistiques et toutes les fiches sont dans le premier
+  chargement (`App.tsx:48, 79`, `main.tsx:1-8`) ; une police inutilisée (`opsz-italic.css`).
+- **Terminé quand :** `React.lazy` avec attente visible ; le budget de `budgets.json` descend de
+  375 à 250 Ko (contrôle « à construire » F-15, avec son ADR) ; `pnpm poids` le prouve dans
+  la PR.
+- **Attend :** R-04
+- **Écarts couverts :** écrans n° 28 ; socle n° 15
+
+### R-53 — « Peut-il payer ? » se demande au moteur
+
+- **Règles :** F-01
+- **Gravité :** majeur
+- **Rôle :** interface-senior (avec backend-senior pour `core`)
+- **Fichiers :** `core` (`canPay`), `client/App.tsx`, `DrillPanel.tsx`, `EvolutionPanel.tsx`,
+  `CompanionPanel.tsx`, `GenesPanel.tsx`, `ApexSheets.tsx`, `WorldView.tsx`, `AllianceSheet.tsx`
+- **Constat :** le calcul est recopié 11 fois (`App.tsx:162-165`, `DrillPanel.tsx:33`…).
+- **Terminé quand :** `core.canPay` testé ; plus aucune copie.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 8
+
+### R-54 — Les raisons de refus viennent du moteur, avec le code du serveur
+
+- **Règles :** F-01, F-03
+- **Gravité :** majeur
+- **Rôle :** interface-senior (avec backend-senior pour `core`)
+- **Fichiers :** `core` (`preyOffer`, `raidOffer`, `placeOffer`, `gatherOffer`, `migrateOffer`,
+  `escortOffer`), `PreySheet.tsx`, `RivalsView.tsx`, `MapView.tsx`, `WorldView.tsx`,
+  `EventsSheet.tsx`, `FeedsPanel.tsx`
+- **Constat :** chaque fiche réécrit ses conditions de refus dans son ordre
+  (`PreySheet.tsx:53-58`, `WorldView.tsx:541-548`…) : l'écran peut proposer ce que le serveur
+  refuse.
+- **Terminé quand :** chaque `*Offer` rend `blocked` avec le code d'`applyOrder` ; test : même
+  code que le moteur pour chaque refus.
+- **Attend :** R-53
+- **Écarts couverts :** écrans n° 9
+
+### R-55 — Le coût et la durée des cellules filles viennent du moteur
+
+- **Règles :** F-01
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/ui/TroopPanel.tsx`, `core`, `data`
+- **Constat :** coût, « ×2 », borne 1 000 000 et fin de formation recalculés dans l'écran
+  (`TroopPanel.tsx:66-69, 117-127`).
+- **Terminé quand :** `trainCost`, `trainingEndsAt`, limite du schéma exportée ; tests.
+- **Attend :** R-53
+- **Écarts couverts :** écrans n° 10
+
+### R-56 — Taux net, réserve pleine, énergie, fenêtres de frappe : par le moteur
+
+- **Règles :** F-01, F-03
+- **Gravité :** majeur
+- **Rôle :** interface-senior (avec backend-senior pour `core`)
+- **Fichiers :** `core`, `data`, `client/App.tsx`, `MapView.tsx`, `PreySheet.tsx`,
+  `RivalsView.tsx`, `client/game/store.ts`, `missing.ts`, `research.ts`
+- **Constat :** formules de jeu dans l'écran (`App.tsx:757, 771-772, 811`, `PreySheet.tsx:60-61`)
+  et dans le socle : limite de 100 touchers recopiée (`store.ts:42`), taux net
+  (`missing.ts:18-21`), Gènes ouverts par `hunt` (`research.ts:16`).
+- **Terminé quand :** `netRate`, `isFull`, `nextEnergyAt`, `leviathanWarning`, `strikeWindow`
+  dans `core`, testés ; élément `genes` dans `UNLOCKS`.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 11 ; socle n° 32
+
+### R-57 — Les règles de combat quittent l'écran
+
+- **Règles :** F-01
+- **Gravité :** majeur
+- **Rôle :** interface-senior (avec backend-senior pour `core`)
+- **Fichiers :** `client/ui/RivalsView.tsx`, `client/ui/BattleSheet.tsx`, `core`, `data`
+- **Constat :** brouillard ×0,7 / ×1,3, force contre un humain, fourchette d'espionnage et
+  pertes prévues calculés dans l'écran (`RivalsView.tsx:53-55, 271-278`, `BattleSheet.tsx:254`).
+- **Terminé quand :** `guardRange`, `humanRaidForce`, `spyTroopRange`, `plannedLoss` dans
+  `core`, testés.
+- **Attend :** R-83
+- **Écarts couverts :** écrans n° 12
+
+### R-58 — Bonus, seuils et récompenses ne sont plus écrits dans l'écran
+
+- **Règles :** F-01
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `DrillPanel.tsx`, `EvolutionPanel.tsx`, `AllianceSheet.tsx`,
+  `AdvancedSheet.tsx`, `ContestSheet.tsx`, `ApexSheets.tsx`, `client/App.tsx`, `core`, `data`
+- **Constat :** pourcentages, « 3 organites », « niveau 5 », tranches de récompenses et niveau
+  de Noyau exigé en dur (`DrillPanel.tsx:31-32`, `AllianceSheet.tsx:42, 96`, `App.tsx:1904`).
+- **Terminé quand :** fonctions d'offre de `core` (`levelOffer`, `shopOffer`, `rewardBands`…)
+  testées ; aucun chiffre d'équilibrage dans ces fichiers.
+- **Attend :** R-70
+- **Écarts couverts :** écrans n° 13
+
+### R-59 — Le badge « Événements » annonce le même nombre que la liste
+
+- **Règles :** F-01
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `core` (`reachableEvents`), `EventsSheet.tsx`, `client/App.tsx`, `WorldView.tsx`
+- **Constat :** trois filtres différents (`EventsSheet.tsx:44-46`, `App.tsx:589-591`,
+  `WorldView.tsx:488`).
+- **Terminé quand :** une seule fonction aux trois endroits ; test.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 14
+
+### R-60 — Toute la mer peut être mise à portée du doigt
+
+- **Règles :** F-01
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/game/worldView.ts`, test
+- **Constat :** `EDGE = 126` (`worldView.ts:21`) alors que la plus grande zone fait 140.
+- **Terminé quand :** limite tirée d'`OCEAN` de `data` ; test « chaque case peut être centrée ».
+- **Attend :** rien
+- **Écarts couverts :** socle n° 27
+
+### R-61 — L'écran demande à la table de déblocage, jamais au palier lui-même
+
+- **Règles :** F-03
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/App.tsx`, `AdvancedSheet.tsx`, `TroopPanel.tsx`, `MapView.tsx`,
+  `WorldView.tsx`, `RivalsView.tsx`, `client/game/unlock.ts`, `data/unlocks.ts`
+- **Constat :** onze comparaisons de `state.tier` à `BALANCE.*.tier` ou à un nombre
+  (`App.tsx:434, 443, 709, 1817`…).
+- **Terminé quand :** tout passe par `isVisible` ; `opensView` dans la table ; le test par
+  palier de R-102 reste vert.
+- **Attend :** R-102
+- **Écarts couverts :** écrans n° 15
+
+### R-62 — La logique cachée dans `ui/` part dans `game/`, avec ses tests
+
+- **Règles :** F-02, F-22, C-11
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `AdvancedSheet.tsx`, `StorageHint.tsx`, `MissingHint.tsx`, `RankingSheet.tsx`,
+  `JournalSheet.tsx`, `GazetteSheet.tsx`, `FeedsPanel.tsx`, `CompanionPanel.tsx`,
+  `AllianceSheet.tsx` → `client/game/{advanced,missing,ranking,reports,gazette,feeds,banner}.ts`
+- **Constat :** des règles et des textes composés sont exportés depuis `ui/` et échappent aux
+  tests (`JournalSheet.tsx:14-42`, `FeedsPanel.tsx:56-166`…). La part de `RivalsView.tsx` est
+  faite par R-83.
+- **Terminé quand :** un fichier de `ui/` n'exporte que des composants ; chaque fonction déplacée
+  a son test. Déplacement sans changement de comportement.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 7
+
+### R-63 — Plus aucun texte, unité ou signe écrit dans les composants
+
+- **Règles :** F-07
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/App.tsx`, `TitlePage.tsx`, `RivalsView.tsx`, `TroopPanel.tsx` et les
+  autres fichiers cités, `client/game/text.ts`, `data`, `scripts/make-presentation.cjs`,
+  `public/decouvrir/`, `public/discover/`
+- **Constat :** « EN/FR », « h », « % », « /min », chiffres romains, « : » à la française,
+  `aria-label` composés (`App.tsx:665, 671`, `TitlePage.tsx:21-22`…) ; « s » et « min » en dur
+  (`text.ts:80-85`) ; pages de présentation recopiées à la main.
+- **Terminé quand :** `pnpm regles` n'affiche plus `F-07/texte` ; `pnpm dette` retire ses quatre
+  lignes ; les deux pages sont générées depuis un seul fichier de textes.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 26 ; socle n° 36
+
+### R-64 — Une phrase est une seule clé, jamais deux traductions collées
+
+- **Règles :** F-07
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/App.tsx`, `SeasonSheets.tsx`, `EventsSheet.tsx`, `AllianceSheet.tsx`,
+  `QuestSheet.tsx`, `ApexSheets.tsx`, `StorageHint.tsx`, `EvolutionPanel.tsx`,
+  `AdvancedSheet.tsx`, `data/i18n`
+- **Constat :** `t("label.in") + " " + compte` et `.toLowerCase()` sur une traduction
+  (`App.tsx:830, 855-856`…).
+- **Terminé quand :** une clé par phrase avec trous nommés ; plus aucune concaténation de `t()`.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 27
+
+### R-65 — Les couleurs passent par les jetons et suivent la charte
+
+- **Règles :** F-08, F-14
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** feuilles de `client/theme/`, `client/cell/draw.ts` (après R-84),
+  `client/cell/oceanLife.ts`, `client/cell/land.ts`, `client/cell/plate.ts`, `client/App.tsx`,
+  `RivalVignette.tsx`, `icons.tsx`, `MapView.tsx`, `tokens.css`
+- **Constat :** couleurs en dur, parfois hors charte (`app.css:2138-2211`, `draw.ts:464`,
+  `oceanLife.ts:291`) ; `PLATE.moss` sur l'île de papier (`land.ts:79-82`) ; teintes et tailles
+  d'icônes en dur dans les `.tsx` (`App.tsx:154-160`, `icons.tsx:11-12`).
+- **Terminé quand :** `pnpm regles` n'affiche plus `F-08/couleur` ; captures avant et après.
+- **Attend :** R-98
+- **Écarts couverts :** socle n° 20, 39 ; écrans n° 34
+
+### R-66 — Les cibles de l'océan font 44 px, la hauteur suit l'écran du téléphone
+
+- **Règles :** F-10
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** feuilles `world.css` et voisines (après R-98)
+- **Constat :** `.organism` mesure 40 × 40 px (`app.css:1749-1751`) ; des tailles en `vh`
+  bougent avec la barre d'adresse (`app.css:500, 1356, 3855`).
+- **Terminé quand :** zone touchable de 48 px ; `dvh` partout ; captures téléphone.
+- **Attend :** R-98
+- **Écarts couverts :** socle n° 23, 45
+
+### R-67 — Aucun style ne dépend d'un identifiant de test
+
+- **Règles :** F-09, F-22
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `counters.css` (après R-98), `client/App.tsx` (ou `Counters.tsx` après R-75)
+- **Constat :** la mise en page des compteurs dépend de `[data-testid="counter-proteins"]` et
+  de `:has()` (`app.css:1088-1137, 1563`).
+- **Terminé quand :** classe `is-four` posée par le composant ; aucun `data-testid` dans les
+  feuilles.
+- **Attend :** R-98
+- **Écarts couverts :** socle n° 25
+
+### R-68 — Les couches d'affichage ont leur échelle de jetons
+
+- **Règles :** F-08, F-09
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `tokens.css`, feuilles de `client/theme/`, hôte des fiches (portail)
+- **Constat :** 11 valeurs de `z-index` sans échelle et un contournement
+  `.hub:has(.veil) { z-index: 50 }` (`app.css:130, 656, 871…`).
+- **Terminé quand :** jetons `--layer-*` ; fiches dans un portail ; plus aucun `z-index` en
+  chiffre.
+- **Attend :** R-98, R-45
+- **Écarts couverts :** socle n° 26
+
+### R-69 — Les tailles de texte suivent l'échelle de la charte
+
+- **Règles :** F-08
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `tokens.css` (`--text-11` à `--text-40`), feuilles de `client/theme/`
+- **Constat :** aucun jeton de taille ; environ 300 tailles en dur, souvent hors échelle
+  (12, 14, 18 px…) ; espacements en dur (`app.css:415, 621-622…`).
+- **Terminé quand :** captures avant et après validées ; livre le contrôle **F-08 « tailles de
+  texte et couches contrôlées par la machine »** (avec les couches de R-68).
+- **Attend :** décision D6, R-68
+- **Écarts couverts :** socle n° 19
+
+## Lot 5 — Découper les gros fichiers (la dette de taille)
+
+Ces tâches **ne changent aucun comportement** : elles déplacent du code. Un remaniement ne
+voyage jamais avec une correction (C-13). Les tests existants restent verts sans être retouchés ;
+l'ancien fichier reste comme relais (`export … from`) tant que des imports y pointent. Le
+découpage suit celui proposé par le rapport cité, qui fait foi pour le détail. Chaque tâche est
+terminée quand `pnpm regles` n'affiche plus `C-03/fichier` pour ce fichier et que `pnpm dette`
+a retiré sa ligne (et, quand ils disparaissent aussi, ses `C-03/fonction` et `C-03/chemins`).
+Les autres lignes `C-03` de `dette.json` (fonctions longues dans des fichiers de taille
+correcte) baissent avec les tâches qui touchent ces fichiers.
+
+Avant la première étape d'`App.tsx` : le test par palier de R-102, qui fige la liste des
+éléments visibles et doit rester vert à chaque étape.
+
+### R-70 — App.tsx, étape 1 : la fiche d'organite et le choix de mutation
+
+- **Règles :** C-03, F-02
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/App.tsx` → `client/ui/OrganelleSheet.tsx` (fiche d'organite,
+  `canAfford` part avec elle), `client/ui/MutationChoice.tsx`
+- **Constat :** `App.tsx` fait 2 133 lignes (`C-03/fichier` : 1 621 de trop).
+- **Terminé quand :** `App.tsx` a perdu ces deux composants ; R-102 vert.
+- **Attend :** R-102
+- **Écarts couverts :** (préparation de écrans n° 6, couvert par R-81)
+
+### R-71 — App.tsx, étape 2 : une bannière de note unique
+
+- **Règles :** C-03, F-02
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** nouveau `client/ui/Notice.tsx` (bannière `.loss`, `role="status"`, croix)
+- **Constat :** le même motif de bannière est copié une dizaine de fois dans `App.tsx`.
+- **Terminé quand :** les bannières passent par `Notice` ; R-102 vert.
+- **Attend :** R-70
+- **Écarts couverts :** (préparation de écrans n° 6)
+
+### R-72 — App.tsx, étape 3 : les notes nées des événements du moteur
+
+- **Règles :** C-03, F-02, F-22
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/game/notes.ts` (`notesFromEvents`, pur, testé),
+  `client/game/useGameNotes.ts`, `client/ui/GameNotes.tsx`
+- **Constat :** 13 notes et leur abonnement vivent dans `App`.
+- **Terminé quand :** `notesFromEvents` testé ; R-102 vert.
+- **Attend :** R-71
+- **Écarts couverts :** (préparation de écrans n° 6)
+
+### R-73 — App.tsx, étape 4 : la pile des fiches et la cible du guide
+
+- **Règles :** C-03, F-02, F-22
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/game/sheets.ts` (type `Sheet`, pile, `useSheets`),
+  `client/game/guideTarget.ts` (`guideAction`, pur, testé)
+- **Constat :** 17 drapeaux de fiches et un `switch` du guide dans `App`.
+- **Terminé quand :** `guideAction` testé ; R-102 vert.
+- **Attend :** R-72
+- **Écarts couverts :** (préparation de écrans n° 6)
+
+### R-74 — App.tsx, étape 5 : le modèle de l'écran
+
+- **Règles :** C-03, F-02, F-22
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/game/screen.ts` (`screenModel`, pur, testé)
+- **Constat :** une trentaine de valeurs dérivées de l'état calculées dans `App`.
+- **Terminé quand :** `screenModel` testé ; R-102 vert.
+- **Attend :** R-73
+- **Écarts couverts :** (préparation de écrans n° 6)
+
+### R-75 — App.tsx, étape 6 : la barre du haut et les compteurs
+
+- **Règles :** C-03, F-02
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/ui/TopBar.tsx`, `client/game/taps.ts` (pur, testé),
+  `client/ui/Counters.tsx`
+- **Constat :** barre du haut, touchers et compteurs dans `App`.
+- **Terminé quand :** R-102 vert.
+- **Attend :** R-74
+- **Écarts couverts :** (préparation de écrans n° 6)
+
+### R-76 — App.tsx, étape 7 : les bandeaux d'alerte
+
+- **Règles :** C-03, F-02
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/ui/AlertStrips.tsx`
+- **Constat :** ouverture, alarme, attaque, crise, anoxie, Léviathan dans `App`.
+- **Terminé quand :** R-102 vert.
+- **Attend :** R-75
+- **Écarts couverts :** (préparation de écrans n° 6)
+
+### R-77 — App.tsx, étape 8 : la lentille de la cellule
+
+- **Règles :** C-03, F-02
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/ui/CellLens.tsx` (lentille, échelle, emplacements, file de
+  construction, `SLOT_POSITION`)
+- **Constat :** la vue de la cellule est écrite dans `App`.
+- **Terminé quand :** R-102 vert.
+- **Attend :** R-76
+- **Écarts couverts :** (préparation de écrans n° 6)
+
+### R-78 — App.tsx, étape 9 : les onglets des vues
+
+- **Règles :** C-03, F-02
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/ui/ViewTabs.tsx`
+- **Constat :** le routage des quatre vues est écrit dans `App`.
+- **Terminé quand :** R-102 vert.
+- **Attend :** R-77
+- **Écarts couverts :** (préparation de écrans n° 6)
+
+### R-79 — App.tsx, étape 10 : les accès et l'hôte des fiches
+
+- **Règles :** C-03, F-02
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/ui/Hub.tsx` (boutons d'accès et badges), `client/ui/SheetHost.tsx`
+  (rend la fiche du sommet de la pile)
+- **Constat :** toutes les `{xOpen && <XSheet/>}` sont dans `App`.
+- **Terminé quand :** R-102 vert.
+- **Attend :** R-78
+- **Écarts couverts :** (préparation de écrans n° 6)
+
+### R-80 — App.tsx, étape 11 : les frappes de chasse et de raid
+
+- **Règles :** C-03, F-02
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/ui/FightPrompts.tsx`
+- **Constat :** bouton « Frapper » et bulle du raid dans `App`.
+- **Terminé quand :** R-102 vert.
+- **Attend :** R-79
+- **Écarts couverts :** (préparation de écrans n° 6)
+
+### R-81 — App.tsx, étape 12 : les voiles d'absence et de palier ; App n'assemble plus que
+
+- **Règles :** C-03, F-02
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/ui/AbsenceNote.tsx`, `client/ui/RevealNote.tsx` (sur `Dialog` de R-45)
+- **Constat :** `App` fait environ 1 700 lignes, 45 états, 20 gestionnaires (`App.tsx:167-1862`).
+  L'étape 13 du rapport (`useOrders`, `storageKeys`) est faite par R-38 et R-40.
+- **Terminé quand :** `App` ne fait qu'assembler (≈ 120 lignes) ; `pnpm regles` n'affiche plus
+  `App.tsx` dans `C-03/fichier` ; R-102 vert.
+- **Attend :** R-80, R-45, R-38, R-40
+- **Écarts couverts :** écrans n° 6
+
+### R-82 — WorldView.tsx en sept morceaux
+
+- **Règles :** C-03, F-02
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/ui/WorldView.tsx` → `DepositSheet.tsx`, `MigrateSheet.tsx`,
+  `PredatorSheet.tsx`, `WorldMarker.tsx`, `WorldMarkers.tsx`, `WorldHud.tsx` (dans `ui/`) ;
+  `client/game/useCameraGestures.ts`, `client/game/oceanScene.ts` (pur, testé)
+- **Constat :** 792 lignes (`C-03/fichier` : 361 de trop). Découpage : `audit-ecrans.md`,
+  « ui/WorldView.tsx ».
+- **Terminé quand :** `WorldView` garde la mesure, la sélection et l'assemblage.
+- **Attend :** R-102
+- **Écarts couverts :** (dette `C-03/fichier`, sans numéro d'écart)
+
+### R-83 — RivalsView.tsx en morceaux, et un seul choix du groupe
+
+- **Règles :** C-03, F-02
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/ui/RivalsView.tsx` → `PartyPicker.tsx`, `DefensePanel.tsx`,
+  `RivalRow.tsx`, `RivalSheet.tsx`, `SpyReport.tsx`, `RaidChance.tsx`, `SpyButton.tsx` ;
+  `client/game/party.ts`, `client/game/rivals.ts`, `client/game/night.ts` (purs, testés),
+  `fillText` dans `client/game/text.ts`, `client/game/clipboard.ts` ; `PreySheet.tsx`,
+  `FeedsPanel.tsx`, `BattleSheet.tsx`, `SeasonSheets.tsx`, `GazetteSheet.tsx`
+- **Constat :** 684 lignes (247 de trop). Trois copies du choix du groupe, deux `fill`, deux
+  presse-papiers (`PreySheet.tsx:46-48`, `FeedsPanel.tsx:353-355`). Découpage :
+  `audit-ecrans.md`, « ui/RivalsView.tsx ».
+- **Terminé quand :** `RivalsView` ≈ 60 lignes ; une seule copie de chaque fonction.
+- **Attend :** R-102
+- **Écarts couverts :** écrans n° 47
+
+### R-84 — cell/draw.ts par partie du dessin
+
+- **Règles :** C-03
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/cell/draw.ts` → `geometry.ts` (`ellipse`, `turned`, cercle gradué),
+  `color.ts`, `relief.ts`, `decor.ts`, `membrane.ts`, `traits.ts` (une fonction par mutation),
+  `organelles.ts` (une par organite), `ripples.ts`, `drawScene.ts` (l'ordre de dessin)
+- **Constat :** 290 lignes de trop. Découpage : `audit-socle-client.md`, « cell/draw.ts ».
+- **Terminé quand :** critères du lot.
+- **Attend :** rien
+- **Écarts couverts :** (dette `C-03/fichier`)
+
+### R-85 — cell/oceanLife.ts par sorte d'être dessiné
+
+- **Règles :** C-03
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/cell/oceanLife.ts` → `organisms.ts`, `deposits.ts`, `predators.ts`,
+  `eventZones.ts` (et `geometry.ts` de R-84)
+- **Constat :** 86 lignes de trop. Découpage : `audit-socle-client.md`, « cell/oceanLife.ts ».
+- **Terminé quand :** critères du lot.
+- **Attend :** R-84
+- **Écarts couverts :** (dette `C-03/fichier`)
+
+### R-86 — game/community.ts : lectures d'un côté, appels de l'autre
+
+- **Règles :** C-03
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/game/community.ts` → `read.ts` (partagé avec `api.ts`), `stats.ts`,
+  `feeds.ts`, `chat.ts`, `museum.ts`
+- **Constat :** 16 lignes de trop. Découpage : `audit-socle-client.md`, « game/community.ts ».
+- **Terminé quand :** critères du lot.
+- **Attend :** rien
+- **Écarts couverts :** (dette `C-03/fichier`)
+
+### R-87 — core/player.ts : la sauvegarde dans son dossier
+
+- **Règles :** C-03
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `core/player.ts` → `core/save/write.ts`, `guards.ts`, `battle.ts`,
+  `sorties.ts`, `progress.ts`, `read.ts`
+- **Constat :** 657 lignes de trop. Découpage : `audit-moteur.md`, « player.ts ».
+- **Terminé quand :** critères du lot.
+- **Attend :** rien (plus simple après R-24 et R-08)
+- **Écarts couverts :** (dette `C-03/fichier`)
+
+### R-88 — core/types.ts par sujet
+
+- **Règles :** C-03
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `core/types.ts` → `core/types/units.ts`, `state.ts`, `combat.ts`, `crowd.ts`,
+  `events.ts`, `result.ts`
+- **Constat :** 223 lignes de trop. Découpage : `audit-moteur.md`, « types.ts ».
+- **Terminé quand :** critères du lot.
+- **Attend :** rien
+- **Écarts couverts :** (dette `C-03/fichier`)
+
+### R-89 — core/apply.ts : un fichier par famille d'ordres
+
+- **Règles :** C-03
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `core/apply.ts` → `core/orders/economy.ts`, `mutations.ts`, `sorties.ts` (avec
+  `depart`, aujourd'hui copié trois fois), `companion.ts`, `protection.ts`
+- **Constat :** 308 lignes de trop. Découpage : `audit-moteur.md`, « apply.ts ».
+- **Terminé quand :** critères du lot.
+- **Attend :** rien
+- **Écarts couverts :** (dette `C-03/fichier`)
+
+### R-90 — core/rivals.ts : identité, portée, force, raid, défense, protections
+
+- **Règles :** C-03
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `core/rivals.ts` → `core/rivals/identity.ts`, `reach.ts`, `strength.ts`,
+  `raid.ts`, `defense.ts`, `protection.ts`
+- **Constat :** 191 lignes de trop. Découpage : `audit-moteur.md`, « rivals.ts ».
+- **Terminé quand :** critères du lot.
+- **Attend :** R-26 (pour ne pas déplacer un code qui va changer)
+- **Écarts couverts :** (dette `C-03/fichier`)
+
+### R-91 — core/versus.ts, et le duel coupé en étapes
+
+- **Règles :** C-03
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `core/versus.ts` → `core/versus/target.ts`, `spy.ts`, `escort.ts`, `duel.ts`
+  (`resolveDuel` coupé en `duelSides`, `duelLosses`, `defenderAfter`, `attackerAfter`,
+  `helpersAfter`, `bouncedDuel`)
+- **Constat :** 70 lignes de trop ; `resolveDuel` fait environ 225 lignes. Découpage :
+  `audit-moteur.md`, « versus.ts ».
+- **Terminé quand :** critères du lot.
+- **Attend :** rien
+- **Écarts couverts :** (dette `C-03/fichier`)
+
+### R-92 — data/schema.ts par thème
+
+- **Règles :** C-03
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `data/schema.ts` → `data/schema/primitives.ts`, `cell.ts`, `troops.ts`,
+  `fights.ts`, `world.ts`, `economy.ts`, `alliance.ts`, `balance.ts`, `unlock.ts`, `orders.ts`,
+  `requests.ts`
+- **Constat :** 329 lignes de trop. Découpage : `audit-donnees.md`, « schema.ts ».
+- **Terminé quand :** critères du lot.
+- **Attend :** rien (R-33 se fait mieux après)
+- **Écarts couverts :** (dette `C-03/fichier`)
+
+### R-93 — data/balance.ts par thème
+
+- **Règles :** C-03
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `data/balance.ts` → `data/balance/cell.ts`, `troops.ts`, `fights.ts`,
+  `world.ts`, `economy.ts`, `alliance.ts`
+- **Constat :** 468 lignes de trop. Découpage : `audit-donnees.md`, « balance.ts ».
+- **Terminé quand :** critères du lot.
+- **Attend :** R-92
+- **Écarts couverts :** (dette `C-03/fichier`)
+
+### R-94 — data/i18n/fr.ts par thème
+
+- **Règles :** C-03
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `data/i18n/fr.ts` → `data/i18n/fr/cell.ts`, `troops.ts`, `map.ts`,
+  `rivals.ts`, `ranking.ts`, `alliance.ts`, `gazette.ts`, `guide.ts`, `account.ts`
+- **Constat :** 873 lignes de trop. Découpage : `audit-donnees.md`, « fr.ts et en.ts ».
+- **Terminé quand :** critères du lot ; `TextKey` inchangé.
+- **Attend :** rien
+- **Écarts couverts :** (dette `C-03/fichier`)
+
+### R-95 — data/i18n/en.ts par thème, vérifié morceau par morceau
+
+- **Règles :** C-03
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `data/i18n/en.ts` → `data/i18n/en/…` (mêmes morceaux, chacun en
+  `satisfies Record<keyof typeof frCell, string>`)
+- **Constat :** 855 lignes de trop.
+- **Terminé quand :** critères du lot ; le compilateur vérifie toujours chaque clé.
+- **Attend :** R-94
+- **Écarts couverts :** (dette `C-03/fichier`)
+
+### R-96 — bots/human.ts : une fonction par décision du joueur
+
+- **Règles :** C-03
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `bots/human.ts` → `bots/human/options.ts`, `build.ts`, `army.ts`,
+  `harvest.ts`, `session.ts`, `report.ts`
+- **Constat :** 159 lignes de trop. Découpage : `audit-donnees.md`, « human.ts ».
+- **Terminé quand :** critères du lot ; mêmes rapports des robots à graine égale.
+- **Attend :** rien
+- **Écarts couverts :** (dette `C-03/fichier`)
+
+### R-97 — La fonction Supabase ne fait plus que reconnaître, brancher, répondre
+
+- **Règles :** B-04, C-03, C-01
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** `fn` → `server/` (`handleResume`, `handleDelete`, `handleStats`,
+  `currentSeason`, `createSupabaseRepositories`, `crowdCache`)
+- **Constat :** 546 lignes : logique de `/reprendre`, `/supprimer`, `/stats`, choix de saison,
+  cache de foule, `as` sur des valeurs de la base (`fn`:315, 324-333).
+- **Terminé quand :** `pnpm regles` n'affiche plus `B-04/taille` ni `fn` dans `C-03` ; les
+  adaptateurs vérifient les valeurs par schéma ; tests de `server`.
+- **Attend :** rien
+- **Écarts couverts :** serveur n° 8
+
+### R-98 — app.css en 26 feuilles, dans le même ordre
+
+- **Règles :** F-09
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/theme/app.css` → `base.css`, `controls.css`, `sheet.css`,
+  `topbar.css`, `counters.css`, `lens.css`, `organelle-sheet.css`, `map.css`, `world.css`,
+  `views.css`, `page-atlas.css`, `rivals.css`, `research.css`, `troops.css`, `prey-raid.css`,
+  `quests-chest.css`, `journal-battle.css`, `alliance.css`, `gazette.css`, `ranking.css`,
+  `guide-lexicon.css`, `apex.css`, `menu-account.css`, `stats.css`, `flights.css`,
+  `opening.css`, `trial.css`, `wide.css`, `motion.css` (en dernier) ; `client/main.tsx`
+- **Constat :** 4 424 lignes ; `!important` hors de `motion.css` (`app.css:861-862`).
+  Découpage ligne à ligne : `audit-socle-client.md`, « theme/app.css ».
+- **Terminé quand :** chaque feuille < 400 lignes ; `pnpm regles` n'affiche plus `F-09/taille`
+  ni `F-09/important` ; captures identiques avant et après.
+- **Attend :** rien
+- **Écarts couverts :** socle n° 37
+
+### R-99 — Chaque sélecteur n'est défini qu'une fois
+
+- **Règles :** F-09
+- **Gravité :** majeur
+- **Rôle :** interface-senior
+- **Fichiers :** feuilles de `client/theme/`
+- **Constat :** `.sheet`, `.view`, `.page`, `.counters`, `.defense`, `.rival`… sont redéfinis
+  plus loin (`app.css:676/711` puis `3077`…).
+- **Terminé quand :** chaque paire fusionnée avec les valeurs qui gagnent aujourd'hui ; captures
+  identiques.
+- **Attend :** R-98
+- **Écarts couverts :** socle n° 24
+
+## Lot 6 — Les contrôles automatiques à construire
+
+Les 25 contrôles « à construire » de `dette.json` sont livrés ainsi : B-02 R-17, B-08 R-10,
+B-13 R-12, B-14 R-11, B-20 R-08, B-21 R-32, B-22 R-07, B-25 R-26, B-27 R-16, B-28 R-14,
+B-29 R-15, B-30 R-29, B-31 R-24, F-08 R-69, F-11 R-47, F-12 R-45, F-13 R-09, F-19 R-40,
+F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière : ADR dans la
+même PR.
+
+### R-100 — Lint et contrôle de types de la fonction Supabase
+
+- **Règles :** C-01, B-04, C-18
+- **Gravité :** majeur
+- **Rôle :** tests-qualite
+- **Fichiers :** `eslint.config.js`, `tsconfig.json`, `ci.yml` (`deno check`, `deno lint`), `fn`
+- **Constat :** `supabase/**` est exclu du lint et des types (`eslint.config.js`, `ignores`) ;
+  `supabase-js@2` est importé sans version exacte (`fn`:16).
+- **Terminé quand :** livre le contrôle **C-01 « lint et types de supabase/functions »** ;
+  import à version exacte.
+- **Attend :** R-97
+- **Écarts couverts :** données n° 5
+
+### R-101 — Des outils de mise en ligne figés et des dépendances auditées
+
+- **Règles :** C-18, C-07
+- **Gravité :** majeur
+- **Rôle :** tests-qualite
+- **Fichiers :** `ci.yml`, `package.json`, `pnpm-lock.yaml`, `.github/dependabot.yml`,
+  `scripts/regles/`
+- **Constat :** actions en `@v4`, `supabase@2` et `wrangler@4` par `npx --yes`
+  (`ci.yml:20-23, 56, 93…`) ; aucun audit ; `@vitest/coverage-v8` exact face à `vitest` en `^`.
+- **Terminé quand :** actions figées par SHA, `supabase` et `wrangler` verrouillés, `pnpm audit`
+  en CI, versions alignées ; livre le contrôle **C-18 « versions exactes des outils de la CI,
+  audit des dépendances »**.
+- **Attend :** rien
+- **Écarts couverts :** données n° 8, 9, 29
+
+### R-102 — Les tests d'écran tournent, et un test par palier
+
+- **Règles :** F-03, F-22
+- **Gravité :** majeur
+- **Rôle :** tests-qualite
+- **Fichiers :** `vitest.config.ts` (`*.test.tsx`, environnement par paquet), premier test de
+  rendu d'`App` dans `packages/client/src/`
+- **Constat :** aucun `*.test.tsx` et aucun environnement de rendu (`vitest.config.ts`) : rien
+  ne vérifie qu'à un palier, seuls ses éléments existent à l'écran.
+- **Terminé quand :** livre le contrôle **F-03 « un test par palier : seuls ces éléments
+  existent à l'écran »** (rendu de 0 à `MAX_RELEASED_TIER`, comparé à la table).
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 16
+
+### R-103 — La première session jouée dans un vrai navigateur, à chaque PR
+
+- **Règles :** F-22, C-11, F-21
+- **Gravité :** majeur
+- **Rôle :** tests-qualite
+- **Fichiers :** Playwright (ADR : dépendance nouvelle), `ci.yml`
+- **Constat :** l'ADR 0002 a choisi Playwright, mais aucun parcours n'existe ; ni la première
+  minute du joueur, ni le programme de mise en réserve ne sont joués en vrai.
+- **Terminé quand :** « Naître → toucher → construire la Centrale » à 375 px sur le site
+  construit ; livre le contrôle **F-22 « parcours de bout en bout (Playwright) en CI »**.
+- **Attend :** R-102
+- **Écarts couverts :** données n° 6 ; socle n° 29
+
+## Lot 7 — Mineurs
+
+### R-104 — Un essai perdu ne brûle plus une place dans le monde
+
+- **Règles :** B-06
+- **Gravité :** mineur
+- **Rôle :** backend-senior
+- **Fichiers :** `server/service.ts`, migration (`enregistrer`)
+- **Constat :** `nextSlot()` est appelé à chaque essai, avant l'écriture
+  (`service.ts:116-126, 167-170`).
+- **Terminé quand :** test : deux premières visites simultanées prennent une seule place.
+- **Attend :** R-11
+- **Écarts couverts :** serveur n° 19
+
+### R-105 — Une visite sans changement n'écrit rien
+
+- **Règles :** B-12
+- **Gravité :** mineur
+- **Rôle :** backend-senior
+- **Fichiers :** `server/service.ts`
+- **Constat :** `/etat` réécrit l'état et monte la version à chaque visite
+  (`service.ts:212-217`).
+- **Terminé quand :** test : deux `/etat` sans changement, une seule écriture.
+- **Attend :** rien
+- **Écarts couverts :** serveur n° 20
+
+### R-106 — Reprendre sa partie déplace aussi vitrine, attaques et votes
+
+- **Règles :** B-06
+- **Gravité :** mineur
+- **Rôle :** backend-senior
+- **Fichiers :** migration (`transferer`), `supabase/tests/acces.sql`
+- **Constat :** `transferer` ne déplace que l'état et les ordres (`mig/20261123000003`:35-38).
+- **Terminé quand :** test SQL : tout ce qui est au joueur suit.
+- **Attend :** rien
+- **Écarts couverts :** serveur n° 21
+
+### R-107 — Une seule forme d'erreur, des journaux sans donnée personnelle
+
+- **Règles :** B-15, B-16, C-05
+- **Gravité :** mineur
+- **Rôle :** backend-senior
+- **Fichiers :** `server/` (après R-97), `scripts/try-function.cjs`
+- **Constat :** l'objet d'erreur brut est journalisé (`fn`:53, 56, 89…) ; codes hors liste et
+  deux formes de réponse (`fn`:110, 114, 123…) ; une erreur ignorée (`fn`:174).
+- **Terminé quand :** `logError(path, code, error)` ; test : toute erreur a la forme `{ status }`
+  avec un code de la liste fermée.
+- **Attend :** R-97
+- **Écarts couverts :** serveur n° 23, 24
+
+### R-108 — La discussion s'ouvre selon la table de déblocage
+
+- **Règles :** B-23
+- **Gravité :** mineur
+- **Rôle :** backend-senior
+- **Fichiers :** `server/chat.ts`, migration
+- **Constat :** ouverte selon `BALANCE.alliance.tier` comparé au palier de la vitrine
+  (`chat.ts:18-23`).
+- **Terminé quand :** `core` décide ; test.
+- **Attend :** rien
+- **Écarts couverts :** serveur n° 25
+
+### R-109 — Un test parcourt tous les ordres : refusés au palier d'avant
+
+- **Règles :** B-23
+- **Gravité :** mineur
+- **Rôle :** tests-qualite
+- **Fichiers :** `core` (test), `data/data.test.ts`
+- **Constat :** environ 19 ordres sans test « locked » ; rien ne vérifie que `ORDER_TYPES` et
+  `OrderSchema` sont la même liste (`data.test.ts:33-46`).
+- **Terminé quand :** les deux tests existent et parcourent la table.
+- **Attend :** rien
+- **Écarts couverts :** moteur n° 14 ; données n° 16
+
+### R-110 — Les derniers chiffres en dur du moteur viennent de `data`
+
+- **Règles :** B-03
+- **Gravité :** mineur
+- **Rôle :** backend-senior
+- **Fichiers :** `core/rivals.ts`, `crisis.ts`, `banners.ts`, `power.ts`, `reports.ts`,
+  `vitrine.ts`, `events.ts`, `versus.ts`, `data/balance.ts`
+- **Constat :** poids d'une brique, moitié de force, courbe de crise, 65 %, plafonds du journal,
+  `29 * DAY_MS`, `/ 7` (`rivals.ts:442`, `crisis.ts:49-50`, `events.ts:275`…).
+- **Terminé quand :** tous tirés de `data` ; mêmes résultats.
+- **Attend :** R-26
+- **Écarts couverts :** moteur n° 16, 17
+
+### R-111 — La relecture refuse ce qui est mal formé ou trop long
+
+- **Règles :** B-20, B-21, C-01
+- **Gravité :** mineur
+- **Rôle :** backend-senior
+- **Fichiers :** `core/save/read.ts` (après R-87)
+- **Constat :** `duels`, `intel`, `apex`, `contest`, `nightStart` mal formés sont écartés sans
+  rien dire (`player.ts:860-907, 1065-1101`) ; listes non bornées, mutation en double ; `as
+number` sur des valeurs de la base (`player.ts:908-909`).
+- **Terminé quand :** tests fast-check : champ abîmé refusé, liste trop longue refusée.
+- **Attend :** R-24, R-87
+- **Écarts couverts :** moteur n° 18, 19, 23
+
+### R-112 — Les codes d'erreur jamais renvoyés disparaissent
+
+- **Règles :** C-04, C-16
+- **Gravité :** mineur
+- **Rôle :** backend-senior
+- **Fichiers :** `core/types.ts`
+- **Constat :** `troopsFull` et `energyFull` ne sont jamais renvoyés (`types.ts:772, 834`).
+- **Terminé quand :** retirés après vérification qu'aucun client ne les lit.
+- **Attend :** rien
+- **Écarts couverts :** moteur n° 21
+
+### R-113 — Chaque commentaire au-dessus de ce qu'il décrit
+
+- **Règles :** C-04, C-15
+- **Gravité :** mineur
+- **Rôle :** backend-senior et interface-senior
+- **Fichiers :** `core/types.ts`, `core/player.ts`, `data/schema.ts`, `data/balance.ts`,
+  `bots/cibles.test.ts`, `client/index.ts`, `client/game/text.ts`, `client/cell/MapCanvas.tsx`,
+  `client/game/api.ts`
+- **Constat :** commentaires orphelins ou faux (`types.ts:185, 632`, `schema.ts:272-276`,
+  `index.ts:1`) ; `isRecord`, `ellipse`, cercle gradué recopiés.
+- **Terminé quand :** commentaires justes ; une seule copie (modules de R-84 et R-86).
+- **Attend :** R-84, R-86, R-88
+- **Écarts couverts :** moteur n° 22 ; données n° 18 ; socle n° 40
+
+### R-114 — Les documents disent ce que fait le code
+
+- **Règles :** C-15
+- **Gravité :** mineur
+- **Rôle :** backend-senior
+- **Fichiers :** `packages/bots/CLAUDE.md`, nouvel ADR qui complète les ADR 0006 et 0013
+- **Constat :** `bots/CLAUDE.md` parle encore de « rivaux simulés » joués par des robots
+  (l'ADR 0017 a corrigé la règle `B-26`) ; l'ADR 0013 parle du « carnet », périmé depuis
+  l'ADR 0014 (le rôle `interface-senior` est déjà à jour).
+- **Terminé quand :** les deux documents disent ce qui est.
+- **Attend :** rien
+- **Écarts couverts :** données n° 12 ; socle n° 47
+
+### R-115 — Les données hors schéma passent par un schéma
+
+- **Règles :** B-24
+- **Gravité :** mineur
+- **Rôle :** backend-senior
+- **Fichiers :** `data/ids.ts`, `data/guide.ts`, `data/unlocks.ts`, `data/schema.ts`
+- **Constat :** `FOSSIL_AGES`, `GUIDE_STEP_TIERS`, `MAX_RELEASED_TIER`… sans schéma ;
+  `GuideStepSchema` non strict (`guide.ts:50, 99`).
+- **Terminé quand :** schémas et tests.
+- **Attend :** rien
+- **Écarts couverts :** données n° 13
+
+### R-116 — Aucun palier écrit en dur dans le guide ni dans les robots
+
+- **Règles :** B-23, C-04
+- **Gravité :** mineur
+- **Rôle :** backend-senior
+- **Fichiers :** `data/unlocks.ts`, `data/guide.ts`, `bots/human.ts`, `bots/simulate.ts`,
+  `docs/adr/` (ADR 0004 aligné par un nouvel ADR)
+- **Constat :** `FIRST_ATTACKABLE_TIER = 5` inutilisé et contredit par le 6 du code
+  (`unlocks.ts:130`) ; `reports: 5` et `tier >= 3/4/5` en dur (`guide.ts:99`, `human.ts:338`).
+- **Terminé quand :** paliers lus par `orderTier` ; constante supprimée ou seule source.
+- **Attend :** R-96
+- **Écarts couverts :** données n° 14, 15
+
+### R-117 — Les textes que personne n'affiche sont retirés
+
+- **Règles :** C-04
+- **Gravité :** mineur
+- **Rôle :** backend-senior
+- **Fichiers :** `data/i18n/fr.ts`, `en.ts`, test
+- **Constat :** environ 24 clés jamais citées (`state.nurseryFull`, `label.blind`…).
+- **Terminé quand :** retirées ou rebranchées ; test qui signale une clé jamais citée.
+- **Attend :** rien
+- **Écarts couverts :** données n° 17
+
+### R-118 — Les mêmes trous en français et en anglais, et un anglais cohérent
+
+- **Règles :** B-24
+- **Gravité :** mineur
+- **Rôle :** backend-senior
+- **Fichiers :** `data/i18n/fr.ts`, `en.ts`, `data/data.test.ts`
+- **Constat :** paramètres différents (`guide.build.text`, `guide.spy.text`) ; « defence » et
+  « defense » ; « 1e » ; codes techniques affichés (`fr.ts:1031`).
+- **Terminé quand :** test : même ensemble de paramètres par clé.
+- **Attend :** rien
+- **Écarts couverts :** données n° 19, 20
+
+### R-119 — Des robots lisibles et typés
+
+- **Règles :** C-04, C-01
+- **Gravité :** mineur
+- **Rôle :** backend-senior
+- **Fichiers :** `bots/human/*` (après R-96), `bots/simulate.ts`, `core` (constantes exportées)
+- **Constat :** `leaveWater` envoyé deux fois, dont une cachée (`human.ts:442-446`) ; `absorb`
+  non typé (`simulate.ts:158-181`) ; `tierSeconds` sur 6 paliers ; constantes recopiées.
+- **Terminé quand :** mêmes rapports à graine égale.
+- **Attend :** R-96
+- **Écarts couverts :** données n° 21, 22, 23, 25
+
+### R-120 — Les tests des robots tiennent dans le délai par défaut
+
+- **Règles :** C-02, C-12
+- **Gravité :** mineur
+- **Rôle :** tests-qualite
+- **Fichiers :** `bots/simulate.ts`, `bots/cibles.test.ts`, `bots/human.test.ts`
+- **Constat :** délais relevés à 30 et 60 s : les robots avancent seconde par seconde.
+- **Terminé quand :** robots d'événement en événement ; délais par défaut.
+- **Attend :** R-119
+- **Écarts couverts :** données n° 24
+
+### R-121 — Frontières de `data` et `bots`, et l'ADR de l'outillage
+
+- **Règles :** C-06, C-07, B-26
+- **Gravité :** mineur
+- **Rôle :** tests-qualite
+- **Fichiers :** `.dependency-cruiser.cjs`, nouvel ADR
+- **Constat :** `data` et `bots` peuvent importer n'importe quelle bibliothèque
+  (`.dependency-cruiser.cjs:34-40`) ; l'horloge y est déjà interdite. `vite`, `eslint`,
+  `prettier`, `lefthook`, `commitlint` n'ont pas d'ADR (l'ADR 0017 couvre les deux autres).
+- **Terminé quand :** `data` → `zod` seul, `bots` → aucune bibliothèque ; ADR « outillage ».
+- **Attend :** rien
+- **Écarts couverts :** données n° 26, 28
+
+### R-122 — Le crochet avant envoi et le modèle de PR disent tout ce qui compte
+
+- **Règles :** C-14, C-15, B-24, C-17
+- **Gravité :** mineur
+- **Rôle :** tests-qualite
+- **Fichiers :** `lefthook.yml`, `.github/pull_request_template.md` (ADR : barrière)
+- **Constat :** le crochet ne construit ni le site ni le serveur (`lefthook.yml:14-17`) ; le
+  modèle ne demande ni journal d'équilibrage, ni ADR, ni mesure, ni verdict.
+- **Terminé quand :** les deux fichiers à jour, ou ce qui ne tourne qu'en CI écrit.
+- **Attend :** rien
+- **Écarts couverts :** données n° 30, 33
+
+### R-123 — Un manque se dit en mots, pas seulement en couleur
+
+- **Règles :** F-03, F-11
+- **Gravité :** mineur
+- **Rôle :** interface-senior
+- **Fichiers :** `AllianceSheet.tsx`, `RivalsView.tsx`, `CompanionPanel.tsx`, `EventsSheet.tsx`,
+  `MapView.tsx`, `WorldView.tsx`, `PreySheet.tsx`, `GenesPanel.tsx`
+- **Constat :** boutons éteints sans raison (`AllianceSheet.tsx:240-247`) ; le manque n'est
+  porté que par la couleur (`.cost.is-missing`).
+- **Terminé quand :** test : tout bouton éteint a sa raison ; losange et texte masqué.
+- **Attend :** R-54
+- **Écarts couverts :** écrans n° 30, 31
+
+### R-124 — Minuteries nettoyées, dépendances des hooks exactes
+
+- **Règles :** F-16, F-17
+- **Gravité :** mineur
+- **Rôle :** interface-senior
+- **Fichiers :** `GainFlights.tsx`, `client/App.tsx`, `WorldView.tsx`, `ApexSheets.tsx`
+- **Constat :** minuterie jamais annulée (`GainFlights.tsx:105-107`) ; dépendances choisies à la
+  main (`App.tsx:359-362`, `WorldView.tsx:86`, `ApexSheets.tsx:163-171`).
+- **Terminé quand :** test de démontage avec faux minuteurs ; `pnpm dette` retire les trois
+  `react-hooks/exhaustive-deps`.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 35, 36
+
+### R-125 — L'heure murale vient de `main.tsx`, jamais d'un composant
+
+- **Règles :** F-18
+- **Gravité :** mineur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/main.tsx`, `client/App.tsx`, `RivalsView.tsx`, `GainFlights.tsx`,
+  nouveau `client/game/night.ts` (s'il n'existe pas déjà par R-83)
+- **Constat :** `Date.now()` et `new Date()` dans les composants (`App.tsx:391, 411, 763`,
+  `RivalsView.tsx:68`). Le livre final réserve aussi le hasard à `src/cell/` : le registre
+  compte `GainFlights.tsx`.
+- **Terminé quand :** `pnpm dette` retire les `no-restricted-properties` d'`App.tsx` et de
+  `GainFlights.tsx`.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 37
+
+### R-126 — Le lien Discord porte `noopener noreferrer`
+
+- **Règles :** F-20
+- **Gravité :** mineur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/ui/LegalPanel.tsx`, `eslint.config.js` (règle exacte, ADR)
+- **Constat :** `rel="noreferrer"` seul (`LegalPanel.tsx:19`) ; le lint actuel ne vérifie que
+  la présence de `rel`.
+- **Terminé quand :** les deux mots exigés par le lint.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 38 ; socle n° 42
+
+### R-127 — Le client journalise ses erreurs par un code
+
+- **Règles :** C-05, F-05
+- **Gravité :** mineur
+- **Rôle :** interface-senior
+- **Fichiers :** nouveau `client/game/report.ts`, `client/main.tsx`, `ApexSheets.tsx`,
+  `client/game/community.ts`, `client/game/store.ts`, `FeedbackPanel.tsx`, `ChatPanel.tsx`,
+  `AccountSheet.tsx`
+- **Constat :** `catch(() => undefined)` (`main.tsx:73`), `catch` muets (`community.ts:438-483`),
+  `void promise.then(...)` sans rejet (`ChatPanel.tsx:38`, `AccountSheet.tsx:77`).
+- **Terminé quand :** chaque `catch` appelle `report(code)` ; `finally` pour `busy`.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 39, 41 ; socle n° 33
+
+### R-128 — Coffre, copie, discussion : chaque petit échec se dit
+
+- **Règles :** F-05
+- **Gravité :** mineur
+- **Rôle :** interface-senior
+- **Fichiers :** `ChestOverlay.tsx`, `SeasonSheets.tsx`, `GazetteSheet.tsx`, `ChatPanel.tsx`,
+  `AccountSheet.tsx`, `ApexSheets.tsx`, `RivalsView.tsx`
+- **Constat :** coffre refusé fermé sans un mot (`ChestOverlay.tsx:46-47`), « espionnage
+  échoué » même quand l'ordre est refusé (`RivalsView.tsx:436, 454`).
+- **Terminé quand :** message de refus, d'attente ou d'échec à chaque endroit cité ; tests.
+- **Attend :** R-38
+- **Écarts couverts :** écrans n° 40
+
+### R-129 — Le panneau des statistiques s'affiche sans caractères abîmés
+
+- **Règles :** F-07
+- **Gravité :** mineur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/ui/StatsPanel.tsx`, `data`, `scripts/regles/` (contrôle, ADR)
+- **Constat :** fichier doublement encodé : « â€“ », « â˜… » (`StatsPanel.tsx:12, 110, 245`).
+- **Terminé quand :** UTF-8 ; textes dans `data` ; `pnpm regles` refuse `Ã`, `â€`, `Â`.
+- **Attend :** rien
+- **Écarts couverts :** écrans n° 44
+
+### R-130 — Identifiants, jour de saison, sortes d'événements : par le moteur
+
+- **Règles :** F-01, C-16
+- **Gravité :** mineur
+- **Rôle :** interface-senior
+- **Fichiers :** `core`, `JournalSheet.tsx`, `WorldView.tsx`, `FeedsPanel.tsx`, `App.tsx`,
+  `GazetteSheet.tsx`, `client/cell/oceanLife.ts` (après R-85)
+- **Constat :** l'écran connaît `e:`, `o:`, `v:` (`JournalSheet.tsx:28`) ; jour borné en trois
+  copies (`App.tsx:668`) ; sortes d'événements recopiées (`oceanLife.ts:484, 546-557`).
+- **Terminé quand :** `isEventPrey`, `organismId`, `displayDay` dans `core` ; `switch`
+  exhaustif sur `ZoneEventKind`.
+- **Attend :** R-85
+- **Écarts couverts :** écrans n° 45, 46 ; socle n° 41
+
+### R-131 — Ni halo, ni dégradé, ni rebond, comme le veut la charte
+
+- **Règles :** F-14
+- **Gravité :** mineur
+- **Rôle :** interface-senior
+- **Fichiers :** `client/cell/` (après R-84), feuilles de `client/theme/`
+- **Constat :** halo de 10 cercles (`draw.ts:281-285`), dégradés, courbes qui rebondissent,
+  pulsations sans fin (`app.css:509, 558, 691…`).
+- **Terminé quand :** captures avant et après.
+- **Attend :** R-84, R-98
+- **Écarts couverts :** socle n° 38
+
+### R-132 — Les pages de présentation s'affichent bien sur Discord et sur iPhone
+
+- **Règles :** F-14, F-11
+- **Gravité :** mineur
+- **Rôle :** interface-senior
+- **Fichiers :** `public/decouvrir/index.html`, `public/discover/index.html`
+- **Constat :** `og:image` relatif, vidéo en WebM seulement, focus en gomme-gutte sur papier
+  (`decouvrir/index.html:12, 36, 105`).
+- **Terminé quand :** adresse complète, source MP4, jeton de focus du jeu.
+- **Attend :** R-47, R-63
+- **Écarts couverts :** socle n° 43
+
+## Traçabilité
+
+Chaque écart des cinq rapports, et la tâche qui le corrige. « Résolu » : déjà fait par la
+branche `regles-et-gardien`.
+
+**Serveur** (`audit-serveur.md`, 25 écarts)
+
+| n°  | Tâche | n°  | Tâche | n°  | Tâche | n°  | Tâche  | n°  | Tâche |
+| --- | ----- | --- | ----- | --- | ----- | --- | ------ | --- | ----- |
+| 1   | R-10  | 6   | R-17  | 11  | R-16  | 16  | R-23   | 21  | R-106 |
+| 2   | R-11  | 7   | R-18  | 12  | R-19  | 17  | Résolu | 22  | R-10  |
+| 3   | R-12  | 8   | R-97  | 13  | R-20  | 18  | R-15   | 23  | R-107 |
+| 4   | R-13  | 9   | R-14  | 14  | R-21  | 19  | R-104  | 24  | R-107 |
+| 5   | R-13  | 10  | R-15  | 15  | R-22  | 20  | R-105  | 25  | R-108 |
+
+**Moteur** (`audit-moteur.md`, 23 écarts)
+
+| n°  | Tâche | n°  | Tâche | n°  | Tâche | n°  | Tâche | n°  | Tâche |
+| --- | ----- | --- | ----- | --- | ----- | --- | ----- | --- | ----- |
+| 1   | R-08  | 6   | R-29  | 11  | R-30  | 16  | R-110 | 21  | R-112 |
+| 2   | R-07  | 7   | R-25  | 12  | R-31  | 17  | R-110 | 22  | R-113 |
+| 3   | R-27  | 8   | R-07  | 13  | R-32  | 18  | R-111 | 23  | R-111 |
+| 4   | R-26  | 9   | R-08  | 14  | R-109 | 19  | R-111 |     |       |
+| 5   | R-28  | 10  | R-24  | 15  | R-27  | 20  | R-24  |     |       |
+
+**Données** (`audit-donnees.md`, 33 écarts)
+
+| n°  | Tâche  | n°  | Tâche | n°  | Tâche | n°  | Tâche  | n°  | Tâche  |
+| --- | ------ | --- | ----- | --- | ----- | --- | ------ | --- | ------ |
+| 1   | Résolu | 8   | R-101 | 15  | R-116 | 22  | R-119  | 29  | R-101  |
+| 2   | Résolu | 9   | R-101 | 16  | R-109 | 23  | R-119  | 30  | R-122  |
+| 3   | Résolu | 10  | R-33  | 17  | R-117 | 24  | R-120  | 31  | R-16   |
+| 4   | Résolu | 11  | R-34  | 18  | R-113 | 25  | R-119  | 32  | Résolu |
+| 5   | R-100  | 12  | R-114 | 19  | R-118 | 26  | R-121  | 33  | R-122  |
+| 6   | R-103  | 13  | R-115 | 20  | R-118 | 27  | Résolu |     |        |
+| 7   | Résolu | 14  | R-116 | 21  | R-119 | 28  | R-121  |     |        |
+
+**Écrans** (`audit-ecrans.md`, 48 écarts)
+
+| n°  | Tâche | n°  | Tâche | n°  | Tâche | n°  | Tâche | n°  | Tâche |
+| --- | ----- | --- | ----- | --- | ----- | --- | ----- | --- | ----- |
+| 1   | R-04  | 11  | R-56  | 21  | R-50  | 31  | R-123 | 41  | R-127 |
+| 2   | R-05  | 12  | R-57  | 22  | R-51  | 32  | R-46  | 42  | R-40  |
+| 3   | R-03  | 13  | R-58  | 23  | R-39  | 33  | R-46  | 43  | R-35  |
+| 4   | R-09  | 14  | R-59  | 24  | R-44  | 34  | R-65  | 44  | R-129 |
+| 5   | R-09  | 15  | R-61  | 25  | R-43  | 35  | R-124 | 45  | R-130 |
+| 6   | R-81  | 16  | R-102 | 26  | R-63  | 36  | R-124 | 46  | R-130 |
+| 7   | R-62  | 17  | R-38  | 27  | R-64  | 37  | R-125 | 47  | R-83  |
+| 8   | R-53  | 18  | R-05  | 28  | R-52  | 38  | R-126 | 48  | R-45  |
+| 9   | R-54  | 19  | R-45  | 29  | R-40  | 39  | R-127 |     |       |
+| 10  | R-55  | 20  | R-46  | 30  | R-123 | 40  | R-128 |     |       |
+
+**Socle du client** (`audit-socle-client.md`, 47 écarts)
+
+| n°  | Tâche | n°  | Tâche | n°  | Tâche | n°  | Tâche | n°  | Tâche |
+| --- | ----- | --- | ----- | --- | ----- | --- | ----- | --- | ----- |
+| 1   | R-02  | 11  | R-49  | 21  | R-47  | 31  | R-43  | 41  | R-130 |
+| 2   | R-01  | 12  | R-48  | 22  | R-47  | 32  | R-56  | 42  | R-126 |
+| 3   | R-06  | 13  | R-04  | 23  | R-66  | 33  | R-127 | 43  | R-132 |
+| 4   | R-05  | 14  | R-48  | 24  | R-99  | 34  | R-48  | 44  | R-40  |
+| 5   | R-36  | 15  | R-52  | 25  | R-67  | 35  | R-46  | 45  | R-66  |
+| 6   | R-36  | 16  | R-41  | 26  | R-68  | 36  | R-63  | 46  | R-42  |
+| 7   | R-37  | 17  | R-41  | 27  | R-60  | 37  | R-98  | 47  | R-114 |
+| 8   | R-36  | 18  | R-42  | 28  | R-40  | 38  | R-131 |     |       |
+| 9   | R-35  | 19  | R-69  | 29  | R-103 | 39  | R-65  |     |       |
+| 10  | R-38  | 20  | R-65  | 30  | R-44  | 40  | R-113 |     |       |
+
+**Tâches du lot 5 sans numéro d'écart propre.** R-70 à R-80 préparent écrans n° 6 (couvert par
+R-81). R-82, R-84 à R-96 corrigent la dette `C-03/fichier` de `dette.json`, que les rapports
+mesurent sans lui donner de numéro.
+
+**Contradictions tranchées en ouvrant le code.**
+
+- Stockage : le socle juge les lectures tolérantes, les écrans voient une page blanche. Les deux
+  ont raison : les valeurs sont lues avec prudence, mais l'accès à `window.localStorage` lui-même
+  n'est pas protégé (`main.tsx:24`, au chargement du module). → R-03.
+- Test par palier : le socle le dit présent (`unlock.test.ts`), les écrans absent. Le test
+  existant vérifie la fonction, pas l'écran ; la règle `F-03` demande l'écran. → R-102.
+- Hasard du décor : les écrans le jugent conforme dans `GainFlights.tsx` ; le livre final le
+  réserve à `src/cell/`, et le registre de lint le compte. → R-125.
+- `!important` : les écrans le jugent conforme, le socle non ; le livre final ne le permet que
+  dans `motion.css`. → R-98.
+- Version des sauvegardes : le serveur juge `C-16` conforme (versions 1 à 11 relues), le moteur
+  non. Le moteur a raison : la version est restée 11 (`types.ts:386`) alors que la forme a
+  changé. → R-08, qui ne sort qu'après R-06.
