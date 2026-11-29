@@ -1118,7 +1118,7 @@ export const fr = {
   "guide.skip": "Tout passer",
   "guide.build.title": "Construire",
   "guide.build.text":
-    "Touchez un emplacement vide autour du Noyau : un organite s’y construit. Chacun a son rôle : {o:mitochondrion} produit sans vous, {o:vacuole} garde vos réserves, et avec {o:cilia}, chaque toucher sur la cellule rapporte davantage. Un chantier prend du temps : le minuteur le montre.",
+    "Touchez un emplacement vide autour du Noyau : un organite s’y construit. Chacun a son rôle : {o:mitochondrion} produit sans vous, {o:vacuole} garde vos réserves, et {o:cilia} font nager vos cellules : les trajets dans l’océan sont plus courts. Un chantier prend du temps : le minuteur le montre.",
   "guide.production.title": "Votre production",
   "guide.production.text":
     "Le chiffre vert sous chaque réserve dit combien vous gagnez par minute, même quand vous ne jouez pas. Toucher la cellule en ajoute un peu : le chiffre grossit tant que vous touchez.",

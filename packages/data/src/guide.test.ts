@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  BALANCE,
   GUIDE_SKIPPED,
   GUIDE_STEPS,
   GUIDE_STEP_TIERS,
@@ -43,6 +44,15 @@ describe("le guide des nouveautés", () => {
         expect(lang[`guide.${step.id}.text`], `${step.id} : texte`).toBeTruthy();
       }
     }
+  });
+
+  it("la fiche « Construire » dit ce que font vraiment les cils : des trajets plus courts", () => {
+    // Les cils raccourcissent les trajets ; ils ne changent rien à ce que rapporte un toucher.
+    expect(BALANCE.organelles.cilia.effect).toMatchObject({ kind: "bonus", stat: "travelTime" });
+    expect(fr["guide.build.text"]).toMatch(/trajets/);
+    expect(fr["guide.build.text"]).not.toMatch(/chaque toucher/);
+    expect(en["guide.build.text"]).toMatch(/trips/);
+    expect(en["guide.build.text"]).not.toMatch(/when you tap/);
   });
 
   it("les noms d'organites et de ressources cités existent", () => {

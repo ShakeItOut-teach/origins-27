@@ -1103,7 +1103,7 @@ export const en = {
   "guide.skip": "Skip all",
   "guide.build.title": "Building",
   "guide.build.text":
-    "Tap an empty slot around the Nucleus: an organelle is built there. The {o:mitochondrion} makes {r:sugar} on its own, the {o:vacuole} keeps your stores, the {o:cilia} gather more when you tap the cell. Building takes time: the timer shows it.",
+    "Tap an empty slot around the Nucleus: an organelle is built there. The {o:mitochondrion} makes {r:sugar} on its own, the {o:vacuole} keeps your stores, the {o:cilia} make your cells swim: trips in the ocean are shorter. Building takes time: the timer shows it.",
   "guide.production.title": "Your production",
   "guide.production.text":
     "The green number under each store says how much you earn per minute, even when you are not playing. Tapping the cell adds a little: the number grows while you tap.",
