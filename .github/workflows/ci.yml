@@ -64,10 +64,11 @@ jobs:
             exit 1
           }
 
+  # main → production (origins-27.pages.dev) ; next → préproduction (next.origins-27.pages.dev).
   deploy:
-    name: Mise en ligne (préproduction)
+    name: Mise en ligne (${{ github.ref_name == 'main' && 'production' || 'préproduction' }})
     needs: [check, database]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/next'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/next')
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -95,7 +96,7 @@ jobs:
         # Cloudflare limite parfois les appels : on réessaie après une pause.
         run: |
           for essai in 1 2 3 4; do
-            if npx --yes wrangler@4 pages deploy dist --project-name=origins-27 --branch=next --commit-dirty=true; then exit 0; fi
+            if npx --yes wrangler@4 pages deploy dist --project-name=origins-27 --branch="$GITHUB_REF_NAME" --commit-dirty=true; then exit 0; fi
             echo "Essai $essai échoué, nouvelle tentative dans 90 secondes."
             sleep 90
           done
@@ -104,7 +105,8 @@ jobs:
   deploy-server:
     name: Mise en ligne du serveur (Supabase)
     needs: [check, database]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/next'
+    # Un seul projet Supabase pour main et next : le dernier push déployé fait foi.
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/next')
     runs-on: ubuntu-latest
     concurrency:
       group: supabase
