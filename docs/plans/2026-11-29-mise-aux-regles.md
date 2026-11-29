@@ -61,10 +61,10 @@ le dit. R-27 n'attend plus que R-26.
 **D2 — Le joueur n° 501 d'une saison : un autre monde.** Un monde a 500 places ; plein, il en
 ouvre un deuxième. R-11 peut commencer.
 
-**D3 — Ce qu'on garde, et combien de temps.** Reçus d'ordres : 7 jours. Combats, espionnages
-et renforts : 30 jours après la fin de leur saison. Présences : 400 jours, puis seuls les
-totaux restent. Les parties, les comptes et le Muséum ne sont jamais touchés. R-12 peut
-commencer.
+**D3 — Ce qu'on garde, et combien de temps.** Trois tables sont décidées. Reçus d'ordres
+(`ordres`) : 7 jours. Combats (`attaques`) : 30 jours après la fin de leur saison. Présences
+(`presences`) : 400 jours. Les parties, les comptes et le Muséum ne sont jamais touchés. R-12
+peut commencer pour ces trois tables.
 
 **D4 — Le lien de connexion par e-mail : seulement sur l'appareil qui l'a demandé.** R-02 peut
 commencer.
@@ -76,6 +76,11 @@ après. R-69 n'attend plus que R-68.
 
 **Encore ouvert — D5, les avis après la suppression d'un compte.** Garder la note seule, sans
 texte ni lien avec le joueur (recommandé), ou tout effacer. Bloque R-23.
+
+**Encore ouvert — les autres tables qui grossissent.** Espionnages et renforts (le plan
+proposait 30 jours après la fin de leur saison, comme les combats, mais la question posée au
+propriétaire ne les nommait pas) ; prises dans les gisements, votes, guerres et vitrines (aucune
+durée proposée jusqu'ici). Rien n'est effacé sans un oui du propriétaire. Bloque la fin de R-12.
 
 **Encore ouvert — les comptes anonymes sans partie.** Le plan proposait de les effacer après
 30 jours ; la réponse à D3 ne les nomme pas. Rien n'est effacé sans un oui du propriétaire.
@@ -263,7 +268,9 @@ Bloque R-22.
   `mig/20261127000001`:8-69). `ordres` seule atteindra des milliards de lignes.
 - **Terminé quand :** durées écrites dans `data` comme décidées ; livre le contrôle **B-13 « un
   test de purge pour chaque table qui grossit »**.
-- **Attend :** rien (D3 : 7 jours, 30 jours, 400 jours)
+- **Attend :** rien pour `ordres`, `attaques` et `presences` (D3 : 7 jours, 30 jours,
+  400 jours) ; une décision du propriétaire pour `espionnages`, `renforts`, `prises`,
+  `votes_chef`, `guerres` et `vitrines`
 - **Écarts couverts :** serveur n° 3
 
 ## Lot 2 — Serveur et base : tenir la charge
@@ -468,8 +475,10 @@ Bloque R-22.
 - **Constat :** l'issue d'une chasse est tirée (`hunt.ts:225-229`) ; le test vérifie même que
   « le sort décide » (`hunt.test.ts:395`). Chances bornées, multiplicateurs et pertes écrits en
   dur (`hunt.ts:61, 71, 80-81`).
-- **Terminé quand :** si D1 = (a), le contrôle B-25 de R-26 couvre aussi les chasses ; sinon
-  `B-25` est précisé par ADR. Dans les deux cas, les chiffres viennent de `BALANCE.hunt`.
+- **Terminé quand :** plus aucun tirage dans l'issue d'une chasse (D1, ADR 0018) : le contrôle
+  B-25 de R-26 couvre aussi les chasses ; les chiffres viennent de `BALANCE.hunt` ; la
+  spécification du palier 4 est réécrite ; le journal d'équilibrage note la mesure avant et
+  après.
 - **Attend :** R-26 (D1 : pas de tirage)
 - **Écarts couverts :** moteur n° 3, 15
 

@@ -2,6 +2,11 @@
 
 Date : 2026-11-23 · État : **validé par le propriétaire**
 
+> **Mise à jour du 29/11/2026 (ADR 0018).** La décision 3 ci-dessous est remplacée : une chasse
+> ne se décide plus par un tirage, mais par la force et les choix du joueur, comme un combat.
+> Ce document décrit encore l'ancienne règle ; il sera réécrit avec la tâche R-27 du plan de
+> mise aux règles.
+
 Au palier 3, le joueur choisit où envoyer un filament. Au palier 4, il prend son premier
 **risque** : lever des cellules filles et les envoyer chasser. C'est aussi le premier pas vers
 les combats entre joueurs du palier 5.

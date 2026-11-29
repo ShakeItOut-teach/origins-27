@@ -15,10 +15,11 @@ réponses, et change la règle `B-25` de `docs/regles`, qui attendait la premiè
   joueur, jamais par un tirage. La règle `B-25` le dit désormais pour tout affrontement.
 - **D2 — Le joueur n° 501 : un autre monde.** Un monde a 500 places ; quand il est plein, un
   deuxième monde s'ouvre pour les suivants, dans la même saison.
-- **D3 — Ce qu'on garde, et combien de temps.** Les reçus d'ordres traités : 7 jours. Les
-  combats, espionnages et renforts : 30 jours après la fin de leur saison. Les présences
-  (« tel joueur est venu tel jour ») : 400 jours, puis seuls les totaux restent. Les parties,
-  les comptes et le Muséum ne sont jamais effacés par ces purges.
+- **D3 — Ce qu'on garde, et combien de temps.** Trois durées sont décidées, pour trois tables
+  seulement. Les reçus d'ordres traités (`ordres`) : 7 jours. Les combats (`attaques`) :
+  30 jours après la fin de leur saison. Les présences (`presences`, « tel joueur est venu tel
+  jour ») : 400 jours. Les parties, les comptes et le Muséum ne sont jamais effacés par ces
+  purges.
 - **D4 — Le lien de connexion par e-mail : seulement sur l'appareil qui l'a demandé.** C'est ce
   qui empêche un lien piégé de détourner une partie.
 - **D6 — Les tailles de texte : ramenées à l'échelle de la charte**, sur captures avant et
@@ -29,9 +30,16 @@ réponses, et change la règle `B-25` de `docs/regles`, qui attendait la premiè
 
 - **D5 — Les avis après la suppression d'un compte.** Le propriétaire hésite entre garder la
   note seule, sans texte ni lien avec le joueur, et tout effacer. La tâche R-23 attend.
+- **Les espionnages et les renforts.** Le plan proposait de les effacer avec les combats,
+  30 jours après la fin de leur saison. Le tableau montré au propriétaire ne parlait que des
+  combats : ces deux tables ne sont pas décidées.
+- **Les prises dans les gisements, les votes, les guerres et les vitrines.** Aucune durée
+  n'a encore été proposée au propriétaire.
 - **Les comptes anonymes sans partie.** Le plan proposait de les effacer après 30 jours. La
-  réponse à D3 ne les nomme pas : rien n'est effacé tant que le propriétaire ne l'a pas dit.
-  La tâche R-22 attend.
+  réponse à D3 ne les nomme pas. La tâche R-22 attend.
+
+Effacer des données de joueurs demande l'accord écrit du propriétaire : rien de ce qui est
+listé ici n'est effacé tant qu'il ne l'a pas dit.
 
 ## Pourquoi
 
@@ -46,7 +54,11 @@ réponses, et change la règle `B-25` de `docs/regles`, qui attendait la premiè
 - `B-25` s'applique aux chasses : celles-ci tirent encore leur issue au sort dans le code. C'est
   un écart connu, porté par les tâches R-26 et R-27 du plan ; le contrôle de `B-25` reste « à
   construire ».
-- Les tâches R-02, R-11, R-12, R-27 et R-69 du plan n'attendent plus de décision.
+- Cet ADR remplace la décision 3 de la spécification du palier 4
+  (`docs/specs/2026-11-23-palier-4-troupes-et-chasse-design.md` : « une chance de victoire avec
+  du hasard »). La spécification porte une note qui renvoie ici ; elle sera réécrite avec R-27.
+- Les tâches R-02, R-11, R-27 et R-69 du plan n'attendent plus de décision. R-12 peut commencer
+  pour les trois tables décidées ; les autres tables attendent.
 - Changer les chasses change le jeu : la tâche R-27 passe par le rôle `equilibrage`, et le
   journal d'équilibrage note la mesure avant et après.
 - Une connexion par e-mail demandée sur un appareil et ouverte sur un autre ne marchera plus.
