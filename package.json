@@ -16,7 +16,7 @@
     "build": "node packages/client/node_modules/vite/bin/vite.js build packages/client",
     "boundaries": "depcruise packages --config .dependency-cruiser.cjs",
     "regles": "node scripts/regles/index.cjs",
-    "regles:essais": "node --test scripts/regles/regles.test.cjs scripts/regles/tour3.test.cjs",
+    "regles:essais": "node --test scripts/regles/regles.test.cjs scripts/regles/contournements.test.cjs",
     "dette": "eslint . --max-warnings 0 --prune-suppressions && node scripts/regles/index.cjs --note",
     "gardien": "node scripts/regles/gardien.cjs",
     "poids": "node scripts/regles/poids.cjs",

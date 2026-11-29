@@ -4,7 +4,7 @@
 // Ce contrôle lit des instructions, pas le corps des fonctions : du SQL fabriqué à l'exécution,
 // les tables nommées dans un corps et le choix du rôle servi restent au gardien
 // (docs/regles/backend.md).
-const { entreParentheses, instructions, objets } = require("./sql.cjs");
+const { entreParentheses, instructions, objets, signature } = require("./sql.cjs");
 
 const ROLES_DES_JOUEURS = ["public", "anon", "authenticated"];
 const NOM = "([a-z0-9_.]+)";
@@ -51,26 +51,36 @@ function tableChangee(etat, _chemin, [, noms, suite]) {
   deplacer(etat.tables, nom, suite);
 }
 
-const VUE_SANS_REGLES =
-  "lirait les tables sans leurs règles d'accès : une vue se déclare « with (security_invoker = true) », une vue matérialisée demande un ADR";
+const LIT_COMME_SON_LECTEUR = /security_invoker\s*=\s*(?:true|on)\b/;
 
 function vueCreee(etat, chemin, [, materialisee, noms], instruction) {
   const [objet] = objets(noms);
   nomIncomplet(etat, chemin, objet);
-  if (materialisee === undefined && /security_invoker\s*=\s*(?:true|on)/.test(instruction)) return;
-  const message = `la vue ${objet.nom} ${VUE_SANS_REGLES}`;
-  signaler(etat, chemin, { regle: "B-09/vue", nom: objet.nom, message });
+  etat.vues.set(objet.nom, {
+    chemin,
+    materialisee: materialisee !== undefined,
+    sure: LIT_COMME_SON_LECTEUR.test(instruction),
+  });
+}
+
+/** `alter view … set (security_invoker = …)` : le réglage peut venir, ou partir, après coup. */
+function vueChangee(etat, _chemin, [, noms, suite]) {
+  const nom = objets(noms)[0].nom;
+  const vue = etat.vues.get(nom);
+  if (vue === undefined) return;
+  if (/\bsecurity_invoker\b/.test(suite)) vue.sure = LIT_COMME_SON_LECTEUR.test(suite);
+  deplacer(etat.vues, nom, suite);
 }
 
 const CHEMIN_VIDE = /set search_path\s*(?:=|to)\s*''(?!\s*,)/;
 const SECONDE_VERSION =
-  "existe déjà avec d'autres paramètres : une seconde version resterait ouverte. Retire l'ancienne (drop) ou choisis un autre nom";
+  "existe déjà avec d'autres paramètres : une seconde version resterait ouverte. Recopie les paramètres tels quels, ou choisis un autre nom";
 
 function routineCreee(etat, chemin, [, noms], instruction) {
   const [objet] = objets(noms);
   nomIncomplet(etat, chemin, objet);
   const avant = etat.routines.get(objet.nom);
-  const parametres = entreParentheses(instruction);
+  const parametres = signature(entreParentheses(instruction));
   if (avant !== undefined && avant.parametres !== parametres) {
     const message = `${objet.nom} ${SECONDE_VERSION}`;
     signaler(etat, chemin, { regle: "B-10/nom", nom: objet.nom, message });
@@ -107,37 +117,36 @@ function reglerLesDroits(routines, sens, roles) {
 }
 
 function droitsDeQuelquesUnes(etat, _chemin, [, sens, noms, roles]) {
-  const visees = objets(noms).map((objet) => etat.routines.get(objet.nom));
-  reglerLesDroits(
-    visees.filter((routine) => routine !== undefined),
-    sens,
-    roles,
-  );
+  const visees = objets(noms)
+    .map((objet) => etat.routines.get(objet.nom))
+    .filter((routine) => routine !== undefined);
+  reglerLesDroits(visees, sens, roles);
 }
 
 function droitsDeToutes(etat, _chemin, [, sens, schema, roles]) {
-  const visees = [...etat.routines].filter(([nom]) => schemaDe(nom) === schema);
-  reglerLesDroits(
-    visees.map(([, routine]) => routine),
-    sens,
-    roles,
-  );
+  const visees = [...etat.routines]
+    .filter(([nom]) => schemaDe(nom) === schema)
+    .map(([, routine]) => routine);
+  reglerLesDroits(visees, sens, roles);
 }
 
-const oublier =
-  (registre) =>
-  (etat, _chemin, [, noms]) => {
+function oublier(registre) {
+  return (etat, _chemin, [, noms]) => {
     objets(noms).forEach((objet) => etat[registre].delete(objet.nom));
   };
+}
 
 const RETIRE = "(?: cascade| restrict)?$";
 const DROITS = "^(revoke|grant) .+ on";
+const VUE = "(?:materialized )?view";
 /** Chaque forme d'instruction qui change l'accès, et ce qu'elle fait à l'état de la base. */
 const FORMES = [
   [new RegExp(`^create (?:or replace )?(?:unlogged )?table (?:if not exists )?${NOM}`), tableCreee],
   [new RegExp(`^alter table (?:if exists )?(?:only )?${NOM} (.+)$`), tableChangee],
   [new RegExp(`^drop table (?:if exists )?(.+?)${RETIRE}`), oublier("tables")],
   [new RegExp(`^create (?:or replace )?(materialized )?view (?:if not exists )?${NOM}`), vueCreee],
+  [new RegExp(`^alter ${VUE} (?:if exists )?${NOM} (.+)$`), vueChangee],
+  [new RegExp(`^drop ${VUE} (?:if exists )?(.+?)${RETIRE}`), oublier("vues")],
   [new RegExp(`^create (?:or replace )?${ROUTINE} ${NOM}`), routineCreee],
   [new RegExp(`^alter ${ROUTINE} ${NOM}(.*)$`), routineChangee],
   [new RegExp(`^drop ${ROUTINE} (?:if exists )?(.+?)${RETIRE}`), oublier("routines")],
@@ -169,6 +178,22 @@ function ecartsDesTables(tables) {
     }));
 }
 
+const VUE_OUVERTE =
+  "lirait les tables sans leurs règles d'accès : déclare-la « with (security_invoker = true) »";
+const VUE_MATERIALISEE =
+  "garde une copie des données hors des règles d'accès : une vue matérialisée n'est pas permise";
+
+function ecartsDesVues(vues) {
+  return [...vues]
+    .filter(([, vue]) => vue.materialisee || !vue.sure)
+    .map(([nom, vue]) => ({
+      regle: "B-09/vue",
+      fichier: vue.chemin,
+      detail: nom,
+      message: `la vue ${nom} ${vue.materialisee ? VUE_MATERIALISEE : VUE_OUVERTE}`,
+    }));
+}
+
 function ecartsDesRoutines(routines) {
   const ecarts = [];
   for (const [nom, routine] of routines) {
@@ -188,14 +213,19 @@ function ecartsDesRoutines(routines) {
 
 /** B-09 : chaque table a ses règles d'accès. B-10 : des fonctions de base fermées. */
 function accesDeLaBase(migrations) {
-  const etat = { tables: new Map(), routines: new Map(), ecarts: [] };
+  const etat = { tables: new Map(), vues: new Map(), routines: new Map(), ecarts: [] };
   const dansLOrdre = [...migrations].sort((a, b) => a.chemin.localeCompare(b.chemin));
   for (const { chemin, texte } of dansLOrdre) {
     instructions(texte).forEach((instruction) => {
       lireInstruction(etat, chemin, instruction);
     });
   }
-  return [...etat.ecarts, ...ecartsDesTables(etat.tables), ...ecartsDesRoutines(etat.routines)];
+  return [
+    ...etat.ecarts,
+    ...ecartsDesTables(etat.tables),
+    ...ecartsDesVues(etat.vues),
+    ...ecartsDesRoutines(etat.routines),
+  ];
 }
 
 const NOM_DE_MIGRATION = /^supabase\/migrations\/(\d{14})_[a-z0-9_]+\.sql$/;

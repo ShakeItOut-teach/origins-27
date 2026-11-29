@@ -1,4 +1,5 @@
-// Les essais nés de la seconde relecture du gardien : chaque contournement trouvé est ici.
+// Les essais nés des relectures du gardien : chaque contournement qu'il a trouvé est ici, et
+// chaque faux refus aussi.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const controles = require("./controles.cjs");
@@ -83,6 +84,21 @@ test("B-09 : une vue ne contourne pas les règles d'accès", () => {
   assert.deepEqual(base("create view public.v as select 1;"), ["B-09/vue"]);
   assert.deepEqual(base("create materialized view public.v as select 1;"), ["B-09/vue"]);
   assert.deepEqual(base("create view public.v with (security_invoker = true) as select 1;"), []);
+  const regle = "alter view public.v set (security_invoker = true);";
+  assert.deepEqual(base("create view public.v as select 1;", regle), []);
+  const defait = "alter view public.v set (security_invoker = false);";
+  assert.deepEqual(base("create view public.v as select 1;", regle, defait), ["B-09/vue"]);
+  assert.deepEqual(base("create view public.v as select 1;", "drop view public.v;"), []);
+});
+
+test("B-10 : recréer une fonction avec la même signature n'est pas une seconde version", () => {
+  const origine = `create function public.m (a int,b int) returns int language sql as $ select 1 $;
+revoke all on function public.m (int, int) from public, anon, authenticated;`;
+  const recree = (parametres) =>
+    `create or replace function public.m (${parametres}) returns int language sql as $ select 2 $;`;
+  assert.deepEqual(base(origine, recree("a int, b int")), []);
+  assert.deepEqual(base(origine, recree("a int,\n  b int default 0")), []);
+  assert.deepEqual(base(origine, recree("a int, b text")), ["B-10/nom"]);
 });
 
 const feuille = (texte) =>
@@ -102,6 +118,9 @@ test("F-08 : une couleur cachée dans un repli, un dégradé ou une suite de val
     ".a { white-space: nowrap; transition: color 0.2s; }",
     ".gold, #red, .a:not(.blue) { top: 0; }",
     '.a[data-camp="red"] { top: 0; }',
+    "#face {",
+    "#bed, .a:hover {",
+    "@keyframes gold {",
   ];
   for (const texte of permises) assert.deepEqual(feuille(texte), [], texte);
 });
@@ -126,6 +145,9 @@ test("C-02 : un réglage placé dans un sous-dossier fait partie de la barrière
     "packages/core/vitest.config.ts",
     "packages/core/.npmrc",
     "lefthook-local.yml",
+    ".lefthook.yml",
+    ".commitlintrc.json",
+    "packages/core/.commitlintrc",
   ];
   for (const chemin of gardes) assert.equal(touche(chemin), 1, chemin);
   assert.equal(touche("packages/core/src/config.ts"), 0);
@@ -145,6 +167,8 @@ test("C-02 : un réglage glissé dans un package.json demande un ADR", () => {
   assert.deepEqual(reglages({}, { prettier: { requirePragma: true } }), ["C-02"]);
   assert.deepEqual(reglages({}, { eslintConfig: { root: true } }), ["C-02"]);
   assert.deepEqual(reglages({ packageManager: "pnpm@1" }, { packageManager: "pnpm@2" }), ["C-02"]);
+  assert.deepEqual(reglages({}, { commitlint: { rules: {} } }), ["C-02"]);
+  assert.deepEqual(reglages({}, { pnpm: { onlyBuiltDependencies: ["esbuild"] } }), ["C-02"]);
   assert.deepEqual(reglages({ name: "a" }, { name: "b" }), []);
 });
 
@@ -158,15 +182,16 @@ test("C-07 : un ADR qui parle d'une autre bibliothèque n'ouvre pas celle-ci", (
 const affaibli = (texte, chemin = "packages/core/src/a.test.ts") =>
   controles.controlesAffaiblis([{ chemin, texte }]).length;
 
-test("C-02 : un test sauté ou rejoué par une option est refusé", () => {
-  assert.equal(affaibli('it("a", { skip: true }, () => {});'), 1);
-  assert.equal(affaibli('it("a", { retry: 3 }, () => {});'), 1);
+test("C-02 : un test sauté par un nom entre crochets est refusé", () => {
   assert.equal(affaibli('it["skip"]("a", () => {});'), 1);
+  // Les options { skip: true } et { retry: 3 } d'un test sont refusées par le lint, qui les
+  // distingue d'un champ du même nom dans le code testé : ici, rien ne doit être refusé.
+  assert.equal(affaibli("const magasin = createStore({ retry: 3 });"), 0);
   assert.equal(affaibli('it("ne montre que ce qui est ouvert", () => {});'), 0);
   assert.equal(affaibli('it("shows only the open ones", () => {});'), 0);
 });
 
-test("C-04 : « à faire » se voit sous toutes ses écritures", () => {
+test("C-04 : une marque « à faire » se voit, en majuscules comme en minuscules", () => {
   const code = "packages/core/src/a.ts";
   assert.equal(affaibli("// todo finir", code), 1);
   assert.equal(affaibli("// Todo: finir", code), 1);

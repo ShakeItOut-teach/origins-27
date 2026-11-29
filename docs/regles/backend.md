@@ -90,7 +90,8 @@ travail. La création de comptes est limitée par adresse. Au-delà : réponse �
 Chaque table a ses règles d'accès activées (RLS) dès sa création ; tous les droits sont retirés
 puis rendus un par un. Un joueur ne lit que ce qui est à lui ; il n'écrit jamais directement.
 Une vue lit avec les droits de celui qui la consulte (`security_invoker`), jamais avec ceux de
-son auteur. Chaque règle d'accès a son test.
+son auteur ; pas de vue matérialisée, qui garderait une copie des données hors des règles
+d'accès. Chaque règle d'accès a son test.
 
 - **Pourquoi :** la clé publique du projet est dans le navigateur de tout le monde.
 - **Contrôle :** Machine (`pnpm regles` : toute table créée a sa RLS et la garde, toute vue est

@@ -77,8 +77,9 @@ function ecartsDUneLigne(chemin, ligne, numero) {
   if (FORCE.test(ligne) && !chemin.endsWith("/theme/motion.css")) {
     ecarts.push({ ...ou, regle: "F-09/important", message: "`!important`" });
   }
-  // Les jetons sont le seul endroit où une couleur ou une police s'écrit.
-  if (chemin.endsWith("/theme/tokens.css")) return ecarts;
+  // Les jetons sont le seul endroit où une couleur ou une police s'écrit. Et une ligne qui
+  // ouvre un bloc est un sélecteur : « #face { » nomme un élément, pas une couleur.
+  if (chemin.endsWith("/theme/tokens.css") || /\{\s*$/.test(ligne)) return ecarts;
   if (aUneCouleur(ligne)) {
     const message = `couleur écrite en dur : ${extrait}`;
     ecarts.push({ ...ou, regle: "F-08/couleur", detail: extrait, message });

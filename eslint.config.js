@@ -30,6 +30,18 @@ const NON_CLIQUABLE =
 const STYLE_A_JETON =
   "/color|background|font|margin|padding|gap|shadow|fill|stroke|lineHeight|border/i";
 
+const LANCE_UN_TEST = "/^(it|test|describe|bench|suite)$/";
+const SAUTE_OU_REJOUE = "/^(skip|only|todo|fails|retry|repeats)$/";
+const OPTION_INTERDITE =
+  "C-02 : un test ne se saute pas et ne se rejoue pas. S'il est instable, c'est un bug : on le répare ou on le supprime.";
+/** `it("…", { skip: true }, …)`, `it.concurrent("…", { retry: 2 }, …)`, clé entre guillemets comprise. */
+const OPTIONS_DE_TEST_INTERDITES = ["callee.name", "callee.object.name"].flatMap((appelant) =>
+  ["key.name", "key.value"].map((cle) => ({
+    selector: `CallExpression[${appelant}=${LANCE_UN_TEST}] > ObjectExpression > Property[${cle}=${SAUTE_OU_REJOUE}]`,
+    message: OPTION_INTERDITE,
+  })),
+);
+
 /** Ce qu'un écran ne fait jamais (cahier F du livre de règles). */
 const INTERDITS_A_L_ECRAN = [
   {
@@ -151,8 +163,13 @@ export default tseslint.config(
   {
     files: ["packages/client/src/main.tsx"],
     rules: {
-      "no-restricted-properties": "off",
+      "no-restricted-properties": ["error", SANS_HORLOGE_NI_HASARD[1]],
       "no-restricted-syntax": ["error", ...INTERDITS_A_L_ECRAN],
     },
+  },
+  {
+    // C-02, C-12 : un test ne se saute pas et ne se rejoue pas par une option.
+    files: ["**/*.test.{ts,tsx}"],
+    rules: { "no-restricted-syntax": ["error", ...OPTIONS_DE_TEST_INTERDITES] },
   },
 );

@@ -66,13 +66,13 @@ const PARTOUT = [
   [new RegExp("\\b(?:xit|xtest|xdescribe|fit|fdescribe)\\("), "C-02", "test ignoré ou isolé"],
 ];
 /**
- * Dans un fichier de test, toute forme de saut ou de nouvel essai : `.skipIf`, `ctx.skip()`,
- * `it["skip"]`, et les options `{ skip: true }` ou `{ retry: 2 }`.
+ * Dans un fichier de test, toute forme de saut : `.skipIf`, `ctx.skip()`, `it["skip"]`.
+ * Les options `{ skip: true }` ou `{ retry: 2 }` d'un test sont refusées par le lint, qui sait
+ * les distinguer d'un champ du même nom dans le code testé (eslint.config.js).
  */
 const DANS_UN_TEST = [
   [new RegExp(`\\.(?:${SAUTS}|skipIf|runIf)\\b`), "C-02", "test ignoré ou conditionnel"],
   [new RegExp(`\\[\\s*["'\`](?:${SAUTS}|skipIf|runIf)["'\`]\\s*\\]`), "C-02", "test ignoré"],
-  [new RegExp(`\\b(?:${SAUTS}|retry|repeats)\\s*:`), "C-02", "test ignoré ou rejoué par option"],
 ];
 
 /** C-01, C-02, C-04 : aucun contrôle affaibli, rien de remis à plus tard dans le code. */
@@ -143,10 +143,17 @@ const REGLAGES = [
   "engines",
   "prettier",
   "eslintConfig",
+  "commitlint",
   "lint-staged",
 ];
-const reglagesDe = (texte) =>
-  texte === null ? "{}" : JSON.stringify(REGLAGES.map((champ) => JSON.parse(texte)[champ] ?? null));
+
+function reglagesDe(texte) {
+  if (texte === null) return "{}";
+  const paquet = JSON.parse(texte);
+  // Les forçages de version de pnpm sont déjà comptés comme des dépendances (C-07).
+  const { overrides: _dejaCompte, ...pnpm } = paquet.pnpm ?? {};
+  return JSON.stringify([...REGLAGES.map((champ) => paquet[champ] ?? null), pnpm]);
+}
 
 const SANS_ADR = "il faut un ADR nouveau (docs/adr) qui le nomme, dans le même changement";
 
@@ -202,8 +209,8 @@ const GARDE_FOUS = [
   [new RegExp(`${OU_QU_IL_SOIT}\\.editorconfig$`)],
   [new RegExp(`${OU_QU_IL_SOIT}vitest\\.(config|workspace)\\.[a-z]+$`)],
   [new RegExp(`${OU_QU_IL_SOIT}\\.dependency-cruiser\\.[a-z]+$`)],
-  [new RegExp(`${OU_QU_IL_SOIT}commitlint\\.config\\.[a-z]+$`)],
-  [new RegExp(`${OU_QU_IL_SOIT}lefthook[^/]*\\.ya?ml$`)],
+  [new RegExp(`${OU_QU_IL_SOIT}(commitlint\\.config\\.[a-z]+|\\.commitlintrc[^/]*)$`)],
+  [new RegExp(`${OU_QU_IL_SOIT}\\.?lefthook[^/]*\\.ya?ml$`)],
   [new RegExp(`${OU_QU_IL_SOIT}(\\.npmrc|\\.nvmrc|pnpm-workspace\\.yaml)$`)],
 ];
 

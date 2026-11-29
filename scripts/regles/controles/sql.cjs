@@ -100,4 +100,38 @@ function objets(texte) {
     }));
 }
 
-module.exports = { entreParentheses, instructions, objets };
+/** Coupe aux virgules qui ne sont pas dans une parenthèse : `a numeric(10,2), b int` → 2 morceaux. */
+function couperAuxVirgules(texte) {
+  const morceaux = [];
+  let ouvertes = 0;
+  let courant = "";
+  for (const signe of texte) {
+    if (signe === "(") ouvertes += 1;
+    if (signe === ")") ouvertes -= 1;
+    if (signe === "," && ouvertes === 0) {
+      morceaux.push(courant);
+      courant = "";
+    } else {
+      courant += signe;
+    }
+  }
+  return [...morceaux, courant];
+}
+
+/**
+ * Les paramètres d'une fonction, réduits à ce qui fait deux fonctions différentes : sans les
+ * espaces de mise en page ni les valeurs par défaut.
+ */
+function signature(parametres) {
+  return couperAuxVirgules(parametres)
+    .map((parametre) =>
+      parametre
+        .replace(/\s+(?:default\b|=).*$/, "")
+        .replace(/\s+/g, " ")
+        .trim(),
+    )
+    .filter((parametre) => parametre !== "")
+    .join(", ");
+}
+
+module.exports = { entreParentheses, instructions, objets, signature };
