@@ -251,14 +251,13 @@ paramètre rempli depuis `BALANCE`. Tout changement de chiffre est noté dans
 
 ### B-25 — Aucun hasard dans l'issue d'un combat
 
-Quand un organisme en attaque un autre — joueur ou simulé —, l'issue et les pertes ne dépendent
-que des forces en présence et des choix des joueurs, jamais d'un tirage. Le hasard semé peut
-décider où et quand quelque chose apparaît, jamais qui gagne.
+Dans tout affrontement — attaque d'un joueur ou d'un organisme simulé, défense, chasse d'une
+proie, d'un prédateur ou du Léviathan, apprivoisement —, l'issue et les pertes ne dépendent que
+des forces en présence et des choix des joueurs, jamais d'un tirage. Le hasard semé peut
+décider où et quand quelque chose apparaît, jamais qui gagne ni combien on perd.
 
-Les chasses (proies, prédateurs, Léviathan, apprivoisement) tirent aujourd'hui leur issue au
-sort : le propriétaire n'a pas encore dit si la règle s'y applique.
-
-- **Pourquoi :** décision du propriétaire (26/11/2026) : le talent et la puissance décident.
+- **Pourquoi :** décisions du propriétaire (26/11/2026 pour les combats, 29/11/2026 pour les
+  chasses, ADR 0018) : le talent et la puissance décident.
 - **Contrôle :** Machine, à construire (même combat, trois graines, même issue).
 
 ### B-26 — Des robots qui jouent comme des joueurs

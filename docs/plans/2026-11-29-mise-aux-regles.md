@@ -49,49 +49,37 @@ données n° 1, 2, 3, 4, 7, 27, 32.
 **Rôles.** `backend-senior` (serveur, base, moteur, données, robots), `interface-senior` (tout
 ce que le joueur voit), `tests-qualite` (contrôles et tests seuls). Le gardien relit tout.
 
-## Décisions attendues du propriétaire
+## Décisions du propriétaire
 
-Ces questions ne se tranchent pas par le code. Tant qu'elles restent ouvertes, les tâches qui
-les attendent ne commencent pas ; tout le reste peut avancer.
+Le propriétaire a répondu le 29/11/2026 (ADR 0018). Deux points restent ouverts ; les tâches
+qui les attendent ne commencent pas.
 
-**D1 — Le hasard dans les chasses.** Aujourd'hui, une chasse (proie, prédateur, Léviathan,
-apprivoisement) se gagne ou se perd par un tirage, même à armée égale. La consigne du 26/11 ne
-visait que les combats contre joueurs et organismes simulés. Choix : (a) plus de tirage, la
-force décide, comme pour les raids ; (b) garder le tirage pour les chasses et l'écrire dans
-`B-25`. Recommandation : (a), pour une seule règle simple. Bloque R-27.
+**D1 — Le hasard dans les chasses : non.** Une chasse (proie, prédateur, Léviathan,
+apprivoisement) se décide par la force et les choix du joueur, comme un combat. La règle `B-25`
+le dit. R-27 n'attend plus que R-26.
 
-**D2 — Le joueur n° 501 d'une saison.** Un monde a 500 places, mais rien ne l'impose : tout le
-monde entre dans la même saison. Choix : (a) ouvrir un deuxième monde, identique, pour les
-suivants ; (b) refuser l'entrée et faire attendre la saison suivante. Recommandation : (a) —
-c'est ce qui permet d'accueillir des millions de joueurs. Bloque R-11.
+**D2 — Le joueur n° 501 d'une saison : un autre monde.** Un monde a 500 places ; plein, il en
+ouvre un deuxième. R-11 peut commencer.
 
-**D3 — Combien de temps on garde les choses avant de les effacer.** Ordres traités, combats,
-espionnages, présences, messages, comptes anonymes abandonnés : rien n'est jamais effacé, et la
-base grossira sans fin. Effacer des données de joueurs demande votre accord écrit.
-Proposition : ordres 7 jours ; combats, espionnages et renforts 30 jours après la fin de leur
-saison ; présences comptées puis effacées après 400 jours ; comptes anonymes sans partie
-30 jours. Bloque R-12 et R-22.
+**D3 — Ce qu'on garde, et combien de temps.** Reçus d'ordres : 7 jours. Combats, espionnages
+et renforts : 30 jours après la fin de leur saison. Présences : 400 jours, puis seuls les
+totaux restent. Les parties, les comptes et le Muséum ne sont jamais touchés. R-12 peut
+commencer.
 
-**D4 — Le lien de connexion ouvert sur un autre appareil.** Pour qu'un lien piégé ne puisse
-plus voler une partie, la connexion par e-mail ne marchera que sur l'appareil qui l'a
-demandée. Choix : (a) accepter cette limite ; (b) ajouter un code à recopier, qui marche
-partout. Recommandation : (a) d'abord, (b) plus tard si des joueurs s'en plaignent. Bloque R-02.
+**D4 — Le lien de connexion par e-mail : seulement sur l'appareil qui l'a demandé.** R-02 peut
+commencer.
 
-**D5 — Les avis après suppression du compte.** La règle `C-09` ne garde que ce qui est sans
-lien avec le joueur et sans texte libre. Aujourd'hui les avis restent, texte compris. Choix :
-(a) garder la note seule, sans lien et sans texte ; (b) tout effacer. Dans les deux cas, les
-textes déjà gardés seront effacés : votre accord est nécessaire. Recommandation : (a). Bloque
-R-23.
+**D6 — Les tailles de texte : ramenées à l'échelle de la charte**, sur captures avant et
+après. R-69 n'attend plus que R-68.
 
-**D6 — Les tailles de texte ramenées à l'échelle de la charte.** La charte a 8 tailles ; le
-site en emploie une quinzaine. Les ramener à l'échelle change un peu le rendu de chaque écran
-(12 px devient 11 ou 13…). Choix : (a) accepter, sur captures avant et après ; (b) ajouter des
-tailles à la charte. Recommandation : (a). Bloque R-69.
+**D7 — Un relecteur indépendant lancé par la CI : plus tard.**
 
-**D7 — Un relecteur indépendant lancé par la CI.** Le verdict du gardien ne protège pas contre
-un faux verdict écrit à la main (ADR 0017). Un relecteur lancé par la CI elle-même fermerait ce
-trou, mais c'est un service payant. Choix : oui ou non, et à quel prix. Recommandation : oui
-quand le jeu aura ses premiers joueurs réguliers. Ne bloque aucune tâche de ce plan.
+**Encore ouvert — D5, les avis après la suppression d'un compte.** Garder la note seule, sans
+texte ni lien avec le joueur (recommandé), ou tout effacer. Bloque R-23.
+
+**Encore ouvert — les comptes anonymes sans partie.** Le plan proposait de les effacer après
+30 jours ; la réponse à D3 ne les nomme pas. Rien n'est effacé sans un oui du propriétaire.
+Bloque R-22.
 
 ## Lot 1 — Ce qui peut coûter une partie à un joueur (bloquants)
 
@@ -121,7 +109,7 @@ quand le jeu aura ses premiers joueurs réguliers. Ne bloque aucune tâche de ce
   (`fn`:118-136).
 - **Terminé quand :** flux PKCE (ou jeton à usage unique) ; test : `takeSessionFromHash` sans
   demande préalable rend `false` et `reprendre` n'est pas appelé.
-- **Attend :** décision D4
+- **Attend :** rien (D4 : oui)
 - **Écarts couverts :** socle n° 1
 
 ### R-03 — Un stockage bloqué ou plein ne donne plus une page blanche
@@ -260,7 +248,7 @@ quand le jeu aura ses premiers joueurs réguliers. Ne bloque aucune tâche de ce
   des humains deviennent invisibles (`crowd.ts:11`).
 - **Terminé quand :** `lire_foule` bornée ; ADR ; livre le contrôle **B-14 « un monde plein
   refuse un joueur de plus »** (501 appels à `prendre_place`).
-- **Attend :** décision D2
+- **Attend :** rien (D2 : un autre monde)
 - **Écarts couverts :** serveur n° 2
 
 ### R-12 — Les tables qui grossissent sont purgées chaque nuit
@@ -275,7 +263,7 @@ quand le jeu aura ses premiers joueurs réguliers. Ne bloque aucune tâche de ce
   `mig/20261127000001`:8-69). `ordres` seule atteindra des milliards de lignes.
 - **Terminé quand :** durées écrites dans `data` comme décidées ; livre le contrôle **B-13 « un
   test de purge pour chaque table qui grossit »**.
-- **Attend :** décision D3
+- **Attend :** rien (D3 : 7 jours, 30 jours, 400 jours)
 - **Écarts couverts :** serveur n° 3
 
 ## Lot 2 — Serveur et base : tenir la charge
@@ -414,7 +402,7 @@ quand le jeu aura ses premiers joueurs réguliers. Ne bloque aucune tâche de ce
   `/reprendre`, le compte vide reste pour toujours (`fn`:118-137).
 - **Terminé quand :** limite par adresse ; `transferer` supprime l'ancien compte ; purge des
   anonymes sans partie ; tests SQL.
-- **Attend :** décision D3, R-12
+- **Attend :** la décision sur les comptes anonymes, R-12
 - **Écarts couverts :** serveur n° 15
 
 ### R-23 — Supprimer son compte efface aussi le texte de ses avis
@@ -482,7 +470,7 @@ quand le jeu aura ses premiers joueurs réguliers. Ne bloque aucune tâche de ce
   dur (`hunt.ts:61, 71, 80-81`).
 - **Terminé quand :** si D1 = (a), le contrôle B-25 de R-26 couvre aussi les chasses ; sinon
   `B-25` est précisé par ADR. Dans les deux cas, les chiffres viennent de `BALANCE.hunt`.
-- **Attend :** décision D1, R-26
+- **Attend :** R-26 (D1 : pas de tirage)
 - **Écarts couverts :** moteur n° 3, 15
 
 ### R-28 — La mémoire des anneaux de l'océan est bornée
@@ -1062,7 +1050,7 @@ quand le jeu aura ses premiers joueurs réguliers. Ne bloque aucune tâche de ce
   (12, 14, 18 px…) ; espacements en dur (`app.css:415, 621-622…`).
 - **Terminé quand :** captures avant et après validées ; livre le contrôle **F-08 « tailles de
   texte et couches contrôlées par la machine »** (avec les couches de R-68).
-- **Attend :** décision D6, R-68
+- **Attend :** R-68 (D6 : oui)
 - **Écarts couverts :** socle n° 19
 
 ## Lot 5 — Découper les gros fichiers (la dette de taille)
