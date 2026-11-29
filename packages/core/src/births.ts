@@ -1,7 +1,8 @@
 /** Ce que la cellule produit et ce que ses cellules filles mangent ; les naissances et la famine. */
 import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import { crisisRate } from "./crisis";
-import { partySize, trainMs, upkeepRate, upkeepSum } from "./hunt";
+import { partySize, trainMs, upkeepRate, upkeepSeries } from "./hunt";
+import type { UpkeepSeries } from "./hunt";
 import { capacity, productionRate } from "./stats";
 import type { PlayerState, Step, Training } from "./types";
 
@@ -109,6 +110,7 @@ interface Nursery {
   readonly cap: number;
   /** Le premier nombre de naissances à partir duquel l'entretien dépasse la production. */
   readonly hungry: number;
+  readonly upkeep: UpkeepSeries;
 }
 
 /** Le premier indice de [from, to) où `test` devient vrai, `to` s'il ne l'est jamais. */
@@ -124,7 +126,7 @@ function firstWhere(from: number, to: number, test: (index: number) => boolean):
 
 /** L'entretien après `born` naissances. */
 function upkeepAfter(nursery: Nursery, born: number): number {
-  return upkeepSum(nursery.base, nursery.training.troop, born, 1);
+  return nursery.upkeep(born, 1);
 }
 
 /** Ce qu'une suite de tranches à débit de même signe fait à la réserve : la règle de `produce`. */
@@ -134,8 +136,8 @@ function flow(sugar: number, amount: number, gaining: boolean, cap: number): num
 
 /** Ce que les tranches de `from` à `to` (exclu), chacune d'un intervalle, ajoutent au sucre. */
 function netSugar(nursery: Nursery, from: number, to: number): number {
-  const { base, training, interval, made: rate } = nursery;
-  return interval * ((to - from) * rate - upkeepSum(base, training.troop, from, to - from));
+  const { interval, made: rate } = nursery;
+  return interval * ((to - from) * rate - nursery.upkeep(from, to - from));
 }
 
 /**
@@ -208,9 +210,10 @@ export function bornBatch(current: PlayerState, limits: BirthLimits): Step {
   const interval = trainMs(produce(current, training.nextAt), training.troop);
   const rate = made(current, "sugar");
   const limit = birthsDue(training, interval, limits);
-  const hungry = firstWhere(0, limit, (born) => upkeepSum(current, training.troop, born, 1) > rate);
+  const upkeep = upkeepSeries(current, training.troop);
+  const hungry = firstWhere(0, limit, (born) => upkeep(born, 1) > rate);
   const cap = capacity(current, "sugar");
-  const nursery: Nursery = { base: current, training, interval, made: rate, cap, hungry };
+  const nursery: Nursery = { base: current, training, interval, made: rate, cap, hungry, upkeep };
   const count = fedBirths(nursery, limit);
   const last = training.nextAt + (count - 1) * interval;
   const flat = produce(current, last);

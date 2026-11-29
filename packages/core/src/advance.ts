@@ -15,7 +15,7 @@ import { trackReports } from "./reports";
 import { BALANCE, PLACE_RESOURCE, SEASON_DAYS, TROOP_IDS } from "@o27/data";
 import type { GeneFamily } from "@o27/data";
 import { capacity, levelDuration, modifierPercent } from "./stats";
-import { partyOf, partySize, resolveHunt } from "./hunt";
+import { partyOf, partySize, resolveHunt, trainMs } from "./hunt";
 import { ensureQuests, renewQuests, trackQuests } from "./quests";
 import { ensureIncoming, raidBack, resolveIncoming, resolveRaid } from "./rivals";
 import type { Construction, Expedition, GameEvent, Hunt, PlayerState, Raid, Step } from "./types";
@@ -366,10 +366,18 @@ function settleTurn(step: Step, at: number): Step {
  */
 export function advanceTurn(current: PlayerState, now: number): Step | null {
   const due = dueTimes(current);
-  const at = Math.min(due.edge, ...KINDS.map((kind) => due[kind]));
+  // Le plus tôt gagne ; à égalité, le premier de la liste. `edge` passe après tous les autres.
+  let at = due.edge;
+  let kind: Kind | undefined;
+  for (const entry of KINDS) {
+    if (due[entry] < at || (due[entry] === at && kind === undefined)) {
+      at = due[entry];
+      kind = entry;
+    }
+  }
   if (at > now) return null;
-  const kind = KINDS.find((entry) => due[entry] === at);
-  if (kind === "birth" && settled(current, at)) return births(current, due, now);
+  const batch = kind === "birth" ? births(current, due, now) : null;
+  if (batch !== null) return batch;
   const ready = produce(current, at);
   return settleTurn(kind === undefined ? idle(ready) : HANDLERS[kind](ready, at), at);
 }
@@ -386,21 +394,17 @@ function settled(current: PlayerState, at: number): boolean {
 /**
  * Les naissances échues d'un coup, jusqu'au prochain autre événement. Ceux qui passent avant
  * une naissance à la même milliseconde l'arrêtent juste avant ; les autres, juste après.
+ * `null` quand une seule naissance tombe d'ici là : elle suit le chemin ordinaire.
  */
-function births(current: PlayerState, due: Due, now: number): Step {
-  const step = bornBatch(current, {
-    until: Math.min(
-      now,
-      due.trip,
-      due.hunt,
-      due.raid,
-      due.escort,
-      due.attack,
-      due.apex,
-      due.leviathan,
-    ),
-    before: Math.min(due.midnight, due.build, due.research, due.edge),
-  });
+function births(current: PlayerState, due: Due, now: number): Step | null {
+  const training = current.training;
+  if (training === null || training.remaining < 2) return null;
+  const { trip, hunt, raid, escort, attack, apex, leviathan } = due;
+  const until = Math.min(now, trip, hunt, raid, escort, attack, apex, leviathan);
+  const before = Math.min(due.midnight, due.build, due.research, due.edge);
+  const second = training.nextAt + trainMs(current, training.troop);
+  if (second > until || second >= before || !settled(current, training.nextAt)) return null;
+  const step = bornBatch(current, { until, before });
   return settleTurn(step, step.state.now);
 }
 

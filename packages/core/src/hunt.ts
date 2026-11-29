@@ -218,19 +218,22 @@ function floorSum(count: number, divisor: number, step: number, start: number): 
   }
 }
 
+/** L'entretien total de `count` états qui se suivent, le premier avec `born` naissances. */
+export type UpkeepSeries = (born: number, count: number) => number;
+
 /**
- * L'entretien de `count` états qui se suivent : le premier compte `born` cellules filles de la
- * sorte `troop` de plus qu'aujourd'hui, chacun des suivants une de plus. C'est la somme des
- * `upkeepRate` de ces états, calculée d'un coup.
+ * L'entretien des états qui suivent des naissances de la sorte `troop` : `series(born, count)`
+ * est la somme des `upkeepRate` de `count` états, le premier comptant `born` cellules filles
+ * de plus qu'aujourd'hui, chacun des suivants une de plus. Calculée d'un coup.
  */
-export function upkeepSum(state: PlayerState, troop: TroopId, born: number, count: number): number {
+export function upkeepSeries(state: PlayerState, troop: TroopId): UpkeepSeries {
   const percent = 100 + modifierPercent(state, "upkeep");
-  if (percent <= 0 || count <= 0) return 0;
   const scale = BALANCE.troopUpkeep.milliPerSecond * percent;
   const step = BALANCE.troops[troop].upkeep * scale;
-  return floorSum(count, 100, step, upkeepParts(state) * scale + born * step);
+  const start = upkeepParts(state) * scale;
+  return (born, count) =>
+    percent <= 0 || count <= 0 ? 0 : floorSum(count, 100, step, start + born * step);
 }
-
 /** Toutes les cellules filles du joueur : à la maison, en chasse, et celles qui vont naître. */
 export function troopsOwned(state: PlayerState): number {
   let total = partySize(state.troops) + (state.training?.remaining ?? 0);
