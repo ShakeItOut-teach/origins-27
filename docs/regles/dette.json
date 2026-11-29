@@ -61,7 +61,6 @@
       "packages/core/src/versus.ts": 70,
       "packages/data/src/balance.ts": 468,
       "packages/data/src/i18n/en.ts": 855,
-      "packages/data/src/i18n/fr.ts": 873,
       "packages/data/src/schema.ts": 329,
       "supabase/functions/jeu/index.ts": 87
     },
