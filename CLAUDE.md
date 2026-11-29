@@ -9,8 +9,10 @@ développeur : il valide en jouant et lit des explications en français simple.
 1. `docs/CONCEPT.md` — l'intention du jeu.
 2. `docs/specs/` — la conception validée. `docs/plans/` — le plan en cours : prends une tâche, pas plus.
 3. `docs/adr/` — les décisions d'architecture. On ne les contourne pas ; on en propose une nouvelle.
-4. Le `CLAUDE.md` du paquet où tu travailles.
-5. `docs/identite/charte.md` — l'identité « Atlas » : couleurs, polices, composants, règles de
+4. `docs/regles/` — **le livre de règles. Elles sont inflexibles** : un changement qui en enfreint
+   une ne sort pas. Cahier `C` pour tous, `B` pour le serveur et le moteur, `F` pour l'interface.
+5. Le `CLAUDE.md` du paquet où tu travailles.
+6. `docs/identite/charte.md` — l'identité « Atlas » : couleurs, polices, composants, règles de
    dessin, ton des textes. À lire avant tout ce qui se voit (écran, image, page, vidéo).
 
 ## La règle n° 1 : complexité progressive
@@ -32,7 +34,11 @@ Chaque palier est livré complet avant de commencer le suivant.
 
 ## Commandes
 
-- `pnpm check` — tout ce que vérifie la CI : format, lint, types, frontières, tests. **À lancer et à coller avant de dire « terminé ».**
+- `pnpm check` — tout ce que vérifie la CI : format, lint, types, frontières, règles, tests. **À lancer et à coller avant de dire « terminé ».**
+- `pnpm regles` — les contrôles du livre de règles, et ce qu'il reste de dette.
+- `pnpm dette` — met les registres de dette à jour après une correction (à la baisse seulement).
+- `pnpm gardien` — le verdict du gardien : ce qu'il y a à relire, et si c'est bon à sortir.
+- `pnpm build` puis `pnpm poids` — le budget de poids du premier chargement.
 - `pnpm format:fix` — remet en forme.
 - `pnpm hooks` — installe les crochets Git locaux.
 
@@ -41,8 +47,19 @@ Chaque palier est livré complet avant de commencer le suivant.
 - Une tâche du plan = une branche = une PR vers `main`. Commits conventionnels (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
 - Le test d'abord. Un bug corrigé = un test qui échouait avant.
 - Jamais de règle désactivée, de test ignoré ni de seuil abaissé pour faire passer une PR.
+  Changer une règle ou un contrôle demande un ADR dans le même changement.
+- **Rien n'arrive sur `main` sans le verdict du gardien.** L'agent `chef-de-projet`, qui n'a pas
+  écrit le changement, le relit en entier puis lance `pnpm gardien bon "…"`. Un commit ajouté
+  après le verdict l'annule. Sans verdict, le push vers `main` est refusé et la CI ne met rien
+  en ligne.
+- Le code d'avant les règles a une dette comptée (`eslint-suppressions.json`,
+  `docs/regles/dette.json`). Elle ne peut que baisser : n'y ajoute jamais rien ; quand tu
+  corriges un écart, lance `pnpm dette`.
 - Pas de dépendance nouvelle sans ADR. TypeScript reste en version 6 tant que typescript-eslint ne gère pas la 7.
 - Code en anglais ; commentaires, documents et messages au propriétaire en français simple.
 - Déployer ne demande pas d'accord une fois `pnpm check` et la CI au vert. Demander un accord
   pour : ressource payante, effacement de données de joueurs, ancien site.
-- Agents spécialisés : `.claude/agents/` (backend-senior, interface-senior, equilibrage, tests-qualite).
+- Agents spécialisés : `.claude/agents/` — `backend-senior` (tient le cahier `B`),
+  `interface-senior` (tient le cahier `F`), `chef-de-projet` (le gardien : relit tout, bloque ce
+  qui enfreint une règle, n'écrit pas de code), `equilibrage`, `tests-qualite`,
+  `memoire-ancien-jeu`.

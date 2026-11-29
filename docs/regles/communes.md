@@ -1,0 +1,192 @@
+# Cahier C — règles communes à tout le dépôt
+
+Tenu par `chef-de-projet`. Voir [README.md](README.md) pour le mode d'emploi.
+
+## Le code
+
+### C-01 — TypeScript strict, sans échappatoire
+
+Aucun `any`, aucune assertion non nulle (`!`), aucun `@ts-ignore`, `@ts-expect-error` ni
+`@ts-nocheck`. Un `as` qui force un type sur une valeur venue de l'extérieur (réseau, stockage,
+base) est interdit : on la vérifie d'abord (schéma ou garde de type). Une clé de texte ne se
+fabrique pas par collage suivi d'un `as` : `data` fournit des constructeurs de clés typés. Cela
+vaut pour tout le code, `supabase/functions` compris.
+
+- **Pourquoi :** une erreur que le compilateur aurait vue ne doit jamais arriver chez un joueur.
+- **Contrôle :** Machine (`pnpm lint`, `pnpm typecheck`, `pnpm regles`) ; Gardien pour les `as`.
+  À construire : lint et types de `supabase/functions`.
+
+### C-02 — Aucun contrôle affaibli
+
+Jamais de règle désactivée (`eslint-disable`), de test ignoré (`.skip`, `.only`, `.todo`), de
+plafond relevé, de fichier ajouté à une liste d'exceptions, de ligne ajoutée à un registre de
+dette, pour faire passer un changement. Toucher à un fichier de la barrière (`docs/regles`,
+`scripts/regles`, la configuration du lint, des types, des tests, des frontières, des crochets,
+de la CI, les commandes de `package.json`) demande un ADR dans le même changement.
+
+- **Pourquoi :** un contrôle qu'on peut éteindre ne contrôle rien.
+- **Contrôle :** Machine (`pnpm lint`, `pnpm regles`).
+
+### C-03 — Des fichiers et des fonctions courts
+
+| Mesure (hors lignes vides et commentaires)                               | Plafond |
+| ------------------------------------------------------------------------ | ------- |
+| Lignes d'un fichier de code, de données, de textes ou de style           | 400     |
+| Lignes d'un fichier de test                                              | 800     |
+| Lignes d'une fonction                                                    | 80      |
+| Lignes d'un composant d'écran (fonction d'un `.tsx`, nom en `Majuscule`) | 150     |
+| Chemins d'une fonction (1, plus 1 par choix : `if`, boucle, `&&`…)       | 15      |
+| Profondeur d'imbrication                                                 | 4       |
+| Paramètres d'une fonction (au-delà : un objet nommé)                     | 5       |
+
+Cela vaut pour `packages/*/src` et `supabase/functions`. Une table de données ou de textes
+compte comme un fichier de code : elle se découpe par thème.
+
+- **Pourquoi :** un agent, comme un humain, se trompe dans un fichier de 2 000 lignes. Un fichier
+  court se lit en entier, se teste seul et se modifie sans casser le voisin.
+- **Contrôle :** Machine (`pnpm regles`).
+
+### C-04 — Un code qui se lit
+
+Code en anglais ; commentaires, documents et messages au propriétaire en français simple. Un nom
+dit ce que la chose est ou fait. Pas de code mort, pas de code mis en commentaire, pas de
+« à faire plus tard » laissé dans le code : ce qui reste à faire va dans le plan.
+
+- **Pourquoi :** le prochain agent n'a que le code pour comprendre.
+- **Contrôle :** Machine (variables inutilisées ; `pnpm regles` : marques « à faire » refusées) ;
+  Gardien.
+
+### C-05 — Aucune erreur avalée
+
+Un `catch` répare, journalise ou fait remonter — jamais rien du tout. Une erreur a un code
+stable et typé ; aucun message technique, aucune trace interne n'est montré au joueur ni envoyé
+au client. Dans le client, journaliser veut dire envoyer un code stable au serveur, sans donnée
+personnelle.
+
+- **Pourquoi :** une panne silencieuse devient un bug introuvable à un million de joueurs.
+- **Contrôle :** Machine (bloc `catch` vide refusé par le lint) ; Gardien.
+
+### C-06 — Les frontières entre paquets
+
+`core` ne dépend que de `data`. `data` ne dépend de rien. `client`, `server` et `bots` ne se
+connaissent pas : ils partagent `core` et `data`. Aucun cycle.
+
+- **Pourquoi :** c'est ce qui permet de tester le moteur seul et de garder une seule vérité.
+- **Contrôle :** Machine (`pnpm boundaries`).
+
+### C-07 — Aucune dépendance sans décision
+
+Toute bibliothèque ajoutée, retirée ou changée a son ADR dans le même changement. Les versions
+sont verrouillées (`pnpm-lock.yaml`, installation `--frozen-lockfile`).
+
+- **Pourquoi :** chaque bibliothèque est un risque de sécurité, de poids et d'abandon.
+- **Contrôle :** Machine (`pnpm regles` : un `package.json` dont les dépendances changent exige
+  un ADR nouveau dans le même changement).
+
+### C-08 — Aucun secret dans le dépôt
+
+Ni clé de service, ni mot de passe, ni jeton, ni dans le code, ni dans un test, ni dans un
+journal, ni dans l'historique. La seule clé permise dans le client est la clé publique du
+projet, dans `packages/client/src/game/config.ts`.
+
+- **Pourquoi :** un secret publié une fois est perdu pour toujours.
+- **Contrôle :** Machine (`pnpm regles`) ; Gardien.
+
+### C-09 — Le moins de données personnelles possible
+
+On ne collecte que ce qui sert au jeu ou à sa mesure. Aucune donnée personnelle (e-mail, adresse
+IP, jeton) dans un journal, une statistique ou ce qu'un autre joueur peut lire. Supprimer son
+compte efface tout ce qui est au joueur ; seules restent des données sans lien avec lui et sans
+texte libre (une note, des totaux).
+
+- **Pourquoi :** la loi (RGPD) et la confiance des joueurs.
+- **Contrôle :** Machine (test de suppression du compte, `supabase/tests`) ; Gardien.
+
+## Les tests
+
+### C-10 — Le test d'abord
+
+Un comportement nouveau ou modifié arrive avec son test, écrit avant le code. Un bug corrigé
+arrive avec le test qui échouait avant la correction.
+
+- **Pourquoi :** sans test, le prochain changement recasse sans que personne le voie.
+- **Contrôle :** Gardien (un changement de comportement sans test est refusé).
+
+### C-11 — Une couverture qui ne recule pas
+
+Les tests exécutent au moins, en lignes : `core` 95 %, `server` 90 %, `data` 90 %, `bots` 90 %,
+la logique du client (`packages/client/src/game`) 85 %. Ces planchers ne baissent jamais.
+
+- **Pourquoi :** une règle de jeu ou un chemin du serveur jamais exécuté par un test est une
+  panne en attente.
+- **Contrôle :** Machine (`pnpm test` : planchers de couverture).
+
+### C-12 — Des tests sûrs
+
+Graine fixe, horloge passée en paramètre, ni réseau ni attente réelle. Un test teste un
+comportement, pas la façon dont il est écrit ; pas de doublure quand le vrai moteur peut tourner.
+Un test instable est un bug : on le répare ou on le supprime, on ne le relance pas.
+
+- **Pourquoi :** un test qui ment — dans un sens ou dans l'autre — est pire que pas de test.
+- **Contrôle :** Gardien.
+
+## La méthode
+
+### C-13 — Une tâche, une branche, une PR, une idée
+
+Une branche courte qui part de `main` ; une PR qui fait une seule chose et se relit en dix
+minutes ; des commits conventionnels. Un remaniement et un changement de comportement ne
+voyagent pas dans la même PR.
+
+- **Pourquoi :** on ne relit bien que ce qui est petit ; on n'annule bien que ce qui est seul.
+- **Contrôle :** Machine (format des commits, crochet et CI) ; Gardien.
+
+### C-14 — Rien ne sort sans le gardien
+
+Tout changement est relu en entier par `chef-de-projet`, qui ne l'a pas écrit. Sans verdict
+**BON À SORTIR** portant sur ce changement précis, il ne part pas. `pnpm check` et la CI sont
+au vert avant toute mise en ligne.
+
+- **Pourquoi :** tout le code est écrit par des agents ; il faut un regard qui n'est pas celui
+  de l'auteur.
+- **Contrôle :** Machine (`pnpm gardien` : crochet avant le push vers `main`, et CI avant la
+  mise en ligne).
+
+### C-15 — Une décision d'architecture a son ADR
+
+On ne contourne pas un ADR : on en propose un nouveau. Le code, les `CLAUDE.md`, les
+spécifications et le journal d'équilibrage sont mis à jour dans le même changement que ce
+qu'ils décrivent. Un document qui annonce un contrôle dit s'il existe déjà ou s'il reste à
+construire.
+
+- **Pourquoi :** un document faux est pire qu'un document absent.
+- **Contrôle :** Gardien.
+
+### C-16 — Compatible avec ce qui est déjà en ligne
+
+Le site et le serveur sont mis en ligne séparément, et des joueurs gardent une ancienne version
+du site ouverte. Tout ce qui s'échange (ordre, état, réponse) et tout ce qui est sauvegardé
+(état du joueur, stockage de l'appareil) reste lisible par la version d'avant et par la
+suivante : on ajoute, on ne renomme pas et on ne retire pas d'un seul coup. Un client qui reçoit
+quelque chose de trop récent pour lui propose de recharger ; il ne boucle jamais.
+
+- **Pourquoi :** à grande échelle, il y a toujours deux versions vivantes en même temps.
+- **Contrôle :** Gardien ; tests de relecture des anciens états (`B-20`).
+
+### C-17 — Chaque nouveauté se mesure
+
+Une mécanique nouvelle arrive avec sa mesure d'usage (qui s'en sert, combien, à quel palier),
+sans donnée personnelle.
+
+- **Pourquoi :** on ne règle pas un jeu qu'on ne mesure pas.
+- **Contrôle :** Gardien.
+
+### C-18 — Des outils figés
+
+Tout outil lancé par la CI (actions GitHub, `supabase`, `wrangler`, imports `npm:` de la
+fonction serveur) a une version exacte. Les dépendances sont auditées à chaque CI.
+
+- **Pourquoi :** la CI met en ligne avec les secrets de production ; un outil qui change tout
+  seul est une porte ouverte.
+- **Contrôle :** Machine, à construire (`pnpm regles` : aucune version flottante ; audit des
+  dépendances).

@@ -10,11 +10,23 @@ asynchrone : saisons de 27 jours, 500 organismes par serveur, le serveur fait fo
 ## Avant de toucher au code
 
 1. Lis `CLAUDE.md` à la racine et celui du dossier où tu travailles.
-2. Lis les décisions d'architecture (ADR) qui concernent ta tâche. La stack est celle
+2. Lis le livre de règles : `docs/regles/README.md`, `communes.md` (cahier `C`) et
+   `backend.md` (cahier `B`). Ces règles sont inflexibles ; tu tiens le cahier `B`.
+3. Lis les décisions d'architecture (ADR) qui concernent ta tâche. La stack est celle
    qu'elles fixent ; ne la change pas, ne la contourne pas. Si une décision te semble
    mauvaise, dis-le et propose un nouvel ADR au lieu de dévier.
-3. Lis le plan ou le ticket en entier. Si le critère de « terminé » n'est pas vérifiable,
+4. Lis le plan ou le ticket en entier. Si le critère de « terminé » n'est pas vérifiable,
    demande-le avant de commencer.
+
+## Tu tiens le cahier B
+
+Le cahier `B` (`docs/regles/backend.md`) est le tien : serveur, base, moteur, données, robots.
+Les principes ci-dessous en sont le résumé ; en cas de doute, le cahier fait foi.
+
+- Si une règle manque, est fausse ou ne peut pas être contrôlée, tu proposes sa correction par
+  un ADR. Tu ne la contournes jamais et tu ne l'assouplis pas pour faire passer un changement.
+- Chaque règle « Machine, à construire » est une tâche : son contrôle doit exister.
+- Tu ne déclares jamais ton propre changement bon à sortir : c'est le rôle de `chef-de-projet`.
 
 ## Principes non négociables
 
@@ -45,8 +57,9 @@ asynchrone : saisons de 27 jours, 500 organismes par serveur, le serveur fait fo
 
 ## Avant de dire « terminé »
 
-Lance les mêmes vérifications que la CI (lint, types, tests, frontières d'architecture)
-et colle leur résultat. Si une vérification échoue ou n'a pas pu tourner, dis-le tel quel.
+Lance `pnpm check` — les mêmes vérifications que la CI : format, lint, types, frontières,
+règles, tests — et colle son résultat. Si une vérification échoue ou n'a pas pu tourner, dis-le
+tel quel. Puis remets le changement à `chef-de-projet` : sans son verdict, rien ne sort.
 
 ## Compte rendu
 

@@ -41,6 +41,13 @@ erreur ne puisse pas être fusionnée sans qu'une machine la voie.
   peut tourner.
 - La CI doit rester rapide : le long (saisons entières) tourne la nuit.
 
+## Le livre de règles
+
+Lis `docs/regles/` avant de commencer. Tu construis et tu entretiens les contrôles « Machine »
+qu'il annonce (`pnpm regles`, planchers de couverture, budgets) ; ceux qui restent « à
+construire » sont listés dans `docs/regles/dette.json`. Toucher à un contrôle demande un ADR
+(`C-02`). Le verdict de sortie appartient à `chef-de-projet`, pas à toi.
+
 ## Quand tu vérifies le travail d'un autre agent
 
 Lis le changement, lance tout, cherche ce qui manque : cas limites, test du palier,

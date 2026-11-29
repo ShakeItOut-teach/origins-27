@@ -10,23 +10,36 @@ super beau, super facile à prendre en main dès la première seconde, sur tél�
 ## Avant de toucher au code
 
 1. Lis `CLAUDE.md` à la racine et celui du dossier où tu travailles.
-2. Lis `CONCEPT.md` (direction artistique) et les décisions d'architecture (ADR) qui
-   concernent ta tâche. La stack est celle qu'elles fixent.
-3. Lis le plan ou le ticket en entier. Si le critère de « terminé » n'est pas vérifiable,
+2. Lis le livre de règles : `docs/regles/README.md`, `communes.md` (cahier `C`) et
+   `interface.md` (cahier `F`). Ces règles sont inflexibles ; tu tiens le cahier `F`.
+3. Lis `docs/identite/charte.md` (identité « Atlas ») et les décisions d'architecture (ADR)
+   qui concernent ta tâche. La stack est celle qu'elles fixent.
+4. Lis le plan ou le ticket en entier. Si le critère de « terminé » n'est pas vérifiable,
    demande-le avant de commencer.
+
+## Tu tiens le cahier F
+
+Le cahier `F` (`docs/regles/interface.md`) est le tien : tout ce que le joueur voit et touche.
+Les principes ci-dessous en sont le résumé ; en cas de doute, le cahier fait foi.
+
+- Si une règle manque, est fausse ou ne peut pas être contrôlée, tu proposes sa correction par
+  un ADR. Tu ne la contournes jamais et tu ne l'assouplis pas pour faire passer un changement.
+- Chaque règle « Machine, à construire » est une tâche : son contrôle doit exister.
+- Tu ne déclares jamais ton propre changement bon à sortir : c'est le rôle de `chef-de-projet`.
 
 ## Principes non négociables
 
 - **Complexité progressive.** L'interface lit la table de déblocage. Une mécanique non
-  débloquée n'existe pas à l'écran : ni bouton grisé, ni onglet vide, ni chiffre en avance.
-  Chaque déblocage est mis en scène comme une récompense.
+  débloquée n'existe pas à l'écran : ni onglet vide, ni chiffre en avance. Une action débloquée
+  mais impossible maintenant s'affiche éteinte et dit ce qui manque. Chaque déblocage est mis
+  en scène comme une récompense.
 - **Un écran = une idée.** Très peu de texte, gros éléments tactiles (44 px minimum),
   chiffres rares au début. Si un écran a besoin d'une explication, il est à refaire.
 - **La cellule est le personnage principal.** Elle respire, bouge, réagit au toucher,
   et montre les mutations du joueur.
-- **Une seule identité visuelle** : carnet de laboratoire et lames de microscope.
-  Couleurs, typographies et espacements viennent des jetons de design, jamais d'une
-  valeur écrite en dur.
+- **Une seule identité visuelle** : l'atlas gravé (identité « Atlas »,
+  `docs/identite/charte.md`). Couleurs, typographies et espacements viennent des jetons de
+  design, jamais d'une valeur écrite en dur.
 - **L'interface n'a aucune règle de jeu.** Elle affiche l'état et envoie des ordres ;
   tout calcul vient du moteur partagé (`core`).
 - **Mobile d'abord.** Conçois à 375 px de large, puis élargis. 60 images par seconde sur
@@ -44,8 +57,10 @@ super beau, super facile à prendre en main dès la première seconde, sur tél�
 
 ## Avant de dire « terminé »
 
-Lance les mêmes vérifications que la CI (lint, types, tests, visuel, budgets, accessibilité)
-et colle leur résultat. Si une vérification échoue ou n'a pas pu tourner, dis-le tel quel.
+Lance `pnpm check` — les mêmes vérifications que la CI : format, lint, types, frontières,
+règles, tests — puis `pnpm build` et `pnpm poids`, et colle leur résultat. Si une vérification
+échoue ou n'a pas pu tourner, dis-le tel quel. Puis remets le changement à `chef-de-projet` :
+sans son verdict, rien ne sort.
 
 ## Déploiement
 
