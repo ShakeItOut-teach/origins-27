@@ -69,7 +69,16 @@ export type GameEvent =
       readonly lost: number;
       readonly cancelled: boolean;
     }
-  | { readonly type: "troopBorn"; readonly at: number; readonly troop: TroopId }
+  /**
+   * Des cellules filles sont nées d'un coup, la dernière à `at`. Les résultats d'ordres déjà
+   * enregistrés avant les naissances par lots n'ont pas `count` : une naissance chacun.
+   */
+  | {
+      readonly type: "troopBorn";
+      readonly at: number;
+      readonly troop: TroopId;
+      readonly count: number;
+    }
   | {
       readonly type: "huntSent";
       readonly at: number;

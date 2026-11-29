@@ -84,11 +84,6 @@ function ordered(absence: Absence): PlayerState {
   return trained.ok ? trained.state : state;
 }
 
-function born(event: GameEvent): number {
-  if (event.type !== "troopBorn") return 0;
-  return "count" in event && typeof event.count === "number" ? event.count : 1;
-}
-
 /** Empreinte courte d'un texte (FNV-1a, 32 bits). */
 function fingerprint(text: string): string {
   let hash = 0x811c9dc5;
@@ -104,7 +99,10 @@ function fingerprint(text: string): string {
  */
 function digest(step: Step): string {
   const others = step.events.filter((event) => event.type !== "troopBorn");
-  const total = step.events.reduce((sum, event) => sum + born(event), 0);
+  const total = step.events.reduce(
+    (sum, event) => sum + (event.type === "troopBorn" ? event.count : 0),
+    0,
+  );
   return `${fingerprint(serializeState(step.state))} ${fingerprint(JSON.stringify(others))} ${String(total)}`;
 }
 

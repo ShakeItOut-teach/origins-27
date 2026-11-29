@@ -1,0 +1,97 @@
+// Contrôle de la règle B-22 (docs/regles/backend.md) : rattraper une longue absence coûte un
+// nombre borné de tours de la boucle d'`advance`, quelle que soit la file de naissances et
+// même longtemps après la fin de la saison. On compte des tours, pas des millisecondes (C-12).
+import { OrderSchema, SEASON_DAYS } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import { advanceTurn } from "./advance";
+import { DAY_MS, MICRO, advance, applyOrder, createPlayer, partyOf, trainMs } from "./index";
+import type { PlayerState } from "./index";
+
+/** Le budget fixe : au plus ce nombre de tours pour rattraper l'absence, quelle qu'elle soit. */
+const TURN_BUDGET = 500;
+/** La plus grosse file de naissances qu'un ordre peut demander. */
+const BIGGEST_FILE = 1_000_000;
+
+const SEASON = 1_800_000_000_000;
+const WORLD = { worldSeed: 27, slot: 4 };
+
+/** Les tours de boucle qu'il faut pour amener l'état à `now`. */
+function turns(state: PlayerState, now: number): number {
+  let current = state;
+  let count = 0;
+  for (let turn = advanceTurn(current, now); turn !== null; turn = advanceTurn(current, now)) {
+    current = turn.state;
+    count += 1;
+  }
+  return count;
+}
+
+/**
+ * Un joueur du dernier palier, au jour `day`, dont la réserve de sucre nourrit une armée qui
+ * grossit toute la saison : la plus grosse file permise vient d'être commandée.
+ */
+function army(day: number, count: number): PlayerState {
+  const start = SEASON + (day - 1) * DAY_MS + 12_345;
+  const base = createPlayer(7, SEASON, start, WORLD);
+  const fed = 3_000_000_000;
+  const ready: PlayerState = {
+    ...base,
+    tier: 12,
+    counters: { ...base.counters, harvests: 10, organellesBuilt: 4, mutationsChosen: 1 },
+    organelles: { ...base.organelles, vacuole: 5, nursery: 1 },
+    resources: { sugar: fed * MICRO, bricks: 1000 * MICRO, proteins: 1000 * MICRO },
+    troops: { ...partyOf(), hunter: 50 },
+    shieldUntil: 0,
+  };
+  const settled = advance(ready, start).state;
+  const order = { type: "trainTroop", troop: "hunter", count } as const;
+  const trained = applyOrder(settled, order, start);
+  if (!trained.ok) throw new Error(`commande refusée : ${trained.error}`);
+  return trained.state;
+}
+
+describe("B-22 : le temps avance d'un bond, à coût borné", () => {
+  it("la plus grosse file est bien celle que le schéma des ordres permet", () => {
+    const order = { type: "trainTroop", troop: "hunter", count: BIGGEST_FILE };
+    expect(OrderSchema.safeParse(order).success).toBe(true);
+    expect(OrderSchema.safeParse({ ...order, count: BIGGEST_FILE + 1 }).success).toBe(false);
+  });
+
+  it("27 jours d'absence et la plus grosse file de naissances : dans le budget", () => {
+    const state = army(1, BIGGEST_FILE);
+    const now = state.now + SEASON_DAYS * DAY_MS;
+    expect(turns(state, now)).toBeLessThanOrEqual(TURN_BUDGET);
+    // Toute la saison, une cellule fille est née à chaque intervalle, et aucune n'a eu faim.
+    const caught = advance(state, now);
+    const born = caught.events.reduce(
+      (sum, event) => sum + (event.type === "troopBorn" ? event.count : 0),
+      0,
+    );
+    expect(born).toBe(Math.floor((SEASON_DAYS * DAY_MS) / trainMs(state, "hunter")));
+    expect(caught.events.some((event) => event.type === "troopsStarved")).toBe(false);
+  });
+
+  it("une absence d'un an après la fin de la saison : dans le même budget", () => {
+    const state = army(SEASON_DAYS - 1, 2000);
+    expect(turns(state, state.now + 365 * DAY_MS)).toBeLessThanOrEqual(TURN_BUDGET);
+  });
+
+  it("entre deux autres événements, toutes les naissances tiennent en un seul événement", () => {
+    const state = army(3, 500);
+    const interval = trainMs(state, "hunter");
+    const caught = advance(state, state.now + 100 * interval);
+    const births = caught.events.filter((event) => event.type === "troopBorn");
+    expect(births).toHaveLength(1);
+    expect(births[0]).toMatchObject({ count: 100, at: state.now + 100 * interval });
+    expect(caught.state.training?.remaining).toBe(400);
+  });
+
+  it("après la fin de la saison, ni minuit ni attaque n'est plus programmé", () => {
+    const state = army(SEASON_DAYS, 1);
+    const end = SEASON + SEASON_DAYS * DAY_MS;
+    const caught = advance(state, end + 60 * DAY_MS);
+    const late = caught.events.filter((event) => event.at > end);
+    expect(late).toEqual([]);
+    expect(caught.state.now).toBe(end + 60 * DAY_MS);
+  });
+});

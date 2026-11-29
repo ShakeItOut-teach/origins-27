@@ -1,7 +1,7 @@
 /** Faire passer le temps : production passive, fin des chantiers, retour des expéditions, paliers. */
 import { autoHelp, ensureAlliance } from "./alliance";
 import { allianceDue } from "./banners";
-import { born, hungerAt, produce, starve } from "./births";
+import { born, bornBatch, hungerAt, produce, starve } from "./births";
 import { trackDaily } from "./daily";
 import { awaitsDuel, bounceRaid, escortBack, escortDue, holdMs } from "./escort";
 import { apexDue, apexLand } from "./apex";
@@ -12,7 +12,7 @@ import { anoxiaEdge } from "./events";
 import { leviathanDue, leviathanStrike } from "./leviathan";
 import { leagueStep } from "./power";
 import { trackReports } from "./reports";
-import { BALANCE, PLACE_RESOURCE, TROOP_IDS } from "@o27/data";
+import { BALANCE, PLACE_RESOURCE, SEASON_DAYS, TROOP_IDS } from "@o27/data";
 import type { GeneFamily } from "@o27/data";
 import { capacity, levelDuration, modifierPercent } from "./stats";
 import { partyOf, partySize, resolveHunt } from "./hunt";
@@ -223,13 +223,21 @@ type Kind = (typeof KINDS)[number];
  */
 type Due = Readonly<Record<Kind | "edge", number>>;
 
+/**
+ * Un instant de la saison, ou jamais s'il tombe après sa fin : le dernier minuit est celui qui
+ * clôt le jour 27. Plus rien n'est programmé ensuite.
+ */
+function inSeason(current: PlayerState, at: number): number {
+  return at <= current.seasonStart + SEASON_DAYS * DAY_MS ? at : Number.POSITIVE_INFINITY;
+}
+
 function dueTimes(current: PlayerState): Due {
   const never = Number.POSITIVE_INFINITY;
   const raid = current.raid;
   return {
     // Chaque minuit de saison est un événement : les quêtes changent, et un palier qui
     // attendait son jour s'ouvre à cet instant précis, pas « quand le joueur revient ».
-    midnight: current.seasonStart + seasonDay(current, current.now) * DAY_MS,
+    midnight: inSeason(current, current.seasonStart + seasonDay(current, current.now) * DAY_MS),
     build: current.construction?.endsAt ?? never,
     research: current.research?.endsAt ?? never,
     birth: current.training?.nextAt ?? never,
@@ -238,7 +246,8 @@ function dueTimes(current: PlayerState): Due {
     // Contre un humain, le combat est rendu par le serveur : on ne l'attend pas sans fin.
     raid: raid !== null && awaitsDuel(raid) ? raid.returnsAt + holdMs() : sortieDue(raid),
     escort: escortDue(current.escort),
-    attack: current.nextRaidAt ?? never,
+    // Après la saison, plus aucune attaque : rien ne grossit avec la durée de l'absence (B-22).
+    attack: inSeason(current, current.nextRaidAt ?? never),
     apex: apexDue(current),
     leviathan: leviathanDue(current),
     hunger: hungerAt(current),
@@ -359,9 +368,40 @@ export function advanceTurn(current: PlayerState, now: number): Step | null {
   const due = dueTimes(current);
   const at = Math.min(due.edge, ...KINDS.map((kind) => due[kind]));
   if (at > now) return null;
-  const ready = produce(current, at);
   const kind = KINDS.find((entry) => due[entry] === at);
+  if (kind === "birth" && settled(current, at)) return births(current, due, now);
+  const ready = produce(current, at);
   return settleTurn(kind === undefined ? idle(ready) : HANDLERS[kind](ready, at), at);
+}
+
+/**
+ * Vrai si les mises à jour d'après un événement n'ont rien à changer à cet instant. Elles ne
+ * regardent ni les cellules filles ni les réserves : d'ici le prochain événement, des
+ * naissances n'y changeront rien non plus.
+ */
+function settled(current: PlayerState, at: number): boolean {
+  return settleTurn(idle(current), at).state === current;
+}
+
+/**
+ * Les naissances échues d'un coup, jusqu'au prochain autre événement. Ceux qui passent avant
+ * une naissance à la même milliseconde l'arrêtent juste avant ; les autres, juste après.
+ */
+function births(current: PlayerState, due: Due, now: number): Step {
+  const step = bornBatch(current, {
+    until: Math.min(
+      now,
+      due.trip,
+      due.hunt,
+      due.raid,
+      due.escort,
+      due.attack,
+      due.apex,
+      due.leviathan,
+    ),
+    before: Math.min(due.midnight, due.build, due.research, due.edge),
+  });
+  return settleTurn(step, step.state.now);
 }
 
 /**

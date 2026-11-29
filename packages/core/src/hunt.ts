@@ -173,11 +173,8 @@ export function trainMs(state: PlayerState, troop: TroopId): number {
   return Math.max(1000, Math.floor((base * (100 + modifierPercent(state, "trainTime"))) / 100));
 }
 
-/**
- * Ce que les cellules filles vivantes consomment, à la maison comme en sortie, en
- * millionièmes de sucre par milliseconde. C'est l'entretien qui limite la taille d'une armée.
- */
-export function upkeepRate(state: PlayerState): number {
+/** Parts d'entretien des cellules filles vivantes, à la maison comme en sortie. */
+function upkeepParts(state: PlayerState): number {
   let parts = 0;
   for (const id of TROOP_IDS) {
     let alive = state.troops[id];
@@ -187,8 +184,51 @@ export function upkeepRate(state: PlayerState): number {
     // Une cellule de rang 2 mange davantage.
     parts += alive * BALANCE.troops[id].upkeep;
   }
-  const raw = parts * BALANCE.troopUpkeep.milliPerSecond;
+  return parts;
+}
+
+/**
+ * Ce que les cellules filles vivantes consomment, à la maison comme en sortie, en
+ * millionièmes de sucre par milliseconde. C'est l'entretien qui limite la taille d'une armée.
+ */
+export function upkeepRate(state: PlayerState): number {
+  const raw = upkeepParts(state) * BALANCE.troopUpkeep.milliPerSecond;
   return Math.max(0, Math.floor((raw * (100 + modifierPercent(state, "upkeep"))) / 100));
+}
+
+/**
+ * Somme, pour i de 0 à count - 1, de floor((start + i × step) / divisor) : entiers positifs,
+ * calcul direct en quelques tours, quel que soit `count`.
+ */
+function floorSum(count: number, divisor: number, step: number, start: number): number {
+  let [n, m, a, b] = [count, divisor, step, start];
+  let total = 0;
+  for (;;) {
+    if (a >= m) {
+      total += ((n * (n - 1)) / 2) * Math.floor(a / m);
+      a %= m;
+    }
+    if (b >= m) {
+      total += n * Math.floor(b / m);
+      b %= m;
+    }
+    const top = a * n + b;
+    if (top < m) return total;
+    [n, b, m, a] = [Math.floor(top / m), top % m, a, m];
+  }
+}
+
+/**
+ * L'entretien de `count` états qui se suivent : le premier compte `born` cellules filles de la
+ * sorte `troop` de plus qu'aujourd'hui, chacun des suivants une de plus. C'est la somme des
+ * `upkeepRate` de ces états, calculée d'un coup.
+ */
+export function upkeepSum(state: PlayerState, troop: TroopId, born: number, count: number): number {
+  const percent = 100 + modifierPercent(state, "upkeep");
+  if (percent <= 0 || count <= 0) return 0;
+  const scale = BALANCE.troopUpkeep.milliPerSecond * percent;
+  const step = BALANCE.troops[troop].upkeep * scale;
+  return floorSum(count, 100, step, upkeepParts(state) * scale + born * step);
 }
 
 /** Toutes les cellules filles du joueur : à la maison, en chasse, et celles qui vont naître. */

@@ -184,7 +184,10 @@ describe("la Pouponnière", () => {
     const done = advance(ordered, T0 + 3 * seconds);
     expect(done.state.troops.swift).toBe(3);
     expect(done.state.training).toBeNull();
-    expect(done.events.filter((event) => event.type === "troopBorn")).toHaveLength(3);
+    const births = done.events.flatMap((event) =>
+      event.type === "troopBorn" ? [event.count] : [],
+    );
+    expect(births.reduce((sum, count) => sum + count, 0)).toBe(3);
   });
 
   it("aucun plafond de nombre ; « Max » dépense jusqu'à 90 % des ressources", () => {

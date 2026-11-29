@@ -1,9 +1,9 @@
 /** Ce que la cellule produit et ce que ses cellules filles mangent ; les naissances et la famine. */
 import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import { crisisRate } from "./crisis";
-import { partySize, trainMs, upkeepRate } from "./hunt";
+import { partySize, trainMs, upkeepRate, upkeepSum } from "./hunt";
 import { capacity, productionRate } from "./stats";
-import type { PlayerState, Step } from "./types";
+import type { PlayerState, Step, Training } from "./types";
 
 /** Ce que la cellule produit vraiment : la production, une fois la crise de saison comptée. */
 export function made(state: PlayerState, id: "sugar" | "bricks" | "proteins"): number {
@@ -86,6 +86,143 @@ export function born(state: PlayerState): Step {
               nextAt: training.nextAt + trainMs(state, training.troop),
             },
     },
-    events: [{ type: "troopBorn", at: training.nextAt, troop: training.troop }],
+    events: [{ type: "troopBorn", at: training.nextAt, troop: training.troop, count: 1 }],
+  };
+}
+
+/**
+ * Les bornes d'un lot de naissances : aucune après `until`, et aucune à partir de `before`
+ * (un événement qui passe avant elles à la même milliseconde), sauf la première.
+ */
+export interface BirthLimits {
+  readonly until: number;
+  readonly before: number;
+}
+
+/** Tout ce qu'il faut pour suivre la réserve de sucre d'une naissance à l'autre. */
+interface Nursery {
+  readonly base: PlayerState;
+  readonly training: Training;
+  /** L'intervalle entre deux naissances, en millisecondes. */
+  readonly interval: number;
+  readonly made: number;
+  readonly cap: number;
+  /** Le premier nombre de naissances à partir duquel l'entretien dépasse la production. */
+  readonly hungry: number;
+}
+
+/** Le premier indice de [from, to) où `test` devient vrai, `to` s'il ne l'est jamais. */
+function firstWhere(from: number, to: number, test: (index: number) => boolean): number {
+  let [low, high] = [from, to];
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (test(middle)) high = middle;
+    else low = middle + 1;
+  }
+  return low;
+}
+
+/** L'entretien après `born` naissances. */
+function upkeepAfter(nursery: Nursery, born: number): number {
+  return upkeepSum(nursery.base, nursery.training.troop, born, 1);
+}
+
+/** Ce qu'une suite de tranches à débit de même signe fait à la réserve : la règle de `produce`. */
+function flow(sugar: number, amount: number, gaining: boolean, cap: number): number {
+  return gaining ? Math.max(sugar, Math.min(cap, sugar + amount)) : Math.max(0, sugar + amount);
+}
+
+/** Ce que les tranches de `from` à `to` (exclu), chacune d'un intervalle, ajoutent au sucre. */
+function netSugar(nursery: Nursery, from: number, to: number): number {
+  const { base, training, interval, made: rate } = nursery;
+  return interval * ((to - from) * rate - upkeepSum(base, training.troop, from, to - from));
+}
+
+/**
+ * Le sucre en réserve à l'instant de la `born`-ième naissance (au moins une). La tranche
+ * avant la première naissance, puis celles qui suivent : d'abord celles où la production
+ * suffit, ensuite celles où l'entretien l'emporte.
+ */
+function sugarAt(nursery: Nursery, born: number): number {
+  const { base, training, made: rate, cap } = nursery;
+  const first = rate - upkeepAfter(nursery, 0);
+  const opening = first * (training.nextAt - base.now);
+  let sugar = flow(base.resources.sugar, opening, first >= 0, cap);
+  const turn = Math.min(born, Math.max(1, nursery.hungry));
+  if (turn > 1) sugar = flow(sugar, netSugar(nursery, 1, turn), true, cap);
+  if (born > turn) sugar = flow(sugar, netSugar(nursery, turn, born), false, cap);
+  return sugar;
+}
+
+/** L'état juste après la `born`-ième naissance, réduit à ce que regarde la famine. */
+function afterBirths(nursery: Nursery, born: number): PlayerState {
+  const { base, training, interval } = nursery;
+  return {
+    ...base,
+    now: training.nextAt + (born - 1) * interval,
+    resources: { ...base.resources, sugar: sugarAt(nursery, born) },
+    troops: { ...base.troops, [training.troop]: base.troops[training.troop] + born },
+  };
+}
+
+/** Vrai si la famine ne passe pas avant la naissance qui suit la `born`-ième. */
+function fedUntilNext(nursery: Nursery, born: number): boolean {
+  const state = afterBirths(nursery, born);
+  return state.now + nursery.interval <= hungerAt(state);
+}
+
+/**
+ * Combien de naissances, sur les `limit` échues, ont lieu avant qu'une vague de famine ne
+ * s'intercale. Tant que la réserve tient tout un intervalle, la famine ne peut pas passer ;
+ * ensuite la réserve est vide et les vagues reviennent à heure fixe : au plus deux tours de
+ * vague suffisent à savoir si l'une d'elles tombe entre deux naissances.
+ */
+function fedBirths(nursery: Nursery, limit: number): number {
+  const lasting = (born: number): boolean =>
+    sugarAt(nursery, born) >= nursery.interval * (upkeepAfter(nursery, born) - nursery.made);
+  const from = Math.max(1, nursery.hungry);
+  const short = firstWhere(from, limit, (born) => !lasting(born));
+  const wave = BALANCE.troopUpkeep.famineSeconds * 1000;
+  const span = 2 * Math.ceil(wave / nursery.interval) + 3;
+  const end = Math.min(limit, short + span);
+  for (let born = short; born < end; born++) if (!fedUntilNext(nursery, born)) return born;
+  return limit;
+}
+
+/** Combien de naissances tombent dans les bornes : la première, puis les suivantes. */
+function birthsDue(training: Training, interval: number, limits: BirthLimits): number {
+  const until = Math.floor((limits.until - training.nextAt) / interval) + 1;
+  const before = Math.ceil((limits.before - training.nextAt) / interval);
+  return Math.max(1, Math.min(training.remaining, until, before));
+}
+
+/**
+ * Toutes les naissances échues d'un coup : la première à son heure, puis toutes celles qui
+ * tombent avant le prochain autre événement, à coût constant (B-22). Le résultat est celui
+ * qu'on obtiendrait naissance par naissance : production et entretien comptés entre deux
+ * naissances, et la file s'arrête là où une vague de famine l'aurait interrompue.
+ */
+export function bornBatch(current: PlayerState, limits: BirthLimits): Step {
+  const training = current.training;
+  if (training === null) return { state: current, events: [] };
+  const interval = trainMs(produce(current, training.nextAt), training.troop);
+  const rate = made(current, "sugar");
+  const limit = birthsDue(training, interval, limits);
+  const hungry = firstWhere(0, limit, (born) => upkeepSum(current, training.troop, born, 1) > rate);
+  const cap = capacity(current, "sugar");
+  const nursery: Nursery = { base: current, training, interval, made: rate, cap, hungry };
+  const count = fedBirths(nursery, limit);
+  const last = training.nextAt + (count - 1) * interval;
+  const flat = produce(current, last);
+  const troops = { ...current.troops, [training.troop]: current.troops[training.troop] + count };
+  const left = training.remaining - count;
+  return {
+    state: {
+      ...flat,
+      resources: { ...flat.resources, sugar: sugarAt(nursery, count) },
+      troops,
+      training: left <= 0 ? null : { ...training, remaining: left, nextAt: last + interval },
+    },
+    events: [{ type: "troopBorn", at: last, troop: training.troop, count }],
   };
 }
