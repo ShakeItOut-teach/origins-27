@@ -1,0 +1,208 @@
+{
+  "ecarts": {
+    "B-04/taille": {
+      "supabase/functions/jeu/index.ts": 367
+    },
+    "C-03/chemins": {
+      "packages/bots/src/human.ts": 81,
+      "packages/bots/src/simulate.ts": 97,
+      "packages/client/src/App.tsx": 247,
+      "packages/client/src/cell/draw.ts": 60,
+      "packages/client/src/cell/land.ts": 7,
+      "packages/client/src/cell/OceanCanvas.tsx": 30,
+      "packages/client/src/cell/oceanLife.ts": 6,
+      "packages/client/src/ui/AccountSheet.tsx": 14,
+      "packages/client/src/ui/AllianceSheet.tsx": 2,
+      "packages/client/src/ui/BattleSheet.tsx": 4,
+      "packages/client/src/ui/icons.tsx": 5,
+      "packages/client/src/ui/MapView.tsx": 17,
+      "packages/client/src/ui/PreySheet.tsx": 18,
+      "packages/client/src/ui/RivalsView.tsx": 63,
+      "packages/client/src/ui/WorldView.tsx": 34,
+      "packages/core/src/advance.ts": 24,
+      "packages/core/src/apply.ts": 32,
+      "packages/core/src/battle.ts": 1,
+      "packages/core/src/crowd.ts": 13,
+      "packages/core/src/player.ts": 75,
+      "packages/core/src/quests.ts": 73,
+      "packages/core/src/reports.ts": 1,
+      "packages/server/src/war.ts": 3,
+      "supabase/functions/jeu/index.ts": 38
+    },
+    "C-03/fichier": {
+      "packages/bots/src/human.ts": 159,
+      "packages/client/src/App.tsx": 1621,
+      "packages/client/src/cell/draw.ts": 290,
+      "packages/client/src/cell/oceanLife.ts": 86,
+      "packages/client/src/game/community.ts": 16,
+      "packages/client/src/ui/RivalsView.tsx": 247,
+      "packages/client/src/ui/WorldView.tsx": 361,
+      "packages/core/src/apply.ts": 308,
+      "packages/core/src/player.ts": 657,
+      "packages/core/src/rivals.ts": 191,
+      "packages/core/src/types.ts": 223,
+      "packages/core/src/versus.ts": 70,
+      "packages/data/src/balance.ts": 468,
+      "packages/data/src/i18n/en.ts": 855,
+      "packages/data/src/i18n/fr.ts": 873,
+      "packages/data/src/schema.ts": 329,
+      "supabase/functions/jeu/index.ts": 87
+    },
+    "C-03/fonction": {
+      "packages/bots/src/human.ts": 363,
+      "packages/bots/src/simulate.ts": 220,
+      "packages/client/src/App.tsx": 1513,
+      "packages/client/src/cell/CellCanvas.tsx": 14,
+      "packages/client/src/cell/draw.ts": 426,
+      "packages/client/src/cell/land.ts": 69,
+      "packages/client/src/cell/MapCanvas.tsx": 127,
+      "packages/client/src/cell/OceanCanvas.tsx": 587,
+      "packages/client/src/cell/oceanLife.ts": 72,
+      "packages/client/src/game/api.ts": 70,
+      "packages/client/src/game/store.ts": 66,
+      "packages/client/src/ui/AccountSheet.tsx": 68,
+      "packages/client/src/ui/AllianceSheet.tsx": 155,
+      "packages/client/src/ui/BattleSheet.tsx": 65,
+      "packages/client/src/ui/MapView.tsx": 51,
+      "packages/client/src/ui/PreySheet.tsx": 15,
+      "packages/client/src/ui/RivalsView.tsx": 208,
+      "packages/client/src/ui/StatsPanel.tsx": 89,
+      "packages/client/src/ui/TroopPanel.tsx": 103,
+      "packages/client/src/ui/WorldView.tsx": 441,
+      "packages/core/src/advance.ts": 44,
+      "packages/core/src/apply.ts": 6,
+      "packages/core/src/player.ts": 194,
+      "packages/core/src/quests.ts": 12,
+      "packages/core/src/reports.ts": 20,
+      "packages/core/src/rivals.ts": 4,
+      "packages/core/src/versus.ts": 130,
+      "packages/server/src/chat.ts": 1,
+      "packages/server/src/memory.ts": 13,
+      "supabase/functions/jeu/index.ts": 335
+    },
+    "C-03/parametres": {
+      "packages/client/src/cell/draw.ts": 6,
+      "packages/client/src/cell/oceanLife.ts": 10
+    },
+    "C-03/profondeur": {
+      "packages/bots/src/simulate.ts": 2
+    },
+    "F-07/texte": {
+      "packages/client/src/App.tsx": 2,
+      "packages/client/src/ui/RivalsView.tsx": 1,
+      "packages/client/src/ui/TitlePage.tsx": 4,
+      "packages/client/src/ui/TroopPanel.tsx": 1
+    },
+    "F-08/couleur": {
+      "packages/client/src/theme/app.css": 9
+    },
+    "F-09/important": {
+      "packages/client/src/theme/app.css": 2
+    },
+    "F-09/taille": {
+      "packages/client/src/theme/app.css": 3284
+    }
+  },
+  "controles_a_construire": [
+    {
+      "regle": "C-01",
+      "controle": "lint et types de supabase/functions"
+    },
+    {
+      "regle": "C-18",
+      "controle": "versions exactes des outils de la CI, audit des dépendances"
+    },
+    {
+      "regle": "B-02",
+      "controle": "un test « entrée invalide » et « corps trop gros » par chemin"
+    },
+    {
+      "regle": "B-08",
+      "controle": "un test de limite de débit par chemin du serveur"
+    },
+    {
+      "regle": "B-13",
+      "controle": "un test de purge pour chaque table qui grossit"
+    },
+    {
+      "regle": "B-14",
+      "controle": "un monde plein refuse un joueur de plus"
+    },
+    {
+      "regle": "B-20",
+      "controle": "un exemple figé de chaque version de sauvegarde"
+    },
+    {
+      "regle": "B-21",
+      "controle": "taille de l'état après une saison simulée"
+    },
+    {
+      "regle": "B-22",
+      "controle": "27 jours d'absence et une armée maximale dans un budget fixe"
+    },
+    {
+      "regle": "B-25",
+      "controle": "même combat, trois graines, même issue"
+    },
+    {
+      "regle": "B-27",
+      "controle": "joueur de test après la mise en ligne, le site après le serveur"
+    },
+    {
+      "regle": "B-28",
+      "controle": "une ligne empoisonnée ne bloque pas la file"
+    },
+    {
+      "regle": "B-29",
+      "controle": "verrous par identifiant croissant, test à deux sessions"
+    },
+    {
+      "regle": "B-30",
+      "controle": "mémoires de calcul bornées, même résultat mémoire vidée"
+    },
+    {
+      "regle": "B-31",
+      "controle": "relecture d'états abîmés sans exception"
+    },
+    {
+      "regle": "F-03",
+      "controle": "un test par palier : seuls ces éléments existent à l'écran"
+    },
+    {
+      "regle": "F-08",
+      "controle": "tailles de texte et couches contrôlées par la machine"
+    },
+    {
+      "regle": "F-11",
+      "controle": "contrastes AA des jetons"
+    },
+    {
+      "regle": "F-12",
+      "controle": "test du composant de dialogue"
+    },
+    {
+      "regle": "F-13",
+      "controle": "chaque ordre irréversible passe par la confirmation"
+    },
+    {
+      "regle": "F-15",
+      "controle": "vues lourdes chargées à la demande, budget ramené de 375 à 250 Ko"
+    },
+    {
+      "regle": "F-19",
+      "controle": "un test par clé de stockage : absente, ancienne, abîmée"
+    },
+    {
+      "regle": "F-20",
+      "controle": "en-têtes de sécurité du site et leur test"
+    },
+    {
+      "regle": "F-21",
+      "controle": "test du programme de mise en réserve"
+    },
+    {
+      "regle": "F-22",
+      "controle": "parcours de bout en bout (Playwright) en CI"
+    }
+  ]
+}

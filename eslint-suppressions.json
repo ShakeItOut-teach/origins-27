@@ -1,0 +1,71 @@
+{
+  "packages/client/src/App.tsx": {
+    "no-restricted-properties": {
+      "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "packages/client/src/cell/CellCanvas.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/client/src/ui/AccountSheet.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/client/src/ui/AllianceSheet.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/client/src/ui/ApexSheets.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "packages/client/src/ui/ChestOverlay.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/client/src/ui/FeedsPanel.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/client/src/ui/GainFlights.tsx": {
+    "no-restricted-properties": {
+      "count": 2
+    }
+  },
+  "packages/client/src/ui/QuestSheet.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/client/src/ui/RivalsView.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/client/src/ui/SheetFrame.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/client/src/ui/WorldView.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    },
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  }
+}

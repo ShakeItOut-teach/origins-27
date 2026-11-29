@@ -1,4 +1,5 @@
 # Crochets locaux : les mêmes vérifications que la CI. Installer avec `pnpm hooks`.
+# Ce fichier fait partie de la barrière du livre de règles : le modifier demande un ADR.
 pre-commit:
   commands:
     format:
@@ -6,12 +7,20 @@ pre-commit:
       run: pnpm exec prettier --check {staged_files}
     lint:
       glob: "*.{ts,tsx}"
-      run: pnpm exec eslint --max-warnings 0 {staged_files}
+      run: pnpm exec eslint --max-warnings 0 --no-warn-ignored --pass-on-unpruned-suppressions {staged_files}
 commit-msg:
   commands:
     commitlint:
       run: pnpm exec commitlint --edit {1}
 pre-push:
+  # L'un après l'autre : sans verdict, inutile de lancer quatre minutes de contrôles.
+  piped: true
   commands:
+    # Règle C-14 : rien n'arrive sur main sans le verdict du gardien.
+    gardien:
+      priority: 1
+      use_stdin: true
+      run: node scripts/regles/gardien.cjs avant-push
     check:
+      priority: 2
       run: pnpm check
