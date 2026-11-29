@@ -16,14 +16,24 @@ jobs:
   check:
     name: Vérifications
     runs-on: ubuntu-latest
+    env:
+      # Ce qui est déjà sur main : les règles comparent le changement à ce commit.
+      REGLES_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Tout l'historique : pour comparer à main et relire les messages des commits.
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Format des commits
+        run: |
+          if git cat-file -e "$REGLES_BASE^{commit}" 2>/dev/null; then depuis="$REGLES_BASE"; else depuis="HEAD~1"; fi
+          pnpm exec commitlint --from "$depuis" --to HEAD --verbose
       - name: Format
         run: pnpm format
       - name: Lint
@@ -32,10 +42,16 @@ jobs:
         run: pnpm typecheck
       - name: Frontières d'architecture
         run: pnpm boundaries
-      - name: Tests
+      - name: Règles (essais de la barrière)
+        run: pnpm regles:essais
+      - name: Règles (docs/regles)
+        run: pnpm regles
+      - name: Tests et couverture
         run: pnpm test
       - name: Construction du client
         run: pnpm build
+      - name: Poids du premier chargement
+        run: pnpm poids
       - name: Assemblage du serveur
         run: pnpm server:bundle
       - name: Essai de la fonction du serveur
@@ -64,10 +80,25 @@ jobs:
             exit 1
           }
 
+  # Règle C-14 : rien ne sort sans le verdict du gardien. Le verdict est un commit qui nomme
+  # l'empreinte exacte de ce qui a été relu (`pnpm gardien bon`). Sur une PR, ce contrôle reste
+  # rouge tant que le gardien n'a pas relu la dernière version.
+  gardien:
+    name: Verdict du gardien
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Le commit et ses parents : le verdict peut être porté par la branche fusionnée.
+          fetch-depth: 2
+      - name: Ce changement a-t-il été relu ?
+        run: node scripts/regles/gardien.cjs verifie
+
   # Une seule branche : main. Chaque push sur main met le jeu en ligne sur origins-27.pages.dev.
   deploy:
     name: Mise en ligne
-    needs: [check, database]
+    needs: [check, database, gardien]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
@@ -104,7 +135,7 @@ jobs:
 
   deploy-server:
     name: Mise en ligne du serveur (Supabase)
-    needs: [check, database]
+    needs: [check, database, gardien]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency:
