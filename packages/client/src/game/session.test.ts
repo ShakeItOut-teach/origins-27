@@ -2,6 +2,7 @@ import { createPlayer, summarizeAbsence } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { createApi } from "./api";
 import type { ApiDeps } from "./api";
+import { SessionLostError } from "./session";
 import type { SessionLocks } from "./session";
 
 const START = 1_000_000;
@@ -143,6 +144,21 @@ describe("deux onglets sur le même appareil", () => {
     await expect(api.fetchState()).rejects.toThrow();
     expect(server.refreshes()).toBe(1);
     expect(server.signups()).toBe(0);
+  });
+
+  it("session perdue : dix lectures d'état demandées, zéro requête envoyée", async () => {
+    const server = authServer({ live: "autre" });
+    const storage = sharedStorage(EXPIRED);
+    const api = tab(server, storage);
+    await expect(api.fetchState()).rejects.toThrow();
+    const before = server.calls.length;
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      await expect(api.fetchState()).rejects.toBeInstanceOf(SessionLostError);
+    }
+    await expect(api.sendOrder("ordre-1", { type: "harvest", taps: 1 })).rejects.toBeInstanceOf(
+      SessionLostError,
+    );
+    expect(server.calls.length).toBe(before);
   });
 
   it("une session perdue se retrouve quand un autre onglet en range une neuve", async () => {

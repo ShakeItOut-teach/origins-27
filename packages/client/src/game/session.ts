@@ -80,7 +80,11 @@ export interface SessionStatus {
 }
 
 export interface SessionKeeper {
-  /** La session rangée sur l'appareil, relue à chaque fois, ou `null` s'il n'y en a pas. */
+  /**
+   * La session rangée sur l'appareil, relue à chaque fois, ou `null` s'il n'y en a pas.
+   * Tant que la session est perdue, refuse tout de suite (`SessionLostError`) : aucun appel
+   * ne part avec un jeton que le serveur a refusé.
+   */
   readonly current: () => Session | null;
   /** Ouvre ou renouvelle la session ; deux demandes en même temps n'en font qu'une. */
   readonly renew: () => Promise<Session>;
@@ -171,6 +175,13 @@ async function open(tab: Tab, known: Session | null): Promise<Session> {
   return refresh(tab, stored);
 }
 
+/** La session à utiliser pour un appel ; aucune tant qu'elle est perdue et non remplacée. */
+function usable(tab: Tab): Session | null {
+  const stored = reread(tab);
+  if (tab.lostRefresh !== null) throw new SessionLostError();
+  return stored;
+}
+
 function withLock<T>(locks: SessionLocks | undefined, run: () => Promise<T>): Promise<T> {
   return locks === undefined ? run() : locks.request(LOCK_NAME, run);
 }
@@ -215,5 +226,5 @@ export function createSessionKeeper(deps: KeeperDeps): SessionKeeper {
     deps.storage.setItem(PREVIOUS_KEY, "");
   };
 
-  return { current: () => reread(tab), renew, forget, status: statusOf(tab, forget) };
+  return { current: () => usable(tab), renew, forget, status: statusOf(tab, forget) };
 }
