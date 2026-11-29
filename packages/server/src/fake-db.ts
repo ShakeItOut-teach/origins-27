@@ -1,0 +1,105 @@
+/**
+ * Une fausse base Supabase : elle note chaque appel, avec ses arguments, et répond ce qu'on lui
+ * dit. Comme le vrai client, un appel ne part que quand on l'attend. Sert aux tests.
+ */
+import type { AuthClient, DbClient, DbQuery, DbResult } from "./db";
+
+/** Un appel reçu : `rpc` d'une fonction SQL, ou lecture d'une table (`from`, filtres compris). */
+export interface FakeCall {
+  readonly kind: "rpc" | "from" | "auth";
+  readonly name: string;
+  readonly args: unknown;
+}
+
+type Answer = (args: Readonly<Record<string, unknown>>) => DbResult;
+type Row = (filters: Readonly<Record<string, unknown>>) => DbResult;
+
+export interface FakeDb extends DbClient {
+  readonly calls: FakeCall[];
+  /** Ce que renvoie une fonction SQL : sa valeur, sans erreur. */
+  readonly answer: (
+    name: string,
+    data: (args: Readonly<Record<string, unknown>>) => unknown,
+  ) => void;
+  /** Une fonction SQL qui répond par une erreur. */
+  readonly fail: (name: string, error: unknown) => void;
+  /** Une fonction SQL dont l'appel lui-même échoue (la base ne répond pas). */
+  readonly breakDown: (name: string, error: unknown) => void;
+  /** Ce que renvoie la lecture d'une table, selon ses filtres `eq`. */
+  readonly table: (name: string, row: Row) => void;
+  /** Les appels à une fonction SQL, dans l'ordre. */
+  readonly argsOf: (name: string) => unknown[];
+}
+
+function lazy(run: () => DbResult): PromiseLike<DbResult> {
+  return {
+    then: (resolve, reject) => Promise.resolve().then(run).then(resolve, reject),
+  };
+}
+
+export function createFakeDb(): FakeDb {
+  const calls: FakeCall[] = [];
+  const answers = new Map<string, Answer>();
+  const rows = new Map<string, Row>();
+
+  const query = (table: string, steps: unknown[], filters: Record<string, unknown>): DbQuery => ({
+    eq: (column, value) => {
+      filters[column] = value;
+      return query(table, [...steps, ["eq", column, value]], filters);
+    },
+    lte: (column, value) => query(table, [...steps, ["lte", column, value]], filters),
+    order: (column, options) => query(table, [...steps, ["order", column, options]], filters),
+    limit: (count) => query(table, [...steps, ["limit", count]], filters),
+    maybeSingle: () => {
+      calls.push({ kind: "from", name: table, args: steps });
+      const row = rows.get(table);
+      if (row === undefined) throw new Error(`table inattendue : ${table}`);
+      return lazy(() => row(filters));
+    },
+  });
+
+  return {
+    calls,
+    answer: (name, data) => answers.set(name, (args) => ({ data: data(args), error: null })),
+    fail: (name, error) => answers.set(name, () => ({ data: null, error })),
+    breakDown: (name, error) =>
+      answers.set(name, () => {
+        throw error;
+      }),
+    table: (name, row) => rows.set(name, row),
+    argsOf: (name) => calls.filter((call) => call.name === name).map((call) => call.args),
+    rpc(name, args) {
+      calls.push({ kind: "rpc", name, args });
+      const answer = answers.get(name);
+      if (answer === undefined) throw new Error(`fonction inattendue : ${name}`);
+      return lazy(() => answer(args));
+    },
+    from: (table) => ({ select: (columns) => query(table, [["select", columns]], {}) }),
+  };
+}
+
+/** Des comptes connus par leur jeton ; les suppressions sont notées dans `calls`. */
+export function createFakeAuth(
+  calls: FakeCall[],
+  accounts: Readonly<Record<string, { readonly id: string; readonly is_anonymous: boolean }>>,
+): AuthClient & { failDelete: (error: unknown) => void } {
+  let deleteError: unknown = null;
+  return {
+    failDelete: (error) => {
+      deleteError = error;
+    },
+    getUser(token) {
+      calls.push({ kind: "auth", name: "getUser", args: token });
+      const user = accounts[token];
+      return Promise.resolve(
+        user === undefined
+          ? { data: { user: null }, error: { message: "inconnu" } }
+          : { data: { user }, error: null },
+      );
+    },
+    deleteUser(playerId) {
+      calls.push({ kind: "auth", name: "deleteUser", args: playerId });
+      return Promise.resolve({ error: deleteError });
+    },
+  };
+}

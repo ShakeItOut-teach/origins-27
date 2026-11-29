@@ -1,0 +1,85 @@
+/**
+ * Ce que le serveur attend de la base : appeler une fonction SQL, lire une ligne, reconnaître un
+ * jeton. Le vrai client Supabase a cette forme ; `packages/server` ne l'importe pas (règle C-07) :
+ * la fonction Supabase le branche, les tests branchent une fausse base.
+ * Tout ce qui revient de la base est `unknown` : on le vérifie avant de s'en servir (règle C-01).
+ */
+
+/** La réponse de la base : une valeur, ou une erreur (`null` quand tout va bien). */
+export interface DbResult {
+  readonly data: unknown;
+  readonly error: unknown;
+}
+
+/** Une lecture de table, filtre après filtre, jusqu'à une seule ligne (ou aucune). */
+export interface DbQuery {
+  readonly eq: (column: string, value: unknown) => DbQuery;
+  readonly lte: (column: string, value: string) => DbQuery;
+  readonly order: (column: string, options: { readonly ascending: boolean }) => DbQuery;
+  readonly limit: (count: number) => DbQuery;
+  readonly maybeSingle: () => PromiseLike<DbResult>;
+}
+
+export interface DbClient {
+  /** Appelle une fonction SQL. Comme le vrai client, rien ne part tant qu'on n'attend pas. */
+  readonly rpc: (name: string, args: Readonly<Record<string, unknown>>) => PromiseLike<DbResult>;
+  readonly from: (table: string) => { readonly select: (columns: string) => DbQuery };
+}
+
+export interface AuthClient {
+  /** Le compte qui porte ce jeton ; une erreur si le jeton est faux ou périmé. */
+  readonly getUser: (token: string) => PromiseLike<DbResult>;
+  /** Supprime un compte, et tout ce qui est à lui. */
+  readonly deleteUser: (playerId: string) => PromiseLike<{ readonly error: unknown }>;
+}
+
+/** Un compte reconnu par son jeton. */
+export interface Account {
+  readonly id: string;
+  /** Un compte sans e-mail, créé à la première visite. */
+  readonly anonymous: boolean;
+}
+
+export function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Le compte d'une réponse de `getUser`, ou `null` si le jeton n'a pas été reconnu. */
+export function readAccount(result: DbResult): Account | null {
+  if (result.error !== null || !isRecord(result.data)) return null;
+  const user = result.data.user;
+  if (!isRecord(user) || typeof user.id !== "string") return null;
+  return { id: user.id, anonymous: user.is_anonymous === true };
+}
+
+/**
+ * Une erreur renvoyée par la base, portée jusqu'au journal. Le journal écrit l'erreur de la base
+ * elle-même (`journalOf`), comme avant que la logique ne quitte la fonction Supabase.
+ */
+export class DbFailure extends Error {
+  constructor(failure: unknown) {
+    super("Erreur de la base", { cause: failure });
+    this.name = "DbFailure";
+  }
+}
+
+/** Ce qu'on écrit au journal pour une panne : l'erreur de la base, telle qu'elle est venue. */
+export function journalOf(error: unknown): unknown {
+  return error instanceof DbFailure ? error.cause : error;
+}
+
+/** Une fonction de la base qui doit réussir : son erreur remonte. */
+export async function mustCall(
+  db: DbClient,
+  name: string,
+  args: Readonly<Record<string, unknown>>,
+): Promise<unknown> {
+  const { data, error } = await db.rpc(name, args);
+  if (error !== null) throw new DbFailure(error);
+  return data;
+}
+
+/** Une valeur de la base qui n'a pas la forme attendue : une panne, jamais une partie faussée. */
+export function unreadable(what: string): Error {
+  return new Error(`Réponse illisible de la base : ${what}`);
+}

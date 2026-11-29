@@ -1,0 +1,105 @@
+/**
+ * Une visite et un ordre, et ce qu'ils laissent en base après la réponse : la vitrine du joueur
+ * (ce que les autres humains de la saison voient de lui) et de quoi mesurer l'audience.
+ */
+import { humanCard } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { describeOrder, describeTake, describeVisit } from "./community";
+import type { FeedbackDeps } from "./community";
+import type { DbClient, DbResult } from "./db";
+import { json, STATUS } from "./http";
+import type { GameResponse } from "./http";
+import { handleOrder, handleState } from "./service";
+import type { ServerDeps } from "./service";
+
+export type PlayDeps = ServerDeps &
+  FeedbackDeps & {
+    readonly db: DbClient;
+    readonly log: (error: unknown) => void;
+    readonly waitUntil: (work: Promise<unknown>) => void;
+    readonly seasonId: number;
+  };
+
+/**
+ * Un travail qui ne doit ni retarder la réponse ni la faire échouer. S'il échoue, on l'écrit
+ * dans le journal du serveur et le jeu continue.
+ */
+function later(deps: PlayDeps, name: string, args: Readonly<Record<string, unknown>>): void {
+  const work: PromiseLike<DbResult> = deps.db.rpc(name, args);
+  const safe = Promise.resolve(work).then(
+    (result) => {
+      if (result.error !== null) deps.log(result.error);
+    },
+    (error: unknown) => {
+      deps.log(error);
+    },
+  );
+  deps.waitUntil(safe);
+}
+
+/** Met à jour la vitrine du joueur, après la réponse. */
+function showCard(deps: PlayDeps, playerId: string, state: PlayerState): void {
+  later(deps, "montrer_vitrine", {
+    p_joueur: playerId,
+    p_saison: deps.seasonId,
+    p_place: state.slot,
+    p_carte: humanCard(state),
+  });
+}
+
+export async function playState(
+  deps: PlayDeps,
+  playerId: string,
+  body: unknown,
+): Promise<GameResponse> {
+  const reply = await handleState(deps, playerId);
+  if (reply.status === "done") {
+    showCard(deps, playerId, reply.state);
+    const visit = describeVisit(playerId, reply.state, reply.state.now, body);
+    later(deps, "noter_visite", {
+      p_joueur: playerId,
+      p_jour: visit.day,
+      p_jour_saison: visit.seasonDay,
+      p_palier: visit.tier,
+      p_puissance: visit.power,
+      p_langue: visit.lang,
+      p_appareil: visit.device,
+      p_installe: visit.installed,
+      p_source: visit.source,
+      p_saison: reply.state.seasonStart,
+      p_planche: visit.plate,
+    });
+  }
+  return json(STATUS[reply.status], reply);
+}
+
+export async function playOrder(
+  deps: PlayDeps,
+  playerId: string,
+  body: unknown,
+): Promise<GameResponse> {
+  const reply = await handleOrder(deps, playerId, body);
+  const record =
+    reply.status === "done" ? describeOrder(playerId, reply.state.now, body, reply) : null;
+  if (reply.status === "done") showCard(deps, playerId, reply.state);
+  const take = describeTake(body, reply);
+  if (take !== null) {
+    later(deps, "prendre_gisement", {
+      p_saison: deps.seasonId,
+      p_gisement: take.deposit,
+      p_quantite: take.amount,
+    });
+  }
+  if (record?.error) later(deps, "noter_refus", { p_jour: record.day, p_code: record.error });
+  if (record !== null) {
+    later(deps, "noter_ordre", {
+      p_joueur: playerId,
+      p_jour: record.day,
+      p_jour_saison: record.seasonDay,
+      p_palier: record.tier,
+      p_type: record.type,
+      p_accepte: record.ok,
+    });
+  }
+  return json(STATUS[reply.status], reply);
+}

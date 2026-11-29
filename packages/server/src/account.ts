@@ -1,0 +1,60 @@
+/**
+ * Autour du compte, hors de la saison : reprendre une partie anonyme après connexion, supprimer
+ * son compte, lire ses planches du Muséum. Chaque réponse est déjà celle que voit le joueur.
+ */
+import { isRecord, readAccount } from "./db";
+import type { AuthClient, DbClient } from "./db";
+import { json, serverError } from "./http";
+import type { GameResponse } from "./http";
+
+export interface AccountDeps {
+  readonly db: DbClient;
+  readonly auth: AuthClient;
+  readonly log: (error: unknown) => void;
+}
+
+/**
+ * Après connexion à un compte, y amène la partie anonyme `{ ancien }`. Seule la partie d'un
+ * compte anonyme, prouvée par son propre jeton, peut être déplacée.
+ */
+export async function handleResume(
+  deps: AccountDeps,
+  playerId: string,
+  body: unknown,
+): Promise<GameResponse> {
+  const oldToken = isRecord(body) && "ancien" in body ? String(body.ancien) : "";
+  const previous = readAccount(await deps.auth.getUser(oldToken));
+  if (previous === null) return json(400, { error: "ancien" });
+  if (previous.id === playerId || !previous.anonymous) return json(200, { moved: false });
+  const { data, error } = await deps.db.rpc("transferer", { p_de: previous.id, p_vers: playerId });
+  if (error !== null) {
+    deps.log(error);
+    return serverError();
+  }
+  return json(200, { moved: data === true });
+}
+
+/** Supprime le compte `{ confirm: true }`. Tout ce qui est au joueur part avec ; ses avis restent. */
+export async function handleDelete(
+  deps: AccountDeps,
+  playerId: string,
+  body: unknown,
+): Promise<GameResponse> {
+  if (!isRecord(body) || body.confirm !== true) return json(400, { error: "confirm" });
+  const { error } = await deps.auth.deleteUser(playerId);
+  if (error !== null) {
+    deps.log(error);
+    return serverError();
+  }
+  return json(200, { deleted: true });
+}
+
+/** Les planches du Muséum du joueur. */
+export async function handleMuseum(deps: AccountDeps, playerId: string): Promise<GameResponse> {
+  const { data, error } = await deps.db.rpc("lire_planches", { p_joueur: playerId });
+  if (error !== null) {
+    deps.log(error);
+    return serverError();
+  }
+  return json(200, { plates: data ?? [] });
+}

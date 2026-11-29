@@ -45,3 +45,10 @@ export { recordPolitics } from "./politics";
 export type { PoliticsRepository } from "./politics";
 export { CHAT_LIMITS, cleanMessage, createMemoryChat, handleChat } from "./chat";
 export type { ChatMessage, ChatReply, ChatRepository } from "./chat";
+// La porte d'entrée du jeu, que la fonction Supabase branche sur la vraie base.
+export { createGame } from "./router";
+export type { GameDeps } from "./router";
+export type { GameRequest, GameResponse } from "./http";
+export type { AuthClient, DbClient, DbQuery, DbResult } from "./db";
+export { createSupabaseRepositories } from "./repositories";
+export type { SupabaseRepositories } from "./repositories";

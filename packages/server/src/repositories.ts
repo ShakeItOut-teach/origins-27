@@ -1,0 +1,266 @@
+/**
+ * Les adaptateurs vers la base Supabase : chaque interface du serveur (`Repository`,
+ * `WarRepository`, `PoliticsRepository`, `CommunityRepository`, `ChatRepository`) branchée sur
+ * ses fonctions SQL. Ce qui revient de la base est vérifié avant d'entrer dans le jeu : une
+ * réponse qui n'a pas la forme attendue est une panne (500), jamais une partie faussée.
+ */
+import type { ChatMessage, ChatRepository } from "./chat";
+import { CHAT_LIMITS } from "./chat";
+import type { CommunityRepository } from "./community";
+import { DbFailure, isRecord, mustCall, unreadable } from "./db";
+import type { DbClient } from "./db";
+import type { PoliticsRepository } from "./politics";
+import type { Outcome, Repository } from "./service";
+import type { AttackRow, WarRepository } from "./war";
+
+export interface SupabaseRepositories {
+  readonly repo: Repository;
+  readonly war: WarRepository;
+  readonly politics: PoliticsRepository;
+  readonly community: CommunityRepository;
+  readonly chat: ChatRepository;
+}
+
+/**
+ * Le résultat d'un ordre, tel que ce serveur l'a écrit. Le motif d'un refus n'est pas comparé
+ * à la liste du jour : un ordre refusé hier pour un motif retiré depuis doit rester lisible.
+ */
+function isOutcome(value: unknown): value is Outcome {
+  if (!isRecord(value)) return false;
+  if (value.ok === true) {
+    return (
+      Array.isArray(value.events) &&
+      value.events.every((event) => isRecord(event) && typeof event.type === "string")
+    );
+  }
+  return value.ok === false && typeof value.error === "string";
+}
+
+function isChatMessage(value: unknown): value is ChatMessage {
+  return (
+    isRecord(value) &&
+    typeof value.id === "number" &&
+    typeof value.slot === "number" &&
+    typeof value.name === "string" &&
+    typeof value.text === "string" &&
+    typeof value.at === "number" &&
+    typeof value.mine === "boolean" &&
+    typeof value.reported === "boolean"
+  );
+}
+
+function readAttack(row: unknown): AttackRow {
+  if (
+    !isRecord(row) ||
+    typeof row.id !== "string" ||
+    typeof row.attacker !== "string" ||
+    typeof row.defender !== "string"
+  ) {
+    throw unreadable("attaques_dues");
+  }
+  return {
+    id: row.id,
+    attacker: row.attacker,
+    defender: row.defender,
+    resolveAt: Number(row.resolveAt),
+  };
+}
+
+/** Les parties des joueurs : lire, écrire d'un seul coup avec l'ordre, prendre une place. */
+function playersOf(db: DbClient, season: number): Repository {
+  return {
+    async nextSlot() {
+      return Number(await mustCall(db, "prendre_place", { p_saison: season }));
+    },
+    async load(id) {
+      const { data, error } = await db
+        .from("etats_joueur")
+        .select("etat, version")
+        .eq("joueur", id)
+        .maybeSingle();
+      if (error !== null) throw new DbFailure(error);
+      if (data === null) return null;
+      if (!isRecord(data) || typeof data.version !== "number") throw unreadable("etats_joueur");
+      return { state: JSON.stringify(data.etat), version: data.version };
+    },
+    async findOutcome(id, orderId) {
+      const { data, error } = await db
+        .from("ordres")
+        .select("resultat")
+        .eq("joueur", id)
+        .eq("id", orderId)
+        .maybeSingle();
+      if (error !== null) throw new DbFailure(error);
+      if (data === null) return null;
+      if (!isRecord(data) || !isOutcome(data.resultat)) throw unreadable("ordres");
+      return data.resultat;
+    },
+    async commit(change) {
+      const done = await mustCall(db, "enregistrer", {
+        p_joueur: change.playerId,
+        p_saison: season,
+        p_version_attendue: change.expectedVersion,
+        p_etat: JSON.parse(change.state) as unknown,
+        p_ordre: change.order?.id ?? null,
+        p_resultat: change.order?.outcome ?? null,
+      });
+      return done === true;
+    },
+  };
+}
+
+/** La file des combats entre humains (monde partagé, étape 3). */
+function warOf(db: DbClient, season: number): WarRepository {
+  return {
+    async ownerOf(slot) {
+      const owner = await mustCall(db, "place_de", { p_saison: season, p_place: slot });
+      return typeof owner === "string" ? owner : null;
+    },
+    async syncRaid(record) {
+      await mustCall(db, "noter_attaque", {
+        p_saison: season,
+        p_attaquant: record.attacker,
+        p_attaque: record,
+      });
+    },
+    async syncEscort(record) {
+      await mustCall(db, "noter_renfort", { p_aidant: record.helper, p_renfort: record });
+    },
+    async findAttack(id) {
+      const found = await mustCall(db, "trouver_attaque", { p_attaque: id });
+      if (found === null) return null;
+      if (!isRecord(found)) throw unreadable("trouver_attaque");
+      return { slot: Number(found.slot), resolveAt: Number(found.resolveAt) };
+    },
+    async dueAttacks(now, player, limit) {
+      const rows = await mustCall(db, "attaques_dues", {
+        p_saison: season,
+        p_maintenant: now,
+        p_joueur: player,
+        p_limite: limit,
+      });
+      if (rows === null) return [];
+      if (!Array.isArray(rows)) throw unreadable("attaques_dues");
+      return rows.map(readAttack);
+    },
+    async escortsOf(attack) {
+      const ids = await mustCall(db, "renforts_de", { p_attaque: attack });
+      if (ids === null) return [];
+      if (!Array.isArray(ids) || !ids.every((id) => typeof id === "string")) {
+        throw unreadable("renforts_de");
+      }
+      return ids;
+    },
+    async settle(settlement) {
+      const done = await mustCall(db, "regler_attaque", {
+        p_attaque: settlement.attack,
+        p_ecritures: settlement.writes.map((entry) => ({
+          joueur: entry.playerId,
+          version: entry.expectedVersion,
+          etat: JSON.parse(entry.state) as unknown,
+        })),
+        p_resultat: settlement.summary,
+        p_detail: settlement.battle,
+      });
+      return done === true;
+    },
+    async recordSpy(record) {
+      await mustCall(db, "noter_espionnage", { p_saison: season, p_espionnage: record });
+    },
+  };
+}
+
+/**
+ * La politique des bannières : votes et guerres. La foule en mémoire est oubliée aussitôt, pour
+ * que chacun voie le nouveau chef ou la nouvelle guerre à sa prochaine visite.
+ */
+function politicsOf(db: DbClient, season: number, forgetCrowd: () => void): PoliticsRepository {
+  const war = async (player: string, banner: string, atWar: boolean): Promise<void> => {
+    await mustCall(db, "declarer_guerre", {
+      p_saison: season,
+      p_joueur: player,
+      p_ennemie: banner,
+      p_guerre: atWar,
+    });
+    forgetCrowd();
+  };
+  return {
+    async vote(player, slot) {
+      await mustCall(db, "voter_chef", { p_saison: season, p_joueur: player, p_place: slot });
+      forgetCrowd();
+    },
+    declareWar: (player, banner) => war(player, banner, true),
+    makePeace: (player, banner) => war(player, banner, false),
+  };
+}
+
+/** La discussion du banc. */
+function chatOf(db: DbClient, season: number): ChatRepository {
+  return {
+    async read(player) {
+      const data = await mustCall(db, "lire_messages", {
+        p_saison: season,
+        p_joueur: player,
+        p_palier: CHAT_LIMITS.tier,
+        p_jours: CHAT_LIMITS.keepDays,
+      });
+      if (data === null) return null;
+      if (!Array.isArray(data) || !data.every(isChatMessage)) throw unreadable("lire_messages");
+      return data;
+    },
+    async write(player, text) {
+      const data = await mustCall(db, "ecrire_message", {
+        p_saison: season,
+        p_joueur: player,
+        p_texte: text,
+        p_palier: CHAT_LIMITS.tier,
+        p_par_minute: CHAT_LIMITS.perMinute,
+        p_jours: CHAT_LIMITS.keepDays,
+      });
+      return data === "ok" ? "done" : data === "trop" ? "tooMany" : "noBench";
+    },
+    async report(player, id) {
+      const data = await mustCall(db, "signaler_message", {
+        p_saison: season,
+        p_joueur: player,
+        p_message: id,
+        p_masquer_apres: CHAT_LIMITS.hideAfterReports,
+      });
+      return data === true;
+    },
+  };
+}
+
+/** Les avis des joueurs. */
+function communityOf(db: DbClient): CommunityRepository {
+  return {
+    async addFeedback(record, limit) {
+      const kept = await mustCall(db, "donner_avis", {
+        p_joueur: record.playerId,
+        p_jour: record.day,
+        p_jour_saison: record.seasonDay,
+        p_palier: record.tier,
+        p_note: record.rating,
+        p_texte: record.text,
+        p_langue: record.lang,
+        p_limite: limit,
+      });
+      return kept === true;
+    },
+  };
+}
+
+/** Toutes les interfaces du serveur, branchées sur la base, pour une saison. */
+export function createSupabaseRepositories(
+  db: DbClient,
+  season: number,
+  forgetCrowd: () => void,
+): SupabaseRepositories {
+  return {
+    repo: playersOf(db, season),
+    war: warOf(db, season),
+    politics: politicsOf(db, season, forgetCrowd),
+    community: communityOf(db),
+    chat: chatOf(db, season),
+  };
+}

@@ -8,3 +8,18 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - Accès refusé par défaut ; chaque règle d'accès a son test.
 - Migrations numérotées, en avant seulement, rejouables sur une base vide. Ne jamais modifier une migration fusionnée.
 - Aucun secret dans le dépôt.
+
+## Où est quoi
+
+- `router.ts` (`createGame`) : la porte d'entrée du jeu — méthode, jeton, choix du chemin,
+  saison, réponses. La fonction Supabase (`supabase/functions/jeu/index.ts`) ne fait que lire
+  l'environnement, créer le client Supabase, le brancher ici et traduire la réponse en HTTP
+  (règle B-04).
+- `db.ts` : ce que le serveur attend de la base (`DbClient`, `AuthClient`), sans importer
+  `supabase-js`. Tout ce qui en revient est `unknown` et se vérifie (règle C-01).
+- `repositories.ts` (`createSupabaseRepositories`) : les adaptateurs vers les fonctions SQL.
+- `season.ts` (saison en cours, foule gardée une minute), `account.ts` (`/reprendre`,
+  `/supprimer`, `/musee`), `stats.ts`, `play.ts` (`/etat`, `/ordre` et les travaux d'après la
+  réponse), `http.ts` (CORS, codes).
+- `service.ts`, `war.ts`, `politics.ts`, `community.ts`, `chat.ts` : la logique, derrière des
+  interfaces. `memory.ts` et `fake-db.ts` sont des bases pour les tests.

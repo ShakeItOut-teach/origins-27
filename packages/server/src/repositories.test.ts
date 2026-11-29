@@ -1,0 +1,195 @@
+// Les adaptateurs vers la base : les mêmes appels SQL qu'avant, et ce qui revient de la base
+// vérifié avant d'entrer dans le jeu (règle C-01).
+import { partyOf } from "@o27/core";
+import { describe, expect, it } from "vitest";
+import { DbFailure, journalOf } from "./db";
+import { createFakeDb } from "./fake-db";
+import { createSupabaseRepositories } from "./repositories";
+import { readSeason } from "./season";
+import type { RaidRecord } from "./war";
+
+function setup() {
+  const db = createFakeDb();
+  let forgotten = 0;
+  const repos = createSupabaseRepositories(db, 7, () => {
+    forgotten += 1;
+  });
+  return { db, ...repos, forgotten: () => forgotten };
+}
+
+const RAID: RaidRecord = {
+  attacker: "a",
+  attackerSlot: 1,
+  attackerName: "A",
+  attackerBanner: null,
+  defenderSlot: 2,
+  defenderName: "B",
+  defenderBanner: null,
+  party: partyOf({ hunter: 1 }),
+  startedAt: 1,
+  arrivesAt: 2,
+  resolveAt: 3,
+  cancelled: false,
+};
+
+describe("la file des combats", () => {
+  it("écrit les attaques, renforts, espionnages et combats avec les arguments d'avant", async () => {
+    const t = setup();
+    for (const name of ["noter_attaque", "noter_renfort", "noter_espionnage"]) {
+      t.db.answer(name, () => null);
+    }
+    t.db.answer("place_de", () => "joueur-b");
+    t.db.answer("regler_attaque", () => true);
+    expect(await t.war.ownerOf(2)).toBe("joueur-b");
+    await t.war.syncRaid(RAID);
+    const escort = {
+      helper: "h",
+      helperName: "H",
+      attack: "x",
+      slot: 2,
+      party: RAID.party,
+      arrivesAt: 2,
+    };
+    await t.war.syncEscort(escort);
+    const settled = await t.war.settle({
+      attack: "x",
+      writes: [{ playerId: "a", expectedVersion: 3, state: '{"n":1}' }],
+      summary: null,
+      battle: null,
+    });
+    expect(settled).toBe(true);
+    expect(t.db.calls.map((call) => call.args)).toEqual([
+      { p_saison: 7, p_place: 2 },
+      { p_saison: 7, p_attaquant: "a", p_attaque: RAID },
+      { p_aidant: "h", p_renfort: escort },
+      {
+        p_attaque: "x",
+        p_ecritures: [{ joueur: "a", version: 3, etat: { n: 1 } }],
+        p_resultat: null,
+        p_detail: null,
+      },
+    ]);
+    t.db.answer("place_de", () => null);
+    expect(await t.war.ownerOf(3)).toBeNull();
+  });
+
+  it("une attaque trouvée, des attaques dues et des renforts : nombres et textes vérifiés", async () => {
+    const t = setup();
+    t.db.answer("trouver_attaque", () => ({ slot: "4", resolveAt: "90" }));
+    t.db.answer("attaques_dues", () => [{ id: "x", attacker: "a", defender: "b", resolveAt: "5" }]);
+    t.db.answer("renforts_de", () => ["h"]);
+    expect(await t.war.findAttack("x")).toEqual({ slot: 4, resolveAt: 90 });
+    expect(await t.war.dueAttacks(10, "a", 3)).toEqual([
+      { id: "x", attacker: "a", defender: "b", resolveAt: 5 },
+    ]);
+    expect(await t.war.escortsOf("x")).toEqual(["h"]);
+    t.db.answer("trouver_attaque", () => null);
+    t.db.answer("attaques_dues", () => null);
+    t.db.answer("renforts_de", () => null);
+    expect(await t.war.findAttack("x")).toBeNull();
+    expect(await t.war.dueAttacks(10, "a", 3)).toEqual([]);
+    expect(await t.war.escortsOf("x")).toEqual([]);
+  });
+
+  it("une réponse de la base qui n'a pas la forme attendue est une panne", async () => {
+    const t = setup();
+    t.db.answer("trouver_attaque", () => [1]);
+    await expect(t.war.findAttack("x")).rejects.toThrow("trouver_attaque");
+    t.db.answer("attaques_dues", () => ({ id: "x" }));
+    await expect(t.war.dueAttacks(1, "a", 3)).rejects.toThrow("attaques_dues");
+    t.db.answer("attaques_dues", () => [{ id: "x", attacker: "a" }]);
+    await expect(t.war.dueAttacks(1, "a", 3)).rejects.toThrow("attaques_dues");
+    t.db.answer("renforts_de", () => [1]);
+    await expect(t.war.escortsOf("x")).rejects.toThrow("renforts_de");
+  });
+
+  it("une erreur de la base remonte, et le journal écrit l'erreur de la base elle-même", async () => {
+    const t = setup();
+    const failure = { message: "panne" };
+    t.db.fail("noter_espionnage", failure);
+    const thrown: unknown = await t.war
+      .recordSpy({
+        spy: "a",
+        spySlot: 1,
+        spyName: "A",
+        spyBanner: null,
+        target: "b",
+        targetSlot: 2,
+        targetName: "B",
+        targetBanner: null,
+        success: true,
+        at: 1,
+      })
+      .catch((error: unknown) => error);
+    expect(thrown).toBeInstanceOf(DbFailure);
+    expect(journalOf(thrown)).toBe(failure);
+    expect(journalOf("autre")).toBe("autre");
+  });
+});
+
+describe("la politique des bannières", () => {
+  it("vote, guerre et paix : la foule en mémoire est oubliée après chacun", async () => {
+    const t = setup();
+    t.db.answer("voter_chef", () => true);
+    t.db.answer("declarer_guerre", () => true);
+    await t.politics.vote("a", 4);
+    await t.politics.declareWar("a", "tox");
+    await t.politics.makePeace("a", "tox");
+    expect(t.forgotten()).toBe(3);
+    expect(t.db.calls.map((call) => call.args)).toEqual([
+      { p_saison: 7, p_joueur: "a", p_place: 4 },
+      { p_saison: 7, p_joueur: "a", p_ennemie: "tox", p_guerre: true },
+      { p_saison: 7, p_joueur: "a", p_ennemie: "tox", p_guerre: false },
+    ]);
+  });
+});
+
+describe("les parties", () => {
+  it("un ordre déjà traité : son résultat, s'il a la forme d'un résultat", async () => {
+    const t = setup();
+    const outcomes: unknown[] = [
+      { ok: true, events: [{ type: "harvested" }] },
+      { ok: false, error: "un-motif-retire-depuis" },
+    ];
+    for (const resultat of outcomes) {
+      t.db.table("ordres", () => ({ data: { resultat }, error: null }));
+      expect(await t.repo.findOutcome("a", "o")).toEqual(resultat);
+    }
+    for (const resultat of [{ ok: true, events: [1] }, { ok: false }, { ok: "oui" }, null]) {
+      t.db.table("ordres", () => ({ data: { resultat }, error: null }));
+      await expect(t.repo.findOutcome("a", "o")).rejects.toThrow("ordres");
+    }
+    t.db.table("ordres", () => ({ data: null, error: { message: "panne" } }));
+    await expect(t.repo.findOutcome("a", "o")).rejects.toBeInstanceOf(DbFailure);
+  });
+
+  it("une partie lue : son état réécrit en texte, sa version vérifiée", async () => {
+    const t = setup();
+    t.db.table("etats_joueur", () => ({ data: { etat: { n: 1 }, version: 2 }, error: null }));
+    expect(await t.repo.load("a")).toEqual({ state: '{"n":1}', version: 2 });
+    t.db.table("etats_joueur", () => ({ data: [], error: null }));
+    await expect(t.repo.load("a")).rejects.toThrow("etats_joueur");
+  });
+
+  it("une place prise dans la goutte : un nombre", async () => {
+    const t = setup();
+    t.db.answer("prendre_place", () => "12");
+    expect(await t.repo.nextSlot()).toBe(12);
+    expect(t.db.argsOf("prendre_place")).toEqual([{ p_saison: 7 }]);
+  });
+});
+
+describe("la saison", () => {
+  it("une ligne lue : ses entiers peuvent arriver en texte ; une ligne incomplète n'est rien", () => {
+    const start = "2027-01-01T00:00:00.000Z";
+    expect(readSeason({ id: "3", debut: start, graine: 27 })).toEqual({
+      id: 3,
+      start: Date.parse(start),
+      seed: 27,
+    });
+    expect(readSeason({ id: 3, debut: start, graine: "" })).toBeNull();
+    expect(readSeason({ id: true, debut: start, graine: 1 })).toBeNull();
+    expect(readSeason({ id: 3, graine: 1 })).toBeNull();
+    expect(readSeason("saison")).toBeNull();
+  });
+});
