@@ -1,0 +1,38 @@
+# ADR 0019 — Le contrôle du coût d'`advance` : des tours de boucle comptés
+
+Date : 2026-11-29 · État : proposée (tâche R-07 du plan `docs/plans/2026-11-29-mise-aux-regles.md`)
+
+## Contexte
+
+La règle B-22 du livre de règles (`docs/regles/backend.md`) dit que rattraper une longue absence
+coûte un prix borné. Son contrôle était « Machine, à construire » : rien ne le vérifiait. Le
+moteur faisait un tour complet de la boucle d'`advance` pour chaque cellule fille née : 27 jours
+d'absence avec la plus grosse file permise (1 000 000 de cellules) demandaient 116 801 tours.
+Après la fin de la saison, minuits et attaques de rivaux simulés restaient programmés : un an
+d'absence après le jour 27 coûtait 3 341 tours.
+
+## Décision
+
+1. Les naissances se rattrapent **par lots** : entre deux autres événements, toutes les
+   naissances échues en un seul tour, à coût constant. Le résultat est exactement celui d'avant
+   (même sauvegarde, mêmes autres événements, même nombre de naissances) ; un test le compare
+   sur des absences tirées au sort, figées avant le changement. L'événement `troopBorn` reçoit
+   un champ `count` ; son nom ne change pas (C-16).
+2. Après la fin de la saison, ni minuit ni attaque de rival simulé n'est plus programmé.
+3. **Le contrôle de B-22** est `packages/core/src/budget.test.ts`. Il compte les tours de la
+   boucle d'`advance` (la fonction `advanceTurn`), pas des millisecondes : un chronomètre
+   serait instable (C-12). Il échoue au-delà d'un **budget fixe de 500 tours** pour :
+   - 27 jours d'absence avec la plus grosse file de naissances que le schéma des ordres
+     permet, l'armée nourrie toute la saison (mesuré : 325 tours) ;
+   - un an d'absence à partir du jour 26 (mesuré : 17 tours).
+4. La phrase « Contrôle » de B-22 dans `docs/regles/backend.md` devient « Machine », et la
+   ligne B-22 sort de `controles_a_construire` dans `docs/regles/dette.json`.
+
+## Ce qu'on risque
+
+- **La famine reste comptée vague par vague.** Quand une file de naissances dépasse ce que
+  la cellule peut nourrir, une vague de famine passe chaque minute tant que des cellules
+  naissent : son coût grandit avec la durée de la file (au plus une vague par minute). Le
+  contrôle mesure une armée nourrie ; la famine en régime permanent demande une tâche à part.
+- Le budget de 500 tours vaut pour le contenu d'aujourd'hui. Un nouvel événement daté pendant
+  la saison peut le rapprocher ; le relever demandera un nouvel ADR.
