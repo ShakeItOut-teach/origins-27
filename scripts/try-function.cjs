@@ -81,7 +81,19 @@ async function main() {
     voter_chef: () => true,
     declarer_guerre: () => true,
     statistiques_alliances: () => (guardian ? { messages7j: 2 } : null),
-    lire_messages: () => (bench ? chat.map((text, index) => ({ id: index + 1, text })) : null),
+    // Les lignes telles que la vraie fonction SQL les construit : le serveur les vérifie.
+    lire_messages: () =>
+      bench
+        ? chat.map((text, index) => ({
+            id: index + 1,
+            slot: 0,
+            name: "Protomonas",
+            text,
+            at: Date.now(),
+            mine: true,
+            reported: false,
+          }))
+        : null,
     ecrire_message(a) {
       if (!bench) return "banc";
       if (chat.length >= 2) return "trop";

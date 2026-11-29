@@ -1,8 +1,5 @@
 {
   "ecarts": {
-    "B-04/taille": {
-      "supabase/functions/jeu/index.ts": 367
-    },
     "C-03/chemins": {
       "packages/bots/src/human.ts › act": 45,
       "packages/bots/src/human.ts › build": 8,
@@ -44,8 +41,7 @@
       "packages/core/src/player.ts › serializeState": 5,
       "packages/core/src/quests.ts › gain": 73,
       "packages/core/src/reports.ts › reportOf": 1,
-      "packages/server/src/war.ts › afterCommit": 3,
-      "supabase/functions/jeu/index.ts › (sans nom)": 38
+      "packages/server/src/war.ts › afterCommit": 3
     },
     "C-03/fichier": {
       "packages/bots/src/human.ts": 159,
@@ -60,8 +56,7 @@
       "packages/core/src/rivals.ts": 191,
       "packages/core/src/versus.ts": 70,
       "packages/data/src/balance.ts": 468,
-      "packages/data/src/schema.ts": 329,
-      "supabase/functions/jeu/index.ts": 87
+      "packages/data/src/schema.ts": 329
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › act": 15,
@@ -100,8 +95,7 @@
       "packages/core/src/rivals.ts › resolveIncoming": 4,
       "packages/core/src/versus.ts › resolveDuel": 130,
       "packages/server/src/chat.ts › createMemoryChat": 1,
-      "packages/server/src/memory.ts › createMemoryWar": 13,
-      "supabase/functions/jeu/index.ts › (sans nom)": 335
+      "packages/server/src/memory.ts › createMemoryWar": 13
     },
     "C-03/parametres": {
       "packages/client/src/cell/draw.ts › drawScene": 4,
