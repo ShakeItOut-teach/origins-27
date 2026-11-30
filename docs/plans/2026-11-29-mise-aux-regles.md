@@ -83,17 +83,29 @@ ADR 0020). Le texte et tout lien avec le joueur sont effacés. R-23 peut commenc
 
 **Les autres données d'une saison terminée : 30 jours après sa fin** (30/11/2026, ADR 0020).
 Espionnages, renforts, prises dans les gisements, votes, guerres et vitrines, comme les
-combats. R-12 peut commencer pour toutes ses tables.
+combats. R-12 peut commencer pour ces tables.
 
 **Les comptes de visiteurs sans partie : effacés après 30 jours** (30/11/2026, ADR 0020).
-Seuls les comptes anonymes sans partie ; un compte qui a une partie n'est jamais effacé. R-22
-n'attend plus que R-12.
+Seuls les comptes anonymes sans partie ; un compte qui a une partie n'est jamais effacé.
 
 **Vérifier en ligne avec une partie de test : oui, une seule** (30/11/2026, ADR 0020). Après
 une mise en ligne qui touche le client, le moteur ou le serveur, la partie de test est ouverte
 sur le site : l'état se lit, un ordre passe, les récoltes tiennent après rechargement.
 
-Plus aucune décision n'est attendue pour ce plan.
+**Encore ouvert — l'ancien compte de visiteur après une récupération par e-mail.** Quand un
+joueur relie sa partie à un e-mail, la partie passe sur son compte ; l'ancien compte de visiteur
+reste, vide, avec les planches du Muséum qu'il avait gagnées (`transferer` ne les déplace pas).
+Question : déplacer aussi ses planches, puis effacer l'ancien compte tout de suite ? Tant que
+ce n'est pas tranché, R-22 se limite à sa décision : un compte de visiteur qui n'a jamais eu
+ni partie ni planche, après 30 jours.
+
+**Encore ouvert — les avis et les compteurs d'usage.** Aucune durée n'est décidée pour `avis`
+(notes et textes des joueurs), `usage_ordres` et `usage_refus` (compteurs par jour). Bloque
+la fin de R-12.
+
+**Encore ouvert — ce qui reste avec la note d'un avis.** Le propriétaire garde « la note
+seule, anonyme ». L'avis porte aussi un jour, un palier et une langue : les garder avec la
+note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne garde que le chiffre.
 
 ## Lot 1 — Ce qui peut coûter une partie à un joueur (bloquants)
 
@@ -277,9 +289,11 @@ Plus aucune décision n'est attendue pour ce plan.
   `mig/20261127000001`:8-69). `ordres` seule atteindra des milliards de lignes.
 - **Terminé quand :** durées écrites dans `data` comme décidées ; livre le contrôle **B-13 « un
   test de purge pour chaque table qui grossit »**.
-- **Attend :** rien (D3 : `ordres` 7 jours, `presences` 400 jours ; `attaques`,
-  `espionnages`, `renforts`, `prises`, `votes_chef`, `guerres` et `vitrines` 30 jours après la
-  fin de leur saison — ADR 0018 et 0020)
+- **Attend :** rien pour les tables décidées (D3 : `ordres` 7 jours, `presences` 400 jours ;
+  `attaques`, `espionnages`, `renforts`, `prises`, `votes_chef`, `guerres` et `vitrines`
+  30 jours après la fin de leur saison — ADR 0018 et 0020) ; une décision du propriétaire pour
+  `avis`, `usage_ordres` et `usage_refus`, sans laquelle le contrôle B-13 ne peut pas être
+  livré en entier
 - **Écarts couverts :** serveur n° 3
 
 ## Lot 2 — Serveur et base : tenir la charge
@@ -416,9 +430,10 @@ Plus aucune décision n'est attendue pour ce plan.
 - **Fichiers :** `supabase/config.toml`, nouvelle migration (`transferer`, `purger()`)
 - **Constat :** comptes anonymes illimités et jamais effacés (`config.toml`:7-9) ; après
   `/reprendre`, le compte vide reste pour toujours (`fn`:118-137).
-- **Terminé quand :** limite par adresse ; `transferer` supprime l'ancien compte ; purge des
-  anonymes sans partie ; tests SQL.
-- **Attend :** R-12 (comptes anonymes sans partie : 30 jours, ADR 0020)
+- **Terminé quand :** limite par adresse ; purge, après 30 jours, des comptes de visiteurs qui
+  n'ont ni partie ni planche du Muséum (ADR 0020) ; tests SQL. L'ancien compte laissé par
+  `/reprendre` n'est pas touché tant que le propriétaire n'a pas tranché.
+- **Attend :** R-12 ; une décision du propriétaire pour l'ancien compte après `/reprendre`
 - **Écarts couverts :** serveur n° 15
 
 ### R-23 — Supprimer son compte efface aussi le texte de ses avis
@@ -429,8 +444,10 @@ Plus aucune décision n'est attendue pour ce plan.
 - **Fichiers :** nouvelle migration, `supabase/tests/acces.sql`
 - **Constat :** les avis restent après suppression, texte libre compris
   (`mig/20261125000001`:47, `acces.sql`:961-963).
-- **Terminé quand :** test : après suppression, aucun avis de ce joueur n'a de texte ni de lien.
-- **Attend :** rien (D5 : la note seule, anonyme — ADR 0020)
+- **Terminé quand :** test : après suppression, aucun avis de ce joueur n'a de texte ni de
+  lien, il ne reste que la note ; les textes d'avis de comptes déjà supprimés sont effacés.
+- **Attend :** rien (D5 : la note seule, anonyme — ADR 0020) ; garder aussi le jour, le palier
+  et la langue demanderait une décision du propriétaire
 - **Écarts couverts :** serveur n° 16
 
 ## Lot 3 — Moteur et données

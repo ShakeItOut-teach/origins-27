@@ -4,7 +4,7 @@ Date : 2026-11-30 · État : acceptée (réponses du propriétaire du 30/11/2026
 
 ## Contexte
 
-L'ADR 0018 laissait trois points ouverts, et une question de méthode s'est ajoutée : comment
+L'ADR 0018 laissait quatre points ouverts, et une question de méthode s'est ajoutée : comment
 vérifier une mise en ligne avec une vraie partie. Le propriétaire a répondu le 30/11/2026 à
 quatre questions, posées chacune avec deux choix. Cet ADR garde la question et sa réponse, mot
 pour mot.
@@ -39,12 +39,28 @@ pour mot.
 
 ## Conséquences
 
-- Les tâches R-12, R-22 et R-23 du plan n'attendent plus de décision (R-22 attend encore R-12).
-  Les textes d'avis de comptes déjà supprimés seront effacés par R-23.
+- R-23 n'attend plus de décision : elle ne garde que la note, et efface aussi les textes
+  d'avis de comptes déjà supprimés. R-12 peut commencer pour toutes les tables décidées. R-22
+  peut purger les comptes de visiteurs qui n'ont ni partie ni planche du Muséum.
 - Après chaque mise en ligne qui touche le client, le moteur ou le serveur, la partie de test
   est ouverte sur le site en ligne : l'état se lit, un ordre passe, le compte de récoltes tient
   après rechargement. Ce contrôle à la main ne remplace pas le joueur de test de la CI, qui
   reste « à construire » (`B-27`, tâche R-16).
 - Les messages de discussion (`messages_alliance`) ont déjà leur durée de conservation dans le
   code ; elle n'est pas changée ici.
+- Les signalements de messages s'effacent avec leur message, lui-même purgé après 7 jours
+  (migration `20261128000001`) : rien à décider pour eux.
 - Aucune règle de `docs/regles` ne change : cet ADR ne touche qu'au plan.
+
+## Ce qui reste à trancher
+
+Effacer des données de joueurs demande l'accord écrit du propriétaire : rien de ce qui suit
+n'est effacé tant qu'il ne l'a pas dit.
+
+- **L'ancien compte de visiteur après une récupération par e-mail.** La partie passe sur le
+  compte du joueur, mais `transferer` ne déplace pas ses planches du Muséum. Une purge des
+  « comptes sans partie » effacerait donc ces planches, alors que le Muséum n'est jamais
+  touché. Tant que ce n'est pas tranché, un compte qui a une planche n'est pas effacé.
+- **Les avis et les compteurs d'usage** (`avis`, `usage_ordres`, `usage_refus`) : aucune durée
+  n'est décidée.
+- **Ce qui reste avec la note d'un avis** : le jour, le palier et la langue, ou le chiffre seul.
