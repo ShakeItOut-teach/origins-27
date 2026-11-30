@@ -9,7 +9,7 @@ import "./theme/app.css";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
-import { createApi, takeSessionFromHash } from "./game/api";
+import { createApi, expectsSession, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
@@ -89,13 +89,13 @@ const trial = speed !== 1;
 // Un peu de place en bas de page : le rappel de l'essai ne cache rien.
 if (trial) document.body.classList.add("trial");
 
-// Retour d'un lien reçu par e-mail : la session arrive dans l'adresse de la page.
-if (SERVER !== null && window.location.hash !== "") {
-  if (takeSessionFromHash(window.location.hash, window.localStorage)) {
-    // La partie affichée doit être celle de ce compte : on attend le serveur.
-    window.localStorage.removeItem(SAVE_KEY);
-  }
-  window.history.replaceState(null, "", window.location.pathname);
+// Retour d'un lien reçu par e-mail : il n'ouvre la partie que si cet appareil l'a demandé
+// (règle F-06). Une session posée telle quelle dans l'adresse n'est jamais adoptée.
+const address = { search: window.location.search, hash: window.location.hash };
+const linkReturn = SERVER !== null && isLinkReturn(address);
+if (linkReturn && expectsSession(address, window.localStorage, Date.now())) {
+  // La partie affichée doit être celle du compte qui s'ouvre : on attend le serveur.
+  window.localStorage.removeItem(SAVE_KEY);
 }
 
 /**
@@ -120,6 +120,8 @@ const api =
         ...SERVER,
         fetch: (input, init) => window.fetch(input, init),
         storage: window.localStorage,
+        now: () => Date.now(),
+        ...(linkReturn ? { address } : {}),
         ...tabLinks(),
         visitInfo: () => ({
           lang: initialLang(window.localStorage, navigator.languages),
@@ -131,6 +133,14 @@ const api =
           source,
         }),
       });
+
+// L'adresse est nettoyée une fois le lien réglé ; après une panne, elle garde le code pour
+// réessayer.
+void api?.link.then((arrival) => {
+  if (linkReturn && arrival !== "failed") {
+    window.history.replaceState(null, "", window.location.pathname);
+  }
+});
 
 const store = createStore({
   clock: trial ? trialClock(window.localStorage, () => Date.now(), speed) : () => Date.now(),

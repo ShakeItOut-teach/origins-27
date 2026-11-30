@@ -40,6 +40,7 @@ function setup(reply: (call: Call) => [number, unknown], extra: { info?: boolean
     key: "k",
     fetch: fetchLike,
     storage,
+    now: () => 0,
     ...(extra.info === true
       ? {
           visitInfo: () => ({

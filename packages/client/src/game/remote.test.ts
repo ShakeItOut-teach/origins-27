@@ -2,7 +2,7 @@ import { MICRO, advance, applyOrder, createPlayer, summarizeAbsence } from "@o27
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createApi, takeSessionFromHash } from "./api";
+import { createApi } from "./api";
 import { createStore } from "./store";
 import type { Remote } from "./store";
 
@@ -197,7 +197,13 @@ describe("dialogue avec le serveur", () => {
       if (url.includes("/auth/v1/signup")) return [200, { access_token: "A", refresh_token: "R" }];
       return token === "A" ? [200, { state, absence }] : [401, {}];
     });
-    const api = createApi({ url: "https://serveur.test", key: "k", fetch: fetchLike, storage });
+    const api = createApi({
+      url: "https://serveur.test",
+      key: "k",
+      fetch: fetchLike,
+      storage,
+      now: () => START,
+    });
     expect((await api.fetchState()).state.seed).toBe(5);
     await api.fetchState();
     expect(calls.filter((call) => call.includes("signup")).length).toBe(1);
@@ -223,7 +229,13 @@ describe("dialogue avec le serveur", () => {
     };
     const shared = { ...state, crowd: { cards: [card, { slot: "x" }] } };
     const { fetchLike } = fakeFetch(() => [200, { state: shared, absence }]);
-    const api = createApi({ url: "https://serveur.test", key: "k", fetch: fetchLike, storage });
+    const api = createApi({
+      url: "https://serveur.test",
+      key: "k",
+      fetch: fetchLike,
+      storage,
+      now: () => START,
+    });
     expect((await api.fetchState()).state.crowd?.cards).toEqual([card]);
   });
 
@@ -236,7 +248,13 @@ describe("dialogue avec le serveur", () => {
       if (url.includes("signup")) return [200, { access_token: "autre", refresh_token: "X" }];
       return token === "neuf" ? [200, { state, absence }] : [401, {}];
     });
-    const api = createApi({ url: "https://serveur.test", key: "k", fetch: fetchLike, storage });
+    const api = createApi({
+      url: "https://serveur.test",
+      key: "k",
+      fetch: fetchLike,
+      storage,
+      now: () => START,
+    });
     await api.fetchState();
     expect(calls.some((call) => call.includes("signup"))).toBe(false);
     expect(storage.getItem("o27.session.v1")).toContain("R2");
@@ -247,7 +265,13 @@ describe("dialogue avec le serveur", () => {
     const { fetchLike, calls } = fakeFetch((url) =>
       url.includes("/auth/") ? [503, {}] : [401, {}],
     );
-    const api = createApi({ url: "https://serveur.test", key: "k", fetch: fetchLike, storage });
+    const api = createApi({
+      url: "https://serveur.test",
+      key: "k",
+      fetch: fetchLike,
+      storage,
+      now: () => START,
+    });
     await expect(api.fetchState()).rejects.toThrow();
     expect(calls.some((call) => call.includes("signup"))).toBe(false);
     expect(storage.getItem("o27.session.v1")).toContain('"refresh":"R"');
@@ -305,7 +329,13 @@ describe("retrouver sa partie par e-mail", () => {
       return Promise.resolve(new Response(JSON.stringify(body), { status }));
     }) as typeof fetch;
     const storage = memory({ "o27.session.v1": JSON.stringify({ access: "A", refresh: "R" }) });
-    const api = createApi({ url: "https://serveur.test", key: "k", fetch: fetchLike, storage });
+    const api = createApi({
+      url: "https://serveur.test",
+      key: "k",
+      fetch: fetchLike,
+      storage,
+      now: () => START,
+    });
     return { account: api.account, calls };
   }
 
@@ -315,7 +345,10 @@ describe("retrouver sa partie par e-mail", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]?.method).toBe("PUT");
     expect(calls[0]?.path).toBe("/auth/v1/user?redirect_to=https%3A%2F%2Fjeu.test");
-    expect(calls[0]?.body).toEqual({ email: "ada@exemple.test" });
+    expect(calls[0]?.body).toMatchObject({
+      email: "ada@exemple.test",
+      code_challenge_method: "s256",
+    });
   });
 
   it("si l'adresse a déjà une partie, envoie un lien pour l'ouvrir, sans créer de compte", async () => {
@@ -324,7 +357,8 @@ describe("retrouver sa partie par e-mail", () => {
     );
     expect(await account.linkEmail("ada@exemple.test", "https://jeu.test")).toBe("sent");
     expect(calls[1]?.path).toBe("/auth/v1/otp?redirect_to=https%3A%2F%2Fjeu.test");
-    expect(calls[1]?.body).toEqual({ email: "ada@exemple.test", create_user: false });
+    expect(calls[1]?.body).toMatchObject({ email: "ada@exemple.test", create_user: false });
+    expect(calls[1]?.body).toHaveProperty("code_challenge");
   });
 
   it.each([
@@ -342,16 +376,6 @@ describe("retrouver sa partie par e-mail", () => {
     const anonymous = accountApi(() => [200, { email: "", is_anonymous: true }]);
     expect(await anonymous.account.whoAmI()).toBeNull();
   });
-
-  it("range la session reçue dans l'adresse de la page au retour du lien", () => {
-    const storage = memory();
-    expect(takeSessionFromHash("#access_token=AA&refresh_token=RR&type=magiclink", storage)).toBe(
-      true,
-    );
-    expect(storage.getItem("o27.session.v1")).toBe('{"access":"AA","refresh":"RR"}');
-    expect(takeSessionFromHash("#error=access_denied", memory())).toBe(false);
-    expect(takeSessionFromHash("", memory())).toBe(false);
-  });
 });
 
 describe("la partie en cours suit le joueur qui se connecte à un compte", () => {
@@ -359,10 +383,11 @@ describe("la partie en cours suit le joueur qui se connecte à un compte", () =>
   const absence = summarizeAbsence(state, state, []);
 
   function setupLink(options: { transferStatus?: number; oldSessionDead?: boolean } = {}) {
+    // Le lien demandé ici vient d'ouvrir le compte : la session d'avant est gardée de côté.
     const storage = memory({
-      "o27.session.v1": JSON.stringify({ access: "anon", refresh: "Ranon" }),
+      "o27.session.v1": JSON.stringify({ access: "compte", refresh: "Rcompte" }),
+      "o27.session.precedente": JSON.stringify({ access: "anon", refresh: "Ranon" }),
     });
-    takeSessionFromHash("#access_token=compte&refresh_token=Rcompte", storage);
     const calls: { path: string; token: string | null; body: unknown }[] = [];
     const fetchLike = ((input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
@@ -380,7 +405,13 @@ describe("la partie en cours suit le joueur qui se connecte à un compte", () =>
       if (path.endsWith("/reprendre")) return reply(options.transferStatus ?? 200, { moved: true });
       return reply(200, { state, absence });
     }) as typeof fetch;
-    const api = createApi({ url: "https://serveur.test", key: "k", fetch: fetchLike, storage });
+    const api = createApi({
+      url: "https://serveur.test",
+      key: "k",
+      fetch: fetchLike,
+      storage,
+      now: () => START,
+    });
     return { api, calls, storage };
   }
 

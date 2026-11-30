@@ -6,6 +6,8 @@ import { deserializeState, readCrowd, withCrowd } from "@o27/core";
 import type { AbsenceSummary, PlayerState } from "@o27/core";
 import type { Order, VisitInfo } from "@o27/data";
 import { createCommunity } from "./community";
+import { askLink, openLink } from "./link";
+import type { LinkArrival, LinkChallenge, PageAddress } from "./link";
 import type { Community } from "./community";
 import { PREVIOUS_KEY, createSessionKeeper, isRecord, loadSession, readSession } from "./session";
 import type {
@@ -18,7 +20,8 @@ import type {
 } from "./session";
 import type { Remote } from "./store";
 
-export { takeSessionFromHash } from "./session";
+export { LINK_LIFETIME_MS, challengeOf, expectsSession, isLinkReturn } from "./link";
+export type { LinkArrival, PageAddress } from "./link";
 
 export interface ApiDeps {
   /** Adresse du projet, sans barre finale. */
@@ -33,6 +36,10 @@ export interface ApiDeps {
   readonly locks?: SessionLocks;
   /** Prévient quand un autre onglet change le stockage (une session neuve, par exemple). */
   readonly watch?: StorageWatch;
+  /** L'heure de l'appareil : un secret de lien a une durée de vie. */
+  readonly now: () => number;
+  /** L'adresse de la page au chargement : elle revient peut-être d'un lien reçu par e-mail. */
+  readonly address?: PageAddress;
 }
 
 /** Résultat d'une demande de lien : envoyé, adresse refusée, trop de demandes, ou panne. */
@@ -56,6 +63,8 @@ export interface Api extends Remote {
   readonly community: Community;
   /** La session perdue, pour que le joueur choisisse lui-même quoi faire. */
   readonly session: SessionStatus;
+  /** Ce qu'a donné le retour d'un lien par e-mail ; aucun appel ne part avant. */
+  readonly link: Promise<LinkArrival>;
 }
 
 function errorCode(payload: unknown): string {
@@ -65,9 +74,14 @@ function errorCode(payload: unknown): string {
 }
 
 /** Envoie un lien qui ouvre sur cet appareil la partie déjà liée à cette adresse. */
-async function sendOpenLink(post: Post, email: string, returnTo: string): Promise<LinkResult> {
+async function sendOpenLink(
+  post: Post,
+  email: string,
+  returnTo: string,
+  proof: LinkChallenge,
+): Promise<LinkResult> {
   const back = `redirect_to=${encodeURIComponent(returnTo)}`;
-  const open = await post(`/auth/v1/otp?${back}`, { email, create_user: false }, null);
+  const open = await post(`/auth/v1/otp?${back}`, { email, create_user: false, ...proof }, null);
   if (open.ok) return "sent";
   return open.status === 429 ? "tooMany" : "failed";
 }
@@ -116,8 +130,16 @@ async function bringPreviousGame({ storage, post, call, keeper }: Transfer): Pro
 /** Un appel au service des comptes, avec la session du joueur. */
 type AuthCall = (method: "GET" | "PUT", path: string, body: unknown) => Promise<Response>;
 
-/** Le compte du joueur : à quoi la partie est liée, et les liens par e-mail. */
-function createAccount(post: Post, authCall: AuthCall): Account {
+/**
+ * Le compte du joueur : à quoi la partie est liée, et les liens par e-mail. Chaque demande de
+ * lien porte l'empreinte du secret gardé sur cet appareil (`challenge`) : le lien ne
+ * s'ouvrira qu'ici.
+ */
+function createAccount(
+  post: Post,
+  authCall: AuthCall,
+  challenge: () => Promise<LinkChallenge>,
+): Account {
   return {
     async whoAmI() {
       const response = await authCall("GET", "/auth/v1/user", null);
@@ -128,7 +150,8 @@ function createAccount(post: Post, authCall: AuthCall): Account {
     },
     async linkEmail(email, returnTo) {
       const back = `redirect_to=${encodeURIComponent(returnTo)}`;
-      const attach = await authCall("PUT", `/auth/v1/user?${back}`, { email });
+      const proof = await challenge();
+      const attach = await authCall("PUT", `/auth/v1/user?${back}`, { email, ...proof });
       if (attach.ok) return "sent";
       if (attach.status === 429) return "tooMany";
       const code = errorCode(await attach.json().catch(() => null));
@@ -136,10 +159,17 @@ function createAccount(post: Post, authCall: AuthCall): Account {
       if (code !== "email_exists") return "failed";
 
       // Cette adresse a déjà une partie : on envoie un lien pour l'ouvrir ici.
-      return sendOpenLink(post, email, returnTo);
+      return sendOpenLink(post, email, returnTo, proof);
     },
-    recover: (email, returnTo) => sendOpenLink(post, email, returnTo),
+    recover: async (email, returnTo) => sendOpenLink(post, email, returnTo, await challenge()),
   };
+}
+
+/** Le retour d'un lien, au chargement de la page ; une panne est dite, jamais avalée. */
+function arrive(deps: ApiDeps, post: Post): Promise<LinkArrival> {
+  if (deps.address === undefined) return Promise.resolve("none");
+  const link = { storage: deps.storage, post, now: deps.now };
+  return openLink(link, deps.address).catch((): LinkArrival => "failed");
 }
 
 export function createApi(deps: ApiDeps): Api {
@@ -162,11 +192,15 @@ export function createApi(deps: ApiDeps): Api {
   const post = (path: string, body: unknown, token: string | null): Promise<Response> =>
     request("POST", path, body, token);
 
+  // Tant que le retour d'un lien n'est pas réglé, aucun appel ne part : la session va
+  // peut-être changer.
+  const link = arrive(deps, post);
   const keeper = createSessionKeeper({ ...deps, post });
   const renew = keeper.renew;
 
   /** Appelle la fonction du jeu ; si le jeton est périmé, le renouvelle et réessaie une fois. */
   const call = async (path: string, body: unknown): Promise<Response> => {
+    await link;
     const current = keeper.current() ?? (await renew());
     const first = await post(`/functions/v1/jeu/${path}`, body, current.access);
     if (first.status !== 401) return first;
@@ -183,6 +217,7 @@ export function createApi(deps: ApiDeps): Api {
   };
 
   const fetchState: Remote["fetchState"] = async () => {
+    await link;
     await bringPreviousGame({ storage: deps.storage, post, call, keeper });
     const response = await call(
       "etat",
@@ -211,6 +246,7 @@ export function createApi(deps: ApiDeps): Api {
     path: string,
     body: unknown,
   ): Promise<Response> => {
+    await link;
     const current = keeper.current() ?? (await renew());
     const first = await request(method, path, body, current.access);
     if (first.status !== 401 && first.status !== 403) return first;
@@ -218,10 +254,10 @@ export function createApi(deps: ApiDeps): Api {
     return request(method, path, body, renewed.access);
   };
 
-  const account = createAccount(post, authCall);
+  const account = createAccount(post, authCall, () => askLink(deps.storage, deps.now()));
 
   // Le compte n'existe plus : la prochaine visite en recevra un neuf.
   const community = createCommunity(call, keeper.forget);
 
-  return { fetchState, sendOrder, account, community, session: keeper.status };
+  return { fetchState, sendOrder, account, community, session: keeper.status, link };
 }

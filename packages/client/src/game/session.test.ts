@@ -108,6 +108,7 @@ function tab(
     key: "k",
     fetch: server.fetchLike,
     storage,
+    now: () => 0,
     ...extra,
   });
 }

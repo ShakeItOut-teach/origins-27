@@ -1,0 +1,362 @@
+import { createPlayer, summarizeAbsence } from "@o27/core";
+import { describe, expect, it } from "vitest";
+import { LINK_LIFETIME_MS, challengeOf, createApi, expectsSession } from "./api";
+
+/**
+ * Le lien de connexion par e-mail n'ouvre une session que sur l'appareil qui l'a demandé
+ * (règle F-06, décision D4). Le faux serveur ci-dessous suit le flux PKCE de Supabase Auth :
+ * il garde l'empreinte reçue avec la demande, rend un code au retour du lien, et n'échange ce
+ * code contre une session que si on lui montre le secret dont l'empreinte est la sienne.
+ */
+
+const START = 1_000_000;
+const state = createPlayer(5, START, START);
+const absence = summarizeAbsence(state, state, []);
+const ANON = JSON.stringify({ access: "anon", refresh: "Ranon" });
+
+function memory(initial: Record<string, string> = {}) {
+  const items = new Map(Object.entries(initial));
+  return {
+    items,
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      items.set(key, value);
+    },
+  };
+}
+
+interface Call {
+  readonly method: string;
+  readonly path: string;
+  readonly token: string | null;
+  readonly body: unknown;
+}
+
+/** Ce que calcule Supabase Auth pour vérifier un secret : SHA-256, puis base64url sans « = ». */
+async function serverDigest(verifier: string): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+  const text = String.fromCharCode(...new Uint8Array(hash));
+  return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+/** Un faux Supabase Auth, avec la fonction du jeu derrière. */
+function fakeAuth() {
+  const calls: Call[] = [];
+  /** Les codes rendus au retour d'un lien, avec l'empreinte reçue à la demande. */
+  const flows = new Map<string, string>();
+  let issued = 0;
+  let emailTaken = false;
+  let expired = false;
+
+  const reply = (status: number, payload: unknown) =>
+    Promise.resolve(new Response(JSON.stringify(payload), { status }));
+
+  /** Une demande de lien : le serveur garde l'empreinte et « envoie » un code. */
+  const remember = (body: unknown): string | null => {
+    if (!isObject(body) || typeof body.code_challenge !== "string") return null;
+    // Ce que Supabase Auth accepte (internal/api/pkce.go) : 43 à 128 caractères, sans « = ».
+    if (!/^[a-zA-Z._~0-9-]{43,128}$/.test(body.code_challenge)) return null;
+    if (body.code_challenge_method !== "s256") return null;
+    issued += 1;
+    const code = `CODE-${String(issued)}`;
+    flows.set(code, body.code_challenge);
+    return code;
+  };
+
+  const exchange = async (body: unknown) => {
+    if (!isObject(body) || typeof body.auth_code !== "string") return reply(400, {});
+    const challenge = flows.get(body.auth_code);
+    if (challenge === undefined) return reply(404, { error_code: "flow_state_not_found" });
+    if (expired) return reply(422, { error_code: "flow_state_expired" });
+    const verifier = typeof body.code_verifier === "string" ? body.code_verifier : "";
+    if ((await serverDigest(verifier)) !== challenge) {
+      return reply(400, { error_code: "bad_code_verifier" });
+    }
+    flows.delete(body.auth_code);
+    return reply(200, { access_token: "compte", refresh_token: "Rcompte" });
+  };
+
+  const fetchLike = ((input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    const path = url.replace("https://serveur.test", "");
+    const token = new Headers(init?.headers).get("Authorization")?.replace("Bearer ", "") ?? null;
+    const body: unknown = typeof init?.body === "string" ? JSON.parse(init.body) : null;
+    const method = init?.method ?? "GET";
+    calls.push({ method, path, token, body });
+    if (path.startsWith("/auth/v1/user") && method === "PUT") {
+      if (emailTaken) return reply(422, { error_code: "email_exists" });
+      return remember(body) === null ? reply(400, {}) : reply(200, {});
+    }
+    if (path.startsWith("/auth/v1/otp")) {
+      return remember(body) === null ? reply(400, {}) : reply(200, {});
+    }
+    if (path === "/auth/v1/token?grant_type=pkce") return exchange(body);
+    if (path.includes("grant_type=refresh_token")) {
+      return reply(200, { access_token: "anon2", refresh_token: "Ranon2" });
+    }
+    if (path.endsWith("/reprendre")) return reply(200, { moved: true });
+    return reply(200, { state, absence });
+  }) as typeof fetch;
+
+  return {
+    calls,
+    fetchLike,
+    /** Le dernier code envoyé par e-mail, tel qu'il reviendra dans l'adresse de la page. */
+    lastCode: () => `CODE-${String(issued)}`,
+    /** Un code demandé par un autre appareil, celui d'un attaquant par exemple. */
+    foreignCode: async () =>
+      remember({
+        code_challenge: await serverDigest("x".repeat(43)),
+        code_challenge_method: "s256",
+      }) ?? "",
+    takeEmail: () => {
+      emailTaken = true;
+    },
+    expire: () => {
+      expired = true;
+    },
+    exchanges: () => calls.filter((call) => call.path.includes("grant_type=pkce")),
+    transfers: () => calls.filter((call) => call.path.endsWith("/reprendre")),
+    linkRequests: () =>
+      calls.filter((call) => call.path.startsWith("/auth/v1/otp") || call.method === "PUT"),
+  };
+}
+
+/** Une page du jeu ouverte sur l'appareil, à telle heure, à telle adresse. */
+function openPage(
+  server: ReturnType<typeof fakeAuth>,
+  storage: ReturnType<typeof memory>,
+  options: { now?: number; search?: string; hash?: string } = {},
+) {
+  return createApi({
+    url: "https://serveur.test",
+    key: "k",
+    fetch: server.fetchLike,
+    storage,
+    now: () => options.now ?? START,
+    address: { search: options.search ?? "", hash: options.hash ?? "" },
+  });
+}
+
+describe("un lien qui n'a pas été demandé sur cet appareil", () => {
+  it("un code venu d'ailleurs : rien n'est adopté, la partie ne part pas", async () => {
+    const server = fakeAuth();
+    const storage = memory({ "o27.session.v1": ANON });
+    const code = await server.foreignCode();
+    const api = openPage(server, storage, { search: `?code=${code}` });
+
+    expect(await api.link).toBe("notHere");
+    await api.fetchState();
+    expect(storage.getItem("o27.session.v1")).toBe(ANON);
+    expect(storage.getItem("o27.session.precedente")).toBeNull();
+    expect(server.exchanges()).toEqual([]);
+    expect(server.transfers()).toEqual([]);
+  });
+
+  it("une session posée dans l'adresse (#access_token=) n'est jamais adoptée", async () => {
+    const server = fakeAuth();
+    const storage = memory({ "o27.session.v1": ANON });
+    const api = openPage(server, storage, { hash: "#access_token=pirate&refresh_token=Rpirate" });
+
+    expect(await api.link).toBe("notHere");
+    await api.fetchState();
+    expect(storage.getItem("o27.session.v1")).toBe(ANON);
+    expect(storage.getItem("o27.session.precedente")).toBeNull();
+    expect(server.calls.some((call) => call.token === "pirate")).toBe(false);
+    expect(server.transfers()).toEqual([]);
+  });
+
+  it("même quand cet appareil attend un lien, une session forgée dans l'adresse est ignorée", async () => {
+    const server = fakeAuth();
+    const storage = memory({ "o27.session.v1": ANON });
+    expect(
+      await openPage(server, storage).account.recover("ada@exemple.test", "https://jeu.test"),
+    ).toBe("sent");
+
+    const api = openPage(server, storage, { hash: "#access_token=pirate&refresh_token=Rpirate" });
+    expect(await api.link).toBe("notHere");
+    await api.fetchState();
+    expect(storage.getItem("o27.session.v1")).toBe(ANON);
+    expect(storage.getItem("o27.session.precedente")).toBeNull();
+    expect(server.transfers()).toEqual([]);
+
+    // La vraie demande, elle, reste valable.
+    const back = openPage(server, storage, { search: `?code=${server.lastCode()}` });
+    expect(await back.link).toBe("opened");
+  });
+
+  it("un code venu d'ailleurs, même quand cet appareil attend un lien : refusé par le serveur", async () => {
+    const server = fakeAuth();
+    const storage = memory({ "o27.session.v1": ANON });
+    await openPage(server, storage).account.recover("ada@exemple.test", "https://jeu.test");
+    const code = await server.foreignCode();
+
+    const api = openPage(server, storage, { search: `?code=${code}` });
+    expect(await api.link).toBe("notHere");
+    await api.fetchState();
+    expect(storage.getItem("o27.session.v1")).toBe(ANON);
+    expect(server.transfers()).toEqual([]);
+  });
+
+  it("le retour d'une erreur de Supabase dit seulement que le lien n'a pas servi", async () => {
+    const server = fakeAuth();
+    const storage = memory({ "o27.session.v1": ANON });
+    const expired = "?error=access_denied&error_code=otp_expired&error_description=x";
+    expect(await openPage(server, storage, { search: expired }).link).toBe("expired");
+    const denied = "#error=access_denied&error_code=flow_state_not_found";
+    expect(await openPage(server, storage, { hash: denied }).link).toBe("notHere");
+    expect(await openPage(server, storage).link).toBe("none");
+    expect(storage.getItem("o27.session.v1")).toBe(ANON);
+  });
+});
+
+describe("le lien demandé par cet appareil", () => {
+  it("ouvre la session du compte et y amène la partie d'avant", async () => {
+    const server = fakeAuth();
+    const storage = memory({ "o27.session.v1": ANON });
+    await openPage(server, storage).account.recover("ada@exemple.test", "https://jeu.test");
+
+    const api = openPage(server, storage, { search: `?code=${server.lastCode()}` });
+    expect(await api.link).toBe("opened");
+    expect(storage.getItem("o27.session.v1")).toBe('{"access":"compte","refresh":"Rcompte"}');
+    await api.fetchState();
+    const transfer = server.transfers()[0];
+    expect(transfer?.token).toBe("compte");
+    expect(transfer?.body).toEqual({ ancien: "anon2" });
+    expect(storage.getItem("o27.session.precedente")).toBe("");
+  });
+
+  it("le secret ne sert qu'une fois : le même lien rouvert n'est plus échangé", async () => {
+    const server = fakeAuth();
+    const storage = memory({ "o27.session.v1": ANON });
+    await openPage(server, storage).account.recover("ada@exemple.test", "https://jeu.test");
+    const code = server.lastCode();
+    expect(await openPage(server, storage, { search: `?code=${code}` }).link).toBe("opened");
+
+    expect(await openPage(server, storage, { search: `?code=${code}` }).link).toBe("notHere");
+    expect(server.exchanges()).toHaveLength(1);
+  });
+
+  it("le secret a une durée de vie : passé ce délai, rien n'est envoyé", async () => {
+    const server = fakeAuth();
+    const storage = memory({ "o27.session.v1": ANON });
+    await openPage(server, storage).account.recover("ada@exemple.test", "https://jeu.test");
+
+    const late = START + LINK_LIFETIME_MS + 1;
+    const api = openPage(server, storage, { now: late, search: `?code=${server.lastCode()}` });
+    expect(await api.link).toBe("expired");
+    expect(server.exchanges()).toEqual([]);
+    expect(storage.getItem("o27.session.v1")).toBe(ANON);
+  });
+
+  it("un code périmé côté serveur : « expiré », rien n'est adopté", async () => {
+    const server = fakeAuth();
+    const storage = memory({ "o27.session.v1": ANON });
+    await openPage(server, storage).account.recover("ada@exemple.test", "https://jeu.test");
+    server.expire();
+
+    const api = openPage(server, storage, { search: `?code=${server.lastCode()}` });
+    expect(await api.link).toBe("expired");
+    expect(storage.getItem("o27.session.v1")).toBe(ANON);
+  });
+
+  it("une panne du serveur pendant l'échange : « échec », rien n'est adopté, on peut réessayer", async () => {
+    const server = fakeAuth();
+    const storage = memory({ "o27.session.v1": ANON });
+    await openPage(server, storage).account.recover("ada@exemple.test", "https://jeu.test");
+    const broken = ((input: RequestInfo | URL, init?: RequestInit) =>
+      typeof input === "string" && input.includes("grant_type=pkce")
+        ? Promise.resolve(new Response("{}", { status: 503 }))
+        : server.fetchLike(input, init)) as typeof fetch;
+    const code = server.lastCode();
+    const api = createApi({
+      url: "https://serveur.test",
+      key: "k",
+      fetch: broken,
+      storage,
+      now: () => START,
+      address: { search: `?code=${code}`, hash: "" },
+    });
+    expect(await api.link).toBe("failed");
+    expect(storage.getItem("o27.session.v1")).toBe(ANON);
+    expect(await openPage(server, storage, { search: `?code=${code}` }).link).toBe("opened");
+  });
+});
+
+describe("les deux demandes de lien passent par le flux protégé", () => {
+  it("lier son e-mail, retrouver sa partie, ouvrir une partie déjà liée : tous ouvrent ici", async () => {
+    const server = fakeAuth();
+    const ask = [
+      (api: ReturnType<typeof openPage>) =>
+        api.account.linkEmail("ada@exemple.test", "https://jeu.test"),
+      (api: ReturnType<typeof openPage>) =>
+        api.account.recover("ada@exemple.test", "https://jeu.test"),
+      (api: ReturnType<typeof openPage>) => {
+        server.takeEmail();
+        return api.account.linkEmail("ada@exemple.test", "https://jeu.test");
+      },
+    ];
+    for (const request of ask) {
+      const storage = memory({ "o27.session.v1": ANON });
+      expect(await request(openPage(server, storage))).toBe("sent");
+      const back = openPage(server, storage, { search: `?code=${server.lastCode()}` });
+      expect(await back.link).toBe("opened");
+    }
+    const requests = server
+      .linkRequests()
+      .filter((call) => call.method === "PUT" || call.path.startsWith("/auth/v1/otp"));
+    expect(requests.map((call) => call.path.replace(/\?.*$/, ""))).toEqual([
+      "/auth/v1/user",
+      "/auth/v1/otp",
+      "/auth/v1/user",
+      "/auth/v1/otp",
+    ]);
+    for (const call of requests.filter((each) => each.path.startsWith("/auth/v1/otp"))) {
+      expect(call.body).toMatchObject({ create_user: false, code_challenge_method: "s256" });
+    }
+  });
+
+  it("sans pouvoir garder son secret, l'appareil n'envoie aucune demande", async () => {
+    const server = fakeAuth();
+    const storage = {
+      getItem: () => ANON,
+      setItem: (key: string) => {
+        if (key === "o27.lien.v1") throw new Error("stockage plein");
+      },
+    };
+    const api = createApi({
+      url: "https://serveur.test",
+      key: "k",
+      fetch: server.fetchLike,
+      storage,
+      now: () => START,
+    });
+    await expect(api.account.recover("ada@exemple.test", "https://jeu.test")).rejects.toThrow();
+    expect(server.linkRequests()).toEqual([]);
+  });
+});
+
+describe("le secret et son empreinte", () => {
+  it("l'empreinte est le SHA-256 du secret, en base64url sans remplissage (RFC 7636, annexe B)", async () => {
+    expect(await challengeOf("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk")).toBe(
+      "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+    );
+  });
+
+  it("la page n'attend une session que si elle revient d'un lien demandé ici, encore valable", async () => {
+    const server = fakeAuth();
+    const storage = memory({ "o27.session.v1": ANON });
+    const address = { search: "?code=CODE-1", hash: "" };
+    expect(expectsSession(address, storage, START)).toBe(false);
+    await openPage(server, storage).account.recover("ada@exemple.test", "https://jeu.test");
+    expect(expectsSession(address, storage, START)).toBe(true);
+    expect(expectsSession({ search: "", hash: "" }, storage, START)).toBe(false);
+    expect(expectsSession(address, storage, START + LINK_LIFETIME_MS + 1)).toBe(false);
+    storage.setItem("o27.lien.v1", "{abîmé");
+    expect(expectsSession(address, storage, START)).toBe(false);
+  });
+});

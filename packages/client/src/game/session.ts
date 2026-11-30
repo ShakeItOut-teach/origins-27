@@ -38,23 +38,6 @@ export function loadSession(storage: SessionStorage, key: string): Session | nul
   }
 }
 
-/**
- * Au retour d'un lien reçu par e-mail, l'adresse de la page contient la session du joueur.
- * On la range sur l'appareil. Renvoie vrai si une session a été trouvée.
- */
-export function takeSessionFromHash(hash: string, storage: SessionStorage): boolean {
-  const params = new URLSearchParams(hash.replace(/^#/, ""));
-  const access = params.get("access_token");
-  const refresh = params.get("refresh_token");
-  if (access === null || refresh === null || access === "" || refresh === "") return false;
-  // On garde la session d'avant : le serveur s'en servira pour amener la partie en cours
-  // sur le compte, si celui-ci n'en a pas encore.
-  const before = storage.getItem(SESSION_KEY);
-  if (before !== null && before !== "") storage.setItem(PREVIOUS_KEY, before);
-  storage.setItem(SESSION_KEY, JSON.stringify({ access, refresh } satisfies Session));
-  return true;
-}
-
 /** Un verrou partagé par les onglets de l'appareil (`navigator.locks`) : un seul à la fois. */
 export interface SessionLocks {
   readonly request: <T>(name: string, run: () => Promise<T>) => Promise<T>;
