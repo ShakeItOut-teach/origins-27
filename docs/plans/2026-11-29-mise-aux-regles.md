@@ -30,7 +30,7 @@ données n° 1, 2, 3, 4, 7, 27, 32.
 **Le compteur.**
 
 - Écarts à corriger : 168 — 14 bloquants, 81 majeurs, 73 mineurs (plus les 8 déjà résolus).
-- Tâches : 138 — lot 1 : 12 ; lot 2 : 12 ; lot 3 : 11 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 9 ;
+- Tâches : 139 — lot 1 : 12 ; lot 2 : 12 ; lot 3 : 12 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 9 ;
   lot 7 : 29.
 - Les 25 contrôles « à construire » de `docs/regles/dette.json` sont tous rattachés à une
   tâche (cité dans « Terminé quand »). Il en reste 23 : R-10 a livré celui de B-08, R-11 celui de B-14.
@@ -104,7 +104,8 @@ ce que le joueur voit), `tests-qualite` (contrôles et tests seuls). Le gardien 
 ## Décisions du propriétaire
 
 Le propriétaire a répondu le 29/11/2026 (ADR 0018), puis le 30/11/2026 aux points restés
-ouverts (ADR 0020).
+ouverts (ADR 0020), et de nouveau le 30/11/2026 à cinq questions (ADR 0023, qui garde chaque
+question et sa réponse mot pour mot).
 
 **D1 — Le hasard dans les chasses : non.** Une chasse (proie, prédateur, Léviathan,
 apprivoisement) se décide par la force et les choix du joueur, comme un combat. La règle `B-25`
@@ -150,38 +151,47 @@ sur cet appareil-là : la partie s'ouvre ; (4) ce lien ouvert dans un autre navi
 fiche dit « Ce lien n’a pas été demandé ici ». Non vérifié non plus : les modèles d'e-mail du
 projet en ligne (un modèle personnalisé casserait le flux).
 
-**Encore ouvert — les mondes.** Le propriétaire a décidé qu'un monde a 500 places et que,
-plein, il en ouvre un deuxième (D2). Pour livrer R-11, le reste a été tranché au plus simple,
-comme proposition technique (ADR 0022) : deux mondes d'une saison ne se voient pas et ne se
-touchent pas. Huit points lui reviennent : la façon de répartir les joueurs ; ce que deux
-mondes voient l'un de l'autre ; des alliances communes ou non ; des guerres entre mondes ou
-non ; un classement de toute la saison en plus de celui du monde ; dire ou non, au Muséum, de
-quel monde venait l'espèce ; changer de monde pour rejoindre un ami ; redonner la place d'un
-compte supprimé. Rien de cela ne se voit tant qu'un seul monde est ouvert.
+**Deux mondes ne communiquent jamais** (30/11/2026, ADR 0023). Réponse du propriétaire :
+« Pour l'instant deux mondes ne peuvent et ne pourront jamais communiquer. » Deux mondes d'une
+saison ne voient rien l'un de l'autre, n'ont pas d'alliances communes et ne se font pas la
+guerre : c'est ce que R-11 applique déjà.
 
-**Encore ouvert — après le jour 27.** Depuis R-07, une fois la saison close (le minuit qui
-termine le jour 27), le moteur ne programme plus de passage de minuit ni d'attaque de rival
-simulé : plus de nouvelles quêtes du jour, plus de récompense de ligue. Le dernier concours
-est jugé au minuit de clôture, comme avant. La production, les chantiers, les naissances et
-les expéditions continuent. C'est un changement de règle du
-jeu (ADR 0019) que le propriétaire n'a pas encore confirmé. La saison est la même pour tous
-les joueurs : celle en cours finit le 20/12/2026, et rien ne change à l'écran avant. S'il
-refuse, il faudra borner autrement le coût d'une absence après la saison (B-22).
+**Encore ouvert — les mondes.** Sa réponse ne nomme pas cinq des huit points de l'ADR 0022 :
+la façon de répartir les joueurs ; un classement de toute la saison en plus de celui du
+monde ; dire ou non, au Muséum, de quel monde venait l'espèce ; changer de monde pour
+rejoindre un ami ; redonner la place d'un compte supprimé. Rien de cela ne se voit tant
+qu'un seul monde est ouvert.
+
+**Le serveur ferme le jour 28, et un podium s'affiche** (30/11/2026, ADR 0023). Réponse du
+propriétaire : « Fermeture du server le jour 28. Podium des meilleurs joueurs, alliances, apex
+et choix réalisés. » Ce que le jeu fait depuis R-07 n'est pas encore cela : après la clôture du
+jour 27, il n'y a plus de quêtes du jour, de récompense de ligue ni d'attaque de rival
+simulé, mais la production, les chantiers, les naissances et les expéditions continuent, les
+ordres sont acceptés, et aucun podium n'existe. C'est la tâche R-139. La saison est la même
+pour tous les joueurs : celle en cours finit le 20/12/2026.
+
+**Encore ouvert — la fermeture et le podium.** Sa réponse ne dit pas : ce qu'un joueur peut
+encore faire une fois le serveur fermé ; si le podium est celui de son monde ou de toute la
+saison ; ce que montre « choix réalisés » ; quand commence la saison suivante. R-139 attend
+ces précisions.
 
 **Encore ouvert — l'ancien compte de visiteur après une récupération par e-mail.** Quand un
 joueur relie sa partie à un e-mail, la partie passe sur son compte ; l'ancien compte de visiteur
 reste, vide, avec les planches du Muséum qu'il avait gagnées (`transferer` ne les déplace pas).
-Question : déplacer aussi ses planches, puis effacer l'ancien compte tout de suite ? Tant que
-ce n'est pas tranché, R-22 se limite à sa décision : un compte de visiteur qui n'a jamais eu
-ni partie ni planche, après 30 jours.
+Question : déplacer aussi ses planches, puis effacer l'ancien compte tout de suite ? Posée le
+30/11/2026, elle a reçu pour réponse : « je ne comprends pas trop cela. » (ADR 0023) : rien
+n'est décidé, elle lui est reposée plus simplement. Tant que ce n'est pas tranché, R-22 se
+limite à sa décision : un compte de visiteur qui n'a jamais eu ni partie ni planche, après
+30 jours.
 
-**Encore ouvert — les avis et les compteurs d'usage.** Aucune durée n'est décidée pour `avis`
-(notes et textes des joueurs), `usage_ordres` et `usage_refus` (compteurs par jour). Bloque
-la fin de R-12.
+**Les avis sont gardés tant que le compte existe ; les compteurs d'usage, 400 jours**
+(30/11/2026, ADR 0023). `avis` n'est pas purgée tant que le compte existe ; `usage_ordres` et
+`usage_refus` (compteurs par jour, sans joueur) sont effacés après 400 jours. R-12 peut être
+livrée en entier.
 
-**Encore ouvert — ce qui reste avec la note d'un avis.** Le propriétaire garde « la note
-seule, anonyme ». L'avis porte aussi un jour, un palier et une langue : les garder avec la
-note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne garde que le chiffre.
+**Avec la note d'un avis, on garde le jour, le palier et la langue** (30/11/2026, ADR 0023).
+Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ? » Réponse :
+« on peut garder ». Le texte et tout lien avec le joueur sont toujours effacés (D5).
 
 ## Lot 1 — Ce qui peut coûter une partie à un joueur (bloquants)
 
@@ -411,11 +421,10 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
   `mig/20261127000001`:8-69). `ordres` seule atteindra des milliards de lignes.
 - **Terminé quand :** durées écrites dans `data` comme décidées ; livre le contrôle **B-13 « un
   test de purge pour chaque table qui grossit »**.
-- **Attend :** rien pour les tables décidées (D3 : `ordres` 7 jours, `presences` 400 jours ;
-  `attaques`, `espionnages`, `renforts`, `prises`, `votes_chef`, `guerres` et `vitrines`
-  30 jours après la fin de leur saison — ADR 0018 et 0020) ; une décision du propriétaire pour
-  `avis`, `usage_ordres` et `usage_refus`, sans laquelle le contrôle B-13 ne peut pas être
-  livré en entier
+- **Attend :** rien. Durées décidées : `ordres` 7 jours, `presences` 400 jours ; `attaques`,
+  `espionnages`, `renforts`, `prises`, `votes_chef`, `guerres` et `vitrines` 30 jours après la
+  fin de leur saison (ADR 0018 et 0020) ; `usage_ordres` et `usage_refus` 400 jours ; `avis`
+  n'est pas purgée tant que le compte existe (ADR 0023)
 - **Écarts couverts :** serveur n° 3
 
 ## Lot 2 — Serveur et base : tenir la charge
@@ -575,9 +584,10 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
 - **Constat :** les avis restent après suppression, texte libre compris
   (`mig/20261125000001`:47, `acces.sql`:961-963).
 - **Terminé quand :** test : après suppression, aucun avis de ce joueur n'a de texte ni de
-  lien, il ne reste que la note ; les textes d'avis de comptes déjà supprimés sont effacés.
-- **Attend :** rien (D5 : la note seule, anonyme — ADR 0020) ; garder aussi le jour, le palier
-  et la langue demanderait une décision du propriétaire
+  lien ; il reste la note, le jour (`jour` et `jour_saison`), le palier et la langue ; les
+  textes d'avis de comptes déjà supprimés sont effacés.
+- **Attend :** rien (D5 : le texte et le lien sont effacés — ADR 0020 ; la note, le jour, le
+  palier et la langue restent — ADR 0023)
 - **Écarts couverts :** serveur n° 16
 
 ### R-138 — Retirer les chemins gardés pour le serveur d'avant les mondes
@@ -750,6 +760,25 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
   hors liste blanche.
 - **Attend :** rien
 - **Écarts couverts :** données n° 11
+
+### R-139 — La saison se ferme le jour 28 et montre son podium
+
+- **Règles :** B-22 (ADR 0019, point 2) ; décision du propriétaire du 30/11/2026 (ADR 0023)
+- **Gravité :** majeur
+- **Rôle :** `equilibrage` et `memoire-ancien-jeu` pour la spécification, puis backend-senior
+  et interface-senior
+- **Fichiers :** une spécification dans `docs/specs/` d'abord ; elle dira les fichiers du
+  moteur, du serveur et de l'écran
+- **Constat :** le propriétaire veut : « Fermeture du server le jour 28. Podium des meilleurs
+  joueurs, alliances, apex et choix réalisés. » Aujourd'hui, après la clôture du jour 27, la
+  production, les chantiers, les naissances et les expéditions continuent, les ordres sont
+  acceptés, et aucun podium n'existe.
+- **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
+  venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
+  et du serveur ; captures téléphone et ordinateur.
+- **Attend :** les précisions du propriétaire (voir « Encore ouvert — la fermeture et le
+  podium »). À livrer avant la fin de la saison en cours, le 20/12/2026.
+- **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse
 
@@ -1662,6 +1691,7 @@ B-29 R-15, B-30 R-29, B-31 R-24, F-08 R-69, F-11 R-47, F-12 R-45, F-13 R-09, F-1
 F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière : ADR dans la
 même PR. Cinq tâches de plus (R-133 à R-137) sont nées des relectures du gardien, le jour
 même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la relecture de R-11.
+R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023).
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
 

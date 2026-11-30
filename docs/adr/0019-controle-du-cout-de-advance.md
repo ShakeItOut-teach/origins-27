@@ -2,7 +2,8 @@
 
 Date : 2026-11-29 · État : acceptée, appliquée par la tâche R-07 du plan
 `docs/plans/2026-11-29-mise-aux-regles.md`. Son point 2 change une règle du jeu : il est en
-ligne depuis le 30/11/2026 mais attend encore la confirmation du propriétaire.
+ligne depuis le 30/11/2026. Le propriétaire a répondu le même jour qu'il veut davantage : le
+serveur ferme le jour 28 et un podium s'affiche (ADR 0023, tâche R-139).
 
 ## Contexte
 
