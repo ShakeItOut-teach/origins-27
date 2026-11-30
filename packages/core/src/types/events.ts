@@ -70,14 +70,14 @@ export type GameEvent =
       readonly cancelled: boolean;
     }
   /**
-   * Des cellules filles sont nées d'un coup, la dernière à `at`. Les résultats d'ordres déjà
-   * enregistrés avant les naissances par lots n'ont pas `count` : une naissance chacun.
+   * Des cellules filles sont nées, la dernière à `at` : `count` d'un coup. Les résultats
+   * d'ordres enregistrés avant les naissances par lots n'ont pas `count` : une naissance.
    */
   | {
       readonly type: "troopBorn";
       readonly at: number;
       readonly troop: TroopId;
-      readonly count: number;
+      readonly count?: number;
     }
   | {
       readonly type: "huntSent";

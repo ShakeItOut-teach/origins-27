@@ -64,7 +64,7 @@ describe("B-22 : le temps avance d'un bond, à coût borné", () => {
     // Toute la saison, une cellule fille est née à chaque intervalle, et aucune n'a eu faim.
     const caught = advance(state, now);
     const born = caught.events.reduce(
-      (sum, event) => sum + (event.type === "troopBorn" ? event.count : 0),
+      (sum, event) => sum + (event.type === "troopBorn" ? (event.count ?? 1) : 0),
       0,
     );
     expect(born).toBe(Math.floor((SEASON_DAYS * DAY_MS) / trainMs(state, "hunter")));

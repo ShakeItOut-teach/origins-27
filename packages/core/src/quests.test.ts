@@ -20,6 +20,7 @@ import {
   partyOf,
 } from "./index";
 import type { DailyQuests, OrderErrorCode, PlayerState, Quest } from "./index";
+import { trackQuests } from "./quests";
 
 const T0 = 1_800_000_000_000;
 const WORLD = { worldSeed: 27, slot: 4 };
@@ -258,6 +259,15 @@ describe("progression des quêtes", () => {
     expect(quest(home, 3).progress).toBe(1);
     // La proie proche n'est pas la proie lointaine du défi.
     expect(quest(home, 4).progress).toBe(0);
+  });
+
+  it("une naissance compte pour une, un lot pour toutes ses cellules", () => {
+    const start = withQuests(atTier4(), ["trainCells", 10]);
+    const at = start.now;
+    const old = trackQuests(start, [{ type: "troopBorn", at, troop: "hunter" }]);
+    expect(quest(old).progress).toBe(1);
+    const batch = trackQuests(start, [{ type: "troopBorn", at, troop: "hunter", count: 4 }]);
+    expect(quest(batch).progress).toBe(4);
   });
 
   it("choisir une mutation compte", () => {

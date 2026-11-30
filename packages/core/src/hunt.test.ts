@@ -185,7 +185,7 @@ describe("la Pouponnière", () => {
     expect(done.state.troops.swift).toBe(3);
     expect(done.state.training).toBeNull();
     const births = done.events.flatMap((event) =>
-      event.type === "troopBorn" ? [event.count] : [],
+      event.type === "troopBorn" ? [event.count ?? 1] : [],
     );
     expect(births.reduce((sum, count) => sum + count, 0)).toBe(3);
   });
