@@ -1,6 +1,6 @@
 /** Ce que la cellule produit et ce que ses cellules filles mangent ; les naissances et la famine. */
 import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
-import { crisisRate } from "./crisis";
+import { crisisPercent, crisisRate } from "./crisis";
 import { partySize, trainMs, upkeepRate, upkeepSeries } from "./hunt";
 import type { UpkeepSeries } from "./hunt";
 import { capacity, productionRate } from "./stats";
@@ -191,6 +191,23 @@ function fedBirths(nursery: Nursery, limit: number): number {
   return limit;
 }
 
+/**
+ * Combien de naissances, sur `limit`, laissent la production telle qu'elle est. Pendant la
+ * crise, elle suit le rang du joueur, donc sa puissance : chaque cellule née la fait monter.
+ * La puissance ne fait que croître avec les cellules, et l'effet de la crise ne fait que
+ * baisser quand le rang monte : la production reste la même sur les premières naissances,
+ * puis change pour de bon. On s'arrête à la dernière tranche produite au même rythme.
+ */
+function steadyCrisis(current: PlayerState, training: Training, limit: number): number {
+  const percentAfter = (born: number): number =>
+    crisisPercent({
+      ...current,
+      troops: { ...current.troops, [training.troop]: current.troops[training.troop] + born },
+    });
+  const percent = percentAfter(0);
+  return firstWhere(1, limit, (born) => percentAfter(born) !== percent);
+}
+
 /** Combien de naissances tombent dans les bornes : la première, puis les suivantes. */
 function birthsDue(training: Training, interval: number, limits: BirthLimits): number {
   const until = Math.floor((limits.until - training.nextAt) / interval) + 1;
@@ -209,7 +226,7 @@ export function bornBatch(current: PlayerState, limits: BirthLimits): Step {
   if (training === null) return { state: current, events: [] };
   const interval = trainMs(produce(current, training.nextAt), training.troop);
   const rate = made(current, "sugar");
-  const limit = birthsDue(training, interval, limits);
+  const limit = steadyCrisis(current, training, birthsDue(training, interval, limits));
   const upkeep = upkeepSeries(current, training.troop);
   const hungry = firstWhere(0, limit, (born) => upkeep(born, 1) > rate);
   const cap = capacity(current, "sugar");
