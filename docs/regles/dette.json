@@ -176,6 +176,10 @@
       "controle": "taille de l'état après une saison simulée"
     },
     {
+      "regle": "B-22",
+      "controle": "27 jours d'absence et une armée maximale dans un budget fixe"
+    },
+    {
       "regle": "B-25",
       "controle": "même combat, trois graines, même issue"
     },

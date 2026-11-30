@@ -30,7 +30,7 @@ données n° 1, 2, 3, 4, 7, 27, 32.
 **Le compteur.**
 
 - Écarts à corriger : 168 — 14 bloquants, 81 majeurs, 73 mineurs (plus les 8 déjà résolus).
-- Tâches : 136 — lot 1 : 12 ; lot 2 : 11 ; lot 3 : 11 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 8 ;
+- Tâches : 137 — lot 1 : 12 ; lot 2 : 11 ; lot 3 : 11 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 9 ;
   lot 7 : 29.
 - Les 25 contrôles « à construire » de `docs/regles/dette.json` sont tous rattachés à une
   tâche (cité dans « Terminé quand »).
@@ -209,10 +209,12 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
 - **Constat :** chaque naissance de cellule fait un tour complet de la boucle d'`advance`
   (`advance.ts:298, 362-363`), sans plafond. Après le jour 27, minuits et attaques de robots
   restent des événements (`advance.ts:305-308`, `rivals.ts:635-640`).
-- **Terminé quand :** naissances par lots (`troopsBorn { count }`, l'ancien événement reste lu
-  par le client tant qu'il existe : C-16) ; plus rien de programmé après la saison ; livre le
-  contrôle de `dette.json` **B-22 « 27 jours d'absence et une armée maximale dans un budget
-  fixe »** (compter les tours de boucle).
+- **Terminé quand :** naissances par lots (`troopBorn` garde son nom et gagne `count`,
+  facultatif : C-16) ; plus rien de programmé après la saison ; le test `budget.test.ts`
+  compte les tours de boucle (ADR 0019). Ce que la tâche livre vraiment : les naissances par
+  lots hors famine (pendant la crise, un lot s'arrête quand la production change), et plus
+  rien après la saison. La famine en régime permanent passe à R-137 : la ligne B-22 reste dans
+  `controles_a_construire`.
 - **Attend :** rien
 - **Écarts couverts :** moteur n° 2, 8
 
@@ -1481,10 +1483,10 @@ Avant la première étape d'`App.tsx` : le test par palier de R-102, qui fige la
 ## Lot 6 — Les contrôles automatiques à construire
 
 Les 25 contrôles « à construire » de `dette.json` sont livrés ainsi : B-02 R-17, B-08 R-10,
-B-13 R-12, B-14 R-11, B-20 R-08, B-21 R-32, B-22 R-07, B-25 R-26, B-27 R-16, B-28 R-14,
+B-13 R-12, B-14 R-11, B-20 R-08, B-21 R-32, B-22 R-07 puis R-137, B-25 R-26, B-27 R-16, B-28 R-14,
 B-29 R-15, B-30 R-29, B-31 R-24, F-08 R-69, F-11 R-47, F-12 R-45, F-13 R-09, F-19 R-40,
 F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière : ADR dans la
-même PR. Quatre tâches de plus (R-133 à R-136) sont nées des relectures du gardien, le jour
+même PR. Cinq tâches de plus (R-133 à R-137) sont nées des relectures du gardien, le jour
 même : elles ne viennent pas des cinq rapports.
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
@@ -1601,6 +1603,24 @@ même : elles ne viennent pas des cinq rapports.
   essais de la barrière et livre mis à jour dans la même PR.
 - **Attend :** rien
 - **Écarts couverts :** aucun des rapports — mise en ligne de R-88 et de R-94
+
+### R-137 — Une armée affamée se rattrape aussi dans un budget fixe
+
+- **Règles :** B-22
+- **Gravité :** bloquant
+- **Rôle :** backend-senior
+- **Fichiers :** `core/births.ts`, `core/advance.ts`, `core/budget.test.ts`
+- **Constat :** quand une file de naissances dépasse ce que la cellule peut nourrir, une vague
+  de famine passe chaque minute tant que des cellules naissent, et chaque vague coupe le lot de
+  naissances. 27 jours d'absence avec une file de 100 000 ou de 1 000 000 de naissances et une
+  armée affamée demandent 65 200 à 72 362 tours de boucle, environ 9 secondes : la partie reste
+  bloquée (relecture de R-07 par le gardien).
+- **Terminé quand :** famine et naissances en régime permanent rattrapées à coût borné, avec le
+  résultat exact d'avant (comparaison large contre le moteur de `main`) ; `budget.test.ts`
+  mesure aussi une armée affamée ; la ligne B-22 sort de `controles_a_construire` de
+  `docs/regles/dette.json`.
+- **Attend :** R-07
+- **Écarts couverts :** aucun des rapports — relecture de R-07
 
 ## Lot 7 — Mineurs
 

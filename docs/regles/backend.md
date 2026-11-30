@@ -224,10 +224,10 @@ temps passé après la fin de la saison. Toute quantité demandée par un ordre 
 
 - **Pourquoi :** un joueur qui revient après dix jours ne doit pas bloquer le serveur, et un
   ordre démesuré ne doit pas empêcher sa partie d'être sauvegardée.
-- **Contrôle :** Machine (`packages/core/src/budget.test.ts` : 27 jours d'absence avec la plus
-  grosse file de naissances, puis un an après la fin de la saison, rattrapés en 500 tours de
-  boucle au plus ; ADR 0019). Gardien : la famine qui revient chaque minute, tant qu'une file
-  trop grosse affame la cellule, n'est pas encore dans ce budget.
+- **Contrôle :** Machine en partie (`packages/core/src/budget.test.ts`, ADR 0019) : 27 jours
+  d'absence avec la plus grosse file de naissances et une armée nourrie, puis un an après la
+  fin de la saison, rattrapés en 500 tours de boucle au plus. À construire : la même absence
+  avec une armée affamée (famine en régime permanent, tâche R-137).
 
 ### B-23 — Une seule table de déblocage
 
