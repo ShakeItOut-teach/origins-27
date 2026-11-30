@@ -30,7 +30,7 @@ données n° 1, 2, 3, 4, 7, 27, 32.
 **Le compteur.**
 
 - Écarts à corriger : 168 — 14 bloquants, 81 majeurs, 73 mineurs (plus les 8 déjà résolus).
-- Tâches : 137 — lot 1 : 12 ; lot 2 : 11 ; lot 3 : 11 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 9 ;
+- Tâches : 138 — lot 1 : 12 ; lot 2 : 12 ; lot 3 : 11 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 9 ;
   lot 7 : 29.
 - Les 25 contrôles « à construire » de `docs/regles/dette.json` sont tous rattachés à une
   tâche (cité dans « Terminé quand »). Il en reste 24 depuis R-10, qui a livré celui de B-08.
@@ -539,6 +539,29 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
 - **Attend :** rien (D5 : la note seule, anonyme — ADR 0020) ; garder aussi le jour, le palier
   et la langue demanderait une décision du propriétaire
 - **Écarts couverts :** serveur n° 16
+
+### R-138 — Retirer les chemins gardés pour le serveur d'avant les mondes
+
+- **Règles :** B-14, B-11, B-12
+- **Gravité :** majeur
+- **Rôle :** backend-senior
+- **Fichiers :** nouvelle migration (`prendre_place`, `place_de`, `trouver_attaque`,
+  `prendre_gisement`, `lire_foule`, `voix_des_bannieres`), `supabase/tests/acces.sql`, ADR 0022
+- **Constat :** pour que le serveur en ligne continue de marcher pendant la mise en ligne de
+  R-11, la migration `20261130000005` garde des chemins d'avant les mondes :
+  `prendre_place` appelable sans joueur ni taille de monde (une place sans plafond, refusée
+  dès qu'un deuxième monde est ouvert, pour qu'un ancien serveur ne donne pas une place du
+  monde 2 à un joueur rangé au monde 1) ; `p_joueur` facultatif (« monde 1 ») pour
+  `place_de`, `trouver_attaque` et `prendre_gisement` ; `lire_foule (bigint)` et
+  `voix_des_bannieres (bigint)`, inchangées, qui lisent tous les mondes d'une saison sans
+  borne (relecture de R-11 par le gardien).
+- **Terminé quand :** une nouvelle migration, jouée après la mise en ligne du serveur de R-11,
+  rend `p_joueur` et `p_taille` obligatoires pour `prendre_place` et `p_joueur` pour les
+  trois autres, et supprime `lire_foule (bigint)` et `voix_des_bannieres (bigint)` ; tests
+  SQL : l'ancien appel est refusé, aucune lecture de la foule sans borne ne reste ; ADR 0022 mis
+  à jour.
+- **Attend :** R-11 en ligne
+- **Écarts couverts :** aucun des rapports — relecture de R-11
 
 ## Lot 3 — Moteur et données
 
@@ -1592,7 +1615,7 @@ B-13 R-12, B-14 R-11, B-20 R-08, B-21 R-32, B-22 R-07 puis R-137, B-25 R-26, B-2
 B-29 R-15, B-30 R-29, B-31 R-24, F-08 R-69, F-11 R-47, F-12 R-45, F-13 R-09, F-19 R-40,
 F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière : ADR dans la
 même PR. Cinq tâches de plus (R-133 à R-137) sont nées des relectures du gardien, le jour
-même : elles ne viennent pas des cinq rapports.
+même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la relecture de R-11.
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
 

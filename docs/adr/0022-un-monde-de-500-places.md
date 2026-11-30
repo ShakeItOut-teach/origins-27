@@ -31,7 +31,11 @@ fixe, lue dans `data`, et que la base refuse d'y placer un joueur de plus. Son c
    - `prendre_place (p_saison, p_joueur, p_taille)` verrouille la ligne de la saison
      (`select … for update`), puis donne la place suivante du monde ouvert ; quand ce monde a reçu
      `p_taille` places, il ouvre le monde suivant (`saisons.monde_ouvert`) et y donne la place 0.
-     Un joueur qui a déjà sa place dans la saison la retrouve, sans en prendre une autre ;
+     Un joueur qui a déjà sa place dans la saison la retrouve, sans en prendre une autre. Une
+     place déjà tenue (une partie recopiée, une place écrite à la main) est sautée : la boucle
+     avance d'une place par tour, deux mondes entiers au plus, et ouvre le monde suivant quand le
+     monde ouvert est plein. Sans ce saut, une place déjà tenue ferait échouer chaque appel sur
+     la contrainte unique, compteur compris : plus aucun nouveau joueur n'entrerait ;
    - **pourquoi un verrou** : compter les places d'un monde puis en donner une est un « lire puis
      écrire ». Une contrainte seule ne peut pas dire « pas plus de 500 lignes par monde » sans un
      chiffre écrit dans la base. Le verrou de la ligne de la saison fait passer deux appels l'un
@@ -50,7 +54,7 @@ fixe, lue dans `data`, et que la base refuse d'y placer un joueur de plus. Son c
    | Entre joueurs                          | Où                                                                         | Ce que fait la migration                                   |
    | -------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------- |
    | Vitrines (ce que les autres voient)    | `vitrines`, `montrer_vitrine`, `vitrine_de`                                | colonne `monde`, clé `(saison, monde, place)`              |
-   | La foule lue à chaque visite           | `lire_foule`                                                               | un monde, au plus `p_taille` vitrines et `p_prises` prises |
+   | La foule lue à chaque visite           | `lire_foule_du_monde`                                                      | un monde, au plus `p_taille` vitrines et `p_prises` prises |
    | Toutes les vitrines d'une saison       | `lire_vitrines`                                                            | retirée : le serveur ne s'en servait pas                   |
    | Prises dans les gisements              | `prises`, `prendre_gisement`                                               | colonne `monde`, clé `(saison, monde, gisement)`           |
    | Le joueur d'une place                  | `place_de`                                                                 | cherché dans le monde de celui qui demande                 |
@@ -59,7 +63,7 @@ fixe, lue dans `data`, et que la base refuse d'y placer un joueur de plus. Son c
    | Combat réglé                           | `regler_attaque`, `renforts_de`                                            | inchangés : ils suivent une attaque déjà dans son monde    |
    | Espionnages                            | `espionnages`, `noter_espionnage`                                          | colonne `monde` ; refusé si la cible est d'un autre monde  |
    | Fils d'alliance                        | `lire_fils`                                                                | le monde du joueur seulement                               |
-   | Votes et chef d'une bannière           | `votes_chef`, `voter_chef`, `voix_des_bannieres`, `chef_de`                | colonne `monde` ; un chef par bannière et par monde        |
+   | Votes et chef d'une bannière           | `votes_chef`, `voter_chef`, `voix_du_monde`, `chef_de`                     | colonne `monde` ; un chef par bannière et par monde        |
    | Guerres                                | `guerres`, `declarer_guerre`                                               | colonne `monde`, clé `(saison, monde, banniere, ennemie)`  |
    | Discussion d'alliance et signalements  | `messages_alliance`, `ecrire_message`, `lire_messages`, `signaler_message` | colonne `monde` ; le banc d'un monde                       |
    | Classements, ligues, concours, Gazette | `packages/core`, calculés sur la foule                                     | dans le monde, puisque la foule est celle du monde         |
@@ -68,11 +72,16 @@ fixe, lue dans `data`, et que la base refuse d'y placer un joueur de plus. Son c
    | Statistiques du gardien                | `statistiques_*`                                                           | totaux de toute la saison ; `mondes` : les mondes ouverts  |
 
 4. **Ce qui existe déjà est le monde 1**, sans rien réécrire : la colonne `monde` vaut 1 par
-   défaut, et les places des parties en cours sont recopiées dans `places` (saison en cours,
-   monde 1, place de l'état). Une partie sans place connue est au monde 1. Le compteur
-   `prochaine_place` de la saison n'est pas touché : le monde 1 continue là où il en est.
+   défaut, et les places des parties de la saison en cours sont recopiées dans `places`
+   (monde 1, place de l'état). La saison d'une partie est la colonne `etats_joueur.saison`,
+   écrite à sa création avec la saison où sa place a été prise. Une partie d'une saison
+   précédente n'est pas recopiée : son numéro de place est celui d'une autre saison. Une partie
+   sans place connue est au monde 1. Le compteur `prochaine_place` de la saison n'est pas
+   touché : le monde 1 continue là où il en est, et saute les places déjà tenues.
 5. **Le serveur** (`packages/server`) prend la place pour le joueur de la visite
-   (`repositories.ts`), lit la foule de son monde (`season.ts` : `monde_de` puis `lire_foule`),
+   (`repositories.ts`), lit la foule de son monde (`season.ts` : `monde_de` puis
+   `lire_foule_du_monde`), ce qui ajoute un appel à la base par visite (petit, par la clé de
+   `places`),
    la garde une minute par monde, huit mondes au plus par instance (règle B-14 : une mémoire
    d'instance bornée), et dit à la base qui demande pour `place_de`, `trouver_attaque` et
    `prendre_gisement`.
@@ -83,26 +92,34 @@ fixe, lue dans `data`, et que la base refuse d'y placer un joueur de plus. Son c
 7. **Le contrôle de B-14** existe : `supabase/tests/acces.sql`, section 8 bis — 501 appels à
    `prendre_place` sur une saison à part, les 500 premiers au monde 1 (places 0 à 499), le 501e
    au monde 2 ; une place reprise est rendue telle quelle ; la contrainte unique refuse un
-   doublon ; `lire_foule` sur 600 vitrines n'en rend que 500, d'un seul monde ; chaque échange
-   entre joueurs du tableau reste dans son monde. Côté serveur : `repositories.test.ts`,
+   doublon ; une place tenue d'avance est sautée, et un monde dont toutes les places restantes
+   sont tenues ouvre le suivant ; `lire_foule_du_monde` sur 600 vitrines n'en rend que 500,
+   d'un seul monde ; chaque échange entre joueurs du tableau reste dans son monde. Section 8 ter :
+   les plans d'exécution (règle B-12), vérifiés par la machine à chaque passage de la CI. Côté serveur : `repositories.test.ts`,
    `router.test.ts` (deux mondes, deux foules, jamais mélangées), et `scripts/try-function.cjs`.
    La ligne B-14 sort de `controles_a_construire` dans `docs/regles/dette.json`, et la phrase
    « Contrôle » de B-14 dans `docs/regles/backend.md` dit ce qui est contrôlé.
 
-## Compatibilité avec le serveur déjà en ligne (règle B-11)
+## Compatibilité avec le serveur déjà en ligne (règles B-11, C-16)
 
-Les migrations passent avant la nouvelle fonction du serveur. Pendant cet intervalle :
+Les migrations passent avant la nouvelle fonction du serveur, et un déploiement de la fonction
+peut échouer : rien de ce que le serveur en ligne appelle ne disparaît ni ne casse.
 
 - `prendre_place`, `place_de`, `trouver_attaque` et `prendre_gisement` acceptent encore les
   appels d'avant : leurs nouveaux paramètres ont une valeur par défaut qui veut dire « le monde
-  1 », le seul qui existe avant. Sans `p_taille`, `prendre_place` donne la place suivante sans
-  plafond, comme avant : c'est le chemin du serveur d'avant, à retirer par une migration
-  suivante (tâche à ajouter au plan) ;
-- `lire_foule` change sans valeur par défaut, pour ne jamais être lue sans borne : le serveur
-  d'avant la voit échouer, l'écrit au journal et joue sans la foule, ce qu'il fait déjà quand la
-  lecture échoue. Pendant ce temps (quelques minutes au plus), les joueurs ne voient pas les
-  autres humains ;
-- `chef_de` et `voix_des_bannieres` changent aussi : le serveur ne les appelle pas.
+  1 », le seul qui existe avant. Sans joueur ni taille, `prendre_place` donne la place suivante
+  sans plafond, comme avant ; cet appel est refusé dès qu'un deuxième monde est ouvert (sinon un
+  ancien serveur donnerait un numéro du monde 2 à un joueur rangé au monde 1). Une place pour un
+  joueur sans taille de monde est refusée.
+- `lire_foule (bigint)` et `voix_des_bannieres (bigint)` restent telles quelles. La lecture
+  bornée d'un monde porte un nouveau nom, `lire_foule_du_monde`, et les voix d'un monde
+  `voix_du_monde` (règle B-10 : un nom, une seule version). L'ancienne `lire_foule` marche avec
+  la nouvelle clé des vitrines, mais lit tous les mondes de la saison, sans borne, et ses voix
+  peuvent mélanger deux mondes : c'est sans effet tant qu'il n'y a qu'un monde, c'est-à-dire
+  pendant la mise en ligne.
+- `chef_de` change de paramètres : le serveur ne l'appelle pas.
+- Ces chemins d'avant se retirent par une migration suivante, une fois le nouveau serveur en
+  ligne : tâche R-138 du plan.
 
 ## Ce qu'on risque
 
@@ -118,7 +135,11 @@ Les migrations passent avant la nouvelle fonction du serveur. Pendant cet interv
 - **Un monde presque vide.** Le joueur n° 501 arrive seul dans le monde 2 : son océan n'a que des
   organismes simulés jusqu'à l'arrivée des suivants.
 - **Les mesures du gardien** additionnent tous les mondes d'une saison ; seul `mondes` (le nombre
-  de mondes ouverts) est nouveau, et l'écran des statistiques ne l'affiche pas encore.
+  de mondes ouverts) est nouveau, et l'écran des statistiques ne l'affiche pas encore. `chefs`
+  compte désormais les couples (monde, bannière) qui ont un chef : deux mondes qui ont chacun un
+  chef « tox » comptent deux chefs.
+- **Les index** `attaques_par_saison` et `espionnages_par_saison` sont retirés : les index du
+  monde commencent par la saison et servent les mêmes requêtes.
 
 ## Ce qui reste à décider par le propriétaire
 
