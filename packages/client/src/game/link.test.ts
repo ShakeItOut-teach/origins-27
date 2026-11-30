@@ -202,6 +202,7 @@ describe("un lien qui n'a pas été demandé sur cet appareil", () => {
     const server = fakeAuth();
     const storage = memory({ "o27.session.v1": ANON });
     await openPage(server, storage).account.recover("ada@exemple.test", "https://jeu.test");
+    const mine = server.lastCode();
     const code = await server.foreignCode();
 
     const api = openPage(server, storage, { search: `?code=${code}` });
@@ -209,6 +210,10 @@ describe("un lien qui n'a pas été demandé sur cet appareil", () => {
     await api.fetchState();
     expect(storage.getItem("o27.session.v1")).toBe(ANON);
     expect(server.transfers()).toEqual([]);
+
+    // Un faux lien n'annule pas la vraie demande : son secret reste, le vrai lien s'ouvre.
+    const real = openPage(server, storage, { search: `?code=${mine}` });
+    expect(await real.link).toBe("opened");
   });
 
   it("le retour d'une erreur de Supabase dit seulement que le lien n'a pas servi", async () => {
@@ -363,6 +368,57 @@ describe("lier son e-mail, puis ouvrir le lien trop tard", () => {
     const storage = memory({ "o27.session.v1": ANON });
     await openPage(server, storage).account.linkEmail("ada@exemple.test", "https://jeu.test");
     expect(storage.getItem("o27.lien.v1")).not.toContain("ada");
+  });
+});
+
+describe("ce que l'appareil garde d'une demande de lien (C-09)", () => {
+  async function asked(purpose: "link" | "recover") {
+    const server = fakeAuth();
+    const storage = memory({ "o27.session.v1": ANON });
+    const api = openPage(server, storage);
+    if (purpose === "link") await api.account.linkEmail("ada@exemple.test", "https://jeu.test");
+    else await api.account.recover("ada@exemple.test", "https://jeu.test");
+    return { server, storage };
+  }
+
+  it("« retrouver ma partie » ne garde aucune empreinte de l'e-mail ; « lier » la garde", async () => {
+    const recover = await asked("recover");
+    expect(recover.storage.getItem("o27.lien.v1")).not.toContain("emailHash");
+    const link = await asked("link");
+    expect(link.storage.getItem("o27.lien.v1")).toContain("emailHash");
+  });
+
+  it("supprimer son compte efface la demande de lien", async () => {
+    const { server, storage } = await asked("link");
+    expect(await openPage(server, storage).community.deleteAccount()).toBe(true);
+    expect(storage.getItem("o27.lien.v1") ?? "").toBe("");
+  });
+
+  it("commencer une nouvelle partie efface la demande de lien", async () => {
+    const { server, storage } = await asked("link");
+    openPage(server, storage).session.startOver();
+    expect(storage.getItem("o27.lien.v1") ?? "").toBe("");
+  });
+
+  it("un secret périmé est effacé au retour d'un lien", async () => {
+    const { server, storage } = await asked("link");
+    const late = START + LINK_LIFETIME_MS + 1;
+    const api = openPage(server, storage, { now: late, search: `?code=${server.lastCode()}` });
+    expect(await api.link).toBe("expired");
+    expect(storage.getItem("o27.lien.v1") ?? "").toBe("");
+  });
+
+  it("un secret périmé est effacé au chargement suivant, même sans lien", async () => {
+    const { server, storage } = await asked("link");
+    const late = START + LINK_LIFETIME_MS + 1;
+    await openPage(server, storage, { now: late }).fetchState();
+    expect(storage.getItem("o27.lien.v1") ?? "").toBe("");
+  });
+
+  it("un secret encore valable reste au chargement suivant", async () => {
+    const { server, storage } = await asked("link");
+    await openPage(server, storage, { now: START + 1000 }).fetchState();
+    expect(storage.getItem("o27.lien.v1")).toContain("verifier");
   });
 });
 
