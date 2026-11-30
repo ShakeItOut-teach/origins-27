@@ -1165,29 +1165,40 @@ begin
 
   -- Une place déjà tenue (par une partie recopiée, par exemple) est sautée, jamais redonnée :
   -- une saison à part, des mondes de 3 places. La place 1 du monde 1 est tenue d'avance.
+  -- Chaque appel qui écrit est dans sa propre instruction, et sa lecture dans la suivante :
+  -- `monde_de` est `stable`, elle lit avec l'instantané pris au début de l'instruction qui
+  -- l'appelle et ne verrait pas une place écrite plus tôt dans cette même instruction.
   declare
     petite bigint;
     autres uuid[];
+    rendue integer;
   begin
     insert into public.saisons (debut, graine) values ('2000-01-02', 6) returning id into petite;
     select array_agg(gen_random_uuid()) into autres from generate_series(1, 7);
     insert into auth.users (id) select unnest(autres);
     insert into public.places (joueur, saison, monde, place) values (autres[1], petite, 1, 1);
-    if public.prendre_place(petite, autres[2], 3) <> 0
-      or public.prendre_place(petite, autres[3], 3) <> 2
-      or public.monde_de(petite, autres[3]) <> 1 then
-      raise exception 'ECHEC : une place tenue d''avance n''est pas sautée';
+    rendue := public.prendre_place(petite, autres[2], 3);
+    if rendue <> 0 then
+      raise exception 'ECHEC : la première place libre n''est pas donnée (place %)', rendue;
+    end if;
+    rendue := public.prendre_place(petite, autres[3], 3);
+    if rendue <> 2 or public.monde_de(petite, autres[3]) <> 1 then
+      raise exception 'ECHEC : une place tenue d''avance n''est pas sautée (place %)', rendue;
     end if;
     -- Le monde 1 est plein (0, 1 et 2 tenues) : le suivant va au monde 2.
-    if public.prendre_place(petite, autres[4], 3) <> 0 or public.monde_de(petite, autres[4]) <> 2 then
-      raise exception 'ECHEC : un monde plein par des places tenues n''ouvre pas le suivant';
+    rendue := public.prendre_place(petite, autres[4], 3);
+    if rendue <> 0 or public.monde_de(petite, autres[4]) <> 2 then
+      raise exception 'ECHEC : un monde plein par des places tenues n''ouvre pas le suivant (place %, monde %)',
+        rendue, public.monde_de(petite, autres[4]);
     end if;
     -- Toutes les places restantes du monde 2 sont tenues : le monde 3 s'ouvre.
     insert into public.places (joueur, saison, monde, place) values
       (autres[5], petite, 2, 1),
       (autres[6], petite, 2, 2);
-    if public.prendre_place(petite, autres[7], 3) <> 0 or public.monde_de(petite, autres[7]) <> 3 then
-      raise exception 'ECHEC : un monde dont les places restantes sont tenues n''ouvre pas le suivant';
+    rendue := public.prendre_place(petite, autres[7], 3);
+    if rendue <> 0 or public.monde_de(petite, autres[7]) <> 3 then
+      raise exception 'ECHEC : un monde dont les places restantes sont tenues n''ouvre pas le suivant (place %, monde %)',
+        rendue, public.monde_de(petite, autres[7]);
     end if;
     if (select count(*) from public.places p where p.saison = petite) <> 7 then
       raise exception 'ECHEC : des places en trop ou en moins dans la petite saison';
@@ -1321,8 +1332,11 @@ begin
     raise exception 'ECHEC : la deuxième place du monde 2 n''est pas donnée';
   end if;
   perform public.enregistrer(anonyme, la_saison, 0, '{"counters":{"harvests":3}}', null, null);
-  if not public.transferer(anonyme, cible)
-    or public.monde_de(la_saison, cible) <> 2
+  -- Le transfert écrit, puis on lit dans une autre instruction (même piège que plus haut).
+  if not public.transferer(anonyme, cible) then
+    raise exception 'ECHEC : le transfert vers un compte sans partie est refusé';
+  end if;
+  if public.monde_de(la_saison, cible) <> 2
     or exists (select 1 from public.places p where p.joueur = anonyme) then
     raise exception 'ECHEC : la place n''a pas suivi la partie transférée';
   end if;
@@ -1389,8 +1403,14 @@ begin
   for v_ligne in execute 'explain (costs off) ' || p_requete loop
     v_plan := v_plan || v_ligne || chr(10);
   end loop;
-  if v_plan ~ ('Seq Scan on ' || p_table || '\M') or v_plan !~ ('\m(' || p_index || ')\M') then
-    raise exception 'ECHEC : % devrait passer par % (B-12). Plan : %', p_table, p_index, v_plan;
+  -- Sans index nommé (`p_index` nul) : n'importe quel index de cette table convient, pourvu que
+  -- la table ne soit pas parcourue en entier.
+  if v_plan ~ ('Seq Scan on ' || p_table || '\M')
+    or (p_index is null and v_plan !~ (
+      '(Index (Only )?Scan (Backward )?using \S+|Bitmap Heap Scan) on ' || p_table || '\M'))
+    or (p_index is not null and v_plan !~ ('\m(' || p_index || ')\M')) then
+    raise exception 'ECHEC : % devrait passer par % (B-12). Plan : %',
+      p_table, coalesce(p_index, 'un index'), v_plan;
   end if;
 end;
 $$;
@@ -1510,12 +1530,14 @@ begin
     'and (e.espion = %L or e.cible = %L or e.banniere_espion = ''b1'' '
     'or e.banniere_cible = ''b1'') order by e.moment desc limit 40', s, j, j),
     'espionnages', 'espionnages_par_monde');
-  -- lire_messages : la discussion d'un banc dans un monde.
+  -- lire_messages : la discussion d'un banc dans un monde. `messages_par_monde` est fait pour
+  -- elle, mais Postgres peut aussi remonter la clé `id` à l'envers jusqu'à 60 lignes : tout
+  -- index convient, pourvu que la table ne soit pas parcourue en entier.
   perform pg_temp.plan_par_index(format(
     'select m.id from public.messages_alliance m where m.saison = %s and m.monde = 2 '
     'and m.banniere = ''b1'' and not m.masque and m.cree_le > now() - make_interval(days => 7) '
     'order by m.id desc limit 60', s),
-    'messages_alliance', 'messages_par_monde');
+    'messages_alliance', null);
 end;
 $$;
 
