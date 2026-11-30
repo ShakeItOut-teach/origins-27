@@ -3,12 +3,16 @@
  * l'organisme simulé qui occupait la sienne (monde partagé, étape 1).
  * La foule est une entrée du calcul, donnée par le serveur : le moteur reste pur.
  */
-import { BANNER_IDS, GENE_FAMILIES, RANKING_IDS } from "@o27/data";
+import { BALANCE, BANNER_IDS, GENE_FAMILIES, RANKING_IDS } from "@o27/data";
 import type { BannerId, RankingId } from "@o27/data";
 import type { Crowd, HumanCard, PlayerState, Politics } from "./types";
 
-/** Au-delà, la foule reçue est tronquée : l'océan n'a que 500 places. */
-const MAX_CARDS = 1000;
+/**
+ * Un monde a autant de places que d'organismes : une vitrine par place, jamais plus. Une vitrine
+ * hors de ces places ne prendrait la place d'aucun organisme : elle est écartée, pour qu'aucun
+ * humain compté ne soit invisible.
+ */
+const WORLD_PLACES = BALANCE.world.organisms;
 const NAME_MAX = 60;
 const MAX_TAKEN = 5000;
 const DEPOSIT_ID = /^d:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/;
@@ -50,7 +54,7 @@ export function crowdStamp(state: PlayerState): string {
   return lastStamp;
 }
 
-/** Le nombre d'humains dans l'océan cette saison, le joueur compris. */
+/** Le nombre d'humains dans l'océan de son monde, le joueur compris. */
 export function humanCount(state: PlayerState): number {
   return humansBySlot(state).size + 1;
 }
@@ -61,6 +65,11 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 
 function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+/** Une place du monde : celle d'un organisme que l'humain remplace. */
+function isWorldPlace(value: unknown): value is number {
+  return isCount(value) && value < WORLD_PLACES;
 }
 
 function readCard(raw: unknown): HumanCard | null {
@@ -74,7 +83,7 @@ function readCard(raw: unknown): HumanCard | null {
   // Une vitrine d'avant les combats entre humains ne dit pas jusqu'à quand il est à l'abri.
   const shield = isCount(raw.shield) ? raw.shield : 0;
   if (
-    !isCount(slot) ||
+    !isWorldPlace(slot) ||
     typeof name !== "string" ||
     name.length === 0 ||
     name.length > NAME_MAX ||
@@ -177,7 +186,7 @@ export function readCrowd(raw: unknown): Crowd {
   const list =
     isRecord(raw) && Array.isArray(raw.cards) ? raw.cards : Array.isArray(raw) ? raw : [];
   const bySlot = new Map<number, HumanCard>();
-  for (const entry of list.slice(0, MAX_CARDS)) {
+  for (const entry of list.slice(0, WORLD_PLACES)) {
     const card = readCard(entry);
     if (card === null) continue;
     const known = bySlot.get(card.slot);
