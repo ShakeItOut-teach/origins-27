@@ -1,6 +1,7 @@
 import { createPlayer, summarizeAbsence } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { LINK_LIFETIME_MS, challengeOf, createApi, expectsSession } from "./api";
+import { bringsCode, createApi, isLinkReturn } from "./api";
+import { LINK_LIFETIME_MS, challengeOf } from "./link";
 
 /**
  * Le lien de connexion par e-mail n'ouvre une session que sur l'appareil qui l'a demandé
@@ -347,16 +348,22 @@ describe("le secret et son empreinte", () => {
     );
   });
 
-  it("la page n'attend une session que si elle revient d'un lien demandé ici, encore valable", async () => {
+  it("l'adresse dit si elle revient d'un lien, et si elle porte un code", () => {
+    const code = { search: "?code=CODE-1", hash: "" };
+    expect([isLinkReturn(code), bringsCode(code)]).toEqual([true, true]);
+    const forged = { search: "", hash: "#access_token=pirate&refresh_token=Rpirate" };
+    expect([isLinkReturn(forged), bringsCode(forged)]).toEqual([true, false]);
+    const failed = { search: "?error_code=otp_expired", hash: "" };
+    expect([isLinkReturn(failed), bringsCode(failed)]).toEqual([true, false]);
+    const plain = { search: "?s=discord", hash: "" };
+    expect([isLinkReturn(plain), bringsCode(plain)]).toEqual([false, false]);
+  });
+
+  it("un secret abîmé sur l'appareil vaut « aucune demande »", async () => {
     const server = fakeAuth();
-    const storage = memory({ "o27.session.v1": ANON });
-    const address = { search: "?code=CODE-1", hash: "" };
-    expect(expectsSession(address, storage, START)).toBe(false);
-    await openPage(server, storage).account.recover("ada@exemple.test", "https://jeu.test");
-    expect(expectsSession(address, storage, START)).toBe(true);
-    expect(expectsSession({ search: "", hash: "" }, storage, START)).toBe(false);
-    expect(expectsSession(address, storage, START + LINK_LIFETIME_MS + 1)).toBe(false);
-    storage.setItem("o27.lien.v1", "{abîmé");
-    expect(expectsSession(address, storage, START)).toBe(false);
+    const storage = memory({ "o27.session.v1": ANON, "o27.lien.v1": "{abîmé" });
+    const api = openPage(server, storage, { search: "?code=CODE-1" });
+    expect(await api.link).toBe("notHere");
+    expect(server.exchanges()).toEqual([]);
   });
 });

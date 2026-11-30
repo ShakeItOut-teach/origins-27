@@ -9,6 +9,8 @@
  * Une session posée telle quelle dans l'adresse (`#access_token=`) n'est jamais adoptée :
  * n'importe qui peut fabriquer une telle adresse.
  */
+import { EXPIRED_CODES, readLinkReturn } from "./linkAddress";
+import type { LinkArrival, PageAddress } from "./linkAddress";
 import { PREVIOUS_KEY, SESSION_KEY, isRecord, readSession } from "./session";
 import type { Post, SessionStorage } from "./session";
 
@@ -19,20 +21,6 @@ export const LINK_LIFETIME_MS = 60 * 60 * 1000;
 
 const EXCHANGE_PATH = "/auth/v1/token?grant_type=pkce";
 
-/** Ce que l'adresse de la page dit au retour d'un lien. */
-export interface PageAddress {
-  /** La partie `?…` de l'adresse. */
-  readonly search: string;
-  /** La partie `#…` de l'adresse. */
-  readonly hash: string;
-}
-
-/**
- * Ce qu'a donné le retour d'un lien : pas de lien, session ouverte, lien qui n'a pas été
- * demandé ici (ou qui ne vaut rien), lien expiré, ou panne pendant l'échange.
- */
-export type LinkArrival = "none" | "opened" | "notHere" | "expired" | "failed";
-
 /** Ce que la demande de lien envoie au serveur, en plus de l'adresse e-mail. */
 export interface LinkChallenge {
   readonly code_challenge: string;
@@ -42,26 +30,6 @@ export interface LinkChallenge {
 interface Pending {
   readonly verifier: string;
   readonly askedAt: number;
-}
-
-type LinkReturn =
-  | { readonly kind: "none" }
-  | { readonly kind: "code"; readonly code: string }
-  | { readonly kind: "refused"; readonly expired: boolean };
-
-const EXPIRED_CODES = new Set(["otp_expired", "flow_state_expired"]);
-
-function base64url(bytes: Uint8Array): string {
-  return btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
-}
-
-/** L'empreinte d'un secret : SHA-256, en base64url sans remplissage (RFC 7636). */
-export async function challengeOf(verifier: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
-  return base64url(new Uint8Array(digest));
 }
 
 /** Le secret gardé sur l'appareil, s'il est lisible et encore valable à cette heure. */
@@ -80,6 +48,19 @@ function loadPending(storage: SessionStorage, now: number): Pending | "stale" | 
   return age < 0 || age > LINK_LIFETIME_MS ? "stale" : { verifier, askedAt };
 }
 
+function base64url(bytes: Uint8Array): string {
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
+/** L'empreinte d'un secret : SHA-256, en base64url sans remplissage (RFC 7636). */
+export async function challengeOf(verifier: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+  return base64url(new Uint8Array(digest));
+}
+
 /**
  * Avant de demander un lien : garde le secret sur l'appareil et rend son empreinte. Une
  * demande encore valable garde son secret, pour que le lien d'avant serve encore. Si
@@ -93,39 +74,6 @@ export async function askLink(storage: SessionStorage, now: number): Promise<Lin
       : base64url(crypto.getRandomValues(new Uint8Array(32)));
   storage.setItem(LINK_KEY, JSON.stringify({ verifier, askedAt: now } satisfies Pending));
   return { code_challenge: await challengeOf(verifier), code_challenge_method: "s256" };
-}
-
-/** Ce que dit l'adresse de la page : un code, une erreur de Supabase, une session forgée. */
-function readLinkReturn(address: PageAddress): LinkReturn {
-  const query = new URLSearchParams(address.search);
-  const fragment = new URLSearchParams(address.hash.replace(/^#/, ""));
-  const error = query.get("error_code") ?? fragment.get("error_code");
-  if (error !== null || query.has("error") || fragment.has("error")) {
-    return { kind: "refused", expired: error !== null && EXPIRED_CODES.has(error) };
-  }
-  const code = query.get("code");
-  if (code !== null && code !== "") return { kind: "code", code };
-  // Une session posée dans l'adresse : jamais adoptée, quelle qu'en soit l'origine.
-  if (fragment.has("access_token")) return { kind: "refused", expired: false };
-  return { kind: "none" };
-}
-
-/** Vrai si l'adresse porte quelque chose d'un lien : elle sera nettoyée. */
-export function isLinkReturn(address: PageAddress): boolean {
-  return readLinkReturn(address).kind !== "none";
-}
-
-/**
- * Vrai si la page revient d'un lien que cet appareil attend encore : la session va changer,
- * et la partie affichée doit attendre celle du serveur.
- */
-export function expectsSession(
-  address: PageAddress,
-  storage: SessionStorage,
-  now: number,
-): boolean {
-  const pending = loadPending(storage, now);
-  return readLinkReturn(address).kind === "code" && pending !== null && pending !== "stale";
 }
 
 function errorCode(payload: unknown): string {

@@ -6,8 +6,8 @@ import { deserializeState, readCrowd, withCrowd } from "@o27/core";
 import type { AbsenceSummary, PlayerState } from "@o27/core";
 import type { Order, VisitInfo } from "@o27/data";
 import { createCommunity } from "./community";
-import { askLink, openLink } from "./link";
-import type { LinkArrival, LinkChallenge, PageAddress } from "./link";
+import type { LinkChallenge } from "./link";
+import type { LinkArrival, PageAddress } from "./linkAddress";
 import type { Community } from "./community";
 import { PREVIOUS_KEY, createSessionKeeper, isRecord, loadSession, readSession } from "./session";
 import type {
@@ -20,8 +20,8 @@ import type {
 } from "./session";
 import type { Remote } from "./store";
 
-export { LINK_LIFETIME_MS, challengeOf, expectsSession, isLinkReturn } from "./link";
-export type { LinkArrival, PageAddress } from "./link";
+export { bringsCode, isLinkReturn } from "./linkAddress";
+export type { LinkArrival, PageAddress } from "./linkAddress";
 
 export interface ApiDeps {
   /** Adresse du projet, sans barre finale. */
@@ -165,11 +165,23 @@ function createAccount(
   };
 }
 
-/** Le retour d'un lien, au chargement de la page ; une panne est dite, jamais avalée. */
+/**
+ * Le retour d'un lien, au chargement de la page ; une panne est dite, jamais avalée.
+ * L'échange ne sert qu'au retour d'un lien : son code se charge à la demande (règle F-15).
+ */
 function arrive(deps: ApiDeps, post: Post): Promise<LinkArrival> {
-  if (deps.address === undefined) return Promise.resolve("none");
+  const address = deps.address;
+  if (address === undefined) return Promise.resolve("none");
   const link = { storage: deps.storage, post, now: deps.now };
-  return openLink(link, deps.address).catch((): LinkArrival => "failed");
+  return import("./link")
+    .then(({ openLink }) => openLink(link, address))
+    .catch((): LinkArrival => "failed");
+}
+
+/** Avant une demande de lien : le secret de l'appareil, chargé à la demande lui aussi. */
+async function challengeFor(deps: ApiDeps): Promise<LinkChallenge> {
+  const { askLink } = await import("./link");
+  return askLink(deps.storage, deps.now());
 }
 
 export function createApi(deps: ApiDeps): Api {
@@ -254,7 +266,7 @@ export function createApi(deps: ApiDeps): Api {
     return request(method, path, body, renewed.access);
   };
 
-  const account = createAccount(post, authCall, () => askLink(deps.storage, deps.now()));
+  const account = createAccount(post, authCall, () => challengeFor(deps));
 
   // Le compte n'existe plus : la prochaine visite en recevra un neuf.
   const community = createCommunity(call, keeper.forget);
