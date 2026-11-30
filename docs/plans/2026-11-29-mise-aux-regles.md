@@ -39,6 +39,10 @@ données n° 1, 2, 3, 4, 7, 27, 32.
 
 - 29/11/2026 : R-88, R-94 et R-95 sont en ligne (types du moteur et textes rangés par thème).
   La dette passe de 42 à 39 fichiers ; il reste 14 fichiers trop longs sur 17.
+- 30/11/2026 : R-97 est en ligne (la fonction serveur ne fait plus que brancher : 35 lignes).
+  Vérifié avec la partie de test : état lu, deux ordres acceptés, récoltes conservées après
+  rechargement, Muséum, fils, discussion fermée, statistiques refusées, chemin inconnu. La
+  dette passe à 38 fichiers.
 - Les numéros de ligne cités dans ce plan datent de la relecture du 29/11/2026. Après un
   découpage ils ne tombent plus juste : chercher par le nom du type, de la fonction ou de la clé.
 
@@ -51,8 +55,8 @@ ce que le joueur voit), `tests-qualite` (contrôles et tests seuls). Le gardien 
 
 ## Décisions du propriétaire
 
-Le propriétaire a répondu le 29/11/2026 (ADR 0018). Deux points restent ouverts ; les tâches
-qui les attendent ne commencent pas.
+Le propriétaire a répondu le 29/11/2026 (ADR 0018), puis le 30/11/2026 aux points restés
+ouverts (ADR 0020).
 
 **D1 — Le hasard dans les chasses : non.** Une chasse (proie, prédateur, Léviathan,
 apprivoisement) se décide par la force et les choix du joueur, comme un combat. La règle `B-25`
@@ -61,10 +65,10 @@ le dit. R-27 n'attend plus que R-26.
 **D2 — Le joueur n° 501 d'une saison : un autre monde.** Un monde a 500 places ; plein, il en
 ouvre un deuxième. R-11 peut commencer.
 
-**D3 — Ce qu'on garde, et combien de temps.** Trois tables sont décidées. Reçus d'ordres
-(`ordres`) : 7 jours. Combats (`attaques`) : 30 jours après la fin de leur saison. Présences
-(`presences`) : 400 jours. Les parties, les comptes et le Muséum ne sont jamais touchés. R-12
-peut commencer pour ces trois tables.
+**D3 — Ce qu'on garde, et combien de temps.** Trois tables décidées le 29/11/2026. Reçus
+d'ordres (`ordres`) : 7 jours. Combats (`attaques`) : 30 jours après la fin de leur saison.
+Présences (`presences`) : 400 jours. Les parties, les comptes et le Muséum ne sont jamais
+touchés. Les autres tables d'une saison ont été décidées le lendemain (plus bas).
 
 **D4 — Le lien de connexion par e-mail : seulement sur l'appareil qui l'a demandé.** R-02 peut
 commencer.
@@ -74,17 +78,22 @@ après. R-69 n'attend plus que R-68.
 
 **D7 — Un relecteur indépendant lancé par la CI : plus tard.**
 
-**Encore ouvert — D5, les avis après la suppression d'un compte.** Garder la note seule, sans
-texte ni lien avec le joueur (recommandé), ou tout effacer. Bloque R-23.
+**D5 — Les avis après la suppression d'un compte : la note seule, anonyme** (30/11/2026,
+ADR 0020). Le texte et tout lien avec le joueur sont effacés. R-23 peut commencer.
 
-**Encore ouvert — les autres tables qui grossissent.** Espionnages et renforts (le plan
-proposait 30 jours après la fin de leur saison, comme les combats, mais la question posée au
-propriétaire ne les nommait pas) ; prises dans les gisements, votes, guerres et vitrines (aucune
-durée proposée jusqu'ici). Rien n'est effacé sans un oui du propriétaire. Bloque la fin de R-12.
+**Les autres données d'une saison terminée : 30 jours après sa fin** (30/11/2026, ADR 0020).
+Espionnages, renforts, prises dans les gisements, votes, guerres et vitrines, comme les
+combats. R-12 peut commencer pour toutes ses tables.
 
-**Encore ouvert — les comptes anonymes sans partie.** Le plan proposait de les effacer après
-30 jours ; la réponse à D3 ne les nomme pas. Rien n'est effacé sans un oui du propriétaire.
-Bloque R-22.
+**Les comptes de visiteurs sans partie : effacés après 30 jours** (30/11/2026, ADR 0020).
+Seuls les comptes anonymes sans partie ; un compte qui a une partie n'est jamais effacé. R-22
+n'attend plus que R-12.
+
+**Vérifier en ligne avec une partie de test : oui, une seule** (30/11/2026, ADR 0020). Après
+une mise en ligne qui touche le client, le moteur ou le serveur, la partie de test est ouverte
+sur le site : l'état se lit, un ordre passe, les récoltes tiennent après rechargement.
+
+Plus aucune décision n'est attendue pour ce plan.
 
 ## Lot 1 — Ce qui peut coûter une partie à un joueur (bloquants)
 
@@ -268,9 +277,9 @@ Bloque R-22.
   `mig/20261127000001`:8-69). `ordres` seule atteindra des milliards de lignes.
 - **Terminé quand :** durées écrites dans `data` comme décidées ; livre le contrôle **B-13 « un
   test de purge pour chaque table qui grossit »**.
-- **Attend :** rien pour `ordres`, `attaques` et `presences` (D3 : 7 jours, 30 jours,
-  400 jours) ; une décision du propriétaire pour `espionnages`, `renforts`, `prises`,
-  `votes_chef`, `guerres` et `vitrines`
+- **Attend :** rien (D3 : `ordres` 7 jours, `presences` 400 jours ; `attaques`,
+  `espionnages`, `renforts`, `prises`, `votes_chef`, `guerres` et `vitrines` 30 jours après la
+  fin de leur saison — ADR 0018 et 0020)
 - **Écarts couverts :** serveur n° 3
 
 ## Lot 2 — Serveur et base : tenir la charge
@@ -409,7 +418,7 @@ Bloque R-22.
   `/reprendre`, le compte vide reste pour toujours (`fn`:118-137).
 - **Terminé quand :** limite par adresse ; `transferer` supprime l'ancien compte ; purge des
   anonymes sans partie ; tests SQL.
-- **Attend :** la décision sur les comptes anonymes, R-12
+- **Attend :** R-12 (comptes anonymes sans partie : 30 jours, ADR 0020)
 - **Écarts couverts :** serveur n° 15
 
 ### R-23 — Supprimer son compte efface aussi le texte de ses avis
@@ -421,7 +430,7 @@ Bloque R-22.
 - **Constat :** les avis restent après suppression, texte libre compris
   (`mig/20261125000001`:47, `acces.sql`:961-963).
 - **Terminé quand :** test : après suppression, aucun avis de ce joueur n'a de texte ni de lien.
-- **Attend :** décision D5
+- **Attend :** rien (D5 : la note seule, anonyme — ADR 0020)
 - **Écarts couverts :** serveur n° 16
 
 ## Lot 3 — Moteur et données
@@ -1407,7 +1416,7 @@ Avant la première étape d'`App.tsx` : le test par palier de R-102, qui fige la
 - **Attend :** rien
 - **Écarts couverts :** (dette `C-03/fichier`)
 
-### R-97 — La fonction Supabase ne fait plus que reconnaître, brancher, répondre
+### R-97 — La fonction Supabase ne fait plus que reconnaître, brancher, répondre — fait le 30/11/2026
 
 - **Règles :** B-04, C-03, C-01
 - **Gravité :** majeur
