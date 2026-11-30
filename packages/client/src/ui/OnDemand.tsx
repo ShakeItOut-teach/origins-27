@@ -1,6 +1,6 @@
 import type { TextKey } from "@o27/data";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { failedAction } from "../game/lazyPart";
 import type { Part } from "../game/lazyPart";
 import { translate } from "../game/text";
@@ -18,6 +18,11 @@ interface Props<P> {
    * s'affiche elle aussi en fiche, que le joueur peut fermer.
    */
   readonly sheet?: boolean;
+  /**
+   * Ce qui tient la place de l'écran pendant l'attente et après une panne : la planche fixe
+   * de la cellule, par exemple. `failed` dit si le morceau n'est pas venu.
+   */
+  readonly still?: (failed: boolean) => ReactNode;
 }
 
 /**
@@ -28,6 +33,7 @@ export function OnDemand<P extends { readonly lang: Lang }>({
   part,
   props,
   sheet = false,
+  still,
 }: Props<P>) {
   const state = useSyncExternalStore(part.subscribe, part.read);
   const titleId = useId();
@@ -42,6 +48,7 @@ export function OnDemand<P extends { readonly lang: Lang }>({
   }
   const hidden = "hidden" in props && props.hidden === true;
   if (hidden || closed) return null;
+  if (still !== undefined) return still(state.status === "failed");
   const t = (key: TextKey): string => translate(props.lang, key);
   if (state.status === "waiting") {
     if (sheet) return null;

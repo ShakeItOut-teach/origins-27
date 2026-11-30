@@ -45,7 +45,6 @@ import type {
   TextKey,
 } from "@o27/data";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { CellCanvas } from "./cell/CellCanvas";
 import { GainFlights } from "./ui/GainFlights";
 import { TitlePage } from "./ui/TitlePage";
 import type { Account } from "./game/api";
@@ -76,7 +75,7 @@ import { BattleSheet } from "./ui/BattleSheet";
 import { JournalSheet, hasBattle } from "./ui/JournalSheet";
 import type { BattleReport } from "./ui/JournalSheet";
 import { EnergyIcon, OrganelleIcon, ResourceIcon } from "./ui/icons";
-import { MapView } from "./ui/OnDemandViews";
+import { CellCanvas, MapView } from "./ui/OnDemandViews";
 import { CalendarSheet, openingName } from "./ui/CalendarSheet";
 import { ChestOverlay } from "./ui/ChestOverlay";
 import type { ChestLoot, ChestTone } from "./ui/ChestOverlay";
@@ -974,7 +973,7 @@ export function App({
         className={`lens${newborn ? " is-newborn" : ""}`}
         hidden={onMap || onRivals || onResearch}
       >
-        <CellCanvas scene={scene} label={t("label.cell")} onTap={tap} />
+        <CellCanvas scene={scene} label={t("label.cell")} onTap={tap} lang={lang} />
         <span className="scale-bar" aria-hidden="true">
           10 µm
         </span>

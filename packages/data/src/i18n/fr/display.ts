@@ -5,4 +5,5 @@ export const frDisplay = {
   "part.failed.text": "Vérifiez la connexion, puis réessayez.",
   "action.retry": "Réessayer",
   "action.reload": "Recharger",
+  "plate.still.cell": "Fig. 1. — Votre cellule, en planche fixe : elle ne peut pas s’animer ici.",
 } as const;

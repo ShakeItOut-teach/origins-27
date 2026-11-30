@@ -1,18 +1,43 @@
 import type { ComponentProps } from "react";
+import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
 import { createPart } from "../game/lazyPart";
+import { translate } from "../game/text";
 import type { MapView as MapViewNow } from "./MapView";
 import { OnDemand } from "./OnDemand";
 import type { RivalsView as RivalsViewNow } from "./RivalsView";
 import type { StatsPanel as StatsPanelNow } from "./StatsPanel";
+import { StillPlate } from "./StillPlate";
 
 /**
  * Les écrans qui ne servent pas au premier écran se chargent à la demande (règle F-15) : le
  * premier chargement reste léger. Chacun garde le nom et les propriétés de l'écran qu'il porte.
  */
 
+const cellCanvas = createPart(() =>
+  import("../cell/CellCanvas").then((module) => module.CellCanvas),
+);
 const mapView = createPart(() => import("./MapView").then((module) => module.MapView));
 const rivalsView = createPart(() => import("./RivalsView").then((module) => module.RivalsView));
 const statsPanel = createPart(() => import("./StatsPanel").then((module) => module.StatsPanel));
+
+/**
+ * La planche vivante de la cellule : PixiJS est lourd. La planche fixe tient sa place pendant
+ * qu'il arrive, et le jeu reste jouable : un toucher récolte.
+ */
+export function CellCanvas(props: ComponentProps<typeof CellCanvasNow>) {
+  return (
+    <OnDemand
+      part={cellCanvas}
+      props={props}
+      still={(failed) => (
+        <StillPlate
+          tap={{ label: props.label, onTap: props.onTap }}
+          {...(failed ? { caption: translate(props.lang, "plate.still.cell") } : {})}
+        />
+      )}
+    />
+  );
+}
 
 /** La goutte et l'océan : ils n'existent qu'à partir de leur palier. */
 export function MapView(props: ComponentProps<typeof MapViewNow>) {

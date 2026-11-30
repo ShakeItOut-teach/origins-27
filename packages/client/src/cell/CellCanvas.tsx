@@ -1,5 +1,6 @@
 import { Application, Graphics } from "pixi.js";
 import { useEffect, useRef } from "react";
+import type { Lang } from "../game/text";
 import { drawScene, makeDecor } from "./draw";
 import type { Ripple, Scene } from "./draw";
 import { drawPredator } from "./oceanLife";
@@ -8,6 +9,7 @@ interface Props {
   readonly scene: Scene;
   readonly label: string;
   readonly onTap: () => void;
+  readonly lang: Lang;
 }
 
 /** La lame de microscope : la cellule vivante, qui réagit au toucher. */
