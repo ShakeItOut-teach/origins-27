@@ -18,7 +18,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `db.ts` : ce que le serveur attend de la base (`DbClient`, `AuthClient`), sans importer
   `supabase-js`. Tout ce qui en revient est `unknown` et se vérifie (règle C-01).
 - `repositories.ts` (`createSupabaseRepositories`) : les adaptateurs vers les fonctions SQL.
-- `season.ts` (saison en cours, foule gardée une minute), `account.ts` (`/reprendre`,
+- `season.ts` (saison en cours ; foule du monde du joueur, gardée une minute par monde —
+  un monde a 500 places, ADR 0022), `account.ts` (`/reprendre`,
   `/supprimer`, `/musee`), `stats.ts`, `play.ts` (`/etat`, `/ordre` et les travaux d'après la
   réponse), `http.ts` (CORS, codes).
 - `rate.ts` (`takeToken`) : la limite de débit de chaque chemin (règle B-08), prise dans la base

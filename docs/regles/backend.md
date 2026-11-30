@@ -149,7 +149,11 @@ dans `data` ; la base refuse d'y placer un joueur de plus. Le coût d'une requê
 monde, jamais du nombre de mondes.
 
 - **Pourquoi :** c'est ce qui permet d'ajouter des joueurs en ajoutant des mondes.
-- **Contrôle :** Machine, à construire (test : un monde plein refuse, un autre s'ouvre) ; Gardien.
+- **Contrôle :** Machine (`supabase/tests/acces.sql`, section 8 bis : 501 appels à
+  `prendre_place`, les 500 premiers au monde 1, le 501e dans un deuxième monde ; deux joueurs
+  jamais à la même place d'un monde ; `lire_foule` bornée et d'un seul monde ; rien ne passe
+  d'un monde à l'autre ; `packages/server/src/router.test.ts` : la foule gardée en mémoire par
+  monde ; ADR 0022) ; Gardien (une fonction nouvelle entre joueurs reste dans son monde).
 
 ## Tenir la charge et les pannes
 

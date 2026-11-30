@@ -159,10 +159,6 @@
       "controle": "un test de purge pour chaque table qui grossit"
     },
     {
-      "regle": "B-14",
-      "controle": "un monde plein refuse un joueur de plus"
-    },
-    {
       "regle": "B-20",
       "controle": "un exemple figé de chaque version de sauvegarde"
     },
