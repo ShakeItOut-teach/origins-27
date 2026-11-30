@@ -1,7 +1,8 @@
 # ADR 0019 — Le contrôle du coût d'`advance` : des tours de boucle comptés
 
 Date : 2026-11-29 · État : acceptée, appliquée par la tâche R-07 du plan
-`docs/plans/2026-11-29-mise-aux-regles.md`
+`docs/plans/2026-11-29-mise-aux-regles.md`. Son point 2 change une règle du jeu : il est en
+ligne depuis le 30/11/2026 mais attend encore la confirmation du propriétaire.
 
 ## Contexte
 

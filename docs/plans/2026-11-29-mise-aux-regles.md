@@ -43,6 +43,20 @@ données n° 1, 2, 3, 4, 7, 27, 32.
   Vérifié avec la partie de test : état lu, deux ordres acceptés, récoltes conservées après
   rechargement, Muséum, fils, discussion fermée, statistiques refusées, chemin inconnu. La
   dette passe à 38 fichiers.
+- 30/11/2026 : la première étape de R-45 est en ligne : le dialogue commun (`ui/Dialog.tsx`)
+  existe et `SheetFrame` passe par lui. Vérifié en ligne : le focus entre dans la fiche, y
+  reste, Échap ferme, le focus revient. Les autres fiches n'y passent pas encore : R-45 n'est
+  pas finie.
+- 30/11/2026 : R-07 est en ligne (naissances rattrapées par lots ; plus rien de programmé après
+  la clôture du jour 27). Avant la sortie, le gardien a comparé avec le moteur d'avant sur
+  2 100 absences tirées au sort : aucune différence pendant la saison. Vérifié avec la partie
+  de test : état lu, une récolte acceptée, gardée après rechargement. Restent R-137 (une armée
+  affamée) et une confirmation du propriétaire (voir « Encore ouvert — après le jour 27 »).
+- 30/11/2026 : R-01 est en ligne (deux onglets ouverts ne font plus perdre la partie). Vérifié
+  avec la partie de test ouverte dans deux onglets : une récolte dans chacun, lue par l'autre
+  après rechargement, la même session, aucun compte créé. La fiche « session perdue » a été
+  vue sur le serveur de développement seulement : la provoquer en ligne coûterait la partie
+  de test. La dette est à 37 fichiers.
 - Les numéros de ligne cités dans ce plan datent de la relecture du 29/11/2026. Après un
   découpage ils ne tombent plus juste : chercher par le nom du type, de la fonction ou de la clé.
 
@@ -92,6 +106,15 @@ Seuls les comptes anonymes sans partie ; un compte qui a une partie n'est jamais
 une mise en ligne qui touche le client, le moteur ou le serveur, la partie de test est ouverte
 sur le site : l'état se lit, un ordre passe, les récoltes tiennent après rechargement.
 
+**Encore ouvert — après le jour 27.** Depuis R-07, une fois la saison close (le minuit qui
+termine le jour 27), le moteur ne programme plus de passage de minuit ni d'attaque de rival
+simulé : plus de nouvelles quêtes du jour, plus de récompense de ligue. À sa relecture, le
+gardien a aussi relevé le jugement du concours parmi ce qui ne se produit plus. La production,
+les chantiers, les naissances et les expéditions continuent. C'est un changement de règle du
+jeu (ADR 0019) que le propriétaire n'a pas encore confirmé. La saison est la même pour tous
+les joueurs : celle en cours finit le 20/12/2026, et rien ne change à l'écran avant. S'il
+refuse, il faudra borner autrement le coût d'une absence après la saison (B-22).
+
 **Encore ouvert — l'ancien compte de visiteur après une récupération par e-mail.** Quand un
 joueur relie sa partie à un e-mail, la partie passe sur son compte ; l'ancien compte de visiteur
 reste, vide, avec les planches du Muséum qu'il avait gagnées (`transferer` ne les déplace pas).
@@ -109,7 +132,7 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
 
 ## Lot 1 — Ce qui peut coûter une partie à un joueur (bloquants)
 
-### R-01 — Deux onglets ouverts ne font plus perdre la partie
+### R-01 — Deux onglets ouverts ne font plus perdre la partie — fait le 30/11/2026
 
 - **Règles :** F-06, F-04, C-16
 - **Gravité :** bloquant
@@ -121,6 +144,12 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
 - **Terminé quand :** test « deux `createApi` sur le même stockage » : le second relit la
   session de l'autre, aucun compte n'est créé ; renouvellements sérialisés entre onglets ; une
   session perdue mène à « retrouver ma partie par e-mail », jamais à un compte neuf.
+- **Suites, rangées dans d'autres tâches :** le verrou entre onglets n'a pas de durée maximale
+  (R-36) ; `forget` peut lever quand le stockage est plein, et une écriture retentée peut
+  recouvrir une session plus récente rangée par un autre onglet (R-03) ; aucun code d'erreur
+  ne part au serveur et les sessions perdues ne sont pas comptées (R-127) ; aucun test ne
+  monte la fiche dans le DOM (R-45). Limite connue, sans remède côté client : pendant le
+  passage à cette version, un onglet resté sur l'ancienne peut encore créer un compte neuf.
 - **Attend :** rien
 - **Écarts couverts :** socle n° 2
 
@@ -150,7 +179,9 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
   page blanche avant React.
 - **Terminé quand :** un seul module ouvre le stockage, rattrape l'accès et retombe sur un
   stockage en mémoire ; test avec un stockage dont l'accès et `setItem` lèvent ; plus aucun
-  `window.localStorage` hors de ce module.
+  `window.localStorage` hors de ce module. Suites de R-01 : `forget` de `client/game/session.ts`
+  ne lève plus quand le stockage est plein ; une écriture de session retentée ne recouvre pas
+  une session plus récente rangée par un autre onglet.
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 3
 
@@ -200,7 +231,7 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
 - **Attend :** rien (doit sortir avant R-08)
 - **Écarts couverts :** socle n° 3
 
-### R-07 — Revenir après une longue absence ne bloque plus la partie
+### R-07 — Revenir après une longue absence ne bloque plus la partie — fait le 30/11/2026
 
 - **Règles :** B-22, B-21
 - **Gravité :** bloquant
@@ -626,7 +657,8 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
   Une réponse ancienne peut remplacer un état plus récent (`store.ts:143-150`). Rien ne relit
   l'état au retour de l'onglet (`store.ts:228-250`).
 - **Terminé quand :** tests « requête muette abandonnée », « réponse lente puis rapide »,
-  « `visibilitychange` relit l'état ».
+  « `visibilitychange` relit l'état ». Suite de R-01 : le verrou entre onglets de
+  `client/game/session.ts` a lui aussi une durée maximale, avec son test.
 - **Attend :** R-05
 - **Écarts couverts :** socle n° 5, 6, 8
 
@@ -758,6 +790,12 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
 - **Terminé quand :** livre le contrôle **F-12 « test du composant de dialogue »** ; pile de
   fiches, une seule modale à la fois ; `pnpm dette` retire les `no-restricted-syntax` de ces
   fichiers.
+- **Avancement :** première étape faite le 30/11/2026 : `ui/Dialog.tsx`, sa logique de focus
+  (`game/dialogFocus.ts`, testée) et `SheetFrame.tsx` qui passe par lui. La fiche « session
+  perdue » de R-01 (`SessionLostSheet.tsx`) y passe aussi. Restent : les copies de
+  `SheetFrame` listées dans « Fichiers », `GuidePanel.tsx`, la pile de fiches et le contrôle
+  F-12, encore « à construire ». Ce contrôle devra aussi monter la fiche « session perdue »
+  (un `alertdialog` sans fermeture) ; un outil de test React demande un ADR.
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 19, 48
 
@@ -1920,7 +1958,11 @@ number` sur des valeurs de la base (`player.ts:908-909`).
   `AccountSheet.tsx`
 - **Constat :** `catch(() => undefined)` (`main.tsx:73`), `catch` muets (`community.ts:438-483`),
   `void promise.then(...)` sans rejet (`ChatPanel.tsx:38`, `AccountSheet.tsx:77`).
-- **Terminé quand :** chaque `catch` appelle `report(code)` ; `finally` pour `busy`.
+- **Terminé quand :** chaque `catch` appelle `report(code)` ; `finally` pour `busy`. Suites de
+  R-01 : un code stable part au serveur quand l'écriture de la session échoue
+  (`stockage_plein`) et quand une session est perdue ; le serveur compte par jour les
+  sessions perdues et le choix fait sur la fiche (lien par e-mail, nouvelle partie), sans
+  donnée personnelle (C-17).
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 39, 41 ; socle n° 33
 
