@@ -4,11 +4,25 @@
  * (règle F-15). Chaque demande de lien porte l'empreinte du secret gardé sur cet appareil :
  * le lien ne s'ouvrira qu'ici (règle F-06).
  */
-import type { Account, LinkResult } from "./api";
 import { askLink, errorCode } from "./link";
 import type { LinkChallenge } from "./link";
 import { isRecord } from "./session";
 import type { Post, SessionKeeper, SessionStorage } from "./session";
+
+/** Résultat d'une demande de lien : envoyé, adresse refusée, trop de demandes, ou panne. */
+export type LinkResult = "sent" | "invalid" | "tooMany" | "failed";
+
+export interface Account {
+  /** L'e-mail auquel la partie est liée, ou `null` si elle n'est liée à rien. */
+  readonly whoAmI: () => Promise<string | null>;
+  /**
+   * Envoie un lien par e-mail. Si l'adresse est nouvelle, le lien y attache la partie en
+   * cours ; si elle a déjà une partie, le lien ouvre cette partie-là sur cet appareil.
+   */
+  readonly linkEmail: (email: string, returnTo: string) => Promise<LinkResult>;
+  /** Session perdue : envoie le lien qui rouvre la partie liée à cette adresse, sans jeton. */
+  readonly recover: (email: string, returnTo: string) => Promise<LinkResult>;
+}
 
 /** Un appel au service des comptes, avec la session du joueur. */
 type AuthCall = (method: "GET" | "PUT", path: string, body: unknown) => Promise<Response>;

@@ -5,6 +5,7 @@
 import { deserializeState, readCrowd, withCrowd } from "@o27/core";
 import type { AbsenceSummary, PlayerState } from "@o27/core";
 import type { Order, VisitInfo } from "@o27/data";
+import type { Account } from "./accountLinks";
 import { createCommunity } from "./community";
 import type { LinkArrival, PageAddress } from "./linkAddress";
 import type { Community } from "./community";
@@ -20,6 +21,7 @@ import type {
 import type { Remote } from "./store";
 
 export { bringsCode, isLinkReturn } from "./linkAddress";
+export type { Account, LinkResult } from "./accountLinks";
 export type { LinkArrival, PageAddress } from "./linkAddress";
 
 export interface ApiDeps {
@@ -39,21 +41,6 @@ export interface ApiDeps {
   readonly now: () => number;
   /** L'adresse de la page au chargement : elle revient peut-être d'un lien reçu par e-mail. */
   readonly address?: PageAddress;
-}
-
-/** Résultat d'une demande de lien : envoyé, adresse refusée, trop de demandes, ou panne. */
-export type LinkResult = "sent" | "invalid" | "tooMany" | "failed";
-
-export interface Account {
-  /** L'e-mail auquel la partie est liée, ou `null` si elle n'est liée à rien. */
-  readonly whoAmI: () => Promise<string | null>;
-  /**
-   * Envoie un lien par e-mail. Si l'adresse est nouvelle, le lien y attache la partie en
-   * cours ; si elle a déjà une partie, le lien ouvre cette partie-là sur cet appareil.
-   */
-  readonly linkEmail: (email: string, returnTo: string) => Promise<LinkResult>;
-  /** Session perdue : envoie le lien qui rouvre la partie liée à cette adresse, sans jeton. */
-  readonly recover: (email: string, returnTo: string) => Promise<LinkResult>;
 }
 
 export interface Api extends Remote {
