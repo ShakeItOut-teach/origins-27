@@ -252,6 +252,36 @@ describe("dialogue avec le serveur", () => {
     expect(calls.some((call) => call.includes("signup"))).toBe(false);
     expect(storage.getItem("o27.session.v1")).toContain('"refresh":"R"');
   });
+
+  it("trop de demandes (429) : l'ordre et l'état échouent sans autre appel, pour réessayer plus tard", async () => {
+    const storage = memory({ "o27.session.v1": JSON.stringify({ access: "A", refresh: "R" }) });
+    const { fetchLike, calls } = fakeFetch(() => [429, { status: "tooMany" }]);
+    const api = createApi({ url: "https://serveur.test", key: "k", fetch: fetchLike, storage });
+    await expect(api.sendOrder("ordre-1", { type: "harvest", taps: 1 })).rejects.toThrow();
+    expect(calls).toEqual(["/functions/v1/jeu/ordre"]);
+    await expect(api.fetchState()).rejects.toThrow();
+    expect(calls).toEqual(["/functions/v1/jeu/ordre", "/functions/v1/jeu/etat"]);
+    expect(storage.getItem("o27.session.v1")).toContain('"access":"A"');
+  });
+});
+
+describe("le serveur refuse pour trop de demandes", () => {
+  it("l'ordre attend 3 s puis repart avec le même identifiant : rien n'est perdu ni compté deux fois", async () => {
+    const server = fakeServer();
+    const store = setup(server);
+    const stop = store.start();
+    await vi.advanceTimersByTimeAsync(200);
+    // Un 429 arrive ici comme un envoi rejeté (test précédent) : trois refus de suite.
+    server.failNext(3);
+    store.send({ type: "harvest", taps: 2 });
+    // Touchers groupés (0,8 s), puis trois refus : un essai toutes les 3 s, pas en boucle serrée.
+    await vi.advanceTimersByTimeAsync(800 + 3 * 3000 - 100);
+    expect(server.received).toEqual([]);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(server.received.map((entry) => entry.id)).toEqual(["ordre-1"]);
+    expect(server.getState().counters.harvests).toBe(2);
+    stop();
+  });
 });
 
 describe("retrouver sa partie par e-mail", () => {
