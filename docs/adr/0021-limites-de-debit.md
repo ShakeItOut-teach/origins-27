@@ -50,17 +50,17 @@ Fenêtre d'une minute pour chaque chemin. « Rythme normal » : le plus soutenu 
 client (`packages/client/src/game/store.ts`, `api.ts`, `community.ts`, `ChatPanel.tsx`,
 `FeedsPanel.tsx`), deux onglets ouverts compris.
 
-| Chemin        | Rythme normal le plus haut, par minute                                          | Limite | Marge |
-| ------------- | ------------------------------------------------------------------------------- | ------ | ----- |
-| `/ordre`      | ~195 : touchers groupés toutes les 0,8 s (75) + un clic par seconde (2 ordres)  | 600    | × 3   |
-| `/etat`       | ~40 : réessai toutes les 3 s dans deux onglets ; sinon ~15 (combats, rechargés) | 120    | × 3   |
-| `/reprendre`  | 20 : réessai toutes les 3 s tant que le transfert échoue ; sinon 1              | 60     | × 3   |
-| `/discussion` | ~21 : relue toutes les 15 s dans deux onglets, panneau rouvert, 3 messages      | 90     | × 4   |
-| `/fils`       | ~10 : relus toutes les 30 s dans deux onglets, plus les rafraîchissements       | 60     | × 6   |
-| `/musee`      | ~5 : une lecture à chaque ouverture du Muséum                                   | 30     | × 6   |
-| `/stats`      | ~5 : une lecture à chaque ouverture, pour un gardien                            | 30     | × 6   |
-| `/avis`       | 1 à 2 (la base en garde au plus 5 par jour)                                     | 10     | × 5   |
-| `/supprimer`  | 1                                                                               | 10     | × 10  |
+| Chemin        | Rythme normal le plus haut, par minute                                             | Limite | Marge |
+| ------------- | ---------------------------------------------------------------------------------- | ------ | ----- |
+| `/ordre`      | ~195 : touchers groupés toutes les 0,8 s (75) + un clic par seconde (2 ordres)     | 600    | × 3   |
+| `/etat`       | ~40 : réessai toutes les 3 s dans deux onglets ; sinon ~15 (combats, rechargés)    | 120    | × 3   |
+| `/reprendre`  | 20 par onglet (réessai toutes les 3 s si le transfert échoue), 40 à deux ; sinon 1 | 60     | × 1,5 |
+| `/discussion` | ~21 : relue toutes les 15 s dans deux onglets, panneau rouvert, 3 messages         | 90     | × 4   |
+| `/fils`       | ~10 : relus toutes les 30 s dans deux onglets, plus les rafraîchissements          | 60     | × 6   |
+| `/musee`      | ~5 : une lecture à chaque ouverture du Muséum                                      | 30     | × 6   |
+| `/stats`      | ~5 : une lecture à chaque ouverture, pour un gardien                               | 30     | × 6   |
+| `/avis`       | 1 à 2 (la base en garde au plus 5 par jour)                                        | 10     | × 5   |
+| `/supprimer`  | 1                                                                                  | 10     | × 10  |
 
 Un ordre refusé pour trop de demandes reste dans la file de l'appareil et repart avec le même
 identifiant 3 s plus tard (tests du client) : rien n'est perdu ni compté deux fois.

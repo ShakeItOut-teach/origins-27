@@ -941,7 +941,7 @@ $$;
 -- 8. Limites de débit (règle B-08) : une fenêtre par joueur et par chemin, tenue par la base, et
 -- un verrou par joueur avant de compter les avis et les messages.
 reset role;
-do $
+do $$
 declare
   alice constant uuid := '00000000-0000-4000-8000-00000000000a';
   bob constant uuid := '00000000-0000-4000-8000-00000000000b';
@@ -1031,12 +1031,12 @@ begin
     raise exception 'ECHEC : le verrou des messages est pris pour un joueur sans banc';
   end if;
 end;
-$;
+$$;
 
 -- Un joueur, ou un visiteur, ne lit pas les débits et ne prend pas de jeton lui-même.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
-do $
+do $$
 begin
   begin
     perform count(*) from public.debits;
@@ -1054,10 +1054,10 @@ begin
   exception when insufficient_privilege then null;
   end;
 end;
-$;
+$$;
 
 set local role anon;
-do $
+do $$
 begin
   begin
     perform public.prendre_jeton('00000000-0000-4000-8000-00000000000a', 'etat', 1000, 1, 0);
@@ -1065,7 +1065,7 @@ begin
   exception when insufficient_privilege then null;
   end;
 end;
-$;
+$$;
 
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
