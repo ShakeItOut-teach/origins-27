@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { takeCrashes } from "./crash";
 import { createPart, failedAction, retryWhenOnline } from "./lazyPart";
 
@@ -81,9 +81,14 @@ describe("un morceau qui n'est pas venu, quand le réseau revient", () => {
     const network = new EventTarget();
     const stop = retryWhenOnline(part, network);
     await part.start();
+    expect(part.read()).toEqual({ status: "failed", tries: 1 });
+    // Sans rappeler `start` : seul le retour du réseau peut relancer le chargement.
     network.dispatchEvent(new Event("online"));
-    await part.start();
-    expect(part.read()).toEqual({ status: "ready", value: "carte" });
+    expect(tries).toBe(2);
+    expect(part.read()).toEqual({ status: "waiting" });
+    await vi.waitFor(() => {
+      expect(part.read()).toEqual({ status: "ready", value: "carte" });
+    });
     stop();
   });
 
