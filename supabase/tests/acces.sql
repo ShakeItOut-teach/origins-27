@@ -938,7 +938,136 @@ begin
 end;
 $$;
 
--- 8. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
+-- 8. Limites de débit (règle B-08) : une fenêtre par joueur et par chemin, tenue par la base, et
+-- un verrou par joueur avant de compter les avis et les messages.
+reset role;
+do $
+declare
+  alice constant uuid := '00000000-0000-4000-8000-00000000000a';
+  bob constant uuid := '00000000-0000-4000-8000-00000000000b';
+  fred constant uuid := '00000000-0000-4000-8000-0000000000f1';
+  saison bigint;
+begin
+  select id into strict saison from public.saisons order by debut desc limit 1;
+
+  -- Trois demandes par minute : trois passent, la quatrième et les suivantes non.
+  for i in 1..3 loop
+    if not public.prendre_jeton(alice, 'etat', 3, 60000, 1000 + i) then
+      raise exception 'ECHEC : une demande dans la limite est refusée (n° %)', i;
+    end if;
+  end loop;
+  if public.prendre_jeton(alice, 'etat', 3, 60000, 2000)
+    or public.prendre_jeton(alice, 'etat', 3, 60000, 3000) then
+    raise exception 'ECHEC : une demande au-delà de la limite passe';
+  end if;
+  if (select nombre from public.debits where joueur = alice and chemin = 'etat') <> 4 then
+    raise exception 'ECHEC : le compte des demandes refusées n''est pas plafonné';
+  end if;
+
+  -- Un autre chemin, un autre joueur : chacun sa fenêtre.
+  if not public.prendre_jeton(alice, 'ordre', 3, 60000, 3000) then
+    raise exception 'ECHEC : la limite d''un chemin bloque un autre chemin';
+  end if;
+  if not public.prendre_jeton(bob, 'etat', 3, 60000, 3000) then
+    raise exception 'ECHEC : la limite d''un joueur bloque un autre joueur';
+  end if;
+
+  -- La fenêtre dure 60 s à partir de la première demande, pas de la dernière refusée.
+  if public.prendre_jeton(alice, 'etat', 3, 60000, 61000) then
+    raise exception 'ECHEC : la fenêtre se rouvre avant sa fin';
+  end if;
+  if not public.prendre_jeton(alice, 'etat', 3, 60000, 61001) then
+    raise exception 'ECHEC : la fenêtre ne se rouvre pas à sa fin';
+  end if;
+  if (select debut from public.debits where joueur = alice and chemin = 'etat') <> 61001
+    or (select nombre from public.debits where joueur = alice and chemin = 'etat') <> 1 then
+    raise exception 'ECHEC : la nouvelle fenêtre ne repart pas de zéro';
+  end if;
+  -- Une heure qui recule (une autre instance du serveur) compte dans la fenêtre en cours.
+  perform public.prendre_jeton(alice, 'etat', 3, 60000, 50000);
+  if (select debut from public.debits where joueur = alice and chemin = 'etat') <> 61001
+    or (select nombre from public.debits where joueur = alice and chemin = 'etat') <> 2 then
+    raise exception 'ECHEC : une heure qui recule ouvre une nouvelle fenêtre';
+  end if;
+
+  -- La table ne grossit pas avec le temps : une ligne par joueur et par chemin, réécrite.
+  for i in 1..50 loop
+    perform public.prendre_jeton(alice, 'etat', 3, 60000, 100000 + i * 60000);
+  end loop;
+  if (select count(*) from public.debits where joueur = alice) <> 2 then
+    raise exception 'ECHEC : la table des débits garde une ligne par fenêtre';
+  end if;
+
+  -- Le verrou est pris avant de compter : il tient jusqu'à la fin de la transaction.
+  perform public.donner_avis(bob, '2027-01-12', 12, 9, 4::smallint, 'Bien', 'fr', 5);
+  if not exists (
+    select 1 from pg_locks l
+    where l.locktype = 'advisory' and l.pid = pg_backend_pid() and l.objsubid = 2
+      and l.classid::text::bigint = 27001
+      and l.objid::text::bigint = (hashtext(bob::text)::bigint & 4294967295)
+  ) then
+    raise exception 'ECHEC : donner_avis compte les avis sans verrou';
+  end if;
+  if public.ecrire_message(saison, bob, 'Encore', 9, 2, 7) <> 'ok' then
+    raise exception 'ECHEC : un membre du banc ne peut plus écrire';
+  end if;
+  if not exists (
+    select 1 from pg_locks l
+    where l.locktype = 'advisory' and l.pid = pg_backend_pid() and l.objsubid = 2
+      and l.classid::text::bigint = 27002
+      and l.objid::text::bigint = (hashtext(bob::text)::bigint & 4294967295)
+  ) then
+    raise exception 'ECHEC : ecrire_message compte les messages sans verrou';
+  end if;
+  -- Fred n'a pas le palier de la discussion : refusé avant de compter, sans verrou.
+  if public.ecrire_message(saison, fred, 'x', 10, 2, 7) <> 'banc' then
+    raise exception 'ECHEC : un joueur sous le palier écrit dans la discussion';
+  end if;
+  if exists (
+    select 1 from pg_locks l
+    where l.locktype = 'advisory' and l.pid = pg_backend_pid() and l.classid::text::bigint = 27002
+      and l.objid::text::bigint = (hashtext(fred::text)::bigint & 4294967295)
+  ) then
+    raise exception 'ECHEC : le verrou des messages est pris pour un joueur sans banc';
+  end if;
+end;
+$;
+
+-- Un joueur, ou un visiteur, ne lit pas les débits et ne prend pas de jeton lui-même.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
+do $
+begin
+  begin
+    perform count(*) from public.debits;
+    raise exception 'ECHEC : un joueur lit la table des débits';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.prendre_jeton('00000000-0000-4000-8000-00000000000a', 'etat', 1000, 1, 0);
+    raise exception 'ECHEC : un joueur prend un jeton sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    delete from public.debits;
+    raise exception 'ECHEC : un joueur efface ses débits';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$;
+
+set local role anon;
+do $
+begin
+  begin
+    perform public.prendre_jeton('00000000-0000-4000-8000-00000000000a', 'etat', 1000, 1, 0);
+    raise exception 'ECHEC : un visiteur prend un jeton';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$;
+
+-- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$
 declare
@@ -955,7 +1084,8 @@ begin
     or exists (select 1 from public.attaques a where a.attaquant = alice or a.defenseur = alice)
     or exists (select 1 from public.espionnages e where e.espion = alice or e.cible = alice)
     or exists (select 1 from public.votes_chef v where v.votant = alice)
-    or exists (select 1 from public.messages_alliance m where m.auteur = alice) then
+    or exists (select 1 from public.messages_alliance m where m.auteur = alice)
+    or exists (select 1 from public.debits d where d.joueur = alice) then
     raise exception 'ECHEC : il reste des données du joueur après la suppression de son compte';
   end if;
   if (select count(*) from public.avis a where a.joueur is null) <> 2 then
