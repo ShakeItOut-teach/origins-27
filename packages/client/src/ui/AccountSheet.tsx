@@ -7,7 +7,7 @@ import type { Lang } from "../game/text";
 import type { Installer } from "../game/visit";
 import { FeedbackPanel } from "./FeedbackPanel";
 import { LegalPanel } from "./LegalPanel";
-import { StatsPanel } from "./StatsPanel";
+import { StatsPanel } from "./OnDemandViews";
 
 interface Props {
   /** Absent quand le jeu tourne sans serveur : il ne reste alors que l'installation et les règles. */

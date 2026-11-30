@@ -1,0 +1,43 @@
+/* Un écran chargé à la demande : son attente, puis sa panne (règle F-05). */
+.on-demand-wait {
+  margin: var(--space-6) auto;
+  color: var(--ink-soft);
+  font-style: italic;
+  font-size: 15px;
+  text-align: center;
+}
+
+.on-demand-failed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 26em;
+  margin: var(--space-5) auto;
+  padding: var(--space-4);
+  text-align: center;
+}
+
+section.on-demand-failed {
+  border-top: 3px double var(--ink);
+  border-bottom: 3px double var(--ink);
+}
+
+.on-demand-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.on-demand-text {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+/* La panne d'une fiche passe devant tout, comme la fiche qu'elle remplace. */
+.veil.on-demand-veil {
+  z-index: var(--layer-top);
+}

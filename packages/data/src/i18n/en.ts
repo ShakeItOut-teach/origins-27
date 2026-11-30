@@ -12,6 +12,7 @@ import { enAlliance } from "./en/alliance";
 import { enGazette } from "./en/gazette";
 import { enGuide } from "./en/guide";
 import { enAccount } from "./en/account";
+import { enDisplay } from "./en/display";
 
 export const en = {
   ...enCell,
@@ -23,4 +24,5 @@ export const en = {
   ...enGazette,
   ...enGuide,
   ...enAccount,
+  ...enDisplay,
 } as const satisfies Record<TextKey, string>;
