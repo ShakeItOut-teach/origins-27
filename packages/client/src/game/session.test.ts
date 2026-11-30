@@ -48,6 +48,8 @@ function authServer(options: { live?: string | null; down?: "500" | "network" } 
   let access: string | null = null;
   let down = options.down ?? null;
   const calls: string[] = [];
+  /** Les jetons de renouvellement présentés, dans l'ordre. */
+  const presented: unknown[] = [];
   const grant = (): [number, unknown] => {
     n += 1;
     live = `R${String(n)}`;
@@ -59,6 +61,7 @@ function authServer(options: { live?: string | null; down?: "500" | "network" } 
     if (path.includes("grant_type=refresh_token")) {
       const asked: unknown =
         typeof body === "object" && body !== null ? Object.values(body)[0] : null;
+      presented.push(asked);
       return asked === live ? grant() : [400, { error_code: "refresh_token_already_used" }];
     }
     if (path.includes("/auth/v1/otp")) return [200, {}];
@@ -82,6 +85,11 @@ function authServer(options: { live?: string | null; down?: "500" | "network" } 
     calls,
     signups: () => calls.filter((call) => call.includes("/auth/v1/signup")).length,
     refreshes: () => calls.filter((call) => call.includes("grant_type=refresh_token")).length,
+    presented,
+    /** Le jeton d'accès expire : le prochain appel devra renouveler. */
+    expire: () => {
+      access = null;
+    },
     repair: () => {
       down = null;
     },
@@ -230,4 +238,38 @@ describe("deux onglets sur le même appareil", () => {
       expect(server.signups()).toBe(0);
     },
   );
+});
+
+/** Un stockage plein : toute écriture de la session lève, comme `QuotaExceededError`. */
+function fullStorage(initial: Record<string, string> = {}) {
+  const storage = sharedStorage(initial);
+  return {
+    ...storage,
+    setItem: (key: string) => {
+      throw new DOMException(`stockage plein (${key})`, "QuotaExceededError");
+    },
+  };
+}
+
+describe("un stockage qui refuse d'écrire", () => {
+  it("setItem lève : l'ancien jeton n'est jamais représenté, et le joueur n'est pas déclaré perdu", async () => {
+    const server = authServer();
+    const api = tab(server, fullStorage(EXPIRED));
+    expect((await api.fetchState()).state.seed).toBe(5);
+    server.expire();
+    expect((await api.fetchState()).state.seed).toBe(5);
+    expect((await api.fetchState()).state.seed).toBe(5);
+    expect(server.presented).toEqual(["R0", "R1"]);
+    expect(api.session.lost()).toBe(false);
+    expect(server.signups()).toBe(0);
+  });
+
+  it("setItem lève à la première visite : un seul compte, gardé en mémoire", async () => {
+    const server = authServer({ live: null });
+    const api = tab(server, fullStorage());
+    expect((await api.fetchState()).state.seed).toBe(5);
+    expect((await api.fetchState()).state.seed).toBe(5);
+    expect(api.session.lost()).toBe(false);
+    expect(server.signups()).toBe(1);
+  });
 });

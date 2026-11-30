@@ -110,6 +110,11 @@ interface Tab {
   session: Session | null;
   /** Le jeton de renouvellement refusé par le serveur, tant qu'aucun autre ne l'a remplacé. */
   lostRefresh: string | null;
+  /**
+   * Vrai quand l'appareil a refusé d'écrire la session (stockage plein ou bloqué) : celle de
+   * la mémoire est alors plus récente que celle du stockage, et c'est elle qui fait foi.
+   */
+  unsaved: boolean;
   readonly listeners: Set<() => void>;
 }
 
@@ -121,6 +126,9 @@ function setLost(tab: Tab, refresh: string | null): void {
 
 /** Relit la session sur l'appareil ; une session neuve rangée par un autre onglet lève la perte. */
 function reread(tab: Tab): Session | null {
+  // Une session que l'appareil n'a pas pu ranger ne doit pas être écrasée par l'ancienne :
+  // on retente l'écriture, et tant qu'elle échoue, la mémoire fait foi.
+  if (tab.unsaved && tab.session !== null && !write(tab, tab.session)) return tab.session;
   const stored = loadSession(tab.deps.storage, SESSION_KEY);
   if (stored === null) return null;
   tab.session = stored;
@@ -128,9 +136,22 @@ function reread(tab: Tab): Session | null {
   return stored;
 }
 
+/** Range la session sur l'appareil ; rend faux si l'appareil refuse. */
+function write(tab: Tab, session: Session): boolean {
+  try {
+    tab.deps.storage.setItem(SESSION_KEY, JSON.stringify(session));
+    tab.unsaved = false;
+  } catch {
+    // Stockage plein ou bloqué : le jeu continue avec la session en mémoire, et l'écriture
+    // sera retentée à la prochaine lecture (voir `reread`).
+    tab.unsaved = true;
+  }
+  return !tab.unsaved;
+}
+
 function save(tab: Tab, next: Session): Session {
   tab.session = next;
-  tab.deps.storage.setItem(SESSION_KEY, JSON.stringify(next));
+  write(tab, next);
   return next;
 }
 
@@ -205,6 +226,7 @@ export function createSessionKeeper(deps: KeeperDeps): SessionKeeper {
     deps,
     session: loadSession(deps.storage, SESSION_KEY),
     lostRefresh: null,
+    unsaved: false,
     listeners: new Set(),
   };
   deps.watch?.((key) => {
