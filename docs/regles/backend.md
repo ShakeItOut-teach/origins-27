@@ -81,7 +81,10 @@ Chaque chemin du serveur a une limite chiffrée par joueur et par fenêtre de te
 travail. La création de comptes est limitée par adresse. Au-delà : réponse « trop de demandes ».
 
 - **Pourquoi :** un seul script ne doit pas pouvoir ralentir le jeu de tous.
-- **Contrôle :** Machine, à construire (un test de limite par chemin) ; Gardien.
+- **Contrôle :** Machine (`packages/server/src/limits.test.ts` : chaque chemin de
+  `SERVER_ROUTES` prend son jeton en premier, avec la limite de `data`, et refuse au-delà ;
+  `supabase/tests/acces.sql` : `prendre_jeton` et ses droits ; ADR 0021) ; Gardien. À construire :
+  la limite par adresse à la création de comptes (tâche R-22).
 
 ## La base de données
 

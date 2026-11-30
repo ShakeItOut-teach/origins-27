@@ -156,10 +156,6 @@
       "controle": "un test « entrée invalide » et « corps trop gros » par chemin"
     },
     {
-      "regle": "B-08",
-      "controle": "un test de limite de débit par chemin du serveur"
-    },
-    {
       "regle": "B-13",
       "controle": "un test de purge pour chaque table qui grossit"
     },
