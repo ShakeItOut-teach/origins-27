@@ -6,7 +6,6 @@ import { deserializeState, readCrowd, withCrowd } from "@o27/core";
 import type { AbsenceSummary, PlayerState } from "@o27/core";
 import type { Order, VisitInfo } from "@o27/data";
 import { createCommunity } from "./community";
-import type { LinkChallenge, LinkRequest } from "./link";
 import type { LinkArrival, PageAddress } from "./linkAddress";
 import type { Community } from "./community";
 import { PREVIOUS_KEY, createSessionKeeper, isRecord, loadSession, readSession } from "./session";
@@ -67,25 +66,6 @@ export interface Api extends Remote {
   readonly link: Promise<LinkArrival>;
 }
 
-function errorCode(payload: unknown): string {
-  if (!isRecord(payload)) return "";
-  const code = payload.error_code ?? payload.code;
-  return typeof code === "string" ? code : "";
-}
-
-/** Envoie un lien qui ouvre sur cet appareil la partie déjà liée à cette adresse. */
-async function sendOpenLink(
-  post: Post,
-  email: string,
-  returnTo: string,
-  proof: LinkChallenge,
-): Promise<LinkResult> {
-  const back = `redirect_to=${encodeURIComponent(returnTo)}`;
-  const open = await post(`/auth/v1/otp?${back}`, { email, create_user: false, ...proof }, null);
-  if (open.ok) return "sent";
-  return open.status === 429 ? "tooMany" : "failed";
-}
-
 /** Un appel à la fonction du jeu, avec la session du joueur. */
 type GameCall = (path: string, body: unknown) => Promise<Response>;
 
@@ -127,62 +107,6 @@ async function bringPreviousGame({ storage, post, call, keeper }: Transfer): Pro
   storage.setItem(PREVIOUS_KEY, "");
 }
 
-/** Un appel au service des comptes, avec la session du joueur. */
-type AuthCall = (method: "GET" | "PUT", path: string, body: unknown) => Promise<Response>;
-
-/**
- * Le compte du joueur : à quoi la partie est liée, et les liens par e-mail. Chaque demande de
- * lien porte l'empreinte du secret gardé sur cet appareil (`challenge`) : le lien ne
- * s'ouvrira qu'ici.
- */
-function createAccount(
-  post: Post,
-  authCall: AuthCall,
-  challenge: (request: LinkRequest) => Promise<LinkChallenge>,
-): Account {
-  return {
-    whoAmI: async () => readEmail(await authCall("GET", "/auth/v1/user", null)),
-    async linkEmail(email, returnTo) {
-      const back = `redirect_to=${encodeURIComponent(returnTo)}`;
-      const proof = await challenge({ purpose: "link", email });
-      const attach = await authCall("PUT", `/auth/v1/user?${back}`, { email, ...proof });
-      if (attach.ok) return "sent";
-      if (attach.status === 429) return "tooMany";
-      const code = errorCode(await attach.json().catch(() => null));
-      if (code === "email_address_invalid" || code === "validation_failed") return "invalid";
-      if (code !== "email_exists") return "failed";
-
-      // Cette adresse a déjà une partie : on envoie un lien pour l'ouvrir ici.
-      const open = await challenge({ purpose: "recover", email });
-      return sendOpenLink(post, email, returnTo, open);
-    },
-    recover: async (email, returnTo) =>
-      sendOpenLink(post, email, returnTo, await challenge({ purpose: "recover", email })),
-  };
-}
-
-/** L'e-mail confirmé d'une réponse de `GET /auth/v1/user`, ou `null`. */
-async function readEmail(response: Response): Promise<string | null> {
-  if (!response.ok) return null;
-  const payload: unknown = await response.json();
-  if (!isRecord(payload)) return null;
-  return typeof payload.email === "string" && payload.email !== "" ? payload.email : null;
-}
-
-type Request = (method: "GET", path: string, body: null, token: string) => Promise<Response>;
-
-/**
- * L'e-mail du compte de cet appareil, lu avec la session déjà rangée ici (renouvelée si son
- * jeton a expiré). Sans session sur l'appareil, rien n'est lu : aucun compte n'est créé.
- */
-async function ownEmailOf(keeper: SessionKeeper, request: Request): Promise<string | null> {
-  const current = keeper.current();
-  if (current === null) return null;
-  const first = await request("GET", "/auth/v1/user", null, current.access);
-  if (first.status !== 401 && first.status !== 403) return readEmail(first);
-  return readEmail(await request("GET", "/auth/v1/user", null, (await keeper.renew()).access));
-}
-
 /**
  * Le retour d'un lien, au chargement de la page ; une panne est dite, jamais avalée.
  * L'échange ne sert qu'au retour d'un lien : son code se charge à la demande (règle F-15).
@@ -196,10 +120,13 @@ function arrive(deps: ApiDeps, post: Post, ownEmail: () => Promise<string | null
     .catch((): LinkArrival => "failed");
 }
 
-/** Avant une demande de lien : le secret de l'appareil, chargé à la demande lui aussi. */
-async function challengeFor(deps: ApiDeps, request: LinkRequest): Promise<LinkChallenge> {
-  const { askLink } = await import("./link");
-  return askLink(deps.storage, deps.now(), request);
+/** Le compte : son code se charge à la première demande (règle F-15). */
+function lazyAccount(load: () => Promise<Account>): Account {
+  return {
+    whoAmI: async () => (await load()).whoAmI(),
+    linkEmail: async (email, returnTo) => (await load()).linkEmail(email, returnTo),
+    recover: async (email, returnTo) => (await load()).recover(email, returnTo),
+  };
 }
 
 export function createApi(deps: ApiDeps): Api {
@@ -225,7 +152,9 @@ export function createApi(deps: ApiDeps): Api {
   // Tant que le retour d'un lien n'est pas réglé, aucun appel ne part : la session va
   // peut-être changer.
   const keeper = createSessionKeeper({ ...deps, post });
-  const link = arrive(deps, post, () => ownEmailOf(keeper, request));
+  const link = arrive(deps, post, async () =>
+    (await import("./accountLinks")).ownEmailOf(keeper, request),
+  );
   const renew = keeper.renew;
 
   /** Appelle la fonction du jeu ; si le jeton est périmé, le renouvelle et réessaie une fois. */
@@ -284,7 +213,10 @@ export function createApi(deps: ApiDeps): Api {
     return request(method, path, body, renewed.access);
   };
 
-  const account = createAccount(post, authCall, (asked) => challengeFor(deps, asked));
+  const accountDeps = { post, authCall, storage: deps.storage, now: deps.now };
+  const account = lazyAccount(async () =>
+    (await import("./accountLinks")).createAccount(accountDeps),
+  );
 
   // Le compte n'existe plus : la prochaine visite en recevra un neuf.
   const community = createCommunity(call, keeper.forget);

@@ -23,18 +23,6 @@ export const frAccount = {
     "Sans e-mail lié, la partie d’avant sera perdue pour de bon. Avec un e-mail, elle ne reviendra ici que par son lien.",
   "session.lost.yes": "Oui, commencer",
   "session.lost.no": "Non, revenir",
-  "link.linked.title": "Votre e-mail est lié",
-  "link.linked.text":
-    "Votre partie est liée à cet e-mail. Pour la retrouver ailleurs, demandez le lien sur l’autre appareil.",
-  "link.notHere.title": "Ce lien n’a pas été demandé ici",
-  "link.notHere.text":
-    "Un lien ne s’ouvre que sur l’appareil et dans le navigateur qui l’ont demandé.",
-  "link.expired.title": "Ce lien a expiré",
-  "link.expired.text": "Un lien ne sert qu’une fois, et peu de temps.",
-  "link.failed.title": "Le lien ne s’est pas ouvert",
-  "link.failed.text": "Le serveur n’a pas répondu. Vérifiez la connexion, puis réessayez.",
-  "link.retry": "Réessayer",
-  "link.again": "Votre partie n’a pas bougé : redemandez le lien ici, depuis « Ma partie ».",
 
   "menu.feedback": "Donner mon avis",
   "menu.install": "Installer le jeu",

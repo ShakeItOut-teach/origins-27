@@ -106,7 +106,8 @@ export async function askLink(
   return { code_challenge: await challengeOf(verifier), code_challenge_method: "s256" };
 }
 
-function errorCode(payload: unknown): string {
+/** Le code d'erreur d'une réponse de Supabase Auth, ou une chaîne vide. */
+export function errorCode(payload: unknown): string {
   if (!isRecord(payload)) return "";
   const code = payload.error_code ?? payload.code;
   return typeof code === "string" ? code : "";

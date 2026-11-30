@@ -1,4 +1,5 @@
-import type { TextKey } from "@o27/data";
+import { enLink, frLink } from "@o27/data";
+import type { LinkTextKey } from "@o27/data";
 import { useEffect, useState } from "react";
 import type { LinkArrival } from "../game/api";
 import { translate } from "../game/text";
@@ -16,12 +17,19 @@ interface Props {
 
 type Shown = Exclude<LinkArrival, "none" | "opened">;
 
-const TEXTS: Readonly<Record<Shown, { readonly title: TextKey; readonly text: TextKey }>> = {
-  linked: { title: "link.linked.title", text: "link.linked.text" },
-  notHere: { title: "link.notHere.title", text: "link.notHere.text" },
-  expired: { title: "link.expired.title", text: "link.expired.text" },
-  failed: { title: "link.failed.title", text: "link.failed.text" },
+/** Les textes de la fiche, chargés avec elle. */
+const LINK_TEXTS: Readonly<Record<Lang, Readonly<Record<LinkTextKey, string>>>> = {
+  fr: frLink,
+  en: enLink,
 };
+
+const TEXTS: Readonly<Record<Shown, { readonly title: LinkTextKey; readonly text: LinkTextKey }>> =
+  {
+    linked: { title: "link.linked.title", text: "link.linked.text" },
+    notHere: { title: "link.notHere.title", text: "link.notHere.text" },
+    expired: { title: "link.expired.title", text: "link.expired.text" },
+    failed: { title: "link.failed.title", text: "link.failed.text" },
+  };
 
 /**
  * Le lien reçu par e-mail n'a pas ouvert de session ici : il a seulement lié l'e-mail à la
@@ -29,7 +37,7 @@ const TEXTS: Readonly<Record<Shown, { readonly title: TextKey; readonly text: Te
  * a expiré, ou le serveur n'a pas répondu. La fiche le dit, et dit quoi faire.
  */
 export function LinkArrivalSheet({ link, lang, onRetry }: Props) {
-  const t = (key: TextKey): string => translate(lang, key);
+  const t = (key: LinkTextKey): string => LINK_TEXTS[lang][key];
   const [arrival, setArrival] = useState<LinkArrival>("none");
   const [closed, setClosed] = useState(false);
 
@@ -54,7 +62,7 @@ export function LinkArrivalSheet({ link, lang, onRetry }: Props) {
       veilClassName="veil veil-bottom link-arrival"
       className="sheet"
       testId="link-arrival"
-      close={{ label: t("action.close"), onClose: close }}
+      close={{ label: translate(lang, "action.close"), onClose: close }}
     >
       {(titleId) => (
         <>
@@ -81,7 +89,7 @@ export function LinkArrivalSheet({ link, lang, onRetry }: Props) {
               data-testid="link-arrival-back"
               onClick={close}
             >
-              {t("action.continue")}
+              {translate(lang, "action.continue")}
             </button>
           </div>
         </>

@@ -10,7 +10,9 @@ import {
   SEASON_DAYS,
   ZONE_EVENT_KINDS,
   en,
+  enLink,
   fr,
+  frLink,
   MAX_RELEASED_TIER,
   MUTATION_IDS,
   ORDER_TYPES,
@@ -182,6 +184,14 @@ describe("ordres", () => {
 });
 
 describe("textes", () => {
+  it("les textes du retour d'un lien : mêmes clés, aucun texte vide, aucune clé partagée", () => {
+    expect(Object.keys(enLink).sort()).toEqual(Object.keys(frLink).sort());
+    for (const text of [...Object.values(frLink), ...Object.values(enLink)]) {
+      expect(text.trim().length).toBeGreaterThan(0);
+    }
+    for (const key of Object.keys(frLink)) expect(Object.keys(fr)).not.toContain(key);
+  });
+
   it("mêmes clés en français et en anglais, aucun texte vide", () => {
     expect(Object.keys(en).sort()).toEqual(Object.keys(fr).sort());
     for (const text of [...Object.values(fr), ...Object.values(en)]) {
