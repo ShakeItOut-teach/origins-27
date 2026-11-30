@@ -2,6 +2,11 @@
 
 Date : 2026-11-30 · État : acceptée (réponses du propriétaire du 30/11/2026)
 
+Mise à jour du 30/11/2026 : le propriétaire a envoyé ensuite, le même jour, trois messages sur
+les classements, une médaille d'honneur, la fin de la semaine d'ouverture et le passage à la
+saison suivante (ADR 0025). La liste à jour de ce qui reste à préciser pour R-139 est dans
+l'ADR 0025 ; elle remplace celle d'ici.
+
 ## Contexte
 
 L'ADR 0023 laissait ouverte la question de l'ancien compte de visiteur, que le propriétaire

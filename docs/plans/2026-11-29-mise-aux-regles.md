@@ -107,7 +107,8 @@ ce que le joueur voit), `tests-qualite` (contrôles et tests seuls). Le gardien 
 Le propriétaire a répondu le 29/11/2026 (ADR 0018), puis le 30/11/2026 aux points restés
 ouverts (ADR 0020), et de nouveau le 30/11/2026 à cinq questions (ADR 0023, qui garde chaque
 question et sa réponse mot pour mot). Il a encore répondu le même jour sur l'ancien compte de
-visiteur et sur la fermeture (ADR 0024).
+visiteur et sur la fermeture (ADR 0024), puis a envoyé trois messages sur les classements, une
+médaille d'honneur et l'après-saison (ADR 0025).
 
 **D1 — Le hasard dans les chasses : non.** Une chasse (proie, prédateur, Léviathan,
 apprivoisement) se décide par la force et les choix du joueur, comme un combat. La règle `B-25`
@@ -161,9 +162,9 @@ et pas de guerres entre mondes. C'est ce que R-11 applique déjà.
 **Encore ouvert — les mondes.** Il a écrit « communiquer », pas « voir » : ce que deux mondes
 voient l'un de l'autre pendant la saison reste ouvert (un classement de toute la saison, par
 exemple) ; à la fin, le podium est celui de tout le serveur (ADR 0024). Restent ouverts
-aussi : la façon de répartir les joueurs ; un classement de toute
-la saison en plus de celui du monde ; dire ou non, au Muséum, de quel monde venait l'espèce ;
-changer de monde pour rejoindre un ami ; redonner la place d'un compte supprimé. Rien de cela
+aussi : la façon de répartir les joueurs ; un classement de toute la saison en plus de celui
+du monde (une lecture possible de son « classement du server + un classement saison », ADR 0025) ; dire ou non, au Muséum, de quel monde venait l'espèce ; changer de monde pour
+rejoindre un ami (il veut une « possibilité de jouer entre amis », ADR 0025) ; redonner la place d'un compte supprimé. Rien de cela
 ne se voit tant qu'un seul monde est ouvert.
 
 **Le serveur ferme le jour 28, et un podium s'affiche** (30/11/2026, ADR 0023). Réponse du
@@ -184,12 +185,24 @@ mondes confondus. Les « choix réalisés » : « Qu'est ce qui à fait que c'es
 d'un velociraptor » (lu : les choix du joueur qui ont mené son organisme à sa forme finale).
 La saison suivante : « on peut dire tous les mois un nouveau server lance une saison ».
 
-**Encore ouvert — la fermeture et le podium.** À lui faire confirmer : la fermeture au minuit
-qui clôt le jour 27 (lecture de « après le jour 27 ») ; les choix que le podium montre
-(lecture de sa réponse sur « choix réalisés ») ; le rythme d'une saison par mois (« on peut
-dire »). Ses réponses ne disent pas : ce qui se passe quand la semaine d'ouverture est finie ;
-le jour où commence une saison ; si le joueur d'une saison finie est amené de lui-même sur la
-nouvelle. La spécification de R-139 le lui fera préciser.
+**Deux classements, une médaille, et l'après-saison** (30/11/2026, ADR 0025). Trois messages
+du propriétaire, gardés mot pour mot dans l'ADR 0025. Le premier, sans question posée :
+« donc classement du server + un classement saison. Le joueur se voit attribuer une médaille
+d'honneur avec en récompense un skin de cellule gold qui se voit sur la map et sur sa cellule.
+argent pour le second, bronze pour le troisième. » Il y a donc deux classements ; « Le
+joueur » (lu : le premier) reçoit une médaille d'honneur et une apparence dorée de sa cellule
+« qui se voit sur la map et sur sa cellule ». Sur la fin de la semaine d'ouverture : « Il peut
+y avoir un récap des temps forts de la saison, des plus gros tops et destructions ou
+anéantissements et ça passe en boucle sur la map. rien de plus » (première réponse, à
+confirmer). Sur le passage à la saison suivante : « Un lien d'inscription est directement
+proposé aux joueurs pour la deuxième saison, possibilité de jouer entre amis et donc se
+regrouper après avoir rejoint une alliance dans une même zone. » Il a demandé si le jeu permet
+déjà de se téléporter en entrant dans une alliance : non (ADR 0025, décision 5).
+
+**Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
+confirmer ou préciser est dans l'ADR 0025 (« Ce qui reste à préciser pour R-139 ») : elle
+reprend ce que l'ADR 0024 laissait ouvert et ce que ses trois messages ne disent pas. La
+spécification de R-139 la fera trancher.
 
 **Après une liaison à un e-mail, l'ancien compte de visiteur est effacé s'il est réellement
 vide** (30/11/2026, ADR 0024). Question : « Après liaison à un e-mail, j'efface l'ancien
@@ -799,11 +812,21 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   la saison, tous mondes confondus ; il montre les choix qui ont mené chaque organisme à sa
   forme finale (lecture) ; chaque mois, un nouveau serveur lance une saison (première réponse,
   à confirmer).
+- **Messages du propriétaire (ADR 0025) :** deux classements, « classement du server + un
+  classement saison » ; « Le joueur » (lu : le premier) reçoit une médaille d'honneur et « un
+  skin de cellule gold qui se voit sur la map et sur sa cellule » ; « argent pour le second,
+  bronze pour le troisième » ; après la semaine d'ouverture, « Il peut y avoir un récap des
+  temps forts de la saison » en boucle (première réponse, à confirmer) ; un lien d'inscription
+  à la saison suivante, et des amis qui se regroupent après avoir rejoint une alliance. Si
+  médailles et apparence durent au-delà de la saison, elles suivent le compte du joueur
+  (R-106) et survivent à l'effacement des tables de saison (R-12). L'apparence ne cache ni la
+  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0025, « Ce qui reste à
+  préciser pour R-139 ».
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
 - **Attend :** rien pour écrire la spécification ; elle fera préciser au propriétaire ce que
-  ses réponses ne disent pas (voir « Encore ouvert — la fermeture et le podium »). À livrer
+  ses réponses ne disent pas (liste dans l'ADR 0025). À livrer
   avant la fin de la saison en cours, le 20/12/2026.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
