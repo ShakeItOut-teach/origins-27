@@ -670,3 +670,72 @@ par jour sur une semaine : attaques envoyées, combats, victoires de l'attaque, 
 l'abri), rappels, pertes moyennes des deux côtés, renforts venus à temps, butin, espionnages
 réussis ; et, dans les refus par motif, les attaques arrêtées par un garde-fou (`newcomer`,
 `tooWeak`, `tooOften`, `shielded`). À relire après une semaine de jeu.
+
+## 2026-11-30 — Fin de saison : mesure de départ (aucun chiffre changé)
+
+**Intention :** donner à la conception de la fin de saison (R-139,
+`docs/specs/2026-11-30-fin-de-saison-design.md`) une mesure qui se rejoue : quand les joueurs
+sortent des eaux, et combien la puissance au dernier jour sépare des joueurs d'assiduité
+différente. C'est la mesure « avant » des tâches du classement de la saison.
+
+**Changement :** aucun.
+
+**Mesure :** `simulateHuman` (`packages/bots/src/human.ts`), 27 jours, graine du monde 27,
+graines 1 à 8, connexions de 5 min. « dix » : 10 connexions et 2 attaques par jour ; « trois » :
+3 et 1 ; « agressif » : 10 et 6. Puissance : `totalPower` à la fin du jour 27, une minute avant
+la fermeture. Rang : parmi les 500 places du monde, organismes simulés compris. Les 48 parties
+atteignent la zone éclairée le jour 18 et sortent des eaux le jour 22.
+
+| Profil   | Place  | Puissance des graines 1 à 8 (rang)                                            |
+| -------- | ------ | ----------------------------------------------------------------------------- |
+| dix      | graine | 46 177, 40 860, 41 102, 40 885, 47 212, 48 347, 45 955, 38 832 (rangs 3 à 6)  |
+| trois    | graine | 34 677, 43 602, 24 272, 36 175, 39 572, 39 347, 33 285, 33 520 (rangs 4 à 41) |
+| agressif | graine | 44 172, 40 337, 43 300, 39 882, 43 645, 43 255, 43 767, 40 452 (rangs 3 à 5)  |
+| dix      | 4      | 41 657, 44 607, 40 122, 40 885, 40 835, 39 877, 44 567, 42 235 (rangs 3 à 5)  |
+| trois    | 4      | 38 267, 30 867, 30 845, 36 175, 33 612, 32 250, 32 037, 37 315 (rangs 6 à 16) |
+| agressif | 4      | 40 237, 43 705, 40 485, 39 882, 38 735, 40 485, 39 837, 39 882 (rangs 4 à 6)  |
+
+Ce qu'on en retient : à place égale, l'assiduité classe ; quand la place change, les profils
+se recouvrent ; deux égalités exactes de puissance chez les robots « agressif » à la place 4.
+
+**Pour rejouer** (deux fichiers hors du dépôt, dans un même dossier `<dossier>`, puis la
+commande depuis la racine du dépôt). `mesure.test.ts` :
+
+```ts
+import { appendFileSync } from "node:fs";
+import { it } from "vitest";
+import { simulateHuman } from "<racine du dépôt>/packages/bots/src/human";
+
+const profiles = { dix: [10, 2], trois: [3, 1], agressif: [10, 6] } as const;
+it("mesure", () => {
+  for (const place of ["graine", "4"]) {
+    for (const [name, [sessions, raids]] of Object.entries(profiles)) {
+      const rows: string[] = [];
+      for (let seed = 1; seed <= 8; seed++) {
+        const slot = place === "graine" ? seed : 4;
+        const report = simulateHuman({
+          seed,
+          worldSeed: 27,
+          slot,
+          days: 27,
+          sessionsPerDay: sessions,
+          sessionMinutes: 5,
+          raidsPerDay: raids,
+        });
+        const last = report.days.find((day) => day.day === 27);
+        rows.push(`${seed} ${JSON.stringify(report.milestones)} ${last?.power} ${last?.rank}`);
+      }
+      appendFileSync("<dossier>/resultats.txt", `${place} ${name}\n${rows.join("\n")}\n`);
+    }
+  }
+});
+```
+
+`mesure.config.mjs` :
+
+```js
+export default { test: { include: ["<dossier>/*.test.ts"], testTimeout: 600_000 } };
+```
+
+Commande : `pnpm exec vitest run --config <dossier>/mesure.config.mjs --dir <dossier>`
+(de trois à sept minutes). Les résultats s'écrivent dans `<dossier>/resultats.txt`.
