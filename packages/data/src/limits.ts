@@ -1,0 +1,51 @@
+/**
+ * Les limites de débit du serveur (règle B-08) : combien de demandes un joueur peut faire sur
+ * chaque chemin, par fenêtre de temps. La base les tient (`prendre_jeton`) ; le serveur les
+ * vérifie avant tout autre travail et répond « trop de demandes » au-delà.
+ *
+ * Ces chiffres sont une proposition technique, pas une décision du propriétaire. Chacun laisse
+ * une large marge au-dessus du rythme le plus soutenu d'un vrai joueur (touchers groupés toutes
+ * les 0,8 s, réessai toutes les 3 s, discussion relue toutes les 15 s, fils toutes les 30 s,
+ * deux onglets ouverts) : le détail est dans l'ADR 0021.
+ */
+import { z } from "zod";
+
+/** Les chemins du serveur, chacun avec sa limite. Un chemin sans limite ne peut pas exister. */
+export const SERVER_ROUTES = [
+  "etat",
+  "ordre",
+  "reprendre",
+  "avis",
+  "musee",
+  "fils",
+  "discussion",
+  "stats",
+  "supprimer",
+] as const;
+export type ServerRoute = (typeof SERVER_ROUTES)[number];
+
+export const RateLimitSchema = z.strictObject({
+  /** Demandes permises dans une fenêtre. */
+  max: z.number().int().min(1).max(10_000),
+  /** Durée de la fenêtre, en secondes. */
+  windowSeconds: z.number().int().min(1).max(86_400),
+});
+export type RateLimit = z.infer<typeof RateLimitSchema>;
+
+const MINUTE = 60;
+
+const LIMITS = {
+  etat: { max: 120, windowSeconds: MINUTE },
+  ordre: { max: 600, windowSeconds: MINUTE },
+  reprendre: { max: 60, windowSeconds: MINUTE },
+  avis: { max: 10, windowSeconds: MINUTE },
+  musee: { max: 30, windowSeconds: MINUTE },
+  fils: { max: 60, windowSeconds: MINUTE },
+  discussion: { max: 90, windowSeconds: MINUTE },
+  stats: { max: 30, windowSeconds: MINUTE },
+  supprimer: { max: 10, windowSeconds: MINUTE },
+} satisfies Record<ServerRoute, RateLimit>;
+
+export const RATE_LIMITS: Readonly<Record<ServerRoute, RateLimit>> = z
+  .record(z.enum(SERVER_ROUTES), RateLimitSchema)
+  .parse(LIMITS);
