@@ -65,6 +65,43 @@ async function sendOpenLink(post: Post, email: string, returnTo: string): Promis
   return open.status === 429 ? "tooMany" : "failed";
 }
 
+/** Un appel à la fonction du jeu, avec la session du joueur. */
+type GameCall = (path: string, body: unknown) => Promise<Response>;
+
+interface Transfer {
+  readonly storage: SessionStorage;
+  readonly post: Post;
+  readonly call: GameCall;
+}
+
+/**
+ * Après une connexion par lien : demande au serveur d'amener la partie anonyme d'avant sur
+ * le compte. Sans effet s'il n'y a rien à amener. Une panne laisse tout en place pour
+ * réessayer au prochain appel.
+ */
+async function bringPreviousGame({ storage, post, call }: Transfer): Promise<void> {
+  const previous = loadSession(storage, PREVIOUS_KEY);
+  if (previous === null) return;
+
+  const renewed = await post(
+    "/auth/v1/token?grant_type=refresh_token",
+    { refresh_token: previous.refresh },
+    null,
+  );
+  if (renewed.status === 400 || renewed.status === 401) {
+    // L'ancienne session n'existe plus : plus rien à amener.
+    storage.setItem(PREVIOUS_KEY, "");
+    return;
+  }
+  const fresh = renewed.ok ? readSession(await renewed.json()) : null;
+  if (fresh === null) throw new Error("ancienne session indisponible");
+  storage.setItem(PREVIOUS_KEY, JSON.stringify(fresh));
+
+  const moved = await call("reprendre", { ancien: fresh.access });
+  if (!moved.ok && moved.status !== 400) throw new Error("transfert indisponible");
+  storage.setItem(PREVIOUS_KEY, "");
+}
+
 export function createApi(deps: ApiDeps): Api {
   const request = (
     method: "GET" | "POST" | "PUT",
@@ -97,34 +134,6 @@ export function createApi(deps: ApiDeps): Api {
     return post(`/functions/v1/jeu/${path}`, body, renewed.access);
   };
 
-  /**
-   * Après une connexion par lien : demande au serveur d'amener la partie anonyme d'avant sur
-   * le compte. Sans effet s'il n'y a rien à amener. Une panne laisse tout en place pour
-   * réessayer au prochain appel.
-   */
-  const bringPreviousGame = async (): Promise<void> => {
-    const previous = loadSession(deps.storage, PREVIOUS_KEY);
-    if (previous === null) return;
-
-    const renewed = await post(
-      "/auth/v1/token?grant_type=refresh_token",
-      { refresh_token: previous.refresh },
-      null,
-    );
-    if (renewed.status === 400 || renewed.status === 401) {
-      // L'ancienne session n'existe plus : plus rien à amener.
-      deps.storage.setItem(PREVIOUS_KEY, "");
-      return;
-    }
-    const fresh = renewed.ok ? readSession(await renewed.json()) : null;
-    if (fresh === null) throw new Error("ancienne session indisponible");
-    deps.storage.setItem(PREVIOUS_KEY, JSON.stringify(fresh));
-
-    const moved = await call("reprendre", { ancien: fresh.access });
-    if (!moved.ok && moved.status !== 400) throw new Error("transfert indisponible");
-    deps.storage.setItem(PREVIOUS_KEY, "");
-  };
-
   const readState = (payload: unknown): PlayerState => {
     if (!isRecord(payload)) throw new Error("réponse illisible");
     const state = deserializeState(JSON.stringify(payload.state));
@@ -134,7 +143,7 @@ export function createApi(deps: ApiDeps): Api {
   };
 
   const fetchState: Remote["fetchState"] = async () => {
-    await bringPreviousGame();
+    await bringPreviousGame({ storage: deps.storage, post, call });
     const response = await call(
       "etat",
       deps.visitInfo === undefined ? {} : { info: deps.visitInfo() },
