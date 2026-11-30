@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { takeCrashes } from "./crash";
 import { createPart, failedAction, retryWhenOnline } from "./lazyPart";
 
@@ -86,9 +86,10 @@ describe("un morceau qui n'est pas venu, quand le réseau revient", () => {
     network.dispatchEvent(new Event("online"));
     expect(tries).toBe(2);
     expect(part.read()).toEqual({ status: "waiting" });
-    await vi.waitFor(() => {
-      expect(part.read()).toEqual({ status: "ready", value: "carte" });
-    });
+    // Un chargement est déjà en cours : `start` ne le relance pas, il attend seulement sa fin.
+    await part.start();
+    expect(tries).toBe(2);
+    expect(part.read()).toEqual({ status: "ready", value: "carte" });
     stop();
   });
 
