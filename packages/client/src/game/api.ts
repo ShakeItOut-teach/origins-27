@@ -113,6 +113,35 @@ async function bringPreviousGame({ storage, post, call, keeper }: Transfer): Pro
   storage.setItem(PREVIOUS_KEY, "");
 }
 
+/** Un appel au service des comptes, avec la session du joueur. */
+type AuthCall = (method: "GET" | "PUT", path: string, body: unknown) => Promise<Response>;
+
+/** Le compte du joueur : à quoi la partie est liée, et les liens par e-mail. */
+function createAccount(post: Post, authCall: AuthCall): Account {
+  return {
+    async whoAmI() {
+      const response = await authCall("GET", "/auth/v1/user", null);
+      if (!response.ok) return null;
+      const payload: unknown = await response.json();
+      if (!isRecord(payload)) return null;
+      return typeof payload.email === "string" && payload.email !== "" ? payload.email : null;
+    },
+    async linkEmail(email, returnTo) {
+      const back = `redirect_to=${encodeURIComponent(returnTo)}`;
+      const attach = await authCall("PUT", `/auth/v1/user?${back}`, { email });
+      if (attach.ok) return "sent";
+      if (attach.status === 429) return "tooMany";
+      const code = errorCode(await attach.json().catch(() => null));
+      if (code === "email_address_invalid" || code === "validation_failed") return "invalid";
+      if (code !== "email_exists") return "failed";
+
+      // Cette adresse a déjà une partie : on envoie un lien pour l'ouvrir ici.
+      return sendOpenLink(post, email, returnTo);
+    },
+    recover: (email, returnTo) => sendOpenLink(post, email, returnTo),
+  };
+}
+
 export function createApi(deps: ApiDeps): Api {
   const request = (
     method: "GET" | "POST" | "PUT",
@@ -189,28 +218,7 @@ export function createApi(deps: ApiDeps): Api {
     return request(method, path, body, renewed.access);
   };
 
-  const account: Account = {
-    async whoAmI() {
-      const response = await authCall("GET", "/auth/v1/user", null);
-      if (!response.ok) return null;
-      const payload: unknown = await response.json();
-      if (!isRecord(payload)) return null;
-      return typeof payload.email === "string" && payload.email !== "" ? payload.email : null;
-    },
-    async linkEmail(email, returnTo) {
-      const back = `redirect_to=${encodeURIComponent(returnTo)}`;
-      const attach = await authCall("PUT", `/auth/v1/user?${back}`, { email });
-      if (attach.ok) return "sent";
-      if (attach.status === 429) return "tooMany";
-      const code = errorCode(await attach.json().catch(() => null));
-      if (code === "email_address_invalid" || code === "validation_failed") return "invalid";
-      if (code !== "email_exists") return "failed";
-
-      // Cette adresse a déjà une partie : on envoie un lien pour l'ouvrir ici.
-      return sendOpenLink(post, email, returnTo);
-    },
-    recover: (email, returnTo) => sendOpenLink(post, email, returnTo),
-  };
+  const account = createAccount(post, authCall);
 
   // Le compte n'existe plus : la prochaine visite en recevra un neuf.
   const community = createCommunity(call, keeper.forget);
