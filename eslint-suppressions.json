@@ -55,11 +55,6 @@
       "count": 3
     }
   },
-  "packages/client/src/ui/SheetFrame.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "packages/client/src/ui/WorldView.tsx": {
     "no-restricted-syntax": {
       "count": 2
