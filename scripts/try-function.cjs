@@ -66,7 +66,7 @@ async function main() {
     donner_avis: () => true,
     lire_planches: () => [{ season: 1, name: "Protomonas originis" }],
     statistiques: () => (guardian ? { joueurs: 3 } : null),
-    lire_foule: () => ({ cards: [BOB_CARD], taken: { "d:1:1:5": "2000" } }),
+    lire_foule_du_monde: () => ({ cards: [BOB_CARD], taken: { "d:1:1:5": "2000" } }),
     montrer_vitrine: () => null,
     prendre_gisement: () => null,
     noter_refus: () => null,
@@ -268,7 +268,7 @@ async function main() {
     placed,
   );
   const world = rpcCall("monde_de");
-  const crowd = rpcCall("lire_foule");
+  const crowd = rpcCall("lire_foule_du_monde");
   check(
     "etat : la foule lue est celle du monde du joueur, bornée",
     world?.p_joueur === "joueur-1" &&
@@ -280,7 +280,7 @@ async function main() {
       crowd.p_prises > 0,
     { world, crowd },
   );
-  const reads = calls.filter(([n]) => n === "lire_foule").length;
+  const reads = calls.filter(([n]) => n === "lire_foule_du_monde").length;
   const asked = rpcCall("attaques_dues");
   check(
     "etat : les attaques arrivées à l'heure du combat sont cherchées, celles du joueur d'abord",
@@ -335,7 +335,7 @@ async function main() {
 
   check(
     "les vitrines ne sont lues qu'une fois par minute",
-    calls.filter(([n]) => n === "lire_foule").length === reads,
+    calls.filter(([n]) => n === "lire_foule_du_monde").length === reads,
     reads,
   );
 

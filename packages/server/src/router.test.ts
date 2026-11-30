@@ -96,7 +96,7 @@ function setup() {
     db.answer(name, () => null);
   }
   db.answer("monde_de", (a) => worlds.get(String(a.p_joueur)) ?? 1);
-  db.answer("lire_foule", (a) =>
+  db.answer("lire_foule_du_monde", (a) =>
     a.p_monde === 1
       ? { cards: [BOB], taken: { "d:1:1:5": "2000" } }
       : { cards: [CARL], taken: { "d:1:1:5": "7" } },
@@ -218,7 +218,7 @@ describe("/etat", () => {
       "etats_joueur",
       "prendre_place",
       "monde_de",
-      "lire_foule",
+      "lire_foule_du_monde",
       "enregistrer",
       "montrer_vitrine",
       "noter_visite",
@@ -232,7 +232,7 @@ describe("/etat", () => {
       { p_saison: 1, p_joueur: "joueur-1", p_taille: BALANCE.world.organisms },
     ]);
     expect(t.db.argsOf("monde_de")).toEqual([{ p_saison: 1, p_joueur: "joueur-1" }]);
-    expect(t.db.argsOf("lire_foule")).toEqual([
+    expect(t.db.argsOf("lire_foule_du_monde")).toEqual([
       { p_saison: 1, p_monde: 1, p_taille: BALANCE.world.organisms, p_prises: CROWD_MAX_TAKEN },
     ]);
     const written = t.db.argsOf("enregistrer")[0];
@@ -288,13 +288,13 @@ describe("/etat", () => {
     await t.post("etat");
     t.time.now += 59_000;
     await t.post("etat");
-    expect(t.db.argsOf("lire_foule")).toHaveLength(1);
+    expect(t.db.argsOf("lire_foule_du_monde")).toHaveLength(1);
     t.time.now += 2000;
     const failure = { message: "foule" };
-    t.db.fail("lire_foule", failure);
+    t.db.fail("lire_foule_du_monde", failure);
     const reply = await t.post("etat");
     expect(reply.status).toBe(200);
-    expect(t.db.argsOf("lire_foule")).toHaveLength(2);
+    expect(t.db.argsOf("lire_foule_du_monde")).toHaveLength(2);
     expect(t.logs).toEqual([failure]);
   });
 
@@ -311,9 +311,9 @@ describe("/etat", () => {
     expect(names(first)).toEqual(["Bobus maximus"]);
     expect(names(second)).toEqual(["Carolus secundus"]);
     expect(names(again)).toEqual(["Bobus maximus"]);
-    expect(t.db.argsOf("lire_foule").map((args) => (args as { p_monde: number }).p_monde)).toEqual([
-      1, 2,
-    ]);
+    expect(
+      t.db.argsOf("lire_foule_du_monde").map((args) => (args as { p_monde: number }).p_monde),
+    ).toEqual([1, 2]);
   });
 
   it("le monde du joueur illisible : on joue sans la foule, la panne au journal", async () => {
@@ -322,11 +322,11 @@ describe("/etat", () => {
     t.db.fail("monde_de", failure);
     const reply = await t.post("etat");
     expect(reply.status).toBe(200);
-    expect(t.db.argsOf("lire_foule")).toEqual([]);
+    expect(t.db.argsOf("lire_foule_du_monde")).toEqual([]);
     expect(t.logs).toEqual([failure]);
     t.db.answer("monde_de", () => "deux");
     expect((await t.post("etat")).status).toBe(200);
-    expect(t.db.argsOf("lire_foule")).toEqual([]);
+    expect(t.db.argsOf("lire_foule_du_monde")).toEqual([]);
     expect(t.logs).toHaveLength(2);
   });
 

@@ -120,7 +120,7 @@ export function createCrowdCache(
     const key = `${String(season)}/${String(world)}`;
     const known = kept.get(key);
     if (known !== undefined && now - known.at < CROWD_MS) return readCrowd(known.cards);
-    const { data, error } = await db.rpc("lire_foule", {
+    const { data, error } = await db.rpc("lire_foule_du_monde", {
       p_saison: season,
       p_monde: world,
       p_taille: BALANCE.world.organisms,
