@@ -191,8 +191,8 @@ dire »). Ses réponses ne disent pas : ce qui se passe quand la semaine d'ouver
 le jour où commence une saison ; si le joueur d'une saison finie est amené de lui-même sur la
 nouvelle. La spécification de R-139 le lui fera préciser.
 
-**Après une liaison à un e-mail, l'ancien compte de visiteur est effacé, une fois ses planches
-déplacées** (30/11/2026, ADR 0024). Question : « Après liaison à un e-mail, j'efface l'ancien
+**Après une liaison à un e-mail, l'ancien compte de visiteur est effacé s'il est réellement
+vide** (30/11/2026, ADR 0024). Question : « Après liaison à un e-mail, j'efface l'ancien
 compte vide, une fois ses trophées déplacés ? » Réponse : « Oui, efface-le ». L'explication
 qui lui a été donnée était incomplète : l'ancien compte garde bien plus que ses planches
 (copies de la partie, présences, avis, vitrine, combats, votes, messages d'alliance…), et
