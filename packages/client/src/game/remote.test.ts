@@ -280,7 +280,13 @@ describe("dialogue avec le serveur", () => {
   it("trop de demandes (429) : l'ordre et l'état échouent sans autre appel, pour réessayer plus tard", async () => {
     const storage = memory({ "o27.session.v1": JSON.stringify({ access: "A", refresh: "R" }) });
     const { fetchLike, calls } = fakeFetch(() => [429, { status: "tooMany" }]);
-    const api = createApi({ url: "https://serveur.test", key: "k", fetch: fetchLike, storage });
+    const api = createApi({
+      url: "https://serveur.test",
+      key: "k",
+      fetch: fetchLike,
+      storage,
+      now: () => START,
+    });
     await expect(api.sendOrder("ordre-1", { type: "harvest", taps: 1 })).rejects.toThrow();
     expect(calls).toEqual(["/functions/v1/jeu/ordre"]);
     await expect(api.fetchState()).rejects.toThrow();
