@@ -65,7 +65,7 @@ pas de lui.
   avant, la fin de saison se passera comme aujourd'hui : le jeu continue, sans récompense de
   ligue ni quêtes du jour, sans fermeture et sans podium.
 - Fermer le serveur change ce qu'un joueur peut faire de sa partie : rien ne s'écrit avant que
-  le propriétaire ait précisé les quatre points de la décision 1.
+  le propriétaire ait précisé les points de la décision 1.
 
 ## Ce que cela change dans le dépôt
 
