@@ -136,11 +136,11 @@ function setup() {
 }
 
 /** Le jeton de débit pris pour ce chemin, avant tout autre travail (règle B-08). */
-const TOKEN = (route: ServerRoute) => ({
+const TOKEN = (route: ServerRoute, player = "joueur-1") => ({
   kind: "rpc",
   name: "prendre_jeton",
   args: {
-    p_joueur: "joueur-1",
+    p_joueur: player,
     p_chemin: route,
     p_max: RATE_LIMITS[route].max,
     p_fenetre_ms: RATE_LIMITS[route].windowSeconds * 1000,
@@ -670,16 +670,27 @@ describe("/reprendre", () => {
   it("la partie d'un compte anonyme, prouvée par son jeton, est amenée : 200 { moved }", async () => {
     const t = setup();
     t.db.answer("transferer", () => true);
-    const reply = await t.post("reprendre", { ancien: "ANCIEN" });
+    const reply = await t.post("reprendre", { ancien: "ANCIEN" }, "COMPTE");
     expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: { moved: true } });
     expect(t.db.calls).toEqual([
-      { kind: "auth", name: "getUser", args: "JETON" },
-      TOKEN("reprendre"),
+      { kind: "auth", name: "getUser", args: "COMPTE" },
+      TOKEN("reprendre", "compte-3"),
       { kind: "auth", name: "getUser", args: "ANCIEN" },
-      { kind: "rpc", name: "transferer", args: { p_de: "anonyme-2", p_vers: "joueur-1" } },
+      { kind: "rpc", name: "transferer", args: { p_de: "anonyme-2", p_vers: "compte-3" } },
     ]);
     t.db.answer("transferer", () => null);
-    expect((await t.post("reprendre", { ancien: "ANCIEN" })).body).toEqual({ moved: false });
+    const again = await t.post("reprendre", { ancien: "ANCIEN" }, "COMPTE");
+    expect(again.body).toEqual({ moved: false });
+  });
+
+  it("vers un compte anonyme : 200 { moved: false }, rien ne bouge", async () => {
+    // Une partie ne part que vers un compte lié à un e-mail : jamais vers un compte de visiteur,
+    // qu'un lien piégé aurait pu poser sur l'appareil.
+    const t = setup();
+    t.db.answer("transferer", () => true);
+    const reply = await t.post("reprendre", { ancien: "ANCIEN" });
+    expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: { moved: false } });
+    expect(t.db.argsOf("transferer")).toEqual([]);
   });
 
   it("le même compte, ou un compte avec e-mail : 200 { moved: false }, rien ne bouge", async () => {
