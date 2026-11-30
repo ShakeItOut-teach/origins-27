@@ -99,6 +99,7 @@ function setup() {
     JETON: { id: "joueur-1", is_anonymous: true },
     ANCIEN: { id: "anonyme-2", is_anonymous: true },
     COMPTE: { id: "compte-3", is_anonymous: false },
+    AUTRE: { id: "compte-4", is_anonymous: false },
   });
   const game = createGame({
     db,
@@ -694,9 +695,13 @@ describe("/reprendre", () => {
   });
 
   it("le même compte, ou un compte avec e-mail : 200 { moved: false }, rien ne bouge", async () => {
+    // Le compte d'arrivée a un e-mail : seules ces deux gardes-là peuvent refuser.
     const t = setup();
-    expect((await t.post("reprendre", { ancien: "JETON" })).body).toEqual({ moved: false });
-    expect((await t.post("reprendre", { ancien: "COMPTE" })).body).toEqual({ moved: false });
+    t.db.answer("transferer", () => true);
+    const same = await t.post("reprendre", { ancien: "COMPTE" }, "COMPTE");
+    expect(same.body).toEqual({ moved: false });
+    const linked = await t.post("reprendre", { ancien: "AUTRE" }, "COMPTE");
+    expect(linked.body).toEqual({ moved: false });
     expect(t.db.argsOf("transferer")).toEqual([]);
   });
 
