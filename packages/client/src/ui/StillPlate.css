@@ -53,3 +53,16 @@
   line-height: 1.3;
   text-align: center;
 }
+
+/* L'attente ne se dit que si elle dure : la ligne apparaît après une seconde. Sans
+   animation (réduire les animations), elle est là tout de suite. */
+.still-plate-legend.is-waiting {
+  top: 46%;
+  animation: still-plate-wait 0.3s ease-out 1s both;
+}
+
+@keyframes still-plate-wait {
+  from {
+    opacity: 0;
+  }
+}

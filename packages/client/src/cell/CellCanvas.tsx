@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import type { LiveState } from "../game/liveView";
-import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { StillPlate } from "../ui/StillPlate";
 import { drawScene, makeDecor } from "./draw";
@@ -111,9 +110,7 @@ export function CellCanvas({ scene, label, onTap, lang }: Props) {
           }
         }}
       />
-      {look === "still" && (
-        <StillPlate tap={{ label, onTap }} caption={translate(lang, "plate.still.cell")} />
-      )}
+      {look === "still" && <StillPlate why="failed" lang={lang} tap={{ label, onTap }} />}
     </>
   );
 }

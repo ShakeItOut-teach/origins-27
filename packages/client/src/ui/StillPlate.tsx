@@ -1,24 +1,39 @@
+import type { TextKey } from "@o27/data";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
 import "./StillPlate.css";
 
+/**
+ * Pourquoi la planche vivante n'est pas là : elle arrive, PixiJS ne peut pas dessiner la
+ * cellule, la planche vivante a levé une erreur, ou PixiJS ne peut pas dessiner la carte.
+ */
+export type StillWhy = "waiting" | "failed" | "crashed" | "map";
+
 interface Props {
-  /**
-   * La cellule reste touchable : un toucher récolte, comme sur la planche vivante. Sans
-   * libellé, la planche n'est qu'une image (la carte).
-   */
+  readonly why: StillWhy;
+  readonly lang: Lang;
+  /** La cellule reste touchable : un toucher récolte, comme sur la planche vivante. */
   readonly tap?: { readonly label: string; readonly onTap: () => void };
-  /** Pourquoi la planche ne bouge pas, quand ce n'est pas une simple attente. */
-  readonly caption?: string;
-  /** Le libellé du bouton « Recharger », quand la planche vivante a levé une erreur. */
-  readonly reload?: string;
 }
 
+/** La légende de chaque cas, et si la planche fixe s'affiche. */
+const LOOKS: Readonly<Record<StillWhy, { readonly plate: boolean; readonly caption: TextKey }>> = {
+  waiting: { plate: false, caption: "part.wait" },
+  failed: { plate: true, caption: "plate.still.cell" },
+  crashed: { plate: true, caption: "crash.title" },
+  map: { plate: false, caption: "plate.still.map" },
+};
+
 /**
- * La planche fixe de la cellule (`public/planches/cellule.svg`) : elle tient la place de la
- * planche vivante pendant que PixiJS arrive, ou quand il ne peut pas dessiner. La cellule
- * n'est jamais cachée (règle F-14), et le jeu reste jouable autour.
+ * Ce qui tient la place d'une planche vivante. Pendant l'attente, le champ du microscope reste
+ * vide (le disque de la lame) : la planche fixe `public/planches/cellule.svg` montre une
+ * cellule complète, avec des organites qu'un débutant n'a pas (règle F-03). Elle ne s'affiche
+ * qu'en cas de panne, et sa légende ne dit pas que c'est la cellule du joueur. La cellule reste
+ * touchable dans tous les cas : le jeu reste jouable autour.
  */
-export function StillPlate({ tap, caption, reload }: Props) {
-  const image = (
+export function StillPlate({ why, lang, tap }: Props) {
+  const look = LOOKS[why];
+  const image = look.plate ? (
     <img
       className="still-plate-image"
       src="/planches/cellule.svg"
@@ -26,9 +41,9 @@ export function StillPlate({ tap, caption, reload }: Props) {
       width="640"
       height="640"
     />
-  );
+  ) : null;
   return (
-    <div className="still-plate" data-testid="still-plate">
+    <div className="still-plate" data-testid={`still-plate-${why}`}>
       {tap === undefined ? (
         image
       ) : (
@@ -42,23 +57,21 @@ export function StillPlate({ tap, caption, reload }: Props) {
           {image}
         </button>
       )}
-      {(caption !== undefined || reload !== undefined) && (
-        <div className="still-plate-legend">
-          {caption !== undefined && <p className="still-plate-caption">{caption}</p>}
-          {reload !== undefined && (
-            <button
-              type="button"
-              className="button button-small"
-              data-testid="crash-reload"
-              onClick={() => {
-                window.location.reload();
-              }}
-            >
-              {reload}
-            </button>
-          )}
-        </div>
-      )}
+      <div className={`still-plate-legend${why === "waiting" ? " is-waiting" : ""}`}>
+        <p className="still-plate-caption">{translate(lang, look.caption)}</p>
+        {why === "crashed" && (
+          <button
+            type="button"
+            className="button button-small"
+            data-testid="crash-reload"
+            onClick={() => {
+              window.location.reload();
+            }}
+          >
+            {translate(lang, "action.reload")}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

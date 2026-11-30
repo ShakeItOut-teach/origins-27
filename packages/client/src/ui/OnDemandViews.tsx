@@ -1,7 +1,6 @@
 import type { ComponentProps } from "react";
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
 import { createPart } from "../game/lazyPart";
-import { translate } from "../game/text";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { MapView as MapViewNow } from "./MapView";
 import { OnDemand } from "./OnDemand";
@@ -25,8 +24,8 @@ const rivalsView = createPart(() => import("./RivalsView").then((module) => modu
 const statsPanel = createPart(() => import("./StatsPanel").then((module) => module.StatsPanel));
 
 /**
- * La planche vivante de la cellule : PixiJS est lourd. La planche fixe tient sa place pendant
- * qu'il arrive, et le jeu reste jouable : un toucher récolte.
+ * La planche vivante de la cellule : PixiJS est lourd. Pendant qu'il arrive, le champ du
+ * microscope reste vide et se touche déjà : un toucher récolte.
  */
 export function CellCanvas(props: ComponentProps<typeof CellCanvasNow>) {
   return (
@@ -34,16 +33,7 @@ export function CellCanvas(props: ComponentProps<typeof CellCanvasNow>) {
       part={cellCanvas}
       props={props}
       still={(why) => (
-        <StillPlate
-          tap={{ label: props.label, onTap: props.onTap }}
-          {...(why === "failed" ? { caption: translate(props.lang, "plate.still.cell") } : {})}
-          {...(why === "crashed"
-            ? {
-                caption: translate(props.lang, "crash.title"),
-                reload: translate(props.lang, "action.reload"),
-              }
-            : {})}
-        />
+        <StillPlate why={why} lang={props.lang} tap={{ label: props.label, onTap: props.onTap }} />
       )}
     />
   );

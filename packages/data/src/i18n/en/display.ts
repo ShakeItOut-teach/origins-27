@@ -9,6 +9,6 @@ export const enDisplay = {
   "action.reload": "Reload",
   "crash.title": "The display stopped",
   "crash.text": "Your game is safe. Reload the page to get back to it.",
-  "plate.still.cell": "Fig. 1. — Your cell, as a still plate: it cannot move here.",
+  "plate.still.cell": "Fig. 1. — A cell, as a still plate: yours cannot move here.",
   "plate.still.map": "Still plate: the map cannot move here.",
 } as const satisfies Record<keyof typeof frDisplay, string>;

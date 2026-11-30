@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import type { LiveState } from "../game/liveView";
-import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { StillPlate } from "../ui/StillPlate";
 import { makeDecor } from "./draw";
@@ -170,7 +169,7 @@ export function MapCanvas({ scene, lang }: { readonly scene: MapScene; readonly 
   return (
     <>
       <div ref={host} className="lens-canvas" aria-hidden="true" hidden={look === "still"} />
-      {look === "still" && <StillPlate caption={translate(lang, "plate.still.map")} />}
+      {look === "still" && <StillPlate why="map" lang={lang} />}
     </>
   );
 }
