@@ -1,8 +1,10 @@
 # ADR 0021 — Les limites de débit : une fenêtre par joueur et par chemin, tenue par la base
 
-Date : 2026-11-30 · État : proposée (tâche R-10 du plan `docs/plans/2026-11-29-mise-aux-regles.md`),
-en attente du propriétaire. Les chiffres sont une proposition technique : le propriétaire n'a
-rien décidé à leur sujet.
+Date : 2026-11-30 · État : appliquée par la tâche R-10 du plan
+`docs/plans/2026-11-29-mise-aux-regles.md`. Elle ne change pas ce que la règle B-08 demande :
+elle construit le contrôle que la règle promettait. Le propriétaire a demandé le 29/11/2026 de
+corriger les failles graves du lot 1, dont celle-ci ; il n'a pas lu cet ADR et n'a rien décidé
+sur les chiffres, qui sont une proposition technique qu'il peut changer.
 
 ## Contexte
 
