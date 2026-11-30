@@ -31,6 +31,27 @@ export interface FakeDb extends DbClient {
   readonly argsOf: (name: string) => unknown[];
 }
 
+/**
+ * Comme `prendre_jeton` dans la base : une fenêtre fixe par joueur et par chemin. La première
+ * demande ouvre la fenêtre ; au-delà de `p_max` demandes, la réponse est faux jusqu'à la suivante.
+ */
+function createRateWindows(): Answer {
+  const windows = new Map<string, { readonly start: number; readonly count: number }>();
+  return (args) => {
+    const key = `${String(args.p_joueur)}/${String(args.p_chemin)}`;
+    const now = Number(args.p_maintenant);
+    const max = Number(args.p_max);
+    const length = Number(args.p_fenetre_ms);
+    const open = windows.get(key);
+    const next =
+      open === undefined || open.start + length <= now
+        ? { start: now, count: 1 }
+        : { start: open.start, count: Math.min(open.count, max) + 1 };
+    windows.set(key, next);
+    return { data: next.count <= max, error: null };
+  };
+}
+
 function lazy(run: () => DbResult): PromiseLike<DbResult> {
   return {
     then: (resolve, reject) => Promise.resolve().then(run).then(resolve, reject),
@@ -39,7 +60,8 @@ function lazy(run: () => DbResult): PromiseLike<DbResult> {
 
 export function createFakeDb(): FakeDb {
   const calls: FakeCall[] = [];
-  const answers = new Map<string, Answer>();
+  // Les limites de débit vivent dans la fausse base comme dans la vraie : on peut les remplacer.
+  const answers = new Map<string, Answer>([["prendre_jeton", createRateWindows()]]);
   const rows = new Map<string, Row>();
 
   const query = (table: string, steps: unknown[], filters: Record<string, unknown>): DbQuery => ({

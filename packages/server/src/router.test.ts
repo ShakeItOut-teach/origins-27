@@ -3,6 +3,8 @@
 // réponse ». Ces tests ont été écrits d'après `supabase/functions/jeu/index.ts` avant que sa
 // logique ne passe ici : ils prouvent que le remaniement n'a rien changé.
 import { DAY_MS } from "@o27/core";
+import { RATE_LIMITS } from "@o27/data";
+import type { ServerRoute } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { CHAT_LIMITS } from "./chat";
 import { createFakeAuth, createFakeDb } from "./fake-db";
@@ -133,6 +135,19 @@ function setup() {
   return { db, auth, time, logs, waiting, states, post, send, settle, names, noSeason };
 }
 
+/** Le jeton de débit pris pour ce chemin, avant tout autre travail (règle B-08). */
+const TOKEN = (route: ServerRoute) => ({
+  kind: "rpc",
+  name: "prendre_jeton",
+  args: {
+    p_joueur: "joueur-1",
+    p_chemin: route,
+    p_max: RATE_LIMITS[route].max,
+    p_fenetre_ms: RATE_LIMITS[route].windowSeconds * 1000,
+    p_maintenant: NOW,
+  },
+});
+
 const SEASON_QUERY = (columns: string) => [
   ["select", columns],
   ["lte", "debut", new Date(NOW).toISOString()],
@@ -178,13 +193,15 @@ describe("/etat", () => {
     expect(reply.status).toBe(200);
     expect(reply.headers).toEqual(JSON_HEADERS);
     expect(reply.body).toMatchObject({ status: "done", created: true, state: { tier: 0 } });
-    expect(t.db.calls[1]).toEqual({
+    expect(t.db.calls[1]).toEqual(TOKEN("etat"));
+    expect(t.db.calls[2]).toEqual({
       kind: "from",
       name: "saisons",
       args: SEASON_QUERY("id, debut, graine"),
     });
     expect(t.names()).toEqual([
       "getUser",
+      "prendre_jeton",
       "saisons",
       "attaques_dues",
       "etats_joueur",
@@ -282,13 +299,13 @@ describe("/etat", () => {
 });
 
 describe("la saison", () => {
-  it("absente : 403 { status: closed } pour le jeu, les fils et un chemin inconnu", async () => {
-    for (const route of ["etat", "ordre", "avis", "fils", "discussion", "ailleurs"]) {
+  it("absente : 403 { status: closed } pour le jeu, les fils et la discussion", async () => {
+    for (const route of ["etat", "ordre", "avis", "fils", "discussion"]) {
       const t = setup();
       t.noSeason();
       const reply = await t.post(route);
       expect(reply).toEqual({ status: 403, headers: JSON_HEADERS, body: { status: "closed" } });
-      expect(t.names()).toEqual(["getUser", "saisons"]);
+      expect(t.names()).toEqual(["getUser", "prendre_jeton", "saisons"]);
     }
   });
 
@@ -310,11 +327,13 @@ describe("la saison", () => {
     expect(t.logs).toHaveLength(1);
   });
 
-  it("un chemin inconnu : 404 { error: path }, après la saison", async () => {
+  it("un chemin inconnu : 404 { error: path }, sans rien lire, même sans saison", async () => {
     const t = setup();
     const reply = await t.post("ailleurs");
     expect(reply).toEqual({ status: 404, headers: JSON_HEADERS, body: { error: "path" } });
-    expect(t.names()).toEqual(["getUser", "saisons"]);
+    expect(t.names()).toEqual(["getUser"]);
+    t.noSeason();
+    expect((await t.post("ailleurs")).status).toBe(404);
   });
 });
 
@@ -373,7 +392,7 @@ describe("/ordre", () => {
     const reply = await t.post("ordre", { n: 1 });
     expect(reply).toEqual({ status: 400, headers: JSON_HEADERS, body: { status: "invalid" } });
     expect(t.waiting).toHaveLength(0);
-    expect(t.names()).toEqual(["getUser", "saisons"]);
+    expect(t.names()).toEqual(["getUser", "prendre_jeton", "saisons"]);
   });
 
   it("des renforts : l'attaque visée est cherchée dans la file, sa ligne est vérifiée", async () => {
@@ -450,7 +469,7 @@ describe("/musee", () => {
       headers: JSON_HEADERS,
       body: { plates: [{ season: 1, name: "Protomonas originis" }] },
     });
-    expect(t.names()).toEqual(["getUser", "lire_planches"]);
+    expect(t.names()).toEqual(["getUser", "prendre_jeton", "lire_planches"]);
     expect(t.db.argsOf("lire_planches")).toEqual([{ p_joueur: "joueur-1" }]);
     t.db.answer("lire_planches", () => null);
     expect((await t.post("musee")).body).toEqual({ plates: [] });
@@ -588,7 +607,7 @@ describe("/stats", () => {
     const t = stats(false);
     const reply = await t.post("stats");
     expect(reply).toEqual({ status: 403, headers: JSON_HEADERS, body: { error: "gardien" } });
-    expect(t.names()).toEqual(["getUser", "statistiques"]);
+    expect(t.names()).toEqual(["getUser", "prendre_jeton", "statistiques"]);
     expect(t.db.argsOf("statistiques")).toEqual([
       { p_joueur: "joueur-1", p_aujourdhui: "2027-01-04" },
     ]);
@@ -609,7 +628,7 @@ describe("/stats", () => {
         },
       },
     });
-    expect(t.db.calls[2]).toEqual({ kind: "from", name: "saisons", args: SEASON_QUERY("id") });
+    expect(t.db.calls[3]).toEqual({ kind: "from", name: "saisons", args: SEASON_QUERY("id") });
     const day = { p_joueur: "joueur-1", p_saison: 1, p_aujourdhui: "2027-01-04" };
     expect(t.db.argsOf("statistiques_ocean")).toEqual([day]);
     expect(t.db.argsOf("statistiques_combats")).toEqual([day]);
@@ -623,7 +642,7 @@ describe("/stats", () => {
     expect(alone.body).toEqual({
       stats: { joueurs: 3, ocean: null, combats: null, alliances: null },
     });
-    expect(t.names()).toEqual(["getUser", "statistiques", "saisons"]);
+    expect(t.names()).toEqual(["getUser", "prendre_jeton", "statistiques", "saisons"]);
 
     const u = stats(true);
     const failure = { message: "ocean" };
@@ -655,6 +674,7 @@ describe("/reprendre", () => {
     expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: { moved: true } });
     expect(t.db.calls).toEqual([
       { kind: "auth", name: "getUser", args: "JETON" },
+      TOKEN("reprendre"),
       { kind: "auth", name: "getUser", args: "ANCIEN" },
       { kind: "rpc", name: "transferer", args: { p_de: "anonyme-2", p_vers: "joueur-1" } },
     ]);
@@ -710,6 +730,7 @@ describe("/supprimer", () => {
     expect(reply).toEqual({ status: 200, headers: JSON_HEADERS, body: { deleted: true } });
     expect(t.db.calls).toEqual([
       { kind: "auth", name: "getUser", args: "JETON" },
+      TOKEN("supprimer"),
       { kind: "auth", name: "deleteUser", args: "joueur-1" },
     ]);
   });

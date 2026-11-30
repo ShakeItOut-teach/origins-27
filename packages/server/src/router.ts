@@ -10,7 +10,13 @@
  *   POST …/stats      → les statistiques du jeu, pour un gardien seulement
  *   POST …/supprimer  → supprime le compte du joueur et tout ce qui est à lui { confirm }
  * La fonction Supabase ne fait que brancher la base et traduire la réponse en HTTP.
+ *
+ * Chaque chemin a sa limite de débit (règle B-08), prise dans la base juste après avoir reconnu
+ * le joueur, avant de lire le corps ou la saison. La table des chemins a pour clés ceux de
+ * `data` (`SERVER_ROUTES`) : un chemin sans limite ne se compile pas.
  */
+import { SERVER_ROUTES } from "@o27/data";
+import type { ServerRoute } from "@o27/data";
 import { handleDelete, handleMuseum, handleResume } from "./account";
 import { journalOf, readAccount } from "./db";
 import type { AuthClient, DbClient } from "./db";
@@ -21,6 +27,7 @@ import { handleFeedback } from "./community";
 import { playOrder, playState } from "./play";
 import type { PlayDeps } from "./play";
 import { createSupabaseRepositories } from "./repositories";
+import { takeToken } from "./rate";
 import { createCrowdCache, currentSeason } from "./season";
 import type { CrowdCache, Season } from "./season";
 import { handleStats } from "./stats";
@@ -45,20 +52,24 @@ interface Visit {
   readonly playerId: string;
 }
 
-/** Le chemin demandé, s'il est l'un de ceux-là. */
-function routeOf<T extends string>(path: string, routes: readonly T[]): T | undefined {
-  return routes.find((route) => path.endsWith(`/${route}`));
+type Handler = (visit: Visit) => Promise<GameResponse>;
+
+/** Le chemin demandé, s'il est l'un de ceux du jeu. */
+function routeOf(path: string): ServerRoute | undefined {
+  return SERVER_ROUTES.find((route) => path.endsWith(`/${route}`));
 }
 
-/** Les chemins qui ne demandent pas de saison ouverte. */
-async function outsideSeason(visit: Visit): Promise<GameResponse | undefined> {
-  const { deps, request, playerId } = visit;
-  const route = routeOf(request.path, ["reprendre", "supprimer", "musee", "stats"] as const);
-  if (route === "reprendre") return handleResume(deps, playerId, await request.body());
-  if (route === "supprimer") return handleDelete(deps, playerId, await request.body());
-  if (route === "musee") return handleMuseum(deps, playerId);
-  if (route === "stats") return handleStats(deps, playerId);
-  return undefined;
+/** Un chemin qui ne s'ouvre que pendant une saison. */
+function inSeason(run: (visit: Visit, season: Season) => Promise<GameResponse>): Handler {
+  return async (visit) => {
+    const season = await currentSeason(visit.deps.db, visit.deps.clock());
+    if (season.status === "error") {
+      visit.deps.log(season.error);
+      return json(500, { error: "season" });
+    }
+    if (season.status === "closed") return json(403, { status: "closed" });
+    return run(visit, season.season);
+  };
 }
 
 async function readFeeds(visit: Visit, season: Season): Promise<GameResponse> {
@@ -87,49 +98,58 @@ async function discuss(visit: Visit, season: Season): Promise<GameResponse> {
 }
 
 /** Le jeu lui-même : l'état, les ordres, les avis. Une panne ici répond 500. */
-async function play(visit: Visit, season: Season): Promise<GameResponse> {
-  const { deps, request, playerId } = visit;
-  const repos = createSupabaseRepositories(deps.db, season.id, visit.crowd.forget);
-  const game: PlayDeps = {
-    ...repos,
-    db: deps.db,
-    log: deps.log,
-    waitUntil: deps.waitUntil,
-    clock: deps.clock,
-    newSeed: deps.newSeed,
-    seasonId: season.id,
-    seasonStart: season.start,
-    worldSeed: season.seed,
-    crowd: () => visit.crowd.read(season.id),
-  };
-  try {
-    const route = routeOf(request.path, ["etat", "ordre", "avis"] as const);
-    if (route === "etat") return await playState(game, playerId, await request.body());
-    if (route === "ordre") return await playOrder(game, playerId, await request.body());
-    if (route === "avis") {
-      const reply = await handleFeedback(game, playerId, await request.body());
-      return json(STATUS[reply.status], reply);
+function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): Handler {
+  return inSeason(async (visit, season) => {
+    const { deps } = visit;
+    const repos = createSupabaseRepositories(deps.db, season.id, visit.crowd.forget);
+    const game: PlayDeps = {
+      ...repos,
+      db: deps.db,
+      log: deps.log,
+      waitUntil: deps.waitUntil,
+      clock: deps.clock,
+      newSeed: deps.newSeed,
+      seasonId: season.id,
+      seasonStart: season.start,
+      worldSeed: season.seed,
+      crowd: () => visit.crowd.read(season.id),
+    };
+    try {
+      return await run(game, visit);
+    } catch (error) {
+      deps.log(error);
+      return serverError();
     }
-    return json(404, { error: "path" });
-  } catch (error) {
-    deps.log(error);
-    return serverError();
-  }
+  });
 }
 
+/** Chaque chemin du jeu, et ce qu'il fait. Ses clés sont celles des limites de débit. */
+const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
+  reprendre: async (v) => handleResume(v.deps, v.playerId, await v.request.body()),
+  supprimer: async (v) => handleDelete(v.deps, v.playerId, await v.request.body()),
+  musee: (v) => handleMuseum(v.deps, v.playerId),
+  stats: (v) => handleStats(v.deps, v.playerId),
+  fils: inSeason(readFeeds),
+  discussion: inSeason(discuss),
+  etat: playing(async (game, v) => playState(game, v.playerId, await v.request.body())),
+  ordre: playing(async (game, v) => playOrder(game, v.playerId, await v.request.body())),
+  avis: playing(async (game, v) => {
+    const reply = await handleFeedback(game, v.playerId, await v.request.body());
+    return json(STATUS[reply.status], reply);
+  }),
+};
+
+/** Le chemin, s'il existe, puis sa limite de débit, puis seulement le travail. */
 async function answer(visit: Visit): Promise<GameResponse> {
-  const outside = await outsideSeason(visit);
-  if (outside !== undefined) return outside;
-  const season = await currentSeason(visit.deps.db, visit.deps.clock());
-  if (season.status === "error") {
-    visit.deps.log(season.error);
-    return json(500, { error: "season" });
+  const route = routeOf(visit.request.path);
+  if (route === undefined) return json(404, { error: "path" });
+  const token = await takeToken(visit.deps.db, visit.playerId, route, visit.deps.clock());
+  if (token.kind === "failed") {
+    visit.deps.log(token.error);
+    return serverError();
   }
-  if (season.status === "closed") return json(403, { status: "closed" });
-  const route = routeOf(visit.request.path, ["fils", "discussion"] as const);
-  if (route === "fils") return readFeeds(visit, season.season);
-  if (route === "discussion") return discuss(visit, season.season);
-  return play(visit, season.season);
+  if (token.kind === "tooMany") return json(STATUS.tooMany, { status: "tooMany" });
+  return HANDLERS[route](visit);
 }
 
 /**

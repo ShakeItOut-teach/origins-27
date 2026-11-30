@@ -21,5 +21,9 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `season.ts` (saison en cours, foule gardée une minute), `account.ts` (`/reprendre`,
   `/supprimer`, `/musee`), `stats.ts`, `play.ts` (`/etat`, `/ordre` et les travaux d'après la
   réponse), `http.ts` (CORS, codes).
+- `rate.ts` (`takeToken`) : la limite de débit de chaque chemin (règle B-08), prise dans la base
+  (`prendre_jeton`) avant tout autre travail, avec les chiffres de `data` (`RATE_LIMITS`). La
+  table des chemins du routeur a les mêmes clés que `SERVER_ROUTES` : un chemin sans limite ne
+  se compile pas, et `limits.test.ts` les essaie tous.
 - `service.ts`, `war.ts`, `politics.ts`, `community.ts`, `chat.ts` : la logique, derrière des
   interfaces. `memory.ts` et `fake-db.ts` sont des bases pour les tests.
