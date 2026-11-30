@@ -66,6 +66,16 @@ données n° 1, 2, 3, 4, 7, 27, 32.
   avec la partie de test, par la session qui tient ce plan : état lu après un renouvellement
   de session, cinq touchers donnent cinq ordres acceptés, aucun refus, récoltes gardées après
   rechargement.
+- 30/11/2026 : R-02 est en ligne (un lien de connexion par e-mail suit le flux PKCE : il ne
+  s'ouvre que sur l'appareil et dans le navigateur qui l'ont demandé ; une session posée dans
+  l'adresse n'est plus jamais adoptée ; `/reprendre` refuse un compte d'arrivée anonyme).
+  Vérifié avec la partie de test, par la session qui tient ce plan : état lu, puis une adresse
+  portant un code inventé (`?code=…`) affiche la fiche `link.notHere.title`, la session ne
+  change pas et aucun échange n'est envoyé. Le vrai e-mail n'a été essayé par personne : voir
+  « À essayer par le propriétaire ». La dette est à 36 fichiers.
+- 30/11/2026 : le premier chargement pèse 374,7 Ko pour un plafond de 375 : il reste 263 octets.
+  Toute tâche d'interface qui ajoute du code au premier chargement doit d'abord y faire de la
+  place, sans toucher au plafond (voir R-52).
 - Les numéros de ligne cités dans ce plan datent de la relecture du 29/11/2026. Après un
   découpage ils ne tombent plus juste : chercher par le nom du type, de la fonction ou de la clé.
 
@@ -115,6 +125,16 @@ Seuls les comptes anonymes sans partie ; un compte qui a une partie n'est jamais
 une mise en ligne qui touche le client, le moteur ou le serveur, la partie de test est ouverte
 sur le site : l'état se lit, un ordre passe, les récoltes tiennent après rechargement.
 
+**À essayer par le propriétaire — le lien par e-mail (R-02).** Il n'existe pas de boîte de
+réception de test : ni l'auteur, ni le gardien, ni la session qui tient ce plan n'ont essayé
+un vrai e-mail. Quatre situations à essayer une fois sur le site : (1) « lier mon e-mail »,
+lien ouvert dans les 5 minutes sur le même appareil et le même navigateur : la partie reste
+et l'e-mail est lié ; (2) le même genre de lien ouvert après plus de 5 minutes : la fiche dit
+« Votre e-mail est lié » ; (3) sur un autre appareil, « retrouver ma partie », lien ouvert
+sur cet appareil-là : la partie s'ouvre ; (4) ce lien ouvert dans un autre navigateur : la
+fiche dit « Ce lien n’a pas été demandé ici ». Non vérifié non plus : les modèles d'e-mail du
+projet en ligne (un modèle personnalisé casserait le flux).
+
 **Encore ouvert — après le jour 27.** Depuis R-07, une fois la saison close (le minuit qui
 termine le jour 27), le moteur ne programme plus de passage de minuit ni d'attaque de rival
 simulé : plus de nouvelles quêtes du jour, plus de récompense de ligue. Le dernier concours
@@ -162,7 +182,7 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
 - **Attend :** rien
 - **Écarts couverts :** socle n° 2
 
-### R-02 — Un lien piégé ne peut plus voler une partie
+### R-02 — Un lien piégé ne peut plus voler une partie — fait le 30/11/2026
 
 - **Règles :** F-06
 - **Gravité :** bloquant
@@ -173,6 +193,17 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
   (`fn`:118-136).
 - **Terminé quand :** flux PKCE (ou jeton à usage unique) ; test : `takeSessionFromHash` sans
   demande préalable rend `false` et `reprendre` n'est pas appelé.
+- **Suites, rangées dans d'autres tâches :** l'échange du lien n'a pas de durée maximale,
+  l'adoption de sa session ne passe pas sous le verrou entre onglets, et la fiche
+  `link.notHere.title` s'affiche aussi pour un lien déjà utilisé, une réponse perdue ou un
+  `error_code` vide (R-36) ; quand le morceau de la fiche ne se télécharge pas, le joueur ne
+  voit aucune explication (R-04) ; les retours de lien ne sont pas comptés (R-127) ; les clés
+  `o27.lien.v1` et `o27.session.precedente` et le statut du secret d'une demande (R-40) ; le
+  code `error: "ancien"` de `/reprendre` (R-107). Limite connue, que D4 ne couvre pas : un
+  joueur qui tape l'e-mail d'un autre puis ouvre le lien que celui-ci lui fait suivre peut
+  encore perdre sa partie ; afficher l'e-mail du compte ouvert est à proposer au
+  propriétaire. Les captures « ordinateur » de la relecture sont réduites par l'outil
+  (388×242) : en pleine taille la prochaine fois.
 - **Attend :** rien (D4 : oui)
 - **Écarts couverts :** socle n° 1
 
@@ -206,7 +237,9 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
   disparaît (`CellCanvas.tsx:47-55`).
 - **Terminé quand :** barrière autour de `<App>` et de chaque vue PixiJS ; planche fixe
   `public/planches/cellule.svg` si PixiJS échoue ; test : un enfant qui lève affiche le bouton
-  « Recharger ».
+  « Recharger ». Suite de R-02 : quand le morceau de la fiche du retour d'un lien ne se
+  télécharge pas (`orNothing`, `client/game/lazyPart.ts`), le joueur le sait et peut
+  réessayer ; aujourd'hui rien ne s'affiche.
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 1 ; socle n° 13
 
@@ -682,7 +715,12 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
   l'état au retour de l'onglet (`store.ts:228-250`).
 - **Terminé quand :** tests « requête muette abandonnée », « réponse lente puis rapide »,
   « `visibilitychange` relit l'état ». Suite de R-01 : le verrou entre onglets de
-  `client/game/session.ts` a lui aussi une durée maximale, avec son test.
+  `client/game/session.ts` a lui aussi une durée maximale, avec son test. Suites de R-02 :
+  l'échange du lien (`POST /auth/v1/token?grant_type=pkce`, `client/game/link.ts`) a une durée
+  maximale ; l'adoption de la session du lien passe sous ce verrou (aujourd'hui un autre
+  onglet qui renouvelle sa session peut récrire par-dessus : rien n'est volé, le lien est à
+  redemander) ; un lien déjà utilisé, une réponse perdue ou un `error_code` vide ne disent
+  plus `link.notHere.title`.
 - **Attend :** R-05
 - **Écarts couverts :** socle n° 5, 6, 8
 
@@ -741,7 +779,10 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
   (`main.tsx:140-144`). La source relue n'est pas nettoyée (`visit.ts:45-46`).
 - **Terminé quand :** format `o27.<nom>.v<n>`, ancien nom relu une version ; `clearAll()` à la
   suppression ; livre le contrôle **F-19 « un test par clé de stockage : absente, ancienne,
-  abîmée »**.
+  abîmée »**. Suites de R-02 : les clés `o27.lien.v1` et `o27.session.precedente` (sans numéro
+  de version) entrent dans ce test ; un ADR écrit que le secret d'une demande de lien fait
+  partie de « la session du joueur » au sens de F-19 (le gardien l'a tranché ainsi à la
+  relecture de R-02).
 - **Attend :** R-03
 - **Écarts couverts :** écrans n° 29, 42 ; socle n° 28, 44
 
@@ -918,7 +959,9 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
 - **Terminé quand :** `React.lazy` avec attente visible ; le budget de `budgets.json` descend de
   375 à 250 Ko (contrôle « à construire » F-15, avec son ADR) ; `pnpm poids` le prouve dans
   la PR.
-- **Attend :** R-04
+- **Attend :** R-04. Depuis R-02 il ne reste que 263 octets sous le plafond : R-04 ajoute du
+  code au premier chargement et ne tient donc pas seule. Les deux tâches se font dans la même
+  PR, ou R-04 commence par charger une vue lourde à la demande pour faire de la place.
 - **Écarts couverts :** écrans n° 28 ; socle n° 15
 
 ### R-53 — « Peut-il payer ? » se demande au moteur
@@ -1731,7 +1774,8 @@ même : elles ne viennent pas des cinq rapports.
 - **Constat :** l'objet d'erreur brut est journalisé (`fn`:53, 56, 89…) ; codes hors liste et
   deux formes de réponse (`fn`:110, 114, 123…) ; une erreur ignorée (`fn`:174).
 - **Terminé quand :** `logError(path, code, error)` ; test : toute erreur a la forme `{ status }`
-  avec un code de la liste fermée.
+  avec un code de la liste fermée. Suite de R-02 : `/reprendre` répond encore
+  `{ error: "ancien" }`, hors de cette liste.
 - **Attend :** R-97
 - **Écarts couverts :** serveur n° 23, 24
 
@@ -1990,7 +2034,8 @@ number` sur des valeurs de la base (`player.ts:908-909`).
   R-01 : un code stable part au serveur quand l'écriture de la session échoue
   (`stockage_plein`) et quand une session est perdue ; le serveur compte par jour les
   sessions perdues et le choix fait sur la fiche (lien par e-mail, nouvelle partie), sans
-  donnée personnelle (C-17).
+  donnée personnelle (C-17). Suite de R-02 : les retours de lien sont comptés de la même façon
+  (ouvert, pas demandé ici, expiré, échec, e-mail lié).
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 39, 41 ; socle n° 33
 
