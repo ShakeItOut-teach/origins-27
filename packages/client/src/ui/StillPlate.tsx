@@ -1,49 +1,69 @@
 import type { TextKey } from "@o27/data";
+import { failedAction } from "../game/lazyPart";
+import type { PartGap } from "../game/lazyPart";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import "./StillPlate.css";
 
 /**
- * Pourquoi la planche vivante n'est pas là : elle arrive, PixiJS ne peut pas dessiner la
- * cellule, la planche vivante a levé une erreur, ou PixiJS ne peut pas dessiner la carte.
+ * Pourquoi la planche vivante n'est pas là : elle arrive, son morceau ne s'est pas téléchargé,
+ * elle a levé une erreur (voir `PartGap`), PixiJS ne peut pas dessiner la cellule (`failed`)
+ * ou la carte (`map`).
  */
-export type StillWhy = "waiting" | "failed" | "crashed" | "map";
+export type StillGap = PartGap | { readonly kind: "failed" } | { readonly kind: "map" };
 
 interface Props {
-  readonly why: StillWhy;
+  readonly gap: StillGap;
   readonly lang: Lang;
   /** La cellule reste touchable : un toucher récolte, comme sur la planche vivante. */
   readonly tap?: { readonly label: string; readonly onTap: () => void };
 }
 
-/** La légende de chaque cas, et si la planche fixe s'affiche. */
-const LOOKS: Readonly<Record<StillWhy, { readonly plate: boolean; readonly caption: TextKey }>> = {
-  waiting: { plate: false, caption: "part.wait" },
-  failed: { plate: true, caption: "plate.still.cell" },
-  crashed: { plate: true, caption: "crash.title" },
-  map: { plate: false, caption: "plate.still.map" },
+const reload = (): void => {
+  window.location.reload();
+};
+
+/** Le geste qui répare : réessayer ou recharger. Un seul, ou aucun. */
+function repairOf(gap: StillGap): { readonly label: TextKey; readonly act: () => void } | null {
+  if (gap.kind === "crashed") return { label: "action.reload", act: reload };
+  if (gap.kind !== "missing") return null;
+  return failedAction(gap.tries) === "retry"
+    ? { label: "action.retry", act: gap.retry }
+    : { label: "action.reload", act: reload };
+}
+
+/** Le titre de la légende, et son texte s'il en a un. */
+const CAPTIONS: Readonly<Record<StillGap["kind"], readonly TextKey[]>> = {
+  waiting: ["part.wait"],
+  missing: ["part.failed.title", "part.failed.text"],
+  crashed: ["crash.title"],
+  failed: ["plate.still.cell"],
+  map: ["plate.still.map"],
 };
 
 /**
- * Ce qui tient la place d'une planche vivante. Pendant l'attente, le champ du microscope reste
- * vide (le disque de la lame) : la planche fixe `public/planches/cellule.svg` montre une
- * cellule complète, avec des organites qu'un débutant n'a pas (règle F-03). Elle ne s'affiche
- * qu'en cas de panne, et sa légende ne dit pas que c'est la cellule du joueur. La cellule reste
- * touchable dans tous les cas : le jeu reste jouable autour.
+ * Ce qui tient la place d'une planche vivante. La planche fixe `public/planches/cellule.svg`
+ * montre une cellule complète, avec des organites qu'un débutant n'a pas (règle F-03) : elle ne
+ * s'affiche que lorsque PixiJS ne peut pas dessiner la cellule, avec une légende qui ne dit pas
+ * que c'est celle du joueur. Partout ailleurs, le champ du microscope reste vide. La cellule
+ * reste touchable dans tous les cas : le jeu reste jouable autour.
  */
-export function StillPlate({ why, lang, tap }: Props) {
-  const look = LOOKS[why];
-  const image = look.plate ? (
-    <img
-      className="still-plate-image"
-      src="/planches/cellule.svg"
-      alt=""
-      width="640"
-      height="640"
-    />
-  ) : null;
+export function StillPlate({ gap, lang, tap }: Props) {
+  const t = (key: TextKey): string => translate(lang, key);
+  const image =
+    gap.kind === "failed" ? (
+      <img
+        className="still-plate-image"
+        src="/planches/cellule.svg"
+        alt=""
+        width="640"
+        height="640"
+      />
+    ) : null;
+  const repair = repairOf(gap);
+  const [title, text] = CAPTIONS[gap.kind];
   return (
-    <div className="still-plate" data-testid={`still-plate-${why}`}>
+    <div className="still-plate" data-testid={`still-plate-${gap.kind}`}>
       {tap === undefined ? (
         image
       ) : (
@@ -57,18 +77,20 @@ export function StillPlate({ why, lang, tap }: Props) {
           {image}
         </button>
       )}
-      <div className={`still-plate-legend${why === "waiting" ? " is-waiting" : ""}`}>
-        <p className="still-plate-caption">{translate(lang, look.caption)}</p>
-        {why === "crashed" && (
+      <div
+        className={`still-plate-legend is-${gap.kind}`}
+        {...(gap.kind === "waiting" ? { role: "status" } : {})}
+      >
+        {title !== undefined && <p className="still-plate-caption">{t(title)}</p>}
+        {text !== undefined && <p className="still-plate-caption">{t(text)}</p>}
+        {repair !== null && (
           <button
             type="button"
             className="button button-small"
-            data-testid="crash-reload"
-            onClick={() => {
-              window.location.reload();
-            }}
+            data-testid="still-plate-repair"
+            onClick={repair.act}
           >
-            {translate(lang, "action.reload")}
+            {t(repair.label)}
           </button>
         )}
       </div>

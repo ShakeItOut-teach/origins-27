@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { takeCrashes } from "./crash";
-import { createPart, failedAction } from "./lazyPart";
+import { createPart, failedAction, retryWhenOnline } from "./lazyPart";
 
 /**
  * Un morceau du jeu chargé à la demande peut ne pas arriver (réseau coupé, version remplacée
@@ -68,5 +68,45 @@ describe("ce que propose un morceau qui ne vient pas", () => {
   it("après deux pannes, recharger la page : le navigateur a pu retenir la panne", () => {
     expect(failedAction(2)).toBe("reload");
     expect(failedAction(5)).toBe("reload");
+  });
+});
+
+describe("un morceau qui n'est pas venu, quand le réseau revient", () => {
+  it("est redemandé tout seul", async () => {
+    let tries = 0;
+    const part = createPart(() => {
+      tries += 1;
+      return tries === 1 ? Promise.reject(new Error("réseau coupé")) : Promise.resolve("carte");
+    });
+    const network = new EventTarget();
+    const stop = retryWhenOnline(part, network);
+    await part.start();
+    network.dispatchEvent(new Event("online"));
+    await part.start();
+    expect(part.read()).toEqual({ status: "ready", value: "carte" });
+    stop();
+  });
+
+  it("n'est pas redemandé s'il est arrivé, ni après qu'on a cessé d'écouter", async () => {
+    let loads = 0;
+    const part = createPart(() => {
+      loads += 1;
+      return Promise.reject(new Error("réseau coupé"));
+    });
+    const network = new EventTarget();
+    const stop = retryWhenOnline(part, network);
+    await part.start();
+    stop();
+    network.dispatchEvent(new Event("online"));
+    expect(loads).toBe(1);
+
+    const arrived = createPart(() => {
+      loads += 1;
+      return Promise.resolve("carte");
+    });
+    retryWhenOnline(arrived, network);
+    await arrived.start();
+    network.dispatchEvent(new Event("online"));
+    expect(loads).toBe(2);
   });
 });

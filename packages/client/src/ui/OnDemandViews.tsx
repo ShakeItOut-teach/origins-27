@@ -32,8 +32,8 @@ export function CellCanvas(props: ComponentProps<typeof CellCanvasNow>) {
     <OnDemand
       part={cellCanvas}
       props={props}
-      still={(why) => (
-        <StillPlate why={why} lang={props.lang} tap={{ label: props.label, onTap: props.onTap }} />
+      still={(gap) => (
+        <StillPlate gap={gap} lang={props.lang} tap={{ label: props.label, onTap: props.onTap }} />
       )}
     />
   );

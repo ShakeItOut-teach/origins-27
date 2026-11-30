@@ -10,8 +10,17 @@ import { StillPlate } from "./StillPlate";
  * cellule du joueur (F-05 : l'écran dit vrai).
  */
 const tap = { label: "Votre cellule", onTap: () => undefined };
-const shown = (why: "waiting" | "failed" | "crashed" | "map", lang: "fr" | "en" = "fr") =>
-  renderToStaticMarkup(createElement(StillPlate, { why, lang, tap }));
+type Shown = "waiting" | "failed" | "crashed";
+const shown = (kind: Shown, lang: "fr" | "en" = "fr") =>
+  renderToStaticMarkup(createElement(StillPlate, { gap: { kind }, lang, tap }));
+const missing = (tries: number) =>
+  renderToStaticMarkup(
+    createElement(StillPlate, {
+      gap: { kind: "missing", tries, retry: () => undefined },
+      lang: "fr",
+      tap,
+    }),
+  );
 
 describe("pendant l'attente de la planche vivante", () => {
   it("le champ du microscope reste vide : aucune planche avec organites", () => {
@@ -43,16 +52,42 @@ describe("quand PixiJS ne peut pas dessiner la cellule", () => {
 });
 
 describe("quand la planche vivante a levé une erreur", () => {
-  it("la planche fixe s'affiche avec « Recharger »", () => {
+  it("le champ reste vide (pas d'organites en avance), avec le titre et « Recharger »", () => {
     const html = shown("crashed");
-    expect(html).toContain("cellule.svg");
+    expect(html).not.toContain("cellule.svg");
+    expect(html).toContain("L’affichage s’est interrompu");
     expect(html).toContain(">Recharger</button>");
+    expect(html).toContain('aria-label="Votre cellule"');
+  });
+});
+
+describe("quand le morceau de la planche vivante ne se télécharge pas", () => {
+  it("le champ reste vide et se touche toujours : un toucher récolte", () => {
+    const html = missing(1);
+    expect(html).not.toContain("cellule.svg");
+    expect(html).toContain('aria-label="Votre cellule"');
+  });
+
+  it("le titre le dit, sans affirmer une cause qu'on ne connaît pas", () => {
+    const html = missing(1);
+    expect(html).toContain("Cette planche n’est pas arrivée");
+    expect(html).not.toContain("ne peut pas s’animer");
+    expect(html).not.toContain("connexion");
+  });
+
+  it("un seul bouton : « Réessayer », puis « Recharger » après une deuxième panne", () => {
+    expect(missing(1)).toContain(">Réessayer</button>");
+    expect(missing(1).match(/<button/g)).toHaveLength(2);
+    expect(missing(2)).toContain(">Recharger</button>");
+    expect(missing(2)).not.toContain("Réessayer");
   });
 });
 
 describe("quand PixiJS ne peut pas dessiner la carte", () => {
   it("aucune cellule à la place de la carte : la légende seule le dit", () => {
-    const html = renderToStaticMarkup(createElement(StillPlate, { why: "map", lang: "fr" }));
+    const html = renderToStaticMarkup(
+      createElement(StillPlate, { gap: { kind: "map" }, lang: "fr" }),
+    );
     expect(html).not.toContain("cellule.svg");
     expect(html).toContain("la carte ne peut pas s’animer ici");
   });

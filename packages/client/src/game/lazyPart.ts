@@ -69,3 +69,26 @@ export function createPart<T>(load: () => Promise<T>): Part<T> {
 export function failedAction(tries: number): "retry" | "reload" {
   return tries < 2 ? "retry" : "reload";
 }
+
+/**
+ * Quand le réseau revient, un morceau qui n'est pas venu est redemandé de lui-même : le joueur
+ * n'a rien à faire. `network` est la fenêtre, qui annonce `online`. Rend la fonction qui cesse
+ * d'écouter.
+ */
+export function retryWhenOnline<T>(part: Part<T>, network: EventTarget): () => void {
+  const retry = (): void => {
+    if (part.read().status === "failed") void part.start();
+  };
+  network.addEventListener("online", retry);
+  return () => {
+    network.removeEventListener("online", retry);
+  };
+}
+
+/** Ce qui tient la place d'un écran chargé à la demande, quand il n'est pas là. */
+export type PartGap =
+  | { readonly kind: "waiting" }
+  /** Le morceau ne s'est pas téléchargé ; `retry` le redemande. */
+  | { readonly kind: "missing"; readonly tries: number; readonly retry: () => void }
+  /** L'écran est arrivé, puis a levé une erreur pendant son rendu. */
+  | { readonly kind: "crashed" };

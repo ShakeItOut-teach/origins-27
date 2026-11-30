@@ -4,7 +4,7 @@ import type { frDisplay } from "../fr/display";
 export const enDisplay = {
   "part.wait": "Preparing the plate…",
   "part.failed.title": "This plate did not arrive",
-  "part.failed.text": "Check the connection, then try again.",
+  "part.failed.text": "The game could not download it.",
   "action.retry": "Try again",
   "action.reload": "Reload",
   "crash.title": "The display stopped",

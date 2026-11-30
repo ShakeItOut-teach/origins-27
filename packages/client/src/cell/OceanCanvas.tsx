@@ -347,7 +347,7 @@ export function OceanCanvas({ scene, lang }: { readonly scene: OceanScene; reado
   return (
     <>
       <div ref={host} className="lens-canvas" aria-hidden="true" hidden={look === "still"} />
-      {look === "still" && <StillPlate why="map" lang={lang} />}
+      {look === "still" && <StillPlate gap={{ kind: "map" }} lang={lang} />}
     </>
   );
 }

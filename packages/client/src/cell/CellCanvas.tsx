@@ -110,7 +110,9 @@ export function CellCanvas({ scene, label, onTap, lang }: Props) {
           }
         }}
       />
-      {look === "still" && <StillPlate why="failed" lang={lang} tap={{ label, onTap }} />}
+      {look === "still" && (
+        <StillPlate gap={{ kind: "failed" }} lang={lang} tap={{ label, onTap }} />
+      )}
     </>
   );
 }

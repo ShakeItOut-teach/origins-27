@@ -1,8 +1,8 @@
 import type { TextKey } from "@o27/data";
 import { useEffect, useId, useState, useSyncExternalStore } from "react";
 import type { ComponentType, ReactNode } from "react";
-import { failedAction } from "../game/lazyPart";
-import type { Part } from "../game/lazyPart";
+import { failedAction, retryWhenOnline } from "../game/lazyPart";
+import type { Part, PartGap } from "../game/lazyPart";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CrashScreen } from "./CrashScreen";
@@ -24,7 +24,7 @@ interface Props<P> {
    * Ce qui tient la place de l'écran pendant l'attente, quand le morceau n'est pas venu, et
    * quand l'écran a levé une erreur : la planche fixe de la cellule, par exemple.
    */
-  readonly still?: (why: "waiting" | "failed" | "crashed") => ReactNode;
+  readonly still?: (gap: PartGap) => ReactNode;
 }
 
 /**
@@ -42,13 +42,14 @@ export function OnDemand<P extends { readonly lang: Lang }>({
   const [closed, setClosed] = useState(false);
   useEffect(() => {
     void part.start();
+    return retryWhenOnline(part, window);
   }, [part]);
 
   const hidden = "hidden" in props && props.hidden === true;
   if (state.status === "ready") {
     const View = state.value;
     // Une erreur de rendu de l'écran reste chez lui : le reste du jeu continue (règle F-05).
-    const crashed = still?.("crashed") ?? <CrashScreen lang={props.lang} inline />;
+    const crashed = still?.({ kind: "crashed" }) ?? <CrashScreen lang={props.lang} inline />;
     return (
       <ErrorBoundary fallback={hidden ? null : crashed}>
         <View {...props} />
@@ -56,7 +57,19 @@ export function OnDemand<P extends { readonly lang: Lang }>({
     );
   }
   if (hidden || closed) return null;
-  if (still !== undefined) return still(state.status);
+  if (still !== undefined) {
+    return still(
+      state.status === "waiting"
+        ? { kind: "waiting" }
+        : {
+            kind: "missing",
+            tries: state.tries,
+            retry: () => {
+              void part.start();
+            },
+          },
+    );
+  }
   const t = (key: TextKey): string => translate(props.lang, key);
   if (state.status === "waiting") {
     if (sheet) return null;

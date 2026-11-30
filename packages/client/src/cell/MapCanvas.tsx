@@ -169,7 +169,7 @@ export function MapCanvas({ scene, lang }: { readonly scene: MapScene; readonly 
   return (
     <>
       <div ref={host} className="lens-canvas" aria-hidden="true" hidden={look === "still"} />
-      {look === "still" && <StillPlate why="map" lang={lang} />}
+      {look === "still" && <StillPlate gap={{ kind: "map" }} lang={lang} />}
     </>
   );
 }

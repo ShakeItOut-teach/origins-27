@@ -2,7 +2,7 @@
 export const frDisplay = {
   "part.wait": "Planche en préparation…",
   "part.failed.title": "Cette planche n’est pas arrivée",
-  "part.failed.text": "Vérifiez la connexion, puis réessayez.",
+  "part.failed.text": "Le jeu n’a pas pu la télécharger.",
   "action.retry": "Réessayer",
   "action.reload": "Recharger",
   "crash.title": "L’affichage s’est interrompu",
