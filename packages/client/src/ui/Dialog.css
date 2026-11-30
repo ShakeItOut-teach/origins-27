@@ -1,0 +1,16 @@
+/* Le dialogue (ui/Dialog.tsx) : un fond qui se touche pour fermer, sous la fiche. */
+
+/* Le fond couvre tout le voile ; il ne se voit pas, le voile garde sa teinte. */
+.dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: default;
+}
+
+/* La fiche passe au-dessus du fond, sans changer de place dans le voile. */
+.dialog {
+  position: relative;
+}
