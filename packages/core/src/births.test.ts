@@ -1,7 +1,16 @@
 import type { TroopId } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { DAY_MS, MICRO, advance, applyOrder, createPlayer, partyOf, serializeState } from "./index";
+import {
+  DAY_MS,
+  MICRO,
+  advance,
+  applyOrder,
+  capacity,
+  createPlayer,
+  partyOf,
+  serializeState,
+} from "./index";
 import type { GameEvent, PlayerState, Step } from "./index";
 
 const SEASON = 1_800_000_000_000;
@@ -48,8 +57,46 @@ const absences = fc.record({
   ),
 });
 
+/** Ce qui manquait aux premières absences : production de sucre, armée mêlée, réserve pleine. */
+interface Extra {
+  readonly mitochondrion: number;
+  readonly armored: number;
+  readonly swift: number;
+  /** Réserve de sucre amenée à ce nombre d'unités sous son plafond, ou laissée telle quelle. */
+  readonly belowCap: number | null;
+}
+
+const NO_EXTRA: Extra = { mitochondrion: 0, armored: 0, swift: 0, belowCap: null };
+
+/** Autour de la crise de saison (jour 19, palier 11 et plus), avec tout ce qui précède. */
+const richAbsences = fc.tuple(
+  fc.record({
+    seed: fc.integer({ min: 1, max: 1_000_000 }),
+    tier: fc.integer({ min: 8, max: 12 }),
+    day: fc.integer({ min: 16, max: 21 }),
+    offsetMs: fc.integer({ min: 0, max: DAY_MS - 1 }),
+    troop: fc.constantFrom<TroopId>("hunter", "armored", "swift"),
+    count: fc.integer({ min: 1, max: 1500 }),
+    nursery: fc.integer({ min: 1, max: 5 }),
+    home: fc.integer({ min: 0, max: 400 }),
+    sugar: fc.oneof(fc.integer({ min: 0, max: 50 }), fc.integer({ min: 0, max: 20_000 })),
+    vacuole: fc.integer({ min: 1, max: 8 }),
+    build: fc.boolean(),
+    absenceMs: fc.oneof(
+      fc.integer({ min: 0, max: 6 * 3_600_000 }),
+      fc.integer({ min: 0, max: 3 * DAY_MS }),
+    ),
+  }),
+  fc.record({
+    mitochondrion: fc.integer({ min: 0, max: 5 }),
+    armored: fc.integer({ min: 0, max: 300 }),
+    swift: fc.integer({ min: 0, max: 300 }),
+    belowCap: fc.option(fc.integer({ min: 0, max: 200 })),
+  }),
+);
+
 /** Le joueur à l'instant de la commande, la file de naissances lancée. */
-function ordered(absence: Absence): PlayerState {
+function ordered(absence: Absence, extra: Extra = NO_EXTRA): PlayerState {
   const start = SEASON + (absence.day - 1) * DAY_MS + absence.offsetMs;
   const base = createPlayer(absence.seed, SEASON, start, WORLD);
   const cost = absence.count * 40;
@@ -65,16 +112,21 @@ function ordered(absence: Absence): PlayerState {
       huntsWon: 1,
     },
     mutations: ["thrift"],
-    organelles: { ...base.organelles, vacuole: absence.vacuole, nursery: absence.nursery },
+    organelles: {
+      ...base.organelles,
+      vacuole: absence.vacuole,
+      nursery: absence.nursery,
+      mitochondrion: extra.mitochondrion,
+    },
     resources: {
       sugar: (absence.sugar + cost + 400) * MICRO,
       bricks: (cost + 400) * MICRO,
       proteins: 100 * MICRO,
     },
-    troops: { ...partyOf(), hunter: absence.home },
+    troops: { ...partyOf(), hunter: absence.home, armored: extra.armored, swift: extra.swift },
     shieldUntil: 0,
   };
-  let state = advance(ready, start).state;
+  let state = advance(filled(ready, cost, extra.belowCap), start).state;
   if (absence.build) {
     const built = applyOrder(state, { type: "build", organelle: "vacuole" }, start);
     if (built.ok) state = built.state;
@@ -82,6 +134,13 @@ function ordered(absence: Absence): PlayerState {
   const order = { type: "trainTroop", troop: absence.troop, count: absence.count } as const;
   const trained = applyOrder(state, order, start);
   return trained.ok ? trained.state : state;
+}
+
+/** La réserve de sucre juste sous son plafond une fois la commande payée. */
+function filled(state: PlayerState, cost: number, belowCap: number | null): PlayerState {
+  if (belowCap === null) return state;
+  const sugar = capacity(state, "sugar") + (cost - belowCap) * MICRO;
+  return { ...state, resources: { ...state.resources, sugar: Math.max(0, sugar) } };
 }
 
 /** Empreinte courte d'un texte (FNV-1a, 32 bits). */
@@ -100,20 +159,20 @@ function fingerprint(text: string): string {
 function digest(step: Step): string {
   const others = step.events.filter((event) => event.type !== "troopBorn");
   const total = step.events.reduce(
-    (sum, event) => sum + (event.type === "troopBorn" ? event.count : 0),
+    (sum, event) => sum + (event.type === "troopBorn" ? (event.count ?? 1) : 0),
     0,
   );
   return `${fingerprint(serializeState(step.state))} ${fingerprint(JSON.stringify(others))} ${String(total)}`;
 }
 
-function caught(absence: Absence): Step {
-  const state = ordered(absence);
+function caught(absence: Absence, extra: Extra = NO_EXTRA): Step {
+  const state = ordered(absence, extra);
   return advance(state, state.now + absence.absenceMs);
 }
 
 /** La même absence rattrapée en s'arrêtant à chaque naissance : une seule par appel. */
-function oneByOne(absence: Absence): Step {
-  let state = ordered(absence);
+function oneByOne(absence: Absence, extra: Extra = NO_EXTRA): Step {
+  let state = ordered(absence, extra);
   const end = state.now + absence.absenceMs;
   const events: GameEvent[] = [];
   while (state.training !== null && state.training.nextAt <= end) {
@@ -198,4 +257,110 @@ describe("rattraper les naissances : le résultat d'avant, figé", () => {
     },
     SLOW_MS,
   );
+
+  it(
+    "avec production de sucre, armée mêlée, réserve pleine, autour de la crise : l'état d'avant",
+    () => {
+      const cases = fc.sample(richAbsences, { seed: 19, numRuns: 60 });
+      expect(cases.map(([absence, extra]) => digest(caught(absence, extra))))
+        .toMatchInlineSnapshot(`
+        [
+          "b273e24e 2e734006 280",
+          "5965607a faa0a8b2 1079",
+          "cb052a45 1e17bfdc 1417",
+          "b47f8fc7 9b49ac0b 2",
+          "10a7c5bc 68983266 482",
+          "33f9eb69 741638a5 94",
+          "f0ffa9c3 7bb89ae8 1137",
+          "46a422cc 7f717b5a 2",
+          "2687d9f8 8a9920da 4",
+          "db78c2fa 95c2cc7f 565",
+          "0df1b07d a0379d2e 1179",
+          "bfdf0052 d2fc3389 138",
+          "9766f082 2bde39ac 1",
+          "e7ff9156 c0e58b50 7",
+          "08c3c33b 37173026 364",
+          "463a263f 1db5f2c3 0",
+          "9a270eaa 4022f37d 0",
+          "4ae682ce f21d57ef 579",
+          "3aa02594 e48e76b3 312",
+          "086ebd9e 614126a3 1326",
+          "d9b29213 a10aca4b 963",
+          "14eb4015 394d3160 9",
+          "452cd351 87681fb8 1187",
+          "b61038d3 914b9d35 1385",
+          "08a80beb 741638a5 855",
+          "2f8316df ab272d5d 5",
+          "af360bb1 023f9952 1493",
+          "3c14460e cfa1f270 1232",
+          "e0e0cccd 741638a5 0",
+          "dd04d8ee 411e6f81 5",
+          "73b51e70 8ec671e3 583",
+          "13d17eb7 5fac3f5a 344",
+          "5dc9a44f 63258506 1061",
+          "2fb7b170 dce051db 2",
+          "76e4d640 f3bf79ec 1079",
+          "000f09e4 4773f612 5",
+          "396c4e93 9f480021 749",
+          "11830e40 12c7e71a 995",
+          "2e0ceb4b efa60858 1",
+          "64a8cc48 741638a5 0",
+          "8174698c 997a9202 556",
+          "1d393a09 741638a5 0",
+          "4c9535bf 78f781e0 10",
+          "d5d44703 741638a5 0",
+          "24a74c97 741638a5 9",
+          "8d79524e 61838e1b 760",
+          "26d73cbe b700c326 567",
+          "f880b504 f3785c25 1490",
+          "e4d2a350 bd0df552 710",
+          "e546e0cc cdaed685 101",
+          "a10acfa9 00f3a134 69",
+          "270d0d1e 741638a5 183",
+          "acec398d ce389d1a 1105",
+          "8241e722 a00f3027 134",
+          "6d153c24 1a3e34b6 1014",
+          "3ae36909 5757bf9f 3",
+          "2ec90a25 741638a5 0",
+          "5ae29b12 df4148a5 523",
+          "33822542 26c0935b 1084",
+          "ccde1449 c338a0e4 866",
+        ]
+      `);
+    },
+    SLOW_MS,
+  );
+
+  it(
+    "propriété, autour de la crise : en une fois ou naissance par naissance, le même état",
+    () => {
+      fc.assert(
+        fc.property(richAbsences, ([absence, extra]) => {
+          expect(digest(caught(absence, extra))).toBe(digest(oneByOne(absence, extra)));
+        }),
+        { seed: 1919, numRuns: 12 },
+      );
+    },
+    SLOW_MS,
+  );
+
+  it("pendant la crise, la production suit le rang, donc les cellules : l'état d'avant", () => {
+    // Trouvé par la propriété : le lot gardait la production du début pour toutes ses naissances.
+    const absence: Absence = {
+      seed: 1,
+      tier: 8,
+      day: 19,
+      offsetMs: 0,
+      troop: "hunter",
+      count: 656,
+      nursery: 4,
+      home: 206,
+      sugar: 3688,
+      vacuole: 3,
+      build: false,
+      absenceMs: 1_782_768,
+    };
+    const extra: Extra = { mitochondrion: 4, armored: 106, swift: 248, belowCap: null };
+    expect(digest(caught(absence, extra))).toMatchInlineSnapshot(`"68de6998 741638a5 156"`);
+  });
 });
