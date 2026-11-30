@@ -1,10 +1,12 @@
 import type { TextKey } from "@o27/data";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { RefObject } from "react";
 import type { Account, LinkResult } from "../game/api";
 import type { SessionStatus } from "../game/session";
 import { translate } from "../game/text";
-import "./SessionLostSheet.css";
 import type { Lang } from "../game/text";
+import { Dialog } from "./Dialog";
+import "./SessionLostSheet.css";
 
 interface Props {
   readonly session: SessionStatus;
@@ -20,9 +22,39 @@ const RESULT_TEXT: Readonly<Record<Exclude<LinkResult, "sent">, TextKey>> = {
   failed: "session.lost.failed",
 };
 
+/** « Commencer une nouvelle partie ? » : dire ce qui sera perdu, puis oui ou non. */
+function ConfirmStart(props: {
+  readonly t: (key: TextKey) => string;
+  readonly noRef: RefObject<HTMLButtonElement | null>;
+  readonly onYes: () => void;
+  readonly onNo: () => void;
+}) {
+  return (
+    <div className="account-form">
+      <p className="sheet-role">{props.t("session.lost.confirm")}</p>
+      <button type="button" className="button" data-testid="session-lost-yes" onClick={props.onYes}>
+        {props.t("session.lost.yes")}
+      </button>
+      <button
+        ref={props.noRef}
+        type="button"
+        className="link-button"
+        data-testid="session-lost-no"
+        onClick={props.onNo}
+      >
+        {props.t("session.lost.no")}
+      </button>
+    </div>
+  );
+}
+
+/** Ce que montre la fiche : le lien par e-mail, le lien envoyé, ou la confirmation. */
+type View = "link" | "sent" | "confirm";
+
 /**
  * Le serveur ne reconnaît plus la session de l'appareil. Rien n'est créé à la place du joueur :
- * il choisit lui-même de rouvrir sa partie par e-mail, ou d'en commencer une nouvelle.
+ * il choisit lui-même de rouvrir sa partie par e-mail, ou d'en commencer une nouvelle. La fiche
+ * ne se ferme pas d'elle-même ; un seul bouton principal se voit à la fois.
  */
 export function SessionLostSheet({ session, account, lang, onStartOver }: Props) {
   const lost = useSyncExternalStore(session.subscribe, session.lost);
@@ -31,6 +63,17 @@ export function SessionLostSheet({ session, account, lang, onStartOver }: Props)
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<LinkResult | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const sentRef = useRef<HTMLParagraphElement>(null);
+  const noRef = useRef<HTMLButtonElement>(null);
+  const view: View = confirming ? "confirm" : result === "sent" ? "sent" : "link";
+
+  // Quand la fiche change de contenu, le focus suit : il ne retombe jamais hors de la fiche.
+  useEffect(() => {
+    const target = { link: emailRef, sent: sentRef, confirm: noRef }[view];
+    target.current?.focus();
+  }, [view]);
+
   if (!lost) return null;
 
   const submit = (): void => {
@@ -49,90 +92,82 @@ export function SessionLostSheet({ session, account, lang, onStartOver }: Props)
   };
 
   return (
-    <div className="veil veil-bottom session-lost">
-      <div
-        className="sheet"
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="session-lost-title"
-        data-testid="session-lost"
-      >
-        <div className="sheet-head sheet-head-plain">
-          <div>
-            <h2 id="session-lost-title">{t("session.lost.title")}</h2>
+    <Dialog
+      role="alertdialog"
+      veilClassName="veil veil-bottom session-lost"
+      className="sheet"
+      testId="session-lost"
+      initialFocus={emailRef}
+    >
+      {(titleId) => (
+        <>
+          <div className="sheet-head sheet-head-plain">
+            <div>
+              <h2 id={titleId}>{t("session.lost.title")}</h2>
+            </div>
           </div>
-        </div>
-        {result === "sent" ? (
-          <p className="sheet-role" data-testid="session-lost-sent">
-            {t("account.sent")}
-          </p>
-        ) : (
-          <form
-            className="account-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              submit();
-            }}
-          >
-            <p className="sheet-role">{t("session.lost.text")}</p>
-            <input
-              className="field"
-              type="email"
-              required
-              autoComplete="email"
-              inputMode="email"
-              placeholder={t("account.email")}
-              aria-label={t("account.email")}
-              value={email}
-              data-testid="session-lost-email"
-              onChange={(event) => {
-                setEmail(event.target.value);
+          {view === "sent" && (
+            <p className="sheet-role" ref={sentRef} tabIndex={-1} data-testid="session-lost-sent">
+              {t("account.sent")}
+            </p>
+          )}
+          {view === "link" && (
+            <form
+              className="account-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                submit();
+              }}
+            >
+              <p className="sheet-role">{t("session.lost.text")}</p>
+              <input
+                ref={emailRef}
+                className="field"
+                type="email"
+                required
+                autoComplete="email"
+                inputMode="email"
+                placeholder={t("account.email")}
+                aria-label={t("account.email")}
+                value={email}
+                data-testid="session-lost-email"
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                }}
+              />
+              {result !== null && result !== "sent" && (
+                <p className="account-error" role="alert">
+                  {t(RESULT_TEXT[result])}
+                </p>
+              )}
+              <button type="submit" className="button" disabled={busy}>
+                {t("account.send")}
+              </button>
+            </form>
+          )}
+          {view === "confirm" ? (
+            <ConfirmStart
+              t={t}
+              noRef={noRef}
+              onYes={onStartOver}
+              onNo={() => {
+                setConfirming(false);
               }}
             />
-            {result !== null && (
-              <p className="account-error" role="alert">
-                {t(RESULT_TEXT[result])}
-              </p>
-            )}
-            <button type="submit" className="button" disabled={busy}>
-              {t("account.send")}
-            </button>
-          </form>
-        )}
-        {confirming ? (
-          <div className="account-form">
-            <p className="account-note">{t("session.lost.confirm")}</p>
-            <button
-              type="button"
-              className="button"
-              data-testid="session-lost-yes"
-              onClick={onStartOver}
-            >
-              {t("session.lost.yes")}
-            </button>
+          ) : (
             <button
               type="button"
               className="link-button"
+              data-testid="session-lost-new"
               onClick={() => {
-                setConfirming(false);
+                setConfirming(true);
               }}
             >
-              {t("session.lost.no")}
+              {t("session.lost.new")}
             </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            className="link-button"
-            data-testid="session-lost-new"
-            onClick={() => {
-              setConfirming(true);
-            }}
-          >
-            {t("session.lost.new")}
-          </button>
-        )}
-      </div>
-    </div>
+          )}
+        </>
+      )}
+    </Dialog>
   );
 }

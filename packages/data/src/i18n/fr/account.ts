@@ -19,7 +19,7 @@ export const frAccount = {
     "Envoi impossible. Donnez l’e-mail lié à votre partie, ou réessayez plus tard.",
   "session.lost.new": "Commencer une nouvelle partie",
   "session.lost.confirm":
-    "La partie d’avant ne reviendra sur cet appareil que par son e-mail, si elle en a un.",
+    "Sans e-mail lié, la partie d’avant sera perdue pour de bon. Avec un e-mail, elle ne reviendra ici que par son lien.",
   "session.lost.yes": "Oui, commencer",
   "session.lost.no": "Non, revenir",
 

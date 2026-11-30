@@ -21,7 +21,7 @@ export const enAccount = {
   "session.lost.failed": "Could not send. Give the email linked to your game, or try again later.",
   "session.lost.new": "Start a new game",
   "session.lost.confirm":
-    "The previous game will only come back on this device through its email, if it has one.",
+    "Without a linked email, the previous game will be lost for good. With one, it will only come back here through its link.",
   "session.lost.yes": "Yes, start",
   "session.lost.no": "No, go back",
 
