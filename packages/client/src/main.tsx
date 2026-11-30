@@ -6,11 +6,10 @@ import "@fontsource/spectral/600.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "./theme/tokens.css";
 import "./theme/app.css";
-import { StrictMode, Suspense, lazy, useEffect, useState } from "react";
+import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
-import { orNothing } from "./game/lazyPart";
 import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
@@ -19,6 +18,7 @@ import { initialLang, saveLang } from "./game/text";
 import type { Lang } from "./game/text";
 import { deviceKind, installMode, rememberSource, sourceOf } from "./game/visit";
 import type { Installer } from "./game/visit";
+import { LinkArrivalSheet } from "./ui/OnDemandViews";
 import { SessionLostSheet } from "./ui/SessionLostSheet";
 import { SpeedBadge } from "./ui/SpeedBadge";
 
@@ -143,16 +143,6 @@ void api?.link.then((arrival) => {
   }
 });
 
-// La fiche du retour d'un lien ne sert qu'au retour d'un lien : elle se charge à la demande.
-// Si elle ne se télécharge pas, le joueur garde son jeu sans la fiche (jamais de page
-// blanche) ; après une panne, l'adresse garde le code et le prochain chargement réessaie.
-const LinkArrivalSheet = lazy(
-  orNothing(
-    () => import("./ui/LinkArrivalSheet").then((module) => ({ default: module.LinkArrivalSheet })),
-    { default: () => null },
-  ),
-);
-
 const store = createStore({
   clock: trial ? trialClock(window.localStorage, () => Date.now(), speed) : () => Date.now(),
   ...(trial ? { saveKey: TRIAL_SAVE_KEY } : {}),
@@ -172,15 +162,13 @@ function Root() {
     <>
       {speed !== 1 && <SpeedBadge speed={speed} lang={lang} />}
       {api !== null && linkReturn && (
-        <Suspense fallback={null}>
-          <LinkArrivalSheet
-            link={api.link}
-            lang={lang}
-            onRetry={() => {
-              window.location.reload();
-            }}
-          />
-        </Suspense>
+        <LinkArrivalSheet
+          link={api.link}
+          lang={lang}
+          onRetry={() => {
+            window.location.reload();
+          }}
+        />
       )}
       {api !== null && (
         <SessionLostSheet

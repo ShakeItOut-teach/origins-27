@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { takeCrashes } from "./crash";
-import { createPart, failedAction, orNothing } from "./lazyPart";
+import { createPart, failedAction } from "./lazyPart";
 
 /**
  * Un morceau du jeu chargé à la demande peut ne pas arriver (réseau coupé, version remplacée
@@ -68,27 +68,5 @@ describe("ce que propose un morceau qui ne vient pas", () => {
   it("après deux pannes, recharger la page : le navigateur a pu retenir la panne", () => {
     expect(failedAction(2)).toBe("reload");
     expect(failedAction(5)).toBe("reload");
-  });
-});
-
-describe("un morceau qui, s'il ne vient pas, ne rend rien", () => {
-  it("qui ne se télécharge pas rend « rien », sans erreur", async () => {
-    const load = orNothing(() => Promise.reject(new Error("réseau coupé")), "rien");
-    await expect(load()).resolves.toBe("rien");
-  });
-
-  it("qui arrive est rendu tel quel", async () => {
-    const load = orNothing(() => Promise.resolve("fiche"), "rien");
-    await expect(load()).resolves.toBe("fiche");
-  });
-
-  it("qui a échoué une fois est redemandé la fois suivante", async () => {
-    let tries = 0;
-    const load = orNothing(() => {
-      tries += 1;
-      return tries === 1 ? Promise.reject(new Error("réseau coupé")) : Promise.resolve("fiche");
-    }, "rien");
-    expect(await load()).toBe("rien");
-    expect(await load()).toBe("fiche");
   });
 });

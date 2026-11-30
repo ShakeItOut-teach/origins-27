@@ -2,6 +2,7 @@ import type { ComponentProps } from "react";
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
 import { createPart } from "../game/lazyPart";
 import { translate } from "../game/text";
+import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { MapView as MapViewNow } from "./MapView";
 import { OnDemand } from "./OnDemand";
 import type { RivalsView as RivalsViewNow } from "./RivalsView";
@@ -15,6 +16,9 @@ import { StillPlate } from "./StillPlate";
 
 const cellCanvas = createPart(() =>
   import("../cell/CellCanvas").then((module) => module.CellCanvas),
+);
+const linkArrival = createPart(() =>
+  import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
 );
 const mapView = createPart(() => import("./MapView").then((module) => module.MapView));
 const rivalsView = createPart(() => import("./RivalsView").then((module) => module.RivalsView));
@@ -37,6 +41,14 @@ export function CellCanvas(props: ComponentProps<typeof CellCanvasNow>) {
       )}
     />
   );
+}
+
+/**
+ * La fiche du retour d'un lien : elle ne sert qu'au retour d'un lien. Si elle ne vient pas, une
+ * fiche le dit et propose de réessayer.
+ */
+export function LinkArrivalSheet(props: ComponentProps<typeof LinkArrivalNow>) {
+  return <OnDemand part={linkArrival} props={props} sheet />;
 }
 
 /** La goutte et l'océan : ils n'existent qu'à partir de leur palier. */

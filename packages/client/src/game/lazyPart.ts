@@ -69,12 +69,3 @@ export function createPart<T>(load: () => Promise<T>): Part<T> {
 export function failedAction(tries: number): "retry" | "reload" {
   return tries < 2 ? "retry" : "reload";
 }
-
-/**
- * Variante plus ancienne : si le morceau ne vient pas, on rend `nothing` ; le chargement sera
- * retenté la fois suivante.
- */
-export function orNothing<T>(load: () => Promise<T>, nothing: T): () => Promise<T> {
-  // L'échec est réparé : le joueur garde son jeu, sans ce morceau.
-  return () => load().catch(() => nothing);
-}
