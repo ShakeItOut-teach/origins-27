@@ -1,0 +1,51 @@
+/* L'écran de la barrière d'erreur : une page d'atlas, un titre, une phrase, un seul geste. */
+.crash {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-top);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: max(var(--space-5), env(safe-area-inset-top)) var(--space-5)
+    max(var(--space-5), env(safe-area-inset-bottom));
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+}
+
+/* À la place d'une seule vue : la page reste autour. */
+.crash.crash-inline {
+  position: static;
+  z-index: auto;
+  max-width: 26em;
+  margin: var(--space-5) auto;
+  padding: var(--space-4);
+  border-top: 3px double var(--ink);
+  border-bottom: 3px double var(--ink);
+}
+
+.crash-title {
+  margin: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 3px double var(--ink);
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 23px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.crash-inline .crash-title {
+  border-bottom: 0;
+  font-size: 19px;
+}
+
+.crash-text {
+  max-width: 22em;
+  margin: 0;
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.35;
+}

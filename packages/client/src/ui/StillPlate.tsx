@@ -8,6 +8,8 @@ interface Props {
   readonly tap?: { readonly label: string; readonly onTap: () => void };
   /** Pourquoi la planche ne bouge pas, quand ce n'est pas une simple attente. */
   readonly caption?: string;
+  /** Le libellé du bouton « Recharger », quand la planche vivante a levé une erreur. */
+  readonly reload?: string;
 }
 
 /**
@@ -15,7 +17,7 @@ interface Props {
  * planche vivante pendant que PixiJS arrive, ou quand il ne peut pas dessiner. La cellule
  * n'est jamais cachée (règle F-14), et le jeu reste jouable autour.
  */
-export function StillPlate({ tap, caption }: Props) {
+export function StillPlate({ tap, caption, reload }: Props) {
   const image = (
     <img
       className="still-plate-image"
@@ -40,7 +42,23 @@ export function StillPlate({ tap, caption }: Props) {
           {image}
         </button>
       )}
-      {caption !== undefined && <p className="still-plate-caption">{caption}</p>}
+      {(caption !== undefined || reload !== undefined) && (
+        <div className="still-plate-legend">
+          {caption !== undefined && <p className="still-plate-caption">{caption}</p>}
+          {reload !== undefined && (
+            <button
+              type="button"
+              className="button button-small"
+              data-testid="crash-reload"
+              onClick={() => {
+                window.location.reload();
+              }}
+            >
+              {reload}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

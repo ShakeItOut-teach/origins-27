@@ -33,10 +33,16 @@ export function CellCanvas(props: ComponentProps<typeof CellCanvasNow>) {
     <OnDemand
       part={cellCanvas}
       props={props}
-      still={(failed) => (
+      still={(why) => (
         <StillPlate
           tap={{ label: props.label, onTap: props.onTap }}
-          {...(failed ? { caption: translate(props.lang, "plate.still.cell") } : {})}
+          {...(why === "failed" ? { caption: translate(props.lang, "plate.still.cell") } : {})}
+          {...(why === "crashed"
+            ? {
+                caption: translate(props.lang, "crash.title"),
+                reload: translate(props.lang, "action.reload"),
+              }
+            : {})}
         />
       )}
     />

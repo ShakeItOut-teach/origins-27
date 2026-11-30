@@ -5,7 +5,9 @@ import { failedAction } from "../game/lazyPart";
 import type { Part } from "../game/lazyPart";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { CrashScreen } from "./CrashScreen";
 import { Dialog } from "./Dialog";
+import { ErrorBoundary } from "./ErrorBoundary";
 import "./OnDemand.css";
 
 interface Props<P> {
@@ -19,10 +21,10 @@ interface Props<P> {
    */
   readonly sheet?: boolean;
   /**
-   * Ce qui tient la place de l'écran pendant l'attente et après une panne : la planche fixe
-   * de la cellule, par exemple. `failed` dit si le morceau n'est pas venu.
+   * Ce qui tient la place de l'écran pendant l'attente, quand le morceau n'est pas venu, et
+   * quand l'écran a levé une erreur : la planche fixe de la cellule, par exemple.
    */
-  readonly still?: (failed: boolean) => ReactNode;
+  readonly still?: (why: "waiting" | "failed" | "crashed") => ReactNode;
 }
 
 /**
@@ -42,13 +44,19 @@ export function OnDemand<P extends { readonly lang: Lang }>({
     void part.start();
   }, [part]);
 
+  const hidden = "hidden" in props && props.hidden === true;
   if (state.status === "ready") {
     const View = state.value;
-    return <View {...props} />;
+    // Une erreur de rendu de l'écran reste chez lui : le reste du jeu continue (règle F-05).
+    const crashed = still?.("crashed") ?? <CrashScreen lang={props.lang} inline />;
+    return (
+      <ErrorBoundary fallback={hidden ? null : crashed}>
+        <View {...props} />
+      </ErrorBoundary>
+    );
   }
-  const hidden = "hidden" in props && props.hidden === true;
   if (hidden || closed) return null;
-  if (still !== undefined) return still(state.status === "failed");
+  if (still !== undefined) return still(state.status);
   const t = (key: TextKey): string => translate(props.lang, key);
   if (state.status === "waiting") {
     if (sheet) return null;

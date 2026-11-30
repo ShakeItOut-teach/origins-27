@@ -27,17 +27,28 @@
   outline-offset: 4px;
 }
 
-/* La légende de figure, gravée en os sur le bas de la planche. */
-.still-plate-caption {
+/* La légende de figure, gravée en os sur le bas de la planche, et le geste qui répare. */
+.still-plate-legend {
   position: absolute;
-  right: 18%;
-  bottom: 9%;
-  left: 18%;
+  right: 16%;
+  bottom: 8%;
+  left: 16%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.still-plate-legend .button {
+  pointer-events: auto;
+}
+
+.still-plate-caption {
   margin: 0;
   color: var(--bone);
   font-style: italic;
   font-size: 13px;
   line-height: 1.3;
   text-align: center;
-  pointer-events: none;
 }

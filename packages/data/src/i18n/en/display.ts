@@ -7,6 +7,8 @@ export const enDisplay = {
   "part.failed.text": "Check the connection, then try again.",
   "action.retry": "Try again",
   "action.reload": "Reload",
+  "crash.title": "The display stopped",
+  "crash.text": "Your game is safe. Reload the page to get back to it.",
   "plate.still.cell": "Fig. 1. — Your cell, as a still plate: it cannot move here.",
   "plate.still.map": "Still plate: the map cannot move here.",
 } as const satisfies Record<keyof typeof frDisplay, string>;

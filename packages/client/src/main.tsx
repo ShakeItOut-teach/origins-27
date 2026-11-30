@@ -18,6 +18,8 @@ import { initialLang, saveLang } from "./game/text";
 import type { Lang } from "./game/text";
 import { deviceKind, installMode, rememberSource, sourceOf } from "./game/visit";
 import type { Installer } from "./game/visit";
+import { CrashScreen } from "./ui/CrashScreen";
+import { ErrorBoundary } from "./ui/ErrorBoundary";
 import { LinkArrivalSheet } from "./ui/OnDemandViews";
 import { SessionLostSheet } from "./ui/SessionLostSheet";
 import { SpeedBadge } from "./ui/SpeedBadge";
@@ -158,8 +160,9 @@ function Root() {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+  // Une erreur de rendu ne laisse jamais une page blanche : la barrière propose de recharger.
   return (
-    <>
+    <ErrorBoundary fallback={<CrashScreen lang={lang} />}>
       {speed !== 1 && <SpeedBadge speed={speed} lang={lang} />}
       {api !== null && linkReturn && (
         <LinkArrivalSheet
@@ -200,7 +203,7 @@ function Root() {
           setLang(next);
         }}
       />
-    </>
+    </ErrorBoundary>
   );
 }
 
