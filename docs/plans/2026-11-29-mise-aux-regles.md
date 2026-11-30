@@ -224,7 +224,8 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
   du réseau ; `getStatus()` abonnable ; écran d'attente puis « hors ligne » + « Réessayer »
   après deux échecs ; badge d'envoi toujours visible ; test avec un `Remote` qui rejette.
   Suite de R-10 : un refus pour trop de demandes (429) suit la même attente croissante, et la
-  discussion ne dit plus « trop vite » quand c'est une simple lecture qui est limitée.
+  discussion n'affiche plus son message `chat.tooMany` (« Trop de messages d’un coup : attendez
+  une minute. ») quand c'est une simple lecture qui est limitée.
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 2, 18 ; socle n° 4
 
