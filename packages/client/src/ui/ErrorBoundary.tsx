@@ -1,13 +1,10 @@
 import { Component } from "react";
 import type { ReactNode } from "react";
 import { recordCrash } from "../game/crash";
-import type { CrashCode } from "../game/crash";
 
 interface Props {
   /** Ce qui s'affiche à la place des enfants quand l'un d'eux a levé une erreur. */
   readonly fallback: ReactNode;
-  /** Le code noté quand une erreur est rattrapée ; par défaut, `rendu_casse`. */
-  readonly code?: CrashCode;
   readonly children?: ReactNode;
 }
 
@@ -28,7 +25,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   override componentDidCatch(): void {
-    recordCrash(this.props.code ?? "rendu_casse");
+    recordCrash("rendu_casse");
   }
 
   override render(): ReactNode {

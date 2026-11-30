@@ -62,14 +62,4 @@ describe("la barrière d'erreur", () => {
     caught("fr");
     expect(takeCrashes()).toEqual(["rendu_casse"]);
   });
-
-  it("note le code qu'on lui donne", () => {
-    const boundary = new ErrorBoundary({
-      fallback: null,
-      code: "dessin_casse",
-      children: null,
-    });
-    boundary.componentDidCatch();
-    expect(takeCrashes()).toEqual(["dessin_casse"]);
-  });
 });
