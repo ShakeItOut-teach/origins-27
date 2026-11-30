@@ -43,7 +43,10 @@ async function main() {
   const outcomes = new Map();
   let slots = 0;
   let guardian = false;
+  // La limite de débit : la vraie base compte ; ici elle laisse passer tant que `full` est faux.
+  let full = false;
   const rpc = {
+    prendre_jeton: () => !full,
     prendre_place: () => slots++,
     enregistrer(a) {
       const current = states.get(a.p_joueur)?.version ?? 0;
@@ -199,11 +202,27 @@ async function main() {
 
   const unknown = await post("etat", {}, "MAUVAIS");
   check("un inconnu est refusé", unknown.status === 401, unknown);
+  check(
+    "un inconnu ne prend aucun jeton de débit",
+    !calls.some(([n]) => n === "prendre_jeton"),
+    calls.map(([n]) => n),
+  );
 
   const info = { lang: "fr", device: "phone", installed: true, source: "discord" };
   const visit = await post("etat", { info });
   await Promise.all(waiting);
   check("etat : 200 et un état", visit.status === 200 && visit.body.state?.tier === 0, visit);
+  const [first, token] = calls[0] ?? [];
+  check(
+    "etat : un jeton de débit est pris avant toute autre fonction de la base",
+    first === "prendre_jeton" &&
+      token.p_joueur === "joueur-1" &&
+      token.p_chemin === "etat" &&
+      token.p_max > 0 &&
+      token.p_fenetre_ms > 0 &&
+      typeof token.p_maintenant === "number",
+    calls.slice(0, 3),
+  );
   const noted = rpcCall("noter_visite");
   check(
     "etat : la visite est notée, avec ce que dit l'appareil",
@@ -261,6 +280,21 @@ async function main() {
     plain.status === 200 && rpcCall("noter_visite").p_langue === null,
     plain.status,
   );
+
+  full = true;
+  const before = calls.length;
+  const refused = await post("etat", {});
+  await Promise.all(waiting);
+  const after = calls.slice(before).map(([n]) => n);
+  check(
+    "au-delà de la limite de débit : 429, et rien d'autre n'est demandé à la base",
+    refused.status === 429 &&
+      refused.body.status === "tooMany" &&
+      after.length === 1 &&
+      after[0] === "prendre_jeton",
+    { refused, after },
+  );
+  full = false;
 
   const order = await post("ordre", {
     orderId: "00000000-0000-4000-8000-000000000001",
