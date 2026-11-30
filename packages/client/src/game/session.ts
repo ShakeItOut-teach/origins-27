@@ -7,6 +7,10 @@
 export const SESSION_KEY = "o27.session.v1";
 /** La session anonyme d'avant la connexion à un compte : sa partie doit suivre le joueur. */
 export const PREVIOUS_KEY = "o27.session.precedente";
+/** Le secret de la dernière demande de lien faite sur cet appareil (voir `link.ts`). */
+export const LINK_KEY = "o27.lien.v1";
+/** Passé ce délai, le secret ne sert plus : le joueur redemande un lien. */
+export const LINK_LIFETIME_MS = 60 * 60 * 1000;
 
 export type SessionStorage = Pick<Storage, "getItem" | "setItem">;
 
@@ -35,6 +39,36 @@ export function loadSession(storage: SessionStorage, key: string): Session | nul
     return readSession(JSON.parse(storage.getItem(key) ?? "null"));
   } catch {
     return null;
+  }
+}
+
+/** Vrai si la demande gardée est lisible et encore valable à cette heure. */
+function isFreshLink(kept: string, now: number): boolean {
+  try {
+    const value: unknown = JSON.parse(kept);
+    const askedAt = isRecord(value) ? value.askedAt : null;
+    const age = typeof askedAt === "number" ? now - askedAt : -1;
+    return age >= 0 && age <= LINK_LIFETIME_MS;
+  } catch {
+    // Valeur abîmée : elle compte comme périmée, donc effacée.
+    return false;
+  }
+}
+
+/**
+ * Un secret de lien périmé ou abîmé n'a plus rien à faire sur l'appareil : il est effacé
+ * (règle C-09). Un secret encore valable reste, pour que le lien demandé serve. Rend faux si
+ * l'appareil a refusé son stockage.
+ */
+export function dropStaleLink(storage: SessionStorage, now: number): boolean {
+  try {
+    const kept = storage.getItem(LINK_KEY);
+    if (kept !== null && kept !== "" && !isFreshLink(kept, now)) storage.setItem(LINK_KEY, "");
+    return true;
+  } catch {
+    // Stockage refusé : l'échec est rendu à l'appelant, et le jeu s'ouvre quand même ;
+    // l'effacement sera retenté au prochain chargement.
+    return false;
   }
 }
 
@@ -231,6 +265,8 @@ export function createSessionKeeper(deps: KeeperDeps): SessionKeeper {
     tab.session = null;
     deps.storage.setItem(SESSION_KEY, "");
     deps.storage.setItem(PREVIOUS_KEY, "");
+    // Une demande de lien en cours ne concerne plus personne (règle C-09).
+    deps.storage.setItem(LINK_KEY, "");
   };
 
   return { current: () => usable(tab), renew, forget, status: statusOf(tab, forget) };

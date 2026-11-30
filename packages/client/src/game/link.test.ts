@@ -2,6 +2,7 @@ import { createPlayer, summarizeAbsence } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { bringsCode, createApi, isLinkReturn } from "./api";
 import { LINK_LIFETIME_MS, challengeOf } from "./link";
+import { dropStaleLink } from "./session";
 
 /**
  * Le lien de connexion par e-mail n'ouvre une session que sur l'appareil qui l'a demandé
@@ -413,6 +414,19 @@ describe("ce que l'appareil garde d'une demande de lien (C-09)", () => {
     const late = START + LINK_LIFETIME_MS + 1;
     await openPage(server, storage, { now: late }).fetchState();
     expect(storage.getItem("o27.lien.v1") ?? "").toBe("");
+  });
+
+  it("un stockage refusé n'empêche pas le jeu de s'ouvrir : l'échec est dit", () => {
+    const refused = {
+      getItem: (): string | null => {
+        throw new Error("stockage bloqué");
+      },
+      setItem: () => {
+        throw new Error("stockage bloqué");
+      },
+    };
+    expect(dropStaleLink(refused, START)).toBe(false);
+    expect(dropStaleLink(memory({ "o27.lien.v1": "{abîmé" }), START)).toBe(true);
   });
 
   it("un secret encore valable reste au chargement suivant", async () => {

@@ -11,13 +11,17 @@
  */
 import { EXPIRED_CODES, readLinkReturn } from "./linkAddress";
 import type { LinkArrival, PageAddress } from "./linkAddress";
-import { PREVIOUS_KEY, SESSION_KEY, isRecord, readSession } from "./session";
+import {
+  LINK_KEY,
+  LINK_LIFETIME_MS,
+  PREVIOUS_KEY,
+  SESSION_KEY,
+  isRecord,
+  readSession,
+} from "./session";
 import type { Post, SessionStorage } from "./session";
 
-/** Le secret de la dernière demande de lien faite sur cet appareil. */
-export const LINK_KEY = "o27.lien.v1";
-/** Passé ce délai, le secret ne sert plus : le joueur redemande un lien. */
-export const LINK_LIFETIME_MS = 60 * 60 * 1000;
+export { LINK_LIFETIME_MS } from "./session";
 
 const EXCHANGE_PATH = "/auth/v1/token?grant_type=pkce";
 
@@ -100,8 +104,11 @@ export async function askLink(
     kept !== null && kept !== "stale"
       ? kept.verifier
       : base64url(crypto.getRandomValues(new Uint8Array(32)));
-  const emailHash = await emailHashOf(request.email);
-  const pending: Pending = { verifier, askedAt: now, purpose: request.purpose, emailHash };
+  // L'empreinte de l'e-mail ne sert qu'à « lier » : « retrouver » n'en garde aucune (C-09).
+  const pending: Pending =
+    request.purpose === "link"
+      ? { verifier, askedAt: now, purpose: "link", emailHash: await emailHashOf(request.email) }
+      : { verifier, askedAt: now, purpose: "recover" };
   storage.setItem(LINK_KEY, JSON.stringify(pending));
   return { code_challenge: await challengeOf(verifier), code_challenge_method: "s256" };
 }
@@ -156,7 +163,10 @@ export async function openLink(deps: LinkDeps, address: PageAddress): Promise<Li
   if (back.kind === "refused") return back.expired ? "expired" : "notHere";
   const pending = loadPending(deps.storage, deps.now());
   if (pending === null) return "notHere";
-  if (pending === "stale") return "expired";
+  if (pending === "stale") {
+    deps.storage.setItem(LINK_KEY, "");
+    return "expired";
+  }
 
   const body = { auth_code: back.code, code_verifier: pending.verifier };
   const reply = await deps.post(EXCHANGE_PATH, body, null);

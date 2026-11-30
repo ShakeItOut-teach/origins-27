@@ -7,9 +7,17 @@ import type { AbsenceSummary, PlayerState } from "@o27/core";
 import type { Order, VisitInfo } from "@o27/data";
 import type { Account } from "./accountLinks";
 import { createCommunity } from "./community";
+import { isLinkReturn } from "./linkAddress";
 import type { LinkArrival, PageAddress } from "./linkAddress";
 import type { Community } from "./community";
-import { PREVIOUS_KEY, createSessionKeeper, isRecord, loadSession, readSession } from "./session";
+import {
+  PREVIOUS_KEY,
+  createSessionKeeper,
+  dropStaleLink,
+  isRecord,
+  loadSession,
+  readSession,
+} from "./session";
 import type {
   Post,
   SessionKeeper,
@@ -100,7 +108,10 @@ async function bringPreviousGame({ storage, post, call, keeper }: Transfer): Pro
  */
 function arrive(deps: ApiDeps, post: Post, ownEmail: () => Promise<string | null>) {
   const address = deps.address;
-  if (address === undefined) return Promise.resolve<LinkArrival>("none");
+  if (address === undefined || !isLinkReturn(address)) {
+    dropStaleLink(deps.storage, deps.now());
+    return Promise.resolve<LinkArrival>("none");
+  }
   const link = { storage: deps.storage, post, now: deps.now, ownEmail };
   return import("./link")
     .then(({ openLink }) => openLink(link, address))
