@@ -52,6 +52,8 @@ function fakeAuth() {
   let issued = 0;
   let emailTaken = false;
   let expired = false;
+  /** L'e-mail confirmé du compte, tel que le serveur le rend (`GET /auth/v1/user`). */
+  let accountEmail = "";
 
   const reply = (status: number, payload: unknown) =>
     Promise.resolve(new Response(JSON.stringify(payload), { status }));
@@ -92,6 +94,7 @@ function fakeAuth() {
       if (emailTaken) return reply(422, { error_code: "email_exists" });
       return remember(body) === null ? reply(400, {}) : reply(200, {});
     }
+    if (path === "/auth/v1/user") return reply(200, { email: accountEmail });
     if (path.startsWith("/auth/v1/otp")) {
       return remember(body) === null ? reply(400, {}) : reply(200, {});
     }
@@ -120,6 +123,11 @@ function fakeAuth() {
     expire: () => {
       expired = true;
     },
+    /** L'e-mail est confirmé : le compte le porte désormais. */
+    confirmEmail: (email: string) => {
+      accountEmail = email;
+    },
+    lookups: () => calls.filter((call) => call.path === "/auth/v1/user" && call.method === "GET"),
     exchanges: () => calls.filter((call) => call.path.includes("grant_type=pkce")),
     transfers: () => calls.filter((call) => call.path.endsWith("/reprendre")),
     linkRequests: () =>
@@ -285,6 +293,76 @@ describe("le lien demandé par cet appareil", () => {
     expect(await api.link).toBe("failed");
     expect(storage.getItem("o27.session.v1")).toBe(ANON);
     expect(await openPage(server, storage, { search: `?code=${code}` }).link).toBe("opened");
+  });
+});
+
+describe("lier son e-mail, puis ouvrir le lien trop tard", () => {
+  // Le lien « lier mon e-mail » lie l'adresse dès qu'il est ouvert ; seul l'échange qui suit
+  // a une courte durée de vie. L'écran ne doit pas dire « expiré » quand l'e-mail est lié.
+  async function linkThenExpire(options: { confirmed: string | null; recover?: boolean }) {
+    const server = fakeAuth();
+    const storage = memory({ "o27.session.v1": ANON });
+    const first = openPage(server, storage);
+    const sent =
+      options.recover === true
+        ? await first.account.recover("Ada@Exemple.test", "https://jeu.test")
+        : await first.account.linkEmail("Ada@Exemple.test", "https://jeu.test");
+    expect(sent).toBe("sent");
+    server.expire();
+    if (options.confirmed !== null) server.confirmEmail(options.confirmed);
+    const back = openPage(server, storage, { search: `?code=${server.lastCode()}` });
+    return { server, storage, arrival: await back.link, api: back };
+  }
+
+  it("le compte de l'appareil porte maintenant l'e-mail demandé : « lié »", async () => {
+    const { server, storage, arrival, api } = await linkThenExpire({
+      confirmed: "ada@exemple.test",
+    });
+    expect(arrival).toBe("linked");
+    // Seule la session déjà présente sur l'appareil est lue ; aucune n'est adoptée.
+    expect(server.lookups().map((call) => call.token)).toEqual(["anon"]);
+    expect(storage.getItem("o27.session.v1")).toBe(ANON);
+    expect(storage.getItem("o27.session.precedente")).toBeNull();
+    await api.fetchState();
+    expect(server.transfers()).toEqual([]);
+  });
+
+  it("le compte de l'appareil n'a pas cet e-mail : « expiré »", async () => {
+    const { arrival, storage } = await linkThenExpire({ confirmed: null });
+    expect(arrival).toBe("expired");
+    expect(storage.getItem("o27.session.v1")).toBe(ANON);
+    const other = await linkThenExpire({ confirmed: "bob@exemple.test" });
+    expect(other.arrival).toBe("expired");
+  });
+
+  it("retrouver sa partie, puis trop tard : « expiré », jamais « lié »", async () => {
+    const { arrival, storage } = await linkThenExpire({
+      confirmed: "ada@exemple.test",
+      recover: true,
+    });
+    expect(arrival).toBe("expired");
+    expect(storage.getItem("o27.session.v1")).toBe(ANON);
+  });
+
+  it("un code venu d'ailleurs reste « pas demandé ici », même si le compte a cet e-mail", async () => {
+    const server = fakeAuth();
+    const storage = memory({ "o27.session.v1": ANON });
+    await openPage(server, storage).account.linkEmail("ada@exemple.test", "https://jeu.test");
+    server.confirmEmail("ada@exemple.test");
+    const code = await server.foreignCode();
+
+    const api = openPage(server, storage, { search: `?code=${code}` });
+    expect(await api.link).toBe("notHere");
+    expect(storage.getItem("o27.session.v1")).toBe(ANON);
+    await api.fetchState();
+    expect(server.transfers()).toEqual([]);
+  });
+
+  it("le secret ne garde pas l'e-mail en clair", async () => {
+    const server = fakeAuth();
+    const storage = memory({ "o27.session.v1": ANON });
+    await openPage(server, storage).account.linkEmail("ada@exemple.test", "https://jeu.test");
+    expect(storage.getItem("o27.lien.v1")).not.toContain("ada");
   });
 });
 
