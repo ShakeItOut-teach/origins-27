@@ -462,7 +462,9 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
   `war.settle` / `politics.vote` qui lèvent. Suites de R-10 : un essai à deux sessions où deux
   envois partent en même temps vers `ecrire_message` et `donner_avis` (un seul passe la
   limite) ; le test du verrou de `ecrire_message` refait avec un joueur qui n'a encore rien
-  écrit.
+  écrit. Suite de R-11 : un essai à deux sessions de `prendre_place` sur la même saison : deux
+  joueurs qui prennent une place en même temps n'obtiennent pas la même ; le 500ᵉ et le 501ᵉ,
+  arrivant en même temps, ouvrent un seul deuxième monde.
 - **Attend :** rien
 - **Écarts couverts :** serveur n° 10, 18
 
