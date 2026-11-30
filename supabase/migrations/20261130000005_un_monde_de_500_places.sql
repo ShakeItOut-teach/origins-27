@@ -8,17 +8,20 @@
 --   réécrite à la saison suivante : la table ne grossit pas avec le temps (règle B-13). Deux
 --   joueurs ne tiennent jamais la même place d'un monde (contrainte unique).
 -- - `prendre_place` ne donne jamais une place au-delà de la taille du monde : plein, il ouvre le
---   monde suivant de la même saison. Le verrou est la ligne de la saison.
+--   monde suivant de la même saison. Une place déjà tenue est sautée. Le verrou est la ligne de
+--   la saison.
 -- - Une colonne `monde` partout où des joueurs se lisent ou se touchent ; toutes les fonctions
---   entre joueurs restent dans le monde du joueur. `lire_foule` est bornée.
--- - Tout ce qui existe déjà est le monde 1 : les places des parties en cours y sont recopiées,
---   les vitrines, prises, attaques, espionnages, votes, guerres et messages gardent leurs valeurs.
+--   entre joueurs restent dans le monde du joueur. `lire_foule_du_monde` lit la foule d'un monde,
+--   bornée.
+-- - Tout ce qui existe déjà est le monde 1 : les places des parties de la saison en cours y sont
+--   recopiées ; les vitrines, prises, attaques, espionnages, votes, guerres et messages gardent
+--   leurs valeurs.
 --
--- Compatibilité avec le serveur déjà en ligne (règle B-11) : les fonctions qui changent de
--- paramètres gardent ceux d'avant ; les nouveaux ont une valeur par défaut qui veut dire « le
--- monde 1 », le seul qui existe avant cette migration. Seule `lire_foule` change sans défaut,
--- pour ne jamais être lue sans borne : l'ancien serveur la voit échouer, l'écrit au journal et
--- continue sans la foule jusqu'à sa mise à jour (c'est déjà ce qu'il fait si la lecture échoue).
+-- Compatibilité avec le serveur déjà en ligne (règles B-11, C-16) : rien de ce qu'il appelle ne
+-- disparaît. Les fonctions qui changent de paramètres gardent ceux d'avant ; les nouveaux ont une
+-- valeur par défaut qui veut dire « le monde 1 », le seul qui existe avant cette migration.
+-- `lire_foule (bigint)` et `voix_des_bannieres (bigint)` restent telles quelles (elles lisent
+-- tous les mondes de la saison) jusqu'à leur retrait par une migration suivante (tâche R-138).
 
 -- 1. Le monde ouvert de chaque saison : celui où vont les nouveaux joueurs.
 alter table public.saisons add column monde_ouvert integer not null default 1
@@ -37,16 +40,19 @@ create table public.places (
 alter table public.places enable row level security;
 revoke all on table public.places from public, anon, authenticated;
 
--- Les parties en cours : leur place est celle de leur état, dans la saison en cours, monde 1.
--- Une place en double (qui ne devrait pas exister) n'est pas recopiée : ce joueur reste au
--- monde 1 par défaut, comme avant.
+-- Les parties de la saison en cours : leur place est celle de leur état, au monde 1. La saison
+-- d'une partie est la colonne `etats_joueur.saison`, écrite à sa création avec la saison où sa
+-- place a été prise. Une partie d'une saison précédente n'est pas recopiée (son numéro de place
+-- est celui d'une autre saison) : elle reste au monde 1 par défaut, comme avant. Une place en
+-- double (qui ne devrait pas exister) n'est pas recopiée non plus.
 insert into public.places (joueur, saison, monde, place)
 select e.joueur, s.id, 1, (e.etat ->> 'slot')::integer
 from public.etats_joueur e
 cross join lateral (
   select l.id from public.saisons l where l.debut <= now() order by l.debut desc limit 1
 ) s
-where jsonb_typeof(e.etat -> 'slot') = 'number'
+where e.saison = s.id
+  and jsonb_typeof(e.etat -> 'slot') = 'number'
   and char_length(e.etat ->> 'slot') between 1 and 9
   and e.etat ->> 'slot' !~ '[^0-9]'
 order by e.joueur
@@ -79,7 +85,10 @@ create index attaques_par_monde on public.attaques (saison, monde, depart desc);
 create index espionnages_par_monde on public.espionnages (saison, monde, moment desc);
 create index votes_par_monde on public.votes_chef (saison, monde);
 create index messages_par_monde on public.messages_alliance (saison, monde, banniere, cree_le desc);
+-- Remplacés par les index du monde, qui commencent par la saison et servent les mêmes requêtes.
 drop index public.messages_par_banc;
+drop index public.attaques_par_saison;
+drop index public.espionnages_par_saison;
 
 -- 4. Le monde d'un joueur dans une saison. Sans place connue (une partie d'avant les mondes,
 -- ou un appel sans joueur) : le monde 1.
@@ -97,13 +106,16 @@ $$;
 
 -- 5. Prendre une place. Un joueur qui a déjà la sienne dans cette saison la retrouve. Sinon, la
 -- place suivante du monde ouvert ; s'il est plein (`p_taille` places déjà données), le monde
--- suivant s'ouvre et le joueur y prend la place 0.
+-- suivant s'ouvre et le joueur y prend la place 0. Une place déjà tenue (une partie recopiée,
+-- par exemple) est sautée : la boucle avance d'une place à chaque tour, au plus deux mondes
+-- entiers (`2 * p_taille` tours), et ouvre le monde suivant quand le monde ouvert est plein.
 -- Le verrou : la ligne de la saison (`for update`), gardée jusqu'à la fin de la transaction.
 -- Deux appels en même temps passent l'un après l'autre ; le second relit le compteur et les
 -- places écrits par le premier. La contrainte unique de `places` refuse en plus, dans tous les
 -- cas, deux joueurs à la même place d'un monde.
 -- Sans `p_taille` ni `p_joueur` : l'appel du serveur d'avant les mondes, au monde ouvert, sans
--- plafond ni trace (à retirer quand ce serveur n'est plus en ligne).
+-- plafond ni trace. Il est refusé dès qu'un deuxième monde est ouvert : il ne saurait pas dans
+-- quel monde ranger le joueur. À retirer quand ce serveur n'est plus en ligne (tâche R-138).
 drop function public.prendre_place (bigint);
 
 create function public.prendre_place (
@@ -116,11 +128,16 @@ security definer
 set search_path = ''
 as $$
 declare
+  v_ouvert integer;
   v_monde integer;
   v_place integer;
+  v_trouvee boolean := false;
 begin
   if p_taille is not null and p_taille < 1 then
     raise exception 'taille de monde impossible : %', p_taille using errcode = '22023';
+  end if;
+  if p_taille is null and p_joueur is not null then
+    raise exception 'une place pour un joueur demande la taille du monde' using errcode = '22023';
   end if;
   if p_joueur is not null then
     select p.place into v_place from public.places p
@@ -130,10 +147,24 @@ begin
     end if;
   end if;
 
-  perform 1 from public.saisons s where s.id = p_saison for update;
+  select s.monde_ouvert into v_ouvert from public.saisons s where s.id = p_saison for update;
   if not found then
     raise exception 'saison inconnue : %', p_saison;
   end if;
+
+  -- L'appel d'avant les mondes : la place suivante, comme avant, tant qu'il n'y a qu'un monde.
+  if p_taille is null then
+    if v_ouvert > 1 then
+      raise exception 'deux mondes ouverts : une place se prend avec la taille du monde'
+        using errcode = '55000';
+    end if;
+    update public.saisons
+    set prochaine_place = prochaine_place + 1
+    where id = p_saison
+    returning prochaine_place - 1 into v_place;
+    return v_place;
+  end if;
+
   -- Relu sous le verrou : un appel du même joueur a pu passer pendant l'attente.
   if p_joueur is not null then
     select p.place into v_place from public.places p
@@ -143,18 +174,29 @@ begin
     end if;
   end if;
 
-  update public.saisons
-  set
-    monde_ouvert = case
-      when p_taille is not null and prochaine_place >= p_taille then monde_ouvert + 1
-      else monde_ouvert
-    end,
-    prochaine_place = case
-      when p_taille is not null and prochaine_place >= p_taille then 1
-      else prochaine_place + 1
-    end
-  where id = p_saison
-  returning monde_ouvert, prochaine_place - 1 into v_monde, v_place;
+  for v_essai in 1 .. 2 * p_taille loop
+    update public.saisons
+    set
+      monde_ouvert = case
+        when prochaine_place >= p_taille then monde_ouvert + 1
+        else monde_ouvert
+      end,
+      prochaine_place = case
+        when prochaine_place >= p_taille then 1
+        else prochaine_place + 1
+      end
+    where id = p_saison
+    returning monde_ouvert, prochaine_place - 1 into v_monde, v_place;
+    v_trouvee := not exists (
+      select 1 from public.places p
+      where p.saison = p_saison and p.monde = v_monde and p.place = v_place
+    );
+    exit when v_trouvee;
+  end loop;
+  if not v_trouvee then
+    raise exception 'aucune place libre dans deux mondes de la saison %', p_saison
+      using errcode = '55000';
+  end if;
 
   if p_joueur is not null then
     insert into public.places (joueur, saison, monde, place)
@@ -201,14 +243,14 @@ as $$
 $$;
 
 -- Toutes les vitrines d'une saison, tous mondes mêlés et sans borne : le serveur ne s'en sert
--- pas (il lit `lire_foule`). Retirée.
+-- pas (il lit la foule). Retirée.
 drop function public.lire_vitrines (bigint);
 
--- 7. Les voix et le chef d'une bannière : dans un monde.
+-- 7. Les voix et le chef d'une bannière : dans un monde. `voix_des_bannieres (bigint)` reste
+-- telle quelle pour l'ancienne `lire_foule (bigint)` ; le serveur ne l'appelle pas.
 drop function public.chef_de (bigint, text);
-drop function public.voix_des_bannieres (bigint);
 
-create function public.voix_des_bannieres (p_saison bigint, p_monde integer)
+create function public.voix_du_monde (p_saison bigint, p_monde integer)
 returns table (banniere text, place integer, voix bigint)
 language sql
 security definer
@@ -234,7 +276,7 @@ security definer
 set search_path = ''
 as $$
   select c.place
-  from public.voix_des_bannieres(p_saison, p_monde) c
+  from public.voix_du_monde(p_saison, p_monde) c
   where c.banniere = p_banniere
   order by c.voix desc, c.place
   limit 1;
@@ -242,9 +284,8 @@ $$;
 
 -- 8. La foule d'un monde : ses vitrines (au plus `p_taille`), ses prises des trois derniers
 -- jours (au plus `p_prises`, les plus récentes), sa politique. Sans borne donnée : rien.
-drop function public.lire_foule (bigint);
-
-create function public.lire_foule (
+-- Un nom nouveau : `lire_foule (bigint)`, que le serveur en ligne appelle, ne change pas.
+create function public.lire_foule_du_monde (
   p_saison bigint,
   p_monde integer,
   p_taille integer,
@@ -282,7 +323,7 @@ as $$
         select coalesce(jsonb_object_agg(c.banniere, c.place), '{}'::jsonb)
         from (
           select distinct on (x.banniere) x.banniere, x.place
-          from public.voix_des_bannieres(p_saison, p_monde) x
+          from public.voix_du_monde(p_saison, p_monde) x
           order by x.banniere, x.voix desc, x.place
         ) c
       ),
@@ -296,7 +337,7 @@ as $$
         select coalesce(jsonb_object_agg(b.banniere, b.voix), '{}'::jsonb)
         from (
           select x.banniere, jsonb_object_agg(x.place::text, x.voix) as voix
-          from public.voix_des_bannieres(p_saison, p_monde) x
+          from public.voix_du_monde(p_saison, p_monde) x
           group by x.banniere
         ) b
       )
@@ -784,7 +825,7 @@ begin
       from (
         select distinct w.monde, c.banniere
         from (select distinct v.monde from public.votes_chef v where v.saison = p_saison) w
-        cross join lateral public.voix_des_bannieres(p_saison, w.monde) c
+        cross join lateral public.voix_du_monde(p_saison, w.monde) c
       ) x
     ),
     'guerres', (select count(*) from public.guerres g where g.saison = p_saison)
@@ -904,9 +945,9 @@ $$;
 revoke all on function
   public.monde_de (bigint, uuid),
   public.prendre_place (bigint, uuid, integer),
-  public.voix_des_bannieres (bigint, integer),
+  public.voix_du_monde (bigint, integer),
   public.chef_de (bigint, integer, text),
-  public.lire_foule (bigint, integer, integer, integer),
+  public.lire_foule_du_monde (bigint, integer, integer, integer),
   public.prendre_gisement (bigint, text, bigint, uuid),
   public.place_de (bigint, integer, uuid),
   public.trouver_attaque (uuid, uuid)
@@ -915,9 +956,9 @@ from public, anon, authenticated;
 grant execute on function
   public.monde_de (bigint, uuid),
   public.prendre_place (bigint, uuid, integer),
-  public.voix_des_bannieres (bigint, integer),
+  public.voix_du_monde (bigint, integer),
   public.chef_de (bigint, integer, text),
-  public.lire_foule (bigint, integer, integer, integer),
+  public.lire_foule_du_monde (bigint, integer, integer, integer),
   public.prendre_gisement (bigint, text, bigint, uuid),
   public.place_de (bigint, integer, uuid),
   public.trouver_attaque (uuid, uuid)
