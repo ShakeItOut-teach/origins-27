@@ -33,7 +33,7 @@ données n° 1, 2, 3, 4, 7, 27, 32.
 - Tâches : 138 — lot 1 : 12 ; lot 2 : 12 ; lot 3 : 11 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 9 ;
   lot 7 : 29.
 - Les 25 contrôles « à construire » de `docs/regles/dette.json` sont tous rattachés à une
-  tâche (cité dans « Terminé quand »). Il en reste 24 depuis R-10, qui a livré celui de B-08.
+  tâche (cité dans « Terminé quand »). Il en reste 23 : R-10 a livré celui de B-08, R-11 celui de B-14.
 
 **Avancement.** Une tâche faite porte « fait le … » dans son titre.
 
@@ -73,9 +73,24 @@ données n° 1, 2, 3, 4, 7, 27, 32.
   portant un code inventé (`?code=…`) affiche la fiche `link.notHere.title`, la session ne
   change pas et aucun échange n'est envoyé. Le vrai e-mail n'a été essayé par personne : voir
   « À essayer par le propriétaire ». La dette est à 36 fichiers.
-- 30/11/2026 : le premier chargement pèse 374,7 Ko pour un plafond de 375 : il reste 263 octets.
-  Toute tâche d'interface qui ajoute du code au premier chargement doit d'abord y faire de la
-  place, sans toucher au plafond (voir R-52).
+- 30/11/2026 : R-11 est en ligne (un monde a 500 places tenues par la base ; plein, il ouvre
+  le monde suivant de la saison ; chaque échange entre joueurs reste dans son monde ; contrôle
+  B-14 livré, ADR 0022). Le premier envoi a été arrêté par le job « Base de données » : une
+  assertion du test lisait par une fonction `stable` ce que la même instruction venait
+  d'écrire. Le test avait tort, pas la fonction ; rien n'était parti en ligne. Après
+  réparation, tout le fichier `acces.sql` a passé, plans d'exécution compris. Vérifié avec la
+  partie de test, par la session qui tient ce plan : état lu, place inchangée, une
+  construction et une récolte acceptées et gardées après rechargement, et la réponse du
+  serveur porte la foule du monde (9 vitrines).
+- 30/11/2026 : R-04 est en ligne (une erreur d'affichage propose de recharger ; si PixiJS ne
+  peut pas dessiner, une planche fixe ou une légende le dit ; la planche vivante, la carte,
+  les rivaux, les statistiques et la fiche du lien se chargent à la demande, avec attente,
+  panne dite et nouvel essai). Le premier chargement passe de 374,7 Ko à 225,1 Ko, plafond
+  inchangé à 375 Ko. Vérifié avec la partie de test, par la session qui tient ce plan : état
+  lu, la planche vivante arrive après le code du premier chargement, une construction et une
+  récolte acceptées et gardées après rechargement, « Ma partie » s'ouvre. Les écrans de panne
+  n'ont pas été provoqués en ligne ; leur auteur les a montrés sur son serveur de
+  développement (24 captures, rapport du 30/11/2026). La dette est à 35 fichiers.
 - Les numéros de ligne cités dans ce plan datent de la relecture du 29/11/2026. Après un
   découpage ils ne tombent plus juste : chercher par le nom du type, de la fonction ou de la clé.
 
@@ -134,6 +149,15 @@ et l'e-mail est lié ; (2) le même genre de lien ouvert après plus de 5 minute
 sur cet appareil-là : la partie s'ouvre ; (4) ce lien ouvert dans un autre navigateur : la
 fiche dit « Ce lien n’a pas été demandé ici ». Non vérifié non plus : les modèles d'e-mail du
 projet en ligne (un modèle personnalisé casserait le flux).
+
+**Encore ouvert — les mondes.** Le propriétaire a décidé qu'un monde a 500 places et que,
+plein, il en ouvre un deuxième (D2). Pour livrer R-11, le reste a été tranché au plus simple,
+comme proposition technique (ADR 0022) : deux mondes d'une saison ne se voient pas et ne se
+touchent pas. Huit points lui reviennent : la façon de répartir les joueurs ; ce que deux
+mondes voient l'un de l'autre ; des alliances communes ou non ; des guerres entre mondes ou
+non ; un classement de toute la saison en plus de celui du monde ; dire ou non, au Muséum, de
+quel monde venait l'espèce ; changer de monde pour rejoindre un ami ; redonner la place d'un
+compte supprimé. Rien de cela ne se voit tant qu'un seul monde est ouvert.
 
 **Encore ouvert — après le jour 27.** Depuis R-07, une fois la saison close (le minuit qui
 termine le jour 27), le moteur ne programme plus de passage de minuit ni d'attaque de rival
@@ -225,7 +249,7 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 3
 
-### R-04 — Une erreur d'affichage propose de recharger au lieu d'une page blanche
+### R-04 — Une erreur d'affichage propose de recharger au lieu d'une page blanche — fait le 30/11/2026
 
 - **Règles :** F-05, F-14, C-05
 - **Gravité :** bloquant
@@ -238,8 +262,16 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
 - **Terminé quand :** barrière autour de `<App>` et de chaque vue PixiJS ; planche fixe
   `public/planches/cellule.svg` si PixiJS échoue ; test : un enfant qui lève affiche le bouton
   « Recharger ». Suite de R-02 : quand le morceau de la fiche du retour d'un lien ne se
-  télécharge pas (`orNothing`, `client/game/lazyPart.ts`), le joueur le sait et peut
-  réessayer ; aujourd'hui rien ne s'affiche.
+  télécharge pas, le joueur le sait et peut réessayer (fait : `createPart`,
+  `client/game/lazyPart.ts`).
+- **Suites, rangées dans d'autres tâches :** après une mise en ligne, `sw.js` garde en réserve
+  la page que le site renvoie à la place d'un morceau disparu : « Réessayer » ne peut alors
+  pas réussir, « Recharger » répare (R-41) ; le journal de `client/game/crash.ts` n'est lu par
+  aucun code, et les erreurs hors rendu ne sont pas notées (R-127) ; la descente du plafond
+  de poids (R-52). Sans tâche encore, à proposer : une planche fixe par palier (un débutant
+  dont l'appareil ne peut pas animer voit une cellule avec des organites qu'il n'a pas) ;
+  une autre issue que « Recharger » quand la même erreur revient à chaque chargement ; le
+  cartouche de la goutte en panne recouvre le bas d'un médaillon sur téléphone.
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 1 ; socle n° 13
 
@@ -346,7 +378,7 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
 - **Attend :** rien
 - **Écarts couverts :** serveur n° 1, 22
 
-### R-11 — Un monde a 500 places et la base le tient
+### R-11 — Un monde a 500 places et la base le tient — fait le 30/11/2026
 
 - **Règles :** B-14, B-12
 - **Gravité :** bloquant
@@ -358,6 +390,12 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
   des humains deviennent invisibles (`crowd.ts:11`).
 - **Terminé quand :** `lire_foule` bornée ; ADR ; livre le contrôle **B-14 « un monde plein
   refuse un joueur de plus »** (501 appels à `prendre_place`).
+- **Suites, rangées dans d'autres tâches :** les chemins gardés pour le serveur d'avant les
+  mondes, dont l'ancienne `lire_foule` sans borne (R-138) ; le test serveur de deux premières
+  visites simultanées (R-104) ; un essai à deux sessions de `prendre_place` (R-15). Le
+  propriétaire n'a décidé que D2 : tout le reste de la répartition est une proposition
+  technique, et l'ADR 0022 liste huit points qui lui reviennent (voir « Encore ouvert — les
+  mondes »).
 - **Attend :** rien (D2 : un autre monde)
 - **Écarts couverts :** serveur n° 2
 
@@ -819,7 +857,10 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
   application ouverte garde son ancien code sans limite (`sw.js:13-15`, `main.tsx:71-75`).
 - **Terminé quand :** seuls les fichiers de la version en ligne restent ; mise à jour au retour
   au premier plan, rechargement à un moment calme ; livre le contrôle **F-21 « test du
-  programme de mise en réserve »**.
+  programme de mise en réserve »**. Suite de R-04 : la réserve ne garde que des réponses
+  JavaScript ou CSS (aujourd'hui, après une mise en ligne, la page renvoyée à la place d'un
+  morceau disparu est gardée sous son nom), et l'écran dit qu'une nouvelle version est là au
+  lieu de proposer un nouvel essai qui ne peut pas réussir.
 - **Attend :** rien
 - **Écarts couverts :** socle n° 16, 17
 
@@ -982,9 +1023,12 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
 - **Terminé quand :** `React.lazy` avec attente visible ; le budget de `budgets.json` descend de
   375 à 250 Ko (contrôle « à construire » F-15, avec son ADR) ; `pnpm poids` le prouve dans
   la PR.
-- **Attend :** R-04. Depuis R-02 il ne reste que 263 octets sous le plafond : R-04 ajoute du
-  code au premier chargement et ne tient donc pas seule. Les deux tâches se font dans la même
-  PR, ou R-04 commence par charger une vue lourde à la demande pour faire de la place.
+- **Avancement :** R-04 a dû faire de la place avant d'ajouter sa barrière : la planche
+  vivante, la carte et l'océan, les rivaux, les statistiques et la fiche du lien se chargent
+  déjà à la demande, et le premier chargement pèse 225,1 Ko. Restent ici : l'ADR et la descente
+  du plafond de `budgets.json` à 250 Ko, la police `opsz-italic.css`, les fiches encore dans
+  le premier chargement.
+- **Attend :** rien (R-04 est faite)
 - **Écarts couverts :** écrans n° 28 ; socle n° 15
 
 ### R-53 — « Peut-il payer ? » se demande au moteur
@@ -1761,7 +1805,9 @@ même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la re
 - **Constat :** `nextSlot()` est appelé à chaque essai, avant l'écriture
   (`service.ts:116-126, 167-170`).
 - **Terminé quand :** test : deux premières visites simultanées prennent une seule place.
-- **Attend :** R-11
+  Depuis R-11, un joueur qui a déjà sa place la retrouve (`prendre_place`) : le côté base est
+  fait, il reste ce test côté serveur.
+- **Attend :** rien (R-11 est faite)
 - **Écarts couverts :** serveur n° 19
 
 ### R-105 — Une visite sans changement n'écrit rien
@@ -2058,7 +2104,10 @@ number` sur des valeurs de la base (`player.ts:908-909`).
   (`stockage_plein`) et quand une session est perdue ; le serveur compte par jour les
   sessions perdues et le choix fait sur la fiche (lien par e-mail, nouvelle partie), sans
   donnée personnelle (C-17). Suite de R-02 : les retours de lien sont comptés de la même façon
-  (ouvert, pas demandé ici, expiré, échec, e-mail lié).
+  (ouvert, pas demandé ici, expiré, échec, e-mail lié). Suite de R-04 : le journal de
+  `client/game/crash.ts` (`takeCrashes` : codes `rendu_casse`, `morceau_absent`, `pixi_init`,
+  `webgl_perdu`, `dessin_casse`) part au serveur, et les erreurs hors rendu (`error`,
+  `unhandledrejection`) y sont notées.
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 39, 41 ; socle n° 33
 
