@@ -25,15 +25,13 @@ export const enAccount = {
   "session.lost.yes": "Yes, start",
   "session.lost.no": "No, go back",
   "link.notHere.title": "This link was not requested here",
-  "link.notHere.text":
-    "A sign-in link only opens on the device and in the browser that asked for it. Your game has not moved. To open it here, ask for the link again on this device, from “My game”.",
+  "link.notHere.text": "A link only opens on the device and in the browser that asked for it.",
   "link.expired.title": "This link has expired",
-  "link.expired.text":
-    "A sign-in link works once, for a short time. Your game has not moved. Ask for the link again on this device, from “My game”.",
+  "link.expired.text": "A link works once, for a short time.",
   "link.failed.title": "The link did not open",
-  "link.failed.text": "The server did not answer. Check your connection, then try again.",
+  "link.failed.text": "The server did not answer. Check the connection, then try again.",
   "link.retry": "Try again",
-  "link.back": "Back to the game",
+  "link.again": "Your game has not moved: ask for the link again here, from “My game”.",
 
   "menu.feedback": "Give my opinion",
   "menu.install": "Install the game",

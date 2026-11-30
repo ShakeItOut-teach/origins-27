@@ -65,6 +65,7 @@ export function LinkArrivalSheet({ link, lang, onRetry }: Props) {
           <p className="sheet-role" data-testid={`link-arrival-${arrival}`}>
             {t(texts.text)}
           </p>
+          {arrival !== "failed" && <p className="sheet-role">{t("link.again")}</p>}
           <div className="account-form">
             {arrival === "failed" && (
               <button type="button" className="button" onClick={onRetry}>
@@ -77,7 +78,7 @@ export function LinkArrivalSheet({ link, lang, onRetry }: Props) {
               data-testid="link-arrival-back"
               onClick={close}
             >
-              {t("link.back")}
+              {t("action.continue")}
             </button>
           </div>
         </>

@@ -25,14 +25,13 @@ export const frAccount = {
   "session.lost.no": "Non, revenir",
   "link.notHere.title": "Ce lien n’a pas été demandé ici",
   "link.notHere.text":
-    "Un lien de connexion ne s’ouvre que sur l’appareil et dans le navigateur qui l’ont demandé. Votre partie n’a pas bougé. Pour l’ouvrir ici, redemandez le lien sur cet appareil, depuis « Ma partie ».",
+    "Un lien ne s’ouvre que sur l’appareil et dans le navigateur qui l’ont demandé.",
   "link.expired.title": "Ce lien a expiré",
-  "link.expired.text":
-    "Un lien de connexion ne sert qu’une fois, et peu de temps. Votre partie n’a pas bougé. Redemandez le lien sur cet appareil, depuis « Ma partie ».",
+  "link.expired.text": "Un lien ne sert qu’une fois, et peu de temps.",
   "link.failed.title": "Le lien ne s’est pas ouvert",
-  "link.failed.text": "Le serveur n’a pas répondu. Vérifiez votre connexion, puis réessayez.",
+  "link.failed.text": "Le serveur n’a pas répondu. Vérifiez la connexion, puis réessayez.",
   "link.retry": "Réessayer",
-  "link.back": "Revenir au jeu",
+  "link.again": "Votre partie n’a pas bougé : redemandez le lien ici, depuis « Ma partie ».",
 
   "menu.feedback": "Donner mon avis",
   "menu.install": "Installer le jeu",
