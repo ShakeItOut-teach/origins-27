@@ -41,15 +41,17 @@ pour mot.
 
 - R-23 n'attend plus de décision : elle ne garde que la note, et efface aussi les textes
   d'avis de comptes déjà supprimés. R-12 peut commencer pour toutes les tables décidées. R-22
-  peut purger les comptes de visiteurs qui n'ont ni partie ni planche du Muséum.
+  peut purger les comptes de visiteurs qui n'ont jamais eu ni partie ni planche du Muséum ;
+  l'ancien compte laissé par `/reprendre` n'est pas touché tant que ce n'est pas tranché.
 - Après chaque mise en ligne qui touche le client, le moteur ou le serveur, la partie de test
   est ouverte sur le site en ligne : l'état se lit, un ordre passe, le compte de récoltes tient
   après rechargement. Ce contrôle à la main ne remplace pas le joueur de test de la CI, qui
   reste « à construire » (`B-27`, tâche R-16).
 - Les messages de discussion (`messages_alliance`) ont déjà leur durée de conservation dans le
   code ; elle n'est pas changée ici.
-- Les signalements de messages s'effacent avec leur message, lui-même purgé après 7 jours
-  (migration `20261128000001`) : rien à décider pour eux.
+- Les signalements de messages s'effacent avec leur message (cascade, migration
+  `20261128000001`). Les messages de plus de 7 jours (`keepDays`, dans `data`) sont effacés
+  quand quelqu'un écrit dans la discussion : rien à décider pour eux.
 - Aucune règle de `docs/regles` ne change : cet ADR ne touche qu'au plan.
 
 ## Ce qui reste à trancher
@@ -60,7 +62,7 @@ n'est effacé tant qu'il ne l'a pas dit.
 - **L'ancien compte de visiteur après une récupération par e-mail.** La partie passe sur le
   compte du joueur, mais `transferer` ne déplace pas ses planches du Muséum. Une purge des
   « comptes sans partie » effacerait donc ces planches, alors que le Muséum n'est jamais
-  touché. Tant que ce n'est pas tranché, un compte qui a une planche n'est pas effacé.
+  touché. Tant que ce n'est pas tranché, l'ancien compte n'est pas effacé.
 - **Les avis et les compteurs d'usage** (`avis`, `usage_ordres`, `usage_refus`) : aucune durée
   n'est décidée.
 - **Ce qui reste avec la note d'un avis** : le jour, le palier et la langue, ou le chiffre seul.

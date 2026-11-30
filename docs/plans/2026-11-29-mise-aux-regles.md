@@ -1635,8 +1635,9 @@ même : elles ne viennent pas des cinq rapports.
 - **Rôle :** backend-senior
 - **Fichiers :** migration (`transferer`), `supabase/tests/acces.sql`
 - **Constat :** `transferer` ne déplace que l'état et les ordres (`mig/20261123000003`:35-38).
-- **Terminé quand :** test SQL : tout ce qui est au joueur suit.
-- **Attend :** rien
+- **Terminé quand :** test SQL : tout ce qui est au joueur suit, planches du Muséum comprises.
+- **Attend :** rien pour déplacer ; effacer ensuite l'ancien compte attend la décision du
+  propriétaire (voir « Encore ouvert » et R-22)
 - **Écarts couverts :** serveur n° 21
 
 ### R-107 — Une seule forme d'erreur, des journaux sans donnée personnelle
