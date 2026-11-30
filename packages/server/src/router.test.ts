@@ -719,7 +719,7 @@ describe("/reprendre", () => {
   it("une erreur de la base : 500 { error: server }", async () => {
     const t = setup();
     t.db.fail("transferer", { message: "transfert" });
-    const reply = await t.post("reprendre", { ancien: "ANCIEN" });
+    const reply = await t.post("reprendre", { ancien: "ANCIEN" }, "COMPTE");
     expect(reply).toEqual({ status: 500, headers: JSON_HEADERS, body: { error: "server" } });
     expect(t.logs).toHaveLength(1);
   });

@@ -50,6 +50,8 @@ interface Visit {
   readonly crowd: CrowdCache;
   readonly request: GameRequest;
   readonly playerId: string;
+  /** Un compte de visiteur, sans e-mail. */
+  readonly anonymous: boolean;
 }
 
 type Handler = (visit: Visit) => Promise<GameResponse>;
@@ -125,7 +127,8 @@ function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): 
 
 /** Chaque chemin du jeu, et ce qu'il fait. Ses clés sont celles des limites de débit. */
 const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
-  reprendre: async (v) => handleResume(v.deps, v.playerId, await v.request.body()),
+  reprendre: async (v) =>
+    handleResume(v.deps, { id: v.playerId, anonymous: v.anonymous }, await v.request.body()),
   supprimer: async (v) => handleDelete(v.deps, v.playerId, await v.request.body()),
   musee: (v) => handleMuseum(v.deps, v.playerId),
   stats: (v) => handleStats(v.deps, v.playerId),
@@ -170,6 +173,6 @@ export function createGame(given: GameDeps): (request: GameRequest) => Promise<G
     const token = request.authorization?.replace(/^Bearer /, "") ?? "";
     const account = readAccount(await deps.auth.getUser(token));
     if (account === null) return json(401, { error: "auth" });
-    return answer({ deps, crowd, request, playerId: account.id });
+    return answer({ deps, crowd, request, playerId: account.id, anonymous: account.anonymous });
   };
 }

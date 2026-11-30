@@ -3,7 +3,7 @@
  * son compte, lire ses planches du Muséum. Chaque réponse est déjà celle que voit le joueur.
  */
 import { isRecord, readAccount } from "./db";
-import type { AuthClient, DbClient } from "./db";
+import type { Account, AuthClient, DbClient } from "./db";
 import { json, serverError } from "./http";
 import type { GameResponse } from "./http";
 
@@ -15,17 +15,20 @@ export interface AccountDeps {
 
 /**
  * Après connexion à un compte, y amène la partie anonyme `{ ancien }`. Seule la partie d'un
- * compte anonyme, prouvée par son propre jeton, peut être déplacée.
+ * compte anonyme, prouvée par son propre jeton, peut être déplacée, et seulement vers un compte
+ * lié à un e-mail : un compte de visiteur ne reçoit jamais la partie d'un autre.
  */
 export async function handleResume(
   deps: AccountDeps,
-  playerId: string,
+  account: Account,
   body: unknown,
 ): Promise<GameResponse> {
+  const playerId = account.id;
   const oldToken = isRecord(body) && "ancien" in body ? String(body.ancien) : "";
   const previous = readAccount(await deps.auth.getUser(oldToken));
   if (previous === null) return json(400, { error: "ancien" });
-  if (previous.id === playerId || !previous.anonymous) return json(200, { moved: false });
+  const kept = previous.id === playerId || !previous.anonymous || account.anonymous;
+  if (kept) return json(200, { moved: false });
   const { data, error } = await deps.db.rpc("transferer", { p_de: previous.id, p_vers: playerId });
   if (error !== null) {
     deps.log(error);
