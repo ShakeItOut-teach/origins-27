@@ -8,7 +8,14 @@ import type { Order, VisitInfo } from "@o27/data";
 import { createCommunity } from "./community";
 import type { Community } from "./community";
 import { PREVIOUS_KEY, createSessionKeeper, isRecord, loadSession, readSession } from "./session";
-import type { Post, SessionLocks, SessionStatus, SessionStorage, StorageWatch } from "./session";
+import type {
+  Post,
+  SessionKeeper,
+  SessionLocks,
+  SessionStatus,
+  SessionStorage,
+  StorageWatch,
+} from "./session";
 import type { Remote } from "./store";
 
 export { takeSessionFromHash } from "./session";
@@ -72,6 +79,8 @@ interface Transfer {
   readonly storage: SessionStorage;
   readonly post: Post;
   readonly call: GameCall;
+  /** Lève `SessionLostError` tant que la session est perdue. */
+  readonly keeper: Pick<SessionKeeper, "current">;
 }
 
 /**
@@ -79,7 +88,9 @@ interface Transfer {
  * le compte. Sans effet s'il n'y a rien à amener. Une panne laisse tout en place pour
  * réessayer au prochain appel.
  */
-async function bringPreviousGame({ storage, post, call }: Transfer): Promise<void> {
+async function bringPreviousGame({ storage, post, call, keeper }: Transfer): Promise<void> {
+  // Session perdue : rien ne part tant que le joueur n'a pas choisi.
+  keeper.current();
   const previous = loadSession(storage, PREVIOUS_KEY);
   if (previous === null) return;
 
@@ -143,7 +154,7 @@ export function createApi(deps: ApiDeps): Api {
   };
 
   const fetchState: Remote["fetchState"] = async () => {
-    await bringPreviousGame({ storage: deps.storage, post, call });
+    await bringPreviousGame({ storage: deps.storage, post, call, keeper });
     const response = await call(
       "etat",
       deps.visitInfo === undefined ? {} : { info: deps.visitInfo() },

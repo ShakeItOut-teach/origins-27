@@ -185,15 +185,32 @@ describe("deux onglets sur le même appareil", () => {
     expect(heard).toBeGreaterThanOrEqual(2);
   });
 
-  it("le joueur qui choisit de recommencer reçoit un compte neuf", async () => {
+  it("le joueur qui choisit de recommencer reçoit un compte neuf, au rechargement seulement", async () => {
     const server = authServer({ live: "autre" });
     const storage = sharedStorage(EXPIRED);
     const api = tab(server, storage);
     await expect(api.fetchState()).rejects.toThrow();
     api.session.startOver();
-    expect(api.session.lost()).toBe(false);
-    expect((await api.fetchState()).state.seed).toBe(5);
+    // Avant le rechargement de la page, rien ne part : pas de compte orphelin.
+    const before = server.calls.length;
+    await expect(api.fetchState()).rejects.toBeInstanceOf(SessionLostError);
+    expect(server.calls.length).toBe(before);
+    // La page rechargée trouve un stockage vide : c'est une première visite.
+    expect((await tab(server, storage).fetchState()).state.seed).toBe(5);
     expect(server.signups()).toBe(1);
+  });
+
+  it("session perdue avec une ancienne partie à amener : rien ne part", async () => {
+    const server = authServer({ live: "autre" });
+    const storage = sharedStorage(EXPIRED);
+    const api = tab(server, storage);
+    await expect(api.fetchState()).rejects.toThrow();
+    storage.setItem("o27.session.precedente", JSON.stringify({ access: "P", refresh: "RP" }));
+    const before = server.calls.length;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await expect(api.fetchState()).rejects.toBeInstanceOf(SessionLostError);
+    }
+    expect(server.calls.length).toBe(before);
   });
 
   it("une session perdue peut demander le lien de sa partie par e-mail, sans jeton", async () => {

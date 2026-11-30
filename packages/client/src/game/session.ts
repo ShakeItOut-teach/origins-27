@@ -75,7 +75,10 @@ export interface SessionStatus {
   /** Vrai quand la session de l'appareil a été refusée et qu'aucun onglet n'en a de neuve. */
   readonly lost: () => boolean;
   readonly subscribe: (listener: () => void) => () => void;
-  /** Le joueur choisit une nouvelle partie : l'appareil oublie la session refusée. */
+  /**
+   * Le joueur choisit une nouvelle partie : l'appareil oublie la session refusée. Rien ne
+   * part avant le rechargement de la page, qui fera la première visite d'un compte neuf.
+   */
   readonly startOver: () => void;
 }
 
@@ -216,7 +219,6 @@ function statusOf(tab: Tab, forget: () => void): SessionStatus {
     },
     startOver() {
       forget();
-      setLost(tab, null);
     },
   };
 }
