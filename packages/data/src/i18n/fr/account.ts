@@ -6,15 +6,16 @@ export const frAccount = {
   "account.keep": "Donnez votre e-mail pour retrouver votre partie sur un autre appareil.",
   "account.email": "Votre e-mail",
   "account.send": "Recevoir le lien",
-  "account.sent": "C’est envoyé. Ouvrez le lien reçu par e-mail.",
+  "account.sent": "C’est envoyé. Ouvrez le lien sur cet appareil, dans ce navigateur.",
   "account.linked": "Partie liée à",
-  "account.note": "Si cet e-mail a déjà une partie, le lien l’ouvrira ici à la place de celle-ci.",
+  "account.note":
+    "Ouvrez le lien sur cet appareil, dans ce navigateur. Si cet e-mail a déjà une partie, le lien l’ouvrira ici à la place de celle-ci.",
   "account.invalid": "Cette adresse ne semble pas correcte.",
   "account.tooMany": "Trop de demandes. Réessayez dans quelques minutes.",
   "account.failed": "Envoi impossible pour l’instant. Réessayez plus tard.",
   "session.lost.title": "Votre partie ne s’ouvre plus ici",
   "session.lost.text":
-    "Cet appareil a perdu le fil de votre partie. Si elle est liée à un e-mail, recevez le lien qui la rouvre.",
+    "Cet appareil a perdu le fil de votre partie. Si elle est liée à un e-mail, recevez le lien qui la rouvre, et ouvrez-le sur cet appareil, dans ce navigateur.",
   "session.lost.failed":
     "Envoi impossible. Donnez l’e-mail lié à votre partie, ou réessayez plus tard.",
   "session.lost.new": "Commencer une nouvelle partie",
@@ -22,6 +23,16 @@ export const frAccount = {
     "Sans e-mail lié, la partie d’avant sera perdue pour de bon. Avec un e-mail, elle ne reviendra ici que par son lien.",
   "session.lost.yes": "Oui, commencer",
   "session.lost.no": "Non, revenir",
+  "link.notHere.title": "Ce lien n’a pas été demandé ici",
+  "link.notHere.text":
+    "Un lien de connexion ne s’ouvre que sur l’appareil et dans le navigateur qui l’ont demandé. Votre partie n’a pas bougé. Pour l’ouvrir ici, redemandez le lien sur cet appareil, depuis « Ma partie ».",
+  "link.expired.title": "Ce lien a expiré",
+  "link.expired.text":
+    "Un lien de connexion ne sert qu’une fois, et peu de temps. Votre partie n’a pas bougé. Redemandez le lien sur cet appareil, depuis « Ma partie ».",
+  "link.failed.title": "Le lien ne s’est pas ouvert",
+  "link.failed.text": "Le serveur n’a pas répondu. Vérifiez votre connexion, puis réessayez.",
+  "link.retry": "Réessayer",
+  "link.back": "Revenir au jeu",
 
   "menu.feedback": "Donner mon avis",
   "menu.install": "Installer le jeu",

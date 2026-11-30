@@ -1,0 +1,87 @@
+import type { TextKey } from "@o27/data";
+import { useEffect, useState } from "react";
+import type { LinkArrival } from "../game/api";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { Dialog } from "./Dialog";
+import "./LinkArrivalSheet.css";
+
+interface Props {
+  /** Ce qu'a donné le retour d'un lien par e-mail. */
+  readonly link: Promise<LinkArrival>;
+  readonly lang: Lang;
+  /** Le serveur n'a pas répondu : recharger la page refait l'échange avec le même lien. */
+  readonly onRetry: () => void;
+}
+
+type Shown = Exclude<LinkArrival, "none" | "opened">;
+
+const TEXTS: Readonly<Record<Shown, { readonly title: TextKey; readonly text: TextKey }>> = {
+  notHere: { title: "link.notHere.title", text: "link.notHere.text" },
+  expired: { title: "link.expired.title", text: "link.expired.text" },
+  failed: { title: "link.failed.title", text: "link.failed.text" },
+};
+
+/**
+ * Le lien reçu par e-mail n'a pas ouvert la partie ici : il a été demandé sur un autre
+ * appareil ou un autre navigateur, il a expiré, ou le serveur n'a pas répondu. La fiche le
+ * dit, rassure (la partie n'a pas bougé) et dit quoi faire.
+ */
+export function LinkArrivalSheet({ link, lang, onRetry }: Props) {
+  const t = (key: TextKey): string => translate(lang, key);
+  const [arrival, setArrival] = useState<LinkArrival>("none");
+  const [closed, setClosed] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void link.then((found) => {
+      if (alive) setArrival(found);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [link]);
+
+  if (closed || arrival === "none" || arrival === "opened") return null;
+  const texts = TEXTS[arrival];
+  const close = (): void => {
+    setClosed(true);
+  };
+
+  return (
+    <Dialog
+      veilClassName="veil veil-bottom link-arrival"
+      className="sheet"
+      testId="link-arrival"
+      close={{ label: t("action.close"), onClose: close }}
+    >
+      {(titleId) => (
+        <>
+          <div className="sheet-head sheet-head-plain">
+            <div>
+              <h2 id={titleId}>{t(texts.title)}</h2>
+            </div>
+          </div>
+          <p className="sheet-role" data-testid={`link-arrival-${arrival}`}>
+            {t(texts.text)}
+          </p>
+          <div className="account-form">
+            {arrival === "failed" && (
+              <button type="button" className="button" onClick={onRetry}>
+                {t("link.retry")}
+              </button>
+            )}
+            <button
+              type="button"
+              className={arrival === "failed" ? "link-button" : "button"}
+              data-testid="link-arrival-back"
+              onClick={close}
+            >
+              {t("link.back")}
+            </button>
+          </div>
+        </>
+      )}
+    </Dialog>
+  );
+}

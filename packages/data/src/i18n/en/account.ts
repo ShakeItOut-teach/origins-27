@@ -8,22 +8,32 @@ export const enAccount = {
   "account.keep": "Give your email to find your game on another device.",
   "account.email": "Your email",
   "account.send": "Get the link",
-  "account.sent": "Sent. Open the link you received by email.",
+  "account.sent": "Sent. Open the link on this device, in this browser.",
   "account.linked": "Game linked to",
   "account.note":
-    "If this email already has a game, the link will open it here instead of this one.",
+    "Open the link on this device, in this browser. If this email already has a game, the link will open it here instead of this one.",
   "account.invalid": "This address does not look right.",
   "account.tooMany": "Too many requests. Try again in a few minutes.",
   "account.failed": "Could not send right now. Try again later.",
   "session.lost.title": "Your game no longer opens here",
   "session.lost.text":
-    "This device lost track of your game. If it is linked to an email, get the link that opens it again.",
+    "This device lost track of your game. If it is linked to an email, get the link that opens it again, and open it on this device, in this browser.",
   "session.lost.failed": "Could not send. Give the email linked to your game, or try again later.",
   "session.lost.new": "Start a new game",
   "session.lost.confirm":
     "Without a linked email, the previous game will be lost for good. With one, it will only come back here through its link.",
   "session.lost.yes": "Yes, start",
   "session.lost.no": "No, go back",
+  "link.notHere.title": "This link was not requested here",
+  "link.notHere.text":
+    "A sign-in link only opens on the device and in the browser that asked for it. Your game has not moved. To open it here, ask for the link again on this device, from “My game”.",
+  "link.expired.title": "This link has expired",
+  "link.expired.text":
+    "A sign-in link works once, for a short time. Your game has not moved. Ask for the link again on this device, from “My game”.",
+  "link.failed.title": "The link did not open",
+  "link.failed.text": "The server did not answer. Check your connection, then try again.",
+  "link.retry": "Try again",
+  "link.back": "Back to the game",
 
   "menu.feedback": "Give my opinion",
   "menu.install": "Install the game",

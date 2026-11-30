@@ -18,6 +18,7 @@ import { initialLang, saveLang } from "./game/text";
 import type { Lang } from "./game/text";
 import { deviceKind, installMode, rememberSource, sourceOf } from "./game/visit";
 import type { Installer } from "./game/visit";
+import { LinkArrivalSheet } from "./ui/LinkArrivalSheet";
 import { SessionLostSheet } from "./ui/SessionLostSheet";
 import { SpeedBadge } from "./ui/SpeedBadge";
 
@@ -160,6 +161,15 @@ function Root() {
   return (
     <>
       {speed !== 1 && <SpeedBadge speed={speed} lang={lang} />}
+      {api !== null && (
+        <LinkArrivalSheet
+          link={api.link}
+          lang={lang}
+          onRetry={() => {
+            window.location.reload();
+          }}
+        />
+      )}
       {api !== null && (
         <SessionLostSheet
           session={api.session}

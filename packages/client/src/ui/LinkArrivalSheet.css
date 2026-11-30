@@ -1,0 +1,4 @@
+/* La fiche du retour d'un lien passe devant tout : le jeu comme la page de titre. */
+.veil.link-arrival {
+  z-index: var(--layer-top);
+}
