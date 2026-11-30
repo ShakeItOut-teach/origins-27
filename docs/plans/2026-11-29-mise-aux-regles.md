@@ -44,9 +44,9 @@ données n° 1, 2, 3, 4, 7, 27, 32.
   rechargement, Muséum, fils, discussion fermée, statistiques refusées, chemin inconnu. La
   dette passe à 38 fichiers.
 - 30/11/2026 : la première étape de R-45 est en ligne : le dialogue commun (`ui/Dialog.tsx`)
-  existe et `SheetFrame` passe par lui. Vérifié en ligne : le focus entre dans la fiche, y
-  reste, Échap ferme, le focus revient. Les autres fiches n'y passent pas encore : R-45 n'est
-  pas finie.
+  existe et `SheetFrame` passe par lui. Vérifié en ligne le 30/11/2026, avec la partie de
+  test, par la session qui tient ce plan : le focus entre dans la fiche, Tab y reste, Échap
+  ferme, le focus revient. Les autres fiches n'y passent pas encore : R-45 n'est pas finie.
 - 30/11/2026 : R-07 est en ligne (naissances rattrapées par lots ; plus rien de programmé après
   la clôture du jour 27). Avant la sortie, le gardien a comparé avec le moteur d'avant sur
   2 100 absences tirées au sort : aucune différence pendant la saison. Vérifié avec la partie
@@ -54,9 +54,10 @@ données n° 1, 2, 3, 4, 7, 27, 32.
   affamée) et une confirmation du propriétaire (voir « Encore ouvert — après le jour 27 »).
 - 30/11/2026 : R-01 est en ligne (deux onglets ouverts ne font plus perdre la partie). Vérifié
   avec la partie de test ouverte dans deux onglets : une récolte dans chacun, lue par l'autre
-  après rechargement, la même session, aucun compte créé. La fiche « session perdue » a été
-  vue sur le serveur de développement seulement : la provoquer en ligne coûterait la partie
-  de test. La dette est à 37 fichiers.
+  après rechargement, la même session, aucun compte créé. La fiche « session perdue » n'a pas
+  été provoquée en ligne : cela coûterait la partie de test. Son auteur dit l'avoir vue sur
+  son serveur de développement, captures à l'appui (rapport du 30/11/2026). La dette est à
+  37 fichiers.
 - Les numéros de ligne cités dans ce plan datent de la relecture du 29/11/2026. Après un
   découpage ils ne tombent plus juste : chercher par le nom du type, de la fonction ou de la clé.
 
@@ -108,9 +109,9 @@ sur le site : l'état se lit, un ordre passe, les récoltes tiennent après rech
 
 **Encore ouvert — après le jour 27.** Depuis R-07, une fois la saison close (le minuit qui
 termine le jour 27), le moteur ne programme plus de passage de minuit ni d'attaque de rival
-simulé : plus de nouvelles quêtes du jour, plus de récompense de ligue. À sa relecture, le
-gardien a aussi relevé le jugement du concours parmi ce qui ne se produit plus. La production,
-les chantiers, les naissances et les expéditions continuent. C'est un changement de règle du
+simulé : plus de nouvelles quêtes du jour, plus de récompense de ligue. Le dernier concours
+est jugé au minuit de clôture, comme avant. La production, les chantiers, les naissances et
+les expéditions continuent. C'est un changement de règle du
 jeu (ADR 0019) que le propriétaire n'a pas encore confirmé. La saison est la même pour tous
 les joueurs : celle en cours finit le 20/12/2026, et rien ne change à l'écran avant. S'il
 refuse, il faudra borner autrement le coût d'une absence après la saison (B-22).
