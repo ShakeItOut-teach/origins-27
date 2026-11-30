@@ -106,7 +106,8 @@ ce que le joueur voit), `tests-qualite` (contrôles et tests seuls). Le gardien 
 
 Le propriétaire a répondu le 29/11/2026 (ADR 0018), puis le 30/11/2026 aux points restés
 ouverts (ADR 0020), et de nouveau le 30/11/2026 à cinq questions (ADR 0023, qui garde chaque
-question et sa réponse mot pour mot).
+question et sa réponse mot pour mot). Il a encore répondu le même jour sur l'ancien compte de
+visiteur et sur la fermeture (ADR 0024).
 
 **D1 — Le hasard dans les chasses : non.** Une chasse (proie, prédateur, Léviathan,
 apprivoisement) se décide par la force et les choix du joueur, comme un combat. La règle `B-25`
@@ -158,8 +159,9 @@ la plus stricte : aucun échange entre joueurs de deux mondes, donc pas d'allian
 et pas de guerres entre mondes. C'est ce que R-11 applique déjà.
 
 **Encore ouvert — les mondes.** Il a écrit « communiquer », pas « voir » : ce que deux mondes
-voient l'un de l'autre reste ouvert (un classement ou un podium de toute la saison, par
-exemple). Restent ouverts aussi : la façon de répartir les joueurs ; un classement de toute
+voient l'un de l'autre pendant la saison reste ouvert (un classement de toute la saison, par
+exemple) ; à la fin, le podium est celui de tout le serveur (ADR 0024). Restent ouverts
+aussi : la façon de répartir les joueurs ; un classement de toute
 la saison en plus de celui du monde ; dire ou non, au Muséum, de quel monde venait l'espèce ;
 changer de monde pour rejoindre un ami ; redonner la place d'un compte supprimé. Rien de cela
 ne se voit tant qu'un seul monde est ouvert.
@@ -172,20 +174,28 @@ simulé, mais la production, les chantiers, les naissances et les expéditions c
 ordres sont acceptés, et aucun podium n'existe. C'est la tâche R-139. La saison est la même
 pour tous les joueurs : celle en cours finit le 20/12/2026.
 
-**Encore ouvert — la fermeture et le podium.** Sa réponse ne dit pas : si « le jour 28 »
-commence au minuit qui clôt le jour 27 ; ce qu'un joueur peut encore faire une fois le serveur
-fermé ; si le podium est celui de son monde ou de toute la
-saison ; ce que montre « choix réalisés » ; quand commence la saison suivante. R-139 attend
-ces précisions.
+**La fermeture : dès la fin du jour 27, puis une semaine pour revenir voir** (30/11/2026,
+ADR 0024). Cinq réponses du propriétaire. Le serveur ferme « après le jour 27 » (lu : au
+minuit qui clôt le jour 27). « Oui il peut encore l'ouvrir pendant une semaine et parler avec
+son alliance » : après la fermeture, le joueur ouvre encore le jeu pendant une semaine, voit
+sa cellule et le podium sans jouer, et la discussion de son alliance reste ouverte. « le podium
+est celui de la saison, de tout le server » : il compare tous les joueurs de la saison, tous
+mondes confondus. Les « choix réalisés » : « Qu'est ce qui à fait que c'est devenu un trex ou
+d'un velociraptor » (lu : les choix du joueur qui ont mené son organisme à sa forme finale).
+La saison suivante : « on peut dire tous les mois un nouveau server lance une saison ».
 
-**Encore ouvert — l'ancien compte de visiteur après une récupération par e-mail.** Quand un
-joueur relie sa partie à un e-mail, la partie passe sur son compte ; l'ancien compte de visiteur
-reste, vide, avec les planches du Muséum qu'il avait gagnées (`transferer` ne les déplace pas).
-Question : déplacer aussi ses planches, puis effacer l'ancien compte tout de suite ? Posée le
-30/11/2026, elle a reçu pour réponse : « je ne comprends pas trop cela. » (ADR 0023) : rien
-n'est décidé, elle lui est reposée plus simplement. Tant que ce n'est pas tranché, R-22 se
-limite à sa décision : un compte de visiteur qui n'a jamais eu ni partie ni planche, après
-30 jours.
+**Encore ouvert — la fermeture et le podium.** Ses réponses ne disent pas : ce qui se passe
+quand la semaine d'ouverture est finie ; le jour où commence une saison ; si le joueur d'une
+saison finie est amené de lui-même sur la nouvelle ; quels choix du jeu le podium montre. La
+spécification de R-139 les lui fera préciser.
+
+**Après une liaison à un e-mail, l'ancien compte de visiteur est effacé, une fois ses planches
+déplacées** (30/11/2026, ADR 0024). Question : « Après liaison à un e-mail, j'efface l'ancien
+compte vide, une fois ses trophées déplacés ? » Réponse : « Oui, efface-le ». Les planches du
+Muséum suivent la partie sur le compte du joueur, puis l'ancien compte, devenu vide, est
+effacé, d'un seul coup (R-106). Un compte qui garde une partie ou une planche n'est jamais
+effacé. Les anciens comptes déjà laissés par des liaisons passées ne sont pas visés par cette
+réponse : sans partie ni planche, ils relèvent de la purge à 30 jours (R-22).
 
 **Les avis sont gardés tant que le compte existe ; les compteurs d'usage, 400 jours**
 (30/11/2026, ADR 0023). `avis` n'est pas purgée tant que le compte existe ; `usage_ordres` et
@@ -571,11 +581,12 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   `/reprendre`, le compte vide reste pour toujours (`fn`:118-137).
 - **Terminé quand :** limite par adresse ; purge, après 30 jours, des comptes de visiteurs qui
   n'ont ni partie ni planche du Muséum (ADR 0020) ; tests SQL. L'ancien compte laissé par
-  `/reprendre` n'est pas touché tant que le propriétaire n'a pas tranché. Suites de R-10 : une
+  `/reprendre` est effacé par R-106, une fois ses planches déplacées (ADR 0024) ; cette
+  tâche-ci ne touche que les comptes de visiteurs sans partie ni planche. Suites de R-10 : une
   demande sans session valide est limitée elle aussi (aujourd'hui elle coûte un appel au
   service des comptes, sans limite) ; les refus pour trop de demandes sont comptés par jour
   et par chemin, sans donnée personnelle (C-17).
-- **Attend :** R-12 ; une décision du propriétaire pour l'ancien compte après `/reprendre`
+- **Attend :** R-12
 - **Écarts couverts :** serveur n° 15
 
 ### R-23 — Supprimer son compte efface aussi le texte de ses avis
@@ -777,11 +788,17 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   joueurs, alliances, apex et choix réalisés. » Aujourd'hui, après la clôture du jour 27, la
   production, les chantiers, les naissances et les expéditions continuent, les ordres sont
   acceptés, et aucun podium n'existe.
+- **Déjà décidé (ADR 0024) :** le serveur ferme dès la fin du jour 27 ; pendant une semaine,
+  le joueur ouvre encore le jeu, voit sa cellule et le podium sans jouer, et parle avec son
+  alliance ; le podium est celui de toute la saison, tous mondes confondus, et montre les
+  choix qui ont mené chaque organisme à sa forme finale ; chaque mois, un nouveau serveur
+  lance une saison.
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
-- **Attend :** les précisions du propriétaire (voir « Encore ouvert — la fermeture et le
-  podium »). À livrer avant la fin de la saison en cours, le 20/12/2026.
+- **Attend :** rien pour écrire la spécification ; elle fera préciser au propriétaire ce que
+  ses réponses ne disent pas (voir « Encore ouvert — la fermeture et le podium »). À livrer
+  avant la fin de la saison en cours, le 20/12/2026.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse
@@ -1865,9 +1882,11 @@ R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023).
 - **Rôle :** backend-senior
 - **Fichiers :** migration (`transferer`), `supabase/tests/acces.sql`
 - **Constat :** `transferer` ne déplace que l'état et les ordres (`mig/20261123000003`:35-38).
-- **Terminé quand :** test SQL : tout ce qui est au joueur suit, planches du Muséum comprises.
-- **Attend :** rien pour déplacer ; effacer ensuite l'ancien compte attend la décision du
-  propriétaire (voir « Encore ouvert » et R-22)
+- **Terminé quand :** test SQL : tout ce qui est au joueur suit, planches du Muséum comprises ;
+  puis l'ancien compte de visiteur, devenu vide, est effacé dans la même opération
+  (ADR 0024) ; le test compare avant et après : rien de ce qui était au joueur n'a disparu,
+  et si le déplacement échoue, rien n'est effacé.
+- **Attend :** rien
 - **Écarts couverts :** serveur n° 21
 
 ### R-107 — Une seule forme d'erreur, des journaux sans donnée personnelle

@@ -2,6 +2,10 @@
 
 Date : 2026-11-30 · État : acceptée (réponses du propriétaire du 30/11/2026)
 
+Mise à jour du 30/11/2026 : le propriétaire a répondu ensuite, le même jour (ADR 0024), à la
+question 3 (l'ancien compte de visiteur), aux cinq précisions de la décision 1 et, pour le
+podium, au point laissé ouvert par la décision 5.
+
 ## Contexte
 
 Cinq questions restaient ouvertes dans le plan `docs/plans/2026-11-29-mise-aux-regles.md` après
