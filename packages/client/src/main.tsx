@@ -10,6 +10,7 @@ import { StrictMode, Suspense, lazy, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
+import { orNothing } from "./game/lazyPart";
 import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
@@ -143,8 +144,13 @@ void api?.link.then((arrival) => {
 });
 
 // La fiche du retour d'un lien ne sert qu'au retour d'un lien : elle se charge à la demande.
-const LinkArrivalSheet = lazy(() =>
-  import("./ui/LinkArrivalSheet").then((module) => ({ default: module.LinkArrivalSheet })),
+// Si elle ne se télécharge pas, le joueur garde son jeu sans la fiche (jamais de page
+// blanche) ; après une panne, l'adresse garde le code et le prochain chargement réessaie.
+const LinkArrivalSheet = lazy(
+  orNothing(
+    () => import("./ui/LinkArrivalSheet").then((module) => ({ default: module.LinkArrivalSheet })),
+    { default: () => null },
+  ),
 );
 
 const store = createStore({
