@@ -2,6 +2,10 @@
 
 Date : 2026-11-30 · État : acceptée (réponses du propriétaire du 30/11/2026)
 
+Mise à jour du 30/11/2026 : deux des trois points de « Ce qui reste à trancher » ont reçu une
+réponse le même jour (ADR 0023) — les durées de `avis`, `usage_ordres` et `usage_refus`, et ce
+qui reste avec la note d'un avis. L'ancien compte de visiteur reste à trancher.
+
 ## Contexte
 
 L'ADR 0018 laissait quatre points ouverts, et une question de méthode s'est ajoutée : comment

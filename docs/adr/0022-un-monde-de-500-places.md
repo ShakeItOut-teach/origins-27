@@ -6,6 +6,11 @@ ouvre un deuxième ». Il n'a rien décidé d'autre et n'a pas lu cet ADR : tout
 de cette phrase, est une proposition technique qu'il peut changer. La liste de ce qui reste à
 décider par lui est à la fin.
 
+Mise à jour du 30/11/2026 : le propriétaire a répondu sur les mondes (ADR 0023) : « Pour
+l'instant deux mondes ne peuvent et ne pourront jamais communiquer. » Les points 3 (alliances
+communes) et 4 (guerres entre mondes) de « Ce qui reste à décider » sont tranchés : il n'y en
+a pas. Les six autres restent ouverts.
+
 ## Contexte
 
 La règle B-14 du livre de règles (`docs/regles/backend.md`) veut qu'un monde ait une taille

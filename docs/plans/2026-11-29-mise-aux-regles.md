@@ -50,8 +50,9 @@ données n° 1, 2, 3, 4, 7, 27, 32.
 - 30/11/2026 : R-07 est en ligne (naissances rattrapées par lots ; plus rien de programmé après
   la clôture du jour 27). Avant la sortie, le gardien a comparé avec le moteur d'avant sur
   2 100 absences tirées au sort : aucune différence pendant la saison. Vérifié avec la partie
-  de test : état lu, une récolte acceptée, gardée après rechargement. Restent R-137 (une armée
-  affamée) et une confirmation du propriétaire (voir « Encore ouvert — après le jour 27 »).
+  de test : état lu, une récolte acceptée, gardée après rechargement. Reste R-137 (une armée
+  affamée). Le propriétaire a répondu le même jour sur l'après-jour 27 : le serveur ferme le
+  jour 28 (ADR 0023, tâche R-139).
 - 30/11/2026 : R-01 est en ligne (deux onglets ouverts ne font plus perdre la partie). Vérifié
   avec la partie de test ouverte dans deux onglets : une récolte dans chacun, lue par l'autre
   après rechargement, la même session, aucun compte créé. La fiche « session perdue » n'a pas
@@ -152,15 +153,16 @@ fiche dit « Ce lien n’a pas été demandé ici ». Non vérifié non plus : l
 projet en ligne (un modèle personnalisé casserait le flux).
 
 **Deux mondes ne communiquent jamais** (30/11/2026, ADR 0023). Réponse du propriétaire :
-« Pour l'instant deux mondes ne peuvent et ne pourront jamais communiquer. » Deux mondes d'une
-saison ne voient rien l'un de l'autre, n'ont pas d'alliances communes et ne se font pas la
-guerre : c'est ce que R-11 applique déjà.
+« Pour l'instant deux mondes ne peuvent et ne pourront jamais communiquer. » Lecture retenue,
+la plus stricte : aucun échange entre joueurs de deux mondes, donc pas d'alliances communes
+et pas de guerres entre mondes. C'est ce que R-11 applique déjà.
 
-**Encore ouvert — les mondes.** Sa réponse ne nomme pas cinq des huit points de l'ADR 0022 :
-la façon de répartir les joueurs ; un classement de toute la saison en plus de celui du
-monde ; dire ou non, au Muséum, de quel monde venait l'espèce ; changer de monde pour
-rejoindre un ami ; redonner la place d'un compte supprimé. Rien de cela ne se voit tant
-qu'un seul monde est ouvert.
+**Encore ouvert — les mondes.** Il a écrit « communiquer », pas « voir » : ce que deux mondes
+voient l'un de l'autre reste ouvert (un classement ou un podium de toute la saison, par
+exemple). Restent ouverts aussi : la façon de répartir les joueurs ; un classement de toute
+la saison en plus de celui du monde ; dire ou non, au Muséum, de quel monde venait l'espèce ;
+changer de monde pour rejoindre un ami ; redonner la place d'un compte supprimé. Rien de cela
+ne se voit tant qu'un seul monde est ouvert.
 
 **Le serveur ferme le jour 28, et un podium s'affiche** (30/11/2026, ADR 0023). Réponse du
 propriétaire : « Fermeture du server le jour 28. Podium des meilleurs joueurs, alliances, apex
@@ -170,8 +172,9 @@ simulé, mais la production, les chantiers, les naissances et les expéditions c
 ordres sont acceptés, et aucun podium n'existe. C'est la tâche R-139. La saison est la même
 pour tous les joueurs : celle en cours finit le 20/12/2026.
 
-**Encore ouvert — la fermeture et le podium.** Sa réponse ne dit pas : ce qu'un joueur peut
-encore faire une fois le serveur fermé ; si le podium est celui de son monde ou de toute la
+**Encore ouvert — la fermeture et le podium.** Sa réponse ne dit pas : si « le jour 28 »
+commence au minuit qui clôt le jour 27 ; ce qu'un joueur peut encore faire une fois le serveur
+fermé ; si le podium est celui de son monde ou de toute la
 saison ; ce que montre « choix réalisés » ; quand commence la saison suivante. R-139 attend
 ces précisions.
 
@@ -584,8 +587,9 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Constat :** les avis restent après suppression, texte libre compris
   (`mig/20261125000001`:47, `acces.sql`:961-963).
 - **Terminé quand :** test : après suppression, aucun avis de ce joueur n'a de texte ni de
-  lien ; il reste la note, le jour (`jour` et `jour_saison`), le palier et la langue ; les
-  textes d'avis de comptes déjà supprimés sont effacés.
+  lien ; il reste la note, le jour (`jour` et `jour_saison`), le palier et la langue ;
+  `cree_le`, qui porte l'heure exacte, est ramenée au jour ; les textes d'avis de comptes
+  déjà supprimés sont effacés.
 - **Attend :** rien (D5 : le texte et le lien sont effacés — ADR 0020 ; la note, le jour, le
   palier et la langue restent — ADR 0023)
 - **Écarts couverts :** serveur n° 16
@@ -765,8 +769,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 
 - **Règles :** B-22 (ADR 0019, point 2) ; décision du propriétaire du 30/11/2026 (ADR 0023)
 - **Gravité :** majeur
-- **Rôle :** `equilibrage` et `memoire-ancien-jeu` pour la spécification, puis backend-senior
-  et interface-senior
+- **Rôle :** `equilibrage` et `memoire-ancien-jeu` pour la spécification, puis
+  `backend-senior` et `interface-senior`
 - **Fichiers :** une spécification dans `docs/specs/` d'abord ; elle dira les fichiers du
   moteur, du serveur et de l'écran
 - **Constat :** le propriétaire veut : « Fermeture du server le jour 28. Podium des meilleurs

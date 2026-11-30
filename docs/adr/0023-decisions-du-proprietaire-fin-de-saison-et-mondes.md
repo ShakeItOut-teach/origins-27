@@ -20,10 +20,10 @@ pas de lui.
    - Ce que le jeu fait aujourd'hui n'est pas une fermeture : après la clôture du jour 27, la
      production, les chantiers, les naissances et les expéditions continuent, les ordres sont
      acceptés, et aucun podium n'existe. C'est la tâche R-139 du plan.
-   - Ce que la réponse ne dit pas, et qu'il faut lui demander avant d'écrire le code : ce qu'un
-     joueur peut encore faire une fois le serveur fermé ; si le podium est celui de son monde
-     ou de toute la saison ; ce que montre « choix réalisés » ; quand commence la saison
-     suivante.
+   - Ce que la réponse ne dit pas, et qu'il faut lui demander avant d'écrire le code : si
+     « le jour 28 » commence au minuit qui clôt le jour 27 ; ce qu'un joueur peut encore faire
+     une fois le serveur fermé ; si le podium est celui de son monde ou de toute la saison ;
+     ce que montre « choix réalisés » ; quand commence la saison suivante.
 2. **Les avis et les compteurs d'usage.** Question : « Durées de conservation des avis et des
    deux compteurs anonymes : je propose de garder les avis tant que le compte existe et
    d'effacer les compteurs après 400 jours. » Réponse : « ok ».
@@ -42,18 +42,22 @@ pas de lui.
    - Après la suppression d'un compte, il reste de ses avis la note, le jour, le palier et la
      langue. Le texte et tout lien avec le joueur sont effacés (D5).
    - Lecture retenue pour « le jour » : la table le garde dans deux colonnes, `jour` (la date)
-     et `jour_saison` ; les deux restent. Aucune ne permet de retrouver un joueur.
+     et `jour_saison` ; les deux restent. Une troisième colonne, `cree_le`, porte l'heure
+     exacte : il n'a pas été question de la garder, elle est donc ramenée au jour. Aucune de
+     ces colonnes ne permet de retrouver un joueur.
 5. **Les mondes.** Question : « Les mondes : huit points vous reviennent, listés dans le plan
    (par exemple si deux mondes peuvent se voir ou partager leurs alliances). Rien ne se voit
    tant qu'un seul monde est ouvert ». Réponse : « Pour l'instant deux mondes ne peuvent et ne
    pourront jamais communiquer. »
-   - Cela tranche trois des huit points de l'ADR 0022, dans le sens que la tâche R-11 applique
-     déjà : deux mondes ne voient rien l'un de l'autre (point 2), n'ont pas d'alliances
-     communes (point 3) et ne se font pas la guerre (point 4).
-   - La réponse ne nomme pas les cinq autres, qui restent ouverts : la façon de répartir les
-     joueurs (point 1), un classement de toute la saison en plus de celui du monde (point 5),
-     dire ou non au Muséum de quel monde venait l'espèce (point 6), changer de monde pour
-     rejoindre un ami (point 7), redonner la place d'un compte supprimé (point 8).
+   - Lecture retenue, la plus stricte : « communiquer », c'est échanger entre joueurs. Cela
+     tranche deux des huit points de l'ADR 0022, dans le sens que la tâche R-11 applique déjà :
+     pas d'alliances communes à deux mondes (point 3), pas de guerres entre mondes (point 4).
+   - Il a écrit « communiquer », pas « voir » : ce que deux mondes voient l'un de l'autre
+     (point 2) reste ouvert, par exemple un classement ou un podium de toute la saison.
+     Restent ouverts aussi : la façon de répartir les joueurs (point 1), un classement de
+     toute la saison en plus de celui du monde (point 5), dire ou non au Muséum de quel monde
+     venait l'espèce (point 6), changer de monde pour rejoindre un ami (point 7), redonner la
+     place d'un compte supprimé (point 8).
 
 ## Ce qu'on risque
 
@@ -67,5 +71,6 @@ pas de lui.
 
 - Le plan : les décisions, les tâches R-12, R-22 et R-23, la nouvelle tâche R-139 et le compte
   des tâches.
-- La ligne d'état de l'ADR 0019.
+- La ligne d'état de l'ADR 0019, et une mise à jour en tête des ADR 0020 et 0022, qui disaient
+  encore ouverts des points tranchés ici.
 - Aucune règle de `docs/regles` ne change, et aucun code.
