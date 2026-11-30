@@ -17,6 +17,8 @@ interface Props {
 export function CrashScreen({ lang, inline = false }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const titleId = useId();
+  // En ligne, la page garde son propre titre principal.
+  const Title = inline ? "h2" : "h1";
   return (
     <section
       className={inline ? "crash crash-inline" : "crash"}
@@ -24,9 +26,9 @@ export function CrashScreen({ lang, inline = false }: Props) {
       aria-labelledby={titleId}
       data-testid="crash"
     >
-      <h1 id={titleId} className="crash-title">
+      <Title id={titleId} className="crash-title">
         {t("crash.title")}
-      </h1>
+      </Title>
       <p className="crash-text">{t("crash.text")}</p>
       <button
         type="button"

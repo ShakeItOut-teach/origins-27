@@ -54,6 +54,17 @@
   --font-text: "Spectral", Georgia, "Times New Roman", serif;
   --font-number: "IBM Plex Mono", ui-monospace, monospace;
 
+  /* L'échelle des tailles de texte (charte, § 4) : 11 · 13 · 15 · 17 · 19 · 23 · 34 · 40 px. Pas
+     de taille entre deux. 15 px : la légende de figure (« Fig. 1. — »). */
+  --font-size-1: 11px;
+  --font-size-2: 13px;
+  --font-size-3: 15px;
+  --font-size-4: 17px;
+  --font-size-5: 19px;
+  --font-size-6: 23px;
+  --font-size-7: 34px;
+  --font-size-8: 40px;
+
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

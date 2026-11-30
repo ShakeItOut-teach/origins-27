@@ -32,20 +32,20 @@
   border-bottom: 3px double var(--ink);
   font-family: var(--font-title);
   font-weight: 700;
-  font-size: 23px;
+  font-size: var(--font-size-6);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .crash-inline .crash-title {
   border-bottom: 0;
-  font-size: 19px;
+  font-size: var(--font-size-5);
 }
 
 .crash-text {
   max-width: 22em;
   margin: 0;
   font-style: italic;
-  font-size: 17px;
+  font-size: var(--font-size-4);
   line-height: 1.35;
 }

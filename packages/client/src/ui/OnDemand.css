@@ -3,7 +3,7 @@
   margin: var(--space-6) auto;
   color: var(--ink-soft);
   font-style: italic;
-  font-size: 15px;
+  font-size: var(--font-size-3);
   text-align: center;
 }
 
@@ -27,7 +27,7 @@ section.on-demand-failed {
   margin: 0;
   font-family: var(--font-title);
   font-weight: 700;
-  font-size: 19px;
+  font-size: var(--font-size-5);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
