@@ -174,7 +174,7 @@ simulé, mais la production, les chantiers, les naissances et les expéditions c
 ordres sont acceptés, et aucun podium n'existe. C'est la tâche R-139. La saison est la même
 pour tous les joueurs : celle en cours finit le 20/12/2026.
 
-**La fermeture : dès la fin du jour 27, puis une semaine pour revenir voir** (30/11/2026,
+**La fermeture : « après le jour 27 », puis une semaine pour revenir voir** (30/11/2026,
 ADR 0024). Cinq réponses du propriétaire. Le serveur ferme « après le jour 27 » (lu : au
 minuit qui clôt le jour 27). « Oui il peut encore l'ouvrir pendant une semaine et parler avec
 son alliance » : après la fermeture, le joueur ouvre encore le jeu pendant une semaine, voit
@@ -184,18 +184,23 @@ mondes confondus. Les « choix réalisés » : « Qu'est ce qui à fait que c'es
 d'un velociraptor » (lu : les choix du joueur qui ont mené son organisme à sa forme finale).
 La saison suivante : « on peut dire tous les mois un nouveau server lance une saison ».
 
-**Encore ouvert — la fermeture et le podium.** Ses réponses ne disent pas : ce qui se passe
-quand la semaine d'ouverture est finie ; le jour où commence une saison ; si le joueur d'une
-saison finie est amené de lui-même sur la nouvelle ; quels choix du jeu le podium montre. La
-spécification de R-139 les lui fera préciser.
+**Encore ouvert — la fermeture et le podium.** À lui faire confirmer : la fermeture au minuit
+qui clôt le jour 27 (lecture de « après le jour 27 ») ; les choix que le podium montre
+(lecture de sa réponse sur « choix réalisés ») ; le rythme d'une saison par mois (« on peut
+dire »). Ses réponses ne disent pas : ce qui se passe quand la semaine d'ouverture est finie ;
+le jour où commence une saison ; si le joueur d'une saison finie est amené de lui-même sur la
+nouvelle. La spécification de R-139 le lui fera préciser.
 
 **Après une liaison à un e-mail, l'ancien compte de visiteur est effacé, une fois ses planches
 déplacées** (30/11/2026, ADR 0024). Question : « Après liaison à un e-mail, j'efface l'ancien
-compte vide, une fois ses trophées déplacés ? » Réponse : « Oui, efface-le ». Les planches du
-Muséum suivent la partie sur le compte du joueur, puis l'ancien compte, devenu vide, est
-effacé, d'un seul coup (R-106). Un compte qui garde une partie ou une planche n'est jamais
-effacé. Les anciens comptes déjà laissés par des liaisons passées ne sont pas visés par cette
-réponse : sans partie ni planche, ils relèvent de la purge à 30 jours (R-22).
+compte vide, une fois ses trophées déplacés ? » Réponse : « Oui, efface-le ». L'explication
+qui lui a été donnée était incomplète : l'ancien compte garde bien plus que ses planches
+(copies de la partie, présences, avis, vitrine, combats, votes, messages d'alliance…), et
+tout cela partirait avec lui. L'accord ne vaut donc que pour un compte réellement vide : tout
+ce qui est au joueur suit d'abord sa partie, puis l'ancien compte n'est effacé que s'il ne lui
+reste plus rien, d'un seul coup (R-106). Les anciens comptes déjà laissés par des liaisons
+passées ne sont visés par aucun accord (ils ont joué : l'ADR 0020 ne les couvre pas) : ils ne
+sont pas touchés.
 
 **Les avis sont gardés tant que le compte existe ; les compteurs d'usage, 400 jours**
 (30/11/2026, ADR 0023). `avis` n'est pas purgée tant que le compte existe ; `usage_ordres` et
@@ -580,9 +585,9 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Constat :** comptes anonymes illimités et jamais effacés (`config.toml`:7-9) ; après
   `/reprendre`, le compte vide reste pour toujours (`fn`:118-137).
 - **Terminé quand :** limite par adresse ; purge, après 30 jours, des comptes de visiteurs qui
-  n'ont ni partie ni planche du Muséum (ADR 0020) ; tests SQL. L'ancien compte laissé par
-  `/reprendre` est effacé par R-106, une fois ses planches déplacées (ADR 0024) ; cette
-  tâche-ci ne touche que les comptes de visiteurs sans partie ni planche. Suites de R-10 : une
+  n'ont jamais eu ni partie ni planche du Muséum (ADR 0020) ; tests SQL, dont un qui montre
+  qu'un ancien compte laissé par une liaison à un e-mail n'est pas purgé (il a joué). L'ancien
+  compte d'une liaison à venir est l'affaire de R-106 (ADR 0024). Suites de R-10 : une
   demande sans session valide est limitée elle aussi (aujourd'hui elle coûte un appel au
   service des comptes, sans limite) ; les refus pour trop de demandes sont comptés par jour
   et par chemin, sans donnée personnelle (C-17).
@@ -788,11 +793,12 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   joueurs, alliances, apex et choix réalisés. » Aujourd'hui, après la clôture du jour 27, la
   production, les chantiers, les naissances et les expéditions continuent, les ordres sont
   acceptés, et aucun podium n'existe.
-- **Déjà décidé (ADR 0024) :** le serveur ferme dès la fin du jour 27 ; pendant une semaine,
-  le joueur ouvre encore le jeu, voit sa cellule et le podium sans jouer, et parle avec son
-  alliance ; le podium est celui de toute la saison, tous mondes confondus, et montre les
-  choix qui ont mené chaque organisme à sa forme finale ; chaque mois, un nouveau serveur
-  lance une saison.
+- **Réponses du propriétaire (ADR 0024) :** le serveur ferme « après le jour 27 » (lecture :
+  au minuit qui clôt le jour 27) ; pendant une semaine, le joueur ouvre encore le jeu, voit sa
+  cellule et le podium sans jouer, et parle avec son alliance ; le podium est celui de toute
+  la saison, tous mondes confondus ; il montre les choix qui ont mené chaque organisme à sa
+  forme finale (lecture) ; chaque mois, un nouveau serveur lance une saison (première réponse,
+  à confirmer).
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
@@ -1882,10 +1888,15 @@ R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023).
 - **Rôle :** backend-senior
 - **Fichiers :** migration (`transferer`), `supabase/tests/acces.sql`
 - **Constat :** `transferer` ne déplace que l'état et les ordres (`mig/20261123000003`:35-38).
-- **Terminé quand :** test SQL : tout ce qui est au joueur suit, planches du Muséum comprises ;
-  puis l'ancien compte de visiteur, devenu vide, est effacé dans la même opération
-  (ADR 0024) ; le test compare avant et après : rien de ce qui était au joueur n'a disparu,
-  et si le déplacement échoue, rien n'est effacé.
+- **Terminé quand :** tout ce qui est au joueur suit sa partie. Aujourd'hui seuls
+  `etats_joueur`, `ordres` et `places` suivent ; restent sur l'ancien compte `planches`,
+  `sauvegardes`, `presences`, `arrivees`, `avis`, `vitrines`, `attaques`, `renforts`,
+  `espionnages`, `votes_chef`, `messages_alliance`, `signalements_messages` et `debits`. Pour
+  chaque table : elle suit, ou la raison pour laquelle elle ne suit pas est écrite. Puis, dans
+  la même opération, l'ancien compte de visiteur est effacé seulement si plus aucune ligne ne
+  lui est rattachée (ADR 0024) ; sinon il reste. Test SQL qui compare table par table, avant
+  et après : rien de ce qui était au joueur n'a disparu ; si le déplacement échoue, rien n'est
+  effacé. Les anciens comptes des liaisons passées ne sont pas touchés.
 - **Attend :** rien
 - **Écarts couverts :** serveur n° 21
 

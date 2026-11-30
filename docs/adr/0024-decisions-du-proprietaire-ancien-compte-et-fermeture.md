@@ -15,22 +15,33 @@ entre guillemets n'est pas de lui.
 1. **L'ancien compte de visiteur après une liaison à un e-mail.** Explication donnée : « Un
    joueur commence sans donner d'e-mail : le jeu lui crée un compte de visiteur. Plus tard il
    donne son e-mail, et sa partie passe sur son vrai compte. L'ancien compte de visiteur reste
-   alors dans la base, vide, sauf les trophées du Muséum gagnés lors des saisons passées. Je
-   propose de faire suivre ces trophées sur le vrai compte, puis d'effacer l'ancien compte
-   vide. Le joueur ne perd rien. C'est un effacement, donc il me faut votre accord. »
+   alors dans la base, vide, sauf les trophées du Muséum gagnés lors des saisons passées. »
+   Puis : « Je propose de faire suivre ces trophées sur le vrai compte, puis d'effacer l'ancien
+   compte vide. Le joueur ne perd rien. C'est un effacement, donc il me faut votre accord. »
    Question : « Après liaison à un e-mail, j'efface l'ancien compte vide, une fois ses trophées
    déplacés ? » Réponse : « Oui, efface-le ».
-   - Ce que cela autorise : quand un joueur lie sa partie à un e-mail, ses planches du Muséum
-     suivent sa partie sur son compte, puis l'ancien compte de visiteur, devenu vide, est
-     effacé. Dans cet ordre, et d'un seul coup : si l'opération échoue en route, rien n'est
-     effacé.
-   - Ce que cela n'autorise pas : effacer un compte qui garde une partie ou une planche ;
-     effacer un autre compte que l'ancien compte de visiteur du transfert en cours.
-   - Lecture retenue pour les anciens comptes déjà laissés par des liaisons passées : la
-     réponse ne les vise pas. Ceux qui n'ont ni partie ni planche relèvent déjà de la purge
-     à 30 jours (ADR 0020) ; un ancien compte qui garderait une planche n'est pas touché.
-   - Tâches du plan : R-106 (tout ce qui est au joueur suit, puis l'ancien compte est effacé)
-     et R-22.
+   - **L'explication donnée était incomplète.** L'ancien compte n'est pas « vide, sauf les
+     trophées ». Aujourd'hui, `transferer` ne déplace que la partie (`etats_joueur`), ses
+     ordres (`ordres`) et sa place (`places`). L'ancien compte garde aussi ses planches
+     (`planches`), les copies de sa partie (`sauvegardes`), ses présences (`presences`,
+     `arrivees`), ses avis (`avis`), sa vitrine (`vitrines`), ses combats (`attaques`,
+     `renforts`, `espionnages`), ses votes (`votes_chef`), ses messages d'alliance et ses
+     signalements (`messages_alliance`, `signalements_messages`) et ses jetons de débit
+     (`debits`). Effacer le compte ferait disparaître presque tout cela d'un coup.
+   - Ce que l'accord autorise donc, et seulement cela : effacer l'ancien compte de visiteur
+     quand il est **réellement vide**, c'est-à-dire quand tout ce qui est au joueur a suivi sa
+     partie sur son compte. Le propriétaire a dit oui à l'effacement d'un compte « vide », et
+     on lui a écrit : « Le joueur ne perd rien. »
+   - Ce que cela n'autorise pas : effacer un compte auquel une ligne de la base est encore
+     rattachée, quelle qu'elle soit (partie, planche, copie de la partie, message, combat,
+     vote, avis…) ; effacer un autre compte que l'ancien compte de visiteur du transfert en
+     cours.
+   - Les anciens comptes déjà laissés par des liaisons passées ne sont visés par aucun accord.
+     L'ADR 0020 vise « les comptes de visiteurs qui n'ont jamais joué (aucune partie
+     enregistrée) » : ceux-là ont joué, leur partie a seulement changé de compte. Ils ne sont
+     pas touchés. Les effacer demanderait une nouvelle question au propriétaire.
+   - Tâches du plan : R-106 (tout ce qui est au joueur suit ; l'ancien compte n'est effacé que
+     s'il ne lui reste rien) et R-22 (qui ne purge pas ces anciens comptes).
 2. **Le moment de la fermeture.** Question, la première des cinq précisions demandées pour
    R-139 : « Le jour 28 commence-t-il à minuit, juste après la fin du jour 27 ? » Réponse :
    « après le jour 27 ».
@@ -69,15 +80,18 @@ entre guillemets n'est pas de lui.
 ## Ce qui reste à préciser pour R-139
 
 Les cinq précisions ont une réponse. La spécification de R-139 peut être écrite, puis soumise
-au propriétaire. Elle devra lui faire préciser ce que ces réponses ne disent pas : ce qui se
-passe quand la semaine d'ouverture est finie ; le jour où commence une saison ; le passage
-d'un joueur d'une saison à la suivante ; quels choix le podium montre.
+au propriétaire. Elle devra lui faire confirmer les lectures retenues ci-dessus (la fermeture
+au minuit qui clôt le jour 27 ; les choix montrés par le podium) et le rythme d'une saison
+par mois, et lui faire préciser ce que ces réponses ne disent pas : ce qui se passe quand la
+semaine d'ouverture est finie ; le jour où commence une saison ; le passage d'un joueur d'une
+saison à la suivante.
 
 ## Ce qu'on risque
 
-- L'effacement de l'ancien compte ne se rattrape pas. Il ne doit partir qu'après le
-  déplacement de tout ce qui est au joueur, vérifié par un test de la base qui compare avant
-  et après (tâche R-106).
+- L'effacement de l'ancien compte ne se rattrape pas, et il emporte en cascade presque tout
+  ce qui lui est rattaché. Il ne doit partir qu'après le déplacement de tout ce qui est au
+  joueur, et seulement s'il ne reste plus aucune ligne rattachée à l'ancien compte : un test
+  de la base compare table par table, avant et après (tâche R-106).
 - La discussion d'alliance ouverte une semaine après la fermeture est le seul échange entre
   joueurs qui continue : la limite de débit et le signalement des messages doivent rester en
   place pendant cette semaine.
