@@ -419,7 +419,7 @@ begin
   perform public.montrer_vitrine(bob, saison, 5, '{"slot":5,"name":"Bobus"}');
   -- Une nouvelle visite remplace la vitrine, sans la dédoubler.
   perform public.montrer_vitrine(alice, saison, 3, '{"slot":3,"name":"Alicia secunda"}');
-  toutes := public.lire_foule(saison, 1, 500, 5000) -> 'cards';
+  toutes := public.lire_foule_du_monde(saison, 1, 500, 5000) -> 'cards';
   if jsonb_array_length(toutes) <> 2 then
     raise exception 'ECHEC : % vitrines au lieu de 2', jsonb_array_length(toutes);
   end if;
@@ -429,7 +429,7 @@ begin
   if toutes::text like '%00000000-0000-4000-8000%' then
     raise exception 'ECHEC : une vitrine dit à quel compte elle appartient';
   end if;
-  if public.lire_foule(saison + 1000, 1, 500, 5000) -> 'cards' <> '[]'::jsonb then
+  if public.lire_foule_du_monde(saison + 1000, 1, 500, 5000) -> 'cards' <> '[]'::jsonb then
     raise exception 'ECHEC : une autre saison voit ces vitrines';
   end if;
 end;
@@ -446,8 +446,8 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    perform public.lire_foule(1, 1, 500, 5000);
-    raise exception 'ECHEC : un joueur appelle lire_foule';
+    perform public.lire_foule_du_monde(1, 1, 500, 5000);
+    raise exception 'ECHEC : un joueur appelle lire_foule_du_monde';
   exception when insufficient_privilege then null;
   end;
   begin
@@ -462,7 +462,7 @@ set local role anon;
 do $$
 begin
   begin
-    perform public.lire_foule(1, 1, 500, 5000);
+    perform public.lire_foule_du_monde(1, 1, 500, 5000);
     raise exception 'ECHEC : un visiteur lit les vitrines';
   exception when insufficient_privilege then null;
   end;
@@ -483,12 +483,18 @@ begin
   perform public.prendre_gisement(saison, 'd:3:-2:17', 1000000);
   perform public.prendre_gisement(saison, 'd:3:-2:17', 500000);
   perform public.prendre_gisement(saison, 'd:0:0:18', 20);
-  foule := public.lire_foule(saison, 1, 500, 5000);
+  foule := public.lire_foule_du_monde(saison, 1, 500, 5000);
   if (foule -> 'taken' ->> 'd:3:-2:17')::bigint <> 1500000 then
     raise exception 'ECHEC : les prises d''un gisement ne s''additionnent pas : %', foule;
   end if;
   if jsonb_array_length(foule -> 'cards') <> 2 then
     raise exception 'ECHEC : la foule n''a pas les vitrines de la saison : %', foule;
+  end if;
+  -- L'ancienne lecture, celle du serveur d'avant les mondes, répond toujours la même chose.
+  if public.lire_foule(saison) -> 'cards' <> foule -> 'cards'
+    or public.lire_foule(saison) -> 'taken' <> foule -> 'taken' then
+    raise exception 'ECHEC : l''ancienne lecture de la foule ne répond plus pareil : %',
+      public.lire_foule(saison);
   end if;
   begin
     perform public.prendre_gisement(saison, 'pas un gisement', 1);
@@ -535,8 +541,13 @@ begin
     end;
   end loop;
   begin
-    perform public.lire_foule(1, 1, 500, 5000);
+    perform public.lire_foule_du_monde(1, 1, 500, 5000);
     raise exception 'ECHEC : un joueur lit la foule sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.lire_foule(1);
+    raise exception 'ECHEC : un joueur appelle l''ancienne lecture de la foule';
   exception when insufficient_privilege then null;
   end;
   begin
@@ -811,7 +822,7 @@ begin
   if public.declarer_guerre(saison, alice, 'tox', true) then
     raise exception 'ECHEC : une bannière se déclare la guerre à elle-même';
   end if;
-  foule := public.lire_foule(saison, 1, 500, 5000);
+  foule := public.lire_foule_du_monde(saison, 1, 500, 5000);
   if foule -> 'politics' -> 'wars' <> '[["tox","aby"]]'::jsonb
     or (foule -> 'politics' -> 'leaders' ->> 'tox')::integer <> 3
     or (foule -> 'politics' -> 'votes' -> 'tox' ->> '3')::integer <> 2 then
@@ -1118,6 +1129,18 @@ begin
   if (select s.monde_ouvert from public.saisons s where s.id = la_saison) <> 2 then
     raise exception 'ECHEC : la saison ne sait pas qu''un deuxième monde est ouvert';
   end if;
+  -- L'appel du serveur d'avant les mondes (sans joueur ni taille) ne sait pas dans quel monde
+  -- il range le joueur : refusé dès qu'un deuxième monde est ouvert.
+  begin
+    perform public.prendre_place(la_saison);
+    raise exception 'ECHEC : l''ancien appel donne une place alors que deux mondes sont ouverts';
+  exception when object_not_in_prerequisite_state then null;
+  end;
+  begin
+    perform public.prendre_place(la_saison, intrus);
+    raise exception 'ECHEC : une place est prise pour un joueur sans taille de monde';
+  exception when invalid_parameter_value then null;
+  end;
 
   -- Un joueur qui a déjà sa place la retrouve, sans en prendre une autre.
   if public.prendre_place(la_saison, joueurs[7], 500) <> 6
@@ -1140,6 +1163,37 @@ begin
     raise exception 'ECHEC : une place refusée a quand même été prise';
   end if;
 
+  -- Une place déjà tenue (par une partie recopiée, par exemple) est sautée, jamais redonnée :
+  -- une saison à part, des mondes de 3 places. La place 1 du monde 1 est tenue d'avance.
+  declare
+    petite bigint;
+    autres uuid[];
+  begin
+    insert into public.saisons (debut, graine) values ('2000-01-02', 6) returning id into petite;
+    select array_agg(gen_random_uuid()) into autres from generate_series(1, 7);
+    insert into auth.users (id) select unnest(autres);
+    insert into public.places (joueur, saison, monde, place) values (autres[1], petite, 1, 1);
+    if public.prendre_place(petite, autres[2], 3) <> 0
+      or public.prendre_place(petite, autres[3], 3) <> 2
+      or public.monde_de(petite, autres[3]) <> 1 then
+      raise exception 'ECHEC : une place tenue d''avance n''est pas sautée';
+    end if;
+    -- Le monde 1 est plein (0, 1 et 2 tenues) : le suivant va au monde 2.
+    if public.prendre_place(petite, autres[4], 3) <> 0 or public.monde_de(petite, autres[4]) <> 2 then
+      raise exception 'ECHEC : un monde plein par des places tenues n''ouvre pas le suivant';
+    end if;
+    -- Toutes les places restantes du monde 2 sont tenues : le monde 3 s'ouvre.
+    insert into public.places (joueur, saison, monde, place) values
+      (autres[5], petite, 2, 1),
+      (autres[6], petite, 2, 2);
+    if public.prendre_place(petite, autres[7], 3) <> 0 or public.monde_de(petite, autres[7]) <> 3 then
+      raise exception 'ECHEC : un monde dont les places restantes sont tenues n''ouvre pas le suivant';
+    end if;
+    if (select count(*) from public.places p where p.saison = petite) <> 7 then
+      raise exception 'ECHEC : des places en trop ou en moins dans la petite saison';
+    end if;
+  end;
+
   -- Les vitrines : les trois premiers du monde 1 et le joueur du monde 2 sous « tox ».
   for i in 1..501 loop
     perform public.montrer_vitrine(joueurs[i], la_saison,
@@ -1151,7 +1205,7 @@ begin
   insert into public.vitrines (saison, monde, place, joueur, carte)
   select la_saison, 1, 499 + g, intrus, '{"name":"De trop"}' from generate_series(1, 100) g;
 
-  foule := public.lire_foule(la_saison, 1, 500, 5000);
+  foule := public.lire_foule_du_monde(la_saison, 1, 500, 5000);
   if jsonb_array_length(foule -> 'cards') <> 500 then
     raise exception 'ECHEC : la foule n''est pas bornée à la taille du monde : % vitrines',
       jsonb_array_length(foule -> 'cards');
@@ -1159,12 +1213,18 @@ begin
   if (foule -> 'cards')::text like '%Monde deux%' or (foule -> 'cards')::text like '%De trop%' then
     raise exception 'ECHEC : la foule du monde 1 montre une vitrine qui n''y est pas';
   end if;
-  foule := public.lire_foule(la_saison, 2, 500, 5000);
+  foule := public.lire_foule_du_monde(la_saison, 2, 500, 5000);
   if jsonb_array_length(foule -> 'cards') <> 1 or foule -> 'cards' -> 0 ->> 'name' <> 'Monde deux' then
     raise exception 'ECHEC : la foule du monde 2 est fausse : %', foule -> 'cards';
   end if;
-  if jsonb_array_length(public.lire_foule(la_saison, 1, null, null) -> 'cards') <> 0 then
+  if jsonb_array_length(public.lire_foule_du_monde(la_saison, 1, null, null) -> 'cards') <> 0 then
     raise exception 'ECHEC : sans borne, la foule n''est pas vide';
+  end if;
+  -- L'ancienne lecture, gardée pour le serveur d'avant les mondes, lit tous les mondes de la
+  -- saison (jusqu'à son retrait) : elle ne casse pas avec la nouvelle clé des vitrines.
+  if jsonb_array_length(public.lire_foule(la_saison) -> 'cards') <> 601 then
+    raise exception 'ECHEC : l''ancienne lecture de la foule ne lit plus les vitrines : %',
+      jsonb_array_length(public.lire_foule(la_saison) -> 'cards');
   end if;
 
   -- Les gisements : chaque monde a les siens ; la liste des prises est bornée.
@@ -1172,11 +1232,11 @@ begin
   perform public.prendre_gisement(la_saison, 'd:1:1:2', 5, joueurs[1]);
   perform public.prendre_gisement(la_saison, 'd:1:1:3', 5, joueurs[1]);
   perform public.prendre_gisement(la_saison, 'd:1:1:1', 7, joueurs[501]);
-  if (public.lire_foule(la_saison, 1, 500, 5000) -> 'taken' ->> 'd:1:1:1')::bigint <> 5
-    or (public.lire_foule(la_saison, 2, 500, 5000) -> 'taken' ->> 'd:1:1:1')::bigint <> 7 then
+  if (public.lire_foule_du_monde(la_saison, 1, 500, 5000) -> 'taken' ->> 'd:1:1:1')::bigint <> 5
+    or (public.lire_foule_du_monde(la_saison, 2, 500, 5000) -> 'taken' ->> 'd:1:1:1')::bigint <> 7 then
     raise exception 'ECHEC : un gisement est partagé entre deux mondes';
   end if;
-  if (select count(*) from jsonb_object_keys(public.lire_foule(la_saison, 1, 500, 2) -> 'taken')) <> 2 then
+  if (select count(*) from jsonb_object_keys(public.lire_foule_du_monde(la_saison, 1, 500, 2) -> 'taken')) <> 2 then
     raise exception 'ECHEC : la liste des prises n''est pas bornée';
   end if;
 
@@ -1232,14 +1292,14 @@ begin
     raise exception 'ECHEC : un vote dans son propre monde est refusé';
   end if;
   if public.chef_de(la_saison, 1, 'tox') <> 0 or public.chef_de(la_saison, 2, 'tox') <> 0
-    or (public.lire_foule(la_saison, 1, 500, 5000) -> 'politics' -> 'votes' -> 'tox' ->> '0')::integer <> 1 then
+    or (public.lire_foule_du_monde(la_saison, 1, 500, 5000) -> 'politics' -> 'votes' -> 'tox' ->> '0')::integer <> 1 then
     raise exception 'ECHEC : les voix de deux mondes se mélangent';
   end if;
   if not public.declarer_guerre(la_saison, joueurs[501], 'aby', true) then
     raise exception 'ECHEC : le chef du monde 2 ne peut pas déclarer la guerre';
   end if;
-  if public.lire_foule(la_saison, 1, 500, 5000) -> 'politics' -> 'wars' <> '[]'::jsonb
-    or public.lire_foule(la_saison, 2, 500, 5000) -> 'politics' -> 'wars' <> '[["tox","aby"]]'::jsonb then
+  if public.lire_foule_du_monde(la_saison, 1, 500, 5000) -> 'politics' -> 'wars' <> '[]'::jsonb
+    or public.lire_foule_du_monde(la_saison, 2, 500, 5000) -> 'politics' -> 'wars' <> '[["tox","aby"]]'::jsonb then
     raise exception 'ECHEC : une guerre déclarée dans un monde se voit dans l''autre';
   end if;
 
@@ -1308,6 +1368,158 @@ begin
   end;
 end;
 $$;
+
+-- 8 ter. Les plans d'exécution (règle B-12) : chaque requête nouvelle entre joueurs, sur une
+-- table qui grossit, passe par son index. Les tables sont remplies (quatre mondes, des centaines
+-- à des milliers de lignes), analysées, puis le parcours séquentiel est découragé : si une
+-- requête parcourt quand même toute la table, c'est qu'aucun index ne peut la servir. Le plan
+-- est dans le message d'échec, lisible dans l'annotation de la CI. Les requêtes sont celles des
+-- fonctions de la migration 20261130000005, recopiées avec des valeurs à la place des
+-- paramètres (le plan d'une fonction ne se lit pas de l'extérieur).
+reset role;
+
+create function pg_temp.plan_par_index (p_requete text, p_table text, p_index text)
+returns void
+language plpgsql
+as $$
+declare
+  v_ligne text;
+  v_plan text := '';
+begin
+  for v_ligne in execute 'explain (costs off) ' || p_requete loop
+    v_plan := v_plan || v_ligne || chr(10);
+  end loop;
+  if v_plan ~ ('Seq Scan on ' || p_table || '\M') or v_plan !~ ('\m(' || p_index || ')\M') then
+    raise exception 'ECHEC : % devrait passer par % (B-12). Plan : %', p_table, p_index, v_plan;
+  end if;
+end;
+$$;
+
+do $$
+declare
+  la_saison bigint;
+  gens uuid[];
+begin
+  insert into public.saisons (debut, graine) values ('2001-01-01', 7) returning id into la_saison;
+  select array_agg(gen_random_uuid()) into gens from generate_series(1, 400);
+  insert into auth.users (id) select unnest(gens);
+
+  insert into public.places (joueur, saison, monde, place)
+  select gens[i], la_saison, i % 4 + 1, (i - 1) / 4 from generate_series(1, 400) i;
+  insert into public.vitrines (saison, monde, place, joueur, carte)
+  select la_saison, m, p, gens[p + 1], jsonb_build_object('name', 'Plan', 'banner', 'b' || (p % 6))
+  from generate_series(1, 4) m, generate_series(0, 399) p;
+  insert into public.prises (saison, monde, gisement, quantite)
+  select la_saison, m, 'd:1:1:' || g, g from generate_series(1, 4) m, generate_series(1, 300) g;
+  insert into public.guerres (saison, monde, banniere, ennemie)
+  select la_saison, m, 'b' || a, 'b' || b
+  from generate_series(1, 4) m, generate_series(0, 5) a, generate_series(0, 5) b
+  where a <> b;
+  insert into public.votes_chef (saison, monde, votant, candidat)
+  select la_saison, i % 4 + 1, gens[i], i % 100 from generate_series(1, 400) i;
+  insert into public.attaques (saison, monde, attaquant, defenseur, place_attaquant,
+    place_defenseur, nom_attaquant, nom_defenseur, banniere_attaquant, troupes, depart, arrivee,
+    combat, etat)
+  select la_saison, i % 4 + 1, gens[i % 400 + 1], gens[(i + 1) % 400 + 1], 0, 1, 'A', 'B',
+    'b' || (i % 6), '{}', i, i + 1, i + 2, case when i % 3 = 0 then 'en_route' else 'resolue' end
+  from generate_series(1, 2000) i;
+  insert into public.espionnages (saison, monde, espion, cible, place_espion, place_cible,
+    nom_espion, nom_cible, banniere_espion, reussi, moment)
+  select la_saison, i % 4 + 1, gens[i % 400 + 1], gens[(i + 1) % 400 + 1], 0, 1, 'A', 'B',
+    'b' || (i % 6), true, i
+  from generate_series(1, 2000) i;
+  insert into public.messages_alliance (saison, monde, banniere, auteur, place, nom, texte)
+  select la_saison, i % 4 + 1, 'b' || (i % 50), gens[i % 400 + 1], 0, 'N', 'Bonjour'
+  from generate_series(1, 2000) i;
+end;
+$$;
+
+analyze public.places, public.vitrines, public.prises, public.guerres, public.votes_chef,
+  public.attaques, public.espionnages, public.messages_alliance;
+set local enable_seqscan = off;
+
+do $$
+declare
+  s bigint;
+  j uuid;
+begin
+  select id into strict s from public.saisons where debut = '2001-01-01';
+  select p.joueur into strict j from public.places p where p.saison = s and p.monde = 2 and p.place = 7;
+
+  -- monde_de, et prendre_place pour un joueur qui a déjà sa place : la clé de places (joueur).
+  perform pg_temp.plan_par_index(format(
+    'select p.monde from public.places p where p.joueur = %L and p.saison = %s', j, s),
+    'places', 'places_pkey');
+  -- prendre_place : une place déjà tenue ? La contrainte unique (saison, monde, place).
+  perform pg_temp.plan_par_index(format(
+    'select 1 from public.places p where p.saison = %s and p.monde = 2 and p.place = 7', s),
+    'places', 'places_saison_monde_place_key');
+  -- lire_foule_du_monde, les vitrines d'un monde dans l'ordre des places : la clé des vitrines
+  -- (saison, monde, place) sert aussi le tri.
+  perform pg_temp.plan_par_index(format(
+    'select v.carte, v.place from public.vitrines v where v.saison = %s and v.monde = 2 '
+    'order by v.place limit 500', s),
+    'vitrines', 'vitrines_pkey');
+  -- lire_foule_du_monde, les prises d'un monde : la clé des prises (saison, monde, gisement).
+  perform pg_temp.plan_par_index(format(
+    'select p.gisement, p.quantite from public.prises p where p.saison = %s and p.monde = 2 '
+    'and p.mis_a_jour > now() - interval ''3 days'' order by p.mis_a_jour desc, p.gisement '
+    'limit 5000', s),
+    'prises', 'prises_pkey');
+  -- lire_foule_du_monde, les guerres d'un monde : la clé des guerres.
+  perform pg_temp.plan_par_index(format(
+    'select g.banniere, g.ennemie from public.guerres g where g.saison = %s and g.monde = 2', s),
+    'guerres', 'guerres_pkey');
+  -- voix_du_monde : les votes d'un monde, puis les deux vitrines de chaque vote.
+  perform pg_temp.plan_par_index(format(
+    'select vc.carte ->> ''banner'', v.candidat, count(*) from public.votes_chef v '
+    'join public.vitrines vv on vv.saison = v.saison and vv.monde = v.monde and vv.joueur = v.votant '
+    'join public.vitrines vc on vc.saison = v.saison and vc.monde = v.monde and vc.place = v.candidat '
+    'where v.saison = %s and v.monde = 2 group by 1, 2', s),
+    'votes_chef', 'votes_par_monde|votes_chef_pkey');
+  perform pg_temp.plan_par_index(format(
+    'select vc.carte ->> ''banner'', v.candidat, count(*) from public.votes_chef v '
+    'join public.vitrines vv on vv.saison = v.saison and vv.monde = v.monde and vv.joueur = v.votant '
+    'join public.vitrines vc on vc.saison = v.saison and vc.monde = v.monde and vc.place = v.candidat '
+    'where v.saison = %s and v.monde = 2 group by 1, 2', s),
+    'vitrines', 'vitrines_pkey|vitrines_par_joueur');
+  -- place_de, et la cible de noter_attaque et de voter_chef : la clé des vitrines.
+  perform pg_temp.plan_par_index(format(
+    'select v.joueur from public.vitrines v where v.saison = %s and v.monde = 2 and v.place = 7', s),
+    'vitrines', 'vitrines_pkey');
+  -- vitrine_de : la vitrine d'un joueur, par son compte ou par la clé du monde.
+  perform pg_temp.plan_par_index(format(
+    'select v.carte from public.vitrines v where v.saison = %s and v.joueur = %L and v.monde = 2 '
+    'order by v.mis_a_jour desc, v.place limit 1', s, j),
+    'vitrines', 'vitrines_par_joueur|vitrines_pkey');
+  -- attaques_dues : les attaques en route d'un monde arrivées à l'heure, par l'index partiel
+  -- des attaques en route ou par celui du monde.
+  perform pg_temp.plan_par_index(format(
+    'select a.id from public.attaques a where a.saison = %s and a.monde = 2 '
+    'and a.etat = ''en_route'' and a.combat <= 1500 '
+    'order by (a.attaquant = %L or a.defenseur = %L) desc, a.combat limit 3', s, j, j),
+    'attaques', 'attaques_dues|attaques_par_monde');
+  -- lire_fils : les attaques et les espionnages récents d'un monde, par les index du monde.
+  perform pg_temp.plan_par_index(format(
+    'select a.id from public.attaques a where a.saison = %s and a.monde = 2 and a.depart > 1000 '
+    'and (a.attaquant = %L or a.defenseur = %L or a.banniere_attaquant = ''b1'' '
+    'or a.banniere_defenseur = ''b1'') order by a.depart desc limit 40', s, j, j),
+    'attaques', 'attaques_par_monde');
+  perform pg_temp.plan_par_index(format(
+    'select e.id from public.espionnages e where e.saison = %s and e.monde = 2 and e.moment > 1000 '
+    'and (e.espion = %L or e.cible = %L or e.banniere_espion = ''b1'' '
+    'or e.banniere_cible = ''b1'') order by e.moment desc limit 40', s, j, j),
+    'espionnages', 'espionnages_par_monde');
+  -- lire_messages : la discussion d'un banc dans un monde.
+  perform pg_temp.plan_par_index(format(
+    'select m.id from public.messages_alliance m where m.saison = %s and m.monde = 2 '
+    'and m.banniere = ''b1'' and not m.masque and m.cree_le > now() - make_interval(days => 7) '
+    'order by m.id desc limit 60', s),
+    'messages_alliance', 'messages_par_monde');
+end;
+$$;
+
+set local enable_seqscan = on;
 
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
