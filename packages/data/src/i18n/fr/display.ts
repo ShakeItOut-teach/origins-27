@@ -7,6 +7,6 @@ export const frDisplay = {
   "action.reload": "Recharger",
   "crash.title": "L’affichage s’est interrompu",
   "crash.text": "Votre partie est gardée. Rechargez la page pour la retrouver.",
-  "plate.still.cell": "Fig. 1. — Votre cellule, en planche fixe : elle ne peut pas s’animer ici.",
-  "plate.still.map": "Planche fixe : la carte ne peut pas s’animer ici.",
+  "plate.still.cell": "Fig. 1. — Votre cellule, en planche fixe : elle ne peut pas s’animer ici.",
+  "plate.still.map": "Planche fixe : la carte ne peut pas s’animer ici.",
 } as const;
