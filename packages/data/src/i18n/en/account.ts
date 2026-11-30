@@ -24,6 +24,9 @@ export const enAccount = {
     "Without a linked email, the previous game will be lost for good. With one, it will only come back here through its link.",
   "session.lost.yes": "Yes, start",
   "session.lost.no": "No, go back",
+  "link.linked.title": "Your email is linked",
+  "link.linked.text":
+    "Your game is linked to this email. To find it elsewhere, ask for the link on the other device.",
   "link.notHere.title": "This link was not requested here",
   "link.notHere.text": "A link only opens on the device and in the browser that asked for it.",
   "link.expired.title": "This link has expired",

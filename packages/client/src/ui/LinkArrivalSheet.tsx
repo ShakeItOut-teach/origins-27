@@ -17,15 +17,16 @@ interface Props {
 type Shown = Exclude<LinkArrival, "none" | "opened">;
 
 const TEXTS: Readonly<Record<Shown, { readonly title: TextKey; readonly text: TextKey }>> = {
+  linked: { title: "link.linked.title", text: "link.linked.text" },
   notHere: { title: "link.notHere.title", text: "link.notHere.text" },
   expired: { title: "link.expired.title", text: "link.expired.text" },
   failed: { title: "link.failed.title", text: "link.failed.text" },
 };
 
 /**
- * Le lien reçu par e-mail n'a pas ouvert la partie ici : il a été demandé sur un autre
- * appareil ou un autre navigateur, il a expiré, ou le serveur n'a pas répondu. La fiche le
- * dit, rassure (la partie n'a pas bougé) et dit quoi faire.
+ * Le lien reçu par e-mail n'a pas ouvert de session ici : il a seulement lié l'e-mail à la
+ * partie de cet appareil, il a été demandé sur un autre appareil ou un autre navigateur, il
+ * a expiré, ou le serveur n'a pas répondu. La fiche le dit, et dit quoi faire.
  */
 export function LinkArrivalSheet({ link, lang, onRetry }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
@@ -65,7 +66,9 @@ export function LinkArrivalSheet({ link, lang, onRetry }: Props) {
           <p className="sheet-role" data-testid={`link-arrival-${arrival}`}>
             {t(texts.text)}
           </p>
-          {arrival !== "failed" && <p className="sheet-role">{t("link.again")}</p>}
+          {(arrival === "notHere" || arrival === "expired") && (
+            <p className="sheet-role">{t("link.again")}</p>
+          )}
           <div className="account-form">
             {arrival === "failed" && (
               <button type="button" className="button" onClick={onRetry}>

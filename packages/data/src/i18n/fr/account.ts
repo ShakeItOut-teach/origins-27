@@ -23,6 +23,9 @@ export const frAccount = {
     "Sans e-mail lié, la partie d’avant sera perdue pour de bon. Avec un e-mail, elle ne reviendra ici que par son lien.",
   "session.lost.yes": "Oui, commencer",
   "session.lost.no": "Non, revenir",
+  "link.linked.title": "Votre e-mail est lié",
+  "link.linked.text":
+    "Votre partie est liée à cet e-mail. Pour la retrouver ailleurs, demandez le lien sur l’autre appareil.",
   "link.notHere.title": "Ce lien n’a pas été demandé ici",
   "link.notHere.text":
     "Un lien ne s’ouvre que sur l’appareil et dans le navigateur qui l’ont demandé.",

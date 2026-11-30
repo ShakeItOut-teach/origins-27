@@ -13,10 +13,11 @@ export interface PageAddress {
 }
 
 /**
- * Ce qu'a donné le retour d'un lien : pas de lien, session ouverte, lien qui n'a pas été
- * demandé ici (ou qui ne vaut rien), lien expiré, ou panne pendant l'échange.
+ * Ce qu'a donné le retour d'un lien : pas de lien, session ouverte, e-mail lié à la partie
+ * de cet appareil, lien qui n'a pas été demandé ici (ou qui ne vaut rien), lien expiré, ou
+ * panne pendant l'échange.
  */
-export type LinkArrival = "none" | "opened" | "notHere" | "expired" | "failed";
+export type LinkArrival = "none" | "opened" | "linked" | "notHere" | "expired" | "failed";
 
 export type LinkReturn =
   | { readonly kind: "none" }

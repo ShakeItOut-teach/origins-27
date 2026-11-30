@@ -27,9 +27,24 @@ export interface LinkChallenge {
   readonly code_challenge_method: "s256";
 }
 
+/**
+ * Ce que l'appareil demande : lier son e-mail à la partie en cours, ou retrouver une partie
+ * déjà liée à cette adresse.
+ */
+export interface LinkRequest {
+  readonly purpose: "link" | "recover";
+  readonly email: string;
+}
+
+/**
+ * La demande en cours. L'e-mail n'y est gardé que par son empreinte (`emailHash`) : assez
+ * pour reconnaître, au retour, le compte qui le porte, sans garder l'adresse en clair.
+ */
 interface Pending {
   readonly verifier: string;
   readonly askedAt: number;
+  readonly purpose?: "link" | "recover";
+  readonly emailHash?: string;
 }
 
 /** Le secret gardé sur l'appareil, s'il est lisible et encore valable à cette heure. */
@@ -42,10 +57,13 @@ function loadPending(storage: SessionStorage, now: number): Pending | "stale" | 
     return null;
   }
   if (!isRecord(value)) return null;
-  const { verifier, askedAt } = value;
+  const { verifier, askedAt, purpose, emailHash } = value;
   if (typeof verifier !== "string" || verifier === "" || typeof askedAt !== "number") return null;
   const age = now - askedAt;
-  return age < 0 || age > LINK_LIFETIME_MS ? "stale" : { verifier, askedAt };
+  if (age < 0 || age > LINK_LIFETIME_MS) return "stale";
+  // Une demande rangée par une version d'avant ne dit pas sa nature : elle ne lie rien.
+  if (purpose !== "link" || typeof emailHash !== "string") return { verifier, askedAt };
+  return { verifier, askedAt, purpose, emailHash };
 }
 
 function base64url(bytes: Uint8Array): string {
@@ -61,18 +79,30 @@ export async function challengeOf(verifier: string): Promise<string> {
   return base64url(new Uint8Array(digest));
 }
 
+/** L'empreinte d'une adresse e-mail, sans tenir compte des majuscules ni des espaces. */
+function emailHashOf(email: string): Promise<string> {
+  return challengeOf(email.trim().toLowerCase());
+}
+
 /**
- * Avant de demander un lien : garde le secret sur l'appareil et rend son empreinte. Une
- * demande encore valable garde son secret, pour que le lien d'avant serve encore. Si
- * l'appareil refuse de garder le secret, l'erreur remonte et aucune demande ne part.
+ * Avant de demander un lien : garde le secret sur l'appareil, avec la nature de la demande,
+ * et rend son empreinte. Une demande encore valable garde son secret, pour que le lien
+ * d'avant serve encore. Si l'appareil refuse de garder le secret, l'erreur remonte et aucune
+ * demande ne part.
  */
-export async function askLink(storage: SessionStorage, now: number): Promise<LinkChallenge> {
+export async function askLink(
+  storage: SessionStorage,
+  now: number,
+  request: LinkRequest,
+): Promise<LinkChallenge> {
   const kept = loadPending(storage, now);
   const verifier =
     kept !== null && kept !== "stale"
       ? kept.verifier
       : base64url(crypto.getRandomValues(new Uint8Array(32)));
-  storage.setItem(LINK_KEY, JSON.stringify({ verifier, askedAt: now } satisfies Pending));
+  const emailHash = await emailHashOf(request.email);
+  const pending: Pending = { verifier, askedAt: now, purpose: request.purpose, emailHash };
+  storage.setItem(LINK_KEY, JSON.stringify(pending));
   return { code_challenge: await challengeOf(verifier), code_challenge_method: "s256" };
 }
 
@@ -86,6 +116,24 @@ export interface LinkDeps {
   readonly storage: SessionStorage;
   readonly post: Post;
   readonly now: () => number;
+  /**
+   * L'e-mail confirmé du compte de cet appareil, lu avec la session déjà présente ici, ou
+   * `null`. Jamais une autre session.
+   */
+  readonly ownEmail: () => Promise<string | null>;
+}
+
+/**
+ * Le lien « lier mon e-mail » lie l'adresse dès qu'il est ouvert ; seul l'échange qui suit
+ * expire vite. Si le compte de cet appareil porte maintenant l'e-mail demandé, il est lié.
+ */
+async function linkedAnyway(deps: LinkDeps, pending: Pending): Promise<boolean> {
+  if (pending.purpose !== "link" || pending.emailHash === undefined) return false;
+  // Sans réponse sur le compte, on ne prétend rien : le lien est dit expiré.
+  const own = await deps.ownEmail().catch(() => null);
+  if (own === null || (await emailHashOf(own)) !== pending.emailHash) return false;
+  deps.storage.setItem(LINK_KEY, "");
+  return true;
 }
 
 /** Range la session ouverte ; celle d'avant est gardée pour y amener la partie en cours. */
@@ -113,7 +161,8 @@ export async function openLink(deps: LinkDeps, address: PageAddress): Promise<Li
   const reply = await deps.post(EXCHANGE_PATH, body, null);
   if (reply.status === 429 || reply.status >= 500) throw new Error("échange indisponible");
   const payload: unknown = await reply.json().catch(() => null);
-  if (!reply.ok) return EXPIRED_CODES.has(errorCode(payload)) ? "expired" : "notHere";
+  if (!reply.ok && !EXPIRED_CODES.has(errorCode(payload))) return "notHere";
+  if (!reply.ok) return (await linkedAnyway(deps, pending)) ? "linked" : "expired";
   const session = readSession(payload);
   if (session === null) throw new Error("réponse illisible");
   deps.storage.setItem(LINK_KEY, "");
