@@ -89,6 +89,11 @@ export function questsRenewAt(state: PlayerState): number {
   return state.seasonStart + state.quests.day * DAY_MS;
 }
 
+/** Les cellules d'un événement de naissance : une seule s'il a été écrit avant les lots. */
+function bornIn(event: { readonly count?: number }): number {
+  return event.count ?? 1;
+}
+
 /** De combien un événement fait avancer une quête. */
 function gain(state: PlayerState, id: QuestId, event: GameEvent): number {
   switch (event.type) {
@@ -139,7 +144,7 @@ function gain(state: PlayerState, id: QuestId, event: GameEvent): number {
     case "apexReached":
       return 0;
     case "troopBorn":
-      return id === "trainCells" ? (event.count ?? 1) : 0;
+      return id === "trainCells" ? bornIn(event) : 0;
     case "huntResolved":
       return (id === "strikeWin" || id === "challengeStrikes") && event.won && event.struck ? 1 : 0;
     case "huntReturned": {
