@@ -33,7 +33,7 @@ données n° 1, 2, 3, 4, 7, 27, 32.
 - Tâches : 137 — lot 1 : 12 ; lot 2 : 11 ; lot 3 : 11 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 9 ;
   lot 7 : 29.
 - Les 25 contrôles « à construire » de `docs/regles/dette.json` sont tous rattachés à une
-  tâche (cité dans « Terminé quand »).
+  tâche (cité dans « Terminé quand »). Il en reste 24 depuis R-10, qui a livré celui de B-08.
 
 **Avancement.** Une tâche faite porte « fait le … » dans son titre.
 
@@ -58,6 +58,14 @@ données n° 1, 2, 3, 4, 7, 27, 32.
   été provoquée en ligne : cela coûterait la partie de test. Son auteur dit l'avoir vue sur
   son serveur de développement, captures à l'appui (rapport du 30/11/2026). La dette est à
   37 fichiers.
+- 30/11/2026 : R-10 est en ligne (chaque chemin du serveur prend d'abord un jeton de débit, par
+  compte et par minute, tenu par la base ; contrôle B-08 livré, ADR 0021). Le premier envoi a
+  été arrêté par la CI à l'étape « Essai de la fonction du serveur », que `pnpm check` ne
+  lance pas : rien n'est parti en ligne, l'essai a été réparé, puis tout est parti. Le job
+  « Base de données » a joué la migration et ses tests pour la première fois : vert. Vérifié
+  avec la partie de test, par la session qui tient ce plan : état lu après un renouvellement
+  de session, cinq touchers donnent cinq ordres acceptés, aucun refus, récoltes gardées après
+  rechargement.
 - Les numéros de ligne cités dans ce plan datent de la relecture du 29/11/2026. Après un
   découpage ils ne tombent plus juste : chercher par le nom du type, de la fonction ou de la clé.
 
@@ -215,6 +223,8 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
 - **Terminé quand :** attente croissante avec écart aléatoire (1 s à 60 s), relance au retour
   du réseau ; `getStatus()` abonnable ; écran d'attente puis « hors ligne » + « Réessayer »
   après deux échecs ; badge d'envoi toujours visible ; test avec un `Remote` qui rejette.
+  Suite de R-10 : un refus pour trop de demandes (429) suit la même attente croissante, et la
+  discussion ne dit plus « trop vite » quand c'est une simple lecture qui est limitée.
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 2, 18 ; socle n° 4
 
@@ -280,7 +290,7 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 4, 5
 
-### R-10 — Chaque chemin du serveur a sa limite de débit
+### R-10 — Chaque chemin du serveur a sa limite de débit — fait le 30/11/2026
 
 - **Règles :** B-08
 - **Gravité :** bloquant
@@ -293,6 +303,12 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
 - **Terminé quand :** limites écrites dans `data`, tenues par la base, vérifiées avant tout autre
   travail, réponse `tooMany` ; verrou avant le comptage ; livre le contrôle **B-08 « un test de
   limite de débit par chemin du serveur »**.
+- **Suites, rangées dans d'autres tâches :** une demande sans session valide n'a pas de limite,
+  et les refus pour trop de demandes ne sont pas comptés (R-22) ; aucun essai à deux sessions
+  ne lance deux envois en même temps, et le test du verrou de `ecrire_message` passe même
+  sans l'appel qu'il vise (R-15) ; l'attente du client sur un refus (R-05) ; les étapes de la
+  CI que `pnpm check` ne lance pas (R-122). Les chiffres des limites sont une proposition
+  technique : le propriétaire n'a rien décidé à leur sujet.
 - **Attend :** rien
 - **Écarts couverts :** serveur n° 1, 22
 
@@ -371,7 +387,10 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
   `40P01` n'est pas rattrapé. Aucun test d'ordres simultanés en base, ni de `settle` qui lève.
 - **Terminé quand :** verrous par identifiant croissant ; livre le contrôle **B-29 « verrous
   par identifiant croissant, test à deux sessions »** ; tests deux `enregistrer` simultanés et
-  `war.settle` / `politics.vote` qui lèvent.
+  `war.settle` / `politics.vote` qui lèvent. Suites de R-10 : un essai à deux sessions où deux
+  envois partent en même temps vers `ecrire_message` et `donner_avis` (un seul passe la
+  limite) ; le test du verrou de `ecrire_message` refait avec un joueur qui n'a encore rien
+  écrit.
 - **Attend :** rien
 - **Écarts couverts :** serveur n° 10, 18
 
@@ -466,7 +485,10 @@ note, ou ne garder que le chiffre ? Tant que ce n'est pas tranché, R-23 ne gard
   `/reprendre`, le compte vide reste pour toujours (`fn`:118-137).
 - **Terminé quand :** limite par adresse ; purge, après 30 jours, des comptes de visiteurs qui
   n'ont ni partie ni planche du Muséum (ADR 0020) ; tests SQL. L'ancien compte laissé par
-  `/reprendre` n'est pas touché tant que le propriétaire n'a pas tranché.
+  `/reprendre` n'est pas touché tant que le propriétaire n'a pas tranché. Suites de R-10 : une
+  demande sans session valide est limitée elle aussi (aujourd'hui elle coûte un appel au
+  service des comptes, sans limite) ; les refus pour trop de demandes sont comptés par jour
+  et par chemin, sans donnée personnelle (C-17).
 - **Attend :** R-12 ; une décision du propriétaire pour l'ancien compte après `/reprendre`
 - **Écarts couverts :** serveur n° 15
 
@@ -1891,7 +1913,11 @@ number` sur des valeurs de la base (`player.ts:908-909`).
 - **Rôle :** tests-qualite
 - **Fichiers :** `lefthook.yml`, `.github/pull_request_template.md` (ADR : barrière)
 - **Constat :** le crochet ne construit ni le site ni le serveur (`lefthook.yml:14-17`) ; le
-  modèle ne demande ni journal d'équilibrage, ni ADR, ni mesure, ni verdict.
+  modèle ne demande ni journal d'équilibrage, ni ADR, ni mesure, ni verdict. Le 30/11/2026,
+  R-10 a passé `pnpm check`, le verdict et le crochet, puis la CI l'a arrêté à l'étape « Essai
+  de la fonction du serveur » : `pnpm build`, `pnpm poids`, `pnpm server:bundle` et
+  `pnpm server:try` ne tournent qu'en CI. D'ici cette tâche, l'auteur et le gardien les
+  lancent à la main avant le verdict.
 - **Terminé quand :** les deux fichiers à jour, ou ce qui ne tourne qu'en CI écrit.
 - **Attend :** rien
 - **Écarts couverts :** données n° 30, 33
