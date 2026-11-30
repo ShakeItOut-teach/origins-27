@@ -1,6 +1,7 @@
 // Les adaptateurs vers la base : les mêmes appels SQL qu'avant, et ce qui revient de la base
 // vérifié avant d'entrer dans le jeu (règle C-01).
 import { partyOf } from "@o27/core";
+import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { DbFailure, journalOf } from "./db";
 import { createFakeDb } from "./fake-db";
@@ -11,7 +12,7 @@ import type { RaidRecord } from "./war";
 function setup() {
   const db = createFakeDb();
   let forgotten = 0;
-  const repos = createSupabaseRepositories(db, 7, () => {
+  const repos = createSupabaseRepositories(db, 7, "visiteur", () => {
     forgotten += 1;
   });
   return { db, ...repos, forgotten: () => forgotten };
@@ -59,7 +60,7 @@ describe("la file des combats", () => {
     });
     expect(settled).toBe(true);
     expect(t.db.calls.map((call) => call.args)).toEqual([
-      { p_saison: 7, p_place: 2 },
+      { p_saison: 7, p_place: 2, p_joueur: "visiteur" },
       { p_saison: 7, p_attaquant: "a", p_attaque: RAID },
       { p_aidant: "h", p_renfort: escort },
       {
@@ -79,6 +80,8 @@ describe("la file des combats", () => {
     t.db.answer("attaques_dues", () => [{ id: "x", attacker: "a", defender: "b", resolveAt: "5" }]);
     t.db.answer("renforts_de", () => ["h"]);
     expect(await t.war.findAttack("x")).toEqual({ slot: 4, resolveAt: 90 });
+    // L'attaque se cherche dans le monde de celui qui demande.
+    expect(t.db.argsOf("trouver_attaque")).toEqual([{ p_attaque: "x", p_joueur: "visiteur" }]);
     expect(await t.war.dueAttacks(10, "a", 3)).toEqual([
       { id: "x", attacker: "a", defender: "b", resolveAt: 5 },
     ]);
@@ -171,11 +174,17 @@ describe("les parties", () => {
     await expect(t.repo.load("a")).rejects.toThrow("etats_joueur");
   });
 
-  it("une place prise dans la goutte : un nombre", async () => {
+  it("une place prise dans la goutte : un nombre, pour ce joueur, dans un monde de taille data", async () => {
     const t = setup();
     t.db.answer("prendre_place", () => "12");
     expect(await t.repo.nextSlot()).toBe(12);
-    expect(t.db.argsOf("prendre_place")).toEqual([{ p_saison: 7 }]);
+    expect(t.db.argsOf("prendre_place")).toEqual([
+      { p_saison: 7, p_joueur: "visiteur", p_taille: BALANCE.world.organisms },
+    ]);
+    for (const answer of [-1, 1.5, "x", null]) {
+      t.db.answer("prendre_place", () => answer);
+      await expect(t.repo.nextSlot()).rejects.toThrow("prendre_place");
+    }
   });
 });
 

@@ -1,9 +1,10 @@
 /**
- * La saison en cours, lue dans la base, et la foule de la saison gardée une minute en mémoire.
+ * La saison en cours, lue dans la base, et la foule de chaque monde gardée une minute en mémoire.
  */
-import { readCrowd } from "@o27/core";
+import { CROWD_MAX_TAKEN, readCrowd } from "@o27/core";
 import type { Crowd } from "@o27/core";
-import { isRecord } from "./db";
+import { BALANCE } from "@o27/data";
+import { isRecord, unreadable } from "./db";
 import type { DbClient, DbResult } from "./db";
 
 export interface Season {
@@ -56,14 +57,47 @@ export async function currentSeason(db: DbClient, now: number): Promise<SeasonRe
   return { status: "open", season };
 }
 
-/** Une minute : une seule lecture de la foule par minute, quel que soit le nombre de joueurs. */
+/**
+ * Une minute : une seule lecture de la foule d'un monde par minute, quel que soit le nombre de
+ * joueurs de ce monde.
+ */
 const CROWD_MS = 60_000;
+/** Une instance garde la foule de quelques mondes au plus : la mémoire reste bornée (règle B-14). */
+const CROWD_WORLDS = 8;
 
 export interface CrowdCache {
-  /** La foule de la saison : vitrines des humains et prises dans les gisements. */
-  readonly read: (season: number) => Promise<Crowd>;
+  /**
+   * La foule du monde de ce joueur : vitrines des humains et prises dans les gisements. La base
+   * dit le monde ; deux mondes ne se voient jamais.
+   */
+  readonly read: (season: number, playerId: string) => Promise<Crowd>;
   /** Oublie la foule : la prochaine visite la relira (un chef élu, une guerre déclarée). */
   readonly forget: () => void;
+}
+
+interface Kept {
+  readonly at: number;
+  readonly cards: unknown;
+}
+
+/** Le monde d'un joueur dans la saison, tel que la base le dit ; `null` (et le journal) sinon. */
+async function worldOf(
+  db: DbClient,
+  season: number,
+  playerId: string,
+  log: (error: unknown) => void,
+): Promise<number | null> {
+  const { data, error } = await db.rpc("monde_de", { p_saison: season, p_joueur: playerId });
+  if (error !== null) {
+    log(error);
+    return null;
+  }
+  const world = typeof data === "string" ? Number(data) : data;
+  if (typeof world !== "number" || !Number.isSafeInteger(world) || world < 1) {
+    log(unreadable("monde_de"));
+    return null;
+  }
+  return world;
 }
 
 /** Si la lecture échoue, on l'écrit au journal et le jeu continue sans la foule. */
@@ -72,23 +106,40 @@ export function createCrowdCache(
   clock: () => number,
   log: (error: unknown) => void,
 ): CrowdCache {
-  let kept: { readonly season: number; readonly at: number; readonly cards: unknown } | null = null;
+  const kept = new Map<string, Kept>();
+  const keep = (key: string, value: Kept): void => {
+    kept.delete(key);
+    kept.set(key, value);
+    for (const oldest of kept.keys()) {
+      if (kept.size <= CROWD_WORLDS) break;
+      kept.delete(oldest);
+    }
+  };
+  const readWorld = async (season: number, world: number): Promise<Crowd> => {
+    const now = clock();
+    const key = `${String(season)}/${String(world)}`;
+    const known = kept.get(key);
+    if (known !== undefined && now - known.at < CROWD_MS) return readCrowd(known.cards);
+    const { data, error } = await db.rpc("lire_foule", {
+      p_saison: season,
+      p_monde: world,
+      p_taille: BALANCE.world.organisms,
+      p_prises: CROWD_MAX_TAKEN,
+    });
+    if (error !== null) {
+      log(error);
+      return readCrowd([]);
+    }
+    keep(key, { at: now, cards: data });
+    return readCrowd(data);
+  };
   return {
-    async read(season) {
-      const now = clock();
-      if (kept !== null && kept.season === season && now - kept.at < CROWD_MS) {
-        return readCrowd(kept.cards);
-      }
-      const { data, error } = await db.rpc("lire_foule", { p_saison: season });
-      if (error !== null) {
-        log(error);
-        return readCrowd([]);
-      }
-      kept = { season, at: now, cards: data };
-      return readCrowd(data);
+    async read(season, playerId) {
+      const world = await worldOf(db, season, playerId, log);
+      return world === null ? readCrowd([]) : readWorld(season, world);
     },
     forget: () => {
-      kept = null;
+      kept.clear();
     },
   };
 }

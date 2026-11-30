@@ -14,7 +14,8 @@ import type { Crowd, HumanCard, PlayerState, Politics } from "./types";
  */
 const WORLD_PLACES = BALANCE.world.organisms;
 const NAME_MAX = 60;
-const MAX_TAKEN = 5000;
+/** Au plus autant de prises relues ; le serveur n'en demande pas plus à la base. */
+export const CROWD_MAX_TAKEN = 5000;
 const DEPOSIT_ID = /^d:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/;
 
 const NONE: ReadonlyMap<number, HumanCard> = new Map();
@@ -127,7 +128,7 @@ function readTaken(raw: unknown): Readonly<Record<string, number>> | null {
   const taken: Record<string, number> = {};
   let count = 0;
   for (const [id, amount] of Object.entries(raw)) {
-    if (count >= MAX_TAKEN) break;
+    if (count >= CROWD_MAX_TAKEN) break;
     // Un nombre venu de la base peut arriver en texte (bigint).
     const value = typeof amount === "string" ? Number(amount) : amount;
     if (!DEPOSIT_ID.test(id) || !isCount(value)) continue;

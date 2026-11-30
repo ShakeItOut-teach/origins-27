@@ -2,8 +2,8 @@
 // en-têtes, appels à la base (dans l'ordre, avec leurs arguments) et travaux « après la
 // réponse ». Ces tests ont été écrits d'après `supabase/functions/jeu/index.ts` avant que sa
 // logique ne passe ici : ils prouvent que le remaniement n'a rien changé.
-import { DAY_MS } from "@o27/core";
-import { RATE_LIMITS } from "@o27/data";
+import { CROWD_MAX_TAKEN, DAY_MS } from "@o27/core";
+import { BALANCE, RATE_LIMITS } from "@o27/data";
 import type { ServerRoute } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { CHAT_LIMITS } from "./chat";
@@ -36,6 +36,9 @@ const BOB = {
   family: "predation",
 };
 
+/** Un humain du monde 2 : il ne doit jamais apparaître dans la foule du monde 1. */
+const CARL = { ...BOB, slot: 7, name: "Carolus secundus" };
+
 const MESSAGE = {
   id: 1,
   slot: 3,
@@ -56,6 +59,8 @@ function setup() {
   const outcomes = new Map<string, unknown>();
   let slots = 0;
   let season: unknown = SEASON;
+  /** Le monde de chaque joueur, tel que la base le dit ; le monde 1 par défaut. */
+  const worlds = new Map<string, number>();
 
   db.table("saisons", () => ({ data: season, error: null }));
   db.table("etats_joueur", (f) => ({ data: states.get(String(f.joueur)) ?? null, error: null }));
@@ -90,7 +95,12 @@ function setup() {
   ]) {
     db.answer(name, () => null);
   }
-  db.answer("lire_foule", () => ({ cards: [BOB], taken: { "d:1:1:5": "2000" } }));
+  db.answer("monde_de", (a) => worlds.get(String(a.p_joueur)) ?? 1);
+  db.answer("lire_foule", (a) =>
+    a.p_monde === 1
+      ? { cards: [BOB], taken: { "d:1:1:5": "2000" } }
+      : { cards: [CARL], taken: { "d:1:1:5": "7" } },
+  );
   db.answer("attaques_dues", () => []);
   db.answer("renforts_de", () => []);
   db.answer("regler_attaque", () => true);
@@ -133,7 +143,7 @@ function setup() {
   const noSeason = () => {
     season = null;
   };
-  return { db, auth, time, logs, waiting, states, post, send, settle, names, noSeason };
+  return { db, auth, time, logs, waiting, states, worlds, post, send, settle, names, noSeason };
 }
 
 /** Le jeton de débit pris pour ce chemin, avant tout autre travail (règle B-08). */
@@ -207,6 +217,7 @@ describe("/etat", () => {
       "attaques_dues",
       "etats_joueur",
       "prendre_place",
+      "monde_de",
       "lire_foule",
       "enregistrer",
       "montrer_vitrine",
@@ -215,8 +226,15 @@ describe("/etat", () => {
     expect(t.db.argsOf("attaques_dues")).toEqual([
       { p_saison: 1, p_maintenant: NOW, p_joueur: "joueur-1", p_limite: 3 },
     ]);
-    expect(t.db.argsOf("lire_foule")).toEqual([{ p_saison: 1 }]);
-    expect(t.db.argsOf("prendre_place")).toEqual([{ p_saison: 1 }]);
+    // La place est prise pour ce joueur, dans un monde de la taille écrite dans data ; puis la
+    // foule lue est celle de son monde, bornée.
+    expect(t.db.argsOf("prendre_place")).toEqual([
+      { p_saison: 1, p_joueur: "joueur-1", p_taille: BALANCE.world.organisms },
+    ]);
+    expect(t.db.argsOf("monde_de")).toEqual([{ p_saison: 1, p_joueur: "joueur-1" }]);
+    expect(t.db.argsOf("lire_foule")).toEqual([
+      { p_saison: 1, p_monde: 1, p_taille: BALANCE.world.organisms, p_prises: CROWD_MAX_TAKEN },
+    ]);
     const written = t.db.argsOf("enregistrer")[0];
     expect(written).toMatchObject({
       p_joueur: "joueur-1",
@@ -278,6 +296,38 @@ describe("/etat", () => {
     expect(reply.status).toBe(200);
     expect(t.db.argsOf("lire_foule")).toHaveLength(2);
     expect(t.logs).toEqual([failure]);
+  });
+
+  it("deux mondes, deux foules : la mémoire de la foule ne les mélange jamais", async () => {
+    const t = setup();
+    t.worlds.set("compte-3", 2);
+    const first = await t.post("etat");
+    const second = await t.post("etat", null, "COMPTE");
+    const again = await t.post("etat");
+    const names = (reply: { body: unknown }) =>
+      (reply.body as { state: { crowd: { cards: { name: string }[] } } }).state.crowd.cards.map(
+        (card) => card.name,
+      );
+    expect(names(first)).toEqual(["Bobus maximus"]);
+    expect(names(second)).toEqual(["Carolus secundus"]);
+    expect(names(again)).toEqual(["Bobus maximus"]);
+    expect(t.db.argsOf("lire_foule").map((args) => (args as { p_monde: number }).p_monde)).toEqual([
+      1, 2,
+    ]);
+  });
+
+  it("le monde du joueur illisible : on joue sans la foule, la panne au journal", async () => {
+    const t = setup();
+    const failure = { message: "monde" };
+    t.db.fail("monde_de", failure);
+    const reply = await t.post("etat");
+    expect(reply.status).toBe(200);
+    expect(t.db.argsOf("lire_foule")).toEqual([]);
+    expect(t.logs).toEqual([failure]);
+    t.db.answer("monde_de", () => "deux");
+    expect((await t.post("etat")).status).toBe(200);
+    expect(t.db.argsOf("lire_foule")).toEqual([]);
+    expect(t.logs).toHaveLength(2);
   });
 
   it("une panne de la base pendant la partie : 500 { error: server } et une ligne au journal", async () => {
@@ -410,7 +460,7 @@ describe("/ordre", () => {
     });
     expect(reply.status).toBe(200);
     expect(t.db.argsOf("trouver_attaque")).toEqual([
-      { p_attaque: "00000000-0000-4000-8000-0000000000aa" },
+      { p_attaque: "00000000-0000-4000-8000-0000000000aa", p_joueur: "joueur-1" },
     ]);
   });
 

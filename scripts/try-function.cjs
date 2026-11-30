@@ -48,6 +48,8 @@ async function main() {
   const rpc = {
     prendre_jeton: () => !full,
     prendre_place: () => slots++,
+    // Le joueur est dans le monde 2 : la foule lue doit être celle de ce monde-là.
+    monde_de: () => 2,
     enregistrer(a) {
       const current = states.get(a.p_joueur)?.version ?? 0;
       if (current !== a.p_version_attendue) return false;
@@ -256,6 +258,28 @@ async function main() {
       !JSON.stringify(shown.p_carte).includes("joueur-1"),
     shown,
   );
+  const placed = rpcCall("prendre_place");
+  check(
+    "etat : la place est prise pour ce joueur, avec la taille d'un monde",
+    placed?.p_joueur === "joueur-1" &&
+      placed.p_saison === 1 &&
+      Number.isSafeInteger(placed.p_taille) &&
+      placed.p_taille > 0,
+    placed,
+  );
+  const world = rpcCall("monde_de");
+  const crowd = rpcCall("lire_foule");
+  check(
+    "etat : la foule lue est celle du monde du joueur, bornée",
+    world?.p_joueur === "joueur-1" &&
+      world.p_saison === 1 &&
+      crowd?.p_saison === 1 &&
+      crowd.p_monde === 2 &&
+      crowd.p_taille === placed?.p_taille &&
+      Number.isSafeInteger(crowd.p_prises) &&
+      crowd.p_prises > 0,
+    { world, crowd },
+  );
   const reads = calls.filter(([n]) => n === "lire_foule").length;
   const asked = rpcCall("attaques_dues");
   check(
@@ -344,10 +368,11 @@ async function main() {
   });
   await Promise.all(waiting);
   check(
-    "renforts : le serveur cherche l'attaque visée dans la file",
+    "renforts : le serveur cherche l'attaque visée dans la file, dans le monde du joueur",
     help.status === 200 &&
       help.body.outcome?.ok === false &&
-      rpcCall("trouver_attaque")?.p_attaque === "00000000-0000-4000-8000-0000000000aa",
+      rpcCall("trouver_attaque")?.p_attaque === "00000000-0000-4000-8000-0000000000aa" &&
+      rpcCall("trouver_attaque")?.p_joueur === "joueur-1",
     { help: help.body, cherche: rpcCall("trouver_attaque") },
   );
 

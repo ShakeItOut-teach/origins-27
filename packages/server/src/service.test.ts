@@ -310,10 +310,12 @@ describe("océan et alliances", () => {
     const gathered = await handleOrder(deps, ALICE, gatherBody);
     expect(gathered).toMatchObject({ status: "done", outcome: { ok: true } });
     // Ce qui est chargé est noté pour les autres humains, une seule fois.
-    const take = describeTake(gatherBody, gathered);
+    const take = describeTake(ALICE, gatherBody, gathered);
     expect(take?.deposit).toBe(deposit.id);
+    // Qui a pris : la base en tire son monde, et les gisements d'un monde restent les siens.
+    expect(take?.player).toBe(ALICE);
     expect(take?.amount).toBeGreaterThan(0);
-    expect(describeTake(gatherBody, await handleOrder(deps, ALICE, gatherBody))).toBeNull();
+    expect(describeTake(ALICE, gatherBody, await handleOrder(deps, ALICE, gatherBody))).toBeNull();
     const [neighbour] = oceanRivals(given.state);
     if (neighbour === undefined) throw new Error("voisin attendu");
     const spied = await handleOrder(deps, ALICE, {

@@ -37,7 +37,7 @@ function later(deps: PlayDeps, name: string, args: Readonly<Record<string, unkno
   deps.waitUntil(safe);
 }
 
-/** Met à jour la vitrine du joueur, après la réponse. */
+/** Met à jour la vitrine du joueur, après la réponse. La base la range dans le monde du joueur. */
 function showCard(deps: PlayDeps, playerId: string, state: PlayerState): void {
   later(deps, "montrer_vitrine", {
     p_joueur: playerId,
@@ -82,12 +82,13 @@ export async function playOrder(
   const record =
     reply.status === "done" ? describeOrder(playerId, reply.state.now, body, reply) : null;
   if (reply.status === "done") showCard(deps, playerId, reply.state);
-  const take = describeTake(body, reply);
+  const take = describeTake(playerId, body, reply);
   if (take !== null) {
     later(deps, "prendre_gisement", {
       p_saison: deps.seasonId,
       p_gisement: take.deposit,
       p_quantite: take.amount,
+      p_joueur: take.player,
     });
   }
   if (record?.error) later(deps, "noter_refus", { p_jour: record.day, p_code: record.error });

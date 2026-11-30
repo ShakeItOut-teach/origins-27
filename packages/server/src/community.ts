@@ -112,6 +112,8 @@ export function describeOrder(
 
 /** Ce qu'un humain vient de charger dans un gisement partagé. */
 export interface TakeRecord {
+  /** Qui a pris : la base en tire son monde (chaque monde a ses gisements). */
+  readonly player: string;
   readonly deposit: string;
   /** En millionièmes d'unité. */
   readonly amount: number;
@@ -121,13 +123,17 @@ export interface TakeRecord {
  * Une récolte acceptée vide un peu le gisement pour tous les humains : le serveur note ce qui
  * est parti. Rien pour tout autre ordre, ni pour un ordre rejoué (déjà noté la première fois).
  */
-export function describeTake(body: unknown, reply: OrderReply): TakeRecord | null {
+export function describeTake(
+  playerId: string,
+  body: unknown,
+  reply: OrderReply,
+): TakeRecord | null {
   if (reply.status !== "done" || !reply.outcome.ok || reply.replayed === true) return null;
   const parsed = OrderRequestSchema.safeParse(body);
   if (!parsed.success || parsed.data.order.type !== "gather") return null;
   const expedition = reply.state.expedition;
   if (expedition === null || expedition.place !== parsed.data.order.deposit) return null;
-  return { deposit: expedition.place, amount: expedition.loot };
+  return { player: playerId, deposit: expedition.place, amount: expedition.loot };
 }
 
 /** Un avis de joueur, tel qu'il est gardé. */

@@ -90,7 +90,12 @@ async function readFeeds(visit: Visit, season: Season): Promise<GameResponse> {
 async function discuss(visit: Visit, season: Season): Promise<GameResponse> {
   const body = await visit.request.body();
   try {
-    const { chat } = createSupabaseRepositories(visit.deps.db, season.id, visit.crowd.forget);
+    const { chat } = createSupabaseRepositories(
+      visit.deps.db,
+      season.id,
+      visit.playerId,
+      visit.crowd.forget,
+    );
     const reply = await handleChat(chat, visit.playerId, body);
     return json(STATUS[reply.status], reply);
   } catch (error) {
@@ -103,7 +108,12 @@ async function discuss(visit: Visit, season: Season): Promise<GameResponse> {
 function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): Handler {
   return inSeason(async (visit, season) => {
     const { deps } = visit;
-    const repos = createSupabaseRepositories(deps.db, season.id, visit.crowd.forget);
+    const repos = createSupabaseRepositories(
+      deps.db,
+      season.id,
+      visit.playerId,
+      visit.crowd.forget,
+    );
     const game: PlayDeps = {
       ...repos,
       db: deps.db,
@@ -114,7 +124,8 @@ function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): 
       seasonId: season.id,
       seasonStart: season.start,
       worldSeed: season.seed,
-      crowd: () => visit.crowd.read(season.id),
+      // La foule du monde du joueur de la visite, jamais celle d'un autre monde.
+      crowd: () => visit.crowd.read(season.id, visit.playerId),
     };
     try {
       return await run(game, visit);

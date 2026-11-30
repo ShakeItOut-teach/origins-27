@@ -35,6 +35,7 @@ export type {
 } from "./types";
 export { advance } from "./advance";
 export {
+  CROWD_MAX_TAKEN,
   benchOf,
   benchPoints,
   crowdStamp,

@@ -4,6 +4,7 @@
  * ses fonctions SQL. Ce qui revient de la base est vérifié avant d'entrer dans le jeu : une
  * réponse qui n'a pas la forme attendue est une panne (500), jamais une partie faussée.
  */
+import { BALANCE } from "@o27/data";
 import type { ChatMessage, ChatRepository } from "./chat";
 import { CHAT_LIMITS } from "./chat";
 import type { CommunityRepository } from "./community";
@@ -66,11 +67,30 @@ function readAttack(row: unknown): AttackRow {
   };
 }
 
-/** Les parties des joueurs : lire, écrire d'un seul coup avec l'ordre, prendre une place. */
-function playersOf(db: DbClient, season: number): Repository {
+/** Une place rendue par la base : un entier positif ou nul, en nombre ou en texte. */
+function readPlace(value: unknown): number {
+  const place = typeof value === "string" ? Number(value) : value;
+  if (typeof place !== "number" || !Number.isSafeInteger(place) || place < 0) {
+    throw unreadable("prendre_place");
+  }
+  return place;
+}
+
+/**
+ * Les parties des joueurs : lire, écrire d'un seul coup avec l'ordre, prendre une place. La
+ * place est prise pour le joueur de la visite, dans un monde de la taille écrite dans data : la
+ * base n'en donne jamais plus, et un joueur qui a déjà la sienne la retrouve (règle B-14).
+ */
+function playersOf(db: DbClient, season: number, player: string): Repository {
   return {
     async nextSlot() {
-      return Number(await mustCall(db, "prendre_place", { p_saison: season }));
+      return readPlace(
+        await mustCall(db, "prendre_place", {
+          p_saison: season,
+          p_joueur: player,
+          p_taille: BALANCE.world.organisms,
+        }),
+      );
     },
     async load(id) {
       const { data, error } = await db
@@ -109,11 +129,18 @@ function playersOf(db: DbClient, season: number): Repository {
   };
 }
 
-/** La file des combats entre humains (monde partagé, étape 3). */
-function warOf(db: DbClient, season: number): WarRepository {
+/**
+ * La file des combats entre humains (monde partagé, étape 3). Une place et une attaque se
+ * cherchent dans le monde du joueur de la visite : la base ne sort jamais de ce monde.
+ */
+function warOf(db: DbClient, season: number, player: string): WarRepository {
   return {
     async ownerOf(slot) {
-      const owner = await mustCall(db, "place_de", { p_saison: season, p_place: slot });
+      const owner = await mustCall(db, "place_de", {
+        p_saison: season,
+        p_place: slot,
+        p_joueur: player,
+      });
       return typeof owner === "string" ? owner : null;
     },
     async syncRaid(record) {
@@ -127,7 +154,7 @@ function warOf(db: DbClient, season: number): WarRepository {
       await mustCall(db, "noter_renfort", { p_aidant: record.helper, p_renfort: record });
     },
     async findAttack(id) {
-      const found = await mustCall(db, "trouver_attaque", { p_attaque: id });
+      const found = await mustCall(db, "trouver_attaque", { p_attaque: id, p_joueur: player });
       if (found === null) return null;
       if (!isRecord(found)) throw unreadable("trouver_attaque");
       return { slot: Number(found.slot), resolveAt: Number(found.resolveAt) };
@@ -250,15 +277,16 @@ function communityOf(db: DbClient): CommunityRepository {
   };
 }
 
-/** Toutes les interfaces du serveur, branchées sur la base, pour une saison. */
+/** Toutes les interfaces du serveur, branchées sur la base, pour une saison et une visite. */
 export function createSupabaseRepositories(
   db: DbClient,
   season: number,
+  player: string,
   forgetCrowd: () => void,
 ): SupabaseRepositories {
   return {
-    repo: playersOf(db, season),
-    war: warOf(db, season),
+    repo: playersOf(db, season, player),
+    war: warOf(db, season, player),
     politics: politicsOf(db, season, forgetCrowd),
     community: communityOf(db),
     chat: chatOf(db, season),
