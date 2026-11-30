@@ -1,4 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { LiveState } from "../game/liveView";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { StillPlate } from "../ui/StillPlate";
 import { makeDecor } from "./draw";
 import { HOME_FORM, drawOrganism } from "./oceanLife";
 import { PLATE } from "./plate";
@@ -33,9 +37,10 @@ export interface MapScene {
  * Une planche noire gravée (docs/identite/charte.md) : chaque lieu est un médaillon au trait,
  * teinté d'un lavis ; rien ne brille.
  */
-export function MapCanvas({ scene }: { readonly scene: MapScene }) {
+export function MapCanvas({ scene, lang }: { readonly scene: MapScene; readonly lang: Lang }) {
   const host = useRef<HTMLDivElement>(null);
   const sceneRef = useRef(scene);
+  const [look, setLook] = useState<LiveState>("live");
   sceneRef.current = scene;
 
   useEffect(() => {
@@ -49,7 +54,7 @@ export function MapCanvas({ scene }: { readonly scene: MapScene }) {
     // Chaque filament glisse en douceur entre deux mises à jour de l'état.
     let shown: number[] = [];
 
-    return mountPixi(element, (app, graphics) => {
+    return mountPixi(element, setLook, (app, graphics) => {
       const current = sceneRef.current;
       const size = Math.min(app.screen.width, app.screen.height);
       const t = (reducedMotion ? 0.12 : 1) * (performance.now() / 1000);
@@ -162,5 +167,10 @@ export function MapCanvas({ scene }: { readonly scene: MapScene }) {
     });
   }, []);
 
-  return <div ref={host} className="lens-canvas" aria-hidden="true" />;
+  return (
+    <>
+      <div ref={host} className="lens-canvas" aria-hidden="true" hidden={look === "still"} />
+      {look === "still" && <StillPlate caption={translate(lang, "plate.still.map")} />}
+    </>
+  );
 }

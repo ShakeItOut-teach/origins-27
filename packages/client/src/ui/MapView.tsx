@@ -159,7 +159,7 @@ export function MapView(props: Props) {
         aria-label={t("label.map")}
         hidden={hidden || world}
       >
-        <MapCanvas scene={scene} />
+        <MapCanvas scene={scene} lang={lang} />
         <button
           type="button"
           className="organism organism-home"

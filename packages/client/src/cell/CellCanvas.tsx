@@ -1,5 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { LiveState } from "../game/liveView";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { StillPlate } from "../ui/StillPlate";
 import { drawScene, makeDecor } from "./draw";
 import type { Ripple, Scene } from "./draw";
 import { drawPredator } from "./oceanLife";
@@ -13,10 +16,11 @@ interface Props {
 }
 
 /** La lame de microscope : la cellule vivante, qui réagit au toucher. */
-export function CellCanvas({ scene, label, onTap }: Props) {
+export function CellCanvas({ scene, label, onTap, lang }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const sceneRef = useRef(scene);
   const tapRef = useRef(onTap);
+  const [look, setLook] = useState<LiveState>("live");
   sceneRef.current = scene;
   tapRef.current = onTap;
 
@@ -42,7 +46,7 @@ export function CellCanvas({ scene, label, onTap }: Props) {
     };
     element.addEventListener("pointerdown", onPointer);
 
-    const unmount = mountPixi(element, (app, graphics) => {
+    const unmount = mountPixi(element, setLook, (app, graphics) => {
       const now = performance.now();
       const current = sceneRef.current;
       if (current.seed !== decorSeed) {
@@ -91,19 +95,25 @@ export function CellCanvas({ scene, label, onTap }: Props) {
   }, []);
 
   return (
-    <div
-      ref={host}
-      className="lens-canvas"
-      role="button"
-      tabIndex={0}
-      aria-label={label}
-      data-testid="cell"
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onTap();
-        }
-      }}
-    />
+    <>
+      <div
+        ref={host}
+        className="lens-canvas"
+        role="button"
+        tabIndex={0}
+        aria-label={label}
+        data-testid="cell"
+        hidden={look === "still"}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onTap();
+          }
+        }}
+      />
+      {look === "still" && (
+        <StillPlate tap={{ label, onTap }} caption={translate(lang, "plate.still.cell")} />
+      )}
+    </>
   );
 }

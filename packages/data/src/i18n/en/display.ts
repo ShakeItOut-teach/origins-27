@@ -8,4 +8,5 @@ export const enDisplay = {
   "action.retry": "Try again",
   "action.reload": "Reload",
   "plate.still.cell": "Fig. 1. — Your cell, as a still plate: it cannot move here.",
+  "plate.still.map": "Still plate: the map cannot move here.",
 } as const satisfies Record<keyof typeof frDisplay, string>;

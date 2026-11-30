@@ -6,4 +6,5 @@ export const frDisplay = {
   "action.retry": "Réessayer",
   "action.reload": "Recharger",
   "plate.still.cell": "Fig. 1. — Votre cellule, en planche fixe : elle ne peut pas s’animer ici.",
+  "plate.still.map": "Planche fixe : la carte ne peut pas s’animer ici.",
 } as const;

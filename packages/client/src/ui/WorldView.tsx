@@ -289,7 +289,7 @@ export function WorldView(props: Props) {
             setCamera((current) => zoomCamera(current, event.deltaY > 0 ? 1.15 : 1 / 1.15));
           }}
         >
-          <OceanCanvas scene={scene} />
+          <OceanCanvas scene={scene} lang={lang} />
           {borders.map((border) => {
             const spot = labelSpot(camera, border.radius, aspect);
             if (spot.x < 0.12 || spot.x > 0.88 || spot.y < 0.1 || spot.y > 0.9) return null;

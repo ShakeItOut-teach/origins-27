@@ -1,5 +1,9 @@
 import type { PlaceKind, ZoneEventKind } from "@o27/data";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { LiveState } from "../game/liveView";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { StillPlate } from "../ui/StillPlate";
 import type { WorldCamera } from "../game/worldView";
 import { project } from "../game/worldView";
 import {
@@ -93,9 +97,10 @@ function grain(x: number, y: number): number {
  * l'eau noire qui s'éclaircit par paliers vers le rivage, des lignes de niveau au trait, la vie
  * comme on la voit au microscope à fond noir, et la terre ferme en papier, au milieu.
  */
-export function OceanCanvas({ scene }: { readonly scene: OceanScene }) {
+export function OceanCanvas({ scene, lang }: { readonly scene: OceanScene; readonly lang: Lang }) {
   const host = useRef<HTMLDivElement>(null);
   const sceneRef = useRef(scene);
+  const [look, setLook] = useState<LiveState>("live");
   sceneRef.current = scene;
 
   useEffect(() => {
@@ -107,7 +112,7 @@ export function OceanCanvas({ scene }: { readonly scene: OceanScene }) {
     const warm = PLATE.gamboge;
     const dark = PLATE.ground;
 
-    return mountPixi(element, (app, graphics) => {
+    return mountPixi(element, setLook, (app, graphics) => {
       const current = sceneRef.current;
       const wide = app.screen.width;
       const high = app.screen.height;
@@ -340,5 +345,10 @@ export function OceanCanvas({ scene }: { readonly scene: OceanScene }) {
     });
   }, []);
 
-  return <div ref={host} className="lens-canvas" aria-hidden="true" />;
+  return (
+    <>
+      <div ref={host} className="lens-canvas" aria-hidden="true" hidden={look === "still"} />
+      {look === "still" && <StillPlate caption={translate(lang, "plate.still.map")} />}
+    </>
+  );
 }
