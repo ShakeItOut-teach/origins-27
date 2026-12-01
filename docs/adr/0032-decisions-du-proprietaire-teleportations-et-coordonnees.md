@@ -43,6 +43,9 @@ qui sera par la suite notre lieu de commerce ? »
   `packages/data/src/i18n/fr/alliance.ts`). Il n'existe aucun échange entre joueurs.
 - Ouvert : ce qu'il entend par « commerce » (échanges entre joueurs, achats avec les
   ressources du jeu, autre chose), et si cette zone vient avec la fin de saison ou plus tard.
+- Ouvert : dans le jeu, une « zone » est un étage de l'océan (section 4). Une zone « skins »
+  serait-elle un lieu de la carte, comme les zones de l'océan, ou un écran du jeu ? Et que
+  seraient les « skins » ?
 
 ## 2. Deux amis
 
@@ -87,8 +90,9 @@ rappels d'utilisation et ou le trouver avec un lien direct »
 - Décision : il y a deux téléportations différentes. Celle de l'étage n'a aucun lien avec
   l'alliance. Celle de l'alliance mène près du chef.
 - Décision : la téléportation d'alliance reste aussi valable 3 jours.
-- Décision : le joueur reçoit des rappels pour s'en servir, qui disent où la trouver, avec un
-  lien direct.
+- Décision : le joueur reçoit des rappels pour s'en servir, avec un lien direct.
+- Lecture, à confirmer : « et ou le trouver » se lit « et où le trouver » : les rappels disent
+  aussi où trouver la téléportation.
 - Lecture, à confirmer : ces rappels concernent les deux téléportations.
 - Ouvert : où mène la téléportation de l'étage, puisqu'elle ne mène pas près du chef.
 - Ouvert : par où arrivent les rappels (la messagerie du jeu, la notification sur le
@@ -123,18 +127,21 @@ Réponse : « Dès le jour ou elle ouvre il doit y avoir les coordonnées sur la
 Cette liste remplace celle de l'ADR 0031.
 
 1. La zone « skins » : que veut dire « commerce » (échanges entre joueurs, achats avec les
-   ressources du jeu, autre chose) ? Vient-elle avec la fin de saison ou plus tard ?
+   ressources du jeu, autre chose) ? Vient-elle avec la fin de saison ou plus tard ? Une
+   « zone » : un lieu de la carte, comme les zones de l'océan, ou un écran du jeu ? Que
+   seraient les « skins » ?
 2. Les 24 h sans alliance : viennent-elles après avoir quitté son alliance, avant d'en
    rejoindre une autre ? Remplacent-elles le changement d'alliance d'un coup qui existe
    aujourd'hui ?
 3. La téléportation de l'étage : où mène-t-elle ?
-4. Les rappels : valent-ils pour les deux téléportations ? Par où arrivent-ils, et quand ?
+4. Les rappels : valent-ils pour les deux téléportations ? Disent-ils où trouver la
+   téléportation (« et ou le trouver ») ? Par où arrivent-ils, et quand ?
 5. Le chef dans une autre zone :
    - « il » est-il bien le joueur, qui peut se téléporter dès qu'il a remonté jusqu'à la zone
      du chef ?
    - si le joueur ne peut pas encore y remonter, les 3 jours continuent-ils de courir ?
    - que fait-on si le chef vit dans une zone plus profonde ?
-6. Les coordonnées : « dès le jour où elle ouvre », est-ce bien dès l'ouverture de la saison ?
+6. Les coordonnées : « Dès le jour ou elle ouvre », est-ce bien dès l'ouverture de la saison ?
 
 Les changements de chemins d'une saison à l'autre, tirés une fois à l'ouverture, restent à
 confirmer avec le chantier de l'APEX, hors R-139. Les accélérateurs de 10 et 20 minutes dans
@@ -146,7 +153,9 @@ R-139.
 - Deux téléportations nouvelles, chacune valable 3 jours : celle de l'alliance, près du chef,
   et celle de l'étage. Elles demandent des ordres nouveaux du moteur, une date de fin gardée
   dans la partie et des rappels.
-- Quitter son alliance devient une possibilité, suivie de 24 h sans alliance.
+- Quitter son alliance devient une possibilité, suivie de 24 h sans alliance (lecture à
+  confirmer, point 2 de la liste). Le jeu redonne aujourd'hui une alliance chaque fois que le temps avance, à qui n'en a pas (`ensureAlliance`, appelée dans `packages/core/src/advance.ts`) : ce
+  recrutement d'office devra attendre la fin des 24 h.
 - Les coordonnées sur la carte sont une nouveauté de l'interface, à livrer avant la première
   vraie saison.
 - Deux amis sont placés au hasard dans le même monde, un peu éloignés : une règle du serveur,
