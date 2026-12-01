@@ -28,11 +28,15 @@ rss. »
 
 - Décision : on peut se déplacer avant d'avoir une alliance. Le déplacement est lent et coûte
   des ressources.
-- « ça permet d'accéder à des zones plus riches ». Deux lectures sont possibles, à lui faire
-  choisir :
+- « ça permet d'accéder à des zones plus riches ». Deux lectures lui ont été présentées :
   - **lecture a** : se déplacer dans sa zone mène à des endroits plus riches de cette zone. On
     change de zone, vers une zone plus riche, avec « Remonter », comme aujourd'hui ;
   - **lecture b** : le déplacement léger permet aussi de changer de zone.
+- Il a choisi la lecture a. Question citée : « a. On se déplace seulement dans sa zone, vers des
+  endroits plus riches, et on change de zone avec « Remonter », comme aujourd'hui. » Réponse :
+  « oui ».
+- Décision : le déplacement léger reste dans sa zone et mène vers des endroits plus riches de
+  cette zone. On change de zone avec « Remonter », comme aujourd'hui.
 - Fait : les zones les plus hautes sont les plus riches. `richPercent` vaut 100, 140, 190 puis
   250 de la zone la plus profonde à la plus haute, et ces zones ouvrent aux jours 1, 6, 12 et 18
   (`ocean.zones` dans `packages/data/src/balance.ts`). On monte d'une zone avec `migrate`
@@ -50,7 +54,7 @@ Réponse : « pas de limite si ce n'est la zone dans laquelle on se trouve »
 
 - Décision : le déplacement léger n'a pas de limite de distance, sauf qu'il reste dans la zone
   où l'on se trouve.
-- La lecture a ci-dessus s'accorde avec cette réponse. La lecture b la contredirait.
+- La lecture a, qu'il a choisie, s'accorde avec cette réponse.
 
 ## La téléportation près du chef
 
@@ -76,9 +80,7 @@ Cette liste remplace celle de l'ADR 0029.
 
 1. Le 2e et le 3e ont-ils aussi une apparence argent et bronze (ADR 0027, réponse 5) ?
 2. Deux amis sont-ils bien dans le même monde ?
-3. « Des zones plus riches » : la lecture a (on reste dans sa zone, on monte avec « Remonter »)
-   ou la lecture b (le déplacement léger change aussi de zone) ?
-4. La téléportation près du chef :
+3. La téléportation près du chef :
    - combien de fois ?
    - à quel prix ?
    - immédiate ou avec un trajet ?
@@ -95,6 +97,6 @@ R-139.
   près du chef. Chacune demande un ordre nouveau et une position gardée dans la partie. Elles
   seront conçues avant d'être construites, et leurs chiffres viendront de `data`.
 - Le déplacement léger est impossible quand on est attaqué. Pour la téléportation, c'est à
-  confirmer (point 4).
+  confirmer (point 3).
 - La proposition de l'ADR 0029 (le déplacement léger remplace celui d'une fois par saison) est
   écartée par sa réponse « Non ».
