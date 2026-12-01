@@ -2,6 +2,10 @@
 
 Date : 2026-12-01 · État : acceptée (réponses du propriétaire du 01/12/2026)
 
+Mise à jour du 01/12/2026 : le propriétaire a choisi un nom et un code pour chaque joueur
+(ADR 0028). L'ADR 0028 corrige aussi un fait de la réponse 12 (le nom d'espèce), et sa liste
+« Ce qui reste à préciser pour R-139 » remplace celle-ci.
+
 ## Contexte
 
 L'ADR 0026 a gardé les réponses du propriétaire aux 16 questions de la spécification de la fin
