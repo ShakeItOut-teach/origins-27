@@ -37,6 +37,10 @@ rss. »
   « oui ».
 - Décision : le déplacement léger reste dans sa zone et mène vers des endroits plus riches de
   cette zone. On change de zone avec « Remonter », comme aujourd'hui.
+- Fait : aujourd'hui, aucun endroit d'une zone n'est plus riche qu'un autre. La charge d'un
+  gisement dépend seulement de son type et de sa zone (`depositLoad` dans
+  `packages/core/src/ocean.ts`). Ces endroits plus riches sont à concevoir avec le déplacement
+  léger.
 - Fait : les zones les plus hautes sont les plus riches. `richPercent` vaut 100, 140, 190 puis
   250 de la zone la plus profonde à la plus haute, et ces zones ouvrent aux jours 1, 6, 12 et 18
   (`ocean.zones` dans `packages/data/src/balance.ts`). On monte d'une zone avec `migrate`
@@ -80,7 +84,9 @@ Cette liste remplace celle de l'ADR 0029.
 
 1. Le 2e et le 3e ont-ils aussi une apparence argent et bronze (ADR 0027, réponse 5) ?
 2. Deux amis sont-ils bien dans le même monde ?
-3. La téléportation près du chef :
+3. Le déplacement léger : combien de fois ? Lecture de l'ADR 0029, à confirmer : il n'est pas
+   limité à une fois par saison ; sa lenteur et son coût le bornent.
+4. La téléportation près du chef :
    - combien de fois ?
    - à quel prix ?
    - immédiate ou avec un trajet ?
@@ -97,6 +103,6 @@ R-139.
   près du chef. Chacune demande un ordre nouveau et une position gardée dans la partie. Elles
   seront conçues avant d'être construites, et leurs chiffres viendront de `data`.
 - Le déplacement léger est impossible quand on est attaqué. Pour la téléportation, c'est à
-  confirmer (point 3).
-- La proposition de l'ADR 0029 (le déplacement léger remplace celui d'une fois par saison) est
+  confirmer (point 4).
+- La lecture de l'ADR 0029 (le déplacement léger remplace celui d'une fois par saison) est
   écartée par sa réponse « Non ».

@@ -212,7 +212,7 @@ et se connecter avec lui. Les 8 h sont l'heure de Paris, et les APEX du podium s
 leur puissance (ADR 0028). Deux amis restent « assez éloignés » et peuvent ensuite rejoindre
 la même alliance ; il souhaite « la possibilité de léger déplacements, lents mais possibles et couteux » ; la
 notification s'affiche sur le téléphone, et un message arrive dans la messagerie du jeu
-(ADR 0029). Le déplacement léger reste dans sa zone, sans autre limite, coûte des ressources et
+(ADR 0029). Le déplacement léger reste dans sa zone, sans autre limite de distance, coûte des ressources et
 est impossible si on est attaqué ; il est permis avant l'alliance. Une fois l'alliance
 rejointe, on peut aussi « se téléporter près du chef » (ADR 0030).
 
