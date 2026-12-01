@@ -218,7 +218,7 @@ rejointe, on peut aussi « se téléporter près du chef » (ADR 0030). Cette t�
 gratuite, immédiate et impossible si on est attaqué ; on en reçoit une en rejoignant
 l'alliance. Le déplacement léger n'a pas de limite de nombre. Le 2e et le 3e ont une cellule
 argent et bronze. Deux amis sont obligatoirement dans le même monde, placés au hasard
-(ADR 0031).
+(ADR 0031) ; garder « assez éloignés » (ADR 0029) reste à préciser (ADR 0031, point 2).
 
 **Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
 confirmer ou préciser est dans l'ADR 0031 (« Ce qui reste à préciser pour R-139 ») ; elle
@@ -844,7 +844,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   préciser pour R-139 ».
 - **Réponses du propriétaire (ADR 0026 et 0027) :** les 16 questions ont une réponse ; ce qui
   reste à trancher est dans l'ADR 0031, qui remplace les listes des ADR 0025 à 0030.
-  Un nom choisi et un code pour chaque joueur (ADR 0028). Amis éloignés, déplacements légers,
+  Un nom choisi et un code pour chaque joueur (ADR 0028). Amis « assez éloignés », à préciser (ADR 0031, point 2) ; déplacements légers,
   lents et coûteux (ADR 0029). Téléportation près du chef après l'alliance (ADR 0030), gratuite et immédiate (ADR 0031).
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur

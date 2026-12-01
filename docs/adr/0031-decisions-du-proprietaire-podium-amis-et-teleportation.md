@@ -25,8 +25,10 @@ comprendre ses mots : elle reste à lui faire confirmer.
 Réponse : « Oui »
 
 - Décision : en plus de leur médaille, le 2e a une cellule argent et le 3e une cellule bronze.
+- La lecture de l'ADR 0027, réponse 5 (le 2e et le 3e ont une apparence argent et bronze), est
+  donc confirmée.
 - Lecture, à confirmer : elles durent comme celle du 1er, « toute la saison suivante et pour le
-  rester il faudra se reclasser » (ADR 0027, réponse 11).
+  rester il faudra se reclasser top 1 etc. » (ADR 0027, réponse 11).
 
 ## Deux amis
 
@@ -34,6 +36,7 @@ Réponse : « Obligatoirement dans le même monde mais placés aléatoirement. O
 un système de coordonnées pour se repérer dans la map. »
 
 - Décision : deux amis sont obligatoirement dans le même monde.
+- La lecture de l'ADR 0029 (deux amis sont dans le même monde) est donc confirmée.
 - Décision : chacun y est placé au hasard.
 - Ouvert : l'ADR 0029 disait « assez éloignés ». Placés au hasard, deux amis peuvent tomber
   près l'un de l'autre. Faut-il l'empêcher ?
@@ -58,6 +61,8 @@ d'étage on pourrait en fournir un. Attention qu'une fois par étage, redescendr
 ferait rien de plus »
 
 - Décision : on reçoit une téléportation quand on rejoint l'alliance.
+- Cela règle la lecture de l'ADR 0030 : « une fois qu'on rejoint » voulait dire « dès qu'on a
+  rejoint », et le nombre n'était pas dit. On reçoit une téléportation en rejoignant.
 - Ouvert : si l'on quitte son alliance et qu'on en rejoint une autre, reçoit-on une autre
   téléportation ?
 - Piste proposée par le propriétaire (« pourquoi pas … on pourrait ») : monter d'étage donne
@@ -94,8 +99,9 @@ Cette liste remplace celle de l'ADR 0030.
 2. Deux amis placés au hasard peuvent-ils tomber l'un près de l'autre, ou faut-il garder
    « assez éloignés » (ADR 0029) ?
 3. Après avoir quitté une alliance, en rejoindre une autre donne-t-il une autre téléportation ?
-4. La téléportation offerte en montant d'étage : la retient-on ? Si oui, la garde-t-on jusqu'à
-   ce qu'on ait une alliance ?
+4. La téléportation offerte en montant d'étage : la retient-on ? Un étage est-il une zone, et
+   monter d'étage, est-ce « Remonter » ? Si oui, la garde-t-on jusqu'à ce qu'on ait une
+   alliance ?
 5. Si le chef est dans une autre zone, la téléportation fait-elle changer de zone ?
 6. Les coordonnées sur la carte : avec la fin de saison, ou plus tard ?
 
