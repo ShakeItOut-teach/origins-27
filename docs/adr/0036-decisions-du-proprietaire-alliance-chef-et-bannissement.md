@@ -45,7 +45,9 @@ ils monteront de zone ensemble. »
 
 - Décision : l'endroit choisi par le jeu est près de la personne choisie. La lecture de
   l'ADR 0035 est confirmée.
-- Décision : la personne choisie est prévenue.
+- Décision : quelqu'un est « prévenu ».
+- Lecture, à confirmer : c'est la personne choisie, l'ami ou le chef, qui est prévenue de
+  l'arrivée du joueur. Ses mots ne disent pas qui est prévenu.
 - Décision : les deux doivent être dans la même zone.
 - Décision : une fois liés, les deux montent de zone ensemble.
 - Ouvert : « ils monteront de zone ensemble ». Quand l'un monte, l'autre monte-t-il aussi,
@@ -63,9 +65,9 @@ Question : « b : tous les membres d'une alliance vivent dans la même zon » R�
 un peu ça l'idée oui, ça aidera pour les évènements d'alliance et les attaques et défenses
 entre membres »
 
-- Décision : comme les amis, les membres d'une alliance sont regroupés. Quand on remonte dans
-  l'océan ou qu'on va sur la terre ferme, l'alliance a un endroit attitré, réservé à elle.
-- Décision : le but est que tous les membres puissent, à terme, y monter. Ce regroupement
+- Décision : comme pour les amis, quand on remonte dans l'océan ou qu'on va sur la terre
+  ferme, on a « un groupement attitré dans le jeu réservé à l'alliance ».
+- Décision : c'est « pour que tous les membres à terme puissent monter ». Ce regroupement
   aidera pour les événements d'alliance, et pour les attaques et les défenses entre membres.
 - Lecture, à confirmer : c'est la lecture b de l'ADR 0035, avec sa nuance (« un peu ça ») :
   l'alliance n'oblige pas tous ses membres à vivre dans la même zone tout de suite. Elle a,
@@ -102,7 +104,7 @@ cas échéant. »
 
 Question : « que perd un compte banni ? » Réponse : « Il se retrouve téléporté à la première
 zone et des monstre leviathans de la dernière zone l'attaque en boucle jusqu'à ce qu'il n'ai
-plus une troupe. Si récidive alors tous les comptes sont delete du server. »
+plus une troupe. » / « Si récidive alors tous les comptes sont delete du server. »
 
 - Décision : un compte banni est envoyé dans la première zone. Des léviathans de la dernière
   zone l'attaquent en boucle, jusqu'à ce qu'il n'ait plus une seule troupe.
@@ -133,11 +135,13 @@ jeu) »
   ressources pour que l'alliance progresse dans ses recherches.
 - Décision : il faut un arbre d'alliance. Une recherche peut, par exemple, donner plus de
   membres.
-- Lecture, à confirmer : « comme dans ROC (le jeu) » donne l'idée d'un arbre. On fera notre
-  propre arbre, sans copier celui d'un autre jeu.
+- Proposition, pas de lui : prendre de « comme dans ROC (le jeu) » l'idée d'un arbre, et
+  faire notre propre arbre, sans copier celui d'un autre jeu. À lui faire confirmer.
 - Fait : aujourd'hui, l'alliance a 9 technologies, en trois branches (croissance, conquête,
-  rempart), jusqu'au niveau 5 (`alliance.techs` dans `packages/data/src/balance.ts`). Un banc
-  compte au plus 20 humains (`benchHumans`) ; aucune technologie ne change ce nombre.
+  rempart), jusqu'au niveau 5 (`alliance.techs` dans `packages/data/src/balance.ts`). Le
+  recrutement d'office ne place un joueur que dans un banc de moins de 20 humains
+  (`benchHumans`) ; changer de bannière n'est pas limité ; aucune technologie ne change ce
+  nombre.
 
 ## 7. Le mois de test
 
@@ -182,30 +186,34 @@ Cette liste remplace celle de l'ADR 0035.
 3. Les 4 vice-chefs : qui les nomme, et comment ? Que fait-on s'il y en a moins de 4 ?
 4. « Une fois liés, ils monteront de zone ensemble » : quand l'un monte, l'autre monte-t-il
    aussi, ou l'un attend-il l'autre ? Le lien peut-il se défaire ?
-5. Le regroupement de l'alliance : un endroit réservé dans chaque zone, où les membres arrivent
+5. « prévenu biensur » : qui est prévenu, la personne choisie ou le joueur qui arrive ?
+6. Le regroupement de l'alliance : un endroit réservé dans chaque zone, où les membres arrivent
    à mesure qu'ils montent ?
-6. Le compte banni : la punition tombe-t-elle tout de suite, avant que vous puissiez
+7. Le compte banni : la punition tombe-t-elle tout de suite, avant que vous puissiez
    l'annuler ? Si vous annulez, rend-on ses troupes au joueur ?
-7. La récidive : qu'est-ce qu'une récidive ? « Tous les comptes », ce sont ceux de la personne
+8. La récidive : qu'est-ce qu'une récidive ? « Tous les comptes », ce sont ceux de la personne
    qui triche ? Votre phrase vaut-elle accord pour effacer ces comptes ?
 
 Les changements de chemins d'une saison à l'autre, tirés une fois à l'ouverture, restent à
 confirmer avec le chantier de l'APEX, hors R-139. Les accélérateurs de 10 et 20 minutes dans
 les récompenses des quêtes (ADR 0026, réponse 9) restent aussi à lui faire confirmer, hors
-R-139. L'arbre d'alliance et le monde de la terre ferme sont des chantiers à part, hors R-139.
+R-139. L'arbre d'alliance et le monde de la terre ferme sont des chantiers à part, hors R-139 ;
+pour l'arbre, la proposition de faire notre propre arbre, sans copier un autre jeu, reste à lui
+faire confirmer.
 
 ## Conséquences
 
 - Quitter une alliance, puis passer 24 h sans alliance : une mécanique nouvelle. L'inscription
   d'office dans une bannière devra en tenir compte.
-- Un ami ou un chef choisi est prévenu ; deux joueurs liés vivent dans la même zone et montent
-  ensemble : une mécanique nouvelle, à préciser (point 4).
-- L'alliance a un endroit réservé quand elle monte : une mécanique nouvelle, à préciser
-  (point 5).
-- Un chef retiré après 24 h sans connexion, puis un vote de 12 h entre 4 vice-chefs : des
+- Quelqu'un est prévenu (qui : point 5) ; deux joueurs liés vivent dans la même zone et
+  montent ensemble : une mécanique nouvelle, à préciser (point 4).
+- L'alliance a un groupement attitré, réservé à elle, quand on monte : une mécanique nouvelle,
+  à préciser (point 6).
+- Un chef retiré après 24 h sans connexion (tout chef, ou seulement plus profond : à confirmer,
+  point 2), puis un vote de 12 h entre 4 vice-chefs : des
   mécaniques nouvelles (vice-chefs, vote limité dans le temps).
 - Les comptes multiples sont bannis automatiquement, punis par les léviathans, puis effacés en
   cas de récidive : une mécanique nouvelle du serveur. L'effacement demande l'accord écrit du
-  propriétaire (point 7) avant d'être construit.
+  propriétaire (point 8) avant d'être construit.
 - Un arbre d'alliance, avec des recherches financées par les dons des membres.
 - Le « stock » réunit les téléportations, les accélérateurs et les coffres pas encore ouverts.

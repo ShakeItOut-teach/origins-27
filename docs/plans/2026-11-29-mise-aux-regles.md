@@ -232,8 +232,9 @@ attend « le premier mois en beta test » et le lancement en réel. Aucun échan
 joueurs ; les comptes multiples seront détectés, signalés puis bannis. Un chef qui vit plus
 profond et qui est inactif est retiré, puis l'alliance vote (ADR 0035). Il faut passer 24 h
 sans alliance avant d'en rejoindre une autre ; deux joueurs liés vivent dans la même zone et
-montent ensemble ; l'alliance a un endroit réservé quand elle monte ; un chef sans connexion
-pendant 24 h est retiré, puis un vote de 12 h choisit parmi 4 vice-chefs ; un compte multiple
+montent ensemble ; l'alliance a un groupement attitré, réservé à elle, quand on monte ; un
+chef sans connexion pendant 24 h est retiré (tout chef, ou seulement plus profond : à
+confirmer), puis un vote de 12 h choisit parmi 4 vice-chefs ; un compte multiple
 est banni d'office, puni par les léviathans, et effacé s'il récidive (accord à confirmer) ; la
 boutique vient après le lancement en réel, en argent réel seulement (ADR 0036).
 
