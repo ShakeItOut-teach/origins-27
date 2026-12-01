@@ -2,6 +2,10 @@
 
 Date : 2026-12-01 · État : acceptée (réponses du propriétaire du 01/12/2026)
 
+Mise à jour du 01/12/2026 : le propriétaire a répondu ensuite sur la boutique, le chef, le
+« stock » et la téléportation de l'étage (ADR 0035). La liste « Ce qui reste à préciser pour
+R-139 » de l'ADR 0035 remplace celle-ci.
+
 ## Contexte
 
 Les ADR 0032 et 0033 laissaient des points ouverts. Le propriétaire a répondu à quatre d'entre

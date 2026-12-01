@@ -226,11 +226,15 @@ dès l'ouverture. La zone « skins » sera une boutique qui vend des apparences,
 business modele », avec un onglet qui les montre (ADR 0033). La téléportation de l'étage mène
 au hasard quand on n'a de lien ni avec un allié ni avec un chef ; les rappels arrivent par
 messages, avec un espace « stock » à ouvrir ; les coordonnées sont sur la carte dès
-l'ouverture de la saison (ADR 0034).
+l'ouverture de la saison (ADR 0034). La boutique d'apparences est un onglet, en argent réel,
+sans avantage, hors podium, avec des apparences de saison gardées au compte ; le paiement
+attend « le premier mois en beta test » et le lancement en réel. Aucun échange ni don entre
+joueurs ; les comptes multiples seront détectés, signalés puis bannis. Un chef inactif est
+retiré, puis l'alliance vote (ADR 0035).
 
 **Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
-confirmer ou préciser est dans l'ADR 0034 (« Ce qui reste à préciser pour R-139 ») ; elle
-remplace celles des ADR 0025 à 0033.
+confirmer ou préciser est dans l'ADR 0035 (« Ce qui reste à préciser pour R-139 ») ; elle
+remplace celles des ADR 0025 à 0034.
 
 **Après une liaison à un e-mail, l'ancien compte de visiteur est effacé s'il est réellement
 vide** (30/11/2026, ADR 0024). Question : « Après liaison à un e-mail, j'efface l'ancien
@@ -848,19 +852,19 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   à la saison suivante, et des amis qui se regroupent après avoir rejoint une alliance. Si
   médailles et apparence durent au-delà de la saison, elles suivent le compte du joueur
   (R-106) et survivent à l'effacement des tables de saison (R-12). L'apparence ne cache ni la
-  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0034, « Ce qui reste à
+  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0035, « Ce qui reste à
   préciser pour R-139 ».
 - **Réponses du propriétaire (ADR 0026 et 0027) :** les 16 questions ont une réponse ; ce qui
-  reste à trancher est dans l'ADR 0034, qui remplace les listes des ADR 0025 à 0033.
+  reste à trancher est dans l'ADR 0035, qui remplace les listes des ADR 0025 à 0034.
   Un nom choisi et un code pour chaque joueur (ADR 0028). Amis « un peu éloignés » (ADR 0032) ; déplacements légers,
   lents et coûteux (ADR 0029). Téléportation près du chef après l'alliance (ADR 0030), gratuite et immédiate (ADR 0031), valable 3 jours ; une autre offerte en montant d'étage ;
   coordonnées sur la carte (ADR 0032). Boutique d'apparences, modèle économique (ADR 0033). Un « stock » à ouvrir, rappels par
-  messages (ADR 0034).
+  messages (ADR 0034). Boutique après le mois de test ; chef inactif retiré (ADR 0035).
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
 - **Attend :** rien pour écrire la spécification ; elle fera préciser au propriétaire ce que
-  ses réponses ne disent pas (liste dans l'ADR 0034). À livrer avant que le propriétaire
+  ses réponses ne disent pas (liste dans l'ADR 0035). À livrer avant que le propriétaire
   ouvre la première vraie saison ; plus d'échéance au 20/12/2026 (ADR 0026, réponse 1).
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
