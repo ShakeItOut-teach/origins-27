@@ -2,6 +2,11 @@
 
 Date : 2026-12-01 · État : acceptée (réponses du propriétaire du 01/12/2026)
 
+Mise à jour du 01/12/2026 : le propriétaire a répondu ensuite sur les rangs d'alliance, les
+rappels, les liens et l'avertissement (ADR 0037). En cas de récidive, c'est la cellule qui est
+effacée, pas le compte. La liste « Ce qui reste à préciser pour R-139 » de l'ADR 0037 remplace
+celle-ci.
+
 ## Contexte
 
 L'ADR 0035 laissait 11 points ouverts. Le propriétaire a répondu à presque tous, en citant
