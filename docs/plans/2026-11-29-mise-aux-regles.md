@@ -212,11 +212,13 @@ et se connecter avec lui. Les 8 h sont l'heure de Paris, et les APEX du podium s
 leur puissance (ADR 0028). Deux amis restent « assez éloignés » et peuvent ensuite rejoindre
 la même alliance ; il souhaite « la possibilité de léger déplacements, lents mais possibles et couteux » ; la
 notification s'affiche sur le téléphone, et un message arrive dans la messagerie du jeu
-(ADR 0029).
+(ADR 0029). Le déplacement léger reste dans sa zone, sans autre limite, coûte des ressources et
+est impossible si on est attaqué ; il est permis avant l'alliance. Une fois l'alliance
+rejointe, on peut aussi « se téléporter près du chef » (ADR 0030).
 
 **Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
-confirmer ou préciser est dans l'ADR 0029 (« Ce qui reste à préciser pour R-139 ») ; elle
-remplace celles des ADR 0025 à 0028.
+confirmer ou préciser est dans l'ADR 0030 (« Ce qui reste à préciser pour R-139 ») ; elle
+remplace celles des ADR 0025 à 0029.
 
 **Après une liaison à un e-mail, l'ancien compte de visiteur est effacé s'il est réellement
 vide** (30/11/2026, ADR 0024). Question : « Après liaison à un e-mail, j'efface l'ancien
@@ -834,17 +836,17 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   à la saison suivante, et des amis qui se regroupent après avoir rejoint une alliance. Si
   médailles et apparence durent au-delà de la saison, elles suivent le compte du joueur
   (R-106) et survivent à l'effacement des tables de saison (R-12). L'apparence ne cache ni la
-  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0029, « Ce qui reste à
+  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0030, « Ce qui reste à
   préciser pour R-139 ».
 - **Réponses du propriétaire (ADR 0026 et 0027) :** les 16 questions ont une réponse ; ce qui
-  reste à trancher est dans l'ADR 0029, qui remplace les listes des ADR 0025 à 0028.
+  reste à trancher est dans l'ADR 0030, qui remplace les listes des ADR 0025 à 0029.
   Un nom choisi et un code pour chaque joueur (ADR 0028). Amis éloignés, déplacements légers,
-  lents et coûteux (ADR 0029).
+  lents et coûteux (ADR 0029). Téléportation près du chef après l'alliance (ADR 0030).
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
 - **Attend :** rien pour écrire la spécification ; elle fera préciser au propriétaire ce que
-  ses réponses ne disent pas (liste dans l'ADR 0029). À livrer avant que le propriétaire
+  ses réponses ne disent pas (liste dans l'ADR 0030). À livrer avant que le propriétaire
   ouvre la première vraie saison ; plus d'échéance au 20/12/2026 (ADR 0026, réponse 1).
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 

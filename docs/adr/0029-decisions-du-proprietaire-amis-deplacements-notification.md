@@ -2,6 +2,11 @@
 
 Date : 2026-12-01 · État : acceptée (réponses du propriétaire du 01/12/2026)
 
+Mise à jour du 01/12/2026 : le propriétaire a précisé ensuite le déplacement léger et ajouté la
+téléportation près du chef (ADR 0030). Sa réponse « Non » écarte la lecture selon laquelle le
+déplacement léger remplace celui d'une fois par saison. La liste « Ce qui reste à préciser
+pour R-139 » de l'ADR 0030 remplace celle-ci.
+
 ## Contexte
 
 L'ADR 0028 laissait trois points ouverts pour R-139 (fin de saison) :
