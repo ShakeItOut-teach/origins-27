@@ -5,7 +5,7 @@ Date : 2026-12-01 · État : acceptée (réponses du propriétaire du 01/12/2026
 ## Contexte
 
 Les ADR 0032 et 0033 laissaient des points ouverts. Le propriétaire a répondu à quatre d'entre
-eux. Il a cité, pour chacun, une ligne courte de notre dernier message, qui renvoyait aux
+eux. Il a cité, pour trois d'entre eux, une ligne courte de notre dernier message, qui renvoyait aux
 questions complètes du message d'avant. Voici les deux formes, telles qu'on les lui a écrites.
 
 Lignes courtes qu'il a citées :
@@ -55,8 +55,9 @@ Réponse : « Aléatoirement si pas de lien avec un allié ou un chef »
   avait dit qu'elle n'a « Aucune liaison » avec l'alliance (ADR 0032) : on lit que l'alliance
   n'est pas nécessaire pour l'avoir, mais qu'elle compte pour savoir où elle mène.
 - Fait : ce hasard ne touche pas à la règle B-25. Celle-ci interdit le tirage au sort dans un
-  affrontement (ADR 0018, D1), pas dans le choix d'un endroit. Le moteur le tirera avec son
-  hasard semé (`createRng`), comme il place déjà les cellules.
+  affrontement (ADR 0018, D1), pas dans le choix d'un endroit.
+- Le moteur est déterministe (B-19) : ce hasard sera donc semé, avec `createRng`, comme celui
+  qui place déjà les cellules.
 
 ## Les rappels et le « stock »
 
@@ -102,8 +103,11 @@ Cette liste remplace celle de l'ADR 0033.
    - l'endroit pris au hasard est-il dans la zone où l'on vient de monter ?
    - avec un lien avec un allié ou un chef, mène-t-elle près de lui ? Près duquel, s'il y a
      les deux ?
+   - un « lien avec un allié ou un chef », est-ce être dans la même alliance, ou autre chose
+     (par exemple un ami venu avec lui, ADR 0029) ?
 4. Les rappels et le « stock » :
    - les rappels valent-ils pour les deux téléportations ? Quand arrivent-ils ?
+   - les rappels disent-ils où trouver la téléportation (« et ou le trouver », ADR 0032) ?
    - par la messagerie du jeu seulement, ou aussi par une notification sur le téléphone ?
    - que garde le « stock » : les téléportations seulement, ou aussi les accélérateurs et les
      coffres ? Le lien direct des rappels y mène-t-il ?
