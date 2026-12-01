@@ -199,10 +199,13 @@ proposé aux joueurs pour la deuxième saison, possibilité de jouer entre amis 
 regrouper après avoir rejoint une alliance dans une même zone. » Il a demandé si le jeu permet
 déjà de se téléporter en entrant dans une alliance : non (ADR 0025, décision 5).
 
+**Ses réponses à la spécification** (01/12/2026, ADR 0026). Il a répondu à 13 des 16
+questions de la spécification de R-139. Aucun joueur réel n'est encore là : « on commencera le
+server quand on sera prêt ». Une saison commence le 1er du mois et dure 27 jours pleins.
+
 **Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
-confirmer ou préciser est dans l'ADR 0025 (« Ce qui reste à préciser pour R-139 ») : elle
-reprend ce que l'ADR 0024 laissait ouvert et ce que ses trois messages ne disent pas. La
-spécification de R-139 la fera trancher.
+confirmer ou préciser est dans l'ADR 0026 (« Ce qui reste à préciser pour R-139 ») ; elle
+remplace celle de l'ADR 0025.
 
 **Après une liaison à un e-mail, l'ancien compte de visiteur est effacé s'il est réellement
 vide** (30/11/2026, ADR 0024). Question : « Après liaison à un e-mail, j'efface l'ancien
@@ -822,12 +825,14 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   (R-106) et survivent à l'effacement des tables de saison (R-12). L'apparence ne cache ni la
   cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0025, « Ce qui reste à
   préciser pour R-139 ».
+- **Réponses du propriétaire (ADR 0026) :** 13 réponses sur 16 ; ce qui reste à trancher est
+  dans l'ADR 0026, qui remplace la liste de l'ADR 0025.
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
 - **Attend :** rien pour écrire la spécification ; elle fera préciser au propriétaire ce que
-  ses réponses ne disent pas (liste dans l'ADR 0025). À livrer
-  avant la fin de la saison en cours, le 20/12/2026.
+  ses réponses ne disent pas (liste dans l'ADR 0026). À livrer avant que le propriétaire
+  ouvre la première vraie saison ; plus d'échéance au 20/12/2026 (ADR 0026, réponse 1).
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse
