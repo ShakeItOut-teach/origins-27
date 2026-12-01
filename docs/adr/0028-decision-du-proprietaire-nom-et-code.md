@@ -47,8 +47,8 @@ ses mots : elle reste à lui faire confirmer.
 - Le jeu ne relie aujourd'hui aucun compte Discord. Il ne propose que l'e-mail
   (`packages/client/src/game/accountLinks.ts`) et un lien vers le serveur Discord du jeu
   (`DISCORD_URL` dans `packages/client/src/game/config.ts`).
-- L'ancien jeu prévoyait une connexion par Discord, jamais activée (`README.md` de la branche
-  `archive/brouillon-v1` : « Discord dès qu'il sera activé »).
+- L'ancien jeu prévoyait une connexion par Discord, à activer plus tard (`README.md` de la
+  branche `archive/brouillon-v1` : « Discord dès qu'il sera activé »).
 
 ## Ce qui reste à préciser pour R-139
 
