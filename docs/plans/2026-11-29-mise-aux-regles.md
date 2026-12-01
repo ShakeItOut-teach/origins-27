@@ -235,7 +235,7 @@ sans alliance avant d'en rejoindre une autre ; deux joueurs liés vivent dans la
 montent ensemble ; l'alliance a un groupement attitré, réservé à elle, quand on monte ; un
 chef sans connexion pendant 24 h est retiré (tout chef, ou seulement plus profond : à
 confirmer), puis un vote de 12 h choisit parmi 4 vice-chefs ; un compte multiple
-est banni d'office, puni par les léviathans, et effacé s'il récidive (accord à confirmer) ; la
+est banni d'office, puni par les léviathans (ADR 0036) ; la
 boutique vient après le lancement en réel, en argent réel seulement (ADR 0036). Un
 avertissement précède le bannissement ; en cas de récidive, c'est la cellule qui est effacée,
 pas le compte (accord à confirmer). Des rangs d'alliance avec leurs pouvoirs ; les vice-chefs

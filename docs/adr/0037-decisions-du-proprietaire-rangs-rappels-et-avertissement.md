@@ -9,7 +9,7 @@ décisions. Il a répondu en citant des morceaux de ce message. Cet ADR reprend 
 dans l'ordre où il les a données.
 
 Il n'a pas répondu à quatre points de la liste de l'ADR 0036 : le point 2 (le chef inactif,
-où qu'il vive ?), le point 5 (« prévenu bien sûr » : qui est prévenu ?), le point 6 (le
+où qu'il vive ?), le point 5 (« prévenu biensur » : qui est prévenu ?), le point 6 (le
 groupement de l'alliance, un endroit réservé dans chaque zone ?) et le point 7 (la punition
 tombe-t-elle avant qu'il puisse l'annuler ? rend-on les troupes ?). Ils restent ouverts.
 
@@ -52,7 +52,7 @@ premier avertissement avant »
 
 - Décision : avant le bannissement, le joueur reçoit un premier avertissement.
 - Lecture, à confirmer : la première tricherie vaut un avertissement, la suivante un
-  bannissement, et une récidive (section 7) l'effacement de la cellule.
+  bannissement, et une récidive (section 8) l'effacement de la cellule.
 
 ## 4. L'arbre d'alliance
 
@@ -68,8 +68,10 @@ chat ? »
 Question : « Les rappels : quand arrivent-ils ? » Réponse : « Quand on obtient la chose et
 quand on se reconnecte le lendemain et le surlendemain. »
 
-- Décision : un rappel arrive quand on obtient la téléportation, puis à la reconnexion le
+- Décision : un rappel arrive « quand on obtient la chose », puis à la reconnexion le
   lendemain, et à la reconnexion le surlendemain.
+- Lecture, à confirmer : « la chose », c'est la téléportation. Ou bien tout ce qui arrive dans
+  le « stock », qui garde aussi les accélérateurs et les coffres (ADR 0036) ?
 
 ## 6. Les vice-chefs
 
@@ -113,7 +115,7 @@ sans delai il est possible de supprimer les comptes qui sont là pour nourrir le
 - Décision : les comptes qui servent à nourrir les autres peuvent être supprimés « sans
   delai ».
 - Ouvert : ces comptes-là passent-ils sans avertissement ni léviathans ? Et « supprimer » veut-il
-  dire, comme pour la récidive (section 10), effacer leur cellule et non leur compte ?
+  dire, comme pour la récidive (section 9), effacer leur cellule et non leur compte ?
 
 Question : « qu'appelle-t-on une récidive ? » Réponse : « c'est ré ittérer une tricherie du
 même genre »
@@ -163,7 +165,9 @@ Cette liste remplace celle de l'ADR 0036.
 8. Les comptes qui nourrissent les autres : supprimés sans avertissement ni léviathans ?
    « Supprimer », c'est effacer leur cellule, pas leur compte ?
 9. L'effacement de la cellule d'un tricheur : votre réponse vaut-elle accord écrit ?
-10. Les rangs d'alliance : nous vous proposerons des rangs et des pouvoirs habituels ;
+10. Les rappels : « quand on obtient la chose » : seulement une téléportation, ou tout ce qui
+    arrive dans le « stock » ?
+11. Les rangs d'alliance : nous vous proposerons des rangs et des pouvoirs habituels ;
     lesquels gardez-vous ?
 
 Les changements de chemins d'une saison à l'autre, tirés une fois à l'ouverture, restent à
