@@ -173,7 +173,8 @@ et choix réalisés. » Ce que le jeu fait depuis R-07 n'est pas encore cela : a
 jour 27, il n'y a plus de quêtes du jour, de récompense de ligue ni d'attaque de rival
 simulé, mais la production, les chantiers, les naissances et les expéditions continuent, les
 ordres sont acceptés, et aucun podium n'existe. C'est la tâche R-139. La saison est la même
-pour tous les joueurs : celle en cours finit le 20/12/2026.
+pour tous les joueurs : celle en cours finit le 20/12/2026. C'est une partie de test : aucune
+vraie saison n'est ouverte (ADR 0026).
 
 **La fermeture : « après le jour 27 », puis une semaine pour revenir voir** (30/11/2026,
 ADR 0024). Cinq réponses du propriétaire. Le serveur ferme « après le jour 27 » (lu : au
@@ -823,7 +824,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   à la saison suivante, et des amis qui se regroupent après avoir rejoint une alliance. Si
   médailles et apparence durent au-delà de la saison, elles suivent le compte du joueur
   (R-106) et survivent à l'effacement des tables de saison (R-12). L'apparence ne cache ni la
-  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0025, « Ce qui reste à
+  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0026, « Ce qui reste à
   préciser pour R-139 ».
 - **Réponses du propriétaire (ADR 0026) :** 13 réponses sur 16 ; ce qui reste à trancher est
   dans l'ADR 0026, qui remplace la liste de l'ADR 0025.

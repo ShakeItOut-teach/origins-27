@@ -51,11 +51,12 @@ donne. »
 **3. Le rythme.** Réponse : « 1er jour du mois = début saison. Puis 27 jours pleins plus tard
 elle se termine. Saison suivante le 1er du mois prochain. »
 
-- Décision : une saison commence le 1er de chaque mois et dure 27 jours pleins. Il y a donc
-  quelques jours sans saison en cours avant le 1er suivant (1 à 4 jours selon le mois).
-- Lecture, à confirmer : la fermeture tombe le 28 du mois, à l'heure d'ouverture.
-- Ouvert : la semaine où l'on peut encore ouvrir la saison finie (ADR 0024) dure jusqu'au 4 du
-  mois suivant ; elle chevauche donc les premiers jours de la saison suivante.
+- Décision : une saison commence le 1er de chaque mois et dure 27 jours pleins ; elle ferme
+  donc le 28 du mois, à l'heure où elle a ouvert (simple calcul : 1er + 27 jours). Il y a
+  ensuite quelques jours sans saison en cours avant le 1er suivant (1 à 4 jours selon le mois).
+- Ouvert : la semaine où l'on peut encore ouvrir la saison finie (ADR 0024) dure 7 jours après
+  la fermeture, soit jusqu'au 4 à 7 du mois suivant selon le mois ; elle chevauche donc les
+  premiers jours de la saison suivante.
 
 **4. La médaille d'honneur.** Réponse : « oui ».
 
