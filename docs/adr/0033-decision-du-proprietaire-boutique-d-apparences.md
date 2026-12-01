@@ -2,6 +2,10 @@
 
 Date : 2026-12-01 · État : acceptée (réponse du propriétaire du 01/12/2026)
 
+Mise à jour du 01/12/2026 : le propriétaire a répondu ensuite sur la téléportation de l'étage,
+les rappels, un « stock » à ouvrir et les coordonnées (ADR 0034). La liste « Ce qui reste à
+préciser pour R-139 » de l'ADR 0034 remplace celle-ci.
+
 ## Contexte
 
 L'ADR 0032 laissait ouvert, au point 1 de sa liste, la zone « skins » dont le propriétaire
