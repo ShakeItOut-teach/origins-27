@@ -13,8 +13,12 @@ anglais (partie 9).
 - **L'arbre** (ADR 0036, section 6) : « Oui c'est un espace dédié dans les menus de l'alliance
   pour donner des rss afin qu'elle progresse sur ses recherches, exemple avoir plus de membres.
   Il faut un arbre d'alliance quoi comme dans ROC (le jeu) »
-- **Notre propre arbre.** À la proposition de prendre l'idée d'un arbre en créant le nôtre,
-  sans copier un autre jeu : « Oui biensur. »
+- **Notre propre arbre** (ADR 0037, section 10). Question : « Une proposition de notre part :
+  pour l'arbre d'alliance, vous avez cité « ROC ». Nous en prendrions l'idée d'un arbre, mais
+  en créant le nôtre, sans copier un autre jeu. Êtes-vous d'accord ? » Réponse : « Oui
+  biensur. »
+- **Hors de la fin de saison** (ADR 0037, section 4) : l'arbre est un chantier à part, hors
+  de R-139.
 - **Pas de dons entre joueurs ; les dons à l'alliance restent** (ADR 0035, section 6, et
   ADR 0036, section 6) : « AUcun échange avec les joueurs. » / « Ni dons. », lu comme « pas de
   dons d'un joueur à un autre », lecture confirmée par l'ADR 0036.
@@ -23,9 +27,11 @@ anglais (partie 9).
   plafond fixé par la date ; ce sont les coûts et les durées qui ralentissent.
 
 Ce que cette conception **ne fait pas** : elle ne conçoit pas les rangs de l'alliance (chef,
-vice-chefs), ni les rappels, avertissements et bannissements. C'est l'objet de l'ADR 0037,
-écrit en parallèle. Là où l'arbre a besoin d'un rang (qui choisit la recherche conseillée), il
-renvoie à l'ADR 0037 (partie 5).
+vice-chefs), ni les rappels, avertissements et bannissements. L'ADR 0037 en garde les
+décisions : on crée des rangs d'alliance avec leurs pouvoirs (section 2), que les agents
+proposeront ; les vice-chefs sont nommés automatiquement, et seul le chef peut changer ce
+choix (section 6). Là où l'arbre a besoin d'un rang (qui choisit la recherche conseillée), il
+renvoie à ces rangs (partie 5).
 
 Nous ne reprenons de l'autre jeu que l'idée générale : un arbre de recherches communes, nourri
 par les dons des membres. Les noms, le dessin, les branches, les recherches et les chiffres
@@ -79,8 +85,10 @@ Relevé dans le code de `main` au 01/12/2026.
   cadeau du jour (`gift.levels` : 100 % dès le niveau 1, 150 % dès 5, 220 % dès 12, 300 %
   dès 25).
 - **L'écran** : une seule fiche d'alliance (`packages/client/src/ui/AllianceSheet.tsx`) qui
-  empile tout : niveau, membres, rang, cadeau, entraide, banc, technologies, boutique,
-  bannières, puis chef, guerres et discussion.
+  empile tout, dans cet ordre : les fils d'alliance ; les chiffres (niveau, membres, rang,
+  contribution, crédits, renforts) ; le cadeau et l'entraide ; le banc ; le chef et les
+  guerres, puis la discussion ; seulement ensuite les technologies, la boutique et les
+  bannières ; enfin le lien Discord.
 
 Ce qui manque pour la demande : un **espace dédié** aux dons ; un **arbre** (des recherches
 qui s'ouvrent les unes après les autres) ; une recherche qui donne **plus de membres** ; des
@@ -162,8 +170,8 @@ un membre déjà là parce que sa limite a changé. Le recrutement d'office, lui
 joueurs finiraient dans la même alliance (partie 6). Les places 21 à 30 sont pour ceux qui
 choisissent d'y entrer.
 
-Pas de recherche « en plus » sur le Léviathan, l'espionnage, les vice-chefs ou la
-téléportation : elles toucheraient à des mécaniques encore en discussion (ADR 0036, ADR 0037).
+Pas de recherche « en plus » sur les rangs, les vice-chefs ou la téléportation : elles
+toucheraient à des mécaniques encore en discussion (ADR 0036, ADR 0037).
 L'arbre est fait pour s'allonger : on pourra y greffer une recherche plus tard, sans rien
 retirer.
 
@@ -187,10 +195,11 @@ retirer.
 - L'alliance a **une recherche conseillée** à la fois. Un don à la conseillée rapporte une fois
   et demie plus de points (comme la « recommandée » d'aujourd'hui, renommée pour être plus
   claire). Les membres simulés versent toujours dans la conseillée.
-- **Qui la choisit.** Aujourd'hui, un Officier. L'ADR 0037 décide des rangs (chef,
-  vice-chefs). Proposition : le chef et les vice-chefs choisissent la conseillée ; tant que
-  l'ADR 0037 n'est pas construit, l'Officier la choisit, comme aujourd'hui. À confirmer avec
-  l'ADR 0037 et le propriétaire (question 4).
+- **Qui la choisit.** Aujourd'hui, un Officier. L'ADR 0037 décide qu'il y aura des rangs
+  d'alliance avec leurs pouvoirs, dont des vice-chefs nommés automatiquement (sections 2 et 6) ; les pouvoirs de chaque rang restent à proposer. Proposition : choisir la conseillée est
+  un pouvoir du chef et des vice-chefs ; tant que les rangs ne sont pas construits, l'Officier
+  la choisit, comme aujourd'hui. À confirmer avec la proposition des rangs et le propriétaire
+  (question 4).
 - **Personne ne choisit** (pas de chef, ou chef absent) : la conseillée passe d'elle-même à la
   recherche ouverte la moins avancée, dans un ordre fixe, comme aujourd'hui. L'arbre n'est
   jamais à l'arrêt.
@@ -355,7 +364,7 @@ au cadeau (80 sucre ne valent plus grand-chose au palier 12).
 - **La branche Symbiose** apparaît en silhouette quand l'alliance approche de son niveau
   d'ouverture, puis s'ouvre à ce niveau.
 - **Une recherche liée à une mécanique que le joueur n'a pas encore** (aujourd'hui aucune des
-  seize : toutes touchent des mécaniques des paliers 3 à 9) resterait invisible pour lui ;
+  seize : toutes touchent des mécaniques ouvertes au palier 9 ou avant) resterait invisible pour lui ;
   l'effet de l'alliance ne s'applique qu'à ce qu'il possède. Cette règle sert pour les
   recherches greffées plus tard.
 - **Aucune date ne bloque.** Les recherches s'ouvrent par les niveaux des mères, jamais par le
@@ -375,7 +384,8 @@ La fiche d'alliance d'aujourd'hui empile une dizaine de rubriques. Proposition :
 2. **Arbre** — la Planche de l'arbre, l'espace dédié aux dons ;
 3. **Boutique** — les crédits et ce qu'ils achètent ;
 4. **Bannières** — les six bannières, changer ou rejoindre ;
-5. puis ce que l'ADR 0037 et la politique ajoutent (chef, guerres, discussion).
+5. puis la politique (chef, guerres, discussion) et ce que les rangs d'alliance ajouteront
+   (ADR 0037).
 
 Un onglet n'existe que si sa mécanique est débloquée.
 

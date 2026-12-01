@@ -886,7 +886,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 ### R-140 — L'arbre de l'alliance
 
 - **Règles :** B-01, B-06, B-19, B-20, B-23, B-25, C-15, C-16, C-17, F-03, F-14 ;
-  décision du propriétaire du 01/12/2026 (ADR 0036, section 6)
+  décisions du propriétaire du 01/12/2026 (ADR 0036, section 6 ; ADR 0037, sections 4 et 10)
 - **Gravité :** majeur
 - **Rôle :** `equilibrage` pour la spécification et les chiffres, puis `backend-senior` et
   `interface-senior`
@@ -896,6 +896,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   l'alliance pour donner des rss afin qu'elle progresse sur ses recherches, exemple avoir plus
   de membres. Il faut un arbre d'alliance quoi comme dans ROC (le jeu) », puis, à la
   proposition de faire notre propre arbre sans copier un autre jeu : « Oui biensur. »
+  (ADR 0037, section 10).
   Aujourd'hui, les neuf technologies sont toutes ouvertes dès le début, sans durée, au milieu
   de la fiche d'alliance ; aucune ne donne plus de membres ; chaque partie garde sa propre
   copie des technologies et de la recommandée.
@@ -904,8 +905,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   le dit, commun à tout le banc, sans rien retirer de ce qu'une alliance a déjà gagné ; tests
   du moteur (ouverture, maturation, relecture d'un ancien état) et du serveur ; mesures
   branchées ; captures téléphone et ordinateur.
-- **Attend :** les réponses du propriétaire ; l'ADR 0037 (rangs de l'alliance) pour savoir qui
-  choisit la recherche conseillée.
+- **Attend :** les réponses du propriétaire ; la proposition des rangs d'alliance et de leurs
+  pouvoirs (ADR 0037, section 2), pour savoir qui choisit la recherche conseillée.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse
@@ -1819,7 +1820,7 @@ B-29 R-15, B-30 R-29, B-31 R-24, F-08 R-69, F-11 R-47, F-12 R-45, F-13 R-09, F-1
 F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière : ADR dans la
 même PR. Cinq tâches de plus (R-133 à R-137) sont nées des relectures du gardien, le jour
 même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la relecture de R-11.
-R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036).
+R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036 et 0037).
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
 
