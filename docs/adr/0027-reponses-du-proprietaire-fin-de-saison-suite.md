@@ -58,15 +58,14 @@ Réponse : « Ils ont aussi les médailles. »
   dit pas clairement.
 
 **7. Le lien vers la saison suivante.** Question citée : faut-il aussi l'envoyer par e-mail à
-ceux qui ont lié leur adresse ? Réponse : « Oui et par notification in game dans la messagerie
+ceux qui ont lié leur adresse ? Réponse : « Oui et par notification in game dans la
+messagerie + notification tout court »
 
-- notification tout court »
-
-* Décision : le lien part par e-mail à ceux qui ont lié leur adresse, et aussi par un message
+- Décision : le lien part par e-mail à ceux qui ont lié leur adresse, et aussi par un message
   dans le jeu et par une notification.
-* Lecture, à confirmer : « notification tout court » est une notification du téléphone ou du
+- Lecture, à confirmer : « notification tout court » est une notification du téléphone ou du
   navigateur, même quand le jeu est fermé.
-* Fait : le jeu n'a aujourd'hui ni messagerie de joueur ni notification. Il a un journal des
+- Fait : le jeu n'a aujourd'hui ni messagerie de joueur ni notification. Il a un journal des
   événements de la partie (`reports` dans `packages/core/src/types/state.ts`) et la discussion
   du banc (`chat.title` : « Discussion du banc »). Le site enregistre un service worker
   (`packages/client/src/main.tsx`), mais n'envoie aucune notification. Les deux sont à
@@ -144,7 +143,8 @@ Cette liste remplace celle de l'ADR 0026.
 6. La notification « tout court » : celle du téléphone ou du navigateur ?
 
 Les changements de chemins d'une saison à l'autre, tirés une fois à l'ouverture, restent à
-confirmer avec le chantier de l'APEX, hors R-139.
+confirmer avec le chantier de l'APEX, hors R-139. Les accélérateurs de 10 et 20 minutes dans les
+récompenses des quêtes (ADR 0026, réponse 9) restent aussi à lui faire confirmer, hors R-139.
 
 ## Conséquences
 
