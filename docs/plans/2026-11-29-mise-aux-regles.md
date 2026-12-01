@@ -210,7 +210,7 @@ notification ; on peut s'inscrire en donnant l'identifiant d'un ami. Chaque joue
 suivi d'un code, et « ça peut etre aussi son discord » : on pourra relier son compte Discord
 et se connecter avec lui. Les 8 h sont l'heure de Paris, et les APEX du podium se classent par
 leur puissance (ADR 0028). Deux amis restent « assez éloignés » et peuvent ensuite rejoindre
-la même alliance ; il veut de « léger déplacements, lents mais possibles et couteux » ; la
+la même alliance ; il souhaite « la possibilité de léger déplacements, lents mais possibles et couteux » ; la
 notification s'affiche sur le téléphone, et un message arrive dans la messagerie du jeu
 (ADR 0029).
 

@@ -40,7 +40,7 @@ Réponse : « oui et une dans la messagerie du jeu »
 Réponse : « On est pas spécialement très proche, ça peut être trop fort, assez éloignés quand
 même mais une fois les alliances ouvrent, on peut rejoindre oui. »
 
-- Décision : deux amis ne sont pas placés près l'un de l'autre, parce que ce serait trop fort.
+- Décision : deux amis ne sont pas placés près l'un de l'autre, parce que « ça peut être trop fort ».
   Ils restent assez éloignés. Quand les alliances s'ouvrent (jour 9), l'un peut rejoindre
   l'alliance de l'autre.
 - Lecture, à confirmer : les deux amis sont dans le même monde (ADR 0027, question 15 : « on
@@ -85,6 +85,7 @@ R-139.
 
 - Le déplacement léger est une mécanique nouvelle du moteur : un ordre nouveau, et une position
   gardée dans la partie. Il sera conçu avant d'être construit, et ses chiffres viendront de
-  `data`. Il ne doit pas servir à fuir une attaque, ni à entasser une alliance.
-- La partie 9 de la spécification (se rapprocher de son alliance une fois par saison, et
-  arriver près d'un ami) est remplacée par cet ADR là où ils diffèrent.
+  `data`. Proposition, à confirmer avec le point 3 de la liste : il ne sert ni à fuir une attaque ni à
+  entasser une alliance (spécification, partie 9).
+- La partie 9 de la spécification (un ami placé dans le même monde ; se rapprocher de son
+  alliance une fois par saison) est remplacée par cet ADR là où ils diffèrent.
