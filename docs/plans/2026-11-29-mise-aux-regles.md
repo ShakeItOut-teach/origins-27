@@ -203,10 +203,14 @@ déjà de se téléporter en entrant dans une alliance : non (ADR 0025, décisio
 **Ses réponses à la spécification** (01/12/2026, ADR 0026). Il a répondu à 13 des 16
 questions de la spécification de R-139. Aucun joueur réel n'est encore là : « on commencera le
 server quand on sera prêt ». Une saison commence le 1er du mois et dure 27 jours pleins.
+Le même jour, il a répondu à ce qui restait ouvert (ADR 0027) : il accepte par écrit
+l'effacement de la partie figée 30 jours après la saison ; une saison ouvre à 8 h ; le lien
+de la saison suivante part aussi par e-mail, par un message dans le jeu et par une
+notification ; on peut s'inscrire en donnant l'identifiant d'un ami.
 
 **Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
-confirmer ou préciser est dans l'ADR 0026 (« Ce qui reste à préciser pour R-139 ») ; elle
-remplace celle de l'ADR 0025.
+confirmer ou préciser est dans l'ADR 0027 (« Ce qui reste à préciser pour R-139 ») ; elle
+remplace celles des ADR 0025 et 0026.
 
 **Après une liaison à un e-mail, l'ancien compte de visiteur est effacé s'il est réellement
 vide** (30/11/2026, ADR 0024). Question : « Après liaison à un e-mail, j'efface l'ancien
@@ -824,15 +828,15 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   à la saison suivante, et des amis qui se regroupent après avoir rejoint une alliance. Si
   médailles et apparence durent au-delà de la saison, elles suivent le compte du joueur
   (R-106) et survivent à l'effacement des tables de saison (R-12). L'apparence ne cache ni la
-  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0026, « Ce qui reste à
+  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0027, « Ce qui reste à
   préciser pour R-139 ».
-- **Réponses du propriétaire (ADR 0026) :** 13 réponses sur 16 ; ce qui reste à trancher est
-  dans l'ADR 0026, qui remplace la liste de l'ADR 0025.
+- **Réponses du propriétaire (ADR 0026 et 0027) :** les 16 questions ont une réponse ; ce qui
+  reste à trancher est dans l'ADR 0027, qui remplace les listes des ADR 0025 et 0026.
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
 - **Attend :** rien pour écrire la spécification ; elle fera préciser au propriétaire ce que
-  ses réponses ne disent pas (liste dans l'ADR 0026). À livrer avant que le propriétaire
+  ses réponses ne disent pas (liste dans l'ADR 0027). À livrer avant que le propriétaire
   ouvre la première vraie saison ; plus d'échéance au 20/12/2026 (ADR 0026, réponse 1).
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 

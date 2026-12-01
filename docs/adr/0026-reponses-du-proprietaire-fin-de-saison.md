@@ -2,6 +2,9 @@
 
 Date : 2026-12-01 · État : acceptée (réponses du propriétaire du 01/12/2026)
 
+Mise à jour du 01/12/2026 : le propriétaire a répondu le même jour aux points restés ouverts
+(ADR 0027). Sa liste « Ce qui reste à préciser pour R-139 » remplace celle-ci.
+
 ## Contexte
 
 La spécification de la fin de saison (`docs/specs/2026-11-30-fin-de-saison-design.md`, tâche
