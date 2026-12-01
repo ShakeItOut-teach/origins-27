@@ -229,8 +229,8 @@ messages, avec un espace « stock » à ouvrir ; les coordonnées sont sur la ca
 l'ouverture de la saison (ADR 0034). La boutique d'apparences est un onglet, en argent réel,
 sans avantage, hors podium, avec des apparences de saison gardées au compte ; le paiement
 attend « le premier mois en beta test » et le lancement en réel. Aucun échange ni don entre
-joueurs ; les comptes multiples seront détectés, signalés puis bannis. Un chef inactif est
-retiré, puis l'alliance vote (ADR 0035).
+joueurs ; les comptes multiples seront détectés, signalés puis bannis. Un chef qui vit plus
+profond et qui est inactif est retiré, puis l'alliance vote (ADR 0035).
 
 **Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
 confirmer ou préciser est dans l'ADR 0035 (« Ce qui reste à préciser pour R-139 ») ; elle
@@ -859,7 +859,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   Un nom choisi et un code pour chaque joueur (ADR 0028). Amis « un peu éloignés » (ADR 0032) ; déplacements légers,
   lents et coûteux (ADR 0029). Téléportation près du chef après l'alliance (ADR 0030), gratuite et immédiate (ADR 0031), valable 3 jours ; une autre offerte en montant d'étage ;
   coordonnées sur la carte (ADR 0032). Boutique d'apparences, modèle économique (ADR 0033). Un « stock » à ouvrir, rappels par
-  messages (ADR 0034). Boutique après le mois de test ; chef inactif retiré (ADR 0035).
+  messages (ADR 0034). Paiement après le mois de test et le lancement en réel ; chef plus profond et inactif
+  retiré (ADR 0035).
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.

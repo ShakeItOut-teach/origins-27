@@ -54,6 +54,8 @@ peuvent même rediriger »
 - Décision : les rappels montrent où trouver la téléportation, et peuvent y mener directement.
 - La lecture de l'ADR 0032 (« et ou le trouver » se lit « et où le trouver ») est donc
   confirmée.
+- Lecture, à confirmer : les téléportations sont gardées dans le « stock » (section 3), donc le
+  lien des rappels mène au « stock » (lecture de l'ADR 0034).
 
 Question : « arrivent-ils par la messagerie du jeu seulement, ou aussi par une notification sur
 le téléphone ? » Réponse : « message du jeu »
@@ -72,7 +74,8 @@ pourrait se mettre là. Les coffres non ouvert par exemple »
 - Lecture, à confirmer : il garde aussi les accélérateurs. Son « Oui » répond à une question à
   deux choix ; la suite de sa phrase (« tous objets ») va dans ce sens, sans les nommer.
 - Fait : aujourd'hui, les coffres s'ouvrent depuis « Coffres à ouvrir » et les accélérateurs
-  sont un simple nombre (ADR 0034). Le « stock » les réunira.
+  sont un simple nombre (ADR 0034). Le « stock » réunira les coffres pas encore ouverts, et les
+  accélérateurs si la lecture est confirmée (point 9).
 
 ## 4. Le chef dans une autre zone
 
@@ -101,8 +104,9 @@ que le chef remonte. S'il est inactif destitution automatique du chef et vote pa
 bout de 24h. »
 
 - Décision : si le chef vit plus profond, c'est à lui de remonter.
-- Décision : un chef inactif est retiré automatiquement, et l'alliance vote pour un nouveau
-  chef.
+- Décision : un chef qui vit plus profond et qui est inactif est retiré automatiquement, et
+  l'alliance vote pour un nouveau chef.
+- Lecture, à confirmer : cela vaut pour tout chef inactif, où qu'il vive.
 - Ouvert : « au bout de 24h » : le chef est-il retiré après 24 h d'inactivité, ou le vote
   dure-t-il 24 h ? Et qu'appelle-t-on « inactif » ?
 - Fait : aujourd'hui, le chef d'une bannière est élu : « Chaque espèce humaine du banc a une
@@ -124,8 +128,8 @@ test et lancé le jeu en réel, je me lancerai dans ces démarches »
 ## 6. La boutique d'apparences
 
 Question : « Votre « Non » veut-il dire : ni échanges entre joueurs, ni achats avec les
-ressources du jeu ? » Réponse : « AUcun échange avec les joueurs. Ni dons. D'ailleurs il faut
-détecter le multi comptes et signaler puis bannir. »
+ressources du jeu ? » Réponse, en trois lignes : « AUcun échange avec les joueurs. » / « Ni
+dons. » / « D'ailleurs il faut détecter le multi comptes et signaler puis bannir. »
 
 - Décision : aucun échange entre joueurs, et pas de dons.
 - Décision : le jeu détecte les comptes multiples, les signale, puis les bannit.
@@ -137,6 +141,8 @@ détecter le multi comptes et signaler puis bannir. »
   personnelles.
 - Ouvert : le bannissement est-il automatique, ou décidé par le propriétaire après le
   signalement ? Que perd un compte banni ?
+- Ouvert : sa réponse ne parle pas des achats avec les ressources du jeu. Une apparence
+  peut-elle aussi s'obtenir avec les ressources du jeu, ou seulement en argent réel ?
 
 Question : « Les apparences se paient-elles en argent réel ? » Réponse : « Oui »
 
@@ -173,10 +179,10 @@ Question : « Vient-elle avec la fin de saison, ou plus tard ? » Réponse : « 
 saison, des skins de saison seront proposés et qui pourront être utilisés plus tard dans
 d'autres saison via leur compte. »
 
-- Décision : à chaque début de saison, des apparences de saison sont proposées.
-- Décision : une apparence achetée reste au compte du joueur et sert dans les saisons
-  suivantes. Le compte est gardé pour toujours (ADR 0027), elle survit donc à l'effacement de
-  la partie.
+- Décision : au début de la saison, des apparences de saison sont proposées. Elles restent au
+  compte du joueur et servent plus tard, dans d'autres saisons. Le compte est gardé pour
+  toujours (ADR 0027) : elles survivent donc à l'effacement de la partie.
+- Lecture, à confirmer : cela vaut à chaque début de saison, et pour toute apparence achetée.
 - Lecture, à confirmer : avec la réponse sur le paiement, la boutique arrive après le mois de
   test et le lancement en réel ; elle ne fait pas partie de R-139.
 
@@ -194,14 +200,19 @@ Cette liste remplace celle de l'ADR 0034.
 4. « tous les autres devront être liés à la même zone » : lecture a (une téléportation près du
    chef ne compte que dans la même zone) ou lecture b (tous les membres d'une alliance vivent
    dans la même zone) ?
-5. Le chef inactif : retiré après 24 h d'inactivité, ou vote de 24 h ? Qu'est-ce qu'être
+5. Le chef inactif : la règle vaut-elle pour tout chef inactif, ou seulement pour un chef qui
+   vit plus profond ? Retiré après 24 h d'inactivité, ou vote de 24 h ? Qu'est-ce qu'être
    « inactif » ?
 6. Les comptes multiples : le bannissement est-il automatique, ou décidé par vous après le
    signalement ? Que perd un compte banni ?
 7. « Ni dons » : seulement entre joueurs ? Les dons aux technologies de l'alliance restent-ils ?
 8. Le mois de test : est-ce la première saison que vous ouvrirez ? La boutique vient-elle après
    le lancement en réel ?
-9. Le « stock » garde-t-il aussi les accélérateurs ?
+9. Le « stock » garde-t-il aussi les accélérateurs ? Le lien des rappels mène-t-il au « stock » ?
+10. Une apparence peut-elle aussi s'obtenir avec les ressources du jeu, ou seulement en argent
+    réel ?
+11. Les apparences de saison : proposées à chaque début de saison ? Toute apparence achetée
+    reste-t-elle au compte ?
 
 Les changements de chemins d'une saison à l'autre, tirés une fois à l'ouverture, restent à
 confirmer avec le chantier de l'APEX, hors R-139. Les accélérateurs de 10 et 20 minutes dans
@@ -213,10 +224,11 @@ R-139.
 - La boutique d'apparences est décidée : un onglet, en argent réel, sans avantage, hors podium,
   avec des apparences de saison gardées au compte. Elle attend le mois de test, le lancement
   en réel et les démarches du propriétaire.
-- Aucun échange entre joueurs ni don entre eux. Les comptes multiples seront détectés,
+- Aucun échange entre joueurs, et pas de dons (entre joueurs : lecture à confirmer, point 7).
+  Les comptes multiples seront détectés,
   signalés puis bannis : une mécanique nouvelle du serveur, à concevoir.
 - Le « stock » réunit les téléportations et les coffres pas encore ouverts, et sans doute les
   accélérateurs (point 9).
-- Le chef d'alliance doit pouvoir être retiré s'il est inactif, puis remplacé par un vote :
-  une mécanique nouvelle.
+- Un chef qui vit plus profond et qui est inactif doit pouvoir être retiré, puis remplacé par
+  un vote : une mécanique nouvelle (pour tout chef inactif : lecture à confirmer, point 5).
 - Les 3 jours d'une téléportation ne courent que lorsqu'elle peut servir.
