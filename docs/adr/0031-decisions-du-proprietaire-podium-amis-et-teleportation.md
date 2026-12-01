@@ -61,8 +61,9 @@ d'étage on pourrait en fournir un. Attention qu'une fois par étage, redescendr
 ferait rien de plus »
 
 - Décision : on reçoit une téléportation quand on rejoint l'alliance.
-- Cela règle la lecture de l'ADR 0030 : « une fois qu'on rejoint » voulait dire « dès qu'on a
-  rejoint », et le nombre n'était pas dit. On reçoit une téléportation en rejoignant.
+- Cela règle le point laissé ouvert par l'ADR 0030 (le nombre de téléportations) : on en reçoit
+  une en rejoignant. Que « une fois qu'on rejoint » ait voulu dire « dès qu'on a rejoint » ou
+  « une seule fois », le résultat est le même.
 - Ouvert : si l'on quitte son alliance et qu'on en rejoint une autre, reçoit-on une autre
   téléportation ?
 - Piste proposée par le propriétaire (« pourquoi pas … on pourrait ») : monter d'étage donne
