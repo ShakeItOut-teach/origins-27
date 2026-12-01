@@ -2,6 +2,11 @@
 
 Date : 2026-12-01 · État : acceptée (réponses du propriétaire du 01/12/2026)
 
+Mise à jour du 01/12/2026 : le propriétaire a répondu ensuite aux six points de la liste
+(ADR 0032). Il y a deux téléportations, celle de l'alliance et celle de l'étage, chacune
+valable 3 jours. La liste « Ce qui reste à préciser pour R-139 » de l'ADR 0032 remplace
+celle-ci.
+
 ## Contexte
 
 L'ADR 0030 laissait quatre points ouverts dans sa liste « Ce qui reste à préciser pour R-139 ».
