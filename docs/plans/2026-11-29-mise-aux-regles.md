@@ -30,7 +30,7 @@ données n° 1, 2, 3, 4, 7, 27, 32.
 **Le compteur.**
 
 - Écarts à corriger : 168 — 14 bloquants, 81 majeurs, 73 mineurs (plus les 8 déjà résolus).
-- Tâches : 139 — lot 1 : 12 ; lot 2 : 12 ; lot 3 : 12 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 9 ;
+- Tâches : 140 — lot 1 : 12 ; lot 2 : 12 ; lot 3 : 13 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 9 ;
   lot 7 : 29.
 - Les 25 contrôles « à construire » de `docs/regles/dette.json` sont tous rattachés à une
   tâche (cité dans « Terminé quand »). Il en reste 23 : R-10 a livré celui de B-08, R-11 celui de B-14.
@@ -881,6 +881,31 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Attend :** rien pour écrire la spécification ; elle fera préciser au propriétaire ce que
   ses réponses ne disent pas (liste dans l'ADR 0037). À livrer avant que le propriétaire
   ouvre la première vraie saison ; plus d'échéance au 20/12/2026 (ADR 0026, réponse 1).
+- **Écarts couverts :** aucun des rapports — décision du propriétaire
+
+### R-140 — L'arbre de l'alliance
+
+- **Règles :** B-01, B-06, B-19, B-20, B-23, B-25, C-15, C-16, C-17, F-03, F-14 ;
+  décision du propriétaire du 01/12/2026 (ADR 0036, section 6)
+- **Gravité :** majeur
+- **Rôle :** `equilibrage` pour la spécification et les chiffres, puis `backend-senior` et
+  `interface-senior`
+- **Fichiers :** `docs/specs/2026-12-01-arbre-d-alliance-design.md` d'abord ; elle dit les
+  fichiers de `data`, du moteur, du serveur et de l'écran (sa partie 13)
+- **Constat :** le propriétaire veut : « Oui c'est un espace dédié dans les menus de
+  l'alliance pour donner des rss afin qu'elle progresse sur ses recherches, exemple avoir plus
+  de membres. Il faut un arbre d'alliance quoi comme dans ROC (le jeu) », puis, à la
+  proposition de faire notre propre arbre sans copier un autre jeu : « Oui biensur. »
+  Aujourd'hui, les neuf technologies sont toutes ouvertes dès le début, sans durée, au milieu
+  de la fiche d'alliance ; aucune ne donne plus de membres ; chaque partie garde sa propre
+  copie des technologies et de la recommandée.
+- **Terminé quand :** la spécification est écrite (fait le 01/12/2026, état : proposition) et
+  acceptée par le propriétaire (ses 8 questions, partie 11) ; l'arbre est construit comme elle
+  le dit, commun à tout le banc, sans rien retirer de ce qu'une alliance a déjà gagné ; tests
+  du moteur (ouverture, maturation, relecture d'un ancien état) et du serveur ; mesures
+  branchées ; captures téléphone et ordinateur.
+- **Attend :** les réponses du propriétaire ; l'ADR 0037 (rangs de l'alliance) pour savoir qui
+  choisit la recherche conseillée.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse
@@ -1794,7 +1819,7 @@ B-29 R-15, B-30 R-29, B-31 R-24, F-08 R-69, F-11 R-47, F-12 R-45, F-13 R-09, F-1
 F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière : ADR dans la
 même PR. Cinq tâches de plus (R-133 à R-137) sont nées des relectures du gardien, le jour
 même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la relecture de R-11.
-R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023).
+R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036).
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
 
