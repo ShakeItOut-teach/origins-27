@@ -2,6 +2,10 @@
 
 Date : 2026-12-01 · État : acceptée (réponses du propriétaire du 01/12/2026)
 
+Mise à jour du 01/12/2026 : le propriétaire a précisé ensuite la zone « skins » (ADR 0033) :
+une boutique qui vend des apparences, modèle économique du jeu. La liste « Ce qui reste à
+préciser pour R-139 » de l'ADR 0033 remplace celle-ci.
+
 ## Contexte
 
 L'ADR 0031 laissait six points ouverts dans sa liste « Ce qui reste à préciser pour R-139 ».
