@@ -222,8 +222,7 @@ R-139.
 ## Conséquences
 
 - La boutique d'apparences est décidée : un onglet, en argent réel, sans avantage, hors podium,
-  avec des apparences de saison gardées au compte. Elle attend le mois de test, le lancement
-  en réel et les démarches du propriétaire.
+  avec des apparences de saison gardées au compte. Son paiement attend le mois de test, le lancement en réel et les démarches du propriétaire ; la boutique elle-même aussi, lecture à confirmer (point 8).
 - Aucun échange entre joueurs, et pas de dons (entre joueurs : lecture à confirmer, point 7).
   Les comptes multiples seront détectés,
   signalés puis bannis : une mécanique nouvelle du serveur, à concevoir.
