@@ -207,7 +207,9 @@ Le même jour, il a répondu à ce qui restait ouvert (ADR 0027) : il accepte pa
 l'effacement de la partie figée 30 jours après la saison ; une saison ouvre à 8 h ; le lien
 de la saison suivante part aussi par e-mail, par un message dans le jeu et par une
 notification ; on peut s'inscrire en donnant l'identifiant d'un ami. Chaque joueur aura un nom qu'il choisit,
-suivi d'un code, et « ça peut etre aussi son discord » (ADR 0028).
+suivi d'un code, et « ça peut etre aussi son discord » : on pourra relier son compte Discord
+et se connecter avec lui. Les 8 h sont l'heure de Paris, et les APEX du podium se classent par
+leur puissance (ADR 0028).
 
 **Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
 confirmer ou préciser est dans l'ADR 0028 (« Ce qui reste à préciser pour R-139 ») ; elle

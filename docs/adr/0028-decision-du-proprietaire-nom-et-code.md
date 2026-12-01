@@ -1,6 +1,6 @@
-# ADR 0028 — La décision du propriétaire : un nom et un code pour chaque joueur
+# ADR 0028 — Les décisions du propriétaire : un nom et un code, Discord, l'heure, le podium APEX
 
-Date : 2026-12-01 · État : acceptée (réponse du propriétaire du 01/12/2026)
+Date : 2026-12-01 · État : acceptée (réponses du propriétaire du 01/12/2026)
 
 ## Contexte
 
@@ -11,24 +11,57 @@ nom choisi par le joueur, suivi d'un code donné par le jeu (par exemple « Thie
 on lui a posé la question : « Pour reconnaître un joueur : un nom libre avec un code, ou un nom
 unique ? »
 
-Cet ADR garde sa réponse mot pour mot, avec ce qu'elle décide et ce qu'elle laisse ouvert. Ce
+On lui a ensuite présenté les deux lectures possibles de sa réponse (a et b ci-dessous), et
+reposé deux points de la liste de l'ADR 0027 (l'heure de Paris, le rang du podium APEX). Il a
+répondu à chacun en citant la question.
+
+Cet ADR garde ses réponses mot pour mot, avec ce qu'elles décident et ce qu'elles laissent ouvert. Ce
 qui n'est pas entre guillemets n'est pas de lui. Une **lecture** est une façon de comprendre
 ses mots : elle reste à lui faire confirmer.
 
-## La réponse
+## Le nom et le code
 
-« nom + code et ça peut etre aussi son discord »
-
-## Décision
+Réponse : « nom + code et ça peut etre aussi son discord »
 
 - Chaque joueur a un nom qu'il choisit, suivi d'un code donné par le jeu. Deux joueurs peuvent
   choisir le même nom ; le code les distingue. C'est ce nom et ce code qu'on donne pour
   s'inscrire comme ami, et que montre le podium.
 - « ça peut etre aussi son discord » : le joueur peut aussi se faire reconnaître par son
-  Discord. Deux lectures sont possibles, à lui faire choisir :
+  Discord. Deux lectures lui ont été présentées :
   - **lecture a** : il peut écrire son pseudo Discord comme nom, à la main ;
   - **lecture b** : il peut relier son compte Discord au jeu, qui reprend alors son nom
     Discord, et s'en servir pour se connecter.
+
+## Discord
+
+Question citée : « b. Il relie son compte Discord au jeu, qui reprend son nom Discord, et il peut
+ensuite se connecter avec Discord au lieu de l'e-mail. Cette connexion n'existe pas encore : il
+faudrait la construire. L'ancien jeu l'avait prévue, mais je n'ai pas vérifié si elle a été
+activée. » Réponse : « ca avait été fait de mémoire »
+
+- Décision : c'est la lecture b. Le joueur peut relier son compte Discord, le jeu reprend son
+  nom Discord, et il peut se connecter avec Discord.
+- Son souvenir : la connexion par Discord avait été faite dans l'ancien jeu.
+- Fait : l'ancien jeu en avait le code. `cloudDiscord` dans `js/28-compte.js` (branche
+  `archive/brouillon-v1`) appelle `signInWithOAuth({provider:"discord", …})`, et le bouton
+  ne se montre que si Discord est activé dans Supabase (`cloudProviders`, qui lit
+  `/auth/v1/settings`). Le dépôt ne dit pas si Discord a été activé dans le projet Supabase de
+  l'ancien jeu ; `docs/SUPABASE.md` de la même branche décrit comment le faire.
+
+## L'heure
+
+Question citée : « Les 8 h sont-elles l'heure de Paris ». Réponse : « oui ».
+
+- Décision : une saison ouvre le 1er du mois à 8 h, heure de Paris, et ferme le 28 à 8 h,
+  heure de Paris. L'heure suit le passage à l'heure d'été et d'hiver.
+
+## Le podium APEX
+
+Question citée : « Le podium APEX se classe-t-il par la puissance, avec les troupes tuées
+affichées à côté ? » Réponse : « oui ».
+
+- Décision : les APEX se classent par leur puissance à la fermeture ; les troupes qu'ils ont
+  tuées sont montrées à côté, sans compter pour le rang.
 
 ## Faits
 
@@ -54,13 +87,10 @@ ses mots : elle reste à lui faire confirmer.
 
 Cette liste remplace celle de l'ADR 0027.
 
-1. Le Discord : lecture a (le pseudo écrit à la main) ou lecture b (le compte Discord relié) ?
-2. Le 2e et le 3e ont-ils aussi une apparence argent et bronze (ADR 0027, réponse 5) ?
-3. Les 8 h sont-elles l'heure de Paris ?
-4. Le rang du podium APEX : par la puissance, avec les troupes tuées montrées à côté ?
-5. Arriver avec un ami : même monde, près de lui, puis dans son alliance au jour 9 ? Le
+1. Le 2e et le 3e ont-ils aussi une apparence argent et bronze (ADR 0027, réponse 5) ?
+2. Arriver avec un ami : même monde, près de lui, puis dans son alliance au jour 9 ? Le
    déplacement une fois par saison est-il gardé ?
-6. La notification « tout court » : celle du téléphone ou du navigateur ?
+3. La notification « tout court » : celle du téléphone ou du navigateur ?
 
 Les changements de chemins d'une saison à l'autre, tirés une fois à l'ouverture, restent à
 confirmer avec le chantier de l'APEX, hors R-139. Les accélérateurs de 10 et 20 minutes dans
@@ -73,5 +103,6 @@ R-139.
   joueur choisit son nom, ce qui est refusé (longueur, mots injurieux), et comment on le
   signale, comme on signale un message de la discussion.
 - Le nom d'espèce reste : il dit ce qu'est l'organisme, le nom choisi dit qui le joue.
-- La lecture b demanderait une connexion nouvelle par Discord, donc un ADR à elle (un service
-  extérieur de plus pour les comptes).
+- La connexion par Discord (lecture b) est un service extérieur de plus pour les comptes : elle
+  aura son ADR. Elle demande une application Discord, créée par le propriétaire sur le site de
+  Discord ; son code secret reste chez lui et ne passe jamais par un agent.
