@@ -2,6 +2,10 @@
 
 Date : 2026-12-01 · État : acceptée (réponses du propriétaire du 01/12/2026)
 
+Mise à jour du 01/12/2026 : le propriétaire a répondu ensuite aux quatre points de la liste
+(ADR 0031). La téléportation près du chef est gratuite, immédiate et impossible si on est
+attaqué. La liste « Ce qui reste à préciser pour R-139 » de l'ADR 0031 remplace celle-ci.
+
 ## Contexte
 
 L'ADR 0029 laissait ouvert, au point 3 de sa liste, le détail du déplacement léger. On a posé
