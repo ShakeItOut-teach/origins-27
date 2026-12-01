@@ -26,8 +26,9 @@ ses mots : elle reste à lui faire confirmer.
 « Non, le marché, on doit créer une boutique pour la vente de skins spécifiques qui sera notre
 business modele. Donc un onglet aussi avec "on montre" les apaprences »
 
-- Décision : le commerce n'est ni un échange entre joueurs ni un achat avec les ressources du
-  jeu. C'est une boutique qui vend des apparences (« skins spécifiques »).
+- Décision : c'est une boutique qui vend des apparences (« skins spécifiques »).
+- Lecture, à confirmer : son « Non » écarte les échanges entre joueurs et les achats avec les
+  ressources du jeu.
 - Décision : cette boutique sera le modèle économique du jeu (« notre business modele »).
 - Décision : il y a aussi un onglet où l'on montre les apparences.
 - Lecture, à confirmer : les apparences se paient en argent réel, puisque c'est le modèle
@@ -46,11 +47,15 @@ business modele. Donc un onglet aussi avec "on montre" les apaprences »
 
 - Aucun paiement n'existe dans le jeu. La conception de départ les mettait « hors périmètre
   pour l'instant » (`docs/specs/2026-11-23-origins-27-nouveau-depart-design.md`, partie 9).
-  Cette décision les fait entrer dans le projet, à une date encore à fixer.
+  Si les apparences se paient en argent réel (lecture à confirmer), les paiements entrent dans
+  le projet, à une date encore à fixer.
 - La seule boutique du jeu est la boutique d'alliance, payée en crédits (ADR 0032).
 - Le bilan des jeux comparables conseillait de dire « tout ce que les autres font payer est
-  gratuit ici » (`docs/veille/2026-11-25-bilan-jeux-comparables.md`). Vendre seulement des
-  apparences, sans avantage, reste compatible avec ce conseil.
+  gratuit ici » (`docs/veille/2026-11-25-bilan-jeux-comparables.md`, ligne 123). Il comptait
+  aussi parmi nos atouts « Gratuit, sans avantage payant » (ligne 120).
+- Avis du projet, pas un fait : si une apparence ne donne aucun avantage (lecture à
+  confirmer), cet atout reste vrai ; la phrase « tout ce que les autres font payer est gratuit
+  ici » serait à revoir.
 - Les contrôles du dépôt refusent déjà une clé de paiement écrite dans le code
   (`scripts/regles/controles/depot.cjs`).
 - Une apparence ne cache ni la cellule ni ses niveaux (F-14, charte).
@@ -72,6 +77,8 @@ Rien n'est construit, ni choisi. Pour mémoire :
 Cette liste remplace celle de l'ADR 0032.
 
 1. La boutique d'apparences :
+   - « Non » : la boutique exclut-elle les échanges entre joueurs et les achats avec les
+     ressources du jeu ?
    - les apparences se paient-elles en argent réel ?
    - est-ce un onglet du jeu, et non un lieu de la carte ?
    - « "on montre" les apparences » : l'onglet présente ce qu'on peut avoir, ou les joueurs y
