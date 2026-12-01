@@ -230,11 +230,16 @@ l'ouverture de la saison (ADR 0034). La boutique d'apparences est un onglet, en 
 sans avantage, hors podium, avec des apparences de saison gardées au compte ; le paiement
 attend « le premier mois en beta test » et le lancement en réel. Aucun échange ni don entre
 joueurs ; les comptes multiples seront détectés, signalés puis bannis. Un chef qui vit plus
-profond et qui est inactif est retiré, puis l'alliance vote (ADR 0035).
+profond et qui est inactif est retiré, puis l'alliance vote (ADR 0035). Il faut passer 24 h
+sans alliance avant d'en rejoindre une autre ; deux joueurs liés vivent dans la même zone et
+montent ensemble ; l'alliance a un endroit réservé quand elle monte ; un chef sans connexion
+pendant 24 h est retiré, puis un vote de 12 h choisit parmi 4 vice-chefs ; un compte multiple
+est banni d'office, puni par les léviathans, et effacé s'il récidive (accord à confirmer) ; la
+boutique vient après le lancement en réel, en argent réel seulement (ADR 0036).
 
 **Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
-confirmer ou préciser est dans l'ADR 0035 (« Ce qui reste à préciser pour R-139 ») ; elle
-remplace celles des ADR 0025 à 0034.
+confirmer ou préciser est dans l'ADR 0036 (« Ce qui reste à préciser pour R-139 ») ; elle
+remplace celles des ADR 0025 à 0035.
 
 **Après une liaison à un e-mail, l'ancien compte de visiteur est effacé s'il est réellement
 vide** (30/11/2026, ADR 0024). Question : « Après liaison à un e-mail, j'efface l'ancien
@@ -852,20 +857,21 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   à la saison suivante, et des amis qui se regroupent après avoir rejoint une alliance. Si
   médailles et apparence durent au-delà de la saison, elles suivent le compte du joueur
   (R-106) et survivent à l'effacement des tables de saison (R-12). L'apparence ne cache ni la
-  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0035, « Ce qui reste à
+  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0036, « Ce qui reste à
   préciser pour R-139 ».
 - **Réponses du propriétaire (ADR 0026 et 0027) :** les 16 questions ont une réponse ; ce qui
-  reste à trancher est dans l'ADR 0035, qui remplace les listes des ADR 0025 à 0034.
+  reste à trancher est dans l'ADR 0036, qui remplace les listes des ADR 0025 à 0035.
   Un nom choisi et un code pour chaque joueur (ADR 0028). Amis « un peu éloignés » (ADR 0032) ; déplacements légers,
   lents et coûteux (ADR 0029). Téléportation près du chef après l'alliance (ADR 0030), gratuite et immédiate (ADR 0031), valable 3 jours ; une autre offerte en montant d'étage ;
   coordonnées sur la carte (ADR 0032). Boutique d'apparences, modèle économique (ADR 0033). Un « stock » à ouvrir, rappels par
   messages (ADR 0034). Paiement après le mois de test et le lancement en réel ; chef plus profond et inactif
-  retiré (ADR 0035).
+  retiré (ADR 0035). 24 h sans alliance, liens qui montent ensemble, vice-chefs, bannissement
+  des comptes multiples (ADR 0036).
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
 - **Attend :** rien pour écrire la spécification ; elle fera préciser au propriétaire ce que
-  ses réponses ne disent pas (liste dans l'ADR 0035). À livrer avant que le propriétaire
+  ses réponses ne disent pas (liste dans l'ADR 0036). À livrer avant que le propriétaire
   ouvre la première vraie saison ; plus d'échéance au 20/12/2026 (ADR 0026, réponse 1).
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
