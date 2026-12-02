@@ -1,7 +1,7 @@
 # L'arbre de l'alliance — conception (proposition)
 
 Date : 2026-12-01 · État : **proposition ; le propriétaire a répondu à 7 des 8 questions le
-02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039). Ces ADR l'emportent
+02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039 et 0040). Ces ADR l'emportent
 sur ce document pour ce qu'ils décident ; leurs lectures restent à confirmer.** Tâche R-140 du
 plan `docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est construit. Ce qui est entre
 guillemets et attribué au propriétaire est copié de l'ADR cité ; tout le reste est une
@@ -174,7 +174,13 @@ choisissent d'y entrer.
 
 _Mise à jour du 02/12/2026 (ADR 0039)_ : une alliance a 50 places, jusqu'à 70 avec Banc élargi
 (+4 par niveau) ; le placement automatique la remplit de joueurs actifs jusqu'à 50 ; au-delà,
-c'est le point 8 de l'ADR 0039. Voir « Le rechiffrage du 02/12/2026 » (partie 6).
+c'est la section 7 de l'ADR 0040. Voir « Le rechiffrage du 02/12/2026 » (partie 6).
+
+_Mise à jour du 02/12/2026 (ADR 0040)_ : la limite devient vraie, comme proposé plus haut : une
+alliance pleine refuse les nouveaux ; pour faire de la place, elle monte Banc élargi ou retire
+un membre. Le placement automatique remplit chaque alliance jusqu'à 50, en commençant par la
+moins remplie ; les places 51 à 70 sont pour ceux qui choisissent d'entrer. Cela remplace
+l'arrêt à 20 et les places 21 à 30 du paragraphe précédent.
 
 Pas de recherche « en plus » sur les rangs, les vice-chefs ou la téléportation : elles
 toucheraient à des mécaniques encore en discussion (ADR 0036, ADR 0037).
@@ -334,10 +340,11 @@ même avec des dons sans fin. Le niveau 1 compte tout de suite : le premier don 
   apprend à donner avant qu'une branche nouvelle n'arrive.
 - Bourse du banc s'arrête à +25 % : plus haut, le « chantier terminé sur-le-champ » de la
   boutique (1 600 crédits) deviendrait trop fréquent.
-- **Le recrutement d'office s'arrête à 20 humains**, même quand Banc élargi a ouvert plus de
-  places : `benchBanner` remplit d'abord le banc qui compte déjà le plus d'humains ; sans ce
-  plafond, tous les joueurs finiraient dans la même alliance. Les places 21 à 30 se remplissent
-  par le choix des joueurs.
+- Première version, remplacée : le recrutement d'office s'arrêtait à 20 humains, même quand
+  Banc élargi avait ouvert plus de places (`benchBanner` remplit d'abord le banc qui compte déjà
+  le plus d'humains). Depuis l'ADR 0040 (section 7), le placement remplit l'alliance la moins
+  remplie jusqu'à 50, et Banc élargi donne +4 places par niveau, de 50 à 70 (rechiffrage
+  ci-dessous).
 
 ### Le cadeau du jour : la table s'allonge, rien ne baisse
 
@@ -359,7 +366,7 @@ au cadeau (80 sucre ne valent plus grand-chose au palier 12).
 | Un banc plein et très actif finit tout trop tôt   | 20 humains : jour 14,9 ; 30 : jour 13,5 ; jamais en 2 jours  | Le mesurer ; si c'est trop tôt, relever la pente des seuils. Pas de prix qui monte avec la taille du banc : un membre inactif pénaliserait les autres. |
 | La taille de la bannière, tirée au hasard, décide | ±20 % de membres simulés : fini au jour 24,6, ou pas du tout | Rythme fixe par bannière                                                                                                                               |
 | Le don d'un humain seul pèse peu                  | 11 % du rythme du banc                                       | Lui montrer sa part ; crédits et rang d'Officier restent ses récompenses                                                                               |
-| Banc élargi rassemble tous les humains            | le recrutement d'office remplit le banc le plus garni        | Recrutement d'office plafonné à 20                                                                                                                     |
+| Banc élargi rassemble tous les humains            | le recrutement d'office remplit le banc le plus garni        | Recrutement d'office plafonné à 20 ; remplacé : placement dans la moins remplie jusqu'à 50 (ADR 0040)                                                  |
 | Plus de places et plus de dons s'entraînent       | un gain de 0,5 à 1 jour                                      | À surveiller                                                                                                                                           |
 
 ### Le rechiffrage du 02/12/2026
@@ -430,14 +437,14 @@ elle ne pousse pas à exclure un joueur qui dort.
 
 **Les risques nouveaux.**
 
-| Risque                                                                                                         | Parade proposée                                                                                                                  |
-| -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Un petit monde n'a qu'une alliance : plus d'ennemi, Conquête ne sert à rien                                    | Toujours au moins deux alliances (question au propriétaire, ADR 0039, point 4)                                                   |
-| L'arrondi : 60 joueurs actifs pour une alliance de 50                                                          | Arrondir au-dessus : 60 joueurs actifs font deux alliances                                                                       |
-| Le placement remplit jusqu'à 70 : les alliances les plus avancées absorbent les nouveaux, les autres se vident | Placer dans l'alliance la moins remplie, jusqu'à 50 ; les places 51 à 70 par choix (question au propriétaire, ADR 0039, point 8) |
-| Des alliances très inégales                                                                                    | Le mesurer : l'écart est de quelques pour cent de bonus                                                                          |
-| Des membres qui ne jouent plus gardent une place                                                               | À traiter avec les rangs (ADR 0037)                                                                                              |
-| Environ 1 500 dons par jour dans le même arbre                                                                 | Des additions sûres côté serveur (`backend-senior`)                                                                              |
+| Risque                                                                                                         | Parade proposée                                                                                                       |
+| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Un petit monde n'a qu'une alliance : plus d'ennemi, Conquête ne sert à rien                                    | Toujours au moins deux alliances, complétées par des alliances de bots (décidé, ADR 0040, section 3)                  |
+| L'arrondi : 60 joueurs actifs pour une alliance de 50                                                          | Arrondir au-dessus : 60 joueurs actifs font deux alliances                                                            |
+| Le placement remplit jusqu'à 70 : les alliances les plus avancées absorbent les nouveaux, les autres se vident | Placer dans l'alliance la moins remplie, jusqu'à 50 ; les places 51 à 70 par choix (décidé, ADR 0040, section 7)      |
+| Des alliances très inégales                                                                                    | Le mesurer : l'écart est de quelques pour cent de bonus                                                               |
+| Des membres qui ne jouent plus gardent une place                                                               | Ils restent ; le chef décide, avec un panneau de gestion (ADR 0040, section 2), à concevoir avec les rangs (ADR 0037) |
+| Environ 1 500 dons par jour dans le même arbre                                                                 | Des additions sûres côté serveur (`backend-senior`)                                                                   |
 
 À mesurer en plus (partie 12), en totaux : nombre d'alliances par monde ; humains par
 alliance (le moins, le plus) ; humains dans les places 51 à 70 ; joueurs sans alliance et
@@ -477,7 +484,7 @@ La fiche d'alliance d'aujourd'hui empile une dizaine de rubriques. Proposition :
 1. **Banc** — niveau, membres, votre rang, cadeau du jour, entraide, les humains du banc ;
 2. **Arbre** — la Planche de l'arbre, l'espace dédié aux dons ;
 3. **Boutique** — les crédits et ce qu'ils achètent ;
-4. **Bannières** — les six bannières, changer ou rejoindre ;
+4. **Bannières** — les bannières du monde (au moins deux, ADR 0040), changer ou rejoindre ;
 5. puis la politique (chef, guerres, discussion) et ce que les rangs d'alliance ajouteront
    (ADR 0037).
 
@@ -573,8 +580,8 @@ Rien de ce qu'une alliance a gagné n'est perdu.
    sept recherches nouvelles à zéro et aucune maturation en cours : les niveaux déjà atteints
    ne repassent pas par la maturation. Un test relit un état d'avant (`C-16`).
 7. **Les nouveaux réglages ne font qu'avancer** (partie 6) : les seuils sont multipliés par
-   6,25 et les points déjà versés par 25/4, donc aucun niveau ne recule ; le rythme plus fort des membres simulés fait seulement avancer ;
-   le nouveau prix du don ne vaut que pour les dons à venir ; les crans du cadeau du jour ne
+   6,25 et les points déjà versés par 25/4, donc aucun niveau ne recule ; le rythme plus fort
+   des membres simulés fait seulement avancer ; le nouveau prix du don ne vaut que pour les dons à venir ; les crans du cadeau du jour ne
    baissent pas.
 8. **Le passage à l'arbre commun** (partie 5) : à la mise en ligne, l'arbre de chaque bannière
    sur le serveur part de ce que la partie du membre le plus avancé de cette bannière garde,
@@ -598,6 +605,14 @@ reste à lui demander est dans l'ADR 0038 ; elle remplace les questions ci-desso
 recherches ; le placement automatique remplit chaque alliance de joueurs actifs, sans
 s'arrêter à 20 ; le nombre d'alliances suit le nombre de joueurs actifs (10 pour 500, 6 pour 300) ; le prix du don monte avec la progression (question 6). À confirmer : les alliances
 restent au jour 9. La liste à jour est dans l'ADR 0039 ; elle remplace celle de l'ADR 0038.
+
+**Fin du 02/12/2026 (ADR 0040).** Confirmé : 50 places, jusqu'à 70 avec les recherches ; les
+alliances restent au jour 9 ; le chef et ses vice-chefs choisissent la conseillée ; l'arbre
+fini vers le jour 24 pour une alliance pleine et active. Décidé : une alliance pleine refuse les
+nouveaux (question 3) ; elle fait de la place par Banc élargi ou en retirant un membre ; un
+joueur inactif reste dans son alliance, le chef décide, avec un panneau de gestion ; au moins
+deux alliances par monde, complétées par des alliances de bots ; le placement remplit la moins
+remplie jusqu'à 50. La liste à jour est dans l'ADR 0040 ; elle remplace celle de l'ADR 0039.
 
 1. **Les noms.** L'espace s'appelle « L'arbre de l'alliance », la quatrième branche
    « Symbiose », et la recherche choisie par l'alliance « la conseillée » (aujourd'hui « la
@@ -644,7 +659,7 @@ tailles revues le 02/12/2026 avec l'ADR 0039) :
 ## 13. Ce qu'il faudra construire
 
 Une fois les réponses reçues, en tâches courtes. Les places, le placement automatique et le
-nombre d'alliances suivent l'ADR 0039 et « Le rechiffrage du 02/12/2026 » (partie 6).
+nombre d'alliances suivent les ADR 0039 et 0040, et « Le rechiffrage du 02/12/2026 » (partie 6).
 
 1. `data` : les seize recherches, les mères, les seuils, les durées, le don, les textes FR/EN
    (`equilibrage`, `backend-senior`).
@@ -652,10 +667,11 @@ nombre d'alliances suivent l'ADR 0039 et « Le rechiffrage du 02/12/2026 » (par
    d'alliance), la maturation (elle compte aussi dans `bannerProgress` et `allianceDue`), le
    prix du don selon le palier, le don ×5, la conseillée, le rythme fixe par bannière, les
    seuils rechiffrés, 50 places et Banc élargi jusqu'à 70, le placement automatique de joueurs
-   actifs, un nombre d'alliances qui suit le nombre de joueurs actifs, les effets de la
-   Symbiose, le cadeau
-   prolongé, la relecture des anciens états (`backend-senior`).
-3. `server` : l'arbre commun par bannière, l'ordre de don, la limite de places, avec son ADR
+   actifs dans la moins remplie jusqu'à 50, un nombre d'alliances qui suit le nombre de joueurs
+   actifs (au moins deux, complétées par des alliances de bots), les effets de la Symbiose, le
+   cadeau prolongé, la relecture des anciens états (`backend-senior`).
+3. `server` : l'arbre commun par bannière, l'ordre de don, la limite de places (une alliance
+   pleine refuse les nouveaux), avec son ADR
    (`backend-senior`).
 4. `client` : les onglets de l'alliance et la Planche de l'arbre (`interface-senior`).
 5. `bots` : les robots joueurs donnent et conseillent ; une mesure avant et après au journal
