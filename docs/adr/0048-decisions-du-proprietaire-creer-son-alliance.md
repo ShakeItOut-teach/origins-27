@@ -30,14 +30,16 @@ journée d'économies de production quoi. »
 - Décision : créer une alliance coûte peu : « une demi journée d'économies de production ».
 - Lecture, à confirmer : le prix est ce que sa cellule produit en 12 heures, en sucre et en
   briques, au moment où il crée l'alliance.
-- Fait : la cellule ne produit d'elle-même que du sucre et des briques ; les protéines ne
-  s'obtiennent qu'en chassant (`productionRate`, `packages/core/src/stats.ts`). Aujourd'hui,
-  aucun ordre ne crée d'alliance : on ne peut que rejoindre une bannière (`joinAlliance`,
-  `packages/data/src/unlocks.ts`).
+- Fait : la production passive de la cellule ne porte que sur le sucre et les briques
+  (`productionRate`, `packages/core/src/stats.ts`) ; les protéines viennent d'autres sources
+  (chasses, pillages des rivaux, duels, coffres, quêtes, carcasses, cadeau d'alliance).
+  Aujourd'hui, aucun ordre ne crée d'alliance : on ne peut que rejoindre une bannière
+  (`joinAlliance`, `packages/data/src/unlocks.ts`).
 - Sa réponse ne dit pas à partir de quel jour.
 - Lecture, à confirmer : un joueur peut créer une alliance dès qu'il est sans alliance. Comme
   le jeu lui donne d'office sa première alliance au palier 9 (ADR 0042, section 1 ; ADR 0047,
-  section 1), cela arrive au plus tôt après qu'il a quitté celle-ci.
+  sections 1 et 5), cela arrive au plus tôt après qu'il a quitté celle-ci, ou qu'il en a été
+  retiré par son chef (ADR 0040, section 5).
 
 ## 3. Des alliances en nombre
 
@@ -79,7 +81,7 @@ Cette liste remplace celle de l'ADR 0047.
 1. « une demi journée d'économies de production » : c'est bien ce que votre cellule produit en
    12 heures, en sucre et en briques, au moment où vous créez l'alliance ?
 2. On peut créer une alliance dès qu'on est sans alliance, donc au plus tôt après avoir quitté
-   la première, que le jeu donne d'office. C'est bien ça ?
+   la première, que le jeu donne d'office, ou en avoir été retiré. C'est bien ça ?
 3. « Non il peut y en avoir beaucoup » : une alliance créée s'ajoute aux 10 alliances du monde,
    sans prendre la place d'une alliance de bots, et il n'y a pas de nombre maximum. C'est bien
    ça ?
@@ -91,6 +93,7 @@ Cette liste remplace celle de l'ADR 0047.
 - Quand les alliances de joueurs sont pleines, une alliance de bots devient une alliance de
   joueurs pour accueillir le joueur suivant.
 - Un joueur qui ne vient plus garde sa place ; aucun bot ne la reprend.
-- Les trois points ci-dessus sont des confirmations de lectures. La spécification de l'arbre
+- Les trois points de « Ce qui reste à préciser pour R-140 » ne demandent que la confirmation
+  de lectures. La spécification de l'arbre
   reste une proposition jusqu'à ses réponses, et tant que la proposition des rangs d'alliance
   (ADR 0037, section 2) n'est pas faite.

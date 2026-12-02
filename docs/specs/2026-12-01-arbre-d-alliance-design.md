@@ -715,12 +715,13 @@ nombre d'alliances suivent les ADR 0039, 0040, 0041 et 0046 à 0048, et « Le re
    palier 9 plus tard, pour sa première alliance : ADR 0042, section 1, et ADR 0047 ; quand
    les alliances de joueurs ont 50 joueurs, une alliance de bots devient alliance de joueurs,
    ADR 0048), la demande d'entrée (postuler ; le chef et ses vice-chefs acceptent), la
-   création d'une alliance par un joueur sans alliance, seul s'il veut, pour une demi-journée
-   de production, sans bots, en plus des 10 (ADR 0047 et 0048 ; prix et nombre, lectures à
-   confirmer), 10 alliances de 50 organismes par monde, joueurs et bots mêlés (celles des joueurs
-   au prorata des joueurs actifs, venus dans les 3 derniers jours, deux au moins, complétées
-   par des bots ; les autres seulement de bots ; à l'essai, ADR 0046), les effets de la
-   Symbiose, le cadeau prolongé, la relecture des anciens états (`backend-senior`).
+   création d'une alliance par un joueur sans alliance, seul s'il veut, pour une
+   demi-journée de production, sans bots, en plus des 10 (ADR 0047 et 0048 ; prix, ajout aux
+   10 et absence de maximum : lectures à confirmer), 10 alliances de 50 organismes par monde,
+   joueurs et bots mêlés (celles des joueurs au prorata des joueurs actifs, venus dans les
+   3 derniers jours, deux au moins, complétées par des bots ; les autres seulement de bots ;
+   à l'essai, ADR 0046), les effets de la Symbiose, le cadeau prolongé, la relecture des
+   anciens états (`backend-senior`).
 3. `server` : l'arbre commun par bannière, l'ordre de don, la limite de places (une alliance
    pleine refuse les nouveaux), les demandes d'entrée, l'ordre de création d'une alliance,
    avec son ADR (`backend-senior`).
