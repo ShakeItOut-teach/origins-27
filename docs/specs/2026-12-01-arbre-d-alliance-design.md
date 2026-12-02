@@ -1,14 +1,14 @@
 # L'arbre de l'alliance — conception (proposition)
 
 Date : 2026-12-01 · État : **proposition ; le propriétaire a répondu à 7 des 8 questions le
-02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039, 0040 et 0041). Ces ADR
-l'emportent sur ce document pour ce qu'ils décident ; leurs lectures restent à confirmer.**
-Tâche R-140 du plan `docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est construit. Ce qui est entre
-guillemets et attribué au propriétaire est copié de l'ADR cité ; tout le reste est une
-proposition ou une lecture, et c'est dit. Les questions à lui poser sont en partie 11.
-Un texte du jeu qui existe est cité avec sa clé (`alliance.techText`) ; un texte d'écran entre
-guillemets sans clé est un texte nouveau proposé, à écrire dans `data` en français et en
-anglais (partie 9).
+02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039, 0040, 0041 et 0046).
+Ces ADR l'emportent sur ce document pour ce qu'ils décident ; leurs lectures restent à
+confirmer.** Tâche R-140 du plan `docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est
+construit. Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité ;
+tout le reste est une proposition ou une lecture, et c'est dit. Les questions à lui poser sont
+en partie 11. Un texte du jeu qui existe est cité avec sa clé (`alliance.techText`) ; un texte
+d'écran entre guillemets sans clé est un texte nouveau proposé, à écrire dans `data` en
+français et en anglais (partie 9).
 
 ## 1. Ce que le propriétaire a demandé
 
@@ -628,6 +628,14 @@ monde, joueurs et bots mêlés : celles des joueurs au prorata, complétées par
 alliances de bots seulement. La liste à jour est dans l'ADR 0041 ; elle
 remplace celle de l'ADR 0040.
 
+**Suite du 02/12/2026 (ADR 0046).** Décidé : on essaie 10 alliances de 50 organismes par
+monde, joueurs et bots mêlés, et on regarde comment elles se remplissent ; vers 5 000 joueurs,
+la règle sera revue. Des joueurs peuvent créer une alliance, « ça reste leur choix ». Un
+nouveau joueur n'a pas d'alliance tant qu'il n'est pas prêt ; ensuite, il entre dans une
+alliance qui a une place, en postulant par exemple ; les places 51 à 70 se prennent en
+postulant. Un joueur qui revient sans alliance postule lui-même : le jeu ne le place plus. La
+liste à jour est dans l'ADR 0046 ; elle remplace celle de l'ADR 0041.
+
 1. **Les noms.** L'espace s'appelle « L'arbre de l'alliance », la quatrième branche
    « Symbiose », et la recherche choisie par l'alliance « la conseillée » (aujourd'hui « la
    recommandée »). Ça vous va ?
@@ -673,8 +681,8 @@ tailles revues le 02/12/2026 avec l'ADR 0039) :
 ## 13. Ce qu'il faudra construire
 
 Une fois les réponses reçues, en tâches courtes. Les places, le placement automatique et le
-nombre d'alliances suivent les ADR 0039, 0040 et 0041, et « Le rechiffrage du 02/12/2026 »
-(partie 6).
+nombre d'alliances suivent les ADR 0039, 0040, 0041 et 0046, et « Le rechiffrage du
+02/12/2026 » (partie 6).
 
 1. `data` : les seize recherches, les mères, les seuils, les durées, le don, les textes FR/EN
    (`equilibrage`, `backend-senior`).
@@ -682,13 +690,14 @@ nombre d'alliances suivent les ADR 0039, 0040 et 0041, et « Le rechiffrage du 0
    d'alliance), la maturation (elle compte aussi dans `bannerProgress` et `allianceDue`), le
    prix du don selon le palier, le don ×5, la conseillée, le rythme fixe par bannière, les
    seuils rechiffrés, 50 places et Banc élargi jusqu'à 70, le placement automatique de joueurs
-   actifs dans la moins remplie jusqu'à 50, un nombre d'alliances qui suit le nombre de joueurs
-   actifs (venus dans les 3 derniers jours ; au moins deux alliances, complétées par des
-   alliances de bots jusqu'à 500 organismes), les effets de la Symbiose, le cadeau prolongé,
-   la relecture des anciens états (`backend-senior`).
+   actifs dans la moins remplie jusqu'à 50 (à l'ouverture du jour 9 seulement, lecture de
+   l'ADR 0046 à confirmer), la demande d'entrée (postuler), la création d'une alliance par des
+   joueurs, 10 alliances de 50 organismes par monde, joueurs et bots mêlés (celles des joueurs
+   au prorata des joueurs actifs, venus dans les 3 derniers jours, deux au moins, complétées
+   par des bots ; les autres seulement de bots ; à l'essai, ADR 0046), les effets de la
+   Symbiose, le cadeau prolongé, la relecture des anciens états (`backend-senior`).
 3. `server` : l'arbre commun par bannière, l'ordre de don, la limite de places (une alliance
-   pleine refuse les nouveaux), avec son ADR
-   (`backend-senior`).
+   pleine refuse les nouveaux), les demandes d'entrée, avec son ADR (`backend-senior`).
 4. `client` : les onglets de l'alliance et la Planche de l'arbre (`interface-senior`).
 5. `bots` : les robots joueurs donnent et conseillent ; une mesure avant et après au journal
    d'équilibrage (`equilibrage`).

@@ -283,6 +283,11 @@ un joueur est actif s'il est venu dans les 3 derniers jours, et un joueur sans a
 est placé, « oui s'il reprogresse » ; « On complète, ya toujours 500 joueurs », un joueur qui
 arrive efface un bot sans prendre sa puissance, un joueur qui part n'est pas remplacé. La liste
 à jour est désormais dans l'ADR 0041.
+Suite (ADR 0046) : 10 alliances de 50, joueurs et bots mêlés, « on peut tester comme cela et
+voir comment ça se rempli », à revoir vers « 5000 joueurs » ; des joueurs peuvent créer une
+alliance, « ça reste leur choix » ; un nouveau joueur n'a pas d'alliance tant qu'il n'est pas
+prêt, puis il postule ; les places 51 à 70, « Oui mais il doit postuler » ; un joueur qui
+revient « repostule de lui meme ». La liste à jour est désormais dans l'ADR 0046.
 
 **Après une liaison à un e-mail, l'ancien compte de visiteur est effacé s'il est réellement
 vide** (30/11/2026, ADR 0024). Question : « Après liaison à un e-mail, j'efface l'ancien
@@ -928,7 +933,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 
 - **Règles :** B-01, B-06, B-19, B-20, B-23, B-25, C-15, C-16, C-17, F-03, F-14 ;
   décisions du propriétaire des 01 et 02/12/2026 (ADR 0036, section 6 ; ADR 0037, sections 4
-  et 10 ; ADR 0038, 0039, 0040 et 0041)
+  et 10 ; ADR 0038 à 0041 et 0046)
 - **Gravité :** majeur
 - **Rôle :** `equilibrage` pour la spécification et les chiffres, puis `backend-senior` et
   `interface-senior`
@@ -965,14 +970,20 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   un bot sans prendre sa puissance ; un joueur qui part n'est pas remplacé ; « on reste à 9 »,
   lu comme « le nombre d'alliances est fixé au jour 9 », à confirmer. Ce qui reste à trancher
   est dans l'ADR 0041 (« Ce qui reste à préciser pour R-140 »).
+- **Réponses du propriétaire (ADR 0046) :** 10 alliances de 50 organismes par monde, joueurs
+  et bots mêlés, à l'essai, à revoir vers 5 000 joueurs ; des joueurs peuvent créer une
+  alliance ; un nouveau joueur n'a pas d'alliance tant qu'il n'est pas prêt, puis il postule ;
+  les places 51 à 70 se prennent en postulant ; un joueur qui revient sans alliance postule
+  lui-même, le jeu ne le place plus. Ce qui reste à trancher est dans l'ADR 0046 (« Ce qui
+  reste à préciser pour R-140 »).
 - **Terminé quand :** la spécification est écrite (fait le 01/12/2026, état : proposition) et
-  acceptée par le propriétaire (ADR 0038 à 0041, puis les points que l'ADR 0041 laisse
-  ouverts) ; l'arbre est construit comme elle le dit, commun à tout le banc, sans rien retirer
-  de ce qu'une alliance a déjà gagné ; tests du moteur (ouverture, maturation, relecture d'un
-  ancien état) et du serveur ; mesures branchées ; captures téléphone et ordinateur.
-- **Attend :** ses réponses aux points ouverts de l'ADR 0041 ; la proposition des rangs
+  acceptée par le propriétaire (ADR 0038 à 0041 et 0046, puis les points que l'ADR 0046
+  laisse ouverts) ; l'arbre est construit comme elle le dit, commun à tout le banc, sans rien
+  retirer de ce qu'une alliance a déjà gagné ; tests du moteur (ouverture, maturation, relecture
+  d'un ancien état) et du serveur ; mesures branchées ; captures téléphone et ordinateur.
+- **Attend :** ses réponses aux points ouverts de l'ADR 0046 ; la proposition des rangs
   d'alliance et de leurs pouvoirs (ADR 0037, section 2 ; 4 rangs, ADR 0042, section 11, et ADR 0045, section 1), où entreront le choix de la recherche
-  conseillée, le panneau du chef et le retrait d'un membre.
+  conseillée, le panneau du chef, le retrait d'un membre et l'accord donné à qui postule.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse
@@ -1887,7 +1898,7 @@ F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière 
 même PR. Cinq tâches de plus (R-133 à R-137) sont nées des relectures du gardien, le jour
 même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la relecture de R-11.
 R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036 et
-0037 ; réponses : ADR 0038 à 0041).
+0037 ; réponses : ADR 0038 à 0041 et 0046).
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
 
