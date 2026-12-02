@@ -21,8 +21,7 @@ valide que pour la première alliance du joueur. ensuite ils choisissent »
 - Lecture, à confirmer : un joueur qui quitte son alliance n'est plus jamais inscrit d'office.
   Après les 24 h sans alliance (ADR 0036), il en choisit une, et il peut rester sans alliance
   tant qu'il n'en choisit pas.
-- Fait : aujourd'hui, `ensureAlliance` (`packages/core/src/alliance.ts`) inscrit d'office tout
-  joueur sans alliance, chaque fois que le moteur avance. Il faudra le limiter à la première.
+- Fait : aujourd'hui, `ensureAlliance` (`packages/core/src/alliance.ts`) inscrit d'office tout joueur sans alliance qui a atteint le palier 9 (`alliance.tier`), chaque fois que le moteur avance. Il faudra le limiter à la première.
 
 ## 2. Le chef inactif
 
@@ -72,7 +71,7 @@ Réponse : « Oui »
 Question : « si vous annulez, le joueur récupère-t-il ses troupes ? » Réponse : « On peut avoir
 le choix de le faire oui »
 
-- Décision : quand le propriétaire annule une sanction, il peut choisir de rendre ses troupes
+- Décision : quand le propriétaire annule le bannissement, il peut choisir de rendre ses troupes
   au joueur, ou non.
 
 ## 5. Le groupement de l'alliance
@@ -150,8 +149,8 @@ le stock (type notif point rouge) et qui montre aussi avec un point rouge dans l
 est nouveau. Il faut le voir pour que le point rouge disparaisse »
 
 - Décision : les rappels portent « Plus particulièrement » sur les téléportations.
-- Décision : un petit point rouge apparaît sur le stock quand un objet y arrive.
-- Décision : dans le stock, un point rouge marque ce qui est nouveau. Il disparaît seulement
+- Lecture, à confirmer : un petit point rouge apparaît sur le stock quand un objet y arrive.
+- Lecture, à confirmer : dans le stock, un point rouge marque ce qui est nouveau. Il disparaît seulement
   quand le joueur a vu l'objet.
 - Lecture, à confirmer : « Il est possible d'ajouter » vaut une demande : on ajoute cet effet.
 - Lecture, à confirmer : « un effet qui montre où vont les objets », c'est un petit mouvement qui
@@ -185,7 +184,7 @@ Cette liste remplace celle de l'ADR 0037.
    effacer ces comptes ? Et votre « oui » pour effacer une cellule vaut-il aussi pour leurs
    cellules ?
 6. Le groupement de l'alliance : y en a-t-il un dans chaque zone où ses membres montent ?
-7. Le stock : l'effet que vous décrivez, c'est l'objet qu'on voit partir vers le stock ? Les
+7. Le point rouge du stock : voulez-vous qu'on l'ajoute ? L'effet que vous décrivez, c'est l'objet qu'on voit partir vers le stock ? Les
    objets autres que les téléportations ont-ils seulement le point rouge, sans rappel ?
 8. Les 4 rangs : comptent-ils le chef et les simples membres ? Qui choisit leurs noms ?
 
@@ -200,13 +199,12 @@ R-139. L'arbre d'alliance et le monde de la terre ferme sont des chantiers à pa
   devra changer.
 - Le chef inactif est rétrogradé au rang le plus bas, et le nouveau chef décide de son sort.
 - Les vice-chefs sont nommés selon la régularité de connexion, 2 h après la création de
-  l'alliance, et seulement quand elle a plus de 10 membres.
+  l'alliance, et quand elle a plus de 10 membres (à confirmer, point 3).
 - Les sanctions d'un tricheur : un avertissement, puis la rétrogradation de zone avec des
   léviathans surpuissants et une fenêtre d'explication, puis l'effacement de la cellule. Son
-  accord écrit pour cet effacement est donné. Le propriétaire peut annuler une sanction et
+  accord écrit pour cet effacement est donné. Le propriétaire peut annuler le bannissement et
   choisir de rendre les troupes.
-- Les comptes qui nourrissent les autres perdent leur cellule sans avertissement ; leur
-  suppression en cas de récidive attend son accord clair (point 5).
-- Le stock a un point rouge pour ce qui est nouveau ; les rappels visent surtout les
+- Les comptes qui nourrissent les autres perdent leur cellule sans avertissement, une fois son accord confirmé (point 5) ; leur suppression en cas de récidive attend aussi son accord clair (point 5).
+- Le stock a un point rouge pour ce qui est nouveau (à confirmer, point 7) ; les rappels visent surtout les
   téléportations.
 - 4 rangs d'alliance ; leurs noms restent à proposer et à choisir.

@@ -246,8 +246,7 @@ le défaire (ADR 0037). L'inscription d'office ne vaut que pour la première all
 inactif est rétrogradé au rang le plus bas ; les vice-chefs sont nommés selon la régularité,
 2 h après la création de l'alliance, quand elle a plus de 10 membres. Un tricheur reçoit un
 avertissement, puis une rétrogradation de zone avec des léviathans surpuissants et une
-fenêtre qui explique, puis sa cellule est effacée (accord écrit donné). Un point rouge marque
-ce qui est nouveau dans le stock. 4 rangs d'alliance (ADR 0042).
+fenêtre qui explique, puis sa cellule est effacée (accord écrit donné). Un point rouge marquerait ce qui est nouveau dans le stock (à confirmer). 4 rangs d'alliance (ADR 0042).
 
 **Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
 confirmer ou préciser est dans l'ADR 0042 (« Ce qui reste à préciser pour R-139 ») ; elle
