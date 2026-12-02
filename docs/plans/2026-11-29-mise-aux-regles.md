@@ -242,11 +242,16 @@ pas le compte (accord à confirmer). Des rangs d'alliance avec leurs pouvoirs ; 
 sont nommés automatiquement, et seul le chef peut changer ce choix. Les rappels arrivent à
 l'obtention, puis aux reconnexions du lendemain et du surlendemain. Le lien entre deux joueurs
 sert à se retrouver dans la même zone, chacun paie sa montée, et un coin « amis » permet de
-le défaire (ADR 0037).
+le défaire (ADR 0037). L'inscription d'office ne vaut que pour la première alliance ; le chef
+inactif est rétrogradé au rang le plus bas ; les vice-chefs sont nommés selon la régularité,
+2 h après la création de l'alliance, quand elle a plus de 10 membres. Un tricheur reçoit un
+avertissement, puis une rétrogradation de zone avec des léviathans surpuissants et une
+fenêtre qui explique, puis sa cellule est effacée (accord écrit donné). Un point rouge marque
+ce qui est nouveau dans le stock. 4 rangs d'alliance (ADR 0042).
 
 **Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
-confirmer ou préciser est dans l'ADR 0037 (« Ce qui reste à préciser pour R-139 ») ; elle
-remplace celles des ADR 0025 à 0036.
+confirmer ou préciser est dans l'ADR 0042 (« Ce qui reste à préciser pour R-139 ») ; elle
+remplace celles des ADR 0025 à 0037.
 
 **L'arbre de l'alliance** (02/12/2026, ADR 0038, tâche R-140). Les noms « L'arbre de
 l'alliance », « Symbiose » et « recherche conseillée », les maturations et les quatre
@@ -887,22 +892,24 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   à la saison suivante, et des amis qui se regroupent après avoir rejoint une alliance. Si
   médailles et apparence durent au-delà de la saison, elles suivent le compte du joueur
   (R-106) et survivent à l'effacement des tables de saison (R-12). L'apparence ne cache ni la
-  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0037, « Ce qui reste à
+  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0042, « Ce qui reste à
   préciser pour R-139 ».
 - **Réponses du propriétaire (ADR 0026 et 0027) :** les 16 questions ont une réponse ; ce qui
-  reste à trancher est dans l'ADR 0037, qui remplace les listes des ADR 0025 à 0036.
+  reste à trancher est dans l'ADR 0042, qui remplace les listes des ADR 0025 à 0037.
   Un nom choisi et un code pour chaque joueur (ADR 0028). Amis « un peu éloignés » (ADR 0032) ; déplacements légers,
   lents et coûteux (ADR 0029). Téléportation près du chef après l'alliance (ADR 0030), gratuite et immédiate (ADR 0031), valable 3 jours ; une autre offerte en montant d'étage ;
   coordonnées sur la carte (ADR 0032). Boutique d'apparences, modèle économique (ADR 0033). Un « stock » à ouvrir, rappels par
   messages (ADR 0034). Paiement après le mois de test et le lancement en réel ; chef plus profond et inactif
   retiré (ADR 0035). 24 h sans alliance, liens qui montent ensemble, vice-chefs, bannissement
   des comptes multiples (ADR 0036). Rangs d'alliance, avertissement, cellule effacée et non
-  le compte, rappels, coin « amis » (ADR 0037).
+  le compte, rappels, coin « amis » (ADR 0037). Inscription d'office pour la première alliance
+  seulement, chef rétrogradé, vice-chefs, ordre des sanctions, point rouge du stock, 4 rangs
+  (ADR 0042).
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
 - **Attend :** rien pour écrire la spécification ; elle fera préciser au propriétaire ce que
-  ses réponses ne disent pas (liste dans l'ADR 0037). À livrer avant que le propriétaire
+  ses réponses ne disent pas (liste dans l'ADR 0042). À livrer avant que le propriétaire
   ouvre la première vraie saison ; plus d'échéance au 20/12/2026 (ADR 0026, réponse 1).
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
@@ -953,7 +960,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   de ce qu'une alliance a déjà gagné ; tests du moteur (ouverture, maturation, relecture d'un
   ancien état) et du serveur ; mesures branchées ; captures téléphone et ordinateur.
 - **Attend :** ses réponses aux points ouverts de l'ADR 0041 ; la proposition des rangs
-  d'alliance et de leurs pouvoirs (ADR 0037, section 2), où entreront le choix de la recherche
+  d'alliance et de leurs pouvoirs (ADR 0037, section 2 ; 4 rangs, ADR 0042, section 11), où entreront le choix de la recherche
   conseillée, le panneau du chef et le retrait d'un membre.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
