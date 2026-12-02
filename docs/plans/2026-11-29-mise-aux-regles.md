@@ -937,8 +937,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 ### R-140 — L'arbre de l'alliance
 
 - **Règles :** B-01, B-06, B-19, B-20, B-23, B-25, C-15, C-16, C-17, F-03, F-14 ;
-  décisions du propriétaire des 01 et 02/12/2026 (ADR 0036, section 6 ; ADR 0037, sections 4
-  et 10 ; ADR 0038 à 0041, 0046 et 0047)
+  décisions du propriétaire des 01, 02 et 03/12/2026 (ADR 0036, section 6 ; ADR 0037,
+  sections 4 et 10 ; ADR 0038 à 0041, 0046 et 0047)
 - **Gravité :** majeur
 - **Rôle :** `equilibrage` pour la spécification et les chiffres, puis `backend-senior` et
   `interface-senior`
@@ -984,13 +984,14 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   (« Ce qui reste à préciser pour R-140 »).
 - **Réponses du propriétaire (ADR 0047) :** le jeu place tout seul chaque joueur dans sa
   première alliance, même s'il n'est prêt qu'après le jour 9 ; « prêt », c'est le palier 9 ;
-  le chef et ses vice-chefs acceptent ou refusent qui postule ; des joueurs sans alliance
-  peuvent créer la leur, qui ne reçoit pas de bots. Ce qui reste à trancher est dans
+  le chef et ses vice-chefs acceptent ou refusent qui postule ; « des joueurs isolés
+  peuvent se créer une alliance » (lu comme « sans alliance », à confirmer), qui ne reçoit pas
+  de bots. Ce qui reste à trancher est dans
   l'ADR 0047 (« Ce qui reste à préciser pour R-140 »).
 - **Terminé quand :** la spécification est écrite (fait le 01/12/2026, état : proposition) et
   acceptée par le propriétaire (ADR 0038 à 0041, 0046 et 0047, puis les points que
-  l'ADR 0047 laisse ouverts) ; l'arbre est construit comme elle le dit, commun à tout le banc, sans rien
-  retirer de ce qu'une alliance a déjà gagné ; tests du moteur (ouverture, maturation, relecture
+  l'ADR 0047 laisse ouverts) ; l'arbre est construit comme elle le dit, commun à tout le
+  banc, sans rien retirer de ce qu'une alliance a déjà gagné ; tests du moteur (ouverture, maturation, relecture
   d'un ancien état) et du serveur ; mesures branchées ; captures téléphone et ordinateur.
 - **Attend :** ses réponses aux points ouverts de l'ADR 0047 ; la proposition des rangs
   d'alliance et de leurs pouvoirs (ADR 0037, section 2 ; 4 rangs, ADR 0042, section 11, et ADR 0045, section 1), où entreront le choix de la recherche

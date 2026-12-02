@@ -640,8 +640,9 @@ liste à jour est dans l'ADR 0046 ; elle remplace celle de l'ADR 0041.
 première alliance, « placé autotmatiquement uqand meme », même s'il n'est prêt qu'après le
 jour 9 ; « prêt », c'est le palier 9. Le chef et ses vice-chefs acceptent ou refusent qui
 postule. « des joueurs isolés peuvent se créer une alliance » ; une alliance créée par un
-joueur « ne recoit pas de bots ». À confirmer : une telle alliance s'ajoute aux 10 alliances
-du monde. La liste à jour est dans l'ADR 0047 ; elle remplace celle de l'ADR 0046.
+joueur « ne recoit pas de bots ». Ouvert : ce que sont les « joueurs isolés », et si une
+telle alliance s'ajoute aux 10 alliances du monde ou prend la place d'une alliance de bots.
+La liste à jour est dans l'ADR 0047 ; elle remplace celle de l'ADR 0046.
 
 1. **Les noms.** L'espace s'appelle « L'arbre de l'alliance », la quatrième branche
    « Symbiose », et la recherche choisie par l'alliance « la conseillée » (aujourd'hui « la
@@ -703,7 +704,8 @@ nombre d'alliances suivent les ADR 0039, 0040, 0041, 0046 et 0047, et « Le rech
    actifs dans la moins remplie jusqu'à 50 (au jour 9, puis chaque joueur qui atteint le
    palier 9 plus tard, pour sa première alliance : ADR 0042, section 1, et ADR 0047), la
    demande d'entrée (postuler ; le chef et ses vice-chefs acceptent), la création d'une
-   alliance par des joueurs sans alliance, sans bots (ADR 0047), 10 alliances de 50 organismes par monde, joueurs et bots mêlés (celles des joueurs
+   alliance par des joueurs isolés (« sans alliance », lecture à confirmer), sans bots
+   (ADR 0047), 10 alliances de 50 organismes par monde, joueurs et bots mêlés (celles des joueurs
    au prorata des joueurs actifs, venus dans les 3 derniers jours, deux au moins, complétées
    par des bots ; les autres seulement de bots ; à l'essai, ADR 0046), les effets de la
    Symbiose, le cadeau prolongé, la relecture des anciens états (`backend-senior`).

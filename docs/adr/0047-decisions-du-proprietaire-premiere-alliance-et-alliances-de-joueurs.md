@@ -6,8 +6,9 @@ Date : 2026-12-03 · État : acceptée (réponses du propriétaire du 03/12/2026
 
 L'ADR 0046 laissait quatre points ouverts (« Ce qui reste à préciser pour R-140 ») et trois
 lectures sur sa réponse au sujet du nouveau joueur. Notre message lui a posé cinq questions :
-les quatre points, et une question sur ses mots « pas prêt » et « lvl 4 ou 5 ». Il a répondu
-aux cinq, en citant chaque question.
+les quatre points, avec des mots un peu différents de ceux de la liste de l'ADR 0046, et une
+question sur ses mots « pas prêt » et « lvl 4 ou 5 » ; les questions citées ici sont celles de
+ce message. Il a répondu aux cinq, en citant chaque question.
 
 Cet ADR garde ses réponses mot pour mot, avec ce qu'elles décident et ce qu'elles laissent
 ouvert. Ce qui n'est pas entre guillemets n'est pas de lui. Une **lecture** est une façon de
@@ -25,9 +26,10 @@ lui aussi ? » Réponse : « placé autotmatiquement uqand meme »
   jour.
 - La lecture de l'ADR 0046 (section 3) qui limitait le placement automatique à l'ouverture des
   alliances, au jour 9, est écartée.
-- Lecture, à confirmer : cette réponse précise celle de l'ADR 0046 (section 3) : pour sa
-  première alliance, le joueur ne postule pas ; le jeu le place dès qu'il est prêt (section 5
-  ci-dessous), comme le dit l'ADR 0040 (section 7) : dans l'alliance la moins remplie, jusqu'à 50. Postuler sert aux places 51 à 70 et aux alliances suivantes.
+- Avec les décisions déjà prises : pour sa première alliance, le joueur ne postule pas ; le
+  jeu le place dès qu'il est prêt (section 5 ci-dessous), dans l'alliance la moins remplie,
+  jusqu'à 50 (ADR 0040, section 7). On postule pour les places 51 à 70 (ADR 0046, section 3)
+  et pour les alliances suivantes (ADR 0042 et 0043, section 1 ; ADR 0046, section 4).
 
 ## 2. Qui accepte un joueur qui postule
 
@@ -60,10 +62,10 @@ Réponse : « celle crée par un joueur ne recoit pas de bots »
 
 - Décision : une alliance créée par un joueur ne reçoit pas de bots. Elle ne compte que ses
   joueurs.
-- Lecture, à confirmer : elle n'entre donc pas dans les 10 alliances de 50 organismes, joueurs
-  et bots mêlés, de l'ADR 0046 (section 1) : elle s'ajoute à elles, et un monde peut avoir une
-  onzième alliance, ou plus. Le monde garde ses 500 organismes : les joueurs qui la créent en
-  font déjà partie.
+- Ouvert : elle ne ressemble pas aux 10 alliances de 50 organismes, joueurs et bots mêlés, de
+  l'ADR 0046 (section 1). S'ajoute-t-elle à elles (une onzième alliance, ou plus), ou prend-elle
+  la place d'une alliance de bots, comme l'ADR 0046 (section 2) le demandait déjà ? Dans les
+  deux cas, le monde garde ses 500 organismes : les joueurs qui la créent en font déjà partie.
 
 ## 5. « Pas prêt » et le Noyau
 
@@ -74,21 +76,23 @@ parlais du noyau c'est c'est bien le palier 9 »
 - Décision : un nouveau joueur est « prêt » pour une alliance au palier 9, là où les alliances
   s'ouvrent (au jour 9 au plus tôt, `packages/data/src/unlocks.ts`). Les deux lectures de
   l'ADR 0046 (section 3) sur « pas prêt » et « lvl 4 ou 5 » sont confirmées.
-- Fait : ses « lvl 4 ou 5 » parlaient du niveau du Noyau. La protection du débutant, elle,
-  dépend du palier 6 (ADR 0046, section 3).
+- Sa réponse : ses « lvl 4 ou 5 » parlaient du niveau du Noyau.
+- Fait : la protection du débutant, elle, dépend du palier 6 (ADR 0046, section 3).
 
 ## Ce qui reste à préciser pour R-140
 
 Cette liste remplace celle de l'ADR 0046.
 
-1. Créer une alliance : à partir de quand, à quel prix, et combien de joueurs faut-il au
+1. « Des joueurs isolés » : ce sont bien des joueurs sans alliance (qui ont quitté la leur, ou
+   qui reviennent sans alliance) ?
+2. Créer une alliance : à partir de quand, à quel prix, et combien de joueurs faut-il au
    moins ?
-2. Une alliance créée par des joueurs, sans bots, s'ajoute-t-elle aux 10 alliances du monde
-   (une onzième, ou plus) ?
-3. Quand toutes les alliances de joueurs ont 50 joueurs, le joueur suivant, prêt pour sa
+3. Une alliance créée par des joueurs, sans bots, s'ajoute-t-elle aux 10 alliances du monde
+   (une onzième, ou plus), ou prend-elle la place d'une alliance de bots ?
+4. Quand toutes les alliances de joueurs ont 50 joueurs, le joueur suivant, prêt pour sa
    première alliance, est-il placé dans une alliance de bots, qui devient alors une alliance de
    joueurs ?
-4. Un joueur qui ne vient plus garde sa place dans le monde, et aucun bot ne revient à sa place
+5. Un joueur qui ne vient plus garde sa place dans le monde, et aucun bot ne revient à sa place
    (seconde lecture de l'ADR 0041, section 3, jamais posée). C'est bien ça ?
 
 ## Conséquences
@@ -96,8 +100,8 @@ Cette liste remplace celle de l'ADR 0046.
 - Le jeu place tout seul chaque joueur dans sa première alliance, dès qu'il atteint le
   palier 9, même après le jour 9. Les places 51 à 70 et les alliances suivantes se prennent
   en postulant ; le chef et ses vice-chefs acceptent ou refusent.
-- Des joueurs sans alliance peuvent créer la leur ; elle ne reçoit pas de bots. Ses conditions
+- Des joueurs isolés peuvent créer leur alliance ; elle ne reçoit pas de bots. Ses conditions
   (jour, prix, nombre de joueurs) restent à fixer.
-- La spécification de l'arbre reste une proposition tant que les quatre points ci-dessus ne
+- La spécification de l'arbre reste une proposition tant que les cinq points ci-dessus ne
   sont pas tranchés. Ils touchent à l'entrée dans les alliances et à leur nombre, pas à l'arbre
   lui-même.
