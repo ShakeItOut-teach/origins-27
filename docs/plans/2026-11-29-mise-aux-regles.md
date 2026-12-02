@@ -899,7 +899,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 
 - **Règles :** B-01, B-06, B-19, B-20, B-23, B-25, C-15, C-16, C-17, F-03, F-14 ;
   décisions du propriétaire des 01 et 02/12/2026 (ADR 0036, section 6 ; ADR 0037, sections 4
-  et 10 ; ADR 0038)
+  et 10 ; ADR 0038 et 0039)
 - **Gravité :** majeur
 - **Rôle :** `equilibrage` pour la spécification et les chiffres, puis `backend-senior` et
   `interface-senior`

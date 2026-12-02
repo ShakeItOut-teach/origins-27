@@ -172,6 +172,10 @@ un membre déjà là parce que sa limite a changé. Le recrutement d'office, lui
 joueurs finiraient dans la même alliance (partie 6). Les places 21 à 30 sont pour ceux qui
 choisissent d'y entrer.
 
+_Mise à jour du 02/12/2026 (ADR 0039)_ : une alliance a 50 places, jusqu'à 70 avec Banc élargi
+(+4 par niveau) ; le placement automatique la remplit de joueurs actifs jusqu'à 50 ; au-delà,
+c'est le point 8 de l'ADR 0039. Voir « Le rechiffrage du 02/12/2026 » (partie 6).
+
 Pas de recherche « en plus » sur les rangs, les vice-chefs ou la téléportation : elles
 toucheraient à des mécaniques encore en discussion (ADR 0036, ADR 0037).
 L'arbre est fait pour s'allonger : on pourra y greffer une recherche plus tard, sans rien
@@ -557,7 +561,8 @@ La « recommandée » d'aujourd'hui (`label.recommended`, `action.recommend`) de
 Rien de ce qu'une alliance a gagné n'est perdu.
 
 1. **Les neuf technologies gardent leurs identifiants**, leurs noms, leurs effets et leurs cinq
-   niveaux. Les points déjà versés restent à leur place, et donc les niveaux aussi.
+   niveaux. Les points déjà versés sont multipliés par 25/4, comme les seuils (rechiffrage du
+   02/12/2026, partie 6) : chaque niveau et chaque barre restent au même endroit.
 2. **Les sept recherches nouvelles commencent à zéro.**
 3. **Une technologie déjà montée dont la mère est plus basse** (aujourd'hui tout est ouvert dès
    le début) **reste ouverte et garde ses niveaux** : l'ordre de l'arbre vaut pour ce qui
@@ -567,8 +572,8 @@ Rien de ce qu'une alliance a gagné n'est perdu.
 6. **La sauvegarde change de version** (`B-20`, tâche R-08) : un ancien état se relit, avec les
    sept recherches nouvelles à zéro et aucune maturation en cours : les niveaux déjà atteints
    ne repassent pas par la maturation. Un test relit un état d'avant (`C-16`).
-7. **Les nouveaux réglages ne font qu'avancer** (partie 6) : les seuils ne changent pas, donc
-   aucun niveau n'est perdu ; le rythme plus fort des membres simulés fait seulement avancer ;
+7. **Les nouveaux réglages ne font qu'avancer** (partie 6) : les seuils sont multipliés par
+   6,25 et les points déjà versés par 25/4, donc aucun niveau ne recule ; le rythme plus fort des membres simulés fait seulement avancer ;
    le nouveau prix du don ne vaut que pour les dons à venir ; les crans du cadeau du jour ne
    baissent pas.
 8. **Le passage à l'arbre commun** (partie 5) : à la mise en ligne, l'arbre de chaque bannière
@@ -620,7 +625,8 @@ restent au jour 9. La liste à jour est dans l'ADR 0039 ; elle remplace celle de
 ## 12. Mesures
 
 Règle `C-17`, des totaux seulement, rien de personnel, branchés sur les statistiques du
-serveur, par saison et par taille de banc (1 humain, 2 à 5, 6 à 10, 11 à 20, plus de 20) :
+serveur, par saison et par taille d'alliance (1 humain, 2 à 10, 11 à 25, 26 à 50, plus de 50 ;
+tailles revues le 02/12/2026 avec l'ADR 0039) :
 
 - dons par jour, part des dons du jour utilisée, dons ×5, part des dons faits sur la
   conseillée ; ressources données, par palier ;
@@ -632,18 +638,22 @@ serveur, par saison et par taille de banc (1 humain, 2 à 5, 6 à 10, 11 à 20, 
 - refus de don, par raison (plus de dons, ressources, maturation, niveau 5) ; changements de
   conseillée ;
 - crédits gagnés, et crédits dépensés par article ;
-- humains dans les places 21 à 30, alliances pleines, joueurs refusés faute de place.
+- humains dans les places 51 à 70, alliances pleines, joueurs refusés faute de place ;
+- et les mesures ajoutées par « Le rechiffrage du 02/12/2026 » (partie 6).
 
 ## 13. Ce qu'il faudra construire
 
-Une fois les réponses reçues, en tâches courtes :
+Une fois les réponses reçues, en tâches courtes. Les places, le placement automatique et le
+nombre d'alliances suivent l'ADR 0039 et « Le rechiffrage du 02/12/2026 » (partie 6).
 
 1. `data` : les seize recherches, les mères, les seuils, les durées, le don, les textes FR/EN
    (`equilibrage`, `backend-senior`).
 2. `core` : l'ouverture des recherches (par la mère, et la Symbiose par le niveau
    d'alliance), la maturation (elle compte aussi dans `bannerProgress` et `allianceDue`), le
-   prix du don selon le palier, le don ×5, la conseillée, le rythme fixe par bannière, Banc
-   élargi avec le recrutement d'office arrêté à 20, les effets de la Symbiose, le cadeau
+   prix du don selon le palier, le don ×5, la conseillée, le rythme fixe par bannière, les
+   seuils rechiffrés, 50 places et Banc élargi jusqu'à 70, le placement automatique de joueurs
+   actifs, un nombre d'alliances qui suit le nombre de joueurs actifs, les effets de la
+   Symbiose, le cadeau
    prolongé, la relecture des anciens états (`backend-senior`).
 3. `server` : l'arbre commun par bannière, l'ordre de don, la limite de places, avec son ADR
    (`backend-senior`).

@@ -5,12 +5,13 @@ Date : 2026-12-02 · État : acceptée (réponses du propriétaire du 02/12/2026
 ## Contexte
 
 L'ADR 0038 laissait 6 points ouverts (« Ce qui reste à préciser pour R-140 »). Nos messages du
-02/12/2026 les lui ont posés, avec les mêmes mots ou presque. Il a répondu en citant chaque
-question de ces messages ; les questions citées ici sont celles de ces messages. Cet ADR
-reprend ses réponses dans l'ordre où il les a données.
+02/12/2026 les lui ont posés, avec les mêmes mots ou presque. Il a répondu en citant les
+questions auxquelles il répondait, et une fois la fin de notre lecture (section 1) ; les
+questions citées ici sont celles de ces messages. Cet ADR reprend ses réponses dans l'ordre où
+il les a données.
 
 Il n'a pas répondu à deux points : « 10 alliances par monde au lieu de 6 : c'est bien votre
-choix ? » (sa réponse de la section 3 y répond en partie) et « « tous les chefs », ce sont le
+choix ? » (sa réponse de la section 2 y répond en partie) et « « tous les chefs », ce sont le
 chef et ses vice-chefs ? ». Il n'a pas répondu non plus à la seconde moitié d'une question :
 « Une alliance pleine refuse-t-elle les nouveaux ? ».
 
@@ -24,14 +25,17 @@ Question : « 50 places au plus par alliance : c'est bien votre choix ? Et le je
 de placer tout seul 20 joueurs au plus par alliance ? » Réponse : « Non il rempli de joueurs
 actifs »
 
-Nous lui avons alors redit notre lecture : « Je comprends votre réponse ainsi : le jeu ne
-s'arrête plus à 20 joueurs par alliance. Il remplit chaque alliance jusqu'à son maximum (50)
-en y plaçant des joueurs actifs. Si c'est bien ça, je n'ai rien à corriger. Sinon,
-dites-le-moi en une phrase. » Il cite la fin de ce message et répond : « Oui et elle peut monter
+Nous lui avons alors redit notre lecture, en deux paragraphes : « Je comprends votre réponse
+ainsi : le jeu ne s'arrête plus à 20 joueurs par alliance. Il remplit chaque alliance jusqu'à
+son maximum (50) en y plaçant des joueurs actifs. » puis « Si c'est bien ça, je n'ai rien à
+corriger. Sinon, dites-le-moi en une phrase. » Le message reposait ensuite les autres
+questions. Il cite le second paragraphe et répond : « Oui et elle peut monter
 à 70 avec les recherches »
 
 - Décision : le placement automatique n'est plus arrêté à 20 joueurs par alliance. Il remplit
-  chaque alliance jusqu'à son maximum, en y plaçant des joueurs actifs.
+  chaque alliance jusqu'à 50, en y plaçant des joueurs actifs.
+- Ouvert : le placement automatique va-t-il au-delà de 50, jusqu'aux 70 places de Banc élargi,
+  ou les places 51 à 70 sont-elles pour ceux qui choisissent d'entrer ? Voir le point 8.
 - Décision : une alliance compte 50 joueurs au plus, et ce maximum « peut monter à 70 avec les
   recherches ». La lecture « 50 places » de l'ADR 0038 (section 2) est confirmée.
 - Lecture, à confirmer : une alliance a 50 places dès le départ, et Banc élargi les porte
@@ -119,8 +123,8 @@ Cette liste remplace celle de l'ADR 0038.
 
 ## Conséquences
 
-- Le placement automatique remplit chaque alliance de joueurs actifs, jusqu'à 50, puis 70 avec
-  Banc élargi : il faut savoir dire qui est actif (point 2).
+- Le placement automatique remplit chaque alliance de joueurs actifs, jusqu'à 50 ; au-delà,
+  voir le point 8. Il faut savoir dire qui est actif (point 2).
 - Le nombre d'alliances d'un monde n'est plus fixé à six : il suit le nombre de joueurs actifs,
   10 au plus. Le partage de l'océan, les noms des alliances et la répartition des organismes
   simulés sont à revoir.
