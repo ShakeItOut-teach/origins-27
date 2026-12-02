@@ -1,7 +1,7 @@
 # L'arbre de l'alliance — conception (proposition)
 
 Date : 2026-12-01 · État : **proposition ; le propriétaire a répondu à 7 des 8 questions le
-02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039 et 0040). Ces ADR
+02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039, 0040 et 0041). Ces ADR
 l'emportent sur ce document pour ce qu'ils décident ; leurs lectures restent à confirmer.**
 Tâche R-140 du plan `docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est construit. Ce qui est entre
 guillemets et attribué au propriétaire est copié de l'ADR cité ; tout le reste est une
@@ -619,6 +619,14 @@ joueur inactif reste dans son alliance, le chef décide, avec un panneau de gest
 deux alliances par monde, complétées par des alliances de bots ; le placement remplit la moins
 remplie jusqu'à 50. La liste à jour est dans l'ADR 0040 ; elle remplace celle de l'ADR 0039.
 
+**Suite du 02/12/2026 (ADR 0041).** Décidé : un joueur est « actif » s'il est venu dans les
+3 derniers jours ; un joueur sans alliance qui revient est placé s'il reprogresse ; un monde
+compte toujours 500 organismes au départ, les bots complètent les joueurs ; un joueur qui
+arrive efface un bot sans prendre sa puissance ; un joueur qui part n'est pas remplacé. À
+confirmer : le nombre d'alliances fixé au jour 9 (« on reste à 9 ») et 10 alliances par monde,
+celles des joueurs plus des alliances de bots. La liste à jour est dans l'ADR 0041 ; elle
+remplace celle de l'ADR 0040.
+
 1. **Les noms.** L'espace s'appelle « L'arbre de l'alliance », la quatrième branche
    « Symbiose », et la recherche choisie par l'alliance « la conseillée » (aujourd'hui « la
    recommandée »). Ça vous va ?
@@ -664,7 +672,8 @@ tailles revues le 02/12/2026 avec l'ADR 0039) :
 ## 13. Ce qu'il faudra construire
 
 Une fois les réponses reçues, en tâches courtes. Les places, le placement automatique et le
-nombre d'alliances suivent les ADR 0039 et 0040, et « Le rechiffrage du 02/12/2026 » (partie 6).
+nombre d'alliances suivent les ADR 0039, 0040 et 0041, et « Le rechiffrage du 02/12/2026 »
+(partie 6).
 
 1. `data` : les seize recherches, les mères, les seuils, les durées, le don, les textes FR/EN
    (`equilibrage`, `backend-senior`).
@@ -673,8 +682,9 @@ nombre d'alliances suivent les ADR 0039 et 0040, et « Le rechiffrage du 02/12/2
    prix du don selon le palier, le don ×5, la conseillée, le rythme fixe par bannière, les
    seuils rechiffrés, 50 places et Banc élargi jusqu'à 70, le placement automatique de joueurs
    actifs dans la moins remplie jusqu'à 50, un nombre d'alliances qui suit le nombre de joueurs
-   actifs (au moins deux, complétées par des alliances de bots), les effets de la Symbiose, le
-   cadeau prolongé, la relecture des anciens états (`backend-senior`).
+   actifs (venus dans les 3 derniers jours ; au moins deux alliances, complétées par des
+   alliances de bots jusqu'à 500 organismes), les effets de la Symbiose, le cadeau prolongé,
+   la relecture des anciens états (`backend-senior`).
 3. `server` : l'arbre commun par bannière, l'ordre de don, la limite de places (une alliance
    pleine refuse les nouveaux), avec son ADR
    (`backend-senior`).
