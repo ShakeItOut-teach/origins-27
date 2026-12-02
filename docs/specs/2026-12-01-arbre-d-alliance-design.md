@@ -1,7 +1,7 @@
 # L'arbre de l'alliance — conception (proposition)
 
 Date : 2026-12-01 · État : **proposition ; le propriétaire a répondu à 7 des 8 questions le
-02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039, 0040, 0041 et 0046).
+02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039, 0040, 0041, 0046 et 0047).
 Ces ADR l'emportent sur ce document pour ce qu'ils décident ; leurs lectures restent à
 confirmer.** Tâche R-140 du plan `docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est
 construit. Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité ;
@@ -636,6 +636,13 @@ alliance qui a une place, en postulant par exemple ; les places 51 à 70 se pren
 postulant. Un joueur qui revient sans alliance postule lui-même : le jeu ne le place plus. La
 liste à jour est dans l'ADR 0046 ; elle remplace celle de l'ADR 0041.
 
+**Suite du 03/12/2026 (ADR 0047).** Décidé : le jeu place tout seul chaque joueur dans sa
+première alliance, « placé autotmatiquement uqand meme », même s'il n'est prêt qu'après le
+jour 9 ; « prêt », c'est le palier 9. Le chef et ses vice-chefs acceptent ou refusent qui
+postule. « des joueurs isolés peuvent se créer une alliance » ; une alliance créée par un
+joueur « ne recoit pas de bots ». À confirmer : une telle alliance s'ajoute aux 10 alliances
+du monde. La liste à jour est dans l'ADR 0047 ; elle remplace celle de l'ADR 0046.
+
 1. **Les noms.** L'espace s'appelle « L'arbre de l'alliance », la quatrième branche
    « Symbiose », et la recherche choisie par l'alliance « la conseillée » (aujourd'hui « la
    recommandée »). Ça vous va ?
@@ -676,14 +683,15 @@ tailles revues le 02/12/2026 avec l'ADR 0039) :
   conseillée ;
 - crédits gagnés, et crédits dépensés par article ;
 - humains dans les places 51 à 70, alliances pleines, joueurs refusés faute de place ;
-- demandes d'entrée envoyées, acceptées et refusées ; alliances créées par des membres ;
-  comment les 10 alliances se remplissent, joueurs et bots (ADR 0046) ;
+- demandes d'entrée envoyées, acceptées et refusées ; alliances créées par des joueurs, et
+  leur nombre de membres ; comment les 10 alliances se remplissent, joueurs et bots
+  (ADR 0046 et 0047) ;
 - et les mesures ajoutées par « Le rechiffrage du 02/12/2026 » (partie 6).
 
 ## 13. Ce qu'il faudra construire
 
 Une fois les réponses reçues, en tâches courtes. Les places, le placement automatique et le
-nombre d'alliances suivent les ADR 0039, 0040, 0041 et 0046, et « Le rechiffrage du
+nombre d'alliances suivent les ADR 0039, 0040, 0041, 0046 et 0047, et « Le rechiffrage du
 02/12/2026 » (partie 6).
 
 1. `data` : les seize recherches, les mères, les seuils, les durées, le don, les textes FR/EN
@@ -692,10 +700,10 @@ nombre d'alliances suivent les ADR 0039, 0040, 0041 et 0046, et « Le rechiffrag
    d'alliance), la maturation (elle compte aussi dans `bannerProgress` et `allianceDue`), le
    prix du don selon le palier, le don ×5, la conseillée, le rythme fixe par bannière, les
    seuils rechiffrés, 50 places et Banc élargi jusqu'à 70, le placement automatique de joueurs
-   actifs dans la moins remplie jusqu'à 50 (à l'ouverture du jour 9 seulement, lecture de
-   l'ADR 0046 à confirmer ; l'ADR 0042, section 1, garde l'inscription d'office pour la
-   première alliance), la demande d'entrée (postuler), la création d'une alliance par des
-   joueurs, 10 alliances de 50 organismes par monde, joueurs et bots mêlés (celles des joueurs
+   actifs dans la moins remplie jusqu'à 50 (au jour 9, puis chaque joueur qui atteint le
+   palier 9 plus tard, pour sa première alliance : ADR 0042, section 1, et ADR 0047), la
+   demande d'entrée (postuler ; le chef et ses vice-chefs acceptent), la création d'une
+   alliance par des joueurs sans alliance, sans bots (ADR 0047), 10 alliances de 50 organismes par monde, joueurs et bots mêlés (celles des joueurs
    au prorata des joueurs actifs, venus dans les 3 derniers jours, deux au moins, complétées
    par des bots ; les autres seulement de bots ; à l'essai, ADR 0046), les effets de la
    Symbiose, le cadeau prolongé, la relecture des anciens états (`backend-senior`).
