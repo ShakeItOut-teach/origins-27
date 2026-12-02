@@ -621,10 +621,11 @@ remplie jusqu'à 50. La liste à jour est dans l'ADR 0040 ; elle remplace celle 
 
 **Suite du 02/12/2026 (ADR 0041).** Décidé : un joueur est « actif » s'il est venu dans les
 3 derniers jours ; un joueur sans alliance qui revient est placé s'il reprogresse ; un monde
-compte toujours 500 organismes au départ, les bots complètent les joueurs ; un joueur qui
-arrive efface un bot sans prendre sa puissance ; un joueur qui part n'est pas remplacé. À
-confirmer : le nombre d'alliances fixé au jour 9 (« on reste à 9 ») et 10 alliances par monde,
-celles des joueurs plus des alliances de bots. La liste à jour est dans l'ADR 0041 ; elle
+compte toujours 500 organismes, les bots complètent les joueurs ; un joueur qui arrive
+efface un bot sans prendre sa puissance ; un joueur qui part n'est pas remplacé. À confirmer :
+le nombre d'alliances fixé au jour 9 (« on reste à 9 ») ; 10 alliances de 50 organismes par
+monde, joueurs et bots mêlés : celles des joueurs au prorata, complétées par des bots, et des
+alliances de bots seulement. La liste à jour est dans l'ADR 0041 ; elle
 remplace celle de l'ADR 0040.
 
 1. **Les noms.** L'espace s'appelle « L'arbre de l'alliance », la quatrième branche
