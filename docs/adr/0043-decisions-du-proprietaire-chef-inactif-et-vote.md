@@ -1,11 +1,12 @@
-# ADR 0043 — Les décisions du propriétaire : rester sans alliance, le chef rétrogradé et le vote
+# ADR 0043 — Les décisions du propriétaire : rester sans alliance, le chef rétrogradé, le vote, la sanction et le groupement
 
 Date : 2026-12-02 · État : acceptée (réponses du propriétaire du 02/12/2026)
 
 ## Contexte
 
-L'ADR 0042 laissait 8 points ouverts. Le propriétaire a répondu aux trois premiers, en citant
-nos questions. Les points 4 à 8 restent ouverts.
+L'ADR 0042 laissait 8 points ouverts. Le propriétaire a répondu aux trois premiers, puis, dans
+un second message, aux points 4 et 6, en citant nos questions. Les points 5, 7 et 8 restent
+ouverts.
 
 Cet ADR garde ses réponses mot pour mot, avec ce qu'elles décident et ce qu'elles laissent
 ouvert. Ce qui n'est pas entre guillemets n'est pas de lui. Une **lecture** est une façon de
@@ -42,22 +43,41 @@ vice-chefs. » Réponse : « Ca sera parmis tous les membres alors »
 - Lecture, à confirmer : le vote parmi tous les membres ne vaut que pour une alliance sans
   vice-chef ; une alliance qui en a garde le vote de 12 h parmi ses 4 vice-chefs (ADR 0036).
 
+## 4. La deuxième sanction
+
+Question : « La deuxième sanction : le joueur retourne-t-il à la première zone, ou descend-il
+d'une seule zone ? » Réponse : « descend toutes les zones à la premiere »
+
+- Décision : à la deuxième sanction, le joueur descend toutes les zones jusqu'à la première. La
+  lecture de l'ADR 0042 (section 7) est confirmée : c'est le retour à la première zone de
+  l'ADR 0036.
+
+## 5. Le groupement de l'alliance
+
+Question : « Le groupement de l'alliance : y en a-t-il un dans chaque zone où ses membres
+montent ? » Réponse : « Invisible des gens mais oui yen a une pour chaque »
+
+- Décision : il y a un groupement de l'alliance « pour chaque » zone. La lecture de
+  l'ADR 0042 (section 5) est confirmée.
+- Décision : ce groupement est « Invisible des gens ».
+- Lecture, à confirmer : « Invisible des gens » veut dire que rien ne montre aux joueurs, sur la
+  carte, l'endroit réservé à une alliance ; ils voient seulement les membres qui s'y trouvent.
+
 ## Ce qui reste à préciser pour R-139
 
 Cette liste remplace celle de l'ADR 0042.
 
 1. Une alliance de 10 membres ou moins n'a-t-elle aucun vice-chef ? Le vote parmi tous les
    membres vaut-il seulement quand l'alliance n'a pas de vice-chef ?
-2. La deuxième sanction : le joueur retourne-t-il à la première zone, ou descend-il d'une seule
-   zone ?
-3. Les comptes « nourrissière » qui récidivent : votre phrase vaut-elle votre accord écrit pour
+2. Les comptes « nourrissière » qui récidivent : votre phrase vaut-elle votre accord écrit pour
    effacer ces comptes ? Et votre « oui » pour effacer une cellule vaut-il aussi pour leurs
    cellules ?
-4. Le groupement de l'alliance : y en a-t-il un dans chaque zone où ses membres montent ?
-5. Le point rouge du stock : voulez-vous qu'on l'ajoute ? L'effet que vous décrivez, c'est
+3. Le point rouge du stock : voulez-vous qu'on l'ajoute ? L'effet que vous décrivez, c'est
    l'objet qu'on voit partir vers le stock ? Les objets autres que les téléportations ont-ils
    seulement le point rouge, sans rappel ?
-6. Les 4 rangs : comptent-ils le chef et les simples membres ? Qui choisit leurs noms ?
+4. Les 4 rangs : comptent-ils le chef et les simples membres ? Qui choisit leurs noms ?
+5. Le groupement « Invisible des gens » : rien ne montre aux joueurs l'endroit réservé à une
+   alliance, et ils voient seulement les membres qui s'y trouvent ?
 
 Les changements de chemins d'une saison à l'autre, tirés une fois à l'ouverture, restent à
 confirmer avec le chantier de l'APEX, hors R-139. Les accélérateurs de 10 et 20 minutes dans
@@ -70,3 +90,6 @@ R-139. L'arbre d'alliance et le monde de la terre ferme sont des chantiers à pa
   devra inscrire d'office que pour la première.
 - Le chef inactif est rétrogradé où qu'il vive ; le nouveau chef le garde ou l'exclut.
 - Sans vice-chef, le nouveau chef est choisi parmi tous les membres (point 1 pour le reste).
+- Un tricheur à sa deuxième sanction redescend jusqu'à la première zone.
+- Chaque alliance a un groupement dans chaque zone, que les joueurs ne voient pas comme tel
+  (lecture à confirmer, point 5).

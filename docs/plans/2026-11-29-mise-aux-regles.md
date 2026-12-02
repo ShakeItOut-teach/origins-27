@@ -247,7 +247,9 @@ inactif est rétrogradé au rang le plus bas ; les vice-chefs sont nommés selon
 avertissement, puis une rétrogradation de zone avec des léviathans surpuissants et une
 fenêtre qui explique, puis sa cellule est effacée (accord écrit donné). Un point rouge marquerait ce qui est nouveau dans le stock (à confirmer). 4 rangs d'alliance (ADR 0042). Après sa première alliance, un joueur peut rester sans
 alliance ; le chef inactif est rétrogradé où qu'il vive, puis gardé ou exclu par le nouveau
-chef ; sans vice-chef, le nouveau chef est choisi parmi tous les membres (ADR 0043).
+chef ; sans vice-chef, le nouveau chef est choisi parmi tous les membres ; la deuxième sanction fait
+redescendre jusqu'à la première zone ; chaque alliance a un groupement, invisible, dans chaque
+zone (ADR 0043).
 
 **Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
 confirmer ou préciser est dans l'ADR 0043 (« Ce qui reste à préciser pour R-139 ») ; elle
@@ -905,7 +907,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   le compte, rappels, coin « amis » (ADR 0037). Inscription d'office pour la première alliance
   seulement, chef rétrogradé, vice-chefs, ordre des sanctions, point rouge du stock, 4 rangs
   (ADR 0042). Rester sans alliance, chef rétrogradé où qu'il vive, vote parmi tous les
-  membres (ADR 0043).
+  membres, retour à la première zone, groupement dans chaque zone (ADR 0043).
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
