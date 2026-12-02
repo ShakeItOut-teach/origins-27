@@ -975,9 +975,9 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   et bots mêlés, à l'essai, à revoir vers 5 000 joueurs (« rappelle moi qu'on revoit cette
   règle ») ; des membres peuvent créer une alliance ; un nouveau joueur n'a pas d'alliance
   tant qu'il n'est pas prêt, puis il entre dans une alliance qui a une place (en postulant, par
-  exemple) ; les places 51 à 70 se prennent en postulant ; un joueur qui revient sans alliance postule
-  lui-même, le jeu ne le place plus. Ce qui reste à trancher est dans l'ADR 0046 (« Ce qui
-  reste à préciser pour R-140 »).
+  exemple) ; les places 51 à 70 se prennent en postulant ; un joueur qui revient sans alliance
+  postule lui-même, le jeu ne le place plus. Ce qui reste à trancher est dans l'ADR 0046
+  (« Ce qui reste à préciser pour R-140 »).
 - **Terminé quand :** la spécification est écrite (fait le 01/12/2026, état : proposition) et
   acceptée par le propriétaire (ADR 0038 à 0041 et 0046, puis les points que l'ADR 0046
   laisse ouverts) ; l'arbre est construit comme elle le dit, commun à tout le banc, sans rien
