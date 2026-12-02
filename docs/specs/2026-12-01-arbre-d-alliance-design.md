@@ -1,6 +1,7 @@
 # L'arbre de l'alliance — conception (proposition)
 
-Date : 2026-12-01 · État : **proposition, à faire valider par le propriétaire.** Tâche R-140 du
+Date : 2026-12-01 · État : **proposition ; le propriétaire a répondu à 7 des 8 questions le
+02/12/2026 (ADR 0038), qui l'emporte sur ce document là où ils diffèrent.** Tâche R-140 du
 plan `docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est construit. Ce qui est entre
 guillemets et attribué au propriétaire est copié de l'ADR cité ; tout le reste est une
 proposition ou une lecture, et c'est dit. Les questions à lui poser sont en partie 11.
@@ -491,6 +492,13 @@ Rien de ce qu'une alliance a gagné n'est perdu.
 ## 11. Les questions au propriétaire
 
 En français simple, une idée par question.
+
+**Réponses du 02/12/2026 (ADR 0038).** Gardés : les noms (question 1), les maturations
+(question 5) et les quatre recherches de la Symbiose (question 8). « tous les chefs »
+choisissent la conseillée (question 4). À confirmer : 50 places au plus par alliance au lieu
+de 30 (question 2) ; 10 alliances par monde au lieu de 6 (question 3) ; des alliances ouvertes
+plus tôt que le jour 9 (question 7). Sans réponse : la question 6. La liste à jour de ce qui
+reste à lui demander est dans l'ADR 0038 ; elle remplace les questions ci-dessous.
 
 1. **Les noms.** L'espace s'appelle « L'arbre de l'alliance », la quatrième branche
    « Symbiose », et la recherche choisie par l'alliance « la conseillée » (aujourd'hui « la

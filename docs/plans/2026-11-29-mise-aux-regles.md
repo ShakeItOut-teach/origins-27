@@ -248,6 +248,14 @@ le défaire (ADR 0037).
 confirmer ou préciser est dans l'ADR 0037 (« Ce qui reste à préciser pour R-139 ») ; elle
 remplace celles des ADR 0025 à 0036.
 
+**L'arbre de l'alliance** (02/12/2026, ADR 0038, tâche R-140). Les noms « L'arbre de
+l'alliance », « Symbiose » et « recherche conseillée », les maturations et les quatre
+recherches de la Symbiose sont gardés ; « tous les chefs » choisissent la conseillée. À lui
+faire confirmer : 50 places au plus par alliance (« on pourrait fixer à 50 max non ? »),
+10 alliances par monde (« Il peut y avoir 10 alliances du coup »), des alliances ouvertes plus
+tôt (« Sans alliance pendant 10 jours c'est déjà beaucoup »). Le don reste sans réponse. La
+liste à jour est dans l'ADR 0038 (« Ce qui reste à préciser pour R-140 »).
+
 **Après une liaison à un e-mail, l'ancien compte de visiteur est effacé s'il est réellement
 vide** (30/11/2026, ADR 0024). Question : « Après liaison à un e-mail, j'efface l'ancien
 compte vide, une fois ses trophées déplacés ? » Réponse : « Oui, efface-le ». L'explication
@@ -886,7 +894,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 ### R-140 — L'arbre de l'alliance
 
 - **Règles :** B-01, B-06, B-19, B-20, B-23, B-25, C-15, C-16, C-17, F-03, F-14 ;
-  décisions du propriétaire du 01/12/2026 (ADR 0036, section 6 ; ADR 0037, sections 4 et 10)
+  décisions du propriétaire des 01 et 02/12/2026 (ADR 0036, section 6 ; ADR 0037, sections 4
+  et 10 ; ADR 0038)
 - **Gravité :** majeur
 - **Rôle :** `equilibrage` pour la spécification et les chiffres, puis `backend-senior` et
   `interface-senior`
@@ -900,13 +909,20 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   Aujourd'hui, les neuf technologies sont toutes ouvertes dès le début, sans durée, au milieu
   de la fiche d'alliance ; aucune ne donne plus de membres ; chaque partie garde sa propre
   copie des technologies et de la recommandée.
+- **Réponses du propriétaire (ADR 0038) :** les noms, les maturations et les quatre recherches
+  de la Symbiose sont gardés ; « tous les chefs » choisissent la conseillée ; 50 places au plus
+  par alliance et 10 alliances par monde, lectures à confirmer ; « Sans alliance pendant 10
+  jours c'est déjà beaucoup », lu comme « ouvrir les alliances plus tôt », à confirmer ; le
+  don reste sans réponse. Ce qui reste à trancher est dans l'ADR 0038 (« Ce qui reste à
+  préciser pour R-140 »).
 - **Terminé quand :** la spécification est écrite (fait le 01/12/2026, état : proposition) et
-  acceptée par le propriétaire (ses 8 questions, partie 11) ; l'arbre est construit comme elle
+  acceptée par le propriétaire (ADR 0038, puis les points qu'il laisse ouverts) ; l'arbre est construit comme elle
   le dit, commun à tout le banc, sans rien retirer de ce qu'une alliance a déjà gagné ; tests
   du moteur (ouverture, maturation, relecture d'un ancien état) et du serveur ; mesures
   branchées ; captures téléphone et ordinateur.
-- **Attend :** les réponses du propriétaire ; la proposition des rangs d'alliance et de leurs
-  pouvoirs (ADR 0037, section 2), pour savoir qui choisit la recherche conseillée.
+- **Attend :** ses réponses aux points ouverts de l'ADR 0038 ; la proposition des rangs
+  d'alliance et de leurs pouvoirs (ADR 0037, section 2), où entrera le choix de la recherche
+  conseillée.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse
@@ -1820,7 +1836,7 @@ B-29 R-15, B-30 R-29, B-31 R-24, F-08 R-69, F-11 R-47, F-12 R-45, F-13 R-09, F-1
 F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière : ADR dans la
 même PR. Cinq tâches de plus (R-133 à R-137) sont nées des relectures du gardien, le jour
 même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la relecture de R-11.
-R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036 et 0037).
+R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036 à 0038).
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
 
