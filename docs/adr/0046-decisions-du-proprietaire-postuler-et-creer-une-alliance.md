@@ -68,8 +68,9 @@ mais il doit postuler »
   palier 6 (`newcomerUntilTier`), tant qu'il n'attaque pas lui-même (`dropShield`,
   `packages/core/src/rivals.ts`) ; aucun humain ne peut l'attaquer avant le palier 6
   (`versus.tier`), même s'il attaque. Ces deux chiffres sont dans
-  `packages/data/src/balance.ts`. Le Noyau est un organite, avec des niveaux de 1 à 5
-  (`nucleus`, même fichier). Les alliances s'ouvrent plus tard, au palier 9 et au jour 9 au
+  `packages/data/src/balance.ts`. Le Noyau est un organite : il monte jusqu'au niveau 5
+  (`nucleus.maxLevel`), puis au-delà avec les rangs supérieurs, jusqu'au niveau 20
+  (`higherRanks.maxLevel`), même fichier. Les alliances s'ouvrent plus tard, au palier 9 et au jour 9 au
   plus tôt (`packages/data/src/unlocks.ts`).
 - Lecture, à confirmer : « lvl 4 ou 5 » parle du niveau du Noyau, ou du palier.
 - Lecture, à confirmer : « pas prêt » veut dire « pas encore au palier 9 », où les alliances
