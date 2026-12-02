@@ -2,8 +2,8 @@
 
 Date : 2026-12-01 · État : **proposition ; le propriétaire a répondu à 7 des 8 questions le
 02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039 et 0040). Ces ADR
-l'emportent sur ce document pour ce qu'ils décident ; leurs lectures restent à confirmer.** Tâche R-140 du
-plan `docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est construit. Ce qui est entre
+l'emportent sur ce document pour ce qu'ils décident ; leurs lectures restent à confirmer.**
+Tâche R-140 du plan `docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est construit. Ce qui est entre
 guillemets et attribué au propriétaire est copié de l'ADR cité ; tout le reste est une
 proposition ou une lecture, et c'est dit. Les questions à lui poser sont en partie 11.
 Un texte du jeu qui existe est cité avec sa clé (`alliance.techText`) ; un texte d'écran entre
