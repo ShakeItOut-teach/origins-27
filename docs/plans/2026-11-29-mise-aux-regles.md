@@ -938,9 +938,9 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   l'ADR 0040 (« Ce qui reste à préciser pour R-140 »).
 - **Terminé quand :** la spécification est écrite (fait le 01/12/2026, état : proposition) et
   acceptée par le propriétaire (ADR 0038, 0039 et 0040, puis les points que l'ADR 0040 laisse
-  ouverts) ; l'arbre est construit comme elle le dit, commun à tout le banc, sans rien retirer de ce qu'une alliance
-  a déjà gagné ; tests du moteur (ouverture, maturation, relecture d'un ancien état) et du
-  serveur ; mesures branchées ; captures téléphone et ordinateur.
+  ouverts) ; l'arbre est construit comme elle le dit, commun à tout le banc, sans rien retirer
+  de ce qu'une alliance a déjà gagné ; tests du moteur (ouverture, maturation, relecture d'un
+  ancien état) et du serveur ; mesures branchées ; captures téléphone et ordinateur.
 - **Attend :** ses réponses aux points ouverts de l'ADR 0040 ; la proposition des rangs
   d'alliance et de leurs pouvoirs (ADR 0037, section 2), où entreront le choix de la recherche
   conseillée, le panneau du chef et le retrait d'un membre.
@@ -1857,7 +1857,8 @@ B-29 R-15, B-30 R-29, B-31 R-24, F-08 R-69, F-11 R-47, F-12 R-45, F-13 R-09, F-1
 F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière : ADR dans la
 même PR. Cinq tâches de plus (R-133 à R-137) sont nées des relectures du gardien, le jour
 même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la relecture de R-11.
-R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036 et 0037 ; réponses : ADR 0038, 0039 et 0040).
+R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036 et
+0037 ; réponses : ADR 0038, 0039 et 0040).
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
 

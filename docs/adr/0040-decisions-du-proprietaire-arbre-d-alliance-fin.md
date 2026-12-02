@@ -54,9 +54,10 @@ alliances au minimum oui, et avoir des alliances de bots qui complètent »
   des rivaux à combattre quand les joueurs sont peu nombreux.
 - Ouvert : combien d'alliances de bots ? Par exemple, autant qu'il en faut pour qu'un monde ait
   toujours le même nombre d'alliances en tout, ou seulement quelques-unes.
-- Fait : aujourd'hui, chaque bannière mêle organismes simulés et humains ; aucune n'est faite
-  seulement de bots par décision (`bannerOf` dans `packages/core/src/banners.ts` range chaque
-  organisme sous une bannière, quelle qu'elle soit).
+- Fait : aujourd'hui, les 500 organismes simulés sont répartis entre les six bannières
+  (`bannerOf`, `packages/core/src/banners.ts`), et les humains s'y ajoutent
+  (`ensureAlliance`, `packages/core/src/alliance.ts`). Une bannière sans humain n'a donc que
+  des organismes simulés, mais aucune n'est réservée aux bots.
 
 ## 4. Le jour d'ouverture
 
@@ -79,6 +80,9 @@ de la place par les recherches ou virer un membrer »
 ## 6. Qui choisit la recherche conseillée
 
 Question : « « Tous les chefs », ce sont le chef et ses vice-chefs ? » Réponse : « Oui »
+
+Dans son message, la citation de cette question était coupée : elle commençait par « ous les
+chefs ».
 
 - Décision : le chef et ses vice-chefs choisissent la recherche conseillée. La lecture de
   l'ADR 0038 (section 4) est confirmée.
@@ -109,22 +113,26 @@ Cette liste remplace celle de l'ADR 0039.
 1. Le nombre d'alliances est-il compté au jour 9, quand elles s'ouvrent ? Si de nouveaux joueurs
    arrivent après, une alliance de plus s'ouvre-t-elle ?
 2. Un joueur « actif », pour le placement et pour compter les alliances : un joueur venu au
-   moins une fois depuis combien de jours ?
+   moins une fois depuis combien de jours ? Et un joueur pas encore placé et inactif est-il
+   placé plus tard, quand il revient ? (L'ADR 0039, section 1, le laissait ouvert ; la réponse
+   « Il reste dans l'alliance » parle d'un joueur déjà membre.)
 3. Les alliances de bots : combien ? Autant qu'il faut pour qu'un monde ait toujours le même
-   nombre d'alliances en tout, ou seulement quelques-unes ?
+   nombre d'alliances en tout, ou seulement quelques-unes ? Et les deux alliances au minimum
+   comptent-elles les alliances de bots (30 joueurs : une alliance de joueurs et une de bots,
+   ou deux alliances de 15 joueurs) ?
 
 Le panneau du chef, et le pouvoir de retirer un membre, seront proposés avec les rangs
 d'alliance (ADR 0037, section 2).
 
 ## Conséquences
 
-- La spécification de l'arbre est acceptée, avec les décisions des ADR 0038, 0039 et 0040 ; il
-  reste les trois points ci-dessus, qui touchent au nombre d'alliances et au placement, pas à
-  l'arbre lui-même.
+- Les huit questions de la spécification (partie 11) ont toutes une réponse ; elle reste une
+  proposition tant que les trois points ci-dessus ne sont pas tranchés. Ils touchent au nombre
+  d'alliances et au placement, pas à l'arbre lui-même.
 - Une alliance a 50 places, 70 avec Banc élargi ; pleine, elle refuse les nouveaux.
 - Le placement automatique remplit la moins remplie jusqu'à 50.
 - Un monde a au moins deux alliances, et des alliances de bots complètent celles des joueurs.
-- Le chef a un panneau de gestion et peut retirer un membre : à concevoir avec les rangs
-  d'alliance.
+- Le chef a un panneau de gestion. Qui peut retirer un membre (le chef, peut-être les
+  vice-chefs : lecture, à confirmer) se décidera avec les rangs d'alliance.
 - Les réglages de l'arbre du 02/12/2026 sont gardés : arbre fini vers le jour 24 pour une
   alliance pleine et active.

@@ -1,8 +1,8 @@
 # L'arbre de l'alliance — conception (proposition)
 
 Date : 2026-12-01 · État : **proposition ; le propriétaire a répondu à 7 des 8 questions le
-02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039 et 0040). Ces ADR l'emportent
-sur ce document pour ce qu'ils décident ; leurs lectures restent à confirmer.** Tâche R-140 du
+02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039 et 0040). Ces ADR
+l'emportent sur ce document pour ce qu'ils décident ; leurs lectures restent à confirmer.** Tâche R-140 du
 plan `docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est construit. Ce qui est entre
 guillemets et attribué au propriétaire est copié de l'ADR cité ; tout le reste est une
 proposition ou une lecture, et c'est dit. Les questions à lui poser sont en partie 11.
@@ -208,10 +208,12 @@ retirer.
   et demie plus de points (comme la « recommandée » d'aujourd'hui, renommée pour être plus
   claire). Les membres simulés versent toujours dans la conseillée.
 - **Qui la choisit.** Aujourd'hui, un Officier. L'ADR 0037 décide qu'il y aura des rangs
-  d'alliance avec leurs pouvoirs, dont des vice-chefs nommés automatiquement (sections 2 et 6) ; les pouvoirs de chaque rang restent à proposer. Proposition : choisir la conseillée est
+  d'alliance avec leurs pouvoirs, dont des vice-chefs nommés automatiquement (sections 2 et 6) ;
+  les pouvoirs de chaque rang restent à proposer. Proposition : choisir la conseillée est
   un pouvoir du chef et des vice-chefs ; tant que les rangs ne sont pas construits, l'Officier
   la choisit, comme aujourd'hui. À confirmer avec la proposition des rangs et le propriétaire
-  (question 4).
+  (question 4). _Mise à jour du 02/12/2026 (ADR 0040, section 6)_ : décidé, le chef et ses
+  vice-chefs choisissent la conseillée ; les rangs restent à proposer.
 - **Personne ne choisit** (pas de chef, ou chef absent) : la conseillée passe d'elle-même à la
   recherche ouverte la moins avancée, dans un ordre fixe, comme aujourd'hui. L'arbre n'est
   jamais à l'arrêt.
@@ -420,6 +422,9 @@ niveau d'alliance au jour 27, sur 81.
 | Petit monde : 30 humains, 1 alliance        | 11,7             | 23,9        | 26,6 | —    | non        | 75                |
 | Alliance sans humain (repère)               | 20,7             | —           | —    | —    | non        | 37                |
 
+La ligne « Petit monde : 30 humains, 1 alliance » décrit un cas que l'ADR 0040 (section 3)
+exclut désormais : un monde a au moins deux alliances. Elle reste pour mémoire.
+
 Avec les chiffres du 01/12/2026, l'alliance de 50 humains actifs aurait fini au jour 12,3.
 Une alliance qui vise 70 places n'y arrive qu'au jour 20,8. Les variantes, pour 50 humains
 actifs : 15 dons par jour, fini au jour 27,1 ; sans Dons généreux, 27,7 ; sans maturation,
@@ -581,8 +586,8 @@ Rien de ce qu'une alliance a gagné n'est perdu.
    ne repassent pas par la maturation. Un test relit un état d'avant (`C-16`).
 7. **Les nouveaux réglages ne font qu'avancer** (partie 6) : les seuils sont multipliés par
    6,25 et les points déjà versés par 25/4, donc aucun niveau ne recule ; le rythme plus fort
-   des membres simulés fait seulement avancer ; le nouveau prix du don ne vaut que pour les dons à venir ; les crans du cadeau du jour ne
-   baissent pas.
+   des membres simulés fait seulement avancer ; le nouveau prix du don ne vaut que pour les dons
+   à venir ; les crans du cadeau du jour ne baissent pas.
 8. **Le passage à l'arbre commun** (partie 5) : à la mise en ligne, l'arbre de chaque bannière
    sur le serveur part de ce que la partie du membre le plus avancé de cette bannière garde,
    pour que personne ne recule. Le détail est à l'ADR du serveur.
