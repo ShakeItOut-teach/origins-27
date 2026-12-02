@@ -26,7 +26,9 @@ choisit pas une ? » Réponse : « oui »
 Question : « Le chef rétrogradé : est-ce valable où qu'il vive ? « Choisira son sort », c'est le
 garder ou l'exclure ? » Réponse : « C'est le garder ou l'exclure oui. et oui ou qu'il vive »
 
-- Décision : le chef inactif est rétrogradé où qu'il vive. Cela élargit l'ADR 0035, qui ne retirait qu'un chef inactif vivant plus profond : la zone ne compte plus.
+- Décision : le chef inactif est rétrogradé où qu'il vive. La lecture de l'ADR 0035 (section 4)
+  est confirmée : la règle vaut pour tout chef inactif, où qu'il vive, et pas seulement pour
+  un chef qui vit plus profond.
 - Décision : « choisira son sort » veut dire que le nouveau chef le garde dans l'alliance ou
   l'en exclut. Les deux lectures de l'ADR 0042 (section 2) sont confirmées.
 
@@ -48,9 +50,12 @@ vice-chefs. » Réponse : « Ca sera parmis tous les membres alors »
 Question : « La deuxième sanction : le joueur retourne-t-il à la première zone, ou descend-il
 d'une seule zone ? » Réponse : « descend toutes les zones à la premiere »
 
-- Décision : à la deuxième sanction, le joueur descend toutes les zones jusqu'à la première. La
-  lecture de l'ADR 0042 (section 7) est confirmée : c'est le retour à la première zone de
-  l'ADR 0036.
+- Décision : à la deuxième sanction, le joueur descend toutes les zones jusqu'à la première. Sa
+  réponse confirme la lecture de l'ADR 0042 (section 7) pour la zone : le joueur redescend
+  jusqu'à la première zone, comme le compte banni de l'ADR 0036 (« téléporté à la première
+  zone »).
+- Lecture, à confirmer : cette deuxième sanction est le bannissement de l'ADR 0036, que le
+  propriétaire peut annuler, en rendant ou non les troupes (ADR 0042, section 4).
 
 ## 5. Le groupement de l'alliance
 
@@ -78,6 +83,7 @@ Cette liste remplace celle de l'ADR 0042.
 4. Les 4 rangs : comptent-ils le chef et les simples membres ? Qui choisit leurs noms ?
 5. Le groupement « Invisible des gens » : rien ne montre aux joueurs l'endroit réservé à une
    alliance, et ils voient seulement les membres qui s'y trouvent ?
+6. La deuxième sanction est-elle le bannissement de l'ADR 0036, que vous pouvez annuler ?
 
 Les changements de chemins d'une saison à l'autre, tirés une fois à l'ouverture, restent à
 confirmer avec le chantier de l'APEX, hors R-139. Les accélérateurs de 10 et 20 minutes dans
