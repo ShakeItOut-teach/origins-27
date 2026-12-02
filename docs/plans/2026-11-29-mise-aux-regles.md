@@ -249,11 +249,13 @@ fenêtre qui explique, puis sa cellule est effacée (accord écrit donné). Un p
 alliance ; le chef inactif est rétrogradé où qu'il vive, puis gardé ou exclu par le nouveau
 chef ; sans vice-chef, le nouveau chef est choisi parmi tous les membres ; la deuxième sanction fait
 redescendre jusqu'à la première zone ; chaque alliance a un groupement, invisible, dans chaque
-zone (ADR 0043).
+zone (ADR 0043). Une alliance de 10 membres ou moins peut avoir des vice-chefs, choisis par
+le chef ; l'accord écrit est donné pour effacer la cellule des comptes « nourrissière » et
+supprimer ces comptes s'ils récidivent (ADR 0044).
 
 **Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
-confirmer ou préciser est dans l'ADR 0043 (« Ce qui reste à préciser pour R-139 ») ; elle
-remplace celles des ADR 0025 à 0042.
+confirmer ou préciser est dans l'ADR 0044 (« Ce qui reste à préciser pour R-139 ») ; elle
+remplace celles des ADR 0025 à 0043.
 
 **L'arbre de l'alliance** (02/12/2026, ADR 0038, tâche R-140). Les noms « L'arbre de
 l'alliance », « Symbiose » et « recherche conseillée », les maturations et les quatre
@@ -894,10 +896,10 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   à la saison suivante, et des amis qui se regroupent après avoir rejoint une alliance. Si
   médailles et apparence durent au-delà de la saison, elles suivent le compte du joueur
   (R-106) et survivent à l'effacement des tables de saison (R-12). L'apparence ne cache ni la
-  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0043, « Ce qui reste à
+  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0044, « Ce qui reste à
   préciser pour R-139 ».
 - **Réponses du propriétaire (ADR 0026 et 0027) :** les 16 questions ont une réponse ; ce qui
-  reste à trancher est dans l'ADR 0043, qui remplace les listes des ADR 0025 à 0042.
+  reste à trancher est dans l'ADR 0044, qui remplace les listes des ADR 0025 à 0043.
   Un nom choisi et un code pour chaque joueur (ADR 0028). Amis « un peu éloignés » (ADR 0032) ; déplacements légers,
   lents et coûteux (ADR 0029). Téléportation près du chef après l'alliance (ADR 0030), gratuite et immédiate (ADR 0031), valable 3 jours ; une autre offerte en montant d'étage ;
   coordonnées sur la carte (ADR 0032). Boutique d'apparences, modèle économique (ADR 0033). Un « stock » à ouvrir, rappels par
@@ -907,12 +909,13 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   le compte, rappels, coin « amis » (ADR 0037). Inscription d'office pour la première alliance
   seulement, chef rétrogradé, vice-chefs, ordre des sanctions, point rouge du stock, 4 rangs
   (ADR 0042). Rester sans alliance, chef rétrogradé où qu'il vive, vote parmi tous les
-  membres, retour à la première zone, groupement dans chaque zone (ADR 0043).
+  membres, retour à la première zone, groupement dans chaque zone (ADR 0043). Vice-chefs d'une petite alliance, accord pour les
+  comptes « nourrissière » (ADR 0044).
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
 - **Attend :** rien pour écrire la spécification ; elle fera préciser au propriétaire ce que
-  ses réponses ne disent pas (liste dans l'ADR 0043). À livrer avant que le propriétaire
+  ses réponses ne disent pas (liste dans l'ADR 0044). À livrer avant que le propriétaire
   ouvre la première vraie saison ; plus d'échéance au 20/12/2026 (ADR 0026, réponse 1).
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
