@@ -61,14 +61,18 @@ Question : « Le vote parmi tous les membres vaut-il seulement quand l'alliance 
 vice-chef ? Jusqu'à 10 membres, le chef nomme-t-il lui-même jusqu'à 4 vice-chefs ? » Réponse :
 « oui »
 
-- Décision : son « oui » répond aux deux questions, posées ensemble.
-- Décision : le vote parmi tous les membres ne vaut que quand l'alliance n'a pas de vice-chef.
-  Une alliance qui a des vice-chefs garde le vote de 12 h parmi eux (ADR 0036).
-- Décision : jusqu'à 10 membres, le chef nomme lui-même jusqu'à 4 vice-chefs. Au-delà de
-  10 membres, ils sont nommés automatiquement selon la régularité (ADR 0042, section 3), et le
-  chef peut changer ce choix (ADR 0037, section 6).
-- Les lectures de l'ADR 0043 (section 3, la seconde) et de l'ADR 0044 (section 2) sont
-  confirmées.
+- Lecture, à confirmer : son « oui » répond aux deux questions, posées ensemble. Aux trois
+  questions du point rouge, il a répondu « Oui oui et oui » ; ici, un seul « oui » pour deux
+  questions.
+- Lecture, à confirmer : le vote parmi tous les membres ne vaut que quand l'alliance n'a pas de
+  vice-chef. Une alliance qui a des vice-chefs garde le vote de 12 h parmi eux (ADR 0036).
+- Décision, déjà prise : jusqu'à 10 membres, c'est le chef qui choisit les vice-chefs (« c'est
+  au chef de choisir », ADR 0044, section 2).
+- Lecture, à confirmer : il en nomme jusqu'à 4.
+- Au-delà de 10 membres, ils sont nommés automatiquement selon la régularité (ADR 0042,
+  section 3), et le chef peut changer ce choix (ADR 0037, section 6).
+- Si la première lecture est confirmée, la seconde lecture de l'ADR 0043 (section 3) et celle
+  de l'ADR 0044 (section 2) le seront aussi.
 
 ## Ce qui reste à préciser pour R-139
 
@@ -80,6 +84,9 @@ Cette liste remplace celle de l'ADR 0044.
    est-il rétrogradé au rang des novices ?
 3. Le groupement « Invisible des gens » : rien ne montre aux joueurs l'endroit réservé à une
    alliance, et ils voient seulement les membres qui s'y trouvent ?
+4. Votre « oui » valait-il pour les deux questions : le vote parmi tous les membres seulement
+   quand l'alliance n'a pas de vice-chef, et, jusqu'à 10 membres, le chef qui nomme lui-même
+   jusqu'à 4 vice-chefs ?
 
 Les changements de chemins d'une saison à l'autre, tirés une fois à l'ouverture, restent à
 confirmer avec le chantier de l'APEX, hors R-139. Les accélérateurs de 10 et 20 minutes dans
@@ -88,10 +95,11 @@ R-139. L'arbre d'alliance et le monde de la terre ferme sont des chantiers à pa
 
 ## Conséquences
 
-- 4 rangs : chef, vice-chef, et 2 autres rangs à nommer (points 1 et 2).
+- 4 rangs : chef, vice-chef, et 2 autres rangs à choisir (points 1 et 2).
 - La deuxième sanction est le bannissement : retour à la première zone, léviathans, fenêtre
   d'explication ; le propriétaire peut l'annuler et rendre ou non les troupes.
 - Le stock a son point rouge et l'effet de l'objet qui part vers lui ; seules les
   téléportations ont des rappels.
-- Les vice-chefs : nommés par le chef jusqu'à 10 membres, automatiquement au-delà ; sans
-  vice-chef, le nouveau chef est choisi parmi tous les membres.
+- Les vice-chefs : choisis par le chef jusqu'à 10 membres (au plus 4 : lecture à confirmer,
+  point 4), automatiquement au-delà ; le vote parmi tous les membres seulement sans vice-chef
+  reste à confirmer (point 4).

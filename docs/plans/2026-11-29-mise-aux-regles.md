@@ -252,9 +252,10 @@ redescendre jusqu'à la première zone ; chaque alliance a un groupement, invisi
 zone (ADR 0043). Une alliance de 10 membres ou moins peut avoir des vice-chefs, choisis par
 le chef ; l'accord écrit est donné pour effacer la cellule des comptes « nourrissière » et
 supprimer ces comptes s'ils récidivent (ADR 0044). Les 4 rangs comptent chef et vice-chef, il
-en reste 2 à nommer ; la deuxième sanction est le bannissement, qu'il peut annuler ; le point
-rouge du stock est ajouté, et seules les téléportations ont des rappels ; jusqu'à 10 membres,
-le chef nomme ses vice-chefs (ADR 0045).
+en reste 2 à choisir ; la deuxième sanction est le bannissement, qu'il peut annuler ; le point
+rouge du stock est ajouté, et seules les téléportations ont des rappels (ADR 0045) ; jusqu'à
+10 membres, le chef choisit ses vice-chefs (ADR 0044) ; le vote seulement sans vice-chef reste
+à confirmer (ADR 0045).
 
 **Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
 confirmer ou préciser est dans l'ADR 0045 (« Ce qui reste à préciser pour R-139 ») ; elle
@@ -913,8 +914,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   seulement, chef rétrogradé, vice-chefs, ordre des sanctions, point rouge du stock, 4 rangs
   (ADR 0042). Rester sans alliance, chef rétrogradé où qu'il vive, vote parmi tous les
   membres, retour à la première zone, groupement dans chaque zone (ADR 0043). Vice-chefs d'une petite alliance, accord pour les
-  comptes « nourrissière » (ADR 0044). 4 rangs, bannissement, point rouge du stock, vice-chefs
-  nommés par le chef (ADR 0045).
+  comptes « nourrissière » (ADR 0044). 4 rangs, bannissement, point rouge du stock (ADR 0045) ;
+  vote et vice-chefs d'une petite alliance à confirmer.
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
