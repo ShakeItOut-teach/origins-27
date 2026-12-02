@@ -1,7 +1,8 @@
 # L'arbre de l'alliance — conception (proposition)
 
 Date : 2026-12-01 · État : **proposition ; le propriétaire a répondu à 7 des 8 questions le
-02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039, 0040, 0041, 0046 et 0047).
+02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039, 0040, 0041, 0046,
+0047 et 0048).
 Ces ADR l'emportent sur ce document pour ce qu'ils décident ; leurs lectures restent à
 confirmer.** Tâche R-140 du plan `docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est
 construit. Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité ;
@@ -644,6 +645,15 @@ joueur « ne recoit pas de bots ». Ouvert : ce que sont les « joueurs isolés 
 telle alliance s'ajoute aux 10 alliances du monde ou prend la place d'une alliance de bots.
 La liste à jour est dans l'ADR 0047 ; elle remplace celle de l'ADR 0046.
 
+**Suite du 03/12/2026 (ADR 0048).** Décidé : les joueurs isolés sont les joueurs sans
+alliance ; un joueur peut créer une alliance seul, pour « une demi journée d'économies de
+production » ; « il peut y en avoir beaucoup des alliances » ; quand toutes les alliances de
+joueurs ont 50 joueurs, le joueur suivant, prêt pour sa première alliance, va dans une alliance
+de bots, qui devient une alliance de joueurs ; un joueur qui ne vient plus garde sa place, aucun
+bot ne la reprend. À confirmer : le prix (12 heures de production de sucre et de briques), le
+moment où l'on peut créer, et qu'une alliance créée s'ajoute aux 10, sans nombre maximum. La
+liste à jour est dans l'ADR 0048 ; elle remplace celle de l'ADR 0047.
+
 1. **Les noms.** L'espace s'appelle « L'arbre de l'alliance », la quatrième branche
    « Symbiose », et la recherche choisie par l'alliance « la conseillée » (aujourd'hui « la
    recommandée »). Ça vous va ?
@@ -685,14 +695,14 @@ tailles revues le 02/12/2026 avec l'ADR 0039) :
 - crédits gagnés, et crédits dépensés par article ;
 - humains dans les places 51 à 70, alliances pleines, joueurs refusés faute de place ;
 - demandes d'entrée envoyées, acceptées et refusées ; alliances créées par des joueurs, et
-  leur nombre de membres ; comment les 10 alliances se remplissent, joueurs et bots
-  (ADR 0046 et 0047) ;
+  leur nombre de membres ; alliances de bots devenues alliances de joueurs ; comment les
+  10 alliances se remplissent, joueurs et bots (ADR 0046 à 0048) ;
 - et les mesures ajoutées par « Le rechiffrage du 02/12/2026 » (partie 6).
 
 ## 13. Ce qu'il faudra construire
 
 Une fois les réponses reçues, en tâches courtes. Les places, le placement automatique et le
-nombre d'alliances suivent les ADR 0039, 0040, 0041, 0046 et 0047, et « Le rechiffrage du
+nombre d'alliances suivent les ADR 0039, 0040, 0041 et 0046 à 0048, et « Le rechiffrage du
 02/12/2026 » (partie 6).
 
 1. `data` : les seize recherches, les mères, les seuils, les durées, le don, les textes FR/EN
@@ -702,15 +712,18 @@ nombre d'alliances suivent les ADR 0039, 0040, 0041, 0046 et 0047, et « Le rech
    prix du don selon le palier, le don ×5, la conseillée, le rythme fixe par bannière, les
    seuils rechiffrés, 50 places et Banc élargi jusqu'à 70, le placement automatique de joueurs
    actifs dans la moins remplie jusqu'à 50 (au jour 9, puis chaque joueur qui atteint le
-   palier 9 plus tard, pour sa première alliance : ADR 0042, section 1, et ADR 0047), la
-   demande d'entrée (postuler ; le chef et ses vice-chefs acceptent), la création d'une
-   alliance par des joueurs isolés (« sans alliance », lecture à confirmer), sans bots
-   (ADR 0047), 10 alliances de 50 organismes par monde, joueurs et bots mêlés (celles des joueurs
+   palier 9 plus tard, pour sa première alliance : ADR 0042, section 1, et ADR 0047 ; quand
+   les alliances de joueurs ont 50 joueurs, une alliance de bots devient alliance de joueurs,
+   ADR 0048), la demande d'entrée (postuler ; le chef et ses vice-chefs acceptent), la
+   création d'une alliance par un joueur sans alliance, seul s'il veut, pour une demi-journée
+   de production, sans bots, en plus des 10 (ADR 0047 et 0048 ; prix et nombre, lectures à
+   confirmer), 10 alliances de 50 organismes par monde, joueurs et bots mêlés (celles des joueurs
    au prorata des joueurs actifs, venus dans les 3 derniers jours, deux au moins, complétées
    par des bots ; les autres seulement de bots ; à l'essai, ADR 0046), les effets de la
    Symbiose, le cadeau prolongé, la relecture des anciens états (`backend-senior`).
 3. `server` : l'arbre commun par bannière, l'ordre de don, la limite de places (une alliance
-   pleine refuse les nouveaux), les demandes d'entrée, avec son ADR (`backend-senior`).
+   pleine refuse les nouveaux), les demandes d'entrée, l'ordre de création d'une alliance,
+   avec son ADR (`backend-senior`).
 4. `client` : les onglets de l'alliance et la Planche de l'arbre (`interface-senior`).
 5. `bots` : les robots joueurs donnent et conseillent ; une mesure avant et après au journal
    d'équilibrage (`equilibrage`).
