@@ -1,7 +1,8 @@
 # L'arbre de l'alliance — conception (proposition)
 
 Date : 2026-12-01 · État : **proposition ; le propriétaire a répondu à 7 des 8 questions le
-02/12/2026 (ADR 0038), qui l'emporte sur ce document là où ils diffèrent.** Tâche R-140 du
+02/12/2026 (ADR 0038), qui l'emporte sur ce document pour ce qu'il décide ; ses lectures
+restent à confirmer.** Tâche R-140 du
 plan `docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est construit. Ce qui est entre
 guillemets et attribué au propriétaire est copié de l'ADR cité ; tout le reste est une
 proposition ou une lecture, et c'est dit. Les questions à lui poser sont en partie 11.

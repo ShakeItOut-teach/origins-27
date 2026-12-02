@@ -5,12 +5,15 @@ Date : 2026-12-02 · État : acceptée (réponses du propriétaire du 02/12/2026
 ## Contexte
 
 La spécification de l'arbre de l'alliance (`docs/specs/2026-12-01-arbre-d-alliance-design.md`,
-tâche R-140) lui posait 8 questions, dans sa partie 11. Il a répondu à 7 d'entre elles, en
-citant chaque question. Cet ADR reprend ses réponses dans l'ordre où il les a données.
+tâche R-140) prévoit 8 questions au propriétaire, dans sa partie 11. Notre message du
+01/12/2026 les lui a posées, plus courtes que dans la spécification. Il a répondu à 7 d'entre
+elles, en citant chaque question de ce message. Les questions citées ici sont celles de ce
+message. Cet ADR reprend ses réponses dans l'ordre où il les a données.
 
-Il n'a pas répondu à la question 6 : « Un don coûte du sucre et des briques, plus cher quand
-la cellule grandit, et rapporte toujours autant. Ou bien le joueur choisit-il lui-même quoi
-donner et combien ? ». Elle reste ouverte.
+Il n'a pas répondu à la question 6 de la spécification (le don), posée ainsi dans notre
+message : « Un don coûte du sucre et des briques, plus cher quand la cellule grandit, et
+rapporte toujours autant. Ou bien le joueur choisit-il lui-même quoi donner et combien ? ».
+Elle reste ouverte.
 
 Cet ADR garde ses réponses mot pour mot, avec ce qu'elles décident et ce qu'elles laissent
 ouvert. Ce qui n'est pas entre guillemets n'est pas de lui. Une **lecture** est une façon de
@@ -95,25 +98,32 @@ convient-il ? » Réponse : « Sans alliance pendant 10 jours c'est déjà beauc
 - Lecture, à confirmer : il trouve que les alliances arrivent trop tard dans la saison, et
   voudrait qu'elles s'ouvrent plus tôt.
 - Ouvert : à quel jour les alliances doivent-elles s'ouvrir ?
-- Ouvert : sa réponse ne dit pas si le rythme de l'arbre lui convient.
+- Ouvert : sa réponse ne dit pas si le rythme de l'arbre lui convient. Il sera rechiffré, puis
+  reposé, une fois le jour d'ouverture des alliances choisi et le nombre de places confirmé.
 - Fait : les alliances s'ouvrent au palier 9, au jour 9 au plus tôt (`minDay` dans
-  `packages/data/src/unlocks.ts`). Ce jour vient du calendrier du 24/11/2026
-  (`docs/specs/2026-11-24-calendrier-organites-evolutions-design.md`), demandé par le
-  propriétaire, avec des jours proposés par les agents. Ouvrir les alliances plus tôt change la
-  table de déblocage (règle n° 1), et le rythme de l'arbre, calculé du jour 9 au jour 27.
+  `packages/data/src/unlocks.ts`) : le joueur passe donc 8 jours pleins sans alliance. Le
+  jour 9 vient de la conception du palier 9 (`docs/specs/2026-11-24-palier-9-design.md`,
+  « Palier 9 (jour 9) »), demandée par le propriétaire (« passe au palier 9 ») ; ses chiffres
+  sont proposés par l'agent. Le calendrier du 24/11/2026
+  (`docs/specs/2026-11-24-calendrier-organites-evolutions-design.md`) pose le principe : à
+  partir du palier 6, les mécaniques s'ouvrent à date fixe. Ouvrir les alliances plus tôt change
+  la table de déblocage (règle n° 1), et le rythme de l'arbre, calculé du jour 9 au jour 27.
 
 ## Ce qui reste à préciser pour R-140
 
 1. 50 places au plus par alliance : c'est bien votre choix ? Le jeu continue-t-il de placer
    seul 20 joueurs au plus par alliance ?
-2. Les 10 alliances : sont-elles là dès l'ouverture du monde, ou les 4 dernières
-   s'ouvrent-elles quand les premières sont pleines ? Une alliance pleine refuse-t-elle les
-   nouveaux ?
-3. « Sans alliance pendant 10 jours c'est déjà beaucoup » : voulez-vous que les alliances
-   s'ouvrent plus tôt ? Quel jour ?
-4. « tous les chefs », ce sont le chef et ses vice-chefs ?
-5. Le don : un prix en sucre et en briques qui suit le palier, ou bien le joueur choisit
+2. 10 alliances par monde, au lieu de 6 : c'est bien votre choix ?
+3. Si oui : sont-elles là dès l'ouverture du monde, ou les 4 dernières s'ouvrent-elles quand
+   les premières sont pleines ? Une alliance pleine refuse-t-elle les nouveaux ?
+4. « Sans alliance pendant 10 jours c'est déjà beaucoup » : aujourd'hui, les alliances
+   s'ouvrent au jour 9. Voulez-vous qu'elles s'ouvrent plus tôt ? Quel jour ?
+5. « tous les chefs », ce sont le chef et ses vice-chefs ?
+6. Le don : un prix en sucre et en briques qui suit le palier, ou bien le joueur choisit
    lui-même quoi donner, et combien ?
+
+Le rythme de l'arbre (question 7 de la spécification) sera reposé, rechiffré, après les réponses
+aux points 1, 2 et 4.
 
 ## Conséquences
 
