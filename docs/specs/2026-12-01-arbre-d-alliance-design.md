@@ -630,7 +630,7 @@ remplace celle de l'ADR 0040.
 
 **Suite du 02/12/2026 (ADR 0046).** Décidé : on essaie 10 alliances de 50 organismes par
 monde, joueurs et bots mêlés, et on regarde comment elles se remplissent ; vers 5 000 joueurs,
-la règle sera revue. Des joueurs peuvent créer une alliance, « ça reste leur choix ». Un
+la règle sera revue. Des membres peuvent créer une alliance, « ça reste leur choix ». Un
 nouveau joueur n'a pas d'alliance tant qu'il n'est pas prêt ; ensuite, il entre dans une
 alliance qui a une place, en postulant par exemple ; les places 51 à 70 se prennent en
 postulant. Un joueur qui revient sans alliance postule lui-même : le jeu ne le place plus. La
@@ -676,6 +676,8 @@ tailles revues le 02/12/2026 avec l'ADR 0039) :
   conseillée ;
 - crédits gagnés, et crédits dépensés par article ;
 - humains dans les places 51 à 70, alliances pleines, joueurs refusés faute de place ;
+- demandes d'entrée envoyées, acceptées et refusées ; alliances créées par des membres ;
+  comment les 10 alliances se remplissent, joueurs et bots (ADR 0046) ;
 - et les mesures ajoutées par « Le rechiffrage du 02/12/2026 » (partie 6).
 
 ## 13. Ce qu'il faudra construire
@@ -691,7 +693,8 @@ nombre d'alliances suivent les ADR 0039, 0040, 0041 et 0046, et « Le rechiffrag
    prix du don selon le palier, le don ×5, la conseillée, le rythme fixe par bannière, les
    seuils rechiffrés, 50 places et Banc élargi jusqu'à 70, le placement automatique de joueurs
    actifs dans la moins remplie jusqu'à 50 (à l'ouverture du jour 9 seulement, lecture de
-   l'ADR 0046 à confirmer), la demande d'entrée (postuler), la création d'une alliance par des
+   l'ADR 0046 à confirmer ; l'ADR 0042, section 1, garde l'inscription d'office pour la
+   première alliance), la demande d'entrée (postuler), la création d'une alliance par des
    joueurs, 10 alliances de 50 organismes par monde, joueurs et bots mêlés (celles des joueurs
    au prorata des joueurs actifs, venus dans les 3 derniers jours, deux au moins, complétées
    par des bots ; les autres seulement de bots ; à l'essai, ADR 0046), les effets de la

@@ -284,10 +284,11 @@ est placé, « oui s'il reprogresse » ; « On complète, ya toujours 500 joueur
 arrive efface un bot sans prendre sa puissance, un joueur qui part n'est pas remplacé. La liste
 à jour est désormais dans l'ADR 0041.
 Suite (ADR 0046) : 10 alliances de 50, joueurs et bots mêlés, « on peut tester comme cela et
-voir comment ça se rempli », à revoir vers « 5000 joueurs » ; des joueurs peuvent créer une
-alliance, « ça reste leur choix » ; un nouveau joueur n'a pas d'alliance tant qu'il n'est pas
-prêt, puis il postule ; les places 51 à 70, « Oui mais il doit postuler » ; un joueur qui
-revient « repostule de lui meme ». La liste à jour est désormais dans l'ADR 0046.
+voir comment ça se rempli », à revoir vers « 5000 joueurs » ; on peut laisser des membres
+créer une alliance, « ça reste leur choix » ; un nouveau joueur n'a pas d'alliance tant qu'il
+n'est pas prêt, puis il entre dans une alliance qui a une place (en postulant, par exemple) ; les
+places 51 à 70, « Oui mais il doit postuler » ; un joueur qui revient « repostule de lui
+meme ». La liste à jour est désormais dans l'ADR 0046.
 
 **Après une liaison à un e-mail, l'ancien compte de visiteur est effacé s'il est réellement
 vide** (30/11/2026, ADR 0024). Question : « Après liaison à un e-mail, j'efface l'ancien
@@ -971,9 +972,10 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   lu comme « le nombre d'alliances est fixé au jour 9 », à confirmer. Ce qui reste à trancher
   est dans l'ADR 0041 (« Ce qui reste à préciser pour R-140 »).
 - **Réponses du propriétaire (ADR 0046) :** 10 alliances de 50 organismes par monde, joueurs
-  et bots mêlés, à l'essai, à revoir vers 5 000 joueurs ; des joueurs peuvent créer une
-  alliance ; un nouveau joueur n'a pas d'alliance tant qu'il n'est pas prêt, puis il postule ;
-  les places 51 à 70 se prennent en postulant ; un joueur qui revient sans alliance postule
+  et bots mêlés, à l'essai, à revoir vers 5 000 joueurs (« rappelle moi qu'on revoit cette
+  règle ») ; des membres peuvent créer une alliance ; un nouveau joueur n'a pas d'alliance
+  tant qu'il n'est pas prêt, puis il entre dans une alliance qui a une place (en postulant, par
+  exemple) ; les places 51 à 70 se prennent en postulant ; un joueur qui revient sans alliance postule
   lui-même, le jeu ne le place plus. Ce qui reste à trancher est dans l'ADR 0046 (« Ce qui
   reste à préciser pour R-140 »).
 - **Terminé quand :** la spécification est écrite (fait le 01/12/2026, état : proposition) et
