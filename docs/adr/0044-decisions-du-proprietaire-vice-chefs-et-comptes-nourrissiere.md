@@ -2,6 +2,9 @@
 
 Date : 2026-12-02 · État : acceptée (réponses du propriétaire du 02/12/2026)
 
+Mise à jour du 02/12/2026 : le propriétaire a répondu ensuite aux points 1, 2, 3 et 5
+(ADR 0045). La liste « Ce qui reste à préciser pour R-139 » de l'ADR 0045 remplace celle-ci.
+
 ## Contexte
 
 L'ADR 0043 laissait 6 points ouverts. Le propriétaire a répondu au point 1 et au point 2, en
