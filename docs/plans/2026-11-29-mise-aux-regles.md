@@ -255,6 +255,10 @@ faire confirmer : 50 places au plus par alliance (« on pourrait fixer à 50 max
 10 alliances par monde (« Il peut y avoir 10 alliances du coup »), des alliances ouvertes plus
 tôt (« Sans alliance pendant 10 jours c'est déjà beaucoup »). Le don reste sans réponse. La
 liste à jour est dans l'ADR 0038 (« Ce qui reste à préciser pour R-140 »).
+Suite du même jour (ADR 0039) : 50 places, qui « peut monter à 70 avec les recherches » ; le
+placement automatique « rempli de joueurs actifs » chaque alliance ; le nombre d'alliances suit
+le nombre de joueurs actifs, « au prorata » (10 pour 500, 6 pour 300) ; le don, « Plus ça va
+plus c'est cher ». La liste à jour est désormais dans l'ADR 0039.
 
 **Après une liaison à un e-mail, l'ancien compte de visiteur est effacé s'il est réellement
 vide** (30/11/2026, ADR 0024). Question : « Après liaison à un e-mail, j'efface l'ancien
@@ -913,14 +917,18 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   de la Symbiose sont gardés ; « tous les chefs » choisissent la conseillée ; 50 places au plus
   par alliance et 10 alliances par monde, lectures à confirmer ; « Sans alliance pendant 10
   jours c'est déjà beaucoup », lu comme « ouvrir les alliances plus tôt », à confirmer ; le
-  don reste sans réponse. Ce qui reste à trancher est dans l'ADR 0038 (« Ce qui reste à
-  préciser pour R-140 »).
+  don reste sans réponse.
+- **Réponses du propriétaire (ADR 0039) :** 50 places par alliance, jusqu'à 70 avec les
+  recherches ; le placement automatique remplit chaque alliance de joueurs actifs ; le nombre
+  d'alliances suit le nombre de joueurs actifs, « au prorata » ; le prix du don monte avec la
+  progression ; « nickel » au jour 9, lu comme « les alliances restent au jour 9 ». Ce qui
+  reste à trancher est dans l'ADR 0039 (« Ce qui reste à préciser pour R-140 »).
 - **Terminé quand :** la spécification est écrite (fait le 01/12/2026, état : proposition) et
-  acceptée par le propriétaire (ADR 0038, puis les points qu'il laisse ouverts) ; l'arbre est
+  acceptée par le propriétaire (ADR 0038 et 0039, puis les points qu'ils laissent ouverts) ; l'arbre est
   construit comme elle le dit, commun à tout le banc, sans rien retirer de ce qu'une alliance
   a déjà gagné ; tests du moteur (ouverture, maturation, relecture d'un ancien état) et du
   serveur ; mesures branchées ; captures téléphone et ordinateur.
-- **Attend :** ses réponses aux points ouverts de l'ADR 0038 ; la proposition des rangs
+- **Attend :** ses réponses aux points ouverts de l'ADR 0039 ; la proposition des rangs
   d'alliance et de leurs pouvoirs (ADR 0037, section 2), où entrera le choix de la recherche
   conseillée.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
@@ -1836,7 +1844,7 @@ B-29 R-15, B-30 R-29, B-31 R-24, F-08 R-69, F-11 R-47, F-12 R-45, F-13 R-09, F-1
 F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière : ADR dans la
 même PR. Cinq tâches de plus (R-133 à R-137) sont nées des relectures du gardien, le jour
 même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la relecture de R-11.
-R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036 et 0037 ; réponses : ADR 0038).
+R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036 et 0037 ; réponses : ADR 0038 et 0039).
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
 

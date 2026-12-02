@@ -1,8 +1,8 @@
 # L'arbre de l'alliance — conception (proposition)
 
 Date : 2026-12-01 · État : **proposition ; le propriétaire a répondu à 7 des 8 questions le
-02/12/2026 (ADR 0038), qui l'emporte sur ce document pour ce qu'il décide ; ses lectures
-restent à confirmer.** Tâche R-140 du
+02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039). Ces ADR l'emportent
+sur ce document pour ce qu'ils décident ; leurs lectures restent à confirmer.** Tâche R-140 du
 plan `docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est construit. Ce qui est entre
 guillemets et attribué au propriétaire est copié de l'ADR cité ; tout le reste est une
 proposition ou une lecture, et c'est dit. Les questions à lui poser sont en partie 11.
@@ -231,6 +231,12 @@ garde ces lignes (`B-13`) et comment on les lit sans dépendre du nombre de joue
 
 ## 6. Les coûts, les durées et les effets
 
+**Mise à jour du 02/12/2026.** Avec les réponses de l'ADR 0039 (50 joueurs actifs par
+alliance, jusqu'à 70), les chiffres de la première version donneraient un arbre fini vers le
+jour 12. `equilibrage` les a rechiffrés : la sous-partie « Le rechiffrage du 02/12/2026 », à la
+fin de cette partie, remplace les chiffres qui la précèdent là où ils diffèrent. Ceux-ci restent
+pour mémoire.
+
 Chiffres de l'agent `equilibrage` (01/12/2026), tirés d'un modèle sans hasard, au pas d'une
 minute. **Les robots joueurs n'ont pas encore tourné** : les chiffres seront vérifiés avec eux
 avant la mise en ligne, et notés au journal d'équilibrage. La production de briques des
@@ -351,6 +357,88 @@ au cadeau (80 sucre ne valent plus grand-chose au palier 12).
 | Le don d'un humain seul pèse peu                  | 11 % du rythme du banc                                       | Lui montrer sa part ; crédits et rang d'Officier restent ses récompenses                                                                               |
 | Banc élargi rassemble tous les humains            | le recrutement d'office remplit le banc le plus garni        | Recrutement d'office plafonné à 20                                                                                                                     |
 | Plus de places et plus de dons s'entraînent       | un gain de 0,5 à 1 jour                                      | À surveiller                                                                                                                                           |
+
+### Le rechiffrage du 02/12/2026
+
+Chiffres de l'agent `equilibrage` (02/12/2026), avec le même modèle sans hasard. **Les robots
+joueurs n'ont pas tourné** : chacun joue une partie seul, et l'arbre commun n'existe pas
+encore ; ils ne peuvent pas mesurer une alliance de 50. Un humain « actif » fait tous ses dons
+du jour, sur la recherche conseillée (60 points chacun).
+
+**L'intention**, à écrire comme un test des robots :
+
+- 50 humains actifs : arbre fini entre les jours 23 et 26 ;
+- une alliance qui monte à 70 places : arbre fini avant celle de 50, mais pas avant le jour 20 ;
+- 50 humains actifs 3 jours sur 5 : entre les niveaux 70 et 79 au jour 27 ;
+- 10 humains actifs : Symbiose ouverte avant le jour 16 ;
+- jamais plus de 24 h sans recherche où donner.
+
+**Les réglages.** Un seul chiffre change pour le rythme : le seuil du niveau 1.
+
+| Réglage                                    | 01/12/2026                        | 02/12/2026                                 |
+| ------------------------------------------ | --------------------------------- | ------------------------------------------ |
+| Seuils des niveaux 1 à 5                   | 400 / 800 / 1 600 / 3 200 / 6 400 | 2 500 / 5 000 / 10 000 / 20 000 / 40 000   |
+| Points pour une recherche, puis l'arbre    | 12 400, puis 198 400              | 77 500, puis 1 240 000                     |
+| Membres simulés (`bannerPointsPerDay`)     | 10 000                            | 10 000, gardé                              |
+| Dons par jour, points par don, prix du don | voir plus haut                    | gardés                                     |
+| Maturations ; Symbiose au niveau 25        | voir plus haut                    | gardées                                    |
+| Places d'une alliance (`benchHumans`)      | 20, puis +2 par niveau (30)       | 50, puis +4 par niveau de Banc élargi (70) |
+
+- Les seuils gardent leur pente (le double à chaque niveau) : chacun vaut 6,25 fois l'ancien.
+  Au passage, les points déjà versés sont multipliés par 25/4 : chaque niveau et chaque barre
+  restent au même endroit, rien ne recule (travail de `backend-senior`).
+- Garder les seuils et baisser les points d'un don donnerait le même rythme ; ce n'est pas
+  conseillé : il faudrait séparer les points de l'arbre des crédits et des points de
+  contribution, et un don de 9 points paraîtrait ridicule.
+- Le rythme des membres simulés n'est pas baissé : dans une alliance pleine, ils ne font que
+  11 % des points ; le baisser pénaliserait surtout les petites alliances.
+- Banc élargi : 50 places au départ, +4 par niveau. L'autre lecture (20 au départ, +10 par
+  niveau) laisserait 300 joueurs sans alliance au jour 9 dans un monde de 500 actifs.
+
+**Les jours** (« 24,1 » : jour 24 vers 2 h ; la saison finit à 28,0). Dernière colonne : le
+niveau d'alliance au jour 27, sur 81.
+
+| Alliance                                    | Symbiose ouverte | 1re branche | 2e   | 3e   | Arbre fini | Niveau au jour 27 |
+| ------------------------------------------- | ---------------- | ----------- | ---- | ---- | ---------- | ----------------- |
+| 10 humains actifs                           | 14,4             | —           | —    | —    | non        | 57                |
+| 25 humains actifs                           | 12,0             | 26,1        | —    | —    | non        | 71                |
+| 50 humains actifs                           | 10,9             | 19,0        | 20,7 | 22,4 | **24,1**   | 81                |
+| Places portées à 70 par Banc élargi         | 10,9             | 17,8        | 19,1 | 20,5 | **21,8**   | 81                |
+| 50 humains actifs 3 jours sur 5             | 11,7             | 23,9        | 26,6 | —    | non        | 75                |
+| 50 au jour 9, plus que 30 actifs au jour 27 | 10,9             | 20,0        | 22,1 | 24,4 | **26,8**   | 81                |
+| Petit monde : 30 humains, 1 alliance        | 11,7             | 23,9        | 26,6 | —    | non        | 75                |
+| Alliance sans humain (repère)               | 20,7             | —           | —    | —    | non        | 37                |
+
+Avec les chiffres du 01/12/2026, l'alliance de 50 humains actifs aurait fini au jour 12,3.
+Une alliance qui vise 70 places n'y arrive qu'au jour 20,8. Les variantes, pour 50 humains
+actifs : 15 dons par jour, fini au jour 27,1 ; sans Dons généreux, 27,7 ; sans maturation,
+23,0 ; des dons hors de la conseillée (50 points en moyenne), 26,6.
+
+**Le cadeau du jour et la Bourse du banc** ne changent pas : une alliance de 50 humains actifs
+atteint les crans 40, 55 et 70 aux jours 12,0, 14,6 et 19,5, presque le calendrier d'un banc
+d'un humain dans la première version.
+
+**Un levier, si les petites alliances trouvent l'arbre trop dur** (règle nouvelle, décrite,
+pas conseillée avant d'avoir des mesures) : chaque place sous 50 sans humain actif ce jour-là
+rapporterait 600 points par jour. Une alliance de 10 humains actifs finirait au niveau 72 au
+lieu de 57 ; celle de 50 ne change pas. Elle compte les absents du jour, pas les places vides :
+elle ne pousse pas à exclure un joueur qui dort.
+
+**Les risques nouveaux.**
+
+| Risque                                                                                                         | Parade proposée                                                                                                                  |
+| -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Un petit monde n'a qu'une alliance : plus d'ennemi, Conquête ne sert à rien                                    | Toujours au moins deux alliances (question au propriétaire, ADR 0039, point 4)                                                   |
+| L'arrondi : 60 joueurs actifs pour une alliance de 50                                                          | Arrondir au-dessus : 60 joueurs actifs font deux alliances                                                                       |
+| Le placement remplit jusqu'à 70 : les alliances les plus avancées absorbent les nouveaux, les autres se vident | Placer dans l'alliance la moins remplie, jusqu'à 50 ; les places 51 à 70 par choix (question au propriétaire, ADR 0039, point 8) |
+| Des alliances très inégales                                                                                    | Le mesurer : l'écart est de quelques pour cent de bonus                                                                          |
+| Des membres qui ne jouent plus gardent une place                                                               | À traiter avec les rangs (ADR 0037)                                                                                              |
+| Environ 1 500 dons par jour dans le même arbre                                                                 | Des additions sûres côté serveur (`backend-senior`)                                                                              |
+
+À mesurer en plus (partie 12), en totaux : nombre d'alliances par monde ; humains par
+alliance (le moins, le plus) ; humains dans les places 51 à 70 ; joueurs sans alliance et
+depuis combien de temps ; niveau de la première et de la dernière alliance aux jours 13, 18,
+23 et 27 ; humains actifs par alliance, jour après jour ; changements d'alliance.
 
 ## 7. Le déblocage progressif (règle n° 1)
 
@@ -500,6 +588,11 @@ choisissent la conseillée (question 4). À confirmer : 50 places au plus par al
 de 30 (question 2) ; 10 alliances par monde au lieu de 6 (question 3) ; des alliances ouvertes
 plus tôt que le jour 9 (question 7). Sans réponse : la question 6. La liste à jour de ce qui
 reste à lui demander est dans l'ADR 0038 ; elle remplace les questions ci-dessous.
+
+**Suite du 02/12/2026 (ADR 0039).** Décidé : 50 places par alliance, jusqu'à 70 avec les
+recherches ; le placement automatique remplit chaque alliance de joueurs actifs, sans
+s'arrêter à 20 ; le nombre d'alliances suit le nombre de joueurs actifs (10 pour 500, 6 pour 300) ; le prix du don monte avec la progression (question 6). À confirmer : les alliances
+restent au jour 9. La liste à jour est dans l'ADR 0039 ; elle remplace celle de l'ADR 0038.
 
 1. **Les noms.** L'espace s'appelle « L'arbre de l'alliance », la quatrième branche
    « Symbiose », et la recherche choisie par l'alliance « la conseillée » (aujourd'hui « la
