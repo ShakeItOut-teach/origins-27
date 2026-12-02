@@ -917,9 +917,9 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   préciser pour R-140 »).
 - **Terminé quand :** la spécification est écrite (fait le 01/12/2026, état : proposition) et
   acceptée par le propriétaire (ADR 0038, puis les points qu'il laisse ouverts) ; l'arbre est
-  construit comme elle le dit, commun à tout le banc, sans rien retirer de ce qu'une alliance a déjà gagné ; tests
-  du moteur (ouverture, maturation, relecture d'un ancien état) et du serveur ; mesures
-  branchées ; captures téléphone et ordinateur.
+  construit comme elle le dit, commun à tout le banc, sans rien retirer de ce qu'une alliance
+  a déjà gagné ; tests du moteur (ouverture, maturation, relecture d'un ancien état) et du
+  serveur ; mesures branchées ; captures téléphone et ordinateur.
 - **Attend :** ses réponses aux points ouverts de l'ADR 0038 ; la proposition des rangs
   d'alliance et de leurs pouvoirs (ADR 0037, section 2), où entrera le choix de la recherche
   conseillée.

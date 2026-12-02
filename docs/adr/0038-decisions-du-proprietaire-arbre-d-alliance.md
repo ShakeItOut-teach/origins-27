@@ -6,7 +6,7 @@ Date : 2026-12-02 · État : acceptée (réponses du propriétaire du 02/12/2026
 
 La spécification de l'arbre de l'alliance (`docs/specs/2026-12-01-arbre-d-alliance-design.md`,
 tâche R-140) prévoit 8 questions au propriétaire, dans sa partie 11. Notre message du
-01/12/2026 les lui a posées, plus courtes que dans la spécification. Il a répondu à 7 d'entre
+02/12/2026 les lui a posées, plus courtes que dans la spécification. Il a répondu à 7 d'entre
 elles, en citant chaque question de ce message. Les questions citées ici sont celles de ce
 message. Cet ADR reprend ses réponses dans l'ordre où il les a données.
 
@@ -99,7 +99,8 @@ convient-il ? » Réponse : « Sans alliance pendant 10 jours c'est déjà beauc
   voudrait qu'elles s'ouvrent plus tôt.
 - Ouvert : à quel jour les alliances doivent-elles s'ouvrir ?
 - Ouvert : sa réponse ne dit pas si le rythme de l'arbre lui convient. Il sera rechiffré, puis
-  reposé, une fois le jour d'ouverture des alliances choisi et le nombre de places confirmé.
+  reposé, une fois le jour d'ouverture des alliances choisi, et le nombre de places et le nombre
+  d'alliances confirmés.
 - Fait : les alliances s'ouvrent au palier 9, au jour 9 au plus tôt (`minDay` dans
   `packages/data/src/unlocks.ts`) : le joueur passe donc 8 jours pleins sans alliance. Le
   jour 9 vient de la conception du palier 9 (`docs/specs/2026-11-24-palier-9-design.md`,
