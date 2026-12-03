@@ -136,11 +136,11 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
 - Le 03/12/2026, dans la session R-141 : « Il est aussi possible de défendre un allié de
   guilde comme un allié ami. l'allié ami ne peut être connu que par un haut niveau de
   renseignement (genre 3 ou 4 du bat d'espionnage) ». Ce n'est pas encore dans un ADR.
-- **Lecture, à confirmer** : on peut envoyer des renforts à un ami comme à un membre de son
+- **Décision** (réponses à la question 7, partie 13) : on peut envoyer des renforts à un ami comme à un membre de son
   alliance (les renforts existent déjà entre membres d'une alliance, `RULES.reinforcements`,
   `packages/core/src/alliance.ts`). Qu'un joueur a un ami, les autres ne le savent que par un
   espionnage fait avec les Récepteurs (l'organite qui loge les sondes, `balance.ts`) au
-  niveau 3 ou 4. Question 7 (partie 13) : il a confirmé les renforts et choisi le niveau 3.
+  niveau 3 ou plus (il a choisi le niveau 3).
 
 ## 2. Ce qui existe aujourd'hui (relu dans le code)
 
@@ -326,7 +326,9 @@ spécification garde le groupement comme un point à attribuer (partie 15).
 Les rappels et « prévenu » demandent une messagerie du jeu : une liste de messages personnels,
 que le joueur lit dans le jeu. Elle n'existe pas (ADR 0029), et la fin de saison en a besoin
 aussi (le message de la saison suivante, ADR 0029). **Proposition, pas de lui** : une seule
-messagerie, construite par la tâche qui en a besoin la première, R-139 ou R-141, et partagée.
+messagerie, partagée. Le 03/12/2026, la session de R-139 a répondu que son étape A ne construit
+ni la messagerie, ni le nom et le code, ni l'inscription avec un ami : la messagerie se
+construit dans R-141 (tâche 5).
 Elle tient en peu de choses : une table de messages par joueur (type de message, paramètres,
 lien, lu ou non), écrite par le serveur seulement, lue par son destinataire seulement
 (`B-09`), bornée à 50 messages par joueur et vidée avec la saison (`B-13`, `C-09`). Les textes
@@ -385,9 +387,9 @@ paramètres, jamais du texte libre.
 ### 10.1 L'identifiant
 
 Donner « l'ID » d'un ami (ADR 0027) demande que chaque joueur ait un identifiant à donner :
-le nom choisi suivi d'un code, par exemple _Thierry#4821_ (ADR 0028). Ce nom et ce code
-sont conçus par R-139. Cette tâche s'en sert ; elle ne les construit pas, sauf accord des deux
-tâches (partie 12).
+le nom choisi suivi d'un code, par exemple _Thierry#4821_ (ADR 0028). La spécification
+de R-139 les conçoit, mais son étape A ne les construit pas (partie 12) : tant qu'aucune
+autre tâche ne les prend, la tâche 6 les construit.
 
 ### 10.2 L'arrivée avec un ami
 
@@ -419,7 +421,8 @@ tâches (partie 12).
   perte d'un acquis : confirmation en deux temps qui dit ce qui sera perdu, la téléportation
   de l'étage près de lui (`F-13`, l'ordre entre dans la liste de `data`). Il suffit que
   l'un des deux le dise (réponse à la question 4) ; le lien disparaît pour les deux, et
-  l'autre est prévenu par un message du jeu.
+  l'autre est prévenu (réponse à la question 4). **Proposition, pas de lui** : il l'est par un
+  message du jeu.
 - **Défendre un ami** : voir la partie 1.8 et la question 7.
 - Aucun autre moyen de devenir amis en cours de saison : ce n'est pas décidé.
 
@@ -453,9 +456,9 @@ tâches (partie 12).
 
 ## 12. Avec les autres tâches
 
-- **R-139 (la fin de saison)** : le nom et le code (ADR 0028), l'entrée dans la saison
-  suivante, et la messagerie si elle la construit la première (7.1). Cette tâche attend le
-  nom et le code pour l'ami (10.1).
+- **R-139 (la fin de saison)** : le nom et le code (ADR 0028) et l'entrée dans la saison
+  suivante. La messagerie se construit ici (7.1). Le nom et le code ne sont pas dans l'étape A
+  de R-139 : tant qu'aucune tâche ne les prend, la tâche 6 les construit (10.1).
 - **R-139 et les amis : un recouvrement.** La spécification de R-139
   (`2026-11-30-fin-de-saison-design.md`) garde une partie 9.3, _Jouer entre amis_, et une
   tâche 12 du même nom : le même monde par le lien, une position propre gardée dans la partie,
@@ -496,7 +499,8 @@ ce qui est décidé.
    **Réponse du 03/12/2026**, écrite par lui : « on peut déroger et passer à 501 jusqu'a 510 ».
    **Lecture, à confirmer** : un monde plein (500 places, ADR 0022) accepte jusqu'à 510
    joueurs, seulement pour un joueur qui arrive avec un ami de ce monde. Au-delà de 510, la
-   question reste ouverte.
+   question reste ouverte. L'ADR 0022 et le contrôle de la règle `B-14` envoient aujourd'hui le
+   501ᵉ joueur dans un deuxième monde : la tâche 6 demandera un nouvel ADR.
 3. **Les endroits plus riches.** Vous avez dit que le déplacement « permet d'accéder à des
    zones plus riches ». Nous proposons des _eaux riches_ : dans chaque zone, quelques grands
    secteurs où les gisements sont plus chargés, montrés sur la carte, qui changent de place
@@ -578,7 +582,7 @@ captures téléphone et ordinateur. Une tâche qui change la partie sauvegardée
    du moteur (une par étage, 3 jours, attente du chef, refus si attaqué, choix entre deux
    liens, hasard semé : même graine, même case) ; captures.
 5. **La messagerie et les rappels** (7) — `backend-senior`, puis `interface-senior`. Partagée
-   avec R-139 (7.1). Terminé quand : test serveur (un message à la réception, un le lendemain,
+   avec R-139 (7.1), construite ici. Terminé quand : test serveur (un message à la réception, un le lendemain,
    un le surlendemain, jamais deux fois, jamais après usage) ; « prévenu » ; le lien ouvre le
    stock ; purge et suppression du compte testées ; captures.
 6. **L'ami et le coin « amis »** (10) — `backend-senior`, puis `interface-senior`. Attend le
