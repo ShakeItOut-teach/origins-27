@@ -1,8 +1,8 @@
 # La lutte contre la triche — conception (proposition)
 
 Date : 2026-12-03 · État : **proposition ; le propriétaire a répondu le 03/12/2026 aux
-questions qu'elle posait (ADR 0054). Ces ADR l'emportent sur ce document pour ce qu'ils
-décident. Construit : R-142a, aucun échange entre joueurs, et R-142b, la marque de
+questions qu'elle posait (ADR 0054 et ADR 0055). Ces ADR l'emportent sur ce document pour
+ce qu'ils décident. Construit : R-142a, aucun échange entre joueurs, et R-142b, la marque de
 l'IP (partie 13).** Tâche R-142 du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
 
 Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité. Tout le reste
@@ -61,6 +61,15 @@ français et en anglais.
 - **Une marque brouillée de l'IP** (ADR 0054, section 5) : gardée 30 jours, dite dans la page de
   confidentialité.
 - **Une saison, des sanctions neuves** (ADR 0054, section 6) : « Non, repart à zéro ».
+- **Deux amis, et un seul profite** (ADR 0055, section 1) : la sanction part toute seule
+  (« Oui, toute seule (Recommandé) »).
+- **Des pillages seuls, sans même IP ni lien d'amis** (ADR 0055, section 2) : « Aucun
+  signalement. C'est le jeu. ni sanction ».
+- **La « nourrissière » à la saison suivante** (ADR 0055, section 3) : « Effacer la cellule
+  (Recommandé) » : sa cellule est effacée, son compte gardé ; il n'est supprimé que si elle
+  récidive dans la même saison.
+- **La partie de test, gardien le temps de vérifier** (ADR 0055, section 4) : « Oui, le temps
+  de vérifier ».
 - **Pas de hasard** (ADR 0018, règle `B-25`) : les attaques des léviathans se décident par la
   puissance, comme tout combat.
 
@@ -109,26 +118,28 @@ Faits, au 03/12/2026 sur `main` :
 ## 3. L'idée, en une phrase
 
 **Quand les faits sont réunis — la même IP et des pillages où un seul profite — les sanctions
-partent toutes seules, dans l'ordre fixé par le propriétaire ; un fait seul ne fait qu'un
-signalement, qu'il regarde.** (ADR 0054, section 1.) La même IP ne compte qu'une fois prouvé
-que le client ne peut pas la fabriquer (partie 5.1).
+partent toutes seules, dans l'ordre fixé par le propriétaire ; deux amis où un seul profite
+aussi. La même IP seule ne fait qu'un signalement, qu'il regarde ; des pillages seuls ne font
+rien : c'est le jeu.** (ADR 0054, section 1 ; ADR 0055, sections 1 et 2.) La même IP ne
+compte qu'une fois prouvé que le client ne peut pas la fabriquer (partie 5.1).
 
 ## 4. Qui décide
 
-| Ce que le jeu voit                                           | Qui décide                    | Ce qui se passe                                                          |
-| ------------------------------------------------------------ | ----------------------------- | ------------------------------------------------------------------------ |
-| La même IP et des pillages où un seul profite                | le jeu, tout seul             | **Triche** : la sanction suivante de chaque compte part (voir plus bas). |
-| Deux amis liés, et un seul profite                           | le jeu, tout seul (lecture)   | **Triche**, comme ci-dessus, quand le lien d'amis existera.              |
-| La même IP seule                                             | **le propriétaire**           | Un **signalement**. Personne n'est puni ; le joueur ne voit rien.        |
-| Des pillages où un seul profite, sans même IP ni lien d'amis | **le propriétaire** (lecture) | Un **signalement**, comme ci-dessus.                                     |
+| Ce que le jeu voit                                           | Qui décide          | Ce qui se passe                                                          |
+| ------------------------------------------------------------ | ------------------- | ------------------------------------------------------------------------ |
+| La même IP et des pillages où un seul profite                | le jeu, tout seul   | **Triche** : la sanction suivante de chaque compte part (voir plus bas). |
+| Deux amis liés, et un seul profite                           | le jeu, tout seul   | **Triche**, comme ci-dessus, quand le lien d'amis existera.              |
+| La même IP seule                                             | **le propriétaire** | Un **signalement**. Personne n'est puni ; le joueur ne voit rien.        |
+| Des pillages où un seul profite, sans même IP ni lien d'amis | personne            | **Rien** : c'est le jeu. Ni signalement ni sanction.                     |
 
 - Décision : la même IP avec des pillages, c'est de la triche ; la même IP seule, un
   signalement (ADR 0054, section 1).
 - Proposition : tant que la source de l'adresse n'est pas prouvée sûre (partie 5.1), la même
   IP avec des pillages ne fait qu'un signalement. C'est une précaution, pas un changement de
   sa décision : elle s'applique dès que le contrôle existe.
-- Lecture, à confirmer (partie 11, points 1 et 2) : deux amis où un seul profite valent la
-  même IP avec des pillages ; des pillages seuls ne font qu'un signalement.
+- Décision (ADR 0055, sections 1 et 2) : deux amis où un seul profite valent la même IP avec
+  des pillages, et la sanction part toute seule ; des pillages seuls, sans même IP ni lien
+  d'amis, ne font ni signalement ni sanction : « C'est le jeu. »
 - Proposition : sur un signalement, le propriétaire choisit « Triche » ou « Pas de triche ».
   « Triche » fait partir les mêmes sanctions qu'une triche vue par le jeu.
 
@@ -149,6 +160,8 @@ plusieurs « nourrissière ».
   section 8), vue après la sanction précédente ; les mêmes pillages ne comptent pas deux fois.
 - Proposition : un effacement ou une suppression ne part jamais sur un simple signalement :
   seulement sur une triche vue par le jeu, ou jugée par le propriétaire.
+- Décision (ADR 0055, section 3) : les sanctions se comptent dans la saison ; à la saison
+  suivante, une « nourrissière » qui triche de nouveau perd sa cellule et garde son compte.
 - Rien ne supprime le compte d'un tricheur. Après l'effacement de sa cellule, il repart de
   zéro (ADR 0054, section 4) ; s'il triche encore, il reçoit de nouveau l'effacement de sa
   cellule (proposition).
@@ -195,12 +208,11 @@ Proposition. Pour une paire « A pille B », sur une fenêtre glissante de `wind
 - B n'a jamais pillé A sur la fenêtre.
 
 Avec la même IP (une marque commune dans les 30 derniers jours), c'est une **triche**. Sans la
-même IP, il faut en plus que B ait perdu au moins `sharePercent` % de tout ce qu'il a perdu
-contre des humains au profit de A, et n'ait attaqué aucun humain : c'est un **signalement**.
+même IP ni lien d'amis, le jeu ne fait rien : ni signalement ni sanction (ADR 0055, section 2).
 
-Proposition de départ, à régler par `equilibrage` : `windowDays` 7 ; `minRaids` 3 avec la même
-IP, 6 sans ; `sharePercent` 80. Ces chiffres sont des données (`BALANCE.cheat`, règle `B-03`),
-passées à la base en paramètres, jamais écrits en SQL. Un même tricheur et ses
+Proposition de départ, à régler par `equilibrage` : `windowDays` 7 ; `minRaids` 3. Ces
+chiffres sont des données (`BALANCE.cheat`, règle `B-03`), passées à la base en paramètres,
+jamais écrits en SQL. Un même tricheur et ses
 « nourrissière » forment **un seul signalement**.
 
 ### 5.3 La même IP seule
@@ -219,8 +231,10 @@ une paire, ou une marque, des index (règle `B-12`). Rien ne tourne en tâche de
 
 ### 5.5 Ce que le jeu ne cherche pas encore
 
-- **Le lien d'amis** : il viendra avec la liste d'amis (ADR 0037, section 7). Lecture, à
-  confirmer : « Un seul profite » se lit alors comme en 5.2, sur deux amis liés.
+- **Le lien d'amis** : il viendra avec la liste d'amis (ADR 0037, section 7). Décision
+  (ADR 0055, section 1) : deux amis liés où un seul profite, c'est de la triche, et la sanction
+  part toute seule. Proposition : « un seul profite » se lit alors comme en 5.2, sur deux amis
+  liés.
 - Proposition : un compte de plus peut aussi servir à voter pour un chef, ou à donner à
   l'alliance de son compte principal. Ces signaux viendront après, s'ils se voient dans les
   mesures (partie 12).
@@ -347,14 +361,22 @@ cascade`, règle `C-09`).
 
 ## 11. Ce qui reste à préciser avec le propriétaire
 
-Les 3 points de l'ADR 0054 (« Ce qui reste à préciser pour R-142 ») :
+Trois lectures de ce document restent à lui faire confirmer :
 
-1. Deux amis liés où un seul profite : la sanction part-elle toute seule, comme pour la même
-   IP avec des pillages ?
-2. Des pillages en sens unique, sans même IP ni lien d'amis : seulement un signalement qu'il
-   regarde ?
-3. Un compte « nourrissière » qui triche à la saison suivante : sa cellule est-elle seulement
-   effacée de nouveau, sans supprimer le compte ?
+- une « récidive », c'est une nouvelle triche du même genre, vue après la sanction précédente
+  (partie 4) ;
+- annuler un bannissement défait aussi la descente à la première zone (partie 7) ;
+- les léviathans prennent des troupes, pas des réserves (partie 8).
+
+Les 3 points de l'ADR 0054 (« Ce qui reste à préciser pour R-142 ») ont leur réponse le
+03/12/2026 (ADR 0055) :
+
+1. Deux amis liés où un seul profite : la sanction part toute seule (« Oui, toute seule
+   (Recommandé) »).
+2. Des pillages en sens unique, sans même IP ni lien d'amis : ni signalement ni sanction
+   (« Aucun signalement. C'est le jeu. ni sanction »).
+3. Un compte « nourrissière » qui triche à la saison suivante : sa cellule est effacée de
+   nouveau, et le compte est gardé (« Effacer la cellule (Recommandé) »).
 
 ## 12. Mesures
 
@@ -386,8 +408,10 @@ vérification en ligne.
    montre ce que fait le relais de la vraie plateforme ; ses résultats sont écrits ici. Tant
    qu'il n'est pas fait et réussi, la même IP ne fait qu'un signalement.
 3. **R-142c — Les signalements** : `BALANCE.cheat`, `signalements_triche`, la détection au
-   règlement d'une attaque et à la première visite du jour, l'onglet « Triche » et ses boutons
-   « Pas de triche » et « Triche ».
+   règlement d'une attaque et quand une marque nouvelle est écrite (partie 5.4), l'onglet
+   « Triche » et ses boutons « Pas de triche » et « Triche ». Vérifié en ligne avec la partie
+   de test, qui reçoit le droit de gardien le temps de vérifier, puis le rend (ADR 0055,
+   section 4).
 4. **R-142d — L'avertissement** : `sanctions`, le champ `sanction` de l'état, l'avertissement
    qui part tout seul, sa fenêtre.
 5. **R-142e — Le bannissement** : la descente, les léviathans, la fenêtre, l'annulation avec
@@ -412,8 +436,9 @@ vérification en ligne.
 - **Un pillé de la même box.** Même avec une IP lue de façon sûre, un joueur pillé 3 fois par
   quelqu'un de la même box ou du même réseau perd sa cellule sans avertissement : c'est la
   règle des « nourrissière » (ADR 0042, section 8 ; ADR 0054, section 1).
-- **Un tricheur qui change d'IP** (un réseau privé, un réseau mobile) n'est vu que par ses
-  pillages : un signalement, que le propriétaire juge.
+- **Un tricheur qui change d'IP** (un réseau privé, un réseau mobile) n'est pas vu, sauf par
+  le lien d'amis quand il existera : des pillages seuls ne font rien, c'est le choix du
+  propriétaire (« C'est le jeu. », ADR 0055, section 2).
 - **Un tricheur qui ne se laisse pas piller** (il passe par l'alliance, les votes) n'est pas
   vu par la première version (partie 5.5).
 - **Le monde voit le banni en retard.** Sa vitrine change à sa visite suivante ; d'ici là,
