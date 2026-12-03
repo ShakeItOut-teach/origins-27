@@ -64,6 +64,8 @@ async function noteMark(deps: PlayDeps, playerId: string, mark: string): Promise
       p_jour: dayOf(deps.clock()),
       p_marque: mark,
       p_garder_jours: CHEAT.markDays,
+      // La saison : pour repérer les autres joueurs de la saison venus de la même adresse.
+      p_saison: deps.seasonId,
     });
     if (result.error !== null) deps.log(result.error);
   } catch (error) {

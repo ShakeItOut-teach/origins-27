@@ -4,7 +4,8 @@
  * ses fonctions SQL. Ce qui revient de la base est vérifié avant d'entrer dans le jeu : une
  * réponse qui n'a pas la forme attendue est une panne (500), jamais une partie faussée.
  */
-import { BALANCE } from "@o27/data";
+import { DAY_MS } from "@o27/core";
+import { BALANCE, CHEAT } from "@o27/data";
 import type { ChatMessage, ChatRepository } from "./chat";
 import { CHAT_LIMITS } from "./chat";
 import type { CommunityRepository } from "./community";
@@ -196,6 +197,9 @@ function warOf(db: DbClient, season: number, player: string): WarRepository {
         })),
         p_resultat: settlement.summary,
         p_detail: settlement.battle,
+        // « Un seul profite » (R-142c) : la base le regarde dans la même écriture que le combat.
+        p_fenetre_ms: CHEAT.windowDays * DAY_MS,
+        p_pillages: CHEAT.minRaids,
       });
       return done === true;
     },

@@ -874,3 +874,19 @@ plus petite, paie la traversée 2 à 3 heures de sucre mais 6 à 9 heures de bri
 - les récoltes pèsent peu dans les revenus des robots (environ 1 000 sucres par heure en zone 2) :
   des gisements à +50 % ne remboursent pas une grande traversée. À revoir avec le propriétaire
   après les premières mesures de vrais joueurs.
+
+## 2026-12-03 — La triche : « un seul profite » (R-142c)
+
+**Intention :** repérer un compte qui en nourrit un autre par des pillages arrangés, sans gêner
+un joueur fort qui pille souvent le même voisin faible. Le seuil ne vaut qu'avec la même IP : des
+pillages seuls ne font rien (ADR 0055, section 2).
+
+**Changement :** `CHEAT.windowDays` 7 et `CHEAT.minRaids` 3, dans `packages/data/src/cheat.ts`
+(proposition de la spécification R-142, partie 5.2). Avec les garde-fous des combats entre
+humains (au plus 3 attaques par cible et par jour), 3 pillages réussis sur une semaine, sans
+aucun pillage en retour, entre deux comptes de la même IP.
+
+**Mesure avant :** aucune (nouveau chiffre).
+
+**Mesure après :** pas encore mesuré. Les signalements de l'onglet « Triche » (et leur part
+écartée par le propriétaire) diront si le seuil est trop bas.

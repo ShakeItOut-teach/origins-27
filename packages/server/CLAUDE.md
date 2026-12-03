@@ -41,5 +41,9 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   une empreinte HMAC-SHA-256 faite avec la clé secrète `IP_MARK_KEY` (réglages des fonctions de
   Supabase ; sans elle, aucune marque). Le calcul (`crypto.subtle`) est branché par la fonction.
   L'adresse n'est jamais gardée ni journalisée ; la marque va dans `marques_adresse` (30 jours).
+- `cheat.ts` : `/triche`, pour un gardien seulement (R-142c) : les signalements de triche à
+  regarder (`lire_triche`) et « Pas de triche » (`ecarter_signalement`). La base les écrit seule :
+  la même IP quand une marque est nouvelle (`noter_marque`), la même IP avec des pillages où un
+  seul profite quand un combat est réglé (`regler_attaque`, fenêtre et seuil pris dans `CHEAT`).
 - `service.ts`, `war.ts`, `politics.ts`, `community.ts`, `chat.ts` : la logique, derrière des
   interfaces. `memory.ts` et `fake-db.ts` sont des bases pour les tests.

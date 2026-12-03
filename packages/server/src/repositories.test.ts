@@ -1,7 +1,7 @@
 // Les adaptateurs vers la base : les mêmes appels SQL qu'avant, et ce qui revient de la base
 // vérifié avant d'entrer dans le jeu (règle C-01).
-import { partyOf } from "@o27/core";
-import { BALANCE } from "@o27/data";
+import { DAY_MS, partyOf } from "@o27/core";
+import { BALANCE, CHEAT } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { DbFailure, journalOf } from "./db";
 import { createFakeDb } from "./fake-db";
@@ -68,6 +68,9 @@ describe("la file des combats", () => {
         p_ecritures: [{ joueur: "a", version: 3, etat: { n: 1 } }],
         p_resultat: null,
         p_detail: null,
+        // « Un seul profite » (R-142c) : la fenêtre et le seuil viennent de data.
+        p_fenetre_ms: CHEAT.windowDays * DAY_MS,
+        p_pillages: CHEAT.minRaids,
       },
     ]);
     t.db.answer("place_de", () => null);

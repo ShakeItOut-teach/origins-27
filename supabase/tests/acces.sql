@@ -2588,6 +2588,220 @@ begin
 end;
 $$;
 
+-- 8 octies. Les signalements de triche (R-142c ; ADR 0054, ADR 0055) : la même IP seule, puis la
+-- même IP avec des pillages où un seul profite ; lus et écartés par un gardien seulement ; des
+-- faits écartés ne reviennent pas ; jamais la marque elle-même dans ce que lit le gardien.
+reset role;
+insert into auth.users (id, is_anonymous) values
+  ('00000000-0000-4000-8000-000000000101', true),
+  ('00000000-0000-4000-8000-000000000102', true),
+  ('00000000-0000-4000-8000-000000000103', false),
+  ('00000000-0000-4000-8000-000000000104', true),
+  ('00000000-0000-4000-8000-000000000105', false);
+do $
+declare
+  t1 constant uuid := '00000000-0000-4000-8000-000000000101';
+  t2 constant uuid := '00000000-0000-4000-8000-000000000102';
+  t3 constant uuid := '00000000-0000-4000-8000-000000000103';
+  t4 constant uuid := '00000000-0000-4000-8000-000000000104';
+  g constant uuid := '00000000-0000-4000-8000-000000000105';
+  alice constant uuid := '00000000-0000-4000-8000-00000000000a';
+  m constant text := repeat('c', 64);
+  m2 constant text := repeat('d', 64);
+  semaine constant bigint := 7 * 86400000;
+  pille constant jsonb := '{"fought":true,"attackerWon":true,"loot":5}';
+  s bigint;
+  v jsonb;
+  ident bigint;
+  attaque uuid;
+  i integer;
+begin
+  insert into public.saisons (debut, graine) values ('2001-01-01', 9) returning id into s;
+  -- t3 vient de la même adresse, mais ne joue pas cette saison.
+  insert into public.places (joueur, saison, monde, place) values
+    (t1, s, 1, 1), (t2, s, 1, 2), (t4, s, 1, 4), (g, s, 1, 5);
+
+  -- La même IP seule.
+  perform public.noter_marque(t1, date '2027-03-01', m, 30, s);
+  perform public.noter_marque(t3, date '2027-03-01', m, 30, s);
+  if exists (select 1 from public.signalements_triche where saison = s) then
+    raise exception 'ECHEC : un joueur seul, ou un compte hors de la saison, fait un signalement';
+  end if;
+  perform public.noter_marque(t2, date '2027-03-01', m, 30, s);
+  perform public.noter_marque(t2, date '2027-03-01', m, 30, s);
+  if (select count(*) from public.signalements_triche where saison = s and sorte = 'meme_ip') <> 1
+    or (select count(*) from public.signalements_comptes c
+        join public.signalements_triche st on st.id = c.signalement where st.saison = s) <> 2
+    or exists (select 1 from public.signalements_comptes c where c.joueur = t3) then
+    raise exception 'ECHEC : la même IP seule ne fait pas un seul signalement de t1 et t2';
+  end if;
+  -- Un troisième compte de la même adresse rejoint le signalement ouvert.
+  perform public.noter_marque(t4, date '2027-03-02', m, 30, s);
+  if (select count(*) from public.signalements_triche where saison = s) <> 1
+    or (select count(*) from public.signalements_comptes c
+        join public.signalements_triche st on st.id = c.signalement where st.saison = s) <> 3 then
+    raise exception 'ECHEC : un troisième compte de la même adresse ne rejoint pas le signalement';
+  end if;
+  select id into ident from public.signalements_triche where saison = s;
+
+  -- Ce que lit le gardien, et lui seul.
+  if public.lire_triche(t1, s, date '2027-03-01', '1990-01-01') is not null then
+    raise exception 'ECHEC : un joueur lit les signalements';
+  end if;
+  insert into public.gardiens (joueur) values (g) on conflict do nothing;
+  perform public.noter_marque(g, date '2027-03-01', m2, 30, s);
+  v := public.lire_triche(g, s, date '2027-03-01', '1990-01-01');
+  if jsonb_array_length(v -> 'signalements') <> 1
+    or v -> 'signalements' -> 0 ->> 'sorte' <> 'meme_ip'
+    or jsonb_array_length(v -> 'signalements' -> 0 -> 'comptes') <> 3
+    or (v ->> 'marquesDuJour')::integer <> 1 then
+    raise exception 'ECHEC : le gardien ne lit pas le signalement et ses marques du jour : %', v;
+  end if;
+  if v::text like '%' || m || '%' or v::text like '%' || m2 || '%' then
+    raise exception 'ECHEC : une marque sort vers le gardien';
+  end if;
+
+  -- « Pas de triche » : par un gardien seulement, une fois ; les mêmes faits ne reviennent pas.
+  if public.ecarter_signalement(t1, ident) is not null then
+    raise exception 'ECHEC : un joueur écarte un signalement';
+  end if;
+  if not public.ecarter_signalement(g, ident) or public.ecarter_signalement(g, ident) then
+    raise exception 'ECHEC : un signalement ne s''écarte pas une fois, et une seule';
+  end if;
+  perform public.noter_marque(t1, date '2027-03-03', m, 30, s);
+  if exists (select 1 from public.signalements_triche where saison = s and etat = 'a_regarder') then
+    raise exception 'ECHEC : des faits écartés reviennent';
+  end if;
+
+  -- La même IP et des pillages où un seul profite : t1 pille t2 trois fois.
+  for i in 1..3 loop
+    insert into public.attaques (saison, attaquant, defenseur, place_attaquant, place_defenseur,
+      nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
+    values (s, t1, t2, 1, 2, 'a', 'b', '{}', i * 1000, i * 1000 + 1, i * 1000 + 2)
+    returning id into attaque;
+    if not public.regler_attaque(attaque, '[]', pille, null, semaine, 3) then
+      raise exception 'ECHEC : un pillage ne se règle pas';
+    end if;
+    if i < 3 and exists (select 1 from public.signalements_triche
+                         where saison = s and sorte = 'meme_ip_pillages') then
+      raise exception 'ECHEC : un signalement de pillages avant le seuil';
+    end if;
+  end loop;
+  if (select count(*) from public.signalements_triche
+      where saison = s and sorte = 'meme_ip_pillages') <> 1
+    or not exists (select 1 from public.signalements_comptes c
+                   join public.signalements_triche st on st.id = c.signalement
+                   where st.sorte = 'meme_ip_pillages' and c.joueur = t1 and c.role = 'profite'
+                     and c.pillages = 3)
+    or not exists (select 1 from public.signalements_comptes c
+                   join public.signalements_triche st on st.id = c.signalement
+                   where st.sorte = 'meme_ip_pillages' and c.joueur = t2 and c.role = 'pille') then
+    raise exception 'ECHEC : trois pillages de la même adresse ne font pas un signalement';
+  end if;
+
+  -- Sans la même IP : t4 pille g (une autre marque) trois fois, rien.
+  for i in 1..3 loop
+    insert into public.attaques (saison, attaquant, defenseur, place_attaquant, place_defenseur,
+      nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
+    values (s, t4, g, 4, 5, 'a', 'b', '{}', i * 1000, i * 1000 + 1, i * 1000 + 2)
+    returning id into attaque;
+    perform public.regler_attaque(attaque, '[]', pille, null, semaine, 3);
+  end loop;
+  -- Pillé en retour : t4 a pillé t1 une fois, puis t1 pille t4 trois fois ; même adresse, rien.
+  for i in 0..3 loop
+    insert into public.attaques (saison, attaquant, defenseur, place_attaquant, place_defenseur,
+      nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
+    values (s, case when i = 0 then t4 else t1 end, case when i = 0 then t1 else t4 end,
+      1, 4, 'a', 'b', '{}', 10000 + i * 1000, 10001 + i * 1000, 10002 + i * 1000)
+    returning id into attaque;
+    perform public.regler_attaque(attaque, '[]', pille, null, semaine, 3);
+  end loop;
+  -- Sans fenêtre ni seuil (l'appel d'avant) : rien n'est regardé.
+  for i in 1..3 loop
+    insert into public.attaques (saison, attaquant, defenseur, place_attaquant, place_defenseur,
+      nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
+    values (s, t2, t4, 2, 4, 'a', 'b', '{}', 20000 + i * 1000, 20001 + i * 1000, 20002 + i * 1000)
+    returning id into attaque;
+    perform public.regler_attaque(attaque, '[]', pille, null);
+  end loop;
+  if (select count(*) from public.signalements_triche where saison = s and etat = 'a_regarder') <> 1 then
+    raise exception 'ECHEC : des pillages sans même IP, rendus, ou sans seuil font un signalement';
+  end if;
+
+  -- La purge, bornée : un signalement d'une saison commencée avant la date donnée s'en va.
+  v := public.lire_triche(g, s, date '2027-03-01', '2001-01-02');
+  if exists (select 1 from public.signalements_triche where saison = s) then
+    raise exception 'ECHEC : les signalements d''une saison finie depuis longtemps restent';
+  end if;
+
+  -- Pour la section 9 : un signalement d'Alice, qui doit partir avec son compte.
+  perform public.signaler(s, 'meme_ip', jsonb_build_array(
+    jsonb_build_object('joueur', alice), jsonb_build_object('joueur', t1)));
+end;
+$;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000105","role":"authenticated"}';
+do $
+declare
+  nom text;
+begin
+  foreach nom in array array['signalements_triche', 'signalements_comptes'] loop
+    begin
+      execute format('select count(*) from public.%I', nom);
+      raise exception 'ECHEC : un joueur lit la table %', nom;
+    exception when insufficient_privilege then null;
+    end;
+  end loop;
+  begin
+    perform public.lire_triche('00000000-0000-4000-8000-000000000105', 1, current_date, now());
+    raise exception 'ECHEC : un joueur lit les signalements sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.ecarter_signalement('00000000-0000-4000-8000-000000000105', 1);
+    raise exception 'ECHEC : un joueur écarte un signalement sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.signaler(1, 'meme_ip', '[]');
+    raise exception 'ECHEC : un joueur écrit un signalement';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$;
+
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+do $
+begin
+  begin
+    perform count(*) from public.signalements_triche;
+    raise exception 'ECHEC : un visiteur non connecté lit les signalements';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$;
+
+-- Les plans (règle B-12) : compter les pillages d'une paire, retrouver les signalements d'un
+-- compte, passent par un index.
+reset role;
+set local enable_seqscan = off;
+do $
+begin
+  perform pg_temp.plan_par_index(format(
+    'select count(*) from public.attaques a where a.attaquant = %L and a.defenseur = %L '
+    'and a.combat > 0', '00000000-0000-4000-8000-000000000101',
+    '00000000-0000-4000-8000-000000000102'),
+    'attaques', null);
+  perform pg_temp.plan_par_index(format(
+    'select c.signalement from public.signalements_comptes c where c.joueur = %L',
+    '00000000-0000-4000-8000-000000000101'),
+    'signalements_comptes', null);
+end;
+$;
+set local enable_seqscan = on;
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$
@@ -2612,7 +2826,8 @@ begin
     or exists (select 1 from public.debits d where d.joueur = alice)
     or exists (select 1 from public.places p where p.joueur = alice)
     or exists (select 1 from public.fins_de_saison f where f.joueur = alice)
-    or exists (select 1 from public.marques_adresse m where m.joueur = alice) then
+    or exists (select 1 from public.marques_adresse m where m.joueur = alice)
+    or exists (select 1 from public.signalements_comptes c where c.joueur = alice) then
     raise exception 'ECHEC : il reste des données du joueur après la suppression de son compte';
   end if;
   if (select count(*) from public.avis a where a.joueur is null) <> 2 then

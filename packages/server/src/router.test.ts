@@ -5,6 +5,7 @@
 import { CROWD_MAX_TAKEN, DAY_MS } from "@o27/core";
 import {
   BALANCE,
+  CHEAT,
   GESTURE_KEEP_DAYS,
   GESTURE_MAX,
   RATE_LIMITS,
@@ -379,7 +380,14 @@ describe("/ordre", () => {
     expect(reply.status).toBe(200);
     expect(t.db.argsOf("renforts_de")).toEqual([{ p_attaque: "attaque-1" }]);
     expect(t.db.argsOf("regler_attaque")).toEqual([
-      { p_attaque: "attaque-1", p_ecritures: [], p_resultat: null, p_detail: null },
+      {
+        p_attaque: "attaque-1",
+        p_ecritures: [],
+        p_resultat: null,
+        p_detail: null,
+        p_fenetre_ms: CHEAT.windowDays * DAY_MS,
+        p_pillages: CHEAT.minRaids,
+      },
     ]);
   });
 });

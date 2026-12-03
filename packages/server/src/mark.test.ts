@@ -126,6 +126,7 @@ describe("/etat garde la marque du jour", () => {
         p_jour: "2027-01-04",
         p_marque: mark,
         p_garder_jours: CHEAT.markDays,
+        p_saison: 1,
       },
     ]);
     // Écrite après la partie, avant la réponse : jamais dans un travail qui peut se perdre.

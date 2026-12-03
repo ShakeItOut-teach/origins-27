@@ -2,8 +2,9 @@
 
 Date : 2026-12-03 · État : **proposition ; le propriétaire a répondu le 03/12/2026 aux
 questions qu'elle posait (ADR 0054, ADR 0055, ADR 0057 et ADR 0058). Ces ADR l'emportent sur ce
-document pour ce qu'ils décident. Construit : R-142a, aucun échange entre joueurs, et R-142b, la
-marque de l'IP (partie 13).** Tâche R-142 du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
+document pour ce qu'ils décident. Construit : R-142a, aucun échange entre joueurs, R-142b, la
+marque de l'IP, et la base et le serveur de R-142c, les signalements (partie 13).** Tâche R-142
+du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
 
 Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité. Tout le reste
 est marqué : un **fait** se vérifie dans le dépôt ; une **lecture** est notre façon de
@@ -235,7 +236,7 @@ Avec la même IP (une marque commune dans les 30 derniers jours), c'est une **tr
 même IP ni lien d'amis, le jeu ne fait rien : ni signalement ni sanction (ADR 0055, section 2).
 
 Proposition de départ, à régler par `equilibrage` : `windowDays` 7 ; `minRaids` 3. Ces
-chiffres sont des données (`BALANCE.cheat`, règle `B-03`), passées à la base en paramètres,
+chiffres sont des données (`CHEAT`, dans `packages/data/src/cheat.ts`, règle `B-03`), passées à la base en paramètres,
 jamais écrits en SQL. Un même tricheur et ses
 « nourrissière » forment **un seul signalement**.
 
@@ -279,6 +280,13 @@ Un compte qui n'est pas gardien reçoit `403`, comme pour les statistiques.
 - **Les sanctions de la saison** : qui, quoi, quand, pourquoi (triche vue par le jeu, ou jugée
   par lui), et l'état (en cours, annulée).
 
+Construit par R-142c (la base et le serveur) : pour chaque compte, son nom, sa place, sa zone,
+son monde, son palier, s'il est de visiteur ou relié à un e-mail (oui ou non), son rôle (« profite »
+ou « pille ») et le nombre de pillages ; la date du signalement ; et le nombre de marques du
+compte du gardien pour le jour (contrôle de l'en-tête fabriqué, partie 13). La puissance, l'âge
+du compte, les jours de visite, le butin, la part et les dates de chaque pillage viendront
+quand le propriétaire jugera (R-142d) ; les sanctions de la saison, avec R-142d et R-142e.
+
 ### 6.2 Ce qu'il fait
 
 - Sur un signalement : **« Pas de triche »** (écarte ; les mêmes faits ne reviennent pas) ou
@@ -291,7 +299,9 @@ Un compte qui n'est pas gardien reçoit `403`, comme pour les statistiques.
   prises par les léviathans, ou ne les rend pas (ADR 0058, section 1).
 
 Chaque bouton est un ordre du gardien, vérifié par un schéma strict (règle `B-02`), qui porte
-un identifiant unique (règle `B-05`) et écrit d'un seul coup (règle `B-06`). Il n'y a pas de
+un identifiant unique (règle `B-05`) et écrit d'un seul coup (règle `B-06`). « Pas de triche »
+fait exception à l'identifiant : écarter un signalement déjà écarté ne change rien, le rejouer
+renvoie la même liste (R-142c). Il n'y a pas de
 bouton pour effacer : les effacements partent tout seuls (ADR 0054, section 2).
 
 ## 7. Ce que voit le joueur sanctionné
@@ -479,7 +489,11 @@ vérification en ligne.
    `marques_adresse` pour ce jour. Il se fait en ligne seulement, car aucun test local ne
    montre ce que fait le relais de la vraie plateforme ; ses résultats sont écrits ici. Tant
    qu'il n'est pas fait et réussi, la même IP ne fait qu'un signalement.
-3. **R-142c — Les signalements** : `BALANCE.cheat`, `signalements_triche`, la détection au
+3. **R-142c — Les signalements** : la base et le serveur sont construits (`CHEAT.windowDays`,
+   `CHEAT.minRaids`, `signalements_triche` et `signalements_comptes`, la détection dans
+   `noter_marque` et `regler_attaque`, `POST …/triche` dans `packages/server/src/cheat.ts` ;
+   tests : `cheat.test.ts`, `supabase/tests/acces.sql` section 8 sexies). Reste l'écran.
+   Prévu : `CHEAT` (et non `BALANCE.cheat`), `signalements_triche`, la détection au
    règlement d'une attaque et quand une marque nouvelle est écrite (partie 5.4), l'onglet
    « Triche » et son bouton « Pas de triche » : en attendant R-142d, un signalement, même IP seule
    (partie 5.3) ou avec pillages, ne peut qu'être écarté. Vérifié en ligne avec la

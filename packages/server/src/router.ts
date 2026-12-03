@@ -8,6 +8,7 @@
  *   POST …/fils       → les fils d'alliance du joueur : attaques et espionnages de son banc
  *   POST …/discussion → la discussion de son banc : lire, écrire { texte }, signaler { signaler }
  *   POST …/stats      → les statistiques du jeu, pour un gardien seulement
+ *   POST …/triche     → les signalements de triche, pour un gardien seulement { ecarter }
  *   POST …/supprimer  → supprime le compte du joueur et tout ce qui est à lui { confirm }
  * La fonction Supabase ne fait que brancher la base et traduire la réponse en HTTP.
  *
@@ -35,6 +36,7 @@ import { createPurge } from "./freeze";
 import type { Purge } from "./freeze";
 import type { CrowdCache, Season } from "./season";
 import { handleStats } from "./stats";
+import { handleCheat } from "./cheat";
 
 export interface GameDeps {
   readonly db: DbClient;
@@ -189,6 +191,7 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   supprimer: async (v) => handleDelete(v.deps, v.playerId, await v.request.body()),
   musee: (v) => handleMuseum(v.deps, v.playerId),
   stats: (v) => handleStats(v.deps, v.playerId),
+  triche: async (v) => handleCheat(v.deps, v.playerId, await v.request.body()),
   fils: inSeason(readFeeds),
   discussion: inSeason(discuss),
   etat: playing(async (game, v) => {
