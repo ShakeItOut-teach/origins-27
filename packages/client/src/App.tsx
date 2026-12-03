@@ -17,13 +17,11 @@ import {
   playerAnoxia,
   visibleEvents,
   nextMutationPrice,
-  companionForm,
   leagueOf,
   mutationPool,
   nextOpening,
   ranking,
   rivalName as nameOfRival,
-  seasonDay,
   totalPower,
   upkeepRate,
   capacity,
@@ -33,11 +31,10 @@ import {
   productionRate,
 } from "@o27/core";
 import type { AbsenceSummary, PlayerState } from "@o27/core";
-import { BALANCE, MAX_RELEASED_TIER, ORGANELLE_IDS, RESOURCE_IDS, SEASON_DAYS } from "@o27/data";
+import { BALANCE, MAX_RELEASED_TIER, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
 import type {
   BannerId,
   EvolutionId,
-  GeneFamily,
   MutationId,
   Order,
   OrganelleId,
@@ -46,6 +43,8 @@ import type {
 } from "@o27/data";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { GainFlights } from "./ui/GainFlights";
+import { cellScene } from "./cell/scene";
+import { SLOT_POSITION } from "./cell/slots";
 import { TitlePage } from "./ui/TitlePage";
 import type { Account } from "./game/api";
 import type { Community } from "./game/community";
@@ -78,6 +77,7 @@ import { EnergyIcon, OrganelleIcon, ResourceIcon } from "./ui/icons";
 import { CellCanvas, MapView } from "./ui/OnDemandViews";
 import { CalendarSheet, openingName } from "./ui/CalendarSheet";
 import { ChestOverlay } from "./ui/ChestOverlay";
+import { Stock } from "./ui/Stock";
 import type { ChestLoot, ChestTone } from "./ui/ChestOverlay";
 import { companionName } from "./ui/CompanionPanel";
 import { ContestSheet } from "./ui/ContestSheet";
@@ -95,6 +95,7 @@ import { ChatPanel } from "./ui/ChatPanel";
 import { PoliticsPanel } from "./ui/PoliticsPanel";
 import type { feedReport } from "./ui/FeedsPanel";
 import { CrisisSheet, SpeciesSheet } from "./ui/SeasonSheets";
+import { SeasonDay } from "./ui/SeasonDay";
 import { TroopPanel } from "./ui/TroopPanel";
 import { GuideCard, GuideSheet } from "./ui/GuidePanel";
 import { pendingGuide, readGuideSeen, saveGuideSeen } from "./game/guide";
@@ -128,35 +129,10 @@ const ALARM_FLASH_MS = 6000;
 /** Les grands onglets du jeu. */
 type View = "cell" | "map" | "rivals" | "research";
 
-/** Position de chaque emplacement sur la lame, en pourcentage : huit autour, le Noyau au centre. */
 /** Les touchers comptent dans la production affichée tant qu'on touche ; 10 s sans toucher, on repart de zéro. */
 const TAP_IDLE_MS = 10_000;
 /** Le chiffre reste en gras tant qu'on touche (un toucher de moins de deux secondes). */
 const TAP_BOLD_MS = 2_000;
-
-const SLOT_POSITION: Readonly<Record<OrganelleId, { left: string; top: string }>> = {
-  // Neuf repères autour du Noyau, un tous les 40 degrés, dans le sens des aiguilles d'une montre.
-  wall: { left: "50%", top: "9%" },
-  vacuole: { left: "76.4%", top: "18.6%" },
-  golgi: { left: "90.4%", top: "42.9%" },
-  ribosome: { left: "85.5%", top: "70.5%" },
-  nursery: { left: "64%", top: "88.5%" },
-  receptor: { left: "36%", top: "88.5%" },
-  lysosome: { left: "14.5%", top: "70.5%" },
-  cilia: { left: "9.6%", top: "42.9%" },
-  // Le Noyau est au cœur de la cellule : son repère se pose sur lui.
-  nucleus: { left: "50%", top: "50%" },
-  mitochondrion: { left: "23.6%", top: "18.6%" },
-};
-
-/** La teinte du compagnon : celle de la famille qui l'a façonné. */
-const FAMILY_HUE: Readonly<Record<GeneFamily | "none", number>> = {
-  none: 280,
-  metabolism: 42,
-  predation: 352,
-  mobility: 165,
-  resilience: 212,
-};
 
 function canAfford(state: PlayerState, organelle: OrganelleId, toLevel: number): boolean {
   const cost = levelCost(state, organelle, toLevel);
@@ -352,29 +328,22 @@ export function App({
     [store],
   );
 
-  // Après l'abonnement ci-dessus, pour ne manquer aucun événement du premier tic.
-  useEffect(() => store.start(), [store]);
-
   const creature = useMemo(
     () => describeCreature(state),
     [state.seed, state.mutations, state.organelles],
   );
   const scene = useMemo(
-    () => ({
-      seed: state.seed,
-      creature,
-      organelles: state.organelles,
-      building: state.construction?.organelle ?? null,
-      researching: state.research !== null,
-      companion:
-        state.companion === null
-          ? null
-          : {
-              species: state.companion.species,
-              stage: companionForm(state.companion).stage,
-              hue: FAMILY_HUE[companionForm(state.companion).family ?? "none"],
-            },
-    }),
+    () =>
+      cellScene(
+        {
+          seed: state.seed,
+          organelles: state.organelles,
+          construction: state.construction,
+          research: state.research,
+          companion: state.companion,
+        },
+        creature,
+      ),
     [state.seed, creature, state.organelles, state.construction, state.research, state.companion],
   );
 
@@ -663,14 +632,7 @@ export function App({
       >
         {lang === "fr" ? "EN" : "FR"}
       </button>
-      <p className="season-day" data-testid="season-day">
-        {t("label.day").replace("{n}", String(Math.min(SEASON_DAYS, seasonDay(state, state.now))))}
-        {/* Dans une boîte flexible, l'espace du début serait mangé : on le rend insécable. */}
-        <small>
-          {" / "}
-          {SEASON_DAYS}
-        </small>
-      </p>
+      <SeasonDay state={state} lang={lang} />
       <button
         type="button"
         className="lang lexicon-open"
@@ -1169,18 +1131,17 @@ export function App({
             }}
           />
         )}
-        {show("chests") && state.chests.length > 0 && (
-          <button
-            type="button"
-            className="quests-open chests-open has-chest"
-            data-testid="chests-open"
-            onClick={() => {
+        {show("stock") && (
+          <Stock
+            state={state}
+            lang={lang}
+            onOpenChest={() => {
               present({ kind: "reward" });
             }}
-          >
-            {t("label.chests")}
-            <span className="badge">{state.chests.length}</span>
-          </button>
+            onOrder={(order) => {
+              store.send(order);
+            }}
+          />
         )}
         {opening !== null && (
           <ChestOverlay

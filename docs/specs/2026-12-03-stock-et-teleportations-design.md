@@ -157,9 +157,11 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
 - **« Remonter »** (`migrate` dans `apply.ts`) : payant, définitif, refusé si des cellules sont
   dehors (`busy`) ou si la zone n'est pas ouverte. La cellule arrive à sa case de la nouvelle
   zone.
-- **Les coffres** attendent dans `state.chests` et s'ouvrent depuis le bouton « Coffres à ouvrir »
-  (`label.chests`, `App.tsx`, `ChestOverlay.tsx`, `SporeChest.tsx`). **Les accélérateurs** sont un simple
-  nombre (`state.boosts`), montré sous un chantier ou une évolution en cours.
+- **Les coffres** attendent dans `state.chests`. Depuis la tâche 2 (03/12/2026), ils s'ouvrent
+  depuis le stock (`ui/Stock.tsx`), qui a pris la place du bouton « Coffres à ouvrir » ; le coffre
+  s'ouvre toujours avec `ChestOverlay.tsx` et `SporeChest.tsx`. **Les accélérateurs** sont un
+  simple nombre (`state.boosts`), montré sous un chantier ou une évolution en cours, et dans le
+  stock.
 - **L'effet de vol** existe pour les ressources : des grains partent de l'endroit touché et
   volent jusqu'au compteur (`GainFlights.tsx`, charte section 8).
 - **Être attaqué** : l'attaque d'un rival simulé est annoncée quelques minutes avant
@@ -211,6 +213,12 @@ table côté moteur, serveur et écran (`B-23`, `F-03`).
 - **Les accélérateurs** montrent leur nombre. Le bouton _S'en servir_ mène au chantier ou à
   l'évolution en cours ; sans rien en cours, il est éteint et dit _Lancez un chantier ou une
   évolution_.
+  Construit le 03/12/2026 avec deux boutons au lieu d'un (**proposition, pas de lui**) :
+  _Accélérer le chantier_ et _Accélérer l'évolution_ agissent tout de suite. Sans chantier ou
+  sans évolution en cours, le bouton est éteint et dit à côté ce qui manque et où le trouver
+  (_lancez-en un en touchant un organite de la cellule_, _lancez-en une dans Recherche_ ;
+  règle F-03). Les boutons d'accélérateur du chantier et de l'évolution restent aussi où ils
+  étaient.
 - Les objets qui viendront plus tard prendront une rangée de plus, sans changer la fiche.
 
 ## 5. Le point rouge et l'effet
@@ -592,7 +600,21 @@ captures téléphone et ordinateur. Une tâche qui change la partie sauvegardée
 
 Les mesures de l'écran (partie 14), dont les usages du champ « Aller à », demandent de compter
 un geste fait à l'écran, sans donnée personnelle. La tâche 1 ne le fait pas. La tâche 2 construit
-ce compte, pour le stock, et y branche « Aller à ».
+ce compte, pour le stock, et y branche « Aller à ». Fait le 03/12/2026, avant le stock, dans sa
+propre PR : l'appareil compte ses gestes (`client/src/game/gestures.ts`, clé `o27.gestes.v1`)
+et les envoie avec sa visite suivante ; la base n'en garde que des totaux par jour, palier et
+geste (`usage_gestes`), lus par un gardien dans `/stats` (`gestes`). L'écran des statistiques
+ne les montre pas encore : `StatsPanel.tsx` et `game/community.ts` sont en dette et ne peuvent
+pas grossir ; les montrer demande d'abord d'en sortir du code, dans une tâche à part.
+
+Le stock lui-même (tâche 2) est fait le 03/12/2026, dans une seconde PR : l'élément `stock`
+(palier 4) remplace `chests` ; `client/src/game/stock.ts` (ce qui est nouveau, clé
+`o27.stockSeen.v1`, testée : absente, ancienne, abîmée, bloquée) ; `ui/Stock.tsx` (le bouton,
+son point rouge et le vol d'un objet qui arrive, coupé avec « Réduire les animations ») ; deux
+gestes comptés, `stockOpen` (le stock ouvert) et `stockNewSeen` (un objet nouveau vu). Le
+temps entre l'arrivée d'un objet et sa vue (partie 14) n'est pas encore mesuré : il demande de
+dater l'arrivée sur l'appareil, ce que le compte des gestes ne fait pas. Captures :
+`capture/r-141-stock/` (hors dépôt).
 
 Le groupement de l'alliance (6.4) reste à attribuer : il n'est dans aucune de ces tâches.
 

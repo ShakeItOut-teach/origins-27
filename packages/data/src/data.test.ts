@@ -7,6 +7,10 @@ import {
   BalanceSchema,
   FOSSIL_AGES,
   FOSSIL_IDS,
+  GESTURE_KEEP_DAYS,
+  GESTURE_MAX,
+  GESTURES,
+  GestureCountSchema,
   SEASON_DAYS,
   ZONE_EVENT_KINDS,
   en,
@@ -23,6 +27,10 @@ import {
   UNLOCKS,
   ZONE_NAME_KEYS,
   zoneNameKey,
+  CHEST_KIND_KEYS,
+  LEAGUE_NAME_KEYS,
+  leagueNameKey,
+  REWARD_CHEST_KINDS,
 } from "./index";
 
 describe("table de déblocage", () => {
@@ -185,6 +193,28 @@ describe("ordres", () => {
   });
 });
 
+describe("gestes comptés", () => {
+  it("chaque geste a un nom court, sans doublon", () => {
+    expect(new Set(GESTURES).size).toBe(GESTURES.length);
+    for (const gesture of GESTURES) expect(gesture).toMatch(/^[a-zA-Z]{1,24}$/);
+  });
+
+  it("un compte est un entier d'au moins 1 et d'au plus le plafond", () => {
+    expect(GestureCountSchema.safeParse(1).success).toBe(true);
+    expect(GestureCountSchema.safeParse(GESTURE_MAX).success).toBe(true);
+    for (const wrong of [0, -1, 1.5, GESTURE_MAX + 1, "3", null]) {
+      expect(GestureCountSchema.safeParse(wrong).success).toBe(false);
+    }
+  });
+
+  it("le plafond et la durée restent dans les bornes que la base accepte", () => {
+    expect(GESTURE_MAX).toBeGreaterThanOrEqual(1);
+    expect(GESTURE_MAX).toBeLessThanOrEqual(1000);
+    expect(GESTURE_KEEP_DAYS).toBeGreaterThanOrEqual(30);
+    expect(GESTURE_KEEP_DAYS).toBeLessThanOrEqual(400);
+  });
+});
+
 describe("textes", () => {
   it("les textes du retour d'un lien : mêmes clés, aucun texte vide, aucune clé partagée", () => {
     expect(Object.keys(enLink).sort()).toEqual(Object.keys(frLink).sort());
@@ -239,6 +269,18 @@ describe("textes", () => {
     });
     expect(zoneNameKey(-3)).toBe("zone.0.name");
     expect(zoneNameKey(99)).toBe("zone.4.name");
+  });
+
+  it("chaque ligue a sa clé de nom, et chaque sorte de coffre la sienne", () => {
+    expect(LEAGUE_NAME_KEYS).toHaveLength(BALANCE.leagues.length);
+    BALANCE.leagues.forEach((_, league) => {
+      expect(leagueNameKey(league)).toBe(`league.${String(league)}.name`);
+    });
+    expect(leagueNameKey(-1)).toBe("league.0.name");
+    expect(leagueNameKey(42)).toBe("league.5.name");
+    for (const kind of REWARD_CHEST_KINDS) {
+      expect(CHEST_KIND_KEYS[kind]).toBe(`chest.kind.${kind}`);
+    }
   });
 
   it("chaque palier livré après le premier a sa mise en scène", () => {

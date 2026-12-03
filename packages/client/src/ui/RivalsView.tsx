@@ -32,6 +32,7 @@ import type { Order, TextKey, TroopId } from "@o27/data";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { placeLine } from "../game/coords";
+import { romanRank } from "../game/roman";
 import { formatAmount, formatAway, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { bannerTag } from "./AllianceSheet";
@@ -53,9 +54,6 @@ interface Props {
 function guardRange(guard: number): { low: number; high: number } {
   return { low: Math.max(1, Math.floor(guard * 0.7)), high: Math.ceil(guard * 1.3) };
 }
-
-/** Le rang d'un rival dans la liste, en chiffres romains comme dans un sommaire. */
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
 /** Les rivaux : six voisins à espionner et à attaquer, et l'état de sa propre défense. */
 export function RivalsView({ state, lang, onOrder, incoming }: Props) {
@@ -190,7 +188,7 @@ export function RivalsView({ state, lang, onOrder, incoming }: Props) {
                 <span className="rival-name">
                   <RelationMark relation={relationOf(state, rival.id)} lang={lang} />
                   <span className="rival-number" aria-hidden="true">
-                    {ROMAN[index] ?? String(index + 1)}
+                    {romanRank(index)}
                   </span>
                   {rival.name}
                   {rival.human && (

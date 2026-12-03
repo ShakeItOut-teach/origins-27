@@ -34,6 +34,7 @@ export const enMap = {
   "label.backToCell": "Your cell: go back to it",
   "label.worldHint": "Zoom in to tap an organism or a deposit.",
   "label.day": "Day {n}",
+  "label.dayTotal": "\u00a0/ {n}",
   "label.depth": "{n} m",
   "label.opensDay": "opens on day {n}",
   "label.left": "Left",

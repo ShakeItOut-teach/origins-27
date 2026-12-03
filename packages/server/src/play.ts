@@ -3,7 +3,7 @@
  * (ce que les autres humains de la saison voient de lui) et de quoi mesurer l'audience.
  */
 import { humanCard } from "@o27/core";
-import { CHEAT } from "@o27/data";
+import { CHEAT, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
 import type { PlayerState } from "@o27/core";
 import { dayOf, describeOrder, describeTake, describeVisit } from "./community";
 import type { FeedbackDeps } from "./community";
@@ -12,6 +12,7 @@ import { freezeFirst } from "./freeze";
 import type { FreezeDeps } from "./freeze";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
+import { countFirst, readPodium } from "./podium";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
 
@@ -70,14 +71,28 @@ async function noteMark(deps: PlayDeps, playerId: string, mark: string): Promise
   }
 }
 
+/**
+ * Après la fermeture (R-139), un lot de parties est figé d'abord, puis la clôture avance d'un
+ * pas : un monde compté, le podium qui avance, ou un lot de rangs de la saison.
+ */
+async function closeFirst(deps: PlayDeps, playerId: string): Promise<void> {
+  await freezeFirst(deps, playerId);
+  await countFirst(deps, playerId);
+}
+
+/** Le podium de la saison, après un pas de la clôture (tâche A4). */
+export async function playPodium(deps: PlayDeps, playerId: string): Promise<GameResponse> {
+  await closeFirst(deps, playerId);
+  return readPodium(deps, playerId);
+}
+
 export async function playState(
   deps: PlayDeps,
   playerId: string,
   body: unknown,
   mark: string | null = null,
 ): Promise<GameResponse> {
-  // Après la fermeture, un lot de parties est figé d'abord (R-139).
-  await freezeFirst(deps, playerId);
+  await closeFirst(deps, playerId);
   const reply = await handleState(deps, playerId);
   if (reply.status === "done") {
     if (mark !== null) await noteMark(deps, playerId, mark);
@@ -96,6 +111,16 @@ export async function playState(
       p_saison: reply.state.seasonStart,
       p_planche: visit.plate,
     });
+    // Les gestes faits à l'écran : des totaux par jour et par palier, sans le joueur.
+    if (Object.keys(visit.gestures).length > 0) {
+      later(deps, "noter_gestes", {
+        p_jour: visit.day,
+        p_palier: visit.tier,
+        p_gestes: visit.gestures,
+        p_plafond: GESTURE_MAX,
+        p_garder_jours: GESTURE_KEEP_DAYS,
+      });
+    }
   }
   return json(STATUS[reply.status], reply);
 }
@@ -105,7 +130,7 @@ export async function playOrder(
   playerId: string,
   body: unknown,
 ): Promise<GameResponse> {
-  await freezeFirst(deps, playerId);
+  await closeFirst(deps, playerId);
   const reply = await handleOrder(deps, playerId, body);
   const record =
     reply.status === "done" ? describeOrder(playerId, reply.state.now, body, reply) : null;

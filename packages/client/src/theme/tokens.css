@@ -85,6 +85,9 @@
   /* Les couches. La plus haute : ce que le joueur doit voir quoi qu'il arrive, devant tout
      le reste, page de titre comprise. */
   --layer-top: 100;
+  /* Les repères du haut de l'écran (langue, jour de la saison, compte à rebours), devant la
+     page qui défile dessous. */
+  --layer-top-bar: 5;
   /* Une légende posée sur une planche, devant ce qui s'y trouve (les lieux de la goutte). */
   --layer-plate-legend: 1;
 }

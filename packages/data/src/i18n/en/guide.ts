@@ -85,7 +85,7 @@ export const enGuide = {
   "guide.quests.text": "Every day, a few small tasks. Each one you complete gives a chest.",
   "guide.chests.title": "Chests",
   "guide.chests.text":
-    "Your rewards arrive in chests. Tap “Chests to open” to open them: resources, energy, boosts.",
+    "Your rewards arrive in chests, kept in the “Stock”. Tap it to open them: resources, energy, boosts.",
   "guide.autoHarvest.title": "Automatic gathering",
   "guide.autoHarvest.text":
     "Your expeditions can set off again on their own to the nearest place, as long as there is energy and room in your stores. Turn it on from the drop.",

@@ -71,12 +71,13 @@ export interface SeasonPlace {
 }
 
 /** Assez de chiffres pour tout entier sûr (2^53 en a 16). */
-const NUMBER_WIDTH = 16;
+export const NUMBER_WIDTH = 16;
 /** Un monde ou une place : au plus six chiffres. */
-const INDEX_WIDTH = 6;
-const INDEX_LIMIT = 10 ** INDEX_WIDTH - 1;
+export const INDEX_WIDTH = 6;
+export const INDEX_LIMIT = 10 ** INDEX_WIDTH - 1;
 
-function digits(value: number, width: number): string {
+/** Un entier positif écrit sur une largeur fixe : deux clés se comparent alors comme des textes. */
+export function digits(value: number, width: number): string {
   return String(Math.max(0, Math.floor(value))).padStart(width, "0");
 }
 

@@ -180,4 +180,7 @@ export const frGazette = {
   "museum.none": "Aucune saison terminée pour l’instant.",
   "museum.survivor": "Survivant : {name}",
   "museum.aquatic": "restée dans l’eau",
+  "museum.rankLine": "Rang {n} sur {total} · {league}",
+  "museum.cousinLine": "Cousin fossile : {name}",
+  "museum.lineageLine": "{lineage} · {n}e à sortir des eaux",
 } as const;

@@ -63,6 +63,10 @@ async function main() {
     },
     noter_visite: () => null,
     noter_ordre: () => null,
+    // Le compte des gestes faits à l'écran (R-141) : des totaux, sans le joueur.
+    noter_gestes: () => null,
+    statistiques_gestes: () =>
+      guardian ? [{ jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 }] : null,
     donner_avis: () => true,
     lire_planches: () => [{ season: 1, name: "Protomonas originis" }],
     statistiques: () => (guardian ? { joueurs: 3 } : null),
@@ -86,6 +90,10 @@ async function main() {
     voter_chef: () => true,
     declarer_guerre: () => true,
     statistiques_alliances: () => (guardian ? { messages7j: 2 } : null),
+    // La clôture de la saison (R-139) : l'effacement des saisons finies, la mesure, le podium.
+    effacer_saisons_finies: () => 0,
+    statistiques_cloture: () => (guardian ? { figees: 4 } : null),
+    lire_podium: () => ({ podium: null, joueur: null }),
     // Les lignes telles que la vraie fonction SQL les construit : le serveur les vérifie.
     lire_messages: () =>
       bench
@@ -304,6 +312,26 @@ async function main() {
     plain.status === 200 && rpcCall("noter_visite").p_langue === null,
     plain.status,
   );
+  check(
+    "etat sans geste : rien n'est noté dans le compte des gestes",
+    rpcCall("noter_gestes") === undefined,
+    rpcCall("noter_gestes"),
+  );
+
+  const gestured = await post("etat", { info, gestures: { goTo: 2 } });
+  await Promise.all(waiting);
+  const gestures = rpcCall("noter_gestes");
+  check(
+    "etat avec des gestes : 200, notés sans le joueur, avec le plafond et la durée",
+    gestured.status === 200 &&
+      gestures?.p_gestes?.goTo === 2 &&
+      gestures.p_palier === 0 &&
+      /^\d{4}-\d\d-\d\d$/.test(gestures.p_jour) &&
+      gestures.p_plafond > 0 &&
+      gestures.p_garder_jours > 0 &&
+      !("p_joueur" in gestures),
+    gestures,
+  );
 
   full = true;
   const before = calls.length;
@@ -441,6 +469,16 @@ async function main() {
     museum,
   );
 
+  const podium = await post("podium", {});
+  check(
+    "podium avant la fermeture : 200, rien à compter, ni podium ni ligne du joueur",
+    podium.status === 200 &&
+      podium.body.podium === null &&
+      podium.body.player === null &&
+      !calls.some(([n]) => n === "monde_a_compter"),
+    podium,
+  );
+
   const closed = await post("stats", {});
   check("stats pour un compte ordinaire : 403", closed.status === 403, closed);
   guardian = true;
@@ -451,7 +489,9 @@ async function main() {
       open.body.stats?.joueurs === 3 &&
       open.body.stats.ocean?.humains === 2 &&
       open.body.stats.combats?.attaques === 1 &&
-      open.body.stats.alliances?.messages7j === 2,
+      open.body.stats.alliances?.messages7j === 2 &&
+      open.body.stats.gestes?.[0]?.nombre === 4 &&
+      open.body.stats.cloture?.figees === 4,
     open,
   );
 

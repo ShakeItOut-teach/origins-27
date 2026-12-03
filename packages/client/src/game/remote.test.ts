@@ -1,9 +1,17 @@
-import { MICRO, advance, applyOrder, createPlayer, summarizeAbsence } from "@o27/core";
+import {
+  MICRO,
+  advance,
+  applyOrder,
+  createPlayer,
+  seasonEndsAt,
+  serializeState,
+  summarizeAbsence,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApi } from "./api";
-import { createStore } from "./store";
+import { SAVE_KEY, createStore } from "./store";
 import type { Remote } from "./store";
 
 function memory(initial: Record<string, string> = {}) {
@@ -17,6 +25,7 @@ function memory(initial: Record<string, string> = {}) {
 }
 
 const START = 1_000_000;
+const HOUR = 3_600_000;
 
 /** Un faux serveur : le vrai moteur, sa propre horloge, et la liste de ce qu'il a reçu. */
 function fakeServer(options: { clockAhead?: number; sugarBonus?: number } = {}) {
@@ -447,5 +456,23 @@ describe("la partie en cours suit le joueur qui se connecte à un compte", () =>
     expect((await api.fetchState()).state.seed).toBe(5);
     expect(calls.some((call) => call.path.endsWith("/reprendre"))).toBe(false);
     expect(storage.getItem("o27.session.precedente")).toBe("");
+  });
+});
+
+describe("après la fermeture de la saison", () => {
+  it("une partie gardée sur l'appareil reprend celle que le serveur a figée", async () => {
+    const end = seasonEndsAt(createPlayer(99, START, START));
+    vi.setSystemTime(end + HOUR);
+    const server = fakeServer();
+    // L'appareil a gardé une autre partie, avancée par lui jusqu'à la fermeture.
+    const kept = advance(createPlayer(7, START, START), end + HOUR).state;
+    const store = setup(server, { [SAVE_KEY]: serializeState(kept) });
+    expect(store.isReady()).toBe(true);
+    expect(store.getState().seed).toBe(7);
+    const stop = store.start();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.getState().seed).toBe(99);
+    expect(store.getState().now).toBe(end);
+    stop();
   });
 });

@@ -27,10 +27,16 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   table des chemins du routeur a les mêmes clés que `SERVER_ROUTES` : un chemin sans limite ne
   se compile pas, et `limits.test.ts` les essaie tous.
 - `freeze.ts` : la clôture de la saison (R-139) — après la fermeture, chaque visite (`/etat`) et
-  chaque ordre (`/ordre`) fige d'abord un lot de parties (`prendre_lot_a_figer`,
-  `ecrire_lot_fige`, appelés par `play.ts`) ; les autres chemins n'en figent pas. Une visite lance aussi,
+  chaque ordre (`/ordre`) et chaque lecture du podium (`/podium`) fige d'abord un lot de
+  parties (`prendre_lot_a_figer`, `ecrire_lot_fige`, appelés par `play.ts`) ; les autres
+  chemins n'en figent pas. Une visite lance aussi,
   au plus une fois par heure, l'effacement des saisons finies depuis 30 jours. Plus aucun lot
   n'est pris 30 jours après la fermeture, ni sans la foule du monde du lot.
+- `podium.ts` : le classement de la saison et le podium (R-139, tâche A4) — après le lot à
+  figer, chaque requête fait un pas de la clôture (`monde_a_compter`, puis `ecrire_monde_compte`,
+  `avancer_podium` ou `numeroter_rangs`) : le moteur compte un monde (`worldTally`), la base
+  trie par les clés. Le chemin `podium` en fait un pas lui aussi, puis lit le podium et la
+  ligne du joueur (`lire_podium`), sans identifiant de joueur.
 - `mark.ts` : la marque brouillée de l'adresse IP d'une visite `/etat` (R-142b, ADR 0054),
   une empreinte HMAC-SHA-256 faite avec la clé secrète `IP_MARK_KEY` (réglages des fonctions de
   Supabase ; sans elle, aucune marque). Le calcul (`crypto.subtle`) est branché par la fonction.

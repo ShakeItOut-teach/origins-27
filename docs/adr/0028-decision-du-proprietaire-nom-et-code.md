@@ -6,6 +6,9 @@ Mise à jour du 01/12/2026 : le propriétaire a répondu ensuite sur les amis, l
 la notification (ADR 0029). La liste « Ce qui reste à préciser pour R-139 » de l'ADR 0029
 remplace celle-ci.
 
+Mise à jour du 03/12/2026 : pour « Le podium APEX », le propriétaire a choisi ensuite « Un par
+lignée » (ADR 0056, section 4) ; la puissance classe toujours, dans chaque lignée.
+
 ## Contexte
 
 L'ADR 0027 laissait ouvert, au point 4 de sa liste « Ce qui reste à préciser pour R-139 », la

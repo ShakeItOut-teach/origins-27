@@ -1,8 +1,10 @@
 /**
- * La clôture de la saison (R-139, tâche A2 ; spécification fin de saison, partie 4.3) : après la
- * fermeture, chaque visite (`/etat`) et chaque ordre (`/ordre`) fige d'abord un lot de parties
- * du monde du joueur, même celles des joueurs qui dorment (`play.ts`). Le moteur avance chaque partie jusqu'à la fin et calcule son
- * résultat et sa clé de classement ; la base ne fait que prendre, garder et trier (règle B-03).
+ * La clôture de la saison (R-139, tâches A2 et A4 ; spécification fin de saison, partie 4.3) :
+ * après la fermeture, chaque visite (`/etat`), chaque ordre (`/ordre`) et chaque lecture du
+ * podium (`/podium`) fige d'abord un lot de parties du monde du joueur, ou, son monde déjà
+ * compté, du premier monde pas encore compté ; même celles des joueurs qui dorment
+ * (`play.ts`). Le moteur avance chaque partie jusqu'à la fin et calcule son résultat et sa clé
+ * de classement ; la base ne fait que prendre, garder et trier (règle B-03).
  *
  * Une panne ici ne fait jamais échouer la requête du joueur : elle est écrite au journal, et la
  * requête continue. Une partie qui échoue reste dans la file ; après quelques essais, la base la

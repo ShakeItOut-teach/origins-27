@@ -16,11 +16,14 @@ import type { MuseumPlate, PlayerState } from "@o27/core";
 import {
   FEEDBACK_PER_DAY,
   FeedbackSchema,
+  GESTURES,
+  GestureCountSchema,
   OrderRequestSchema,
   UNLOCKS,
   VisitInfoSchema,
 } from "@o27/data";
-import type { DeviceKind, OrderType } from "@o27/data";
+import type { DeviceKind, Gestures, OrderType } from "@o27/data";
+import { isRecord } from "./db";
 import type { OrderReply, Repository } from "./service";
 
 /** Le jour d'un instant, en heure universelle : « 2027-01-31 ». Le même pour tous les joueurs. */
@@ -47,6 +50,23 @@ export interface VisitRecord {
   readonly source: string | null;
   /** La planche du Muséum à garder, dès que le Muséum est ouvert, jusqu'à la fermeture. */
   readonly plate: MuseumPlate | null;
+  /** Les gestes faits à l'écran depuis la visite d'avant, comptés par l'appareil (règle C-17). */
+  readonly gestures: Gestures;
+}
+
+/**
+ * Les gestes que l'appareil a comptés. Un geste inconnu (d'un appareil plus récent) ou un compte
+ * abîmé est laissé : le reste compte quand même.
+ */
+function readGestures(body: unknown): Gestures {
+  if (!isRecord(body) || !isRecord(body.gestures)) return {};
+  const sent = body.gestures;
+  const found: Gestures = {};
+  for (const gesture of GESTURES) {
+    const parsed = GestureCountSchema.safeParse(sent[gesture]);
+    if (parsed.success) found[gesture] = parsed.data;
+  }
+  return found;
 }
 
 function readInfo(body: unknown) {
@@ -76,6 +96,7 @@ export function describeVisit(
     // Après la fermeture, la planche n'est plus écrite par la visite : c'est le lot qui fige la
     // partie qui l'écrit, une fois (R-139).
     plate: state.tier >= MUSEUM_TIER && !seasonOver(state, now) ? museumPlate(state) : null,
+    gestures: readGestures(body),
   };
 }
 

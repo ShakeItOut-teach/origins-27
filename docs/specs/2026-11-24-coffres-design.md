@@ -7,7 +7,9 @@ d'événements ou de quêtes »).
 ## Ce que le joueur vit
 
 - Une récompense n'entre plus toute seule dans la réserve : elle arrive dans un **coffre**.
-- Un bouton **Coffres à ouvrir** apparaît dès qu'un coffre attend, avec leur nombre.
+- Un bouton **Coffres à ouvrir** apparaît dès qu'un coffre attend, avec leur nombre. Depuis le
+  03/12/2026 (R-141, tâche 2), c'est le **Stock** qui le remplace : les coffres y attendent, et
+  s'y ouvrent, avec les accélérateurs (`docs/specs/2026-12-03-stock-et-teleportations-design.md`).
 - Le coffre s'affiche fermé, seul à l'écran, et remue. Le joueur le touche : le couvercle se
   lève, et le contenu en sort, pièce après pièce. S'il en reste, un bouton passe au suivant.
 

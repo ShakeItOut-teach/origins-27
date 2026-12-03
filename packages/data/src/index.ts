@@ -6,13 +6,21 @@ export type { SeasonClosing } from "./closing";
 export { RATE_LIMITS, RateLimitSchema, SERVER_ROUTES } from "./limits";
 export type { RateLimit, ServerRoute } from "./limits";
 export { CHEAT, CheatSchema } from "./cheat";
+export { GESTURE_KEEP_DAYS, GESTURE_MAX, GESTURES, GestureCountSchema } from "./gestures";
+export type { Gesture, Gestures } from "./gestures";
 export type { CheatRules } from "./cheat";
 export { UNLOCKS, MAX_RELEASED_TIER, FIRST_ATTACKABLE_TIER } from "./unlocks";
 export { GUIDE_SKIPPED, GUIDE_STEPS, GUIDE_STEP_TIERS, GUIDE_TARGETS } from "./guide";
 export type { GuideStep, GuideTarget } from "./guide";
 export { fr } from "./i18n/fr";
 export type { TextKey } from "./i18n/fr";
-export { ZONE_NAME_KEYS, zoneNameKey } from "./i18n/keys";
+export {
+  CHEST_KIND_KEYS,
+  LEAGUE_NAME_KEYS,
+  leagueNameKey,
+  ZONE_NAME_KEYS,
+  zoneNameKey,
+} from "./i18n/keys";
 export { en } from "./i18n/en";
 export { LEXICON, enScience, frScience } from "./i18n/science";
 export { enLink, frLink } from "./i18n/link";

@@ -10,7 +10,8 @@ import { mountPixi } from "./pixiHost";
 interface Props {
   readonly scene: Scene;
   readonly label: string;
-  readonly onTap: () => void;
+  /** Absent, la cellule ne se touche pas : elle est figée (l'écran de fermeture). */
+  readonly onTap?: () => void;
   readonly lang: Lang;
 }
 
@@ -34,6 +35,7 @@ export function CellCanvas({ scene, label, onTap, lang }: Props) {
     let decorSeed = sceneRef.current.seed;
 
     const onPointer = (event: PointerEvent): void => {
+      if (tapRef.current === undefined) return;
       const box = element.getBoundingClientRect();
       ripples.push({
         x: event.clientX - box.left,
@@ -98,20 +100,24 @@ export function CellCanvas({ scene, label, onTap, lang }: Props) {
       <div
         ref={host}
         className="lens-canvas"
-        role="button"
-        tabIndex={0}
+        role={onTap === undefined ? "img" : "button"}
+        tabIndex={onTap === undefined ? undefined : 0}
         aria-label={label}
         data-testid="cell"
         hidden={look === "still"}
         onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
+          if (onTap !== undefined && (event.key === "Enter" || event.key === " ")) {
             event.preventDefault();
             onTap();
           }
         }}
       />
       {look === "still" && (
-        <StillPlate gap={{ kind: "failed" }} lang={lang} tap={{ label, onTap }} />
+        <StillPlate
+          gap={{ kind: "failed" }}
+          lang={lang}
+          {...(onTap === undefined ? {} : { tap: { label, onTap } })}
+        />
       )}
     </>
   );

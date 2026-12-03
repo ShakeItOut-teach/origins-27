@@ -8,10 +8,10 @@ import "./theme/tokens.css";
 import "./theme/app.css";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "./App";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
+import { countGesturesOn } from "./game/gestures";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
 import { SAVE_KEY, createStore } from "./game/store";
 import { initialLang, saveLang } from "./game/text";
@@ -22,6 +22,7 @@ import { CrashScreen } from "./ui/CrashScreen";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
 import { LinkArrivalSheet } from "./ui/OnDemandViews";
 import { SessionLostSheet } from "./ui/SessionLostSheet";
+import { SeasonGate } from "./ui/SeasonGate";
 import { SpeedBadge } from "./ui/SpeedBadge";
 
 // D'où vient le joueur : on le lit avant de nettoyer l'adresse, et on ne retient que la première fois.
@@ -137,6 +138,9 @@ const api =
         }),
       });
 
+// Les gestes faits à l'écran ne se comptent que s'ils peuvent partir au serveur (règle C-17).
+if (api !== null) countGesturesOn(window.localStorage);
+
 // L'adresse est nettoyée une fois le lien réglé ; après une panne, elle garde le code pour
 // réessayer.
 void api?.link.then((arrival) => {
@@ -145,8 +149,9 @@ void api?.link.then((arrival) => {
   }
 });
 
+const clock = trial ? trialClock(window.localStorage, () => Date.now(), speed) : () => Date.now();
 const store = createStore({
-  clock: trial ? trialClock(window.localStorage, () => Date.now(), speed) : () => Date.now(),
+  clock,
   ...(trial ? { saveKey: TRIAL_SAVE_KEY } : {}),
   storage: window.localStorage,
   newSeed: () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1,
@@ -186,8 +191,9 @@ function Root() {
           }}
         />
       )}
-      <App
+      <SeasonGate
         store={store}
+        clock={clock}
         account={api?.account ?? null}
         community={api?.community ?? null}
         installer={installer}

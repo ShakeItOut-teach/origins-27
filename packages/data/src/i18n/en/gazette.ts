@@ -178,4 +178,7 @@ export const enGazette = {
   "museum.none": "No finished season yet.",
   "museum.survivor": "Survivor: {name}",
   "museum.aquatic": "stayed in the water",
+  "museum.rankLine": "Rank {n} of {total} · {league}",
+  "museum.cousinLine": "Fossil cousin: {name}",
+  "museum.lineageLine": "{lineage} · No. {n} out of the water",
 } as const satisfies Record<keyof typeof frGazette, string>;

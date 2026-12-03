@@ -32,6 +32,8 @@ export const frMap = {
   "label.backToCell": "Votre cellule : y retourner",
   "label.worldHint": "Agrandissez pour toucher un organisme ou un gisement.",
   "label.day": "Jour {n}",
+  // Une espace insécable devant : dans une boîte flexible, une espace ordinaire serait mangée.
+  "label.dayTotal": "\u00a0/ {n}",
   "label.depth": "{n} m",
   "label.opensDay": "ouvre au jour {n}",
   "label.left": "Reste",
