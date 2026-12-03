@@ -233,13 +233,13 @@ Proposition. Pour une paire « A pille B », sur une fenêtre glissante de `wind
 - B n'a jamais pillé A sur la fenêtre.
 
 Avec la même IP (une marque commune aux deux comptes dans les `markDays` jours, 30, avant le
-combat), c'est une **triche**. Sans la
-même IP ni lien d'amis, le jeu ne fait rien : ni signalement ni sanction (ADR 0055, section 2).
+combat), c'est une **triche**. Sans la même IP ni lien d'amis, le jeu ne fait rien : ni
+signalement ni sanction (ADR 0055, section 2).
 
 Proposition de départ, à régler par `equilibrage` : `windowDays` 7 ; `minRaids` 3. Ces
-chiffres sont des données (`CHEAT`, dans `packages/data/src/cheat.ts`, règle `B-03`), passées à la base en paramètres,
-jamais écrits en SQL. Un même tricheur et ses
-« nourrissière » forment **un seul signalement**.
+chiffres sont des données (`CHEAT`, dans `packages/data/src/cheat.ts`, règle `B-03`), passées
+à la base en paramètres, jamais écrits en SQL. Un même tricheur et ses « nourrissière »
+forment **un seul signalement**.
 
 ### 5.3 La même IP seule
 
