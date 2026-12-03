@@ -258,11 +258,12 @@ rouge du stock est ajouté, et seules les téléportations ont des rappels (ADR 
 « confirmés », « novices », et le chef inactif tombe aux novices ; nous proposons les noms des
 2 autres rangs et l'alliance décide ; le groupement de chaque alliance est caché ; le vote
 parmi tous les membres ne vaut que sans vice-chef, et jusqu'à 10 membres le chef nomme
-jusqu'à 4 vice-chefs (ADR 0051).
+jusqu'à 4 vice-chefs (ADR 0051). Il garde la paire « Symbiotes » et « Spores » ; l'alliance
+choisit ses noms dans une liste liée au thème du jeu, et seul le chef les change (ADR 0052).
 
 **Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
-confirmer ou préciser est dans l'ADR 0051 (« Ce qui reste à préciser pour R-139 ») ; elle
-remplace celles des ADR 0025 à 0045.
+confirmer ou préciser est dans l'ADR 0052 (« Ce qui reste à préciser pour R-139 ») ; elle
+remplace celles des ADR 0025 à 0045 et 0051.
 
 **L'arbre de l'alliance** (02/12/2026, ADR 0038, tâche R-140). Les noms « L'arbre de
 l'alliance », « Symbiose » et « recherche conseillée », les maturations et les quatre
@@ -925,10 +926,10 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   à la saison suivante, et des amis qui se regroupent après avoir rejoint une alliance. Si
   médailles et apparence durent au-delà de la saison, elles suivent le compte du joueur
   (R-106) et survivent à l'effacement des tables de saison (R-12). L'apparence ne cache ni la
-  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0051, « Ce qui reste à
+  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0052, « Ce qui reste à
   préciser pour R-139 ».
 - **Réponses du propriétaire (ADR 0026 et 0027) :** les 16 questions ont une réponse ; ce qui
-  reste à trancher est dans l'ADR 0051, qui remplace les listes des ADR 0025 à 0045.
+  reste à trancher est dans l'ADR 0052, qui remplace les listes des ADR 0025 à 0045 et 0051.
   Un nom choisi et un code pour chaque joueur (ADR 0028). Amis « un peu éloignés » (ADR 0032) ; déplacements légers,
   lents et coûteux (ADR 0029). Téléportation près du chef après l'alliance (ADR 0030), gratuite et immédiate (ADR 0031), valable 3 jours ; une autre offerte en montant d'étage ;
   coordonnées sur la carte (ADR 0032). Boutique d'apparences, modèle économique (ADR 0033). Un « stock » à ouvrir, rappels par
@@ -941,12 +942,13 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   membres, retour à la première zone, groupement dans chaque zone (ADR 0043). Vice-chefs d'une petite alliance, accord pour les
   comptes « nourrissière » (ADR 0044). 4 rangs, bannissement, point rouge du stock (ADR 0045).
   Échelle des rangs, noms proposés par nous et choisis par l'alliance, groupement caché, vote
-  et vice-chefs d'une petite alliance (ADR 0051) ; les noms restent à choisir.
+  et vice-chefs d'une petite alliance (ADR 0051). Paire « Symbiotes » et « Spores », liste liée au thème, seul le chef change
+  les noms (ADR 0052) ; les autres paires de la liste restent à choisir.
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
 - **Attend :** rien pour écrire la spécification ; elle fera préciser au propriétaire ce que
-  ses réponses ne disent pas (liste dans l'ADR 0051). À livrer avant que le propriétaire
+  ses réponses ne disent pas (liste dans l'ADR 0052). À livrer avant que le propriétaire
   ouvre la première vraie saison ; plus d'échéance au 20/12/2026 (ADR 0026, réponse 1).
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
@@ -1028,7 +1030,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   d'un ancien état) et du serveur ; mesures branchées ; captures téléphone et ordinateur.
 - **Attend :** la proposition des rangs d'alliance et de leurs pouvoirs (ADR 0037, section 2 ;
   4 rangs, ADR 0042, section 11, et ADR 0045, section 1 ; échelle et noms, ADR 0051, sections 1
-  et 2), où entreront le choix de la recherche conseillée, le panneau du chef, le retrait d'un
+  et 2, et ADR 0052), où entreront le choix de la recherche conseillée, le panneau du chef, le retrait d'un
   membre et l'accord donné à qui postule.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
