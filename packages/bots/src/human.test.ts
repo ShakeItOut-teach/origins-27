@@ -1,6 +1,6 @@
 import { OrderSchema } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
-import { HUMAN_TEN_A_DAY, simulateHuman } from "./human";
+import { HUMAN_ABSENT, HUMAN_TEN_A_DAY, simulateHuman } from "./human";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -64,5 +64,39 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     const lastWeek = report.days.slice(-7);
     const troops = lastWeek.reduce((sum, day) => sum + day.troops, 0) / lastWeek.length;
     expect(troops).toBeGreaterThan(50);
+  });
+});
+
+describe("un joueur qui ne vient plus les trois derniers jours (le profil « absent », R-139)", () => {
+  const DAY_MS = 86_400_000;
+  const START = 1_800_000_000_000;
+  const late: number[] = [];
+  const absent = simulateHuman({
+    ...HUMAN_ABSENT,
+    seed: 7,
+    worldSeed: 27,
+    slot: 4,
+    observe: {
+      order(_order, _result, before) {
+        if (before.now >= START + 24 * DAY_MS) late.push(before.now);
+      },
+    },
+  });
+  const assiduous = simulateHuman({ ...HUMAN_TEN_A_DAY, seed: 7, worldSeed: 27, slot: 4 });
+
+  it("il ne se connecte plus après le jour 24, et la saison va quand même jusqu'au jour 27", () => {
+    expect(HUMAN_ABSENT.lastDay).toBe(24);
+    expect(late).toEqual([]);
+    expect(absent.days).toHaveLength(27);
+  });
+
+  it("jusqu'au jour 24, il a joué exactement comme le joueur assidu", () => {
+    expect(absent.days.slice(0, 24)).toEqual(assiduous.days.slice(0, 24));
+  });
+
+  it("sa partie figée à la fermeture a une puissance et un rang, mesurés à côté des autres", () => {
+    expect(absent.closing.power).toBeGreaterThan(0);
+    expect(absent.closing.rank).toBeGreaterThanOrEqual(1);
+    expect(assiduous.closing.rank).toBeGreaterThanOrEqual(1);
   });
 });

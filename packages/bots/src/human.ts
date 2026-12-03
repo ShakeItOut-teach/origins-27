@@ -63,6 +63,7 @@ import {
   GENE_FAMILIES,
   ORGANELLE_IDS,
   RESOURCE_IDS,
+  SEASON_DAYS,
   TROOP_IDS,
 } from "@o27/data";
 import type { Order, OrganelleId, TroopId } from "@o27/data";
@@ -82,6 +83,11 @@ export interface HumanOptions {
   readonly sessionMinutes: number;
   /** Attaques envoyées contre des rivaux, par jour au plus. */
   readonly raidsPerDay: number;
+  /**
+   * Le dernier jour où il se connecte ; ensuite il ne revient plus, et sa partie avance seule
+   * jusqu'à la fermeture (le profil « absent », R-139). Par défaut, le dernier jour simulé.
+   */
+  readonly lastDay?: number;
   /** Pour les contrôles : chaque ordre tenté et sa réponse, et l'état à la fin de chaque jour. */
   readonly observe?: {
     readonly order?: (order: Order, result: OrderResult, before: PlayerState) => void;
@@ -127,6 +133,8 @@ export interface HumanReport {
   readonly days: readonly DayReport[];
   /** Jour où chaque étape a été atteinte ; `null` si jamais. */
   readonly milestones: Readonly<Record<string, number | null>>;
+  /** La partie figée à la fermeture de la saison : sa puissance et son rang (R-139). */
+  readonly closing: { readonly power: number; readonly rank: number };
 }
 
 /** Ordre de préférence pour bâtir et améliorer : produire d'abord, puis l'armée, puis le reste. */
@@ -516,12 +524,10 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     const before = { ...counts };
     let nothing = 0;
     let poor = 0;
-    for (let session = 0; session < options.sessionsPerDay; session++) {
+    const sessions = day <= (options.lastDay ?? options.days) ? options.sessionsPerDay : 0;
+    for (let session = 0; session < sessions; session++) {
       const start =
-        seasonStart +
-        (day - 1) * DAY_MS +
-        7 * HOUR_MS +
-        Math.floor((session * awake) / options.sessionsPerDay);
+        seasonStart + (day - 1) * DAY_MS + 7 * HOUR_MS + Math.floor((session * awake) / sessions);
       // Le premier jour, on découvre : les connexions sont trois fois plus longues.
       const length = options.sessionMinutes * 60_000 * (day === 1 ? 3 : 1);
       let lastBuild = "";
@@ -609,7 +615,14 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       sessionsTooPoor: poor,
     });
   }
-  return { days, milestones };
+  // La fermeture : la partie avance seule jusqu'à la fin de la saison, puis ne bouge plus.
+  pass(seasonStart + SEASON_DAYS * DAY_MS);
+  const closing = state.tier >= BALANCE.ranking.tier ? ranking(state, "power") : null;
+  return {
+    days,
+    milestones,
+    closing: { power: totalPower(state), rank: closing?.mine.rank ?? 0 },
+  };
 }
 
 /** Le profil demandé par le propriétaire : dix connexions par jour, pillage moyen, jeu bien compris. */
@@ -618,4 +631,10 @@ export const HUMAN_TEN_A_DAY: Omit<HumanOptions, "seed" | "worldSeed" | "slot"> 
   sessionsPerDay: 10,
   sessionMinutes: 5,
   raidsPerDay: 2,
+};
+
+/** Le même joueur, qui ne vient plus les trois derniers jours de la saison (R-139). */
+export const HUMAN_ABSENT: Omit<HumanOptions, "seed" | "worldSeed" | "slot"> = {
+  ...HUMAN_TEN_A_DAY,
+  lastDay: HUMAN_TEN_A_DAY.days - 3,
 };

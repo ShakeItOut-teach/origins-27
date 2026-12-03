@@ -739,3 +739,38 @@ export default { test: { include: ["<dossier>/*.test.ts"], testTimeout: 600_000 
 
 Commande : `pnpm exec vitest run --config <dossier>/mesure.config.mjs --dir <dossier>`
 (de trois à sept minutes). Les résultats s'écrivent dans `<dossier>/resultats.txt`.
+
+## 2026-12-03 — Fin de saison : le joueur absent les trois derniers jours (aucun chiffre changé)
+
+**Intention :** mesurer ce que la fermeture laisse à un joueur qui ne vient plus les trois
+derniers jours (R-139, tâche A3 ; spécification `docs/specs/2026-11-30-fin-de-saison-design.md`,
+partie 13) : « un joueur qui dort ne doit pas tout perdre ».
+
+**Changement :** aucun chiffre. `simulateHuman` reçoit `lastDay` (le dernier jour où le robot se
+connecte) et rend `closing`, la puissance et le rang de la partie figée à la fermeture. Le
+profil `HUMAN_ABSENT` est `HUMAN_TEN_A_DAY` avec `lastDay: 24`.
+
+**Mesure :** comme le 30/11/2026 (graine du monde 27, graines 1 à 8, place égale à la graine
+puis place 4), profil « absent ». Jusqu'au jour 24, chaque partie est identique à celle du
+robot « dix » de même graine (testé). Les 16 parties atteignent la zone éclairée le jour 18 et
+sortent des eaux le jour 22. La puissance à la fermeture est égale à celle de la fin du jour 27
+dans les 16 parties.
+
+| Place  | Puissance au jour 24 puis à la fermeture (rang), graines 1 à 8                                                                                                                                                  |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| graine | 36 505 → 34 932 (4 → 8), 35 877 → 31 982 (4 → 11), 33 830 → 32 930 (7 → 12), 35 902 → 30 815 (4 → 16), 34 702 → 30 785 (6 → 16), 26 672 → 25 122 (23 → 35), 31 995 → 29 332 (9 → 21), 31 422 → 29 615 (10 → 21) |
+| 4      | 36 542 → 32 647 (4 → 12), 37 387 → 33 625 (4 → 11), 35 140 → 31 720 (5 → 12), 35 902 → 30 815 (4 → 16), 36 157 → 30 897 (4 → 15), 33 832 → 32 250 (7 → 12), 36 095 → 31 802 (4 → 12), 31 960 → 29 692 (9 → 20)  |
+
+Pendant les trois jours d'absence (place égale à la graine) : 4 à 6 attaques repoussées,
+aucune subie, aucune faim ; l'armée passe de 495–878 à 476–839 cellules filles (19 à 56 de
+moins). La cellule ne perd jamais un niveau : toute la baisse de puissance vient de l'armée.
+
+Ce qu'on en retient : le joueur absent perd de 3 à 15 % de sa puissance et de 4 à 12 rangs,
+pas tout ; il finit derrière les robots « dix » de même graine (38 832 à 48 347), et le plus souvent derrière les robots « trois »
+aussi (devant eux dans 4 parties sur 16, à égalité dans 1) : trois jours d'absence à la fin
+coûtent plus que trois connexions par jour toute la saison. Rien à changer pour l'instant ; à comparer avec les vrais joueurs
+de la première saison.
+
+**Pour rejouer :** le script du 30/11/2026, avec `HUMAN_ABSENT` à la place des trois profils :
+`simulateHuman({ ...HUMAN_ABSENT, seed, worldSeed: 27, slot })`, puis `report.days` (jours 24
+et 27) et `report.closing` (environ deux minutes).
