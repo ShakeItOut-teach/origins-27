@@ -261,6 +261,7 @@ export const ORDER_TYPES = [
   "releaseCompanion",
   "gather",
   "migrate",
+  "moveCell",
   "huntPredator",
   "huntLeviathan",
   "joinAlliance",

@@ -17,11 +17,13 @@ export type {
 export type { Crowd, HumanCard, Politics } from "./types/crowd";
 export type {
   Alliance,
+  CellMove,
   Companion,
   Construction,
   DailyQuests,
   DailyRecord,
   Expedition,
+  OceanCell,
   PlayerState,
   Quest,
   QueuedBuild,

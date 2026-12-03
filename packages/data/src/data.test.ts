@@ -262,6 +262,10 @@ describe("textes", () => {
     expect(FOSSIL_IDS).toHaveLength(SEASON_DAYS);
   });
 
+  it("le déplacement a un prix par zone de l'océan", () => {
+    expect(BALANCE.ocean.move.perCell).toHaveLength(BALANCE.ocean.zones.length);
+  });
+
   it("chaque zone de l'océan et la terre ferme ont leur clé de nom", () => {
     expect(ZONE_NAME_KEYS).toHaveLength(BALANCE.ocean.zones.length + 1);
     BALANCE.ocean.zones.forEach((_, zone) => {

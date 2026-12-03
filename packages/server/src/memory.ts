@@ -1,7 +1,14 @@
 /** Une base en mémoire, avec les mêmes garanties que la vraie. Sert aux tests. */
 import type { Battle, DuelSummary } from "@o27/core";
 import type { Commit, Outcome, Repository, StoredPlayer } from "./service";
-import type { EscortRecord, RaidRecord, Settlement, SpyRecord, WarRepository } from "./war";
+import type {
+  AttackRow,
+  EscortRecord,
+  RaidRecord,
+  Settlement,
+  SpyRecord,
+  WarRepository,
+} from "./war";
 
 export interface MemoryRepository extends Repository {
   /** Nombre d'écritures réussies, pour les tests. */
@@ -67,6 +74,32 @@ export interface MemoryAttack {
   readonly battle: Battle | null;
 }
 
+/** Les attaques arrivées à l'heure du combat ; celles du joueur d'abord. */
+function dueRows(
+  all: Iterable<MemoryAttack>,
+  now: number,
+  playerId: string,
+  limit: number,
+): AttackRow[] {
+  const mine = (entry: MemoryAttack): number =>
+    entry.record.attacker === playerId || entry.defender === playerId ? 0 : 1;
+  return [...all]
+    .filter((entry) => entry.status === "pending" && entry.record.resolveAt <= now)
+    .sort((one, other) => mine(one) - mine(other) || one.record.resolveAt - other.record.resolveAt)
+    .slice(0, limit)
+    .map((entry) => ({
+      id: entry.id,
+      attacker: entry.record.attacker,
+      defender: entry.defender,
+      resolveAt: entry.record.resolveAt,
+    }));
+}
+
+/** Une attaque vise ce joueur et attend encore son combat. */
+function awaitsBattle(all: Iterable<MemoryAttack>, playerId: string): boolean {
+  return [...all].some((entry) => entry.status === "pending" && entry.defender === playerId);
+}
+
 export function createMemoryWar(repo: MemoryRepository): MemoryWar {
   const owners = new Map<number, string>();
   const attacks = new Map<string, MemoryAttack>();
@@ -118,24 +151,9 @@ export function createMemoryWar(repo: MemoryRepository): MemoryWar {
           : null,
       );
     },
-    dueAttacks(now, playerId, limit) {
-      const due = [...attacks.values()]
-        .filter((entry) => entry.status === "pending" && entry.record.resolveAt <= now)
-        .sort((one, other) => {
-          const mine = (entry: MemoryAttack): number =>
-            entry.record.attacker === playerId || entry.defender === playerId ? 0 : 1;
-          return mine(one) - mine(other) || one.record.resolveAt - other.record.resolveAt;
-        })
-        .slice(0, limit);
-      return Promise.resolve(
-        due.map((entry) => ({
-          id: entry.id,
-          attacker: entry.record.attacker,
-          defender: entry.defender,
-          resolveAt: entry.record.resolveAt,
-        })),
-      );
-    },
+    underAttack: (playerId) => Promise.resolve(awaitsBattle(attacks.values(), playerId)),
+    dueAttacks: (now, playerId, limit) =>
+      Promise.resolve(dueRows(attacks.values(), now, playerId, limit)),
     escortsOf: (attack) =>
       Promise.resolve(
         [...escorts.values()]

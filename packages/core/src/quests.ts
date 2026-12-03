@@ -94,8 +94,15 @@ function bornIn(event: { readonly count?: number }): number {
   return event.count ?? 1;
 }
 
+/** Les déplacements de la cellule (R-141) ne font avancer aucune quête. */
+type QuestEvent = Exclude<GameEvent, { readonly type: "moveStarted" | "cellMoved" }>;
+
+function forQuests(event: GameEvent): event is QuestEvent {
+  return event.type !== "moveStarted" && event.type !== "cellMoved";
+}
+
 /** De combien un événement fait avancer une quête. */
-function gain(state: PlayerState, id: QuestId, event: GameEvent): number {
+function gain(state: PlayerState, id: QuestId, event: QuestEvent): number {
   switch (event.type) {
     case "harvested":
       return id === "tapSugar" ? event.amount : 0;
@@ -197,7 +204,7 @@ export function trackQuests(state: PlayerState, events: readonly GameEvent[]): P
     let progress = quest.progress;
     for (const event of events) {
       // Ce qui s'est passé un autre jour ne compte pas pour les quêtes d'aujourd'hui.
-      if (seasonDay(state, event.at) !== quests.day) continue;
+      if (seasonDay(state, event.at) !== quests.day || !forQuests(event)) continue;
       progress += gain(state, quest.id, event);
     }
     if (progress === quest.progress) return quest;

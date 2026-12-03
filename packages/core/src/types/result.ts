@@ -88,7 +88,15 @@ export type OrderErrorCode =
   /** Ni chantier ni évolution en cours : rien à hâter. */
   | "nothingToBoost"
   /** La file de chantiers est vide : rien à retirer. */
-  | "queueEmpty";
+  | "queueEmpty"
+  /** Une attaque vise le joueur et n'a pas encore eu son combat : il ne se déplace pas. */
+  | "underAttack"
+  /** Un organisme est trop près de cette case (ou c'est déjà la sienne). */
+  | "cellTaken"
+  /** Cette case n'est pas dans la zone du joueur : on change de zone en remontant. */
+  | "otherZone"
+  /** Un déplacement est déjà en route. */
+  | "moving";
 
 export type OrderResult =
   | { readonly ok: true; readonly state: PlayerState; readonly events: readonly GameEvent[] }

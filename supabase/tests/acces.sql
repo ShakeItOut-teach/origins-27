@@ -611,6 +611,14 @@ begin
   if public.place_de(saison, 5) <> bob then
     raise exception 'ECHEC : place_de ne trouve pas le joueur d''une place';
   end if;
+  -- « Attaqué » (R-141) : Bob est visé par une attaque en route ; Alice, l''attaquante, non.
+  if not public.attaque_en_attente(saison, bob) or public.attaque_en_attente(saison, alice) then
+    raise exception 'ECHEC : attaque_en_attente ne dit pas qui est attaqué';
+  end if;
+  -- Dans une autre saison, cette attaque en route ne retient pas Bob (règle B-14).
+  if public.attaque_en_attente(saison + 1, bob) then
+    raise exception 'ECHEC : une attaque d''une autre saison retient le joueur';
+  end if;
   if (public.trouver_attaque(attaque) ->> 'slot')::integer <> 5 then
     raise exception 'ECHEC : trouver_attaque ne dit pas la place visée';
   end if;
@@ -663,6 +671,9 @@ begin
   end if;
   if public.trouver_attaque(attaque) is not null then
     raise exception 'ECHEC : une attaque jouée attend encore des renforts';
+  end if;
+  if public.attaque_en_attente(saison, bob) then
+    raise exception 'ECHEC : une attaque jouée retient encore son défenseur';
   end if;
 
   -- Une attaque rappelée : close sans combat.
@@ -757,6 +768,11 @@ begin
     raise exception 'ECHEC : un joueur appelle les statistiques des combats';
   exception when insufficient_privilege then null;
   end;
+  begin
+    perform public.attaque_en_attente(1, '00000000-0000-4000-8000-00000000000b');
+    raise exception 'ECHEC : un joueur demande si un autre est attaqué';
+  exception when insufficient_privilege then null;
+  end;
 end;
 $$;
 
@@ -766,6 +782,11 @@ begin
   begin
     perform public.attaques_dues(1, 0, '00000000-0000-4000-8000-00000000000a', 1);
     raise exception 'ECHEC : un visiteur lit la file des attaques';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.attaque_en_attente(1, '00000000-0000-4000-8000-00000000000b');
+    raise exception 'ECHEC : un visiteur demande si un joueur est attaqué';
   exception when insufficient_privilege then null;
   end;
 end;
@@ -1519,6 +1540,12 @@ begin
     'and a.etat = ''en_route'' and a.combat <= 1500 '
     'order by (a.attaquant = %L or a.defenseur = %L) desc, a.combat limit 3', s, j, j),
     'attaques', 'attaques_dues|attaques_par_monde');
+  -- attaque_en_attente (R-141) : une attaque en route contre ce joueur, dans sa saison et son
+  -- monde ? Par l'index partiel des attaques en route d'un défenseur, ou par celui du défenseur.
+  perform pg_temp.plan_par_index(format(
+    'select 1 from public.attaques a where a.defenseur = %L and a.saison = %s '
+    'and a.etat = ''en_route'' and a.monde = 2 limit 1', j, s),
+    'attaques', 'attaques_en_route_par_defenseur|attaques_par_defenseur');
   -- lire_fils : les attaques et les espionnages récents d'un monde, par les index du monde.
   perform pg_temp.plan_par_index(format(
     'select a.id from public.attaques a where a.saison = %s and a.monde = 2 and a.depart > 1000 '

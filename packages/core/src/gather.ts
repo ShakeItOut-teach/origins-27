@@ -13,7 +13,7 @@ import type { PlayerState } from "./types";
 
 /** Tous les gisements que ce joueur peut voir à cet instant. */
 export function playerDeposits(state: PlayerState, at: number): readonly Deposit[] {
-  const ordinary = oceanDeposits(state.worldSeed, at);
+  const ordinary = oceanDeposits(state.worldSeed, at, state.seasonStart);
   if (state.tier < BALANCE.events.tier) return ordinary;
   const born = oceanEvents(state.worldSeed, at).flatMap((event) => eventDeposits(event));
   return born.length === 0 ? ordinary : [...ordinary, ...born];
@@ -21,7 +21,7 @@ export function playerDeposits(state: PlayerState, at: number): readonly Deposit
 
 /** Retrouve un gisement par son identifiant, pour ce joueur ; `null` s'il n'existe pas ou plus. */
 export function playerDeposit(state: PlayerState, id: string, at: number): Deposit | null {
-  if (!id.startsWith("v:")) return findDeposit(state.worldSeed, id, at);
+  if (!id.startsWith("v:")) return findDeposit(state.worldSeed, id, at, state.seasonStart);
   if (state.tier < BALANCE.events.tier) return null;
   return findEventDeposit(state.worldSeed, id, at);
 }

@@ -94,6 +94,18 @@ describe("la file des combats", () => {
     expect(await t.war.escortsOf("x")).toEqual([]);
   });
 
+  it("« attaqué » : la base dit si une attaque attend le joueur, et rien d’autre ne passe", async () => {
+    const t = setup();
+    t.db.answer("attaque_en_attente", () => true);
+    expect(await t.war.underAttack("b")).toBe(true);
+    // Dans la saison de la visite : une attaque d’une autre saison ne retient personne.
+    expect(t.db.argsOf("attaque_en_attente")).toEqual([{ p_saison: 7, p_joueur: "b" }]);
+    t.db.answer("attaque_en_attente", () => false);
+    expect(await t.war.underAttack("b")).toBe(false);
+    t.db.answer("attaque_en_attente", () => "true");
+    await expect(t.war.underAttack("b")).rejects.toThrow("attaque_en_attente");
+  });
+
   it("une réponse de la base qui n'a pas la forme attendue est une panne", async () => {
     const t = setup();
     t.db.answer("trouver_attaque", () => [1]);

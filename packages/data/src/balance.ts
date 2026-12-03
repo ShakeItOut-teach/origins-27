@@ -4,6 +4,7 @@
  */
 import { BalanceSchema } from "./schema";
 import type { Balance } from "./schema";
+import { OCEAN } from "./ocean";
 
 export const BALANCE: Balance = BalanceSchema.parse({
   tap: { yieldMilli: 100, minIntervalMs: 100, burst: 30 },
@@ -590,69 +591,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     },
     night: { hours: 8, changeHours: 24 },
   },
-  ocean: {
-    tier: 6,
-    landRadius: 24,
-    shoreDepth: 0,
-    zones: [
-      {
-        outer: 140,
-        depth: 6000,
-        pitch: 5,
-        openDay: 1,
-        richPercent: 100,
-        guardPercent: 100,
-        entrants: 500,
-      },
-      {
-        outer: 110,
-        depth: 4000,
-        pitch: 4,
-        openDay: 6,
-        richPercent: 140,
-        guardPercent: 130,
-        entrants: 475,
-      },
-      {
-        outer: 84,
-        depth: 1000,
-        pitch: 4,
-        openDay: 12,
-        richPercent: 190,
-        guardPercent: 170,
-        entrants: 430,
-      },
-      {
-        outer: 58,
-        depth: 200,
-        pitch: 4,
-        openDay: 18,
-        richPercent: 250,
-        guardPercent: 220,
-        entrants: 370,
-      },
-    ],
-    riseSpreadDays: 5,
-    cellsPerStep: 8,
-    deposit: {
-      sector: 8,
-      chancePercent: 60,
-      epochHours: 8,
-      minLifePercent: 40,
-      loads: 12,
-      load: { sugarCluster: 300, debris: 100, carcass: 20 },
-      sugarPercent: 45,
-      bricksPercent: 40,
-      energy: 2,
-      secondsPerCell: 12,
-      minSeconds: 60,
-    },
-    migrate: [
-      { sugar: 300, bricks: 150, proteins: 40 },
-      { sugar: 450, bricks: 300, proteins: 90 },
-      { sugar: 600, bricks: 450, proteins: 160 },
-    ],
-  },
+  ocean: OCEAN,
   power: {
     perOrganelleLevel: 20,
     perMutation: 30,
