@@ -1,0 +1,68 @@
+import type { TextKey } from "@o27/data";
+import type { AllianceStats } from "../game/alliance-stats";
+import { closingStarted } from "../game/closing-stats";
+import type { ClosingStats } from "../game/closing-stats";
+import { AllianceStatsList } from "./AllianceStats";
+
+/** La vie de la saison sur l'écran du gardien : ses alliances, puis sa clôture, s'il y en a. */
+export function SeasonStatsLists({
+  t,
+  alliances,
+  closing,
+}: {
+  readonly t: (key: TextKey) => string;
+  readonly alliances: AllianceStats | null;
+  readonly closing: ClosingStats | null;
+}) {
+  return (
+    <>
+      {alliances !== null && <AllianceStatsList t={t} alliances={alliances} />}
+      {closing !== null && <ClosingStatsList t={t} closing={closing} />}
+    </>
+  );
+}
+
+/**
+ * La clôture de la saison sur l'écran du gardien (R-139, tâche A4) : elle montre qu'une clôture
+ * attend, tant que l'appel planifié n'existe pas (spécification fin de saison, partie 4.3,
+ * point 8). Rien avant que la première partie soit prise.
+ */
+export function ClosingStatsList({
+  t,
+  closing,
+}: {
+  readonly t: (key: TextKey) => string;
+  readonly closing: ClosingStats;
+}) {
+  if (!closingStarted(closing)) return null;
+  const rows: readonly (readonly [TextKey, number | string, string])[] = [
+    ["stats.closing.toFreeze", closing.toFreeze, ""],
+    ["stats.closing.frozen", closing.frozen, ""],
+    ["stats.closing.setAside", closing.setAside, ""],
+    [
+      "stats.closing.worlds",
+      closing.countedWorlds,
+      t("stats.closing.queued").replace("{n}", String(closing.worlds)),
+    ],
+    [
+      "stats.closing.podium",
+      t(closing.podiumReady ? "stats.closing.ready" : "stats.closing.counting"),
+      "",
+    ],
+    ["stats.closing.ranks", closing.ranks, ""],
+  ];
+  return (
+    <section data-testid="stats-closing">
+      <h3 className="sheet-title">{t("stats.closing.title")}</h3>
+      <ul className="stat-list">
+        {rows.map(([key, value, note]) => (
+          <li key={key}>
+            <span>{t(key)}</span>
+            <strong>{value}</strong>
+            <small>{note}</small>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

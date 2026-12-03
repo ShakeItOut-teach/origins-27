@@ -3,7 +3,14 @@
 // réponse ». Ces tests ont été écrits d'après `supabase/functions/jeu/index.ts` avant que sa
 // logique ne passe ici : ils prouvent que le remaniement n'a rien changé.
 import { CROWD_MAX_TAKEN, DAY_MS } from "@o27/core";
-import { BALANCE, GESTURE_KEEP_DAYS, GESTURE_MAX, RATE_LIMITS, SEASON_DAYS } from "@o27/data";
+import {
+  BALANCE,
+  GESTURE_KEEP_DAYS,
+  GESTURE_MAX,
+  RATE_LIMITS,
+  SEASON_CLOSING,
+  SEASON_DAYS,
+} from "@o27/data";
 import type { ServerRoute } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { CHAT_LIMITS } from "./chat";
@@ -550,6 +557,7 @@ describe("/stats", () => {
     t.db.answer("statistiques_ocean", () => ({ humains: 2 }));
     t.db.answer("statistiques_combats", () => ({ attaques: 1 }));
     t.db.answer("statistiques_alliances", () => ({ messages7j: 2 }));
+    t.db.answer("statistiques_cloture", () => ({ figees: 4 }));
     t.db.answer("statistiques_gestes", () => [
       { jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 },
     ]);
@@ -578,6 +586,7 @@ describe("/stats", () => {
           ocean: { humains: 2 },
           combats: { attaques: 1 },
           alliances: { messages7j: 2 },
+          cloture: { figees: 4 },
           gestes: [{ jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 }],
         },
       },
@@ -587,6 +596,10 @@ describe("/stats", () => {
     expect(t.db.argsOf("statistiques_ocean")).toEqual([day]);
     expect(t.db.argsOf("statistiques_combats")).toEqual([day]);
     expect(t.db.argsOf("statistiques_alliances")).toEqual([{ p_joueur: "joueur-1", p_saison: 1 }]);
+    // La clôture de la saison (R-139, tâche A4).
+    expect(t.db.argsOf("statistiques_cloture")).toEqual([
+      { p_joueur: "joueur-1", p_saison: 1, p_essais: SEASON_CLOSING.attempts },
+    ]);
     // Les gestes ne dépendent pas de la saison : des totaux par jour.
     expect(t.db.argsOf("statistiques_gestes")).toEqual([
       { p_joueur: "joueur-1", p_aujourdhui: "2027-01-04" },
@@ -603,6 +616,7 @@ describe("/stats", () => {
         ocean: null,
         combats: null,
         alliances: null,
+        cloture: null,
         gestes: [{ jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 }],
       },
     });
@@ -619,13 +633,21 @@ describe("/stats", () => {
     u.db.fail("statistiques_ocean", failure);
     u.db.fail("statistiques_combats", failure);
     u.db.fail("statistiques_alliances", failure);
+    u.db.fail("statistiques_cloture", failure);
     u.db.fail("statistiques_gestes", failure);
     const partial = await u.post("stats");
     expect(partial.status).toBe(200);
     expect(partial.body).toEqual({
-      stats: { joueurs: 3, ocean: null, combats: null, alliances: null, gestes: null },
+      stats: {
+        joueurs: 3,
+        ocean: null,
+        combats: null,
+        alliances: null,
+        cloture: null,
+        gestes: null,
+      },
     });
-    expect(u.logs).toEqual([failure, failure, failure, failure]);
+    expect(u.logs).toEqual([failure, failure, failure, failure, failure]);
   });
 
   it("une erreur de la base : 500 { error: server }", async () => {

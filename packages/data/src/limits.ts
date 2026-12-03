@@ -21,6 +21,7 @@ export const SERVER_ROUTES = [
   "discussion",
   "stats",
   "supprimer",
+  "podium",
 ] as const;
 export type ServerRoute = (typeof SERVER_ROUTES)[number];
 
@@ -44,6 +45,9 @@ const LIMITS = {
   discussion: { max: 90, windowSeconds: MINUTE },
   stats: { max: 30, windowSeconds: MINUTE },
   supprimer: { max: 10, windowSeconds: MINUTE },
+  // L'écran de fermeture redemande le podium tant qu'il se compte (spécification fin de
+  // saison, partie 4.3, point 8) : une fois toutes les quelques secondes suffit.
+  podium: { max: 30, windowSeconds: MINUTE },
 } satisfies Record<ServerRoute, RateLimit>;
 
 export const RATE_LIMITS: Readonly<Record<ServerRoute, RateLimit>> = z

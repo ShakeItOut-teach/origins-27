@@ -1,6 +1,7 @@
 import type { TextKey } from "@o27/data";
-import type { GameStats, Share, FightStats } from "../game/community";
+import type { GameStats, Share, FightStats, OceanStats } from "../game/community";
 import { formatAmount, formatDuration, translate } from "../game/text";
+import { SeasonStatsLists } from "./ClosingStats";
 import type { Lang } from "../game/text";
 
 interface Props {
@@ -177,56 +178,12 @@ export function StatsPanel({ stats, lang }: Props) {
               </ul>
             </>
           )}
-          {stats.ocean.refusals.length > 0 && (
-            <>
-              <h3 className="sheet-title">{t("stats.refusals.title")}</h3>
-              <p className="account-note">{t("stats.refusals.text")}</p>
-              <ul className="stat-list" data-testid="stats-refusals">
-                {stats.ocean.refusals.map((refusal) => (
-                  <li key={refusal.code}>
-                    <span>{refusal.code}</span>
-                    <strong>{refusal.count}</strong>
-                    <small />
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+          <RefusalsList t={t} refusals={stats.ocean.refusals} />
         </section>
       )}
 
       {stats.fights !== null && <FightsList t={t} fights={stats.fights} />}
-      {stats.alliances !== null && (
-        <section data-testid="stats-alliances">
-          <h3 className="sheet-title">{t("stats.alliances.title")}</h3>
-          <ul className="stat-list">
-            <li>
-              <span>{t("stats.alliances.messages")}</span>
-              <strong>{stats.alliances.messages}</strong>
-              <small />
-            </li>
-            <li>
-              <span>{t("stats.alliances.reported")}</span>
-              <strong>{stats.alliances.reported}</strong>
-              <small>
-                {t("stats.alliances.hidden").replace("{n}", String(stats.alliances.hidden))}
-              </small>
-            </li>
-            <li>
-              <span>{t("stats.alliances.voters")}</span>
-              <strong>{stats.alliances.voters}</strong>
-              <small>
-                {t("stats.alliances.leaders").replace("{n}", String(stats.alliances.leaders))}
-              </small>
-            </li>
-            <li>
-              <span>{t("stats.alliances.wars")}</span>
-              <strong>{stats.alliances.wars}</strong>
-              <small />
-            </li>
-          </ul>
-        </section>
-      )}
+      <SeasonStatsLists t={t} alliances={stats.alliances} closing={stats.closing} />
 
       {shareList("stats.sources.title", stats.sources, "stats-sources")}
       {shareList("stats.devices.title", stats.devices, "stats-devices")}
@@ -338,5 +295,31 @@ function FightsList({
         </li>
       </ul>
     </section>
+  );
+}
+
+/** Les motifs de refus des ordres, s'il y en a. */
+function RefusalsList({
+  t,
+  refusals,
+}: {
+  readonly t: (key: TextKey) => string;
+  readonly refusals: OceanStats["refusals"];
+}) {
+  if (refusals.length === 0) return null;
+  return (
+    <>
+      <h3 className="sheet-title">{t("stats.refusals.title")}</h3>
+      <p className="account-note">{t("stats.refusals.text")}</p>
+      <ul className="stat-list" data-testid="stats-refusals">
+        {refusals.map((refusal) => (
+          <li key={refusal.code}>
+            <span>{refusal.code}</span>
+            <strong>{refusal.count}</strong>
+            <small />
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

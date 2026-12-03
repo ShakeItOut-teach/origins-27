@@ -12,6 +12,7 @@ import { freezeFirst } from "./freeze";
 import type { FreezeDeps } from "./freeze";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
+import { countFirst, readPodium } from "./podium";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
 
@@ -70,14 +71,28 @@ async function noteMark(deps: PlayDeps, playerId: string, mark: string): Promise
   }
 }
 
+/**
+ * Après la fermeture (R-139), un lot de parties est figé d'abord, puis la clôture avance d'un
+ * pas : un monde compté, le podium qui avance, ou un lot de rangs de la saison.
+ */
+async function closeFirst(deps: PlayDeps, playerId: string): Promise<void> {
+  await freezeFirst(deps, playerId);
+  await countFirst(deps, playerId);
+}
+
+/** Le podium de la saison, après un pas de la clôture (tâche A4). */
+export async function playPodium(deps: PlayDeps, playerId: string): Promise<GameResponse> {
+  await closeFirst(deps, playerId);
+  return readPodium(deps, playerId);
+}
+
 export async function playState(
   deps: PlayDeps,
   playerId: string,
   body: unknown,
   mark: string | null = null,
 ): Promise<GameResponse> {
-  // Après la fermeture, un lot de parties est figé d'abord (R-139).
-  await freezeFirst(deps, playerId);
+  await closeFirst(deps, playerId);
   const reply = await handleState(deps, playerId);
   if (reply.status === "done") {
     if (mark !== null) await noteMark(deps, playerId, mark);
@@ -115,7 +130,7 @@ export async function playOrder(
   playerId: string,
   body: unknown,
 ): Promise<GameResponse> {
-  await freezeFirst(deps, playerId);
+  await closeFirst(deps, playerId);
   const reply = await handleOrder(deps, playerId, body);
   const record =
     reply.status === "done" ? describeOrder(playerId, reply.state.now, body, reply) : null;

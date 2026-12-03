@@ -233,8 +233,10 @@ mondes (`B-12`, `B-14`).
    ligne ne devienne un passage obligé que tous les lots verrouillent tour à tour.
 3. **Figer par lots**, dans la fonction du serveur (le moteur est en TypeScript). Chaque requête
    reçue après `F` (état, ordre, podium) prend d'abord un lot, **dans le monde du joueur**.
-   Depuis la tâche A2, ce sont la visite (`/etat`) et l'ordre (`/ordre`) ; les autres chemins
-   n'en prennent pas, et le chemin `podium` doit s'y ajouter avec la tâche A4 :
+   Depuis la tâche A2, ce sont la visite (`/etat`) et l'ordre (`/ordre`), et depuis la tâche A4
+   la lecture du podium (`/podium`) ; les autres chemins n'en prennent pas. Après son lot, chacune
+   fait un pas de la clôture (points 4 à 7) : compter un monde, faire avancer le podium, ou
+   numéroter un lot de rangs ; au plus deux appels de plus à la base :
    - quand le monde du joueur est déjà compté, le lot est pris dans le premier monde pas encore
      compté (point 6) : un monde où personne ne revient avance quand même, grâce aux joueurs des
      autres mondes ;
@@ -280,19 +282,27 @@ mondes (`B-12`, `B-14`).
    saison de `podiums` garde le premier monde pas encore compté ; une requête le regarde et
    avance d'au plus un nombre fixe de mondes (`data`) : une écriture par monde, jamais par lot.
    Quand il dépasse `monde_ouvert`, le podium est copié une fois dans `podiums` (une ligne par
-   saison, partie 11), et les lignes de travail des mondes sont effacées.
+   saison, partie 11). Les lignes de travail des mondes et le compte des lignées sont effacés
+   30 jours après la fin, par lots, avec les parties figées (point 10) : les effacer d'un coup
+   coûterait selon le nombre de mondes (`B-14`).
    **Les verrous (`B-29`)** : un monde compté verrouille toujours dans le même ordre : d'abord la
    ligne de la saison de `podiums`, puis la ligne de ce monde dans `clotures_monde` (qui dit
-   qu'il est compté), puis les 9 compteurs de lignées de la saison (point 5) dans l'ordre de
-   leur identifiant. Les lignes de travail du monde lui-même (point 4) ne sont écrites que par
+   qu'il est compté), puis ses parties figées par joueur croissant (pour écrire leur rang dans
+   le monde), puis les 9 compteurs de lignées de la saison (point 5) dans l'ordre de leur
+   identifiant. Les lignes de travail du monde lui-même (point 4) ne sont écrites que par
    lui. Deux mondes comptés en même temps passent donc l'un après l'autre, sans
-   s'attendre en croix.
+   s'attendre en croix. **Personne n'attend la ligne de la saison (`B-14`)** : un podium prêt
+   ou un monde déjà compté se voit sans verrou, et la requête rend la main sans rien écrire ;
+   sinon la ligne de la saison est prise en `skip locked` : occupée, la requête n'attend pas,
+   ne fait rien, et une requête suivante reprendra. Une visite n'attend donc jamais selon le
+   nombre de mondes actifs.
 7. **Le rang dans la saison ne commence qu'une fois le podium prêt** (point 6) : avant, un monde
    compté plus tard glisserait ses joueurs au milieu de rangs déjà écrits, et les rangs seraient
    faux ou en double. Ce sont pourtant eux qui donnent les médailles du top 50 (ADR 0027,
    réponse 5). Il se compte alors par lots, dans l'ordre de la clé : chaque lot reprend où le
    précédent s'est arrêté et numérote un nombre fixe de lignes. Un seul lot à la fois (les
-   autres requêtes ne l'attendent pas : `skip locked`). Jusque-là, le joueur voit déjà son rang
+   autres requêtes ne l'attendent pas : `skip locked`) ; ses lignes sont verrouillées par joueur
+   croissant (`B-29`). Jusque-là, le joueur voit déjà son rang
    dans son monde et ses résultats, et l'écran dit que son rang dans la saison se compte
    (proposition, pas de lui).
 8. **Sans appel planifié à l'étape A** (proposition) : c'est l'écran de fermeture qui fait
@@ -609,10 +619,11 @@ Propositions (question 14), toutes mesurées dans ce que la base garde :
     effacée avec le compte du joueur et suit `transferer` dès l'étape A ; `places` change à
     l'étape B.
   - `clotures_monde` : une ligne par monde et par saison, **purgée avec `fins_de_saison`**.
-  - Les lignes de travail de chaque monde (au plus 3 bannières, 5 premiers de catégorie et
-    9 lignées par monde) grandissent avec le nombre de mondes : **effacées dès que le podium de
-    la saison est prêt**, et au plus tard avec `fins_de_saison`. Elles ne gardent aucun
-    identifiant de joueur.
+  - Les lignes de travail de chaque monde (`podium_lignes` : au plus 3 bannières, 5 premiers de
+    catégorie et 9 APEX par monde) et le compte des lignées de la saison (`podium_lignees`,
+    9 lignes, et jamais plus de 50 lues pour le podium) grandissent avec le nombre de mondes : **purgées avec `fins_de_saison`**, 30 jours
+    après la fin, par lots (tâche A4 : les effacer d'un coup quand le podium est prêt coûterait
+    selon le nombre de mondes). Elles ne gardent aucun identifiant de joueur.
   - `podiums` (le podium de la saison) : **archive bornée**, une ligne par saison (au plus
     3 joueurs, 9 APEX (un par lignée), 3 alliances, 5 premiers de catégorie et 9 lignées), quel que soit le
     nombre de joueurs ou de mondes. Elle ne garde aucun identifiant de joueur : le nom de
@@ -622,8 +633,10 @@ Propositions (question 14), toutes mesurées dans ce que la base garde :
     0027, réponse 5).
   - `temps_forts` : **archive bornée**, 10 lignes au plus par saison (partie 10).
   - Avec une saison par mois, ces trois archives ajoutent au plus 61 lignes par saison, environ
-    730 lignes par an, en tout. La migration écrit ce plafond par saison, et un test vérifie qu'une clôture
-    n'écrit jamais plus que lui.
+    730 lignes par an, en tout. La migration écrit ce plafond par saison (`avancer_podium`
+    refuse plus de 10 lignes d'une sorte et plus de 10 joueurs), et les tests vérifient qu'une
+    clôture n'écrit jamais plus que lui (moteur : un monde n'écrit jamais plus de lignes que le
+    podium n'en lit ; base : une ligne de `podiums` par saison, 99 places refusées).
 - `transferer` déplace chaque table nouvelle (R-106) ; le test de suppression du compte les
   couvre (`C-09`).
 - Un médaillé sans e-mail perd tout s'il perd son appareil : l'écran de fermeture lui propose
@@ -867,11 +880,15 @@ et 6 ci-dessous) :
   lignée, ADR 0056), migration (lignes de
   travail des mondes, `podiums`, rang dans la saison par lots), chemin `podium` et sa limite
   (`B-08`). Terminé quand : tests du moteur sur les règles de 6.2 et 7 (égalités comprises,
-  aucun hasard ; un APEX par lignée, une lignée sans joueur sorti des eaux sans place) ; test SQL, podium de deux mondes lu par index, lignes de travail effacées
-  ensuite, un monde sans aucune place compté comme compté, un monde dont aucun joueur ne revient
-  figé puis compté par les seules requêtes d'un autre monde jusqu'au podium prêt, deux mondes comptés en même temps sans s'attendre en croix, rang dans la saison compté par lots et seulement une fois le podium prêt, une clôture n'écrit jamais plus que le plafond
-  par saison (`B-13`), `podiums` sans identifiant de joueur (`C-09`) ; tests du serveur du
-  chemin `podium` ; la mesure de la clôture (parties à figer, figées, mises de côté, partie 13) se lit sur l'écran du gardien. Les médailles sont l'étape B.
+  aucun hasard ; un APEX par lignée, une lignée sans joueur sorti des eaux sans place) ; test SQL, podium de deux mondes lu par index, un monde sans partie compté comme compté, un
+  monde dont aucun joueur ne revient figé puis compté par les seules requêtes d'un autre monde
+  jusqu'au podium prêt, un monde compté une seule fois, une partie mise de côté qui n'arrête pas
+  son monde, rang dans la saison compté par lots et seulement une fois le podium prêt, lignes
+  de travail et compte des lignées effacés 30 jours après la fin et le podium gardé (`B-13`),
+  `podiums` sans identifiant de joueur (`C-09`), plans par index (`B-12`) ; test du moteur,
+  un monde n'écrit jamais plus de lignes que le podium n'en lit ; l'ordre des verrous (`B-29`)
+  relu par le gardien, le test à deux sessions de `B-29` restant à construire ; tests du
+  serveur du chemin `podium` ; la mesure de la clôture (parties à figer, figées, mises de côté, partie 13) se lit sur l'écran du gardien. Les médailles sont l'étape B.
 - **A5 — L'écran de fermeture** (tâche 6). Terminé quand : au jour 27, le compte à rebours dit
   l'heure ; après `F`, plus aucun bouton d'action, la cellule figée, la planche, les rangs, le
   podium (dont l'APEX de chaque lignée, ADR 0056) et ses choix réalisés, « Le podium se compte » tant qu'il n'est pas prêt ; captures
