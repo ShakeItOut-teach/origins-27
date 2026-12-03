@@ -524,10 +524,6 @@ Proposition technique, pour `backend-senior` (un ADR la fixera) :
 
 ### 9.3 Jouer entre amis
 
-_Note du 03/12/2026_ : écrite avant les ADR 0029 à 0032, qui la remplacent pour l'ami et son
-placement. Proposition, à faire accepter (plan, R-141) : R-141 construit l'ami, son placement
-et la case propre, et cette partie sera mise à jour avec sa session.
-
 « se regrouper après avoir rejoint une alliance dans une même zone ». Le jeu ne le permet pas
 aujourd'hui. Propositions (question 15), deux pièces :
 
@@ -756,8 +752,9 @@ du monde, organismes simulés compris. Le script et la commande pour la rejouer 
 
 Ce que cela dit :
 
-- Tous sortent des eaux le même jour : d'où la règle du jour d'arrivée (partie 7), et la
-  règle « sortis des eaux d'abord » (6.2) ne trie que ceux qui ont lâché la course.
+- Tous sortent des eaux le même jour : un podium APEX par jour d'arrivée ne les départagerait
+  pas (la puissance classe, dans chaque lignée : partie 7, ADR 0056), et la règle « sortis des
+  eaux d'abord » (6.2) ne trie que ceux qui ont lâché la course.
 - La puissance ne sépare les joueurs que de peu. À place égale (place 4), les robots qui
   viennent dix fois par jour finissent devant ceux qui viennent trois fois (39 877 au moins
   contre 38 267 au plus). Mais quand la place change avec la graine, les écarts se recouvrent :
@@ -976,8 +973,7 @@ qu'il ne connaît pas, ou propose de recharger, sans jamais boucler).
     tables nouvelles suivent `transferer`, ont leur purge ou leur plafond (partie 11), et sont
     couvertes par le test de suppression du compte. Après la réponse à la question 16 ; avant
     `F` + 30 jours.
-12. **Jouer entre amis** (voir la note de la partie 9.3 : proposition, R-141 la construit) —
-    `equilibrage` (règle et chiffres), `backend-senior` (ordre nouveau,
+12. **Jouer entre amis** — `equilibrage` (règle et chiffres), `backend-senior` (ordre nouveau,
     position gardée dans la partie, lien d'ami), `interface-senior` (choisir l'allié et la
     case). Après le 20/12, avant le jour 9 de la saison 2. Terminé quand : test du moteur (une
     fois par saison, refus pendant une attaque, case libre, portée) ; la version de l'état

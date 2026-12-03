@@ -74,13 +74,14 @@ joueurs. Est-ce bien ce que vous voulez ? » Réponse : « Un par lignée », le
 Dromaéosaure…). »
 
 - Décision : le podium APEX montre **un APEX par lignée** : pour chaque lignée sortie des eaux
-  pendant la saison, le joueur le plus puissant à la fermeture. Il remplace les trois premiers
-  APEX par la puissance (ADR 0028, « Le podium APEX »), qui auraient été les trois mêmes
-  joueurs que le podium des joueurs.
+  pendant la saison, le joueur le plus puissant à la fermeture. Il remplace le classement de
+  tous les APEX ensemble par la puissance (ADR 0028, « Le podium APEX »), dont les trois places
+  proposées par la spécification (proposition, pas de lui) auraient été les trois mêmes joueurs
+  que le podium des joueurs.
 - Ce qui reste de l'ADR 0028 : la puissance classe, et les troupes tuées sont montrées à côté.
 - _Lecture, à confirmer_ : les lignées sont montrées dans l'ordre de la puissance de leur APEX ;
   une lignée que personne n'a fait sortir des eaux n'a pas de place sur le podium ; à égalité,
   la même règle que le classement de la saison départage (spécification, partie 6.2), sans
   hasard (ADR 0018).
 - Conséquence : la tâche A4 compte le premier de chaque lignée dans chaque monde, puis celui de
-  la saison (au plus neuf lignées, table `LINEAGES`) ; la spécification (parties 7, 12 bis et 14) est mise à jour.
+  la saison (au plus neuf lignées, table `LINEAGES`) ; la spécification (parties 4.3, 7, 11, 12 bis et 14) est mise à jour.
