@@ -1680,6 +1680,13 @@ begin
     'select v.joueur from public.marques_adresse v where v.jour <= date ''2027-02-01'' '
     'order by v.jour limit 100',
     'marques_adresse', 'marques_adresse_par_jour');
+  -- Et le delete lui-même : la ligne à effacer est retrouvée par un index, jamais en parcourant
+  -- toute la table (explain seul, rien n'est effacé).
+  perform pg_temp.plan_par_index(
+    'delete from public.marques_adresse m where (m.joueur, m.jour, m.marque) in ('
+    'select v.joueur, v.jour, v.marque from public.marques_adresse v '
+    'where v.jour <= date ''2027-02-01'' order by v.jour limit 100 for update skip locked)',
+    'marques_adresse', null);
 end;
 $$;
 set local enable_seqscan = on;

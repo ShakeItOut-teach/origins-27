@@ -165,7 +165,8 @@ Proposition, dans le cadre décidé (ADR 0054, section 5) :
   aurait envoyé. Le candidat est `cf-connecting-ip`, si Cloudflare est bien devant Supabase et
   le pose lui-même.
   Fait à vérifier : la documentation de Supabase ne dit pas quel en-tête ses relais
-  réécrivent. La tâche R-142b commence par le vérifier en ligne (partie 13).
+  réécrivent. Cela reste à vérifier en ligne, une fois la clé posée : c'est le contrôle de
+  l'en-tête fabriqué (partie 13).
 - La fonction du serveur passe au jeu cet en-tête, tel quel, comme elle passe déjà l'en-tête
   `Authorization` : rien de plus (règle `B-04`).
 - `packages/server` en fait une **marque** : une empreinte HMAC-SHA-256, faite avec une clé
@@ -371,10 +372,13 @@ vérification en ligne.
    bornée (tests : `supabase/tests/acces.sql`, section 8 quater) ; le texte de la page de
    confidentialité (test : `packages/client/src/ui/LegalPanel.test.ts`).
    **Reste à faire** : le propriétaire pose la clé `IP_MARK_KEY` une fois, dans les réglages
-   des fonctions de Supabase ; puis le contrôle, en ligne seulement, car seule la vraie
-   plateforme le montre : une visite qui porte un `cf-connecting-ip` fabriqué par le client
-   doit donner la même marque qu'une visite sans lui. Tant que ce contrôle n'est pas fait, la
-   même IP ne fait qu'un signalement.
+   des fonctions de Supabase ; puis le **contrôle de l'en-tête fabriqué**. Sa seule définition :
+   sur la partie de test autorisée, le même jour, une visite `/etat` sans en-tête ajouté, deux
+   visites portant chacune un `cf-connecting-ip` fabriqué différent, et une visite portant un
+   `x-forwarded-for` fabriqué, doivent toutes donner la même marque : une seule ligne dans
+   `marques_adresse` pour ce jour. Il se fait en ligne seulement, car aucun test local ne
+   montre ce que fait le relais de la vraie plateforme ; ses résultats sont écrits ici. Tant
+   qu'il n'est pas fait et réussi, la même IP ne fait qu'un signalement.
 3. **R-142c — Les signalements** : `BALANCE.cheat`, `signalements_triche`, la détection au
    règlement d'une attaque et à la première visite du jour, l'onglet « Triche » et ses boutons
    « Pas de triche » et « Triche ».
@@ -397,7 +401,7 @@ vérification en ligne.
   « nourrissière », elle, perd sa cellule dès la première triche (ADR 0042, section 8).
 - **Une adresse fabriquée.** Si le jeu lisait un en-tête que le client peut écrire, un
   tricheur échapperait à la détection, et pourrait faire effacer la cellule d'un innocent en
-  recopiant son IP. D'où une source vérifiée en ligne, un test qui le prouve, et aucune
+  recopiant son IP. D'où le contrôle de l'en-tête fabriqué, en ligne (partie 13), et aucune
   sanction automatique sur la même IP avant ce contrôle (partie 5.1).
 - **Un pillé de la même box.** Même avec une IP lue de façon sûre, un joueur pillé 3 fois par
   quelqu'un de la même box ou du même réseau perd sa cellule sans avertissement : c'est la
