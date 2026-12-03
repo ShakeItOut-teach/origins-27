@@ -66,22 +66,16 @@ import {
   TROOP_IDS,
 } from "@o27/data";
 import type { Order, OrganelleId, TroopId } from "@o27/data";
+import type { HumanProfile } from "./profiles";
 
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 const MICRO = 1_000_000;
 
-export interface HumanOptions {
+export interface HumanOptions extends HumanProfile {
   readonly seed: number;
   readonly worldSeed: number;
   readonly slot: number;
-  readonly days: number;
-  /** Connexions par jour, réparties sur seize heures de veille. */
-  readonly sessionsPerDay: number;
-  /** Durée d'une connexion, en minutes. */
-  readonly sessionMinutes: number;
-  /** Attaques envoyées contre des rivaux, par jour au plus. */
-  readonly raidsPerDay: number;
   /** Pour les contrôles : chaque ordre tenté et sa réponse, et l'état à la fin de chaque jour. */
   readonly observe?: {
     readonly order?: (order: Order, result: OrderResult, before: PlayerState) => void;
@@ -611,11 +605,3 @@ export function simulateHuman(options: HumanOptions): HumanReport {
   }
   return { days, milestones };
 }
-
-/** Le profil demandé par le propriétaire : dix connexions par jour, pillage moyen, jeu bien compris. */
-export const HUMAN_TEN_A_DAY: Omit<HumanOptions, "seed" | "worldSeed" | "slot"> = {
-  days: 27,
-  sessionsPerDay: 10,
-  sessionMinutes: 5,
-  raidsPerDay: 2,
-};

@@ -1,6 +1,7 @@
 import { OrderSchema } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
-import { HUMAN_TEN_A_DAY, simulateHuman } from "./human";
+import { simulateHuman } from "./human";
+import { HUMAN_TEN_A_DAY } from "./profiles";
 
 vi.setConfig({ testTimeout: 60_000 });
 

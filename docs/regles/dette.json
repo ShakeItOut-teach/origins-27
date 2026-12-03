@@ -43,7 +43,7 @@
       "packages/server/src/war.ts › afterCommit": 3
     },
     "C-03/fichier": {
-      "packages/bots/src/human.ts": 159,
+      "packages/bots/src/human.ts": 150,
       "packages/client/src/App.tsx": 1620,
       "packages/client/src/cell/draw.ts": 290,
       "packages/client/src/cell/oceanLife.ts": 86,
