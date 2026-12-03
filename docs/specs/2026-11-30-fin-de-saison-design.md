@@ -190,7 +190,7 @@ Proposition, construite à l'étape A (tâche 1).
   D3) : cette purge est décidée mais pas encore construite (R-12).
 - **Les votes et les guerres** passent par des ordres : refusés aussi.
 - **La discussion d'alliance** ne change pas à l'étape A : elle reste ouverte comme aujourd'hui.
-  La fermer à `F` + 7 jours est l'étape B (« semaine de discussion », ADR 0053, section 2).
+  La fermer à `F` + 7 jours est l'étape B (la semaine de discussion de l'ADR 0053, section 2 : proposition, pas de lui).
 - **Les vitrines** : la dernière écriture est celle de la partie figée à `F`.
 
 Le coût reste borné (`B-22`) : s'arrêter à `F` rend le rattrapage plus court, jamais plus long
@@ -219,6 +219,9 @@ mondes (`B-12`, `B-14`).
    ligne ne devienne un passage obligé que tous les lots verrouillent tour à tour.
 3. **Figer par lots**, dans la fonction du serveur (le moteur est en TypeScript). Chaque requête
    reçue après `F` (état, ordre, podium) prend d'abord un lot, **dans le monde du joueur** :
+   - quand le monde du joueur est déjà compté, le lot est pris dans le premier monde pas encore
+     compté (point 6) : un monde où personne ne revient avance quand même, grâce aux joueurs des
+     autres mondes ;
    - la première fois, la file de ce monde est remplie : une ligne par place prise dans ce
      monde, au plus la taille d'un monde (500, `data`) ;
    - les lignes du lot sont prises sans attendre celles qu'un autre traite
@@ -247,19 +250,31 @@ mondes (`B-12`, `B-14`).
    sont les premières lignes d'un index trié par clé : leur lecture coûte le même prix avec un
    monde ou mille. Le compte des lignées de la saison est tenu par lignée (9 lignes), augmenté
    une fois par monde compté.
-6. **Le rang dans la saison** se compte par lots, dans l'ordre de la clé : chaque lot reprend
-   où le précédent s'est arrêté et numérote un nombre fixe de lignes. Un seul lot à la fois
-   (les autres requêtes ne l'attendent pas : `skip locked`). Tant que le comptage n'est pas
-   fini, le joueur voit déjà son rang dans son monde et ses résultats.
-7. **Le podium est prêt** quand tous les mondes de la saison sont comptés : `monde_ouvert` de
-   `saisons` dit combien il y en a, et chaque monde compté ajoute une fois 1 au compte des
-   mondes comptés, gardé dans la ligne de la saison de `podiums` (une écriture par monde, jamais par lot). Le podium est alors
-   copié une fois dans `podiums` (une ligne par saison, partie 11), et les lignes de travail
-   des mondes sont effacées.
+6. **Le podium est prêt** quand chaque monde de la saison, du monde 1 au monde `monde_ouvert`
+   de `saisons`, est compté. **Un monde qui n'a plus aucune place** (tous ses joueurs ont
+   supprimé leur compte, et leurs places sont parties avec, section 9 du test) n'a rien à
+   figer : il compte comme compté, sans quoi le podium attendrait pour toujours. La ligne de la
+   saison de `podiums` garde le premier monde pas encore compté ; une requête le regarde et
+   avance d'au plus un nombre fixe de mondes (`data`) : une écriture par monde, jamais par lot.
+   Quand il dépasse `monde_ouvert`, le podium est copié une fois dans `podiums` (une ligne par
+   saison, partie 11), et les lignes de travail des mondes sont effacées.
+   **Les verrous (`B-29`)** : un monde compté verrouille toujours dans le même ordre, d'abord la
+   ligne de la saison de `podiums`, puis les lignes de travail des lignées dans l'ordre de leur
+   identifiant. Deux mondes comptés en même temps passent donc l'un après l'autre, sans
+   s'attendre en croix.
+7. **Le rang dans la saison ne commence qu'une fois le podium prêt** (point 6) : avant, un monde
+   compté plus tard glisserait ses joueurs au milieu de rangs déjà écrits, et les rangs seraient
+   faux ou en double. Ce sont pourtant eux qui donnent les médailles du top 50 (ADR 0027,
+   réponse 5). Il se compte alors par lots, dans l'ordre de la clé : chaque lot reprend où le
+   précédent s'est arrêté et numérote un nombre fixe de lignes. Un seul lot à la fois (les
+   autres requêtes ne l'attendent pas : `skip locked`). Jusque-là, le joueur voit déjà son rang
+   dans son monde et ses résultats, et l'écran dit que son rang dans la saison se compte
+   (proposition, pas de lui).
 8. **Sans appel planifié à l'étape A** (proposition) : c'est l'écran de fermeture qui fait
    avancer la clôture. Tant que le podium se compte, il le redemande à intervalle régulier, et
-   chaque demande fige un lot de son monde. Un monde dont aucun joueur ne revient attend :
-   **un filet reste à construire**, l'appel planifié (`pg_cron` et `pg_net`, une dépendance
+   chaque demande fige un lot de son monde. Un monde dont aucun joueur ne revient avance grâce
+   aux requêtes des autres mondes (point 3) ; si plus personne ne vient du tout, la clôture
+   attend : **un filet reste à construire**, l'appel planifié (`pg_cron` et `pg_net`, une dépendance
    nouvelle avec son ADR, règle `C-07`), qui vient avec R-12 ; d'ici là, la mesure « parties à
    figer » le montre. Tant que les vraies saisons n'ont qu'un monde, chaque joueur qui revient
    fait avancer la clôture de tous.
@@ -538,7 +553,7 @@ Propositions (question 14), toutes mesurées dans ce que la base garde :
 | Apparence de métal                  | la partie de la saison suivante | la saison suivante                                   | oui (avec la partie)                     |
 | Partie figée, rangs, choix          | `fins_de_saison` (nouvelle)     | 30 jours après la fin de la saison (question 16)     | oui                                      |
 | Place dans un monde                 | `places` (clé changée)          | 30 jours après la fin de la saison (question 16)     | oui (existe)                             |
-| Podium de la saison                 | `podiums` (nouvelle)            | toujours ; le lien au joueur s'efface avec le compte | oui                                      |
+| Podium de la saison                 | `podiums` (nouvelle)            | toujours ; aucun identifiant de joueur               | sans objet                               |
 | Temps forts                         | `temps_forts` (nouvelle)        | toujours ; le lien au joueur s'efface avec le compte | oui                                      |
 | Combats, vitrines, votes, guerres … | tables existantes               | 30 jours après la fin (ADR 0018, 0020)               | R-106                                    |
 
@@ -790,12 +805,12 @@ et 6 ci-dessous) :
   `transferer` la déplace ; un exemple figé d'une ligne de `fins_de_saison` est relu par
   `deserializeState`.
 - **A3 — Le robot « absent »** (tâche 4), inchangée.
-- **A4 — Le classement de la saison et le podium** (tâche 5, partie 4.3, points 4 à 7).
+- **A4 — Le classement de la saison et le podium** (tâche 5, partie 4.3, points 4 à 7, et le lot pris dans le premier monde pas encore compté du point 3).
   `packages/core` (clés de classement, rangs et résultats d'un monde), migration (lignes de
   travail des mondes, `podiums`, rang dans la saison par lots), chemin `podium` et sa limite
   (`B-08`). Terminé quand : tests du moteur sur les règles de 6.2 et 7 (égalités comprises,
   aucun hasard) ; test SQL, podium de deux mondes lu par index, lignes de travail effacées
-  ensuite, rang dans la saison compté par lots, une clôture n'écrit jamais plus que le plafond
+  ensuite, un monde sans aucune place compté comme compté, deux mondes comptés en même temps sans s'attendre en croix, rang dans la saison compté par lots et seulement une fois le podium prêt, une clôture n'écrit jamais plus que le plafond
   par saison (`B-13`), `podiums` sans identifiant de joueur (`C-09`) ; tests du serveur du
   chemin `podium`. Les médailles sont l'étape B.
 - **A5 — L'écran de fermeture** (tâche 6). Terminé quand : au jour 27, le compte à rebours dit
