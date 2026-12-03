@@ -232,7 +232,8 @@ Proposition. Pour une paire « A pille B », sur une fenêtre glissante de `wind
   doit rien, c'est qu'il n'a pas triché. » (ADR 0058, section 5) ;
 - B n'a jamais pillé A sur la fenêtre.
 
-Avec la même IP (une marque commune dans les 30 derniers jours), c'est une **triche**. Sans la
+Avec la même IP (une marque commune aux deux comptes dans les `markDays` jours, 30, avant le
+combat), c'est une **triche**. Sans la
 même IP ni lien d'amis, le jeu ne fait rien : ni signalement ni sanction (ADR 0055, section 2).
 
 Proposition de départ, à régler par `equilibrage` : `windowDays` 7 ; `minRaids` 3. Ces
@@ -242,10 +243,16 @@ jamais écrits en SQL. Un même tricheur et ses
 
 ### 5.3 La même IP seule
 
-Proposition : les joueurs du même monde qui ont une marque commune dans les 30 derniers jours,
-sans pillage entre eux, forment **un seul signalement par marque**, qui les montre tous. Une IP
-partagée par beaucoup de monde (un réseau mobile, un lycée) ne remplit donc pas l'écran du
-propriétaire d'une ligne par paire.
+Proposition : les joueurs du même monde, cette saison, qui ont une marque commune dans les
+`markDays` derniers jours (30) forment **un signalement**, qui les montre tous. Un monde ne
+regarde jamais un autre monde (règle `B-14`) : deux joueurs de mondes différents venus de la
+même adresse ne font rien. Le signalement ne garde pas la marque : il réunit des comptes. Un
+compte qui arrive par la même adresse rejoint le signalement ouvert qui tient déjà l'un des
+autres. Une IP partagée par beaucoup de monde (un réseau mobile, un lycée) ne remplit donc pas
+l'écran du propriétaire d'une ligne par paire. Un signalement tient **21 comptes au plus**
+(`CHEAT_REPORT_ACCOUNTS`, règle `B-12`) : au-delà, un autre s'ouvre, et un même compte peut
+alors être dans les deux. Des pillages entre eux font en plus le signalement de la partie 5.2,
+d'une autre sorte.
 
 ### 5.4 Quand le jeu regarde
 
@@ -284,8 +291,8 @@ Construit par R-142c (la base et le serveur) : pour chaque compte, son nom, sa p
 son monde, son palier, s'il est de visiteur ou relié à un e-mail (oui ou non), son rôle (« profite »
 ou « pille ») et le nombre de pillages ; la date du signalement ; et le nombre de marques du
 compte du gardien pour le jour (contrôle de l'en-tête fabriqué, partie 13). La puissance, l'âge
-du compte, les jours de visite, le butin, la part et les dates de chaque pillage viendront
-quand le propriétaire jugera (R-142d) ; les sanctions de la saison, avec R-142d et R-142e.
+du compte, les jours de visite, le butin, la part et les dates de chaque pillage viendront avec
+le bouton « Triche » (R-142d) ; les sanctions de la saison, avec R-142d et R-142e.
 
 ### 6.2 Ce qu'il fait
 
@@ -300,8 +307,8 @@ quand le propriétaire jugera (R-142d) ; les sanctions de la saison, avec R-142d
 
 Chaque bouton est un ordre du gardien, vérifié par un schéma strict (règle `B-02`), qui porte
 un identifiant unique (règle `B-05`) et écrit d'un seul coup (règle `B-06`). « Pas de triche »
-fait exception à l'identifiant : écarter un signalement déjà écarté ne change rien, le rejouer
-renvoie la même liste (R-142c). Il n'y a pas de
+est sans effet s'il est rejoué, sans identifiant : écarter un signalement déjà écarté ne change
+rien, et la réponse est la même liste (R-142c). Il n'y a pas de
 bouton pour effacer : les effacements partent tout seuls (ADR 0054, section 2).
 
 ## 7. Ce que voit le joueur sanctionné
@@ -409,7 +416,9 @@ cascade`, règle `C-09`).
 - `marques_adresse` : le joueur, le jour, la marque. Purge : 30 jours, au plus 100 lignes à
   chaque visite, les plus vieilles d'abord, pour un coût fixe (règles `B-12`, `B-14`).
 - `signalements_triche` : la saison, les comptes, les faits, l'état (à regarder, écarté,
-  jugé), les dates. Purge : 30 jours après la fin de sa saison, quel que soit son état.
+  jugé), les dates. Purge : `reportDays` jours (30) après la fin de sa saison, quel que soit son
+  état, par lots bornés, avec l'effacement des saisons finies que lancent les visites (au plus
+  une fois par heure ; `purger_signalements`), et non quand le gardien ouvre l'onglet.
 - `sanctions` : la saison, le compte, la sorte (avertissement, bannissement, effacement,
   suppression), le rôle (tricheur, nourrissière), l'état (en cours, annulée), le signalement
   d'origine, les dates, et qui l'a fait partir (le jeu ou le gardien). Les sanctions repartent
@@ -492,18 +501,18 @@ vérification en ligne.
 3. **R-142c — Les signalements** : la base et le serveur sont construits (`CHEAT.windowDays`,
    `CHEAT.minRaids`, `signalements_triche` et `signalements_comptes`, la détection dans
    `noter_marque` et `regler_attaque`, `POST …/triche` dans `packages/server/src/cheat.ts` ;
-   tests : `cheat.test.ts`, `supabase/tests/acces.sql` section 8 sexies). Reste l'écran.
-   Prévu : `CHEAT` (et non `BALANCE.cheat`), `signalements_triche`, la détection au
-   règlement d'une attaque et quand une marque nouvelle est écrite (partie 5.4), l'onglet
-   « Triche » et son bouton « Pas de triche » : en attendant R-142d, un signalement, même IP seule
-   (partie 5.3) ou avec pillages, ne peut qu'être écarté. Vérifié en ligne avec la
-   partie de test, qui reçoit le droit de gardien le temps de vérifier, puis le rend (ADR 0055,
+   la purge `purger_signalements` ; tests : `cheat.test.ts`, `router-closing.test.ts`,
+   `supabase/tests/acces.sql` section 8 octies). Reste l'écran, **R-142c2** : l'onglet
+   « Triche » et son bouton « Pas de triche ». En attendant R-142d, un signalement, même IP
+   seule (partie 5.3) ou avec pillages, ne peut qu'être écarté. Vérifié en ligne avec la partie
+   de test, qui reçoit le droit de gardien le temps de vérifier, puis le rend (ADR 0055,
    section 4).
 4. **R-142d — L'avertissement** : le bouton « Triche » et son choix par compte (« Tricheur »,
-   « Nourrissière », « Pas concerné », partie 6.2) ; `sanctions`, le champ `sanction` de
-   l'état, l'avertissement qui part tout seul, sa fenêtre. **Attend** la réponse du propriétaire
-   sur le préjudice d'une même IP seule jugée « Tricheur » (partie 11) : sans elle, « Tricheur »
-   n'est pas proposé pour un signalement de la même IP seule.
+   « Nourrissière », « Pas concerné », partie 6.2), avec ce qu'il faut pour juger (partie 6.1) ;
+   `sanctions`, le champ `sanction` de l'état, l'avertissement qui part tout seul, sa fenêtre.
+   **Attend** la réponse du propriétaire sur le préjudice d'une même IP seule jugée
+   « Tricheur » (partie 11) : sans elle, « Tricheur » n'est pas proposé pour un signalement de
+   la même IP seule.
 5. **R-142e — Le bannissement** : la descente, les léviathans, la fenêtre, l'annulation avec
    ou sans troupes.
 6. **R-142f — Les effacements** : la cellule du tricheur qui récidive, la cellule de la

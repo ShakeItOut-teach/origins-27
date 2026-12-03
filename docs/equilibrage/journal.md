@@ -890,3 +890,7 @@ aucun pillage en retour, entre deux comptes de la même IP.
 
 **Mesure après :** pas encore mesuré. Les signalements de l'onglet « Triche » (et leur part
 écartée par le propriétaire) diront si le seuil est trop bas.
+
+**Durée de garde :** `CHEAT.reportDays` 30 : un signalement part 30 jours après la fin de sa
+saison, quel que soit son état (spécification R-142, partie 10). Ce n'est pas un réglage du jeu
+mais une durée de conservation, comme `CHEAT.markDays` (30 jours pour une marque d'adresse).

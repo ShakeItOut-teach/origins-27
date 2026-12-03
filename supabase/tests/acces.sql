@@ -2597,18 +2597,29 @@ insert into auth.users (id, is_anonymous) values
   ('00000000-0000-4000-8000-000000000102', true),
   ('00000000-0000-4000-8000-000000000103', false),
   ('00000000-0000-4000-8000-000000000104', true),
-  ('00000000-0000-4000-8000-000000000105', false);
-do $
+  ('00000000-0000-4000-8000-000000000105', false),
+  ('00000000-0000-4000-8000-000000000106', true),
+  ('00000000-0000-4000-8000-000000000107', true);
+do $$
 declare
   t1 constant uuid := '00000000-0000-4000-8000-000000000101';
   t2 constant uuid := '00000000-0000-4000-8000-000000000102';
   t3 constant uuid := '00000000-0000-4000-8000-000000000103';
   t4 constant uuid := '00000000-0000-4000-8000-000000000104';
   g constant uuid := '00000000-0000-4000-8000-000000000105';
+  t5 constant uuid := '00000000-0000-4000-8000-000000000106';
+  t6 constant uuid := '00000000-0000-4000-8000-000000000107';
   alice constant uuid := '00000000-0000-4000-8000-00000000000a';
   m constant text := repeat('c', 64);
   m2 constant text := repeat('d', 64);
+  m3 constant text := repeat('e', 64);
+  m4 constant text := repeat('f', 64);
   semaine constant bigint := 7 * 86400000;
+  -- Les combats ont lieu le 3 mars 2027, juste après les marques (gardées 30 jours).
+  mars constant bigint := (extract(epoch from timestamptz '2027-03-03 00:00+00') * 1000)::bigint;
+  mai constant bigint := (extract(epoch from timestamptz '2027-05-01 00:00+00') * 1000)::bigint;
+  foule uuid[] := '{}';
+  u uuid;
   pille constant jsonb := '{"fought":true,"attackerWon":true,"loot":5}';
   s bigint;
   v jsonb;
@@ -2619,7 +2630,7 @@ begin
   insert into public.saisons (debut, graine) values ('2001-01-01', 9) returning id into s;
   -- t3 vient de la même adresse, mais ne joue pas cette saison.
   insert into public.places (joueur, saison, monde, place) values
-    (t1, s, 1, 1), (t2, s, 1, 2), (t4, s, 1, 4), (g, s, 1, 5);
+    (t1, s, 1, 1), (t2, s, 1, 2), (t4, s, 1, 4), (g, s, 1, 5), (t5, s, 2, 1), (t6, s, 1, 6);
 
   -- La même IP seule.
   perform public.noter_marque(t1, date '2027-03-01', m, 30, s);
@@ -2645,12 +2656,12 @@ begin
   select id into ident from public.signalements_triche where saison = s;
 
   -- Ce que lit le gardien, et lui seul.
-  if public.lire_triche(t1, s, date '2027-03-01', '1990-01-01') is not null then
+  if public.lire_triche(t1, s, date '2027-03-01') is not null then
     raise exception 'ECHEC : un joueur lit les signalements';
   end if;
   insert into public.gardiens (joueur) values (g) on conflict do nothing;
   perform public.noter_marque(g, date '2027-03-01', m2, 30, s);
-  v := public.lire_triche(g, s, date '2027-03-01', '1990-01-01');
+  v := public.lire_triche(g, s, date '2027-03-01');
   if jsonb_array_length(v -> 'signalements') <> 1
     or v -> 'signalements' -> 0 ->> 'sorte' <> 'meme_ip'
     or jsonb_array_length(v -> 'signalements' -> 0 -> 'comptes') <> 3
@@ -2677,9 +2688,9 @@ begin
   for i in 1..3 loop
     insert into public.attaques (saison, attaquant, defenseur, place_attaquant, place_defenseur,
       nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
-    values (s, t1, t2, 1, 2, 'a', 'b', '{}', i * 1000, i * 1000 + 1, i * 1000 + 2)
+    values (s, t1, t2, 1, 2, 'a', 'b', '{}', mars + i * 1000, mars + i * 1000 + 1, mars + i * 1000 + 2)
     returning id into attaque;
-    if not public.regler_attaque(attaque, '[]', pille, null, semaine, 3) then
+    if not public.regler_attaque(attaque, '[]', pille, null, semaine, 3, 30) then
       raise exception 'ECHEC : un pillage ne se règle pas';
     end if;
     if i < 3 and exists (select 1 from public.signalements_triche
@@ -2703,46 +2714,104 @@ begin
   for i in 1..3 loop
     insert into public.attaques (saison, attaquant, defenseur, place_attaquant, place_defenseur,
       nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
-    values (s, t4, g, 4, 5, 'a', 'b', '{}', i * 1000, i * 1000 + 1, i * 1000 + 2)
+    values (s, t4, g, 4, 5, 'a', 'b', '{}', mars + i * 1000, mars + i * 1000 + 1, mars + i * 1000 + 2)
     returning id into attaque;
-    perform public.regler_attaque(attaque, '[]', pille, null, semaine, 3);
+    perform public.regler_attaque(attaque, '[]', pille, null, semaine, 3, 30);
   end loop;
   -- Pillé en retour : t4 a pillé t1 une fois, puis t1 pille t4 trois fois ; même adresse, rien.
   for i in 0..3 loop
     insert into public.attaques (saison, attaquant, defenseur, place_attaquant, place_defenseur,
       nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
     values (s, case when i = 0 then t4 else t1 end, case when i = 0 then t1 else t4 end,
-      1, 4, 'a', 'b', '{}', 10000 + i * 1000, 10001 + i * 1000, 10002 + i * 1000)
+      1, 4, 'a', 'b', '{}', mars + 10000 + i * 1000, mars + 10001 + i * 1000,
+      mars + 10002 + i * 1000)
     returning id into attaque;
-    perform public.regler_attaque(attaque, '[]', pille, null, semaine, 3);
+    perform public.regler_attaque(attaque, '[]', pille, null, semaine, 3, 30);
   end loop;
   -- Sans fenêtre ni seuil (l'appel d'avant) : rien n'est regardé.
   for i in 1..3 loop
     insert into public.attaques (saison, attaquant, defenseur, place_attaquant, place_defenseur,
       nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
-    values (s, t2, t4, 2, 4, 'a', 'b', '{}', 20000 + i * 1000, 20001 + i * 1000, 20002 + i * 1000)
+    values (s, t2, t4, 2, 4, 'a', 'b', '{}', mars + 20000 + i * 1000, mars + 20001 + i * 1000,
+      mars + 20002 + i * 1000)
     returning id into attaque;
     perform public.regler_attaque(attaque, '[]', pille, null);
   end loop;
-  if (select count(*) from public.signalements_triche where saison = s and etat = 'a_regarder') <> 1 then
-    raise exception 'ECHEC : des pillages sans même IP, rendus, ou sans seuil font un signalement';
+  -- Une marque commune trop vieille : t2 pille t1 trois fois en mai, deux mois après leurs
+  -- marques de mars. Rien de neuf : t2 reste « pillé » dans le seul signalement de pillages.
+  for i in 1..3 loop
+    insert into public.attaques (saison, attaquant, defenseur, place_attaquant, place_defenseur,
+      nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
+    values (s, t2, t1, 2, 1, 'a', 'b', '{}', mai + i * 1000, mai + i * 1000 + 1, mai + i * 1000 + 2)
+    returning id into attaque;
+    perform public.regler_attaque(attaque, '[]', pille, null, semaine, 3, 30);
+  end loop;
+  if (select count(*) from public.signalements_triche where saison = s and etat = 'a_regarder') <> 1
+    or exists (select 1 from public.signalements_comptes c where c.joueur = t2 and c.role = 'profite') then
+    raise exception 'ECHEC : des pillages sans même IP, rendus, sans seuil, ou avec une marque trop vieille font un signalement';
   end if;
 
-  -- La purge, bornée : un signalement d'une saison commencée avant la date donnée s'en va.
-  v := public.lire_triche(g, s, date '2027-03-01', '2001-01-02');
+  -- Deux mondes, la même adresse : rien (règle B-14, un monde ne regarde pas un autre monde).
+  perform public.noter_marque(t5, date '2027-03-04', m3, 30, s);
+  perform public.noter_marque(t6, date '2027-03-04', m3, 30, s);
+  if exists (select 1 from public.signalements_comptes c where c.joueur in (t5, t6)) then
+    raise exception 'ECHEC : deux joueurs de mondes différents font un signalement';
+  end if;
+
+  -- Une adresse partagée par 25 joueurs d'un même monde (un lycée) : plusieurs signalements, 21
+  -- comptes au plus chacun ; chacun des 25 est dans l'un d'eux ; le gardien n'en lit pas plus.
+  for i in 1..25 loop
+    insert into auth.users (id, is_anonymous) values (gen_random_uuid(), true) returning id into u;
+    foule := foule || u;
+    insert into public.places (joueur, saison, monde, place) values (u, s, 3, i);
+    perform public.noter_marque(u, date '2027-03-04', m4, 30, s);
+  end loop;
+  if exists (
+      select 1 from public.signalements_comptes c
+      join public.signalements_triche st on st.id = c.signalement
+      where st.saison = s
+      group by c.signalement having count(*) > 21)
+    or (select count(distinct c.joueur) from public.signalements_comptes c
+        where c.joueur = any (foule)) <> 25
+    or (select count(distinct c.signalement) from public.signalements_comptes c
+        where c.joueur = any (foule)) < 2 then
+    raise exception 'ECHEC : une adresse partagée fait un signalement de plus de 21 comptes, ou en oublie';
+  end if;
+  v := public.lire_triche(g, s, date '2027-03-04');
+  if exists (select 1 from jsonb_array_elements(v -> 'signalements') e
+             where jsonb_array_length(e -> 'comptes') > 21) then
+    raise exception 'ECHEC : le gardien lit un signalement de plus de 21 comptes';
+  end if;
+
+  -- La purge, par lots bornés : les signalements d'une saison commencée avant la date donnée
+  -- s'en vont, `p_limite` à la fois ; ceux des autres saisons restent.
+  if public.purger_signalements('1990-01-01', 100) <> 0 then
+    raise exception 'ECHEC : la purge efface les signalements d''une saison récente';
+  end if;
+  if public.purger_signalements('2001-01-02', 1) <> 1
+    or not exists (select 1 from public.signalements_triche where saison = s) then
+    raise exception 'ECHEC : la purge n''est pas bornée';
+  end if;
+  perform public.purger_signalements('2001-01-02', 10000);
   if exists (select 1 from public.signalements_triche where saison = s) then
     raise exception 'ECHEC : les signalements d''une saison finie depuis longtemps restent';
   end if;
+  begin
+    perform public.purger_signalements('2001-01-02', 0);
+    raise exception 'ECHEC : une purge sans borne passe';
+  exception when raise_exception then
+    if sqlerrm like 'ECHEC%' then raise; end if;
+  end;
 
   -- Pour la section 9 : un signalement d'Alice, qui doit partir avec son compte.
   perform public.signaler(s, 'meme_ip', jsonb_build_array(
     jsonb_build_object('joueur', alice), jsonb_build_object('joueur', t1)));
 end;
-$;
+$$;
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000105","role":"authenticated"}';
-do $
+do $$
 declare
   nom text;
 begin
@@ -2754,7 +2823,7 @@ begin
     end;
   end loop;
   begin
-    perform public.lire_triche('00000000-0000-4000-8000-000000000105', 1, current_date, now());
+    perform public.lire_triche('00000000-0000-4000-8000-000000000105', 1, current_date);
     raise exception 'ECHEC : un joueur lit les signalements sans passer par le serveur';
   exception when insufficient_privilege then null;
   end;
@@ -2768,12 +2837,17 @@ begin
     raise exception 'ECHEC : un joueur écrit un signalement';
   exception when insufficient_privilege then null;
   end;
+  begin
+    perform public.purger_signalements(now(), 1);
+    raise exception 'ECHEC : un joueur purge les signalements';
+  exception when insufficient_privilege then null;
+  end;
 end;
-$;
+$$;
 
 set local role anon;
 set local request.jwt.claims = '{"role":"anon"}';
-do $
+do $$
 begin
   begin
     perform count(*) from public.signalements_triche;
@@ -2781,13 +2855,13 @@ begin
   exception when insufficient_privilege then null;
   end;
 end;
-$;
+$$;
 
 -- Les plans (règle B-12) : compter les pillages d'une paire, retrouver les signalements d'un
 -- compte, passent par un index.
 reset role;
 set local enable_seqscan = off;
-do $
+do $$
 begin
   perform pg_temp.plan_par_index(format(
     'select count(*) from public.attaques a where a.attaquant = %L and a.defenseur = %L '
@@ -2799,7 +2873,7 @@ begin
     '00000000-0000-4000-8000-000000000101'),
     'signalements_comptes', null);
 end;
-$;
+$$;
 set local enable_seqscan = on;
 
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.

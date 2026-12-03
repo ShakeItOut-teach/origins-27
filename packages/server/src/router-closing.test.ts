@@ -3,7 +3,7 @@
 // lot de parties, puis fait un pas de la clôture ; une visite lance l'effacement des saisons
 // finies depuis 30 jours. Une panne de l'un ou de l'autre ne fait jamais échouer la requête.
 import { CROWD_MAX_TAKEN, DAY_MS } from "@o27/core";
-import { BALANCE, SEASON_CLOSING, SEASON_DAYS } from "@o27/data";
+import { BALANCE, CHEAT, SEASON_CLOSING, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { INFO, JSON_HEADERS, NOW, ORDER_ID, setup, START } from "./router-setup";
 
@@ -26,6 +26,37 @@ describe("la clôture de la saison (R-139, tâche A2)", () => {
     await t.post("etat", { info: INFO });
     await t.settle();
     expect(t.db.argsOf("effacer_saisons_finies")).toHaveLength(2);
+  });
+
+  it("avec l'effacement, les signalements de triche trop vieux partent aussi (R-142c)", async () => {
+    const t = setup();
+    await t.post("etat", { info: INFO });
+    await t.settle();
+    expect(t.db.argsOf("purger_signalements")).toEqual([
+      {
+        p_purger_avant: new Date(NOW - (SEASON_DAYS + CHEAT.reportDays) * DAY_MS).toISOString(),
+        p_limite: SEASON_CLOSING.purgeBatch,
+      },
+    ]);
+    const names = t.names();
+    expect(names.indexOf("effacer_saisons_finies")).toBeLessThan(
+      names.indexOf("purger_signalements"),
+    );
+    // Au plus une fois par période, comme l'effacement.
+    await t.post("etat", { info: INFO });
+    await t.settle();
+    expect(t.db.argsOf("purger_signalements")).toHaveLength(1);
+  });
+
+  it("une panne de l'effacement n'empêche pas la purge des signalements ; les deux vont au journal", async () => {
+    const t = setup();
+    const failure = { message: "effacement" };
+    const purge = { message: "purge" };
+    t.db.fail("effacer_saisons_finies", failure);
+    t.db.fail("purger_signalements", purge);
+    expect((await t.post("etat", { info: INFO })).status).toBe(200);
+    await t.settle();
+    expect(t.logs).toEqual([failure, purge]);
   });
 
   it("une panne de l'effacement va au journal ; la visite répond quand même", async () => {

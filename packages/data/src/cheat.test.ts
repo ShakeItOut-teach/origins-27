@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHEAT, CheatSchema, CheatViewSchema } from "./index";
+import { CHEAT, CHEAT_REPORT_ACCOUNTS, CheatSchema, CheatViewSchema } from "./index";
 
 describe("la lutte contre la triche", () => {
   it("la marque de l'IP est gardée 30 jours, comme l'a décidé le propriétaire (ADR 0054)", () => {
@@ -61,6 +61,16 @@ describe("ce que voit le gardien", () => {
     const refuse = { ...vue, signalements: [{ ...vue.signalements[0], comptes: [avecMarque] }] };
     expect(CheatViewSchema.safeParse(refuse).success).toBe(false);
     expect(CheatViewSchema.safeParse({ ...vue, email: "x@y.z" }).success).toBe(false);
+  });
+
+  it("21 comptes au plus par signalement, la borne de la base", () => {
+    expect(CHEAT_REPORT_ACCOUNTS).toBe(21);
+    const plein = (n: number) => ({
+      ...vue,
+      signalements: [{ ...vue.signalements[0], comptes: Array.from({ length: n }, () => compte) }],
+    });
+    expect(CheatViewSchema.safeParse(plein(CHEAT_REPORT_ACCOUNTS)).success).toBe(true);
+    expect(CheatViewSchema.safeParse(plein(CHEAT_REPORT_ACCOUNTS + 1)).success).toBe(false);
   });
 
   it("refuse une sorte ou un rôle inconnus", () => {

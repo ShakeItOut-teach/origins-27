@@ -7,6 +7,7 @@ export { RATE_LIMITS, RateLimitSchema, SERVER_ROUTES } from "./limits";
 export type { RateLimit, ServerRoute } from "./limits";
 export {
   CHEAT,
+  CHEAT_REPORT_ACCOUNTS,
   CheatAccountSchema,
   CheatReportSchema,
   CheatSchema,

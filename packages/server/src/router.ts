@@ -36,7 +36,7 @@ import { createPurge } from "./freeze";
 import type { Purge } from "./freeze";
 import type { CrowdCache, Season } from "./season";
 import { handleStats } from "./stats";
-import { handleCheat } from "./cheat";
+import { handleCheat, reportsPurge } from "./cheat";
 
 export interface GameDeps {
   readonly db: DbClient;
@@ -149,22 +149,26 @@ function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): 
   });
 }
 
-/** L'effacement, après la réponse, s'il est dû : une panne va au journal, le jeu continue. */
+/**
+ * L'effacement, après la réponse, s'il est dû : les saisons finies, puis les signalements de
+ * triche trop vieux (R-142c). Chacun à son tour ; une panne va au journal, le jeu continue.
+ */
 function purgeLater(visit: Visit): void {
   const args = visit.purge.due();
   if (args === null) return;
   const { deps } = visit;
+  const report = (result: { readonly error: unknown }): void => {
+    if (result.error !== null) deps.log(result.error);
+  };
+  const fail = (error: unknown): void => {
+    deps.log(error);
+  };
   deps.waitUntil(
     Promise.resolve()
       .then(() => deps.db.rpc("effacer_saisons_finies", args))
-      .then(
-        (result) => {
-          if (result.error !== null) deps.log(result.error);
-        },
-        (error: unknown) => {
-          deps.log(error);
-        },
-      ),
+      .then(report, fail)
+      .then(() => deps.db.rpc("purger_signalements", reportsPurge(deps.clock())))
+      .then(report, fail),
   );
 }
 

@@ -1196,7 +1196,10 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   pillage est le seul passage »). R-142b, la marque brouillée de l'IP gardée 30 jours, sa purge
   bornée et le texte de la page de confidentialité (`packages/server/src/mark.ts`,
   `marques_adresse`) ; reste la clé `IP_MARK_KEY` à poser, puis le contrôle de l'en-tête
-  fabriqué (partie 13 de la spécification).
+  fabriqué (partie 13 de la spécification). R-142c, la base et le serveur des signalements : la
+  même IP dans un monde, la même IP avec des pillages où un seul profite, lus et écartés par un
+  gardien (`POST …/triche`, `packages/server/src/cheat.ts`, `signalements_triche`), purgés
+  avec l'effacement des saisons finies ; reste l'écran (R-142c2).
 - **Réponses du 03/12/2026 (ADR 0055) :** deux amis où un seul profite, « Oui, toute seule
   (Recommandé) » ; des pillages seuls, « Aucun signalement. C'est le jeu. ni sanction » ; une
   « nourrissière » à la saison suivante, « Effacer la cellule (Recommandé) » ; la partie de test

@@ -29,6 +29,13 @@ export const CHEAT: CheatRules = CheatSchema.parse({
   reportDays: 30,
 });
 
+/**
+ * Au plus 21 comptes dans un signalement : la base en ouvre un autre plutôt que d'en faire
+ * grossir un sans fin (`signaler`), et n'en lit pas plus (`lire_triche`). Une borne technique
+ * (règle B-12), écrite aussi dans la migration des signalements.
+ */
+export const CHEAT_REPORT_ACCOUNTS = 21;
+
 /** Un compte d'un signalement, tel que le voit le gardien (jamais d'e-mail ni de marque). */
 export const CheatAccountSchema = z.strictObject({
   nom: z.string().max(60).nullable(),
@@ -50,7 +57,7 @@ export const CheatReportSchema = z.strictObject({
   sorte: z.enum(["meme_ip", "meme_ip_pillages"]),
   /** Heure du serveur, en millisecondes. */
   creeLe: z.number().int(),
-  comptes: z.array(CheatAccountSchema).max(21),
+  comptes: z.array(CheatAccountSchema).max(CHEAT_REPORT_ACCOUNTS),
 });
 export type CheatReport = z.infer<typeof CheatReportSchema>;
 

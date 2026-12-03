@@ -71,6 +71,7 @@ describe("la file des combats", () => {
         // « Un seul profite » (R-142c) : la fenêtre et le seuil viennent de data.
         p_fenetre_ms: CHEAT.windowDays * DAY_MS,
         p_pillages: CHEAT.minRaids,
+        p_marque_jours: CHEAT.markDays,
       },
     ]);
     t.db.answer("place_de", () => null);

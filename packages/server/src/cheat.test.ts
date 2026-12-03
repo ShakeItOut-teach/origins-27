@@ -1,8 +1,6 @@
 // L'onglet « Triche » (tâche R-142c) : pour un gardien seulement, les signalements à regarder et
 // le bouton « Pas de triche ». Ni adresse ni marque ne sortent ; une réponse illisible de la base
 // est une panne, jamais un écran faussé.
-import { DAY_MS } from "@o27/core";
-import { CHEAT, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { JSON_HEADERS, NOW, setup } from "./router-setup";
 
@@ -24,7 +22,6 @@ const READ = {
   p_joueur: "joueur-1",
   p_saison: 1,
   p_aujourdhui: "2027-01-04",
-  p_purger_avant: new Date(NOW - (SEASON_DAYS + CHEAT.reportDays) * DAY_MS).toISOString(),
 };
 
 function cheat(guardian: boolean, view: unknown = VUE) {
@@ -107,6 +104,16 @@ describe("/triche", () => {
     expect((await u.post("triche", { ecarter: 7 })).status).toBe(500);
     expect(u.names()).not.toContain("lire_triche");
     expect([...t.logs, ...u.logs]).toHaveLength(2);
+  });
+
+  it("une panne en lisant la saison : 500, journalisée, jamais « aucun signalement »", async () => {
+    const t = cheat(true);
+    const failure = { message: "saisons" };
+    t.db.table("saisons", () => ({ data: null, error: failure }));
+    const reply = await t.post("triche");
+    expect(reply).toEqual({ status: 500, headers: JSON_HEADERS, body: { error: "server" } });
+    expect(t.logs).toEqual([failure]);
+    expect(t.names()).not.toContain("lire_triche");
   });
 
   it("sans saison : la liste est lue quand même, pour la saison nulle", async () => {

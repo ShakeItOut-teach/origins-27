@@ -10,7 +10,7 @@
  * de marques de son propre compte pour le jour (contrôle de l'en-tête fabriqué, partie 13).
  */
 import { DAY_MS } from "@o27/core";
-import { CHEAT, CheatViewSchema, SEASON_DAYS } from "@o27/data";
+import { CHEAT, CheatViewSchema, SEASON_CLOSING, SEASON_DAYS } from "@o27/data";
 import { dayOf } from "./community";
 import { isRecord } from "./db";
 import type { DbClient } from "./db";
@@ -37,6 +37,17 @@ function requestOf(body: unknown): { readonly dismiss: number | null } | null {
   return { dismiss: id };
 }
 
+/**
+ * La purge des signalements, lancée avec l'effacement des saisons finies : un signalement part
+ * `reportDays` jours après la fin de sa saison, par lots bornés.
+ */
+export function reportsPurge(now: number): Readonly<Record<string, unknown>> {
+  return {
+    p_purger_avant: new Date(now - (SEASON_DAYS + CHEAT.reportDays) * DAY_MS).toISOString(),
+    p_limite: SEASON_CLOSING.purgeBatch,
+  };
+}
+
 export async function handleCheat(
   deps: CheatDeps,
   playerId: string,
@@ -58,15 +69,18 @@ export async function handleCheat(
     if (data === null) return json(403, { error: "gardien" });
   }
 
-  const row = (await latestSeason(deps.db, "id", deps.clock())).data;
-  const season = isRecord(row) ? row.id : null;
   const now = deps.clock();
+  // Une panne de la base n'est jamais « aucun signalement » (règle C-05).
+  const found = await latestSeason(deps.db, "id", now);
+  if (found.error !== null) {
+    deps.log(found.error);
+    return serverError();
+  }
+  const season = isRecord(found.data) ? found.data.id : null;
   const { data, error } = await deps.db.rpc("lire_triche", {
     p_joueur: playerId,
     p_saison: season,
     p_aujourdhui: dayOf(now),
-    // Un signalement part `reportDays` jours après la fin de sa saison.
-    p_purger_avant: new Date(now - (SEASON_DAYS + CHEAT.reportDays) * DAY_MS).toISOString(),
   });
   if (error !== null) {
     deps.log(error);

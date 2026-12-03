@@ -45,5 +45,7 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   regarder (`lire_triche`) et « Pas de triche » (`ecarter_signalement`). La base les écrit seule :
   la même IP quand une marque est nouvelle (`noter_marque`), la même IP avec des pillages où un
   seul profite quand un combat est réglé (`regler_attaque`, fenêtre et seuil pris dans `CHEAT`).
+  Les vieux signalements partent avec l'effacement des saisons finies (`purger_signalements`,
+  lancé par `router.ts` après une visite).
 - `service.ts`, `war.ts`, `politics.ts`, `community.ts`, `chat.ts` : la logique, derrière des
   interfaces. `memory.ts` et `fake-db.ts` sont des bases pour les tests.

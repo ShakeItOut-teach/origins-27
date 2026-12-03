@@ -90,6 +90,7 @@ function setup(markKey?: string, signer: Signer = SIGNER) {
   db.answer("enregistrer", () => version++ === 0);
   // Une visite lance aussi l'effacement des saisons finies (R-139, tâche A2).
   db.answer("effacer_saisons_finies", () => 0);
+  db.answer("purger_signalements", () => 0);
   for (const name of ["noter_visite", "montrer_vitrine", "noter_marque"]) {
     db.answer(name, () => null);
   }

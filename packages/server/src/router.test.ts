@@ -95,6 +95,7 @@ describe("/etat", () => {
       "montrer_vitrine",
       "noter_visite",
       "effacer_saisons_finies",
+      "purger_signalements",
     ]);
     expect(t.db.argsOf("attaques_dues")).toEqual([
       { p_saison: 1, p_maintenant: NOW, p_joueur: "joueur-1", p_limite: 3 },
@@ -387,6 +388,7 @@ describe("/ordre", () => {
         p_detail: null,
         p_fenetre_ms: CHEAT.windowDays * DAY_MS,
         p_pillages: CHEAT.minRaids,
+        p_marque_jours: CHEAT.markDays,
       },
     ]);
   });

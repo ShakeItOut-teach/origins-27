@@ -200,6 +200,7 @@ function warOf(db: DbClient, season: number, player: string): WarRepository {
         // « Un seul profite » (R-142c) : la base le regarde dans la même écriture que le combat.
         p_fenetre_ms: CHEAT.windowDays * DAY_MS,
         p_pillages: CHEAT.minRaids,
+        p_marque_jours: CHEAT.markDays,
       });
       return done === true;
     },
