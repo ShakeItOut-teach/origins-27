@@ -26,5 +26,9 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   (`prendre_jeton`) avant tout autre travail, avec les chiffres de `data` (`RATE_LIMITS`). La
   table des chemins du routeur a les mêmes clés que `SERVER_ROUTES` : un chemin sans limite ne
   se compile pas, et `limits.test.ts` les essaie tous.
+- `mark.ts` : la marque brouillée de l'adresse IP d'une visite `/etat` (R-142b, ADR 0054),
+  une empreinte HMAC-SHA-256 faite avec la clé secrète `IP_MARK_KEY` (réglages des fonctions de
+  Supabase ; sans elle, aucune marque). Le calcul (`crypto.subtle`) est branché par la fonction.
+  L'adresse n'est jamais gardée ni journalisée ; la marque va dans `marques_adresse` (30 jours).
 - `service.ts`, `war.ts`, `politics.ts`, `community.ts`, `chat.ts` : la logique, derrière des
   interfaces. `memory.ts` et `fake-db.ts` sont des bases pour les tests.

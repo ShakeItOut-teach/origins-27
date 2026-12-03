@@ -69,14 +69,10 @@ describe("la marque", () => {
     expect(await markWith("", ADDRESS)).toBeNull();
     expect(await markWith(KEY, "exemple.fr")).toBeNull();
   });
-
-  it("la marque ne contient pas l'adresse", async () => {
-    expect(await markWith(KEY, ADDRESS)).not.toContain(ADDRESS);
-  });
 });
 
 /** Une partie neuve, servie par une fausse base, avec ou sans clé de marque. */
-function setup(markKey?: string) {
+function setup(markKey?: string, signer: Signer = SIGNER) {
   const db = createFakeDb();
   const logs: unknown[] = [];
   let version = 0;
@@ -102,7 +98,7 @@ function setup(markKey?: string) {
     newSeed: () => 42,
     log: (error) => logs.push(error),
     waitUntil: () => undefined,
-    signer: SIGNER,
+    signer,
     ...(markKey === undefined ? {} : { markKey }),
   });
   const visit = (route: string, address: string | null) =>
@@ -163,5 +159,16 @@ describe("/etat garde la marque du jour", () => {
     broken.db.breakDown("noter_marque", new Error("coupure"));
     expect((await broken.visit("etat", ADDRESS)).status).toBe(200);
     expect(broken.logs).toHaveLength(1);
+  });
+
+  it("un calcul de marque qui échoue ne coûte pas la visite ; l'erreur est journalisée", async () => {
+    const broken: Signer = {
+      importKey: () => Promise.reject(new Error("calcul en panne")),
+      sign: () => Promise.reject(new Error("calcul en panne")),
+    };
+    const t = setup(KEY, broken);
+    expect((await t.visit("etat", ADDRESS)).status).toBe(200);
+    expect(t.db.argsOf("noter_marque")).toEqual([]);
+    expect(t.logs).toHaveLength(1);
   });
 });

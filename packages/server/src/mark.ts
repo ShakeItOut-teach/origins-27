@@ -26,10 +26,11 @@ const ADDRESS = /^[0-9a-fA-F:.]{2,45}$/;
 const KEY = /^[\x21-\x7e]{16,256}$/;
 
 /**
- * L'adresse posée par le relais de la plateforme (`cf-connecting-ip`), qui remplace ce que le
- * client aurait envoyé ; `null` si elle manque ou n'est pas une adresse. Jamais
- * `x-forwarded-for`, dont le premier élément peut être écrit par le client (spécification R-142,
- * partie 5.1).
+ * L'adresse lue dans `cf-connecting-ip` ; `null` si elle manque ou n'est pas une adresse.
+ * Jamais `x-forwarded-for`, dont le premier élément peut être écrit par le client
+ * (spécification R-142, partie 5.1). Que le relais de la plateforme remplace toujours un
+ * `cf-connecting-ip` envoyé par le client reste à vérifier en ligne (partie 13) : tant que ce
+ * n'est pas prouvé, la même IP ne fait partir aucune sanction automatique.
  */
 export function addressFrom(header: string | null): string | null {
   if (header === null) return null;

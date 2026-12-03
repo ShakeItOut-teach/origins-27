@@ -142,12 +142,20 @@ function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): 
   });
 }
 
-/** La marque de l'adresse de la visite ; `null` sans adresse valable ou sans clé. */
+/**
+ * La marque de l'adresse de la visite ; `null` sans adresse valable, sans clé, ou si le calcul
+ * échoue (journalisé) : une marque manquée ne coûte jamais la visite.
+ */
 async function visitMark(visit: Visit): Promise<string | null> {
   const address = addressFrom(visit.request.address ?? null);
   const { markKey, signer } = visit.deps;
   if (address === null || markKey === undefined || signer === undefined) return null;
-  return markOf(signer, markKey, address);
+  try {
+    return await markOf(signer, markKey, address);
+  } catch (error) {
+    visit.deps.log(error);
+    return null;
+  }
 }
 
 /** Chaque chemin du jeu, et ce qu'il fait. Ses clés sont celles des limites de débit. */

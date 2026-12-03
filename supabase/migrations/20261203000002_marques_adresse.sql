@@ -20,8 +20,14 @@ create index marques_adresse_par_jour on public.marques_adresse (jour);
 alter table public.marques_adresse enable row level security;
 revoke all on public.marques_adresse from public, anon, authenticated;
 
--- Garde la marque d'une visite, une fois par joueur, par jour et par marque, puis efface ce qui
--- a `p_garder_jours` jours ou plus. La durée vient de data (`CHEAT.markDays`), bornée ici aussi.
+-- Garde la marque d'une visite, une fois par joueur, par jour et par marque, puis efface au
+-- plus 100 lignes qui ont `p_garder_jours` jours ou plus, les plus vieilles d'abord. Le coût
+-- d'un appel reste fixe, quel que soit le nombre de joueurs (règles B-12, B-14) : à minuit, la
+-- première visite n'efface pas d'un coup les marques de toute une journée. Chaque visite
+-- ajoute au plus une ligne et en retire jusqu'à 100 : les marques expirées partent bien plus
+-- vite qu'elles n'arrivent. Deux visites en même temps ne s'attendent pas (`skip locked`).
+-- La durée vient de data (`CHEAT.markDays`), bornée ici aussi : c'est une promesse de la page
+-- de confidentialité.
 create function public.noter_marque (
   p_joueur uuid,
   p_jour date,
@@ -40,7 +46,15 @@ begin
   insert into public.marques_adresse (joueur, jour, marque)
   values (p_joueur, p_jour, p_marque)
   on conflict do nothing;
-  delete from public.marques_adresse m where m.jour <= p_jour - p_garder_jours;
+  delete from public.marques_adresse m
+  where (m.joueur, m.jour, m.marque) in (
+    select v.joueur, v.jour, v.marque
+    from public.marques_adresse v
+    where v.jour <= p_jour - p_garder_jours
+    order by v.jour
+    limit 100
+    for update skip locked
+  );
 end;
 $$;
 

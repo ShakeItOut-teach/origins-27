@@ -2,7 +2,7 @@
 
 Date : 2026-12-03 · État : **proposition ; le propriétaire a répondu le 03/12/2026 aux
 questions qu'elle posait (ADR 0054). Ces ADR l'emportent sur ce document pour ce qu'ils
-décident. Rien n'est construit.** Tâche R-142 du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
+décident. Construit : R-142b, la marque de l'IP (partie 13).** Tâche R-142 du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
 
 Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité. Tout le reste
 est marqué : un **fait** se vérifie dans le dépôt ; une **lecture** est notre façon de
@@ -322,7 +322,8 @@ Proposition (migrations nouvelles, à leur date ; règles `B-09` à `B-13`). Cha
 RLS, aucun droit pour les joueurs, et part avec le compte s'il est supprimé (`on delete
 cascade`, règle `C-09`).
 
-- `marques_adresse` : le joueur, le jour, la marque. Purge : 30 jours.
+- `marques_adresse` : le joueur, le jour, la marque. Purge : 30 jours, au plus 100 lignes à
+  chaque visite, les plus vieilles d'abord, pour un coût fixe (règles `B-12`, `B-14`).
 - `signalements_triche` : la saison, les comptes, les faits, l'état (à regarder, écarté,
   jugé), les dates. Purge : 30 jours après la fin de sa saison, quel que soit son état.
 - `sanctions` : la saison, le compte, la sorte (avertissement, bannissement, effacement,
@@ -363,13 +364,17 @@ Chaque tâche est une branche, avec son test d'abord, la relecture du gardien et
 vérification en ligne.
 
 1. **R-142a — Aucun échange entre joueurs** : les tests de la partie 9. N'attend rien.
-2. **R-142b — La marque de l'IP** : d'abord, vérifier en ligne quel en-tête les relais de
-   Supabase réécrivent toujours ; puis l'en-tête passé par la fonction, la clé `IP_MARK_KEY`
-   (posée une fois par le propriétaire dans les réglages des fonctions de Supabase), la marque
-   dans `packages/server`, `marques_adresse` et sa purge, les textes de la page de
-   confidentialité. Contrôle à construire : un test, puis une vérification en ligne, qu'une
-   requête portant un `x-forwarded-for` ou un `cf-connecting-ip` fabriqué par le client donne
-   la même marque que sans lui. Tant qu'il manque, la même IP ne fait qu'un signalement.
+2. **R-142b — La marque de l'IP** : construite. La fonction passe l'en-tête
+   `cf-connecting-ip` (jamais `x-forwarded-for`) ; la clé `IP_MARK_KEY` est lue dans
+   l'environnement, et sans elle aucune marque n'est faite ; la marque est dans
+   `packages/server/src/mark.ts` (tests : `mark.test.ts`) ; `marques_adresse` et sa purge
+   bornée (tests : `supabase/tests/acces.sql`, section 8 quater) ; le texte de la page de
+   confidentialité (test : `packages/client/src/ui/LegalPanel.test.ts`).
+   **Reste à faire** : le propriétaire pose la clé `IP_MARK_KEY` une fois, dans les réglages
+   des fonctions de Supabase ; puis le contrôle, en ligne seulement, car seule la vraie
+   plateforme le montre : une visite qui porte un `cf-connecting-ip` fabriqué par le client
+   doit donner la même marque qu'une visite sans lui. Tant que ce contrôle n'est pas fait, la
+   même IP ne fait qu'un signalement.
 3. **R-142c — Les signalements** : `BALANCE.cheat`, `signalements_triche`, la détection au
    règlement d'une attaque et à la première visite du jour, l'onglet « Triche » et ses boutons
    « Pas de triche » et « Triche ».

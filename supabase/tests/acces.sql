@@ -1546,7 +1546,7 @@ set local enable_seqscan = on;
 -- 8 quater. La marque brouillée de l'adresse (R-142b, ADR 0054) : écrite par le serveur seulement,
 -- une ligne par joueur, par jour et par marque, effacée au bout de la durée donnée (30 jours).
 reset role;
-do $
+do $$
 declare
   alice constant uuid := '00000000-0000-4000-8000-00000000000a';
   bob constant uuid := '00000000-0000-4000-8000-00000000000b';
@@ -1589,11 +1589,11 @@ begin
   -- Pour la section 9 : une marque d'Alice, qui doit partir avec son compte.
   perform public.noter_marque(alice, date '2027-03-03', m1, 30);
 end;
-$;
+$$;
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
-do $
+do $$
 begin
   begin
     perform count(*) from public.marques_adresse;
@@ -1607,11 +1607,11 @@ begin
   exception when insufficient_privilege then null;
   end;
 end;
-$;
+$$;
 
 set local role anon;
 set local request.jwt.claims = '{"role":"anon"}';
-do $
+do $$
 begin
   begin
     perform count(*) from public.marques_adresse;
@@ -1619,16 +1619,47 @@ begin
   exception when insufficient_privilege then null;
   end;
 end;
-$;
+$$;
 
 set local role service_role;
 set local request.jwt.claims = '{"role":"service_role"}';
-do $
+do $$
 begin
   perform public.noter_marque(
     '00000000-0000-4000-8000-00000000000b', date '2027-03-03', repeat('d', 64), 30);
 end;
-$;
+$$;
+
+-- La purge est bornée (règles B-12, B-14) : un appel efface au plus 100 marques expirées, les
+-- plus vieilles d'abord ; les appels suivants continuent.
+reset role;
+insert into public.marques_adresse (joueur, jour, marque)
+select '00000000-0000-4000-8000-00000000000b', date '2027-01-01' + (i % 20), md5(i::text) || md5((-i)::text)
+from generate_series(1, 250) as i;
+do $$
+declare
+  bob constant uuid := '00000000-0000-4000-8000-00000000000b';
+  restent bigint;
+begin
+  perform public.noter_marque(bob, date '2027-03-03', repeat('e', 64), 30);
+  restent := (select count(*) from public.marques_adresse where jour <= date '2027-02-01');
+  if restent <> 150 then
+    raise exception 'ECHEC : un appel devait effacer 100 marques expirées, il en reste %', restent;
+  end if;
+  -- Les 7 premiers jours tiennent 90 marques, le 8e en tient 13 : il ne reste rien avant le 8.
+  if exists (select 1 from public.marques_adresse where jour < date '2027-01-08') then
+    raise exception 'ECHEC : la purge n''efface pas les plus vieilles marques d''abord';
+  end if;
+  perform public.noter_marque(bob, date '2027-03-03', repeat('e', 64), 30);
+  perform public.noter_marque(bob, date '2027-03-03', repeat('e', 64), 30);
+  if exists (select 1 from public.marques_adresse where jour <= date '2027-02-01') then
+    raise exception 'ECHEC : les appels suivants ne finissent pas la purge';
+  end if;
+  if not exists (select 1 from public.marques_adresse where joueur = bob and jour = date '2027-03-03') then
+    raise exception 'ECHEC : la purge efface une marque du jour';
+  end if;
+end;
+$$;
 
 -- Les plans (règle B-12) : retrouver une marque, et purger par jour, passent par leur index.
 reset role;
@@ -1638,17 +1669,19 @@ from generate_series(1, 3000) as i
 on conflict do nothing;
 analyze public.marques_adresse;
 set local enable_seqscan = off;
-do $
+do $$
 begin
   perform pg_temp.plan_par_index(format(
     'select m.joueur from public.marques_adresse m where m.marque = %L and m.jour > date %L',
     repeat('a', 64), '2027-02-01'),
     'marques_adresse', 'marques_adresse_par_marque');
+  -- La purge de noter_marque : les plus vieilles d'abord, 100 au plus.
   perform pg_temp.plan_par_index(
-    'select 1 from public.marques_adresse m where m.jour <= date ''2027-02-01''',
-    'marques_adresse', null);
+    'select v.joueur from public.marques_adresse v where v.jour <= date ''2027-02-01'' '
+    'order by v.jour limit 100',
+    'marques_adresse', 'marques_adresse_par_jour');
 end;
-$;
+$$;
 set local enable_seqscan = on;
 delete from public.marques_adresse where joueur = '00000000-0000-4000-8000-00000000000b';
 
