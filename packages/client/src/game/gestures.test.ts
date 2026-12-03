@@ -97,4 +97,21 @@ describe("le compte des gestes sur l'appareil (règle F-19)", () => {
     noteGesture("goTo");
     expect(pendingGestures(storage)).toEqual({ goTo: 1 });
   });
+
+  it("plusieurs gestes d'un coup : une seule écriture ; aucun : rien", () => {
+    const storage = memory();
+    let writes = 0;
+    const counted = {
+      getItem: storage.getItem,
+      setItem: (key: string, value: string) => {
+        writes += 1;
+        storage.setItem(key, value);
+      },
+    };
+    countGesturesOn(counted);
+    noteGesture("stockNewSeen", 3);
+    noteGesture("stockNewSeen", 0);
+    expect(pendingGestures(storage)).toEqual({ stockNewSeen: 3 });
+    expect(writes).toBe(1);
+  });
 });

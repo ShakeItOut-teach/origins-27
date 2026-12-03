@@ -1,6 +1,6 @@
 /** Ce que le joueur a le droit de voir, d'après la table de déblocage. */
 import { UNLOCKS } from "@o27/data";
-import type { UiElementId } from "@o27/data";
+import type { OrderType, UiElementId } from "@o27/data";
 
 const ELEMENT_TIER = new Map<UiElementId, number>(
   UNLOCKS.flatMap((unlock) => unlock.ui.map((element) => [element, unlock.tier] as const)),
@@ -9,6 +9,15 @@ const ELEMENT_TIER = new Map<UiElementId, number>(
 /** Vrai si l'élément existe pour un joueur de ce palier. Sinon il ne doit pas être affiché du tout. */
 export function isVisible(element: UiElementId, tier: number): boolean {
   return (ELEMENT_TIER.get(element) ?? Number.POSITIVE_INFINITY) <= tier;
+}
+
+const ORDER_TIER = new Map<OrderType, number>(
+  UNLOCKS.flatMap((unlock) => unlock.orders.map((order) => [order, unlock.tier] as const)),
+);
+
+/** Vrai si l'ordre est permis à ce palier : avant, ce qu'il sert n'existe pas à l'écran. */
+export function isOrderOpen(order: OrderType, tier: number): boolean {
+  return (ORDER_TIER.get(order) ?? Number.POSITIVE_INFINITY) <= tier;
 }
 
 /** Tous les éléments visibles à un palier donné. */

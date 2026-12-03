@@ -14,7 +14,13 @@ export { GUIDE_SKIPPED, GUIDE_STEPS, GUIDE_STEP_TIERS, GUIDE_TARGETS } from "./g
 export type { GuideStep, GuideTarget } from "./guide";
 export { fr } from "./i18n/fr";
 export type { TextKey } from "./i18n/fr";
-export { ZONE_NAME_KEYS, zoneNameKey } from "./i18n/keys";
+export {
+  CHEST_KIND_KEYS,
+  LEAGUE_NAME_KEYS,
+  leagueNameKey,
+  ZONE_NAME_KEYS,
+  zoneNameKey,
+} from "./i18n/keys";
 export { en } from "./i18n/en";
 export { LEXICON, enScience, frScience } from "./i18n/science";
 export { enLink, frLink } from "./i18n/link";

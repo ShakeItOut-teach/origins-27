@@ -1,16 +1,18 @@
-import type { PlayerState, RewardChest } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { noteGesture } from "../game/gestures";
 import {
   NOTHING_SEEN,
+  chestName,
   freshInStock,
   readSeen,
   saveSeen,
   settleSeen,
   stockItems,
+  stockLabel,
 } from "../game/stock";
 import type { StockFresh, StockItems, StockSeen } from "../game/stock";
 import { formatAway, translate } from "../game/text";
@@ -54,6 +56,15 @@ function useArrivals(count: number, button: RefObject<HTMLButtonElement | null>)
   const [flights, setFlights] = useState<Flight[]>([]);
   const before = useRef(count);
   const serial = useRef(0);
+  const timers = useRef(new Set<number>());
+  // Le stock qui disparaît pendant un vol n'est plus touché par sa minuterie.
+  useEffect(() => {
+    const pending = timers.current;
+    return () => {
+      for (const timer of pending) window.clearTimeout(timer);
+      pending.clear();
+    };
+  }, []);
   useEffect(() => {
     const was = before.current;
     before.current = count;
@@ -75,9 +86,11 @@ function useArrivals(count: number, button: RefObject<HTMLButtonElement | null>)
       dy: box.y + box.height / 2 - y,
     };
     setFlights((list) => [...list, flight]);
-    window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
+      timers.current.delete(timer);
       setFlights((list) => list.filter((one) => one !== flight));
     }, FLIGHT_MS);
+    timers.current.add(timer);
   }, [count, button]);
   return flights;
 }
@@ -121,15 +134,11 @@ export function Stock({ state, lang, onOpenChest, onOrder }: Props) {
   const look = (): void => {
     setOpen(fresh);
     noteGesture("stockOpen");
-    for (let index = 0; index < fresh.count; index++) noteGesture("stockNewSeen");
+    noteGesture("stockNewSeen", fresh.count);
     remember({ chests: items.chests, boosts: items.boosts });
   };
-  const label =
-    fresh.count === 0
-      ? t("stock.title")
-      : fresh.count === 1
-        ? t("stock.newOne")
-        : t("stock.newMany").replace("{n}", String(fresh.count));
+  const total = items.chests.length + items.boosts;
+  const label = stockLabel(total, fresh.count, t);
 
   return (
     <>
@@ -143,7 +152,7 @@ export function Stock({ state, lang, onOpenChest, onOrder }: Props) {
           onClick={look}
         >
           {t("stock.title")}
-          <span className="badge">{items.chests.length + items.boosts}</span>
+          <span className="badge">{total}</span>
           {fresh.count > 0 && <span className="stock-dot" aria-hidden="true" />}
         </button>
       )}
@@ -185,12 +194,6 @@ export function Stock({ state, lang, onOpenChest, onOrder }: Props) {
   );
 }
 
-function chestName(chest: RewardChest, t: (key: TextKey) => string): string {
-  const league =
-    chest.kind === "league" ? ` · ${t(`league.${String(chest.level)}.name` as TextKey)}` : "";
-  return `${t(`chest.kind.${chest.kind}`)}${league}`;
-}
-
 function StockSheet(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
@@ -203,7 +206,7 @@ function StockSheet(props: {
   const { state, lang, items, fresh, onOrder } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const dot = <span className="stock-dot" role="img" aria-label={t("stock.new")} />;
-  const idle = state.construction === null && state.research === null;
+  const why = useId();
   return (
     <SheetFrame
       title={t("stock.title")}
@@ -245,33 +248,58 @@ function StockSheet(props: {
             {fresh.boosts > 0 && dot}
           </h3>
           <p>{t("boost.text").replace("{t}", formatAway(BALANCE.boost.minutes * 60_000, lang))}</p>
-          {state.construction !== null && (
-            <button
-              type="button"
-              className="button button-small"
-              data-testid="stock-boost-construction"
-              onClick={() => {
-                onOrder({ type: "useBoost", target: "construction" });
-              }}
-            >
-              {t("action.boostConstruction")}
-            </button>
-          )}
-          {state.research !== null && (
-            <button
-              type="button"
-              className="button button-small"
-              data-testid="stock-boost-research"
-              onClick={() => {
-                onOrder({ type: "useBoost", target: "research" });
-              }}
-            >
-              {t("action.boostResearch")}
-            </button>
-          )}
-          {idle && <p className="sheet-note">{t("stock.boostsIdle")}</p>}
+          <BoostButton
+            testId="stock-boost-construction"
+            label={t("action.boostConstruction")}
+            idle={state.construction === null ? t("stock.constructionIdle") : null}
+            noteId={`${why}-construction`}
+            onUse={() => {
+              onOrder({ type: "useBoost", target: "construction" });
+            }}
+          />
+          <BoostButton
+            testId="stock-boost-research"
+            label={t("action.boostResearch")}
+            idle={state.research === null ? t("stock.researchIdle") : null}
+            noteId={`${why}-research`}
+            onUse={() => {
+              onOrder({ type: "useBoost", target: "research" });
+            }}
+          />
         </section>
       )}
     </SheetFrame>
+  );
+}
+
+/**
+ * Un bouton d'accélérateur. Sans chantier ou sans évolution en cours, il est éteint et dit à
+ * côté ce qui manque et où le trouver (règle F-03).
+ */
+function BoostButton(props: {
+  readonly testId: string;
+  readonly label: string;
+  readonly idle: string | null;
+  readonly noteId: string;
+  readonly onUse: () => void;
+}) {
+  return (
+    <div className="stock-boost">
+      <button
+        type="button"
+        className="button button-small"
+        data-testid={props.testId}
+        disabled={props.idle !== null}
+        aria-describedby={props.idle === null ? undefined : props.noteId}
+        onClick={props.onUse}
+      >
+        {props.label}
+      </button>
+      {props.idle !== null && (
+        <p className="sheet-note" id={props.noteId}>
+          {props.idle}
+        </p>
+      )}
+    </div>
   );
 }

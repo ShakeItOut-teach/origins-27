@@ -27,6 +27,10 @@ import {
   UNLOCKS,
   ZONE_NAME_KEYS,
   zoneNameKey,
+  CHEST_KIND_KEYS,
+  LEAGUE_NAME_KEYS,
+  leagueNameKey,
+  REWARD_CHEST_KINDS,
 } from "./index";
 
 describe("table de déblocage", () => {
@@ -265,6 +269,18 @@ describe("textes", () => {
     });
     expect(zoneNameKey(-3)).toBe("zone.0.name");
     expect(zoneNameKey(99)).toBe("zone.4.name");
+  });
+
+  it("chaque ligue a sa clé de nom, et chaque sorte de coffre la sienne", () => {
+    expect(LEAGUE_NAME_KEYS).toHaveLength(BALANCE.leagues.length);
+    BALANCE.leagues.forEach((_, league) => {
+      expect(leagueNameKey(league)).toBe(`league.${String(league)}.name`);
+    });
+    expect(leagueNameKey(-1)).toBe("league.0.name");
+    expect(leagueNameKey(42)).toBe("league.5.name");
+    for (const kind of REWARD_CHEST_KINDS) {
+      expect(CHEST_KIND_KEYS[kind]).toBe(`chest.kind.${kind}`);
+    }
   });
 
   it("chaque palier livré après le premier a sa mise en scène", () => {

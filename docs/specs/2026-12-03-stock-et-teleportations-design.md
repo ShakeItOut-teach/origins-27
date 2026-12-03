@@ -157,9 +157,11 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
 - **« Remonter »** (`migrate` dans `apply.ts`) : payant, définitif, refusé si des cellules sont
   dehors (`busy`) ou si la zone n'est pas ouverte. La cellule arrive à sa case de la nouvelle
   zone.
-- **Les coffres** attendent dans `state.chests` et s'ouvrent depuis le bouton « Coffres à ouvrir »
-  (`label.chests`, `App.tsx`, `ChestOverlay.tsx`, `SporeChest.tsx`). **Les accélérateurs** sont un simple
-  nombre (`state.boosts`), montré sous un chantier ou une évolution en cours.
+- **Les coffres** attendent dans `state.chests`. Depuis la tâche 2 (03/12/2026), ils s'ouvrent
+  depuis le stock (`ui/Stock.tsx`), qui a pris la place du bouton « Coffres à ouvrir » ; le coffre
+  s'ouvre toujours avec `ChestOverlay.tsx` et `SporeChest.tsx`. **Les accélérateurs** sont un
+  simple nombre (`state.boosts`), montré sous un chantier ou une évolution en cours, et dans le
+  stock.
 - **L'effet de vol** existe pour les ressources : des grains partent de l'endroit touché et
   volent jusqu'au compteur (`GainFlights.tsx`, charte section 8).
 - **Être attaqué** : l'attaque d'un rival simulé est annoncée quelques minutes avant
@@ -211,12 +213,12 @@ table côté moteur, serveur et écran (`B-23`, `F-03`).
 - **Les accélérateurs** montrent leur nombre. Le bouton _S'en servir_ mène au chantier ou à
   l'évolution en cours ; sans rien en cours, il est éteint et dit _Lancez un chantier ou une
   évolution_.
-  Construit le 03/12/2026, autrement sur un point (**proposition, pas de lui**) : les boutons
-  agissent tout de suite, _Accélérer le chantier_ et _Accélérer l'évolution_, chacun montré
-  seulement si un chantier ou une évolution est en cours ; sans rien en cours, aucun bouton,
-  seulement la phrase _Lancez un chantier ou une évolution pour vous en servir_ (règle n° 1 :
-  pas de bouton éteint quand rien ne peut le rallumer depuis cette fiche). Les boutons
-  d'accélérateur du chantier et de l'évolution restent aussi où ils étaient.
+  Construit le 03/12/2026 avec deux boutons au lieu d'un (**proposition, pas de lui**) :
+  _Accélérer le chantier_ et _Accélérer l'évolution_ agissent tout de suite. Sans chantier ou
+  sans évolution en cours, le bouton est éteint et dit à côté ce qui manque et où le trouver
+  (_lancez-en un en touchant un organite de la cellule_, _lancez-en une dans Recherche_ ;
+  règle F-03). Les boutons d'accélérateur du chantier et de l'évolution restent aussi où ils
+  étaient.
 - Les objets qui viendront plus tard prendront une rangée de plus, sans changer la fiche.
 
 ## 5. Le point rouge et l'effet

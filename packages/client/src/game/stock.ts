@@ -4,8 +4,10 @@
  * quand le joueur l'a vu dans la fiche (ADR 0042, section 10). Ce qui a été vu est gardé sur
  * l'appareil : sur un autre appareil, les points reviennent une fois.
  */
-import { orderTier } from "@o27/core";
 import type { PlayerState, RewardChest } from "@o27/core";
+import { CHEST_KIND_KEYS, leagueNameKey } from "@o27/data";
+import type { TextKey } from "@o27/data";
+import { isOrderOpen } from "./unlock";
 
 /** Où l'appareil garde ce qui a été vu dans le stock. */
 export const STOCK_SEEN_KEY = "o27.stockSeen.v1";
@@ -43,8 +45,29 @@ export function chestIds(chests: readonly RewardChest[]): string[] {
 export function stockItems(state: Pick<PlayerState, "tier" | "chests" | "boosts">): StockItems {
   return {
     chests: chestIds(state.chests),
-    boosts: state.tier >= orderTier("useBoost") ? state.boosts : 0,
+    boosts: isOrderOpen("useBoost", state.tier) ? state.boosts : 0,
   };
+}
+
+/** Le nom d'un coffre ; celui d'une ligue dit laquelle. */
+export function chestName(chest: RewardChest, t: (key: TextKey) => string): string {
+  if (chest.kind !== "league") return t(CHEST_KIND_KEYS[chest.kind]);
+  return t("chest.leagueName").replace("{league}", t(leagueNameKey(chest.level)));
+}
+
+/** Ce que dit le bouton à un lecteur d'écran : combien d'objets, et combien de nouveaux. */
+export function stockLabel(total: number, fresh: number, t: (key: TextKey) => string): string {
+  const key: TextKey =
+    total === 1
+      ? fresh === 0
+        ? "stock.label.one"
+        : "stock.label.oneNew"
+      : fresh === 0
+        ? "stock.label.many"
+        : fresh === 1
+          ? "stock.label.manyOneNew"
+          : "stock.label.manyNew";
+  return t(key).replace("{total}", String(total)).replace("{n}", String(fresh));
 }
 
 /** Ce qui est nouveau dans le stock : ce qui n'a pas encore été vu. */

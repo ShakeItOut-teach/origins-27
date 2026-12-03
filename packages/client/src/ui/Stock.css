@@ -19,10 +19,11 @@
   vertical-align: middle;
 }
 
+/* Dans le coin du bouton, à l'intérieur : un bandeau qui défile ne le coupe pas. */
 .stock-open .stock-dot {
   position: absolute;
-  top: -4px;
-  right: -4px;
+  top: 4px;
+  right: 4px;
   margin: 0;
 }
 
@@ -43,7 +44,7 @@
   margin: -6px 0 0 -7px;
   border: 1.5px solid var(--ink);
   border-radius: 2px;
-  background: var(--iodine);
+  background: var(--gamboge);
   animation-duration: 820ms;
 }
 
@@ -61,6 +62,12 @@
 
 .stock-row p {
   margin: 0;
+}
+
+.stock-boost {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
 }
 
 .stock-list {

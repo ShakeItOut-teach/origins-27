@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { isVisible, visibleElements } from "./unlock";
+import { isOrderOpen, isVisible, visibleElements } from "./unlock";
+
+describe("les ordres permis à chaque palier", () => {
+  it("un ordre est permis à partir de son palier, pas avant", () => {
+    expect(isOrderOpen("harvest", 0)).toBe(true);
+    expect(isOrderOpen("useBoost", 6)).toBe(false);
+    expect(isOrderOpen("useBoost", 7)).toBe(true);
+    expect(isOrderOpen("useBoost", 12)).toBe(true);
+  });
+});
 
 describe("ce que l'écran montre à chaque palier", () => {
   it("palier 0 : la cellule et le sucre, rien d'autre", () => {

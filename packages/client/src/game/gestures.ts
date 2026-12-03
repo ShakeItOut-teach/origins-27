@@ -39,10 +39,10 @@ function save(storage: Shelf, gestures: Gestures): boolean {
   }
 }
 
-/** Un geste de plus, sans dépasser le plafond ; `false` s'il n'a pas pu être gardé. */
-export function addGesture(storage: Shelf, gesture: Gesture): boolean {
+/** `count` gestes de plus, sans dépasser le plafond ; `false` s'ils n'ont pas pu être gardés. */
+export function addGesture(storage: Shelf, gesture: Gesture, count = 1): boolean {
   const gestures = pendingGestures(storage);
-  gestures[gesture] = Math.min(GESTURE_MAX, (gestures[gesture] ?? 0) + 1);
+  gestures[gesture] = Math.min(GESTURE_MAX, (gestures[gesture] ?? 0) + count);
   return save(storage, gestures);
 }
 
@@ -71,6 +71,7 @@ export function countGesturesOn(storage: Shelf | null): void {
  * Note un geste du joueur, si le jeu en compte sur cet appareil. Si l'appareil refuse d'écrire,
  * le compte s'arrête pour cette ouverture du jeu : rien n'est perdu pour le joueur.
  */
-export function noteGesture(gesture: Gesture): void {
-  if (counting !== null && !addGesture(counting, gesture)) counting = null;
+export function noteGesture(gesture: Gesture, count = 1): void {
+  if (count < 1) return;
+  if (counting !== null && !addGesture(counting, gesture, count)) counting = null;
 }
