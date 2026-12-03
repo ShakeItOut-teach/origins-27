@@ -267,7 +267,8 @@ Un compte qui n'est pas gardien reçoit `403`, comme pour les statistiques.
   **« Triche »**, qui ouvre un choix par compte : « Tricheur », « Nourrissière » ou « Pas
   concerné ». Une confirmation résume ce qui va arriver à chacun (règle `F-13`).
 - Sur un bannissement : **« Annuler le bannissement »**, avec deux choix : « Rendre ses
-  troupes » ou « Ne pas les rendre » (ADR 0042, section 4).
+  troupes » ou « Ne pas les rendre » (ADR 0042, section 4). Le même choix rend aussi les réserves
+  prises par les léviathans, ou ne les rend pas (ADR 0058, section 1).
 
 Chaque bouton est un ordre du gardien, vérifié par un schéma strict (règle `B-02`), qui porte
 un identifiant unique (règle `B-05`) et écrit d'un seul coup (règle `B-06`). Il n'y a pas de
@@ -280,14 +281,17 @@ reste tant qu'il n'a pas touché « J'ai compris », puis se range dans son jour
 fenêtre ne nomme un autre joueur.
 
 - **Avertissement** : « Votre cellule a reçu des ressources d'un autre compte par des pillages
-  arrangés. C'est interdit. Si cela recommence, votre cellule redescendra à la première zone
-  et des léviathans détruiront vos troupes. »
+  arrangés. C'est interdit. Si cela recommence, votre cellule redescendra à la première zone,
+  et des léviathans détruiront vos troupes et prendront une part de vos réserves à chaque
+  frappe. »
 - **Bannissement** : ce qui s'est passé et pourquoi ; que sa cellule est redescendue à la
-  première zone ; que des léviathans attaquent jusqu'à sa dernière troupe ; et la prochaine
+  première zone ; que des léviathans attaquent jusqu'à sa dernière troupe et prennent à chaque
+  frappe une part de ses réserves (ADR 0057, section 3) ; et la prochaine
   sanction, dans les mots du propriétaire : « Suppression cellule pure et simple ». Sur la
   carte, les léviathans sont à côté de sa cellule ; chaque frappe a son rapport.
 - **Annulation** : « Votre bannissement est annulé. » et, selon le choix du propriétaire,
-  « Vos troupes vous sont rendues. » Sa cellule retourne dans sa zone (ADR 0057, section 2 :
+  « Vos troupes et vos réserves vous sont rendues. » (les réserves suivent le même choix que les
+  troupes, ADR 0058, section 1). Sa cellule retourne dans sa zone (ADR 0057, section 2 :
   annuler défait aussi la descente).
 - **Cellule effacée** (tricheur ou « nourrissière ») : à sa connexion suivante, « Votre cellule
   a été effacée pour triche. Vous repartez de zéro. » puis il recommence une cellule neuve
@@ -316,13 +320,18 @@ Proposition, dans `core`, sans hasard (règle `B-25`) :
   réserves (ADR 0057, section 3 ; proposition à régler par `equilibrage`). Ils sont
   « surpuissants » par construction : leur frappe ne se compare à aucune défense ; ni bouclier,
   ni mode absent, ni nuit ne les écartent.
-- **Ils partent avec la dernière troupe** (ADR 0054, section 3). Avec la moitié des troupes à
+- **Ils partent avec la dernière troupe** (ADR 0054, section 3). Mais un banni sans troupes ne les
+  fait pas partir : ils attaquent « en boucle jusqu'a ce qu'il soit attaqué même s'il se déplace »
+  (ADR 0058, section 2). Lecture, pas de lui : ils ne partent qu'après au moins une frappe qui a
+  pris une part de ses réserves, et ils suivent sa cellule où qu'elle aille. Se vider de ses troupes
+  après l'avertissement ne protège donc pas ses réserves. Avec la moitié des troupes à
   chaque frappe, il faut au plus une vingtaine de frappes, même pour une très grande armée : le
   rattrapage reste dans le budget d'`advance` (règle `B-22`, `budget.test.ts`), et un test le
   prouve.
-- **Ce qu'on garde pour une annulation** : la zone et les troupes d'avant le bannissement,
-  dans l'état du joueur. Annuler les rend, ou seulement la zone, selon le choix du
-  propriétaire.
+- **Ce qu'on garde pour une annulation** : la zone, les troupes et les réserves d'avant le
+  bannissement, dans l'état du joueur. Annuler remet la zone (ADR 0057, section 2). Les troupes
+  sont rendues ou non, selon le choix du propriétaire (ADR 0042, section 4). Les réserves prises par
+  les léviathans suivent le même choix que les troupes (ADR 0058, section 1).
 - **Tout de suite** : le moteur rattrape le temps d'un bond. Si le joueur est absent, les
   frappes passées sont comptées à sa visite suivante, comme si elles avaient eu lieu.
 
@@ -366,8 +375,18 @@ cascade`, règle `C-09`).
 
 ## 11. Ce qui reste à préciser avec le propriétaire
 
-Rien pour le moment. Les trois lectures qui restaient (la récidive, l'annulation qui remet la
-zone, les léviathans et les réserves) ont leur réponse le 03/12/2026 (ADR 0057).
+Les trois lectures qui restaient (la récidive, l'annulation qui remet la zone, les léviathans et
+les réserves) ont leur réponse le 03/12/2026 (ADR 0057). La décision sur les réserves en ouvrait
+deux nouvelles, qui ont aussi leur réponse le 03/12/2026 (ADR 0058) :
+
+- **Les réserves à l'annulation** : « Même choix (Recommandé) ». Elles suivent le choix fait
+  pour les troupes.
+- **Un joueur sans troupes au bannissement** : « attaques en boucle jusqu'a ce qu'il soit
+  attaqué même s'il se déplace. C'est cheaté il doit perdre ». Les deux lectures de ces mots
+  (une frappe qui atteint ses réserves ; les léviathans suivent sa cellule) sont dans l'ADR
+  0058, section 2, et sont à lui montrer avec le bannissement (R-142e).
+
+Rien d'autre pour le moment.
 
 Les 3 points de l'ADR 0054 (« Ce qui reste à préciser pour R-142 ») ont leur réponse le
 03/12/2026 (ADR 0055) :

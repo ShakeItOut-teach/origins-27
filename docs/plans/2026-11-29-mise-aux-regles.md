@@ -1141,7 +1141,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Règles :** B-01, B-02, B-05, B-06, B-08, B-09, B-13, B-20, B-22, B-25, B-27, C-08, C-09,
   C-15, C-17, F-13 ; décisions du propriétaire (ADR 0035, section 6 ; ADR 0036, sections 5
   et 6 ; ADR 0037, sections 3, 8 et 9 ; ADR 0042, sections 4, 7, 8 et 9 ; ADR 0043,
-  section 4 ; ADR 0044, section 3 ; ADR 0045, section 2 ; ADR 0054 ; ADR 0055 ; ADR 0057)
+  section 4 ; ADR 0044, section 3 ; ADR 0045, section 2 ; ADR 0054 ; ADR 0055 ; ADR 0057 ; ADR 0058)
 - **Gravité :** majeur
 - **Rôle :** `backend-senior` et `interface-senior` ; `equilibrage` pour les seuils de la
   détection et la force des léviathans de la sanction
@@ -1185,7 +1185,9 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   « nourrissière » à la saison suivante, « Effacer la cellule (Recommandé) » ; la partie de test
   devient gardien le temps des vérifications, « Oui, le temps de vérifier ». Puis (ADR 0057) :
   la récidive, « Oui (Recommandé) » ; l'annulation remet la zone, « Oui, elle remonte
-  (Recommandé) » ; les léviathans, « Aussi les réserves ».
+  (Recommandé) » ; les léviathans, « Aussi les réserves ». Puis (ADR 0058) : les réserves à l'annulation, « Même
+  choix (Recommandé) » ; le banni sans troupes, « attaques en boucle jusqu'a ce qu'il soit attaqué
+  même s'il se déplace. C'est cheaté il doit perdre ».
 - **Attend :** la liste d'amis (R-141) pour le signal des amis. Le reste n'attend rien.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
