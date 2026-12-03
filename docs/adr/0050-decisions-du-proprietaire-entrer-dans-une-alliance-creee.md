@@ -21,11 +21,14 @@ ses vice-chefs. D'accord ? » Réponse : « oui »
 - Décision : quand le jeu place d'office un joueur (sa première alliance, ADR 0042, section 1,
   et ADR 0047, section 1), il ne regarde que les 10 alliances du monde. On n'entre dans une
   alliance créée par un joueur qu'en postulant, si son chef ou ses vice-chefs acceptent
-  (ADR 0047, section 2). La première proposition de l'ADR 0049 est confirmée.
-- Lien : une alliance créée ne reçoit pas de bots (ADR 0047, section 4). Quand les alliances
-  de joueurs ont 50 joueurs, l'alliance de bots qui devient alliance de joueurs (ADR 0048,
-  section 4) est donc une des 10 alliances du monde. La question ne le disait pas : c'est notre
-  lecture des deux décisions ensemble.
+  (ADR 0047, section 2). La première proposition de l'ADR 0049 est confirmée pour ce que la
+  question en disait ; le reste de cette proposition découle des décisions (point suivant).
+- Conséquence des décisions, sans rien à lui faire confirmer : quand les alliances de joueurs
+  ont 50 joueurs, le joueur suivant va, pour sa première alliance, dans une alliance de bots,
+  qui devient alliance de joueurs (ADR 0048, section 4). Ce placement est un placement
+  d'office : il ne regarde que les 10 alliances du monde (décision ci-dessus). Et une alliance
+  créée ne reçoit pas de bots (ADR 0047, section 4) : toute alliance de bots est une des
+  10 alliances du monde (ADR 0046, section 1).
 
 ## 2. Une alliance créée disparaît avec son dernier membre
 
@@ -34,8 +37,9 @@ donc pas d'alliances vides. D'accord ? » Réponse : « oui »
 
 - Décision : une alliance créée par un joueur disparaît quand son dernier membre la quitte. Il
   ne reste pas d'alliance créée vide. La seconde proposition de l'ADR 0049 est confirmée.
-- Lien : un joueur qui ne vient plus garde sa place (ADR 0048, section 5) ; une alliance créée
-  dont le dernier membre ne vient plus ne disparaît donc pas. Un monde a au plus autant
+- Lien : un joueur qui n'est plus actif reste dans son alliance (ADR 0040, section 2), et un
+  joueur qui ne vient plus garde sa place dans le monde (ADR 0048, section 5) ; une alliance
+  créée dont le dernier membre ne vient plus ne disparaît donc pas. Un monde a au plus autant
   d'alliances créées que de joueurs.
 
 ## Ce qui reste à préciser pour R-140
