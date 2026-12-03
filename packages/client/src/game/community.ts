@@ -10,6 +10,8 @@ import { readAlliances } from "./alliance-stats";
 import type { AllianceStats } from "./alliance-stats";
 import { readClosing } from "./closing-stats";
 import type { ClosingStats } from "./closing-stats";
+import { askPodium } from "./podium";
+import type { PodiumReply } from "./podium";
 import { isRecord, num, rows, text } from "./read";
 
 /** Ce qu'il advient d'un avis : gardé, refusé par le serveur, trop pour aujourd'hui, ou panne. */
@@ -312,6 +314,8 @@ export interface Community {
   readonly chat: (
     request: Readonly<{ texte: string } | { signaler: number } | Record<string, never>>,
   ) => Promise<ChatResult>;
+  /** Le podium de la saison close et la ligne du joueur ; `null` si le serveur ne répond pas. */
+  readonly podium: () => Promise<PodiumReply | null>;
 }
 
 function shares(value: unknown): Share[] {
@@ -442,6 +446,7 @@ export function createCommunity(
         return { status: "failed" };
       }
     },
+    podium: () => askPodium(call),
     async deleteAccount() {
       try {
         const response = await call("supprimer", { confirm: true });

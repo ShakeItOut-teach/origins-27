@@ -127,6 +127,21 @@ describe("le Muséum gardé par le serveur", () => {
   });
 });
 
+describe("le podium de la saison close", () => {
+  it("part vers le chemin podium et relit la réponse", async () => {
+    const { api, calls } = setup(() => [200, { status: "done", podium: null, player: null }]);
+    expect(await api.community.podium()).toEqual({ podium: null, mine: null });
+    expect(calls[0]?.path).toBe("/functions/v1/jeu/podium");
+    expect(calls[0]?.token).toBe("Bearer A");
+  });
+
+  it("une panne, un refus ou une réponse tordue : rien", async () => {
+    expect(await setup(() => [500, {}]).api.community.podium()).toBeNull();
+    expect(await setup(() => [429, {}]).api.community.podium()).toBeNull();
+    expect(await setup(() => [200, "tordu"]).api.community.podium()).toBeNull();
+  });
+});
+
 describe("les statistiques, pour un gardien", () => {
   it("un compte ordinaire ne reçoit rien", async () => {
     const { api } = setup(() => [403, { error: "gardien" }]);

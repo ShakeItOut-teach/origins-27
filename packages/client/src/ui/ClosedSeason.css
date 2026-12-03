@@ -1,0 +1,86 @@
+/* L'écran de fermeture : une page d'atlas sous la cellule figée (charte, partie 6, « Page »).
+   Titre en capitales de Bodoni, double filet ; dessous, des lignes séparées par un filet fin,
+   jamais de boîtes empilées. Texte à l'encre sur le papier ; légendes en Spectral italique. */
+.closing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  width: min(92vw, 640px);
+  margin: var(--space-5) auto var(--space-6);
+}
+
+.closing-title {
+  margin: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 3px double var(--ink);
+  font-family: var(--font-title);
+  font-size: var(--font-size-6);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.closing-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.closing-line {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.closing-line p {
+  margin: 0;
+}
+
+/* Le Bodoni ne descend pas sous 17 px (charte, partie 4). */
+.closing-line .closing-place {
+  font-family: var(--font-title);
+  font-size: var(--font-size-4);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.closing-choices {
+  font-style: italic;
+}
+
+.closing-caption,
+.closing-mutations small {
+  color: var(--ink-soft);
+  font-size: var(--font-size-3);
+  font-style: italic;
+}
+
+.closing-mutations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Ce que l'écran dit en attendant : à l'encre pâle ; une panne, en garance (alerter). */
+.closing-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.closing-note.is-alert {
+  color: var(--madder);
+  font-style: normal;
+}
+
+@media (min-width: 900px) {
+  .closing-list {
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: var(--space-4);
+  }
+}

@@ -343,9 +343,6 @@ export function App({
     [store],
   );
 
-  // Après l'abonnement ci-dessus, pour ne manquer aucun événement du premier tic.
-  useEffect(() => store.start(), [store]);
-
   const creature = useMemo(
     () => describeCreature(state),
     [state.seed, state.mutations, state.organelles],

@@ -894,6 +894,25 @@ et 6 ci-dessous) :
   podium (dont l'APEX de chaque lignée, ADR 0056) et ses choix réalisés, « Le podium se compte » tant qu'il n'est pas prêt ; captures
   téléphone et ordinateur. L'onglet de la saison finie et le bouton « Entrer dans la saison
   II » sont l'étape B.
+  _Construit le 03/12/2026 :_ dès `F`, l'écran de fermeture prend la place du jeu
+  (`ui/SeasonGate.tsx`, `ui/ClosedSeason.tsx`). Il garde la langue, le compte et la discussion
+  de l'alliance (partie 4.4). Le magasin du jeu y tourne encore : la partie montrée est celle
+  que le serveur a figée, et la visite est comptée. L'écran montre la cellule figée, la planche
+  (avec la ligue et la crise traversée), le podium, puis en bas la place du joueur : ses deux
+  rangs, son espèce et ses choix réalisés. Il redemande le podium chaque minute tant que le
+  podium ou un rang du joueur se compte (`SEASON_CLOSING.podiumPollSeconds`). Une panne se dit à
+  l'écran ; l'attente double alors à chaque échec, jusqu'à dix minutes, et chaque joueur y
+  ajoute de 0 à 30 secondes tirées de sa graine, sans hasard (`src/game/podium-poll.ts`). Sans
+  serveur, il dit que le podium se lit en ligne. Écarts, propositions pas de lui :
+  - le compte à rebours du jour 27 donne l'heure de l'appareil du joueur : c'est la « lecture 2 »
+    de l'ADR 0056 (section 3), qui n'a pas encore de décision ; la fermeture reste le même
+    instant pour tous ;
+  - les mutations sont nommées avec leur famille en toutes lettres, faute de pictogramme de
+    famille dessiné (à dessiner dans la charte, avec son accord) ;
+  - les APEX sont rangés par puissance, puis cellule, puis monde, puis ordre des lignées, car le
+    podium ne garde pas l'heure de prise de place qui départage la clé de la partie 6.2 ;
+  - « un client trop ancien propose de recharger » (ancienne tâche 6) n'est pas fait : ce n'est
+    pas un critère de A5.
 
 **Vérifier en ligne.** La seule saison en ligne ferme le 20/12/2026 à 21 h 10 min 23 s, heure
 de Paris (partie 4.1), et le propriétaire la laisse fermer (ADR 0056, section 2). Avant, la

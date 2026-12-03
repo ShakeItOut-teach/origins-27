@@ -7,7 +7,9 @@
  * bronze) viennent de l'ADR 0031. Les trois bannières sont une proposition de la
  * spécification (partie 7). Les autres chiffres sont une proposition technique, pas une décision
  * de lui : un lot assez petit pour ne pas retarder la réponse d'un joueur, assez d'essais pour
- * passer une panne passagère, une réservation plus longue qu'un lot.
+ * passer une panne passagère, une réservation plus longue qu'un lot, un podium redemandé chaque
+ * minute pendant qu'il se compte (sous la limite de débit du chemin `podium`), une attente qui
+ * double après chaque panne jusqu'à dix minutes, et une demi-minute pour étaler les joueurs.
  */
 import { z } from "zod";
 
@@ -32,6 +34,12 @@ export const SeasonClosingSchema = z.strictObject({
   advanceWorlds: z.number().int().min(1).max(100),
   /** Rangs de la saison numérotés au plus par requête (partie 4.3, point 7). */
   rankBatch: z.number().int().min(1).max(1000),
+  /** Tant que le podium se compte, l'écran de fermeture le redemande à cet intervalle, en secondes. */
+  podiumPollSeconds: z.number().int().min(10).max(3600),
+  /** Après une panne, l'attente double à chaque échec, jusqu'à ce plafond, en secondes. */
+  podiumRetryMaxSeconds: z.number().int().min(10).max(3600),
+  /** Chaque joueur ajoute à l'attente son décalage, de 0 à ce nombre de secondes, tiré de sa graine. */
+  podiumSpreadSeconds: z.number().int().min(0).max(300),
 });
 export type SeasonClosing = z.infer<typeof SeasonClosingSchema>;
 
@@ -46,4 +54,7 @@ export const SEASON_CLOSING: SeasonClosing = SeasonClosingSchema.parse({
   podiumBanners: 3,
   advanceWorlds: 5,
   rankBatch: 100,
+  podiumPollSeconds: 60,
+  podiumRetryMaxSeconds: 600,
+  podiumSpreadSeconds: 30,
 });

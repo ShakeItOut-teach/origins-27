@@ -1,0 +1,13 @@
+/* Le dernier jour : l'heure de la fermeture, sous le jour de la saison, en encre sur papier. */
+.season-countdown {
+  position: fixed;
+  top: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch));
+  left: calc(var(--space-2) + var(--touch) + var(--space-1));
+  z-index: 5;
+  margin: 0;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--font-size-2);
+}
