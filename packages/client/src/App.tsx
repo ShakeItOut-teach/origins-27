@@ -666,11 +666,7 @@ export function App({
       </button>
       <p className="season-day" data-testid="season-day">
         {t("label.day").replace("{n}", String(Math.min(SEASON_DAYS, seasonDay(state, state.now))))}
-        {/* Dans une boîte flexible, l'espace du début serait mangé : on le rend insécable. */}
-        <small>
-          {" / "}
-          {SEASON_DAYS}
-        </small>
+        <small>{t("label.dayTotal").replace("{n}", String(SEASON_DAYS))}</small>
       </p>
       <button
         type="button"

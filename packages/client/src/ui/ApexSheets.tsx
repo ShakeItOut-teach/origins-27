@@ -4,6 +4,7 @@ import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
 import { formatAmount, formatCountdown, translate } from "../game/text";
+import { plateLines } from "../game/plate";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
 import { SheetFrame } from "./SheetFrame";
@@ -189,34 +190,26 @@ export function MuseumSheet({ state, lang, onClose, loadPlates }: MuseumProps) {
   const plates = [...remote, ...kept.filter((plate) => !seasons.has(plate.season))]
     .filter((plate) => over || plate.season !== mine.season)
     .sort((one, other) => other.season - one.season);
-  const show = (plate: MuseumPlate, key: string) => (
-    <aside key={key} className="fossil" data-testid="museum-plate">
-      {plate.lineage !== "" && (
-        <img
-          className="fossil-figure"
-          src={`/planches/${plate.lineage}.svg`}
-          alt=""
-          loading="lazy"
-        />
-      )}
-      <p className="species-name">{plate.name}</p>
-      <p>
-        {t("species.rank").replace("{n}", String(plate.rank)).replace("{total}", String(plate.of))}{" "}
-        · {t(`league.${String(plate.league)}.name` as TextKey)}
-      </p>
-      <p>
-        {t("species.cousin")} : {t(`fossil.${plate.cousin}.name` as TextKey)}
-      </p>
-      <p>
-        {plate.lineage === ""
-          ? t("museum.aquatic")
-          : `${t(`lineage.${plate.lineage}.name` as TextKey)} · ${t("apex.place").replace("{n}", String(plate.place))}`}
-      </p>
-      {plate.crisis !== "" && (
-        <p>{t("museum.survivor").replace("{name}", t(`crisis.${plate.crisis}.name` as TextKey))}</p>
-      )}
-    </aside>
-  );
+  const show = (plate: MuseumPlate, key: string) => {
+    const lines = plateLines(plate, lang);
+    return (
+      <aside key={key} className="fossil" data-testid="museum-plate">
+        {lines.figure !== null && (
+          <img
+            className="fossil-figure"
+            src={`/planches/${lines.figure}.svg`}
+            alt=""
+            loading="lazy"
+          />
+        )}
+        <p className="species-name">{plate.name}</p>
+        <p>{lines.rank}</p>
+        {lines.cousin !== null && <p>{lines.cousin}</p>}
+        <p>{lines.lineage}</p>
+        {lines.survivor !== null && <p>{lines.survivor}</p>}
+      </aside>
+    );
+  };
   return (
     <SheetFrame
       title={t("label.museum")}
