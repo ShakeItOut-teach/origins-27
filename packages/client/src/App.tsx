@@ -22,7 +22,6 @@ import {
   nextOpening,
   ranking,
   rivalName as nameOfRival,
-  seasonDay,
   totalPower,
   upkeepRate,
   capacity,
@@ -32,7 +31,7 @@ import {
   productionRate,
 } from "@o27/core";
 import type { AbsenceSummary, PlayerState } from "@o27/core";
-import { BALANCE, MAX_RELEASED_TIER, ORGANELLE_IDS, RESOURCE_IDS, SEASON_DAYS } from "@o27/data";
+import { BALANCE, MAX_RELEASED_TIER, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
 import type {
   BannerId,
   EvolutionId,
@@ -44,6 +43,7 @@ import type {
 } from "@o27/data";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { GainFlights } from "./ui/GainFlights";
+import { SeasonDay } from "./ui/SeasonDay";
 import { cellScene } from "./cell/scene";
 import { TitlePage } from "./ui/TitlePage";
 import type { Account } from "./game/api";
@@ -649,14 +649,7 @@ export function App({
       >
         {lang === "fr" ? "EN" : "FR"}
       </button>
-      <p className="season-day" data-testid="season-day">
-        {t("label.day").replace("{n}", String(Math.min(SEASON_DAYS, seasonDay(state, state.now))))}
-        {/* Dans une boîte flexible, l'espace du début serait mangé : on le rend insécable. */}
-        <small>
-          {" / "}
-          {SEASON_DAYS}
-        </small>
-      </p>
+      <SeasonDay state={state} lang={lang} />
       <button
         type="button"
         className="lang lexicon-open"

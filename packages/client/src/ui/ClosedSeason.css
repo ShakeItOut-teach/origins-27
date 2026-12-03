@@ -1,0 +1,74 @@
+/* L'écran de fermeture : une page d'atlas sous la cellule figée. Titre en capitales, double filet,
+   les espèces du podium comme des planches, lisibles au téléphone. */
+.closing {
+  display: grid;
+  gap: var(--space-3);
+  width: min(92vw, 640px);
+  margin: var(--space-5) auto var(--space-6);
+}
+
+.closing-title {
+  margin: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 3px double var(--ink);
+  font-family: var(--font-title);
+  font-size: var(--font-size-6);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.closing-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.closing-species {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-deep);
+}
+
+.closing-species p {
+  margin: 0;
+  font-size: var(--font-size-3);
+}
+
+.closing-species small,
+.closing-mutations small {
+  color: var(--ink-soft);
+  font-family: var(--font-number);
+  font-size: var(--font-size-1);
+}
+
+.closing-place {
+  font-family: var(--font-title);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.closing-choices {
+  font-style: italic;
+}
+
+.closing-mutations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-2);
+}
+
+@media (min-width: 900px) {
+  .closing-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

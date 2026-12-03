@@ -894,6 +894,15 @@ et 6 ci-dessous) :
   podium (dont l'APEX de chaque lignée, ADR 0056) et ses choix réalisés, « Le podium se compte » tant qu'il n'est pas prêt ; captures
   téléphone et ordinateur. L'onglet de la saison finie et le bouton « Entrer dans la saison
   II » sont l'étape B.
+  _Construit le 03/12/2026 :_ dès `F`, l'écran de fermeture prend la place du jeu
+  (`ui/SeasonGate.tsx`, `ui/ClosedSeason.tsx`) ; il ne garde que la langue et le compte. Il
+  redemande le podium chaque minute tant que le podium ou un rang du joueur se compte
+  (`SEASON_CLOSING.podiumPollSeconds`). Sans serveur, il dit que le podium se lit en ligne.
+  Le compte à rebours du jour 27 donne l'heure de l'appareil du joueur (ADR 0056, section 3).
+  Deux écarts, propositions pas de lui : les mutations sont nommées avec leur famille en toutes
+  lettres, faute de pictogramme de famille dessiné (à dessiner dans la charte, avec son accord) ;
+  les APEX sont rangés par puissance, puis cellule, puis monde, puis ordre des lignées, car le
+  podium ne garde pas l'heure de prise de place qui départage la clé de la partie 6.2.
 
 **Vérifier en ligne.** La seule saison en ligne ferme le 20/12/2026 à 21 h 10 min 23 s, heure
 de Paris (partie 4.1), et le propriétaire la laisse fermer (ADR 0056, section 2). Avant, la

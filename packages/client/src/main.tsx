@@ -8,7 +8,6 @@ import "./theme/tokens.css";
 import "./theme/app.css";
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "./App";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
@@ -23,6 +22,7 @@ import { CrashScreen } from "./ui/CrashScreen";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
 import { LinkArrivalSheet } from "./ui/OnDemandViews";
 import { SessionLostSheet } from "./ui/SessionLostSheet";
+import { SeasonGate } from "./ui/SeasonGate";
 import { SpeedBadge } from "./ui/SpeedBadge";
 
 // D'où vient le joueur : on le lit avant de nettoyer l'adresse, et on ne retient que la première fois.
@@ -190,7 +190,7 @@ function Root() {
           }}
         />
       )}
-      <App
+      <SeasonGate
         store={store}
         account={api?.account ?? null}
         community={api?.community ?? null}

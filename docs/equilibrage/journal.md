@@ -823,3 +823,12 @@ aucun ne change le jeu d'un joueur :
 
 Aucune mesure avant/après : le classement ne dépend que des parties figées, comptées par le
 moteur sans hasard (ADR 0018) ; le podium APEX en montre un par lignée (ADR 0056).
+
+## 2026-12-03 (suite) — Fin de saison : l'écran de fermeture (aucun chiffre de jeu changé)
+
+Tâche A5 de R-139. Un chiffre nouveau dans `SEASON_CLOSING` (`packages/data/src/closing.ts`),
+qui ne change pas le jeu d'un joueur :
+
+- `podiumPollSeconds: 60` : tant que le podium se compte, l'écran de fermeture le redemande
+  chaque minute (proposition technique, sous la limite de débit du chemin `podium`, 30 par
+  minute). Chaque demande fait avancer la clôture (spécification, partie 4.3, point 8).

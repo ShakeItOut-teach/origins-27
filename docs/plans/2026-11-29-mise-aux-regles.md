@@ -1014,6 +1014,13 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   l'ordre des verrous du décompte est relu par le gardien. Les lignes de travail du podium
   partent 30 jours après la fin avec les parties figées, le podium reste.
 
+  **L'écran de fermeture (tâche A5, 03/12/2026).** Le jour 27, le haut de l'écran dit l'heure de
+  la fermeture et le temps qui reste. Dès la fermeture, l'écran de fermeture remplace le jeu :
+  plus aucun bouton d'action, la cellule figée, la planche, les rangs du joueur et le podium
+  (les premiers, les alliances, le premier de chaque catégorie, l'APEX de chaque lignée, les
+  lignées sorties des eaux), ou « Le podium se compte » tant qu'il ne l'est pas. Il se vérifie
+  en ligne le 20/12/2026 ; d'ici là, par les tests et par captures avec des chiffres simulés.
+
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
