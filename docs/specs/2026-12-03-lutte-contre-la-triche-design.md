@@ -61,6 +61,15 @@ français et en anglais.
 - **Une marque brouillée de l'IP** (ADR 0054, section 5) : gardée 30 jours, dite dans la page de
   confidentialité.
 - **Une saison, des sanctions neuves** (ADR 0054, section 6) : « Non, repart à zéro ».
+- **Deux amis, et un seul profite** (ADR 0055, section 1) : la sanction part toute seule
+  (« Oui, toute seule (Recommandé) »).
+- **Des pillages seuls, sans même IP ni lien d'amis** (ADR 0055, section 2) : « Aucun
+  signalement. C'est le jeu. ni sanction ».
+- **La « nourrissière » à la saison suivante** (ADR 0055, section 3) : « Effacer la cellule
+  (Recommandé) » : sa cellule est effacée, son compte gardé ; il n'est supprimé que si elle
+  récidive dans la même saison.
+- **La partie de test, gardien le temps de vérifier** (ADR 0055, section 4) : « Oui, le temps
+  de vérifier ».
 - **Pas de hasard** (ADR 0018, règle `B-25`) : les attaques des léviathans se décident par la
   puissance, comme tout combat.
 
@@ -201,8 +210,9 @@ Proposition. Pour une paire « A pille B », sur une fenêtre glissante de `wind
 Avec la même IP (une marque commune dans les 30 derniers jours), c'est une **triche**. Sans la
 même IP ni lien d'amis, le jeu ne fait rien : ni signalement ni sanction (ADR 0055, section 2).
 
-Proposition de départ, à régler par `equilibrage` : `windowDays` 7 ; `minRaids` 3. Ces chiffres sont des données (`BALANCE.cheat`, règle `B-03`),
-passées à la base en paramètres, jamais écrits en SQL. Un même tricheur et ses
+Proposition de départ, à régler par `equilibrage` : `windowDays` 7 ; `minRaids` 3. Ces
+chiffres sont des données (`BALANCE.cheat`, règle `B-03`), passées à la base en paramètres,
+jamais écrits en SQL. Un même tricheur et ses
 « nourrissière » forment **un seul signalement**.
 
 ### 5.3 La même IP seule
@@ -351,8 +361,15 @@ cascade`, règle `C-09`).
 
 ## 11. Ce qui reste à préciser avec le propriétaire
 
-Rien pour le moment. Les 3 points de l'ADR 0054 (« Ce qui reste à préciser pour R-142 ») ont
-leur réponse le 03/12/2026 (ADR 0055) :
+Trois lectures de ce document restent à lui faire confirmer :
+
+- une « récidive », c'est une nouvelle triche du même genre, vue après la sanction précédente
+  (partie 4) ;
+- annuler un bannissement défait aussi la descente à la première zone (partie 7) ;
+- les léviathans prennent des troupes, pas des réserves (partie 8).
+
+Les 3 points de l'ADR 0054 (« Ce qui reste à préciser pour R-142 ») ont leur réponse le
+03/12/2026 (ADR 0055) :
 
 1. Deux amis liés où un seul profite : la sanction part toute seule (« Oui, toute seule
    (Recommandé) »).
@@ -419,8 +436,9 @@ vérification en ligne.
 - **Un pillé de la même box.** Même avec une IP lue de façon sûre, un joueur pillé 3 fois par
   quelqu'un de la même box ou du même réseau perd sa cellule sans avertissement : c'est la
   règle des « nourrissière » (ADR 0042, section 8 ; ADR 0054, section 1).
-- **Un tricheur qui change d'IP** (un réseau privé, un réseau mobile) n'est vu que par ses
-  pillages : un signalement, que le propriétaire juge.
+- **Un tricheur qui change d'IP** (un réseau privé, un réseau mobile) n'est pas vu, sauf par
+  le lien d'amis quand il existera : des pillages seuls ne font rien, c'est le choix du
+  propriétaire (« C'est le jeu. », ADR 0055, section 2).
 - **Un tricheur qui ne se laisse pas piller** (il passe par l'alliance, les votes) n'est pas
   vu par la première version (partie 5.5).
 - **Le monde voit le banni en retard.** Sa vitrine change à sa visite suivante ; d'ici là,

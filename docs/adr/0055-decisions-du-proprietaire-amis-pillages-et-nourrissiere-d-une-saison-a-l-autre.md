@@ -59,9 +59,9 @@ retirer ? » Réponse : « Oui, le temps de vérifier », le choix qui disait : 
 en ligne avec la partie de test, puis je retire le droit. Elle verrait aussi les statistiques
 du jeu pendant ce temps. »
 
-- Décision : la partie de visiteur de test autorisée (une seule, celle du 30/11/2026) peut
-  recevoir le droit de gardien le temps des vérifications de la lutte contre la triche ; le
-  droit lui est retiré ensuite.
+- Décision : la partie de visiteur de test autorisée (une seule, celle du 30/11/2026,
+  ADR 0020) peut recevoir le droit de gardien le temps des vérifications de la lutte contre la
+  triche ; le droit lui est retiré ensuite.
 - Fait : ce n'est pas une nouvelle partie ; aucune autre partie n'est créée.
 
 ## Conséquences
