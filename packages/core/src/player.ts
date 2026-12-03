@@ -11,7 +11,6 @@ import {
   PREY_KINDS,
   QUEST_IDS,
   REPORT_KINDS,
-  REWARD_CHEST_KINDS,
   EVOLUTION_IDS,
   GENE_FAMILIES,
   RESOURCE_IDS,
@@ -19,6 +18,7 @@ import {
 } from "@o27/data";
 import type { CounterId, MutationId, OrganelleId, ResourceId, TraitId, TroopId } from "@o27/data";
 import { createRng } from "./rng";
+import { readChests, readNight, writeChests } from "./save-parts";
 import type {
   Alliance,
   Battle,
@@ -31,7 +31,6 @@ import type {
   Escort,
   HumanIntel,
   Report,
-  RewardChest,
   Companion,
   Research,
   Construction,
@@ -223,16 +222,7 @@ export function serializeState(state: PlayerState): string {
     })),
     apex: state.apex === null ? null : { endsAt: state.apex.endsAt, place: state.apex.place },
     contest: state.contest === null ? null : { week: state.contest.week, base: state.contest.base },
-    chests: state.chests.map((chest) => ({
-      kind: chest.kind,
-      at: chest.at,
-      level: chest.level,
-      sugar: chest.sugar,
-      bricks: chest.bricks,
-      proteins: chest.proteins,
-      energy: chest.energy,
-      boosts: chest.boosts,
-    })),
+    chests: writeChests(state.chests),
     reports: state.reports.map((report) => ({
       at: report.at,
       kind: report.kind,
@@ -581,28 +571,6 @@ function readDaily(value: unknown): DailyRecord {
 
 const PLACE_ID =
   /^((h:|r:)?-?\d{1,6}:-?\d{1,6}|o:\d{1,4}|[dpe]:-?\d{1,4}:-?\d{1,4}:\d{1,9}|v:-?\d{1,4}:-?\d{1,4}:\d{1,9}:\d)$/;
-
-function readChests(value: unknown): RewardChest[] {
-  if (!Array.isArray(value)) throw new TypeError("sauvegarde invalide : coffres");
-  return value.map((entry: unknown) => {
-    if (!isRecord(entry)) throw new TypeError("sauvegarde invalide : coffre");
-    const kind = REWARD_CHEST_KINDS.find((id) => id === entry.kind);
-    const { at, level, sugar, bricks, proteins, energy, boosts } = entry;
-    if (
-      kind === undefined ||
-      !isCount(at) ||
-      !isCount(level) ||
-      !isCount(sugar) ||
-      !isCount(bricks) ||
-      !isCount(proteins) ||
-      !isCount(energy) ||
-      !isCount(boosts)
-    ) {
-      throw new TypeError("sauvegarde invalide : coffre");
-    }
-    return { kind, at, level, sugar, bricks, proteins, energy, boosts };
-  });
-}
 
 function readReports(value: unknown): Report[] {
   if (!Array.isArray(value)) throw new TypeError("sauvegarde invalide : rapports");
@@ -1098,9 +1066,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     nextRaidAt: version < 5 || !isCount(raw.nextRaidAt) ? null : raw.nextRaidAt,
     // Une sauvegarde d'avant le mode absent ne l'a jamais utilisé.
     awayReadyAt: isCount(raw.awayReadyAt) ? raw.awayReadyAt : 0,
-    nightStart: isCount(raw.nightStart) && raw.nightStart < 1440 ? raw.nightStart : null,
-    nightOffUntil: isCount(raw.nightOffUntil) ? raw.nightOffUntil : 0,
-    nightReadyAt: isCount(raw.nightReadyAt) ? raw.nightReadyAt : 0,
+    ...readNight(raw),
     // Avant les quêtes : le joueur en recevra dès que le temps avancera.
     quests: version < 4 ? null : readQuests(raw.quests),
     troops: beforeHunt ? fill(TROOP_IDS, 0) : readCounts(TROOP_IDS, raw.troops, RANK_2),
