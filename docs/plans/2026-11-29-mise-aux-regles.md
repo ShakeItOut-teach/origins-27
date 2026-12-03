@@ -974,6 +974,14 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   cette date, il faudra l'étape B ou un report de cette saison de test (spécification,
   partie 15).
 
+  **L'heure de fermeture de la saison en ligne (tâche A1, 03/12/2026).** La saison en ligne a
+  commencé le 23/11/2026 entre 20 h 59 et 21 h 10, heure de Paris (lu dans les heures de la
+  CI qui a appliqué la migration de la première saison, entre 19 h 59 min 32 s et 20 h 10 min
+  23 s UTC ; la ligne de `saisons` elle-même n'est pas lisible de l'extérieur). Elle ferme
+  27 jours plus tard : **le 20/12/2026 entre 20 h 59 et 21 h 10, heure de Paris**. Après
+  cette heure, une fois A1 en ligne, les ordres sont refusés (`closed`) et chaque partie
+  reste figée à la fermeture. L'heure exacte est à confirmer dans la partie de test en ligne.
+
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.

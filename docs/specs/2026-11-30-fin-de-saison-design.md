@@ -81,11 +81,13 @@ Ce que le jeu promet déjà au joueur, et que cette conception doit tenir :
 - **Le début** : une ligne de `saisons (id, debut, graine)`. La première a été écrite par
   `now()` quand la première migration a tourné (`supabase/migrations/20261123000001_socle.sql:90`) :
   l'heure exacte n'est pas dans le dépôt. La saison en cours finit le 20/12/2026 (plan).
-- **Après le jour 27** : `inSeason` (`packages/core/src/advance.ts:230`) ne programme plus rien
-  après `début + 27 × 24 h` (ni quêtes du jour, ni ligue, ni attaque de rival simulé). Mais la
-  production, les chantiers, les naissances et les expéditions continuent, et le serveur
-  accepte les ordres : `handleOrder` et `handleState` (`packages/server/src/service.ts`) ne
-  refusent qu'avant le début de la saison (`status: "closed"`).
+- **Après le jour 27, avant la tâche A1** : `inSeason` (`packages/core/src/advance.ts`) ne
+  programmait plus rien après `début + 27 × 24 h` (ni quêtes du jour, ni ligue, ni attaque de
+  rival simulé), mais la production, les chantiers, les naissances et les expéditions
+  continuaient, et le serveur acceptait les ordres : `handleOrder` et `handleState`
+  (`packages/server/src/service.ts`) ne refusaient qu'avant le début de la saison
+  (`status: "closed"`). **Depuis la tâche A1** : `advance` s'arrête à `F`, un ordre après `F`
+  répond `closed`, aucune partie neuve n'est créée et aucun combat n'est joué après `F`.
 - **Le serveur ne connaît qu'une saison** : la dernière commencée (`latestSeason`,
   `packages/server/src/season.ts`). Il n'a pas d'état « saison fermée ».
 - **La planche du Muséum** (`museumPlate`, `packages/core/src/museum.ts:30`) : saison, nom,
@@ -160,11 +162,15 @@ A1. L'écran dit toujours l'heure exacte.
 ### 4.1 L'heure
 
 `F = saisons.debut + SEASON_DAYS × 24 h`, le même instant pour tous les mondes de la saison
-(proposition, construite à l'étape A). Le moteur le calcule (`seasonEndsAt`, à côté de
-`seasonOver`) ; le serveur, le client et les robots lisent la même fonction. La saison en cours
+(proposition, construite à l'étape A). Le moteur le calcule (`seasonEndOf` et `seasonEndsAt`, dans
+`packages/core/src/unlock.ts` ; `seasonOver`, dans `museum.ts`, s'en sert) ; le serveur, le
+client et les robots lisent la même fonction. La saison en cours
 n'est pas une vraie saison (partie 3) : elle a commencé le 23/11/2026 à l'heure où la première
-migration a tourné, et ferme 27 jours plus tard, le 20/12/2026, à la même heure. La tâche 1 lit
-cette heure dans la partie de test en ligne et l'écrit dans le plan. L'écran ne dit jamais
+migration a tourné, et ferme 27 jours plus tard, le 20/12/2026, à la même heure. La tâche 1 a écrit
+dans le plan une fourchette tirée des heures de la CI : le 20/12/2026 entre 20 h 59 et 21 h 10,
+heure de Paris. La lecture exacte en ligne reste à faire : la réponse `/etat` de la partie de
+test porte `seasonStart`, qui est `saisons.debut` à la milliseconde, et cette partie n'est plus
+ouverte dans le navigateur de vérification (accord du propriétaire demandé pour en ouvrir une). L'écran ne dit jamais
 « minuit » : il dit l'heure.
 
 ### 4.2 Ce qui s'arrête
@@ -760,9 +766,9 @@ rejoue.
 figer, figées et mises de côté se comptent dans `fins_de_saison` quand on les lit, sans
 compteur tenu à chaque lot (partie 4.3) ; `clotures_monde` garde l'heure où la file de chaque
 monde est prête et celle où il est compté (donc les minutes pour tout figer). Les ordres
-refusés `closed` après `F` sont comptés avec les autres refus (`noter_refus`) : aujourd'hui,
-`noter_refus` n'est appelé que pour un refus dans une réponse `done`
-(`packages/server/src/play.ts`) ; le comptage de `closed` est à brancher par la tâche A1. Le
+refusés `closed` après `F` sont comptés avec les autres refus, par `noter_refus` avec le code
+`closed` (`packages/server/src/play.ts`, tâche A1 ; test `router.test.ts`, « après la
+fermeture »). Le
 reste de la liste ci-dessous suit chaque étape.
 
 **Mesures en ligne** (règle `C-17`, sans donnée personnelle, sur l'écran du gardien) :

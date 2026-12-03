@@ -9,6 +9,8 @@ import {
   createPlayer,
   deserializeState,
   needsWorldPlace,
+  seasonEndOf,
+  seasonEndsAt,
   serializeState,
   summarizeAbsence,
   withCrowd,
@@ -84,7 +86,7 @@ export type OrderReply =
     }
   /** La demande n'a pas la forme attendue. */
   | { readonly status: "invalid" }
-  /** La saison n'a pas commencé. */
+  /** La saison n'a pas commencé, ou elle est fermée (R-139). */
   | { readonly status: "closed" }
   /** Trop d'ordres en même temps pour ce joueur : le client réessaie. */
   | { readonly status: "busy" };
@@ -106,14 +108,23 @@ interface Loaded {
   readonly version: number;
 }
 
-async function loadOrCreate(deps: ServerDeps, playerId: string, now: number): Promise<Loaded> {
+/** La partie du joueur ; `null` pour un nouveau venu dans une saison déjà fermée. */
+async function loadOrCreate(
+  deps: ServerDeps,
+  playerId: string,
+  now: number,
+): Promise<Loaded | null> {
   const loaded = await loadOrCreateAlone(deps, playerId, now);
-  if (deps.crowd === undefined) return loaded;
+  if (loaded === null || deps.crowd === undefined) return loaded;
   // Le moteur calcule avec les autres humains : classements, concours, océan.
   return { ...loaded, state: withCrowd(loaded.state, await deps.crowd()) };
 }
 
-async function loadOrCreateAlone(deps: ServerDeps, playerId: string, now: number): Promise<Loaded> {
+async function loadOrCreateAlone(
+  deps: ServerDeps,
+  playerId: string,
+  now: number,
+): Promise<Loaded | null> {
   const stored = await deps.repo.load(playerId);
   if (stored !== null) {
     // Une partie d'avant la carte reçoit sa place dans la goutte à sa première relecture.
@@ -122,6 +133,8 @@ async function loadOrCreateAlone(deps: ServerDeps, playerId: string, now: number
       : undefined;
     return { state: deserializeState(stored.state, world), version: stored.version };
   }
+  // Personne n'entre dans une saison fermée : ni partie neuve, ni place prise.
+  if (now >= seasonEndOf(deps.seasonStart)) return null;
   const world = { worldSeed: deps.worldSeed, slot: await deps.repo.nextSlot() };
   return { state: createPlayer(deps.newSeed(), deps.seasonStart, now, world), version: 0 };
 }
@@ -131,8 +144,10 @@ async function loadOrCreateAlone(deps: ServerDeps, playerId: string, now: number
  * la file n'empêche jamais de jouer : on l'écrit dans le journal du serveur, et on continue.
  */
 async function settleFirst(deps: ServerDeps, playerId: string): Promise<void> {
+  // Après la fermeture, aucun combat n'est plus joué : celui dû plus tard ne l'est jamais.
+  const until = Math.min(deps.clock(), seasonEndOf(deps.seasonStart));
   try {
-    await settleDue(deps.repo, deps.war, playerId, deps.clock(), deps.crowd);
+    await settleDue(deps.repo, deps.war, playerId, until, deps.crowd);
   } catch (error) {
     deps.log?.(error);
   }
@@ -168,6 +183,7 @@ export async function handleOrder(
     const clock = deps.clock();
     if (clock < deps.seasonStart) return { status: "closed" };
     const loaded = await loadOrCreate(deps, playerId, clock);
+    if (loaded === null) return { status: "closed" };
 
     const already = await deps.repo.findOutcome(playerId, orderId);
     if (already !== null) {
@@ -176,6 +192,8 @@ export async function handleOrder(
 
     // L'horloge du serveur peut reculer d'un rien ; le jeu, jamais.
     const now = Math.max(clock, loaded.state.now);
+    // La saison fermée, plus aucun ordre (R-139) ; un ordre déjà traité se rejoue, plus haut.
+    if (now >= seasonEndsAt(loaded.state)) return { status: "closed" };
     const step = advance(loaded.state, now);
     // Contre un autre humain : sa vraie partie, ou l'attaque visée, lues par le serveur.
     const aimed = await contextFor(deps.repo, deps.war, step.state, order);
@@ -206,6 +224,8 @@ export async function handleState(deps: ServerDeps, playerId: string): Promise<S
     const clock = deps.clock();
     if (clock < deps.seasonStart) return { status: "closed" };
     const loaded = await loadOrCreate(deps, playerId, clock);
+    if (loaded === null) return { status: "closed" };
+    // Après la fermeture, le moteur rend la partie figée à la fin, à chaque visite.
     const now = Math.max(clock, loaded.state.now);
     const step = advance(loaded.state, now);
 

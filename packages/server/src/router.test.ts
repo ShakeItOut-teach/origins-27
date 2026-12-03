@@ -3,7 +3,7 @@
 // réponse ». Ces tests ont été écrits d'après `supabase/functions/jeu/index.ts` avant que sa
 // logique ne passe ici : ils prouvent que le remaniement n'a rien changé.
 import { CROWD_MAX_TAKEN, DAY_MS } from "@o27/core";
-import { BALANCE, RATE_LIMITS } from "@o27/data";
+import { BALANCE, RATE_LIMITS, SEASON_DAYS } from "@o27/data";
 import type { ServerRoute } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { CHAT_LIMITS } from "./chat";
@@ -436,6 +436,19 @@ describe("/ordre", () => {
     expect(outcome.ok).toBe(false);
     expect(t.db.argsOf("noter_refus")).toEqual([{ p_jour: "2027-01-04", p_code: outcome.error }]);
     expect(t.names().slice(-3)).toEqual(["montrer_vitrine", "noter_refus", "noter_ordre"]);
+  });
+
+  it("après la fermeture : 403 { status: closed }, le refus est compté", async () => {
+    const t = setup();
+    expect((await t.post("ordre", harvest)).status).toBe(200);
+    t.time.now = START + SEASON_DAYS * DAY_MS;
+    const reply = await t.post("ordre", {
+      orderId: "00000000-0000-4000-8000-000000000002",
+      order: { type: "harvest", taps: 1 },
+    });
+    expect(reply).toEqual({ status: 403, headers: JSON_HEADERS, body: { status: "closed" } });
+    await t.settle();
+    expect(t.db.argsOf("noter_refus")).toEqual([{ p_jour: "2027-01-28", p_code: "closed" }]);
   });
 
   it("mal formé : 400 { status: invalid }, rien n'est noté", async () => {
