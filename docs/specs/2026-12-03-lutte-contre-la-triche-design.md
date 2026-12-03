@@ -1,7 +1,7 @@
 # La lutte contre la triche — conception (proposition)
 
 Date : 2026-12-03 · État : **proposition ; le propriétaire a répondu le 03/12/2026 aux
-questions qu'elle posait (ADR 0054 et ADR 0055). Ces ADR l'emportent sur ce document pour
+questions qu'elle posait (ADR 0054, ADR 0055 et ADR 0057). Ces ADR l'emportent sur ce document pour
 ce qu'ils décident. Construit : R-142a, aucun échange entre joueurs, et R-142b, la marque de
 l'IP (partie 13).** Tâche R-142 du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
 
@@ -70,6 +70,11 @@ français et en anglais.
   récidive dans la même saison.
 - **La partie de test, gardien le temps de vérifier** (ADR 0055, section 4) : « Oui, le temps
   de vérifier ».
+- **La récidive** (ADR 0057, section 1) : « Oui (Recommandé) » : une nouvelle triche du même
+  genre, vue après la sanction précédente ; les pillages déjà punis ne comptent pas deux fois.
+- **L'annulation remet la zone** (ADR 0057, section 2) : « Oui, elle remonte (Recommandé) ».
+- **Les léviathans prennent aussi les réserves** (ADR 0057, section 3) : « Aussi les
+  réserves ».
 - **Pas de hasard** (ADR 0018, règle `B-25`) : les attaques des léviathans se décident par la
   puissance, comme tout combat.
 
@@ -156,8 +161,9 @@ plusieurs « nourrissière ».
 
 - Décision : tout part tout seul, effacements compris (ADR 0036, section 5 ; ADR 0054,
   section 2). Le propriétaire garde l'annulation d'un bannissement.
-- Lecture, à confirmer : une « récidive », c'est une nouvelle triche **du même genre** (ADR 0037,
-  section 8), vue après la sanction précédente ; les mêmes pillages ne comptent pas deux fois.
+- Décision (ADR 0037, section 8 ; ADR 0057, section 1) : une « récidive », c'est une nouvelle
+  triche **du même genre**, vue après la sanction précédente ; les mêmes pillages ne comptent
+  pas deux fois.
 - Proposition : un effacement ou une suppression ne part jamais sur un simple signalement :
   seulement sur une triche vue par le jeu, ou jugée par le propriétaire.
 - Décision (ADR 0055, section 3) : les sanctions se comptent dans la saison ; à la saison
@@ -281,7 +287,7 @@ fenêtre ne nomme un autre joueur.
   sanction, dans les mots du propriétaire : « Suppression cellule pure et simple ». Sur la
   carte, les léviathans sont à côté de sa cellule ; chaque frappe a son rapport.
 - **Annulation** : « Votre bannissement est annulé. » et, selon le choix du propriétaire,
-  « Vos troupes vous sont rendues. » Sa cellule retourne dans sa zone (lecture, à confirmer :
+  « Vos troupes vous sont rendues. » Sa cellule retourne dans sa zone (ADR 0057, section 2 :
   annuler défait aussi la descente).
 - **Cellule effacée** (tricheur ou « nourrissière ») : à sa connexion suivante, « Votre cellule
   a été effacée pour triche. Vous repartez de zéro. » puis il recommence une cellule neuve
@@ -306,11 +312,10 @@ Proposition, dans `core`, sans hasard (règle `B-25`) :
   rentrent aussitôt, sans rien rapporter.
 - **Les léviathans** arrivent à l'heure du bannissement. Ils frappent toutes les
   `strikeMinutes` minutes (proposition : 10). À chaque frappe, ils détruisent `lossPercent` %
-  des troupes du joueur (proposition : 50, au moins une). Ils sont « surpuissants » par
-  construction : leur frappe ne se compare à aucune défense ; ni bouclier, ni mode absent, ni
-  nuit ne les écartent.
-- Lecture, à confirmer : ils prennent des troupes, pas de réserves ; ses mots ne parlent que
-  des troupes (« jusqu'à ce qu'il n'ai plus une troupe »).
+  des troupes du joueur (proposition : 50, au moins une) et prennent `reservePercent` % de ses
+  réserves (ADR 0057, section 3 ; proposition à régler par `equilibrage`). Ils sont
+  « surpuissants » par construction : leur frappe ne se compare à aucune défense ; ni bouclier,
+  ni mode absent, ni nuit ne les écartent.
 - **Ils partent avec la dernière troupe** (ADR 0054, section 3). Avec la moitié des troupes à
   chaque frappe, il faut au plus une vingtaine de frappes, même pour une très grande armée : le
   rattrapage reste dans le budget d'`advance` (règle `B-22`, `budget.test.ts`), et un test le
@@ -361,12 +366,8 @@ cascade`, règle `C-09`).
 
 ## 11. Ce qui reste à préciser avec le propriétaire
 
-Trois lectures de ce document restent à lui faire confirmer :
-
-- une « récidive », c'est une nouvelle triche du même genre, vue après la sanction précédente
-  (partie 4) ;
-- annuler un bannissement défait aussi la descente à la première zone (partie 7) ;
-- les léviathans prennent des troupes, pas des réserves (partie 8).
+Rien pour le moment. Les trois lectures qui restaient (la récidive, l'annulation qui remet la
+zone, les léviathans et les réserves) ont leur réponse le 03/12/2026 (ADR 0057).
 
 Les 3 points de l'ADR 0054 (« Ce qui reste à préciser pour R-142 ») ont leur réponse le
 03/12/2026 (ADR 0055) :
