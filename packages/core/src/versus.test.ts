@@ -1,4 +1,4 @@
-import { BALANCE, BANNER_IDS } from "@o27/data";
+import { BALANCE, BANNER_IDS, TROOP_IDS } from "@o27/data";
 import type { BannerId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -312,6 +312,93 @@ describe("défendre un allié", () => {
     expect(home.escort).toBeNull();
     expect(home.troops.hunter).toBe(30 - (helped.summary?.helpersLost ?? 0));
     expect(home.reports[0]?.kind).toBe("escort");
+  });
+});
+
+/**
+ * Aucun échange ni don entre joueurs (décision du propriétaire, ADR 0035, section 6) : le
+ * pillage est le seul passage de ressources d'un joueur à un autre. Il ne crée rien, ne perd
+ * rien en route, ne touche pas aux réserves des alliés venus en renfort, et aucune troupe ne
+ * change de camp. Un changement qui ouvrirait un autre passage casse ces tests.
+ */
+describe("aucun échange entre joueurs : le pillage est le seul passage", () => {
+  /** Une attaque contre `d`, défendu par un allié du banc venu en renfort. */
+  function guarded(attackers: number, defenders: number) {
+    const { a, d } = pair(attackers, defenders);
+    const others = oceanRivals(d).filter((rival) => rival.id !== `o:${String(a.slot)}`);
+    const spot = others[0];
+    if (spot === undefined) throw new Error("voisin attendu");
+    const h0 = human(9, Number(spot.id.slice(2)), 5, banner(1), 0, NOW - 2 * 3_600_000);
+    const helper = withCrowd(h0, { cards: [humanCard(d), humanCard(a)] });
+    const sent = send(a, d, attackers);
+    if (!sent.ok || sent.state.raid === null) throw new Error("envoi attendu");
+    const attack = "00000000-0000-4000-8000-000000000002";
+    const went = applyOrder(
+      helper,
+      { type: "reinforceAlly", attack, slot: d.slot, party: partyOf({ hunter: 5 }) },
+      helper.now,
+      { attack: { id: attack, slot: d.slot, resolveAt: sent.state.raid.resolveAt } },
+    );
+    if (!went.ok) throw new Error(`renforts attendus : ${went.error}`);
+    const when = sent.state.raid.resolveAt;
+    const result = resolveDuel({
+      attack,
+      attacker: sent.state,
+      defender: d,
+      helpers: [went.state],
+    });
+    // Chacun tel qu'il serait à l'heure du combat, sans combat.
+    const before = {
+      attacker: advance(sent.state, when).state,
+      defender: advance(d, when).state,
+      helper: advance(went.state, when).state,
+    };
+    return { result, before };
+  }
+
+  it("ce que perd le défenseur est exactement ce que porte l'attaquant, rien de plus", () => {
+    const { result, before } = guarded(60, 10);
+    expect(result.summary?.attackerWon).toBe(true);
+    const raid = result.attacker.state.raid;
+    if (raid === null) throw new Error("attaque attendue");
+    const after = result.defender.state.resources;
+    expect(before.defender.resources.sugar - after.sugar).toBe(raid.sugar);
+    expect(before.defender.resources.bricks - after.bricks).toBe(raid.bricks);
+    expect(before.defender.resources.proteins - after.proteins).toBe(raid.proteins);
+    expect(raid.sugar + raid.bricks + raid.proteins).toBeGreaterThan(0);
+    // L'attaquant ne reçoit rien pendant le combat : le butin n'entre qu'à son retour.
+    expect(result.attacker.state.resources).toEqual(before.attacker.resources);
+    // L'allié venu en renfort ne donne ni ne reçoit rien.
+    expect(result.helpers[0]?.state.resources).toEqual(before.helper.resources);
+  });
+
+  it("une attaque repoussée ne fait passer aucune ressource", () => {
+    const { result, before } = guarded(20, 60);
+    expect(result.summary?.attackerWon).toBe(false);
+    const raid = result.attacker.state.raid;
+    expect([raid?.sugar, raid?.bricks, raid?.proteins]).toEqual([0, 0, 0]);
+    expect(result.defender.state.resources).toEqual(before.defender.resources);
+    expect(result.helpers[0]?.state.resources).toEqual(before.helper.resources);
+  });
+
+  it("aucune troupe ne change de camp : chacun ne fait que perdre les siennes", () => {
+    for (const [attackers, defenders] of [
+      [60, 10],
+      [20, 60],
+    ] as const) {
+      const { result, before } = guarded(attackers, defenders);
+      const raid = result.attacker.state.raid;
+      const escort = result.helpers[0]?.state.escort;
+      if (raid === null || escort === null || escort === undefined) {
+        throw new Error("attaque et renforts attendus");
+      }
+      for (const id of TROOP_IDS) {
+        expect(result.defender.state.troops[id]).toBeLessThanOrEqual(before.defender.troops[id]);
+        expect(result.attacker.state.troops[id]).toBe(before.attacker.troops[id]);
+        expect(raid.outcome?.losses[id] ?? 0).toBeGreaterThanOrEqual(0);
+        expect(escort.losses[id]).toBeGreaterThanOrEqual(0);
+      }
+    }
   });
 });
 
