@@ -259,11 +259,16 @@ rouge du stock est ajouté, et seules les téléportations ont des rappels (ADR 
 2 autres rangs et l'alliance décide ; le groupement de chaque alliance est caché ; le vote
 parmi tous les membres ne vaut que sans vice-chef, et jusqu'à 10 membres le chef nomme
 jusqu'à 4 vice-chefs (ADR 0051). Il garde la paire « Symbiotes » et « Spores » ; l'alliance
-choisit ses noms dans une liste liée au thème du jeu, et seul le chef les change (ADR 0052).
+choisit ses noms dans une liste liée au thème du jeu, et seul le chef les change (ADR 0052). Il vise
+début janvier pour la première vraie saison ;
+on construit la fin de saison en parallèle, et les étapes A, D et E sont commencées le
+03/12/2026 (D et E auront leurs tâches, R-141 et R-142, à créer) ; la liste des noms garde la
+paire E et ajoute la paire F (« Ancêtres » et « Embryons ») ; « tous deviennent des spores »
+et peuvent être promus par le chef et les vice-chefs (ADR 0053).
 
 **Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
-confirmer ou préciser est dans l'ADR 0052 (« Ce qui reste à préciser pour R-139 ») ; elle
-remplace celles des ADR 0025 à 0045 et 0051.
+confirmer ou préciser est dans l'ADR 0053 (« Ce qui reste à préciser pour R-139 ») ; elle
+remplace celles des ADR 0025 à 0045, 0051 et 0052.
 
 **L'arbre de l'alliance** (02/12/2026, ADR 0038, tâche R-140). Les noms « L'arbre de
 l'alliance », « Symbiose » et « recherche conseillée », les maturations et les quatre
@@ -926,10 +931,10 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   à la saison suivante, et des amis qui se regroupent après avoir rejoint une alliance. Si
   médailles et apparence durent au-delà de la saison, elles suivent le compte du joueur
   (R-106) et survivent à l'effacement des tables de saison (R-12). L'apparence ne cache ni la
-  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0052, « Ce qui reste à
+  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0053, « Ce qui reste à
   préciser pour R-139 ».
 - **Réponses du propriétaire (ADR 0026 et 0027) :** les 16 questions ont une réponse ; ce qui
-  reste à trancher est dans l'ADR 0052, qui remplace les listes des ADR 0025 à 0045 et 0051.
+  reste à trancher est dans l'ADR 0053, qui remplace les listes des ADR 0025 à 0045, 0051 et 0052.
   Un nom choisi et un code pour chaque joueur (ADR 0028). Amis « un peu éloignés » (ADR 0032) ; déplacements légers,
   lents et coûteux (ADR 0029). Téléportation près du chef après l'alliance (ADR 0030), gratuite et immédiate (ADR 0031), valable 3 jours ; une autre offerte en montant d'étage ;
   coordonnées sur la carte (ADR 0032). Boutique d'apparences, modèle économique (ADR 0033). Un « stock » à ouvrir, rappels par
@@ -943,29 +948,39 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   comptes « nourrissière » (ADR 0044). 4 rangs, bannissement, point rouge du stock (ADR 0045).
   Échelle des rangs, noms proposés par nous et choisis par l'alliance, groupement caché, vote
   et vice-chefs d'une petite alliance (ADR 0051). Paire « Symbiotes » et « Spores », liste liée au thème, seul le chef change
-  les noms (ADR 0052) ; les autres paires de la liste restent à choisir.
-- **Découpage (03/12/2026)** : la tâche est découpée en six étapes (spécification, partie 14),
-  pour ouvrir la première vraie saison « Dans l'idée debut janvier » (lecture, à confirmer :
-  début janvier 2027) :
-  - **A, la saison se ferme** : le moteur et le serveur s'arrêtent à `F`, les parties sont
-    figées par lots, le classement de la saison et le podium sont comptés sans hasard et
-    s'affichent à l'écran de fermeture — en cours, branche `fin-saison-fermeture` puis une
+  les noms (ADR 0052). Début janvier, chantier en parallèle (étapes A, D et E
+  commencées), paires E et F, « tous deviennent des spores » et promotion par le chef et les
+  vice-chefs (ADR 0053).
+- **Découpage en étapes (03/12/2026)** : la fin de saison se construit en parallèle (ADR 0053,
+  section 2 : « On va essayer en parallèle »), pour ouvrir la première vraie saison « Dans
+  l'idée debut janvier » (ADR 0053, section 1 ; lecture, à confirmer : début janvier 2027, une
+  intention qui peut bouger). Le découpage est une **proposition, pas de lui** (ADR 0053,
+  section 2), repris dans la spécification (partie 14) :
+  - **A, la saison se ferme** : arrêt à `F`, parties figées par lots, classement de la saison
+    et podium comptés sans hasard, écran de fermeture — en cours depuis le 03/12/2026, une
     branche par tâche ;
-  - **B, la saison suivante** : plus tard (places par saison, lien, médailles et cellules de
-    métal, nom et code, amis, récapitulatif) ;
-  - **C, la vie d'alliance** : la discussion pendant la semaine et sa fermeture, avec R-140 ;
-  - **D, le stock et les téléportations** : R-141, une autre session ;
-  - **E, la lutte contre la triche** : R-142, une autre session ;
-  - **F, la boutique** : après le lancement réel (ADR 0035).
-    Deux questions de l'étape A attendent le propriétaire (spécification, partie 12 bis) : le
-    changement d'heure, et le podium APEX. La seule saison en ligne ferme le 20/12/2026 : avant
-    cette date, l'étape B ou un report de cette saison de test (spécification, partie 15).
+  - **B, la saison suivante** : une place par saison, lien d'inscription, semaine de
+    discussion, médaille et apparence, récapitulatif ; après A, plus tard ;
+  - **C, la vie d'alliance** : rangs, vice-chefs, chef inactif, vote, groupement caché, avec
+    l'arbre d'alliance (R-140) ;
+  - **D, le stock et les téléportations** : une tâche R-141, à créer dans le plan, commencée
+    dans une autre session ;
+  - **E, la lutte contre la triche** : une tâche R-142, à créer dans le plan, commencée dans
+    une autre session ;
+  - **F, la boutique** : après le lancement en réel (ADR 0036).
+
+  Deux questions de l'étape A attendent le propriétaire (spécification, partie 12 bis) : le
+  changement d'heure, et le podium APEX. La seule saison en ligne ferme le 20/12/2026 ; avant
+  cette date, il faudra l'étape B ou un report de cette saison de test (spécification,
+  partie 15).
+
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
 - **Attend :** rien pour écrire la spécification ; elle fera préciser au propriétaire ce que
-  ses réponses ne disent pas (liste dans l'ADR 0052). À livrer avant que le propriétaire
-  ouvre la première vraie saison ; plus d'échéance au 20/12/2026 (ADR 0026, réponse 1).
+  ses réponses ne disent pas (liste dans l'ADR 0053). À livrer avant que le propriétaire
+  ouvre la première vraie saison, qu'il vise début janvier (ADR 0053, section 1) ; plus
+  d'échéance au 20/12/2026 (ADR 0026, réponse 1).
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ### R-140 — L'arbre de l'alliance
@@ -1046,7 +1061,8 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   d'un ancien état) et du serveur ; mesures branchées ; captures téléphone et ordinateur.
 - **Attend :** la proposition des rangs d'alliance et de leurs pouvoirs (ADR 0037, section 2 ;
   4 rangs, ADR 0042, section 11, et ADR 0045, section 1 ; échelle et noms, ADR 0051, sections 1
-  et 2, et ADR 0052), où entreront le choix de la recherche conseillée, le panneau du chef, le retrait d'un
+  et 2, et ADR 0052 ; promotion, ADR 0053, section 4), où entreront le choix de la
+  recherche conseillée, le panneau du chef, le retrait d'un
   membre et l'accord donné à qui postule.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
