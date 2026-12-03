@@ -1,0 +1,56 @@
+/* « Aller à… » : sous « Remonter », à droite ; le champ s'ouvre juste en dessous. */
+.lens-world .lens-pill.coords-go-open {
+  top: calc(104px + env(safe-area-inset-top));
+  left: auto;
+  right: var(--space-3);
+}
+
+.coords-go-form {
+  position: absolute;
+  top: calc(156px + env(safe-area-inset-top));
+  right: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  width: min(320px, calc(100% - 2 * var(--space-3)));
+  padding: var(--space-2);
+  border: var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  background: var(--paper);
+}
+
+.coords-go-input {
+  flex: 1 1 160px;
+  min-width: 0;
+  min-height: var(--touch);
+  padding: 0 var(--space-2);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-number);
+  /* 17 px : en dessous de 16 px, Safari agrandit la page quand on touche le champ. */
+  font-size: var(--font-size-4);
+}
+
+/* Sur le papier, l'anneau est à l'encre : la gomme-gutte n'y serait pas assez lisible. */
+.coords-go-input:focus-visible,
+.coords-go-form .coords-go-show:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.coords-go-form .coords-go-show {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 0 var(--space-3);
+  min-height: var(--touch);
+}
+
+.coords-go-wrong {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--madder);
+  font-size: var(--font-size-2);
+}

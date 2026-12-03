@@ -2064,22 +2064,6 @@ p {
   opacity: 0.75;
 }
 
-.world-place {
-  position: absolute;
-  left: 50%;
-  bottom: -14px;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 4px 10px;
-  border: var(--line);
-  border-radius: var(--radius);
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-number);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
 .lens-corner {
   position: absolute;
   bottom: -6px;

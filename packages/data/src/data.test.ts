@@ -21,6 +21,8 @@ import {
   TRAIT_IDS,
   UI_ELEMENT_IDS,
   UNLOCKS,
+  ZONE_NAME_KEYS,
+  zoneNameKey,
 } from "./index";
 
 describe("table de déblocage", () => {
@@ -228,6 +230,15 @@ describe("textes", () => {
     }
     // Un fossile par jour de saison.
     expect(FOSSIL_IDS).toHaveLength(SEASON_DAYS);
+  });
+
+  it("chaque zone de l'océan et la terre ferme ont leur clé de nom", () => {
+    expect(ZONE_NAME_KEYS).toHaveLength(BALANCE.ocean.zones.length + 1);
+    BALANCE.ocean.zones.forEach((_, zone) => {
+      expect(zoneNameKey(zone)).toBe(`zone.${String(zone)}.name`);
+    });
+    expect(zoneNameKey(-3)).toBe("zone.0.name");
+    expect(zoneNameKey(99)).toBe("zone.4.name");
   });
 
   it("chaque palier livré après le premier a sa mise en scène", () => {
