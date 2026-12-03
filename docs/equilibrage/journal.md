@@ -739,3 +739,73 @@ export default { test: { include: ["<dossier>/*.test.ts"], testTimeout: 600_000 
 
 Commande : `pnpm exec vitest run --config <dossier>/mesure.config.mjs --dir <dossier>`
 (de trois à sept minutes). Les résultats s'écrivent dans `<dossier>/resultats.txt`.
+
+## 2026-12-03 — Fin de saison : le joueur absent les trois derniers jours (aucun chiffre changé)
+
+**Intention :** mesurer ce que la fermeture laisse à un joueur qui ne vient plus les trois
+derniers jours (R-139, tâche A3 ; spécification `docs/specs/2026-11-30-fin-de-saison-design.md`,
+partie 13) : « un joueur qui dort ne doit pas tout perdre ».
+
+**Changement :** aucun chiffre. `simulateHuman` reçoit `lastDay` (le dernier jour où le robot se
+connecte) et rend `closing`, la puissance et le rang de la partie figée à la fermeture. Le
+profil `HUMAN_ABSENT` est `HUMAN_TEN_A_DAY` avec `lastDay: 24`.
+
+**Mesure :** comme le 30/11/2026 (graine du monde 27, graines 1 à 8, place égale à la graine
+puis place 4), profil « absent ». Jusqu'au jour 24, les 16 parties sont identiques, jour par
+jour, à celles du robot « dix » de même graine et de même place (`identique=true` dans les 16 ;
+`human.test.ts` le garde pour la graine 7 à la place 4). Les 16 parties atteignent la zone
+éclairée le jour 18 et sortent des eaux le jour 22. La puissance à la fermeture est égale à celle de la fin du jour 27
+dans les 16 parties.
+
+| Place  | Puissance au jour 24 puis à la fermeture (rang), graines 1 à 8                                                                                                                                                  |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| graine | 36 505 → 34 932 (4 → 8), 35 877 → 31 982 (4 → 11), 33 830 → 32 930 (7 → 12), 35 902 → 30 815 (4 → 16), 34 702 → 30 785 (6 → 16), 26 672 → 25 122 (23 → 35), 31 995 → 29 332 (9 → 21), 31 422 → 29 615 (10 → 21) |
+| 4      | 36 542 → 32 647 (4 → 12), 37 387 → 33 625 (4 → 11), 35 140 → 31 720 (5 → 12), 35 902 → 30 815 (4 → 16), 36 157 → 30 897 (4 → 15), 33 832 → 32 250 (7 → 12), 36 095 → 31 802 (4 → 12), 31 960 → 29 692 (9 → 20)  |
+
+Pendant les trois jours d'absence, dans les 16 parties : 4 à 6 attaques repoussées, aucune
+subie, aucune faim ; l'armée perd de 19 à 56 cellules filles (place égale à la graine : de
+495–878 à 476–839). La cellule ne perd aucun niveau : la somme des niveaux d'organites passe
+de 170 ou 171 à 174, les chantiers lancés avant l'absence finissant seuls. Toute la baisse de
+puissance vient de l'armée.
+
+Ce qu'on en retient : le joueur absent perd de 3 à 15 % de sa puissance et de 4 à 12 rangs,
+pas tout. Il finit derrière les robots « dix » de même graine et de même place dans les 16
+parties (ils ont de 38 832 à 48 347), et le plus souvent derrière les robots « trois » aussi
+(devant eux dans 4 parties sur 16, à égalité dans 1) : trois jours d'absence à la fin coûtent
+plus que trois connexions par jour toute la saison. Rien à changer pour l'instant ; à comparer
+avec les vrais joueurs de la première saison.
+
+**Pour rejouer** (mêmes deux fichiers hors du dépôt que le 30/11/2026, même commande ; environ
+quatre minutes). `mesure.test.ts` :
+
+```ts
+import { appendFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
+import { it } from "vitest";
+import { simulateHuman } from "<racine du dépôt>/packages/bots/src/human";
+import { HUMAN_ABSENT, HUMAN_TEN_A_DAY } from "<racine du dépôt>/packages/bots/src/profiles";
+
+it("mesure", () => {
+  for (const place of ["graine", "4"]) {
+    const rows: string[] = [];
+    for (let seed = 1; seed <= 8; seed++) {
+      const slot = place === "graine" ? seed : 4;
+      const dix = simulateHuman({ ...HUMAN_TEN_A_DAY, seed, worldSeed: 27, slot });
+      const absent = simulateHuman({ ...HUMAN_ABSENT, seed, worldSeed: 27, slot });
+      const same = isDeepStrictEqual(dix.days.slice(0, 24), absent.days.slice(0, 24));
+      const [j24, j27] = [absent.days[23], absent.days[26]];
+      const away = absent.days.slice(24);
+      const sum = (key: "attacksRepelled" | "attacksSuffered" | "starved") =>
+        away.reduce((total, day) => total + day[key], 0);
+      rows.push(
+        `${seed} identique=${same} ${JSON.stringify(absent.milestones)}` +
+          ` j24=${j24?.power}/${j24?.rank} j27=${j27?.power}/${j27?.rank}` +
+          ` F=${absent.closing.power}/${absent.closing.rank} troupes=${j24?.troops}/${j27?.troops}` +
+          ` organites=${j24?.organelleLevels}/${j27?.organelleLevels}` +
+          ` repoussees=${sum("attacksRepelled")} subies=${sum("attacksSuffered")} faim=${sum("starved")}`,
+      );
+    }
+    appendFileSync("<dossier>/resultats.txt", `${place}\n${rows.join("\n")}\n`);
+  }
+});
+```

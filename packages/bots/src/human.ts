@@ -66,22 +66,17 @@ import {
   TROOP_IDS,
 } from "@o27/data";
 import type { Order, OrganelleId, TroopId } from "@o27/data";
+import { closingAt, sessionsOn } from "./profiles";
+import type { Closing, HumanProfile } from "./profiles";
 
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 const MICRO = 1_000_000;
 
-export interface HumanOptions {
+export interface HumanOptions extends HumanProfile {
   readonly seed: number;
   readonly worldSeed: number;
   readonly slot: number;
-  readonly days: number;
-  /** Connexions par jour, réparties sur seize heures de veille. */
-  readonly sessionsPerDay: number;
-  /** Durée d'une connexion, en minutes. */
-  readonly sessionMinutes: number;
-  /** Attaques envoyées contre des rivaux, par jour au plus. */
-  readonly raidsPerDay: number;
   /** Pour les contrôles : chaque ordre tenté et sa réponse, et l'état à la fin de chaque jour. */
   readonly observe?: {
     readonly order?: (order: Order, result: OrderResult, before: PlayerState) => void;
@@ -127,6 +122,8 @@ export interface HumanReport {
   readonly days: readonly DayReport[];
   /** Jour où chaque étape a été atteinte ; `null` si jamais. */
   readonly milestones: Readonly<Record<string, number | null>>;
+  /** La partie figée à la fermeture de la saison : sa puissance et son rang (R-139). */
+  readonly closing: Closing;
 }
 
 /** Ordre de préférence pour bâtir et améliorer : produire d'abord, puis l'armée, puis le reste. */
@@ -516,12 +513,10 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     const before = { ...counts };
     let nothing = 0;
     let poor = 0;
-    for (let session = 0; session < options.sessionsPerDay; session++) {
+    const sessions = sessionsOn(options, day);
+    for (let session = 0; session < sessions; session++) {
       const start =
-        seasonStart +
-        (day - 1) * DAY_MS +
-        7 * HOUR_MS +
-        Math.floor((session * awake) / options.sessionsPerDay);
+        seasonStart + (day - 1) * DAY_MS + 7 * HOUR_MS + Math.floor((session * awake) / sessions);
       // Le premier jour, on découvre : les connexions sont trois fois plus longues.
       const length = options.sessionMinutes * 60_000 * (day === 1 ? 3 : 1);
       let lastBuild = "";
@@ -609,13 +604,5 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       sessionsTooPoor: poor,
     });
   }
-  return { days, milestones };
+  return { days, milestones, closing: closingAt(state) };
 }
-
-/** Le profil demandé par le propriétaire : dix connexions par jour, pillage moyen, jeu bien compris. */
-export const HUMAN_TEN_A_DAY: Omit<HumanOptions, "seed" | "worldSeed" | "slot"> = {
-  days: 27,
-  sessionsPerDay: 10,
-  sessionMinutes: 5,
-  raidsPerDay: 2,
-};
