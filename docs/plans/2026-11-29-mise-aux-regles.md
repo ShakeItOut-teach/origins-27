@@ -259,11 +259,16 @@ rouge du stock est ajouté, et seules les téléportations ont des rappels (ADR 
 2 autres rangs et l'alliance décide ; le groupement de chaque alliance est caché ; le vote
 parmi tous les membres ne vaut que sans vice-chef, et jusqu'à 10 membres le chef nomme
 jusqu'à 4 vice-chefs (ADR 0051). Il garde la paire « Symbiotes » et « Spores » ; l'alliance
-choisit ses noms dans une liste liée au thème du jeu, et seul le chef les change (ADR 0052).
+choisit ses noms dans une liste liée au thème du jeu, et seul le chef les change (ADR 0052). Il vise
+début janvier pour la première vraie saison ;
+on construit la fin de saison en parallèle, et les étapes A, D et E sont commencées le
+03/12/2026 (D a sa tâche, R-141, créée le même jour ; E aura la sienne, R-142, à créer) ; la liste des noms garde la
+paire E et ajoute la paire F (« Ancêtres » et « Embryons ») ; « tous deviennent des spores »
+et peuvent être promus par le chef et les vice-chefs (ADR 0053).
 
 **Encore ouvert — la fermeture et le podium.** La liste à jour de ce qui reste à lui faire
-confirmer ou préciser est dans l'ADR 0052 (« Ce qui reste à préciser pour R-139 ») ; elle
-remplace celles des ADR 0025 à 0045 et 0051.
+confirmer ou préciser est dans l'ADR 0053 (« Ce qui reste à préciser pour R-139 ») ; elle
+remplace celles des ADR 0025 à 0045, 0051 et 0052.
 
 **L'arbre de l'alliance** (02/12/2026, ADR 0038, tâche R-140). Les noms « L'arbre de
 l'alliance », « Symbiose » et « recherche conseillée », les maturations et les quatre
@@ -926,10 +931,10 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   à la saison suivante, et des amis qui se regroupent après avoir rejoint une alliance. Si
   médailles et apparence durent au-delà de la saison, elles suivent le compte du joueur
   (R-106) et survivent à l'effacement des tables de saison (R-12). L'apparence ne cache ni la
-  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0052, « Ce qui reste à
+  cellule ni ses niveaux (F-14, charte). Ce qui reste à trancher : ADR 0053, « Ce qui reste à
   préciser pour R-139 ».
 - **Réponses du propriétaire (ADR 0026 et 0027) :** les 16 questions ont une réponse ; ce qui
-  reste à trancher est dans l'ADR 0052, qui remplace les listes des ADR 0025 à 0045 et 0051.
+  reste à trancher est dans l'ADR 0053, qui remplace les listes des ADR 0025 à 0045, 0051 et 0052.
   Un nom choisi et un code pour chaque joueur (ADR 0028). Amis « un peu éloignés » (ADR 0032) ; déplacements légers,
   lents et coûteux (ADR 0029). Téléportation près du chef après l'alliance (ADR 0030), gratuite et immédiate (ADR 0031), valable 3 jours ; une autre offerte en montant d'étage ;
   coordonnées sur la carte (ADR 0032). Boutique d'apparences, modèle économique (ADR 0033). Un « stock » à ouvrir, rappels par
@@ -943,13 +948,47 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   comptes « nourrissière » (ADR 0044). 4 rangs, bannissement, point rouge du stock (ADR 0045).
   Échelle des rangs, noms proposés par nous et choisis par l'alliance, groupement caché, vote
   et vice-chefs d'une petite alliance (ADR 0051). Paire « Symbiotes » et « Spores », liste liée au thème, seul le chef change
-  les noms (ADR 0052) ; les autres paires de la liste restent à choisir.
+  les noms (ADR 0052). Début janvier, chantier en parallèle (étapes A, D et E
+  commencées), paires E et F, « tous deviennent des spores » et promotion par le chef et les
+  vice-chefs (ADR 0053).
+- **Découpage en étapes (03/12/2026)** : la fin de saison se construit en parallèle (ADR 0053,
+  section 2 : « On va essayer en parallèle »), pour ouvrir la première vraie saison « Dans
+  l'idée debut janvier » (ADR 0053, section 1 ; lecture, à confirmer : début janvier 2027, une
+  intention qui peut bouger). Le découpage est une **proposition, pas de lui** (ADR 0053,
+  section 2), repris dans la spécification (partie 14) :
+  - **A, la saison se ferme** : arrêt à `F`, parties figées par lots, classement de la saison
+    et podium comptés sans hasard, écran de fermeture — en cours depuis le 03/12/2026, une
+    branche par tâche ;
+  - **B, la saison suivante** : une place par saison, lien d'inscription, semaine de
+    discussion, médaille et apparence, récapitulatif ; après A, plus tard ;
+  - **C, la vie d'alliance** : rangs, vice-chefs, chef inactif, vote, groupement caché, avec
+    l'arbre d'alliance (R-140) ;
+  - **D, le stock et les téléportations** : une tâche R-141, à créer dans le plan, commencée
+    dans une autre session ;
+  - **E, la lutte contre la triche** : une tâche R-142, à créer dans le plan, commencée dans
+    une autre session ;
+  - **F, la boutique** : après le lancement en réel (ADR 0036).
+
+  Deux questions de l'étape A attendent le propriétaire (spécification, partie 12 bis) : le
+  changement d'heure, et le podium APEX. La seule saison en ligne ferme le 20/12/2026 ; avant
+  cette date, il faudra l'étape B ou un report de cette saison de test (spécification,
+  partie 15).
+
+  **L'heure de fermeture de la saison en ligne (tâche A1, 03/12/2026).** La saison en ligne a
+  commencé le 23/11/2026 entre 20 h 59 et 21 h 10, heure de Paris (lu dans les heures de la
+  CI qui a appliqué la migration de la première saison, entre 19 h 59 min 32 s et 20 h 10 min
+  23 s UTC ; la ligne de `saisons` elle-même n'est pas lisible de l'extérieur). Elle ferme
+  27 jours plus tard : **le 20/12/2026 entre 20 h 59 et 21 h 10, heure de Paris**. Après
+  cette heure, une fois A1 en ligne, les ordres sont refusés (`closed`) et chaque partie
+  reste figée à la fermeture. L'heure exacte est à confirmer dans la partie de test en ligne.
+
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
 - **Attend :** rien pour écrire la spécification ; elle fera préciser au propriétaire ce que
-  ses réponses ne disent pas (liste dans l'ADR 0052). À livrer avant que le propriétaire
-  ouvre la première vraie saison ; plus d'échéance au 20/12/2026 (ADR 0026, réponse 1).
+  ses réponses ne disent pas (liste dans l'ADR 0053). À livrer avant que le propriétaire
+  ouvre la première vraie saison, qu'il vise début janvier (ADR 0053, section 1) ; plus
+  d'échéance au 20/12/2026 (ADR 0026, réponse 1).
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ### R-140 — L'arbre de l'alliance
@@ -1030,8 +1069,48 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   d'un ancien état) et du serveur ; mesures branchées ; captures téléphone et ordinateur.
 - **Attend :** la proposition des rangs d'alliance et de leurs pouvoirs (ADR 0037, section 2 ;
   4 rangs, ADR 0042, section 11, et ADR 0045, section 1 ; échelle et noms, ADR 0051, sections 1
-  et 2, et ADR 0052), où entreront le choix de la recherche conseillée, le panneau du chef, le retrait d'un
+  et 2, et ADR 0052 ; promotion, ADR 0053, section 4), où entreront le choix de la
+  recherche conseillée, le panneau du chef, le retrait d'un
   membre et l'accord donné à qui postule.
+- **Écarts couverts :** aucun des rapports — décision du propriétaire
+
+### R-141 — Le stock et les téléportations
+
+- **Règles :** B-01, B-02, B-03, B-05, B-09, B-12, B-13, B-14, B-18, B-19, B-20, B-21, B-23,
+  B-24, B-25, C-09, C-15, C-16, C-17, F-03, F-07, F-11, F-12, F-13, F-19 ; décisions du
+  propriétaire du 01 au 03/12/2026 (ADR 0027 et 0028 ; ADR 0029 à 0032, 0034 et 0035 ;
+  ADR 0036, sections 2, 3 et 8 ; ADR 0037, sections 5 et 7 ; ADR 0042, sections 6, 7 et 10 ;
+  ADR 0043, sections 4 et 5 ; ADR 0045, section 3 ; ADR 0051, section 3)
+- **Gravité :** majeur
+- **Rôle :** `equilibrage` pour les chiffres, `backend-senior` et `interface-senior`
+- **Fichiers :** `docs/specs/2026-12-03-stock-et-teleportations-design.md` d'abord ; elle dit
+  les fichiers de `data`, du moteur, du serveur et de l'écran (sa partie 15)
+- **Constat :** le propriétaire veut « un espace genre "stock" à ouvrir » (ADR 0034), avec
+  un point rouge sur ce qui est nouveau et l'objet qu'on voit partir vers lui (ADR 0045) ; des
+  rappels « Plus particulièrement les téléportations » (ADR 0042), par « message du jeu »
+  (ADR 0035), « Quand on obtient la chose et quand on se reconnecte le lendemain et le
+  surlendemain » (ADR 0037) ; une téléportation près du chef en entrant dans une alliance,
+  gratuite, immédiate, valable 3 jours (ADR 0030 à 0032) ; une autre offerte en montant
+  d'étage (ADR 0031, 0032, 0034, 0035) ; les coordonnées « Dès le jour ou elle ouvre »
+  (ADR 0032) ; des « léger déplacements, lents mais possibles et couteux » (ADR 0029) ; deux
+  amis dans le même monde, « un peu éloignés » (ADR 0032), et un coin « amis » (ADR 0037).
+  Aujourd'hui, rien de cela n'existe : la place d'une cellule se calcule et ne se garde pas,
+  les coffres ont leur bouton, les accélérateurs ne sont qu'un nombre, aucune messagerie,
+  aucun ami.
+- **Terminé quand :** la spécification est écrite (fait le 03/12/2026, état : proposition) et
+  acceptée par le propriétaire (questions de sa partie 13) ; ses six tâches (partie 15) sont
+  en ligne : coordonnées, stock et point rouge, case propre et petits déplacements, les deux
+  téléportations, messagerie et rappels, l'ami et le coin « amis » ; tests du moteur et du
+  serveur ; version de la partie montée avec son exemple figé ; mesures branchées ; captures
+  téléphone et ordinateur.
+- **Attend :** les réponses aux questions de la spécification (partie 13) ; le nom et le code
+  du joueur (R-139, ADR 0028) pour l'ami. La messagerie est partagée avec R-139 : la première
+  des deux tâches qui en a besoin la construit. Les amis : la partie 9.3 et la tâche 12 de la
+  spécification de R-139 (_Jouer entre amis_) ont été écrites avant les ADR 0029 à 0032, qui
+  les remplacent ; proposition, à faire accepter : R-141 construit l'ami, son placement et la
+  case propre, et la spécification de R-139 est mise à jour avec sa session. Quitter une
+  alliance et les 24 h sans alliance n'ont pas encore de tâche : retirer la téléportation
+  d'alliance à la sortie attend celle qui les construira.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse
@@ -1946,7 +2025,8 @@ F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière 
 même PR. Cinq tâches de plus (R-133 à R-137) sont nées des relectures du gardien, le jour
 même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la relecture de R-11.
 R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036 et
-0037 ; réponses : ADR 0038 à 0041 et 0046 à 0050).
+0037 ; réponses : ADR 0038 à 0041 et 0046 à 0050), et R-141 (lot 3) aussi (ADR 0027 à 0032, 0034 à 0037, 0042,
+0043, 0045 et 0051).
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
 

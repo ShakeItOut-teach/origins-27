@@ -2,13 +2,12 @@
  * Le Muséum : à la fin d'une saison, il reste une planche de l'espèce du joueur. Elle est
  * calculée ici, par les règles, pour que le serveur garde la même que celle que l'écran montre.
  */
-import { SEASON_DAYS } from "@o27/data";
 import { apexLineage } from "./apex";
 import { crisisKind, crisisOf } from "./crisis";
 import { leagueOf, ranking } from "./power";
 import { speciesOf } from "./species";
 import type { PlayerState } from "./types";
-import { seasonDay } from "./unlock";
+import { seasonEndsAt } from "./unlock";
 
 /** Une planche du Muséum : ce qu'une espèce était à la fin d'une saison. */
 export interface MuseumPlate {
@@ -44,7 +43,7 @@ export function museumPlate(state: PlayerState): MuseumPlate {
   };
 }
 
-/** Vrai quand le dernier jour de la saison est passé. */
+/** Vrai à partir de la fermeture de la saison : le dernier jour est passé. */
 export function seasonOver(state: PlayerState, at: number): boolean {
-  return seasonDay(state, at) > SEASON_DAYS;
+  return at >= seasonEndsAt(state);
 }
