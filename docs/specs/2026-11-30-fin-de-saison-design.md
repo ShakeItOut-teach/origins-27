@@ -94,7 +94,9 @@ Ce que le jeu promet déjà au joueur, et que cette conception doit tenir :
   cousin, rang, total, ligue, lignée et place APEX, grande crise traversée. Elle est réécrite à
   chaque visite (`describeVisit`, `packages/server/src/community.ts:76` ; table `planches`,
   clé `(joueur, saison)`, `saison` = début en millisecondes, sans lien avec `saisons`) : après
-  le jour 27, elle peut encore changer.
+  le jour 27, elle pouvait encore changer. **Depuis la tâche A2** : une visite après `F`
+  n'écrit plus la planche (`describeVisit` donne `null`) ; seule la clôture l'écrit, depuis la
+  partie figée à `F` (partie 4.3, point 3). Elle ne change donc plus après `F`.
 - **Les classements** : six (`RANKING_IDS`, `packages/data/src/ids.ts:379`), calculés sur les
   500 places du monde du joueur, humains et organismes simulés mêlés (`ranking`,
   `packages/core/src/power.ts`). Aucun classement de toute la saison.
@@ -224,19 +226,26 @@ mondes (`B-12`, `B-14`).
    mesures comptent les lignes de `fins_de_saison` quand on les lit (partie 13), pour qu'aucune
    ligne ne devienne un passage obligé que tous les lots verrouillent tour à tour.
 3. **Figer par lots**, dans la fonction du serveur (le moteur est en TypeScript). Chaque requête
-   reçue après `F` (état, ordre, podium) prend d'abord un lot, **dans le monde du joueur** :
+   reçue après `F` (état, ordre, podium) prend d'abord un lot, **dans le monde du joueur**.
+   Depuis la tâche A2, ce sont la visite (`/etat`) et l'ordre (`/ordre`) ; les autres chemins
+   n'en prennent pas, et le chemin `podium` doit s'y ajouter avec la tâche A4 :
    - quand le monde du joueur est déjà compté, le lot est pris dans le premier monde pas encore
      compté (point 6) : un monde où personne ne revient avance quand même, grâce aux joueurs des
      autres mondes ;
-   - la première fois, la file de ce monde est remplie : une ligne par place prise dans ce
-     monde, au plus la taille d'un monde (500, `data`) ;
+   - la première fois, la file de ce monde est remplie : une ligne par place de ce monde qui a
+     une partie, au plus la taille d'un monde (500, `data`) ; une place dont la partie n'a
+     jamais été créée n'a rien à figer ;
    - les lignes du lot sont prises sans attendre celles qu'un autre traite
      (`for update skip locked`, `B-28`), dans l'ordre croissant des joueurs (`B-29`), et
      réservées un moment ;
    - le serveur avance chaque partie à `F` avec la foule de ce monde, calcule son résultat, sa
      vitrine et sa planche, puis écrit tout le lot en un seul appel : la partie (avec son
      numéro de version, `B-06`), sa ligne de `fins_de_saison`, sa vitrine et sa planche. Une
-     partie dont la version a bougé entre-temps est reprise au lot suivant ;
+     partie dont la version a bougé entre-temps est reprise au lot suivant. L'écriture
+     verrouille la partie avant sa ligne de `fins_de_saison`, dans le même ordre que
+     `transferer` (`B-29`). Si la foule de ce monde ne peut pas être lue, le lot n'est pas
+     écrit : une partie figée seule au monde aurait un faux rang ; il reste réservé, puis il est
+     repris ;
    - une ligne qui échoue plusieurs fois est mise de côté (`B-28`) : elle ne bloque pas les
      autres et ne compte pas dans le podium ; la mesure la montre ;
    - la taille du lot, le nombre d'essais et la durée de réservation sont des données (`data`).
@@ -293,11 +302,15 @@ mondes (`B-12`, `B-14`).
    « Le podium se compte » ; il n'invente aucun chiffre provisoire.
 10. **L'effacement** (accord écrit du propriétaire, ADR 0027, question 16 : « oui ») : les
     lignes de `fins_de_saison` et de `clotures_monde` d'une saison sont effacées 30 jours après
-    sa fin, par lots. Ce n'est pas un appel planifié : les requêtes du jeu le lancent après leur
+    sa fin, par lots. Ce n'est pas un appel planifié : les visites (`/etat`) le lancent après leur
     réponse, au plus une fois par heure et par instance du serveur, que la saison en cours soit
     fermée ou non (sinon une saison ne serait effacée qu'à la clôture d'une suivante, parfois
     plus de 30 jours après). La durée, la taille d'un lot et la période sont des données
-    (`data`). La
+    (`data`). Une saison assez vieille pour être effacée n'est plus figée : le serveur ne prend
+    plus de lot 30 jours après `F`, et la base refuse d'en remplir la file (elle reçoit la même
+    date que l'effacement) ; sans cela, la requête suivante remettrait la saison effacée dans la
+    file. La ligne d'un monde dans `clotures_monde` part quand plus aucune partie figée de sa
+    saison ne reste. La
     partie du joueur dans `etats_joueur` n'est pas touchée à l'étape A (elle n'est remplacée
     qu'à l'entrée dans la saison suivante, étape B), ni sa planche, ni le podium.
 
@@ -826,9 +839,11 @@ et 6 ci-dessous) :
   Terminé quand : tests du serveur, une partie absente est figée à `F`, une panne du lot ne
   fait pas échouer la requête du joueur, la planche ne change plus après `F`, l'effacement est
   lancé après la réponse au plus une fois par période et par instance et sa panne ne touche pas
-  le joueur ; test SQL, des
+  le joueur, un lot dont la foule n'a pas pu être lue n'est pas écrit, plus aucun lot 30 jours
+  après `F` ; test SQL, des
   parties de deux mondes figées par lots, prises sans attente et par joueur croissant, une
-  ligne qui échoue mise de côté sans bloquer les autres, l'effacement à 30 jours ; la section 9
+  ligne qui échoue mise de côté sans bloquer les autres, l'effacement à 30 jours par index, une
+  saison effacée jamais remise dans la file ; la section 9
   de `supabase/tests/acces.sql` (suppression du compte) couvre `fins_de_saison`, et
   `transferer` la déplace ; un exemple figé d'une ligne de `fins_de_saison` est relu par
   `deserializeState`.
@@ -841,7 +856,7 @@ et 6 ci-dessous) :
   ensuite, un monde sans aucune place compté comme compté, un monde dont aucun joueur ne revient
   figé puis compté par les seules requêtes d'un autre monde jusqu'au podium prêt, deux mondes comptés en même temps sans s'attendre en croix, rang dans la saison compté par lots et seulement une fois le podium prêt, une clôture n'écrit jamais plus que le plafond
   par saison (`B-13`), `podiums` sans identifiant de joueur (`C-09`) ; tests du serveur du
-  chemin `podium`. Les médailles sont l'étape B.
+  chemin `podium` ; la mesure de la clôture (parties à figer, figées, mises de côté, partie 13) se lit sur l'écran du gardien. Les médailles sont l'étape B.
 - **A5 — L'écran de fermeture** (tâche 6). Terminé quand : au jour 27, le compte à rebours dit
   l'heure ; après `F`, plus aucun bouton d'action, la cellule figée, la planche, les rangs, le
   podium et ses choix réalisés, « Le podium se compte » tant qu'il n'est pas prêt ; captures

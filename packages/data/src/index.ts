@@ -1,6 +1,8 @@
 export * from "./ids";
 export * from "./schema";
 export { BALANCE } from "./balance";
+export { SEASON_CLOSING, SeasonClosingSchema } from "./closing";
+export type { SeasonClosing } from "./closing";
 export { RATE_LIMITS, RateLimitSchema, SERVER_ROUTES } from "./limits";
 export type { RateLimit, ServerRoute } from "./limits";
 export { CHEAT, CheatSchema } from "./cheat";

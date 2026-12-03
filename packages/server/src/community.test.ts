@@ -107,9 +107,11 @@ describe("ce que le serveur note d'une visite", () => {
     expect(describeVisit(ALICE, state, state.now, null).plate).toEqual(museumPlate(state));
   });
 
-  it("la saison finie, la planche est gardée quel que soit le palier atteint", () => {
-    const state = player(SEASON_DAYS + 1, { tier: 4 });
-    expect(describeVisit(ALICE, state, state.now, null).plate).toEqual(museumPlate(state));
+  it("la saison fermée, la visite n'écrit plus la planche : le lot qui fige la partie l'écrit (R-139)", () => {
+    for (const tier of [4, 12]) {
+      const state = player(SEASON_DAYS + 1, { tier });
+      expect(describeVisit(ALICE, state, state.now, null).plate).toBeNull();
+    }
   });
 });
 

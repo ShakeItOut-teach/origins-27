@@ -7,145 +7,8 @@ import { BALANCE, GESTURE_KEEP_DAYS, GESTURE_MAX, RATE_LIMITS, SEASON_DAYS } fro
 import type { ServerRoute } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { CHAT_LIMITS } from "./chat";
-import { createFakeAuth, createFakeDb } from "./fake-db";
-import { createGame } from "./router";
 
-const START = Date.UTC(2027, 0, 1);
-const NOW = START + 3 * DAY_MS + 3_600_000;
-const SEASON = { id: 1, debut: new Date(START).toISOString(), graine: 27 };
-const INFO = { lang: "fr", device: "phone", installed: true, source: "discord" };
-const ORDER_ID = "00000000-0000-4000-8000-000000000001";
-
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const JSON_HEADERS = { ...CORS, "Content-Type": "application/json" };
-
-const BOB = {
-  slot: 41,
-  name: "Bobus maximus",
-  hue: 200,
-  tier: 4,
-  zone: 0,
-  scores: { power: 5000, cell: 4000, troops: 1000, loot: 0, defense: 0 },
-  week: 0,
-  contest: 0,
-  seenAt: NOW - 60_000,
-  family: "predation",
-};
-
-/** Un humain du monde 2 : il ne doit jamais apparaître dans la foule du monde 1. */
-const CARL = { ...BOB, slot: 7, name: "Carolus secundus" };
-
-const MESSAGE = {
-  id: 1,
-  slot: 3,
-  name: "Protomonas",
-  text: "Bonjour",
-  at: NOW - 1000,
-  mine: true,
-  reported: false,
-};
-
-/** Une fausse base qui se comporte comme la vraie pour une partie : versions, ordres, places. */
-function setup() {
-  const db = createFakeDb();
-  const time = { now: NOW };
-  const logs: unknown[] = [];
-  const waiting: Promise<unknown>[] = [];
-  const states = new Map<string, { etat: unknown; version: number }>();
-  const outcomes = new Map<string, unknown>();
-  let slots = 0;
-  let season: unknown = SEASON;
-  /** Le monde de chaque joueur, tel que la base le dit ; le monde 1 par défaut. */
-  const worlds = new Map<string, number>();
-
-  db.table("saisons", () => ({ data: season, error: null }));
-  db.table("etats_joueur", (f) => ({ data: states.get(String(f.joueur)) ?? null, error: null }));
-  db.table("ordres", (f) => {
-    const found = outcomes.get(`${String(f.joueur)}/${String(f.id)}`);
-    return { data: found === undefined ? null : { resultat: found }, error: null };
-  });
-  db.answer("prendre_place", () => slots++);
-  db.answer("enregistrer", (a) => {
-    const player = String(a.p_joueur);
-    const current = states.get(player)?.version ?? 0;
-    if (current !== a.p_version_attendue) return false;
-    if (a.p_ordre !== null) {
-      const key = `${player}/${typeof a.p_ordre === "string" ? a.p_ordre : ""}`;
-      if (outcomes.has(key)) return false;
-      outcomes.set(key, a.p_resultat);
-    }
-    states.set(player, { etat: a.p_etat, version: current + 1 });
-    return true;
-  });
-  for (const name of [
-    "noter_visite",
-    "noter_gestes",
-    "noter_ordre",
-    "noter_refus",
-    "montrer_vitrine",
-    "prendre_gisement",
-    "place_de",
-    "trouver_attaque",
-    "noter_attaque",
-    "noter_renfort",
-    "noter_espionnage",
-  ]) {
-    db.answer(name, () => null);
-  }
-  db.answer("monde_de", (a) => worlds.get(String(a.p_joueur)) ?? 1);
-  db.answer("lire_foule_du_monde", (a) =>
-    a.p_monde === 1
-      ? { cards: [BOB], taken: { "d:1:1:5": "2000" } }
-      : { cards: [CARL], taken: { "d:1:1:5": "7" } },
-  );
-  db.answer("attaques_dues", () => []);
-  db.answer("renforts_de", () => []);
-  db.answer("regler_attaque", () => true);
-
-  const auth = createFakeAuth(db.calls, {
-    JETON: { id: "joueur-1", is_anonymous: true },
-    ANCIEN: { id: "anonyme-2", is_anonymous: true },
-    COMPTE: { id: "compte-3", is_anonymous: false },
-    AUTRE: { id: "compte-4", is_anonymous: false },
-  });
-  const game = createGame({
-    db,
-    auth,
-    clock: () => time.now,
-    newSeed: () => 42,
-    log: (error) => logs.push(error),
-    waitUntil: (work) => waiting.push(work),
-  });
-
-  async function send(method: string, route: string, body: unknown, token: string | null) {
-    const reply = await game({
-      method,
-      path: `/functions/v1/jeu/${route}`,
-      authorization: token === null ? null : `Bearer ${token}`,
-      body: () => Promise.resolve(body),
-    });
-    return {
-      status: reply.status,
-      headers: reply.headers,
-      body: reply.body === null ? null : (JSON.parse(reply.body) as unknown),
-    };
-  }
-  const post = (route: string, body: unknown = null, token: string | null = "JETON") =>
-    send("POST", route, body, token);
-  /** Les travaux lancés après la réponse, attendus jusqu'au bout. */
-  const settle = async () => {
-    await Promise.all(waiting);
-  };
-  const names = () => db.calls.map((call) => call.name);
-  const noSeason = () => {
-    season = null;
-  };
-  return { db, auth, time, logs, waiting, states, worlds, post, send, settle, names, noSeason };
-}
+import { CORS, INFO, JSON_HEADERS, MESSAGE, NOW, ORDER_ID, setup, START } from "./router-setup";
 
 /** Le jeton de débit pris pour ce chemin, avant tout autre travail (règle B-08). */
 const TOKEN = (route: ServerRoute, player = "joueur-1") => ({
@@ -223,6 +86,7 @@ describe("/etat", () => {
       "enregistrer",
       "montrer_vitrine",
       "noter_visite",
+      "effacer_saisons_finies",
     ]);
     expect(t.db.argsOf("attaques_dues")).toEqual([
       { p_saison: 1, p_maintenant: NOW, p_joueur: "joueur-1", p_limite: 3 },
@@ -246,10 +110,10 @@ describe("/etat", () => {
     });
   });
 
-  it("après la réponse : la vitrine et la visite, deux travaux qui ne la retardent pas", async () => {
+  it("après la réponse : la vitrine, la visite et l'effacement dû, des travaux qui ne la retardent pas", async () => {
     const t = setup();
     const reply = await t.post("etat", { info: INFO });
-    expect(t.waiting).toHaveLength(2);
+    expect(t.waiting).toHaveLength(3);
     await t.settle();
     const state = (reply.body as { state: { slot: number; seasonStart: number } }).state;
     const [shown] = t.db.argsOf("montrer_vitrine");

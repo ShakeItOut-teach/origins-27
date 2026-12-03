@@ -26,6 +26,11 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   (`prendre_jeton`) avant tout autre travail, avec les chiffres de `data` (`RATE_LIMITS`). La
   table des chemins du routeur a les mêmes clés que `SERVER_ROUTES` : un chemin sans limite ne
   se compile pas, et `limits.test.ts` les essaie tous.
+- `freeze.ts` : la clôture de la saison (R-139) — après la fermeture, chaque visite (`/etat`) et
+  chaque ordre (`/ordre`) fige d'abord un lot de parties (`prendre_lot_a_figer`,
+  `ecrire_lot_fige`, appelés par `play.ts`) ; les autres chemins n'en figent pas. Une visite lance aussi,
+  au plus une fois par heure, l'effacement des saisons finies depuis 30 jours. Plus aucun lot
+  n'est pris 30 jours après la fermeture, ni sans la foule du monde du lot.
 - `mark.ts` : la marque brouillée de l'adresse IP d'une visite `/etat` (R-142b, ADR 0054),
   une empreinte HMAC-SHA-256 faite avec la clé secrète `IP_MARK_KEY` (réglages des fonctions de
   Supabase ; sans elle, aucune marque). Le calcul (`crypto.subtle`) est branché par la fonction.
