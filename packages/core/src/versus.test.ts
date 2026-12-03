@@ -317,9 +317,13 @@ describe("défendre un allié", () => {
 
 /**
  * Aucun échange ni don entre joueurs (décision du propriétaire, ADR 0035, section 6) : le
- * pillage est le seul passage de ressources d'un joueur à un autre. Il ne crée rien, ne perd
- * rien en route, ne touche pas aux réserves des alliés venus en renfort, et aucune troupe ne
- * change de camp. Un changement qui ouvrirait un autre passage casse ces tests.
+ * pillage est le seul passage de ressources d'un joueur à un autre. Ces tests gardent le chemin
+ * du combat et du pillage : ce que perd le défenseur est ce que porte l'attaquant, rien de
+ * plus ; les réserves des alliés venus en renfort ne bougent pas ; aucune troupe ne change de
+ * camp, ni pendant le combat ni au retour. Au retour, l'attaquant ne garde que ce qui tient
+ * dans sa réserve : le reste est perdu, jamais donné. Ils ne gardent pas les autres ordres : un
+ * nouvel ordre qui ferait passer quelque chose d'un joueur à un autre demanderait une décision
+ * du propriétaire, un ADR et ses propres tests (spécification R-142, partie 9).
  */
 describe("aucun échange entre joueurs : le pillage est le seul passage", () => {
   /** Une attaque contre `d`, défendu par un allié du banc venu en renfort. */
@@ -353,7 +357,14 @@ describe("aucun échange entre joueurs : le pillage est le seul passage", () => 
       defender: advance(d, when).state,
       helper: advance(went.state, when).state,
     };
-    return { result, before };
+    return { result, before, raid: sent.state.raid, escort: partyOf({ hunter: 5 }) };
+  }
+
+  /** Les troupes que la partie gagne au seul instant `at` (le retour d'un groupe). */
+  function gainedAt(state: PlayerState, at: number) {
+    const just = advance(state, at - 1).state;
+    const home = advance(just, at).state;
+    return { just, home };
   }
 
   it("ce que perd le défenseur est exactement ce que porte l'attaquant, rien de plus", () => {
@@ -386,18 +397,52 @@ describe("aucun échange entre joueurs : le pillage est le seul passage", () => 
       [60, 10],
       [20, 60],
     ] as const) {
-      const { result, before } = guarded(attackers, defenders);
+      const { result, before, raid: sentRaid, escort: sentEscort } = guarded(attackers, defenders);
       const raid = result.attacker.state.raid;
-      const escort = result.helpers[0]?.state.escort;
-      if (raid === null || escort === null || escort === undefined) {
+      const helperState = result.helpers[0]?.state;
+      const escort = helperState?.escort;
+      if (raid === null || helperState === undefined || escort === null || escort === undefined) {
         throw new Error("attaque et renforts attendus");
       }
+      // Pendant le combat : les groupes partis restent ceux qui sont partis, et personne ne perd
+      // plus de troupes qu'il n'en a envoyé.
+      expect(raid.party).toEqual(sentRaid.party);
+      expect(escort.party).toEqual(sentEscort);
+      const raidLosses = raid.outcome?.losses;
+      if (raidLosses === undefined) throw new Error("issue attendue");
       for (const id of TROOP_IDS) {
         expect(result.defender.state.troops[id]).toBeLessThanOrEqual(before.defender.troops[id]);
         expect(result.attacker.state.troops[id]).toBe(before.attacker.troops[id]);
-        expect(raid.outcome?.losses[id] ?? 0).toBeGreaterThanOrEqual(0);
+        expect(helperState.troops[id]).toBe(before.helper.troops[id]);
+        expect(raidLosses[id]).toBeGreaterThanOrEqual(0);
+        expect(raidLosses[id]).toBeLessThanOrEqual(raid.party[id]);
         expect(escort.losses[id]).toBeGreaterThanOrEqual(0);
+        expect(escort.losses[id]).toBeLessThanOrEqual(escort.party[id]);
       }
+
+      // Au retour, chacun ne retrouve que les siennes : le groupe parti moins ses pertes.
+      const attackerBack = gainedAt(result.attacker.state, raid.returnsAt);
+      expect(attackerBack.just.raid).not.toBeNull();
+      expect(attackerBack.home.raid).toBeNull();
+      if (escort.returnsAt === null) throw new Error("retour attendu");
+      const helperBack = gainedAt(helperState, escort.returnsAt);
+      expect(helperBack.just.escort).not.toBeNull();
+      expect(helperBack.home.escort).toBeNull();
+      for (const id of TROOP_IDS) {
+        expect(attackerBack.home.troops[id] - attackerBack.just.troops[id]).toBe(
+          raid.party[id] - raidLosses[id],
+        );
+        expect(helperBack.home.troops[id] - helperBack.just.troops[id]).toBe(
+          escort.party[id] - escort.losses[id],
+        );
+      }
+      // Et l'attaquant ne rapporte jamais plus que ce que le défenseur a perdu.
+      const res = (["sugar", "bricks", "proteins"] as const).map(
+        (kind) => attackerBack.home.resources[kind] - attackerBack.just.resources[kind],
+      );
+      expect(res[0]).toBeLessThanOrEqual(raid.sugar);
+      expect(res[1]).toBeLessThanOrEqual(raid.bricks);
+      expect(res[2]).toBeLessThanOrEqual(raid.proteins);
     }
   });
 });

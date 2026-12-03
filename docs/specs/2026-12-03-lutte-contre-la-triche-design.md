@@ -2,7 +2,7 @@
 
 Date : 2026-12-03 · État : **proposition ; le propriétaire a répondu le 03/12/2026 aux
 questions qu'elle posait (ADR 0054). Ces ADR l'emportent sur ce document pour ce qu'ils
-décident. Rien n'est construit.** Tâche R-142 du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
+décident. Construit : R-142a, aucun échange entre joueurs (partie 13).** Tâche R-142 du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
 
 Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité. Tout le reste
 est marqué : un **fait** se vérifie dans le dépôt ; une **lecture** est notre façon de
@@ -311,10 +311,13 @@ relit (règle `B-20`).
 ## 9. Aucun échange ni don entre joueurs
 
 Fait : rien ne le permet aujourd'hui (partie 2). Pour que cela dure, la tâche R-142a ajoute des
-tests du moteur : ce que perd un défenseur pillé est exactement ce que porte l'attaquant, une
-attaque repoussée ne fait rien passer, un allié venu en renfort ne donne ni ne reçoit rien, et
-aucune troupe ne change de camp. Un changement qui ouvrirait un autre passage casserait ces
-tests : il faudrait une décision du propriétaire et un ADR.
+tests du moteur, qui gardent le chemin du combat et du pillage : ce que perd un défenseur pillé
+est exactement ce que porte l'attaquant, une attaque repoussée ne fait rien passer, un allié
+venu en renfort ne donne ni ne reçoit rien, et aucune troupe ne change de camp, ni pendant le
+combat ni au retour. Au retour, l'attaquant ne garde que ce qui tient dans sa réserve : le reste
+est perdu, jamais donné. Ces tests ne gardent pas les autres ordres : un nouvel ordre qui ferait
+passer quelque chose d'un joueur à un autre demanderait une décision du propriétaire, un ADR et
+ses propres tests.
 
 ## 10. La base
 
@@ -362,7 +365,9 @@ récidives ; délai entre un signalement et sa décision.
 Chaque tâche est une branche, avec son test d'abord, la relecture du gardien et une
 vérification en ligne.
 
-1. **R-142a — Aucun échange entre joueurs** : les tests de la partie 9. N'attend rien.
+1. **R-142a — Aucun échange entre joueurs** : construite. Les tests de la partie 9 sont dans
+   `packages/core/src/versus.test.ts`, `describe` « aucun échange entre joueurs : le pillage
+   est le seul passage ».
 2. **R-142b — La marque de l'IP** : d'abord, vérifier en ligne quel en-tête les relais de
    Supabase réécrivent toujours ; puis l'en-tête passé par la fonction, la clé `IP_MARK_KEY`
    (posée une fois par le propriétaire dans les réglages des fonctions de Supabase), la marque
