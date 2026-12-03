@@ -8,8 +8,9 @@ L'ADR 0052 laissait 3 points ouverts (« Ce qui reste à préciser pour R-139 »
 les lui a posés avec des mots un peu différents de ceux de cette liste. Il lui proposait aussi
 deux façons de construire la fin de saison (par étapes ou en parallèle), et lui demandait une
 date pour la première vraie saison. Les questions citées ici sont celles de ce message. Il a
-répondu en citant chaque question ; il a répondu deux fois à la même question, sur la nouvelle
-alliance.
+répondu en citant un morceau de ce message à chaque fois : le plus souvent la question, mais
+pour la section 2 une des deux façons d'avancer, et pour la paire F une ligne de la liste. Il
+a répondu deux fois à la même question, sur la nouvelle alliance.
 
 Cet ADR garde ses réponses mot pour mot, avec ce qu'elles décident et ce qu'elles laissent
 ouvert. Ce qui n'est pas entre guillemets n'est pas de lui. Une **lecture** est une façon de
@@ -35,20 +36,21 @@ revanche, vous avez plus de choses à suivre et plus de relectures du gardien. �
 va essayer en parallèle »
 
 - Décision : on essaie de construire la fin de saison en parallèle.
-- Lecture, à confirmer : il accepte le découpage en étapes que notre message proposait. Ce
-  découpage est de nous :
+- Lecture, à confirmer : il accepte le découpage en étapes que notre message proposait.
+- **Proposition, pas de lui** : le découpage en étapes A à F :
   - A, la saison se ferme : fermeture, parties figées, classement, podium, écran de fermeture
     (R-139) ;
   - B, la saison suivante : une place par saison, lien d'inscription, semaine de discussion,
     médaille et apparence, récapitulatif ;
   - C, la vie d'alliance : rangs, vice-chefs, chef inactif, vote, groupement caché, avec
     l'arbre d'alliance (R-140) ;
-  - D, le stock et les téléportations (R-141) ;
-  - E, la lutte contre la triche (R-142) ;
-  - F, la boutique, après le lancement en réel (ADR 0035 et 0036).
-- Fait : le 03/12/2026, trois sessions ont commencé les étapes A, D et E, chacune sur ses
-  branches. B attend A ; C avance dans la session de l'arbre d'alliance ; F vient après le
-  lancement en réel.
+  - D, le stock et les téléportations (une tâche R-141, à créer dans le plan) ;
+  - E, la lutte contre la triche (une tâche R-142, à créer dans le plan) ;
+  - F, la boutique.
+- Fait : le 03/12/2026, trois sessions ont commencé les étapes A, D et E.
+- **Proposition, pas de lui** : B vient après A, dont elle a besoin (une place par joueur et par
+  saison) ; C se fait avec l'arbre d'alliance (R-140) ; F vient après le lancement en réel
+  (lecture de l'ADR 0035, section 5, encore à confirmer).
 
 ## 3. Les paires de noms
 
@@ -59,7 +61,9 @@ que E »
   que la paire E (« Symbiotes » et « Spores »). La lecture de l'ADR 0052 (section 1) est
   confirmée.
 
-Question, citée avec la ligne de la paire F : « F : Ancêtres / Embryons » Réponse : « celle ci »
+Question : « Quelles paires ajoutez-vous à côté de « Symbiotes / Spores » ? Vous pouvez aussi
+proposer une autre idée. » Il a répondu en citant la ligne « F : Ancêtres / Embryons » de la
+liste qui suivait. Réponse : « celle ci »
 
 - Décision : la paire F (« Ancêtres » pour le rang du haut, « Embryons » pour le rang du bas)
   entre dans la liste où l'alliance choisit ses noms (ADR 0052, section 2).
@@ -72,11 +76,11 @@ Question : « Une nouvelle alliance commence-t-elle avec « Symbiotes / Spores �
 chef choisisse une autre paire ? » Réponses : « tous deviennent des spores et pourront etre
 promu en symbiotes ensuite au bon vouloir du chef. » puis « et des vices chefs »
 
-- Décision : tous deviennent des « spores », le rang du bas, en entrant.
+- Décision : tous deviennent des « spores », le rang du bas.
 - Décision : ils pourront ensuite être promus « symbiotes », le rang du haut, au bon vouloir du
   chef et des vice-chefs.
 - Lecture, à confirmer : « tous » veut dire chaque membre qui entre dans l'alliance, qu'il y
-  soit placé d'office ou accepté après avoir postulé.
+  soit placé d'office ou accepté après avoir postulé, et il devient spore en entrant.
 - Lecture, à confirmer : sa réponse emploie les noms de la paire E ; une nouvelle alliance
   porte donc d'abord ces noms, et son chef peut passer à une autre paire de la liste (seul le
   chef change les noms, ADR 0052, section 3). Avec la paire F, on entre « Embryons » et on est
@@ -111,5 +115,5 @@ Les pouvoirs de chaque rang entrent dans la proposition des rangs d'alliance qu'
 
 - La première vraie saison est visée début janvier ; ce qui bloque son ouverture passe d'abord.
 - La fin de saison se construit en parallèle : étapes A, D et E commencées le 03/12/2026.
-- La liste des noms compte la paire E et la paire F ; chacun entre au rang du bas et peut être
-  promu par le chef et les vice-chefs.
+- La liste des noms contient la paire E et la paire F ; « tous deviennent des spores », le rang
+  du bas, et peuvent être promus par le chef et les vice-chefs.
