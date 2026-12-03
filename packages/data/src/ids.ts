@@ -398,7 +398,7 @@ export const UI_ELEMENT_IDS = [
   "energy",
   "troops",
   "hunt",
-  "chests",
+  "stock",
   "dailyQuests",
   "autoHarvest",
   "buildQueue",

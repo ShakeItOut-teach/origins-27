@@ -4,7 +4,11 @@
  */
 import { z } from "zod";
 
-export const GESTURES = ["goTo"] as const;
+/**
+ * `goTo` : le champ « Aller à » de la carte ; `stockOpen` : le stock ouvert ; `stockNewSeen` :
+ * un objet nouveau vu dans le stock (spécification R-141, section 14).
+ */
+export const GESTURES = ["goTo", "stockOpen", "stockNewSeen"] as const;
 export type Gesture = (typeof GESTURES)[number];
 /**
  * Au plus, pour un geste, entre deux visites : un compte plus grand serait abîmé ou inventé.

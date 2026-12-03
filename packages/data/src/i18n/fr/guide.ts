@@ -84,7 +84,7 @@ export const frGuide = {
   "guide.quests.text": "Chaque jour, quelques petites tâches. Chacune réussie donne un coffre.",
   "guide.chests.title": "Les coffres",
   "guide.chests.text":
-    "Vos récompenses arrivent dans des coffres. Touchez « Coffres à ouvrir » pour les ouvrir : ressources, énergie, accélérateurs.",
+    "Vos récompenses arrivent dans des coffres, rangés dans le « Stock ». Touchez-le pour les ouvrir : ressources, énergie, accélérateurs.",
   "guide.autoHarvest.title": "La récolte automatique",
   "guide.autoHarvest.text":
     "Vos expéditions peuvent repartir toutes seules vers le lieu le plus proche, tant qu’il reste de l’énergie et de la place en réserve. Activez-la depuis la goutte.",

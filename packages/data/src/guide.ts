@@ -64,7 +64,7 @@ export const GUIDE_STEPS: readonly GuideStep[] = z.array(GuideStepSchema).parse(
   { id: "troops", ui: ["troops"], go: "nursery" },
   { id: "hunt", ui: ["hunt"], go: "map" },
   { id: "quests", ui: ["dailyQuests"], go: "quests" },
-  { id: "chests", ui: ["chests"], go: null },
+  { id: "chests", ui: ["stock"], go: null },
   { id: "autoHarvest", ui: ["autoHarvest"], go: "map" },
   { id: "buildQueue", ui: ["buildQueue"], go: "cell" },
   { id: "rivals", ui: ["rivals", "raid"], go: "rivals" },

@@ -1,0 +1,78 @@
+/*
+ * Le stock (tâche R-141) : le point rouge dit ce qui est nouveau ; un objet qui arrive vole
+ * jusqu'au bouton, qui sursaute une fois (docs/identite/charte.md, « Mouvement »).
+ */
+.stock-open {
+  position: relative;
+}
+
+/* Le point : un rond plein de garance cerné d'encre, la teinte « Alerter » de la charte. */
+.stock-dot {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-left: var(--space-2);
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--madder);
+  vertical-align: middle;
+}
+
+.stock-open .stock-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  margin: 0;
+}
+
+.stock-open.is-arriving {
+  animation: stock-arrive 460ms 760ms ease-out;
+}
+
+@keyframes stock-arrive {
+  35% {
+    transform: scale(1.08);
+  }
+}
+
+/* Le signe qui vole : un petit coffre carré, du même ocre que les récompenses. */
+.flight.stock-flight {
+  width: 14px;
+  height: 12px;
+  margin: -6px 0 0 -7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  background: var(--iodine);
+  animation-duration: 820ms;
+}
+
+.stock-row {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--rule);
+}
+
+.stock-row h3 {
+  margin: 0;
+}
+
+.stock-row p {
+  margin: 0;
+}
+
+.stock-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stock-open.is-arriving {
+    animation: none;
+  }
+}

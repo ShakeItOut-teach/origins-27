@@ -78,6 +78,7 @@ import { EnergyIcon, OrganelleIcon, ResourceIcon } from "./ui/icons";
 import { CellCanvas, MapView } from "./ui/OnDemandViews";
 import { CalendarSheet, openingName } from "./ui/CalendarSheet";
 import { ChestOverlay } from "./ui/ChestOverlay";
+import { Stock } from "./ui/Stock";
 import type { ChestLoot, ChestTone } from "./ui/ChestOverlay";
 import { companionName } from "./ui/CompanionPanel";
 import { ContestSheet } from "./ui/ContestSheet";
@@ -1169,18 +1170,17 @@ export function App({
             }}
           />
         )}
-        {show("chests") && state.chests.length > 0 && (
-          <button
-            type="button"
-            className="quests-open chests-open has-chest"
-            data-testid="chests-open"
-            onClick={() => {
+        {show("stock") && (
+          <Stock
+            state={state}
+            lang={lang}
+            onOpenChest={() => {
               present({ kind: "reward" });
             }}
-          >
-            {t("label.chests")}
-            <span className="badge">{state.chests.length}</span>
-          </button>
+            onOrder={(order) => {
+              store.send(order);
+            }}
+          />
         )}
         {opening !== null && (
           <ChestOverlay
