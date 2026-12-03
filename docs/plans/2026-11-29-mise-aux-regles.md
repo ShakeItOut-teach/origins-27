@@ -1036,10 +1036,11 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 
 ### R-141 — Le stock et les téléportations
 
-- **Règles :** B-01, B-02, B-05, B-09, B-12, B-13, B-18, B-19, B-20, B-21, B-23, B-24, C-09,
-  C-15, C-16, C-17, F-03, F-07, F-11, F-12, F-13, F-19 ; décisions du propriétaire du 01 au
-  03/12/2026 (ADR 0029 à 0032, 0034 et 0035 ; ADR 0036, sections 2, 3 et 8 ; ADR 0037,
-  sections 5 et 7 ; ADR 0042, sections 6 et 10 ; ADR 0045, section 3)
+- **Règles :** B-01, B-02, B-03, B-05, B-09, B-12, B-13, B-14, B-18, B-19, B-20, B-21, B-23,
+  B-24, B-25, C-09, C-15, C-16, C-17, F-03, F-07, F-11, F-12, F-13, F-19 ; décisions du
+  propriétaire du 01 au 03/12/2026 (ADR 0027 et 0028 ; ADR 0029 à 0032, 0034 et 0035 ;
+  ADR 0036, sections 2, 3 et 8 ; ADR 0037, sections 5 et 7 ; ADR 0042, sections 6, 7 et 10 ;
+  ADR 0043, sections 4 et 5 ; ADR 0045, section 3 ; ADR 0051, section 3)
 - **Gravité :** majeur
 - **Rôle :** `equilibrage` pour les chiffres, `backend-senior` et `interface-senior`
 - **Fichiers :** `docs/specs/2026-12-03-stock-et-teleportations-design.md` d'abord ; elle dit
@@ -1063,9 +1064,13 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   serveur ; version de la partie montée avec son exemple figé ; mesures branchées ; captures
   téléphone et ordinateur.
 - **Attend :** les réponses aux questions de la spécification (partie 13) ; le nom et le code
-  du joueur (R-139, ADR 0028) pour l'ami ; l'entrée et la sortie d'une alliance (R-140) pour la
-  téléportation près du chef. La messagerie est partagée avec R-139 : la première des deux
-  tâches qui en a besoin la construit.
+  du joueur (R-139, ADR 0028) pour l'ami. La messagerie est partagée avec R-139 : la première
+  des deux tâches qui en a besoin la construit. Les amis : la partie 9.3 et la tâche 12 de la
+  spécification de R-139 (_Jouer entre amis_) ont été écrites avant les ADR 0029 à 0032, qui
+  les remplacent ; proposition, à faire accepter : R-141 construit l'ami, son placement et la
+  case propre, et la spécification de R-139 est mise à jour avec sa session. Quitter une
+  alliance et les 24 h sans alliance n'ont pas encore de tâche : retirer la téléportation
+  d'alliance à la sortie attend celle qui les construira.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse
@@ -1980,7 +1985,8 @@ F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière 
 même PR. Cinq tâches de plus (R-133 à R-137) sont nées des relectures du gardien, le jour
 même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la relecture de R-11.
 R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036 et
-0037 ; réponses : ADR 0038 à 0041 et 0046 à 0050), et R-141 (lot 3) aussi (ADR 0029 à 0045).
+0037 ; réponses : ADR 0038 à 0041 et 0046 à 0050), et R-141 (lot 3) aussi (ADR 0027 à 0032, 0034 à 0037, 0042,
+0043, 0045 et 0051).
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
 

@@ -9,16 +9,22 @@ coordonnées sur la carte ; les petits déplacements ; l'arrivée avec un ami et
 
 Comment la lire :
 
-- Ce qui est **entre guillemets** est du propriétaire, mot pour mot, fautes comprises. Le
-  numéro de l'ADR où il l'a écrit suit.
+- Ce qui est **entre guillemets et suivi du numéro d'un ADR** est du propriétaire, mot pour
+  mot, fautes comprises. Entre guillemets sans numéro d'ADR : le nom d'un bouton ou d'un écran
+  qui existe déjà dans le jeu, une expression reprise d'une phrase déjà citée, ou une phrase
+  d'un autre document, qui est alors nommé.
+- Ce qui est **en italique** est un texte d'écran que nous proposons : il n'est pas de lui.
 - **Décision** : ce que ses mots décident, tel que l'ADR l'a noté.
 - **Lecture, à confirmer** : une façon de comprendre ses mots, qu'il n'a pas encore confirmée.
 - **Proposition, pas de lui** : une idée des agents. Elle attend son accord (partie 13).
 - **Fait** : ce que dit le code d'aujourd'hui, avec le fichier.
 
-Les alliances, leurs rangs, leur chef, l'entrée et la sortie d'une alliance et les 24 h sans
-alliance sont conçus par R-140 (`2026-12-01-arbre-d-alliance-design.md` et les ADR 0036 à
-0052). Cette spécification ne les change pas : elle s'y branche (partie 12).
+Cette spécification ne change aucune règle d'alliance. R-140
+(`2026-12-01-arbre-d-alliance-design.md`) conçoit l'arbre, le placement d'office dans la
+première alliance, la candidature et l'alliance créée par un joueur. Quitter une alliance, les
+24 h sans alliance, les rangs, le chef inactif et le vote sont décidés (ADR 0032, 0036, 0043,
+0051, 0052) mais n'ont pas encore de tâche dans le plan. Cette spécification s'y branche
+(partie 12).
 
 ## 1. Ce que le propriétaire a décidé
 
@@ -140,8 +146,8 @@ alliance sont conçus par R-140 (`2026-12-01-arbre-d-alliance-design.md` et les 
 - **« Remonter »** (`migrate` dans `apply.ts`) : payant, définitif, refusé si des cellules sont
   dehors (`busy`) ou si la zone n'est pas ouverte. La cellule arrive à sa case de la nouvelle
   zone.
-- **Les coffres** attendent dans `state.chests` et s'ouvrent depuis le bouton « Coffres »
-  (`App.tsx`, `ChestOverlay.tsx`, `SporeChest.tsx`). **Les accélérateurs** sont un simple
+- **Les coffres** attendent dans `state.chests` et s'ouvrent depuis le bouton « Coffres à ouvrir »
+  (`label.chests`, `App.tsx`, `ChestOverlay.tsx`, `SporeChest.tsx`). **Les accélérateurs** sont un simple
   nombre (`state.boosts`), montré sous un chantier ou une évolution en cours.
 - **L'effet de vol** existe pour les ressources : des grains partent de l'endroit touché et
   volent jusqu'au compteur (`GainFlights.tsx`, charte section 8).
@@ -151,6 +157,9 @@ alliance sont conçus par R-140 (`2026-12-01-arbre-d-alliance-design.md` et les 
 - **Ce que les autres voient** d'un joueur passe par la vitrine (`HumanCard` dans
   `types/crowd.ts`, `vitrine.ts`) : sa place et sa zone, pas de case propre.
 - **Le chef** de chaque bannière vient du serveur (`politics.leaders`, `types/crowd.ts`).
+- **La goutte** (palier 3, `MapView.tsx`, `packages/core/src/world.ts`) est une autre carte :
+  elle montre les lieux autour de la cellule, placés par rapport à elle, sur sa propre grille,
+  qui n'est pas celle de l'océan. La carte de l'océan arrive au palier 6 (`worldMap`).
 - **Il n'existe** ni messagerie du jeu, ni liste d'amis, ni identifiant d'ami, ni
   téléportation, ni coordonnées montrées au joueur.
 
@@ -159,16 +168,16 @@ alliance sont conçus par R-140 (`2026-12-01-arbre-d-alliance-design.md` et les 
 Une seule table de déblocage pilote tout (`packages/data/src/unlocks.ts`). **Proposition, pas
 de lui** : chaque morceau arrive avec ce qui lui donne un sens.
 
-| Morceau                         | Palier                            | Pourquoi ce palier                                |
-| ------------------------------- | --------------------------------- | ------------------------------------------------- |
-| Le stock et son point rouge     | 4 (les coffres arrivent)          | le premier objet à garder est un coffre           |
-| Les accélérateurs dans le stock | 7 (ils servent dès ce palier)     | ils n'y apparaissent qu'une fois utiles           |
-| Les coordonnées                 | 6 (la carte de l'océan)           | elles servent à se repérer dans l'océan           |
-| Les petits déplacements         | 6 (avec « Remonter »)             | on se déplace dans sa zone dès qu'on voit l'océan |
-| La téléportation de l'étage     | 6 (avec « Remonter »)             | elle naît d'une montée                            |
-| La téléportation près du chef   | 9 (les alliances)                 | elle naît de l'entrée dans une alliance           |
-| Le coin « amis »                | 6, et seulement pour qui a un ami | l'ami se retrouve sur la carte de l'océan         |
-| Les messages du jeu             | dès le premier message reçu       | un écran vide n'est jamais montré                 |
+| Morceau                         | Palier                              | Pourquoi ce palier                                |
+| ------------------------------- | ----------------------------------- | ------------------------------------------------- |
+| Le stock et son point rouge     | 4 (les coffres arrivent)            | le premier objet à garder est un coffre           |
+| Les accélérateurs dans le stock | 7 (ils servent dès ce palier)       | ils n'y apparaissent qu'une fois utiles           |
+| Les coordonnées                 | 6 (la carte de l'océan), question 5 | elles servent à se repérer dans l'océan           |
+| Les petits déplacements         | 6 (avec « Remonter »)               | on se déplace dans sa zone dès qu'on voit l'océan |
+| La téléportation de l'étage     | 6 (avec « Remonter »)               | elle naît d'une montée                            |
+| La téléportation près du chef   | 9 (les alliances)                   | elle naît de l'entrée dans une alliance           |
+| Le coin « amis »                | 6, et seulement pour qui a un ami   | l'ami se retrouve sur la carte de l'océan         |
+| Les messages du jeu             | dès le premier message reçu         | un écran vide n'est jamais montré                 |
 
 Avant son palier, un morceau n'existe pas à l'écran et ses ordres sont refusés, avec la même
 table côté moteur, serveur et écran (`B-23`, `F-03`).
@@ -177,18 +186,18 @@ table côté moteur, serveur et écran (`B-23`, `F-03`).
 
 **Proposition, pas de lui** :
 
-- Un bouton « Stock » prend la place du bouton « Coffres » d'aujourd'hui. Il ouvre une fiche
+- Un bouton _Stock_ prend la place du bouton « Coffres à ouvrir » d'aujourd'hui. Il ouvre une fiche
   (le composant de dialogue commun, `F-12`) en trois rangées, dans cet ordre : les
   téléportations, les coffres pas encore ouverts, les accélérateurs. Une rangée vide n'est pas
   montrée.
 - **Une téléportation** montre son nom, ce qu'elle fait, son temps restant, et un bouton
-  « Se téléporter ». Si elle attend (chef dans une autre zone), le bouton est éteint et dit
-  pourquoi, à côté : « Votre chef vit dans la zone … Remontez jusqu'à elle : vos 3 jours
-  commenceront alors. » (`F-03` : un bouton éteint dit ce qui manque et où le trouver.)
+  _Se téléporter_. Si elle attend (chef dans une autre zone), le bouton est éteint et dit
+  pourquoi, à côté : _Votre chef vit dans la zone … Remontez jusqu'à elle : vos 3 jours
+  commenceront alors._ (`F-03` : un bouton éteint dit ce qui manque et où le trouver.)
 - **Un coffre** s'ouvre depuis le stock, comme aujourd'hui (le champignon, `SporeChest`).
-- **Les accélérateurs** montrent leur nombre. Le bouton « S'en servir » mène au chantier ou à
-  l'évolution en cours ; sans rien en cours, il est éteint et dit « Lancez un chantier ou une
-  évolution ».
+- **Les accélérateurs** montrent leur nombre. Le bouton _S'en servir_ mène au chantier ou à
+  l'évolution en cours ; sans rien en cours, il est éteint et dit _Lancez un chantier ou une
+  évolution_.
 - Les objets qui viendront plus tard prendront une rangée de plus, sans changer la fiche.
 
 ## 5. Le point rouge et l'effet
@@ -197,16 +206,16 @@ table côté moteur, serveur et écran (`B-23`, `F-03`).
 
 - **Le point** est un petit rond plein de garance cerné d'encre (`--madder`, la teinte
   « Alerter » de la charte). Il ne porte pas l'information seul : le bouton dit aussi, pour un
-  lecteur d'écran, « Stock, 2 nouveaux objets » (`F-11`).
-- Il apparaît sur le bouton « Stock » dès qu'un objet nouveau y est, et sur chaque objet
+  lecteur d'écran, _Stock, 2 nouveaux objets_ (`F-11`).
+- Il apparaît sur le bouton _Stock_ dès qu'un objet nouveau y est, et sur chaque objet
   nouveau dans la fiche. Il disparaît d'un objet quand le joueur a ouvert la fiche et que
   l'objet y a été affiché ; il disparaît du bouton quand plus aucun objet n'est nouveau.
-- « Vu » est gardé sur l'appareil (clé `o27.stockSeen.v1`, `F-19`) : l'identifiant de chaque
+- _Vu_ est gardé sur l'appareil (clé `o27.stockSeen.v1`, `F-19`) : l'identifiant de chaque
   objet vu, et le nombre d'accélérateurs vus. Sur un autre appareil, les points reviennent une
   fois ; c'est sans conséquence, et cela évite un ordre au serveur à chaque coup d'œil.
 - **L'effet** : quand un objet arrive (un coffre gagné, une téléportation reçue, des
   accélérateurs), son signe part du milieu de l'écran, ou de l'endroit touché, et vole jusqu'au
-  bouton « Stock », qui sursaute une fois. Même façon que les grains de ressources
+  bouton _Stock_, qui sursaute une fois. Même façon que les grains de ressources
   (`GainFlights.tsx`, charte section 8), moins d'une seconde. Avec « Réduire les animations »,
   rien ne vole : le point apparaît, c'est tout.
 
@@ -214,11 +223,11 @@ table côté moteur, serveur et écran (`B-23`, `F-03`).
 
 ### 6.1 Ce qu'elles ont en commun
 
-- Ce sont des objets du stock. Une téléportation se sert d'un geste, « Se téléporter » ; la
+- Ce sont des objets du stock (ADR 0036, section 8). Une téléportation se sert d'un geste, _Se téléporter_ ; la
   cellule change de case aussitôt, sans trajet ni coût (ADR 0031).
 - Elle ne fait jamais changer de zone (ADR 0032).
-- **Valable 3 jours** à partir du moment où elle peut servir (ADR 0035). Passé ce délai, elle
-  disparaît du stock.
+- **Valable 3 jours** à partir du moment où elle peut servir (ADR 0035). **Proposition, pas de
+  lui** : passé ce délai, elle disparaît du stock.
 - **Impossible si on est attaqué** (ADR 0031). **Proposition, pas de lui** : « attaqué » veut
   dire qu'une attaque vise le joueur et n'a pas encore eu son combat : l'attaque d'un rival
   simulé déjà annoncée (`attackWarning`), ou celle d'un autre joueur qui attend dans la file du
@@ -231,14 +240,15 @@ table côté moteur, serveur et écran (`B-23`, `F-03`).
   ne s'approche pas à moins de 2 cases de la personne visée. Si rien n'est libre à 10 cases,
   la téléportation est refusée et reste au stock ; c'est rarissime, puisqu'une zone a des
   centaines de cases libres.
-- **La personne près de qui on arrive est prévenue** par un message du jeu (ADR 0042, section 6) :
-  « … s'est installé près de vous. » **Lecture, à confirmer** : c'est vrai aussi pour le chef
+- **La personne près de qui on arrive est prévenue** (ADR 0042, section 6). **Proposition, pas
+  de lui** : par un message du jeu, _… s'est installé près de vous._ **Lecture, à confirmer** : c'est vrai aussi pour le chef
   quand un membre utilise la téléportation d'alliance.
 
 ### 6.2 La téléportation près du chef
 
-- **Reçue** en entrant dans une alliance : en rejoignant, ou quand le jeu place le joueur dans
-  sa première alliance (R-140). Une nouvelle alliance, après les 24 h sans alliance, en donne
+- **Reçue** en rejoignant une alliance (ADR 0031). **Lecture, à confirmer** : aussi quand le jeu
+  place lui-même le joueur dans sa première alliance (R-140) ; il a dit « quand on rejoint
+  l'alliance » (ADR 0031), sans parler du placement d'office. Une nouvelle alliance, après les 24 h sans alliance, en donne
   une nouvelle (ADR 0032).
 - **Proposition, pas de lui** : un joueur n'en garde qu'une. Quitter son alliance retire celle
   qu'il n'a pas utilisée : elle menait près d'un chef qui n'est plus le sien.
@@ -248,15 +258,17 @@ table côté moteur, serveur et écran (`B-23`, `F-03`).
   chef (ou le joueur) change de zone, le temps restant s'arrête et reprend quand ils sont de
   nouveau dans la même zone. C'est ce que nous comprenons de « Pareil quand un chef d'alliance
   change de zone ».
-- **Sans chef** (aucun chef élu, ou chef retiré, R-140), elle attend de la même façon.
+- **Proposition, pas de lui** : sans chef (aucun chef élu, ou chef retiré), elle attend de la
+  même façon.
 - Le chef plus profond : « Il faudra que le chef remonte. » (ADR 0035). Rien de plus à
-  construire ici ; le chef inactif est l'affaire de R-140.
+  construire ici ; le chef inactif n'a pas encore de tâche (partie 12).
 
 ### 6.3 La téléportation de l'étage
 
 - **Reçue** en remontant dans une zone pour la première fois. Le moteur garde la zone la plus
-  haute déjà récompensée : redescendre (par une sanction, R-142) puis remonter n'en donne pas
-  d'autre (ADR 0031).
+  haute déjà récompensée : redescendre puis remonter n'en donne pas
+  d'autre (ADR 0031). La sanction qui fait redescendre est décidée (ADR 0042, section 7 ;
+  ADR 0043, section 4).
 - **Valable aussitôt**, 3 jours, dans la zone où l'on vient de monter.
 - **Proposition, pas de lui** : remonter encore avant de s'en servir la remplace par celle de
   la nouvelle zone ; elle ne vaut que pour la zone où elle a été reçue.
@@ -266,10 +278,10 @@ table côté moteur, serveur et écran (`B-23`, `F-03`).
     (`B-25`) ;
   - avec un lien dans la même zone, l'ami venu avec nous ou le chef de son alliance : un
     endroit adéquat près de lui (6.1) ;
-  - avec les deux dans la même zone : le jeu demande « Près de qui vous installer ? », avec
-    leurs deux noms.
+  - avec les deux dans la même zone : le jeu demande à qui aller (ADR 0035, 0036). **Proposition, pas de
+    lui** : _Près de qui vous installer ?_, avec leurs deux noms.
 - **Proposition, pas de lui** : juste après « Remonter », si un lien est déjà dans la nouvelle
-  zone, la fiche de la montée propose tout de suite « S'installer près de … ». Le joueur peut
+  zone, la fiche de la montée propose tout de suite _S'installer près de …_. Le joueur peut
   aussi refuser : la téléportation reste au stock. C'est ainsi que « il payera aussi et sera
   localisé à ses côtés » (ADR 0037) se fait sans geste de trop.
 
@@ -278,8 +290,8 @@ table côté moteur, serveur et écran (`B-23`, `F-03`).
 Le groupement attitré de chaque alliance dans chaque zone, caché aux autres (ADR 0036,
 section 3 ; ADR 0043, section 5 ; ADR 0051, section 3), n'est ni dans R-140 ni dans cette
 tâche. **Proposition, pas de lui** : la recherche d'un « endroit adéquat » (6.1) est écrite
-une fois, dans le moteur, pour servir aussi au groupement quand il sera construit ; le plan
-garde le groupement comme un point à attribuer (partie 14).
+une fois, dans le moteur, pour servir aussi au groupement quand il sera construit ; cette
+spécification garde le groupement comme un point à attribuer (partie 15).
 
 ## 7. Les rappels
 
@@ -313,14 +325,16 @@ paramètres, jamais du texte libre.
 **Proposition, pas de lui** :
 
 - **La forme** : deux nombres entiers, est-ouest puis nord-sud, à partir du centre de la terre
-  ferme : « 12 E · 40 N ». Le zéro est le centre ; le nord est en haut de la carte. C'est la
+  ferme : _12 E · 40 N_. Le zéro est le centre ; le nord est en haut de la carte. C'est la
   convention d'une carte marine, qui va avec l'atlas (charte, section 1).
-- **Où on les voit** : sous le nom de la zone, la case de sa propre cellule ; sur la fiche de
-  tout ce qu'on touche sur la carte (gisement, prédateur, rival, allié, ami) ; dans le coin
-  « amis » ; et sur la fiche de l'alliance, la case du chef.
-- **Le cercle gradué** qui borde la planche (charte, section 1) porte les graduations des
-  coordonnées, toutes les 20 cases.
-- **Aller à** : un petit champ « Aller à … » centre la carte sur une case donnée. Il ne
+- **Où on les voit** : au bas de la carte, après le nom de la zone et la profondeur, la case
+  de sa propre cellule ; sur la fiche d'un gisement, d'un prédateur et d'un rival, au même
+  endroit ; plus tard, dans le coin « amis » et, pour la case du chef, sur la fiche de
+  l'alliance.
+- **Les graduations** : des méridiens et des parallèles en pointillé, numérotés en haut de la
+  carte (est-ouest) et à gauche (nord-sud), comme sur une carte marine. Le pas suit le recul,
+  5, 10, 20 ou 50 cases, pour qu'ils ne se chevauchent jamais sur un téléphone.
+- **Aller à** : un petit champ _Aller à…_ centre la carte sur une case donnée. Il ne
   déplace pas la cellule : il ne fait que montrer.
 - Aucune règle de jeu nouvelle : le moteur connaît déjà chaque case (`ocean.ts`). C'est une
   tâche de l'écran seulement.
@@ -329,14 +343,14 @@ paramètres, jamais du texte libre.
 
 **Proposition, pas de lui**, pour tout ce qui suit, sauf ce qui cite l'ADR :
 
-- **L'ordre** : « Se déplacer ici », sur une case libre de la carte, dans sa zone (ADR 0030).
+- **L'ordre** : _Se déplacer ici_, sur une case libre de la carte, dans sa zone (ADR 0030).
   Pas de limite de distance ni de nombre (ADR 0030, 0031). Refusé si on est attaqué (ADR 0030),
   si des cellules sont dehors, si un déplacement est déjà en cours, ou si les ressources
   manquent.
 - **Coûteux** : un prix par case parcourue, en sucre et en briques. **Lent** : un temps par
   case, bien plus long qu'une récolte. Les chiffres viennent de `data`, réglés par
-  `equilibrage` pour une intention écrite dans un test des robots : « traverser sa zone
-  d'un bout à l'autre coûte environ six heures de production et dure environ six heures ».
+  `equilibrage` pour une intention écrite dans un test des robots : _traverser sa zone
+  d'un bout à l'autre coûte environ six heures de production et dure environ six heures_.
   Le journal d'équilibrage note la mesure (`B-24`).
 - **Pendant le trajet** : la cellule reste à sa case de départ jusqu'à l'arrivée ; la carte
   montre son chemin en pointillé et l'heure d'arrivée. Elle reste attaquable : une attaque vise
@@ -345,7 +359,7 @@ paramètres, jamais du texte libre.
 - **À l'arrivée** : la cellule s'installe. Si la case a été prise entre-temps, elle s'installe
   à la case libre la plus proche (6.1).
 - **« des zones plus riches »** (ADR 0030) : aujourd'hui, aucun endroit d'une zone n'est plus
-  riche qu'un autre (partie 2). Nous proposons des **eaux riches** : dans chaque zone, trois ou
+  riche qu'un autre (partie 2). Nous proposons des _eaux riches_ : dans chaque zone, trois ou
   quatre grands secteurs, tirés de la graine du monde, où les gisements sont plus chargés
   (+50 %, chiffre de `data`). La carte les montre d'un lavis plus soutenu, avec leur nom dans
   la légende. Ils changent de place chaque semaine de la saison : on a une raison de se
@@ -358,14 +372,15 @@ paramètres, jamais du texte libre.
 ### 10.1 L'identifiant
 
 Donner « l'ID » d'un ami (ADR 0027) demande que chaque joueur ait un identifiant à donner :
-le nom choisi suivi d'un code, par exemple « Thierry#4821 » (ADR 0028). Ce nom et ce code
+le nom choisi suivi d'un code, par exemple _Thierry#4821_ (ADR 0028). Ce nom et ce code
 sont conçus par R-139. Cette tâche s'en sert ; elle ne les construit pas, sauf accord des deux
 tâches (partie 12).
 
 ### 10.2 L'arrivée avec un ami
 
-- On donne l'identifiant d'un ami en entrant dans une saison : à la première visite, ou par le
-  bouton de la saison suivante (R-139).
+- On donne l'identifiant d'un ami « Quand on s'inscrit » (ADR 0027). **Proposition, pas de
+  lui** : à la première visite d'une saison, et aussi en entrant dans la saison suivante par le
+  bouton de R-139.
 - **Le même monde**, obligatoirement (ADR 0031). **Placés au hasard, un peu éloignés**
   (ADR 0031, 0032). **Proposition, pas de lui** : le serveur prend au hasard une place libre
   du monde de l'ami dont la case, dans la zone de l'ami, est à plus de 25 cases et à moins de
@@ -375,16 +390,18 @@ tâches (partie 12).
 - **Proposition, pas de lui** : un joueur ne donne qu'un ami à l'inscription, et un même joueur
   ne peut être donné comme ami que par 4 joueurs au plus (chiffre de `data`), pour qu'un
   groupe ne se rassemble pas en entier dans un monde (« ça peut être trop fort », ADR 0029).
-- L'ami est prévenu par un message du jeu : « … est arrivé dans votre monde. Vous êtes amis. »
+- **Proposition, pas de lui** : l'ami est prévenu par un message du jeu, _… est arrivé dans
+  votre monde. Vous êtes amis._ Le « prévenu » décidé (ADR 0042, section 6) vise seulement la
+  téléportation près d'un lien.
 - L'alliance : l'ami peut ensuite rejoindre la même alliance quand les alliances s'ouvrent
   (ADR 0029) ; c'est R-140 qui dit comment on entre dans une alliance.
 
 ### 10.3 Le coin « amis »
 
-- **Proposition, pas de lui** : une rangée « Amis » dans la fiche du compte, qui n'existe que
+- **Proposition, pas de lui** : une rangée _Amis_ dans la fiche du compte, qui n'existe que
   pour un joueur qui a un ami. Pour chaque ami : son nom et son code, sa zone, ses coordonnées,
-  et « Montrer sur la carte ». Sur la carte, un ami porte une petite marque à lui.
-- **« nous ne sommes plus amis »** (ADR 0037) : un bouton « Ne plus être amis ». C'est la
+  et _Montrer sur la carte_. Sur la carte, un ami porte une petite marque à lui.
+- **« nous ne sommes plus amis »** (ADR 0037) : un bouton _Ne plus être amis_. C'est la
   perte d'un acquis : confirmation en deux temps qui dit ce qui sera perdu, la téléportation
   de l'étage près de lui (`F-13`, l'ordre entre dans la liste de `data`). **Proposition, pas
   de lui** : il suffit que l'un des deux le dise ; le lien disparaît pour les deux, sans
@@ -413,7 +430,7 @@ tâches (partie 12).
   savoir où mène la téléportation de l'étage.
 - **La base** gagne : la messagerie (7.1), les liens d'amitié (deux joueurs, une saison ; lus
   par eux seuls, `B-09` ; effacés avec la saison et avec le compte, `B-13`, `C-09` ; suivis par
-  `transferer`), et une lecture « une attaque attend-elle contre ce joueur ? », appuyée sur un
+  `transferer`), et une lecture _une attaque attend-elle contre ce joueur ?_, appuyée sur un
   index (`B-12`).
 - **Les ordres nouveaux** : `moveCell` (une case), `teleport` (la sorte, et près de qui quand
   on a le choix), `unfriend`. Chacun a son schéma strict (`B-02`), son palier dans la table de
@@ -424,12 +441,27 @@ tâches (partie 12).
 - **R-139 (la fin de saison)** : le nom et le code (ADR 0028), l'entrée dans la saison
   suivante, et la messagerie si elle la construit la première (7.1). Cette tâche attend le
   nom et le code pour l'ami (10.1).
-- **R-140 (l'alliance)** : entrer dans une alliance, la quitter, les 24 h sans alliance, le
-  chef. Cette tâche se branche sur « le joueur entre dans une alliance » pour donner la
-  téléportation près du chef, et sur « le joueur quitte son alliance » pour la retirer. Elle ne
-  change aucune de ces règles.
-- **R-142 (la triche)** : la sanction qui fait redescendre jusqu'à la première zone (ADR 0043).
-  Elle remet la case propre à zéro ; la zone la plus haute récompensée ne baisse pas.
+- **R-139 et les amis : un recouvrement.** La spécification de R-139
+  (`2026-11-30-fin-de-saison-design.md`) garde une partie 9.3, _Jouer entre amis_, et une
+  tâche 12 du même nom : le même monde par le lien, une position propre gardée dans la partie,
+  un lien d'ami, un rapprochement « une fois par saison », « Pas de hasard, pas de
+  téléportation gratuite ». Elle a été écrite avant les réponses du propriétaire. Celles-ci la
+  remplacent : un petit déplacement sans limite de nombre (ADR 0031), deux téléportations
+  gratuites (ADR 0031, 0032), deux amis placés au hasard (ADR 0031). **Proposition, pas de
+  lui** : cette tâche, R-141, construit l'ami, son placement et la case propre (partie 15,
+  tâches 3 et 6) ; la partie 9.3 et la tâche 12 de R-139 sont remplacées par les ADR 0029 à
+  0032 et par cette spécification. La spécification de R-139 est mise à jour avec sa session.
+- **R-140 (l'alliance)** : elle conçoit le placement d'office dans la première alliance, la
+  candidature et l'alliance créée. Cette tâche se branche sur ce qui fait entrer un joueur dans
+  une alliance (aujourd'hui `join` et `ensureAlliance`, `packages/core/src/alliance.ts`) pour
+  donner la téléportation près du chef.
+- **Sans tâche au plan** : quitter une alliance et les 24 h sans alliance (ADR 0032, 0036),
+  les rangs, le chef inactif et le vote (ADR 0043, 0051, 0052). Ils sont décidés ; aucune
+  tâche ne les construit encore. Retirer la téléportation d'alliance quand on quitte son
+  alliance attend celle qui construira la sortie. Cette tâche ne change aucune de ces règles.
+- **La sanction qui fait redescendre** jusqu'à la première zone (ADR 0042, section 7 ;
+  ADR 0043, section 4) : **Proposition, pas de lui** : elle remet la case propre à zéro ; la
+  zone la plus haute récompensée ne baisse pas.
 
 ## 13. Questions au propriétaire
 
@@ -444,16 +476,21 @@ ce qui est décidé.
    n'y a plus de place dans ce monde, que fait-on : le joueur entre dans un autre monde sans
    son ami, ou il attend qu'une place se libère ?
 3. **Les endroits plus riches.** Vous avez dit que le déplacement « permet d'accéder à des
-   zones plus riches ». Nous proposons des « eaux riches » : dans chaque zone, quelques grands
+   zones plus riches ». Nous proposons des _eaux riches_ : dans chaque zone, quelques grands
    secteurs où les gisements sont plus chargés, montrés sur la carte, qui changent de place
    chaque semaine. Cela vous va-t-il ?
 4. **Ne plus être amis.** Suffit-il que l'un des deux le dise ?
-5. **Les chiffres proposés**, à valider ensemble : traverser sa zone coûte environ six heures
+5. **Les coordonnées, dès quelle carte ?** Vous avez dit : « Dès le jour ou elle ouvre il doit
+   y avoir les coordonnées sur la carte ». Le joueur voit d'abord une petite carte autour de
+   sa cellule, la goutte, puis, à partir du jour 3, la carte de tout l'océan. Nous proposons
+   les coordonnées sur la carte de l'océan seulement, puisque la goutte n'a pas de place dans
+   l'océan. Cela vous va-t-il ?
+6. **Les chiffres proposés**, à valider ensemble : traverser sa zone coûte environ six heures
    de production et dure environ six heures ; deux amis arrivent entre 25 et 60 cases l'un de
    l'autre ; un joueur peut être donné comme ami par 4 joueurs au plus.
 
-Les autres propositions (le stock à la place du bouton « Coffres », les coordonnées en « E » et
-« N », la messagerie partagée, la fiche de la montée qui propose aussitôt de s'installer près
+Les autres propositions (le stock à la place du bouton « Coffres à ouvrir », les coordonnées en _E_ et
+_N_, la messagerie partagée, la fiche de la montée qui propose aussitôt de s'installer près
 d'un lien) lui sont montrées avec cette spécification ; il peut les refuser une par une.
 
 ## 14. Mesures (`C-17`)
@@ -476,13 +513,14 @@ captures téléphone et ordinateur. Une tâche qui change la partie sauvegardée
 `C-16`.
 
 1. **Les coordonnées sur la carte** (8) — `interface-senior`. Fichiers :
-   `packages/client/src/ui/WorldView.tsx` (ou un composant à part), `src/game/` (la forme
-   « 12 E · 40 N », testée), `packages/data/src/i18n/fr` et `en`. Terminé quand : la case de
-   la cellule, de chaque élément touché, les graduations et « Aller à » sont là au palier 6 et
-   absents avant ; captures.
+   `packages/client/src/ui/WorldView.tsx` et `RivalsView.tsx` (sans grossir : ils sont en
+   dette), deux composants à part (les graduations, _Aller à…_), `src/game/` (la forme
+   _12 E · 40 N_, testée), `packages/data/src/i18n/fr` et `en`. Terminé quand : la case de la
+   cellule, d'un gisement, d'un prédateur et d'un rival, les graduations et _Aller à…_ sont là
+   sur la carte de l'océan (palier 6) et absents avant ; captures.
 2. **Le stock, son point rouge et l'effet** (4, 5) — `interface-senior`. Fichiers :
    `packages/data/src/unlocks.ts` (l'élément `stock`), un composant `StockSheet`, le module du
-   stockage local (clé `o27.stockSeen.v1`), `App.tsx` (le bouton remplace « Coffres »,
+   stockage local (clé `o27.stockSeen.v1`), `App.tsx` (le bouton remplace « Coffres à ouvrir »,
    sans grossir : `App.tsx` est en dette), textes. Terminé quand : test du point rouge (objet
    nouveau, vu, autre appareil), test de la clé (absente, ancienne, abîmée, `F-19`), l'effet
    coupé avec « Réduire les animations » ; captures.
