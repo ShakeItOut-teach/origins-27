@@ -44,6 +44,7 @@ import type {
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { GainFlights } from "./ui/GainFlights";
 import { cellScene } from "./cell/scene";
+import { SLOT_POSITION } from "./cell/slots";
 import { TitlePage } from "./ui/TitlePage";
 import type { Account } from "./game/api";
 import type { Community } from "./game/community";
@@ -128,26 +129,10 @@ const ALARM_FLASH_MS = 6000;
 /** Les grands onglets du jeu. */
 type View = "cell" | "map" | "rivals" | "research";
 
-/** Position de chaque emplacement sur la lame, en pourcentage : huit autour, le Noyau au centre. */
 /** Les touchers comptent dans la production affichée tant qu'on touche ; 10 s sans toucher, on repart de zéro. */
 const TAP_IDLE_MS = 10_000;
 /** Le chiffre reste en gras tant qu'on touche (un toucher de moins de deux secondes). */
 const TAP_BOLD_MS = 2_000;
-
-const SLOT_POSITION: Readonly<Record<OrganelleId, { left: string; top: string }>> = {
-  // Neuf repères autour du Noyau, un tous les 40 degrés, dans le sens des aiguilles d'une montre.
-  wall: { left: "50%", top: "9%" },
-  vacuole: { left: "76.4%", top: "18.6%" },
-  golgi: { left: "90.4%", top: "42.9%" },
-  ribosome: { left: "85.5%", top: "70.5%" },
-  nursery: { left: "64%", top: "88.5%" },
-  receptor: { left: "36%", top: "88.5%" },
-  lysosome: { left: "14.5%", top: "70.5%" },
-  cilia: { left: "9.6%", top: "42.9%" },
-  // Le Noyau est au cœur de la cellule : son repère se pose sur lui.
-  nucleus: { left: "50%", top: "50%" },
-  mitochondrion: { left: "23.6%", top: "18.6%" },
-};
 
 function canAfford(state: PlayerState, organelle: OrganelleId, toLevel: number): boolean {
   const cost = levelCost(state, organelle, toLevel);
