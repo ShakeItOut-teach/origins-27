@@ -2,6 +2,11 @@
 
 Date : 2026-12-03 · État : acceptée (réponses du propriétaire du 03/12/2026)
 
+Mise à jour du 03/12/2026 : le propriétaire a répondu ensuite sur le préjudice (ADR 0058). Les
+léviathans ne partent plus avec la dernière troupe seulement : ils partent quand elle est
+détruite et que tout le préjudice est repris. Le « Fait » de la section 3 sur leur départ est
+remplacé par l'ADR 0058, section 3.
+
 ## Contexte
 
 La spécification de la lutte contre la triche (`docs/specs/2026-12-03-lutte-contre-la-triche-design.md`,

@@ -2,12 +2,20 @@
 
 Date : 2026-12-03 · État : acceptée (réponses du propriétaire du 03/12/2026)
 
+Cet ADR remplace deux choses écrites avant lui :
+
+- la décision de l'ADR 0054, section 3 (« dès sa dernière troupe détruite, les léviathans s'en
+  vont ») : ils partent quand la dernière troupe est détruite **et** que tout le préjudice est
+  repris (section 3 ci-dessous) ;
+- le « Fait » de l'ADR 0057, section 3 (« les léviathans partent toujours avec la dernière
+  troupe ») : pour la même raison.
+
 ## Contexte
 
 L'ADR 0057 (section 3) décide qu'au bannissement les léviathans prennent aussi une part des
 réserves à chaque frappe. Cette décision ouvrait des questions, que la spécification de la
 lutte contre la triche (`docs/specs/2026-12-03-lutte-contre-la-triche-design.md`, partie 11)
-gardait pour le propriétaire. Nous les lui avons posées le 03/12/2026, en quatre séries, avec
+gardait pour le propriétaire. Nous les lui avons posées le 03/12/2026, en cinq séries, avec
 des choix à cliquer. Les questions citées ici sont celles qu'il a lues.
 
 Cet ADR garde ses réponses mot pour mot, fautes comprises. Ce qui n'est pas entre guillemets
@@ -69,10 +77,10 @@ préjudice et prennent en plus une part des réserves à chaque frappe, comme un
 - Décision : s'il manque encore du préjudice, ils reviennent plus tard, là où est sa cellule, et
   frappent de nouveau.
 - Décision : ils partent pour de bon quand les deux sont faits (section 4, confirmé) : la
-  dernière troupe est détruite (ADR 0054, section 3), et tout le préjudice est repris. Un banni
+  dernière troupe est détruite, et tout le préjudice est repris. Cela remplace la décision de
+  l'ADR 0054, section 3. Un banni
   sans troupes ne les fait donc partir qu'une fois le préjudice repris (section 2).
-- Fait : un signalement de pillages n'existe que si un pillage a rapporté quelque chose. Le
-  préjudice n'est donc jamais nul, et la boucle finit quand il est repris.
+- Un banni a toujours un préjudice à rendre (section 5) : la boucle finit quand il est repris.
 
 ## 4. Trois confirmations
 
@@ -98,9 +106,35 @@ reviennent là où est sa cellule. »
 
 - Décision : ces deux lectures de la section 3 sont confirmées par lui.
 
+## 5. Rien à rendre, rien de triché
+
+Question : « Triche : un tricheur peut ne rien devoir. Par exemple, ses pillages arrangés n'ont
+rien rapporté, ou vous l'avez jugé « Tricheur » sur une même IP sans pillage. S'il est banni
+sans troupes et sans rien à rendre, que font les léviathans ? » Les deux choix proposés étaient
+« Au moins une frappe (Recommandé) » et « Ils partent aussitôt ». Il n'a pris ni l'un ni
+l'autre. Il a écrit : « S'il ne doit rien, c'est qu'il n'a pas triché. »
+
+- Décision : un compte qui ne doit rien n'a pas triché. Il n'a donc ni avertissement, ni
+  bannissement, ni léviathans.
+- Lecture, pas de lui : un pillage arrangé ne compte que s'il a rapporté quelque chose ; un
+  pillage gagné mais vide ne compte pas (spécification, partie 5.2). Le bouton « Tricheur »
+  n'est proposé que pour un compte qui a un préjudice. Un banni a donc toujours un préjudice à
+  rendre, et la boucle des léviathans finit quand il est repris.
+
+La même série posait une seconde question : « Triche : vous jugez « Tricheur » un compte signalé
+pour la même IP, sans pillage arrangé vu par le jeu. Quel est son préjudice, que les léviathans
+reprennent ? » Il n'y a pas répondu. Elle reste ouverte (spécification, partie 11), et se
+pose de nouveau avant de construire le bouton « Triche » (tâche R-142d).
+
 ## Conséquences
 
-- La partie 11 de la spécification n'a plus rien d'ouvert.
+- La partie 11 de la spécification ne garde qu'une question : le préjudice d'une même IP
+  seule, jugée « Tricheur » (section 5).
+- L'ADR 0054 (section 3) et l'ADR 0057 (section 3) reçoivent une note qui renvoie ici.
+- Le moteur garde aujourd'hui des réserves au plus à leur capacité (propriété vérifiée par
+  `packages/core/src/engine.test.ts`). Rendre au-delà, à un joueur gracié (section 4), demande
+  que R-142e écrive cette exception dans la propriété, en citant cet ADR : ce n'est pas un
+  contrôle affaibli (règle `C-02`).
 - Le bannissement (tâche R-142e) écrit dans la sanction :
   - le préjudice qui reste à reprendre ;
   - le cumul de ce que les léviathans ont pris (préjudice et amende) ;

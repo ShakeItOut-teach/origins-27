@@ -2,6 +2,10 @@
 
 Date : 2026-12-03 · État : acceptée (réponses du propriétaire du 03/12/2026)
 
+Mise à jour du 03/12/2026 : la décision de la section 3 (« dès sa dernière troupe détruite, les
+léviathans s'en vont ») est remplacée par l'ADR 0058, section 3 : ils partent quand la dernière
+troupe est détruite et que tout le préjudice est repris.
+
 ## Contexte
 
 La première version de la spécification de la lutte contre la triche (tâche R-142) laissait six

@@ -87,6 +87,8 @@ français et en anglais.
   Rien de ce qui protège d'un pillage ne les retient, et ils partent quand la dernière troupe
   est détruite et tout le préjudice repris : « Oui (Recommandé) », deux fois (ADR 0058,
   section 4).
+- **Rien à rendre** (ADR 0058, section 5) : « S'il ne doit rien, c'est qu'il n'a pas
+  triché. »
 - **Rendre à un joueur gracié** (ADR 0058, section 4) : « Oui, tout (Recommandé) » : en entier,
   même au-delà de la capacité de sa réserve.
 - **Pas de hasard** (ADR 0018, règle `B-25`) : les attaques des léviathans se décident par la
@@ -224,7 +226,9 @@ Proposition, dans le cadre décidé (ADR 0054, section 5) :
 
 Proposition. Pour une paire « A pille B », sur une fenêtre glissante de `windowDays` jours :
 
-- A a réussi au moins `minRaids` pillages contre B ;
+- A a réussi au moins `minRaids` pillages contre B, chacun gagné **et** qui a rapporté
+  quelque chose : un pillage gagné mais vide ne compte pas. Lecture, pas de lui, de « S'il ne
+  doit rien, c'est qu'il n'a pas triché. » (ADR 0058, section 5) ;
 - B n'a jamais pillé A sur la fenêtre.
 
 Avec la même IP (une marque commune dans les 30 derniers jours), c'est une **triche**. Sans la
@@ -279,7 +283,9 @@ Un compte qui n'est pas gardien reçoit `403`, comme pour les statistiques.
 
 - Sur un signalement : **« Pas de triche »** (écarte ; les mêmes faits ne reviennent pas) ou
   **« Triche »**, qui ouvre un choix par compte : « Tricheur », « Nourrissière » ou « Pas
-  concerné ». Une confirmation résume ce qui va arriver à chacun (règle `F-13`).
+  concerné ». Lecture, pas de lui : « Tricheur » n'est proposé que pour un compte qui a un
+  préjudice, puisque « S'il ne doit rien, c'est qu'il n'a pas triché. » (ADR 0058, section 5).
+  Une confirmation résume ce qui va arriver à chacun (règle `F-13`).
 - Sur un bannissement : **« Annuler le bannissement »**, avec deux choix : « Rendre ses
   troupes » ou « Ne pas les rendre » (ADR 0042, section 4). Le même choix rend aussi les réserves
   prises par les léviathans, ou ne les rend pas (ADR 0058, section 1).
@@ -303,7 +309,8 @@ fenêtre ne nomme un autre joueur.
   tout le butin des pillages arrangés (combien, et combien il en reste), même ce qu'un pillage
   ne peut pas prendre, et prennent à chaque frappe une part de ses réserves ; qu'ils reviennent là
   où est sa cellule tant que ce butin n'est pas repris, même s'il n'a plus de troupes (ADR
-  0057, section 3 ; ADR 0058, sections 2 et 3) ; et la prochaine sanction, dans les mots du propriétaire : « Suppression cellule pure et simple ». Sur la
+  0057, section 3 ; ADR 0058, sections 2 et 3) ; et la prochaine sanction, dans les mots du
+  propriétaire : « Suppression cellule pure et simple ». Sur la
   carte, les léviathans sont à côté de sa cellule ; chaque frappe a son rapport.
 - **Annulation** : « Votre bannissement est annulé. » et, selon le choix du propriétaire,
   « Vos troupes et ce que les léviathans vous ont pris vous sont rendus. » (ce qu'ils ont pris
@@ -341,9 +348,9 @@ Proposition, dans `core`, sans hasard (règle `B-25`) :
   signalement, ressource par ressource, écrit dans la sanction au bannissement. Chaque frappe en
   reprend tout ce qu'elle trouve, jusqu'à ce qu'il soit repris en entier : « meme ce qui est
   protégé » : le plafond de pillage de la semaine (`weeklyLootPercent`) et la part des
-  protéines qu'un pillage laisse (`lootable`) ne comptent pas (ADR 0058, section 4). Fait : un
-  signalement de pillages n'existe que si un pillage a rapporté quelque chose ; le préjudice
-  n'est donc jamais nul.
+  protéines qu'un pillage laisse (`lootable`) ne comptent pas (ADR 0058, section 4). Un banni a
+  toujours un préjudice : « S'il ne doit rien, c'est qu'il n'a pas triché. » (ADR
+  0058, section 5), et ne compte qu'un pillage qui a rapporté quelque chose (partie 5.2).
 - **Quand ils partent** : avec la dernière troupe (ADR 0054, section 3), mais pas avant que le
   préjudice soit repris en entier (ADR 0058, sections 3 et 4) : ils partent pour de bon quand
   les deux sont faits. Un banni sans troupes ne les fait donc pas partir (ADR
@@ -364,6 +371,8 @@ Proposition, dans `core`, sans hasard (règle `B-25`) :
   sont rendues ou non, selon le choix du propriétaire (ADR 0042, section 4), et le cumul suit
   le même choix (ADR 0058, section 1). Rendu, il l'est en entier, même au-delà de la capacité de la
   réserve (ADR 0058, section 4).
+  Le moteur garde aujourd'hui des réserves au plus à leur capacité, et une propriété le vérifie
+  (`engine.test.ts`) : R-142e y écrit l'exception du joueur gracié, en citant l'ADR 0058.
 - **Tout de suite** : le moteur rattrape le temps d'un bond. Si le joueur est absent, les
   frappes passées sont comptées à sa visite suivante, comme si elles avaient eu lieu.
 
@@ -422,7 +431,13 @@ réserves en ouvrait de nouvelles, qui ont aussi leur réponse le 03/12/2026 (AD
 - **Les lectures de ces mots, et la réserve pleine à l'annulation** : confirmées, « Oui
   (Recommandé) » et « Oui, tout (Recommandé) » (ADR 0058, section 4).
 
-Rien d'autre pour le moment.
+Une question reste ouverte (ADR 0058, section 5) : il n'y a pas répondu.
+
+- **Le préjudice d'une même IP seule, jugée « Tricheur ».** Question : « Triche : vous jugez
+  « Tricheur » un compte signalé pour la même IP, sans pillage arrangé vu par le jeu. Quel est
+  son préjudice, que les léviathans reprennent ? » Proposition, pas de lui : tout le butin pris
+  entre les comptes du signalement, cette saison ; s'il est nul, le compte n'a pas triché
+  (section 5 de l'ADR 0058). À lui reposer avant de construire le bouton « Triche » (R-142d).
 
 Les 3 points de l'ADR 0054 (« Ce qui reste à préciser pour R-142 ») ont leur réponse le
 03/12/2026 (ADR 0055) :
