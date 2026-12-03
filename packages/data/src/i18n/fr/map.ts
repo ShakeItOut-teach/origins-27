@@ -113,5 +113,5 @@ export const frMap = {
   "action.showCoords": "Montrer",
   "label.goTo": "Des coordonnées, par exemple 12 E 40 N",
   "state.badCoords": "Écrivez deux nombres, par exemple 12 E 40 N.",
-  "state.coordsOutside": "C'est hors de l'océan : chaque nombre va jusqu'à {n}.",
+  "state.coordsOutside": "C’est hors de l’océan : chaque nombre va jusqu’à {n}.",
 } as const;

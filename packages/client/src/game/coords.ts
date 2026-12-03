@@ -78,12 +78,6 @@ export function readCoords(text: string): CoordsReading {
   return { spot: { x: x === 0 ? 0 : x, y: y === 0 ? 0 : y } };
 }
 
-/** La case écrite, ou `null` si ce ne sont pas deux nombres dans l'océan. */
-export function parseCoords(text: string): Spot | null {
-  const reading = readCoords(text);
-  return "spot" in reading ? reading.spot : null;
-}
-
 /** Ce que le refus dit au joueur : il dit toujours ce qui manque. */
 export function coordsRefusal(lang: Lang, problem: "unreadable" | "outside"): string {
   return problem === "outside"
