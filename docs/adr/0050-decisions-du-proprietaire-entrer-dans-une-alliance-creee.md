@@ -49,9 +49,9 @@ reste plus de lecture ni de proposition à lui faire confirmer sur les places, l
 la création d'une alliance et son nombre.
 
 R-140 attend encore la proposition des rangs d'alliance et de leurs pouvoirs (ADR 0037,
-section 2 ; ADR 0042, section 11 ; ADR 0045, section 1), où entreront le choix de la
-recherche conseillée, le panneau du chef, le retrait d'un membre et l'accord donné à qui
-postule. Cette proposition sera faite au propriétaire à part.
+section 2 ; ADR 0042, section 11 ; ADR 0045, section 1 ; l'échelle et les noms des rangs :
+ADR 0051, sections 1 et 2), où entreront le choix de la recherche conseillée, le panneau du
+chef, le retrait d'un membre et l'accord donné à qui postule. Cette proposition sera faite au propriétaire à part.
 
 ## Conséquences
 

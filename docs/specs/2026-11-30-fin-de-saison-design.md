@@ -1,7 +1,7 @@
 # La fin de saison : fermeture, podium, médailles, saison suivante — conception (proposition)
 
 Date : 2026-11-30 · État : **proposition ; le propriétaire a répondu aux 16 questions
-le 01/12/2026 (ADR 0026 à 0037), puis aux points restants le 02/12/2026 (ADR 0042 à 0045), qui l'emportent sur ce document là où ils diffèrent.** Tâche R-139 du plan
+le 01/12/2026 (ADR 0026 à 0037), puis aux points restants le 02/12/2026 (ADR 0042 à 0045) et le 03/12/2026 (ADR 0051), qui l'emportent sur ce document là où ils diffèrent.** Tâche R-139 du plan
 `docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est construit. Ce qui est entre guillemets
 et attribué au propriétaire est copié de l'ADR cité ; tout le reste est une proposition ou une
 lecture, et c'est dit à chaque fois. Les questions à lui poser sont regroupées en partie 12.
