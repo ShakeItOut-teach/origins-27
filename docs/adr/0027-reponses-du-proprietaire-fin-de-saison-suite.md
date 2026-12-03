@@ -6,6 +6,9 @@ Mise à jour du 01/12/2026 : le propriétaire a choisi un nom et un code pour ch
 (ADR 0028). L'ADR 0028 corrige aussi un fait de la réponse 12 (le nom d'espèce), et sa liste
 « Ce qui reste à préciser pour R-139 » remplace celle-ci.
 
+Mise à jour du 03/12/2026 : pour le podium APEX (réponse 12), le propriétaire a choisi « Un par
+lignée » (ADR 0056, section 4).
+
 ## Contexte
 
 L'ADR 0026 a gardé les réponses du propriétaire aux 16 questions de la spécification de la fin
