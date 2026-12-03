@@ -1,10 +1,12 @@
 import type { TextKey } from "@o27/data";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import type { Account, LinkResult } from "../game/api";
+import type { Account } from "../game/api";
 import type { Community, GameStats } from "../game/community";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { Installer } from "../game/visit";
+import { AccountLink } from "./AccountLink";
+import { DeletePanel } from "./DeletePanel";
 import { FeedbackPanel } from "./FeedbackPanel";
 import { LegalPanel } from "./LegalPanel";
 import { StatsPanel } from "./OnDemandViews";
@@ -20,13 +22,6 @@ interface Props {
   readonly onDeleted: () => void;
 }
 
-const RESULT_TEXT: Readonly<Record<LinkResult, TextKey>> = {
-  sent: "account.sent",
-  invalid: "account.invalid",
-  tooMany: "account.tooMany",
-  failed: "account.failed",
-};
-
 type Panel = "home" | "feedback" | "legal" | "stats" | "delete";
 
 const PANEL_TITLE: Readonly<Record<Panel, TextKey>> = {
@@ -40,35 +35,17 @@ const PANEL_TITLE: Readonly<Record<Panel, TextKey>> = {
 /**
  * La fiche « Ma partie » : retrouver sa partie par e-mail, puis tout ce qui entoure le jeu.
  * Donner son avis, installer le jeu, lire les règles, supprimer son compte ; et pour un
- * gardien, les statistiques. Une chose à la fois : chaque entrée ouvre son propre écran.
+ * gardien, les statistiques. Une chose à la fois : chaque entrée ouvre son propre écran. Le lien
+ * par e-mail et la suppression restent montés hors de leur écran : ce qu'on y a tapé ou appris
+ * survit à un aller-retour.
  */
 export function AccountSheet({ account, community, installer, lang, onClose, onDeleted }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [panel, setPanel] = useState<Panel>("home");
-  const [linked, setLinked] = useState<string | null | undefined>(undefined);
-  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<LinkResult | null>(null);
   /** Les statistiques : `undefined` tant qu'on ne sait pas, `null` pour un compte ordinaire. */
   const [stats, setStats] = useState<GameStats | null | undefined>(undefined);
-  const [deleteFailed, setDeleteFailed] = useState(false);
   const install = useSyncExternalStore(installer.subscribe, installer.mode);
-
-  useEffect(() => {
-    if (account === null) return;
-    let alive = true;
-    account.whoAmI().then(
-      (found) => {
-        if (alive) setLinked(found);
-      },
-      () => {
-        if (alive) setLinked(null);
-      },
-    );
-    return () => {
-      alive = false;
-    };
-  }, [account]);
 
   // Seul un gardien voit l'entrée des statistiques : on le demande au serveur, une fois.
   useEffect(() => {
@@ -81,33 +58,6 @@ export function AccountSheet({ account, community, installer, lang, onClose, onD
       alive = false;
     };
   }, [community]);
-
-  const submit = (): void => {
-    if (account === null) return;
-    setBusy(true);
-    setResult(null);
-    account.linkEmail(email.trim(), window.location.origin).then(
-      (outcome) => {
-        setBusy(false);
-        setResult(outcome);
-      },
-      () => {
-        setBusy(false);
-        setResult("failed");
-      },
-    );
-  };
-
-  const erase = (): void => {
-    if (community === null) return;
-    setBusy(true);
-    setDeleteFailed(false);
-    void community.deleteAccount().then((done) => {
-      setBusy(false);
-      if (done) onDeleted();
-      else setDeleteFailed(true);
-    });
-  };
 
   const entry = (target: Panel, label: TextKey) => (
     <button
@@ -155,52 +105,13 @@ export function AccountSheet({ account, community, installer, lang, onClose, onD
           </button>
         )}
 
-        {panel === "home" && typeof linked === "string" && (
-          <p className="sheet-role" data-testid="account-linked">
-            {t("account.linked")} <strong>{linked}</strong>
-          </p>
-        )}
-
-        {panel === "home" && linked === null && result === "sent" && (
-          <p className="sheet-role" data-testid="account-result">
-            {t("account.sent")}
-          </p>
-        )}
-
-        {panel === "home" && linked === null && result !== "sent" && (
-          <form
-            className="account-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              submit();
-            }}
-          >
-            <p className="sheet-role">{t("account.keep")}</p>
-            <input
-              className="field"
-              type="email"
-              required
-              autoComplete="email"
-              inputMode="email"
-              placeholder={t("account.email")}
-              aria-label={t("account.email")}
-              value={email}
-              data-testid="account-email"
-              onChange={(event) => {
-                setEmail(event.target.value);
-              }}
-            />
-            {result !== null && (
-              <p className="account-error" role="alert" data-testid="account-result">
-                {t(RESULT_TEXT[result])}
-              </p>
-            )}
-            <button type="submit" className="button" disabled={busy} data-testid="account-send">
-              {t("account.send")}
-            </button>
-            <p className="account-note">{t("account.note")}</p>
-          </form>
-        )}
+        <AccountLink
+          account={account}
+          lang={lang}
+          shown={panel === "home"}
+          busy={busy}
+          onBusy={setBusy}
+        />
 
         {panel === "home" && (
           <nav className="menu" data-testid="menu">
@@ -241,35 +152,17 @@ export function AccountSheet({ account, community, installer, lang, onClose, onD
         {panel === "stats" && stats !== null && stats !== undefined && (
           <StatsPanel stats={stats} lang={lang} />
         )}
-        {panel === "delete" && (
-          <div className="menu-delete" data-testid="delete-panel">
-            <p className="sheet-role">{t("delete.text")}</p>
-            {deleteFailed && (
-              <p className="account-error" role="alert" data-testid="delete-failed">
-                {t("delete.failed")}
-              </p>
-            )}
-            <button
-              type="button"
-              className="button"
-              data-testid="delete-cancel"
-              onClick={() => {
-                setPanel("home");
-              }}
-            >
-              {t("delete.cancel")}
-            </button>
-            <button
-              type="button"
-              className="button button-quiet"
-              disabled={busy}
-              data-testid="delete-confirm"
-              onClick={erase}
-            >
-              {t("delete.confirm")}
-            </button>
-          </div>
-        )}
+        <DeletePanel
+          community={community}
+          lang={lang}
+          shown={panel === "delete"}
+          busy={busy}
+          onBusy={setBusy}
+          onCancel={() => {
+            setPanel("home");
+          }}
+          onDeleted={onDeleted}
+        />
       </div>
     </div>
   );
