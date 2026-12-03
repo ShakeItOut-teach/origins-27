@@ -61,13 +61,16 @@ describe("B-22 : le temps avance d'un bond, à coût borné", () => {
     const state = army(1, BIGGEST_FILE);
     const now = state.now + SEASON_DAYS * DAY_MS;
     expect(turns(state, now)).toBeLessThanOrEqual(TURN_BUDGET);
-    // Toute la saison, une cellule fille est née à chaque intervalle, et aucune n'a eu faim.
+    // Jusqu'à la fermeture, une cellule fille est née à chaque intervalle, et aucune n'a eu
+    // faim ; la partie s'arrête à la fermeture (R-139), quelques secondes avant `now`.
     const caught = advance(state, now);
+    const end = SEASON + SEASON_DAYS * DAY_MS;
+    expect(caught.state.now).toBe(end);
     const born = caught.events.reduce(
       (sum, event) => sum + (event.type === "troopBorn" ? (event.count ?? 1) : 0),
       0,
     );
-    expect(born).toBe(Math.floor((SEASON_DAYS * DAY_MS) / trainMs(state, "hunter")));
+    expect(born).toBe(Math.floor((end - state.now) / trainMs(state, "hunter")));
     expect(caught.events.some((event) => event.type === "troopsStarved")).toBe(false);
   });
 
@@ -86,12 +89,12 @@ describe("B-22 : le temps avance d'un bond, à coût borné", () => {
     expect(caught.state.training?.remaining).toBe(400);
   });
 
-  it("après la fin de la saison, ni minuit ni attaque n'est plus programmé", () => {
+  it("après la fin de la saison, rien n'est plus programmé : la partie s'arrête à la fin", () => {
     const state = army(SEASON_DAYS, 1);
     const end = SEASON + SEASON_DAYS * DAY_MS;
     const caught = advance(state, end + 60 * DAY_MS);
     const late = caught.events.filter((event) => event.at > end);
     expect(late).toEqual([]);
-    expect(caught.state.now).toBe(end + 60 * DAY_MS);
+    expect(caught.state.now).toBe(end);
   });
 });

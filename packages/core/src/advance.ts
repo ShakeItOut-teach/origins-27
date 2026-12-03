@@ -20,7 +20,7 @@ import { ensureQuests, renewQuests, trackQuests } from "./quests";
 import { ensureIncoming, raidBack, resolveIncoming, resolveRaid } from "./rivals";
 import type { Construction, Expedition, GameEvent, Hunt, PlayerState, Raid, Step } from "./types";
 import { DAY_MS } from "./types";
-import { evaluateTier, seasonDay } from "./unlock";
+import { evaluateTier, seasonDay, seasonEndsAt } from "./unlock";
 import { spiesAt } from "./spy";
 import { energyAt } from "./world";
 
@@ -417,6 +417,13 @@ export function advance(state: PlayerState, now: number): Step {
   if (!Number.isSafeInteger(now) || now < state.now) {
     throw new RangeError("advance : le temps ne peut pas reculer");
   }
+  // La saison fermée, la partie est figée : plus rien ne pousse, ne naît ni ne revient (R-139).
+  const end = seasonEndsAt(state);
+  if (state.now >= end) return idle(state);
+  return advanceUntil(state, Math.min(now, end));
+}
+
+function advanceUntil(state: PlayerState, now: number): Step {
   let current = state;
   const events: GameEvent[] = [];
   for (let turn = advanceTurn(current, now); turn !== null; turn = advanceTurn(current, now)) {

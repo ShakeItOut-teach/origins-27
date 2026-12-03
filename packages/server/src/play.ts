@@ -4,7 +4,7 @@
  */
 import { humanCard } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { describeOrder, describeTake, describeVisit } from "./community";
+import { dayOf, describeOrder, describeTake, describeVisit } from "./community";
 import type { FeedbackDeps } from "./community";
 import type { DbClient, DbResult } from "./db";
 import { json, STATUS } from "./http";
@@ -92,6 +92,10 @@ export async function playOrder(
     });
   }
   if (record?.error) later(deps, "noter_refus", { p_jour: record.day, p_code: record.error });
+  // Les ordres arrivés après la fermeture (R-139) sont comptés avec les autres refus.
+  if (reply.status === "closed") {
+    later(deps, "noter_refus", { p_jour: dayOf(deps.clock()), p_code: "closed" });
+  }
   if (record !== null) {
     later(deps, "noter_ordre", {
       p_joueur: playerId,

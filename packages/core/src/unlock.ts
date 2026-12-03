@@ -1,5 +1,5 @@
 /** Déblocage progressif : quel palier le joueur a atteint, et ce que cela ouvre. */
-import { BALANCE, MAX_RELEASED_TIER, MUTATION_IDS, UNLOCKS } from "@o27/data";
+import { BALANCE, MAX_RELEASED_TIER, MUTATION_IDS, SEASON_DAYS, UNLOCKS } from "@o27/data";
 import type { MutationId, OrderType, Unlock } from "@o27/data";
 import { createRng } from "./rng";
 import { DAY_MS } from "./types";
@@ -8,6 +8,19 @@ import type { GameEvent, PlayerState, Step } from "./types";
 /** Jour de saison à un instant donné (1 = premier jour). */
 export function seasonDay(state: PlayerState, at: number): number {
   return Math.floor(Math.max(0, at - state.seasonStart) / DAY_MS) + 1;
+}
+
+/**
+ * La fermeture d'une saison qui a commencé à `start` : `SEASON_DAYS` jours de 24 h plus tard, le
+ * même instant pour tous ses mondes. Le moteur ne fait jamais avancer une partie au-delà.
+ */
+export function seasonEndOf(start: number): number {
+  return start + SEASON_DAYS * DAY_MS;
+}
+
+/** La fermeture de la saison de cette partie. */
+export function seasonEndsAt(state: PlayerState): number {
+  return seasonEndOf(state.seasonStart);
 }
 
 const ORDER_TIER = new Map<OrderType, number>(
