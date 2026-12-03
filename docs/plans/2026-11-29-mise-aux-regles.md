@@ -30,7 +30,7 @@ données n° 1, 2, 3, 4, 7, 27, 32.
 **Le compteur.**
 
 - Écarts à corriger : 168 — 14 bloquants, 81 majeurs, 73 mineurs (plus les 8 déjà résolus).
-- Tâches : 142 — lot 1 : 12 ; lot 2 : 12 ; lot 3 : 15 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 9 ;
+- Tâches : 143 — lot 1 : 12 ; lot 2 : 13 ; lot 3 : 15 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 9 ;
   lot 7 : 29.
 - Les 25 contrôles « à construire » de `docs/regles/dette.json` sont tous rattachés à une
   tâche (cité dans « Terminé quand »). Il en reste 23 : R-10 a livré celui de B-08, R-11 celui de B-14.
@@ -756,6 +756,24 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   à jour.
 - **Attend :** R-11 en ligne
 - **Écarts couverts :** aucun des rapports — relecture de R-11
+
+### R-143 — `transferer` verrouille les deux parties dans un ordre fixe
+
+- **Règles :** B-29
+- **Gravité :** mineur
+- **Rôle :** backend-senior
+- **Fichiers :** nouvelle migration (`transferer`), `supabase/tests/acces.sql`
+- **Constat :** `transferer` verrouille la partie du compte (`p_vers`), puis celle de
+  l'anonyme (`p_de`), et non par identifiant croissant. Depuis la tâche A2 de R-139,
+  `ecrire_lot_fige` verrouille plusieurs parties d'un lot par joueur croissant : un
+  transfert qui croise un lot en cours d'écriture peut s'attendre en croix avec lui. La base le
+  détecte et annule l'une des deux opérations, qui sera refaite ; rien ne se perd. L'écart
+  existait avant A2 (migration du 30/11/2026), A2 ne l'aggrave pas (relecture d'A2 par le
+  gardien, 03/12/2026).
+- **Terminé quand :** `transferer` verrouille d'abord les deux parties par identifiant
+  croissant, avant toute écriture ; même signature et même réponse (B-11) ; test SQL.
+- **Attend :** rien
+- **Écarts couverts :** aucun des rapports — relecture de la tâche A2 de R-139
 
 ## Lot 3 — Moteur et données
 
@@ -2073,7 +2091,8 @@ B-13 R-12, B-14 R-11, B-20 R-08, B-21 R-32, B-22 R-07 puis R-137, B-25 R-26, B-2
 B-29 R-15, B-30 R-29, B-31 R-24, F-08 R-69, F-11 R-47, F-12 R-45, F-13 R-09, F-19 R-40,
 F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière : ADR dans la
 même PR. Cinq tâches de plus (R-133 à R-137) sont nées des relectures du gardien, le jour
-même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la relecture de R-11.
+même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la relecture de R-11,
+R-143 (lot 2) de celle de la tâche A2 de R-139.
 R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036 et
 0037 ; réponses : ADR 0038 à 0041 et 0046 à 0050), R-141 (lot 3) aussi (ADR 0027 à 0032, 0034 à 0037, 0042,
 0043, 0045 et 0051), et R-142 (lot 3) aussi (ADR 0035 à 0037 et 0042 à 0045 ; réponses :
