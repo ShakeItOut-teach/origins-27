@@ -22,8 +22,8 @@ idée. » Réponse : « E »
   du bas (ADR 0051, section 1).
 - Lecture, à confirmer : les paires A à D ne sont pas gardées.
 - **Proposition, pas de lui** : la paire E est celle de départ de toute nouvelle alliance. Elle
-  remplace notre proposition de l'ADR 0051 (la paire A au départ), puisque la paire A n'est pas
-  gardée.
+  remplace notre proposition de l'ADR 0051 (la paire A au départ), puisque, selon notre lecture,
+  la paire A n'est pas gardée.
 
 ## 2. Une liste liée au thème du jeu
 
@@ -41,16 +41,17 @@ l'APEX »), le rang du haut puis celui du bas, pour la liste où l'alliance choi
 | Paire | Rang du haut | Rang du bas | L'idée                                                      |
 | ----- | ------------ | ----------- | ----------------------------------------------------------- |
 | E     | Symbiotes    | Spores      | sa paire gardée                                             |
-| F     | Évolués      | Germes      | le chemin de l'évolution, du simple au complexe             |
-| G     | Ancêtres     | Embryons    | ceux qui étaient là avant, ceux qui vont naître             |
-| H     | Coraux       | Larves      | l'océan : ceux qui sont installés, ceux qui dérivent encore |
-| I     | Mutants      | Bourgeons   | ce qui a déjà changé, ce qui pousse à peine                 |
+| F     | Ancêtres     | Embryons    | ceux qui étaient là avant, ceux qui vont naître             |
+| G     | Coraux       | Larves      | l'océan : ceux qui sont installés, ceux qui dérivent encore |
+| H     | Colons       | Bourgeons   | ceux qui ont peuplé l'endroit, ceux qui poussent à peine    |
 
 - **Proposition, pas de lui** : chaque nom de la liste a sa traduction anglaise prévue
   d'avance, comme tous les textes du jeu.
-- **Proposition, pas de lui** : aucun nom de la liste ne reprend un mot qui a déjà un autre sens
-  dans le jeu. « Prédateur » et « Superprédateur » sont des noms de ligues, « organisme » désigne
-  chacun des 500 de l'océan, « Plancton » sert déjà sur la carte : ils n'y sont pas.
+- **Proposition, pas de lui** : aucun nom de la liste ne reprend un mot du jeu, ni un mot de la
+  même famille. « Prédateur » et « Superprédateur » sont des noms de ligues ; « Plancton » est la
+  dernière ligue et sert sur la carte ; « organisme » désigne chacun des 500 de l'océan ;
+  « évolution » et « mutation » ont leur sens dans la cellule et la recherche. Ces mots, et
+  « Évolués » ou « Mutants » qui en viennent, n'y sont pas.
 
 ## 3. Qui change les noms
 
@@ -68,9 +69,10 @@ l'accord du chef ? » Réponse : « seulement le chef »
 
 Cette liste remplace celle de l'ADR 0051.
 
-1. Quelles paires mettez-vous dans la liste, à côté de la paire E : F, G, H, I (section 2) ?
-   Une autre idée du thème est bienvenue.
-2. Une nouvelle alliance commence-t-elle avec la paire E, avant que son chef en choisisse une
+1. Selon notre lecture, les paires A à D ne sont plus dans la liste : est-ce bien cela ?
+2. Quelles paires mettez-vous dans la liste, à côté de la paire E : F, G, H (section 2) ? Une
+   autre idée du thème est bienvenue.
+3. Une nouvelle alliance commence-t-elle avec la paire E, avant que son chef en choisisse une
    autre ?
 
 Les changements de chemins d'une saison à l'autre, tirés une fois à l'ouverture, restent à
@@ -84,5 +86,5 @@ Les pouvoirs de chaque rang entrent dans la proposition des rangs d'alliance qu'
 
 - Les 2 rangs du bas s'appellent « Symbiotes » et « Spores » dans la paire gardée.
 - L'alliance choisit ses noms dans une liste liée au thème du jeu ; les autres paires de la
-  liste restent à choisir (point 1).
+  liste restent à choisir (points 1 et 2).
 - Seul le chef change les noms des rangs.
