@@ -22,7 +22,6 @@ import {
   nextOpening,
   ranking,
   rivalName as nameOfRival,
-  seasonDay,
   totalPower,
   upkeepRate,
   capacity,
@@ -32,7 +31,7 @@ import {
   productionRate,
 } from "@o27/core";
 import type { AbsenceSummary, PlayerState } from "@o27/core";
-import { BALANCE, MAX_RELEASED_TIER, ORGANELLE_IDS, RESOURCE_IDS, SEASON_DAYS } from "@o27/data";
+import { BALANCE, MAX_RELEASED_TIER, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
 import type {
   BannerId,
   EvolutionId,
@@ -95,6 +94,7 @@ import { ChatPanel } from "./ui/ChatPanel";
 import { PoliticsPanel } from "./ui/PoliticsPanel";
 import type { feedReport } from "./ui/FeedsPanel";
 import { CrisisSheet, SpeciesSheet } from "./ui/SeasonSheets";
+import { SeasonDay } from "./ui/SeasonDay";
 import { TroopPanel } from "./ui/TroopPanel";
 import { GuideCard, GuideSheet } from "./ui/GuidePanel";
 import { pendingGuide, readGuideSeen, saveGuideSeen } from "./game/guide";
@@ -650,10 +650,7 @@ export function App({
       >
         {lang === "fr" ? "EN" : "FR"}
       </button>
-      <p className="season-day" data-testid="season-day">
-        {t("label.day").replace("{n}", String(Math.min(SEASON_DAYS, seasonDay(state, state.now))))}
-        <small>{t("label.dayTotal").replace("{n}", String(SEASON_DAYS))}</small>
-      </p>
+      <SeasonDay state={state} lang={lang} />
       <button
         type="button"
         className="lang lexicon-open"
