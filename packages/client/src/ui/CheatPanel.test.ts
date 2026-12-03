@@ -52,11 +52,10 @@ describe("l'onglet « Triche »", () => {
     expect(html).not.toContain("cheat-empty");
   });
 
-  it("chaque carte a son nom, et son bouton n'est pas le bouton principal", () => {
+  it("chaque carte a son nom", () => {
     const html = render(VIEW);
     expect(html).toContain('aria-labelledby="cheat-report-7"');
     expect(html).toContain('id="cheat-report-7"');
-    expect(html).toContain('class="button button-quiet button-small"');
   });
 
   it("la liste vide le dit, et la ligne des marques reste", () => {

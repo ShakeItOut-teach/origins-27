@@ -39,9 +39,9 @@ const PANEL_TITLE: Readonly<Record<Panel, TextKey>> = {
 /**
  * La fiche « Ma partie » : retrouver sa partie par e-mail, puis tout ce qui entoure le jeu.
  * Donner son avis, installer le jeu, lire les règles, supprimer son compte ; et pour un
- * gardien, les statistiques et la triche. Une chose à la fois : chaque entrée ouvre son propre écran. Le lien
- * par e-mail et la suppression restent montés hors de leur écran : ce qu'on y a tapé ou appris
- * survit à un aller-retour.
+ * gardien, les statistiques et la triche. Une chose à la fois : chaque entrée ouvre son propre
+ * écran. Le lien par e-mail et la suppression restent montés hors de leur écran : ce qu'on y a
+ * tapé ou appris survit à un aller-retour.
  */
 export function AccountSheet({ account, community, installer, lang, onClose, onDeleted }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
