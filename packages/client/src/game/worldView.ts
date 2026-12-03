@@ -76,3 +76,58 @@ export function labelSpot(
   const uy = length < 1 ? -1 : camera.y / length;
   return project(camera, ux * radius, uy * radius, aspect);
 }
+
+/** Centrer la vue sur une case (« Aller à »), sans changer le recul ni sortir de l'océan. */
+export function centerCamera(
+  camera: WorldCamera,
+  spot: { readonly x: number; readonly y: number },
+): WorldCamera {
+  return keepInside({ ...camera, x: spot.x, y: spot.y });
+}
+
+export interface RulerTick {
+  /** La coordonnée de la graduation, en cases. */
+  readonly value: number;
+  /** Sa place à l'écran, de 0 à 1, le long du bord. */
+  readonly at: number;
+}
+
+/** Les pas possibles entre deux graduations, du plus serré au plus large. */
+const RULER_STEPS = [5, 10, 20, 50] as const;
+/** Moins de six graduations dans le petit côté : elles restent lisibles sur un téléphone. */
+const RULER_MAX = 6;
+/** Les graduations trop près d'un coin se cachent sous les boutons : on ne les écrit pas. */
+const RULER_MARGIN = 0.05;
+
+function ticksAlong(center: number, extent: number, step: number): RulerTick[] {
+  const ticks: RulerTick[] = [];
+  const first = Math.ceil((center - extent / 2) / step) * step;
+  for (let value = first; value <= center + extent / 2; value += step) {
+    const at = 0.5 + (value - center) / extent;
+    if (at > RULER_MARGIN && at < 1 - RULER_MARGIN)
+      ticks.push({ value: value === 0 ? 0 : value, at });
+  }
+  return ticks;
+}
+
+/**
+ * Les graduations des bords de la carte : en haut, les colonnes (est-ouest) ; à gauche, les
+ * rangées (nord-sud). Le pas suit le recul, pour qu'elles ne se chevauchent jamais.
+ */
+export function rulerTicks(
+  camera: WorldCamera,
+  aspect = 1,
+): {
+  readonly step: number;
+  readonly columns: readonly RulerTick[];
+  readonly rows: readonly RulerTick[];
+} {
+  const step = RULER_STEPS.find((one) => camera.span / one < RULER_MAX) ?? RULER_STEPS[3];
+  const wide = aspect >= 1 ? camera.span : camera.span / aspect;
+  const high = aspect >= 1 ? camera.span * aspect : camera.span;
+  return {
+    step,
+    columns: ticksAlong(camera.x, wide, step),
+    rows: ticksAlong(camera.y, high, step),
+  };
+}

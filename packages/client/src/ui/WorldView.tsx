@@ -3,7 +3,6 @@ import {
   capacity,
   depositLeft,
   othersTaken,
-  depthAt,
   eventCovers,
   findEvent,
   findPredator,
@@ -29,6 +28,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { OceanCanvas } from "../cell/OceanCanvas";
 import type { OceanScene } from "../cell/OceanCanvas";
+import { placeLine } from "../game/coords";
 import { filamentReach } from "../game/mapLayout";
 import {
   formatAmount,
@@ -49,12 +49,14 @@ import {
   zoomCamera,
 } from "../game/worldView";
 import type { WorldCamera } from "../game/worldView";
+import { CoordsGo } from "./CoordsGo";
 import { EventSheet, EventsSheet } from "./EventsSheet";
 import { EnergyIcon, ResourceIcon } from "./icons";
 import { SheetFrame } from "./SheetFrame";
 import { PreySheet } from "./PreySheet";
 import { RivalSheet } from "./RivalsView";
 import { StorageHint } from "./StorageHint";
+import { WorldRuler } from "./WorldRuler";
 import "./WorldView.css";
 
 interface Props {
@@ -286,6 +288,7 @@ export function WorldView(props: Props) {
           }}
         >
           <OceanCanvas scene={scene} lang={lang} />
+          <WorldRuler camera={camera} aspect={aspect} lang={lang} />
           {borders.map((border) => {
             const spot = labelSpot(camera, border.radius, aspect);
             if (spot.x < 0.12 || spot.x > 0.88 || spot.y < 0.1 || spot.y > 0.9) return null;
@@ -484,10 +487,9 @@ export function WorldView(props: Props) {
             {t("label.events")} · {events.filter((event) => event.zone <= state.zone).length}
           </button>
         )}
+        <CoordsGo lang={lang} onCamera={setCamera} />
         <p className="world-place" data-testid="world-place">
-          {t(zoneNameKey(state.zone))} ·{" "}
-          {t("label.depth").replace("{n}", formatDepth(depthAt(home.x, home.y), lang))} ·{" "}
-          {t("label.day").replace("{n}", String(day))}
+          {placeLine(lang, home, state.zone)} · {t("label.day").replace("{n}", String(day))}
         </p>
         <button
           type="button"
@@ -533,7 +535,7 @@ export function WorldView(props: Props) {
           target={openPredator}
           offer={predatorOffer(state, openPredator, state.now)}
           title={`${t(`predator.${String(openPredator.level)}.name` as TextKey)} · ${t("label.level")} ${String(openPredator.level + 1)}`}
-          note={`${t(`predator.${String(openPredator.level)}.text` as TextKey)} ${t(zoneNameKey(openPredator.zone))} · ${t("label.depth").replace("{n}", formatDepth(depthAt(openPredator.x, openPredator.y), lang))}`}
+          note={`${t(`predator.${String(openPredator.level)}.text` as TextKey)} ${placeLine(lang, openPredator, openPredator.zone)}`}
           closed={
             openPredator.zone > state.zone
               ? t("state.zoneClosed")
@@ -713,8 +715,7 @@ function DepositSheet(props: {
       onClose={onClose}
     >
       <p className="sheet-role" data-testid="deposit-zone">
-        {translate(lang, `zone.${String(deposit.zone)}.name` as TextKey)} ·{" "}
-        {t("label.depth").replace("{n}", formatDepth(depthAt(deposit.x, deposit.y), lang))}
+        {placeLine(lang, deposit, deposit.zone)}
       </p>
       <div className="costs">
         <span className="cost cost-gain">

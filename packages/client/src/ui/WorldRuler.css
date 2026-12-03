@@ -1,0 +1,47 @@
+/* Les graduations de la grande carte : méridiens et parallèles en pointillé, numérotés au bord,
+   comme sur une carte marine. Elles ne se touchent pas : le doigt passe au travers. */
+.world-ruler {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.world-ruler-column,
+.world-ruler-row {
+  position: absolute;
+}
+
+.world-ruler-column {
+  top: 0;
+  bottom: 0;
+  border-left: 1px dotted color-mix(in srgb, var(--on-dark) 28%, transparent);
+}
+
+.world-ruler-row {
+  left: 0;
+  right: 0;
+  border-top: 1px dotted color-mix(in srgb, var(--on-dark) 28%, transparent);
+}
+
+.world-ruler-label {
+  position: absolute;
+  padding: 0 3px;
+  background: color-mix(in srgb, var(--lens-edge) 75%, transparent);
+  color: var(--on-dark);
+  font-family: var(--font-number);
+  font-size: var(--font-size-1);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* En haut, sous les compteurs ; à gauche, contre le bord. */
+.world-ruler-column .world-ruler-label {
+  top: calc(40px + env(safe-area-inset-top));
+  left: 2px;
+}
+
+.world-ruler-row .world-ruler-label {
+  top: 2px;
+  left: 2px;
+}
