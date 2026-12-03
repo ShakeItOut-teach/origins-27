@@ -35,7 +35,7 @@ const READY: PodiumReply = {
 };
 
 /** Un faux serveur qui rend les réponses dans l'ordre, et une fausse minuterie qui les note. */
-function harness(replies: readonly (PodiumReply | null | "error")[]) {
+function harness(replies: readonly (PodiumReply | null | "error")[], network?: EventTarget) {
   const answers = [...replies];
   const waits: number[] = [];
   const views: PodiumView[] = [];
@@ -49,6 +49,7 @@ function harness(replies: readonly (PodiumReply | null | "error")[]) {
     },
     onView: (view) => views.push(view),
     offsetSeconds: 7,
+    ...(network === undefined ? {} : { network }),
     later: (run, ms) => {
       waits.push(ms);
       next = run;
@@ -72,6 +73,11 @@ function harness(replies: readonly (PodiumReply | null | "error")[]) {
       run?.();
     },
   };
+}
+
+/** Laisse passer une réponse en cours, sans lancer la demande suivante. */
+async function flush(): Promise<void> {
+  for (let index = 0; index < 3; index++) await Promise.resolve();
 }
 
 describe("redemander le podium", () => {
@@ -116,6 +122,32 @@ describe("redemander le podium", () => {
     await poll.step();
     expect(poll.views).toEqual([]);
     expect(poll.waits).toEqual([]);
+  });
+
+  it("panne, puis retour du réseau : nouvelle demande immédiate, au pas ordinaire", async () => {
+    const network = new EventTarget();
+    const poll = harness([null, null, COUNTING], network);
+    await poll.step();
+    await flush();
+    expect(poll.asked()).toBe(2);
+    network.dispatchEvent(new Event("online"));
+    expect(poll.asked()).toBe(3);
+    await poll.step();
+    expect(poll.views.at(-1)).toEqual({ reply: COUNTING, failed: false });
+    expect(poll.waits.at(-1)).toBe((SEASON_CLOSING.podiumPollSeconds + 7) * 1000);
+  });
+
+  it("sans panne, le retour du réseau ne change rien ; arrêté, plus d'écoute", async () => {
+    const network = new EventTarget();
+    const calm = harness([COUNTING], network);
+    await flush();
+    network.dispatchEvent(new Event("online"));
+    expect(calm.asked()).toBe(1);
+    const stopped = harness([null], network);
+    await flush();
+    stopped.stop();
+    network.dispatchEvent(new Event("online"));
+    expect(stopped.asked()).toBe(1);
   });
 
   it("chaque joueur a sa seconde, tirée de sa graine et non du hasard", () => {

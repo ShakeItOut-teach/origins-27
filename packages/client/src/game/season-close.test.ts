@@ -9,6 +9,8 @@ import {
   bannerLine,
   choicesLine,
   closingCountdown,
+  levelTag,
+  organelleLevel,
   podiumPending,
   seasonClosed,
   speciesDetails,
@@ -105,6 +107,18 @@ describe("les lignes d'une espèce du podium", () => {
   it("un APEX : sa lignée et les cellules adverses détruites", () => {
     expect(apexPlace("dromaeosaur", 2, "fr")).toBe("Dromaéosaure · 2 cellules adverses détruites");
     expect(apexPlace("dromaeosaur", 2, "en")).toBe("Dromaeosaur · 2 enemy cells destroyed");
+  });
+});
+
+describe("les niveaux de la cellule figée", () => {
+  it("le chiffre seul sur un organite, « Niv. » sur le Noyau, comme en jeu", () => {
+    expect(levelTag("mitochondrion", 3, "fr")).toBe("3");
+    expect(levelTag("nucleus", 4, "fr")).toBe("Niv. 4");
+    expect(levelTag("nucleus", 4, "en")).toBe("Lv. 4");
+  });
+
+  it("le lecteur d'écran dit le nom et le niveau", () => {
+    expect(organelleLevel("mitochondrion", 3, "fr")).toBe("Mitochondrie, niveau 3");
   });
 });
 

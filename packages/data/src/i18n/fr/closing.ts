@@ -8,6 +8,8 @@ export const frClosing = {
   "closing.text":
     "Plus rien ne bouge : votre espèce reste telle qu’elle était à la fermeture. Le podium et les rangs sont comptés sans tirage au sort.",
   "closing.plate": "Votre planche",
+  "closing.levelTag": "Niv. {n}",
+  "closing.organelleLevel": "{organelle}, niveau {n}",
   "closing.mine": "Votre place",
   "closing.rankWorld": "Rang {n} dans le monde {world}",
   "closing.rankSeason": "Rang {n} de la saison",

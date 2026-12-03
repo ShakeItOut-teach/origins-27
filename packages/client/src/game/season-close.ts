@@ -6,7 +6,7 @@
 import { seasonDay, seasonEndsAt, seasonOver } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { SEASON_DAYS, zoneNameKey } from "@o27/data";
-import type { ApexLineage, BannerId } from "@o27/data";
+import type { ApexLineage, BannerId, OrganelleId } from "@o27/data";
 import type { ClosedSpecies, PodiumBanner, PodiumReply } from "./podium";
 import { formatCountdown, translate } from "./text";
 import type { Lang } from "./text";
@@ -54,6 +54,19 @@ export function choicesLine(species: ClosedSpecies, lang: Lang): string {
       : translate(lang, "museum.aquatic");
   if (genes === "") return end;
   return translate(lang, "closing.choices").replace("{genes}", genes).replace("{lineage}", end);
+}
+
+/** L'étiquette du niveau d'un organite figé : le chiffre seul, « Niv. 3 » pour le Noyau, comme en jeu. */
+export function levelTag(id: OrganelleId, level: number, lang: Lang): string {
+  if (id !== "nucleus") return String(level);
+  return translate(lang, "closing.levelTag").replace("{n}", String(level));
+}
+
+/** Ce que dit le lecteur d'écran d'un organite figé : son nom et son niveau. */
+export function organelleLevel(id: OrganelleId, level: number, lang: Lang): string {
+  return translate(lang, "closing.organelleLevel")
+    .replace("{organelle}", translate(lang, `organelle.${id}.name`))
+    .replace("{n}", String(level));
 }
 
 /** Le monde d'une espèce, et sa bannière si elle en a une. */

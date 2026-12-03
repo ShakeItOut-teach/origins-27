@@ -8,6 +8,8 @@ export const enClosing = {
   "closing.text":
     "Nothing moves any more: your species stays as it was at the close. The podium and the ranks are counted with no draw.",
   "closing.plate": "Your plate",
+  "closing.levelTag": "Lv. {n}",
+  "closing.organelleLevel": "{organelle}, level {n}",
   "closing.mine": "Your place",
   "closing.rankWorld": "Rank {n} in world {world}",
   "closing.rankSeason": "Rank {n} of the season",

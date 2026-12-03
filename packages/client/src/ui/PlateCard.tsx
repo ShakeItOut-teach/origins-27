@@ -18,7 +18,7 @@ export function PlateCard({ plate, lang }: { readonly plate: MuseumPlate; readon
       <p className="species-name">{plate.name}</p>
       <p>{lines.rank}</p>
       {lines.cousin !== null && <p>{lines.cousin}</p>}
-      <p>{lines.lineage}</p>
+      {lines.lineage !== null && <p>{lines.lineage}</p>}
       {lines.survivor !== null && <p>{lines.survivor}</p>}
     </aside>
   );

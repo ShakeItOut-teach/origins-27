@@ -6,7 +6,7 @@
  */
 import { museumPlate } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import type { ComponentProps, ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -24,12 +24,16 @@ import {
   apexPlace,
   bannerLine,
   choicesLine,
+  levelTag,
+  organelleLevel,
   speciesDetails,
   worldLine,
 } from "../game/season-close";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { SLOT_POSITION } from "../cell/slots";
 import { CellCanvas } from "./OnDemandViews";
+import { OrganelleIcon } from "./icons";
 import { PlateCard } from "./PlateCard";
 import "./ClosedSeason.css";
 
@@ -40,9 +44,36 @@ function usePodium(load: PodiumPoll["load"] | null, seed: number): PodiumView {
   const [view, setView] = useState<PodiumView>(PODIUM_START);
   useEffect(() => {
     if (load === null) return;
-    return pollPodium({ load, onView: setView, offsetSeconds: podiumOffsetSeconds(seed) });
+    return pollPodium({
+      load,
+      onView: setView,
+      offsetSeconds: podiumOffsetSeconds(seed),
+      network: window,
+    });
   }, [load, seed]);
   return view;
+}
+
+/**
+ * Les niveaux de la cellule figée (charte : « Les niveaux se voient »), aux places des
+ * emplacements du jeu ; des étiquettes à lire, pas des boutons.
+ */
+function FrozenLevels({ state, lang }: { readonly state: PlayerState; readonly lang: Lang }) {
+  return ORGANELLE_IDS.filter((id) => state.organelles[id] > 0).map((id) => (
+    <span
+      key={id}
+      className={`slot is-built is-still${id === "nucleus" ? " is-core" : ""}`}
+      style={SLOT_POSITION[id]}
+      role="img"
+      aria-label={organelleLevel(id, state.organelles[id], lang)}
+      data-testid={`closed-level-${id}`}
+    >
+      <OrganelleIcon id={id} />
+      <span className="slot-level" aria-hidden="true">
+        {levelTag(id, state.organelles[id], lang)}
+      </span>
+    </span>
+  ));
 }
 
 /** Une espèce : sa place, son nom, son monde, sa bannière, sa figure et ses choix réalisés. */
@@ -237,10 +268,11 @@ export function ClosedSeason({ state, lang, scene, top, loadPodium, chat }: Prop
     </p>
   );
   return (
-    <main className="page" data-tier={state.tier} data-testid="closing">
+    <main className="page page-closed" data-tier={state.tier} data-testid="closing">
       {top}
       <section className="lens">
-        <CellCanvas scene={scene} label={t("label.cell")} onTap={() => undefined} lang={lang} />
+        <CellCanvas scene={scene} label={t("label.cell")} lang={lang} />
+        <FrozenLevels state={state} lang={lang} />
       </section>
       <section className="closing">
         <h2 className="closing-title">{t("closing.title")}</h2>

@@ -37,7 +37,7 @@ describe("les lignes d'une planche du Muséum", () => {
     const lines = plateLines({ ...PLATE, cousin: "licorne", lineage: "dragon", crisis: "x" }, "fr");
     expect(lines.cousin).toBeNull();
     expect(lines.figure).toBeNull();
-    expect(lines.lineage).toBe("restée dans l’eau");
+    expect(lines.lineage).toBeNull();
     expect(lines.survivor).toBeNull();
   });
 });

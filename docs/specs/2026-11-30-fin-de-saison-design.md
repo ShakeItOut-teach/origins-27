@@ -897,13 +897,16 @@ et 6 ci-dessous) :
   _Construit le 03/12/2026 :_ dès `F`, l'écran de fermeture prend la place du jeu
   (`ui/SeasonGate.tsx`, `ui/ClosedSeason.tsx`). Il garde la langue, le compte et la discussion
   de l'alliance (partie 4.4). Le magasin du jeu y tourne encore : la partie montrée est celle
-  que le serveur a figée, et la visite est comptée. L'écran montre la cellule figée, la planche
-  (avec la ligue et la crise traversée), le podium, puis en bas la place du joueur : ses deux
-  rangs, son espèce et ses choix réalisés. Il redemande le podium chaque minute tant que le
-  podium ou un rang du joueur se compte (`SEASON_CLOSING.podiumPollSeconds`). Une panne se dit à
-  l'écran ; l'attente double alors à chaque échec, jusqu'à dix minutes, et chaque joueur y
-  ajoute de 0 à 30 secondes tirées de sa graine, sans hasard (`src/game/podium-poll.ts`). Sans
-  serveur, il dit que le podium se lit en ligne. Écarts, propositions pas de lui :
+  que le serveur a figée, et la visite est comptée. L'écran montre la cellule figée avec le
+  niveau de chaque organite (des étiquettes à lire : ni la cellule ni ses organites ne se
+  touchent), la planche (avec la ligue et la crise traversée), le podium, puis en bas la place
+  du joueur : ses deux rangs, son espèce et ses choix réalisés. Il redemande le podium chaque
+  minute tant que le podium ou un rang du joueur se compte
+  (`SEASON_CLOSING.podiumPollSeconds`). Une panne se dit à l'écran ; l'attente double alors
+  à chaque échec, jusqu'à dix minutes, et chaque joueur y ajoute de 0 à 30 secondes tirées de
+  sa graine, sans hasard (`src/game/podium-poll.ts`) ; au retour du réseau, il redemande tout
+  de suite (règle `F-04`). Sans serveur, il dit que le podium se lit en ligne. Écarts,
+  propositions pas de lui :
   - le compte à rebours du jour 27 donne l'heure de l'appareil du joueur : c'est la « lecture 2 »
     de l'ADR 0056 (section 3), qui n'a pas encore de décision ; la fermeture reste le même
     instant pour tous ;

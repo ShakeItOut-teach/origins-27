@@ -14,7 +14,8 @@ export interface PlateLines {
   readonly figure: ApexLineage | null;
   readonly rank: string;
   readonly cousin: string | null;
-  readonly lineage: string;
+  /** La lignée et sa place, ou « restée dans l'eau » ; `null` pour une lignée inconnue. */
+  readonly lineage: string | null;
   readonly survivor: string | null;
 }
 
@@ -36,11 +37,13 @@ export function plateLines(plate: MuseumPlate, lang: Lang): PlateLines {
             translate(lang, `fossil.${cousin}.name`),
           ),
     lineage:
-      lineage === undefined
+      plate.lineage === ""
         ? translate(lang, "museum.aquatic")
-        : translate(lang, "museum.lineageLine")
-            .replace("{lineage}", translate(lang, `lineage.${lineage}.name`))
-            .replace("{n}", String(plate.place)),
+        : lineage === undefined
+          ? null
+          : translate(lang, "museum.lineageLine")
+              .replace("{lineage}", translate(lang, `lineage.${lineage}.name`))
+              .replace("{n}", String(plate.place)),
     survivor:
       crisis === undefined
         ? null

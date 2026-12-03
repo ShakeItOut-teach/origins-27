@@ -1,6 +1,11 @@
 /* L'écran de fermeture : une page d'atlas sous la cellule figée (charte, partie 6, « Page »).
    Titre en capitales de Bodoni, double filet ; dessous, des lignes séparées par un filet fin,
    jamais de boîtes empilées. Texte à l'encre sur le papier ; légendes en Spectral italique. */
+/* La planche passe sous la barre du haut (langue, compte) : elle commence plus bas. */
+.page-closed > .lens {
+  margin-top: var(--space-5);
+}
+
 .closing {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -44,6 +49,12 @@
   font-size: var(--font-size-4);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+/* Les niveaux de la cellule figée : des étiquettes, pas des boutons. */
+.slot.is-still {
+  cursor: default;
+  animation: none;
 }
 
 .closing-choices {
