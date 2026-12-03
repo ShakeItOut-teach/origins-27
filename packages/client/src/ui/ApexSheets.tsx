@@ -4,9 +4,9 @@ import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
 import { formatAmount, formatCountdown, translate } from "../game/text";
-import { plateLines } from "../game/plate";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
+import { PlateCard } from "./PlateCard";
 import { SheetFrame } from "./SheetFrame";
 import { StorageHint } from "./StorageHint";
 
@@ -190,26 +190,6 @@ export function MuseumSheet({ state, lang, onClose, loadPlates }: MuseumProps) {
   const plates = [...remote, ...kept.filter((plate) => !seasons.has(plate.season))]
     .filter((plate) => over || plate.season !== mine.season)
     .sort((one, other) => other.season - one.season);
-  const show = (plate: MuseumPlate, key: string) => {
-    const lines = plateLines(plate, lang);
-    return (
-      <aside key={key} className="fossil" data-testid="museum-plate">
-        {lines.figure !== null && (
-          <img
-            className="fossil-figure"
-            src={`/planches/${lines.figure}.svg`}
-            alt=""
-            loading="lazy"
-          />
-        )}
-        <p className="species-name">{plate.name}</p>
-        <p>{lines.rank}</p>
-        {lines.cousin !== null && <p>{lines.cousin}</p>}
-        <p>{lines.lineage}</p>
-        {lines.survivor !== null && <p>{lines.survivor}</p>}
-      </aside>
-    );
-  };
   return (
     <SheetFrame
       title={t("label.museum")}
@@ -221,7 +201,7 @@ export function MuseumSheet({ state, lang, onClose, loadPlates }: MuseumProps) {
       {!over && (
         <>
           <h3 className="sheet-title">{t("museum.now")}</h3>
-          {show(mine, "now")}
+          <PlateCard plate={mine} lang={lang} />
         </>
       )}
       <h3 className="sheet-title">{t("museum.kept")}</h3>
@@ -230,7 +210,9 @@ export function MuseumSheet({ state, lang, onClose, loadPlates }: MuseumProps) {
           {t("museum.none")}
         </p>
       )}
-      {plates.map((plate) => show(plate, String(plate.season)))}
+      {plates.map((plate) => (
+        <PlateCard key={plate.season} plate={plate} lang={lang} />
+      ))}
     </SheetFrame>
   );
 }
