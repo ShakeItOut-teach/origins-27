@@ -1034,6 +1034,40 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   membre et l'accord donné à qui postule.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
+### R-141 — Le stock et les téléportations
+
+- **Règles :** B-01, B-02, B-05, B-09, B-12, B-13, B-18, B-19, B-20, B-21, B-23, B-24, C-09,
+  C-15, C-16, C-17, F-03, F-07, F-11, F-12, F-13, F-19 ; décisions du propriétaire du 01 au
+  03/12/2026 (ADR 0029 à 0032, 0034 et 0035 ; ADR 0036, sections 2, 3 et 8 ; ADR 0037,
+  sections 5 et 7 ; ADR 0042, sections 6 et 10 ; ADR 0045, section 3)
+- **Gravité :** majeur
+- **Rôle :** `equilibrage` pour les chiffres, `backend-senior` et `interface-senior`
+- **Fichiers :** `docs/specs/2026-12-03-stock-et-teleportations-design.md` d'abord ; elle dit
+  les fichiers de `data`, du moteur, du serveur et de l'écran (sa partie 15)
+- **Constat :** le propriétaire veut « un espace genre "stock" à ouvrir » (ADR 0034), avec
+  un point rouge sur ce qui est nouveau et l'objet qu'on voit partir vers lui (ADR 0045) ; des
+  rappels « Plus particulièrement les téléportations » (ADR 0042), par « message du jeu »
+  (ADR 0035), « Quand on obtient la chose et quand on se reconnecte le lendemain et le
+  surlendemain » (ADR 0037) ; une téléportation près du chef en entrant dans une alliance,
+  gratuite, immédiate, valable 3 jours (ADR 0030 à 0032) ; une autre offerte en montant
+  d'étage (ADR 0031, 0032, 0034, 0035) ; les coordonnées « Dès le jour ou elle ouvre »
+  (ADR 0032) ; des « léger déplacements, lents mais possibles et couteux » (ADR 0029) ; deux
+  amis dans le même monde, « un peu éloignés » (ADR 0032), et un coin « amis » (ADR 0037).
+  Aujourd'hui, rien de cela n'existe : la place d'une cellule se calcule et ne se garde pas,
+  les coffres ont leur bouton, les accélérateurs ne sont qu'un nombre, aucune messagerie,
+  aucun ami.
+- **Terminé quand :** la spécification est écrite (fait le 03/12/2026, état : proposition) et
+  acceptée par le propriétaire (questions de sa partie 13) ; ses six tâches (partie 15) sont
+  en ligne : coordonnées, stock et point rouge, case propre et petits déplacements, les deux
+  téléportations, messagerie et rappels, l'ami et le coin « amis » ; tests du moteur et du
+  serveur ; version de la partie montée avec son exemple figé ; mesures branchées ; captures
+  téléphone et ordinateur.
+- **Attend :** les réponses aux questions de la spécification (partie 13) ; le nom et le code
+  du joueur (R-139, ADR 0028) pour l'ami ; l'entrée et la sortie d'une alliance (R-140) pour la
+  téléportation près du chef. La messagerie est partagée avec R-139 : la première des deux
+  tâches qui en a besoin la construit.
+- **Écarts couverts :** aucun des rapports — décision du propriétaire
+
 ## Lot 4 — Interface : pannes, accessibilité, justesse
 
 ### R-35 — Une réponse sans résumé d'absence ne bloque plus un nouvel appareil
@@ -1946,7 +1980,7 @@ F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière 
 même PR. Cinq tâches de plus (R-133 à R-137) sont nées des relectures du gardien, le jour
 même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la relecture de R-11.
 R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036 et
-0037 ; réponses : ADR 0038 à 0041 et 0046 à 0050).
+0037 ; réponses : ADR 0038 à 0041 et 0046 à 0050), et R-141 (lot 3) aussi (ADR 0029 à 0045).
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
 
