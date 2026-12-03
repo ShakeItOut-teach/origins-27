@@ -706,7 +706,8 @@ l'un comme pour l'autre, ce que l'étape A construit tient l'ADR, et se change s
 **Mesure de départ** (robots, 30/11/2026, `simulateHuman` de `packages/bots/src/human.ts`,
 saison entière de 27 jours, graines 1 à 8, graine du monde 27). « Dix » : 10 connexions de
 5 min par jour, 2 attaques par jour ; « trois » : 3 connexions de 5 min, 1 attaque ;
-« agressif » : 10 connexions de 5 min, 6 attaques. Deux séries : la place dans l'océan
+« agressif » : 10 connexions de 5 min, 6 attaques ; « absent » (03/12/2026, tâche A3) : comme
+« dix » jusqu'au jour 24, puis plus aucune connexion les trois derniers jours. Deux séries : la place dans l'océan
 (`slot`) égale à la graine, puis la place 4 pour toutes les graines. La puissance est
 `totalPower`, lue à la fin du jour 27, une minute avant `F` ; le rang est parmi les 500 places
 du monde, organismes simulés compris. Le script et la commande pour la rejouer sont dans
@@ -720,6 +721,8 @@ du monde, organismes simulés compris. Le script et la commande pour la rejouer 
 | dix      | place 4 | jour 18 (8/8) | jour 22 (8/8)   | 39 877 à 44 607      | 3 à 5           |
 | trois    | place 4 | jour 18 (8/8) | jour 22 (8/8)   | 30 845 à 38 267      | 6 à 16          |
 | agressif | place 4 | jour 18 (8/8) | jour 22 (8/8)   | 38 735 à 43 705      | 4 à 6           |
+| absent   | graine  | jour 18 (8/8) | jour 22 (8/8)   | 25 122 à 34 932      | 8 à 35          |
+| absent   | place 4 | jour 18 (8/8) | jour 22 (8/8)   | 29 692 à 33 625      | 11 à 20         |
 
 Ce que cela dit :
 
@@ -738,7 +741,14 @@ Ce que cela dit :
   théoriques.
 - Les organismes simulés les plus ambitieux restent devant : d'où un podium d'humains
   seulement.
-- Le profil « absent » sur une saison entière n'existe pas encore : à ajouter (tâche 4).
+- **Le joueur absent les trois derniers jours ne perd pas tout** (tâche A3, 03/12/2026) : sa
+  partie avance seule jusqu'à `F`, et sa puissance figée à `F` est celle de la fin du jour 27.
+  Il perd de 3 à 15 % de sa puissance du jour 24, et de 4 à 12 rangs : seule son armée baisse,
+  de 19 à 56 cellules filles perdues en repoussant 4 à 6 attaques, sans attaque perdue ni faim
+  pendant l'absence (la cellule ne perd aucun niveau). Il finit derrière les robots « dix »
+  de même graine et de même place, et le plus souvent derrière les robots « trois » aussi :
+  devant eux dans 4 parties sur 16, à égalité dans 1. Le détail et le script pour rejouer sont
+  dans `docs/equilibrage/journal.md`, entrée du 03/12/2026.
 
 Une première version de ce tableau, non publiée, donnait d'autres chiffres : la place y
 était `graine × 37 modulo 500`, sans que ce soit écrit. Elle est remplacée par celle-ci, qui se
