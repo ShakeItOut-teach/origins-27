@@ -226,7 +226,9 @@ mondes (`B-12`, `B-14`).
    mesures comptent les lignes de `fins_de_saison` quand on les lit (partie 13), pour qu'aucune
    ligne ne devienne un passage obligé que tous les lots verrouillent tour à tour.
 3. **Figer par lots**, dans la fonction du serveur (le moteur est en TypeScript). Chaque requête
-   reçue après `F` (état, ordre, podium) prend d'abord un lot, **dans le monde du joueur** :
+   reçue après `F` (état, ordre, podium) prend d'abord un lot, **dans le monde du joueur**.
+   Depuis la tâche A2, ce sont la visite (`/etat`) et l'ordre (`/ordre`) ; les autres chemins
+   n'en prennent pas, et le chemin `podium` doit s'y ajouter avec la tâche A4 :
    - quand le monde du joueur est déjà compté, le lot est pris dans le premier monde pas encore
      compté (point 6) : un monde où personne ne revient avance quand même, grâce aux joueurs des
      autres mondes ;
@@ -300,7 +302,7 @@ mondes (`B-12`, `B-14`).
    « Le podium se compte » ; il n'invente aucun chiffre provisoire.
 10. **L'effacement** (accord écrit du propriétaire, ADR 0027, question 16 : « oui ») : les
     lignes de `fins_de_saison` et de `clotures_monde` d'une saison sont effacées 30 jours après
-    sa fin, par lots. Ce n'est pas un appel planifié : les requêtes du jeu le lancent après leur
+    sa fin, par lots. Ce n'est pas un appel planifié : les visites (`/etat`) le lancent après leur
     réponse, au plus une fois par heure et par instance du serveur, que la saison en cours soit
     fermée ou non (sinon une saison ne serait effacée qu'à la clôture d'une suivante, parfois
     plus de 30 jours après). La durée, la taille d'un lot et la période sont des données

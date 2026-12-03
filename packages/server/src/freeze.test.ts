@@ -1,6 +1,6 @@
-// La clôture de la saison (R-139, tâche A2) : après la fermeture, chaque requête fige d'abord un
-// lot de parties, même celles des joueurs qui dorment ; une panne ne fait jamais échouer la
-// requête du joueur.
+// La clôture de la saison (R-139, tâche A2) : après la fermeture, chaque visite (`/etat`) et
+// chaque ordre (`/ordre`) fige d'abord un lot de parties, même celles des joueurs qui dorment ;
+// une panne ne fait jamais échouer la requête du joueur.
 import {
   advance,
   createPlayer,

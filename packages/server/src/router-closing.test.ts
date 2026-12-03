@@ -1,6 +1,6 @@
 // La clôture de la saison à la porte d'entrée (R-139, tâche A2) : après la fermeture, chaque
-// requête du jeu fige d'abord un lot de parties ; une visite lance l'effacement des saisons
-// finies depuis 30 jours. Une panne de l'un ou de l'autre ne fait jamais échouer la requête.
+// visite (`/etat`) et chaque ordre (`/ordre`) fige d'abord un lot de parties ; une visite lance
+// l'effacement des saisons finies depuis 30 jours. Une panne de l'un ou de l'autre ne fait jamais échouer la requête.
 import { CROWD_MAX_TAKEN, DAY_MS } from "@o27/core";
 import { BALANCE, SEASON_CLOSING, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it } from "vitest";
