@@ -242,9 +242,17 @@ begin
     raise exception 'avancer_podium : paramètres hors bornes';
   end if;
 
+  -- Un podium prêt se voit sans verrou (B-14) : personne n'attend la ligne de la saison.
+  if exists (select 1 from public.podiums p where p.saison = p_saison and p.pret_le is not null) then
+    return true;
+  end if;
+  -- Occupée, une autre requête fait avancer le podium : celle-ci n'attend pas (B-14).
   insert into public.podiums (saison) values (p_saison) on conflict do nothing;
   select p.pret_le, p.prochain_monde into v_pret, v_monde
-  from public.podiums p where p.saison = p_saison for update;
+  from public.podiums p where p.saison = p_saison for update skip locked;
+  if not found then
+    return false;
+  end if;
   if v_pret is not null then
     return true;
   end if;
@@ -291,8 +299,12 @@ begin
         select coalesce(jsonb_agg(jsonb_build_object(
             'lignee', g.lignee, 'nombre', g.nombre
           ) order by g.lignee), '[]'::jsonb)
-        from public.podium_lignees g
-        where g.saison = p_saison and g.nombre > 0
+        from (
+          select g.lignee, g.nombre from public.podium_lignees g
+          where g.saison = p_saison and g.nombre > 0
+          order by g.lignee
+          limit 50
+        ) g
       )
     )
   where saison = p_saison;
@@ -329,9 +341,25 @@ begin
     raise exception 'ecrire_monde_compte : paramètres hors bornes';
   end if;
 
-  -- Les verrous dans l'ordre (B-29) : la saison, puis le monde.
+  -- Sans verrou d'abord (B-14) : un podium prêt, ou un monde déjà compté, ne fait attendre
+  -- personne sur la ligne de la saison.
+  if exists (select 1 from public.podiums p where p.saison = p_saison and p.pret_le is not null) then
+    return true;
+  end if;
+  if exists (
+    select 1 from public.clotures_monde c
+    where c.saison = p_saison and c.monde = p_monde and c.comptee_le is not null
+  ) then
+    return public.avancer_podium(p_saison, p_pas, p_sortes, p_joueurs);
+  end if;
+
+  -- Les verrous dans l'ordre (B-29) : la saison, puis le monde. La ligne de la saison occupée,
+  -- une autre requête écrit un monde : celle-ci rend la main, la suivante reprendra (B-14).
   insert into public.podiums (saison) values (p_saison) on conflict do nothing;
-  perform 1 from public.podiums p where p.saison = p_saison for update;
+  perform 1 from public.podiums p where p.saison = p_saison for update skip locked;
+  if not found then
+    return false;
+  end if;
   perform 1 from public.clotures_monde c
   where c.saison = p_saison and c.monde = p_monde for update;
 

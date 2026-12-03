@@ -2241,7 +2241,7 @@ begin
   if public.monde_de(la_saison, p1) <> 1 or public.monde_de(la_saison, p3) <> 2
     or public.monde_de(la_saison, p5) <> 3
     or (select s.monde_ouvert from public.saisons s where s.id = la_saison) <> 3 then
-    raise exception 'ECHEC : les places de la section 8 sexies ne sont pas dans trois mondes';
+    raise exception 'ECHEC : les places de la section 8 septies ne sont pas dans trois mondes';
   end if;
 
   -- Rien n'est figé : rien à compter, on attend.
@@ -2292,6 +2292,14 @@ begin
   if (select g.nombre from public.podium_lignees g
       where g.saison = la_saison and g.lignee = 'pterosaur') <> 1 then
     raise exception 'ECHEC : un monde compté deux fois';
+  end if;
+
+  -- Le podium n'est pas prêt : aucun rang de la saison n'est numéroté.
+  n1 := public.numeroter_rangs(la_saison, 2);
+  if n1 <> 0 or exists (select 1 from public.fins_de_saison f
+      where f.saison = la_saison and f.rang_saison is not null)
+    or (select p.rangs_numerotes from public.podiums p where p.saison = la_saison) <> 0 then
+    raise exception 'ECHEC : des rangs de la saison sont numérotés avant que le podium soit prêt';
   end if;
 
   -- Personne ne revient dans le monde 2 : les requêtes du monde 1, déjà compté, le figent.
@@ -2345,6 +2353,16 @@ begin
   pret := public.avancer_podium(la_saison, 5, sortes, 3);
   if not pret or (select p.podium from public.podiums p where p.saison = la_saison) <> le_podium then
     raise exception 'ECHEC : le podium prêt a changé';
+  end if;
+  -- Prêt, un décompte en retard rend la main sans rien écrire (le chemin sans verrou, B-14).
+  pret := public.ecrire_monde_compte(la_saison, 2, '[]',
+    '[{"sorte": "banner", "cle": "9999", "entree": {"banniere": "tard"}}]',
+    '[{"lignee": "pterosaur", "nombre": 5}]', 3, 5, sortes, 3);
+  if not pret
+    or (select g.nombre from public.podium_lignees g
+      where g.saison = la_saison and g.lignee = 'pterosaur') <> 2
+    or exists (select 1 from public.podium_lignes l where l.saison = la_saison and l.cle = '9999') then
+    raise exception 'ECHEC : un décompte écrit après que le podium est prêt';
   end if;
 
   -- Les rangs de la saison, par lots de deux, dans l'ordre de la clé. Un appel par instruction :

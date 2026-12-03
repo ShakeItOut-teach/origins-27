@@ -291,7 +291,11 @@ mondes (`B-12`, `B-14`).
    le monde), puis les 9 compteurs de lignées de la saison (point 5) dans l'ordre de leur
    identifiant. Les lignes de travail du monde lui-même (point 4) ne sont écrites que par
    lui. Deux mondes comptés en même temps passent donc l'un après l'autre, sans
-   s'attendre en croix.
+   s'attendre en croix. **Personne n'attend la ligne de la saison (`B-14`)** : un podium prêt
+   ou un monde déjà compté se voit sans verrou, et la requête rend la main sans rien écrire ;
+   sinon la ligne de la saison est prise en `skip locked` : occupée, la requête n'attend pas,
+   ne fait rien, et une requête suivante reprendra. Une visite n'attend donc jamais selon le
+   nombre de mondes actifs.
 7. **Le rang dans la saison ne commence qu'une fois le podium prêt** (point 6) : avant, un monde
    compté plus tard glisserait ses joueurs au milieu de rangs déjà écrits, et les rangs seraient
    faux ou en double. Ce sont pourtant eux qui donnent les médailles du top 50 (ADR 0027,
@@ -617,7 +621,7 @@ Propositions (question 14), toutes mesurées dans ce que la base garde :
   - `clotures_monde` : une ligne par monde et par saison, **purgée avec `fins_de_saison`**.
   - Les lignes de travail de chaque monde (`podium_lignes` : au plus 3 bannières, 5 premiers de
     catégorie et 9 APEX par monde) et le compte des lignées de la saison (`podium_lignees`,
-    9 lignes) grandissent avec le nombre de mondes : **purgées avec `fins_de_saison`**, 30 jours
+    9 lignes, et jamais plus de 50 lues pour le podium) grandissent avec le nombre de mondes : **purgées avec `fins_de_saison`**, 30 jours
     après la fin, par lots (tâche A4 : les effacer d'un coup quand le podium est prêt coûterait
     selon le nombre de mondes). Elles ne gardent aucun identifiant de joueur.
   - `podiums` (le podium de la saison) : **archive bornée**, une ligne par saison (au plus

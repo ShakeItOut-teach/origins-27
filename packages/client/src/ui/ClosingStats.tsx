@@ -1,5 +1,6 @@
 import type { TextKey } from "@o27/data";
 import type { AllianceStats } from "../game/alliance-stats";
+import { closingStarted } from "../game/closing-stats";
 import type { ClosingStats } from "../game/closing-stats";
 import { AllianceStatsList } from "./AllianceStats";
 
@@ -33,7 +34,7 @@ export function ClosingStatsList({
   readonly t: (key: TextKey) => string;
   readonly closing: ClosingStats;
 }) {
-  if (closing.worlds === 0 && closing.frozen === 0 && !closing.podiumReady) return null;
+  if (!closingStarted(closing)) return null;
   const rows: readonly (readonly [TextKey, number | string, string])[] = [
     ["stats.closing.toFreeze", closing.toFreeze, ""],
     ["stats.closing.frozen", closing.frozen, ""],

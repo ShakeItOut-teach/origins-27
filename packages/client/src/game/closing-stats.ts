@@ -28,3 +28,12 @@ export function readClosing(value: unknown): ClosingStats | null {
     ranks: num(value.rangs),
   };
 }
+
+/**
+ * La clôture se montre-t-elle ? Pas avant que la première partie soit prise dans la file : tant
+ * qu'aucun monde n'y est, qu'aucune partie n'est figée et que le podium n'est pas prêt, la
+ * saison n'est pas encore fermée et il n'y a rien à suivre.
+ */
+export function closingStarted(closing: ClosingStats): boolean {
+  return closing.worlds > 0 || closing.frozen > 0 || closing.podiumReady;
+}
