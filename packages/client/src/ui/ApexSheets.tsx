@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { formatAmount, formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
+import { PlateCard } from "./PlateCard";
 import { SheetFrame } from "./SheetFrame";
 import { StorageHint } from "./StorageHint";
 
@@ -189,34 +190,6 @@ export function MuseumSheet({ state, lang, onClose, loadPlates }: MuseumProps) {
   const plates = [...remote, ...kept.filter((plate) => !seasons.has(plate.season))]
     .filter((plate) => over || plate.season !== mine.season)
     .sort((one, other) => other.season - one.season);
-  const show = (plate: MuseumPlate, key: string) => (
-    <aside key={key} className="fossil" data-testid="museum-plate">
-      {plate.lineage !== "" && (
-        <img
-          className="fossil-figure"
-          src={`/planches/${plate.lineage}.svg`}
-          alt=""
-          loading="lazy"
-        />
-      )}
-      <p className="species-name">{plate.name}</p>
-      <p>
-        {t("species.rank").replace("{n}", String(plate.rank)).replace("{total}", String(plate.of))}{" "}
-        · {t(`league.${String(plate.league)}.name` as TextKey)}
-      </p>
-      <p>
-        {t("species.cousin")} : {t(`fossil.${plate.cousin}.name` as TextKey)}
-      </p>
-      <p>
-        {plate.lineage === ""
-          ? t("museum.aquatic")
-          : `${t(`lineage.${plate.lineage}.name` as TextKey)} · ${t("apex.place").replace("{n}", String(plate.place))}`}
-      </p>
-      {plate.crisis !== "" && (
-        <p>{t("museum.survivor").replace("{name}", t(`crisis.${plate.crisis}.name` as TextKey))}</p>
-      )}
-    </aside>
-  );
   return (
     <SheetFrame
       title={t("label.museum")}
@@ -228,7 +201,7 @@ export function MuseumSheet({ state, lang, onClose, loadPlates }: MuseumProps) {
       {!over && (
         <>
           <h3 className="sheet-title">{t("museum.now")}</h3>
-          {show(mine, "now")}
+          <PlateCard plate={mine} lang={lang} />
         </>
       )}
       <h3 className="sheet-title">{t("museum.kept")}</h3>
@@ -237,7 +210,9 @@ export function MuseumSheet({ state, lang, onClose, loadPlates }: MuseumProps) {
           {t("museum.none")}
         </p>
       )}
-      {plates.map((plate) => show(plate, String(plate.season)))}
+      {plates.map((plate) => (
+        <PlateCard key={plate.season} plate={plate} lang={lang} />
+      ))}
     </SheetFrame>
   );
 }
