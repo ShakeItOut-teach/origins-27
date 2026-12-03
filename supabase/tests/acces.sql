@@ -2058,7 +2058,7 @@ insert into auth.users (id, is_anonymous) values
   ('00000000-0000-4000-8000-0000000007a4', false),
   ('00000000-0000-4000-8000-0000000007a5', false);
 
-do $
+do $$
 declare
   p1 constant uuid := '00000000-0000-4000-8000-0000000007a1';
   p2 constant uuid := '00000000-0000-4000-8000-0000000007a2';
@@ -2247,11 +2247,11 @@ begin
     raise exception 'ECHEC : l''effacement de la saison du podium n''est pas complet';
   end if;
 end;
-$;
+$$;
 
 -- Les plans des requêtes du décompte (B-12) : la saison de la section 8 ter, remise dans la file
 -- (quatre mondes de 100 parties, la moitié figée).
-do $
+do $$
 declare
   s bigint;
 begin
@@ -2265,13 +2265,13 @@ begin
   insert into public.podium_lignes (saison, sorte, cle, monde, entree)
   select s, 'banner', lpad(g::text, 8, '0'), 1 + g % 4, '{}'::jsonb from generate_series(1, 200) g;
 end;
-$;
+$$;
 
 analyze public.fins_de_saison;
 analyze public.podium_lignes;
 set local enable_seqscan = off;
 
-do $
+do $$
 declare
   s bigint;
 begin
@@ -2308,7 +2308,7 @@ begin
     'order by l.saison, l.sorte, l.cle limit 100',
     'podium_lignes', 'podium_lignes_pkey');
 end;
-$;
+$$;
 
 set local enable_seqscan = on;
 delete from public.fins_de_saison
@@ -2318,7 +2318,7 @@ where saison = (select id from public.saisons where debut = '2001-01-01');
 
 -- Ni un joueur ni un visiteur ne lit le podium ou ne fait avancer la clôture sans le serveur.
 set local role authenticated;
-do $
+do $$
 begin
   begin
     perform 1 from public.podiums;
@@ -2371,10 +2371,10 @@ begin
   exception when insufficient_privilege then null;
   end;
 end;
-$;
+$$;
 
 set local role anon;
-do $
+do $$
 begin
   begin
     perform public.lire_podium(1, '00000000-0000-4000-8000-00000000000a');
@@ -2387,7 +2387,7 @@ begin
   exception when insufficient_privilege then null;
   end;
 end;
-$;
+$$;
 
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
