@@ -1701,19 +1701,19 @@ declare
   bob constant uuid := '00000000-0000-4000-8000-00000000000b';
   stats jsonb;
 begin
-  perform public.noter_gestes(date '2027-02-01', 6, '{"goTo": 2}');
-  perform public.noter_gestes(date '2027-02-01', 6, '{"goTo": 3}');
-  perform public.noter_gestes(date '2027-02-01', 7, '{"goTo": 1}');
+  perform public.noter_gestes(date '2027-02-01', 6, '{"goTo": 2}', 100, 400);
+  perform public.noter_gestes(date '2027-02-01', 6, '{"goTo": 3}', 100, 400);
+  perform public.noter_gestes(date '2027-02-01', 7, '{"goTo": 1}', 100, 400);
   if (select u.nombre from public.usage_gestes u
       where u.jour = date '2027-02-01' and u.palier = 6 and u.geste = 'goTo') <> 5 then
     raise exception 'ECHEC : les gestes du même jour et du même palier ne s''additionnent pas';
   end if;
   -- Ce qui est mal formé est laissé, sans faire échouer le reste.
   perform public.noter_gestes(date '2027-02-01', 6,
-    '{"goTo": 1, "pas un nom": 2, "zero": 0, "trop": 5000, "demi": 1.5, "texte": "3", "liste": [1]}');
-  perform public.noter_gestes(date '2027-02-01', 6, '[1, 2]');
-  perform public.noter_gestes(date '2027-02-01', 6, null);
-  perform public.noter_gestes(date '2027-02-01', -1, '{"goTo": 1}');
+    '{"goTo": 1, "pas un nom": 2, "zero": 0, "trop": 5000, "audela": 101, "demi": 1.5, "texte": "3", "liste": [1]}', 100, 400);
+  perform public.noter_gestes(date '2027-02-01', 6, '[1, 2]', 100, 400);
+  perform public.noter_gestes(date '2027-02-01', 6, null, 100, 400);
+  perform public.noter_gestes(date '2027-02-01', -1, '{"goTo": 1}', 100, 400);
   if (select count(*) from public.usage_gestes) <> 2 then
     raise exception 'ECHEC : un geste mal formé est gardé : %',
       (select jsonb_agg(u) from public.usage_gestes u);
@@ -1727,6 +1727,65 @@ begin
     raise exception 'ECHEC : un nombre négatif est accepté';
   exception when check_violation then null;
   end;
+
+  -- Un plafond ou une durée hors des bornes est refusé : la base ne croit pas le serveur sur
+  -- parole.
+  begin
+    perform public.noter_gestes(date '2027-02-01', 6, '{"goTo": 1}', 0, 400);
+    raise exception 'ECHEC : un plafond de zéro est accepté';
+  exception when raise_exception then
+    if sqlerrm <> 'plafond' then raise; end if;
+  end;
+  begin
+    perform public.noter_gestes(date '2027-02-01', 6, '{"goTo": 1}', 1001, 400);
+    raise exception 'ECHEC : un plafond au-delà de mille est accepté';
+  exception when raise_exception then
+    if sqlerrm <> 'plafond' then raise; end if;
+  end;
+  begin
+    perform public.noter_gestes(date '2027-02-01', 6, '{"goTo": 1}', 100, 29);
+    raise exception 'ECHEC : des totaux gardés moins de trente jours';
+  exception when raise_exception then
+    if sqlerrm <> 'garder_jours' then raise; end if;
+  end;
+  begin
+    perform public.noter_gestes(date '2027-02-01', 6, '{"goTo": 1}', 100, null);
+    raise exception 'ECHEC : une durée vide est acceptée';
+  exception when raise_exception then
+    if sqlerrm <> 'garder_jours' then raise; end if;
+  end;
+  if (select u.nombre from public.usage_gestes u where u.palier = 6) <> 6 then
+    raise exception 'ECHEC : un appel refusé a quand même compté ses gestes';
+  end if;
+
+  -- La purge (règle B-13) : à chaque appel, au plus cent lignes de 400 jours ou plus partent,
+  -- les plus vieilles d'abord ; une ligne de 399 jours reste.
+  insert into public.usage_gestes (jour, palier, geste, nombre)
+  select date '2027-02-01' - 500 + i, 1, 'goTo', 1 from generate_series(0, 100) i;
+  insert into public.usage_gestes (jour, palier, geste, nombre) values
+    (date '2027-02-01' - 400, 2, 'goTo', 1),
+    (date '2027-02-01' - 399, 2, 'goTo', 1);
+  perform public.noter_gestes(date '2027-02-01', 6, '{}', 100, 400);
+  if (select count(*) from public.usage_gestes where jour <= date '2027-02-01' - 400) <> 2 then
+    raise exception 'ECHEC : la purge n''efface pas cent lignes, les plus vieilles d''abord : %',
+      (select jsonb_agg(u.jour) from public.usage_gestes u where u.palier in (1, 2));
+  end if;
+  if not exists (select 1 from public.usage_gestes
+                 where jour = date '2027-02-01' - 400 and palier = 2) then
+    raise exception 'ECHEC : la purge n''a pas pris les plus vieilles lignes d''abord';
+  end if;
+  perform public.noter_gestes(date '2027-02-01', 6, '{}', 100, 400);
+  if exists (select 1 from public.usage_gestes where jour <= date '2027-02-01' - 400) then
+    raise exception 'ECHEC : une ligne de 400 jours reste après la purge';
+  end if;
+  if not exists (select 1 from public.usage_gestes
+                 where jour = date '2027-02-01' - 399 and palier = 2) then
+    raise exception 'ECHEC : la purge efface une ligne de 399 jours';
+  end if;
+  delete from public.usage_gestes where palier in (1, 2);
+  if (select count(*) from public.usage_gestes) <> 2 then
+    raise exception 'ECHEC : la purge touche aux totaux récents';
+  end if;
 
   -- Les totaux : à un gardien seulement, et sans aucun identifiant de joueur.
   if public.statistiques_gestes(bob, date '2027-02-01') is not null then
@@ -1755,7 +1814,7 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    perform public.noter_gestes(date '2027-02-01', 6, '{"goTo": 1}');
+    perform public.noter_gestes(date '2027-02-01', 6, '{"goTo": 1}', 100, 400);
     raise exception 'ECHEC : un joueur écrit dans le compte des gestes';
   exception when insufficient_privilege then null;
   end;
@@ -1783,7 +1842,7 @@ set local role service_role;
 set local request.jwt.claims = '{"role":"service_role"}';
 do $$
 begin
-  perform public.noter_gestes(date '2027-02-03', 6, '{"goTo": 1}');
+  perform public.noter_gestes(date '2027-02-03', 6, '{"goTo": 1}', 100, 400);
 end;
 $$;
 

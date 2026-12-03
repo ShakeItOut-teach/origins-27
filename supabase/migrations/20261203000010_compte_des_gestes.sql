@@ -2,7 +2,8 @@
 -- « Aller à » de la carte de l'océan. L'appareil compte ses gestes et les envoie avec sa
 -- visite suivante. La base n'en garde que des totaux, par jour, par palier et par geste, sans
 -- le joueur : rien de personnel. Accès refusé par défaut : seul le serveur (clé de service) y
--- touche, et seul un gardien lit les totaux.
+-- touche, et seul un gardien lit les totaux. Comme les autres compteurs d'usage, les totaux
+-- sont effacés au bout de 400 jours (ADR 0023, règle B-13).
 
 create table public.usage_gestes (
   jour date not null,
@@ -15,10 +16,19 @@ create table public.usage_gestes (
 alter table public.usage_gestes enable row level security;
 revoke all on public.usage_gestes from public, anon, authenticated;
 
--- Ajoute les gestes d'une visite aux totaux du jour. `p_gestes` est un objet { geste: nombre },
--- déjà vérifié par le serveur ; la base revérifie quand même chaque ligne : un nom mal formé
--- ou un nombre qui n'est pas un entier de 1 à 1000 est laissé, sans faire échouer le reste.
-create function public.noter_gestes (p_jour date, p_palier integer, p_gestes jsonb)
+-- Ajoute les gestes d'une visite aux totaux du jour, puis efface au plus 100 lignes qui ont
+-- `p_garder_jours` jours ou plus, les plus vieilles d'abord : le coût d'un appel reste fixe
+-- (règles B-12, B-14). `p_gestes` est un objet { geste: nombre }, déjà vérifié par le serveur ;
+-- la base revérifie quand même chaque ligne : un nom mal formé ou un nombre qui n'est pas un
+-- entier de 1 à `p_plafond` est laissé, sans faire échouer le reste. Le plafond et la durée
+-- viennent de data (`GESTURE_MAX`, `GESTURE_KEEP_DAYS`), bornés ici aussi.
+create function public.noter_gestes (
+  p_jour date,
+  p_palier integer,
+  p_gestes jsonb,
+  p_plafond integer,
+  p_garder_jours integer
+)
 returns void
 language plpgsql
 security definer
@@ -28,23 +38,38 @@ declare
   g record;
   n integer;
 begin
-  if p_gestes is null or jsonb_typeof(p_gestes) <> 'object' or p_palier is null or p_palier < 0 then
-    return;
+  if p_plafond is null or p_plafond < 1 or p_plafond > 1000 then
+    raise exception 'plafond';
   end if;
-  for g in select e.key, e.value from jsonb_each(p_gestes) e loop
-    -- Le nombre n'est lu qu'une fois sûr d'être un entier : rien ne casse sur « 1.5 ».
-    if g.key ~ '^[a-zA-Z]{1,24}$'
-       and jsonb_typeof(g.value) = 'number'
-       and g.value::text ~ '^[0-9]{1,4}$' then
-      n := g.value::text::integer;
-      if n between 1 and 1000 then
-        insert into public.usage_gestes (jour, palier, geste, nombre)
-        values (p_jour, p_palier, g.key, n)
-        on conflict (jour, palier, geste) do update set
-          nombre = public.usage_gestes.nombre + excluded.nombre;
+  if p_garder_jours is null or p_garder_jours < 30 or p_garder_jours > 400 then
+    raise exception 'garder_jours';
+  end if;
+  if p_gestes is not null and jsonb_typeof(p_gestes) = 'object' and p_palier is not null
+     and p_palier >= 0 then
+    for g in select e.key, e.value from jsonb_each(p_gestes) e loop
+      -- Le nombre n'est lu qu'une fois sûr d'être un entier : rien ne casse sur « 1.5 ».
+      if g.key ~ '^[a-zA-Z]{1,24}$'
+         and jsonb_typeof(g.value) = 'number'
+         and g.value::text ~ '^[0-9]{1,4}$' then
+        n := g.value::text::integer;
+        if n between 1 and p_plafond then
+          insert into public.usage_gestes (jour, palier, geste, nombre)
+          values (p_jour, p_palier, g.key, n)
+          on conflict (jour, palier, geste) do update set
+            nombre = public.usage_gestes.nombre + excluded.nombre;
+        end if;
       end if;
-    end if;
-  end loop;
+    end loop;
+  end if;
+  delete from public.usage_gestes u
+  where (u.jour, u.palier, u.geste) in (
+    select v.jour, v.palier, v.geste
+    from public.usage_gestes v
+    where v.jour <= p_jour - p_garder_jours
+    order by v.jour
+    limit 100
+    for update skip locked
+  );
 end;
 $$;
 
@@ -74,99 +99,11 @@ end;
 $$;
 
 revoke all on function
-  public.noter_gestes (date, integer, jsonb),
+  public.noter_gestes (date, integer, jsonb, integer, integer),
   public.statistiques_gestes (uuid, date)
 from public, anon, authenticated;
 
 grant execute on function
-  public.noter_gestes (date, integer, jsonb),
-  public.statistiques_gestes (uuid, date)
-to service_role;
-
-       and jsonb_typeof(g.value) = 'number'
-       and g.value::text ~ '^[0-9]{1,4}
-  end loop;
-end;
-$$;
-
--- Les totaux des trente derniers jours, pour un gardien seulement (`null` pour tout autre).
-create function public.statistiques_gestes (p_joueur uuid, p_aujourdhui date)
-returns jsonb
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  if not exists (select 1 from public.gardiens where joueur = p_joueur) then
-    return null;
-  end if;
-  return coalesce(
-    (
-      select jsonb_agg(
-        jsonb_build_object('jour', u.jour, 'palier', u.palier, 'geste', u.geste, 'nombre', u.nombre)
-        order by u.jour, u.palier, u.geste
-      )
-      from public.usage_gestes u
-      where u.jour > p_aujourdhui - 30 and u.jour <= p_aujourdhui
-    ),
-    '[]'::jsonb
-  );
-end;
-$$;
-
-revoke all on function
-  public.noter_gestes (date, integer, jsonb),
-  public.statistiques_gestes (uuid, date)
-from public, anon, authenticated;
-
-grant execute on function
-  public.noter_gestes (date, integer, jsonb),
-  public.statistiques_gestes (uuid, date)
-to service_role;
- then
-      n := g.value::text::integer;
-      if n between 1 and 1000 then
-        insert into public.usage_gestes (jour, palier, geste, nombre)
-        values (p_jour, p_palier, g.key, n)
-        on conflict (jour, palier, geste) do update set
-          nombre = public.usage_gestes.nombre + excluded.nombre;
-      end if;
-    end if;
-  end loop;
-end;
-$$;
-
--- Les totaux des trente derniers jours, pour un gardien seulement (`null` pour tout autre).
-create function public.statistiques_gestes (p_joueur uuid, p_aujourdhui date)
-returns jsonb
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  if not exists (select 1 from public.gardiens where joueur = p_joueur) then
-    return null;
-  end if;
-  return coalesce(
-    (
-      select jsonb_agg(
-        jsonb_build_object('jour', u.jour, 'palier', u.palier, 'geste', u.geste, 'nombre', u.nombre)
-        order by u.jour, u.palier, u.geste
-      )
-      from public.usage_gestes u
-      where u.jour > p_aujourdhui - 30 and u.jour <= p_aujourdhui
-    ),
-    '[]'::jsonb
-  );
-end;
-$$;
-
-revoke all on function
-  public.noter_gestes (date, integer, jsonb),
-  public.statistiques_gestes (uuid, date)
-from public, anon, authenticated;
-
-grant execute on function
-  public.noter_gestes (date, integer, jsonb),
+  public.noter_gestes (date, integer, jsonb, integer, integer),
   public.statistiques_gestes (uuid, date)
 to service_role;

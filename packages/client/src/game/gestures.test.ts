@@ -57,7 +57,7 @@ describe("le compte des gestes sur l'appareil (règle F-19)", () => {
     expect(pendingGestures(storage)).toEqual({});
   });
 
-  it("un stockage bloqué ou plein ne casse pas le jeu", () => {
+  it("un stockage bloqué ou plein ne casse pas le jeu, et le dit", () => {
     const blocked = {
       getItem: () => {
         throw new Error("bloqué");
@@ -67,12 +67,26 @@ describe("le compte des gestes sur l'appareil (règle F-19)", () => {
       },
     };
     expect(pendingGestures(blocked)).toEqual({});
-    expect(() => {
-      addGesture(blocked, "goTo");
-    }).not.toThrow();
-    expect(() => {
-      gesturesSent(blocked, { goTo: 1 });
-    }).not.toThrow();
+    expect(addGesture(blocked, "goTo")).toBe(false);
+    expect(gesturesSent(blocked, { goTo: 1 })).toBe(false);
+    const storage = memory();
+    expect(addGesture(storage, "goTo")).toBe(true);
+    expect(gesturesSent(storage, { goTo: 1 })).toBe(true);
+  });
+
+  it("si l'appareil refuse d'écrire, le compte s'arrête au lieu de réessayer à chaque geste", () => {
+    let tries = 0;
+    const full = {
+      getItem: () => null,
+      setItem: () => {
+        tries += 1;
+        throw new Error("plein");
+      },
+    };
+    countGesturesOn(full);
+    noteGesture("goTo");
+    noteGesture("goTo");
+    expect(tries).toBe(1);
   });
 
   it("rien n'est compté tant que le jeu n'a pas de serveur (l'essai accéléré)", () => {

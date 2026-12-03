@@ -29,30 +29,35 @@ export function pendingGestures(storage: Shelf): Gestures {
   return found;
 }
 
-function save(storage: Shelf, gestures: Gestures): void {
+/** Garde les gestes ; `false` si l'appareil refuse d'écrire (stockage bloqué ou plein). */
+function save(storage: Shelf, gestures: Gestures): boolean {
   try {
     storage.setItem(GESTURES_KEY, JSON.stringify(gestures));
+    return true;
   } catch {
-    // Stockage bloqué ou plein : le compte se perd, le jeu continue.
+    return false;
   }
 }
 
-/** Un geste de plus, sans dépasser le plafond. */
-export function addGesture(storage: Shelf, gesture: Gesture): void {
+/** Un geste de plus, sans dépasser le plafond ; `false` s'il n'a pas pu être gardé. */
+export function addGesture(storage: Shelf, gesture: Gesture): boolean {
   const gestures = pendingGestures(storage);
   gestures[gesture] = Math.min(GESTURE_MAX, (gestures[gesture] ?? 0) + 1);
-  save(storage, gestures);
+  return save(storage, gestures);
 }
 
-/** Le serveur a reçu ces gestes : ils partent ; ceux faits entre-temps restent. */
-export function gesturesSent(storage: Shelf, sent: Gestures): void {
+/**
+ * Le serveur a reçu ces gestes : ils partent ; ceux faits entre-temps restent. `false` si
+ * l'appareil n'a pas pu l'écrire : ils repartiront avec la visite suivante, sous le plafond.
+ */
+export function gesturesSent(storage: Shelf, sent: Gestures): boolean {
   const before = pendingGestures(storage);
   const left: Gestures = {};
   for (const gesture of GESTURES) {
     const count = (before[gesture] ?? 0) - (sent[gesture] ?? 0);
     if (count > 0) left[gesture] = count;
   }
-  save(storage, left);
+  return save(storage, left);
 }
 
 /** L'appareil où compter ; sans serveur (l'essai accéléré), rien n'est compté. */
@@ -62,7 +67,10 @@ export function countGesturesOn(storage: Shelf | null): void {
   counting = storage;
 }
 
-/** Note un geste du joueur, si le jeu en compte sur cet appareil. */
+/**
+ * Note un geste du joueur, si le jeu en compte sur cet appareil. Si l'appareil refuse d'écrire,
+ * le compte s'arrête pour cette ouverture du jeu : rien n'est perdu pour le joueur.
+ */
 export function noteGesture(gesture: Gesture): void {
-  if (counting !== null) addGesture(counting, gesture);
+  if (counting !== null && !addGesture(counting, gesture)) counting = null;
 }

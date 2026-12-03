@@ -3,7 +3,7 @@
 // réponse ». Ces tests ont été écrits d'après `supabase/functions/jeu/index.ts` avant que sa
 // logique ne passe ici : ils prouvent que le remaniement n'a rien changé.
 import { CROWD_MAX_TAKEN, DAY_MS } from "@o27/core";
-import { BALANCE, RATE_LIMITS, SEASON_DAYS } from "@o27/data";
+import { BALANCE, GESTURE_KEEP_DAYS, GESTURE_MAX, RATE_LIMITS, SEASON_DAYS } from "@o27/data";
 import type { ServerRoute } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { CHAT_LIMITS } from "./chat";
@@ -278,7 +278,13 @@ describe("/etat", () => {
     expect(t.waiting).toHaveLength(3);
     await t.settle();
     expect(t.db.argsOf("noter_gestes")).toEqual([
-      { p_jour: "2027-01-04", p_palier: 0, p_gestes: { goTo: 2 } },
+      {
+        p_jour: "2027-01-04",
+        p_palier: 0,
+        p_gestes: { goTo: 2 },
+        p_plafond: GESTURE_MAX,
+        p_garder_jours: GESTURE_KEEP_DAYS,
+      },
     ]);
     const u = setup();
     await u.post("etat", { info: INFO, gestures: { goTo: 0 } });
@@ -679,7 +685,9 @@ describe("/stats", () => {
     t.db.answer("statistiques_ocean", () => ({ humains: 2 }));
     t.db.answer("statistiques_combats", () => ({ attaques: 1 }));
     t.db.answer("statistiques_alliances", () => ({ messages7j: 2 }));
-    t.db.answer("statistiques_gestes", () => [{ geste: "goTo", nombre: 4 }]);
+    t.db.answer("statistiques_gestes", () => [
+      { jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 },
+    ]);
     return t;
   }
 
@@ -705,7 +713,7 @@ describe("/stats", () => {
           ocean: { humains: 2 },
           combats: { attaques: 1 },
           alliances: { messages7j: 2 },
-          gestes: [{ geste: "goTo", nombre: 4 }],
+          gestes: [{ jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 }],
         },
       },
     });
@@ -730,7 +738,7 @@ describe("/stats", () => {
         ocean: null,
         combats: null,
         alliances: null,
-        gestes: [{ geste: "goTo", nombre: 4 }],
+        gestes: [{ jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 }],
       },
     });
     expect(t.names()).toEqual([

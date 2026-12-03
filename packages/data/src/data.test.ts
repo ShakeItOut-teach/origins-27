@@ -7,6 +7,7 @@ import {
   BalanceSchema,
   FOSSIL_AGES,
   FOSSIL_IDS,
+  GESTURE_KEEP_DAYS,
   GESTURE_MAX,
   GESTURES,
   GestureCountSchema,
@@ -200,6 +201,13 @@ describe("gestes comptés", () => {
     for (const wrong of [0, -1, 1.5, GESTURE_MAX + 1, "3", null]) {
       expect(GestureCountSchema.safeParse(wrong).success).toBe(false);
     }
+  });
+
+  it("le plafond et la durée restent dans les bornes que la base accepte", () => {
+    expect(GESTURE_MAX).toBeGreaterThanOrEqual(1);
+    expect(GESTURE_MAX).toBeLessThanOrEqual(1000);
+    expect(GESTURE_KEEP_DAYS).toBeGreaterThanOrEqual(30);
+    expect(GESTURE_KEEP_DAYS).toBeLessThanOrEqual(400);
   });
 });
 
