@@ -142,6 +142,22 @@ describe("le podium de la saison close", () => {
   });
 });
 
+describe("la triche, pour un gardien", () => {
+  it("part vers le chemin triche avec la session du joueur", async () => {
+    const view = { signalements: [], marquesDuJour: 1 };
+    const { api, calls } = setup(() => [200, view]);
+    expect(await api.community.cheat({})).toEqual(view);
+    expect(calls[0]?.path).toBe("/functions/v1/jeu/triche");
+    expect(calls[0]?.body).toEqual({});
+    expect(calls[0]?.token).toBe("Bearer A");
+  });
+
+  it("un compte ordinaire ne reçoit rien", async () => {
+    const { api } = setup(() => [403, { error: "gardien" }]);
+    expect(await api.community.cheat({ ecarter: 4 })).toBeNull();
+  });
+});
+
 describe("les statistiques, pour un gardien", () => {
   it("un compte ordinaire ne reçoit rien", async () => {
     const { api } = setup(() => [403, { error: "gardien" }]);

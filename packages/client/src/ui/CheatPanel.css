@@ -1,0 +1,69 @@
+/*
+ * L'onglet « Triche », pour un gardien (tâche R-142c2) : chaque signalement est une carte, ses
+ * comptes une liste.
+ */
+.cheat {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Le focus revient ici quand une carte part : il ne sort pas de la fiche. */
+.cheat:focus {
+  outline: none;
+}
+
+.cheat-report {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding: var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+
+.cheat-report .sheet-title,
+.cheat-report .account-note {
+  margin: 0;
+}
+
+.cheat-accounts {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-2);
+}
+
+.cheat-accounts li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.cheat-accounts li > span:first-child {
+  display: grid;
+  min-width: 0;
+}
+
+.cheat-accounts small {
+  color: var(--ink-soft);
+}
+
+.cheat-role {
+  font-family: var(--font-number);
+  font-size: var(--font-size-1);
+}
+
+/* Celui qui profite est la menace : il prend la couleur de l'alerte. */
+.cheat-role-profite {
+  color: var(--madder);
+  font-weight: 600;
+}

@@ -1,13 +1,15 @@
 /**
  * Autour du jeu, vu du client : donner son avis, lire son Muséum, supprimer son compte, et
- * pour un gardien lire les statistiques. Rien du serveur n'est cru sur parole : chaque
- * réponse est relue champ par champ.
+ * pour un gardien lire les statistiques et la triche. Rien du serveur n'est cru sur parole :
+ * chaque réponse est relue champ par champ.
  */
 import { parseBattle } from "@o27/core";
 import type { Battle, DuelSummary, MuseumPlate } from "@o27/core";
-import type { Feedback } from "@o27/data";
+import type { CheatView, Feedback } from "@o27/data";
 import { readAlliances } from "./alliance-stats";
 import type { AllianceStats } from "./alliance-stats";
+import { askCheat } from "./cheat";
+import type { CheatRequest } from "./cheat";
 import { readClosing } from "./closing-stats";
 import type { ClosingStats } from "./closing-stats";
 import { askPodium } from "./podium";
@@ -316,6 +318,8 @@ export interface Community {
   ) => Promise<ChatResult>;
   /** Le podium de la saison close et la ligne du joueur ; `null` si le serveur ne répond pas. */
   readonly podium: () => Promise<PodiumReply | null>;
+  /** La triche, pour un gardien : lire ou écarter ; `null` sinon (ou si le serveur ne répond pas). */
+  readonly cheat: (request: CheatRequest) => Promise<CheatView | null>;
 }
 
 function shares(value: unknown): Share[] {
@@ -447,6 +451,7 @@ export function createCommunity(
       }
     },
     podium: () => askPodium(call),
+    cheat: (request) => askCheat(call, request),
     async deleteAccount() {
       try {
         const response = await call("supprimer", { confirm: true });

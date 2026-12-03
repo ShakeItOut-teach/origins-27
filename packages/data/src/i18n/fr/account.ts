@@ -1,4 +1,4 @@
-/** Textes français : le compte : réglages, menu, avis, installation, mentions légales, suppression, statistiques. */
+/** Textes français : le compte : réglages, menu, avis, installation, mentions légales, suppression, statistiques, triche. */
 export const frAccount = {
   "action.switchLanguage": "Switch to English",
   "account.title": "Ma partie",
@@ -28,6 +28,7 @@ export const frAccount = {
   "menu.install": "Installer le jeu",
   "menu.legal": "Règles et confidentialité",
   "menu.stats": "Statistiques",
+  "menu.cheat": "Triche",
   "menu.delete": "Supprimer mon compte",
   "menu.back": "Retour",
   "feedback.title": "Votre avis",
@@ -130,4 +131,22 @@ export const frAccount = {
   "stats.closing.ready": "prêt",
   "stats.closing.counting": "se compte",
   "stats.closing.ranks": "Rangs de la saison numérotés",
+
+  "cheat.intro":
+    "Les comptes que le jeu a repérés : la même adresse IP dans un même monde, et parfois des pillages où un seul profite. Regardez, puis écartez ce qui n’est pas de la triche.",
+  "cheat.empty": "Aucun signalement à regarder.",
+  "cheat.entry": "Triche, {n} à regarder",
+  "cheat.sameIp": "Même adresse IP",
+  "cheat.sameIpRaids": "Même adresse IP et pillages",
+  "cheat.noName": "Sans nom",
+  "cheat.visitor": "visiteur",
+  "cheat.email": "lié à un e-mail",
+  "cheat.tier": "palier {n}",
+  "cheat.place": "place {n}",
+  "cheat.world": "monde {n}",
+  "cheat.profits": "profite · {n} pillages",
+  "cheat.raided": "pillé · {n} pillages",
+  "cheat.dismiss": "Pas de triche",
+  "cheat.failed": "Pas de réponse du serveur. Réessayez.",
+  "cheat.marks": "Vos visites marquées aujourd’hui : {n}",
 } as const;

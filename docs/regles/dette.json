@@ -17,7 +17,7 @@
       "packages/client/src/cell/OceanCanvas.tsx › (sans nom)": 26,
       "packages/client/src/cell/oceanLife.ts › drawOrganism": 2,
       "packages/client/src/cell/oceanLife.ts › drawPredator": 4,
-      "packages/client/src/ui/AccountSheet.tsx › AccountSheet": 3,
+      "packages/client/src/ui/AccountSheet.tsx › AccountSheet": 6,
       "packages/client/src/ui/AllianceSheet.tsx › AllianceSheet": 2,
       "packages/client/src/ui/BattleSheet.tsx › BattleSheet": 4,
       "packages/client/src/ui/icons.tsx › TroopIcon": 5,

@@ -1,0 +1,94 @@
+import type { CheatView, TextKey } from "@o27/data";
+import { useRef, useState } from "react";
+import { cheatDate, cheatFacts, cheatName, cheatRole, cheatText } from "../game/cheat";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
+import "./CheatPanel.css";
+
+interface Props {
+  readonly view: CheatView;
+  readonly lang: Lang;
+  /** « Pas de triche » : écarte le signalement ; vrai si le serveur a répondu. */
+  readonly onDismiss: (id: number) => Promise<boolean>;
+}
+
+/**
+ * L'onglet « Triche », pour un gardien (tâche R-142c2 ; spécification R-142, partie 6) : les
+ * signalements à regarder, compte par compte, et « Pas de triche » pour en écarter un. Ni adresse
+ * ni e-mail : le serveur n'envoie que le nom, la place, le palier et les pillages. Une panne se
+ * dit sur la carte touchée, qui reste ; une carte écartée part, et le focus reste dans l'onglet.
+ */
+export function CheatPanel({ view, lang, onDismiss }: Props) {
+  const t = (key: TextKey): string => translate(lang, key);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [failed, setFailed] = useState<number | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+
+  const dismiss = (id: number): void => {
+    setBusy(id);
+    setFailed(null);
+    void onDismiss(id).then((done) => {
+      setBusy(null);
+      if (done) root.current?.focus();
+      else setFailed(id);
+    });
+  };
+
+  return (
+    <div className="cheat" data-testid="cheat" ref={root} tabIndex={-1}>
+      <p className="account-note">{t("cheat.intro")}</p>
+      {view.signalements.length === 0 && (
+        <p className="sheet-role" data-testid="cheat-empty">
+          {t("cheat.empty")}
+        </p>
+      )}
+      {view.signalements.map((report) => (
+        <section
+          key={report.id}
+          className="cheat-report"
+          aria-labelledby={`cheat-report-${String(report.id)}`}
+          data-testid="cheat-report"
+        >
+          <h3 className="sheet-title" id={`cheat-report-${String(report.id)}`}>
+            {t(report.sorte === "meme_ip" ? "cheat.sameIp" : "cheat.sameIpRaids")}
+          </h3>
+          <p className="account-note">{cheatDate(report.creeLe, lang)}</p>
+          <ul className="cheat-accounts">
+            {report.comptes.map((account, index) => (
+              <li key={index}>
+                <span>
+                  <strong>{cheatName(account, lang)}</strong>
+                  <small>{cheatFacts(account, lang)}</small>
+                </span>
+                {account.role !== null && (
+                  <span className={`cheat-role cheat-role-${account.role}`}>
+                    {cheatRole(account, lang)}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          {failed === report.id && (
+            <p className="account-error" role="alert" data-testid="cheat-failed">
+              {t("cheat.failed")}
+            </p>
+          )}
+          <button
+            type="button"
+            className="button button-quiet button-small"
+            disabled={busy !== null}
+            data-testid="cheat-dismiss"
+            onClick={() => {
+              dismiss(report.id);
+            }}
+          >
+            {t("cheat.dismiss")}
+          </button>
+        </section>
+      ))}
+      <p className="account-note" data-testid="cheat-marks">
+        {cheatText("cheat.marks", view.marquesDuJour, lang)}
+      </p>
+    </div>
+  );
+}

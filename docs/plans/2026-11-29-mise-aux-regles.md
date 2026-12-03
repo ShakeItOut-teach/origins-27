@@ -1199,7 +1199,11 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   fabriqué (partie 13 de la spécification). R-142c, la base et le serveur des signalements : la
   même IP dans un monde, la même IP avec des pillages où un seul profite, lus et écartés par un
   gardien (`POST …/triche`, `packages/server/src/cheat.ts`, `signalements_triche`), purgés
-  avec l'effacement des saisons finies ; reste l'écran (R-142c2).
+  avec l'effacement des saisons finies. R-142c2, l'onglet « Triche » de « Ma partie » pour un
+  gardien, son point rouge et son bouton « Pas de triche »
+  (`packages/client/src/ui/CheatPanel.tsx`) ; reste à le vérifier en ligne, quand la partie de
+  test aura le droit de gardien. Avec R-142d, la vue se relira côté client par un schéma qui
+  écarte les champs inconnus (partie 13 de la spécification).
 - **Réponses du 03/12/2026 (ADR 0055) :** deux amis où un seul profite, « Oui, toute seule
   (Recommandé) » ; des pillages seuls, « Aucun signalement. C'est le jeu. ni sanction » ; une
   « nourrissière » à la saison suivante, « Effacer la cellule (Recommandé) » ; la partie de test

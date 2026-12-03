@@ -3,7 +3,7 @@
 Date : 2026-12-03 · État : **proposition ; le propriétaire a répondu le 03/12/2026 aux
 questions qu'elle posait (ADR 0054, ADR 0055, ADR 0057 et ADR 0058). Ces ADR l'emportent sur ce
 document pour ce qu'ils décident. Construit : R-142a, aucun échange entre joueurs, R-142b, la
-marque de l'IP, et la base et le serveur de R-142c, les signalements (partie 13).** Tâche R-142
+marque de l'IP, et R-142c, les signalements, avec leur onglet (R-142c2, partie 13).** Tâche R-142
 du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
 
 Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité. Tout le reste
@@ -502,14 +502,24 @@ vérification en ligne.
    `CHEAT.minRaids`, `signalements_triche` et `signalements_comptes`, la détection dans
    `noter_marque` et `regler_attaque`, `POST …/triche` dans `packages/server/src/cheat.ts` ;
    la purge `purger_signalements` ; tests : `cheat.test.ts`, `router-closing.test.ts`,
-   `supabase/tests/acces.sql` section 8 octies). Reste l'écran, **R-142c2** : l'onglet
-   « Triche » et son bouton « Pas de triche ». En attendant R-142d, un signalement, même IP
-   seule (partie 5.3) ou avec pillages, ne peut qu'être écarté. Vérifié en ligne avec la partie
-   de test, qui reçoit le droit de gardien le temps de vérifier, puis le rend (ADR 0055,
-   section 4).
+   `supabase/tests/acces.sql` section 8 octies). L'écran, **R-142c2**, est construit :
+   l'entrée « Triche » de « Ma partie », pour un gardien seulement, avec un point rouge qui
+   compte les signalements à regarder, et l'onglet qui les montre compte par compte, avec son
+   bouton « Pas de triche » (`packages/client/src/game/cheat.ts`,
+   `packages/client/src/ui/CheatPanel.tsx`, `CountDot.tsx` ; tests :
+   `packages/client/src/game/cheat.test.ts`, `community.test.ts`,
+   `packages/client/src/ui/CheatPanel.test.ts`). Une panne garde la carte et le dit sur elle.
+   En attendant R-142d, un signalement, même IP seule (partie 5.3) ou avec pillages, ne peut
+   qu'être écarté. Reste à le
+   vérifier en ligne avec la partie de test, qui reçoit le droit de gardien le temps de
+   vérifier, puis le rend (ADR 0055, section 4) : ce droit s'inscrit dans la table `gardiens`
+   de la base en ligne, que seul le propriétaire peut toucher.
 4. **R-142d — L'avertissement** : le bouton « Triche » et son choix par compte (« Tricheur »,
    « Nourrissière », « Pas concerné », partie 6.2), avec ce qu'il faut pour juger (partie 6.1) ;
    `sanctions`, le champ `sanction` de l'état, l'avertissement qui part tout seul, sa fenêtre.
+   Côté client, la vue se relira alors par un schéma qui écarte les champs inconnus au lieu de
+   tout refuser : un champ nouveau ne doit pas cacher l'onglet à un gardien dont le site n'est
+   pas encore à jour (le serveur garde son schéma strict, qui empêche un e-mail de sortir).
    **Attend** la réponse du propriétaire sur le préjudice d'une même IP seule jugée
    « Tricheur » (partie 11) : sans elle, « Tricheur » n'est pas proposé pour un signalement de
    la même IP seule.

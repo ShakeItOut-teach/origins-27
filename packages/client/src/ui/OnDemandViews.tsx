@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
+import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
 import { createPart } from "../game/lazyPart";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { MapView as MapViewNow } from "./MapView";
@@ -16,6 +17,7 @@ import { StillPlate } from "./StillPlate";
 const cellCanvas = createPart(() =>
   import("../cell/CellCanvas").then((module) => module.CellCanvas),
 );
+const cheatPanel = createPart(() => import("./CheatPanel").then((module) => module.CheatPanel));
 const linkArrival = createPart(() =>
   import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
 );
@@ -43,6 +45,11 @@ export function CellCanvas(props: ComponentProps<typeof CellCanvasNow>) {
       )}
     />
   );
+}
+
+/** L'onglet « Triche », ouvert depuis « Ma partie » par un gardien. */
+export function CheatPanel(props: ComponentProps<typeof CheatPanelNow>) {
+  return <OnDemand part={cheatPanel} props={props} />;
 }
 
 /**

@@ -1,15 +1,18 @@
-import type { TextKey } from "@o27/data";
+import type { CheatView, TextKey } from "@o27/data";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Account } from "../game/api";
+import { cheatWaiting } from "../game/cheat";
+import type { CheatWaiting } from "../game/cheat";
 import type { Community, GameStats } from "../game/community";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { Installer } from "../game/visit";
 import { AccountLink } from "./AccountLink";
+import { CountDot } from "./CountDot";
 import { DeletePanel } from "./DeletePanel";
 import { FeedbackPanel } from "./FeedbackPanel";
 import { LegalPanel } from "./LegalPanel";
-import { StatsPanel } from "./OnDemandViews";
+import { CheatPanel, StatsPanel } from "./OnDemandViews";
 
 interface Props {
   /** Absent quand le jeu tourne sans serveur : il ne reste alors que l'installation et les règles. */
@@ -22,20 +25,21 @@ interface Props {
   readonly onDeleted: () => void;
 }
 
-type Panel = "home" | "feedback" | "legal" | "stats" | "delete";
+type Panel = "home" | "feedback" | "legal" | "stats" | "cheat" | "delete";
 
 const PANEL_TITLE: Readonly<Record<Panel, TextKey>> = {
   home: "account.title",
   feedback: "feedback.title",
   legal: "menu.legal",
   stats: "menu.stats",
+  cheat: "menu.cheat",
   delete: "menu.delete",
 };
 
 /**
  * La fiche « Ma partie » : retrouver sa partie par e-mail, puis tout ce qui entoure le jeu.
  * Donner son avis, installer le jeu, lire les règles, supprimer son compte ; et pour un
- * gardien, les statistiques. Une chose à la fois : chaque entrée ouvre son propre écran. Le lien
+ * gardien, les statistiques et la triche. Une chose à la fois : chaque entrée ouvre son propre écran. Le lien
  * par e-mail et la suppression restent montés hors de leur écran : ce qu'on y a tapé ou appris
  * survit à un aller-retour.
  */
@@ -45,30 +49,47 @@ export function AccountSheet({ account, community, installer, lang, onClose, onD
   const [busy, setBusy] = useState(false);
   /** Les statistiques : `undefined` tant qu'on ne sait pas, `null` pour un compte ordinaire. */
   const [stats, setStats] = useState<GameStats | null | undefined>(undefined);
+  /** La triche : `null` tant qu'on ne sait pas, et pour un compte ordinaire. */
+  const [cheat, setCheat] = useState<CheatView | null>(null);
   const install = useSyncExternalStore(installer.subscribe, installer.mode);
 
-  // Seul un gardien voit l'entrée des statistiques : on le demande au serveur, une fois.
+  // Seul un gardien voit l'entrée des statistiques et celle de la triche : on le demande au
+  // serveur, une fois.
   useEffect(() => {
     if (community === null) return;
     let alive = true;
     void community.stats().then((found) => {
       if (alive) setStats(found);
     });
+    void community.cheat({}).then((found) => {
+      if (alive) setCheat(found);
+    });
     return () => {
       alive = false;
     };
   }, [community]);
 
-  const entry = (target: Panel, label: TextKey) => (
+  // « Pas de triche » : la réponse est la liste à jour ; une panne garde celle d'avant.
+  const dismiss = async (id: number): Promise<boolean> => {
+    if (community === null) return false;
+    const found = await community.cheat({ ecarter: id });
+    if (found !== null) setCheat(found);
+    return found !== null;
+  };
+
+  /** Une entrée du menu ; `waiting` y met un point rouge qui compte, et le dit dans son nom. */
+  const entry = (target: Panel, label: TextKey, waiting?: CheatWaiting) => (
     <button
       type="button"
       className="menu-entry"
       data-testid={`menu-${target}`}
+      aria-label={waiting?.name}
       onClick={() => {
         setPanel(target);
       }}
     >
-      {t(label)} <span aria-hidden="true">→</span>
+      {t(label)} <CountDot count={waiting?.count} lang={lang} testId={`menu-${target}-count`} />
+      <span aria-hidden="true">→</span>
     </button>
   );
 
@@ -141,6 +162,7 @@ export function AccountSheet({ account, community, installer, lang, onClose, onD
             )}
             {entry("legal", "menu.legal")}
             {stats !== null && stats !== undefined && entry("stats", "menu.stats")}
+            {cheat !== null && entry("cheat", "menu.cheat", cheatWaiting(cheat, lang))}
             {community !== null && entry("delete", "menu.delete")}
           </nav>
         )}
@@ -151,6 +173,9 @@ export function AccountSheet({ account, community, installer, lang, onClose, onD
         {panel === "legal" && <LegalPanel lang={lang} />}
         {panel === "stats" && stats !== null && stats !== undefined && (
           <StatsPanel stats={stats} lang={lang} />
+        )}
+        {panel === "cheat" && cheat !== null && (
+          <CheatPanel view={cheat} lang={lang} onDismiss={dismiss} />
         )}
         <DeletePanel
           community={community}
