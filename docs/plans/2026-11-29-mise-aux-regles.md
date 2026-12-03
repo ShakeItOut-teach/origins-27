@@ -1118,7 +1118,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Règles :** B-01, B-02, B-05, B-06, B-08, B-09, B-13, B-20, B-22, B-25, B-27, C-08, C-09,
   C-15, C-17, F-13 ; décisions du propriétaire (ADR 0035, section 6 ; ADR 0036, sections 5
   et 6 ; ADR 0037, sections 3, 8 et 9 ; ADR 0042, sections 4, 7, 8 et 9 ; ADR 0043,
-  section 4 ; ADR 0044, section 3 ; ADR 0045, section 2 ; ADR 0054)
+  section 4 ; ADR 0044, section 3 ; ADR 0045, section 2 ; ADR 0054 ; ADR 0055)
 - **Gravité :** majeur
 - **Rôle :** `backend-senior` et `interface-senior` ; `equilibrage` pour les seuils de la
   détection et la force des léviathans de la sanction
@@ -1157,9 +1157,11 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   bornée et le texte de la page de confidentialité (`packages/server/src/mark.ts`,
   `marques_adresse`) ; reste la clé `IP_MARK_KEY` à poser, puis le contrôle de l'en-tête
   fabriqué (partie 13 de la spécification).
-- **Attend :** les réponses du propriétaire aux 3 points de l'ADR 0054 (« Ce qui reste à
-  préciser pour R-142 ») pour le signal des amis et les comptes « nourrissière » d'une saison à
-  l'autre ; la liste d'amis (R-141) pour le signal des amis. Le reste n'attend rien.
+- **Réponses du 03/12/2026 (ADR 0055) :** deux amis où un seul profite, « Oui, toute seule
+  (Recommandé) » ; des pillages seuls, « Aucun signalement. C'est le jeu. ni sanction » ; une
+  « nourrissière » à la saison suivante, « Effacer la cellule (Recommandé) » ; la partie de test
+  devient gardien le temps des vérifications, « Oui, le temps de vérifier ».
+- **Attend :** la liste d'amis (R-141) pour le signal des amis. Le reste n'attend rien.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse
@@ -2076,7 +2078,7 @@ même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la re
 R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036 et
 0037 ; réponses : ADR 0038 à 0041 et 0046 à 0050), R-141 (lot 3) aussi (ADR 0027 à 0032, 0034 à 0037, 0042,
 0043, 0045 et 0051), et R-142 (lot 3) aussi (ADR 0035 à 0037 et 0042 à 0045 ; réponses :
-ADR 0054).
+ADR 0054 et 0055).
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
 
