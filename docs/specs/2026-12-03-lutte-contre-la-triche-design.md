@@ -1,0 +1,409 @@
+# La lutte contre la triche — conception (proposition)
+
+Date : 2026-12-03 · État : **proposition ; le propriétaire a répondu le 03/12/2026 aux
+questions qu'elle posait (ADR 0054). Ces ADR l'emportent sur ce document pour ce qu'ils
+décident. Rien n'est construit.** Tâche R-142 du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
+
+Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité. Tout le reste
+est marqué : un **fait** se vérifie dans le dépôt ; une **lecture** est notre façon de
+comprendre ses mots, à lui faire confirmer ; une **proposition** est de nous, pas de lui, et
+attend son choix. Les points qui restent à lui faire préciser sont en partie 11. Un texte
+d'écran entre guillemets sans clé est un texte nouveau proposé, à écrire dans `data` en
+français et en anglais.
+
+## 1. Ce que le propriétaire a décidé
+
+- **Détecter, signaler, bannir** (ADR 0035, section 6) : « AUcun échange avec les joueurs. » /
+  « Ni dons. » / « D'ailleurs il faut détecter le multi comptes et signaler puis bannir. »
+- **Les dons à l'alliance restent** (ADR 0036, section 6) : « Ni dons » vise les dons entre
+  joueurs ; les dons à l'alliance se font dans un espace dédié de ses menus.
+- **Un bannissement automatique, qu'il peut annuler** (ADR 0036, section 5) :
+  « Bannissement automatique puis l'annulation de la décision sera faite par moi le cas
+  échéant. »
+- **Ce que perd un compte banni** (ADR 0036, section 5) : « Il se retrouve téléporté à la
+  première zone et des monstre leviathans de la dernière zone l'attaque en boucle jusqu'à ce
+  qu'il n'ai plus une troupe. »
+- **Un avertissement d'abord** (ADR 0037, section 3) : « Un premier avertissement avant ».
+- **Les comptes du tricheur** (ADR 0037, section 8) : « tous les comptes » sont ceux de la
+  personne qui triche ; « sans delai il est possible de supprimer les comptes qui sont là pour
+  nourrir les autres. »
+- **La récidive** (ADR 0037, section 8) : « c'est ré ittérer une tricherie du même genre ».
+- **On efface la cellule, pas le compte** (ADR 0037, section 9) : « Pas le compte, la cellule du
+  server ».
+- **Les léviathans tout de suite** (ADR 0042, section 4) : à « les léviathans attaquent-ils tout
+  de suite, avant que vous puissiez annuler ? », il répond « Oui ».
+- **Rendre ou non les troupes** (ADR 0042, section 4) : « On peut avoir le choix de le faire
+  oui ».
+- **L'ordre des sanctions** (ADR 0042, section 7) : « Avertissement, puis rétrogradation de zone
+  avec attaques de léviathans surpuissants avec une fenetre de pop up qui apparait à sa
+  connection pour lui expliquer ce qui s'est passé et pourquoi et la qui explique la prochaine
+  récidive : Suppression cellule pure et simple. »
+- **Les comptes « nourrissière »** (ADR 0042, section 8) : sans avertissement et sans
+  léviathans (« oui ») ; « oui cellules. Si récidive, compte pour les "nourrissière" ».
+- **Son accord écrit pour effacer** : la cellule d'un tricheur qui récidive (ADR 0042,
+  section 9 : « oui. ») ; la cellule des comptes « nourrissière » et, s'ils récidivent, ces
+  comptes eux-mêmes (ADR 0044, section 3 : « Oui » et « Oui »).
+- **Jusqu'à la première zone** (ADR 0043, section 4) : « descend toutes les zones à la
+  premiere ».
+- **La deuxième sanction est le bannissement** (ADR 0045, section 2) : « oui » ; il peut
+  l'annuler, en rendant ou non les troupes.
+- **Ce qui fait un tricheur** (ADR 0054, section 1) : « Il faut check si c'est la même IP qui a
+  deux villages. Les liens amis aussi, s'ils sont à sens unique c'est de la triche. » Il a
+  choisi : la même IP avec des pillages, c'est de la triche et la sanction part toute seule ;
+  la même IP seule ne fait qu'un signalement, qu'il regarde. « à sens unique », c'est « Un seul
+  profite ».
+- **Les effacements partent tout seuls** (ADR 0054, section 2) : « Non, tout seul ».
+- **Les léviathans partent avec la dernière troupe** (ADR 0054, section 3) : « Partent
+  aussitôt ».
+- **Une cellule neuve** (ADR 0054, section 4) : après l'effacement, il repart de zéro dans la
+  même saison.
+- **Une marque brouillée de l'IP** (ADR 0054, section 5) : gardée 30 jours, dite dans la page de
+  confidentialité.
+- **Une saison, des sanctions neuves** (ADR 0054, section 6) : « Non, repart à zéro ».
+- **Pas de hasard** (ADR 0018, règle `B-25`) : les attaques des léviathans se décident par la
+  puissance, comme tout combat.
+
+Ce qu'il n'a **pas** accordé : supprimer le compte principal d'un tricheur. Ce document ne le
+prévoit nulle part. Tout autre effacement demandera un autre accord.
+
+## 2. Ce qui existe aujourd'hui
+
+Faits, au 03/12/2026 sur `main` :
+
+- **Le seul passage de ressources d'un joueur à un autre est le pillage** (ordres `sendRaid`
+  et `strikeRaid` contre un humain, `packages/core/src/versus.ts`). Aucun ordre ne donne, ne
+  prête ni n'échange quoi que ce soit entre joueurs (`ORDER_TYPES`, `packages/data/src/ids.ts`).
+  Les renforts (`reinforceAlly`) prêtent des troupes pour une défense, sans ressources ; aider
+  ses alliés (`helpAllies`) rapporte des crédits et des points d'alliance à celui qui aide ;
+  demander de l'aide (`askHelp`) raccourcit son propre chantier ; le don (`donate`) va à
+  l'alliance, pas à un joueur.
+- **Les garde-fous du pillage entre humains** (`BALANCE.rivals.versus`) : pas avant le
+  palier 6 ; pas de cible deux fois plus faible (`minPowerPercent` : 50) ; trois attaques par
+  jour au plus contre la même cible (`perTargetPerDay` : 3) ; un humain ne perd pas plus de la
+  moitié de sa réserve de chaque ressource par semaine de saison au profit d'autres humains
+  (`weeklyLootPercent` : 50).
+- **Chaque attaque entre humains est gardée** dans la table `attaques` : attaquant,
+  défenseur, état, et le résultat (`resultat.loot`, le butin ; forces et pertes).
+- **Les signalements existants** ne visent que les messages de la discussion d'alliance
+  (`signalements_messages`) : un message signalé par plusieurs membres est masqué.
+- **Un gardien** est un compte inscrit dans la table `gardiens` ; seul un gardien reçoit les
+  statistiques (`POST …/stats`, `packages/server/src/stats.ts`), qu'il lit dans la fiche du
+  compte (`AccountSheet`, `StatsPanel`).
+- **Les présences** (`presences`) gardent, par joueur et par jour, le nombre de visites, la
+  première et la dernière heure, le palier, la puissance et la sorte d'appareil.
+- **Aucune adresse IP n'est lue ni gardée.** La fonction du serveur ne passe au jeu que la
+  méthode, le chemin, l'en-tête `Authorization` et le corps (`GameRequest`,
+  `packages/server/src/http.ts`).
+- **La page « Règles et confidentialité »** (`menu.legal`) dit déjà « Un seul compte par
+  personne. » et « Un compte qui triche peut être fermé. » (`legal.fair.text`) ; elle liste ce
+  que le jeu garde (`legal.data.text`), sans adresse IP.
+- **Rien ne détecte ni ne sanctionne** les comptes multiples.
+- **Supprimer un compte** existe pour le joueur lui-même (`POST …/supprimer`) : tout ce qui
+  est à lui part avec (`on delete cascade`).
+- **Le Léviathan** existe : un événement de zone qui frappe à heure fixe les cellules à sa
+  portée, sans hasard (`packages/core/src/leviathan.ts`). Un bouclier, le mode absent ou la nuit
+  le tiennent à l'écart.
+- **Le lien d'amis** n'existe pas encore (ADR 0037, section 7).
+
+## 3. L'idée, en une phrase
+
+**Quand les faits sont réunis — la même IP et des pillages où un seul profite — les sanctions
+partent toutes seules, dans l'ordre fixé par le propriétaire ; un fait seul ne fait qu'un
+signalement, qu'il regarde.** (ADR 0054, section 1.) La même IP ne compte qu'une fois prouvé
+que le client ne peut pas la fabriquer (partie 5.1).
+
+## 4. Qui décide
+
+| Ce que le jeu voit                                           | Qui décide                    | Ce qui se passe                                                          |
+| ------------------------------------------------------------ | ----------------------------- | ------------------------------------------------------------------------ |
+| La même IP et des pillages où un seul profite                | le jeu, tout seul             | **Triche** : la sanction suivante de chaque compte part (voir plus bas). |
+| Deux amis liés, et un seul profite                           | le jeu, tout seul (lecture)   | **Triche**, comme ci-dessus, quand le lien d'amis existera.              |
+| La même IP seule                                             | **le propriétaire**           | Un **signalement**. Personne n'est puni ; le joueur ne voit rien.        |
+| Des pillages où un seul profite, sans même IP ni lien d'amis | **le propriétaire** (lecture) | Un **signalement**, comme ci-dessus.                                     |
+
+- Décision : la même IP avec des pillages, c'est de la triche ; la même IP seule, un
+  signalement (ADR 0054, section 1).
+- Proposition : tant que la source de l'adresse n'est pas prouvée sûre (partie 5.1), la même
+  IP avec des pillages ne fait qu'un signalement. C'est une précaution, pas un changement de
+  sa décision : elle s'applique dès que le contrôle existe.
+- Lecture, à confirmer (partie 11, points 1 et 2) : deux amis où un seul profite valent la
+  même IP avec des pillages ; des pillages seuls ne font qu'un signalement.
+- Proposition : sur un signalement, le propriétaire choisit « Triche » ou « Pas de triche ».
+  « Triche » fait partir les mêmes sanctions qu'une triche vue par le jeu.
+
+**Qui est qui.** Proposition : dans une triche, le compte qui profite des pillages est le
+**tricheur** ; le compte pillé est la **« nourrissière »**. Un même tricheur peut avoir
+plusieurs « nourrissière ».
+
+**Les sanctions, dans l'ordre**, comptées dans la saison (ADR 0054, section 6) :
+
+| Compte       | 1re triche                                                     | 2e triche (récidive)                                                                        | 3e triche                                      |
+| ------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| tricheur     | **avertissement**, avec sa fenêtre                             | **bannissement** : première zone, léviathans tout de suite ; le propriétaire peut l'annuler | **effacement de sa cellule** ; le compte reste |
+| nourrissière | **effacement de sa cellule**, sans avertissement ni léviathans | **suppression du compte**                                                                   | —                                              |
+
+- Décision : tout part tout seul, effacements compris (ADR 0036, section 5 ; ADR 0054,
+  section 2). Le propriétaire garde l'annulation d'un bannissement.
+- Lecture, à confirmer : une « récidive », c'est une nouvelle triche **du même genre** (ADR 0037,
+  section 8), vue après la sanction précédente ; les mêmes pillages ne comptent pas deux fois.
+- Proposition : un effacement ou une suppression ne part jamais sur un simple signalement :
+  seulement sur une triche vue par le jeu, ou jugée par le propriétaire.
+- Rien ne supprime le compte d'un tricheur. Après l'effacement de sa cellule, il repart de
+  zéro (ADR 0054, section 4) ; s'il triche encore, il reçoit de nouveau l'effacement de sa
+  cellule (proposition).
+
+## 5. La détection
+
+### 5.1 La marque de l'IP
+
+Proposition, dans le cadre décidé (ADR 0054, section 5) :
+
+- **Une adresse que le client ne peut pas écrire.** Le premier élément de l'en-tête
+  `x-forwarded-for` peut être écrit par le client lui-même : en général, les relais ajoutent
+  leur adresse à la fin, ils n'effacent pas ce qu'il y a mis. Le jeu ne le lit donc jamais (règles `B-01`,
+  `B-02`). Il lit l'adresse posée par le relais de la plateforme, qui remplace ce que le client
+  aurait envoyé. Le candidat est `cf-connecting-ip`, si Cloudflare est bien devant Supabase et
+  le pose lui-même.
+  Fait à vérifier : la documentation de Supabase ne dit pas quel en-tête ses relais
+  réécrivent. La tâche R-142b commence par le vérifier en ligne (partie 13).
+- La fonction du serveur passe au jeu cet en-tête, tel quel, comme elle passe déjà l'en-tête
+  `Authorization` : rien de plus (règle `B-04`).
+- `packages/server` en fait une **marque** : une empreinte HMAC-SHA-256, faite avec une clé
+  secrète à part (`IP_MARK_KEY`), lue dans l'environnement par la fonction et réservée à cet
+  usage (règles `C-08`, `B-17`). Changer la clé de service, après une fuite par exemple, ne
+  change donc pas les marques. Sans la clé, on ne peut pas retrouver l'adresse en essayant
+  toutes les adresses. Sans clé posée, aucune marque n'est faite. L'adresse elle-même n'est
+  jamais gardée.
+- La base garde une ligne par joueur, par jour et par marque (`marques_adresse`), écrite à
+  chaque visite (`POST …/etat`) si elle n'existe pas encore : une adresse qui change dans la
+  journée est vue aussi. Elle est **effacée au bout de 30 jours** (règle `B-13`).
+- La marque n'apparaît jamais dans un journal, une statistique, une réponse au client, ni dans
+  l'écran du propriétaire : il voit seulement « même IP : oui » (règles `C-09`, `B-16`,
+  `B-18`).
+- **Tant que la source n'est pas prouvée sûre**, par le contrôle de la partie 13 (R-142b), la
+  même IP ne fait partir **aucune** sanction automatique : seulement un signalement, que le
+  propriétaire regarde. Sinon, quelqu'un qui connaît l'IP d'un joueur pourrait la recopier
+  dans l'en-tête, le piller, et faire effacer sa cellule.
+
+### 5.2 « Un seul profite »
+
+Proposition. Pour une paire « A pille B », sur une fenêtre glissante de `windowDays` jours :
+
+- A a réussi au moins `minRaids` pillages contre B ;
+- B n'a jamais pillé A sur la fenêtre.
+
+Avec la même IP (une marque commune dans les 30 derniers jours), c'est une **triche**. Sans la
+même IP, il faut en plus que B ait perdu au moins `sharePercent` % de tout ce qu'il a perdu
+contre des humains au profit de A, et n'ait attaqué aucun humain : c'est un **signalement**.
+
+Proposition de départ, à régler par `equilibrage` : `windowDays` 7 ; `minRaids` 3 avec la même
+IP, 6 sans ; `sharePercent` 80. Ces chiffres sont des données (`BALANCE.cheat`, règle `B-03`),
+passées à la base en paramètres, jamais écrits en SQL. Un même tricheur et ses
+« nourrissière » forment **un seul signalement**.
+
+### 5.3 La même IP seule
+
+Proposition : les joueurs du même monde qui ont une marque commune dans les 30 derniers jours,
+sans pillage entre eux, forment **un seul signalement par marque**, qui les montre tous. Une IP
+partagée par beaucoup de monde (un réseau mobile, un lycée) ne remplit donc pas l'écran du
+propriétaire d'une ligne par paire.
+
+### 5.4 Quand le jeu regarde
+
+Proposition : au moment où une attaque entre humains est réglée, dans la même écriture que le
+combat (règle `B-06`), la base regarde la paire et écrit le signalement ou la triche. La même
+IP seule est regardée quand une marque nouvelle est écrite pour le joueur. Le coût est fixe :
+une paire, ou une marque, des index (règle `B-12`). Rien ne tourne en tâche de fond.
+
+### 5.5 Ce que le jeu ne cherche pas encore
+
+- **Le lien d'amis** : il viendra avec la liste d'amis (ADR 0037, section 7). Lecture, à
+  confirmer : « Un seul profite » se lit alors comme en 5.2, sur deux amis liés.
+- Proposition : un compte de plus peut aussi servir à voter pour un chef, ou à donner à
+  l'alliance de son compte principal. Ces signaux viendront après, s'ils se voient dans les
+  mesures (partie 12).
+
+## 6. Ce que voit et fait le propriétaire
+
+Proposition. Un onglet **« Triche »** dans la fiche du compte, à côté des statistiques, pour un
+gardien seulement (un nouveau chemin `POST …/triche`, avec sa limite de débit, règle `B-08`).
+Un compte qui n'est pas gardien reçoit `403`, comme pour les statistiques.
+
+### 6.1 Ce qu'il voit
+
+- **Les signalements à regarder** (un point rouge sur l'onglet tant qu'il en reste) : les
+  comptes, et pour chacun son nom, sa place et sa zone, son palier, sa puissance, l'âge du
+  compte, s'il est relié à un e-mail ou de visiteur (oui ou non, jamais l'e-mail), ses jours
+  de visite. Les faits : « même IP : oui » ou non ; pour chaque paire, le nombre de pillages, le
+  butin, la part de ce que B a perdu qui est allée à A, les dates.
+- **Les sanctions de la saison** : qui, quoi, quand, pourquoi (triche vue par le jeu, ou jugée
+  par lui), et l'état (en cours, annulée).
+
+### 6.2 Ce qu'il fait
+
+- Sur un signalement : **« Pas de triche »** (écarte ; les mêmes faits ne reviennent pas) ou
+  **« Triche »**, qui ouvre un choix par compte : « Tricheur », « Nourrissière » ou « Pas
+  concerné ». Une confirmation résume ce qui va arriver à chacun (règle `F-13`).
+- Sur un bannissement : **« Annuler le bannissement »**, avec deux choix : « Rendre ses
+  troupes » ou « Ne pas les rendre » (ADR 0042, section 4).
+
+Chaque bouton est un ordre du gardien, vérifié par un schéma strict (règle `B-02`), qui porte
+un identifiant unique (règle `B-05`) et écrit d'un seul coup (règle `B-06`). Il n'y a pas de
+bouton pour effacer : les effacements partent tout seuls (ADR 0054, section 2).
+
+## 7. Ce que voit le joueur sanctionné
+
+Proposition. Chaque sanction ouvre **une fenêtre à sa connexion** (ADR 0042, section 7), qui
+reste tant qu'il n'a pas touché « J'ai compris », puis se range dans son journal. Aucune
+fenêtre ne nomme un autre joueur.
+
+- **Avertissement** : « Votre cellule a reçu des ressources d'un autre compte par des pillages
+  arrangés. C'est interdit. Si cela recommence, votre cellule redescendra à la première zone
+  et des léviathans détruiront vos troupes. »
+- **Bannissement** : ce qui s'est passé et pourquoi ; que sa cellule est redescendue à la
+  première zone ; que des léviathans attaquent jusqu'à sa dernière troupe ; et la prochaine
+  sanction, dans les mots du propriétaire : « Suppression cellule pure et simple ». Sur la
+  carte, les léviathans sont à côté de sa cellule ; chaque frappe a son rapport.
+- **Annulation** : « Votre bannissement est annulé. » et, selon le choix du propriétaire,
+  « Vos troupes vous sont rendues. » Sa cellule retourne dans sa zone (lecture, à confirmer :
+  annuler défait aussi la descente).
+- **Cellule effacée** (tricheur ou « nourrissière ») : à sa connexion suivante, « Votre cellule
+  a été effacée pour triche. Vous repartez de zéro. » puis il recommence une cellule neuve
+  (ADR 0054, section 4).
+- **Compte supprimé** (« nourrissière » qui récidive) : il ne voit plus rien ; il revient comme
+  un nouveau visiteur.
+- Proposition : un joueur qui conteste le dit par « Donner mon avis » (`menu.feedback`), qui
+  existe déjà.
+
+**La page « Règles et confidentialité ».** Proposition : `legal.data.text` ajoute « Une marque
+brouillée de votre adresse IP, effacée au bout de 30 jours, pour repérer les comptes
+multiples. » ; `legal.fair.text` remplace « Un compte qui triche peut être fermé. » par ce qui
+arrive vraiment : un avertissement, puis le retour à la première zone, puis l'effacement de la
+cellule.
+
+## 8. Le bannissement, dans le moteur
+
+Proposition, dans `core`, sans hasard (règle `B-25`) :
+
+- **La descente** : la cellule passe en zone 0, à la case que sa place donne dans cette zone
+  (`cellIn`), comme une montée à l'envers. Les groupes partis (expéditions, attaques, renforts)
+  rentrent aussitôt, sans rien rapporter.
+- **Les léviathans** arrivent à l'heure du bannissement. Ils frappent toutes les
+  `strikeMinutes` minutes (proposition : 10). À chaque frappe, ils détruisent `lossPercent` %
+  des troupes du joueur (proposition : 50, au moins une). Ils sont « surpuissants » par
+  construction : leur frappe ne se compare à aucune défense ; ni bouclier, ni mode absent, ni
+  nuit ne les écartent.
+- Lecture, à confirmer : ils prennent des troupes, pas de réserves ; ses mots ne parlent que
+  des troupes (« jusqu'à ce qu'il n'ai plus une troupe »).
+- **Ils partent avec la dernière troupe** (ADR 0054, section 3). Avec la moitié des troupes à
+  chaque frappe, il faut au plus une vingtaine de frappes, même pour une très grande armée : le
+  rattrapage reste dans le budget d'`advance` (règle `B-22`, `budget.test.ts`), et un test le
+  prouve.
+- **Ce qu'on garde pour une annulation** : la zone et les troupes d'avant le bannissement,
+  dans l'état du joueur. Annuler les rend, ou seulement la zone, selon le choix du
+  propriétaire.
+- **Tout de suite** : le moteur rattrape le temps d'un bond. Si le joueur est absent, les
+  frappes passées sont comptées à sa visite suivante, comme si elles avaient eu lieu.
+
+L'état du joueur gagne un champ `sanction` : son numéro de version monte, et l'ancien état se
+relit (règle `B-20`).
+
+## 9. Aucun échange ni don entre joueurs
+
+Fait : rien ne le permet aujourd'hui (partie 2). Pour que cela dure, la tâche R-142a ajoute des
+tests du moteur : ce que perd un défenseur pillé est exactement ce que porte l'attaquant, une
+attaque repoussée ne fait rien passer, un allié venu en renfort ne donne ni ne reçoit rien, et
+aucune troupe ne change de camp. Un changement qui ouvrirait un autre passage casserait ces
+tests : il faudrait une décision du propriétaire et un ADR.
+
+## 10. La base
+
+Proposition (migrations nouvelles, à leur date ; règles `B-09` à `B-13`). Chaque table a sa
+RLS, aucun droit pour les joueurs, et part avec le compte s'il est supprimé (`on delete
+cascade`, règle `C-09`).
+
+- `marques_adresse` : le joueur, le jour, la marque. Purge : 30 jours.
+- `signalements_triche` : la saison, les comptes, les faits, l'état (à regarder, écarté,
+  jugé), les dates. Purge : 30 jours après la fin de sa saison, quel que soit son état.
+- `sanctions` : la saison, le compte, la sorte (avertissement, bannissement, effacement,
+  suppression), le rôle (tricheur, nourrissière), l'état (en cours, annulée), le signalement
+  d'origine, les dates, et qui l'a fait partir (le jeu ou le gardien). Les sanctions repartent
+  à zéro à chaque saison (ADR 0054, section 6) ; une ligne est purgée 30 jours après la fin de
+  sa saison. Une ligne de suppression de compte ne garde aucun identifiant du compte supprimé :
+  seulement la saison, la sorte et la date, pour la mesure.
+- Le serveur lit les sanctions en attente d'un joueur à chaque visite et les fait appliquer
+  par le moteur, dans l'écriture protégée de son état (règle `B-06`).
+- L'effacement d'une cellule passe par une seule fonction de la base, qui retire d'un coup la
+  partie de la saison, sa place et sa vitrine, et garde la ligne de sanction. La suppression
+  d'un compte passe par celle qui existe (`deleteUser`).
+- Aucun effacement n'est essayé sur un vrai joueur : les tests tournent sur une base vide, et
+  la vérification en ligne sur la partie de test autorisée.
+
+## 11. Ce qui reste à préciser avec le propriétaire
+
+Les 3 points de l'ADR 0054 (« Ce qui reste à préciser pour R-142 ») :
+
+1. Deux amis liés où un seul profite : la sanction part-elle toute seule, comme pour la même
+   IP avec des pillages ?
+2. Des pillages en sens unique, sans même IP ni lien d'amis : seulement un signalement qu'il
+   regarde ?
+3. Un compte « nourrissière » qui triche à la saison suivante : sa cellule est-elle seulement
+   effacée de nouveau, sans supprimer le compte ?
+
+## 12. Mesures
+
+Proposition (règle `C-17`), sans donnée personnelle, dans les statistiques du gardien :
+signalements ouverts, écartés et jugés ; triches vues par le jeu ; avertissements,
+bannissements, annulations (avec ou sans troupes), cellules effacées, comptes supprimés ;
+récidives ; délai entre un signalement et sa décision.
+
+## 13. Ce qu'il faudra construire
+
+Chaque tâche est une branche, avec son test d'abord, la relecture du gardien et une
+vérification en ligne.
+
+1. **R-142a — Aucun échange entre joueurs** : les tests de la partie 9. N'attend rien.
+2. **R-142b — La marque de l'IP** : d'abord, vérifier en ligne quel en-tête les relais de
+   Supabase réécrivent toujours ; puis l'en-tête passé par la fonction, la clé `IP_MARK_KEY`
+   (posée une fois par le propriétaire dans les réglages des fonctions de Supabase), la marque
+   dans `packages/server`, `marques_adresse` et sa purge, les textes de la page de
+   confidentialité. Contrôle à construire : un test, puis une vérification en ligne, qu'une
+   requête portant un `x-forwarded-for` ou un `cf-connecting-ip` fabriqué par le client donne
+   la même marque que sans lui. Tant qu'il manque, la même IP ne fait qu'un signalement.
+3. **R-142c — Les signalements** : `BALANCE.cheat`, `signalements_triche`, la détection au
+   règlement d'une attaque et à la première visite du jour, l'onglet « Triche » et ses boutons
+   « Pas de triche » et « Triche ».
+4. **R-142d — L'avertissement** : `sanctions`, le champ `sanction` de l'état, l'avertissement
+   qui part tout seul, sa fenêtre.
+5. **R-142e — Le bannissement** : la descente, les léviathans, la fenêtre, l'annulation avec
+   ou sans troupes.
+6. **R-142f — Les effacements** : la cellule du tricheur qui récidive, la cellule de la
+   « nourrissière », puis la suppression de la « nourrissière » qui récidive ; la fenêtre de la
+   cellule neuve.
+7. **R-142g — Le signal des amis** : attend la liste d'amis.
+
+## 14. Risques
+
+- **Une IP partagée** (une famille, un lycée, un réseau mobile). Le propriétaire l'a vu
+  (ADR 0054, section 1) : la même IP seule ne punit pas ; il faut aussi des pillages où un seul
+  profite.
+- **Un effacement à tort ne se défait pas.** Les effacements partent tout seuls (ADR 0054,
+  section 2). D'où des faits réunis exigés, et un avertissement d'abord pour le tricheur. Une
+  « nourrissière », elle, perd sa cellule dès la première triche (ADR 0042, section 8).
+- **Une adresse fabriquée.** Si le jeu lisait un en-tête que le client peut écrire, un
+  tricheur échapperait à la détection, et pourrait faire effacer la cellule d'un innocent en
+  recopiant son IP. D'où une source vérifiée en ligne, un test qui le prouve, et aucune
+  sanction automatique sur la même IP avant ce contrôle (partie 5.1).
+- **Un pillé de la même box.** Même avec une IP lue de façon sûre, un joueur pillé 3 fois par
+  quelqu'un de la même box ou du même réseau perd sa cellule sans avertissement : c'est la
+  règle des « nourrissière » (ADR 0042, section 8 ; ADR 0054, section 1).
+- **Un tricheur qui change d'IP** (un réseau privé, un réseau mobile) n'est vu que par ses
+  pillages : un signalement, que le propriétaire juge.
+- **Un tricheur qui ne se laisse pas piller** (il passe par l'alliance, les votes) n'est pas
+  vu par la première version (partie 5.5).
+- **Le monde voit le banni en retard.** Sa vitrine change à sa visite suivante ; d'ici là,
+  les autres le voient encore dans son ancienne zone.
+- **L'état du joueur change de version** en même temps que d'autres chantiers : le numéro est
+  pris au moment de construire, sur `main` à jour.
+- **Une donnée personnelle nouvelle.** La marque de l'IP ne sert qu'à la détection, est effacée
+  au bout de 30 jours, et la page de confidentialité le dit avant qu'elle soit gardée.
