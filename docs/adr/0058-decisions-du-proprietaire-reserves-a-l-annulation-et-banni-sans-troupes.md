@@ -124,7 +124,9 @@ l'autre. Il a écrit : « S'il ne doit rien, c'est qu'il n'a pas triché. »
 La même série posait une seconde question : « Triche : vous jugez « Tricheur » un compte signalé
 pour la même IP, sans pillage arrangé vu par le jeu. Quel est son préjudice, que les léviathans
 reprennent ? » Il n'y a pas répondu. Elle reste ouverte (spécification, partie 11), et se
-pose de nouveau avant de construire le bouton « Triche » (tâche R-142d).
+pose de nouveau avant de construire le bouton « Triche », qui appartient à la tâche R-142d
+(spécification, partie 13). D'ici là, la tâche R-142c ne construit que « Pas de triche » :
+aucun signalement ne peut être jugé.
 
 ## Conséquences
 

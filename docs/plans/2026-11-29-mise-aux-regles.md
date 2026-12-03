@@ -1208,8 +1208,12 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   que le préjudice cause pour ré équilibrer la balance de la triche. Donc meme ce qui est
   protégé ça le vole. Et s'il faut ré attaquer plus tard il ré apparait là ou il est et le ré
   attaque. », puis « Butin arrangé (Recommandé) » et « Préjudice + une part » ; rendre à un joueur
-  gracié, « Oui, tout (Recommandé) » ; les deux lectures, « Oui (Recommandé) ».
-- **Attend :** la liste d'amis (R-141) pour le signal des amis. Le reste n'attend rien.
+  gracié, « Oui, tout (Recommandé) » ; les deux lectures, « Oui (Recommandé) » ; un tricheur qui
+  ne devrait rien, « S'il ne doit rien, c'est qu'il n'a pas triché. ». Une question est restée
+  sans réponse : le préjudice d'une même IP seule jugée « Tricheur ».
+- **Attend :** la liste d'amis (R-141) pour le signal des amis (R-142g) ; la réponse du
+  propriétaire sur le préjudice d'une même IP seule jugée « Tricheur » (ADR 0058, section 5),
+  pour le bouton « Triche » (R-142d). Le reste n'attend rien.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse
@@ -2127,7 +2131,7 @@ R-143 (lot 2) de celle de la tâche A2 de R-139.
 R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036 et
 0037 ; réponses : ADR 0038 à 0041 et 0046 à 0050), R-141 (lot 3) aussi (ADR 0027 à 0032, 0034 à 0037, 0042,
 0043, 0045 et 0051), et R-142 (lot 3) aussi (ADR 0035 à 0037 et 0042 à 0045 ; réponses :
-ADR 0054, 0055 et 0057).
+ADR 0054, 0055, 0057 et 0058).
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
 

@@ -437,7 +437,8 @@ Une question reste ouverte (ADR 0058, section 5) : il n'y a pas répondu.
   « Tricheur » un compte signalé pour la même IP, sans pillage arrangé vu par le jeu. Quel est
   son préjudice, que les léviathans reprennent ? » Proposition, pas de lui : tout le butin pris
   entre les comptes du signalement, cette saison ; s'il est nul, le compte n'a pas triché
-  (section 5 de l'ADR 0058). À lui reposer avant de construire le bouton « Triche » (R-142d).
+  (section 5 de l'ADR 0058). À lui reposer avant de construire le bouton « Triche », dans R-142d
+  (partie 13). D'ici là, R-142c ne fait qu'écarter : aucun signalement ne peut être jugé « Triche ».
 
 Les 3 points de l'ADR 0054 (« Ce qui reste à préciser pour R-142 ») ont leur réponse le
 03/12/2026 (ADR 0055) :
@@ -480,11 +481,15 @@ vérification en ligne.
    qu'il n'est pas fait et réussi, la même IP ne fait qu'un signalement.
 3. **R-142c — Les signalements** : `BALANCE.cheat`, `signalements_triche`, la détection au
    règlement d'une attaque et quand une marque nouvelle est écrite (partie 5.4), l'onglet
-   « Triche » et ses boutons « Pas de triche » et « Triche ». Vérifié en ligne avec la partie
-   de test, qui reçoit le droit de gardien le temps de vérifier, puis le rend (ADR 0055,
+   « Triche » et son bouton « Pas de triche » : en attendant R-142d, un signalement, même IP seule
+   (partie 5.3) ou avec pillages, ne peut qu'être écarté. Vérifié en ligne avec la
+   partie de test, qui reçoit le droit de gardien le temps de vérifier, puis le rend (ADR 0055,
    section 4).
-4. **R-142d — L'avertissement** : `sanctions`, le champ `sanction` de l'état, l'avertissement
-   qui part tout seul, sa fenêtre.
+4. **R-142d — L'avertissement** : le bouton « Triche » et son choix par compte (« Tricheur »,
+   « Nourrissière », « Pas concerné », partie 6.2) ; `sanctions`, le champ `sanction` de
+   l'état, l'avertissement qui part tout seul, sa fenêtre. **Attend** la réponse du propriétaire
+   sur le préjudice d'une même IP seule jugée « Tricheur » (partie 11) : sans elle, « Tricheur »
+   n'est pas proposé pour un signalement de la même IP seule.
 5. **R-142e — Le bannissement** : la descente, les léviathans, la fenêtre, l'annulation avec
    ou sans troupes.
 6. **R-142f — Les effacements** : la cellule du tricheur qui récidive, la cellule de la
