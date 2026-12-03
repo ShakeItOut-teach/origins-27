@@ -1,14 +1,14 @@
-# ADR 0058 — Les décisions du propriétaire : les réserves à l'annulation, le banni sans troupes
+# ADR 0058 — Les décisions du propriétaire : le préjudice repris, les réserves à l'annulation, le banni sans troupes
 
 Date : 2026-12-03 · État : acceptée (réponses du propriétaire du 03/12/2026)
 
 ## Contexte
 
 L'ADR 0057 (section 3) décide qu'au bannissement les léviathans prennent aussi une part des
-réserves à chaque frappe. Cette décision ouvrait deux questions, que la spécification de la
+réserves à chaque frappe. Cette décision ouvrait des questions, que la spécification de la
 lutte contre la triche (`docs/specs/2026-12-03-lutte-contre-la-triche-design.md`, partie 11)
-gardait pour le propriétaire. Nous les lui avons posées le 03/12/2026, avec des choix à
-cliquer. Les questions citées ici sont celles qu'il a lues.
+gardait pour le propriétaire. Nous les lui avons posées le 03/12/2026, en quatre séries, avec
+des choix à cliquer. Les questions citées ici sont celles qu'il a lues.
 
 Cet ADR garde ses réponses mot pour mot, fautes comprises. Ce qui n'est pas entre guillemets
 n'est pas de lui. Quand il a choisi un choix proposé, sa réponse est le texte de ce choix, entre
@@ -23,8 +23,8 @@ Réponse : « Même choix (Recommandé) », le choix qui disait : « Proposition
 réserves suivent votre choix pour les troupes. « Rendre ses troupes » rend aussi les réserves ;
 « Ne pas les rendre » ne rend ni l'un ni l'autre. »
 
-- Décision : à l'annulation d'un bannissement, les réserves prises par les léviathans suivent
-  le choix fait pour les troupes (ADR 0042, section 4) : rendues avec elles, ou pas du tout.
+- Décision : à l'annulation d'un bannissement, ce que les léviathans ont pris dans les réserves
+  suit le choix fait pour les troupes (ADR 0042, section 4) : rendu avec elles, ou pas du tout.
 
 ## 2. Le banni qui n'a plus de troupes
 
@@ -34,20 +34,80 @@ au bannissement ? » Les deux choix proposés étaient « Au moins une frappe (R
 « Ils partent aussitôt ». Il n'a pris ni l'un ni l'autre. Il a écrit : « attaques en boucle
 jusqu'a ce qu'il soit attaqué même s'il se déplace. C'est cheaté il doit perdre ».
 
-- Décision : un banni sans troupes ne fait pas partir les léviathans. Ils attaquent en boucle,
-  même s'il se déplace.
-- Lecture, pas de lui : « jusqu'a ce qu'il soit attaqué » veut dire jusqu'à ce qu'une frappe
-  l'ait atteint, c'est-à-dire ait pris une part de ses réserves. Ensuite, la règle de l'ADR 0054
-  (section 3) reprend : ils partent avec la dernière troupe, et il n'en a pas.
-- Lecture, pas de lui : « même s'il se déplace » veut dire que les léviathans suivent sa
-  cellule, où qu'elle aille (une montée de zone, par exemple). Aucun déplacement ne les écarte.
+- Décision : se vider de ses troupes ne fait pas partir les léviathans. Ils attaquent en
+  boucle, même s'il se déplace.
+
+## 3. Le préjudice, repris même s'il est protégé
+
+Question : « Triche : vous avez écrit que les léviathans attaquent un banni sans troupes « en
+boucle jusqu'a ce qu'il soit attaqué ». S'il n'a aussi plus aucune réserve, une frappe ne trouve
+rien à prendre. Cette frappe compte-t-elle comme « attaqué » ? » Les deux choix proposés étaient
+« Une frappe suffit (Recommandé) » et « Ils restent ». Il n'a pris ni l'un ni l'autre. Il a
+écrit : « il vole autant de rss que le préjudice cause pour ré équilibrer la balance de la
+triche. Donc meme ce qui est protégé ça le vole. Et s'il faut ré attaquer plus tard il ré
+apparait là ou il est et le ré attaque. »
+
+Puis deux questions sur ces mots.
+
+Question : « Triche : vous avez écrit que les léviathans volent « autant de rss que le préjudice
+cause ». Le préjudice, c'est quoi ? » Réponse : « Butin arrangé (Recommandé) », le choix qui
+disait : « Proposition, pas de vous : tout ce que le tricheur a pris par les pillages arrangés
+qui ont fait le signalement. »
+
+Question : « Triche : les léviathans reprennent le préjudice, même ce qui est protégé, et
+reviennent plus tard s'il manque quelque chose. Prennent-ils en plus une part des réserves à
+chaque frappe ? » Réponse : « Préjudice + une part », le choix qui disait : « Ils reprennent le
+préjudice et prennent en plus une part des réserves à chaque frappe, comme une amende. »
+
+- Décision : le préjudice est le butin des pillages arrangés qui ont fait le signalement. Les
+  léviathans le reprennent en entier. Proposition, pas de lui : ressource par ressource.
+- Décision : ils le prennent « meme ce qui est protégé » : ni le plafond de pillage de la
+  semaine, ni la part des protéines qu'un pillage laisse, ni un bouclier, ni le mode absent, ni
+  la nuit ne retiennent leur frappe (section 4, confirmé).
+- Décision : en plus, ils prennent une part des réserves à chaque frappe, « comme une amende »
+  (ADR 0057, section 3). Cette part est une donnée d'équilibrage, à proposer par `equilibrage`.
+- Décision : s'il manque encore du préjudice, ils reviennent plus tard, là où est sa cellule, et
+  frappent de nouveau.
+- Décision : ils partent pour de bon quand les deux sont faits (section 4, confirmé) : la
+  dernière troupe est détruite (ADR 0054, section 3), et tout le préjudice est repris. Un banni
+  sans troupes ne les fait donc partir qu'une fois le préjudice repris (section 2).
+- Fait : un signalement de pillages n'existe que si un pillage a rapporté quelque chose. Le
+  préjudice n'est donc jamais nul, et la boucle finit quand il est repris.
+
+## 4. Trois confirmations
+
+Question : « Triche : quand vous annulez un bannissement en rendant tout, le joueur peut avoir
+sa réserve déjà pleine. Reçoit-il quand même tout ce qui lui est rendu, au-delà de la
+capacité ? » Réponse : « Oui, tout (Recommandé) », le choix qui disait : « Proposition, pas de
+vous : rien ne se perd pour un joueur graciaé ; ce qui dépasse la capacité lui est rendu quand
+même. » (« graciaé » est une faute de notre texte, pour « gracié ».)
+
+- Décision : à l'annulation, ce qui est rendu l'est en entier, même au-delà de la capacité de
+  la réserve.
+
+Question : « Triche : vous avez écrit « meme ce qui est protégé ça le vole ». Nous le lisons
+ainsi : ni le plafond de pillage de la semaine, ni la part des protéines qu'un pillage laisse,
+ni bouclier, mode absent ou nuit ne retiennent les léviathans. Est-ce bien ça ? » Réponse :
+« Oui (Recommandé) », le choix qui disait : « Rien de ce qui protège d'un pillage ne protège des
+léviathans. »
+
+Question : « Triche : les léviathans partent pour de bon quand la dernière troupe est détruite
+ET tout le butin arrangé repris, et pas avant. Est-ce bien ça ? » Réponse : « Oui
+(Recommandé) », le choix qui disait : « Les deux sont faits, ils partent ; il manque l'un, ils
+reviennent là où est sa cellule. »
+
+- Décision : ces deux lectures de la section 3 sont confirmées par lui.
 
 ## Conséquences
 
-- La partie 11 de la spécification n'a plus de question ouverte. Les deux lectures ci-dessus y
-  sont notées, pour que le propriétaire les voie.
-- Le bannissement (tâche R-142e) garde, pour une annulation, les troupes et les réserves d'avant
-  le bannissement. Il n'autorise le départ des léviathans qu'après au moins une frappe qui a
-  atteint le banni.
-- Un test du moteur montre qu'un banni sans troupes perd une part de ses réserves, et qu'un
-  déplacement de sa cellule n'y change rien.
+- La partie 11 de la spécification n'a plus rien d'ouvert.
+- Le bannissement (tâche R-142e) écrit dans la sanction :
+  - le préjudice qui reste à reprendre ;
+  - le cumul de ce que les léviathans ont pris (préjudice et amende) ;
+  - les troupes d'avant le bannissement.
+    À l'annulation, ce cumul et ces troupes sont rendus, ou pas, selon le même choix ; rendus,
+    ils le sont en entier, même au-delà de la capacité (section 4).
+- Le rattrapage d'une longue absence se calcule sans parcourir chaque frappe (règle `B-22`) :
+  - tant qu'il reste des troupes, les frappes sont au plus une vingtaine ;
+  - ensuite, chaque retour reprend ce que la cellule a produit, jusqu'au bout du préjudice.
+    Un test du moteur le montre.

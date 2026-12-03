@@ -1204,7 +1204,11 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   la récidive, « Oui (Recommandé) » ; l'annulation remet la zone, « Oui, elle remonte
   (Recommandé) » ; les léviathans, « Aussi les réserves ». Puis (ADR 0058) : les réserves à l'annulation, « Même
   choix (Recommandé) » ; le banni sans troupes, « attaques en boucle jusqu'a ce qu'il soit attaqué
-  même s'il se déplace. C'est cheaté il doit perdre ».
+  même s'il se déplace. C'est cheaté il doit perdre » ; le préjudice repris, « il vole autant de rss
+  que le préjudice cause pour ré équilibrer la balance de la triche. Donc meme ce qui est
+  protégé ça le vole. Et s'il faut ré attaquer plus tard il ré apparait là ou il est et le ré
+  attaque. », puis « Butin arrangé (Recommandé) » et « Préjudice + une part » ; rendre à un joueur
+  gracié, « Oui, tout (Recommandé) » ; les deux lectures, « Oui (Recommandé) ».
 - **Attend :** la liste d'amis (R-141) pour le signal des amis. Le reste n'attend rien.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
