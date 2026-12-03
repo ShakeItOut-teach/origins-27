@@ -26,7 +26,7 @@ import { handleChat } from "./chat";
 import { addressFrom, markOf } from "./mark";
 import type { Signer } from "./mark";
 import { handleFeedback } from "./community";
-import { playOrder, playState } from "./play";
+import { playOrder, playPodium, playState } from "./play";
 import type { PlayDeps } from "./play";
 import { createSupabaseRepositories } from "./repositories";
 import { takeToken } from "./rate";
@@ -198,6 +198,7 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
     return reply;
   }),
   ordre: playing(async (game, v) => playOrder(game, v.playerId, await v.request.body())),
+  podium: playing(async (game, v) => playPodium(game, v.playerId)),
   avis: playing(async (game, v) => {
     const reply = await handleFeedback(game, v.playerId, await v.request.body());
     return json(STATUS[reply.status], reply);

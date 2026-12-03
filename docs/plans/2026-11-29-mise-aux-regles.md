@@ -1007,6 +1007,13 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   tard avec la tâche A4 : tant que l'appel planifié n'existe pas (spécification, partie 4.3,
   point 8), c'est elle qui montre qu'une clôture attend.
 
+  **Le podium (tâche A4, 03/12/2026).** Après son lot à figer, chaque requête fait un pas de la
+  clôture : compter un monde, faire avancer le podium, ou numéroter un lot de rangs de la
+  saison ; le chemin `podium` lit ensuite le podium et la ligne du joueur. La mesure de la
+  clôture est sur l'écran du gardien. Le test à deux sessions de B-29 reste à construire :
+  l'ordre des verrous du décompte est relu par le gardien. Les lignes de travail du podium
+  partent 30 jours après la fin avec les parties figées, le podium reste.
+
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.

@@ -13,4 +13,12 @@ describe("la clôture de la saison", () => {
     expect(SeasonClosingSchema.safeParse({ ...SEASON_CLOSING, batch: 1000 }).success).toBe(false);
     expect(SeasonClosingSchema.safeParse({ ...SEASON_CLOSING, extra: 1 }).success).toBe(false);
   });
+
+  it("le podium a trois places pour les joueurs (ADR 0031) et trois pour les bannières", () => {
+    expect(SEASON_CLOSING.podiumPlayers).toBe(3);
+    expect(SEASON_CLOSING.podiumBanners).toBe(3);
+    expect(SeasonClosingSchema.safeParse({ ...SEASON_CLOSING, podiumPlayers: 99 }).success).toBe(
+      false,
+    );
+  });
 });

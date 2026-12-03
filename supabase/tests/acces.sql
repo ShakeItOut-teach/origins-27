@@ -2044,6 +2044,351 @@ $$;
 set local enable_seqscan = on;
 delete from public.marques_adresse where joueur = '00000000-0000-4000-8000-00000000000b';
 
+-- 8 sexies. Le classement de la saison et le podium (R-139, tâche A4) : un monde se compte quand
+-- toutes ses parties sont figées ou mises de côté ; un monde où personne ne revient est figé par
+-- les requêtes d'un autre monde ; un monde sans partie compte comme compté ; le podium est copié
+-- une fois, sans identifiant de joueur, et lu par index ; les rangs de la saison sont numérotés
+-- par lots, seulement une fois le podium prêt ; tout s'efface 30 jours après la fin, sauf le
+-- podium.
+reset role;
+insert into auth.users (id, is_anonymous) values
+  ('00000000-0000-4000-8000-0000000007a1', false),
+  ('00000000-0000-4000-8000-0000000007a2', false),
+  ('00000000-0000-4000-8000-0000000007a3', false),
+  ('00000000-0000-4000-8000-0000000007a4', false),
+  ('00000000-0000-4000-8000-0000000007a5', false);
+
+do $
+declare
+  p1 constant uuid := '00000000-0000-4000-8000-0000000007a1';
+  p2 constant uuid := '00000000-0000-4000-8000-0000000007a2';
+  p3 constant uuid := '00000000-0000-4000-8000-0000000007a3';
+  p4 constant uuid := '00000000-0000-4000-8000-0000000007a4';
+  -- Une place sans partie : son monde n'a rien à figer.
+  p5 constant uuid := '00000000-0000-4000-8000-0000000007a5';
+  vieux constant timestamptz := '2000-01-15';
+  sortes constant jsonb := '[{"sorte": "banner", "nombre": 3}, {"sorte": "apex:pterosaur", "nombre": 1},
+    {"sorte": "apex:earlyBird", "nombre": 1}, {"sorte": "first:cell", "nombre": 1}]';
+  la_saison bigint;
+  j uuid;
+  n1 integer;
+  n2 integer;
+  n3 integer;
+  reponse jsonb;
+  le_podium jsonb;
+  pret boolean;
+begin
+  insert into public.saisons (debut, graine) values ('2002-03-01', 8) returning id into la_saison;
+  foreach j in array array[p1, p2, p3, p4, p5] loop
+    perform public.prendre_place(la_saison, j, 2);
+  end loop;
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  select u.joueur, la_saison, '{}'::jsonb, 1 from unnest(array[p1, p2, p3, p4]) as u(joueur);
+  if public.monde_de(la_saison, p1) <> 1 or public.monde_de(la_saison, p3) <> 2
+    or public.monde_de(la_saison, p5) <> 3
+    or (select s.monde_ouvert from public.saisons s where s.id = la_saison) <> 3 then
+    raise exception 'ECHEC : les places de la section 8 sexies ne sont pas dans trois mondes';
+  end if;
+
+  -- Rien n'est figé : rien à compter, on attend.
+  if public.monde_a_compter(la_saison, p1, 2, 3) is not null then
+    raise exception 'ECHEC : un monde se compte avant d''être figé';
+  end if;
+
+  -- Le monde 1 est figé.
+  perform public.prendre_lot_a_figer(la_saison, p1, 2, 10, 3, 60, vieux);
+  perform public.ecrire_lot_fige(la_saison, 0, jsonb_build_array(
+    jsonb_build_object('joueur', p1, 'version', 1, 'etat', '{}'::jsonb,
+      'resultat', '{"qui": "un"}'::jsonb, 'cle', '0500'),
+    jsonb_build_object('joueur', p2, 'version', 1, 'etat', '{}'::jsonb,
+      'resultat', '{"qui": "deux"}'::jsonb, 'cle', '0400')));
+
+  -- Le monde 2 n'a pas encore sa file : ses joueurs attendent.
+  if public.monde_a_compter(la_saison, p3, 2, 3) is not null then
+    raise exception 'ECHEC : un monde sans file se compte';
+  end if;
+
+  reponse := public.monde_a_compter(la_saison, p1, 2, 3);
+  if reponse ->> 'etat' <> 'compter' or (reponse ->> 'monde')::integer <> 1
+    or jsonb_array_length(reponse -> 'lignes') <> 2
+    or reponse #>> '{lignes,0,joueur}' <> p1::text
+    or reponse #>> '{lignes,1,cle}' <> '0400'
+    or reponse #>> '{lignes,1,resultat,qui}' <> 'deux' then
+    raise exception 'ECHEC : le monde 1 prêt ne se compte pas : %', reponse;
+  end if;
+
+  pret := public.ecrire_monde_compte(la_saison, 1,
+    jsonb_build_array(jsonb_build_object('joueur', p1, 'rang', 1), jsonb_build_object('joueur', p2, 'rang', 2)),
+    '[{"sorte": "banner", "cle": "0100", "entree": {"banniere": "aby"}},
+      {"sorte": "apex:pterosaur", "cle": "1900", "entree": {"qui": "un"}},
+      {"sorte": "first:cell", "cle": "0050", "entree": {"qui": "deux"}}]',
+    '[{"lignee": "pterosaur", "nombre": 1}]', 3, 5, sortes, 3);
+  if pret
+    or (select f.rang_monde from public.fins_de_saison f where f.saison = la_saison and f.joueur = p2) <> 2
+    or not exists (select 1 from public.clotures_monde c
+      where c.saison = la_saison and c.monde = 1 and c.comptee_le is not null)
+    or (select p.prochain_monde from public.podiums p where p.saison = la_saison) <> 2
+    or (select count(*) from public.podium_lignes l where l.saison = la_saison) <> 3 then
+    raise exception 'ECHEC : le décompte du monde 1 n''est pas écrit comme il faut';
+  end if;
+
+  -- Un monde déjà compté n'est pas réécrit : les compteurs ne doublent pas.
+  perform public.ecrire_monde_compte(la_saison, 1, '[]', '[]',
+    '[{"lignee": "pterosaur", "nombre": 1}]', 3, 5, sortes, 3);
+  if (select g.nombre from public.podium_lignees g
+      where g.saison = la_saison and g.lignee = 'pterosaur') <> 1 then
+    raise exception 'ECHEC : un monde compté deux fois';
+  end if;
+
+  -- Personne ne revient dans le monde 2 : les requêtes du monde 1, déjà compté, le figent.
+  reponse := public.prendre_lot_a_figer(la_saison, p1, 2, 1, 3, 60, vieux);
+  if (reponse ->> 'monde')::integer <> 2 or reponse #>> '{lot,0,joueur}' <> p3::text then
+    raise exception 'ECHEC : le lot n''est pas pris dans le premier monde pas encore compté : %', reponse;
+  end if;
+  perform public.ecrire_lot_fige(la_saison, 0, jsonb_build_array(
+    jsonb_build_object('joueur', p3, 'version', 1, 'etat', '{}'::jsonb,
+      'resultat', '{"qui": "trois"}'::jsonb, 'cle', '0600')));
+  -- Le monde 2 a encore une partie à figer : on attend.
+  if public.monde_a_compter(la_saison, p1, 2, 3) is not null then
+    raise exception 'ECHEC : un monde se compte avant que toutes ses parties soient figées';
+  end if;
+  -- Celle-ci a échoué trop de fois : mise de côté, elle n'arrête plus le monde.
+  update public.fins_de_saison set essais = 3, reservee_jusqu_a = null
+  where saison = la_saison and joueur = p4;
+  reponse := public.monde_a_compter(la_saison, p1, 2, 3);
+  if reponse ->> 'etat' <> 'compter' or (reponse ->> 'monde')::integer <> 2
+    or jsonb_array_length(reponse -> 'lignes') <> 1 then
+    raise exception 'ECHEC : le monde 2 ne se compte pas sans sa partie mise de côté : %', reponse;
+  end if;
+
+  -- Le monde 2 compté, le monde 3 n'a aucune partie : le podium est prêt.
+  pret := public.ecrire_monde_compte(la_saison, 2,
+    jsonb_build_array(jsonb_build_object('joueur', p3, 'rang', 1)),
+    '[{"sorte": "banner", "cle": "0300", "entree": {"banniere": "krk"}},
+      {"sorte": "apex:pterosaur", "cle": "1800", "entree": {"qui": "trois"}},
+      {"sorte": "apex:earlyBird", "cle": "1700", "entree": {"qui": "oiseau"}}]',
+    '[{"lignee": "pterosaur", "nombre": 1}, {"lignee": "earlyBird", "nombre": 1}]', 3, 5, sortes, 3);
+  select p.podium into le_podium from public.podiums p where p.saison = la_saison;
+  if not pret or le_podium is null
+    or jsonb_array_length(le_podium -> 'joueurs') <> 3
+    or le_podium #>> '{joueurs,0,resultat,qui}' <> 'trois'
+    or le_podium #>> '{joueurs,0,monde}' <> '2'
+    or le_podium #>> '{joueurs,2,resultat,qui}' <> 'deux'
+    or le_podium -> 'lignes' <> '[{"sorte": "banner", "entree": {"banniere": "krk"}},
+      {"sorte": "banner", "entree": {"banniere": "aby"}},
+      {"sorte": "apex:pterosaur", "entree": {"qui": "un"}},
+      {"sorte": "apex:earlyBird", "entree": {"qui": "oiseau"}},
+      {"sorte": "first:cell", "entree": {"qui": "deux"}}]'::jsonb
+    or le_podium -> 'lignees' <> '[{"lignee": "earlyBird", "nombre": 1},
+      {"lignee": "pterosaur", "nombre": 2}]'::jsonb then
+    raise exception 'ECHEC : le podium n''est pas celui attendu : %', le_podium;
+  end if;
+  -- Aucun identifiant de joueur dans le podium (C-09).
+  if le_podium::text ~ '0000000007a' then
+    raise exception 'ECHEC : le podium porte un identifiant de joueur';
+  end if;
+  -- Prêt, il ne bouge plus.
+  pret := public.avancer_podium(la_saison, 5, sortes, 3);
+  if not pret or (select p.podium from public.podiums p where p.saison = la_saison) <> le_podium then
+    raise exception 'ECHEC : le podium prêt a changé';
+  end if;
+
+  -- Les rangs de la saison, par lots de deux, dans l'ordre de la clé. Un appel par instruction :
+  -- l'ordre des termes d'un « or » n'est pas garanti.
+  if public.monde_a_compter(la_saison, p1, 2, 3) ->> 'etat' <> 'numeroter' then
+    raise exception 'ECHEC : le podium prêt ne demande pas de numéroter les rangs';
+  end if;
+  n1 := public.numeroter_rangs(la_saison, 2);
+  n2 := public.numeroter_rangs(la_saison, 2);
+  n3 := public.numeroter_rangs(la_saison, 2);
+  if n1 <> 2 or n2 <> 1 or n3 <> 0
+    or (select f.rang_saison from public.fins_de_saison f where f.saison = la_saison and f.joueur = p3) <> 1
+    or (select f.rang_saison from public.fins_de_saison f where f.saison = la_saison and f.joueur = p1) <> 2
+    or (select f.rang_saison from public.fins_de_saison f where f.saison = la_saison and f.joueur = p2) <> 3
+    or exists (select 1 from public.fins_de_saison f
+      where f.saison = la_saison and f.joueur = p4 and f.rang_saison is not null)
+    or public.monde_a_compter(la_saison, p1, 2, 3) ->> 'etat' <> 'fini' then
+    raise exception 'ECHEC : les rangs de la saison ne sont pas numérotés comme il faut';
+  end if;
+
+  -- Ce que le joueur lit : le podium, son monde et ses rangs ; rien pour une partie mise de côté.
+  reponse := public.lire_podium(la_saison, p1);
+  if reponse -> 'podium' <> le_podium or reponse #>> '{joueur,rangMonde}' <> '1'
+    or reponse #>> '{joueur,rangSaison}' <> '2' or reponse #>> '{joueur,monde}' <> '1'
+    or public.lire_podium(la_saison, p4) -> 'joueur' <> 'null'::jsonb then
+    raise exception 'ECHEC : lire_podium ne rend pas ce qu''il faut : %', reponse;
+  end if;
+
+  -- La mesure, pour un gardien seulement.
+  if public.statistiques_cloture(p1, la_saison, 3) is not null then
+    raise exception 'ECHEC : la mesure de la clôture est donnée à un joueur';
+  end if;
+  insert into public.gardiens (joueur) values (p1);
+  if public.statistiques_cloture(p1, la_saison, 3) <> '{"aFiger": 0, "figees": 3, "deCote": 1,
+      "mondes": 2, "mondesComptes": 2, "podiumPret": true, "rangs": 3}'::jsonb then
+    raise exception 'ECHEC : la mesure de la clôture : %', public.statistiques_cloture(p1, la_saison, 3);
+  end if;
+  delete from public.gardiens where joueur = p1;
+
+  -- Des paramètres hors bornes sont refusés.
+  begin
+    perform public.avancer_podium(la_saison, 5, '[{"sorte": "banner", "nombre": 99}]', 3);
+    raise exception 'ECHEC : avancer_podium accepte 99 places';
+  exception when raise_exception then
+    if sqlerrm like 'ECHEC%' then raise; end if;
+  end;
+
+  -- 30 jours après la fin : les lignes de travail et les compteurs s'effacent, le podium reste.
+  perform public.effacer_saisons_finies('2002-06-01', 100);
+  if exists (select 1 from public.podium_lignes l where l.saison = la_saison)
+    or exists (select 1 from public.podium_lignees g where g.saison = la_saison)
+    or exists (select 1 from public.fins_de_saison f where f.saison = la_saison)
+    or (select p.podium from public.podiums p where p.saison = la_saison) <> le_podium then
+    raise exception 'ECHEC : l''effacement de la saison du podium n''est pas complet';
+  end if;
+end;
+$;
+
+-- Les plans des requêtes du décompte (B-12) : la saison de la section 8 ter, remise dans la file
+-- (quatre mondes de 100 parties, la moitié figée).
+do $
+declare
+  s bigint;
+begin
+  select id into strict s from public.saisons where debut = '2001-01-01';
+  insert into public.fins_de_saison (saison, joueur, monde, place, pris_le, etat, resultat, cle)
+  select p.saison, p.joueur, p.monde, p.place, p.pris_le,
+    case when p.place % 2 = 0 then '{}'::jsonb end,
+    case when p.place % 2 = 0 then '{}'::jsonb end,
+    case when p.place % 2 = 0 then lpad(p.place::text, 8, '0') || lpad(p.monde::text, 2, '0') end
+  from public.places p where p.saison = s;
+  insert into public.podium_lignes (saison, sorte, cle, monde, entree)
+  select s, 'banner', lpad(g::text, 8, '0'), 1 + g % 4, '{}'::jsonb from generate_series(1, 200) g;
+end;
+$;
+
+analyze public.fins_de_saison;
+analyze public.podium_lignes;
+set local enable_seqscan = off;
+
+do $
+declare
+  s bigint;
+begin
+  select id into strict s from public.saisons where debut = '2001-01-01';
+  -- monde_a_compter : les parties figées d'un monde.
+  perform pg_temp.plan_par_index(format(
+    'select x.joueur, x.cle, x.resultat from public.fins_de_saison x where x.saison = %s '
+    'and x.monde = 2 and x.cle is not null order by x.joueur limit 500', s),
+    'fins_de_saison', 'fins_figees_par_monde');
+  -- monde_pret : reste-t-il une partie à figer dans ce monde ?
+  perform pg_temp.plan_par_index(format(
+    'select 1 from public.fins_de_saison f where f.saison = %s and f.monde = 2 and f.etat is null '
+    'and (f.essais < 3 or f.reservee_jusqu_a > now())', s),
+    'fins_de_saison', 'fins_a_figer');
+  -- monde_sans_partie : une place de ce monde a-t-elle une partie ?
+  perform pg_temp.plan_par_index(format(
+    'select 1 from public.places p join public.etats_joueur e on e.joueur = p.joueur '
+    'and e.saison = p.saison where p.saison = %s and p.monde = 2', s),
+    'places', null);
+  -- numeroter_rangs : le lot suivant, dans l'ordre de la clé.
+  perform pg_temp.plan_par_index(format(
+    'select f.joueur, f.cle from public.fins_de_saison f where f.saison = %s and f.cle is not null '
+    'and f.cle < %L order by f.cle desc limit 100', s, '0000005002'),
+    'fins_de_saison', 'fins_par_cle');
+  -- avancer_podium : les premières lignes d'une sorte, tous mondes confondus.
+  perform pg_temp.plan_par_index(format(
+    'select pl.cle, pl.entree from public.podium_lignes pl where pl.saison = %s '
+    'and pl.sorte = %L order by pl.cle desc limit 3', s, 'banner'),
+    'podium_lignes', 'podium_lignes_pkey');
+  -- effacer_saisons_finies : les lignes de travail des vieilles saisons, par la clé.
+  perform pg_temp.plan_par_index(
+    'select l.saison, l.sorte, l.cle from public.podium_lignes l where l.saison in '
+    '(select x.id from public.saisons x where x.debut < ''2001-06-01'') '
+    'order by l.saison, l.sorte, l.cle limit 100',
+    'podium_lignes', 'podium_lignes_pkey');
+end;
+$;
+
+set local enable_seqscan = on;
+delete from public.fins_de_saison
+where saison = (select id from public.saisons where debut = '2001-01-01');
+delete from public.podium_lignes
+where saison = (select id from public.saisons where debut = '2001-01-01');
+
+-- Ni un joueur ni un visiteur ne lit le podium ou ne fait avancer la clôture sans le serveur.
+set local role authenticated;
+do $
+begin
+  begin
+    perform 1 from public.podiums;
+    raise exception 'ECHEC : un joueur lit les podiums sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from public.podium_lignes;
+    raise exception 'ECHEC : un joueur lit les lignes de travail du podium';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from public.podium_lignees;
+    raise exception 'ECHEC : un joueur lit le compte des lignées';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.monde_a_compter(1, '00000000-0000-4000-8000-00000000000a', 4, 3);
+    raise exception 'ECHEC : un joueur demande un monde à compter';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.ecrire_monde_compte(1, 1, '[]', '[]', '[]', 3, 5, '[]', 3);
+    raise exception 'ECHEC : un joueur écrit le décompte d''un monde';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.avancer_podium(1, 5, '[]', 3);
+    raise exception 'ECHEC : un joueur fait avancer le podium';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.numeroter_rangs(1, 10);
+    raise exception 'ECHEC : un joueur numérote les rangs';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.lire_podium(1, '00000000-0000-4000-8000-00000000000a');
+    raise exception 'ECHEC : un joueur lit le podium sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.statistiques_cloture('00000000-0000-4000-8000-00000000000a', 1, 3);
+    raise exception 'ECHEC : un joueur lit la mesure de la clôture';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.monde_pret(1, 1, 3);
+    raise exception 'ECHEC : un joueur appelle une fonction interne de la clôture';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$;
+
+set local role anon;
+do $
+begin
+  begin
+    perform public.lire_podium(1, '00000000-0000-4000-8000-00000000000a');
+    raise exception 'ECHEC : un visiteur lit le podium sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.monde_a_compter(1, '00000000-0000-4000-8000-00000000000a', 4, 3);
+    raise exception 'ECHEC : un visiteur demande un monde à compter';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$;
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$

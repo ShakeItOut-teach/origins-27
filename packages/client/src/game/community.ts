@@ -8,6 +8,8 @@ import type { Battle, DuelSummary, MuseumPlate } from "@o27/core";
 import type { Feedback } from "@o27/data";
 import { readAlliances } from "./alliance-stats";
 import type { AllianceStats } from "./alliance-stats";
+import { readClosing } from "./closing-stats";
+import type { ClosingStats } from "./closing-stats";
 import { isRecord, num, rows, text } from "./read";
 
 /** Ce qu'il advient d'un avis : gardé, refusé par le serveur, trop pour aujourd'hui, ou panne. */
@@ -72,6 +74,8 @@ export interface GameStats {
   readonly fights: FightStats | null;
   /** Les alliances : discussion, votes, guerres ; `null` si le serveur ne les a pas donnés. */
   readonly alliances: AllianceStats | null;
+  /** La clôture de la saison (R-139) ; `null` si le serveur ne l'a pas donnée. */
+  readonly closing: ClosingStats | null;
 }
 
 /** Un message de la discussion d'alliance. */
@@ -382,6 +386,7 @@ export function readStats(payload: unknown): GameStats | null {
     ocean: readOcean(stats.ocean),
     fights: readFights(stats.combats),
     alliances: readAlliances(stats.alliances),
+    closing: readClosing(stats.cloture),
   };
 }
 

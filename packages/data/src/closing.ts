@@ -3,9 +3,11 @@
  * fermeture, chaque partie est figée par lots, dans la fonction du serveur.
  *
  * Le délai d'effacement est une décision du propriétaire (ADR 0027, question 16 : « oui » à
- * l'effacement 30 jours après la fin). Les autres chiffres sont une proposition technique, pas
- * une décision de lui : un lot assez petit pour ne pas retarder la réponse d'un joueur, assez
- * d'essais pour passer une panne passagère, une réservation plus longue qu'un lot.
+ * l'effacement 30 jours après la fin) ; les trois places du podium des joueurs (or, argent et
+ * bronze) viennent de l'ADR 0031. Les trois bannières sont une proposition de la
+ * spécification (partie 7). Les autres chiffres sont une proposition technique, pas une décision
+ * de lui : un lot assez petit pour ne pas retarder la réponse d'un joueur, assez d'essais pour
+ * passer une panne passagère, une réservation plus longue qu'un lot.
  */
 import { z } from "zod";
 
@@ -22,6 +24,14 @@ export const SeasonClosingSchema = z.strictObject({
   purgeBatch: z.number().int().min(1).max(10_000),
   /** Une instance du serveur lance l'effacement au plus une fois par période, en minutes. */
   purgeEveryMinutes: z.number().int().min(1).max(1440),
+  /** Les premiers joueurs de la saison sur le podium. */
+  podiumPlayers: z.number().int().min(1).max(10),
+  /** Les premières bannières de la saison sur le podium. */
+  podiumBanners: z.number().int().min(1).max(10),
+  /** Mondes que le podium passe au plus par requête, une fois comptés (partie 4.3, point 6). */
+  advanceWorlds: z.number().int().min(1).max(100),
+  /** Rangs de la saison numérotés au plus par requête (partie 4.3, point 7). */
+  rankBatch: z.number().int().min(1).max(1000),
 });
 export type SeasonClosing = z.infer<typeof SeasonClosingSchema>;
 
@@ -32,4 +42,8 @@ export const SEASON_CLOSING: SeasonClosing = SeasonClosingSchema.parse({
   keepDays: 30,
   purgeBatch: 500,
   purgeEveryMinutes: 60,
+  podiumPlayers: 3,
+  podiumBanners: 3,
+  advanceWorlds: 5,
+  rankBatch: 100,
 });

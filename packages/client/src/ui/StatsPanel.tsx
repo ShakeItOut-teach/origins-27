@@ -1,7 +1,7 @@
 import type { TextKey } from "@o27/data";
 import type { GameStats, Share, FightStats, OceanStats } from "../game/community";
 import { formatAmount, formatDuration, translate } from "../game/text";
-import { AllianceStatsList } from "./AllianceStats";
+import { SeasonStatsLists } from "./ClosingStats";
 import type { Lang } from "../game/text";
 
 interface Props {
@@ -183,7 +183,7 @@ export function StatsPanel({ stats, lang }: Props) {
       )}
 
       {stats.fights !== null && <FightsList t={t} fights={stats.fights} />}
-      {stats.alliances !== null && <AllianceStatsList t={t} alliances={stats.alliances} />}
+      <SeasonStatsLists t={t} alliances={stats.alliances} closing={stats.closing} />
 
       {shareList("stats.sources.title", stats.sources, "stats-sources")}
       {shareList("stats.devices.title", stats.devices, "stats-devices")}

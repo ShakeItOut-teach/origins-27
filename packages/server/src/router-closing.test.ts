@@ -1,6 +1,7 @@
-// La clôture de la saison à la porte d'entrée (R-139, tâche A2) : après la fermeture, chaque
-// visite (`/etat`) et chaque ordre (`/ordre`) fige d'abord un lot de parties ; une visite lance
-// l'effacement des saisons finies depuis 30 jours. Une panne de l'un ou de l'autre ne fait jamais échouer la requête.
+// La clôture de la saison à la porte d'entrée (R-139, tâches A2 et A4) : après la fermeture,
+// chaque visite (`/etat`), chaque ordre (`/ordre`) et chaque lecture du podium fige d'abord un
+// lot de parties, puis fait un pas de la clôture ; une visite lance l'effacement des saisons
+// finies depuis 30 jours. Une panne de l'un ou de l'autre ne fait jamais échouer la requête.
 import { CROWD_MAX_TAKEN, DAY_MS } from "@o27/core";
 import { BALANCE, SEASON_CLOSING, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -138,5 +139,42 @@ describe("la clôture de la saison (R-139, tâche A2)", () => {
     await t.settle();
     const visits = t.db.argsOf("noter_visite") as { p_planche: unknown }[];
     expect(visits.at(-1)?.p_planche).toBeNull();
+  });
+});
+
+describe("le classement et le podium (R-139, tâche A4)", () => {
+  const END = START + SEASON_DAYS * DAY_MS;
+
+  it("après la fermeture, chaque requête fait un pas de la clôture, après son lot", async () => {
+    const t = setup();
+    await t.post("etat", { info: INFO });
+    t.time.now = END + 60_000;
+    await t.post("etat", { info: INFO });
+    await t.post("ordre", { orderId: ORDER_ID, order: { type: "harvest", taps: 1 } });
+    const reply = await t.post("podium", {});
+    expect(reply.status).toBe(200);
+    expect(reply.body).toEqual({ status: "done", podium: null, player: null });
+    const names = t.names();
+    expect(names.filter((name) => name === "monde_a_compter")).toHaveLength(3);
+    expect(names.indexOf("prendre_lot_a_figer")).toBeLessThan(names.indexOf("monde_a_compter"));
+    expect(names.lastIndexOf("monde_a_compter")).toBeLessThan(names.indexOf("lire_podium"));
+    expect(t.logs).toEqual([]);
+  });
+
+  it("avant la fermeture, le podium se lit sans pas de la clôture", async () => {
+    const t = setup();
+    await t.post("etat", { info: INFO });
+    expect((await t.post("podium", {})).status).toBe(200);
+    expect(t.names()).not.toContain("monde_a_compter");
+  });
+
+  it("une panne du pas de la clôture va au journal ; la visite répond quand même", async () => {
+    const t = setup();
+    await t.post("etat", { info: INFO });
+    t.time.now = END + 60_000;
+    const failure = { message: "compte" };
+    t.db.fail("monde_a_compter", failure);
+    expect((await t.post("etat", { info: INFO })).status).toBe(200);
+    expect(t.logs).toEqual([failure]);
   });
 });

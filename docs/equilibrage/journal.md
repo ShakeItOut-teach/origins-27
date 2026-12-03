@@ -809,3 +809,17 @@ it("mesure", () => {
   }
 });
 ```
+
+## 2026-12-03 (suite) — Fin de saison : le podium et les rangs (aucun chiffre de jeu changé)
+
+Tâche A4 de R-139. Quatre chiffres nouveaux dans `SEASON_CLOSING` (`packages/data/src/closing.ts`),
+aucun ne change le jeu d'un joueur :
+
+- `podiumPlayers: 3` : les trois places du podium des joueurs, or, argent et bronze (ADR 0031) ;
+- `podiumBanners: 3` : les trois premières bannières (proposition de la spécification, partie 7) ;
+- `advanceWorlds: 5` et `rankBatch: 100` : des tailles de travail par requête après la fermeture
+  (mondes que le podium passe, rangs de la saison numérotés), une proposition technique. Ils ne
+  changent que la vitesse de la clôture, pas son résultat.
+
+Aucune mesure avant/après : le classement ne dépend que des parties figées, comptées par le
+moteur sans hasard (ADR 0018) ; le podium APEX en montre un par lignée (ADR 0056).

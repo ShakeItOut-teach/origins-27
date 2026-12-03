@@ -2,6 +2,7 @@
  * Les statistiques du jeu, pour un gardien seulement : la base dit qui en est un. Aux chiffres
  * généraux s'ajoutent ceux de la saison en cours ; s'ils manquent, le reste suffit.
  */
+import { SEASON_CLOSING } from "@o27/data";
 import { dayOf } from "./community";
 import { isRecord } from "./db";
 import type { DbClient, DbResult } from "./db";
@@ -47,5 +48,10 @@ export async function handleStats(deps: StatsDeps, playerId: string): Promise<Ga
   const combats = season === null ? null : await part(deps, "statistiques_combats", today);
   // Les alliances : discussion, votes, guerres (que des totaux).
   const alliances = season === null ? null : await part(deps, "statistiques_alliances", shared);
-  return json(200, { stats: { ...(isRecord(data) ? data : {}), ocean, combats, alliances } });
+  // La clôture de la saison (R-139, tâche A4) : parties à figer, figées, mises de côté.
+  const closing = { ...shared, p_essais: SEASON_CLOSING.attempts };
+  const cloture = season === null ? null : await part(deps, "statistiques_cloture", closing);
+  return json(200, {
+    stats: { ...(isRecord(data) ? data : {}), ocean, combats, alliances, cloture },
+  });
 }
