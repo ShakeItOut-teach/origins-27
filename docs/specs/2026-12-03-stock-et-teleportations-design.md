@@ -105,6 +105,9 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
   « Dès le jour ou elle ouvre il doit y avoir les coordonnées sur la carte » (ADR 0032), puis
   « oui » à « dès l'ouverture de la saison » (ADR 0034).
 - Décision : les coordonnées sont sur la carte dès l'ouverture de la première vraie saison.
+- Le 03/12/2026, à la question 5 (partie 13), il a choisi la réponse que nous lui proposions,
+  « Océan seulement (Recommandé) ». Décision : les coordonnées sont sur la carte de l'océan,
+  pas sur la goutte. Ce choix n'a pas encore d'ADR.
 
 ### 1.7 Les petits déplacements
 
@@ -168,16 +171,16 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
 Une seule table de déblocage pilote tout (`packages/data/src/unlocks.ts`). **Proposition, pas
 de lui** : chaque morceau arrive avec ce qui lui donne un sens.
 
-| Morceau                         | Palier                              | Pourquoi ce palier                                |
-| ------------------------------- | ----------------------------------- | ------------------------------------------------- |
-| Le stock et son point rouge     | 4 (les coffres arrivent)            | le premier objet à garder est un coffre           |
-| Les accélérateurs dans le stock | 7 (ils servent dès ce palier)       | ils n'y apparaissent qu'une fois utiles           |
-| Les coordonnées                 | 6 (la carte de l'océan), question 5 | elles servent à se repérer dans l'océan           |
-| Les petits déplacements         | 6 (avec « Remonter »)               | on se déplace dans sa zone dès qu'on voit l'océan |
-| La téléportation de l'étage     | 6 (avec « Remonter »)               | elle naît d'une montée                            |
-| La téléportation près du chef   | 9 (les alliances)                   | elle naît de l'entrée dans une alliance           |
-| Le coin « amis »                | 6, et seulement pour qui a un ami   | l'ami se retrouve sur la carte de l'océan         |
-| Les messages du jeu             | dès le premier message reçu         | un écran vide n'est jamais montré                 |
+| Morceau                         | Palier                            | Pourquoi ce palier                                |
+| ------------------------------- | --------------------------------- | ------------------------------------------------- |
+| Le stock et son point rouge     | 4 (les coffres arrivent)          | le premier objet à garder est un coffre           |
+| Les accélérateurs dans le stock | 7 (ils servent dès ce palier)     | ils n'y apparaissent qu'une fois utiles           |
+| Les coordonnées                 | 6 (la carte de l'océan), choisi   | elles servent à se repérer dans l'océan           |
+| Les petits déplacements         | 6 (avec « Remonter »)             | on se déplace dans sa zone dès qu'on voit l'océan |
+| La téléportation de l'étage     | 6 (avec « Remonter »)             | elle naît d'une montée                            |
+| La téléportation près du chef   | 9 (les alliances)                 | elle naît de l'entrée dans une alliance           |
+| Le coin « amis »                | 6, et seulement pour qui a un ami | l'ami se retrouve sur la carte de l'océan         |
+| Les messages du jeu             | dès le premier message reçu       | un écran vide n'est jamais montré                 |
 
 Avant son palier, un morceau n'existe pas à l'écran et ses ordres sont refusés, avec la même
 table côté moteur, serveur et écran (`B-23`, `F-03`).
@@ -485,6 +488,7 @@ ce qui est décidé.
    sa cellule, la goutte, puis, à partir du jour 3, la carte de tout l'océan. Nous proposons
    les coordonnées sur la carte de l'océan seulement, puisque la goutte n'a pas de place dans
    l'océan. Cela vous va-t-il ?
+   **Réponse du 03/12/2026** : il a choisi « Océan seulement (Recommandé) » (partie 1.6).
 6. **Les chiffres proposés**, à valider ensemble : traverser sa zone coûte environ six heures
    de production et dure environ six heures ; deux amis arrivent entre 25 et 60 cases l'un de
    l'autre ; un joueur peut être donné comme ami par 4 joueurs au plus.
