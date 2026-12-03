@@ -6,6 +6,9 @@
 import { parseBattle } from "@o27/core";
 import type { Battle, DuelSummary, MuseumPlate } from "@o27/core";
 import type { Feedback } from "@o27/data";
+import { readAlliances } from "./alliance-stats";
+import type { AllianceStats } from "./alliance-stats";
+import { isRecord, num, rows, text } from "./read";
 
 /** Ce qu'il advient d'un avis : gardé, refusé par le serveur, trop pour aujourd'hui, ou panne. */
 export type FeedbackResult = "done" | "invalid" | "tooMany" | "failed";
@@ -69,27 +72,6 @@ export interface GameStats {
   readonly fights: FightStats | null;
   /** Les alliances : discussion, votes, guerres ; `null` si le serveur ne les a pas donnés. */
   readonly alliances: AllianceStats | null;
-}
-
-export interface AllianceStats {
-  readonly messages: number;
-  readonly reported: number;
-  readonly hidden: number;
-  readonly voters: number;
-  readonly leaders: number;
-  readonly wars: number;
-}
-
-function readAlliances(value: unknown): AllianceStats | null {
-  if (!isRecord(value)) return null;
-  return {
-    messages: num(value.messages7j),
-    reported: num(value.signales),
-    hidden: num(value.masques),
-    voters: num(value.votants),
-    leaders: num(value.chefs),
-    wars: num(value.guerres),
-  };
 }
 
 /** Un message de la discussion d'alliance. */
@@ -326,23 +308,6 @@ export interface Community {
   readonly chat: (
     request: Readonly<{ texte: string } | { signaler: number } | Record<string, never>>,
   ) => Promise<ChatResult>;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function num(value: unknown): number {
-  const found = typeof value === "string" ? Number(value) : value;
-  return typeof found === "number" && Number.isFinite(found) ? found : 0;
-}
-
-function text(value: unknown): string {
-  return typeof value === "string" ? value : "";
-}
-
-function rows(value: unknown): Record<string, unknown>[] {
-  return Array.isArray(value) ? value.filter(isRecord) : [];
 }
 
 function shares(value: unknown): Share[] {
