@@ -33,6 +33,9 @@ const game = createGame({
   waitUntil: (work: Promise<unknown>) => {
     (globalThis as Runtime).EdgeRuntime?.waitUntil(work);
   },
+  // La clé de la marque brouillée de l'adresse (R-142b) : sans elle, aucune marque n'est faite.
+  markKey: Deno.env.get("IP_MARK_KEY"),
+  signer: crypto.subtle,
 });
 
 Deno.serve(async (request) => {
@@ -40,6 +43,9 @@ Deno.serve(async (request) => {
     method: request.method,
     path: new URL(request.url).pathname,
     authorization: request.headers.get("Authorization"),
+    // Jamais `x-forwarded-for`, que le client peut écrire. Que le relais pose toujours
+    // `cf-connecting-ip` lui-même reste à vérifier en ligne (spécification R-142, partie 13).
+    address: request.headers.get("cf-connecting-ip"),
     body: () => request.json().catch(() => null),
   });
   return new Response(reply.body, { status: reply.status, headers: reply.headers });

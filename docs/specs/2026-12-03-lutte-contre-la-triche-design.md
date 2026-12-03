@@ -2,7 +2,8 @@
 
 Date : 2026-12-03 · État : **proposition ; le propriétaire a répondu le 03/12/2026 aux
 questions qu'elle posait (ADR 0054). Ces ADR l'emportent sur ce document pour ce qu'ils
-décident. Construit : R-142a, aucun échange entre joueurs (partie 13).** Tâche R-142 du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
+décident. Construit : R-142a, aucun échange entre joueurs, et R-142b, la marque de
+l'IP (partie 13).** Tâche R-142 du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
 
 Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité. Tout le reste
 est marqué : un **fait** se vérifie dans le dépôt ; une **lecture** est notre façon de
@@ -165,7 +166,8 @@ Proposition, dans le cadre décidé (ADR 0054, section 5) :
   aurait envoyé. Le candidat est `cf-connecting-ip`, si Cloudflare est bien devant Supabase et
   le pose lui-même.
   Fait à vérifier : la documentation de Supabase ne dit pas quel en-tête ses relais
-  réécrivent. La tâche R-142b commence par le vérifier en ligne (partie 13).
+  réécrivent. Cela reste à vérifier en ligne, une fois la clé posée : c'est le contrôle de
+  l'en-tête fabriqué (partie 13).
 - La fonction du serveur passe au jeu cet en-tête, tel quel, comme elle passe déjà l'en-tête
   `Authorization` : rien de plus (règle `B-04`).
 - `packages/server` en fait une **marque** : une empreinte HMAC-SHA-256, faite avec une clé
@@ -325,7 +327,8 @@ Proposition (migrations nouvelles, à leur date ; règles `B-09` à `B-13`). Cha
 RLS, aucun droit pour les joueurs, et part avec le compte s'il est supprimé (`on delete
 cascade`, règle `C-09`).
 
-- `marques_adresse` : le joueur, le jour, la marque. Purge : 30 jours.
+- `marques_adresse` : le joueur, le jour, la marque. Purge : 30 jours, au plus 100 lignes à
+  chaque visite, les plus vieilles d'abord, pour un coût fixe (règles `B-12`, `B-14`).
 - `signalements_triche` : la saison, les comptes, les faits, l'état (à regarder, écarté,
   jugé), les dates. Purge : 30 jours après la fin de sa saison, quel que soit son état.
 - `sanctions` : la saison, le compte, la sorte (avertissement, bannissement, effacement,
@@ -368,13 +371,20 @@ vérification en ligne.
 1. **R-142a — Aucun échange entre joueurs** : construite. Les tests de la partie 9 sont dans
    `packages/core/src/versus.test.ts`, `describe` « aucun échange entre joueurs : le pillage
    est le seul passage ».
-2. **R-142b — La marque de l'IP** : d'abord, vérifier en ligne quel en-tête les relais de
-   Supabase réécrivent toujours ; puis l'en-tête passé par la fonction, la clé `IP_MARK_KEY`
-   (posée une fois par le propriétaire dans les réglages des fonctions de Supabase), la marque
-   dans `packages/server`, `marques_adresse` et sa purge, les textes de la page de
-   confidentialité. Contrôle à construire : un test, puis une vérification en ligne, qu'une
-   requête portant un `x-forwarded-for` ou un `cf-connecting-ip` fabriqué par le client donne
-   la même marque que sans lui. Tant qu'il manque, la même IP ne fait qu'un signalement.
+2. **R-142b — La marque de l'IP** : construite. La fonction passe l'en-tête
+   `cf-connecting-ip` (jamais `x-forwarded-for`) ; la clé `IP_MARK_KEY` est lue dans
+   l'environnement, et sans elle aucune marque n'est faite ; la marque est dans
+   `packages/server/src/mark.ts` (tests : `mark.test.ts`) ; `marques_adresse` et sa purge
+   bornée (tests : `supabase/tests/acces.sql`, section 8 quater) ; le texte de la page de
+   confidentialité (test : `packages/client/src/ui/LegalPanel.test.ts`).
+   **Reste à faire** : le propriétaire pose la clé `IP_MARK_KEY` une fois, dans les réglages
+   des fonctions de Supabase ; puis le **contrôle de l'en-tête fabriqué**. Sa seule définition :
+   sur la partie de test autorisée, le même jour, une visite `/etat` sans en-tête ajouté, deux
+   visites portant chacune un `cf-connecting-ip` fabriqué différent, et une visite portant un
+   `x-forwarded-for` fabriqué, doivent toutes donner la même marque : une seule ligne dans
+   `marques_adresse` pour ce jour. Il se fait en ligne seulement, car aucun test local ne
+   montre ce que fait le relais de la vraie plateforme ; ses résultats sont écrits ici. Tant
+   qu'il n'est pas fait et réussi, la même IP ne fait qu'un signalement.
 3. **R-142c — Les signalements** : `BALANCE.cheat`, `signalements_triche`, la détection au
    règlement d'une attaque et à la première visite du jour, l'onglet « Triche » et ses boutons
    « Pas de triche » et « Triche ».
@@ -397,7 +407,7 @@ vérification en ligne.
   « nourrissière », elle, perd sa cellule dès la première triche (ADR 0042, section 8).
 - **Une adresse fabriquée.** Si le jeu lisait un en-tête que le client peut écrire, un
   tricheur échapperait à la détection, et pourrait faire effacer la cellule d'un innocent en
-  recopiant son IP. D'où une source vérifiée en ligne, un test qui le prouve, et aucune
+  recopiant son IP. D'où le contrôle de l'en-tête fabriqué, en ligne (partie 13), et aucune
   sanction automatique sur la même IP avant ce contrôle (partie 5.1).
 - **Un pillé de la même box.** Même avec une IP lue de façon sûre, un joueur pillé 3 fois par
   quelqu'un de la même box ou du même réseau perd sa cellule sans avertissement : c'est la

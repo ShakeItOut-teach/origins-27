@@ -23,6 +23,8 @@ import type { AuthClient, DbClient } from "./db";
 import { json, preflight, serverError, STATUS } from "./http";
 import type { GameRequest, GameResponse } from "./http";
 import { handleChat } from "./chat";
+import { addressFrom, markOf } from "./mark";
+import type { Signer } from "./mark";
 import { handleFeedback } from "./community";
 import { playOrder, playState } from "./play";
 import type { PlayDeps } from "./play";
@@ -45,6 +47,10 @@ export interface GameDeps {
   readonly log: (error: unknown) => void;
   /** Garde en vie un travail lancé après la réponse (`EdgeRuntime.waitUntil`). */
   readonly waitUntil: (work: Promise<unknown>) => void;
+  /** La clé secrète de la marque de l'adresse (`mark.ts`) ; sans elle, aucune marque n'est faite. */
+  readonly markKey?: string | undefined;
+  /** Le calcul de la marque, fourni par la plateforme (`crypto.subtle`). */
+  readonly signer?: Signer | undefined;
 }
 
 interface Visit {
@@ -160,6 +166,22 @@ function purgeLater(visit: Visit): void {
   );
 }
 
+/**
+ * La marque de l'adresse de la visite ; `null` sans adresse valable, sans clé, ou si le calcul
+ * échoue (journalisé) : une marque manquée ne coûte jamais la visite.
+ */
+async function visitMark(visit: Visit): Promise<string | null> {
+  const address = addressFrom(visit.request.address ?? null);
+  const { markKey, signer } = visit.deps;
+  if (address === null || markKey === undefined || signer === undefined) return null;
+  try {
+    return await markOf(signer, markKey, address);
+  } catch (error) {
+    visit.deps.log(error);
+    return null;
+  }
+}
+
 /** Chaque chemin du jeu, et ce qu'il fait. Ses clés sont celles des limites de débit. */
 const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   reprendre: async (v) =>
@@ -170,7 +192,7 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   fils: inSeason(readFeeds),
   discussion: inSeason(discuss),
   etat: playing(async (game, v) => {
-    const reply = await playState(game, v.playerId, await v.request.body());
+    const reply = await playState(game, v.playerId, await v.request.body(), await visitMark(v));
     // Une visite lance aussi, après la réponse, l'effacement des saisons finies s'il est dû.
     purgeLater(v);
     return reply;

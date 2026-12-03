@@ -11,6 +11,14 @@ export interface GameRequest {
   readonly authorization: string | null;
   /** Le corps lu comme du JSON ; `null` s'il est vide ou illisible. Lu seulement si besoin. */
   readonly body: () => Promise<unknown>;
+  /**
+   * L'en-tête `cf-connecting-ip`, tel quel ; `null` s'il manque. Il ne sert qu'à faire la
+   * marque brouillée de l'adresse (`mark.ts`) et n'est jamais gardé ni journalisé. Que le
+   * relais de la plateforme le pose toujours lui-même, à la place de ce que le client enverrait,
+   * reste à vérifier en ligne (spécification R-142, parties 5.1 et 13) : tant que ce n'est pas
+   * prouvé, la même IP ne fait partir aucune sanction automatique.
+   */
+  readonly address?: string | null;
 }
 
 export interface GameResponse {
