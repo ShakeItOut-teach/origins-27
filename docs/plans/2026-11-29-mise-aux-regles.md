@@ -1146,8 +1146,10 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   test pour chacune (avertissement, bannissement et son annulation avec ou sans troupes,
   effacement de la cellule, comptes « nourrissière ») ; le propriétaire voit les signalements
   et les sanctions, et annule un bannissement depuis l'onglet « Triche » ; un test garde
-  l'interdiction des échanges et des dons entre joueurs ; la page de confidentialité parle de
-  la marque de l'IP ; mesures branchées ; captures téléphone et ordinateur.
+  l'interdiction des échanges et des dons entre joueurs ; un test, puis une vérification en
+  ligne, prouvent qu'un en-tête d'adresse fabriqué par le client ne change pas la marque de l'IP
+  (avant cela, la même IP ne fait qu'un signalement) ; la page de confidentialité parle de la
+  marque de l'IP ; mesures branchées ; captures téléphone et ordinateur.
 - **Attend :** les réponses du propriétaire aux 3 points de l'ADR 0054 (« Ce qui reste à
   préciser pour R-142 ») pour le signal des amis et les comptes « nourrissière » d'une saison à
   l'autre ; la liste d'amis (R-141) pour le signal des amis. Le reste n'attend rien.
