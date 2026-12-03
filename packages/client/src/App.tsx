@@ -17,7 +17,6 @@ import {
   playerAnoxia,
   visibleEvents,
   nextMutationPrice,
-  companionForm,
   leagueOf,
   mutationPool,
   nextOpening,
@@ -37,7 +36,6 @@ import { BALANCE, MAX_RELEASED_TIER, ORGANELLE_IDS, RESOURCE_IDS, SEASON_DAYS } 
 import type {
   BannerId,
   EvolutionId,
-  GeneFamily,
   MutationId,
   Order,
   OrganelleId,
@@ -46,6 +44,7 @@ import type {
 } from "@o27/data";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { GainFlights } from "./ui/GainFlights";
+import { cellScene } from "./cell/scene";
 import { TitlePage } from "./ui/TitlePage";
 import type { Account } from "./game/api";
 import type { Community } from "./game/community";
@@ -147,15 +146,6 @@ const SLOT_POSITION: Readonly<Record<OrganelleId, { left: string; top: string }>
   // Le Noyau est au cœur de la cellule : son repère se pose sur lui.
   nucleus: { left: "50%", top: "50%" },
   mitochondrion: { left: "23.6%", top: "18.6%" },
-};
-
-/** La teinte du compagnon : celle de la famille qui l'a façonné. */
-const FAMILY_HUE: Readonly<Record<GeneFamily | "none", number>> = {
-  none: 280,
-  metabolism: 42,
-  predation: 352,
-  mobility: 165,
-  resilience: 212,
 };
 
 function canAfford(state: PlayerState, organelle: OrganelleId, toLevel: number): boolean {
@@ -360,21 +350,17 @@ export function App({
     [state.seed, state.mutations, state.organelles],
   );
   const scene = useMemo(
-    () => ({
-      seed: state.seed,
-      creature,
-      organelles: state.organelles,
-      building: state.construction?.organelle ?? null,
-      researching: state.research !== null,
-      companion:
-        state.companion === null
-          ? null
-          : {
-              species: state.companion.species,
-              stage: companionForm(state.companion).stage,
-              hue: FAMILY_HUE[companionForm(state.companion).family ?? "none"],
-            },
-    }),
+    () =>
+      cellScene(
+        {
+          seed: state.seed,
+          organelles: state.organelles,
+          construction: state.construction,
+          research: state.research,
+          companion: state.companion,
+        },
+        creature,
+      ),
     [state.seed, creature, state.organelles, state.construction, state.research, state.companion],
   );
 
