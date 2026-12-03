@@ -89,8 +89,7 @@
       "packages/core/src/reports.ts › reportOf": 20,
       "packages/core/src/rivals.ts › resolveIncoming": 4,
       "packages/core/src/versus.ts › resolveDuel": 130,
-      "packages/server/src/chat.ts › createMemoryChat": 1,
-      "packages/server/src/memory.ts › createMemoryWar": 3
+      "packages/server/src/chat.ts › createMemoryChat": 1
     },
     "C-03/parametres": {
       "packages/client/src/cell/draw.ts › drawScene": 4,

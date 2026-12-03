@@ -95,6 +95,11 @@ function dueRows(
     }));
 }
 
+/** Une attaque vise ce joueur et attend encore son combat. */
+function awaitsBattle(all: Iterable<MemoryAttack>, playerId: string): boolean {
+  return [...all].some((entry) => entry.status === "pending" && entry.defender === playerId);
+}
+
 export function createMemoryWar(repo: MemoryRepository): MemoryWar {
   const owners = new Map<number, string>();
   const attacks = new Map<string, MemoryAttack>();
@@ -146,12 +151,7 @@ export function createMemoryWar(repo: MemoryRepository): MemoryWar {
           : null,
       );
     },
-    underAttack: (playerId) =>
-      Promise.resolve(
-        [...attacks.values()].some(
-          (entry) => entry.status === "pending" && entry.defender === playerId,
-        ),
-      ),
+    underAttack: (playerId) => Promise.resolve(awaitsBattle(attacks.values(), playerId)),
     dueAttacks: (now, playerId, limit) =>
       Promise.resolve(dueRows(attacks.values(), now, playerId, limit)),
     escortsOf: (attack) =>
