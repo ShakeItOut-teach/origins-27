@@ -987,10 +987,10 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
     une autre session ;
   - **F, la boutique** : après le lancement en réel (ADR 0036).
 
-  Deux questions de l'étape A attendent le propriétaire (spécification, partie 12 bis) : le
-  changement d'heure, et le podium APEX. La seule saison en ligne ferme le 20/12/2026 ; avant
-  cette date, il faudra l'étape B ou un report de cette saison de test (spécification,
-  partie 15).
+  Les questions de l'étape A ont reçu leurs réponses le 03/12/2026 (ADR 0056 ; spécification,
+  partie 12 bis) : le podium APEX montre « Un par lignée » (tâche A4) ; la saison de test, il
+  dit « La laisser fermer » le 20/12/2026 ; sa réponse sur le changement d'heure laisse deux
+  lectures, à lui faire confirmer avant la saison de mars 2027.
 
   **L'heure de fermeture de la saison en ligne (tâche A1, 03/12/2026).** La saison en ligne a
   commencé le 23/11/2026 entre 20 h 59 et 21 h 10, heure de Paris (lu dans les heures de la
@@ -998,7 +998,9 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   23 s UTC ; la ligne de `saisons` elle-même n'est pas lisible de l'extérieur). Elle ferme
   27 jours plus tard : **le 20/12/2026 entre 20 h 59 et 21 h 10, heure de Paris**. Après
   cette heure, une fois A1 en ligne, les ordres sont refusés (`closed`) et chaque partie
-  reste figée à la fermeture. L'heure exacte est à confirmer dans la partie de test en ligne.
+  reste figée à la fermeture. Lue en ligne le 03/12/2026 dans la partie de test (ADR 0056,
+  section 1) : `seasonStart` = 1795464623278, soit **le 20/12/2026 à 21 h 10 min 23 s, heure
+  de Paris**.
 
   **La mesure de la clôture (relecture de la tâche A2, 03/12/2026).** Les parties à figer,
   figées et mises de côté (spécification, partie 13) se lisent sur l'écran du gardien au plus
