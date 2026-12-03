@@ -105,6 +105,9 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
   « Dès le jour ou elle ouvre il doit y avoir les coordonnées sur la carte » (ADR 0032), puis
   « oui » à « dès l'ouverture de la saison » (ADR 0034).
 - Décision : les coordonnées sont sur la carte dès l'ouverture de la première vraie saison.
+- Le 03/12/2026, à la question 5 (partie 13), il a choisi la réponse que nous lui proposions,
+  « Océan seulement (Recommandé) ». Décision : les coordonnées sont sur la carte de l'océan,
+  pas sur la goutte. Ce choix n'a pas encore d'ADR.
 
 ### 1.7 Les petits déplacements
 
@@ -130,6 +133,14 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
 - Décision : à l'inscription, on peut donner l'identifiant d'un ami. Les deux sont
   obligatoirement dans le même monde, placés au hasard mais un peu éloignés. Dans un coin
   « amis », on peut dire qu'on n'est plus amis.
+- Le 03/12/2026, dans la session R-141 : « Il est aussi possible de défendre un allié de
+  guilde comme un allié ami. l'allié ami ne peut être connu que par un haut niveau de
+  renseignement (genre 3 ou 4 du bat d'espionnage) ». Ce n'est pas encore dans un ADR.
+- **Décision** (réponses à la question 7, partie 13) : on peut envoyer des renforts à un ami comme à un membre de son
+  alliance (les renforts existent déjà entre membres d'une alliance, `RULES.reinforcements`,
+  `packages/core/src/alliance.ts`). Qu'un joueur a un ami, les autres ne le savent que par un
+  espionnage fait avec les Récepteurs (l'organite qui loge les sondes, `balance.ts`) au
+  niveau 3 ou plus (il a choisi le niveau 3).
 
 ## 2. Ce qui existe aujourd'hui (relu dans le code)
 
@@ -160,24 +171,26 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
 - **La goutte** (palier 3, `MapView.tsx`, `packages/core/src/world.ts`) est une autre carte :
   elle montre les lieux autour de la cellule, placés par rapport à elle, sur sa propre grille,
   qui n'est pas celle de l'océan. La carte de l'océan arrive au palier 6 (`worldMap`).
-- **Il n'existe** ni messagerie du jeu, ni liste d'amis, ni identifiant d'ami, ni
-  téléportation, ni coordonnées montrées au joueur.
+- **Il n'existait**, à l'écriture de cette spécification, ni messagerie du jeu, ni liste
+  d'amis, ni identifiant d'ami, ni téléportation, ni coordonnées montrées au joueur. Les
+  coordonnées sont arrivées avec la tâche 1 (partie 15) : `packages/client/src/game/coords.ts`,
+  `WorldRuler.tsx`, `CoordsGo.tsx`.
 
 ## 3. Ce qui arrive, et à quel palier (règle n° 1)
 
 Une seule table de déblocage pilote tout (`packages/data/src/unlocks.ts`). **Proposition, pas
 de lui** : chaque morceau arrive avec ce qui lui donne un sens.
 
-| Morceau                         | Palier                              | Pourquoi ce palier                                |
-| ------------------------------- | ----------------------------------- | ------------------------------------------------- |
-| Le stock et son point rouge     | 4 (les coffres arrivent)            | le premier objet à garder est un coffre           |
-| Les accélérateurs dans le stock | 7 (ils servent dès ce palier)       | ils n'y apparaissent qu'une fois utiles           |
-| Les coordonnées                 | 6 (la carte de l'océan), question 5 | elles servent à se repérer dans l'océan           |
-| Les petits déplacements         | 6 (avec « Remonter »)               | on se déplace dans sa zone dès qu'on voit l'océan |
-| La téléportation de l'étage     | 6 (avec « Remonter »)               | elle naît d'une montée                            |
-| La téléportation près du chef   | 9 (les alliances)                   | elle naît de l'entrée dans une alliance           |
-| Le coin « amis »                | 6, et seulement pour qui a un ami   | l'ami se retrouve sur la carte de l'océan         |
-| Les messages du jeu             | dès le premier message reçu         | un écran vide n'est jamais montré                 |
+| Morceau                         | Palier                            | Pourquoi ce palier                                |
+| ------------------------------- | --------------------------------- | ------------------------------------------------- |
+| Le stock et son point rouge     | 4 (les coffres arrivent)          | le premier objet à garder est un coffre           |
+| Les accélérateurs dans le stock | 7 (ils servent dès ce palier)     | ils n'y apparaissent qu'une fois utiles           |
+| Les coordonnées                 | 6 (la carte de l'océan), choisi   | elles servent à se repérer dans l'océan           |
+| Les petits déplacements         | 6 (avec « Remonter »)             | on se déplace dans sa zone dès qu'on voit l'océan |
+| La téléportation de l'étage     | 6 (avec « Remonter »)             | elle naît d'une montée                            |
+| La téléportation près du chef   | 9 (les alliances)                 | elle naît de l'entrée dans une alliance           |
+| Le coin « amis »                | 6, et seulement pour qui a un ami | l'ami se retrouve sur la carte de l'océan         |
+| Les messages du jeu             | dès le premier message reçu       | un écran vide n'est jamais montré                 |
 
 Avant son palier, un morceau n'existe pas à l'écran et ses ordres sont refusés, avec la même
 table côté moteur, serveur et écran (`B-23`, `F-03`).
@@ -313,7 +326,9 @@ spécification garde le groupement comme un point à attribuer (partie 15).
 Les rappels et « prévenu » demandent une messagerie du jeu : une liste de messages personnels,
 que le joueur lit dans le jeu. Elle n'existe pas (ADR 0029), et la fin de saison en a besoin
 aussi (le message de la saison suivante, ADR 0029). **Proposition, pas de lui** : une seule
-messagerie, construite par la tâche qui en a besoin la première, R-139 ou R-141, et partagée.
+messagerie, partagée. Le 03/12/2026, la session de R-139 a répondu que son étape A ne construit
+ni la messagerie, ni le nom et le code, ni l'inscription avec un ami : la messagerie se
+construit dans R-141 (tâche 5).
 Elle tient en peu de choses : une table de messages par joueur (type de message, paramètres,
 lien, lu ou non), écrite par le serveur seulement, lue par son destinataire seulement
 (`B-09`), bornée à 50 messages par joueur et vidée avec la saison (`B-13`, `C-09`). Les textes
@@ -372,9 +387,9 @@ paramètres, jamais du texte libre.
 ### 10.1 L'identifiant
 
 Donner « l'ID » d'un ami (ADR 0027) demande que chaque joueur ait un identifiant à donner :
-le nom choisi suivi d'un code, par exemple _Thierry#4821_ (ADR 0028). Ce nom et ce code
-sont conçus par R-139. Cette tâche s'en sert ; elle ne les construit pas, sauf accord des deux
-tâches (partie 12).
+le nom choisi suivi d'un code, par exemple _Thierry#4821_ (ADR 0028). La spécification
+de R-139 les conçoit, mais son étape A ne les construit pas (partie 12) : tant qu'aucune
+autre tâche ne les prend, la tâche 6 les construit.
 
 ### 10.2 L'arrivée avec un ami
 
@@ -386,7 +401,8 @@ tâches (partie 12).
   du monde de l'ami dont la case, dans la zone de l'ami, est à plus de 25 cases et à moins de
   60 cases de lui (chiffres de `data`). Pas trop près, comme il le veut, mais assez près pour
   le trouver sur la carte.
-- **Si le monde de l'ami est plein** : question 2 (partie 13).
+- **Si le monde de l'ami est plein** : **lecture, à confirmer** de sa réponse à la question 2
+  (partie 13), le monde peut monter jusqu'à 510 joueurs pour accueillir l'ami.
 - **Proposition, pas de lui** : un joueur ne donne qu'un ami à l'inscription, et un même joueur
   ne peut être donné comme ami que par 4 joueurs au plus (chiffre de `data`), pour qu'un
   groupe ne se rassemble pas en entier dans un monde (« ça peut être trop fort », ADR 0029).
@@ -403,9 +419,11 @@ tâches (partie 12).
   et _Montrer sur la carte_. Sur la carte, un ami porte une petite marque à lui.
 - **« nous ne sommes plus amis »** (ADR 0037) : un bouton _Ne plus être amis_. C'est la
   perte d'un acquis : confirmation en deux temps qui dit ce qui sera perdu, la téléportation
-  de l'étage près de lui (`F-13`, l'ordre entre dans la liste de `data`). **Proposition, pas
-  de lui** : il suffit que l'un des deux le dise ; le lien disparaît pour les deux, sans
-  message à l'autre.
+  de l'étage près de lui (`F-13`, l'ordre entre dans la liste de `data`). Il suffit que
+  l'un des deux le dise (réponse à la question 4) ; le lien disparaît pour les deux, et
+  l'autre est prévenu (réponse à la question 4). **Proposition, pas de lui** : il l'est par un
+  message du jeu.
+- **Défendre un ami** : voir la partie 1.8 et la question 7.
 - Aucun autre moyen de devenir amis en cours de saison : ce n'est pas décidé.
 
 ## 11. Ce qui change dans la partie sauvegardée
@@ -438,9 +456,9 @@ tâches (partie 12).
 
 ## 12. Avec les autres tâches
 
-- **R-139 (la fin de saison)** : le nom et le code (ADR 0028), l'entrée dans la saison
-  suivante, et la messagerie si elle la construit la première (7.1). Cette tâche attend le
-  nom et le code pour l'ami (10.1).
+- **R-139 (la fin de saison)** : le nom et le code (ADR 0028) et l'entrée dans la saison
+  suivante. La messagerie se construit ici (7.1). Le nom et le code ne sont pas dans l'étape A
+  de R-139 : tant qu'aucune tâche ne les prend, la tâche 6 les construit (10.1).
 - **R-139 et les amis : un recouvrement.** La spécification de R-139
   (`2026-11-30-fin-de-saison-design.md`) garde une partie 9.3, _Jouer entre amis_, et une
   tâche 12 du même nom : le même monde par le lien, une position propre gardée dans la partie,
@@ -472,22 +490,45 @@ ce qui est décidé.
    peut officiellement se déplacer, avant le tp n'est pas valide. Pareil quand un chef
    d'alliance change de zone ». Si les 3 jours ont déjà commencé et que le chef remonte,
    le temps qui reste s'arrête-t-il jusqu'à ce que le joueur le rejoigne ?
+   **Réponse du 03/12/2026** : il a choisi « Le temps s'arrête ». La réponse, écrite par nous,
+   disait : le compte des 3 jours s'arrête et reprend le jour où le joueur peut à nouveau
+   rejoindre son chef. C'est la décision.
 2. **Le monde de l'ami est plein.** Vous avez dit « Obligatoirement dans le même monde ». S'il
    n'y a plus de place dans ce monde, que fait-on : le joueur entre dans un autre monde sans
    son ami, ou il attend qu'une place se libère ?
+   **Réponse du 03/12/2026**, écrite par lui : « on peut déroger et passer à 501 jusqu'a 510 ».
+   **Lecture, à confirmer** : un monde plein (500 places, ADR 0022) accepte jusqu'à 510
+   joueurs, seulement pour un joueur qui arrive avec un ami de ce monde. Au-delà de 510, la
+   question reste ouverte. L'ADR 0022 et le contrôle de la règle `B-14` envoient aujourd'hui le
+   501ᵉ joueur dans un deuxième monde : la tâche 6 demandera un nouvel ADR.
 3. **Les endroits plus riches.** Vous avez dit que le déplacement « permet d'accéder à des
    zones plus riches ». Nous proposons des _eaux riches_ : dans chaque zone, quelques grands
    secteurs où les gisements sont plus chargés, montrés sur la carte, qui changent de place
    chaque semaine. Cela vous va-t-il ?
+   **Réponse du 03/12/2026** : il a choisi « Oui, comme proposé » (gisements +50 %, quelques
+   secteurs par zone, montrés sur la carte, qui bougent chaque semaine).
 4. **Ne plus être amis.** Suffit-il que l'un des deux le dise ?
+   **Réponse du 03/12/2026** : il a choisi « Oui, un seul suffit ». La réponse, écrite par
+   nous, disait aussi : avec une confirmation ; l'autre joueur est prévenu. Cela remplace le
+   « sans message à l'autre » de la partie 10.3.
 5. **Les coordonnées, dès quelle carte ?** Vous avez dit : « Dès le jour ou elle ouvre il doit
    y avoir les coordonnées sur la carte ». Le joueur voit d'abord une petite carte autour de
    sa cellule, la goutte, puis, à partir du jour 3, la carte de tout l'océan. Nous proposons
    les coordonnées sur la carte de l'océan seulement, puisque la goutte n'a pas de place dans
    l'océan. Cela vous va-t-il ?
+   **Réponse du 03/12/2026** : il a choisi « Océan seulement (Recommandé) » (partie 1.6).
 6. **Les chiffres proposés**, à valider ensemble : traverser sa zone coûte environ six heures
    de production et dure environ six heures ; deux amis arrivent entre 25 et 60 cases l'un de
    l'autre ; un joueur peut être donné comme ami par 4 joueurs au plus.
+   **Réponse du 03/12/2026** : il a choisi « Oui, pour commencer » : on part de ces chiffres
+   et on les ajuste après les premières mesures.
+7. **Défendre un ami, et le savoir.** Vous avez dit : « l'allié ami ne peut être connu que par
+   un haut niveau de renseignement (genre 3 ou 4 du bat d'espionnage) ». Niveau 3 ou niveau 4
+   des Récepteurs ? Et « défendre », est-ce envoyer des renforts, comme à un membre de son
+   alliance ?
+   **Réponses du 03/12/2026** : il a choisi « Niveau 3 » et « Oui, des renforts ». Décision : on
+   envoie des renforts à un ami avec les mêmes règles qu'à un membre de son alliance ; un
+   espionnage fait avec des Récepteurs de niveau 3 ou plus montre l'ami du joueur espionné.
 
 Les autres propositions (le stock à la place du bouton « Coffres à ouvrir », les coordonnées en _E_ et
 _N_, la messagerie partagée, la fiche de la montée qui propose aussitôt de s'installer près
@@ -512,7 +553,8 @@ gardien, la fusion, la CI au vert, une vérification sur la partie de test en li
 captures téléphone et ordinateur. Une tâche qui change la partie sauvegardée tient `B-20` et
 `C-16`.
 
-1. **Les coordonnées sur la carte** (8) — `interface-senior`. Fichiers :
+1. **Les coordonnées sur la carte** (8) — `interface-senior`. **Faite le 03/12/2026**
+   (branche `r-141-coordonnees`). Fichiers :
    `packages/client/src/ui/WorldView.tsx` et `RivalsView.tsx` (sans grossir : ils sont en
    dette), deux composants à part (les graduations, _Aller à…_), `src/game/` (la forme
    _12 E · 40 N_, testée), `packages/data/src/i18n/fr` et `en`. Terminé quand : la case de la
@@ -540,13 +582,17 @@ captures téléphone et ordinateur. Une tâche qui change la partie sauvegardée
    du moteur (une par étage, 3 jours, attente du chef, refus si attaqué, choix entre deux
    liens, hasard semé : même graine, même case) ; captures.
 5. **La messagerie et les rappels** (7) — `backend-senior`, puis `interface-senior`. Partagée
-   avec R-139 (7.1). Terminé quand : test serveur (un message à la réception, un le lendemain,
+   avec R-139 (7.1), construite ici. Terminé quand : test serveur (un message à la réception, un le lendemain,
    un le surlendemain, jamais deux fois, jamais après usage) ; « prévenu » ; le lien ouvre le
    stock ; purge et suppression du compte testées ; captures.
 6. **L'ami et le coin « amis »** (10) — `backend-senior`, puis `interface-senior`. Attend le
-   nom et le code (R-139) et les réponses aux questions 2 et 4. Terminé quand : test SQL (même
+   nom et le code (R-139) et la réponse à la question 7. Terminé quand : test SQL (même
    monde, distance, 4 au plus, lien effacé avec la saison et le compte) ; confirmation en deux
    temps ; captures.
+
+Les mesures de l'écran (partie 14), dont les usages du champ « Aller à », demandent de compter
+un geste fait à l'écran, sans donnée personnelle. La tâche 1 ne le fait pas. La tâche 2 construit
+ce compte, pour le stock, et y branche « Aller à ».
 
 Le groupement de l'alliance (6.4) reste à attribuer : il n'est dans aucune de ces tâches.
 

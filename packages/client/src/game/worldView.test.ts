@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  centerCamera,
   labelSpot,
   NAME_SPAN,
   panCamera,
   project,
+  rulerTicks,
   SPAN,
   TOUCH_SPAN,
   zoomCamera,
@@ -71,5 +73,46 @@ describe("le cadrage de la grande carte", () => {
     expect(labelSpot(east, 98)).toEqual(project(east, 98, 0));
     const centre: WorldCamera = { x: 0, y: 0, span: 264 };
     expect(labelSpot(centre, 50)).toEqual(project(centre, 0, -50));
+  });
+});
+
+describe("se repérer sur la grande carte", () => {
+  it("« Aller à » centre la vue sur la case, sans sortir de l'océan", () => {
+    const camera: WorldCamera = { x: 0, y: 0, span: 30 };
+    expect(centerCamera(camera, { x: 12, y: -40 })).toEqual({ x: 12, y: -40, span: 30 });
+    const edge = centerCamera(camera, { x: 140, y: 0 });
+    expect(edge.x).toBeLessThan(140);
+    expect(edge.span).toBe(30);
+  });
+
+  it("les graduations tombent sur des multiples du pas, dans la vue seulement", () => {
+    const camera: WorldCamera = { x: 0, y: 0, span: 100 };
+    const ticks = rulerTicks(camera, 1);
+    expect(ticks.step).toBe(20);
+    expect(ticks.columns.map((tick) => tick.value)).toEqual([-40, -20, 0, 20, 40]);
+    expect(ticks.rows.map((tick) => tick.value)).toEqual([-40, -20, 0, 20, 40]);
+    for (const tick of [...ticks.columns, ...ticks.rows]) {
+      expect(tick.at).toBeGreaterThan(0.05);
+      expect(tick.at).toBeLessThan(0.95);
+    }
+    expect(ticks.columns.find((tick) => tick.value === 0)?.at).toBeCloseTo(0.5);
+  });
+
+  it("de près, les graduations se resserrent ; de loin, elles s'écartent", () => {
+    expect(rulerTicks({ x: 0, y: 0, span: SPAN.min }, 1).step).toBe(5);
+    expect(rulerTicks({ x: 0, y: 0, span: SPAN.start }, 1).step).toBe(10);
+    expect(rulerTicks({ x: 0, y: 0, span: SPAN.max }, 1).step).toBe(50);
+  });
+
+  it("une carte sans hauteur ou très écrasée ne fige pas l'écran : peu de graduations", () => {
+    for (const aspect of [0, 1 / 1000, 1000, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const ticks = rulerTicks({ x: 0, y: 0, span: 100 }, aspect);
+      expect(ticks.columns.length + ticks.rows.length).toBeLessThan(60);
+    }
+  });
+
+  it("sur un écran en hauteur, il y a plus de graduations en hauteur qu'en largeur", () => {
+    const ticks = rulerTicks({ x: 0, y: 0, span: 100 }, 2);
+    expect(ticks.rows.length).toBeGreaterThan(ticks.columns.length);
   });
 });

@@ -48,8 +48,8 @@
       "packages/client/src/cell/draw.ts": 290,
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/game/community.ts": 16,
-      "packages/client/src/ui/RivalsView.tsx": 247,
-      "packages/client/src/ui/WorldView.tsx": 361,
+      "packages/client/src/ui/RivalsView.tsx": 246,
+      "packages/client/src/ui/WorldView.tsx": 360,
       "packages/core/src/apply.ts": 308,
       "packages/core/src/player.ts": 657,
       "packages/core/src/rivals.ts": 191,
@@ -77,7 +77,7 @@
       "packages/client/src/ui/BattleSheet.tsx › BattleSheet": 54,
       "packages/client/src/ui/MapView.tsx › MapView": 51,
       "packages/client/src/ui/PreySheet.tsx › PreySheet": 15,
-      "packages/client/src/ui/RivalsView.tsx › RivalSheet": 189,
+      "packages/client/src/ui/RivalsView.tsx › RivalSheet": 188,
       "packages/client/src/ui/RivalsView.tsx › RivalsView": 19,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 89,
       "packages/client/src/ui/TroopPanel.tsx › (sans nom)": 66,
@@ -137,7 +137,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 3284
+      "packages/client/src/theme/app.css": 3269
     }
   },
   "controles_a_construire": [
