@@ -1,6 +1,7 @@
 import { OrderSchema } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
-import { HUMAN_TEN_A_DAY, simulateHuman } from "./human";
+import { simulateHuman } from "./human";
+import { HUMAN_ABSENT, HUMAN_TEN_A_DAY } from "./profiles";
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -64,5 +65,44 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     const lastWeek = report.days.slice(-7);
     const troops = lastWeek.reduce((sum, day) => sum + day.troops, 0) / lastWeek.length;
     expect(troops).toBeGreaterThan(50);
+  });
+});
+
+describe("un joueur qui ne vient plus les trois derniers jours (le profil « absent », R-139)", () => {
+  const DAY_MS = 86_400_000;
+  const START = 1_800_000_000_000;
+  const late: number[] = [];
+  const absent = simulateHuman({
+    ...HUMAN_ABSENT,
+    seed: 7,
+    worldSeed: 27,
+    slot: 4,
+    observe: {
+      order(_order, _result, before) {
+        if (before.now >= START + 24 * DAY_MS) late.push(before.now);
+      },
+    },
+  });
+  const assiduous = simulateHuman({ ...HUMAN_TEN_A_DAY, seed: 7, worldSeed: 27, slot: 4 });
+
+  it("il ne se connecte plus après le jour 24, et la saison va quand même jusqu'au jour 27", () => {
+    expect(HUMAN_ABSENT.lastDay).toBe(24);
+    expect(late).toEqual([]);
+    expect(absent.days).toHaveLength(27);
+  });
+
+  it("jusqu'au jour 24, il a joué exactement comme le joueur assidu", () => {
+    expect(absent.days.slice(0, 24)).toEqual(assiduous.days.slice(0, 24));
+  });
+
+  it("sa partie figée à la fermeture garde la puissance et le rang de la fin du jour 27", () => {
+    const last = absent.days[26];
+    expect(last?.day).toBe(27);
+    expect(absent.closing).toEqual({ power: last?.power, rank: last?.rank });
+    const day24 = absent.days[23];
+    expect(absent.closing.power).toBeLessThan(day24?.power ?? 0);
+    expect(absent.closing.power).toBeLessThan(assiduous.closing.power);
+    const assiduousLast = assiduous.days[26];
+    expect(assiduous.closing).toEqual({ power: assiduousLast?.power, rank: assiduousLast?.rank });
   });
 });

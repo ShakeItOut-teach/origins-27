@@ -9,7 +9,6 @@ import {
   foePower,
   isAlly,
   partyOf,
-  depthAt,
   nearRivals,
   isNewcomer,
   protectedUntil,
@@ -32,7 +31,8 @@ import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { formatAmount, formatAway, formatDepth, formatDuration, translate } from "../game/text";
+import { placeLine } from "../game/coords";
+import { formatAmount, formatAway, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { bannerTag } from "./AllianceSheet";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
@@ -352,8 +352,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
 
         {state.tier >= BALANCE.ocean.tier && (
           <p className="sheet-role" data-testid="rival-zone">
-            {t(`zone.${String(rival.zone)}.name` as TextKey)} ·{" "}
-            {t("label.depth").replace("{n}", formatDepth(depthAt(rival.x, rival.y), lang))}
+            {placeLine(lang, rival, rival.zone)}
           </p>
         )}
 
