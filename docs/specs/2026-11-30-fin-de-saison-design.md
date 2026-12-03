@@ -2,7 +2,11 @@
 
 Date : 2026-11-30 · État : **proposition ; le propriétaire a répondu aux 16 questions
 le 01/12/2026 (ADR 0026 à 0037), puis aux points restants le 02/12/2026 (ADR 0042 à 0045) et le 03/12/2026 (ADR 0051 et 0052), qui l'emportent sur ce document là où ils diffèrent.** Tâche R-139 du plan
-`docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est construit. Ce qui est entre guillemets
+`docs/plans/2026-11-29-mise-aux-regles.md`. Mise à jour du 03/12/2026 : la tâche est découpée
+en six étapes (partie 14) ; les parties 3 à 7 et 14 sont réécrites pour l'étape A, « la saison
+se ferme », avec les décisions des ADR 0023 à 0052 ; les parties 8 à 11 décrivent les étapes
+suivantes et n'ont pas été remises à jour (là où elles diffèrent d'un ADR, l'ADR l'emporte).
+Deux questions de l'étape A attendent le propriétaire (partie 12 bis). Ce qui est entre guillemets
 et attribué au propriétaire est copié de l'ADR cité ; tout le reste est une proposition ou une
 lecture, et c'est dit à chaque fois. Les questions à lui poser sont regroupées en partie 12.
 Un texte du jeu qui existe est cité avec sa clé (`museum.aquatic`) ; un texte d'écran entre
@@ -111,159 +115,210 @@ Ce que le jeu promet déjà au joueur, et que cette conception doit tenir :
 - **Rien** : ni podium, ni médaille, ni apparence gagnée, ni récapitulatif, ni lien vers la
   saison suivante.
 
-## 3. Le calendrier proposé
+## 3. Le calendrier
 
-Proposition. `F` est l'instant de la fermeture : `début + SEASON_DAYS × 24 h`.
+Mise à jour du 03/12/2026 (étape A, partie 14) : le calendrier proposé ici le 30/11/2026 est
+remplacé par les décisions du propriétaire.
 
-| Quand                    | Ce qui se passe                                                                                                                                                  |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Jour 27                  | Le compte à rebours dit l'heure exacte de la fermeture. La Gazette l'annonce.                                                                                    |
-| `F`                      | Tout s'arrête. Le serveur fige chaque partie à `F` et compte les classements.                                                                                    |
-| `F` à `F` + 7 jours      | La semaine d'ouverture : on voit sa cellule figée, sa planche, le podium, et on parle avec son alliance. Le lien d'inscription à la saison suivante est proposé. |
-| `F` + 7 jours            | La discussion se ferme. Le jeu de la saison finie ne montre plus que le récapitulatif en boucle.                                                                 |
-| Saison suivante (`F`) \* | Elle s'ouvre dès la fermeture : un nouveau monde, une nouvelle graine, on y entre par le lien.                                                                   |
+- **Le rythme** (ADR 0026, réponse 3) : « 1er jour du mois = début saison. Puis 27 jours pleins
+  plus tard elle se termine. Saison suivante le 1er du mois prochain. »
+- **L'heure** (ADR 0027, « L'heure d'ouverture ») : « 8h » ; c'est l'heure de Paris (ADR 0028,
+  « L'heure » : « oui »). Une saison ouvre le 1er à 8 h et ferme le 28 à 8 h, heure de Paris.
+- **La semaine d'après** (ADR 0027) : elle reste entière, « meme après le début d'une
+  nouvelle ».
+- **Aucune vraie saison n'est en cours** (ADR 0026, réponse 1) : « on commencera le server quand
+  on sera prêt ». La première vraie saison ouvrira « Dans l'idée debut janvier » (message du
+  propriétaire du 03/12/2026 ; lecture, à confirmer : le 1er janvier 2027 à 8 h).
 
-\* Proposition sur la question 3 : la saison suivante commence à l'instant `F`, sans attente.
-Une nouvelle saison tous les 27 jours, soit à peu près tous les mois. Pour la saison en cours :
-fermeture et ouverture de la saison 2 le 20/12/2026, à l'heure où la saison 1 a commencé.
-Pourquoi : un nouveau venu n'a jamais une page « revenez dans dix jours » (la première session
-est sacrée), et un joueur qui veut continuer n'attend pas. L'autre choix, une date fixe chaque
-mois, laisse trois ou quatre jours sans jeu entre deux saisons.
+`F` est l'instant de la fermeture.
+
+| Quand                       | Ce qui se passe                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Le 1er, 8 h                 | La saison ouvre (étape B : comment la ligne de la saison est écrite).                                  |
+| Jour 27                     | Le compte à rebours dit l'heure exacte de la fermeture (proposition).                                  |
+| `F`, le 28 à 8 h            | Tout s'arrête. Chaque partie est figée à `F`, le classement est compté, le podium s'affiche.           |
+| `F` à `F` + 7 jours         | La semaine : on voit sa cellule figée, sa planche, ses rangs et le podium, on parle avec son alliance. |
+| `F` + 7 jours               | La discussion se ferme ; ne reste que le récapitulatif en boucle (étapes B et C).                      |
+| Le 1er du mois suivant, 8 h | La saison suivante ouvre (étape B).                                                                    |
+
+**Le changement d'heure** (proposition, question A1 de la partie 12 bis). Le moteur compte la
+saison en jours de 24 h (`seasonDay`) : `F = début + 27 × 24 h`. Une saison qui traverse le
+passage à l'heure d'été ferme donc à 9 h, et une saison qui traverse le passage à l'heure
+d'hiver, à 7 h. Cela arrive quand le dernier dimanche du mois tombe au plus tard le 28 : la
+première fois, la saison de mars 2027 (heure d'été le dimanche 28 mars 2027 à 2 h), qui
+fermerait le 28 mars à 9 h. Octobre 2027 n'est pas touché (dernier dimanche le 31). Garder les
+jours de 24 h évite qu'un jour du jeu dure 23 h ou 25 h ; l'écran dit toujours l'heure exacte.
 
 ## 4. La fermeture
 
 ### 4.1 L'heure
 
-Proposition : `F = saisons.debut + SEASON_DAYS × 24 h`, le même instant pour tous les mondes de
-la saison. C'est déjà l'instant où le moteur cesse de programmer (`inSeason`). Pour la saison 1,
-c'est le 20/12/2026 à l'heure de `debut` dans la base en ligne. Cette heure n'est pas encore
-connue et peut tomber la nuit : la première tâche la lit et l'écrit dans le plan, et la
-question 1 demande au propriétaire s'il la garde. L'écran ne dit jamais « minuit » : il dit
-l'heure.
+`F = saisons.debut + SEASON_DAYS × 24 h`, le même instant pour tous les mondes de la saison
+(proposition, construite à l'étape A). Le moteur le calcule (`seasonEndsAt`, à côté de
+`seasonOver`) ; le serveur, le client et les robots lisent la même fonction. La saison en cours
+n'est pas une vraie saison (partie 3) : elle a commencé le 23/11/2026 à l'heure où la première
+migration a tourné, et ferme 27 jours plus tard, le 20/12/2026, à la même heure. La tâche 1 lit
+cette heure dans la partie de test en ligne et l'écrit dans le plan. L'écran ne dit jamais
+« minuit » : il dit l'heure.
 
 ### 4.2 Ce qui s'arrête
 
-Proposition. Rien de cette partie n'existe aujourd'hui (partie 2) ; c'est ce que la tâche 1
-construirait.
+Proposition, construite à l'étape A (tâche 1).
 
-- **Le moteur** : une partie n'avancerait jamais au-delà de `F`. Le serveur appellerait
-  `advance` avec `min(horloge, F)` ; une fonction nouvelle du moteur dirait `F` pour un état
-  (`seasonEndsAt`), à côté de `seasonOver`. La production, les chantiers, les naissances, les expéditions, les chasses, la
-  recherche et la sortie des eaux s'arrêtent à `F`, là où elles en sont. Ce qui n'est pas fini
-  ne l'est pas : une sortie des eaux qui arrive après `F` ne compte pas.
+- **Le moteur** : une partie n'avance jamais au-delà de `F`. `advance` s'arrête à `F` quelle que
+  soit l'heure demandée, pour le serveur, l'écran et les robots. La production, les chantiers,
+  les naissances, les expéditions, les chasses, la recherche et la sortie des eaux s'arrêtent à
+  `F`, là où elles en sont. Ce qui n'est pas fini ne l'est pas : une sortie des eaux qui arrive
+  après `F` ne compte pas. Une partie avancée à `F`, puis à `F` + 1 an, est identique.
 - **Les ordres** : refusés à partir de `F`, avec le code existant `closed` (règle `B-15`, liste
-  fermée). Aucun code nouveau.
+  fermée). Aucun code nouveau. Un ordre déjà traité avant `F` et renvoyé ensuite rend sa
+  première réponse (`B-05`).
+- **Un nouveau venu après `F`** : le serveur ne crée pas de partie dans une saison fermée ; il
+  répond `closed`. Entrer dans la saison suivante est l'étape B.
 - **Les combats entre humains** : une attaque dont le combat tombe à `F` ou avant est réglée
-  comme aujourd'hui. Une attaque ou des renforts encore en route après `F` sont annulés sans
-  combat ; les cellules rentrent sans perte (comme un rappel, état `annulee`). Personne ne perd
-  de troupes à cause de la fermeture.
+  comme aujourd'hui. Une attaque ou des renforts encore en route à `F` ne combattent jamais :
+  les troupes restent « en sortie » dans la partie figée, et la puissance les compte
+  (`ranking.troops.text` : « Toutes vos cellules filles, à la maison comme en sortie. »).
+  Personne ne perd de troupes à cause de la fermeture. Leur ligne reste dans la file des
+  attaques sans être jouée ; elle part avec les combats, 30 jours après la fin (ADR 0018, D3).
 - **Les votes et les guerres** passent par des ordres : refusés aussi.
+- **La discussion d'alliance** ne change pas à l'étape A : elle reste ouverte comme aujourd'hui.
+  La fermer à `F` + 7 jours est l'étape C.
 - **Les vitrines** : la dernière écriture est celle de la partie figée à `F`.
 
-Le coût reste borné (`B-22`) : figer à `F` est un rattrapage comme un autre, déjà mesuré par
-`packages/core/src/budget.test.ts` (« un an après la fin de la saison »).
+Le coût reste borné (`B-22`) : s'arrêter à `F` rend le rattrapage plus court, jamais plus long
+(`packages/core/src/budget.test.ts`, « un an après la fin de la saison »).
 
 ### 4.3 Figer toutes les parties, même celles qui dorment
 
 Un joueur qui n'est pas revenu depuis trois jours doit être classé avec ce qu'il aurait eu à
 `F`, pas avec sa dernière visite : « un joueur qui dort ne doit pas tout perdre » (principe du
-rôle `equilibrage`, `.claude/agents/equilibrage.md`). Proposition :
+rôle `equilibrage`, `.claude/agents/equilibrage.md`). Proposition, construite à l'étape A
+(tâche 3) :
 
-1. Une table nouvelle `fins_de_saison` : une ligne par joueur et par saison — saison, monde,
-   place, bannière, la partie figée à `F` (l'état sérialisé), ses six scores, sa lignée, son
-   compte de gènes par famille, ses mutations dans l'ordre, sa sortie des eaux (`endsAt`,
-   place), son rang dans son monde et dans la saison. L'état sérialisé y garde son numéro de
-   version : tant que la ligne est gardée, les versions suivantes de `deserializeState` doivent
-   le relire (`B-20`), et un exemple figé d'une ligne de `fins_de_saison` est gardé dans les
-   tests.
-2. **La clôture se fait par lots**, dans la fonction du serveur (le moteur est en TypeScript) :
-   chaque requête reçue après `F` prend d'abord un lot de parties pas encore figées
-   (`for update skip locked`, règle `B-28` : une partie illisible est mise de côté après
-   quelques essais et ne bloque pas les autres), les avance à `F`, écrit leur ligne et leur
-   vitrine. Les parties d'un lot sont verrouillées par identifiant croissant (`B-29`). Une
-   panne du lot ne fait jamais échouer la requête du joueur : elle est écrite au journal du
-   serveur et la requête continue, comme les combats dus aujourd'hui (`settleFirst`,
-   `packages/server/src/service.ts`). La taille du lot est une donnée (`data`). Comme beaucoup de joueurs reviennent à la
-   fermeture, cela suffit presque toujours ; un appel planifié chaque minute après `F` est le
-   filet de sécurité (`pg_cron`, prévu aussi par R-12 ; l'appel HTTP depuis la base demande
-   l'extension `pg_net` : une dépendance nouvelle, donc un ADR, règle `C-07`).
-3. Quand toutes les parties d'un monde sont figées, ce monde calcule ses rangs, puis ses trois
-   premiers de chaque podium. Quand tous les mondes ont fini, la saison fusionne les podiums des
-   mondes (au plus trois lignes par monde et par podium) : le coût d'une lecture du podium ne
-   dépend pas du nombre de joueurs (`B-14`).
-4. Tant que ce n'est pas fini, l'écran de fermeture montre déjà les résultats du joueur et dit
+1. **Une table `fins_de_saison`** : une ligne par joueur et par saison — saison, joueur, monde,
+   place, la partie figée à `F` (l'état sérialisé, avec son numéro de version), le résultat de
+   la saison calculé par le moteur (scores des six classements, sortie des eaux et son jour,
+   lignée, familles de gènes, mutations dans l'ordre, zone, niveau du Noyau, troupes tuées,
+   bannière, nom de l'espèce), la clé de classement calculée par le moteur, le rang dans son
+   monde et dans la saison. Tant que la ligne est gardée, les versions suivantes de
+   `deserializeState` relisent son état (`B-20`) ; un exemple figé d'une ligne est gardé dans
+   les tests.
+2. **Une table `clotures`** : une ligne par saison, qui dit si la file est prête, si le podium
+   est compté, et les mesures de la clôture (partie 13).
+3. **La clôture se fait par lots**, dans la fonction du serveur (le moteur est en TypeScript).
+   Chaque requête reçue après `F` (état, ordre, podium) prend d'abord un lot :
+   - la première fois, la file de la saison est remplie (une ligne par place prise dans la
+     saison), une seule fois par saison ;
+   - le lot vient du monde du joueur s'il y reste des parties à figer, sinon du premier monde
+     qui en a ; ses lignes sont prises sans attendre celles qu'un autre traite
+     (`for update skip locked`, `B-28`), dans l'ordre croissant des joueurs (`B-29`), et
+     réservées une minute ;
+   - le serveur avance chaque partie à `F` avec la foule de ce monde, calcule son résultat, sa
+     vitrine et sa planche, puis écrit tout le lot en un seul appel : la partie (avec son
+     numéro de version, `B-06`), sa ligne de `fins_de_saison`, sa vitrine et sa planche. Une
+     partie dont la version a bougé entre-temps est reprise au lot suivant ;
+   - une ligne qui échoue plusieurs fois est mise de côté (`B-28`) : elle ne bloque pas les
+     autres, et ne compte pas dans le podium ; la mesure la montre ;
+   - la taille du lot, le nombre d'essais et la durée de réservation sont des données
+     (`data`).
+     Une panne du lot ne fait jamais échouer la requête du joueur : elle est écrite au journal du
+     serveur et la requête continue, comme les combats dus aujourd'hui (`settleFirst`,
+     `packages/server/src/service.ts`). Le nombre d'appels à la base reste fixe et petit
+     (`B-12`) : prendre le lot, l'écrire, et au plus deux étapes de comptage.
+4. **Sans appel planifié à l'étape A** (proposition) : c'est l'écran de fermeture qui fait
+   avancer la clôture. Tant que le podium se compte, il le redemande à intervalle régulier, et
+   chaque demande fige un lot. Un joueur qui ouvre le jeu suffit donc à tout figer. Le filet
+   planifié (`pg_cron` et `pg_net`, une dépendance nouvelle avec son ADR, règle `C-07`) vient
+   avec R-12.
+5. **Le comptage** : quand toutes les parties d'un monde sont figées, le serveur lit les lignes
+   de ce monde (au plus la taille d'un monde, `B-12`), et le moteur calcule les rangs dans le
+   monde et le podium du monde (au plus trois lignes par podium). Quand tous les mondes ont
+   fini, le moteur fusionne les podiums des mondes en celui de la saison, et la base écrit le
+   rang de chaque joueur dans la saison en triant par la clé calculée par le moteur. La base
+   ne porte aucune règle (`B-03`) : elle trie par une clé qu'elle ne sait pas fabriquer. Le
+   coût d'une lecture du podium ne dépend pas du nombre de joueurs (`B-14`).
+6. Tant que ce n'est pas fini, l'écran de fermeture montre déjà les résultats du joueur et dit
    « Le podium se compte » ; il n'invente aucun chiffre provisoire.
+7. **L'effacement** (accord écrit du propriétaire, ADR 0027, question 16 : « oui ») : les
+   lignes de `fins_de_saison` d'une saison sont effacées 30 jours après sa fin, par lots, à la
+   suite des lots de clôture. La durée est une donnée (`data`). La partie du joueur dans
+   `etats_joueur` n'est pas touchée à l'étape A (elle n'est remplacée qu'à l'entrée dans la
+   saison suivante, étape B), ni sa planche, ni le podium.
 
 ### 4.4 Ce qui reste permis pendant la semaine
 
-Lecture des réponses de l'ADR 0024, décision 3, et proposition pour le reste :
+Décision (ADR 0024, décision 3) : « Oui il peut encore l'ouvrir pendant une semaine et parler
+avec son alliance ». Proposition pour l'écran, construite à l'étape A (tâche 6) :
 
 - **Voir sa cellule** : la partie figée, dessinée comme en jeu, avec ses niveaux, sans aucun
   bouton d'action. Les ordres n'existent plus à l'écran : la fermeture n'est pas un palier,
   c'est `seasonOver` (moteur) qui la dit ; `src/game/unlock.ts` en tient compte (`F-03`).
-- **Voir sa planche** (Muséum), ses rangs, sa ligue finale, et la grande crise traversée s'il
-  l'a traversée (`museum.survivor` : « Survivant : {name} ») — ce que l'ancien jeu donnait à
-  chacun dans sa fenêtre de fin, même au 400e.
-- **Voir le podium** (partie 6).
-- **Voir l'océan de son monde, figé à `F`** : c'est la carte où passera le récapitulatif.
-- **Parler avec son alliance** : la discussion de sa bannière, dans son monde de la saison
-  finie, reste ouverte jusqu'à `F + 7 jours`, avec **la même limite par minute, la même limite
-  de débit et les mêmes signalements** qu'en saison (ADR 0024, « Ce qu'on risque »). Le chemin
-  `discussion` reçoit la saison visée ; le serveur n'accepte qu'une saison où le joueur a une
-  ligne dans `fins_de_saison`, et refuse d'écrire après `F + 7 jours`. La durée de la semaine
-  est une donnée (`data`), comme `keepDays` (7) qui efface déjà les vieux messages.
-- **Entrer dans la saison suivante** par le lien (partie 9). Le faire ne retire rien : la
-  saison finie reste lisible depuis sa ligne de `fins_de_saison`, pas depuis `etats_joueur`.
+- **Voir sa planche** (Muséum), ses rangs dans son monde et dans la saison, sa ligue finale,
+  et la grande crise traversée s'il l'a traversée (`museum.survivor` : « Survivant : {name} »)
+  — ce que l'ancien jeu donnait à chacun dans sa fenêtre de fin, même au 400e.
+- **Voir le podium** (partie 7).
+- **Parler avec son alliance** : la discussion reste ouverte comme en saison (partie 4.2).
+- **Voir l'océan de son monde, figé à `F`**, et **entrer dans la saison suivante** : étape B.
 
 ## 5. Ce qui est figé à la fermeture
 
-Proposition. Tout ce qui suit est écrit une fois, à `F`, et ne change plus :
+Proposition. Écrit une fois, à `F`, et ne change plus :
 
-- **La planche du Muséum** : écrite depuis la partie figée ; une visite après `F` ne la
-  réécrit plus. Elle gagne, en champs ajoutés (lisibles par l'ancien client, règle `C-16`) :
-  la médaille éventuelle, le rang dans la saison, le compte de gènes par famille et les
-  mutations dans l'ordre.
-- **La lignée et ce qui l'explique** : la famille la plus forte et la seconde, avec leur
-  nombre de gènes ; c'est exactement ce que lit `apexLineage`. Si la sortie des eaux n'est pas
-  finie à `F`, la planche dit « restée dans l’eau » (`museum.aquatic`) et montre quand même la
-  lignée que « Vos gènes dessinent » (`apex.lineage`).
-- **Les choix** : les mutations dans l'ordre où elles ont été choisies, chacune avec sa
-  famille ; la zone atteinte ; le niveau du Noyau ; le jour de la sortie des eaux.
-- **Les rangs** : dans son monde (comme la planche le fait déjà) et dans la saison.
+- **La partie** : figée à `F` (partie 4.2), gardée dans `fins_de_saison` jusqu'à 30 jours après
+  la fin (partie 4.3).
+- **La planche du Muséum** : écrite par la clôture depuis la partie figée ; une visite après `F`
+  ne la réécrit plus. Ses champs ne changent pas à l'étape A. La médaille et le rang dans la
+  saison y entrent à l'étape B, avec les médailles (lisibles par l'ancien client, `C-16`).
+- **La lignée et ce qui l'explique** : la famille la plus forte et la seconde, avec leur nombre
+  de gènes ; c'est ce que lit `apexLineage`. Si la sortie des eaux n'est pas finie à `F`, le
+  résultat dit « restée dans l’eau » (`museum.aquatic`) et montre quand même la lignée que
+  « Vos gènes dessinent » (`apex.lineage`).
+- **Les choix** (accordés par le propriétaire, ADR 0026, réponse 2 : « Oui ») : la lignée, les
+  deux familles de gènes les plus fortes avec leur nombre de gènes, les mutations dans l'ordre
+  où elles ont été choisies, la zone atteinte, le niveau du Noyau et le jour de la sortie des
+  eaux.
+- **Les rangs** : dans son monde et dans la saison.
 
 ## 6. Les deux classements, et ce qui classe
 
 ### 6.1 Les deux classements
 
-Proposition sur la question 8, à confirmer : « classement du server + un classement saison »
-se lit ainsi :
+Décision (ADR 0026, réponse 8 : « Oui ») :
 
-1. **Le classement de son monde** (500 places), celui d'aujourd'hui, avec ses six catégories.
-2. **Le classement de toute la saison**, tous mondes confondus, humains seulement.
+1. **Le classement de son monde** (500 places), celui d'aujourd'hui, avec ses six catégories,
+   visible pendant toute la saison.
+2. **Le classement de toute la saison**, tous mondes confondus, humains seulement, montré à la
+   fermeture : c'est le podium (ADR 0024, décision 4 : « le podium est celui de la saison, de
+   tout le server »).
 
-Le second se montre à la fermeture (c'est le podium). Le montrer aussi pendant la saison,
-compté une fois par jour, pourra venir plus tard si le propriétaire le souhaite : ce n'est pas
-dans les tâches de la partie 14. Voir un classement n'est pas communiquer : aucun joueur ne touche
-un autre monde. Tant qu'un seul monde est ouvert (probablement le cas de la saison 1), les deux
-ne diffèrent que par les organismes simulés. Autre lecture possible, que la question lui
-soumet : un classement de la saison, et un classement qui dure de saison en saison.
+Voir un classement n'est pas communiquer : aucun joueur ne touche un autre monde (ADR 0023,
+décision 5). Tant qu'un seul monde est ouvert, les deux ne diffèrent que par les organismes
+simulés.
 
 ### 6.2 Ce qui classe les joueurs
 
-Proposition sur la question 13. Seuls les humains sont classés pour le podium : un organisme
-simulé ne reçoit pas de médaille. Dans l'ordre :
+Décision (ADR 0026, réponse 13 : « Oui ») : d'abord ceux qui sont sortis des eaux avant la
+fermeture, puis la puissance. Seuls les humains sont classés : un organisme simulé ne reçoit
+pas de médaille. Dans l'ordre :
 
 1. **Sortis des eaux avant `F` d'abord.** Le jeu le promet : « Aucune forme aquatique ne
    gagne » (`apex.text`).
-2. **Puis la puissance à `F`** (`power` : cellule et troupes, « C’est ce classement qui fixe
-   votre ligue »), troupes en sortie comprises (`ranking.troops.text` : « Toutes vos cellules
-   filles, à la maison comme en sortie. »).
-3. **À égalité** : le score de cellule (`cell`), puis la place prise le plus tôt dans la
-   saison. Pas de tirage.
+2. **Puis la puissance à `F`** (`power` : cellule et troupes), troupes en sortie comprises.
+3. **À égalité** (proposition) : le score de cellule (`cell`), puis la place prise le plus tôt
+   dans la saison (`places.pris_le`), puis le numéro du monde et celui de la place. Pas de
+   tirage : deux joueurs n'ont jamais le même rang.
+
+Le moteur fabrique de ces quatre critères une clé de classement ; la base ne fait que trier
+par cette clé (partie 4.3).
+
+**Les médailles** (ADR 0027, réponse 5) : les 50 premiers de ce classement reçoivent une
+médaille avec leur rang écrit dessus. L'étape A compte et garde le rang de chacun ; la médaille
+elle-même, son dessin « génétique » et les cellules or, argent et bronze sont l'étape B.
 
 Les cinq autres catégories (cellule, troupes, pillards, défense, duels) ont chacune leur
-premier sur la page du podium, nommé, sans médaille : l'ancien jeu avait cinq façons d'être
-premier, le nouveau en a six, un podium à une colonne les écraserait.
+premier sur la page du podium, nommé, sans médaille (proposition) : l'ancien jeu avait cinq
+façons d'être premier, le nouveau en a six, un podium à une colonne les écraserait.
 
 Mesure de départ (partie 13) : les robots au rythme humain sortent tous des eaux le jour 22 ;
 la règle 1 ne trie donc que les joueurs qui ont lâché la course, et la puissance départage les
@@ -271,32 +326,51 @@ autres, de peu ; deux robots peuvent finir à la même puissance exacte, d'où l
 
 ## 7. Le podium
 
-Une page d'atlas (« Planche », titre en capitales, double filet), lisible au téléphone. Proposition :
+Une page d'atlas (« Planche », titre en capitales, double filet), lisible au téléphone.
+Construite à l'étape A (tâches 5 et 6).
 
-- **Les joueurs** : les trois premiers de la saison (6.2). Pour chacun : le nom de l'espèce,
-  sa médaille, son monde (« Monde 2 »), sa bannière, la figure de sa lignée
-  (`/planches/<lignée>.svg`), et ses choix réalisés.
-- **Les choix réalisés** (question 2) : une ligne qui dit pourquoi, puis le détail. Exemple
-  pour un Dromaéosaure : « Prédation, 5 gènes ; puis Mobilité, 3 gènes → Dromaéosaure. » En
-  dessous, les mutations dans l'ordre où le joueur les a choisies, chacune avec le pictogramme
-  de sa famille ; la zone, le Noyau, le jour de sortie des eaux. Les noms viennent de `data`
+- **Les joueurs** : les trois premiers de la saison (6.2). Pour chacun : le nom de son
+  espèce, son rang, son monde (« Monde 2 »), sa bannière, la figure de sa lignée
+  (`/planches/<lignée>.svg`), et ses choix réalisés (partie 5). Le nom choisi et son code
+  (ADR 0028 : « nom + code ») n'existent pas encore : ils sont construits à l'étape B, et le
+  podium les montrera alors à côté du nom de l'espèce.
+- **Les choix réalisés** : une ligne qui dit pourquoi, puis le détail. Exemple pour un
+  Dromaéosaure : « Prédation, 5 gènes ; puis Mobilité, 3 gènes → Dromaéosaure. » En dessous,
+  les mutations dans l'ordre où le joueur les a choisies, chacune avec le pictogramme de sa
+  famille ; la zone, le Noyau, le jour de sortie des eaux. Les noms viennent de `data`
   (`lineage.<id>.name`, `family.<id>.name`, `mutation.<id>.name`).
-- **Les alliances** : les trois premières bannières de la saison. Une bannière se compte dans
-  son monde (« Abysses, monde 1 ») : deux mondes ne partagent rien. Ce qui les classe :
-  la puissance à `F` de leurs membres humains, additionnée. Les organismes simulés ne comptent
-  pas : ils sont les mêmes dans tous les mondes (même graine) et ne départagent rien. Pour
-  chacune : son nom, son nombre d'humains, son chef élu s'il y en a un, la lignée la plus
-  fréquente chez ses membres.
-- **L'APEX** : les trois premiers humains sortis des eaux. Proposition sur la question 12 :
-  classés **par jour d'arrivée, puis par la puissance à `F`**, et non à la minute. Raison : la
-  sortie des eaux s'ouvre le jour 21 et dure 24 h ; à la minute, le premier serait celui qui
-  lance l'ordre au « minuit » du jeu, et le jeu pousserait à veiller la nuit. Sous le podium,
-  le compte des lignées qui ont pris pied sur la terre ferme cette saison (« 12 Tyrannosaures,
-  7 Ptérosaures… »).
+- **Les alliances** (proposition) : les trois premières bannières de la saison. Une bannière se
+  compte dans son monde (« Abysses, monde 1 ») : deux mondes ne partagent rien. Ce qui les
+  classe : la puissance à `F` de leurs membres humains, additionnée ; à égalité, le plus de
+  membres, puis le numéro du monde, puis l'ordre des bannières. Les organismes simulés ne
+  comptent pas. Pour chacune : son nom, son monde, son nombre d'humains, la lignée la plus
+  fréquente chez ses membres. Les alliances créées par les joueurs (R-140) s'y ajouteront
+  quand elles existeront. Leurs membres recevront une mention sur leur planche (ADR 0027,
+  réponse 10 : « oui ») à l'étape B, avec les médailles.
+- **L'APEX** (ADR 0027, réponse 12, et ADR 0028, « Le podium APEX » : « oui ») : « un récap
+  des APEX les plus puissants découverts et quel joueur l'avait ». Les joueurs sortis des eaux
+  avant `F`, classés par leur puissance à la fermeture ; pour chacun : son espèce et sa
+  lignée, le jour où il est sorti des eaux, les troupes qu'il a tuées (montrées, sans compter
+  pour le rang), et son rang parmi les APEX. _Lecture, à confirmer_ (question A2) : les
+  troupes tuées sont les cellules adverses détruites dans les combats entre humains, que le
+  jeu compte déjà (`duelPoints`) ; les proies, prédateurs et organismes simulés tués ne sont
+  pas comptés aujourd'hui. Sous le podium (proposition), le compte des lignées qui ont pris
+  pied sur la terre ferme cette saison (« 12 Tyrannosaures, 7 Ptérosaures… »).
 - **Le joueur lui-même**, en bas, toujours : son rang dans la saison et dans son monde, sa
-  ligue, sa planche. Celui qui n'est pas sur le podium voit sa place.
+  ligue, ses choix. Celui qui n'est pas sur le podium voit sa place.
+
+**Le podium APEX et celui des joueurs** (fait, question A2). Les joueurs sortis des eaux
+passent devant les autres (6.2), et les APEX se classent par la puissance : dès que trois
+joueurs au moins sont sortis des eaux, les trois APEX du podium sont les trois mêmes joueurs
+que le podium des joueurs, présentés autrement. À l'étape A, le podium APEX est construit
+ainsi, comme décidé. Une autre lecture lui est soumise : un APEX par lignée (le Tyrannosaure le
+plus puissant, le Dromaéosaure le plus puissant…), classés entre eux par la puissance.
 
 ## 8. La médaille d'honneur et l'apparence
+
+Étape B (partie 14). Écrite le 30/11/2026, pas remise à jour : les ADR 0026 (réponse 5), 0027
+(réponses 5 et 11), 0031 et 0032 l'emportent (médailles du top 50 avec leur rang ; cellules or,
+argent et bronze pour toute la saison suivante ; hors de la boutique, ADR 0035).
 
 ### 8.1 Qui reçoit quoi
 
@@ -541,6 +615,23 @@ Chacune a une proposition. Répondre « oui » suffit ; sinon, corriger.
 
     Oui ?
 
+## 12 bis. Questions de l'étape A (03/12/2026)
+
+Les réponses des ADR 0026 à 0052 tranchent tout ce que l'étape A construit, sauf deux
+points. Ce qui est construit en attendant est la proposition, et se change sans tout refaire.
+
+- **A1. Le changement d'heure.** Décidé : « 8h », heure de Paris (ADR 0027, 0028). Le jeu compte
+  des jours de 24 h : une saison qui traverse le passage à l'heure d'été (la première : mars 2027) fermerait le 28 à 9 h, au lieu de 8 h. Proposition : garder les jours de 24 h, l'écran
+  disant l'heure exacte. Sinon, le dernier jour de ces saisons-là durerait 23 h (ou 25 h en
+  octobre).
+- **A2. Le podium APEX.** Décidé : « les APEX se classent par leur puissance à la fermeture » et
+  les troupes tuées sont montrées à côté (ADR 0028). Comme les joueurs sortis des eaux passent
+  devant les autres, les trois APEX sont alors les trois mêmes joueurs que le podium des
+  joueurs. Proposition : garder cela (construit à l'étape A). Autre lecture : le plus puissant
+  de chaque lignée (Tyrannosaure, Dromaéosaure…). Et pour les troupes tuées : les cellules
+  détruites dans les combats contre d'autres joueurs, déjà comptées ; les proies et les
+  organismes simulés tués ne le sont pas.
+
 ## 13. Mesures
 
 **Mesure de départ** (robots, 30/11/2026, `simulateHuman` de `packages/bots/src/human.ts`,
@@ -593,6 +684,12 @@ rejoue.
 - se rapprocher de son alliance coûte environ une heure de production d'un joueur appliqué au
   jour 9 pour la portée la plus longue.
 
+**Mesures de l'étape A** (proposition, règle `C-17`, sans donnée personnelle) : la ligne de
+`clotures` de chaque saison garde les parties à figer, les parties figées, les parties mises de
+côté, l'heure où la file est prête et celle où le podium est compté (donc les minutes pour tout
+figer). Les ordres refusés `closed` après `F` sont comptés avec les autres refus
+(`noter_refus`). Le reste de la liste ci-dessous suit chaque étape.
+
 **Mesures en ligne** (règle `C-17`, sans donnée personnelle, sur l'écran du gardien) :
 
 - la clôture : parties à figer, parties figées, minutes pour tout figer, parties mises de côté ;
@@ -610,6 +707,58 @@ rejoue.
   après.
 
 ## 14. Découpage en tâches
+
+**Les étapes** (03/12/2026). R-139 est découpée en six étapes, pour ouvrir la première vraie
+saison « Dans l'idée debut janvier » :
+
+| Étape | Ce qu'elle livre                                                                                                     | Tâches ci-dessous   | Quand                                    |
+| ----- | -------------------------------------------------------------------------------------------------------------------- | ------------------- | ---------------------------------------- |
+| A     | **La saison se ferme** : tout s'arrête à `F`, les parties sont figées, le classement est compté, le podium s'affiche | 1, 3, 4, 5, 6       | maintenant                               |
+| B     | **La saison suivante** : places par saison, lien, médailles et cellules de métal, nom et code, amis, récapitulatif   | 2, 8, 9, 10, 11, 12 | plus tard, avant la fin de la 1re saison |
+| C     | **La vie d'alliance** : la discussion pendant la semaine, puis sa fermeture                                          | 7                   | avec R-140                               |
+| D     | **Le stock et les téléportations**                                                                                   | (R-141)             | une autre session                        |
+| E     | **La lutte contre la triche**                                                                                        | (R-142)             | une autre session                        |
+| F     | **La boutique d'apparences** (ADR 0033, 0035)                                                                        | —                   | après le lancement réel                  |
+
+**Ce que l'étape A livre, tâche par tâche** (proposition ; mise à jour des tâches 1, 3, 4, 5
+et 6 ci-dessous) :
+
+- **A1 — Le moteur et le serveur s'arrêtent à `F`** (tâche 1). `seasonEndsAt` ; `advance` ne
+  dépasse jamais `F` ; ordres refusés `closed` après `F`, sauf un ordre déjà traité qui se
+  rejoue ; aucune partie neuve après `F` ; aucun combat entre humains après `F`. Terminé
+  quand : test du moteur, une partie avancée à `F` puis à `F + 1 an` est identique ; tests du
+  serveur, un ordre après `F` répond `closed`, une visite après `F` rend la partie figée, un
+  combat dû après `F` n'est pas joué ; l'heure de `F` de la saison en cours est lue en ligne et
+  écrite dans le plan.
+- **A2 — Figer toutes les parties par lots** (tâche 3, partie 4.3). Migration nouvelle
+  (`fins_de_saison`, `clotures`, prise du lot, écriture du lot, effacement à 30 jours),
+  `packages/core` (résultat de la saison d'une partie), `packages/server` (lots), `data`
+  (taille du lot, essais, réservation, délai d'effacement), `supabase/tests/acces.sql`.
+  Terminé quand : tests du serveur, une partie absente est figée à `F`, une panne du lot ne
+  fait pas échouer la requête du joueur, la planche ne change plus après `F` ; test SQL, des
+  parties de deux mondes figées par lots, prises sans attente et par joueur croissant, une
+  ligne qui échoue mise de côté sans bloquer les autres, l'effacement à 30 jours ; un exemple
+  figé d'une ligne de `fins_de_saison` est relu par `deserializeState`.
+- **A3 — Le robot « absent »** (tâche 4), inchangée.
+- **A4 — Le classement de la saison et le podium** (tâche 5). `packages/core` (clé de
+  classement, rangs et podium d'un monde, fusion des mondes), migration (`podiums`, rangs),
+  chemin `podium` et sa limite (`B-08`). Terminé quand : tests du moteur sur les règles de 6.2
+  et 7 (égalités comprises, aucun hasard) ; test SQL, podium de deux mondes fusionné, podiums
+  des mondes effacés ensuite, une clôture n'écrit jamais plus que le plafond par saison
+  (`B-13`) ; tests du serveur du chemin `podium`. Les médailles sont l'étape B.
+- **A5 — L'écran de fermeture** (tâche 6). Terminé quand : au jour 27, le compte à rebours dit
+  l'heure ; après `F`, plus aucun bouton d'action, la cellule figée, la planche, les rangs, le
+  podium et ses choix réalisés, « Le podium se compte » tant qu'il n'est pas prêt ; captures
+  téléphone et ordinateur. L'onglet de la saison finie et le bouton « Entrer dans la saison
+  II » sont l'étape B.
+
+**Vérifier en ligne.** La seule saison en ligne ferme le 20/12/2026 (partie 4.1). Avant, la
+partie de test en ligne ne peut montrer que ce qui précède `F` (le compte à rebours, rien de
+cassé) ; la fermeture elle-même, le podium et l'écran se vérifient en ligne ce jour-là, sur
+cette partie, et d'ici là par les tests du moteur, du serveur et de la base, et par l'écran
+lancé en local avec une partie avancée après `F`.
+
+Les tâches telles qu'écrites le 30/11/2026 :
 
 Dans l'ordre. Les tâches 1 à 8 doivent être en ligne **avant la fermeture du 20/12/2026** si la
 question 3 reçoit « oui » (la saison 2 s'ouvre à `F`) ; sinon la tâche 8 peut attendre la date
@@ -738,3 +887,9 @@ Chaque tâche ajoute sa mesure (partie 13) à l'écran du gardien.
 - **Se rapprocher de son alliance** change le jeu (les renforts portent à 25 cases) : c'est une
   mécanique nouvelle, réglée et mesurée par `equilibrage` avant de sortir, après la saison 1.
 - **Effacer des données.** Rien de la partie 11 n'est effacé sans la réponse à la question 16.
+  Elle est donnée (ADR 0027 : « oui ») pour cet effacement-là seulement.
+- **Le 20/12/2026, la seule saison en ligne ferme** (partie 4.1). Dès l'étape A en ligne, la
+  partie de test et toutes les vérifications en ligne des autres sessions (R-140, R-141,
+  R-142…) trouveront une saison fermée : plus aucun ordre accepté. Il faudra avant cette date
+  soit l'étape B (une saison suivante qui s'ouvre), soit décider de repousser la fin de cette
+  saison de test. C'est une question à poser au propriétaire avant le 20/12.

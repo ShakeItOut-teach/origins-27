@@ -944,6 +944,22 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   Échelle des rangs, noms proposés par nous et choisis par l'alliance, groupement caché, vote
   et vice-chefs d'une petite alliance (ADR 0051). Paire « Symbiotes » et « Spores », liste liée au thème, seul le chef change
   les noms (ADR 0052) ; les autres paires de la liste restent à choisir.
+- **Découpage (03/12/2026)** : la tâche est découpée en six étapes (spécification, partie 14),
+  pour ouvrir la première vraie saison « Dans l'idée debut janvier » (lecture, à confirmer :
+  début janvier 2027) :
+  - **A, la saison se ferme** : le moteur et le serveur s'arrêtent à `F`, les parties sont
+    figées par lots, le classement de la saison et le podium sont comptés sans hasard et
+    s'affichent à l'écran de fermeture — en cours, branche `fin-saison-fermeture` puis une
+    branche par tâche ;
+  - **B, la saison suivante** : plus tard (places par saison, lien, médailles et cellules de
+    métal, nom et code, amis, récapitulatif) ;
+  - **C, la vie d'alliance** : la discussion pendant la semaine et sa fermeture, avec R-140 ;
+  - **D, le stock et les téléportations** : R-141, une autre session ;
+  - **E, la lutte contre la triche** : R-142, une autre session ;
+  - **F, la boutique** : après le lancement réel (ADR 0035).
+    Deux questions de l'étape A attendent le propriétaire (spécification, partie 12 bis) : le
+    changement d'heure, et le podium APEX. La seule saison en ligne ferme le 20/12/2026 : avant
+    cette date, l'étape B ou un report de cette saison de test (spécification, partie 15).
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.
