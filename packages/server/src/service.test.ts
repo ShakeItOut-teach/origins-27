@@ -196,7 +196,7 @@ describe("place dans la goutte", () => {
 
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
-    expect(back.state.version).toBe(11);
+    expect(back.state.version).toBe(12);
     expect(back.state.counters.harvests).toBe(3);
     expect(back.state.worldSeed).toBe(27);
     expect(back.state.slot).toBeGreaterThan(first.state.slot);
@@ -302,7 +302,7 @@ describe("océan et alliances", () => {
 
     // Un gisement et un organisme de l'océan : leurs identifiants passent la validation.
     const home = playerCell(given.state);
-    const deposit = oceanDeposits(27, time.now)
+    const deposit = oceanDeposits(27, time.now, given.state.seasonStart)
       .filter((entry) => entry.zone === 0 && entry.endsAt - time.now > 3_600_000)
       .sort((one, other) => cellDistance(home, one) - cellDistance(home, other))[0];
     if (deposit === undefined) throw new Error("gisement attendu");

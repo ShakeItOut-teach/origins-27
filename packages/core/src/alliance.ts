@@ -17,7 +17,7 @@ import {
   techThreshold,
 } from "./banners";
 import { humansPerBanner } from "./crowd";
-import { cellDistance, oceanOrganisms, playerCell } from "./ocean";
+import { cellDistance, playerCell, seenOrganisms } from "./ocean";
 import { organismScore, totalPower } from "./power";
 import { raiseShield } from "./rivals";
 import { DAY_MS, MICRO } from "./types";
@@ -58,7 +58,7 @@ export function isOfficer(state: PlayerState): boolean {
 function nearMembers(state: PlayerState, radius: number): Record<BannerId, number> {
   const counts: Record<BannerId, number> = { aby: 0, krk: 0, mer: 0, tox: 0, lum: 0, nox: 0 };
   const home = playerCell(state);
-  for (const organism of oceanOrganisms(state.worldSeed, seasonDay(state, state.now))) {
+  for (const organism of seenOrganisms(state, seasonDay(state, state.now))) {
     if (organism.slot === state.slot || cellDistance(home, organism) > radius) continue;
     counts[bannerOf(state.worldSeed, organism.slot)] += 1;
   }

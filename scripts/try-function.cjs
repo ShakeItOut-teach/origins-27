@@ -81,6 +81,7 @@ async function main() {
     noter_attaque: () => null,
     noter_renfort: () => null,
     trouver_attaque: () => null,
+    attaque_en_attente: () => true,
     renforts_de: () => [],
     regler_attaque: () => true,
     noter_espionnage: () => null,
@@ -402,6 +403,19 @@ async function main() {
       rpcCall("trouver_attaque")?.p_attaque === "00000000-0000-4000-8000-0000000000aa" &&
       rpcCall("trouver_attaque")?.p_joueur === "joueur-1",
     { help: help.body, cherche: rpcCall("trouver_attaque") },
+  );
+
+  const moved = await post("ordre", {
+    orderId: "00000000-0000-4000-8000-000000000004",
+    order: { type: "moveCell", x: 3, y: -120 },
+  });
+  await Promise.all(waiting);
+  check(
+    "déplacement : le serveur demande à la file si le joueur est attaqué (R-141)",
+    moved.status === 200 &&
+      moved.body.outcome?.ok === false &&
+      rpcCall("attaque_en_attente")?.p_joueur === "joueur-1",
+    { moved: moved.body, demande: rpcCall("attaque_en_attente") },
   );
 
   const feeds = await post("fils", {});

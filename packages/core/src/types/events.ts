@@ -172,6 +172,16 @@ export type GameEvent =
     }
   /** Un rival a attaqué le joueur et a été repoussé. */
   | { readonly type: "migrated"; readonly at: number; readonly zone: number }
+  /** Un petit déplacement part vers la case x:y ; il y arrivera à `arrivesAt` (R-141). */
+  | {
+      readonly type: "moveStarted";
+      readonly at: number;
+      readonly x: number;
+      readonly y: number;
+      readonly arrivesAt: number;
+    }
+  /** La cellule s'est installée à la case x:y : celle visée, ou la plus proche qui était libre. */
+  | { readonly type: "cellMoved"; readonly at: number; readonly x: number; readonly y: number }
   | { readonly type: "companionTamed"; readonly at: number; readonly species: number }
   | { readonly type: "geneShared"; readonly at: number; readonly family: GeneFamily }
   | {

@@ -99,7 +99,7 @@ function refusal(state: PlayerState, order: Order, now: number): OrderErrorCode 
 /** Le gisement le plus proche du joueur dans la zone demandée, encore bien garni. */
 function nearestDeposit(state: PlayerState, zone: number): Deposit {
   const home = playerCell(state);
-  const found = oceanDeposits(state.worldSeed, state.now)
+  const found = oceanDeposits(state.worldSeed, state.now, state.seasonStart)
     .filter((deposit) => deposit.zone === zone && deposit.endsAt - state.now > HOUR)
     .sort((one, other) => cellDistance(home, one) - cellDistance(home, other))[0];
   if (found === undefined) throw new Error("gisement attendu");
@@ -193,13 +193,16 @@ describe("les gisements communs", () => {
   const at = dayAt(3);
 
   it("ils sont les mêmes pour tous, dans l'eau, et plus riches près de la surface", () => {
-    const deposits = oceanDeposits(27, at);
+    const deposits = oceanDeposits(27, at, SEASON);
     expect(deposits.length).toBeGreaterThan(150);
-    expect(oceanDeposits(27, at)).toBe(deposits);
+    expect(oceanDeposits(27, at, SEASON)).toBe(deposits);
     for (const deposit of deposits) {
       expect(zoneAt(deposit.x, deposit.y)).toBe(deposit.zone);
-      expect(deposit.total).toBe(OCEAN.deposit.loads * depositLoad(deposit.kind, deposit.zone));
-      expect(findDeposit(27, deposit.id, at)).toEqual(deposit);
+      const load = depositLoad(deposit.kind, deposit.zone);
+      const rich = deposit.rich === true ? OCEAN.richWaters.loadPercent : 100;
+      expect(deposit.load).toBe(Math.floor((load * rich) / 100));
+      expect(deposit.total).toBe(OCEAN.deposit.loads * deposit.load);
+      expect(findDeposit(27, deposit.id, at, SEASON)).toEqual(deposit);
     }
     for (let zone = 1; zone < ZONE_COUNT; zone++) {
       expect(depositLoad("debris", zone)).toBeGreaterThan(depositLoad("debris", zone - 1));
@@ -208,7 +211,7 @@ describe("les gisements communs", () => {
   });
 
   it("un gisement se vide avec le temps, jusqu'à disparaître", () => {
-    for (const deposit of oceanDeposits(27, at).slice(0, 40)) {
+    for (const deposit of oceanDeposits(27, at, SEASON).slice(0, 40)) {
       const now = depositLeft(deposit, {}, at);
       const later = depositLeft(deposit, {}, Math.min(deposit.endsAt, at + HOUR));
       expect(now).toBeGreaterThan(0);
@@ -216,7 +219,7 @@ describe("les gisements communs", () => {
       expect(later).toBeLessThan(now);
       expect(depositLeft(deposit, {}, deposit.endsAt)).toBe(0);
       expect(depositLeft(deposit, { [deposit.id]: deposit.total }, at)).toBe(0);
-      expect(findDeposit(27, deposit.id, deposit.endsAt)).toBeNull();
+      expect(findDeposit(27, deposit.id, deposit.endsAt, SEASON)).toBeNull();
     }
   });
 
@@ -385,7 +388,7 @@ describe("la sauvegarde", () => {
     delete old.zone;
     delete old.taken;
     const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(11);
+    expect(back.version).toBe(12);
     expect(back.zone).toBe(0);
     expect(back.taken).toEqual({});
   });

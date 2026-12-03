@@ -611,6 +611,10 @@ begin
   if public.place_de(saison, 5) <> bob then
     raise exception 'ECHEC : place_de ne trouve pas le joueur d''une place';
   end if;
+  -- « Attaqué » (R-141) : Bob est visé par une attaque en route ; Alice, l''attaquante, non.
+  if not public.attaque_en_attente(bob) or public.attaque_en_attente(alice) then
+    raise exception 'ECHEC : attaque_en_attente ne dit pas qui est attaqué';
+  end if;
   if (public.trouver_attaque(attaque) ->> 'slot')::integer <> 5 then
     raise exception 'ECHEC : trouver_attaque ne dit pas la place visée';
   end if;
@@ -663,6 +667,9 @@ begin
   end if;
   if public.trouver_attaque(attaque) is not null then
     raise exception 'ECHEC : une attaque jouée attend encore des renforts';
+  end if;
+  if public.attaque_en_attente(bob) then
+    raise exception 'ECHEC : une attaque jouée retient encore son défenseur';
   end if;
 
   -- Une attaque rappelée : close sans combat.

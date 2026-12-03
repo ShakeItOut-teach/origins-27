@@ -6,6 +6,7 @@
  */
 import { BALANCE } from "@o27/data";
 import type { PlaceKind, ResourceId } from "@o27/data";
+import { crowdStamp, humansBySlot } from "./crowd";
 import { createRng } from "./rng";
 import { MICRO } from "./types";
 import type { PlayerState } from "./types";
@@ -14,6 +15,7 @@ import type { Point } from "./world";
 
 const OCEAN = BALANCE.ocean;
 const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
 const MINUTE_MS = 60_000;
 
 /** Nombre de zones d'eau, de la plus profonde (0) à la plus proche de la surface. */
@@ -144,9 +146,18 @@ export function cellIn(worldSeed: number, slot: number, zone: number): Point {
   return cell;
 }
 
-/** Où vit le joueur en ce moment. */
+/** Où vit le joueur en ce moment : sa case propre s'il s'est déplacé, sinon celle de sa place. */
 export function playerCell(state: PlayerState): Point {
-  return cellIn(state.worldSeed, state.slot, state.zone);
+  return state.place ?? cellIn(state.worldSeed, state.slot, state.zone);
+}
+
+/**
+ * Sa zone, sa case et les autres humains qu’il voit (leur case comprise) : pour les mémoires de
+ * calcul, qui changent quand lui ou un autre se déplace.
+ */
+export function whereKey(state: PlayerState): string {
+  const place = state.place === null ? "" : `:${String(state.place.x)}:${String(state.place.y)}`;
+  return `${String(state.zone)}${place}/${crowdStamp(state)}`;
 }
 
 /**
@@ -202,6 +213,99 @@ export function oceanOrganisms(worldSeed: number, day: number): readonly OceanOr
   return found;
 }
 
+let seenKey = "";
+let seen: readonly OceanOrganism[] = [];
+
+/**
+ * Les organismes de l'océan tels que le joueur les voit : un autre humain qui s'est déplacé est
+ * à la case que dit sa vitrine (R-141) ; sans case, il est à celle de sa place.
+ */
+export function seenOrganisms(state: PlayerState, day: number): readonly OceanOrganism[] {
+  const all = oceanOrganisms(state.worldSeed, day);
+  const humans = humansBySlot(state);
+  if (humans.size === 0) return all;
+  const key = [state.worldSeed, state.slot, day, crowdStamp(state)].join("/");
+  if (key === seenKey) return seen;
+  seen = all.map((organism) => {
+    const card = humans.get(organism.slot);
+    return card?.x === undefined || card.y === undefined
+      ? organism
+      : { ...organism, x: card.x, y: card.y };
+  });
+  seenKey = key;
+  return seen;
+}
+
+/** Un secteur d'eaux riches : un disque de l'océan où les gisements sont plus chargés. */
+export interface RichWater {
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly zone: number;
+}
+
+/** Le rayon des secteurs riches d'une zone : ensemble, ils couvrent une part de son anneau. */
+export function richRadius(zone: number): number {
+  const { sectors, coverPercent } = OCEAN.richWaters;
+  const outer = zoneData(zone).outer;
+  const inner = zoneInner(zone);
+  return Math.max(
+    1,
+    Math.round(Math.sqrt(((outer * outer - inner * inner) * coverPercent) / (100 * sectors))),
+  );
+}
+
+/** La semaine des eaux riches à cet instant : 0 la première semaine de la saison. */
+export function richWeek(seasonStart: number, at: number): number {
+  return Math.max(0, Math.floor((at - seasonStart) / (OCEAN.richWaters.days * DAY_MS)));
+}
+
+const richCache = new Map<string, readonly RichWater[]>();
+
+/**
+ * Les eaux riches d'une zone pour une semaine de la saison, les mêmes pour tout un monde : des
+ * places de la zone tirées de la graine, assez loin les unes des autres pour ne pas se
+ * chevaucher. Tout se compte en entiers : l'appareil et le serveur trouvent les mêmes.
+ */
+export function richWaters(worldSeed: number, zone: number, week: number): readonly RichWater[] {
+  const key = `${String(worldSeed)}/${String(zone)}/${String(week)}`;
+  const known = richCache.get(key);
+  if (known !== undefined) return known;
+  const cells = ringCells(worldSeed, zone);
+  const radius = richRadius(zone);
+  const rng = createRng(
+    (worldSeed ^ 0x6a09e667 ^ Math.imul(zone + 1, 0x27d4eb2f) ^ Math.imul(week + 1, 0x165667b1)) >>>
+      0,
+  );
+  rng.next();
+  rng.next();
+  const found: RichWater[] = [];
+  const gap = 4 * radius * radius;
+  for (let tries = 0; tries < 64 && found.length < OCEAN.richWaters.sectors; tries += 1) {
+    const cell = cells[rng.int(cells.length)];
+    if (cell === undefined) continue;
+    const near = found.some((other) => (other.x - cell.x) ** 2 + (other.y - cell.y) ** 2 < gap);
+    if (!near) found.push({ x: cell.x, y: cell.y, radius, zone });
+  }
+  if (richCache.size > 64) richCache.clear();
+  richCache.set(key, found);
+  return found;
+}
+
+/** Vrai si la case est dans un secteur riche de sa zone, cette semaine-là. */
+export function inRichWater(
+  worldSeed: number,
+  seasonStart: number,
+  cell: Point,
+  at: number,
+): boolean {
+  const zone = zoneAt(cell.x, cell.y);
+  if (zone < 0 || zone >= ZONE_COUNT) return false;
+  return richWaters(worldSeed, zone, richWeek(seasonStart, at)).some(
+    (water) => (water.x - cell.x) ** 2 + (water.y - cell.y) ** 2 <= water.radius * water.radius,
+  );
+}
+
 export interface Deposit {
   /** Son secteur et son cycle : « d:colonne:ligne:cycle ». Le même pour tous les joueurs. */
   readonly id: string;
@@ -218,12 +322,20 @@ export interface Deposit {
   readonly endsAt: number;
   /** Né d'une efflorescence : les autres ne le vident pas, il se regarnit sans cesse. */
   readonly steady: boolean;
+  /** Né dans des eaux riches : il est plus chargé (R-141). Absent : non. */
+  readonly rich?: boolean;
 }
 
 const DEPOSIT_ID = /^d:(-?\d{1,4}):(-?\d{1,4}):(\d{1,9})$/;
 
 /** Le gisement d'un secteur à cet instant, s'il y en a un et qu'il n'est pas vidé. */
-function sectorDeposit(worldSeed: number, column: number, row: number, at: number): Deposit | null {
+function sectorDeposit(
+  where: { readonly worldSeed: number; readonly seasonStart: number },
+  column: number,
+  row: number,
+  at: number,
+): Deposit | null {
+  const { worldSeed } = where;
   const data = OCEAN.deposit;
   const epochMs = data.epochHours * HOUR_MS;
   const base = createRng(
@@ -253,17 +365,23 @@ function sectorDeposit(worldSeed: number, column: number, row: number, at: numbe
   const startsAt = epoch * epochMs - phase;
   const endsAt = startsAt + Math.floor((epochMs * life) / 100);
   if (at >= endsAt) return null;
+  // Né dans des eaux riches, il le reste jusqu'à ce qu'il soit vidé.
+  const rich = inRichWater(worldSeed, where.seasonStart, { x, y }, startsAt);
+  const load = rich
+    ? Math.floor((depositLoad(kind, zone) * OCEAN.richWaters.loadPercent) / 100)
+    : depositLoad(kind, zone);
   return {
     id: `d:${String(column)}:${String(row)}:${String(epoch)}`,
     kind,
     x,
     y,
     zone,
-    load: depositLoad(kind, zone),
-    total: data.loads * depositLoad(kind, zone),
+    load,
+    total: data.loads * load,
     startsAt,
     endsAt,
     steady: false,
+    ...(rich ? { rich } : {}),
   };
 }
 
@@ -275,16 +393,23 @@ export function depositLoad(kind: PlaceKind, zone: number): number {
 let depositsKey = "";
 let depositsList: readonly Deposit[] = [];
 
-/** Tous les gisements de l'océan à cet instant (la liste est refaite chaque minute). */
-export function oceanDeposits(worldSeed: number, at: number): readonly Deposit[] {
+/**
+ * Tous les gisements de l'océan à cet instant (la liste est refaite chaque minute). Le début de
+ * la saison place les eaux riches de la semaine.
+ */
+export function oceanDeposits(
+  worldSeed: number,
+  at: number,
+  seasonStart: number,
+): readonly Deposit[] {
   const minute = Math.floor(at / MINUTE_MS);
-  const key = `${String(worldSeed)}/${String(minute)}`;
+  const key = `${String(worldSeed)}/${String(minute)}/${String(seasonStart)}`;
   if (key === depositsKey) return depositsList;
   const span = Math.ceil(oceanRadius() / OCEAN.deposit.sector);
   const found: Deposit[] = [];
   for (let column = -span; column < span; column++) {
     for (let row = -span; row < span; row++) {
-      const deposit = sectorDeposit(worldSeed, column, row, minute * MINUTE_MS);
+      const deposit = sectorDeposit({ worldSeed, seasonStart }, column, row, minute * MINUTE_MS);
       if (deposit !== null) found.push(deposit);
     }
   }
@@ -294,10 +419,15 @@ export function oceanDeposits(worldSeed: number, at: number): readonly Deposit[]
 }
 
 /** Retrouve un gisement par son identifiant ; `null` s'il n'existe pas ou plus. */
-export function findDeposit(worldSeed: number, id: string, at: number): Deposit | null {
+export function findDeposit(
+  worldSeed: number,
+  id: string,
+  at: number,
+  seasonStart: number,
+): Deposit | null {
   const match = DEPOSIT_ID.exec(id);
   if (match === null) return null;
-  const deposit = sectorDeposit(worldSeed, Number(match[1]), Number(match[2]), at);
+  const deposit = sectorDeposit({ worldSeed, seasonStart }, Number(match[1]), Number(match[2]), at);
   return deposit !== null && deposit.id === id ? deposit : null;
 }
 

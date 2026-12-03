@@ -6,7 +6,7 @@
 import { BALANCE, ORGANELLE_IDS, PREY_KINDS, TROOP_IDS } from "@o27/data";
 import type { BannerId, PreyKind, TroopId } from "@o27/data";
 import { allianceTechLevel, bannerOf } from "./banners";
-import { crowdStamp, humansBySlot } from "./crowd";
+import { humansBySlot } from "./crowd";
 import { attackTroops, defenseTroops, line, side } from "./battle";
 import { anoxiaAt } from "./events";
 import { combatLossPercent, partyOf, partyPower, partySize, spared, takeLosses } from "./hunt";
@@ -16,7 +16,7 @@ import type { Rng } from "./rng";
 import { MICRO } from "./types";
 import type { Battle, GameEvent, PlayerState, Raid, Step } from "./types";
 import { seasonDay } from "./unlock";
-import { cellDistance, oceanOrganisms, organismHue, playerCell } from "./ocean";
+import { cellDistance, organismHue, playerCell, seenOrganisms, whereKey } from "./ocean";
 import type { OceanOrganism } from "./ocean";
 import { slotCell } from "./world";
 import type { Point } from "./world";
@@ -152,12 +152,12 @@ let lastOcean: readonly Rival[] = [];
  */
 export function oceanRivals(state: PlayerState): readonly Rival[] {
   const day = seasonDay(state, state.now);
-  const key = [state.worldSeed, state.slot, state.zone, day, crowdStamp(state)].join("/");
+  const key = [state.worldSeed, state.slot, whereKey(state), day].join("/");
   if (key === lastOceanKey) return lastOcean;
   const home = playerCell(state);
   const humans = humansBySlot(state);
   const found: (Rival & { readonly distance: number })[] = [];
-  for (const organism of oceanOrganisms(state.worldSeed, day)) {
+  for (const organism of seenOrganisms(state, day)) {
     if (organism.slot === state.slot || organism.zone > state.zone) continue;
     // Un organisme simulé cède sa case au joueur qui s'y installe.
     if (organism.x === home.x && organism.y === home.y) continue;
@@ -263,12 +263,12 @@ export function reinforcements(state: PlayerState, at: number): number {
   const alliance = state.alliance;
   if (alliance === null) return 0;
   const day = seasonDay(state, at);
-  const key = [state.worldSeed, state.slot, state.zone, day, alliance.banner].join("/");
+  const key = [state.worldSeed, state.slot, whereKey(state), day, alliance.banner].join("/");
   if (key !== helpKey) {
     const rules = BALANCE.alliance.reinforcements;
     const home = playerCell(state);
     let total = 0;
-    for (const organism of oceanOrganisms(state.worldSeed, day)) {
+    for (const organism of seenOrganisms(state, day)) {
       if (organism.slot === state.slot) continue;
       if (bannerOf(state.worldSeed, organism.slot) !== alliance.banner) continue;
       if (cellDistance(home, organism) > rules.cells) continue;

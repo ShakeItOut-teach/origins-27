@@ -148,7 +148,9 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
   monde, du numéro de place et de la zone (`cellIn`, `playerCell` dans
   `packages/core/src/ocean.ts`). Les cases sont des entiers ; `0:0` est le centre du monde, la
   terre ferme. Le monde a un rayon de 140 cases, en quatre zones (`ocean.zones` dans
-  `packages/data/src/balance.ts`).
+  `packages/data/src/balance.ts`). Depuis la tâche 3 (03/12/2026), un joueur qui s'est déplacé garde sa case
+  propre dans sa partie (`place`) ; sans elle, c'est toujours la case calculée. Les chiffres de
+  l'océan sont dans `packages/data/src/ocean.ts`.
 - **La distance compte déjà** : la durée d'une récolte sur la carte dépend de la distance
   entre la cellule et le gisement (`gather.ts`, `expeditions.ts`). Se rapprocher d'un endroit
   riche fait donc gagner du temps.
@@ -615,6 +617,33 @@ gestes comptés, `stockOpen` (le stock ouvert) et `stockNewSeen` (un objet nouve
 temps entre l'arrivée d'un objet et sa vue (partie 14) n'est pas encore mesuré : il demande de
 dater l'arrivée sur l'appareil, ce que le compte des gestes ne fait pas. Captures :
 `capture/r-141-stock/` (hors dépôt).
+
+La tâche 3 se fait en deux PR. **La première, le moteur et le serveur, est faite le 03/12/2026**
+(branche `r-141-deplacements`) :
+
+- l'ordre `moveCell` (palier 6, comme « Remonter ») ; `packages/core/src/moves.ts` : le prix et la
+  durée (`moveOffer`), les refus (`moveBlocked` : `moving`, `otherZone`, `underAttack`, `busy`,
+  `cellTaken`, `insufficient`), l'arrivée (`moveArrives`, un événement daté d'`advance`, comme
+  la fin d'un chantier) et la case libre la plus proche (`nearestFree`) ; « Remonter » y est
+  déplacé et remet la case propre à `null` ; pendant un trajet, les ordres qui envoient des
+  cellules dehors et « Remonter » sont refusés (`moving`) ;
+- la partie passe en version 12 (`place`, `move`, relus dans `save-parts.ts`) ; deux exemples
+  figés, version 11 et version 12 (`saves.fixture.ts`) ;
+- la vitrine porte la case d'un joueur déplacé (`x`, `y`) ; `seenOrganisms` place chaque autre
+  humain à sa case, pour la carte, les rivaux et les renforts ;
+- les eaux riches (`richWaters`, `ocean.ts`) : des places de la zone tirées de la graine du monde,
+  tout en entiers ; « chaque semaine de la saison » compte les semaines depuis le début de la
+  saison (`richWeek`) ; un gisement né dans des eaux riches le reste jusqu'à sa fin ;
+- « attaqué » : `attaque_en_attente` (migration `20261203000020`, index partiel sur les attaques
+  en route), lue par le serveur avant chaque ordre `moveCell` (`war.ts`, `contextFor`) ;
+- les chiffres : `BALANCE.ocean.move` et `BALANCE.ocean.richWaters` (`packages/data/src/ocean.ts`),
+  mesurés par `equilibrage` (journal du 03/12/2026) et tenus par un test des robots
+  (`packages/bots/src/deplacements.test.ts`). La mesure montre deux risques, à montrer au
+  propriétaire : la réserve ne contient pas le prix d'une traversée entière (elle se fait en
+  plusieurs trajets), et des gisements à +50 % ne remboursent pas une grande traversée.
+
+**La seconde, l'écran** (« Se déplacer ici » sur la carte, le chemin en pointillé, l'heure
+d'arrivée, les eaux riches dessinées, les textes des refus), reste à faire.
 
 Le groupement de l'alliance (6.4) reste à attribuer : il n'est dans aucune de ces tâches.
 

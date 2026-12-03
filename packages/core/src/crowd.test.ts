@@ -195,7 +195,7 @@ describe("les gisements vraiment partagés", () => {
   it("ce que les autres humains ont pris n'est plus là pour le joueur", () => {
     const base = player(12, { tier: BALANCE.ocean.tier });
     const home = playerCell(base);
-    const deposit = oceanDeposits(27, base.now)
+    const deposit = oceanDeposits(27, base.now, base.seasonStart)
       .filter((entry) => entry.zone === 0 && !entry.steady && entry.endsAt - base.now > HOUR)
       .sort((one, other) => cellDistance(home, one) - cellDistance(home, other))[0];
     expect(deposit).toBeDefined();

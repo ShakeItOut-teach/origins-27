@@ -2,11 +2,13 @@ import {
   DAY_MS,
   advance,
   capacity,
+  cellFree,
   createPlayer,
   deserializeState,
   humanCard,
   oceanRivals,
   partyOf,
+  playerCell,
   readCrowd,
   serializeState,
 } from "@o27/core";
@@ -253,5 +255,40 @@ describe("la file des attaques entre humains", () => {
     expect(alice.intel[rival]?.level).toBe(5);
     expect(alice.intel[rival]?.defense).toBeGreaterThan(0);
     expect(war.spies()).toMatchObject([{ spy: ALICE, target: BOB, success: true }]);
+  });
+
+  it("un joueur attaqué ne se déplace pas ; le combat joué, il le peut (R-141)", async () => {
+    const { repo, war, time, deps, bob0 } = await world();
+    const home = playerCell(bob0);
+    const spot = [3, 4, 5, 6, 7, 8]
+      .flatMap((d) => [
+        { x: home.x + d, y: home.y },
+        { x: home.x - d, y: home.y },
+        { x: home.x, y: home.y + d },
+        { x: home.x, y: home.y - d },
+      ])
+      .find((cell) => cellFree(bob0, cell, NOW));
+    if (spot === undefined) throw new Error("case libre attendue");
+    const move = { type: "moveCell" as const, x: spot.x, y: spot.y };
+    await handleOrder(deps, ALICE, {
+      orderId: id(1),
+      order: { type: "sendRaid", rival: `o:${String(bob0.slot)}`, party: partyOf({ hunter: 60 }) },
+    });
+    const queued = war.attacks()[0];
+    if (queued === undefined) throw new Error("attaque attendue");
+    expect(await war.underAttack(BOB)).toBe(true);
+    expect(await war.underAttack(ALICE)).toBe(false);
+    const refused = await handleOrder(deps, BOB, { orderId: id(2), order: move });
+    expect(refused.status === "done" && refused.outcome).toEqual({
+      ok: false,
+      error: "underAttack",
+    });
+
+    time.now = queued.record.resolveAt + 1000;
+    expect((await handleState(deps, BOB)).status).toBe("done");
+    expect(await war.underAttack(BOB)).toBe(false);
+    const gone = await handleOrder(deps, BOB, { orderId: id(3), order: move });
+    expect(gone.status === "done" && gone.outcome.ok).toBe(true);
+    expect((await stateOf(repo, BOB)).move).toMatchObject({ x: spot.x, y: spot.y });
   });
 });

@@ -1,0 +1,51 @@
+import { describe, expect, it } from "vitest";
+import { advance, deserializeState, humanCard, playerCell, serializeState } from "./index";
+import { SAVE_V11, SAVE_V12 } from "./saves.fixture";
+
+describe("les sauvegardes figées se relisent toujours (B-20)", () => {
+  it("une partie de la version 11 se relit sans case propre ni trajet, et rien d'autre ne change", () => {
+    const state = deserializeState(SAVE_V11);
+    expect(state.version).toBe(12);
+    expect(state.place).toBeNull();
+    expect(state.move).toBeNull();
+    // Récrite, elle ne diffère de l'ancienne que par le numéro et les deux champs nouveaux.
+    const again = JSON.parse(serializeState(state)) as Record<string, unknown>;
+    const before = JSON.parse(SAVE_V11) as Record<string, unknown>;
+    expect({ ...again, version: 11, place: undefined, move: undefined }).toEqual({
+      ...before,
+      place: undefined,
+      move: undefined,
+    });
+  });
+
+  it("une partie de la version 12 garde sa case propre et son trajet", () => {
+    const state = deserializeState(SAVE_V12);
+    expect(state.place).toEqual({ x: -3, y: -90 });
+    expect(state.move).toEqual({
+      x: -5,
+      y: -96,
+      startsAt: 1800522749273,
+      arrivesAt: 1800523338364,
+    });
+    expect(playerCell(state)).toEqual({ x: -3, y: -90 });
+    expect(serializeState(state)).toBe(SAVE_V12);
+    // Et le trajet arrive comme prévu.
+    const there = advance(state, 1800523338364).state;
+    expect(playerCell(there)).toEqual({ x: -5, y: -96 });
+    expect(humanCard(there)).toMatchObject({ x: -5, y: -96 });
+  });
+
+  it("une case ou un trajet abîmés sont refusés", () => {
+    const broken = [
+      SAVE_V12.replace('"place":{"x":-3,"y":-90}', '"place":{"x":-3}'),
+      SAVE_V12.replace('"place":{"x":-3,"y":-90}', '"place":{"x":-3,"y":5000}'),
+      SAVE_V12.replace('"place":{"x":-3,"y":-90}', '"place":"ici"'),
+      SAVE_V12.replace('"startsAt":1800522749273', '"startsAt":1900000000000'),
+      SAVE_V12.replace('"arrivesAt":1800523338364', '"arrivesAt":-1'),
+    ];
+    for (const text of broken) {
+      expect(text).not.toBe(SAVE_V12);
+      expect(() => deserializeState(text)).toThrow(TypeError);
+    }
+  });
+});

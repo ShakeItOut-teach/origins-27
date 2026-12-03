@@ -489,7 +489,7 @@ describe("alliés et ennemis", () => {
       version: 10,
     };
     const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(11);
+    expect(back.version).toBe(12);
     expect(back.alliance).toBeNull();
     expect(back.daily).toEqual({ day: 0, wins: 0, losses: 0 });
     expect(back.construction?.helped).toBe(false);

@@ -366,7 +366,7 @@ export function simulate(
         ) {
           const home = playerCell(state);
           const zone = state.zone;
-          const [nearest] = oceanDeposits(state.worldSeed, now)
+          const [nearest] = oceanDeposits(state.worldSeed, now, state.seasonStart)
             .filter((deposit) => deposit.zone <= zone)
             .sort((one, other) => cellDistance(home, one) - cellDistance(home, other));
           if (nearest !== undefined && send({ type: "gather", deposit: nearest.id }, now)) {

@@ -156,13 +156,28 @@ function fingerprint(text: string): string {
  * Ce qui doit rester identique quand les naissances se rattrapent par lots : la sauvegarde
  * entière, tous les autres événements dans leur ordre, et le nombre de naissances.
  */
+/**
+ * La sauvegarde écrite comme en version 11, l'année où ces empreintes ont été figées : la
+ * version 12 n'ajoute que la case propre et le trajet (R-141), vides ici. L'empreinte reste
+ * ainsi comparable à celle d'avant.
+ */
+function asVersion11(state: PlayerState): string {
+  const { version, place, move, ...rest } = JSON.parse(serializeState(state)) as Record<
+    string,
+    unknown
+  >;
+  if (version !== 12) throw new Error("une autre version");
+  if (place !== null || move !== null) throw new Error("une absence sans déplacement");
+  return JSON.stringify({ version: 11, ...rest });
+}
+
 function digest(step: Step): string {
   const others = step.events.filter((event) => event.type !== "troopBorn");
   const total = step.events.reduce(
     (sum, event) => sum + (event.type === "troopBorn" ? (event.count ?? 1) : 0),
     0,
   );
-  return `${fingerprint(serializeState(step.state))} ${fingerprint(JSON.stringify(others))} ${String(total)}`;
+  return `${fingerprint(asVersion11(step.state))} ${fingerprint(JSON.stringify(others))} ${String(total)}`;
 }
 
 function caught(absence: Absence, extra: Extra = NO_EXTRA): Step {

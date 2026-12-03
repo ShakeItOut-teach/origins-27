@@ -207,7 +207,7 @@ describe("le journal des rapports", () => {
     // Réserves vides : tout le chargement trouvera sa place.
     const state = player({ resources: { sugar: 0, bricks: 0, proteins: 0 }, troops: partyOf() });
     const home = playerCell(state);
-    const deposit = oceanDeposits(27, NOW)
+    const deposit = oceanDeposits(27, NOW, state.seasonStart)
       .filter((entry) => entry.zone === 0 && entry.endsAt - NOW > 2 * HOUR)
       .sort((one, other) => cellDistance(home, one) - cellDistance(home, other))[0];
     if (deposit === undefined) throw new Error("gisement attendu");
