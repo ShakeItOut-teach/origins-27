@@ -6,7 +6,7 @@ du jeu », puis conclure sur l'équilibrage par rapport aux dates.
 
 ## Le joueur simulé
 
-`packages/bots/src/human.ts`, profil `HUMAN_TEN_A_DAY` : dix connexions de cinq minutes par
+`packages/bots/src/human.ts`, profil `HUMAN_TEN_A_DAY` (rangé depuis dans `profiles.ts`) : dix connexions de cinq minutes par
 jour, réparties de 7 h à 23 h (quinze minutes le premier jour), deux pillages par jour au plus.
 Il construit ce qui produit d'abord, agrandit la Vacuole quand un coût dépasse la réserve,
 exprime l'évolution favorisée de la saison, nourrit autant de cellules filles que 85 % de sa

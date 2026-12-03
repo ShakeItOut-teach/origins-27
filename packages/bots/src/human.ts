@@ -63,10 +63,11 @@ import {
   GENE_FAMILIES,
   ORGANELLE_IDS,
   RESOURCE_IDS,
-  SEASON_DAYS,
   TROOP_IDS,
 } from "@o27/data";
 import type { Order, OrganelleId, TroopId } from "@o27/data";
+import { closingAt, sessionsOn } from "./profiles";
+import type { Closing } from "./profiles";
 
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
@@ -134,7 +135,7 @@ export interface HumanReport {
   /** Jour où chaque étape a été atteinte ; `null` si jamais. */
   readonly milestones: Readonly<Record<string, number | null>>;
   /** La partie figée à la fermeture de la saison : sa puissance et son rang (R-139). */
-  readonly closing: { readonly power: number; readonly rank: number };
+  readonly closing: Closing;
 }
 
 /** Ordre de préférence pour bâtir et améliorer : produire d'abord, puis l'armée, puis le reste. */
@@ -524,7 +525,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     const before = { ...counts };
     let nothing = 0;
     let poor = 0;
-    const sessions = day <= (options.lastDay ?? options.days) ? options.sessionsPerDay : 0;
+    const sessions = sessionsOn(options, day);
     for (let session = 0; session < sessions; session++) {
       const start =
         seasonStart + (day - 1) * DAY_MS + 7 * HOUR_MS + Math.floor((session * awake) / sessions);
@@ -615,26 +616,5 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       sessionsTooPoor: poor,
     });
   }
-  // La fermeture : la partie avance seule jusqu'à la fin de la saison, puis ne bouge plus.
-  pass(seasonStart + SEASON_DAYS * DAY_MS);
-  const closing = state.tier >= BALANCE.ranking.tier ? ranking(state, "power") : null;
-  return {
-    days,
-    milestones,
-    closing: { power: totalPower(state), rank: closing?.mine.rank ?? 0 },
-  };
+  return { days, milestones, closing: closingAt(state, seasonStart) };
 }
-
-/** Le profil demandé par le propriétaire : dix connexions par jour, pillage moyen, jeu bien compris. */
-export const HUMAN_TEN_A_DAY: Omit<HumanOptions, "seed" | "worldSeed" | "slot"> = {
-  days: 27,
-  sessionsPerDay: 10,
-  sessionMinutes: 5,
-  raidsPerDay: 2,
-};
-
-/** Le même joueur, qui ne vient plus les trois derniers jours de la saison (R-139). */
-export const HUMAN_ABSENT: Omit<HumanOptions, "seed" | "worldSeed" | "slot"> = {
-  ...HUMAN_TEN_A_DAY,
-  lastDay: HUMAN_TEN_A_DAY.days - 3,
-};
