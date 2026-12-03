@@ -51,9 +51,14 @@
   text-transform: uppercase;
 }
 
-/* Les niveaux de la cellule figée : des étiquettes, pas des boutons. */
+/* La cellule figée et ses niveaux : des images, pas des boutons ; rien ne sursaute. */
+.page-closed .lens-canvas,
 .slot.is-still {
   cursor: default;
+  animation: none;
+}
+
+.slot.is-still .slot-level {
   animation: none;
 }
 

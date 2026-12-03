@@ -6,7 +6,7 @@
  */
 import { museumPlate } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, ORGANELLE_IDS } from "@o27/data";
+import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import type { ComponentProps, ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -24,6 +24,7 @@ import {
   apexPlace,
   bannerLine,
   choicesLine,
+  frozenLevels,
   levelTag,
   organelleLevel,
   speciesDetails,
@@ -59,7 +60,7 @@ function usePodium(load: PodiumPoll["load"] | null, seed: number): PodiumView {
  * emplacements du jeu ; des étiquettes à lire, pas des boutons.
  */
 function FrozenLevels({ state, lang }: { readonly state: PlayerState; readonly lang: Lang }) {
-  return ORGANELLE_IDS.filter((id) => state.organelles[id] > 0).map((id) => (
+  return frozenLevels(state).map((id) => (
     <span
       key={id}
       className={`slot is-built is-still${id === "nucleus" ? " is-core" : ""}`}

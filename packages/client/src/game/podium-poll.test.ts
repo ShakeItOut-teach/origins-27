@@ -34,6 +34,19 @@ const READY: PodiumReply = {
   mine: { world: 1, worldRank: 4, seasonRank: 40, species: SPECIES },
 };
 
+/** Un réseau qui compte ses écoutes 'online' : ajoutées moins retirées. */
+class ListeningNetwork extends EventTarget {
+  listening = 0;
+  override addEventListener(...args: Parameters<EventTarget["addEventListener"]>): void {
+    this.listening += 1;
+    super.addEventListener(...args);
+  }
+  override removeEventListener(...args: Parameters<EventTarget["removeEventListener"]>): void {
+    this.listening -= 1;
+    super.removeEventListener(...args);
+  }
+}
+
 /** Un faux serveur qui rend les réponses dans l'ordre, et une fausse minuterie qui les note. */
 function harness(replies: readonly (PodiumReply | null | "error")[], network?: EventTarget) {
   const answers = [...replies];
@@ -148,6 +161,15 @@ describe("redemander le podium", () => {
     stopped.stop();
     network.dispatchEvent(new Event("online"));
     expect(stopped.asked()).toBe(1);
+  });
+
+  it("arrêté, il retire son écoute du réseau", async () => {
+    const network = new ListeningNetwork();
+    const poll = harness([COUNTING], network);
+    await flush();
+    expect(network.listening).toBe(1);
+    poll.stop();
+    expect(network.listening).toBe(0);
   });
 
   it("chaque joueur a sa seconde, tirée de sa graine et non du hasard", () => {

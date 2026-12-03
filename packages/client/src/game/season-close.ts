@@ -6,9 +6,11 @@
 import { seasonDay, seasonEndsAt, seasonOver } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { SEASON_DAYS, zoneNameKey } from "@o27/data";
+import { ORGANELLE_IDS } from "@o27/data";
 import type { ApexLineage, BannerId, OrganelleId } from "@o27/data";
 import type { ClosedSpecies, PodiumBanner, PodiumReply } from "./podium";
 import { formatCountdown, translate } from "./text";
+import { isVisible } from "./unlock";
 import type { Lang } from "./text";
 
 /** La saison est close : plus aucune action, l'écran de fermeture prend la place du jeu. */
@@ -54,6 +56,15 @@ export function choicesLine(species: ClosedSpecies, lang: Lang): string {
       : translate(lang, "museum.aquatic");
   if (genes === "") return end;
   return translate(lang, "closing.choices").replace("{genes}", genes).replace("{lineage}", end);
+}
+
+/**
+ * Les organites dont la cellule figée montre le niveau : ceux qui sont construits, et seulement si
+ * le joueur a vu les emplacements en jeu (règle F-03 : ce qui n'est pas débloqué n'est pas rendu).
+ */
+export function frozenLevels(state: PlayerState): readonly OrganelleId[] {
+  if (!isVisible("buildSlots", state.tier)) return [];
+  return ORGANELLE_IDS.filter((id) => state.organelles[id] > 0);
 }
 
 /** L'étiquette du niveau d'un organite figé : le chiffre seul, « Niv. 3 » pour le Noyau, comme en jeu. */

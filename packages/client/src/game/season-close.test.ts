@@ -9,6 +9,7 @@ import {
   bannerLine,
   choicesLine,
   closingCountdown,
+  frozenLevels,
   levelTag,
   organelleLevel,
   podiumPending,
@@ -111,6 +112,19 @@ describe("les lignes d'une espèce du podium", () => {
 });
 
 describe("les niveaux de la cellule figée", () => {
+  it("au palier 0, aucune étiquette, même avec le Noyau au niveau 1 : le jeu n'en montrait pas", () => {
+    const fresh = at(END);
+    expect(fresh.tier).toBe(0);
+    expect(fresh.organelles.nucleus).toBe(1);
+    expect(frozenLevels(fresh)).toEqual([]);
+  });
+
+  it("dès le palier 1, les organites construits", () => {
+    const built = { ...at(END), tier: 1 };
+    const state = { ...built, organelles: { ...built.organelles, mitochondrion: 2 } };
+    expect(frozenLevels(state)).toEqual(["mitochondrion", "nucleus"]);
+  });
+
   it("le chiffre seul sur un organite, « Niv. » sur le Noyau, comme en jeu", () => {
     expect(levelTag("mitochondrion", 3, "fr")).toBe("3");
     expect(levelTag("nucleus", 4, "fr")).toBe("Niv. 4");

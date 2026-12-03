@@ -915,7 +915,11 @@ et 6 ci-dessous) :
   - les APEX sont rangés par puissance, puis cellule, puis monde, puis ordre des lignées, car le
     podium ne garde pas l'heure de prise de place qui départage la clé de la partie 6.2 ;
   - « un client trop ancien propose de recharger » (ancienne tâche 6) n'est pas fait : ce n'est
-    pas un critère de A5.
+    pas un critère de A5 ;
+  - la fermeture est tenue par la porte `SeasonGate` (`ui/SeasonGate.tsx`), pas par
+    `src/game/unlock.ts` comme le dit la partie 4.4 : la table de déblocage dit ce qu'un palier
+    montre, la porte dit si la saison est encore ouverte ; la cellule figée ne montre ses niveaux
+    que si les emplacements étaient débloqués (`frozenLevels`).
 
 **Vérifier en ligne.** La seule saison en ligne ferme le 20/12/2026 à 21 h 10 min 23 s, heure
 de Paris (partie 4.1), et le propriétaire la laisse fermer (ADR 0056, section 2). Avant, la
