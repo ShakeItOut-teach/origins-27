@@ -7,8 +7,9 @@ construit en parallèle (ADR 0053, section 2), par étapes (partie 14 ; le déco
 proposition, pas de lui) ; les parties 3 à 7, 11 (ses tables de l'étape A), 14 et 15 sont
 réécrites pour l'étape A, « la saison se ferme », avec les décisions des ADR 0023 à 0053 ; les
 parties 8 à 10 décrivent les étapes suivantes et n'ont pas été remises à jour (là où elles
-diffèrent d'un ADR, l'ADR l'emporte). Deux questions de l'étape A attendent le propriétaire
-(partie 12 bis). Ce qui est entre guillemets
+diffèrent d'un ADR, l'ADR l'emporte). Le propriétaire a répondu le 03/12/2026 aux deux questions
+de l'étape A (ADR 0056, partie 12 bis) ; celle du changement d'heure reste à lui faire confirmer
+avant mars 2027. Ce qui est entre guillemets
 et attribué au propriétaire est copié de l'ADR cité ; tout le reste est une proposition ou une
 lecture, et c'est dit à chaque fois. Les questions à lui poser sont regroupées en partie 12.
 Un texte du jeu qui existe est cité avec sa clé (`museum.aquatic`) ; un texte d'écran entre
@@ -80,7 +81,7 @@ Ce que le jeu promet déjà au joueur, et que cette conception doit tenir :
   Le « minuit » du jeu tombe donc à l'heure du début de la saison, pas à 0 h à l'horloge.
 - **Le début** : une ligne de `saisons (id, debut, graine)`. La première a été écrite par
   `now()` quand la première migration a tourné (`supabase/migrations/20261123000001_socle.sql:90`) :
-  l'heure exacte n'est pas dans le dépôt. La saison en cours finit le 20/12/2026 (plan).
+  l'heure exacte n'est pas dans le dépôt ; elle a été lue en ligne le 03/12/2026 (partie 4.1).
 - **Après le jour 27, avant la tâche A1** : `inSeason` (`packages/core/src/advance.ts`) ne
   programmait plus rien après `début + 27 × 24 h` (ni quêtes du jour, ni ligue, ni attaque de
   rival simulé), mais la production, les chantiers, les naissances et les expéditions
@@ -157,7 +158,11 @@ saisons de janvier et février 2027. La première saison touchée est celle de m
 d'été le dimanche 28 mars 2027 à 2 h) : avec des jours de 24 h, elle fermerait à 9 h. L'étape A
 construit `F = début + 27 × 24 h` ; rien de contraire à l'ADR 0028 n'est mis en ligne pour une
 saison touchée tant qu'un ADR nouveau n'a pas gardé la réponse du propriétaire à la question
-A1. L'écran dit toujours l'heure exacte.
+A1. L'écran dit toujours l'heure exacte. Sa réponse du 03/12/2026 (ADR 0056, section 3) :
+« On peut se fier à l'horaire des gens et de leur localisation. S'ils sont aux states ils
+auront quand même un 8h de dodo, plus sain comme jeu ». Elle ne choisit aucun des deux choix
+proposés ; l'ADR en garde deux lectures, à lui faire confirmer avant la saison de mars 2027.
+D'ici là, rien ne change.
 
 ## 4. La fermeture
 
@@ -170,9 +175,10 @@ client et les robots lisent la même fonction. La saison en cours
 n'est pas une vraie saison (partie 3) : elle a commencé le 23/11/2026 à l'heure où la première
 migration a tourné, et ferme 27 jours plus tard, le 20/12/2026, à la même heure. La tâche 1 a écrit
 dans le plan une fourchette tirée des heures de la CI : le 20/12/2026 entre 20 h 59 et 21 h 10,
-heure de Paris. La lecture exacte en ligne reste à faire : la réponse `/etat` de la partie de
-test porte `seasonStart`, qui est `saisons.debut` à la milliseconde, et cette partie n'est plus
-ouverte dans le navigateur de vérification (accord du propriétaire demandé pour en ouvrir une). L'écran ne dit jamais
+heure de Paris. **Lu en ligne le 03/12/2026** dans la partie de test, rouverte avec l'accord du
+propriétaire (ADR 0056, section 1) : `seasonStart` = 1795464623278, soit le 23/11/2026 à
+20 h 10 min 23 s UTC. La saison ferme donc le **20/12/2026 à 21 h 10 min 23 s, heure de
+Paris**, et le propriétaire la laisse fermer (ADR 0056, section 2 : « La laisser fermer »). L'écran ne dit jamais
 « minuit » : il dit l'heure.
 
 ### 4.2 Ce qui s'arrête
@@ -256,13 +262,13 @@ mondes (`B-12`, `B-14`).
    requête suivante qui travaille dans ce monde le compte : celle d'un de ses joueurs, ou celle
    d'un joueur d'un autre monde déjà compté (point 3). Elle lit ses lignes (au plus la taille d'un monde) ; le moteur
    calcule le rang de chacun dans son monde, les trois premières bannières de ce monde, le
-   premier de ce monde dans chacune des cinq autres catégories, et le compte des lignées
-   sorties des eaux. Le tout est écrit en un appel, dans des lignes de travail de ce monde
+   premier de ce monde dans chacune des cinq autres catégories, et, pour chaque lignée sortie
+   des eaux, son compte et son APEX dans ce monde (le plus puissant, ADR 0056). Le tout est écrit en un appel, dans des lignes de travail de ce monde
    (au plus 3 bannières, 5 premiers, 9 lignées), chacune avec sa clé de classement.
 5. **Le podium de la saison se lit par index.** Le moteur fabrique chaque clé (partie 6.2 pour
    les joueurs, partie 7 pour les bannières et les catégories) ; la base ne fait que trier par
-   cette clé, qu'elle ne sait pas fabriquer (`B-03`). Les trois premiers joueurs, les trois
-   premiers APEX, les trois premières bannières et le premier de chaque catégorie de la saison
+   cette clé, qu'elle ne sait pas fabriquer (`B-03`). Les trois premiers joueurs, l'APEX de
+   chaque lignée, les trois premières bannières et le premier de chaque catégorie de la saison
    sont les premières lignes d'un index trié par clé : leur lecture coûte le même prix avec un
    monde ou mille. Le compte des lignées de la saison est tenu par lignée (9 lignes), augmenté
    une fois par monde compté.
@@ -415,11 +421,14 @@ Construite à l'étape A (tâches 5 et 6).
   fréquente chez ses membres. Les alliances créées par les joueurs (R-140) s'y ajouteront
   quand elles existeront. Leurs membres recevront une mention sur leur planche (ADR 0027,
   réponse 10 : « oui ») à l'étape B, avec les médailles.
-- **L'APEX** (ADR 0027, réponse 12, et ADR 0028, « Le podium APEX » : « oui ») : « un récap
-  des APEX les plus puissants découverts et quel joueur l'avait ». Les joueurs sortis des eaux
-  avant `F`, classés par leur puissance à la fermeture ; pour chacun : son espèce et sa
-  lignée, le jour où il est sorti des eaux, les troupes qu'il a tuées (montrées, sans compter
-  pour le rang), et son rang parmi les APEX. _Lecture, à confirmer_ (question A2) : les
+- **L'APEX** (ADR 0027, réponse 12 ; ADR 0028, « Le podium APEX » : « oui » ; ADR 0056,
+  section 4 : « Un par lignée ») : « un récap des APEX les plus puissants découverts et quel
+  joueur l'avait ». **Un APEX par lignée** : pour chaque lignée sortie des eaux avant `F`, le
+  joueur le plus puissant à la fermeture ; pour chacun : son espèce et sa lignée, le jour où il
+  est sorti des eaux, les troupes qu'il a tuées (montrées, sans compter pour le rang). _Lecture,
+  à confirmer_ (ADR 0056) : les lignées sont montrées dans l'ordre de la puissance de leur
+  APEX, départagées sans hasard par la clé de la partie 6.2 ; une lignée que personne n'a fait
+  sortir des eaux n'a pas de place. _Lecture, à confirmer_ (question A2) : les
   troupes tuées sont les cellules adverses détruites dans les combats entre humains, que le
   jeu compte déjà (`duelPoints`) ; les proies, prédateurs et organismes simulés tués ne sont
   pas comptés aujourd'hui. Cela corrige le « Fait » de l'ADR 0027 (réponse 12 : « le jeu ne
@@ -429,12 +438,11 @@ Construite à l'étape A (tâches 5 et 6).
 - **Le joueur lui-même**, en bas, toujours : son rang dans la saison et dans son monde, sa
   ligue, ses choix. Celui qui n'est pas sur le podium voit sa place.
 
-**Le podium APEX et celui des joueurs** (fait, question A2). Les joueurs sortis des eaux
-passent devant les autres (6.2), et les APEX se classent par la puissance : dès que trois
-joueurs au moins sont sortis des eaux, les trois APEX du podium sont les trois mêmes joueurs
-que le podium des joueurs, présentés autrement. À l'étape A, le podium APEX est construit
-ainsi, comme décidé. Une autre lecture lui est soumise : un APEX par lignée (le Tyrannosaure le
-plus puissant, le Dromaéosaure le plus puissant…), classés entre eux par la puissance.
+**Le podium APEX et celui des joueurs** (question A2, tranchée le 03/12/2026). Classés tous
+ensemble par la puissance, les trois APEX auraient été les trois mêmes joueurs que le podium
+des joueurs, puisque les sortis des eaux passent devant (6.2). À la question, le propriétaire a
+choisi « Un par lignée » (ADR 0056, section 4) : le podium APEX montre le plus puissant de
+chaque lignée (au plus neuf, table `LINEAGES`), et l'étape A le construit ainsi (tâche A4).
 
 ## 8. La médaille d'honneur et l'apparence
 
@@ -515,6 +523,10 @@ Proposition technique, pour `backend-senior` (un ADR la fixera) :
   nouvelle écrite dans la ligne.
 
 ### 9.3 Jouer entre amis
+
+_Note du 03/12/2026_ : écrite avant les ADR 0029 à 0032, qui la remplacent pour l'ami et son
+placement. Proposition, à faire accepter (plan, R-141) : R-141 construit l'ami, son placement
+et la case propre, et cette partie sera mise à jour avec sa session.
 
 « se regrouper après avoir rejoint une alliance dans une même zone ». Le jeu ne le permet pas
 aujourd'hui. Propositions (question 15), deux pièces :
@@ -606,7 +618,7 @@ Propositions (question 14), toutes mesurées dans ce que la base garde :
     la saison est prêt**, et au plus tard avec `fins_de_saison`. Elles ne gardent aucun
     identifiant de joueur.
   - `podiums` (le podium de la saison) : **archive bornée**, une ligne par saison (au plus
-    3 joueurs, 3 APEX, 3 alliances, 5 premiers de catégorie et 9 lignées), quel que soit le
+    3 joueurs, 9 APEX (un par lignée), 3 alliances, 5 premiers de catégorie et 9 lignées), quel que soit le
     nombre de joueurs ou de mondes. Elle ne garde aucun identifiant de joueur : le nom de
     l'espèce, le monde, la place, la bannière et les choix. Rien n'y est donc à effacer avec un
     compte ; le joueur s'y reconnaît par sa ligne de `fins_de_saison`, tant qu'elle existe.
@@ -694,8 +706,9 @@ Chacune a une proposition. Répondre « oui » suffit ; sinon, corriger.
 
 ## 12 bis. Questions de l'étape A (03/12/2026)
 
-Les réponses des ADR 0026 à 0053 tranchent ce que l'étape A construit, sauf deux points. Pour
-l'un comme pour l'autre, ce que l'étape A construit tient l'ADR, et se change sans tout refaire.
+Les réponses des ADR 0026 à 0053 tranchaient ce que l'étape A construit, sauf deux points. Le
+propriétaire a répondu le 03/12/2026 (ADR 0056) : A2 est tranchée ; A1 reste ouverte, sans
+effet avant la saison de mars 2027.
 
 - **A1. Le changement d'heure.** Décidé : « 8h » (ADR 0027), heure de Paris (ADR 0028 : à la
   question « Les 8 h sont-elles l'heure de Paris », réponse « oui »). Le jeu compte des jours de
@@ -704,13 +717,17 @@ l'un comme pour l'autre, ce que l'étape A construit tient l'ADR, et se change s
   janvier et février 2027. Proposition, pas de lui : pour ces saisons-là, raccourcir le dernier
   jour d'une heure, pour fermer à 8 h comme décidé (et l'allonger d'une heure quand une saison
   traverse le passage à l'heure d'hiver). Autre choix : garder des jours de 24 h et fermer à
-  9 h (ou 7 h) ces mois-là.
+  9 h (ou 7 h) ces mois-là. **Sa réponse** (ADR 0056, section 3) : « On peut se fier à
+  l'horaire des gens et de leur localisation. S'ils sont aux states ils auront quand même un
+  8h de dodo, plus sain comme jeu ». Elle ne choisit aucun des deux ; deux lectures sont dans
+  l'ADR, à lui faire confirmer avant mars 2027.
 - **A2. Le podium APEX.** À la question « Le podium APEX se classe-t-il par la puissance, avec
   les troupes tuées affichées à côté ? », il a répondu « oui » (ADR 0028). Comme les joueurs
   sortis des eaux passent devant les autres (ADR 0026, réponse 13), les trois APEX sont alors
-  les trois mêmes joueurs que le podium des joueurs, présentés autrement. C'est ce que l'étape A
-  construit. Autre lecture, proposition, pas de lui : le plus puissant de chaque lignée
-  (Tyrannosaure, Dromaéosaure…). Et pour les troupes tuées : les cellules adverses détruites
+  les trois mêmes joueurs que le podium des joueurs, présentés autrement. Proposition, pas de
+  lui : le plus puissant de chaque lignée (Tyrannosaure, Dromaéosaure…). **Sa réponse** (ADR
+  0056, section 4) : « Un par lignée ». L'étape A construit donc un APEX par lignée (partie 7,
+  tâche A4). Et pour les troupes tuées : les cellules adverses détruites
   dans les combats entre joueurs, que le jeu compte déjà (`duelPoints`) ; les proies et les
   organismes simulés tués ne sont pas comptés.
 
@@ -849,21 +866,23 @@ et 6 ci-dessous) :
   `deserializeState`.
 - **A3 — Le robot « absent »** (tâche 4), inchangée.
 - **A4 — Le classement de la saison et le podium** (tâche 5, partie 4.3, points 4 à 7, et le lot pris dans le premier monde pas encore compté du point 3).
-  `packages/core` (clés de classement, rangs et résultats d'un monde), migration (lignes de
+  `packages/core` (clés de classement, rangs et résultats d'un monde, dont l'APEX de chaque
+  lignée, ADR 0056), migration (lignes de
   travail des mondes, `podiums`, rang dans la saison par lots), chemin `podium` et sa limite
   (`B-08`). Terminé quand : tests du moteur sur les règles de 6.2 et 7 (égalités comprises,
-  aucun hasard) ; test SQL, podium de deux mondes lu par index, lignes de travail effacées
+  aucun hasard ; un APEX par lignée, une lignée sans joueur sorti des eaux sans place) ; test SQL, podium de deux mondes lu par index, lignes de travail effacées
   ensuite, un monde sans aucune place compté comme compté, un monde dont aucun joueur ne revient
   figé puis compté par les seules requêtes d'un autre monde jusqu'au podium prêt, deux mondes comptés en même temps sans s'attendre en croix, rang dans la saison compté par lots et seulement une fois le podium prêt, une clôture n'écrit jamais plus que le plafond
   par saison (`B-13`), `podiums` sans identifiant de joueur (`C-09`) ; tests du serveur du
   chemin `podium` ; la mesure de la clôture (parties à figer, figées, mises de côté, partie 13) se lit sur l'écran du gardien. Les médailles sont l'étape B.
 - **A5 — L'écran de fermeture** (tâche 6). Terminé quand : au jour 27, le compte à rebours dit
   l'heure ; après `F`, plus aucun bouton d'action, la cellule figée, la planche, les rangs, le
-  podium et ses choix réalisés, « Le podium se compte » tant qu'il n'est pas prêt ; captures
+  podium (dont l'APEX de chaque lignée, ADR 0056) et ses choix réalisés, « Le podium se compte » tant qu'il n'est pas prêt ; captures
   téléphone et ordinateur. L'onglet de la saison finie et le bouton « Entrer dans la saison
   II » sont l'étape B.
 
-**Vérifier en ligne.** La seule saison en ligne ferme le 20/12/2026 (partie 4.1). Avant, la
+**Vérifier en ligne.** La seule saison en ligne ferme le 20/12/2026 à 21 h 10 min 23 s, heure
+de Paris (partie 4.1), et le propriétaire la laisse fermer (ADR 0056, section 2). Avant, la
 partie de test en ligne ne peut montrer que ce qui précède `F` (le compte à rebours, rien de
 cassé) ; la fermeture elle-même, le podium et l'écran se vérifient en ligne ce jour-là, sur
 cette partie, et d'ici là par les tests du moteur, du serveur et de la base, et par l'écran
@@ -957,7 +976,8 @@ qu'il ne connaît pas, ou propose de recharger, sans jamais boucler).
     tables nouvelles suivent `transferer`, ont leur purge ou leur plafond (partie 11), et sont
     couvertes par le test de suppression du compte. Après la réponse à la question 16 ; avant
     `F` + 30 jours.
-12. **Jouer entre amis** — `equilibrage` (règle et chiffres), `backend-senior` (ordre nouveau,
+12. **Jouer entre amis** (voir la note de la partie 9.3 : proposition, R-141 la construit) —
+    `equilibrage` (règle et chiffres), `backend-senior` (ordre nouveau,
     position gardée dans la partie, lien d'ami), `interface-senior` (choisir l'allié et la
     case). Après le 20/12, avant le jour 9 de la saison 2. Terminé quand : test du moteur (une
     fois par saison, refus pendant une attaque, case libre, portée) ; la version de l'état
@@ -975,7 +995,8 @@ Chaque tâche ajoute sa mesure (partie 13) à l'écran du gardien.
   proposé : la tâche A1 seule suffit pour que rien ne bouge après `F`.
 - **L'heure de `F`** (mis à jour le 03/12/2026). Une vraie saison ouvre le 1er à 8 h, heure de
   Paris (ADR 0027, 0028) ; l'écart d'une heure les mois de changement d'heure est la question
-  A1 (partie 12 bis). La saison de test en cours ferme à l'heure où la première migration a
+  A1 (partie 12 bis), à laquelle sa réponse (ADR 0056, section 3) laisse deux lectures à lui
+  faire confirmer avant mars 2027. La saison de test en cours ferme à l'heure où la première migration a
   tourné, qui peut tomber la nuit : sans effet, aucun vrai joueur n'y joue (ADR 0026,
   réponse 1).
 - **Une partie figée trop tard.** Si la clôture par lots s'arrête, le podium n'est pas compté.
@@ -1002,6 +1023,7 @@ Chaque tâche ajoute sa mesure (partie 13) à l'écran du gardien.
   Elle est donnée (ADR 0027 : « oui ») pour cet effacement-là seulement.
 - **Le 20/12/2026, la seule saison en ligne ferme** (partie 4.1). Dès l'étape A en ligne, la
   partie de test et toutes les vérifications en ligne des autres sessions (R-140, R-141,
-  R-142…) trouveront une saison fermée : plus aucun ordre accepté. Il faudra avant cette date
-  soit l'étape B (une saison suivante qui s'ouvre), soit décider de repousser la fin de cette
-  saison de test. C'est une question à poser au propriétaire avant le 20/12.
+  R-142…) trouveront une saison fermée : plus aucun ordre accepté. À la question, le
+  propriétaire a répondu « La laisser fermer » (ADR 0056, section 2) : elle n'est pas
+  repoussée ; après le 20/12, les vérifications en ligne ne voient que la saison fermée,
+  jusqu'à l'étape B.
