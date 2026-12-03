@@ -3,7 +3,7 @@
  * (ce que les autres humains de la saison voient de lui) et de quoi mesurer l'audience.
  */
 import { humanCard } from "@o27/core";
-import { CHEAT } from "@o27/data";
+import { CHEAT, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
 import type { PlayerState } from "@o27/core";
 import { dayOf, describeOrder, describeTake, describeVisit } from "./community";
 import type { FeedbackDeps } from "./community";
@@ -111,6 +111,16 @@ export async function playState(
       p_saison: reply.state.seasonStart,
       p_planche: visit.plate,
     });
+    // Les gestes faits à l'écran : des totaux par jour et par palier, sans le joueur.
+    if (Object.keys(visit.gestures).length > 0) {
+      later(deps, "noter_gestes", {
+        p_jour: visit.day,
+        p_palier: visit.tier,
+        p_gestes: visit.gestures,
+        p_plafond: GESTURE_MAX,
+        p_garder_jours: GESTURE_KEEP_DAYS,
+      });
+    }
   }
   return json(STATUS[reply.status], reply);
 }

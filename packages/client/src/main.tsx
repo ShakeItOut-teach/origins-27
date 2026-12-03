@@ -12,6 +12,7 @@ import { App } from "./App";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
+import { countGesturesOn } from "./game/gestures";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
 import { SAVE_KEY, createStore } from "./game/store";
 import { initialLang, saveLang } from "./game/text";
@@ -136,6 +137,9 @@ const api =
           source,
         }),
       });
+
+// Les gestes faits à l'écran ne se comptent que s'ils peuvent partir au serveur (règle C-17).
+if (api !== null) countGesturesOn(window.localStorage);
 
 // L'adresse est nettoyée une fois le lien réglé ; après une panne, elle garde le code pour
 // réessayer.

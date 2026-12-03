@@ -3,7 +3,14 @@
 // réponse ». Ces tests ont été écrits d'après `supabase/functions/jeu/index.ts` avant que sa
 // logique ne passe ici : ils prouvent que le remaniement n'a rien changé.
 import { CROWD_MAX_TAKEN, DAY_MS } from "@o27/core";
-import { BALANCE, RATE_LIMITS, SEASON_CLOSING, SEASON_DAYS } from "@o27/data";
+import {
+  BALANCE,
+  GESTURE_KEEP_DAYS,
+  GESTURE_MAX,
+  RATE_LIMITS,
+  SEASON_CLOSING,
+  SEASON_DAYS,
+} from "@o27/data";
 import type { ServerRoute } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { CHAT_LIMITS } from "./chat";
@@ -134,6 +141,27 @@ describe("/etat", () => {
       },
     ]);
     expect(t.logs).toEqual([]);
+  });
+
+  it("les gestes comptés par l'appareil sont notés, sans le joueur ; sans geste, rien", async () => {
+    const t = setup();
+    await t.post("etat", { info: INFO, gestures: { goTo: 2 } });
+    expect(t.waiting).toHaveLength(4);
+    await t.settle();
+    expect(t.db.argsOf("noter_gestes")).toEqual([
+      {
+        p_jour: "2027-01-04",
+        p_palier: 0,
+        p_gestes: { goTo: 2 },
+        p_plafond: GESTURE_MAX,
+        p_garder_jours: GESTURE_KEEP_DAYS,
+      },
+    ]);
+    const u = setup();
+    await u.post("etat", { info: INFO, gestures: { goTo: 0 } });
+    expect(u.waiting).toHaveLength(3);
+    await u.settle();
+    expect(u.db.argsOf("noter_gestes")).toEqual([]);
   });
 
   it("un travail d'après la réponse qui échoue est écrit au journal, la réponse reste 200", async () => {
@@ -530,6 +558,9 @@ describe("/stats", () => {
     t.db.answer("statistiques_combats", () => ({ attaques: 1 }));
     t.db.answer("statistiques_alliances", () => ({ messages7j: 2 }));
     t.db.answer("statistiques_cloture", () => ({ figees: 4 }));
+    t.db.answer("statistiques_gestes", () => [
+      { jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 },
+    ]);
     return t;
   }
 
@@ -556,6 +587,7 @@ describe("/stats", () => {
           combats: { attaques: 1 },
           alliances: { messages7j: 2 },
           cloture: { figees: 4 },
+          gestes: [{ jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 }],
         },
       },
     });
@@ -568,6 +600,10 @@ describe("/stats", () => {
     expect(t.db.argsOf("statistiques_cloture")).toEqual([
       { p_joueur: "joueur-1", p_saison: 1, p_essais: SEASON_CLOSING.attempts },
     ]);
+    // Les gestes ne dépendent pas de la saison : des totaux par jour.
+    expect(t.db.argsOf("statistiques_gestes")).toEqual([
+      { p_joueur: "joueur-1", p_aujourdhui: "2027-01-04" },
+    ]);
   });
 
   it("sans saison, ou une partie des chiffres en panne : le reste suffit", async () => {
@@ -575,9 +611,22 @@ describe("/stats", () => {
     t.noSeason();
     const alone = await t.post("stats");
     expect(alone.body).toEqual({
-      stats: { joueurs: 3, ocean: null, combats: null, alliances: null, cloture: null },
+      stats: {
+        joueurs: 3,
+        ocean: null,
+        combats: null,
+        alliances: null,
+        cloture: null,
+        gestes: [{ jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 }],
+      },
     });
-    expect(t.names()).toEqual(["getUser", "prendre_jeton", "statistiques", "saisons"]);
+    expect(t.names()).toEqual([
+      "getUser",
+      "prendre_jeton",
+      "statistiques",
+      "saisons",
+      "statistiques_gestes",
+    ]);
 
     const u = stats(true);
     const failure = { message: "ocean" };
@@ -585,12 +634,20 @@ describe("/stats", () => {
     u.db.fail("statistiques_combats", failure);
     u.db.fail("statistiques_alliances", failure);
     u.db.fail("statistiques_cloture", failure);
+    u.db.fail("statistiques_gestes", failure);
     const partial = await u.post("stats");
     expect(partial.status).toBe(200);
     expect(partial.body).toEqual({
-      stats: { joueurs: 3, ocean: null, combats: null, alliances: null, cloture: null },
+      stats: {
+        joueurs: 3,
+        ocean: null,
+        combats: null,
+        alliances: null,
+        cloture: null,
+        gestes: null,
+      },
     });
-    expect(u.logs).toEqual([failure, failure, failure, failure]);
+    expect(u.logs).toEqual([failure, failure, failure, failure, failure]);
   });
 
   it("une erreur de la base : 500 { error: server }", async () => {

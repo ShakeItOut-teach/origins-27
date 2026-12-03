@@ -50,6 +50,7 @@ export const MESSAGE = {
 function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   for (const name of [
     "noter_visite",
+    "noter_gestes",
     "noter_ordre",
     "noter_refus",
     "montrer_vitrine",

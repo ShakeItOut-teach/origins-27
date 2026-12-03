@@ -2,6 +2,7 @@ import type { TextKey } from "@o27/data";
 import { useState } from "react";
 import type { Dispatch, SetStateAction, SubmitEvent } from "react";
 import { MAX_LENGTH, coordsRefusal, readCoords } from "../game/coords";
+import { noteGesture } from "../game/gestures";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { centerCamera } from "../game/worldView";
@@ -26,6 +27,7 @@ export function CoordsGo(props: {
       return;
     }
     setWrong(null);
+    noteGesture("goTo");
     props.onCamera((camera) => centerCamera(camera, reading.spot));
     setOpen(false);
   };

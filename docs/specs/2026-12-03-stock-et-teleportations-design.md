@@ -592,7 +592,12 @@ captures téléphone et ordinateur. Une tâche qui change la partie sauvegardée
 
 Les mesures de l'écran (partie 14), dont les usages du champ « Aller à », demandent de compter
 un geste fait à l'écran, sans donnée personnelle. La tâche 1 ne le fait pas. La tâche 2 construit
-ce compte, pour le stock, et y branche « Aller à ».
+ce compte, pour le stock, et y branche « Aller à ». Fait le 03/12/2026, avant le stock, dans sa
+propre PR : l'appareil compte ses gestes (`client/src/game/gestures.ts`, clé `o27.gestes.v1`)
+et les envoie avec sa visite suivante ; la base n'en garde que des totaux par jour, palier et
+geste (`usage_gestes`), lus par un gardien dans `/stats` (`gestes`). L'écran des statistiques
+ne les montre pas encore : `StatsPanel.tsx` et `game/community.ts` sont en dette et ne peuvent
+pas grossir ; les montrer demande d'abord d'en sortir du code, dans une tâche à part.
 
 Le groupement de l'alliance (6.4) reste à attribuer : il n'est dans aucune de ces tâches.
 
