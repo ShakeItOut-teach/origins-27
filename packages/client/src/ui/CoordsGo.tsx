@@ -1,7 +1,7 @@
 import type { TextKey } from "@o27/data";
 import { useState } from "react";
 import type { Dispatch, SetStateAction, SubmitEvent } from "react";
-import { parseCoords } from "../game/coords";
+import { MAX_LENGTH, coordsRefusal, readCoords } from "../game/coords";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { centerCamera } from "../game/worldView";
@@ -17,13 +17,16 @@ export function CoordsGo(props: {
   const t = (key: TextKey): string => translate(props.lang, key);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
-  const [wrong, setWrong] = useState(false);
+  const [wrong, setWrong] = useState<"unreadable" | "outside" | null>(null);
   const submit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    const spot = parseCoords(text);
-    setWrong(spot === null);
-    if (spot === null) return;
-    props.onCamera((camera) => centerCamera(camera, spot));
+    const reading = readCoords(text);
+    if ("problem" in reading) {
+      setWrong(reading.problem);
+      return;
+    }
+    setWrong(null);
+    props.onCamera((camera) => centerCamera(camera, reading.spot));
     setOpen(false);
   };
   return (
@@ -35,7 +38,7 @@ export function CoordsGo(props: {
         data-testid="coords-go-open"
         onClick={() => {
           setOpen((was) => !was);
-          setWrong(false);
+          setWrong(null);
         }}
       >
         {t("action.goTo")}
@@ -47,9 +50,9 @@ export function CoordsGo(props: {
             type="text"
             inputMode="text"
             autoComplete="off"
-            maxLength={40}
+            maxLength={MAX_LENGTH}
             aria-label={t("label.goTo")}
-            aria-invalid={wrong}
+            aria-invalid={wrong !== null}
             placeholder={t("label.goTo")}
             value={text}
             data-testid="coords-go-input"
@@ -60,9 +63,9 @@ export function CoordsGo(props: {
           <button type="submit" className="button coords-go-show" data-testid="coords-go-show">
             {t("action.showCoords")}
           </button>
-          {wrong && (
+          {wrong !== null && (
             <p className="coords-go-wrong" role="alert" data-testid="coords-go-wrong">
-              {t("state.badCoords")}
+              {coordsRefusal(props.lang, wrong)}
             </p>
           )}
         </form>

@@ -15,20 +15,20 @@
 .world-ruler-column {
   top: 0;
   bottom: 0;
-  border-left: 1px dotted color-mix(in srgb, var(--on-dark) 28%, transparent);
+  border-left: 1px dotted color-mix(in srgb, var(--bone) 28%, transparent);
 }
 
 .world-ruler-row {
   left: 0;
   right: 0;
-  border-top: 1px dotted color-mix(in srgb, var(--on-dark) 28%, transparent);
+  border-top: 1px dotted color-mix(in srgb, var(--bone) 28%, transparent);
 }
 
 .world-ruler-label {
   position: absolute;
-  padding: 0 3px;
-  background: color-mix(in srgb, var(--lens-edge) 75%, transparent);
-  color: var(--on-dark);
+  padding: 0 var(--space-1);
+  background: color-mix(in srgb, var(--plate) 75%, transparent);
+  color: var(--bone);
   font-family: var(--font-number);
   font-size: var(--font-size-1);
   letter-spacing: 0.04em;

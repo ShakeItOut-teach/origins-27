@@ -30,11 +30,14 @@
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-number);
-  font-size: var(--font-size-3);
+  /* 17 px : en dessous de 16 px, Safari agrandit la page quand on touche le champ. */
+  font-size: var(--font-size-4);
 }
 
-.coords-go-input:focus-visible {
-  outline: 3px solid var(--iodine);
+/* Sur le papier, l'anneau est à l'encre : la gomme-gutte n'y serait pas assez lisible. */
+.coords-go-input:focus-visible,
+.coords-go-form .coords-go-show:focus-visible {
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 

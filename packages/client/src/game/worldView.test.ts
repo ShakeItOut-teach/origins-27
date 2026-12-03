@@ -104,6 +104,13 @@ describe("se repérer sur la grande carte", () => {
     expect(rulerTicks({ x: 0, y: 0, span: SPAN.max }, 1).step).toBe(50);
   });
 
+  it("une carte sans hauteur ou très écrasée ne fige pas l'écran : peu de graduations", () => {
+    for (const aspect of [0, 1 / 1000, 1000, Number.NaN, Number.POSITIVE_INFINITY]) {
+      const ticks = rulerTicks({ x: 0, y: 0, span: 100 }, aspect);
+      expect(ticks.columns.length + ticks.rows.length).toBeLessThan(60);
+    }
+  });
+
   it("sur un écran en hauteur, il y a plus de graduations en hauteur qu'en largeur", () => {
     const ticks = rulerTicks({ x: 0, y: 0, span: 100 }, 2);
     expect(ticks.rows.length).toBeGreaterThan(ticks.columns.length);

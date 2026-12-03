@@ -114,4 +114,5 @@ export const enMap = {
   "action.showCoords": "Show",
   "label.goTo": "Coordinates, for example 12 E 40 N",
   "state.badCoords": "Write two numbers, for example 12 E 40 N.",
+  "state.coordsOutside": "That is outside the ocean: each number goes up to {n}.",
 } as const satisfies Record<keyof typeof frMap, string>;

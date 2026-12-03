@@ -1,6 +1,14 @@
 import { depthAt } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { axisLabel, formatCoords, parseCoords, placeLine } from "./coords";
+import { oceanRadius } from "@o27/core";
+import {
+  axisLabel,
+  coordsRefusal,
+  formatCoords,
+  parseCoords,
+  placeLine,
+  readCoords,
+} from "./coords";
 import { formatDepth } from "./text";
 
 describe("les coordonnées d'une case", () => {
@@ -52,6 +60,17 @@ describe("lire des coordonnées écrites par le joueur", () => {
   it("refuse une case hors de l'océan", () => {
     expect(parseCoords("400 E 0 N")).toBeNull();
     expect(parseCoords("0 E 9999 N")).toBeNull();
+  });
+
+  it("le refus dit ce qui manque : deux nombres, ou des nombres dans l'océan", () => {
+    expect(readCoords("abc")).toEqual({ problem: "unreadable" });
+    expect(readCoords("400 E 0 N")).toEqual({ problem: "outside" });
+    expect(readCoords("12 E 40 N")).toEqual({ spot: { x: 12, y: -40 } });
+    expect(coordsRefusal("fr", "unreadable")).toBe("Écrivez deux nombres, par exemple 12 E 40 N.");
+    expect(coordsRefusal("fr", "outside")).toBe(
+      `C'est hors de l'océan : chaque nombre va jusqu'à ${String(oceanRadius())}.`,
+    );
+    expect(coordsRefusal("en", "outside")).toContain(String(oceanRadius()));
   });
 });
 
