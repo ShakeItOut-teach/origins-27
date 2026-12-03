@@ -982,6 +982,11 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   cette heure, une fois A1 en ligne, les ordres sont refusés (`closed`) et chaque partie
   reste figée à la fermeture. L'heure exacte est à confirmer dans la partie de test en ligne.
 
+  **La mesure de la clôture (relecture de la tâche A2, 03/12/2026).** Les parties à figer,
+  figées et mises de côté (spécification, partie 13) se lisent sur l'écran du gardien au plus
+  tard avec la tâche A4 : tant que l'appel planifié n'existe pas (spécification, partie 4.3,
+  point 8), c'est elle qui montre qu'une clôture attend.
+
 - **Terminé quand :** la spécification est écrite et acceptée par le propriétaire ; le jour 28
   venu, le serveur est fermé comme elle le dit et l'écran montre le podium ; tests du moteur
   et du serveur ; captures téléphone et ordinateur.

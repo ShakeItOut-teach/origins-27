@@ -7,13 +7,16 @@ import type { PlayerState } from "@o27/core";
 import { dayOf, describeOrder, describeTake, describeVisit } from "./community";
 import type { FeedbackDeps } from "./community";
 import type { DbClient, DbResult } from "./db";
+import { freezeFirst } from "./freeze";
+import type { FreezeDeps } from "./freeze";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
 
 export type PlayDeps = ServerDeps &
-  FeedbackDeps & {
+  FeedbackDeps &
+  Pick<FreezeDeps, "crowdOfWorld"> & {
     readonly db: DbClient;
     readonly log: (error: unknown) => void;
     readonly waitUntil: (work: Promise<unknown>) => void;
@@ -52,6 +55,8 @@ export async function playState(
   playerId: string,
   body: unknown,
 ): Promise<GameResponse> {
+  // Après la fermeture, un lot de parties est figé d'abord (R-139).
+  await freezeFirst(deps, playerId);
   const reply = await handleState(deps, playerId);
   if (reply.status === "done") {
     showCard(deps, playerId, reply.state);
@@ -78,6 +83,7 @@ export async function playOrder(
   playerId: string,
   body: unknown,
 ): Promise<GameResponse> {
+  await freezeFirst(deps, playerId);
   const reply = await handleOrder(deps, playerId, body);
   const record =
     reply.status === "done" ? describeOrder(playerId, reply.state.now, body, reply) : null;

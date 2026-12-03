@@ -45,7 +45,7 @@ export interface VisitRecord {
   readonly installed: boolean | null;
   /** Le mot court du lien par lequel le joueur est arrivé. Seule la première visite compte. */
   readonly source: string | null;
-  /** La planche du Muséum à garder, dès que le Muséum est ouvert ou la saison finie. */
+  /** La planche du Muséum à garder, dès que le Muséum est ouvert, jusqu'à la fermeture. */
   readonly plate: MuseumPlate | null;
 }
 
@@ -73,7 +73,9 @@ export function describeVisit(
     device: info?.device ?? null,
     installed: info?.installed ?? null,
     source: info?.source ?? null,
-    plate: state.tier >= MUSEUM_TIER || seasonOver(state, now) ? museumPlate(state) : null,
+    // Après la fermeture, la planche n'est plus écrite par la visite : c'est le lot qui fige la
+    // partie qui l'écrit, une fois (R-139).
+    plate: state.tier >= MUSEUM_TIER && !seasonOver(state, now) ? museumPlate(state) : null,
   };
 }
 

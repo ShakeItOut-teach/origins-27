@@ -46,7 +46,7 @@ export const MESSAGE = {
   reported: false,
 };
 
-/** Les fonctions de la base qui ne font que noter, et celles du monde et des combats. */
+/** Les fonctions de la base qui ne font que noter, et celles du monde, des combats et de la clôture. */
 function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   for (const name of [
     "noter_visite",
@@ -69,6 +69,9 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
       : { cards: [CARL], taken: { "d:1:1:5": "7" } },
   );
   db.answer("attaques_dues", () => []);
+  db.answer("effacer_saisons_finies", () => 0);
+  db.answer("prendre_lot_a_figer", () => null);
+  db.answer("ecrire_lot_fige", () => 0);
   db.answer("renforts_de", () => []);
   db.answer("regler_attaque", () => true);
 }

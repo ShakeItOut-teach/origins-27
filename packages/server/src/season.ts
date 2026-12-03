@@ -71,6 +71,11 @@ export interface CrowdCache {
    * dit le monde ; deux mondes ne se voient jamais.
    */
   readonly read: (season: number, playerId: string) => Promise<Crowd>;
+  /**
+   * La foule d'un monde donné de la saison : celle des parties qu'on fige (R-139). `null` (et le
+   * journal) si la base ne répond pas : on ne fige pas une partie dans une foule vide.
+   */
+  readonly tryWorld: (season: number, world: number) => Promise<Crowd | null>;
   /** Oublie la foule : la prochaine visite la relira (un chef élu, une guerre déclarée). */
   readonly forget: () => void;
 }
@@ -115,7 +120,7 @@ export function createCrowdCache(
       kept.delete(oldest);
     }
   };
-  const readWorld = async (season: number, world: number): Promise<Crowd> => {
+  const tryWorld = async (season: number, world: number): Promise<Crowd | null> => {
     const now = clock();
     const key = `${String(season)}/${String(world)}`;
     const known = kept.get(key);
@@ -128,7 +133,7 @@ export function createCrowdCache(
     });
     if (error !== null) {
       log(error);
-      return readCrowd([]);
+      return null;
     }
     keep(key, { at: now, cards: data });
     return readCrowd(data);
@@ -136,8 +141,9 @@ export function createCrowdCache(
   return {
     async read(season, playerId) {
       const world = await worldOf(db, season, playerId, log);
-      return world === null ? readCrowd([]) : readWorld(season, world);
+      return (world === null ? null : await tryWorld(season, world)) ?? readCrowd([]);
     },
+    tryWorld,
     forget: () => {
       kept.clear();
     },

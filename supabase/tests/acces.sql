@@ -1543,12 +1543,367 @@ $$;
 
 set local enable_seqscan = on;
 
+-- 8 quater. La saison se ferme (R-139, tâche A2) : les parties de chaque monde sont figées par
+-- lots, prises sans attendre les autres et par joueur croissant ; une ligne qui échoue est mise
+-- de côté sans bloquer les autres ; tout s'efface 30 jours après la fin ; la partie figée suit
+-- le transfert vers un compte.
+reset role;
+insert into auth.users (id, is_anonymous) values
+  ('00000000-0000-4000-8000-0000000006a1', false),
+  ('00000000-0000-4000-8000-0000000006a2', false),
+  ('00000000-0000-4000-8000-0000000006a3', false),
+  ('00000000-0000-4000-8000-0000000006a4', false),
+  ('00000000-0000-4000-8000-0000000006a5', false),
+  ('00000000-0000-4000-8000-0000000006a6', false),
+  ('00000000-0000-4000-8000-0000000006a7', false),
+  ('00000000-0000-4000-8000-0000000006b1', true),
+  ('00000000-0000-4000-8000-0000000006b2', false);
+
+do $$
+declare
+  -- Créés dans le désordre : le lot doit quand même les prendre par joueur croissant.
+  joueurs constant uuid[] := array[
+    '00000000-0000-4000-8000-0000000006a4',
+    '00000000-0000-4000-8000-0000000006a2',
+    '00000000-0000-4000-8000-0000000006a1',
+    '00000000-0000-4000-8000-0000000006a3',
+    '00000000-0000-4000-8000-0000000006a5',
+    '00000000-0000-4000-8000-0000000006a6',
+    '00000000-0000-4000-8000-0000000006a7'
+  ]::uuid[];
+  sans_partie constant uuid := '00000000-0000-4000-8000-0000000006a7';
+  anonyme constant uuid := '00000000-0000-4000-8000-0000000006b1';
+  compte constant uuid := '00000000-0000-4000-8000-0000000006b2';
+  -- La date d'effacement que le serveur donnerait : la saison de cette section est plus jeune.
+  vieux constant timestamptz := '2000-01-15';
+  la_saison bigint;
+  en_cours bigint;
+  pris jsonb;
+  lignes jsonb;
+  ecrites integer;
+begin
+  -- Une saison à part, commencée il y a longtemps, de mondes de 4 places.
+  insert into public.saisons (debut, graine) values ('2000-02-01', 6) returning id into la_saison;
+  for i in 1..7 loop
+    perform public.prendre_place(la_saison, joueurs[i], 4);
+  end loop;
+  -- Six parties sur sept : la septième place n'a pas de partie (sa création a échoué).
+  for i in 1..6 loop
+    insert into public.etats_joueur (joueur, saison, etat, version)
+    values (joueurs[i], la_saison, jsonb_build_object('n', i), 1);
+  end loop;
+  if public.monde_de(la_saison, joueurs[1]) <> 1 or public.monde_de(la_saison, joueurs[5]) <> 2 then
+    raise exception 'ECHEC : les places de la section 8 quater ne sont pas dans deux mondes';
+  end if;
+
+  -- Un joueur sans place dans la saison : rien à prendre.
+  if public.prendre_lot_a_figer(la_saison, compte, 4, 2, 3, 60, vieux) is not null then
+    raise exception 'ECHEC : un lot est pris pour un joueur sans place';
+  end if;
+
+  -- Le premier lot du monde 1 : la file de ce monde seulement est remplie, le lot est pris par
+  -- joueur croissant.
+  pris := public.prendre_lot_a_figer(la_saison, joueurs[1], 4, 2, 3, 60, vieux);
+  if (pris ->> 'monde')::integer <> 1 then
+    raise exception 'ECHEC : le lot n''est pas pris dans le monde du joueur : %', pris;
+  end if;
+  if jsonb_array_length(pris -> 'lot') <> 2
+    or (pris -> 'lot' -> 0 ->> 'joueur')::uuid <> '00000000-0000-4000-8000-0000000006a1'
+    or (pris -> 'lot' -> 1 ->> 'joueur')::uuid <> '00000000-0000-4000-8000-0000000006a2' then
+    raise exception 'ECHEC : le lot n''est pas pris par joueur croissant : %', pris;
+  end if;
+  if (pris -> 'lot' -> 0 ->> 'version')::integer <> 1
+    or (pris -> 'lot' -> 0 -> 'etat' ->> 'n')::integer <> 3
+    or (pris -> 'lot' -> 0 ->> 'place')::integer <> 2
+    or (pris -> 'lot' -> 0 ->> 'prisLe')::bigint <= 0 then
+    raise exception 'ECHEC : le lot ne donne pas la partie, sa version et sa place : %', pris;
+  end if;
+  if (select count(*) from public.fins_de_saison f where f.saison = la_saison) <> 4
+    or exists (select 1 from public.fins_de_saison f where f.saison = la_saison and f.monde <> 1)
+    or (select count(*) from public.clotures_monde c where c.saison = la_saison) <> 1 then
+    raise exception 'ECHEC : la file d''un autre monde est remplie, ou celle-ci ne l''est pas';
+  end if;
+
+  -- Le lot suivant ne reprend pas les lignes réservées : il prend les deux autres.
+  pris := public.prendre_lot_a_figer(la_saison, joueurs[2], 4, 2, 3, 60, vieux);
+  if jsonb_array_length(pris -> 'lot') <> 2
+    or (pris -> 'lot' -> 0 ->> 'joueur')::uuid <> '00000000-0000-4000-8000-0000000006a3'
+    or (pris -> 'lot' -> 1 ->> 'joueur')::uuid <> '00000000-0000-4000-8000-0000000006a4' then
+    raise exception 'ECHEC : un lot reprend des lignes réservées : %', pris;
+  end if;
+  if jsonb_array_length(public.prendre_lot_a_figer(la_saison, joueurs[1], 4, 2, 3, 60, vieux) -> 'lot') <> 0 then
+    raise exception 'ECHEC : une ligne réservée est reprise avant la fin de sa réservation';
+  end if;
+  -- Les lignes sont prises sans attendre celles qu'un autre traite (B-28).
+  if pg_get_functiondef('public.prendre_lot_a_figer(bigint, uuid, integer, integer, integer, integer, timestamptz)'::regprocedure)
+    !~ 'for update skip locked' then
+    raise exception 'ECHEC : le lot attend les lignes qu''un autre traite';
+  end if;
+
+  -- Écrire le lot : trois parties figées ; la quatrième (a4) a une version périmée, elle n'est
+  -- pas écrite et reste à figer.
+  lignes := jsonb_build_array(
+    jsonb_build_object('joueur', '00000000-0000-4000-8000-0000000006a4', 'version', 7,
+      'etat', '{"n":40}'::jsonb, 'resultat', '{"kills":0}'::jsonb, 'cle', '04',
+      'carte', null, 'planche', null),
+    jsonb_build_object('joueur', '00000000-0000-4000-8000-0000000006a1', 'version', 1,
+      'etat', '{"n":30}'::jsonb, 'resultat', '{"kills":2}'::jsonb, 'cle', '03',
+      'carte', '{"name":"Prima"}'::jsonb, 'planche', '{"name":"Prima"}'::jsonb),
+    jsonb_build_object('joueur', '00000000-0000-4000-8000-0000000006a2', 'version', 1,
+      'etat', '{"n":20}'::jsonb, 'resultat', '{"kills":0}'::jsonb, 'cle', '02',
+      'carte', null, 'planche', null),
+    jsonb_build_object('joueur', '00000000-0000-4000-8000-0000000006a3', 'version', 1,
+      'etat', '{"n":10}'::jsonb, 'resultat', '{"kills":1}'::jsonb, 'cle', '01',
+      'carte', null, 'planche', null)
+  );
+  ecrites := public.ecrire_lot_fige(la_saison, 949363200000, lignes);
+  if ecrites <> 3 then
+    raise exception 'ECHEC : % parties figées au lieu de 3', ecrites;
+  end if;
+  if (select e.version from public.etats_joueur e where e.joueur = joueurs[3]) <> 2
+    or (select e.etat ->> 'n' from public.etats_joueur e where e.joueur = joueurs[3]) <> '30'
+    or (select f.cle from public.fins_de_saison f where f.saison = la_saison and f.joueur = joueurs[3]) <> '03'
+    or (select f.resultat ->> 'kills' from public.fins_de_saison f
+      where f.saison = la_saison and f.joueur = joueurs[3]) <> '2' then
+    raise exception 'ECHEC : la partie figée, son résultat ou sa clé ne sont pas écrits';
+  end if;
+  if (select e.version from public.etats_joueur e where e.joueur = joueurs[1]) <> 1
+    or exists (select 1 from public.fins_de_saison f
+      where f.saison = la_saison and f.joueur = joueurs[1] and f.etat is not null) then
+    raise exception 'ECHEC : une partie dont la version a bougé a été figée';
+  end if;
+  if (select v.carte ->> 'name' from public.vitrines v
+      where v.saison = la_saison and v.joueur = joueurs[3]) <> 'Prima'
+    or (select p.planche ->> 'name' from public.planches p
+      where p.joueur = joueurs[3] and p.saison = 949363200000) <> 'Prima' then
+    raise exception 'ECHEC : la vitrine ou la planche de la partie figée ne sont pas écrites';
+  end if;
+  -- Écrire deux fois le même lot ne refige rien.
+  if public.ecrire_lot_fige(la_saison, 949363200000, lignes) <> 0 then
+    raise exception 'ECHEC : une partie figée a été figée une seconde fois';
+  end if;
+  begin
+    perform public.ecrire_lot_fige(la_saison, 949363200000,
+      (select jsonb_agg(lignes -> 0) from generate_series(1, 101)));
+    raise exception 'ECHEC : un lot de plus de 100 lignes est accepté';
+  exception when raise_exception then
+    if sqlerrm like 'ECHEC%' then raise; end if;
+  end;
+
+  -- Mise de côté (B-28) : réservée zéro seconde, la ligne de a4 est reprise, puis, au troisième
+  -- essai manqué, elle n'est plus prise ; elle ne bloque pas le reste.
+  update public.fins_de_saison set reservee_jusqu_a = now() where saison = la_saison;
+  pris := public.prendre_lot_a_figer(la_saison, joueurs[1], 4, 2, 3, 0, vieux);
+  if jsonb_array_length(pris -> 'lot') <> 1
+    or (pris -> 'lot' -> 0 ->> 'joueur')::uuid <> joueurs[1] then
+    raise exception 'ECHEC : la ligne à refaire n''est pas reprise : %', pris;
+  end if;
+  perform public.prendre_lot_a_figer(la_saison, joueurs[1], 4, 2, 3, 0, vieux);
+  if jsonb_array_length(public.prendre_lot_a_figer(la_saison, joueurs[1], 4, 2, 3, 0, vieux) -> 'lot') <> 0 then
+    raise exception 'ECHEC : une ligne qui a échoué trois fois est reprise encore';
+  end if;
+  if (select f.essais from public.fins_de_saison f
+      where f.saison = la_saison and f.joueur = joueurs[1]) <> 3 then
+    raise exception 'ECHEC : les essais de la ligne mise de côté ne sont pas comptés';
+  end if;
+
+  -- Le monde 2 : sa file est remplie à son premier lot, sans la place qui n'a pas de partie.
+  pris := public.prendre_lot_a_figer(la_saison, joueurs[6], 4, 10, 3, 60, vieux);
+  if (pris ->> 'monde')::integer <> 2 or jsonb_array_length(pris -> 'lot') <> 2
+    or (pris -> 'lot' -> 0 ->> 'joueur')::uuid <> joueurs[5]
+    or exists (select 1 from public.fins_de_saison f
+      where f.saison = la_saison and f.joueur = sans_partie) then
+    raise exception 'ECHEC : le monde 2 n''est pas pris à part, ou une place sans partie est dans la file : %', pris;
+  end if;
+  -- Et il est figé comme le monde 1 : sa vitrine va dans le monde 2.
+  ecrites := public.ecrire_lot_fige(la_saison, 949363200000, jsonb_build_array(
+    jsonb_build_object('joueur', joueurs[5], 'version', 1, 'etat', '{"n":50}'::jsonb,
+      'resultat', '{"kills":0}'::jsonb, 'cle', '05', 'carte', '{"name":"Quinta"}'::jsonb,
+      'planche', null),
+    jsonb_build_object('joueur', joueurs[6], 'version', 1, 'etat', '{"n":60}'::jsonb,
+      'resultat', '{"kills":0}'::jsonb, 'cle', '06', 'carte', null, 'planche', null)));
+  if ecrites <> 2
+    or exists (select 1 from public.fins_de_saison f
+      where f.saison = la_saison and f.monde = 2 and f.etat is null)
+    or (select v.monde from public.vitrines v
+      where v.saison = la_saison and v.joueur = joueurs[5]) <> 2 then
+    raise exception 'ECHEC : le monde 2 n''est pas figé : % parties', ecrites;
+  end if;
+
+  -- Les bornes : un lot sans borne est refusé.
+  begin
+    perform public.prendre_lot_a_figer(la_saison, joueurs[1], 4, 1000, 3, 60, vieux);
+    raise exception 'ECHEC : un lot de 1000 lignes est accepté';
+  exception when raise_exception then
+    if sqlerrm like 'ECHEC%' then raise; end if;
+  end;
+
+  -- La partie figée suit le transfert d'une partie anonyme vers un compte (C-09, R-106).
+  select id into strict en_cours from public.saisons order by debut desc limit 1;
+  perform public.enregistrer(anonyme, en_cours, 0, '{"counters":{"harvests":3}}', null, null);
+  insert into public.fins_de_saison (saison, joueur, monde, place, pris_le)
+  values (la_saison, anonyme, 1, 3, now());
+  if not public.transferer(anonyme, compte) then
+    raise exception 'ECHEC : le transfert de la section 8 quater est refusé';
+  end if;
+  if exists (select 1 from public.fins_de_saison f where f.joueur = anonyme)
+    or not exists (select 1 from public.fins_de_saison f
+      where f.joueur = compte and f.saison = la_saison) then
+    raise exception 'ECHEC : la partie figée n''a pas suivi le transfert';
+  end if;
+
+  -- L'effacement à 30 jours, par lots : une saison plus jeune que la date n'est pas touchée.
+  insert into public.fins_de_saison (saison, joueur, monde, place, pris_le)
+  values (en_cours, compte, 1, 0, now());
+  if public.effacer_saisons_finies('2000-01-15', 100) <> 0 then
+    raise exception 'ECHEC : une saison trop jeune est effacée';
+  end if;
+  if public.effacer_saisons_finies('2000-03-01', 3) <> 3 then
+    raise exception 'ECHEC : l''effacement ne va pas par lots';
+  end if;
+  -- Tant qu'une partie figée de la saison reste, ses mondes gardent leur ligne.
+  if (select count(*) from public.clotures_monde c where c.saison = la_saison) <> 2 then
+    raise exception 'ECHEC : la clôture d''un monde est effacée avant ses parties figées';
+  end if;
+  perform public.effacer_saisons_finies('2000-03-01', 100);
+  if exists (select 1 from public.fins_de_saison f where f.saison = la_saison)
+    or exists (select 1 from public.clotures_monde c where c.saison = la_saison) then
+    raise exception 'ECHEC : il reste des lignes d''une saison finie depuis plus de 30 jours';
+  end if;
+  -- Une fois effacée, la saison n'est plus figée : la file ne se remplit pas à nouveau (B-13).
+  if public.prendre_lot_a_figer(la_saison, joueurs[1], 4, 2, 3, 60, '2000-03-01') is not null
+    or exists (select 1 from public.fins_de_saison f where f.saison = la_saison)
+    or exists (select 1 from public.clotures_monde c where c.saison = la_saison) then
+    raise exception 'ECHEC : une saison effacée est remise dans la file';
+  end if;
+  if not exists (select 1 from public.fins_de_saison f where f.saison = en_cours and f.joueur = compte) then
+    raise exception 'ECHEC : l''effacement touche la saison en cours';
+  end if;
+  delete from public.fins_de_saison where saison = en_cours and joueur = compte;
+end;
+$$;
+
+-- Les plans des requêtes de la clôture (B-12) : la file d'un monde, l'écriture d'une ligne,
+-- l'effacement et le compte passent par leurs index. La saison de la section 8 ter (quatre
+-- mondes de 100 parties) est mise dans la file ; la moitié est figée.
+do $$
+declare
+  s bigint;
+begin
+  select id into strict s from public.saisons where debut = '2001-01-01';
+  insert into public.fins_de_saison (saison, joueur, monde, place, pris_le, etat, resultat, cle)
+  select p.saison, p.joueur, p.monde, p.place, p.pris_le,
+    case when p.place % 2 = 0 then '{}'::jsonb end,
+    case when p.place % 2 = 0 then '{}'::jsonb end,
+    case when p.place % 2 = 0 then lpad(p.place::text, 8, '0') end
+  from public.places p where p.saison = s;
+end;
+$$;
+
+analyze public.fins_de_saison;
+set local enable_seqscan = off;
+
+do $$
+declare
+  s bigint;
+  j uuid;
+begin
+  select id into strict s from public.saisons where debut = '2001-01-01';
+  select p.joueur into strict j from public.places p where p.saison = s and p.monde = 2 and p.place = 7;
+  -- prendre_lot_a_figer : les lignes à figer d'un monde, par joueur croissant.
+  perform pg_temp.plan_par_index(format(
+    'select f.joueur from public.fins_de_saison f where f.saison = %s and f.monde = 2 '
+    'and f.etat is null and f.essais < 3 and (f.reservee_jusqu_a is null or f.reservee_jusqu_a <= now()) '
+    'order by f.joueur limit 25 for update skip locked', s),
+    'fins_de_saison', 'fins_a_figer');
+  -- ecrire_lot_fige : la ligne d'un joueur, par la clé.
+  perform pg_temp.plan_par_index(format(
+    'select f.monde, f.place from public.fins_de_saison f where f.saison = %s and f.joueur = %L '
+    'and f.etat is null', s, j),
+    'fins_de_saison', 'fins_de_saison_pkey|fins_par_joueur');
+  -- effacer_saisons_finies : les lignes des vieilles saisons, par la clé.
+  perform pg_temp.plan_par_index(
+    'select f.saison, f.joueur from public.fins_de_saison f where f.saison in '
+    '(select x.id from public.saisons x where x.debut < ''2001-06-01'') '
+    'order by f.saison, f.joueur limit 100',
+    'fins_de_saison', 'fins_de_saison_pkey');
+  -- effacer_saisons_finies : reste-t-il une partie figée de la saison ? Par la clé.
+  perform pg_temp.plan_par_index(format(
+    'select 1 from public.fins_de_saison f where f.saison = %s limit 1', s),
+    'fins_de_saison', 'fins_de_saison_pkey|fins_a_figer|fins_par_cle');
+  -- effacer_saisons_finies : les mondes des vieilles saisons, par la clé.
+  perform pg_temp.plan_par_index(
+    'select c.saison, c.monde from public.clotures_monde c where c.saison in '
+    '(select x.id from public.saisons x where x.debut < ''2001-06-01'') '
+    'order by c.saison, c.monde limit 100',
+    'clotures_monde', 'clotures_monde_pkey');
+  -- transferer, et l'effacement avec le compte : par le joueur.
+  perform pg_temp.plan_par_index(format(
+    'select 1 from public.fins_de_saison f where f.joueur = %L', j),
+    'fins_de_saison', 'fins_par_joueur|fins_de_saison_pkey');
+  -- Le classement de la saison (tâche A4) : les premières clés.
+  perform pg_temp.plan_par_index(format(
+    'select f.joueur from public.fins_de_saison f where f.saison = %s and f.cle is not null '
+    'order by f.cle desc limit 3', s),
+    'fins_de_saison', 'fins_par_cle');
+end;
+$$;
+
+set local enable_seqscan = on;
+delete from public.fins_de_saison
+where saison = (select id from public.saisons where debut = '2001-01-01');
+
+set local role authenticated;
+do $$
+begin
+  begin
+    perform 1 from public.fins_de_saison;
+    raise exception 'ECHEC : un joueur lit les parties figées sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from public.clotures_monde;
+    raise exception 'ECHEC : un joueur lit les clôtures des mondes';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.prendre_lot_a_figer(1, '00000000-0000-4000-8000-00000000000a', 4, 2, 3, 60, now());
+    raise exception 'ECHEC : un joueur prend un lot à figer';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.ecrire_lot_fige(1, 0, '[]');
+    raise exception 'ECHEC : un joueur écrit un lot figé';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.effacer_saisons_finies(now(), 1);
+    raise exception 'ECHEC : un joueur efface des saisons';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+set local role anon;
+do $$
+begin
+  begin
+    perform public.prendre_lot_a_figer(1, '00000000-0000-4000-8000-00000000000a', 4, 2, 3, 60, now());
+    raise exception 'ECHEC : un visiteur prend un lot à figer';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$
 declare
   alice constant uuid := '00000000-0000-4000-8000-00000000000a';
 begin
+  -- Une partie figée d'alice, pour vérifier qu'elle part avec le compte (C-09).
+  insert into public.fins_de_saison (saison, joueur, monde, place, pris_le)
+  select s.id, alice, 1, 0, now() from public.saisons s order by s.debut desc limit 1;
   delete from auth.users where id = alice;
   if exists (select 1 from public.etats_joueur e where e.joueur = alice)
     or exists (select 1 from public.presences p where p.joueur = alice)
@@ -1562,7 +1917,8 @@ begin
     or exists (select 1 from public.votes_chef v where v.votant = alice)
     or exists (select 1 from public.messages_alliance m where m.auteur = alice)
     or exists (select 1 from public.debits d where d.joueur = alice)
-    or exists (select 1 from public.places p where p.joueur = alice) then
+    or exists (select 1 from public.places p where p.joueur = alice)
+    or exists (select 1 from public.fins_de_saison f where f.joueur = alice) then
     raise exception 'ECHEC : il reste des données du joueur après la suppression de son compte';
   end if;
   if (select count(*) from public.avis a where a.joueur is null) <> 2 then

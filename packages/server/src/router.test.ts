@@ -7,6 +7,7 @@ import { BALANCE, RATE_LIMITS, SEASON_DAYS } from "@o27/data";
 import type { ServerRoute } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { CHAT_LIMITS } from "./chat";
+
 import { CORS, INFO, JSON_HEADERS, MESSAGE, NOW, ORDER_ID, setup, START } from "./router-setup";
 
 /** Le jeton de débit pris pour ce chemin, avant tout autre travail (règle B-08). */
@@ -85,6 +86,7 @@ describe("/etat", () => {
       "enregistrer",
       "montrer_vitrine",
       "noter_visite",
+      "effacer_saisons_finies",
     ]);
     expect(t.db.argsOf("attaques_dues")).toEqual([
       { p_saison: 1, p_maintenant: NOW, p_joueur: "joueur-1", p_limite: 3 },
@@ -108,10 +110,10 @@ describe("/etat", () => {
     });
   });
 
-  it("après la réponse : la vitrine et la visite, deux travaux qui ne la retardent pas", async () => {
+  it("après la réponse : la vitrine, la visite et l'effacement dû, des travaux qui ne la retardent pas", async () => {
     const t = setup();
     const reply = await t.post("etat", { info: INFO });
-    expect(t.waiting).toHaveLength(2);
+    expect(t.waiting).toHaveLength(3);
     await t.settle();
     const state = (reply.body as { state: { slot: number; seasonStart: number } }).state;
     const [shown] = t.db.argsOf("montrer_vitrine");
