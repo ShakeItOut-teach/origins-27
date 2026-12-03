@@ -1034,6 +1034,41 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   membre et l'accord donné à qui postule.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
+### R-142 — La lutte contre la triche
+
+- **Règles :** B-01, B-02, B-05, B-06, B-08, B-09, B-13, B-20, B-25, B-27, C-09, C-15, C-17,
+  F-13 ; décisions du propriétaire (ADR 0035, section 6 ; ADR 0036, sections 5 et 6 ;
+  ADR 0037, sections 3, 8 et 9 ; ADR 0042, sections 4, 7, 8 et 9 ; ADR 0043, section 4 ;
+  ADR 0044, section 3 ; ADR 0045, section 2)
+- **Gravité :** majeur
+- **Rôle :** `backend-senior` et `interface-senior` ; `equilibrage` pour les seuils de la
+  détection et la force des léviathans de la sanction
+- **Fichiers :** `docs/specs/2026-12-03-lutte-contre-la-triche-design.md` d'abord ; elle dit
+  les fichiers de `data`, du moteur, du serveur, de la base et de l'écran (sa partie 13)
+- **Constat :** le propriétaire veut : « D'ailleurs il faut détecter le multi comptes et
+  signaler puis bannir. » (ADR 0035), puis « Avertissement, puis rétrogradation de zone avec
+  attaques de léviathans surpuissants avec une fenetre de pop up qui apparait à sa connection
+  pour lui expliquer ce qui s'est passé et pourquoi et la qui explique la prochaine récidive :
+  Suppression cellule pure et simple. » (ADR 0042). Pour les comptes « nourrissière » : « oui
+  cellules. Si récidive, compte pour les "nourrissière" » (ADR 0042). Aujourd'hui, rien ne
+  détecte ni ne sanctionne les comptes multiples ; aucun ordre ne fait passer des ressources
+  d'un joueur à un autre, sauf le pillage, borné par ses garde-fous.
+- **Accords d'effacement :** la cellule d'un tricheur qui récidive (ADR 0042, section 9) ; la
+  cellule des comptes « nourrissière », et ces comptes s'ils récidivent (ADR 0044, section 3).
+  Pas le compte principal d'un tricheur. Proposition : chaque effacement se fait au clic du
+  propriétaire, cas par cas.
+- **Terminé quand :** chaque sanction marche en ligne comme les décisions le disent, avec un
+  test pour chacune (avertissement, bannissement et son annulation avec ou sans troupes,
+  effacement de la cellule, comptes « nourrissière ») ; le propriétaire juge les signalements,
+  annule un bannissement et confirme un effacement depuis l'onglet « Triche » ; un test garde
+  l'interdiction des échanges et des dons entre joueurs ; mesures branchées ; captures
+  téléphone et ordinateur.
+- **Attend :** les réponses du propriétaire aux questions de la partie 11 de la spécification
+  (premier avertissement, clic pour effacer, départ des léviathans, cellule neuve, sanctions
+  d'une saison à l'autre, marque de l'appareil). R-142a (aucun échange entre joueurs) et
+  R-142b (les signalements) n'attendent rien.
+- **Écarts couverts :** aucun des rapports — décision du propriétaire
+
 ## Lot 4 — Interface : pannes, accessibilité, justesse
 
 ### R-35 — Une réponse sans résumé d'absence ne bloque plus un nouvel appareil
