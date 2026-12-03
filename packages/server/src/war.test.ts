@@ -11,7 +11,7 @@ import {
   serializeState,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, BANNER_IDS } from "@o27/data";
+import { BALANCE, BANNER_IDS, SEASON_DAYS } from "@o27/data";
 import type { BannerId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository, createMemoryWar } from "./memory";
@@ -35,9 +35,9 @@ function flag(index: number): BannerId {
 }
 
 /** Un humain du palier 9 dans l'océan, sous une bannière donnée. */
-function human(seed: number, slot: number, hunters: number, banner: BannerId) {
+function human(seed: number, slot: number, hunters: number, banner: BannerId, season = SEASON) {
   const at = NOW;
-  const born = createPlayer(seed, SEASON, at, { worldSeed: 27, slot });
+  const born = createPlayer(seed, season, at, { worldSeed: 27, slot });
   const ready: PlayerState = {
     ...born,
     tier: 9,
@@ -62,18 +62,18 @@ function human(seed: number, slot: number, hunters: number, banner: BannerId) {
 }
 
 /** Trois humains : Alice attaque Bob ; Carol est du banc de Bob. */
-async function world() {
+async function world(season = SEASON) {
   const repo = createMemoryRepository();
   const war = createMemoryWar(repo);
   const time = { now: NOW };
-  const alice0 = human(7, 4, 60, flag(0));
+  const alice0 = human(7, 4, 60, flag(0), season);
   // Bob n'est pas tout près d'Alice : Carol, sa voisine, arrive avant l'attaque.
   const near = oceanRivals(alice0)[5];
   if (near === undefined) throw new Error("voisin attendu");
-  const bob0 = human(8, Number(near.id.slice(2)), 10, flag(1));
+  const bob0 = human(8, Number(near.id.slice(2)), 10, flag(1), season);
   const spot = oceanRivals(bob0).find((rival) => rival.id !== `o:${String(alice0.slot)}`);
   if (spot === undefined) throw new Error("voisin attendu");
-  const carol0 = human(9, Number(spot.id.slice(2)), 30, flag(1));
+  const carol0 = human(9, Number(spot.id.slice(2)), 30, flag(1), season);
   const seeds: [string, PlayerState][] = [
     [ALICE, alice0],
     [BOB, bob0],
@@ -102,7 +102,7 @@ async function world() {
     crowd,
     clock: () => time.now,
     newSeed: () => 1,
-    seasonStart: SEASON,
+    seasonStart: season,
     worldSeed: 27,
   };
   return { repo, war, time, deps, alice0, bob0, carol0 };
@@ -148,6 +148,30 @@ describe("la file des attaques entre humains", () => {
     if (back.status !== "done") throw new Error("état attendu");
     expect(back.state.reports[0]?.kind).toBe("raid");
     expect(back.state.reports[0]?.battle?.defender.troops[0]?.count).toBe(10);
+  });
+
+  it("un combat qui tomberait après la fermeture n'est jamais joué ; personne ne perd rien", async () => {
+    // La saison ferme une minute après le départ de l'attaque (R-139).
+    const { repo, war, time, deps, bob0 } = await world(NOW + 60_000 - SEASON_DAYS * DAY_MS);
+    const party = partyOf({ hunter: 60 });
+    const sent = await handleOrder(deps, ALICE, {
+      orderId: id(1),
+      order: { type: "sendRaid", rival: `o:${String(bob0.slot)}`, party },
+    });
+    expect(sent.status === "done" && sent.outcome).toMatchObject({ ok: true });
+    const queued = war.attacks()[0];
+    if (queued === undefined) throw new Error("attaque attendue");
+    expect(queued.record.resolveAt).toBeGreaterThan(NOW + 60_000);
+
+    time.now = queued.record.resolveAt + 1000;
+    expect((await handleState(deps, BOB)).status).toBe("done");
+    expect((await handleState(deps, ALICE)).status).toBe("done");
+    expect(war.attacks()[0]?.status).toBe("pending");
+    const bob = await stateOf(repo, BOB);
+    expect(bob.troops).toEqual(bob0.troops);
+    expect(bob.reports.some((entry) => entry.kind === "defense")).toBe(false);
+    // Les chasseuses d'Alice restent en sortie dans sa partie figée : la puissance les compte.
+    expect((await stateOf(repo, ALICE)).raid?.party).toEqual(party);
   });
 
   it("le serveur juge les garde-fous sur la vraie partie de la cible", async () => {
