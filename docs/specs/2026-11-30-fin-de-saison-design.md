@@ -805,9 +805,12 @@ et 6 ci-dessous) :
   (`fins_de_saison`, `clotures_monde`, prise du lot dans un monde, écriture du lot,
   effacement à 30 jours, effacement avec le compte, `transferer`),
   `packages/core` (résultat de la saison d'une partie), `packages/server` (lots), `data`
-  (taille du lot, essais, réservation, délai d'effacement), `supabase/tests/acces.sql`.
+  (taille du lot, essais, réservation, délai d'effacement, taille d'un lot d'effacement,
+  période de l'effacement), `supabase/tests/acces.sql`.
   Terminé quand : tests du serveur, une partie absente est figée à `F`, une panne du lot ne
-  fait pas échouer la requête du joueur, la planche ne change plus après `F` ; test SQL, des
+  fait pas échouer la requête du joueur, la planche ne change plus après `F`, l'effacement est
+  lancé après la réponse au plus une fois par période et par instance et sa panne ne touche pas
+  le joueur ; test SQL, des
   parties de deux mondes figées par lots, prises sans attente et par joueur croissant, une
   ligne qui échoue mise de côté sans bloquer les autres, l'effacement à 30 jours ; la section 9
   de `supabase/tests/acces.sql` (suppression du compte) couvre `fins_de_saison`, et
