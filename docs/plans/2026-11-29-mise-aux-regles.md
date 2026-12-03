@@ -30,7 +30,7 @@ données n° 1, 2, 3, 4, 7, 27, 32.
 **Le compteur.**
 
 - Écarts à corriger : 168 — 14 bloquants, 81 majeurs, 73 mineurs (plus les 8 déjà résolus).
-- Tâches : 140 — lot 1 : 12 ; lot 2 : 12 ; lot 3 : 13 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 9 ;
+- Tâches : 142 — lot 1 : 12 ; lot 2 : 12 ; lot 3 : 15 ; lot 4 : 35 ; lot 5 : 30 ; lot 6 : 9 ;
   lot 7 : 29.
 - Les 25 contrôles « à construire » de `docs/regles/dette.json` sont tous rattachés à une
   tâche (cité dans « Terminé quand »). Il en reste 23 : R-10 a livré celui de B-08, R-11 celui de B-14.
@@ -1113,6 +1113,48 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   d'alliance à la sortie attend celle qui les construira.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
+### R-142 — La lutte contre la triche
+
+- **Règles :** B-01, B-02, B-05, B-06, B-08, B-09, B-13, B-20, B-22, B-25, B-27, C-08, C-09,
+  C-15, C-17, F-13 ; décisions du propriétaire (ADR 0035, section 6 ; ADR 0036, sections 5
+  et 6 ; ADR 0037, sections 3, 8 et 9 ; ADR 0042, sections 4, 7, 8 et 9 ; ADR 0043,
+  section 4 ; ADR 0044, section 3 ; ADR 0045, section 2 ; ADR 0054)
+- **Gravité :** majeur
+- **Rôle :** `backend-senior` et `interface-senior` ; `equilibrage` pour les seuils de la
+  détection et la force des léviathans de la sanction
+- **Fichiers :** `docs/specs/2026-12-03-lutte-contre-la-triche-design.md` d'abord ; elle dit
+  les fichiers de `data`, du moteur, du serveur, de la base et de l'écran (sa partie 13)
+- **Constat :** le propriétaire veut : « D'ailleurs il faut détecter le multi comptes et
+  signaler puis bannir. » (ADR 0035), puis « Avertissement, puis rétrogradation de zone avec
+  attaques de léviathans surpuissants avec une fenetre de pop up qui apparait à sa connection
+  pour lui expliquer ce qui s'est passé et pourquoi et la qui explique la prochaine récidive :
+  Suppression cellule pure et simple. » (ADR 0042). Pour les comptes « nourrissière » : « oui
+  cellules. Si récidive, compte pour les "nourrissière" » (ADR 0042). Aujourd'hui, rien ne
+  détecte ni ne sanctionne les comptes multiples ; aucun ordre ne fait passer des ressources
+  d'un joueur à un autre, sauf le pillage, borné par ses garde-fous.
+- **Réponses du propriétaire (ADR 0054) :** « Il faut check si c'est la même IP qui a deux
+  villages. Les liens amis aussi, s'ils sont à sens unique c'est de la triche. » ; la même IP
+  avec des pillages, c'est de la triche et la sanction part toute seule, la même IP seule ne
+  fait qu'un signalement ; « à sens unique », c'est « Un seul profite » ; les effacements
+  partent « tout seul » ; les léviathans « Partent aussitôt » après la dernière troupe ; une
+  cellule effacée repart « à zéro » ; une marque brouillée de l'IP, gardée 30 jours ; chaque
+  saison, les sanctions repartent à zéro.
+- **Accords d'effacement :** la cellule d'un tricheur qui récidive (ADR 0042, section 9) ; la
+  cellule des comptes « nourrissière », et ces comptes s'ils récidivent (ADR 0044, section 3) ;
+  ils partent tout seuls (ADR 0054, section 2). Pas le compte principal d'un tricheur.
+- **Terminé quand :** chaque sanction marche en ligne comme les décisions le disent, avec un
+  test pour chacune (avertissement, bannissement et son annulation avec ou sans troupes,
+  effacement de la cellule, comptes « nourrissière ») ; le propriétaire voit les signalements
+  et les sanctions, et annule un bannissement depuis l'onglet « Triche » ; un test garde
+  l'interdiction des échanges et des dons entre joueurs ; un test, puis une vérification en
+  ligne, prouvent qu'un en-tête d'adresse fabriqué par le client ne change pas la marque de l'IP
+  (avant cela, la même IP ne fait qu'un signalement) ; la page de confidentialité parle de la
+  marque de l'IP ; mesures branchées ; captures téléphone et ordinateur.
+- **Attend :** les réponses du propriétaire aux 3 points de l'ADR 0054 (« Ce qui reste à
+  préciser pour R-142 ») pour le signal des amis et les comptes « nourrissière » d'une saison à
+  l'autre ; la liste d'amis (R-141) pour le signal des amis. Le reste n'attend rien.
+- **Écarts couverts :** aucun des rapports — décision du propriétaire
+
 ## Lot 4 — Interface : pannes, accessibilité, justesse
 
 ### R-35 — Une réponse sans résumé d'absence ne bloque plus un nouvel appareil
@@ -2025,8 +2067,9 @@ F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière 
 même PR. Cinq tâches de plus (R-133 à R-137) sont nées des relectures du gardien, le jour
 même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la relecture de R-11.
 R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036 et
-0037 ; réponses : ADR 0038 à 0041 et 0046 à 0050), et R-141 (lot 3) aussi (ADR 0027 à 0032, 0034 à 0037, 0042,
-0043, 0045 et 0051).
+0037 ; réponses : ADR 0038 à 0041 et 0046 à 0050), R-141 (lot 3) aussi (ADR 0027 à 0032, 0034 à 0037, 0042,
+0043, 0045 et 0051), et R-142 (lot 3) aussi (ADR 0035 à 0037 et 0042 à 0045 ; réponses :
+ADR 0054).
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
 
