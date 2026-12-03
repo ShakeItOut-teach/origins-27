@@ -262,7 +262,7 @@ jusqu'à 4 vice-chefs (ADR 0051). Il garde la paire « Symbiotes » et « Spores
 choisit ses noms dans une liste liée au thème du jeu, et seul le chef les change (ADR 0052). Il vise
 début janvier pour la première vraie saison ;
 on construit la fin de saison en parallèle, et les étapes A, D et E sont commencées le
-03/12/2026 (D et E auront leurs tâches, R-141 et R-142, à créer) ; la liste des noms garde la
+03/12/2026 (D a sa tâche, R-141, créée le même jour ; E aura la sienne, R-142, à créer) ; la liste des noms garde la
 paire E et ajoute la paire F (« Ancêtres » et « Embryons ») ; « tous deviennent des spores »
 et peuvent être promus par le chef et les vice-chefs (ADR 0053).
 
