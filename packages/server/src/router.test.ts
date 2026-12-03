@@ -139,7 +139,7 @@ describe("/etat", () => {
   it("les gestes comptés par l'appareil sont notés, sans le joueur ; sans geste, rien", async () => {
     const t = setup();
     await t.post("etat", { info: INFO, gestures: { goTo: 2 } });
-    expect(t.waiting).toHaveLength(3);
+    expect(t.waiting).toHaveLength(4);
     await t.settle();
     expect(t.db.argsOf("noter_gestes")).toEqual([
       {
@@ -152,6 +152,7 @@ describe("/etat", () => {
     ]);
     const u = setup();
     await u.post("etat", { info: INFO, gestures: { goTo: 0 } });
+    expect(u.waiting).toHaveLength(3);
     await u.settle();
     expect(u.db.argsOf("noter_gestes")).toEqual([]);
   });
