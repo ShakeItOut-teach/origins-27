@@ -71,6 +71,8 @@ export interface CrowdCache {
    * dit le monde ; deux mondes ne se voient jamais.
    */
   readonly read: (season: number, playerId: string) => Promise<Crowd>;
+  /** La foule d'un monde donné de la saison : celle des parties qu'on fige (R-139). */
+  readonly readWorld: (season: number, world: number) => Promise<Crowd>;
   /** Oublie la foule : la prochaine visite la relira (un chef élu, une guerre déclarée). */
   readonly forget: () => void;
 }
@@ -138,6 +140,7 @@ export function createCrowdCache(
       const world = await worldOf(db, season, playerId, log);
       return world === null ? readCrowd([]) : readWorld(season, world);
     },
+    readWorld,
     forget: () => {
       kept.clear();
     },

@@ -29,6 +29,8 @@ import type { PlayDeps } from "./play";
 import { createSupabaseRepositories } from "./repositories";
 import { takeToken } from "./rate";
 import { createCrowdCache, currentSeason } from "./season";
+import { createPurge } from "./freeze";
+import type { Purge } from "./freeze";
 import type { CrowdCache, Season } from "./season";
 import { handleStats } from "./stats";
 
@@ -48,6 +50,8 @@ export interface GameDeps {
 interface Visit {
   readonly deps: GameDeps;
   readonly crowd: CrowdCache;
+  /** L'effacement des parties figées des saisons finies depuis plus de 30 jours. */
+  readonly purge: Purge;
   readonly request: GameRequest;
   readonly playerId: string;
   /** Un compte de visiteur, sans e-mail. */
@@ -126,6 +130,7 @@ function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): 
       worldSeed: season.seed,
       // La foule du monde du joueur de la visite, jamais celle d'un autre monde.
       crowd: () => visit.crowd.read(season.id, visit.playerId),
+      crowdOfWorld: (world) => visit.crowd.readWorld(season.id, world),
     };
     try {
       return await run(game, visit);
@@ -134,6 +139,25 @@ function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): 
       return serverError();
     }
   });
+}
+
+/** L'effacement, après la réponse, s'il est dû : une panne va au journal, le jeu continue. */
+function purgeLater(visit: Visit): void {
+  const args = visit.purge.due();
+  if (args === null) return;
+  const { deps } = visit;
+  deps.waitUntil(
+    Promise.resolve()
+      .then(() => deps.db.rpc("effacer_saisons_finies", args))
+      .then(
+        (result) => {
+          if (result.error !== null) deps.log(result.error);
+        },
+        (error: unknown) => {
+          deps.log(error);
+        },
+      ),
+  );
 }
 
 /** Chaque chemin du jeu, et ce qu'il fait. Ses clés sont celles des limites de débit. */
@@ -145,7 +169,12 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   stats: (v) => handleStats(v.deps, v.playerId),
   fils: inSeason(readFeeds),
   discussion: inSeason(discuss),
-  etat: playing(async (game, v) => playState(game, v.playerId, await v.request.body())),
+  etat: playing(async (game, v) => {
+    const reply = await playState(game, v.playerId, await v.request.body());
+    // Une visite lance aussi, après la réponse, l'effacement des saisons finies s'il est dû.
+    purgeLater(v);
+    return reply;
+  }),
   ordre: playing(async (game, v) => playOrder(game, v.playerId, await v.request.body())),
   avis: playing(async (game, v) => {
     const reply = await handleFeedback(game, v.playerId, await v.request.body());
@@ -178,12 +207,20 @@ export function createGame(given: GameDeps): (request: GameRequest) => Promise<G
     },
   };
   const crowd = createCrowdCache(deps.db, deps.clock, deps.log);
+  const purge = createPurge(deps.clock);
   return async (request) => {
     if (request.method === "OPTIONS") return preflight();
     if (request.method !== "POST") return json(405, { error: "method" });
     const token = request.authorization?.replace(/^Bearer /, "") ?? "";
     const account = readAccount(await deps.auth.getUser(token));
     if (account === null) return json(401, { error: "auth" });
-    return answer({ deps, crowd, request, playerId: account.id, anonymous: account.anonymous });
+    return answer({
+      deps,
+      crowd,
+      purge,
+      request,
+      playerId: account.id,
+      anonymous: account.anonymous,
+    });
   };
 }

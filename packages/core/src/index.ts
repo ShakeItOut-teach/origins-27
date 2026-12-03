@@ -161,6 +161,8 @@ export { crisisFamily, crisisKind, crisisOf, crisisPercent, crisisRate } from ".
 export type { Crisis, CrisisPhase } from "./crisis";
 export { speciesOf } from "./species";
 export { museumPlate, seasonOver } from "./museum";
+export { seasonRankKey, seasonResult } from "./season-result";
+export type { SeasonPlace, SeasonResult } from "./season-result";
 export type { MuseumPlate } from "./museum";
 export { apexArrivals, apexLineage, apexOffer, apexRewardFor } from "./apex";
 export type { ApexOffer } from "./apex";

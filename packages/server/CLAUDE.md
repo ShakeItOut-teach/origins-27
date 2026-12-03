@@ -26,5 +26,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   (`prendre_jeton`) avant tout autre travail, avec les chiffres de `data` (`RATE_LIMITS`). La
   table des chemins du routeur a les mêmes clés que `SERVER_ROUTES` : un chemin sans limite ne
   se compile pas, et `limits.test.ts` les essaie tous.
+- `freeze.ts` : la clôture de la saison (R-139) — après la fermeture, chaque requête du jeu fige
+  d'abord un lot de parties (`prendre_lot_a_figer`, `ecrire_lot_fige`) ; une visite lance aussi,
+  au plus une fois par heure, l'effacement des saisons finies depuis 30 jours.
 - `service.ts`, `war.ts`, `politics.ts`, `community.ts`, `chat.ts` : la logique, derrière des
   interfaces. `memory.ts` et `fake-db.ts` sont des bases pour les tests.
