@@ -90,6 +90,10 @@ async function main() {
     voter_chef: () => true,
     declarer_guerre: () => true,
     statistiques_alliances: () => (guardian ? { messages7j: 2 } : null),
+    // La clôture de la saison (R-139) : l'effacement des saisons finies, la mesure, le podium.
+    effacer_saisons_finies: () => 0,
+    statistiques_cloture: () => (guardian ? { figees: 4 } : null),
+    lire_podium: () => ({ podium: null, joueur: null }),
     // Les lignes telles que la vraie fonction SQL les construit : le serveur les vérifie.
     lire_messages: () =>
       bench
@@ -465,6 +469,16 @@ async function main() {
     museum,
   );
 
+  const podium = await post("podium", {});
+  check(
+    "podium avant la fermeture : 200, rien à compter, ni podium ni ligne du joueur",
+    podium.status === 200 &&
+      podium.body.podium === null &&
+      podium.body.player === null &&
+      !calls.some(([n]) => n === "monde_a_compter"),
+    podium,
+  );
+
   const closed = await post("stats", {});
   check("stats pour un compte ordinaire : 403", closed.status === 403, closed);
   guardian = true;
@@ -476,7 +490,8 @@ async function main() {
       open.body.stats.ocean?.humains === 2 &&
       open.body.stats.combats?.attaques === 1 &&
       open.body.stats.alliances?.messages7j === 2 &&
-      open.body.stats.gestes?.[0]?.nombre === 4,
+      open.body.stats.gestes?.[0]?.nombre === 4 &&
+      open.body.stats.cloture?.figees === 4,
     open,
   );
 
