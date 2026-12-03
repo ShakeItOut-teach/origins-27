@@ -1,8 +1,8 @@
 # L'arbre de l'alliance — conception (proposition)
 
 Date : 2026-12-01 · État : **proposition ; le propriétaire a répondu à 7 des 8 questions le
-02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039, 0040, 0041, 0046,
-0047 et 0048).
+02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039, 0040, 0041 et 0046
+à 0049).
 Ces ADR l'emportent sur ce document pour ce qu'ils décident ; leurs lectures restent à
 confirmer.** Tâche R-140 du plan `docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est
 construit. Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité ;
@@ -654,6 +654,13 @@ bot ne la reprend. À confirmer : le prix (12 heures de production de sucre et d
 moment où l'on peut créer, et qu'une alliance créée s'ajoute aux 10, sans nombre maximum. La
 liste à jour est dans l'ADR 0048 ; elle remplace celle de l'ADR 0047.
 
+**Suite du 03/12/2026 (ADR 0049).** Décidé : créer une alliance coûte ce que la cellule
+produit en 12 heures, en sucre et en briques, « pas de prot » ; on peut en créer une dès qu'on
+est sans alliance ; une alliance créée vient en plus des 10 alliances du monde, sans remplacer
+une alliance de bots, et leur nombre n'a pas de maximum. Les points ouverts de l'ADR 0048 sont
+tous tranchés : pour l'entrée dans les alliances et leur nombre, il ne reste plus de question.
+Reste la proposition des rangs d'alliance et de leurs pouvoirs (ADR 0037, section 2).
+
 1. **Les noms.** L'espace s'appelle « L'arbre de l'alliance », la quatrième branche
    « Symbiose », et la recherche choisie par l'alliance « la conseillée » (aujourd'hui « la
    recommandée »). Ça vous va ?
@@ -696,13 +703,13 @@ tailles revues le 02/12/2026 avec l'ADR 0039) :
 - humains dans les places 51 à 70, alliances pleines, joueurs refusés faute de place ;
 - demandes d'entrée envoyées, acceptées et refusées ; alliances créées par des joueurs, et
   leur nombre de membres ; alliances de bots devenues alliances de joueurs ; comment les
-  10 alliances se remplissent, joueurs et bots (ADR 0046 à 0048) ;
+  10 alliances se remplissent, joueurs et bots (ADR 0046 à 0049) ;
 - et les mesures ajoutées par « Le rechiffrage du 02/12/2026 » (partie 6).
 
 ## 13. Ce qu'il faudra construire
 
 Une fois les réponses reçues, en tâches courtes. Les places, le placement automatique et le
-nombre d'alliances suivent les ADR 0039, 0040, 0041 et 0046 à 0048, et « Le rechiffrage du
+nombre d'alliances suivent les ADR 0039, 0040, 0041 et 0046 à 0049, et « Le rechiffrage du
 02/12/2026 » (partie 6).
 
 1. `data` : les seize recherches, les mères, les seuils, les durées, le don, les textes FR/EN
@@ -715,9 +722,9 @@ nombre d'alliances suivent les ADR 0039, 0040, 0041 et 0046 à 0048, et « Le re
    palier 9 plus tard, pour sa première alliance : ADR 0042, section 1, et ADR 0047 ; quand
    les alliances de joueurs ont 50 joueurs, une alliance de bots devient alliance de joueurs,
    ADR 0048), la demande d'entrée (postuler ; le chef et ses vice-chefs acceptent), la
-   création d'une alliance par un joueur sans alliance, seul s'il veut, pour une
-   demi-journée de production, sans bots, en plus des 10 (ADR 0047 et 0048 ; prix, ajout aux
-   10 et absence de maximum : lectures à confirmer), 10 alliances de 50 organismes par monde,
+   création d'une alliance par un joueur sans alliance, seul s'il veut, pour 12 heures de
+   sa production de sucre et de briques, sans protéines, sans bots, en plus des 10 et sans
+   nombre maximum (ADR 0047 à 0049), 10 alliances de 50 organismes par monde,
    joueurs et bots mêlés (celles des joueurs au prorata des joueurs actifs, venus dans les
    3 derniers jours, deux au moins, complétées par des bots ; les autres seulement de bots ;
    à l'essai, ADR 0046), les effets de la Symbiose, le cadeau prolongé, la relecture des
