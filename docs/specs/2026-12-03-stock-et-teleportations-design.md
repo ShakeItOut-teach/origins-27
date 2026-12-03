@@ -140,7 +140,7 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
   alliance (les renforts existent déjà entre membres d'une alliance, `RULES.reinforcements`,
   `packages/core/src/alliance.ts`). Qu'un joueur a un ami, les autres ne le savent que par un
   espionnage fait avec les Récepteurs (l'organite qui loge les sondes, `balance.ts`) au
-  niveau 3 ou 4. Question 7 (partie 13).
+  niveau 3 ou 4. Question 7 (partie 13) : il a confirmé les renforts et choisi le niveau 3.
 
 ## 2. Ce qui existe aujourd'hui (relu dans le code)
 
@@ -522,6 +522,9 @@ ce qui est décidé.
    un haut niveau de renseignement (genre 3 ou 4 du bat d'espionnage) ». Niveau 3 ou niveau 4
    des Récepteurs ? Et « défendre », est-ce envoyer des renforts, comme à un membre de son
    alliance ?
+   **Réponses du 03/12/2026** : il a choisi « Niveau 3 » et « Oui, des renforts ». Décision : on
+   envoie des renforts à un ami avec les mêmes règles qu'à un membre de son alliance ; un
+   espionnage fait avec des Récepteurs de niveau 3 ou plus montre l'ami du joueur espionné.
 
 Les autres propositions (le stock à la place du bouton « Coffres à ouvrir », les coordonnées en _E_ et
 _N_, la messagerie partagée, la fiche de la montée qui propose aussitôt de s'installer près
