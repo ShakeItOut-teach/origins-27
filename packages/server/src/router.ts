@@ -23,6 +23,8 @@ import type { AuthClient, DbClient } from "./db";
 import { json, preflight, serverError, STATUS } from "./http";
 import type { GameRequest, GameResponse } from "./http";
 import { handleChat } from "./chat";
+import { addressFrom, markOf } from "./mark";
+import type { Signer } from "./mark";
 import { handleFeedback } from "./community";
 import { playOrder, playState } from "./play";
 import type { PlayDeps } from "./play";
@@ -43,6 +45,10 @@ export interface GameDeps {
   readonly log: (error: unknown) => void;
   /** Garde en vie un travail lancé après la réponse (`EdgeRuntime.waitUntil`). */
   readonly waitUntil: (work: Promise<unknown>) => void;
+  /** La clé secrète de la marque de l'adresse (`mark.ts`) ; sans elle, aucune marque n'est faite. */
+  readonly markKey?: string | undefined;
+  /** Le calcul de la marque, fourni par la plateforme (`crypto.subtle`). */
+  readonly signer?: Signer | undefined;
 }
 
 interface Visit {
@@ -136,6 +142,14 @@ function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): 
   });
 }
 
+/** La marque de l'adresse de la visite ; `null` sans adresse valable ou sans clé. */
+async function visitMark(visit: Visit): Promise<string | null> {
+  const address = addressFrom(visit.request.address ?? null);
+  const { markKey, signer } = visit.deps;
+  if (address === null || markKey === undefined || signer === undefined) return null;
+  return markOf(signer, markKey, address);
+}
+
 /** Chaque chemin du jeu, et ce qu'il fait. Ses clés sont celles des limites de débit. */
 const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   reprendre: async (v) =>
@@ -145,7 +159,9 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   stats: (v) => handleStats(v.deps, v.playerId),
   fils: inSeason(readFeeds),
   discussion: inSeason(discuss),
-  etat: playing(async (game, v) => playState(game, v.playerId, await v.request.body())),
+  etat: playing(async (game, v) =>
+    playState(game, v.playerId, await v.request.body(), await visitMark(v)),
+  ),
   ordre: playing(async (game, v) => playOrder(game, v.playerId, await v.request.body())),
   avis: playing(async (game, v) => {
     const reply = await handleFeedback(game, v.playerId, await v.request.body());

@@ -3,6 +3,7 @@
  * (ce que les autres humains de la saison voient de lui) et de quoi mesurer l'audience.
  */
 import { humanCard } from "@o27/core";
+import { CHEAT } from "@o27/data";
 import type { PlayerState } from "@o27/core";
 import { dayOf, describeOrder, describeTake, describeVisit } from "./community";
 import type { FeedbackDeps } from "./community";
@@ -47,13 +48,34 @@ function showCard(deps: PlayDeps, playerId: string, state: PlayerState): void {
   });
 }
 
+/**
+ * Garde la marque de l'adresse de la visite (spécification R-142, partie 5.1), avant la réponse :
+ * la détection en dépend, elle ne va donc pas dans un travail qui peut se perdre (règle B-07).
+ * Une marque qui ne s'écrit pas est journalisée et ne coûte pas la visite au joueur.
+ */
+async function noteMark(deps: PlayDeps, playerId: string, mark: string): Promise<void> {
+  try {
+    const result = await deps.db.rpc("noter_marque", {
+      p_joueur: playerId,
+      p_jour: dayOf(deps.clock()),
+      p_marque: mark,
+      p_garder_jours: CHEAT.markDays,
+    });
+    if (result.error !== null) deps.log(result.error);
+  } catch (error) {
+    deps.log(error);
+  }
+}
+
 export async function playState(
   deps: PlayDeps,
   playerId: string,
   body: unknown,
+  mark: string | null = null,
 ): Promise<GameResponse> {
   const reply = await handleState(deps, playerId);
   if (reply.status === "done") {
+    if (mark !== null) await noteMark(deps, playerId, mark);
     showCard(deps, playerId, reply.state);
     const visit = describeVisit(playerId, reply.state, reply.state.now, body);
     later(deps, "noter_visite", {

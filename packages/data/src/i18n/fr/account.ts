@@ -57,6 +57,9 @@ export const frAccount = {
   "legal.data.title": "Ce que nous gardons",
   "legal.data.text":
     "Votre partie. Votre e-mail, seulement si vous le donnez pour retrouver votre partie. Les jours où vous venez, la sorte d’appareil, la langue et ce qui est joué, pour savoir si le jeu plaît. Vos avis, si vous en donnez. Aucune publicité, aucun traceur d’un autre site ; rien n’est vendu ni partagé.",
+  "legal.mark.title": "Contre la triche",
+  "legal.mark.text":
+    "Pour repérer les comptes multiples, nous gardons une marque brouillée de votre adresse IP : on ne peut pas retrouver l’adresse avec. Elle est effacée au bout de {days} jours.",
   "legal.where.title": "Où c’est gardé",
   "legal.where.text":
     "Les parties sont gardées chez Supabase et le site est servi par Cloudflare. Sur votre appareil, le jeu garde votre session et vos réglages.",

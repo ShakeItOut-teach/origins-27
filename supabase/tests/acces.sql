@@ -1543,6 +1543,115 @@ $$;
 
 set local enable_seqscan = on;
 
+-- 8 quater. La marque brouillée de l'adresse (R-142b, ADR 0054) : écrite par le serveur seulement,
+-- une ligne par joueur, par jour et par marque, effacée au bout de la durée donnée (30 jours).
+reset role;
+do $
+declare
+  alice constant uuid := '00000000-0000-4000-8000-00000000000a';
+  bob constant uuid := '00000000-0000-4000-8000-00000000000b';
+  m1 constant text := repeat('a', 64);
+  m2 constant text := repeat('b', 64);
+begin
+  perform public.noter_marque(alice, date '2027-02-01', m1, 30);
+  perform public.noter_marque(alice, date '2027-02-01', m1, 30);
+  if (select count(*) from public.marques_adresse where joueur = alice) <> 1 then
+    raise exception 'ECHEC : la même marque du même jour est gardée deux fois';
+  end if;
+  -- Une adresse qui change dans la journée est vue aussi.
+  perform public.noter_marque(alice, date '2027-02-01', m2, 30);
+  if (select count(*) from public.marques_adresse where joueur = alice) <> 2 then
+    raise exception 'ECHEC : une deuxième marque du même jour n''est pas gardée';
+  end if;
+
+  -- 30 jours plus tard, la marque du 1er février s'en va ; celle du lendemain reste.
+  perform public.noter_marque(bob, date '2027-02-02', m1, 30);
+  perform public.noter_marque(bob, date '2027-03-03', m2, 30);
+  if exists (select 1 from public.marques_adresse where jour = date '2027-02-01') then
+    raise exception 'ECHEC : une marque de 30 jours n''est pas effacée';
+  end if;
+  if not exists (select 1 from public.marques_adresse where joueur = bob and jour = date '2027-02-02') then
+    raise exception 'ECHEC : une marque de 29 jours est effacée trop tôt';
+  end if;
+
+  begin
+    perform public.noter_marque(alice, date '2027-03-03', m1, 31);
+    raise exception 'ECHEC : une garde de plus de 30 jours est acceptée';
+  exception when raise_exception then
+    if sqlerrm <> 'garder_jours' then raise; end if;
+  end;
+  begin
+    insert into public.marques_adresse (joueur, jour, marque) values (alice, date '2027-03-03', 'abc');
+    raise exception 'ECHEC : une marque mal formée est acceptée';
+  exception when check_violation then null;
+  end;
+
+  -- Pour la section 9 : une marque d'Alice, qui doit partir avec son compte.
+  perform public.noter_marque(alice, date '2027-03-03', m1, 30);
+end;
+$;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
+do $
+begin
+  begin
+    perform count(*) from public.marques_adresse;
+    raise exception 'ECHEC : un joueur lit les marques d''adresse';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.noter_marque(
+      '00000000-0000-4000-8000-00000000000a', date '2027-03-03', repeat('c', 64), 30);
+    raise exception 'ECHEC : un joueur écrit une marque d''adresse';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$;
+
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+do $
+begin
+  begin
+    perform count(*) from public.marques_adresse;
+    raise exception 'ECHEC : un visiteur non connecté lit les marques d''adresse';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$;
+
+set local role service_role;
+set local request.jwt.claims = '{"role":"service_role"}';
+do $
+begin
+  perform public.noter_marque(
+    '00000000-0000-4000-8000-00000000000b', date '2027-03-03', repeat('d', 64), 30);
+end;
+$;
+
+-- Les plans (règle B-12) : retrouver une marque, et purger par jour, passent par leur index.
+reset role;
+insert into public.marques_adresse (joueur, jour, marque)
+select '00000000-0000-4000-8000-00000000000b', date '2027-03-03' - (i % 30), md5(i::text) || md5((i + 1)::text)
+from generate_series(1, 3000) as i
+on conflict do nothing;
+analyze public.marques_adresse;
+set local enable_seqscan = off;
+do $
+begin
+  perform pg_temp.plan_par_index(format(
+    'select m.joueur from public.marques_adresse m where m.marque = %L and m.jour > date %L',
+    repeat('a', 64), '2027-02-01'),
+    'marques_adresse', 'marques_adresse_par_marque');
+  perform pg_temp.plan_par_index(
+    'select 1 from public.marques_adresse m where m.jour <= date ''2027-02-01''',
+    'marques_adresse', null);
+end;
+$;
+set local enable_seqscan = on;
+delete from public.marques_adresse where joueur = '00000000-0000-4000-8000-00000000000b';
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$
@@ -1562,7 +1671,8 @@ begin
     or exists (select 1 from public.votes_chef v where v.votant = alice)
     or exists (select 1 from public.messages_alliance m where m.auteur = alice)
     or exists (select 1 from public.debits d where d.joueur = alice)
-    or exists (select 1 from public.places p where p.joueur = alice) then
+    or exists (select 1 from public.places p where p.joueur = alice)
+    or exists (select 1 from public.marques_adresse m where m.joueur = alice) then
     raise exception 'ECHEC : il reste des données du joueur après la suppression de son compte';
   end if;
   if (select count(*) from public.avis a where a.joueur is null) <> 2 then
