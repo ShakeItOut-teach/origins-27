@@ -73,6 +73,22 @@ describe("ce que le serveur note d'une visite", () => {
     }
   });
 
+  it("les gestes comptés par l'appareil : un geste connu et un compte entier sont gardés", () => {
+    const state = player(3);
+    expect(
+      describeVisit(ALICE, state, state.now, { info, gestures: { goTo: 3 } }).gestures,
+    ).toEqual({ goTo: 3 });
+    for (const gestures of [undefined, null, 12, [], { goTo: 0 }, { goTo: 1.5 }, { goTo: "3" }]) {
+      expect(describeVisit(ALICE, state, state.now, { info, gestures }).gestures).toEqual({});
+    }
+    // Un geste inconnu (d'un appareil plus récent que le serveur) est laissé, le reste compte.
+    const mixed = describeVisit(ALICE, state, state.now, { gestures: { goTo: 2, later: 4 } });
+    expect(mixed.gestures).toEqual({ goTo: 2 });
+    expect(describeVisit(ALICE, state, state.now, { gestures: { goTo: 5000 } }).gestures).toEqual(
+      {},
+    );
+  });
+
   it("une source qui n'est pas un mot court de notre choix est refusée", () => {
     const state = player(3);
     for (const source of ["Discord", "a b", "x".repeat(25), "<script>"]) {

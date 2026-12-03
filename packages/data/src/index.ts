@@ -4,6 +4,8 @@ export { BALANCE } from "./balance";
 export { RATE_LIMITS, RateLimitSchema, SERVER_ROUTES } from "./limits";
 export type { RateLimit, ServerRoute } from "./limits";
 export { CHEAT, CheatSchema } from "./cheat";
+export { GESTURE_MAX, GESTURES, GestureCountSchema } from "./gestures";
+export type { Gesture, Gestures } from "./gestures";
 export type { CheatRules } from "./cheat";
 export { UNLOCKS, MAX_RELEASED_TIER, FIRST_ATTACKABLE_TIER } from "./unlocks";
 export { GUIDE_SKIPPED, GUIDE_STEPS, GUIDE_STEP_TIERS, GUIDE_TARGETS } from "./guide";

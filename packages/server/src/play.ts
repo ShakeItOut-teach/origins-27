@@ -91,6 +91,14 @@ export async function playState(
       p_saison: reply.state.seasonStart,
       p_planche: visit.plate,
     });
+    // Les gestes faits à l'écran : des totaux par jour et par palier, sans le joueur.
+    if (Object.keys(visit.gestures).length > 0) {
+      later(deps, "noter_gestes", {
+        p_jour: visit.day,
+        p_palier: visit.tier,
+        p_gestes: visit.gestures,
+      });
+    }
   }
   return json(STATUS[reply.status], reply);
 }

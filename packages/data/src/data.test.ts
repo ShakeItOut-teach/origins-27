@@ -7,6 +7,9 @@ import {
   BalanceSchema,
   FOSSIL_AGES,
   FOSSIL_IDS,
+  GESTURE_MAX,
+  GESTURES,
+  GestureCountSchema,
   SEASON_DAYS,
   ZONE_EVENT_KINDS,
   en,
@@ -182,6 +185,21 @@ describe("ordres", () => {
     expect(valid({ type: "setAutoHarvest", on: "oui" })).toBe(false);
     expect(valid({ type: "openReward", index: -1 })).toBe(false);
     expect(valid({ type: "openReward" })).toBe(false);
+  });
+});
+
+describe("gestes comptés", () => {
+  it("chaque geste a un nom court, sans doublon", () => {
+    expect(new Set(GESTURES).size).toBe(GESTURES.length);
+    for (const gesture of GESTURES) expect(gesture).toMatch(/^[a-zA-Z]{1,24}$/);
+  });
+
+  it("un compte est un entier d'au moins 1 et d'au plus le plafond", () => {
+    expect(GestureCountSchema.safeParse(1).success).toBe(true);
+    expect(GestureCountSchema.safeParse(GESTURE_MAX).success).toBe(true);
+    for (const wrong of [0, -1, 1.5, GESTURE_MAX + 1, "3", null]) {
+      expect(GestureCountSchema.safeParse(wrong).success).toBe(false);
+    }
   });
 });
 

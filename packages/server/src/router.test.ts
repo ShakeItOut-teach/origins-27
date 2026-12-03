@@ -83,6 +83,7 @@ function setup() {
   });
   for (const name of [
     "noter_visite",
+    "noter_gestes",
     "noter_ordre",
     "noter_refus",
     "montrer_vitrine",
@@ -269,6 +270,20 @@ describe("/etat", () => {
       },
     ]);
     expect(t.logs).toEqual([]);
+  });
+
+  it("les gestes comptés par l'appareil sont notés, sans le joueur ; sans geste, rien", async () => {
+    const t = setup();
+    await t.post("etat", { info: INFO, gestures: { goTo: 2 } });
+    expect(t.waiting).toHaveLength(3);
+    await t.settle();
+    expect(t.db.argsOf("noter_gestes")).toEqual([
+      { p_jour: "2027-01-04", p_palier: 0, p_gestes: { goTo: 2 } },
+    ]);
+    const u = setup();
+    await u.post("etat", { info: INFO, gestures: { goTo: 0 } });
+    await u.settle();
+    expect(u.db.argsOf("noter_gestes")).toEqual([]);
   });
 
   it("un travail d'après la réponse qui échoue est écrit au journal, la réponse reste 200", async () => {
@@ -664,6 +679,7 @@ describe("/stats", () => {
     t.db.answer("statistiques_ocean", () => ({ humains: 2 }));
     t.db.answer("statistiques_combats", () => ({ attaques: 1 }));
     t.db.answer("statistiques_alliances", () => ({ messages7j: 2 }));
+    t.db.answer("statistiques_gestes", () => [{ geste: "goTo", nombre: 4 }]);
     return t;
   }
 
@@ -689,6 +705,7 @@ describe("/stats", () => {
           ocean: { humains: 2 },
           combats: { attaques: 1 },
           alliances: { messages7j: 2 },
+          gestes: [{ geste: "goTo", nombre: 4 }],
         },
       },
     });
@@ -697,6 +714,10 @@ describe("/stats", () => {
     expect(t.db.argsOf("statistiques_ocean")).toEqual([day]);
     expect(t.db.argsOf("statistiques_combats")).toEqual([day]);
     expect(t.db.argsOf("statistiques_alliances")).toEqual([{ p_joueur: "joueur-1", p_saison: 1 }]);
+    // Les gestes ne dépendent pas de la saison : des totaux par jour.
+    expect(t.db.argsOf("statistiques_gestes")).toEqual([
+      { p_joueur: "joueur-1", p_aujourdhui: "2027-01-04" },
+    ]);
   });
 
   it("sans saison, ou une partie des chiffres en panne : le reste suffit", async () => {
@@ -704,21 +725,34 @@ describe("/stats", () => {
     t.noSeason();
     const alone = await t.post("stats");
     expect(alone.body).toEqual({
-      stats: { joueurs: 3, ocean: null, combats: null, alliances: null },
+      stats: {
+        joueurs: 3,
+        ocean: null,
+        combats: null,
+        alliances: null,
+        gestes: [{ geste: "goTo", nombre: 4 }],
+      },
     });
-    expect(t.names()).toEqual(["getUser", "prendre_jeton", "statistiques", "saisons"]);
+    expect(t.names()).toEqual([
+      "getUser",
+      "prendre_jeton",
+      "statistiques",
+      "saisons",
+      "statistiques_gestes",
+    ]);
 
     const u = stats(true);
     const failure = { message: "ocean" };
     u.db.fail("statistiques_ocean", failure);
     u.db.fail("statistiques_combats", failure);
     u.db.fail("statistiques_alliances", failure);
+    u.db.fail("statistiques_gestes", failure);
     const partial = await u.post("stats");
     expect(partial.status).toBe(200);
     expect(partial.body).toEqual({
-      stats: { joueurs: 3, ocean: null, combats: null, alliances: null },
+      stats: { joueurs: 3, ocean: null, combats: null, alliances: null, gestes: null },
     });
-    expect(u.logs).toEqual([failure, failure, failure]);
+    expect(u.logs).toEqual([failure, failure, failure, failure]);
   });
 
   it("une erreur de la base : 500 { error: server }", async () => {

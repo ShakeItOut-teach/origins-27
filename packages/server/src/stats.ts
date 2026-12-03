@@ -47,5 +47,12 @@ export async function handleStats(deps: StatsDeps, playerId: string): Promise<Ga
   const combats = season === null ? null : await part(deps, "statistiques_combats", today);
   // Les alliances : discussion, votes, guerres (que des totaux).
   const alliances = season === null ? null : await part(deps, "statistiques_alliances", shared);
-  return json(200, { stats: { ...(isRecord(data) ? data : {}), ocean, combats, alliances } });
+  // Les gestes faits à l'écran (règle C-17) : des totaux par jour, hors saison.
+  const gestes = await part(deps, "statistiques_gestes", {
+    p_joueur: playerId,
+    p_aujourdhui: dayOf(deps.clock()),
+  });
+  return json(200, {
+    stats: { ...(isRecord(data) ? data : {}), ocean, combats, alliances, gestes },
+  });
 }

@@ -2,6 +2,7 @@ import { createPlayer, museumPlate } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { createApi } from "./api";
 import { readStats } from "./community";
+import { GESTURES_KEY } from "./gestures";
 
 function memory(initial: Record<string, string> = {}) {
   const items = new Map(Object.entries(initial));
@@ -65,6 +66,21 @@ describe("la visite dit au serveur de quoi mesurer l'audience", () => {
     expect(calls[0]?.body).toEqual({
       info: { lang: "fr", device: "phone", installed: true, source: "discord" },
     });
+  });
+
+  it("les gestes comptés partent avec la demande d'état, puis quittent l'appareil", async () => {
+    const { api, calls, storage } = setup(() => [200, { state: STATE, absence: {} }]);
+    storage.setItem(GESTURES_KEY, JSON.stringify({ goTo: 2 }));
+    await api.fetchState();
+    expect(calls[0]?.body).toEqual({ gestures: { goTo: 2 } });
+    expect(storage.getItem(GESTURES_KEY)).toBe("{}");
+  });
+
+  it("si la demande échoue, les gestes restent pour la fois suivante", async () => {
+    const { api, storage } = setup(() => [500, { error: "server" }]);
+    storage.setItem(GESTURES_KEY, JSON.stringify({ goTo: 2 }));
+    await expect(api.fetchState()).rejects.toThrow();
+    expect(JSON.parse(storage.getItem(GESTURES_KEY) ?? "")).toEqual({ goTo: 2 });
   });
 
   it("sans ces détails, la demande d'état part vide, comme avant", async () => {

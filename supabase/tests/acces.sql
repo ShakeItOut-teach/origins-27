@@ -1692,6 +1692,101 @@ $$;
 set local enable_seqscan = on;
 delete from public.marques_adresse where joueur = '00000000-0000-4000-8000-00000000000b';
 
+-- 8 quinquies. Le compte des gestes faits à l'écran (R-141, règle C-17) : des totaux par jour,
+-- palier et geste, sans joueur ; écrit par le serveur, lu par un gardien seulement.
+reset role;
+do $$
+declare
+  alice constant uuid := '00000000-0000-4000-8000-00000000000a';
+  bob constant uuid := '00000000-0000-4000-8000-00000000000b';
+  stats jsonb;
+begin
+  perform public.noter_gestes(date '2027-02-01', 6, '{"goTo": 2}');
+  perform public.noter_gestes(date '2027-02-01', 6, '{"goTo": 3}');
+  perform public.noter_gestes(date '2027-02-01', 7, '{"goTo": 1}');
+  if (select u.nombre from public.usage_gestes u
+      where u.jour = date '2027-02-01' and u.palier = 6 and u.geste = 'goTo') <> 5 then
+    raise exception 'ECHEC : les gestes du même jour et du même palier ne s''additionnent pas';
+  end if;
+  -- Ce qui est mal formé est laissé, sans faire échouer le reste.
+  perform public.noter_gestes(date '2027-02-01', 6,
+    '{"goTo": 1, "pas un nom": 2, "zero": 0, "trop": 5000, "demi": 1.5, "texte": "3", "liste": [1]}');
+  perform public.noter_gestes(date '2027-02-01', 6, '[1, 2]');
+  perform public.noter_gestes(date '2027-02-01', 6, null);
+  perform public.noter_gestes(date '2027-02-01', -1, '{"goTo": 1}');
+  if (select count(*) from public.usage_gestes) <> 2 then
+    raise exception 'ECHEC : un geste mal formé est gardé : %',
+      (select jsonb_agg(u) from public.usage_gestes u);
+  end if;
+  if (select u.nombre from public.usage_gestes u where u.palier = 6) <> 6 then
+    raise exception 'ECHEC : un geste bien formé est perdu à côté d''un mal formé';
+  end if;
+  begin
+    insert into public.usage_gestes (jour, palier, geste, nombre)
+    values (date '2027-02-02', 1, 'goTo', -1);
+    raise exception 'ECHEC : un nombre négatif est accepté';
+  exception when check_violation then null;
+  end;
+
+  -- Les totaux : à un gardien seulement, et sans aucun identifiant de joueur.
+  if public.statistiques_gestes(bob, date '2027-02-01') is not null then
+    raise exception 'ECHEC : un compte qui n''est pas gardien lit les gestes';
+  end if;
+  stats := public.statistiques_gestes(alice, date '2027-02-01');
+  if jsonb_array_length(stats) <> 2 then
+    raise exception 'ECHEC : statistiques des gestes : %', stats;
+  end if;
+  if public.statistiques_gestes(alice, date '2027-03-10') <> '[]'::jsonb then
+    raise exception 'ECHEC : les gestes de plus de trente jours sont encore lus';
+  end if;
+  if stats::text like '%00000000-0000-4000-8000%' then
+    raise exception 'ECHEC : les gestes laissent sortir un identifiant de joueur';
+  end if;
+end;
+$$;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
+do $$
+begin
+  begin
+    perform count(*) from public.usage_gestes;
+    raise exception 'ECHEC : un joueur lit le compte des gestes';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.noter_gestes(date '2027-02-01', 6, '{"goTo": 1}');
+    raise exception 'ECHEC : un joueur écrit dans le compte des gestes';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.statistiques_gestes('00000000-0000-4000-8000-00000000000a', date '2027-02-01');
+    raise exception 'ECHEC : un joueur appelle les statistiques des gestes';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+do $$
+begin
+  begin
+    perform count(*) from public.usage_gestes;
+    raise exception 'ECHEC : un visiteur non connecté lit le compte des gestes';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+set local role service_role;
+set local request.jwt.claims = '{"role":"service_role"}';
+do $$
+begin
+  perform public.noter_gestes(date '2027-02-03', 6, '{"goTo": 1}');
+end;
+$$;
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$

@@ -7,6 +7,7 @@ import type { AbsenceSummary, PlayerState } from "@o27/core";
 import type { Order, VisitInfo } from "@o27/data";
 import type { Account } from "./accountLinks";
 import { createCommunity } from "./community";
+import { gesturesSent, pendingGestures } from "./gestures";
 import { isLinkReturn } from "./linkAddress";
 import type { LinkArrival, PageAddress } from "./linkAddress";
 import type { Community } from "./community";
@@ -176,11 +177,16 @@ export function createApi(deps: ApiDeps): Api {
   const fetchState: Remote["fetchState"] = async () => {
     await link;
     await bringPreviousGame({ storage: deps.storage, post, call, keeper });
-    const response = await call(
-      "etat",
-      deps.visitInfo === undefined ? {} : { info: deps.visitInfo() },
-    );
+    // Les gestes comptés depuis la visite d'avant partent avec elle ; une fois reçus, ils
+    // quittent l'appareil.
+    const gestures = pendingGestures(deps.storage);
+    const counted = Object.keys(gestures).length > 0;
+    const response = await call("etat", {
+      ...(deps.visitInfo === undefined ? {} : { info: deps.visitInfo() }),
+      ...(counted ? { gestures } : {}),
+    });
     if (!response.ok) throw new Error(`état : ${String(response.status)}`);
+    if (counted) gesturesSent(deps.storage, gestures);
     const payload: unknown = await response.json();
     const state = readState(payload);
     // Le résumé d'absence vient de notre serveur, déjà calculé par le moteur.
