@@ -657,9 +657,11 @@ liste à jour est dans l'ADR 0048 ; elle remplace celle de l'ADR 0047.
 **Suite du 03/12/2026 (ADR 0049).** Décidé : créer une alliance coûte ce que la cellule
 produit en 12 heures, en sucre et en briques, « pas de prot » ; on peut en créer une dès qu'on
 est sans alliance ; une alliance créée vient en plus des 10 alliances du monde, sans remplacer
-une alliance de bots, et leur nombre n'a pas de maximum. Les points ouverts de l'ADR 0048 sont
-tous tranchés : pour l'entrée dans les alliances et leur nombre, il ne reste plus de question.
-Reste la proposition des rangs d'alliance et de leurs pouvoirs (ADR 0037, section 2).
+une alliance de bots, et leur nombre n'a pas de maximum. À confirmer : le placement d'office
+ne regarde que les 10 alliances du monde, une alliance créée ne reçoit que ceux qui postulent,
+et elle disparaît quand son dernier membre la quitte. La liste à jour est dans l'ADR 0049 ;
+elle remplace celle de l'ADR 0048. Reste aussi la proposition des rangs d'alliance et de leurs
+pouvoirs (ADR 0037, section 2).
 
 1. **Les noms.** L'espace s'appelle « L'arbre de l'alliance », la quatrième branche
    « Symbiose », et la recherche choisie par l'alliance « la conseillée » (aujourd'hui « la
@@ -714,20 +716,20 @@ nombre d'alliances suivent les ADR 0039, 0040, 0041 et 0046 à 0049, et « Le re
 
 1. `data` : les seize recherches, les mères, les seuils, les durées, le don, les textes FR/EN
    (`equilibrage`, `backend-senior`).
-2. `core` : l'ouverture des recherches (par la mère, et la Symbiose par le niveau
-   d'alliance), la maturation (elle compte aussi dans `bannerProgress` et `allianceDue`), le
-   prix du don selon le palier, le don ×5, la conseillée, le rythme fixe par bannière, les
-   seuils rechiffrés, 50 places et Banc élargi jusqu'à 70, le placement automatique de joueurs
-   actifs dans la moins remplie jusqu'à 50 (au jour 9, puis chaque joueur qui atteint le
-   palier 9 plus tard, pour sa première alliance : ADR 0042, section 1, et ADR 0047 ; quand
-   les alliances de joueurs ont 50 joueurs, une alliance de bots devient alliance de joueurs,
-   ADR 0048), la demande d'entrée (postuler ; le chef et ses vice-chefs acceptent), la
-   création d'une alliance par un joueur sans alliance, seul s'il veut, pour 12 heures de
-   sa production de sucre et de briques, sans protéines, sans bots, en plus des 10 et sans
-   nombre maximum (ADR 0047 à 0049), 10 alliances de 50 organismes par monde,
-   joueurs et bots mêlés (celles des joueurs au prorata des joueurs actifs, venus dans les
-   3 derniers jours, deux au moins, complétées par des bots ; les autres seulement de bots ;
-   à l'essai, ADR 0046), les effets de la Symbiose, le cadeau prolongé, la relecture des
+2. `core` : l'ouverture des recherches (par la mère, et la Symbiose par le niveau d'alliance), la
+   maturation (elle compte aussi dans `bannerProgress` et `allianceDue`), le prix du don selon le
+   palier, le don ×5, la conseillée, le rythme fixe par bannière, les seuils rechiffrés, 50 places
+   et Banc élargi jusqu'à 70, le placement automatique de joueurs actifs dans la moins remplie
+   jusqu'à 50 (au jour 9, puis chaque joueur qui atteint le palier 9 plus tard, pour sa première
+   alliance : ADR 0042, section 1, et ADR 0047 ; quand les alliances de joueurs ont 50 joueurs,
+   une alliance de bots devient alliance de joueurs, ADR 0048), la demande d'entrée (postuler ; le
+   chef et ses vice-chefs acceptent), la création d'une alliance par un joueur sans alliance, seul
+   s'il veut, pour 12 heures de sa production de sucre et de briques, sans protéines, sans bots,
+   en plus des 10 et sans nombre maximum (ADR 0047 à 0049 ; placement d'office dans les 10
+   seulement, et disparition de l'alliance vide : propositions à confirmer), 10 alliances de 50
+   organismes par monde, joueurs et bots mêlés (celles des joueurs au prorata des joueurs actifs,
+   venus dans les 3 derniers jours, deux au moins, complétées par des bots ; les autres seulement
+   de bots ; à l'essai, ADR 0046), les effets de la Symbiose, le cadeau prolongé, la relecture des
    anciens états (`backend-senior`).
 3. `server` : l'arbre commun par bannière, l'ordre de don, la limite de places (une alliance
    pleine refuse les nouveaux), les demandes d'entrée, l'ordre de création d'une alliance,

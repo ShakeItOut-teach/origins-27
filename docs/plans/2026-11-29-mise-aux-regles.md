@@ -300,8 +300,8 @@ celles des joueurs sont pleines ; un joueur qui ne vient plus garde sa place, au
 reprend. La liste à jour est désormais dans l'ADR 0048.
 Suite (ADR 0049) : le prix d'une alliance est la production de 12 heures en sucre et en
 briques, « oui, pas de prot » ; on la crée dès qu'on est sans alliance ; elle vient en plus
-des 10, et le nombre d'alliances n'a pas de maximum. Il n'y a plus de question ouverte sur
-l'entrée dans les alliances.
+des 10, et le nombre d'alliances n'a pas de maximum. La liste à jour est désormais dans
+l'ADR 0049.
 
 **Après une liaison à un e-mail, l'ancien compte de visiteur est effacé s'il est réellement
 vide** (30/11/2026, ADR 0024). Question : « Après liaison à un e-mail, j'efface l'ancien
@@ -1006,16 +1006,19 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Réponses du propriétaire (ADR 0049) :** créer une alliance coûte la production de
   12 heures de la cellule, en sucre et en briques, sans protéines ; on peut en créer une dès
   qu'on est sans alliance ; elle vient en plus des 10 alliances du monde, et leur nombre n'a
-  pas de maximum. Les points ouverts de l'ADR 0048 sont tous tranchés.
+  pas de maximum. Ce qui reste à confirmer est dans l'ADR 0049 (« Ce qui reste à préciser
+  pour R-140 ») : le placement d'office dans les 10 alliances seulement, et l'alliance créée
+  qui disparaît quand son dernier membre part.
 - **Terminé quand :** la spécification est écrite (fait le 01/12/2026, état : proposition) et
-  acceptée par le propriétaire (ADR 0038 à 0041 et 0046 à 0049, puis la proposition des
-  rangs d'alliance) ; l'arbre est construit comme elle le dit, commun à tout le banc, sans rien
-  retirer de ce qu'une alliance a déjà gagné ; tests du moteur (ouverture, maturation,
-  relecture d'un ancien état) et du serveur ; mesures branchées ; captures téléphone et ordinateur.
-- **Attend :** la proposition des rangs d'alliance et de leurs pouvoirs (ADR 0037,
-  section 2 ; 4 rangs, ADR 0042, section 11, et ADR 0045, section 1), où entreront le choix
-  de la recherche conseillée, le panneau du chef, le retrait d'un membre et l'accord donné à
-  qui postule.
+  acceptée par le propriétaire (ADR 0038 à 0041 et 0046 à 0049, puis les points que l'ADR 0049
+  laisse ouverts et la proposition des rangs d'alliance) ; l'arbre est construit comme elle le
+  dit, commun à tout le banc, sans rien retirer de ce qu'une alliance a déjà gagné ; tests du
+  moteur (ouverture, maturation, relecture d'un ancien état) et du serveur ; mesures branchées ;
+  captures téléphone et ordinateur.
+- **Attend :** ses réponses aux points ouverts de l'ADR 0049 ; la proposition des rangs
+  d'alliance et de leurs pouvoirs (ADR 0037, section 2 ; 4 rangs, ADR 0042, section 11, et
+  ADR 0045, section 1), où entreront le choix de la recherche conseillée, le panneau du chef, le
+  retrait d'un membre et l'accord donné à qui postule.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse
