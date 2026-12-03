@@ -273,7 +273,8 @@ function StockSheet(props: {
 }
 
 /**
- * Un bouton d'accélérateur. Sans chantier ou sans évolution en cours, il est éteint et dit à
+ * Un bouton d’accélérateur, discret : la fiche n’a qu’un bouton principal, « Ouvrir le coffre »
+ * (charte, section 6). Sans chantier ou sans évolution en cours, il est éteint et dit à
  * côté ce qui manque et où le trouver (règle F-03).
  */
 function BoostButton(props: {
@@ -287,7 +288,7 @@ function BoostButton(props: {
     <div className="stock-boost">
       <button
         type="button"
-        className="button button-small"
+        className="button button-small button-quiet"
         data-testid={props.testId}
         disabled={props.idle !== null}
         aria-describedby={props.idle === null ? undefined : props.noteId}
