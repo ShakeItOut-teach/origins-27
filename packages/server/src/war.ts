@@ -19,7 +19,15 @@ import {
   slotOf,
   speciesOf,
 } from "@o27/core";
-import type { Battle, Crowd, DuelSummary, GameEvent, PlayerState, VersusContext } from "@o27/core";
+import type {
+  Battle,
+  Crowd,
+  DuelSummary,
+  GameEvent,
+  MoveContext,
+  PlayerState,
+  VersusContext,
+} from "@o27/core";
 import type { BannerId, Order, TroopId } from "@o27/data";
 
 /** Ce que la file lit des parties : la base des joueurs (`Repository` de service.ts). */
@@ -96,6 +104,8 @@ export interface WarRepository {
   /** Inscrit ou met à jour une attaque (même attaquant, même départ : la même ligne). */
   readonly syncRaid: (record: RaidRecord) => Promise<void>;
   readonly syncEscort: (record: EscortRecord) => Promise<void>;
+  /** Une attaque d'un autre joueur vise celui-ci et attend encore son combat (R-141). */
+  readonly underAttack: (playerId: string) => Promise<boolean>;
   /** L'attaque visée par des renforts, si elle attend encore son combat. */
   readonly findAttack: (
     id: string,
@@ -205,7 +215,7 @@ function humanAimed(state: PlayerState, order: Order): number | null {
 }
 
 export interface OrderContext {
-  readonly context: VersusContext | undefined;
+  readonly context: (VersusContext & MoveContext) | undefined;
   /** Le joueur visé, quand l'ordre touche un autre humain. */
   readonly targetId: string | null;
 }
@@ -216,8 +226,13 @@ export async function contextFor(
   war: WarRepository | undefined,
   state: PlayerState,
   order: Order,
+  playerId: string,
 ): Promise<OrderContext> {
   if (war === undefined) return { context: undefined, targetId: null };
+  // Un déplacement : le joueur est-il attaqué ? Seule la file le sait (R-141).
+  if (order.type === "moveCell") {
+    return { context: { underAttack: await war.underAttack(playerId) }, targetId: null };
+  }
   if (order.type === "reinforceAlly") {
     const found = await war.findAttack(order.attack);
     return {

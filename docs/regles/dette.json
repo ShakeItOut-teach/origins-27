@@ -49,12 +49,12 @@
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 246,
       "packages/client/src/ui/WorldView.tsx": 360,
-      "packages/core/src/apply.ts": 285,
-      "packages/core/src/player.ts": 624,
+      "packages/core/src/apply.ts": 291,
+      "packages/core/src/player.ts": 628,
       "packages/core/src/rivals.ts": 191,
       "packages/core/src/versus.ts": 70,
       "packages/data/src/balance.ts": 407,
-      "packages/data/src/schema.ts": 291
+      "packages/data/src/schema.ts": 296
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › act": 15,
@@ -83,13 +83,14 @@
       "packages/client/src/ui/TroopPanel.tsx › TroopPanel": 37,
       "packages/client/src/ui/WorldView.tsx › WorldView": 441,
       "packages/core/src/apply.ts › execute": 6,
-      "packages/core/src/player.ts › deserializeState": 19,
-      "packages/core/src/player.ts › serializeState": 164,
+      "packages/core/src/player.ts › deserializeState": 20,
+      "packages/core/src/player.ts › serializeState": 165,
       "packages/core/src/quests.ts › gain": 12,
       "packages/core/src/reports.ts › reportOf": 20,
       "packages/core/src/rivals.ts › resolveIncoming": 4,
       "packages/core/src/versus.ts › resolveDuel": 130,
-      "packages/server/src/chat.ts › createMemoryChat": 1
+      "packages/server/src/chat.ts › createMemoryChat": 1,
+      "packages/server/src/memory.ts › createMemoryWar": 3
     },
     "C-03/parametres": {
       "packages/client/src/cell/draw.ts › drawScene": 4,

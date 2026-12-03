@@ -196,7 +196,7 @@ export async function handleOrder(
     if (now >= seasonEndsAt(loaded.state)) return { status: "closed" };
     const step = advance(loaded.state, now);
     // Contre un autre humain : sa vraie partie, ou l'attaque visée, lues par le serveur.
-    const aimed = await contextFor(deps.repo, deps.war, step.state, order);
+    const aimed = await contextFor(deps.repo, deps.war, step.state, order, playerId);
     const result = applyOrder(step.state, order, now, aimed.context);
     const state = result.ok ? result.state : step.state;
     const outcome: Outcome = result.ok

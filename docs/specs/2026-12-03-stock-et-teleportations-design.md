@@ -147,16 +147,19 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
 - **La place d'un joueur** n'est gardée nulle part : elle se calcule à partir de la graine du
   monde, du numéro de place et de la zone (`cellIn`, `playerCell` dans
   `packages/core/src/ocean.ts`). Les cases sont des entiers ; `0:0` est le centre du monde, la
-  terre ferme. Le monde a un rayon de 140 cases, en quatre zones (`ocean.zones` dans
-  `packages/data/src/balance.ts`).
+  terre ferme. Le monde a un rayon de 140 cases, en quatre zones (`ocean.zones`, dans
+  `packages/data/src/ocean.ts` depuis la tâche 3). Depuis la tâche 3 (03/12/2026), un joueur qui
+  s'est déplacé garde sa case propre dans sa partie (`place`) ; sans elle, c'est toujours la case
+  calculée.
 - **La distance compte déjà** : la durée d'une récolte sur la carte dépend de la distance
   entre la cellule et le gisement (`gather.ts`, `expeditions.ts`). Se rapprocher d'un endroit
   riche fait donc gagner du temps.
-- **Aucun endroit d'une zone n'est plus riche qu'un autre** : la charge d'un gisement dépend de
-  son type et de sa zone (`depositLoad`, `ocean.ts`).
-- **« Remonter »** (`migrate` dans `apply.ts`) : payant, définitif, refusé si des cellules sont
-  dehors (`busy`) ou si la zone n'est pas ouverte. La cellule arrive à sa case de la nouvelle
-  zone.
+- **Avant la tâche 3, aucun endroit d'une zone n'était plus riche qu'un autre** : la charge d'un
+  gisement dépendait de son type et de sa zone (`depositLoad`, `ocean.ts`). Depuis, un gisement
+  né dans des eaux riches a une charge plus grande (partie 9, `richWaters`).
+- **« Remonter »** (`migrate`, dans `moves.ts` depuis la tâche 3) : payant, définitif, refusé si
+  des cellules sont dehors (`busy`) ou si la zone n'est pas ouverte. La cellule arrive à sa case
+  habituelle de la nouvelle zone : la case propre est oubliée (`place` remis à `null`).
 - **Les coffres** attendent dans `state.chests`. Depuis la tâche 2 (03/12/2026), ils s'ouvrent
   depuis le stock (`ui/Stock.tsx`), qui a pris la place du bouton « Coffres à ouvrir » ; le coffre
   s'ouvre toujours avec `ChestOverlay.tsx` et `SporeChest.tsx`. **Les accélérateurs** sont un
@@ -168,7 +171,8 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
   (`attackWarning` dans `rivals.ts`). L'attaque d'un autre joueur attend son combat dans la
   file du serveur (`war.ts`, table des attaques) ; la partie du joueur visé ne la connaît pas.
 - **Ce que les autres voient** d'un joueur passe par la vitrine (`HumanCard` dans
-  `types/crowd.ts`, `vitrine.ts`) : sa place et sa zone, pas de case propre.
+  `types/crowd.ts`, `vitrine.ts`) : sa place et sa zone ; depuis la tâche 3, aussi sa case propre
+  (`x`, `y`) s'il s'est déplacé.
 - **Le chef** de chaque bannière vient du serveur (`politics.leaders`, `types/crowd.ts`).
 - **La goutte** (palier 3, `MapView.tsx`, `packages/core/src/world.ts`) est une autre carte :
   elle montre les lieux autour de la cellule, placés par rapport à elle, sur sa propre grille,
@@ -380,9 +384,12 @@ paramètres, jamais du texte libre.
   le joueur, pas une case. Elle ne peut pas envoyer de cellules dehors pendant le trajet. On ne
   peut pas annuler : le prix est payé au départ.
 - **À l'arrivée** : la cellule s'installe. Si la case a été prise entre-temps, elle s'installe
-  à la case libre la plus proche (6.1).
-- **« des zones plus riches »** (ADR 0030) : aujourd'hui, aucun endroit d'une zone n'est plus
-  riche qu'un autre (partie 2). Nous proposons des _eaux riches_ : dans chaque zone, trois ou
+  à la case libre la plus proche (6.1), à 10 cases au plus. Si rien n'est libre à 10 cases
+  (rarissime), elle s'installe quand même à la case visée : le trajet est déjà payé, on ne le
+  rend pas pour rien. Seule la téléportation, qui se vérifie avant de partir, est refusée dans
+  ce cas (6.1).
+- **« des zones plus riches »** (ADR 0030) : avant cette tâche, aucun endroit d'une zone n'était
+  plus riche qu'un autre (partie 2). Nous proposons des _eaux riches_ : dans chaque zone, trois ou
   quatre grands secteurs, tirés de la graine du monde, où les gisements sont plus chargés
   (+50 %, chiffre de `data`). La carte les montre d'un lavis plus soutenu, avec leur nom dans
   la légende. Ils changent de place chaque semaine de la saison : on a une raison de se
@@ -615,6 +622,33 @@ gestes comptés, `stockOpen` (le stock ouvert) et `stockNewSeen` (un objet nouve
 temps entre l'arrivée d'un objet et sa vue (partie 14) n'est pas encore mesuré : il demande de
 dater l'arrivée sur l'appareil, ce que le compte des gestes ne fait pas. Captures :
 `capture/r-141-stock/` (hors dépôt).
+
+La tâche 3 se fait en deux PR. **La première, le moteur et le serveur, est faite le 03/12/2026**
+(branche `r-141-deplacements`) :
+
+- l'ordre `moveCell` (palier 6, comme « Remonter ») ; `packages/core/src/moves.ts` : le prix et la
+  durée (`moveOffer`), les refus (`moveBlocked` : `moving`, `otherZone`, `underAttack`, `busy`,
+  `cellTaken`, `insufficient`), l'arrivée (`moveArrives`, un événement daté d'`advance`, comme
+  la fin d'un chantier) et la case libre la plus proche (`nearestFree`) ; « Remonter » y est
+  déplacé et remet la case propre à `null` ; pendant un trajet, les ordres qui envoient des
+  cellules dehors et « Remonter » sont refusés (`moving`) ;
+- la partie passe en version 12 (`place`, `move`, relus dans `save-parts.ts`) ; deux exemples
+  figés, version 11 et version 12 (`saves.fixture.ts`) ;
+- la vitrine porte la case d'un joueur déplacé (`x`, `y`) ; `seenOrganisms` place chaque autre
+  humain à sa case, pour la carte, les rivaux et les renforts ;
+- les eaux riches (`richWaters`, `ocean.ts`) : des places de la zone tirées de la graine du monde,
+  tout en entiers ; « chaque semaine de la saison » compte les semaines depuis le début de la
+  saison (`richWeek`) ; un gisement né dans des eaux riches le reste jusqu'à sa fin ;
+- « attaqué » : `attaque_en_attente` (migration `20261203000020`, index partiel sur les attaques
+  en route), lue par le serveur avant chaque ordre `moveCell` (`war.ts`, `contextFor`) ;
+- les chiffres : `BALANCE.ocean.move` et `BALANCE.ocean.richWaters` (`packages/data/src/ocean.ts`),
+  mesurés par `equilibrage` (journal du 03/12/2026) et tenus par un test des robots
+  (`packages/bots/src/deplacements.test.ts`). La mesure montre deux risques, à montrer au
+  propriétaire : la réserve ne contient pas le prix d'une traversée entière (elle se fait en
+  plusieurs trajets), et des gisements à +50 % ne remboursent pas une grande traversée.
+
+**La seconde, l'écran** (« Se déplacer ici » sur la carte, le chemin en pointillé, l'heure
+d'arrivée, les eaux riches dessinées, les textes des refus), reste à faire.
 
 Le groupement de l'alliance (6.4) reste à attribuer : il n'est dans aucune de ces tâches.
 

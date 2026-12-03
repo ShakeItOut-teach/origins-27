@@ -25,6 +25,11 @@ let lastSlot = -1;
 let lastMap: ReadonlyMap<number, HumanCard> = NONE;
 let lastStamp = "";
 
+/** La case propre d’une vitrine, dans l’empreinte : un humain qui se déplace la change. */
+function cellMark(card: HumanCard): string {
+  return card.x === undefined ? "" : `:${String(card.x)}:${String(card.y)}`;
+}
+
 function refresh(state: PlayerState): void {
   const crowd = state.crowd;
   if (crowd === lastCrowd && state.slot === lastSlot) return;
@@ -39,7 +44,9 @@ function refresh(state: PlayerState): void {
   for (const card of crowd.cards) if (card.slot !== state.slot) map.set(card.slot, card);
   lastMap = map;
   lastStamp = [...map.values()]
-    .map((card) => `${String(card.slot)}@${String(card.seenAt)}${card.banner ?? ""}`)
+    .map(
+      (card) => `${String(card.slot)}@${String(card.seenAt)}${card.banner ?? ""}${cellMark(card)}`,
+    )
     .join();
 }
 
@@ -71,6 +78,16 @@ function isCount(value: unknown): value is number {
 /** Une place du monde : celle d'un organisme que l'humain remplace. */
 function isWorldPlace(value: unknown): value is number {
   return isCount(value) && value < WORLD_PLACES;
+}
+
+/** Une coordonnée de case : un entier, dans les bornes de l'ordre de déplacement. */
+function isCoord(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && Math.abs(value) <= 999;
+}
+
+/** La case propre d'une vitrine (R-141) ; une vitrine sans case, ou abîmée, n'en a pas. */
+function readCell(raw: Readonly<Record<string, unknown>>): Pick<HumanCard, "x" | "y"> {
+  return isCoord(raw.x) && isCoord(raw.y) ? { x: raw.x, y: raw.y } : {};
 }
 
 function readCard(raw: unknown): HumanCard | null {
@@ -120,6 +137,7 @@ function readCard(raw: unknown): HumanCard | null {
     banner,
     given,
     shield,
+    ...readCell(raw),
   };
 }
 

@@ -79,6 +79,31 @@ describe("la vitrine : ce que les autres humains voient d'un joueur", () => {
     );
   });
 
+  it("un joueur déplacé y montre aussi sa case propre, et rien d’autre de plus (R-141)", () => {
+    const state = { ...player(10, { tier: 9 }), place: { x: 12, y: -118 } };
+    const shown = humanCard(state);
+    expect(shown).toMatchObject({ x: 12, y: -118 });
+    expect(Object.keys(shown).sort()).toEqual(
+      [...Object.keys(humanCard(player(10, { tier: 9 }))), "x", "y"].sort(),
+    );
+  });
+
+  it("une vitrine reçue avec sa case se relit telle quelle ; abîmée, sans case, mais pas perdue", () => {
+    const moved = card(3, 10, { x: 12, y: -118 });
+    expect(readCrowd({ cards: [JSON.parse(JSON.stringify(moved))] }).cards).toEqual([moved]);
+    const plain = card(3, 10);
+    for (const broken of [
+      { x: 5000, y: 3 },
+      { x: 12 },
+      { y: 4 },
+      { x: "12", y: "4" },
+      { x: 1.5, y: 2 },
+    ]) {
+      const cards = readCrowd({ cards: [{ ...plain, ...broken }] }).cards;
+      expect(cards).toEqual([plain]);
+    }
+  });
+
   it("se relit telle quelle", () => {
     const shown = humanCard(player(10, { tier: 9 }));
     expect(readCrowd({ cards: [JSON.parse(JSON.stringify(shown))] }).cards).toEqual([shown]);
@@ -195,7 +220,7 @@ describe("les gisements vraiment partagés", () => {
   it("ce que les autres humains ont pris n'est plus là pour le joueur", () => {
     const base = player(12, { tier: BALANCE.ocean.tier });
     const home = playerCell(base);
-    const deposit = oceanDeposits(27, base.now)
+    const deposit = oceanDeposits(27, base.now, base.seasonStart)
       .filter((entry) => entry.zone === 0 && !entry.steady && entry.endsAt - base.now > HOUR)
       .sort((one, other) => cellDistance(home, one) - cellDistance(home, other))[0];
     expect(deposit).toBeDefined();

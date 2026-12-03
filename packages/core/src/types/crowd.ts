@@ -28,6 +28,12 @@ export interface HumanCard {
   readonly given: number;
   /** Il est à l'abri des attaques jusqu'à cet instant (bouclier, mode absent, nuit) ; 0 sinon. */
   readonly shield: number;
+  /**
+   * Sa case propre, s'il s'est déplacé dans sa zone (R-141). Absente : la case de sa place,
+   * comme avant ; un ancien appareil le dessine là, sans erreur.
+   */
+  readonly x?: number;
+  readonly y?: number;
 }
 
 /** Les autres humains de la saison, tels que le serveur les connaît. */

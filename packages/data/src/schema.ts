@@ -919,6 +919,12 @@ export const OrderSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("releaseCompanion") }),
   /** Remonter d'une zone vers la surface. */
   z.strictObject({ type: z.literal("migrate") }),
+  /** Se déplacer, lentement, vers une case libre de sa zone (R-141). */
+  z.strictObject({
+    type: z.literal("moveCell"),
+    x: z.number().int().min(-999).max(999),
+    y: z.number().int().min(-999).max(999),
+  }),
 ]);
 export type Order = z.infer<typeof OrderSchema>;
 

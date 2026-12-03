@@ -837,3 +837,40 @@ propositions techniques qui ne changent pas le jeu d'un joueur :
 - `podiumSpreadSeconds: 30` : chaque joueur ajoute à l'attente de 0 à 30 secondes, tirées de sa
   graine et non du hasard, pour que les écrans qui basculent ensemble à la fermeture ne
   redemandent pas tous à la même seconde.
+
+## 2026-12-03 (suite) — Les petits déplacements : premiers chiffres (R-141, tâche 3)
+
+**Intention**, validée « pour commencer » par le propriétaire (spécification R-141, question 6) :
+traverser sa zone d'un bout à l'autre (son diamètre, 2 × `outer` : 280, 220, 168, 116 cases)
+coûte environ six heures de production, en sucre et en briques, et dure environ six heures.
+Elle est écrite dans un test des robots (`packages/bots/src/deplacements.test.ts`).
+
+**Changement** (`BALANCE.ocean.move` et `BALANCE.ocean.richWaters`, `packages/data/src/ocean.ts`) :
+
+- prix par case, zones 0 à 3 : 75 / 200 / 315 / 495 sucres et 210 / 540 / 1 000 / 1 550 briques ;
+- durée : `crossHours: 6`, divisées par le diamètre de la zone, soit 77 / 98 / 129 / 186 secondes
+  par case ;
+- une case est libre quand aucun organisme n'est à moins de 2 cases (`clearance`) ; arrivé sur
+  une case prise, on cherche jusqu'à 10 cases (`searchCells`) ;
+- eaux riches : 3 secteurs par zone (`sectors`), couvrant ensemble environ 13 % de l'anneau
+  (`coverPercent`), soit un rayon de 18 / 15 / 13 / 11 cases ; gisements à 150 % (`loadPercent`) ;
+  ils changent de place tous les 7 jours de saison (`days`).
+
+**Mesure avant :** le déplacement et les eaux riches n'existaient pas.
+
+**Mesure après :** `simulateHuman`, 10 connexions et 2 attaques par jour, graine du monde 27,
+graines 1 à 8, médiane du séjour dans chaque zone. La production nette (sucre moins l'entretien
+de l'armée ; briques) est de 3 577 / 9 734 par heure en zone 0, 7 369 / 19 768 en zone 1,
+8 780 / 27 994 en zone 2 et 9 733 / 30 233 en zone 3. Une traversée y coûte 5,9 à 6,0 heures de
+production et dure 5 h 59 à 6 h 01. Un trajet de 20 cases coûte et dure 26 minutes en zone 0,
+33 en zone 1, 43 en zone 2, 62 en zone 3. Le joueur qui vient 3 fois par jour, avec une armée
+plus petite, paie la traversée 2 à 3 heures de sucre mais 6 à 9 heures de briques.
+
+**Reste à surveiller :**
+
+- la réserve ne contient que 0,4 à 2,9 heures de production de briques : une traversée se fait
+  en plusieurs trajets (20 cases d'un coup au plus en zone 0, 57 en zone 3). Le nombre de trajets
+  n'est pas limité (ADR 0031), et pendant un trajet la production rembourse ce qu'il a coûté ;
+- les récoltes pèsent peu dans les revenus des robots (environ 1 000 sucres par heure en zone 2) :
+  des gisements à +50 % ne remboursent pas une grande traversée. À revoir avec le propriétaire
+  après les premières mesures de vrais joueurs.

@@ -133,8 +133,26 @@ export interface DailyQuests {
   readonly items: readonly Quest[];
 }
 
+/** Une case de l'océan. */
+export interface OceanCell {
+  readonly x: number;
+  readonly y: number;
+}
+
+/**
+ * Un petit déplacement en cours (R-141) : la cellule reste à sa case jusqu'à l'arrivée. Le prix
+ * est payé au départ ; on ne peut pas l'annuler.
+ */
+export interface CellMove {
+  /** La case visée. */
+  readonly x: number;
+  readonly y: number;
+  readonly startsAt: number;
+  readonly arrivesAt: number;
+}
+
 export interface PlayerState {
-  readonly version: 11;
+  readonly version: 12;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -232,6 +250,13 @@ export interface PlayerState {
   readonly research: Research | null;
   /** Zone de l'océan où vit le joueur : 0 = les abysses, puis de plus en plus près de la surface. */
   readonly zone: number;
+  /**
+   * Sa case propre, choisie par un déplacement, dans sa zone. `null` : la case habituelle de sa
+   * place dans sa zone. « Remonter » la remet à `null`.
+   */
+  readonly place: OceanCell | null;
+  /** Le déplacement en cours ; `null` sinon. */
+  readonly move: CellMove | null;
   /** Ce que le joueur a déjà pris dans chaque gisement encore présent, en millionièmes d'unité. */
   readonly taken: Readonly<Record<string, number>>;
 }

@@ -18,7 +18,7 @@ import {
 } from "@o27/data";
 import type { CounterId, MutationId, OrganelleId, ResourceId, TraitId, TroopId } from "@o27/data";
 import { createRng } from "./rng";
-import { readChests, readNight, writeChests } from "./save-parts";
+import { readChests, readNight, readWhere, writeChests, writeWhere } from "./save-parts";
 import type {
   Alliance,
   Battle,
@@ -63,7 +63,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 11,
+    version: 12,
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
     boosts: 0,
@@ -79,6 +79,8 @@ export function createPlayer(
     evolutions: fill(EVOLUTION_IDS, 0),
     research: null,
     zone: 0,
+    place: null,
+    move: null,
     taken: {},
     quests: null,
     raid: null,
@@ -295,6 +297,7 @@ export function serializeState(state: PlayerState): string {
             endsAt: state.research.endsAt,
           },
     zone: state.zone,
+    ...writeWhere(state),
     taken: Object.fromEntries(
       Object.keys(state.taken)
         .sort()
@@ -995,7 +998,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
   if (
     !isRecord(raw) ||
     typeof version !== "number" ||
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].includes(version)
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(version)
   ) {
     throw new TypeError("sauvegarde invalide : version");
   }
@@ -1019,7 +1022,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     throw new TypeError("sauvegarde invalide : carte");
   }
   return {
-    version: 11,
+    version: 12,
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance),
     daily: version < 11 ? { day: 0, wins: 0, losses: 0 } : readDaily(raw.daily),
@@ -1051,6 +1054,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     zone:
       version < 6 || !isCount(raw.zone) ? 0 : Math.min(raw.zone, BALANCE.ocean.zones.length - 1),
     taken: version < 6 ? {} : readPlaceTimes(raw.taken),
+    ...readWhere(raw, version),
     // Avant les rivaux : ni attaque en cours, ni espionnage, ni protection.
     raid: version < 5 ? null : readRaid(raw.raid),
     // Avant les combats entre humains : personne en renfort, rien de compté, rien d'espionné.

@@ -25,6 +25,8 @@ export type {
   Raid,
   Quest,
   Expedition,
+  CellMove,
+  OceanCell,
   GameEvent,
   Hunt,
   Training,
@@ -101,14 +103,21 @@ export {
   oceanOrganisms,
   oceanRadius,
   organismZone,
+  inRichWater,
   playerCell,
   rankOf,
+  richRadius,
+  richWaters,
+  richWeek,
   ringCells,
+  seenOrganisms,
   zoneAt,
   zoneInner,
   zoneOpenDay,
 } from "./ocean";
-export type { Deposit, MigrateOffer, OceanOrganism } from "./ocean";
+export type { Deposit, MigrateOffer, OceanOrganism, RichWater } from "./ocean";
+export { cellFree, moveBlocked, moveOffer, nearestFree, waitsForMove } from "./moves";
+export type { MoveContext, MoveOffer } from "./moves";
 export { gatherOffer, playerDeposit, playerDeposits } from "./gather";
 export type { GatherOffer } from "./gather";
 export {

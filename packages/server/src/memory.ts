@@ -146,6 +146,12 @@ export function createMemoryWar(repo: MemoryRepository): MemoryWar {
           : null,
       );
     },
+    underAttack: (playerId) =>
+      Promise.resolve(
+        [...attacks.values()].some(
+          (entry) => entry.status === "pending" && entry.defender === playerId,
+        ),
+      ),
     dueAttacks: (now, playerId, limit) =>
       Promise.resolve(dueRows(attacks.values(), now, playerId, limit)),
     escortsOf: (attack) =>

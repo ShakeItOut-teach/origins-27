@@ -153,6 +153,14 @@ function warOf(db: DbClient, season: number, player: string): WarRepository {
     async syncEscort(record) {
       await mustCall(db, "noter_renfort", { p_aidant: record.helper, p_renfort: record });
     },
+    async underAttack(playerId) {
+      const found = await mustCall(db, "attaque_en_attente", {
+        p_saison: season,
+        p_joueur: playerId,
+      });
+      if (typeof found !== "boolean") throw unreadable("attaque_en_attente");
+      return found;
+    },
     async findAttack(id) {
       const found = await mustCall(db, "trouver_attaque", { p_attaque: id, p_joueur: player });
       if (found === null) return null;

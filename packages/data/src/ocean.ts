@@ -71,6 +71,34 @@ export const OceanSchema = z.strictObject({
   migrate: z.array(
     z.strictObject({ sugar: positiveInt, bricks: positiveInt, proteins: positiveInt }),
   ),
+  /**
+   * Le petit déplacement dans sa zone (R-141, spécification partie 9) : lent, payé au départ,
+   * sans limite de distance ni de nombre.
+   */
+  move: z.strictObject({
+    /** Traverser sa zone d'un bout à l'autre (son diamètre extérieur) dure ce nombre d'heures. */
+    crossHours: positiveInt,
+    /** Ce que coûte une case parcourue, par zone (même ordre que `zones`). */
+    perCell: z.array(z.strictObject({ sugar: positiveInt, bricks: positiveInt })),
+    /** Une case est libre quand aucun organisme n'est à moins de ce nombre de cases. */
+    clearance: positiveInt,
+    /** Arrivé sur une case prise entre-temps : on cherche une case libre jusqu'à cette distance. */
+    searchCells: positiveInt,
+  }),
+  /**
+   * Les eaux riches : dans chaque zone, quelques grands secteurs ronds où les gisements sont
+   * plus chargés. Ils changent de place chaque semaine de la saison ; les mêmes pour tout un monde.
+   */
+  richWaters: z.strictObject({
+    /** Secteurs par zone. */
+    sectors: positiveInt,
+    /** Part de l'anneau de la zone que les secteurs couvrent ensemble, en pourcentage. */
+    coverPercent: z.number().int().min(1).max(50),
+    /** Charge d'un gisement né dans un secteur riche, en pourcentage de la charge ordinaire. */
+    loadPercent: z.number().int().min(101).max(400),
+    /** Les secteurs changent de place tous les tant de jours de saison. */
+    days: positiveInt,
+  }),
 });
 
 /** Les chiffres de l'océan, validés avec le reste de l'équilibrage (`BALANCE.ocean`). */
@@ -136,4 +164,18 @@ export const OCEAN = {
     { sugar: 450, bricks: 300, proteins: 90 },
     { sugar: 600, bricks: 450, proteins: 160 },
   ],
+  move: {
+    crossHours: 6,
+    // Six heures de production nette d’un robot qui vient dix fois par jour (journal, 03/12/2026),
+    // divisées par le diamètre de la zone.
+    perCell: [
+      { sugar: 75, bricks: 210 },
+      { sugar: 200, bricks: 540 },
+      { sugar: 315, bricks: 1000 },
+      { sugar: 495, bricks: 1550 },
+    ],
+    clearance: 2,
+    searchCells: 10,
+  },
+  richWaters: { sectors: 3, coverPercent: 13, loadPercent: 150, days: 7 },
 } satisfies z.input<typeof OceanSchema>;

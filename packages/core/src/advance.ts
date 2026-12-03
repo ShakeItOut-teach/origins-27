@@ -10,6 +10,7 @@ import { contestStep } from "./contest";
 import { autoHarvest } from "./expeditions";
 import { anoxiaEdge } from "./events";
 import { leviathanDue, leviathanStrike } from "./leviathan";
+import { moveArrives } from "./moves";
 import { leagueStep } from "./power";
 import { trackReports } from "./reports";
 import { BALANCE, PLACE_RESOURCE, SEASON_DAYS, TROOP_IDS } from "@o27/data";
@@ -196,8 +197,8 @@ function settle(state: PlayerState, now: number): PlayerState {
 
 /**
  * Ce qui peut arriver pendant l'absence. À la même milliseconde, l'ordre est fixe : minuit,
- * chantier, recherche, naissance, expédition, chasse, attaque envoyée, renforts, attaque subie,
- * APEX, Léviathan, famine. Minuit passe avant tout le reste : ce qui arrive à minuit pile compte
+ * chantier, recherche, naissance, expédition, chasse, attaque envoyée, renforts, arrivée d'un
+ * déplacement, attaque subie, APEX, Léviathan, famine. Minuit passe avant tout le reste : ce qui arrive à minuit pile compte
  * pour le nouveau jour. Le chantier d'abord ensuite : la réserve agrandie accueille le butin.
  */
 const KINDS = [
@@ -209,6 +210,7 @@ const KINDS = [
   "hunt",
   "raid",
   "escort",
+  "move",
   "attack",
   "apex",
   "leviathan",
@@ -246,6 +248,7 @@ function dueTimes(current: PlayerState): Due {
     // Contre un humain, le combat est rendu par le serveur : on ne l'attend pas sans fin.
     raid: raid !== null && awaitsDuel(raid) ? raid.returnsAt + holdMs() : sortieDue(raid),
     escort: escortDue(current.escort),
+    move: current.move?.arrivesAt ?? never,
     // Après la saison, plus aucune attaque : rien ne grossit avec la durée de l'absence (B-22).
     attack: inSeason(current, current.nextRaidAt ?? never),
     apex: apexDue(current),
@@ -335,6 +338,7 @@ const HANDLERS: Readonly<Record<Kind, (ready: PlayerState, at: number) => Step>>
   hunt: huntStep,
   raid: raidStep,
   escort: escortStep,
+  move: moveArrives,
   attack: resolveIncoming,
   apex: apexLand,
   leviathan: leviathanStrike,
@@ -399,8 +403,8 @@ function settled(current: PlayerState, at: number): boolean {
 function births(current: PlayerState, due: Due, now: number): Step | null {
   const training = current.training;
   if (training === null || training.remaining < 2) return null;
-  const { trip, hunt, raid, escort, attack, apex, leviathan } = due;
-  const until = Math.min(now, trip, hunt, raid, escort, attack, apex, leviathan);
+  const { trip, hunt, raid, escort, move, attack, apex, leviathan } = due;
+  const until = Math.min(now, trip, hunt, raid, escort, move, attack, apex, leviathan);
   const before = Math.min(due.midnight, due.build, due.research, due.edge);
   const second = training.nextAt + trainMs(current, training.troop);
   if (second > until || second >= before || !settled(current, training.nextAt)) return null;
