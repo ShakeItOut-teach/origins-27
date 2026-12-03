@@ -238,7 +238,8 @@ mondes (`B-12`, `B-14`).
      serveur et la requête continue, comme les combats dus aujourd'hui (`settleFirst`,
      `packages/server/src/service.ts`). Le nombre d'appels à la base reste fixe et petit.
 4. **Compter un monde.** Quand toutes les parties d'un monde sont figées (ou mises de côté), la
-   requête suivante de ce monde lit ses lignes (au plus la taille d'un monde) ; le moteur
+   requête suivante qui travaille dans ce monde le compte : celle d'un de ses joueurs, ou celle
+   d'un joueur d'un autre monde déjà compté (point 3). Elle lit ses lignes (au plus la taille d'un monde) ; le moteur
    calcule le rang de chacun dans son monde, les trois premières bannières de ce monde, le
    premier de ce monde dans chacune des cinq autres catégories, et le compte des lignées
    sorties des eaux. Le tout est écrit en un appel, dans des lignes de travail de ce monde
@@ -252,15 +253,18 @@ mondes (`B-12`, `B-14`).
    une fois par monde compté.
 6. **Le podium est prêt** quand chaque monde de la saison, du monde 1 au monde `monde_ouvert`
    de `saisons`, est compté. **Un monde qui n'a plus aucune place** (tous ses joueurs ont
-   supprimé leur compte, et leurs places sont parties avec, section 9 du test) n'a rien à
+   supprimé leur compte, et leurs places sont parties avec, section 9 de
+   `supabase/tests/acces.sql`) n'a rien à
    figer : il compte comme compté, sans quoi le podium attendrait pour toujours. La ligne de la
    saison de `podiums` garde le premier monde pas encore compté ; une requête le regarde et
    avance d'au plus un nombre fixe de mondes (`data`) : une écriture par monde, jamais par lot.
    Quand il dépasse `monde_ouvert`, le podium est copié une fois dans `podiums` (une ligne par
    saison, partie 11), et les lignes de travail des mondes sont effacées.
-   **Les verrous (`B-29`)** : un monde compté verrouille toujours dans le même ordre, d'abord la
-   ligne de la saison de `podiums`, puis les lignes de travail des lignées dans l'ordre de leur
-   identifiant. Deux mondes comptés en même temps passent donc l'un après l'autre, sans
+   **Les verrous (`B-29`)** : un monde compté verrouille toujours dans le même ordre : d'abord la
+   ligne de la saison de `podiums`, puis la ligne de ce monde dans `clotures_monde` (qui dit
+   qu'il est compté), puis les 9 compteurs de lignées de la saison (point 5) dans l'ordre de
+   leur identifiant. Les lignes de travail du monde lui-même (point 4) ne sont écrites que par
+   lui. Deux mondes comptés en même temps passent donc l'un après l'autre, sans
    s'attendre en croix.
 7. **Le rang dans la saison ne commence qu'une fois le podium prêt** (point 6) : avant, un monde
    compté plus tard glisserait ses joueurs au milieu de rangs déjà écrits, et les rangs seraient
@@ -272,8 +276,9 @@ mondes (`B-12`, `B-14`).
    (proposition, pas de lui).
 8. **Sans appel planifié à l'étape A** (proposition) : c'est l'écran de fermeture qui fait
    avancer la clôture. Tant que le podium se compte, il le redemande à intervalle régulier, et
-   chaque demande fige un lot de son monde. Un monde dont aucun joueur ne revient avance grâce
-   aux requêtes des autres mondes (point 3) ; si plus personne ne vient du tout, la clôture
+   chaque demande fige un lot de son monde, ou du premier monde pas encore compté. Un monde dont
+   aucun joueur ne revient est figé puis compté grâce aux requêtes des autres mondes (points 3
+   et 4) ; si plus personne ne vient du tout, la clôture
    attend : **un filet reste à construire**, l'appel planifié (`pg_cron` et `pg_net`, une dépendance
    nouvelle avec son ADR, règle `C-07`), qui vient avec R-12 ; d'ici là, la mesure « parties à
    figer » le montre. Tant que les vraies saisons n'ont qu'un monde, chaque joueur qui revient
@@ -282,7 +287,11 @@ mondes (`B-12`, `B-14`).
    « Le podium se compte » ; il n'invente aucun chiffre provisoire.
 10. **L'effacement** (accord écrit du propriétaire, ADR 0027, question 16 : « oui ») : les
     lignes de `fins_de_saison` et de `clotures_monde` d'une saison sont effacées 30 jours après
-    sa fin, par lots, à la suite des lots de clôture. La durée est une donnée (`data`). La
+    sa fin, par lots. Ce n'est pas un appel planifié : les requêtes du jeu le lancent après leur
+    réponse, au plus une fois par heure et par instance du serveur, que la saison en cours soit
+    fermée ou non (sinon une saison ne serait effacée qu'à la clôture d'une suivante, parfois
+    plus de 30 jours après). La durée, la taille d'un lot et la période sont des données
+    (`data`). La
     partie du joueur dans `etats_joueur` n'est pas touchée à l'étape A (elle n'est remplacée
     qu'à l'entrée dans la saison suivante, étape B), ni sa planche, ni le podium.
 
@@ -810,7 +819,8 @@ et 6 ci-dessous) :
   travail des mondes, `podiums`, rang dans la saison par lots), chemin `podium` et sa limite
   (`B-08`). Terminé quand : tests du moteur sur les règles de 6.2 et 7 (égalités comprises,
   aucun hasard) ; test SQL, podium de deux mondes lu par index, lignes de travail effacées
-  ensuite, un monde sans aucune place compté comme compté, deux mondes comptés en même temps sans s'attendre en croix, rang dans la saison compté par lots et seulement une fois le podium prêt, une clôture n'écrit jamais plus que le plafond
+  ensuite, un monde sans aucune place compté comme compté, un monde dont aucun joueur ne revient
+  figé puis compté par les seules requêtes d'un autre monde jusqu'au podium prêt, deux mondes comptés en même temps sans s'attendre en croix, rang dans la saison compté par lots et seulement une fois le podium prêt, une clôture n'écrit jamais plus que le plafond
   par saison (`B-13`), `podiums` sans identifiant de joueur (`C-09`) ; tests du serveur du
   chemin `podium`. Les médailles sont l'étape B.
 - **A5 — L'écran de fermeture** (tâche 6). Terminé quand : au jour 27, le compte à rebours dit
