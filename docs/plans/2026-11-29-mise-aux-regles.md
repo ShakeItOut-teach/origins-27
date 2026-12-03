@@ -302,6 +302,9 @@ Suite (ADR 0049) : le prix d'une alliance est la production de 12 heures en sucr
 briques, « oui, pas de prot » ; on la crée dès qu'on est sans alliance ; elle vient en plus
 des 10, et le nombre d'alliances n'a pas de maximum. La liste à jour est désormais dans
 l'ADR 0049.
+Suite (ADR 0050) : « oui », le jeu ne place d'office que dans les 10 alliances du monde, et
+on entre dans une alliance créée en postulant ; « oui », une alliance créée disparaît quand
+son dernier membre la quitte. La liste à jour est désormais dans l'ADR 0050.
 
 **Après une liaison à un e-mail, l'ancien compte de visiteur est effacé s'il est réellement
 vide** (30/11/2026, ADR 0024). Question : « Après liaison à un e-mail, j'efface l'ancien
@@ -947,7 +950,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 
 - **Règles :** B-01, B-06, B-19, B-20, B-23, B-25, C-15, C-16, C-17, F-03, F-14 ;
   décisions du propriétaire des 01, 02 et 03/12/2026 (ADR 0036, section 6 ; ADR 0037,
-  sections 4 et 10 ; ADR 0038 à 0041 et 0046 à 0049)
+  sections 4 et 10 ; ADR 0038 à 0041 et 0046 à 0050)
 - **Gravité :** majeur
 - **Rôle :** `equilibrage` pour la spécification et les chiffres, puis `backend-senior` et
   `interface-senior`
@@ -1009,16 +1012,19 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   pas de maximum. Ce qui reste à confirmer est dans l'ADR 0049 (« Ce qui reste à préciser
   pour R-140 ») : le placement d'office dans les 10 alliances seulement, et l'alliance créée
   qui disparaît quand son dernier membre part.
+- **Réponses du propriétaire (ADR 0050) :** le jeu ne place d'office les joueurs que dans les
+  10 alliances du monde ; on entre dans une alliance créée en postulant, si son chef ou ses
+  vice-chefs acceptent ; une alliance créée disparaît quand son dernier membre la quitte. Il
+  ne reste plus de point à confirmer sur les places, le placement et la création d'une
+  alliance (ADR 0050, « Ce qui reste à préciser pour R-140 »).
 - **Terminé quand :** la spécification est écrite (fait le 01/12/2026, état : proposition) et
-  acceptée par le propriétaire (ADR 0038 à 0041 et 0046 à 0049, puis les points que l'ADR 0049
-  laisse ouverts et la proposition des rangs d'alliance) ; l'arbre est construit comme elle le
-  dit, commun à tout le banc, sans rien retirer de ce qu'une alliance a déjà gagné ; tests du
-  moteur (ouverture, maturation, relecture d'un ancien état) et du serveur ; mesures branchées ;
-  captures téléphone et ordinateur.
-- **Attend :** ses réponses aux points ouverts de l'ADR 0049 ; la proposition des rangs
-  d'alliance et de leurs pouvoirs (ADR 0037, section 2 ; 4 rangs, ADR 0042, section 11, et
-  ADR 0045, section 1), où entreront le choix de la recherche conseillée, le panneau du chef, le
-  retrait d'un membre et l'accord donné à qui postule.
+  acceptée par le propriétaire (ADR 0038 à 0041 et 0046 à 0050, puis la proposition des rangs
+  d'alliance) ; l'arbre est construit comme elle le dit, commun à tout le banc, sans rien
+  retirer de ce qu'une alliance a déjà gagné ; tests du moteur (ouverture, maturation, relecture
+  d'un ancien état) et du serveur ; mesures branchées ; captures téléphone et ordinateur.
+- **Attend :** la proposition des rangs d'alliance et de leurs pouvoirs (ADR 0037, section 2 ;
+  4 rangs, ADR 0042, section 11, et ADR 0045, section 1), où entreront le choix de la recherche
+  conseillée, le panneau du chef, le retrait d'un membre et l'accord donné à qui postule.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse
@@ -1933,7 +1939,7 @@ F-15 R-52, F-20 R-42, F-21 R-41. Restent ces quatre. Chacun touche la barrière 
 même PR. Cinq tâches de plus (R-133 à R-137) sont nées des relectures du gardien, le jour
 même : elles ne viennent pas des cinq rapports. R-138 (lot 2) est née de la relecture de R-11.
 R-139 (lot 3) vient d'une décision du propriétaire (ADR 0023), R-140 (lot 3) aussi (ADR 0036 et
-0037 ; réponses : ADR 0038 à 0041 et 0046 à 0049).
+0037 ; réponses : ADR 0038 à 0041 et 0046 à 0050).
 
 ### R-100 — Lint et contrôle de types de la fonction Supabase
 

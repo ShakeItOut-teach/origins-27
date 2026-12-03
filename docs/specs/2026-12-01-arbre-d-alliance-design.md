@@ -2,14 +2,15 @@
 
 Date : 2026-12-01 · État : **proposition ; le propriétaire a répondu à 7 des 8 questions le
 02/12/2026 (ADR 0038), puis aux points qu'il laissait ouverts (ADR 0039, 0040, 0041 et 0046
-à 0049).
-Ces ADR l'emportent sur ce document pour ce qu'ils décident ; leurs lectures restent à
-confirmer.** Tâche R-140 du plan `docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est
-construit. Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité ;
-tout le reste est une proposition ou une lecture, et c'est dit. Les questions à lui poser sont
-en partie 11. Un texte du jeu qui existe est cité avec sa clé (`alliance.techText`) ; un texte
-d'écran entre guillemets sans clé est un texte nouveau proposé, à écrire dans `data` en
-français et en anglais (partie 9).
+à 0050).
+Ces ADR l'emportent sur ce document pour ce qu'ils décident. Reste la proposition des rangs
+d'alliance et de leurs pouvoirs.** Tâche R-140 du plan
+`docs/plans/2026-11-29-mise-aux-regles.md`. Rien n'est construit. Ce qui est entre
+guillemets et attribué au propriétaire est copié de l'ADR cité ; tout le reste est une
+proposition ou une lecture, et c'est dit. Les questions à lui poser sont en partie 11. Un
+texte du jeu qui existe est cité avec sa clé (`alliance.techText`) ; un texte d'écran entre
+guillemets sans clé est un texte nouveau proposé, à écrire dans `data` en français et en
+anglais (partie 9).
 
 ## 1. Ce que le propriétaire a demandé
 
@@ -663,6 +664,12 @@ et elle disparaît quand son dernier membre la quitte. La liste à jour est dans
 elle remplace celle de l'ADR 0048. Reste aussi la proposition des rangs d'alliance et de leurs
 pouvoirs (ADR 0037, section 2).
 
+**Suite du 03/12/2026 (ADR 0050).** Confirmé : le jeu ne place d'office les joueurs que dans
+les 10 alliances du monde ; on entre dans une alliance créée en postulant, si son chef ou ses
+vice-chefs acceptent ; une alliance créée disparaît quand son dernier membre la quitte. Il ne
+reste plus de point à confirmer sur les places, le placement et la création d'une alliance.
+Reste la proposition des rangs d'alliance et de leurs pouvoirs (ADR 0037, section 2).
+
 1. **Les noms.** L'espace s'appelle « L'arbre de l'alliance », la quatrième branche
    « Symbiose », et la recherche choisie par l'alliance « la conseillée » (aujourd'hui « la
    recommandée »). Ça vous va ?
@@ -705,13 +712,13 @@ tailles revues le 02/12/2026 avec l'ADR 0039) :
 - humains dans les places 51 à 70, alliances pleines, joueurs refusés faute de place ;
 - demandes d'entrée envoyées, acceptées et refusées ; alliances créées par des joueurs, et
   leur nombre de membres ; alliances de bots devenues alliances de joueurs ; comment les
-  10 alliances se remplissent, joueurs et bots (ADR 0046 à 0049) ;
+  10 alliances se remplissent, joueurs et bots (ADR 0046 à 0050) ;
 - et les mesures ajoutées par « Le rechiffrage du 02/12/2026 » (partie 6).
 
 ## 13. Ce qu'il faudra construire
 
 Une fois les réponses reçues, en tâches courtes. Les places, le placement automatique et le
-nombre d'alliances suivent les ADR 0039, 0040, 0041 et 0046 à 0049, et « Le rechiffrage du
+nombre d'alliances suivent les ADR 0039, 0040, 0041 et 0046 à 0050, et « Le rechiffrage du
 02/12/2026 » (partie 6).
 
 1. `data` : les seize recherches, les mères, les seuils, les durées, le don, les textes FR/EN
@@ -725,12 +732,12 @@ nombre d'alliances suivent les ADR 0039, 0040, 0041 et 0046 à 0049, et « Le re
    une alliance de bots devient alliance de joueurs, ADR 0048), la demande d'entrée (postuler ; le
    chef et ses vice-chefs acceptent), la création d'une alliance par un joueur sans alliance, seul
    s'il veut, pour 12 heures de sa production de sucre et de briques, sans protéines, sans bots,
-   en plus des 10 et sans nombre maximum (ADR 0047 à 0049 ; placement d'office dans les 10
-   seulement, et disparition de l'alliance vide : propositions à confirmer), 10 alliances de 50
-   organismes par monde, joueurs et bots mêlés (celles des joueurs au prorata des joueurs actifs,
-   venus dans les 3 derniers jours, deux au moins, complétées par des bots ; les autres seulement
-   de bots ; à l'essai, ADR 0046), les effets de la Symbiose, le cadeau prolongé, la relecture des
-   anciens états (`backend-senior`).
+   en plus des 10 et sans nombre maximum (ADR 0047 à 0049), où l'on entre en postulant, et qui
+   disparaît avec son dernier membre (ADR 0050 ; le placement d'office ne regarde que les 10
+   alliances du monde), 10 alliances de 50 organismes par monde, joueurs et bots mêlés (celles
+   des joueurs au prorata des joueurs actifs, venus dans les 3 derniers jours, deux au moins,
+   complétées par des bots ; les autres seulement de bots ; à l'essai, ADR 0046), les effets
+   de la Symbiose, le cadeau prolongé, la relecture des anciens états (`backend-senior`).
 3. `server` : l'arbre commun par bannière, l'ordre de don, la limite de places (une alliance
    pleine refuse les nouveaux), les demandes d'entrée, l'ordre de création d'une alliance,
    avec son ADR (`backend-senior`).
