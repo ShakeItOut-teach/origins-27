@@ -1,4 +1,4 @@
-import { migrateOffer, playerCell } from "@o27/core";
+import { migrateArrival, migrateOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { RESOURCE_IDS, zoneNameKey, zoneScienceKey } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
@@ -73,8 +73,8 @@ export function MigrateSheet(props: {
             onClick={() => {
               if (onOrder({ type: "migrate" })) {
                 onClose();
-                // La case propre est oubliée : on arrive à sa case habituelle de la nouvelle zone.
-                onMoved(playerCell({ ...state, zone: offer.zone, place: null }));
+                const arrival = migrateArrival(state);
+                if (arrival !== null) onMoved(arrival);
               }
             }}
           >

@@ -26,9 +26,9 @@ interface TrailView {
 export function drawTrails(graphics: Graphics, view: TrailView): void {
   const { home, radius, t } = view;
   for (const each of view.trails) {
-    const trail = { ...view.place(each.x, each.y), reach: each.reach };
-    const tipX = home.x + (trail.x - home.x) * trail.reach;
-    const tipY = home.y + (trail.y - home.y) * trail.reach;
+    const target = view.place(each.x, each.y);
+    const tipX = home.x + (target.x - home.x) * each.reach;
+    const tipY = home.y + (target.y - home.y) * each.reach;
     graphics
       .moveTo(home.x, home.y)
       .lineTo(tipX, tipY)

@@ -1,5 +1,15 @@
-import { DAY_MS, MICRO, createPlayer, partyOf } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import {
+  DAY_MS,
+  MICRO,
+  applyOrder,
+  createPlayer,
+  partyOf,
+  visiblePlaces,
+  visiblePrey,
+  reachableRivals,
+} from "@o27/core";
+import type { Escort, PlayerState } from "@o27/core";
+import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { depositBlocked, escortBlocked, placeBlocked, preyBlocked, raidBlocked } from "./blocked";
 import { translate } from "./text";
@@ -12,18 +22,59 @@ const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 6 * DAY_MS;
 const fr = (key: Parameters<typeof translate>[1]): string => translate("fr", key);
 
-/** Une sortie en cours : les fiches ne regardent que sa présence. */
-const BUSY = {} as never;
+const WORLD = { worldSeed: 27, slot: 4 };
 
-/** Un joueur qui a des cellules et de l'énergie, sans rien en route. */
+/** Un joueur du palier 6 qui a des cellules et de l'énergie, sans rien en route. */
 function player(): PlayerState {
-  const base = createPlayer(7, SEASON, NOW, { worldSeed: 27, slot: 4 });
+  const base = createPlayer(7, SEASON, NOW, WORLD);
   return {
     ...base,
+    tier: 6,
     energy: 50,
     troops: partyOf({ hunter: 3 }),
-    resources: { ...base.resources, sugar: 100 * MICRO },
+    resources: { sugar: 5_000 * MICRO, bricks: 5_000 * MICRO, proteins: 100 * MICRO },
   };
+}
+
+/** La partie après un vrai ordre du moteur. */
+function after(state: PlayerState, order: Order): PlayerState {
+  const result = applyOrder(state, order, state.now);
+  if (!result.ok) throw new Error(`ordre refusé : ${result.error}`);
+  return result.state;
+}
+
+function first<T>(list: readonly T[]): T {
+  const found = list[0];
+  if (found === undefined) throw new Error("cible attendue");
+  return found;
+}
+
+const PLACE = first(visiblePlaces(WORLD.worldSeed, WORLD.slot)).id;
+const PREY = first(visiblePrey(WORLD.worldSeed, WORLD.slot)).id;
+// Au palier 6, les rivaux sont ceux de l'océan ; un rival simulé, que le moteur juge seul.
+const RIVAL = first(reachableRivals(player()).filter((rival) => !rival.human)).id;
+const ONE = partyOf({ hunter: 1 });
+
+/** Une expédition, une chasse ou une attaque vraiment parties. */
+const out = {
+  expedition: (state: PlayerState) => after(state, { type: "sendExpedition", place: PLACE }),
+  hunt: (state: PlayerState) => after(state, { type: "sendHunt", prey: PREY, party: ONE }),
+  raid: (state: PlayerState) => after(state, { type: "sendRaid", rival: RIVAL, party: ONE }),
+};
+
+/** Des renforts partis défendre un allié (le serveur seul les accepte : la partie les porte). */
+function escorting(state: PlayerState): PlayerState {
+  const escort: Escort = {
+    attack: "00000000-0000-4000-8000-000000000001",
+    slot: 5,
+    party: ONE,
+    startedAt: NOW,
+    arrivesAt: NOW + 60_000,
+    returnsAt: null,
+    losses: partyOf(),
+    held: false,
+  };
+  return { ...state, escort };
 }
 
 describe("attaquer un rival", () => {
@@ -39,9 +90,9 @@ describe("attaquer un rival", () => {
       fr("state.ally"),
     );
     expect(raidBlocked(state, { ...raid, humanBlock: "Humain" }, "fr")).toBe("Humain");
-    expect(raidBlocked({ ...state, raid: BUSY }, raid, "fr")).toBe(fr("state.oneSortie"));
-    expect(raidBlocked({ ...state, raid: BUSY }, { ...raid, mine: true }, "fr")).toBeNull();
-    expect(raidBlocked({ ...state, hunt: BUSY }, raid, "fr")).toBe(fr("state.oneSortie"));
+    expect(raidBlocked(out.raid(state), raid, "fr")).toBe(fr("state.oneSortie"));
+    expect(raidBlocked(out.raid(state), { ...raid, mine: true }, "fr")).toBeNull();
+    expect(raidBlocked(out.hunt(state), raid, "fr")).toBe(fr("state.oneSortie"));
     expect(raidBlocked(state, { ...raid, closedFor: 3_600_000 }, "fr")).toMatch(
       /^Sur ses gardes encore /,
     );
@@ -56,8 +107,8 @@ describe("envoyer une expédition vers un lieu", () => {
   it("rien ne l'empêche, ou la raison qui tient", () => {
     const state = player();
     expect(placeBlocked(state, trip, "fr")).toBeNull();
-    expect(placeBlocked({ ...state, expedition: BUSY }, trip, "fr")).toBe(fr("state.oneAtATime"));
-    expect(placeBlocked({ ...state, expedition: BUSY }, { ...trip, mine: true }, "fr")).toBe(null);
+    expect(placeBlocked(out.expedition(state), trip, "fr")).toBe(fr("state.oneAtATime"));
+    expect(placeBlocked(out.expedition(state), { ...trip, mine: true }, "fr")).toBe(null);
     expect(placeBlocked(state, { ...trip, restingFor: 90_000 }, "fr")).toMatch(/^Se regarnit · /);
     expect(placeBlocked({ ...state, energy: 1 }, trip, "fr")).toBe(fr("state.noEnergy"));
   });
@@ -71,7 +122,7 @@ describe("récolter un gisement de l'océan", () => {
     expect(depositBlocked(state, { ...trip, zone: state.zone + 1 }, "fr")).toBe(
       fr("state.zoneClosed"),
     );
-    expect(depositBlocked({ ...state, expedition: BUSY }, trip, "fr")).toBe(fr("state.oneAtATime"));
+    expect(depositBlocked(out.expedition(state), trip, "fr")).toBe(fr("state.oneAtATime"));
     expect(depositBlocked(state, { ...trip, left: 0 }, "fr")).toBe(fr("state.depleted"));
     expect(depositBlocked({ ...state, energy: 1 }, trip, "fr")).toBe(fr("state.noEnergy"));
   });
@@ -88,10 +139,10 @@ describe("chasser une proie", () => {
     const state = player();
     expect(preyBlocked(state, hunt, "fr")).toBeNull();
     expect(preyBlocked(state, { ...hunt, closed: "Trop haut" }, "fr")).toBe("Trop haut");
-    expect(preyBlocked({ ...state, hunt: BUSY }, hunt, "fr")).toBe(fr("state.oneHunt"));
-    const mine = { prey: "h:3,4" } as never;
-    expect(preyBlocked({ ...state, hunt: mine }, hunt, "fr")).toBeNull();
-    expect(preyBlocked({ ...state, raid: BUSY }, hunt, "fr")).toBe(fr("state.oneHunt"));
+    expect(preyBlocked(out.hunt(state), hunt, "fr")).toBe(fr("state.oneHunt"));
+    // La chasse en route vise cette proie-ci : la fiche la montre, sans refus.
+    expect(preyBlocked(out.hunt(state), { ...hunt, target: { id: PREY } }, "fr")).toBeNull();
+    expect(preyBlocked(out.raid(state), hunt, "fr")).toBe(fr("state.oneHunt"));
     const resting = { ...state, placeReadyAt: { "h:3,4": NOW + 90_000 } };
     expect(preyBlocked(resting, hunt, "fr")).toMatch(/^Se regarnit · /);
     expect(preyBlocked({ ...state, troops: partyOf() }, hunt, "fr")).toBe(fr("state.noTroops"));
@@ -130,7 +181,7 @@ describe("défendre un allié", () => {
     const state = player();
     const inTime = { trip: 60_000, resolveAt: NOW + 120_000 };
     expect(escortBlocked(state, inTime, "fr")).toBeNull();
-    expect(escortBlocked({ ...state, escort: BUSY }, inTime, "fr")).toBe(fr("feed.busy"));
+    expect(escortBlocked(escorting(state), inTime, "fr")).toBe(fr("feed.busy"));
     expect(escortBlocked(state, { ...inTime, trip: 180_000 }, "fr")).toBe(fr("feed.tooLate"));
     expect(escortBlocked(state, { ...inTime, trip: null }, "fr")).toBe(fr("feed.tooLate"));
   });

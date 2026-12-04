@@ -19,15 +19,16 @@ export function drawRichWaters(
 ): void {
   const wash = blend(PLATE.ground, PLATE.prussian, 0.34);
   for (const each of waters) {
-    const water = { ...place(each.x, each.y), reach: each.radius * cell };
-    graphics.circle(water.x, water.y, water.reach).fill({ color: wash, alpha: 0.45 });
-    const dots = Math.max(12, Math.round(water.reach / 3));
+    const water = place(each.x, each.y);
+    const reach = each.radius * cell;
+    graphics.circle(water.x, water.y, reach).fill({ color: wash, alpha: 0.45 });
+    const dots = Math.max(12, Math.round(reach / 3));
     for (let index = 0; index < dots; index += 2) {
       const from = (index / dots) * Math.PI * 2;
       const to = ((index + 1) / dots) * Math.PI * 2;
       graphics
-        .moveTo(water.x + Math.cos(from) * water.reach, water.y + Math.sin(from) * water.reach)
-        .lineTo(water.x + Math.cos(to) * water.reach, water.y + Math.sin(to) * water.reach);
+        .moveTo(water.x + Math.cos(from) * reach, water.y + Math.sin(from) * reach)
+        .lineTo(water.x + Math.cos(to) * reach, water.y + Math.sin(to) * reach);
     }
     graphics.stroke({ color: PLATE.prussian, alpha: 0.7, width: 1.2 });
   }

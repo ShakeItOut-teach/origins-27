@@ -3,7 +3,7 @@
  * d'arrivée, le motif d'un refus, les eaux riches à dessiner. Aucune règle ici : le prix, la
  * durée et les refus viennent du moteur.
  */
-import { ZONE_COUNT, migrateBlocked, richWaters, richWeek, zoneOpenDay } from "@o27/core";
+import { ZONE_COUNT, migrateBlocked, migrateOffer, richWaters, richWeek } from "@o27/core";
 import type { MigrateRefusal, MoveOffer, MoveRefusal, PlayerState, RichWater } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
@@ -27,26 +27,21 @@ export function moveRefusalKey(code: MoveRefusal | null): TextKey | null {
 
 /**
  * L'heure d'arrivée, à l'heure de l'appareil : « 14:32 », ou « ven. 02:14 » quand on arrive
- * un autre jour. `timeZone` ne sert qu'aux tests.
+ * un autre jour. Les séparateurs sont ceux de la langue (`Intl`). `timeZone` ne sert qu'aux
+ * tests.
  */
 export function formatArrival(at: number, now: number, lang: Lang, timeZone?: string): string {
-  const format = new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", {
-    weekday: "short",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
+  const locale = lang === "fr" ? "fr-FR" : "en-GB";
+  const zone = timeZone === undefined ? {} : { timeZone };
+  const day = new Intl.DateTimeFormat(locale, { dateStyle: "short", ...zone });
+  const sameDay = day.format(at) === day.format(now);
+  return new Intl.DateTimeFormat(locale, {
+    ...(sameDay ? {} : { weekday: "short" }),
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
-    ...(timeZone === undefined ? {} : { timeZone }),
-  });
-  const parts = (time: number): Partial<Record<Intl.DateTimeFormatPartTypes, string>> =>
-    Object.fromEntries(format.formatToParts(time).map((part) => [part.type, part.value]));
-  const when = parts(at);
-  const today = parts(now);
-  const clock = `${when.hour ?? ""}:${when.minute ?? ""}`;
-  const sameDay = (["year", "month", "day"] as const).every((part) => when[part] === today[part]);
-  return sameDay ? clock : `${when.weekday ?? ""} ${clock}`;
+    ...zone,
+  }).format(at);
 }
 
 /** La ligne du trajet : la distance, la durée et l'heure d'arrivée, en un seul texte. */
@@ -89,10 +84,8 @@ export function migrateRefusal(state: PlayerState, lang: Lang): string | null {
   const code = migrateBlocked(state);
   if (code === null) return null;
   if (code === "zoneClosed") {
-    return translate(lang, "state.zoneOpensDay").replace(
-      "{n}",
-      String(zoneOpenDay(state.zone + 1)),
-    );
+    const day = migrateOffer(state, state.now)?.openDay ?? 0;
+    return translate(lang, "state.zoneOpensDay").replace("{n}", String(day));
   }
   return translate(lang, MIGRATE_REFUSALS[code]);
 }

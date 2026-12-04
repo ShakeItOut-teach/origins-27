@@ -118,6 +118,7 @@ export {
 export type { Deposit, MigrateOffer, OceanOrganism, RichWater } from "./ocean";
 export {
   cellFree,
+  migrateArrival,
   migrateBlocked,
   moveBlocked,
   moveOffer,

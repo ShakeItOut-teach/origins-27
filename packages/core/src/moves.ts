@@ -204,13 +204,22 @@ export function migrateBlocked(state: PlayerState): MigrateRefusal | null {
   return null;
 }
 
+/**
+ * La case où l'on arrive en remontant : la case habituelle de sa place dans la zone suivante
+ * (la case propre est oubliée) ; `null` sous la surface.
+ */
+export function migrateArrival(state: PlayerState): OceanCell | null {
+  const offer = migrateOffer(state, state.now);
+  return offer === null ? null : cellIn(state.worldSeed, state.slot, offer.zone);
+}
+
 /** Remonter d'une zone : la cellule s'installe plus près de la surface, pour de bon. */
 export function migrate(state: PlayerState): Outcome {
   const blocked = migrateBlocked(state);
   const offer = migrateOffer(state, state.now);
   if (blocked !== null || offer === null) return { error: blocked ?? "surface" };
   // La case d'arrivée existe : on le vérifie avant de payer.
-  cellIn(state.worldSeed, state.slot, offer.zone);
+  migrateArrival(state);
   return {
     state: {
       ...state,
