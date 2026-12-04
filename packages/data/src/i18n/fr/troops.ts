@@ -97,10 +97,7 @@ export const frTroops = {
   "troop.carrier.role": "Porte six fois plus de butin.",
   "label.genome": "Génome",
   "label.lineage": "Lignée",
-  "label.lineageOpen": "Lignée ouverte",
-  "label.genes": "gènes",
   "label.rank2": "Rang 2",
-  "label.opensTroop": "Deux gènes ouvrent",
   "state.geneMissing": "Il manque {n} gène(s) : {family}",
   "state.geneHow":
     "Un gène vient d’une mutation. Dans l’onglet Évoluer, rubrique Gènes : achetez une mutation avec des protéines (on les gagne à la chasse), puis choisissez-en une de la famille {family}.",

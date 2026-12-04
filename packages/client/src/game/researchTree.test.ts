@@ -1,6 +1,7 @@
 import { DAY_MS, createPlayer, seasonDraw } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, EVOLUTION_BRANCHES, EVOLUTION_IDS, GENE_FAMILIES } from "@o27/data";
+import type { EvolutionId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   chosenNode,
@@ -27,6 +28,11 @@ function player(): PlayerState {
     tier: 8,
     organelles: { ...base.organelles, nucleus: 3 },
   };
+}
+
+/** Le même joueur, le Noyau occupé à exprimer cette évolution. */
+function expressing(state: PlayerState, evolution: EvolutionId): PlayerState {
+  return { ...state, research: { evolution, toLevel: 1, endsAt: NOW + 60_000 } };
 }
 
 const nodes = (tree: Tree) => tree.branches.flatMap((branch) => branch.nodes);
@@ -76,13 +82,8 @@ describe("les évolutions de la cellule en arbre", () => {
   });
 
   it("celle qui s'exprime a sa forme et son mot", () => {
-    const state = player();
-    const id = nodes(evolutionTree(state, "fr")).find((n) => n.look === "open")?.id;
-    const running = {
-      ...state,
-      research: { evolution: id, toLevel: 1, endsAt: NOW + 60_000 },
-    } as PlayerState;
-    const node = nodes(evolutionTree(running, "fr")).find((n) => n.id === id);
+    const running = expressing(player(), "shell");
+    const node = nodes(evolutionTree(running, "fr")).find((n) => n.id === "shell");
     expect(node?.look).toBe("running");
     expect(node?.caption).toBe("S’exprime");
   });
@@ -97,26 +98,41 @@ describe("les évolutions de la cellule en arbre", () => {
     expect(node?.label).toContain("Noyau de niveau 4 requis");
   });
 
-  it("l'effet par niveau est plus fort pour une favorisée", () => {
+  // Le monde 27 favorise Venin, Réparation rapide et Synthèse ; il endort Nage rapide,
+  // Sobriété et Enzymes.
+  it("au niveau 0, l'effet dit ce que donnera le premier niveau", () => {
     const state = player();
-    const [lucky] = seasonDraw(state.worldSeed).favoured;
-    if (lucky === undefined) throw new Error("aucune favorisée");
-    const data = BALANCE.evolutions[lucky];
-    const percent = Math.trunc((data.percentPerLevel * BALANCE.research.favouredPercent) / 100);
-    expect(evolutionEffect(state, "fr", lucky)).toContain(signedPercent("fr", percent));
+    expect(evolutionEffect(state, "fr", "shell")).toBe("Défense : +6 %");
+    expect(evolutionEffect(state, "fr", "frenzy")).toBe("Durée des naissances : −5 %");
+    expect(evolutionEffect(state, "en", "shell")).toBe("Defence: +6%");
+  });
+
+  it("une favorisée agit une fois et demie plus fort, arrondi vers zéro", () => {
+    const state = player();
+    expect(evolutionEffect(state, "fr", "venom")).toBe("Attaque : +6 %");
+    const grown = { ...state, evolutions: { ...state.evolutions, venom: 2, repair: 1 } };
+    expect(evolutionEffect(grown, "fr", "venom")).toBe("Attaque : +12 % → +18 %");
+    expect(evolutionEffect(grown, "fr", "repair")).toBe("Durée des chantiers : −7 % → −15 %");
+  });
+
+  it("au plus haut niveau, l'effet ne promet plus de suite", () => {
+    const state = player();
+    const top = { ...state, evolutions: { ...state.evolutions, venom: 10, shell: 10 } };
+    expect(evolutionEffect(top, "fr", "venom")).toBe("Attaque : +60 %");
+    expect(evolutionEffect(top, "fr", "shell")).toBe("Défense : +60 %");
+  });
+
+  it("une dormante dit tout de même ce qu'elle aurait donné", () => {
+    expect(evolutionEffect(player(), "fr", "pursuit")).toBe(
+      "Durée des trajets dans l’océan : −4 %",
+    );
   });
 });
 
 describe("le médaillon choisi au départ", () => {
   it("celui qui s'exprime passe avant tout", () => {
-    const state = player();
-    const open = nodes(evolutionTree(state, "fr")).filter((n) => n.look === "open");
-    const id = open[1]?.id;
-    const running = {
-      ...state,
-      research: { evolution: id, toLevel: 1, endsAt: NOW + 60_000 },
-    } as PlayerState;
-    expect(chosenNode(evolutionTree(running, "fr"), null)?.id).toBe(id);
+    const running = expressing(player(), "reserve");
+    expect(chosenNode(evolutionTree(running, "fr"), null)?.id).toBe("reserve");
   });
 
   it("sinon le premier que l'on peut exprimer, pas une dormante", () => {
@@ -144,15 +160,16 @@ describe("la recherche militaire en arbre", () => {
     const fury = nodes(tree).find((n) => n.id === "fury");
     expect(fury?.tag).toBe(`2/${String(BALANCE.drills.maxLevel)}`);
     expect(fury?.testId).toBe("drill-fury");
-    expect(drillEffect(state, "fr", "fury")).toContain("→");
-    expect(drillEffect(state, "fr", "guard")).not.toContain("→");
+    expect(drillEffect(state, "fr", "fury")).toBe("Attaque : +4 % → +6 %");
+    expect(drillEffect(state, "fr", "guard")).toBe("Défense : +3 %");
+    expect(drillEffect(state, "fr", "survival")).toBe("Pertes au combat : −5 %");
   });
 
   it("au plus haut niveau, on ne promet plus de suite", () => {
     const max = BALANCE.drills.maxLevel;
     const state = { ...player(), drills: { fury: max, guard: 0, survival: 0, haste: 0 } };
     expect(nodes(drillTree(state, "fr")).find((n) => n.id === "fury")?.look).toBe("maxed");
-    expect(drillEffect(state, "fr", "fury")).not.toContain("→");
+    expect(drillEffect(state, "fr", "fury")).toBe("Attaque : +16 %");
   });
 });
 
@@ -166,7 +183,8 @@ describe("les gènes en arbre", () => {
   });
 
   it("avec les familles : une branche par famille, porté ou manquant, et le compte", () => {
-    const state = { ...player(), mutations: ["thrift", "fastMetabolism"] } as PlayerState;
+    const mutations: PlayerState["mutations"] = ["thrift", "fastMetabolism"];
+    const state = { ...player(), mutations };
     const tree = geneTree(state, "fr", true);
     expect(tree.branches.map((b) => b.id)).toEqual([...GENE_FAMILIES]);
     const metabolism = tree.branches.find((b) => b.id === "metabolism");

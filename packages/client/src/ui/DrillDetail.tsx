@@ -1,7 +1,7 @@
 import { drillMaxLevel, drillOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { RESOURCE_IDS } from "@o27/data";
 import type { DrillId, Order } from "@o27/data";
+import { shortfalls } from "../game/missing";
 import { drillEffect, fillText } from "../game/researchTree";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -24,7 +24,7 @@ interface Props {
  */
 export function DrillDetail({ state, lang, id, onOrder, onOpenStore }: Props) {
   const offer = drillOffer(state, id);
-  const poor = RESOURCE_IDS.some((key) => state.resources[key] < offer.cost[key]);
+  const poor = shortfalls(state, offer.cost).length > 0;
   const tag = fillText(translate(lang, "tree.level"), { n: state.drills[id], m: drillMaxLevel() });
   return (
     <TreeDetail

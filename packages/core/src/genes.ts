@@ -3,7 +3,7 @@
  * cellule fille de rang 2 ; trois ouvrent sa lignée, qui apporte un avantage durable.
  * Mêler les familles donne une armée variée ; se spécialiser donne une lignée plus tôt.
  */
-import { BALANCE } from "@o27/data";
+import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { GeneFamily, StatId, TroopId } from "@o27/data";
 import type { PlayerState } from "./types";
 
@@ -12,6 +12,19 @@ export function familyGenes(state: PlayerState, family: GeneFamily): number {
   let count = 0;
   for (const id of state.mutations) if (BALANCE.mutations[id].family === family) count += 1;
   return count;
+}
+
+/**
+ * La cellule fille que les gènes d'une famille ouvrent en premier : celle qui en demande le
+ * moins (le rang 2). Une famille sans cellule fille : aucune.
+ */
+export function familyTroop(family: GeneFamily): TroopId | null {
+  let first: TroopId | null = null;
+  for (const id of TROOP_IDS) {
+    if (BALANCE.troops[id].family !== family) continue;
+    if (first === null || BALANCE.troops[id].genes < BALANCE.troops[first].genes) first = id;
+  }
+  return first;
 }
 
 /** La lignée d'une famille est-elle ouverte ? Les lignées n'existent pas avant leur palier. */

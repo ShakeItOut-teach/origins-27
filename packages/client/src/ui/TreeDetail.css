@@ -79,3 +79,13 @@
   display: grid;
   gap: var(--space-1);
 }
+
+/* La cellule fille que la famille ouvre : son nom, puis son rôle en dessous. */
+.tree-detail-troop {
+  display: grid;
+  gap: 2px;
+}
+
+.tree-detail-troop small {
+  font-size: var(--font-size-2);
+}

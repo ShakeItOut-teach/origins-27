@@ -1,7 +1,8 @@
 import { researchOffer, seasonDraw } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, RESOURCE_IDS } from "@o27/data";
+import { BALANCE } from "@o27/data";
 import type { EvolutionId, Order } from "@o27/data";
+import { shortfalls } from "../game/missing";
 import { evolutionBlockReason, evolutionEffect, fillText } from "../game/researchTree";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -27,7 +28,7 @@ export function EvolutionDetail({ state, lang, id, onOrder, onOpenStore }: Props
   const running = state.research;
   const favoured = seasonDraw(state.worldSeed).favoured.includes(id);
   const blocked = evolutionBlockReason(state, lang, id);
-  const poor = RESOURCE_IDS.some((key) => state.resources[key] < offer.cost[key]);
+  const poor = shortfalls(state, offer.cost).length > 0;
   const tag = fillText(translate(lang, "tree.level"), {
     n: state.evolutions[id],
     m: BALANCE.research.maxLevel,

@@ -1,7 +1,7 @@
-import { familyGenes, hasLineage } from "@o27/core";
+import { familyGenes, familyTroop, genesMissing, hasLineage } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, TROOP_IDS } from "@o27/data";
-import type { MutationId, TextKey } from "@o27/data";
+import { BALANCE, TROOP_ROLE_KEYS } from "@o27/data";
+import type { MutationId, TextKey, TroopId } from "@o27/data";
 import { fillText } from "../game/researchTree";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -38,26 +38,18 @@ export function GeneDetail({ state, lang, id, families }: Props) {
 function FamilyLines({ state, lang, id }: Omit<Props, "families">) {
   const t = (key: TextKey): string => translate(lang, key);
   const family = BALANCE.mutations[id].family;
-  const owned = familyGenes(state, family);
   const lineage = hasLineage(state, family);
-  const troop = TROOP_IDS.find((troopId) => BALANCE.troops[troopId].family === family);
-  const unlocked = troop !== undefined && owned >= BALANCE.troops[troop].genes;
+  const troop = familyTroop(family);
   return (
-    <div className="tree-detail-family" data-testid={`family-detail-${family}`} data-genes={owned}>
+    <div
+      className="tree-detail-family"
+      data-testid={`family-detail-${family}`}
+      data-genes={familyGenes(state, family)}
+    >
       <p className="tree-detail-effect">
         {fillText(t("tree.gene.family"), { name: t(`family.${family}.name`) })}
       </p>
-      {troop !== undefined && (
-        <p className={`family-line${unlocked ? " is-on" : ""}`}>
-          <TroopIcon id={troop} />
-          <span>
-            {fillText(t("tree.family.troop"), {
-              troop: t(`troop.${troop}.name`),
-              role: t(`troop.${troop}.role` as TextKey),
-            })}
-          </span>
-        </p>
-      )}
+      {troop !== null && <FamilyTroop state={state} lang={lang} troop={troop} />}
       <p className={`family-line${lineage ? " is-on" : ""}`}>
         <span>
           {fillText(t(lineage ? "tree.family.lineageOpen" : "tree.family.lineage"), {
@@ -66,5 +58,29 @@ function FamilyLines({ state, lang, id }: Omit<Props, "families">) {
         </span>
       </p>
     </div>
+  );
+}
+
+/** La cellule fille que deux gènes de la famille ouvrent : son nom, puis son rôle. */
+function FamilyTroop(props: {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly troop: TroopId;
+}) {
+  const { state, lang, troop } = props;
+  const open = genesMissing(state, troop) === 0;
+  const role = TROOP_ROLE_KEYS[troop];
+  return (
+    <p className={open ? "family-line is-on" : "family-line"}>
+      <TroopIcon id={troop} />
+      <span className="tree-detail-troop">
+        <span>
+          {fillText(translate(lang, "tree.family.troop"), {
+            troop: translate(lang, `troop.${troop}.name`),
+          })}
+        </span>
+        {role !== null && <small>{translate(lang, role)}</small>}
+      </span>
+    </p>
   );
 }

@@ -99,10 +99,7 @@ export const enTroops = {
   "troop.carrier.role": "Carries six times more loot.",
   "label.genome": "Genome",
   "label.lineage": "Lineage",
-  "label.lineageOpen": "Lineage open",
-  "label.genes": "genes",
   "label.rank2": "Rank 2",
-  "label.opensTroop": "Two genes unlock",
   "state.geneMissing": "{n} gene(s) missing: {family}",
   "state.geneHow":
     "A gene comes from a mutation. In the Evolve tab, Genes section: buy a mutation with proteins (earned by hunting), then pick one from the {family} family.",

@@ -10,12 +10,17 @@ import type { PlayerState } from "./types";
 
 const RULES = BALANCE.drills;
 
+/** Ce qu'un pouvoir donne à sa statistique, en pourcentage, au niveau demandé. */
+export function drillBonus(id: DrillId, level: number): number {
+  if (level === 0) return 0;
+  return RULES.powers[id].percentPerLevel * level;
+}
+
 /** Ce que les pouvoirs acquis ajoutent (ou retirent) à une statistique, en pourcentage. */
 export function drillPercent(state: PlayerState, stat: StatId): number {
   let total = 0;
   for (const id of DRILL_IDS) {
-    const power = RULES.powers[id];
-    if (power.stat === stat) total += power.percentPerLevel * state.drills[id];
+    if (RULES.powers[id].stat === stat) total += drillBonus(id, state.drills[id]);
   }
   return total;
 }

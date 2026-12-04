@@ -43,13 +43,11 @@ export const enCell = {
   "label.evolutions": "Evolutions",
   "label.seasonDraw":
     "This season, in each branch, one evolution is dormant and another is favoured. Next season, they will not be the same.",
-  "label.perLevel": "per level",
   "label.favoured": "Favoured this season",
   "action.express": "Express",
   "state.dormant": "Dormant this season",
   "state.needsNucleus": "Nucleus level {n} required",
   "state.researching": "The Nucleus is already expressing an evolution",
-  "state.expressing": "Expressing",
   "evolution.done": "Evolution expressed",
   "branch.combat": "Combat",
   "branch.defense": "Defence",
@@ -78,6 +76,8 @@ export const enCell = {
   "stat.bricksProduction": "Brick production",
   "stat.gather": "Ocean gathering",
   "stat.huntProteins": "Hunting proteins",
+  "stat.tapYield": "Harvest per tap",
+  "stat.buildCost": "Building cost",
 
   "lexicon.golgi": "The organelle that sorts, packs and ships what the cell makes.",
   "lexicon.lysosome": "A small bag of enzymes that digests what the cell swallows.",

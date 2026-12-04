@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
-import { chosenNode, evolutionTree } from "../game/researchTree";
+import { chosenNode, evolutionTree, fillText } from "../game/researchTree";
 import { formatAway, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EvolutionDetail } from "./EvolutionDetail";
@@ -33,9 +33,11 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore }: Props) {
     <div className="evolutions" data-testid="evolutions">
       {running !== null && (
         <p className="sheet-building" data-testid="research">
-          {t("state.expressing")} · {t(`evolution.${running.evolution}.name`)}{" "}
-          {t("label.level").toLowerCase()} {running.toLevel} ·{" "}
-          {formatDuration(running.endsAt - state.now)}
+          {fillText(t("tree.running"), {
+            name: t(`evolution.${running.evolution}.name`),
+            n: running.toLevel,
+            t: formatDuration(running.endsAt - state.now),
+          })}
         </p>
       )}
       {running !== null && state.boosts > 0 && (
@@ -47,8 +49,10 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore }: Props) {
             onOrder({ type: "useBoost", target: "research" });
           }}
         >
-          {t("action.boost").replace("{t}", formatAway(BALANCE.boost.minutes * 60_000, lang))} ·{" "}
-          {t("boost.left").replace("{n}", String(state.boosts))}
+          {fillText(t("tree.boost"), {
+            t: formatAway(BALANCE.boost.minutes * 60_000, lang),
+            n: state.boosts,
+          })}
         </button>
       )}
       <ResearchTree

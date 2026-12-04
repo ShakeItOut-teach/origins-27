@@ -1,9 +1,13 @@
+import { useId } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { treeHeight } from "../game/researchTree";
 import type { Tree, TreeBranch, TreeNode } from "../game/researchTree";
 import { FORK_HEIGHT, MEDALLION, forkPaths, medallionTicks, treeForm } from "../game/treeShape";
 import { TreeGlyph } from "./TreeGlyph";
 import "./ResearchTree.css";
+
+/** Un style qui ne porte que les variables CSS de l'arbre : des nombres calculés. */
+type TreeStyle = CSSProperties & Readonly<Record<`--research-tree-${string}`, number>>;
 
 interface Props {
   readonly tree: Tree;
@@ -22,10 +26,10 @@ interface Props {
 export function ResearchTree({ tree, chosen, onChoose, trunkIcon }: Props) {
   const count = tree.branches.length;
   const rows = treeHeight(tree);
-  const style = {
+  const style: TreeStyle = {
     "--research-tree-branches": count,
     "--research-tree-rows": rows,
-  } as CSSProperties;
+  };
   return (
     <div className={`research-tree is-${treeForm(count)}`} style={style}>
       <div className="research-tree-crown">
@@ -57,6 +61,11 @@ export function ResearchTree({ tree, chosen, onChoose, trunkIcon }: Props) {
   );
 }
 
+/** Le rang d'un médaillon, compté depuis la cime. */
+function rowStyle(row: number): TreeStyle {
+  return { "--research-tree-row": row };
+}
+
 /** Une branche : son nom en bas, ses médaillons qui montent de la base vers la cime. */
 function TreeBranchColumn(props: {
   readonly branch: TreeBranch;
@@ -66,7 +75,7 @@ function TreeBranchColumn(props: {
   readonly onChoose: (id: string) => void;
 }) {
   const { branch, rows, chosen, onChoose } = props;
-  const nameId = `research-tree-${branch.id}`;
+  const nameId = useId();
   return (
     <section className="research-tree-branch" data-testid={branch.testId} aria-labelledby={nameId}>
       <h3 className="research-tree-branch-name" id={nameId}>
@@ -79,7 +88,7 @@ function TreeBranchColumn(props: {
       </h3>
       <ol className="research-tree-nodes">
         {branch.nodes.map((node, index) => (
-          <li key={node.id} style={{ "--research-tree-row": rows - index } as CSSProperties}>
+          <li key={node.id} style={rowStyle(rows - index)}>
             <TreeNodeButton node={node} chosen={node.id === chosen} onChoose={onChoose} />
           </li>
         ))}

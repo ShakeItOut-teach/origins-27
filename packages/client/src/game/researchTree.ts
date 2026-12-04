@@ -4,7 +4,15 @@
  * libellés lus au lecteur d'écran) et choisit le médaillon montré en détail. Le composant
  * `ResearchTree` ne fait que dessiner ce qu'il reçoit.
  */
-import { drillMaxLevel, drillOffer, familyGenes, researchOffer, seasonDraw } from "@o27/core";
+import {
+  drillBonus,
+  drillMaxLevel,
+  drillOffer,
+  evolutionBonus,
+  familyGenes,
+  researchOffer,
+  seasonDraw,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import {
   BALANCE,
@@ -13,8 +21,9 @@ import {
   EVOLUTION_IDS,
   GENE_FAMILIES,
   MUTATION_IDS,
+  STAT_NAME_KEYS,
 } from "@o27/data";
-import type { DrillId, EvolutionBranch, EvolutionId, MutationId, TextKey } from "@o27/data";
+import type { DrillId, EvolutionBranch, EvolutionId, MutationId, StatId, TextKey } from "@o27/data";
 import { translate } from "./text";
 import type { Lang } from "./text";
 
@@ -104,9 +113,9 @@ function evolutionState(
   if (look === "running") {
     return translate(lang, favoured ? "tree.state.runningFavoured" : "tree.state.running");
   }
-  if (look === "dormant") return translate(lang, "tree.state.dormant");
+  if (look === "dormant") return translate(lang, "state.dormant");
   if (look === "maxed") return translate(lang, "tree.state.maxed");
-  return favoured ? translate(lang, "tree.state.favoured") : null;
+  return favoured ? translate(lang, "label.favoured") : null;
 }
 
 function captionOf(lang: Lang, look: TreeLook): string | null {
@@ -217,7 +226,7 @@ function geneNode(state: PlayerState, lang: Lang, id: MutationId): TreeNode<Muta
  * pas d'arbre). Ensuite : une branche par famille, avec les gènes qui manquent encore.
  */
 export function geneTree(state: PlayerState, lang: Lang, families: boolean): Tree<MutationId> {
-  const trunk = translate(lang, "tree.trunk.genes");
+  const trunk = translate(lang, "label.genome");
   if (!families) {
     const nodes = state.mutations.map((id) => geneNode(state, lang, id));
     const name = translate(lang, "research.part.genes");
@@ -276,32 +285,40 @@ export function treeHeight(tree: Tree): number {
 }
 
 /**
- * L'effet d'une évolution, par niveau : « Attaque : +4 % par niveau ». Une favorisée agit plus
- * fort ; l'arrondi va vers zéro, comme dans le moteur (`evolutionPercent`).
+ * Ce que donne une recherche, dit au joueur : « Attaque : +4 % → +6 % ». Au niveau 0, ce que
+ * donnera le premier niveau ; au plus haut niveau, ce qu'elle donne. Les pourcentages viennent
+ * du moteur.
  */
-export function evolutionEffect(state: PlayerState, lang: Lang, id: EvolutionId): string {
-  const data = BALANCE.evolutions[id];
-  const favoured = seasonDraw(state.worldSeed).favoured.includes(id);
-  const scale = favoured ? BALANCE.research.favouredPercent : 100;
-  const percent = Math.trunc((data.percentPerLevel * scale) / 100);
-  return fillText(translate(lang, "tree.effect.perLevel"), {
-    stat: translate(lang, `stat.${data.stat}` as TextKey),
-    v: signedPercent(lang, percent),
+function effectLine(lang: Lang, stat: StatId, now: number, next: number | null): string {
+  const name = translate(lang, STAT_NAME_KEYS[stat]);
+  if (next === null || now === 0) {
+    return fillText(translate(lang, "tree.effect.now"), {
+      stat: name,
+      v: signedPercent(lang, next ?? now),
+    });
+  }
+  return fillText(translate(lang, "tree.effect.next"), {
+    stat: name,
+    now: signedPercent(lang, now),
+    next: signedPercent(lang, next),
   });
+}
+
+/** L'effet d'une évolution : ce qu'elle donne, et ce que donnera le niveau suivant. */
+export function evolutionEffect(state: PlayerState, lang: Lang, id: EvolutionId): string {
+  const level = state.evolutions[id];
+  const last = researchOffer(state, id).blocked === "maxLevel";
+  const now = evolutionBonus(state, id, level);
+  const next = last ? null : evolutionBonus(state, id, level + 1);
+  return effectLine(lang, BALANCE.evolutions[id].stat, now, next);
 }
 
 /** L'effet d'un pouvoir militaire : ce qu'il donne, et ce que donnera le niveau suivant. */
 export function drillEffect(state: PlayerState, lang: Lang, id: DrillId): string {
-  const power = BALANCE.drills.powers[id];
   const level = state.drills[id];
-  const stat = translate(lang, `stat.${power.stat}` as TextKey);
-  const now = signedPercent(lang, power.percentPerLevel * level);
-  const next = signedPercent(lang, power.percentPerLevel * (level + 1));
-  if (drillOffer(state, id).blocked !== null) {
-    return fillText(translate(lang, "tree.effect.now"), { stat, v: now });
-  }
-  if (level === 0) return fillText(translate(lang, "tree.effect.now"), { stat, v: next });
-  return fillText(translate(lang, "tree.effect.next"), { stat, now, next });
+  const last = drillOffer(state, id).blocked === "maxLevel";
+  const next = last ? null : drillBonus(id, level + 1);
+  return effectLine(lang, BALANCE.drills.powers[id].stat, drillBonus(id, level), next);
 }
 
 /** Ce qui empêche d'exprimer une évolution, dit au joueur ; rien si on peut la lancer. */

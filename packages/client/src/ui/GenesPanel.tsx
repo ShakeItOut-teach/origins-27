@@ -58,7 +58,8 @@ export function GenesPanel({ state, lang, families, onOrder }: Props) {
                 onOrder({ type: "buyMutation" });
               }}
             >
-              {t("action.mutate")} · <ResourceIcon id="proteins" />
+              {t("action.mutate")}
+              <ResourceIcon id="proteins" />
               {formatAmount(price, lang)}
             </button>
           </div>

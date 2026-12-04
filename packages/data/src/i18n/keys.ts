@@ -1,5 +1,5 @@
 /** Des clés de texte construites sans collage : chaque clé est écrite en entier et vérifiée. */
-import type { RewardChestKind } from "../ids";
+import type { RewardChestKind, StatId, TroopId } from "../ids";
 import type { TextKey } from "./fr";
 
 /** Le nom de chaque zone de l'océan, de la plus profonde (0) à la terre ferme (la dernière). */
@@ -60,3 +60,45 @@ export const CHEST_KIND_KEYS = {
   contest: "chest.kind.contest",
   apex: "chest.kind.apex",
 } as const satisfies Record<RewardChestKind, TextKey>;
+
+/** Le nom de chaque statistique qu'un bonus peut modifier. */
+export const STAT_NAME_KEYS = {
+  tapYield: "stat.tapYield",
+  storage: "stat.storage",
+  sugarProduction: "stat.sugarProduction",
+  bricksProduction: "stat.bricksProduction",
+  buildTime: "stat.buildTime",
+  buildCost: "stat.buildCost",
+  defense: "stat.defense",
+  upkeep: "stat.upkeep",
+  travelTime: "stat.travelTime",
+  huntProteins: "stat.huntProteins",
+  carry: "stat.carry",
+  trainTime: "stat.trainTime",
+  attack: "stat.attack",
+  gather: "stat.gather",
+  losses: "stat.losses",
+} as const satisfies Record<StatId, TextKey>;
+
+/** Le rôle de chaque cellule fille, en une phrase ; celles de rang 1 n'en ont pas. */
+export const TROOP_ROLE_KEYS = {
+  hunter: null,
+  armored: null,
+  swift: null,
+  toxic: "troop.toxic.role",
+  guardian: "troop.guardian.role",
+  scout: "troop.scout.role",
+  carrier: "troop.carrier.role",
+  rotifer: "troop.rotifer.role",
+  tardigrade: "troop.tardigrade.role",
+  copepod: "troop.copepod.role",
+  salp: "troop.salp.role",
+  chaetognath: "troop.chaetognath.role",
+  ostracod: "troop.ostracod.role",
+  krill: "troop.krill.role",
+  larvacean: "troop.larvacean.role",
+  eurypterid: "troop.eurypterid.role",
+  trilobite: "troop.trilobite.role",
+  conodont: "troop.conodont.role",
+  nautiloid: "troop.nautiloid.role",
+} as const satisfies Record<TroopId, TextKey | null>;
