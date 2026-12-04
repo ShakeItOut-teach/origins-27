@@ -66,17 +66,15 @@ export function runSurface(surface: Surface, onState: (state: LiveState) => void
   };
 }
 
-/** Ce qu'une lame regarde de son élément pour savoir s'il se voit. */
-interface Placed {
-  readonly offsetParent: object | null;
-  readonly checkVisibility?: (options: { readonly visibilityProperty: boolean }) => boolean;
-}
-
 /**
- * Une lame cachée ne dessine rien (règle F-16). Cachée : retirée (`display: none`), ou
- * seulement invisible (`visibility: hidden`) comme la cellule au téléphone quand un autre
- * onglet est ouvert (ADR 0062). Un navigateur sans `checkVisibility` ne voit que la première.
+ * Une lame cachée ne dessine rien (règle F-16). Cachée : retirée (`display: none`, plus de
+ * `offsetParent`), ou seulement invisible (`visibility` héritée autre que `visible`) comme la
+ * cellule au téléphone quand un autre onglet est ouvert (ADR 0062). Les deux se lisent sur
+ * tous les navigateurs servis.
  */
-export function surfaceShown(element: Placed): boolean {
-  return element.checkVisibility?.({ visibilityProperty: true }) ?? element.offsetParent !== null;
+export function surfaceShown(
+  element: { readonly offsetParent: object | null },
+  style: { readonly visibility: string },
+): boolean {
+  return element.offsetParent !== null && style.visibility === "visible";
 }

@@ -113,35 +113,23 @@ describe("une planche vivante", () => {
 });
 
 describe("une lame cachée ne dessine rien (F-16)", () => {
-  const PARENT = {};
-  const sees = (visible: boolean) => () => visible;
+  const PLACED = { offsetParent: {} };
+  const REMOVED = { offsetParent: null };
 
   it("placée et visible : elle dessine", () => {
-    expect(surfaceShown({ offsetParent: PARENT, checkVisibility: sees(true) })).toBe(true);
+    expect(surfaceShown(PLACED, { visibility: "visible" })).toBe(true);
   });
 
   it("retirée (display: none) : elle ne dessine pas", () => {
-    expect(surfaceShown({ offsetParent: null, checkVisibility: sees(false) })).toBe(false);
+    expect(surfaceShown(REMOVED, { visibility: "visible" })).toBe(false);
   });
 
-  it("invisible mais placée (visibility: hidden, la cellule d'un autre onglet) : elle ne dessine pas", () => {
-    expect(surfaceShown({ offsetParent: PARENT, checkVisibility: sees(false) })).toBe(false);
+  it("placée mais invisible (la cellule d'un autre onglet, au téléphone) : elle ne dessine pas", () => {
+    expect(surfaceShown(PLACED, { visibility: "hidden" })).toBe(false);
+    expect(surfaceShown(PLACED, { visibility: "collapse" })).toBe(false);
   });
 
-  it("demande aussi l'invisibilité, pas seulement le retrait", () => {
-    const asked: unknown[] = [];
-    surfaceShown({
-      offsetParent: PARENT,
-      checkVisibility: (options) => {
-        asked.push(options);
-        return true;
-      },
-    });
-    expect(asked).toEqual([{ visibilityProperty: true }]);
-  });
-
-  it("navigateur sans checkVisibility : seul le retrait compte", () => {
-    expect(surfaceShown({ offsetParent: PARENT })).toBe(true);
-    expect(surfaceShown({ offsetParent: null })).toBe(false);
+  it("retirée et invisible : elle ne dessine pas", () => {
+    expect(surfaceShown(REMOVED, { visibility: "hidden" })).toBe(false);
   });
 });
