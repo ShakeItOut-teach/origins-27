@@ -29,21 +29,36 @@ export function saveReportsSeen(storage: Shelf, seen: number): boolean {
   }
 }
 
+/** Le nombre de rapports arrivés après le dernier vu. */
+export function freshReports(reports: readonly { readonly at: number }[], seen: number): number {
+  return reports.filter((report) => report.at > seen).length;
+}
+
 /**
- * Les rapports arrivés depuis le dernier vu. Quand la rubrique Rapports les affiche
- * (`reading`), ils sont lus : l'appareil retient l'instant, la pastille s'efface.
+ * Des rapports nouveaux que la rubrique Rapports affiche (`reading`) deviennent lus : l'appareil
+ * retient l'instant, rendu pour que la pastille s'efface. `null` quand rien ne change : on lit
+ * ailleurs, ou il n'y a rien de neuf. Un appareil qui refuse d'écrire n'empêche pas la lecture.
  */
+export function markReportsRead(
+  storage: Shelf,
+  read: { readonly reading: boolean; readonly fresh: number; readonly now: number },
+): number | null {
+  if (!read.reading || read.fresh === 0) return null;
+  saveReportsSeen(storage, read.now);
+  return read.now;
+}
+
+/** Les rapports nouveaux, lus dès que la rubrique Rapports les affiche. */
 export function useNewReports(
   reports: readonly { readonly at: number }[],
   reading: boolean,
   now: number,
 ): number {
   const [seen, setSeen] = useState(() => readReportsSeen(window.localStorage));
-  const fresh = reports.filter((report) => report.at > seen).length;
+  const fresh = freshReports(reports, seen);
   useEffect(() => {
-    if (!reading || fresh === 0) return;
-    setSeen(now);
-    saveReportsSeen(window.localStorage, now);
+    const read = markReportsRead(window.localStorage, { reading, fresh, now });
+    if (read !== null) setSeen(read);
   }, [reading, fresh, now]);
   return fresh;
 }

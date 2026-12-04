@@ -17,8 +17,9 @@ import {
 } from "./mapFocus";
 
 /**
- * « Voir sur la carte » depuis un rapport de combat (ADR 0063) : l'onglet Carte s'ouvre, l'océan s'ouvre, se centre une seule fois sur la case et la marque ; revenir
- * à la vue proche efface la marque.
+ * « Voir sur la carte » depuis un rapport de combat (ADR 0063) : l'onglet Carte s'ouvre,
+ * l'océan s'ouvre, se centre une seule fois sur la case et la marque ; revenir à la vue proche
+ * efface la marque.
  */
 const SPOT = { x: 12, y: -40 };
 const START = { x: 0, y: 0, span: 20 };
