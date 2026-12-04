@@ -2,6 +2,17 @@
 
 Date : 2026-12-04 · État : acceptée (réponses du propriétaire du 04/12/2026)
 
+Mise à jour du 04/12/2026 : la proposition de la section 2 (le jeu ne juge tout seul que si
+le pillé n'a rien pris à celui qui profite de toute la saison) lui a été montrée. Question :
+« Triche : le jeu avertit tout seul un compte de la même IP qui en pille un autre 3 fois en
+7 jours sans être pillé en retour. Mais l'autre a pu le piller plus tôt dans la saison : ce
+seraient alors peut-être des amis (vos 20 %). Proposition, pas de vous : le jeu n'avertit tout
+seul que si l'autre ne lui a rien pris de toute la saison ; sinon, c'est vous qui jugez dans
+l'onglet Triche. D'accord ? » L'autre choix proposé était « Non, toujours tout seul ».
+Réponse : « Oui (Recommandé) », le choix qui disait : « Pillage dans un seul sens toute la
+saison : avertissement tout seul. Pillages dans les deux sens : vous décidez, en voyant ce que
+chacun a pris. » C'est désormais une décision.
+
 Cet ADR répond à la question que l'ADR 0058 (section 5) laissait ouverte. Il ne remplace rien.
 
 ## Contexte
@@ -77,6 +88,7 @@ Nous lui avons alors posé deux questions pour lire ces 20 %. Il n'y a pas répo
   dépasse 20 %. L'onglet montrera, pour chaque compte, ce qu'il a pris aux autres et ce qu'ils
   lui ont pris, pour que le propriétaire voie pourquoi.
 - La triche vue par le jeu (tâche R-142d) ne jugera seule que si le pillé n'a rien pris à celui
-  qui profite de toute la saison (section 2, proposition).
+  qui profite de toute la saison (section 2, proposition acceptée le 04/12/2026, mise à jour
+  en tête).
 - L'ADR 0058 reçoit en tête une note datée qui renvoie ici : sa section 5 disait cette question
   ouverte.
