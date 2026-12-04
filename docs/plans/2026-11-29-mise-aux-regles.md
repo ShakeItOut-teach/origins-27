@@ -1195,14 +1195,14 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   combat et du pillage (`packages/core/src/versus.test.ts`, « aucun échange entre joueurs : le
   pillage est le seul passage »). R-142b, la marque brouillée de l'IP gardée 30 jours, sa purge
   bornée et le texte de la page de confidentialité (`packages/server/src/mark.ts`,
-  `marques_adresse`) ; reste la clé `IP_MARK_KEY` à poser, puis le contrôle de l'en-tête
-  fabriqué (partie 13 de la spécification). R-142c, la base et le serveur des signalements : la
+  `marques_adresse`) ; la clé `IP_MARK_KEY` est posée, et le contrôle de l'en-tête fabriqué
+  est réussi en ligne le 04/12/2026 (partie 13 de la spécification). R-142c, la base et le serveur des signalements : la
   même IP dans un monde, la même IP avec des pillages où un seul profite, lus et écartés par un
   gardien (`POST …/triche`, `packages/server/src/cheat.ts`, `signalements_triche`), purgés
   avec l'effacement des saisons finies. R-142c2, l'onglet « Triche » de « Ma partie » pour un
   gardien, son point rouge et son bouton « Pas de triche »
-  (`packages/client/src/ui/CheatPanel.tsx`) ; reste à le vérifier en ligne, quand la partie de
-  test aura le droit de gardien. Avec R-142d, la vue se relira côté client par un schéma qui
+  (`packages/client/src/ui/CheatPanel.tsx`), vérifié en ligne le 04/12/2026 avec la partie de
+  test devenue gardien. Avec R-142d, la vue se relira côté client par un schéma qui
   écarte les champs inconnus (partie 13 de la spécification).
 - **Réponses du 03/12/2026 (ADR 0055) :** deux amis où un seul profite, « Oui, toute seule
   (Recommandé) » ; des pillages seuls, « Aucun signalement. C'est le jeu. ni sanction » ; une
@@ -1216,11 +1216,13 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   protégé ça le vole. Et s'il faut ré attaquer plus tard il ré apparait là ou il est et le ré
   attaque. », puis « Butin arrangé (Recommandé) » et « Préjudice + une part » ; rendre à un joueur
   gracié, « Oui, tout (Recommandé) » ; les deux lectures, « Oui (Recommandé) » ; un tricheur qui
-  ne devrait rien, « S'il ne doit rien, c'est qu'il n'a pas triché. ». Une question est restée
-  sans réponse : le préjudice d'une même IP seule jugée « Tricheur ».
-- **Attend :** la liste d'amis (R-141) pour le signal des amis (R-142g) ; la réponse du
-  propriétaire sur le préjudice d'une même IP seule jugée « Tricheur » (ADR 0058, section 5),
-  pour le bouton « Triche » (R-142d). Le reste n'attend rien.
+  ne devrait rien, « S'il ne doit rien, c'est qu'il n'a pas triché. ». Le préjudice d'une même
+  IP seule jugée « Tricheur », resté sans réponse, a la sienne le 04/12/2026 : « Butin entre eux
+  (Recommandé) », puis « S'il ne se volent pas des ressources ou que c'est à l'équilibre de 20%
+  d'écart ce n'est pas grave. ce ne sont pas des tricheurs ce sont juste des amis qui jouent
+  ensemble » ; elle s'inscrira dans un ADR au début de R-142d.
+- **Attend :** la liste d'amis (R-141) pour le signal des amis (R-142g). Le reste n'attend
+  rien.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse

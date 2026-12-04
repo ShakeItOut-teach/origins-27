@@ -13,10 +13,9 @@ export interface GameRequest {
   readonly body: () => Promise<unknown>;
   /**
    * L'en-tête `cf-connecting-ip`, tel quel ; `null` s'il manque. Il ne sert qu'à faire la
-   * marque brouillée de l'adresse (`mark.ts`) et n'est jamais gardé ni journalisé. Que le
-   * relais de la plateforme le pose toujours lui-même, à la place de ce que le client enverrait,
-   * reste à vérifier en ligne (spécification R-142, parties 5.1 et 13) : tant que ce n'est pas
-   * prouvé, la même IP ne fait partir aucune sanction automatique.
+   * marque brouillée de l'adresse (`mark.ts`) et n'est jamais gardé ni journalisé. La
+   * plateforme refuse une visite qui en porte un écrit par le client (contrôle fait en ligne le
+   * 04/12/2026, spécification R-142, parties 5.1 et 13).
    */
   readonly address?: string | null;
 }
