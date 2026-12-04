@@ -3,7 +3,7 @@
  * onglet et chaque rubrique ont été ouverts sur 30 jours (ADR 0062), puis les autres gestes.
  * Que des totaux, sans joueur.
  */
-import type { TextKey } from "@o27/data";
+import type { Gesture, TextKey } from "@o27/data";
 import { num, rows, text } from "./read";
 import { gestureName } from "./tabs";
 
@@ -14,16 +14,23 @@ export interface GestureTotal {
   readonly label: TextKey;
 }
 
-/** Le nom des gestes comptés qui ne sont ni un onglet ni une rubrique. */
-const OTHER_NAMES = new Map<string, TextKey>([
-  ["goTo", "gesture.goTo"],
-  ["stockOpen", "gesture.stockOpen"],
-  ["stockNewSeen", "gesture.stockNewSeen"],
-]);
+/** Les gestes comptés qui ne sont ni un onglet ni une rubrique. */
+type OtherGesture = Exclude<Gesture, `tab${string}` | `rub${string}`>;
+
+/** Leur nom : un geste ajouté à la liste sans nom est refusé par le compilateur. */
+const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
+  goTo: "gesture.goTo",
+  stockOpen: "gesture.stockOpen",
+  stockNewSeen: "gesture.stockNewSeen",
+};
+
+function isOther(gesture: string): gesture is OtherGesture {
+  return Object.hasOwn(OTHER_NAMES, gesture);
+}
 
 /** Le nom d'un geste compté ; `null` pour un nom que le jeu ne connaît pas. */
 export function gestureLabel(gesture: string): TextKey | null {
-  return gestureName(gesture) ?? OTHER_NAMES.get(gesture) ?? null;
+  return gestureName(gesture) ?? (isOther(gesture) ? OTHER_NAMES[gesture] : null);
 }
 
 export interface GestureStats {
