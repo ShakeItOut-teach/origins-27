@@ -8,7 +8,6 @@ import {
   findPredator,
   gatherOffer,
   leviathanBeaten,
-  migrateOffer,
   oceanOrganisms,
   oceanPredators,
   oceanRivals,
@@ -18,7 +17,6 @@ import {
   predatorOffer,
   seasonDay,
   visibleEvents,
-  zoneOpenDay,
   slotRelation,
 } from "@o27/core";
 import type { Deposit, PlayerState } from "@o27/core";
@@ -53,9 +51,9 @@ import { CoordsGo } from "./CoordsGo";
 import { EventSheet, EventsSheet } from "./EventsSheet";
 import { EnergyIcon, ResourceIcon } from "./icons";
 import { SheetFrame } from "./SheetFrame";
+import { MigrateSheet } from "./MigrateSheet";
 import { PreySheet } from "./PreySheet";
 import { RivalSheet } from "./RivalsView";
-import { StorageHint } from "./StorageHint";
 import { WorldRuler } from "./WorldRuler";
 import "./WorldView.css";
 
@@ -255,7 +253,6 @@ export function WorldView(props: Props) {
   const openPredator = predators.find((predator) => predator.id === selected) ?? null;
   const openEvent = events.find((event) => event.id === selected) ?? null;
   const mine = project(camera, home.x, home.y, aspect);
-  const offer = migrateOffer(state, state.now);
 
   // La profondeur de chaque frontière, écrite là où elle passe le plus près du regard.
   const borders = [
@@ -610,76 +607,18 @@ export function WorldView(props: Props) {
         />
       )}
       {rising && (
-        <SheetFrame
-          title={
-            offer === null
-              ? t(zoneNameKey(state.zone))
-              : `${t("label.migrateTo")} ${t(zoneNameKey(offer.zone))}`
-          }
-          testId="migrate-sheet"
-          closeLabel={t("action.close")}
+        <MigrateSheet
+          state={state}
+          lang={lang}
           onClose={() => {
             setRising(false);
           }}
-        >
-          {offer === null ? (
-            <p className="sheet-building" data-testid="migrate-status">
-              {t("state.surface")}
-            </p>
-          ) : (
-            <>
-              <p className="sheet-role">
-                {t(`zone.${String(offer.zone)}.science` as TextKey)} · {t("label.migrateText")}
-              </p>
-              <div className="costs">
-                {RESOURCE_IDS.map((id) => (
-                  <span
-                    key={id}
-                    className={`cost${state.resources[id] < offer.cost[id] ? " is-missing" : ""}`}
-                  >
-                    <ResourceIcon id={id} />
-                    {formatAmount(offer.cost[id], lang)}
-                  </span>
-                ))}
-              </div>
-              <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
-              {(() => {
-                let blocked: string | null = null;
-                if (!offer.open) {
-                  blocked = `${t("state.zoneNotOpen")} (${t("label.opensDay").replace("{n}", String(zoneOpenDay(offer.zone)))})`;
-                } else if (state.expedition !== null || state.hunt !== null || raid !== null) {
-                  blocked = t("state.migrateBusy");
-                } else if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) {
-                  blocked = t("state.missing");
-                }
-                return (
-                  <>
-                    {blocked !== null && (
-                      <p className="sheet-building" data-testid="migrate-status">
-                        {blocked}
-                      </p>
-                    )}
-                    <button
-                      type="button"
-                      className="button"
-                      disabled={blocked !== null}
-                      data-testid="migrate-send"
-                      onClick={() => {
-                        if (onOrder({ type: "migrate" })) {
-                          setRising(false);
-                          const moved = playerCell({ ...state, zone: offer.zone });
-                          setCamera({ x: moved.x, y: moved.y, span: SPAN.start });
-                        }
-                      }}
-                    >
-                      {t("action.migrate")}
-                    </button>
-                  </>
-                );
-              })()}
-            </>
-          )}
-        </SheetFrame>
+          onOrder={onOrder}
+          onOpenStore={onOpenStore}
+          onMoved={(moved) => {
+            setCamera({ x: moved.x, y: moved.y, span: SPAN.start });
+          }}
+        />
       )}
     </>
   );

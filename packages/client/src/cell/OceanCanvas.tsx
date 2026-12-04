@@ -16,6 +16,7 @@ import {
 } from "./oceanLife";
 import { drawLand } from "./land";
 import { drawHomeMark } from "./oceanHome";
+import { drawTrails } from "./oceanTrails";
 import { PLATE, blend } from "./plate";
 import { mountPixi } from "./pixiHost";
 
@@ -320,25 +321,13 @@ export function OceanCanvas({ scene, lang }: { readonly scene: OceanScene; reado
       }
 
       const home = at(current.home.x, current.home.y);
-      for (const trail of current.trails) {
-        const target = at(trail.x, trail.y);
-        const tipX = home.x + (target.x - home.x) * trail.reach;
-        const tipY = home.y + (target.y - home.y) * trail.reach;
-        graphics
-          .moveTo(home.x, home.y)
-          .lineTo(tipX, tipY)
-          .stroke({ color: light, alpha: 0.4, width: 1.4, cap: "round" });
-        for (let index = 0; index < 3; index++) {
-          const angle = t * 2.4 + (index * Math.PI * 2) / 3;
-          graphics
-            .circle(
-              tipX + Math.cos(angle) * Math.max(3, radius * 0.5),
-              tipY + Math.sin(angle) * Math.max(3, radius * 0.5),
-              Math.max(1.4, radius * 0.22),
-            )
-            .fill({ color: warm, alpha: 0.95 });
-        }
-      }
+      drawTrails(
+        graphics,
+        home,
+        current.trails.map((trail) => ({ ...at(trail.x, trail.y), reach: trail.reach })),
+        radius,
+        t,
+      );
 
       drawHomeMark(graphics, home, radius, current.home.hue, t);
     });
