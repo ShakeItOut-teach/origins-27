@@ -1230,7 +1230,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   (ADR 0055, section 4). Le reste n'attend rien.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
-### R-144 — Le jeu par onglets
+### R-145 — Le jeu par onglets
 
 - **Règles :** C-15, C-17, F-01, F-02, F-03, F-08, F-09, F-11, F-14 ; décisions du propriétaire
   (ADR 0062)
@@ -1245,10 +1245,10 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   colonne à gauche sur ordinateur ; la cellule tient dans un écran ; chaque onglet et chaque
   rubrique ouverts sont comptés et montrés sur l'écran des statistiques ; captures téléphone
   et ordinateur.
-- **Fait :** livré le 04/12/2026 sans l'arbre de la recherche (R-145) : la rubrique Évoluer
+- **Fait :** livré le 04/12/2026 sans l'arbre de la recherche (R-146) : la rubrique Évoluer
   garde ses listes d'aujourd'hui.
 
-### R-145 — L'arbre de la recherche
+### R-146 — L'arbre de la recherche
 
 - **Règles :** C-01, C-12, F-01, F-02, F-07 ; décisions du propriétaire (ADR 0062, décision 5
   et lectures)
@@ -1257,7 +1257,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Fichiers :** `packages/client/src/game/researchTree.ts`, `ui/ResearchTree.tsx`,
   `ui/TreeDetail.css`, les détails d'évolution, de pouvoir militaire et de gène ; dans le
   moteur, `evolutionBonus`, `drillBonus`, `familyTroop`. Le travail est prêt sur la branche
-  `onglets-arbre`, à reposer sur `main` après R-144.
+  `onglets-arbre`, à reposer sur `main` après R-145.
 - **Constat :** le propriétaire : « Quand on est dans des onglets, les recherches sont
   graphiquement bien organisées en graphiques, comme un arbre qui aurait plusieurs branches,
   facilement compréhensibles » (ADR 0062).

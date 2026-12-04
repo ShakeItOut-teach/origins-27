@@ -89,10 +89,10 @@ lui.
 
 ## Livraison en deux temps
 
-- La première livraison (plan, R-144) apporte les décisions 1 à 4, 6 et 7 : les onglets, leurs
+- La première livraison (plan, R-145) apporte les décisions 1 à 4, 6 et 7 : les onglets, leurs
   rubriques, les pastilles et la mesure. La rubrique Évoluer y garde ses listes d'aujourd'hui.
 - L'arbre de la recherche (décision 5, et les deux dernières lectures ci-dessus) vient dans une
-  seconde livraison (plan, R-145).
+  seconde livraison (plan, R-146).
 
 ## Conséquences
 
