@@ -65,6 +65,7 @@ import type { Lang } from "./game/text";
 import { researchParts } from "./game/research";
 import type { ResearchPart } from "./game/research";
 import { isVisible } from "./game/unlock";
+import { useJournalOpen } from "./game/mapFocus";
 import { AccountSheet } from "./ui/AccountSheet";
 import { AllianceSheet, bannerLabel, bannerTag } from "./ui/AllianceSheet";
 import { ApexSheet, MuseumSheet } from "./ui/ApexSheets";
@@ -176,7 +177,8 @@ export function App({
   const [eventsOpen, setEventsOpen] = useState(false);
   const [allianceOpen, setAllianceOpen] = useState(false);
   const [gazetteOpen, setGazetteOpen] = useState(false);
-  const [journalOpen, setJournalOpen] = useState(false);
+  // Le journal se ferme, et la carte s'ouvre, quand un rapport montre une case (ADR 0063).
+  const [journalOpen, setJournalOpen] = useJournalOpen(setView);
   /** Le rapport de combat ouvert en page entière. */
   const [battle, setBattle] = useState<BattleReport | null>(null);
   /** Un combat entre deux autres humains, ouvert depuis le fil : les noms des deux camps. */

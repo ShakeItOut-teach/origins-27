@@ -10,7 +10,7 @@
 import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
 import { advance } from "./advance";
-import { attackTroops, defenseTroops, line, side } from "./battle";
+import { attackTroops, defenseTroops, duelViews, line, side } from "./battle";
 import { humansBySlot } from "./crowd";
 import { trackDaily } from "./daily";
 import { awaitsDuel, bounceRaid } from "./escort";
@@ -433,7 +433,7 @@ export function resolveDuel(input: DuelInput): DuelResult {
       : partyOf();
   });
 
-  const battle: Battle = {
+  const fought: Battle = {
     mine: "attacker",
     attacker: side(
       attackTroops(raid.party, raid.kind, attackerLosses),
@@ -456,7 +456,8 @@ export function resolveDuel(input: DuelInput): DuelResult {
     attackerWon: won,
     kind: raid.kind,
   };
-  const asDefender: Battle = { ...battle, mine: "defender" };
+  // Chaque camp garde la case de l'autre à l'instant du combat ; les renforts, non (ADR 0063).
+  const { battle, asDefender, asHelper } = duelViews(fought, a, d);
 
   // Le butin : tout ce que les survivantes peuvent porter, sous le plafond de la semaine.
   let load = 0;
@@ -546,7 +547,7 @@ export function resolveDuel(input: DuelInput): DuelResult {
         escort: {
           ...escort,
           losses,
-          battle: asDefender,
+          battle: asHelper,
           held: !won,
           returnsAt: when + (escort.arrivesAt - escort.startedAt),
         },

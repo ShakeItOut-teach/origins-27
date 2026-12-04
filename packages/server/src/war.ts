@@ -18,6 +18,7 @@ import {
   serializeState,
   slotOf,
   speciesOf,
+  withoutFoeAt,
 } from "@o27/core";
 import type {
   Battle,
@@ -186,7 +187,9 @@ async function settleOne(
         state: serializeState(result.helpers[index]?.state ?? entry.loaded.state),
       })),
     ];
-    const battle = result.attacker.state.raid?.outcome?.battle ?? null;
+    const fought = result.attacker.state.raid?.outcome?.battle;
+    // Le fil d'alliance raconte le combat sans la case de la cible (ADR 0063).
+    const battle = fought === undefined ? null : withoutFoeAt(fought);
     if (await war.settle({ attack: row.id, writes, summary: result.summary, battle })) return;
   }
 }

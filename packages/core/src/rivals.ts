@@ -7,7 +7,7 @@ import { BALANCE, ORGANELLE_IDS, PREY_KINDS, TROOP_IDS } from "@o27/data";
 import type { BannerId, PreyKind, TroopId } from "@o27/data";
 import { allianceTechLevel, bannerOf } from "./banners";
 import { humansBySlot } from "./crowd";
-import { attackTroops, defenseTroops, line, side } from "./battle";
+import { attackTroops, defenseTroops, line, side, withFoeAt } from "./battle";
 import { anoxiaAt } from "./events";
 import { combatLossPercent, partyOf, partyPower, partySize, spared, takeLosses } from "./hunt";
 import { modifierPercent, travelMs } from "./stats";
@@ -401,13 +401,14 @@ export function raidBattle(
     lossPercent,
   );
   const defender = guardSide(state, raid);
-  return {
+  // Où était la cible à l'instant du combat (ADR 0063).
+  return withFoeAt(state, raid.rival, {
     mine: "attacker",
     attacker,
     defender,
     attackerWon: raidWins(attacker.total, defender.total),
     kind: raid.kind,
-  };
+  });
 }
 
 /**
@@ -665,7 +666,8 @@ export function resolveIncoming(state: PlayerState, at: number): Step {
   // La défense perd aussi des cellules, d'autant moins qu'elle était forte.
   const lossPercent = combatLossPercent(BALANCE.rivals.combat.defenderLossPercent, defense, attack);
   const defenders = spared(state, takeLosses(state.troops, lossPercent, false));
-  const battle: Battle = {
+  // Où était l'attaquant à l'instant du combat (ADR 0063).
+  const battle = withFoeAt(state, attacker.id, {
     mine: "defender",
     attacker: side([], [line("rivalAttack", attack)], null),
     defender: side(
@@ -679,7 +681,7 @@ export function resolveIncoming(state: PlayerState, at: number): Step {
     ),
     attackerWon: defense < attack,
     kind: null,
-  };
+  });
   const troops: Record<TroopId, number> = { ...state.troops };
   for (const id of TROOP_IDS) troops[id] -= defenders[id];
   const troopsLost = partySize(defenders);

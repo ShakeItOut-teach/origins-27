@@ -2,6 +2,7 @@ import { rivalName } from "@o27/core";
 import type { Battle, PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { useState } from "react";
+import { formatCoords } from "../game/coords";
 import { formatAmount, formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
@@ -134,6 +135,15 @@ export function JournalSheet({ state, lang, onClose, onOpenBattle }: Props) {
                   </span>
                 )}
               </p>
+              {(report.kind === "raid" || report.kind === "defense") &&
+                report.battle?.foeAt !== undefined && (
+                  <p className="journal-detail" data-testid="journal-foe-at">
+                    {t(`reports.foeAt.${report.kind}`).replace(
+                      "{at}",
+                      formatCoords(lang, report.battle.foeAt),
+                    )}
+                  </p>
+                )}
               {hasBattle(report) && (
                 <button
                   type="button"

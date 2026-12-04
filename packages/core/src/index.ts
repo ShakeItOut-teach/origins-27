@@ -1,5 +1,5 @@
 export { createRng } from "./rng";
-export { battleAdvice } from "./battle";
+export { battleAdvice, withoutFoeAt } from "./battle";
 export type { BattleAdvice } from "./battle";
 export type { Rng } from "./rng";
 export { MICRO, DAY_MS } from "./types";

@@ -7,9 +7,18 @@ import { z } from "zod";
 /**
  * `goTo` : le champ « Aller à » de la carte ; `stockOpen` : le stock ouvert ; `stockNewSeen` :
  * un objet nouveau vu dans le stock (spécification R-141, section 14) ; `tooOldSeen` : un site
- * resté ouvert, devenu trop ancien pour le serveur, propose de recharger (tâche R-06).
+ * resté ouvert, devenu trop ancien pour le serveur, propose de recharger (tâche R-06) ;
+ * `foeAtSeen` : un rapport de combat ouvert qui montre où était l'autre camp ; `foeAtMap` :
+ * « Voir sur la carte » touché depuis ce rapport (ADR 0063).
  */
-export const GESTURES = ["goTo", "stockOpen", "stockNewSeen", "tooOldSeen"] as const;
+export const GESTURES = [
+  "goTo",
+  "stockOpen",
+  "stockNewSeen",
+  "tooOldSeen",
+  "foeAtSeen",
+  "foeAtMap",
+] as const;
 export type Gesture = (typeof GESTURES)[number];
 /**
  * Au plus, pour un geste, entre deux visites : un compte plus grand serait abîmé ou inventé.

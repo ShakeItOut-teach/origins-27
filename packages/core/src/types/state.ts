@@ -152,7 +152,7 @@ export interface CellMove {
 }
 
 export interface PlayerState {
-  readonly version: 12;
+  readonly version: 13;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes

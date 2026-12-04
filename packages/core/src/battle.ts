@@ -5,7 +5,9 @@
  */
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { PreyKind, TroopId } from "@o27/data";
-import type { Battle, BattleLine, BattleSide, BattleTroop } from "./types";
+import { playerCell, seenOrganisms } from "./ocean";
+import type { Battle, BattleLine, BattleSide, BattleTroop, PlayerState } from "./types";
+import { seasonDay } from "./unlock";
 
 type Party = Readonly<Record<TroopId, number>>;
 
@@ -108,5 +110,42 @@ export function battleAdvice(battle: Battle): BattleAdvice {
     troop: missing > 0 && best !== null ? best.troop : null,
     troopCount: missing > 0 && best !== null ? Math.ceil(missing / Math.max(1, best.each)) : 0,
     strikeWouldWin,
+  };
+}
+
+/**
+ * Le combat avec la case de l'organisme visé ou venu attaquer, figée à cet instant (ADR 0063) :
+ * celle d'un organisme de l'océan (identifiant « o: »). Un voisin de la goutte, avant l'océan,
+ * n'a pas de case sur la carte : le combat reste sans case.
+ */
+export function withFoeAt(state: PlayerState, id: string, battle: Battle): Battle {
+  const match = /^o:(\d{1,4})$/.exec(id);
+  if (match === null) return battle;
+  const slot = Number(match[1]);
+  const day = seasonDay(state, state.now);
+  const organism = seenOrganisms(state, day).find((entry) => entry.slot === slot);
+  return organism === undefined ? battle : { ...battle, foeAt: { x: organism.x, y: organism.y } };
+}
+
+/** Le combat sans la case de l'autre camp : pour ceux qui n'étaient ni l'un ni l'autre. */
+export function withoutFoeAt(battle: Battle): Battle {
+  const { mine, attacker, defender, attackerWon, kind } = battle;
+  return { mine, attacker, defender, attackerWon, kind };
+}
+
+/**
+ * Un combat entre deux humains, vu de chaque côté (ADR 0063) : l'attaquant garde la case de sa
+ * cible, le défenseur celle de l'attaquant, à l'instant du combat ; les renforts, aucune.
+ */
+export function duelViews(
+  fought: Battle,
+  attacker: PlayerState,
+  defender: PlayerState,
+): { readonly battle: Battle; readonly asDefender: Battle; readonly asHelper: Battle } {
+  const plain = withoutFoeAt(fought);
+  return {
+    battle: { ...plain, mine: "attacker", foeAt: playerCell(defender) },
+    asDefender: { ...plain, mine: "defender", foeAt: playerCell(attacker) },
+    asHelper: { ...plain, mine: "defender" },
   };
 }

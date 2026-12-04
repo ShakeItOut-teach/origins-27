@@ -1,0 +1,11 @@
+/* La case d'un rapport de combat : un double cercle, couleur de l'ennemi, sans gêner le toucher. */
+.foe-mark {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border: 2px solid var(--plate-enemy);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--plate-enemy) 30%, transparent);
+  pointer-events: none;
+}

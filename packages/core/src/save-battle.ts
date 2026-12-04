@@ -1,6 +1,7 @@
 /**
- * Le détail d'un combat dans la sauvegarde, écrit et relu à part de `player.ts` : les deux camps
- * et leurs lignes. Une forme inattendue est refusée (règle B-20).
+ * Le détail d'un combat dans la sauvegarde, écrit et relu à part de `player.ts` : les deux camps,
+ * leurs lignes, et la case de l'autre camp à l'instant du combat (ADR 0063). Une forme
+ * inattendue est refusée (règle B-20) ; un rapport d'avant, sans case, se relit tel quel.
  */
 import { PREY_KINDS, TROOP_IDS } from "@o27/data";
 import type { Battle, BattleLine, BattleLineKey, BattleSide, BattleTroop } from "./types";
@@ -11,6 +12,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+/** Une case de l'océan : deux entiers, dans les bornes de l'ordre de déplacement. */
+function isCoord(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && Math.abs(value) <= 999;
+}
+
+/** La case de l'autre camp, recopiée ; rien si elle est absente (rapport d'avant). */
+function foeAtOf(value: unknown, bad: () => never): Pick<Battle, "foeAt"> {
+  if (value === undefined) return {};
+  if (!isRecord(value) || !isCoord(value.x) || !isCoord(value.y)) return bad();
+  return { foeAt: { x: value.x, y: value.y } };
 }
 
 /** Le détail d'un combat, dans un ordre de clés fixe. */
@@ -38,6 +51,7 @@ export function writeBattle(battle: Battle): Battle {
     defender: writeSide(battle.defender),
     attackerWon: battle.attackerWon,
     kind: battle.kind,
+    ...(battle.foeAt === undefined ? {} : { foeAt: { x: battle.foeAt.x, y: battle.foeAt.y } }),
   };
 }
 
@@ -113,5 +127,6 @@ export function readBattle(value: unknown): Battle {
     defender: readSide(value.defender),
     attackerWon,
     kind,
+    ...foeAtOf(value.foeAt, bad),
   };
 }
