@@ -36,8 +36,10 @@ export const CHEAT: CheatRules = CheatSchema.parse({
  */
 export const CHEAT_REPORT_ACCOUNTS = 21;
 
+// Les champs de la vue du gardien, écrits une fois, pour pouvoir les relire de plus d'une façon.
+
 /** Un compte d'un signalement, tel que le voit le gardien (jamais d'e-mail ni de marque). */
-export const CheatAccountSchema = z.strictObject({
+const accountFields = {
   nom: z.string().max(60).nullable(),
   palier: z.number().int().min(0).nullable(),
   zone: z.number().int().min(0).nullable(),
@@ -48,23 +50,31 @@ export const CheatAccountSchema = z.strictObject({
   /** Dans un pillage : celui qui profite, celui qui est pillé. */
   role: z.enum(["profite", "pille"]).nullable(),
   pillages: z.number().int().min(0),
-});
-export type CheatAccount = z.infer<typeof CheatAccountSchema>;
+};
 
-export const CheatReportSchema = z.strictObject({
+const reportFields = {
   id: z.number().int().min(1),
   /** `meme_ip` : la même adresse seule ; `meme_ip_pillages` : avec des pillages où un seul profite. */
   sorte: z.enum(["meme_ip", "meme_ip_pillages"]),
   /** Heure du serveur, en millisecondes. */
   creeLe: z.number().int(),
+};
+
+/** Les marques de son propre compte pour le jour : sert au contrôle de l'en-tête fabriqué. */
+const marksField = z.number().int().min(0);
+
+export const CheatAccountSchema = z.strictObject(accountFields);
+export type CheatAccount = z.infer<typeof CheatAccountSchema>;
+
+export const CheatReportSchema = z.strictObject({
+  ...reportFields,
   comptes: z.array(CheatAccountSchema).max(CHEAT_REPORT_ACCOUNTS),
 });
 export type CheatReport = z.infer<typeof CheatReportSchema>;
 
-/** Ce que reçoit le gardien sur `POST …/triche`. */
+/** Ce que reçoit le gardien sur `POST …/triche` : ce que le serveur envoie, rien de plus. */
 export const CheatViewSchema = z.strictObject({
   signalements: z.array(CheatReportSchema).max(50),
-  /** Les marques de son propre compte pour le jour : sert au contrôle de l'en-tête fabriqué. */
-  marquesDuJour: z.number().int().min(0),
+  marquesDuJour: marksField,
 });
 export type CheatView = z.infer<typeof CheatViewSchema>;
