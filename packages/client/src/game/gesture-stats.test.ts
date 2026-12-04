@@ -14,6 +14,7 @@ describe("les gestes sur l'écran du gardien", () => {
     expect(gestureLabel("goTo")).toBe("gesture.goTo");
     expect(gestureLabel("stockOpen")).toBe("gesture.stockOpen");
     expect(gestureLabel("stockNewSeen")).toBe("gesture.stockNewSeen");
+    expect(gestureLabel("tooOldSeen")).toBe("gesture.tooOldSeen");
     expect(gestureLabel("tabMap")).toBe("tab.map");
     expect(gestureLabel("inconnu")).toBeNull();
     expect(gestureLabel("toString")).toBeNull();

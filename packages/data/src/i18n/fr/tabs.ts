@@ -44,6 +44,7 @@ export const frTabs = {
   "gesture.goTo": "« Aller à » sur la carte",
   "gesture.stockOpen": "Stock ouvert",
   "gesture.stockNewSeen": "Objet nouveau vu au stock",
+  "gesture.tooOldSeen": "Site trop ancien : rechargement proposé",
   "stock.empty":
     "Votre stock est vide. Les coffres gagnés aux quêtes, au concours et au classement y arrivent.",
 } as const;
