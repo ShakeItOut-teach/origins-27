@@ -2,6 +2,10 @@
 
 Date : 2026-12-03 · État : acceptée (réponses du propriétaire du 03/12/2026)
 
+Mise à jour du 04/12/2026 : la question de la section 5 sur le préjudice d'une même IP seule,
+jugée « Tricheur », a sa réponse (ADR 0061). Elle n'est plus ouverte, et la tâche R-142d peut
+construire le bouton « Triche ».
+
 Cet ADR remplace deux choses écrites avant lui :
 
 - la décision de l'ADR 0054, section 3 (« dès sa dernière troupe détruite, les léviathans s'en

@@ -235,6 +235,10 @@ Proposition. Pour une paire « A pille B », sur une fenêtre glissante de `wind
   doit rien, c'est qu'il n'a pas triché. » (ADR 0058, section 5) ;
 - B n'a jamais pillé A sur la fenêtre.
 
+Proposition, pas de lui (ADR 0061, section 2) : le jeu ne juge tout seul que si B n'a rien
+pris à A de toute la saison. Sinon, ce sont peut-être des amis qui jouent ensemble : le
+signalement reste à regarder, et le propriétaire juge, avec les 20 % d'écart.
+
 Avec la même IP (une marque commune aux deux comptes dans les `markDays` jours, 30, avant le
 combat), c'est une **triche**. Sans la même IP ni lien d'amis, le jeu ne fait rien : ni
 signalement ni sanction (ADR 0055, section 2).
