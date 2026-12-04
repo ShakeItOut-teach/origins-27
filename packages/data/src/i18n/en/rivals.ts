@@ -11,7 +11,7 @@ export const enRivals = {
   "label.guard": "Guard",
   "label.loot": "To take",
   "label.yourDefense": "Your defence",
-  "label.shield": "You are protected for",
+  "label.shield": "You are protected for {t}",
   "label.nextRaid": "No protection: a rival may attack.",
   "label.range": "between {a} and {b}",
   "label.strikeBonus":
@@ -41,14 +41,14 @@ export const enRivals = {
   "raid.strikeHint": "Your group is attacking",
   "action.away": "Away mode",
   "label.awayHint": "Protected for 3 days. Attacking ends it.",
-  "label.awayResting": "Away mode available again in",
+  "label.awayResting": "Away mode available again in {t}",
   "label.shieldDrop": "Attacking ends your protection.",
   "label.bubble": "Protein bubble",
   "label.night": "Night shield: 8 h starting at",
   "label.nightNone": "not set",
   "label.nightHint":
     "Every day, nobody attacks you during these 8 hours. Attacking loses the current night.",
-  "label.nightResting": "Hour can change in",
+  "label.nightResting": "Hour can change in {t}",
   "action.setNight": "Confirm",
   "label.newcomer": "New player: nobody attacks you until tier 6, as long as you do not attack.",
 
@@ -203,6 +203,7 @@ export const enRivals = {
   "feed.cancelledMine": "You called back your attack on {d}",
   "feed.spyMine": "You spied on {d}",
   "feed.spyMineFailed": "{d} foiled your spy",
+  "label.hourOf": "{n} h",
   "feed.spyYou": "{a} spied on you",
   "feed.spyYouFailed": "You foiled {a}’s spy",
 } as const satisfies Record<keyof typeof frRivals, string>;

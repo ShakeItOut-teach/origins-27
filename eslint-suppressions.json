@@ -52,7 +52,7 @@
   },
   "packages/client/src/ui/RivalsView.tsx": {
     "no-restricted-syntax": {
-      "count": 3
+      "count": 2
     }
   },
   "packages/client/src/ui/WorldView.tsx": {

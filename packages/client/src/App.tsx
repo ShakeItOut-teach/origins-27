@@ -67,7 +67,8 @@ import type { ResearchPart } from "./game/research";
 import { isVisible } from "./game/unlock";
 import { useJournalOpen } from "./game/mapFocus";
 import { AccountSheet } from "./ui/AccountSheet";
-import { AllianceSheet, bannerLabel, bannerTag } from "./ui/AllianceSheet";
+import { bannerLabel, bannerTag } from "./game/banner";
+import { AllianceSheet } from "./ui/AllianceSheet";
 import { ApexSheet, MuseumSheet } from "./ui/ApexSheets";
 import { EventsSheet } from "./ui/EventsSheet";
 import { GazetteSheet } from "./ui/GazetteSheet";
@@ -1262,7 +1263,7 @@ export function App({
             }}
           >
             {t("label.alliance")}
-            <span className="badge">{bannerTag(state.alliance.banner)}</span>
+            <span className="badge">{bannerTag(lang, state.alliance.banner)}</span>
           </button>
         )}
         {show("alliances") && allianceOpen && (

@@ -9,7 +9,7 @@ export const frRivals = {
   "label.guard": "Garde",
   "label.loot": "À prendre",
   "label.yourDefense": "Votre défense",
-  "label.shield": "Vous êtes protégé encore",
+  "label.shield": "Vous êtes protégé encore {t}",
   "label.nextRaid": "Aucune protection : un rival peut attaquer.",
   "label.range": "entre {a} et {b}",
   "label.strikeBonus":
@@ -41,14 +41,14 @@ export const frRivals = {
   "raid.strikeHint": "Votre groupe attaque",
   "action.away": "Mode absent",
   "label.awayHint": "Protégé 3 jours. Attaquer y met fin.",
-  "label.awayResting": "Mode absent de nouveau possible dans",
+  "label.awayResting": "Mode absent de nouveau possible dans {t}",
   "label.shieldDrop": "Attaquer met fin à votre protection.",
   "label.bubble": "Bulle de protéines",
   "label.night": "Bouclier de nuit : 8 h à partir de",
   "label.nightNone": "pas réglé",
   "label.nightHint":
     "Chaque jour, personne ne vous attaque pendant ces 8 heures. Attaquer fait perdre la nuit en cours.",
-  "label.nightResting": "Heure modifiable dans",
+  "label.nightResting": "Heure modifiable dans {t}",
   "action.setNight": "Valider",
   "label.newcomer":
     "Nouveau joueur : personne ne vous attaque jusqu'au palier 6, tant que vous n'attaquez pas.",
@@ -206,6 +206,7 @@ export const frRivals = {
   "feed.cancelledMine": "Vous avez rappelé votre attaque contre {d}",
   "feed.spyMine": "Vous avez espionné {d}",
   "feed.spyMineFailed": "{d} a déjoué votre espion",
+  "label.hourOf": "{n} h",
   "feed.spyYou": "{a} vous a espionné",
   "feed.spyYouFailed": "Vous avez déjoué l’espion de {a}",
 } as const;

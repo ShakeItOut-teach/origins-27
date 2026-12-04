@@ -77,6 +77,8 @@ export const frCell = {
   "stat.sugarProduction": "Production de sucre",
   "stat.bricksProduction": "Production de briques",
   "stat.gather": "Récolte dans l’océan",
+  "stat.tapYield": "Récolte au toucher",
+  "stat.buildCost": "Coût des chantiers",
   "stat.huntProteins": "Protéines de chasse",
 
   "lexicon.golgi": "L’organite qui trie, emballe et expédie ce que la cellule fabrique.",

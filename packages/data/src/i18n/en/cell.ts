@@ -77,6 +77,8 @@ export const enCell = {
   "stat.sugarProduction": "Sugar production",
   "stat.bricksProduction": "Brick production",
   "stat.gather": "Ocean gathering",
+  "stat.tapYield": "Tap harvest",
+  "stat.buildCost": "Build cost",
   "stat.huntProteins": "Hunting proteins",
 
   "lexicon.golgi": "The organelle that sorts, packs and ships what the cell makes.",
