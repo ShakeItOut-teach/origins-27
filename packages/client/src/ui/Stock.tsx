@@ -54,8 +54,9 @@ interface Flight {
 }
 
 /**
- * Quand un objet nouveau arrive, son signe vole du milieu de l'écran jusqu'au bouton du stock,
- * qui sursaute. Avec « réduire les animations », rien ne vole : le point rouge apparaît.
+ * Quand un objet nouveau arrive, son signe vole du milieu de l'écran jusqu'à l'onglet Quêtes,
+ * qui sursaute une fois (ADR 0062). Avec « réduire les animations », rien ne vole : seule la
+ * pastille de l'onglet apparaît.
  */
 function useArrivals(count: number, button: RefObject<HTMLButtonElement | null>): Flight[] {
   const [flights, setFlights] = useState<Flight[]>([]);
