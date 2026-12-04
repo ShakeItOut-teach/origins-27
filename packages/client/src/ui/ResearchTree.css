@@ -1,0 +1,343 @@
+/*
+ * L'arbre de recherche (ResearchTree.tsx) : une gravure à l'encre sur le papier. Le tronc en
+ * bas, une branche par famille, un médaillon par recherche, son niveau sur une étiquette.
+ * Ce qui passe devant une tige (nom, étiquette, mot) porte le papier, pour la cacher.
+ */
+.research-tree {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  color: var(--ink);
+}
+
+.research-tree-crown {
+  display: grid;
+  grid-template-columns: repeat(var(--research-tree-branches, 1), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--research-tree-rows, 1), auto) auto;
+  row-gap: var(--space-1);
+  width: 100%;
+}
+
+/*
+ * Une branche se lit de bas en haut : son nom à la base, ses médaillons vers la cime. Les
+ * rangs sont partagés (sous-grille) : les médaillons de toutes les branches s'alignent. Un
+ * navigateur qui ne connaît pas la sous-grille garde le bon ordre, sans l'alignement.
+ */
+.research-tree-branch {
+  display: grid;
+  grid-row: 1 / span calc(var(--research-tree-rows, 1) + 1);
+  grid-template-rows: subgrid;
+  justify-items: center;
+  min-width: 0;
+}
+
+.research-tree-branch-name {
+  position: relative;
+  grid-row: calc(var(--research-tree-rows, 1) + 1);
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-1);
+  align-items: baseline;
+  justify-content: center;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 var(--space-1);
+  background: var(--paper);
+  font-family: var(--font-text);
+  font-size: var(--font-size-2);
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.research-tree-count {
+  flex-basis: 100%;
+  font-family: var(--font-number);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.research-tree-nodes {
+  display: grid;
+  grid-row: 1 / span var(--research-tree-rows, 1);
+  grid-template-rows: subgrid;
+  row-gap: var(--space-1);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.research-tree-nodes li {
+  position: relative;
+  grid-row: var(--research-tree-row, auto);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+/* La tige : de ce médaillon jusqu'à celui d'en dessous, ou jusqu'au nom de la branche. */
+.research-tree-nodes li::before {
+  position: absolute;
+  top: calc(var(--space-6) + var(--space-4));
+  bottom: calc(-1 * var(--space-1));
+  left: 50%;
+  border-left: var(--line);
+  content: "";
+  transform: translateX(-50%);
+}
+
+.research-tree-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 136px;
+  min-height: var(--touch);
+  padding: 0 2px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-text);
+  cursor: pointer;
+}
+
+.research-tree-node:focus-visible {
+  outline: 2px solid var(--prussian);
+  outline-offset: 2px;
+}
+
+/* Le nom : deux lignes au plus, posées sur le médaillon, pour que les rangs s'alignent. */
+.research-tree-name {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 2.4em;
+  font-size: var(--font-size-2);
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.research-tree-name span {
+  padding: 0 3px;
+  background: var(--paper);
+}
+
+.research-tree-medallion {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  margin-top: 2px;
+  overflow: visible;
+}
+
+.research-tree-disc {
+  fill: var(--paper);
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* Celle qui s'exprime : un double filet autour du médaillon. */
+.research-tree-outer {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.research-tree-tick {
+  stroke: currentColor;
+  stroke-width: 0.9;
+  opacity: 0.45;
+}
+
+.research-tree-tick.is-done {
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 1;
+}
+
+/* Favorisée : une pastille de gomme-gutte cernée d'encre (le mot est dans le détail). */
+.research-tree-favour {
+  fill: var(--gamboge);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+/* L'étiquette de papier accrochée sous le médaillon. */
+.research-tree-tag {
+  position: relative;
+  margin-top: -9px;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-number);
+  font-size: var(--font-size-1);
+  font-weight: 500;
+  line-height: 15px;
+}
+
+.research-tree-caption {
+  font-size: var(--font-size-1);
+  font-style: italic;
+  line-height: 15px;
+}
+
+.research-tree-caption:not(:empty) {
+  padding: 0 3px;
+  background: var(--paper);
+}
+
+/* Dormante cette saison, ou gène pas encore porté : pâle et en pointillé. */
+.research-tree-node.is-dormant,
+.research-tree-node.is-missing {
+  color: var(--ink-soft);
+}
+
+.is-dormant .research-tree-disc,
+.is-missing .research-tree-disc {
+  stroke-dasharray: 2.4 2.4;
+}
+
+/* Un gène porté : son étiquette dit « Porté », un mot, pas un chiffre. */
+.is-owned .research-tree-tag {
+  font-family: var(--font-text);
+}
+
+/* L'étiquette d'une dormante porte un mot, pas un niveau : en italique, filet pointillé. */
+.is-dormant .research-tree-tag {
+  border-style: dashed;
+  color: var(--ink-soft);
+  font-family: var(--font-text);
+  font-style: italic;
+}
+
+/* Pas encore possible (Noyau trop bas) : le médaillon est éteint, la raison est dans le détail. */
+.is-blocked .research-tree-disc {
+  fill: var(--paper-deep);
+}
+
+/* Au plus haut niveau : l'étiquette passe à la gomme-gutte, la couleur des niveaux. */
+.is-maxed .research-tree-tag {
+  background: var(--gamboge);
+}
+
+.research-tree-node:hover .research-tree-disc {
+  stroke-width: 2.2;
+}
+
+/* Le médaillon choisi : bleu de Prusse, ce qui est choisi. */
+.research-tree-node.is-chosen .research-tree-medallion {
+  color: var(--paper);
+}
+
+.is-chosen .research-tree-disc {
+  fill: var(--prussian);
+  stroke: var(--prussian);
+}
+
+.is-chosen .research-tree-name span {
+  color: var(--prussian);
+  font-weight: 600;
+}
+
+/* La fourche : chaque branche rejoint le tronc. */
+.research-tree-fork {
+  display: block;
+  width: 100%;
+  height: 24px;
+  overflow: visible;
+}
+
+.research-tree-fork path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+/* Le tronc : une étiquette au double filet, comme un titre de planche. */
+.research-tree-trunk {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  font-family: var(--font-title);
+  font-size: var(--font-size-4);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/*
+ * Une seule branche : les médaillons poussent de part et d'autre de la tige, en quinconce,
+ * chacun relié à elle par un rameau. L'arbre est deux fois moins haut.
+ */
+.is-single .research-tree-nodes {
+  position: relative;
+}
+
+.is-single .research-tree-nodes::before {
+  position: absolute;
+  top: calc(var(--space-6) + var(--space-5));
+  bottom: 0;
+  left: 50%;
+  border-left: var(--line);
+  content: "";
+  transform: translateX(-50%);
+}
+
+.is-single .research-tree-nodes li {
+  justify-self: start;
+  width: 50%;
+  margin-bottom: calc(-1 * var(--space-6) - var(--space-2));
+}
+
+.is-single .research-tree-nodes li:nth-child(even) {
+  justify-self: end;
+}
+
+.is-single .research-tree-nodes li:first-child {
+  margin-bottom: 0;
+}
+
+/* Le rameau : du médaillon jusqu'à la tige. */
+.is-single .research-tree-nodes li::before {
+  top: calc(var(--space-6) + var(--space-5));
+  right: 0;
+  bottom: auto;
+  left: calc(50% + var(--space-5));
+  border-top: var(--line);
+  border-left: 0;
+  transform: none;
+}
+
+.is-single .research-tree-nodes li:nth-child(even)::before {
+  right: calc(50% + var(--space-5));
+  left: 0;
+}
+
+/* Quatre branches ou plus, au téléphone : les noms se serrent pour tenir dans leur colonne. */
+.is-crowded .research-tree-name {
+  font-size: var(--font-size-1);
+}
+
+.is-crowded .research-tree-branch-name {
+  letter-spacing: 0.04em;
+}

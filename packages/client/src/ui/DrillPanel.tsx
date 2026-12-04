@@ -1,12 +1,12 @@
-import { drillMaxLevel, drillOffer } from "@o27/core";
+import { useState } from "react";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, DRILL_IDS, RESOURCE_IDS } from "@o27/data";
-import type { Order, TextKey } from "@o27/data";
-import { formatAmount, translate } from "../game/text";
+import type { Order } from "@o27/data";
+import { chosenNode, drillTree } from "../game/researchTree";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { MissingHint } from "./MissingHint";
-import { StorageHint } from "./StorageHint";
-import { ResourceIcon } from "./icons";
+import { DrillDetail } from "./DrillDetail";
+import { OrganelleIcon } from "./icons";
+import { ResearchTree } from "./ResearchTree";
 
 interface Props {
   readonly state: PlayerState;
@@ -16,69 +16,31 @@ interface Props {
 }
 
 /**
- * La recherche militaire : de petits pouvoirs pour toutes les cellules filles. Chaque niveau
- * coûte le double du précédent ; sous un prix trop cher, on dit ce qui manque.
+ * La recherche militaire : de petits pouvoirs pour toutes les cellules filles, dessinés en
+ * arbre, la Pouponnière en tronc. Toucher un pouvoir montre son détail dessous.
  */
 export function DrillPanel({ state, lang, onOrder, onOpenStore }: Props) {
-  const t = (key: TextKey): string => translate(lang, key);
+  const [touched, setTouched] = useState<string | null>(null);
+  const tree = drillTree(state, lang);
+  const chosen = chosenNode(tree, touched);
   return (
     <section className="drills" data-testid="drills">
-      <p className="sheet-role">{t("drills.text")}</p>
-      {DRILL_IDS.map((id) => {
-        const offer = drillOffer(state, id);
-        const power = BALANCE.drills.powers[id];
-        const level = state.drills[id];
-        const percent = power.percentPerLevel * level;
-        const next = power.percentPerLevel * (level + 1);
-        const poor = RESOURCE_IDS.some((key) => state.resources[key] < offer.cost[key]);
-        const show = (value: number): string =>
-          `${value > 0 ? "+" : "−"}${String(Math.abs(value))} %`;
-        return (
-          <div key={id} className="tech-row" data-testid={`drill-${id}`} data-level={level}>
-            <div className="tech-head">
-              <strong>{t(`drill.${id}.name`)}</strong>
-              <span className="tech-level">
-                {t("label.level")} {level} / {drillMaxLevel()}
-              </span>
-            </div>
-            <p className="tech-effect">
-              {t(`stat.${power.stat}` as TextKey)} {level > 0 && show(percent)}
-              {level > 0 && offer.blocked === null && " → "}
-              {offer.blocked === null && show(next)}
-            </p>
-            {offer.blocked === null && (
-              <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
-            )}
-            {offer.blocked === null && <MissingHint state={state} cost={offer.cost} lang={lang} />}
-            {offer.blocked === null && (
-              <div className="tech-act">
-                <span className="costs">
-                  {RESOURCE_IDS.map((key) => (
-                    <span
-                      key={key}
-                      className={`cost${state.resources[key] < offer.cost[key] ? " is-missing" : ""}`}
-                    >
-                      <ResourceIcon id={key} />
-                      {formatAmount(offer.cost[key], lang)}
-                    </span>
-                  ))}
-                </span>
-                <button
-                  type="button"
-                  className="button button-small"
-                  disabled={poor}
-                  data-testid={`drill-buy-${id}`}
-                  onClick={() => {
-                    onOrder({ type: "drill", power: id });
-                  }}
-                >
-                  {t("action.drill")}
-                </button>
-              </div>
-            )}
-          </div>
-        );
-      })}
+      <p className="sheet-role">{translate(lang, "drills.text")}</p>
+      <ResearchTree
+        tree={tree}
+        chosen={chosen?.id ?? null}
+        onChoose={setTouched}
+        trunkIcon={<OrganelleIcon id="nursery" />}
+      />
+      {chosen !== null && (
+        <DrillDetail
+          state={state}
+          lang={lang}
+          id={chosen.id}
+          onOrder={onOrder}
+          onOpenStore={onOpenStore}
+        />
+      )}
     </section>
   );
 }

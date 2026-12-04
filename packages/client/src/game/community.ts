@@ -7,11 +7,10 @@ import { parseBattle } from "@o27/core";
 import type { Battle, DuelSummary, MuseumPlate } from "@o27/core";
 import type { CheatView, Feedback } from "@o27/data";
 import { readAlliances } from "./alliance-stats";
-import type { AllianceStats } from "./alliance-stats";
 import { askCheat } from "./cheat";
 import type { CheatRequest } from "./cheat";
 import { readClosing } from "./closing-stats";
-import type { ClosingStats } from "./closing-stats";
+import { readGestures } from "./gesture-stats";
 import { askPodium } from "./podium";
 import type { PodiumReply } from "./podium";
 import { isRecord, num, rows, text } from "./read";
@@ -77,9 +76,11 @@ export interface GameStats {
   /** Les combats entre humains de la saison ; `null` si le serveur ne les a pas donnés. */
   readonly fights: FightStats | null;
   /** Les alliances : discussion, votes, guerres ; `null` si le serveur ne les a pas donnés. */
-  readonly alliances: AllianceStats | null;
+  readonly alliances: ReturnType<typeof readAlliances>;
   /** La clôture de la saison (R-139) ; `null` si le serveur ne l'a pas donnée. */
-  readonly closing: ClosingStats | null;
+  readonly closing: ReturnType<typeof readClosing>;
+  /** Les gestes à l'écran, dont les onglets ouverts (ADR 0062) ; `null` sans réponse. */
+  readonly gestures: ReturnType<typeof readGestures>;
 }
 
 /** Un message de la discussion d'alliance. */
@@ -395,6 +396,7 @@ export function readStats(payload: unknown): GameStats | null {
     fights: readFights(stats.combats),
     alliances: readAlliances(stats.alliances),
     closing: readClosing(stats.cloture),
+    gestures: readGestures(stats.gestes),
   };
 }
 

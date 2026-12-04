@@ -2,7 +2,6 @@ import {
   MICRO,
   attacksToday,
   awaitsDuel,
-  defensePower,
   humanTarget,
   modifierPercent,
   versusBlock,
@@ -36,8 +35,9 @@ import { placeLine } from "../game/coords";
 import { romanRank } from "../game/roman";
 import { formatAmount, formatAway, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { bannerTag } from "./AllianceSheet";
+import { bannerTag } from "../game/banner";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
+import { DefensePanel } from "./DefensePanel";
 import { PageHead } from "./PageHead";
 import { RelationMark } from "./RelationMark";
 import { RivalVignette } from "./RivalVignette";
@@ -45,6 +45,8 @@ import { RivalVignette } from "./RivalVignette";
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
+  /** La rubrique de l'onglet Rivaux (ADR 0062) : la liste des voisins, ou sa propre défense. */
+  readonly part?: "rivals" | "defense";
   /** Les attaques d'autres humains en route vers le joueur, lues dans le fil. */
   readonly incoming?: ReactNode;
   /** Envoie un ordre ; renvoie vrai s'il a été accepté. */
@@ -56,108 +58,20 @@ function guardRange(guard: number): { low: number; high: number } {
   return { low: Math.max(1, Math.floor(guard * 0.7)), high: Math.ceil(guard * 1.3) };
 }
 
-/** Les rivaux : six voisins à espionner et à attaquer, et l'état de sa propre défense. */
-export function RivalsView({ state, lang, onOrder, incoming }: Props) {
+/** Les rivaux : six voisins à espionner et à attaquer ; ou, rubrique Défense, l'état de la sienne. */
+export function RivalsView({ state, lang, onOrder, part = "rivals", incoming }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [selected, setSelected] = useState<string | null>(null);
   const rivals = nearRivals(state);
   const raid = state.raid;
-  const shieldLeft = protectedUntil(state, state.now) - state.now;
-  // L'heure de la nuit est gardée en temps universel ; le joueur la choisit à son heure locale.
-  const zone = new Date().getTimezoneOffset();
-  const localHour =
-    state.nightStart === null
-      ? null
-      : Math.floor(((((state.nightStart - zone) % 1440) + 1440) % 1440) / 60);
-  const [hour, setHour] = useState<number>(localHour ?? 23);
-  const nightRest = state.nightReadyAt - state.now;
   const open = rivals.find((rival) => rival.id === selected) ?? null;
-  const awayRest = state.awayReadyAt - state.now;
+  if (part === "defense") {
+    return <DefensePanel state={state} lang={lang} onOrder={onOrder} incoming={incoming} />;
+  }
 
   return (
     <section className="rivals" data-testid="rivals">
-      <PageHead plate={t("page.plate").replace("{n}", "III")} title={t("view.rivals")} />
-      <div className="defense" data-testid="defense">
-        <p className="defense-figure">
-          <span>{t("label.yourDefense")}</span> <strong>{defensePower(state)}</strong>
-        </p>
-        {incoming}
-        <p
-          className={shieldLeft > 0 || isNewcomer(state) ? "is-safe" : "is-exposed"}
-          data-testid="shield"
-        >
-          {isNewcomer(state)
-            ? t("label.newcomer")
-            : shieldLeft > 0
-              ? `${t("label.shield")} ${formatAway(shieldLeft, lang)}`
-              : t("label.nextRaid")}
-        </p>
-        {awayRest > 0 ? (
-          shieldLeft <= 0 && (
-            <p className="away-hint" data-testid="away-rest">
-              {t("label.awayResting")} {formatAway(awayRest, lang)}
-            </p>
-          )
-        ) : (
-          <>
-            <button
-              type="button"
-              className="button button-quiet"
-              disabled={raid !== null}
-              data-testid="away"
-              onClick={() => {
-                onOrder({ type: "goAway" });
-              }}
-            >
-              {t("action.away")}
-            </button>
-            <p className="away-hint">{t("label.awayHint")}</p>
-          </>
-        )}
-        <div className="night" data-testid="night">
-          <label htmlFor="night-hour">{t("label.night")}</label>
-          {nightRest > 0 ? (
-            <strong data-testid="night-hour">
-              {localHour === null ? t("label.nightNone") : `${String(localHour)} h`}
-            </strong>
-          ) : (
-            <>
-              <select
-                id="night-hour"
-                value={hour}
-                onChange={(event) => {
-                  setHour(Number(event.target.value));
-                }}
-              >
-                {Array.from({ length: 24 }, (_, value) => (
-                  <option key={value} value={value}>
-                    {value} h
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                className="button button-quiet"
-                data-testid="night-set"
-                onClick={() => {
-                  onOrder({
-                    type: "setNight",
-                    minute: (((hour * 60 + zone) % 1440) + 1440) % 1440,
-                  });
-                }}
-              >
-                {t("action.setNight")}
-              </button>
-            </>
-          )}
-          <p className="away-hint">
-            {nightRest > 0
-              ? `${t("label.nightResting")} ${formatAway(nightRest, lang)}`
-              : t("label.nightHint")}
-          </p>
-        </div>
-      </div>
-
+      <PageHead plate={t("page.plate").replace("{n}", "V")} title={t("view.rivals")} />
       <p className="page-note">{t("rivals.list")}</p>
       <ul className="rival-list">
         {rivals.map((rival, index) => {

@@ -23,11 +23,11 @@ export const enGuide = {
 
   "unlock.7.title": "Who is the strongest?",
   "unlock.7.text":
-    "Your power ranks you among the 500 organisms of the ocean, and your league rewards you every midnight. Predators roam the map. And the Nucleus, at the centre of the cell, can express evolutions: they change every season. You will find them in the Research tab.",
+    "Your power ranks you among the 500 organisms of the ocean, and your league rewards you every midnight. Predators roam the map. And the Nucleus, at the centre of the cell, can express evolutions: they change every season. You will find them in the Evolve tab.",
 
   "unlock.8.title": "Your genes draw a lineage",
   "unlock.8.text":
-    "Every mutation belongs to a family. Two genes of one family: a rank 2 daughter cell. Three genes: a lineage, and its advantage. New mutations will be offered to you. And you can tame a predator of the ocean. Genes, daughter cell powers and companion: everything is in the Research tab.",
+    "Every mutation belongs to a family. Two genes of one family: a rank 2 daughter cell. Three genes: a lineage, and its advantage. New mutations will be offered to you. And you can tame a predator of the ocean. Genes, daughter cell powers and companion: everything is in the Evolve tab.",
 
   "unlock.9.title": "The ocean gets organised",
   "unlock.9.text":
@@ -133,7 +133,7 @@ export const enGuide = {
     "Great hunters roam the ocean. They are hard to beat, but pay well. Later, you can tame one.",
   "guide.evolutions.title": "Evolutions",
   "guide.evolutions.text":
-    "The Nucleus expresses evolutions: lasting bonuses for your cell. They change every season. Find them in the Research tab.",
+    "The Nucleus expresses evolutions: lasting bonuses for your cell. They change every season. Find them in the Evolve tab.",
   "guide.genome.title": "Genes",
   "guide.genome.text":
     "Each mutation belongs to a family. Two genes from the same family open a rank 2 daughter cell. Three genes: a lineage, and its edge.",

@@ -7,7 +7,7 @@ import { DISCORD_URL } from "../game/config";
 import { formatAmount, translate } from "../game/text";
 import { isVisible } from "../game/unlock";
 import type { Lang } from "../game/text";
-import { bannerLabel } from "./AllianceSheet";
+import { bannerLabel } from "../game/banner";
 import { SheetFrame } from "./SheetFrame";
 
 /** Une nouvelle, en une phrase. */

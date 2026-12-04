@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { gestureLabel, gestureShare, readGestures } from "./gesture-stats";
+
+describe("les gestes sur l'écran du gardien", () => {
+  it("nomme un onglet et une rubrique par leur texte, pas un autre geste", () => {
+    expect(gestureLabel("tabEvolve")).toBe("tab.evolve");
+    expect(gestureLabel("rubDefense")).toBe("rub.defense");
+    expect(gestureLabel("tabNothing")).toBeNull();
+    expect(gestureLabel("goTo")).toBeNull();
+  });
+
+  it("additionne les jours et les paliers, puis range du plus ouvert au moins ouvert", () => {
+    const stats = readGestures([
+      { jour: "2026-12-03", palier: 4, geste: "tabMap", nombre: 3 },
+      { jour: "2026-12-04", palier: 5, geste: "tabMap", nombre: 2 },
+      { jour: "2026-12-04", palier: 5, geste: "tabEvolve", nombre: 9 },
+      { jour: "2026-12-04", palier: 5, geste: "rubStock", nombre: "4" },
+      { jour: "2026-12-04", palier: 5, geste: "goTo", nombre: 1 },
+      { jour: "2026-12-04", palier: 5, nombre: 7 },
+    ]);
+    expect(stats?.tabs.map((total) => [total.gesture, total.count])).toEqual([
+      ["tabEvolve", 9],
+      ["tabMap", 5],
+    ]);
+    expect(stats?.rubrics.map((total) => total.label)).toEqual(["rub.stock"]);
+    expect(stats?.others.map((total) => total.gesture)).toEqual(["goTo"]);
+  });
+
+  it("ne montre rien quand le serveur n'a rien donné", () => {
+    expect(readGestures(null)).toBeNull();
+    expect(readGestures([])).toEqual({ tabs: [], rubrics: [], others: [] });
+  });
+
+  it("donne la part de chaque onglet", () => {
+    const stats = readGestures([
+      { geste: "tabMap", nombre: 1 },
+      { geste: "tabCell", nombre: 3 },
+    ]);
+    const tabs = stats?.tabs ?? [];
+    expect(tabs.map((total) => gestureShare(total, tabs))).toEqual([75, 25]);
+    expect(gestureShare({ gesture: "tabMap", count: 0, label: null }, [])).toBe(0);
+  });
+});

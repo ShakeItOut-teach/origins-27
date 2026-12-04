@@ -1,0 +1,248 @@
+/*
+ * Le jeu par onglets (ADR 0062). Au téléphone, la barre des onglets est posée en bas de
+ * l'écran et ne défile jamais ; sur un écran large, elle devient une colonne à gauche.
+ * Les rubriques d'un onglet sont une rangée encadrée en tête de sa page (charte, § 6).
+ */
+
+.tabbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--layer-top-bar);
+  border-top: 3px double var(--ink);
+  background: var(--paper);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tabbar-list {
+  display: flex;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.tabbar-tab {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--space-1) 2px;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.tabbar-tab:first-child {
+  border-left: 0;
+}
+
+.tabbar-tab.is-on {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.tabbar-tab:focus-visible,
+.rubric:focus-visible {
+  outline: 3px solid var(--prussian);
+  outline-offset: -3px;
+}
+
+.tabbar-name {
+  white-space: nowrap;
+}
+
+/* « Classement » ne tient pas dans un septième de téléphone : on y lit « Rang ». */
+.tabbar-long {
+  display: none;
+}
+
+.tabbar-badge {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 22px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--paper);
+  border-radius: 9px;
+  font-family: var(--font-number);
+  font-size: var(--font-size-1);
+  font-weight: 500;
+  line-height: 16px;
+  text-align: center;
+}
+
+.tabbar-badge.is-alert {
+  background: var(--madder);
+  color: var(--paper);
+}
+
+.tabbar-badge.is-reward {
+  background: var(--gamboge);
+  color: var(--ink);
+}
+
+/* La page laisse la place de la barre : rien n'est caché dessous. */
+.page:has(.tabbar) {
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+
+/* Les rubriques : une rangée encadrée, un filet entre deux, l'ouverte à l'encre. */
+.rubrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 1.5px;
+  width: min(100%, 640px);
+  border: var(--line);
+  background: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.rubrics.is-many {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Pas de case vide au bout de la dernière rangée : la dernière rubrique s'étire. */
+.rubrics.is-many > .rubric:last-child:nth-child(3n + 2) {
+  grid-column: span 2;
+}
+
+.rubrics.is-many > .rubric:last-child:nth-child(3n + 1) {
+  grid-column: span 3;
+}
+
+.rubric {
+  position: relative;
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--font-size-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Au-delà d'un petit téléphone, « Compagnon » tient en plus grand. */
+@media (min-width: 420px) {
+  .rubric {
+    font-size: var(--font-size-3);
+  }
+}
+
+.rubric.is-on {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.rubric .tabbar-badge {
+  top: 2px;
+  right: 2px;
+}
+
+/* La page d'un onglet : une page d'atlas, à la largeur des autres. */
+.tab-page {
+  width: min(100%, 640px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Au téléphone, la cellule n'est qu'à un toucher : le premier onglet. */
+.lens.is-aside {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .page:has(.tabbar) {
+    padding-bottom: max(var(--space-5), env(safe-area-inset-bottom));
+  }
+
+  .tabbar {
+    top: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + var(--space-5));
+    right: auto;
+    bottom: auto;
+    left: var(--space-5);
+    width: 232px;
+    border: var(--line);
+    box-shadow: var(--shadow);
+    padding-bottom: 0;
+  }
+
+  .tabbar-list {
+    flex-direction: column;
+  }
+
+  .tabbar-tab {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    min-height: 56px;
+    padding: 0 var(--space-4);
+    border-left: 0;
+    border-top: var(--line);
+    font-size: var(--font-size-4);
+    text-align: left;
+  }
+
+  .tabbar-tab:first-child {
+    border-top: 0;
+  }
+
+  .tabbar-long {
+    display: inline;
+  }
+
+  .tabbar-short {
+    display: none;
+  }
+
+  .tabbar-tab .tabbar-badge {
+    position: static;
+    margin-left: auto;
+  }
+
+  /* Sur un écran large, la cellule reste sous les yeux, en petit à droite. */
+  .lens.is-aside {
+    display: block;
+    position: fixed;
+    top: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + var(--space-5));
+    right: var(--space-5);
+    z-index: var(--layer-top-bar);
+    width: 252px;
+  }
+
+  .lens.is-aside .slot,
+  .lens.is-aside .scale-bar,
+  .lens.is-aside .hint {
+    display: none;
+  }
+}
+
+.lens-back {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-plate-legend);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lens-back:focus-visible {
+  outline: 3px solid var(--gamboge);
+  outline-offset: 4px;
+}

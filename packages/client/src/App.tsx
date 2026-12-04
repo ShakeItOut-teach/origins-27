@@ -2,7 +2,6 @@ import {
   MICRO,
   crisisOf,
   crisisRate,
-  speciesOf,
   maxLevelOf,
   nucleusCap,
   nucleusPercent,
@@ -10,19 +9,14 @@ import {
   plannedLevel,
   queueHasRoom,
   allianceToday,
-  contestBoard,
   attackWarning,
   helpRequests,
   leviathanThreat,
   playerAnoxia,
-  visibleEvents,
   nextMutationPrice,
-  leagueOf,
   mutationPool,
   nextOpening,
-  ranking,
   rivalName as nameOfRival,
-  totalPower,
   upkeepRate,
   capacity,
   describeCreature,
@@ -62,39 +56,44 @@ import {
   translate,
 } from "./game/text";
 import type { Lang } from "./game/text";
-import { researchParts } from "./game/research";
+import { noteGesture } from "./game/gestures";
+import {
+  guidePlace,
+  placeIn,
+  rubricGesture,
+  settlePlace,
+  tabGesture,
+  rubricsOf,
+  tabsOf,
+  tabsWaiting,
+} from "./game/tabs";
+import type { Memory, Place, Rubric, Tab, Waiting } from "./game/tabs";
+import { TabBar } from "./ui/TabBar";
+import { TabPages } from "./ui/TabPages";
 import type { ResearchPart } from "./game/research";
 import { isVisible } from "./game/unlock";
 import { AccountSheet } from "./ui/AccountSheet";
-import { AllianceSheet, bannerLabel, bannerTag } from "./ui/AllianceSheet";
-import { ApexSheet, MuseumSheet } from "./ui/ApexSheets";
-import { EventsSheet } from "./ui/EventsSheet";
-import { GazetteSheet } from "./ui/GazetteSheet";
+import { bannerLabel } from "./game/banner";
 import { BattleSheet } from "./ui/BattleSheet";
-import { JournalSheet, hasBattle } from "./ui/JournalSheet";
+import { hasBattle } from "./ui/JournalSheet";
 import type { BattleReport } from "./ui/JournalSheet";
 import { EnergyIcon, OrganelleIcon, ResourceIcon } from "./ui/icons";
 import { CellCanvas, MapView } from "./ui/OnDemandViews";
-import { CalendarSheet, openingName } from "./ui/CalendarSheet";
+import { openingName } from "./ui/CalendarSheet";
 import { ChestOverlay } from "./ui/ChestOverlay";
 import { Stock } from "./ui/Stock";
 import type { ChestLoot, ChestTone } from "./ui/ChestOverlay";
 import { companionName } from "./ui/CompanionPanel";
-import { ContestSheet } from "./ui/ContestSheet";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
 import { MissingHint } from "./ui/MissingHint";
 import { StorageHint } from "./ui/StorageHint";
 import { LexiconSheet } from "./ui/LexiconSheet";
-import { QuestSheet } from "./ui/QuestSheet";
-import { RankingSheet } from "./ui/RankingSheet";
 import { RaidBubble } from "./ui/RaidBubble";
-import { ResearchView } from "./ui/ResearchView";
-import { RivalsView } from "./ui/OnDemandViews";
 import { FeedsPanel, IncomingAttacks, useFeeds } from "./ui/FeedsPanel";
 import { ChatPanel } from "./ui/ChatPanel";
 import { PoliticsPanel } from "./ui/PoliticsPanel";
 import type { feedReport } from "./ui/FeedsPanel";
-import { CrisisSheet, SpeciesSheet } from "./ui/SeasonSheets";
+import { CrisisSheet } from "./ui/SeasonSheets";
 import { SeasonDay } from "./ui/SeasonDay";
 import { TroopPanel } from "./ui/TroopPanel";
 import { GuideCard, GuideSheet } from "./ui/GuidePanel";
@@ -126,9 +125,6 @@ const ADVANCED_SEEN_KEY = "o27.plus-loin.vu";
 /** Durée du rougeoiement après un coup reçu. */
 const ALARM_FLASH_MS = 6000;
 
-/** Les grands onglets du jeu. */
-type View = "cell" | "map" | "rivals" | "research";
-
 /** Les touchers comptent dans la production affichée tant qu'on touche ; 10 s sans toucher, on repart de zéro. */
 const TAP_IDLE_MS = 10_000;
 /** Le chiffre reste en gras tant qu'on touche (un toucher de moins de deux secondes). */
@@ -149,9 +145,12 @@ export function App({
   onAccountDeleted,
 }: Props) {
   const [accountOpen, setAccountOpen] = useState(false);
-  const [view, setView] = useState<View>("cell");
-  /** La rubrique de l'onglet Recherche que le joueur regarde. */
-  const [researchPart, setResearchPart] = useState<ResearchPart>("cell");
+  /** L'onglet ouvert et sa rubrique (ADR 0062) ; la rubrique lue en dernier dans chaque onglet. */
+  const [place, setPlace] = useState<Place>({ tab: "cell", rubric: null });
+  const [memory, setMemory] = useState<Memory>({});
+  /** Les objets nouveaux du stock, et l'onglet Quêtes jusqu'où ils volent. */
+  const [stockFresh, setStockFresh] = useState(0);
+  const questsTab = useRef<HTMLButtonElement>(null);
   /** Résultat de la dernière attaque rentrée, et dernière attaque subie. */
   const [raidNote, setRaidNote] = useState<{
     at: number;
@@ -170,27 +169,16 @@ export function App({
   } | null>(null);
   /** Butin perdu au dernier retour, faute de place : on le dit, une fois. */
   const [loss, setLoss] = useState<{ resource: ResourceId; amount: number } | null>(null);
-  const [questsOpen, setQuestsOpen] = useState(false);
-  const [rankingOpen, setRankingOpen] = useState(false);
-  const [calendarOpen, setCalendarOpen] = useState(false);
   const [tamed, setTamed] = useState(false);
-  const [eventsOpen, setEventsOpen] = useState(false);
-  const [allianceOpen, setAllianceOpen] = useState(false);
-  const [gazetteOpen, setGazetteOpen] = useState(false);
-  const [journalOpen, setJournalOpen] = useState(false);
   /** Le rapport de combat ouvert en page entière. */
   const [battle, setBattle] = useState<BattleReport | null>(null);
   /** Un combat entre deux autres humains, ouvert depuis le fil : les noms des deux camps. */
   const [battleNames, setBattleNames] = useState<ReturnType<typeof feedReport>["names"]>(undefined);
-  const [contestOpen, setContestOpen] = useState(false);
   const [crisisOpen, setCrisisOpen] = useState(false);
-  const [apexOpen, setApexOpen] = useState(false);
   /** La fenêtre « Aller plus loin » : ouverte d'elle-même une fois, au bout du chemin ordinaire. */
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [museumOpen, setMuseumOpen] = useState(false);
   /** La place obtenue en sortant des eaux, quand la lignée vient d'arriver. */
   const [landed, setLanded] = useState<number | null>(null);
-  const [speciesOpen, setSpeciesOpen] = useState(false);
   /** Le rang obtenu au concours qui vient de finir. */
   const [contestRank, setContestRank] = useState<number | null>(null);
   /** Le coffre que le joueur est en train d'ouvrir, et un compteur pour repartir d'un coffre fermé. */
@@ -365,8 +353,7 @@ export function App({
 
   /** Un prix dépasse la réserve : on referme ce qui est ouvert et on montre la Vacuole. */
   const openStore = (): void => {
-    setApexOpen(false);
-    setView("cell");
+    go("cell");
     setSelected("vacuole");
   };
   const show = (element: Parameters<typeof isVisible>[0]): boolean =>
@@ -392,7 +379,6 @@ export function App({
   const chestsReady = (quests?.items ?? []).filter(
     (quest) => !quest.claimed && quest.progress >= quest.target,
   ).length;
-  const questsDone = (quests?.items ?? []).filter((quest) => quest.progress >= quest.target).length;
   // Une mutation à portée de main : l'onglet Recherche le signale d'un point.
   const mutationReady =
     show("hunt") &&
@@ -403,41 +389,40 @@ export function App({
   const choosing =
     absence === null && reveal === null && state.mutationOffer !== null && show("mutationChoice");
 
-  const onMap = view === "map" && show("map");
-  const onRivals = view === "rivals" && show("rivals");
+  const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
+  const here = settlePlace(place, tabsContext);
+  const onMap = here.tab === "map" && here.rubric === "chart";
+  /** Ouvre un onglet, à la rubrique voulue ou à celle qu'on y lisait ; compte le geste (C-17). */
+  function go(tab: Tab, rubric?: Rubric): void {
+    const next =
+      rubric === undefined
+        ? placeIn(tab, memory, tabsContext)
+        : settlePlace({ tab, rubric }, tabsContext);
+    if (next.tab !== here.tab) noteGesture(tabGesture(next.tab));
+    if (next.rubric !== null && (next.tab !== here.tab || next.rubric !== here.rubric)) {
+      noteGesture(rubricGesture(next.rubric));
+      setMemory((kept) => ({ ...kept, [next.tab]: next.rubric }));
+    }
+    setPlace(next);
+    // On repart du haut : la cellule (ou la page) est de nouveau sous les yeux.
+    window.scrollTo(0, 0);
+  }
   // Les fils d'alliance : lus quand on regarde l'alliance, ou les rivaux depuis l'océan.
   const { feeds, refresh: refreshFeeds } = useFeeds(
     community,
-    (allianceOpen && show("alliances")) || (onRivals && state.tier >= BALANCE.ocean.tier),
+    here.tab === "alliance" || (here.tab === "rivals" && state.tier >= BALANCE.ocean.tier),
   );
-  // L'onglet Recherche range tout ce qui fait évoluer l'organisme : il existe dès qu'une
-  // rubrique est ouverte, et s'ouvre sur la première si celle que l'on regardait n'existe pas.
-  const parts = researchParts(state.tier);
-  const part = parts.find((id) => id === researchPart) ?? parts[0];
-  const onResearch = view === "research" && part !== undefined;
   const openResearch = (next: ResearchPart): void => {
     setSelected(null);
     setAdvancedOpen(false);
-    setResearchPart(next);
-    setView("research");
+    go("evolve", next);
   };
   // Le guide des nouveautés : une fiche par chose apparue, quand rien d'autre n'est ouvert.
   const sheetOpen =
     accountOpen ||
-    questsOpen ||
-    rankingOpen ||
-    calendarOpen ||
-    eventsOpen ||
-    allianceOpen ||
-    gazetteOpen ||
-    journalOpen ||
     battle !== null ||
-    contestOpen ||
     crisisOpen ||
-    apexOpen ||
     advancedOpen ||
-    museumOpen ||
-    speciesOpen ||
     lexiconOpen ||
     guideOpen ||
     opening !== null ||
@@ -446,7 +431,8 @@ export function App({
     enlisted !== null ||
     evolved !== null;
   // Après « Me montrer », le guide attend : que la fiche ouverte se referme, ou vingt secondes.
-  const looking = sheetOpen || selected !== null;
+  // Un autre onglet que la cellule compte aussi : le guide reprend au retour sur la cellule.
+  const looking = sheetOpen || selected !== null || here.tab !== "cell";
   useEffect(() => {
     if (!guidePaused) return;
     if (looking) {
@@ -475,73 +461,24 @@ export function App({
   /** « Me montrer » : on emmène le joueur là où se trouve la nouveauté. */
   const guideGo = (target: GuideTarget): void => {
     setGuideOpen(false);
-    switch (target) {
-      case "cell":
-      case "map":
-      case "rivals":
-        setSelected(null);
-        setView(target);
-        return;
-      case "nucleus":
-      case "nursery":
-      case "receptor":
-      case "wall":
-        setView("cell");
-        setSelected(target);
-        return;
-      case "quests":
-        setQuestsOpen(true);
-        return;
-      case "ranking":
-        setRankingOpen(true);
-        return;
-      case "contest":
-        setContestOpen(true);
-        return;
-      case "calendar":
-        setCalendarOpen(true);
-        return;
-      case "events":
-        setEventsOpen(true);
-        return;
-      case "alliance":
-        setAllianceOpen(true);
-        return;
-      case "gazette":
-        setGazetteOpen(true);
-        return;
-      case "journal":
-        setJournalOpen(true);
-        return;
-      case "species":
-        setSpeciesOpen(true);
-        return;
-      case "crisis":
-        setCrisisOpen(true);
-        return;
-      case "apex":
-        setApexOpen(true);
-        return;
-      case "museum":
-        setMuseumOpen(true);
-        return;
-      case "research:cell":
-        openResearch("cell");
-        return;
-      case "research:troops":
-        openResearch("troops");
-        return;
-      case "research:genes":
-        openResearch("genes");
-        return;
-      case "research:companion":
-        openResearch("companion");
-        return;
+    const where = guidePlace(target);
+    if (where !== null) {
+      setSelected(null);
+      go(where.tab, where.rubric ?? undefined);
+      return;
+    }
+    if (target === "crisis") setCrisisOpen(true);
+    if (
+      target === "nucleus" ||
+      target === "nursery" ||
+      target === "receptor" ||
+      target === "wall"
+    ) {
+      go("cell");
+      setSelected(target);
     }
   };
-  const views: View[] = ["cell", "map"];
-  if (show("rivals")) views.push("rivals");
-  if (parts.length > 0) views.push("research");
+  const tabs = tabsOf(tabsContext);
   const raid = state.raid;
   /** Le groupe se bat chez un rival : le joueur peut l'aider. */
   const raidStrikeLeft =
@@ -549,14 +486,10 @@ export function App({
       ? raid.resolveAt - state.now
       : null;
   const rivalName = (id: string): string => nameOfRival(state, id);
-  const powerRank = ranking(state, "power");
   const upcoming = nextOpening(state);
   // Ce qui pèse sur la cellule en ce moment : une zone anoxique, un Léviathan à portée.
   const anoxia = show("zoneEvents") ? playerAnoxia(state) : null;
   const threat = show("zoneEvents") ? leviathanThreat(state) : null;
-  const eventCount = show("zoneEvents")
-    ? visibleEvents(state).filter((event) => event.zone <= state.zone).length
-    : 0;
   // L'écran rougit quand une attaque approche, quand le Léviathan va frapper, ou juste après un coup reçu.
   const warning = show("rivals") ? attackWarning(state) : null;
   const strikeSoon =
@@ -572,12 +505,45 @@ export function App({
         (report.kind === "raid" || report.kind === "defense") &&
         hasBattle(report),
     ) ?? null;
-  const contest = show("contest") ? contestBoard(state) : null;
   const crisis = show("crisis") ? crisisOf(state) : null;
   const allianceToDo =
     show("alliances") && state.alliance !== null
       ? (allianceToday(state).gift ? 0 : 1) + (helpRequests(state) > 0 ? 1 : 0)
       : 0;
+
+  // Ce qui attend, rubrique par rubrique : les pastilles des onglets (ADR 0062).
+  const rubricWaiting: Partial<Record<Rubric, Waiting>> = {};
+  if (mutationReady) rubricWaiting.genes = { count: 1, tone: "reward" };
+  if (chestsReady > 0) rubricWaiting.quests = { count: chestsReady, tone: "reward" };
+  if (stockFresh > 0) rubricWaiting.stock = { count: stockFresh, tone: "alert" };
+  if (warning !== null) rubricWaiting.defense = { count: 1, tone: "alert" };
+  if (newReports > 0) rubricWaiting.reports = { count: newReports, tone: "alert" };
+  if (allianceToDo > 0) rubricWaiting.help = { count: allianceToDo, tone: "alert" };
+  if (show("apexRace") && state.apex === null) rubricWaiting.apex = { count: 1, tone: "reward" };
+  const rubricsHere = rubricsOf(here.tab, tabsContext);
+  // Les rapports affichés sont lus : l'appareil s'en souvient.
+  const readingReports = here.tab === "rivals" && here.rubric === "reports";
+  useEffect(() => {
+    if (!readingReports || newReports === 0) return;
+    setReportsSeen(state.now);
+    window.localStorage.setItem(REPORTS_SEEN_KEY, String(state.now));
+  }, [readingReports, newReports, state.now]);
+  /** Le stock : monté partout, pour la pastille et les vols ; sa page s'ouvre dans l'onglet Quêtes. */
+  const stock = (open: boolean) => (
+    <Stock
+      state={state}
+      lang={lang}
+      open={open}
+      anchor={questsTab}
+      onFresh={setStockFresh}
+      onOpenChest={() => {
+        present({ kind: "reward" });
+      }}
+      onOrder={(order) => {
+        store.send(order);
+      }}
+    />
+  );
 
   const chestTitle = (): { title: string; tone: ChestTone } => {
     if (opening?.kind === "gift") return { title: t("chest.kind.gift"), tone: "gift" };
@@ -782,7 +748,7 @@ export function App({
           className="season-next"
           data-testid="season-next"
           onClick={() => {
-            setCalendarOpen(true);
+            go("map", "calendar");
           }}
         >
           <span className="season-next-label">{t("label.nextOpening")}</span>
@@ -833,7 +799,7 @@ export function App({
           className="season-next is-danger"
           data-testid="anoxia-strip"
           onClick={() => {
-            setEventsOpen(true);
+            go("map", "events");
           }}
         >
           <strong>{t("state.anoxic")}</strong>
@@ -848,7 +814,7 @@ export function App({
           className="season-next is-danger"
           data-testid="leviathan-strip"
           onClick={() => {
-            setEventsOpen(true);
+            go("map", "events");
           }}
         >
           <strong>{t("state.leviathanNear")}</strong>
@@ -856,24 +822,6 @@ export function App({
             {t("label.nextStrike")} {formatCountdown(threat.strikesAt - state.now, lang)}
           </span>
         </button>
-      )}
-      {show("zoneEvents") && eventsOpen && (
-        <EventsSheet
-          state={state}
-          lang={lang}
-          onClose={() => {
-            setEventsOpen(false);
-          }}
-        />
-      )}
-      {show("calendar") && calendarOpen && (
-        <CalendarSheet
-          state={state}
-          lang={lang}
-          onClose={() => {
-            setCalendarOpen(false);
-          }}
-        />
       )}
       {show("map") && (
         <MapView
@@ -888,38 +836,57 @@ export function App({
           onOrder={(order) => store.send(order).ok}
           onOpenStore={openStore}
           onHome={() => {
-            setView("cell");
+            go("cell");
           }}
         />
       )}
 
-      {onRivals && (
-        <RivalsView
-          state={state}
-          lang={lang}
-          onOrder={(order) => store.send(order).ok}
-          incoming={<IncomingAttacks state={state} lang={lang} feeds={feeds} />}
-        />
-      )}
-
-      {onResearch && (
-        <ResearchView
-          state={state}
-          lang={lang}
-          parts={parts}
-          part={part}
-          onPart={setResearchPart}
-          families={show("genome")}
-          onOrder={(order) => {
-            store.send(order);
-          }}
-          onOpenStore={openStore}
-          onOpenOrganelle={(id) => {
-            setView("cell");
-            setSelected(id);
-          }}
-        />
-      )}
+      <TabPages
+        state={state}
+        lang={lang}
+        place={here}
+        rubrics={here.tab === "cell" ? [] : rubricsHere}
+        waiting={rubricWaiting}
+        onRubric={(rubric) => {
+          go(here.tab, rubric);
+        }}
+        community={community}
+        feeds={{
+          news: (
+            <FeedsPanel
+              state={state}
+              lang={lang}
+              feeds={feeds}
+              onRefresh={refreshFeeds}
+              onOrder={(order) => store.send(order).ok}
+              onOpenBattle={(opened) => {
+                setBattle(opened.report);
+                setBattleNames(opened.names);
+              }}
+            />
+          ),
+          politics: (
+            <PoliticsPanel state={state} lang={lang} onOrder={(order) => store.send(order).ok} />
+          ),
+          chat: <ChatPanel lang={lang} community={community} now={state.now} />,
+        }}
+        incoming={<IncomingAttacks state={state} lang={lang} feeds={feeds} />}
+        onOrder={(order) => {
+          // Un coffre ne s'ouvre pas d'un simple bouton : le joueur le touche lui-même.
+          if (order.type === "claimQuest") present({ kind: "quest", index: order.index });
+          else if (order.type === "claimGift") present({ kind: "gift" });
+          else return store.send(order).ok;
+          return true;
+        }}
+        onOpenBattle={setBattle}
+        onOpenStore={openStore}
+        onOpenOrganelle={(id) => {
+          go("cell");
+          setSelected(id);
+        }}
+        stock={stock(true)}
+      />
+      {here.rubric !== "stock" && show("stock") && stock(false)}
 
       {titlePage && state.counters.harvests === 0 && (
         <TitlePage
@@ -932,9 +899,19 @@ export function App({
       )}
 
       <section
-        className={`lens${newborn ? " is-newborn" : ""}`}
-        hidden={onMap || onRivals || onResearch}
+        className={`lens${newborn ? " is-newborn" : ""}${here.tab === "cell" ? "" : " is-aside"}`}
       >
+        {here.tab !== "cell" && (
+          <button
+            type="button"
+            className="lens-back"
+            aria-label={t("tabs.backToCell")}
+            data-testid="lens-back"
+            onClick={() => {
+              go("cell");
+            }}
+          />
+        )}
         <CellCanvas scene={scene} label={t("label.cell")} onTap={tap} lang={lang} />
         <span className="scale-bar" aria-hidden="true">
           10 µm
@@ -988,7 +965,7 @@ export function App({
           })}
       </section>
 
-      {!onMap && !onRivals && !onResearch && state.buildQueue.length > 0 && (
+      {here.tab === "cell" && state.buildQueue.length > 0 && (
         <div className="build-queue" data-testid="build-queue">
           <span className="build-queue-label">{t("queue.label")}</span>
           {state.buildQueue.map((entry, index) => (
@@ -1010,60 +987,21 @@ export function App({
         </div>
       )}
 
-      {show("map") && (
-        <div className="views" role="tablist">
-          {views.map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={view === id}
-              className={`view${view === id ? " is-on" : ""}`}
-              data-testid={`view-${id}`}
-              onClick={() => {
-                setView(id);
-                // On repart du haut : la cellule (ou la page) est de nouveau sous les yeux.
-                window.scrollTo(0, 0);
-              }}
-            >
-              {t(`view.${id}`)}
-              {id === "research" && mutationReady && (
-                <span className="view-dot" data-testid="research-dot" aria-hidden="true" />
-              )}
-            </button>
-          ))}
-        </div>
+      {tabs.length > 1 && (
+        <TabBar
+          lang={lang}
+          tabs={tabs}
+          current={here.tab}
+          waiting={tabsWaiting(rubricWaiting, tabsContext)}
+          onPick={(tab) => {
+            go(tab);
+          }}
+          questsRef={questsTab}
+        />
       )}
 
-      {/* Les accès : sous la cellule au téléphone, en bandeau à droite sur ordinateur. */}
+      {/* Les nouvelles du moment : sous la cellule au téléphone, en bandeau à droite sur ordinateur. */}
       <div className="hub">
-        {show("ranking") && (
-          <button
-            type="button"
-            className="quests-open ranking-open"
-            data-testid="ranking-open"
-            onClick={() => {
-              setRankingOpen(true);
-            }}
-          >
-            {t("label.power")} <strong>{totalPower(state)}</strong>
-            <span className="badge">
-              {t(
-                `league.${String(leagueOf(powerRank.mine.rank, powerRank.rows.length))}.name` as TextKey,
-              )}{" "}
-              · {powerRank.mine.rank}
-            </span>
-          </button>
-        )}
-        {show("ranking") && rankingOpen && (
-          <RankingSheet
-            state={state}
-            lang={lang}
-            onClose={() => {
-              setRankingOpen(false);
-            }}
-          />
-        )}
         {evolved !== null && (
           <div className="loss is-good" role="status" data-testid="evolution-note">
             <strong>{t("evolution.done")}</strong>
@@ -1082,6 +1020,7 @@ export function App({
             </button>
           </div>
         )}
+
         {starved > 0 && (
           <div className="loss" role="status" data-testid="starve-note">
             <strong>{t("starve.title")}</strong>
@@ -1100,49 +1039,7 @@ export function App({
             </button>
           </div>
         )}
-        {quests !== null && (
-          <button
-            type="button"
-            className={`quests-open${chestsReady > 0 ? " has-chest" : ""}`}
-            data-testid="quests-open"
-            onClick={() => {
-              setQuestsOpen(true);
-            }}
-          >
-            {t("label.quests")} · {questsDone}/{quests.items.length}
-            {chestsReady > 0 && (
-              <span className="badge">
-                {t("label.chestReady")} {chestsReady}
-              </span>
-            )}
-          </button>
-        )}
-        {quests !== null && questsOpen && (
-          <QuestSheet
-            state={state}
-            lang={lang}
-            onClose={() => {
-              setQuestsOpen(false);
-            }}
-            onOrder={(order) => {
-              // Un coffre ne s'ouvre pas d'un simple bouton : le joueur le touche lui-même.
-              if (order.type === "claimQuest") present({ kind: "quest", index: order.index });
-              else store.send(order);
-            }}
-          />
-        )}
-        {show("stock") && (
-          <Stock
-            state={state}
-            lang={lang}
-            onOpenChest={() => {
-              present({ kind: "reward" });
-            }}
-            onOrder={(order) => {
-              store.send(order);
-            }}
-          />
-        )}
+
         {opening !== null && (
           <ChestOverlay
             key={openingCount}
@@ -1159,31 +1056,6 @@ export function App({
           />
         )}
 
-        {contest !== null && (
-          <button
-            type="button"
-            className="quests-open contest-open"
-            data-testid="contest-open"
-            onClick={() => {
-              setContestOpen(true);
-            }}
-          >
-            {t("label.contest")}
-            <span className="badge">
-              {t("contest.rank").replace("{n}", String(contest.mine.rank))} ·{" "}
-              {formatCountdown(contest.endsAt - state.now, lang)}
-            </span>
-          </button>
-        )}
-        {show("contest") && contestOpen && (
-          <ContestSheet
-            state={state}
-            lang={lang}
-            onClose={() => {
-              setContestOpen(false);
-            }}
-          />
-        )}
         {contestRank !== null && (
           <div className="loss is-good" role="status" data-testid="contest-note">
             <strong>{t("contest.ended")}</strong>
@@ -1200,32 +1072,7 @@ export function App({
             </button>
           </div>
         )}
-        {show("rivals") && (
-          <button
-            type="button"
-            className={`quests-open journal-open${newReports > 0 ? " has-chest" : ""}`}
-            data-testid="journal-open"
-            onClick={() => {
-              setJournalOpen(true);
-              // Tout ce qui est affiché est lu : l'appareil s'en souvient.
-              setReportsSeen(state.now);
-              window.localStorage.setItem(REPORTS_SEEN_KEY, String(state.now));
-            }}
-          >
-            {t("label.reports")}
-            {newReports > 0 && <span className="badge">{newReports}</span>}
-          </button>
-        )}
-        {show("rivals") && journalOpen && (
-          <JournalSheet
-            state={state}
-            lang={lang}
-            onClose={() => {
-              setJournalOpen(false);
-            }}
-            onOpenBattle={setBattle}
-          />
-        )}
+
         {battle !== null && (
           <BattleSheet
             state={state}
@@ -1238,105 +1085,7 @@ export function App({
             }}
           />
         )}
-        {show("zoneEvents") && (
-          <button
-            type="button"
-            className="quests-open events-open"
-            data-testid="events-list-open"
-            onClick={() => {
-              setEventsOpen(true);
-            }}
-          >
-            {t("label.events")}
-            <span className="badge">{eventCount}</span>
-          </button>
-        )}
-        {show("alliances") && state.alliance !== null && (
-          <button
-            type="button"
-            className={`quests-open alliance-open${allianceToDo > 0 ? " has-chest" : ""}`}
-            data-testid="alliance-open"
-            onClick={() => {
-              setAllianceOpen(true);
-            }}
-          >
-            {t("label.alliance")}
-            <span className="badge">{bannerTag(state.alliance.banner)}</span>
-          </button>
-        )}
-        {show("alliances") && allianceOpen && (
-          <AllianceSheet
-            state={state}
-            lang={lang}
-            onClose={() => {
-              setAllianceOpen(false);
-            }}
-            onOrder={(order) => {
-              // Le cadeau du jour s'ouvre comme un coffre : le joueur le touche lui-même.
-              if (order.type !== "claimGift") return store.send(order).ok;
-              present({ kind: "gift" });
-              return true;
-            }}
-            politics={
-              <PoliticsPanel state={state} lang={lang} onOrder={(order) => store.send(order).ok} />
-            }
-            chat={<ChatPanel lang={lang} community={community} now={state.now} />}
-          >
-            <FeedsPanel
-              state={state}
-              lang={lang}
-              feeds={feeds}
-              onRefresh={refreshFeeds}
-              onOrder={(order) => store.send(order).ok}
-              onOpenBattle={(opened) => {
-                setBattle(opened.report);
-                setBattleNames(opened.names);
-              }}
-            />
-          </AllianceSheet>
-        )}
-        {show("speciesSheet") && (
-          <button
-            type="button"
-            className="quests-open species-open"
-            data-testid="species-open"
-            onClick={() => {
-              setSpeciesOpen(true);
-            }}
-          >
-            {t("label.species")}
-            <span className="badge species-badge">{speciesOf(state).name}</span>
-          </button>
-        )}
-        {show("speciesSheet") && speciesOpen && (
-          <SpeciesSheet
-            state={state}
-            lang={lang}
-            onClose={() => {
-              setSpeciesOpen(false);
-            }}
-          />
-        )}
-        {show("apexRace") && (
-          <button
-            type="button"
-            className={`quests-open apex-open${state.apex === null ? " has-chest" : ""}`}
-            data-testid="apex-open"
-            onClick={() => {
-              setApexOpen(true);
-            }}
-          >
-            {t("label.apex")}
-            {state.apex !== null && state.apex.place === 0 && (
-              <span className="badge">{formatCountdown(state.apex.endsAt - state.now, lang)}</span>
-            )}
-            {state.apex !== null && state.apex.place > 0 && (
-              <span className="badge">
-                {t("apex.place").replace("{n}", String(state.apex.place))}
-              </span>
-            )}
-          </button>
-        )}
+
         {advancedOpen && (
           <AdvancedSheet
             state={state}
@@ -1348,23 +1097,13 @@ export function App({
             }}
             onOpen={(id) => {
               setAdvancedOpen(false);
-              setView("cell");
+              go("cell");
               setSelected(id);
             }}
             onResearch={openResearch}
           />
         )}
-        {show("apexRace") && apexOpen && (
-          <ApexSheet
-            state={state}
-            lang={lang}
-            onClose={() => {
-              setApexOpen(false);
-            }}
-            onOrder={(order) => store.send(order).ok}
-            onOpenStore={openStore}
-          />
-        )}
+
         {landed !== null && (
           <div className="loss is-good" role="status" data-testid="apex-note">
             <strong>{t("apex.done")}</strong>
@@ -1380,49 +1119,6 @@ export function App({
               ×
             </button>
           </div>
-        )}
-        {show("museum") && (
-          <button
-            type="button"
-            className="quests-open museum-open"
-            data-testid="museum-open"
-            onClick={() => {
-              setMuseumOpen(true);
-            }}
-          >
-            {t("label.museum")}
-          </button>
-        )}
-        {show("museum") && museumOpen && (
-          <MuseumSheet
-            state={state}
-            lang={lang}
-            loadPlates={community?.plates ?? null}
-            onClose={() => {
-              setMuseumOpen(false);
-            }}
-          />
-        )}
-        {show("gazette") && (
-          <button
-            type="button"
-            className="quests-open gazette-open"
-            data-testid="gazette-open"
-            onClick={() => {
-              setGazetteOpen(true);
-            }}
-          >
-            {t("label.gazette")}
-          </button>
-        )}
-        {show("gazette") && gazetteOpen && (
-          <GazetteSheet
-            state={state}
-            lang={lang}
-            onClose={() => {
-              setGazetteOpen(false);
-            }}
-          />
         )}
       </div>
       {enlisted !== null && (
@@ -1774,8 +1470,8 @@ export function App({
               className="button"
               onClick={() => {
                 // La carte vient de s'ouvrir : on y emmène le joueur.
-                if (reveal === 3 || reveal === 6) setView("map");
-                if (reveal === 5) setView("rivals");
+                if (reveal === 3 || reveal === 6) go("map");
+                if (reveal === 5) go("rivals");
                 setReveal(null);
               }}
             >

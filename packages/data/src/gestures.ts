@@ -6,9 +6,45 @@ import { z } from "zod";
 
 /**
  * `goTo` : le champ « Aller à » de la carte ; `stockOpen` : le stock ouvert ; `stockNewSeen` :
- * un objet nouveau vu dans le stock (spécification R-141, section 14).
+ * un objet nouveau vu dans le stock (spécification R-141, section 14). `tab…` : un onglet ouvert ;
+ * `rub…` : une rubrique d’onglet ouverte (le jeu par onglets, ADR 0062).
  */
-export const GESTURES = ["goTo", "stockOpen", "stockNewSeen"] as const;
+export const GESTURES = [
+  "goTo",
+  "stockOpen",
+  "stockNewSeen",
+  "tabCell",
+  "tabMap",
+  "tabEvolve",
+  "tabQuests",
+  "tabRivals",
+  "tabRanking",
+  "tabAlliance",
+  "rubChart",
+  "rubEvents",
+  "rubCalendar",
+  "rubCell",
+  "rubTroops",
+  "rubGenes",
+  "rubCompanion",
+  "rubQuests",
+  "rubStock",
+  "rubContest",
+  "rubRivals",
+  "rubDefense",
+  "rubReports",
+  "rubPower",
+  "rubGazette",
+  "rubSpecies",
+  "rubApex",
+  "rubMuseum",
+  "rubNews",
+  "rubHelp",
+  "rubTechs",
+  "rubShop",
+  "rubPolitics",
+  "rubChat",
+] as const;
 export type Gesture = (typeof GESTURES)[number];
 /**
  * Au plus, pour un geste, entre deux visites : un compte plus grand serait abîmé ou inventé.

@@ -13,10 +13,8 @@ import { PageHead } from "./PageHead";
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
-  /** Les rubriques ouvertes au palier du joueur : jamais vide. */
-  readonly parts: readonly ResearchPart[];
+  /** La rubrique de l'onglet Évoluer qui est ouverte (ADR 0062). */
   readonly part: ResearchPart;
-  readonly onPart: (part: ResearchPart) => void;
   /** Les familles de gènes ne se montrent qu'à leur palier. */
   readonly families: boolean;
   readonly onOrder: (order: Order) => void;
@@ -26,15 +24,14 @@ interface Props {
 }
 
 /**
- * L'onglet Recherche : tout ce qui fait évoluer l'organisme, au même endroit. Les évolutions
- * de la cellule, la recherche militaire, les gènes et le compagnon : une rubrique à la fois.
+ * L'onglet Évoluer : tout ce qui fait évoluer l'organisme, au même endroit. Les évolutions
+ * de la cellule, la recherche militaire, les gènes et le compagnon : une rubrique à la fois,
+ * choisie dans la rangée des rubriques de l'onglet (ADR 0062).
  */
 export function ResearchView({
   state,
   lang,
-  parts,
   part,
-  onPart,
   families,
   onOrder,
   onOpenStore,
@@ -45,28 +42,9 @@ export function ResearchView({
 
   return (
     <section className="research" data-testid="research-view">
-      {parts.length > 1 && (
-        <div className="views parts" role="tablist">
-          {parts.map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={part === id}
-              className={`view${part === id ? " is-on" : ""}`}
-              data-testid={`research-part-${id}`}
-              onClick={() => {
-                onPart(id);
-              }}
-            >
-              {t(`research.part.${id}`)}
-            </button>
-          ))}
-        </div>
-      )}
       <div className="research-body" data-testid={`research-${part}`}>
         <PageHead
-          plate={t("page.plate").replace("{n}", "IV")}
+          plate={t("page.plate").replace("{n}", "III")}
           title={t(`research.title.${part}`)}
         />
         {part === "cell" && (
@@ -88,10 +66,9 @@ export function ResearchView({
               </span>
               <span className="research-lab-go">{t("research.open")} →</span>
             </button>
-            <p className="sheet-role">
-              {nucleus > 0 ? t("research.cell.text") : t("research.cell.needsNucleus")}
-            </p>
+            {nucleus === 0 && <p className="sheet-role">{t("research.cell.needsNucleus")}</p>}
             <EvolutionPanel state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
+            {nucleus > 0 && <p className="sheet-role">{t("research.cell.text")}</p>}
           </>
         )}
         {part === "troops" && (

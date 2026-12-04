@@ -1,0 +1,267 @@
+import {
+  allianceToday,
+  allianceView,
+  bannerList,
+  bannerRelation,
+  donationCost,
+  donationPoints,
+  isOfficer,
+  techLevel,
+  techThreshold,
+} from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { ALLIANCE_BRANCHES, ALLIANCE_SHOP_IDS, ALLIANCE_TECH_IDS, BALANCE } from "@o27/data";
+import type { AllianceShopId, AllianceTechId, Order, TextKey } from "@o27/data";
+import { DISCORD_URL } from "../game/config";
+import { formatAmount, formatCountdown, translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { bannerLabel } from "../game/banner";
+import { ResourceIcon } from "./icons";
+import { RelationMark } from "./RelationMark";
+
+/*
+ * Les rubriques de l'onglet Alliance qui ont leur page à elles (ADR 0062) : les technologies
+ * communes, la boutique, les six bannières.
+ */
+
+const RULES = BALANCE.alliance;
+
+/** Ce qu'une technologie apporte à ce niveau : « Défense +6 % ». */
+function techEffect(lang: Lang, tech: AllianceTechId, level: number): string {
+  const data = RULES.techs[tech];
+  const percent = data.percentPerLevel * level;
+  const first = data.stats[0];
+  const name =
+    first === undefined
+      ? translate(lang, "stat.reinforcements")
+      : data.stats.length > 1
+        ? translate(lang, "stat.production")
+        : translate(lang, `stat.${first}` as TextKey);
+  return `${name} ${percent > 0 ? "+" : "−"}${String(Math.abs(percent))} %`;
+}
+
+function shopLabel(lang: Lang, item: AllianceShopId): string {
+  const text = translate(lang, `alliance.shop.${item}`);
+  switch (item) {
+    case "energy":
+      return text.replace("{n}", String(RULES.shop.energy.amount));
+    case "ration":
+      return text.replace("{n}", String(RULES.shop.ration.proteins));
+    case "shield":
+      return text.replace("{n}", String(RULES.shop.shield.hours));
+    case "instant":
+      return text;
+  }
+}
+
+interface PartProps {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly onOrder: (order: Order) => boolean;
+}
+
+/** Les technologies communes : on y verse du sucre et des briques. */
+export function PartTechs({ state, lang, onOrder }: PartProps) {
+  const t = (key: TextKey): string => translate(lang, key);
+  const view = allianceView(state);
+  if (view === null) return null;
+  const today = allianceToday(state);
+  const officer = isOfficer(state);
+  const cost = donationCost();
+  const poor = state.resources.sugar < cost.sugar || state.resources.bricks < cost.bricks;
+  const spent = today.donations >= RULES.donation.perDay;
+  return (
+    <>
+      <h3 className="sheet-title">{t("label.techs")}</h3>
+      <p className="sheet-role" data-testid="alliance-donations">
+        {t("alliance.techText")
+          .replace("{n}", String(RULES.donation.points))
+          .replace(
+            "{m}",
+            String(Math.floor((RULES.donation.points * RULES.donation.recommendedPercent) / 100)),
+          )
+          .replace("{done}", String(today.donations))
+          .replace("{max}", String(RULES.donation.perDay))}
+        {officer && ` ${t("alliance.officerText")}`}
+      </p>
+      <div className="costs">
+        <span className={`cost${state.resources.sugar < cost.sugar ? " is-missing" : ""}`}>
+          <ResourceIcon id="sugar" />
+          {formatAmount(cost.sugar, lang)}
+        </span>
+        <span className={`cost${state.resources.bricks < cost.bricks ? " is-missing" : ""}`}>
+          <ResourceIcon id="bricks" />
+          {formatAmount(cost.bricks, lang)}
+        </span>
+      </div>
+      {ALLIANCE_BRANCHES.map((branch) => (
+        <section key={branch} className="branch">
+          <h3>{t(`alliance.branch.${branch}`)}</h3>
+          {ALLIANCE_TECH_IDS.filter((id) => RULES.techs[id].branch === branch).map((id) => {
+            const points = view.tech[id];
+            const level = techLevel(points);
+            const maxed = level >= RULES.tech.maxLevel;
+            const from = techThreshold(level);
+            const need = techThreshold(level + 1) - from;
+            const recommended = view.recommended === id;
+            return (
+              <div
+                key={id}
+                className={`tech-row${recommended ? " is-recommended" : ""}`}
+                data-testid={`tech-${id}`}
+                data-level={level}
+              >
+                <div className="tech-head">
+                  <strong>{t(`alliance.tech.${id}.name`)}</strong>
+                  <span className="tech-level">
+                    {t("label.level")} {level} / {RULES.tech.maxLevel}
+                  </span>
+                </div>
+                <p className="tech-effect">
+                  {level > 0 && techEffect(lang, id, level)}
+                  {level > 0 && !maxed && " → "}
+                  {!maxed && techEffect(lang, id, level + 1)}
+                  {recommended && <span className="badge">{t("label.recommended")}</span>}
+                </p>
+                {!maxed && (
+                  <div className="tech-act">
+                    <span className="tech-bar" aria-hidden="true">
+                      <i
+                        style={{
+                          width: `${String(Math.round(((points - from) / need) * 100))}%`,
+                        }}
+                      />
+                    </span>
+                    <span className="tech-points">
+                      {points - from} / {need}
+                    </span>
+                    {officer && !recommended && (
+                      <button
+                        type="button"
+                        className="button button-small button-quiet"
+                        data-testid={`recommend-${id}`}
+                        onClick={() => {
+                          onOrder({ type: "recommend", tech: id });
+                        }}
+                      >
+                        {t("action.recommend")}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="button button-small"
+                      disabled={poor || spent}
+                      data-testid={`donate-${id}`}
+                      onClick={() => {
+                        onOrder({ type: "donate", tech: id });
+                      }}
+                    >
+                      {t("action.donate")} +{donationPoints(state, id)}
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </section>
+      ))}
+    </>
+  );
+}
+
+/** La boutique d'alliance : ce que les crédits achètent. */
+export function PartShop({ state, lang, onOrder }: PartProps) {
+  const t = (key: TextKey): string => translate(lang, key);
+  const alliance = state.alliance;
+  if (alliance === null) return null;
+  const construction = state.construction;
+  return (
+    <>
+      <h3 className="sheet-title">{t("label.shop")}</h3>
+      <p className="sheet-role">{t("alliance.shopText")}</p>
+      <div className="shop" data-testid="alliance-shop">
+        {ALLIANCE_SHOP_IDS.map((item) => {
+          const price = RULES.shop[item].price;
+          return (
+            <button
+              key={item}
+              type="button"
+              className="shop-item"
+              disabled={alliance.credits < price || (item === "instant" && construction === null)}
+              data-testid={`shop-${item}`}
+              onClick={() => {
+                onOrder({ type: "buyAlliance", item });
+              }}
+            >
+              <span>{shopLabel(lang, item)}</span>
+              <strong>{price}</strong>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+/** Les six bannières : on peut changer, gratuitement les premiers jours. */
+export function PartBanners({ state, lang, onOrder }: PartProps) {
+  const t = (key: TextKey): string => translate(lang, key);
+  const alliance = state.alliance;
+  if (alliance === null) return null;
+  const free = alliance.freeUntil - state.now;
+  const banners = bannerList(state);
+  return (
+    <>
+      <h3 className="sheet-title">{t("label.banners")}</h3>
+      <p className="sheet-role" data-testid="alliance-switch">
+        {free > 0
+          ? `${t("alliance.free")} ${formatCountdown(free, lang)}.`
+          : t("alliance.switchCost")}
+      </p>
+      <ul className="banner-list" data-testid="banner-list">
+        {banners.map((row) => (
+          <li
+            key={row.banner}
+            className={`banner-row${row.mine ? " is-mine" : ""}`}
+            data-testid={`banner-${row.banner}`}
+          >
+            <span className="banner-name">
+              <strong>
+                <RelationMark relation={bannerRelation(state, row.banner)} lang={lang} />
+                {bannerLabel(lang, row.banner)}
+              </strong>
+              <small>
+                {t("label.level")} {row.level} · {row.members} {t("label.members")} · {row.near}{" "}
+                {t("label.nearYou")}
+                {row.humans > 0 && ` · ${t("bench.humans").replace("{n}", String(row.humans))}`}
+              </small>
+            </span>
+            {row.mine ? (
+              <span className="badge">{t("label.yours")}</span>
+            ) : (
+              <button
+                type="button"
+                className="button button-small button-quiet"
+                data-testid={`join-${row.banner}`}
+                onClick={() => {
+                  onOrder({ type: "joinAlliance", banner: row.banner });
+                }}
+              >
+                {t("action.join")}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <a
+        className="button button-quiet"
+        href={DISCORD_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid="alliance-discord"
+      >
+        {t("gazette.discord")}
+      </a>
+    </>
+  );
+}

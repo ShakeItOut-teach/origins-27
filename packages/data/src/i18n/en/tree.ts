@@ -1,0 +1,33 @@
+import type { frTree } from "../fr/tree";
+
+/** English texts: research drawn as a tree (a trunk, branches, one medallion per research). */
+export const enTree = {
+  "tree.level": "{n}/{m}",
+  "tree.node": "{name}, level {n} of {m}.",
+  "tree.node.state": "{name}, level {n} of {m}. {state}.",
+  "tree.caption.dormant": "Dormant",
+  "tree.caption.running": "Expressing",
+  "tree.state.dormant": "Dormant this season",
+  "tree.state.running": "Being expressed now",
+  "tree.state.favoured": "Favoured this season",
+  "tree.state.runningFavoured": "Being expressed now, favoured this season",
+  "tree.state.notBuilt": "You need a Nucleus first",
+  "tree.state.maxed": "Highest level reached",
+  "tree.percent.up": "+{n}%",
+  "tree.percent.down": "−{n}%",
+  "tree.effect.perLevel": "{stat}: {v} per level",
+  "tree.effect.now": "{stat}: {v}",
+  "tree.effect.next": "{stat}: {now} → {next}",
+  "tree.trunk.genes": "Genome",
+  "tree.genes.count": "{n}/{m}",
+  "tree.genes.countLabel": "{family}: {n} genes of {m}",
+  "tree.gene.owned": "{name}. You carry this gene.",
+  "tree.gene.missing": "{name}. Not carried yet.",
+  "tree.gene.tag": "Carried",
+  "tree.gene.ownedText": "You carry this gene.",
+  "tree.gene.missingText": "Not yet: a mutation may bring it to you.",
+  "tree.gene.family": "Family: {name}",
+  "tree.family.troop": "Two genes unlock: {troop}. {role}",
+  "tree.family.lineage": "Lineage: {text}",
+  "tree.family.lineageOpen": "Lineage open: {text}",
+} as const satisfies Record<keyof typeof frTree, string>;

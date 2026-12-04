@@ -13,6 +13,8 @@ import { frGuide } from "./fr/guide";
 import { frAccount } from "./fr/account";
 import { frDisplay } from "./fr/display";
 import { frClosing } from "./fr/closing";
+import { frTree } from "./fr/tree";
+import { frTabs } from "./fr/tabs";
 
 export const fr = {
   ...frCell,
@@ -26,6 +28,8 @@ export const fr = {
   ...frAccount,
   ...frDisplay,
   ...frClosing,
+  ...frTree,
+  ...frTabs,
 } as const;
 
 export type TextKey = keyof typeof fr;

@@ -1,7 +1,14 @@
+import { useContext, useId } from "react";
 import type { ReactNode } from "react";
+import { PageFrame } from "../game/pageFrame";
 import { Dialog } from "./Dialog";
+import { PageHead } from "./PageHead";
 
-/** Le cadre d'une fiche qui monte du bas de l'écran : un titre, une croix, un contenu. */
+/**
+ * Le cadre d'une fiche qui monte du bas de l'écran : un titre, une croix, un contenu. Dans un
+ * onglet (ADR 0062), la même fiche devient une page d'atlas : un numéro de planche, le titre,
+ * sans croix ni voile.
+ */
 export function SheetFrame(props: {
   readonly title: string;
   readonly testId: string;
@@ -9,6 +16,16 @@ export function SheetFrame(props: {
   readonly onClose: () => void;
   readonly children: ReactNode;
 }) {
+  const plate = useContext(PageFrame);
+  const pageTitle = useId();
+  if (plate !== null) {
+    return (
+      <section className="tab-page" data-testid={props.testId} aria-labelledby={pageTitle}>
+        <PageHead plate={plate} title={props.title} titleId={pageTitle} />
+        {props.children}
+      </section>
+    );
+  }
   return (
     <Dialog
       veilClassName="veil veil-bottom"

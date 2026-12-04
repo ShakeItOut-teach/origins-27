@@ -14,6 +14,8 @@ import { enGuide } from "./en/guide";
 import { enAccount } from "./en/account";
 import { enDisplay } from "./en/display";
 import { enClosing } from "./en/closing";
+import { enTree } from "./en/tree";
+import { enTabs } from "./en/tabs";
 
 export const en = {
   ...enCell,
@@ -27,4 +29,6 @@ export const en = {
   ...enAccount,
   ...enDisplay,
   ...enClosing,
+  ...enTree,
+  ...enTabs,
 } as const satisfies Record<TextKey, string>;
