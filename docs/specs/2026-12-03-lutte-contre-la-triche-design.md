@@ -7,7 +7,9 @@ marque de l'IP, et R-142c, les signalements, avec leur onglet (R-142c2, partie 1
 de l'en-tête fabriqué réussi en ligne le 04/12/2026 (partie 13).** Tâche R-142
 du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
 
-Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité. Tout le reste
+Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité, sauf sa
+réponse du 04/12/2026 (partie 11), copiée mot pour mot de sa réponse et à inscrire dans un ADR
+au début de R-142d. Tout le reste
 est marqué : un **fait** se vérifie dans le dépôt ; une **lecture** est notre façon de
 comprendre ses mots, à lui faire confirmer ; une **proposition** est de nous, pas de lui, et
 attend son choix. Les points qui restent à lui faire préciser sont en partie 11. Un texte
@@ -452,15 +454,14 @@ réserves en ouvrait de nouvelles, qui ont aussi leur réponse le 03/12/2026 (AD
 - **Les lectures de ces mots, et la réserve pleine à l'annulation** : confirmées, « Oui
   (Recommandé) » et « Oui, tout (Recommandé) » (ADR 0058, section 4).
 
-Une question reste ouverte (ADR 0058, section 5) : il n'y a pas répondu.
+La question restée ouverte après l'ADR 0058 (section 5) a sa réponse le 04/12/2026.
 
 - **Le préjudice d'une même IP seule, jugée « Tricheur ».** Question : « Triche : vous jugez
   « Tricheur » un compte signalé pour la même IP, sans pillage arrangé vu par le jeu. Quel est
   son préjudice, que les léviathans reprennent ? » Proposition, pas de lui : tout le butin pris
   entre les comptes du signalement, cette saison ; s'il est nul, le compte n'a pas triché
-  (section 5 de l'ADR 0058). À lui reposer avant de construire le bouton « Triche », dans R-142d
-  (partie 13). D'ici là, R-142c ne fait qu'écarter : aucun signalement ne peut être jugé « Triche ».
-  Reposée le 04/12/2026, il a répondu « Butin entre eux (Recommandé) », puis il a écrit : « S'il
+  (section 5 de l'ADR 0058). Tant que R-142d n'est pas construit, R-142c ne fait qu'écarter :
+  aucun signalement ne peut être jugé « Triche ». Reposée le 04/12/2026, il a répondu « Butin entre eux (Recommandé) », puis il a écrit : « S'il
   ne se volent pas des ressources ou que c'est à l'équilibre de 20% d'écart ce n'est pas grave.
   ce ne sont pas des tricheurs ce sont juste des amis qui jouent ensemble ». Elle s'inscrira
   dans un ADR au début de R-142d, avec notre lecture de ses 20 %, marquée comme une lecture.
@@ -496,14 +497,14 @@ vérification en ligne.
    `packages/server/src/mark.ts` (tests : `mark.test.ts`) ; `marques_adresse` et sa purge
    bornée (tests : `supabase/tests/acces.sql`, section 8 quater) ; le texte de la page de
    confidentialité (test : `packages/client/src/ui/LegalPanel.test.ts`).
-   **Reste à faire** : le propriétaire pose la clé `IP_MARK_KEY` une fois, dans les réglages
-   des fonctions de Supabase ; puis le **contrôle de l'en-tête fabriqué**. Sa seule définition :
+   La clé `IP_MARK_KEY` est posée par le propriétaire, une fois, dans les réglages des
+   fonctions de Supabase. Le **contrôle de l'en-tête fabriqué**, sa seule définition :
    sur la partie de test autorisée, le même jour, une visite `/etat` sans en-tête ajouté, deux
    visites portant chacune un `cf-connecting-ip` fabriqué différent, et une visite portant un
    `x-forwarded-for` fabriqué, doivent toutes donner la même marque : une seule ligne dans
    `marques_adresse` pour ce jour. Il se fait en ligne seulement, car aucun test local ne
-   montre ce que fait le relais de la vraie plateforme ; ses résultats sont écrits ici. Tant
-   qu'il n'est pas fait et réussi, la même IP ne fait qu'un signalement.
+   montre ce que fait le relais de la vraie plateforme ; ses résultats sont écrits ici. Avant
+   lui, la même IP ne faisait qu'un signalement.
    **Fait le 04/12/2026, réussi**, sur la partie de test devenue gardien, la clé posée. Des
    visites `POST …/etat` du même jour, avec, lu après chacune dans l'onglet « Triche », le
    nombre de marques du jour (`marquesDuJour`) : avant, 1 (la visite du navigateur) ; sans
@@ -527,9 +528,9 @@ vérification en ligne.
    `packages/client/src/ui/CheatPanel.test.ts`). Une panne garde la carte et le dit sur elle.
    En attendant R-142d, un signalement, même IP seule (partie 5.3) ou avec pillages, ne peut
    qu'être écarté. **Vérifié en ligne le 04/12/2026** avec la partie de test, qui a reçu le
-   droit de gardien le temps de vérifier, puis le rend (ADR 0055, section 4) : ce droit
-   s'inscrit dans la table `gardiens` de la base en ligne, que seul le propriétaire peut
-   toucher. Les entrées « Statistiques » et « Triche » de « Ma partie » apparaissent ;
+   droit de gardien le temps de vérifier (ADR 0055, section 4) : ce droit s'inscrit dans la
+   table `gardiens` de la base en ligne, que seul le propriétaire peut toucher. Reste à le
+   lui retirer à la fin des vérifications de R-142. Les entrées « Statistiques » et « Triche » de « Ma partie » apparaissent ;
    l'onglet dit « Aucun signalement à regarder. » et « Vos visites marquées aujourd'hui : 1 ».
 4. **R-142d — L'avertissement** : le bouton « Triche » et son choix par compte (« Tricheur »,
    « Nourrissière », « Pas concerné », partie 6.2), avec ce qu'il faut pour juger (partie 6.1) ;
@@ -537,9 +538,8 @@ vérification en ligne.
    Côté client, la vue se relira alors par un schéma qui écarte les champs inconnus au lieu de
    tout refuser : un champ nouveau ne doit pas cacher l'onglet à un gardien dont le site n'est
    pas encore à jour (le serveur garde son schéma strict, qui empêche un e-mail de sortir).
-   **Attend** la réponse du propriétaire sur le préjudice d'une même IP seule jugée
-   « Tricheur » (partie 11) : sans elle, « Tricheur » n'est pas proposé pour un signalement de
-   la même IP seule.
+   Commence par l'ADR qui inscrit la réponse du 04/12/2026 sur le préjudice d'une même IP
+   seule jugée « Tricheur » (partie 11).
 5. **R-142e — Le bannissement** : la descente, les léviathans, la fenêtre, l'annulation avec
    ou sans troupes.
 6. **R-142f — Les effacements** : la cellule du tricheur qui récidive, la cellule de la

@@ -1202,7 +1202,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   avec l'effacement des saisons finies. R-142c2, l'onglet « Triche » de « Ma partie » pour un
   gardien, son point rouge et son bouton « Pas de triche »
   (`packages/client/src/ui/CheatPanel.tsx`), vérifié en ligne le 04/12/2026 avec la partie de
-  test devenue gardien. Avec R-142d, la vue se relira côté client par un schéma qui
+  test devenue gardien ; reste à lui retirer ce droit (ADR 0055, section 4). Avec R-142d, la vue se relira côté client par un schéma qui
   écarte les champs inconnus (partie 13 de la spécification).
 - **Réponses du 03/12/2026 (ADR 0055) :** deux amis où un seul profite, « Oui, toute seule
   (Recommandé) » ; des pillages seuls, « Aucun signalement. C'est le jeu. ni sanction » ; une
@@ -1221,8 +1221,9 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   (Recommandé) », puis « S'il ne se volent pas des ressources ou que c'est à l'équilibre de 20%
   d'écart ce n'est pas grave. ce ne sont pas des tricheurs ce sont juste des amis qui jouent
   ensemble » ; elle s'inscrira dans un ADR au début de R-142d.
-- **Attend :** la liste d'amis (R-141) pour le signal des amis (R-142g). Le reste n'attend
-  rien.
+- **Attend :** la liste d'amis (R-141) pour le signal des amis (R-142g) ; le propriétaire,
+  qui retire le droit de gardien de la partie de test à la fin des vérifications de R-142
+  (ADR 0055, section 4). Le reste n'attend rien.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse
