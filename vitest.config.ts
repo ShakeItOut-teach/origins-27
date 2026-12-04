@@ -1,5 +1,9 @@
 import { defineConfig } from "vitest/config";
 
+// Les tests tournent à l'heure universelle, comme sur GitHub, même sur un ordinateur réglé à
+// l'heure de Paris (ADR 0060). Les processus de test héritent de cette heure.
+process.env.TZ = "UTC";
+
 // Les planchers de couverture sont la règle C-11 du livre de règles (docs/regles) : ils ne
 // baissent jamais. Ce fichier fait partie de la barrière : le modifier demande un ADR.
 export default defineConfig({
