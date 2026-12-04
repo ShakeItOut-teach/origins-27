@@ -20,10 +20,11 @@ Nous avons écrit au propriétaire : « Une proposition du gardien, pas de vous 
 les vérifications sur l'ordinateur à l'heure universelle, comme sur GitHub, pour attraper ce
 genre d'erreur avant la mise en ligne. » Il a répondu : « oui ».
 
-- Décision : les tests tournent à l'heure universelle, partout. `vitest.config.ts` règle
-  `process.env.TZ = "UTC"` avant de lancer les processus de test, qui en héritent.
+- Décision : les tests tournent à l'heure universelle, partout. `vitest.config.ts` le règle
+  avec l'option `env: { TZ: "UTC" }`.
 - Fait : un test jetable, lancé sur l'ordinateur du propriétaire avec ce réglage, a vu un
-  décalage horaire de 0 et `TZ` égal à `UTC`. Il n'est pas gardé dans le dépôt.
+  décalage horaire de 0 et `TZ` égal à `UTC`. Avec `Europe/Paris` à la place, le même test
+  échoue. Il n'est pas gardé dans le dépôt.
 
 ## Conséquences
 
