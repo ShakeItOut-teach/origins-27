@@ -3,6 +3,8 @@
  * sont « nouveaux » et la rubrique Rapports le signale (ADR 0062). Un stockage absent, bloqué,
  * plein ou abîmé ne casse rien : on repart de zéro, ou on oublie simplement d'écrire.
  */
+import { useEffect, useState } from "react";
+
 type Shelf = Pick<Storage, "getItem" | "setItem">;
 
 export const REPORTS_SEEN_KEY = "o27.rapports.vus";
@@ -25,4 +27,23 @@ export function saveReportsSeen(storage: Shelf, seen: number): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * Les rapports arrivés depuis le dernier vu. Quand la rubrique Rapports les affiche
+ * (`reading`), ils sont lus : l'appareil retient l'instant, la pastille s'efface.
+ */
+export function useNewReports(
+  reports: readonly { readonly at: number }[],
+  reading: boolean,
+  now: number,
+): number {
+  const [seen, setSeen] = useState(() => readReportsSeen(window.localStorage));
+  const fresh = reports.filter((report) => report.at > seen).length;
+  useEffect(() => {
+    if (!reading || fresh === 0) return;
+    setSeen(now);
+    saveReportsSeen(window.localStorage, now);
+  }, [reading, fresh, now]);
+  return fresh;
 }

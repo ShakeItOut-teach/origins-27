@@ -98,7 +98,7 @@ import { SeasonDay } from "./ui/SeasonDay";
 import { TroopPanel } from "./ui/TroopPanel";
 import { GuideCard, GuideSheet } from "./ui/GuidePanel";
 import { pendingGuide, readGuideSeen, saveGuideSeen } from "./game/guide";
-import { readReportsSeen, saveReportsSeen } from "./game/reports-seen";
+import { useNewReports } from "./game/reports-seen";
 import type { GuideTarget } from "@o27/data";
 
 interface Props {
@@ -187,8 +187,6 @@ export function App({
     setOpening(next);
     setOpeningCount((count) => count + 1);
   };
-  /** Instant du dernier rapport que le joueur a vu : les suivants sont « nouveaux ». */
-  const [reportsSeen, setReportsSeen] = useState(() => readReportsSeen(window.localStorage));
   /** Instant de la dernière attaque subie : l'écran rougit quelques secondes. */
   const [hitAt, setHitAt] = useState(0);
   /** La bannière qui vient d'accueillir le joueur, et s'il a été recruté d'office. */
@@ -487,7 +485,8 @@ export function App({
     threat !== null &&
     threat.strikesAt - state.now <= BALANCE.rivals.incoming.warningMinutes * 60_000;
   const alarm = warning !== null || strikeSoon || state.now - hitAt < ALARM_FLASH_MS;
-  const newReports = state.reports.filter((report) => report.at > reportsSeen).length;
+  // Les rapports affichés sont lus : l'appareil s'en souvient.
+  const newReports = useNewReports(state.reports, readsReports(here), state.now);
   /** Le rapport détaillé du combat qu'une note vient d'annoncer, s'il est dans le journal. */
   const noteBattle = (at: number): BattleReport | null =>
     state.reports.find(
@@ -513,13 +512,6 @@ export function App({
     apexToChoose: show("apexRace") && state.apex === null,
   });
   const rubricsHere = rubricsOf(here.tab, tabsContext);
-  // Les rapports affichés sont lus : l'appareil s'en souvient.
-  const readingReports = readsReports(here);
-  useEffect(() => {
-    if (!readingReports || newReports === 0) return;
-    setReportsSeen(state.now);
-    saveReportsSeen(window.localStorage, state.now);
-  }, [readingReports, newReports, state.now]);
   /** Le stock : monté partout, pour la pastille et les vols ; sa page s'ouvre dans l'onglet Quêtes. */
   const stock = (open: boolean) => (
     <Stock
