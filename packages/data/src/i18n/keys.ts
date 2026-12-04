@@ -11,6 +11,22 @@ export const ZONE_NAME_KEYS = [
   "zone.4.name",
 ] as const satisfies readonly TextKey[];
 
+/** Le nom savant de chaque zone, de la plus profonde (0) à la terre ferme (la dernière). */
+export const ZONE_SCIENCE_KEYS = [
+  "zone.0.science",
+  "zone.1.science",
+  "zone.2.science",
+  "zone.3.science",
+  "zone.4.science",
+] as const satisfies readonly TextKey[];
+
+/** La clé du nom savant d'une zone ; hors des bornes, la plus proche. */
+export function zoneScienceKey(zone: number): TextKey {
+  const last = ZONE_SCIENCE_KEYS.length - 1;
+  const index = Math.max(0, Math.min(last, Math.trunc(zone)));
+  return ZONE_SCIENCE_KEYS[index] ?? ZONE_SCIENCE_KEYS[0];
+}
+
 /** La clé du nom d'une zone ; hors des bornes, la plus proche. */
 export function zoneNameKey(zone: number): TextKey {
   const last = ZONE_NAME_KEYS.length - 1;

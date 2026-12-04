@@ -26,6 +26,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { OceanCanvas } from "../cell/OceanCanvas";
 import type { OceanScene } from "../cell/OceanCanvas";
+import { depositBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
 import { filamentReach } from "../game/mapLayout";
 import { weekRichWaters } from "../game/move";
@@ -45,6 +46,7 @@ import {
   project,
   SPAN,
   TOUCH_SPAN,
+  visibleSpot,
   zoomCamera,
 } from "../game/worldView";
 import type { WorldCamera } from "../game/worldView";
@@ -254,10 +256,7 @@ export function WorldView(props: Props) {
   const touchable = camera.span <= TOUCH_SPAN;
   // De près, chaque rival et chaque prédateur porte son nom ; de loin, ce serait illisible.
   const named = camera.span <= NAME_SPAN;
-  const seen = (x: number, y: number): { x: number; y: number } | null => {
-    const point = project(camera, x, y, aspect);
-    return point.x < 0.04 || point.x > 0.96 || point.y < 0.04 || point.y > 0.96 ? null : point;
-  };
+  const seen = (x: number, y: number) => visibleSpot(camera, x, y, aspect);
   const openRival = rivals.find((rival) => rival.id === selected) ?? null;
   const openDeposit = deposits.find((deposit) => deposit.id === selected) ?? null;
   const openPredator = predators.find((predator) => predator.id === selected) ?? null;
@@ -680,11 +679,11 @@ function DepositSheet(props: {
   const mine = trip !== null && trip.place === deposit.id ? trip : null;
   const room = capacity(state, offer.resource) - state.resources[offer.resource];
 
-  let blocked: string | null = null;
-  if (deposit.zone > state.zone) blocked = t("state.zoneClosed");
-  else if (trip !== null && mine === null) blocked = t("state.oneAtATime");
-  else if (left <= 0) blocked = t("state.depleted");
-  else if (state.energy < offer.energy) blocked = t("state.noEnergy");
+  const blocked = depositBlocked(
+    state,
+    { zone: deposit.zone, mine: mine !== null, left, energy: offer.energy },
+    lang,
+  );
 
   return (
     <SheetFrame

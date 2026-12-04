@@ -11,6 +11,7 @@ export const frMap = {
   "state.away": "En route",
   "state.returning": "Retour",
   "state.resting": "Se regarnit",
+  "state.restingFor": "Se regarnit · {t}",
   "state.noEnergy": "Pas assez d’énergie",
   "state.oneAtATime": "Une expédition à la fois",
   "state.overflow": "Réserve trop pleine : une partie du butin sera perdue. Améliorez la Réserve.",
@@ -39,6 +40,9 @@ export const frMap = {
   "label.left": "Reste",
   "label.shared": "Gisement commun : tous les organismes s’y servent. Il se vide.",
   "label.migrateTo": "Remonter vers",
+  "label.migrateToZone": "Remonter vers {zone}",
+  "label.migrateAbout": "{science} · {text}",
+  "state.zoneOpensDay": "Cette zone n’est pas encore ouverte. (ouvre au jour {n})",
   "label.migrateText":
     "Plus près de la surface : gisements plus riches, rivaux mieux gardés. On ne redescend pas.",
   "state.depleted": "Épuisé",

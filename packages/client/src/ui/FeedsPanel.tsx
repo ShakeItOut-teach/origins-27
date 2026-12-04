@@ -8,6 +8,7 @@ import type { Battle, PlayerState } from "@o27/core";
 import { TROOP_IDS } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
 import { useEffect, useState } from "react";
+import { escortBlocked } from "../game/blocked";
 import type { Community, FeedAttack, Feeds } from "../game/community";
 import { formatAway, formatCount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -354,8 +355,7 @@ function DefendSheet({
   const party = partyOf();
   for (const id of TROOP_IDS) party[id] = Math.max(0, state.troops[id] - kept[id]);
   const trip = escortTrip(state, attack.defenderSlot);
-  const late = trip === null || state.now + trip > attack.resolveAt;
-  const blocked = state.escort !== null ? t("feed.busy") : late ? t("feed.tooLate") : null;
+  const blocked = escortBlocked(state, { trip, resolveAt: attack.resolveAt }, lang);
 
   return (
     <div className="veil veil-bottom" onClick={onClose}>

@@ -8,14 +8,18 @@ interface Point {
 
 /**
  * Les eaux riches : un lavis plus soutenu de bleu de Prusse, cerné d'un pointillé, comme les
- * hauts-fonds d'une carte marine. `reach` est leur rayon, déjà en pixels.
+ * hauts-fonds d'une carte marine. `place` met une case à l'écran ; `cell` est la taille d'une
+ * case, en pixels.
  */
 export function drawRichWaters(
   graphics: Graphics,
-  waters: readonly (Point & { readonly reach: number })[],
+  waters: readonly (Point & { readonly radius: number })[],
+  place: (x: number, y: number) => Point,
+  cell: number,
 ): void {
   const wash = blend(PLATE.ground, PLATE.prussian, 0.34);
-  for (const water of waters) {
+  for (const each of waters) {
+    const water = { ...place(each.x, each.y), reach: each.radius * cell };
     graphics.circle(water.x, water.y, water.reach).fill({ color: wash, alpha: 0.45 });
     const dots = Math.max(12, Math.round(water.reach / 3));
     for (let index = 0; index < dots; index += 2) {

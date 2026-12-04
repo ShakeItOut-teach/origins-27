@@ -36,6 +36,7 @@ export const enRivals = {
   "action.strikeRaid": "Catch the bubble!",
   "state.spied": "Spied on for",
   "state.rivalClosed": "On guard for",
+  "state.rivalClosedFor": "On guard for {t}",
   "state.oneSortie": "Your cells are already out.",
   "raid.strikeHint": "Your group is attacking",
   "action.away": "Away mode",

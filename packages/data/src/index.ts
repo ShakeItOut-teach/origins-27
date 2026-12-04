@@ -26,7 +26,9 @@ export {
   LEAGUE_NAME_KEYS,
   leagueNameKey,
   ZONE_NAME_KEYS,
+  ZONE_SCIENCE_KEYS,
   zoneNameKey,
+  zoneScienceKey,
 } from "./i18n/keys";
 export { en } from "./i18n/en";
 export { LEXICON, enScience, frScience } from "./i18n/science";

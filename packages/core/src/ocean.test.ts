@@ -16,6 +16,7 @@ import {
   deserializeState,
   findDeposit,
   gatherOffer,
+  migrateBlocked,
   migrateOffer,
   nearRivals,
   oceanDeposits,
@@ -310,6 +311,18 @@ describe("remonter", () => {
     const top = { ...atTier6(26, ZONE_COUNT - 1), resources: rich };
     expect(migrateOffer(top, top.now)).toBeNull();
     expect(refusal(top, { type: "migrate" }, top.now)).toBe("surface");
+  });
+
+  it("l'écran connaît le refus avant l'ordre : le même que celui du moteur", () => {
+    const early = { ...atTier6(3), resources: rich };
+    const poor = atTier6(zoneOpenDay(1));
+    const state = { ...poor, resources: rich };
+    const busy = ok(state, { type: "gather", deposit: nearestDeposit(state, 0).id }, state.now);
+    const top = { ...atTier6(26, ZONE_COUNT - 1), resources: rich };
+    for (const each of [early, poor, busy, top]) {
+      expect(migrateBlocked(each)).toBe(refusal(each, { type: "migrate" }, each.now));
+    }
+    expect(migrateBlocked(state)).toBeNull();
   });
 
   it("avant le palier 6, on ne remonte pas", () => {

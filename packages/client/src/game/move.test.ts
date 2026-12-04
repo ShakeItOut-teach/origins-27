@@ -1,10 +1,17 @@
-import { DAY_MS, ZONE_COUNT, createPlayer, zoneAt } from "@o27/core";
+import { DAY_MS, ZONE_COUNT, createPlayer, migrateBlocked, zoneAt, zoneOpenDay } from "@o27/core";
 import type { OrderErrorCode } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { formatArrival, moveRefusalKey, weekRichWaters } from "./move";
+import {
+  formatArrival,
+  leaning,
+  migrateRefusal,
+  moveRefusalKey,
+  touchedAt,
+  weekRichWaters,
+} from "./move";
 import { translate } from "./text";
-import { cellAtPoint, project } from "./worldView";
+import { cellAtPoint, project, visibleSpot } from "./worldView";
 
 const SEASON = 1_800_000_000_000;
 
@@ -73,5 +80,61 @@ describe("la case sous le doigt", () => {
       }
     }
     expect(cellAtPoint(camera, 0.5, 0.5)).toEqual({ x: 12, y: -40 });
+  });
+});
+
+describe("remonter vers la zone suivante", () => {
+  const at = (day: number) =>
+    createPlayer(7, SEASON, SEASON + day * DAY_MS, { worldSeed: 27, slot: 4 });
+
+  it("la zone pas encore ouverte dit son jour d'ouverture", () => {
+    const early = at(0);
+    expect(migrateBlocked(early)).toBe("zoneClosed");
+    expect(migrateRefusal(early, "fr")).toBe(
+      `Cette zone n’est pas encore ouverte. (ouvre au jour ${String(zoneOpenDay(early.zone + 1))})`,
+    );
+  });
+
+  it("sans de quoi payer, en route, ou tout en haut : le refus du moteur, dit en clair", () => {
+    const late = at(26);
+    const poor = { ...late, resources: { sugar: 0, bricks: 0, proteins: 0 } };
+    expect(migrateRefusal(poor, "fr")).toBe(translate("fr", "state.missing"));
+    const top = { ...late, zone: ZONE_COUNT - 1 };
+    expect(migrateRefusal(top, "fr")).toBe(translate("fr", "state.surface"));
+  });
+});
+
+describe("une étiquette près d'un bord", () => {
+  it("penche vers l'intérieur de la carte", () => {
+    expect(leaning(0.9)).toBe("west");
+    expect(leaning(0.1)).toBe("east");
+    expect(leaning(0.5)).toBeNull();
+    expect(leaning(0.7)).toBeNull();
+    expect(leaning(0.3)).toBeNull();
+  });
+});
+
+describe("l'endroit touché", () => {
+  const box = { left: 100, top: 50, width: 200, height: 100 };
+
+  it("se mesure de 0 à 1 dans le cadre", () => {
+    expect(touchedAt(box, { clientX: 150, clientY: 75, detail: 1 })).toEqual({ x: 0.25, y: 0.25 });
+  });
+
+  it("au clavier, ou sans taille, c'est le centre", () => {
+    expect(touchedAt(box, { clientX: 150, clientY: 75, detail: 0 })).toEqual({ x: 0.5, y: 0.5 });
+    expect(touchedAt({ ...box, width: 0 }, { clientX: 150, clientY: 75, detail: 1 })).toEqual({
+      x: 0.5,
+      y: 0.5,
+    });
+  });
+});
+
+describe("une marque sur la carte", () => {
+  it("se montre loin des bords, et pas au ras", () => {
+    const camera = { x: 0, y: 0, span: 30 };
+    expect(visibleSpot(camera, 0, 0)).toEqual(project(camera, 0, 0, 1));
+    expect(visibleSpot(camera, 15, 0)).toBeNull();
+    expect(visibleSpot(camera, 0, -15)).toBeNull();
   });
 });

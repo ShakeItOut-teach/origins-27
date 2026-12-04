@@ -222,13 +222,7 @@ export function OceanCanvas({ scene, lang }: { readonly scene: OceanScene; reado
         }
       });
 
-      drawRichWaters(
-        graphics,
-        current.richWaters.map((water) => ({
-          ...at(water.x, water.y),
-          reach: water.radius * cell,
-        })),
-      );
+      drawRichWaters(graphics, current.richWaters, at, cell);
 
       // La neige marine : de fines particules qui descendent sans fin.
       for (let index = 0; index < 70; index++) {
@@ -339,13 +333,7 @@ export function OceanCanvas({ scene, lang }: { readonly scene: OceanScene; reado
 
       const home = at(current.home.x, current.home.y);
       drawMovePath(graphics, home, current.move, at);
-      drawTrails(
-        graphics,
-        home,
-        current.trails.map((trail) => ({ ...at(trail.x, trail.y), reach: trail.reach })),
-        radius,
-        t,
-      );
+      drawTrails(graphics, { home, trails: current.trails, place: at, radius, t });
 
       drawHomeMark(graphics, home, radius, current.home.hue, t);
     });

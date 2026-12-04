@@ -6,19 +6,27 @@ interface Point {
   readonly y: number;
 }
 
+/** Ce qu'il faut pour dessiner les cellules en route. */
+interface TrailView {
+  /** La cellule du joueur, à l'écran. */
+  readonly home: Point;
+  /** Les cibles, en cases ; `reach` vaut 0 dans la cellule, 1 sur la cible. */
+  readonly trails: readonly (Point & { readonly reach: number })[];
+  /** Met une case à l'écran. */
+  readonly place: (x: number, y: number) => Point;
+  readonly radius: number;
+  /** Le temps, en secondes, qui fait tourner les grains. */
+  readonly t: number;
+}
+
 /**
  * Les cellules en route : un trait part de la cellule du joueur vers sa cible, et trois grains
- * dorés tournent au bout, là où le groupe est arrivé. `reach` vaut 0 dans la cellule, 1 sur la
- * cible.
+ * dorés tournent au bout, là où le groupe est arrivé.
  */
-export function drawTrails(
-  graphics: Graphics,
-  home: Point,
-  trails: readonly (Point & { readonly reach: number })[],
-  radius: number,
-  t: number,
-): void {
-  for (const trail of trails) {
+export function drawTrails(graphics: Graphics, view: TrailView): void {
+  const { home, radius, t } = view;
+  for (const each of view.trails) {
+    const trail = { ...view.place(each.x, each.y), reach: each.reach };
     const tipX = home.x + (trail.x - home.x) * trail.reach;
     const tipY = home.y + (trail.y - home.y) * trail.reach;
     graphics

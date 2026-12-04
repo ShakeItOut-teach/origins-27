@@ -116,8 +116,15 @@ export {
   zoneOpenDay,
 } from "./ocean";
 export type { Deposit, MigrateOffer, OceanOrganism, RichWater } from "./ocean";
-export { cellFree, moveBlocked, moveOffer, nearestFree, waitsForMove } from "./moves";
-export type { MoveContext, MoveOffer } from "./moves";
+export {
+  cellFree,
+  migrateBlocked,
+  moveBlocked,
+  moveOffer,
+  nearestFree,
+  waitsForMove,
+} from "./moves";
+export type { MigrateRefusal, MoveContext, MoveOffer } from "./moves";
 export { gatherOffer, playerDeposit, playerDeposits } from "./gather";
 export type { GatherOffer } from "./gather";
 export {

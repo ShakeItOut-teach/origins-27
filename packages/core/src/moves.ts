@@ -173,18 +173,31 @@ export function moveArrives(ready: PlayerState, at: number): Step {
   return { state: { ...ready, move: null, place: landed }, events: [event] };
 }
 
+/** Les refus de « Remonter ». */
+export type MigrateRefusal = Extract<
+  OrderErrorCode,
+  "surface" | "zoneClosed" | "busy" | "insufficient"
+>;
+
+/**
+ * Pourquoi la cellule ne peut pas remonter maintenant ; `null` si elle le peut. L'écran s'en
+ * sert pour dire le refus avant que le joueur ne touche le bouton.
+ */
+export function migrateBlocked(state: PlayerState): MigrateRefusal | null {
+  const offer = migrateOffer(state, state.now);
+  if (offer === null || offer.zone >= ZONE_COUNT) return "surface";
+  if (!offer.open) return "zoneClosed";
+  // On ne déménage pas en laissant des cellules dehors.
+  if (state.expedition !== null || state.hunt !== null || state.raid !== null) return "busy";
+  if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) return "insufficient";
+  return null;
+}
+
 /** Remonter d'une zone : la cellule s'installe plus près de la surface, pour de bon. */
 export function migrate(state: PlayerState): Outcome {
+  const blocked = migrateBlocked(state);
   const offer = migrateOffer(state, state.now);
-  if (offer === null || offer.zone >= ZONE_COUNT) return { error: "surface" };
-  if (!offer.open) return { error: "zoneClosed" };
-  // On ne déménage pas en laissant des cellules dehors.
-  if (state.expedition !== null || state.hunt !== null || state.raid !== null) {
-    return { error: "busy" };
-  }
-  if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) {
-    return { error: "insufficient" };
-  }
+  if (blocked !== null || offer === null) return { error: blocked ?? "surface" };
   // La case d'arrivée existe : on le vérifie avant de payer.
   cellIn(state.worldSeed, state.slot, offer.zone);
   return {

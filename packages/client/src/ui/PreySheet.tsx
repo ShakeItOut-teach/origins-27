@@ -3,6 +3,7 @@ import type { PlayerState, PreyOffer } from "@o27/core";
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, PreyKind, TextKey, TroopId } from "@o27/data";
 import { useState } from "react";
+import { preyBlocked } from "../game/blocked";
 import { formatAmount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
@@ -50,12 +51,11 @@ export function PreySheet(props: Props) {
   const chance = winChance(party, target.kind, foePower(state, offer.power));
   const sure = partySize(party) > 0 && strikeChance(chance) === 100;
 
-  let blocked: string | null = null;
-  if (props.closed !== undefined && props.closed !== null) blocked = props.closed;
-  else if ((hunt !== null && mine === null) || state.raid !== null) blocked = t("state.oneHunt");
-  else if (restingFor > 0) blocked = `${t("state.resting")} · ${formatDuration(restingFor)}`;
-  else if (partySize(state.troops) === 0) blocked = t("state.noTroops");
-  else if (state.energy < offer.energy) blocked = t("state.noEnergy");
+  const blocked = preyBlocked(
+    state,
+    { closed: props.closed ?? null, mine: mine !== null, restingFor, energy: offer.energy },
+    lang,
+  );
 
   const undecided = mine !== null && !mine.cancelled && mine.outcome === null;
   const face = undecided && state.now >= mine.arrivesAt;

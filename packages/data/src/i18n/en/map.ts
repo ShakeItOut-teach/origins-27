@@ -13,6 +13,7 @@ export const enMap = {
   "state.away": "On its way",
   "state.returning": "Coming back",
   "state.resting": "Growing back",
+  "state.restingFor": "Growing back · {t}",
   "state.noEnergy": "Not enough energy",
   "state.oneAtATime": "One expedition at a time",
   "state.overflow": "Store too full: part of the haul will be lost. Upgrade the Store.",
@@ -40,6 +41,9 @@ export const enMap = {
   "label.left": "Left",
   "label.shared": "Shared deposit: every organism feeds on it. It runs out.",
   "label.migrateTo": "Rise to",
+  "label.migrateToZone": "Rise to {zone}",
+  "label.migrateAbout": "{science} · {text}",
+  "state.zoneOpensDay": "This zone is not open yet. (opens on day {n})",
   "label.migrateText":
     "Closer to the surface: richer deposits, better guarded rivals. There is no way back down.",
   "state.depleted": "Run out",

@@ -63,6 +63,20 @@ export function project(
 }
 
 /**
+ * Une case à l'écran, à condition qu'elle soit dans la vue et loin des bords : là où un bouton
+ * ou une étiquette peut se poser sans déborder. `null` sinon.
+ */
+export function visibleSpot(
+  camera: WorldCamera,
+  column: number,
+  row: number,
+  aspect = 1,
+): { readonly x: number; readonly y: number } | null {
+  const point = project(camera, column, row, aspect);
+  return point.x < 0.04 || point.x > 0.96 || point.y < 0.04 || point.y > 0.96 ? null : point;
+}
+
+/**
  * L'inverse de `project` : la case sous un point de l'écran, donné de 0 à 1 dans chaque sens.
  * Sert à choisir une case de l'océan du bout du doigt.
  */

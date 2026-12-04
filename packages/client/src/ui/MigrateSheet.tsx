@@ -1,28 +1,13 @@
-import { migrateOffer, playerCell, zoneOpenDay } from "@o27/core";
+import { migrateOffer, playerCell } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { RESOURCE_IDS, zoneNameKey } from "@o27/data";
+import { RESOURCE_IDS, zoneNameKey, zoneScienceKey } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
+import { migrateRefusal } from "../game/move";
 import { formatAmount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
 import { SheetFrame } from "./SheetFrame";
 import { StorageHint } from "./StorageHint";
-
-/** Pourquoi on ne peut pas remonter maintenant ; `null` si on le peut. */
-function migrateBlocked(
-  state: PlayerState,
-  offer: NonNullable<ReturnType<typeof migrateOffer>>,
-  t: (key: TextKey) => string,
-): string | null {
-  if (!offer.open) {
-    return `${t("state.zoneNotOpen")} (${t("label.opensDay").replace("{n}", String(zoneOpenDay(offer.zone)))})`;
-  }
-  if (state.expedition !== null || state.hunt !== null || state.raid !== null) {
-    return t("state.migrateBusy");
-  }
-  if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) return t("state.missing");
-  return null;
-}
 
 /** La fiche « Remonter » : la zone suivante, son prix, et ce qui empêche d'y aller. */
 export function MigrateSheet(props: {
@@ -39,13 +24,14 @@ export function MigrateSheet(props: {
   const { state, lang, onClose, onOrder, onOpenStore, onMoved } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const offer = migrateOffer(state, state.now);
-  const blocked = offer === null ? null : migrateBlocked(state, offer, t);
+  // Le refus vient du moteur ; l'écran ne fait que le dire.
+  const blocked = migrateRefusal(state, lang);
   return (
     <SheetFrame
       title={
         offer === null
           ? t(zoneNameKey(state.zone))
-          : `${t("label.migrateTo")} ${t(zoneNameKey(offer.zone))}`
+          : t("label.migrateToZone").replace("{zone}", t(zoneNameKey(offer.zone)))
       }
       testId="migrate-sheet"
       closeLabel={t("action.close")}
@@ -58,7 +44,9 @@ export function MigrateSheet(props: {
       ) : (
         <>
           <p className="sheet-role">
-            {t(`zone.${String(offer.zone)}.science` as TextKey)} · {t("label.migrateText")}
+            {t("label.migrateAbout")
+              .replace("{science}", t(zoneScienceKey(offer.zone)))
+              .replace("{text}", t("label.migrateText"))}
           </p>
           <div className="costs">
             {RESOURCE_IDS.map((id) => (

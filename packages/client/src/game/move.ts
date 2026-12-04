@@ -3,9 +3,10 @@
  * d'arrivée, le motif d'un refus, les eaux riches à dessiner. Aucune règle ici : le prix, la
  * durée et les refus viennent du moteur.
  */
-import { ZONE_COUNT, richWaters, richWeek } from "@o27/core";
-import type { OrderErrorCode, PlayerState, RichWater } from "@o27/core";
+import { ZONE_COUNT, migrateBlocked, richWaters, richWeek, zoneOpenDay } from "@o27/core";
+import type { MigrateRefusal, OrderErrorCode, PlayerState, RichWater } from "@o27/core";
 import type { TextKey } from "@o27/data";
+import { translate } from "./text";
 import type { Lang } from "./text";
 
 /** Ce que le joueur lit quand le moteur refuse un déplacement. */
@@ -46,4 +47,47 @@ export function weekRichWaters(state: PlayerState): readonly RichWater[] {
     waters.push(...richWaters(state.worldSeed, zone, week));
   }
   return waters;
+}
+
+/** Ce que le joueur lit quand le moteur refuse de remonter (la zone fermée a sa phrase). */
+const MIGRATE_REFUSALS: Readonly<Record<Exclude<MigrateRefusal, "zoneClosed">, TextKey>> = {
+  surface: "state.surface",
+  busy: "state.migrateBusy",
+  insufficient: "state.missing",
+};
+
+/** Pourquoi on ne peut pas remonter maintenant, dit au joueur ; `null` si on le peut. */
+export function migrateRefusal(state: PlayerState, lang: Lang): string | null {
+  const code = migrateBlocked(state);
+  if (code === null) return null;
+  if (code === "zoneClosed") {
+    return translate(lang, "state.zoneOpensDay").replace(
+      "{n}",
+      String(zoneOpenDay(state.zone + 1)),
+    );
+  }
+  return translate(lang, MIGRATE_REFUSALS[code]);
+}
+
+/** Près d'un bord, une étiquette penche vers l'intérieur de la carte pour rester lisible. */
+export function leaning(x: number): "west" | "east" | null {
+  if (x > 0.7) return "west";
+  return x < 0.3 ? "east" : null;
+}
+
+/**
+ * Où l'on a touché un cadre, de 0 à 1 dans chaque sens. Au clavier (`detail` vaut 0), ou si le
+ * cadre n'a pas de taille, c'est son centre.
+ */
+export function touchedAt(
+  box: {
+    readonly left: number;
+    readonly top: number;
+    readonly width: number;
+    readonly height: number;
+  },
+  touch: { readonly clientX: number; readonly clientY: number; readonly detail: number },
+): { readonly x: number; readonly y: number } {
+  if (touch.detail === 0 || box.width <= 0 || box.height <= 0) return { x: 0.5, y: 0.5 };
+  return { x: (touch.clientX - box.left) / box.width, y: (touch.clientY - box.top) / box.height };
 }

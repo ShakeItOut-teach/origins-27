@@ -5,6 +5,7 @@ import type { Order, TextKey } from "@o27/data";
 import { useMemo, useState } from "react";
 import { MapCanvas } from "../cell/MapCanvas";
 import type { MapScene } from "../cell/MapCanvas";
+import { placeBlocked } from "../game/blocked";
 import { filamentReach, layoutSpots } from "../game/mapLayout";
 import { formatAmount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -272,10 +273,11 @@ function PlaceSheet({ state, place, lang, onClose, onOrder }: SheetProps & { pla
   const restingFor = (state.placeReadyAt[place.id] ?? 0) - state.now;
   const room = capacity(state, offer.resource) - state.resources[offer.resource];
 
-  let blocked: string | null = null;
-  if (trip !== null && mine === null) blocked = t("state.oneAtATime");
-  else if (restingFor > 0) blocked = `${t("state.resting")} · ${formatDuration(restingFor)}`;
-  else if (state.energy < offer.energy) blocked = t("state.noEnergy");
+  const blocked = placeBlocked(
+    state,
+    { mine: mine !== null, restingFor, energy: offer.energy },
+    lang,
+  );
 
   return (
     <SheetFrame

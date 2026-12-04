@@ -31,6 +31,7 @@ import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { raidBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
 import { romanRank } from "../game/roman";
 import { formatAmount, formatAway, formatDuration, translate } from "../game/text";
@@ -288,13 +289,11 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
         ? t("state.human")
         : null
       : versusText(t, lang, state, target.shield, versusBlock(state, target));
-  let blocked: string | null = null;
-  if (ally) blocked = t("state.ally");
-  else if (humanBlock !== null) blocked = humanBlock;
-  else if ((raid !== null && mine === null) || state.hunt !== null) blocked = t("state.oneSortie");
-  else if (closedFor > 0) blocked = `${t("state.rivalClosed")} ${formatAway(closedFor, lang)}`;
-  else if (partySize(state.troops) === 0) blocked = t("state.noTroops");
-  else if (state.energy < offer.energy) blocked = t("state.noEnergy");
+  const blocked = raidBlocked(
+    state,
+    { ally, humanBlock, mine: mine !== null, closedFor, energy: offer.energy },
+    lang,
+  );
 
   const undecided = mine !== null && !mine.cancelled && mine.outcome === null;
   // Contre un humain, la fenêtre du combat se ferme à l'heure du combat ; puis le serveur joue.

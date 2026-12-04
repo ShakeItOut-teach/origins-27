@@ -1,28 +1,15 @@
 import type { OceanCell, PlayerState, RichWater } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import type { MouseEvent as ReactMouseEvent, RefObject } from "react";
-import { formatArrival } from "../game/move";
+import { formatArrival, leaning, touchedAt } from "../game/move";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { cellAtPoint, project } from "../game/worldView";
+import { cellAtPoint, visibleSpot } from "../game/worldView";
 import type { WorldCamera } from "../game/worldView";
 import "./MoveMarks.css";
 
-/** Un point de la carte, de 0 à 1, à condition qu'il soit dans la vue (loin des bords). */
-function onScreen(
-  camera: WorldCamera,
-  spot: { readonly x: number; readonly y: number },
-  aspect: number,
-): { readonly x: number; readonly y: number } | null {
-  const point = project(camera, spot.x, spot.y, aspect);
-  return point.x < 0.04 || point.x > 0.96 || point.y < 0.04 || point.y > 0.96 ? null : point;
-}
-
-/** Près d'un bord, l'étiquette penche vers l'intérieur de la carte pour rester lisible. */
-function leaning(x: number): string {
-  if (x > 0.7) return " is-west";
-  return x < 0.3 ? " is-east" : "";
-}
+/** La classe de l'étiquette selon le côté vers lequel elle penche. */
+const leanClass = { west: " is-west", east: " is-east", none: "" } as const;
 
 const at = (point: { readonly x: number; readonly y: number }) => ({
   left: `${String(point.x * 100)}%`,
@@ -43,11 +30,8 @@ export function MovePick(props: {
 }) {
   const pick = (event: ReactMouseEvent<HTMLButtonElement>): void => {
     if (props.dragged.current) return;
-    const box = event.currentTarget.getBoundingClientRect();
-    const keyboard = event.detail === 0 || box.width === 0 || box.height === 0;
-    const fx = keyboard ? 0.5 : (event.clientX - box.left) / box.width;
-    const fy = keyboard ? 0.5 : (event.clientY - box.top) / box.height;
-    props.onPick(cellAtPoint(props.camera, fx, fy, props.aspect));
+    const point = touchedAt(event.currentTarget.getBoundingClientRect(), event);
+    props.onPick(cellAtPoint(props.camera, point.x, point.y, props.aspect));
   };
   return (
     <button
@@ -77,13 +61,13 @@ export function MoveMarks(props: {
   const { state, camera, aspect, lang, picked, waters, named } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const move = state.move;
-  const target = move === null ? null : onScreen(camera, move, aspect);
-  const chosen = picked === null ? null : onScreen(camera, picked, aspect);
+  const target = move === null ? null : visibleSpot(camera, move.x, move.y, aspect);
+  const chosen = picked === null ? null : visibleSpot(camera, picked.x, picked.y, aspect);
   return (
     <>
       {named &&
         waters.map((water) => {
-          const point = onScreen(camera, water, aspect);
+          const point = visibleSpot(camera, water.x, water.y, aspect);
           if (point === null) return null;
           return (
             <span
@@ -101,7 +85,7 @@ export function MoveMarks(props: {
       )}
       {move !== null && target !== null && (
         <span className="move-mark is-target" style={at(target)} data-testid="move-target">
-          <span className={`slot-timer${leaning(target.x)}`}>
+          <span className={`slot-timer${leanClass[leaning(target.x) ?? "none"]}`}>
             {t("label.moveArrives").replace("{t}", formatArrival(move.arrivesAt, state.now, lang))}
           </span>
         </span>

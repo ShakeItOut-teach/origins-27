@@ -26,7 +26,9 @@ import {
   UI_ELEMENT_IDS,
   UNLOCKS,
   ZONE_NAME_KEYS,
+  ZONE_SCIENCE_KEYS,
   zoneNameKey,
+  zoneScienceKey,
   CHEST_KIND_KEYS,
   LEAGUE_NAME_KEYS,
   leagueNameKey,
@@ -273,6 +275,15 @@ describe("textes", () => {
     });
     expect(zoneNameKey(-3)).toBe("zone.0.name");
     expect(zoneNameKey(99)).toBe("zone.4.name");
+  });
+
+  it("chaque zone de l'océan et la terre ferme ont leur clé de nom savant", () => {
+    expect(ZONE_SCIENCE_KEYS).toHaveLength(BALANCE.ocean.zones.length + 1);
+    BALANCE.ocean.zones.forEach((_, zone) => {
+      expect(zoneScienceKey(zone)).toBe(`zone.${String(zone)}.science`);
+    });
+    expect(zoneScienceKey(-3)).toBe("zone.0.science");
+    expect(zoneScienceKey(99)).toBe("zone.4.science");
   });
 
   it("chaque ligue a sa clé de nom, et chaque sorte de coffre la sienne", () => {
