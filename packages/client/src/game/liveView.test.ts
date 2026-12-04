@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { takeCrashes } from "./crash";
-import { runSurface } from "./liveView";
+import { runSurface, surfaceShown } from "./liveView";
 import type { LiveState, Surface } from "./liveView";
 
 /**
@@ -109,5 +109,39 @@ describe("une planche vivante", () => {
     await Promise.resolve();
     expect(states).toEqual([]);
     expect(takeCrashes()).toEqual(["pixi_init"]);
+  });
+});
+
+describe("une lame cachée ne dessine rien (F-16)", () => {
+  const PARENT = {};
+  const sees = (visible: boolean) => () => visible;
+
+  it("placée et visible : elle dessine", () => {
+    expect(surfaceShown({ offsetParent: PARENT, checkVisibility: sees(true) })).toBe(true);
+  });
+
+  it("retirée (display: none) : elle ne dessine pas", () => {
+    expect(surfaceShown({ offsetParent: null, checkVisibility: sees(false) })).toBe(false);
+  });
+
+  it("invisible mais placée (visibility: hidden, la cellule d'un autre onglet) : elle ne dessine pas", () => {
+    expect(surfaceShown({ offsetParent: PARENT, checkVisibility: sees(false) })).toBe(false);
+  });
+
+  it("demande aussi l'invisibilité, pas seulement le retrait", () => {
+    const asked: unknown[] = [];
+    surfaceShown({
+      offsetParent: PARENT,
+      checkVisibility: (options) => {
+        asked.push(options);
+        return true;
+      },
+    });
+    expect(asked).toEqual([{ visibilityProperty: true }]);
+  });
+
+  it("navigateur sans checkVisibility : seul le retrait compte", () => {
+    expect(surfaceShown({ offsetParent: PARENT })).toBe(true);
+    expect(surfaceShown({ offsetParent: null })).toBe(false);
   });
 });

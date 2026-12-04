@@ -1,5 +1,5 @@
 import { Application, Graphics } from "pixi.js";
-import { runSurface } from "../game/liveView";
+import { runSurface, surfaceShown } from "../game/liveView";
 import type { LiveState } from "../game/liveView";
 
 /**
@@ -26,9 +26,9 @@ export function mountPixi(
     element.appendChild(app.canvas);
     app.stage.addChild(graphics);
     app.ticker.add(() => {
-      // Cachée, une lame ne dessine rien : PixiJS ne doit pas rejouer un ancien dessin.
-      // Créée cachée, elle n'a pas encore de taille.
-      graphics.visible = element.offsetParent !== null;
+      // Cachée, retirée ou seulement invisible, une lame ne dessine rien : PixiJS ne doit pas
+      // rejouer un ancien dessin. Créée cachée, elle n'a pas encore de taille.
+      graphics.visible = surfaceShown(element);
       if (!graphics.visible) return;
       if (app.screen.width !== element.clientWidth || app.screen.height !== element.clientHeight) {
         app.resize();
