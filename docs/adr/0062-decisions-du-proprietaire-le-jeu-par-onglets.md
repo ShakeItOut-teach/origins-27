@@ -39,6 +39,22 @@ les onglets », sources dans `capture\onglets\` hors du dépôt). Question posé
 approve these 7 tabs (bar at the bottom on phone, research drawn as a tree)? ». Sa réponse :
 « Yes, build it ».
 
+Une fois les onglets construits, avant toute mise en ligne, il a demandé, mot pour mot :
+
+> « j'aimerai que tu me propose des visuels avant de lancer ça dans main »
+
+On lui a montré des captures, avant et après, prises le 04/12/2026 (`capture\onglets\`, hors du
+dépôt) : la cellule au téléphone avant les onglets (`avant\telephone-cellule-page-entiere`),
+puis, avec les onglets, la cellule, les quêtes et l'alliance au téléphone
+(`apres\telephone-1-cellule`, `telephone-4-quetes`, `telephone-7-alliance`) et la cellule sur
+ordinateur (`apres\ordinateur-1-cellule`). Sa réponse :
+
+> « c'est bien mieux on envoie »
+
+Sur la première capture, les bâtiments autour de la cellule étaient pâles : revenir à l'onglet
+Cellule rejouait leur apparition. C'est corrigé avant la mise en ligne ; la cellule et ses
+niveaux restent toujours lisibles.
+
 Cet ADR garde ses mots tels qu'il les a écrits. Ce qui n'est pas entre guillemets n'est pas de
 lui.
 
