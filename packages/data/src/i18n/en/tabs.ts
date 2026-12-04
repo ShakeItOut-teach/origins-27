@@ -47,6 +47,8 @@ export const enTabs = {
   "gesture.stockOpen": "Stock opened",
   "gesture.stockNewSeen": "New item seen in the stock",
   "gesture.tooOldSeen": "Site too old: reload offered",
+  "gesture.foeAtSeen": "Other side's position seen in a report",
+  "gesture.foeAtMap": "“See on the map” from a report",
   "stock.empty":
     "Your stock is empty. Chests won from quests, the contest and the ranking land here.",
 } as const satisfies Record<keyof typeof frTabs, string>;

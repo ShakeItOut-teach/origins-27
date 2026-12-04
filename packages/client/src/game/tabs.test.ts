@@ -193,6 +193,14 @@ describe("passer d'un onglet à l'autre", () => {
     expect(move.memory).toEqual({ map: "chart" });
   });
 
+  it("« Voir sur la carte » mène des rapports à la carte, même si l'on y lisait autre chose", () => {
+    const reports = { tab: "rivals", rubric: "reports" } as const;
+    const move = moveTo(reports, { map: "events" }, { tab: "map", rubric: "chart" }, top);
+    expect(move.place).toEqual({ tab: "map", rubric: "chart" });
+    expect(move.gestures).toEqual(["tabMap", "rubChart"]);
+    expect(readsReports(move.place)).toBe(false);
+  });
+
   it("les rapports ne sont lus que dans leur rubrique", () => {
     expect(readsReports({ tab: "rivals", rubric: "reports" })).toBe(true);
     expect(readsReports({ tab: "rivals", rubric: "defense" })).toBe(false);

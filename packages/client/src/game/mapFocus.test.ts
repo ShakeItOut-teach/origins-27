@@ -7,8 +7,8 @@ import {
   focusCamera,
   focusedSpot,
   hasFreshFocus,
-  journalOnFocus,
   leaveFar,
+  mapTabOnFocus,
   onMapFocusRequest,
   requestMapFocus,
   takeFreshFocus,
@@ -17,8 +17,7 @@ import {
 } from "./mapFocus";
 
 /**
- * « Voir sur la carte » depuis un rapport de combat (ADR 0063) : le journal se ferme, l'écran
- * passe à la carte, l'océan s'ouvre, se centre une seule fois sur la case et la marque ; revenir
+ * « Voir sur la carte » depuis un rapport de combat (ADR 0063) : l'onglet Carte s'ouvre, l'océan s'ouvre, se centre une seule fois sur la case et la marque ; revenir
  * à la vue proche efface la marque.
  */
 const SPOT = { x: 12, y: -40 };
@@ -29,19 +28,16 @@ afterEach(() => {
 });
 
 describe("le relais « Voir sur la carte »", () => {
-  it("une demande ferme le journal et fait passer l'écran à la carte", () => {
+  it("une demande ouvre l'onglet Carte, une fois par demande", () => {
     const calls: string[] = [];
     const stop = onMapFocusRequest(
-      journalOnFocus(
-        (open) => calls.push(`journal ${String(open)}`),
-        (view) => calls.push(`écran ${view}`),
-      ),
+      mapTabOnFocus((tab, rubric) => calls.push(`onglet ${tab}, rubrique ${rubric}`)),
     );
     requestMapFocus(SPOT);
-    expect(calls).toEqual(["journal false", "écran map"]);
+    expect(calls).toEqual(["onglet map, rubrique chart"]);
     stop();
     requestMapFocus(SPOT);
-    expect(calls).toHaveLength(2);
+    expect(calls).toHaveLength(1);
   });
 
   it("une demande ouvre l'océan", () => {

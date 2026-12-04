@@ -99,6 +99,7 @@ import { TroopPanel } from "./ui/TroopPanel";
 import { GuideCard, GuideSheet } from "./ui/GuidePanel";
 import { pendingGuide, readGuideSeen, saveGuideSeen } from "./game/guide";
 import { useNewReports } from "./game/reports-seen";
+import { useMapTabOnFocus } from "./game/mapFocus";
 import type { GuideTarget } from "@o27/data";
 
 interface Props {
@@ -396,6 +397,8 @@ export function App({
     // On repart du haut : la cellule (ou la page) est de nouveau sous les yeux.
     window.scrollTo(0, 0);
   }
+  // « Voir sur la carte » dans un rapport de combat ouvre l'onglet Carte (ADR 0063).
+  useMapTabOnFocus(go);
   // Les fils d'alliance : lus quand on regarde l'alliance, ou les rivaux depuis l'océan.
   const { feeds, refresh: refreshFeeds } = useFeeds(
     community,

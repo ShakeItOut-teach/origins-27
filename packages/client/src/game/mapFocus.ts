@@ -1,6 +1,6 @@
 /**
- * « Voir sur la carte » depuis un rapport de combat (ADR 0063) : le rapport demande une case,
- * le journal se ferme, l'écran passe à la carte, l'océan s'ouvre centré dessus et la marque.
+ * « Voir sur la carte » depuis un rapport de combat (ADR 0063) : le rapport demande une case et
+ * se ferme, l'onglet Carte s'ouvre (ADR 0062), l'océan s'ouvre centré dessus et la marque.
  * Un petit relais entre écrans qui ne se connaissent pas, pour ne pas faire grossir `App`.
  * La logique est en fonctions simples, testées ; les hooks ne font que les brancher.
  */
@@ -73,14 +73,10 @@ export function focusCamera(start: WorldCamera): WorldCamera {
   return focus?.fresh === true ? centerCamera(start, focus.spot) : start;
 }
 
-/** Ce qu'une demande fait au journal : il se ferme, et l'écran passe à la carte. */
-export function journalOnFocus(
-  setOpen: (open: boolean) => void,
-  openView: (view: "map") => void,
-): Listener {
+/** Ce qu'une demande fait aux onglets : l'onglet Carte s'ouvre, sur sa carte (ADR 0062). */
+export function mapTabOnFocus(go: (tab: "map", rubric: "chart") => void): Listener {
   return () => {
-    setOpen(false);
-    openView("map");
+    go("map", "chart");
   };
 }
 
@@ -104,13 +100,9 @@ export function useMapFocusSpot(): Spot | null {
   return useSyncExternalStore((listener) => listen(changes, listener), focusedSpot, focusedSpot);
 }
 
-/** Le journal : il se ferme quand une case est demandée, et l'écran passe à la carte. */
-export function useJournalOpen(
-  openView: (view: "map") => void,
-): [boolean, Dispatch<SetStateAction<boolean>>] {
-  const [open, setOpen] = useState(false);
-  useEffect(() => onMapFocusRequest(journalOnFocus(setOpen, openView)), [openView]);
-  return [open, setOpen];
+/** Une case demandée ouvre l'onglet Carte, d'où que vienne la demande. */
+export function useMapTabOnFocus(go: (tab: "map", rubric: "chart") => void): void {
+  useEffect(() => onMapFocusRequest(mapTabOnFocus(go)), [go]);
 }
 
 /**
