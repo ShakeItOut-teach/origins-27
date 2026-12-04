@@ -14,6 +14,7 @@ import { SERVER } from "./game/config";
 import { countGesturesOn } from "./game/gestures";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
 import { SAVE_KEY, createStore } from "./game/store";
+import { stopWhenTooOld } from "./game/tooOld";
 import { initialLang, saveLang } from "./game/text";
 import type { Lang } from "./game/text";
 import { deviceKind, installMode, rememberSource, sourceOf } from "./game/visit";
@@ -21,6 +22,7 @@ import type { Installer } from "./game/visit";
 import { CrashScreen } from "./ui/CrashScreen";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
 import { LinkArrivalSheet } from "./ui/OnDemandViews";
+import { OutdatedGate } from "./ui/OutdatedGate";
 import { SessionLostSheet } from "./ui/SessionLostSheet";
 import { SeasonGate } from "./ui/SeasonGate";
 import { SpeedBadge } from "./ui/SpeedBadge";
@@ -149,13 +151,16 @@ void api?.link.then((arrival) => {
   }
 });
 
+// Un serveur plus récent que ce site : plus rien ne part, l'écran propose de recharger (R-06).
+const guarded = api === null ? null : stopWhenTooOld(api);
+
 const clock = trial ? trialClock(window.localStorage, () => Date.now(), speed) : () => Date.now();
 const store = createStore({
   clock,
   ...(trial ? { saveKey: TRIAL_SAVE_KEY } : {}),
   storage: window.localStorage,
   newSeed: () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1,
-  ...(api === null ? {} : { remote: api }),
+  ...(guarded === null ? {} : { remote: guarded.remote }),
 });
 
 function Root() {
@@ -168,47 +173,50 @@ function Root() {
   // Une erreur de rendu ne laisse jamais une page blanche : la barrière propose de recharger.
   return (
     <ErrorBoundary fallback={<CrashScreen lang={lang} />}>
-      {speed !== 1 && <SpeedBadge speed={speed} lang={lang} />}
-      {api !== null && linkReturn && (
-        <LinkArrivalSheet
-          link={api.link}
-          lang={lang}
-          onRetry={() => {
-            window.location.reload();
-          }}
-        />
-      )}
-      {api !== null && (
-        <SessionLostSheet
-          session={api.session}
-          account={api.account}
-          lang={lang}
-          onStartOver={() => {
-            // Le choix du joueur : une nouvelle partie, l'ancienne n'est plus montrée ici.
-            api.session.startOver();
+      {/* Un site devenu trop ancien pour le serveur : le jeu laisse sa place à « Recharger ». */}
+      <OutdatedGate outdated={guarded?.outdated ?? null} lang={lang}>
+        {speed !== 1 && <SpeedBadge speed={speed} lang={lang} />}
+        {api !== null && linkReturn && (
+          <LinkArrivalSheet
+            link={api.link}
+            lang={lang}
+            onRetry={() => {
+              window.location.reload();
+            }}
+          />
+        )}
+        {api !== null && (
+          <SessionLostSheet
+            session={api.session}
+            account={api.account}
+            lang={lang}
+            onStartOver={() => {
+              // Le choix du joueur : une nouvelle partie, l'ancienne n'est plus montrée ici.
+              api.session.startOver();
+              window.localStorage.removeItem(SAVE_KEY);
+              window.location.reload();
+            }}
+          />
+        )}
+        <SeasonGate
+          store={store}
+          clock={clock}
+          account={api?.account ?? null}
+          community={api?.community ?? null}
+          installer={installer}
+          onAccountDeleted={() => {
+            // Le compte n'existe plus : l'appareil oublie la partie et repart de zéro.
             window.localStorage.removeItem(SAVE_KEY);
             window.location.reload();
           }}
+          lang={lang}
+          onSwitchLang={() => {
+            const next = lang === "fr" ? "en" : "fr";
+            saveLang(window.localStorage, next);
+            setLang(next);
+          }}
         />
-      )}
-      <SeasonGate
-        store={store}
-        clock={clock}
-        account={api?.account ?? null}
-        community={api?.community ?? null}
-        installer={installer}
-        onAccountDeleted={() => {
-          // Le compte n'existe plus : l'appareil oublie la partie et repart de zéro.
-          window.localStorage.removeItem(SAVE_KEY);
-          window.location.reload();
-        }}
-        lang={lang}
-        onSwitchLang={() => {
-          const next = lang === "fr" ? "en" : "fr";
-          saveLang(window.localStorage, next);
-          setLang(next);
-        }}
-      />
+      </OutdatedGate>
     </ErrorBoundary>
   );
 }

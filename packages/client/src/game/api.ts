@@ -28,6 +28,7 @@ import type {
   StorageWatch,
 } from "./session";
 import type { Remote } from "./store";
+import { refuseNewerState } from "./tooOld";
 
 export { bringsCode, isLinkReturn } from "./linkAddress";
 export type { Account, LinkResult } from "./accountLinks";
@@ -168,6 +169,8 @@ export function createApi(deps: ApiDeps): Api {
 
   const readState = (payload: unknown): PlayerState => {
     if (!isRecord(payload)) throw new Error("réponse illisible");
+    // Une partie d'un serveur plus récent que ce site : inutile de réessayer (R-06).
+    refuseNewerState(payload.state);
     const state = deserializeState(JSON.stringify(payload.state));
     // Les autres humains de la saison : le serveur les envoie avec l'état, hors sauvegarde.
     const crowd = isRecord(payload.state) ? payload.state.crowd : undefined;
