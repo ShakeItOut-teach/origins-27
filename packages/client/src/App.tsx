@@ -98,6 +98,7 @@ import { SeasonDay } from "./ui/SeasonDay";
 import { TroopPanel } from "./ui/TroopPanel";
 import { GuideCard, GuideSheet } from "./ui/GuidePanel";
 import { pendingGuide, readGuideSeen, saveGuideSeen } from "./game/guide";
+import { readReportsSeen, saveReportsSeen } from "./game/reports-seen";
 import type { GuideTarget } from "@o27/data";
 
 interface Props {
@@ -118,8 +119,6 @@ type Opening =
   | { readonly kind: "quest"; readonly index: number }
   | { readonly kind: "gift" };
 
-/** Où l'appareil retient l'heure du dernier rapport lu. */
-const REPORTS_SEEN_KEY = "o27.rapports.vus";
 /** Où l'appareil retient que la fenêtre « Aller plus loin » a déjà été montrée. */
 const ADVANCED_SEEN_KEY = "o27.plus-loin.vu";
 /** Durée du rougeoiement après un coup reçu. */
@@ -189,9 +188,7 @@ export function App({
     setOpeningCount((count) => count + 1);
   };
   /** Instant du dernier rapport que le joueur a vu : les suivants sont « nouveaux ». */
-  const [reportsSeen, setReportsSeen] = useState(
-    () => Number(window.localStorage.getItem(REPORTS_SEEN_KEY)) || 0,
-  );
+  const [reportsSeen, setReportsSeen] = useState(() => readReportsSeen(window.localStorage));
   /** Instant de la dernière attaque subie : l'écran rougit quelques secondes. */
   const [hitAt, setHitAt] = useState(0);
   /** La bannière qui vient d'accueillir le joueur, et s'il a été recruté d'office. */
@@ -379,7 +376,7 @@ export function App({
   const chestsReady = (quests?.items ?? []).filter(
     (quest) => !quest.claimed && quest.progress >= quest.target,
   ).length;
-  // Une mutation à portée de main : l'onglet Recherche le signale d'un point.
+  // Une mutation à portée de main : la rubrique Gènes de l'onglet Évoluer le signale.
   const mutationReady =
     show("hunt") &&
     state.mutationOffer === null &&
@@ -521,7 +518,7 @@ export function App({
   useEffect(() => {
     if (!readingReports || newReports === 0) return;
     setReportsSeen(state.now);
-    window.localStorage.setItem(REPORTS_SEEN_KEY, String(state.now));
+    saveReportsSeen(window.localStorage, state.now);
   }, [readingReports, newReports, state.now]);
   /** Le stock : monté partout, pour la pastille et les vols ; sa page s'ouvre dans l'onglet Quêtes. */
   const stock = (open: boolean) => (
@@ -1524,7 +1521,7 @@ interface SheetProps {
   readonly onOpen: (id: OrganelleId) => void;
   /** Ouvre la fenêtre « Aller plus loin ». */
   readonly onGoFurther: () => void;
-  /** Ouvre l'onglet Recherche à la bonne rubrique. */
+  /** Ouvre l'onglet Évoluer à la bonne rubrique. */
   readonly onResearch: (part: ResearchPart) => void;
   readonly onAct: (
     order: { type: "build"; organelle: OrganelleId } | { type: "upgrade"; organelle: OrganelleId },

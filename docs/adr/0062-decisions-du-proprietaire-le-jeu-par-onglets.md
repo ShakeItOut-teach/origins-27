@@ -87,6 +87,13 @@ lui.
 - Dans l'arbre, l'arbre vient d'abord ; les phrases d'explication passent dessous, pour que
   l'arbre se voie sans défiler.
 
+## Livraison en deux temps
+
+- La première livraison (plan, R-144) apporte les décisions 1 à 4, 6 et 7 : les onglets, leurs
+  rubriques, les pastilles et la mesure. La rubrique Évoluer y garde ses listes d'aujourd'hui.
+- L'arbre de la recherche (décision 5, et les deux dernières lectures ci-dessus) vient dans une
+  seconde livraison (plan, R-145).
+
 ## Conséquences
 
 - Les onze boutons empilés sous la cellule disparaissent : leurs fiches deviennent des pages

@@ -203,6 +203,10 @@ table côté moteur, serveur et écran (`B-23`, `F-03`).
 
 ## 4. Le stock
 
+> **Changé le 04/12/2026 (ADR 0062, le jeu par onglets).** Il n'y a plus de bouton _Stock_ sous
+> la cellule : le stock est la rubrique _Stock_ de l'onglet _Quêtes_. Ce n'est plus une fiche qui
+> s'ouvre mais la page de cette rubrique, avec les mêmes trois rangées, dans le même ordre.
+
 **Proposition, pas de lui** :
 
 - Un bouton _Stock_ prend la place du bouton « Coffres à ouvrir » d'aujourd'hui. Il ouvre une fiche
@@ -226,6 +230,12 @@ table côté moteur, serveur et écran (`B-23`, `F-03`).
 - Les objets qui viendront plus tard prendront une rangée de plus, sans changer la fiche.
 
 ## 5. Le point rouge et l'effet
+
+> **Changé le 04/12/2026 (ADR 0062).** Le point du bouton _Stock_ est remplacé par une pastille
+> carrée de garance qui porte le nombre d'objets nouveaux, sur la rubrique _Stock_ et sur
+> l'onglet _Quêtes_ ; un lecteur d'écran entend « Stock, 2 en attente » (les libellés propres au
+> stock ont disparu). Le point sur chaque objet nouveau, dans la page, ne change pas. Les signes
+> volent jusqu'à l'onglet _Quêtes_, qui sursaute une fois.
 
 **Proposition, pas de lui** :
 

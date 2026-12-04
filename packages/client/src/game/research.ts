@@ -1,5 +1,5 @@
 /**
- * L'onglet Recherche : tout ce qui fait évoluer l'organisme, rangé au même endroit.
+ * L'onglet Évoluer (ADR 0062) : tout ce qui fait évoluer l'organisme, rangé au même endroit.
  * Chaque rubrique suit la table de déblocage : elle n'existe qu'à partir de son palier.
  */
 import { isVisible } from "./unlock";

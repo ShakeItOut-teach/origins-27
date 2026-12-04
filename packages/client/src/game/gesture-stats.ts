@@ -10,8 +10,20 @@ import { gestureName } from "./tabs";
 export interface GestureTotal {
   readonly gesture: string;
   readonly count: number;
-  /** Le nom à montrer : celui de l'onglet ou de la rubrique ; `null` pour un autre geste. */
-  readonly label: TextKey | null;
+  /** Le nom à montrer, en français ou en anglais. */
+  readonly label: TextKey;
+}
+
+/** Le nom des gestes comptés qui ne sont ni un onglet ni une rubrique. */
+const OTHER_NAMES = new Map<string, TextKey>([
+  ["goTo", "gesture.goTo"],
+  ["stockOpen", "gesture.stockOpen"],
+  ["stockNewSeen", "gesture.stockNewSeen"],
+]);
+
+/** Le nom d'un geste compté ; `null` pour un nom que le jeu ne connaît pas. */
+export function gestureLabel(gesture: string): TextKey | null {
+  return gestureName(gesture) ?? OTHER_NAMES.get(gesture) ?? null;
 }
 
 export interface GestureStats {
@@ -29,15 +41,18 @@ export function readGestures(value: unknown): GestureStats | null {
     if (gesture === "") continue;
     counts.set(gesture, (counts.get(gesture) ?? 0) + num(row.nombre));
   }
+  // Un nom inconnu (venu d'une version plus récente, ou abîmé) n'est pas montré.
   const all = [...counts]
-    .map(([gesture, count]) => ({ gesture, count, label: gestureName(gesture) }))
+    .flatMap(([gesture, count]) => {
+      const label = gestureLabel(gesture);
+      return label === null ? [] : [{ gesture, count, label }];
+    })
     .sort((a, b) => b.count - a.count || a.gesture.localeCompare(b.gesture));
-  const kind = (prefix: string) =>
-    all.filter((total) => total.label !== null && total.gesture.startsWith(prefix));
+  const place = (total: GestureTotal) => gestureName(total.gesture) !== null;
   return {
-    tabs: kind("tab"),
-    rubrics: kind("rub"),
-    others: all.filter((total) => total.label === null),
+    tabs: all.filter((total) => place(total) && total.gesture.startsWith("tab")),
+    rubrics: all.filter((total) => place(total) && total.gesture.startsWith("rub")),
+    others: all.filter((total) => !place(total)),
   };
 }
 

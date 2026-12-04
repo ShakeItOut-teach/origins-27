@@ -43,10 +43,7 @@ export function ResearchView({
   return (
     <section className="research" data-testid="research-view">
       <div className="research-body" data-testid={`research-${part}`}>
-        <PageHead
-          plate={t("page.plate").replace("{n}", "III")}
-          title={t(`research.title.${part}`)}
-        />
+        <PageHead title={t(`research.title.${part}`)} />
         {part === "cell" && (
           <>
             <button

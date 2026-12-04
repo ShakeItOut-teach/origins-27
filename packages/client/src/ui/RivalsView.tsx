@@ -62,7 +62,7 @@ export function RivalsView({ state, lang, onOrder }: Props) {
 
   return (
     <section className="rivals" data-testid="rivals">
-      <PageHead plate={t("page.plate").replace("{n}", "V")} title={t("view.rivals")} />
+      <PageHead title={t("view.rivals")} />
       <p className="page-note">{t("rivals.list")}</p>
       <ul className="rival-list">
         {rivals.map((rival, index) => {

@@ -20,9 +20,9 @@ export function GestureStatsList({
         <ul className="stat-list">
           {list.map((total) => (
             <li key={total.gesture}>
-              <span>{total.label === null ? total.gesture : t(total.label)}</span>
+              <span>{t(total.label)}</span>
               <strong>{total.count}</strong>
-              <small>{`${String(gestureShare(total, list))} %`}</small>
+              <small>{t("stats.share").replace("{n}", String(gestureShare(total, list)))}</small>
             </li>
           ))}
         </ul>

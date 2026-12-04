@@ -1230,6 +1230,42 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   (ADR 0055, section 4). Le reste n'attend rien.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
+### R-144 — Le jeu par onglets
+
+- **Règles :** C-15, C-17, F-01, F-02, F-03, F-08, F-09, F-11, F-14 ; décisions du propriétaire
+  (ADR 0062)
+- **Gravité :** majeur
+- **Rôle :** `interface-senior`
+- **Fichiers :** `packages/client/src/game/tabs.ts`, `ui/TabBar.tsx`, `ui/RubricBar.tsx`,
+  `ui/TabPages.tsx`, `ui/WaitBadge.tsx`, `App.tsx` ; textes `packages/data/src/i18n/*/tabs.ts`
+- **Constat :** le propriétaire : « Il faut fonctyionner par onglets. Sur le jeu, on doit
+  beacoup trop défiler. » (ADR 0062). Onze boutons s'empilaient sous la cellule ; la page de la
+  cellule faisait près de deux écrans au téléphone.
+- **Terminé quand :** sept onglets rangés en rubriques, barre fixe en bas au téléphone,
+  colonne à gauche sur ordinateur ; la cellule tient dans un écran ; chaque onglet et chaque
+  rubrique ouverts sont comptés et montrés sur l'écran des statistiques ; captures téléphone
+  et ordinateur.
+- **Fait :** livré le 04/12/2026 sans l'arbre de la recherche (R-145) : la rubrique Évoluer
+  garde ses listes d'aujourd'hui.
+
+### R-145 — L'arbre de la recherche
+
+- **Règles :** C-01, C-12, F-01, F-02, F-07 ; décisions du propriétaire (ADR 0062, décision 5
+  et lectures)
+- **Gravité :** moyen
+- **Rôle :** `interface-senior`
+- **Fichiers :** `packages/client/src/game/researchTree.ts`, `ui/ResearchTree.tsx`,
+  `ui/TreeDetail.css`, les détails d'évolution, de pouvoir militaire et de gène ; dans le
+  moteur, `evolutionBonus`, `drillBonus`, `familyTroop`. Le travail est prêt sur la branche
+  `onglets-arbre`, à reposer sur `main` après R-144.
+- **Constat :** le propriétaire : « Quand on est dans des onglets, les recherches sont
+  graphiquement bien organisées en graphiques, comme un arbre qui aurait plusieurs branches,
+  facilement compréhensibles » (ADR 0062).
+- **Terminé quand :** les rubriques Cellule, Troupes et Gènes de l'onglet Évoluer sont
+  dessinées en arbre (le tronc en bas, une branche par famille, un médaillon par évolution
+  avec son niveau) ; l'arbre vient avant les phrases d'explication ; les bonus montrés
+  viennent du moteur ; captures téléphone et ordinateur.
+
 ## Lot 4 — Interface : pannes, accessibilité, justesse
 
 ### R-35 — Une réponse sans résumé d'absence ne bloque plus un nouvel appareil

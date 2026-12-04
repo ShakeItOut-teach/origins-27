@@ -131,7 +131,7 @@ function Defense(props: Props) {
   const t = (key: TextKey): string => translate(props.lang, key);
   return (
     <section className="rivals" data-testid="rivals-defense">
-      <PageHead plate={t("page.plate").replace("{n}", "V")} title={t("rub.defense")} />
+      <PageHead title={t("rub.defense")} />
       <DefensePanel
         state={props.state}
         lang={props.lang}

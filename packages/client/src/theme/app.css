@@ -3285,7 +3285,7 @@ body.trial {
   background: var(--gamboge);
 }
 
-/* L'onglet Recherche : tout ce qui fait évoluer l'organisme, une rubrique à la fois. */
+/* L'onglet Évoluer : tout ce qui fait évoluer l'organisme, une rubrique à la fois. */
 .research {
   display: grid;
   gap: var(--space-3);

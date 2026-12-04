@@ -40,6 +40,10 @@ export const frTabs = {
   "stats.gestures.tabs": "Onglets ouverts (30 jours)",
   "stats.gestures.rubrics": "Rubriques ouvertes (30 jours)",
   "stats.gestures.others": "Autres gestes (30 jours)",
+  "stats.share": "{n} %",
+  "gesture.goTo": "« Aller à » sur la carte",
+  "gesture.stockOpen": "Stock ouvert",
+  "gesture.stockNewSeen": "Objet nouveau vu au stock",
   "stock.empty":
     "Votre stock est vide. Les coffres gagnés aux quêtes, au concours et au classement y arrivent.",
 } as const;

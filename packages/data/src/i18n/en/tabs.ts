@@ -42,6 +42,10 @@ export const enTabs = {
   "stats.gestures.tabs": "Tabs opened (30 days)",
   "stats.gestures.rubrics": "Sections opened (30 days)",
   "stats.gestures.others": "Other gestures (30 days)",
+  "stats.share": "{n}%",
+  "gesture.goTo": "“Go to” on the map",
+  "gesture.stockOpen": "Stock opened",
+  "gesture.stockNewSeen": "New item seen in the stock",
   "stock.empty":
     "Your stock is empty. Chests won from quests, the contest and the ranking land here.",
 } as const satisfies Record<keyof typeof frTabs, string>;
