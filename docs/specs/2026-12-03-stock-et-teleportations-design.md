@@ -647,8 +647,25 @@ La tâche 3 se fait en deux PR. **La première, le moteur et le serveur, est fai
   propriétaire : la réserve ne contient pas le prix d'une traversée entière (elle se fait en
   plusieurs trajets), et des gisements à +50 % ne remboursent pas une grande traversée.
 
-**La seconde, l'écran** (« Se déplacer ici » sur la carte, le chemin en pointillé, l'heure
-d'arrivée, les eaux riches dessinées, les textes des refus), reste à faire.
+**La seconde, l'écran, est faite le 04/12/2026** (branche `r-141-deplacements-ecran`) :
+
+- **Proposition, pas de lui** : l'eau elle-même se touche. Toucher une case vide de la carte de
+  l'océan (de près, comme pour un organisme) ouvre la fiche _Se déplacer ici_ (`MoveSheet.tsx`) :
+  la case (_86 O · 85 S_), le prix, la distance et la durée, l'heure d'arrivée, et la mention des
+  eaux riches si la case en fait partie. C'est un vrai bouton sous les organismes
+  (`MovePick`, `MoveMarks.tsx`) ; au clavier, il choisit la case au centre de la vue ;
+- un refus dit le chemin, avec le texte prévu par le moteur (`moveBlocked`, `game/move.ts`) :
+  une autre zone renvoie à « Remonter », une case prise à une case un peu plus loin, des
+  cellules dehors à les rappeler. Une attaque d'un autre joueur, seul le serveur la connaît :
+  la fiche dit la règle, et le serveur refuse ;
+- pendant le trajet, un pointillé va de la cellule à la case visée, qui porte l'heure d'arrivée
+  (`oceanMove.ts`) ; les eaux riches sont un lavis de bleu de Prusse cerné d'un pointillé, avec
+  leur nom de près ; la carte montre les autres humains à leur case propre (`seenOrganisms`) ;
+- avant, un remaniement seul (`C-13`) : la fiche « Remonter » sort de `WorldView.tsx`
+  (`MigrateSheet.tsx`), le dessin des trajets d'`OceanCanvas.tsx` (`oceanTrails.ts`) ;
+- captures : `capture/r-141-deplacements-ecran/` (hors dépôt). Reste, pour la mesure de la
+  partie 14 : la distance, le prix payé et la part des trajets qui finissent dans des eaux
+  riches ne sont pas encore comptés (seul le nombre d'ordres l'est, par le serveur).
 
 Le groupement de l'alliance (6.4) reste à attribuer : il n'est dans aucune de ces tâches.
 

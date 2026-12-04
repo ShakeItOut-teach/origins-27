@@ -1,0 +1,54 @@
+/* L'eau qui se touche : sous les organismes et les gisements, toute la carte. */
+.move-pick {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.move-pick:focus-visible {
+  outline: 2px solid var(--plate-prussian);
+  outline-offset: -4px;
+}
+
+/* La case choisie, et le bout du trajet : un cercle au trait, comme un point de relèvement. */
+.move-mark {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--plate-prussian);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.move-mark.is-target {
+  border-style: solid;
+}
+
+/* Le nom des eaux riches, écrit sur l'eau comme une profondeur. */
+.isobath.move-water {
+  background: color-mix(in srgb, var(--prussian) 70%, transparent);
+}
+
+/* L'heure d'arrivée, centrée sous le bout du trajet. */
+.move-mark .slot-timer {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.move-mark .slot-timer.is-west {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.move-mark .slot-timer.is-east {
+  left: 0;
+  transform: none;
+}

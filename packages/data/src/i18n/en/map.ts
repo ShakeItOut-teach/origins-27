@@ -116,4 +116,18 @@ export const enMap = {
   "label.goTo": "Coordinates, for example 12 E 40 N",
   "state.badCoords": "Write two numbers, for example 12 E 40 N.",
   "state.coordsOutside": "That is outside the ocean: each number goes up to {n}.",
+  "action.moveHere": "Move here",
+  "label.movePick": "Pick a spot in the ocean",
+  "label.moveText":
+    "A slow trip, paid when you leave: it cannot be cancelled. Your cell stays where it is until it arrives.",
+  "label.moveTrip": "{n} cells · {d}",
+  "label.moveArrives": "Arrives at {t}",
+  "label.richWaters": "Rich waters",
+  "label.richWatersText":
+    "Rich waters: deposits born here hold half as much again. They move every week.",
+  "state.moveUnderAttack": "Not while an attack is heading for you: wait for the fight.",
+  "state.moveCellTaken":
+    "This spot is taken: an organism is too close. Tap a spot a little further away.",
+  "state.moveOtherZone": "This spot is in another zone. To change zones: Rise.",
+  "state.moving": "A trip is already under way: wait until you arrive.",
 } as const satisfies Record<keyof typeof frMap, string>;

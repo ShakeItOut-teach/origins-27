@@ -85,7 +85,8 @@ export function MigrateSheet(props: {
             onClick={() => {
               if (onOrder({ type: "migrate" })) {
                 onClose();
-                onMoved(playerCell({ ...state, zone: offer.zone }));
+                // La case propre est oubliée : on arrive à sa case habituelle de la nouvelle zone.
+                onMoved(playerCell({ ...state, zone: offer.zone, place: null }));
               }
             }}
           >

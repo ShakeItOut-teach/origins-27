@@ -8,7 +8,6 @@ import {
   findPredator,
   gatherOffer,
   leviathanBeaten,
-  oceanOrganisms,
   oceanPredators,
   oceanRivals,
   playerCell,
@@ -16,10 +15,11 @@ import {
   playerDeposits,
   predatorOffer,
   seasonDay,
+  seenOrganisms,
   visibleEvents,
   slotRelation,
 } from "@o27/core";
-import type { Deposit, PlayerState } from "@o27/core";
+import type { Deposit, OceanCell, PlayerState } from "@o27/core";
 import { BALANCE, RESOURCE_IDS, zoneNameKey } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -28,6 +28,7 @@ import { OceanCanvas } from "../cell/OceanCanvas";
 import type { OceanScene } from "../cell/OceanCanvas";
 import { placeLine } from "../game/coords";
 import { filamentReach } from "../game/mapLayout";
+import { weekRichWaters } from "../game/move";
 import {
   formatAmount,
   formatAway,
@@ -52,6 +53,8 @@ import { EventSheet, EventsSheet } from "./EventsSheet";
 import { EnergyIcon, ResourceIcon } from "./icons";
 import { SheetFrame } from "./SheetFrame";
 import { MigrateSheet } from "./MigrateSheet";
+import { MoveMarks, MovePick } from "./MoveMarks";
+import { MoveSheet } from "./MoveSheet";
 import { PreySheet } from "./PreySheet";
 import { RivalSheet } from "./RivalsView";
 import { WorldRuler } from "./WorldRuler";
@@ -79,11 +82,15 @@ const OCEAN = BALANCE.ocean;
 export function WorldView(props: Props) {
   const { state, hue, lang, showPredators, showEvents, onBack, onOrder, onOpenStore } = props;
   const t = (key: TextKey): string => translate(lang, key);
-  const home = useMemo(() => playerCell(state), [state.worldSeed, state.slot, state.zone]);
+  const home = useMemo(
+    () => playerCell(state),
+    [state.worldSeed, state.slot, state.zone, state.place],
+  );
   const [camera, setCamera] = useState<WorldCamera>({ x: home.x, y: home.y, span: SPAN.start });
   const [selected, setSelected] = useState<string | null>(null);
   const [rising, setRising] = useState(false);
   const [listing, setListing] = useState(false);
+  const [picked, setPicked] = useState<OceanCell | null>(null);
   // L'océan occupe tout l'écran : on mesure sa forme pour que les cases restent carrées.
   const frame = useRef<HTMLElement>(null);
   const [aspect, setAspect] = useState(1);
@@ -104,6 +111,7 @@ export function WorldView(props: Props) {
   const rivals = oceanRivals(state);
   const deposits = playerDeposits(state, state.now);
   const events = showEvents ? visibleEvents(state) : [];
+  const waters = weekRichWaters(state);
   const predators = showPredators ? oceanPredators(state.worldSeed, state.now) : [];
   const raid = state.raid;
   const trip = state.expedition;
@@ -144,7 +152,7 @@ export function WorldView(props: Props) {
 
   const reachable = new Map(rivals.map((rival) => [rival.id, rival]));
   const organisms: OceanScene["organisms"][number][] = [];
-  for (const organism of oceanOrganisms(state.worldSeed, day)) {
+  for (const organism of seenOrganisms(state, day)) {
     if (organism.slot === state.slot) continue;
     if (organism.x === home.x && organism.y === home.y) continue;
     const id = `o:${String(organism.slot)}`;
@@ -239,6 +247,8 @@ export function WorldView(props: Props) {
     })),
     home: { x: home.x, y: home.y, hue },
     trails,
+    richWaters: waters,
+    move: state.move,
   };
 
   const touchable = camera.span <= TOUCH_SPAN;
@@ -286,6 +296,24 @@ export function WorldView(props: Props) {
         >
           <OceanCanvas scene={scene} lang={lang} />
           <WorldRuler camera={camera} aspect={aspect} lang={lang} />
+          {touchable && (
+            <MovePick
+              camera={camera}
+              aspect={aspect}
+              lang={lang}
+              dragged={dragged}
+              onPick={setPicked}
+            />
+          )}
+          <MoveMarks
+            state={state}
+            camera={camera}
+            aspect={aspect}
+            lang={lang}
+            picked={picked}
+            waters={waters}
+            named={named}
+          />
           {borders.map((border) => {
             const spot = labelSpot(camera, border.radius, aspect);
             if (spot.x < 0.12 || spot.x > 0.88 || spot.y < 0.1 || spot.y > 0.9) return null;
@@ -604,6 +632,18 @@ export function WorldView(props: Props) {
             setSelected(null);
           }}
           onOrder={onOrder}
+        />
+      )}
+      {picked !== null && (
+        <MoveSheet
+          state={state}
+          lang={lang}
+          cell={picked}
+          onClose={() => {
+            setPicked(null);
+          }}
+          onOrder={onOrder}
+          onOpenStore={onOpenStore}
         />
       )}
       {rising && (

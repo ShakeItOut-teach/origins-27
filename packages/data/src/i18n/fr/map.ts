@@ -116,4 +116,18 @@ export const frMap = {
   "label.goTo": "Des coordonnées, par exemple 12 E 40 N",
   "state.badCoords": "Écrivez deux nombres, par exemple 12 E 40 N.",
   "state.coordsOutside": "C’est hors de l’océan : chaque nombre va jusqu’à {n}.",
+  "action.moveHere": "Se déplacer ici",
+  "label.movePick": "Choisir une case de l’océan",
+  "label.moveText":
+    "Un trajet lent, payé au départ : on ne peut pas l’annuler. Votre cellule reste à sa case jusqu’à l’arrivée.",
+  "label.moveTrip": "{n} cases · {d}",
+  "label.moveArrives": "Arrivée à {t}",
+  "label.richWaters": "Eaux riches",
+  "label.richWatersText":
+    "Eaux riches : les gisements qui y naissent sont chargés de moitié en plus. Elles changent de place chaque semaine.",
+  "state.moveUnderAttack": "Impossible tant qu’une attaque vous vise : attendez son combat.",
+  "state.moveCellTaken":
+    "Cette case est prise : un organisme est trop près. Touchez une case un peu plus loin.",
+  "state.moveOtherZone": "Cette case est dans une autre zone. Pour changer de zone : Remonter.",
+  "state.moving": "Un trajet est déjà en cours : attendez l’arrivée.",
 } as const;

@@ -63,6 +63,24 @@ export function project(
 }
 
 /**
+ * L'inverse de `project` : la case sous un point de l'écran, donné de 0 à 1 dans chaque sens.
+ * Sert à choisir une case de l'océan du bout du doigt.
+ */
+export function cellAtPoint(
+  camera: WorldCamera,
+  fx: number,
+  fy: number,
+  aspect = 1,
+): { readonly x: number; readonly y: number } {
+  const wide = aspect >= 1 ? camera.span : camera.span / aspect;
+  const high = aspect >= 1 ? camera.span * aspect : camera.span;
+  return {
+    x: Math.round(camera.x + (fx - 0.5) * wide),
+    y: Math.round(camera.y + (fy - 0.5) * high),
+  };
+}
+
+/**
  * Le point d'un cercle de profondeur le plus proche du centre de la vue : c'est là que l'on
  * écrit sa profondeur, pour qu'elle reste lisible où que l'on regarde.
  */

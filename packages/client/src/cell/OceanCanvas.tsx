@@ -16,6 +16,7 @@ import {
 } from "./oceanLife";
 import { drawLand } from "./land";
 import { drawHomeMark } from "./oceanHome";
+import { drawMovePath, drawRichWaters } from "./oceanMove";
 import { drawTrails } from "./oceanTrails";
 import { PLATE, blend } from "./plate";
 import { mountPixi } from "./pixiHost";
@@ -75,6 +76,14 @@ export interface OceanScene {
     /** 0 = dans la cellule, 1 = sur la cible. */
     readonly reach: number;
   }[];
+  /** Les eaux riches de la semaine (R-141), en cases. */
+  readonly richWaters: readonly {
+    readonly x: number;
+    readonly y: number;
+    readonly radius: number;
+  }[];
+  /** La case où va la cellule, pendant un petit déplacement. */
+  readonly move: { readonly x: number; readonly y: number } | null;
 }
 
 /**
@@ -213,6 +222,14 @@ export function OceanCanvas({ scene, lang }: { readonly scene: OceanScene; reado
         }
       });
 
+      drawRichWaters(
+        graphics,
+        current.richWaters.map((water) => ({
+          ...at(water.x, water.y),
+          reach: water.radius * cell,
+        })),
+      );
+
       // La neige marine : de fines particules qui descendent sans fin.
       for (let index = 0; index < 70; index++) {
         const fall = (grain(index, 3) * high + t * (4 + (index % 5) * 2.5)) % high;
@@ -321,6 +338,7 @@ export function OceanCanvas({ scene, lang }: { readonly scene: OceanScene; reado
       }
 
       const home = at(current.home.x, current.home.y);
+      drawMovePath(graphics, home, current.move, at);
       drawTrails(
         graphics,
         home,
