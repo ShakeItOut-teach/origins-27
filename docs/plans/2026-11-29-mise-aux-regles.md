@@ -1223,7 +1223,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   IP seule jugée « Tricheur », resté sans réponse, a la sienne le 04/12/2026 : « Butin entre eux
   (Recommandé) », puis « S'il ne se volent pas des ressources ou que c'est à l'équilibre de 20%
   d'écart ce n'est pas grave. ce ne sont pas des tricheurs ce sont juste des amis qui jouent
-  ensemble » ; elle s'inscrira dans un ADR au début de R-142d.
+  ensemble » (ADR 0061, avec notre lecture de ces 20 %).
 - **Attend :** la liste d'amis (R-141) pour le signal des amis (R-142g) ; le propriétaire,
   qui retire le droit de gardien de la partie de test à la fin des vérifications de R-142
   (ADR 0055, section 4). Le reste n'attend rien.

@@ -1,15 +1,14 @@
 # La lutte contre la triche — conception (proposition)
 
 Date : 2026-12-03 · État : **proposition ; le propriétaire a répondu le 03/12/2026 aux
-questions qu'elle posait (ADR 0054, ADR 0055, ADR 0057 et ADR 0058). Ces ADR l'emportent sur ce
+questions qu'elle posait (ADR 0054, ADR 0055, ADR 0057 et ADR 0058), puis le 04/12/2026 à la
+dernière (ADR 0061). Ces ADR l'emportent sur ce
 document pour ce qu'ils décident. Construit : R-142a, aucun échange entre joueurs, R-142b, la
 marque de l'IP, et R-142c, les signalements, avec leur onglet (R-142c2, partie 13) ; contrôle
 de l'en-tête fabriqué réussi en ligne le 04/12/2026 (partie 13).** Tâche R-142
 du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
 
-Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité, sauf sa
-réponse du 04/12/2026 (partie 11), copiée mot pour mot de sa réponse et à inscrire dans un ADR
-au début de R-142d. Tout le reste
+Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité. Tout le reste
 est marqué : un **fait** se vérifie dans le dépôt ; une **lecture** est notre façon de
 comprendre ses mots, à lui faire confirmer ; une **proposition** est de nous, pas de lui, et
 attend son choix. Les points qui restent à lui faire préciser sont en partie 11. Un texte
@@ -461,10 +460,13 @@ La question restée ouverte après l'ADR 0058 (section 5) a sa réponse le 04/12
   son préjudice, que les léviathans reprennent ? » Proposition, pas de lui : tout le butin pris
   entre les comptes du signalement, cette saison ; s'il est nul, le compte n'a pas triché
   (section 5 de l'ADR 0058). Tant que R-142d n'est pas construit, R-142c ne fait qu'écarter :
-  aucun signalement ne peut être jugé « Triche ». Reposée le 04/12/2026, il a répondu « Butin entre eux (Recommandé) », puis il a écrit : « S'il
-  ne se volent pas des ressources ou que c'est à l'équilibre de 20% d'écart ce n'est pas grave.
-  ce ne sont pas des tricheurs ce sont juste des amis qui jouent ensemble ». Elle s'inscrira
-  dans un ADR au début de R-142d, avec notre lecture de ses 20 %, marquée comme une lecture.
+  aucun signalement ne peut être jugé « Triche ». Reposée le 04/12/2026, il a répondu « Butin
+  entre eux (Recommandé) », puis il a écrit : « S'il ne se volent pas des ressources ou que
+  c'est à l'équilibre de 20% d'écart ce n'est pas grave. ce ne sont pas des tricheurs ce sont
+  juste des amis qui jouent ensemble » (ADR 0061). Notre lecture de ces 20 %, qu'il peut
+  corriger, est dans l'ADR 0061 (section 2) : pour un compte, ce qu'il a pris aux autres comptes
+  du signalement, cette saison, toutes ressources additionnées, comparé à ce qu'ils lui ont
+  pris ; à 20 % d'écart ou moins, « Tricheur » ne lui est pas proposé.
 
 Les 3 points de l'ADR 0054 (« Ce qui reste à préciser pour R-142 ») ont leur réponse le
 03/12/2026 (ADR 0055) :
@@ -538,8 +540,8 @@ vérification en ligne.
    Côté client, la vue se relira alors par un schéma qui écarte les champs inconnus au lieu de
    tout refuser : un champ nouveau ne doit pas cacher l'onglet à un gardien dont le site n'est
    pas encore à jour (le serveur garde son schéma strict, qui empêche un e-mail de sortir).
-   Commence par l'ADR qui inscrit la réponse du 04/12/2026 sur le préjudice d'une même IP
-   seule jugée « Tricheur » (partie 11).
+   L'ADR 0061 inscrit la réponse du 04/12/2026 sur le préjudice d'une même IP seule jugée
+   « Tricheur », et les 20 % d'écart des amis qui jouent ensemble (partie 11).
 5. **R-142e — Le bannissement** : la descente, les léviathans, la fenêtre, l'annulation avec
    ou sans troupes.
 6. **R-142f — Les effacements** : la cellule du tricheur qui récidive, la cellule de la
