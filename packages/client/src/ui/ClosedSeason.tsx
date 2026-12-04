@@ -19,6 +19,7 @@ import {
   pollPodium,
 } from "../game/podium-poll";
 import type { PodiumPoll, PodiumView } from "../game/podium-poll";
+import { apexFigureSrc } from "../game/apexFigure";
 import { romanRank } from "../game/roman";
 import {
   apexPlace,
@@ -95,12 +96,7 @@ function Species({
   return (
     <li className="closing-line" data-testid="closing-species">
       {species.landed && species.lineage !== null && (
-        <img
-          className="fossil-figure"
-          src={`/planches/${species.lineage}.svg`}
-          alt=""
-          loading="lazy"
-        />
+        <img className="fossil-figure" src={apexFigureSrc(species.lineage)} alt="" loading="lazy" />
       )}
       {place !== "" && <p className="closing-place">{place}</p>}
       <p className="species-name">{species.name}</p>

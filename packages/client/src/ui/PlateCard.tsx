@@ -1,4 +1,5 @@
 import type { MuseumPlate } from "@o27/core";
+import { apexFigureSrc } from "../game/apexFigure";
 import { plateLines } from "../game/plate";
 import type { Lang } from "../game/text";
 
@@ -8,12 +9,7 @@ export function PlateCard({ plate, lang }: { readonly plate: MuseumPlate; readon
   return (
     <aside className="fossil" data-testid="museum-plate">
       {lines.figure !== null && (
-        <img
-          className="fossil-figure"
-          src={`/planches/${lines.figure}.svg`}
-          alt=""
-          loading="lazy"
-        />
+        <img className="fossil-figure" src={apexFigureSrc(lines.figure)} alt="" loading="lazy" />
       )}
       <p className="species-name">{plate.name}</p>
       <p>{lines.rank}</p>

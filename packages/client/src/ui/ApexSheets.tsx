@@ -3,6 +3,7 @@ import type { MuseumPlate, PlayerState } from "@o27/core";
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
+import { apexFigureSrc } from "../game/apexFigure";
 import { formatAmount, formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
@@ -54,8 +55,8 @@ export function ApexSheet(
       <p className="sheet-role">{t("apex.text").replace("{n}", String(RULES.nucleusLevel))}</p>
       <aside className="fossil" data-testid="apex-lineage" data-lineage={lineage}>
         <p className="gazette-kicker">{t("apex.lineage")}</p>
-        {/* La figure gravée de la lignée (scripts/make-plates.cjs). Le nom la décrit déjà. */}
-        <img className="fossil-figure" src={`/planches/${lineage}.svg`} alt="" loading="lazy" />
+        {/* L'image de la lignée (ADR 0059). Le nom la décrit déjà. */}
+        <img className="fossil-figure" src={apexFigureSrc(lineage)} alt="" loading="lazy" />
         <p>
           <strong>{t(`lineage.${lineage}.name`)}</strong>
         </p>
