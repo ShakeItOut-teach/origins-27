@@ -23,15 +23,16 @@ création d'images de dinosaures à utiliser ensuite pour notre jeu. »
 
 ## 2. Comment les images ont été faites
 
-Nous ne savons pas produire une image peinte nous-mêmes. Nous lui avons écrit une consigne par
-animal. Le propriétaire s'est connecté à Gemini, avec son propre compte, dans le navigateur de
-la session, et a écrit : « Fais lui les demandes pour avoir ce qu'il faut je me suis connecté
-sur l'écran de droite ».
+Nous ne savons pas produire une image peinte nous-mêmes. Nous avons écrit au propriétaire une
+consigne à donner à un outil d'images, pour chaque animal. Le propriétaire s'est connecté à
+Gemini, avec son propre compte, dans le navigateur de la session, et a écrit : « Fais lui les
+demandes pour avoir ce qu'il faut je me suis connecté sur l'écran de droite ».
 
-- Fait : neuf images ont été demandées à Gemini, une par lignée, le 03/12/2026. Chaque consigne
-  demandait une image fixe, l'animal seul, en entier, de profil, tête à gauche, dans la posture
-  de son rôle (section 7 de la charte : le prédateur attaque, le cuirassé fait front, le géant
-  domine), sur un fond gris clair uni, sans décor ni texte.
+- Fait : nous avons demandé neuf images à Gemini, une par lignée, dans la nuit du 03 au
+  04/12/2026. Les neuf consignes sont recopiées mot pour mot en annexe.
+- Fait : les images obtenues montrent chacune un seul animal, en entier, tête à gauche, sur un
+  fond gris clair uni, sans décor ni texte. Huit sont de profil ; le ptéranodon est en vol, vu
+  de trois quarts.
 - Fait : les images d'origine sont gardées hors du dépôt, dans
   `C:\Users\thier\Desktop\origins-27\media\apex\`. Deux font 2752 × 1536 points, sept font
   1376 × 768.
@@ -63,5 +64,21 @@ mets-les », l'un des deux boutons que nous lui proposions (l'autre était « Pa
 
 - Une nouvelle lignée d'APEX demande une image peinte du même style, faite de la même façon
   (section 2), avant d'apparaître dans le jeu ; le test de `apexFigure.ts` l'exige.
-- Les images pèsent peu et ne se chargent qu'à l'ouverture d'une fiche (`loading="lazy"`) :
-  le premier chargement ne change pas (règle F-15).
+- Les images se chargent quand le jeu les montre : la fiche de l'APEX, le Muséum, ou l'écran
+  de fermeture, qui s'affiche dès l'arrivée quand la saison est close. Elles viennent de
+  `public/` et n'entrent pas dans le budget de la règle F-15 (code et styles).
+
+## Annexe — les neuf consignes envoyées à Gemini
+
+Recopiées mot pour mot, dans l'ordre d'envoi, dans une seule conversation Gemini. Ce sont nos
+mots, pas ceux du propriétaire.
+
+1. `tyrannosaur` : « Crée une IMAGE FIXE (pas une vidéo, pas une animation), au format paysage, en très haute définition : illustration naturaliste très détaillée d'un seul Tyrannosaurus rex, en entier de la tête au bout de la queue, vu exactement de profil, tête tournée vers la GAUCHE de l'image, en posture d'attaque, gueule grande ouverte, une patte en avant. L'animal remplit presque toute la largeur de l'image. Fond gris clair parfaitement uni, sans décor, sans sol, sans ombre portée, sans texte, sans autre animal. »
+2. `dromaeosaur` : « Parfait. Même style exactement, même cadrage, même fond gris clair uni, nouvelle IMAGE FIXE séparée : un seul Deinonychus antirrhopus, couvert de plumes (bras emplumés, queue raide), en entier, vu exactement de profil, tête tournée vers la GAUCHE, en plein bond d'attaque, griffes en faucille des pattes arrière levées. L'animal remplit presque toute la largeur. Sans décor, sans sol, sans ombre, sans texte, sans autre animal. »
+3. `brachiosaur` : « Même style, même fond gris clair uni, nouvelle IMAGE FIXE séparée : un seul Brachiosaurus altithorax, en entier de la tête au bout de la queue, vu exactement de profil, tête tournée vers la GAUCHE, debout, long cou dressé très haut, pattes avant plus longues que les pattes arrière, imposant et calme. L'animal tient entièrement dans l'image et la remplit au mieux. Sans décor, sans sol, sans ombre, sans texte, sans autre animal. »
+4. `triceratops` : « Même style, même fond gris clair uni, nouvelle IMAGE FIXE séparée : un seul Triceratops horridus, en entier de la tête au bout de la queue, vu exactement de profil, tête tournée vers la GAUCHE, qui fait front : tête baissée, les trois cornes pointées en avant, collerette bien visible, pattes ancrées. L'animal remplit presque toute la largeur. Sans décor, sans sol, sans ombre, sans texte, sans autre animal. »
+5. `ankylosaur` : « Même style, même fond gris clair uni, nouvelle IMAGE FIXE séparée : un seul Ankylosaurus magniventris, en entier de la tête au bout de la queue, vu exactement de profil, tête tournée vers la GAUCHE, qui fait front : corps bas et large, dos couvert de plaques osseuses et de pointes, massue osseuse au bout de la queue levée. L'animal remplit presque toute la largeur. Sans décor, sans sol, sans ombre, sans texte, sans autre animal. »
+6. `stegosaur` : « Même style, même fond gris clair uni, nouvelle IMAGE FIXE séparée : un seul Stegosaurus stenops, en entier de la tête au bout de la queue, vu exactement de profil, tête tournée vers la GAUCHE, deux rangées de grandes plaques dressées sur le dos, queue à quatre longues pointes levée pour se défendre. L'animal remplit presque toute la largeur. Sans décor, sans sol, sans ombre, sans texte, sans autre animal. »
+7. `parasaurolophus` : « Même style, même fond gris clair uni, nouvelle IMAGE FIXE séparée : un seul Parasaurolophus walkeri, en entier de la tête au bout de la queue, vu exactement de profil, tête tournée vers la GAUCHE, debout sur ses pattes arrière, tête haute, longue crête tubulaire courbée vers l'arrière bien visible. L'animal remplit presque toute la largeur. Sans décor, sans sol, sans ombre, sans texte, sans autre animal. »
+8. `pterosaur` : « Même style, même fond gris clair uni, nouvelle IMAGE FIXE séparée : un seul Pteranodon longiceps, en vol, ailes membraneuses grandes ouvertes, vu de profil légèrement de dessous, tête tournée vers la GAUCHE, long bec sans dents et crête pointue vers l'arrière. Les deux ailes tiennent entièrement dans l'image. Sans décor, sans ciel, sans ombre, sans texte, sans autre animal. »
+9. `earlyBird` : « Même style, même fond gris clair uni, nouvelle IMAGE FIXE séparée : un seul Archaeopteryx lithographica, en entier, vu exactement de profil, tête tournée vers la GAUCHE, posé sur ses pattes, ailes à demi ouvertes, trois doigts griffus au bord des ailes, mâchoires avec de petites dents, longue queue osseuse garnie de plumes de chaque côté. L'animal remplit presque toute la largeur. Sans décor, sans branche, sans sol, sans ombre, sans texte, sans autre animal. »

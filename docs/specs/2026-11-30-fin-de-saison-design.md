@@ -415,7 +415,7 @@ Construite à l'étape A (tâches 5 et 6).
 
 - **Les joueurs** : les trois premiers de la saison (6.2). Pour chacun : le nom de son
   espèce, son rang, son monde (« Monde 2 »), sa bannière, la figure de sa lignée
-  (`/planches/<lignée>.svg`), et ses choix réalisés (partie 5). Le nom choisi et son code
+  (`/apex/<lignée>.webp`, une image peinte depuis l'ADR 0059), et ses choix réalisés (partie 5). Le nom choisi et son code
   (ADR 0028 : « nom + code ») n'existent pas encore : ils sont construits à l'étape B, et le
   podium les montrera alors à côté du nom de l'espèce.
 - **Les choix réalisés** : une ligne qui dit pourquoi, puis le détail. Exemple pour un

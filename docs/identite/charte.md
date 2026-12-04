@@ -222,8 +222,9 @@ des charges à partir de cette section, et on demande l'accord du propriétaire 
 ressource peut-être payante.
 
 **Les figures des APEX sont peintes** (ADR 0059, demande du propriétaire du 03/12/2026). Une
-image par lignée, faite avec Gemini : l'animal seul, en entier, de profil, tête à gauche, dans
-la posture de son rôle, sur un fond gris clair uni, sans décor ni texte. Le fond est retiré,
+image par lignée, faite avec Gemini (consignes dans l'ADR) : l'animal seul, en entier, tête à
+gauche, dans la posture de son rôle, de profil (le ptéranodon, en vol, est vu de trois quarts),
+sur un fond gris clair uni, sans décor ni texte. Le fond est retiré,
 l'animal est centré sur une figure de 1200 × 760 points, en WebP, dans
 `packages/client/public/apex/`. Les originaux sont hors du dépôt, dans `media\apex\`.
 
