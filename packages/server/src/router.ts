@@ -37,6 +37,7 @@ import type { Purge } from "./freeze";
 import type { CrowdCache, Season } from "./season";
 import { handleStats } from "./stats";
 import { handleCheat, reportsPurge } from "./cheat";
+import { handleSanction } from "./sanction";
 
 export interface GameDeps {
   readonly db: DbClient;
@@ -151,7 +152,8 @@ function playing(run: (game: PlayDeps, visit: Visit) => Promise<GameResponse>): 
 
 /**
  * L'effacement, après la réponse, s'il est dû : les saisons finies, puis les signalements de
- * triche trop vieux (R-142c). Chacun à son tour ; une panne va au journal, le jeu continue.
+ * triche trop vieux (R-142c), puis les sanctions trop vieilles (R-142d). Chacun à son tour ;
+ * une panne va au journal, le jeu continue.
  */
 function purgeLater(visit: Visit): void {
   const args = visit.purge.due();
@@ -168,6 +170,8 @@ function purgeLater(visit: Visit): void {
       .then(() => deps.db.rpc("effacer_saisons_finies", args))
       .then(report, fail)
       .then(() => deps.db.rpc("purger_signalements", reportsPurge(deps.clock())))
+      .then(report, fail)
+      .then(() => deps.db.rpc("purger_sanctions", reportsPurge(deps.clock())))
       .then(report, fail),
   );
 }
@@ -196,6 +200,7 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   musee: (v) => handleMuseum(v.deps, v.playerId),
   stats: (v) => handleStats(v.deps, v.playerId),
   triche: async (v) => handleCheat(v.deps, v.playerId, await v.request.body()),
+  sanction: async (v) => handleSanction(v.deps, v.playerId, await v.request.body()),
   fils: inSeason(readFeeds),
   discussion: inSeason(discuss),
   etat: playing(async (game, v) => {

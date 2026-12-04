@@ -21,6 +21,7 @@ export const SERVER_ROUTES = [
   "discussion",
   "stats",
   "triche",
+  "sanction",
   "supprimer",
   "podium",
 ] as const;
@@ -46,6 +47,8 @@ const LIMITS = {
   discussion: { max: 90, windowSeconds: MINUTE },
   stats: { max: 30, windowSeconds: MINUTE },
   triche: { max: 30, windowSeconds: MINUTE },
+  // « J'ai compris », une fois par sanction : quelques touchers par minute suffisent.
+  sanction: { max: 10, windowSeconds: MINUTE },
   supprimer: { max: 10, windowSeconds: MINUTE },
   // L'écran de fermeture redemande le podium tant qu'il se compte (spécification fin de
   // saison, partie 4.3, point 8) : une fois toutes les quelques secondes suffit.

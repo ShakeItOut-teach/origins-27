@@ -92,6 +92,7 @@ describe("/etat", () => {
       "monde_de",
       "lire_foule_du_monde",
       "enregistrer",
+      "sanction_a_voir",
       "montrer_vitrine",
       "noter_visite",
       "effacer_saisons_finies",

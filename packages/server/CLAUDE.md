@@ -46,6 +46,14 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   la même IP quand une marque est nouvelle (`noter_marque`), la même IP avec des pillages où un
   seul profite quand un combat est réglé (`regler_attaque`, fenêtre et seuil pris dans `CHEAT`).
   Les vieux signalements partent avec l'effacement des saisons finies (`purger_signalements`,
-  lancé par `router.ts` après une visite).
+  lancé par `router.ts` après une visite). R-142d : « Triche » juge un signalement compte par
+  compte, chaque compte désigné par son numéro dans le signalement (`juger_signalement`), et la
+  vue se lit par `lire_triche_et_sanctions` ; la même IP avec des pillages est jugée par la base
+  elle-même (`signaler`), si le butin de la saison va dans un seul sens entre tous les comptes
+  du signalement (rien pris à un compte qui profite, rien pris par un compte pillé), et celui
+  qui profite est averti (table `sanctions`, purgée par `purger_sanctions`) ; sinon, le
+  signalement reste à regarder.
+- `sanction.ts` : la sanction qu'un joueur n'a pas encore vue, jointe à la réponse de `/etat`
+  (`sanction_a_voir`), et `/sanction`, « J'ai compris » (`voir_sanction`).
 - `service.ts`, `war.ts`, `politics.ts`, `community.ts`, `chat.ts` : la logique, derrière des
   interfaces. `memory.ts` et `fake-db.ts` sont des bases pour les tests.

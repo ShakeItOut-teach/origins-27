@@ -19,6 +19,12 @@ export const CheatSchema = z.strictObject({
   minRaids: z.number().int().min(2).max(50),
   /** Combien de jours un signalement est gardé après la fin de sa saison (spécification, partie 10). */
   reportDays: z.number().int().min(1).max(30),
+  /**
+   * Des amis qui jouent ensemble (ADR 0061) : dans un signalement, « Tricheur » n'est
+   * possible que pour un compte dont l'écart entre ce qu'il a pris aux autres et ce qu'ils lui
+   * ont pris dépasse ce pourcentage de ce qu'il a pris.
+   */
+  friendsGapPercent: z.number().int().min(0).max(100),
 });
 export type CheatRules = z.infer<typeof CheatSchema>;
 
@@ -27,21 +33,29 @@ export const CHEAT: CheatRules = CheatSchema.parse({
   windowDays: 7,
   minRaids: 3,
   reportDays: 30,
+  // « à l'équilibre de 20% d'écart » (ADR 0061, section 2).
+  friendsGapPercent: 20,
 });
 
 /**
  * Au plus 21 comptes dans un signalement : la base en ouvre un autre plutôt que d'en faire
- * grossir un sans fin (`signaler`), et n'en lit pas plus (`lire_triche`). Une borne technique
+ * grossir un sans fin (`signaler`), et n'en lit pas plus (`lire_triche`, `lire_triche_et_sanctions`). Une borne technique
  * (règle B-12), écrite aussi dans la migration des signalements.
  */
 export const CHEAT_REPORT_ACCOUNTS = 21;
 
-// Les champs de la vue du gardien, écrits une fois : le serveur les envoie par des schémas stricts
-// (rien de plus ne part), le client les relit par des schémas souples (spécification R-142,
-// partie 13) : un champ qu'un serveur plus récent ajoute est écarté sans cacher l'onglet.
+/*
+ * Les formes de ce que voit le gardien. Le serveur les relit **strictes** : un champ en trop (une
+ * adresse, une marque, un e-mail) fait refuser la réponse de la base, et rien ne sort. Le client
+ * les relit **souples** (`z.object`, qui écarte un champ inconnu au lieu de refuser) : un champ
+ * nouveau, venu d'un serveur plus récent que son site, ne cache pas l'onglet (spécification
+ * R-142, partie 13). Le client ne lit que les champs qu'il connaît (`accountReadFields`) : ceux
+ * de R-142d (numéro, butin, sanctions, mesures) lui viendront avec l'écran (R-142d2), écrits
+ * alors de façon qu'il lise aussi la réponse d'un serveur d'avant.
+ */
 
-/** Un compte d'un signalement, tel que le voit le gardien (jamais d'e-mail ni de marque). */
-const accountFields = {
+/** Un compte d'un signalement, tel que le client le lit (jamais d'e-mail ni de marque). */
+const accountReadFields = {
   nom: z.string().max(60).nullable(),
   palier: z.number().int().min(0).nullable(),
   zone: z.number().int().min(0).nullable(),
@@ -53,7 +67,21 @@ const accountFields = {
   role: z.enum(["profite", "pille"]).nullable(),
   pillages: z.number().int().min(0),
 };
-
+/** Un compte d'un signalement, tel que le serveur l'envoie. */
+const accountFields = {
+  ...accountReadFields,
+  /**
+   * Le numéro du compte dans le signalement, pour le juger : jamais son identifiant de compte
+   * (règle B-18).
+   */
+  numero: z.number().int().min(1),
+  /** Le butin qu'il a pris aux autres comptes du signalement, cette saison (ADR 0061). */
+  pris: z.number().int().min(0),
+  /** Le butin que les autres comptes du signalement lui ont pris, cette saison. */
+  subi: z.number().int().min(0),
+  /** « Tricheur » lui est-il possible (ADR 0058, section 5 ; ADR 0061) ? */
+  tricheurPossible: z.boolean(),
+};
 const reportFields = {
   id: z.number().int().min(1),
   /** `meme_ip` : la même adresse seule ; `meme_ip_pillages` : avec des pillages où un seul profite. */
@@ -61,32 +89,63 @@ const reportFields = {
   /** Heure du serveur, en millisecondes. */
   creeLe: z.number().int(),
 };
-
+/** Une sanction de la saison (spécification, partie 6.1). Seul l'avertissement existe encore. */
+const sanctionFields = {
+  id: z.number().int().min(1),
+  nom: z.string().max(60).nullable(),
+  sorte: z.enum(["avertissement"]),
+  role: z.enum(["tricheur"]),
+  etat: z.enum(["en_cours", "annulee"]),
+  /** Qui l'a fait partir : le jeu (une triche vue par lui) ou un gardien. */
+  par: z.enum(["jeu", "gardien"]),
+  creeLe: z.number().int(),
+  /** Le joueur a touché « J'ai compris ». */
+  vue: z.boolean(),
+};
+/** Les mesures de la saison (règle C-17), sans personne. */
+const measureFields = {
+  ecartes: z.number().int().min(0),
+  juges: z.number().int().min(0),
+  avertissements: z.number().int().min(0),
+  /** Les sanctions qu'a fait partir le jeu (une triche vue par lui), sans gardien. */
+  parLeJeu: z.number().int().min(0),
+  /** Les sanctions que le joueur a vues (« J'ai compris »). */
+  vues: z.number().int().min(0),
+};
 /** Les marques de son propre compte pour le jour : sert au contrôle de l'en-tête fabriqué. */
-const marksField = z.number().int().min(0);
+const marksField = { marquesDuJour: z.number().int().min(0) };
 
-export const CheatAccountSchema = z.strictObject(accountFields);
+const strict = {
+  account: z.strictObject(accountFields),
+  report: z.strictObject({
+    ...reportFields,
+    comptes: z.array(z.strictObject(accountFields)).max(CHEAT_REPORT_ACCOUNTS),
+  }),
+  sanction: z.strictObject(sanctionFields),
+};
+
+export const CheatAccountSchema = strict.account;
 export type CheatAccount = z.infer<typeof CheatAccountSchema>;
-
-export const CheatReportSchema = z.strictObject({
-  ...reportFields,
-  comptes: z.array(CheatAccountSchema).max(CHEAT_REPORT_ACCOUNTS),
-});
+export const CheatReportSchema = strict.report;
 export type CheatReport = z.infer<typeof CheatReportSchema>;
+export const CheatSanctionSchema = strict.sanction;
+export type CheatSanction = z.infer<typeof CheatSanctionSchema>;
 
-/** Ce que reçoit le gardien sur `POST …/triche` : ce que le serveur envoie, rien de plus. */
+/** Ce que reçoit le gardien sur `POST …/triche`, relu par le serveur. */
 export const CheatViewSchema = z.strictObject({
-  signalements: z.array(CheatReportSchema).max(50),
-  marquesDuJour: marksField,
+  signalements: z.array(strict.report).max(50),
+  sanctions: z.array(strict.sanction).max(50),
+  mesures: z.strictObject(measureFields),
+  ...marksField,
 });
 export type CheatView = z.infer<typeof CheatViewSchema>;
 
 /**
- * La même vue, relue par le client : les mêmes champs, et un champ inconnu écarté. Le client n'a
- * que ces types-ci : un champ que le serveur ajoute ne change rien au site tant qu'il ne l'écrit
- * pas ici.
+ * La même vue, relue par le client : les champs qu'il connaît, et un champ inconnu écarté. Le
+ * client n'a que ces types-ci : un champ que le serveur ajoute ne change rien au site tant qu'il
+ * ne l'écrit pas ici.
  */
-const CheatAccountReadSchema = z.object(accountFields);
+const CheatAccountReadSchema = z.object(accountReadFields);
 export type CheatAccountRead = z.infer<typeof CheatAccountReadSchema>;
 
 export const CheatViewReadSchema = z.object({
@@ -98,6 +157,33 @@ export const CheatViewReadSchema = z.object({
       }),
     )
     .max(50),
-  marquesDuJour: marksField,
+  ...marksField,
 });
 export type CheatViewRead = z.infer<typeof CheatViewReadSchema>;
+
+/** Le verdict du gardien pour un compte d'un signalement (« Triche », partie 6.2). */
+export const CHEAT_VERDICTS = ["tricheur", "nourrissiere", "pas_concerne"] as const;
+export type CheatVerdict = (typeof CHEAT_VERDICTS)[number];
+
+/**
+ * « Triche » : un verdict par compte du signalement (21 au plus), désigné par son numéro. La base
+ * vérifie que ce sont bien ses comptes, tous, et que « Tricheur » y est possible.
+ */
+export const CheatJudgmentSchema = z.strictObject({
+  id: z.number().int().min(1),
+  comptes: z
+    .array(z.strictObject({ numero: z.number().int().min(1), verdict: z.enum(CHEAT_VERDICTS) }))
+    .min(1)
+    .max(CHEAT_REPORT_ACCOUNTS),
+});
+export type CheatJudgment = z.infer<typeof CheatJudgmentSchema>;
+
+/**
+ * La sanction qu'un joueur n'a pas encore vue, jointe à la réponse de `/etat` : sa fenêtre
+ * reste tant qu'il n'a pas touché « J'ai compris » (spécification, partie 7).
+ */
+export const SanctionNoticeSchema = z.strictObject({
+  id: z.number().int().min(1),
+  sorte: z.enum(["avertissement"]),
+});
+export type SanctionNotice = z.infer<typeof SanctionNoticeSchema>;
