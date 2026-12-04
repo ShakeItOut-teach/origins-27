@@ -2280,6 +2280,23 @@ ADR 0054, 0055, 0057 et 0058).
 - **Attend :** R-07
 - **Écarts couverts :** aucun des rapports — relecture de R-07
 
+### R-144 — Deux tests du moteur et des robots tiennent leur délai sur un PC chargé
+
+- **Règles :** C-12, C-02
+- **Gravité :** mineur
+- **Rôle :** tests-qualite
+- **Fichiers :** `core/budget.test.ts`, `bots/human.test.ts`
+- **Constat :** le 04/12/2026, deux `pnpm check` entiers ont échoué par un délai dépassé, avec
+  plusieurs vérifications à la fois sur le PC : `budget.test.ts:60` (« 27 jours d'absence et la
+  plus grosse file de naissances : dans le budget », 5 767 ms pour 5 000) et `human.test.ts`
+  (« rejouée avec la même graine, elle donne le même récit », plus de 60 s). Relancés seuls, ils
+  passent. Ils sont trop près de leur délai (relecture de la lecture souple de R-142d par le
+  gardien).
+- **Terminé quand :** les deux tests sont allégés, ou portent un délai explicite et justifié,
+  sans affaiblir ce qu'ils contrôlent (règle `C-02`) ; deux `pnpm check` en même temps passent.
+- **Attend :** rien
+- **Écarts couverts :** aucun des rapports — relecture de R-142d
+
 ## Lot 7 — Mineurs
 
 ### R-104 — Un essai perdu ne brûle plus une place dans le monde
