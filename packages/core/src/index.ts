@@ -297,7 +297,7 @@ export type {
   VersusContext,
 } from "./versus";
 export { awaitsDuel } from "./escort";
-export { parseBattle } from "./player";
+export { parseBattle } from "./save-battle";
 // La politique des bannières : alliés, neutres, ennemis ; chef élu ; guerres.
 export {
   atWar,

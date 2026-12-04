@@ -38,18 +38,12 @@ export function BattleSheet({ state, lang, report, onClose, names }: Props) {
   const raid = battle.mine === "attacker";
 
   // La clé : la phrase qui dit pourquoi le combat a tourné ainsi.
-  const key = fill(
-    t(
-      raid
-        ? advice.won
-          ? "battle.key.raidWon"
-          : "battle.key.raidLost"
-        : advice.won
-          ? "battle.key.defenseWon"
-          : "battle.key.defenseLost",
-    ),
-    { a: n(attack), d: n(defense), m: n(advice.margin), p: String(advice.marginPercent) },
-  );
+  const key = fill(t(`battle.key.${raid ? "raid" : "defense"}${advice.won ? "Won" : "Lost"}`), {
+    a: n(attack),
+    d: n(defense),
+    m: n(advice.margin),
+    p: String(advice.marginPercent),
+  });
   const tips: string[] = [];
   if (!advice.won && advice.troop !== null) {
     tips.push(
