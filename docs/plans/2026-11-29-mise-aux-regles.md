@@ -1205,8 +1205,9 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   avec l'effacement des saisons finies. R-142c2, l'onglet « Triche » de « Ma partie » pour un
   gardien, son point rouge et son bouton « Pas de triche »
   (`packages/client/src/ui/CheatPanel.tsx`), vérifié en ligne le 04/12/2026 avec la partie de
-  test devenue gardien ; reste à lui retirer ce droit (ADR 0055, section 4). Avec R-142d, la vue se relira côté client par un schéma qui
-  écarte les champs inconnus (partie 13 de la spécification).
+  test devenue gardien ; reste à lui retirer ce droit (ADR 0055, section 4). Avant R-142d, le
+  site relit déjà la vue par un schéma qui écarte les champs inconnus (`CheatViewReadSchema`,
+  partie 13 de la spécification), mis en ligne seul, avant tout changement du serveur.
 - **Réponses du 03/12/2026 (ADR 0055) :** deux amis où un seul profite, « Oui, toute seule
   (Recommandé) » ; des pillages seuls, « Aucun signalement. C'est le jeu. ni sanction » ; une
   « nourrissière » à la saison suivante, « Effacer la cellule (Recommandé) » ; la partie de test

@@ -1,4 +1,4 @@
-import type { CheatView, TextKey } from "@o27/data";
+import type { CheatViewRead, TextKey } from "@o27/data";
 import { useRef, useState } from "react";
 import { cheatDate, cheatFacts, cheatName, cheatRole, cheatText } from "../game/cheat";
 import { translate } from "../game/text";
@@ -6,7 +6,7 @@ import type { Lang } from "../game/text";
 import "./CheatPanel.css";
 
 interface Props {
-  readonly view: CheatView;
+  readonly view: CheatViewRead;
   readonly lang: Lang;
   /** « Pas de triche » : écarte le signalement ; vrai si le serveur a répondu. */
   readonly onDismiss: (id: number) => Promise<boolean>;

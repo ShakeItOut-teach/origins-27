@@ -5,7 +5,7 @@
  */
 import { parseBattle } from "@o27/core";
 import type { Battle, DuelSummary, MuseumPlate } from "@o27/core";
-import type { CheatView, Feedback } from "@o27/data";
+import type { CheatViewRead, Feedback } from "@o27/data";
 import { readAlliances } from "./alliance-stats";
 import type { AllianceStats } from "./alliance-stats";
 import { askCheat } from "./cheat";
@@ -319,7 +319,7 @@ export interface Community {
   /** Le podium de la saison close et la ligne du joueur ; `null` si le serveur ne répond pas. */
   readonly podium: () => Promise<PodiumReply | null>;
   /** La triche, pour un gardien : lire ou écarter ; `null` sinon (ou si le serveur ne répond pas). */
-  readonly cheat: (request: CheatRequest) => Promise<CheatView | null>;
+  readonly cheat: (request: CheatRequest) => Promise<CheatViewRead | null>;
 }
 
 function shares(value: unknown): Share[] {

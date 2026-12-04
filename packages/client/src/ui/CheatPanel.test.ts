@@ -1,4 +1,4 @@
-import type { CheatView } from "@o27/data";
+import type { CheatViewRead } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -21,7 +21,7 @@ const account = (nom: string | null, role: "profite" | "pille" | null, pillages 
   pillages,
 });
 
-const VIEW: CheatView = {
+const VIEW: CheatViewRead = {
   signalements: [
     {
       id: 7,
@@ -34,7 +34,7 @@ const VIEW: CheatView = {
   marquesDuJour: 2,
 };
 
-const render = (view: CheatView, lang: "fr" | "en" = "fr"): string =>
+const render = (view: CheatViewRead, lang: "fr" | "en" = "fr"): string =>
   renderToStaticMarkup(
     createElement(CheatPanel, { view, lang, onDismiss: () => Promise.resolve(true) }),
   );

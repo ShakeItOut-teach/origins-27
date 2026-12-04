@@ -541,9 +541,11 @@ vérification en ligne.
 4. **R-142d — L'avertissement** : le bouton « Triche » et son choix par compte (« Tricheur »,
    « Nourrissière », « Pas concerné », partie 6.2), avec ce qu'il faut pour juger (partie 6.1) ;
    `sanctions`, le champ `sanction` de l'état, l'avertissement qui part tout seul, sa fenêtre.
-   Côté client, la vue se relira alors par un schéma qui écarte les champs inconnus au lieu de
-   tout refuser : un champ nouveau ne doit pas cacher l'onglet à un gardien dont le site n'est
-   pas encore à jour (le serveur garde son schéma strict, qui empêche un e-mail de sortir).
+   Côté client, la vue se relit par un schéma qui écarte les champs inconnus au lieu de tout
+   refuser (`CheatViewReadSchema`, `packages/data/src/cheat.ts`) : un champ nouveau ne doit pas
+   cacher l'onglet à un gardien dont le site n'est pas encore à jour (le serveur garde son
+   schéma strict, qui empêche un e-mail de sortir). **Fait et mis en ligne seul, avant tout
+   changement du serveur de R-142d**, pour que le site déjà ouvert lise le serveur suivant.
    L'ADR 0061 inscrit la réponse du 04/12/2026 sur le préjudice d'une même IP seule jugée
    « Tricheur », et les 20 % d'écart des amis qui jouent ensemble (partie 11).
 5. **R-142e — Le bannissement** : la descente, les léviathans, la fenêtre, l'annulation avec

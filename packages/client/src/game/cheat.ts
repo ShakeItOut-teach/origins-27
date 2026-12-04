@@ -2,18 +2,18 @@
  * L'onglet « Triche » vu du client, pour un gardien (tâche R-142c2 ; spécification R-142, partie
  * 6) : les signalements que le chemin `triche` envoie, relus par le schéma de `data`, et ce que
  * l'écran en dit. Rien n'est cru sur parole : une réponse qui n'a pas la forme du schéma n'est
- * pas montrée.
+ * pas montrée. Un champ inconnu, qu'un serveur plus récent ajoute, est écarté sans cacher l'onglet.
  */
-import { CheatViewSchema, zoneNameKey } from "@o27/data";
-import type { CheatAccount, CheatView, TextKey } from "@o27/data";
+import { CheatViewReadSchema, zoneNameKey } from "@o27/data";
+import type { CheatAccountRead, CheatViewRead, TextKey } from "@o27/data";
 import { formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Lire (`{}`), ou écarter un signalement (« Pas de triche ») puis lire. */
 export type CheatRequest = Readonly<{ ecarter: number } | Record<string, never>>;
 
-export function readCheat(payload: unknown): CheatView | null {
-  const parsed = CheatViewSchema.safeParse(payload);
+export function readCheat(payload: unknown): CheatViewRead | null {
+  const parsed = CheatViewReadSchema.safeParse(payload);
   return parsed.success ? parsed.data : null;
 }
 
@@ -24,7 +24,7 @@ export function readCheat(payload: unknown): CheatView | null {
 export async function askCheat(
   call: (path: string, body: unknown) => Promise<Response>,
   request: CheatRequest,
-): Promise<CheatView | null> {
+): Promise<CheatViewRead | null> {
   try {
     const response = await call("triche", request);
     return response.ok ? readCheat(await response.json()) : null;
@@ -34,7 +34,7 @@ export async function askCheat(
 }
 
 /** Le point rouge de l'onglet : combien de signalements restent à regarder. */
-export function cheatCount(view: CheatView): number {
+export function cheatCount(view: CheatViewRead): number {
   return view.signalements.length;
 }
 
@@ -54,7 +54,7 @@ export function cheatDate(at: number, lang: Lang): string {
 }
 
 /** Le nom d'un compte, ou « Sans nom » s'il n'en a pas. */
-export function cheatName(account: CheatAccount, lang: Lang): string {
+export function cheatName(account: CheatAccountRead, lang: Lang): string {
   return account.nom ?? translate(lang, "cheat.noName");
 }
 
@@ -62,7 +62,7 @@ export function cheatName(account: CheatAccount, lang: Lang): string {
  * Ce que le gardien sait d'un compte, sur une ligne : palier, zone, place, monde, puis visiteur
  * ou lié à un e-mail (oui ou non, jamais l'e-mail). Un fait que le serveur n'a pas est sauté.
  */
-export function cheatFacts(account: CheatAccount, lang: Lang): string {
+export function cheatFacts(account: CheatAccountRead, lang: Lang): string {
   const facts: (string | null)[] = [
     account.palier === null ? null : cheatText("cheat.tier", account.palier, lang),
     account.zone === null ? null : translate(lang, zoneNameKey(account.zone)),
@@ -74,7 +74,7 @@ export function cheatFacts(account: CheatAccount, lang: Lang): string {
 }
 
 /** Dans un pillage : qui profite, qui est pillé, et combien de fois ; rien hors pillage. */
-export function cheatRole(account: CheatAccount, lang: Lang): string | null {
+export function cheatRole(account: CheatAccountRead, lang: Lang): string | null {
   if (account.role === null) return null;
   const key = account.role === "profite" ? "cheat.profits" : "cheat.raided";
   return cheatText(key, account.pillages, lang);
@@ -87,7 +87,7 @@ export interface CheatWaiting {
 }
 
 /** Rien tant que la vue n'est pas là, ni quand il ne reste rien à regarder. */
-export function cheatWaiting(view: CheatView | null, lang: Lang): CheatWaiting | undefined {
+export function cheatWaiting(view: CheatViewRead | null, lang: Lang): CheatWaiting | undefined {
   const count = view === null ? 0 : cheatCount(view);
   return count > 0 ? { count, name: cheatText("cheat.entry", count, lang) } : undefined;
 }

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { CHEAT, CHEAT_REPORT_ACCOUNTS, CheatSchema, CheatViewSchema } from "./index";
+import {
+  CHEAT,
+  CHEAT_REPORT_ACCOUNTS,
+  CheatSchema,
+  CheatViewReadSchema,
+  CheatViewSchema,
+} from "./index";
 
 describe("la lutte contre la triche", () => {
   it("la marque de l'IP est gardée 30 jours, comme l'a décidé le propriétaire (ADR 0054)", () => {
@@ -61,6 +67,28 @@ describe("ce que voit le gardien", () => {
     const refuse = { ...vue, signalements: [{ ...vue.signalements[0], comptes: [avecMarque] }] };
     expect(CheatViewSchema.safeParse(refuse).success).toBe(false);
     expect(CheatViewSchema.safeParse({ ...vue, email: "x@y.z" }).success).toBe(false);
+  });
+
+  it("relu par le client, un champ en plus est écarté, à chaque niveau, sans refuser la vue", () => {
+    const avecMarque = { ...compte, marque: "a".repeat(64) };
+    const plus = {
+      ...vue,
+      email: "x@y.z",
+      signalements: [{ ...vue.signalements[0], neuf: 1, comptes: [avecMarque] }],
+    };
+    const lu = CheatViewReadSchema.safeParse(plus);
+    expect(lu.success && lu.data).toEqual(vue);
+    expect(CheatViewReadSchema.safeParse({ signalements: [] }).success).toBe(false);
+    const plein = {
+      ...vue,
+      signalements: [
+        {
+          ...vue.signalements[0],
+          comptes: Array.from({ length: CHEAT_REPORT_ACCOUNTS + 1 }, () => compte),
+        },
+      ],
+    };
+    expect(CheatViewReadSchema.safeParse(plein).success).toBe(false);
   });
 
   it("21 comptes au plus par signalement, la borne de la base", () => {

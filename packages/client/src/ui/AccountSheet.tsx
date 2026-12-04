@@ -1,4 +1,4 @@
-import type { CheatView, TextKey } from "@o27/data";
+import type { CheatViewRead, TextKey } from "@o27/data";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Account } from "../game/api";
 import { cheatWaiting } from "../game/cheat";
@@ -50,7 +50,7 @@ export function AccountSheet({ account, community, installer, lang, onClose, onD
   /** Les statistiques : `undefined` tant qu'on ne sait pas, `null` pour un compte ordinaire. */
   const [stats, setStats] = useState<GameStats | null | undefined>(undefined);
   /** La triche : `null` tant qu'on ne sait pas, et pour un compte ordinaire. */
-  const [cheat, setCheat] = useState<CheatView | null>(null);
+  const [cheat, setCheat] = useState<CheatViewRead | null>(null);
   const install = useSyncExternalStore(installer.subscribe, installer.mode);
 
   // Seul un gardien voit l'entrée des statistiques et celle de la triche : on le demande au

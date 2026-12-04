@@ -36,7 +36,9 @@ export const CHEAT: CheatRules = CheatSchema.parse({
  */
 export const CHEAT_REPORT_ACCOUNTS = 21;
 
-// Les champs de la vue du gardien, écrits une fois, pour pouvoir les relire de plus d'une façon.
+// Les champs de la vue du gardien, écrits une fois : le serveur les envoie par des schémas stricts
+// (rien de plus ne part), le client les relit par des schémas souples (spécification R-142,
+// partie 13) : un champ qu'un serveur plus récent ajoute est écarté sans cacher l'onglet.
 
 /** Un compte d'un signalement, tel que le voit le gardien (jamais d'e-mail ni de marque). */
 const accountFields = {
@@ -78,3 +80,24 @@ export const CheatViewSchema = z.strictObject({
   marquesDuJour: marksField,
 });
 export type CheatView = z.infer<typeof CheatViewSchema>;
+
+/**
+ * La même vue, relue par le client : les mêmes champs, et un champ inconnu écarté. Le client n'a
+ * que ces types-ci : un champ que le serveur ajoute ne change rien au site tant qu'il ne l'écrit
+ * pas ici.
+ */
+const CheatAccountReadSchema = z.object(accountFields);
+export type CheatAccountRead = z.infer<typeof CheatAccountReadSchema>;
+
+export const CheatViewReadSchema = z.object({
+  signalements: z
+    .array(
+      z.object({
+        ...reportFields,
+        comptes: z.array(CheatAccountReadSchema).max(CHEAT_REPORT_ACCOUNTS),
+      }),
+    )
+    .max(50),
+  marquesDuJour: marksField,
+});
+export type CheatViewRead = z.infer<typeof CheatViewReadSchema>;

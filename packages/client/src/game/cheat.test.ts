@@ -1,5 +1,6 @@
 // L'onglet « Triche » vu du client (R-142c2) : la réponse du serveur est relue par le schéma de
-// `data`, et rien de tordu n'est montré ; le compte des signalements fait le point rouge.
+// `data`, qui écarte un champ inconnu ; rien de tordu n'est montré ; le compte des signalements
+// fait le point rouge.
 import { describe, expect, it } from "vitest";
 import {
   askCheat,
@@ -55,10 +56,15 @@ describe("la vue de la triche relue", () => {
     expect(readCheat(VIEW)).toEqual(VIEW);
   });
 
+  it("un champ inconnu, venu d'un serveur plus récent, est écarté sans cacher l'onglet", () => {
+    const view = readCheat({ ...VIEW, nouveau: "a@b.c" });
+    expect(view).toEqual(VIEW);
+    expect(JSON.stringify(view)).not.toContain("a@b.c");
+  });
+
   it("une vue tordue n'est pas montrée", () => {
     expect(readCheat("tordu")).toBeNull();
     expect(readCheat({ signalements: [] })).toBeNull();
-    expect(readCheat({ ...VIEW, email: "a@b.c" })).toBeNull();
     const unknownKind = { ...VIEW, signalements: [{ ...VIEW.signalements[1], sorte: "ami" }] };
     expect(readCheat(unknownKind)).toBeNull();
   });
