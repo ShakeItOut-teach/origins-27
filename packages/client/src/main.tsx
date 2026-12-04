@@ -22,7 +22,7 @@ import type { Installer } from "./game/visit";
 import { CrashScreen } from "./ui/CrashScreen";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
 import { LinkArrivalSheet } from "./ui/OnDemandViews";
-import { OutdatedScreen } from "./ui/OutdatedScreen";
+import { OutdatedGate } from "./ui/OutdatedGate";
 import { SessionLostSheet } from "./ui/SessionLostSheet";
 import { SeasonGate } from "./ui/SeasonGate";
 import { SpeedBadge } from "./ui/SpeedBadge";
@@ -173,48 +173,50 @@ function Root() {
   // Une erreur de rendu ne laisse jamais une page blanche : la barrière propose de recharger.
   return (
     <ErrorBoundary fallback={<CrashScreen lang={lang} />}>
-      {speed !== 1 && <SpeedBadge speed={speed} lang={lang} />}
-      {api !== null && linkReturn && (
-        <LinkArrivalSheet
-          link={api.link}
-          lang={lang}
-          onRetry={() => {
-            window.location.reload();
-          }}
-        />
-      )}
-      {api !== null && (
-        <SessionLostSheet
-          session={api.session}
-          account={api.account}
-          lang={lang}
-          onStartOver={() => {
-            // Le choix du joueur : une nouvelle partie, l'ancienne n'est plus montrée ici.
-            api.session.startOver();
+      {/* Un site devenu trop ancien pour le serveur : le jeu laisse sa place à « Recharger ». */}
+      <OutdatedGate outdated={guarded?.outdated ?? null} lang={lang}>
+        {speed !== 1 && <SpeedBadge speed={speed} lang={lang} />}
+        {api !== null && linkReturn && (
+          <LinkArrivalSheet
+            link={api.link}
+            lang={lang}
+            onRetry={() => {
+              window.location.reload();
+            }}
+          />
+        )}
+        {api !== null && (
+          <SessionLostSheet
+            session={api.session}
+            account={api.account}
+            lang={lang}
+            onStartOver={() => {
+              // Le choix du joueur : une nouvelle partie, l'ancienne n'est plus montrée ici.
+              api.session.startOver();
+              window.localStorage.removeItem(SAVE_KEY);
+              window.location.reload();
+            }}
+          />
+        )}
+        <SeasonGate
+          store={store}
+          clock={clock}
+          account={api?.account ?? null}
+          community={api?.community ?? null}
+          installer={installer}
+          onAccountDeleted={() => {
+            // Le compte n'existe plus : l'appareil oublie la partie et repart de zéro.
             window.localStorage.removeItem(SAVE_KEY);
             window.location.reload();
           }}
+          lang={lang}
+          onSwitchLang={() => {
+            const next = lang === "fr" ? "en" : "fr";
+            saveLang(window.localStorage, next);
+            setLang(next);
+          }}
         />
-      )}
-      <SeasonGate
-        store={store}
-        clock={clock}
-        account={api?.account ?? null}
-        community={api?.community ?? null}
-        installer={installer}
-        onAccountDeleted={() => {
-          // Le compte n'existe plus : l'appareil oublie la partie et repart de zéro.
-          window.localStorage.removeItem(SAVE_KEY);
-          window.location.reload();
-        }}
-        lang={lang}
-        onSwitchLang={() => {
-          const next = lang === "fr" ? "en" : "fr";
-          saveLang(window.localStorage, next);
-          setLang(next);
-        }}
-      />
-      {guarded !== null && <OutdatedScreen outdated={guarded.outdated} lang={lang} />}
+      </OutdatedGate>
     </ErrorBoundary>
   );
 }
