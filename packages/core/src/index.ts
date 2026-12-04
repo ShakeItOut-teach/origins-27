@@ -259,6 +259,7 @@ export {
   summarizeAbsence,
 } from "./player";
 export type { AbsenceSummary, Creature, WorldPlace } from "./player";
+export { SAVE_VERSION, isNewerSave } from "./save-version";
 export {
   cancelReturnMs,
   cellSlot,

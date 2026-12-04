@@ -446,7 +446,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 2, 18 ; socle n° 4
 
-### R-06 — Un site resté ouvert propose de recharger quand le serveur est plus récent
+### R-06 — Un site resté ouvert propose de recharger quand le serveur est plus récent — fait le 04/12/2026
 
 - **Règles :** C-16, F-04
 - **Gravité :** bloquant

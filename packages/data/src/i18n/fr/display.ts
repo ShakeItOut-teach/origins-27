@@ -7,6 +7,9 @@ export const frDisplay = {
   "action.reload": "Recharger",
   "crash.title": "L’affichage s’est interrompu",
   "crash.text": "Votre partie est gardée. Rechargez la page pour la retrouver.",
+  "outdated.title": "Une nouvelle version du jeu est arrivée",
+  "outdated.text":
+    "Votre partie est gardée. Rechargez la page pour continuer avec la nouvelle version.",
   "plate.still.cell": "Fig. 1. — Une cellule, en planche fixe : la vôtre ne peut pas s’animer ici.",
   "plate.still.map": "Planche fixe : la carte ne peut pas s’animer ici.",
 } as const;

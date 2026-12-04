@@ -14,6 +14,7 @@ import { SERVER } from "./game/config";
 import { countGesturesOn } from "./game/gestures";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
 import { SAVE_KEY, createStore } from "./game/store";
+import { stopWhenTooOld } from "./game/tooOld";
 import { initialLang, saveLang } from "./game/text";
 import type { Lang } from "./game/text";
 import { deviceKind, installMode, rememberSource, sourceOf } from "./game/visit";
@@ -21,6 +22,7 @@ import type { Installer } from "./game/visit";
 import { CrashScreen } from "./ui/CrashScreen";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
 import { LinkArrivalSheet } from "./ui/OnDemandViews";
+import { OutdatedScreen } from "./ui/OutdatedScreen";
 import { SessionLostSheet } from "./ui/SessionLostSheet";
 import { SeasonGate } from "./ui/SeasonGate";
 import { SpeedBadge } from "./ui/SpeedBadge";
@@ -149,13 +151,16 @@ void api?.link.then((arrival) => {
   }
 });
 
+// Un serveur plus récent que ce site : plus rien ne part, l'écran propose de recharger (R-06).
+const guarded = api === null ? null : stopWhenTooOld(api);
+
 const clock = trial ? trialClock(window.localStorage, () => Date.now(), speed) : () => Date.now();
 const store = createStore({
   clock,
   ...(trial ? { saveKey: TRIAL_SAVE_KEY } : {}),
   storage: window.localStorage,
   newSeed: () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1,
-  ...(api === null ? {} : { remote: api }),
+  ...(guarded === null ? {} : { remote: guarded.remote }),
 });
 
 function Root() {
@@ -209,6 +214,7 @@ function Root() {
           setLang(next);
         }}
       />
+      {guarded !== null && <OutdatedScreen outdated={guarded.outdated} lang={lang} />}
     </ErrorBoundary>
   );
 }

@@ -6,9 +6,10 @@ import { z } from "zod";
 
 /**
  * `goTo` : le champ « Aller à » de la carte ; `stockOpen` : le stock ouvert ; `stockNewSeen` :
- * un objet nouveau vu dans le stock (spécification R-141, section 14).
+ * un objet nouveau vu dans le stock (spécification R-141, section 14) ; `tooOldSeen` : un site
+ * resté ouvert, devenu trop ancien pour le serveur, propose de recharger (tâche R-06).
  */
-export const GESTURES = ["goTo", "stockOpen", "stockNewSeen"] as const;
+export const GESTURES = ["goTo", "stockOpen", "stockNewSeen", "tooOldSeen"] as const;
 export type Gesture = (typeof GESTURES)[number];
 /**
  * Au plus, pour un geste, entre deux visites : un compte plus grand serait abîmé ou inventé.
