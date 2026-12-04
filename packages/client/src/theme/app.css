@@ -63,9 +63,15 @@ p {
   --dock-room: 56px;
 }
 
-/* Au téléphone, la cellule n'est qu'à un toucher, dans le premier onglet. */
+/* Au téléphone, la cellule n'est qu'à un toucher, dans le premier onglet. Elle est cachée
+   sans être retirée : retirée, ses médaillons rejouaient leur apparition à chaque retour et
+   restaient pâles une demi-seconde. */
 .lens.is-aside {
-  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* Sur la cellule en petit, un seul geste : y revenir. */
@@ -4172,15 +4178,20 @@ body.trial {
 
   /* La cellule reste sous les yeux, en petit, en haut à droite ; la toucher y ramène. */
   .lens.is-aside {
-    display: block;
-    position: fixed;
     top: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + var(--space-5));
     right: var(--space-5);
+    left: auto;
+    visibility: visible;
+    pointer-events: auto;
     z-index: var(--layer-top-bar);
     width: 252px;
   }
 
-  .lens.is-aside .slot,
+  /* Les médaillons sont cachés sans être retirés, pour la même raison qu'au téléphone. */
+  .lens.is-aside .slot {
+    visibility: hidden;
+  }
+
   .lens.is-aside .scale-bar,
   .lens.is-aside .hint {
     display: none;
