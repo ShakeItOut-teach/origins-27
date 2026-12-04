@@ -3,10 +3,13 @@
 Date : 2026-12-03 · État : **proposition ; le propriétaire a répondu le 03/12/2026 aux
 questions qu'elle posait (ADR 0054, ADR 0055, ADR 0057 et ADR 0058). Ces ADR l'emportent sur ce
 document pour ce qu'ils décident. Construit : R-142a, aucun échange entre joueurs, R-142b, la
-marque de l'IP, et R-142c, les signalements, avec leur onglet (R-142c2, partie 13).** Tâche R-142
+marque de l'IP, et R-142c, les signalements, avec leur onglet (R-142c2, partie 13) ; contrôle
+de l'en-tête fabriqué réussi en ligne le 04/12/2026 (partie 13).** Tâche R-142
 du plan `docs/plans/2026-11-29-mise-aux-regles.md`.
 
-Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité. Tout le reste
+Ce qui est entre guillemets et attribué au propriétaire est copié de l'ADR cité, sauf sa
+réponse du 04/12/2026 (partie 11), copiée mot pour mot de sa réponse et à inscrire dans un ADR
+au début de R-142d. Tout le reste
 est marqué : un **fait** se vérifie dans le dépôt ; une **lecture** est notre façon de
 comprendre ses mots, à lui faire confirmer ; une **proposition** est de nous, pas de lui, et
 attend son choix. Les points qui restent à lui faire préciser sont en partie 11. Un texte
@@ -201,9 +204,10 @@ Proposition, dans le cadre décidé (ADR 0054, section 5) :
   `B-02`). Il lit l'adresse posée par le relais de la plateforme, qui remplace ce que le client
   aurait envoyé. Le candidat est `cf-connecting-ip`, si Cloudflare est bien devant Supabase et
   le pose lui-même.
-  Fait à vérifier : la documentation de Supabase ne dit pas quel en-tête ses relais
-  réécrivent. Cela reste à vérifier en ligne, une fois la clé posée : c'est le contrôle de
-  l'en-tête fabriqué (partie 13).
+  La documentation de Supabase ne dit pas quel en-tête ses relais réécrivent. Fait, vérifié
+  en ligne le 04/12/2026 par le contrôle de l'en-tête fabriqué (partie 13) : la plateforme
+  refuse une visite qui porte un `cf-connecting-ip` écrit par le client, avant qu'elle
+  n'arrive à la fonction.
 - La fonction du serveur passe au jeu cet en-tête, tel quel, comme elle passe déjà l'en-tête
   `Authorization` : rien de plus (règle `B-04`).
 - `packages/server` en fait une **marque** : une empreinte HMAC-SHA-256, faite avec une clé
@@ -218,8 +222,8 @@ Proposition, dans le cadre décidé (ADR 0054, section 5) :
 - La marque n'apparaît jamais dans un journal, une statistique, une réponse au client, ni dans
   l'écran du propriétaire : il voit seulement « même IP : oui » (règles `C-09`, `B-16`,
   `B-18`).
-- **Tant que la source n'est pas prouvée sûre**, par le contrôle de la partie 13 (R-142b), la
-  même IP ne fait partir **aucune** sanction automatique : seulement un signalement, que le
+- **Tant que la source n'est pas prouvée sûre**, par le contrôle de la partie 13 (R-142b, réussi
+  le 04/12/2026), la même IP ne fait partir **aucune** sanction automatique : seulement un signalement, que le
   propriétaire regarde. Sinon, quelqu'un qui connaît l'IP d'un joueur pourrait la recopier
   dans l'en-tête, le piller, et faire effacer sa cellule.
 
@@ -450,14 +454,17 @@ réserves en ouvrait de nouvelles, qui ont aussi leur réponse le 03/12/2026 (AD
 - **Les lectures de ces mots, et la réserve pleine à l'annulation** : confirmées, « Oui
   (Recommandé) » et « Oui, tout (Recommandé) » (ADR 0058, section 4).
 
-Une question reste ouverte (ADR 0058, section 5) : il n'y a pas répondu.
+La question restée ouverte après l'ADR 0058 (section 5) a sa réponse le 04/12/2026.
 
 - **Le préjudice d'une même IP seule, jugée « Tricheur ».** Question : « Triche : vous jugez
   « Tricheur » un compte signalé pour la même IP, sans pillage arrangé vu par le jeu. Quel est
   son préjudice, que les léviathans reprennent ? » Proposition, pas de lui : tout le butin pris
   entre les comptes du signalement, cette saison ; s'il est nul, le compte n'a pas triché
-  (section 5 de l'ADR 0058). À lui reposer avant de construire le bouton « Triche », dans R-142d
-  (partie 13). D'ici là, R-142c ne fait qu'écarter : aucun signalement ne peut être jugé « Triche ».
+  (section 5 de l'ADR 0058). Tant que R-142d n'est pas construit, R-142c ne fait qu'écarter :
+  aucun signalement ne peut être jugé « Triche ». Reposée le 04/12/2026, il a répondu « Butin entre eux (Recommandé) », puis il a écrit : « S'il
+  ne se volent pas des ressources ou que c'est à l'équilibre de 20% d'écart ce n'est pas grave.
+  ce ne sont pas des tricheurs ce sont juste des amis qui jouent ensemble ». Elle s'inscrira
+  dans un ADR au début de R-142d, avec notre lecture de ses 20 %, marquée comme une lecture.
 
 Les 3 points de l'ADR 0054 (« Ce qui reste à préciser pour R-142 ») ont leur réponse le
 03/12/2026 (ADR 0055) :
@@ -490,14 +497,24 @@ vérification en ligne.
    `packages/server/src/mark.ts` (tests : `mark.test.ts`) ; `marques_adresse` et sa purge
    bornée (tests : `supabase/tests/acces.sql`, section 8 quater) ; le texte de la page de
    confidentialité (test : `packages/client/src/ui/LegalPanel.test.ts`).
-   **Reste à faire** : le propriétaire pose la clé `IP_MARK_KEY` une fois, dans les réglages
-   des fonctions de Supabase ; puis le **contrôle de l'en-tête fabriqué**. Sa seule définition :
+   La clé `IP_MARK_KEY` est posée par le propriétaire, une fois, dans les réglages des
+   fonctions de Supabase. Le **contrôle de l'en-tête fabriqué**, sa seule définition :
    sur la partie de test autorisée, le même jour, une visite `/etat` sans en-tête ajouté, deux
    visites portant chacune un `cf-connecting-ip` fabriqué différent, et une visite portant un
    `x-forwarded-for` fabriqué, doivent toutes donner la même marque : une seule ligne dans
    `marques_adresse` pour ce jour. Il se fait en ligne seulement, car aucun test local ne
-   montre ce que fait le relais de la vraie plateforme ; ses résultats sont écrits ici. Tant
-   qu'il n'est pas fait et réussi, la même IP ne fait qu'un signalement.
+   montre ce que fait le relais de la vraie plateforme ; ses résultats sont écrits ici. Avant
+   lui, la même IP ne faisait qu'un signalement.
+   **Fait le 04/12/2026, réussi**, sur la partie de test devenue gardien, la clé posée. Des
+   visites `POST …/etat` du même jour, avec, lu après chacune dans l'onglet « Triche », le
+   nombre de marques du jour (`marquesDuJour`) : avant, 1 (la visite du navigateur) ; sans
+   en-tête ajouté, réponse 200, toujours 1 ; un `cf-connecting-ip` fabriqué (203.0.113.7),
+   réponse 403, 1 ; un autre (198.51.100.9), réponse 403, 1 ; un `x-forwarded-for` fabriqué
+   (192.0.2.44), réponse 200, 1. Une seule marque pour le jour. La plateforme (Cloudflare,
+   « error code: 1000 ») refuse la visite qui porte un `cf-connecting-ip` venu du client,
+   avant la fonction ; un `x-forwarded-for` fabriqué arrive, mais le jeu ne le lit pas. La
+   condition de la partie 5.1 est donc remplie ; ce que la même IP pourra faire partir reste
+   décidé par les parties 5 et 6 et par les ADR.
 3. **R-142c — Les signalements** : la base et le serveur sont construits (`CHEAT.windowDays`,
    `CHEAT.minRaids`, `signalements_triche` et `signalements_comptes`, la détection dans
    `noter_marque` et `regler_attaque`, `POST …/triche` dans `packages/server/src/cheat.ts` ;
@@ -510,19 +527,19 @@ vérification en ligne.
    `packages/client/src/game/cheat.test.ts`, `community.test.ts`,
    `packages/client/src/ui/CheatPanel.test.ts`). Une panne garde la carte et le dit sur elle.
    En attendant R-142d, un signalement, même IP seule (partie 5.3) ou avec pillages, ne peut
-   qu'être écarté. Reste à le
-   vérifier en ligne avec la partie de test, qui reçoit le droit de gardien le temps de
-   vérifier, puis le rend (ADR 0055, section 4) : ce droit s'inscrit dans la table `gardiens`
-   de la base en ligne, que seul le propriétaire peut toucher.
+   qu'être écarté. **Vérifié en ligne le 04/12/2026** avec la partie de test, qui a reçu le
+   droit de gardien le temps de vérifier (ADR 0055, section 4) : ce droit s'inscrit dans la
+   table `gardiens` de la base en ligne, que seul le propriétaire peut toucher. Reste à le
+   lui retirer à la fin des vérifications de R-142. Les entrées « Statistiques » et « Triche » de « Ma partie » apparaissent ;
+   l'onglet dit « Aucun signalement à regarder. » et « Vos visites marquées aujourd'hui : 1 ».
 4. **R-142d — L'avertissement** : le bouton « Triche » et son choix par compte (« Tricheur »,
    « Nourrissière », « Pas concerné », partie 6.2), avec ce qu'il faut pour juger (partie 6.1) ;
    `sanctions`, le champ `sanction` de l'état, l'avertissement qui part tout seul, sa fenêtre.
    Côté client, la vue se relira alors par un schéma qui écarte les champs inconnus au lieu de
    tout refuser : un champ nouveau ne doit pas cacher l'onglet à un gardien dont le site n'est
    pas encore à jour (le serveur garde son schéma strict, qui empêche un e-mail de sortir).
-   **Attend** la réponse du propriétaire sur le préjudice d'une même IP seule jugée
-   « Tricheur » (partie 11) : sans elle, « Tricheur » n'est pas proposé pour un signalement de
-   la même IP seule.
+   Commence par l'ADR qui inscrit la réponse du 04/12/2026 sur le préjudice d'une même IP
+   seule jugée « Tricheur » (partie 11).
 5. **R-142e — Le bannissement** : la descente, les léviathans, la fenêtre, l'annulation avec
    ou sans troupes.
 6. **R-142f — Les effacements** : la cellule du tricheur qui récidive, la cellule de la
@@ -540,8 +557,8 @@ vérification en ligne.
   « nourrissière », elle, perd sa cellule dès la première triche (ADR 0042, section 8).
 - **Une adresse fabriquée.** Si le jeu lisait un en-tête que le client peut écrire, un
   tricheur échapperait à la détection, et pourrait faire effacer la cellule d'un innocent en
-  recopiant son IP. D'où le contrôle de l'en-tête fabriqué, en ligne (partie 13), et aucune
-  sanction automatique sur la même IP avant ce contrôle (partie 5.1).
+  recopiant son IP. D'où le contrôle de l'en-tête fabriqué, en ligne (partie 13, réussi le
+  04/12/2026), et aucune sanction automatique sur la même IP avant ce contrôle (partie 5.1).
 - **Un pillé de la même box.** Même avec une IP lue de façon sûre, un joueur pillé 3 fois par
   quelqu'un de la même box ou du même réseau perd sa cellule sans avertissement : c'est la
   règle des « nourrissière » (ADR 0042, section 8 ; ADR 0054, section 1).

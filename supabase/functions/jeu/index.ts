@@ -43,8 +43,8 @@ Deno.serve(async (request) => {
     method: request.method,
     path: new URL(request.url).pathname,
     authorization: request.headers.get("Authorization"),
-    // Jamais `x-forwarded-for`, que le client peut écrire. Que le relais pose toujours
-    // `cf-connecting-ip` lui-même reste à vérifier en ligne (spécification R-142, partie 13).
+    // Jamais `x-forwarded-for`, que le client peut écrire. Un `cf-connecting-ip` venu du client
+    // est refusé par la plateforme (contrôle du 04/12/2026, spécification R-142, partie 13).
     address: request.headers.get("cf-connecting-ip"),
     body: () => request.json().catch(() => null),
   });

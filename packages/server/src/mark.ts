@@ -28,9 +28,8 @@ const KEY = /^[\x21-\x7e]{16,256}$/;
 /**
  * L'adresse lue dans `cf-connecting-ip` ; `null` si elle manque ou n'est pas une adresse.
  * Jamais `x-forwarded-for`, dont le premier élément peut être écrit par le client
- * (spécification R-142, partie 5.1). Que le relais de la plateforme remplace toujours un
- * `cf-connecting-ip` envoyé par le client reste à vérifier en ligne (partie 13) : tant que ce
- * n'est pas prouvé, la même IP ne fait partir aucune sanction automatique.
+ * (spécification R-142, partie 5.1). Un `cf-connecting-ip` envoyé par le client n'arrive pas
+ * jusqu'ici : la plateforme refuse la visite (contrôle fait en ligne le 04/12/2026, partie 13).
  */
 export function addressFrom(header: string | null): string | null {
   if (header === null) return null;
