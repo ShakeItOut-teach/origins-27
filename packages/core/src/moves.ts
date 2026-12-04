@@ -49,6 +49,12 @@ const OUTBOUND: ReadonlySet<OrderType> = new Set<OrderType>([
   "reinforceAlly",
 ]);
 
+/** Les refus d'un petit déplacement. */
+export type MoveRefusal = Extract<
+  OrderErrorCode,
+  "moving" | "otherZone" | "underAttack" | "busy" | "cellTaken" | "insufficient"
+>;
+
 /** Vrai si l'ordre doit attendre la fin du trajet. */
 export function waitsForMove(state: PlayerState, order: OrderType): boolean {
   return state.move !== null && (OUTBOUND.has(order) || order === "migrate");
@@ -75,6 +81,8 @@ export interface MoveOffer {
   readonly distance: number;
   readonly cost: Readonly<Record<"sugar" | "bricks", number>>;
   readonly durationMs: number;
+  /** L'heure d'arrivée si l'on part maintenant. */
+  readonly arrivesAt: number;
 }
 
 /**
@@ -85,13 +93,15 @@ export function moveOffer(state: PlayerState, cell: OceanCell): MoveOffer {
   const distance = Math.max(1, cellDistance(playerCell(state), cell));
   const price = MOVE.perCell[state.zone] ?? MOVE.perCell[MOVE.perCell.length - 1];
   const diameter = 2 * (BALANCE.ocean.zones[state.zone]?.outer ?? 1);
+  const durationMs = Math.round((distance * MOVE.crossHours * HOUR_MS) / diameter);
   return {
     distance,
     cost: {
       sugar: distance * (price?.sugar ?? 0) * MICRO,
       bricks: distance * (price?.bricks ?? 0) * MICRO,
     },
-    durationMs: Math.round((distance * MOVE.crossHours * HOUR_MS) / diameter),
+    durationMs,
+    arrivesAt: state.now + durationMs,
   };
 }
 
@@ -103,7 +113,7 @@ export function moveBlocked(
   state: PlayerState,
   cell: OceanCell,
   attacked: boolean,
-): OrderErrorCode | null {
+): MoveRefusal | null {
   if (state.move !== null) return "moving";
   if (zoneAt(cell.x, cell.y) !== state.zone) return "otherZone";
   if (attacked || attackWarning(state) !== null) return "underAttack";
@@ -120,8 +130,7 @@ export function moveBlocked(
 export function startMove(state: PlayerState, cell: OceanCell, attacked: boolean): Outcome {
   const blocked = moveBlocked(state, cell, attacked);
   if (blocked !== null) return { error: blocked };
-  const { cost, durationMs } = moveOffer(state, cell);
-  const arrivesAt = state.now + durationMs;
+  const { cost, arrivesAt } = moveOffer(state, cell);
   return {
     state: {
       ...state,
@@ -176,7 +185,7 @@ export function moveArrives(ready: PlayerState, at: number): Step {
 /** Les refus de « Remonter ». */
 export type MigrateRefusal = Extract<
   OrderErrorCode,
-  "surface" | "zoneClosed" | "busy" | "insufficient"
+  "moving" | "surface" | "zoneClosed" | "busy" | "insufficient"
 >;
 
 /**
@@ -184,6 +193,8 @@ export type MigrateRefusal = Extract<
  * sert pour dire le refus avant que le joueur ne touche le bouton.
  */
 export function migrateBlocked(state: PlayerState): MigrateRefusal | null {
+  // Comme pour tout ordre qui attend la fin d'un trajet.
+  if (waitsForMove(state, "migrate")) return "moving";
   const offer = migrateOffer(state, state.now);
   if (offer === null || offer.zone >= ZONE_COUNT) return "surface";
   if (!offer.open) return "zoneClosed";

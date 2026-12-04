@@ -78,18 +78,50 @@ describe("récolter un gisement de l'océan", () => {
 });
 
 describe("chasser une proie", () => {
-  const hunt = { mine: false, energy: 5, closed: null, restingFor: 0 };
+  const hunt = {
+    target: { id: "h:3,4" },
+    offer: { energy: 5 },
+    order: () => ({ type: "sendHunt" as const }),
+  };
 
   it("rien ne l'empêche, ou la raison qui tient", () => {
     const state = player();
     expect(preyBlocked(state, hunt, "fr")).toBeNull();
     expect(preyBlocked(state, { ...hunt, closed: "Trop haut" }, "fr")).toBe("Trop haut");
     expect(preyBlocked({ ...state, hunt: BUSY }, hunt, "fr")).toBe(fr("state.oneHunt"));
-    expect(preyBlocked({ ...state, hunt: BUSY }, { ...hunt, mine: true }, "fr")).toBeNull();
+    const mine = { prey: "h:3,4" } as never;
+    expect(preyBlocked({ ...state, hunt: mine }, hunt, "fr")).toBeNull();
     expect(preyBlocked({ ...state, raid: BUSY }, hunt, "fr")).toBe(fr("state.oneHunt"));
-    expect(preyBlocked(state, { ...hunt, restingFor: 90_000 }, "fr")).toMatch(/^Se regarnit · /);
+    const resting = { ...state, placeReadyAt: { "h:3,4": NOW + 90_000 } };
+    expect(preyBlocked(resting, hunt, "fr")).toMatch(/^Se regarnit · /);
     expect(preyBlocked({ ...state, troops: partyOf() }, hunt, "fr")).toBe(fr("state.noTroops"));
     expect(preyBlocked({ ...state, energy: 1 }, hunt, "fr")).toBe(fr("state.noEnergy"));
+  });
+});
+
+describe("pendant un trajet", () => {
+  it("aucune fiche n'envoie de cellules, et toutes le disent, comme le moteur", () => {
+    const state = player();
+    const moving = { ...state, move: { x: 3, y: 4, startsAt: NOW - 1, arrivesAt: NOW + 60_000 } };
+    const wait = fr("state.moving");
+    const raid = { ally: false, humanBlock: null, mine: false, closedFor: 0, energy: 5 };
+    expect(raidBlocked(moving, raid, "fr")).toBe(wait);
+    expect(placeBlocked(moving, { mine: false, energy: 5, restingFor: 0 }, "fr")).toBe(wait);
+    const deposit = { mine: false, energy: 5, zone: state.zone, left: 10 };
+    expect(depositBlocked(moving, deposit, "fr")).toBe(wait);
+    for (const order of ["sendHunt", "huntPredator", "tamePredator", "huntLeviathan"] as const) {
+      const hunt = {
+        target: { id: "h:3,4" },
+        offer: { energy: 5 },
+        closed: "Trop haut",
+        order: () => ({ type: order }),
+      };
+      expect(preyBlocked(moving, hunt, "fr")).toBe(wait);
+    }
+    const escort = { trip: 60_000, resolveAt: NOW + 120_000 };
+    expect(escortBlocked(moving, escort, "fr")).toBe(wait);
+    // Une fois arrivée, la cellule repart comme avant.
+    expect(raidBlocked(state, raid, "fr")).toBeNull();
   });
 });
 

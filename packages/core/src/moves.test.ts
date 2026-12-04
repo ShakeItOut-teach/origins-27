@@ -135,6 +135,7 @@ describe("se déplacer dans sa zone : le prix et la durée", () => {
     const far = moveOffer(state, freeCellAround(state, 20));
     expect(far.cost.sugar).toBeGreaterThan(near.cost.sugar);
     expect(far.durationMs).toBeGreaterThan(near.durationMs);
+    expect(near.arrivesAt).toBe(state.now + near.durationMs);
   });
 });
 

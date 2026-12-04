@@ -2,8 +2,8 @@ import { inRichWater, moveBlocked, moveOffer } from "@o27/core";
 import type { OceanCell, PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { formatCoords } from "../game/coords";
-import { formatArrival, moveRefusalKey } from "../game/move";
-import { formatAmount, formatCountdown, translate } from "../game/text";
+import { moveRefusalKey, moveTripText, richWatersText } from "../game/move";
+import { formatAmount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
 import { SheetFrame } from "./SheetFrame";
@@ -40,7 +40,7 @@ export function MoveSheet(props: {
       <p className="sheet-role">{t("label.moveText")}</p>
       {rich && (
         <p className="sheet-role move-rich" data-testid="move-rich">
-          {t("label.richWatersText")}
+          {richWatersText(lang)}
         </p>
       )}
       <div className="costs">
@@ -55,14 +55,7 @@ export function MoveSheet(props: {
         ))}
       </div>
       <p className="sheet-role" data-testid="move-trip">
-        {t("label.moveTrip")
-          .replace("{n}", String(offer.distance))
-          .replace("{d}", formatCountdown(offer.durationMs, lang))}{" "}
-        ·{" "}
-        {t("label.moveArrives").replace(
-          "{t}",
-          formatArrival(state.now + offer.durationMs, state.now, lang),
-        )}
+        {moveTripText(offer, state.now, lang)}
       </p>
       <StorageHint state={state} cost={cost} lang={lang} onOpenStore={onOpenStore} />
       {refusal !== null && (

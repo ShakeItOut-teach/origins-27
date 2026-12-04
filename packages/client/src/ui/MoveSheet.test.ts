@@ -65,7 +65,8 @@ describe("la fiche « Se déplacer ici »", () => {
     const html = sheet(state, cell);
     expect(html).toContain("Se déplacer ici");
     expect(html).toMatch(/\d+ cases · /);
-    expect(html).toContain("Arrivée à");
+    expect(html).toContain("arrivée à");
+    expect(html).toContain("attaque vous vise");
     expect(html).toContain("on ne peut pas l’annuler");
     expect(html).not.toContain('data-testid="move-status"');
     expect(html).not.toContain('data-testid="move-rich"');

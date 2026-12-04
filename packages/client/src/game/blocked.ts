@@ -1,10 +1,12 @@
 /**
  * Pourquoi une fiche ne peut pas envoyer ses cellules maintenant : la phrase que le joueur lit
  * sous le bouton, `null` quand rien ne l'en empêche. Une fonction par sorte de fiche ; la
- * première raison qui tient est la seule dite.
+ * première raison qui tient est la seule dite. Pendant un trajet, c'est toujours celle-là, comme
+ * pour le moteur (`waitsForMove`).
  */
-import { partySize } from "@o27/core";
+import { partyOf, partySize, waitsForMove } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import type { OrderType, TroopId } from "@o27/data";
 import { formatAway, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -24,6 +26,7 @@ export interface RaidSituation {
 
 /** Attaquer un rival. */
 export function raidBlocked(state: PlayerState, raid: RaidSituation, lang: Lang): string | null {
+  if (waitsForMove(state, "sendRaid")) return translate(lang, "state.moving");
   if (raid.ally) return translate(lang, "state.ally");
   if (raid.humanBlock !== null) return raid.humanBlock;
   if ((state.raid !== null && !raid.mine) || state.hunt !== null) {
@@ -51,6 +54,7 @@ export function placeBlocked(
   trip: TripSituation & { readonly restingFor: number },
   lang: Lang,
 ): string | null {
+  if (waitsForMove(state, "sendExpedition")) return translate(lang, "state.moving");
   if (state.expedition !== null && !trip.mine) return translate(lang, "state.oneAtATime");
   if (trip.restingFor > 0) {
     return translate(lang, "state.restingFor").replace("{t}", formatDuration(trip.restingFor));
@@ -65,6 +69,7 @@ export function depositBlocked(
   trip: TripSituation & { readonly zone: number; readonly left: number },
   lang: Lang,
 ): string | null {
+  if (waitsForMove(state, "gather")) return translate(lang, "state.moving");
   if (trip.zone > state.zone) return translate(lang, "state.zoneClosed");
   if (state.expedition !== null && !trip.mine) return translate(lang, "state.oneAtATime");
   if (trip.left <= 0) return translate(lang, "state.depleted");
@@ -72,25 +77,29 @@ export function depositBlocked(
   return null;
 }
 
+/** Ce que la fiche d'une chasse sait de sa cible : la fiche la passe telle quelle. */
+export interface HuntSituation {
+  readonly target: { readonly id: string };
+  readonly offer: { readonly energy: number };
+  /** Une raison propre à cette cible (trop haute, par exemple). */
+  readonly closed?: string | null;
+  /** L'ordre que la fiche enverrait : chasser une proie, un prédateur, le Léviathan… */
+  readonly order: (party: Readonly<Record<TroopId, number>>) => { readonly type: OrderType };
+}
+
 /** Chasser une proie de la goutte, un prédateur ou le Léviathan. */
-export function preyBlocked(
-  state: PlayerState,
-  hunt: TripSituation & {
-    /** Une raison propre à cette cible (trop haute, par exemple). */
-    readonly closed: string | null;
-    readonly restingFor: number;
-  },
-  lang: Lang,
-): string | null {
-  if (hunt.closed !== null) return hunt.closed;
-  if ((state.hunt !== null && !hunt.mine) || state.raid !== null) {
+export function preyBlocked(state: PlayerState, hunt: HuntSituation, lang: Lang): string | null {
+  if (waitsForMove(state, hunt.order(partyOf()).type)) return translate(lang, "state.moving");
+  if (hunt.closed !== undefined && hunt.closed !== null) return hunt.closed;
+  if ((state.hunt !== null && state.hunt.prey !== hunt.target.id) || state.raid !== null) {
     return translate(lang, "state.oneHunt");
   }
-  if (hunt.restingFor > 0) {
-    return translate(lang, "state.restingFor").replace("{t}", formatDuration(hunt.restingFor));
+  const restingFor = (state.placeReadyAt[hunt.target.id] ?? 0) - state.now;
+  if (restingFor > 0) {
+    return translate(lang, "state.restingFor").replace("{t}", formatDuration(restingFor));
   }
   if (partySize(state.troops) === 0) return translate(lang, "state.noTroops");
-  if (state.energy < hunt.energy) return translate(lang, "state.noEnergy");
+  if (state.energy < hunt.offer.energy) return translate(lang, "state.noEnergy");
   return null;
 }
 
@@ -103,6 +112,7 @@ export function escortBlocked(
   escort: { readonly trip: number | null; readonly resolveAt: number },
   lang: Lang,
 ): string | null {
+  if (waitsForMove(state, "reinforceAlly")) return translate(lang, "state.moving");
   if (state.escort !== null) return translate(lang, "feed.busy");
   const late = escort.trip === null || state.now + escort.trip > escort.resolveAt;
   return late ? translate(lang, "feed.tooLate") : null;

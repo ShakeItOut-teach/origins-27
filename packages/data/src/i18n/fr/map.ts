@@ -123,12 +123,13 @@ export const frMap = {
   "action.moveHere": "Se déplacer ici",
   "label.movePick": "Choisir une case de l’océan",
   "label.moveText":
-    "Un trajet lent, payé au départ : on ne peut pas l’annuler. Votre cellule reste à sa case jusqu’à l’arrivée.",
-  "label.moveTrip": "{n} cases · {d}",
+    "Un trajet lent, payé au départ : on ne peut pas l’annuler. Votre cellule reste à sa case jusqu’à l’arrivée. Impossible tant qu’une attaque vous vise.",
+  "label.moveTrip": "{n} cases · {d} · arrivée à {t}",
+  "label.moveTripOne": "1 case · {d} · arrivée à {t}",
   "label.moveArrives": "Arrivée à {t}",
   "label.richWaters": "Eaux riches",
   "label.richWatersText":
-    "Eaux riches : les gisements qui y naissent sont chargés de moitié en plus. Elles changent de place chaque semaine.",
+    "Eaux riches : les gisements qui y naissent sont chargés de {n} % en plus. Elles changent de place tous les {d} jours.",
   "state.moveUnderAttack": "Impossible tant qu’une attaque vous vise : attendez son combat.",
   "state.moveCellTaken":
     "Cette case est prise : un organisme est trop près. Touchez une case un peu plus loin.",

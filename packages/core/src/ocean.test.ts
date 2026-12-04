@@ -319,7 +319,12 @@ describe("remonter", () => {
     const state = { ...poor, resources: rich };
     const busy = ok(state, { type: "gather", deposit: nearestDeposit(state, 0).id }, state.now);
     const top = { ...atTier6(26, ZONE_COUNT - 1), resources: rich };
-    for (const each of [early, poor, busy, top]) {
+    const cell = { x: playerCell(state).x + 1, y: playerCell(state).y };
+    const moving = {
+      ...state,
+      move: { ...cell, startsAt: state.now, arrivesAt: state.now + 60_000 },
+    };
+    for (const each of [early, poor, busy, top, moving]) {
       expect(migrateBlocked(each)).toBe(refusal(each, { type: "migrate" }, each.now));
     }
     expect(migrateBlocked(state)).toBeNull();

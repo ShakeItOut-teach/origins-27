@@ -657,15 +657,26 @@ La tâche 3 se fait en deux PR. **La première, le moteur et le serveur, est fai
 - un refus dit le chemin, avec le texte prévu par le moteur (`moveBlocked`, `game/move.ts`) :
   une autre zone renvoie à « Remonter », une case prise à une case un peu plus loin, des
   cellules dehors à les rappeler. Une attaque d'un autre joueur, seul le serveur la connaît :
-  la fiche dit la règle, et le serveur refuse ;
+  la fiche dit la règle (« Impossible tant qu'une attaque vous vise »), et le serveur refuse.
+  Ce refus-là arrive après coup : comme tout refus du serveur aujourd'hui, le trajet disparaît
+  de l'écran sans un mot, et ce manque est celui de R-38 (_Un ordre refusé dit pourquoi_) ;
+- pendant le trajet, chaque fiche qui ferait sortir des cellules (récolte, expédition, chasse,
+  prédateur, Léviathan, attaque d'un rival, renforts) et « Remonter » s'éteignent et disent
+  « Un trajet est déjà en cours » : la raison vient du moteur (`waitsForMove`,
+  `migrateBlocked`), dite par `game/blocked.ts` et `game/move.ts` ;
+- les textes prennent leurs chiffres dans `data` : la charge des eaux riches et leur durée
+  (`BALANCE.ocean.richWaters`), la ligne du trajet en un seul texte, au singulier pour une case ;
 - pendant le trajet, un pointillé va de la cellule à la case visée, qui porte l'heure d'arrivée
   (`oceanMove.ts`) ; les eaux riches sont un lavis de bleu de Prusse cerné d'un pointillé, avec
   leur nom de près ; la carte montre les autres humains à leur case propre (`seenOrganisms`) ;
 - avant, un remaniement seul (`C-13`) : la fiche « Remonter » sort de `WorldView.tsx`
-  (`MigrateSheet.tsx`), le dessin des trajets d'`OceanCanvas.tsx` (`oceanTrails.ts`) ;
+  (`MigrateSheet.tsx`), le dessin des trajets d'`OceanCanvas.tsx` (`oceanTrails.ts`) ; puis
+  un second (`C-13`) : les refus des fiches sortent des écrans (`game/blocked.ts`), celui de
+  « Remonter » vient du moteur (`migrateBlocked`) ;
 - captures : `capture/r-141-deplacements-ecran/` (hors dépôt). Reste, pour la mesure de la
   partie 14 : la distance, le prix payé et la part des trajets qui finissent dans des eaux
-  riches ne sont pas encore comptés (seul le nombre d'ordres l'est, par le serveur).
+  riches ne sont pas encore comptés (seul le nombre d'ordres l'est, par le serveur) : la
+  tâche R-141 du plan le garde (`C-17`).
 
 Le groupement de l'alliance (6.4) reste à attribuer : il n'est dans aucune de ces tâches.
 

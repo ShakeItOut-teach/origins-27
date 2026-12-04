@@ -124,7 +124,7 @@ export {
   nearestFree,
   waitsForMove,
 } from "./moves";
-export type { MigrateRefusal, MoveContext, MoveOffer } from "./moves";
+export type { MigrateRefusal, MoveContext, MoveOffer, MoveRefusal } from "./moves";
 export { gatherOffer, playerDeposit, playerDeposits } from "./gather";
 export type { GatherOffer } from "./gather";
 export {

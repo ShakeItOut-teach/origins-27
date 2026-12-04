@@ -4,13 +4,14 @@
  * durée et les refus viennent du moteur.
  */
 import { ZONE_COUNT, migrateBlocked, richWaters, richWeek, zoneOpenDay } from "@o27/core";
-import type { MigrateRefusal, OrderErrorCode, PlayerState, RichWater } from "@o27/core";
+import type { MigrateRefusal, MoveOffer, MoveRefusal, PlayerState, RichWater } from "@o27/core";
+import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
-import { translate } from "./text";
+import { formatCountdown, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Ce que le joueur lit quand le moteur refuse un déplacement. */
-const REFUSALS: Partial<Record<OrderErrorCode, TextKey>> = {
+const REFUSALS: Readonly<Record<MoveRefusal, TextKey>> = {
   moving: "state.moving",
   otherZone: "state.moveOtherZone",
   underAttack: "state.moveUnderAttack",
@@ -20,9 +21,8 @@ const REFUSALS: Partial<Record<OrderErrorCode, TextKey>> = {
 };
 
 /** Le texte d'un refus de déplacement ; `null` quand rien ne l'empêche. */
-export function moveRefusalKey(code: OrderErrorCode | null): TextKey | null {
-  if (code === null) return null;
-  return REFUSALS[code] ?? "state.moveCellTaken";
+export function moveRefusalKey(code: MoveRefusal | null): TextKey | null {
+  return code === null ? null : REFUSALS[code];
 }
 
 /**
@@ -30,13 +30,40 @@ export function moveRefusalKey(code: OrderErrorCode | null): TextKey | null {
  * un autre jour. `timeZone` ne sert qu'aux tests.
  */
 export function formatArrival(at: number, now: number, lang: Lang, timeZone?: string): string {
-  const locale = lang === "fr" ? "fr-FR" : "en-GB";
-  const zone = timeZone === undefined ? {} : { timeZone };
-  const clock = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", ...zone });
-  const day = new Intl.DateTimeFormat(locale, { dateStyle: "short", ...zone });
-  if (day.format(at) === day.format(now)) return clock.format(at);
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", ...zone });
-  return `${weekday.format(at)} ${clock.format(at)}`;
+  const format = new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", {
+    weekday: "short",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    ...(timeZone === undefined ? {} : { timeZone }),
+  });
+  const parts = (time: number): Partial<Record<Intl.DateTimeFormatPartTypes, string>> =>
+    Object.fromEntries(format.formatToParts(time).map((part) => [part.type, part.value]));
+  const when = parts(at);
+  const today = parts(now);
+  const clock = `${when.hour ?? ""}:${when.minute ?? ""}`;
+  const sameDay = (["year", "month", "day"] as const).every((part) => when[part] === today[part]);
+  return sameDay ? clock : `${when.weekday ?? ""} ${clock}`;
+}
+
+/** La ligne du trajet : la distance, la durée et l'heure d'arrivée, en un seul texte. */
+export function moveTripText(offer: MoveOffer, now: number, lang: Lang): string {
+  const key = offer.distance === 1 ? "label.moveTripOne" : "label.moveTrip";
+  return translate(lang, key)
+    .replace("{n}", String(offer.distance))
+    .replace("{d}", formatCountdown(offer.durationMs, lang))
+    .replace("{t}", formatArrival(offer.arrivesAt, now, lang));
+}
+
+/** Ce que les eaux riches changent, avec les chiffres de l'équilibrage. */
+export function richWatersText(lang: Lang): string {
+  const { loadPercent, days } = BALANCE.ocean.richWaters;
+  return translate(lang, "label.richWatersText")
+    .replace("{n}", String(loadPercent - 100))
+    .replace("{d}", String(days));
 }
 
 /** Les eaux riches de la semaine, dans toutes les zones d'eau : les mêmes pour tout le monde. */
@@ -51,6 +78,7 @@ export function weekRichWaters(state: PlayerState): readonly RichWater[] {
 
 /** Ce que le joueur lit quand le moteur refuse de remonter (la zone fermée a sa phrase). */
 const MIGRATE_REFUSALS: Readonly<Record<Exclude<MigrateRefusal, "zoneClosed">, TextKey>> = {
+  moving: "state.moving",
   surface: "state.surface",
   busy: "state.migrateBusy",
   insufficient: "state.missing",

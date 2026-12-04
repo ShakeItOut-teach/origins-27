@@ -123,12 +123,13 @@ export const enMap = {
   "action.moveHere": "Move here",
   "label.movePick": "Pick a spot in the ocean",
   "label.moveText":
-    "A slow trip, paid when you leave: it cannot be cancelled. Your cell stays where it is until it arrives.",
-  "label.moveTrip": "{n} cells · {d}",
+    "A slow trip, paid when you leave: it cannot be cancelled. Your cell stays where it is until it arrives. Not while an attack is heading for you.",
+  "label.moveTrip": "{n} cells · {d} · arrives at {t}",
+  "label.moveTripOne": "1 cell · {d} · arrives at {t}",
   "label.moveArrives": "Arrives at {t}",
   "label.richWaters": "Rich waters",
   "label.richWatersText":
-    "Rich waters: deposits born here hold half as much again. They move every week.",
+    "Rich waters: deposits born here hold {n}% more. They move every {d} days.",
   "state.moveUnderAttack": "Not while an attack is heading for you: wait for the fight.",
   "state.moveCellTaken":
     "This spot is taken: an organism is too close. Tap a spot a little further away.",

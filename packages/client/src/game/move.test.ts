@@ -1,5 +1,5 @@
 import { DAY_MS, ZONE_COUNT, createPlayer, migrateBlocked, zoneAt, zoneOpenDay } from "@o27/core";
-import type { OrderErrorCode } from "@o27/core";
+import type { MoveOffer, MoveRefusal } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -7,6 +7,8 @@ import {
   leaning,
   migrateRefusal,
   moveRefusalKey,
+  moveTripText,
+  richWatersText,
   touchedAt,
   weekRichWaters,
 } from "./move";
@@ -17,7 +19,7 @@ const SEASON = 1_800_000_000_000;
 
 describe("les refus d'un déplacement", () => {
   it("chaque refus du moteur a son texte, qui dit quoi faire", () => {
-    const codes: OrderErrorCode[] = [
+    const codes: MoveRefusal[] = [
       "moving",
       "otherZone",
       "underAttack",
@@ -50,6 +52,32 @@ describe("l'heure d'arrivée", () => {
     const night = noon + 14 * 3_600_000 + 14 * 60_000;
     expect(formatArrival(night, noon, "fr", "UTC")).toMatch(/^sam\.? 02:14$/);
     expect(formatArrival(night, noon, "en", "UTC")).toBe("Sat 02:14");
+  });
+});
+
+describe("la ligne du trajet", () => {
+  const noon = Date.UTC(2026, 11, 4, 12, 0);
+  const offer = (distance: number): MoveOffer => ({
+    distance,
+    cost: { sugar: 0, bricks: 0 },
+    durationMs: 3_600_000,
+    arrivesAt: noon + 3_600_000,
+  });
+
+  it("dit la distance, la durée et l'heure d'arrivée en un seul texte, au singulier pour une case", () => {
+    expect(moveTripText(offer(12), noon, "fr")).toMatch(/^12 cases · .+ · arrivée à 14:00$/);
+    expect(moveTripText(offer(1), noon, "fr")).toMatch(/^1 case · /);
+    expect(moveTripText(offer(1), noon, "en")).toMatch(/^1 cell · .+ · arrives at /);
+  });
+});
+
+describe("le texte des eaux riches", () => {
+  it("prend ses chiffres dans l'équilibrage", () => {
+    const { loadPercent, days } = BALANCE.ocean.richWaters;
+    const text = richWatersText("fr");
+    expect(text).toContain(`${String(loadPercent - 100)} % en plus`);
+    expect(text).toContain(`tous les ${String(days)} jours`);
+    expect(richWatersText("en")).not.toContain("{");
   });
 });
 
@@ -93,6 +121,12 @@ describe("remonter vers la zone suivante", () => {
     expect(migrateRefusal(early, "fr")).toBe(
       `Cette zone n’est pas encore ouverte. (ouvre au jour ${String(zoneOpenDay(early.zone + 1))})`,
     );
+  });
+
+  it("pendant un trajet, on attend l'arrivée", () => {
+    const late = { ...at(26) };
+    const moving = { ...late, move: { x: 1, y: 1, startsAt: late.now, arrivesAt: late.now + 1 } };
+    expect(migrateRefusal(moving, "fr")).toBe(translate("fr", "state.moving"));
   });
 
   it("sans de quoi payer, en route, ou tout en haut : le refus du moteur, dit en clair", () => {

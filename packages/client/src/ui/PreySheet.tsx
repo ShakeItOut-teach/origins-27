@@ -41,7 +41,6 @@ export function PreySheet(props: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const hunt = state.hunt;
   const mine = hunt !== null && hunt.prey === target.id ? hunt : null;
-  const restingFor = (state.placeReadyAt[target.id] ?? 0) - state.now;
   const weakness = TROOP_IDS.find((id) => STRONG_AGAINST[id] === target.kind) ?? "hunter";
   // Par défaut, tout le monde part. Le joueur peut en garder à la maison.
   const [kept, setKept] = useState<Record<TroopId, number>>(() => partyOf());
@@ -51,11 +50,7 @@ export function PreySheet(props: Props) {
   const chance = winChance(party, target.kind, foePower(state, offer.power));
   const sure = partySize(party) > 0 && strikeChance(chance) === 100;
 
-  const blocked = preyBlocked(
-    state,
-    { closed: props.closed ?? null, mine: mine !== null, restingFor, energy: offer.energy },
-    lang,
-  );
+  const blocked = preyBlocked(state, props, lang);
 
   const undecided = mine !== null && !mine.cancelled && mine.outcome === null;
   const face = undecided && state.now >= mine.arrivesAt;

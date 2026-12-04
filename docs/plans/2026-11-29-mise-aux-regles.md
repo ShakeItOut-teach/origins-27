@@ -1151,6 +1151,9 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   case propre, et la spécification de R-139 est mise à jour avec sa session. Quitter une
   alliance et les 24 h sans alliance n'ont pas encore de tâche : retirer la téléportation
   d'alliance à la sortie attend celle qui les construira.
+- **Mesures à brancher (`C-17`, spécification partie 14) :** les petits déplacements sont en
+  ligne (04/12/2026), mais seul le nombre d'ordres est compté, par le serveur ; restent la
+  distance, le prix payé et la part des trajets qui finissent dans des eaux riches.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ### R-142 — La lutte contre la triche
