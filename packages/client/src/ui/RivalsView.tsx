@@ -29,14 +29,12 @@ import type { HumanIntel, OrderErrorCode, PlayerState, Rival } from "@o27/core";
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
 import { useState } from "react";
-import type { ReactNode } from "react";
 import { raidBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
 import { romanRank } from "../game/roman";
 import { formatAmount, formatAway, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { bannerTag } from "../game/banner";
-import { DefensePanel } from "./DefensePanel";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
 import { PageHead } from "./PageHead";
 import { RelationMark } from "./RelationMark";
@@ -45,8 +43,6 @@ import { RivalVignette } from "./RivalVignette";
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
-  /** Les attaques d'autres humains en route vers le joueur, lues dans le fil. */
-  readonly incoming?: ReactNode;
   /** Envoie un ordre ; renvoie vrai s'il a été accepté. */
   readonly onOrder: (order: Order) => boolean;
 }
@@ -56,8 +52,8 @@ function guardRange(guard: number): { low: number; high: number } {
   return { low: Math.max(1, Math.floor(guard * 0.7)), high: Math.ceil(guard * 1.3) };
 }
 
-/** Les rivaux : six voisins à espionner et à attaquer, et l'état de sa propre défense. */
-export function RivalsView({ state, lang, onOrder, incoming }: Props) {
+/** Les rivaux : six voisins à espionner et à attaquer. Sa propre défense a sa rubrique (ADR 0062). */
+export function RivalsView({ state, lang, onOrder }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [selected, setSelected] = useState<string | null>(null);
   const rivals = nearRivals(state);
@@ -66,9 +62,7 @@ export function RivalsView({ state, lang, onOrder, incoming }: Props) {
 
   return (
     <section className="rivals" data-testid="rivals">
-      <PageHead plate={t("page.plate").replace("{n}", "III")} title={t("view.rivals")} />
-      <DefensePanel state={state} lang={lang} onOrder={onOrder} incoming={incoming} />
-
+      <PageHead plate={t("page.plate").replace("{n}", "V")} title={t("view.rivals")} />
       <p className="page-note">{t("rivals.list")}</p>
       <ul className="rival-list">
         {rivals.map((rival, index) => {

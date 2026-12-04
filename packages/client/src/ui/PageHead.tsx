@@ -8,11 +8,15 @@ export function PageHead(props: {
   readonly title: string;
   /** Une phrase en italique sous le titre, si la page en a besoin. */
   readonly note?: string;
+  /** L'identifiant du titre, quand la page s'y réfère (aria-labelledby). */
+  readonly titleId?: string;
 }) {
   return (
     <header className="page-head">
       <p className="page-plate">{props.plate}</p>
-      <h2 className="page-title">{props.title}</h2>
+      <h2 className="page-title" id={props.titleId}>
+        {props.title}
+      </h2>
       {props.note !== undefined && <p className="page-note">{props.note}</p>}
     </header>
   );

@@ -1,6 +1,5 @@
 /** Textes français : l’alliance : bannières, technologies, boutique, banc, liens, chef, guerres, discussion. */
 export const frAlliance = {
-  "label.alliance": "Alliance",
   "banner.aby.name": "Les Abyssaux",
   "banner.krk.name": "Le Kraken",
   "banner.mer.name": "La Mer",

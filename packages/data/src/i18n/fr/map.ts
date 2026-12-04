@@ -2,8 +2,6 @@
 export const frMap = {
   "place.sugarCluster.name": "Amas de sucre",
   "place.debris.name": "Débris",
-  "view.cell": "La cellule",
-  "view.map": "La goutte",
   "label.energy": "Énergie",
   "label.map": "La goutte autour de votre cellule",
   "action.send": "Envoyer",

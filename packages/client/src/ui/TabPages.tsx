@@ -1,0 +1,174 @@
+import type { PlayerState } from "@o27/core";
+import type { Order, OrganelleId, TextKey } from "@o27/data";
+import type { ReactNode } from "react";
+import type { Community } from "../game/community";
+import { PageFrame } from "../game/pageFrame";
+import type { ResearchPart } from "../game/research";
+import { romanRank } from "../game/roman";
+import { TABS } from "../game/tabs";
+import type { Place, Rubric, Waiting } from "../game/tabs";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { isVisible } from "../game/unlock";
+import { AllianceSheet } from "./AllianceSheet";
+import type { AlliancePart } from "./AllianceSheet";
+import { ApexSheet, MuseumSheet } from "./ApexSheets";
+import { CalendarSheet } from "./CalendarSheet";
+import { ContestSheet } from "./ContestSheet";
+import { DefensePanel } from "./DefensePanel";
+import { EventsSheet } from "./EventsSheet";
+import { GazetteSheet } from "./GazetteSheet";
+import { JournalSheet } from "./JournalSheet";
+import type { BattleReport } from "./JournalSheet";
+import { RivalsView } from "./OnDemandViews";
+import { QuestSheet } from "./QuestSheet";
+import { PageHead } from "./PageHead";
+import { RankingSheet } from "./RankingSheet";
+import { ResearchView } from "./ResearchView";
+import { RubricBar } from "./RubricBar";
+import { SpeciesSheet } from "./SeasonSheets";
+
+interface Props {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  /** L'onglet et la rubrique ouverts ; la cellule n'a pas de page ici. */
+  readonly place: Place;
+  readonly rubrics: readonly Rubric[];
+  readonly waiting: Partial<Record<Rubric, Waiting>>;
+  readonly onRubric: (rubric: Rubric) => void;
+  readonly community: Community | null;
+  /** Ce qui vient d'ailleurs : la page de l'alliance et la défense lisent les fils. */
+  readonly feeds: {
+    readonly news: ReactNode;
+    readonly politics: ReactNode;
+    readonly chat: ReactNode;
+  };
+  readonly incoming: ReactNode;
+  /** Envoie un ordre ; renvoie vrai s'il a été accepté. */
+  readonly onOrder: (order: Order) => boolean;
+  readonly onOpenBattle: (report: BattleReport) => void;
+  readonly onOpenStore: () => void;
+  readonly onOpenOrganelle: (id: OrganelleId) => void;
+  /** La rubrique « Stock », montée ailleurs : elle garde la mémoire de ce qui est nouveau. */
+  readonly stock: ReactNode;
+}
+
+/** Une page d'onglet n'a pas de croix : on la quitte par la barre des onglets. */
+const stay = (): void => undefined;
+
+/**
+ * La page de l'onglet ouvert (ADR 0062) : la rangée de ses rubriques, puis la rubrique ouverte.
+ * Les fiches d'avant s'y affichent en pages d'atlas, numérotées comme leur onglet.
+ */
+export function TabPages(props: Props) {
+  const { state, lang, place } = props;
+  const rubric = place.rubric;
+  if (place.tab === "cell" || rubric === null) return null;
+  const plate = translate(lang, "page.plate").replace("{n}", romanRank(TABS.indexOf(place.tab)));
+  const names: Partial<Record<Rubric, string>> = isVisible("worldMap", state.tier)
+    ? { chart: translate(lang, "rub.chart.ocean") }
+    : {};
+  return (
+    <PageFrame.Provider value={plate}>
+      <RubricBar
+        lang={lang}
+        rubrics={props.rubrics}
+        current={rubric}
+        waiting={props.waiting}
+        names={names}
+        onPick={props.onRubric}
+        docked={place.tab === "map"}
+      />
+      {PAGES[rubric](props, rubric)}
+    </PageFrame.Provider>
+  );
+}
+
+/** Chaque rubrique et sa page ; la goutte et l'océan sont dessinés par la carte, dans App. */
+const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode>> = {
+  chart: () => null,
+  events: ({ state, lang }) => <EventsSheet state={state} lang={lang} onClose={stay} />,
+  calendar: ({ state, lang }) => <CalendarSheet state={state} lang={lang} onClose={stay} />,
+  cell: (props) => <Research {...props} part="cell" />,
+  troops: (props) => <Research {...props} part="troops" />,
+  genes: (props) => <Research {...props} part="genes" />,
+  companion: (props) => <Research {...props} part="companion" />,
+  quests: ({ state, lang, onOrder }) => (
+    <QuestSheet state={state} lang={lang} onClose={stay} onOrder={onOrder} />
+  ),
+  stock: (props) => props.stock,
+  contest: ({ state, lang }) => <ContestSheet state={state} lang={lang} onClose={stay} />,
+  rivals: ({ state, lang, onOrder }) => <RivalsView state={state} lang={lang} onOrder={onOrder} />,
+  defense: (props) => <Defense {...props} />,
+  reports: ({ state, lang, onOpenBattle }) => (
+    <JournalSheet state={state} lang={lang} onClose={stay} onOpenBattle={onOpenBattle} />
+  ),
+  power: ({ state, lang }) => <RankingSheet state={state} lang={lang} onClose={stay} />,
+  gazette: ({ state, lang }) => <GazetteSheet state={state} lang={lang} onClose={stay} />,
+  species: ({ state, lang }) => <SpeciesSheet state={state} lang={lang} onClose={stay} />,
+  apex: ({ state, lang, onOrder, onOpenStore }) => (
+    <ApexSheet
+      state={state}
+      lang={lang}
+      onClose={stay}
+      onOrder={onOrder}
+      onOpenStore={onOpenStore}
+    />
+  ),
+  museum: ({ state, lang, community }) => (
+    <MuseumSheet state={state} lang={lang} onClose={stay} loadPlates={community?.plates ?? null} />
+  ),
+  news: (props) => <Alliance {...props} part="news" />,
+  help: (props) => <Alliance {...props} part="help" />,
+  techs: (props) => <Alliance {...props} part="techs" />,
+  shop: (props) => <Alliance {...props} part="shop" />,
+  politics: (props) => <Alliance {...props} part="politics" />,
+  chat: (props) => <Alliance {...props} part="chat" />,
+};
+
+/** La rubrique Défense : une page à elle, numérotée comme l'onglet Rivaux. */
+function Defense(props: Props) {
+  const t = (key: TextKey): string => translate(props.lang, key);
+  return (
+    <section className="rivals" data-testid="rivals-defense">
+      <PageHead plate={t("page.plate").replace("{n}", "V")} title={t("rub.defense")} />
+      <DefensePanel
+        state={props.state}
+        lang={props.lang}
+        onOrder={props.onOrder}
+        incoming={props.incoming}
+      />
+    </section>
+  );
+}
+
+function Research(props: Props & { readonly part: ResearchPart }) {
+  return (
+    <ResearchView
+      state={props.state}
+      lang={props.lang}
+      part={props.part}
+      families={isVisible("genome", props.state.tier)}
+      onOrder={(order) => {
+        props.onOrder(order);
+      }}
+      onOpenStore={props.onOpenStore}
+      onOpenOrganelle={props.onOpenOrganelle}
+    />
+  );
+}
+
+function Alliance(props: Props & { readonly part: AlliancePart }) {
+  return (
+    <AllianceSheet
+      state={props.state}
+      lang={props.lang}
+      part={props.part}
+      onClose={stay}
+      onOrder={props.onOrder}
+      news={props.feeds.news}
+      politics={props.feeds.politics}
+      chat={props.feeds.chat}
+    />
+  );
+}

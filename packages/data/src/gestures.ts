@@ -10,6 +10,8 @@ import { z } from "zod";
  * resté ouvert, devenu trop ancien pour le serveur, propose de recharger (tâche R-06) ;
  * `foeAtSeen` : un rapport de combat ouvert qui montre où était l'autre camp ; `foeAtMap` :
  * « Voir sur la carte » touché depuis ce rapport (ADR 0063).
+ * `tab…` : un onglet ouvert ; `rub…` : une rubrique d’onglet ouverte (le jeu par onglets,
+ * ADR 0062).
  */
 export const GESTURES = [
   "goTo",
@@ -18,6 +20,37 @@ export const GESTURES = [
   "tooOldSeen",
   "foeAtSeen",
   "foeAtMap",
+  "tabCell",
+  "tabMap",
+  "tabEvolve",
+  "tabQuests",
+  "tabRivals",
+  "tabRanking",
+  "tabAlliance",
+  "rubChart",
+  "rubEvents",
+  "rubCalendar",
+  "rubCell",
+  "rubTroops",
+  "rubGenes",
+  "rubCompanion",
+  "rubQuests",
+  "rubStock",
+  "rubContest",
+  "rubRivals",
+  "rubDefense",
+  "rubReports",
+  "rubPower",
+  "rubGazette",
+  "rubSpecies",
+  "rubApex",
+  "rubMuseum",
+  "rubNews",
+  "rubHelp",
+  "rubTechs",
+  "rubShop",
+  "rubPolitics",
+  "rubChat",
 ] as const;
 export type Gesture = (typeof GESTURES)[number];
 /**

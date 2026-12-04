@@ -2,7 +2,6 @@
 import type { frAlliance } from "../fr/alliance";
 
 export const enAlliance = {
-  "label.alliance": "Alliance",
   "banner.aby.name": "The Abyssals",
   "banner.krk.name": "The Kraken",
   "banner.mer.name": "The Sea",

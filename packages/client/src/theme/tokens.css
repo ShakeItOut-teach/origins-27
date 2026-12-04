@@ -88,6 +88,9 @@
   /* Les repères du haut de l'écran (langue, jour de la saison, compte à rebours), devant la
      page qui défile dessous. */
   --layer-top-bar: 5;
+  /* La barre des onglets et la rangée des rubriques : devant l'océan, qui prend tout l'écran
+     (6, theme/app.css), pour qu'on change d'onglet de partout (ADR 0062). */
+  --layer-tabs: 7;
   /* Une légende posée sur une planche, devant ce qui s'y trouve (les lieux de la goutte). */
   --layer-plate-legend: 1;
 }

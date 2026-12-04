@@ -1,0 +1,109 @@
+/*
+ * La barre des onglets (ADR 0062). Au téléphone, posée en bas de l'écran, elle ne défile
+ * jamais ; sur un écran large, elle devient une colonne à gauche. Elle passe devant l'océan,
+ * qui prend tout l'écran : on change d'onglet de partout.
+ */
+
+.tabbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--layer-tabs);
+  border-top: 3px double var(--ink);
+  background: var(--paper);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tabbar-list {
+  display: flex;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.tabbar-tab {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--space-1) 2px;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  line-height: 1.1;
+  cursor: pointer;
+}
+
+.tabbar-tab:first-child {
+  border-left: 0;
+}
+
+.tabbar-tab.is-on {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.tabbar-tab:focus-visible {
+  outline: 3px solid var(--prussian);
+  outline-offset: -3px;
+}
+
+.tabbar-name {
+  white-space: nowrap;
+}
+
+/* « Classement » ne tient pas dans un septième de téléphone : on y lit « Rang ». */
+.tabbar-long {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .tabbar {
+    top: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + var(--space-5));
+    right: auto;
+    bottom: auto;
+    left: var(--space-5);
+    width: 232px;
+    border: var(--line);
+    box-shadow: var(--shadow);
+    padding-bottom: 0;
+  }
+
+  .tabbar-list {
+    flex-direction: column;
+  }
+
+  .tabbar-tab {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    min-height: 56px;
+    padding: 0 var(--space-4);
+    border-left: 0;
+    border-top: var(--line);
+    font-size: var(--font-size-4);
+    text-align: left;
+  }
+
+  .tabbar-tab:first-child {
+    border-top: 0;
+  }
+
+  .tabbar-long {
+    display: inline;
+  }
+
+  .tabbar-short {
+    display: none;
+  }
+}

@@ -4,8 +4,6 @@ import type { frMap } from "../fr/map";
 export const enMap = {
   "place.sugarCluster.name": "Sugar cluster",
   "place.debris.name": "Debris",
-  "view.cell": "The cell",
-  "view.map": "The drop",
   "label.energy": "Energy",
   "label.map": "The drop around your cell",
   "action.send": "Send",

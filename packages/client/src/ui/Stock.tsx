@@ -12,7 +12,6 @@ import {
   saveSeen,
   settleSeen,
   stockItems,
-  stockLabel,
 } from "../game/stock";
 import type { StockFresh, StockItems, StockSeen } from "../game/stock";
 import { formatAway, translate } from "../game/text";
@@ -23,6 +22,12 @@ import "./Stock.css";
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
+  /** La rubrique « Stock » de l'onglet Quêtes est ouverte (ADR 0062) : on la regarde. */
+  readonly open: boolean;
+  /** Le bouton jusqu'où volent les objets qui arrivent : l'onglet Quêtes. */
+  readonly anchor: RefObject<HTMLButtonElement | null>;
+  /** Combien d'objets nouveaux attendent : la pastille de l'onglet et de la rubrique. */
+  readonly onFresh: (count: number) => void;
   /** Ouvre le premier coffre, comme avant : le joueur le touche lui-même. */
   readonly onOpenChest: () => void;
   readonly onOrder: (order: Order) => void;
@@ -70,9 +75,9 @@ function useArrivals(count: number, button: RefObject<HTMLButtonElement | null>)
     before.current = count;
     const target = button.current;
     if (count <= was || target === null || target.offsetParent === null) return;
-    target.classList.remove("is-arriving");
+    target.classList.remove("stock-arriving");
     target.getBoundingClientRect();
-    target.classList.add("is-arriving");
+    target.classList.add("stock-arriving");
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const box = target.getBoundingClientRect();
     const x = window.innerWidth / 2;
@@ -114,61 +119,44 @@ function useSeen(items: StockItems): readonly [StockSeen, (seen: StockSeen) => v
 }
 
 /**
- * Le stock (tâche R-141) : un bouton qui prend la place de « Coffres à ouvrir », avec un point
- * rouge quand un objet nouveau y est, et une fiche qui montre les coffres et les accélérateurs.
+ * Le stock (tâche R-141), devenu la rubrique « Stock » de l'onglet Quêtes (ADR 0062) : les
+ * coffres et les accélérateurs. Ce qui est nouveau met une pastille sur l'onglet, et son signe
+ * vole jusqu'à lui ; ouvrir la rubrique, c'est le regarder.
  */
-export function Stock({ state, lang, onOpenChest, onOrder }: Props) {
-  const t = (key: TextKey): string => translate(lang, key);
+export function Stock({ state, lang, open, anchor, onFresh, onOpenChest, onOrder }: Props) {
   const items = stockItems(state);
   const [seen, remember] = useSeen(items);
   const fresh = freshInStock(items, seen);
-  const button = useRef<HTMLButtonElement>(null);
-  const flights = useArrivals(fresh.count, button);
-  // Ce qui était nouveau à l'ouverture : son point reste le temps que la fiche est ouverte.
-  const [open, setOpen] = useState<StockFresh | null>(null);
-  const empty = items.chests.length === 0 && items.boosts === 0;
+  const flights = useArrivals(fresh.count, anchor);
+  // Ce qui était nouveau à l'ouverture : son point reste le temps que la rubrique est ouverte.
+  const [shown, setShown] = useState<StockFresh | null>(null);
   useEffect(() => {
-    if (empty) setOpen(null);
-  }, [empty]);
-
+    onFresh(fresh.count);
+  }, [fresh.count, onFresh]);
   const look = (): void => {
-    setOpen(fresh);
+    setShown(fresh);
     noteGesture("stockOpen");
     noteGesture("stockNewSeen", fresh.count);
     remember({ chests: items.chests, boosts: items.boosts });
   };
-  const total = items.chests.length + items.boosts;
-  const label = stockLabel(total, fresh.count, t);
+  const latest = useRef(look);
+  useEffect(() => {
+    latest.current = look;
+  });
+  useEffect(() => {
+    if (open) latest.current();
+    else setShown(null);
+  }, [open]);
 
   return (
     <>
-      {!empty && (
-        <button
-          ref={button}
-          type="button"
-          className={`quests-open stock-open${items.chests.length > 0 ? " has-chest" : ""}`}
-          data-testid="stock-open"
-          aria-label={label}
-          onClick={look}
-        >
-          {t("stock.title")}
-          <span className="badge">{total}</span>
-          {fresh.count > 0 && <span className="stock-dot" aria-hidden="true" />}
-        </button>
-      )}
-      {open !== null && !empty && (
+      {open && (
         <StockSheet
           state={state}
           lang={lang}
           items={items}
-          fresh={open}
-          onClose={() => {
-            setOpen(null);
-          }}
-          onOpenChest={() => {
-            setOpen(null);
-            onOpenChest();
-          }}
+          fresh={shown ?? fresh}
+          onOpenChest={onOpenChest}
           onOrder={onOrder}
         />
       )}
@@ -199,7 +187,6 @@ function StockSheet(props: {
   readonly lang: Lang;
   readonly items: StockItems;
   readonly fresh: StockFresh;
-  readonly onClose: () => void;
   readonly onOpenChest: () => void;
   readonly onOrder: (order: Order) => void;
 }) {
@@ -212,9 +199,14 @@ function StockSheet(props: {
       title={t("stock.title")}
       testId="stock-sheet"
       closeLabel={t("action.close")}
-      onClose={props.onClose}
+      onClose={() => undefined}
     >
       <p className="sheet-role">{t("stock.role")}</p>
+      {items.chests.length === 0 && items.boosts === 0 && (
+        <p className="sheet-note" data-testid="stock-empty">
+          {t("stock.empty")}
+        </p>
+      )}
       {items.chests.length > 0 && (
         <section className="stock-row" data-testid="stock-chests">
           <h3>

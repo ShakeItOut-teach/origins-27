@@ -18,15 +18,21 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { PartBanners, PartShop, PartTechs } from "./AllianceParts";
 import { RelationMark } from "./RelationMark";
+import { SheetFrame } from "./SheetFrame";
 
 const RULES = BALANCE.alliance;
+
+/** Les rubriques de l'onglet Alliance (ADR 0062). */
+export type AlliancePart = "news" | "help" | "techs" | "shop" | "politics" | "chat";
 
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
+  /** La rubrique montrée : une à la fois, au lieu d'une fiche de près de cinq écrans. */
+  readonly part: AlliancePart;
   readonly onClose: () => void;
   /** Les fils d'alliance (attaques et espionnages du banc), lus par l'écran principal. */
-  readonly children?: ReactNode;
+  readonly news?: ReactNode;
   /** Le chef de la bannière et les guerres. */
   readonly politics?: ReactNode;
   /** La discussion du banc. */
@@ -36,42 +42,47 @@ interface Props {
 }
 
 /**
- * L'alliance du joueur : sa bannière, ce qu'il y apporte, les technologies communes, l'entraide,
- * le cadeau du jour, la boutique, et les cinq autres bannières.
+ * L'alliance du joueur, rubrique par rubrique : les nouvelles du banc, l'entraide (sa bannière,
+ * ce qu'il y apporte, le cadeau du jour), les technologies communes, la boutique, la politique
+ * et les autres bannières, la discussion.
  */
-export function AllianceSheet({ state, lang, onClose, onOrder, children, politics, chat }: Props) {
+export function AllianceSheet({
+  state,
+  lang,
+  part,
+  onClose,
+  onOrder,
+  news,
+  politics,
+  chat,
+}: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const alliance = state.alliance;
   if (alliance === null || allianceView(state) === null) return null;
   return (
-    <div className="veil veil-bottom" onClick={onClose}>
-      <div
-        className="sheet sheet-tall"
-        role="dialog"
-        aria-modal="true"
-        data-testid="alliance-sheet"
-        onClick={(event) => {
-          event.stopPropagation();
-        }}
-      >
-        <div className="sheet-head sheet-head-plain">
-          <div>
-            <h2 data-testid="alliance-name">{bannerLabel(lang, alliance.banner)}</h2>
-          </div>
-          <button type="button" className="close" aria-label={t("action.close")} onClick={onClose}>
-            ×
-          </button>
-        </div>
-        <p className="sheet-role">{t("alliance.text")}</p>
-        {children}
-        <PartHelp state={state} lang={lang} onOrder={onOrder} />
-        {politics}
-        {chat}
-        <PartTechs state={state} lang={lang} onOrder={onOrder} />
-        <PartShop state={state} lang={lang} onOrder={onOrder} />
-        <PartBanners state={state} lang={lang} onOrder={onOrder} />
-      </div>
-    </div>
+    <SheetFrame
+      title={bannerLabel(lang, alliance.banner)}
+      testId="alliance-sheet"
+      closeLabel={t("action.close")}
+      onClose={onClose}
+    >
+      {part === "news" && news}
+      {part === "help" && (
+        <>
+          <p className="sheet-role">{t("alliance.text")}</p>
+          <PartHelp state={state} lang={lang} onOrder={onOrder} />
+        </>
+      )}
+      {part === "techs" && <PartTechs state={state} lang={lang} onOrder={onOrder} />}
+      {part === "shop" && <PartShop state={state} lang={lang} onOrder={onOrder} />}
+      {part === "politics" && (
+        <>
+          {politics}
+          <PartBanners state={state} lang={lang} onOrder={onOrder} />
+        </>
+      )}
+      {part === "chat" && chat}
+    </SheetFrame>
   );
 }
 

@@ -7,7 +7,6 @@ import {
   STOCK_SEEN_KEY,
   chestIds,
   chestName,
-  stockLabel,
   freshInStock,
   readSeen,
   saveSeen,
@@ -68,15 +67,6 @@ describe("ce que le stock dit", () => {
     expect(chestName(chest("quest", 1), fr)).toBe("Coffre de quête");
     expect(chestName(chest("league", 1, 2), fr)).toBe("Coffre de ligue · Chasseur");
     expect(chestName(chest("league", 1, 0), en)).toMatch(/^League chest · /);
-  });
-
-  it("le bouton dit le total et les nouveaux, au singulier comme au pluriel", () => {
-    expect(stockLabel(1, 0, fr)).toBe("Stock, 1 objet");
-    expect(stockLabel(1, 1, fr)).toBe("Stock, 1 objet, nouveau");
-    expect(stockLabel(5, 0, fr)).toBe("Stock, 5 objets");
-    expect(stockLabel(5, 1, fr)).toBe("Stock, 5 objets, dont 1 nouveau");
-    expect(stockLabel(5, 3, fr)).toBe("Stock, 5 objets, dont 3 nouveaux");
-    expect(stockLabel(5, 3, en)).toBe("Stock, 5 items, 3 new");
   });
 });
 

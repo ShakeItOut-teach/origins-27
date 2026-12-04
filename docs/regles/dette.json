@@ -9,8 +9,7 @@
       "packages/bots/src/simulate.ts › absorb": 6,
       "packages/bots/src/simulate.ts › simulate": 91,
       "packages/client/src/App.tsx › (sans nom)": 16,
-      "packages/client/src/App.tsx › App": 195,
-      "packages/client/src/App.tsx › guideGo": 9,
+      "packages/client/src/App.tsx › App": 131,
       "packages/client/src/App.tsx › OrganelleSheet": 26,
       "packages/client/src/cell/draw.ts › drawScene": 60,
       "packages/client/src/cell/land.ts › drawLand": 7,
@@ -42,10 +41,10 @@
     },
     "C-03/fichier": {
       "packages/bots/src/human.ts": 150,
-      "packages/client/src/App.tsx": 1589,
+      "packages/client/src/App.tsx": 1275,
       "packages/client/src/cell/draw.ts": 290,
       "packages/client/src/cell/oceanLife.ts": 86,
-      "packages/client/src/ui/RivalsView.tsx": 157,
+      "packages/client/src/ui/RivalsView.tsx": 153,
       "packages/client/src/ui/WorldView.tsx": 338,
       "packages/core/src/apply.ts": 291,
       "packages/core/src/player.ts": 528,
@@ -58,7 +57,7 @@
       "packages/bots/src/human.ts › act": 15,
       "packages/bots/src/human.ts › simulateHuman": 346,
       "packages/bots/src/simulate.ts › simulate": 220,
-      "packages/client/src/App.tsx › App": 1458,
+      "packages/client/src/App.tsx › App": 1146,
       "packages/client/src/App.tsx › OrganelleSheet": 42,
       "packages/client/src/cell/draw.ts › drawScene": 426,
       "packages/client/src/cell/land.ts › drawLand": 69,
@@ -129,7 +128,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 3269
+      "packages/client/src/theme/app.css": 3208
     }
   },
   "controles_a_construire": [

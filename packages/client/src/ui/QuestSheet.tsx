@@ -3,6 +3,7 @@ import type { PlayerState, Quest } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { SheetFrame } from "./SheetFrame";
 
 interface Props {
   readonly state: PlayerState;
@@ -16,7 +17,10 @@ function inUnits(quest: Quest, value: number): number {
   return questIsAmount(quest.id) ? Math.floor(value / MICRO) : value;
 }
 
-/** Les quêtes du jour : trois qui rappellent les bases, et un défi facultatif. */
+/**
+ * Les quêtes du jour : trois qui rappellent les bases, et un défi facultatif. Une fiche, ou la
+ * page « Du jour » de l'onglet Quêtes (ADR 0062).
+ */
 export function QuestSheet({ state, lang, onClose, onOrder }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const quests = state.quests;
@@ -66,43 +70,30 @@ export function QuestSheet({ state, lang, onClose, onOrder }: Props) {
   const ordinary = quests.items.map((quest, index) => ({ quest, index }));
 
   return (
-    <div className="veil veil-bottom" onClick={onClose}>
-      <div
-        className="sheet sheet-tall"
-        role="dialog"
-        aria-modal="true"
-        data-testid="quests"
-        onClick={(event) => {
-          event.stopPropagation();
-        }}
-      >
-        <div className="sheet-head sheet-head-plain">
-          <div>
-            <h2>{t("label.quests")}</h2>
-          </div>
-          <button type="button" className="close" aria-label={t("action.close")} onClick={onClose}>
-            ×
-          </button>
-        </div>
+    <SheetFrame
+      title={t("label.quests")}
+      testId="quests"
+      closeLabel={t("action.close")}
+      onClose={onClose}
+    >
+      <ul className="quest-list">
+        {ordinary
+          .filter(({ quest }) => !quest.challenge)
+          .map(({ quest, index }) => row(quest, index))}
+      </ul>
+      <div className="challenge">
+        <p className="challenge-head">
+          <strong>{t("label.challenge")}</strong> · {t("label.challengeNote")}
+        </p>
         <ul className="quest-list">
           {ordinary
-            .filter(({ quest }) => !quest.challenge)
+            .filter(({ quest }) => quest.challenge)
             .map(({ quest, index }) => row(quest, index))}
         </ul>
-        <div className="challenge">
-          <p className="challenge-head">
-            <strong>{t("label.challenge")}</strong> · {t("label.challengeNote")}
-          </p>
-          <ul className="quest-list">
-            {ordinary
-              .filter(({ quest }) => quest.challenge)
-              .map(({ quest, index }) => row(quest, index))}
-          </ul>
-        </div>
-        <p className="account-note">
-          {t("label.renews")} {formatAway(questsRenewAt(state) - state.now, lang)}
-        </p>
       </div>
-    </div>
+      <p className="account-note">
+        {t("label.renews")} {formatAway(questsRenewAt(state) - state.now, lang)}
+      </p>
+    </SheetFrame>
   );
 }

@@ -1,0 +1,81 @@
+/*
+ * Les rubriques d'un onglet (ADR 0062) : une rangée encadrée en tête de sa page, un filet
+ * entre deux, l'ouverte à l'encre (charte, § 6, « Onglets »).
+ */
+.rubrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 1.5px;
+  width: min(100%, 640px);
+  border: var(--line);
+  background: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+/* Au-dessus d'une page plus étroite (la recherche, les rivaux), la rangée prend sa largeur. */
+.rubrics:has(+ .research, + .rivals) {
+  width: min(100%, 460px);
+}
+
+.rubrics.is-many {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Pas de case vide au bout de la dernière rangée : la dernière rubrique s'étire. */
+.rubrics.is-many > .rubric:last-child:nth-child(3n + 2) {
+  grid-column: span 2;
+}
+
+.rubrics.is-many > .rubric:last-child:nth-child(3n + 1) {
+  grid-column: span 3;
+}
+
+/*
+ * Sur la carte, l'océan prend tout l'écran : la rangée se pose en bas, juste au-dessus de la
+ * barre des onglets, devant l'océan. La page lui garde sa place (theme/app.css).
+ */
+.rubrics.is-docked {
+  position: fixed;
+  right: 0;
+  bottom: var(--tabs-room, 0px);
+  left: 0;
+  z-index: var(--layer-tabs);
+  width: min(100% - 2 * var(--space-3), 640px);
+  margin: 0 auto var(--space-2);
+}
+
+.rubric {
+  position: relative;
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--font-size-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rubric.is-on {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.rubric:focus-visible {
+  outline: 3px solid var(--prussian);
+  outline-offset: -3px;
+}
+
+/* Au-delà d'un petit téléphone, « Compagnon » tient en plus grand. */
+@media (min-width: 420px) {
+  .rubric {
+    font-size: var(--font-size-3);
+  }
+}
+
+@media (min-width: 1100px) {
+  .rubrics.is-docked {
+    margin-bottom: var(--space-4);
+  }
+}
