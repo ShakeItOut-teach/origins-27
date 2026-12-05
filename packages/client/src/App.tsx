@@ -77,6 +77,7 @@ import { bannerLabel } from "./game/banner";
 import { BattleSheet } from "./ui/BattleSheet";
 import { hasBattle } from "./ui/JournalSheet";
 import type { BattleReport } from "./ui/JournalSheet";
+import { BuildQueue } from "./ui/BuildQueue";
 import { EnergyIcon, OrganelleIcon, ResourceIcon } from "./ui/icons";
 import { CellCanvas, MapView } from "./ui/OnDemandViews";
 import { openingName } from "./ui/CalendarSheet";
@@ -952,26 +953,14 @@ export function App({
           })}
       </section>
 
-      {here.tab === "cell" && state.buildQueue.length > 0 && (
-        <div className="build-queue" data-testid="build-queue">
-          <span className="build-queue-label">{t("queue.label")}</span>
-          {state.buildQueue.map((entry, index) => (
-            <span key={index} className="build-queue-item">
-              <OrganelleIcon id={entry.organelle} />
-              {entry.toLevel}
-            </span>
-          ))}
-          <button
-            type="button"
-            className="link-button"
-            data-testid="unqueue"
-            onClick={() => {
-              store.send({ type: "unqueue" });
-            }}
-          >
-            {t("queue.remove")}
-          </button>
-        </div>
+      {here.tab === "cell" && (
+        <BuildQueue
+          queue={state.buildQueue}
+          lang={lang}
+          onUnqueue={() => {
+            store.send({ type: "unqueue" });
+          }}
+        />
       )}
 
       {tabs.length > 1 && (

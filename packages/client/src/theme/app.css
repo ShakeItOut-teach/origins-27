@@ -3205,30 +3205,6 @@ body.trial {
   line-height: 18px;
 }
 
-.build-queue {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1) var(--space-2);
-  margin: 0 auto;
-  font-family: var(--font-number);
-  font-size: 13px;
-  color: var(--ink-soft);
-}
-
-.build-queue-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--ink);
-}
-
-.build-queue-item svg {
-  width: 18px;
-  height: 18px;
-}
-
 /* Le jour et les boutons du haut restent fixes : un fond de papier, pour ne pas se mêler à ce qui défile dessous. */
 .season-day,
 .lang,
