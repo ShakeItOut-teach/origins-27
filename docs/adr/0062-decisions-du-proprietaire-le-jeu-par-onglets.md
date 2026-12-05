@@ -55,6 +55,15 @@ Sur la première capture, les bâtiments autour de la cellule étaient pâles : 
 Cellule rejouait leur apparition. C'est corrigé avant la mise en ligne ; la cellule et ses
 niveaux restent toujours lisibles.
 
+L'arbre de la recherche, construit ensuite (plan, R-146), lui a été montré avant toute mise en
+ligne, le 05/12/2026, dans l'artefact « Origins 27 — l'arbre de la recherche » (sources dans
+`capture\onglets\visuels-arbre\`, hors du dépôt). On y voit la rubrique Évolutions en liste
+puis en arbre au téléphone, les arbres des Troupes et des Gènes, l'arbre sur ordinateur, et la
+hauteur des pages (les Troupes et les Gènes y gagnent un peu de hauteur). À la question « Le
+propriétaire valide-t-il l'arbre pour la mise en ligne ? », il a choisi la réponse proposée :
+
+> « Oui, on envoie »
+
 Cet ADR garde ses mots tels qu'il les a écrits. Ce qui n'est pas entre guillemets n'est pas de
 lui.
 

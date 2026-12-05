@@ -1280,6 +1280,9 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   dessinées en arbre (le tronc en bas, une branche par famille, un médaillon par évolution
   avec son niveau) ; l'arbre vient avant les phrases d'explication ; les bonus montrés
   viennent du moteur ; captures téléphone et ordinateur.
+- **Fait :** livré le 06/12/2026, après l'accord du propriétaire sur les captures (ADR 0062).
+  L'arbre passe avant les phrases dans les trois rubriques ; les anciens styles des listes
+  quittent la grande feuille.
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse
 
