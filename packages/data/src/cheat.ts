@@ -49,9 +49,9 @@ export const CHEAT_REPORT_ACCOUNTS = 21;
  * adresse, une marque, un e-mail) fait refuser la réponse de la base, et rien ne sort. Le client
  * les relit **souples** (`z.object`, qui écarte un champ inconnu au lieu de refuser) : un champ
  * nouveau, venu d'un serveur plus récent que son site, ne cache pas l'onglet (spécification
- * R-142, partie 13). Le client ne lit que les champs qu'il connaît (`accountReadFields`) : ceux
- * de R-142d (numéro, butin, sanctions, mesures) lui viendront avec l'écran (R-142d2), écrits
- * alors de façon qu'il lise aussi la réponse d'un serveur d'avant.
+ * R-142, partie 13). Il lit aussi les champs de R-142d (numéro, butin, sanctions, mesures), mais
+ * « s'ils sont là » : la réponse d'un serveur d'avant, qui ne les envoie pas, se lit encore
+ * (R-142d2). Le site n'en fait rien tant qu'il ne les a pas.
  */
 
 /** Un compte d'un signalement, tel que le client le lit (jamais d'e-mail ni de marque). */
@@ -145,8 +145,31 @@ export type CheatView = z.infer<typeof CheatViewSchema>;
  * client n'a que ces types-ci : un champ que le serveur ajoute ne change rien au site tant qu'il
  * ne l'écrit pas ici.
  */
-const CheatAccountReadSchema = z.object(accountReadFields);
+const CheatAccountReadSchema = z.object({
+  ...accountReadFields,
+  numero: accountFields.numero.optional(),
+  pris: accountFields.pris.optional(),
+  subi: accountFields.subi.optional(),
+  tricheurPossible: accountFields.tricheurPossible.optional(),
+});
 export type CheatAccountRead = z.infer<typeof CheatAccountReadSchema>;
+
+/**
+ * Une sanction, relue par le client. Sa sorte, son rôle, son état et qui l'a fait partir sont lus
+ * comme des mots : une sorte qu'un serveur plus récent ajoute (le bannissement, R-142e) se montre
+ * sous un nom général au lieu de cacher l'onglet.
+ */
+const word = z.string().min(1).max(40);
+const CheatSanctionReadSchema = z.object({
+  ...sanctionFields,
+  sorte: word,
+  role: word,
+  etat: word,
+  par: word,
+});
+export type CheatSanctionRead = z.infer<typeof CheatSanctionReadSchema>;
+const CheatMeasuresReadSchema = z.object(measureFields);
+export type CheatMeasuresRead = z.infer<typeof CheatMeasuresReadSchema>;
 
 export const CheatViewReadSchema = z.object({
   signalements: z
@@ -157,6 +180,8 @@ export const CheatViewReadSchema = z.object({
       }),
     )
     .max(50),
+  sanctions: z.array(CheatSanctionReadSchema).max(50).optional(),
+  mesures: CheatMeasuresReadSchema.optional(),
   ...marksField,
 });
 export type CheatViewRead = z.infer<typeof CheatViewReadSchema>;
@@ -187,3 +212,13 @@ export const SanctionNoticeSchema = z.strictObject({
   sorte: z.enum(["avertissement"]),
 });
 export type SanctionNotice = z.infer<typeof SanctionNoticeSchema>;
+
+/**
+ * La même, relue par le client dans la réponse de `/etat` : une sorte qu'il ne connaît pas encore
+ * est lue, et il n'en montre pas la fenêtre.
+ */
+export const SanctionNoticeReadSchema = z.object({
+  id: z.number().int().min(1),
+  sorte: word,
+});
+export type SanctionNoticeRead = z.infer<typeof SanctionNoticeReadSchema>;

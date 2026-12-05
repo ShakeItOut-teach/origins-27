@@ -6,6 +6,7 @@ import {
   CheatSchema,
   CheatViewReadSchema,
   CheatViewSchema,
+  SanctionNoticeReadSchema,
   SanctionNoticeSchema,
 } from "./index";
 
@@ -123,63 +124,53 @@ describe("ce que voit le gardien", () => {
   });
 
   it("relu par le client, un champ en plus est écarté, à chaque niveau, sans refuser la vue", () => {
-    const { numero, pris, subi, tricheurPossible, ...connu } = compte;
-    expect([numero, pris, subi, tricheurPossible]).toEqual([41, 15, 0, true]);
-    const lecture = {
-      signalements: [{ ...vue.signalements[0], comptes: [connu] }],
-      marquesDuJour: vue.marquesDuJour,
-    };
     const plus = {
-      ...lecture,
+      ...vue,
       email: "x@y.z",
       signalements: [
-        { ...lecture.signalements[0], neuf: 1, comptes: [{ ...connu, marque: "a".repeat(64) }] },
+        { ...vue.signalements[0], neuf: 1, comptes: [{ ...compte, marque: "a".repeat(64) }] },
       ],
+      sanctions: [{ ...sanction, nouveau: true }],
+      mesures: { ...vue.mesures, nouvelle: 4 },
     };
     const lu = CheatViewReadSchema.safeParse(plus);
-    expect(lu.success && lu.data).toEqual(lecture);
+    expect(lu.success && lu.data).toEqual(vue);
     expect(CheatViewReadSchema.safeParse({ signalements: [] }).success).toBe(false);
     const plein = {
-      ...lecture,
+      ...vue,
       signalements: [
         {
-          ...lecture.signalements[0],
-          comptes: Array.from({ length: CHEAT_REPORT_ACCOUNTS + 1 }, () => connu),
+          ...vue.signalements[0],
+          comptes: Array.from({ length: CHEAT_REPORT_ACCOUNTS + 1 }, () => compte),
         },
       ],
     };
     expect(CheatViewReadSchema.safeParse(plein).success).toBe(false);
   });
 
-  it("le client écarte un champ nouveau au lieu de cacher l'onglet ; le serveur le refuse", () => {
-    const plusRecent = {
-      ...vue,
-      nouveau: 1,
-      signalements: [{ ...vue.signalements[0], comptes: [{ ...compte, puissance: 9 }] }],
-      sanctions: [{ ...sanction, nouveau: true }],
-    };
-    expect(CheatViewSchema.safeParse(plusRecent).success).toBe(false);
-    // Ce que le site d'aujourd'hui connaît : les champs de R-142c ; le reste est écarté.
-    const connu = {
-      nom: compte.nom,
-      palier: compte.palier,
-      zone: compte.zone,
-      place: compte.place,
-      monde: compte.monde,
-      visiteur: compte.visiteur,
-      role: compte.role,
-      pillages: compte.pillages,
-    };
-    const attendu = {
+  it("le client lit la réponse d'un serveur d'avant, sans les champs de R-142d (R-142d2)", () => {
+    const { numero, pris, subi, tricheurPossible, ...connu } = compte;
+    expect([numero, pris, subi, tricheurPossible]).toEqual([41, 15, 0, true]);
+    const avant = {
       signalements: [{ ...vue.signalements[0], comptes: [connu] }],
       marquesDuJour: vue.marquesDuJour,
     };
-    expect(CheatViewReadSchema.parse(plusRecent)).toEqual(attendu);
-    expect(CheatViewReadSchema.parse(vue)).toEqual(attendu);
-    // La réponse d'un serveur d'avant, sans les champs de R-142d, se lit tout autant.
-    expect(CheatViewReadSchema.parse(attendu)).toEqual(attendu);
-    // Souple sur les champs en trop seulement : une valeur qui ne va pas reste refusée.
+    expect(CheatViewReadSchema.parse(avant)).toEqual(avant);
+    // Souple sur les champs absents ou en trop seulement : une valeur qui ne va pas reste refusée.
     expect(CheatViewReadSchema.safeParse({ ...vue, marquesDuJour: -1 }).success).toBe(false);
+    const negatif = {
+      ...vue,
+      signalements: [{ ...vue.signalements[0], comptes: [{ ...compte, pris: -1 }] }],
+    };
+    expect(CheatViewReadSchema.safeParse(negatif).success).toBe(false);
+  });
+
+  it("le client lit une sanction d'une sorte qu'il ne connaît pas encore ; le serveur la refuse", () => {
+    const banni = { ...vue, sanctions: [{ ...sanction, sorte: "bannissement", etat: "annulee" }] };
+    expect(CheatViewSchema.safeParse(banni).success).toBe(false);
+    expect(CheatViewReadSchema.parse(banni)).toEqual(banni);
+    const vide = { ...vue, sanctions: [{ ...sanction, sorte: "" }] };
+    expect(CheatViewReadSchema.safeParse(vide).success).toBe(false);
   });
 });
 
@@ -211,6 +202,14 @@ describe("« Triche » et la fenêtre du joueur", () => {
     ]) {
       expect(CheatJudgmentSchema.safeParse(autre).success).toBe(false);
     }
+  });
+
+  it("le client lit la sanction à voir, même d'une sorte qu'il ne connaît pas encore", () => {
+    const lue = SanctionNoticeReadSchema.parse({ id: 3, sorte: "bannissement", en_plus: 1 });
+    expect(lue).toEqual({ id: 3, sorte: "bannissement" });
+    expect(SanctionNoticeReadSchema.safeParse({ id: 0, sorte: "avertissement" }).success).toBe(
+      false,
+    );
   });
 
   it("la sanction à voir : un avertissement, rien d'autre", () => {

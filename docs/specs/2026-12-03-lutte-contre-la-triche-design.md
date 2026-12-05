@@ -306,9 +306,10 @@ ou « pille ») et le nombre de pillages ; la date du signalement ; et le nombre
 compte du gardien pour le jour (contrôle de l'en-tête fabriqué, partie 13). Construit par
 R-142d1 (la base et le serveur) : pour chaque compte, son numéro dans le signalement, le butin
 qu'il a pris aux autres comptes du signalement et celui qu'ils lui ont pris, cette saison, et si
-« Tricheur » lui est possible ; les sanctions de la saison et leurs mesures. Viendront avec
-l'écran (R-142d2) : la puissance, l'âge du compte, les jours de visite, la part et les dates de
-chaque pillage ; les sanctions du bannissement, avec R-142e.
+« Tricheur » lui est possible ; les sanctions de la saison et leurs mesures. Montré par l'écran
+(R-142d2) : tout cela, le butin sur la ligne de chaque compte, les sanctions et les mesures sous
+les signalements. Viendront avec R-142d3 : la puissance, l'âge du compte, les jours de visite,
+la part et les dates de chaque pillage ; les sanctions du bannissement, avec R-142e.
 
 ### 6.2 Ce qu'il fait
 
@@ -599,13 +600,24 @@ vérification en ligne.
      les champs de R-142c : il ignore les nouveaux jusqu'à l'écran.
      Ne part pas encore : le bannissement d'un tricheur déjà averti (R-142e), l'effacement de la
      cellule d'une « nourrissière » (R-142f) ; leur verdict est gardé sur le compte du
-     signalement, sans ligne de sanction. **Reste R-142d2, l'écran** : le bouton « Triche » et son
-     choix par compte avec sa confirmation (règle `F-13`), les faits qui manquent encore pour
-     juger (partie 6.1 : puissance, âge du compte, jours de visite, part et dates des pillages),
-     les sanctions et les mesures dans l'onglet, lus par le site de façon qu'il lise aussi un
-     serveur d'avant, la fenêtre de l'avertissement à la connexion, et le texte de la page « Règles et
-     confidentialité » (partie 7). D'ici là, un avertissement parti attend, « pas encore vu » :
-     sa fenêtre s'ouvrira dès que l'écran existera.
+     signalement, sans ligne de sanction.
+   - **R-142d2, l'écran** : le bouton « Triche » à côté de « Pas de triche » ; un verdict par
+     compte, « Pas concerné » au départ, « Tricheur » seulement là où le serveur le dit
+     possible, au moins un tricheur ou une nourrissière (sinon, c'est « Pas de triche », et
+     l'écran le dit) ; puis une confirmation qui dit ce qui va arriver à chacun et que ce choix
+     ne se défait pas (règle `F-13`). Un choix que le serveur refuse (`400`) se dit sur la
+     carte (règle `F-05`). Le butin de la saison est sur la ligne de chaque compte ; les
+     sanctions de la saison et ses mesures sont sous les signalements. Le site lit ces champs
+     « s'ils sont là » (`CheatViewReadSchema`) : la réponse d'un serveur d'avant se lit encore,
+     sans « Triche », sans butin ni sanctions ; une sorte de sanction que le site ne connaît pas
+     encore (le bannissement) se montre sous le nom « sanction ». La fenêtre de l'avertissement
+     s'ouvre à la connexion, ne se ferme que par « J'ai compris », et revient à la visite
+     suivante si le serveur ne l'a pas entendu ; une sorte que le site ne connaît pas encore n'a
+     pas de fenêtre (elle s'ouvrira avec le site qui la connaît). La page « Règles et
+     confidentialité » dit l'avertissement, la première zone puis l'effacement, la « nourrissière »
+     et l'interdiction des dons et des échanges.
+   - **Reste R-142d3** : les faits qui manquent encore pour juger (partie 6.1 : puissance, âge du
+     compte, jours de visite, part et dates des pillages), avec la base et le serveur.
 5. **R-142e — Le bannissement** : la descente, les léviathans, la fenêtre, l'annulation avec
    ou sans troupes.
 6. **R-142f — Les effacements** : la cellule du tricheur qui récidive, la cellule de la

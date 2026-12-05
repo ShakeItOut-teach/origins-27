@@ -17,7 +17,7 @@ import {
   summarizeAbsence,
 } from "@o27/core";
 import type { AbsenceSummary, GameEvent, OrderResult, PlayerState } from "@o27/core";
-import type { Order } from "@o27/data";
+import type { Order, SanctionNoticeRead } from "@o27/data";
 
 export const SAVE_KEY = "o27.partie-locale.v1";
 const TICK_MS = 250;
@@ -53,6 +53,8 @@ export interface GameStore {
   readonly getAbsence: () => AbsenceSummary | null;
   /** Faux tant qu'on attend le premier état du serveur pour un joueur sans partie connue. */
   readonly isReady: () => boolean;
+  /** La sanction que le joueur n'a pas encore vue, jointe à la dernière visite (R-142d). */
+  readonly getSanction: () => SanctionNoticeRead | null;
 }
 
 /** Le serveur, vu du client. Une promesse rejetée veut dire « pas de réponse, réessayer ». */
@@ -60,6 +62,8 @@ export interface Remote {
   readonly fetchState: () => Promise<{
     readonly state: PlayerState;
     readonly absence: AbsenceSummary;
+    /** Absente d'un site d'essai sans serveur. */
+    readonly sanction?: SanctionNoticeRead | null;
   }>;
   readonly sendOrder: (orderId: string, order: Order) => Promise<{ readonly state: PlayerState }>;
 }
@@ -97,21 +101,23 @@ function worthTelling(summary: AbsenceSummary): boolean {
   );
 }
 
-/** Ce que les visites ont à raconter : l'absence, gardée jusqu'à être montrée. */
+/** Ce que les visites ont à raconter : l'absence (gardée jusqu'à être montrée), la sanction à voir. */
 interface VisitNews {
   readonly absence: AbsenceSummary | null;
+  readonly sanction: SanctionNoticeRead | null;
 }
 
-/** La réponse d'une visite au serveur. */
+/** La réponse d'une visite au serveur : la sanction suit toujours la dernière (R-142d). */
 function withVisit(news: VisitNews, reply: Awaited<ReturnType<Remote["fetchState"]>>): VisitNews {
   return {
     absence: news.absence === null && worthTelling(reply.absence) ? reply.absence : news.absence,
+    sanction: reply.sanction ?? null,
   };
 }
 
-/** Ce que l'écran lit des visites : l'absence à raconter. */
-function newsReaders(read: () => VisitNews): Pick<GameStore, "getAbsence"> {
-  return { getAbsence: () => read().absence };
+/** Ce que l'écran lit des visites : l'absence à raconter, la sanction à voir. */
+function newsReaders(read: () => VisitNews): Pick<GameStore, "getAbsence" | "getSanction"> {
+  return { getAbsence: () => read().absence, getSanction: () => read().sanction };
 }
 
 export function createStore(deps: StoreDeps): GameStore {
@@ -122,7 +128,7 @@ export function createStore(deps: StoreDeps): GameStore {
   let ready = remote === undefined || saved !== null;
   let lastSave = 0;
   let started = false;
-  let news: VisitNews = { absence: null };
+  let news: VisitNews = { absence: null, sanction: null };
   /** Écart entre l'horloge du serveur et celle de l'appareil. */
   let clockOffset = 0;
   let tapBuffer = 0;

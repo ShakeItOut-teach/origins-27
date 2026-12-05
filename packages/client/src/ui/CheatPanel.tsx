@@ -1,8 +1,12 @@
-import type { CheatViewRead, TextKey } from "@o27/data";
+import type { CheatJudgment, CheatViewRead, TextKey } from "@o27/data";
 import { useRef, useState } from "react";
 import { cheatDate, cheatFacts, cheatName, cheatRole, cheatText } from "../game/cheat";
+import type { CheatOutcome } from "../game/cheat";
+import { canJudge, cheatLoot } from "../game/cheat-judge";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { CheatJudge } from "./CheatJudge";
+import { CheatSanctions } from "./CheatSanctions";
 import "./CheatPanel.css";
 
 interface Props {
@@ -10,15 +14,18 @@ interface Props {
   readonly lang: Lang;
   /** « Pas de triche » : écarte le signalement ; vrai si le serveur a répondu. */
   readonly onDismiss: (id: number) => Promise<boolean>;
+  /** « Triche » : juge le signalement compte par compte (R-142d2). */
+  readonly onJudge: (judgment: CheatJudgment) => Promise<CheatOutcome>;
 }
 
 /**
  * L'onglet « Triche », pour un gardien (tâche R-142c2 ; spécification R-142, partie 6) : les
- * signalements à regarder, compte par compte, et « Pas de triche » pour en écarter un. Ni adresse
+ * signalements à regarder, compte par compte, « Pas de triche » pour en écarter un, « Triche » pour
+ * le juger (R-142d2), puis les sanctions et les mesures de la saison. Ni adresse
  * ni e-mail : le serveur n'envoie que le nom, la place, le palier et les pillages. Une panne se
  * dit sur la carte touchée, qui reste ; une carte écartée part, et le focus reste dans l'onglet.
  */
-export function CheatPanel({ view, lang, onDismiss }: Props) {
+export function CheatPanel({ view, lang, onDismiss, onJudge }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [busy, setBusy] = useState<number | null>(null);
   const [failed, setFailed] = useState<number | null>(null);
@@ -59,6 +66,7 @@ export function CheatPanel({ view, lang, onDismiss }: Props) {
                 <span>
                   <strong>{cheatName(account, lang)}</strong>
                   <small>{cheatFacts(account, lang)}</small>
+                  {cheatLoot(account, lang) !== null && <small>{cheatLoot(account, lang)}</small>}
                 </span>
                 {account.role !== null && (
                   <span className={`cheat-role cheat-role-${account.role}`}>
@@ -84,8 +92,21 @@ export function CheatPanel({ view, lang, onDismiss }: Props) {
           >
             {t("cheat.dismiss")}
           </button>
+          {canJudge(report) && (
+            <CheatJudge
+              report={report}
+              lang={lang}
+              disabled={busy !== null}
+              onJudge={async (judgment) => {
+                const outcome = await onJudge(judgment);
+                if (outcome === "done") root.current?.focus();
+                return outcome;
+              }}
+            />
+          )}
         </section>
       ))}
+      <CheatSanctions sanctions={view.sanctions} measures={view.mesures} lang={lang} />
       <p className="account-note" data-testid="cheat-marks">
         {cheatText("cheat.marks", view.marquesDuJour, lang)}
       </p>

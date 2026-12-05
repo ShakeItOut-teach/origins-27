@@ -1214,9 +1214,15 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   par le jeu quand le butin de la saison va dans un seul sens, qui avertit tout de suite celui qui
   profite, la sanction à voir jointe à la réponse de `/etat` et « J'ai compris »
   (`POST …/sanction`, `packages/server/src/sanction.ts`), la vue nouvelle du gardien
-  (`lire_triche_et_sanctions`) avec les mesures de la saison. Reste R-142d2, l'écran : le
-  bouton « Triche » et son choix par compte, les sanctions et les mesures dans l'onglet, la
-  fenêtre de l'avertissement.
+  (`lire_triche_et_sanctions`) avec les mesures de la saison. R-142d2, l'écran : le bouton
+  « Triche » à côté de « Pas de triche », son choix par compte (« Tricheur » seulement là où il
+  est possible) et sa confirmation qui dit ce qui arrive à chacun (`CheatJudge.tsx`, règle
+  F-13) ; le butin de la saison de chaque compte ; les sanctions et les mesures de la saison
+  (`CheatSanctions.tsx`) ; la fenêtre de l'avertissement à la connexion et « J'ai compris »
+  (`SanctionSheet.tsx`) ; la page « Règles et confidentialité » dit les sanctions. Le site lit
+  ces champs « s'ils sont là » : la réponse d'un serveur d'avant se lit encore, sans « Triche ».
+  Reste R-142d3 : les faits qui manquent encore pour juger (partie 6.1 : puissance, âge du
+  compte, jours de visite, part et dates des pillages), avec la base et le serveur.
 - **Réponses du 03/12/2026 (ADR 0055) :** deux amis où un seul profite, « Oui, toute seule
   (Recommandé) » ; des pillages seuls, « Aucun signalement. C'est le jeu. ni sanction » ; une
   « nourrissière » à la saison suivante, « Effacer la cellule (Recommandé) » ; la partie de test

@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import {
   askCheat,
   cheatCount,
+  cheatOutcome,
+  cheatViewOf,
   cheatDate,
   cheatFacts,
   cheatName,
@@ -149,5 +151,32 @@ describe("le chemin triche", () => {
     expect(await askCheat(fakeCall([429, {}]).call, {})).toBeNull();
     expect(await askCheat(fakeCall([200, "tordu"]).call, {})).toBeNull();
     expect(await askCheat(fakeCall(new Error("réseau")).call, {})).toBeNull();
+  });
+
+  it("« Triche » : le choix compte par compte, puis la liste à jour (R-142d2)", async () => {
+    const after = { signalements: [VIEW.signalements[1]], marquesDuJour: 2 };
+    const juger = { id: 7, comptes: [{ numero: 1, verdict: "tricheur" as const }] };
+    const { call, calls } = fakeCall([200, after]);
+    expect(await askCheat(call, { juger })).toEqual(after);
+    expect(calls).toEqual([{ path: "triche", body: { juger } }]);
+  });
+
+  it("« Triche » refusé (400) se dit ; un 400 sur un autre bouton reste une panne", async () => {
+    const juger = { id: 7, comptes: [{ numero: 1, verdict: "tricheur" as const }] };
+    expect(await askCheat(fakeCall([400, { status: "invalid" }]).call, { juger })).toBe("refused");
+    expect(await askCheat(fakeCall([400, { error: "body" }]).call, { ecarter: 7 })).toBeNull();
+  });
+});
+
+describe("ce que l'écran fait d'une réponse", () => {
+  it("fait, refusé, ou pas de réponse ; la vue seulement quand il y en a une", () => {
+    const shown = readCheat(VIEW);
+    expect(shown).toEqual(VIEW);
+    expect(cheatOutcome(shown)).toBe("done");
+    expect(cheatOutcome("refused")).toBe("refused");
+    expect(cheatOutcome(null)).toBe("failed");
+    expect(cheatViewOf(shown)).toBe(shown);
+    expect(cheatViewOf("refused")).toBeNull();
+    expect(cheatViewOf(null)).toBeNull();
   });
 });
