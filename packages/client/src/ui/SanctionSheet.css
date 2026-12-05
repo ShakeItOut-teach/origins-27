@@ -1,7 +1,9 @@
 /*
- * La fenêtre d'une sanction (tâche R-142d2) : elle prend le clavier dès qu'elle s'ouvre, donc elle
- * est la fiche du dessus, même quand « Pendant votre absence » s'ouvre en même temps.
+ * La fenêtre d'une sanction (tâche R-142d2) prend le clavier dès qu'elle s'ouvre : elle passe donc
+ * devant tout, comme les autres fiches posées à la racine. Entre elles, l'ordre de la racine
+ * (main.tsx) décide : après la fiche du retour d'un lien, qui s'ouvre avant elle, avant celle
+ * de la session perdue, qui arrive après elle et prend alors le clavier à son tour.
  */
 .veil.sanction-veil {
-  z-index: var(--layer-sanction);
+  z-index: var(--layer-top);
 }

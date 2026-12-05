@@ -189,6 +189,7 @@ function Root() {
             }}
           />
         )}
+        {/* Après la fiche du lien, avant la session perdue : même couche, l'ordre décide. */}
         {api !== null && sanctionTexts(sanction) !== null && sanction !== null && (
           <SanctionSheet notice={sanction} lang={lang} onSeen={api.sanctionSeen} />
         )}

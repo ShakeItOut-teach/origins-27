@@ -4,22 +4,27 @@ import { describe, expect, it } from "vitest";
 import { SanctionSheet } from "./SanctionSheet";
 
 /**
- * Les feuilles de style telles qu'elles sont écrites : les tests ne chargent pas le CSS, donc on
- * les lit sur le disque (le client n'a pas les types de Node : le module est pris tel quel).
+ * Les feuilles de style et la racine telles qu'elles sont écrites : les tests ne chargent pas le
+ * CSS, donc on les lit sur le disque (le client n'a pas les types de Node : le module est pris
+ * tel quel).
  */
 const disk = (
   globalThis as unknown as {
     process: {
       getBuiltinModule: (name: "node:fs") => {
         readFileSync: (path: URL, encoding: "utf8") => string;
+        readdirSync: (path: URL, options: { recursive: true }) => string[];
       };
     };
   }
 ).process.getBuiltinModule("node:fs");
-const read = (path: string): string => disk.readFileSync(new URL(path, import.meta.url), "utf8");
-const appCss = read("../theme/app.css");
-const tokensCss = read("../theme/tokens.css");
-const sheetCss = read("./SanctionSheet.css");
+const src = new URL("../", import.meta.url);
+const read = (path: string): string => disk.readFileSync(new URL(path, src), "utf8");
+const tokensCss = read("theme/tokens.css");
+const sheets = disk
+  .readdirSync(src, { recursive: true })
+  .map((path) => path.replaceAll("\\", "/"))
+  .filter((path) => path.endsWith(".css"));
 
 /**
  * La fenêtre de l'avertissement (R-142d2) : son texte, « J'ai compris », pas de croix ni de clic
@@ -50,35 +55,61 @@ describe("la fenêtre d'une sanction", () => {
   });
 });
 
-/** Les couches des règles d'une feuille : sélecteur et valeur de `z-index`, jetons résolus. */
+/**
+ * Les couches des règles d'une feuille : sélecteur et valeur de `z-index`, jetons résolus.
+ * `auto` ne crée pas de couche : il est laissé de côté.
+ */
 function layers(css: string): { selector: string; layer: number }[] {
   const token = (name: string): number =>
     Number(new RegExp(`${name}:\\s*(\\d+)`).exec(tokensCss)?.[1] ?? Number.NaN);
-  return [...css.matchAll(/([^{}]+)\{[^{}]*?z-index:\s*([^;]+);/g)].map((rule) => {
-    const value = (rule[2] ?? "").trim();
-    const name = /var\((--[a-z-]+)\)/.exec(value)?.[1];
-    return {
-      selector: (rule[1] ?? "").trim(),
-      layer: name === undefined ? Number(value) : token(name),
-    };
-  });
+  const rules = [...css.matchAll(/([^{}]+)\{[^{}]*?z-index:\s*([^;]+);/g)];
+  return rules
+    .filter((rule) => rule[2]?.trim() !== "auto")
+    .map((rule) => {
+      const value = (rule[2] ?? "").trim();
+      const name = /var\((--[a-z-]+)\)/.exec(value)?.[1];
+      return {
+        selector: (rule[1] ?? "").trim(),
+        layer: name === undefined ? Number(value) : token(name),
+      };
+    });
 }
 
+/** Les fiches posées à la racine (main.tsx), devant tout ; l'ordre de la racine les départage. */
+const ROOT_SHEETS = [
+  "ui/CrashScreen.css",
+  "ui/LinkArrivalSheet.css",
+  "ui/OnDemand.css",
+  "ui/SanctionSheet.css",
+  "ui/SessionLostSheet.css",
+];
+
 describe("la fenêtre d'une sanction est la fiche du dessus", () => {
-  it("elle porte sa couche à elle", () => {
-    const html = render("avertissement");
-    expect(html).toContain("sanction-veil");
-    expect(layers(sheetCss)).toEqual([
-      { selector: expect.stringContaining(".veil.sanction-veil") as string, layer: 55 },
+  const top = Number(/--layer-top:\s*(\d+)/.exec(tokensCss)?.[1]);
+
+  it("elle est sur la couche du dessus", () => {
+    expect(render("avertissement")).toContain("sanction-veil");
+    expect(layers(read("ui/SanctionSheet.css"))).toEqual([
+      { selector: expect.stringContaining(".veil.sanction-veil") as string, layer: top },
     ]);
   });
 
-  it("devant toute fiche du jeu (l'absence, le coffre), derrière la seule page de titre", () => {
-    const sanction = layers(sheetCss)[0]?.layer ?? 0;
-    const game = layers(appCss).filter((rule) => !rule.selector.includes(".opening"));
-    expect(game.length).toBeGreaterThan(5);
-    for (const rule of game) expect(rule.layer, rule.selector).toBeLessThan(sanction);
-    const opening = layers(appCss).find((rule) => rule.selector.includes(".opening"));
-    expect(opening?.layer).toBeGreaterThan(sanction);
+  it("toute autre couche de toutes les feuilles du site est dessous, sauf les fiches de la racine", () => {
+    expect(sheets.length).toBeGreaterThan(20);
+    const onTop = sheets.filter((path) => layers(read(path)).some((rule) => rule.layer >= top));
+    expect(onTop.sort()).toEqual(ROOT_SHEETS);
+    for (const path of sheets) {
+      for (const rule of layers(read(path))) {
+        expect(rule.layer, `${path} ${rule.selector}`).toBeLessThanOrEqual(top);
+      }
+    }
+  });
+
+  it("à la racine, elle vient après la fiche du lien et avant la session perdue", () => {
+    const root = read("main.tsx");
+    const at = (name: string): number => root.indexOf(`<${name}`);
+    expect(at("LinkArrivalSheet")).toBeGreaterThan(0);
+    expect(at("LinkArrivalSheet")).toBeLessThan(at("SanctionSheet"));
+    expect(at("SanctionSheet")).toBeLessThan(at("SessionLostSheet"));
   });
 });

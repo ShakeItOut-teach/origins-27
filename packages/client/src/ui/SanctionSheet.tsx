@@ -17,8 +17,8 @@ interface Props {
  * La fenêtre d'une sanction, à la connexion du joueur sanctionné (tâche R-142d2 ; spécification
  * R-142, partie 7). Elle ne se ferme pas d'à côté : elle reste tant qu'il n'a pas touché « J'ai
  * compris », et revient à sa visite suivante si le serveur ne l'a pas entendu. Elle prend le
- * clavier : elle est donc devant toute autre fiche (`--layer-sanction`). Elle ne nomme personne
- * d'autre que lui.
+ * clavier : elle est donc devant tout (`--layer-top`, SanctionSheet.css). Elle ne nomme
+ * personne d'autre que lui.
  */
 export function SanctionSheet({ notice, lang, onSeen }: Props) {
   const [seen, setSeen] = useState<number | null>(null);
