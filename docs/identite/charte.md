@@ -131,8 +131,8 @@ Les aperçus sont dans l'artefact « Design System ». Les règles :
 
 ## 7. Illustration
 
-**Tout dessin est une gravure**, sauf les figures des APEX, peintes à la demande du
-propriétaire (ADR 0059, plus bas). Les règles, dans l'ordre où on dessine :
+**Tout dessin est une gravure**, les figures des APEX comprises : faites avec Gemini, elles
+sont redevenues des gravures au choix du propriétaire (ADR 0065, plus bas). Les règles, dans l'ordre où on dessine :
 
 1. **Le trait d'ombre** : la forme en encre, décalée de 2 px vers le bas à droite.
 2. **Le papier** : la forme remplie couleur papier, qui cache ce qui est derrière.
@@ -238,12 +238,15 @@ Si une image peinte est voulue (ce que le code ne sait pas faire), on écrit d'a
 des charges à partir de cette section, et on demande l'accord du propriétaire : c'est une
 ressource peut-être payante.
 
-**Les figures des APEX sont peintes** (ADR 0059, demande du propriétaire du 03/12/2026). Une
-image par lignée, faite avec Gemini (consignes dans l'ADR) : l'animal seul, en entier, tête à
-gauche, dans la posture de son rôle, de profil (le ptéranodon, en vol, est vu de trois quarts),
-sur un fond gris clair uni, sans décor ni texte. Le fond est retiré,
-l'animal est centré sur une figure de 1200 × 760 points, en WebP, dans
-`packages/client/public/apex/`. Les originaux sont hors du dépôt, dans `media\apex\`.
+**Les figures des APEX sont des gravures faites avec Gemini** (ADR 0065, choix du propriétaire
+du 05/12/2026, après les images peintes de l'ADR 0059). Une image par lignée (texte de départ
+et messages dans l'ADR) : une gravure d'atlas du XIXe siècle, trait d'encre, hachures,
+pointillé, un lavis d'aquarelle passé d'une seule teinte ; l'animal seul, en entier, tête à
+gauche, de profil, dans la posture de son rôle, sur un fond blanc pur, sans décor ni texte. Le
+fond est retiré, toutes les couleurs sont ramenées à la même force (« passé »), l'animal est
+centré sur une figure de 1200 × 760 points, en WebP, dans `packages/client/public/apex/`. Les
+originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de nettoyage
+(`identite-directions\gravures-apex.html`).
 
 ## 8. Mouvement
 
@@ -315,7 +318,7 @@ l'animal est centré sur une figure de 1200 × 760 points, en WebP, dans
 | Teintes de la planche noire (PixiJS) | `packages/client/src/cell/plate.ts`                                                              |
 | Pictogrammes                         | `packages/client/src/ui/icons.tsx`                                                               |
 | Outils de gravure                    | `scripts/identite/`                                                                              |
-| Figures des lignées d'APEX (jeu)     | `packages/client/public/apex/` (peintes, ADR 0059 ; chemin dans `src/game/apexFigure.ts`)        |
+| Figures des lignées d'APEX (jeu)     | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)        |
 | Gravures des lignées (présentation)  | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                        |
 | Icônes                               | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`)                            |
 | Page de présentation                 | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`) |
