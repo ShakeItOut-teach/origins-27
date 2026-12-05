@@ -41,7 +41,7 @@ describe("la file des constructions", () => {
   it("montre chaque chantier qui attend, avec le niveau visé", () => {
     const html = shown(queue);
     expect(html).toContain("En file");
-    expect(html.split('class="build-queue-item"').length - 1).toBe(2);
+    expect(html.split("<svg").length - 1).toBe(2);
     expect(html).toContain("4</span>");
     expect(html).toContain("7</span>");
   });
