@@ -8,7 +8,7 @@ import "./theme/tokens.css";
 import "./theme/app.css";
 import "./theme/plate.css";
 import "./theme/motion.css";
-import { StrictMode, useEffect, useState } from "react";
+import { StrictMode, useEffect, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
@@ -16,6 +16,7 @@ import { SERVER } from "./game/config";
 import { countGesturesOn } from "./game/gestures";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
 import { SAVE_KEY, createStore } from "./game/store";
+import { sanctionTexts } from "./game/sanction";
 import { stopWhenTooOld } from "./game/tooOld";
 import { initialLang, saveLang } from "./game/text";
 import type { Lang } from "./game/text";
@@ -23,7 +24,7 @@ import { deviceKind, installMode, rememberSource, sourceOf } from "./game/visit"
 import type { Installer } from "./game/visit";
 import { CrashScreen } from "./ui/CrashScreen";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
-import { LinkArrivalSheet } from "./ui/OnDemandViews";
+import { LinkArrivalSheet, SanctionSheet } from "./ui/OnDemandViews";
 import { OutdatedGate } from "./ui/OutdatedGate";
 import { SessionLostSheet } from "./ui/SessionLostSheet";
 import { SeasonGate } from "./ui/SeasonGate";
@@ -172,6 +173,7 @@ function Root() {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+  const sanction = useSyncExternalStore(store.subscribe, store.getSanction);
   // Une erreur de rendu ne laisse jamais une page blanche : la barrière propose de recharger.
   return (
     <ErrorBoundary fallback={<CrashScreen lang={lang} />}>
@@ -186,6 +188,10 @@ function Root() {
               window.location.reload();
             }}
           />
+        )}
+        {/* Après la fiche du lien, avant la session perdue : même couche, l'ordre décide. */}
+        {api !== null && sanctionTexts(sanction) !== null && sanction !== null && (
+          <SanctionSheet notice={sanction} lang={lang} onSeen={api.sanctionSeen} />
         )}
         {api !== null && (
           <SessionLostSheet

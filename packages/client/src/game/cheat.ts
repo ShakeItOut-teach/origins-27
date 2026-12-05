@@ -5,12 +5,23 @@
  * pas montrée. Un champ inconnu, qu'un serveur plus récent ajoute, est écarté sans cacher l'onglet.
  */
 import { CheatViewReadSchema, zoneNameKey } from "@o27/data";
-import type { CheatAccountRead, CheatViewRead, TextKey } from "@o27/data";
+import type { CheatAccountRead, CheatJudgment, CheatViewRead, TextKey } from "@o27/data";
 import { formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
-/** Lire (`{}`), ou écarter un signalement (« Pas de triche ») puis lire. */
-export type CheatRequest = Readonly<{ ecarter: number } | Record<string, never>>;
+/**
+ * Lire (`{}`), écarter un signalement (« Pas de triche ») ou le juger compte par compte
+ * (« Triche », R-142d2), puis lire.
+ */
+export type CheatRequest = Readonly<
+  { ecarter: number } | { juger: CheatJudgment } | Record<string, never>
+>;
+
+/**
+ * La vue à jour ; `refused` quand le serveur refuse le choix de « Triche » (`400`, un
+ * signalement qui a changé entre-temps), que l'écran dit (règle F-05) ; `null` sinon.
+ */
+export type CheatAnswer = CheatViewRead | "refused" | null;
 
 export function readCheat(payload: unknown): CheatViewRead | null {
   const parsed = CheatViewReadSchema.safeParse(payload);
@@ -24,13 +35,27 @@ export function readCheat(payload: unknown): CheatViewRead | null {
 export async function askCheat(
   call: (path: string, body: unknown) => Promise<Response>,
   request: CheatRequest,
-): Promise<CheatViewRead | null> {
+): Promise<CheatAnswer> {
   try {
     const response = await call("triche", request);
+    if (response.status === 400 && "juger" in request) return "refused";
     return response.ok ? readCheat(await response.json()) : null;
   } catch {
     return null;
   }
+}
+
+/** Ce que dit le serveur d'un bouton de l'onglet : fait, refusé, ou pas de réponse. */
+export type CheatOutcome = "done" | "refused" | "failed";
+
+export function cheatOutcome(answer: CheatAnswer): CheatOutcome {
+  if (answer === null) return "failed";
+  return answer === "refused" ? "refused" : "done";
+}
+
+/** La vue qu'apporte une réponse ; `null` quand il n'y en a pas (panne, refus). */
+export function cheatViewOf(answer: CheatAnswer): CheatViewRead | null {
+  return answer === "refused" ? null : answer;
 }
 
 /** Le point rouge de l'onglet : combien de signalements restent à regarder. */

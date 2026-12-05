@@ -1207,7 +1207,22 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   (`packages/client/src/ui/CheatPanel.tsx`), vérifié en ligne le 04/12/2026 avec la partie de
   test devenue gardien ; reste à lui retirer ce droit (ADR 0055, section 4). Avant R-142d, le
   site relit déjà la vue par un schéma qui écarte les champs inconnus (`CheatViewReadSchema`,
-  partie 13 de la spécification), mis en ligne seul, avant tout changement du serveur.
+  partie 13 de la spécification), mis en ligne seul, avant tout changement du serveur. R-142d1,
+  la base et le serveur de l'avertissement : la table `sanctions`, le jugement compte par
+  compte, chaque compte désigné par son numéro dans le signalement (`juger_signalement`,
+  « Tricheur » seulement au-delà de 20 % d'écart, ADR 0061), la même IP avec des pillages jugée
+  par le jeu quand le butin de la saison va dans un seul sens, qui avertit tout de suite celui qui
+  profite, la sanction à voir jointe à la réponse de `/etat` et « J'ai compris »
+  (`POST …/sanction`, `packages/server/src/sanction.ts`), la vue nouvelle du gardien
+  (`lire_triche_et_sanctions`) avec les mesures de la saison. R-142d2, l'écran : le bouton
+  « Triche » à côté de « Pas de triche », son choix par compte (« Tricheur » seulement là où il
+  est possible) et sa confirmation qui dit ce qui arrive à chacun (`CheatJudge.tsx`, règle
+  F-13) ; le butin de la saison de chaque compte ; les sanctions et les mesures de la saison
+  (`CheatSanctions.tsx`) ; la fenêtre de l'avertissement à la connexion et « J'ai compris »
+  (`SanctionSheet.tsx`) ; la page « Règles et confidentialité » dit les sanctions. Le site lit
+  ces champs « s'ils sont là » : la réponse d'un serveur d'avant se lit encore, sans « Triche ».
+  Reste R-142d3 : les faits qui manquent encore pour juger (partie 6.1 : puissance, âge du
+  compte, jours de visite, part et dates des pillages), avec la base et le serveur.
 - **Réponses du 03/12/2026 (ADR 0055) :** deux amis où un seul profite, « Oui, toute seule
   (Recommandé) » ; des pillages seuls, « Aucun signalement. C'est le jeu. ni sanction » ; une
   « nourrissière » à la saison suivante, « Effacer la cellule (Recommandé) » ; la partie de test

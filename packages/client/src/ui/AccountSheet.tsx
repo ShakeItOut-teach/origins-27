@@ -1,8 +1,8 @@
 import type { CheatViewRead, TextKey } from "@o27/data";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Account } from "../game/api";
-import { cheatWaiting } from "../game/cheat";
-import type { CheatWaiting } from "../game/cheat";
+import { cheatOutcome, cheatViewOf, cheatWaiting } from "../game/cheat";
+import type { CheatOutcome, CheatRequest, CheatWaiting } from "../game/cheat";
 import type { Community, GameStats } from "../game/community";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -62,19 +62,19 @@ export function AccountSheet({ account, community, installer, lang, onClose, onD
       if (alive) setStats(found);
     });
     void community.cheat({}).then((found) => {
-      if (alive) setCheat(found);
+      if (alive) setCheat(cheatViewOf(found));
     });
     return () => {
       alive = false;
     };
   }, [community]);
 
-  // « Pas de triche » : la réponse est la liste à jour ; une panne garde celle d'avant.
-  const dismiss = async (id: number): Promise<boolean> => {
-    if (community === null) return false;
-    const found = await community.cheat({ ecarter: id });
-    if (found !== null) setCheat(found);
-    return found !== null;
+  // « Pas de triche » et « Triche » : la réponse est la liste à jour ; une panne garde celle d'avant.
+  const decide = async (request: CheatRequest): Promise<CheatOutcome> => {
+    if (community === null) return "failed";
+    const found = await community.cheat(request);
+    setCheat((shown) => cheatViewOf(found) ?? shown);
+    return cheatOutcome(found);
   };
 
   /** Une entrée du menu ; `waiting` y met un point rouge qui compte, et le dit dans son nom. */
@@ -175,7 +175,12 @@ export function AccountSheet({ account, community, installer, lang, onClose, onD
           <StatsPanel stats={stats} lang={lang} />
         )}
         {panel === "cheat" && cheat !== null && (
-          <CheatPanel view={cheat} lang={lang} onDismiss={dismiss} />
+          <CheatPanel
+            view={cheat}
+            lang={lang}
+            onDismiss={async (id) => (await decide({ ecarter: id })) === "done"}
+            onJudge={(juger) => decide({ juger })}
+          />
         )}
         <DeletePanel
           community={community}

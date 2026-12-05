@@ -1,6 +1,7 @@
 /**
  * Une visite et un ordre, et ce qu'ils laissent en base après la réponse : la vitrine du joueur
- * (ce que les autres humains de la saison voient de lui) et de quoi mesurer l'audience.
+ * (ce que les autres humains de la saison voient de lui) et de quoi mesurer l'audience. Une
+ * visite porte aussi la sanction que le joueur n'a pas encore vue (`sanction`, R-142d).
  */
 import { humanCard } from "@o27/core";
 import { CHEAT, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
@@ -13,6 +14,7 @@ import type { FreezeDeps } from "./freeze";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
 import { countFirst, readPodium } from "./podium";
+import { pendingSanction } from "./sanction";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
 
@@ -97,7 +99,12 @@ export async function playState(
   await closeFirst(deps, playerId);
   const reply = await handleState(deps, playerId);
   if (reply.status === "done") {
-    if (mark !== null) await noteMark(deps, playerId, mark);
+    // La marque et la sanction à voir, en même temps : une marque ne fait jamais partir de
+    // sanction (seulement un signalement, que le gardien regarde).
+    const [, sanction] = await Promise.all([
+      mark === null ? undefined : noteMark(deps, playerId, mark),
+      pendingSanction(deps, playerId, deps.seasonId),
+    ]);
     showCard(deps, playerId, reply.state);
     const visit = describeVisit(playerId, reply.state, reply.state.now, body);
     later(deps, "noter_visite", {
@@ -123,6 +130,7 @@ export async function playState(
         p_garder_jours: GESTURE_KEEP_DAYS,
       });
     }
+    if (sanction !== null) return json(STATUS[reply.status], { ...reply, sanction });
   }
   return json(STATUS[reply.status], reply);
 }

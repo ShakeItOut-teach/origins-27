@@ -48,6 +48,29 @@ describe("la clôture de la saison (R-139, tâche A2)", () => {
     expect(t.db.argsOf("purger_signalements")).toHaveLength(1);
   });
 
+  it("les sanctions trop vieilles partent après les signalements, à la même date (R-142d)", async () => {
+    const t = setup();
+    await t.post("etat", { info: INFO });
+    await t.settle();
+    expect(t.db.argsOf("purger_sanctions")).toEqual(t.db.argsOf("purger_signalements"));
+    const names = t.names();
+    expect(names.indexOf("purger_signalements")).toBeLessThan(names.indexOf("purger_sanctions"));
+    await t.post("etat", { info: INFO });
+    await t.settle();
+    expect(t.db.argsOf("purger_sanctions")).toHaveLength(1);
+  });
+
+  it("une panne de la purge des signalements n'empêche pas celle des sanctions", async () => {
+    const t = setup();
+    const purge = { message: "purge" };
+    const sanctions = { message: "sanctions" };
+    t.db.fail("purger_signalements", purge);
+    t.db.fail("purger_sanctions", sanctions);
+    expect((await t.post("etat", { info: INFO })).status).toBe(200);
+    await t.settle();
+    expect(t.logs).toEqual([purge, sanctions]);
+  });
+
   it("une panne de l'effacement n'empêche pas la purge des signalements ; les deux vont au journal", async () => {
     const t = setup();
     const failure = { message: "effacement" };

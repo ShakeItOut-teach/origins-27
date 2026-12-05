@@ -1,0 +1,69 @@
+/*
+ * « Triche » sur un signalement (tâche R-142d2) : un groupe de boutons par compte, puis la
+ * confirmation. Le verdict choisi est marqué « appuyé », encadré et en gras : pas par la couleur
+ * seule (règle F-11).
+ */
+.cheat-judge {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.cheat-judge .sheet-title,
+.cheat-judge .account-note {
+  margin: 0;
+}
+
+.cheat-judge-account {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--font-size-2);
+}
+
+.cheat-judge-verdicts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.cheat-judge-verdict {
+  min-height: var(--touch);
+  padding: 0 var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cheat-judge-verdict[aria-pressed="true"] {
+  border-color: var(--ink);
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+  background: var(--paper-deep);
+  font-weight: 600;
+}
+
+.cheat-judge-verdict:focus-visible {
+  outline: 3px solid var(--iodine);
+  outline-offset: 2px;
+}
+
+.cheat-judge-summary {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-4);
+  font-size: var(--font-size-2);
+}
+
+.cheat-judge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

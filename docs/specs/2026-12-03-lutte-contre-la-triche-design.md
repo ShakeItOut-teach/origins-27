@@ -235,9 +235,15 @@ Proposition. Pour une paire « A pille B », sur une fenêtre glissante de `wind
   doit rien, c'est qu'il n'a pas triché. » (ADR 0058, section 5) ;
 - B n'a jamais pillé A sur la fenêtre.
 
-Proposition, pas de lui (ADR 0061, section 2) : le jeu ne juge tout seul que si B n'a rien
-pris à A de toute la saison. Sinon, ce sont peut-être des amis qui jouent ensemble : le
+Décision du 04/12/2026 (ADR 0061, « Oui (Recommandé) ») : le jeu ne juge tout seul que si B
+n'a rien pris à A de toute la saison. Sinon, ce sont peut-être des amis qui jouent ensemble : le
 signalement reste à regarder, et le propriétaire juge, avec les 20 % d'écart.
+
+Lecture, pas de lui, quand un signalement réunit plus de deux comptes (une autre détection peut
+y ajouter un compte, et changer le rôle d'un compte déjà là) : le jeu ne juge tout seul que si,
+sur toute la saison et entre tous les comptes du signalement, le butin va dans un seul sens :
+personne n'a rien pris à un compte qui profite, et un compte pillé n'a rien pris à personne.
+Sinon, le signalement reste à regarder. Avec deux comptes, c'est la décision ci-dessus.
 
 Avec la même IP (une marque commune aux deux comptes dans les `markDays` jours, 30, avant le
 combat), c'est une **triche**. Sans la même IP ni lien d'amis, le jeu ne fait rien : ni
@@ -297,9 +303,13 @@ Un compte qui n'est pas gardien reçoit `403`, comme pour les statistiques.
 Construit par R-142c (la base et le serveur) : pour chaque compte, son nom, sa place, sa zone,
 son monde, son palier, s'il est de visiteur ou relié à un e-mail (oui ou non), son rôle (« profite »
 ou « pille ») et le nombre de pillages ; la date du signalement ; et le nombre de marques du
-compte du gardien pour le jour (contrôle de l'en-tête fabriqué, partie 13). La puissance, l'âge
-du compte, les jours de visite, le butin, la part et les dates de chaque pillage viendront avec
-le bouton « Triche » (R-142d) ; les sanctions de la saison, avec R-142d et R-142e.
+compte du gardien pour le jour (contrôle de l'en-tête fabriqué, partie 13). Construit par
+R-142d1 (la base et le serveur) : pour chaque compte, son numéro dans le signalement, le butin
+qu'il a pris aux autres comptes du signalement et celui qu'ils lui ont pris, cette saison, et si
+« Tricheur » lui est possible ; les sanctions de la saison et leurs mesures. Montré par l'écran
+(R-142d2) : tout cela, le butin sur la ligne de chaque compte, les sanctions et les mesures sous
+les signalements. Viendront avec R-142d3 : la puissance, l'âge du compte, les jours de visite,
+la part et les dates de chaque pillage ; les sanctions du bannissement, avec R-142e.
 
 ### 6.2 Ce qu'il fait
 
@@ -312,11 +322,15 @@ le bouton « Triche » (R-142d) ; les sanctions de la saison, avec R-142d et R-1
   troupes » ou « Ne pas les rendre » (ADR 0042, section 4). Le même choix rend aussi les réserves
   prises par les léviathans, ou ne les rend pas (ADR 0058, section 1).
 
-Chaque bouton est un ordre du gardien, vérifié par un schéma strict (règle `B-02`), qui porte
-un identifiant unique (règle `B-05`) et écrit d'un seul coup (règle `B-06`). « Pas de triche »
-est sans effet s'il est rejoué, sans identifiant : écarter un signalement déjà écarté ne change
-rien, et la réponse est la même liste (R-142c). Il n'y a pas de
-bouton pour effacer : les effacements partent tout seuls (ADR 0054, section 2).
+Chaque bouton est un ordre du gardien, vérifié par un schéma strict (règle `B-02`), qui écrit
+d'un seul coup (règle `B-06`). « Pas de triche » et « Triche » n'ont pas d'identifiant d'ordre :
+la base vérifie, sous verrou, que le signalement est encore à regarder, et c'est ce qui les
+rend sans effet s'ils sont rejoués (règle `B-05`). Écarter ou juger un signalement déjà décidé
+ne change rien, et la réponse est la même liste (R-142c, R-142d1). « Triche » désigne chaque
+compte par son numéro dans le signalement, jamais par son identifiant de compte (règle
+`B-18`) ; un choix qui ne va pas reçoit `400 { status: "invalid" }` (règle `B-15`). Le
+bouton « Annuler le bannissement » (R-142e) suivra la même règle. Il n'y a pas de bouton pour
+effacer : les effacements partent tout seuls (ADR 0054, section 2).
 
 ## 7. Ce que voit le joueur sanctionné
 
@@ -471,6 +485,14 @@ La question restée ouverte après l'ADR 0058 (section 5) a sa réponse le 04/12
   corriger, est dans l'ADR 0061 (section 2) : pour un compte, ce qu'il a pris aux autres comptes
   du signalement, cette saison, toutes ressources additionnées, comparé à ce qu'ils lui ont
   pris ; à 20 % d'écart ou moins, « Tricheur » ne lui est pas proposé.
+- **Le jeu seul, sur la saison.** Question du 04/12/2026 : « Triche : le jeu avertit tout seul
+  un compte de la même IP qui en pille un autre 3 fois en 7 jours sans être pillé en retour.
+  Mais l'autre a pu le piller plus tôt dans la saison : ce seraient alors peut-être des amis
+  (vos 20 %). Proposition, pas de vous : le jeu n'avertit tout seul que si l'autre ne lui a
+  rien pris de toute la saison ; sinon, c'est vous qui jugez dans l'onglet Triche.
+  D'accord ? » Réponse : « Oui (Recommandé) », le choix qui disait : « Pillage dans un seul
+  sens toute la saison : avertissement tout seul. Pillages dans les deux sens : vous décidez,
+  en voyant ce que chacun a pris. » (ADR 0061, note du 04/12/2026).
 
 Les 3 points de l'ADR 0054 (« Ce qui reste à préciser pour R-142 ») ont leur réponse le
 03/12/2026 (ADR 0055) :
@@ -540,7 +562,8 @@ vérification en ligne.
    l'onglet dit « Aucun signalement à regarder. » et « Vos visites marquées aujourd'hui : 1 ».
 4. **R-142d — L'avertissement** : le bouton « Triche » et son choix par compte (« Tricheur »,
    « Nourrissière », « Pas concerné », partie 6.2), avec ce qu'il faut pour juger (partie 6.1) ;
-   `sanctions`, le champ `sanction` de l'état, l'avertissement qui part tout seul, sa fenêtre.
+   `sanctions`, le champ `sanction` de la réponse de `/etat`, l'avertissement qui part tout seul,
+   sa fenêtre.
    Côté client, la vue se relit par un schéma qui écarte les champs inconnus au lieu de tout
    refuser (`CheatViewReadSchema`, `packages/data/src/cheat.ts`) : un champ nouveau ne doit pas
    cacher l'onglet à un gardien dont le site n'est pas encore à jour (le serveur garde son
@@ -548,6 +571,54 @@ vérification en ligne.
    changement du serveur de R-142d**, pour que le site déjà ouvert lise le serveur suivant.
    L'ADR 0061 inscrit la réponse du 04/12/2026 sur le préjudice d'une même IP seule jugée
    « Tricheur », et les 20 % d'écart des amis qui jouent ensemble (partie 11).
+   **R-142d1, la base et le serveur, construits** (migration
+   `20261204000001_sanctions_triche.sql`, `packages/server/src/cheat.ts` et `sanction.ts` ;
+   tests : `supabase/tests/acces.sql` section 8 nonies, `cheat.test.ts`, `sanction.test.ts`,
+   `router-closing.test.ts`, `packages/data/src/cheat.test.ts`) :
+   - la table `sanctions` (seul l'avertissement existe ; un seul par joueur et par saison) et sa
+     purge bornée (`purger_sanctions`, lancée après celle des signalements) ;
+   - le jugement compte par compte (`POST …/triche { juger }`, `juger_signalement`), chaque
+     compte désigné par son numéro dans le signalement (règle `B-18`) : un verdict par compte, au moins un « Tricheur » ou « Nourrissière » ; « Tricheur » seulement
+     pour un compte qui a un préjudice et dont l'écart, sur la saison, dépasse
+     `CHEAT.friendsGapPercent` (20 %, ADR 0061), pour les deux sortes de signalement ;
+     rejoué, il ne change rien ; un choix qui ne va pas reçoit `400 { status: "invalid" }` ;
+   - la même IP avec des pillages où un seul profite est jugée par le jeu, tout de suite, si
+     le butin de la saison va dans un seul sens entre tous les comptes du signalement : rien
+     n'a été pris à un compte qui profite, et un compte pillé n'a rien pris à personne (ADR
+     0061, section 2, et notre lecture pour plus de deux comptes, partie 5.2) :
+     celui qui profite est « Tricheur » et averti, celui qui est pillé « Nourrissière » ; une
+     paire déjà jugée ne rouvre pas de signalement. Sinon, le signalement reste à regarder ;
+   - la sanction pas encore vue est jointe à la réponse de `/etat` (champ `sanction`) ; « J'ai
+     compris » la range (`POST …/sanction`) ;
+   - la vue nouvelle du gardien (`lire_triche_et_sanctions`) donne, pour chaque compte, son
+     numéro dans le signalement (jamais son identifiant de compte), le butin pris aux autres comptes du
+     signalement et celui qu'ils lui ont pris, et si « Tricheur » lui est possible ; puis les
+     sanctions de la saison et ses mesures (règle `C-17`) : signalements écartés et jugés,
+     avertissements, ceux que le jeu a fait partir, ceux qui ont été vus ;
+   - l'ancienne lecture (`lire_triche`) reste telle quelle le temps d'une mise en ligne, pour
+     le serveur d'avant (règle `C-16`) ; une migration suivante la retirera. Le site de
+     R-142d1 ne lisait que les champs de R-142c et ignorait les nouveaux ; celui de R-142d2 les
+     lit « s'ils sont là » (ci-dessous).
+     Ne part pas encore : le bannissement d'un tricheur déjà averti (R-142e), l'effacement de la
+     cellule d'une « nourrissière » (R-142f) ; leur verdict est gardé sur le compte du
+     signalement, sans ligne de sanction.
+   - **R-142d2, l'écran** : le bouton « Triche » à côté de « Pas de triche » ; un verdict par
+     compte, « Pas concerné » au départ, « Tricheur » seulement là où le serveur le dit
+     possible, au moins un tricheur ou une nourrissière (sinon, c'est « Pas de triche », et
+     l'écran le dit) ; puis une confirmation qui dit ce qui va arriver à chacun et que ce choix
+     ne se défait pas (règle `F-13`). Un choix que le serveur refuse (`400`) se dit sur la
+     carte (règle `F-05`). Le butin de la saison est sur la ligne de chaque compte ; les
+     sanctions de la saison et ses mesures sont sous les signalements. Le site lit ces champs
+     « s'ils sont là » (`CheatViewReadSchema`) : la réponse d'un serveur d'avant se lit encore,
+     sans « Triche », sans butin ni sanctions ; une sorte de sanction que le site ne connaît pas
+     encore (le bannissement) se montre sous le nom « sanction ». La fenêtre de l'avertissement
+     s'ouvre à la connexion, ne se ferme que par « J'ai compris », et revient à la visite
+     suivante si le serveur ne l'a pas entendu ; une sorte que le site ne connaît pas encore n'a
+     pas de fenêtre (elle s'ouvrira avec le site qui la connaît). La page « Règles et
+     confidentialité » dit l'avertissement, la première zone puis l'effacement, la « nourrissière »
+     et l'interdiction des dons et des échanges.
+   - **Reste R-142d3** : les faits qui manquent encore pour juger (partie 6.1 : puissance, âge du
+     compte, jours de visite, part et dates des pillages), avec la base et le serveur.
 5. **R-142e — Le bannissement** : la descente, les léviathans, la fenêtre, l'annulation avec
    ou sans troupes.
 6. **R-142f — Les effacements** : la cellule du tricheur qui récidive, la cellule de la

@@ -51,7 +51,7 @@ export const frAccount = {
   "legal.game.text": "Origins 27 est gratuit. Rien ne s’y achète : aucun avantage ne se paie.",
   "legal.fair.title": "Jouer franc",
   "legal.fair.text":
-    "Un seul compte par personne. Pas de robot ni de programme qui joue à votre place. Un compte qui triche peut être fermé.",
+    "Un seul compte par personne. Pas de robot ni de programme qui joue à votre place. Piller un compte qu’on tient soi-même, ou se laisser piller pour nourrir quelqu’un, c’est tricher. Un tricheur reçoit d’abord un avertissement ; s’il recommence, sa cellule redescend à la première zone ; la fois d’après, elle est effacée. Un compte qui en nourrit un autre perd sa cellule dès la première fois. Rien ne se donne ni ne s’échange entre joueurs.",
   "legal.age.title": "Âge",
   "legal.age.text":
     "Le jeu s’adresse aux personnes de 15 ans et plus. Plus jeune, jouez avec l’accord d’un parent.",
@@ -149,4 +149,47 @@ export const frAccount = {
   "cheat.dismiss": "Pas de triche",
   "cheat.failed": "Pas de réponse du serveur. Réessayez.",
   "cheat.marks": "Vos visites marquées aujourd’hui : {n}",
+  "cheat.judge": "Triche",
+  "cheat.judge.intro":
+    "Pour chaque compte, choisissez. « Tricheur » n’est proposé qu’à un compte qui a pris aux autres nettement plus qu’ils ne lui ont pris (plus de {n} % d’écart).",
+  "cheat.judge.needOne":
+    "Choisissez au moins un tricheur ou une nourrissière. Sinon, c’est « Pas de triche ».",
+  "cheat.judge.next": "Voir ce qui va arriver",
+  "cheat.judge.confirmTitle": "Ce qui va arriver",
+  "cheat.judge.confirmNote": "Ce choix ne se défait pas.",
+  "cheat.judge.line": "{name} — {verdict} : {outcome}",
+  "cheat.judge.confirm": "Confirmer",
+  "cheat.judge.back": "Revenir",
+  "cheat.judge.refused":
+    "Le serveur a refusé ce choix : le signalement a peut-être changé. Fermez puis rouvrez l’onglet.",
+  "cheat.verdict.tricheur": "Tricheur",
+  "cheat.verdict.nourrissiere": "Nourrissière",
+  "cheat.verdict.pasConcerne": "Pas concerné",
+  "cheat.outcome.tricheur":
+    "un avertissement, qu’il verra à sa prochaine visite. S’il en a déjà eu un cette saison, le verdict est gardé pour le bannissement, qui n’existe pas encore.",
+  "cheat.outcome.nourrissiere":
+    "le verdict est gardé. L’effacement de sa cellule n’existe pas encore.",
+  "cheat.outcome.pasConcerne": "rien.",
+  "cheat.loot": "butin pris aux autres : {taken} · perdu : {lost}",
+  "cheat.sanctions": "Sanctions de la saison",
+  "cheat.sanctions.empty": "Aucune sanction cette saison.",
+  "cheat.sanction.avertissement": "avertissement",
+  "cheat.sanction.other": "sanction",
+  "cheat.sanction.byGame": "par le jeu",
+  "cheat.sanction.byGuard": "par un gardien",
+  "cheat.sanction.running": "en cours",
+  "cheat.sanction.cancelled": "annulée",
+  "cheat.sanction.seen": "vue",
+  "cheat.sanction.unseen": "pas encore vue",
+  "cheat.measures": "Mesures de la saison",
+  "cheat.measures.dismissed": "écartés : {n}",
+  "cheat.measures.judged": "jugés : {n}",
+  "cheat.measures.warnings": "avertissements : {n}",
+  "cheat.measures.byGame": "par le jeu : {n}",
+  "cheat.measures.seen": "vues : {n}",
+  "sanction.warning.title": "Avertissement",
+  "sanction.warning.text":
+    "Votre cellule a reçu des ressources d’un autre compte par des pillages arrangés. C’est interdit. Si cela recommence, votre cellule redescendra à la première zone, et des léviathans détruiront vos troupes et reprendront tout ce que ces pillages vous ont rapporté, plus une part de vos réserves à chaque frappe.",
+  "sanction.understood": "J’ai compris",
+  "sanction.failed": "Pas de réponse du serveur. Réessayez.",
 } as const;

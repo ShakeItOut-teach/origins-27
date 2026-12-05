@@ -28,6 +28,7 @@ import type {
   StorageWatch,
 } from "./session";
 import type { Remote } from "./store";
+import { readSanctionNotice, sendSanctionSeen } from "./sanction";
 import { refuseNewerState } from "./tooOld";
 
 export { bringsCode, isLinkReturn } from "./linkAddress";
@@ -61,6 +62,8 @@ export interface Api extends Remote {
   readonly session: SessionStatus;
   /** Ce qu'a donné le retour d'un lien par e-mail ; aucun appel ne part avant. */
   readonly link: Promise<LinkArrival>;
+  /** « J'ai compris » sur la fenêtre d'une sanction (R-142d2). */
+  readonly sanctionSeen: (id: number) => Promise<boolean>;
 }
 
 /** Un appel à la fonction du jeu, avec la session du joueur. */
@@ -194,7 +197,8 @@ export function createApi(deps: ApiDeps): Api {
     const state = readState(payload);
     // Le résumé d'absence vient de notre serveur, déjà calculé par le moteur.
     const absence = (payload as { absence: AbsenceSummary }).absence;
-    return { state, absence };
+    // La sanction pas encore vue (R-142d) : absente d'un serveur d'avant, ou de qui n'en a pas.
+    return { state, absence, sanction: readSanctionNotice(payload) };
   };
 
   const sendOrder: Remote["sendOrder"] = async (orderId: string, order: Order) => {
@@ -228,5 +232,6 @@ export function createApi(deps: ApiDeps): Api {
   // Le compte n'existe plus : la prochaine visite en recevra un neuf.
   const community = createCommunity(call, keeper.forget);
 
-  return { fetchState, sendOrder, account, community, session: keeper.status, link };
+  const sanctionSeen = (id: number): Promise<boolean> => sendSanctionSeen(call, id);
+  return { fetchState, sendOrder, account, community, session: keeper.status, link, sanctionSeen };
 }

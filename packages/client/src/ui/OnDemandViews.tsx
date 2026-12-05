@@ -6,6 +6,7 @@ import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { MapView as MapViewNow } from "./MapView";
 import { OnDemand } from "./OnDemand";
 import type { RivalsView as RivalsViewNow } from "./RivalsView";
+import type { SanctionSheet as SanctionSheetNow } from "./SanctionSheet";
 import type { StatsPanel as StatsPanelNow } from "./StatsPanel";
 import { StillPlate } from "./StillPlate";
 
@@ -23,6 +24,9 @@ const linkArrival = createPart(() =>
 );
 const mapView = createPart(() => import("./MapView").then((module) => module.MapView));
 const rivalsView = createPart(() => import("./RivalsView").then((module) => module.RivalsView));
+const sanctionSheet = createPart(() =>
+  import("./SanctionSheet").then((module) => module.SanctionSheet),
+);
 const statsPanel = createPart(() => import("./StatsPanel").then((module) => module.StatsPanel));
 
 /**
@@ -73,4 +77,9 @@ export function RivalsView(props: ComponentProps<typeof RivalsViewNow>) {
 /** Les statistiques du jeu, ouvertes depuis « Ma partie ». */
 export function StatsPanel(props: ComponentProps<typeof StatsPanelNow>) {
   return <OnDemand part={statsPanel} props={props} />;
+}
+
+/** La fenêtre d'une sanction : elle ne sert qu'au joueur sanctionné (R-142d2). */
+export function SanctionSheet(props: ComponentProps<typeof SanctionSheetNow>) {
+  return <OnDemand part={sanctionSheet} props={props} sheet />;
 }

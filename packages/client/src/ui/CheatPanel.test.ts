@@ -36,7 +36,12 @@ const VIEW: CheatViewRead = {
 
 const render = (view: CheatViewRead, lang: "fr" | "en" = "fr"): string =>
   renderToStaticMarkup(
-    createElement(CheatPanel, { view, lang, onDismiss: () => Promise.resolve(true) }),
+    createElement(CheatPanel, {
+      view,
+      lang,
+      onDismiss: () => Promise.resolve(true),
+      onJudge: () => Promise.resolve("done" as const),
+    }),
   );
 
 describe("l'onglet « Triche »", () => {
@@ -71,6 +76,64 @@ describe("l'onglet « Triche »", () => {
       expect(html).not.toContain("@");
     }
     expect(render(VIEW, "en")).toContain("Your visits marked today: 2");
+  });
+});
+
+describe("l'onglet « Triche » d'un serveur de R-142d (R-142d2)", () => {
+  const NEW: CheatViewRead = {
+    signalements: [
+      {
+        ...(VIEW.signalements[0] as CheatViewRead["signalements"][number]),
+        comptes: [
+          {
+            ...account("Vorticella", "profite", 4),
+            numero: 1,
+            pris: 120,
+            subi: 0,
+            tricheurPossible: true,
+          },
+          { ...account(null, "pille", 4), numero: 2, pris: 0, subi: 120, tricheurPossible: false },
+        ],
+      },
+    ],
+    sanctions: [
+      {
+        id: 5,
+        nom: "Amibe",
+        sorte: "avertissement",
+        role: "tricheur",
+        etat: "en_cours",
+        par: "jeu",
+        creeLe: 0,
+        vue: true,
+      },
+    ],
+    mesures: { ecartes: 1, juges: 1, avertissements: 1, parLeJeu: 1, vues: 1 },
+    marquesDuJour: 2,
+  };
+
+  it("« Triche » à côté de « Pas de triche », le butin de chaque compte", () => {
+    const html = render(NEW);
+    expect(html).toContain('data-testid="cheat-judge"');
+    expect(html).toContain("butin pris aux autres : 120 · perdu : 0");
+    expect(html).toContain("butin pris aux autres : 0 · perdu : 120");
+  });
+
+  it("les sanctions et les mesures de la saison", () => {
+    const html = render(NEW);
+    expect(html).toContain(">Sanctions de la saison</h3>");
+    expect(html).toContain("Amibe · avertissement");
+    expect(html).toContain(">Mesures de la saison</h4>");
+    expect(html).toContain("écartés : 1 · jugés : 1");
+    const vide = render({ ...NEW, sanctions: [] });
+    expect(vide).toContain("Aucune sanction cette saison.");
+  });
+
+  it("un serveur d'avant : ni « Triche », ni butin, ni sanctions", () => {
+    const html = render(VIEW);
+    expect(html).not.toContain('data-testid="cheat-judge"');
+    expect(html).not.toContain("butin");
+    expect(html).not.toContain("cheat-sanctions");
   });
 });
 

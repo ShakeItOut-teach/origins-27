@@ -8,7 +8,7 @@ import {
   summarizeAbsence,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import type { Order } from "@o27/data";
+import type { Order, SanctionNoticeRead } from "@o27/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApi } from "./api";
 import { SAVE_KEY, createStore } from "./store";
@@ -28,7 +28,9 @@ const START = 1_000_000;
 const HOUR = 3_600_000;
 
 /** Un faux serveur : le vrai moteur, sa propre horloge, et la liste de ce qu'il a reçu. */
-function fakeServer(options: { clockAhead?: number; sugarBonus?: number } = {}) {
+function fakeServer(
+  options: { clockAhead?: number; sugarBonus?: number; sanction?: SanctionNoticeRead } = {},
+) {
   const ahead = options.clockAhead ?? 0;
   let state: PlayerState = createPlayer(99, START, START + ahead);
   const received: { id: string; order: Order }[] = [];
@@ -40,7 +42,8 @@ function fakeServer(options: { clockAhead?: number; sugarBonus?: number } = {}) 
       const before = state;
       const step = advance(state, Math.max(serverNow(), state.now));
       state = step.state;
-      return Promise.resolve({ state, absence: summarizeAbsence(before, state, step.events) });
+      const absence = summarizeAbsence(before, state, step.events);
+      return Promise.resolve({ state, absence, sanction: options.sanction ?? null });
     },
     sendOrder(id, order) {
       if (failures > 0) {
@@ -125,6 +128,21 @@ describe("jeu branché sur le serveur", () => {
     expect(server.received.length).toBeLessThan(5);
     expect(server.getState().counters.harvests).toBe(5);
     stop();
+  });
+
+  it("garde la sanction pas encore vue que la visite apporte, et rien sans elle (R-142d2)", async () => {
+    const sanction = { id: 3, sorte: "avertissement" };
+    const warned = setup(fakeServer({ sanction }));
+    expect(warned.getSanction()).toBeNull();
+    const stop = warned.start();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(warned.getSanction()).toEqual(sanction);
+    stop();
+    const plain = setup(fakeServer());
+    const stopPlain = plain.start();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(plain.getSanction()).toBeNull();
+    stopPlain();
   });
 
   it("si le serveur répond autre chose que la prévision, l'écran suit le serveur", async () => {
@@ -246,6 +264,23 @@ describe("dialogue avec le serveur", () => {
       now: () => START,
     });
     expect((await api.fetchState()).state.crowd?.cards).toEqual([card]);
+  });
+
+  it("lit la sanction jointe à l'état ; rien d'un serveur d'avant qui ne l'envoie pas", async () => {
+    const storage = memory({ "o27.session.v1": JSON.stringify({ access: "A", refresh: "R" }) });
+    const sanction = { id: 3, sorte: "avertissement" };
+    let reply: unknown = { state, absence, sanction };
+    const { fetchLike } = fakeFetch(() => [200, reply]);
+    const api = createApi({
+      url: "https://serveur.test",
+      key: "k",
+      fetch: fetchLike,
+      storage,
+      now: () => START,
+    });
+    expect((await api.fetchState()).sanction).toEqual(sanction);
+    reply = { state, absence };
+    expect((await api.fetchState()).sanction).toBeNull();
   });
 
   it("renouvelle un jeton périmé sans créer un nouveau compte", async () => {

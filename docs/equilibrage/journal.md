@@ -894,3 +894,20 @@ aucun pillage en retour, entre deux comptes de la même IP.
 **Durée de garde :** `CHEAT.reportDays` 30 : un signalement part 30 jours après la fin de sa
 saison, quel que soit son état (spécification R-142, partie 10). Ce n'est pas un réglage du jeu
 mais une durée de conservation, comme `CHEAT.markDays` (30 jours pour une marque d'adresse).
+
+## 2026-12-04 — La triche : des amis qui jouent ensemble (R-142d)
+
+**Intention :** ne pas juger « Tricheur » des comptes de la même IP qui se pillent les uns les
+autres à peu près autant : « ce ne sont pas des tricheurs ce sont juste des amis qui jouent
+ensemble » (ADR 0061).
+
+**Changement :** `CHEAT.friendsGapPercent` 20, dans `packages/data/src/cheat.ts`. Dans un
+signalement, « Tricheur » n'est possible que pour un compte qui a pris aux autres comptes du
+signalement, cette saison, plus que ce qu'ils lui ont pris, avec un écart de plus de 20 % de ce
+qu'il a pris (lecture de l'ADR 0061, section 2).
+
+**Mesure avant :** aucune (nouveau chiffre).
+
+**Mesure après :** pas encore mesuré. L'onglet « Triche » montre, pour chaque compte, ce qu'il a
+pris et ce qu'on lui a pris : les jugements du propriétaire diront si 20 % sépare bien les amis
+des tricheurs.
