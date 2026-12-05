@@ -10,6 +10,7 @@ import {
   cellPower,
   createPlayer,
   deserializeState,
+  evolutionBonus,
   evolutionPercent,
   nextOpening,
   researchOffer,
@@ -206,6 +207,33 @@ describe("exprimer une évolution", () => {
     expect(EVOLUTION_IDS.every((id) => back.evolutions[id] === 0)).toBe(true);
     // Le Noyau, lui, est là dès le départ : une vieille partie le reçoit au niveau 1.
     expect(back.organelles.nucleus).toBe(1);
+  });
+});
+
+describe("ce qu'une évolution donne, niveau par niveau", () => {
+  // Le monde 27 favorise Venin, Réparation rapide et Synthèse ; il endort Nage rapide.
+  it("une évolution ordinaire donne son effet autant de fois que son niveau", () => {
+    const state = player();
+    expect(evolutionBonus(state, "frenzy", 0)).toBe(0);
+    expect(evolutionBonus(state, "frenzy", 1)).toBe(-5);
+    expect(evolutionBonus(state, "frenzy", 2)).toBe(-10);
+    expect(evolutionBonus(state, "shell", 3)).toBe(18);
+  });
+
+  it("une favorisée agit une fois et demie plus fort, arrondi vers zéro au total", () => {
+    const state = player();
+    expect(evolutionBonus(state, "venom", 1)).toBe(6);
+    expect(evolutionBonus(state, "venom", 10)).toBe(60);
+    expect(evolutionBonus(state, "repair", 1)).toBe(-7);
+    expect(evolutionBonus(state, "repair", 2)).toBe(-15);
+    expect(evolutionBonus(state, "synthesis", 3)).toBe(22);
+  });
+
+  it("c'est exactement ce que la cellule reçoit", () => {
+    const state = player();
+    const grown = { ...state, evolutions: { ...state.evolutions, repair: 2, venom: 1 } };
+    expect(evolutionPercent(grown, "buildTime")).toBe(-15);
+    expect(evolutionPercent(grown, "attack")).toBe(6);
   });
 });
 

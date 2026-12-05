@@ -50,20 +50,29 @@ const totalsCache = new WeakMap<
   { readonly seed: number; readonly totals: Partial<Record<StatId, number>> }
 >();
 
+/**
+ * Ce qu'une évolution donne à sa statistique, en pourcentage, au niveau demandé. Une favorisée
+ * par la saison agit plus fort. Arrondi vers zéro : un bonus favorisé ne gagne jamais un point
+ * par l'arrondi.
+ */
+export function evolutionBonus(state: PlayerState, id: EvolutionId, level: number): number {
+  if (level === 0) return 0;
+  const data = BALANCE.evolutions[id];
+  const favoured = seasonDraw(state.worldSeed).favoured.includes(id);
+  const scale = favoured ? BALANCE.research.favouredPercent : 100;
+  return Math.trunc((data.percentPerLevel * level * scale) / 100);
+}
+
 /** Ce que les évolutions exprimées ajoutent à une statistique, en pourcentage. */
 export function evolutionPercent(state: PlayerState, stat: StatId): number {
   let entry = totalsCache.get(state.evolutions);
   if (entry?.seed !== state.worldSeed) {
     const totals: Partial<Record<StatId, number>> = {};
-    const { favoured } = seasonDraw(state.worldSeed);
     for (const id of EVOLUTION_IDS) {
       const level = state.evolutions[id];
       if (level === 0) continue;
-      const data = BALANCE.evolutions[id];
-      const scale = favoured.includes(id) ? BALANCE.research.favouredPercent : 100;
-      // Arrondi vers zéro : un bonus favorisé ne gagne jamais un point par l'arrondi.
-      totals[data.stat] =
-        (totals[data.stat] ?? 0) + Math.trunc((data.percentPerLevel * level * scale) / 100);
+      const stat = BALANCE.evolutions[id].stat;
+      totals[stat] = (totals[stat] ?? 0) + evolutionBonus(state, id, level);
     }
     entry = { seed: state.worldSeed, totals };
     totalsCache.set(state.evolutions, entry);

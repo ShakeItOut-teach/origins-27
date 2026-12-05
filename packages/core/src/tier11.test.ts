@@ -13,8 +13,10 @@ import {
   createPlayer,
   defensePower,
   deserializeState,
+  drillBonus,
   drillMaxLevel,
   drillOffer,
+  drillPercent,
   foePower,
   partyOf,
   productionRate,
@@ -104,6 +106,18 @@ describe("la recherche militaire", () => {
     expect(spared(state, losses)).toEqual(losses);
     expect(spared(drilled, losses)).toEqual(partyOf({ hunter: 8, toxic: 4 }));
     for (const id of DRILL_IDS) expect(BALANCE.drills.powers[id].percentPerLevel).not.toBe(0);
+  });
+
+  it("chaque niveau d'un pouvoir ajoute la même part, et c'est ce que reçoivent les cellules", () => {
+    expect(drillBonus("fury", 0)).toBe(0);
+    expect(drillBonus("survival", 0)).toBe(0);
+    expect(drillBonus("fury", 2)).toBe(4);
+    expect(drillBonus("fury", 3)).toBe(6);
+    expect(drillBonus("guard", 1)).toBe(3);
+    expect(drillBonus("survival", 2)).toBe(-10);
+    const state = { ...player(6), drills: { fury: 3, guard: 0, survival: 2, haste: 0 } };
+    expect(drillPercent(state, "attack")).toBe(6);
+    expect(drillPercent(state, "losses")).toBe(-10);
   });
 });
 

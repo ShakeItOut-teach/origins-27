@@ -172,7 +172,7 @@ export {
 } from "./alliance";
 export type { BannerRow } from "./alliance";
 export { HARVESTS_KEPT, REPORTS_KEPT } from "./reports";
-export { drillMaxLevel, drillOffer, drillPercent } from "./drills";
+export { drillBonus, drillMaxLevel, drillOffer, drillPercent } from "./drills";
 export type { DrillOffer } from "./drills";
 export { crisisFamily, crisisKind, crisisOf, crisisPercent, crisisRate } from "./crisis";
 export type { Crisis, CrisisPhase } from "./crisis";
@@ -223,8 +223,14 @@ export {
   seasonEndOf,
   seasonEndsAt,
 } from "./unlock";
-export { familyGenes, genesMissing, hasLineage, troopUnlocked } from "./genes";
-export { evolutionLevels, evolutionPercent, researchOffer, seasonDraw } from "./evolutions";
+export { familyGenes, familyTroop, genesMissing, hasLineage, troopUnlocked } from "./genes";
+export {
+  evolutionBonus,
+  evolutionLevels,
+  evolutionPercent,
+  researchOffer,
+  seasonDraw,
+} from "./evolutions";
 export type { ResearchOffer, SeasonDraw } from "./evolutions";
 export { nextOpening, seasonCalendar } from "./calendar";
 export {

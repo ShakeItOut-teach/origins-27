@@ -10,6 +10,7 @@ import {
   defensePower,
   deserializeState,
   familyGenes,
+  familyTroop,
   foePower,
   genesMissing,
   hasLineage,
@@ -106,6 +107,15 @@ describe("les familles de gènes", () => {
     const full = player(8, ["fastMetabolism", "digestivePouch", "thrift"]);
     expect(hasLineage(full, "metabolism")).toBe(true);
     expect(hasLineage({ ...full, tier: 7 }, "metabolism")).toBe(false);
+  });
+});
+
+describe("la cellule fille qu'une famille ouvre en premier", () => {
+  it("c'est la cellule de rang 2 de la famille", () => {
+    expect(familyTroop("predation")).toBe("toxic");
+    expect(familyTroop("resilience")).toBe("guardian");
+    expect(familyTroop("mobility")).toBe("scout");
+    expect(familyTroop("metabolism")).toBe("carrier");
   });
 });
 
