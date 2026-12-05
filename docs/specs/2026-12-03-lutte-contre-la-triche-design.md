@@ -596,8 +596,9 @@ vérification en ligne.
      sanctions de la saison et ses mesures (règle `C-17`) : signalements écartés et jugés,
      avertissements, ceux que le jeu a fait partir, ceux qui ont été vus ;
    - l'ancienne lecture (`lire_triche`) reste telle quelle le temps d'une mise en ligne, pour
-     le serveur d'avant (règle `C-16`) ; une migration suivante la retirera. Le site ne lit que
-     les champs de R-142c : il ignore les nouveaux jusqu'à l'écran.
+     le serveur d'avant (règle `C-16`) ; une migration suivante la retirera. Le site de
+     R-142d1 ne lisait que les champs de R-142c et ignorait les nouveaux ; celui de R-142d2 les
+     lit « s'ils sont là » (ci-dessous).
      Ne part pas encore : le bannissement d'un tricheur déjà averti (R-142e), l'effacement de la
      cellule d'une « nourrissière » (R-142f) ; leur verdict est gardé sur le compte du
      signalement, sans ligne de sanction.

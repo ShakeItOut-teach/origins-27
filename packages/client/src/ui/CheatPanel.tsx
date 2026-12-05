@@ -98,7 +98,10 @@ export function CheatPanel({ view, lang, onDismiss, onJudge }: Props) {
               lang={lang}
               disabled={busy !== null}
               onJudge={async (judgment) => {
+                // Pendant « Triche », « Pas de triche » s'éteint sur toute la liste.
+                setBusy(report.id);
                 const outcome = await onJudge(judgment);
+                setBusy(null);
                 if (outcome === "done") root.current?.focus();
                 return outcome;
               }}

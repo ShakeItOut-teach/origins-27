@@ -1,0 +1,7 @@
+/*
+ * La fenêtre d'une sanction (tâche R-142d2) : elle prend le clavier dès qu'elle s'ouvre, donc elle
+ * est la fiche du dessus, même quand « Pendant votre absence » s'ouvre en même temps.
+ */
+.veil.sanction-veil {
+  z-index: var(--layer-sanction);
+}
