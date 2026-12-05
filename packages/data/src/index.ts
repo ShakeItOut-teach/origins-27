@@ -33,6 +33,8 @@ export {
   CHEST_KIND_KEYS,
   LEAGUE_NAME_KEYS,
   leagueNameKey,
+  STAT_NAME_KEYS,
+  TROOP_ROLE_KEYS,
   ZONE_NAME_KEYS,
   ZONE_SCIENCE_KEYS,
   zoneNameKey,

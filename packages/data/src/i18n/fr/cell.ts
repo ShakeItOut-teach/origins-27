@@ -43,13 +43,11 @@ export const frCell = {
   "label.evolutions": "Évolutions",
   "label.seasonDraw":
     "Cette saison, dans chaque branche, une évolution dort et une autre est favorisée. La saison prochaine, ce ne seront pas les mêmes.",
-  "label.perLevel": "par niveau",
   "label.favoured": "Favorisée cette saison",
   "action.express": "Exprimer",
   "state.dormant": "Dormante cette saison",
   "state.needsNucleus": "Noyau de niveau {n} requis",
   "state.researching": "Le Noyau exprime déjà une évolution",
-  "state.expressing": "S’exprime",
   "evolution.done": "Évolution exprimée",
   "branch.combat": "Combat",
   "branch.defense": "Défense",

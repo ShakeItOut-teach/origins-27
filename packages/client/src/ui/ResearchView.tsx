@@ -63,10 +63,9 @@ export function ResearchView({
               </span>
               <span className="research-lab-go">{t("research.open")} →</span>
             </button>
-            <p className="sheet-role">
-              {nucleus > 0 ? t("research.cell.text") : t("research.cell.needsNucleus")}
-            </p>
+            {nucleus === 0 && <p className="sheet-role">{t("research.cell.needsNucleus")}</p>}
             <EvolutionPanel state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
+            {nucleus > 0 && <p className="sheet-role">{t("research.cell.text")}</p>}
           </>
         )}
         {part === "troops" && (

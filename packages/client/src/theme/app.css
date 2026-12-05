@@ -280,56 +280,6 @@ p {
   font-size: 22px;
 }
 
-.evolution {
-  display: grid;
-  gap: 2px;
-  padding: var(--space-2) var(--space-3);
-  border: var(--line);
-  border-radius: var(--radius);
-}
-
-.evolution p {
-  margin: 0;
-}
-
-.evolution.is-dormant {
-  border-style: dashed;
-  opacity: 0.55;
-}
-
-.evolution.is-favoured {
-  border-color: var(--algae);
-}
-
-.evolution-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-}
-
-.evolution-level {
-  font-family: var(--font-number);
-  font-size: 13px;
-}
-
-.evolution-effect,
-.evolution-blocked {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: 13px;
-  color: var(--ink-soft);
-}
-
-.evolution-act {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 .button.button-small {
   width: auto;
   min-height: 44px;
@@ -407,59 +357,6 @@ p {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--slide);
-}
-
-.family {
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-3);
-  border: var(--line);
-  border-radius: var(--radius);
-}
-
-.family.is-lineage {
-  border-color: var(--algae);
-  background: color-mix(in srgb, var(--algae) 10%, transparent);
-}
-
-.family h3 {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin: 0;
-  font-family: var(--font-title);
-  font-weight: 400;
-  font-size: 22px;
-}
-
-.family-count {
-  font-family: var(--font-number);
-  font-size: 13px;
-  color: var(--ink-soft);
-}
-
-.family-genes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 13px;
-}
-
-.family-genes li {
-  padding: 2px 8px;
-  border: 1px dashed var(--ink-soft);
-  border-radius: var(--radius);
-  color: var(--ink-soft);
-}
-
-.family-genes li.is-owned {
-  border-style: solid;
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
 }
 
 .family-line {
@@ -3293,27 +3190,6 @@ body.trial {
   justify-items: start;
 }
 
-.gene-list {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.gene-list li {
-  display: grid;
-  gap: 2px;
-  padding: var(--space-2) var(--space-3);
-  border: var(--line);
-  border-radius: var(--radius);
-}
-
-.gene-list span {
-  font-size: 14px;
-  color: var(--ink-soft);
-}
-
 /* Les compteurs ne passent pas sous le bandeau du haut (jour, langue, compte). */
 .page {
   padding-top: max(calc(var(--space-5) + var(--space-4)), env(safe-area-inset-top));
@@ -3897,9 +3773,7 @@ body.trial {
 }
 
 /* Les points de conduite mènent l'œil du nom au chiffre. */
-.rival-name::after,
-.evolution-head strong::after,
-.research .tech-head strong::after {
+.rival-name::after {
   flex: 1;
   min-width: var(--space-3);
   border-bottom: 2px dotted var(--ink-soft);
@@ -3930,55 +3804,6 @@ body.trial {
   border: 0;
   box-shadow: none;
   background: none;
-}
-
-.research .branch {
-  gap: 0;
-}
-
-/* Un intertitre de branche : petites capitales entre deux filets. */
-.research .branch h3 {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin: var(--space-3) 0 var(--space-1);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
-
-.research .branch h3::before,
-.research .branch h3::after {
-  flex: 1;
-  border-top: 1px solid var(--ink);
-  content: "";
-}
-
-.research .evolution {
-  padding: var(--space-2) 0;
-  border: 0;
-  border-bottom: 1px solid var(--grid);
-  border-radius: 0;
-}
-
-.research .evolution.is-favoured {
-  padding-left: var(--space-3);
-  border-left: 3px double var(--algae);
-}
-
-.evolution-head,
-.research .tech-head {
-  gap: var(--space-2);
-}
-
-.evolution-head strong,
-.research .tech-head strong {
-  display: flex;
-  flex: 1;
-  align-items: baseline;
-  gap: var(--space-2);
-  font-size: 17px;
 }
 
 /* Les rapports — un journal de bord : un signe dans la marge dit l'issue avant les mots. */

@@ -1,11 +1,14 @@
-import { familyGenes, hasLineage, mutationPool, nextMutationPrice } from "@o27/core";
+import { useState } from "react";
+import { mutationPool, nextMutationPrice } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, GENE_FAMILIES, MUTATION_IDS, TROOP_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
+import { chosenNode, geneTree } from "../game/researchTree";
 import { formatAmount, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { GeneDetail } from "./GeneDetail";
 import { MissingHint } from "./MissingHint";
-import { ResourceIcon, TroopIcon } from "./icons";
+import { ResearchTree } from "./ResearchTree";
+import { ResourceIcon } from "./icons";
 
 interface Props {
   readonly state: PlayerState;
@@ -16,22 +19,29 @@ interface Props {
 }
 
 /**
- * Les gènes : de quoi muter, puis ce que l'on porte déjà. Avant le palier des familles, une
- * simple liste ; ensuite les quatre familles, la cellule fille de rang 2 que deux gènes
- * ouvrent, et la lignée que trois gènes ouvrent.
+ * Les gènes : ce que l'on porte, dessiné en arbre, puis de quoi muter. Avant le palier des
+ * familles, une seule branche, celle des gènes portés ; ensuite une branche par famille, et
+ * le détail d'un gène dit ce que sa famille ouvre (cellule fille de rang 2, lignée).
  */
 export function GenesPanel({ state, lang, families, onOrder }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  const total = BALANCE.genes.lineageGenes;
+  const [touched, setTouched] = useState<string | null>(null);
   const price = nextMutationPrice(state);
   const left = mutationPool(state).length;
   const poor = state.resources.proteins < price;
+  const tree = geneTree(state, lang, families);
+  const chosen = chosenNode(tree, touched);
 
   return (
     <div className="genes" data-testid="genes">
-      <p className="sheet-role">
-        {families ? t("research.genes.families") : t("research.genes.text")}
-      </p>
+      {chosen === null ? (
+        <p className="sheet-note">{t("research.genes.none")}</p>
+      ) : (
+        <>
+          <ResearchTree tree={tree} chosen={chosen.id} onChoose={setTouched} />
+          <GeneDetail state={state} lang={lang} id={chosen.id} families={families} />
+        </>
+      )}
       {left === 0 ? (
         <p className="sheet-note" data-testid="genes-all">
           {t("research.genes.all")}
@@ -53,69 +63,16 @@ export function GenesPanel({ state, lang, families, onOrder }: Props) {
                 onOrder({ type: "buyMutation" });
               }}
             >
-              {t("action.mutate")} · <ResourceIcon id="proteins" />
+              {t("action.mutate")}
+              <ResourceIcon id="proteins" />
               {formatAmount(price, lang)}
             </button>
           </div>
         )
       )}
-      {!families && state.mutations.length === 0 && (
-        <p className="sheet-note">{t("research.genes.none")}</p>
-      )}
-      {!families && state.mutations.length > 0 && (
-        <ul className="gene-list" data-testid="gene-list">
-          {state.mutations.map((id) => (
-            <li key={id}>
-              <strong>{t(`mutation.${id}.name`)}</strong>
-              <span>{t(`mutation.${id}.effect`)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {families &&
-        GENE_FAMILIES.map((family) => {
-          const owned = familyGenes(state, family);
-          const lineage = hasLineage(state, family);
-          const troop = TROOP_IDS.find((id) => BALANCE.troops[id].family === family);
-          const unlocked = troop !== undefined && owned >= BALANCE.troops[troop].genes;
-          return (
-            <section
-              key={family}
-              className={`family${lineage ? " is-lineage" : ""}`}
-              data-testid={`family-${family}`}
-              data-genes={owned}
-            >
-              <h3>
-                {t(`family.${family}.name`)}
-                <span className="family-count">
-                  {owned} / {total} {t("label.genes")}
-                </span>
-              </h3>
-              <ul className="family-genes">
-                {MUTATION_IDS.filter((id) => BALANCE.mutations[id].family === family).map((id) => (
-                  <li key={id} className={state.mutations.includes(id) ? "is-owned" : ""}>
-                    {t(`mutation.${id}.name`)}
-                  </li>
-                ))}
-              </ul>
-              {troop !== undefined && (
-                <p className={`family-line${unlocked ? " is-on" : ""}`}>
-                  <TroopIcon id={troop} />
-                  <span>
-                    {t("label.opensTroop")} : <strong>{t(`troop.${troop}.name`)}</strong>.{" "}
-                    {t(`troop.${troop}.role` as TextKey)}
-                  </span>
-                </p>
-              )}
-              <p className={`family-line${lineage ? " is-on" : ""}`}>
-                <span>
-                  {lineage ? t("label.lineageOpen") : t("label.lineage")} :{" "}
-                  {t(`lineage.${family}.text`)}
-                </span>
-              </p>
-            </section>
-          );
-        })}
+      <p className="sheet-role">
+        {families ? t("research.genes.families") : t("research.genes.text")}
+      </p>
     </div>
   );
 }
