@@ -1,0 +1,46 @@
+/*
+ * La planche noire vue du papier (charte, § 6 et ADR 0064) : la couronne graduée qui l'entoure
+ * et la légende de figure posée dessous.
+ */
+
+/*
+ * La couronne graduée (ADR 0064) : autour de la planche noire, côté papier, un limbe d'instrument
+ * gravé à l'encre. Un filet, un trait tous les 2°, un trait plus long tous les 10°. Elle ne se
+ * touche pas et ne prend aucune place : la planche garde sa taille et ses gestes.
+ */
+.lens:not(.lens-world)::before,
+.lens:not(.lens-world)::after {
+  content: "";
+  position: absolute;
+  /* Derrière tout ce que porte la planche : les boutons posés sur son bord restent nets. */
+  z-index: -1;
+  inset: -12px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.lens:not(.lens-world)::before {
+  border: 1px solid var(--ink);
+  background: var(--plate-ring-fine);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), var(--ink) calc(100% - 3.5px));
+}
+
+.lens:not(.lens-world)::after {
+  background: var(--plate-ring-long);
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 6.5px),
+    var(--ink) calc(100% - 6px),
+    var(--ink) calc(100% - 1px),
+    transparent calc(100% - 0.5px)
+  );
+}
+
+/* La légende de la figure, sous la planche, comme dans un atlas : « Fig. 1. — … ». */
+.lens-caption {
+  max-width: min(89vw, 520px);
+  color: var(--ink-soft);
+  font-size: var(--font-size-3);
+  font-style: italic;
+  text-align: center;
+}

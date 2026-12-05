@@ -102,6 +102,7 @@ export const enCell = {
   "label.perSecond": "per second",
   "label.perMinute": "per minute",
   "label.cell": "Your cell",
+  "label.cellFigure": "Fig. 1. — Your cell, under the microscope.",
 
   "absence.title": "While you were away",
   "absence.away": "You were away for",

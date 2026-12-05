@@ -11,7 +11,7 @@
   left: 0;
   z-index: var(--layer-tabs);
   border-top: 3px double var(--ink);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -34,7 +34,7 @@
   padding: var(--space-1) 2px;
   border: 0;
   border-left: 1px solid var(--rule);
-  background: var(--paper);
+  background: transparent;
   color: var(--ink);
   font-family: var(--font-text);
   font-size: var(--font-size-1);

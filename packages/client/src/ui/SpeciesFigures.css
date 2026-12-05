@@ -1,0 +1,41 @@
+/* Les figures de l'espèce : deux petites planches noires côte à côte, leur légende dessous. */
+.species-figures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.species-figure {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+/* La planche noire en petit : un disque, cerclé d'un double filet, la figure gravée dedans. */
+.species-figure-plate {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 160px;
+  aspect-ratio: 1;
+  border: var(--line);
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+  background: var(--plate);
+  overflow: hidden;
+}
+
+.species-figure-plate img {
+  display: block;
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+}
+
+.species-figure figcaption {
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+  font-style: italic;
+  text-align: center;
+}

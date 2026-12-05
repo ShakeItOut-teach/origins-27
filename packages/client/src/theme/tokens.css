@@ -79,8 +79,30 @@
   /* Le relief : l'ombre portée d'un objet posé sur la planche noire. La lumière vient d'en
      haut à gauche. Jamais sur le papier, où le double filet suffit. */
   --relief: 3px 5px 7px rgba(0, 0, 0, 0.7);
+  /* La planche noire s’assombrit vers son bord, comme sous l’objectif. */
+  --plate-shade: inset 0 0 40px 10px rgba(0, 0, 0, 0.55);
   --radius: 2px;
   --touch: 48px;
+
+  /* Le papier patiné (ADR 0064) : un grain d'encre très fin et quelques taches de patine, tirés
+     du papier lui-même. Ni dégradé, ni quadrillage : le papier d'un vieil atlas. */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 -1.1 0.62'/%3E%3C/filter%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.36 0 0 0 0 0.2 0 0 0 -1.4 0.8'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)' opacity='0.16'/%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='0.22'/%3E%3C/svg%3E");
+  /* La couronne graduée qui entoure une planche noire, côté papier : un trait tous les 2°, un
+     plus long tous les 10°, comme le limbe d'un instrument. */
+  --plate-ring-fine: repeating-conic-gradient(var(--ink) 0deg 0.45deg, transparent 0.45deg 2deg);
+  --plate-ring-long: repeating-conic-gradient(var(--ink) 0deg 0.7deg, transparent 0.7deg 10deg);
+
+  /* Le mouvement (charte, § 8) : des durées et des courbes, une par effet. Rien ne rebondit,
+     rien ne clignote. « Réduire les animations » les coupe toutes. */
+  --dur-press: 0.1s; /* toucher un bouton */
+  --dur-appear: 0.3s; /* une fiche, une note qui apparaît */
+  --dur-level: 0.9s; /* un niveau qui monte */
+  --dur-hit: 0.42s; /* une attaque reçue */
+  --dur-chest: 0.85s; /* un coffre qui s'ouvre */
+  --dur-victory: 1.2s; /* une victoire, une évolution exprimée */
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-natural: cubic-bezier(0.2, 0.6, 0.3, 1);
+  --ease-precise: cubic-bezier(0.4, 0, 0.2, 1);
 
   /* Les couches. La plus haute : ce que le joueur doit voir quoi qu'il arrive, devant tout
      le reste, page de titre comprise. */
@@ -91,6 +113,9 @@
   /* La barre des onglets et la rangée des rubriques : devant l'océan, qui prend tout l'écran
      (6, theme/app.css), pour qu'on change d'onglet de partout (ADR 0062). */
   --layer-tabs: 7;
+  /* L'alerte : le double filet garance au bord de l'écran, devant la page et ses bandeaux,
+     derrière la page de titre (ADR 0064). */
+  --layer-alarm: 30;
   /* Une légende posée sur une planche, devant ce qui s'y trouve (les lieux de la goutte). */
   --layer-plate-legend: 1;
 }

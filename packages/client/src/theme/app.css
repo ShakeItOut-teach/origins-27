@@ -17,8 +17,9 @@ body {
   font-family: var(--font-text);
   font-size: 17px;
   line-height: 1.35;
-  /* Le papier de l'atlas : uni, sans quadrillage. */
+  /* Le papier de l'atlas, patiné : un grain fin, sans quadrillage (ADR 0064). */
   background-color: var(--paper);
+  background-image: var(--paper-grain);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
   user-select: none;
@@ -143,7 +144,7 @@ p {
 
 @keyframes tap-pop {
   from {
-    transform: translateY(3px) scale(1.25);
+    transform: translateY(4px);
     opacity: 0.4;
   }
   to {
@@ -517,31 +518,17 @@ p {
   color: var(--eosin);
 }
 
-.shake {
-  animation: shake 0.3s;
-}
-
-@keyframes shake {
-  25% {
-    transform: translateX(-4px);
-  }
-  75% {
-    transform: translateX(4px);
-  }
-}
-
 /* La lame de microscope */
 .lens {
   position: relative;
-  width: min(92vw, 58vh, 520px);
+  /* Un peu moins que la largeur de l'écran : la couronne graduée tient autour. */
+  width: min(89vw, 58vh, 520px);
   aspect-ratio: 1;
   border: var(--line);
   border-width: 2px;
   border-radius: 50%;
   /* La planche noire, cerclée d'un double filet ; elle s'assombrit vers le bord. */
-  box-shadow:
-    var(--shadow-big),
-    inset 0 0 40px 10px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--shadow-big), var(--plate-shade);
   background: radial-gradient(circle at 50% 45%, var(--lens-center), var(--lens-edge) 78%);
 }
 
@@ -658,7 +645,7 @@ p {
   padding: 1px 6px;
   white-space: nowrap;
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font-family: var(--font-number);
   font-size: 12px;
@@ -716,7 +703,7 @@ p {
   width: min(100%, 420px);
   padding: var(--space-5);
   border: var(--line);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
 }
 
 .note {
@@ -724,7 +711,7 @@ p {
   box-shadow: var(--shadow-big);
   text-align: center;
   justify-items: center;
-  animation: drop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+  animation: drop var(--dur-appear) var(--ease-enter);
 }
 
 .note p {
@@ -737,18 +724,21 @@ p {
   width: min(100%, 460px);
 }
 
+/* Une apparition : la feuille se pose, de 8 px, sans zoom, sans rebond ni rotation. */
 @keyframes drop {
   from {
     opacity: 0;
-    transform: translateY(-24px) rotate(-4deg);
+    transform: translateY(8px);
   }
 }
 
+/* La fiche monte du bas ; en haut, le filet double d'une page de livre. */
 .sheet {
+  border-top: 4px double var(--ink);
   border-bottom: 0;
   border-radius: var(--radius) var(--radius) 0 0;
   padding-bottom: max(var(--space-5), env(safe-area-inset-bottom));
-  animation: rise 0.25s ease-out;
+  animation: rise var(--dur-appear) var(--ease-enter);
 }
 
 @keyframes rise {
@@ -834,15 +824,22 @@ p {
   font-weight: 600;
   font-size: 18px;
   cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-precise),
+    box-shadow var(--dur-press) var(--ease-precise);
 }
 
 .button:active:not(:disabled) {
-  /* Le bouton s'enfonce : le double filet se resserre. */
+  /* Le bouton s'enfonce d'un pixel : le double filet se resserre. */
   box-shadow: 0 0 0 1px var(--ink);
-  transform: scale(0.98);
+  transform: translateY(1px);
 }
 
+/* Éteint : papier foncé, filet en pointillé. Il se distingue par sa forme, pas seulement par sa
+   teinte ; ce qui manque est écrit juste dessous (MissingHint, charte § 6). */
 .button:disabled {
+  border-style: dashed;
+  border-color: var(--ink-soft);
   background: var(--paper-deep);
   color: var(--ink-soft);
   box-shadow: none;
@@ -862,7 +859,7 @@ p {
   padding: var(--space-3) var(--space-4);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font: inherit;
   text-align: left;
@@ -971,7 +968,7 @@ p {
   padding: 0 var(--space-3);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font-family: var(--font-text);
   font-size: 17px;
@@ -1047,7 +1044,7 @@ p {
 }
 
 .button-quiet {
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
 }
 
@@ -1061,10 +1058,10 @@ p {
   border: var(--line);
   border-color: var(--eosin);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--eosin);
   font-size: 15px;
-  animation: drop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+  animation: drop var(--dur-appear) var(--ease-enter);
 }
 
 .loss strong {
@@ -1199,7 +1196,7 @@ p {
   height: var(--touch);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font-family: var(--font-number);
   font-size: 22px;
@@ -1277,7 +1274,7 @@ p {
   padding: 0 var(--space-4);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font-family: var(--font-text);
   font-weight: 600;
@@ -1318,11 +1315,6 @@ p {
 
 .strike span {
   font-size: 14px;
-}
-
-.loss.is-good {
-  border-color: var(--algae);
-  color: var(--algae);
 }
 
 .loss.is-good .close {
@@ -1457,7 +1449,7 @@ p {
   padding: var(--space-3) var(--space-4);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   font-size: 15px;
 }
 
@@ -1493,7 +1485,7 @@ p {
   border: var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font-family: var(--font-text);
   text-align: left;
@@ -1564,7 +1556,7 @@ p {
   border: var(--line);
   border-radius: 50%;
   box-shadow: var(--shadow-big);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--eosin);
   cursor: pointer;
   touch-action: none;
@@ -1622,7 +1614,7 @@ p {
   padding: 0 var(--space-3);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font-family: var(--font-number);
   font-size: 16px;
@@ -1780,7 +1772,7 @@ p {
   border: var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font-family: var(--font-text);
   font-weight: 600;
@@ -1898,7 +1890,7 @@ p {
   padding: 0 var(--space-2);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font-family: var(--font-text);
   font-size: 13px;
@@ -2049,7 +2041,7 @@ p {
   border: var(--line);
   border-radius: 50%;
   box-shadow: var(--shadow);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font-family: var(--font-number);
   font-size: 24px;
@@ -2308,7 +2300,7 @@ a.button {
   padding: var(--space-2);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font-family: var(--font-text);
   font-size: 14px;
@@ -2440,42 +2432,13 @@ a.button {
   width: 100%;
   aspect-ratio: 1200 / 760;
   border: 1px solid var(--ink);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
 }
 
 .fossil small {
   color: var(--ink-soft);
   font-family: var(--font-number);
   font-size: 12px;
-}
-
-/* L'alerte : les bords de l'écran rougissent quand la cellule est menacée ou vient d'être frappée. */
-.alarm {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  pointer-events: none;
-  box-shadow:
-    inset 0 0 0 3px color-mix(in srgb, var(--eosin) 85%, transparent),
-    inset 0 0 70px 14px color-mix(in srgb, var(--eosin) 55%, transparent);
-  animation: alarm-pulse 1.4s ease-in-out infinite;
-}
-
-@keyframes alarm-pulse {
-  0%,
-  100% {
-    opacity: 0.45;
-  }
-
-  50% {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .alarm {
-    animation: none;
-  }
 }
 
 p.season-next {
@@ -2879,7 +2842,8 @@ p.season-next {
 .spore-cap {
   transform-box: view-box;
   transform-origin: 80px 100px;
-  transition: transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+  /* Le chapeau se soulève en 0,85 s, sans rebond (charte, § 8, « coffre »). */
+  transition: transform var(--dur-chest) var(--ease-natural);
 }
 
 .chest-stage.is-open .spore-cap {
@@ -2932,12 +2896,12 @@ p.season-next {
   gap: 6px;
   padding: 6px 12px;
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font-family: var(--font-number);
   font-size: 17px;
-  animation: chest-pop 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both;
-  animation-delay: calc(0.3s + var(--chest-order) * 0.14s);
+  animation: chest-pop var(--dur-appear) var(--ease-enter) both;
+  animation-delay: calc(var(--dur-chest) * 0.6 + var(--chest-order) * 0.14s);
 }
 
 .chest-acts {
@@ -2973,10 +2937,11 @@ p.season-next {
   }
 }
 
+/* Ce que le coffre donnait : chaque prise se pose à son tour, de 8 px, sans rebond. */
 @keyframes chest-pop {
   from {
     opacity: 0;
-    transform: translateY(-26px) scale(0.6);
+    transform: translateY(8px);
   }
 }
 
@@ -3118,7 +3083,7 @@ body.trial {
   padding: var(--space-3);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   box-shadow: var(--shadow-big);
   font-family: var(--font-text);
 }
@@ -3205,13 +3170,14 @@ body.trial {
   line-height: 18px;
 }
 
-/* Le jour et les boutons du haut restent fixes : un fond de papier, pour ne pas se mêler à ce qui défile dessous. */
+/* Le jour et les boutons du haut restent fixes, posés sur le bandeau de papier du haut
+   (.page::before) : ils n’ont pas de fond à eux, le grain du bandeau passe dessous. */
 .season-day,
 .lang,
 .account-open {
   padding: 0 var(--space-1);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: transparent;
 }
 
 /* Le Noyau, au cœur de la cellule : plus grand que les autres repères, avec son niveau. */
@@ -3233,13 +3199,14 @@ body.trial {
   white-space: nowrap;
   border: 1px solid var(--ink);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font-family: var(--font-number);
   font-weight: 500;
   font-size: 12px;
   line-height: 16px;
   text-align: center;
+  animation: level-pop var(--dur-level) var(--ease-natural);
 }
 
 /*
@@ -3276,7 +3243,7 @@ body.trial {
   padding: var(--space-4);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   box-shadow: var(--shadow);
 }
 
@@ -3366,7 +3333,7 @@ body.trial {
   padding: 0 var(--space-3);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font-family: var(--font-text);
   font-weight: 600;
@@ -3596,7 +3563,7 @@ body.trial {
   border: var(--line);
   border-right: 0;
   border-radius: var(--radius) 0 0 var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font-family: var(--font-number);
   font-size: 16px;
@@ -3688,23 +3655,8 @@ body.trial {
 
 @keyframes gain {
   35% {
-    transform: scale(1.14);
+    transform: translateY(-2px);
     color: var(--verdigris);
-  }
-}
-
-.slot-level {
-  animation: level-pop 520ms ease-out;
-}
-
-@keyframes level-pop {
-  0% {
-    transform: translateX(-50%) scale(1.7);
-    background: var(--gamboge);
-  }
-
-  100% {
-    transform: translateX(-50%) scale(1);
   }
 }
 
@@ -3729,7 +3681,7 @@ body.trial {
   gap: var(--space-4);
   padding: max(var(--space-5), env(safe-area-inset-top)) var(--space-5)
     max(var(--space-5), env(safe-area-inset-bottom));
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   text-align: center;
   animation: fade 0.5s ease-out;
 }
@@ -4086,8 +4038,9 @@ body.trial {
   left: 0;
   z-index: 4;
   height: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + var(--space-1));
-  border-bottom: 1px solid var(--ink);
-  background: var(--paper);
+  /* En tête de page, le filet double d’un livre (charte, § 5). */
+  border-bottom: 3px double var(--ink);
+  background: var(--paper) var(--paper-grain);
   content: "";
 }
 
@@ -4303,7 +4256,7 @@ body.trial {
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--ink);
   border-radius: 2px;
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font: inherit;
   resize: vertical;

@@ -12,7 +12,7 @@
   padding: var(--space-1) var(--space-2);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font-family: var(--font-number);
   font-size: var(--font-size-2);
