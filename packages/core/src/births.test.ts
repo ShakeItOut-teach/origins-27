@@ -153,18 +153,26 @@ function fingerprint(text: string): string {
 }
 
 /**
+ * Sans la case de l'autre camp dans le détail des combats : c'est tout ce que la version 13 ajoute
+ * (ADR 0063). Les événements la portent aussi, depuis le même jour.
+ */
+function withoutFoeAt(value: unknown): string {
+  return JSON.stringify(value, (key, entry: unknown) => (key === "foeAt" ? undefined : entry));
+}
+
+/**
  * La sauvegarde écrite comme en version 11, celle du jour où ces empreintes ont été figées : la
- * version 12 n'ajoute que la case propre et le trajet (R-141), vides ici. L'empreinte reste
- * ainsi comparable à celle d'avant.
+ * version 12 n'ajoute que la case propre et le trajet (R-141), vides ici ; la version 13, la case
+ * de l'autre camp dans le détail des combats. L'empreinte reste ainsi comparable à celle d'avant.
  */
 function asVersion11(state: PlayerState): string {
   const { version, place, move, ...rest } = JSON.parse(serializeState(state)) as Record<
     string,
     unknown
   >;
-  if (version !== 12) throw new Error("une autre version");
+  if (version !== 13) throw new Error("une autre version");
   if (place !== null || move !== null) throw new Error("une absence sans déplacement");
-  return JSON.stringify({ version: 11, ...rest });
+  return withoutFoeAt({ version: 11, ...rest });
 }
 
 /**
@@ -177,7 +185,7 @@ function digest(step: Step): string {
     (sum, event) => sum + (event.type === "troopBorn" ? (event.count ?? 1) : 0),
     0,
   );
-  return `${fingerprint(asVersion11(step.state))} ${fingerprint(JSON.stringify(others))} ${String(total)}`;
+  return `${fingerprint(asVersion11(step.state))} ${fingerprint(withoutFoeAt(others))} ${String(total)}`;
 }
 
 function caught(absence: Absence, extra: Extra = NO_EXTRA): Step {

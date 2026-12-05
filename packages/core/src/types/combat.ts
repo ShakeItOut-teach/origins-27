@@ -75,6 +75,12 @@ export interface Battle {
   readonly attackerWon: boolean;
   /** Le tempérament de la cible (les cellules du bon type comptent double) ; `null` en défense. */
   readonly kind: PreyKind | null;
+  /**
+   * La case de l'autre camp dans l'océan à l'instant du combat, figée : là où était l'attaquant
+   * (en défense) ou la cible (en attaque). Il a pu bouger depuis ; le rapport garde cet endroit.
+   * Absente des rapports d'avant (ADR 0063) et des combats de la goutte, avant l'océan.
+   */
+  readonly foeAt?: { readonly x: number; readonly y: number };
 }
 
 export interface Hunt {

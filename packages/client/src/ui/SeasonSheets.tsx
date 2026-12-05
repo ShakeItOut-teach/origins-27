@@ -6,6 +6,7 @@ import { useState } from "react";
 import { formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { SheetFrame } from "./SheetFrame";
+import { SpeciesFigures } from "./SpeciesFigures";
 
 interface Props {
   readonly state: PlayerState;
@@ -86,6 +87,7 @@ export function SpeciesSheet({ state, lang, onClose }: Props) {
         {species.name}
       </p>
       <p className="sheet-role">{t("species.text")}</p>
+      <SpeciesFigures lang={lang} />
       {species.family !== null && (
         <p className="sheet-level">
           {t("label.lineage")} : <strong>{t(`family.${species.family}.name`)}</strong> · {rank}

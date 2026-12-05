@@ -230,6 +230,9 @@ describe("la file des attaques entre humains", () => {
     );
     const carol = await stateOf(repo, CAROL);
     expect(carol.escort?.returnsAt).not.toBeNull();
+    // Seuls les deux camps gardent la case de l'autre : pas l'allié venu en renfort (ADR 0063).
+    expect(carol.escort?.battle).toBeDefined();
+    expect(carol.escort?.battle).not.toHaveProperty("foeAt");
   });
 
   it("une attaque rappelée sort de la file sans combat", async () => {
@@ -255,6 +258,58 @@ describe("la file des attaques entre humains", () => {
     expect(alice.intel[rival]?.level).toBe(5);
     expect(alice.intel[rival]?.defense).toBeGreaterThan(0);
     expect(war.spies()).toMatchObject([{ spy: ALICE, target: BOB, success: true }]);
+  });
+
+  it("chaque camp garde la case de l'autre au moment du combat, même s'il bouge ensuite (ADR 0063)", async () => {
+    const { repo, war, time, deps, alice0, bob0 } = await world();
+    const aliceHome = playerCell(alice0);
+    const bobHome = playerCell(bob0);
+    await handleOrder(deps, ALICE, {
+      orderId: id(1),
+      order: { type: "sendRaid", rival: `o:${String(bob0.slot)}`, party: partyOf({ hunter: 60 }) },
+    });
+    const queued = war.attacks()[0];
+    if (queued === undefined) throw new Error("attaque attendue");
+    time.now = queued.record.resolveAt + 1000;
+    const bob = await handleState(deps, BOB);
+    if (bob.status !== "done") throw new Error("état attendu");
+
+    // Bob, attaqué, voit où était Alice ; le fil d'alliance, lui, ne dit pas où était Bob.
+    const defense = bob.state.reports.find((entry) => entry.kind === "defense");
+    expect(defense?.battle?.foeAt).toEqual({ x: aliceHome.x, y: aliceHome.y });
+    expect(war.attacks()[0]?.battle).not.toHaveProperty("foeAt");
+
+    // Bob se déplace ensuite : son rapport et celui d'Alice gardent l'endroit du combat.
+    const spot = [3, 4, 5, 6, 7, 8]
+      .flatMap((d) => [
+        { x: bobHome.x + d, y: bobHome.y },
+        { x: bobHome.x - d, y: bobHome.y },
+        { x: bobHome.x, y: bobHome.y + d },
+        { x: bobHome.x, y: bobHome.y - d },
+      ])
+      .find((cell) => cellFree(bob.state, cell, time.now));
+    if (spot === undefined) throw new Error("case libre attendue");
+    const moved = await handleOrder(deps, BOB, {
+      orderId: id(2),
+      order: { type: "moveCell", x: spot.x, y: spot.y },
+    });
+    expect(moved.status === "done" && moved.outcome.ok).toBe(true);
+    const bobMove = (await stateOf(repo, BOB)).move;
+    if (bobMove === null) throw new Error("trajet attendu");
+
+    const alice = await stateOf(repo, ALICE);
+    time.now = Math.max(alice.raid?.returnsAt ?? 0, bobMove.arrivesAt) + 1000;
+    const back = await handleState(deps, ALICE);
+    if (back.status !== "done") throw new Error("état attendu");
+    const raid = back.state.reports.find((entry) => entry.kind === "raid");
+    expect(raid?.battle?.foeAt).toEqual({ x: bobHome.x, y: bobHome.y });
+    const later = await handleState(deps, BOB);
+    if (later.status !== "done") throw new Error("état attendu");
+    expect(playerCell(later.state)).toEqual({ x: spot.x, y: spot.y });
+    expect(later.state.reports.find((entry) => entry.kind === "defense")?.battle?.foeAt).toEqual({
+      x: aliceHome.x,
+      y: aliceHome.y,
+    });
   });
 
   it("un joueur attaqué ne se déplace pas ; le combat joué, il le peut (R-141)", async () => {

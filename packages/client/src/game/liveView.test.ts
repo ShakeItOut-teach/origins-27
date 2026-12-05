@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { takeCrashes } from "./crash";
-import { runSurface } from "./liveView";
+import { runSurface, surfaceShown } from "./liveView";
 import type { LiveState, Surface } from "./liveView";
 
 /**
@@ -109,5 +109,27 @@ describe("une planche vivante", () => {
     await Promise.resolve();
     expect(states).toEqual([]);
     expect(takeCrashes()).toEqual(["pixi_init"]);
+  });
+});
+
+describe("une lame cachée ne dessine rien (F-16)", () => {
+  const PLACED = { offsetParent: {} };
+  const REMOVED = { offsetParent: null };
+
+  it("placée et visible : elle dessine", () => {
+    expect(surfaceShown(PLACED, { visibility: "visible" })).toBe(true);
+  });
+
+  it("retirée (display: none) : elle ne dessine pas", () => {
+    expect(surfaceShown(REMOVED, { visibility: "visible" })).toBe(false);
+  });
+
+  it("placée mais invisible (la cellule d'un autre onglet, au téléphone) : elle ne dessine pas", () => {
+    expect(surfaceShown(PLACED, { visibility: "hidden" })).toBe(false);
+    expect(surfaceShown(PLACED, { visibility: "collapse" })).toBe(false);
+  });
+
+  it("retirée et invisible : elle ne dessine pas", () => {
+    expect(surfaceShown(REMOVED, { visibility: "hidden" })).toBe(false);
   });
 });

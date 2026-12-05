@@ -6,6 +6,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { cellAtPoint, visibleSpot } from "../game/worldView";
 import type { WorldCamera } from "../game/worldView";
+import { FoeMark } from "./FoeMark";
 import "./MoveMarks.css";
 
 /** La classe de l'étiquette selon le côté vers lequel elle penche. */
@@ -90,6 +91,8 @@ export function MoveMarks(props: {
           </span>
         </span>
       )}
+      {/* La case d'un rapport de combat, s'il en a demandé une (ADR 0063). */}
+      <FoeMark camera={camera} aspect={aspect} />
     </>
   );
 }

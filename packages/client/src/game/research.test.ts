@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { researchParts } from "./research";
 
-describe("l'onglet Recherche : une rubrique par façon de faire évoluer l'organisme", () => {
+describe("l'onglet Évoluer : une rubrique par façon de faire évoluer l'organisme", () => {
   it("avant la première mutation à acheter, l'onglet n'existe pas", () => {
     expect(researchParts(3)).toEqual([]);
   });

@@ -10,7 +10,7 @@
   gap: var(--space-4);
   padding: max(var(--space-5), env(safe-area-inset-top)) var(--space-5)
     max(var(--space-5), env(safe-area-inset-bottom));
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   text-align: center;
 }

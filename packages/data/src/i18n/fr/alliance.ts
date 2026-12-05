@@ -1,6 +1,5 @@
 /** Textes français : l’alliance : bannières, technologies, boutique, banc, liens, chef, guerres, discussion. */
 export const frAlliance = {
-  "label.alliance": "Alliance",
   "banner.aby.name": "Les Abyssaux",
   "banner.krk.name": "Le Kraken",
   "banner.mer.name": "La Mer",
@@ -11,11 +10,10 @@ export const frAlliance = {
     "Une alliance ne vous attaque jamais, vous envoie des renforts quand on vous attaque, et donne 5 % de production en plus.",
   "alliance.recruited": "Vous êtes recruté par",
   "alliance.joined": "Vous rejoignez",
-  "alliance.free": "Changement gratuit encore",
+  "alliance.free": "Changement gratuit encore {t}.",
   "alliance.switchCost":
     "Changer de bannière maintenant vous fait perdre votre contribution et vos crédits.",
   "label.members": "membres",
-  "label.nearYou": "près de vous",
   "label.contribution": "Votre contribution",
   "label.credits": "Crédits d’alliance",
   "label.yourRank": "Votre rang",
@@ -42,7 +40,7 @@ export const frAlliance = {
   "stat.reinforcements": "Renforts des alliés",
   "label.recommended": "Recommandée",
   "action.recommend": "Recommander",
-  "action.donate": "Donner",
+  "action.donate": "Donner +{n}",
   "label.reinforcements": "Renforts possibles maintenant",
   "action.claimGift": "Cadeau du jour",
   "state.giftClaimed": "Cadeau reçu : il revient demain",
@@ -69,7 +67,6 @@ export const frAlliance = {
   "bench.text":
     "Autres espèces humaines sous votre bannière : {n}. Leurs dons comptent pour tous ({points} points versés).",
   "bench.given": "{n} pts",
-  "bench.humans": "humains : {n}",
   "label.tierShort": "P. {n}",
   "state.human": "Une espèce humaine, comme la vôtre.",
   "ranking.humans": "{n} espèces humaines dans l’océan cette saison, la vôtre comprise.",
@@ -120,5 +117,18 @@ export const frAlliance = {
   "chat.failed": "Le message n’est pas parti. Réessayez dans un instant.",
   "alliance.autoHelp": "Aide demandée automatiquement sur ce chantier.",
 
+  "banner.tag": "[{tag}]",
+  "banner.label": "{tag} {name}",
+  "alliance.near": "· {n} près de vous",
+  "alliance.ofPoints": "/ {n}",
+  "alliance.plus": "+{n}",
+  "alliance.techUp": "{stat} +{n} %",
+  "alliance.techDown": "{stat} −{n} %",
+  "alliance.techNext": "{now} → {next}",
+  "alliance.techLevel": "Niveau {n} / {max}",
+  "alliance.techPoints": "{n} / {max}",
+  "alliance.bannerLine": "Niveau {level} · {members} membres · {near} près de vous",
+  "alliance.bannerLineHumans":
+    "Niveau {level} · {members} membres · {near} près de vous · humains : {humans}",
   "war.badge": "En guerre",
 } as const;

@@ -1,0 +1,24 @@
+/* La file des constructions, sous la cellule : l'organite et le niveau qu'il attend. */
+.build-queue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0 auto;
+  font-family: var(--font-number);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.build-queue-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--ink);
+}
+
+.build-queue-item svg {
+  width: 18px;
+  height: 18px;
+}

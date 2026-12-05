@@ -22,11 +22,11 @@ export const frGuide = {
 
   "unlock.7.title": "Qui est le plus fort ?",
   "unlock.7.text":
-    "Votre puissance vous classe parmi les 500 organismes de l’océan, et votre ligue vous récompense chaque minuit. Des prédateurs rôdent sur la carte. Et le Noyau, au centre de la cellule, peut exprimer des évolutions : elles changent à chaque saison. Vous les trouverez dans l’onglet Recherche.",
+    "Votre puissance vous classe parmi les 500 organismes de l’océan, et votre ligue vous récompense chaque minuit. Des prédateurs rôdent sur la carte. Et le Noyau, au centre de la cellule, peut exprimer des évolutions : elles changent à chaque saison. Vous les trouverez dans l’onglet Évoluer.",
 
   "unlock.8.title": "Vos gènes dessinent une lignée",
   "unlock.8.text":
-    "Chaque mutation appartient à une famille. Deux gènes d’une même famille : une cellule fille de rang 2. Trois gènes : une lignée, et son avantage. De nouvelles mutations vous seront proposées. Et vous pouvez apprivoiser un prédateur de l’océan. Gènes, pouvoirs des cellules filles et compagnon : tout est dans l’onglet Recherche.",
+    "Chaque mutation appartient à une famille. Deux gènes d’une même famille : une cellule fille de rang 2. Trois gènes : une lignée, et son avantage. De nouvelles mutations vous seront proposées. Et vous pouvez apprivoiser un prédateur de l’océan. Gènes, pouvoirs des cellules filles et compagnon : tout est dans l’onglet Évoluer.",
 
   "unlock.9.title": "L’océan s’organise",
   "unlock.9.text":
@@ -132,7 +132,7 @@ export const frGuide = {
     "De grands chasseurs rôdent dans l’océan. Ils sont durs à battre, mais rapportent gros. Plus tard, vous pourrez en apprivoiser un.",
   "guide.evolutions.title": "Les évolutions",
   "guide.evolutions.text":
-    "Le Noyau exprime des évolutions : des bonus durables pour votre cellule. Elles changent à chaque saison. Retrouvez-les dans l’onglet Recherche.",
+    "Le Noyau exprime des évolutions : des bonus durables pour votre cellule. Elles changent à chaque saison. Retrouvez-les dans l’onglet Évoluer.",
   "guide.genome.title": "Les gènes",
   "guide.genome.text":
     "Chaque mutation appartient à une famille. Deux gènes d’une même famille ouvrent une cellule fille de rang 2. Trois gènes : une lignée, et son avantage.",

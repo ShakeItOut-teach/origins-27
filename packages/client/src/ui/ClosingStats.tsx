@@ -1,23 +1,26 @@
 import type { TextKey } from "@o27/data";
-import type { AllianceStats } from "../game/alliance-stats";
 import { closingStarted } from "../game/closing-stats";
 import type { ClosingStats } from "../game/closing-stats";
+import type { GameStats } from "../game/community";
 import { AllianceStatsList } from "./AllianceStats";
+import { GestureStatsList } from "./GestureStats";
 
-/** La vie de la saison sur l'écran du gardien : ses alliances, puis sa clôture, s'il y en a. */
+/**
+ * La vie de la saison sur l'écran du gardien : ses alliances, sa clôture, s'il y en a, puis
+ * les gestes faits à l'écran, dont les onglets ouverts (ADR 0062).
+ */
 export function SeasonStatsLists({
   t,
-  alliances,
-  closing,
+  stats: { alliances, closing, gestures },
 }: {
   readonly t: (key: TextKey) => string;
-  readonly alliances: AllianceStats | null;
-  readonly closing: ClosingStats | null;
+  readonly stats: Pick<GameStats, "alliances" | "closing" | "gestures">;
 }) {
   return (
     <>
       {alliances !== null && <AllianceStatsList t={t} alliances={alliances} />}
       {closing !== null && <ClosingStatsList t={t} closing={closing} />}
+      {gestures !== null && <GestureStatsList t={t} gestures={gestures} />}
     </>
   );
 }

@@ -183,7 +183,7 @@ export function StatsPanel({ stats, lang }: Props) {
       )}
 
       {stats.fights !== null && <FightsList t={t} fights={stats.fights} />}
-      <SeasonStatsLists t={t} alliances={stats.alliances} closing={stats.closing} />
+      <SeasonStatsLists t={t} stats={stats} />
 
       {shareList("stats.sources.title", stats.sources, "stats-sources")}
       {shareList("stats.devices.title", stats.devices, "stats-devices")}

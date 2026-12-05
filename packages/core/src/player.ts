@@ -18,14 +18,10 @@ import {
 } from "@o27/data";
 import type { CounterId, MutationId, OrganelleId, ResourceId, TraitId, TroopId } from "@o27/data";
 import { createRng } from "./rng";
+import { readBattle, writeBattle } from "./save-battle";
 import { readChests, readNight, readWhere, writeChests, writeWhere } from "./save-parts";
 import type {
   Alliance,
-  Battle,
-  BattleLine,
-  BattleLineKey,
-  BattleSide,
-  BattleTroop,
   DailyRecord,
   Duels,
   Escort,
@@ -63,7 +59,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 12,
+    version: 13,
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
     boosts: 0,
@@ -600,109 +596,6 @@ function readReports(value: unknown): Report[] {
   });
 }
 
-/** Le détail d'un combat, dans un ordre de clés fixe. */
-function writeBattle(battle: Battle): Battle {
-  const writeSide = (entry: BattleSide): BattleSide => ({
-    troops: entry.troops.map((troop) => ({
-      troop: troop.troop,
-      count: troop.count,
-      each: troop.each,
-      strong: troop.strong,
-      lost: troop.lost,
-    })),
-    lines: entry.lines.map((item) => ({
-      key: item.key,
-      value: item.value,
-      percent: item.percent,
-      ...(item.name === undefined ? {} : { name: item.name }),
-    })),
-    total: entry.total,
-    lossPercent: entry.lossPercent,
-  });
-  return {
-    mine: battle.mine,
-    attacker: writeSide(battle.attacker),
-    defender: writeSide(battle.defender),
-    attackerWon: battle.attackerWon,
-    kind: battle.kind,
-  };
-}
-
-const BATTLE_LINES: readonly BattleLineKey[] = [
-  "guard",
-  "weakened",
-  "attackBonus",
-  "strike",
-  "rivalAttack",
-  "wall",
-  "defenseBonus",
-  "reinforcements",
-];
-
-function isInteger(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value);
-}
-
-/** Relit le détail d'un combat venu d'ailleurs (le fil d'alliance) ; `null` s'il est mal formé. */
-export function parseBattle(value: unknown): Battle | null {
-  try {
-    return readBattle(value);
-  } catch {
-    return null;
-  }
-}
-
-function readBattle(value: unknown): Battle {
-  const bad = (): never => {
-    throw new TypeError("sauvegarde invalide : détail du combat");
-  };
-  const readTroop = (entry: unknown): BattleTroop => {
-    if (!isRecord(entry)) return bad();
-    const troop = TROOP_IDS.find((id) => id === entry.troop);
-    const { count, each, strong, lost } = entry;
-    if (troop === undefined || !isCount(count) || !isCount(each) || !isCount(lost)) return bad();
-    if (typeof strong !== "boolean") return bad();
-    return { troop, count, each, strong, lost };
-  };
-  const readLine = (entry: unknown): BattleLine => {
-    if (!isRecord(entry)) return bad();
-    const key = BATTLE_LINES.find((id) => id === entry.key);
-    const { value: amount, percent } = entry;
-    if (key === undefined || !isInteger(amount) || !isInteger(percent)) return bad();
-    const { name } = entry;
-    if (name === undefined) return { key, value: amount, percent };
-    if (typeof name !== "string" || name.length > 60) return bad();
-    return { key, value: amount, percent, name };
-  };
-  const readSide = (entry: unknown): BattleSide => {
-    if (!isRecord(entry) || !Array.isArray(entry.troops) || !Array.isArray(entry.lines)) {
-      return bad();
-    }
-    const { total, lossPercent } = entry;
-    if (!isInteger(total) || (lossPercent !== null && !isCount(lossPercent))) return bad();
-    return {
-      troops: entry.troops.map(readTroop),
-      lines: entry.lines.map(readLine),
-      total,
-      lossPercent,
-    };
-  };
-  if (!isRecord(value)) return bad();
-  const { mine, attackerWon } = value;
-  const kind = value.kind === null ? null : PREY_KINDS.find((id) => id === value.kind);
-  if ((mine !== "attacker" && mine !== "defender") || typeof attackerWon !== "boolean") {
-    return bad();
-  }
-  if (kind === undefined) return bad();
-  return {
-    mine,
-    attacker: readSide(value.attacker),
-    defender: readSide(value.defender),
-    attackerWon,
-    kind,
-  };
-}
-
 function readExpedition(value: unknown): Expedition | null {
   if (value === null) return null;
   if (!isRecord(value)) throw new TypeError("sauvegarde invalide : expédition");
@@ -998,7 +891,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
   if (
     !isRecord(raw) ||
     typeof version !== "number" ||
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(version)
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(version)
   ) {
     throw new TypeError("sauvegarde invalide : version");
   }
@@ -1022,7 +915,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     throw new TypeError("sauvegarde invalide : carte");
   }
   return {
-    version: 12,
+    version: 13,
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance),
     daily: version < 11 ? { day: 0, wins: 0, losses: 0 } : readDaily(raw.daily),

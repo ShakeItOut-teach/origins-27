@@ -1,0 +1,7 @@
+/* Une fiche montrée en page d'onglet (ADR 0062) : une page d'atlas, à la largeur des autres. */
+.tab-page {
+  width: min(100%, 640px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}

@@ -4,6 +4,7 @@ import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { formatAmount, formatAway, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { BattleFoeAt } from "./BattleFoeAt";
 import { ResourceIcon } from "./icons";
 import { reportTitle } from "./JournalSheet";
 import { SheetFrame } from "./SheetFrame";
@@ -38,18 +39,12 @@ export function BattleSheet({ state, lang, report, onClose, names }: Props) {
   const raid = battle.mine === "attacker";
 
   // La clé : la phrase qui dit pourquoi le combat a tourné ainsi.
-  const key = fill(
-    t(
-      raid
-        ? advice.won
-          ? "battle.key.raidWon"
-          : "battle.key.raidLost"
-        : advice.won
-          ? "battle.key.defenseWon"
-          : "battle.key.defenseLost",
-    ),
-    { a: n(attack), d: n(defense), m: n(advice.margin), p: String(advice.marginPercent) },
-  );
+  const key = fill(t(`battle.key.${raid ? "raid" : "defense"}${advice.won ? "Won" : "Lost"}`), {
+    a: n(attack),
+    d: n(defense),
+    m: n(advice.margin),
+    p: String(advice.marginPercent),
+  });
   const tips: string[] = [];
   if (!advice.won && advice.troop !== null) {
     tips.push(
@@ -89,6 +84,9 @@ export function BattleSheet({ state, lang, report, onClose, names }: Props) {
         </span>
       </div>
 
+      {names === undefined && (
+        <BattleFoeAt lang={lang} battle={battle} at={report.at} onClose={onClose} />
+      )}
       <section className="battle-key" data-testid="battle-key">
         <h3>{t("battle.keyTitle")}</h3>
         <p>{key}</p>

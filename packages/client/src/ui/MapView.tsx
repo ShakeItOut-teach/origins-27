@@ -12,6 +12,7 @@ import type { Lang } from "../game/text";
 import { EnergyIcon, PreyIcon, ResourceIcon } from "./icons";
 import { PreySheet } from "./PreySheet";
 import { SheetFrame } from "./SheetFrame";
+import { useFarOnFocus } from "../game/mapFocus";
 import { WorldView } from "./WorldView";
 
 interface Props {
@@ -63,7 +64,8 @@ export function MapView(props: Props) {
   } = props;
   const t = (key: TextKey): string => translate(lang, key);
   // Reculé, le joueur voit la goutte entière ; sinon, les alentours de sa cellule.
-  const [far, setFar] = useState(false);
+  // Un rapport de combat qui montre une case ouvre l'océan (ADR 0063).
+  const [far, setFar] = useFarOnFocus();
   const world = far && showWorld;
   const [selected, setSelected] = useState<string | null>(null);
   const placed = useMemo(() => {

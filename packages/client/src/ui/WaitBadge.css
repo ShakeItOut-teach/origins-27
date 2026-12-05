@@ -1,0 +1,47 @@
+/*
+ * La pastille d'attente (ADR 0062) : un petit cartouche aux coins de la charte, cerné de
+ * papier pour se détacher de l'onglet, comme le point du menu (CountDot).
+ */
+.wait-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--space-1);
+  border: 1.5px solid var(--paper);
+  border-radius: var(--radius);
+  font-family: var(--font-number);
+  font-size: var(--font-size-1);
+  font-weight: 500;
+}
+
+.wait-badge.is-alert {
+  background: var(--madder);
+  color: var(--paper);
+}
+
+.wait-badge.is-reward {
+  background: var(--gamboge);
+  color: var(--ink);
+}
+
+/* Au téléphone, dans le coin de l'onglet, au-dessus du pictogramme. */
+.wait-badge.on-tab {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 24px);
+}
+
+.wait-badge.on-rubric {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+}
+
+/* Sur un écran large, la barre est une colonne : la pastille se range au bout de la ligne. */
+@media (min-width: 1100px) {
+  .wait-badge.on-tab {
+    position: static;
+    margin-left: auto;
+  }
+}

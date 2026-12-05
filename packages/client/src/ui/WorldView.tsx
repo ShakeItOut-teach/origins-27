@@ -49,12 +49,12 @@ import {
   visibleSpot,
   zoomCamera,
 } from "../game/worldView";
-import type { WorldCamera } from "../game/worldView";
 import { CoordsGo } from "./CoordsGo";
 import { EventSheet, EventsSheet } from "./EventsSheet";
 import { EnergyIcon, ResourceIcon } from "./icons";
 import { SheetFrame } from "./SheetFrame";
 import { MigrateSheet } from "./MigrateSheet";
+import { useFocusCamera } from "../game/mapFocus";
 import { MoveMarks, MovePick } from "./MoveMarks";
 import { MoveSheet } from "./MoveSheet";
 import { PreySheet } from "./PreySheet";
@@ -88,7 +88,8 @@ export function WorldView(props: Props) {
     () => playerCell(state),
     [state.worldSeed, state.slot, state.zone, state.place],
   );
-  const [camera, setCamera] = useState<WorldCamera>({ x: home.x, y: home.y, span: SPAN.start });
+  // Centrée sur la cellule, ou sur la case qu'un rapport de combat demande (ADR 0063).
+  const [camera, setCamera] = useFocusCamera(home, SPAN.start);
   const [selected, setSelected] = useState<string | null>(null);
   const [rising, setRising] = useState(false);
   const [listing, setListing] = useState(false);

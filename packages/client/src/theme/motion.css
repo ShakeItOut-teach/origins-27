@@ -1,0 +1,156 @@
+/*
+ * Le mouvement de l'atlas (charte, § 8 et ADR 0064) : chaque effet a sa durée et sa courbe,
+ * prises dans tokens.css. Rien ne rebondit, rien ne clignote ; « Réduire les animations »
+ * coupe chacun d'eux.
+ */
+
+/*
+ * L'alerte : quand la cellule est menacée ou vient d'être frappée, la page s'encadre d'un
+ * double filet de garance, comme une planche marquée en marge. Il reste tant que dure la
+ * menace, sans clignoter et sans halo (ADR 0064).
+ */
+.alarm {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-alarm);
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 3px var(--madder),
+    inset 0 0 0 5px var(--paper),
+    inset 0 0 0 6.5px var(--madder);
+  animation: fade var(--dur-appear) var(--ease-enter);
+}
+
+/*
+ * Une attaque reçue (0,42 s) : la planche se cerne de garance un instant et recule de 3 px,
+ * une seule fois. Pas de tremblement répété, pas d'éclair.
+ */
+.lens.is-hit {
+  animation: hit var(--dur-hit) var(--ease-precise);
+}
+
+@keyframes hit {
+  0% {
+    transform: translateX(0);
+    box-shadow:
+      0 0 0 3px var(--paper),
+      0 0 0 6px var(--madder),
+      var(--plate-shade);
+  }
+
+  20% {
+    transform: translateX(-3px);
+  }
+
+  45% {
+    transform: translateX(2px);
+    box-shadow:
+      0 0 0 3px var(--paper),
+      0 0 0 6px var(--madder),
+      var(--plate-shade);
+  }
+
+  70% {
+    transform: translateX(-1px);
+  }
+
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alarm,
+  .lens.is-hit {
+    animation: none;
+  }
+}
+
+/*
+ * Un niveau qui monte (0,9 s) : l'étiquette part d'un cran plus haut et se repose, lavée de
+ * gomme-gutte, et un filet couleur d'os l'entoure puis s'efface. Pas d'éclair, pas de zoom.
+ * L'étiquette elle-même (.slot-level) est décrite dans app.css.
+ */
+
+@keyframes level-pop {
+  0% {
+    transform: translateX(-50%) translateY(-5px);
+    background: var(--gamboge);
+    box-shadow:
+      0 0 0 2px var(--plate),
+      0 0 0 3.5px var(--bone);
+  }
+
+  45% {
+    transform: translateX(-50%) translateY(0);
+    background: var(--gamboge);
+  }
+
+  100% {
+    transform: translateX(-50%);
+    box-shadow:
+      0 0 0 6px transparent,
+      0 0 0 7.5px transparent;
+  }
+}
+
+/* Une victoire (une évolution exprimée, un concours, une arrivée) : un liseré vert-de-gris se
+   trace autour de la note, puis le texte se révèle. Pas de confettis, pas d'éclat. */
+.loss.is-good {
+  border-color: var(--verdigris);
+  color: var(--verdigris);
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 3.5px var(--verdigris);
+  animation:
+    drop var(--dur-appear) var(--ease-enter),
+    victory-line var(--dur-victory) var(--ease-natural);
+}
+
+.loss.is-good > * {
+  animation: victory-text var(--dur-victory) var(--ease-natural) both;
+}
+
+@keyframes victory-line {
+  0% {
+    box-shadow:
+      0 0 0 2px var(--paper),
+      0 0 0 3.5px transparent;
+  }
+
+  60% {
+    box-shadow:
+      0 0 0 4px var(--paper),
+      0 0 0 5.5px var(--verdigris);
+  }
+}
+
+@keyframes victory-text {
+  0%,
+  25% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loss.is-good,
+  .loss.is-good > * {
+    animation: none;
+  }
+}
+
+.shake {
+  animation: shake var(--dur-hit) var(--ease-precise);
+}
+
+/* Un refus : 3 px de recul, une fois. */
+@keyframes shake {
+  25% {
+    transform: translateX(-3px);
+  }
+
+  60% {
+    transform: translateX(2px);
+  }
+}

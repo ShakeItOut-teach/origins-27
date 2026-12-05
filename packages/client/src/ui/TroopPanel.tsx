@@ -20,9 +20,9 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly onOrder: (order: Order) => void;
-  /** Ouvre l’onglet Recherche, à la rubrique des troupes. */
+  /** Ouvre l’onglet Évoluer, à la rubrique des troupes. */
   readonly onResearch: () => void;
-  /** Ouvre l’onglet Recherche, à la rubrique des gènes : là où l'on débloque une cellule fille. */
+  /** Ouvre l’onglet Évoluer, à la rubrique des gènes : là où l'on débloque une cellule fille. */
   readonly onGenes: () => void;
 }
 
@@ -33,7 +33,7 @@ const MOST = 1_000_000;
  * Dans le Centrosome : les cellules filles qu'on a, ce qu'elles coûtent à nourrir, et de quoi
  * en faire naître. Leur nombre n'a pas de plafond : c'est l'entretien qui le limite.
  * Les cellules de rang 2 n'apparaissent qu'à leur palier ; chacune demande ses gènes.
- * Leurs pouvoirs se cherchent dans l'onglet Recherche : un lien y mène.
+ * Leurs pouvoirs se cherchent dans l'onglet Évoluer : un lien y mène.
  * Une cellule fille pas encore ouverte dit ce qui manque, comment l'obtenir, et y mène.
  */
 export function TroopPanel({ state, lang, onOrder, onResearch, onGenes }: Props) {

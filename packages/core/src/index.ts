@@ -1,5 +1,5 @@
 export { createRng } from "./rng";
-export { battleAdvice } from "./battle";
+export { battleAdvice, withoutFoeAt } from "./battle";
 export type { BattleAdvice } from "./battle";
 export type { Rng } from "./rng";
 export { MICRO, DAY_MS } from "./types";
@@ -297,7 +297,7 @@ export type {
   VersusContext,
 } from "./versus";
 export { awaitsDuel } from "./escort";
-export { parseBattle } from "./player";
+export { parseBattle } from "./save-battle";
 // La politique des bannières : alliés, neutres, ennemis ; chef élu ; guerres.
 export {
   atWar,

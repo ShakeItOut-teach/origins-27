@@ -20,7 +20,7 @@ import type { BannerId, Order, TextKey } from "@o27/data";
 import { useState } from "react";
 import { formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { bannerLabel } from "./AllianceSheet";
+import { bannerLabel } from "../game/banner";
 import { RelationLegend, RelationMark } from "./RelationMark";
 
 interface Props {

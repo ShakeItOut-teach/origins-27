@@ -55,21 +55,6 @@ export function chestName(chest: RewardChest, t: (key: TextKey) => string): stri
   return t("chest.leagueName").replace("{league}", t(leagueNameKey(chest.level)));
 }
 
-/** Ce que dit le bouton à un lecteur d'écran : combien d'objets, et combien de nouveaux. */
-export function stockLabel(total: number, fresh: number, t: (key: TextKey) => string): string {
-  const key: TextKey =
-    total === 1
-      ? fresh === 0
-        ? "stock.label.one"
-        : "stock.label.oneNew"
-      : fresh === 0
-        ? "stock.label.many"
-        : fresh === 1
-          ? "stock.label.manyOneNew"
-          : "stock.label.manyNew";
-  return t(key).replace("{total}", String(total)).replace("{n}", String(fresh));
-}
-
 /** Ce qui est nouveau dans le stock : ce qui n'a pas encore été vu. */
 export function freshInStock(items: StockItems, seen: StockSeen): StockFresh {
   const known = new Set(seen.chests);

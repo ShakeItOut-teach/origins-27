@@ -133,6 +133,8 @@ export const enGazette = {
   "species.text":
     "Your species’ name comes from what you made of your cell: its genes, the zone it lives in, its banner.",
   "species.cousin": "Fossil cousin",
+  "species.figAncestor": "Fig. 1. — The ancestor: a bacterium, with no nucleus.",
+  "species.figNow": "Fig. 2. — Your lineage: a cell with a nucleus.",
   "species.copy": "Copy the plate",
   "species.copied": "Plate copied",
   "species.rank": "Rank {n} of {total}",

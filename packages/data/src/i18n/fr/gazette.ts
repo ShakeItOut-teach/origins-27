@@ -134,6 +134,8 @@ export const frGazette = {
   "species.text":
     "Le nom de votre espèce vient de ce que vous avez fait de votre cellule : ses gènes, la zone où elle vit, sa bannière.",
   "species.cousin": "Cousin fossile",
+  "species.figAncestor": "Fig. 1. — L’ancêtre : une bactérie, sans noyau.",
+  "species.figNow": "Fig. 2. — Votre lignée : une cellule à noyau.",
   "species.copy": "Copier la planche",
   "species.copied": "Planche copiée",
   "species.rank": "Rang {n} sur {total}",

@@ -65,3 +65,16 @@ export function runSurface(surface: Surface, onState: (state: LiveState) => void
     surface.stop();
   };
 }
+
+/**
+ * Une lame cachée ne dessine rien (règle F-16). Cachée : retirée (`display: none`, plus de
+ * `offsetParent`), ou seulement invisible (`visibility` héritée autre que `visible`) comme la
+ * cellule au téléphone quand un autre onglet est ouvert (ADR 0062). Les deux se lisent sur
+ * tous les navigateurs servis.
+ */
+export function surfaceShown(
+  element: { readonly offsetParent: object | null },
+  style: { readonly visibility: string },
+): boolean {
+  return element.offsetParent !== null && style.visibility === "visible";
+}

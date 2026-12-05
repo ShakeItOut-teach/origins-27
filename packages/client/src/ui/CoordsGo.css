@@ -17,7 +17,7 @@
   border: var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
 }
 
 .coords-go-input {
@@ -27,7 +27,7 @@
   padding: 0 var(--space-2);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--paper) var(--paper-grain);
   color: var(--ink);
   font-family: var(--font-number);
   /* 17 px : en dessous de 16 px, Safari agrandit la page quand on touche le champ. */
