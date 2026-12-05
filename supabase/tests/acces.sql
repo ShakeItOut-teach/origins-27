@@ -2997,8 +2997,13 @@ begin
     raise exception 'ECHEC : la sanction à voir n''est pas celle du joueur : %', v;
   end if;
   if public.voir_sanction(n2, avertissement) or not public.voir_sanction(n1, avertissement)
-    or public.voir_sanction(n1, avertissement) or public.sanction_a_voir(n1, s) is not null then
+    or public.voir_sanction(n1, avertissement) then
     raise exception 'ECHEC : « J''ai compris » ne range pas la sanction, une fois, pour lui seul';
+  end if;
+  -- Une autre instruction : une fonction `stable` lit la base comme au début de l'instruction
+  -- qui l'appelle, avant ce que `voir_sanction` vient d'y écrire.
+  if public.sanction_a_voir(n1, s) is not null then
+    raise exception 'ECHEC : la sanction rangée par « J''ai compris » revient';
   end if;
 
   -- Ce que lit le gardien : le butin entre eux, « Tricheur » possible pour n1 seul, la sanction.
@@ -3117,9 +3122,12 @@ begin
   end if;
   if public.juger_signalement(g, amis, jsonb_build_array(
       jsonb_build_object('numero', pg_temp.numero_de(amis, n3), 'verdict', 'tricheur'),
-      jsonb_build_object('numero', pg_temp.numero_de(amis, n4), 'verdict', 'pas_concerne')), 20) <> 'ok'
-    or not exists (select 1 from public.sanctions where saison = s and joueur = n3
-                   and sorte = 'avertissement' and par = 'gardien') then
+      jsonb_build_object('numero', pg_temp.numero_de(amis, n4), 'verdict', 'pas_concerne')), 20) <> 'ok' then
+    raise exception 'ECHEC : le gardien ne juge pas un tricheur au-delà de 20 %%';
+  end if;
+  -- Une autre instruction : la sous-requête verrait la base d'avant le jugement.
+  if not exists (select 1 from public.sanctions where saison = s and joueur = n3
+                 and sorte = 'avertissement' and par = 'gardien') then
     raise exception 'ECHEC : le gardien n''avertit pas un tricheur au-delà de 20 %%';
   end if;
 
