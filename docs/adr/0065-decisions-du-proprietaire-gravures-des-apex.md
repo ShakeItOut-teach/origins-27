@@ -27,14 +27,18 @@ par animal. Il a répondu « Oui, écris-le ».
 - Fait : le propriétaire a fait les images avec son propre compte et les a enregistrées hors
   du dépôt, dans `C:\Users\thier\Desktop\origins-27\media\charte-gemini\` (« Oui, je les
   enregistre », puis « Fait »). Les neuf font 2048 × 2048 points, en JPEG.
+- Fait : pendant que nous préparions ce changement, il en a refait quatre et les a rangés au
+  même endroit : `Dromaéosaure v2.jpg`, `Pteranodon v2.jpg`, `Stegausore v2.jpg` et
+  `Archaeopteryx.jpg`. Nous prenons ces dernières versions, les plus récentes. Lecture, à
+  confirmer : il les a refaites pour remplacer les premières.
 - Lecture, à confirmer : aucune ressource payante n'a été engagée par nous ; l'abonnement
   Gemini est celui du propriétaire.
 - Fait : les neuf animaux sont entiers, tête à gauche, sur un fond blanc uni, sans damier ni
-  liseré de couleur.
+  liseré de couleur. Huit sont de profil ; le ptéranodon, en vol, est vu de dessous.
 
 ## 2. Le choix
 
-Les neuf gravures, nettoyées, lui ont été montrées à côté des neuf peintures du jeu, dans le
+Les neuf premières gravures, nettoyées, lui ont été montrées à côté des neuf peintures du jeu, dans le
 même cadre (`identite-directions\gravures-apex.html`, hors du dépôt). Question : « Pour les
 APEX, tu gardes les peintures ou tu passes aux gravures ? » Réponse : « Les gravures », l'un des
 deux boutons que nous lui proposions (l'autre était « Garder les peintures »).
@@ -54,27 +58,27 @@ Fait par `identite-directions\gravures-apex.html` (atelier, hors du dépôt), da
   (une dent, un reflet) reste ;
 - le bord : un point de l'animal qui touche le fond s'éclaircit en transparence, pas en blanc ;
 - **proposition, pas de lui** : les couleurs « passées ». Gemini a donné des lavis de forces
-  très inégales (un ptéranodon rouge vif, un oiseau bleu franc, un brachiosaure presque gris).
-  Chaque gravure est ramenée à la même force de couleur : l'écart moyen entre la plus forte et
-  la plus faible des trois couleurs d'un point vaut 28 (sur 255). Les vives pâlissent (le
-  ptéranodon garde 39 % de sa couleur), les pâles reprennent un peu (au plus × 1,5). Le
-  propriétaire a choisi en voyant la série avant ce passage ; la série passée lui est montrée
-  avec la mise en ligne, et peut être annulée en remettant la valeur à « aucun changement » ;
+  très inégales (dans la première série, un ptéranodon rouge vif, un oiseau bleu franc, un
+  brachiosaure presque gris). Chaque gravure est ramenée à la même force de couleur : l'écart
+  moyen entre la plus forte et la plus faible des trois couleurs d'un point vaut 28 (sur 255).
+  Les vives pâlissent (le parasaurolophus garde 79 % de sa couleur), les pâles reprennent un
+  peu (au plus × 1,5, le brachiosaure et le tricératops). Le propriétaire a choisi en voyant la
+  première série, avant ce passage ; la série passée lui est montrée avec la mise en ligne. Le
+  passage s'annule en mettant `CHROMA` assez haut pour que rien ne pâlisse ;
 - le cadre : l'animal est centré sur 1200 × 760 points (le cadre de `.fossil-figure`), avec
-  5 % de marge, et enregistré en WebP (qualité 0,8), de 49 à 117 Ko.
+  5 % de marge, et enregistré en WebP (qualité 0,8), de 49 à 123 Ko.
 
-## 4. Un défaut connu
+## 4. Le stégosaure
 
-Le stégosaure a une queue en bois de cerf : six pointes ramifiées, levées. Un vrai
-stégosaure en a quatre, tournées vers l'arrière et les côtés. Il est mis en ligne tel quel avec
-les huit autres, pour que la série soit entière ; une nouvelle image le remplacera, faite de la
-même façon (section 1), sans autre changement que le fichier `stegosaur.webp`.
+Dans la première série, le stégosaure avait une queue en bois de cerf : six pointes
+ramifiées. La version refaite par le propriétaire (`Stegausore v2.jpg`) a quatre pointes
+simples, comme un vrai stégosaure : c'est elle qui entre dans le jeu.
 
 ## Conséquences
 
 - Une nouvelle lignée d'APEX demande une gravure du même style, faite et nettoyée de la même
   façon, avant d'apparaître dans le jeu ; le test de `apexFigure.ts` l'exige toujours.
-- Les neuf images pèsent 0,8 Mo en tout, contre 0,55 Mo pour les peintures. Elles se chargent
+- Les neuf images pèsent 0,85 Mo en tout, contre 0,55 Mo pour les peintures. Elles se chargent
   quand le jeu les montre et viennent de `public/` : elles n'entrent pas dans le budget de la
   règle F-15 (code et styles), comme dans l'ADR 0059.
 - Les peintures de l'ADR 0059 restent hors du dépôt, dans `media\apex\` ; l'historique Git les

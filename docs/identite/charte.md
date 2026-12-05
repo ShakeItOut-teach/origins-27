@@ -242,7 +242,7 @@ ressource peut-être payante.
 du 05/12/2026, après les images peintes de l'ADR 0059). Une image par lignée (texte de départ
 et messages dans l'ADR) : une gravure d'atlas du XIXe siècle, trait d'encre, hachures,
 pointillé, un lavis d'aquarelle passé d'une seule teinte ; l'animal seul, en entier, tête à
-gauche, de profil, dans la posture de son rôle, sur un fond blanc pur, sans décor ni texte. Le
+gauche, de profil (le ptéranodon, en vol, est vu de dessous), dans la posture de son rôle, sur un fond blanc pur, sans décor ni texte. Le
 fond est retiré, toutes les couleurs sont ramenées à la même force (« passé »), l'animal est
 centré sur une figure de 1200 × 760 points, en WebP, dans `packages/client/public/apex/`. Les
 originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de nettoyage
