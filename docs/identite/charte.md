@@ -94,11 +94,15 @@ Règles :
 ## 5. Espacements, filets, formes
 
 - Espacements : 4 · 8 · 12 · 16 · 24 · 32 px (`--space-1` à `--space-6`).
+- **Le papier patiné** (`--paper-grain`, ADR 0064) : un grain très fin et quelques taches
+  plus larges, à peine visibles, posés sur le papier de toutes les surfaces
+  (`background: var(--paper) var(--paper-grain)`). C'est une texture dessinée par le
+  navigateur, pas une image à charger. Jamais sur la planche noire.
 - **Le filet** (`--line`) : un trait d'encre de 1,5 px. Il sépare, il encadre.
 - **Le double filet** (`--shadow`, `--shadow-big`) : un filet, un mince intervalle de papier,
   un second filet. Il remplace toute ombre. Il entoure ce qu'on peut toucher ou ce qui compte.
 - **Le filet double horizontal** (`border-top: 3px double`) : en tête et en pied de page, comme
-  dans un livre.
+  dans un livre. Sous la bande du haut de l'écran, et en haut de chaque fiche (4 px).
 - **Les points de conduite** : entre un mot et son chiffre, une ligne pointillée, comme dans
   un sommaire.
 - Coins : 2 px (`--radius`). Seuls les médaillons (boutons ronds des organites, planche noire) sont ronds.
@@ -110,9 +114,9 @@ Les aperçus sont dans l'artefact « Design System ». Les règles :
 
 | Composant            | Règle                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bouton principal     | Fond bleu de Prusse, texte papier, double filet. Un seul par écran. Enfoncé : le double filet se resserre.                                                                                                                                                                                                                                                                                                                                                                                            |
+| Bouton principal     | Fond bleu de Prusse, texte papier, double filet. Un seul par écran. Enfoncé : le double filet se resserre et le bouton descend d'un point.                                                                                                                                                                                                                                                                                                                                                            |
 | Bouton discret       | Fond papier, texte encre, filet simple.                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| Bouton éteint        | Fond papier foncé, texte encre pâle, sans double filet. Il dit toujours ce qui manque.                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Bouton éteint        | Fond papier foncé, texte encre pâle, filet en pointillé, sans double filet. Il dit toujours ce qui manque.                                                                                                                                                                                                                                                                                                                                                                                            |
 | Onglets              | La barre des sept onglets du jeu (ADR 0062) : au téléphone, posée en bas de l'écran, elle ne défile jamais ; l'onglet ouvert est à l'encre, texte papier ; un filet entre deux onglets. Sous elle, au besoin, la rangée encadrée des rubriques de l'onglet. Sur la carte, cette rangée se pose juste au-dessus de la barre, devant l'océan. Ce qui attend s'y lit par un petit carré : garance pour une menace ou une tâche, gomme-gutte pour une récompense ; son nombre est aussi dit à voix haute. |
 | Compteur             | Le chiffre en Plex Mono, son nom dessous en légende ; le gain en vert-de-gris, le manque en garance.                                                                                                                                                                                                                                                                                                                                                                                                  |
 | Ligne de sommaire    | Mot, points de conduite, chiffre. Toute la ligne se touche (48 px de haut).                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -121,8 +125,8 @@ Les aperçus sont dans l'artefact « Design System ». Les règles :
 | Vignette de rival    | Petite planche noire de 48 px, la cellule du rival gravée dans sa teinte ; sa silhouette vient de son nom et ne change jamais.                                                                                                                                                                                                                                                                                                                                                                        |
 | Signe de marge       | Dans un journal, un signe dit l'issue avant les mots, par sa **forme** autant que sa couleur : disque plein (gagné), losange vide (perdu), anneau (récolte).                                                                                                                                                                                                                                                                                                                                          |
 | Bandeaux latéraux    | Sur un écran large (1100 px et plus), deux bandeaux verticaux qui ne défilent pas : à gauche la colonne des onglets, à droite la cellule en petit (la toucher y ramène) puis les accès du moment. Sur la carte, l'océan prend tout l'écran et passe sous la colonne ; ses boutons se rangent à côté. Au téléphone ils n'existent pas : la barre des onglets est en bas. Changer d'onglet ramène toujours en haut de la page.                                                                          |
-| Fiche                | Feuille de papier qui monte du bas, filet en haut, titre en capitales de Bodoni.                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| Planche noire        | Disque noir, double filet, cercle gradué ; trait couleur d'os ; échelle « 10 µm ».                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Fiche                | Feuille de papier patiné qui monte du bas, filet double en haut, titre en capitales de Bodoni. Jamais d'ombre dessous.                                                                                                                                                                                                                                                                                                                                                                                |
+| Planche noire        | Disque noir, double filet, cercle gradué ; trait couleur d'os ; échelle « 10 µm ». Autour, sur le papier, une couronne graduée à l'encre : un trait fin tous les 2°, un trait long tous les 10° (`--plate-ring-fine`, `--plate-ring-long`). Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. »                                                                                                                                                                                     |
 | Médaillon d'organite | Rond de 48 px sur la planche, filet couleur d'os, pictogramme au trait. **Son niveau se lit d'un coup d'œil** : une petite étiquette de papier accrochée en bas. Le Noyau, au centre, est un double cercle transparent : on voit le noyau gravé à travers.                                                                                                                                                                                                                                            |
 
 ## 7. Illustration
@@ -187,6 +191,19 @@ Règles : un trait de 1,6 à l'encre du texte ; les petits signes des ressources
 briques, grains) sont pleins et sont **les mêmes** que ceux des compteurs ; jamais plus de
 deux idées dans un pictogramme (`packages/client/src/ui/icons.tsx`).
 
+Les pictogrammes des onglets (`packages/client/src/ui/TabIcon.tsx`) suivent les mêmes règles,
+avec, sur quatre d'entre eux (cellule, quêtes, rivaux, classement), deux ou trois hachures
+d'ombre en bas à droite, du côté opposé à la lumière, plus fines que le trait (ADR 0064).
+
+**Les figures gravées des pages** (ADR 0064). La page « Votre espèce » montre deux figures sur
+de petites planches noires : l'ancêtre (une bactérie) et la lignée (une cellule à noyau), avec
+leur légende « Fig. 1. — », « Fig. 2. — ». Ce sont des gravures faites avec ChatGPT ; les
+originaux sont hors du dépôt, dans `media\charte-chatgpt\`. Avant d'entrer dans le jeu, une
+figure est nettoyée : fond retiré, liserés de couleur effacés sur le bord, recadrée, 400 × 400
+points en WebP, dans `packages/client/public/figures/`. Elle n'est chargée qu'à l'ouverture de
+sa page, jamais au premier chargement (règle F-15). La cellule du jeu, elle, reste toujours
+dessinée en direct : une image ne la remplace jamais.
+
 **Les cartes** (la goutte, l'océan) sont des planches noires comme les autres :
 
 - Rien ne brille : pas de halo autour d'un lieu ou d'un être vivant. Chacun porte son ombre
@@ -231,7 +248,25 @@ l'animal est centré sur une figure de 1200 × 760 points, en WebP, dans
 ## 8. Mouvement
 
 - La cellule respire, les cils ondulent, le cytoplasme tourne lentement : c'est une planche **vivante**.
-- Une apparition dure 0,2 à 0,35 s. Rien ne rebondit, rien ne clignote.
+- Une apparition dure 0,2 à 0,35 s. Rien ne rebondit, rien ne clignote, rien ne grossit.
+- **Chaque effet a sa durée et sa courbe** (ADR 0064), en jetons dans `tokens.css` :
+
+  | Effet                            | Durée  | Jeton           | Ce qu'on voit                                                                                     |
+  | -------------------------------- | ------ | --------------- | ------------------------------------------------------------------------------------------------- |
+  | Toucher un bouton                | 0,1 s  | `--dur-press`   | il descend d'un point                                                                             |
+  | Une fiche, une note qui apparaît | 0,3 s  | `--dur-appear`  | elle monte de 8 points en paraissant                                                              |
+  | Un niveau qui monte              | 0,9 s  | `--dur-level`   | l'étiquette part d'un cran plus haut et se repose, lavée de gomme-gutte ; un anneau d'os s'efface |
+  | Une attaque reçue                | 0,42 s | `--dur-hit`     | la planche bouge de 3 points, une fois, cerclée de garance                                        |
+  | Un coffre qui s'ouvre            | 0,85 s | `--dur-chest`   | le chapeau se soulève, puis les gains montent un par un                                           |
+  | Une victoire                     | 1,2 s  | `--dur-victory` | un liseré vert-de-gris se trace, puis le texte paraît                                             |
+
+  Trois courbes : `--ease-enter` (ce qui arrive), `--ease-natural` (ce qui vit),
+  `--ease-precise` (ce qui frappe). Les effets sont rangés dans
+  `packages/client/src/theme/motion.css`.
+
+- **Une alerte** (attaque en route, crise) : un double filet garance fixe au bord de l'écran.
+  Pas de halo, pas de clignotement.
+- Jamais de flash, jamais de tremblement de tout l'écran.
 - **Tout geste a une réponse** (demande du propriétaire, 27/11/2026 : « la vie et les retours »).
   Quand une ressource monte d'un coup (un toucher, un coffre, une récolte, un butin), des grains
   partent de l'endroit touché et volent jusqu'au compteur, qui sursaute. Le grain a le signe de
@@ -242,7 +277,8 @@ l'animal est centré sur une figure de 1200 × 760 points, en WebP, dans
   le titre, la promesse en une phrase, et **un seul geste**, « Naître ». La page se lève et la
   cellule naît d'un point, en une seconde et demie. Rien d'autre à lire ni à toucher ; un
   joueur qui a déjà joué ne la revoit pas (`packages/client/src/ui/TitlePage.tsx`).
-- Un retour dure moins d'une seconde et ne bloque jamais le geste suivant.
+- Un retour dure moins d'une seconde (la victoire seule va jusqu'à 1,2 s) et ne bloque
+  jamais le geste suivant.
 - « Réduire les animations » coupe tout mouvement de l'interface ; la cellule reste dessinée, immobile.
 
 ## 9. Ton des textes
@@ -271,6 +307,9 @@ l'animal est centré sur une figure de 1200 × 760 points, en WebP, dans
 | Jetons (couleurs, polices, filets)   | `packages/client/src/theme/tokens.css`                                                           |
 | Les mêmes, pour les outils           | `docs/identite/jetons.json`                                                                      |
 | Styles des écrans                    | `packages/client/src/theme/app.css`                                                              |
+| Couronne et légende de la planche    | `packages/client/src/theme/plate.css`                                                            |
+| Effets et leurs durées               | `packages/client/src/theme/motion.css`                                                           |
+| Figures gravées des pages            | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)        |
 | Dessin de la cellule dans le jeu     | `packages/client/src/cell/draw.ts`                                                               |
 | Dessin des cartes dans le jeu        | `packages/client/src/cell/MapCanvas.tsx`, `OceanCanvas.tsx`, `oceanLife.ts`                      |
 | Teintes de la planche noire (PixiJS) | `packages/client/src/cell/plate.ts`                                                              |
