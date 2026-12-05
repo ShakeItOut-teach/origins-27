@@ -55,7 +55,7 @@ export function ApexSheet(
       <p className="sheet-role">{t("apex.text").replace("{n}", String(RULES.nucleusLevel))}</p>
       <aside className="fossil" data-testid="apex-lineage" data-lineage={lineage}>
         <p className="gazette-kicker">{t("apex.lineage")}</p>
-        {/* L'image de la lignée (ADR 0059). Le nom la décrit déjà. */}
+        {/* L'image de la lignée (ADR 0065). Le nom la décrit déjà. */}
         <img className="fossil-figure" src={apexFigureSrc(lineage)} alt="" loading="lazy" />
         <p>
           <strong>{t(`lineage.${lineage}.name`)}</strong>
