@@ -223,9 +223,24 @@
   font-style: italic;
 }
 
-/* Pas encore possible (Noyau trop bas) : le médaillon est éteint, la raison est dans le détail. */
+/*
+ * Pas encore possible (Noyau trop bas) : le médaillon est éteint et porte un cadenas, une forme
+ * en plus de la teinte ; la raison est dans la fiche.
+ */
 .is-blocked .research-tree-disc {
   fill: var(--paper-deep);
+}
+
+.research-tree-lock-body {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 1;
+}
+
+.research-tree-shackle {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
 }
 
 /* Au plus haut niveau : l'étiquette passe à la gomme-gutte, la couleur des niveaux. */

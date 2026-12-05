@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { treeHeight } from "../game/researchTree";
 import type { Tree, TreeBranch, TreeNode } from "../game/researchTree";
 import { FORK_HEIGHT, MEDALLION, forkPaths, medallionTicks, treeForm } from "../game/treeShape";
-import { TreeGlyph } from "./TreeGlyph";
+import { TreeGlyph, TreeLock } from "./TreeGlyph";
 import "./ResearchTree.css";
 
 /** Un style qui ne porte que les variables CSS de l'arbre : des nombres calculés. */
@@ -137,6 +137,7 @@ function TreeNodeButton(props: {
         ))}
         <TreeGlyph glyph={node.glyph} />
         {node.favoured && <circle className="research-tree-favour" cx="39" cy="9" r="4.6" />}
+        {node.look === "blocked" && <TreeLock />}
       </svg>
       {node.tag !== null && <span className="research-tree-tag">{node.tag}</span>}
       <span className="research-tree-caption">{node.caption}</span>

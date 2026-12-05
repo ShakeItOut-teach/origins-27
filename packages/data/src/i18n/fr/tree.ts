@@ -23,7 +23,7 @@ export const frTree = {
   "tree.gene.ownedText": "Vous portez ce gène.",
   "tree.gene.missingText": "Pas encore : une mutation vous l’apportera peut-être.",
   "tree.gene.family": "Famille : {name}",
-  "tree.family.troop": "Deux gènes ouvrent : {troop}.",
+  "tree.family.troop": "{n} gènes ouvrent : {troop}.",
   "tree.family.lineage": "Lignée : {text}",
   "tree.family.lineageOpen": "Lignée ouverte : {text}",
 } as const;

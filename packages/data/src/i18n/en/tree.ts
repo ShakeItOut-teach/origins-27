@@ -25,7 +25,7 @@ export const enTree = {
   "tree.gene.ownedText": "You carry this gene.",
   "tree.gene.missingText": "Not yet: a mutation may bring it to you.",
   "tree.gene.family": "Family: {name}",
-  "tree.family.troop": "Two genes unlock: {troop}.",
+  "tree.family.troop": "{n} genes unlock: {troop}.",
   "tree.family.lineage": "Lineage: {text}",
   "tree.family.lineageOpen": "Lineage open: {text}",
 } as const satisfies Record<keyof typeof frTree, string>;

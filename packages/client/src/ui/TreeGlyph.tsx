@@ -22,6 +22,23 @@ const PATHS: Readonly<Record<Glyph, string>> = {
  * Le pictogramme au centre d'un médaillon de 48, au trait, dans la couleur du texte. Il se
  * pose dans un `<svg>` : ce n'est qu'un groupe de traits, sans boîte à lui.
  */
+/** Le cadenas d'un médaillon éteint, en haut à gauche : l'état se voit à la forme (charte, § 3). */
+export function TreeLock() {
+  return (
+    <g className="research-tree-lock">
+      <path className="research-tree-shackle" d="M6.400 8V5.400a2.800 2.800 0 0 1 5.600 0V8" />
+      <rect
+        className="research-tree-lock-body"
+        x="3.800"
+        y="7.600"
+        width="10.400"
+        height="8"
+        rx="1.200"
+      />
+    </g>
+  );
+}
+
 export function TreeGlyph({ glyph }: { readonly glyph: Glyph }) {
   return (
     <g

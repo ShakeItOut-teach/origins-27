@@ -61,7 +61,7 @@ function FamilyLines({ state, lang, id }: Omit<Props, "families">) {
   );
 }
 
-/** La cellule fille que deux gènes de la famille ouvrent : son nom, puis son rôle. */
+/** La cellule fille que les premiers gènes de la famille ouvrent : son nom, puis son rôle. */
 function FamilyTroop(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
@@ -76,6 +76,7 @@ function FamilyTroop(props: {
       <span className="tree-detail-troop">
         <span>
           {fillText(translate(lang, "tree.family.troop"), {
+            n: BALANCE.troops[troop].genes,
             troop: translate(lang, `troop.${troop}.name`),
           })}
         </span>

@@ -13,12 +13,13 @@ interface Props {
 
 /**
  * La fiche d'une seule recherche, sous l'arbre : son nom, son niveau, et ce que l'on en dit.
- * Elle change quand on touche un autre médaillon ; le lecteur d'écran l'annonce.
+ * Elle change quand on touche un autre médaillon : le lecteur d'écran annonce son titre et son
+ * niveau, pas le reste, où des chiffres bougent avec le temps (ce qui manque, l'attente).
  */
 export function TreeDetail({ title, tag, badge, testId, children }: Props) {
   return (
-    <section className="tree-detail" data-testid={testId} aria-live="polite">
-      <header className="tree-detail-head">
+    <section className="tree-detail" data-testid={testId}>
+      <header className="tree-detail-head" aria-live="polite" aria-atomic="true">
         <h3 className="tree-detail-title">{title}</h3>
         {tag !== null && <span className="tree-detail-tag">{tag}</span>}
       </header>
