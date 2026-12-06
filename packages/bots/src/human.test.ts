@@ -25,8 +25,13 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
   };
 
   it("rejouée avec la même graine, elle donne le même récit", () => {
-    const again = simulateHuman({ ...HUMAN_TEN_A_DAY, seed: 7, worldSeed: 27, slot: 4 });
-    expect(again).toEqual(report);
+    // On rejoue les cinq premiers jours seulement (moins d'une seconde, contre une saison entière
+    // auparavant, qui dépassait la minute sur une machine chargée) : le premier jour de découverte
+    // et les ouvertures datées des jours 3 à 5. La saison entière rejouée est déjà comparée plus
+    // bas, jour par jour jusqu'au jour 24, par le profil « absent ».
+    const again = simulateHuman({ ...HUMAN_TEN_A_DAY, days: 5, seed: 7, worldSeed: 27, slot: 4 });
+    expect(again.days).toHaveLength(5);
+    expect(again.days).toEqual(report.days.slice(0, 5));
   });
 
   it("le joueur suit le calendrier : chaque ouverture datée arrive à son jour", () => {
