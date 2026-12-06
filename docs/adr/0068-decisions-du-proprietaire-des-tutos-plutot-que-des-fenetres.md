@@ -19,8 +19,9 @@ Le 06/12/2026, le propriétaire a demandé, mot pour mot :
 
 Ce qu'on a mesuré avant de proposer (spécification
 `docs/specs/2026-12-06-tutos-design.md`, section 1) : sur toute la saison, 51 fenêtres et
-1 550 mots ; dans la première session, 20 fenêtres, 845 mots et environ 19 touches pour les
-fermer.
+1 550 mots ; dans la première session, 18 fenêtres et 685 mots, une touche chacune pour les
+fermer. (La page montrée disait 20 fenêtres et 845 mots, un premier compte fait à l'écran ; le
+recompte depuis les textes, section 1 de la spécification, fait foi.)
 
 Une page lui a été montrée : l'artefact « Origins 27, les tutos »
 (https://claude.ai/artifact/8ACMDhpbVgWud1Yr2JALqf, sources dans `capture\tutos\visuels\`,
@@ -35,7 +36,8 @@ finissait par deux questions :
    les questions fréquentes.
 
 Notre message lui a ensuite posé une seule question, avec deux réponses proposées en boutons :
-« Le principe des tutos vous va, et “Les mots du jeu” ne s'ouvre plus tout seul ? »
+« Le principe des tutos vous va, et “Les mots du jeu” ne s'ouvre plus tout seul ? ». Les deux
+boutons disaient « Oui aux deux » et « Oui, garder les mots ».
 
 Cet ADR garde ses mots tels qu'il les a écrits. Ce qui n'est pas entre guillemets n'est pas de
 lui.
@@ -72,8 +74,8 @@ Avant toute mise en ligne visible, il voit les vraies captures, téléphone et o
 - Le guide des nouveautés quitte le jeu : `GUIDE_STEPS` (`packages/data/src/guide.ts`), ses
   textes `guide.*` et `unlock.*`, `game/guide.ts`, `ui/GuidePanel.tsx`, l'annonce de palier
   et la clé d'appareil `o27.guide.vu`.
-- Une table des tutos vient dans `data`, à côté de la table de déblocage. Un test vérifie que
-  chaque élément qui s'ouvre à l'écran a son tuto. C'est ainsi que les fourches des 27 chemins
+- Une table des tutos vient dans `data`, à côté de la table de déblocage. Un test, à
+  construire (TU-02), vérifiera que chaque élément qui s'ouvre à l'écran a son tuto. C'est ainsi que les fourches des 27 chemins
   (ADR 0066) auront le leur.
 - Chaque tuto est mesuré (règle C-17) par le compte des gestes : commencé, fini, passé, le
   geste où l'on passe, les tranches de temps de lecture et de premier geste, les ouvertures du
