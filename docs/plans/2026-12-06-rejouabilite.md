@@ -4,7 +4,8 @@ Date : 2026-12-06 · Décision : ADR 0066 · Livre de règles : `docs/regles/`
 
 Le propriétaire a retenu deux concepts : **les 27 chemins** (des fourches qui ouvrent et
 ferment des branches) et **un océan neuf à chaque saison** (la graine du monde choisit la mer).
-Ils remplacent le tirage « dormante / favorisée » des évolutions. Ce plan les range en tâches.
+Lecture, à confirmer sur les maquettes (ADR 0066, décision 3) : ils remplacent le tirage
+« dormante / favorisée » des évolutions. Ce plan les range en tâches.
 
 **Comment s'en servir.** Une tâche = une branche courte partie de `origin/main`, dans un
 sous-dossier de `C:\Users\thier\Desktop\origins-27` nommé comme elle
@@ -43,8 +44,8 @@ fourches des jours 10 et 16 suivent.
   - les rivaux simulés et les robots ;
   - le lien avec les gènes, les lignées et les neuf lignées d'APEX ;
   - les combos entre branches.
-    Pour janvier, deux solutions : livrer aussi la fourche du jour 16, qui porte le contre, ou
-    donner un contre à la fourche du jour 4. On montre les deux au propriétaire.
+- **Pour janvier :** deux solutions, montrées toutes les deux au propriétaire. Livrer aussi la
+  fourche du jour 16, qui porte le contre, ou donner un contre à la fourche du jour 4.
 - **Terminé quand :** la spécification est écrite et chiffrée ; le journal d'équilibrage dit
   ce que les robots joueurs y gagnent ou y perdent ; le propriétaire a validé, sa réponse est
   dans un ADR.
@@ -68,16 +69,23 @@ fourches des jours 10 et 16 suivent.
 ### RJ-03 — Retirer le tirage « dormante / favorisée »
 
 - **Rôle :** `backend-senior`, puis `interface-senior` pour l'arbre
-- **Fichiers :**
-  - `packages/core/src/evolutions.ts` (`seasonDraw`, `evolutionBonus`) ;
-  - `packages/data/src/balance.ts` et `schema.ts` (`dormantPerBranch`, `favouredPercent`) ;
-  - `packages/bots/src/human.ts` ;
-  - `packages/client/src/game/researchTree.ts`, `ui/TreeDetail.tsx`, `ui/ResearchTree.css` ;
-  - les textes `cell.ts` et `tree.ts` ;
+- **Fichiers** (relevé du 06/12/2026 ; refaire la recherche de `seasonDraw`, `favoured` et
+  `dormant` avant de commencer) :
+  - moteur : `packages/core/src/evolutions.ts` (`seasonDraw`, `evolutionBonus`),
+    `packages/core/src/index.ts`, `packages/core/src/types/result.ts` (le refus `"dormant"`) ;
+  - données : `packages/data/src/balance.ts` et `schema.ts` (`dormantPerBranch`,
+    `favouredPercent`), `ids.ts` (un commentaire), les textes `i18n/fr` et `i18n/en`
+    (`cell.ts`, `tree.ts`) ;
+  - robots : `packages/bots/src/human.ts` ;
+  - interface : `packages/client/src/game/researchTree.ts`, `ui/ResearchTree.tsx` (le point
+    jaune), `ui/ResearchTree.css`, `ui/TreeDetail.tsx`, `ui/EvolutionDetail.tsx`,
+    `ui/EvolutionPanel.tsx`, `ui/AdvancedSheet.tsx` ;
   - les tests.
 - **Terminé quand :** les douze évolutions s'expriment toutes, sans bonus de saison. Le point
-  jaune et ses textes ont disparu. Les sauvegardes existantes se chargent. Le journal
-  d'équilibrage note la mesure avant et après.
+  jaune et ses textes ont disparu. Les sauvegardes existantes se chargent. Le refus
+  `"dormant"` s'échange entre le serveur et le client : une page restée ouverte sur l'ancienne
+  version doit encore comprendre la réponse du serveur, et le nouveau client celle d'un
+  serveur pas encore à jour (`C-16`). Le journal d'équilibrage note la mesure avant et après.
 - **Mesure :** la répartition des évolutions exprimées, avant et après.
 - **Attend :** RJ-02 (la maquette de l'arbre sans point jaune est validée)
 
@@ -162,18 +170,26 @@ fourches des jours 10 et 16 suivent.
 ### RJ-12 — Le générateur de mers
 
 - **Rôle :** `backend-senior`
-- **Fichiers :** `packages/core/src/world.ts`, `ocean.ts`, `map` ; `packages/data`
-- **Terminé quand :** la graine du monde choisit la mer et fabrique sa carte, la même pour
-  tous les joueurs du monde ; tests à graine fixe ; aucun combat ne dépend du tirage
-  (`B-25`).
-- **Mesure :** le jour où l'on atteint chaque zone, mer par mer.
+- **Fichiers :** `packages/core/src/world.ts`, `ocean.ts`, `gather.ts` (les gisements),
+  `events.ts` ; `packages/data`
+- **Terminé quand :**
+  - la graine du monde choisit la mer et fabrique sa carte, la même pour tous les joueurs du
+    monde ;
+  - tests à graine fixe ;
+  - aucun combat ne dépend du tirage (`B-25`) ;
+  - un monde déjà ouvert garde sa carte et sa faune : le générateur ne vaut que pour les
+    mondes ou les saisons créés ensuite. Une mise en ligne en pleine saison ne déplace aucun
+    gisement sous les joueurs (`C-16`, `B-20`).
+- **Mesure :** le jour où l'on atteint chaque zone, mer par mer ; les joueurs qui reviennent
+  la saison suivante, selon la mer qu'ils ont jouée.
 - **Attend :** RJ-10
 
 ### RJ-13 — La faune et les troupes de la saison
 
 - **Rôle :** `backend-senior`, puis `equilibrage`
 - **Terminé quand :** proies, prédateurs et troupes de chaque mer existent dans les données et
-  le moteur ; les ordres sont testés par le serveur ; les robots les utilisent.
+  le moteur ; les ordres sont testés par le serveur ; les robots les utilisent ; un monde déjà
+  ouvert garde sa faune (`C-16`, `B-20`).
 - **Mesure :** les troupes formées, mer par mer ; les victoires de chaque troupe contre chaque
   proie ; l'usage des troupes de la saison.
 - **Attend :** RJ-12
@@ -191,10 +207,15 @@ fourches des jours 10 et 16 suivent.
 
 - **Rôle :** `memoire-ancien-jeu`
 - **Fichiers :** `docs/ancien-jeu/inventaire.md`
-- **Constat :** l'inventaire n'a aucune ligne pour les émergences cachées, les souches de
-  départ, le cycle des voies, les formes de combat du héros ni la carte tirée par graine.
-- **Terminé quand :** chacune a sa ligne et sa place (reprise ici, à placer, ou écartée par une
-  décision écrite).
+- **Constat :**
+  - l'inventaire n'a aucune ligne pour les émergences cachées, les souches de départ ni la
+    carte tirée par graine ;
+  - la ligne 18 (« Arbre d'évolution à embranchements, voies offensives qui se battent en
+    cycle », partiel) est à préciser : elle doit renvoyer aux 27 chemins (ADR 0066) ;
+  - la ligne 28 (« Héros », partiel) est à préciser : elle doit nommer les dix formes de combat
+    du héros, qui n'y sont pas.
+- **Terminé quand :** les trois manques ont chacun leur ligne et leur place (reprise ici, à
+  placer, ou écartée par une décision écrite) ; les lignes 18 et 28 sont précisées.
 - **Attend :** rien
 
 ## Traçabilité
