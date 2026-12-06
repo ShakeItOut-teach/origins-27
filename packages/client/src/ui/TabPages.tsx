@@ -25,6 +25,7 @@ import { QuestSheet } from "./QuestSheet";
 import { PageHead } from "./PageHead";
 import { RankingSheet } from "./RankingSheet";
 import { ResearchView } from "./ResearchView";
+import { useRememberedScroll } from "../game/placeScroll";
 import { RubricBar } from "./RubricBar";
 import { SpeciesSheet } from "./SeasonSheets";
 
@@ -62,6 +63,8 @@ const stay = (): void => undefined;
  */
 export function TabPages(props: Props) {
   const { state, lang, place } = props;
+  // Chaque page rouvre où on l'avait laissée ; la cellule, toujours en haut (ADR 0066).
+  useRememberedScroll(place);
   const rubric = place.rubric;
   if (place.tab === "cell" || rubric === null) return null;
   const plate = translate(lang, "page.plate").replace("{n}", romanRank(TABS.indexOf(place.tab)));

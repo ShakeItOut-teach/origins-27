@@ -47,6 +47,7 @@ export const frTabs = {
   "gesture.tooOldSeen": "Site trop ancien : rechargement proposé",
   "gesture.foeAtSeen": "Position de l’autre camp vue dans un rapport",
   "gesture.foeAtMap": "« Voir sur la carte » depuis un rapport",
+  "gesture.spotBack": "Page rouverte là où on l’avait laissée",
   "stock.empty":
     "Votre stock est vide. Les coffres gagnés aux quêtes, au concours et au classement y arrivent.",
 } as const;

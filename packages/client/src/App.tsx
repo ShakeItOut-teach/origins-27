@@ -395,8 +395,6 @@ export function App({
     for (const gesture of move.gestures) noteGesture(gesture);
     setMemory(move.memory);
     setPlace(move.place);
-    // On repart du haut : la cellule (ou la page) est de nouveau sous les yeux.
-    window.scrollTo(0, 0);
   }
   // « Voir sur la carte » dans un rapport de combat ouvre l'onglet Carte (ADR 0063).
   useMapTabOnFocus(go);

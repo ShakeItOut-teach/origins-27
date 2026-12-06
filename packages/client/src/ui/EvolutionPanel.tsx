@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
@@ -7,6 +6,7 @@ import { formatAway, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EvolutionDetail } from "./EvolutionDetail";
 import { OrganelleIcon } from "./icons";
+import { useTreeChoice } from "../game/treeChoice";
 import { ResearchTree } from "./ResearchTree";
 
 interface Props {
@@ -24,7 +24,7 @@ interface Props {
  */
 export function EvolutionPanel({ state, lang, onOrder, onOpenStore }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  const [touched, setTouched] = useState<string | null>(null);
+  const [touched, setTouched] = useTreeChoice("evolutions");
   const running = state.research;
   const tree = evolutionTree(state, lang);
   const chosen = chosenNode(tree, touched);

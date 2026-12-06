@@ -25,6 +25,7 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   tooOldSeen: "gesture.tooOldSeen",
   foeAtSeen: "gesture.foeAtSeen",
   foeAtMap: "gesture.foeAtMap",
+  spotBack: "gesture.spotBack",
 };
 
 function isOther(gesture: string): gesture is OtherGesture {

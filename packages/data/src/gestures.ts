@@ -9,7 +9,8 @@ import { z } from "zod";
  * un objet nouveau vu dans le stock (spécification R-141, section 14) ; `tooOldSeen` : un site
  * resté ouvert, devenu trop ancien pour le serveur, propose de recharger (tâche R-06) ;
  * `foeAtSeen` : un rapport de combat ouvert qui montre où était l'autre camp ; `foeAtMap` :
- * « Voir sur la carte » touché depuis ce rapport (ADR 0063).
+ * « Voir sur la carte » touché depuis ce rapport (ADR 0063) ; `spotBack` : une page rouverte à
+ * l'endroit où on l'avait laissée (ADR 0066).
  * `tab…` : un onglet ouvert ; `rub…` : une rubrique d’onglet ouverte (le jeu par onglets,
  * ADR 0062).
  */
@@ -20,6 +21,7 @@ export const GESTURES = [
   "tooOldSeen",
   "foeAtSeen",
   "foeAtMap",
+  "spotBack",
   "tabCell",
   "tabMap",
   "tabEvolve",

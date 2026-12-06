@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { chosenNode, drillTree } from "../game/researchTree";
@@ -6,6 +5,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { DrillDetail } from "./DrillDetail";
 import { OrganelleIcon } from "./icons";
+import { useTreeChoice } from "../game/treeChoice";
 import { ResearchTree } from "./ResearchTree";
 
 interface Props {
@@ -20,7 +20,7 @@ interface Props {
  * arbre, la Pouponnière en tronc. Toucher un pouvoir montre son détail dessous.
  */
 export function DrillPanel({ state, lang, onOrder, onOpenStore }: Props) {
-  const [touched, setTouched] = useState<string | null>(null);
+  const [touched, setTouched] = useTreeChoice("drills");
   const tree = drillTree(state, lang);
   const chosen = chosenNode(tree, touched);
   return (

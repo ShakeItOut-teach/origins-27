@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { mutationPool, nextMutationPrice } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
@@ -7,6 +6,7 @@ import { formatAmount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { GeneDetail } from "./GeneDetail";
 import { MissingHint } from "./MissingHint";
+import { useTreeChoice } from "../game/treeChoice";
 import { ResearchTree } from "./ResearchTree";
 import { ResourceIcon } from "./icons";
 
@@ -25,7 +25,7 @@ interface Props {
  */
 export function GenesPanel({ state, lang, families, onOrder }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  const [touched, setTouched] = useState<string | null>(null);
+  const [touched, setTouched] = useTreeChoice("genes");
   const price = nextMutationPrice(state);
   const left = mutationPool(state).length;
   const poor = state.resources.proteins < price;
