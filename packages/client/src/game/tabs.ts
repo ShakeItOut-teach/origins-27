@@ -3,7 +3,7 @@
  * qu'à partir du palier de sa première rubrique, une rubrique qu'à partir du sien : tout suit
  * la table de déblocage, rien n'est affiché en avance.
  */
-import type { Gesture, GuideTarget, TextKey } from "@o27/data";
+import type { Gesture, TextKey } from "@o27/data";
 import { researchParts } from "./research";
 import type { ResearchPart } from "./research";
 import { translate } from "./text";
@@ -192,40 +192,6 @@ export function moveTo(
 /** Les rapports se lisent dans leur rubrique : l'ouvrir les marque comme lus. */
 export function readsReports(place: Place): boolean {
   return place.tab === "rivals" && place.rubric === "reports";
-}
-
-/**
- * Où le guide des nouveautés emmène le joueur (« Me montrer »). `null` : ce n'est pas un
- * onglet (un organite de la cellule, la fiche de la crise).
- */
-const GUIDE_PLACES: Readonly<Record<GuideTarget, Place | null>> = {
-  cell: { tab: "cell", rubric: null },
-  map: { tab: "map", rubric: "chart" },
-  events: { tab: "map", rubric: "events" },
-  calendar: { tab: "map", rubric: "calendar" },
-  rivals: { tab: "rivals", rubric: "rivals" },
-  journal: { tab: "rivals", rubric: "reports" },
-  quests: { tab: "quests", rubric: "quests" },
-  contest: { tab: "quests", rubric: "contest" },
-  ranking: { tab: "ranking", rubric: "power" },
-  gazette: { tab: "ranking", rubric: "gazette" },
-  species: { tab: "ranking", rubric: "species" },
-  apex: { tab: "ranking", rubric: "apex" },
-  museum: { tab: "ranking", rubric: "museum" },
-  alliance: { tab: "alliance", rubric: "help" },
-  "research:cell": { tab: "evolve", rubric: "cell" },
-  "research:troops": { tab: "evolve", rubric: "troops" },
-  "research:genes": { tab: "evolve", rubric: "genes" },
-  "research:companion": { tab: "evolve", rubric: "companion" },
-  crisis: null,
-  nucleus: null,
-  nursery: null,
-  receptor: null,
-  wall: null,
-};
-
-export function guidePlace(target: GuideTarget): Place | null {
-  return GUIDE_PLACES[target];
 }
 
 /**

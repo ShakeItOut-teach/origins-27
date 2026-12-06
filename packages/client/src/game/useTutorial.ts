@@ -10,19 +10,21 @@ import {
   advance,
   bandOf,
   closeKnow,
+  helpGestures,
   openSession,
   placeChanged,
   ringFrom,
   sameRing,
   screenFree,
   skip,
+  startFromHelp,
   startable,
   tapped,
 } from "./tutorialRun";
 import { noteGesture } from "./gestures";
 import type { Band, Move, Ring, Scene, TutorialSession } from "./tutorialRun";
 import type { Place, TabsContext } from "./tabs";
-import type { TutorialMark } from "@o27/data";
+import type { TutorialId, TutorialMark } from "@o27/data";
 
 export interface TutorialInput {
   readonly tier: number;
@@ -41,6 +43,10 @@ export interface TutorialView {
   readonly ring: Ring | null;
   readonly skip: () => void;
   readonly gotIt: () => void;
+  /** « Commencer » ou « Rejouer », depuis le « ? ». */
+  readonly start: (id: TutorialId) => void;
+  /** Le « ? » s'ouvre : compté. */
+  readonly helpOpened: () => void;
 }
 
 /** Le premier élément visible qui répond au sélecteur. */
@@ -157,6 +163,12 @@ export function useTutorial(input: TutorialInput): TutorialView {
     },
     gotIt: () => {
       apply(closeKnow(current.current, latest.current.now));
+    },
+    start: (id) => {
+      apply(startFromHelp(current.current, id, latest.current.now));
+    },
+    helpOpened: () => {
+      for (const gesture of helpGestures(current.current)) noteGesture(gesture);
     },
   };
 }

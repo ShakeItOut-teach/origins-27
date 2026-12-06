@@ -145,12 +145,17 @@ describe("les étapes d'un tuto", () => {
     const context = { isAt: atPlace("cell"), now: 150 };
     for (let tap = 1; tap < harvests; tap++) {
       running = touchMark(running, "cell", context);
-      expect(stepProgress(running, context.isAt)).toEqual({ done: 0, total: 1, taps: tap });
+      expect(stepProgress(running, context.isAt)).toEqual({ done: 1, total: 2, taps: tap });
     }
     expect(running.firstAt).toBe(harvests > 1 ? 150 : null);
     running = touchMark(running, "cell", context);
     expect(currentStep(running, context.isAt)).toBeNull();
-    expect(stepProgress(running, context.isAt)).toEqual({ done: 1, total: 1, taps: null });
+    expect(stepProgress(running, context.isAt)).toEqual({ done: 2, total: 2, taps: null });
+  });
+
+  it("« Récolter » rejoué depuis un autre onglet mène d’abord à la cellule, jamais derrière la page", () => {
+    const running = startTutorial("Harvest", 0, true);
+    expect(currentStep(running, atPlace("quests"))).toEqual({ index: 0, step: { at: "cell" } });
   });
 
   it("une étape « être à un endroit » reste en cours tant qu'on n'y est pas", () => {

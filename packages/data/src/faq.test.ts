@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+import {
+  FAQS,
+  FAQ_IDS,
+  GESTURES,
+  HELP_GESTURES,
+  MAX_RELEASED_TIER,
+  ORGANELLE_IDS,
+  RESOURCE_IDS,
+  TUTORIAL_VALUES,
+  en,
+  fr,
+} from "./index";
+
+const french: Readonly<Record<string, string>> = fr;
+const english: Readonly<Record<string, string>> = en;
+const texts = [french, english];
+const words = (text: string): number => text.split(/\s+/).filter(Boolean).length;
+const both = (lang: Readonly<Record<string, string>>, id: string): string =>
+  `${lang[`faq.${id}.q`] ?? ""} ${lang[`faq.${id}.a`] ?? ""}`;
+
+describe("les questions fréquentes", () => {
+  it("chaque question est dans la liste, une fois, dans son ordre", () => {
+    expect(FAQS.map((faq) => faq.id)).toEqual([...FAQ_IDS]);
+  });
+
+  it("chaque question s'ouvre à un palier livré, et elles viennent dans l'ordre des paliers", () => {
+    const tiers = FAQS.map((faq) => faq.tier);
+    expect(tiers).toEqual([...tiers].sort((a, b) => a - b));
+    for (const tier of tiers) expect(tier).toBeLessThanOrEqual(MAX_RELEASED_TIER);
+    expect(tiers[0]).toBe(0);
+  });
+
+  it("chaque question a sa réponse, courte, en français et en anglais", () => {
+    for (const id of FAQ_IDS) {
+      for (const lang of texts) {
+        const question = lang[`faq.${id}.q`] ?? "";
+        const answer = lang[`faq.${id}.a`] ?? "";
+        expect(words(question), `${id} : question`).toBeGreaterThan(0);
+        expect(words(question), `${id} : question en une ligne`).toBeLessThanOrEqual(10);
+        expect(words(answer), `${id} : réponse`).toBeGreaterThan(0);
+        expect(words(answer), `${id} : réponse courte`).toBeLessThanOrEqual(25);
+      }
+    }
+  });
+
+  it("les trous des réponses existent : organites, ressources, chiffres de l'équilibrage", () => {
+    for (const id of FAQ_IDS) {
+      for (const lang of texts) {
+        for (const [, kind, name] of both(lang, id).matchAll(/\{(?:(o|r):)?(\w+)\}/g)) {
+          if (kind === "o") expect(ORGANELLE_IDS, `${id} : ${String(name)}`).toContain(name);
+          else if (kind === "r") expect(RESOURCE_IDS, `${id} : ${String(name)}`).toContain(name);
+          else expect(TUTORIAL_VALUES[name ?? ""], `${id} : ${String(name)}`).toBeTypeOf("number");
+        }
+      }
+    }
+  });
+
+  it("le français et l'anglais ont les mêmes trous (règle B-24)", () => {
+    const holes = (text: string | undefined): string[] =>
+      [...(text ?? "").matchAll(/\{[^}]*\}/g)].map(([hole]) => hole).sort();
+    for (const id of FAQ_IDS) {
+      for (const part of ["q", "a"]) {
+        const key = `faq.${id}.${part}`;
+        expect(holes(english[key]), key).toEqual(holes(french[key]));
+      }
+    }
+  });
+
+  it("aucun chiffre écrit en dur : il passe par un trou (règle B-24)", () => {
+    for (const id of FAQ_IDS) {
+      for (const lang of texts) {
+        const bare = both(lang, id)
+          .replace(/\{[^}]*\}/g, "")
+          .replace(/1 toutes|1 every/g, "");
+        expect(bare, id).not.toMatch(/\d/);
+        expect(bare, id).not.toMatch(
+          /\b(zéro|zero|un seul|deux|trois|quatre|cinq|dix|double|triple|moitié|two|three|four|five|ten|twice|half)\b/i,
+        );
+      }
+    }
+  });
+
+  it("la page « Aide » a ses textes, en français et en anglais", () => {
+    for (const key of Object.keys(french).filter((entry) => entry.startsWith("help."))) {
+      expect(english[key], key).toBeTruthy();
+    }
+    expect(french["help.title"]).toBeTruthy();
+  });
+
+  it("chaque geste de la page « Aide » est compté, et son nom tient dans la base", () => {
+    for (const gesture of HELP_GESTURES) {
+      expect(GESTURES, gesture).toContain(gesture);
+      expect(gesture).toMatch(/^[a-zA-Z]{1,24}$/);
+    }
+    expect(new Set(GESTURES).size).toBe(GESTURES.length);
+  });
+});

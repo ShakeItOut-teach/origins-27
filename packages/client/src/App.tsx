@@ -58,7 +58,6 @@ import {
 import type { Lang } from "./game/text";
 import { noteGesture } from "./game/gestures";
 import {
-  guidePlace,
   moveTo,
   readsReports,
   rubricsOf,
@@ -97,12 +96,13 @@ import type { feedReport } from "./ui/FeedsPanel";
 import { CrisisSheet } from "./ui/SeasonSheets";
 import { SeasonDay } from "./ui/SeasonDay";
 import { TroopPanel } from "./ui/TroopPanel";
-import { GuideSheet } from "./ui/GuidePanel";
+import { HelpButton } from "./ui/HelpButton";
+import { HelpSheet } from "./ui/HelpSheet";
+import { helpWaiting } from "./game/help";
 import { TutorialLayer } from "./ui/TutorialLayer";
 import { useTutorial } from "./game/useTutorial";
 import { useNewReports } from "./game/reports-seen";
 import { useMapTabOnFocus } from "./game/mapFocus";
-import type { GuideTarget } from "@o27/data";
 
 interface Props {
   readonly store: GameStore;
@@ -219,8 +219,8 @@ export function App({
     losses: number;
   } | null>(null);
   const state = useSyncExternalStore(store.subscribe, store.getState);
-  /** La page « Le guide » derrière le « ? ». */
-  const [guideOpen, setGuideOpen] = useState(false);
+  /** La page « Aide » derrière le « ? » : questions fréquentes et tutos (ADR 0068). */
+  const [helpOpen, setHelpOpen] = useState(false);
   const t = (key: TextKey): string => translate(lang, key);
   const [selected, setSelected] = useState<OrganelleId | null>(null);
   const [touched, setTouched] = useState(state.counters.harvests > 0);
@@ -407,7 +407,7 @@ export function App({
     crisisOpen ||
     advancedOpen ||
     lexiconOpen ||
-    guideOpen ||
+    helpOpen ||
     opening !== null ||
     tamed ||
     landed !== null ||
@@ -421,26 +421,6 @@ export function App({
     free: absence === null && !titlePage && !sheetOpen,
     choosing,
   });
-  /** « Me montrer » : on emmène le joueur là où se trouve la nouveauté. */
-  const guideGo = (target: GuideTarget): void => {
-    setGuideOpen(false);
-    const where = guidePlace(target);
-    if (where !== null) {
-      setSelected(null);
-      go(where.tab, where.rubric ?? undefined);
-      return;
-    }
-    if (target === "crisis") setCrisisOpen(true);
-    if (
-      target === "nucleus" ||
-      target === "nursery" ||
-      target === "receptor" ||
-      target === "wall"
-    ) {
-      go("cell");
-      setSelected(target);
-    }
-  };
   const tabs = tabsOf(tabsContext);
   const raid = state.raid;
   /** Le groupe se bat chez un rival : le joueur peut l'aider. */
@@ -571,25 +551,30 @@ export function App({
         Aa
       </button>
       {show("buildSlots") && (
-        <button
-          type="button"
-          className="lang guide-open"
-          aria-label={t("guide.open")}
-          data-testid="guide-open"
-          onClick={() => {
-            setGuideOpen(true);
+        <HelpButton
+          lang={lang}
+          waiting={helpWaiting(state.tier, tutorial.session)}
+          onOpen={() => {
+            setHelpOpen(true);
+            tutorial.helpOpened();
           }}
-        >
-          ?
-        </button>
+        />
       )}
-      {guideOpen && (
-        <GuideSheet
+      {helpOpen && (
+        <HelpSheet
           t={t}
           tier={state.tier}
-          onShow={guideGo}
+          memory={tutorial.session.memory}
+          onStart={(id) => {
+            setHelpOpen(false);
+            tutorial.start(id);
+          }}
+          onLexicon={() => {
+            setHelpOpen(false);
+            setLexiconOpen(true);
+          }}
           onClose={() => {
-            setGuideOpen(false);
+            setHelpOpen(false);
           }}
         />
       )}
@@ -1657,7 +1642,7 @@ function MutationChoice({ options, families, lang, onChoose }: ChoiceProps) {
   return (
     <div className="veil" role="dialog" aria-modal="true">
       <div className="note note-wide" data-testid="mutation-choice">
-        <h2>{t("unlock.2.text")}</h2>
+        <h2>{t("mutation.heading")}</h2>
         <div className="mutations">
           {options.map((id) => (
             <button

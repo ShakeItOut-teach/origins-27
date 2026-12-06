@@ -3,7 +3,7 @@
  * onglet et chaque rubrique ont été ouverts sur 30 jours (ADR 0062), les tutos (ADR 0068), puis
  * les autres gestes. Que des totaux, sans joueur.
  */
-import { TUTORIAL_IDS, TUTORIAL_TIMING_GESTURES } from "@o27/data";
+import { FAQ_IDS, TUTORIAL_IDS, TUTORIAL_TIMING_GESTURES } from "@o27/data";
 import type { Gesture, TextKey, TutorialId } from "@o27/data";
 import { num, rows, text } from "./read";
 import { gestureName } from "./tabs";
@@ -18,7 +18,12 @@ export interface GestureTotal {
 /** Les gestes comptés qui ne sont ni un onglet ni une rubrique. */
 type OtherGesture = Exclude<
   Gesture,
-  `tab${string}` | `rub${string}` | `tuto${string}` | `know${string}`
+  | `tab${string}`
+  | `rub${string}`
+  | `tuto${string}`
+  | `know${string}`
+  | `help${string}`
+  | `faq${string}`
 >;
 
 /** Leur nom : un geste ajouté à la liste sans nom est refusé par le compilateur. */
@@ -56,6 +61,8 @@ export interface GestureStats {
   readonly tutorials: readonly TutorialTotal[];
   /** Comment les tutos se passent : l'étape passée, le temps au premier geste, « À savoir ». */
   readonly tutorialTiming: readonly GestureTotal[];
+  /** Le « ? » : ouvert, ouvert pendant un tuto, un tuto rejoué, chaque question ouverte. */
+  readonly help: readonly GestureTotal[];
   readonly others: readonly GestureTotal[];
 }
 
@@ -76,6 +83,21 @@ function tutorialTiming(counts: ReadonlyMap<string, number>): GestureTotal[] {
   return TUTORIAL_TIMING_GESTURES.flatMap((gesture) => {
     const count = counts.get(gesture) ?? 0;
     const label: TextKey = `gesture.${gesture}`;
+    return count > 0 ? [{ gesture, count, label }] : [];
+  });
+}
+
+const HELP_NAMES: readonly (readonly [Gesture, TextKey])[] = [
+  ["helpOpen", "gesture.helpOpen"],
+  ["helpInTuto", "gesture.helpInTuto"],
+  ["tutoReplay", "gesture.tutoReplay"],
+  ...FAQ_IDS.map((id) => [`faq${id}`, `faq.${id}.q`] as const),
+];
+
+/** Les gestes de la page « Aide », dans cet ordre ; ceux jamais comptés sont omis. */
+function helpTotals(counts: ReadonlyMap<string, number>): GestureTotal[] {
+  return HELP_NAMES.flatMap(([gesture, label]) => {
+    const count = counts.get(gesture) ?? 0;
     return count > 0 ? [{ gesture, count, label }] : [];
   });
 }
@@ -102,6 +124,7 @@ export function readGestures(value: unknown): GestureStats | null {
     rubrics: all.filter((total) => place(total) && total.gesture.startsWith("rub")),
     tutorials: tutorialTotals(counts),
     tutorialTiming: tutorialTiming(counts),
+    help: helpTotals(counts),
     others: all.filter((total) => !place(total)),
   };
 }

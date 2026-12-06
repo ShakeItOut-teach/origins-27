@@ -34,6 +34,30 @@ export function zoneNameKey(zone: number): TextKey {
   return ZONE_NAME_KEYS[index] ?? ZONE_NAME_KEYS[0];
 }
 
+/** Le nom de chaque chapitre des tutos, un par palier : « Naître » (0) à « La terre ferme ». */
+export const CHAPTER_NAME_KEYS = [
+  "chapter.0.name",
+  "chapter.1.name",
+  "chapter.2.name",
+  "chapter.3.name",
+  "chapter.4.name",
+  "chapter.5.name",
+  "chapter.6.name",
+  "chapter.7.name",
+  "chapter.8.name",
+  "chapter.9.name",
+  "chapter.10.name",
+  "chapter.11.name",
+  "chapter.12.name",
+] as const satisfies readonly TextKey[];
+
+/** La clé du nom d’un chapitre ; hors des bornes, le plus proche. */
+export function chapterNameKey(chapter: number): TextKey {
+  const last = CHAPTER_NAME_KEYS.length - 1;
+  const index = Math.max(0, Math.min(last, Math.trunc(chapter)));
+  return CHAPTER_NAME_KEYS[index] ?? CHAPTER_NAME_KEYS[0];
+}
+
 /** Le nom de chaque ligue, de la plus haute (0) à la plus basse. */
 export const LEAGUE_NAME_KEYS = [
   "league.0.name",

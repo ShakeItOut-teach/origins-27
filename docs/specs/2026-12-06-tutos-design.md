@@ -138,7 +138,7 @@ Une étape vers un bouton de fiche passe d'abord par l'organite qui la porte (`v
 
 | Ch.  | Tuto                           | Objectif                                       | À savoir                                                                                                       | Étapes                                                 |
 | ---- | ------------------------------ | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| I    | Récolter                       | Touchez la cellule : récoltez {harvests} fois. | {r:sugar} : le carburant de votre cellule. Chaque toucher en récolte.                                          | la cellule ×{harvests}                                 |
+| I    | Récolter                       | Touchez la cellule : récoltez {harvests} fois. | {r:sugar} : le carburant de votre cellule. Chaque toucher en récolte.                                          | Cellule → la cellule ×{harvests}                       |
 | II   | Construire un organite         | Construisez votre premier organite.            | Chaque organite a un rôle. Le chiffre vert dit ce que vous gagnez par minute, même absent.                     | Cellule → un emplacement libre → le bouton de la fiche |
 | III  | Choisir une mutation           | Choisissez votre première mutation.            | Elle vaut pour toute la saison et change l’allure de votre créature.                                           | une mutation → Choisir                                 |
 | III  | Une deuxième ressource         | Construisez l’organite {o:ribosome}.           | Il fabrique les {r:bricks}, que demandent les grands organites.                                                | Cellule → Ribosome → le bouton de la fiche             |
@@ -188,8 +188,16 @@ Une question s'ouvre à son palier, comme le reste. Première liste :
 - « Comment aller plus vite ? » (palier 2) ;
 - « Je n'ai plus d'énergie. » (palier 3) ;
 - « Mes cellules filles meurent. Pourquoi ? » (palier 4) ;
-- « Peut-on me voler ? » (palier 5) ;
+- « Peut-on m'attaquer ? » (palier 5) ;
 - « Quand s'ouvre la suite ? » (palier 6).
+
+Elles sont dans `packages/data/src/faq.ts`, leurs textes `faq.<id>.q` et `faq.<id>.a` dans
+`i18n/fr/faq.ts` et `i18n/en/faq.ts`. Une réponse prend ses chiffres par les mêmes trous que
+les tutos (`{seasonDays}`, `{energyMinutes}`…), jamais écrits en dur. La page « Aide » est
+`client/src/ui/HelpSheet.tsx` ; ce qu'elle montre se décide dans `client/src/game/help.ts`.
+« Rejouer » et « Commencer » lancent le tuto tout de suite, à la place de celui en cours
+(`startFromHelp`). Le calendrier de la saison nomme désormais chaque ouverture par le nom de
+son chapitre, puisque les titres de l'annonce de palier ont quitté le jeu.
 
 ## 6. Les mesures (règle C-17)
 
@@ -217,14 +225,19 @@ compare avant et après la mise en ligne.
 
 ## 7. Les tests
 
-Ceux de `data` et de la logique existent depuis TU-02. Ceux de l'écran viendront en TU-03,
-ceux du « ? » en TU-04 (plan).
+Ceux de `data` et de la logique existent depuis TU-02, ceux de l'écran depuis TU-03, ceux du
+« ? » depuis TU-04.
 
 - `data` : chaque élément de la table de déblocage a son tuto ; chaque tuto et chaque chapitre
   a ses textes en français et en anglais, dans les longueurs et avec les mêmes trous ; chaque
   tuto sans élément a son chapitre ; aucun chiffre ni réglage écrit en lettres ; les noms de
-  gestes tiennent dans `^[a-zA-Z]{1,24}$`. Les questions fréquentes et leurs tests viendront
-  en TU-04.
+  gestes tiennent dans `^[a-zA-Z]{1,24}$`. Chaque question fréquente a sa question et sa
+  réponse dans les deux langues, courtes, avec les mêmes trous, sans chiffre écrit ; elles
+  s'ouvrent à un palier livré, dans l'ordre.
+- `client/src/game/help.ts` : les questions du palier ; les chapitres ouverts avec leurs tutos
+  faits ou non ; les chapitres à venir réduits à leur numéro et leur date ; la pastille du « ? ».
+  `tutorialRun.ts` : « Commencer », « Rejouer » et les gestes du « ? ». `ui/HelpSheet.test.ts` :
+  rien n'est dévoilé avant l'heure.
 - `client/src/game/tutorial.ts` : la file (un seul à la fois, le délai, le premier tuto d'un
   chapitre neuf, les chapitres passés comptés faits), les étapes (être à un endroit, toucher,
   ×N, saut d'étape), passer, rejouer, la clé d'appareil absente, abîmée ou que l'appareil refuse d'écrire (F-19),

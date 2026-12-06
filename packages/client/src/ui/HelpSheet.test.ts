@@ -1,0 +1,70 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { chapterDay } from "@o27/data";
+import type { TutorialId } from "@o27/data";
+import { translate } from "../game/text";
+import { HelpButton } from "./HelpButton";
+import { HelpSheet } from "./HelpSheet";
+
+/** La page « Aide » telle qu'elle s'affiche : les questions, et les tutos par chapitre. */
+const t = (key: Parameters<typeof translate>[1]) => translate("fr", key, false);
+const noop = () => undefined;
+
+function page(tier: number, done: readonly TutorialId[]): string {
+  return renderToStaticMarkup(
+    createElement(HelpSheet, {
+      t,
+      tier,
+      memory: { done: new Set<TutorialId>(done), skipped: new Set<TutorialId>() },
+      onStart: noop,
+      onLexicon: noop,
+      onClose: noop,
+    }),
+  );
+}
+
+describe("la page « Aide »", () => {
+  it("les questions du palier, fermées : la réponse ne s'affiche qu'au toucher", () => {
+    const html = page(1, []);
+    expect(html).toContain('data-testid="faq-Offline"');
+    expect(html).toContain('data-testid="faq-Full"');
+    expect(html).not.toContain('data-testid="faq-Faster"');
+    expect(html).not.toContain('data-testid="faq-answer-');
+    expect(html).toContain('aria-expanded="false"');
+  });
+
+  it("un tuto fait se rejoue, un tuto à faire se commence", () => {
+    const html = page(1, ["Harvest"]);
+    expect(html).toContain('data-testid="help-go-Harvest"');
+    expect(html).toContain(`>${t("help.replay")}</button>`);
+    expect(html).toContain('data-testid="help-go-Build"');
+    expect(html).toContain(`>${t("help.start")}</button>`);
+  });
+
+  it("un chapitre à venir ne dit que son numéro et sa date, jamais son nom ni ses tutos", () => {
+    const html = page(1, []);
+    expect(html).not.toContain(t("chapter.2.name"));
+    expect(html).not.toContain('data-testid="help-go-Mutate"');
+    expect(html).toContain(t("help.opensPlaying"));
+    expect(html).toContain(`s’ouvre au jour ${String(chapterDay(6))}`);
+  });
+});
+
+describe("le « ? »", () => {
+  it("porte le nombre de tutos à faire, et le dit à voix haute", () => {
+    const html = renderToStaticMarkup(
+      createElement(HelpButton, { lang: "fr", waiting: { count: 3, tone: "alert" }, onOpen: noop }),
+    );
+    expect(html).toContain('data-testid="help-badge"');
+    expect(html).toContain(">3</span>");
+    expect(html).toContain("aria-label=");
+  });
+
+  it("sans tuto à faire, pas de pastille", () => {
+    const html = renderToStaticMarkup(
+      createElement(HelpButton, { lang: "fr", waiting: { count: 0, tone: "alert" }, onOpen: noop }),
+    );
+    expect(html).not.toContain('data-testid="help-badge"');
+  });
+});

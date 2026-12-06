@@ -29,7 +29,9 @@ import {
   ZONE_SCIENCE_KEYS,
   zoneNameKey,
   zoneScienceKey,
+  CHAPTER_NAME_KEYS,
   CHEST_KIND_KEYS,
+  chapterNameKey,
   LEAGUE_NAME_KEYS,
   leagueNameKey,
   REWARD_CHEST_KINDS,
@@ -298,11 +300,13 @@ describe("textes", () => {
     }
   });
 
-  it("chaque palier livré après le premier a sa mise en scène", () => {
-    const keys = new Set(Object.keys(fr));
-    for (let tier = 1; tier <= MAX_RELEASED_TIER; tier++) {
-      expect(keys.has(`unlock.${String(tier)}.title`)).toBe(true);
-      expect(keys.has(`unlock.${String(tier)}.text`)).toBe(true);
+  it("chaque palier a le nom de son chapitre, et les bornes tiennent", () => {
+    const last = Math.max(...UNLOCKS.map((unlock) => unlock.tier));
+    expect(CHAPTER_NAME_KEYS).toHaveLength(last + 1);
+    for (let tier = 0; tier <= last; tier++) {
+      expect(chapterNameKey(tier)).toBe(`chapter.${String(tier)}.name`);
     }
+    expect(chapterNameKey(-1)).toBe("chapter.0.name");
+    expect(chapterNameKey(99)).toBe(`chapter.${String(last)}.name`);
   });
 });

@@ -1,5 +1,6 @@
 import { seasonCalendar } from "@o27/core";
 import type { CalendarEntry, PlayerState } from "@o27/core";
+import { chapterNameKey, zoneNameKey } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -16,9 +17,7 @@ export function openingName(lang: Lang, entry: CalendarEntry): string {
   if (entry.kind === "end") return translate(lang, "calendar.end");
   return translate(
     lang,
-    (entry.kind === "tier"
-      ? `unlock.${String(entry.index)}.title`
-      : `zone.${String(entry.index)}.name`) as TextKey,
+    entry.kind === "tier" ? chapterNameKey(entry.index) : zoneNameKey(entry.index),
   );
 }
 

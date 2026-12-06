@@ -6,7 +6,7 @@
  */
 import { z } from "zod";
 import { BALANCE } from "./balance";
-import { UI_ELEMENT_IDS } from "./ids";
+import { SEASON_DAYS, UI_ELEMENT_IDS } from "./ids";
 import type { UiElementId } from "./ids";
 import { UNLOCKS } from "./unlocks";
 
@@ -170,7 +170,11 @@ const TutorialSchema = z.object({
 });
 
 export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
-  { id: "Harvest", ui: ["cell", "sugarCounter"], steps: [{ touch: "cell", times: firstHarvests }] },
+  {
+    id: "Harvest",
+    ui: ["cell", "sugarCounter"],
+    steps: [at("cell"), { touch: "cell", times: firstHarvests }],
+  },
   {
     id: "Build",
     ui: ["buildSlots", "productionRate", "constructionTimer"],
@@ -269,6 +273,7 @@ export const TUTORIAL_VALUES: Readonly<Record<string, number>> = {
   nightHours: BALANCE.rivals.night.hours,
   lineageGenes: BALANCE.genes.lineageGenes,
   adaptedGenes: BALANCE.crisis.adaptedGenes,
+  seasonDays: SEASON_DAYS,
 };
 
 /** Les gestes comptés pour chaque tuto (règle C-17) : commencé, fini, passé. */

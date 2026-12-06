@@ -24,3 +24,8 @@ export function isOrderOpen(order: OrderType, tier: number): boolean {
 export function visibleElements(tier: number): UiElementId[] {
   return UNLOCKS.filter((unlock) => unlock.tier <= tier).flatMap((unlock) => unlock.ui);
 }
+
+/** Vrai si ce qui s'ouvre au palier `at` (une question, un chapitre de tutos) est ouvert à ce palier. */
+export function isTierOpen(at: number, tier: number): boolean {
+  return at <= tier;
+}

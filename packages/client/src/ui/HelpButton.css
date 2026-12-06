@@ -1,0 +1,13 @@
+/* Le « ? » de l’en-tête (ADR 0068), à gauche de « Aa », et sa pastille des tutos à faire. */
+.lang.help-open {
+  right: calc(var(--space-2) + 2 * var(--touch));
+  font-family: var(--font-title);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* À droite du « ? », sans le couvrir. */
+.help-open .wait-badge.on-rubric {
+  top: 0;
+  right: calc(-1 * var(--space-2));
+}

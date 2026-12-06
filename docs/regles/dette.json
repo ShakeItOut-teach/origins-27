@@ -41,7 +41,7 @@
     },
     "C-03/fichier": {
       "packages/bots/src/human.ts": 150,
-      "packages/client/src/App.tsx": 1196,
+      "packages/client/src/App.tsx": 1182,
       "packages/client/src/cell/draw.ts": 290,
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 153,
@@ -57,7 +57,7 @@
       "packages/bots/src/human.ts › act": 15,
       "packages/bots/src/human.ts › simulateHuman": 346,
       "packages/bots/src/simulate.ts › simulate": 220,
-      "packages/client/src/App.tsx › App": 1064,
+      "packages/client/src/App.tsx › App": 1050,
       "packages/client/src/App.tsx › OrganelleSheet": 42,
       "packages/client/src/cell/draw.ts › drawScene": 426,
       "packages/client/src/cell/land.ts › drawLand": 69,
@@ -127,7 +127,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 2961
+      "packages/client/src/theme/app.css": 2928
     }
   },
   "controles_a_construire": [

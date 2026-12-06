@@ -37,8 +37,8 @@ export type {
 export { GESTURE_KEEP_DAYS, GESTURE_MAX, GESTURES, GestureCountSchema } from "./gestures";
 export type { Gesture, Gestures } from "./gestures";
 export { UNLOCKS, MAX_RELEASED_TIER, FIRST_ATTACKABLE_TIER } from "./unlocks";
-export { GUIDE_SKIPPED, GUIDE_STEPS, GUIDE_STEP_TIERS, GUIDE_TARGETS } from "./guide";
-export type { GuideStep, GuideTarget } from "./guide";
+export { FAQS, FAQ_IDS, HELP_GESTURES } from "./faq";
+export type { Faq, FaqId } from "./faq";
 export {
   TUTORIALS,
   TUTORIAL_GESTURES,
@@ -54,7 +54,9 @@ export type { Tutorial, TutorialId, TutorialMark, TutorialPlace, TutorialStep } 
 export { fr } from "./i18n/fr";
 export type { TextKey } from "./i18n/fr";
 export {
+  CHAPTER_NAME_KEYS,
   CHEST_KIND_KEYS,
+  chapterNameKey,
   LEAGUE_NAME_KEYS,
   leagueNameKey,
   STAT_NAME_KEYS,

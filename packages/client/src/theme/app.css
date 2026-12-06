@@ -1681,45 +1681,6 @@ p {
   right: calc(var(--space-2) + var(--touch));
 }
 
-.guide-open {
-  right: calc(var(--space-2) + 2 * var(--touch));
-  font-family: var(--font-title);
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.guide-list {
-  display: grid;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.guide-list li {
-  display: grid;
-  gap: var(--space-1);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--rule);
-}
-
-.guide-list h3 {
-  margin: 0;
-  font-family: var(--font-title);
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.guide-list p {
-  margin: 0;
-  line-height: 1.45;
-}
-
-.guide-list .link-button {
-  justify-self: start;
-  padding: 0;
-}
-
 .league {
   display: flex;
   flex-direction: column;

@@ -9,7 +9,7 @@ import { frRivals } from "./fr/rivals";
 import { frRanking } from "./fr/ranking";
 import { frAlliance } from "./fr/alliance";
 import { frGazette } from "./fr/gazette";
-import { frGuide } from "./fr/guide";
+import { frFaq } from "./fr/faq";
 import { frAccount } from "./fr/account";
 import { frDisplay } from "./fr/display";
 import { frClosing } from "./fr/closing";
@@ -25,7 +25,7 @@ export const fr = {
   ...frRanking,
   ...frAlliance,
   ...frGazette,
-  ...frGuide,
+  ...frFaq,
   ...frAccount,
   ...frDisplay,
   ...frClosing,

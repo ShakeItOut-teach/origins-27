@@ -70,6 +70,8 @@ describe("la couche des tutos", () => {
     ring: null,
     skip: () => undefined,
     gotIt: () => undefined,
+    start: () => undefined,
+    helpOpened: () => undefined,
     ...over,
   });
 

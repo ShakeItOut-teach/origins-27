@@ -3,6 +3,7 @@
  * par palier, rien de personnel. Un geste qui n'est pas dans cette liste n'est pas compté.
  */
 import { z } from "zod";
+import { HELP_GESTURES } from "./faq";
 import { TUTORIAL_GESTURES, TUTORIAL_TIMING_GESTURES } from "./tutorials";
 
 /**
@@ -57,6 +58,7 @@ export const GESTURES = [
   "rubChat",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
+  ...HELP_GESTURES,
 ] as const;
 export type Gesture = (typeof GESTURES)[number];
 /**

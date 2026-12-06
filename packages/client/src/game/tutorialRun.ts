@@ -139,6 +139,25 @@ export function closeKnow(session: TutorialSession, now: number): Move {
   };
 }
 
+/**
+ * « Commencer » ou « Rejouer » depuis le « ? » : le tuto choisi commence tout de suite, à la place
+ * de celui en cours. Un tuto déjà fait se rejoue sans rien changer à ce que l’appareil retient.
+ */
+export function startFromHelp(session: TutorialSession, id: TutorialId, now: number): Move {
+  const replay = session.memory.done.has(id);
+  const gesture: Gesture = replay ? "tutoReplay" : `tutoGo${id}`;
+  return {
+    session: { ...session, running: startTutorial(id, now, replay), know: null, since: now },
+    gestures: [gesture],
+    save: false,
+  };
+}
+
+/** Les gestes comptés quand le « ? » s’ouvre : ouvert, et ouvert pendant un tuto. */
+export function helpGestures(session: TutorialSession): Gesture[] {
+  return session.running === null ? ["helpOpen"] : ["helpOpen", "helpInTuto"];
+}
+
 /** Le bandeau : le tuto, son chapitre, les gestes faits et à faire, les touchers d'un geste répété. */
 export interface Band {
   readonly id: TutorialId;

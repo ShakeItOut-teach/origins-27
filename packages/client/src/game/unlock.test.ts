@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isOrderOpen, isVisible, visibleElements } from "./unlock";
+import { isOrderOpen, isTierOpen, isVisible, visibleElements } from "./unlock";
 
 describe("les ordres permis à chaque palier", () => {
   it("un ordre est permis à partir de son palier, pas avant", () => {
@@ -70,5 +70,13 @@ describe("ce que l'écran montre à chaque palier", () => {
     expect(isVisible("autoHarvest", 3)).toBe(false);
     expect(isVisible("autoHarvest", 4)).toBe(true);
     expect(isVisible("militaryResearch", 8)).toBe(true);
+  });
+});
+
+describe("un palier ouvert", () => {
+  it("ce qui s'ouvre à un palier l'est à ce palier et après, pas avant", () => {
+    expect(isTierOpen(2, 1)).toBe(false);
+    expect(isTierOpen(2, 2)).toBe(true);
+    expect(isTierOpen(2, 5)).toBe(true);
   });
 });

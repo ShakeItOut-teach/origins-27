@@ -85,6 +85,7 @@ export const enCell = {
   "action.build": "Build",
   "action.upgrade": "Upgrade",
   "action.choose": "Choose",
+  "mutation.heading": "Choose what it becomes.",
   "action.continue": "Continue",
 
   "action.close": "Close",

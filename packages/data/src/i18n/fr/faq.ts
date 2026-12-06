@@ -1,0 +1,47 @@
+/** Textes français de la page « Aide » : les questions fréquentes, et les tutos par chapitre. */
+export const frFaq = {
+  "help.open": "Aide",
+  "help.title": "Aide",
+  "help.faq": "Questions fréquentes",
+  "help.tutorials": "Les tutos",
+  "help.replay": "Rejouer",
+  "help.start": "Commencer",
+  "help.left": "{n} à faire",
+  "help.opensOn": "s’ouvre au jour {n}",
+  "help.opensPlaying": "s’ouvre en jouant",
+  "help.done": "Fait",
+  "help.notDone": "À faire",
+  "help.lexicon": "Les mots du jeu",
+  "stats.help.title": "Aide : ouverte, tutos rejoués, questions lues",
+  "gesture.helpOpen": "Aide ouverte",
+  "gesture.helpInTuto": "Aide ouverte pendant un tuto",
+  "gesture.tutoReplay": "Tuto rejoué",
+  "faq.Offline.q": "Que fait ma cellule quand je ne joue pas ?",
+  "faq.Offline.a":
+    "Elle produit seule, jusqu’à remplir sa réserve. À votre retour, un résumé dit ce qui s’est passé.",
+  "faq.Words.q": "Un mot m’échappe.",
+  "faq.Words.a":
+    "Sous « Aa », chaque mot du jeu est expliqué, et des mots plus simples sont proposés.",
+  "faq.Season.q": "Combien dure une saison ?",
+  "faq.Season.a":
+    "{seasonDays} jours, pour tous les joueurs à la fois. Les chapitres s’ouvrent au fil des jours.",
+  "faq.Full.q": "Je ne gagne plus rien. Pourquoi ?",
+  "faq.Full.a":
+    "Votre réserve est pleine : ce qui dépasse est perdu. Montez la {o:vacuole} pour garder davantage.",
+  "faq.Off.q": "Un bouton est éteint. Pourquoi ?",
+  "faq.Off.a": "Il manque quelque chose : c’est écrit juste à côté, avec ce qui en produit.",
+  "faq.Faster.q": "Comment aller plus vite ?",
+  "faq.Faster.a":
+    "Montez les organites qui produisent. Le chiffre vert sous chaque compteur dit ce que vous gagnez par minute.",
+  "faq.Energy.q": "Je n’ai plus d’énergie.",
+  "faq.Energy.a": "Elle revient seule : 1 toutes les {energyMinutes} min, jusqu’à {energyMax}.",
+  "faq.Starve.q": "Mes cellules filles meurent. Pourquoi ?",
+  "faq.Starve.a":
+    "Chacune mange sur vos réserves. Quand elles se vident, les cellules en trop meurent de faim.",
+  "faq.Steal.q": "Peut-on m’attaquer ?",
+  "faq.Steal.a":
+    "Oui. Une défense au moins égale à l’attaque la repousse. Et chaque jour, {nightHours} heures sont sans attaque.",
+  "faq.Next.q": "Quand s’ouvre la suite ?",
+  "faq.Next.a":
+    "Chaque chapitre s’ouvre à son jour, ou en jouant. Le calendrier, sur la carte, dit quand.",
+} as const;

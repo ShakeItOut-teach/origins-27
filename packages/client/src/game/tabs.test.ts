@@ -1,10 +1,9 @@
-import { GESTURES, GUIDE_TARGETS, MAX_RELEASED_TIER } from "@o27/data";
+import { GESTURES, MAX_RELEASED_TIER } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   BADGE_MAX,
   TABS,
   badgeNumber,
-  guidePlace,
   addWaiting,
   moveTo,
   placeIn,
@@ -107,23 +106,6 @@ describe("chaque onglet et chaque rubrique ouverts sont comptés (règle C-17)",
         expect(GESTURES).toContain(rubricGesture(rubric));
       }
     }
-  });
-});
-
-describe("« Me montrer » ouvre le bon onglet", () => {
-  it("chaque destination du guide est un onglet existant à son palier, ou une fiche", () => {
-    for (const target of GUIDE_TARGETS) {
-      const place = guidePlace(target);
-      if (place === null) continue;
-      expect(TABS).toContain(place.tab);
-      if (place.rubric !== null) {
-        expect(rubricsOf(place.tab, at(MAX_RELEASED_TIER))).toContain(place.rubric);
-      }
-    }
-  });
-
-  it("le journal mène aux rapports des rivaux", () => {
-    expect(guidePlace("journal")).toEqual({ tab: "rivals", rubric: "reports" });
   });
 });
 

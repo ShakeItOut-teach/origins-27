@@ -1,0 +1,78 @@
+/**
+ * La page « Aide » derrière le « ? » (ADR 0068) : les questions ouvertes à ce palier, et les
+ * tutos chapitre par chapitre. Un chapitre pas encore ouvert ne dit que son numéro et quand il
+ * s'ouvre (règle F-03). Des fonctions pures : `ui/HelpSheet.tsx` ne fait qu'afficher.
+ */
+import { FAQS, TUTORIALS, chapterDay, tutorialChapter } from "@o27/data";
+import type { Faq, Gesture, TutorialId } from "@o27/data";
+import type { Waiting } from "./tabs";
+import type { TutorialMemory } from "./tutorial";
+import type { TutorialSession } from "./tutorialRun";
+import { isTierOpen } from "./unlock";
+
+/** Un tuto dans la liste : fait (« Rejouer ») ou pas encore (« Commencer »). */
+export interface HelpTutorial {
+  readonly id: TutorialId;
+  readonly done: boolean;
+}
+
+/** Un chapitre de la liste. Fermé, il ne montre ni son nom ni ses tutos. */
+export type HelpChapter =
+  | {
+      readonly chapter: number;
+      readonly open: true;
+      readonly tutorials: readonly HelpTutorial[];
+      /** Les tutos pas encore faits. */
+      readonly left: number;
+    }
+  | {
+      readonly chapter: number;
+      readonly open: false;
+      /** Le jour où il s'ouvre, ou `null` s'il s'ouvre en jouant. */
+      readonly day: number | null;
+    };
+
+/** Les questions ouvertes à ce palier, dans l'ordre de la liste. */
+export function helpFaqs(tier: number): readonly Faq[] {
+  return FAQS.filter((faq) => isTierOpen(faq.tier, tier));
+}
+
+/** Les chapitres qui ont des tutos, du premier au dernier. */
+function chapters(): number[] {
+  return [...new Set(TUTORIALS.map(tutorialChapter))].sort((a, b) => a - b);
+}
+
+export function helpChapters(tier: number, memory: TutorialMemory): HelpChapter[] {
+  return chapters().map((chapter): HelpChapter => {
+    if (!isTierOpen(chapter, tier)) return { chapter, open: false, day: chapterDay(chapter) };
+    const tutorials = TUTORIALS.filter((tutorial) => tutorialChapter(tutorial) === chapter).map(
+      (tutorial) => ({ id: tutorial.id, done: memory.done.has(tutorial.id) }),
+    );
+    return {
+      chapter,
+      open: true,
+      tutorials,
+      left: tutorials.filter((tutorial) => !tutorial.done).length,
+    };
+  });
+}
+
+/**
+ * La pastille garance du « ? » : les tutos ouverts pas encore faits, sauf celui qui se joue
+ * déjà. Un tuto passé compte : il reste à faire.
+ */
+export function helpWaiting(tier: number, session: TutorialSession): Waiting {
+  const running = session.running?.id ?? null;
+  const count = TUTORIALS.filter(
+    (tutorial) =>
+      isTierOpen(tutorialChapter(tutorial), tier) &&
+      !session.memory.done.has(tutorial.id) &&
+      tutorial.id !== running,
+  ).length;
+  return { count, tone: "alert" };
+}
+
+/** Le geste compté quand une question s'ouvre (règle C-17). */
+export function faqGesture(faq: Faq): Gesture {
+  return `faq${faq.id}`;
+}

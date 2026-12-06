@@ -10,12 +10,14 @@ import {
   bandOf,
   chapterNumeral,
   closeKnow,
+  helpGestures,
   openSession,
   placeChanged,
   ringFrom,
   sameRing,
   screenFree,
   skip,
+  startFromHelp,
   startable,
   tapped,
   touch,
@@ -256,5 +258,37 @@ describe("les signes du bandeau", () => {
       step: 3,
     });
     expect(bandMarks({ ...band, done: 4 }, { done: "x", left: "o" }).marks).toBe("xxxx");
+  });
+});
+
+describe("lancé depuis le « ? »", () => {
+  it("un tuto pas encore fait commence, se compte, et remplace celui en cours", () => {
+    const busy = {
+      ...openSession(none, 0),
+      running: startTutorial("Build", 0),
+      know: { id: "Harvest" as const, shownAt: 0 },
+    };
+    const move = startFromHelp(busy, "Mutate", 700);
+    expect(move.session.running).toEqual(startTutorial("Mutate", 700));
+    expect(move.session.know).toBeNull();
+    expect(move.gestures).toEqual(["tutoGoMutate"]);
+    expect(move.save).toBe(false);
+  });
+
+  it("un tuto fait se rejoue : compté à part, la mémoire n'en sait rien", () => {
+    const memory: TutorialMemory = { done: new Set(["Harvest"]), skipped: new Set() };
+    const move = startFromHelp(openSession(memory, 0), "Harvest", 50);
+    expect(move.session.running?.replay).toBe(true);
+    expect(move.gestures).toEqual(["tutoReplay"]);
+    expect(move.session.memory).toBe(memory);
+  });
+
+  it("ouvrir le « ? » se compte, et à part quand un tuto se joue", () => {
+    const idle = openSession(none, 0);
+    expect(helpGestures(idle)).toEqual(["helpOpen"]);
+    expect(helpGestures({ ...idle, running: startTutorial("Build", 0) })).toEqual([
+      "helpOpen",
+      "helpInTuto",
+    ]);
   });
 });

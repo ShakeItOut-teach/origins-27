@@ -10,7 +10,7 @@ import { enRivals } from "./en/rivals";
 import { enRanking } from "./en/ranking";
 import { enAlliance } from "./en/alliance";
 import { enGazette } from "./en/gazette";
-import { enGuide } from "./en/guide";
+import { enFaq } from "./en/faq";
 import { enAccount } from "./en/account";
 import { enDisplay } from "./en/display";
 import { enClosing } from "./en/closing";
@@ -26,7 +26,7 @@ export const en = {
   ...enRanking,
   ...enAlliance,
   ...enGazette,
-  ...enGuide,
+  ...enFaq,
   ...enAccount,
   ...enDisplay,
   ...enClosing,

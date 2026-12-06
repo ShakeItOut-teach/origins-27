@@ -85,6 +85,7 @@ export const frCell = {
   "action.build": "Construire",
   "action.upgrade": "Améliorer",
   "action.choose": "Choisir",
+  "mutation.heading": "Choisissez ce qu’elle devient.",
   "action.continue": "Continuer",
 
   "action.close": "Fermer",

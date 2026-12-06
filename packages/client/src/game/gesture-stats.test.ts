@@ -50,6 +50,7 @@ describe("les gestes sur l'écran du gardien", () => {
       rubrics: [],
       tutorials: [],
       tutorialTiming: [],
+      help: [],
       others: [],
     });
   });
@@ -74,6 +75,22 @@ describe("les gestes sur l'écran du gardien", () => {
       ["knowLong", "gesture.knowLong"],
     ]);
     expect(stats?.others).toEqual([]);
+  });
+
+  it("range la page « Aide » à part : ouverte, pendant un tuto, rejouée, chaque question", () => {
+    const stats = readGestures([
+      { geste: "faqEnergy", nombre: 2 },
+      { geste: "helpOpen", nombre: 7 },
+      { geste: "tutoReplay", nombre: 1 },
+      { geste: "faqInconnu", nombre: 9 },
+    ]);
+    expect(stats?.help.map((total) => [total.gesture, total.count, total.label])).toEqual([
+      ["helpOpen", 7, "gesture.helpOpen"],
+      ["tutoReplay", 1, "gesture.tutoReplay"],
+      ["faqEnergy", 2, "faq.Energy.q"],
+    ]);
+    expect(stats?.others).toEqual([]);
+    expect(stats?.tutorialTiming).toEqual([]);
   });
 
   it("donne la part de chaque onglet", () => {
