@@ -13,14 +13,18 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
   "help.opensPlaying": "opens as you play",
   "help.done": "Done",
   "help.notDone": "To do",
-  "help.lexicon": "Words of the game",
+  "help.lexicon": "Words of the game →",
+  "help.sign": "?",
+  "help.signOpen": "−",
+  "help.signClosed": "+",
+  "help.signDone": "✓",
   "stats.help.title": "Help: opened, tutorials replayed, questions read",
   "gesture.helpOpen": "Help opened",
   "gesture.helpInTuto": "Help opened during a tutorial",
   "gesture.tutoReplay": "Tutorial replayed",
   "faq.Offline.q": "What does my cell do while I’m away?",
   "faq.Offline.a":
-    "It keeps producing until its store is full. When you return, a summary tells you what happened.",
+    "Its organelles keep producing until the store is full. When you return, a summary tells you what happened.",
   "faq.Words.q": "I don’t know a word.",
   "faq.Words.a": "Under “Aa”, every word of the game is explained, and simpler words are offered.",
   "faq.Season.q": "How long is a season?",
@@ -37,8 +41,8 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
   "faq.Energy.a": "It comes back on its own: 1 every {energyMinutes} min, up to {energyMax}.",
   "faq.Starve.q": "My daughter cells are dying. Why?",
   "faq.Starve.a": "Each one eats from your stores. When they run dry, the extra cells starve.",
-  "faq.Steal.q": "Can I be attacked?",
-  "faq.Steal.a":
+  "faq.Attacked.q": "Can I be attacked?",
+  "faq.Attacked.a":
     "Yes. A defence at least equal to the attack pushes it back. And each day, {nightHours} hours are safe from attacks.",
   "faq.Next.q": "When does the next part open?",
   "faq.Next.a":

@@ -37,7 +37,7 @@ export type {
 export { GESTURE_KEEP_DAYS, GESTURE_MAX, GESTURES, GestureCountSchema } from "./gestures";
 export type { Gesture, Gestures } from "./gestures";
 export { UNLOCKS, MAX_RELEASED_TIER, FIRST_ATTACKABLE_TIER } from "./unlocks";
-export { FAQS, FAQ_IDS, HELP_GESTURES } from "./faq";
+export { FAQS, FAQ_IDS, HELP_GESTURES, faqTier } from "./faq";
 export type { Faq, FaqId } from "./faq";
 export {
   TUTORIALS,

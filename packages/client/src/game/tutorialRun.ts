@@ -30,8 +30,12 @@ export interface TutorialSession {
   readonly running: Running | null;
   /** La fin du dernier tuto, ou l'ouverture du jeu : le suivant attend un peu après. */
   readonly since: number;
-  /** « À savoir » montré, et depuis quand. */
-  readonly know: { readonly id: TutorialId; readonly shownAt: number } | null;
+  /** « À savoir » montré, depuis quand, et s'il vient d'un tuto rejoué (alors non compté). */
+  readonly know: {
+    readonly id: TutorialId;
+    readonly shownAt: number;
+    readonly replay?: boolean;
+  } | null;
 }
 
 /** Ce que voit le joueur à l'instant. */
@@ -58,6 +62,10 @@ export function openSession(memory: TutorialMemory, now: number): TutorialSessio
   return { memory, running: null, since: now, know: null };
 }
 
+/**
+ * Un tuto fini. Rejoué, il n'est compté que par `tutoReplay`, au départ : ni fini, ni temps,
+ * pour que les mesures des premières fois restent propres.
+ */
 function finish(session: TutorialSession, running: Running, now: number): Move {
   const ok: Gesture = `tutoOk${running.id}`;
   return {
@@ -65,9 +73,13 @@ function finish(session: TutorialSession, running: Running, now: number): Move {
       memory: rememberTutorial(session.memory, running, "done"),
       running: null,
       since: now,
-      know: { id: running.id, shownAt: now },
+      know: running.replay
+        ? { id: running.id, shownAt: now, replay: true }
+        : { id: running.id, shownAt: now },
     },
-    gestures: [ok, firstGestureGesture((running.firstAt ?? now) - running.startedAt)],
+    gestures: running.replay
+      ? []
+      : [ok, firstGestureGesture((running.firstAt ?? now) - running.startedAt)],
     save: !running.replay,
   };
 }
@@ -124,7 +136,7 @@ export function skip(session: TutorialSession, scene: Scene): Move {
       since: scene.now,
       know: null,
     },
-    gestures: [no, skipStepGesture(index)],
+    gestures: running.replay ? [] : [no, skipStepGesture(index)],
     save: !running.replay,
   };
 }
@@ -134,7 +146,7 @@ export function closeKnow(session: TutorialSession, now: number): Move {
   if (session.know === null) return still(session);
   return {
     session: { ...session, know: null, since: now },
-    gestures: [knowGesture(now - session.know.shownAt)],
+    gestures: session.know.replay === true ? [] : [knowGesture(now - session.know.shownAt)],
     save: false,
   };
 }

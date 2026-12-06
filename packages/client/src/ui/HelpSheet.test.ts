@@ -28,8 +28,9 @@ describe("la page « Aide »", () => {
   it("les questions du palier, fermées : la réponse ne s'affiche qu'au toucher", () => {
     const html = page(1, []);
     expect(html).toContain('data-testid="faq-Offline"');
-    expect(html).toContain('data-testid="faq-Full"');
-    expect(html).not.toContain('data-testid="faq-Faster"');
+    expect(html).toContain('data-testid="faq-Off"');
+    expect(html).not.toContain('data-testid="faq-Full"');
+    expect(html).not.toContain("aria-controls");
     expect(html).not.toContain('data-testid="faq-answer-');
     expect(html).toContain('aria-expanded="false"');
   });

@@ -19,7 +19,7 @@ export function HelpButton(props: {
       data-testid="help-open"
       onClick={props.onOpen}
     >
-      ?
+      {translate(props.lang, "help.sign")}
       <WaitBadge waiting={props.waiting} on="rubric" testId="help-badge" />
     </button>
   );

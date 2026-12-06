@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { FAQS, MAX_RELEASED_TIER, TUTORIALS, chapterDay, tutorialChapter } from "@o27/data";
+import {
+  FAQS,
+  MAX_RELEASED_TIER,
+  TUTORIALS,
+  chapterDay,
+  faqTier,
+  tutorialChapter,
+} from "@o27/data";
 import { faqGesture, helpChapters, helpFaqs, helpWaiting } from "./help";
 import { startTutorial } from "./tutorial";
 import type { TutorialMemory } from "./tutorial";
@@ -9,8 +16,10 @@ const none: TutorialMemory = { done: new Set(), skipped: new Set() };
 
 describe("les questions du « ? »", () => {
   it("une question s'ouvre à son palier, pas avant", () => {
-    expect(helpFaqs(0).map((faq) => faq.id)).toEqual(["Offline", "Words", "Season"]);
-    expect(helpFaqs(0).every((faq) => faq.tier === 0)).toBe(true);
+    expect(helpFaqs(0).map((faq) => faq.id)).toEqual(["Words", "Season"]);
+    expect(helpFaqs(0).every((faq) => faqTier(faq) === 0)).toBe(true);
+    expect(helpFaqs(1).map((faq) => faq.id)).not.toContain("Full");
+    expect(helpFaqs(2).map((faq) => faq.id)).toContain("Full");
     expect(helpFaqs(MAX_RELEASED_TIER)).toEqual(FAQS);
   });
 

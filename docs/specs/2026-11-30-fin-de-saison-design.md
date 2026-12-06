@@ -67,8 +67,9 @@ Ce que le jeu promet déjà au joueur, et que cette conception doit tenir :
   sortir des eaux. Elle le peut depuis la zone éclairée, avec un Noyau de niveau {n}. »
 - `museum.text` : « À la fin de la saison, votre espèce entre au Muséum, telle qu’elle est ce
   jour-là. Les planches sont gardées avec votre partie. »
-- `guide.museum.text` : « À la fin de la saison, votre espèce entre au Muséum, telle qu’elle
-  est ce jour-là. Vos planches restent d’une saison à l’autre. »
+- `tuto.Museum.know` (le tuto « Le Muséum », qui remplace la fiche du guide depuis le
+  07/12/2026) : « En fin de saison, votre espèce y entre telle qu’elle est. Vos planches
+  restent. »
 - `ranking.power.text` : « La cellule et ses troupes, ensemble. C’est ce classement qui fixe
   votre ligue. »
 - `docs/CONCEPT.md` : « La victoire, c'est sortir de l'eau. » et « On repart de zéro à la

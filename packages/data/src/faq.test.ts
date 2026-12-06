@@ -8,7 +8,9 @@ import {
   ORGANELLE_IDS,
   RESOURCE_IDS,
   TUTORIAL_VALUES,
+  UNLOCKS,
   en,
+  faqTier,
   fr,
 } from "./index";
 
@@ -24,8 +26,22 @@ describe("les questions fréquentes", () => {
     expect(FAQS.map((faq) => faq.id)).toEqual([...FAQ_IDS]);
   });
 
-  it("chaque question s'ouvre à un palier livré, et elles viennent dans l'ordre des paliers", () => {
-    const tiers = FAQS.map((faq) => faq.tier);
+  it("chaque question s'ouvre avec ce dont elle parle, lu dans la table de déblocage (B-23)", () => {
+    for (const faq of FAQS) {
+      const unlock = UNLOCKS.find((entry) => faq.ui !== null && entry.ui.includes(faq.ui));
+      expect(faqTier(faq), faq.id).toBe(faq.ui === null ? 0 : unlock?.tier);
+    }
+  });
+
+  it("une réponse qui conseille d’améliorer ne s’ouvre pas avant l’amélioration (F-03)", () => {
+    const upgrade = UNLOCKS.find((entry) => entry.orders.includes("upgrade"))?.tier ?? -1;
+    for (const faq of FAQS.filter((entry) => entry.id === "Full" || entry.id === "Faster")) {
+      expect(faqTier(faq), faq.id).toBeGreaterThanOrEqual(upgrade);
+    }
+  });
+
+  it("les questions s'ouvrent à des paliers livrés, dans l'ordre des paliers", () => {
+    const tiers = FAQS.map(faqTier);
     expect(tiers).toEqual([...tiers].sort((a, b) => a - b));
     for (const tier of tiers) expect(tier).toBeLessThanOrEqual(MAX_RELEASED_TIER);
     expect(tiers[0]).toBe(0);

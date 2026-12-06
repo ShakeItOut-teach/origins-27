@@ -178,18 +178,19 @@ Une étape vers un bouton de fiche passe d'abord par l'organite qui la porte (`v
 
 ## 5. Les questions fréquentes
 
-Une question s'ouvre à son palier, comme le reste. Première liste :
+Une question s'ouvre avec l'élément d'interface dont elle parle : son palier est lu dans la
+table de déblocage, jamais recopié. Première liste, et l'élément de chacune :
 
-- « Que fait ma cellule quand je ne joue pas ? » (palier 0) ;
-- « Un mot m'échappe. » (palier 0), avec un lien vers « Les mots du jeu » ;
-- « Combien dure une saison ? » (palier 0) ;
-- « Je ne gagne plus rien. Pourquoi ? » (palier 1) ;
-- « Un bouton est éteint. Pourquoi ? » (palier 1) ;
-- « Comment aller plus vite ? » (palier 2) ;
-- « Je n'ai plus d'énergie. » (palier 3) ;
-- « Mes cellules filles meurent. Pourquoi ? » (palier 4) ;
-- « Peut-on m'attaquer ? » (palier 5) ;
-- « Quand s'ouvre la suite ? » (palier 6).
+- « Un mot m'échappe. » (dès le début), avec un lien vers « Les mots du jeu » ;
+- « Combien dure une saison ? » (dès le début) ;
+- « Que fait ma cellule quand je ne joue pas ? » (`productionRate`) ;
+- « Un bouton est éteint. Pourquoi ? » (`buildSlots`) ;
+- « Je ne gagne plus rien. Pourquoi ? » (`upgradeButton` : la réponse conseille d'améliorer) ;
+- « Comment aller plus vite ? » (`upgradeButton`) ;
+- « Je n'ai plus d'énergie. » (`energy`) ;
+- « Mes cellules filles meurent. Pourquoi ? » (`troops`) ;
+- « Peut-on m'attaquer ? » (`defense`) ;
+- « Quand s'ouvre la suite ? » (`calendar`).
 
 Elles sont dans `packages/data/src/faq.ts`, leurs textes `faq.<id>.q` et `faq.<id>.a` dans
 `i18n/fr/faq.ts` et `i18n/en/faq.ts`. Une réponse prend ses chiffres par les mêmes trous que
@@ -216,6 +217,9 @@ fois les tutos à l'écran (TU-03).
 | `tutoReplay`                                                          | un tuto rejoué depuis le « ? »                                                   |
 | `helpOpen`, `helpInTuto`                                              | le « ? » ouvert ; ouvert pendant un tuto                                         |
 | `faq<Id>`                                                             | une question fréquente ouverte                                                   |
+
+Un tuto rejoué depuis le « ? » n'est compté que par `tutoReplay` : ni commencé, ni fini, ni
+passé, ni ses temps. Les autres chiffres ne parlent ainsi que des premières fois.
 
 Les durées sont des secondes réelles, lues sur l'horloge passée à l'application (règle F-18).
 Le temps de lecture de l'objectif n'est pas compté à part : il est compris dans le temps

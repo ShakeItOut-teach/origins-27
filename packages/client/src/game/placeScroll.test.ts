@@ -209,7 +209,7 @@ describe("la mémoire des hauteurs, dans la page", () => {
     scroll(400);
     tapTab("cell/");
     tap(target("closed")); // le jeu n'a pas changé de page
-    memory.open("evolve/genes"); // le guide y emmène
+    memory.open("evolve/genes"); // un autre chemin y emmène (un lien, un tuto)
     expect(state.y).toBe(0);
   });
 

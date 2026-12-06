@@ -11,14 +11,18 @@ export const frFaq = {
   "help.opensPlaying": "s’ouvre en jouant",
   "help.done": "Fait",
   "help.notDone": "À faire",
-  "help.lexicon": "Les mots du jeu",
+  "help.lexicon": "Les mots du jeu →",
+  "help.sign": "?",
+  "help.signOpen": "−",
+  "help.signClosed": "+",
+  "help.signDone": "✓",
   "stats.help.title": "Aide : ouverte, tutos rejoués, questions lues",
   "gesture.helpOpen": "Aide ouverte",
   "gesture.helpInTuto": "Aide ouverte pendant un tuto",
   "gesture.tutoReplay": "Tuto rejoué",
   "faq.Offline.q": "Que fait ma cellule quand je ne joue pas ?",
   "faq.Offline.a":
-    "Elle produit seule, jusqu’à remplir sa réserve. À votre retour, un résumé dit ce qui s’est passé.",
+    "Ses organites produisent seuls, jusqu’à remplir la réserve. À votre retour, un résumé dit ce qui s’est passé.",
   "faq.Words.q": "Un mot m’échappe.",
   "faq.Words.a":
     "Sous « Aa », chaque mot du jeu est expliqué, et des mots plus simples sont proposés.",
@@ -38,8 +42,8 @@ export const frFaq = {
   "faq.Starve.q": "Mes cellules filles meurent. Pourquoi ?",
   "faq.Starve.a":
     "Chacune mange sur vos réserves. Quand elles se vident, les cellules en trop meurent de faim.",
-  "faq.Steal.q": "Peut-on m’attaquer ?",
-  "faq.Steal.a":
+  "faq.Attacked.q": "Peut-on m’attaquer ?",
+  "faq.Attacked.a":
     "Oui. Une défense au moins égale à l’attaque la repousse. Et chaque jour, {nightHours} heures sont sans attaque.",
   "faq.Next.q": "Quand s’ouvre la suite ?",
   "faq.Next.a":

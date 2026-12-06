@@ -28,7 +28,7 @@ function FaqRow(props: {
         type="button"
         className="help-question"
         aria-expanded={open}
-        aria-controls={answer}
+        aria-controls={open ? answer : undefined}
         data-testid={`faq-${faq.id}`}
         onClick={() => {
           if (!open) noteGesture(faqGesture(faq));
@@ -37,7 +37,7 @@ function FaqRow(props: {
       >
         <span>{t(`faq.${faq.id}.q` satisfies `faq.${FaqId}.q`)}</span>
         <span className="help-chevron" aria-hidden="true">
-          {open ? "−" : "+"}
+          {t(open ? "help.signOpen" : "help.signClosed")}
         </span>
       </button>
       {open && (
@@ -45,7 +45,7 @@ function FaqRow(props: {
           <p>{tutorialText(t(`faq.${faq.id}.a`), t)}</p>
           {faq.link === "lexicon" && (
             <button type="button" className="link-button" onClick={props.onLexicon}>
-              {t("help.lexicon")} →
+              {t("help.lexicon")}
             </button>
           )}
         </div>
@@ -93,7 +93,7 @@ function ChapterRow(props: {
               role="img"
               aria-label={t(tutorial.done ? "help.done" : "help.notDone")}
             >
-              {tutorial.done ? "✓" : ""}
+              {tutorial.done ? t("help.signDone") : ""}
             </span>
             <span className="help-tuto-name">{t(`tuto.${tutorial.id}.title`)}</span>
             <button

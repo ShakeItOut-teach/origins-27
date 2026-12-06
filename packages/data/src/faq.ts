@@ -1,50 +1,62 @@
 /**
  * Les questions fréquentes de la page « Aide » (ADR 0068, conception des tutos, section 5). Une
- * question s'ouvre à son palier, comme le reste du jeu. Leurs textes sont `faq.<id>.q` et
- * `faq.<id>.a` ; un chiffre y entre par un trou de `TUTORIAL_VALUES`.
+ * question s'ouvre avec l'élément d'interface dont elle parle : son palier est lu dans la table
+ * de déblocage, jamais recopié (règles B-23 et F-03). Une question sans élément est là dès le
+ * début. Leurs textes sont `faq.<id>.q` et `faq.<id>.a` ; un chiffre y entre par un trou de
+ * `TUTORIAL_VALUES`.
  */
 import { z } from "zod";
+import { UI_ELEMENT_IDS } from "./ids";
+import type { UiElementId } from "./ids";
+import { UNLOCKS } from "./unlocks";
 
 export const FAQ_IDS = [
-  "Offline",
   "Words",
   "Season",
-  "Full",
+  "Offline",
   "Off",
+  "Full",
   "Faster",
   "Energy",
   "Starve",
-  "Steal",
+  "Attacked",
   "Next",
 ] as const;
 export type FaqId = (typeof FAQ_IDS)[number];
 
 export interface Faq {
   readonly id: FaqId;
-  /** Le palier où la question s'ouvre. */
-  readonly tier: number;
+  /** L'élément d'interface dont parle la question ; `null` : elle vaut dès le début. */
+  readonly ui: UiElementId | null;
   /** Un lien vers une page du jeu, sous la réponse. */
   readonly link?: "lexicon" | undefined;
 }
 
 const FaqSchema = z.strictObject({
   id: z.enum(FAQ_IDS),
-  tier: z.number().int().min(0),
+  ui: z.enum(UI_ELEMENT_IDS).nullable(),
   link: z.literal("lexicon").optional(),
 });
 
 export const FAQS: readonly Faq[] = z.array(FaqSchema).parse([
-  { id: "Offline", tier: 0 },
-  { id: "Words", tier: 0, link: "lexicon" },
-  { id: "Season", tier: 0 },
-  { id: "Full", tier: 1 },
-  { id: "Off", tier: 1 },
-  { id: "Faster", tier: 2 },
-  { id: "Energy", tier: 3 },
-  { id: "Starve", tier: 4 },
-  { id: "Steal", tier: 5 },
-  { id: "Next", tier: 6 },
+  { id: "Words", ui: null, link: "lexicon" },
+  { id: "Season", ui: null },
+  { id: "Offline", ui: "productionRate" },
+  { id: "Off", ui: "buildSlots" },
+  { id: "Full", ui: "upgradeButton" },
+  { id: "Faster", ui: "upgradeButton" },
+  { id: "Energy", ui: "energy" },
+  { id: "Starve", ui: "troops" },
+  { id: "Attacked", ui: "defense" },
+  { id: "Next", ui: "calendar" },
 ]);
+
+/** Le palier où une question s'ouvre : celui de l'élément dont elle parle, ou le premier. */
+export function faqTier(faq: Faq): number {
+  if (faq.ui === null) return 0;
+  const element = faq.ui;
+  return UNLOCKS.find((unlock) => unlock.ui.includes(element))?.tier ?? Number.POSITIVE_INFINITY;
+}
 
 /**
  * Les gestes de la page « Aide » (règle C-17) : ouverte, ouverte pendant un tuto, un tuto

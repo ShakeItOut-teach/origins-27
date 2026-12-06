@@ -3,7 +3,7 @@
  * tutos chapitre par chapitre. Un chapitre pas encore ouvert ne dit que son numéro et quand il
  * s'ouvre (règle F-03). Des fonctions pures : `ui/HelpSheet.tsx` ne fait qu'afficher.
  */
-import { FAQS, TUTORIALS, chapterDay, tutorialChapter } from "@o27/data";
+import { FAQS, TUTORIALS, chapterDay, faqTier, tutorialChapter } from "@o27/data";
 import type { Faq, Gesture, TutorialId } from "@o27/data";
 import type { Waiting } from "./tabs";
 import type { TutorialMemory } from "./tutorial";
@@ -34,7 +34,7 @@ export type HelpChapter =
 
 /** Les questions ouvertes à ce palier, dans l'ordre de la liste. */
 export function helpFaqs(tier: number): readonly Faq[] {
-  return FAQS.filter((faq) => isTierOpen(faq.tier, tier));
+  return FAQS.filter((faq) => isTierOpen(faqTier(faq), tier));
 }
 
 /** Les chapitres qui ont des tutos, du premier au dernier. */

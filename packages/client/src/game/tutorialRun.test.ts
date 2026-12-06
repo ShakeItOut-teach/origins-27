@@ -69,11 +69,14 @@ describe("un tuto se déroule", () => {
     expect(touch(idle, "cell", scene()).session).toBe(idle);
   });
 
-  it("un tuto rejoué ne change pas la mémoire", () => {
+  it("un tuto rejoué ne change pas la mémoire, et ne se compte ni fini ni passé", () => {
     const session = { ...openSession(none, 0), running: startTutorial("Calendar", 0, true) };
     const move = advance(session, scene({ isAt: () => true }));
     expect(move.session.memory).toBe(none);
     expect(move.save).toBe(false);
+    expect(move.gestures).toEqual([]);
+    expect(closeKnow(move.session, 5000).gestures).toEqual([]);
+    expect(skip(session, scene()).gestures).toEqual([]);
   });
 
   it("changer d'endroit est un premier geste, une seule fois", () => {
