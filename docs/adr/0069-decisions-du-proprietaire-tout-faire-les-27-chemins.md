@@ -90,9 +90,10 @@ recommandions portait la marque « (Recommended) », ajoutée par nous. Il a cho
 8. **Les noms des neuf troupes et des 27 espèces sont ceux de la spécification.**
 9. **Le tirage « dormante / favorisée » et son point jaune disparaissent** (tâche RJ-03). La
    lecture de l'ADR 0066 (décision 3) est confirmée.
-10. La spécification des 27 chemins passe de « proposition » à « validée ». La section 3 de
-    `docs/specs/2026-11-24-calendrier-organites-evolutions-design.md` sera remplacée par elle
-    lorsque RJ-03 et RJ-04 seront en ligne.
+10. La spécification des 27 chemins passe de « proposition » à « validée ». Pour la section 3
+    de `docs/specs/2026-11-24-calendrier-organites-evolutions-design.md` (notre règle, pas de
+    lui) : le tirage ne décrit plus le jeu dès que RJ-03 est en ligne ; la section est remplacée
+    par la spécification des 27 chemins quand RJ-09 ouvre les fourches.
 
 ## Lectures de notre part (proposition, pas de lui)
 

@@ -53,7 +53,8 @@ Cette spécification garde tout cela, et **corrige trois points**, chacun dit à
    s'appelle déjà Flagelle (`flagellum`, `packages/data/src/ids.ts:32` ; trajets −20 %,
    `packages/data/src/balance.ts:118`) : deux « Flagelle » dans le même jeu tromperaient ;
 3. le contre existe **à chaque fourche**, pas seulement au corps (partie 6) : c'est la même
-   règle trois fois, apprise une fourche après l'autre. À trancher par le propriétaire.
+   règle trois fois, apprise une fourche après l'autre. Tranché : le propriétaire a choisi
+   « Aux trois » (ADR 0069, décision 4).
 
 Ce que l'ancien jeu apportait, et que l'on garde (relevé de `memoire-ancien-jeu`, branche
 `archive/brouillon-v1`) : les fourches exclusives (`js/03-regles.js:67-68`, `79-80`), la
@@ -97,7 +98,7 @@ que celui de sa mécanique. Trois façons de faire :
 | Fourches sur les paliers 7, 10 et 11               | 4, 13, 17    | palier 10 léger (seuls les rangs supérieurs)                              | jour 13 à trois jours de ce qu'il a vu ; deux fourches en quatre jours                      |
 | Nouveaux paliers aux jours 10 et 16                | 4, 10, 16    | les jours vus                                                             | renumérote les paliers 10 à 12 : sauvegardes, tests, `MAX_RELEASED_TIER` (`unlocks.ts:127`) |
 
-**Proposé : jours 4, 9 et 17.** Raisons :
+**Jours 4, 9 et 17**, choisis par le propriétaire (ADR 0069, décision 5). Raisons :
 
 - **Jour 9.** C'est le creux connu de la saison : « Il reste le creux du jour 9 (dix connexions
   sans pouvoir rien payer) » (`docs/specs/2026-11-25-palier-12-design.md`, mesure). Une
@@ -174,7 +175,8 @@ la deuxième, 2 des 3 après la troisième. L'écran de la fourche le dit avant 
 
 **Pas de malus.** L'ancien jeu ajoutait un petit malus à chaque branche (−10 % ailleurs,
 `js/03-regles.js:67-68`). Nous ne le reprenons pas : la fermeture coûte déjà deux branches, et
-un malus de plus serait un chiffre de plus à expliquer. À trancher si le propriétaire y tient.
+un malus de plus serait un chiffre de plus à expliquer. Tranché : aucun malus (ADR 0069,
+décision 7).
 
 **Pas de suite de voie.** L'ancien jeu fermait aussi la suite de la branche (son niveau
 d'après, `js/03-regles.js:69-70`, `81-82`). Ici, la suite d'une voie, c'est la fourche
@@ -393,7 +395,8 @@ Les combos sont à vérifier sur les 27 espèces par la mesure de RJ-04 (partie 
   anoxique : contre la glaciation et la météorite, elle ne fait rien.
 - **Les évolutions de la recherche.** Sans le tirage (RJ-03), les douze s'expriment toutes, sans
   bonus de saison. Aucune branche ne renforce une évolution : ce serait refaire la « favorisée »
-  autrement. Lecture à confirmer : les fourches remplacent ce tirage (ADR 0066, décision 3).
+  autrement. Les fourches remplacent ce tirage : confirmé par le propriétaire (ADR 0069,
+  décision 9).
 - **Les neuf lignées de l'APEX.** Inchangées : la lignée qui sort des eaux suit toujours la
   famille de gènes la plus travaillée, puis la seconde (`packages/core/src/apex.ts:19-60` ;
   `APEX_LINEAGES`, `ids.ts:182-192`), et leurs gravures sont faites (ADR 0065). Le chemin et la
@@ -437,8 +440,8 @@ nom).
 ## 12. Pour janvier : deux solutions, à égalité
 
 > **Non retenu (ADR 0069).** Le propriétaire a écrit « si ça va après janvier tant pis, ne te
-> préoccupe plus du temps de travail, juste faisons le ». Les trois fourches sont faites et
-> sortent ensemble (plan, RJ-09). La partie reste ici comme la question a été posée.
+> préoccupe plus du temps de travail, juste faisons le ». Les trois fourches sont faites ; elles
+> sortent ensemble (notre lecture, ADR 0069 ; plan, RJ-09). La partie reste ici comme la question a été posée.
 
 La page que nous lui avons montrée annonçait pour janvier la première fourche et le contre
 entre branches (nos mots, rappelés dans l'ADR 0066, « Ce qui reste à trancher »). Or le contre montré porte sur le corps, au jour 16 sur la page (17 dans cette proposition). Deux façons de tenir la
