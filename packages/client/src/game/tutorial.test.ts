@@ -1,0 +1,209 @@
+import { describe, expect, it } from "vitest";
+import { TUTORIALS, TUTORIAL_VALUES, fr } from "@o27/data";
+import type { TextKey, TutorialPlace } from "@o27/data";
+import {
+  TUTORIALS_KEY,
+  TUTORIAL_GAP_MS,
+  currentStep,
+  firstGestureGesture,
+  knowGesture,
+  nextTutorial,
+  notePlaceReached,
+  pendingTutorials,
+  readTutorialMemory,
+  rememberTutorial,
+  ringTarget,
+  saveTutorialMemory,
+  skipStepGesture,
+  startTutorial,
+  stepProgress,
+  touchMark,
+  tutorialOf,
+  tutorialText,
+} from "./tutorial";
+import type { TutorialMemory } from "./tutorial";
+
+function shelf(initial: string | null = null) {
+  let value = initial;
+  return {
+    getItem: (key: string) => (key === TUTORIALS_KEY ? value : null),
+    setItem: (key: string, next: string) => {
+      if (key === TUTORIALS_KEY) value = next;
+    },
+    read: () => value,
+  };
+}
+
+const none: TutorialMemory = { done: new Set(), skipped: new Set() };
+const atPlace =
+  (here: TutorialPlace) =>
+  (place: TutorialPlace): boolean =>
+    place === here;
+const harvests = TUTORIAL_VALUES.harvests ?? 1;
+const t = (key: TextKey): string => fr[key];
+
+describe("ce que l'appareil retient des tutos", () => {
+  it("relit ce qu'il a gardé, et ignore les noms inconnus", () => {
+    const stored = shelf(JSON.stringify({ done: ["Harvest", "Inconnu", 3], skipped: ["Build"] }));
+    const memory = readTutorialMemory(stored, 0);
+    expect([...memory.done]).toEqual(["Harvest"]);
+    expect([...memory.skipped]).toEqual(["Build"]);
+  });
+
+  it("la première fois, les chapitres déjà passés comptent comme faits", () => {
+    const memory = readTutorialMemory(shelf(), 2);
+    expect(memory.done.has("Harvest")).toBe(true);
+    expect(memory.done.has("Build")).toBe(true);
+    expect(memory.done.has("Mutate")).toBe(false);
+    expect(readTutorialMemory(shelf("{abîmé"), 0).done.size).toBe(0);
+  });
+
+  it("garde et relit la même chose ; dit non quand l'appareil refuse d'écrire", () => {
+    const stored = shelf();
+    const memory: TutorialMemory = { done: new Set(["Build", "Harvest"]), skipped: new Set() };
+    expect(saveTutorialMemory(stored, memory)).toBe(true);
+    expect(stored.read()).toBe(JSON.stringify({ done: ["Build", "Harvest"], skipped: [] }));
+    expect([...readTutorialMemory(stored, 5).done].sort()).toEqual(["Build", "Harvest"]);
+    const full = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error("plein");
+      },
+    };
+    expect(saveTutorialMemory(full, memory)).toBe(false);
+  });
+
+  it("un tuto fini ou passé est retenu ; un tuto rejoué ne change rien", () => {
+    const done = rememberTutorial(none, startTutorial("Harvest", 0), "done");
+    expect(done.done.has("Harvest")).toBe(true);
+    const skipped = rememberTutorial(done, startTutorial("Build", 0), "skipped");
+    expect(skipped.skipped.has("Build")).toBe(true);
+    const finished = rememberTutorial(skipped, startTutorial("Build", 0), "done");
+    expect(finished.done.has("Build")).toBe(true);
+    expect(finished.skipped.has("Build")).toBe(false);
+    expect(rememberTutorial(finished, startTutorial("Build", 0), "skipped").skipped.size).toBe(0);
+    expect(rememberTutorial(none, startTutorial("Mutate", 0, true), "done")).toBe(none);
+  });
+});
+
+describe("quel tuto commence", () => {
+  it("le premier tuto d'un chapitre neuf commence tout de suite", () => {
+    expect(nextTutorial({ tier: 0, memory: none, since: 0, now: 0 })?.id).toBe("Harvest");
+    const memory: TutorialMemory = { done: new Set(["Harvest"]), skipped: new Set() };
+    expect(nextTutorial({ tier: 1, memory, since: 0, now: 1 })?.id).toBe("Build");
+  });
+
+  it("les autres attendent une minute de jeu après le tuto d'avant", () => {
+    const memory: TutorialMemory = {
+      done: new Set(["Harvest", "Build", "Mutate"]),
+      skipped: new Set(),
+    };
+    expect(nextTutorial({ tier: 2, memory, since: 1000, now: 1000 })).toBeNull();
+    expect(nextTutorial({ tier: 2, memory, since: 1000, now: 1000 + TUTORIAL_GAP_MS })?.id).toBe(
+      "Nucleus",
+    );
+  });
+
+  it("un tuto passé ne revient pas ; rien d'un chapitre pas encore ouvert", () => {
+    const memory: TutorialMemory = { done: new Set(["Harvest"]), skipped: new Set(["Build"]) };
+    expect(pendingTutorials(1, memory)).toEqual([]);
+    expect(nextTutorial({ tier: 1, memory, since: 0, now: TUTORIAL_GAP_MS })).toBeNull();
+    expect(pendingTutorials(0, none).map((tutorial) => tutorial.id)).toEqual(["Harvest"]);
+  });
+
+  it("un tuto qui ne peut pas commencer laisse passer le suivant", () => {
+    const memory: TutorialMemory = {
+      done: new Set(["Harvest", "Build", "Mutate"]),
+      skipped: new Set(),
+    };
+    const later = { tier: 2, memory, since: 0, now: TUTORIAL_GAP_MS };
+    const notNucleus = (tutorial: { readonly id: string }) => tutorial.id !== "Nucleus";
+    expect(nextTutorial({ ...later, canStart: notNucleus })?.id).toBe("Bricks");
+    expect(nextTutorial({ ...later, canStart: () => false })).toBeNull();
+  });
+
+  it("connaît chaque tuto de la table", () => {
+    for (const tutorial of TUTORIALS) expect(tutorialOf(tutorial.id)).toBe(tutorial);
+  });
+});
+
+describe("les étapes d'un tuto", () => {
+  it("compte les touchers d'un geste répété, puis le tuto est fait", () => {
+    let running = startTutorial("Harvest", 100);
+    const context = { isAt: atPlace("cell"), now: 150 };
+    for (let tap = 1; tap < harvests; tap++) {
+      running = touchMark(running, "cell", context);
+      expect(stepProgress(running, context.isAt)).toEqual({ done: 0, total: 1, taps: tap });
+    }
+    expect(running.firstAt).toBe(harvests > 1 ? 150 : null);
+    running = touchMark(running, "cell", context);
+    expect(currentStep(running, context.isAt)).toBeNull();
+    expect(stepProgress(running, context.isAt)).toEqual({ done: 1, total: 1, taps: null });
+  });
+
+  it("une étape « être à un endroit » reste en cours tant qu'on n'y est pas", () => {
+    const running = startTutorial("Build", 0);
+    expect(currentStep(running, atPlace("map"))).toEqual({ index: 0, step: { at: "cell" } });
+    expect(currentStep(running, atPlace("cell"))).toEqual({
+      index: 1,
+      step: { touch: "slotFree" },
+    });
+  });
+
+  it("un toucher hors de l'étape en cours ne fait rien", () => {
+    const running = startTutorial("Build", 0);
+    expect(touchMark(running, "sheetAction", { isAt: atPlace("cell"), now: 5 })).toBe(running);
+    expect(touchMark(running, "slotFree", { isAt: atPlace("map"), now: 5 })).toBe(running);
+    const next = touchMark(running, "slotFree", { isAt: atPlace("cell"), now: 5 });
+    expect(next.touched).toBe(1);
+    expect(stepProgress(next, atPlace("cell"))).toEqual({ done: 2, total: 3, taps: null });
+  });
+
+  it("arriver à l'endroit compte comme premier geste, une seule fois", () => {
+    const running = notePlaceReached(startTutorial("Build", 0), 40);
+    expect(running.firstAt).toBe(40);
+    expect(notePlaceReached(running, 90)).toBe(running);
+  });
+
+  it("l'anneau vise le repère, sinon le chemin qui y mène, sinon rien", () => {
+    const step = { touch: "sheetAction", via: ["slotFree"] } as const;
+    expect(ringTarget({ at: "map" }, () => true)).toEqual({ kind: "place", place: "map" });
+    expect(ringTarget(step, () => true)).toEqual({ kind: "mark", mark: "sheetAction" });
+    expect(ringTarget(step, (mark) => mark === "slotFree")).toEqual({
+      kind: "mark",
+      mark: "slotFree",
+    });
+    expect(ringTarget(step, () => false)).toBeNull();
+  });
+});
+
+describe("les mesures et les textes", () => {
+  it("range le temps jusqu'au premier geste et le temps sur « À savoir »", () => {
+    expect([0, 5_000, 15_000, 60_000].map(firstGestureGesture)).toEqual([
+      "tutoFirstFast",
+      "tutoFirstSoon",
+      "tutoFirstSlow",
+      "tutoFirstLate",
+    ]);
+    expect([2_999, 3_000, 10_000, 10_001].map(knowGesture)).toEqual([
+      "knowQuick",
+      "knowCalm",
+      "knowCalm",
+      "knowLong",
+    ]);
+    expect([0, 1, 2, 3, 7].map(skipStepGesture)).toEqual([
+      "tutoNoStepOne",
+      "tutoNoStepTwo",
+      "tutoNoStepThree",
+      "tutoNoStepMore",
+      "tutoNoStepMore",
+    ]);
+  });
+
+  it("remplit les trous : organite, ressource, chiffre ; laisse un trou inconnu", () => {
+    expect(tutorialText("{o:nucleus} {r:sugar} {harvests}", t)).toBe(
+      `${fr["organelle.nucleus.name"]} ${fr["resource.sugar"]} ${String(harvests)}`,
+    );
+    expect(tutorialText("{o:rien} {r:rien} {rien}", t)).toBe("{o:rien} {r:rien} {rien}");
+  });
+});

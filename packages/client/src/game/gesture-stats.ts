@@ -1,9 +1,10 @@
 /**
  * Les gestes faits à l'écran (règle C-17), sur l'écran du gardien : combien de fois chaque
- * onglet et chaque rubrique ont été ouverts sur 30 jours (ADR 0062), puis les autres gestes.
- * Que des totaux, sans joueur.
+ * onglet et chaque rubrique ont été ouverts sur 30 jours (ADR 0062), les tutos (ADR 0068), puis
+ * les autres gestes. Que des totaux, sans joueur.
  */
-import type { Gesture, TextKey } from "@o27/data";
+import { TUTORIAL_IDS, TUTORIAL_TIMING_GESTURES } from "@o27/data";
+import type { Gesture, TextKey, TutorialId } from "@o27/data";
 import { num, rows, text } from "./read";
 import { gestureName } from "./tabs";
 
@@ -15,7 +16,10 @@ export interface GestureTotal {
 }
 
 /** Les gestes comptés qui ne sont ni un onglet ni une rubrique. */
-type OtherGesture = Exclude<Gesture, `tab${string}` | `rub${string}`>;
+type OtherGesture = Exclude<
+  Gesture,
+  `tab${string}` | `rub${string}` | `tuto${string}` | `know${string}`
+>;
 
 /** Leur nom : un geste ajouté à la liste sans nom est refusé par le compilateur. */
 const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
@@ -37,10 +41,43 @@ export function gestureLabel(gesture: string): TextKey | null {
   return gestureName(gesture) ?? (isOther(gesture) ? OTHER_NAMES[gesture] : null);
 }
 
+/** Un tuto sur 30 jours : combien de fois commencé, fini, passé. */
+export interface TutorialTotal {
+  readonly id: TutorialId;
+  readonly label: TextKey;
+  readonly started: number;
+  readonly done: number;
+  readonly skipped: number;
+}
+
 export interface GestureStats {
   readonly tabs: readonly GestureTotal[];
   readonly rubrics: readonly GestureTotal[];
+  readonly tutorials: readonly TutorialTotal[];
+  /** Comment les tutos se passent : l'étape passée, le temps au premier geste, « À savoir ». */
+  readonly tutorialTiming: readonly GestureTotal[];
   readonly others: readonly GestureTotal[];
+}
+
+/** Les tutos comptés, dans l'ordre de la table ; un tuto jamais commencé n'est pas montré. */
+export function tutorialTotals(counts: ReadonlyMap<string, number>): TutorialTotal[] {
+  return TUTORIAL_IDS.flatMap((id) => {
+    const started = counts.get(`tutoGo${id}`) ?? 0;
+    const done = counts.get(`tutoOk${id}`) ?? 0;
+    const skipped = counts.get(`tutoNo${id}`) ?? 0;
+    if (started + done + skipped === 0) return [];
+    const label: TextKey = `tuto.${id}.title`;
+    return [{ id, label, started, done, skipped }];
+  });
+}
+
+/** Les gestes de déroulé des tutos, dans l'ordre de la table ; ceux jamais comptés sont omis. */
+function tutorialTiming(counts: ReadonlyMap<string, number>): GestureTotal[] {
+  return TUTORIAL_TIMING_GESTURES.flatMap((gesture) => {
+    const count = counts.get(gesture) ?? 0;
+    const label: TextKey = `gesture.${gesture}`;
+    return count > 0 ? [{ gesture, count, label }] : [];
+  });
 }
 
 /** Relit les gestes envoyés par le serveur (jour, palier, geste, nombre) ; `null` s'ils manquent. */
@@ -63,6 +100,8 @@ export function readGestures(value: unknown): GestureStats | null {
   return {
     tabs: all.filter((total) => place(total) && total.gesture.startsWith("tab")),
     rubrics: all.filter((total) => place(total) && total.gesture.startsWith("rub")),
+    tutorials: tutorialTotals(counts),
+    tutorialTiming: tutorialTiming(counts),
     others: all.filter((total) => !place(total)),
   };
 }
