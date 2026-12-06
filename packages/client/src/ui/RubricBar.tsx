@@ -48,6 +48,7 @@ export function RubricBar({ lang, rubrics, current, waiting, names, onPick, dock
             aria-label={waitingLabel(lang, name, wait)}
             className={`rubric${rubric === current ? " is-on" : ""}`}
             data-testid={`rubric-${rubric}`}
+            data-page-tab=""
             onClick={() => {
               onPick(rubric);
             }}

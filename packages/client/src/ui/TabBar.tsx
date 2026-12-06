@@ -42,6 +42,7 @@ export function TabBar({ lang, tabs, current, waiting, onPick, questsRef }: Prop
               aria-label={waitingLabel(lang, name, wait)}
               className={`tabbar-tab${tab === current ? " is-on" : ""}`}
               data-testid={`tab-${tab}`}
+              data-page-tab=""
               onClick={() => {
                 onPick(tab);
               }}

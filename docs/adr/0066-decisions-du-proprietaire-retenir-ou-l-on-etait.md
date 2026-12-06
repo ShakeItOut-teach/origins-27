@@ -38,9 +38,12 @@ lui.
   bandeau d'alerte, « Voir sur la carte », l'apparition d'un onglet) l'ouvre en haut : la chose
   montrée doit être sous les yeux.
 - Retoucher l'onglet ou la rubrique déjà ouverts remonte en haut de la page.
+- Les filtres à l'intérieur d'une page (Rivaux · Rapports, Classement · Puissance) ne sont ni
+  des onglets ni des rubriques : les toucher ne change rien à la mémoire.
 - Une page qui se remplit après coup (le muséum, une vue chargée à la demande) est redescendue
-  à sa hauteur quand elle grandit, tant que le joueur n'a pas touché la page ; le retour n'est
-  compté que quand la hauteur est atteinte.
+  à sa hauteur quand elle grandit, tant que le joueur n'a pas repris la main : toucher la page,
+  appuyer sur une touche, ou la faire défiler à la molette ou au pavé. Le retour n'est compté
+  que quand la hauteur est atteinte.
 
 ## Conséquences
 
@@ -48,6 +51,9 @@ lui.
   par `TabPages`, qui est toujours affiché. Elle lit la hauteur au fil du défilement et au
   moment où l'on touche l'écran ou une touche : au changement de page, la nouvelle page est
   déjà posée et le navigateur ne dit plus où l'on était dans l'ancienne. Un onglet et une
-  rubrique se reconnaissent à leur `role="tab"`, celui ouvert à son `aria-selected`.
+  rubrique se reconnaissent à la marque `data-page-tab` que posent la barre des onglets et la
+  barre des rubriques, celui ouvert à son `aria-selected`. Le clic est écouté avant le jeu
+  (retoucher l'onglet ouvert remonte en haut) et après lui : un onglet touché qui n'a pas
+  changé la page est oublié, pour qu'un changement de page venu d'ailleurs ouvre en haut.
 - Le médaillon retenu vit dans `game/treeChoice.ts`, un par arbre (évolutions, troupes, gènes).
 - Le compte des gestes grandit d'un nom ; la base n'a rien à changer (ADR 0062).

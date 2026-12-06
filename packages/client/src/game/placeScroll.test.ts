@@ -43,16 +43,16 @@ describe("retenir où l'on en était", () => {
   });
 });
 
-/** Un élément touché : dans un onglet (ouvert ou non), ou ailleurs. */
-function target(tab: "open" | "closed" | null) {
+/** Un élément touché : un onglet ou une rubrique (ouvert ou non), un filtre d'une page, ou rien. */
+function target(tab: "open" | "closed" | "filter" | null) {
+  const selected = tab === "open" ? "true" : "false";
   return {
-    closest: (selector: string) =>
-      tab === null || selector !== '[role="tab"]'
-        ? null
-        : {
-            getAttribute: (name: string) =>
-              name === "aria-selected" && tab === "open" ? "true" : "false",
-          },
+    closest: (selector: string) => {
+      if (tab === null) return null;
+      // Un filtre de page est un `role="tab"`, sans la marque des barres.
+      if (tab === "filter" && selector !== '[role="tab"]') return null;
+      return { getAttribute: (name: string) => (name === "aria-selected" ? selected : null) };
+    },
   };
 }
 
@@ -64,12 +64,23 @@ describe("ce que le joueur touche", () => {
     expect(touchOf(null)).toBe("other");
     expect(touchOf({ closest: 3 })).toBe("other");
   });
+
+  it("un filtre d'une page (Rapports, Classement) n'est pas un onglet", () => {
+    expect(touchOf(target("filter"))).toBe("other");
+  });
 });
 
-/** Une fausse page : sa hauteur se règle, le défilement s'arrête au bas de la page. */
+type Listener = (event: { readonly target: unknown }) => void;
+
+/**
+ * Une fausse page : sa hauteur se règle, le défilement s'arrête au bas de la page. Les écouteurs
+ * sont rangés par phase : « avant » le jeu (capture), puis « après » lui.
+ */
 function fakePage() {
-  const listeners = new Map<string, Set<(event: { readonly target: unknown }) => void>>();
+  const listeners = new Map<string, Set<Listener>>();
   const state = { y: 0, bottom: 2000, notes: 0 };
+  const slot = (type: string, capture: boolean | undefined): string =>
+    `${type}/${capture === true ? "avant" : "après"}`;
   const page: ScrollPage = {
     get scrollY() {
       return state.y;
@@ -77,33 +88,44 @@ function fakePage() {
     scrollTo: (_x, y) => {
       state.y = Math.max(0, Math.min(y, state.bottom));
     },
-    addEventListener: (type, listener) => {
-      const set = listeners.get(type) ?? new Set();
+    addEventListener: (type, listener, options) => {
+      const key = slot(type, options.capture);
+      const set = listeners.get(key) ?? new Set();
       set.add(listener);
-      listeners.set(type, set);
+      listeners.set(key, set);
     },
-    removeEventListener: (type, listener) => {
-      listeners.get(type)?.delete(listener);
+    removeEventListener: (type, listener, options) => {
+      listeners.get(slot(type, options.capture))?.delete(listener);
     },
   };
-  const fire = (type: string, touched: unknown = null): void => {
-    for (const listener of listeners.get(type) ?? []) listener({ target: touched });
+  const fire = (
+    type: string,
+    touched: unknown = null,
+    phase: "avant" | "après" = "avant",
+  ): void => {
+    for (const listener of listeners.get(`${type}/${phase}`) ?? []) listener({ target: touched });
   };
+  const memory = scrollMemory(page, () => {
+    state.notes += 1;
+  });
   /** Le joueur fait défiler la page jusqu'à cette hauteur. */
   const scroll = (y: number): void => {
     page.scrollTo(0, y);
     fire("scroll");
   };
-  /** Le joueur touche un onglet ou une rubrique (fermé) : le doigt se pose, puis le clic. */
-  const tapTab = (): void => {
-    fire("pointerdown", target("closed"));
-    fire("click", target("closed"));
+  /** Un geste complet : le doigt se pose, le clic part, le jeu change (ou non) de page. */
+  const tap = (touched: unknown, change?: string): void => {
+    fire("pointerdown", touched);
+    fire("click", touched);
+    if (change !== undefined) memory.open(change);
+    fire("click", touched, "après");
   };
-  const memory = scrollMemory(page, () => {
-    state.notes += 1;
-  });
+  /** Le joueur touche un onglet ou une rubrique fermés : leur page s'ouvre. */
+  const tapTab = (key: string): void => {
+    tap(target("closed"), key);
+  };
   const count = (): number => [...listeners.values()].reduce((sum, set) => sum + set.size, 0);
-  return { state, page, fire, scroll, tapTab, memory, count };
+  return { state, fire, scroll, tap, tapTab, memory, count };
 }
 
 describe("la mémoire des hauteurs, dans la page", () => {
@@ -111,11 +133,9 @@ describe("la mémoire des hauteurs, dans la page", () => {
     const { state, scroll, tapTab, memory } = fakePage();
     memory.open("evolve/genes");
     scroll(400);
-    tapTab();
-    memory.open("quests/daily");
+    tapTab("quests/daily");
     expect(state.y).toBe(0);
-    tapTab();
-    memory.open("evolve/genes");
+    tapTab("evolve/genes");
     expect(state.y).toBe(400);
     expect(state.notes).toBe(1);
   });
@@ -137,10 +157,8 @@ describe("la mémoire des hauteurs, dans la page", () => {
     const { state, scroll, tapTab, memory } = fakePage();
     memory.open("cell/");
     scroll(300);
-    tapTab();
-    memory.open("evolve/genes");
-    tapTab();
-    memory.open("cell/");
+    tapTab("evolve/genes");
+    tapTab("cell/");
     expect(state.y).toBe(0);
     expect(state.notes).toBe(0);
   });
@@ -148,31 +166,50 @@ describe("la mémoire des hauteurs, dans la page", () => {
   it("une page jamais lue s'ouvre en haut, sans compte", () => {
     const { state, tapTab, memory } = fakePage();
     memory.open("cell/");
-    tapTab();
-    memory.open("rivals/reports");
+    tapTab("rivals/reports");
     expect(state.y).toBe(0);
     expect(state.notes).toBe(0);
   });
 
   it("« Me montrer » ou un bandeau (pas un onglet) ouvre en haut", () => {
-    const { state, scroll, fire, tapTab, memory } = fakePage();
+    const { state, scroll, tap, tapTab, memory } = fakePage();
     memory.open("map/events");
     scroll(500);
-    tapTab();
-    memory.open("cell/");
-    fire("pointerdown", target(null));
-    fire("click", target(null));
-    memory.open("map/events");
+    tapTab("cell/");
+    tap(target(null), "map/events");
     expect(state.y).toBe(0);
     expect(state.notes).toBe(0);
   });
 
   it("retoucher l'onglet déjà ouvert remonte en haut", () => {
-    const { state, scroll, fire, memory } = fakePage();
+    const { state, scroll, tap, memory } = fakePage();
     memory.open("evolve/genes");
     scroll(400);
-    fire("pointerdown", target("open"));
-    fire("click", target("open"));
+    tap(target("open"));
+    expect(state.y).toBe(0);
+  });
+
+  it("un filtre de page ne fait rien : ni retour en haut, ni arrivée par un onglet", () => {
+    const { state, scroll, tap, tapTab, memory } = fakePage();
+    memory.open("ranking/power");
+    scroll(600);
+    tapTab("rivals/reports");
+    scroll(300);
+    tap(target("filter"));
+    expect(state.y).toBe(300);
+    // Ensuite, un changement de page qui ne vient pas d'un onglet ouvre en haut.
+    memory.open("ranking/power");
+    expect(state.y).toBe(0);
+    expect(state.notes).toBe(0);
+  });
+
+  it("un onglet touché qui ne change pas de page est oublié : la page suivante, venue d'ailleurs, s'ouvre en haut", () => {
+    const { state, scroll, tap, tapTab, memory } = fakePage();
+    memory.open("evolve/genes");
+    scroll(400);
+    tapTab("cell/");
+    tap(target("closed")); // le jeu n'a pas changé de page
+    memory.open("evolve/genes"); // le guide y emmène
     expect(state.y).toBe(0);
   });
 
@@ -180,11 +217,9 @@ describe("la mémoire des hauteurs, dans la page", () => {
     const { state, scroll, tapTab, memory } = fakePage();
     memory.open("ranking/museum");
     scroll(900);
-    tapTab();
-    memory.open("cell/");
+    tapTab("cell/");
     state.bottom = 200; // le musée se remplit après coup
-    tapTab();
-    memory.open("ranking/museum");
+    tapTab("ranking/museum");
     expect(state.y).toBe(200);
     expect(state.notes).toBe(0);
     state.bottom = 2000;
@@ -197,17 +232,13 @@ describe("la mémoire des hauteurs, dans la page", () => {
     const { state, scroll, tapTab, fire, memory } = fakePage();
     memory.open("ranking/museum");
     scroll(900);
-    tapTab();
-    memory.open("cell/");
+    tapTab("cell/");
     state.bottom = 200;
-    tapTab();
-    memory.open("ranking/museum");
+    tapTab("ranking/museum");
     fire("scroll"); // le navigateur s'est arrêté à 200 : ce n'est pas une lecture du joueur
-    tapTab();
-    memory.open("cell/");
+    tapTab("cell/");
     state.bottom = 2000;
-    tapTab();
-    memory.open("ranking/museum");
+    tapTab("ranking/museum");
     expect(state.y).toBe(900);
   });
 
@@ -215,20 +246,38 @@ describe("la mémoire des hauteurs, dans la page", () => {
     const { state, scroll, tapTab, fire, memory } = fakePage();
     memory.open("ranking/museum");
     scroll(900);
-    tapTab();
-    memory.open("cell/");
+    tapTab("cell/");
     state.bottom = 200;
-    tapTab();
-    memory.open("ranking/museum");
+    tapTab("ranking/museum");
     fire("pointerdown", target(null));
     state.bottom = 2000;
     memory.grew();
     expect(state.y).toBe(200);
   });
 
+  it("la molette ou le pavé reprennent la main, même au-dessus des onglets, et la hauteur lue est retenue", () => {
+    const { state, scroll, tapTab, fire, memory } = fakePage();
+    memory.open("ranking/museum");
+    scroll(900);
+    tapTab("cell/");
+    state.bottom = 200;
+    tapTab("ranking/museum");
+    fire("wheel", target("closed"));
+    scroll(120);
+    state.bottom = 2000;
+    memory.grew();
+    expect(state.y).toBe(120);
+    // La molette ne vaut pas arrivée par un onglet.
+    memory.open("cell/");
+    memory.open("ranking/museum");
+    expect(state.y).toBe(0);
+    tapTab("cell/");
+    expect(state.notes).toBe(0);
+  });
+
   it("après l'arrêt, plus aucun écouteur n'est actif", () => {
     const { count, memory } = fakePage();
-    expect(count()).toBe(4);
+    expect(count()).toBe(6);
     memory.stop();
     expect(count()).toBe(0);
   });

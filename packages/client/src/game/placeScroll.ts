@@ -51,10 +51,16 @@ function isTouchable(target: unknown): target is Touchable {
   );
 }
 
-/** Un onglet et une rubrique sont des `role="tab"` ; celui ouvert porte `aria-selected`. */
+/**
+ * La marque des boutons de la barre des onglets et de la barre des rubriques. Les filtres d'une
+ * page (Rapports, Classement) sont aussi des `role="tab"`, mais ne changent pas de page.
+ */
+export const PAGE_TAB = "[data-page-tab]";
+
+/** Un onglet ou une rubrique porte la marque ; celui ouvert porte `aria-selected`. */
 export function touchOf(target: unknown): Touch {
   if (!isTouchable(target)) return "other";
-  const tab = target.closest('[role="tab"]');
+  const tab = target.closest(PAGE_TAB);
   if (tab === null) return "other";
   return tab.getAttribute("aria-selected") === "true" ? "current" : "tab";
 }
@@ -86,12 +92,18 @@ export interface ScrollMemory {
 
 const READ = ["scroll"] as const;
 const TOUCH = ["pointerdown", "keydown"] as const;
+const WHEEL = ["wheel"] as const;
 
 /**
  * La mémoire des hauteurs. La hauteur est lue au fil du défilement, et au moment où l'on touche
  * l'écran ou une touche : quand la page change, la nouvelle est déjà posée et le navigateur ne
  * dit plus où l'on était dans l'ancienne. Une hauteur que la page, encore courte, ne peut pas
- * atteindre reste demandée jusqu'à ce qu'elle grandisse, ou que le joueur reprenne la main.
+ * atteindre reste demandée jusqu'à ce qu'elle grandisse, ou que le joueur reprenne la main : il
+ * touche la page, appuie sur une touche, ou fait défiler à la molette ou au pavé.
+ *
+ * Le clic sur un onglet est écouté deux fois : avant le jeu (retoucher l'onglet ouvert remonte en
+ * haut), puis après (la page a changé ; si elle n'a pas changé, l'arrivée par un onglet est
+ * oubliée, pour qu'un changement de page venu d'ailleurs ouvre en haut).
  */
 export function scrollMemory(page: ScrollPage, note: () => void): ScrollMemory {
   let spots: Spots = new Map();
@@ -115,7 +127,7 @@ export function scrollMemory(page: ScrollPage, note: () => void): ScrollMemory {
   };
   const touch = (event: { readonly target: unknown }): void => {
     const kind = touchOf(event.target);
-    viaTabs = kind !== "other";
+    viaTabs = kind === "tab";
     // Toucher la page reprend la main ; toucher un onglet garde la hauteur encore demandée.
     if (pending !== null && kind === "other") pending = null;
     lastY = pending ?? page.scrollY;
@@ -126,10 +138,18 @@ export function scrollMemory(page: ScrollPage, note: () => void): ScrollMemory {
     page.scrollTo(0, 0);
     lastY = 0;
   };
+  const letGo = (): void => {
+    pending = null;
+  };
+  const settle = (): void => {
+    viaTabs = false;
+  };
   const options = { passive: true, capture: true };
   for (const type of READ) page.addEventListener(type, read, options);
   for (const type of TOUCH) page.addEventListener(type, touch, options);
+  for (const type of WHEEL) page.addEventListener(type, letGo, options);
   page.addEventListener("click", click, options);
+  page.addEventListener("click", settle, { passive: true, capture: false });
 
   return {
     open(key) {
@@ -145,7 +165,9 @@ export function scrollMemory(page: ScrollPage, note: () => void): ScrollMemory {
     stop() {
       for (const type of READ) page.removeEventListener(type, read, { capture: true });
       for (const type of TOUCH) page.removeEventListener(type, touch, { capture: true });
+      for (const type of WHEEL) page.removeEventListener(type, letGo, { capture: true });
       page.removeEventListener("click", click, { capture: true });
+      page.removeEventListener("click", settle, { capture: false });
     },
   };
 }
