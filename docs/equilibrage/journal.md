@@ -911,3 +911,131 @@ qu'il a pris (lecture de l'ADR 0061, section 2).
 **Mesure après :** pas encore mesuré. L'onglet « Triche » montre, pour chaque compte, ce qu'il a
 pris et ce qu'on lui a pris : les jugements du propriétaire diront si 20 % sépare bien les amis
 des tricheurs.
+
+## 2026-12-06 — Les 27 chemins : estimation avant tout code (RJ-01, aucun chiffre du jeu changé)
+
+**Intention :** que les trois fourches (`docs/specs/2026-12-06-les-27-chemins-design.md`)
+n'aient **aucune branche dominante** et **aucune impasse**. Écrite comme des cibles pour les
+robots, à transformer en tests dans RJ-04 :
+
+1. à chaque fourche, le bilan de chaque branche (victoires en attaque + attaques repoussées)
+   reste à moins de 10 points de 100 sur 200 ;
+2. l'écart de puissance entre deux souffles reste sous 6 points sur chaque période de la saison
+   (jours 4 à 8, 9 à 16, 17 à 21, 22 à 27), hors du jour de crise ;
+3. toutes les branches sortent des eaux le même jour que sans branche (jour 22).
+
+**Changement :** aucun dans le dépôt. La mécanique n'est pas codée : ce qui suit est une
+**estimation**, faite hors du dépôt, et non une mesure du jeu.
+
+**Méthode.** Deux outils, dans un dossier hors du dépôt :
+
+- **Le souffle.** `simulateHuman` (`packages/bots/src/human.ts`), 27 jours, graine du monde 27
+  (sa crise est l'anoxie), graines 1 à 8, place égale à la graine ; profils « dix » (10
+  connexions, 2 attaques par jour) et « trois » (3 et 1). L'effet de la branche est imité en
+  retouchant en mémoire la production de la Mitochondrie (`milliPerSecondPerLevel`, 500) à
+  chaque ordre et à chaque fin de jour, pour que le sucre produit monte du bonus de la branche
+  dans la zone du moment ; la Fermentation reçoit en plus de quoi annuler l'anoxie de zone et la
+  crise anoxique. Limite : entre la dernière connexion d'un jour et la première du lendemain, la
+  retouche n'est pas recalculée (la crise commence la nuit du jour 19 : la Fermentation y est un
+  peu sous-estimée).
+- **Le contre.** Un modèle de combat prend, jour par jour, les vraies armées des huit robots
+  « dix » ; il passe la moitié des cellules du rang de la fourche (rang 2, 3 ou 4) à la troupe de
+  branche, à entretien égal ; puis il joue chaque attaque entre deux graines différentes (56
+  paires par jour) : force = somme des attaques × (1 + bonus d'attaque), garde = (somme des
+  défenses + Paroi) × (1 + bonus de défense), comme `resolveDuel`
+  (`packages/core/src/versus.ts:395-421`). Troupes de branche ×2 contre la branche battue, ×½
+  contre celle qui bat ; sorte de proie laissée à ×1. Ni renforts, ni frappe, ni butin.
+
+**Mesure avant (aucune branche, robots du jour) :**
+
+| Profil   | Puissance j4 | j9     | j13    | j17    | j21    | j27    | Rang final | Sortie des eaux |
+| -------- | ------------ | ------ | ------ | ------ | ------ | ------ | ---------- | --------------- |
+| dix      | 3 678        | 10 840 | 15 802 | 20 652 | 29 556 | 44 599 | 3          | jour 22 (8/8)   |
+| trois    | 1 590        | 3 584  | 7 868  | 14 036 | 25 751 | 34 018 | 9,5        | jour 22 (8/8)   |
+| agressif | 3 435        | 10 971 | 16 160 | 21 741 | 31 682 | 43 185 | 4          | jour 22 (8/8)   |
+| absent   | 3 678        | 10 840 | 15 802 | 20 652 | 29 556 | 31 393 | 13,5       | jour 22 (8/8)   |
+
+(Médianes des 8 graines ; « absent » ne vient plus après le jour 24 ; l'écart entre le joueur
+assidu et celui qui vient trois fois par jour est de 24 % en fin de saison.)
+
+**Le souffle, trois réglages essayés** (robots « dix » ; puissance gagnée sur la même graine
+sans branche, moyenne de la période, médiane des 8 graines) :
+
+| Réglage (sucre produit, abysses / minuit / crépusculaire / éclairée)           | Branche        | j4-8 | j9-16 | j17-21 | j22-27 | Saison |
+| ------------------------------------------------------------------------------ | -------------- | ---- | ----- | ------ | ------ | ------ |
+| 1 : Photo 0/8/16/24, Chimio 30/20/10/0, Ferm. 12                               | Photosynthèse  | +1,7 | +4,6  | +9,4   | +6,3   | +5,2   |
+|                                                                                | Chimiosynthèse | +7,0 | +4,7  | −0,1   | −0,5   | +2,7   |
+|                                                                                | Fermentation   | +3,8 | +4,2  | +4,3   | +3,7   | +4,4   |
+| 2 : Photo 0/5/10/15, Chimio 33/23/13/3, Ferm. 9                                | Photosynthèse  | +1,0 | +2,8  | +5,8   | +4,2   | +2,6   |
+|                                                                                | Chimiosynthèse | +8,1 | +5,7  | +0,7   | +0,2   | +3,5   |
+|                                                                                | Fermentation   | +3,0 | +3,2  | +3,2   | +2,5   | +2,8   |
+| 3 : Photo 2/6/10/14, Chimio 28/20/12/4, Ferm. 10                               | Photosynthèse  | +1,4 | +3,0  | +5,5   | +4,9   | +3,5   |
+|                                                                                | Chimiosynthèse | +6,8 | +5,1  | +1,0   | −0,3   | +2,4   |
+|                                                                                | Fermentation   | +3,1 | +3,9  | +3,6   | +3,8   | +4,0   |
+| **4 (proposé) : Photo 3/7/11/15, Chimio 18/13/8/3, Ferm. 8 + immunité anoxie** | Photosynthèse  | +1,7 | +3,4  | +5,8   | +5,3   | +3,9   |
+|                                                                                | Chimiosynthèse | +4,7 | +3,4  | +0,9   | −0,3   | +2,3   |
+|                                                                                | Fermentation   | +2,6 | +3,2  | +9,4   | −1,2   | +3,7   |
+
+(Les réglages 1 à 3 n'imitaient que l'anoxie de zone, pas la crise. Au réglage 4, la
+Fermentation gagne +18 % au jour 19 : sans elle, les robots perdent 24 % de sucre ce jour-là et
+leur armée meurt de faim.) Les 96 saisons sortent toutes des eaux au jour 22. Au réglage 4,
+les écarts entre graines vont de −1,3 à +7,1 % sur la saison : du même ordre que les écarts
+entre branches. Le profil « trois » est trop bruité pour départager (moyennes de −0,5 à +3,2 %
+selon la branche, graines de −12 à +19 %), mais aucune branche n'y fait perdre la sortie des
+eaux (jour 22 pour les 24 saisons).
+
+**Le contre** (réglage proposé des neuf troupes ; moitié du rang dans la troupe de branche).
+Case : rapport force / garde moyen, puis effet du contre (même combat sans contre), puis part
+des attaques gagnées.
+
+| Fourche, attaquant \ défenseur | Photosynthèse       | Chimiosynthèse      | Fermentation        |
+| ------------------------------ | ------------------- | ------------------- | ------------------- |
+| Photosynthèse (j4-12)          | 0,98 ; 0 ; 36 %     | 0,91 ; −33 % ; 15 % | 1,74 ; +54 % ; 96 % |
+| Chimiosynthèse                 | 2,74 ; +98 % ; 97 % | 1,95 ; 0 ; 97 %     | 0,88 ; −45 % ; 14 % |
+| Fermentation                   | 0,70 ; −44 % ; 10 % | 3,01 ; +72 % ; 97 % | 1,46 ; 0 ; 95 %     |
+
+| Fourche, attaquant \ défenseur | Magnétosomes         | Ocelle               | Pseudopodes          |
+| ------------------------------ | -------------------- | -------------------- | -------------------- |
+| Magnétosomes (j9-16)           | 2,86 ; 0 ; 100 %     | 1,83 ; −14 % ; 72 %  | 3,15 ; +19 % ; 100 % |
+| Ocelle                         | 2,99 ; +11 % ; 100 % | 2,05 ; 0 ; 94 %      | 2,25 ; −11 % ; 100 % |
+| Pseudopodes                    | 2,50 ; −10 % ; 100 % | 2,48 ; +19 % ; 100 % | 2,59 ; 0 ; 100 %     |
+
+| Fourche, attaquant \ défenseur | Coque                | Colonie              | Grand prédateur      |
+| ------------------------------ | -------------------- | -------------------- | -------------------- |
+| Coque (j17-27)                 | 2,00 ; 0 ; 95 %      | 1,86 ; −25 % ; 92 %  | 3,52 ; +15 % ; 100 % |
+| Colonie                        | 2,99 ; +40 % ; 100 % | 2,64 ; 0 ; 100 %     | 2,69 ; −19 % ; 100 % |
+| Grand prédateur                | 1,60 ; −33 % ; 81 %  | 4,08 ; +38 % ; 100 % | 3,71 ; 0 ; 100 %     |
+
+Bilans (victoires en attaque + attaques repoussées, sur 200) : Photosynthèse 101,
+Chimiosynthèse 100, Fermentation 99 ; Magnétosomes 91, Ocelle 109, Pseudopodes 100 ; Coque
+104, Colonie 103, Grand prédateur 94. Avec un quart du rang dans la troupe de branche : 98 à
+103 partout. Avec les trois quarts : la fourche 1 reste de 99 à 101, mais au corps le Grand
+prédateur tombe à 86 et la Colonie monte à 111 (il défend mal) : à surveiller dans RJ-08.
+Deux premiers réglages des troupes de rang 2 écartés : avec une Diatomée 2/4 et un Metopus 3/2
+(attaque / défense), le bilan était 108 / 93 / 76 ; avec 2/4 et 3/3, 108 / 93 / 99.
+
+**Écart de puissance dû aux troupes** (puissance d'une cellule = moyenne de son attaque et de
+sa défense × 5, `packages/core/src/power.ts:43-45`) : la Diatomée vaut une Venimeuse ; Beggiatoa
+et Metopus donnent +5 % de puissance totale des jours 6 à 13 ; l'Érythropsidinium +2 à +8 %
+des jours 13 à 21 ; les troupes du corps +3 à +5 % des jours 19 à 21. Sans effet sur l'issue
+des combats, seulement sur les classements.
+
+**Ce que les robots y gagnent ou y perdent.** Ils gagnent 2 à 4 % de puissance sur la saison
+avec n'importe quel souffle, et une troupe neuve aux jours 4, 9 et 17. Ils ne perdent rien de
+leur calendrier (zones, sortie des eaux au jour 22). Entre eux, le contre change les marges
+plus que les issues aux fourches 2 et 3, où l'attaque gagne de 72 à 100 % des combats. À la
+première fourche, le rang 2 fait presque toute l'armée et le contre décide (de 10 à 97 % de
+victoires selon la paire).
+
+**Ce qui n'est pas mesuré :** le temps sans rien à faire (la troupe de rang 3 du jour 9 devrait
+le réduire), les trajets des Magnétosomes, le butin des Pseudopodes, l'espionnage de l'Ocelle,
+l'adaptation des rivaux, les combos autres que Fermentation et crise, et les organismes simulés
+(leur force ne change pas).
+
+**Pour rejouer.** Un fichier de test hors du dépôt appelle `simulateHuman` avec `observe.order`
+et `observe.dayEnd`, qui relèvent la partie (troupes, `totalPower`, `modifierPercent`,
+`defensePower`, `productionRate`) et retouchent `BALANCE.organelles.mitochondrion.effect`
+en mémoire ; une configuration `vitest` qui n'inclut que ce fichier ; commande
+`pnpm exec vitest run --config <dossier>/mesure.config.mjs --dir <dossier>` depuis la racine
+(environ 11 secondes par saison). Le modèle de combat est un script `node` qui lit les relevés.
+Les deux sont à reprendre en vrais tests des robots dans RJ-04.
