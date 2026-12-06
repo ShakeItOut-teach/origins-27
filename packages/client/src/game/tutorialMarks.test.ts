@@ -28,6 +28,24 @@ function isWritten(name: string): boolean {
   return [...fixed, ...built].some((written) => code.includes(written));
 }
 
+/** Le début de chaque balise qui porte cette marque, écrite telle quelle ou construite. */
+function tagsWith(name: string, isPrefix: boolean): string[] {
+  // Un nom exact s'arrête au guillemet : `cell` n'est pas `cell-caption`.
+  const close = isPrefix ? "" : '"';
+  const written = [`data-testid="${name}${close}`, `data-testid={\`${name}`].concat(
+    [...name.matchAll(/-/g)].map(({ index }) => `data-testid={\`${name.slice(0, index + 1)}\${`),
+  );
+  return written.flatMap((text) => {
+    const tags: string[] = [];
+    for (let at = code.indexOf(text); at >= 0; at = code.indexOf(text, at + 1)) {
+      const before = code.slice(Math.max(0, at - 3000), at);
+      const open = [...before.matchAll(/<[a-zA-Z]/g)].at(-1)?.index ?? 0;
+      tags.push(before.slice(open));
+    }
+    return tags;
+  });
+}
+
 const everything = { tier: MAX_RELEASED_TIER, inAlliance: true };
 
 describe("les repères des tutos à l'écran", () => {
@@ -39,6 +57,27 @@ describe("les repères des tutos à l'écran", () => {
       expect(names.length, mark).toBeGreaterThan(0);
       for (const name of names) {
         expect(isWritten(name), `${mark} : ${name}`).toBe(true);
+      }
+    }
+  });
+
+  it("chaque repère se touche : un bouton, ou un élément qui joue le rôle de bouton", () => {
+    for (const mark of TUTORIAL_MARKS) {
+      const selector = MARK_SELECTORS[mark];
+      for (const [, prefix, name = ""] of selector.matchAll(/data-testid(\^?)="([^"]+)"/g)) {
+        const touchable = tagsWith(name, prefix === "^").map(
+          (tag) => tag.startsWith("<button") || tag.includes('"button"'),
+        );
+        // Un sélecteur qui commence par `button` écarte lui-même les autres éléments du même
+        // préfixe (`slot-queue-…`) : il suffit qu'un bouton porte la marque, si elle est écrite
+        // dans un composant (les arbres de recherche la posent par `testId`, sur un bouton).
+        if (selector.startsWith("button")) {
+          const byTree = code.includes(`testId: \`${name}`);
+          expect(touchable.includes(true) || byTree, `${mark} : ${name}`).toBe(true);
+        } else {
+          expect(touchable.length, `${mark} : ${name}`).toBeGreaterThan(0);
+          expect(touchable, `${mark} : ${name}`).not.toContain(false);
+        }
       }
     }
   });

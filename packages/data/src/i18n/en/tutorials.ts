@@ -10,9 +10,7 @@ export const enTutorials = {
 
   "stats.tutorials.title": "Tutorials (30 days)",
   "stats.tutorials.text": "Each tutorial: started, finished, skipped.",
-  "stats.tutorials.started": "Started",
-  "stats.tutorials.done": "Finished",
-  "stats.tutorials.skipped": "Skipped",
+  "stats.tutorials.row": "Started {started} · Finished {done} · Skipped {skipped}",
   "stats.tutorials.timing": "How tutorials go",
   "gesture.tutoNoStepOne": "Skipped at the first step",
   "gesture.tutoNoStepTwo": "Skipped at the second step",

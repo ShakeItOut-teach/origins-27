@@ -57,20 +57,21 @@ function idsOf(value: unknown): Set<TutorialId> {
   return ids;
 }
 
-/**
- * Ce que l'appareil retient. La première fois (ou une valeur abîmée), un joueur déjà avancé ne
- * reçoit pas tous les tutos d'un coup : ceux des chapitres passés comptent comme faits.
- */
-function parseSaved(text: string | null): unknown {
+/** Ce qui est gardé sous la clé ; `null` si rien, si c'est illisible ou si l'appareil refuse. */
+function readSaved(storage: Shelf): unknown {
   try {
-    return JSON.parse(text ?? "null");
+    return JSON.parse(storage.getItem(TUTORIALS_KEY) ?? "null");
   } catch {
     return null;
   }
 }
 
+/**
+ * Ce que l'appareil retient. La première fois (ou une valeur abîmée), un joueur déjà avancé ne
+ * reçoit pas tous les tutos d'un coup : ceux des chapitres passés comptent comme faits.
+ */
 export function readTutorialMemory(storage: Shelf, tier: number): TutorialMemory {
-  const saved = parseSaved(storage.getItem(TUTORIALS_KEY));
+  const saved = readSaved(storage);
   if (isRecord(saved)) return { done: idsOf(saved.done), skipped: idsOf(saved.skipped) };
   const passed = TUTORIALS.filter((tutorial) => tutorialChapter(tutorial) < tier);
   return { done: new Set(passed.map((tutorial) => tutorial.id)), skipped: new Set() };

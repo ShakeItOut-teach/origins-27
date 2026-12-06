@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  BALANCE,
   GESTURES,
   MAX_RELEASED_TIER,
   ORGANELLE_IDS,
@@ -113,6 +114,11 @@ describe("les tutos", () => {
         expect(holes(english[key]), key).toEqual(holes(french[key]));
       }
     }
+  });
+
+  it("les minutes d'énergie tombent juste : un arrondi rendrait le texte faux", () => {
+    expect(BALANCE.energy.regenSeconds % 60).toBe(0);
+    expect(TUTORIAL_VALUES.energyMinutes).toBe(BALANCE.energy.regenSeconds / 60);
   });
 
   it("aucun chiffre écrit en dur dans un objectif ou « À savoir » : il passe par un trou", () => {

@@ -1,5 +1,6 @@
 import type { TextKey } from "@o27/data";
 import { gestureShare } from "../game/gesture-stats";
+import { fillText } from "../game/researchTree";
 import type { GestureStats, GestureTotal, TutorialTotal } from "../game/gesture-stats";
 
 /** Chaque tuto : commencé, fini, passé (ADR 0068). */
@@ -19,10 +20,12 @@ function TutorialStatsList({
         {tutorials.map((total) => (
           <li key={total.id}>
             <span>{t(total.label)}</span>
-            <strong>{total.started}</strong>
             <small>
-              {t("stats.tutorials.done")} {total.done} · {t("stats.tutorials.skipped")}{" "}
-              {total.skipped}
+              {fillText(t("stats.tutorials.row"), {
+                started: total.started,
+                done: total.done,
+                skipped: total.skipped,
+              })}
             </small>
           </li>
         ))}

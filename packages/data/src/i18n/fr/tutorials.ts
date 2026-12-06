@@ -12,9 +12,7 @@ export const frTutorials = {
 
   "stats.tutorials.title": "Tutos (30 jours)",
   "stats.tutorials.text": "Chaque tuto : commencé, fini, passé.",
-  "stats.tutorials.started": "Commencés",
-  "stats.tutorials.done": "Finis",
-  "stats.tutorials.skipped": "Passés",
+  "stats.tutorials.row": "Commencés {started} · Finis {done} · Passés {skipped}",
   "stats.tutorials.timing": "Comment les tutos se passent",
   "gesture.tutoNoStepOne": "Passé dès le premier geste",
   "gesture.tutoNoStepTwo": "Passé au deuxième geste",

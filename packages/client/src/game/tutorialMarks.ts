@@ -26,7 +26,7 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   placeSend: id("place-send"),
   preySend: id("prey-send"),
   autoHarvest: id("auto-harvest"),
-  train: `${startsWith("train-")}:not([data-testid$="-count"]):not([data-testid$="-chosen"]):not([data-testid$="-max"])`,
+  train: `button${startsWith("train-")}`,
   questClaim: startsWith("claim-"),
   rival: `button.rival${startsWith("rival-")}`,
   raidSend: id("rival-raid"),
@@ -42,7 +42,7 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   drill: `button.research-tree-node${startsWith("drill-")}`,
   drillBuy: startsWith("drill-buy-"),
   donate: startsWith("donate-"),
-  allianceHelp: id("alliance-help"),
+  allianceHelp: `button${id("alliance-help-all")}`,
   crisis: id("crisis-strip"),
 };
 

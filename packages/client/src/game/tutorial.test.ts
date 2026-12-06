@@ -56,6 +56,13 @@ describe("ce que l'appareil retient des tutos", () => {
     expect(memory.done.has("Build")).toBe(true);
     expect(memory.done.has("Mutate")).toBe(false);
     expect(readTutorialMemory(shelf("{abîmé"), 0).done.size).toBe(0);
+    const refused = {
+      getItem: () => {
+        throw new Error("refusé");
+      },
+      setItem: () => undefined,
+    };
+    expect(readTutorialMemory(refused, 1).done.has("Harvest")).toBe(true);
   });
 
   it("garde et relit la même chose ; dit non quand l'appareil refuse d'écrire", () => {
