@@ -1,11 +1,12 @@
 # Plan — rejouer sans refaire la même partie
 
-Date : 2026-12-06 · Décision : ADR 0066 · Livre de règles : `docs/regles/`
+Date : 2026-12-06 · Décisions : ADR 0066, ADR 0069 · Livre de règles : `docs/regles/`
 
-Le propriétaire a retenu deux concepts : **les 27 chemins** (des fourches qui ouvrent et
-ferment des branches) et **un océan neuf à chaque saison** (la graine du monde choisit la mer).
-Lecture, à confirmer sur les maquettes (ADR 0066, décision 3) : ils remplacent le tirage
-« dormante / favorisée » des évolutions. Ce plan les range en tâches.
+Le propriétaire a retenu trois concepts : **les 27 chemins** (des fourches qui ouvrent et
+ferment des branches), **un océan neuf à chaque saison** (la graine du monde choisit la mer)
+et **les émergences cachées** (des paires secrètes de gènes, rebattues à chaque saison) (ADR
+0066 et 0069). Ils remplacent le tirage « dormante / favorisée » des évolutions (ADR 0069,
+décision 9). Ce plan les range en tâches.
 
 **Comment s'en servir.** Une tâche = une branche courte partie de `origin/main`, dans un
 sous-dossier de `C:\Users\thier\Desktop\origins-27` nommé comme elle
@@ -24,12 +25,18 @@ saison. Elle ne décide jamais de l'issue d'un combat ni des pertes (`B-25`, ADR
 **Les mesures.** Chaque tâche qui ajoute une mécanique ajoute sa mesure (`C-17`), sans donnée
 personnelle. La ligne « Mesure » dit laquelle.
 
-**L'ordre proposé**, à faire valider par le propriétaire (ADR 0066, « ce qui reste à
-trancher ») : les 27 chemins d'abord, avec leur première fourche pour la saison de janvier,
-puis l'océan neuf. Deux mers peuvent être prêtes pour janvier si le temps le permet. Les
-fourches des jours 10 et 16 suivent.
+**Pas de date** (ADR 0069, décision 2). Le propriétaire a écrit « si ça va après janvier tant
+pis, ne te préoccupe plus du temps de travail ». Tout est fait en entier ; ce qui n'est pas
+prêt pour la saison de janvier vient après.
 
-## Lot 1 — Les 27 chemins, première étape (visée : saison de janvier)
+**L'ordre de travail** (notre lecture, ADR 0069) : les 27 chemins, puis l'océan neuf, puis les
+émergences cachées, greffées sur les 27 chemins.
+
+**Les trois fourches sortent ensemble** (notre lecture, ADR 0069). Leur code peut arriver sur
+`main` avant, sans entrer dans la table de déblocage : une mécanique non débloquée n'existe pas
+à l'écran et ses ordres sont refusés. RJ-09 les ouvre, quand les trois sont prêtes.
+
+## Lot 1 — Les 27 chemins, la première fourche
 
 ### RJ-01 — Concevoir les 27 chemins en détail
 
@@ -44,12 +51,12 @@ fourches des jours 10 et 16 suivent.
   - les rivaux simulés et les robots ;
   - le lien avec les gènes, les lignées et les neuf lignées d'APEX ;
   - les combos entre branches.
-- **Pour janvier :** deux solutions, montrées toutes les deux au propriétaire. Livrer aussi la
-  fourche du jour 16, qui porte le contre, ou donner un contre à la fourche du jour 4.
 - **Terminé quand :** la spécification est écrite et chiffrée ; le journal d'équilibrage dit
   ce que les robots joueurs y gagnent ou y perdent ; le propriétaire a validé, sa réponse est
   dans un ADR.
 - **Attend :** rien
+- **Fait le 2026-12-06 :** `docs/specs/2026-12-06-les-27-chemins-design.md`, validée par
+  l'ADR 0069 (ni A ni B : les trois fourches, un contre à chacune, jours 4, 9 et 17).
 
 ### RJ-02 — Maquettes de la fourche et messages des gravures
 
@@ -106,6 +113,7 @@ fourches des jours 10 et 16 suivent.
   - les robots choisissent une branche.
 - **Mesure :** combien de joueurs prennent chaque branche, et à quel jour ; les victoires
   entre branches (le contre est-il juste ?).
+- **Pas encore dans la table de déblocage :** la fourche n'ouvre qu'avec RJ-09.
 - **Attend :** RJ-01
 
 ### RJ-05 — La fourche à l'écran
@@ -126,22 +134,38 @@ fourches des jours 10 et 16 suivent.
   maquette.
 - **Mesure :** le nombre d'espèces différentes par joueur, saison après saison ; ceux qui
   reviennent, selon leur chemin.
-- **Attend :** RJ-04 ; peut venir après janvier
+- **Attend :** RJ-04
 
-## Lot 2 — Les 27 chemins, fourches des jours 10 et 16
+## Lot 2 — Les 27 chemins, fourches des jours 9 et 17
 
-### RJ-07 — La fourche du jour 10 (percevoir)
+### RJ-07 — La fourche du jour 9 (percevoir)
 
 - Comme RJ-02, RJ-04 et RJ-05 pour la deuxième fourche : maquettes, gravures, moteur,
   serveur, écran.
 - **Mesure :** les espionnages faits avant une attaque, selon la branche.
 - **Attend :** RJ-05
 
-### RJ-08 — La fourche du jour 16 (le corps) et le contre complet
+### RJ-08 — La fourche du jour 17 (le corps)
 
-- Comme RJ-07 pour la troisième fourche. Le cycle entre les trois branches est complet.
+- Comme RJ-07 pour la troisième fourche.
 - **Mesure :** la matrice des victoires entre les branches ; les 27 espèces prises.
-- **Attend :** RJ-07, sauf si RJ-01 choisit de la livrer pour janvier
+- **Attend :** RJ-07
+
+### RJ-09 — Ouvrir les trois fourches
+
+- **Rôle :** `equilibrage`, puis `backend-senior`
+- **Fichiers :** `packages/data` (la table de déblocage, `B-23` : paliers 7, 9 et 11) ;
+  `docs/equilibrage/journal.md`
+- **Terminé quand :**
+  - les trois fourches entrent ensemble dans la table de déblocage ;
+  - les robots jouent des saisons entières dans le vrai moteur, et le journal d'équilibrage
+    le dit ;
+  - l'écart de puissance entre les trois souffles en fin de saison tient sous la cible de
+    6 points (8,5 points des jours 17 à 21 dans l'estimation du 2026-12-06) ;
+  - un joueur déjà au-delà du jour 4 quand la mise en ligne arrive passe ses fourches à son
+    rythme (spécification, parties 8 et 14 ; `C-16`, `B-20`).
+- **Mesure :** celles de RJ-04, RJ-07 et RJ-08, en ligne.
+- **Attend :** RJ-03, RJ-05, RJ-06, RJ-08
 
 ## Lot 3 — Un océan neuf à chaque saison
 
@@ -201,7 +225,52 @@ fourches des jours 10 et 16 suivent.
   la carte se lit dans chaque mer.
 - **Attend :** RJ-11, RJ-13
 
-## Lot 4 — À côté
+## Lot 4 — Les émergences cachées
+
+### RJ-15 — Concevoir les émergences cachées
+
+- **Rôle :** `equilibrage`, avec `memoire-ancien-jeu`
+- **Fichiers :** `docs/specs/2026-12-xx-les-emergences-cachees-design.md`
+- **À trancher :**
+  - combien de paires secrètes, et de quoi elles sont faites (gènes, branches des 27
+    chemins, ou les deux) ;
+  - ce que chaque forme fait naître (effet, caractère dessiné, troupe ou non) ;
+  - comment la graine de la saison les rebat, la même pour tout le monde, sans jamais
+    décider d'un combat (`B-25`) ;
+  - les indices : comment on cherche sans tout essayer au hasard ;
+  - la Gazette (le premier qui en trouve une) et le Muséum ;
+  - la forme qui « vous a échappé » quand une fourche a fermé le partenaire, comme dans
+    l'ancien jeu.
+- **Terminé quand :** spécification chiffrée, validée par le propriétaire, sa réponse dans un
+  ADR.
+- **Attend :** RJ-01
+
+### RJ-16 — Maquettes des émergences et messages des gravures
+
+- **Rôle :** `interface-senior`
+- La naissance d'une forme, l'annonce de la Gazette, la page du Muséum ; les messages pour les
+  gravures, faites par le propriétaire.
+- **Attend :** RJ-15
+
+### RJ-17 — Les émergences dans le moteur, les données et le serveur
+
+- **Rôle :** `backend-senior`
+- **Terminé quand :** les paires sont tirées par la graine de la saison, tests à graine fixe ;
+  une forme naît quand ses deux parties sont réunies ; la Gazette nomme le premier ; les
+  ordres sont testés par le serveur ; les robots les trouvent parfois ; un monde déjà ouvert
+  garde ses paires (`C-16`, `B-20`).
+- **Mesure :** le jour où chaque forme est trouvée pour la première fois, monde par monde ;
+  combien de joueurs en trouvent au moins une.
+- **Attend :** RJ-15, RJ-09
+
+### RJ-18 — Les émergences à l'écran
+
+- **Rôle :** `interface-senior`
+- **Terminé quand :** l'écran suit les maquettes validées ; le propriétaire a vu les captures ;
+  les tests d'interface passent.
+- **Attend :** RJ-16, RJ-17
+
+## Lot 5 — À côté
 
 ### RJ-20 — L'inventaire de l'ancien jeu complété
 
@@ -220,19 +289,24 @@ fourches des jours 10 et 16 suivent.
 
 ## Traçabilité
 
-| Tâche | Concept    | Ce qui se voit | Pour janvier |
-| ----- | ---------- | -------------- | ------------ |
-| RJ-01 | 27 chemins | non            | oui          |
-| RJ-02 | 27 chemins | maquettes      | oui          |
-| RJ-03 | les deux   | oui            | oui          |
-| RJ-04 | 27 chemins | non            | oui          |
-| RJ-05 | 27 chemins | oui            | oui          |
-| RJ-06 | 27 chemins | oui            | après        |
-| RJ-07 | 27 chemins | oui            | après        |
-| RJ-08 | 27 chemins | oui            | selon RJ-01  |
-| RJ-10 | océan neuf | non            | si possible  |
-| RJ-11 | océan neuf | maquettes      | si possible  |
-| RJ-12 | océan neuf | non            | si possible  |
-| RJ-13 | océan neuf | non            | si possible  |
-| RJ-14 | océan neuf | oui            | si possible  |
-| RJ-20 | ancien jeu | non            | sans objet   |
+| Tâche | Concept    | Ce qui se voit | État    |
+| ----- | ---------- | -------------- | ------- |
+| RJ-01 | 27 chemins | non            | fait    |
+| RJ-02 | 27 chemins | maquettes      | à faire |
+| RJ-03 | 27 chemins | oui            | à faire |
+| RJ-04 | 27 chemins | non            | à faire |
+| RJ-05 | 27 chemins | oui            | à faire |
+| RJ-06 | 27 chemins | oui            | à faire |
+| RJ-07 | 27 chemins | oui            | à faire |
+| RJ-08 | 27 chemins | oui            | à faire |
+| RJ-09 | 27 chemins | oui            | à faire |
+| RJ-10 | océan neuf | non            | à faire |
+| RJ-11 | océan neuf | maquettes      | à faire |
+| RJ-12 | océan neuf | non            | à faire |
+| RJ-13 | océan neuf | non            | à faire |
+| RJ-14 | océan neuf | oui            | à faire |
+| RJ-15 | émergences | non            | à faire |
+| RJ-16 | émergences | maquettes      | à faire |
+| RJ-17 | émergences | non            | à faire |
+| RJ-18 | émergences | oui            | à faire |
+| RJ-20 | ancien jeu | non            | à faire |

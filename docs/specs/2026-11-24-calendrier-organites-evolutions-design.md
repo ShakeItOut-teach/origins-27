@@ -39,12 +39,11 @@ organite est dessiné d'après le réel : saccules empilés et vésicules pour l
 
 ## 3. Les évolutions
 
-> **Note du 2026-12-06.** Le propriétaire a retenu « les 27 chemins » (ADR 0066). Lecture à
-> confirmer sur les maquettes (ADR 0066, décision 3) : le tirage « dormante / favorisée »
-> décrit ci-dessous disparaît, remplacé par les fourches de
-> `docs/specs/2026-12-06-les-27-chemins-design.md` (proposition en attente du propriétaire).
-> Tant qu'il n'a pas confirmé, cette section décrit toujours le jeu en ligne ; son retrait est
-> la tâche RJ-03.
+> **Note du 2026-12-06.** Le propriétaire a retenu « les 27 chemins » (ADR 0066) et confirmé
+> que le tirage « dormante / favorisée » décrit ci-dessous disparaît (ADR 0069, décision 9),
+> remplacé par les fourches de `docs/specs/2026-12-06-les-27-chemins-design.md` (validée).
+> Il le verra sur les maquettes (RJ-02). Tant que RJ-03 n'est pas en ligne, cette section
+> décrit toujours le jeu en ligne.
 
 - Le Noyau **exprime** une évolution à la fois, contre des ressources et du temps. Chaque
   évolution a 5 niveaux ; le niveau N demande un Noyau de niveau N.

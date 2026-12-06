@@ -1,7 +1,15 @@
 # Les 27 chemins — conception détaillée (RJ-01)
 
-Date : 2026-12-06 · État : **Proposition — en attente du propriétaire** · Décision de départ :
-ADR 0066 · Plan : `docs/plans/2026-12-06-rejouabilite.md`, tâche RJ-01
+Date : 2026-12-06 · État : **Validée par le propriétaire (ADR 0069)** · Décisions : ADR 0066,
+ADR 0069 · Plan : `docs/plans/2026-12-06-rejouabilite.md`, tâche RJ-01
+
+> **Ce que le propriétaire a tranché le 2026-12-06 (ADR 0069).** Ni A ni B (partie 12) : les
+> trois fourches sont faites, chacune complète, sans date (« si ça va après janvier tant pis »).
+> Le contre vaut aux trois fourches (partie 6). Les fourches ouvrent aux jours 4, 9 et 17.
+> « Magnétosomes » (la Boussole), aucun malus, les noms des troupes et des espèces, et la fin du
+> tirage « dormante / favorisée » : comme proposé. Les chiffres restent des estimations, à
+> régler dans le vrai moteur (RJ-04, RJ-09). Les parties 12 et 17 gardent la question telle
+> qu'elle a été posée.
 
 Comment la lire :
 
@@ -24,8 +32,8 @@ Comment la lire :
   bat, une troupe de branche compte double ; contre celle qui la bat, moitié. Pas de tirage.
   La branche de chacun se voit sur sa cellule : il suffit de regarder avant d'attaquer.
 - Au bout, l'espèce est l'une des 27 (un nom par chemin). Le Muséum garde l'**herbier**.
-- **Pour janvier**, deux solutions à égalité (partie 12) : A, livrer les fourches des jours 4
-  et 17 (le contre du corps) ; B, livrer la fourche du jour 4 avec son propre contre.
+- **Pour janvier**, deux solutions étaient proposées (partie 12). Le propriétaire n'a pris ni
+  l'une ni l'autre : les trois fourches, sans date (ADR 0069).
 
 ## 1. D'où l'on part
 
@@ -109,8 +117,8 @@ Dans la table (`packages/data/src/unlocks.ts`), une seule ligne change :
 
 Les trois fourches sont un contenu de cette mécanique, comme un organite : leur palier s'écrit
 dans `BALANCE.paths.forks` (7, 9, 11), jamais plus bas que 7. Chaque troupe de branche porte
-son palier (`tier`), comme toutes les troupes. Avec la solution A pour janvier (partie 12),
-`pathCounter` passe au palier 11.
+son palier (`tier`), comme toutes les troupes. La solution A (partie 12) aurait mis `pathCounter` au
+palier 11 ; elle n'a pas été retenue (ADR 0069) : il reste au palier 7.
 
 ## 4. Les neuf branches
 
@@ -428,6 +436,10 @@ nom).
 
 ## 12. Pour janvier : deux solutions, à égalité
 
+> **Non retenu (ADR 0069).** Le propriétaire a écrit « si ça va après janvier tant pis, ne te
+> préoccupe plus du temps de travail, juste faisons le ». Les trois fourches sont faites et
+> sortent ensemble (plan, RJ-09). La partie reste ici comme la question a été posée.
+
 La page que nous lui avons montrée annonçait pour janvier la première fourche et le contre
 entre branches (nos mots, rappelés dans l'ADR 0066, « Ce qui reste à trancher »). Or le contre montré porte sur le corps, au jour 16 sur la page (17 dans cette proposition). Deux façons de tenir la
 promesse. Les deux livrent la fourche du jour 4 complète (effets, trois troupes, caractères,
@@ -549,6 +561,9 @@ Ce que les données ne savent pas dire aujourd'hui, et que le moteur devra appre
 8. le chemin dans la vitrine, la planche et le compte des espèces du Muséum.
 
 ## 17. Ce qui reste à trancher par le propriétaire
+
+> **Tranché le 2026-12-06 (ADR 0069)** : 1, ni A ni B, tout est fait sans date ; 2, le contre
+> aux trois fourches ; 3, les jours 4, 9 et 17 ; 4 à 7, comme proposé.
 
 1. **Pour janvier : A ou B** (partie 12).
 2. **Le contre à chaque fourche** (proposé) ou **au corps seulement** (comme la page).
