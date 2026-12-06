@@ -1,10 +1,12 @@
 /**
- * Où l'on en était dans chaque page (ADR 0066) : en revenant dans un onglet, sa page s'ouvre à
- * l'endroit où on l'avait laissée. La cellule s'ouvre toujours en haut : elle n'est jamais
- * cachée. Le souvenir dure le temps de la visite ; recharger le jeu repart du haut. Chaque page
- * rouverte plus bas que le haut est comptée (geste `spotBack`).
+ * Où l'on en était dans chaque page (ADR 0066) : en revenant dans une page par ses onglets ou
+ * ses rubriques, elle s'ouvre à l'endroit où on l'avait laissée. La cellule s'ouvre toujours en
+ * haut : elle n'est jamais cachée. Ce qui emmène ailleurs (« Me montrer », un bandeau d'alerte,
+ * « Voir sur la carte ») ouvre en haut, pour que la chose montrée soit sous les yeux ; retoucher
+ * l'onglet déjà ouvert remonte en haut. Le souvenir dure le temps de la visite ; recharger le
+ * jeu repart du haut. Chaque page rouverte plus bas que le haut est comptée (geste `spotBack`).
  */
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { noteGesture } from "./gestures";
 import type { Place } from "./tabs";
 
@@ -33,37 +35,144 @@ export function spotAt(spots: Spots, key: string): number {
   return isCell(key) ? 0 : (spots.get(key) ?? 0);
 }
 
+/** Ce que le joueur touche : un onglet ou une rubrique, celui déjà ouvert, ou autre chose. */
+export type Touch = "tab" | "current" | "other";
+
+interface Touchable {
+  closest(selector: string): { getAttribute(name: string): string | null } | null;
+}
+
+function isTouchable(target: unknown): target is Touchable {
+  return (
+    typeof target === "object" &&
+    target !== null &&
+    "closest" in target &&
+    typeof target.closest === "function"
+  );
+}
+
+/** Un onglet et une rubrique sont des `role="tab"` ; celui ouvert porte `aria-selected`. */
+export function touchOf(target: unknown): Touch {
+  if (!isTouchable(target)) return "other";
+  const tab = target.closest('[role="tab"]');
+  if (tab === null) return "other";
+  return tab.getAttribute("aria-selected") === "true" ? "current" : "tab";
+}
+
+/** Ce que la mémoire lit et fait défiler : la fenêtre du navigateur, ou une fausse en test. */
+export interface ScrollPage {
+  readonly scrollY: number;
+  scrollTo(x: number, y: number): void;
+  addEventListener(
+    type: string,
+    listener: (event: { readonly target: unknown }) => void,
+    options: AddEventListenerOptions,
+  ): void;
+  removeEventListener(
+    type: string,
+    listener: (event: { readonly target: unknown }) => void,
+    options: EventListenerOptions,
+  ): void;
+}
+
+export interface ScrollMemory {
+  /** Une page s'ouvre : à sa hauteur si l'on y revient par ses onglets, en haut sinon. */
+  open(key: string): void;
+  /** La page a grandi : une hauteur qu'elle était trop courte pour atteindre est redemandée. */
+  grew(): void;
+  /** Retire tous les écouteurs. */
+  stop(): void;
+}
+
+const READ = ["scroll"] as const;
+const TOUCH = ["pointerdown", "keydown"] as const;
+
 /**
- * Suit la hauteur lue dans la page ouverte ; quand la page change, garde celle de la page
- * quittée et rouvre la nouvelle à la sienne. La hauteur est lue au fil du défilement, et
- * encore au moment où l'on touche l'écran ou une touche, juste avant de changer d'onglet : au
- * moment du changement, la nouvelle page est déjà posée et la hauteur du navigateur ne dit
- * plus rien de l'ancienne.
+ * La mémoire des hauteurs. La hauteur est lue au fil du défilement, et au moment où l'on touche
+ * l'écran ou une touche : quand la page change, la nouvelle est déjà posée et le navigateur ne
+ * dit plus où l'on était dans l'ancienne. Une hauteur que la page, encore courte, ne peut pas
+ * atteindre reste demandée jusqu'à ce qu'elle grandisse, ou que le joueur reprenne la main.
  */
+export function scrollMemory(page: ScrollPage, note: () => void): ScrollMemory {
+  let spots: Spots = new Map();
+  let shown: string | null = null;
+  let lastY = 0;
+  let viaTabs = false;
+  let pending: number | null = null;
+
+  const reach = (y: number): void => {
+    page.scrollTo(0, y);
+    if (page.scrollY + 1 < y) {
+      pending = y;
+      return;
+    }
+    pending = null;
+    lastY = y;
+    if (y > 0) note();
+  };
+  const read = (): void => {
+    if (pending === null) lastY = page.scrollY;
+  };
+  const touch = (event: { readonly target: unknown }): void => {
+    const kind = touchOf(event.target);
+    viaTabs = kind !== "other";
+    // Toucher la page reprend la main ; toucher un onglet garde la hauteur encore demandée.
+    if (pending !== null && kind === "other") pending = null;
+    lastY = pending ?? page.scrollY;
+  };
+  const click = (event: { readonly target: unknown }): void => {
+    if (touchOf(event.target) !== "current") return;
+    pending = null;
+    page.scrollTo(0, 0);
+    lastY = 0;
+  };
+  const options = { passive: true, capture: true };
+  for (const type of READ) page.addEventListener(type, read, options);
+  for (const type of TOUCH) page.addEventListener(type, touch, options);
+  page.addEventListener("click", click, options);
+
+  return {
+    open(key) {
+      if (shown !== null) spots = leavePlace(spots, shown, lastY);
+      const back = viaTabs;
+      viaTabs = false;
+      shown = key;
+      reach(back ? spotAt(spots, key) : 0);
+    },
+    grew() {
+      if (pending !== null) reach(pending);
+    },
+    stop() {
+      for (const type of READ) page.removeEventListener(type, read, { capture: true });
+      for (const type of TOUCH) page.removeEventListener(type, touch, { capture: true });
+      page.removeEventListener("click", click, { capture: true });
+    },
+  };
+}
+
+/** Branche la mémoire sur la fenêtre : la page ouverte, et la page qui grandit. */
 export function useRememberedScroll(here: Place): void {
-  const spots = useRef<Spots>(new Map());
-  const lastY = useRef(0);
-  const shown = useRef<string | null>(null);
+  const memory = useRef<ScrollMemory | null>(null);
   const key = placeKey(here);
-  useEffect(() => {
-    const read = (): void => {
-      lastY.current = window.scrollY;
-    };
-    const events = ["scroll", "pointerdown", "keydown"] as const;
-    for (const event of events)
-      window.addEventListener(event, read, { passive: true, capture: true });
+  useLayoutEffect(() => {
+    const made = scrollMemory(window, () => {
+      noteGesture("spotBack");
+    });
+    memory.current = made;
+    const watch =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            made.grew();
+          });
+    watch?.observe(document.body);
     return () => {
-      for (const event of events) window.removeEventListener(event, read, { capture: true });
+      watch?.disconnect();
+      made.stop();
+      memory.current = null;
     };
   }, []);
   useLayoutEffect(() => {
-    if (shown.current !== null)
-      spots.current = leavePlace(spots.current, shown.current, lastY.current);
-    shown.current = key;
-    const y = spotAt(spots.current, key);
-    // Rouvrir plus bas que le haut, c'est la nouveauté : on la compte (C-17).
-    if (y > 0) noteGesture("spotBack");
-    window.scrollTo(0, y);
-    lastY.current = y;
+    memory.current?.open(key);
   }, [key]);
 }

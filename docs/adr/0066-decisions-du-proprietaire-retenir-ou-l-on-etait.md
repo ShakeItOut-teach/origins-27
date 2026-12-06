@@ -19,8 +19,8 @@ lui.
 ## Décision
 
 1. **Chaque page retient l'endroit où on l'a laissée.** Une page, c'est un onglet et sa
-   rubrique : Évoluer · Gènes et Évoluer · Troupes sont deux pages. En revenant dans une page,
-   elle s'ouvre à la hauteur où on lisait.
+   rubrique : Évoluer · Gènes et Évoluer · Troupes sont deux pages. En revenant dans une page
+   par ses onglets ou ses rubriques, elle s'ouvre à la hauteur où on lisait.
 2. **Dans les arbres de la recherche, le médaillon touché est retenu** : sa fiche est de
    nouveau ouverte au retour, pour que la page retrouvée soit bien celle qu'on lisait.
 3. **On mesure** (sa demande du 25/11/2026 : « Le plus de stats le mieux c'est. ») : chaque page
@@ -34,14 +34,20 @@ lui.
 - La cellule s'ouvre toujours en haut : son goût, la cellule n'est jamais cachée.
 - Le souvenir dure le temps de la visite. Recharger le jeu, ou le rouvrir le lendemain, repart
   du haut : rien n'est écrit dans le stockage du navigateur.
-- Toucher l'onglet déjà ouvert ne remonte plus en haut de la page : il ne fait rien, comme
-  toucher la rubrique déjà ouverte.
+- Ce qui emmène vers une page sans passer par ses onglets (« Me montrer » du guide, un
+  bandeau d'alerte, « Voir sur la carte », l'apparition d'un onglet) l'ouvre en haut : la chose
+  montrée doit être sous les yeux.
+- Retoucher l'onglet ou la rubrique déjà ouverts remonte en haut de la page.
+- Une page qui se remplit après coup (le muséum, une vue chargée à la demande) est redescendue
+  à sa hauteur quand elle grandit, tant que le joueur n'a pas touché la page ; le retour n'est
+  compté que quand la hauteur est atteinte.
 
 ## Conséquences
 
 - `window.scrollTo(0, 0)` quitte `App.tsx` ; la mémoire vit dans `game/placeScroll.ts`, appelée
   par `TabPages`, qui est toujours affiché. Elle lit la hauteur au fil du défilement et au
   moment où l'on touche l'écran ou une touche : au changement de page, la nouvelle page est
-  déjà posée et le navigateur ne dit plus où l'on était dans l'ancienne.
+  déjà posée et le navigateur ne dit plus où l'on était dans l'ancienne. Un onglet et une
+  rubrique se reconnaissent à leur `role="tab"`, celui ouvert à son `aria-selected`.
 - Le médaillon retenu vit dans `game/treeChoice.ts`, un par arbre (évolutions, troupes, gènes).
 - Le compte des gestes grandit d'un nom ; la base n'a rien à changer (ADR 0062).
