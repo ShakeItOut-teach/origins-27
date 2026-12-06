@@ -3,7 +3,7 @@ import { leavePlace, placeKey, scrollMemory, spotAt, touchOf } from "./placeScro
 import type { ScrollPage, Spots } from "./placeScroll";
 
 /**
- * Où l'on en était dans chaque page (ADR 0066) : chaque page rouvre à la hauteur où on l'avait
+ * Où l'on en était dans chaque page (ADR 0067) : chaque page rouvre à la hauteur où on l'avait
  * laissée quand on y revient par ses onglets ; la cellule rouvre toujours en haut.
  */
 describe("le nom d'une page", () => {

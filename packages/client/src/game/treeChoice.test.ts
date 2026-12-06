@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TreeName } from "./treeChoice";
 
 /**
- * Le médaillon touché dans chaque arbre de la recherche (ADR 0066) : en revenant dans la
+ * Le médaillon touché dans chaque arbre de la recherche (ADR 0067) : en revenant dans la
  * rubrique, sa fiche est de nouveau ouverte. La mémoire vit le temps de la visite : chaque test
  * repart d'une visite neuve, et pose lui-même ce qu'il vérifie.
  */

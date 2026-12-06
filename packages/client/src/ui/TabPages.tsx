@@ -63,7 +63,7 @@ const stay = (): void => undefined;
  */
 export function TabPages(props: Props) {
   const { state, lang, place } = props;
-  // Chaque page rouvre où on l'avait laissée ; la cellule, toujours en haut (ADR 0066).
+  // Chaque page rouvre où on l'avait laissée ; la cellule, toujours en haut (ADR 0067).
   useRememberedScroll(place);
   const rubric = place.rubric;
   if (place.tab === "cell" || rubric === null) return null;

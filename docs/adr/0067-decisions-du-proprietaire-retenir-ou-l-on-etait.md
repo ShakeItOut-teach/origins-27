@@ -1,4 +1,4 @@
-# ADR 0066 — Les décisions du propriétaire : retenir où l'on en était dans chaque onglet
+# ADR 0067 — Les décisions du propriétaire : retenir où l'on en était dans chaque onglet
 
 Date : 2026-12-06 · État : acceptée (demande du propriétaire du 06/12/2026). Remplace, dans
 l'ADR 0062, la conséquence « Changer de vue ramène en haut de la page » ; le reste de

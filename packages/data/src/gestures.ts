@@ -10,7 +10,7 @@ import { z } from "zod";
  * resté ouvert, devenu trop ancien pour le serveur, propose de recharger (tâche R-06) ;
  * `foeAtSeen` : un rapport de combat ouvert qui montre où était l'autre camp ; `foeAtMap` :
  * « Voir sur la carte » touché depuis ce rapport (ADR 0063) ; `spotBack` : une page rouverte à
- * l'endroit où on l'avait laissée (ADR 0066).
+ * l'endroit où on l'avait laissée (ADR 0067).
  * `tab…` : un onglet ouvert ; `rub…` : une rubrique d’onglet ouverte (le jeu par onglets,
  * ADR 0062).
  */

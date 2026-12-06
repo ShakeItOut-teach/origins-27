@@ -1,5 +1,5 @@
 /**
- * Le médaillon qu'on avait touché dans chaque arbre de la recherche (ADR 0066) : en revenant
+ * Le médaillon qu'on avait touché dans chaque arbre de la recherche (ADR 0067) : en revenant
  * dans la rubrique, sa fiche est de nouveau ouverte, là où l'on lisait. Le souvenir dure le
  * temps de la visite.
  */

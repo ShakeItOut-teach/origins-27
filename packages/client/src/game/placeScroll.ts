@@ -1,5 +1,5 @@
 /**
- * Où l'on en était dans chaque page (ADR 0066) : en revenant dans une page par ses onglets ou
+ * Où l'on en était dans chaque page (ADR 0067) : en revenant dans une page par ses onglets ou
  * ses rubriques, elle s'ouvre à l'endroit où on l'avait laissée. La cellule s'ouvre toujours en
  * haut : elle n'est jamais cachée. Ce qui emmène ailleurs (« Me montrer », un bandeau d'alerte,
  * « Voir sur la carte ») ouvre en haut, pour que la chose montrée soit sous les yeux ; retoucher

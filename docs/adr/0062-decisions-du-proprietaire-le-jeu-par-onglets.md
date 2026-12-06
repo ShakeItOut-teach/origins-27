@@ -124,7 +124,7 @@ lui.
 - Les onze boutons empilés sous la cellule disparaissent : leurs fiches deviennent des pages
   dans leur onglet. Les fiches gardent leur code ; `SheetFrame` sait s'afficher en page.
 - Changer de vue ramène en haut de la page (charte, § 6, « Bandeaux latéraux »). Remplacé le
-  06/12/2026 par l'ADR 0066 : chaque page rouvre là où on l'avait laissée.
+  06/12/2026 par l'ADR 0067 : chaque page rouvre là où on l'avait laissée.
 - Le guide des nouveautés (« Me montrer ») ouvre maintenant le bon onglet et la bonne rubrique.
 - « Voir sur la carte », dans un rapport de combat (ADR 0063), ferme le rapport et ouvre
   l'onglet Carte, sur sa carte, centrée sur la case. Ce passage se compte deux fois, et c'est
