@@ -1,0 +1,47 @@
+# ADR 0066 — Les décisions du propriétaire : retenir où l'on en était dans chaque onglet
+
+Date : 2026-12-06 · État : acceptée (demande du propriétaire du 06/12/2026). Remplace, dans
+l'ADR 0062, la conséquence « Changer de vue ramène en haut de la page » ; le reste de
+l'ADR 0062 reste vrai.
+
+## Contexte
+
+Le jeu est rangé en onglets depuis l'ADR 0062, et la recherche y est dessinée en arbre depuis
+le 06/12/2026 (plan, R-146). Chaque changement d'onglet ou de rubrique ramenait en haut de la
+page. Une fois l'arbre en ligne, le propriétaire a écrit, mot pour mot :
+
+> « là où ça défile, on peut, si arbre complété, demander à retenir l'endroit ou l'on était
+> pour y retourner à chaque retour dans l'onglet »
+
+Cet ADR garde ses mots tels qu'il les a écrits. Ce qui n'est pas entre guillemets n'est pas de
+lui.
+
+## Décision
+
+1. **Chaque page retient l'endroit où on l'a laissée.** Une page, c'est un onglet et sa
+   rubrique : Évoluer · Gènes et Évoluer · Troupes sont deux pages. En revenant dans une page,
+   elle s'ouvre à la hauteur où on lisait.
+2. **Dans les arbres de la recherche, le médaillon touché est retenu** : sa fiche est de
+   nouveau ouverte au retour, pour que la page retrouvée soit bien celle qu'on lisait.
+3. **On mesure** (sa demande du 25/11/2026 : « Le plus de stats le mieux c'est. ») : chaque page
+   rouverte plus bas que le haut est comptée, geste `spotBack` (règle C-17), et se lit sur
+   l'écran des statistiques du gardien avec les autres gestes.
+
+## Lectures de notre part (proposition, pas de lui)
+
+- « si arbre complété » est lu comme « maintenant que l'arbre est fait » : la mémoire vaut
+  pour toutes les pages qui défilent, pas seulement pour l'arbre.
+- La cellule s'ouvre toujours en haut : son goût, la cellule n'est jamais cachée.
+- Le souvenir dure le temps de la visite. Recharger le jeu, ou le rouvrir le lendemain, repart
+  du haut : rien n'est écrit dans le stockage du navigateur.
+- Toucher l'onglet déjà ouvert ne remonte plus en haut de la page : il ne fait rien, comme
+  toucher la rubrique déjà ouverte.
+
+## Conséquences
+
+- `window.scrollTo(0, 0)` quitte `App.tsx` ; la mémoire vit dans `game/placeScroll.ts`, appelée
+  par `TabPages`, qui est toujours affiché. Elle lit la hauteur au fil du défilement et au
+  moment où l'on touche l'écran ou une touche : au changement de page, la nouvelle page est
+  déjà posée et le navigateur ne dit plus où l'on était dans l'ancienne.
+- Le médaillon retenu vit dans `game/treeChoice.ts`, un par arbre (évolutions, troupes, gènes).
+- Le compte des gestes grandit d'un nom ; la base n'a rien à changer (ADR 0062).

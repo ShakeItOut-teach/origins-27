@@ -1284,6 +1284,22 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   L'arbre passe avant les phrases dans les trois rubriques ; les anciens styles des listes
   quittent la grande feuille.
 
+### R-147 — Retenir où l'on en était dans chaque onglet
+
+- **Règles :** C-15, C-17, F-01, F-02 ; décisions du propriétaire (ADR 0066)
+- **Gravité :** moyen
+- **Rôle :** `interface-senior`
+- **Fichiers :** `packages/client/src/game/placeScroll.ts`, `game/treeChoice.ts`,
+  `ui/TabPages.tsx`, les panneaux de la recherche, `App.tsx` ; le geste `spotBack` dans
+  `packages/data/src/gestures.ts`
+- **Constat :** le propriétaire : « là où ça défile, on peut, si arbre complété, demander à
+  retenir l'endroit ou l'on était pour y retourner à chaque retour dans l'onglet » (ADR 0066).
+  Chaque changement d'onglet ramenait en haut de la page.
+- **Terminé quand :** chaque page (onglet et rubrique) rouvre à la hauteur où on l'avait
+  laissée, la cellule toujours en haut ; chaque arbre rouvre sur le médaillon touché ; le
+  retour est compté (`spotBack`) ; essai au téléphone avec de vrais touchers.
+- **Fait :** livré le 06/12/2026.
+
 ## Lot 4 — Interface : pannes, accessibilité, justesse
 
 ### R-35 — Une réponse sans résumé d'absence ne bloque plus un nouvel appareil
