@@ -53,18 +53,21 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
 
 1. **Un tuto par mécanique.** La table des tutos (`packages/data/src/tutorials.ts`) dit, pour
    chacun, ce qu'il apprend : des éléments de la table de déblocage. Son chapitre est le palier
-   de son premier élément. Un test vérifie que chaque élément de la table de déblocage (hors
-   `cell` et `sugarCounter`, là dès la naissance, et ceux que le tuto « récolter » couvre) a un
-   tuto. C'est ainsi que les fourches des 27 chemins (ADR 0066) auront le leur.
+   de son premier élément. Un test vérifie que chaque élément de la table de déblocage a un tuto,
+   et un seul (`cell` et `sugarCounter`, là dès la naissance, sont ceux du tuto « Récolter »). C'est ainsi que les fourches des 27 chemins (ADR 0066) auront le leur.
 2. **Un tuto, ce sont des étapes.** Il y en a deux sortes :
-   - **être à un endroit** : un onglet et sa rubrique. L'étape est faite dès qu'on y est.
-     Sinon, l'anneau vise l'onglet, puis la rubrique ;
-   - **toucher un repère** : un élément de l'écran marqué `data-tuto="<repère>"`, une ou
-     plusieurs fois (« 3 / 10 »). Un bouton éteint ne se touche pas : le tuto attend, et le
+   - **être à un endroit** : un onglet et sa rubrique. L'étape est faite tant qu'on y est :
+     si l'on s'en va, elle redevient l'étape en cours et l'anneau vise l'onglet, puis la
+     rubrique ;
+   - **toucher un repère** : un élément de l'écran, une ou plusieurs fois (« 3 / 10 »).
+     `data` nomme le repère ; l'interface seule sait où le trouver
+     (`packages/client/src/game/tutorialMarks.ts`), le plus souvent par la marque de test déjà
+     posée sur l'élément. Un bouton éteint ne se touche pas : le tuto attend, et le
      bouton dit à côté ce qui manque (règle F-03).
 
-   Si le repère de l'étape en cours n'est pas à l'écran mais que celui d'une étape suivante y
-   est (une fiche déjà ouverte), le tuto saute à cette étape.
+   Quand le repère visé n'est pas à l'écran, l'anneau vise le chemin qui y mène : une étape
+   peut nommer, dans l'ordre, les repères à chercher à sa place (`via`), par exemple
+   l'organite dont la fiche porte le bouton.
 
 3. **Un seul tuto à la fois.** Le premier tuto d'un chapitre qui s'ouvre démarre aussitôt que
    l'écran est libre (pas de page de titre, de résumé du retour ni de fenêtre). Les autres
@@ -151,19 +154,20 @@ Une question s'ouvre à son palier, comme le reste. Première liste :
 
 ## 6. Les mesures (règle C-17)
 
-Ce sont des gestes comptés dans `usage_gestes`, par jour et par palier, sans joueur. La base
+Ce sont des gestes comptés dans `usage_gestes`, par jour et par palier, sans joueur. Leur nom
+n'a que des lettres (la base le vérifie). La base
 n'a rien à changer (ADR 0062). Ils se lisent sur l'écran du gardien, dans une partie
 « Tutos ».
 
-| Geste                                                       | Ce qu'il compte                                                                  |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `tutoGo<Id>`, `tutoOk<Id>`, `tutoNo<Id>`                    | un tuto commencé, fini, passé                                                    |
-| `tutoNoAt1` … `tutoNoAt4`                                   | l'étape où l'on a passé (4 : la quatrième ou plus loin)                          |
-| `tutoFirst5`, `tutoFirst15`, `tutoFirst60`, `tutoFirstLate` | du début du tuto au premier geste fait : moins de 5 s, 5 à 15 s, 15 à 60 s, plus |
-| `knowQuick`, `knowCalm`, `knowLong`                         | le temps passé sur « À savoir » : moins de 3 s, 3 à 10 s, plus de 10 s           |
-| `tutoReplay`                                                | un tuto rejoué depuis le « ? »                                                   |
-| `helpOpen`, `helpInTuto`                                    | le « ? » ouvert ; ouvert pendant un tuto                                         |
-| `faq<Id>`                                                   | une question fréquente ouverte                                                   |
+| Geste                                                                 | Ce qu'il compte                                                                  |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `tutoGo<Id>`, `tutoOk<Id>`, `tutoNo<Id>`                              | un tuto commencé, fini, passé                                                    |
+| `tutoNoStepOne`, `tutoNoStepTwo`, `tutoNoStepThree`, `tutoNoStepMore` | l'étape où l'on a passé                                                          |
+| `tutoFirstFast`, `tutoFirstSoon`, `tutoFirstSlow`, `tutoFirstLate`    | du début du tuto au premier geste fait : moins de 5 s, 5 à 15 s, 15 à 60 s, plus |
+| `knowQuick`, `knowCalm`, `knowLong`                                   | le temps passé sur « À savoir » : moins de 3 s, 3 à 10 s, plus de 10 s           |
+| `tutoReplay`                                                          | un tuto rejoué depuis le « ? »                                                   |
+| `helpOpen`, `helpInTuto`                                              | le « ? » ouvert ; ouvert pendant un tuto                                         |
+| `faq<Id>`                                                             | une question fréquente ouverte                                                   |
 
 Les durées sont des secondes réelles, lues sur l'horloge passée à l'application (règle F-18).
 Le retour des nouveaux joueurs jour après jour se lit déjà sur l'écran du gardien : on le
