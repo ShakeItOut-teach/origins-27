@@ -1,42 +1,38 @@
 /**
  * Les tutos branchés sur l'écran (ADR 0068). Tout ce qui décide est dans `tutorialRun.ts` et
- * `tutorial.ts`, testé ; ce hook ne fait que lire l'écran (où est le repère, a-t-il été
- * touché) et compter les gestes. Il ne bloque aucun toucher : il écoute.
+ * `tutorial.ts`, testé ; ce hook ne fait que lire l'écran (où est le repère, une fiche est-elle
+ * ouverte, où est tombé le toucher) et compter les gestes. Il ne bloque aucun toucher : il écoute.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { currentStep, readTutorialMemory, ringTarget, saveTutorialMemory } from "./tutorial";
-import { MARK_SELECTORS, canTeach, isAtPlace, placeSelector } from "./tutorialMarks";
-import { advance, bandOf, closeKnow, openSession, placeChanged, skip, touch } from "./tutorialRun";
+import { MARK_SELECTORS, isAtPlace, placeSelector } from "./tutorialMarks";
+import {
+  advance,
+  bandOf,
+  closeKnow,
+  openSession,
+  placeChanged,
+  ringFrom,
+  sameRing,
+  screenFree,
+  skip,
+  startable,
+  tapped,
+} from "./tutorialRun";
 import { noteGesture } from "./gestures";
-import type { Band, Move, Scene, TutorialSession } from "./tutorialRun";
+import type { Band, Move, Ring, Scene, TutorialSession } from "./tutorialRun";
 import type { Place, TabsContext } from "./tabs";
-import type { Tutorial, TutorialMark } from "@o27/data";
+import type { TutorialMark } from "@o27/data";
 
 export interface TutorialInput {
   readonly tier: number;
   readonly now: number;
   readonly here: Place;
   readonly tabs: TabsContext;
-  /**
-   * Rien d'autre ne demande l'attention : un tuto peut commencer. Une fiche ouverte par-dessus
-   * l'écran (un voile) le fait attendre aussi, sauf le choix d'une mutation.
-   */
+  /** Rien d'autre ne demande l'attention (page de titre, résumé du retour, page ouverte). */
   readonly free: boolean;
-  /** Un choix est ouvert (une mutation) : seul un tuto qui commence par le toucher commence. */
+  /** Le choix d'une mutation est ouvert. */
   readonly choosing: boolean;
-}
-
-/** L'anneau : la place de l'élément visé, et s'il est sur une planche noire. */
-export interface Ring {
-  readonly top: number;
-  readonly left: number;
-  readonly width: number;
-  readonly height: number;
-  /** Un élément sur toute la largeur n'a pas besoin de flèche. */
-  readonly wide: boolean;
-  readonly plate: boolean;
-  /** La largeur de l'écran : la flèche n'en sort pas. */
-  readonly room: number;
 }
 
 export interface TutorialView {
@@ -57,18 +53,16 @@ function shown(selector: string): Element | null {
 
 const markShown = (mark: TutorialMark): boolean => shown(MARK_SELECTORS[mark]) !== null;
 
+const veilOpen = (): boolean => document.querySelector(".veil") !== null;
+
 function sceneOf(input: TutorialInput): Scene {
   return {
     tier: input.tier,
     now: input.now,
     isAt: (place) => isAtPlace(input.here, place),
-    free: input.free && (input.choosing || document.querySelector(".veil") === null),
-    canStart: (tutorial: Tutorial) => {
-      const first = tutorial.steps[0];
-      if (first === undefined || !canTeach(tutorial.steps, input.tabs)) return false;
-      if ("at" in first) return !input.choosing;
-      return ringTarget(first, markShown) !== null;
-    },
+    free: screenFree({ free: input.free, choosing: input.choosing, veilOpen: veilOpen() }),
+    canStart: (tutorial) =>
+      startable(tutorial, { tabs: input.tabs, choosing: input.choosing, shown: markShown }),
   };
 }
 
@@ -82,20 +76,13 @@ function ringOf(session: TutorialSession, input: TutorialInput): Ring | null {
     target.kind === "mark" ? MARK_SELECTORS[target.mark] : placeSelector(input.here, target.place);
   const element = shown(selector);
   if (element === null) return null;
-  const box = element.getBoundingClientRect();
-  return {
-    top: Math.round(box.top),
-    left: Math.round(box.left),
-    width: Math.round(box.width),
-    height: Math.round(box.height),
-    wide: box.width > window.innerWidth * 0.6,
-    plate: element.closest(".lens") !== null,
+  return ringFrom({
+    box: element.getBoundingClientRect(),
     room: window.innerWidth,
-  };
+    plate: element.closest(".lens") !== null,
+    hidden: veilOpen() && element.closest(".veil") === null,
+  });
 }
-
-const sameRing = (a: Ring | null, b: Ring | null): boolean =>
-  JSON.stringify(a) === JSON.stringify(b);
 
 export function useTutorial(input: TutorialInput): TutorialView {
   const [session, setSession] = useState(() =>
@@ -129,21 +116,16 @@ export function useTutorial(input: TutorialInput): TutorialView {
     });
   }, [apply, tab, rubric]);
 
-  // Les touchers : sur le repère attendu, le tuto avance ; ailleurs, « À savoir » se ferme.
+  // Les touchers : on lit où le doigt est tombé, `tapped` décide.
   useEffect(() => {
     const onClick = (event: MouseEvent): void => {
       const target = event.target;
       if (!(target instanceof Element)) return;
-      const now = latest.current.now;
-      if (current.current.know !== null && target.closest("[data-tuto-know]") === null) {
-        apply(closeKnow(current.current, now));
-      }
-      const running = current.current.running;
-      if (running === null) return;
-      const step = currentStep(running, (place) => isAtPlace(latest.current.here, place));
-      if (step === null || !("touch" in step.step)) return;
-      if (target.closest(MARK_SELECTORS[step.step.touch]) === null) return;
-      apply(touch(current.current, step.step.touch, sceneOf(latest.current)));
+      const tap = {
+        inKnow: target.closest("[data-tuto-know]") !== null,
+        hits: (mark: TutorialMark) => target.closest(MARK_SELECTORS[mark]) !== null,
+      };
+      apply(tapped(current.current, tap, sceneOf(latest.current)));
     };
     document.addEventListener("click", onClick, true);
     return () => {

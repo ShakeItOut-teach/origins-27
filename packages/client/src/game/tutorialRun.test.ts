@@ -1,17 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { TUTORIAL_VALUES } from "@o27/data";
-import type { TutorialPlace } from "@o27/data";
-import { TUTORIAL_GAP_MS, startTutorial } from "./tutorial";
+import { MAX_RELEASED_TIER, TUTORIAL_VALUES } from "@o27/data";
+import type { TutorialMark, TutorialPlace } from "@o27/data";
+import { TUTORIAL_GAP_MS, knowGesture, startTutorial, tutorialOf } from "./tutorial";
 import type { TutorialMemory } from "./tutorial";
 import {
   advance,
   arrowOf,
+  bandMarks,
   bandOf,
   chapterNumeral,
   closeKnow,
   openSession,
   placeChanged,
+  ringFrom,
+  sameRing,
+  screenFree,
   skip,
+  startable,
+  tapped,
   touch,
 } from "./tutorialRun";
 import type { Scene } from "./tutorialRun";
@@ -146,5 +152,109 @@ describe("la flèche gravée", () => {
     expect(arrowOf({ ...box, left: 20 }, 120)?.turn).toBe(-90);
     expect(arrowOf({ ...box, left: 20 }, 120)?.top).toBe(100 + 40 + 6 + 8 + 32 - 13);
     expect(arrowOf({ ...box, wide: true }, 400)).toBeNull();
+  });
+});
+
+describe("ce que l'écran laisse faire", () => {
+  it("une fiche ouverte fait attendre, sauf le choix d'une mutation", () => {
+    expect(screenFree({ free: true, choosing: false, veilOpen: false })).toBe(true);
+    expect(screenFree({ free: true, choosing: false, veilOpen: true })).toBe(false);
+    expect(screenFree({ free: true, choosing: true, veilOpen: true })).toBe(true);
+    expect(screenFree({ free: false, choosing: true, veilOpen: false })).toBe(false);
+  });
+
+  it("un tuto commence si ses endroits existent et que son premier repère est à l'écran", () => {
+    const tabs = { tier: MAX_RELEASED_TIER, inAlliance: false };
+    const all = () => true;
+    const none = () => false;
+    const build = tutorialOf("Build");
+    expect(startable(build, { tabs, choosing: false, shown: none })).toBe(true);
+    expect(startable(build, { tabs, choosing: true, shown: all })).toBe(false);
+    const mutate = tutorialOf("Mutate");
+    expect(startable(mutate, { tabs, choosing: true, shown: all })).toBe(true);
+    expect(startable(mutate, { tabs, choosing: true, shown: none })).toBe(false);
+    const only = (mark: TutorialMark) => mark === "mutationConfirm";
+    expect(startable(mutate, { tabs, choosing: true, shown: only })).toBe(false);
+    const help = tutorialOf("HelpAlly");
+    expect(startable(help, { tabs, choosing: false, shown: all })).toBe(false);
+    const joined = { tier: MAX_RELEASED_TIER, inAlliance: true };
+    expect(startable(help, { tabs: joined, choosing: false, shown: all })).toBe(true);
+  });
+});
+
+describe("l'anneau lu à l'écran", () => {
+  const box = { top: 10.4, left: 20.6, width: 40, height: 30 };
+
+  it("arrondi, large au-delà de six dixièmes de l'écran, sur planche ou non", () => {
+    expect(ringFrom({ box, room: 375, plate: true, hidden: false })).toEqual({
+      top: 10,
+      left: 21,
+      width: 40,
+      height: 30,
+      wide: false,
+      plate: true,
+      room: 375,
+    });
+    const large = { ...box, width: 300 };
+    expect(ringFrom({ box: large, room: 375, plate: false, hidden: false })?.wide).toBe(true);
+  });
+
+  it("aucun anneau sur ce qu'une fiche ouverte recouvre", () => {
+    expect(ringFrom({ box, room: 375, plate: false, hidden: true })).toBeNull();
+  });
+
+  it("le même anneau ne se redessine pas", () => {
+    const a = ringFrom({ box, room: 375, plate: false, hidden: false });
+    const b = ringFrom({ box, room: 375, plate: false, hidden: false });
+    expect(sameRing(a, b)).toBe(true);
+    expect(sameRing(a, null)).toBe(false);
+    expect(sameRing(null, null)).toBe(true);
+    expect(sameRing(a, ringFrom({ box, room: 800, plate: false, hidden: false }))).toBe(false);
+  });
+});
+
+describe("un toucher", () => {
+  const knowing = { ...openSession(none, 0), know: { id: "Harvest" as const, shownAt: 0 } };
+
+  it("hors de « À savoir », il le ferme ; dedans, non", () => {
+    const outside = tapped(knowing, { inKnow: false, hits: () => false }, scene({ now: 2000 }));
+    expect(outside.session.know).toBeNull();
+    expect(outside.gestures).toEqual([knowGesture(2000)]);
+    const inside = tapped(knowing, { inKnow: true, hits: () => false }, scene());
+    expect(inside.session).toBe(knowing);
+  });
+
+  it("sur le repère attendu, le tuto avance ; ailleurs, rien", () => {
+    const running = advance(openSession(none, 0), scene()).session;
+    const missed = tapped(running, { inKnow: false, hits: () => false }, scene());
+    expect(missed.session).toBe(running);
+    const hit = tapped(running, { inKnow: false, hits: (mark) => mark === "cell" }, scene());
+    expect(hit.session.running?.taps).toBe(1);
+    const idle = openSession(none, 0);
+    expect(tapped(idle, { inKnow: false, hits: () => true }, scene()).session).toBe(idle);
+  });
+
+  it("fermer « À savoir » et finir un tuto d'un même toucher comptent les deux", () => {
+    let session = advance(openSession(none, 0), scene()).session;
+    for (let tap = 1; tap < harvests; tap++) {
+      session = touch(session, "cell", scene()).session;
+    }
+    const both = { ...session, know: { id: "Build" as const, shownAt: 0 } };
+    const move = tapped(both, { inKnow: false, hits: (mark) => mark === "cell" }, scene());
+    expect(move.gestures[0]).toBe(knowGesture(1000));
+    expect(move.gestures).toContain("tutoOkHarvest");
+    expect(move.save).toBe(true);
+  });
+});
+
+describe("les signes du bandeau", () => {
+  it("un signe par geste, plein s'il est fait ; le geste en cours, jamais au-delà du dernier", () => {
+    const band = { id: "Build" as const, chapter: 1, done: 1, total: 3, taps: null };
+    expect(bandMarks(band, { done: "x", left: "o" })).toEqual({ marks: "xoo", step: 2 });
+    expect(bandMarks({ ...band, done: 3 }, { done: "x", left: "o" })).toEqual({
+      marks: "xxx",
+      step: 3,
+    });
+    expect(bandMarks({ ...band, done: 4 }, { done: "x", left: "o" }).marks).toBe("xxxx");
   });
 });

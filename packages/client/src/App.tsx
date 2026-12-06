@@ -219,7 +219,7 @@ export function App({
     losses: number;
   } | null>(null);
   const state = useSyncExternalStore(store.subscribe, store.getState);
-  /** La page « Le guide » derrière le « ? » (jusqu'à la page d'aide, TU-04). */
+  /** La page « Le guide » derrière le « ? ». */
   const [guideOpen, setGuideOpen] = useState(false);
   const t = (key: TextKey): string => translate(lang, key);
   const [selected, setSelected] = useState<OrganelleId | null>(null);

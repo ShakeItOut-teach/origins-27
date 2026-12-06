@@ -8,6 +8,8 @@ export const enTutorials = {
   "tuto.gotIt": "Got it",
   "tuto.steps": "Step {n} of {m}",
   "tuto.taps": "{n} / {m}",
+  "tuto.markDone": "●",
+  "tuto.markLeft": "○",
 
   "stats.tutorials.title": "Tutorials (30 days)",
   "stats.tutorials.text": "Each tutorial: started, finished, skipped.",

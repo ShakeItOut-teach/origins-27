@@ -82,12 +82,17 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
 
    Quand le repère visé n'est pas à l'écran, l'anneau vise le chemin qui y mène : une étape
    peut nommer, dans l'ordre, les repères à chercher à sa place (`via`), par exemple
-   l'organite dont la fiche porte le bouton.
+   l'organite dont la fiche porte le bouton. « Le rang 2 » et « Le rang 3 » n'entourent que
+   les boutons « +1 » des cellules de ce rang, celles qui arrivent avec leur élément de la table
+   de déblocage.
 
 3. **Un seul tuto à la fois.** Le premier tuto d'un chapitre qui s'ouvre démarre aussitôt que
    l'écran est libre (pas de page de titre, de résumé du retour ni de fenêtre). Les autres
    attendent `TUTORIAL_GAP_MS`, environ une minute de jeu, après la fin du précédent. Il n'y a
-   plus de suite de fenêtres.
+   plus de suite de fenêtres. Une seule fenêtre laisse démarrer un tuto : le choix d'une
+   mutation, et seulement un tuto qui commence par toucher ce qu'elle montre (« Choisir une
+   mutation »). L'anneau ne se dessine jamais autour d'un élément qu'une fenêtre ouverte
+   recouvre.
 4. **« Passer »** arrête le tuto ; il reste « à faire » dans le « ? ». Rejouer un tuto fait ne
    change pas son état.
 5. **Ce que l'appareil retient** : les tutos faits et passés, sous la clé `o27.tutos.v1` (règle

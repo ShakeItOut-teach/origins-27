@@ -10,6 +10,8 @@ export const frTutorials = {
   "tuto.gotIt": "Compris",
   "tuto.steps": "Geste {n} sur {m}",
   "tuto.taps": "{n} / {m}",
+  "tuto.markDone": "●",
+  "tuto.markLeft": "○",
 
   "stats.tutorials.title": "Tutos (30 jours)",
   "stats.tutorials.text": "Chaque tuto : commencé, fini, passé.",

@@ -3,12 +3,25 @@
  * les boutons qui portent déjà un `data-testid` : aucun composant n'a besoin de changer pour
  * qu'un tuto le montre.
  */
-import type { TutorialMark, TutorialPlace, TutorialStep } from "@o27/data";
+import { BALANCE, TROOP_IDS, UNLOCKS } from "@o27/data";
+import type { TutorialMark, TutorialPlace, TutorialStep, UiElementId } from "@o27/data";
 import { settlePlace } from "./tabs";
 import type { Place, TabsContext } from "./tabs";
 
 const id = (testId: string): string => `[data-testid="${testId}"]`;
 const startsWith = (prefix: string): string => `[data-testid^="${prefix}"]`;
+
+/** Les cellules filles qui arrivent avec cet élément de la table de déblocage (un rang). */
+export function troopsOf(element: UiElementId): string[] {
+  const tier = UNLOCKS.find((unlock) => unlock.ui.includes(element))?.tier;
+  return TROOP_IDS.filter((troop) => BALANCE.troops[troop].tier === tier);
+}
+
+/** Les boutons « +1 » des seules cellules de ce rang. */
+const trainOf = (element: UiElementId): string =>
+  troopsOf(element)
+    .map((troop) => `button${id(`train-${troop}`)}`)
+    .join(", ");
 
 /** Le sélecteur de chaque repère. Un repère ajouté à la liste sans sélecteur est refusé. */
 export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
@@ -27,6 +40,8 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   preySend: id("prey-send"),
   autoHarvest: id("auto-harvest"),
   train: `button${startsWith("train-")}`,
+  trainRankTwo: trainOf("rank2Troops"),
+  trainRankThree: trainOf("higherRanks"),
   questClaim: startsWith("claim-"),
   rival: `button.rival${startsWith("rival-")}`,
   raidSend: id("rival-raid"),

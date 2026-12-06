@@ -5,6 +5,7 @@
  */
 import {
   currentStep,
+  ringTarget,
   firstGestureGesture,
   knowGesture,
   nextTutorial,
@@ -17,6 +18,9 @@ import {
   tutorialOf,
 } from "./tutorial";
 import { tutorialChapter } from "@o27/data";
+import { roman } from "./roman";
+import { canTeach } from "./tutorialMarks";
+import type { TabsContext } from "./tabs";
 import type { Running, TutorialMemory } from "./tutorial";
 import type { Gesture, Tutorial, TutorialId, TutorialMark, TutorialPlace } from "@o27/data";
 
@@ -163,30 +167,26 @@ export function bandOf(
   };
 }
 
-const ROMAN: readonly (readonly [number, string])[] = [
-  [10, "X"],
-  [9, "IX"],
-  [5, "V"],
-  [4, "IV"],
-  [1, "I"],
-];
-
 /** Le numéro d'un chapitre, en chiffres romains : le palier plus un. */
 export function chapterNumeral(chapter: number): string {
-  let left = chapter + 1;
-  let text = "";
-  for (const [value, letters] of ROMAN) {
-    while (left >= value) {
-      text += letters;
-      left -= value;
-    }
-  }
-  return text;
+  return roman(chapter + 1);
+}
+
+/** Les signes du bandeau : un par geste, plein s'il est fait ; et le geste en cours, pour la lecture à voix haute. */
+export function bandMarks(
+  band: Band,
+  signs: { readonly done: string; readonly left: string },
+): { readonly marks: string; readonly step: number } {
+  const left = Math.max(0, band.total - band.done);
+  return {
+    marks: signs.done.repeat(band.done) + signs.left.repeat(left),
+    step: Math.min(band.done + 1, band.total),
+  };
 }
 
 /** La marge entre l'élément et l'anneau, et la taille de la flèche gravée. */
 export const RING_PAD = 6;
-const ARROW = { width: 64, height: 26, gap: 8 } as const;
+export const ARROW = { width: 64, height: 26, gap: 8 } as const;
 
 /**
  * Où poser la flèche : à gauche de l'anneau, pointée vers lui ; à droite quand il n'y a pas la
@@ -213,5 +213,104 @@ export function arrowOf(
     left: box.left + box.width / 2 - ARROW.width / 2,
     top: box.top + box.height + RING_PAD + ARROW.gap + ARROW.width / 2 - ARROW.height / 2,
     turn: -90,
+  };
+}
+
+/** L'écran est-il libre pour qu'un tuto commence ? Une fiche ouverte (un voile) le fait attendre, sauf le choix d'une mutation. */
+export function screenFree(look: {
+  readonly free: boolean;
+  readonly choosing: boolean;
+  readonly veilOpen: boolean;
+}): boolean {
+  return look.free && (look.choosing || !look.veilOpen);
+}
+
+/**
+ * Ce tuto peut-il commencer ? Ses endroits existent ; pendant un choix, seul un tuto qui commence
+ * par un toucher commence ; et ce premier toucher (ou le chemin qui y mène) est à l'écran.
+ */
+export function startable(
+  tutorial: Tutorial,
+  look: {
+    readonly tabs: TabsContext;
+    readonly choosing: boolean;
+    readonly shown: (mark: TutorialMark) => boolean;
+  },
+): boolean {
+  const first = tutorial.steps[0];
+  if (first === undefined || !canTeach(tutorial.steps, look.tabs)) return false;
+  if ("at" in first) return !look.choosing;
+  return ringTarget(first, look.shown) !== null;
+}
+
+/** L'anneau : la place de l'élément visé, s'il est sur une planche noire, et la largeur de l'écran. */
+export interface Ring {
+  readonly top: number;
+  readonly left: number;
+  readonly width: number;
+  readonly height: number;
+  /** Un élément sur plus de la moitié de l'écran n'a pas besoin de flèche. */
+  readonly wide: boolean;
+  readonly plate: boolean;
+  readonly room: number;
+}
+
+/**
+ * L'anneau autour d'un élément lu à l'écran. Aucun quand une fiche ouverte le cache : l'anneau
+ * ne se dessine jamais par-dessus une fenêtre, autour de ce qu'elle recouvre.
+ */
+export function ringFrom(seen: {
+  readonly box: {
+    readonly top: number;
+    readonly left: number;
+    readonly width: number;
+    readonly height: number;
+  };
+  readonly room: number;
+  readonly plate: boolean;
+  readonly hidden: boolean;
+}): Ring | null {
+  if (seen.hidden) return null;
+  return {
+    top: Math.round(seen.box.top),
+    left: Math.round(seen.box.left),
+    width: Math.round(seen.box.width),
+    height: Math.round(seen.box.height),
+    wide: seen.box.width > seen.room * 0.6,
+    plate: seen.plate,
+    room: seen.room,
+  };
+}
+
+export const sameRing = (a: Ring | null, b: Ring | null): boolean =>
+  a === b ||
+  (a !== null &&
+    b !== null &&
+    a.top === b.top &&
+    a.left === b.left &&
+    a.width === b.width &&
+    a.height === b.height &&
+    a.wide === b.wide &&
+    a.plate === b.plate &&
+    a.room === b.room);
+
+/**
+ * Un toucher n'importe où : hors de « À savoir », il le ferme ; sur le repère attendu, le tuto
+ * avance. `hits` dit si le toucher est tombé sur un repère.
+ */
+export function tapped(
+  session: TutorialSession,
+  tap: { readonly inKnow: boolean; readonly hits: (mark: TutorialMark) => boolean },
+  scene: Scene,
+): Move {
+  const closed = tap.inKnow ? still(session) : closeKnow(session, scene.now);
+  const running = closed.session.running;
+  const step = running === null ? null : currentStep(running, scene.isAt);
+  if (step === null || !("touch" in step.step) || !tap.hits(step.step.touch)) return closed;
+  const moved = touch(closed.session, step.step.touch, scene);
+  return {
+    session: moved.session,
+    gestures: [...closed.gestures, ...moved.gestures],
+    save: closed.save || moved.save,
   };
 }

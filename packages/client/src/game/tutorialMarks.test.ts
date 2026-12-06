@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { MAX_RELEASED_TIER, TUTORIALS, TUTORIAL_MARKS, TUTORIAL_PLACES } from "@o27/data";
+import {
+  BALANCE,
+  MAX_RELEASED_TIER,
+  TROOP_IDS,
+  TUTORIALS,
+  TUTORIAL_MARKS,
+  TUTORIAL_PLACES,
+} from "@o27/data";
 import {
   MARK_SELECTORS,
   TUTORIAL_PLACE_OF,
@@ -7,6 +14,7 @@ import {
   canTeach,
   isAtPlace,
   placeSelector,
+  troopsOf,
 } from "./tutorialMarks";
 
 /** Le code de l'interface, tests exclus. */
@@ -47,6 +55,29 @@ function tagsWith(name: string, isPrefix: boolean): string[] {
 }
 
 const everything = { tier: MAX_RELEASED_TIER, inAlliance: true };
+
+describe("les cellules d'un rang", () => {
+  const named = (selector: string): string[] =>
+    [...selector.matchAll(/data-testid="train-([a-zA-Z]+)"/g)].map(([, troop]) => troop ?? "");
+
+  it("« rang 2 » et « rang 3 » n'entourent que les cellules de ce rang, toutes", () => {
+    const two = named(MARK_SELECTORS.trainRankTwo);
+    const three = named(MARK_SELECTORS.trainRankThree);
+    expect(two.length).toBeGreaterThan(0);
+    expect(three.length).toBeGreaterThan(0);
+    expect(two).toEqual(troopsOf("rank2Troops"));
+    expect(three).toEqual(troopsOf("higherRanks"));
+    const first = TROOP_IDS[0];
+    expect(two).not.toContain(first);
+    expect(three).not.toContain(first);
+    expect(two.filter((troop) => three.includes(troop))).toEqual([]);
+    const tiers = new Map(
+      Object.entries(BALANCE.troops).map(([troop, data]) => [troop, data.tier]),
+    );
+    expect(new Set(two.map((troop) => tiers.get(troop))).size).toBe(1);
+    expect(new Set(three.map((troop) => tiers.get(troop))).size).toBe(1);
+  });
+});
 
 describe("les repères des tutos à l'écran", () => {
   it("chaque repère vise un `data-testid` qui existe dans l'interface", () => {

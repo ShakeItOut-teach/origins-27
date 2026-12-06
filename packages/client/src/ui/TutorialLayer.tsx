@@ -1,9 +1,9 @@
 import type { TextKey } from "@o27/data";
 import { fillText } from "../game/researchTree";
 import { tutorialText } from "../game/tutorial";
-import { RING_PAD, arrowOf, chapterNumeral } from "../game/tutorialRun";
-import type { Band } from "../game/tutorialRun";
-import type { Ring, TutorialView } from "../game/useTutorial";
+import { ARROW, RING_PAD, arrowOf, bandMarks, chapterNumeral } from "../game/tutorialRun";
+import type { Band, Ring } from "../game/tutorialRun";
+import type { TutorialView } from "../game/useTutorial";
 import "./TutorialLayer.css";
 
 type Translate = (key: TextKey) => string;
@@ -11,26 +11,25 @@ type Translate = (key: TextKey) => string;
 /** Le bandeau d'objectif, dans le flux de la page : il ne cache rien (ADR 0068). */
 function TutorialBand({ t, band, onSkip }: { t: Translate; band: Band; onSkip: () => void }) {
   const goal: TextKey = `tuto.${band.id}.goal`;
-  const marks =
-    band.taps === null
-      ? "●".repeat(band.done) + "○".repeat(Math.max(0, band.total - band.done))
-      : fillText(t("tuto.taps"), { n: band.taps.done, m: band.taps.of });
+  const { marks, step } = bandMarks(band, { done: t("tuto.markDone"), left: t("tuto.markLeft") });
   return (
-    <section className="tuto-band" data-testid="tuto-band" aria-live="polite">
+    <section className="tuto-band" data-testid="tuto-band">
       <div className="tuto-band-text">
         <p className="tuto-kicker">
           <span>{fillText(t("tuto.kicker"), { n: chapterNumeral(band.chapter) })}</span>
           <span
             className="tuto-marks"
-            aria-label={fillText(t("tuto.steps"), {
-              n: Math.min(band.done + 1, band.total),
-              m: band.total,
-            })}
+            role="img"
+            aria-label={fillText(t("tuto.steps"), { n: step, m: band.total })}
           >
-            {marks}
+            {band.taps === null
+              ? marks
+              : fillText(t("tuto.taps"), { n: band.taps.done, m: band.taps.of })}
           </span>
         </p>
-        <p className="tuto-goal">{tutorialText(t(goal), t)}</p>
+        <p className="tuto-goal" aria-live="polite">
+          {tutorialText(t(goal), t)}
+        </p>
       </div>
       <button type="button" className="tuto-skip" data-testid="tuto-skip" onClick={onSkip}>
         {t("tuto.skip")}
@@ -42,6 +41,7 @@ function TutorialBand({ t, band, onSkip }: { t: Translate; band: Band; onSkip: (
 /** L'anneau et la flèche gravée : ils ne captent aucun toucher, tout reste jouable. */
 function TutorialRing({ ring }: { ring: Ring }) {
   const arrow = arrowOf(ring, ring.room);
+  const box = `0 0 ${String(ARROW.width)} ${String(ARROW.height)}`;
   const tone = ring.plate ? " is-plate" : "";
   return (
     <>
@@ -59,9 +59,9 @@ function TutorialRing({ ring }: { ring: Ring }) {
       {arrow !== null && (
         <svg
           className={`tuto-arrow${tone}`}
-          width="64"
-          height="26"
-          viewBox="0 0 64 26"
+          width={ARROW.width}
+          height={ARROW.height}
+          viewBox={box}
           aria-hidden="true"
           style={{
             top: arrow.top,

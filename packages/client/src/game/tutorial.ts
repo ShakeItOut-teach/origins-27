@@ -127,13 +127,14 @@ export function nextTutorial(input: {
   readonly canStart?: (tutorial: Tutorial) => boolean;
 }): Tutorial | null {
   const canStart = input.canStart ?? (() => true);
-  const pending = pendingTutorials(input.tier, input.memory).filter(canStart);
+  const pending = pendingTutorials(input.tier, input.memory);
   const fresh = pending.find(
-    (tutorial) => tutorialChapter(tutorial) === input.tier && opensChapter(tutorial),
+    (tutorial) =>
+      tutorialChapter(tutorial) === input.tier && opensChapter(tutorial) && canStart(tutorial),
   );
   if (fresh !== undefined) return fresh;
   if (input.now - input.since < TUTORIAL_GAP_MS) return null;
-  return pending[0] ?? null;
+  return pending.find(canStart) ?? null;
 }
 
 /** Un tuto qui commence. */
