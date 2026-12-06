@@ -931,7 +931,8 @@ robots, à transformer en tests dans RJ-04 :
 
 - **Le souffle.** `simulateHuman` (`packages/bots/src/human.ts`), 27 jours, graine du monde 27
   (sa crise est l'anoxie), graines 1 à 8, place égale à la graine ; profils « dix » (10
-  connexions, 2 attaques par jour) et « trois » (3 et 1). L'effet de la branche est imité en
+  connexions, 2 attaques par jour) et « trois » (3 et 1) ; la mesure « avant » ajoute « agressif »
+  (10 connexions, 6 attaques par jour) et « absent » (« dix » qui ne vient plus après le jour 24). L'effet de la branche est imité en
   retouchant en mémoire la production de la Mitochondrie (`milliPerSecondPerLevel`, 500) à
   chaque ordre et à chaque fin de jour, pour que le sucre produit monte du bonus de la branche
   dans la zone du moment ; la Fermentation reçoit en plus de quoi annuler l'anoxie de zone et la
@@ -1020,6 +1021,17 @@ et Metopus donnent +5 % de puissance totale des jours 6 à 13 ; l'Érythropsidin
 des jours 13 à 21 ; les troupes du corps +3 à +5 % des jours 19 à 21. Sans effet sur l'issue
 des combats, seulement sur les classements.
 
+**Les trois cibles, au réglage 4 :**
+
+1. bilan de chaque branche à moins de 10 points de 100 : **atteinte**, de justesse à la
+   deuxième fourche (Magnétosomes 91, Ocelle 109) ;
+2. écart entre deux souffles sous 6 points, hors du jour de crise : **pas atteinte**. Tenue aux
+   jours 4 à 8 (3,0 points) et 9 à 16 (0,2). Manquée aux jours 17 à 21 (8,5 points, Fermentation
+   +9,4 contre Chimiosynthèse +0,9 ; la crise du jour 19 y pèse, mais l'armée intacte compte
+   encore les jours 20 et 21) et 22 à 27 (6,5 points, Photosynthèse +5,3 contre Fermentation
+   −1,2). Le réglage du souffle est à reprendre dans RJ-04 avec le vrai moteur ;
+3. sortie des eaux le même jour que sans branche (jour 22) : **atteinte** (96 saisons sur 96).
+
 **Ce que les robots y gagnent ou y perdent.** Ils gagnent 2 à 4 % de puissance sur la saison
 avec n'importe quel souffle, et une troupe neuve aux jours 4, 9 et 17. Ils ne perdent rien de
 leur calendrier (zones, sortie des eaux au jour 22). Entre eux, le contre change les marges
@@ -1032,7 +1044,10 @@ le réduire), les trajets des Magnétosomes, le butin des Pseudopodes, l'espionn
 l'adaptation des rivaux, les combos autres que Fermentation et crise, et les organismes simulés
 (leur force ne change pas).
 
-**Pour rejouer.** Un fichier de test hors du dépôt appelle `simulateHuman` avec `observe.order`
+**Pour rejouer.** Les outils et leurs relevés sont gardés dans l'atelier, hors du dépôt :
+`C:\Users\thier\Desktop\origins-27\research_notes\rj-01-27-chemins\` (`mesure.test.ts`,
+`mesure.config.mjs`, `duel.cjs` pour le modèle de combat, `eco2.cjs`, relevés `*.jsonl`). Le
+fichier de test appelle `simulateHuman` avec `observe.order`
 et `observe.dayEnd`, qui relèvent la partie (troupes, `totalPower`, `modifierPercent`,
 `defensePower`, `productionRate`) et retouchent `BALANCE.organelles.mitochondrion.effect`
 en mémoire ; une configuration `vitest` qui n'inclut que ce fichier ; commande

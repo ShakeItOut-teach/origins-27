@@ -51,8 +51,14 @@ Ce que l'ancien jeu apportait, et que l'on garde (relevé de `memoire-ancien-jeu
 `archive/brouillon-v1`) : les fourches exclusives (`js/03-regles.js:67-68`, `79-80`), la
 fermeture définitive de l'autre branche et de sa suite (`js/11-moteur.js:139-142`), le cycle
 « bat / craint » avec **×2 et ×½** (`js/03-regles.js:60-62`, `js/05-troupes.js:74`), un dessin
-par branche sur la cellule (`js/19-carte.js:173-193`), et des rivaux qui s'adaptent
-(`js/12-evenements.js:59-64`), refaits ici par la graine, jamais par `Math.random`.
+sur la cellule pour certaines branches (Photosynthèse, Flagelle, Toxines, Harpon, Pili,
+`js/19-carte.js:173-193` ; la Chimiosynthèse et l'Ocelle n'en avaient pas), et des rivaux qui
+s'adaptent (`js/12-evenements.js:59-64`), refaits ici par la graine, jamais par `Math.random`.
+Nous allons plus loin que l'ancien jeu : un dessin pour **chacune** des neuf branches.
+
+Attention à un nom : dans l'ancien jeu, les Magnétosomes étaient la suite de l'**Ocelle**
+(`js/03-regles.js:82`), pas du Flagelle. Ici, ils deviennent une branche à part, sœur de
+l'Ocelle.
 
 ## 2. Le principe
 
@@ -134,11 +140,11 @@ régulière et tient quand l'air manque. Une formule à deux nombres par branche
 
 ### Fourche 2 — Percevoir (jour 9, palier 9)
 
-| Branche (mot simple)     | Effet                                                                                                                                                                                                                            | Caractère                           | Troupe           |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------- |
-| Magnétosomes (Boussole)  | trajets **−20 %** (`travelTime`) : attaques, chasses, renforts et récoltes lointaines                                                                                                                                            | chaîne de perles noires (magnétite) | Nauplius         |
-| Ocelle (Œil)             | espionne **avec deux niveaux de plus** et déjoue de même les espions (règle nouvelle, sur `versus.ts:205`) ; **voit venir les attaques** 30 minutes avant au lieu de 10 (`warningMinutes`, `balance.ts:575`) ; défense **+15 %** | tache oculaire rouge                | Érythropsidinium |
-| Pseudopodes (Englobeuse) | butin porté **+25 %** (`carry`) ; protéines de chasse **+15 %** (`huntProteins`)                                                                                                                                                 | lobes mouvants                      | Foraminifère     |
+| Branche (mot simple)     | Effet                                                                                                                                                                                                                                                | Caractère                           | Troupe           |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------- |
+| Magnétosomes (Boussole)  | trajets **−20 %** (`travelTime`) : attaques, chasses, renforts et récoltes lointaines                                                                                                                                                                | chaîne de perles noires (magnétite) | Nauplius         |
+| Ocelle (Œil)             | espionne **avec deux niveaux de plus** et déjoue de même les espions (règle nouvelle, sur `versus.ts:205`) ; **voit venir les attaques** 30 minutes avant au lieu de 10 (règle nouvelle, sur `warningMinutes`, `balance.ts:575`) ; défense **+15 %** | tache oculaire rouge                | Érythropsidinium |
+| Pseudopodes (Englobeuse) | butin porté **+25 %** (`carry`) ; protéines de chasse **+15 %** (`huntProteins`)                                                                                                                                                                     | lobes mouvants                      | Foraminifère     |
 
 ### Fourche 3 — Le corps (jour 17, palier 11)
 
@@ -342,10 +348,15 @@ Les combos sont à vérifier sur les 27 espèces par la mesure de RJ-04 (partie 
 - **Ils s'adaptent au corps, par la graine.** À partir du jour 17, toutes les 12 heures (comme
   les 720 minutes de l'ancien jeu), un organisme sur quatre, choisi par la graine et
   l'époque, prend le corps qui bat **le corps le plus choisi par les humains de son monde** à
-  l'époque précédente (compté par le serveur dans la foule) ; à défaut d'humains, celui qui bat
+  l'époque précédente (compté par le serveur) ; à défaut d'humains, celui qui bat
   le corps du joueur. Les autres gardent leur corps de graine. La Gazette l'annonce (« Les
   rivaux s'adaptent : les Coques gagnent l'océan »). Conséquence voulue : le corps le plus
   pris devient un peu moins sûr, ce qui empêche une branche de dominer.
+- **Ce qui fixe le corps d'un organisme pour une époque** est un compte **enregistré par le
+  serveur** à la fin de l'époque précédente, pas la foule du moment : tous les joueurs du monde
+  voient le même corps pendant douze heures. **Une attaque déjà partie garde le corps vu au
+  départ** : un ×2 lu avant l'attaque ne devient pas ×½ à l'arrivée (lisible avant l'attaque).
+  Le détail est à régler par `backend-senior` dans RJ-04.
 - Leur force ne change pas : leurs gardes et leurs attaques suivent toujours le jour et la
   zone. Seules les troupes de branche du joueur sentent leur branche.
 - La graine décide qui s'adapte et quand, jamais l'issue d'un combat (B-25).
@@ -418,21 +429,21 @@ nom).
 ## 12. Pour janvier : deux solutions, à égalité
 
 La page que nous lui avons montrée annonçait pour janvier la première fourche et le contre
-entre branches (nos mots, rappelés dans l'ADR 0066, « Ce qui reste à trancher »). Or le contre montré porte sur le corps, au jour 17. Deux façons de tenir la
+entre branches (nos mots, rappelés dans l'ADR 0066, « Ce qui reste à trancher »). Or le contre montré porte sur le corps, au jour 16 sur la page (17 dans cette proposition). Deux façons de tenir la
 promesse. Les deux livrent la fourche du jour 4 complète (effets, trois troupes, caractères,
 écran) ; l'herbier (RJ-06) peut venir après janvier dans les deux cas.
 
-|                                                     | **A — livrer aussi la fourche du corps**                                                                                          | **B — un contre à la fourche du jour 4**                                                                                                                     |
-| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Ce qui part en janvier                              | fourches 1 (jour 4) et 3 (jour 17) ; la fourche 2 vient après janvier                                                             | fourche 1 (jour 4) avec son cercle Photosynthèse → Fermentation → Chimiosynthèse                                                                             |
-| Le contre                                           | celui que le propriétaire a vu : Coque, Grand prédateur, Colonie, au jour 17                                                      | dès le jour 4, sur les troupes de rang 2                                                                                                                     |
-| Troupes et gravures                                 | 6 troupes, 6 gravures                                                                                                             | 3 troupes, 3 gravures                                                                                                                                        |
-| Ce qu'il faut en plus de B                          | 3 troupes de rang 4, 3 caractères, l'adaptation des rivaux, deux écrans de fourche, la fourche 3 sans la 2 dans l'ordre des choix | —                                                                                                                                                            |
-| Travail (estimation)                                | environ 3 semaines                                                                                                                | environ 2 semaines                                                                                                                                           |
-| Espèces en janvier                                  | 9 (souffle × corps), un nom à deux parties ; la perception s'insère ensuite                                                       | aucune espèce : un souffle seulement ; les 27 viennent avec les fourches 2 et 3                                                                              |
-| Ce que le joueur vit                                | un choix économique au jour 4, puis au jour 17 le choix qui décide des combats de fin de saison, pendant la course à l'APEX       | un choix au jour 4 qui pèse tout de suite dans les combats (rapport des forces de −45 à +100 %, partie 15), puis s'efface quand les rangs 3 à 5 font l'armée |
-| Risque                                              | deux gros écrans pour janvier ; un jour 17 qui se vit avant d'avoir appris le contre ailleurs                                     | un contre fort tôt dans la saison, quand les joueurs découvrent encore le jeu ; un contre qui ne compte presque plus après le jour 17                        |
-| Si l'on prend le contre à chaque fourche (partie 6) | la fourche 1 reçoit son cercle plus tard, ou dès janvier (A + B)                                                                  | la règle est déjà celle de toutes les fourches                                                                                                               |
+|                                                     | **A — livrer aussi la fourche du corps**                                                                                          | **B — un contre à la fourche du jour 4**                                                                                                                    |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ce qui part en janvier                              | fourches 1 (jour 4) et 3 (jour 17) ; la fourche 2 vient après janvier                                                             | fourche 1 (jour 4) avec son cercle Photosynthèse → Fermentation → Chimiosynthèse                                                                            |
+| Le contre                                           | celui que le propriétaire a vu : Coque, Grand prédateur, Colonie, au jour 16 sur la page (17 ici)                                 | dès le jour 4, sur les troupes de rang 2                                                                                                                    |
+| Troupes et gravures                                 | 6 troupes, 6 gravures                                                                                                             | 3 troupes, 3 gravures                                                                                                                                       |
+| Ce qu'il faut en plus de B                          | 3 troupes de rang 4, 3 caractères, l'adaptation des rivaux, deux écrans de fourche, la fourche 3 sans la 2 dans l'ordre des choix | —                                                                                                                                                           |
+| Travail (estimation)                                | environ 3 semaines                                                                                                                | environ 2 semaines                                                                                                                                          |
+| Espèces en janvier                                  | 9 (souffle × corps), un nom à deux parties ; la perception s'insère ensuite                                                       | aucune espèce : un souffle seulement ; les 27 viennent avec les fourches 2 et 3                                                                             |
+| Ce que le joueur vit                                | un choix économique au jour 4, puis au jour 17 le choix qui décide des combats de fin de saison, pendant la course à l'APEX       | un choix au jour 4 qui pèse tout de suite dans les combats (rapport des forces de −45 à +98 %, partie 15), puis s'efface quand les rangs 3 à 5 font l'armée |
+| Risque                                              | deux gros écrans pour janvier ; un jour 17 qui se vit avant d'avoir appris le contre ailleurs                                     | un contre fort tôt dans la saison, quand les joueurs découvrent encore le jeu ; un contre qui ne compte presque plus après le jour 17                       |
+| Si l'on prend le contre à chaque fourche (partie 6) | la fourche 1 reçoit son cercle plus tard, ou dès janvier (A + B)                                                                  | la règle est déjà celle de toutes les fourches                                                                                                              |
 
 Les durées sont des estimations de l'agent, à revoir avec `backend-senior` et
 `interface-senior`.
@@ -459,14 +470,15 @@ d'identifiant de joueur dans le relevé) :
 ## 14. La compatibilité (C-16, B-20)
 
 - **Sauvegardes.** L'état gagne `paths` (trois branches, chacune `null` tant que non choisie)
-  et neuf troupes de plus dans `troops` : la version de sauvegarde monte de 13 à 14
-  (`SAVE_VERSION`, `packages/core/src/save-version.ts:9`). Une sauvegarde 13 se relit avec trois
-  `null` et zéro troupe de branche ; un exemple figé de la version 14 rejoint les tests (B-20).
+  et neuf troupes de plus dans `troops` : la version de sauvegarde monte d'un cran
+  (`SAVE_VERSION`, 13 aujourd'hui, `packages/core/src/save-version.ts:9` ; plus si RJ-03 l'a déjà
+  montée). Une sauvegarde d'avant se relit avec trois
+  `null` et zéro troupe de branche ; un exemple figé de la version suivante rejoint les tests (B-20).
 - **Mondes déjà ouverts.** Mis en ligne en pleine saison, rien n'est retiré : chaque joueur voit
   s'ouvrir, une à une, les fourches des paliers qu'il a déjà atteints, et choisit à son rythme.
   Les branches des organismes viennent d'une suite tirée à part : aucun nom, aucune sorte, aucun
   gisement ne bouge. L'adaptation ne commence qu'au jour 17 du monde.
-- **Pages restées ouvertes.** Une page d'avant reçoit une partie en version 14 : elle propose de
+- **Pages restées ouvertes.** Une page d'avant reçoit une partie de la version suivante : elle propose de
   recharger, sans boucler (règle C-16, mécanisme existant de `isNewerSave`,
   `save-version.ts:12-16`). Elle n'envoie jamais `choosePath`.
 - **Nouveau site, ancien serveur.** Le site ne montre la fourche que si la partie reçue porte
@@ -512,9 +524,13 @@ médiane des 8 graines) :
 
 Aucune branche ne domine et aucune ne mène toute la saison : la Chimiosynthèse mène au début,
 la Photosynthèse à la fin, la Fermentation le jour de la crise anoxique (+18 % au jour 19,
-l'armée ne meurt pas de faim). L'écart entre deux souffles reste sous 6 points, hors du jour de
-crise. La Chimiosynthèse finit un peu en dessous (+2,3 % contre +3,9 %) : à revoir dans RJ-04
-avec le vrai moteur, une chose à la fois.
+l'armée ne meurt pas de faim). **La cible « écart entre deux souffles sous 6 points » n'est
+tenue qu'en début de saison** : 3,0 points aux jours 4 à 8, 0,2 aux jours 9 à 16. Elle ne l'est
+pas ensuite : 8,5 points aux jours 17 à 21 (Fermentation +9,4 contre Chimiosynthèse +0,9 ; la
+crise du jour 19 y pèse, mais son effet dure les jours 20 et 21) et 6,5 points aux jours 22 à
+27 (Photosynthèse +5,3 contre Fermentation −1,2). La Chimiosynthèse finit aussi un peu en
+dessous sur la saison (+2,3 % contre +3,9 %). Ces trois écarts sont à régler dans RJ-04 avec
+le vrai moteur, une chose à la fois.
 
 ## 16. Les règles nouvelles (à passer à `backend-senior`)
 
@@ -553,5 +569,5 @@ Ce que les données ne savent pas dire aujourd'hui, et que le moteur devra appre
   marges et les pertes plus souvent que l'issue.
 - Les troupes de rang 3 au jour 9 avancent un peu la montée en puissance de tous, organismes
   simulés compris : à mesurer dans RJ-07.
-- L'adaptation des rivaux dépend de la foule que le serveur envoie : deux joueurs du même monde
-  peuvent la voir avec quelques minutes d'écart.
+- L'adaptation des rivaux demande que le serveur enregistre, à chaque époque, le corps le plus
+  choisi par les humains du monde : rien de tel n'existe aujourd'hui (à construire dans RJ-04).
