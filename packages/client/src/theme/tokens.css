@@ -118,4 +118,7 @@
   --layer-alarm: 30;
   /* Une légende posée sur une planche, devant ce qui s'y trouve (les lieux de la goutte). */
   --layer-plate-legend: 1;
+  /* Les tutos (ADR 0068) : l'anneau, la flèche et « À savoir », devant les fiches et le choix
+     d'une mutation qu'ils montrent, derrière la page de titre. L'anneau ne capte aucun toucher. */
+  --layer-tuto: 70;
 }

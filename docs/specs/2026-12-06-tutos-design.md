@@ -125,17 +125,19 @@ joueur peut faire tout de suite :
 - « Récolter » compte des touchers, car un toucher rapporte une fraction d'ATP ;
 - « Migrer », « Un prédateur » et « Le compagnon » montrent où aller au lieu d'exiger le geste
   entier ;
-- « Une deuxième ressource » suit le jeu actuel, où le Ribosome fabrique les briques.
+- « Une deuxième ressource » suit le jeu actuel, où le Ribosome fabrique les briques. Elle vient
+  avant « Monter le Noyau » : l'amélioration du Noyau demande des briques, et rien d'autre n'en
+  fabrique encore.
 
 Une étape vers un bouton de fiche passe d'abord par l'organite qui la porte (`via`, section 3).
 
 | Ch.  | Tuto                           | Objectif                                       | À savoir                                                                                                       | Étapes                                                 |
 | ---- | ------------------------------ | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| I    | Récolter                       | Touchez la cellule : récoltez {harvests} fois. | Chaque toucher récolte du {r:sugar}, le carburant de votre cellule.                                            | la cellule ×{harvests}                                 |
+| I    | Récolter                       | Touchez la cellule : récoltez {harvests} fois. | {r:sugar} : le carburant de votre cellule. Chaque toucher en récolte.                                          | la cellule ×{harvests}                                 |
 | II   | Construire un organite         | Construisez votre premier organite.            | Chaque organite a un rôle. Le chiffre vert dit ce que vous gagnez par minute, même absent.                     | Cellule → un emplacement libre → le bouton de la fiche |
 | III  | Choisir une mutation           | Choisissez votre première mutation.            | Elle vaut pour toute la saison et change l’allure de votre créature.                                           | une mutation → Choisir                                 |
-| III  | Monter le Noyau                | Montez le {o:nucleus} d’un niveau.             | Aucun organite ne dépasse le niveau du {o:nucleus}. Montez-le d’abord.                                         | Cellule → Noyau → le bouton de la fiche                |
 | III  | Une deuxième ressource         | Construisez l’organite {o:ribosome}.           | Il fabrique les {r:bricks}, que demandent les grands organites.                                                | Cellule → Ribosome → le bouton de la fiche             |
+| III  | Monter le Noyau                | Montez le {o:nucleus} d’un niveau.             | Aucun organite ne dépasse le niveau du {o:nucleus}. Montez-le d’abord.                                         | Cellule → Noyau → le bouton de la fiche                |
 | IV   | Envoyer une expédition         | Envoyez une expédition dans la goutte.         | Une expédition coûte de l’énergie. Elle revient seule : 1 toutes les {energyMinutes} min, jusqu’à {energyMax}. | Carte → un lieu → Envoyer                              |
 | V    | Faire naître une cellule fille | Faites naître une cellule fille.               | Elles chassent, attaquent et défendent. Chacune mange sur vos réserves.                                        | Cellule → Faire naître                                 |
 | V    | Chasser une proie              | Chassez une proie de la goutte.                | La chasse rapporte des {r:proteins} : elles paient les mutations. Touchez la bulle pour aider.                 | Carte → une proie → Chasser                            |

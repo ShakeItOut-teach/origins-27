@@ -1688,46 +1688,6 @@ p {
   font-weight: 600;
 }
 
-/* Le guide des nouveautés : une fiche à la fois, qui dit ce que c'est et y emmène. */
-.guide-card {
-  text-align: left;
-  justify-items: stretch;
-}
-
-.guide-card h2 {
-  margin: 0;
-}
-
-.guide-card p {
-  margin: 0;
-  line-height: 1.45;
-}
-
-.guide-card .guide-kicker {
-  color: var(--madder);
-  font-family: var(--font-number);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.guide-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.guide-actions .button {
-  flex: 1 1 140px;
-}
-
-.link-button.guide-skip {
-  justify-self: center;
-  color: var(--ink-soft);
-  font-size: 14px;
-  font-weight: 400;
-}
-
 .guide-list {
   display: grid;
   gap: var(--space-4);

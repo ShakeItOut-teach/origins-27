@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./speed";
+import { TUTORIALS_KEY } from "./tutorial";
 
 function memory(): Pick<Storage, "getItem" | "setItem" | "removeItem"> & { keys: () => string[] } {
   const data = new Map<string, string>();
@@ -41,10 +42,11 @@ describe("essai accéléré", () => {
     expect(clock60()).toBe(1_000_000 + 1_200_000 + 60_000);
   });
 
-  it("recommencer efface la partie d'essai et son horloge, rien d'autre", () => {
+  it("recommencer efface la partie d'essai, son horloge et les tutos vus, rien d'autre", () => {
     const storage = memory();
     storage.setItem("o27.partie-locale.v1", "vraie partie");
     storage.setItem(TRIAL_SAVE_KEY, "essai");
+    storage.setItem(TUTORIALS_KEY, "{}");
     trialClock(storage, () => 5, 600);
     resetTrial(storage);
     expect(storage.keys()).toEqual(["o27.partie-locale.v1"]);

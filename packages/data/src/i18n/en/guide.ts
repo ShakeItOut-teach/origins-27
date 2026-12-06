@@ -48,12 +48,7 @@ export const enGuide = {
   "guide.open": "The guide",
   "guide.title": "The guide",
   "guide.text": "Everything your cell has discovered, in the order it appeared.",
-  "guide.new": "New",
-  "guide.count": "{n} to discover",
   "guide.show": "Show me",
-  "guide.next": "Next",
-  "guide.done": "Got it",
-  "guide.skip": "Skip all",
   "guide.build.title": "Building",
   "guide.build.text":
     "Tap an empty slot around the Nucleus: an organelle is built there. The {o:mitochondrion} makes {r:sugar} on its own, the {o:vacuole} keeps your stores, the {o:cilia} make your cells swim: trips in the ocean are shorter. Building takes time: the timer shows it.",

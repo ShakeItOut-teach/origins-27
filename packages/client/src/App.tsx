@@ -25,7 +25,7 @@ import {
   productionRate,
 } from "@o27/core";
 import type { AbsenceSummary, PlayerState } from "@o27/core";
-import { BALANCE, MAX_RELEASED_TIER, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
 import type {
   BannerId,
   EvolutionId,
@@ -97,8 +97,9 @@ import type { feedReport } from "./ui/FeedsPanel";
 import { CrisisSheet } from "./ui/SeasonSheets";
 import { SeasonDay } from "./ui/SeasonDay";
 import { TroopPanel } from "./ui/TroopPanel";
-import { GuideCard, GuideSheet } from "./ui/GuidePanel";
-import { pendingGuide, readGuideSeen, saveGuideSeen } from "./game/guide";
+import { GuideSheet } from "./ui/GuidePanel";
+import { TutorialLayer } from "./ui/TutorialLayer";
+import { useTutorial } from "./game/useTutorial";
 import { useNewReports } from "./game/reports-seen";
 import { useMapTabOnFocus } from "./game/mapFocus";
 import type { GuideTarget } from "@o27/data";
@@ -208,7 +209,6 @@ export function App({
   /** Dernière récompense de ligue reçue. */
   // Vrais termes de la biologie ou mots simples : le choix du joueur, gardé sur l'appareil.
   const [science, setScienceChoice] = useState(() => savedScience(window.localStorage) ?? true);
-  const [termsAsked, setTermsAsked] = useState(() => savedScience(window.localStorage) !== null);
   const [lexiconOpen, setLexiconOpen] = useState(false);
   setScience(science);
   /** Contenu du dernier coffre ouvert. */
@@ -219,14 +219,10 @@ export function App({
     losses: number;
   } | null>(null);
   const state = useSyncExternalStore(store.subscribe, store.getState);
-  /** Les fiches du guide déjà lues sur cet appareil, la page « Le guide », et la pause du guide. */
-  const [guideSeen, setGuideSeen] = useState(() => readGuideSeen(window.localStorage, state.tier));
+  /** La page « Le guide » derrière le « ? » (jusqu'à la page d'aide, TU-04). */
   const [guideOpen, setGuideOpen] = useState(false);
-  const [guidePaused, setGuidePaused] = useState(false);
-  const guideSawSheet = useRef(false);
   const t = (key: TextKey): string => translate(lang, key);
   const [selected, setSelected] = useState<OrganelleId | null>(null);
-  const [reveal, setReveal] = useState<number | null>(null);
   const [touched, setTouched] = useState(state.counters.harvests > 0);
   // Une partie neuve s'ouvre sur la page de titre ; « Naître » la lève et fait naître la cellule.
   const [titlePage, setTitlePage] = useState(state.counters.harvests === 0);
@@ -241,9 +237,6 @@ export function App({
     () =>
       store.onEvents((events) => {
         for (const event of events) {
-          if (event.type === "tierReached" && event.tier >= 1 && event.tier <= MAX_RELEASED_TIER) {
-            setReveal(event.tier);
-          }
           if (event.type === "expeditionReturned" && event.lost >= MICRO) {
             setLoss({ resource: event.resource, amount: event.lost });
           }
@@ -356,7 +349,7 @@ export function App({
   const show = (element: Parameters<typeof isVisible>[0]): boolean =>
     isVisible(element, state.tier);
   // Au bout du chemin ordinaire, la fenêtre « Aller plus loin » s'ouvre d'elle-même, une fois.
-  const quiet = absence === null && reveal === null && selected === null && termsAsked;
+  const quiet = absence === null && selected === null;
   const pathDone = show("upgradeButton") && ordinaryPathDone(state);
   useEffect(() => {
     if (!quiet || !pathDone || window.localStorage.getItem(ADVANCED_SEEN_KEY) !== null) return;
@@ -383,8 +376,7 @@ export function App({
     mutationPool(state).length > 0 &&
     state.resources.proteins >= nextMutationPrice(state);
   const slots = ORGANELLE_IDS.filter((id) => BALANCE.organelles[id].tier <= state.tier);
-  const choosing =
-    absence === null && reveal === null && state.mutationOffer !== null && show("mutationChoice");
+  const choosing = absence === null && state.mutationOffer !== null && show("mutationChoice");
 
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
   const here = settlePlace(place, tabsContext);
@@ -408,7 +400,7 @@ export function App({
     setAdvancedOpen(false);
     go("evolve", next);
   };
-  // Le guide des nouveautés : une fiche par chose apparue, quand rien d'autre n'est ouvert.
+  // Les tutos (ADR 0068) : un tuto commence quand rien d'autre n'est ouvert.
   const sheetOpen =
     accountOpen ||
     battle !== null ||
@@ -421,34 +413,14 @@ export function App({
     landed !== null ||
     enlisted !== null ||
     evolved !== null;
-  // Après « Me montrer », le guide attend : que la fiche ouverte se referme, ou vingt secondes.
-  // Un autre onglet que la cellule compte aussi : le guide reprend au retour sur la cellule.
-  const looking = sheetOpen || selected !== null || here.tab !== "cell";
-  useEffect(() => {
-    if (!guidePaused) return;
-    if (looking) {
-      guideSawSheet.current = true;
-      return;
-    }
-    const timer = window.setTimeout(
-      () => {
-        setGuidePaused(false);
-      },
-      guideSawSheet.current ? 1500 : 20_000,
-    );
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [guidePaused, looking]);
-  const guidePending = pendingGuide(state.tier, guideSeen);
-  const guideStep =
-    quiet && !choosing && !titlePage && !sheetOpen && !guidePaused ? guidePending[0] : undefined;
-  const markGuide = (ids: readonly string[]): void => {
-    const next = new Set(guideSeen);
-    for (const id of ids) next.add(id);
-    saveGuideSeen(window.localStorage, next);
-    setGuideSeen(next);
-  };
+  const tutorial = useTutorial({
+    tier: state.tier,
+    now: state.now,
+    here,
+    tabs: tabsContext,
+    free: absence === null && !titlePage && !sheetOpen,
+    choosing,
+  });
   /** « Me montrer » : on emmène le joueur là où se trouve la nouveauté. */
   const guideGo = (target: GuideTarget): void => {
     setGuideOpen(false);
@@ -621,17 +593,15 @@ export function App({
           }}
         />
       )}
-      {(lexiconOpen || (!termsAsked && state.tier >= 1 && absence === null && reveal === null)) && (
+      {lexiconOpen && (
         <LexiconSheet
           lang={lang}
           onClose={() => {
             saveScience(window.localStorage, science);
-            setTermsAsked(true);
             setLexiconOpen(false);
           }}
           onChoose={(value) => {
             saveScience(window.localStorage, value);
-            setTermsAsked(true);
             setScienceChoice(value);
           }}
         />
@@ -672,6 +642,7 @@ export function App({
           crisisRate(state, productionRate(state, id)) - (id === "sugar" ? upkeepRate(state) : 0)
         }
       />
+      <TutorialLayer t={t} view={tutorial} />
       <header className="counters">
         {counters.map((id) => {
           // Ce que les touchers de la dernière minute ont rapporté, en plus de la production.
@@ -1438,49 +1409,6 @@ export function App({
             </button>
           </div>
         </div>
-      )}
-
-      {absence === null && reveal !== null && (
-        <div className="veil" role="dialog" aria-modal="true">
-          <div className="note" data-testid="reveal">
-            <h2>{t(`unlock.${String(reveal)}.title` as TextKey)}</h2>
-            <p>{t(`unlock.${String(reveal)}.text` as TextKey)}</p>
-            <button
-              type="button"
-              className="button"
-              onClick={() => {
-                // La carte vient de s'ouvrir : on y emmène le joueur.
-                if (reveal === 3 || reveal === 6) go("map");
-                if (reveal === 5) go("rivals");
-                setReveal(null);
-              }}
-            >
-              {t("action.continue")}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {guideStep !== undefined && (
-        <GuideCard
-          key={guideStep.id}
-          t={t}
-          step={guideStep}
-          count={guidePending.length}
-          onShow={(target) => {
-            markGuide([guideStep.id]);
-            // Le guide attend que le joueur ait regardé avant de montrer la fiche suivante.
-            guideSawSheet.current = false;
-            setGuidePaused(true);
-            guideGo(target);
-          }}
-          onNext={() => {
-            markGuide([guideStep.id]);
-          }}
-          onSkip={() => {
-            markGuide(guidePending.map((step) => step.id));
-          }}
-        />
       )}
 
       {choosing && (

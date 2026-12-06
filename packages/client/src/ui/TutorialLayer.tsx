@@ -1,0 +1,110 @@
+import type { TextKey } from "@o27/data";
+import { fillText } from "../game/researchTree";
+import { tutorialText } from "../game/tutorial";
+import { RING_PAD, arrowOf, chapterNumeral } from "../game/tutorialRun";
+import type { Band } from "../game/tutorialRun";
+import type { Ring, TutorialView } from "../game/useTutorial";
+import "./TutorialLayer.css";
+
+type Translate = (key: TextKey) => string;
+
+/** Le bandeau d'objectif, dans le flux de la page : il ne cache rien (ADR 0068). */
+function TutorialBand({ t, band, onSkip }: { t: Translate; band: Band; onSkip: () => void }) {
+  const goal: TextKey = `tuto.${band.id}.goal`;
+  const marks =
+    band.taps === null
+      ? "●".repeat(band.done) + "○".repeat(Math.max(0, band.total - band.done))
+      : fillText(t("tuto.taps"), { n: band.taps.done, m: band.taps.of });
+  return (
+    <section className="tuto-band" data-testid="tuto-band" aria-live="polite">
+      <div className="tuto-band-text">
+        <p className="tuto-kicker">
+          <span>{fillText(t("tuto.kicker"), { n: chapterNumeral(band.chapter) })}</span>
+          <span
+            className="tuto-marks"
+            aria-label={fillText(t("tuto.steps"), {
+              n: Math.min(band.done + 1, band.total),
+              m: band.total,
+            })}
+          >
+            {marks}
+          </span>
+        </p>
+        <p className="tuto-goal">{tutorialText(t(goal), t)}</p>
+      </div>
+      <button type="button" className="tuto-skip" data-testid="tuto-skip" onClick={onSkip}>
+        {t("tuto.skip")}
+      </button>
+    </section>
+  );
+}
+
+/** L'anneau et la flèche gravée : ils ne captent aucun toucher, tout reste jouable. */
+function TutorialRing({ ring }: { ring: Ring }) {
+  const arrow = arrowOf(ring, ring.room);
+  const tone = ring.plate ? " is-plate" : "";
+  return (
+    <>
+      <div
+        className={`tuto-ring${tone}`}
+        data-testid="tuto-ring"
+        aria-hidden="true"
+        style={{
+          top: ring.top - RING_PAD,
+          left: ring.left - RING_PAD,
+          width: ring.width + RING_PAD * 2,
+          height: ring.height + RING_PAD * 2,
+        }}
+      />
+      {arrow !== null && (
+        <svg
+          className={`tuto-arrow${tone}`}
+          width="64"
+          height="26"
+          viewBox="0 0 64 26"
+          aria-hidden="true"
+          style={{
+            top: arrow.top,
+            left: arrow.left,
+            transform: `rotate(${String(arrow.turn)}deg)`,
+          }}
+        >
+          <path d="M4 13 H54" />
+          <path d="M44 4 L58 13 L44 22" />
+          <path d="M4 7 L11 13 L4 19" />
+          <path d="M11 7 L18 13 L11 19" />
+        </svg>
+      )}
+    </>
+  );
+}
+
+/**
+ * Les tutos à l'écran : le bandeau d'objectif, l'anneau sur le geste à faire, et « À savoir »
+ * quand c'est fait. Rien ne bloque : « Passer » est toujours là, « À savoir » s'efface au
+ * premier toucher.
+ */
+export function TutorialLayer({ t, view }: { t: Translate; view: TutorialView }) {
+  const know = view.session.know;
+  const text: TextKey | null = know === null ? null : `tuto.${know.id}.know`;
+  return (
+    <>
+      {view.band !== null && <TutorialBand t={t} band={view.band} onSkip={view.skip} />}
+      {view.ring !== null && <TutorialRing ring={view.ring} />}
+      {text !== null && (
+        <aside className="tuto-know" data-tuto-know="" data-testid="tuto-know" aria-live="polite">
+          <p className="tuto-kicker">{t("tuto.done")}</p>
+          <p className="tuto-know-text">{tutorialText(t(text), t)}</p>
+          <button
+            type="button"
+            className="tuto-got-it"
+            data-testid="tuto-got-it"
+            onClick={view.gotIt}
+          >
+            {t("tuto.gotIt")}
+          </button>
+        </aside>
+      )}
+    </>
+  );
+}

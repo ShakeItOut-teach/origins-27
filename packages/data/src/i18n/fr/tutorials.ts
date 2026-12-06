@@ -9,6 +9,7 @@ export const frTutorials = {
   "tuto.done": "✓ Fait · À savoir",
   "tuto.gotIt": "Compris",
   "tuto.steps": "Geste {n} sur {m}",
+  "tuto.taps": "{n} / {m}",
 
   "stats.tutorials.title": "Tutos (30 jours)",
   "stats.tutorials.text": "Chaque tuto : commencé, fini, passé.",
@@ -42,7 +43,7 @@ export const frTutorials = {
 
   "tuto.Harvest.title": "Récolter",
   "tuto.Harvest.goal": "Touchez la cellule : récoltez {harvests} fois.",
-  "tuto.Harvest.know": "Chaque toucher récolte du {r:sugar}, le carburant de votre cellule.",
+  "tuto.Harvest.know": "{r:sugar} : le carburant de votre cellule. Chaque toucher en récolte.",
   "tuto.Build.title": "Construire un organite",
   "tuto.Build.goal": "Construisez votre premier organite.",
   "tuto.Build.know":

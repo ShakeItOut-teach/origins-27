@@ -47,12 +47,7 @@ export const frGuide = {
   "guide.open": "Le guide",
   "guide.title": "Le guide",
   "guide.text": "Tout ce que votre cellule a découvert, dans l’ordre où c’est apparu.",
-  "guide.new": "Nouveau",
-  "guide.count": "{n} à découvrir",
   "guide.show": "Me montrer",
-  "guide.next": "Suivant",
-  "guide.done": "Compris",
-  "guide.skip": "Tout passer",
   "guide.build.title": "Construire",
   "guide.build.text":
     "Touchez un emplacement vide autour du Noyau : un organite s’y construit. Chacun a son rôle : {o:mitochondrion} produit sans vous, {o:vacuole} garde vos réserves, et {o:cilia} font nager vos cellules : les trajets dans l’océan sont plus courts. Un chantier prend du temps : le minuteur le montre.",

@@ -1,0 +1,129 @@
+/*
+ * Les tutos (ADR 0068). Le bandeau est dans le flux de la page, au-dessus des compteurs et sous
+ * le jour de la saison : il ne cache rien. L'anneau et la flèche sont posés devant tout, sans
+ * capter aucun toucher. « À savoir » se pose au-dessus de la barre des onglets. Rien ne clignote
+ * ni ne grossit (charte, § 8).
+ */
+
+.tuto-band {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-5) var(--space-3) var(--space-1);
+  border: 1px solid var(--ink);
+  box-shadow:
+    inset 0 0 0 3px var(--paper),
+    inset 0 0 0 4px var(--ink);
+  background: var(--paper);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  font-family: var(--font-text);
+  color: var(--ink);
+}
+
+.tuto-band-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.tuto-kicker {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: 0;
+  font-family: var(--font-number);
+  font-size: var(--font-size-1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.tuto-marks {
+  letter-spacing: 0.2em;
+  color: var(--prussian);
+}
+
+.tuto-goal {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-4);
+  line-height: 1.3;
+}
+
+.tuto-skip {
+  min-height: var(--touch);
+  border: 0;
+  background: none;
+  padding: 0 var(--space-1);
+  font: inherit;
+  font-size: var(--font-size-3);
+  color: var(--ink-soft);
+  text-decoration: underline;
+}
+
+.tuto-ring,
+.tuto-arrow {
+  position: fixed;
+  z-index: var(--layer-tuto);
+  pointer-events: none;
+  color: var(--prussian);
+}
+
+.tuto-ring {
+  border: 2px solid currentcolor;
+  border-radius: 4px;
+  outline: 1px solid currentcolor;
+  outline-offset: 4px;
+}
+
+.tuto-ring.is-plate,
+.tuto-arrow.is-plate {
+  color: var(--plate-prussian);
+}
+
+.tuto-arrow {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.tuto-know {
+  position: fixed;
+  right: var(--space-3);
+  bottom: calc(var(--tabs-room, 0px) + var(--dock-room, 0px) + var(--space-3));
+  left: calc(var(--tabs-side, 0px) + var(--space-3));
+  z-index: var(--layer-tuto);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  max-width: 560px;
+  border-top: 1px solid var(--ink);
+  box-shadow:
+    0 -4px 0 -3px var(--ink),
+    inset 0 0 0 1px var(--rule);
+  background: var(--paper);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  font-family: var(--font-text);
+  color: var(--ink);
+}
+
+.tuto-know .tuto-kicker {
+  grid-column: 1 / -1;
+  color: var(--verdigris);
+}
+
+.tuto-know-text {
+  margin: 0;
+  font-size: var(--font-size-4);
+  line-height: 1.35;
+}
+
+.tuto-got-it {
+  min-height: var(--touch);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-size: var(--font-size-3);
+  color: var(--ink);
+}

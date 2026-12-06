@@ -107,8 +107,13 @@ describe("quel tuto commence", () => {
     };
     expect(nextTutorial({ tier: 2, memory, since: 1000, now: 1000 })).toBeNull();
     expect(nextTutorial({ tier: 2, memory, since: 1000, now: 1000 + TUTORIAL_GAP_MS })?.id).toBe(
-      "Nucleus",
+      "Bricks",
     );
+  });
+
+  it("les briques d'abord : monter le Noyau en demande, et rien d'autre n'en fabrique", () => {
+    const ids = TUTORIALS.map((tutorial) => tutorial.id);
+    expect(ids.indexOf("Bricks")).toBeLessThan(ids.indexOf("Nucleus"));
   });
 
   it("un tuto passé ne revient pas ; rien d'un chapitre pas encore ouvert", () => {
@@ -124,8 +129,8 @@ describe("quel tuto commence", () => {
       skipped: new Set(),
     };
     const later = { tier: 2, memory, since: 0, now: TUTORIAL_GAP_MS };
-    const notNucleus = (tutorial: { readonly id: string }) => tutorial.id !== "Nucleus";
-    expect(nextTutorial({ ...later, canStart: notNucleus })?.id).toBe("Bricks");
+    const notBricks = (tutorial: { readonly id: string }) => tutorial.id !== "Bricks";
+    expect(nextTutorial({ ...later, canStart: notBricks })?.id).toBe("Nucleus");
     expect(nextTutorial({ ...later, canStart: () => false })).toBeNull();
   });
 

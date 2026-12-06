@@ -5,6 +5,7 @@
  *
  * On l'ouvre avec l'adresse `?vitesse=60` ou `?vitesse=600` ; `?vitesse=1` revient au temps normal.
  */
+import { TUTORIALS_KEY } from "./tutorial";
 
 export const SPEEDS = [60, 600] as const;
 export type Speed = 1 | (typeof SPEEDS)[number];
@@ -75,8 +76,12 @@ export function trialClock(storage: Store, real: () => number, speed: number): (
   return () => anchor.game + (real() - anchor.real) * anchor.speed;
 }
 
-/** Effacer la partie d'essai pour en recommencer une neuve, au jour 1. */
+/**
+ * Effacer la partie d'essai pour en recommencer une neuve, au jour 1, et revoir les tutos depuis
+ * le premier.
+ */
 export function resetTrial(storage: Store): void {
   storage.removeItem(TRIAL_SAVE_KEY);
   storage.removeItem(ANCHOR_KEY);
+  storage.removeItem(TUTORIALS_KEY);
 }
