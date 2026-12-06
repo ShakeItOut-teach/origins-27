@@ -54,8 +54,9 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
 - **Le vocabulaire ne change pas.** Sans l'ouverture d'office, le joueur n'est plus invité à
   choisir : il garde les vrais termes, comme le jeu le fait déjà quand rien n'est choisi
   (`docs/CONCEPT.md`, « Le ton », décision du propriétaire du 24/11/2026). Les mots simples se
-  choisissent sous « Aa ». La liste « à reprendre de l'ancien jeu » du même document dit
-  « mots simples par défaut » : cette contradiction est au propriétaire de la trancher ; ce
+  choisissent sous « Aa ». Mais la section « Ce qui a bien marché dans le brouillon (à garder
+  comme intention) » du même document dit : « Le vocabulaire « mots simples » par défaut,
+  termes scientifiques en option. » Cette contradiction est au propriétaire de la trancher ; ce
   chantier ne la tranche pas.
 
 ## 3. Les règles du système
@@ -109,19 +110,24 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
 
 ## 4. Le catalogue
 
-Les 37 tutos, recopiés de `data` le 06/12/2026 : le texte fait foi dans `data`. Le chapitre
-est le palier, le numéro romain est le palier plus un. Les trous restent tels quels :
-`{harvests}` vient de la table de déblocage (le nombre de touchers qui ouvre le palier 1),
-`{energyMinutes}`, `{energyMax}` et `{nightHours}` de `BALANCE` ; `{o:…}` et `{r:…}`
-sont les noms d'organites et de ressources. « Rang 2 » et « rang 3 » sont des noms, et « 1 »
-dans « 1 toutes les » est l'unité, pas un réglage.
+Les 37 tutos proposés, avec leurs textes du 06/12/2026. Ils entreront dans `data` en TU-02 ;
+à partir de là, c'est `data` qui fera foi. Le chapitre est le palier, le numéro romain est le
+palier plus un. Les trous restent tels quels : `{harvests}` vient de la table de déblocage (le
+nombre de touchers qui ouvre le palier 1) ; `{energyMinutes}`, `{energyMax}`,
+`{nightHours}`, `{lineageGenes}` et `{adaptedGenes}` viennent de `BALANCE` ; `{o:…}` et
+`{r:…}` sont des noms d'organites et de ressources. Aucun réglage n'est écrit en lettres
+(« deux », « double »…) : un test, à construire (TU-02), le vérifiera. « Rang 2 » et « rang 3 »
+sont des noms, et le « 1 » de « 1 toutes les » est l'unité, pas un réglage.
 
 Quelques objectifs ont été resserrés depuis la page montrée, pour ne demander que ce que le
-joueur peut faire tout de suite : « Récolter » compte des touchers (un toucher rapporte une
-fraction d'ATP) ; « Migrer », « Un prédateur » et « Le compagnon » montrent où aller au lieu
-d'exiger le geste entier ; « Une deuxième ressource » suit le jeu actuel, où le Ribosome
-fabrique les briques. Une étape vers un bouton de fiche passe d'abord par l'organite qui la
-porte (`via`, section 3).
+joueur peut faire tout de suite :
+
+- « Récolter » compte des touchers, car un toucher rapporte une fraction d'ATP ;
+- « Migrer », « Un prédateur » et « Le compagnon » montrent où aller au lieu d'exiger le geste
+  entier ;
+- « Une deuxième ressource » suit le jeu actuel, où le Ribosome fabrique les briques.
+
+Une étape vers un bouton de fiche passe d'abord par l'organite qui la porte (`via`, section 3).
 
 | Ch.  | Tuto                           | Objectif                                       | À savoir                                                                                                       | Étapes                                                 |
 | ---- | ------------------------------ | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
@@ -135,8 +141,8 @@ porte (`via`, section 3).
 | V    | Chasser une proie              | Chassez une proie de la goutte.                | La chasse rapporte des {r:proteins} : elles paient les mutations. Touchez la bulle pour aider.                 | Carte → une proie → Chasser                            |
 | V    | Ouvrir un coffre               | Réussissez une quête, ouvrez son coffre.       | Chaque jour, de nouvelles quêtes. Les coffres attendent dans le Stock.                                         | Quêtes → un coffre prêt                                |
 | V    | Récolter sans y penser         | Activez la récolte automatique.                | Vos expéditions repartent seules tant qu’il reste énergie et place.                                            | Carte → récolte automatique                            |
-| V    | Enchaîner les chantiers        | Lancez deux chantiers d’affilée.               | Ils démarrent seuls l’un après l’autre : pratique quand vous jouez peu.                                        | Cellule → le bouton de la fiche ×2                     |
-| VI   | Attaquer un rival              | Attaquez un rival.                             | Aucun hasard : votre attaque doit dépasser sa garde. Le bon type de cellule compte double.                     | Rivaux → un rival → Attaquer                           |
+| V    | Enchaîner les chantiers        | Lancez un chantier, puis un autre.             | Ils démarrent seuls l’un après l’autre : pratique quand vous jouez peu.                                        | Cellule → le bouton de la fiche ×2                     |
+| VI   | Attaquer un rival              | Attaquez un rival.                             | Aucun hasard : votre attaque doit dépasser sa garde. Le bon type de cellule compte plus.                       | Rivaux → un rival → Attaquer                           |
 | VI   | Espionner                      | Espionnez un rival.                            | Plus votre {o:receptor} est haut, plus le rapport est précis.                                                  | Rivaux → un rival → Espionner                          |
 | VI   | Se défendre                    | Construisez l’organite {o:wall}.               | Une défense au moins égale à l’attaque la repousse. Après une attaque subie, vous êtes protégé un moment.      | Cellule → Membrane → le bouton de la fiche             |
 | VI   | Régler sa nuit                 | Réglez votre nuit.                             | Chaque jour, {nightHours} heures sans attaque. Attaquer met fin à la protection.                               | Rivaux · Défense → la nuit                             |
@@ -149,17 +155,17 @@ porte (`via`, section 3).
 | VIII | Le concours                    | Ouvrez le concours de la semaine.              | Chaque semaine, un thème. Les meilleurs de la semaine gagnent un coffre.                                       | Quêtes · Concours                                      |
 | VIII | Un prédateur                   | Trouvez un prédateur dans l’océan.             | Durs à battre, ils rapportent gros. Plus tard, on les apprivoise.                                              | Carte → un prédateur                                   |
 | VIII | Les évolutions                 | Exprimez une évolution.                        | Le {o:nucleus} exprime des bonus durables pour votre cellule.                                                  | Évoluer · Cellule → Exprimer                           |
-| IX   | Vos gènes                      | Ouvrez vos gènes.                              | Deux gènes d’une famille ouvrent une cellule de rang 2. Trois : une lignée, et son avantage.                   | Évoluer · Gènes                                        |
+| IX   | Vos gènes                      | Ouvrez vos gènes.                              | Des gènes d’une même famille ouvrent une cellule de rang 2. À {lineageGenes} : une lignée, et son avantage.    | Évoluer · Gènes                                        |
 | IX   | Le rang 2                      | Faites naître une cellule de rang 2.           | Plus forte que les premières, elle s’ouvre avec vos gènes.                                                     | Cellule → Faire naître                                 |
 | IX   | Le compagnon                   | Ouvrez la page du compagnon.                   | Apprivoisez un prédateur, partagez-lui vos gènes : il grandit, et sa forme en dépend.                          | Évoluer · Compagnon                                    |
-| IX   | La recherche militaire         | Lancez une recherche militaire.                | Plus de force, moins de pertes. Chaque niveau coûte le double.                                                 | Évoluer · Troupes → Lancer                             |
+| IX   | La recherche militaire         | Lancez une recherche militaire.                | Plus de force, moins de pertes. Chaque niveau coûte plus cher que le précédent.                                | Évoluer · Troupes → Lancer                             |
 | X    | Les événements                 | Regardez les événements en cours.              | Ils secouent l’océan quelques heures : certains enrichissent, d’autres menacent.                               | Carte · Événements                                     |
 | X    | Votre bannière                 | Versez dans une technologie d’alliance.        | Partout, les alliés sont en bleu, les neutres en blanc, les ennemis en rouge.                                  | Alliance · Technologies → Verser                       |
 | X    | Aider un allié                 | Aidez le chantier d’un allié.                  | Vos alliés aident aussi les vôtres. Le banc élit un chef.                                                      | Alliance · Entraide → Aider                            |
 | X    | La Gazette                     | Ouvrez la Gazette du jour.                     | Chaque jour, ce qui s’est passé dans l’océan. Copiez-la pour la partager.                                      | Classement · Gazette                                   |
-| XI   | Le rang 3                      | Faites naître une cellule de rang 3.           | Trois gènes d’une famille l’ouvrent : bien plus forte qu’au rang 1.                                            | Cellule → Faire naître                                 |
+| XI   | Le rang 3                      | Faites naître une cellule de rang 3.           | Encore plus de gènes d’une famille l’ouvrent : bien plus forte qu’au rang 1.                                   | Cellule → Faire naître                                 |
 | XII  | Votre espèce                   | Ouvrez la fiche de votre espèce.               | Son nom vient de ce que vous avez fait : gènes, zone, bannière.                                                | Classement · Espèce                                    |
-| XII  | La crise                       | Ouvrez la crise.                               | Les mieux classés y perdent le plus. Deux gènes de la bonne famille divisent l’effet par deux.                 | la bande de la crise                                   |
+| XII  | La crise                       | Ouvrez la crise.                               | Les mieux classés y perdent le plus. {adaptedGenes} gènes de la bonne famille réduisent l’effet.               | la bande de la crise                                   |
 | XIII | La course à l’APEX             | Ouvrez la course à l’APEX.                     | Depuis la zone éclairée, avec un {o:nucleus} assez haut. Les premiers sortis des eaux gagnent le plus.         | Classement · APEX                                      |
 | XIII | Le Muséum                      | Ouvrez le Muséum.                              | En fin de saison, votre espèce y entre telle qu’elle est. Vos planches restent.                                | Classement · Muséum                                    |
 
