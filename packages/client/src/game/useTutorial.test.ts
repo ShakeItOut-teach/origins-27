@@ -105,8 +105,8 @@ describe("la couche des tutos", () => {
       }),
     );
     expect(html).toContain('data-testid="tuto-ring"');
-    expect(html).toContain("is-plate");
-    expect(html).toContain("tuto-arrow");
+    expect(html).toContain('data-plate="true"');
+    expect(html).toContain('data-testid="tuto-arrow"');
     expect(html).toContain('data-testid="tuto-know"');
     expect(html).toContain(t("tuto.gotIt"));
   });

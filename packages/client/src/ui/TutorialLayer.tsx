@@ -48,6 +48,7 @@ function TutorialRing({ ring }: { ring: Ring }) {
       <div
         className={`tuto-ring${tone}`}
         data-testid="tuto-ring"
+        data-plate={ring.plate}
         aria-hidden="true"
         style={{
           top: ring.top - RING_PAD,
@@ -59,6 +60,7 @@ function TutorialRing({ ring }: { ring: Ring }) {
       {arrow !== null && (
         <svg
           className={`tuto-arrow${tone}`}
+          data-testid="tuto-arrow"
           width={ARROW.width}
           height={ARROW.height}
           viewBox={box}
