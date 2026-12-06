@@ -1,0 +1,272 @@
+/**
+ * Les tutos à l'écran (ADR 0068) : lequel commence, à quelle étape on en est, ce que l'appareil
+ * retient, et comment compter ce qui s'est passé. Rien ici ne touche à l'écran ni au jeu : des
+ * fonctions pures, testées.
+ */
+import {
+  ORGANELLE_IDS,
+  RESOURCE_IDS,
+  TUTORIALS,
+  TUTORIAL_IDS,
+  TUTORIAL_VALUES,
+  tutorialChapter,
+} from "@o27/data";
+import { isRecord } from "./read";
+import type {
+  Gesture,
+  TextKey,
+  Tutorial,
+  TutorialId,
+  TutorialMark,
+  TutorialPlace,
+  TutorialStep,
+} from "@o27/data";
+
+/** Où l'appareil retient les tutos faits et passés. */
+export const TUTORIALS_KEY = "o27.tutos.v1";
+/** Le temps de jeu entre la fin d'un tuto et le début du suivant, sauf pour un chapitre neuf. */
+export const TUTORIAL_GAP_MS = 60_000;
+
+type Shelf = Pick<Storage, "getItem" | "setItem">;
+
+/** Les tutos faits et passés sur cet appareil. */
+export interface TutorialMemory {
+  readonly done: ReadonlySet<TutorialId>;
+  readonly skipped: ReadonlySet<TutorialId>;
+}
+
+/** Le tuto en cours : combien d'étapes « toucher » sont faites, et combien de touchers dans l'étape. */
+export interface Running {
+  readonly id: TutorialId;
+  readonly touched: number;
+  readonly taps: number;
+  /** Quand il a commencé, et quand le premier geste a été fait (temps de l'horloge du jeu). */
+  readonly startedAt: number;
+  readonly firstAt: number | null;
+  /** Rejoué depuis le « ? » : finir ne change rien à ce que l'appareil retient. */
+  readonly replay: boolean;
+}
+
+function idsOf(value: unknown): Set<TutorialId> {
+  const ids = new Set<TutorialId>();
+  if (!Array.isArray(value)) return ids;
+  for (const entry of value) {
+    const known = TUTORIAL_IDS.find((id) => id === entry);
+    if (known !== undefined) ids.add(known);
+  }
+  return ids;
+}
+
+/**
+ * Ce que l'appareil retient. La première fois (ou une valeur abîmée), un joueur déjà avancé ne
+ * reçoit pas tous les tutos d'un coup : ceux des chapitres passés comptent comme faits.
+ */
+function parseSaved(text: string | null): unknown {
+  try {
+    return JSON.parse(text ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+export function readTutorialMemory(storage: Shelf, tier: number): TutorialMemory {
+  const saved = parseSaved(storage.getItem(TUTORIALS_KEY));
+  if (isRecord(saved)) return { done: idsOf(saved.done), skipped: idsOf(saved.skipped) };
+  const passed = TUTORIALS.filter((tutorial) => tutorialChapter(tutorial) < tier);
+  return { done: new Set(passed.map((tutorial) => tutorial.id)), skipped: new Set() };
+}
+
+/** Garde ce que l'appareil retient ; `false` s'il refuse d'écrire (stockage bloqué ou plein). */
+export function saveTutorialMemory(storage: Shelf, memory: TutorialMemory): boolean {
+  try {
+    storage.setItem(
+      TUTORIALS_KEY,
+      JSON.stringify({ done: [...memory.done].sort(), skipped: [...memory.skipped].sort() }),
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Un tuto de la table. */
+export function tutorialOf(id: TutorialId): Tutorial {
+  const found = TUTORIALS.find((tutorial) => tutorial.id === id);
+  if (found === undefined) throw new Error(`tuto inconnu : ${id}`);
+  return found;
+}
+
+/** Les tutos ouverts à ce palier et pas encore faits ni passés, dans l'ordre de la table. */
+export function pendingTutorials(tier: number, memory: TutorialMemory): Tutorial[] {
+  return TUTORIALS.filter(
+    (tutorial) =>
+      tutorialChapter(tutorial) <= tier &&
+      !memory.done.has(tutorial.id) &&
+      !memory.skipped.has(tutorial.id),
+  );
+}
+
+/** Le premier tuto de chaque chapitre : celui qui mène au chapitre suivant. */
+function opensChapter(tutorial: Tutorial): boolean {
+  const chapter = tutorialChapter(tutorial);
+  return TUTORIALS.find((entry) => tutorialChapter(entry) === chapter) === tutorial;
+}
+
+/**
+ * Le tuto qui commence maintenant, ou aucun. Le premier tuto du chapitre ouvert commence tout
+ * de suite ; les autres attendent `TUTORIAL_GAP_MS` après `since` (la fin du dernier tuto, ou
+ * l'ouverture du jeu). Un tuto que `canStart` refuse (un endroit qui n'existe pas pour ce
+ * joueur, l'alliance sans alliance) attend son heure sans bloquer les suivants.
+ */
+export function nextTutorial(input: {
+  readonly tier: number;
+  readonly memory: TutorialMemory;
+  readonly since: number;
+  readonly now: number;
+  readonly canStart?: (tutorial: Tutorial) => boolean;
+}): Tutorial | null {
+  const canStart = input.canStart ?? (() => true);
+  const pending = pendingTutorials(input.tier, input.memory).filter(canStart);
+  const fresh = pending.find(
+    (tutorial) => tutorialChapter(tutorial) === input.tier && opensChapter(tutorial),
+  );
+  if (fresh !== undefined) return fresh;
+  if (input.now - input.since < TUTORIAL_GAP_MS) return null;
+  return pending[0] ?? null;
+}
+
+/** Un tuto qui commence. */
+export function startTutorial(id: TutorialId, now: number, replay = false): Running {
+  return { id, touched: 0, taps: 0, startedAt: now, firstAt: null, replay };
+}
+
+/** L'étape en cours, et sa place dans le tuto ; `null` quand tout est fait. */
+export function currentStep(
+  running: Running,
+  isAt: (place: TutorialPlace) => boolean,
+): { readonly index: number; readonly step: TutorialStep } | null {
+  const steps = tutorialOf(running.id).steps;
+  let touches = 0;
+  for (const [index, step] of steps.entries()) {
+    if ("at" in step) {
+      if (!isAt(step.at)) return { index, step };
+      continue;
+    }
+    if (touches >= running.touched) return { index, step };
+    touches += 1;
+  }
+  return null;
+}
+
+/**
+ * Le joueur a touché un repère. S'il est celui de l'étape en cours, le tuto avance d'un toucher ;
+ * le premier geste est noté.
+ */
+export function touchMark(
+  running: Running,
+  mark: TutorialMark,
+  context: { readonly isAt: (place: TutorialPlace) => boolean; readonly now: number },
+): Running {
+  const current = currentStep(running, context.isAt);
+  if (current === null || !("touch" in current.step) || current.step.touch !== mark) {
+    return running;
+  }
+  const taps = running.taps + 1;
+  const firstAt = running.firstAt ?? context.now;
+  if (taps < (current.step.times ?? 1)) return { ...running, taps, firstAt };
+  return { ...running, touched: running.touched + 1, taps: 0, firstAt };
+}
+
+/** Une étape « être à un endroit » faite compte aussi comme premier geste. */
+export function notePlaceReached(running: Running, now: number): Running {
+  return running.firstAt === null ? { ...running, firstAt: now } : running;
+}
+
+/** Ce que l'anneau doit viser pour l'étape en cours. */
+export type RingTarget =
+  | { readonly kind: "place"; readonly place: TutorialPlace }
+  | { readonly kind: "mark"; readonly mark: TutorialMark }
+  | null;
+
+/** Le repère visé s'il est à l'écran, sinon le premier chemin qui y mène, sinon rien. */
+export function ringTarget(
+  step: TutorialStep,
+  visible: (mark: TutorialMark) => boolean,
+): RingTarget {
+  if ("at" in step) return { kind: "place", place: step.at };
+  const mark = [step.touch, ...(step.via ?? [])].find(visible);
+  return mark === undefined ? null : { kind: "mark", mark };
+}
+
+/** Les gestes qui restent à faire, pour le bandeau : « ● ○ », ou « 3 / 10 » pour un geste répété. */
+export function stepProgress(
+  running: Running,
+  isAt: (place: TutorialPlace) => boolean,
+): { readonly done: number; readonly total: number; readonly taps: number | null } {
+  const steps = tutorialOf(running.id).steps;
+  const current = currentStep(running, isAt);
+  const index = current === null ? steps.length : current.index;
+  const step = current?.step;
+  const times = step !== undefined && "touch" in step ? (step.times ?? 1) : 1;
+  return { done: index, total: steps.length, taps: times > 1 ? running.taps : null };
+}
+
+/** Un tuto fini ou passé, retenu ; un tuto rejoué ne change rien. */
+export function rememberTutorial(
+  memory: TutorialMemory,
+  running: Running,
+  outcome: "done" | "skipped",
+): TutorialMemory {
+  if (running.replay) return memory;
+  const done = new Set(memory.done);
+  const skipped = new Set(memory.skipped);
+  if (outcome === "done") {
+    done.add(running.id);
+    skipped.delete(running.id);
+  } else if (!done.has(running.id)) {
+    skipped.add(running.id);
+  }
+  return { done, skipped };
+}
+
+/** Le geste compté pour le temps entre le début du tuto et le premier geste. */
+export function firstGestureGesture(ms: number): Gesture {
+  if (ms < 5_000) return "tutoFirstFast";
+  if (ms < 15_000) return "tutoFirstSoon";
+  if (ms < 60_000) return "tutoFirstSlow";
+  return "tutoFirstLate";
+}
+
+/** Le geste compté pour le temps passé sur « À savoir ». */
+export function knowGesture(ms: number): Gesture {
+  if (ms < 3_000) return "knowQuick";
+  if (ms <= 10_000) return "knowCalm";
+  return "knowLong";
+}
+
+/** Le geste compté pour l'étape où l'on a passé (`index` compte depuis 0). */
+export function skipStepGesture(index: number): Gesture {
+  if (index <= 0) return "tutoNoStepOne";
+  if (index === 1) return "tutoNoStepTwo";
+  if (index === 2) return "tutoNoStepThree";
+  return "tutoNoStepMore";
+}
+
+/**
+ * Le texte d'un tuto : `{o:…}` prend le nom de l'organite, `{r:…}` celui de la ressource (dans les
+ * mots choisis par le joueur), `{nom}` un chiffre de l'équilibrage.
+ */
+export function tutorialText(text: string, t: (key: TextKey) => string): string {
+  return text.replace(/\{(?:(o|r):)?(\w+)\}/g, (whole, kind: string | undefined, id: string) => {
+    if (kind === "o") {
+      const organelle = ORGANELLE_IDS.find((entry) => entry === id);
+      return organelle === undefined ? whole : t(`organelle.${organelle}.name`);
+    }
+    if (kind === "r") {
+      const resource = RESOURCE_IDS.find((entry) => entry === id);
+      return resource === undefined ? whole : t(`resource.${resource}`);
+    }
+    const value = TUTORIAL_VALUES[id];
+    return value === undefined ? whole : String(value);
+  });
+}
