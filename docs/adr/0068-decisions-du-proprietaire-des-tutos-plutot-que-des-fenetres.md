@@ -74,8 +74,9 @@ Avant toute mise en ligne visible, il voit les vraies captures, téléphone et o
 - Le guide des nouveautés quitte le jeu : `GUIDE_STEPS` (`packages/data/src/guide.ts`), ses
   textes `guide.*` et `unlock.*`, `game/guide.ts`, `ui/GuidePanel.tsx`, l'annonce de palier
   et la clé d'appareil `o27.guide.vu`.
-- Une table des tutos vient dans `data`, à côté de la table de déblocage. Un test, à
-  construire (TU-02), vérifiera que chaque élément qui s'ouvre à l'écran a son tuto. C'est ainsi que les fourches des 27 chemins
+- Une table des tutos vient dans `data`, à côté de la table de déblocage. Un test
+  (`packages/data/src/tutorials.test.ts`, depuis TU-02) vérifie que chaque élément qui
+  s'ouvre à l'écran a son tuto. C'est ainsi que les fourches des 27 chemins
   (ADR 0066) auront le leur.
 - Chaque tuto est mesuré (règle C-17) par le compte des gestes : commencé, fini, passé, le
   geste où l'on passe, les tranches de temps de lecture et de premier geste, les ouvertures du

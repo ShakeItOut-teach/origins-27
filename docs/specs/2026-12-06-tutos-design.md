@@ -65,8 +65,8 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
    chacun, ce qu'il apprend : des éléments de la table de déblocage. Son chapitre est le palier
    de son premier élément. Un tuto qui n'apprend aucun élément de la table dit son chapitre
    lui-même : c'est le cas de « Lire un rapport » (chapitre VI, palier 5, comme le guide actuel
-   le plaçait à la main) et d'« Aider un allié » (chapitre X, palier 9). Un test, à construire
-   (TU-02), vérifiera que chaque élément de la table de déblocage a un tuto, et un seul
+   le plaçait à la main) et d'« Aider un allié » (chapitre X, palier 9). Un test
+   (`packages/data/src/tutorials.test.ts`) vérifie que chaque élément de la table de déblocage a un tuto, et un seul
    (`cell` et `sugarCounter`, là dès la naissance, sont ceux du tuto « Récolter »), et qu'un
    tuto sans élément a son chapitre. C'est ainsi que les fourches des 27 chemins (ADR 0066)
    auront le leur.
@@ -99,7 +99,7 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
    - `tuto.<id>.know` (25 mots au plus) ;
    - `chapter.<palier>.name`, `faq.<id>.q` et `faq.<id>.a`.
 
-   Un test, à construire (TU-02), bornera ces longueurs. Un chiffre d'équilibrage n'est jamais
+   Un test (`tutorials.test.ts`) borne ces longueurs. Un chiffre d'équilibrage n'est jamais
    écrit dans un texte : il y entre par un trou nommé (`{harvests}`, `{energyMax}`…), rempli
    depuis `BALANCE` ou la table de déblocage, avec les mêmes trous en français et en anglais
    (règle B-24). `{o:…}` et `{r:…}` prennent le nom d'un organite ou d'une ressource, dans les
@@ -110,13 +110,13 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
 
 ## 4. Le catalogue
 
-Les 37 tutos proposés, avec leurs textes du 06/12/2026. Ils entreront dans `data` en TU-02 ;
-à partir de là, c'est `data` qui fera foi. Le chapitre est le palier, le numéro romain est le
+Les 37 tutos, avec leurs textes du 06/12/2026. Ils sont dans `data` depuis TU-02
+(`packages/data/src/tutorials.ts` et `i18n/*/tutorials.ts`) : c'est `data` qui fait foi. Le chapitre est le palier, le numéro romain est le
 palier plus un. Les trous restent tels quels : `{harvests}` vient de la table de déblocage (le
 nombre de touchers qui ouvre le palier 1) ; `{energyMinutes}`, `{energyMax}`,
 `{nightHours}`, `{lineageGenes}` et `{adaptedGenes}` viennent de `BALANCE` ; `{o:…}` et
 `{r:…}` sont des noms d'organites et de ressources. Aucun réglage n'est écrit en lettres
-(« deux », « double »…) : un test, à construire (TU-02), le vérifiera. « Rang 2 » et « rang 3 »
+(« deux », « double »…) : un test (`tutorials.test.ts`) le vérifie. « Rang 2 » et « rang 3 »
 sont des noms, et le « 1 » de « 1 toutes les » est l'unité, pas un réglage.
 
 Quelques objectifs ont été resserrés depuis la page montrée, pour ne demander que ce que le
@@ -188,7 +188,9 @@ Une question s'ouvre à son palier, comme le reste. Première liste :
 
 Ce sont des gestes comptés dans `usage_gestes`, par jour et par palier, sans joueur. Leur nom
 n'a que des lettres (la base le vérifie). La base n'a rien à changer (ADR 0062). Ils se
-liront sur l'écran du gardien, dans une partie « Tutos » à construire (TU-02).
+lisent sur l'écran du gardien, dans sa partie « Tutos » (TU-02) : chaque tuto commencé, fini,
+passé, puis le déroulé (étape passée, premier geste, « À savoir »). Ils ne seront comptés qu'une
+fois les tutos à l'écran (TU-03).
 
 | Geste                                                                 | Ce qu'il compte                                                                  |
 | --------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -208,17 +210,18 @@ compare avant et après la mise en ligne.
 
 ## 7. Les tests
 
-Aucun n'existe encore : ils sont à construire avec le code, `data` et la logique en TU-02,
-l'écran en TU-03, le « ? » en TU-04 (plan).
+Ceux de `data` et de la logique existent depuis TU-02. Ceux de l'écran viendront en TU-03,
+ceux du « ? » en TU-04 (plan).
 
 - `data` : chaque élément de la table de déblocage a son tuto ; chaque tuto, chapitre et
   question a ses textes en français et en anglais, dans les longueurs et avec les mêmes trous ;
-  chaque tuto sans élément a son chapitre ; les noms de gestes
+  chaque tuto sans élément a son chapitre ; aucun chiffre ni réglage écrit en lettres ; les noms
+  de gestes
   tiennent dans `^[a-zA-Z]{1,24}$`.
 - `client/src/game/tutorial.ts` : la file (un seul à la fois, le délai, le premier tuto d'un
   chapitre neuf, les chapitres passés comptés faits), les étapes (être à un endroit, toucher,
-  ×N, saut d'étape), passer, rejouer, la clé d'appareil absente, ancienne ou abîmée (F-19), les
-  tranches de temps.
+  ×N, saut d'étape), passer, rejouer, la clé d'appareil absente, abîmée ou que l'appareil refuse d'écrire (F-19),
+  les tranches de temps.
 - `client/src/game/tutorialMarks.ts` : chaque repère vise une marque de test qui existe dans
   l'interface ; chaque endroit est un onglet et une rubrique qui existent.
 - Le parcours de la première session : il est rejoué au navigateur sans fenêtre, avant / après,
