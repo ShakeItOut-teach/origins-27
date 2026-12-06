@@ -45,7 +45,35 @@ describe("les gestes sur l'écran du gardien", () => {
 
   it("ne montre rien quand le serveur n'a rien donné", () => {
     expect(readGestures(null)).toBeNull();
-    expect(readGestures([])).toEqual({ tabs: [], rubrics: [], others: [] });
+    expect(readGestures([])).toEqual({
+      tabs: [],
+      rubrics: [],
+      tutorials: [],
+      tutorialTiming: [],
+      others: [],
+    });
+  });
+
+  it("range les tutos à part : commencés, finis, passés, dans l'ordre de la table", () => {
+    const stats = readGestures([
+      { geste: "tutoGoBuild", nombre: 4 },
+      { geste: "tutoOkBuild", nombre: 3 },
+      { geste: "tutoNoBuild", nombre: 1 },
+      { geste: "tutoGoHarvest", nombre: 5 },
+      { geste: "tutoOkHarvest", nombre: 5 },
+      { geste: "knowLong", nombre: 2 },
+      { geste: "tutoFirstFast", nombre: 6 },
+      { geste: "tutoGoInconnu", nombre: 9 },
+    ]);
+    expect(stats?.tutorials).toEqual([
+      { id: "Harvest", label: "tuto.Harvest.title", started: 5, done: 5, skipped: 0 },
+      { id: "Build", label: "tuto.Build.title", started: 4, done: 3, skipped: 1 },
+    ]);
+    expect(stats?.tutorialTiming.map((total) => [total.gesture, total.label])).toEqual([
+      ["tutoFirstFast", "gesture.tutoFirstFast"],
+      ["knowLong", "gesture.knowLong"],
+    ]);
+    expect(stats?.others).toEqual([]);
   });
 
   it("donne la part de chaque onglet", () => {

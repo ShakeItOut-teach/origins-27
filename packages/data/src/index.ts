@@ -39,6 +39,18 @@ export type { Gesture, Gestures } from "./gestures";
 export { UNLOCKS, MAX_RELEASED_TIER, FIRST_ATTACKABLE_TIER } from "./unlocks";
 export { GUIDE_SKIPPED, GUIDE_STEPS, GUIDE_STEP_TIERS, GUIDE_TARGETS } from "./guide";
 export type { GuideStep, GuideTarget } from "./guide";
+export {
+  TUTORIALS,
+  TUTORIAL_GESTURES,
+  TUTORIAL_IDS,
+  TUTORIAL_MARKS,
+  TUTORIAL_PLACES,
+  TUTORIAL_TIMING_GESTURES,
+  TUTORIAL_VALUES,
+  chapterDay,
+  tutorialChapter,
+} from "./tutorials";
+export type { Tutorial, TutorialId, TutorialMark, TutorialPlace, TutorialStep } from "./tutorials";
 export { fr } from "./i18n/fr";
 export type { TextKey } from "./i18n/fr";
 export {

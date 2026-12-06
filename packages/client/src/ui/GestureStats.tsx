@@ -1,10 +1,43 @@
 import type { TextKey } from "@o27/data";
 import { gestureShare } from "../game/gesture-stats";
-import type { GestureStats, GestureTotal } from "../game/gesture-stats";
+import { fillText } from "../game/researchTree";
+import type { GestureStats, GestureTotal, TutorialTotal } from "../game/gesture-stats";
+
+/** Chaque tuto : commencé, fini, passé (ADR 0068). */
+function TutorialStatsList({
+  t,
+  tutorials,
+}: {
+  readonly t: (key: TextKey) => string;
+  readonly tutorials: readonly TutorialTotal[];
+}) {
+  if (tutorials.length === 0) return null;
+  return (
+    <section data-testid="stats-tutorials">
+      <h3 className="sheet-title">{t("stats.tutorials.title")}</h3>
+      <p className="sheet-note">{t("stats.tutorials.text")}</p>
+      <ul className="stat-list">
+        {tutorials.map((total) => (
+          <li key={total.id}>
+            <span>{t(total.label)}</span>
+            <small>
+              {fillText(t("stats.tutorials.row"), {
+                started: total.started,
+                done: total.done,
+                skipped: total.skipped,
+              })}
+            </small>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 /**
  * Les gestes sur l'écran du gardien (règle C-17) : les onglets et les rubriques ouverts sur
- * 30 jours (ADR 0062), du plus ouvert au moins ouvert, puis les autres gestes comptés.
+ * 30 jours (ADR 0062), du plus ouvert au moins ouvert, les tutos (ADR 0068), puis les autres
+ * gestes comptés.
  */
 export function GestureStatsList({
   t,
@@ -32,6 +65,8 @@ export function GestureStatsList({
     <>
       {block("stats.gestures.tabs", gestures.tabs, "stats-tabs")}
       {block("stats.gestures.rubrics", gestures.rubrics, "stats-rubrics")}
+      <TutorialStatsList t={t} tutorials={gestures.tutorials} />
+      {block("stats.tutorials.timing", gestures.tutorialTiming, "stats-tutorial-timing")}
       {block("stats.gestures.others", gestures.others, "stats-gestures")}
     </>
   );

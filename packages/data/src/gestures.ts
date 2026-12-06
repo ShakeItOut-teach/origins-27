@@ -3,6 +3,7 @@
  * par palier, rien de personnel. Un geste qui n'est pas dans cette liste n'est pas compté.
  */
 import { z } from "zod";
+import { TUTORIAL_GESTURES, TUTORIAL_TIMING_GESTURES } from "./tutorials";
 
 /**
  * `goTo` : le champ « Aller à » de la carte ; `stockOpen` : le stock ouvert ; `stockNewSeen` :
@@ -12,7 +13,8 @@ import { z } from "zod";
  * « Voir sur la carte » touché depuis ce rapport (ADR 0063) ; `spotBack` : une page rouverte à
  * l'endroit où on l'avait laissée (ADR 0067).
  * `tab…` : un onglet ouvert ; `rub…` : une rubrique d’onglet ouverte (le jeu par onglets,
- * ADR 0062).
+ * ADR 0062). `tuto…` et `know…` : les tutos, chacun commencé, fini, passé, et comment ça
+ * s'est passé (ADR 0068).
  */
 export const GESTURES = [
   "goTo",
@@ -53,6 +55,8 @@ export const GESTURES = [
   "rubShop",
   "rubPolitics",
   "rubChat",
+  ...TUTORIAL_GESTURES,
+  ...TUTORIAL_TIMING_GESTURES,
 ] as const;
 export type Gesture = (typeof GESTURES)[number];
 /**
