@@ -26,7 +26,9 @@ réponses, telles qu'il les a écrites ou choisies :
   réussites) ;
 - l'alerte d'attaque : « Le cor » ;
 - les réglages : « Musique et effets » ;
-- sur la version finale, sans aucun grave : « Oui, on intègre ».
+- sur la version finale, sans aucun grave : « Oui, on intègre » ;
+- en l'essayant dans le jeu : « Le bruit du vent, il faut l'enlever. mettre un bruit d'eau à la
+  limite, très faible ».
 
 Ce qui n'est pas entre guillemets n'est pas de lui : ce sont nos choix pour tenir les siens.
 
@@ -37,15 +39,16 @@ Ce qui n'est pas entre guillemets n'est pas de lui : ce sont nos choix pour teni
    graine (`createRng`), sans `Math.random`.
 2. **La musique des profondeurs, sans grondement.** Rien sous 120 Hz : des accords suspendus
    dans le médium qui ne se posent jamais (le calme préoccupant), deux notes voisines, un
-   demi-ton d'écart, qui reviennent sans fin au loin (le danger toujours là), des chants de
-   créatures, un sonar, quelques notes de verre.
+   demi-ton d'écart, qui reviennent sans fin au loin (le danger toujours là), un sonar, quelques notes de
+   verre. Pas de vent : les chants de créatures, qui glissaient comme lui, sont retirés. À la
+   place, de temps en temps, quelques gouttes d'eau très faibles, d'un côté ou de l'autre.
 3. **Selon les jours** : quatre âges (jours 1–9 les abysses, 10–18 les eaux moyennes, 19–26 le
    rivage, 27 l'APEX). À chaque âge la musique monte d'un ton, s'éclaircit et presse un peu le
    pas. **Selon les moments**, par ordre de priorité :
    - la menace (une attaque annoncée, le Léviathan qui va frapper) : plus rapide, plus tendue,
      les deux notes du danger plus fortes ;
    - la nuit protégée : plus lente, sans les notes du danger ;
-   - la carte : plus de créatures, de sonar et d'écho ;
+   - la carte : un peu plus de gouttes, de sonar et d'écho ;
    - sinon, le calme.
 4. **Le mélange** :
    - la matière pour les gestes (clic, construire, recruter, récolter, attaquer) ;

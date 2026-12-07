@@ -22,10 +22,10 @@ describe("la musique au fil des 27 jours (ADR 0071)", () => {
     expect(danger.danger).toBeGreaterThan(calm.danger);
   });
 
-  it("la nuit ralentit et fait taire le danger ; la carte fait entendre les créatures", () => {
+  it("la nuit ralentit et fait taire le danger ; la carte fait entendre l'eau", () => {
     const calm = planOf({ day: 5, moment: "calm" });
     expect(planOf({ day: 5, moment: "rest" }).danger).toBe(0);
     expect(planOf({ day: 5, moment: "rest" }).beat).toBeGreaterThan(calm.beat);
-    expect(planOf({ day: 5, moment: "map" }).creature).toBeGreaterThan(calm.creature);
+    expect(planOf({ day: 5, moment: "map" }).water).toBeGreaterThan(calm.water);
   });
 });
