@@ -18,9 +18,9 @@ ligne (ADR 0077) : les robots les jouent en aperçu (`paths: true`), comme le pr
 - **Les 27 chemins sont tous validés, de 7 à 8 fois chacun**, bien au-delà des 2 demandés.
   Chaque robot a pris à chaque fourche la branche prévue et l'a gardée jusqu'au jour 27. Aucun
   plantage, aucune ressource négative, aucun « NaN », aucun refus de l'ordre `choosePath`.
-- **Les écarts entre branches restent trop grands** pour la cible « moins de 6 points » de la
-  spécification. Le plus grand vient de la perception : l'Ocelle donne +24 % de puissance aux
-  jours 9 à 16, les Magnétosomes +2 %. Le Grand prédateur et les Magnétosomes ne rapportent
+- **Les écarts entre branches restent trop grands** pour la cible « moins de 6 points » de RJ-09
+  (voir la partie 2 pour son origine). Le plus grand vient de la perception : l'Ocelle donne
+  +23,9 % de puissance aux jours 9 à 16, les Magnétosomes +1,9 %. Le Grand prédateur et les Magnétosomes ne rapportent
   presque plus rien en fin de saison.
 - **L'attaque ne comporte toujours aucun risque.** 11 171 pillages gagnés pour 20 perdus en 200
   saisons, et aucun perdu par le robot offensif. Le principe du propriétaire n'est tenu qu'à
@@ -52,7 +52,7 @@ l'atelier : `research_notes\audit-27-chemins\` (`run.ts`, `analyse.cjs`, `out\*.
 | Saisons par chemin, suivies jusqu'au jour 27    | 7 au moins, 8 au plus                      |
 | Branche obtenue différente de la branche prévue | 0                                          |
 | Jour du choix : souffle, perception, corps      | jour 4 ; jour 9 (une fois le 10) ; jour 17 |
-| Saisons sans aucune cellule de branche à la fin | 0 (316 cellules de branche en médiane)     |
+| Saisons sans aucune cellule de branche à la fin | 0 (316,5 cellules de branche en médiane)   |
 | Plantages, ressources négatives, « NaN »        | 0                                          |
 | Refus de l'ordre `choosePath`                   | 0                                          |
 
@@ -63,7 +63,8 @@ effet sur la partie. Les étapes de la saison ne bougent pas : sortie des eaux a
 
 ## 2. Ce que chaque branche rapporte
 
-Puissance médiane, en pourcentage de celle du témoin au même rythme et au même jour :
+Écart médian, en %, à la puissance médiane du témoin au même rythme et au même jour (chaque
+jour de chaque saison compte une fois, puis on prend la médiane sur la période) :
 
 | Fourche    | Branche         | Jours 4–8 | Jours 9–16 | Jours 17–21 | Jours 22–27 |
 | ---------- | --------------- | --------: | ---------: | ----------: | ----------: |
@@ -79,7 +80,10 @@ Puissance médiane, en pourcentage de celle du témoin au même rythme et au mê
 
 Avant le jour de sa fourche, une branche ne change encore rien : l'écart de ces colonnes vient
 des autres fourches et des graines. Écart entre la meilleure et la moins bonne branche d'une
-même fourche, en points (cible de la spécification : moins de 6) :
+même fourche, en points. La cible « moins de 6 points » vient de la spécification des 27
+chemins pour les seuls souffles ; le journal d'équilibrage l'a étendue à la perception et au
+corps comme cible de RJ-09. Le réglage en cours dans la session Rejouabilité (ADR 0079, pas
+encore sur `main`) la limiterait aux branches sans risque.
 
 | Fourche    | Jours 4–8 | Jours 9–16 | Jours 17–21 | Jours 22–27 |
 | ---------- | --------: | ---------: | ----------: | ----------: |
@@ -125,16 +129,16 @@ moitié de son sommet).
 
 Ce que cela dit du principe du propriétaire :
 
-- **L'avantage existe** contre le joueur peu présent : l'offensif présent finit 17ᵉ, le
-  paisible 47ᵉ, avec 57 % de puissance en plus.
+- **L'avantage existe** contre le joueur peu présent : l'offensif présent finit 17,5ᵉ, le
+  paisible 47ᵉ (rangs médians), avec 57 % de puissance en plus.
 - **Il est presque nul contre le joueur présent qui attaque peu** : 17,5ᵉ contre 21ᵉ. Trois
-  fois plus de pillages ne valent que 4 places. C'est la présence qui paie, pas l'attaque.
+  fois plus de pillages ne valent que 3,5 places. C'est la présence qui paie, pas l'attaque.
 - **Le risque n'existe pas** : l'offensif ne perd aucun pillage en 40 saisons et ne s'effondre
   jamais. Le constat G1 de l'audit du 7 décembre tient toujours, malgré le rééquilibrage.
   Tant que les robots ne perdent pas, on ne peut pas mesurer si l'attaque « fait tout perdre
   plus facilement ».
 - **Les fourches aident surtout les joueurs peu présents** : `deux` passe du 71ᵉ au 47ᵉ rang,
-  `trois` du 51ᵉ au 36ᵉ. L'offensif, lui, ne gagne rien (17,5ᵉ contre 15ᵉ, dans le bruit des
+  `trois` du 51,5ᵉ au 36ᵉ. L'offensif, lui, ne gagne rien (17,5ᵉ contre 15ᵉ, dans le bruit des
   10 saisons du témoin).
 
 ## Suites proposées
@@ -142,7 +146,7 @@ Ce que cela dit du principe du propriétaire :
 1. **Donner du risque à l'attaque** (constat G1, toujours ouvert) : des cibles qui se défendent
    vraiment, et un pillage raté qui coûte cher. C'est la condition pour mesurer le principe du
    propriétaire. Rôle : `equilibrage`.
-2. **Ramener l'Ocelle et les Magnétosomes** dans la cible des 6 points à la perception, et
+2. **Ramener l'Ocelle et les Magnétosomes** sous la cible des 6 points de RJ-09 à la perception, et
    régler l'écart du souffle après le jour 17. Ces deux réglages vont dans le plan de RJ-09.
 3. **Refaire cette boucle** après le réglage des branches (`rj-09-reglage-branches`), avec les
    mêmes graines, pour comparer chiffre à chiffre.
