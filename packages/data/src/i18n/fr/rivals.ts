@@ -51,7 +51,7 @@ export const frRivals = {
   "label.nightResting": "Heure modifiable dans {t}",
   "action.setNight": "Valider",
   "label.newcomer":
-    "Nouveau joueur : personne ne vous attaque jusqu'au palier 6, tant que vous n'attaquez pas.",
+    "Nouveau joueur : personne ne vous attaque jusqu’au palier 6, tant que vous n’attaquez pas.",
 
   "raid.won": "Attaque réussie",
   "raid.lost": "Attaque repoussée",

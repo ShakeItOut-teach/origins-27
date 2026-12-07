@@ -234,6 +234,11 @@ describe("textes", () => {
       expect(text.trim().length).toBeGreaterThan(0);
     }
   });
+  it("l'apostrophe est typographique, en français comme en anglais", () => {
+    const texts = [...Object.entries(fr), ...Object.entries(en)];
+    const straight = texts.filter(([, text]) => text.includes("'")).map(([key]) => key);
+    expect(straight).toEqual([]);
+  });
 
   it("chaque organite et chaque mutation a un nom et une explication", () => {
     const keys = new Set(Object.keys(fr));

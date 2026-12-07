@@ -113,7 +113,7 @@ export const enRivals = {
   "battle.col.share": "Share",
   "battle.col.lost": "Lost",
   "battle.strong": "The right type against this temper: its strength is multiplied.",
-  "battle.line.guard": "The organism's guard",
+  "battle.line.guard": "The organism’s guard",
   "battle.line.weakened": "Weakened by anoxia (−{p}%)",
   "battle.line.attackBonus": "Your attack bonuses weaken it (+{p}%)",
   "battle.line.strike": "Bubble tapped during the fight (+{p}%)",
