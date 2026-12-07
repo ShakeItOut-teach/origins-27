@@ -118,6 +118,19 @@ export function pathPercent(state: PlayerState, stat: StatId): number {
   return total;
 }
 
+/**
+ * Les nombres à mettre dans le texte d'une branche (`path.<branche>.effect`) : son bonus, et ce
+ * qu'elle gagne ou perd par zone, toujours en valeur absolue (le texte dit « de plus » ou « de
+ * moins »).
+ */
+export function pathEffectWords(path: PathId): {
+  readonly percent: number;
+  readonly perZone: number;
+} {
+  const effect = RULES.branches[path].effect;
+  return { percent: effect.percent, perZone: Math.abs(effect.perZonePercent) };
+}
+
 /** Le joueur ne perd-il rien sans air (zone anoxique, crise anoxique) ? */
 export function anoxiaProof(state: PlayerState): boolean {
   return PATH_FORKS.some((fork) => {

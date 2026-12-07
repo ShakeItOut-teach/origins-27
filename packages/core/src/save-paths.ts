@@ -86,6 +86,11 @@ export function readPaths(raw: Readonly<Record<string, unknown>>): { paths: Path
   const value = raw.paths;
   if (value === undefined) return { paths: noChoices() };
   if (!isRecord(value)) throw new TypeError("sauvegarde invalide : branches");
+  // Une fourche que ce moteur ne connaît pas : la partie vient d'ailleurs, on ne l'ignore pas.
+  const forks: readonly string[] = PATH_FORKS;
+  if (Object.keys(value).some((fork) => !forks.includes(fork))) {
+    throw new TypeError("sauvegarde invalide : fourche");
+  }
   const paths = Object.fromEntries(
     PATH_FORKS.map((fork) => [fork, readChoice(fork, value[fork])]),
   ) as PathChoices;

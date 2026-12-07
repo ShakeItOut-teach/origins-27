@@ -78,6 +78,15 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     ]) {
       expect(() => deserializeState(SAVE_V15.replace(good, bad))).toThrow(TypeError);
     }
+    // Une fourche inconnue n'est pas ignorée : elle est refusée.
+    expect(() =>
+      deserializeState(
+        SAVE_V15.replace(good, '"paths":{"breath":null,"sight":{"path":"fermentation","at":0}}'),
+      ),
+    ).toThrow(TypeError);
+    expect(() =>
+      deserializeState(SAVE_V15.replace(good, '"paths":{"breath":null,"other":null}')),
+    ).toThrow(TypeError);
     const none = deserializeState(SAVE_V15.replace(good, '"paths":{"breath":null}'));
     expect(none.paths).toEqual({ breath: null });
   });

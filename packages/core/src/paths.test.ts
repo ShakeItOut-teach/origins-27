@@ -4,6 +4,8 @@
  */
 import {
   BALANCE,
+  en,
+  fr,
   PATH_IDS,
   PREY_KINDS,
   STRONG_AGAINST,
@@ -31,6 +33,7 @@ import {
   partyPower,
   playerAnoxia,
   PATH_TROOPS,
+  pathEffectWords,
   pathPercent,
   productionRate,
   raidForce,
@@ -153,6 +156,22 @@ describe("ce que change chaque branche", () => {
     expect(branches.photosynthesis.effect.perZonePercent).toBeGreaterThan(0);
     expect(branches.chemosynthesis.effect.perZonePercent).toBeLessThan(0);
     expect(branches.fermentation.effect.perZonePercent).toBe(0);
+  });
+
+  it("le texte d'une branche reçoit des nombres positifs : « 5 % de moins », jamais « -5 % de moins »", () => {
+    expect(pathEffectWords("chemosynthesis")).toEqual({ percent: 18, perZone: 5 });
+    for (const path of PATH_IDS) {
+      const words = pathEffectWords(path);
+      expect(words.perZone).toBe(Math.abs(BALANCE.paths.branches[path].effect.perZonePercent));
+      for (const texts of [fr, en]) {
+        const filled = texts[`path.${path}.effect`]
+          .replace("{percent}", String(words.percent))
+          .replace("{perZone}", String(words.perZone));
+        expect(filled).not.toMatch(/[-−]s?d/);
+        expect(filled).not.toContain("{");
+      }
+    }
+    expect(fr["path.chemosynthesis.effect"]).toContain("{perZone} % de moins");
   });
 
   it("sans branche, rien ne change", () => {

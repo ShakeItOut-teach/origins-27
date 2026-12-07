@@ -320,6 +320,7 @@ export {
   organismPaths,
   PATH_TROOPS,
   pathAllows,
+  pathEffectWords,
   pathOf,
   pathPercent,
   rivalPaths,
