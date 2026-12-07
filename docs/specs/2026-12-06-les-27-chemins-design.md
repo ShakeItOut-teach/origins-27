@@ -51,7 +51,7 @@ Cette spécification garde tout cela, et **corrige trois points**, chacun dit à
 1. les jours 10 et 16 deviennent **9 et 17**, pour tenir la table de déblocage unique (partie 3) ;
 2. la branche « Flagelle » devient **« Magnétosomes » (mot simple : Boussole)**, parce qu'un gène
    s'appelle déjà Flagelle (`flagellum`, `packages/data/src/ids.ts:32` ; trajets −20 %,
-   `packages/data/src/balance.ts:118`) : deux « Flagelle » dans le même jeu tromperaient ;
+   `packages/data/src/balance.ts`) : deux « Flagelle » dans le même jeu tromperaient ;
 3. le contre existe **à chaque fourche**, pas seulement au corps (partie 6) : c'est la même
    règle trois fois, apprise une fourche après l'autre. Tranché : le propriétaire a choisi
    « Aux trois » (ADR 0069, décision 4).
@@ -104,7 +104,7 @@ que celui de sa mécanique. Trois façons de faire :
   sans pouvoir rien payer) » (`docs/specs/2026-11-25-palier-12-design.md`, mesure). Une
   fourche gratuite et une troupe neuve à faire naître y donnent quelque chose d'utile à faire.
 - **Jour 17.** La crise de saison commence au jour 19 et s'annonce deux jours avant
-  (`BALANCE.crisis.day` 19, `warningDays` 2, `packages/data/src/balance.ts:736-738`) : le
+  (`BALANCE.crisis.day` 19, `warningDays` 2, `packages/data/src/events.ts`) : le
   joueur choisit son corps le jour où il apprend quelle crise arrive. C'est aussi le jour de la
   fiche d'espèce (`unlocks.ts:111`) : le nom du chemin se complète ce jour-là.
 - **Jour 4.** Comme vu par le propriétaire, avec les évolutions (`unlocks.ts:69`). C'est un
@@ -127,7 +127,7 @@ Identifiants proposés pour `packages/data/src/ids.ts` : `PATH_FORKS = ["breath"
 "body"]` ; `PATH_IDS = ["photosynthesis", "chemosynthesis", "fermentation", "magnetosomes",
 "ocellus", "pseudopods", "shell", "colony", "greatPredator"]`. Chaque effet passe par une
 statistique qui existe (`STAT_IDS`, `ids.ts:57-73`) et s'ajoute aux autres bonus comme eux
-(`modifierPercent`, `packages/core/src/stats.ts:50-70`), sauf les quatre effets marqués
+(`modifierPercent`, `packages/core/src/stats.ts`), sauf les quatre effets marqués
 **règle nouvelle**, à écrire par `backend-senior` (partie 16).
 
 Les zones sont celles de l'océan : 0 les abysses (ouverte au jour 1), 1 minuit (jour 6),
@@ -149,11 +149,11 @@ régulière et tient quand l'air manque. Une formule à deux nombres par branche
 
 ### Fourche 2 — Percevoir (jour 9, palier 9)
 
-| Branche (mot simple)     | Effet                                                                                                                                                                                                                                                | Caractère                           | Troupe           |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------- |
-| Magnétosomes (Boussole)  | trajets **−20 %** (`travelTime`) : attaques, chasses, renforts et récoltes lointaines                                                                                                                                                                | chaîne de perles noires (magnétite) | Nauplius         |
-| Ocelle (Œil)             | espionne **avec deux niveaux de plus** et déjoue de même les espions (règle nouvelle, sur `versus.ts:205`) ; **voit venir les attaques** 30 minutes avant au lieu de 10 (règle nouvelle, sur `warningMinutes`, `balance.ts:575`) ; défense **+15 %** | tache oculaire rouge                | Érythropsidinium |
-| Pseudopodes (Englobeuse) | butin porté **+25 %** (`carry`) ; protéines de chasse **+15 %** (`huntProteins`)                                                                                                                                                                     | lobes mouvants                      | Foraminifère     |
+| Branche (mot simple)     | Effet                                                                                                                                                                                                                                                                       | Caractère                           | Troupe           |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------- |
+| Magnétosomes (Boussole)  | trajets **−20 %** (`travelTime`) : attaques, chasses, renforts et récoltes lointaines                                                                                                                                                                                       | chaîne de perles noires (magnétite) | Nauplius         |
+| Ocelle (Œil)             | espionne **avec deux niveaux de plus** et déjoue de même les espions (règle nouvelle, sur `spiedLevel`, `versus.ts`) ; **voit venir les attaques** 30 minutes avant au lieu de 10 (règle nouvelle, sur `warningMinutes`, `packages/data/src/rivals.ts`) ; défense **+15 %** | tache oculaire rouge                | Érythropsidinium |
+| Pseudopodes (Englobeuse) | butin porté **+25 %** (`carry`) ; protéines de chasse **+15 %** (`huntProteins`)                                                                                                                                                                                            | lobes mouvants                      | Foraminifère     |
 
 ### Fourche 3 — Le corps (jour 17, palier 11)
 
@@ -218,7 +218,7 @@ Elles s'ouvrent au jour 4, un jour avant les troupes de rang 2 à gènes (palier
 | Salpe `salp` (`:379-390`)                   | 2    | 5    | 14     | 3     | 180 / 140 / 8  | 150 s | personne     |
 
 Elles s'ouvrent au jour 9, **quatre jours avant** les troupes de rang 3 à gènes (palier 10,
-jour 13, `balance.ts:344`). C'est voulu : le creux du jour 9 reçoit une dépense utile. Le
+jour 13, `packages/data/src/troops.ts`). C'est voulu : le creux du jour 9 reçoit une dépense utile. Le
 risque est une puissance un peu plus haute entre les jours 9 et 13 (partie 15).
 
 ### Rang 4 — fourche 3 (palier 11, jour 17)
@@ -272,7 +272,7 @@ par RJ-04 : `packages/core/src/paths-combat.test.ts`, pillage, attaque subie et 
 ### Pourquoi ×2 et ×½
 
 - C'est le multiplicateur que le jeu emploie déjà contre les proies (`BALANCE.hunt.strongMultiplier`
-  2, `balance.ts:491` ; `attackEach`, `packages/core/src/battle.ts`) et celui de l'ancien
+  2, `packages/data/src/balance.ts` ; `attackEach`, `packages/core/src/battle.ts`) et celui de l'ancien
   jeu, avec son ×½ (`js/05-troupes.js:74`). Le joueur n'apprend qu'une idée : double ou moitié.
 - Il ne touche que les troupes de branche : le contre pèse ce que le joueur a choisi d'y mettre.
   Avec la moitié de ses cellules du rang dans sa troupe de branche, le contre déplace le
@@ -315,7 +315,7 @@ partout. Ainsi aucune cellule ne compte ×4 ni ×¼.
   ×½ en rouge, comme le « fort contre » d'aujourd'hui (`BattleTroop.strong`,
   `attackTroops`, `battle.ts`, qui gagnerait un `weak` ; pas encore fait : RJ-05).
 - Combien l'adversaire a de troupes de branche, c'est l'espionnage qui le dit (Récepteurs ;
-  seuils `BALANCE.rivals.spy.reveal`, `balance.ts:566`). L'Ocelle espionne avec deux niveaux de
+  seuils `BALANCE.rivals.spy.reveal`, `packages/data/src/rivals.ts`). L'Ocelle espionne avec deux niveaux de
   plus et déjoue mieux les espions.
 
 ## 7. Les combos
@@ -330,7 +330,7 @@ deux premiers sont les exemples que le propriétaire a vus.
 | Chimiosynthèse + Magnétosomes | Fort dès le jour 4 dans les profondeurs (+18 % de sucre), et des trajets 20 % plus courts : le pillard du début de saison.                                                                                                                                                                                                                                                                                                                                                                       |
 | Photosynthèse + Colonie       | +15 % de sucre en zone éclairée et −10 % d'entretien : un quart d'armée en plus à nourrir pendant la course à l'APEX (jour 21).                                                                                                                                                                                                                                                                                                                                                                  |
 | Pseudopodes + Grand prédateur | Attaque +15 % et butin +25 % : le pilleur de fin de saison.                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| Fermentation + Pseudopodes    | Une zone anoxique affaiblit la garde des organismes de 30 % (`guardPercent`, `balance.ts:693`) et la production de tous ; la Fermentation y produit à plein et y pille plus.                                                                                                                                                                                                                                                                                                                     |
+| Fermentation + Pseudopodes    | Une zone anoxique affaiblit la garde des organismes de 30 % (`guardPercent`, `packages/data/src/events.ts`) et la production de tous ; la Fermentation y produit à plein et y pille plus.                                                                                                                                                                                                                                                                                                        |
 
 Les combos sont à vérifier sur les 27 espèces par la mesure de RJ-04 (partie 13).
 
@@ -382,10 +382,10 @@ Les combos sont à vérifier sur les 27 espèces par la mesure de RJ-04 (partie 
   corps le plus fréquent parmi ses vingt cibles à portée (`reachableRivals`).
 - **Ils font naître leur troupe de branche** pour la moitié de leurs naissances au rang de la
   fourche (aujourd'hui ils prennent la troupe à gènes du plus haut rang,
-  `packages/bots/src/human.ts:296-303`). C'est cette moitié que le modèle de la partie 15
+  `train`, `packages/bots/src/human.ts`). C'est cette moitié que le modèle de la partie 15
   suppose.
 - Avec la fin du tirage (RJ-03), ils n'expriment plus « la favorisée d'abord »
-  (`human.ts:276-277`) mais la moins avancée.
+  (`human.ts`) mais la moins avancée.
 
 ## 10. Les liens avec le reste du jeu
 

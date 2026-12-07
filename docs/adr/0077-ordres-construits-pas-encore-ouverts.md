@@ -1,7 +1,7 @@
 # ADR 0077 — Des ordres construits mais pas encore ouverts
 
 Date : 2026-12-07 · État : proposée (backend, tâche RJ-04). Précise le contrôle de la règle
-B-23 ; ne change pas la règle. À valider par le gardien ; le propriétaire n'a rien décidé ici.
+B-23 ; ne change pas la règle. Le propriétaire n'a encore rien décidé ici.
 
 ## Contexte
 

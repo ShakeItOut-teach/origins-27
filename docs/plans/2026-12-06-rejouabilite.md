@@ -130,6 +130,11 @@ prêt pour la saison de janvier vient après.
   troupes et leurs gravures, l'annonce du calendrier (« Prochaine ouverture »)
 - **Terminé quand :** l'écran suit la maquette validée ; le propriétaire a vu les captures au
   téléphone et à l'ordinateur et a répondu ; les tests d'interface passent.
+- **À corriger à l'ouverture (F-01) :** `packages/client/src/ui/RivalsView.tsx:166-167`
+  calcule la force annoncée d'un pillage avec `raidForce(party, rival.kind, …)`, sans la
+  branche d'en face : une fois la fourche ouverte, l'écran annoncerait une autre force que celle
+  du combat. Lui passer `rivalPaths(state, rival.id, maintenant)` (et la branche d'un humain,
+  par sa vitrine).
 - **Attend :** RJ-02, RJ-04
 
 ### RJ-06 — L'herbier des espèces au Muséum
@@ -171,6 +176,11 @@ prêt pour la saison de janvier vient après.
     6 points (8,5 points des jours 17 à 21 dans l'estimation du 2026-12-06) ;
   - un joueur déjà au-delà du jour 4 quand la mise en ligne arrive passe ses fourches à son
     rythme (spécification, parties 8 et 14 ; `C-16`, `B-20`).
+- **Retour au serveur d'avant :** depuis RJ-04, l'appareil écrit les troupes de branche (à 0)
+  dans les groupes qu'il envoie (`sendHunt`, `sendRaid`…). Le serveur de RJ-04 les accepte
+  (`.default(0)`), mais un serveur d'avant RJ-04, au schéma strict, refuserait ces ordres
+  (« invalid »). Revenir au serveur d'avant demande donc de revenir aussi au site d'avant, ou
+  d'envoyer des groupes sans les clés à 0.
 - **Mesure :** celles de RJ-04, RJ-07 et RJ-08, en ligne.
 - **Attend :** RJ-03, RJ-05, RJ-06, RJ-08
 
