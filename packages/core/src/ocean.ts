@@ -7,6 +7,7 @@
 import { BALANCE } from "@o27/data";
 import type { PlaceKind, ResourceId } from "@o27/data";
 import { crowdStamp, humansBySlot } from "./crowd";
+import { perSlot } from "./memo";
 import { createRng } from "./rng";
 import { MICRO } from "./types";
 import type { PlayerState } from "./types";
@@ -187,12 +188,16 @@ export interface OceanOrganism {
   readonly hue: number;
 }
 
-/** Teinte d'un organisme : toujours la même pour une place donnée. */
-export function organismHue(worldSeed: number, slot: number): number {
+const hues = perSlot((worldSeed: number, slot: number): number => {
   const rng = createRng((worldSeed ^ 0x3c6ef372 ^ Math.imul(slot + 1, 0x85ebca6b)) >>> 0);
   rng.next();
   rng.next();
   return rng.int(360);
+});
+
+/** Teinte d'un organisme : toujours la même pour une place donnée. */
+export function organismHue(worldSeed: number, slot: number): number {
+  return hues(worldSeed, slot);
 }
 
 let organismsKey = "";

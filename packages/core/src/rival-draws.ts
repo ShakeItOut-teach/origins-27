@@ -4,6 +4,7 @@
  */
 import { BALANCE, PREY_KINDS } from "@o27/data";
 import type { PreyKind } from "@o27/data";
+import { perSlot } from "./memo";
 import { createRng } from "./rng";
 import type { Rng } from "./rng";
 
@@ -37,13 +38,15 @@ export function drawTemper(rng: Rng): number {
   return temperMinPercent + rng.int(temperMaxPercent - temperMinPercent + 1);
 }
 
-/** Le nom, le type et le tempérament d'un organisme de l'océan : ils ne dépendent que de sa place. */
-export function organismDraw(
-  worldSeed: number,
-  slot: number,
-): { readonly name: string; readonly kind: PreyKind; readonly temper: number } {
-  const rng = cellRng(worldSeed, slot, 0x4f1b);
-  const name = drawName(rng);
-  const kind = drawKind(rng);
-  return { name, kind, temper: drawTemper(rng) };
-}
+/** Le nom, le type et le tempérament d'un organisme de l'océan, tirés une fois par place. */
+export const organismDraw = perSlot(
+  (
+    worldSeed: number,
+    slot: number,
+  ): { readonly name: string; readonly kind: PreyKind; readonly temper: number } => {
+    const rng = cellRng(worldSeed, slot, 0x4f1b);
+    const name = drawName(rng);
+    const kind = drawKind(rng);
+    return { name, kind, temper: drawTemper(rng) };
+  },
+);

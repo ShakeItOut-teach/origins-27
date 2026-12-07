@@ -10,6 +10,7 @@ import { bannerOf } from "./banners";
 import { earnChest } from "./chests";
 import { crowdStamp, humansBySlot } from "./crowd";
 import { evolutionLevels } from "./evolutions";
+import { perSlot } from "./memo";
 import { organismZone, rankOf } from "./ocean";
 import { organismProfile } from "./rivals";
 import { createRng } from "./rng";
@@ -102,6 +103,10 @@ export interface OrganismHabits {
 }
 
 export function organismHabits(worldSeed: number, slot: number): OrganismHabits {
+  return habitsOf(worldSeed, slot);
+}
+
+const habitsOf = perSlot((worldSeed: number, slot: number): OrganismHabits => {
   const data = BALANCE.ranking;
   const count = BALANCE.world.organisms;
   const ambition = rankOf(worldSeed, slot);
@@ -125,7 +130,7 @@ export function organismHabits(worldSeed: number, slot: number): OrganismHabits 
     pace,
     jitter: 100 + (temper - 100) / 3,
   };
-}
+});
 
 /**
  * Le score d'un organisme simulé un jour donné : celui d'un organisme moyen ce jour-là, que son
