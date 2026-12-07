@@ -6,6 +6,26 @@ import { z } from "zod";
 
 const positiveInt = z.number().int().positive();
 
+/** Les caractères des organismes simulés (ADR 0073), dans l'ordre du tirage. */
+export const RIVAL_CHARACTERS = ["raider", "defender", "peaceful", "opportunist"] as const;
+export type RivalCharacter = (typeof RIVAL_CHARACTERS)[number];
+
+/** Un caractère : ce qu'il change chez un organisme moyen, et son envie d'attaquer le joueur. */
+const CharacterSchema = z.strictObject({
+  /** Sa part parmi les organismes, en poids relatif. */
+  weight: positiveInt,
+  /** Son attaque, sa garde et sa réserve, en pourcentage de celles d'un organisme moyen. */
+  attackPercent: positiveInt,
+  guardPercent: positiveInt,
+  richPercent: positiveInt,
+  /** Son envie d'attaquer : son poids quand on tire qui vient attaquer le joueur. */
+  envy: positiveInt,
+  /** Son envie, en pourcentage, quand le joueur a un groupe dehors (attaque ou chasse). */
+  troopsOutPercent: positiveInt,
+  /** Son envie, en pourcentage, quand le joueur vient de le piller : il riposte. */
+  grudgePercent: positiveInt,
+});
+
 /** Les voisins du joueur. Leur force et leur butin grandissent avec les jours de la saison. */
 export const RivalsSchema = z.strictObject({
   /** Nombre de voisins visibles. */
@@ -19,6 +39,14 @@ export const RivalsSchema = z.strictObject({
   sugar: z.strictObject({ base: positiveInt, perDay: positiveInt }),
   bricks: z.strictObject({ base: positiveInt, perDay: positiveInt }),
   proteins: z.strictObject({ base: positiveInt, perDay: positiveInt }),
+  characters: z.strictObject({
+    raider: CharacterSchema,
+    defender: CharacterSchema,
+    peaceful: CharacterSchema,
+    opportunist: CharacterSchema,
+  }),
+  /** Le temps pendant lequel un organisme pillé s'en souvient, et riposte s'il en a le caractère. */
+  grudgeHours: positiveInt,
   raid: z.strictObject({
     energy: positiveInt,
     /** Durée de l'aller-retour par pas de distance (un voisin direct est à un pas). */
@@ -99,6 +127,50 @@ export const RIVALS: Rivals = RivalsSchema.parse({
   sugar: { base: 150, perDay: 60 },
   bricks: { base: 80, perDay: 30 },
   proteins: { base: 40, perDay: 15 },
+  /**
+   * Les caractères (ADR 0073) : le pillard attaque fort et souvent mais garde mal ; le défensif
+   * garde fort et riposte ; le paisible est riche et n'attaque presque jamais ; l'opportuniste
+   * frappe quand le joueur a sorti ses troupes ou vient de le piller.
+   */
+  characters: {
+    raider: {
+      weight: 25,
+      attackPercent: 160,
+      guardPercent: 60,
+      richPercent: 70,
+      envy: 60,
+      troopsOutPercent: 100,
+      grudgePercent: 100,
+    },
+    defender: {
+      weight: 25,
+      attackPercent: 60,
+      guardPercent: 170,
+      richPercent: 100,
+      envy: 8,
+      troopsOutPercent: 100,
+      grudgePercent: 600,
+    },
+    peaceful: {
+      weight: 25,
+      attackPercent: 50,
+      guardPercent: 60,
+      richPercent: 170,
+      envy: 1,
+      troopsOutPercent: 100,
+      grudgePercent: 100,
+    },
+    opportunist: {
+      weight: 25,
+      attackPercent: 100,
+      guardPercent: 100,
+      richPercent: 100,
+      envy: 15,
+      troopsOutPercent: 600,
+      grudgePercent: 400,
+    },
+  },
+  grudgeHours: 24,
   raid: {
     energy: 2,
     stepSeconds: 240,

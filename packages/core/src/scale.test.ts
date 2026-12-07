@@ -14,6 +14,7 @@ function average(zone: number): Rival {
     far: false,
     human: false,
     temper: 100,
+    character: "opportunist",
     zone,
     x: 0,
     y: 0,

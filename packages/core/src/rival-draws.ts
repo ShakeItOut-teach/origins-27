@@ -3,7 +3,8 @@
  * tempérament ne dépendent que de la graine du monde et de leur place.
  */
 import { BALANCE, PREY_KINDS } from "@o27/data";
-import type { PreyKind } from "@o27/data";
+import type { PreyKind, RivalCharacter } from "@o27/data";
+import { characterAt } from "./character";
 import { perSlot } from "./memo";
 import { createRng } from "./rng";
 import type { Rng } from "./rng";
@@ -38,15 +39,24 @@ export function drawTemper(rng: Rng): number {
   return temperMinPercent + rng.int(temperMaxPercent - temperMinPercent + 1);
 }
 
-/** Le nom, le type et le tempérament d'un organisme de l'océan, tirés une fois par place. */
+/**
+ * Le nom, le type, le tempérament et le caractère (ADR 0073) d'un organisme de l'océan, tirés
+ * une fois par place. Le caractère vient de sa propre suite : il ne déplace aucun autre tirage.
+ */
 export const organismDraw = perSlot(
   (
     worldSeed: number,
     slot: number,
-  ): { readonly name: string; readonly kind: PreyKind; readonly temper: number } => {
+  ): {
+    readonly name: string;
+    readonly kind: PreyKind;
+    readonly temper: number;
+    readonly character: RivalCharacter;
+  } => {
     const rng = cellRng(worldSeed, slot, 0x4f1b);
     const name = drawName(rng);
     const kind = drawKind(rng);
-    return { name, kind, temper: drawTemper(rng) };
+    const temper = drawTemper(rng);
+    return { name, kind, temper, character: characterAt(worldSeed, slot, 0x4f1b) };
   },
 );

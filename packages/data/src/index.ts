@@ -2,6 +2,8 @@ export * from "./ids";
 export * from "./schema";
 export * from "./requests";
 export { BALANCE } from "./balance";
+export { RIVAL_CHARACTERS } from "./rivals";
+export type { RivalCharacter } from "./rivals";
 export { SEASON_CLOSING, SeasonClosingSchema } from "./closing";
 export type { SeasonClosing } from "./closing";
 export { RATE_LIMITS, RateLimitSchema, SERVER_ROUTES } from "./limits";

@@ -4,8 +4,9 @@
  * et leur butin se calculent à partir de la graine du monde, de leur place et du jour de saison.
  */
 import { BALANCE, ORGANELLE_IDS, TROOP_IDS } from "@o27/data";
-import type { BannerId, PreyKind, TroopId } from "@o27/data";
+import type { BannerId, PreyKind, RivalCharacter, TroopId } from "@o27/data";
 import { allianceTechLevel, bannerOf } from "./banners";
+import { characterAt } from "./character";
 import { humansBySlot } from "./crowd";
 import { attackTroops, line, side, withFoeAt } from "./battle";
 import { anoxiaAt } from "./events";
@@ -38,6 +39,8 @@ export interface Rival {
   readonly far: boolean;
   /** Sa valeur par rapport à un rival moyen, en pourcentage. */
   readonly temper: number;
+  /** Son caractère (ADR 0073) : il règle sa force, sa réserve et son envie d'attaquer. */
+  readonly character: RivalCharacter;
   /** Sa zone dans l'océan (0 = les abysses) : plus haut, il est plus riche et mieux gardé. */
   readonly zone: number;
   /** Sa case. */
@@ -71,6 +74,7 @@ function rivalAt(worldSeed: number, column: number, row: number, steps: number):
     steps,
     far: steps >= 2,
     temper: drawTemper(rng),
+    character: characterAt(worldSeed, column, row),
     zone: 0,
     x: column,
     y: row,
@@ -104,7 +108,7 @@ function organismAt(
   organism: OceanOrganism,
   home: Point,
 ): Rival & { readonly distance: number } {
-  const { name, kind, temper } = organismDraw(worldSeed, organism.slot);
+  const { name, kind, temper, character } = organismDraw(worldSeed, organism.slot);
   const distance = cellDistance(home, organism);
   const steps = Math.max(1, Math.ceil(distance / BALANCE.ocean.cellsPerStep));
   return {
@@ -115,6 +119,7 @@ function organismAt(
     steps,
     far: steps >= 2,
     temper,
+    character,
     zone: organism.zone,
     x: organism.x,
     y: organism.y,
@@ -209,10 +214,11 @@ export function rivalStats(rival: Rival, day: number): RivalStats {
     );
   // Près de la surface, les organismes sont plus riches et mieux gardés.
   const guard = zone?.guardPercent ?? 100;
-  const rich = zone?.richPercent ?? 100;
+  const character = data.characters[rival.character];
+  const rich = ((zone?.richPercent ?? 100) * character.richPercent) / 100;
   return {
-    guard: grown(data.guard, guard),
-    attack: grown(data.attack, guard),
+    guard: grown(data.guard, (guard * character.guardPercent) / 100),
+    attack: grown(data.attack, (guard * character.attackPercent) / 100),
     sugar: grown(data.sugar, rich),
     bricks: grown(data.bricks, rich),
     proteins: grown(data.proteins, rich),
