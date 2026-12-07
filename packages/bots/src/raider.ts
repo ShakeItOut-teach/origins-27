@@ -1,0 +1,108 @@
+/**
+ * Le robot pillard : qui il pille, et l'armée que son butin lui permet de nourrir.
+ */
+import {
+  foePower,
+  isAlly,
+  partyOf,
+  partyPower,
+  productionRate,
+  raidOffer,
+  reachableRivals,
+  seasonDay,
+  winChance,
+} from "@o27/core";
+import type { Party, PlayerState } from "@o27/core";
+import { BALANCE, TROOP_IDS } from "@o27/data";
+import type { PreyKind, TroopId } from "@o27/data";
+
+/** Chances qu'il exige avant d'attaquer, en pourcentage. */
+const SURE_PERCENT = 60;
+/**
+ * Force et place qu'il emmène, en pourcentage de la garde estimée et du butin espéré. La marge
+ * couvre l'organisme moyen, pas le défensif bien gardé : sans espionner, il prend ce risque.
+ */
+export const MARGIN_PERCENT = 130;
+/**
+ * Part de la production qu'il consacre à nourrir son armée, en pourcentage : celle du robot de
+ * référence des petits déplacements (environ six heures de production nette par traversée).
+ */
+const UPKEEP_PERCENT = 85;
+const DAY_SECONDS = 86_400;
+
+/** Un pillage prévu : la cible, et le groupe qu'il y envoie. */
+export interface RaidPlan {
+  readonly id: string;
+  readonly party: Party;
+}
+
+/**
+ * Le groupe qu'un pillard avisé envoie : juste assez de force pour l'emporter sur la garde qu'il
+ * estime, puis juste assez de place pour rapporter le butin. Le reste garde la maison, et ne
+ * risque rien.
+ */
+export function raidParty(state: PlayerState, kind: PreyKind, guard: number, load: number): Party {
+  const party = partyOf();
+  const forceOf = (id: TroopId): number => partyPower(partyOf({ [id]: 1 }), kind);
+  const carryOf = (id: TroopId): number =>
+    BALANCE.troops[id].carry * BALANCE.rivals.raid.carryPerCell;
+  let force = Math.ceil((guard * MARGIN_PERCENT) / 100);
+  for (const id of [...TROOP_IDS].sort((one, other) => forceOf(other) - forceOf(one))) {
+    if (force <= 0) break;
+    const count = Math.min(state.troops[id], Math.ceil(force / Math.max(1, forceOf(id))));
+    party[id] += count;
+    force -= count * forceOf(id);
+  }
+  let room = Math.ceil((load * MARGIN_PERCENT) / 100);
+  for (const id of TROOP_IDS) room -= party[id] * carryOf(id);
+  for (const id of [...TROOP_IDS].sort((one, other) => carryOf(other) - carryOf(one))) {
+    if (room <= 0) break;
+    const count = Math.min(state.troops[id] - party[id], Math.ceil(room / carryOf(id)));
+    party[id] += count;
+    room -= count * carryOf(id);
+  }
+  return party;
+}
+
+/**
+ * Le rival qu'un joueur avisé choisit de piller. Il vise le plus gros butin parmi ceux qu'il
+ * pense battre. Sans espionnage, il ne connaît pas leur caractère (ADR 0073) : il les estime
+ * comme un organisme moyen, et peut donc tomber sur un défensif mieux gardé que prévu. Celui qui
+ * l'a battu une fois, il ne l'attaque plus.
+ */
+export function raidTarget(
+  state: PlayerState,
+  now: number,
+  lostTo: ReadonlySet<string>,
+): RaidPlan | null {
+  let best: { loot: number; plan: RaidPlan } | null = null;
+  for (const rival of reachableRivals(state).slice(0, 20)) {
+    if (isAlly(state, rival) || lostTo.has(rival.id)) continue;
+    if ((state.placeReadyAt[rival.id] ?? 0) > now) continue;
+    // L'opportuniste est l'organisme moyen : c'est ce que le joueur suppose sans l'espionner.
+    const offer = raidOffer(state, { ...rival, character: "opportunist" }, now);
+    const guard = foePower(state, offer.guard);
+    const chance = winChance(state.troops, rival.kind, guard);
+    const loot = offer.sugar + 2 * offer.bricks + 4 * offer.proteins;
+    if (chance >= SURE_PERCENT && (best === null || loot > best.loot)) {
+      best = {
+        loot,
+        plan: { id: rival.id, party: raidParty(state, rival.kind, guard, loot) },
+      };
+    }
+  }
+  return best?.plan ?? null;
+}
+
+/**
+ * Le sucre par seconde (en millièmes) qu'il accepte de donner à manger à son armée : une part de
+ * sa production, plus ce que ses pillages lui rapportent en moyenne. Le butin ne compte que tant
+ * que la réserve tiendrait une journée entière sans piller : son armée ne meurt pas de faim.
+ */
+export function upkeepBudget(state: PlayerState): number {
+  const own = Math.floor((productionRate(state, "sugar") * UPKEEP_PERCENT) / 100);
+  // Le butin se compte en unités, le budget en millièmes de sucre par seconde.
+  const lootPerDay = (state.counters.lootTaken * 1000) / Math.max(1, seasonDay(state, state.now));
+  const reserve = state.resources.sugar / 1000;
+  return own + Math.floor(Math.min(lootPerDay, reserve) / DAY_SECONDS);
+}

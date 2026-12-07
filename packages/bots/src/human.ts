@@ -63,7 +63,7 @@ import {
 } from "@o27/data";
 import type { Order, OrganelleId, TroopId } from "@o27/data";
 import { closingAt, sessionsOn } from "./profiles";
-import { raidTarget } from "./raid-target";
+import { raidTarget, upkeepBudget } from "./raider";
 import type { Closing, HumanProfile } from "./profiles";
 
 const DAY_MS = 86_400_000;
@@ -293,7 +293,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
   /** Fait naître des cellules filles tant que la production les nourrit. */
   const train = (now: number): void => {
     if (!canTrain(state) || state.training !== null) return;
-    const budget = Math.floor((productionRate(state, "sugar") * 85) / 100);
+    const budget = upkeepBudget(state);
     // La cellule de plus haut rang que ses gènes lui ouvrent.
     const rank2 = TROOP_IDS.filter(
       (id) => BALANCE.troops[id].family !== null && troopUnlocked(state, id),
@@ -311,7 +311,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       data.cost.bricks === 0 ? 99 : Math.floor(state.resources.bricks / (data.cost.bricks * MICRO)),
       data.proteins === 0 ? 99 : Math.floor(state.resources.proteins / (data.proteins * MICRO)),
     );
-    const count = Math.min(room, byCost, 10);
+    const count = Math.min(room, byCost);
     if (count > 0) send({ type: "trainTroop", troop, count }, now);
     if (rank2.length > 0)
       reach(
@@ -336,7 +336,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     }
     const target =
       state.tier >= 5 && raidsToday < options.raidsPerDay ? raidTarget(state, now, lostTo) : null;
-    if (target !== null && send({ type: "sendRaid", rival: target, party }, now)) {
+    if (target !== null && send({ type: "sendRaid", rival: target.id, party: target.party }, now)) {
       raidsToday += 1;
       return;
     }
@@ -445,10 +445,11 @@ export function simulateHuman(options: HumanOptions): HumanReport {
         send({ type: "useBoost", target: "construction" }, now);
       }
     }
-    if (!ready) train(now);
     // Remonter passe avant tout : on ne déménage pas avec des cellules dehors, donc on les attend.
     const move = state.tier >= BALANCE.ocean.tier ? migrateOffer(state, now) : null;
     const moving = move !== null && move.open && affordable(state, move.cost);
+    // Il économise pour sortir des eaux ou remonter d'une zone plutôt que de faire naître.
+    if (!ready && (move === null || !move.open)) train(now);
     if (state.tier >= BALANCE.apex.tier && state.apex === null) send({ type: "leaveWater" }, now);
     if (state.tier >= 4 && !state.autoHarvest) send({ type: "setAutoHarvest", on: true }, now);
     if (moving) send({ type: "migrate" }, now);
