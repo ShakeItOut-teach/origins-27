@@ -9,7 +9,7 @@ import { humansBySlot } from "./crowd";
 import { familyGenes } from "./genes";
 import { organismHue } from "./ocean";
 import { playerScore } from "./power";
-import { protectedUntil } from "./rivals";
+import { protectedUntil } from "./protection";
 import { speciesOf } from "./species";
 import type { HumanCard, PlayerState } from "./types";
 

@@ -5,6 +5,7 @@
 import { BalanceSchema } from "./schema";
 import type { Balance } from "./schema";
 import { OCEAN } from "./ocean";
+import { RIVALS } from "./rivals";
 
 export const BALANCE: Balance = BalanceSchema.parse({
   tap: { yieldMilli: 100, minIntervalMs: 100, burst: 30 },
@@ -529,67 +530,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     challenge: { sugar: 200, bricks: 100, proteins: 15, energy: 4 },
     challengeDraws: 2,
   },
-  rivals: {
-    count: 6,
-    temperMinPercent: 70,
-    temperMaxPercent: 130,
-    guard: { base: 12, perDay: 7 },
-    attack: { base: 8, perDay: 5 },
-    sugar: { base: 150, perDay: 60 },
-    bricks: { base: 80, perDay: 30 },
-    proteins: { base: 40, perDay: 15 },
-    raid: {
-      energy: 2,
-      stepSeconds: 240,
-      /** Attraper la bulle pendant le combat : l'attaque frappe d'autant plus fort. */
-      strikeAttackPercent: 25,
-      carryPerCell: 50,
-      restHours: 2,
-      proteinWeight: 4,
-      proteinSharePercent: 20,
-    },
-    /**
-     * Pertes d'un combat contre un organisme : à force égale, l'attaquant perd 30 % et le
-     * défenseur 15 % ; plus un camp est fort par rapport à l'autre, moins il perd.
-     */
-    combat: {
-      attackerLossPercent: 30,
-      defenderLossPercent: 15,
-      minLossPercent: 2,
-      maxLossPercent: 90,
-    },
-    spy: {
-      hours: 2,
-      regenHours: 2,
-      rivalDaysPerLevel: 4,
-      reveal: { total: 1, available: 3, power: 5, troopsRough: 7, troopsClose: 9, everything: 11 },
-      roughPercent: 50,
-      closePercent: 15,
-    },
-    incoming: {
-      newcomerUntilTier: 6,
-      minHours: 5,
-      maxHours: 11,
-      shieldHours: 1,
-      warningMinutes: 10,
-    },
-    away: { hours: 72, restHours: 24 },
-    /**
-     * Les combats entre humains (monde partagé, étape 3). Pas de débutant (palier 6), pas de
-     * cible deux fois plus faible, trois attaques par jour au plus contre la même, et un
-     * plafond de pillage : par semaine de saison, un humain ne perd pas plus de cette part de
-     * sa réserve de chaque ressource au profit d'autres humains. Une attaque ou des renforts
-     * dont le serveur n'a rien dit après `holdHours` rentrent sans combat.
-     */
-    versus: {
-      tier: 6,
-      minPowerPercent: 50,
-      perTargetPerDay: 3,
-      weeklyLootPercent: 50,
-      holdHours: 12,
-    },
-    night: { hours: 8, changeHours: 24 },
-  },
+  rivals: RIVALS,
   ocean: OCEAN,
   power: {
     perOrganelleLevel: 20,

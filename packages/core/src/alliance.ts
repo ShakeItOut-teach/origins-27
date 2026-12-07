@@ -19,7 +19,7 @@ import {
 import { humansPerBanner } from "./crowd";
 import { cellDistance, playerCell, seenOrganisms } from "./ocean";
 import { organismScore, totalPower } from "./power";
-import { raiseShield } from "./rivals";
+import { raiseShield } from "./protection";
 import { DAY_MS, MICRO } from "./types";
 import type { Alliance, GameEvent, OrderErrorCode, PlayerState, Step } from "./types";
 import { seasonDay } from "./unlock";

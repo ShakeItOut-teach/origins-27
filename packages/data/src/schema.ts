@@ -25,6 +25,7 @@ import {
   UI_ELEMENT_IDS,
 } from "./ids";
 import { OceanSchema } from "./ocean";
+import { RivalsSchema } from "./rivals";
 
 const positiveInt = z.number().int().positive();
 const nonNegativeInt = z.number().int().nonnegative();
@@ -344,87 +345,7 @@ export const BalanceSchema = z.strictObject({
     }),
     challengeDraws: positiveInt,
   }),
-  /** Les voisins du joueur. Leur force et leur butin grandissent avec les jours de la saison. */
-  rivals: z.strictObject({
-    /** Nombre de voisins visibles. */
-    count: positiveInt,
-    /** Tempérament : chaque rival vaut entre ces deux pourcentages de la valeur de base. */
-    temperMinPercent: positiveInt,
-    temperMaxPercent: positiveInt,
-    /** Valeur au premier jour, puis ajout par jour de saison. */
-    guard: z.strictObject({ base: positiveInt, perDay: positiveInt }),
-    attack: z.strictObject({ base: positiveInt, perDay: positiveInt }),
-    sugar: z.strictObject({ base: positiveInt, perDay: positiveInt }),
-    bricks: z.strictObject({ base: positiveInt, perDay: positiveInt }),
-    proteins: z.strictObject({ base: positiveInt, perDay: positiveInt }),
-    raid: z.strictObject({
-      energy: positiveInt,
-      /** Durée de l'aller-retour par pas de distance (un voisin direct est à un pas). */
-      stepSeconds: positiveInt,
-      /** Points de chance ajoutés si le joueur touche pendant le combat. Pas de victoire certaine. */
-      strikeAttackPercent: z.number().int().min(0).max(100),
-      /** Charge que chaque survivante rapporte, en unités de sucre (une brique en vaut deux). */
-      carryPerCell: positiveInt,
-      /** Après un pillage, le rival se referme ce nombre d'heures. */
-      restHours: positiveInt,
-      /** Poids d'une protéine, en unités de sucre. Les protéines se chargent en dernier. */
-      proteinWeight: positiveInt,
-      /** Part des protéines d'un organisme qu'un pillage peut prendre, au plus. */
-      proteinSharePercent: z.number().int().min(0).max(100),
-    }),
-    /** Les pertes d'un combat contre un organisme (humain ou simulé). */
-    combat: z
-      .strictObject({
-        attackerLossPercent: z.number().int().min(1).max(100),
-        defenderLossPercent: z.number().int().min(1).max(100),
-        minLossPercent: z.number().int().min(0).max(100),
-        maxLossPercent: z.number().int().min(1).max(100),
-      })
-      .refine((value) => value.minLossPercent <= value.maxLossPercent),
-    spy: z.strictObject({
-      /** Combien de temps un espionnage réussi reste valable. */
-      hours: positiveInt,
-      /** Une sonde de plus toutes les tant d'heures, jusqu'à la capacité des Récepteurs. */
-      regenHours: positiveInt,
-      /** Un organisme simulé gagne un niveau de Récepteurs tous les tant de jours (tempérament 100). */
-      rivalDaysPerLevel: positiveInt,
-      /** Niveau de Récepteurs à partir duquel le rapport révèle chaque information. */
-      reveal: z.strictObject({
-        total: positiveInt,
-        available: positiveInt,
-        power: positiveInt,
-        troopsRough: positiveInt,
-        troopsClose: positiveInt,
-        everything: positiveInt,
-      }),
-      /** Marge d'erreur, en pourcentage, des deux estimations de troupes. */
-      roughPercent: positiveInt,
-      closePercent: positiveInt,
-    }),
-    /** Les attaques que le joueur subit. */
-    incoming: z.strictObject({
-      /** Un nouveau joueur n'est pas attaqué avant ce palier, sauf s'il attaque lui-même. */
-      newcomerUntilTier: positiveInt,
-      /** Délai, après la fin d'une protection, avant la prochaine attaque. */
-      minHours: positiveInt,
-      maxHours: positiveInt,
-      /** Protection accordée après une attaque subie. */
-      shieldHours: positiveInt,
-      /** Le joueur est prévenu ce temps-là avant qu'une attaque n'arrive. */
-      warningMinutes: positiveInt,
-    }),
-    /** Mode absent : une longue protection, puis un délai avant de pouvoir la reprendre. */
-    away: z.strictObject({ hours: positiveInt, restHours: positiveInt }),
-    versus: z.strictObject({
-      tier: positiveInt,
-      minPowerPercent: z.number().int().min(0).max(100),
-      perTargetPerDay: positiveInt,
-      weeklyLootPercent: z.number().int().min(1).max(100),
-      holdHours: positiveInt,
-    }),
-    /** Bouclier de nuit : sa durée chaque jour, et le délai avant de pouvoir changer d'heure. */
-    night: z.strictObject({ hours: z.number().int().min(1).max(23), changeHours: positiveInt }),
-  }),
+  rivals: RivalsSchema,
   ocean: OceanSchema,
   /** La puissance : un seul nombre qui dit ce que valent une cellule et ses troupes. */
   power: z.strictObject({

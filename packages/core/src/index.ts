@@ -69,16 +69,13 @@ export {
 export type { Party } from "./hunt";
 export { drawQuests, questIsAmount, questsRenewAt } from "./quests";
 export { tutorialLoot } from "./tutorials";
+export { attackWarning, isNewcomer, nightEnd, protectedUntil } from "./protection";
 export {
-  attackWarning,
   defensePower,
   isAlly,
-  isNewcomer,
   reinforcements,
   rivalWeakened,
   loadLoot,
-  nightEnd,
-  protectedUntil,
   raidForce,
   raidWins,
   raidOffer,

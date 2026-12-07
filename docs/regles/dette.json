@@ -45,7 +45,7 @@
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 153,
       "packages/client/src/ui/WorldView.tsx": 338,
-      "packages/core/src/apply.ts": 290,
+      "packages/core/src/apply.ts": 283,
       "packages/core/src/player.ts": 528,
       "packages/core/src/rivals.ts": 173,
       "packages/core/src/versus.ts": 70,
@@ -80,7 +80,6 @@
       "packages/core/src/player.ts › serializeState": 165,
       "packages/core/src/quests.ts › gain": 12,
       "packages/core/src/reports.ts › reportOf": 20,
-      "packages/core/src/rivals.ts › resolveIncoming": 4,
       "packages/core/src/versus.ts › resolveDuel": 130,
       "packages/server/src/chat.ts › createMemoryChat": 1
     },

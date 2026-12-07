@@ -14,7 +14,7 @@ import {
   seenOrganisms,
   zoneAt,
 } from "./ocean";
-import { attackWarning } from "./rivals";
+import { attackWarning } from "./protection";
 import { MICRO } from "./types";
 import type { GameEvent, OceanCell, OrderErrorCode, PlayerState, Step } from "./types";
 import { seasonDay } from "./unlock";

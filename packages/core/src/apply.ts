@@ -39,15 +39,8 @@ import type { GameEvent, OrderErrorCode, OrderResult, PlayerState } from "./type
 import { canTrain, partyOf, partySize, resolveHunt, trainMs } from "./hunt";
 import { openChest, trackQuests } from "./quests";
 import { trackReports } from "./reports";
-import {
-  dropShield,
-  goAway,
-  isAlly,
-  raidOffer,
-  reachableRivals,
-  resolveRaid,
-  setNight,
-} from "./rivals";
+import { dropShield, goAway, setNight } from "./protection";
+import { isAlly, raidOffer, reachableRivals, resolveRaid } from "./rivals";
 import { MICRO } from "./types";
 import { spyOn } from "./spy";
 import { countAttack, humanTarget, reinforceAlly, spyHuman, versusBlock } from "./versus";

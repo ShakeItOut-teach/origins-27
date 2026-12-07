@@ -18,15 +18,8 @@ import { combatLossPercent, partyOf, partyPower, partySize, spared, takeLosses }
 import { totalPower } from "./power";
 import { trackQuests } from "./quests";
 import { trackReports } from "./reports";
-import {
-  defenseParts,
-  loadLoot,
-  oceanRivals,
-  protectedUntil,
-  raidForce,
-  raidWins,
-  reinforcements,
-} from "./rivals";
+import { protectedUntil } from "./protection";
+import { defenseParts, loadLoot, oceanRivals, raidForce, raidWins, reinforcements } from "./rivals";
 import type { Loot, Rival } from "./rivals";
 import { receptorLevel, spiedLevel, spiesAt, spyReveal } from "./spy";
 import { speciesOf } from "./species";
