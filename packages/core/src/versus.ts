@@ -22,7 +22,7 @@ import { trackReports } from "./reports";
 import { protectedUntil } from "./protection";
 import { defenseParts, loadLoot, oceanRivals, raidForce, raidWins, reinforcements } from "./rivals";
 import type { Loot, Rival } from "./rivals";
-import { receptorLevel, spiedLevel, spiesAt, spyReveal } from "./spy";
+import { receptorLevel, spiedLevel, spiesAt, spyPower, spyReveal } from "./spy";
 import { speciesOf } from "./species";
 import { capacity, modifierPercent, travelMs } from "./stats";
 import { MICRO } from "./types";
@@ -182,7 +182,7 @@ export function intelOf(target: PlayerState, level: number, when: number): Human
 }
 
 /**
- * Espionner un humain. Ses Récepteurs plus hauts que les siens : la sonde est perdue. Sinon le
+ * Espionner un humain. Son niveau d'espion (Récepteurs et Œil) plus haut : la sonde est perdue. Sinon le
  * rapport est une photo de sa partie. Sur l'appareil, sans sa partie, on ne peut que prévoir
  * que la sonde part : le serveur rend le vrai rapport.
  */
@@ -191,12 +191,13 @@ export function spyHuman(state: PlayerState, rival: Rival, opponent?: PlayerStat
   const target = humanTarget(state, rival, opponent);
   if (target === null) return { error: "unknownRival" };
   if (target.tier < RULES.tier) return { error: "newcomer" };
-  if (spiedLevel(state, rival.id) >= receptorLevel(state)) return { error: "alreadySpied" };
+  const level = spyPower(state);
+  if (spiedLevel(state, rival.id) >= level) return { error: "alreadySpied" };
   const probes = spiesAt(state, state.now);
   if (probes.spies <= 0) return { error: "noSpies" };
   const spent: PlayerState = { ...state, spies: probes.spies - 1, spiesAt: probes.spiesAt };
-  const level = receptorLevel(state);
-  if (opponent !== undefined && receptorLevel(opponent) > level) {
+  // Ses Récepteurs, et son Œil s'il en a un, plus hauts que les siens : la sonde est perdue.
+  if (opponent !== undefined && spyPower(opponent) > level) {
     return { state: spent, events: [{ type: "rivalSpyFailed", at: state.now, rival: rival.id }] };
   }
   const view = opponent === undefined ? null : at(opponent, state.now).state;

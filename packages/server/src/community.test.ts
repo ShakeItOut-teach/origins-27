@@ -158,6 +158,32 @@ describe("ce que le serveur note d'un ordre", () => {
     });
   });
 
+  it("une attaque dit, selon la branche de la perception, si sa cible était espionnée (C-17)", () => {
+    const now = START + 9 * DAY_MS;
+    const base = createPlayer(7, START, now, { worldSeed: 27, slot: 4 });
+    const body = (rival: string) => ({
+      orderId: "00000000-0000-4000-8000-000000000004",
+      order: { type: "sendRaid", rival, party: { hunter: 3, armored: 0, swift: 0 } },
+    });
+    const done = (state: PlayerState) => ({
+      status: "done" as const,
+      outcome: { ok: true as const, events: [] },
+      state,
+    });
+    // Sans perception : notée comme avant.
+    expect(describeOrder(ALICE, now, body("o:12"), done(base))?.type).toBe("sendRaid");
+    const eye: PlayerState = {
+      ...base,
+      paths: { breath: { path: "fermentation", at: now }, sense: { path: "ocellus", at: now } },
+      spiedUntil: { "o:12": now + 3_600_000, "o:13": now - 1 },
+      spyLevels: { "o:12": 5, "o:13": 5 },
+    };
+    expect(describeOrder(ALICE, now, body("o:12"), done(eye))?.type).toBe("sendRaid:ocellus:spied");
+    // Un rapport passé ne compte plus : l'attaque part à l'aveugle.
+    expect(describeOrder(ALICE, now, body("o:13"), done(eye))?.type).toBe("sendRaid:ocellus:blind");
+    expect(describeOrder(ALICE, now, body("o:14"), done(eye))?.type).toBe("sendRaid:ocellus:blind");
+  });
+
   it("une demande mal formée n'est pas notée", async () => {
     const { deps, time } = setup();
     const reply = await handleOrder(deps, ALICE, { n: 1 });

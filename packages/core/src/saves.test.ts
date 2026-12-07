@@ -8,12 +8,20 @@ import {
   playerCell,
   serializeState,
 } from "./index";
-import { SAVE_V11, SAVE_V12, SAVE_V13, SAVE_V14, SAVE_V15, SAVE_V16 } from "./saves.fixture";
+import {
+  SAVE_V11,
+  SAVE_V12,
+  SAVE_V13,
+  SAVE_V14,
+  SAVE_V15,
+  SAVE_V16,
+  SAVE_V17,
+} from "./saves.fixture";
 
 describe("les sauvegardes figées se relisent toujours (B-20)", () => {
   it("une partie de la version 11 se relit sans case propre ni trajet, et rien d'autre ne change", () => {
     const state = deserializeState(SAVE_V11);
-    expect(state.version).toBe(16);
+    expect(state.version).toBe(17);
     expect(state.place).toBeNull();
     expect(state.move).toBeNull();
     // Récrite, elle ne diffère de l'ancienne que par le numéro et les deux champs nouveaux.
@@ -36,9 +44,9 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
       arrivesAt: 1800523338364,
     });
     expect(playerCell(state)).toEqual({ x: -3, y: -90 });
-    // Récrite, elle ne diffère de l'ancienne que par le numéro (les versions 13 à 16 n'ajoutent que
+    // Récrite, elle ne diffère de l'ancienne que par le numéro (les versions 13 à 17 n'ajoutent que
     // des champs facultatifs, et cette partie n'en a aucun).
-    expect(serializeState(state)).toBe(SAVE_V12.replace('"version":12', '"version":16'));
+    expect(serializeState(state)).toBe(SAVE_V12.replace('"version":12', '"version":17'));
     // Et le trajet arrive comme prévu.
     const there = advance(state, 1800523338364).state;
     expect(playerCell(there)).toEqual({ x: -5, y: -96 });
@@ -47,30 +55,30 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
 
   it("une partie de la version 13 garde la case de l'attaquant dans son rapport (ADR 0063)", () => {
     const state = deserializeState(SAVE_V13);
-    expect(state.version).toBe(16);
+    expect(state.version).toBe(17);
     expect(state.reports[0]?.kind).toBe("defense");
     expect(state.reports[0]?.battle?.foeAt).toEqual({ x: -86, y: 89 });
     // Elle n'a reçu aucune récompense de tuto (la version 14 n'existait pas encore).
     expect(state.tutorialRewards).toEqual([]);
-    expect(serializeState(state)).toBe(SAVE_V13.replace('"version":13', '"version":16'));
+    expect(serializeState(state)).toBe(SAVE_V13.replace('"version":13', '"version":17'));
   });
 
   it("une partie de la version 14 garde ses tutos récompensés (ADR 0070)", () => {
     const state = deserializeState(SAVE_V14);
-    expect(state.version).toBe(16);
+    expect(state.version).toBe(17);
     expect(state.tutorialRewards).toEqual(["Harvest", "Build", "Chest"]);
     // Elle n'a choisi aucun pigment (la version 15 n'existait pas encore).
     expect(state.pigment).toBeNull();
-    expect(state.paths).toEqual({ breath: null });
-    expect(serializeState(state)).toBe(SAVE_V14.replace('"version":14', '"version":16'));
+    expect(state.paths).toEqual({ breath: null, sense: null });
+    expect(serializeState(state)).toBe(SAVE_V14.replace('"version":14', '"version":17'));
   });
 
   it("une partie de la version 15 garde son pigment, et les autres le voient (ADR 0075)", () => {
     const state = deserializeState(SAVE_V15);
     expect(state.pigment).toBe("cobalt");
     // Elle n'a pris aucune branche (la version 16 n'existait pas encore).
-    expect(state.paths).toEqual({ breath: null });
-    expect(serializeState(state)).toBe(SAVE_V15.replace('"version":15', '"version":16'));
+    expect(state.paths).toEqual({ breath: null, sense: null });
+    expect(serializeState(state)).toBe(SAVE_V15.replace('"version":15', '"version":17'));
     expect(humanCard(state).hue).toBe(PIGMENT_HUES.cobalt);
     expect(describeCreature(state).hue).toBe(PIGMENT_HUES.cobalt);
   });
@@ -86,14 +94,60 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
 
   it("une partie de la version 16 garde sa branche et ses troupes de branche (RJ-04)", () => {
     const state = deserializeState(SAVE_V16);
-    expect(state.version).toBe(16);
-    expect(state.paths).toEqual({ breath: { path: "fermentation", at: 1800820800000 } });
+    expect(state.version).toBe(17);
+    // La perception n'existait pas encore : elle se relit sans choix.
+    expect(state.paths).toEqual({
+      breath: { path: "fermentation", at: 1800820800000 },
+      sense: null,
+    });
     expect(state.troops.metopus).toBe(12);
     expect(state.pigment).toBe("cobalt");
     // Les troupes des branches non prises ne sont pas écrites : elles se relisent à zéro.
     expect(SAVE_V16).not.toContain("diatom");
     expect(state.troops.diatom).toBe(0);
-    expect(serializeState(state)).toBe(SAVE_V16);
+    expect(state.troops.nauplius).toBe(0);
+    // Récrite, elle ne diffère de l'ancienne que par le numéro : une fourche laissée ouverte
+    // n'est pas écrite.
+    expect(serializeState(state)).toBe(SAVE_V16.replace('"version":16', '"version":17'));
+  });
+
+  it("une partie de la version 17 garde ses deux branches et ses troupes de la perception (RJ-07)", () => {
+    const state = deserializeState(SAVE_V17);
+    expect(state.version).toBe(17);
+    expect(state.paths).toEqual({
+      breath: { path: "fermentation", at: 1800820800000 },
+      sense: { path: "ocellus", at: 1800822600000 },
+    });
+    expect(state.troops.metopus).toBe(12);
+    expect(state.troops.erythropsidinium).toBe(5);
+    expect(SAVE_V17).not.toContain("nauplius");
+    expect(state.troops.nauplius).toBe(0);
+    expect(serializeState(state)).toBe(SAVE_V17);
+  });
+
+  it("une branche de la perception abîmée, mal rangée ou trop tôt venue est refusée", () => {
+    const good =
+      '"paths":{"breath":{"path":"fermentation","at":1800820800000},"sense":{"path":"ocellus","at":1800822600000}}';
+    expect(SAVE_V17).toContain(good);
+    for (const bad of [
+      // Une branche du souffle rangée sous la perception, et l'inverse.
+      '"paths":{"breath":{"path":"fermentation","at":1},"sense":{"path":"photosynthesis","at":2}}',
+      '"paths":{"breath":{"path":"ocellus","at":1},"sense":{"path":"ocellus","at":2}}',
+      '"paths":{"breath":{"path":"fermentation","at":1},"sense":{"path":"eye","at":2}}',
+      // La perception sans le souffle : les fourches se tranchent dans l'ordre.
+      '"paths":{"sense":{"path":"ocellus","at":2}}',
+      '"paths":{"breath":null,"sense":{"path":"ocellus","at":2}}',
+    ]) {
+      expect(() => deserializeState(SAVE_V17.replace(good, bad))).toThrow(TypeError);
+    }
+    // Une partie de la version 16 ne pouvait pas avoir de perception : elle est refusée.
+    const v16 = SAVE_V17.replace('"version":17', '"version":16');
+    expect(() => deserializeState(v16)).toThrow(TypeError);
+    // Le souffle seul, en version 17 : la perception reste à choisir.
+    const breath = deserializeState(
+      SAVE_V17.replace(good, '"paths":{"breath":{"path":"fermentation","at":1800820800000}}'),
+    );
+    expect(breath.paths.sense).toBeNull();
   });
 
   it("une branche abîmée est refusée", () => {
@@ -118,7 +172,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
       deserializeState(SAVE_V16.replace(good, '"paths":{"breath":null,"other":null}')),
     ).toThrow(TypeError);
     const none = deserializeState(SAVE_V16.replace(good, '"paths":{"breath":null}'));
-    expect(none.paths).toEqual({ breath: null });
+    expect(none.paths).toEqual({ breath: null, sense: null });
   });
 
   it("une liste de tutos récompensés abîmée est refusée", () => {

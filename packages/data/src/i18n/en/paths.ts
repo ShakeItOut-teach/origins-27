@@ -1,6 +1,6 @@
 /**
- * English texts: the 27 paths, the breath fork. Plain names first; the real biology terms are in
- * `science.ts`. No numbers: they come in as parameters, filled from `BALANCE.paths`.
+ * English texts: the 27 paths, the breath and sense forks. Plain names first; the real biology
+ * terms are in `science.ts`. No numbers: they come in as parameters, filled from `BALANCE.paths`.
  */
 export const enPaths = {
   "fork.breath.name": "Breathe",
@@ -23,4 +23,24 @@ export const enPaths = {
   "troop.beggiatoa.role": "Sulphur path. A long filament: it strikes hard.",
   "troop.metopus.name": "Mud ciliate",
   "troop.metopus.role": "Airless path. Steady: it strikes and defends in equal measure.",
+
+  "fork.sense.name": "Sense",
+  "path.magnetosomes.name": "Compass",
+  "path.ocellus.name": "Eye",
+  "path.pseudopods.name": "Engulfer",
+  "path.magnetosomes.effect":
+    "Journeys {percent}% shorter: attacks, hunts, reinforcements and gathering.",
+  "path.ocellus.effect":
+    "Spies {spyLevels} levels higher, and foils spies just as well. Sees attacks coming {warningMinutes} minutes ahead. Defence +{percent}%.",
+  "path.pseudopods.effect": "Loot carried +{percent}%. Hunt proteins +{other}%.",
+  "path.ocellus.beats": "The eye sees the swimmer coming.",
+  "path.magnetosomes.beats": "The swimmer slips away from the engulfer.",
+  "path.pseudopods.beats": "The engulfer swallows the eye, which cannot move.",
+
+  "troop.nauplius.name": "Swimming larva",
+  "troop.nauplius.role": "Compass path. A quick larva: it strikes hard and carries well.",
+  "troop.erythropsidinium.name": "Watcher",
+  "troop.erythropsidinium.role": "Eye path. It keeps watch: it defends very well.",
+  "troop.foraminifer.name": "Engulfer",
+  "troop.foraminifer.role": "Engulfer path. It swallows everything: it carries a lot.",
 } as const;

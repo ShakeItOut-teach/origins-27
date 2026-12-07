@@ -2,9 +2,11 @@
  * L'espionnage. Les Récepteurs logent des sondes, qui se reforment avec le temps ; chaque
  * espionnage en coûte une. Le niveau des Récepteurs fixe ce que le rapport révèle, et un
  * organisme dont les Récepteurs sont plus hauts déjoue l'espion : la sonde est perdue.
+ * L'Œil des 27 chemins (l'Ocelle) espionne avec deux niveaux de plus, et déjoue de même.
  * Aucun hasard (règle du propriétaire du 26/11/2026).
  */
 import { BALANCE, ORGANELLE_IDS, SEASON_DAYS } from "@o27/data";
+import { pathSpyLevels } from "./paths";
 import type { Rival } from "./rivals";
 import type { GameEvent, OrderErrorCode, PlayerState, Step } from "./types";
 
@@ -23,6 +25,15 @@ function spiesPerLevel(): number {
 /** Le niveau des Récepteurs du joueur : c'est aussi celui de ses sondes. */
 export function receptorLevel(state: PlayerState): number {
   return state.organelles.receptor;
+}
+
+/**
+ * Le niveau d'espion du joueur : ses Récepteurs, plus ce que sa branche y ajoute (l'Œil). C'est
+ * lui qui fixe ce qu'un rapport révèle, et qui déjoue les espions d'en face.
+ */
+export function spyPower(state: PlayerState): number {
+  const level = receptorLevel(state);
+  return level <= 0 ? 0 : level + pathSpyLevels(state);
 }
 
 /** Combien de sondes les Récepteurs peuvent loger. */
@@ -102,11 +113,11 @@ export function spyOn(
   day: number,
 ): Step | { readonly error: OrderErrorCode } {
   if (receptorLevel(state) <= 0) return { error: "notBuilt" };
-  if (spiedLevel(state, rival.id) >= receptorLevel(state)) return { error: "alreadySpied" };
+  const level = spyPower(state);
+  if (spiedLevel(state, rival.id) >= level) return { error: "alreadySpied" };
   const now = spiesAt(state, state.now);
   if (now.spies <= 0) return { error: "noSpies" };
   const spent: PlayerState = { ...state, spies: now.spies - 1, spiesAt: now.spiesAt };
-  const level = receptorLevel(state);
   if (rivalReceptors(rival, day) > level) {
     const failed: GameEvent = { type: "rivalSpyFailed", at: state.now, rival: rival.id };
     return { state: spent, events: [failed] };

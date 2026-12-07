@@ -286,7 +286,15 @@ export {
   visiblePrey,
 } from "./world";
 export type { Energy, Offer, Place, Point, Prey, PreyOffer } from "./world";
-export { receptorLevel, rivalReceptors, spiedLevel, spiesAt, spyCapacity, spyReveal } from "./spy";
+export {
+  receptorLevel,
+  rivalReceptors,
+  spiedLevel,
+  spiesAt,
+  spyCapacity,
+  spyPower,
+  spyReveal,
+} from "./spy";
 export type { SpyReveal } from "./spy";
 export { nucleusCap, nucleusPercent } from "./stats";
 // Les combats entre humains : garde-fous, espionnage, renforts, et le combat joué par le serveur.
@@ -316,6 +324,7 @@ export {
   anoxiaProof,
   chosenPaths,
   counterPercent,
+  forkBranches,
   forkDay,
   NO_PATHS,
   organismPaths,
@@ -324,10 +333,12 @@ export {
   pathEffectWords,
   pathOf,
   pathPercent,
+  pathSpyLevels,
   rivalPaths,
   troopShown,
+  warningMinutes,
 } from "./paths";
-export type { FoePaths, PreviewContext } from "./paths";
+export type { FoePaths, PathEffectWords, PreviewContext } from "./paths";
 // La politique des bannières : alliés, neutres, ennemis ; chef élu ; guerres.
 export {
   atWar,

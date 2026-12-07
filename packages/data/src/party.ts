@@ -31,4 +31,7 @@ export const PartySchema = z.strictObject({
   diatom: troopCount.default(0),
   beggiatoa: troopCount.default(0),
   metopus: troopCount.default(0),
+  nauplius: troopCount.default(0),
+  erythropsidinium: troopCount.default(0),
+  foraminifer: troopCount.default(0),
 } satisfies Record<(typeof TROOP_IDS)[number], unknown>);

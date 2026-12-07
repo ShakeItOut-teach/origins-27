@@ -10,6 +10,7 @@ import {
   museumPlate,
   seasonDay,
   seasonOver,
+  spiedLevel,
   totalPower,
 } from "@o27/core";
 import type { MuseumPlate, PlayerState } from "@o27/core";
@@ -106,8 +107,12 @@ export interface OrderRecord {
   readonly day: string;
   readonly seasonDay: number;
   readonly tier: number;
-  /** Le type de l'ordre ; pour une branche des 27 chemins, avec elle : `choosePath:fermentation`. */
-  readonly type: OrderType | `choosePath:${PathId}`;
+  /**
+   * Le type de l'ordre ; pour une branche des 27 chemins, avec elle : `choosePath:fermentation`.
+   * Une attaque d'un joueur qui a pris sa perception dit aussi s'il avait espionné sa cible :
+   * `sendRaid:ocellus:spied` ou `sendRaid:ocellus:blind`.
+   */
+  readonly type: OrderType | `choosePath:${PathId}` | `sendRaid:${PathId}:${"spied" | "blind"}`;
   readonly ok: boolean;
   /** Le motif du refus ; `null` pour un ordre accepté. */
   readonly error: string | null;
@@ -115,10 +120,16 @@ export interface OrderRecord {
 
 /**
  * Le type noté d'un ordre. Une branche choisie garde son nom : on compte ainsi, jour par jour,
- * combien de joueurs prennent chaque branche (règle C-17), sans table nouvelle.
+ * combien de joueurs prennent chaque branche (règle C-17), sans table nouvelle. Une attaque, chez
+ * qui a pris sa perception, garde sa branche et dit si la même cible était espionnée à cet
+ * instant (un rapport encore valable) : la part des attaques précédées d'un espionnage, selon la
+ * branche (RJ-07). Sans perception, l'attaque reste notée `sendRaid`, comme avant.
  */
-function recordedType(order: Order): OrderRecord["type"] {
-  return order.type === "choosePath" ? `choosePath:${order.path}` : order.type;
+function recordedType(order: Order, state: PlayerState): OrderRecord["type"] {
+  if (order.type === "choosePath") return `choosePath:${order.path}`;
+  const sense = state.paths.sense?.path;
+  if (order.type !== "sendRaid" || sense === undefined) return order.type;
+  return `sendRaid:${sense}:${spiedLevel(state, order.rival) > 0 ? "spied" : "blind"}`;
 }
 
 /** Ce que le serveur note d'un ordre traité. Rien, si la demande n'a pas abouti. */
@@ -136,7 +147,7 @@ export function describeOrder(
     day: dayOf(now),
     seasonDay: seasonDay(reply.state, now),
     tier: reply.state.tier,
-    type: recordedType(parsed.data.order),
+    type: recordedType(parsed.data.order, reply.state),
     ok: reply.outcome.ok,
     error: reply.outcome.ok ? null : reply.outcome.error,
   };

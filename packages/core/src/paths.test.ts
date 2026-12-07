@@ -23,6 +23,7 @@ import {
   crisisKind,
   crisisOf,
   DAY_MS,
+  forkBranches,
   forkDay,
   huntForce,
   MICRO,
@@ -50,6 +51,8 @@ const SEASON = 1_800_000_000_000;
 /** Le sixième jour : la fourche du souffle (jour 4) est passée. */
 const NOW = SEASON + 5 * DAY_MS + 3_600_000;
 const PREVIEW = { preview: true } as const;
+/** Les trois branches du souffle. */
+const BREATH = forkBranches("breath");
 
 /** Un joueur au palier de la fourche, riche, Pouponnière construite. */
 function atFork(tier: number = BALANCE.paths.forks.breath.tier): PlayerState {
@@ -104,7 +107,7 @@ describe("choisir sa branche (fourche du souffle)", () => {
 
   it("le choix est sans retour : un second choix est refusé, même le même", () => {
     const chosen = run(atFork(), choose("photosynthesis"));
-    for (const path of PATH_IDS) expect(refusal(chosen, choose(path))).toBe("alreadyChosen");
+    for (const path of BREATH) expect(refusal(chosen, choose(path))).toBe("alreadyChosen");
   });
 
   it("le choix est raconté par un événement", () => {
@@ -119,7 +122,7 @@ describe("choisir sa branche (fourche du souffle)", () => {
   });
 
   it("une branche fermée n'a aucun ordre possible : ses cellules ne naissent pas", () => {
-    for (const path of PATH_IDS) {
+    for (const path of BREATH) {
       const before = atFork();
       // Avant le choix, aucune troupe de branche.
       for (const troop of PATH_TROOPS) {
@@ -130,7 +133,7 @@ describe("choisir sa branche (fourche du souffle)", () => {
       const mine = troopOf(path);
       expect(troopShown(chosen, mine)).toBe(true);
       expect(run(chosen, { type: "trainTroop", troop: mine, count: 2 }).training).not.toBeNull();
-      for (const other of PATH_TROOPS.filter((troop) => troop !== mine)) {
+      for (const other of BREATH.map(troopOf).filter((troop) => troop !== mine)) {
         expect(refusal(chosen, { type: "trainTroop", troop: other, count: 1 })).toBe("pathClosed");
         expect(troopShown(chosen, other)).toBe(false);
       }
@@ -143,9 +146,10 @@ describe("ce que change chaque branche", () => {
 
   it("Photosynthèse et Chimiosynthèse changent avec la zone, la Fermentation non", () => {
     for (const zone of BALANCE.ocean.zones.map((_, index) => index)) {
-      for (const path of PATH_IDS) {
+      for (const path of BREATH) {
         const state = run({ ...atFork(), zone }, choose(path));
-        const effect = branches[path].effect;
+        const [effect] = branches[path].effects;
+        if (effect === undefined) throw new Error("un effet attendu");
         expect(pathPercent(state, effect.stat)).toBe(effect.percent + effect.perZonePercent * zone);
         const before = modifierPercent({ ...atFork(), zone }, effect.stat);
         expect(modifierPercent(state, effect.stat)).toBe(
@@ -153,20 +157,37 @@ describe("ce que change chaque branche", () => {
         );
       }
     }
-    expect(branches.photosynthesis.effect.perZonePercent).toBeGreaterThan(0);
-    expect(branches.chemosynthesis.effect.perZonePercent).toBeLessThan(0);
-    expect(branches.fermentation.effect.perZonePercent).toBe(0);
+    expect(branches.photosynthesis.effects[0]?.perZonePercent).toBeGreaterThan(0);
+    expect(branches.chemosynthesis.effects[0]?.perZonePercent).toBeLessThan(0);
+    expect(branches.fermentation.effects[0]?.perZonePercent).toBe(0);
   });
 
   it("le texte d'une branche reçoit des nombres positifs : « 5 % de moins », jamais « -5 % de moins »", () => {
-    expect(pathEffectWords("chemosynthesis")).toEqual({ percent: 18, perZone: 5 });
+    expect(pathEffectWords("chemosynthesis")).toEqual({
+      percent: 18,
+      perZone: 5,
+      other: 0,
+      spyLevels: 0,
+      warningMinutes: 0,
+    });
+    // Les trajets plus courts : « 20 % plus courts », jamais « -20 % ».
+    expect(pathEffectWords("magnetosomes").percent).toBe(20);
+    expect(pathEffectWords("pseudopods")).toMatchObject({ percent: 25, other: 15 });
+    expect(pathEffectWords("ocellus")).toMatchObject({
+      percent: 15,
+      spyLevels: 2,
+      warningMinutes: 30,
+    });
     for (const path of PATH_IDS) {
       const words = pathEffectWords(path);
-      expect(words.perZone).toBe(Math.abs(BALANCE.paths.branches[path].effect.perZonePercent));
+      expect(words.perZone).toBe(
+        Math.abs(BALANCE.paths.branches[path].effects[0]?.perZonePercent ?? 0),
+      );
       for (const texts of [fr, en]) {
-        const filled = texts[`path.${path}.effect`]
-          .replace("{percent}", String(words.percent))
-          .replace("{perZone}", String(words.perZone));
+        let filled: string = texts[`path.${path}.effect`];
+        for (const [key, value] of Object.entries(words)) {
+          filled = filled.replace(`{${key}}`, String(value));
+        }
         expect(filled).not.toMatch(/[-−]\s?\d/);
         expect(filled).not.toContain("{");
       }
@@ -183,7 +204,7 @@ describe("ce que change chaque branche", () => {
   });
 
   it("seule la Fermentation ne perd rien sans air", () => {
-    for (const path of PATH_IDS) {
+    for (const path of BREATH) {
       expect(anoxiaProof(run(atFork(), choose(path)))).toBe(path === "fermentation");
     }
   });
@@ -193,8 +214,8 @@ describe("ce que change chaque branche", () => {
     const free = productionRate(anoxic, "sugar");
     const malus = BALANCE.events.anoxia.productionPercent;
     expect(malus).toBeLessThan(0);
-    for (const path of PATH_IDS) {
-      const state = { ...anoxic, paths: { breath: { path, at: anoxic.now } } };
+    for (const path of BREATH) {
+      const state = { ...anoxic, paths: { breath: { path, at: anoxic.now }, sense: null } };
       const percent = 100 + pathPercent(state, "sugarProduction");
       const rate = productionRate(state, "sugar");
       if (path === "fermentation") {
@@ -222,7 +243,11 @@ function findAnoxia(): PlayerState {
 }
 
 describe("le contre entre branches : ×2 ou ×½, sans tirage", () => {
-  const foe = (path: PathId): FoePaths => ({ breath: path });
+  /** Un adversaire qui a pris cette branche, et rien à l'autre fourche. */
+  const foe = (path: PathId): FoePaths => ({
+    ...NO_PATHS,
+    [BALANCE.paths.branches[path].fork]: path,
+  });
 
   it("chaque branche bat la suivante du cercle et perd contre la précédente", () => {
     // Photosynthèse → Fermentation → Chimiosynthèse → Photosynthèse.
@@ -232,7 +257,28 @@ describe("le contre entre branches : ×2 ou ×½, sans tirage", () => {
     expect(counterPercent("metopus", foe("photosynthesis"))).toBe(50);
     expect(counterPercent("beggiatoa", foe("photosynthesis"))).toBe(200);
     expect(counterPercent("beggiatoa", foe("fermentation"))).toBe(50);
+    // L'Œil → la Boussole → l'Englobeuse → l'Œil.
+    expect(counterPercent("erythropsidinium", foe("magnetosomes"))).toBe(200);
+    expect(counterPercent("erythropsidinium", foe("pseudopods"))).toBe(50);
+    expect(counterPercent("nauplius", foe("pseudopods"))).toBe(200);
+    expect(counterPercent("nauplius", foe("ocellus"))).toBe(50);
+    expect(counterPercent("foraminifer", foe("ocellus"))).toBe(200);
+    expect(counterPercent("foraminifer", foe("magnetosomes"))).toBe(50);
     for (const path of PATH_IDS) expect(counterPercent(troopOf(path), foe(path))).toBe(100);
+  });
+
+  it("chaque troupe de branche porte le contre de SA fourche, jamais celui d'une autre", () => {
+    // Un adversaire qui a choisi aux deux fourches : chaque troupe ne regarde que la sienne.
+    const both: FoePaths = { breath: "fermentation", sense: "pseudopods" };
+    expect(counterPercent("diatom", both)).toBe(200);
+    expect(counterPercent("nauplius", both)).toBe(200);
+    expect(counterPercent("metopus", both)).toBe(100);
+    expect(counterPercent("erythropsidinium", both)).toBe(50);
+    // Un adversaire qui n'a choisi qu'au souffle : la perception compte ×1, la sorte de proie reste.
+    for (const path of forkBranches("sense")) {
+      expect(counterPercent(troopOf(path), foe("fermentation"))).toBeNull();
+    }
+    for (const path of BREATH) expect(counterPercent(troopOf(path), foe("ocellus"))).toBeNull();
   });
 
   it("une cellule à gènes, ou un adversaire sans branche : pas de contre", () => {
@@ -264,8 +310,13 @@ describe("le contre entre branches : ×2 ou ×½, sans tirage", () => {
       const power = BALANCE.troops[troop].power;
       expect(troopAttack(troop, kind)).toBe(power * BALANCE.hunt.strongMultiplier);
       for (const path of PATH_IDS) {
-        const counter = counterPercent(troop, foe(path)) ?? 100;
-        expect(troopAttack(troop, kind, foe(path))).toBe(Math.ceil((power * counter) / 100));
+        const counter = counterPercent(troop, foe(path));
+        // Le contre à la place de la sorte de proie ; sans contre (l'autre fourche), la sorte.
+        expect(troopAttack(troop, kind, foe(path))).toBe(
+          counter === null
+            ? power * BALANCE.hunt.strongMultiplier
+            : Math.ceil((power * counter) / 100),
+        );
       }
     }
   });
@@ -289,7 +340,7 @@ describe("le contre entre branches : ×2 ou ×½, sans tirage", () => {
   });
 
   it("une proie n'a jamais de branche : la chasse ne connaît pas le contre", () => {
-    const party = partyOf({ diatom: 10, beggiatoa: 10, metopus: 10 });
+    const party = partyOf(Object.fromEntries(PATH_TROOPS.map((troop) => [troop, 10])));
     for (const kind of PREY_KINDS) {
       expect(huntForce(party, kind, false)).toBe(partyPower(party, kind));
       expect(huntForce(party, kind, false)).toBe(versusPower(party, kind, NO_PATHS));
@@ -314,15 +365,37 @@ describe("les branches des organismes simulés", () => {
     }
   });
 
-  it("les trois branches sont prises, à peu près autant", () => {
+  it("à chaque fourche, les trois branches sont prises, à peu près autant", () => {
     for (const seed of [1, 27, 4_242]) {
       const counts = new Map<PathId, number>();
       for (let slot = 0; slot < 500; slot += 1) {
-        const path = organismPaths(seed, slot, 10).breath;
-        if (path !== null) counts.set(path, (counts.get(path) ?? 0) + 1);
+        const { breath, sense } = organismPaths(seed, slot, 10);
+        for (const path of [breath, sense]) {
+          if (path !== null) counts.set(path, (counts.get(path) ?? 0) + 1);
+        }
       }
       for (const path of PATH_IDS) expect(counts.get(path) ?? 0).toBeGreaterThan(120);
     }
+  });
+
+  it("la perception ne se voit qu'à partir du jour 9", () => {
+    expect(forkDay("sense")).toBe(9);
+    for (let slot = 0; slot < 50; slot += 1) {
+      expect(organismPaths(27, slot, 8).sense).toBeNull();
+      expect(organismPaths(27, slot, 9).sense).not.toBeNull();
+    }
+  });
+
+  it("la perception ne change pas le souffle déjà tiré : la même branche, place par place", () => {
+    // L'empreinte des branches du souffle d'avant la perception, figée le 07/12/2026 (RJ-07).
+    const digest = [1, 27, 4_242]
+      .map((seed) =>
+        Array.from({ length: 500 }, (_, slot) => String(organismPaths(seed, slot, 27).breath)).join(
+          "|",
+        ),
+      )
+      .join("#");
+    expect(fnv(digest)).toBe(BREATH_DIGEST);
   });
 
   it("aucun autre tirage d'organisme ne bouge : noms, sortes, teintes, tempéraments, caractères", () => {
@@ -348,6 +421,7 @@ function fnv(text: string): number {
 }
 
 const DRAWS_DIGEST = 3_452_433_780;
+const BREATH_DIGEST = 2_043_559_635;
 
 describe("la crise anoxique et la Fermentation", () => {
   /** Un joueur en tête du classement, le jour de la crise, dans un monde à cette crise. */
@@ -361,7 +435,7 @@ describe("la crise anoxique et la Fermentation", () => {
       tier: BALANCE.crisis.tier,
       // Une grande armée : le joueur est en tête du classement, là où la crise pèse le plus.
       troops: partyOf({ chaetognath: 5000 }),
-      paths: { breath: path === null ? null : { path, at: SEASON + 4 * DAY_MS } },
+      paths: { breath: path === null ? null : { path, at: SEASON + 4 * DAY_MS }, sense: null },
     };
   }
 

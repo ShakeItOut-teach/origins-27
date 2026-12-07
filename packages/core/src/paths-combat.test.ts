@@ -15,6 +15,7 @@ import {
   humanCard,
   isAlly,
   MICRO,
+  NO_PATHS,
   nearRivals,
   oceanRivals,
   partyOf,
@@ -37,17 +38,28 @@ function troopOf(path: PathId): TroopId {
 
 /**
  * Un joueur du palier 9 qui a pris une branche, avec des cellules de cette branche. `levels` : des
- * niveaux de Vacuole en plus, pour régler la puissance sans toucher au combat.
+ * niveaux de Vacuole en plus, pour régler la puissance sans toucher au combat. `sense` : sa
+ * branche de la perception ; ses cellules sont alors celles de cette branche.
  */
-function grown(seed: number, slot: number, path: PathId, count: number, levels = 0): PlayerState {
+function grown(
+  seed: number,
+  slot: number,
+  path: PathId,
+  count: number,
+  levels = 0,
+  sense: PathId | null = null,
+): PlayerState {
   const born = createPlayer(seed, SEASON, NOW, { worldSeed: 27, slot });
   const ready: PlayerState = {
     ...born,
     organelles: { ...born.organelles, vacuole: born.organelles.vacuole + levels },
     tier: 9,
     energy: BALANCE.energy.max,
-    paths: { breath: { path, at: SEASON + 4 * DAY_MS } },
-    troops: partyOf({ [troopOf(path)]: count }),
+    paths: {
+      breath: { path, at: SEASON + 4 * DAY_MS },
+      sense: sense === null ? null : { path: sense, at: SEASON + 8 * DAY_MS + 3_600_000 },
+    },
+    troops: partyOf({ [troopOf(sense ?? path)]: count }),
     resources: { sugar: 300 * MICRO, bricks: 300 * MICRO, proteins: 30 * MICRO },
     shieldUntil: 0,
     nextRaidAt: NOW + 20 * DAY_MS,
@@ -57,7 +69,11 @@ function grown(seed: number, slot: number, path: PathId, count: number, levels =
 
 /** La branche qui bat celle-ci, celle qu'elle bat. */
 function beating(path: PathId): PathId {
-  return PATH_IDS.find((other) => counterPercent(troopOf(other), { breath: path }) === 200) ?? path;
+  return (
+    PATH_IDS.find(
+      (other) => counterPercent(troopOf(other), { ...NO_PATHS, breath: path }) === 200,
+    ) ?? path
+  );
 }
 
 /** Un organisme voisin non allié, avec la branche que le sort lui a donnée. */
@@ -95,7 +111,7 @@ describe("piller un organisme qui a une branche", () => {
     expect(mine?.each).toBe(BALANCE.troops[troopOf(winner)].power * 2);
     expect(mine?.strong).toBe(true);
     expect(mine?.each).toBe(
-      troopAttack(troopOf(winner), target.rival.kind, { breath: target.path }),
+      troopAttack(troopOf(winner), target.rival.kind, { ...NO_PATHS, breath: target.path }),
     );
   });
 
@@ -120,10 +136,17 @@ describe("piller un organisme qui a une branche", () => {
 describe("subir l'attaque d'un organisme qui a une branche", () => {
   it("les cellules de branche défendent selon le contre, et l'issue ne dépend d'aucune graine", () => {
     const probe = grown(7, 4, "photosynthesis", 1);
-    const { rival, path } = organism(probe);
+    const { rival } = organism(probe);
+    // Ses deux branches : au jour 10, la perception se voit aussi.
+    const foe = rivalPaths(probe, rival.id, NOW);
+    expect(foe.sense).not.toBeNull();
     for (const mine of PATH_IDS) {
+      const sense = BALANCE.paths.branches[mine].fork === "sense";
       const results = SEEDS.map((seed) => {
-        const state = grown(seed, 4, mine, 40);
+        // Une branche de la perception se prend après un souffle : la Lumière, ici.
+        const state = sense
+          ? grown(seed, 4, "photosynthesis", 40, 0, mine)
+          : grown(seed, 4, mine, 40);
         const step = attackBy(state, rival, NOW);
         const event = step.events[0];
         const battle =
@@ -133,7 +156,8 @@ describe("subir l'attaque d'un organisme qui a une branche", () => {
         return { battle, troops: step.state.troops };
       });
       const each = results[0]?.battle?.defender.troops[0]?.each;
-      expect(each).toBe(troopDefense(troopOf(mine), { breath: path }));
+      expect(results[0]?.battle?.defender.troops[0]?.troop).toBe(troopOf(mine));
+      expect(each).toBe(troopDefense(troopOf(mine), foe));
       expect(issue(results[1]?.battle)).toEqual(issue(results[0]?.battle));
       expect(issue(results[2]?.battle)).toEqual(issue(results[0]?.battle));
       expect(results[1]?.troops).toEqual(results[0]?.troops);
@@ -142,13 +166,21 @@ describe("subir l'attaque d'un organisme qui a une branche", () => {
 });
 
 describe("le duel entre deux humains qui ont des branches", () => {
-  /** Deux humains voisins sous deux bannières ; l'attaquant envoie ses cellules de branche. */
-  function duel(seed: number, attacker: PathId, defender: PathId) {
+  /**
+   * Deux humains voisins sous deux bannières ; l'attaquant envoie ses cellules de branche.
+   * `senses` : leurs branches de la perception, s'ils en ont pris une.
+   */
+  function duel(
+    seed: number,
+    attacker: PathId,
+    defender: PathId,
+    senses: readonly [PathId, PathId] | null = null,
+  ) {
     const flag = (index: number) => BANNER_IDS[index] ?? "mer";
-    const alone = grown(seed, 4, attacker, 40);
+    const alone = grown(seed, 4, attacker, 40, 0, senses?.[0] ?? null);
     const near = oceanRivals(alone)[0];
     if (near === undefined) throw new Error("voisin attendu");
-    const d0 = grown(seed + 1, Number(near.id.slice(2)), defender, 20, 30);
+    const d0 = grown(seed + 1, Number(near.id.slice(2)), defender, 20, 30, senses?.[1] ?? null);
     const withFlag = (state: PlayerState, index: number): PlayerState =>
       state.alliance === null
         ? state
@@ -162,7 +194,7 @@ describe("le duel entre deux humains qui ont des branches", () => {
       {
         type: "sendRaid",
         rival: `o:${String(d.slot)}`,
-        party: partyOf({ [troopOf(attacker)]: 40 }),
+        party: partyOf({ [troopOf(senses?.[0] ?? attacker)]: 40 }),
       },
       NOW,
       { opponent: d },
@@ -187,6 +219,35 @@ describe("le duel entre deux humains qui ont des branches", () => {
     ] as const) {
       const outcomes = SEEDS.map((seed) => {
         const result = duel(seed, attacker, defender);
+        return {
+          summary: result.summary,
+          battle: issue(result.attacker.state.raid?.outcome?.battle),
+        };
+      });
+      expect(outcomes[0]?.summary?.fought).toBe(true);
+      expect(outcomes[1]).toEqual(outcomes[0]);
+      expect(outcomes[2]).toEqual(outcomes[0]);
+    }
+  });
+
+  it("à la perception aussi : l'Œil compte double contre la Boussole, qui compte moitié", () => {
+    const result = duel(7, "fermentation", "fermentation", ["ocellus", "magnetosomes"]);
+    const battle = result.attacker.state.raid?.outcome?.battle;
+    const nauplius = BALANCE.troops.nauplius.defense;
+    expect(battle?.attacker.troops[0]?.troop).toBe("erythropsidinium");
+    expect(battle?.attacker.troops[0]?.each).toBe(BALANCE.troops.erythropsidinium.power * 2);
+    expect(battle?.attacker.troops[0]?.strong).toBe(true);
+    expect(battle?.defender.troops[0]?.each).toBe(Math.ceil(nauplius / 2));
+  });
+
+  it("même duel de la perception, trois graines : même issue", () => {
+    for (const senses of [
+      ["ocellus", "magnetosomes"],
+      ["magnetosomes", "ocellus"],
+      ["pseudopods", "pseudopods"],
+    ] as const) {
+      const outcomes = SEEDS.map((seed) => {
+        const result = duel(seed, "photosynthesis", "chemosynthesis", senses);
         return {
           summary: result.summary,
           battle: issue(result.attacker.state.raid?.outcome?.battle),

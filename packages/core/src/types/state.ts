@@ -165,7 +165,7 @@ export interface CellMove {
 }
 
 export interface PlayerState {
-  readonly version: 16;
+  readonly version: 17;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -201,7 +201,10 @@ export interface PlayerState {
   readonly tutorialRewards: readonly TutorialId[];
   /** Le pigment choisi pour la cellule ; `null` : la teinte tirée de la graine (ADR 0075). */
   readonly pigment: PigmentId | null;
-  /** Les branches des 27 chemins, sans retour pour la saison (version 16 de l'état). */
+  /**
+   * Les branches des 27 chemins, sans retour pour la saison : le souffle depuis la version 16 de
+   * l'état, la perception depuis la 17.
+   */
   readonly paths: PathChoices;
   /** Graine du joueur : fixe son apparence et tous ses tirages. */
   readonly seed: number;

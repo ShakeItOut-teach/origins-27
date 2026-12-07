@@ -3,6 +3,7 @@
  * mode absent, bouclier, et l'heure de la prochaine attaque.
  */
 import { BALANCE } from "@o27/data";
+import { warningMinutes } from "./paths";
 import { createRng } from "./rng";
 import type { PlayerState } from "./types";
 
@@ -92,12 +93,13 @@ export function goAway(state: PlayerState, at: number): PlayerState {
 
 /**
  * L'attaque qui approche : son heure, si elle tombe dans les minutes qui viennent. Le joueur
- * est prévenu un peu avant, le temps de réagir. Rien, si elle tombera pendant sa nuit.
+ * est prévenu un peu avant (plus tôt avec l'Œil des 27 chemins), le temps de réagir. Rien, si
+ * elle tombera pendant sa nuit.
  */
 export function attackWarning(state: PlayerState): number | null {
   const at = state.nextRaidAt;
   if (at === null || at < state.now) return null;
-  if (at - state.now > BALANCE.rivals.incoming.warningMinutes * 60_000) return null;
+  if (at - state.now > warningMinutes(state) * 60_000) return null;
   if (nightEnd(state, at) > at) return null;
   return at;
 }

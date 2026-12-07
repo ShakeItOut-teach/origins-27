@@ -63,7 +63,7 @@ import {
 import type { Order, OrganelleId, TroopId } from "@o27/data";
 import { BUILD_ORDER, affordable, noMilestones, payable } from "./habits";
 import { closingAt, sessionsOn } from "./profiles";
-import { pathOrder, withPathTroop } from "./paths";
+import { pathOrder, previews, withPathTroop, type PathPreview } from "./paths";
 import { raidTarget, upkeepBudget } from "./raider";
 import type { Closing, HumanProfile } from "./profiles";
 
@@ -77,9 +77,10 @@ export interface HumanOptions extends HumanProfile {
   readonly slot: number;
   /**
    * Jouer les 27 chemins avant leur ouverture (aperçu des robots, RJ-04) : choisir une branche à
-   * la fourche, faire naître ses cellules. Faux par défaut : le robot joue le jeu en ligne.
+   * chaque fourche, faire naître ses cellules. Faux par défaut : le robot joue le jeu en ligne.
+   * Une liste de fourches : celles-là seulement, pour mesurer une fourche à la fois (RJ-07).
    */
-  readonly paths?: boolean;
+  readonly paths?: PathPreview;
   /** Pour les contrôles : chaque ordre tenté et sa réponse, et l'état à la fin de chaque jour. */
   readonly observe?: {
     readonly order?: (order: Order, result: OrderResult, before: PlayerState) => void;
@@ -177,7 +178,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     absorb(step.events);
   };
   const send = (order: Order, now: number): boolean => {
-    const result = applyOrder(state, order, now, { preview: options.paths === true });
+    const result = applyOrder(state, order, now, { preview: previews(options.paths) });
     options.observe?.order?.(order, result, state);
     if (!result.ok) return false;
     state = result.state;
@@ -266,7 +267,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
 
   /** Fait naître des cellules filles tant que la production les nourrit. */
   const train = (now: number): void => {
-    const choice = pathOrder(state, options.seed, options.paths === true);
+    const choice = pathOrder(state, options.seed, options.paths);
     if (choice !== null) send(choice, now);
     if (!canTrain(state) || state.training !== null) return;
     const budget = upkeepBudget(state);

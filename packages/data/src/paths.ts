@@ -14,19 +14,33 @@ import type { PathFork, PathId } from "./ids";
 const positiveInt = z.number().int().positive();
 const percent = z.number().int().min(-100).max(100);
 
+/**
+ * Ce qu'une branche ajoute à une statistique, en pourcentage : `percent`, plus `perZonePercent`
+ * par zone de l'océan au-dessus des abysses (zone 0).
+ */
+const EffectSchema = z.strictObject({ stat: z.enum(STAT_IDS), percent, perZonePercent: percent });
+
 /** Une branche : sa fourche, sa troupe, et ce qu'elle change pour toute la saison. */
-const BranchSchema = z.strictObject({
-  fork: z.enum(PATH_FORKS),
-  /** La cellule fille que la branche ouvre ; elle ne demande aucun gène. */
-  troop: z.enum(TROOP_IDS),
-  /**
-   * Ce que la branche ajoute à une statistique, en pourcentage : `percent`, plus
-   * `perZonePercent` par zone de l'océan au-dessus des abysses (zone 0).
-   */
-  effect: z.strictObject({ stat: z.enum(STAT_IDS), percent, perZonePercent: percent }),
-  /** Ne perd rien sans air : ni la baisse d'une zone anoxique, ni la crise anoxique. */
-  anoxiaProof: z.boolean(),
-});
+const BranchSchema = z
+  .strictObject({
+    fork: z.enum(PATH_FORKS),
+    /** La cellule fille que la branche ouvre ; elle ne demande aucun gène. */
+    troop: z.enum(TROOP_IDS),
+    /** Ses bonus de statistiques, un par statistique. */
+    effects: z.array(EffectSchema).min(1),
+    /** Ne perd rien sans air : ni la baisse d'une zone anoxique, ni la crise anoxique. */
+    anoxiaProof: z.boolean(),
+    /** Des niveaux de Récepteurs en plus pour espionner, et autant pour déjouer les espions. */
+    spyLevels: z.number().int().min(0).max(10),
+    /** Le préavis d'une attaque qui approche, en minutes ; `null` : celui de tous. */
+    warningMinutes: positiveInt.nullable(),
+  })
+  .refine(
+    (branch) => new Set(branch.effects.map((effect) => effect.stat)).size === branch.effects.length,
+    {
+      message: "un seul bonus par statistique",
+    },
+  );
 
 /** Une fourche : son palier, et le cercle de ses branches (chacune bat la suivante). */
 const ForkSchema = z.strictObject({
@@ -45,11 +59,17 @@ export const PathsSchema = z
       strongPercent: z.number().int().min(101),
       weakPercent: z.number().int().min(1).max(99),
     }),
-    forks: z.strictObject({ breath: ForkSchema } satisfies Record<PathFork, unknown>),
+    forks: z.strictObject({
+      breath: ForkSchema,
+      sense: ForkSchema,
+    } satisfies Record<PathFork, unknown>),
     branches: z.strictObject({
       photosynthesis: BranchSchema,
       chemosynthesis: BranchSchema,
       fermentation: BranchSchema,
+      magnetosomes: BranchSchema,
+      ocellus: BranchSchema,
+      pseudopods: BranchSchema,
     } satisfies Record<PathId, unknown>),
   })
   .superRefine((paths, context) => {
@@ -58,18 +78,22 @@ export const PathsSchema = z
       context.addIssue({ code: "custom", message: "une troupe pour une seule branche" });
     }
     for (const fork of PATH_FORKS) {
-      const mine = PATH_IDS.filter((id) => {
-        // En texte : tant qu'une seule fourche existe, le type ne voit pas d'autre cas.
-        const home: string = paths.branches[id].fork;
-        return home === fork;
-      });
+      const mine = PATH_IDS.filter((id) => paths.branches[id].fork === fork);
       const cycle = [...paths.forks[fork].cycle].sort();
       if (cycle.join() !== [...mine].sort().join()) {
         context.addIssue({ code: "custom", message: `le cercle de ${fork} : ses trois branches` });
       }
     }
+    // Les fourches se suivent : chacune s'ouvre à un palier plus haut que la précédente.
+    const tiers = PATH_FORKS.map((fork) => paths.forks[fork].tier);
+    if (tiers.some((tier, index) => index > 0 && tier <= (tiers[index - 1] ?? 0))) {
+      context.addIssue({ code: "custom", message: "les fourches se suivent, palier après palier" });
+    }
   });
 export type Paths = z.infer<typeof PathsSchema>;
+
+/** Ce qu'une branche n'a pas : ni espion de plus, ni préavis à elle, ni défense contre l'anoxie. */
+const PLAIN = { anoxiaProof: false, spyLevels: 0, warningMinutes: null } as const;
 
 export const PATHS = {
   counter: { strongPercent: 200, weakPercent: 50 },
@@ -77,25 +101,56 @@ export const PATHS = {
     // Jour 4 : le palier 7 (spécification, partie 3). Photosynthèse bat Fermentation, qui bat
     // Chimiosynthèse, qui bat Photosynthèse.
     breath: { tier: 7, cycle: ["photosynthesis", "fermentation", "chemosynthesis"] },
+    // Jour 9 : le palier 9. L'Ocelle bat les Magnétosomes, qui battent les Pseudopodes, qui
+    // battent l'Ocelle.
+    sense: { tier: 9, cycle: ["ocellus", "magnetosomes", "pseudopods"] },
   },
   branches: {
     photosynthesis: {
+      ...PLAIN,
       fork: "breath",
       troop: "diatom",
-      effect: { stat: "sugarProduction", percent: 3, perZonePercent: 4 },
-      anoxiaProof: false,
+      effects: [{ stat: "sugarProduction", percent: 3, perZonePercent: 4 }],
     },
     chemosynthesis: {
+      ...PLAIN,
       fork: "breath",
       troop: "beggiatoa",
-      effect: { stat: "sugarProduction", percent: 18, perZonePercent: -5 },
-      anoxiaProof: false,
+      effects: [{ stat: "sugarProduction", percent: 18, perZonePercent: -5 }],
     },
     fermentation: {
+      ...PLAIN,
       fork: "breath",
       troop: "metopus",
-      effect: { stat: "sugarProduction", percent: 8, perZonePercent: 0 },
+      effects: [{ stat: "sugarProduction", percent: 8, perZonePercent: 0 }],
       anoxiaProof: true,
+    },
+    // Trajets 20 % plus courts : attaques, chasses, renforts, récoltes.
+    magnetosomes: {
+      ...PLAIN,
+      fork: "sense",
+      troop: "nauplius",
+      effects: [{ stat: "travelTime", percent: -20, perZonePercent: 0 }],
+    },
+    // Deux niveaux d'espion de plus (et autant pour déjouer), un préavis de 30 minutes au lieu
+    // de celui de tous, et la défense.
+    ocellus: {
+      ...PLAIN,
+      fork: "sense",
+      troop: "erythropsidinium",
+      effects: [{ stat: "defense", percent: 15, perZonePercent: 0 }],
+      spyLevels: 2,
+      warningMinutes: 30,
+    },
+    // Le butin porté, et les protéines des chasses.
+    pseudopods: {
+      ...PLAIN,
+      fork: "sense",
+      troop: "foraminifer",
+      effects: [
+        { stat: "carry", percent: 25, perZonePercent: 0 },
+        { stat: "huntProteins", percent: 15, perZonePercent: 0 },
+      ],
     },
   },
 } satisfies z.input<typeof PathsSchema>;

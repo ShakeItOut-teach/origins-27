@@ -69,6 +69,12 @@ export const frScience = {
   "path.photosynthesis.name": "Photosynthèse",
   "path.chemosynthesis.name": "Chimiosynthèse",
   "path.fermentation.name": "Fermentation",
+  "troop.nauplius.name": "Nauplius",
+  "troop.erythropsidinium.name": "Érythropsidinium",
+  "troop.foraminifer.name": "Foraminifère",
+  "path.magnetosomes.name": "Magnétosomes",
+  "path.ocellus.name": "Ocelle",
+  "path.pseudopods.name": "Pseudopodes",
 } as const satisfies ScienceTexts;
 
 export const enScience = {
@@ -134,6 +140,12 @@ export const enScience = {
   "path.photosynthesis.name": "Photosynthesis",
   "path.chemosynthesis.name": "Chemosynthesis",
   "path.fermentation.name": "Fermentation",
+  "troop.nauplius.name": "Nauplius",
+  "troop.erythropsidinium.name": "Erythropsidinium",
+  "troop.foraminifer.name": "Foraminiferan",
+  "path.magnetosomes.name": "Magnetosomes",
+  "path.ocellus.name": "Ocellus",
+  "path.pseudopods.name": "Pseudopods",
 } as const satisfies Record<keyof typeof frScience, string>;
 
 /** Les mots expliqués dans le lexique : la clé du mot, et celle de son explication. */

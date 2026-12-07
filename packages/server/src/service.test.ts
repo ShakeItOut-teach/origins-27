@@ -233,7 +233,7 @@ describe("place dans la goutte", () => {
 
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
-    expect(back.state.version).toBe(16);
+    expect(back.state.version).toBe(17);
     expect(back.state.counters.harvests).toBe(3);
     expect(back.state.worldSeed).toBe(27);
     expect(back.state.slot).toBeGreaterThan(first.state.slot);
@@ -458,7 +458,9 @@ describe("les 27 chemins : la fourche du souffle reste fermée en ligne (RJ-04, 
         order: { type: "choosePath", path },
       });
       expect(reply).toMatchObject({ status: "done", outcome: { ok: false, error: "locked" } });
-      if (reply.status === "done") expect(reply.state.paths).toEqual({ breath: null });
+      if (reply.status === "done") {
+        expect(reply.state.paths).toEqual({ breath: null, sense: null });
+      }
     }
     // Rien d'écrit dans la partie : ni branche, ni troupe de branche.
     const saved = await repo.load(ALICE);
@@ -470,7 +472,7 @@ describe("les 27 chemins : la fourche du souffle reste fermée en ligne (RJ-04, 
     const { deps } = await grown();
     const wrong = [
       { type: "choosePath" },
-      { type: "choosePath", path: "magnetosomes" },
+      { type: "choosePath", path: "flagellum" },
       { type: "choosePath", path: 3 },
       { type: "choosePath", path: "fermentation", at: 0 },
     ];
@@ -503,7 +505,7 @@ describe("les 27 chemins : la fourche du souffle reste fermée en ligne (RJ-04, 
       order: { type: "choosePath", path: "photosynthesis" },
     });
     expect(again).toMatchObject({ status: "done", outcome: { ok: false } });
-    if (again.status === "done") expect(again.state.paths).toEqual(chosen);
+    if (again.status === "done") expect(again.state.paths).toEqual({ ...chosen, sense: null });
     for (const [n, troop] of [
       [101, "diatom"],
       [102, "beggiatoa"],
@@ -521,6 +523,88 @@ describe("les 27 chemins : la fourche du souffle reste fermée en ligne (RJ-04, 
     expect(mine).toMatchObject({ status: "done", outcome: { ok: true } });
     const saved = await repo.load(ALICE);
     expect(saved?.state).toContain('"paths":{"breath":{"path":"fermentation"');
+  });
+});
+
+describe("les 27 chemins : la fourche de la perception reste fermée en ligne (RJ-07, ADR 0077)", () => {
+  /** Un joueur du palier 9 au jour 10, qui a déjà pris la Fermentation au souffle. */
+  async function grown() {
+    const { deps, time, repo } = setup();
+    const start = await handleState(deps, ALICE);
+    if (start.status !== "done") throw new Error("état attendu");
+    const stored = await repo.load(ALICE);
+    if (stored === null) throw new Error("partie attendue");
+    const ready = {
+      ...start.state,
+      tier: 9,
+      organelles: { ...start.state.organelles, mitochondrion: 3, vacuole: 6, nursery: 3 },
+      resources: { sugar: 2_000 * MICRO, bricks: 2_000 * MICRO, proteins: 200 * MICRO },
+      nextRaidAt: START + 30 * DAY_MS,
+      paths: { breath: { path: "fermentation", at: START + 4 * DAY_MS } },
+    };
+    await repo.commit({
+      playerId: ALICE,
+      expectedVersion: stored.version,
+      state: JSON.stringify(ready),
+      order: null,
+    });
+    time.now = START + 9 * DAY_MS + 60_000;
+    return { deps, repo };
+  }
+
+  it("le choix d'une branche de la perception passe le schéma, puis le moteur le refuse : fermée", async () => {
+    const { deps, repo } = await grown();
+    for (const [n, path] of [
+      [110, "magnetosomes"],
+      [111, "ocellus"],
+      [112, "pseudopods"],
+    ] as const) {
+      const reply = await handleOrder(deps, ALICE, {
+        orderId: id(n),
+        order: { type: "choosePath", path },
+      });
+      expect(reply).toMatchObject({ status: "done", outcome: { ok: false, error: "locked" } });
+      if (reply.status === "done") {
+        expect(reply.state.paths.breath?.path).toBe("fermentation");
+        expect(reply.state.paths.sense).toBeNull();
+      }
+    }
+    // Rien d'écrit : ni perception, ni troupe de la perception.
+    const saved = await repo.load(ALICE);
+    expect(saved?.state).toContain('"paths":{"breath":{"path":"fermentation"');
+    expect(saved?.state).not.toContain('"sense"');
+    expect(saved?.state).not.toContain("erythropsidinium");
+  });
+
+  it("une forme fausse est refusée avant le moteur", async () => {
+    const { deps } = await grown();
+    const wrong = [
+      { type: "choosePath", path: "eye" },
+      { type: "choosePath", path: "Ocellus" },
+      { type: "choosePath", path: "ocellus", fork: "sense" },
+      { type: "choosePath", fork: "sense" },
+      { type: "choosePath", path: ["ocellus"] },
+      { type: "trainTroop", troop: "erythropsidinium", count: 0 },
+    ];
+    for (const [index, order] of wrong.entries()) {
+      const reply = await handleOrder(deps, ALICE, { orderId: id(120 + index), order });
+      expect(reply.status).toBe("invalid");
+    }
+  });
+
+  it("sans branche de la perception, aucune de ses troupes ne naît", async () => {
+    const { deps } = await grown();
+    for (const [n, troop] of [
+      [130, "nauplius"],
+      [131, "erythropsidinium"],
+      [132, "foraminifer"],
+    ] as const) {
+      const reply = await handleOrder(deps, ALICE, {
+        orderId: id(n),
+        order: { type: "trainTroop", troop, count: 1 },
+      });
+      expect(reply).toMatchObject({ status: "done", outcome: { ok: false, error: "locked" } });
+    }
   });
 });
 

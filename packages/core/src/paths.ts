@@ -1,9 +1,10 @@
 /**
- * Les 27 chemins, la fourche du souffle (spécification `docs/specs/2026-12-06-les-27-chemins-design.md`,
- * ADR 0069) : choisir sa branche, sans retour ; ce qu'elle change ; le contre entre branches.
+ * Les 27 chemins, les fourches du souffle (jour 4) et de la perception (jour 9) (spécification
+ * `docs/specs/2026-12-06-les-27-chemins-design.md`, ADR 0069) : choisir sa branche, sans retour ;
+ * ce qu'elle change ; le contre entre branches.
  *
- * La fourche n'est pas encore ouverte : son ordre attend dans `UNOPENED_ORDERS` (ADR 0077) et le
- * moteur le refuse à tous. Seuls les robots et les tests jouent les fourches en avance, avec
+ * Les fourches ne sont pas encore ouvertes : leur ordre attend dans `UNOPENED_ORDERS` (ADR 0077)
+ * et le moteur le refuse à tous. Seuls les robots et les tests jouent les fourches en avance, avec
  * `preview` (jamais le serveur, jamais l'appareil).
  *
  * Aucun tirage dans un combat (règle B-25) : le contre est un pourcentage fixe. La branche d'un
@@ -23,7 +24,7 @@ const RULES = BALANCE.paths;
 export type FoePaths = Readonly<Record<PathFork, PathId | null>>;
 
 /** Un adversaire qui n'a rien choisi : une proie, un voisin de la goutte, un joueur du début. */
-export const NO_PATHS: FoePaths = { breath: null };
+export const NO_PATHS: FoePaths = { breath: null, sense: null };
 
 /** Ce que le serveur ne passe jamais : jouer les fourches avant que la table ne les ouvre. */
 export interface PreviewContext {
@@ -38,7 +39,12 @@ export function previewed(type: OrderType, context?: PreviewContext): boolean {
 
 /** Aucune branche choisie : une partie neuve, ou d'avant les 27 chemins. */
 export function noChoices(): PathChoices {
-  return { breath: null };
+  return { breath: null, sense: null };
+}
+
+/** Les trois branches d'une fourche, dans l'ordre de la liste. */
+export function forkBranches(fork: PathFork): readonly PathId[] {
+  return PATH_IDS.filter((id) => RULES.branches[id].fork === fork);
 }
 
 /** La fourche d'une branche. */
@@ -60,7 +66,18 @@ export function pathOf(troop: TroopId): PathId | null {
 
 /** Les branches du joueur, fourche par fourche. */
 export function chosenPaths(state: PlayerState): FoePaths {
-  return { breath: state.paths.breath?.path ?? null };
+  return {
+    breath: state.paths.breath?.path ?? null,
+    sense: state.paths.sense?.path ?? null,
+  };
+}
+
+/** Les branches prises, celles des fourches tranchées seulement. */
+function chosenBranches(state: PlayerState): PathId[] {
+  return PATH_FORKS.flatMap((fork) => {
+    const chosen = state.paths[fork];
+    return chosen === null ? [] : [chosen.path];
+  });
 }
 
 /** Le jour où une fourche s'ouvre : celui de son palier dans la table de déblocage. */
@@ -109,34 +126,60 @@ export function troopShown(state: PlayerState, troop: TroopId): boolean {
 /** Ce que les branches prises ajoutent à une statistique, en pourcentage, selon la zone du joueur. */
 export function pathPercent(state: PlayerState, stat: StatId): number {
   let total = 0;
-  for (const fork of PATH_FORKS) {
-    const chosen = state.paths[fork];
-    if (chosen === null) continue;
-    const effect = RULES.branches[chosen.path].effect;
-    if (effect.stat === stat) total += effect.percent + effect.perZonePercent * state.zone;
+  for (const path of chosenBranches(state)) {
+    for (const effect of RULES.branches[path].effects) {
+      if (effect.stat === stat) total += effect.percent + effect.perZonePercent * state.zone;
+    }
   }
   return total;
 }
 
-/**
- * Les nombres à mettre dans le texte d'une branche (`path.<branche>.effect`) : son bonus, et ce
- * qu'elle gagne ou perd par zone, toujours en valeur absolue (le texte dit « de plus » ou « de
- * moins »).
- */
-export function pathEffectWords(path: PathId): {
+/** Les niveaux d'espion que les branches prises ajoutent, pour espionner comme pour déjouer. */
+export function pathSpyLevels(state: PlayerState): number {
+  return chosenBranches(state).reduce((sum, path) => sum + RULES.branches[path].spyLevels, 0);
+}
+
+/** Le préavis d'une attaque qui approche, en minutes : celui de tous, ou plus long avec l'Œil. */
+export function warningMinutes(state: PlayerState): number {
+  return chosenBranches(state).reduce(
+    (most, path) => Math.max(most, RULES.branches[path].warningMinutes ?? 0),
+    BALANCE.rivals.incoming.warningMinutes,
+  );
+}
+
+/** Les nombres du texte d'une branche ; ceux qu'elle n'a pas valent 0. */
+export interface PathEffectWords {
+  /** Son premier bonus. */
   readonly percent: number;
+  /** Ce qu'elle gagne ou perd par zone. */
   readonly perZone: number;
-} {
-  const effect = RULES.branches[path].effect;
-  return { percent: effect.percent, perZone: Math.abs(effect.perZonePercent) };
+  /** Son second bonus. */
+  readonly other: number;
+  /** Ses niveaux d'espion en plus. */
+  readonly spyLevels: number;
+  /** Son préavis d'attaque, en minutes. */
+  readonly warningMinutes: number;
+}
+
+/**
+ * Les nombres à mettre dans le texte d'une branche (`path.<branche>.effect`), toujours en valeur
+ * absolue : le texte dit « de plus », « de moins » ou « plus courts ».
+ */
+export function pathEffectWords(path: PathId): PathEffectWords {
+  const branch = RULES.branches[path];
+  const [first, second] = branch.effects;
+  return {
+    percent: Math.abs(first?.percent ?? 0),
+    perZone: Math.abs(first?.perZonePercent ?? 0),
+    other: Math.abs(second?.percent ?? 0),
+    spyLevels: branch.spyLevels,
+    warningMinutes: branch.warningMinutes ?? 0,
+  };
 }
 
 /** Le joueur ne perd-il rien sans air (zone anoxique, crise anoxique) ? */
 export function anoxiaProof(state: PlayerState): boolean {
-  return PATH_FORKS.some((fork) => {
-    const chosen = state.paths[fork];
-    return chosen !== null && RULES.branches[chosen.path].anoxiaProof;
-  });
+  return chosenBranches(state).some((path) => RULES.branches[path].anoxiaProof);
 }
 
 /**
@@ -162,13 +205,21 @@ export function counterPercent(troop: TroopId, foe: FoePaths): number | null {
 const PATH_ROW = 0x6b2d;
 
 /**
- * Les branches d'un organisme de l'océan, tirées une fois par place dans une suite à elles.
- * Chacune ne se voit qu'à partir du jour de sa fourche.
+ * Les branches d'un organisme de l'océan, tirées une fois par place dans une suite à elles :
+ * le souffle d'abord, puis la perception, sans rien changer au premier tirage. Chacune ne se
+ * voit qu'à partir du jour de sa fourche.
  */
 export function organismPaths(worldSeed: number, slot: number, day: number): FoePaths {
   const rng = cellRng(worldSeed, slot, PATH_ROW);
-  const breath = RULES.forks.breath.cycle[rng.int(RULES.forks.breath.cycle.length)] ?? null;
-  return { breath: day >= forkDay("breath") ? breath : null };
+  const draw = (fork: PathFork): PathId | null => {
+    const cycle = RULES.forks[fork].cycle;
+    const path = cycle[rng.int(cycle.length)] ?? null;
+    return day >= forkDay(fork) ? path : null;
+  };
+  // Dans l'ordre des fourches : chaque tirage garde sa place dans la suite.
+  const breath = draw("breath");
+  const sense = draw("sense");
+  return { breath, sense };
 }
 
 /**

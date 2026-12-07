@@ -54,6 +54,9 @@ export const TroopsSchema = z.strictObject({
   diatom: TroopSchema,
   beggiatoa: TroopSchema,
   metopus: TroopSchema,
+  nauplius: TroopSchema,
+  erythropsidinium: TroopSchema,
+  foraminifer: TroopSchema,
 } satisfies Record<(typeof TROOP_IDS)[number], unknown>);
 
 export const TROOPS = {
@@ -323,6 +326,44 @@ export const TROOPS = {
     carry: 2,
     upkeep: 2,
   },
+  // La fourche de la perception (RJ-07) : des troupes de rang 3, au palier de la fourche (9,
+  // jour 9), quatre jours avant les troupes de rang 3 à gènes (palier 10).
+  nauplius: {
+    tier: 9,
+    family: null,
+    genes: 0,
+    cost: { sugar: 200, bricks: 90 },
+    proteins: 12,
+    seconds: 110,
+    power: 8,
+    defense: 2,
+    carry: 5,
+    upkeep: 3,
+  },
+  erythropsidinium: {
+    tier: 9,
+    family: null,
+    genes: 0,
+    cost: { sugar: 160, bricks: 160 },
+    proteins: 12,
+    seconds: 150,
+    power: 4,
+    defense: 11,
+    carry: 3,
+    upkeep: 3,
+  },
+  foraminifer: {
+    tier: 9,
+    family: null,
+    genes: 0,
+    cost: { sugar: 190, bricks: 120 },
+    proteins: 10,
+    seconds: 150,
+    power: 6,
+    defense: 4,
+    carry: 9,
+    upkeep: 3,
+  },
 } satisfies z.input<typeof TroopsSchema>;
 
 /** La sorte de proie contre laquelle chaque cellule fille compte double (`null` : aucune). */
@@ -354,4 +395,8 @@ export const STRONG_AGAINST: Readonly<Record<TroopId, PreyKind | null>> = {
   diatom: "aggressive",
   beggiatoa: "soft",
   metopus: "fleeing",
+  // Les troupes de la fourche de la perception.
+  nauplius: "fleeing",
+  erythropsidinium: "aggressive",
+  foraminifer: "soft",
 };

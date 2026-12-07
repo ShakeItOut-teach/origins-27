@@ -14,7 +14,7 @@ import {
   frScience,
 } from "./index";
 
-describe("les 27 chemins : la fourche du souffle", () => {
+describe("les 27 chemins : les fourches du souffle et de la perception", () => {
   it("les chiffres de la spécification passent le schéma, et BALANCE les reprend", () => {
     expect(PathsSchema.safeParse(PATHS).success).toBe(true);
     expect(BALANCE.paths).toEqual(PATHS);
@@ -22,10 +22,7 @@ describe("les 27 chemins : la fourche du souffle", () => {
 
   it("chaque fourche a un cercle de ses trois branches, chaque branche une troupe à elle", () => {
     for (const fork of PATH_FORKS) {
-      const mine = PATH_IDS.filter((id) => {
-        const home: string = BALANCE.paths.branches[id].fork;
-        return home === fork;
-      });
+      const mine = PATH_IDS.filter((id) => BALANCE.paths.branches[id].fork === fork);
       expect([...BALANCE.paths.forks[fork].cycle].sort()).toEqual([...mine].sort());
     }
     const troops = PATH_IDS.map((id) => BALANCE.paths.branches[id].troop);
@@ -34,7 +31,7 @@ describe("les 27 chemins : la fourche du souffle", () => {
 
   it("refuse un cercle incomplet ou une troupe partagée", () => {
     const cycle = ["photosynthesis", "photosynthesis", "chemosynthesis"] as const;
-    const broken = { ...PATHS, forks: { breath: { tier: 7, cycle } } };
+    const broken = { ...PATHS, forks: { ...PATHS.forks, breath: { tier: 7, cycle } } };
     expect(PathsSchema.safeParse(broken).success).toBe(false);
     const shared = {
       ...PATHS,
@@ -46,6 +43,51 @@ describe("les 27 chemins : la fourche du souffle", () => {
     expect(PathsSchema.safeParse(shared).success).toBe(false);
     const soft = { ...PATHS, counter: { strongPercent: 200, weakPercent: 100 } };
     expect(PathsSchema.safeParse(soft).success).toBe(false);
+  });
+
+  it("les fourches se suivent : la perception s’ouvre après le souffle, jamais au même palier", () => {
+    expect(BALANCE.paths.forks.breath.tier).toBeLessThan(BALANCE.paths.forks.sense.tier);
+    for (const tier of [BALANCE.paths.forks.breath.tier, 1]) {
+      const early = { ...PATHS, forks: { ...PATHS.forks, sense: { ...PATHS.forks.sense, tier } } };
+      expect(PathsSchema.safeParse(early).success).toBe(false);
+    }
+  });
+
+  it("une branche a un seul bonus par statistique", () => {
+    const effect = { stat: "carry", percent: 25, perZonePercent: 0 } as const;
+    const twice = {
+      ...PATHS,
+      branches: {
+        ...PATHS.branches,
+        pseudopods: { ...PATHS.branches.pseudopods, effects: [effect, effect] },
+      },
+    };
+    expect(PathsSchema.safeParse(twice).success).toBe(false);
+  });
+
+  it("la perception : les chiffres de la spécification (partie 4)", () => {
+    const { magnetosomes, ocellus, pseudopods } = BALANCE.paths.branches;
+    expect(BALANCE.paths.forks.sense).toEqual({
+      tier: 9,
+      cycle: ["ocellus", "magnetosomes", "pseudopods"],
+    });
+    expect(magnetosomes.effects).toEqual([{ stat: "travelTime", percent: -20, perZonePercent: 0 }]);
+    expect(ocellus.effects).toEqual([{ stat: "defense", percent: 15, perZonePercent: 0 }]);
+    expect(ocellus.spyLevels).toBe(2);
+    // L’Œil voit venir les attaques plus tôt que tout le monde.
+    expect(ocellus.warningMinutes).toBe(30);
+    expect(ocellus.warningMinutes).toBeGreaterThan(BALANCE.rivals.incoming.warningMinutes);
+    expect(pseudopods.effects.map((effect) => [effect.stat, effect.percent])).toEqual([
+      ["carry", 25],
+      ["huntProteins", 15],
+    ]);
+    // Seul l’Œil espionne mieux et voit venir plus tôt ; seule la Fermentation tient sans air.
+    for (const id of PATH_IDS) {
+      const branch = BALANCE.paths.branches[id];
+      expect(branch.spyLevels > 0).toBe(id === "ocellus");
+      expect(branch.warningMinutes !== null).toBe(id === "ocellus");
+      expect(branch.anoxiaProof).toBe(id === "fermentation");
+    }
   });
 
   it("une troupe de branche est du palier de sa fourche, sans gène ni famille", () => {
@@ -81,5 +123,21 @@ describe("les 27 chemins : la fourche du souffle", () => {
       }
     }
     expect(fr["fork.breath.name"]).toBe("Respirer");
+    expect(fr["fork.sense.name"]).toBe("Percevoir");
+    // Les noms savants à part, les noms simples à l’écran : le propriétaire n’a pas encore choisi.
+    expect(frScience["path.ocellus.name"]).toBe("Ocelle");
+    expect(fr["path.ocellus.name"]).toBe("Œil");
+  });
+
+  it("chaque texte d’effet reçoit les nombres de sa branche, et rien d’autre", () => {
+    for (const id of PATH_IDS) {
+      const branch = BALANCE.paths.branches[id];
+      for (const texts of [fr, en] as readonly Readonly<Record<string, string>>[]) {
+        const text = texts[`path.${id}.effect`] ?? "";
+        expect(text.includes("{spyLevels}")).toBe(branch.spyLevels > 0);
+        expect(text.includes("{warningMinutes}")).toBe(branch.warningMinutes !== null);
+        expect(text.includes("{other}")).toBe(branch.effects.length > 1);
+      }
+    }
   });
 });

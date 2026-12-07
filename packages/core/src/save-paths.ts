@@ -1,8 +1,9 @@
 /**
- * Les 27 chemins dans la sauvegarde (version 16 de l'état) : les branches prises, et les troupes
- * de branche. Une sauvegarde sans branche s'écrit comme avant : rien n'y ajoute ni `paths` ni
- * troupe de branche à zéro, pour que les anciennes sauvegardes se relisent et se réécrivent à
- * l'identique. Comme pour tout le reste, une forme inattendue est refusée (règle B-20).
+ * Les 27 chemins dans la sauvegarde : les branches prises, et les troupes de branche. Le souffle
+ * est arrivé avec la version 16 de l'état, la perception avec la 17. Une sauvegarde sans branche
+ * s'écrit comme avant : rien n'y ajoute ni `paths`, ni fourche encore ouverte, ni troupe de
+ * branche à zéro, pour que les anciennes sauvegardes se relisent et se réécrivent à l'identique.
+ * Comme pour tout le reste, une forme inattendue est refusée (règle B-20).
  */
 import { PATH_FORKS, PATH_IDS, TROOP_IDS } from "@o27/data";
 import type { PathFork, TroopId } from "@o27/data";
@@ -57,25 +58,23 @@ export function writeIntels(intel: Readonly<Record<string, HumanIntel>>): Record
   );
 }
 
-/** Les branches prises ; rien du tout tant que le joueur n'en a pris aucune. */
-export function writePaths(state: PlayerState): { paths?: PathChoices } {
-  if (PATH_FORKS.every((fork) => state.paths[fork] === null)) return {};
-  const write = (choice: PathChoice | null) =>
-    choice === null ? null : { path: choice.path, at: choice.at };
-  return {
-    paths: Object.fromEntries(
-      PATH_FORKS.map((fork) => [fork, write(state.paths[fork])]),
-    ) as PathChoices,
-  };
+/** Les branches prises, fourche tranchée par fourche tranchée ; rien tant qu'il n'y en a aucune. */
+export function writePaths(state: PlayerState): { paths?: Partial<PathChoices> } {
+  const chosen = PATH_FORKS.flatMap((fork) => {
+    const choice = state.paths[fork];
+    return choice === null ? [] : [[fork, { path: choice.path, at: choice.at }] as const];
+  });
+  return chosen.length === 0 ? {} : { paths: Object.fromEntries(chosen) };
 }
+
+/** La version de l'état où chaque fourche est arrivée : avant, elle ne peut pas y être écrite. */
+const FORK_SINCE: Readonly<Record<PathFork, number>> = { breath: 16, sense: 17 };
 
 /** Une branche, rangée sous sa propre fourche : une autre n'a pas pu y être choisie. */
 function readChoice(fork: PathFork, value: unknown): PathChoice | null {
   if (value === null || value === undefined) return null;
   const path = isRecord(value) ? PATH_IDS.find((id) => id === value.path) : undefined;
-  // En texte : tant qu'une seule fourche existe, le type ne voit pas d'autre cas.
-  const home: string | undefined = path === undefined ? undefined : forkOf(path);
-  if (!isRecord(value) || path === undefined || home !== fork || !isCount(value.at)) {
+  if (!isRecord(value) || path === undefined || forkOf(path) !== fork || !isCount(value.at)) {
     throw new TypeError("sauvegarde invalide : branche");
   }
   return { path, at: value.at };
@@ -84,16 +83,23 @@ function readChoice(fork: PathFork, value: unknown): PathChoice | null {
 /** Les branches prises ; une sauvegarde d'avant les 27 chemins (version 16) n'en a aucune. */
 export function readPaths(raw: Readonly<Record<string, unknown>>): { paths: PathChoices } {
   const value = raw.paths;
-  const chosen = typeof raw.version === "number" && raw.version >= 16;
-  if (!chosen || value === undefined) return { paths: noChoices() };
+  const version = typeof raw.version === "number" ? raw.version : 0;
+  if (version < FORK_SINCE.breath || value === undefined) return { paths: noChoices() };
   if (!isRecord(value)) throw new TypeError("sauvegarde invalide : branches");
-  // Une fourche que ce moteur ne connaît pas : la partie vient d'ailleurs, on ne l'ignore pas.
-  const forks: readonly string[] = PATH_FORKS;
+  // Une fourche que ce moteur ne connaît pas, ou qui n'existait pas encore dans cette version :
+  // la partie vient d'ailleurs, on ne l'ignore pas.
+  const forks: readonly string[] = PATH_FORKS.filter((fork) => FORK_SINCE[fork] <= version);
   if (Object.keys(value).some((fork) => !forks.includes(fork))) {
     throw new TypeError("sauvegarde invalide : fourche");
   }
   const paths = Object.fromEntries(
     PATH_FORKS.map((fork) => [fork, readChoice(fork, value[fork])]),
   ) as PathChoices;
+  // Les fourches se tranchent dans l'ordre : une branche après une fourche laissée ouverte est
+  // impossible.
+  const open = PATH_FORKS.findIndex((fork) => paths[fork] === null);
+  if (open >= 0 && PATH_FORKS.slice(open).some((fork) => paths[fork] !== null)) {
+    throw new TypeError("sauvegarde invalide : fourches dans le désordre");
+  }
   return { paths };
 }

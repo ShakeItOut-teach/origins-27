@@ -313,6 +313,31 @@ const TROOP_ICONS: Readonly<Record<TroopId, ReactElement>> = {
       <path d="M7 6l-2-1M8 9l-3 0M11 12l-2 2" />
     </svg>
   ),
+  // Les troupes de la fourche de la perception (RJ-07) : dessins provisoires eux aussi, jamais
+  // montrés tant que la fourche est fermée.
+  // Un nauplius : une larve en goutte, son œil, ses trois paires de pattes.
+  nauplius: (
+    <svg {...SMALL} className="icon-troop">
+      <path d="M12 4c4 0 6 4 6 8s-3 8-6 8-6-4-6-8 2-8 6-8z" />
+      <path d="M6 9l-3-2M6 12H2M6 15l-3 2M18 9l3-2M18 12h4M18 15l3 2" />
+      <circle cx="12" cy="8" r="1" />
+    </svg>
+  ),
+  // Un Érythropsidinium : une cellule et son grand œil.
+  erythropsidinium: (
+    <svg {...SMALL} className="icon-troop">
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="10" r="3" />
+      <path d="M12 18v4" />
+    </svg>
+  ),
+  // Un foraminifère : une coquille en loges, ses filaments qui rayonnent.
+  foraminifer: (
+    <svg {...SMALL} className="icon-troop">
+      <path d="M12 12a2 2 0 1 1 2-2 4 4 0 1 1-4 4 6 6 0 1 1 6-6" />
+      <path d="M4 4l3 3M20 4l-3 3M4 20l3-3M20 20l-3-3" />
+    </svg>
+  ),
 };
 
 /** Les trois cellules filles : une pointe, un bouclier, une flèche. */

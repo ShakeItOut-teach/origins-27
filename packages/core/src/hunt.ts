@@ -36,6 +36,9 @@ export function partyOf(some: Partial<Record<TroopId, number>> = {}): Record<Tro
     diatom: 0,
     beggiatoa: 0,
     metopus: 0,
+    nauplius: 0,
+    erythropsidinium: 0,
+    foraminifer: 0,
     ...some,
   };
 }
