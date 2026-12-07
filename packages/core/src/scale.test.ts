@@ -47,7 +47,8 @@ describe("l'échelle des forces, depuis que les armées n'ont plus de plafond", 
   });
 
   it("une armée nourrie par une Centrale au maximum reste à la hauteur toute la saison", () => {
-    const army = fedBy(BALANCE.organelles.mitochondrion.maxLevel);
+    // Le maximum compte les rangs supérieurs : il n'y a plus de plafond daté.
+    const army = fedBy(BALANCE.higherRanks.maxLevel);
     const mixed = partyOf({ hunter: Math.floor(army / 2), armored: Math.ceil(army / 2), swift: 0 });
     // Rival moyen des abysses au jour 18 : l'armée l'emporte plus d'une fois sur deux.
     expect(winChance(mixed, "soft", rivalStats(average(0), 18).guard)).toBeGreaterThan(50);

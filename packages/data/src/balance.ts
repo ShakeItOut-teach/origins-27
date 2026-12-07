@@ -126,7 +126,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     tier: 7,
     // Les niveaux 6 à 10 sont les apprentissages poussés : il faut un Noyau du même niveau.
     maxLevel: 10,
-    costGrowthPercent: 130,
+    costGrowthPercent: 150,
     timeGrowthPercent: 180,
     dormantPerBranch: 1,
     favouredPercent: 150,
@@ -640,7 +640,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   nucleusRule: { statPercentPerLevel: 2, storageAhead: 1 },
   higherRanks: {
     maxLevel: 20,
-    costGrowthPercent: 130,
+    costGrowthPercent: 137,
     timeGrowthPercent: 170,
     minMinutesPerLevel: 90,
   },
@@ -739,7 +739,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     /** Un banc : les espèces humaines d'une même bannière, pas plus de tant. */
     benchHumans: 20,
     help: { perDay: 30, start: 5, minutes: 30, credits: 10, points: 2, buildPercent: 20 },
-    reinforcements: { cells: 25, percent: 15 },
+    reinforcements: { cells: 25, percent: 2 },
     gift: {
       sugar: 80,
       bricks: 50,

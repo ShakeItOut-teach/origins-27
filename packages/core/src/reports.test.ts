@@ -244,13 +244,17 @@ describe("le journal des rapports", () => {
   });
 
   it("raconte les attaques subies, repoussées ou non, de la plus récente à la plus ancienne", () => {
-    const strong = player({ nextRaidAt: NOW + HOUR, troops: partyOf({ guardian: 400 }) });
+    // Au jour 11, une défense qui domine (ADR 0073 : les attaques y sont plus fortes) : mille
+    // gardiennes, attaquées avant que la faim ne les éclaircisse.
+    const guardians = 1000;
+    const strong = player({ nextRaidAt: NOW + MINUTE, troops: partyOf({ guardian: guardians }) });
     const held = advance(strong, NOW + 2 * HOUR).state;
-    expect(held.reports[0]).toMatchObject({ kind: "defense", won: true, sugar: 0 });
+    const defense = held.reports.find((entry) => entry.kind === "defense");
+    expect(defense).toMatchObject({ kind: "defense", won: true, sugar: 0 });
     // Même victorieuse, la défense perd des cellules : peu, parce qu'elle dominait.
-    expect(held.reports[0]?.troops).toBeGreaterThan(0);
-    expect(held.reports[0]?.troops).toBeLessThanOrEqual(
-      Math.floor((400 * BALANCE.rivals.combat.minLossPercent) / 100),
+    expect(defense?.troops).toBeGreaterThan(0);
+    expect(defense?.troops).toBeLessThanOrEqual(
+      Math.floor((guardians * BALANCE.rivals.combat.minLossPercent) / 100),
     );
     const weak = player({ nextRaidAt: NOW + HOUR, troops: partyOf({ hunter: 10 }), zone: 1 });
     const days = advance({ ...weak, alliance: null }, NOW + 12 * DAY_MS).state;
