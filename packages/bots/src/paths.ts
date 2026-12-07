@@ -1,5 +1,5 @@
 /**
- * Les robots et les 27 chemins (RJ-04, RJ-07) : quelle branche ils prennent à chaque fourche, et
+ * Les robots et les 27 chemins (RJ-04, RJ-07, RJ-08) : quelle branche ils prennent à chaque fourche, et
  * quelles cellules de branche ils font naître. Les fourches ne sont pas ouvertes en ligne : un
  * robot ne les joue qu'avec l'aperçu (`paths: true`), que le serveur ne passe jamais. Sans lui,
  * rien ne change.
@@ -11,8 +11,8 @@ import type { PlayerState } from "@o27/core";
 
 /**
  * La branche d'un robot à une fourche : un chiffre de sa graine en base 3, un par fourche (le
- * souffle d'abord, puis la perception). Des graines qui se suivent prennent ainsi les branches à
- * tour de rôle, et les graines 0 à 8 font les neuf paires du souffle et de la perception.
+ * souffle d'abord, puis la perception, puis le corps). Des graines qui se suivent prennent ainsi
+ * les branches à tour de rôle, et les graines 0 à 26 font les 27 espèces, une chacune.
  */
 export function robotPath(seed: number, fork: PathFork): PathId {
   const choices = forkBranches(fork);
@@ -56,9 +56,10 @@ function forkRank(fork: PathFork): number {
 
 /**
  * Les rangs des naissances qu'une cellule de branche remplace : le sien ; à partir de la
- * perception, aussi celui de la fourche d'avant (rang 2), jamais plus bas (spécification des
- * 27 chemins, partie 9). Du jour 9 au jour 13, la cellule de la perception est la seule de rang
- * 3 : sans cela, le robot n'en ferait jamais naître.
+ * perception, aussi celui de la fourche d'avant (rang 2 pour la perception, rang 3 pour le corps),
+ * jamais plus bas (spécification des 27 chemins, partie 9). Du jour 9 au jour 13, la cellule de
+ * la perception est la seule de rang 3 : sans cela, le robot n'en ferait jamais naître. Au corps,
+ * la même règle : sa cellule prend aussi la place d'une naissance de rang 3.
  */
 function replacedRanks(fork: PathFork): readonly number[] {
   const before = PATH_FORKS[PATH_FORKS.indexOf(fork) - 1];
@@ -68,7 +69,8 @@ function replacedRanks(fork: PathFork): readonly number[] {
 /**
  * La cellule à faire naître : la cellule d'une de ses branches à la place de celle qu'il aurait
  * choisie, tant qu'il en a moins que de celle-ci : une naissance sur deux (spécification des 27
- * chemins, partie 9). La perception passe avant le souffle : sa cellule est d'un rang plus haut.
+ * chemins, partie 9). Le corps passe avant la perception, qui passe avant le souffle : chaque
+ * cellule est d'un rang plus haut que la précédente.
  * Au souffle, seulement à la place d'une cellule du même rang, comme RJ-04 l'a mesuré.
  */
 export function withPathTroop(state: PlayerState, troop: TroopId): TroopId {

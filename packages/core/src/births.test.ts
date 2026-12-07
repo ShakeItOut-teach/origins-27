@@ -164,8 +164,8 @@ function withoutFoeAt(value: unknown): string {
  * La sauvegarde écrite comme en version 11, celle du jour où ces empreintes ont été figées : la
  * version 12 n'ajoute que la case propre et le trajet (R-141), vides ici ; la version 13, la case
  * de l'autre camp dans le détail des combats ; la version 14, les tutos récompensés, absents ici
- * (ADR 0070) ; la version 15, le pigment de la cellule, absent ici (ADR 0075) ; les versions 16 et
- * 17, les branches des 27 chemins, absentes ici aussi. L'empreinte reste ainsi comparable à celle
+ * (ADR 0070) ; la version 15, le pigment de la cellule, absent ici (ADR 0075) ; les versions 16 à
+ * 18, les branches des 27 chemins, absentes ici aussi. L'empreinte reste ainsi comparable à celle
  * d'avant.
  */
 function asVersion11(state: PlayerState): string {
@@ -173,7 +173,7 @@ function asVersion11(state: PlayerState): string {
     string,
     unknown
   >;
-  if (version !== 17) throw new Error("une autre version");
+  if (version !== 18) throw new Error("une autre version");
   if (place !== null || move !== null) throw new Error("une absence sans déplacement");
   return withoutFoeAt({ version: 11, ...rest });
 }

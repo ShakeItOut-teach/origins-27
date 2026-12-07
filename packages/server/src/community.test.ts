@@ -158,6 +158,51 @@ describe("ce que le serveur note d'un ordre", () => {
     });
   });
 
+  it("le choix du corps dit aussi l'espèce : souffle et perception déjà pris (C-17, RJ-08)", () => {
+    const now = START + 17 * DAY_MS;
+    const base = createPlayer(7, START, now, { worldSeed: 27, slot: 4 });
+    const order = (path: string) => ({
+      orderId: "00000000-0000-4000-8000-000000000005",
+      order: { type: "choosePath", path },
+    });
+    const done = (state: PlayerState, ok: boolean) => ({
+      status: "done" as const,
+      outcome: ok
+        ? { ok: true as const, events: [] }
+        : { ok: false as const, error: "locked" as const },
+      state,
+    });
+    const sensed: PlayerState = {
+      ...base,
+      paths: {
+        breath: { path: "fermentation", at: now },
+        sense: { path: "ocellus", at: now },
+        body: null,
+      },
+    };
+    const chosen: PlayerState = {
+      ...sensed,
+      paths: { ...sensed.paths, body: { path: "greatPredator", at: now } },
+    };
+    // Le corps, puis le souffle et la perception : on compte chaque corps et chacune des 27 espèces.
+    expect(describeOrder(ALICE, now, order("greatPredator"), done(chosen, true))?.type).toBe(
+      "choosePath:greatPredator:fermentation:ocellus",
+    );
+    // Refusé (la fourche est fermée en ligne) : noté de même, avec le refus.
+    expect(describeOrder(ALICE, now, order("shell"), done(sensed, false))).toMatchObject({
+      type: "choosePath:shell:fermentation:ocellus",
+      ok: false,
+    });
+    // Sans perception, l'espèce n'est pas complète : le corps seul.
+    expect(describeOrder(ALICE, now, order("shell"), done(base, false))?.type).toBe(
+      "choosePath:shell",
+    );
+    // Les deux premières fourches restent notées comme avant.
+    expect(describeOrder(ALICE, now, order("ocellus"), done(sensed, false))?.type).toBe(
+      "choosePath:ocellus",
+    );
+  });
+
   it("une attaque dit, selon la branche de la perception, si sa cible était espionnée (C-17)", () => {
     const now = START + 9 * DAY_MS;
     const base = createPlayer(7, START, now, { worldSeed: 27, slot: 4 });
@@ -174,7 +219,11 @@ describe("ce que le serveur note d'un ordre", () => {
     expect(describeOrder(ALICE, now, body("o:12"), done(base))?.type).toBe("sendRaid");
     const eye: PlayerState = {
       ...base,
-      paths: { breath: { path: "fermentation", at: now }, sense: { path: "ocellus", at: now } },
+      paths: {
+        breath: { path: "fermentation", at: now },
+        sense: { path: "ocellus", at: now },
+        body: null,
+      },
       spiedUntil: { "o:12": now + 3_600_000, "o:13": now - 1 },
       spyLevels: { "o:12": 5, "o:13": 5 },
     };

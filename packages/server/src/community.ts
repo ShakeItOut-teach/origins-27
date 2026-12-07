@@ -15,6 +15,7 @@ import {
 } from "@o27/core";
 import type { MuseumPlate, PlayerState } from "@o27/core";
 import {
+  BALANCE,
   FEEDBACK_PER_DAY,
   FeedbackSchema,
   GESTURES,
@@ -109,10 +110,15 @@ export interface OrderRecord {
   readonly tier: number;
   /**
    * Le type de l'ordre ; pour une branche des 27 chemins, avec elle : `choosePath:fermentation`.
-   * Une attaque d'un joueur qui a pris sa perception dit aussi s'il avait espionné sa cible :
-   * `sendRaid:ocellus:spied` ou `sendRaid:ocellus:blind`.
+   * Le choix du corps dit aussi l'espèce, souffle et perception à la suite :
+   * `choosePath:shell:fermentation:ocellus`. Une attaque d'un joueur qui a pris sa perception dit
+   * aussi s'il avait espionné sa cible : `sendRaid:ocellus:spied` ou `sendRaid:ocellus:blind`.
    */
-  readonly type: OrderType | `choosePath:${PathId}` | `sendRaid:${PathId}:${"spied" | "blind"}`;
+  readonly type:
+    | OrderType
+    | `choosePath:${PathId}`
+    | `choosePath:${PathId}:${PathId}:${PathId}`
+    | `sendRaid:${PathId}:${"spied" | "blind"}`;
   readonly ok: boolean;
   /** Le motif du refus ; `null` pour un ordre accepté. */
   readonly error: string | null;
@@ -126,10 +132,24 @@ export interface OrderRecord {
  * branche (RJ-07). Sans perception, l'attaque reste notée `sendRaid`, comme avant.
  */
 function recordedType(order: Order, state: PlayerState): OrderRecord["type"] {
-  if (order.type === "choosePath") return `choosePath:${order.path}`;
+  if (order.type === "choosePath") return choiceType(order.path, state);
   const sense = state.paths.sense?.path;
   if (order.type !== "sendRaid" || sense === undefined) return order.type;
   return `sendRaid:${sense}:${spiedLevel(state, order.rival) > 0 ? "spied" : "blind"}`;
+}
+
+/**
+ * Le type noté d'un choix de branche. Le choix du corps, la dernière fourche, garde aussi le
+ * souffle et la perception déjà pris : on compte ainsi les 27 espèces (RJ-08), sans nom ni
+ * identifiant. Tant que l'espèce n'est pas complète, la branche seule.
+ */
+function choiceType(path: PathId, state: PlayerState): OrderRecord["type"] {
+  const breath = state.paths.breath?.path;
+  const sense = state.paths.sense?.path;
+  if (BALANCE.paths.branches[path].fork !== "body" || breath === undefined || sense === undefined) {
+    return `choosePath:${path}`;
+  }
+  return `choosePath:${path}:${breath}:${sense}`;
 }
 
 /** Ce que le serveur note d'un ordre traité. Rien, si la demande n'a pas abouti. */

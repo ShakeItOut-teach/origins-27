@@ -165,7 +165,7 @@ export interface CellMove {
 }
 
 export interface PlayerState {
-  readonly version: 17;
+  readonly version: 18;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -203,7 +203,7 @@ export interface PlayerState {
   readonly pigment: PigmentId | null;
   /**
    * Les branches des 27 chemins, sans retour pour la saison : le souffle depuis la version 16 de
-   * l'état, la perception depuis la 17.
+   * l'état, la perception depuis la 17, le corps depuis la 18.
    */
   readonly paths: PathChoices;
   /** Graine du joueur : fixe son apparence et tous ses tirages. */

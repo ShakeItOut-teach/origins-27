@@ -131,4 +131,7 @@ export const TROOP_ROLE_KEYS = {
   nauplius: "troop.nauplius.role",
   erythropsidinium: "troop.erythropsidinium.role",
   foraminifer: "troop.foraminifer.role",
+  coccolithophore: "troop.coccolithophore.role",
+  volvox: "troop.volvox.role",
+  ctenophore: "troop.ctenophore.role",
 } as const satisfies Record<TroopId, TextKey | null>;

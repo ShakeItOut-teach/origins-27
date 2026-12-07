@@ -1,6 +1,6 @@
 import { createPlayer, forkBranches } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, OrderSchema } from "@o27/data";
+import { BALANCE, OrderSchema, PATH_FORKS } from "@o27/data";
 import type { PathId } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
 import { simulateHuman } from "./human";
@@ -15,14 +15,19 @@ function player(
   tier: number,
   path: PathId | null = null,
   sense: PathId | null = null,
+  body: PathId | null = null,
 ): PlayerState {
-  const base = createPlayer(7, SEASON, SEASON + 9 * 86_400_000, { worldSeed: 27, slot: 4 });
+  const base = createPlayer(7, SEASON, SEASON + 17 * 86_400_000, { worldSeed: 27, slot: 4 });
   const choice = (chosen: PathId | null) =>
     chosen === null ? null : { path: chosen, at: base.now };
-  return { ...base, tier, paths: { breath: choice(path), sense: choice(sense) } };
+  return {
+    ...base,
+    tier,
+    paths: { breath: choice(path), sense: choice(sense), body: choice(body) },
+  };
 }
 
-describe("les robots et les 27 chemins (RJ-04, RJ-07)", () => {
+describe("les robots et les 27 chemins (RJ-04, RJ-07, RJ-08)", () => {
   it("des graines qui se suivent prennent les trois branches à tour de rôle", () => {
     const taken = [0, 1, 2].map((seed) => robotPath(seed, "breath"));
     expect([...taken].sort()).toEqual([...forkBranches("breath")].sort());
@@ -40,6 +45,48 @@ describe("les robots et les 27 chemins (RJ-04, RJ-07)", () => {
     for (let seed = 0; seed < 9; seed += 1) {
       expect(forkBranches("sense")).toContain(robotPath(seed, "sense"));
     }
+  });
+
+  it("les graines 0 à 26 jouent les 27 espèces, une chacune", () => {
+    const species = new Set(
+      Array.from({ length: 27 }, (_, seed) =>
+        PATH_FORKS.map((fork) => robotPath(seed, fork)).join("+"),
+      ),
+    );
+    expect(species.size).toBe(27);
+    // Les graines 0, 9 et 18 prennent chacune un corps différent.
+    expect(new Set([0, 9, 18].map((seed) => robotPath(seed, "body"))).size).toBe(3);
+  });
+
+  it("avec l'aperçu, le corps vient après la perception, à son palier, une seule fois", () => {
+    const tier = BALANCE.paths.forks.body.tier;
+    expect(pathOrder(player(tier - 1, "fermentation", "ocellus"), 4, true)).toBeNull();
+    const order = pathOrder(player(tier, "fermentation", "ocellus"), 4, true);
+    expect(order).toEqual({ type: "choosePath", path: robotPath(4, "body") });
+    expect(OrderSchema.safeParse(order).success).toBe(true);
+    // La perception d'abord, même au palier du corps.
+    expect(pathOrder(player(tier, "fermentation"), 4, true)).toEqual({
+      type: "choosePath",
+      path: robotPath(4, "sense"),
+    });
+    expect(pathOrder(player(tier, "fermentation", "ocellus", "shell"), 4, true)).toBeNull();
+    // Pour mesurer le souffle et la perception seuls, le corps reste ouvert.
+    expect(pathOrder(player(tier, "fermentation", "ocellus"), 4, ["breath", "sense"])).toBeNull();
+  });
+
+  it("sa cellule du corps remplace une naissance sur deux, de son rang ou du rang 3", () => {
+    const chosen = player(11, "fermentation", "ocellus", "colony");
+    const some = {
+      ...chosen,
+      troops: { ...chosen.troops, chaetognath: 6, rotifer: 6, toxic: 6, volvox: 2 },
+    };
+    expect(withPathTroop(some, "chaetognath")).toBe("volvox");
+    expect(withPathTroop(some, "rotifer")).toBe("volvox");
+    // Jamais à la place d'une naissance de rang 2 ou 1.
+    expect(withPathTroop(some, "toxic")).not.toBe("volvox");
+    expect(withPathTroop(some, "hunter")).toBe("hunter");
+    const even = { ...some, troops: { ...some.troops, volvox: 6 } };
+    expect(withPathTroop(even, "chaetognath")).toBe("chaetognath");
   });
 
   it("avec l'aperçu, la perception vient après le souffle, à son palier, une seule fois", () => {
@@ -144,7 +191,7 @@ describe("les robots et les 27 chemins (RJ-04, RJ-07)", () => {
         },
       },
     });
-    expect((last as PlayerState | null)?.paths).toEqual({ breath: null, sense: null });
+    expect((last as PlayerState | null)?.paths).toEqual({ breath: null, sense: null, body: null });
   });
 
   it("au rythme humain, ils prennent aussi la perception au jour 9 et en font naître les cellules", () => {
@@ -172,4 +219,33 @@ describe("les robots et les 27 chemins (RJ-04, RJ-07)", () => {
       expect(state.troops[troop]).toBeGreaterThan(0);
     }
   });
+
+  // Une saison par corps (graines 0, 9 et 18 : Coque, Colonie, Grand prédateur), chacune dans
+  // son propre test : trois saisons de 19 jours dans un seul dépassent le délai sous couverture.
+  it.each([0, 9, 18])(
+    "au rythme humain, ils prennent le corps au jour 17, et ses cellules (graine %i)",
+    (seed) => {
+      let last: PlayerState | null = null;
+      simulateHuman({
+        ...HUMAN_TEN_A_DAY,
+        days: 19,
+        seed,
+        worldSeed: 27,
+        slot: 4,
+        paths: true,
+        observe: {
+          dayEnd(state) {
+            last = state;
+          },
+        },
+      });
+      const state = last as PlayerState | null;
+      if (state === null) throw new Error("une fin de journée attendue");
+      const chosen = state.paths.body;
+      expect(chosen?.path).toBe(robotPath(seed, "body"));
+      expect(chosen?.at).toBeGreaterThanOrEqual(SEASON + 16 * 86_400_000);
+      const troop = BALANCE.paths.branches[robotPath(seed, "body")].troop;
+      expect(state.troops[troop]).toBeGreaterThan(0);
+    },
+  );
 });

@@ -14,7 +14,7 @@ import {
   frScience,
 } from "./index";
 
-describe("les 27 chemins : les fourches du souffle et de la perception", () => {
+describe("les 27 chemins : les fourches du souffle, de la perception et du corps", () => {
   it("les chiffres de la spécification passent le schéma, et BALANCE les reprend", () => {
     expect(PathsSchema.safeParse(PATHS).success).toBe(true);
     expect(BALANCE.paths).toEqual(PATHS);
@@ -51,6 +51,39 @@ describe("les 27 chemins : les fourches du souffle et de la perception", () => {
       const early = { ...PATHS, forks: { ...PATHS.forks, sense: { ...PATHS.forks.sense, tier } } };
       expect(PathsSchema.safeParse(early).success).toBe(false);
     }
+    // Le corps après la perception, jamais au même palier.
+    expect(BALANCE.paths.forks.sense.tier).toBeLessThan(BALANCE.paths.forks.body.tier);
+    const body = { ...PATHS.forks.body, tier: BALANCE.paths.forks.sense.tier };
+    expect(PathsSchema.safeParse({ ...PATHS, forks: { ...PATHS.forks, body } }).success).toBe(
+      false,
+    );
+  });
+
+  it("le corps : les chiffres de la spécification (parties 4 à 6)", () => {
+    const { shell, colony, greatPredator } = BALANCE.paths.branches;
+    // Jour 17 : le palier 11. La Coque arrête le Grand prédateur, qui dévore la Colonie, qui
+    // submerge la Coque.
+    expect(BALANCE.paths.forks.body).toEqual({
+      tier: 11,
+      cycle: ["shell", "greatPredator", "colony"],
+    });
+    expect(shell.effects).toEqual([{ stat: "defense", percent: 15, perZonePercent: 0 }]);
+    expect(colony.effects).toEqual([{ stat: "upkeep", percent: -10, perZonePercent: 0 }]);
+    expect(greatPredator.effects).toEqual([{ stat: "attack", percent: 15, perZonePercent: 0 }]);
+    expect([shell.troop, colony.troop, greatPredator.troop]).toEqual([
+      "coccolithophore",
+      "volvox",
+      "ctenophore",
+    ]);
+    const stats = (troop: "coccolithophore" | "volvox" | "ctenophore") => {
+      const { power, defense, carry, upkeep, cost, proteins, seconds } = BALANCE.troops[troop];
+      return [power, defense, carry, upkeep, cost.sugar, cost.bricks, proteins, seconds];
+    };
+    expect(stats("coccolithophore")).toEqual([6, 24, 4, 5, 380, 380, 30, 300]);
+    expect(stats("volvox")).toEqual([14, 14, 6, 5, 450, 300, 25, 240]);
+    expect(stats("ctenophore")).toEqual([22, 6, 4, 5, 540, 220, 30, 300]);
+    // Le rang 4 : le même entretien que les troupes à gènes de ce rang.
+    expect(BALANCE.troops.chaetognath.upkeep).toBe(5);
   });
 
   it("une branche a un seul bonus par statistique", () => {
@@ -97,8 +130,9 @@ describe("les 27 chemins : les fourches du souffle et de la perception", () => {
       expect(troop.tier).toBe(BALANCE.paths.forks[branch.fork].tier);
       expect(troop.family).toBeNull();
       expect(troop.genes).toBe(0);
-      // Elle compte double contre une sorte de proie, comme les troupes de son rang.
-      expect(STRONG_AGAINST[branch.troop]).not.toBeNull();
+      // Elle compte double contre une sorte de proie, comme les troupes de son rang ; celles du
+      // corps contre aucune : leur force, c'est le contre du corps (spécification, partie 5).
+      expect(STRONG_AGAINST[branch.troop] === null).toBe(branch.fork === "body");
     }
   });
 
@@ -111,15 +145,16 @@ describe("les 27 chemins : les fourches du souffle et de la perception", () => {
     for (const id of PATH_IDS) {
       const troop = BALANCE.paths.branches[id].troop;
       for (const texts of [fr, en] as readonly Readonly<Record<string, string>>[]) {
-        expect(texts[`path.${id}.name`]).not.toBe("");
+        expect(texts[`path.${id}.name`]).toBeTruthy();
         expect(texts[`path.${id}.effect`]).toContain("{percent}");
-        expect(texts[`path.${id}.beats`]).not.toBe("");
-        expect(texts[`troop.${troop}.name`]).not.toBe("");
-        expect(texts[`troop.${troop}.role`]).not.toBe("");
+        expect(texts[`path.${id}.beats`]).toBeTruthy();
+        expect(texts[`troop.${troop}.name`]).toBeTruthy();
+        expect(texts[`troop.${troop}.role`]).toBeTruthy();
       }
-      for (const texts of [frScience, enScience]) {
+      // Le nom savant d’une troupe existe toujours ; celui d’une branche, quand il diffère.
+      for (const texts of [frScience, enScience] as readonly Readonly<Record<string, string>>[]) {
         expect(texts[`path.${id}.name`]).not.toBe("");
-        expect(texts[`troop.${troop}.name`]).not.toBe("");
+        expect(texts[`troop.${troop}.name`]).toBeTruthy();
       }
     }
     expect(fr["fork.breath.name"]).toBe("Respirer");
@@ -128,6 +163,24 @@ describe("les 27 chemins : les fourches du souffle et de la perception", () => {
     // et le mot simple. Le joueur choisit lequel il lit, dans ses réglages.
     expect(frScience["path.ocellus.name"]).toBe("Ocelle");
     expect(fr["path.ocellus.name"]).toBe("Œil");
+    expect(fr["fork.body.name"]).toBe("Le corps");
+    // Au corps, la spécification ne donne qu’un nom par branche : `science.ts` n’en a pas
+    // d’autre, et le joueur lit le même dans les deux jeux.
+    const science: Readonly<Record<string, string>> = frScience;
+    for (const [id, name] of [
+      ["shell", "Coque"],
+      ["colony", "Colonie"],
+      ["greatPredator", "Grand prédateur"],
+    ] as const) {
+      expect(fr[`path.${id}.name`]).toBe(name);
+      expect(science[`path.${id}.name`]).toBeUndefined();
+    }
+    // Les troupes du corps : le nom de la spécification, simple à l’écran, savant à part.
+    expect(fr["troop.coccolithophore.name"]).toBe("Cuirassée de craie");
+    expect(frScience["troop.coccolithophore.name"]).toBe("Coccolithophore");
+    expect(fr["troop.volvox.name"]).toBe("Sphère");
+    expect(fr["troop.ctenophore.name"]).toBe("Peigne");
+    expect(frScience["troop.ctenophore.name"]).toBe("Cténophore");
   });
 
   it("chaque texte d’effet reçoit les nombres de sa branche, et rien d’autre", () => {

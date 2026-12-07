@@ -214,6 +214,10 @@ describe("ordres", () => {
     expect(valid({ type: "choosePath", path: "eye" })).toBe(false);
     expect(valid({ type: "choosePath", path: "ocellus", fork: "sense" })).toBe(false);
     expect(valid({ type: "trainTroop", troop: "erythropsidinium", count: 2 })).toBe(true);
+    expect(valid({ type: "choosePath", path: "greatPredator" })).toBe(true);
+    expect(valid({ type: "choosePath", path: "predator" })).toBe(false);
+    expect(valid({ type: "choosePath", path: "shell", fork: "body" })).toBe(false);
+    expect(valid({ type: "trainTroop", troop: "volvox", count: 2 })).toBe(true);
     expect(valid({ type: "choosePath" })).toBe(false);
     expect(valid({ type: "choosePath", path: "fermentation", fork: "breath" })).toBe(false);
     expect(valid({ type: "sendRaid", rival: "o:12", party: { ...party, metopus: 3 } })).toBe(true);

@@ -327,6 +327,9 @@ export const TROOP_IDS = [
   "nauplius",
   "erythropsidinium",
   "foraminifer",
+  "coccolithophore",
+  "volvox",
+  "ctenophore",
 ] as const;
 export type TroopId = (typeof TROOP_IDS)[number];
 export const PREY_KINDS = ["soft", "aggressive", "fleeing"] as const;

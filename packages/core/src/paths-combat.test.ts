@@ -58,6 +58,7 @@ function grown(
     paths: {
       breath: { path, at: SEASON + 4 * DAY_MS },
       sense: sense === null ? null : { path: sense, at: SEASON + 8 * DAY_MS + 3_600_000 },
+      body: null,
     },
     troops: partyOf({ [troopOf(sense ?? path)]: count }),
     resources: { sugar: 300 * MICRO, bricks: 300 * MICRO, proteins: 30 * MICRO },

@@ -1,7 +1,7 @@
 /**
- * Les 27 chemins, les fourches du souffle (jour 4) et de la perception (jour 9) (spécification
- * `docs/specs/2026-12-06-les-27-chemins-design.md`, ADR 0069) : choisir sa branche, sans retour ;
- * ce qu'elle change ; le contre entre branches.
+ * Les 27 chemins, les fourches du souffle (jour 4), de la perception (jour 9) et du corps (jour 17)
+ * (spécification `docs/specs/2026-12-06-les-27-chemins-design.md`, ADR 0069) : choisir sa
+ * branche, sans retour ; ce qu'elle change ; le contre entre branches.
  *
  * Les fourches ne sont pas encore ouvertes : leur ordre attend dans `UNOPENED_ORDERS` (ADR 0077)
  * et le moteur le refuse à tous. Seuls les robots et les tests jouent les fourches en avance, avec
@@ -24,7 +24,7 @@ const RULES = BALANCE.paths;
 export type FoePaths = Readonly<Record<PathFork, PathId | null>>;
 
 /** Un adversaire qui n'a rien choisi : une proie, un voisin de la goutte, un joueur du début. */
-export const NO_PATHS: FoePaths = { breath: null, sense: null };
+export const NO_PATHS: FoePaths = { breath: null, sense: null, body: null };
 
 /** Ce que le serveur ne passe jamais : jouer les fourches avant que la table ne les ouvre. */
 export interface PreviewContext {
@@ -39,7 +39,7 @@ export function previewed(type: OrderType, context?: PreviewContext): boolean {
 
 /** Aucune branche choisie : une partie neuve, ou d'avant les 27 chemins. */
 export function noChoices(): PathChoices {
-  return { breath: null, sense: null };
+  return { breath: null, sense: null, body: null };
 }
 
 /** Les trois branches d'une fourche, dans l'ordre de la liste. */
@@ -69,6 +69,7 @@ export function chosenPaths(state: PlayerState): FoePaths {
   return {
     breath: state.paths.breath?.path ?? null,
     sense: state.paths.sense?.path ?? null,
+    body: state.paths.body?.path ?? null,
   };
 }
 
@@ -215,8 +216,8 @@ const PATH_ROW = 0x6b2d;
 
 /**
  * Les branches d'un organisme de l'océan, tirées une fois par place dans une suite à elles :
- * le souffle d'abord, puis la perception, sans rien changer au premier tirage. Chacune ne se
- * voit qu'à partir du jour de sa fourche.
+ * le souffle d'abord, puis la perception, puis le corps, sans rien changer aux tirages d'avant.
+ * Chacune ne se voit qu'à partir du jour de sa fourche.
  */
 export function organismPaths(worldSeed: number, slot: number, day: number): FoePaths {
   const rng = cellRng(worldSeed, slot, PATH_ROW);
@@ -228,7 +229,8 @@ export function organismPaths(worldSeed: number, slot: number, day: number): Foe
   // Dans l'ordre des fourches : chaque tirage garde sa place dans la suite.
   const breath = draw("breath");
   const sense = draw("sense");
-  return { breath, sense };
+  const body = draw("body");
+  return { breath, sense, body };
 }
 
 /**

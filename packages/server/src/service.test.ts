@@ -233,7 +233,7 @@ describe("place dans la goutte", () => {
 
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
-    expect(back.state.version).toBe(17);
+    expect(back.state.version).toBe(18);
     expect(back.state.counters.harvests).toBe(3);
     expect(back.state.worldSeed).toBe(27);
     expect(back.state.slot).toBeGreaterThan(first.state.slot);
@@ -459,7 +459,7 @@ describe("les 27 chemins : la fourche du souffle reste fermée en ligne (RJ-04, 
       });
       expect(reply).toMatchObject({ status: "done", outcome: { ok: false, error: "locked" } });
       if (reply.status === "done") {
-        expect(reply.state.paths).toEqual({ breath: null, sense: null });
+        expect(reply.state.paths).toEqual({ breath: null, sense: null, body: null });
       }
     }
     // Rien d'écrit dans la partie : ni branche, ni troupe de branche.
@@ -505,7 +505,8 @@ describe("les 27 chemins : la fourche du souffle reste fermée en ligne (RJ-04, 
       order: { type: "choosePath", path: "photosynthesis" },
     });
     expect(again).toMatchObject({ status: "done", outcome: { ok: false } });
-    if (again.status === "done") expect(again.state.paths).toEqual({ ...chosen, sense: null });
+    if (again.status === "done")
+      expect(again.state.paths).toEqual({ ...chosen, sense: null, body: null });
     for (const [n, troop] of [
       [101, "diatom"],
       [102, "beggiatoa"],
@@ -598,6 +599,92 @@ describe("les 27 chemins : la fourche de la perception reste fermée en ligne (R
       [130, "nauplius"],
       [131, "erythropsidinium"],
       [132, "foraminifer"],
+    ] as const) {
+      const reply = await handleOrder(deps, ALICE, {
+        orderId: id(n),
+        order: { type: "trainTroop", troop, count: 1 },
+      });
+      expect(reply).toMatchObject({ status: "done", outcome: { ok: false, error: "locked" } });
+    }
+  });
+});
+
+describe("les 27 chemins : la fourche du corps reste fermée en ligne (RJ-08, ADR 0077)", () => {
+  /** Un joueur du palier 11 au jour 18, qui a déjà pris la Fermentation et l'Œil. */
+  async function grown() {
+    const { deps, time, repo } = setup();
+    const start = await handleState(deps, ALICE);
+    if (start.status !== "done") throw new Error("état attendu");
+    const stored = await repo.load(ALICE);
+    if (stored === null) throw new Error("partie attendue");
+    const ready = {
+      ...start.state,
+      tier: 11,
+      organelles: { ...start.state.organelles, mitochondrion: 3, vacuole: 8, nursery: 4 },
+      resources: { sugar: 5_000 * MICRO, bricks: 5_000 * MICRO, proteins: 500 * MICRO },
+      nextRaidAt: START + 30 * DAY_MS,
+      paths: {
+        breath: { path: "fermentation", at: START + 4 * DAY_MS },
+        sense: { path: "ocellus", at: START + 9 * DAY_MS },
+      },
+    };
+    await repo.commit({
+      playerId: ALICE,
+      expectedVersion: stored.version,
+      state: JSON.stringify(ready),
+      order: null,
+    });
+    time.now = START + 17 * DAY_MS + 60_000;
+    return { deps, repo };
+  }
+
+  it("le choix d'un corps passe le schéma, puis le moteur le refuse : fermée", async () => {
+    const { deps, repo } = await grown();
+    for (const [n, path] of [
+      [140, "shell"],
+      [141, "colony"],
+      [142, "greatPredator"],
+    ] as const) {
+      const reply = await handleOrder(deps, ALICE, {
+        orderId: id(n),
+        order: { type: "choosePath", path },
+      });
+      expect(reply).toMatchObject({ status: "done", outcome: { ok: false, error: "locked" } });
+      if (reply.status === "done") {
+        expect(reply.state.paths.sense?.path).toBe("ocellus");
+        expect(reply.state.paths.body).toBeNull();
+      }
+    }
+    // Rien d'écrit : ni corps, ni troupe du corps.
+    const saved = await repo.load(ALICE);
+    expect(saved?.state).toContain('"sense":{"path":"ocellus"');
+    expect(saved?.state).not.toContain('"body"');
+    expect(saved?.state).not.toContain("ctenophore");
+  });
+
+  it("une forme fausse est refusée avant le moteur", async () => {
+    const { deps } = await grown();
+    const wrong = [
+      { type: "choosePath", path: "predator" },
+      { type: "choosePath", path: "Shell" },
+      { type: "choosePath", path: "shell", fork: "body" },
+      { type: "choosePath", fork: "body" },
+      { type: "choosePath", path: ["colony"] },
+      { type: "trainTroop", troop: "volvox", count: 0 },
+      { type: "trainTroop", troop: "coccolith", count: 1 },
+    ];
+    for (const [index, order] of wrong.entries()) {
+      const reply = await handleOrder(deps, ALICE, { orderId: id(150 + index), order });
+      expect(reply.status).toBe("invalid");
+    }
+  });
+
+  it("sans corps, aucune de ses troupes ne naît", async () => {
+    const { deps } = await grown();
+    for (const [n, troop] of [
+      [160, "coccolithophore"],
+      [161, "volvox"],
+      [162, "ctenophore"],
     ] as const) {
       const reply = await handleOrder(deps, ALICE, {
         orderId: id(n),

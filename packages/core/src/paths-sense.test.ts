@@ -3,7 +3,7 @@
  * sans retour ; ses troupes ; ses effets (trajets, butin, défense) ; l'espionnage de l'Œil, deux
  * niveaux plus haut pour espionner comme pour déjouer ; son préavis d'attaque de 30 minutes.
  */
-import { BALANCE, BANNER_IDS, PATH_IDS, UNOPENED_ORDERS } from "@o27/data";
+import { BALANCE, BANNER_IDS, UNOPENED_ORDERS } from "@o27/data";
 import type { Order, PathId, TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -63,6 +63,7 @@ function ready(
     paths: {
       breath: breath === null ? null : { path: breath, at: SEASON + 4 * DAY_MS },
       sense: null,
+      body: null,
     },
   };
 }
@@ -125,7 +126,11 @@ describe("choisir sa branche (fourche de la perception)", () => {
 
   it("le choix est sans retour : aucune branche des deux fourches ne se reprend", () => {
     const chosen = run(ready(), choose("pseudopods"));
-    for (const path of PATH_IDS) expect(refusal(chosen, choose(path))).toBe("alreadyChosen");
+    for (const path of [...forkBranches("breath"), ...SENSE]) {
+      expect(refusal(chosen, choose(path))).toBe("alreadyChosen");
+    }
+    // Le corps, lui, attend son palier.
+    for (const path of forkBranches("body")) expect(refusal(chosen, choose(path))).toBe("locked");
   });
 
   it("une branche fermée n'a aucun ordre possible ; celle du souffle reste ouverte", () => {

@@ -1,6 +1,7 @@
 /**
- * English texts: the 27 paths, the breath and sense forks. Plain names first; the real biology
- * terms are in `science.ts`. No numbers: they come in as parameters, filled from `BALANCE.paths`.
+ * English texts: the 27 paths, the breath, sense and body forks. Plain names first; the real
+ * biology terms are in `science.ts`. No numbers: they come in as parameters, filled from
+ * `BALANCE.paths`.
  */
 export const enPaths = {
   "fork.breath.name": "Breathe",
@@ -43,4 +44,22 @@ export const enPaths = {
   "troop.erythropsidinium.role": "Eye path. It keeps watch: it defends very well.",
   "troop.foraminifer.name": "Engulfer",
   "troop.foraminifer.role": "Engulfer path. It swallows everything: it carries a lot.",
+
+  "fork.body.name": "The body",
+  "path.shell.name": "Shell",
+  "path.colony.name": "Colony",
+  "path.greatPredator.name": "Great predator",
+  "path.shell.effect": "Defence +{percent}%.",
+  "path.colony.effect": "Upkeep of all daughter cells {percent}% lower.",
+  "path.greatPredator.effect": "Attack +{percent}%.",
+  "path.shell.beats": "The Shell stops the Great predator.",
+  "path.greatPredator.beats": "The Great predator devours the Colony.",
+  "path.colony.beats": "The Colony overwhelms the Shell.",
+
+  "troop.coccolithophore.name": "Chalk armour",
+  "troop.coccolithophore.role": "Shell path. Plates of chalk: it defends very well.",
+  "troop.volvox.name": "Sphere",
+  "troop.volvox.role": "Colony path. A sphere of sister cells: it strikes and defends equally.",
+  "troop.ctenophore.name": "Comb",
+  "troop.ctenophore.role": "Great predator path. Rows of combs: it strikes very hard.",
 } as const;

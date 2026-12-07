@@ -1,7 +1,8 @@
 /**
- * Textes français : les 27 chemins, les fourches du souffle et de la perception (spécification
- * du 2026-12-06). Les noms simples d’abord ; les vrais termes de la biologie sont dans
- * `science.ts`. Aucun chiffre : ils entrent par les paramètres, remplis depuis `BALANCE.paths`.
+ * Textes français : les 27 chemins, les fourches du souffle, de la perception et du corps
+ * (spécification du 2026-12-06). Les noms simples d’abord ; les vrais termes de la biologie sont
+ * dans `science.ts`. Aucun chiffre : ils entrent par les paramètres, remplis depuis
+ * `BALANCE.paths`.
  */
 export const frPaths = {
   "fork.breath.name": "Respirer",
@@ -44,4 +45,23 @@ export const frPaths = {
   "troop.erythropsidinium.role": "Branche Œil. Elle guette : elle défend très bien.",
   "troop.foraminifer.name": "Englobeuse",
   "troop.foraminifer.role": "Branche Englobeuse. Elle avale tout : elle porte beaucoup.",
+
+  "fork.body.name": "Le corps",
+  "path.shell.name": "Coque",
+  "path.colony.name": "Colonie",
+  "path.greatPredator.name": "Grand prédateur",
+  "path.shell.effect": "Défense +{percent} %.",
+  "path.colony.effect": "Entretien de toutes les cellules filles : {percent} % de moins.",
+  "path.greatPredator.effect": "Attaque +{percent} %.",
+  "path.shell.beats": "La Coque arrête le Grand prédateur.",
+  "path.greatPredator.beats": "Le Grand prédateur dévore la Colonie.",
+  "path.colony.beats": "La Colonie submerge la Coque.",
+
+  "troop.coccolithophore.name": "Cuirassée de craie",
+  "troop.coccolithophore.role": "Branche Coque. Des plaques de craie : elle défend très bien.",
+  "troop.volvox.name": "Sphère",
+  "troop.volvox.role":
+    "Branche Colonie. Une sphère de cellules sœurs : elle frappe et défend à parts égales.",
+  "troop.ctenophore.name": "Peigne",
+  "troop.ctenophore.role": "Branche Grand prédateur. Des rangées de peignes : il frappe très fort.",
 } as const;

@@ -62,6 +62,7 @@ export const PathsSchema = z
     forks: z.strictObject({
       breath: ForkSchema,
       sense: ForkSchema,
+      body: ForkSchema,
     } satisfies Record<PathFork, unknown>),
     branches: z.strictObject({
       photosynthesis: BranchSchema,
@@ -70,6 +71,9 @@ export const PathsSchema = z
       magnetosomes: BranchSchema,
       ocellus: BranchSchema,
       pseudopods: BranchSchema,
+      shell: BranchSchema,
+      colony: BranchSchema,
+      greatPredator: BranchSchema,
     } satisfies Record<PathId, unknown>),
   })
   .superRefine((paths, context) => {
@@ -104,6 +108,9 @@ export const PATHS = {
     // Jour 9 : le palier 9. L'Ocelle bat les Magnétosomes, qui battent les Pseudopodes, qui
     // battent l'Ocelle.
     sense: { tier: 9, cycle: ["ocellus", "magnetosomes", "pseudopods"] },
+    // Jour 17 : le palier 11. La Coque arrête le Grand prédateur, qui dévore la Colonie, qui
+    // submerge la Coque.
+    body: { tier: 11, cycle: ["shell", "greatPredator", "colony"] },
   },
   branches: {
     photosynthesis: {
@@ -151,6 +158,27 @@ export const PATHS = {
         { stat: "carry", percent: 25, perZonePercent: 0 },
         { stat: "huntProteins", percent: 15, perZonePercent: 0 },
       ],
+    },
+    // La défense.
+    shell: {
+      ...PLAIN,
+      fork: "body",
+      troop: "coccolithophore",
+      effects: [{ stat: "defense", percent: 15, perZonePercent: 0 }],
+    },
+    // L'entretien de toutes les cellules filles.
+    colony: {
+      ...PLAIN,
+      fork: "body",
+      troop: "volvox",
+      effects: [{ stat: "upkeep", percent: -10, perZonePercent: 0 }],
+    },
+    // L'attaque.
+    greatPredator: {
+      ...PLAIN,
+      fork: "body",
+      troop: "ctenophore",
+      effects: [{ stat: "attack", percent: 15, perZonePercent: 0 }],
     },
   },
 } satisfies z.input<typeof PathsSchema>;

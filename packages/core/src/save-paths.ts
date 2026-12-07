@@ -1,9 +1,10 @@
 /**
  * Les 27 chemins dans la sauvegarde : les branches prises, et les troupes de branche. Le souffle
- * est arrivé avec la version 16 de l'état, la perception avec la 17. Une sauvegarde sans branche
- * s'écrit comme avant : rien n'y ajoute ni `paths`, ni fourche encore ouverte, ni troupe de
- * branche à zéro, pour que les anciennes sauvegardes se relisent et se réécrivent à l'identique.
- * Comme pour tout le reste, une forme inattendue est refusée (règle B-20).
+ * est arrivé avec la version 16 de l'état, la perception avec la 17, le corps avec la 18. Une
+ * sauvegarde sans branche s'écrit comme avant : rien n'y ajoute ni `paths`, ni fourche encore
+ * ouverte, ni troupe de branche à zéro, pour que les anciennes sauvegardes se relisent et se
+ * réécrivent à l'identique. Comme pour tout le reste, une forme inattendue est refusée (règle
+ * B-20).
  */
 import { PATH_FORKS, PATH_IDS, TROOP_IDS } from "@o27/data";
 import type { PathFork, TroopId } from "@o27/data";
@@ -68,7 +69,7 @@ export function writePaths(state: PlayerState): { paths?: Partial<PathChoices> }
 }
 
 /** La version de l'état où chaque fourche est arrivée : avant, elle ne peut pas y être écrite. */
-const FORK_SINCE: Readonly<Record<PathFork, number>> = { breath: 16, sense: 17 };
+const FORK_SINCE: Readonly<Record<PathFork, number>> = { breath: 16, sense: 17, body: 18 };
 
 /** Une branche, rangée sous sa propre fourche : une autre n'a pas pu y être choisie. */
 function readChoice(fork: PathFork, value: unknown): PathChoice | null {

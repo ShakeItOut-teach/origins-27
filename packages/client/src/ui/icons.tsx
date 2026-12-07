@@ -338,6 +338,30 @@ const TROOP_ICONS: Readonly<Record<TroopId, ReactElement>> = {
       <path d="M4 4l3 3M20 4l-3 3M4 20l3-3M20 20l-3-3" />
     </svg>
   ),
+  // Les troupes de la fourche du corps (RJ-08) : dessins provisoires, jamais montrés tant que la
+  // fourche est fermée.
+  // Un coccolithophore : une cellule ronde couverte de plaques.
+  coccolithophore: (
+    <svg {...SMALL} className="icon-troop">
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.5 6.5l3 3M14.5 14.5l3 3M17.5 6.5l-3 3M9.5 14.5l-3 3" />
+    </svg>
+  ),
+  // Un volvox : une sphère, et ses cellules sœurs.
+  volvox: (
+    <svg {...SMALL} className="icon-troop">
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="9" cy="10" r="2" />
+      <circle cx="15" cy="14" r="2" />
+    </svg>
+  ),
+  // Un cténophore : un corps en ovale, ses rangées de peignes.
+  ctenophore: (
+    <svg {...SMALL} className="icon-troop">
+      <path d="M12 3c4 0 6 4 6 9s-2 9-6 9-6-4-6-9 2-9 6-9z" />
+      <path d="M9 6v12M15 6v12" />
+    </svg>
+  ),
 };
 
 /** Les trois cellules filles : une pointe, un bouclier, une flèche. */

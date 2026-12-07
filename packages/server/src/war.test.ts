@@ -136,9 +136,13 @@ describe("la file des attaques entre humains", () => {
     if (bob.status !== "done") return;
     expect(war.attacks()[0]?.status).toBe("resolved");
     expect(war.attacks()[0]?.summary?.attackerWon).toBe(true);
-    // Les branches des 27 chemins des deux camps, pour compter les victoires entre branches (C-17).
+    // Les branches des 27 chemins des deux camps, aux trois fourches, pour compter les victoires
+    // entre branches (C-17).
     expect(war.attacks()[0]?.summary).toMatchObject({
-      paths: { attacker: { breath: null }, defender: { breath: null } },
+      paths: {
+        attacker: { breath: null, sense: null, body: null },
+        defender: { breath: null, sense: null, body: null },
+      },
     });
     expect(war.attacks()[0]?.battle?.attacker.troops.length).toBe(1);
     const report = bob.state.reports.find((entry) => entry.kind === "defense");

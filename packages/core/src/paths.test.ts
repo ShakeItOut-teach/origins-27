@@ -215,7 +215,10 @@ describe("ce que change chaque branche", () => {
     const malus = BALANCE.events.anoxia.productionPercent;
     expect(malus).toBeLessThan(0);
     for (const path of BREATH) {
-      const state = { ...anoxic, paths: { breath: { path, at: anoxic.now }, sense: null } };
+      const state = {
+        ...anoxic,
+        paths: { breath: { path, at: anoxic.now }, sense: null, body: null },
+      };
       const percent = 100 + pathPercent(state, "sugarProduction");
       const rate = productionRate(state, "sugar");
       if (path === "fermentation") {
@@ -264,21 +267,35 @@ describe("le contre entre branches : ×2 ou ×½, sans tirage", () => {
     expect(counterPercent("nauplius", foe("ocellus"))).toBe(50);
     expect(counterPercent("foraminifer", foe("ocellus"))).toBe(200);
     expect(counterPercent("foraminifer", foe("magnetosomes"))).toBe(50);
+    // La Coque → le Grand prédateur → la Colonie → la Coque.
+    expect(counterPercent("coccolithophore", foe("greatPredator"))).toBe(200);
+    expect(counterPercent("coccolithophore", foe("colony"))).toBe(50);
+    expect(counterPercent("ctenophore", foe("colony"))).toBe(200);
+    expect(counterPercent("ctenophore", foe("shell"))).toBe(50);
+    expect(counterPercent("volvox", foe("shell"))).toBe(200);
+    expect(counterPercent("volvox", foe("greatPredator"))).toBe(50);
     for (const path of PATH_IDS) expect(counterPercent(troopOf(path), foe(path))).toBe(100);
   });
 
   it("chaque troupe de branche porte le contre de SA fourche, jamais celui d'une autre", () => {
-    // Un adversaire qui a choisi aux deux fourches : chaque troupe ne regarde que la sienne.
-    const both: FoePaths = { breath: "fermentation", sense: "pseudopods" };
+    // Un adversaire qui a choisi aux trois fourches : chaque troupe ne regarde que la sienne.
+    const both: FoePaths = { breath: "fermentation", sense: "pseudopods", body: "colony" };
     expect(counterPercent("diatom", both)).toBe(200);
     expect(counterPercent("nauplius", both)).toBe(200);
     expect(counterPercent("metopus", both)).toBe(100);
     expect(counterPercent("erythropsidinium", both)).toBe(50);
+    expect(counterPercent("ctenophore", both)).toBe(200);
+    expect(counterPercent("volvox", both)).toBe(100);
+    expect(counterPercent("coccolithophore", both)).toBe(50);
     // Un adversaire qui n'a choisi qu'au souffle : la perception compte ×1, la sorte de proie reste.
     for (const path of forkBranches("sense")) {
       expect(counterPercent(troopOf(path), foe("fermentation"))).toBeNull();
     }
     for (const path of BREATH) expect(counterPercent(troopOf(path), foe("ocellus"))).toBeNull();
+    // Un adversaire sans corps : les troupes du corps comptent ×1 (et n'ont pas de sorte de proie).
+    const early: FoePaths = { breath: "fermentation", sense: "ocellus", body: null };
+    for (const path of forkBranches("body"))
+      expect(counterPercent(troopOf(path), early)).toBeNull();
   });
 
   it("une cellule à gènes, ou un adversaire sans branche : pas de contre", () => {
@@ -305,18 +322,29 @@ describe("le contre entre branches : ×2 ou ×½, sans tirage", () => {
 
   it("jamais cumulé avec la sorte de proie", () => {
     for (const troop of PATH_TROOPS) {
-      const kind = STRONG_AGAINST[troop];
-      if (kind === null) throw new Error("une troupe de branche a sa sorte de proie");
       const power = BALANCE.troops[troop].power;
-      expect(troopAttack(troop, kind)).toBe(power * BALANCE.hunt.strongMultiplier);
-      for (const path of PATH_IDS) {
-        const counter = counterPercent(troop, foe(path));
-        // Le contre à la place de la sorte de proie ; sans contre (l'autre fourche), la sorte.
-        expect(troopAttack(troop, kind, foe(path))).toBe(
-          counter === null
-            ? power * BALANCE.hunt.strongMultiplier
-            : Math.ceil((power * counter) / 100),
-        );
+      // Les troupes du corps n'ont pas de sorte de proie : contre n'importe laquelle, ×1.
+      for (const kind of STRONG_AGAINST[troop] === null ? PREY_KINDS : [STRONG_AGAINST[troop]]) {
+        const preyPower =
+          kind === STRONG_AGAINST[troop] ? power * BALANCE.hunt.strongMultiplier : power;
+        expect(troopAttack(troop, kind)).toBe(preyPower);
+        for (const path of PATH_IDS) {
+          const counter = counterPercent(troop, foe(path));
+          // Le contre à la place de la sorte de proie ; sans contre (l'autre fourche), la sorte.
+          expect(troopAttack(troop, kind, foe(path))).toBe(
+            counter === null ? preyPower : Math.ceil((power * counter) / 100),
+          );
+        }
+      }
+    }
+    // Jamais ×4 ni ×¼ : au plus le double, au moins la moitié de sa force.
+    for (const troop of TROOP_IDS) {
+      for (const kind of PREY_KINDS) {
+        for (const path of PATH_IDS) {
+          const value = troopAttack(troop, kind, foe(path));
+          expect(value).toBeLessThanOrEqual(BALANCE.troops[troop].power * 2);
+          expect(value).toBeGreaterThanOrEqual(Math.ceil(BALANCE.troops[troop].power / 2));
+        }
       }
     }
   });
@@ -369,8 +397,8 @@ describe("les branches des organismes simulés", () => {
     for (const seed of [1, 27, 4_242]) {
       const counts = new Map<PathId, number>();
       for (let slot = 0; slot < 500; slot += 1) {
-        const { breath, sense } = organismPaths(seed, slot, 10);
-        for (const path of [breath, sense]) {
+        const { breath, sense, body } = organismPaths(seed, slot, 17);
+        for (const path of [breath, sense, body]) {
           if (path !== null) counts.set(path, (counts.get(path) ?? 0) + 1);
         }
       }
@@ -398,6 +426,18 @@ describe("les branches des organismes simulés", () => {
     expect(fnv(digest)).toBe(BREATH_DIGEST);
   });
 
+  it("le corps ne change pas la perception déjà tirée : la même branche, place par place", () => {
+    // L'empreinte des branches de la perception d'avant le corps, figée le 07/12/2026 (RJ-08).
+    const digest = [1, 27, 4_242]
+      .map((seed) =>
+        Array.from({ length: 500 }, (_, slot) => String(organismPaths(seed, slot, 27).sense)).join(
+          "|",
+        ),
+      )
+      .join("#");
+    expect(fnv(digest)).toBe(SENSE_DIGEST);
+  });
+
   it("aucun autre tirage d'organisme ne bouge : noms, sortes, teintes, tempéraments, caractères", () => {
     // L'empreinte des tirages d'avant les 27 chemins, figée le 07/12/2026 sur trois graines.
     const digest = [1, 27, 4_242]
@@ -422,6 +462,7 @@ function fnv(text: string): number {
 
 const DRAWS_DIGEST = 3_452_433_780;
 const BREATH_DIGEST = 2_043_559_635;
+const SENSE_DIGEST = 4_129_544_744;
 
 describe("la crise anoxique et la Fermentation", () => {
   /** Un joueur en tête du classement, le jour de la crise, dans un monde à cette crise. */
@@ -435,7 +476,11 @@ describe("la crise anoxique et la Fermentation", () => {
       tier: BALANCE.crisis.tier,
       // Une grande armée : le joueur est en tête du classement, là où la crise pèse le plus.
       troops: partyOf({ chaetognath: 5000 }),
-      paths: { breath: path === null ? null : { path, at: SEASON + 4 * DAY_MS }, sense: null },
+      paths: {
+        breath: path === null ? null : { path, at: SEASON + 4 * DAY_MS },
+        sense: null,
+        body: null,
+      },
     };
   }
 

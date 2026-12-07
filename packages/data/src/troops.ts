@@ -58,6 +58,9 @@ export const TroopsSchema = z.strictObject({
   nauplius: TroopSchema,
   erythropsidinium: TroopSchema,
   foraminifer: TroopSchema,
+  coccolithophore: TroopSchema,
+  volvox: TroopSchema,
+  ctenophore: TroopSchema,
 } satisfies Record<(typeof TROOP_IDS)[number], unknown>);
 
 export const TROOPS = {
@@ -326,4 +329,9 @@ export const STRONG_AGAINST: Readonly<Record<TroopId, PreyKind | null>> = {
   nauplius: "fleeing",
   erythropsidinium: "aggressive",
   foraminifer: "soft",
+  // Les troupes de la fourche du corps ne comptent double contre aucune sorte de proie : leur
+  // force, c'est le contre du corps (spécification des 27 chemins, partie 5).
+  coccolithophore: null,
+  volvox: null,
+  ctenophore: null,
 };

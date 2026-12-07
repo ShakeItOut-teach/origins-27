@@ -75,6 +75,9 @@ export const frScience = {
   "path.magnetosomes.name": "Magnétosomes",
   "path.ocellus.name": "Ocelle",
   "path.pseudopods.name": "Pseudopodes",
+  "troop.coccolithophore.name": "Coccolithophore",
+  "troop.volvox.name": "Volvox",
+  "troop.ctenophore.name": "Cténophore",
 } as const satisfies ScienceTexts;
 
 export const enScience = {
@@ -146,6 +149,9 @@ export const enScience = {
   "path.magnetosomes.name": "Magnetosomes",
   "path.ocellus.name": "Ocellus",
   "path.pseudopods.name": "Pseudopods",
+  "troop.coccolithophore.name": "Coccolithophore",
+  "troop.volvox.name": "Volvox",
+  "troop.ctenophore.name": "Ctenophore",
 } as const satisfies Record<keyof typeof frScience, string>;
 
 /** Les mots expliqués dans le lexique : la clé du mot, et celle de son explication. */
