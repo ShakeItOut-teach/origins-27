@@ -12,3 +12,5 @@ mobile/android/app/src/main/assets
 mobile/ios/App/App/public
 mobile/ios/App/App/capacitor.config.json
 mobile/ios/App/App/config.xml
+mobile/**/build
+mobile/android/.gradle
