@@ -12,6 +12,8 @@ import { createRng } from "@o27/core";
 import type { Creature } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import type { Graphics } from "pixi.js";
+import { MOCK, SLOT_ANGLE, SPREAD, drawGrains, drawNucleus, vacuoleScale } from "./core";
+import { BONE, LIGHT, SHADOW, WASH, castShadow, roundVolume } from "./engrave";
 import { PLATE } from "./plate";
 
 export interface Scene {
@@ -119,41 +121,7 @@ export const ORGANELLE_ANGLE: Readonly<Record<OrganelleId, number>> = {
 
 const MEMBRANE_POINTS = 96;
 
-/**
- * Le relief (gardé par le propriétaire le 26/11/2026). La lumière vient d'en haut à gauche : chaque corps porte une
- * ombre vers le bas à droite, un reflet du côté de la lumière, et des hachures du côté de
- * l'ombre. On reste dans la gravure : l'ombre se dit par un noir posé dessous et par des traits.
- */
-const LIGHT = (-135 * Math.PI) / 180;
-const SHADOW = { x: 0.07, y: 0.09 };
-
-/** L'ombre portée d'un corps rond : le même rond, noir, décalé à l'opposé de la lumière. */
-function castShadow(g: Graphics, x: number, y: number, r: number, strength = 0.5): void {
-  g.circle(x + r * SHADOW.x * 2.2, y + r * SHADOW.y * 2.2, r * 1.03).fill({
-    color: 0x000000,
-    alpha: strength,
-  });
-}
-
-/** Le volume d'un corps rond : un reflet du côté de la lumière, des hachures du côté de l'ombre. */
-function roundVolume(g: Graphics, x: number, y: number, r: number, alpha = 1): void {
-  for (let line = 0; line < 7; line++) {
-    const angle = LIGHT + Math.PI - 0.75 + line * 0.25;
-    const deep = 0.3 * Math.cos((line - 3) * 0.3);
-    g.moveTo(x + Math.cos(angle) * r * 0.94, y + Math.sin(angle) * r * 0.94).lineTo(
-      x + Math.cos(angle) * r * (0.94 - deep),
-      y + Math.sin(angle) * r * (0.94 - deep),
-    );
-  }
-  g.stroke({ width: 0.9, color: BONE, alpha: alpha * 0.45 });
-  g.moveTo(x + Math.cos(LIGHT - 0.55) * r * 0.8, y + Math.sin(LIGHT - 0.55) * r * 0.8)
-    .arc(x, y, r * 0.8, LIGHT - 0.55, LIGHT + 0.55)
-    .stroke({ width: Math.max(1.4, r * 0.09), color: BONE, alpha: alpha * 0.7, cap: "round" });
-}
-
-/** Le trait de la gravure sur la planche noire, et les teintes de lavis. */
-const BONE = PLATE.bone;
-const WASH = PLATE;
+const angleOf = (id: OrganelleId): number => (MOCK.align ? SLOT_ANGLE[id] : ORGANELLE_ANGLE[id]);
 
 function membraneRadius(base: number, angle: number, t: number, pulse: number): number {
   return (
@@ -244,7 +212,7 @@ export function drawScene(
   const cx = width / 2;
   const cy = height / 2;
   const unit = Math.min(width, height);
-  const hue = creature.hue;
+  const hue = MOCK.wash ?? creature.hue;
   const traits = new Set(creature.traits);
   // Le trait : couleur d'os, à peine teinté par la couleur propre à la créature.
   const glowColor = hsl(hue, 0.22, 0.88);
@@ -493,14 +461,7 @@ export function drawScene(
   }
 
   // Le cytoplasme : des grains entraînés par un lent courant.
-  for (const grain of decor.grains) {
-    const angle = grain.angle + t * 0.025 * (1.4 - grain.distance);
-    g.circle(
-      cx + Math.cos(angle) * base * grain.distance,
-      cy + Math.sin(angle) * base * grain.distance,
-      Math.max(0.7, base * grain.r),
-    ).fill({ color: BONE, alpha: 0.3 + grain.r * 40 });
-  }
+  drawGrains(g, { cx, cy, base, t, grains: decor.grains });
 
   // Les grains de pigment : propres à chaque joueur, plus nombreux avec la mutation.
   const spotCount = creature.pigmentSpots + (traits.has("spots") ? 7 : 0);
@@ -531,8 +492,8 @@ export function drawScene(
 
   // Organites.
   const place = (id: OrganelleId): { x: number; y: number } => ({
-    x: cx + Math.cos(ORGANELLE_ANGLE[id]) * base * 0.56 + base * 0.02 * Math.sin(t * 0.9),
-    y: cy + Math.sin(ORGANELLE_ANGLE[id]) * base * 0.5 + base * 0.02 * Math.cos(t * 1.1),
+    x: cx + Math.cos(angleOf(id)) * base * SPREAD.x + base * 0.02 * Math.sin(t * 0.9),
+    y: cy + Math.sin(angleOf(id)) * base * SPREAD.y + base * 0.02 * Math.cos(t * 1.1),
   });
   const growing = (id: OrganelleId): number =>
     scene.building === id ? 0.75 + 0.25 * Math.sin(t * 5) : 1;
@@ -555,7 +516,7 @@ export function drawScene(
   if (shown("vacuole")) {
     const { x, y } = place("vacuole");
     const k = growing("vacuole");
-    const r = base * (0.15 + 0.008 * scene.organelles.vacuole) * k;
+    const r = base * vacuoleScale(scene.organelles.vacuole) * k;
     const cool = BONE;
     castShadow(g, x, y, r);
     g.circle(x, y, r)
@@ -696,7 +657,7 @@ export function drawScene(
     // Les Récepteurs : des protéines en Y plantées dans la membrane, tournées vers le dehors.
     const { x, y } = place("receptor");
     const k = growing("receptor");
-    const out = ORGANELLE_ANGLE.receptor;
+    const out = angleOf("receptor");
     const count = 2 + Math.min(4, Math.floor(scene.organelles.receptor / 2));
     for (let index = 0; index < count; index++) {
       const spread = (index - (count - 1) / 2) * 0.32;
@@ -719,49 +680,7 @@ export function drawScene(
     }
   }
 
-  // Le noyau : une double enveloppe percée de pores, la chromatine, le nucléole.
-  const nx = cx + base * 0.04 * Math.sin(t * 0.5);
-  const ny = cy + base * 0.04 * Math.cos(t * 0.4);
-  const nr = base * 0.25;
-  const nucleus = BONE;
-  castShadow(g, nx, ny, nr, 0.6);
-  g.circle(nx, ny, nr)
-    .fill({ color: PLATE.ground, alpha: 0.7 })
-    .stroke({ width: 1.6, color: nucleus, alpha: 0.95 });
-  g.circle(nx, ny, nr).fill({ color: WASH.madder, alpha: 0.3 });
-  roundVolume(g, nx, ny, nr);
-  g.circle(nx, ny, nr * 0.9).stroke({ width: 1, color: nucleus, alpha: 0.4 });
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2 + t * 0.05;
-    g.circle(
-      nx + Math.cos(a) * nr * 0.95,
-      ny + Math.sin(a) * nr * 0.95,
-      Math.max(0.9, nr * 0.05),
-    ).fill({ color: nucleus, alpha: 0.85 });
-  }
-  // La chromatine : des filaments emmêlés qui bougent à peine.
-  for (let i = 0; i < 4; i++) {
-    const a = i * 1.7 + 0.2 * Math.sin(t * 0.3 + i);
-    const x1 = nx + Math.cos(a) * nr * 0.65;
-    const y1 = ny + Math.sin(a) * nr * 0.65;
-    const x2 = nx + Math.cos(a + 2.2) * nr * 0.6;
-    const y2 = ny + Math.sin(a + 2.2) * nr * 0.6;
-    g.moveTo(x1, y1).bezierCurveTo(
-      nx + Math.cos(a + 0.9) * nr * 0.2,
-      ny + Math.sin(a + 0.9) * nr * 0.75,
-      nx + Math.cos(a + 1.4) * nr * 0.7,
-      ny + Math.sin(a + 1.4) * nr * 0.1,
-      x2,
-      y2,
-    );
-  }
-  g.stroke({ width: 1, color: nucleus, alpha: 0.4 });
-  // Le nucléole bat quand le Noyau exprime une évolution.
-  const expressing = scene.researching ? 0.2 * Math.sin(t * 4) : 0;
-  g.circle(nx + nr * 0.25, ny - nr * 0.2, nr * (0.27 + expressing * 0.3)).fill({
-    color: nucleus,
-    alpha: 0.55 + expressing,
-  });
+  drawNucleus(g, { cx, cy, base, t, researching: scene.researching, place, shown });
 
   // Le premier plan : de grandes taches floues qui passent devant la cellule, tout près de
   // l'objectif. Elles donnent la profondeur.
