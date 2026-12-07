@@ -1,0 +1,50 @@
+/**
+ * Les demandes au serveur qui ne sont pas des ordres de jeu : la discussion d'alliance, la
+ * visite, l'avis d'un joueur. Validées comme le reste (règle B-02).
+ */
+import { z } from "zod";
+
+/**
+ * Une demande à la discussion d'alliance : écrire (`texte`), signaler un message (`signaler`),
+ * ou rien pour lire. La longueur exacte est jugée par le serveur, après nettoyage.
+ */
+export const ChatRequestSchema = z.union([
+  z.strictObject({ texte: z.string().max(4000) }),
+  z.strictObject({ signaler: z.number().int().positive().max(Number.MAX_SAFE_INTEGER) }),
+  z.strictObject({}),
+]);
+export type ChatRequest = z.infer<typeof ChatRequestSchema>;
+
+/** Les sortes d'appareil que la mesure d'audience distingue. */
+export const DEVICE_KINDS = ["phone", "tablet", "desktop"] as const;
+export type DeviceKind = (typeof DEVICE_KINDS)[number];
+
+/**
+ * Ce que l'appareil dit de lui à chaque visite. Rien de personnel : la langue, la sorte
+ * d'appareil, si le jeu est installé, et le mot court du lien par lequel le joueur est arrivé.
+ */
+export const VisitInfoSchema = z.strictObject({
+  lang: z.enum(["fr", "en"]),
+  device: z.enum(DEVICE_KINDS),
+  installed: z.boolean(),
+  source: z
+    .string()
+    .regex(/^[a-z0-9-]{1,24}$/)
+    .nullable(),
+});
+export type VisitInfo = z.infer<typeof VisitInfoSchema>;
+
+/** Longueur maximale d'un avis. */
+export const FEEDBACK_MAX_LENGTH = 1000;
+/** Nombre d'avis qu'un joueur peut envoyer par jour. */
+export const FEEDBACK_PER_DAY = 5;
+
+/** Un avis de joueur : une note de 1 à 5, quelques mots, ou les deux. */
+export const FeedbackSchema = z
+  .strictObject({
+    rating: z.number().int().min(1).max(5).nullable(),
+    text: z.string().trim().max(FEEDBACK_MAX_LENGTH),
+    lang: z.enum(["fr", "en"]),
+  })
+  .refine((value) => value.rating !== null || value.text.length > 0);
+export type Feedback = z.infer<typeof FeedbackSchema>;

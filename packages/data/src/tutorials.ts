@@ -6,54 +6,9 @@
  */
 import { z } from "zod";
 import { BALANCE } from "./balance";
-import { SEASON_DAYS, UI_ELEMENT_IDS } from "./ids";
-import type { UiElementId } from "./ids";
+import { SEASON_DAYS, TUTORIAL_IDS, UI_ELEMENT_IDS } from "./ids";
+import type { TutorialId, UiElementId } from "./ids";
 import { UNLOCKS } from "./unlocks";
-
-/**
- * Les tutos, dans l'ordre où ils viennent. Le nom commence par une capitale : il sert tel quel
- * dans les noms de gestes (`tutoGoHarvest`).
- */
-export const TUTORIAL_IDS = [
-  "Harvest",
-  "Build",
-  "Mutate",
-  "Bricks",
-  "Nucleus",
-  "Expedition",
-  "Divide",
-  "Hunt",
-  "Chest",
-  "AutoHarvest",
-  "BuildQueue",
-  "Attack",
-  "Spy",
-  "Defend",
-  "Night",
-  "Report",
-  "Ocean",
-  "Deposit",
-  "Migrate",
-  "Calendar",
-  "Rank",
-  "Contest",
-  "Predator",
-  "Evolve",
-  "Genes",
-  "RankTwo",
-  "Companion",
-  "Drill",
-  "Events",
-  "Banner",
-  "HelpAlly",
-  "Gazette",
-  "RankThree",
-  "Species",
-  "Crisis",
-  "Apex",
-  "Museum",
-] as const;
-export type TutorialId = (typeof TUTORIAL_IDS)[number];
 
 /** Les endroits où une étape demande d'être : un onglet et sa rubrique. */
 export const TUTORIAL_PLACES = [

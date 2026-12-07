@@ -432,3 +432,48 @@ export const UI_ELEMENT_IDS = [
   "museum",
 ] as const;
 export type UiElementId = (typeof UI_ELEMENT_IDS)[number];
+
+/**
+ * Les tutos, dans l'ordre où ils viennent. Le nom commence par une capitale : il sert tel quel
+ * dans les noms de gestes (`tutoGoHarvest`).
+ */
+export const TUTORIAL_IDS = [
+  "Harvest",
+  "Build",
+  "Mutate",
+  "Bricks",
+  "Nucleus",
+  "Expedition",
+  "Divide",
+  "Hunt",
+  "Chest",
+  "AutoHarvest",
+  "BuildQueue",
+  "Attack",
+  "Spy",
+  "Defend",
+  "Night",
+  "Report",
+  "Ocean",
+  "Deposit",
+  "Migrate",
+  "Calendar",
+  "Rank",
+  "Contest",
+  "Predator",
+  "Evolve",
+  "Genes",
+  "RankTwo",
+  "Companion",
+  "Drill",
+  "Events",
+  "Banner",
+  "HelpAlly",
+  "Gazette",
+  "RankThree",
+  "Species",
+  "Crisis",
+  "Apex",
+  "Museum",
+] as const;
+export type TutorialId = (typeof TUTORIAL_IDS)[number];

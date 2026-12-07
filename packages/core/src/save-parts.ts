@@ -19,7 +19,7 @@ function isCoord(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && Math.abs(value) <= 999;
 }
 
-export function writeChests(chests: readonly RewardChest[]): readonly RewardChest[] {
+function writeChests(chests: readonly RewardChest[]): readonly RewardChest[] {
   return chests.map((chest) => ({
     kind: chest.kind,
     at: chest.at,
@@ -32,7 +32,7 @@ export function writeChests(chests: readonly RewardChest[]): readonly RewardChes
   }));
 }
 
-export function readChests(value: unknown): RewardChest[] {
+function readChests(value: unknown): RewardChest[] {
   if (!Array.isArray(value)) throw new TypeError("sauvegarde invalide : coffres");
   return value.map((entry: unknown) => {
     if (!isRecord(entry)) throw new TypeError("sauvegarde invalide : coffre");
@@ -52,6 +52,17 @@ export function readChests(value: unknown): RewardChest[] {
     }
     return { kind, at, level, sugar, bricks, proteins, energy, boosts };
   });
+}
+
+type Rewards = Pick<PlayerState, "chests">;
+
+export function writeRewards(state: PlayerState): Rewards {
+  return { chests: writeChests(state.chests) };
+}
+
+/** Une sauvegarde d'avant les coffres n'en a simplement aucun. */
+export function readRewards(raw: Readonly<Record<string, unknown>>): Rewards {
+  return { chests: raw.chests === undefined ? [] : readChests(raw.chests) };
 }
 
 type Night = Pick<PlayerState, "nightStart" | "nightOffUntil" | "nightReadyAt">;

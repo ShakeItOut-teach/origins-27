@@ -4,7 +4,9 @@
  * cadeau : son contenu entre en entier, même si la réserve ou la jauge est pleine.
  */
 import { BALANCE } from "@o27/data";
-import type { GameEvent, PlayerState, RewardChest, Step } from "./types";
+import type { GameEvent, OrderErrorCode, PlayerState, RewardChest, Step } from "./types";
+
+type Outcome = Step | { readonly error: OrderErrorCode };
 
 /** Ouvre le coffre à cette place dans la liste ; sans effet s'il n'existe pas. */
 export function openReward(state: PlayerState, index: number, at: number, auto = false): Step {
@@ -56,4 +58,14 @@ export function earnChest(state: PlayerState, chest: RewardChest): Step {
     events.push(...opened.events);
   }
   return { state: current, events };
+}
+
+/** Les ordres qui donnent une récompense : ouvrir un coffre. */
+export function rewardOrder(
+  state: PlayerState,
+  order: { readonly type: "openReward"; readonly index: number },
+): Outcome {
+  return state.chests[order.index] === undefined
+    ? { error: "noChest" }
+    : openReward(state, order.index, state.now);
 }

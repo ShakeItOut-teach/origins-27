@@ -15,7 +15,7 @@ import { advance } from "./advance";
 import { allianceOrder, autoHelp } from "./alliance";
 import { declareWar, makePeace, voteLeader } from "./politics";
 import { leaveWater } from "./apex";
-import { openReward } from "./chests";
+import { rewardOrder } from "./chests";
 import { drillOffer } from "./drills";
 import { trackDaily } from "./daily";
 import { eventCovers, findEvent } from "./events";
@@ -716,9 +716,7 @@ function execute(state: PlayerState, order: CellOrder, context?: VersusContext):
     case "setAutoHarvest":
       return { state: { ...state, autoHarvest: order.on }, events: [] };
     case "openReward":
-      return state.chests[order.index] === undefined
-        ? { error: "noChest" }
-        : openReward(state, order.index, state.now);
+      return rewardOrder(state, order);
     case "joinAlliance":
     case "donate":
     case "recommend":

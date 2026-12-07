@@ -19,7 +19,7 @@ import {
 import type { CounterId, MutationId, OrganelleId, ResourceId, TraitId, TroopId } from "@o27/data";
 import { createRng } from "./rng";
 import { readBattle, writeBattle } from "./save-battle";
-import { readChests, readNight, readWhere, writeChests, writeWhere } from "./save-parts";
+import { readNight, readRewards, readWhere, writeRewards, writeWhere } from "./save-parts";
 import type {
   Alliance,
   DailyRecord,
@@ -68,7 +68,8 @@ export function createPlayer(
     buildQueue: [],
     apex: null,
     reports: [],
-    chests: [],
+    // Aucun coffre : ce que relit une sauvegarde qui n'en a pas.
+    ...readRewards({}),
     contest: null,
     companion: null,
     taming: null,
@@ -220,7 +221,7 @@ export function serializeState(state: PlayerState): string {
     })),
     apex: state.apex === null ? null : { endsAt: state.apex.endsAt, place: state.apex.place },
     contest: state.contest === null ? null : { week: state.contest.week, base: state.contest.base },
-    chests: writeChests(state.chests),
+    ...writeRewards(state),
     reports: state.reports.map((report) => ({
       at: report.at,
       kind: report.kind,
@@ -931,7 +932,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
         ? { endsAt: raw.apex.endsAt, place: raw.apex.place }
         : null,
     reports: raw.reports === undefined ? [] : readReports(raw.reports),
-    chests: raw.chests === undefined ? [] : readChests(raw.chests),
+    ...readRewards(raw),
     // Avant les concours : le joueur y entrera au prochain passage du temps.
     contest:
       isRecord(raw.contest) && isCount(raw.contest.week) && isCount(raw.contest.base)

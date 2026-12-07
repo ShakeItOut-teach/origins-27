@@ -1,5 +1,6 @@
 export * from "./ids";
 export * from "./schema";
+export * from "./requests";
 export { BALANCE } from "./balance";
 export { SEASON_CLOSING, SeasonClosingSchema } from "./closing";
 export type { SeasonClosing } from "./closing";
@@ -42,7 +43,6 @@ export type { Faq, FaqId } from "./faq";
 export {
   TUTORIALS,
   TUTORIAL_GESTURES,
-  TUTORIAL_IDS,
   TUTORIAL_MARKS,
   TUTORIAL_PLACES,
   TUTORIAL_TIMING_GESTURES,
@@ -50,7 +50,7 @@ export {
   chapterDay,
   tutorialChapter,
 } from "./tutorials";
-export type { Tutorial, TutorialId, TutorialMark, TutorialPlace, TutorialStep } from "./tutorials";
+export type { Tutorial, TutorialMark, TutorialPlace, TutorialStep } from "./tutorials";
 export { fr } from "./i18n/fr";
 export type { TextKey } from "./i18n/fr";
 export {
