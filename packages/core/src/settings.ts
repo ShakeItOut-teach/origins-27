@@ -1,0 +1,36 @@
+/**
+ * Les réglages que le joueur choisit pour sa partie : le mode absent, l'heure de la nuit, la
+ * récolte automatique. Ils ne coûtent rien et ne touchent à aucune ressource.
+ */
+import { goAway, setNight } from "./protection";
+import type { OrderErrorCode, PlayerState, Step } from "./types";
+
+type Outcome = Step | { readonly error: OrderErrorCode };
+
+export type SettingOrder =
+  | { readonly type: "goAway" }
+  | { readonly type: "setNight"; readonly minute: number }
+  | { readonly type: "setAutoHarvest"; readonly on: boolean };
+
+/** Passer en mode absent. Impossible avec un groupe parti attaquer, ou trop tôt après le précédent. */
+function startAway(state: PlayerState): Outcome {
+  if (state.raid !== null) return { error: "busy" };
+  if (state.awayReadyAt > state.now) return { error: "awayResting" };
+  return { state: goAway(state, state.now), events: [] };
+}
+
+function chooseNight(state: PlayerState, minute: number): Outcome {
+  if (state.nightReadyAt > state.now) return { error: "nightResting" };
+  return { state: setNight(state, minute, state.now), events: [] };
+}
+
+export function settingOrder(state: PlayerState, order: SettingOrder): Outcome {
+  switch (order.type) {
+    case "goAway":
+      return startAway(state);
+    case "setNight":
+      return chooseNight(state, order.minute);
+    case "setAutoHarvest":
+      return { state: { ...state, autoHarvest: order.on }, events: [] };
+  }
+}

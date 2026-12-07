@@ -16,8 +16,7 @@ import {
   RESOURCE_IDS,
   TROOP_IDS,
 } from "@o27/data";
-import type { CounterId, MutationId, OrganelleId, ResourceId, TraitId, TroopId } from "@o27/data";
-import { createRng } from "./rng";
+import type { CounterId, MutationId, OrganelleId, ResourceId, TroopId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
 import { readNight, readRewards, readWhere, writeRewards, writeWhere } from "./save-parts";
 import type {
@@ -116,28 +115,6 @@ export function createPlayer(
     counters: fill(COUNTER_IDS, 0),
     tier: 0,
     tapBudgetAt: now - BALANCE.tap.burst * BALANCE.tap.minIntervalMs,
-  };
-}
-
-export interface Creature {
-  /** Teinte propre à ce joueur, de 0 à 359. */
-  readonly hue: number;
-  /** Nombre de taches de pigment, propre à ce joueur. */
-  readonly pigmentSpots: number;
-  /** Traits visibles, dans l'ordre où les mutations ont été choisies. */
-  readonly traits: readonly TraitId[];
-  /** Taille : somme des niveaux d'organites. */
-  readonly size: number;
-}
-
-/** Ce que l'interface doit dessiner. Deux joueurs n'ont jamais tout à fait la même créature. */
-export function describeCreature(state: PlayerState): Creature {
-  const rng = createRng(state.seed);
-  return {
-    hue: rng.int(360),
-    pigmentSpots: 2 + rng.int(5),
-    traits: state.mutations.map((id) => BALANCE.mutations[id].trait),
-    size: ORGANELLE_IDS.reduce((sum, id) => sum + state.organelles[id], 0),
   };
 }
 

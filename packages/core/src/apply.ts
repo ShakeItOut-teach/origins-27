@@ -39,7 +39,8 @@ import type { GameEvent, OrderErrorCode, OrderResult, PlayerState } from "./type
 import { canTrain, partyOf, partySize, resolveHunt, trainMs } from "./hunt";
 import { openChest, trackQuests } from "./quests";
 import { trackReports } from "./reports";
-import { dropShield, goAway, setNight } from "./protection";
+import { dropShield } from "./protection";
+import { settingOrder } from "./settings";
 import { isAlly, raidOffer, reachableRivals, resolveRaid } from "./rivals";
 import { MICRO } from "./types";
 import { spyOn } from "./spy";
@@ -573,18 +574,6 @@ function cancelRaid(state: PlayerState): Outcome {
   };
 }
 
-/** Passer en mode absent. Impossible avec un groupe parti attaquer, ou trop tôt après le précédent. */
-function startAway(state: PlayerState): Outcome {
-  if (state.raid !== null) return { error: "busy" };
-  if (state.awayReadyAt > state.now) return { error: "awayResting" };
-  return { state: goAway(state, state.now), events: [] };
-}
-
-function chooseNight(state: PlayerState, minute: number): Outcome {
-  if (state.nightReadyAt > state.now) return { error: "nightResting" };
-  return { state: setNight(state, minute, state.now), events: [] };
-}
-
 /** Dépenser un accélérateur : le chantier ou l'évolution en cours finit plus tôt. */
 function useBoost(state: PlayerState, target: BoostTarget): Outcome {
   if (state.boosts <= 0) return { error: "noBoost" };
@@ -680,10 +669,6 @@ function execute(state: PlayerState, order: CellOrder, context?: VersusContext):
       return strikeRaid(state);
     case "cancelRaid":
       return cancelRaid(state);
-    case "goAway":
-      return startAway(state);
-    case "setNight":
-      return chooseNight(state, order.minute);
     case "research":
       return research(state, order.evolution);
     case "gather":
@@ -706,8 +691,10 @@ function execute(state: PlayerState, order: CellOrder, context?: VersusContext):
       return leaveWater(state);
     case "drill":
       return drill(state, order.power);
+    case "goAway":
+    case "setNight":
     case "setAutoHarvest":
-      return { state: { ...state, autoHarvest: order.on }, events: [] };
+      return settingOrder(state, order);
     case "openReward":
     case "claimTutorial":
       return rewardOrder(state, order);
