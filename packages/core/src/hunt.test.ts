@@ -587,7 +587,7 @@ describe("garanties du moteur avec la chasse", () => {
     );
   });
 
-  it("avancer en une fois ou en plusieurs donne le même état, tirages compris", () => {
+  it("avancer en une fois ou en plusieurs donne le même état", () => {
     fc.assert(
       fc.property(
         steps,

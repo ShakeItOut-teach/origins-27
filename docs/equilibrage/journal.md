@@ -1099,7 +1099,10 @@ propriétaire, le 07/12/2026, après l'audit des 200 saisons : « Enlevons ce ha
 **Changement :** le groupe gagne s'il est plus fort que la proie ; à égalité, la proie
 s'échappe. Toucher la proie pendant le combat double la force du groupe
 (`BALANCE.hunt.strikeAttackPercent` : 100). `certainFromPercent` et `unattendedPenaltyPercent`
-disparaissent. Les robots ne partent plus qu'avec un groupe qui gagne même sans toucher.
+disparaissent. Le robot joueur (`bots/src/human.ts`) ne part plus qu'avec un groupe qui gagne
+même sans toucher. Les robots mesurés ci-dessous (`bots/src/simulate.ts`) gardent leurs
+seuils : le débutant part dès 4 cellules, le soigneux dès 50 % (une égalité perdue s'il ne
+touche pas), l'appliqué touche toujours.
 
 **Mesure** (`simulate`, 20 graines par robot, 6 heures de jeu, but : 30 chasses gagnées) :
 

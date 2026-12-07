@@ -96,7 +96,10 @@ export interface Hunt {
   readonly startedAt: number;
   /** Le groupe atteint la proie : le joueur peut la toucher jusqu'à `resolveAt`. */
   readonly arrivesAt: number;
-  /** Sans toucher du joueur, le sort décide à cet instant. */
+  /**
+   * Le combat se règle à cet instant : la force du groupe, doublée si le joueur a touché,
+   * contre celle de la proie.
+   */
   readonly resolveAt: number;
   readonly returnsAt: number;
   /** `null` tant que le combat n'a pas eu lieu. */

@@ -1,9 +1,10 @@
-import { foePower, huntForce, huntWins, partyOf, partySize } from "@o27/core";
+import { foePower, partyOf, partySize } from "@o27/core";
 import type { PlayerState, PreyOffer } from "@o27/core";
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, PreyKind, TextKey, TroopId } from "@o27/data";
 import { useState } from "react";
 import { preyBlocked } from "../game/blocked";
+import { huntVerdict } from "../game/huntVerdict";
 import { formatAmount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
@@ -35,23 +36,7 @@ interface Props {
 /** Le temps pendant lequel le joueur peut toucher la proie, à l'arrivée du groupe. */
 const WINDOW_MS = BALANCE.hunt.strikeWindowSeconds * 1000;
 
-/**
- * L'issue annoncée avant l'envoi. Aucun hasard : la plus forte des deux forces gagne, et le
- * joueur le sait avant de partir.
- */
-function huntVerdict(
-  t: (key: TextKey) => string,
-  party: Record<TroopId, number>,
-  kind: PreyKind,
-  prey: number,
-  struck: boolean,
-): string {
-  const force = huntForce(party, kind, struck);
-  const forces = t("label.forces").replace("{a}", String(force)).replace("{b}", String(prey));
-  return `${t(huntWins(force, prey) ? "label.raidWins" : "label.raidLoses")} (${forces})`;
-}
-
-/** Fiche d'une chasse : le point faible, le groupe à envoyer, les chances, un bouton. */
+/** Fiche d'une chasse : le point faible, le groupe à envoyer, l'issue annoncée, un bouton. */
 export function PreySheet(props: Props) {
   const { state, lang, target, offer, onClose, onOrder } = props;
   const t = (key: TextKey): string => translate(lang, key);
@@ -64,7 +49,7 @@ export function PreySheet(props: Props) {
   for (const id of TROOP_IDS) party[id] = Math.max(0, state.troops[id] - kept[id]);
   // Les bonus d'attaque du joueur affaiblissent ce qu'il affronte.
   const verdict = (struck: boolean): string =>
-    huntVerdict(t, party, target.kind, foePower(state, offer.power), struck);
+    huntVerdict(lang, party, target.kind, foePower(state, offer.power), struck);
 
   const blocked = preyBlocked(state, props, lang);
 

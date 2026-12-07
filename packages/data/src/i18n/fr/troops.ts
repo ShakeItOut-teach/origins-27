@@ -17,6 +17,8 @@ export const frTroops = {
   "label.chanceWhen":
     "Le combat commence à l’arrivée de votre groupe, dans {t}. Vous aurez alors {s} secondes pour toucher la proie.",
   "label.party": "Votre groupe",
+  "hunt.verdict.win": "victoire ({a} contre {b})",
+  "hunt.verdict.lose": "défaite ({a} contre {b})",
   "missing.title": "Il manque :",
   "missing.wait": "prêt dans {t}",
   "missing.hunt": "à gagner en chassant ou en pillant",
