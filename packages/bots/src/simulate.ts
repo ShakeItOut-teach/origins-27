@@ -24,6 +24,7 @@ import {
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order } from "@o27/data";
+import { countEvents, emptyTally } from "./tally";
 
 export interface Profile {
   readonly name: string;
@@ -135,50 +136,19 @@ export function simulate(
   let state: PlayerState = createPlayer(seed, SEASON_START, SEASON_START);
   const tierSeconds: (number | null)[] = [0, null, null, null, null, null];
   let firstRaidSeconds: number | null = null;
-  let raidsWon = 0;
-  let raidsLost = 0;
-  let attacksRepelled = 0;
-  let attacksSuffered = 0;
+  const tally = emptyTally();
   let firstHuntSeconds: number | null = null;
-  let firstHuntWonSeconds: number | null = null;
   let secondMutationSeconds: number | null = null;
-  let huntsLost = 0;
-  let chestsOpened = 0;
-  let challengeChestsOpened = 0;
   let fewestTroops: number | null = null;
   let clock = 0;
   let mutationSeconds: number | null = null;
   let firstExpeditionSeconds: number | null = null;
   let expeditionsGoalSeconds: number | null = null;
-  let lootLost = 0;
-  let lootGained = 0;
   let stuck = 0;
   let longestStuck = 0;
 
   const absorb = (events: readonly { readonly type: string }[]): void => {
-    for (const event of events) {
-      if (event.type === "expeditionReturned" && "lost" in event && "gained" in event) {
-        lootLost += Number(event.lost);
-        lootGained += Number(event.gained);
-      }
-      if (event.type === "attackRepelled") attacksRepelled += 1;
-      if (event.type === "attackSuffered") attacksSuffered += 1;
-      if (event.type === "raidReturned" && "won" in event && "cancelled" in event) {
-        if (event.cancelled !== true) {
-          if (event.won === true) raidsWon += 1;
-          else raidsLost += 1;
-        }
-      }
-      if (event.type === "chestOpened" && "challenge" in event) {
-        chestsOpened += 1;
-        if (event.challenge === true) challengeChestsOpened += 1;
-      }
-      if (event.type === "huntReturned" && "won" in event && "cancelled" in event) {
-        if (event.cancelled === true) continue;
-        if (event.won === true) firstHuntWonSeconds ??= clock;
-        else huntsLost += 1;
-      }
-    }
+    countEvents(tally, events, clock);
   };
   const send = (order: Order, now: number): boolean => {
     const result = applyOrder(state, order, now);
@@ -427,7 +397,10 @@ export function simulate(
     }
   }
 
+  // Tout ce que le robot a compté en lisant les événements ; le butin, en unités entières.
+  const { lootGained, lootLost, ...counted } = tally;
   return {
+    ...counted,
     profile: profile.name,
     seed,
     tierSeconds,
@@ -435,17 +408,9 @@ export function simulate(
     firstExpeditionSeconds,
     expeditionsGoalSeconds,
     firstHuntSeconds,
-    firstHuntWonSeconds,
     secondMutationSeconds,
     huntsWon: state.counters.huntsWon,
-    huntsLost,
     firstRaidSeconds,
-    raidsWon,
-    raidsLost,
-    attacksRepelled,
-    attacksSuffered,
-    chestsOpened,
-    challengeChestsOpened,
     fewestTroopsAfterHunt: fewestTroops,
     energyLeft: state.energy,
     lootGained: Math.floor(lootGained / 1_000_000),
