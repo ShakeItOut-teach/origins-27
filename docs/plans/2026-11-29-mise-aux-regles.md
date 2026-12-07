@@ -2712,7 +2712,7 @@ number` sur des valeurs de la base (`player.ts:908-909`).
   donnée personnelle (C-17). Suite de R-02 : les retours de lien sont comptés de la même façon
   (ouvert, pas demandé ici, expiré, échec, e-mail lié). Suite de R-04 : le journal de
   `client/game/crash.ts` (`takeCrashes` : codes `rendu_casse`, `morceau_absent`, `pixi_init`,
-  `webgl_perdu`, `dessin_casse`) part au serveur, et les erreurs hors rendu (`error`,
+  `webgl_perdu`, `dessin_casse`, `son_casse`, `musique_absente`) part au serveur, et les erreurs hors rendu (`error`,
   `unhandledrejection`) y sont notées.
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 39, 41 ; socle n° 33

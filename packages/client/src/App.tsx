@@ -4,7 +4,6 @@ import {
   crisisRate,
   maxLevelOf,
   nucleusCap,
-  nucleusPercent,
   isHigherLevel,
   plannedLevel,
   queueHasRoom,
@@ -40,6 +39,7 @@ import { GainFlights } from "./ui/GainFlights";
 import { cellScene } from "./cell/scene";
 import { SLOT_POSITION } from "./cell/slots";
 import { TitlePage } from "./ui/TitlePage";
+import { LossNote } from "./ui/LossNote";
 import type { Account } from "./game/api";
 import type { Community } from "./game/community";
 import type { Installer } from "./game/visit";
@@ -71,6 +71,8 @@ import { TabBar } from "./ui/TabBar";
 import { TabPages } from "./ui/TabPages";
 import type { ResearchPart } from "./game/research";
 import { isVisible } from "./game/unlock";
+import { NucleusPart } from "./ui/NucleusPart";
+import { nearestPigment, takePigment } from "./game/pigment";
 import { AccountSheet } from "./ui/AccountSheet";
 import { bannerLabel } from "./game/banner";
 import { BattleSheet } from "./ui/BattleSheet";
@@ -308,7 +310,7 @@ export function App({
 
   const creature = useMemo(
     () => describeCreature(state),
-    [state.seed, state.mutations, state.organelles],
+    [state.seed, state.mutations, state.organelles, state.pigment],
   );
   const scene = useMemo(
     () =>
@@ -835,7 +837,12 @@ export function App({
       {titlePage && state.counters.harvests === 0 && (
         <TitlePage
           lang={lang}
-          onStart={() => {
+          suggested={nearestPigment(creature.hue)}
+          onStart={(pigment) => {
+            takePigment(store.send, pigment, {
+              birth: true,
+              suggested: nearestPigment(creature.hue),
+            });
             setTitlePage(false);
             setNewborn(true);
           }}
@@ -1297,23 +1304,13 @@ export function App({
       )}
 
       {loss !== null && (
-        <div className="loss" role="status" data-testid="loss">
-          <strong>
-            {t("loss.title")} · <ResourceIcon id={loss.resource} />
-            {formatAmount(loss.amount, lang)}
-          </strong>
-          <span>{t("loss.text")}</span>
-          <button
-            type="button"
-            className="close"
-            aria-label={t("action.close")}
-            onClick={() => {
-              setLoss(null);
-            }}
-          >
-            ×
-          </button>
-        </div>
+        <LossNote
+          loss={loss}
+          lang={lang}
+          onClose={() => {
+            setLoss(null);
+          }}
+        />
       )}
 
       {selected !== null && (
@@ -1501,23 +1498,7 @@ function OrganelleSheet({
             }}
           />
         )}
-        {id === "nucleus" && canUpgrade && level > 1 && (
-          <p className="sheet-level" data-testid="nucleus-bonus">
-            {t("nucleus.bonus").replace("{n}", String(nucleusPercent(state, "sugarProduction")))}
-          </p>
-        )}
-        {id === "nucleus" && isVisible("evolutions", state.tier) && (
-          <button
-            type="button"
-            className="button button-quiet"
-            data-testid="nucleus-research"
-            onClick={() => {
-              onResearch("cell");
-            }}
-          >
-            {t("research.seeEvolutions")} →
-          </button>
-        )}
+        {id === "nucleus" && <NucleusPart {...{ state, lang, canUpgrade, onResearch, onOrder }} />}
 
         {building && (
           <p className="sheet-building">

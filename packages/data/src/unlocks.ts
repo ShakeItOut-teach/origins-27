@@ -4,9 +4,24 @@
  * Une mécanique dont le palier n'est pas atteint n'existe pas pour le joueur.
  */
 import { z } from "zod";
-import { UnlockSchema } from "./schema";
-import type { Unlock } from "./schema";
+import { COUNTER_IDS, ORDER_TYPES, UI_ELEMENT_IDS } from "./ids";
 import type { OrderType } from "./ids";
+
+const positiveInt = z.number().int().positive();
+
+/** Un palier de la table : ce qu'il demande, et ce qu'il ouvre. */
+export const UnlockSchema = z.strictObject({
+  tier: z.number().int().nonnegative(),
+  /** Ce que le joueur doit avoir accompli. `null` : rien à accomplir. */
+  condition: z.strictObject({ counter: z.enum(COUNTER_IDS), atLeast: positiveInt }).nullable(),
+  /** Jour de saison minimal (1 = premier jour). `null` : pas de date. */
+  minDay: positiveInt.nullable(),
+  /** Éléments d'interface qui apparaissent à ce palier. */
+  ui: z.array(z.enum(UI_ELEMENT_IDS)),
+  /** Ordres qui deviennent autorisés à ce palier. */
+  orders: z.array(z.enum(ORDER_TYPES)),
+});
+export type Unlock = z.infer<typeof UnlockSchema>;
 
 export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
   {
@@ -14,7 +29,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     condition: null,
     minDay: null,
     ui: ["cell", "sugarCounter"],
-    orders: ["harvest", "claimTutorial"],
+    orders: ["harvest", "claimTutorial", "choosePigment"],
   },
   {
     tier: 1,

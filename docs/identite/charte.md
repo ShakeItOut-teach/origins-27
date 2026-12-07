@@ -69,6 +69,12 @@ Règles :
   `--plate-prussian` `#8FB4CF`, `--plate-madder` `#D98BA6`, `--plate-gamboge` `#E6B94A`,
   `--plate-verdigris` `#8DBFAF`, plus `--plate-moss` `#B9C48A` pour le plancton. Elles ne servent
   nulle part ailleurs. PixiJS les lit dans `packages/client/src/cell/plate.ts`.
+- **Le nuancier de la cellule** (ADR 0075) : six pigments d'aquarelle (garance, ocre, vert de
+  vessie, vert-de-gris, cobalt, violet de Mars), la teinte que le joueur donne à sa cellule. Pour
+  chacun, trois jetons : `--pigment-<id>` (la pastille mate sur le papier), `--pigment-<id>-edge`
+  (son bord, plus foncé) et `--pigment-<id>-wash` (son lavis sur la planche noire), de la teinte
+  de `PIGMENT_HUES` (`packages/data/src/pigments.ts`). Ils ne servent qu'au nuancier et à la
+  page de naissance. La pastille prise porte le double filet.
 - Deux états qu'on doit distinguer diffèrent aussi par la forme ou par un mot, pas seulement
   par la teinte.
 - Les anciens noms (`--eosin`, `--algae`, `--iodine`, `--slide`, `--lens-*`, `--on-dark`,
@@ -277,9 +283,13 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
   production, elle, monte sans bruit (`packages/client/src/ui/GainFlights.tsx`).
 - Un niveau qui change fait sursauter son étiquette, une fois.
 - **Le premier écran** d'une partie neuve est la page de titre de l'atlas : la planche noire,
-  le titre, la promesse en une phrase, et **un seul geste**, « Naître ». La page se lève et la
-  cellule naît d'un point, en une seconde et demie. Rien d'autre à lire ni à toucher ; un
-  joueur qui a déjà joué ne la revoit pas (`packages/client/src/ui/TitlePage.tsx`).
+  le titre, la promesse en une phrase, la cellule à naître, puis le nuancier « Votre teinte » :
+  six pastilles sur une ligne et le nom du pigment pris (ADR 0075). Un pigment est déjà
+  proposé d'office : **un seul geste suffit pour entrer**, « Naître ». Toucher une pastille
+  teinte la cellule de la page tout de suite, et on peut en changer plus tard, gratuitement,
+  depuis la fiche du Noyau. La page se lève et la cellule naît d'un point, en une seconde et
+  demie. Rien d'autre à lire ni à toucher ; un joueur qui a déjà joué ne la revoit pas
+  (`packages/client/src/ui/TitlePage.tsx`).
 - Un retour dure moins d'une seconde (la victoire seule va jusqu'à 1,2 s) et ne bloque
   jamais le geste suivant.
 - « Réduire les animations » coupe tout mouvement de l'interface ; la cellule reste dessinée, immobile.

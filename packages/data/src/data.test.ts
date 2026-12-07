@@ -36,6 +36,9 @@ import {
   LEAGUE_NAME_KEYS,
   leagueNameKey,
   REWARD_CHEST_KINDS,
+  PIGMENT_HUES,
+  PIGMENT_IDS,
+  PigmentHuesSchema,
 } from "./index";
 
 describe("table de déblocage", () => {
@@ -200,6 +203,9 @@ describe("ordres", () => {
     expect(valid({ type: "drill", power: "magie" })).toBe(false);
     expect(valid({ type: "setAutoHarvest", on: true })).toBe(true);
     expect(valid({ type: "setAutoHarvest", on: "oui" })).toBe(false);
+    expect(valid({ type: "choosePigment", pigment: "cobalt" })).toBe(true);
+    expect(valid({ type: "choosePigment", pigment: "or" })).toBe(false);
+    expect(valid({ type: "choosePigment", pigment: 220 })).toBe(false);
     expect(valid({ type: "openReward", index: -1 })).toBe(false);
     expect(valid({ type: "openReward" })).toBe(false);
     expect(valid({ type: "choosePath", path: "fermentation" })).toBe(true);
@@ -327,5 +333,18 @@ describe("textes", () => {
     }
     expect(chapterNameKey(-1)).toBe("chapter.0.name");
     expect(chapterNameKey(99)).toBe(`chapter.${String(last)}.name`);
+  });
+});
+
+describe("les pigments de la cellule (ADR 0075)", () => {
+  it("chaque pigment a sa teinte, un entier de 0 à 359, et deux ne se confondent pas", () => {
+    expect(Object.keys(PIGMENT_HUES).sort()).toEqual([...PIGMENT_IDS].sort());
+    const good = { ...PIGMENT_HUES };
+    expect(PigmentHuesSchema.safeParse(good).success).toBe(true);
+    expect(PigmentHuesSchema.safeParse({ ...good, ochre: 360 }).success).toBe(false);
+    expect(PigmentHuesSchema.safeParse({ ...good, ochre: 35.5 }).success).toBe(false);
+    expect(PigmentHuesSchema.safeParse({ ...good, ochre: good.madder }).success).toBe(false);
+    const missing = Object.fromEntries(Object.entries(good).filter(([id]) => id !== "violet"));
+    expect(PigmentHuesSchema.safeParse(missing).success).toBe(false);
   });
 });

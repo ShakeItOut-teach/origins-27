@@ -41,6 +41,23 @@ function harvest(n: number, taps = 1) {
 }
 
 describe("ordre", () => {
+  it("le pigment se choisit par le serveur dès la naissance, puis se change (ADR 0075)", async () => {
+    const { deps } = setup();
+    const choose = (n: number, pigment: unknown) =>
+      handleOrder(deps, ALICE, { orderId: id(n), order: { type: "choosePigment", pigment } });
+    // Le tout premier geste du joueur, avant même de récolter : la partie naît avec ce pigment.
+    const born = await choose(80, "verdigris");
+    expect(born).toMatchObject({ status: "done", outcome: { ok: true } });
+    if (born.status !== "done") return;
+    expect(born.state.pigment).toBe("verdigris");
+    const changed = await choose(81, "madder");
+    expect(changed).toMatchObject({ status: "done", outcome: { ok: true } });
+    const seen = await handleState(deps, ALICE);
+    expect(seen).toMatchObject({ status: "done", state: { pigment: "madder" } });
+    expect((await choose(82, "or")).status).toBe("invalid");
+    expect((await choose(83, 220)).status).toBe("invalid");
+  });
+
   it("la récompense d'un tuto passe par le serveur, une seule fois (ADR 0070)", async () => {
     const { deps } = setup();
     const claim = (n: number, tutorial: string) =>
@@ -216,7 +233,7 @@ describe("place dans la goutte", () => {
 
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
-    expect(back.state.version).toBe(15);
+    expect(back.state.version).toBe(16);
     expect(back.state.counters.harvests).toBe(3);
     expect(back.state.worldSeed).toBe(27);
     expect(back.state.slot).toBeGreaterThan(first.state.slot);

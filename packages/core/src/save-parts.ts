@@ -1,11 +1,12 @@
 /**
  * Des morceaux de la sauvegarde, écrits et relus à part de `player.ts` : la case propre et le
  * déplacement en cours (R-141, version 12 de l'état), les coffres et les tutos récompensés, le
- * bouclier de nuit, la sortie des eaux, les cellules filles venues après les premières.
+ * bouclier de nuit, le pigment de la cellule, la sortie des eaux, les cellules filles venues après
+ * les premières.
  * Comme pour tout le reste, une forme inattendue est refusée (règle B-20).
  */
-import { BALANCE, REWARD_CHEST_KINDS, TROOP_IDS, TUTORIAL_IDS } from "@o27/data";
-import type { TroopId, TutorialId } from "@o27/data";
+import { BALANCE, PIGMENT_IDS, REWARD_CHEST_KINDS, TROOP_IDS, TUTORIAL_IDS } from "@o27/data";
+import type { PigmentId, TroopId, TutorialId } from "@o27/data";
 import { PATH_TROOPS } from "./paths";
 import type { CellMove, OceanCell, PlayerState, RewardChest } from "./types";
 
@@ -57,16 +58,22 @@ function readChests(value: unknown): RewardChest[] {
   });
 }
 
-type Rewards = Pick<PlayerState, "chests" | "tutorialRewards">;
+/** Les champs facultatifs venus après coup : les coffres, les tutos récompensés, le pigment. */
+type Extras = Pick<PlayerState, "chests" | "tutorialRewards" | "pigment">;
 
 /**
- * La liste des tutos récompensés n'est écrite que si elle n'est pas vide : une partie qui n'en a
- * reçu aucun s'écrit comme avant (les sauvegardes figées se relisent à l'identique).
+ * La liste des tutos récompensés n'est écrite que si elle n'est pas vide, et le pigment qu'une fois
+ * choisi : une partie qui n'a ni l'un ni l'autre s'écrit comme avant (les sauvegardes figées se
+ * relisent à l'identique).
  */
-export function writeRewards(state: PlayerState): Partial<Rewards> {
+export function writeExtras(state: PlayerState): Partial<Extras> {
   const chests = writeChests(state.chests);
   const tutorials = state.tutorialRewards;
-  return tutorials.length === 0 ? { chests } : { chests, tutorialRewards: [...tutorials] };
+  return {
+    chests,
+    ...(tutorials.length === 0 ? {} : { tutorialRewards: [...tutorials] }),
+    ...(state.pigment === null ? {} : { pigment: state.pigment }),
+  };
 }
 
 function readTutorials(value: unknown): TutorialId[] {
@@ -82,12 +89,13 @@ function readTutorials(value: unknown): TutorialId[] {
  * Une sauvegarde d'avant les coffres ou les récompenses de tutos n'en a simplement aucun : la
  * liste des tutos n'existe qu'à partir de la version 14 de l'état (ADR 0070).
  */
-export function readRewards(raw: Readonly<Record<string, unknown>>): Rewards {
+export function readExtras(raw: Readonly<Record<string, unknown>>): Extras {
   const tutorials = typeof raw.version === "number" && raw.version >= 14;
   return {
     chests: raw.chests === undefined ? [] : readChests(raw.chests),
     tutorialRewards:
       tutorials && raw.tutorialRewards !== undefined ? readTutorials(raw.tutorialRewards) : [],
+    pigment: readPigment(raw),
   };
 }
 
@@ -141,6 +149,16 @@ function readMove(value: unknown): CellMove | null {
 export function readWhere(raw: Readonly<Record<string, unknown>>, version: number): Where {
   if (version < 12) return { place: null, move: null };
   return { place: readCell(raw.place), move: readMove(raw.move) };
+}
+
+/** Avant la version 15 de l'état, aucun pigment choisi : la teinte vient de la graine (ADR 0075). */
+function readPigment(raw: Readonly<Record<string, unknown>>): PigmentId | null {
+  const chosen = typeof raw.version === "number" && raw.version >= 15;
+  // Une partie écrite telle quelle (sans `serializeState`) peut dire `null` : aucun pigment.
+  if (!chosen || raw.pigment === undefined || raw.pigment === null) return null;
+  const pigment: PigmentId | undefined = PIGMENT_IDS.find((known) => known === raw.pigment);
+  if (pigment === undefined) throw new TypeError("sauvegarde invalide : pigment");
+  return pigment;
 }
 
 /**

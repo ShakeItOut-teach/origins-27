@@ -12,6 +12,7 @@ import type {
   PathId,
   PlaceKind,
   QuestId,
+  PigmentId,
   ResourceId,
   RewardChestKind,
   TroopId,
@@ -164,7 +165,7 @@ export interface CellMove {
 }
 
 export interface PlayerState {
-  readonly version: 15;
+  readonly version: 16;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -198,7 +199,9 @@ export interface PlayerState {
   readonly chests: readonly RewardChest[];
   /** Les tutos dont la récompense a été reçue cette saison, dans l’ordre (ADR 0070). */
   readonly tutorialRewards: readonly TutorialId[];
-  /** Les branches des 27 chemins, sans retour pour la saison (version 15 de l'état). */
+  /** Le pigment choisi pour la cellule ; `null` : la teinte tirée de la graine (ADR 0075). */
+  readonly pigment: PigmentId | null;
+  /** Les branches des 27 chemins, sans retour pour la saison (version 16 de l'état). */
   readonly paths: PathChoices;
   /** Graine du joueur : fixe son apparence et tous ses tirages. */
   readonly seed: number;

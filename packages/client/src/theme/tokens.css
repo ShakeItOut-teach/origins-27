@@ -29,6 +29,28 @@
   --plate-verdigris: #8dbfaf;
   --plate-moss: #b9c48a;
 
+  /* Le nuancier de la cellule (ADR 0075) : la teinte que le joueur donne à sa cellule. Pour chaque
+     pigment, la pastille mate sur le papier, son bord plus foncé, et son lavis sur la planche
+     noire. Leur teinte est celle de PIGMENT_HUES (packages/data/src/pigments.ts). */
+  --pigment-madder: hsl(340 34% 52%);
+  --pigment-madder-edge: hsl(340 38% 38%);
+  --pigment-madder-wash: hsl(340 45% 42%);
+  --pigment-ochre: hsl(35 34% 52%);
+  --pigment-ochre-edge: hsl(35 38% 38%);
+  --pigment-ochre-wash: hsl(35 45% 42%);
+  --pigment-sap-green: hsl(85 34% 52%);
+  --pigment-sap-green-edge: hsl(85 38% 38%);
+  --pigment-sap-green-wash: hsl(85 45% 42%);
+  --pigment-verdigris: hsl(165 34% 52%);
+  --pigment-verdigris-edge: hsl(165 38% 38%);
+  --pigment-verdigris-wash: hsl(165 45% 42%);
+  --pigment-cobalt: hsl(220 34% 52%);
+  --pigment-cobalt-edge: hsl(220 38% 38%);
+  --pigment-cobalt-wash: hsl(220 45% 42%);
+  --pigment-violet: hsl(280 34% 52%);
+  --pigment-violet-edge: hsl(280 38% 38%);
+  --pigment-violet-wash: hsl(280 45% 42%);
+
   /* Alliés, neutres, ennemis (demande du propriétaire du 28/11/2026) : bleu, blanc, rouge.
      Sur le papier, le blanc est l'os cerné d'encre ; sur la planche noire, l'os seul. */
   --ally: var(--prussian);

@@ -265,13 +265,14 @@ export {
 } from "./stats";
 export {
   createPlayer,
-  describeCreature,
   deserializeState,
   needsWorldPlace,
   serializeState,
   summarizeAbsence,
 } from "./player";
-export type { AbsenceSummary, Creature, WorldPlace } from "./player";
+export type { AbsenceSummary, WorldPlace } from "./player";
+export { describeCreature } from "./creature";
+export type { Creature } from "./creature";
 export { SAVE_VERSION, isNewerSave } from "./save-version";
 export {
   cancelReturnMs,

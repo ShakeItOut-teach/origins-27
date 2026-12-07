@@ -9,6 +9,10 @@ export const frSound = {
   "sound.volume": "{n} %",
   "sound.note":
     "Le jeu reste muet jusqu’à votre premier geste. Le choix reste sur cet appareil. Chaque alerte se voit aussi à l’écran.",
+  "sound.credit":
+    "Musique : « Underwater Exploration », de tcarisland, sous licence CC BY 4.0. Retravaillée pour le jeu : graves coupés, trois passages en boucle, plus sombre aux abysses et plus clair à l’APEX, notes du danger, sonar et gouttes d’eau ajoutés.",
+  "sound.creditSource": "Le morceau d’origine",
+  "sound.creditLicence": "La licence CC BY 4.0",
   "gesture.sndOnPhone": "Son activé à l’ouverture, au téléphone",
   "gesture.sndOffPhone": "Son coupé à l’ouverture, au téléphone",
   "gesture.sndOnTablet": "Son activé à l’ouverture, sur tablette",

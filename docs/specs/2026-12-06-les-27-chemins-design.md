@@ -490,9 +490,9 @@ d'identifiant de joueur dans le relevé) :
 
 - **Sauvegardes.** L'état gagne `paths` (une branche par fourche, `null` tant que non choisie)
   et une troupe par branche dans `troops` : la version de sauvegarde monte d'un cran à chaque
-  lot. RJ-04 l'a montée à 15 pour la fourche du souffle (`SAVE_VERSION`,
+  lot. RJ-04 l'a montée à 16 pour la fourche du souffle (la 15 est celle de la teinte choisie, ADR 0075) (`SAVE_VERSION`,
   `packages/core/src/save-version.ts` ; `save-paths.ts`). Une sauvegarde d'avant se relit avec
-  `null` et zéro troupe de branche ; l'exemple figé `SAVE_V15` est dans les tests (B-20). Pour
+  `null` et zéro troupe de branche ; l'exemple figé `SAVE_V16` est dans les tests (B-20). Pour
   qu'une partie sans branche se réécrive à l'identique, `paths` n'est écrit qu'une fois une
   branche prise, et une troupe de branche à zéro n'est pas écrite.
 - **Mondes déjà ouverts.** Mis en ligne en pleine saison, rien n'est retiré : chaque joueur voit
@@ -503,7 +503,7 @@ d'identifiant de joueur dans le relevé) :
   recharger, sans boucler (règle C-16, mécanisme existant de `isNewerSave`,
   `save-version.ts:12-16`). Elle n'envoie jamais `choosePath`.
 - **Nouveau site, ancien serveur.** Le site ne montre la fourche que si la partie reçue est de
-  la version 15 ou plus (`paths` n'y est écrit qu'après un choix : sa présence ne suffit pas) ;
+  la version 16 ou plus (`paths` n'y est écrit qu'après un choix : sa présence ne suffit pas) ;
   un refus de `choosePath` par un serveur qui ne le connaît pas propose de recharger
   plus tard, sans réessayer en boucle.
 - **La foule.** La vitrine d'un humain (`HumanCard`, `packages/core/src/types/crowd.ts:8-37`)

@@ -1,5 +1,5 @@
 /**
- * Les 27 chemins dans la sauvegarde (version 15 de l'état) : les branches prises, et les troupes
+ * Les 27 chemins dans la sauvegarde (version 16 de l'état) : les branches prises, et les troupes
  * de branche. Une sauvegarde sans branche s'écrit comme avant : rien n'y ajoute ni `paths` ni
  * troupe de branche à zéro, pour que les anciennes sauvegardes se relisent et se réécrivent à
  * l'identique. Comme pour tout le reste, une forme inattendue est refusée (règle B-20).
@@ -81,10 +81,11 @@ function readChoice(fork: PathFork, value: unknown): PathChoice | null {
   return { path, at: value.at };
 }
 
-/** Les branches prises ; une sauvegarde d'avant les 27 chemins n'en a aucune. */
+/** Les branches prises ; une sauvegarde d'avant les 27 chemins (version 16) n'en a aucune. */
 export function readPaths(raw: Readonly<Record<string, unknown>>): { paths: PathChoices } {
   const value = raw.paths;
-  if (value === undefined) return { paths: noChoices() };
+  const chosen = typeof raw.version === "number" && raw.version >= 16;
+  if (!chosen || value === undefined) return { paths: noChoices() };
   if (!isRecord(value)) throw new TypeError("sauvegarde invalide : branches");
   // Une fourche que ce moteur ne connaît pas : la partie vient d'ailleurs, on ne l'ignore pas.
   const forks: readonly string[] = PATH_FORKS;

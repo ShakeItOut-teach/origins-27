@@ -118,7 +118,7 @@ prêt pour la saison de janvier vient après.
 - **Construit le 2026-12-07** (branche `rj-04-fourche`) : la
   fourche du souffle seulement, fermée en ligne (`UNOPENED_ORDERS`, ADR 0077 acceptée). Les
   robots la jouent avec l'aperçu (`paths: true`) ; leur mesure est dans le journal
-  d'équilibrage. La sauvegarde passe en version 15. Restent pour plus tard : les fourches du
+  d'équilibrage. La sauvegarde passe en version 16 (la 15 est celle de la teinte choisie, ADR 0075). Restent pour plus tard : les fourches du
   jour 9 et du jour 17 (RJ-07, RJ-08), la vitrine `paths` des humains (`HumanCard`, partie 14 de
   la spécification), le `weak` du détail des combats et l'écran (RJ-05), la requête qui lit les
   mesures en ligne (RJ-09).

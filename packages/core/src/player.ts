@@ -16,20 +16,19 @@ import {
   RESOURCE_IDS,
   TROOP_IDS,
 } from "@o27/data";
-import type { CounterId, MutationId, OrganelleId, ResourceId, TraitId } from "@o27/data";
-import { createRng } from "./rng";
+import type { CounterId, MutationId, OrganelleId, ResourceId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { noChoices } from "./paths";
 import {
   LATER_TROOPS,
   readApex,
+  readExtras,
   readNight,
-  readRewards,
   readWhere,
   readZone,
   sortedByKey,
-  writeRewards,
+  writeExtras,
   writeWhere,
 } from "./save-parts";
 import type {
@@ -71,7 +70,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 15,
+    version: 16,
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
@@ -82,7 +81,7 @@ export function createPlayer(
     apex: null,
     reports: [],
     // Aucun coffre, aucun tuto récompensé : ce que relit une sauvegarde qui n'en a pas.
-    ...readRewards({}),
+    ...readExtras({}),
     contest: null,
     companion: null,
     taming: null,
@@ -129,28 +128,6 @@ export function createPlayer(
     counters: fill(COUNTER_IDS, 0),
     tier: 0,
     tapBudgetAt: now - BALANCE.tap.burst * BALANCE.tap.minIntervalMs,
-  };
-}
-
-export interface Creature {
-  /** Teinte propre à ce joueur, de 0 à 359. */
-  readonly hue: number;
-  /** Nombre de taches de pigment, propre à ce joueur. */
-  readonly pigmentSpots: number;
-  /** Traits visibles, dans l'ordre où les mutations ont été choisies. */
-  readonly traits: readonly TraitId[];
-  /** Taille : somme des niveaux d'organites. */
-  readonly size: number;
-}
-
-/** Ce que l'interface doit dessiner. Deux joueurs n'ont jamais tout à fait la même créature. */
-export function describeCreature(state: PlayerState): Creature {
-  const rng = createRng(state.seed);
-  return {
-    hue: rng.int(360),
-    pigmentSpots: 2 + rng.int(5),
-    traits: state.mutations.map((id) => BALANCE.mutations[id].trait),
-    size: ORGANELLE_IDS.reduce((sum, id) => sum + state.organelles[id], 0),
   };
 }
 
@@ -234,7 +211,7 @@ export function serializeState(state: PlayerState): string {
     })),
     apex: state.apex === null ? null : { endsAt: state.apex.endsAt, place: state.apex.place },
     contest: state.contest === null ? null : { week: state.contest.week, base: state.contest.base },
-    ...writeRewards(state),
+    ...writeExtras(state),
     reports: state.reports.map((report) => ({
       at: report.at,
       kind: report.kind,
@@ -866,7 +843,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
   if (
     !isRecord(raw) ||
     typeof version !== "number" ||
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].includes(version)
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].includes(version)
   ) {
     throw new TypeError("sauvegarde invalide : version");
   }
@@ -890,7 +867,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     throw new TypeError("sauvegarde invalide : carte");
   }
   return {
-    version: 15,
+    version: 16,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance),
@@ -904,7 +881,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     buildQueue: raw.buildQueue === undefined ? [] : readQueue(raw.buildQueue),
     apex: readApex(raw.apex),
     reports: raw.reports === undefined ? [] : readReports(raw.reports),
-    ...readRewards(raw),
+    ...readExtras(raw),
     // Avant les concours : le joueur y entrera au prochain passage du temps.
     contest:
       isRecord(raw.contest) && isCount(raw.contest.week) && isCount(raw.contest.base)

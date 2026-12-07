@@ -338,7 +338,7 @@ describe("la sauvegarde", () => {
       ),
     );
     const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(15);
+    expect(back.version).toBe(16);
     expect(back.counters.lootTaken).toBe(0);
     expect(back.counters.attacksRepelled).toBe(0);
   });

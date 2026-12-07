@@ -1,7 +1,8 @@
 # ADR 0071 — Les décisions du propriétaire : les sons
 
 Date : 2026-12-07 · État : acceptée (choix du propriétaire du 07/12/2026, après écoute d'une
-démo). La musique de départ est passée de 35 % à 15 % par l'ADR 0072.
+démo). La musique de départ est passée de 35 % à 15 % par l'ADR 0072. La musique fabriquée
+(point 2) est remplacée par un morceau libre retravaillé : ADR 0076.
 
 ## Contexte
 

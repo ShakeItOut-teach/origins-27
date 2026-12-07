@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { TextKey } from "@o27/data";
+import { MUSIC_LICENCE_URL, MUSIC_SOURCE_URL } from "../game/config";
 import { fillText } from "../game/researchTree";
 import { soundSettings } from "../game/soundSettings";
 import type { SoundSettings } from "../game/soundSettings";
@@ -42,6 +43,36 @@ function VolumeRow({
         {fillText(translate(lang, "sound.volume"), { n: percent })}
       </span>
     </div>
+  );
+}
+
+/** Le crédit de la musique : l'auteur, la licence, ce qui a changé. C'est la condition de la
+ * licence CC BY (ADR 0076). */
+export function SoundCredit({ lang }: { readonly lang: Lang }) {
+  return (
+    <>
+      <p className="sound-panel-note" data-testid="sound-credit">
+        {translate(lang, "sound.credit")}
+      </p>
+      <div className="sound-panel-links">
+        <a
+          className="link-button"
+          href={MUSIC_SOURCE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {translate(lang, "sound.creditSource")} <span aria-hidden="true">→</span>
+        </a>
+        <a
+          className="link-button"
+          href={MUSIC_LICENCE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {translate(lang, "sound.creditLicence")} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </>
   );
 }
 
@@ -90,6 +121,7 @@ export function SoundPanel({ lang }: { readonly lang: Lang }) {
         }}
       />
       <p className="sound-panel-note">{translate(lang, "sound.note")}</p>
+      <SoundCredit lang={lang} />
     </div>
   );
 }

@@ -46,3 +46,9 @@
   font-size: var(--font-size-3);
   font-style: italic;
 }
+
+.sound-panel-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
