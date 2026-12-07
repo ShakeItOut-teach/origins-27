@@ -12,6 +12,8 @@ import { createRng } from "@o27/core";
 import type { Creature } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import type { Graphics } from "pixi.js";
+import { CORE, drawNucleus, grainShown, vacuoleScale } from "./core";
+import type { CoreView } from "./core";
 import { BONE, LIGHT, SHADOW, WASH, castShadow, roundVolume } from "./engrave";
 import { PLATE } from "./plate";
 
@@ -119,6 +121,9 @@ export const ORGANELLE_ANGLE: Readonly<Record<OrganelleId, number>> = {
 };
 
 const MEMBRANE_POINTS = 96;
+
+/** La vue du noyau, gardée d'une image à l'autre pour ne rien créer (règle F-16). */
+const nucleusView: CoreView = { cx: 0, cy: 0, base: 0, t: 0, researching: false };
 
 function membraneRadius(base: number, angle: number, t: number, pulse: number): number {
   return (
@@ -459,6 +464,7 @@ export function drawScene(
 
   // Le cytoplasme : des grains entraînés par un lent courant.
   for (const grain of decor.grains) {
+    if (!grainShown(grain.distance)) continue;
     const angle = grain.angle + t * 0.025 * (1.4 - grain.distance);
     g.circle(
       cx + Math.cos(angle) * base * grain.distance,
@@ -496,8 +502,8 @@ export function drawScene(
 
   // Organites.
   const place = (id: OrganelleId): { x: number; y: number } => ({
-    x: cx + Math.cos(ORGANELLE_ANGLE[id]) * base * 0.56 + base * 0.02 * Math.sin(t * 0.9),
-    y: cy + Math.sin(ORGANELLE_ANGLE[id]) * base * 0.5 + base * 0.02 * Math.cos(t * 1.1),
+    x: cx + Math.cos(ORGANELLE_ANGLE[id]) * base * CORE.spread.x + base * 0.02 * Math.sin(t * 0.9),
+    y: cy + Math.sin(ORGANELLE_ANGLE[id]) * base * CORE.spread.y + base * 0.02 * Math.cos(t * 1.1),
   });
   const growing = (id: OrganelleId): number =>
     scene.building === id ? 0.75 + 0.25 * Math.sin(t * 5) : 1;
@@ -520,7 +526,7 @@ export function drawScene(
   if (shown("vacuole")) {
     const { x, y } = place("vacuole");
     const k = growing("vacuole");
-    const r = base * (0.15 + 0.008 * scene.organelles.vacuole) * k;
+    const r = base * vacuoleScale(scene.organelles.vacuole) * k;
     const cool = BONE;
     castShadow(g, x, y, r);
     g.circle(x, y, r)
@@ -684,49 +690,12 @@ export function drawScene(
     }
   }
 
-  // Le noyau : une double enveloppe percée de pores, la chromatine, le nucléole.
-  const nx = cx + base * 0.04 * Math.sin(t * 0.5);
-  const ny = cy + base * 0.04 * Math.cos(t * 0.4);
-  const nr = base * 0.25;
-  const nucleus = BONE;
-  castShadow(g, nx, ny, nr, 0.6);
-  g.circle(nx, ny, nr)
-    .fill({ color: PLATE.ground, alpha: 0.7 })
-    .stroke({ width: 1.6, color: nucleus, alpha: 0.95 });
-  g.circle(nx, ny, nr).fill({ color: WASH.madder, alpha: 0.3 });
-  roundVolume(g, nx, ny, nr);
-  g.circle(nx, ny, nr * 0.9).stroke({ width: 1, color: nucleus, alpha: 0.4 });
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2 + t * 0.05;
-    g.circle(
-      nx + Math.cos(a) * nr * 0.95,
-      ny + Math.sin(a) * nr * 0.95,
-      Math.max(0.9, nr * 0.05),
-    ).fill({ color: nucleus, alpha: 0.85 });
-  }
-  // La chromatine : des filaments emmêlés qui bougent à peine.
-  for (let i = 0; i < 4; i++) {
-    const a = i * 1.7 + 0.2 * Math.sin(t * 0.3 + i);
-    const x1 = nx + Math.cos(a) * nr * 0.65;
-    const y1 = ny + Math.sin(a) * nr * 0.65;
-    const x2 = nx + Math.cos(a + 2.2) * nr * 0.6;
-    const y2 = ny + Math.sin(a + 2.2) * nr * 0.6;
-    g.moveTo(x1, y1).bezierCurveTo(
-      nx + Math.cos(a + 0.9) * nr * 0.2,
-      ny + Math.sin(a + 0.9) * nr * 0.75,
-      nx + Math.cos(a + 1.4) * nr * 0.7,
-      ny + Math.sin(a + 1.4) * nr * 0.1,
-      x2,
-      y2,
-    );
-  }
-  g.stroke({ width: 1, color: nucleus, alpha: 0.4 });
-  // Le nucléole bat quand le Noyau exprime une évolution.
-  const expressing = scene.researching ? 0.2 * Math.sin(t * 4) : 0;
-  g.circle(nx + nr * 0.25, ny - nr * 0.2, nr * (0.27 + expressing * 0.3)).fill({
-    color: nucleus,
-    alpha: 0.55 + expressing,
-  });
+  nucleusView.cx = cx;
+  nucleusView.cy = cy;
+  nucleusView.base = base;
+  nucleusView.t = t;
+  nucleusView.researching = scene.researching;
+  drawNucleus(g, nucleusView);
 
   // Le premier plan : de grandes taches floues qui passent devant la cellule, tout près de
   // l'objectif. Elles donnent la profondeur.
