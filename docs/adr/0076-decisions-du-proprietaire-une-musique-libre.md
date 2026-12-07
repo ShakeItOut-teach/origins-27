@@ -23,12 +23,15 @@ adaptée vous convient-elle pour le jeu ? », il a répondu : « Oui, on intègr
    BY 4.0. Le jeu peut l'utiliser et le modifier, **à condition de citer l'auteur, la licence et
    ce qui a été modifié**. La fiche « Son » le dit, avec un lien vers le morceau d'origine et un
    vers la licence (`sound.credit`, `MUSIC_SOURCE_URL`, `MUSIC_LICENCE_URL`).
-2. **Le fichier** : `packages/client/src/sound/underwater-exploration.mp3`, réencodé en mono à
+2. **Le fichier** : `packages/client/public/musique/underwater-exploration.mp3` (rangé avec les
+   autres médias : le code de `src` ne contient que du code, règle C-01), réencodé en mono à
    64 kbit/s et coupé après 3 min 17 (la fin n'est pas jouée) : 1,6 Mo au lieu de 5,3 Mo. Il
    n'est **jamais demandé à l'ouverture** : seulement quand la musique part (son activé, musique
-   au-dessus de 0), dans le morceau du moteur de son chargé à la demande. Son nom porte une
-   empreinte une fois construit (`/assets/`) : la réserve hors ligne le garde après la première
-   écoute. Il est lu en 22 050 Hz pour tenir deux fois moins de mémoire.
+   au-dessus de 0), par le moteur de son chargé à la demande (`packages/client/src/sound/track.ts`).
+   La demande a une durée maximale d'une minute ; au-delà, c'est une panne. Le navigateur garde
+   le fichier dans son cache ordinaire ; la réserve hors ligne (`sw.js`) ne le garde pas : sans
+   réseau, le jeu joue sans musique. Il est lu en 22 050 Hz pour tenir deux fois moins de
+   mémoire, ou à la fréquence du jeu si le navigateur refuse celle-ci.
 3. **Ce qui est modifié**, comme dans la démo écoutée (`packages/client/src/sound/music.ts`) :
    - trois passages tournent en boucle, deux tours se fondant l'un dans l'autre en 3 secondes :
      la montée (0:00–1:26) pour le calme et la carte, le passage paisible (1:29–2:02) pour la
@@ -42,7 +45,7 @@ adaptée vous convient-elle pour le jeu ? », il a répondu : « Oui, on intègr
    - par-dessus, de rares gouttes d'eau très faibles (ADR 0071 : pas de vent).
 4. **Le volume** : après les filtres, la montée sonne au niveau de l'ancienne musique (mesuré le
    07/12/2026). Le réglage de départ de 15 % (ADR 0072) reste donc juste.
-5. **Une panne ne casse rien** : si le morceau ne se télécharge pas ou ne se lit pas, le jeu
+5. **Une panne ne casse rien** : si le morceau ne se télécharge pas, pas à temps, ou ne se lit pas, le jeu
    garde ses effets et ses gouttes d'eau, note la panne (`musique_absente`, règle C-05) et
    réessaie au prochain départ de la musique.
 

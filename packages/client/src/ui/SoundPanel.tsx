@@ -46,6 +46,36 @@ function VolumeRow({
   );
 }
 
+/** Le crédit de la musique : l'auteur, la licence, ce qui a changé. C'est la condition de la
+ * licence CC BY (ADR 0076). */
+export function SoundCredit({ lang }: { readonly lang: Lang }) {
+  return (
+    <>
+      <p className="sound-panel-note" data-testid="sound-credit">
+        {translate(lang, "sound.credit")}
+      </p>
+      <div className="sound-panel-links">
+        <a
+          className="link-button"
+          href={MUSIC_SOURCE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {translate(lang, "sound.creditSource")} <span aria-hidden="true">→</span>
+        </a>
+        <a
+          className="link-button"
+          href={MUSIC_LICENCE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {translate(lang, "sound.creditLicence")} <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </>
+  );
+}
+
 /** La fiche « Son » (ADR 0071) : couper le son, le volume de la musique, celui des effets. */
 export function SoundPanel({ lang }: { readonly lang: Lang }) {
   const store = soundSettings();
@@ -91,18 +121,7 @@ export function SoundPanel({ lang }: { readonly lang: Lang }) {
         }}
       />
       <p className="sound-panel-note">{translate(lang, "sound.note")}</p>
-      {/* La condition de la licence CC BY : l’auteur, la licence, ce qui a changé (ADR 0076). */}
-      <p className="sound-panel-note" data-testid="sound-credit">
-        {translate(lang, "sound.credit")}
-      </p>
-      <div className="sound-panel-links">
-        <a className="link-button" href={MUSIC_SOURCE_URL} target="_blank" rel="noreferrer">
-          {translate(lang, "sound.creditSource")} →
-        </a>
-        <a className="link-button" href={MUSIC_LICENCE_URL} target="_blank" rel="noreferrer">
-          {translate(lang, "sound.creditLicence")} →
-        </a>
-      </div>
+      <SoundCredit lang={lang} />
     </div>
   );
 }

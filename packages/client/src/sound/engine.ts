@@ -11,7 +11,7 @@ import type { SoundSettings } from "../game/soundSettings";
 import { EFFECTS, duckingOf } from "./effects";
 import { createMusic, planOf } from "./music";
 import type { Scene } from "./music";
-import trackUrl from "./underwater-exploration.mp3?url";
+import { loadTrack } from "./track";
 import { makeNoise, makeReverb } from "./voices";
 import type { Kit } from "./voices";
 
@@ -64,17 +64,17 @@ function makeBus(kit: Kit, echo: number, seconds: number, out: AudioNode): Bus {
   return { input, send, volume };
 }
 
-/** Le morceau ne se lit qu’en 22 050 Hz, mono : deux fois moins de mémoire, et rien de perdu, les aigus
- * étant coupés bien avant (ADR 0076). Il n’est demandé qu’au départ de la musique, jamais à l’ouverture. */
+/** Le morceau se lit en 22 050 Hz, mono : deux fois moins de mémoire, et rien de perdu, les aigus
+ * étant coupés bien avant (ADR 0076). */
 const TRACK_RATE = 22050;
 
-async function loadTrack(ac: AudioContext): Promise<AudioBuffer> {
-  const response = await fetch(trackUrl);
-  if (!response.ok) throw new Error(`musique : ${String(response.status)}`);
-  const bytes = await response.arrayBuffer();
-  const decoder =
-    typeof OfflineAudioContext === "undefined" ? ac : new OfflineAudioContext(1, 1, TRACK_RATE);
-  return decoder.decodeAudioData(bytes);
+/** Un décodeur à 22 050 Hz ; un navigateur qui refuse cette fréquence décode avec le contexte du jeu. */
+function decoderFor(ac: AudioContext): BaseAudioContext {
+  try {
+    return new OfflineAudioContext(1, 1, TRACK_RATE);
+  } catch {
+    return ac;
+  }
 }
 
 /** `null` si ce navigateur ne sait pas jouer de son : le jeu reste muet, rien d'autre ne change. */
@@ -97,7 +97,9 @@ export function createSoundEngine(seed: number): SoundEngine | null {
   const effects = makeBus(kit, 0.22, 1.8, master);
   // La musique est remontée au niveau des effets, comme l’ancienne : 15 % reste juste (ADR 0072).
   music.input.gain.value = 1.8;
-  const score = createMusic(kit, music.input, () => loadTrack(ac));
+  const score = createMusic(kit, music.input, () =>
+    loadTrack((bytes) => decoderFor(ac).decodeAudioData(bytes)),
+  );
   const lastPlayed = new Map<Cue, number>();
   let settings: SoundSettings = { on: false, music: 0, effects: 0 };
 
