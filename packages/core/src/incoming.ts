@@ -97,7 +97,10 @@ function suffer(state: PlayerState, attacker: Rival, at: number, fight: Defence)
 
 /**
  * L'envie qu'a ce voisin de venir attaquer le joueur à cet instant, d'après son caractère : plus
- * forte si le joueur a un groupe dehors, ou s'il vient de le piller.
+ * forte si le joueur a un groupe dehors, ou s'il vient de le piller. La rancune compte à partir
+ * du moment où la place se rouvre (`placeReadyAt`, le retour du groupe plus le repos du rival) :
+ * elle dure donc un peu plus que `grudgeHours` après le combat, et vaut aussi après un pillage
+ * raté, puisque le joueur est venu.
  */
 export function attackEnvy(state: PlayerState, rival: Rival, at: number): number {
   const character = BALANCE.rivals.characters[rival.character];

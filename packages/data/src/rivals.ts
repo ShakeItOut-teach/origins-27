@@ -50,13 +50,16 @@ export const RivalsSchema = z.strictObject({
     peaceful: CharacterSchema,
     opportunist: CharacterSchema,
   }),
-  /** Le temps pendant lequel un organisme pillé s'en souvient, et riposte s'il en a le caractère. */
+  /**
+   * Le temps pendant lequel un organisme que le joueur est venu piller (réussi ou non) s'en
+   * souvient, et riposte s'il en a le caractère. Il compte à partir de la réouverture de la place.
+   */
   grudgeHours: positiveInt,
   raid: z.strictObject({
     energy: positiveInt,
     /** Durée de l'aller-retour par pas de distance (un voisin direct est à un pas). */
     stepSeconds: positiveInt,
-    /** Points de chance ajoutés si le joueur touche pendant le combat. Pas de victoire certaine. */
+    /** Pourcentage de force ajoutée au groupe si le joueur touche pendant le combat. */
     strikeAttackPercent: z.number().int().min(0).max(100),
     /** Charge que chaque survivante rapporte, en unités de sucre (une brique en vaut deux). */
     carryPerCell: positiveInt,
