@@ -431,15 +431,15 @@ p {
 
 .scale-bar {
   position: absolute;
-  /* Sous la Fabrique, à côté de la Pouponnière : elle ne recouvre aucun médaillon. */
-  right: 26%;
-  bottom: 4.5%;
-  width: 46px;
+  /* En bas, au milieu, entre deux médaillons : 40 px, la place qu'il y a au téléphone. */
+  left: calc(50% - 20px);
+  bottom: 3.5%;
+  width: 40px;
   padding-bottom: 2px;
   border-bottom: 1.5px solid color-mix(in srgb, var(--on-dark) 80%, transparent);
   color: color-mix(in srgb, var(--on-dark) 80%, transparent);
   font-family: var(--font-number);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-align: center;
   pointer-events: none;

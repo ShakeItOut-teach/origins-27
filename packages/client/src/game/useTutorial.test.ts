@@ -104,7 +104,16 @@ describe("la couche des tutos", () => {
         t,
         view: view({
           session: { ...idle, know: { id: "Build", shownAt: 0 } },
-          ring: { top: 100, left: 200, width: 40, height: 40, wide: false, plate: true, room: 375 },
+          ring: {
+            top: 100,
+            left: 200,
+            width: 40,
+            height: 40,
+            wide: false,
+            row: false,
+            plate: true,
+            room: 375,
+          },
         }),
       }),
     );

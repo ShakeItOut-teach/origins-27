@@ -1,6 +1,6 @@
 import { visiblePlaces, visiblePrey } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { MIN_GAP, filamentReach, layoutSpots } from "./mapLayout";
+import { MEDALLION_REACH, MIN_GAP, SMALLEST_LENS, filamentReach, layoutSpots } from "./mapLayout";
 
 describe("disposition sur la lame", () => {
   it("pour tous les joueurs : lieux et proies ne se chevauchent pas, ni la cellule, ni le bord", () => {
@@ -16,6 +16,10 @@ describe("disposition sur la lame", () => {
         }
       }
     }
+  });
+
+  it("sur la plus petite lame, deux médaillons et leurs cils ne se touchent pas", () => {
+    expect(MIN_GAP * SMALLEST_LENS).toBeGreaterThanOrEqual(MEDALLION_REACH);
   });
 
   it("plus c'est loin, plus c'est dessiné loin du centre", () => {

@@ -1,0 +1,4 @@
+/* Sur le papier foncé, le vert-de-gris ne se lit plus (4,3) : le gain s'écrit à l'encre (charte, § 3). */
+.league .cost-gain {
+  color: var(--ink);
+}

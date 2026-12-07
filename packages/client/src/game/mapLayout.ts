@@ -21,8 +21,14 @@ export interface Placed<T extends Spot> {
 
 /** Rayon de chaque bande, en part de la largeur de la lame. */
 const BAND_RADIUS = [0.19, 0.3, 0.41] as const;
-/** Écart minimal entre deux boutons, en part de la largeur de la lame. */
-export const MIN_GAP = 0.15;
+/**
+ * Écart minimal entre deux boutons, en part de la largeur de la lame. Sur un téléphone, la lame
+ * fait environ 330 px : deux médaillons de 48 px et leurs cils gravés y gardent un jour entre eux.
+ */
+export const MIN_GAP = 0.19;
+/** La taille d'un médaillon de lieu avec ses cils, en pixels, et la plus petite lame (téléphone). */
+export const MEDALLION_REACH = 60;
+export const SMALLEST_LENS = 320;
 
 export function layoutSpots<T extends Spot>(spots: readonly T[]): readonly Placed<T>[] {
   const items = spots.map((item) => ({

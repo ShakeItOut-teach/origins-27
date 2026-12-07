@@ -222,7 +222,9 @@ export const ARROW = { width: 64, height: 26, gap: 8 } as const;
 /**
  * Où poser la flèche : à gauche de l'anneau, pointée vers lui ; à droite quand il n'y a pas la
  * place à gauche (une colonne d'onglets sur ordinateur) ; dessous, pointée vers le haut, quand il
- * n'y a la place d'aucun côté. Aucune pour un élément sur toute la largeur.
+ * n'y a la place d'aucun côté. Aucune pour un élément sur toute la largeur, ni pour un onglet
+ * d'une rangée : posée à côté, elle barrerait les onglets voisins ; posée dessus ou dessous, la
+ * barre voisine. L'anneau suffit à le montrer.
  */
 export function arrowOf(
   box: {
@@ -231,10 +233,11 @@ export function arrowOf(
     readonly width: number;
     readonly height: number;
     readonly wide: boolean;
+    readonly row?: boolean;
   },
   room: number,
 ): { readonly left: number; readonly top: number; readonly turn: number } | null {
-  if (box.wide) return null;
+  if (box.wide || box.row === true) return null;
   const middle = box.top + box.height / 2 - ARROW.height / 2;
   const left = box.left - RING_PAD - ARROW.gap - ARROW.width;
   if (left >= 0) return { left, top: middle, turn: 0 };
@@ -282,6 +285,8 @@ export interface Ring {
   readonly height: number;
   /** Un élément sur plus de la moitié de l'écran n'a pas besoin de flèche. */
   readonly wide: boolean;
+  /** L'élément est un onglet d'une rangée posée à l'horizontale (la barre du bas, les rubriques). */
+  readonly row: boolean;
   readonly plate: boolean;
   readonly room: number;
 }
@@ -298,6 +303,7 @@ export function ringFrom(seen: {
     readonly height: number;
   };
   readonly room: number;
+  readonly row: boolean;
   readonly plate: boolean;
   readonly hidden: boolean;
 }): Ring | null {
@@ -308,6 +314,7 @@ export function ringFrom(seen: {
     width: Math.round(seen.box.width),
     height: Math.round(seen.box.height),
     wide: seen.box.width > seen.room * 0.6,
+    row: seen.row,
     plate: seen.plate,
     room: seen.room,
   };
@@ -322,6 +329,7 @@ export const sameRing = (a: Ring | null, b: Ring | null): boolean =>
     a.width === b.width &&
     a.height === b.height &&
     a.wide === b.wide &&
+    a.row === b.row &&
     a.plate === b.plate &&
     a.room === b.room);
 

@@ -158,6 +158,12 @@ describe("la flèche gravée", () => {
     expect(arrowOf({ ...box, left: 20 }, 120)?.top).toBe(100 + 40 + 6 + 8 + 32 - 13);
     expect(arrowOf({ ...box, wide: true }, 400)).toBeNull();
   });
+
+  it("aucune sur un onglet d'une rangée : elle barrerait les voisins, l'anneau suffit", () => {
+    const tab = { top: 700, left: 200, width: 60, height: 50, wide: false, row: true };
+    expect(arrowOf(tab, 400)).toBeNull();
+    expect(arrowOf({ ...tab, row: false }, 400)).not.toBeNull();
+  });
 });
 
 describe("ce que l'écran laisse faire", () => {
@@ -191,30 +197,35 @@ describe("l'anneau lu à l'écran", () => {
   const box = { top: 10.4, left: 20.6, width: 40, height: 30 };
 
   it("arrondi, large au-delà de six dixièmes de l'écran, sur planche ou non", () => {
-    expect(ringFrom({ box, room: 375, plate: true, hidden: false })).toEqual({
+    expect(ringFrom({ box, room: 375, row: false, plate: true, hidden: false })).toEqual({
       top: 10,
       left: 21,
       width: 40,
       height: 30,
       wide: false,
+      row: false,
       plate: true,
       room: 375,
     });
     const large = { ...box, width: 300 };
-    expect(ringFrom({ box: large, room: 375, plate: false, hidden: false })?.wide).toBe(true);
+    expect(ringFrom({ box: large, room: 375, row: false, plate: false, hidden: false })?.wide).toBe(
+      true,
+    );
   });
 
   it("aucun anneau sur ce qu'une fiche ouverte recouvre", () => {
-    expect(ringFrom({ box, room: 375, plate: false, hidden: true })).toBeNull();
+    expect(ringFrom({ box, room: 375, row: false, plate: false, hidden: true })).toBeNull();
   });
 
   it("le même anneau ne se redessine pas", () => {
-    const a = ringFrom({ box, room: 375, plate: false, hidden: false });
-    const b = ringFrom({ box, room: 375, plate: false, hidden: false });
+    const a = ringFrom({ box, room: 375, row: false, plate: false, hidden: false });
+    const b = ringFrom({ box, room: 375, row: false, plate: false, hidden: false });
     expect(sameRing(a, b)).toBe(true);
     expect(sameRing(a, null)).toBe(false);
     expect(sameRing(null, null)).toBe(true);
-    expect(sameRing(a, ringFrom({ box, room: 800, plate: false, hidden: false }))).toBe(false);
+    expect(sameRing(a, ringFrom({ box, room: 800, row: false, plate: false, hidden: false }))).toBe(
+      false,
+    );
   });
 });
 

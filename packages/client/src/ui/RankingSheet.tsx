@@ -8,6 +8,7 @@ import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
 import { SheetFrame } from "./SheetFrame";
 import { RelationMark } from "./RelationMark";
+import "./RankingSheet.css";
 
 interface Props {
   readonly state: PlayerState;
