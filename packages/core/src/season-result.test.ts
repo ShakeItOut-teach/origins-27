@@ -32,8 +32,20 @@ function frozen(mutations: readonly MutationId[], apex: PlayerState["apex"] = nu
   return advance(state, END).state;
 }
 
+let plain: SeasonResult | undefined;
+
+/**
+ * Le résultat de la partie figée sans mutation. La partie est déterministe : elle n'est jouée
+ * qu'une fois. La rejouer pour chaque cas des tests de propriété coûtait six saisons entières par
+ * cas, et dépassait la limite de temps quand la machine était chargée.
+ */
+function plainResult(): SeasonResult {
+  plain ??= Object.freeze(seasonResult(frozen([])));
+  return plain;
+}
+
 function result(over: Partial<SeasonResult>): SeasonResult {
-  return { ...seasonResult(frozen([])), ...over };
+  return { ...plainResult(), ...over };
 }
 
 describe("le résultat de la saison", () => {
@@ -79,7 +91,7 @@ describe("la clé de classement de la saison", () => {
   const place = { world: 1, slot: 4, takenAt: SEASON + 1000 };
   const key = (over: Partial<SeasonResult>, at = place) => seasonRankKey(result(over), at);
   const scores = (power: number, cell: number) => ({
-    ...seasonResult(frozen([])).scores,
+    ...plainResult().scores,
     power,
     cell,
   });
