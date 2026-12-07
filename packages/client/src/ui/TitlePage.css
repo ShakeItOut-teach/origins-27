@@ -10,7 +10,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding: max(var(--space-5), env(safe-area-inset-top)) var(--space-5)
     max(var(--space-5), env(safe-area-inset-bottom));
   background: var(--paper) var(--paper-grain);
@@ -41,11 +41,36 @@
 }
 
 .opening-cell {
-  width: min(58vw, 34vh, 280px);
-  height: auto;
+  position: relative;
+  width: min(52vw, 28vh, 260px);
   border-radius: 50%;
   box-shadow: var(--shadow-big);
   animation: birth 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.opening-cell img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+}
+
+/* Le lavis de la cellule, de la teinte du pigment pris (ADR 0075) : la forme vient de la
+   planche, la couleur du nuancier. Il éclaire la planche noire sans couvrir le trait. */
+.opening-wash {
+  position: absolute;
+  inset: 0;
+  background: var(--wash);
+  opacity: 0.5;
+  mix-blend-mode: screen;
+  mask: url("/planches/cellule-lavis.svg") center / 100% no-repeat;
+  transition: background-color 0.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening-wash {
+    transition: none;
+  }
 }
 
 .opening-title {
@@ -60,12 +85,12 @@
 }
 
 .opening-title span:first-child {
-  font-size: clamp(44px, 14vw, 64px);
+  font-size: clamp(36px, 11vw, 64px);
   letter-spacing: 0.1em;
 }
 
 .opening-title span + span {
-  font-size: clamp(30px, 10vw, 44px);
+  font-size: clamp(24px, 8vw, 44px);
   letter-spacing: 0.22em;
 }
 

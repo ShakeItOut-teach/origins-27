@@ -2,7 +2,7 @@
  * La vitrine d'un joueur : ce que les autres humains de la saison voient de lui. Calculée ici,
  * par les règles, pour que le serveur montre exactement ce que l'écran du joueur affiche.
  */
-import { GENE_FAMILIES, RANKING_IDS } from "@o27/data";
+import { GENE_FAMILIES, PIGMENT_HUES, RANKING_IDS } from "@o27/data";
 import type { GeneFamily, RankingId } from "@o27/data";
 import { contestProgress } from "./contest";
 import { humansBySlot } from "./crowd";
@@ -33,7 +33,11 @@ export function humanCard(state: PlayerState): HumanCard {
   return {
     slot: state.slot,
     name: speciesOf(state).name,
-    hue: organismHue(state.worldSeed, state.slot),
+    // Le pigment choisi se voit aussi des autres joueurs (ADR 0075).
+    hue:
+      state.pigment === null
+        ? organismHue(state.worldSeed, state.slot)
+        : PIGMENT_HUES[state.pigment],
     tier: state.tier,
     zone: state.zone,
     scores,

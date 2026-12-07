@@ -37,6 +37,8 @@ export type {
   CheatSanctionRead,
   CheatMeasuresRead,
 } from "./cheat";
+export { PIGMENT_GESTURES, PIGMENT_HUES, PIGMENT_IDS } from "./pigments";
+export type { PigmentId } from "./pigments";
 export { GESTURE_KEEP_DAYS, GESTURE_MAX, GESTURES, GestureCountSchema } from "./gestures";
 export type { Gesture, Gestures } from "./gestures";
 export { SOUND_DEFAULTS, SOUND_EARLY_CUT_MS, SOUND_GESTURES } from "./sound";

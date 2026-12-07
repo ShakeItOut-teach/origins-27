@@ -28,7 +28,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     condition: null,
     minDay: null,
     ui: ["cell", "sugarCounter"],
-    orders: ["harvest", "claimTutorial"],
+    orders: ["harvest", "claimTutorial", "choosePigment"],
   },
   {
     tier: 1,

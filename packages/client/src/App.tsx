@@ -72,6 +72,7 @@ import { TabPages } from "./ui/TabPages";
 import type { ResearchPart } from "./game/research";
 import { isVisible } from "./game/unlock";
 import { NucleusPart } from "./ui/NucleusPart";
+import { nearestPigment, takePigment } from "./game/pigment";
 import { AccountSheet } from "./ui/AccountSheet";
 import { bannerLabel } from "./game/banner";
 import { BattleSheet } from "./ui/BattleSheet";
@@ -309,7 +310,7 @@ export function App({
 
   const creature = useMemo(
     () => describeCreature(state),
-    [state.seed, state.mutations, state.organelles],
+    [state.seed, state.mutations, state.organelles, state.pigment],
   );
   const scene = useMemo(
     () =>
@@ -836,7 +837,12 @@ export function App({
       {titlePage && state.counters.harvests === 0 && (
         <TitlePage
           lang={lang}
-          onStart={() => {
+          suggested={nearestPigment(creature.hue)}
+          onStart={(pigment) => {
+            takePigment(store.send, pigment, {
+              birth: true,
+              suggested: nearestPigment(creature.hue),
+            });
             setTitlePage(false);
             setNewborn(true);
           }}
@@ -1492,9 +1498,7 @@ function OrganelleSheet({
             }}
           />
         )}
-        {id === "nucleus" && (
-          <NucleusPart state={state} lang={lang} canUpgrade={canUpgrade} onResearch={onResearch} />
-        )}
+        {id === "nucleus" && <NucleusPart {...{ state, lang, canUpgrade, onResearch, onOrder }} />}
 
         {building && (
           <p className="sheet-building">

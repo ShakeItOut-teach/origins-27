@@ -71,3 +71,9 @@ for (const id of LINEAGES) {
 fs.writeFileSync(path.join(OUT, "cellule.svg"), require("./identite/cellule.cjs").svg());
 process.stdout.write("cellule.svg\n");
 fs.writeFileSync(path.join(OUT, "planches.json"), JSON.stringify(index, null, 2) + "\n");
+// La page de naissance : la planche sans son lavis, et la forme du lavis, coloriée au pigment
+// choisi (ADR 0075).
+const cell = require("./identite/cellule.cjs");
+fs.writeFileSync(path.join(OUT, "cellule-nue.svg"), cell.svg({ wash: false }));
+fs.writeFileSync(path.join(OUT, "cellule-lavis.svg"), cell.washMask());
+process.stdout.write("cellule-nue.svg\ncellule-lavis.svg\n");

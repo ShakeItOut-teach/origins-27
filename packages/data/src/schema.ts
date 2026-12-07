@@ -21,6 +21,7 @@ import {
   TRAIT_IDS,
   TUTORIAL_IDS,
 } from "./ids";
+import { PIGMENT_IDS } from "./pigments";
 import { CurveSchema } from "./curve";
 import { OceanSchema } from "./ocean";
 import { RivalsSchema } from "./rivals";
@@ -784,6 +785,8 @@ export const OrderSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("claimGift") }),
   /** Recevoir la petite récompense d'un tuto fini, une fois par saison (ADR 0070). */
   z.strictObject({ type: z.literal("claimTutorial"), tutorial: z.enum(TUTORIAL_IDS) }),
+  /** Donner à sa cellule la teinte d'un pigment, gratuitement et quand on veut (ADR 0075). */
+  z.strictObject({ type: z.literal("choosePigment"), pigment: z.enum(PIGMENT_IDS) }),
   /** Recherche militaire : prendre le niveau suivant d'un pouvoir. */
   z.strictObject({ type: z.literal("drill"), power: z.enum(DRILL_IDS) }),
   /** Lancer la sortie des eaux : la course à l'APEX. */

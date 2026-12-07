@@ -282,6 +282,7 @@ export const ORDER_TYPES = [
   "declareWar",
   "makePeace",
   "claimTutorial",
+  "choosePigment",
 ] as const;
 export type OrderType = (typeof ORDER_TYPES)[number];
 

@@ -54,7 +54,7 @@ function arc(x, y, r, a0, a1) {
 }
 
 /** Le dessin de la cellule. `ring` ajoute le cercle gradué de l'objectif. */
-function draw({ ring = true } = {}) {
+function draw({ ring = true, wash = true } = {}) {
   const rand = rng(27);
   const BONE = COLORS.bone;
   const outer = sample(membrane(RADIUS), true, 4);
@@ -71,7 +71,7 @@ function draw({ ring = true } = {}) {
   }
   // Les lavis : une teinte par organite, floue, un peu à côté du trait.
   s += `<g filter="url(#lavis-cellule)" opacity=".55">
-<path d="${polyPath(outer)}" fill="${COLORS.verdigris}" opacity=".3" transform="translate(4 3)"/>
+${wash ? `<path d="${polyPath(outer)}" fill="${COLORS.verdigris}" opacity=".3" transform="translate(4 3)"/>` : ""}
 <circle cx="${NUCLEUS.x + 4}" cy="${NUCLEUS.y + 3}" r="${NUCLEUS.r}" fill="${COLORS.madder}" opacity=".85"/>
 ${MITOS.map((m) => `<path d="${polyPath(oval(m.x + 3, m.y + 3, m.long, m.wide, m.angle))}" fill="${COLORS.gamboge}" opacity=".9"/>`).join("")}
 <circle cx="${VACUOLE.x + 3}" cy="${VACUOLE.y + 2}" r="${VACUOLE.r}" fill="${COLORS.prussian}"/>
@@ -140,12 +140,25 @@ ${MITOS.map((m) => `<path d="${polyPath(oval(m.x + 3, m.y + 3, m.long, m.wide, m
   return s;
 }
 
-function svg() {
+function svg({ wash = true } = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640">
 <defs><filter id="lavis-cellule" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs>
-${draw()}
+${draw({ wash })}
 </svg>
 `;
 }
 
-module.exports = { draw, svg };
+/**
+ * La forme seule du lavis de la cellule, en blanc : le masque que la page de naissance colorie
+ * à la teinte du pigment choisi (ADR 0075), posé sur la planche sans lavis.
+ */
+function washMask() {
+  const outer = sample(membrane(RADIUS), true, 4);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" width="640" height="640">
+<defs><filter id="lavis-cellule" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+<path d="${polyPath(outer)}" fill="#FFF" filter="url(#lavis-cellule)" transform="translate(4 3)"/>
+</svg>
+`;
+}
+
+module.exports = { draw, svg, washMask };

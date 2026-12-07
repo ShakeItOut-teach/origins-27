@@ -1,7 +1,9 @@
 /**
  * Les réglages que le joueur choisit pour sa partie : le mode absent, l'heure de la nuit, la
- * récolte automatique. Ils ne coûtent rien et ne touchent à aucune ressource.
+ * récolte automatique, le pigment de sa cellule. Ils ne coûtent rien et ne touchent à aucune
+ * ressource.
  */
+import type { PigmentId } from "@o27/data";
 import { goAway, setNight } from "./protection";
 import type { OrderErrorCode, PlayerState, Step } from "./types";
 
@@ -10,7 +12,8 @@ type Outcome = Step | { readonly error: OrderErrorCode };
 export type SettingOrder =
   | { readonly type: "goAway" }
   | { readonly type: "setNight"; readonly minute: number }
-  | { readonly type: "setAutoHarvest"; readonly on: boolean };
+  | { readonly type: "setAutoHarvest"; readonly on: boolean }
+  | { readonly type: "choosePigment"; readonly pigment: PigmentId };
 
 /** Passer en mode absent. Impossible avec un groupe parti attaquer, ou trop tôt après le précédent. */
 function startAway(state: PlayerState): Outcome {
@@ -24,7 +27,7 @@ function chooseNight(state: PlayerState, minute: number): Outcome {
   return { state: setNight(state, minute, state.now), events: [] };
 }
 
-const SETTING_TYPES: readonly string[] = ["goAway", "setNight", "setAutoHarvest"];
+const SETTING_TYPES: readonly string[] = ["goAway", "setNight", "setAutoHarvest", "choosePigment"];
 
 /** Un ordre de réglage : il passe par `settingOrder`. */
 export function isSettingOrder<T extends { readonly type: string }>(
@@ -41,5 +44,8 @@ export function settingOrder(state: PlayerState, order: SettingOrder): Outcome {
       return chooseNight(state, order.minute);
     case "setAutoHarvest":
       return { state: { ...state, autoHarvest: order.on }, events: [] };
+    // Gratuit, quand on veut, autant de fois qu'on veut (ADR 0075).
+    case "choosePigment":
+      return { state: { ...state, pigment: order.pigment }, events: [] };
   }
 }

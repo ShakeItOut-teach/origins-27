@@ -192,6 +192,9 @@ describe("ordres", () => {
     expect(valid({ type: "drill", power: "magie" })).toBe(false);
     expect(valid({ type: "setAutoHarvest", on: true })).toBe(true);
     expect(valid({ type: "setAutoHarvest", on: "oui" })).toBe(false);
+    expect(valid({ type: "choosePigment", pigment: "cobalt" })).toBe(true);
+    expect(valid({ type: "choosePigment", pigment: "or" })).toBe(false);
+    expect(valid({ type: "choosePigment", pigment: 220 })).toBe(false);
     expect(valid({ type: "openReward", index: -1 })).toBe(false);
     expect(valid({ type: "openReward" })).toBe(false);
   });
