@@ -245,7 +245,8 @@ plus bas que celui de sa mécanique. Chaque ordre est refusé au palier qui pré
 la même table côté serveur et côté client.
 
 - **Pourquoi :** c'est la règle n° 1 du jeu, et un contournement possible par un tricheur.
-- **Contrôle :** Machine (test qui parcourt tous les ordres).
+- **Contrôle :** Machine (test qui parcourt tous les ordres). Un ordre construit mais pas encore
+  ouvert n'est dans aucun palier : il est dans `UNOPENED_ORDERS`, et refusé à tous (ADR 0077).
 
 ### B-24 — Des données toutes vérifiées
 

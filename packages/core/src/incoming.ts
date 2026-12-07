@@ -8,6 +8,7 @@ import { defenseTroops, line, side, withFoeAt } from "./battle";
 import { combatLossPercent, partySize, spared, takeLosses } from "./hunt";
 import { nextDelay, nightEnd } from "./protection";
 import { loadLoot } from "./loot";
+import { rivalPaths } from "./paths";
 import { defenseParts, isAlly, nearRivals, reinforcements, rivalStats } from "./rivals";
 import type { Rival } from "./rivals";
 import { createRng } from "./rng";
@@ -27,7 +28,9 @@ interface Defence {
 
 function defend(state: PlayerState, attacker: Rival, at: number): Defence {
   const attack = rivalStats(attacker, seasonDay(state, at)).attack;
-  const parts = defenseParts(state);
+  // Le contre des 27 chemins : les cellules de branche face à la branche de l'attaquant.
+  const foe = rivalPaths(state, attacker.id, at);
+  const parts = defenseParts(state, foe);
   const helpers = reinforcements(state, at);
   const defense = parts.total + helpers;
   // La défense perd aussi des cellules, d'autant moins qu'elle était forte.
@@ -38,7 +41,7 @@ function defend(state: PlayerState, attacker: Rival, at: number): Defence {
     mine: "defender",
     attacker: side([], [line("rivalAttack", attack)], null),
     defender: side(
-      defenseTroops(state.troops, defenders),
+      defenseTroops(state.troops, defenders, foe),
       [
         line("wall", parts.wall),
         line("defenseBonus", parts.total - parts.cells - parts.wall, parts.bonusPercent),

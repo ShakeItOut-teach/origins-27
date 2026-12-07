@@ -14,6 +14,7 @@ import {
   MUTATION_IDS,
   ORDER_TYPES,
   ORGANELLE_IDS,
+  PATH_IDS,
   QUEST_IDS,
   RANKING_IDS,
   RESOURCE_IDS,
@@ -28,6 +29,7 @@ import { CrisisSchema, EventsSchema } from "./events";
 import { OceanSchema } from "./ocean";
 import { RivalsSchema } from "./rivals";
 import { CostSchema, TroopsSchema } from "./troops";
+import { PathsSchema } from "./paths";
 
 const positiveInt = z.number().int().positive();
 const nonNegativeInt = z.number().int().nonnegative();
@@ -168,6 +170,7 @@ export const BalanceSchema = z.strictObject({
   }),
   /** Les cellules filles : ce que chacune coûte et le temps qu'elle met à naître. */
   troops: TroopsSchema,
+  paths: PathsSchema,
   /** Les évolutions : ce que le Noyau peut exprimer. */
   research: z.strictObject({
     tier: positiveInt,
@@ -597,6 +600,9 @@ const PartySchema = z.strictObject({
   trilobite: troopCount.default(0),
   conodont: troopCount.default(0),
   nautiloid: troopCount.default(0),
+  diatom: troopCount.default(0),
+  beggiatoa: troopCount.default(0),
+  metopus: troopCount.default(0),
 } satisfies Record<(typeof TROOP_IDS)[number], unknown>);
 
 const RIVAL_ID = /^(r:-?\d{1,6}:-?\d{1,6}|o:\d{1,4})$/;
@@ -696,6 +702,8 @@ export const OrderSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("drill"), power: z.enum(DRILL_IDS) }),
   /** Lancer la sortie des eaux : la course à l'APEX. */
   z.strictObject({ type: z.literal("leaveWater") }),
+  /** Prendre une branche des 27 chemins, pour toute la saison : sa fourche s'en déduit. */
+  z.strictObject({ type: z.literal("choosePath"), path: z.enum(PATH_IDS) }),
   /** Récolte automatique : au retour d'une récolte, les cellules repartent toutes seules. */
   z.strictObject({ type: z.literal("setAutoHarvest"), on: z.boolean() }),
   /** Retirer le dernier chantier de la file : il est remboursé. */

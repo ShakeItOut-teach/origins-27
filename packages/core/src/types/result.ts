@@ -96,7 +96,11 @@ export type OrderErrorCode =
   /** Cette case n'est pas dans la zone du joueur : on change de zone en remontant. */
   | "otherZone"
   /** Un déplacement est déjà en route. */
-  | "moving";
+  | "moving"
+  /** Une branche est déjà prise à cette fourche : le choix est sans retour (27 chemins). */
+  | "alreadyChosen"
+  /** Cette troupe est celle d'une branche que le joueur n'a pas prise : elle est fermée. */
+  | "pathClosed";
 
 export type OrderResult =
   | { readonly ok: true; readonly state: PlayerState; readonly events: readonly GameEvent[] }

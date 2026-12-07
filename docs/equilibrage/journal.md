@@ -1289,3 +1289,55 @@ Aucun des quatre n'a été « trop pauvre » au point de ne rien pouvoir lancer.
   ou une anoxie plus douce).
 - **« trois » finit devant « deux »** depuis que l'armée de « deux » est plus souvent battue ; ce
   n'est pas une cible.
+
+## 2026-12-07 — Les 27 chemins : la fourche du souffle, construite mais fermée (RJ-04)
+
+**Intention :** construire la première fourche (Photosynthèse, Chimiosynthèse, Fermentation)
+dans les données, le moteur, le serveur et les robots, sans rien ouvrir en ligne (ADR 0077). Les
+chiffres sont ceux de la spécification (`docs/specs/2026-12-06-les-27-chemins-design.md`,
+parties 4 à 6) ; aucun chiffre existant ne change.
+
+**Changement :** chiffres nouveaux seulement, dans `packages/data/src/paths.ts` et `troops.ts` :
+
+- le contre : ×2 et ×½ (`counter`, 200 et 50 %), le cercle Photosynthèse → Fermentation →
+  Chimiosynthèse → Photosynthèse, la fourche au palier 7 ;
+- les effets : Photosynthèse +3 % de sucre et +4 points par zone vers la lumière ;
+  Chimiosynthèse +18 % et −5 points par zone ; Fermentation +8 %, sans perte sans air (zone
+  anoxique et crise anoxique) ;
+- les troupes : Diatomée 1/4/3, entretien 2, 60/50/2, 60 s ; Beggiatoa 4/2/1, 2, 90/30/4,
+  60 s ; Metopus 3/3/2, 2, 70/40/3, 50 s.
+
+Le ×½ s'arrondit au-dessus, cellule par cellule (les forces restent entières, jamais nulles).
+
+**Mesure avant (le jeu en ligne) :** rien ne change pour un joueur : la fourche est refusée à
+tous, aucune troupe de branche ne naît ni ne s'affiche. Les robots sans aperçu jouent
+exactement la même saison qu'avant (tests des robots inchangés, sauvegardes figées relues à
+l'identique). La mesure des quatre profils après l'ADR 0073 (entrée précédente) reste donc
+celle du jeu en ligne.
+
+**Mesure après (robots avec l'aperçu, profil « dix », monde 27, graines 30 à 38, trois par
+branche, 27 jours ; comparés à la même graine sans branche) :**
+
+| Branche        | Jour du choix | Puissance jour 8 | Jour 12 | Jour 17 | Jour 21 | Jour 27 |
+| -------------- | ------------- | ---------------- | ------- | ------- | ------- | ------- |
+| Photosynthèse  | 4 (3 sur 3)   | +3,0 %           | +4,1 %  | +0,9 %  | +3,8 %  | +3,4 %  |
+| Chimiosynthèse | 4 (3 sur 3)   | +9,7 %           | +9,2 %  | +2,7 %  | −0,8 %  | −0,7 %  |
+| Fermentation   | 4 (3 sur 3)   | +7,9 %           | +9,2 %  | +2,5 %  | +0,6 %  | +1,0 %  |
+
+(médianes de trois graines). L'écart entre les souffles est de 5 à 7 points du jour 8 au
+jour 12, puis de 2 à 4,6 points ; en fin de saison, 4,1 points (Photosynthèse devant). C'est
+sous la cible de 6 points de RJ-09 en fin de saison, au-dessus dans les premiers jours ; à
+régler par RJ-09, pas ici. Les robots font naître leur troupe de branche pour une naissance
+sur deux au rang 2 : 80 à 95 cellules de branche par saison.
+
+**Victoires entre branches :** les robots ne perdent jamais un pillage (0 sur 432, comme avant :
+c'est le constat G1 de l'audit du 07/12/2026) ; la matrice des pillages ne dit donc rien du
+contre. En défense, 19 attaques perdues sur 341, dont 11 contre des organismes de la
+Fermentation (7 pour la Photosynthèse, qui la bat pourtant) : neuf saisons ne suffisent pas à
+lire le contre. À refaire avec RJ-09, sur plus de graines, quand les pillages pourront échouer.
+
+**Mesures en ligne prévues (C-17), sans table nouvelle :** chaque choix est noté dans
+`usage_ordres` sous le type `choosePath:<branche>`, jour par jour (combien de joueurs prennent
+chaque branche, et à quel jour) ; chaque duel entre humains garde les branches des deux camps
+dans `attaques.resultat` (`paths`), pour la matrice des victoires. La requête qui les lit
+reste à écrire avec RJ-09.

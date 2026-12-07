@@ -25,6 +25,7 @@ import {
   TRAIT_IDS,
   UI_ELEMENT_IDS,
   UNLOCKS,
+  UNOPENED_ORDERS,
   ZONE_NAME_KEYS,
   ZONE_SCIENCE_KEYS,
   zoneNameKey,
@@ -46,9 +47,16 @@ describe("table de déblocage", () => {
     expect(UNLOCKS[0]).toMatchObject({ condition: null, minDay: null });
   });
 
-  it("chaque ordre appartient à exactement un palier", () => {
+  it("chaque ordre appartient à exactement un palier, ou attend encore d'être ouvert (ADR 0077)", () => {
     const all = UNLOCKS.flatMap((u) => u.orders);
-    expect([...all].sort()).toEqual([...ORDER_TYPES].sort());
+    expect([...all, ...UNOPENED_ORDERS].sort()).toEqual([...ORDER_TYPES].sort());
+  });
+
+  it("un ordre qui attend d'être ouvert n'est dans aucun palier, et il n'y en a pas d'autre", () => {
+    const all = new Set(UNLOCKS.flatMap((u) => u.orders));
+    for (const order of UNOPENED_ORDERS) expect(all.has(order)).toBe(false);
+    // Les 27 chemins seulement, tant que RJ-09 ne les ouvre pas.
+    expect(UNOPENED_ORDERS).toEqual(["choosePath"]);
   });
 
   it("chaque élément d'interface appartient à exactement un palier", () => {
@@ -56,9 +64,9 @@ describe("table de déblocage", () => {
     expect([...all].sort()).toEqual([...UI_ELEMENT_IDS].sort());
   });
 
-  it("tous les ordres existants sont dans les paliers livrés", () => {
+  it("tous les ordres existants sont dans les paliers livrés, sauf ceux qui attendent d'être ouverts", () => {
     const released = UNLOCKS.filter((u) => u.tier <= MAX_RELEASED_TIER).flatMap((u) => u.orders);
-    expect([...released].sort()).toEqual([...ORDER_TYPES].sort());
+    expect([...released, ...UNOPENED_ORDERS].sort()).toEqual([...ORDER_TYPES].sort());
   });
 
   it("les dates minimales ne reculent jamais", () => {
@@ -194,6 +202,12 @@ describe("ordres", () => {
     expect(valid({ type: "setAutoHarvest", on: "oui" })).toBe(false);
     expect(valid({ type: "openReward", index: -1 })).toBe(false);
     expect(valid({ type: "openReward" })).toBe(false);
+    expect(valid({ type: "choosePath", path: "fermentation" })).toBe(true);
+    expect(valid({ type: "choosePath", path: "flagellum" })).toBe(false);
+    expect(valid({ type: "choosePath" })).toBe(false);
+    expect(valid({ type: "choosePath", path: "fermentation", fork: "breath" })).toBe(false);
+    expect(valid({ type: "sendRaid", rival: "o:12", party: { ...party, metopus: 3 } })).toBe(true);
+    expect(valid({ type: "trainTroop", troop: "diatom", count: 2 })).toBe(true);
   });
 });
 

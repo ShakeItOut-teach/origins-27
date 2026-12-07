@@ -290,6 +290,29 @@ const TROOP_ICONS: Readonly<Record<TroopId, ReactElement>> = {
       <path d="M14 14a3 3 0 1 1 3-5M20 7l2 4M19 9l1 5M17 10v5M8 6v6M11 5l1 5" />
     </svg>
   ),
+  // Les troupes des 27 chemins (RJ-04) : dessins provisoires, jamais montrés tant que la fourche
+  // est fermée ; leur dessin définitif revient à l'interface.
+  // Une diatomée : une boîte de verre, son couvercle, ses stries.
+  diatom: (
+    <svg {...SMALL} className="icon-troop">
+      <rect x="4" y="7" width="16" height="10" rx="5" />
+      <path d="M4 12h16M8 8v8M12 7v10M16 8v8" />
+    </svg>
+  ),
+  // Une Beggiatoa : un long filament en segments.
+  beggiatoa: (
+    <svg {...SMALL} className="icon-troop">
+      <path d="M2 16c4-8 8 4 12-4s6-2 8-6" />
+      <path d="M6 12.5l1 1.5M10 12l-1 2M14 12l1-1.5M18 8.5l1 1.5" />
+    </svg>
+  ),
+  // Un Metopus : un cilié tordu, sa frange de cils.
+  metopus: (
+    <svg {...SMALL} className="icon-troop">
+      <path d="M8 4c-3 4 0 7 4 8s6 5 3 8c4-2 6-6 3-9S10 8 8 4z" />
+      <path d="M7 6l-2-1M8 9l-3 0M11 12l-2 2" />
+    </svg>
+  ),
 };
 
 /** Les trois cellules filles : une pointe, un bouclier, une flèche. */

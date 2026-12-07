@@ -7,6 +7,7 @@ import { playerAnoxia } from "./events";
 import { drillPercent } from "./drills";
 import { evolutionPercent } from "./evolutions";
 import { lineagePercent } from "./genes";
+import { anoxiaProof, pathPercent } from "./paths";
 import { MICRO } from "./types";
 import type { PlayerState } from "./types";
 
@@ -45,7 +46,7 @@ export function nucleusCap(state: PlayerState, organelle: OrganelleId): number {
 
 /**
  * Somme des pourcentages apportés à une statistique : mutations, lignées, évolutions
- * exprimées, le Noyau, et organites qui donnent un bonus par niveau.
+ * exprimées, le Noyau, les branches des 27 chemins, et organites qui donnent un bonus par niveau.
  */
 export function modifierPercent(state: PlayerState, stat: StatId): number {
   let total =
@@ -54,7 +55,8 @@ export function modifierPercent(state: PlayerState, stat: StatId): number {
     evolutionPercent(state, stat) +
     companionPercent(state, stat) +
     alliancePercent(state, stat) +
-    drillPercent(state, stat);
+    drillPercent(state, stat) +
+    pathPercent(state, stat);
   for (const id of BONUS_ORGANELLES) {
     const effect = BALANCE.organelles[id].effect;
     if (effect.kind === "bonus" && effect.stat === stat) {
@@ -159,8 +161,8 @@ export function productionRate(state: PlayerState, resource: ResourceId): number
   // 1 millième par seconde = 1 millionième par milliseconde.
   const stat = PRODUCTION_STAT[resource];
   const rate = applyPercent(milliPerSecond, stat === undefined ? 0 : modifierPercent(state, stat));
-  // Sans oxygène, la cellule tourne au ralenti.
-  return playerAnoxia(state) === null
+  // Sans oxygène, la cellule tourne au ralenti ; sauf qui vit sans air (la Fermentation).
+  return playerAnoxia(state) === null || anoxiaProof(state)
     ? rate
     : applyPercent(rate, BALANCE.events.anoxia.productionPercent);
 }

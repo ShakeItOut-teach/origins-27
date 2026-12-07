@@ -10,11 +10,12 @@
 import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
 import { advance } from "./advance";
-import { attackTroops, defenseTroops, duelViews, line, side } from "./battle";
+import { attackTroops, defenseTroops, duelViews, line, partyDefense, side } from "./battle";
 import { humansBySlot } from "./crowd";
 import { trackDaily } from "./daily";
 import { awaitsDuel, bounceRaid } from "./escort";
-import { combatLossPercent, partyOf, partyPower, partySize, spared, takeLosses } from "./hunt";
+import { combatLossPercent, partyOf, partySize, spared, takeLosses } from "./hunt";
+import { chosenPaths } from "./paths";
 import { totalPower } from "./power";
 import { trackQuests } from "./quests";
 import { trackReports } from "./reports";
@@ -385,8 +386,9 @@ export function resolveDuel(input: DuelInput): DuelResult {
   const a = aStep.state;
   const d = dStep.state;
   const struck = raid.struck === true;
-  const cells = partyPower(raid.party, raid.kind);
-  const strikeForce = raidForce(raid.party, raid.kind, struck);
+  // Le contre des 27 chemins : chaque camp face aux branches de l'autre.
+  const cells = raidForce(raid.party, raid.kind, false, chosenPaths(d));
+  const strikeForce = raidForce(raid.party, raid.kind, struck, chosenPaths(d));
   const attackPercent = modifierPercent(a, "attack");
   const force = Math.floor((strikeForce * (100 + attackPercent)) / 100);
 
@@ -405,11 +407,10 @@ export function resolveDuel(input: DuelInput): DuelResult {
   hSteps.forEach((step, index) => {
     const escort = step.state.escort;
     if (counted[index] !== true || escort === null) return;
-    let value = 0;
-    for (const id of TROOP_IDS) value += escort.party[id] * BALANCE.troops[id].defense;
+    const value = partyDefense(escort.party, chosenPaths(a));
     helperLines.push({ ...line("reinforcements", value), name: speciesOf(step.state).name });
   });
-  const parts = defenseParts(d);
+  const parts = defenseParts(d, chosenPaths(a));
   const nearby = reinforcements(d, when);
   const defense = parts.total + nearby + helperLines.reduce((sum, entry) => sum + entry.value, 0);
 
@@ -429,7 +430,7 @@ export function resolveDuel(input: DuelInput): DuelResult {
   const fought: Battle = {
     mine: "attacker",
     attacker: side(
-      attackTroops(raid.party, raid.kind, attackerLosses),
+      attackTroops(raid.party, raid.kind, attackerLosses, chosenPaths(d)),
       [
         line("strike", strikeForce - cells, BALANCE.rivals.raid.strikeAttackPercent),
         line("attackBonus", force - strikeForce, attackPercent),
@@ -437,7 +438,7 @@ export function resolveDuel(input: DuelInput): DuelResult {
       attackerPercent,
     ),
     defender: side(
-      defenseTroops(d.troops, defenderLosses),
+      defenseTroops(d.troops, defenderLosses, chosenPaths(a)),
       [
         line("wall", parts.wall),
         line("defenseBonus", parts.total - parts.cells - parts.wall, parts.bonusPercent),

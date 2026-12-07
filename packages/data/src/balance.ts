@@ -8,6 +8,7 @@ import { CRISIS, EVENTS } from "./events";
 import { OCEAN } from "./ocean";
 import { RIVALS } from "./rivals";
 import { TROOPS } from "./troops";
+import { PATHS } from "./paths";
 
 export const BALANCE: Balance = BalanceSchema.parse({
   tap: { yieldMilli: 100, minIntervalMs: 100, burst: 30 },
@@ -259,6 +260,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   },
   energy: { max: 10, regenSeconds: 1200 },
   troops: TROOPS,
+  paths: PATHS,
   training: { maxSpendPercent: 90 },
   troopUpkeep: { milliPerSecond: 15, famineSeconds: 60, faminePercent: 10 },
   hunt: {

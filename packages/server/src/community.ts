@@ -22,7 +22,7 @@ import {
   UNLOCKS,
   VisitInfoSchema,
 } from "@o27/data";
-import type { DeviceKind, Gestures, OrderType } from "@o27/data";
+import type { DeviceKind, Gestures, Order, OrderType, PathId } from "@o27/data";
 import { isRecord } from "./db";
 import type { OrderReply, Repository } from "./service";
 
@@ -106,10 +106,19 @@ export interface OrderRecord {
   readonly day: string;
   readonly seasonDay: number;
   readonly tier: number;
-  readonly type: OrderType;
+  /** Le type de l'ordre ; pour une branche des 27 chemins, avec elle : `choosePath:fermentation`. */
+  readonly type: OrderType | `choosePath:${PathId}`;
   readonly ok: boolean;
   /** Le motif du refus ; `null` pour un ordre accepté. */
   readonly error: string | null;
+}
+
+/**
+ * Le type noté d'un ordre. Une branche choisie garde son nom : on compte ainsi, jour par jour,
+ * combien de joueurs prennent chaque branche (règle C-17), sans table nouvelle.
+ */
+function recordedType(order: Order): OrderRecord["type"] {
+  return order.type === "choosePath" ? `choosePath:${order.path}` : order.type;
 }
 
 /** Ce que le serveur note d'un ordre traité. Rien, si la demande n'a pas abouti. */
@@ -127,7 +136,7 @@ export function describeOrder(
     day: dayOf(now),
     seasonDay: seasonDay(reply.state, now),
     tier: reply.state.tier,
-    type: parsed.data.order.type,
+    type: recordedType(parsed.data.order),
     ok: reply.outcome.ok,
     error: reply.outcome.ok ? null : reply.outcome.error,
   };

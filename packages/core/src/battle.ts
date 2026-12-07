@@ -6,6 +6,8 @@
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { PreyKind, TroopId } from "@o27/data";
 import { playerCell, seenOrganisms } from "./ocean";
+import { counterPercent, NO_PATHS } from "./paths";
+import type { FoePaths } from "./paths";
 import type { Battle, BattleLine, BattleSide, BattleTroop, PlayerState } from "./types";
 import { seasonDay } from "./unlock";
 
@@ -19,24 +21,76 @@ export function attackEach(troop: TroopId, kind: PreyKind): number {
   );
 }
 
+/** Une valeur entière, au contre de branche (×2 ou ×½, arrondi au-dessus : jamais 0). */
+function countered(value: number, percent: number): number {
+  return Math.ceil((value * percent) / 100);
+}
+
+/**
+ * Ce que vaut une cellule à l'attaque contre un adversaire : le contre de branche quand elle est
+ * d'une branche et que l'adversaire en a une à sa fourche ; sinon la sorte de proie. Jamais les
+ * deux (spécification des 27 chemins). Une proie n'a pas de branche : `foe` reste `NO_PATHS`.
+ */
+export function troopAttack(troop: TroopId, kind: PreyKind, foe: FoePaths = NO_PATHS): number {
+  const counter = counterPercent(troop, foe);
+  return counter === null
+    ? attackEach(troop, kind)
+    : countered(BALANCE.troops[troop].power, counter);
+}
+
+/** Ce que vaut une cellule en défense contre un adversaire : le contre de branche, s'il y en a un. */
+export function troopDefense(troop: TroopId, foe: FoePaths = NO_PATHS): number {
+  const counter = counterPercent(troop, foe);
+  const defense = BALANCE.troops[troop].defense;
+  return counter === null ? defense : countered(defense, counter);
+}
+
+/** La cellule a-t-elle l'avantage : la bonne sorte de proie, ou la branche qui bat celle d'en face. */
+function favoured(troop: TroopId, kind: PreyKind | null, foe: FoePaths): boolean {
+  const counter = counterPercent(troop, foe);
+  return counter === null ? kind !== null && STRONG_AGAINST[troop] === kind : counter > 100;
+}
+
+/** Ce que valent des cellules en défense contre un adversaire (des renforts, par exemple). */
+export function partyDefense(party: Party, foe: FoePaths = NO_PATHS): number {
+  return TROOP_IDS.reduce((sum, id) => sum + party[id] * troopDefense(id, foe), 0);
+}
+
+/**
+ * Force d'un groupe face à un adversaire qui a peut-être des branches. Sans branche en face,
+ * c'est exactement `partyPower` (la chasse n'a jamais de contre de branche).
+ */
+export function versusPower(party: Party, kind: PreyKind, foe: FoePaths = NO_PATHS): number {
+  return TROOP_IDS.reduce((sum, id) => sum + party[id] * troopAttack(id, kind, foe), 0);
+}
+
 /** Les cellules d'un groupe à l'attaque, une ligne par sorte présente. */
-export function attackTroops(party: Party, kind: PreyKind, losses: Party): BattleTroop[] {
+export function attackTroops(
+  party: Party,
+  kind: PreyKind,
+  losses: Party,
+  foe: FoePaths = NO_PATHS,
+): BattleTroop[] {
   return TROOP_IDS.filter((id) => party[id] > 0).map((id) => ({
     troop: id,
     count: party[id],
-    each: attackEach(id, kind),
-    strong: STRONG_AGAINST[id] === kind,
+    each: troopAttack(id, kind, foe),
+    strong: favoured(id, kind, foe),
     lost: losses[id],
   }));
 }
 
 /** Les cellules restées à la maison, en défense, une ligne par sorte présente. */
-export function defenseTroops(troops: Party, losses: Party): BattleTroop[] {
+export function defenseTroops(
+  troops: Party,
+  losses: Party,
+  foe: FoePaths = NO_PATHS,
+): BattleTroop[] {
   return TROOP_IDS.filter((id) => troops[id] > 0).map((id) => ({
     troop: id,
     count: troops[id],
-    each: BALANCE.troops[id].defense,
-    strong: false,
+    each: troopDefense(id, foe),
+    strong: favoured(id, null, foe),
     lost: losses[id],
   }));
 }

@@ -94,13 +94,20 @@ function bornIn(event: { readonly count?: number }): number {
   return event.count ?? 1;
 }
 
-/** Les déplacements de la cellule (R-141) ne font avancer aucune quête. */
-/** Ce qui ne fait avancer aucune quête : se déplacer, recevoir la récompense d'un tuto. */
-type Idle = "moveStarted" | "cellMoved" | "tutorialRewarded";
+/**
+ * Ce qui ne fait avancer aucune quête : se déplacer (R-141), recevoir la récompense d'un tuto,
+ * prendre une branche des 27 chemins.
+ */
+type Idle = "moveStarted" | "cellMoved" | "tutorialRewarded" | "pathChosen";
 type QuestEvent = Exclude<GameEvent, { readonly type: Idle }>;
 
 function forQuests(event: GameEvent): event is QuestEvent {
-  const idle: readonly string[] = ["moveStarted", "cellMoved", "tutorialRewarded"] satisfies Idle[];
+  const idle: readonly string[] = [
+    "moveStarted",
+    "cellMoved",
+    "tutorialRewarded",
+    "pathChosen",
+  ] satisfies Idle[];
   return !idle.includes(event.type);
 }
 

@@ -164,14 +164,14 @@ function withoutFoeAt(value: unknown): string {
  * La sauvegarde écrite comme en version 11, celle du jour où ces empreintes ont été figées : la
  * version 12 n'ajoute que la case propre et le trajet (R-141), vides ici ; la version 13, la case
  * de l'autre camp dans le détail des combats ; la version 14, les tutos récompensés, absents ici
- * (ADR 0070). L'empreinte reste ainsi comparable à celle d'avant.
+ * (ADR 0070) ; la version 15, les branches des 27 chemins, absentes ici aussi. L'empreinte reste ainsi comparable à celle d'avant.
  */
 function asVersion11(state: PlayerState): string {
   const { version, place, move, ...rest } = JSON.parse(serializeState(state)) as Record<
     string,
     unknown
   >;
-  if (version !== 14) throw new Error("une autre version");
+  if (version !== 15) throw new Error("une autre version");
   if (place !== null || move !== null) throw new Error("une absence sans déplacement");
   return withoutFoeAt({ version: 11, ...rest });
 }

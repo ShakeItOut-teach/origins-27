@@ -63,6 +63,7 @@ import {
 import type { Order, OrganelleId, TroopId } from "@o27/data";
 import { BUILD_ORDER, affordable, noMilestones, payable } from "./habits";
 import { closingAt, sessionsOn } from "./profiles";
+import { pathOrder, withPathTroop } from "./paths";
 import { raidTarget, upkeepBudget } from "./raider";
 import type { Closing, HumanProfile } from "./profiles";
 
@@ -74,6 +75,11 @@ export interface HumanOptions extends HumanProfile {
   readonly seed: number;
   readonly worldSeed: number;
   readonly slot: number;
+  /**
+   * Jouer les 27 chemins avant leur ouverture (aperçu des robots, RJ-04) : choisir une branche à
+   * la fourche, faire naître ses cellules. Faux par défaut : le robot joue le jeu en ligne.
+   */
+  readonly paths?: boolean;
   /** Pour les contrôles : chaque ordre tenté et sa réponse, et l'état à la fin de chaque jour. */
   readonly observe?: {
     readonly order?: (order: Order, result: OrderResult, before: PlayerState) => void;
@@ -171,7 +177,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     absorb(step.events);
   };
   const send = (order: Order, now: number): boolean => {
-    const result = applyOrder(state, order, now);
+    const result = applyOrder(state, order, now, { preview: options.paths === true });
     options.observe?.order?.(order, result, state);
     if (!result.ok) return false;
     state = result.state;
@@ -260,6 +266,8 @@ export function simulateHuman(options: HumanOptions): HumanReport {
 
   /** Fait naître des cellules filles tant que la production les nourrit. */
   const train = (now: number): void => {
+    const choice = pathOrder(state, options.seed, options.paths === true);
+    if (choice !== null) send(choice, now);
     if (!canTrain(state) || state.training !== null) return;
     const budget = upkeepBudget(state);
     // La cellule de plus haut rang que ses gènes lui ouvrent.
@@ -270,7 +278,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     const rank1: TroopId = (["hunter", "armored", "swift"] as const).reduce((least, id) =>
       state.troops[id] < state.troops[least] ? id : least,
     );
-    const troop: TroopId = rank2[0] ?? rank1;
+    const troop = withPathTroop(state, rank2[0] ?? rank1);
     const data = BALANCE.troops[troop];
     const each = data.upkeep * BALANCE.troopUpkeep.milliPerSecond;
     const room = Math.floor((budget - upkeepRate(state)) / each);

@@ -143,6 +143,21 @@ describe("ce que le serveur note d'un ordre", () => {
     });
   });
 
+  it("le choix d'une branche est noté avec elle : on compte chaque branche, jour par jour (C-17)", async () => {
+    const { deps, time } = setup();
+    const body = {
+      orderId: "00000000-0000-4000-8000-000000000003",
+      order: { type: "choosePath", path: "fermentation" },
+    };
+    const reply = await handleOrder(deps, ALICE, body);
+    // La fourche n'est pas ouverte : le refus est noté, avec la branche demandée.
+    expect(describeOrder(ALICE, time.now, body, reply)).toMatchObject({
+      type: "choosePath:fermentation",
+      ok: false,
+      error: "locked",
+    });
+  });
+
   it("une demande mal formée n'est pas notée", async () => {
     const { deps, time } = setup();
     const reply = await handleOrder(deps, ALICE, { n: 1 });

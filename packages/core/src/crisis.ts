@@ -8,6 +8,7 @@
 import { BALANCE, CRISIS_KINDS } from "@o27/data";
 import type { CrisisKind, GeneFamily } from "@o27/data";
 import { familyGenes } from "./genes";
+import { anoxiaProof } from "./paths";
 import { ranking } from "./power";
 import { createRng } from "./rng";
 import { DAY_MS } from "./types";
@@ -50,6 +51,11 @@ function effectFor(place: number, adapted: boolean): number {
   return adapted ? Math.trunc(malus / 2) : malus;
 }
 
+/** Qui ne perd rien sans air (la Fermentation) ne perd rien à la crise anoxique ; il garde son bonus. */
+function spared(state: PlayerState, kind: CrisisKind, percent: number): number {
+  return kind === "anoxia" && anoxiaProof(state) ? Math.max(0, percent) : percent;
+}
+
 /** La crise telle que ce joueur la vit à l'instant de son état ; `null` avant son annonce. */
 export function crisisOf(state: PlayerState): Crisis | null {
   if (state.tier < RULES.tier) return null;
@@ -61,7 +67,14 @@ export function crisisOf(state: PlayerState): Crisis | null {
   const phase: CrisisPhase = state.now < startsAt ? "warning" : state.now < endsAt ? "on" : "done";
   const { mine, rows } = ranking(state, "power");
   const place = rows.length > 1 ? Math.floor(((mine.rank - 1) * 1000) / (rows.length - 1)) : 0;
-  return { kind, phase, startsAt, endsAt, adapted, percent: effectFor(place, adapted) };
+  return {
+    kind,
+    phase,
+    startsAt,
+    endsAt,
+    adapted,
+    percent: spared(state, kind, effectFor(place, adapted)),
+  };
 }
 
 /** Ce que la crise ajoute (ou retire) à la production du joueur en ce moment, en pourcentage. */

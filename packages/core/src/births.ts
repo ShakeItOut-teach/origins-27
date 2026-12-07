@@ -1,10 +1,17 @@
-/** Ce que la cellule produit et ce que ses cellules filles mangent ; les naissances et la famine. */
+/**
+ * Ce que la cellule produit et ce que ses cellules filles mangent ; l'ordre de les faire naître,
+ * les naissances et la famine.
+ */
 import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
+import type { TroopId } from "@o27/data";
 import { crisisPercent, crisisRate } from "./crisis";
-import { partySize, trainMs, upkeepRate, upkeepSeries } from "./hunt";
+import { troopUnlocked } from "./genes";
+import { canTrain, partySize, trainMs, upkeepRate, upkeepSeries } from "./hunt";
+import { troopRefusal } from "./paths";
 import type { UpkeepSeries } from "./hunt";
 import { capacity, productionRate } from "./stats";
-import type { PlayerState, Step, Training } from "./types";
+import { MICRO } from "./types";
+import type { OrderErrorCode, PlayerState, Step, Training } from "./types";
 
 /** Ce que la cellule produit vraiment : la production, une fois la crise de saison comptée. */
 export function made(state: PlayerState, id: "sugar" | "bricks" | "proteins"): number {
@@ -244,5 +251,43 @@ export function bornBatch(current: PlayerState, limits: BirthLimits): Step {
       training: left <= 0 ? null : { ...training, remaining: left, nextAt: last + interval },
     },
     events: [{ type: "troopBorn", at: last, troop: training.troop, count }],
+  };
+}
+
+/**
+ * L'ordre de faire naître des cellules filles : payées d'avance, elles naissent une à une à la
+ * Pouponnière. Une troupe des 27 chemins demande sa branche (`troopRefusal`).
+ */
+export function trainTroop(
+  state: PlayerState,
+  troop: TroopId,
+  count: number,
+): Step | { readonly error: OrderErrorCode } {
+  if (!canTrain(state)) return { error: "notBuilt" };
+  if (!troopUnlocked(state, troop)) return { error: troopRefusal(state, troop) };
+  if (state.training !== null) return { error: "busy" };
+  const data = BALANCE.troops[troop];
+  const sugar = data.cost.sugar * MICRO * count;
+  const bricks = data.cost.bricks * MICRO * count;
+  const proteins = data.proteins * MICRO * count;
+  if (
+    state.resources.sugar < sugar ||
+    state.resources.bricks < bricks ||
+    state.resources.proteins < proteins
+  ) {
+    return { error: "insufficient" };
+  }
+  return {
+    state: {
+      ...state,
+      resources: {
+        ...state.resources,
+        sugar: state.resources.sugar - sugar,
+        bricks: state.resources.bricks - bricks,
+        proteins: state.resources.proteins - proteins,
+      },
+      training: { troop, remaining: count, nextAt: state.now + trainMs(state, troop) },
+    },
+    events: [],
   };
 }

@@ -6,6 +6,7 @@
 import { z } from "zod";
 import { UnlockSchema } from "./schema";
 import type { Unlock } from "./schema";
+import type { OrderType } from "./ids";
 
 export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
   {
@@ -131,6 +132,14 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
  * même si la condition du suivant est remplie : on livre un palier fini à la fois.
  */
 export const MAX_RELEASED_TIER = 12;
+
+/**
+ * Les ordres d'une mécanique déjà construite mais pas encore ouverte (ADR 0077) : ils ne sont
+ * dans aucun palier, et le moteur les refuse à tous les joueurs (`locked`). La tâche qui ouvre
+ * la mécanique les range dans la table et les retire d'ici. `choosePath`, les 27 chemins : RJ-09
+ * l'ouvre quand les trois fourches sont prêtes (ADR 0069).
+ */
+export const UNOPENED_ORDERS: readonly OrderType[] = ["choosePath"];
 
 /** Premier palier où un joueur peut être attaqué. */
 export const FIRST_ATTACKABLE_TIER = 5;

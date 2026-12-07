@@ -16,15 +16,18 @@ import {
   RESOURCE_IDS,
   TROOP_IDS,
 } from "@o27/data";
-import type { CounterId, MutationId, OrganelleId, ResourceId, TraitId, TroopId } from "@o27/data";
+import type { CounterId, MutationId, OrganelleId, ResourceId, TraitId } from "@o27/data";
 import { createRng } from "./rng";
 import { readBattle, writeBattle } from "./save-battle";
+import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
+import { noChoices } from "./paths";
 import {
   LATER_TROOPS,
   readApex,
   readNight,
   readRewards,
   readWhere,
+  readZone,
   sortedByKey,
   writeRewards,
   writeWhere,
@@ -68,7 +71,8 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 14,
+    version: 15,
+    paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
     boosts: 0,
@@ -334,7 +338,7 @@ export function serializeState(state: PlayerState): string {
             proteins: state.raid.proteins,
             energy: state.raid.energy,
             restMs: state.raid.restMs,
-            party: pick(TROOP_IDS, state.raid.party),
+            party: writeTroops(state.raid.party),
             startedAt: state.raid.startedAt,
             arrivesAt: state.raid.arrivesAt,
             resolveAt: state.raid.resolveAt,
@@ -345,7 +349,7 @@ export function serializeState(state: PlayerState): string {
                 : {
                     won: state.raid.outcome.won,
                     struck: state.raid.outcome.struck,
-                    losses: pick(TROOP_IDS, state.raid.outcome.losses),
+                    losses: writeTroops(state.raid.outcome.losses),
                     ...(state.raid.outcome.battle === undefined
                       ? {}
                       : { battle: writeBattle(state.raid.outcome.battle) }),
@@ -360,11 +364,11 @@ export function serializeState(state: PlayerState): string {
         : {
             attack: state.escort.attack,
             slot: state.escort.slot,
-            party: pick(TROOP_IDS, state.escort.party),
+            party: writeTroops(state.escort.party),
             startedAt: state.escort.startedAt,
             arrivesAt: state.escort.arrivesAt,
             returnsAt: state.escort.returnsAt,
-            losses: pick(TROOP_IDS, state.escort.losses),
+            losses: writeTroops(state.escort.losses),
             ...(state.escort.battle === undefined
               ? {}
               : { battle: writeBattle(state.escort.battle) }),
@@ -380,14 +384,7 @@ export function serializeState(state: PlayerState): string {
       week: state.duels.week,
       lost: pick(RESOURCE_IDS, state.duels.lost),
     },
-    intel: Object.fromEntries(
-      Object.keys(state.intel)
-        .sort()
-        .flatMap((id) => {
-          const entry = state.intel[id];
-          return entry === undefined ? [] : [[id, writeIntel(entry)]];
-        }),
-    ),
+    intel: writeIntels(state.intel),
     spiedUntil: sortedByKey(state.spiedUntil),
     spyLevels: sortedByKey(state.spyLevels),
     spies: state.spies,
@@ -398,7 +395,8 @@ export function serializeState(state: PlayerState): string {
     nightStart: state.nightStart,
     nightOffUntil: state.nightOffUntil,
     nightReadyAt: state.nightReadyAt,
-    troops: pick(TROOP_IDS, state.troops),
+    troops: writeTroops(state.troops),
+    ...writePaths(state),
     training:
       state.training === null
         ? null
@@ -417,7 +415,7 @@ export function serializeState(state: PlayerState): string {
             proteins: state.hunt.proteins,
             energy: state.hunt.energy,
             restMs: state.hunt.restMs,
-            party: pick(TROOP_IDS, state.hunt.party),
+            party: writeTroops(state.hunt.party),
             startedAt: state.hunt.startedAt,
             arrivesAt: state.hunt.arrivesAt,
             resolveAt: state.hunt.resolveAt,
@@ -428,7 +426,7 @@ export function serializeState(state: PlayerState): string {
                 : {
                     won: state.hunt.outcome.won,
                     struck: state.hunt.outcome.struck,
-                    losses: pick(TROOP_IDS, state.hunt.outcome.losses),
+                    losses: writeTroops(state.hunt.outcome.losses),
                   },
             cancelled: state.hunt.cancelled,
           },
@@ -738,28 +736,6 @@ function readDuels(value: unknown): Duels {
   };
 }
 
-function writeIntel(intel: HumanIntel): HumanIntel {
-  return {
-    at: intel.at,
-    level: intel.level,
-    total: intel.total,
-    sugar: intel.sugar,
-    bricks: intel.bricks,
-    proteins: intel.proteins,
-    defense: intel.defense,
-    troopsLow: intel.troopsLow,
-    troopsHigh: intel.troopsHigh,
-    troops:
-      intel.troops === null
-        ? null
-        : (Object.fromEntries(TROOP_IDS.map((id) => [id, intel.troops?.[id] ?? 0])) as Record<
-            TroopId,
-            number
-          >),
-    shieldUntil: intel.shieldUntil,
-  };
-}
-
 function readIntel(value: unknown): Record<string, HumanIntel> {
   if (!isRecord(value)) return {};
   const found: Record<string, HumanIntel> = {};
@@ -890,7 +866,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
   if (
     !isRecord(raw) ||
     typeof version !== "number" ||
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].includes(version)
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].includes(version)
   ) {
     throw new TypeError("sauvegarde invalide : version");
   }
@@ -914,7 +890,8 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     throw new TypeError("sauvegarde invalide : carte");
   }
   return {
-    version: 14,
+    version: 15,
+    ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance),
     daily: version < 11 ? { day: 0, wins: 0, losses: 0 } : readDaily(raw.daily),
@@ -940,8 +917,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     evolutions: version < 9 ? fill(EVOLUTION_IDS, 0) : readCounts(EVOLUTION_IDS, raw.evolutions),
     research: version < 9 ? null : readResearch(raw.research),
     // Avant l'océan : le joueur est dans les abysses et n'a touché à aucun gisement.
-    zone:
-      version < 6 || !isCount(raw.zone) ? 0 : Math.min(raw.zone, BALANCE.ocean.zones.length - 1),
+    zone: readZone(raw, version),
     taken: version < 6 ? {} : readPlaceTimes(raw.taken),
     ...readWhere(raw, version),
     // Avant les rivaux : ni attaque en cours, ni espionnage, ni protection.

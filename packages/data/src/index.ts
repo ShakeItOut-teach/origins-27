@@ -42,7 +42,9 @@ export { GESTURE_KEEP_DAYS, GESTURE_MAX, GESTURES, GestureCountSchema } from "./
 export type { Gesture, Gestures } from "./gestures";
 export { SOUND_DEFAULTS, SOUND_EARLY_CUT_MS, SOUND_GESTURES } from "./sound";
 export type { SoundGesture } from "./sound";
-export { UNLOCKS, MAX_RELEASED_TIER, FIRST_ATTACKABLE_TIER } from "./unlocks";
+export { UNLOCKS, MAX_RELEASED_TIER, FIRST_ATTACKABLE_TIER, UNOPENED_ORDERS } from "./unlocks";
+export { PATHS, PathsSchema } from "./paths";
+export type { Paths } from "./paths";
 export { FAQS, FAQ_IDS, HELP_GESTURES, faqTier } from "./faq";
 export type { Faq, FaqId } from "./faq";
 export {

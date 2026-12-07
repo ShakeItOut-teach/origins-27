@@ -282,6 +282,7 @@ export const ORDER_TYPES = [
   "declareWar",
   "makePeace",
   "claimTutorial",
+  "choosePath",
 ] as const;
 export type OrderType = (typeof ORDER_TYPES)[number];
 
@@ -296,7 +297,8 @@ export const PLACE_RESOURCE: Readonly<Record<PlaceKind, ResourceId>> = {
 
 /**
  * Les cellules filles, et la sorte de proie contre laquelle chacune compte double.
- * Les trois premières sont de rang 1 ; les quatre suivantes, de rang 2, demandent des gènes.
+ * Les trois premières sont de rang 1 ; les suivantes, de rang 2 à 5, demandent des gènes ; les
+ * dernières, celles d'une branche des 27 chemins, demandent la branche à la place des gènes.
  */
 export const TROOP_IDS = [
   "hunter",
@@ -318,10 +320,22 @@ export const TROOP_IDS = [
   "trilobite",
   "conodont",
   "nautiloid",
+  "diatom",
+  "beggiatoa",
+  "metopus",
 ] as const;
 export type TroopId = (typeof TROOP_IDS)[number];
 export const PREY_KINDS = ["soft", "aggressive", "fleeing"] as const;
 export type PreyKind = (typeof PREY_KINDS)[number];
+
+/**
+ * Les 27 chemins (spécification du 2026-12-06, ADR 0069) : à chaque fourche, le joueur prend une
+ * branche pour toute la saison. La première fourche est celle du souffle (respirer).
+ */
+export const PATH_FORKS = ["breath"] as const;
+export type PathFork = (typeof PATH_FORKS)[number];
+export const PATH_IDS = ["photosynthesis", "chemosynthesis", "fermentation"] as const;
+export type PathId = (typeof PATH_IDS)[number];
 
 /**
  * Les quêtes du jour. Chacune rappelle un geste du jeu ; les dernières sont des défis,

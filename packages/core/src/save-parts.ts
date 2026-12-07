@@ -6,6 +6,7 @@
  */
 import { BALANCE, REWARD_CHEST_KINDS, TROOP_IDS, TUTORIAL_IDS } from "@o27/data";
 import type { TroopId, TutorialId } from "@o27/data";
+import { PATH_TROOPS } from "./paths";
 import type { CellMove, OceanCell, PlayerState, RewardChest } from "./types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -143,12 +144,19 @@ export function readWhere(raw: Readonly<Record<string, unknown>>, version: numbe
 }
 
 /**
- * Les cellules filles venues après celles de rang 1 (de rang 2 et plus) : une sauvegarde plus
- * ancienne n'en a simplement aucune.
+ * Les cellules filles venues après celles de rang 1 (de rang 2 et plus, et celles des branches) :
+ * une sauvegarde plus ancienne n'en a simplement aucune. Une troupe de branche à zéro n'est
+ * jamais écrite (`save-paths.ts`).
  */
 export const LATER_TROOPS: readonly TroopId[] = TROOP_IDS.filter(
-  (id) => BALANCE.troops[id].family !== null,
+  (id) => BALANCE.troops[id].family !== null || PATH_TROOPS.includes(id),
 );
+
+/** La zone de l'océan ; avant l'océan (version 6), le joueur est dans les abysses. */
+export function readZone(raw: Readonly<Record<string, unknown>>, version: number): number {
+  const zone = raw.zone;
+  return version < 6 || !isCount(zone) ? 0 : Math.min(zone, BALANCE.ocean.zones.length - 1);
+}
 
 /** La sortie des eaux en cours ; une sauvegarde d'avant la course n'en a aucune. */
 export function readApex(value: unknown): PlayerState["apex"] {

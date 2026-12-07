@@ -9,9 +9,11 @@ import { allianceTechLevel, bannerOf } from "./banners";
 import { characterAt } from "./character";
 import { along } from "./curve";
 import { humansBySlot } from "./crowd";
-import { attackTroops, line, side, withFoeAt } from "./battle";
+import { attackTroops, line, side, troopDefense, versusPower, withFoeAt } from "./battle";
+import { NO_PATHS, rivalPaths } from "./paths";
+import type { FoePaths } from "./paths";
 import { anoxiaAt } from "./events";
-import { combatLossPercent, partyPower, spared, takeLosses } from "./hunt";
+import { combatLossPercent, spared, takeLosses } from "./hunt";
 import { modifierPercent, travelMs } from "./stats";
 import { cellRng, drawKind, drawName, drawTemper, organismDraw } from "./rival-draws";
 import type { Battle, PlayerState, Raid, Step } from "./types";
@@ -307,13 +309,15 @@ export function raidOffer(state: PlayerState, rival: Rival, at: number): RaidOff
 /**
  * La force d'une attaque : celle du groupe face au tempérament de la cible, et davantage si le
  * joueur attrape la bulle pendant le combat. Aucun hasard : la plus forte des deux gagne.
+ * `foe` : les branches de la cible (le contre des 27 chemins) ; aucune par défaut.
  */
 export function raidForce(
   party: Readonly<Record<TroopId, number>>,
   kind: PreyKind,
   struck: boolean,
+  foe: FoePaths = NO_PATHS,
 ): number {
-  const power = partyPower(party, kind);
+  const power = versusPower(party, kind, foe);
   return struck
     ? Math.floor((power * (100 + BALANCE.rivals.raid.strikeAttackPercent)) / 100)
     : power;
@@ -324,8 +328,14 @@ export function raidWins(force: number, guard: number): boolean {
   return force > guard;
 }
 
-/** Les morceaux de la défense du joueur : ses cellules, sa membrane et sa Paroi, ses bonus. */
-export function defenseParts(state: PlayerState): {
+/**
+ * Les morceaux de la défense du joueur : ses cellules, sa membrane et sa Paroi, ses bonus.
+ * `foe` : les branches de l'attaquant (le contre des 27 chemins) ; aucune par défaut.
+ */
+export function defenseParts(
+  state: PlayerState,
+  foe: FoePaths = NO_PATHS,
+): {
   readonly cells: number;
   readonly wall: number;
   readonly bonusPercent: number;
@@ -333,7 +343,7 @@ export function defenseParts(state: PlayerState): {
 } {
   let cells = 0;
   // Chaque sorte de cellule fille défend plus ou moins bien.
-  for (const id of TROOP_IDS) cells += state.troops[id] * BALANCE.troops[id].defense;
+  for (const id of TROOP_IDS) cells += state.troops[id] * troopDefense(id, foe);
   // La membrane compte pour 1 : une défense n'est jamais nulle.
   let wall = 1;
   for (const id of ORGANELLE_IDS) {
@@ -383,10 +393,11 @@ export function raidBattle(
   losses: Readonly<Record<TroopId, number>>,
   lossPercent: number,
 ): Battle {
-  const cells = partyPower(raid.party, raid.kind);
-  const force = raidForce(raid.party, raid.kind, struck);
+  const foe = rivalPaths(state, raid.rival, raid.startedAt);
+  const cells = versusPower(raid.party, raid.kind, foe);
+  const force = raidForce(raid.party, raid.kind, struck, foe);
   const attacker = side(
-    attackTroops(raid.party, raid.kind, losses),
+    attackTroops(raid.party, raid.kind, losses, foe),
     [line("strike", force - cells, BALANCE.rivals.raid.strikeAttackPercent)],
     lossPercent,
   );
@@ -406,7 +417,8 @@ export function raidBattle(
  * Pas de hasard : la force décide. L'attaquant perd d'autant moins qu'il était fort.
  */
 export function resolveRaid(state: PlayerState, raid: Raid, at: number, struck: boolean): Step {
-  const force = raidForce(raid.party, raid.kind, struck);
+  const foe = rivalPaths(state, raid.rival, raid.startedAt);
+  const force = raidForce(raid.party, raid.kind, struck, foe);
   const won = raidWins(force, raid.power);
   const percent = combatLossPercent(BALANCE.rivals.combat.attackerLossPercent, force, raid.power);
   const losses = spared(state, takeLosses(raid.party, percent, true));

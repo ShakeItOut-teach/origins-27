@@ -136,11 +136,11 @@ Les zones sont celles de l'océan : 0 les abysses (ouverte au jour 1), 1 minuit 
 
 ### Fourche 1 — Respirer (jour 4, palier 7)
 
-| Branche (mot simple)    | Effet                                                                                                                                                   | Caractère sur la cellule  | Troupe    |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | --------- |
-| Photosynthèse (Lumière) | sucre produit **+3 %, +4 % par zone** : 3 / 7 / 11 / 15 % des abysses à la zone éclairée (règle nouvelle : un bonus qui suit la zone)                   | chloroplastes verts       | Diatomée  |
-| Chimiosynthèse (Soufre) | sucre produit **+18 %, −5 % par zone** : 18 / 13 / 8 / 3 %                                                                                              | globules de soufre jaunes | Beggiatoa |
-| Fermentation (Sans air) | sucre produit **+8 %** partout ; **ne perd rien sans air** : ni les −30 % d'une zone anoxique (`balance.ts:693`), ni la crise anoxique (règle nouvelle) | bulles de gaz             | Metopus   |
+| Branche (mot simple)    | Effet                                                                                                                                                                                         | Caractère sur la cellule  | Troupe    |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- | --------- |
+| Photosynthèse (Lumière) | sucre produit **+3 %, +4 % par zone** : 3 / 7 / 11 / 15 % des abysses à la zone éclairée (règle nouvelle : un bonus qui suit la zone)                                                         | chloroplastes verts       | Diatomée  |
+| Chimiosynthèse (Soufre) | sucre produit **+18 %, −5 % par zone** : 18 / 13 / 8 / 3 %                                                                                                                                    | globules de soufre jaunes | Beggiatoa |
+| Fermentation (Sans air) | sucre produit **+8 %** partout ; **ne perd rien sans air** : ni les −30 % d'une zone anoxique (`BALANCE.events.anoxia`, `packages/data/src/events.ts`), ni la crise anoxique (règle nouvelle) | bulles de gaz             | Metopus   |
 
 Ce que chaque branche dit au joueur : la Chimiosynthèse est forte tout de suite, dans les
 profondeurs ; la Photosynthèse grandit en remontant vers la lumière ; la Fermentation est
@@ -266,13 +266,13 @@ En attaque, cela s'applique à l'attaque de la troupe ; en défense, à sa défe
 camps sont touchés dans le même combat : quand une Colonie attaque une Coque, ses Volvox
 comptent double et les Coccolithophores d'en face comptent moitié. Les autres troupes (rangs
 1 à 5 à gènes) ne sont pas touchées. Rien n'est tiré au sort : à forces et branches égales,
-même issue (règle B-25 ; le test « même combat, trois graines, même issue » est à construire
-dans RJ-04).
+même issue (règle B-25 ; le test « même combat, trois graines, même issue » est construit
+par RJ-04 : `packages/core/src/paths-combat.test.ts`, pillage, attaque subie et duel).
 
 ### Pourquoi ×2 et ×½
 
 - C'est le multiplicateur que le jeu emploie déjà contre les proies (`BALANCE.hunt.strongMultiplier`
-  2, `balance.ts:491` ; `attackEach`, `packages/core/src/battle.ts:15-20`) et celui de l'ancien
+  2, `balance.ts:491` ; `attackEach`, `packages/core/src/battle.ts`) et celui de l'ancien
   jeu, avec son ×½ (`js/05-troupes.js:74`). Le joueur n'apprend qu'une idée : double ou moitié.
 - Il ne touche que les troupes de branche : le contre pèse ce que le joueur a choisi d'y mettre.
   Avec la moitié de ses cellules du rang dans sa troupe de branche, le contre déplace le
@@ -282,23 +282,26 @@ dans RJ-04).
 - Données : `BALANCE.paths.counter = { strongPercent: 200, weakPercent: 50 }` et, par fourche,
   l'ordre du cercle (`cycle`, trois branches : chacune bat la suivante, la dernière bat la
   première). Deux nombres et trois listes.
+- Les cellules gardent des valeurs entières (RJ-04) : la force ou la défense d'une cellule de
+  branche est multipliée puis **arrondie au-dessus**, cellule par cellule. Le ×½ d'une Diatomée
+  (force 1) vaut donc encore 1, jamais 0 (`troopAttack`, `troopDefense`, `battle.ts`).
 
 ### À quoi il s'applique
 
-| Combat                                                                                  | Le contre s'applique ?                                                   |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Attaque d'un humain contre un humain (`resolveDuel`, `packages/core/src/versus.ts:348`) | oui, des deux côtés                                                      |
-| Renforts d'un allié                                                                     | oui, en défense, selon la branche de l'allié contre celle de l'attaquant |
-| Attaque d'un organisme simulé (pillage)                                                 | oui, du côté du joueur, contre la branche de l'organisme (partie 9)      |
-| Attaque reçue d'un organisme simulé                                                     | oui, sur la défense du joueur                                            |
-| Chasse d'une proie, d'un prédateur, du Léviathan, apprivoisement                        | non : les proies n'ont pas de branche ; la sorte de proie seule compte   |
+| Combat                                                                              | Le contre s'applique ?                                                   |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Attaque d'un humain contre un humain (`resolveDuel`, `packages/core/src/versus.ts`) | oui, des deux côtés                                                      |
+| Renforts d'un allié                                                                 | oui, en défense, selon la branche de l'allié contre celle de l'attaquant |
+| Attaque d'un organisme simulé (pillage)                                             | oui, du côté du joueur, contre la branche de l'organisme (partie 9)      |
+| Attaque reçue d'un organisme simulé                                                 | oui, sur la défense du joueur                                            |
+| Chasse d'une proie, d'un prédateur, du Léviathan, apprivoisement                    | non : les proies n'ont pas de branche ; la sorte de proie seule compte   |
 
 ### Avec `STRONG_AGAINST`
 
-`STRONG_AGAINST` (`packages/data/src/ids.ts:324-348`) donne ×2 à une troupe contre une sorte
+`STRONG_AGAINST` (`packages/data/src/troops.ts`) donne ×2 à une troupe contre une sorte
 de proie. Un organisme ou un humain a aussi une sorte, tirée par la graine de sa place
 (`packages/core/src/rivals.ts:125`), et l'attaque la compte déjà (`partyPower`,
-`packages/core/src/hunt.ts:45-54` ; `raidForce`, `rivals.ts:321`). Proposé : **jamais deux
+`packages/core/src/hunt.ts` ; `raidForce`, `rivals.ts`). Proposé : **jamais deux
 multiplicateurs sur la même cellule.** Contre un adversaire qui a choisi à la fourche d'une
 troupe de branche, c'est le contre de branche qui compte pour elle, à la place de sa sorte de
 proie. Contre une proie, c'est la sorte de proie. Les troupes à gènes gardent leur sorte
@@ -310,7 +313,7 @@ partout. Ainsi aucune cellule ne compte ×4 ni ×¼.
   espionner (la cellule n'est jamais cachée). Il faut seulement la regarder.
 - L'écran d'attaque montre, ligne par ligne, le multiplicateur de chaque troupe : ×2 en vert,
   ×½ en rouge, comme le « fort contre » d'aujourd'hui (`BattleTroop.strong`,
-  `battle.ts:23-31`, qui gagnerait un `weak`).
+  `attackTroops`, `battle.ts`, qui gagnerait un `weak` ; pas encore fait : RJ-05).
 - Combien l'adversaire a de troupes de branche, c'est l'espionnage qui le dit (Récepteurs ;
   seuils `BALANCE.rivals.spy.reveal`, `balance.ts:566`). L'Ocelle espionne avec deux niveaux de
   plus et déjoue mieux les espions.
@@ -320,14 +323,14 @@ partout. Ainsi aucune cellule ne compte ×4 ni ×¼.
 Aucune règle de plus : les combos naissent des effets ci-dessus, et chacun se chiffre. Les
 deux premiers sont les exemples que le propriétaire a vus.
 
-| Combo                         | Ce qui se passe                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Fermentation + Coque**      | Pendant la crise anoxique (un monde sur trois ; le monde 27 des robots la tire), les mieux classés perdent jusqu'à 25 % de production (`maxMalusPercent`, `balance.ts:739` ; `crisis.ts:45-51`). Les robots perdent 24 % de sucre le jour 19 : leur armée a faim et fond (de 370 à 156 Venimeuses, graine 1). La Fermentation ne perd rien et nourrit toute son armée ; la Coque la défend (+15 %, ×2 contre un Grand prédateur). C'est l'espèce qui tient la zone sans air. |
-| **Ocelle + Grand prédateur**  | L'Ocelle voit les troupes exactes de sa cible là où un autre se ferait déjouer (deux niveaux d'espion de plus). Le Grand prédateur choisit une Colonie (rapport des forces +38 %) et évite une Coque (−33 %) : il ne se trompe plus de proie.                                                                                                                                                                                                                                |
-| Chimiosynthèse + Magnétosomes | Fort dès le jour 4 dans les profondeurs (+18 % de sucre), et des trajets 20 % plus courts : le pillard du début de saison.                                                                                                                                                                                                                                                                                                                                                   |
-| Photosynthèse + Colonie       | +15 % de sucre en zone éclairée et −10 % d'entretien : un quart d'armée en plus à nourrir pendant la course à l'APEX (jour 21).                                                                                                                                                                                                                                                                                                                                              |
-| Pseudopodes + Grand prédateur | Attaque +15 % et butin +25 % : le pilleur de fin de saison.                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| Fermentation + Pseudopodes    | Une zone anoxique affaiblit la garde des organismes de 30 % (`guardPercent`, `balance.ts:693`) et la production de tous ; la Fermentation y produit à plein et y pille plus.                                                                                                                                                                                                                                                                                                 |
+| Combo                         | Ce qui se passe                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Fermentation + Coque**      | Pendant la crise anoxique (un monde sur trois ; le monde 27 des robots la tire), les mieux classés perdent jusqu'à 25 % de production (`maxMalusPercent`, `packages/data/src/events.ts` ; `effectFor`, `crisis.ts`). Les robots perdent 24 % de sucre le jour 19 : leur armée a faim et fond (de 370 à 156 Venimeuses, graine 1). La Fermentation ne perd rien et nourrit toute son armée ; la Coque la défend (+15 %, ×2 contre un Grand prédateur). C'est l'espèce qui tient la zone sans air. |
+| **Ocelle + Grand prédateur**  | L'Ocelle voit les troupes exactes de sa cible là où un autre se ferait déjouer (deux niveaux d'espion de plus). Le Grand prédateur choisit une Colonie (rapport des forces +38 %) et évite une Coque (−33 %) : il ne se trompe plus de proie.                                                                                                                                                                                                                                                    |
+| Chimiosynthèse + Magnétosomes | Fort dès le jour 4 dans les profondeurs (+18 % de sucre), et des trajets 20 % plus courts : le pillard du début de saison.                                                                                                                                                                                                                                                                                                                                                                       |
+| Photosynthèse + Colonie       | +15 % de sucre en zone éclairée et −10 % d'entretien : un quart d'armée en plus à nourrir pendant la course à l'APEX (jour 21).                                                                                                                                                                                                                                                                                                                                                                  |
+| Pseudopodes + Grand prédateur | Attaque +15 % et butin +25 % : le pilleur de fin de saison.                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Fermentation + Pseudopodes    | Une zone anoxique affaiblit la garde des organismes de 30 % (`guardPercent`, `balance.ts:693`) et la production de tous ; la Fermentation y produit à plein et y pille plus.                                                                                                                                                                                                                                                                                                                     |
 
 Les combos sont à vérifier sur les 27 espèces par la mesure de RJ-04 (partie 13).
 
@@ -391,7 +394,8 @@ Les combos sont à vérifier sur les 27 espèces par la mesure de RJ-04 (partie 
   mutations. Les troupes de branche ne demandent aucun gène. Mêler les familles reste le jeu des
   gènes ; choisir un chemin est un autre jeu, à côté.
 - **La crise.** Deux gènes de la bonne famille divisent toujours le malus par deux
-  (`adaptedGenes`, `balance.ts:742`). La Fermentation l'annule, mais seulement pour la crise
+  (`adaptedGenes`, `packages/data/src/events.ts`). La Fermentation l'annule, mais seulement
+  pour la crise
   anoxique : contre la glaciation et la météorite, elle ne fait rien.
 - **Les évolutions de la recherche.** Sans le tirage (RJ-03), les douze s'expriment toutes, sans
   bonus de saison. Aucune branche ne renforce une évolution : ce serait refaire la « favorisée »
@@ -484,11 +488,13 @@ d'identifiant de joueur dans le relevé) :
 
 ## 14. La compatibilité (C-16, B-20)
 
-- **Sauvegardes.** L'état gagne `paths` (trois branches, chacune `null` tant que non choisie)
-  et neuf troupes de plus dans `troops` : la version de sauvegarde monte d'un cran
-  (`SAVE_VERSION`, 13 aujourd'hui, `packages/core/src/save-version.ts:9` ; plus si RJ-03 l'a déjà
-  montée). Une sauvegarde d'avant se relit avec trois
-  `null` et zéro troupe de branche ; un exemple figé de la version suivante rejoint les tests (B-20).
+- **Sauvegardes.** L'état gagne `paths` (une branche par fourche, `null` tant que non choisie)
+  et une troupe par branche dans `troops` : la version de sauvegarde monte d'un cran à chaque
+  lot. RJ-04 l'a montée à 15 pour la fourche du souffle (`SAVE_VERSION`,
+  `packages/core/src/save-version.ts` ; `save-paths.ts`). Une sauvegarde d'avant se relit avec
+  `null` et zéro troupe de branche ; l'exemple figé `SAVE_V15` est dans les tests (B-20). Pour
+  qu'une partie sans branche se réécrive à l'identique, `paths` n'est écrit qu'une fois une
+  branche prise, et une troupe de branche à zéro n'est pas écrite.
 - **Mondes déjà ouverts.** Mis en ligne en pleine saison, rien n'est retiré : chaque joueur voit
   s'ouvrir, une à une, les fourches des paliers qu'il a déjà atteints, et choisit à son rythme.
   Les branches des organismes viennent d'une suite tirée à part : aucun nom, aucune sorte, aucun
@@ -496,8 +502,9 @@ d'identifiant de joueur dans le relevé) :
 - **Pages restées ouvertes.** Une page d'avant reçoit une partie de la version suivante : elle propose de
   recharger, sans boucler (règle C-16, mécanisme existant de `isNewerSave`,
   `save-version.ts:12-16`). Elle n'envoie jamais `choosePath`.
-- **Nouveau site, ancien serveur.** Le site ne montre la fourche que si la partie reçue porte
-  `paths` ; un refus de `choosePath` par un serveur qui ne le connaît pas propose de recharger
+- **Nouveau site, ancien serveur.** Le site ne montre la fourche que si la partie reçue est de
+  la version 15 ou plus (`paths` n'y est écrit qu'après un choix : sa présence ne suffit pas) ;
+  un refus de `choosePath` par un serveur qui ne le connaît pas propose de recharger
   plus tard, sans réessayer en boucle.
 - **La foule.** La vitrine d'un humain (`HumanCard`, `packages/core/src/types/crowd.ts:8-37`)
   gagne un champ facultatif `paths`, comme `x` et `y` : un ancien appareil l'ignore ; sans lui,

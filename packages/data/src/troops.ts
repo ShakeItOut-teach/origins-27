@@ -51,6 +51,9 @@ export const TroopsSchema = z.strictObject({
   trilobite: TroopSchema,
   conodont: TroopSchema,
   nautiloid: TroopSchema,
+  diatom: TroopSchema,
+  beggiatoa: TroopSchema,
+  metopus: TroopSchema,
 } satisfies Record<(typeof TROOP_IDS)[number], unknown>);
 
 export const TROOPS = {
@@ -282,6 +285,44 @@ export const TROOPS = {
     carry: 70,
     upkeep: 8,
   },
+  // La fourche du souffle (les 27 chemins) : des troupes de rang 2, ouvertes par une branche et
+  // non par des gènes. Elles n'existent que pour qui a pris leur branche (`data/paths.ts`).
+  diatom: {
+    tier: 7,
+    family: null,
+    genes: 0,
+    cost: { sugar: 60, bricks: 50 },
+    proteins: 2,
+    seconds: 60,
+    power: 1,
+    defense: 4,
+    carry: 3,
+    upkeep: 2,
+  },
+  beggiatoa: {
+    tier: 7,
+    family: null,
+    genes: 0,
+    cost: { sugar: 90, bricks: 30 },
+    proteins: 4,
+    seconds: 60,
+    power: 4,
+    defense: 2,
+    carry: 1,
+    upkeep: 2,
+  },
+  metopus: {
+    tier: 7,
+    family: null,
+    genes: 0,
+    cost: { sugar: 70, bricks: 40 },
+    proteins: 3,
+    seconds: 50,
+    power: 3,
+    defense: 3,
+    carry: 2,
+    upkeep: 2,
+  },
 } satisfies z.input<typeof TroopsSchema>;
 
 /** La sorte de proie contre laquelle chaque cellule fille compte double (`null` : aucune). */
@@ -309,4 +350,8 @@ export const STRONG_AGAINST: Readonly<Record<TroopId, PreyKind | null>> = {
   trilobite: "aggressive",
   conodont: "fleeing",
   nautiloid: null,
+  // Les troupes de la fourche du souffle (les 27 chemins) : elles ne demandent aucun gène.
+  diatom: "aggressive",
+  beggiatoa: "soft",
+  metopus: "fleeing",
 };

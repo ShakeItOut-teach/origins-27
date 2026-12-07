@@ -216,7 +216,7 @@ describe("place dans la goutte", () => {
 
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
-    expect(back.state.version).toBe(14);
+    expect(back.state.version).toBe(15);
     expect(back.state.counters.harvests).toBe(3);
     expect(back.state.worldSeed).toBe(27);
     expect(back.state.slot).toBeGreaterThan(first.state.slot);
@@ -400,6 +400,110 @@ describe("océan et alliances", () => {
       order: { type: "joinAlliance", banner: "pirates" },
     });
     expect(wrong.status).toBe("invalid");
+  });
+});
+
+describe("les 27 chemins : la fourche du souffle reste fermée en ligne (RJ-04, ADR 0077)", () => {
+  /** Un joueur du palier 9 au jour 10, Pouponnière construite, riche ; `paths` : ses branches. */
+  async function grown(paths: unknown = { breath: null }) {
+    const { deps, time, repo } = setup();
+    const start = await handleState(deps, ALICE);
+    if (start.status !== "done") throw new Error("état attendu");
+    const stored = await repo.load(ALICE);
+    if (stored === null) throw new Error("partie attendue");
+    const ready = {
+      ...start.state,
+      tier: 9,
+      organelles: { ...start.state.organelles, mitochondrion: 3, vacuole: 6, nursery: 3 },
+      resources: { sugar: 2_000 * MICRO, bricks: 2_000 * MICRO, proteins: 200 * MICRO },
+      nextRaidAt: START + 30 * DAY_MS,
+      paths,
+    };
+    await repo.commit({
+      playerId: ALICE,
+      expectedVersion: stored.version,
+      state: JSON.stringify(ready),
+      order: null,
+    });
+    time.now = START + 9 * DAY_MS + 60_000;
+    return { deps, repo };
+  }
+
+  it("le choix d'une branche passe le schéma, puis le moteur le refuse : la fourche est fermée", async () => {
+    const { deps, repo } = await grown();
+    for (const [n, path] of [
+      [70, "photosynthesis"],
+      [71, "chemosynthesis"],
+      [72, "fermentation"],
+    ] as const) {
+      const reply = await handleOrder(deps, ALICE, {
+        orderId: id(n),
+        order: { type: "choosePath", path },
+      });
+      expect(reply).toMatchObject({ status: "done", outcome: { ok: false, error: "locked" } });
+      if (reply.status === "done") expect(reply.state.paths).toEqual({ breath: null });
+    }
+    // Rien d'écrit dans la partie : ni branche, ni troupe de branche.
+    const saved = await repo.load(ALICE);
+    expect(saved?.state).not.toContain('"paths"');
+    expect(saved?.state).not.toContain("diatom");
+  });
+
+  it("une forme fausse est refusée avant le moteur", async () => {
+    const { deps } = await grown();
+    const wrong = [
+      { type: "choosePath" },
+      { type: "choosePath", path: "magnetosomes" },
+      { type: "choosePath", path: 3 },
+      { type: "choosePath", path: "fermentation", at: 0 },
+    ];
+    for (const [index, order] of wrong.entries()) {
+      const reply = await handleOrder(deps, ALICE, { orderId: id(80 + index), order });
+      expect(reply.status).toBe("invalid");
+    }
+  });
+
+  it("sans branche, aucune troupe de branche ne naît", async () => {
+    const { deps } = await grown();
+    for (const [n, troop] of [
+      [90, "diatom"],
+      [91, "beggiatoa"],
+      [92, "metopus"],
+    ] as const) {
+      const reply = await handleOrder(deps, ALICE, {
+        orderId: id(n),
+        order: { type: "trainTroop", troop, count: 1 },
+      });
+      expect(reply).toMatchObject({ status: "done", outcome: { ok: false, error: "locked" } });
+    }
+  });
+
+  it("une partie qui a une branche la garde ; un second choix est refusé ; une branche fermée n'a aucun ordre", async () => {
+    const chosen = { breath: { path: "fermentation", at: START + 4 * DAY_MS } };
+    const { deps, repo } = await grown(chosen);
+    const again = await handleOrder(deps, ALICE, {
+      orderId: id(100),
+      order: { type: "choosePath", path: "photosynthesis" },
+    });
+    expect(again).toMatchObject({ status: "done", outcome: { ok: false } });
+    if (again.status === "done") expect(again.state.paths).toEqual(chosen);
+    for (const [n, troop] of [
+      [101, "diatom"],
+      [102, "beggiatoa"],
+    ] as const) {
+      const closed = await handleOrder(deps, ALICE, {
+        orderId: id(n),
+        order: { type: "trainTroop", troop, count: 1 },
+      });
+      expect(closed).toMatchObject({ status: "done", outcome: { ok: false, error: "pathClosed" } });
+    }
+    const mine = await handleOrder(deps, ALICE, {
+      orderId: id(103),
+      order: { type: "trainTroop", troop: "metopus", count: 2 },
+    });
+    expect(mine).toMatchObject({ status: "done", outcome: { ok: true } });
+    const saved = await repo.load(ALICE);
+    expect(saved?.state).toContain('"paths":{"breath":{"path":"fermentation"');
   });
 });
 

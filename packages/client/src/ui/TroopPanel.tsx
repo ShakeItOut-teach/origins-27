@@ -4,6 +4,7 @@ import {
   maxTrainable,
   productionRate,
   trainMs,
+  troopShown,
   troopUnlocked,
   troopsOwned,
   upkeepRate,
@@ -42,7 +43,8 @@ export function TroopPanel({ state, lang, onOrder, onResearch, onGenes }: Props)
   const training = state.training;
   const upkeep = upkeepRate(state);
   const starving = upkeep > productionRate(state, "sugar");
-  const shown = TROOP_IDS.filter((id) => BALANCE.troops[id].tier <= state.tier);
+  // À son palier ; une troupe des 27 chemins, seulement avec sa branche (RJ-04).
+  const shown = TROOP_IDS.filter((id) => troopShown(state, id));
   // La première cellule fille encore fermée porte l'explication du chemin à suivre.
   const firstLocked = shown.find((id) => !troopUnlocked(state, id));
   // Le nombre que le joueur écrit pour chaque sorte de cellule fille.
