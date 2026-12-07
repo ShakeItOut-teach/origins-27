@@ -690,19 +690,30 @@ describe("garanties du moteur avec les rivaux", () => {
       fc.property(steps, (sequence) => {
         let state = atTier5({ hunter: 8, swift: 6 });
         let now = T0;
-        for (const [next, wait] of sequence) {
+        // Les invariants cassés, étape par étape : une seule vérification à la fin de la partie
+        // plutôt qu'une douzaine à chaque étape, qui coûtaient autant que la partie elle-même.
+        const broken: string[] = [];
+        const check = (step: number, holds: boolean, invariant: string): void => {
+          if (!holds) broken.push(`étape ${String(step)} : ${invariant}`);
+        };
+        sequence.forEach(([next, wait], step) => {
           now += wait;
           const result = applyOrder(state, next, now);
           state = result.ok ? result.state : advance(state, now).state;
-          for (const id of TROOP_IDS) expect(state.troops[id]).toBeGreaterThanOrEqual(0);
-          expect(troopsOwned(state)).toBeGreaterThanOrEqual(0);
-          expect(state.resources.sugar).toBeGreaterThanOrEqual(0);
-          expect(state.resources.bricks).toBeGreaterThanOrEqual(0);
-          expect(state.resources.proteins).toBeGreaterThanOrEqual(0);
-          expect(state.energy).toBeGreaterThanOrEqual(0);
-          expect(state.nextRaidAt).toBeGreaterThan(now);
-          expect(state.hunt === null || state.raid === null).toBe(true);
-        }
+          for (const id of TROOP_IDS) check(step, state.troops[id] >= 0, `${id} : jamais négatif`);
+          check(step, troopsOwned(state) >= 0, "cellules filles : jamais négatif");
+          check(step, state.resources.sugar >= 0, "sucre : jamais négatif");
+          check(step, state.resources.bricks >= 0, "briques : jamais négatif");
+          check(step, state.resources.proteins >= 0, "protéines : jamais négatif");
+          check(step, state.energy >= 0, "énergie : jamais négative");
+          check(step, state.nextRaidAt !== null && state.nextRaidAt > now, "une attaque à venir");
+          check(
+            step,
+            state.hunt === null || state.raid === null,
+            "jamais chasse et attaque à la fois",
+          );
+        });
+        expect(broken).toEqual([]);
       }),
     );
   });

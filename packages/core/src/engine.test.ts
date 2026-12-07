@@ -51,6 +51,26 @@ function deepFreeze<T>(value: T): T {
   return value;
 }
 
+/**
+ * Deux données identiques : mêmes nombres, mêmes textes, tableaux et objets simples aux mêmes
+ * clés. Plus exigeante que `toEqual` : quand elle dit oui, `toEqual` dit oui aussi. Tout ce
+ * qui n'est ni tableau ni objet simple (une date, un ensemble…) est renvoyé à `toEqual`.
+ */
+function sameData(one: unknown, other: unknown): boolean {
+  if (Object.is(one, other)) return true;
+  if (typeof one !== "object" || typeof other !== "object" || one === null || other === null) {
+    return false;
+  }
+  const kind = Object.getPrototypeOf(one) as unknown;
+  if (kind !== Object.getPrototypeOf(other)) return false;
+  if (kind !== Object.prototype && kind !== Array.prototype) return false;
+  const keys = Object.keys(one);
+  if (keys.length !== Object.keys(other).length) return false;
+  const left = one as Record<string, unknown>;
+  const right = other as Record<string, unknown>;
+  return keys.every((key) => Object.hasOwn(right, key) && sameData(left[key], right[key]));
+}
+
 /** Un joueur au palier 1, sans rien de construit. */
 function atTier1(seed = 7): PlayerState {
   return {
@@ -313,30 +333,50 @@ describe("garanties du moteur", () => {
     return history;
   }
 
+  /**
+   * Les invariants qu'un état casse, comparé à celui d'avant : une liste vide quand tout tient.
+   * Une seule vérification par partie plutôt qu'une trentaine par état : ce sont les mêmes
+   * invariants, mais `expect` coûtait plus cher que la partie elle-même.
+   */
+  function broken(state: PlayerState, previous: PlayerState): string[] {
+    const found: string[] = [];
+    const check = (holds: boolean, invariant: string): void => {
+      if (!holds) found.push(invariant);
+    };
+    for (const id of RESOURCE_IDS) {
+      const amount = state.resources[id];
+      check(Number.isSafeInteger(amount), `${id} : un entier`);
+      check(amount >= 0, `${id} : jamais négatif`);
+      check(amount <= capacity(state, id), `${id} : jamais plus que la réserve`);
+    }
+    check(state.now >= previous.now, "le temps ne recule pas");
+    check(state.tier >= previous.tier, "le palier ne recule pas");
+    check(state.tier <= MAX_RELEASED_TIER, "pas de palier non sorti");
+    check(state.counters.harvests >= previous.counters.harvests, "les récoltes ne reculent pas");
+    check(state.mutations.length <= 1, "une mutation au plus");
+    for (const id of ORGANELLE_IDS) {
+      const level = state.organelles[id];
+      check(level <= BALANCE.organelles[id].maxLevel, `${id} : pas plus que le niveau maximum`);
+      if (BALANCE.organelles[id].tier > state.tier) check(level === 0, `${id} : pas encore là`);
+    }
+    return found;
+  }
+
   it("quoi que fasse le joueur, les invariants tiennent", () => {
     fc.assert(
       fc.property(gameArb, ({ seed, steps }) => {
         const history = play(seed, steps);
-        let previous = history[0];
-        for (const state of history) {
-          if (previous === undefined) break;
-          for (const id of RESOURCE_IDS) {
-            expect(Number.isSafeInteger(state.resources[id])).toBe(true);
-            expect(state.resources[id]).toBeGreaterThanOrEqual(0);
-            expect(state.resources[id]).toBeLessThanOrEqual(capacity(state, id));
-          }
-          expect(state.now).toBeGreaterThanOrEqual(previous.now);
-          expect(state.tier).toBeGreaterThanOrEqual(previous.tier);
-          expect(state.tier).toBeLessThanOrEqual(MAX_RELEASED_TIER);
-          expect(state.counters.harvests).toBeGreaterThanOrEqual(previous.counters.harvests);
-          expect(state.mutations.length).toBeLessThanOrEqual(1);
-          for (const id of ORGANELLE_IDS) {
-            expect(state.organelles[id]).toBeLessThanOrEqual(BALANCE.organelles[id].maxLevel);
-            if (BALANCE.organelles[id].tier > state.tier) expect(state.organelles[id]).toBe(0);
-          }
-          expect(deserializeState(serializeState(state))).toEqual(state);
-          previous = state;
-        }
+        const failures: string[] = [];
+        history.forEach((state, index) => {
+          const previous = history[index - 1] ?? state;
+          for (const invariant of broken(state, previous))
+            failures.push(`état ${String(index)} : ${invariant}`);
+          // Sérialiser puis relire = identique. La comparaison exacte suffit presque toujours ;
+          // quand elle dit non, `toEqual` tranche et montre la différence.
+          const back = deserializeState(serializeState(state));
+          if (!sameData(back, state)) expect(back).toEqual(state);
+        });
+        expect(failures).toEqual([]);
       }),
       { numRuns: 200 },
     );

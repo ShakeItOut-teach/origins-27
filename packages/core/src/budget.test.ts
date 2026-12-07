@@ -57,10 +57,17 @@ describe("B-22 : le temps avance d'un bond, à coût borné", () => {
     expect(OrderSchema.safeParse({ ...order, count: BIGGEST_FILE + 1 }).success).toBe(false);
   });
 
+  // Les deux tests qui suivent rejouent chacun une saison entière : réunis, ils dépassaient la
+  // limite de temps quand la machine était chargée.
   it("27 jours d'absence et la plus grosse file de naissances : dans le budget", () => {
     const state = army(1, BIGGEST_FILE);
     const now = state.now + SEASON_DAYS * DAY_MS;
     expect(turns(state, now)).toBeLessThanOrEqual(TURN_BUDGET);
+  });
+
+  it("27 jours d'absence et la plus grosse file de naissances : chaque naissance à son heure", () => {
+    const state = army(1, BIGGEST_FILE);
+    const now = state.now + SEASON_DAYS * DAY_MS;
     // Jusqu'à la fermeture, une cellule fille est née à chaque intervalle, et aucune n'a eu
     // faim ; la partie s'arrête à la fermeture (R-139), quelques secondes avant `now`.
     const caught = advance(state, now);
