@@ -20,7 +20,6 @@ import {
   foePower,
   gatherOffer,
   helpRequests,
-  isAlly,
   leagueOf,
   levelCost,
   maxLevelOf,
@@ -38,9 +37,7 @@ import {
   predatorOffer,
   preyOffer,
   productionRate,
-  raidOffer,
   ranking,
-  reachableRivals,
   researchOffer,
   seasonDay,
   seasonDraw,
@@ -66,6 +63,7 @@ import {
 } from "@o27/data";
 import type { Order, OrganelleId, TroopId } from "@o27/data";
 import { closingAt, sessionsOn } from "./profiles";
+import { raidTarget } from "./raid-target";
 import type { Closing, HumanProfile } from "./profiles";
 
 const DAY_MS = 86_400_000;
@@ -183,7 +181,10 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     for (const event of events) {
       if (event.type === "raidReturned" && !event.cancelled) {
         if (event.won) counts.raidsWon += 1;
-        else counts.raidsLost += 1;
+        else {
+          counts.raidsLost += 1;
+          lostTo.add(event.rival);
+        }
       }
       if (event.type === "attackRepelled") counts.attacksRepelled += 1;
       if (event.type === "attackSuffered") counts.attacksSuffered += 1;
@@ -212,6 +213,8 @@ export function simulateHuman(options: HumanOptions): HumanReport {
 
   const draw = seasonDraw(options.worldSeed);
   let raidsToday = 0;
+  /** Les rivaux qui l'ont battu : il n'y retourne plus. */
+  const lostTo = new Set<string>();
   let nightSet = false;
 
   /** Faute de quoi payer : bloqué si rien ne se construit, sinon il attend seulement la suite. */
@@ -331,22 +334,11 @@ export function simulateHuman(options: HumanOptions): HumanReport {
         return;
       }
     }
-    if (state.tier >= 5 && raidsToday < options.raidsPerDay) {
-      let best: { id: string; chance: number } | null = null;
-      for (const rival of reachableRivals(state).slice(0, 20)) {
-        if (isAlly(state, rival) || (state.placeReadyAt[rival.id] ?? 0) > now) continue;
-        const guard = foePower(state, raidOffer(state, rival, now).guard);
-        const chance = winChance(party, rival.kind, guard);
-        if (best === null || chance > best.chance) best = { id: rival.id, chance };
-      }
-      if (
-        best !== null &&
-        best.chance >= 60 &&
-        send({ type: "sendRaid", rival: best.id, party }, now)
-      ) {
-        raidsToday += 1;
-        return;
-      }
+    const target =
+      state.tier >= 5 && raidsToday < options.raidsPerDay ? raidTarget(state, now, lostTo) : null;
+    if (target !== null && send({ type: "sendRaid", rival: target, party }, now)) {
+      raidsToday += 1;
+      return;
     }
     if (state.tier >= BALANCE.ranking.tier) {
       const home = playerCell(state);
