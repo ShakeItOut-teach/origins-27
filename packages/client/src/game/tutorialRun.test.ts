@@ -6,6 +6,7 @@ import type { TutorialMemory } from "./tutorial";
 import {
   advance,
   arrowOf,
+  isRow,
   bandMarks,
   bandOf,
   chapterNumeral,
@@ -157,6 +158,12 @@ describe("la flèche gravée", () => {
     expect(arrowOf({ ...box, left: 20 }, 120)?.turn).toBe(-90);
     expect(arrowOf({ ...box, left: 20 }, 120)?.top).toBe(100 + 40 + 6 + 8 + 32 - 13);
     expect(arrowOf({ ...box, wide: true }, 400)).toBeNull();
+  });
+
+  it("une rangée : la barre du bas ou les rubriques, pas la colonne de l'ordinateur", () => {
+    expect(isRow({ width: 375, height: 64 })).toBe(true);
+    expect(isRow({ width: 240, height: 420 })).toBe(false);
+    expect(isRow(undefined)).toBe(false);
   });
 
   it("aucune sur un onglet d'une rangée : elle barrerait les voisins, l'anneau suffit", () => {

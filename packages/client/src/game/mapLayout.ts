@@ -26,7 +26,7 @@ const BAND_RADIUS = [0.19, 0.3, 0.41] as const;
  * fait environ 330 px : deux médaillons de 48 px et leurs cils gravés y gardent un jour entre eux.
  */
 export const MIN_GAP = 0.19;
-/** La taille d'un médaillon de lieu avec ses cils, en pixels, et la plus petite lame (téléphone). */
+/** La taille d'un médaillon de lieu avec ses cils, en pixels, et la lame d'un écran de 360 px. */
 export const MEDALLION_REACH = 60;
 export const SMALLEST_LENS = 320;
 

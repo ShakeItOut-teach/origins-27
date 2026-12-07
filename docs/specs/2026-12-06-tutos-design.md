@@ -33,7 +33,8 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
   qui restent (● ○, ou « 3 / 10 »), puis l'objectif en une ligne et « Passer ».
 - **L'anneau.** C'est un double filet bleu de Prusse autour de l'élément à toucher. Sur la
   planche noire, il prend le bleu éclairci. Une flèche gravée le vise, sauf pour un bouton qui
-  fait toute la largeur. L'anneau ne capte aucun toucher : tout l'écran reste jouable. Rien ne
+  fait toute la largeur et pour un onglet d'une rangée (la barre du bas, les rubriques) : posée
+  à côté, elle barrerait les onglets voisins, et l'anneau suffit. L'anneau ne capte aucun toucher : tout l'écran reste jouable. Rien ne
   clignote ni ne grossit (charte, § 8).
 - **La carte « À savoir ».** En bas de l'écran, au-dessus de la barre des onglets, une ou deux
   phrases, légendées « ✓ Fait · À savoir », et un bouton discret « Compris ». Elle s'efface sur

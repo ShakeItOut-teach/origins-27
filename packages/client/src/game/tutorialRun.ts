@@ -320,6 +320,17 @@ export function ringFrom(seen: {
   };
 }
 
+/**
+ * L'élément est-il un onglet d'une rangée posée à l'horizontale ? Oui si sa liste d'onglets est
+ * plus large que haute (la barre du bas, les rubriques) ; non pour la colonne d'onglets de
+ * l'ordinateur, ni pour un élément hors d'une liste.
+ */
+export function isRow(
+  list: { readonly width: number; readonly height: number } | undefined,
+): boolean {
+  return list !== undefined && list.width > list.height;
+}
+
 export const sameRing = (a: Ring | null, b: Ring | null): boolean =>
   a === b ||
   (a !== null &&

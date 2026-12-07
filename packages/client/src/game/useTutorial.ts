@@ -11,14 +11,15 @@ import {
   bandOf,
   closeKnow,
   helpGestures,
+  isRow,
   openSession,
   placeChanged,
   ringFrom,
   sameRing,
   screenFree,
   skip,
-  startFromHelp,
   startable,
+  startFromHelp,
   tapped,
 } from "./tutorialRun";
 import { noteGesture } from "./gestures";
@@ -78,12 +79,6 @@ function sceneOf(input: TutorialInput): Scene {
   };
 }
 
-/** Un onglet d'une rangée horizontale : sa liste est plus large que haute. */
-function inRow(element: Element): boolean {
-  const list = element.closest('[role="tablist"]')?.getBoundingClientRect();
-  return list !== undefined && list.width > list.height;
-}
-
 function ringOf(session: TutorialSession, input: TutorialInput): Ring | null {
   const running = session.running;
   if (running === null) return null;
@@ -97,7 +92,7 @@ function ringOf(session: TutorialSession, input: TutorialInput): Ring | null {
   return ringFrom({
     box: element.getBoundingClientRect(),
     room: window.innerWidth,
-    row: inRow(element),
+    row: isRow(element.closest('[role="tablist"]')?.getBoundingClientRect()),
     plate: element.closest(".lens") !== null,
     hidden: veilOpen() && element.closest(".veil") === null,
   });

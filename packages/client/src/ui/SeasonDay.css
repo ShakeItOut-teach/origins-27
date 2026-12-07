@@ -12,7 +12,7 @@
   font-size: var(--font-size-2);
 }
 
-/* « / 27 » : plus discret que le jour, jamais sous 11 px (charte). */
+/* « / 27 » : plus discret que le jour, au plus petit pas de l'échelle (charte, § 4). */
 .season-day small {
-  font-size: 12px;
+  font-size: var(--font-size-1);
 }

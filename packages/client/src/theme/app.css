@@ -439,7 +439,7 @@ p {
   border-bottom: 1.5px solid color-mix(in srgb, var(--on-dark) 80%, transparent);
   color: color-mix(in srgb, var(--on-dark) 80%, transparent);
   font-family: var(--font-number);
-  font-size: 11px;
+  font-size: var(--font-size-1);
   letter-spacing: 0.06em;
   text-align: center;
   pointer-events: none;
