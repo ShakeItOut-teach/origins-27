@@ -7,6 +7,7 @@ import { BALANCE, ORGANELLE_IDS, TROOP_IDS } from "@o27/data";
 import type { BannerId, PreyKind, RivalCharacter, TroopId } from "@o27/data";
 import { allianceTechLevel, bannerOf } from "./banners";
 import { characterAt } from "./character";
+import { along } from "./curve";
 import { humansBySlot } from "./crowd";
 import { attackTroops, line, side, withFoeAt } from "./battle";
 import { anoxiaAt } from "./events";
@@ -212,13 +213,15 @@ export function rivalStats(rival: Rival, day: number): RivalStats {
       1,
       Math.round(((line.base + line.perDay * (day - 1)) * rival.temper * percent) / 10_000),
     );
+  const following = (points: readonly (readonly [number, number])[], percent: number): number =>
+    Math.max(1, Math.round((along(points, day) * rival.temper * percent) / 10_000));
   // Près de la surface, les organismes sont plus riches et mieux gardés.
   const guard = zone?.guardPercent ?? 100;
   const character = data.characters[rival.character];
   const rich = ((zone?.richPercent ?? 100) * character.richPercent) / 100;
   return {
-    guard: grown(data.guard, (guard * character.guardPercent) / 100),
-    attack: grown(data.attack, (guard * character.attackPercent) / 100),
+    guard: following(data.guard, (guard * character.guardPercent) / 100),
+    attack: following(data.attack, (guard * character.attackPercent) / 100),
     sugar: grown(data.sugar, rich),
     bricks: grown(data.bricks, rich),
     proteins: grown(data.proteins, rich),

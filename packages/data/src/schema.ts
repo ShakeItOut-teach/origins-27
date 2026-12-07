@@ -24,23 +24,14 @@ import {
   TUTORIAL_IDS,
   UI_ELEMENT_IDS,
 } from "./ids";
+import { CurveSchema } from "./curve";
 import { OceanSchema } from "./ocean";
 import { RivalsSchema } from "./rivals";
 
 const positiveInt = z.number().int().positive();
 const nonNegativeInt = z.number().int().nonnegative();
 
-/** Une courbe : des points [abscisse, valeur] dont les abscisses montent strictement. */
-const curve = z
-  .array(z.tuple([nonNegativeInt, nonNegativeInt]))
-  .min(2)
-  .refine(
-    (points) =>
-      points.every((point, index) => index === 0 || point[0] > (points[index - 1]?.[0] ?? -1)),
-    {
-      message: "les abscisses d'une courbe doivent monter",
-    },
-  );
+const curve = CurveSchema;
 
 /** Un coût, en unités entières de chaque ressource. */
 export const CostSchema = z.strictObject({ sugar: nonNegativeInt, bricks: nonNegativeInt });

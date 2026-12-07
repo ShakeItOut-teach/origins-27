@@ -3,6 +3,7 @@
  * reprennent sous `rivals`. Tout changement de chiffre se note dans docs/equilibrage/journal.md.
  */
 import { z } from "zod";
+import { CurveSchema } from "./curve";
 
 const positiveInt = z.number().int().positive();
 
@@ -33,9 +34,13 @@ export const RivalsSchema = z.strictObject({
   /** Tempérament : chaque rival vaut entre ces deux pourcentages de la valeur de base. */
   temperMinPercent: positiveInt,
   temperMaxPercent: positiveInt,
-  /** Valeur au premier jour, puis ajout par jour de saison. */
-  guard: z.strictObject({ base: positiveInt, perDay: positiveInt }),
-  attack: z.strictObject({ base: positiveInt, perDay: positiveInt }),
+  /**
+   * La garde et l'attaque d'un organisme moyen, jour par jour : des points [jour, valeur] ; entre
+   * deux points, la ligne droite. Elles suivent la défense et l'attaque des joueurs (ADR 0073).
+   */
+  guard: CurveSchema,
+  attack: CurveSchema,
+  /** Butin : valeur au premier jour, puis ajout par jour de saison. */
   sugar: z.strictObject({ base: positiveInt, perDay: positiveInt }),
   bricks: z.strictObject({ base: positiveInt, perDay: positiveInt }),
   proteins: z.strictObject({ base: positiveInt, perDay: positiveInt }),
@@ -122,8 +127,14 @@ export const RIVALS: Rivals = RivalsSchema.parse({
   count: 6,
   temperMinPercent: 70,
   temperMaxPercent: 130,
-  guard: { base: 12, perDay: 7 },
-  attack: { base: 8, perDay: 5 },
+  guard: [
+    [1, 12],
+    [27, 194],
+  ],
+  attack: [
+    [1, 8],
+    [27, 138],
+  ],
   sugar: { base: 150, perDay: 60 },
   bricks: { base: 80, perDay: 30 },
   proteins: { base: 40, perDay: 15 },
