@@ -6,7 +6,6 @@ import {
   ALLIANCE_TECH_IDS,
   BANNER_IDS,
   BOOST_TARGETS,
-  CRISIS_KINDS,
   DRILL_IDS,
   EVOLUTION_BRANCHES,
   EVOLUTION_IDS,
@@ -25,6 +24,7 @@ import {
   UI_ELEMENT_IDS,
 } from "./ids";
 import { CurveSchema } from "./curve";
+import { CrisisSchema, EventsSchema } from "./events";
 import { OceanSchema } from "./ocean";
 import { RivalsSchema } from "./rivals";
 import { CostSchema, TroopsSchema } from "./troops";
@@ -373,61 +373,7 @@ export const BalanceSchema = z.strictObject({
     /** Du plus faible au plus fort, dans les abysses. */
     levels: z.array(z.strictObject({ power: positiveInt, proteins: positiveInt })).min(1),
   }),
-  /**
-   * Les événements de zone. L'océan est découpé en grands quartiers ; à chaque cycle, chacun
-   * a une chance de voir naître un événement, le même pour tous les joueurs.
-   */
-  events: z.strictObject({
-    tier: positiveInt,
-    /** Côté d'un quartier, en cases. */
-    district: positiveInt,
-    epochHours: positiveInt,
-    chancePercent: z.number().int().min(1).max(100),
-    /** Éruption hydrothermale : des gisements très riches autour d'une cheminée. */
-    eruption: z.strictObject({
-      weight: positiveInt,
-      hours: positiveInt,
-      radius: positiveInt,
-      deposits: z.number().int().min(1).max(9),
-      /** Richesse de ses gisements, en pourcentage d'un gisement ordinaire. */
-      loadPercent: positiveInt,
-    }),
-    /** Efflorescence : des gisements qui ne se vident pas, et une récolte plus généreuse. */
-    bloom: z.strictObject({
-      weight: positiveInt,
-      hours: positiveInt,
-      radius: positiveInt,
-      deposits: z.number().int().min(1).max(9),
-      /** Supplément de récolte dans toute la zone, en pourcentage. */
-      gatherPercent: positiveInt,
-    }),
-    /** Léviathan : il frappe les cellules à sa portée ; le vaincre rapporte beaucoup. */
-    leviathan: z.strictObject({
-      weight: positiveInt,
-      hours: positiveInt,
-      radius: positiveInt,
-      strikeHours: positiveInt,
-      /** Force de ses frappes, en pourcentage de sa force au combat. */
-      strikePercent: positiveInt,
-      /** Part des cellules filles et des réserves qu'une frappe emporte. */
-      lossPercent: z.number().int().min(1).max(50),
-      power: z.strictObject({ base: positiveInt, perDay: nonNegativeInt }),
-      proteins: positiveInt,
-      /** Énergie dépensée pour l'affronter, et énergie rendue par la victoire. */
-      energy: positiveInt,
-      energyGain: nonNegativeInt,
-      /** Accélérateurs gagnés en le vainquant. */
-      boosts: nonNegativeInt,
-    }),
-    /** Zone anoxique : production réduite, gardes affaiblis. Les deux pourcentages sont négatifs. */
-    anoxia: z.strictObject({
-      weight: positiveInt,
-      hours: positiveInt,
-      radius: positiveInt,
-      productionPercent: z.number().int().min(-90).max(-1),
-      guardPercent: z.number().int().min(-90).max(-1),
-    }),
-  }),
+  events: EventsSchema,
   /**
    * Les rangs supérieurs : passé leur palier, les organites montent au-delà de leur niveau
    * maximum d'origine. Ces niveaux-là coûtent et durent autrement, pour occuper la saison.
@@ -484,22 +430,7 @@ export const BalanceSchema = z.strictObject({
       z.strictObject({ stat: z.enum(STAT_IDS), percentPerLevel: z.number().int() }),
     ),
   }),
-  /** La crise de saison : annoncée, puis subie par tout l'océan pendant quelques jours. */
-  crisis: z.strictObject({
-    tier: positiveInt,
-    /** Jour de saison où elle commence, sa durée, et combien de jours avant elle est annoncée. */
-    day: positiveInt,
-    days: positiveInt,
-    warningDays: positiveInt,
-    /** Ce que perd le premier du classement, en pourcentage de production. */
-    maxMalusPercent: z.number().int().min(1).max(90),
-    /** À partir de cette place (en millièmes du classement), on ne perd plus : on gagne. */
-    spareFromPermille: z.number().int().min(1).max(1000),
-    bonusPercent: nonNegativeInt,
-    /** Nombre de gènes de la bonne famille qui divisent le malus par deux. */
-    adaptedGenes: positiveInt,
-    kinds: z.record(z.enum(CRISIS_KINDS), z.strictObject({ family: z.enum(GENE_FAMILIES) })),
-  }),
+  crisis: CrisisSchema,
   /**
    * Le concours de la semaine : tous les organismes sont classés sur leur progression, et les
    * premiers reçoivent un coffre. Les récompenses vont du premier rang au dernier rang primé.

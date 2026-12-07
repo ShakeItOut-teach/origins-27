@@ -4,6 +4,7 @@
  */
 import { BalanceSchema } from "./schema";
 import type { Balance } from "./schema";
+import { CRISIS, EVENTS } from "./events";
 import { OCEAN } from "./ocean";
 import { RIVALS } from "./rivals";
 import { TROOPS } from "./troops";
@@ -382,28 +383,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
       { power: 180, proteins: 220 },
     ],
   },
-  events: {
-    tier: 9,
-    district: 24,
-    epochHours: 12,
-    chancePercent: 14,
-    eruption: { weight: 30, hours: 48, radius: 6, deposits: 5, loadPercent: 300 },
-    bloom: { weight: 30, hours: 48, radius: 10, deposits: 6, gatherPercent: 50 },
-    leviathan: {
-      weight: 20,
-      hours: 36,
-      radius: 12,
-      strikeHours: 6,
-      strikePercent: 50,
-      lossPercent: 10,
-      power: { base: 400, perDay: 30 },
-      proteins: 400,
-      energy: 3,
-      energyGain: 5,
-      boosts: 1,
-    },
-    anoxia: { weight: 20, hours: 16, radius: 9, productionPercent: -30, guardPercent: -30 },
-  },
+  events: EVENTS,
   /**
    * Le Noyau, « hôtel de ville » de la cellule : chaque niveau au-delà du premier ajoute un peu
    * à toutes les statistiques ; aucun organite ne le dépasse, sauf la Vacuole d'un niveau (il
@@ -443,21 +423,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
       haste: { stat: "trainTime", percentPerLevel: -4 },
     },
   },
-  crisis: {
-    tier: 11,
-    day: 19,
-    days: 1,
-    warningDays: 2,
-    maxMalusPercent: 25,
-    spareFromPermille: 700,
-    bonusPercent: 10,
-    adaptedGenes: 2,
-    kinds: {
-      glaciation: { family: "resilience" },
-      anoxia: { family: "metabolism" },
-      meteor: { family: "mobility" },
-    },
-  },
+  crisis: CRISIS,
   contest: {
     tier: 7,
     days: 7,

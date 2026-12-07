@@ -2,6 +2,7 @@ export * from "./ids";
 export * from "./schema";
 export * from "./requests";
 export { BALANCE } from "./balance";
+export { STRONG_AGAINST } from "./troops";
 export { RIVAL_CHARACTERS } from "./rivals";
 export type { RivalCharacter } from "./rivals";
 export { SEASON_CLOSING, SeasonClosingSchema } from "./closing";

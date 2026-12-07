@@ -5,7 +5,7 @@
  */
 import { z } from "zod";
 import { GENE_FAMILIES } from "./ids";
-import type { TROOP_IDS } from "./ids";
+import type { PreyKind, TROOP_IDS, TroopId } from "./ids";
 
 const positiveInt = z.number().int().positive();
 const nonNegativeInt = z.number().int().nonnegative();
@@ -283,3 +283,30 @@ export const TROOPS = {
     upkeep: 8,
   },
 } satisfies z.input<typeof TroopsSchema>;
+
+/** La sorte de proie contre laquelle chaque cellule fille compte double (`null` : aucune). */
+export const STRONG_AGAINST: Readonly<Record<TroopId, PreyKind | null>> = {
+  hunter: "soft",
+  armored: "aggressive",
+  swift: "fleeing",
+  toxic: "soft",
+  guardian: "aggressive",
+  scout: "fleeing",
+  // La porteuse n'est forte contre personne : elle porte.
+  carrier: null,
+  // Rang 3 : de vrais animaux, minuscules mais redoutables.
+  rotifer: "soft",
+  tardigrade: "aggressive",
+  copepod: "fleeing",
+  salp: null,
+  // Rang 4.
+  chaetognath: "soft",
+  ostracod: "aggressive",
+  krill: "fleeing",
+  larvacean: null,
+  // Rang 5 : les premiers grands animaux.
+  eurypterid: "soft",
+  trilobite: "aggressive",
+  conodont: "fleeing",
+  nautiloid: null,
+};
