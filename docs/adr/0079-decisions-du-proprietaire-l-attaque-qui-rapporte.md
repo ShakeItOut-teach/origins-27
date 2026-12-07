@@ -43,6 +43,17 @@ touche pas Colonie »), il a répondu, mot pour mot :
 
 > Oui, comme ça
 
+La session qui suit les règles de développement lui a posé la même question de son côté :
+« faut-il baisser la Colonie et rendre le Grand prédateur plus payant pour les joueurs
+présents ? ». Sa réponse, mot pour mot :
+
+> oui
+
+Il n'a rien tranché sur deux autres constats, présentés à côté (audit des 250 saisons avec
+les fourches) : l'Œil est la branche qui déséquilibre le plus (+22 points en milieu de
+saison), et les robots ne perdent presque jamais un pillage. Ce qui est fait sur ces deux
+points relève de nos lectures, plus bas, ou du plan (RJ-09), pas d'une décision de sa part.
+
 ## Décisions
 
 1. **Un principe d'équilibrage, de lui.** Une stratégie offensive, jouée par un joueur présent
