@@ -95,24 +95,44 @@ function suffer(state: PlayerState, attacker: Rival, at: number, fight: Defence)
   };
 }
 
-/** Un voisin attaque le joueur. Ses cellules à la maison et sa Paroi le défendent. */
-export function resolveIncoming(state: PlayerState, at: number): Step {
-  // Personne n'attaque un joueur dans sa nuit : le rival revient après.
-  const night = nightEnd(state, at);
-  if (night > at)
-    return { state: { ...state, nextRaidAt: night + nextDelay(state, at) }, events: [] };
-  // Les alliés et les vrais joueurs n'attaquent pas : seuls les autres voisins viennent.
-  const rivals = nearRivals(state).filter((rival) => !isAlly(state, rival) && !rival.human);
-  // Personne autour : on regardera de nouveau plus tard.
-  if (rivals.length === 0) {
-    return { state: { ...state, nextRaidAt: at + nextDelay(state, at) }, events: [] };
-  }
+/**
+ * L'envie qu'a ce voisin de venir attaquer le joueur à cet instant, d'après son caractère : plus
+ * forte si le joueur a un groupe dehors, ou s'il vient de le piller.
+ */
+export function attackEnvy(state: PlayerState, rival: Rival, at: number): number {
+  const character = BALANCE.rivals.characters[rival.character];
+  const out = state.raid !== null || state.hunt !== null;
+  const robbed = state.placeReadyAt[rival.id];
+  const grudge = robbed !== undefined && robbed + BALANCE.rivals.grudgeHours * HOUR_MS > at;
+  const outPercent = out ? character.troopsOutPercent : 100;
+  const grudgePercent = grudge ? character.grudgePercent : 100;
+  return Math.max(1, Math.floor((character.envy * outPercent * grudgePercent) / 10_000));
+}
+
+/** Qui vient : un tirage pondéré par l'envie de chacun. Le tirage ne choisit que l'attaquant. */
+function chooseAttacker(
+  state: PlayerState,
+  rivals: readonly Rival[],
+  at: number,
+): Rival | undefined {
   const rng = createRng(
     (state.seed ^ 0x51ed270b ^ Math.imul(Math.floor(at / 1000), 0x85ebca6b)) >>> 0,
   );
   rng.next();
-  const attacker = rivals[rng.int(rivals.length)];
-  if (attacker === undefined) return { state: { ...state, nextRaidAt: null }, events: [] };
+  const envies = rivals.map((rival) => attackEnvy(state, rival, at));
+  let pick = rng.int(envies.reduce((sum, envy) => sum + envy, 0));
+  const index = envies.findIndex((envy) => {
+    pick -= envy;
+    return pick < 0;
+  });
+  return rivals[index];
+}
+
+/**
+ * L'attaque de ce voisin contre le joueur. Aucun hasard (règle B-25) : à attaquant et forces
+ * donnés, l'issue et les pertes sont toujours les mêmes.
+ */
+export function attackBy(state: PlayerState, attacker: Rival, at: number): Step {
   const fight = defend(state, attacker, at);
   // Pas de hasard : une défense au moins aussi forte que l'attaque la repousse.
   if (fight.battle.attackerWon) return suffer(state, attacker, at, fight);
@@ -138,4 +158,21 @@ export function resolveIncoming(state: PlayerState, at: number): Step {
       },
     ],
   };
+}
+
+/** Un voisin attaque le joueur. Ses cellules à la maison et sa Paroi le défendent. */
+export function resolveIncoming(state: PlayerState, at: number): Step {
+  // Personne n'attaque un joueur dans sa nuit : le rival revient après.
+  const night = nightEnd(state, at);
+  if (night > at)
+    return { state: { ...state, nextRaidAt: night + nextDelay(state, at) }, events: [] };
+  // Les alliés et les vrais joueurs n'attaquent pas : seuls les autres voisins viennent.
+  const rivals = nearRivals(state).filter((rival) => !isAlly(state, rival) && !rival.human);
+  // Personne autour : on regardera de nouveau plus tard.
+  if (rivals.length === 0) {
+    return { state: { ...state, nextRaidAt: at + nextDelay(state, at) }, events: [] };
+  }
+  const attacker = chooseAttacker(state, rivals, at);
+  if (attacker === undefined) return { state: { ...state, nextRaidAt: null }, events: [] };
+  return attackBy(state, attacker, at);
 }
