@@ -58,13 +58,16 @@ describe("les robots et les 27 chemins (RJ-04, RJ-07)", () => {
     expect(pathOrder(player(tier, "fermentation"), 4, ["breath"])).toBeNull();
   });
 
-  it("sa cellule de la perception remplace une naissance sur deux, même d'un rang plus bas", () => {
+  it("sa cellule de la perception remplace une naissance sur deux, de son rang ou du rang 2", () => {
     const chosen = player(9, "fermentation", "ocellus");
     const some = {
       ...chosen,
-      troops: { ...chosen.troops, toxic: 6, metopus: 6, erythropsidinium: 2 },
+      troops: { ...chosen.troops, toxic: 6, hunter: 9, metopus: 6, erythropsidinium: 2 },
     };
     expect(withPathTroop(some, "toxic")).toBe("erythropsidinium");
+    // Jamais à la place d'une naissance de rang 1 (spécification, partie 9).
+    expect(BALANCE.troops.hunter.upkeep).toBe(1);
+    expect(withPathTroop(some, "hunter")).toBe("hunter");
     const even = { ...some, troops: { ...some.troops, erythropsidinium: 6 } };
     expect(withPathTroop(even, "toxic")).toBe("toxic");
     // Avec moins de cellules du souffle, celle du souffle revient à son tour.

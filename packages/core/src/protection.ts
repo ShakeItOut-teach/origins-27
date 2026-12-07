@@ -91,17 +91,30 @@ export function goAway(state: PlayerState, at: number): PlayerState {
   };
 }
 
+/** L'heure de l'attaque prévue, si elle tombe dans les `minutes` qui viennent, hors de sa nuit. */
+function incomingWithin(state: PlayerState, minutes: number): number | null {
+  const at = state.nextRaidAt;
+  if (at === null || at < state.now) return null;
+  if (at - state.now > minutes * 60_000) return null;
+  if (nightEnd(state, at) > at) return null;
+  return at;
+}
+
 /**
  * L'attaque qui approche : son heure, si elle tombe dans les minutes qui viennent. Le joueur
  * est prévenu un peu avant (plus tôt avec l'Œil des 27 chemins), le temps de réagir. Rien, si
  * elle tombera pendant sa nuit.
  */
 export function attackWarning(state: PlayerState): number | null {
-  const at = state.nextRaidAt;
-  if (at === null || at < state.now) return null;
-  if (at - state.now > warningMinutes(state) * 60_000) return null;
-  if (nightEnd(state, at) > at) return null;
-  return at;
+  return incomingWithin(state, warningMinutes(state));
+}
+
+/**
+ * L'attaque est imminente : la cellule ne peut plus partir. La fenêtre est la même pour tous ;
+ * l'Œil annonce l'attaque plus tôt, il ne bloque pas plus longtemps (ADR 0069, pas de malus).
+ */
+export function attackImminent(state: PlayerState): boolean {
+  return incomingWithin(state, BALANCE.rivals.incoming.warningMinutes) !== null;
 }
 
 /** Un bouclier de plus : la protection s'allonge, et l'attaque prévue attend qu'elle tombe. */

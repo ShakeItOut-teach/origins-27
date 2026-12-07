@@ -1387,6 +1387,14 @@ saison). Le +15 % de défense de l'Ocelle ne compte pas dans la puissance. Les t
 de 6 points de RJ-09 au milieu de la saison, en dessous en fin de saison : à régler par RJ-09
 (chiffres des troupes ou poids de la défense dans la puissance), pas ici.
 
+**Après la relecture du gardien** (mêmes graines, même profil) : la Boussole raccourcit aussi
+les chasses de proies (−20 % sur l'aller et le retour, la fenêtre du combat inchangée) ; la
+cellule de la perception ne remplace plus une naissance de rang 1, seulement de son rang ou du
+rang 2 ; l'Œil n'empêche plus de partir que dans les 10 dernières minutes, comme tout le monde.
+Le tableau ci-dessus ne bouge pas : mêmes puissances, mêmes cellules de branche (206 à 226), et
+une seule chasse gagnée de plus sur une saison (Magnétosomes, 447 au lieu de 446). Les robots ne
+faisaient en pratique jamais naître la cellule de la perception à la place d'une de rang 1.
+
 Le souffle ne change rien à l'ordre : à perception égale, les trois souffles gagnent à peu près
 autant (Ocelle : +23,8 %, +22,4 % et +26,9 % au jour 12).
 

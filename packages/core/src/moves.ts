@@ -14,7 +14,7 @@ import {
   seenOrganisms,
   zoneAt,
 } from "./ocean";
-import { attackWarning } from "./protection";
+import { attackImminent } from "./protection";
 import { MICRO } from "./types";
 import type { GameEvent, OceanCell, OrderErrorCode, PlayerState, Step } from "./types";
 import { seasonDay } from "./unlock";
@@ -116,7 +116,7 @@ export function moveBlocked(
 ): MoveRefusal | null {
   if (state.move !== null) return "moving";
   if (zoneAt(cell.x, cell.y) !== state.zone) return "otherZone";
-  if (attacked || attackWarning(state) !== null) return "underAttack";
+  if (attacked || attackImminent(state)) return "underAttack";
   if (cellsOut(state)) return "busy";
   if (!cellFree(state, cell, state.now)) return "cellTaken";
   const { cost } = moveOffer(state, cell);

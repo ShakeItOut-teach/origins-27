@@ -124,7 +124,8 @@ describe("les 27 chemins : les fourches du souffle et de la perception", () => {
     }
     expect(fr["fork.breath.name"]).toBe("Respirer");
     expect(fr["fork.sense.name"]).toBe("Percevoir");
-    // Les noms savants à part, les noms simples à l’écran : le propriétaire n’a pas encore choisi.
+    // Les noms validés par le propriétaire (ADR 0069), en deux jeux : le nom savant (science.ts)
+    // et le mot simple. Le joueur choisit lequel il lit, dans ses réglages.
     expect(frScience["path.ocellus.name"]).toBe("Ocelle");
     expect(fr["path.ocellus.name"]).toBe("Œil");
   });

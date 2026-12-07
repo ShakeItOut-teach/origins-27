@@ -10,6 +10,7 @@ import {
   anoxiaProof,
   applyOrder,
   attackWarning,
+  cellFree,
   createPlayer,
   DAY_MS,
   forkBranches,
@@ -17,14 +18,19 @@ import {
   isAlly,
   MICRO,
   modifierPercent,
+  moveBlocked,
   nearRivals,
   oceanRivals,
+  partyOf,
   pathSpyLevels,
+  playerCell,
+  preyOffer,
   rivalReceptors,
   spiedLevel,
   spyPower,
   travelMs,
   troopShown,
+  visiblePrey,
   warningMinutes,
   withCrowd,
 } from "./index";
@@ -265,5 +271,82 @@ describe("l'Œil voit venir les attaques plus tôt", () => {
     expect(attackWarning(soon(seeing("magnetosomes"), 25))).toBeNull();
     expect(attackWarning(soon(seeing("ocellus"), 31))).toBeNull();
     expect(attackWarning(soon(ready(), 5))).toBe(NOW + 5 * MINUTE);
+  });
+});
+
+describe("l'Œil prévient plus tôt, il ne bloque pas plus longtemps (ADR 0069, pas de malus)", () => {
+  /** Une case libre de sa zone, à quelques cases de la cellule. */
+  function freeCell(state: PlayerState): { x: number; y: number } {
+    const home = playerCell(state);
+    for (let turn = 0; turn < 360; turn += 5) {
+      const angle = (turn * Math.PI) / 180;
+      const cell = {
+        x: home.x + Math.round(Math.cos(angle) * 12),
+        y: home.y + Math.round(Math.sin(angle) * 12),
+      };
+      if (cellFree(state, cell, state.now)) return cell;
+    }
+    throw new Error("aucune case libre trouvée");
+  }
+  const attackIn = (state: PlayerState, minutes: number): PlayerState => ({
+    ...state,
+    nextRaidAt: NOW + minutes * MINUTE,
+    nightStart: null,
+    shieldUntil: 0,
+  });
+
+  it("Œil : déplacement permis 25 minutes avant l'attaque, alerte visible", () => {
+    const eye = attackIn(seeing("ocellus"), 25);
+    expect(attackWarning(eye)).toBe(NOW + 25 * MINUTE);
+    expect(moveBlocked(eye, freeCell(eye), false)).toBeNull();
+  });
+
+  it("la fenêtre de blocage reste celle de tous, avec ou sans Œil", () => {
+    const lead = BALANCE.rivals.incoming.warningMinutes;
+    for (const path of [null, ...SENSE]) {
+      const close = attackIn(seeing(path), lead - 1);
+      expect(moveBlocked(close, freeCell(close), false)).toBe("underAttack");
+      const later = attackIn(seeing(path), lead + 1);
+      expect(moveBlocked(later, freeCell(later), false)).toBeNull();
+    }
+  });
+});
+
+describe("la Boussole raccourcit aussi les chasses de proies", () => {
+  const prey = visiblePrey(27, 4);
+  const WINDOW = BALANCE.hunt.strikeWindowSeconds * 1000;
+  const base = (band: number): number => (BALANCE.hunt.bands[band]?.seconds ?? 0) * 1000;
+
+  it("l'aller et le retour 20 % plus courts, la fenêtre du combat inchangée", () => {
+    expect(prey.length).toBeGreaterThan(0);
+    const compass = seeing("magnetosomes");
+    for (const target of prey) {
+      expect(preyOffer(target, compass).durationMs).toBe(
+        Math.floor((base(target.band) * 80) / 100) + WINDOW,
+      );
+    }
+    // L'ordre de chasse part avec cette durée.
+    const target = prey[0];
+    if (target === undefined) throw new Error("aucune proie");
+    const troop = BALANCE.paths.branches.magnetosomes.troop;
+    const armed = { ...compass, troops: { ...compass.troops, [troop]: 3 } };
+    const party = { ...partyOf(), [troop]: 3 };
+    const hunting = run(armed, { type: "sendHunt", prey: target.id, party });
+    expect(hunting.hunt?.returnsAt).toBe(NOW + preyOffer(target, compass).durationMs);
+  });
+
+  it("sans branche, avec ou sans Flagelle : la même durée qu'avant les 27 chemins", () => {
+    const plain = seeing(null);
+    const flagellum = { ...plain, mutations: [...plain.mutations, "flagellum" as const] };
+    // Le Flagelle raccourcit bien les trajets… mais pas les chasses de proies.
+    expect(travelMs(flagellum, 600_000)).toBeLessThan(travelMs(plain, 600_000));
+    for (const target of prey) {
+      const before = base(target.band) + WINDOW;
+      expect(preyOffer(target).durationMs).toBe(before);
+      expect(preyOffer(target, plain).durationMs).toBe(before);
+      expect(preyOffer(target, flagellum).durationMs).toBe(before);
+      expect(preyOffer(target, seeing("ocellus")).durationMs).toBe(before);
+      expect(preyOffer(target, seeing("pseudopods")).durationMs).toBe(before);
+    }
   });
 });

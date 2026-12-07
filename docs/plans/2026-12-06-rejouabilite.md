@@ -130,11 +130,15 @@ prêt pour la saison de janvier vient après.
   troupes et leurs gravures, l'annonce du calendrier (« Prochaine ouverture »)
 - **Terminé quand :** l'écran suit la maquette validée ; le propriétaire a vu les captures au
   téléphone et à l'ordinateur et a répondu ; les tests d'interface passent.
-- **À corriger à l'ouverture (F-01) :** `packages/client/src/ui/RivalsView.tsx:166-167`
-  calcule la force annoncée d'un pillage avec `raidForce(party, rival.kind, …)`, sans la
+- **À corriger à l'ouverture (F-01) :** `packages/client/src/ui/RivalsView.tsx` (la force
+  annoncée d'un pillage) calcule la force annoncée d'un pillage avec `raidForce(party, rival.kind, …)`, sans la
   branche d'en face : une fois la fourche ouverte, l'écran annoncerait une autre force que celle
   du combat. Lui passer `rivalPaths(state, rival.id, maintenant)` (et la branche d'un humain,
   par sa vitrine).
+- **À corriger à l'ouverture de la perception (F-01, RJ-07) :** `RivalsView.tsx` lit le niveau
+  d'espion avec `receptorLevel(state)` ; le moteur juge avec `spyPower(state)`, qui ajoute les
+  deux niveaux de l'Œil. Et `MapView.tsx` montre la durée d'une chasse avec `preyOffer(proie)` ;
+  le moteur la compte avec `preyOffer(proie, state)`, 20 % plus courte avec la Boussole.
 - **Attend :** RJ-02, RJ-04
 
 ### RJ-06 — L'herbier des espèces au Muséum

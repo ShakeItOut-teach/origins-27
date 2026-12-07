@@ -5,6 +5,7 @@
  */
 import { BALANCE, PLACE_RESOURCE, PREY_KINDS } from "@o27/data";
 import type { PlaceKind, PreyKind, ResourceId } from "@o27/data";
+import { pathTravelMs } from "./paths";
 import { createRng } from "./rng";
 import { MICRO } from "./types";
 import type { PlayerState } from "./types";
@@ -268,15 +269,20 @@ export function visiblePrey(worldSeed: number, slot: number): readonly Prey[] {
   return prey;
 }
 
-/** Ce qu'une chasse contre cette proie demande et rapporte. */
-export function preyOffer(prey: Prey): PreyOffer {
+/**
+ * Ce qu'une chasse contre cette proie demande et rapporte. Avec le joueur, l'aller et le retour
+ * comptent sa branche de la Boussole ; la fenêtre du combat, jamais.
+ */
+export function preyOffer(prey: Prey, state?: PlayerState): PreyOffer {
   const band = BALANCE.hunt.bands[prey.band];
   if (band === undefined) throw new RangeError("preyOffer : bande inconnue");
   return {
     power: band.power,
     proteins: band.proteins * MICRO,
     energy: band.energy,
-    durationMs: (band.seconds + BALANCE.hunt.strikeWindowSeconds) * 1000,
+    durationMs:
+      (state === undefined ? band.seconds * 1000 : pathTravelMs(state, band.seconds * 1000)) +
+      BALANCE.hunt.strikeWindowSeconds * 1000,
     restMs: band.restSeconds * 1000,
   };
 }

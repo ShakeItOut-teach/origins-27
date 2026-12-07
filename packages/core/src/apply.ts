@@ -224,7 +224,7 @@ function sendHunt(
   if (partySize(party) === 0 || TROOP_IDS.some((id) => party[id] > state.troops[id])) {
     return { error: "noTroops" };
   }
-  const offer = preyOffer(prey);
+  const offer = preyOffer(prey, state);
   if (state.energy < offer.energy) return { error: "noEnergy" };
   const windowMs = BALANCE.hunt.strikeWindowSeconds * 1000;
   const arrivesAt = state.now + (offer.durationMs - windowMs) / 2;
