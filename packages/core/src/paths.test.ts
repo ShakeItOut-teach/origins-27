@@ -167,7 +167,7 @@ describe("ce que change chaque branche", () => {
         const filled = texts[`path.${path}.effect`]
           .replace("{percent}", String(words.percent))
           .replace("{perZone}", String(words.perZone));
-        expect(filled).not.toMatch(/[-−]s?d/);
+        expect(filled).not.toMatch(/[-−]\s?\d/);
         expect(filled).not.toContain("{");
       }
     }

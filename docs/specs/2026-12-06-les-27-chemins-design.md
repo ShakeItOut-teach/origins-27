@@ -87,16 +87,16 @@ l'Ocelle.
 ## 3. Le calendrier et la table de déblocage (B-23)
 
 Les jours 10 et 16 que le propriétaire a vus tombent entre deux paliers : le palier 9 s'ouvre
-au jour 9 (`packages/data/src/unlocks.ts:83`), le palier 10 au jour 13 (`:103`), le palier 11
-au jour 17 (`:110`). La règle B-23 veut que le palier d'une mécanique ne s'écrive que dans la
+au jour 9 (`packages/data/src/unlocks.ts`), le palier 10 au jour 13, le palier 11
+au jour 17. La règle B-23 veut que le palier d'une mécanique ne s'écrive que dans la
 table de déblocage, et que `BALANCE` ne porte un palier que pour un contenu, jamais plus bas
 que celui de sa mécanique. Trois façons de faire :
 
-| Façon                                              | Jours        | Pour                                                                      | Contre                                                                                      |
-| -------------------------------------------------- | ------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| **Fourches sur les paliers 7, 9 et 11 (proposée)** | **4, 9, 17** | B-23 tenue sans rien renuméroter ; chaque jour à un jour de ce qu'il a vu | le palier 9 est déjà chargé (événements, alliances, Gazette)                                |
-| Fourches sur les paliers 7, 10 et 11               | 4, 13, 17    | palier 10 léger (seuls les rangs supérieurs)                              | jour 13 à trois jours de ce qu'il a vu ; deux fourches en quatre jours                      |
-| Nouveaux paliers aux jours 10 et 16                | 4, 10, 16    | les jours vus                                                             | renumérote les paliers 10 à 12 : sauvegardes, tests, `MAX_RELEASED_TIER` (`unlocks.ts:127`) |
+| Façon                                              | Jours        | Pour                                                                      | Contre                                                                                  |
+| -------------------------------------------------- | ------------ | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| **Fourches sur les paliers 7, 9 et 11 (proposée)** | **4, 9, 17** | B-23 tenue sans rien renuméroter ; chaque jour à un jour de ce qu'il a vu | le palier 9 est déjà chargé (événements, alliances, Gazette)                            |
+| Fourches sur les paliers 7, 10 et 11               | 4, 13, 17    | palier 10 léger (seuls les rangs supérieurs)                              | jour 13 à trois jours de ce qu'il a vu ; deux fourches en quatre jours                  |
+| Nouveaux paliers aux jours 10 et 16                | 4, 10, 16    | les jours vus                                                             | renumérote les paliers 10 à 12 : sauvegardes, tests, `MAX_RELEASED_TIER` (`unlocks.ts`) |
 
 **Jours 4, 9 et 17**, choisis par le propriétaire (ADR 0069, décision 5). Raisons :
 
@@ -106,8 +106,8 @@ que celui de sa mécanique. Trois façons de faire :
 - **Jour 17.** La crise de saison commence au jour 19 et s'annonce deux jours avant
   (`BALANCE.crisis.day` 19, `warningDays` 2, `packages/data/src/events.ts`) : le
   joueur choisit son corps le jour où il apprend quelle crise arrive. C'est aussi le jour de la
-  fiche d'espèce (`unlocks.ts:111`) : le nom du chemin se complète ce jour-là.
-- **Jour 4.** Comme vu par le propriétaire, avec les évolutions (`unlocks.ts:69`). C'est un
+  fiche d'espèce (`unlocks.ts`) : le nom du chemin se complète ce jour-là.
+- **Jour 4.** Comme vu par le propriétaire, avec les évolutions (`unlocks.ts`). C'est un
   jour chargé (puissance, classements, ligues, concours, prédateurs, évolutions) : la fourche
   doit en être le titre, et la mesure dira combien de temps les joueurs mettent à choisir.
 
@@ -186,8 +186,7 @@ suivante : chaque espèce est un chemin de trois choix.
 
 Une troupe de branche se fait naître comme les autres, sans gène : la branche tient lieu de
 gènes. Elle appartient au rang de sa fourche et en a l'entretien, le temps et le prix. Les
-chiffres en regard sont ceux des troupes du même rang (`packages/data/src/balance.ts`, lignes
-citées). Attaque / défense / charge, entretien par cellule, prix en sucre / briques /
+chiffres en regard sont ceux des troupes du même rang (`packages/data/src/troops.ts`). Attaque / défense / charge, entretien par cellule, prix en sucre / briques /
 protéines, durée de naissance, sorte de proie contre laquelle elle compte double.
 
 ### Rang 2 — fourche 1 (palier 7, jour 4)
@@ -197,13 +196,13 @@ protéines, durée de naissance, sorte de proie contre laquelle elle compte doub
 | **Diatomée** (Verrière) — Photosynthèse      | 1    | 4    | 3      | 2     | 60 / 50 / 2 | 60 s  | `aggressive` |
 | **Beggiatoa** (Filament) — Chimiosynthèse    | 4    | 2    | 1      | 2     | 90 / 30 / 4 | 60 s  | `soft`       |
 | **Metopus** (Cilié des vases) — Fermentation | 3    | 3    | 2      | 2     | 70 / 40 / 3 | 50 s  | `fleeing`    |
-| Venimeuse `toxic` (`:295-306`)               | 4    | 1    | 1      | 2     | 90 / 30 / 4 | 60 s  | `soft`       |
-| Gardienne `guardian` (`:307-318`)            | 2    | 5    | 1      | 2     | 60 / 60 / 4 | 60 s  | `aggressive` |
-| Éclaireuse `scout` (`:319-330`)              | 3    | 1    | 2      | 2     | 80 / 30 / 4 | 50 s  | `fleeing`    |
-| Porteuse `carrier` (`:331-342`)              | 1    | 2    | 6      | 2     | 70 / 50 / 2 | 60 s  | personne     |
+| Venimeuse `toxic`                            | 4    | 1    | 1      | 2     | 90 / 30 / 4 | 60 s  | `soft`       |
+| Gardienne `guardian`                         | 2    | 5    | 1      | 2     | 60 / 60 / 4 | 60 s  | `aggressive` |
+| Éclaireuse `scout`                           | 3    | 1    | 2      | 2     | 80 / 30 / 4 | 50 s  | `fleeing`    |
+| Porteuse `carrier`                           | 1    | 2    | 6      | 2     | 70 / 50 / 2 | 60 s  | personne     |
 
 Elles s'ouvrent au jour 4, un jour avant les troupes de rang 2 à gènes (palier 8,
-`unlocks.ts:76`). Le jour 4 donne donc enfin une troupe neuve.
+`unlocks.ts`). Le jour 4 donne donc enfin une troupe neuve.
 
 ### Rang 3 — fourche 2 (palier 9, jour 9)
 
@@ -212,10 +211,10 @@ Elles s'ouvrent au jour 4, un jour avant les troupes de rang 2 à gènes (palier
 | **Nauplius** (Larve nageuse) — Magnétosomes | 8    | 2    | 5      | 3     | 200 / 90 / 12  | 110 s | `fleeing`    |
 | **Érythropsidinium** (Guetteuse) — Ocelle   | 4    | 11   | 3      | 3     | 160 / 160 / 12 | 150 s | `aggressive` |
 | **Foraminifère** (Englobeuse) — Pseudopodes | 6    | 4    | 9      | 3     | 190 / 120 / 10 | 150 s | `soft`       |
-| Rotifère `rotifer` (`:343-354`)             | 9    | 2    | 2      | 3     | 220 / 90 / 12  | 150 s | `soft`       |
-| Tardigrade `tardigrade` (`:355-366`)        | 4    | 12   | 2      | 3     | 160 / 160 / 12 | 150 s | `aggressive` |
-| Copépode `copepod` (`:367-378`)             | 7    | 2    | 5      | 3     | 200 / 90 / 12  | 120 s | `fleeing`    |
-| Salpe `salp` (`:379-390`)                   | 2    | 5    | 14     | 3     | 180 / 140 / 8  | 150 s | personne     |
+| Rotifère `rotifer`                          | 9    | 2    | 2      | 3     | 220 / 90 / 12  | 150 s | `soft`       |
+| Tardigrade `tardigrade`                     | 4    | 12   | 2      | 3     | 160 / 160 / 12 | 150 s | `aggressive` |
+| Copépode `copepod`                          | 7    | 2    | 5      | 3     | 200 / 90 / 12  | 120 s | `fleeing`    |
+| Salpe `salp`                                | 2    | 5    | 14     | 3     | 180 / 140 / 8  | 150 s | personne     |
 
 Elles s'ouvrent au jour 9, **quatre jours avant** les troupes de rang 3 à gènes (palier 10,
 jour 13, `packages/data/src/troops.ts`). C'est voulu : le creux du jour 9 reçoit une dépense utile. Le
@@ -228,10 +227,10 @@ risque est une puissance un peu plus haute entre les jours 9 et 13 (partie 15).
 | **Coccolithophore** (Cuirassée de craie) — Coque | 6    | 24   | 4      | 5     | 380 / 380 / 30 | 300 s | le contre du corps |
 | **Volvox** (Sphère) — Colonie                    | 14   | 14   | 6      | 5     | 450 / 300 / 25 | 240 s | le contre du corps |
 | **Cténophore** (Peigne) — Grand prédateur        | 22   | 6    | 4      | 5     | 540 / 220 / 30 | 300 s | le contre du corps |
-| Chétognathe `chaetognath` (`:391-402`)           | 20   | 4    | 4      | 5     | 520 / 220 / 30 | 300 s | `soft`             |
-| Ostracode `ostracod` (`:403-414`)                | 8    | 26   | 4      | 5     | 380 / 380 / 30 | 300 s | `aggressive`       |
-| Krill `krill` (`:415-426`)                       | 15   | 4    | 11     | 5     | 480 / 220 / 30 | 300 s | `fleeing`          |
-| Larvacé `larvacean` (`:427-438`)                 | 4    | 10   | 30     | 5     | 420 / 320 / 20 | 300 s | personne           |
+| Chétognathe `chaetognath`                        | 20   | 4    | 4      | 5     | 520 / 220 / 30 | 300 s | `soft`             |
+| Ostracode `ostracod`                             | 8    | 26   | 4      | 5     | 380 / 380 / 30 | 300 s | `aggressive`       |
+| Krill `krill`                                    | 15   | 4    | 11     | 5     | 480 / 220 / 30 | 300 s | `fleeing`          |
+| Larvacé `larvacean`                              | 4    | 10   | 30     | 5     | 420 / 320 / 20 | 300 s | personne           |
 
 Les troupes du corps ne comptent double contre **aucune sorte de proie** (`STRONG_AGAINST`
 à `null`, comme la Porteuse) : leur force, c'est le contre du corps (partie 6). Elles valent
