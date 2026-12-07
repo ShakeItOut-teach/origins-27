@@ -9,17 +9,18 @@ import { allianceTechLevel, bannerOf } from "./banners";
 import { humansBySlot } from "./crowd";
 import { attackTroops, line, side, withFoeAt } from "./battle";
 import { anoxiaAt } from "./events";
-import { combatLossPercent, partyOf, partyPower, partySize, spared, takeLosses } from "./hunt";
+import { combatLossPercent, partyPower, spared, takeLosses } from "./hunt";
 import { modifierPercent, travelMs } from "./stats";
 import { cellRng, drawKind, drawName, drawTemper, organismDraw } from "./rival-draws";
-import { createRng } from "./rng";
-import { MICRO } from "./types";
 import type { Battle, PlayerState, Raid, Step } from "./types";
 import { seasonDay } from "./unlock";
 import { cellDistance, organismHue, playerCell, seenOrganisms, whereKey } from "./ocean";
 import type { OceanOrganism } from "./ocean";
 import { slotCell } from "./world";
 import type { Point } from "./world";
+
+export { loadLoot } from "./loot";
+export type { Loot } from "./loot";
 
 const HOUR_MS = 3_600_000;
 
@@ -404,103 +405,5 @@ export function resolveRaid(state: PlayerState, raid: Raid, at: number, struck: 
   return {
     state: { ...state, raid: { ...raid, outcome: { won, struck, losses, battle } } },
     events: [{ type: "raidResolved", at, won, struck, losses, battle }],
-  };
-}
-
-export interface Loot {
-  readonly sugar: number;
-  readonly bricks: number;
-  readonly proteins: number;
-}
-
-/**
- * Ce qu'un groupe emporte : tout ce qu'il peut porter. Une brique pèse deux sucres. Le sucre
- * et les briques se partagent la charge ; les protéines ne se chargent qu'en dernier, s'il
- * reste de la place.
- */
-export function loadLoot(carry: number, available: Loot): Loot {
-  const raid = BALANCE.rivals.raid;
-  const weight = available.sugar + 2 * available.bricks;
-  const share = (amount: number): number =>
-    weight <= carry ? amount : Math.floor((amount * carry) / weight);
-  const sugar = share(available.sugar);
-  const bricks = share(available.bricks);
-  const left = Math.max(0, carry - sugar - 2 * bricks);
-  return {
-    sugar,
-    bricks,
-    proteins: Math.min(available.proteins, Math.floor(left / raid.proteinWeight)),
-  };
-}
-
-/** Le groupe d'attaque est rentré : survivantes à la maison, butin dans la réserve. */
-export function raidBack(
-  state: PlayerState,
-  raid: Raid,
-  room: Readonly<Record<"sugar" | "bricks" | "proteins", number>>,
-): Step {
-  const won = raid.outcome?.won === true;
-  const losses = raid.outcome?.losses ?? partyOf();
-  const troops = { ...state.troops };
-  for (const id of TROOP_IDS) troops[id] += raid.party[id] - losses[id];
-
-  // Chaque survivante porte une charge limitée ; une brique pèse deux sucres.
-  let load = 0;
-  for (const id of TROOP_IDS) load += (raid.party[id] - losses[id]) * BALANCE.troops[id].carry;
-  const carry = Math.floor(
-    (load * BALANCE.rivals.raid.carryPerCell * MICRO * (100 + modifierPercent(state, "carry"))) /
-      100,
-  );
-  const taken = won
-    ? loadLoot(carry, { sugar: raid.sugar, bricks: raid.bricks, proteins: raid.proteins })
-    : { sugar: 0, bricks: 0, proteins: 0 };
-  const gained = {
-    sugar: Math.min(Math.max(0, room.sugar), taken.sugar),
-    bricks: Math.min(Math.max(0, room.bricks), taken.bricks),
-    proteins: Math.min(Math.max(0, room.proteins), taken.proteins),
-  };
-  const lost =
-    taken.sugar -
-    gained.sugar +
-    (taken.bricks - gained.bricks) +
-    (taken.proteins - gained.proteins);
-
-  return {
-    state: {
-      ...state,
-      raid: null,
-      troops,
-      resources: {
-        sugar: state.resources.sugar + gained.sugar,
-        bricks: state.resources.bricks + gained.bricks,
-        proteins: state.resources.proteins + gained.proteins,
-      },
-      // Un combat mené jusqu'au bout compte, gagné ou perdu.
-      counters: raid.cancelled
-        ? state.counters
-        : {
-            ...state.counters,
-            rivalFights: state.counters.rivalFights + 1,
-            lootTaken:
-              state.counters.lootTaken +
-              Math.floor((gained.sugar + gained.bricks + gained.proteins) / MICRO),
-          },
-      placeReadyAt: won
-        ? { ...state.placeReadyAt, [raid.rival]: raid.returnsAt + raid.restMs }
-        : state.placeReadyAt,
-    },
-    events: [
-      {
-        type: "raidReturned",
-        at: raid.returnsAt,
-        rival: raid.rival,
-        won,
-        gained,
-        lost,
-        losses: partySize(losses),
-        cancelled: raid.cancelled,
-        ...(raid.outcome?.battle === undefined ? {} : { battle: raid.outcome.battle }),
-      },
-    ],
   };
 }

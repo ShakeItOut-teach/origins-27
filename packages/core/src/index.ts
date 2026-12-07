@@ -70,12 +70,12 @@ export type { Party } from "./hunt";
 export { drawQuests, questIsAmount, questsRenewAt } from "./quests";
 export { tutorialLoot } from "./tutorials";
 export { attackWarning, isNewcomer, nightEnd, protectedUntil } from "./protection";
+export { loadLoot } from "./loot";
 export {
   defensePower,
   isAlly,
   reinforcements,
   rivalWeakened,
-  loadLoot,
   raidForce,
   raidWins,
   raidOffer,
