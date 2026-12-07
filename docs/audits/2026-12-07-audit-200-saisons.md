@@ -17,9 +17,9 @@ Base mesurée : `main` b233b26 (tutos et leur récompense, ADR 0070, compris).
 - **Le problème n° 1 est l'enjeu.** Contre les organismes simulés, on ne perd jamais : aucun
   pillage perdu et aucune attaque subie en 200 saisons. Un joueur qui vient deux fois par jour
   sans jamais attaquer finit 4ᵉ sur 500.
-- **Le cœur de la cellule se perd** pour deux raisons. La teinte de la cellule est tirée au
-  hasard pour chaque joueur. Le noyau est rempli de la couleur du fond noir. Selon la teinte
-  tirée, il se fond dans le cytoplasme, et l'étiquette « Niv. » est posée dessus. Des maquettes
+- **Le cœur de la cellule se perd** pour deux raisons. La teinte de la cellule est tirée une
+  fois pour toutes pour chaque joueur, sans qu’il la choisisse. Le noyau est rempli de la
+  couleur du fond noir. Selon la teinte tirée, il se fond dans le cytoplasme, et l'étiquette « Niv. » est posée dessus. Des maquettes
   sont proposées à part : rien de visuel n'est changé sans l'accord du propriétaire.
 - **Trois fautes corrigées** (apostrophes droites, une en français, deux en anglais). Un test
   les empêche désormais de revenir.
@@ -140,34 +140,36 @@ de ressources. Ce n'est pas un défaut : les points d'action de Rise of Kingdoms
 chose. Mais le joueur ne voit pas ce mur venir. Il faut le mesurer chez les vrais joueurs (voir
 « Mesures proposées »).
 
-**I5. Le cœur de la cellule se cache** (exemple du propriétaire). Trois causes, lues dans
-`packages/client/src/cell/draw.ts` :
+**I5. Le cœur de la cellule se cache** (exemple du propriétaire). Trois causes :
 
-1. la teinte de la cellule est tirée au hasard pour chaque joueur (`describeCreature`,
-   `hue: rng.int(360)`). La même cellule est brun garance au jour 1 et violet nuit au jour 21 ;
-2. le noyau est rempli de la couleur du fond noir (`PLATE.ground`), avec un lavis garance à
+1. la teinte de la cellule est tirée une fois pour toutes, à partir de la graine du joueur
+   (`describeCreature`, `hue: rng.int(360)`, dans `packages/core/src/player.ts`). Elle ne
+   change jamais, mais elle diffère d’un joueur à l’autre et personne ne la choisit : selon le
+   tirage, le cytoplasme est clair ou très sombre ;
+2. le noyau (`packages/client/src/cell/draw.ts`) est rempli de la couleur du fond noir (`PLATE.ground`), avec un lavis garance à
    30 %. Sur un cytoplasme sombre, il n'a presque plus de contraste. C'est le seul organite
    sans pictogramme dans la couronne ;
 3. l'étiquette jaune « Niv. 2 » est accrochée sous le noyau et en mange le bord. Le grand rond
    de la Vacuole, juste à côté, attire l'œil davantage.
 
-Captures : `capture\audit\ecrans\telephone-fr-tab-cell.jpg` (jour 21) et
-`capture\audit\debut\1-naissance.jpg` (jour 1). Les maquettes de l'intérieur de la cellule
+Captures : `capture\audit\ecrans\telephone-fr-tab-cell.jpg` (partie du jour 21, cytoplasme
+violet nuit) et `capture\audit\debut\1-naissance.jpg` (une autre partie, neuve, au cytoplasme
+brun garance). Les maquettes de l'intérieur de la cellule
 sont l'objet d'un ADR à part, après le choix du propriétaire.
 
 ### Mineur (affichage)
 
-| N°  | Constat                                                                                                                                  | Où                              |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| M1  | La barre d'échelle « 10 µm » est posée sur l'étiquette de niveau de la Pouponnière. Son commentaire dit le contraire.                    | ordinateur, onglet Cellule      |
-| M2  | La flèche du guide (« Me montrer ») déborde sur les onglets voisins et barre les mots « Quêtes » et « Rivaux ».                          | téléphone, barre des onglets    |
-| M3  | Sur l'océan, des médaillons de lieux se chevauchent : on ne voit plus lequel on touche.                                                  | téléphone, onglet Carte         |
-| M4  | « +50 » en vert-de-gris sur le papier foncé : contraste 4,3. La charte (§ 3) l'interdit : sur le papier foncé, texte à l'encre.          | Classement, récompense de ligue |
-| M5  | « / 27 » (10,8 px) et « 10 µm » (10 px) sont sous 11 px.                                                                                 | en-tête, cellule                |
-| M6  | L'en-tête (objectif, ressources, prochaine ouverture) prend 325 px sur 812 au téléphone, sur chaque onglet.                              | téléphone, tous les onglets     |
-| M7  | Le pictogramme de la Centrale (mitochondrie et hexagone) se lit comme un œil.                                                            | couronne de la cellule          |
-| M8  | La barre des rubriques est en haut dans « Évoluer », en bas dans « Carte » (voulu dans le code : `docked`, mais déroutant).              | onglets Carte et Évoluer        |
-| M9  | Les guillemets « » et les signes ; : ! ? sont précédés d'une espace simple (25 fois) : ils peuvent se retrouver seuls en début de ligne. | tous les textes français        |
+| N°  | Constat                                                                                                                                                                                            | Où                              |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| M1  | La barre d'échelle « 10 µm » est posée sur l'étiquette de niveau de la Pouponnière. Son commentaire dit le contraire.                                                                              | ordinateur, onglet Cellule      |
+| M2  | La flèche du guide (« Me montrer ») déborde sur les onglets voisins et barre les mots « Quêtes » et « Rivaux » (et « Défense » dans la barre des rubriques).                                       | téléphone, barre des onglets    |
+| M3  | Sur l'océan, des médaillons de lieux se chevauchent : on ne voit plus lequel on touche.                                                                                                            | téléphone, onglet Carte         |
+| M4  | « +50 » en vert-de-gris sur le papier foncé : contraste 4,3. La charte (§ 3) l'interdit : sur le papier foncé, texte à l'encre.                                                                    | Classement, récompense de ligue |
+| M5  | « / 27 » (10,8 px) et « 10 µm » (10 px) sont sous 11 px.                                                                                                                                           | en-tête, cellule                |
+| M6  | L'en-tête (objectif, ressources, prochaine ouverture) prend 325 px sur 812 au téléphone, sur chaque onglet.                                                                                        | téléphone, tous les onglets     |
+| M7  | Le pictogramme de la Centrale (mitochondrie et hexagone) se lit comme un œil.                                                                                                                      | couronne de la cellule          |
+| M8  | La barre des rubriques est en haut dans « Évoluer », en bas dans « Carte » (voulu dans le code : `docked`, mais déroutant).                                                                        | onglets Carte et Évoluer        |
+| M9  | Une espace simple, et non insécable, précède 226 signes ; : ! ? » (dont 193 deux-points) et suit 19 « , comptés dans les 1 441 textes français. Le signe peut se retrouver seul en début de ligne. | tous les textes français        |
 
 ### Fautes
 
@@ -176,6 +178,18 @@ Corrigées dans cet audit :
 - `label.newcomer` (FR) : « jusqu'au », « n'attaquez » écrits avec l'apostrophe droite ;
 - `battle.line.guard` (EN) : « organism's » ;
 - `gesture.foeAtSeen` (EN) : « side's ».
+
+Les deux textes que voit le joueur, après correction, au téléphone (375 × 812) et à
+l'ordinateur (1280 × 800), dans la partie d'essai locale :
+
+- `label.newcomer`, onglet Rivaux, rubrique Défense, partie au jour 2 (palier 5) :
+  `capture\audit\f10\telephone-fr-label-newcomer.jpg` et
+  `capture\audit\f10\ordinateur-fr-label-newcomer.jpg` ;
+- `battle.line.guard`, rapport d'un pillage repoussé, en anglais :
+  `capture\audit\f10\telephone-en-battle-line-guard.jpg` et
+  `capture\audit\f10\ordinateur-en-battle-line-guard.jpg`.
+
+`gesture.foeAtSeen` n'apparaît que dans les statistiques du gardien, en anglais.
 
 Un test (`packages/data/src/data.test.ts`, « l'apostrophe est typographique ») refuse
 désormais toute apostrophe droite dans les textes. Il a trouvé la troisième, que la relecture
