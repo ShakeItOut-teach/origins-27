@@ -339,24 +339,24 @@ prêt pour la saison de janvier vient après.
 
 ## Traçabilité
 
-| Tâche | Concept    | Ce qui se voit | État                                    |
-| ----- | ---------- | -------------- | --------------------------------------- |
-| RJ-01 | 27 chemins | non            | fait                                    |
-| RJ-02 | 27 chemins | maquettes      | à faire                                 |
-| RJ-03 | 27 chemins | oui            | à faire                                 |
-| RJ-04 | 27 chemins | non            | construit, fermé en ligne (ADR 0077)    |
-| RJ-05 | 27 chemins | oui            | à faire                                 |
-| RJ-06 | 27 chemins | oui            | à faire                                 |
-| RJ-07 | 27 chemins | oui            | moteur construit, fermé ; écran à faire |
-| RJ-08 | 27 chemins | oui            | moteur construit, fermé ; écran à faire |
-| RJ-09 | 27 chemins | oui            | à faire                                 |
-| RJ-10 | océan neuf | non            | à faire                                 |
-| RJ-11 | océan neuf | maquettes      | à faire                                 |
-| RJ-12 | océan neuf | non            | à faire                                 |
-| RJ-13 | océan neuf | non            | à faire                                 |
-| RJ-14 | océan neuf | oui            | à faire                                 |
-| RJ-15 | émergences | non            | à faire                                 |
-| RJ-16 | émergences | maquettes      | à faire                                 |
-| RJ-17 | émergences | non            | à faire                                 |
-| RJ-18 | émergences | oui            | à faire                                 |
-| RJ-20 | ancien jeu | non            | à faire                                 |
+| Tâche | Concept    | Ce qui se voit | État                                                                                                                     |
+| ----- | ---------- | -------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| RJ-01 | 27 chemins | non            | fait                                                                                                                     |
+| RJ-02 | 27 chemins | maquettes      | à faire                                                                                                                  |
+| RJ-03 | 27 chemins | oui            | à faire                                                                                                                  |
+| RJ-04 | 27 chemins | non            | construit, fermé en ligne (ADR 0077)                                                                                     |
+| RJ-05 | 27 chemins | oui            | à faire                                                                                                                  |
+| RJ-06 | 27 chemins | oui            | à faire                                                                                                                  |
+| RJ-07 | 27 chemins | oui            | moteur construit, fermé ; écran à faire                                                                                  |
+| RJ-08 | 27 chemins | oui            | moteur construit sans l’adaptation des organismes, fermé ; adaptation, robot adaptatif, vitrine `paths` et écran à faire |
+| RJ-09 | 27 chemins | oui            | à faire                                                                                                                  |
+| RJ-10 | océan neuf | non            | à faire                                                                                                                  |
+| RJ-11 | océan neuf | maquettes      | à faire                                                                                                                  |
+| RJ-12 | océan neuf | non            | à faire                                                                                                                  |
+| RJ-13 | océan neuf | non            | à faire                                                                                                                  |
+| RJ-14 | océan neuf | oui            | à faire                                                                                                                  |
+| RJ-15 | émergences | non            | à faire                                                                                                                  |
+| RJ-16 | émergences | maquettes      | à faire                                                                                                                  |
+| RJ-17 | émergences | non            | à faire                                                                                                                  |
+| RJ-18 | émergences | oui            | à faire                                                                                                                  |
+| RJ-20 | ancien jeu | non            | à faire                                                                                                                  |
