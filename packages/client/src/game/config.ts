@@ -12,5 +12,9 @@ export const SERVER: { readonly url: string; readonly key: string } | null = use
     }
   : null;
 
+/** La musique du jeu, son auteur et sa licence : à citer, c’est la condition de la licence (ADR 0076). */
+export const MUSIC_SOURCE_URL = "https://opengameart.org/content/underwater-exploration";
+export const MUSIC_LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/";
+
 /** Le serveur Discord de la communauté : on y colle la Gazette, on y trouve ses alliés. */
 export const DISCORD_URL = "https://discord.gg/xDFe8R3qv9";

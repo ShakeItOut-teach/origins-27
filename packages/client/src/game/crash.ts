@@ -14,7 +14,9 @@ export type CrashCode =
   /** Le dessin d'une vue vivante a levé une erreur. */
   | "dessin_casse"
   /** Le navigateur a refusé de reprendre, d'endormir ou de fermer le son. */
-  | "son_casse";
+  | "son_casse"
+  /** Le morceau de musique ne s’est pas téléchargé, ou le navigateur n’a pas su le lire. */
+  | "musique_absente";
 
 /** Assez pour comprendre une panne, jamais assez pour remplir la mémoire. */
 const KEPT = 20;

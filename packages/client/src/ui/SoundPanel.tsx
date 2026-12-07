@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { TextKey } from "@o27/data";
+import { MUSIC_LICENCE_URL, MUSIC_SOURCE_URL } from "../game/config";
 import { fillText } from "../game/researchTree";
 import { soundSettings } from "../game/soundSettings";
 import type { SoundSettings } from "../game/soundSettings";
@@ -90,6 +91,18 @@ export function SoundPanel({ lang }: { readonly lang: Lang }) {
         }}
       />
       <p className="sound-panel-note">{translate(lang, "sound.note")}</p>
+      {/* La condition de la licence CC BY : l’auteur, la licence, ce qui a changé (ADR 0076). */}
+      <p className="sound-panel-note" data-testid="sound-credit">
+        {translate(lang, "sound.credit")}
+      </p>
+      <div className="sound-panel-links">
+        <a className="link-button" href={MUSIC_SOURCE_URL} target="_blank" rel="noreferrer">
+          {translate(lang, "sound.creditSource")} →
+        </a>
+        <a className="link-button" href={MUSIC_LICENCE_URL} target="_blank" rel="noreferrer">
+          {translate(lang, "sound.creditLicence")} →
+        </a>
+      </div>
     </div>
   );
 }
