@@ -176,6 +176,21 @@ prêt pour la saison de janvier vient après.
 - Comme RJ-07 pour la troisième fourche.
 - **Mesure :** la matrice des victoires entre les branches ; les 27 espèces prises.
 - **Attend :** RJ-07
+- **Partie moteur construite le 2026-12-07** (branche `rj-08-fourche-corps`), fermée en ligne
+  comme les deux autres fourches (`choosePath` reste dans `UNOPENED_ORDERS`, ADR 0077) : données
+  et textes de la Coque, de la Colonie et du Grand prédateur et de leurs troupes
+  (Coccolithophore, Volvox, Cténophore ; à l'écran Cuirassée de craie, Sphère, Peigne) ; le choix
+  au palier 11, après celui de la perception, sans retour ; les effets (défense, entretien,
+  attaque) ; le contre ×2 / ×½ du corps, sans sorte de proie ; le corps des organismes, tiré
+  après le souffle et la perception ; la sauvegarde en version 18 ; les robots avec l'aperçu, les
+  27 espèces sur les graines 0 à 26 ; la mesure en ligne prévue (`choosePath:<corps>:<souffle>:<perception>`,
+  et les trois fourches dans les duels) ; la mesure des robots dans le journal d'équilibrage.
+  **Restent :** les maquettes, les gravures des trois troupes et l'écran, qui attendent RJ-02 et
+  RJ-05 ; la vitrine `paths` des humains ; **l'adaptation des organismes au corps**, qui demande
+  au serveur un compte du corps le plus choisi par monde et par époque de douze heures (ou la
+  vitrine `paths` avec l'heure de chaque choix), passé au moteur comme la foule : sans lui, le
+  moteur ne peut pas la calculer de la même façon pour tous (spécification, partie 9) ; le
+  robot « adaptatif ».
 
 ### RJ-09 — Ouvrir les trois fourches
 
@@ -191,13 +206,15 @@ prêt pour la saison de janvier vient après.
   - un joueur déjà au-delà du jour 4 quand la mise en ligne arrive passe ses fourches à son
     rythme (spécification, parties 8 et 14 ; `C-16`, `B-20`).
 - **Retour au serveur d'avant :** depuis RJ-04, l'appareil écrit les troupes de branche (à 0)
-  dans les groupes qu'il envoie (`sendHunt`, `sendRaid`…), et depuis RJ-07 celles de la
-  perception aussi. Le serveur de chaque version les accepte (`.default(0)`), mais un serveur
+  dans les groupes qu'il envoie (`sendHunt`, `sendRaid`…), depuis RJ-07 celles de la
+  perception, et depuis RJ-08 celles du corps. Le serveur de chaque version les accepte (`.default(0)`), mais un serveur
   plus ancien que le site, au schéma strict, refuserait ces ordres (« invalid »). Revenir au serveur d'avant demande donc de revenir aussi au site d'avant, ou
   d'envoyer des groupes sans les clés à 0.
 - **Mesure :** celles de RJ-04, RJ-07 et RJ-08, en ligne. La requête qui les lit compte les
   attaques sous `sendRaid` et `sendRaid:%` : depuis RJ-07, une attaque d'un joueur qui a pris sa
-  perception est notée avec sa branche et « espionnée » ou « à l'aveugle ».
+  perception est notée avec sa branche et « espionnée » ou « à l'aveugle ». Depuis RJ-08, le
+  choix d'un corps est noté `choosePath:<corps>:<souffle>:<perception>` quand le souffle et la
+  perception sont pris : un corps se compte sous `choosePath:<corps>` et `choosePath:<corps>:%`.
 - **Attend :** RJ-03, RJ-05, RJ-06, RJ-08
 
 ## Lot 3 — Un océan neuf à chaque saison
@@ -331,7 +348,7 @@ prêt pour la saison de janvier vient après.
 | RJ-05 | 27 chemins | oui            | à faire                                 |
 | RJ-06 | 27 chemins | oui            | à faire                                 |
 | RJ-07 | 27 chemins | oui            | moteur construit, fermé ; écran à faire |
-| RJ-08 | 27 chemins | oui            | à faire                                 |
+| RJ-08 | 27 chemins | oui            | moteur construit, fermé ; écran à faire |
 | RJ-09 | 27 chemins | oui            | à faire                                 |
 | RJ-10 | océan neuf | non            | à faire                                 |
 | RJ-11 | océan neuf | maquettes      | à faire                                 |

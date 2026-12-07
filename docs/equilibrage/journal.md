@@ -1415,3 +1415,79 @@ pris sa perception est notée `sendRaid:<branche>:spied` si un rapport d'espionn
 cible était encore valable, `sendRaid:<branche>:blind` sinon ; sans perception, `sendRaid` comme
 avant. Les duels gardent les branches des deux camps, perception comprise, dans
 `attaques.resultat`. La requête qui les lit reste à écrire avec RJ-09.
+
+## 2026-12-07 — Les 27 chemins : la fourche du corps, construite mais fermée (RJ-08)
+
+**Intention :** construire la troisième fourche (à l'écran Coque, Colonie, Grand prédateur)
+dans les données, le moteur, le serveur et les robots, sans rien ouvrir en ligne (ADR 0077).
+Les chiffres sont ceux de la spécification (`docs/specs/2026-12-06-les-27-chemins-design.md`,
+parties 4 à 6) ; aucun chiffre existant ne change. Rien n'est réglé ici : c'est RJ-09.
+
+**Changement :** chiffres nouveaux seulement, dans `packages/data/src/paths.ts` et
+`packages/data/src/path-troops.ts` :
+
+- la fourche au palier 11 (jour 17), après celle de la perception ; le cercle Coque → Grand
+  prédateur → Colonie → Coque, avec le même ×2 et ×½ que les deux autres fourches ;
+- les effets : Coque, défense +15 % ; Colonie, entretien de toutes les cellules filles −10 % ;
+  Grand prédateur, attaque +15 % ;
+- les troupes (rang 4, entretien 5, palier 11) : Cuirassée de craie (Coccolithophore) 6/24/4,
+  380/380/30, 300 s ; Sphère (Volvox) 14/14/6, 450/300/25, 240 s ; Peigne (Cténophore) 22/6/4,
+  540/220/30, 300 s. Elles n'ont pas de proie favorite : leur force est le contre du corps.
+
+**Mesure avant (le jeu en ligne) :** rien ne change pour un joueur : la fourche est refusée à
+tous, aucune troupe du corps ne naît ni ne s'affiche. Les robots sans aperçu jouent la même
+saison qu'avant. Les sauvegardes passent en version 18 ; une partie qui n'a pas pris de corps
+se réécrit à l'identique, au numéro près. Le tirage des organismes simulés ne bouge pas : les
+empreintes du souffle et de la perception sont les mêmes avant et après (tests de
+`packages/core/src/paths.test.ts`) ; le corps est tiré après eux, dans la même suite.
+
+**Mesure après (robots avec l'aperçu, profil « dix », monde 27, graines 0 à 26, 27 jours) :**
+chaque graine joue la même saison deux fois, avec le souffle et la perception
+(`paths: ["breath", "sense"]`) puis avec les trois fourches (`paths: true`). Les graines 0 à 26
+font les 27 espèces, neuf par corps ; les 27 sont menées au bout et chaque corps est choisi au
+jour 17. Écart de puissance dû au corps, médiane de neuf graines :
+
+| Corps           | Jour 17 | Jour 18 | Jour 19 | Jour 21 | Jour 24 | Jour 27 |
+| --------------- | ------- | ------- | ------- | ------- | ------- | ------- |
+| Coque           | +1,6 %  | +1,9 %  | +5,8 %  | +2,5 %  | +1,4 %  | +1,3 %  |
+| Colonie         | +34,8 % | +33,2 % | +38,0 % | +32,4 % | +28,0 % | +26,1 % |
+| Grand prédateur | +1,1 %  | +1,3 %  | +4,7 %  | +1,2 %  | +0,5 %  | +0,3 %  |
+
+**L'écart entre les branches du corps** est de 34 points au jour 17, puis de 32, 33, 31, 28 et
+26 points : très au-dessus de la cible de 6 points de RJ-09, tout le temps. La Colonie est seule
+devant. Les robots font naître des cellules tant qu'il reste de la place dans un budget
+d'entretien (`upkeepBudget`, `packages/bots/src/raider.ts`) ; avec 10 % d'entretien en moins, le
+même budget nourrit une armée plus grande. Armée médiane de la Colonie : 1 164 cellules contre
+983 au jour 19, 1 008 contre 774 au jour 27 ; puissance de fermeture 53 960 contre 42 582 ; rang
+médian de fermeture 33 contre 52. Le gain d'armée (+30 % au jour 27) dépasse les 11 % que
+l'entretien seul laisserait attendre ; ce qui fait le reste n'est pas isolé ici.
+
+La Coque et le Grand prédateur ne changent presque pas la puissance : leurs +15 % de défense et
+d'attaque n'y comptent pas (comme la défense de l'Œil, entrée RJ-07), et leur armée reste la
+même (764 contre 763, 752 contre 742 au jour 27). Les trois troupes valent à peu près autant
+dans la puissance (6 + 24 = 30, 14 + 14 = 28, 22 + 6 = 28) ; les robots en font naître 113 à 166
+(Coque), 210 à 266 (Colonie) et 111 à 204 (Grand prédateur) par saison.
+
+Le souffle change un peu le gain de la Colonie au jour 27 : 21 à 28 % avec la Photosynthèse, 21
+à 26 % avec la Chimiosynthèse, environ 31 % avec la Fermentation. Une graine Photosynthèse et
+Grand prédateur gagne 35,7 % au jour 27, seule de son espèce : à revoir avec RJ-09 avant d'en
+tirer quoi que ce soit.
+
+**Combats (jours 17 à 27, 27 graines) :** les robots ne perdent toujours aucun pillage (594 sur
+594, avec ou sans corps). Attaques subies perdues : 12 sur 472 avec le corps, 31 sur 470 sans ;
+sans corps, 21 des 31 viennent d'organismes de la Colonie (21 sur 110), avec corps 3 sur 111.
+C'est trop peu de défaites pour lire le contre du corps, comme pour le souffle et la perception.
+
+**Adaptation des organismes (spécification, partie 9) : pas construite.** Elle demande le corps
+le plus choisi par les humains d'un monde, compté et arrêté à la fin de chaque époque ; ce
+compte n'existe pas encore (les cartes des humains ne portent pas leurs branches). Le repli
+« celui qui bat le corps du joueur » ferait des organismes tournés contre chaque joueur,
+différents de ceux de ses voisins : les robots mesureraient une règle que le jeu en ligne
+n'aurait pas. Les organismes gardent donc leur corps tiré. Ce qu'il faut : un compte écrit par
+le serveur (avec sa purge) ou la vitrine `paths` avec l'heure de chaque choix, passé au moteur
+comme la foule.
+
+**Mesures en ligne prévues (C-17), sans table nouvelle :** le choix du corps est noté dans
+`usage_ordres` sous `choosePath:<corps>:<souffle>:<perception>`, l'espèce entière, sans
+identifiant de joueur ; un refus est noté de même. Les duels gardent les trois branches des
+deux camps dans `attaques.resultat`. La requête qui les lit reste à écrire avec RJ-09.

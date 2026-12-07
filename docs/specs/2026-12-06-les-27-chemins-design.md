@@ -18,9 +18,10 @@ Comment la lire :
   est notre proposition : les noms, les chiffres, le calendrier, le contre, et les phrases
   d'écran proposées entre guillemets.
 - Chaque chiffre repris du dépôt cite son fichier et sa ligne (relevés au commit `172e6ce`).
-- Quand elle a été écrite, rien de ce qui est décrit ici n'était codé. Depuis, la fourche du
-  souffle (RJ-04) et celle de la perception (RJ-07) sont construites dans le moteur, fermées en
-  ligne (ADR 0077) ; la troisième ne l'est pas encore. Les chiffres « mesurés » de la partie 15
+- Quand elle a été écrite, rien de ce qui est décrit ici n'était codé. Depuis, les trois
+  fourches, souffle (RJ-04), perception (RJ-07) et corps (RJ-08), sont construites dans le
+  moteur, fermées en ligne (ADR 0077) ; l'adaptation des organismes au corps ne l'est pas
+  (partie 9). Les chiffres « mesurés » de la partie 15
   sont des **estimations** faites avec les robots joueurs et un modèle de combat hors du dépôt ;
   les mesures dans le vrai moteur sont dans le journal d'équilibrage. Ce qui
   annonce un test ou un contrôle dit qu'il est **à construire** (RJ-04, RJ-07, RJ-08).
@@ -165,6 +166,12 @@ régulière et tient quand l'air manque. Une formule à deux nombres par branche
 | Coque           | défense **+15 %**                                            | thèque de plaques de craie, percée de pores | Coccolithophore |
 | Colonie         | entretien de toutes les cellules filles **−10 %** (`upkeep`) | cellules sœurs reliées autour de la cellule | Volvox          |
 | Grand prédateur | attaque **+15 %**                                            | couronne de peignes et bouche               | Cténophore      |
+
+Au corps, la branche n'a qu'un nom, le même à l'écran et dans les termes de la biologie
+(`packages/data/src/i18n/fr/paths.ts`) ; la troupe a son mot simple à l'écran (Cuirassée de
+craie, Sphère, Peigne) et son nom savant à part (`packages/data/src/i18n/science.ts`). « Cuirassée
+de craie » ressemble au nom de la troupe de rang 1 « Cuirassée » (`armored`) : gardé tel que la
+spécification le donne, à revoir avec les maquettes (RJ-02).
 
 Les dessins de corps doivent se distinguer des traits de mutation proches : Plaques de
 cuirasse (`plates`), Essaimage (`swarm`), Voracité (`mouth`) (`ids.ts:40-53`). La cellule
@@ -375,19 +382,37 @@ Les combos sont à vérifier sur les 27 espèces par la mesure de RJ-04 (partie 
 - Leur force ne change pas : leurs gardes et leurs attaques suivent toujours le jour et la
   zone. Seules les troupes de branche du joueur sentent leur branche.
 - La graine décide qui s'adapte et quand, jamais l'issue d'un combat (B-25).
+- **Où on en est (RJ-08).** Le corps d'un organisme est construit : tiré dans la même suite que
+  son souffle et sa perception, après eux, il se voit à partir du jour 17 (`organismPaths`,
+  `packages/core/src/paths.ts`) ; aucun autre tirage ne bouge (empreintes `DRAWS_DIGEST`,
+  `BREATH_DIGEST`, `SENSE_DIGEST`, `packages/core/src/paths.test.ts`). Un pillage garde ce
+  qu'il a vu au départ (`raid.startedAt`, `packages/core/src/rivals.ts`). **L'adaptation n'est
+  pas construite** : elle ne tient pas dans le moteur sans une donnée du serveur. Le corps le plus
+  choisi par les humains d'un monde, à l'époque précédente, n'est compté nulle part : la foule que
+  le serveur passe au moteur (`HumanCard`) ne porte pas encore les branches, et la règle veut un
+  compte arrêté à la fin de l'époque, pas la foule du moment. Le seul cas que le moteur saurait
+  calculer seul, « à défaut d'humains, celui qui bat le corps du joueur », donnerait à chaque
+  joueur des organismes tournés contre lui, différents de ceux de ses voisins, et les robots
+  (sans foule) mesureraient une règle que le jeu en ligne n'aurait pas. Ce qui manque : un compte
+  par monde et par époque de douze heures, écrit par le serveur (avec sa purge, B-13), ou la
+  vitrine `paths` des humains avec l'heure de chaque choix ; puis ce compte passé au moteur
+  comme la foule. La partie pure (un organisme sur quatre, choisi par la graine et l'époque, dans
+  une suite à part) se construit avec lui, pas avant.
 
 ### Les robots joueurs (`packages/bots/src/human.ts`)
 
 - **Leur choix vient de leur graine** : les trois chiffres de la graine en base 3 donnent la
   branche de chaque fourche. Les graines 0 à 26 jouent ainsi les 27 espèces, une chacune.
 - **Un robot « adaptatif »** (nouveau profil) choisit son corps au jour 17 : celui qui bat le
-  corps le plus fréquent parmi ses vingt cibles à portée (`reachableRivals`).
+  corps le plus fréquent parmi ses vingt cibles à portée (`reachableRivals`). Pas encore
+  construit (RJ-08) : les robots prennent leur corps par leur graine, pour couvrir les 27 espèces.
 - **Ils font naître leur troupe de branche** pour la moitié de leurs naissances au rang de la
   fourche (aujourd'hui ils prennent la troupe à gènes du plus haut rang,
   `train`, `packages/bots/src/human.ts`). C'est cette moitié que le modèle de la partie 15
   suppose. À la perception, la troupe de branche (rang 3) remplace aussi une naissance de rang 2
   sur deux : du jour 9 au jour 13, elle est la seule troupe de rang 3 (`withPathTroop`,
-  `packages/bots/src/paths.ts`).
+  `packages/bots/src/paths.ts`). Au corps, de même, la troupe de branche (rang 4) remplace aussi
+  une naissance de rang 3 sur deux.
 - Avec la fin du tirage (RJ-03), ils n'expriment plus « la favorisée d'abord »
   (`human.ts`) mais la moins avancée.
 
@@ -489,6 +514,12 @@ d'identifiant de joueur dans le relevé) :
   `sendRaid`, comme avant.
 - **Troupes :** naissances de chaque troupe de branche, et sa part dans l'armée, par jour.
 - **Puissance :** puissance médiane par branche et par jour (l'écart entre branches).
+- **Espèces prises :** notées par le serveur sans table nouvelle. Le choix du corps, la dernière
+  fourche, compte sous `choosePath:<corps>:<souffle>:<perception>` (par exemple
+  `choosePath:shell:fermentation:ocellus`) : chaque corps, et chacune des 27 espèces, jour par
+  jour, sans nom ni identifiant (`packages/server/src/community.ts`). Les duels gardent les
+  branches des deux camps aux trois fourches (`settledDuel`, `packages/server/src/war.ts`) :
+  la matrice des victoires du corps en vient.
 - **Espèces :** les 27 espèces menées au bout ; d'une saison à l'autre, le nombre d'espèces
   différentes par joueur et la part de joueurs qui reviennent selon leur chemin (RJ-06).
 - **Rivaux :** part des organismes de chaque corps, époque par époque (l'adaptation marche-t-elle ?).
@@ -498,12 +529,13 @@ d'identifiant de joueur dans le relevé) :
 - **Sauvegardes.** L'état gagne `paths` (une branche par fourche, `null` tant que non choisie)
   et une troupe par branche dans `troops` : la version de sauvegarde monte d'un cran à chaque
   lot. RJ-04 l'a montée à 16 pour la fourche du souffle (la 15 est celle de la teinte choisie, ADR 0075) (`SAVE_VERSION`,
-  `packages/core/src/save-version.ts` ; `save-paths.ts`), RJ-07 à 17 pour la perception. Une
-  sauvegarde d'avant se relit avec `null` et zéro troupe de branche ; les exemples figés
-  `SAVE_V16` et `SAVE_V17` sont dans les tests (B-20). Pour qu'une partie sans branche se
+  `packages/core/src/save-version.ts` ; `save-paths.ts`), RJ-07 à 17 pour la perception, RJ-08 à
+  18 pour le corps. Une sauvegarde d'avant se relit avec `null` et zéro troupe de branche ; les
+  exemples figés `SAVE_V16`, `SAVE_V17` et `SAVE_V18` sont dans les tests (B-20). Pour qu'une partie sans branche se
   réécrive à l'identique, `paths` n'est écrit qu'une fois une branche prise, une fourche n'y est
   écrite qu'une fois tranchée, et une troupe de branche à zéro n'est pas écrite. Une sauvegarde
-  de la version 16 qui porterait la perception, ou une perception sans souffle, est refusée.
+  de la version 16 qui porterait la perception, ou une perception sans souffle, est refusée ; de
+  même une sauvegarde de la version 17 qui porterait le corps, ou un corps sans perception.
 - **Mondes déjà ouverts.** Mis en ligne en pleine saison, rien n'est retiré : chaque joueur voit
   s'ouvrir, une à une, les fourches des paliers qu'il a déjà atteints, et choisit à son rythme.
   Les branches des organismes viennent d'une suite tirée à part : aucun nom, aucune sorte, aucun
@@ -512,7 +544,7 @@ d'identifiant de joueur dans le relevé) :
   recharger, sans boucler (règle C-16, mécanisme existant de `isNewerSave`,
   `save-version.ts:12-16`). Elle n'envoie jamais `choosePath`.
 - **Nouveau site, ancien serveur.** Le site ne montre la fourche que si la partie reçue est de
-  la version 16 ou plus (17 ou plus pour la perception) (`paths` n'y est écrit qu'après un choix : sa présence ne suffit pas) ;
+  la version 16 ou plus (17 ou plus pour la perception, 18 ou plus pour le corps) (`paths` n'y est écrit qu'après un choix : sa présence ne suffit pas) ;
   un refus de `choosePath` par un serveur qui ne le connaît pas propose de recharger
   plus tard, sans réessayer en boucle.
 - **La foule.** La vitrine d'un humain (`HumanCard`, `packages/core/src/types/crowd.ts:8-37`)
@@ -579,9 +611,9 @@ Ce que les données ne savent pas dire aujourd'hui, et que le moteur devra appre
 7. les branches des organismes simulés (suite tirée à part) et leur adaptation par époque ;
 8. le chemin dans la vitrine, la planche et le compte des espèces du Muséum.
 
-Où on en est (RJ-04, RJ-07) : les points 1 à 6 sont construits pour le souffle et la perception,
-fermés en ligne ; le point 7, pour les branches des organismes à ces deux fourches (leur
-adaptation au corps reste à faire, RJ-08) ; le point 8 reste à faire.
+Où on en est (RJ-04, RJ-07, RJ-08) : les points 1 à 6 sont construits pour les trois fourches,
+fermés en ligne ; le point 7, pour les branches des organismes aux trois fourches ; leur
+adaptation au corps attend une donnée du serveur (partie 9) ; le point 8 reste à faire.
 
 ## 17. Ce qui reste à trancher par le propriétaire
 
@@ -609,4 +641,4 @@ adaptation au corps reste à faire, RJ-08) ; le point 8 reste à faire.
   simulés n'en ont pas : leur force suit une courbe (B-26), que la perception ne change pas. Ce
   que les robots y gagnent est mesuré dans le journal d'équilibrage (RJ-07).
 - L'adaptation des rivaux demande que le serveur enregistre, à chaque époque, le corps le plus
-  choisi par les humains du monde : rien de tel n'existe aujourd'hui (à construire dans RJ-04).
+  choisi par les humains du monde : rien de tel n'existe aujourd'hui (partie 9 ; plan, RJ-08).
