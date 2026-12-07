@@ -48,8 +48,8 @@ l'heure : tous les joueurs voient les mêmes événements, et rien n'est stocké
 - **Recrutement d'office** au jour 9, par la bannière la plus présente à 30 cases. On en
   change librement pendant 24 h ; ensuite, changer fait perdre sa contribution et ses crédits.
 - **Ce qu'une alliance apporte** : ses membres ne vous attaquent pas (et on ne les attaque
-  pas) ; les alliés à moins de 25 cases envoient 15 % de leur garde en renfort quand on vous
-  attaque ; 5 % de production en plus.
+  pas) ; les alliés à moins de 25 cases envoient 2 % de leur garde en renfort quand on vous
+  attaque (15 % avant l'ADR 0073, quand leur garde était sept fois plus petite) ; 5 % de production en plus.
 - **Neuf technologies**, trois directions, cinq niveaux (400, 800, 1 600, 3 200, 6 400 points) :
 
   | Direction  | Technologie        | Par niveau                  |

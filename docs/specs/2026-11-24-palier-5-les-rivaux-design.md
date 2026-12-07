@@ -66,7 +66,10 @@ de la saison** : un voisin facile le jour 2 ne l'est plus le jour 10.
 ### Être attaqué
 
 - Un nouveau venu au palier 5 est **protégé 12 heures**.
-- Ensuite, une attaque arrive toutes les 5 à 11 heures environ, d'un voisin tiré au sort.
+- Ensuite, une attaque arrive toutes les 5 à 11 heures environ. Le voisin qui vient est tiré
+  au sort, pondéré par son caractère (ADR 0073) : le pillard vient souvent, le paisible presque
+  jamais, l'opportuniste quand le joueur a sorti ses troupes, le défensif riposte. Le tirage ne
+  choisit que l'attaquant : l'issue se joue force contre force.
 - Défense = cellules filles à la maison + niveaux de la Paroi.
 - Attaque repoussée : rien de perdu. Attaque subie : 20 % du sucre et des briques, et une
   partie des cellules à la maison. Les protéines ne sont jamais volées.

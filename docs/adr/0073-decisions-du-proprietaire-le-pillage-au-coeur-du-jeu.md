@@ -59,7 +59,9 @@ Sur les petits défauts d'affichage de l'audit : « On corrige ».
    - **paisible** : attaque et garde faibles, réserve riche ; il n'attaque presque jamais ;
    - **opportuniste** : moyen partout ; il attaque quand la cible a sorti ses troupes ou vient
      de le piller.
-     Le caractère se lit sur la fiche une fois l'organisme espionné.
+
+   Le caractère devra se lire sur la fiche une fois l'organisme espionné. Cet affichage reste à
+   faire : c'est la tâche R-148 du plan de mise aux règles, livrée à part.
 
 3. **Des réactions difficiles à prévoir, des combats sans hasard.** Le tirage choisit qui
    attaque, quand, et s'il riposte, d'après le caractère de chacun. Il ne décide jamais de
@@ -74,8 +76,14 @@ Sur les petits défauts d'affichage de l'audit : « On corrige ».
    robots : entre 15 et 40 % d'attaques réussies contre un joueur paisible, moins de 10 % contre
    un joueur actif qui défend.
 
-5. **Le pillage rapporte plus que la paix.** Les bâtiments et les évolutions coûtent bien plus
-   cher. Une armée coûte, mais ses pillages rapportent davantage que ce qu'elle coûte à nourrir.
+5. **Le pillage rapporte plus que la paix.** Les évolutions coûtent plus cher (130 → 150 % par
+   niveau) ainsi que les rangs supérieurs des organites (niveaux 6 à 20 : 130 → 137 % par
+   niveau). Le coût des organites jusqu'au niveau 5 ne change pas. Ces deux taux sont au plus
+   haut que permettent deux promesses déjà testées : le dernier niveau d'une évolution tient dans
+   la Réserve, et un rang supérieur coûte « moins vite qu'avant » (palier 10). Aller plus loin
+   pour les bâtiments demande l'avis du propriétaire. Le butin des organismes, lui, est bien
+   plus gros. Une armée coûte, mais ses pillages rapportent davantage que ce qu'elle coûte à
+   nourrir.
    Cibles : le joueur paisible (deux visites par jour, aucun pillage) ne dépasse pas le rang 50
    à 100 sur 500 ; au-dessus, les actifs, et en tête ceux qui pillent le plus.
 
@@ -102,8 +110,9 @@ Sur les petits défauts d'affichage de l'audit : « On corrige ».
 
 ## Conséquences
 
-- Les organismes simulés reçoivent un caractère : `core/rivals.ts`, `core/power.ts`,
-  `data/balance.ts`, et leurs tests.
+- Les organismes simulés reçoivent un caractère : `core/character.ts` (le tirage),
+  `core/incoming.ts` (qui attaque), `core/rivals.ts` (la force), `data/rivals.ts` (les
+  chiffres), et leurs tests. Tous les chiffres changés sont dans le journal d'équilibrage.
 - La tâche R-26 du plan de mise aux règles change d'énoncé (décision 3).
 - L'audit des 200 saisons est rejoué après chaque étape ; les mesures sont ajoutées au journal
   d'équilibrage.

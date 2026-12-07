@@ -113,9 +113,9 @@ Faits, au 03/12/2026 sur `main` :
   l'alliance, pas à un joueur.
 - **Les garde-fous du pillage entre humains** (`BALANCE.rivals.versus`) : pas avant le
   palier 6 ; pas de cible deux fois plus faible (`minPowerPercent` : 50) ; trois attaques par
-  jour au plus contre la même cible (`perTargetPerDay` : 3) ; un humain ne perd pas plus de la
-  moitié de sa réserve de chaque ressource par semaine de saison au profit d'autres humains
-  (`weeklyLootPercent` : 50).
+  jour au plus contre la même cible (`perTargetPerDay` : 3) ; un humain ne perd pas plus de
+  70 % de sa réserve de chaque ressource par semaine de saison au profit d'autres humains
+  (`weeklyLootPercent` : 70, la moitié avant l'ADR 0073).
 - **Chaque attaque entre humains est gardée** dans la table `attaques` : attaquant,
   défenseur, état, et le résultat (`resultat.loot`, le butin ; forces et pertes).
 - **Les signalements existants** ne visent que les messages de la discussion d'alliance

@@ -804,16 +804,24 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Attend :** rien
 - **Écarts couverts :** moteur n° 7
 
-### R-26 — Le robot qui attaque n'est plus tiré au sort
+### R-26 — Qui attaque suit les caractères ; l'issue ne dépend jamais de la graine
 
-- **Règles :** B-25
+- **Règles :** B-25 ; décisions du propriétaire (ADR 0073, décision 3)
 - **Gravité :** majeur
 - **Rôle :** backend-senior
-- **Fichiers :** `core/rivals.ts`, tests, `docs/equilibrage/journal.md`
-- **Constat :** l'attaquant est tiré parmi des voisins de forces différentes
-  (`rivals.ts:654-660`) : à défense égale, l'issue dépend de la graine.
-- **Terminé quand :** choix sans tirage, mesuré par les robots ; livre le contrôle **B-25
-  « même combat, trois graines, même issue »** pour les raids, les défenses et les duels.
+- **Fichiers :** `core/incoming.ts`, `core/character.ts`, tests, `docs/equilibrage/journal.md`
+- **Constat :** l'attaquant est tiré parmi des voisins de forces différentes : à défense
+  égale, l'issue dépendait de la graine. Le propriétaire veut des organismes « difficiles à
+  prédire » (ADR 0073) : le tirage reste, mais il ne choisit que l'attaquant.
+- **Terminé quand :** le tirage du prochain attaquant est pondéré par le caractère de chacun
+  (le pillard vient souvent, le paisible presque jamais, l'opportuniste quand le joueur a sorti
+  ses troupes, le défensif riposte) ; le contrôle **B-25** vérifie qu'à attaquant et forces
+  donnés, l'issue ne dépend pas de la graine, pour les raids, les défenses et les duels ;
+  mesuré par les robots.
+- **Fait :** le tirage pondéré et le contrôle B-25 **des défenses**
+  (`packages/core/src/incoming.test.ts` : « à attaquant et forces donnés, même issue quelle
+  que soit la graine »), livrés avec l'ADR 0073. Restent les contrôles B-25 des raids et des
+  duels.
 - **Attend :** rien
 - **Écarts couverts :** moteur n° 4
 
@@ -1304,6 +1312,19 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   laissée, la cellule toujours en haut ; chaque arbre rouvre sur le médaillon touché ; le
   retour est compté (`spotBack`) ; essai au téléphone avec de vrais touchers.
 - **Fait :** livré le 06/12/2026.
+
+### R-148 — Le caractère d'un organisme se lit sur sa fiche, une fois espionné
+
+- **Règles :** C-15, F-01 ; décisions du propriétaire (ADR 0073, décision 2)
+- **Gravité :** moyen
+- **Rôle :** `interface-senior`
+- **Fichiers :** la fiche d'un rival et d'un organisme de l'océan, l'espionnage
+  (`core/spy.ts`), les textes FR/EN
+- **Constat :** depuis l'ADR 0073, chaque organisme simulé a un caractère (pillard, défensif,
+  paisible, opportuniste), mais rien ne l'affiche.
+- **Terminé quand :** la fiche montre le caractère après un espionnage, et seulement après ;
+  maquette montrée au propriétaire avant ; test de l'écran.
+- **Attend :** rien
 
 ## Lot 4 — Interface : pannes, accessibilité, justesse
 
