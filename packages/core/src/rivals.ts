@@ -3,7 +3,7 @@
  * Ce sont des organismes simulés. Rien n'est stocké : leur nom, leur tempérament, leur force
  * et leur butin se calculent à partir de la graine du monde, de leur place et du jour de saison.
  */
-import { BALANCE, ORGANELLE_IDS, PREY_KINDS, TROOP_IDS } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS, TROOP_IDS } from "@o27/data";
 import type { BannerId, PreyKind, TroopId } from "@o27/data";
 import { allianceTechLevel, bannerOf } from "./banners";
 import { humansBySlot } from "./crowd";
@@ -11,8 +11,8 @@ import { attackTroops, defenseTroops, line, side, withFoeAt } from "./battle";
 import { anoxiaAt } from "./events";
 import { combatLossPercent, partyOf, partyPower, partySize, spared, takeLosses } from "./hunt";
 import { modifierPercent, travelMs } from "./stats";
+import { cellRng, drawKind, drawName, drawTemper, organismDraw } from "./rival-draws";
 import { createRng } from "./rng";
-import type { Rng } from "./rng";
 import { MICRO } from "./types";
 import type { Battle, GameEvent, PlayerState, Raid, Step } from "./types";
 import { seasonDay } from "./unlock";
@@ -60,31 +60,16 @@ export interface RivalStats {
   readonly proteins: number;
 }
 
-const NAME_START = ["Vo", "Li", "Ka", "Mu", "Ze", "Ty", "Or", "Ba", "Ni", "Sy", "Ra", "Pe"];
-const NAME_MIDDLE = ["ra", "mu", "lo", "xi", "ne", "ta", "vi", "go", "", ""];
-const NAME_END = ["x", "le", "s", "ris", "dia", "tor", "lla", "ne", "phe", "nor"];
-
-function cellRng(worldSeed: number, column: number, row: number): Rng {
-  const rng = createRng(
-    (worldSeed ^ 0x3c6ef372 ^ Math.imul(column, 0x9e3779b1) ^ Math.imul(row, 0x85ebca6b)) >>> 0,
-  );
-  rng.next();
-  rng.next();
-  return rng;
-}
-
 function rivalAt(worldSeed: number, column: number, row: number, steps: number): Rival {
   const rng = cellRng(worldSeed, column, row);
-  const pickFrom = (list: readonly string[]): string => list[rng.int(list.length)] ?? "";
-  const { temperMinPercent, temperMaxPercent } = BALANCE.rivals;
   return {
     id: `r:${String(column)}:${String(row)}`,
-    name: `${pickFrom(NAME_START)}${pickFrom(NAME_MIDDLE)}${pickFrom(NAME_END)}`,
+    name: drawName(rng),
     hue: rng.int(360),
-    kind: PREY_KINDS[rng.int(PREY_KINDS.length)] ?? "soft",
+    kind: drawKind(rng),
     steps,
     far: steps >= 2,
-    temper: temperMinPercent + rng.int(temperMaxPercent - temperMinPercent + 1),
+    temper: drawTemper(rng),
     zone: 0,
     x: column,
     y: row,
@@ -118,12 +103,7 @@ function organismAt(
   organism: OceanOrganism,
   home: Point,
 ): Rival & { readonly distance: number } {
-  const rng = cellRng(worldSeed, organism.slot, 0x4f1b);
-  const pickFrom = (list: readonly string[]): string => list[rng.int(list.length)] ?? "";
-  const { temperMinPercent, temperMaxPercent } = BALANCE.rivals;
-  const name = `${pickFrom(NAME_START)}${pickFrom(NAME_MIDDLE)}${pickFrom(NAME_END)}`;
-  const kind = PREY_KINDS[rng.int(PREY_KINDS.length)] ?? "soft";
-  const temper = temperMinPercent + rng.int(temperMaxPercent - temperMinPercent + 1);
+  const { name, kind, temper } = organismDraw(worldSeed, organism.slot);
   const distance = cellDistance(home, organism);
   const steps = Math.max(1, Math.ceil(distance / BALANCE.ocean.cellsPerStep));
   return {
