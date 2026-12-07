@@ -283,9 +283,13 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
   production, elle, monte sans bruit (`packages/client/src/ui/GainFlights.tsx`).
 - Un niveau qui change fait sursauter son étiquette, une fois.
 - **Le premier écran** d'une partie neuve est la page de titre de l'atlas : la planche noire,
-  le titre, la promesse en une phrase, et **un seul geste**, « Naître ». La page se lève et la
-  cellule naît d'un point, en une seconde et demie. Rien d'autre à lire ni à toucher ; un
-  joueur qui a déjà joué ne la revoit pas (`packages/client/src/ui/TitlePage.tsx`).
+  le titre, la promesse en une phrase, la cellule à naître, puis le nuancier « Votre teinte » :
+  six pastilles sur une ligne et le nom du pigment pris (ADR 0075). Un pigment est déjà
+  proposé d'office : **un seul geste suffit pour entrer**, « Naître ». Toucher une pastille
+  teinte la cellule de la page tout de suite, et on peut en changer plus tard, gratuitement,
+  depuis la fiche du Noyau. La page se lève et la cellule naît d'un point, en une seconde et
+  demie. Rien d'autre à lire ni à toucher ; un joueur qui a déjà joué ne la revoit pas
+  (`packages/client/src/ui/TitlePage.tsx`).
 - Un retour dure moins d'une seconde (la victoire seule va jusqu'à 1,2 s) et ne bloque
   jamais le geste suivant.
 - « Réduire les animations » coupe tout mouvement de l'interface ; la cellule reste dessinée, immobile.
