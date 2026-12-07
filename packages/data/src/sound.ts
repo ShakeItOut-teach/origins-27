@@ -4,10 +4,11 @@
  */
 
 /**
- * Les réglages d'un appareil neuf : le son activé, la musique et les effets aux volumes de
- * l'ancien jeu. Le propriétaire a choisi « Musique et effets » dès la première partie.
+ * Les réglages d'un appareil neuf : le son activé, la musique douce (15 %, ADR 0072), les
+ * effets à 60 % comme dans l'ancien jeu. Le propriétaire a choisi « Musique et effets » dès la
+ * première partie.
  */
-export const SOUND_DEFAULTS = { on: true, music: 0.35, effects: 0.6 } as const;
+export const SOUND_DEFAULTS = { on: true, music: 0.15, effects: 0.6 } as const;
 
 /**
  * Les mesures du son, sans rien de personnel. Une fois par ouverture du jeu, au premier geste :

@@ -140,7 +140,7 @@ describe("le chef d'orchestre (ADR 0071)", () => {
     expect(log.applied).toBe(1);
     expect(log.woken).toBe(2);
     expect(log.scenes).toEqual([{ day: 2, moment: "calm" }]);
-    expect(pendingGestures(shelf)).toEqual({ sndOnPhone: 1, musHalf: 1, fxThreeQuarters: 1 });
+    expect(pendingGestures(shelf)).toEqual({ sndOnPhone: 1, musQuarter: 1, fxThreeQuarters: 1 });
   });
 
   it("un premier geste avant le chargement : le moteur démarre dès qu'il arrive", async () => {

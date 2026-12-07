@@ -13,7 +13,7 @@ describe("les mesures du son (règle C-17)", () => {
   it("à l'ouverture : le son selon l'appareil, et les deux volumes", () => {
     expect(openingGestures(SOUND_DEFAULTS, "phone")).toEqual([
       "sndOnPhone",
-      "musHalf",
+      "musQuarter",
       "fxThreeQuarters",
     ]);
     expect(openingGestures({ on: false, music: 0, effects: 1 }, "desktop")).toEqual([
