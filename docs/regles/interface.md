@@ -185,8 +185,9 @@ Les hooks React sont appelés dans l'ordre, sans condition ; leurs dépendances 
 ### F-18 — L'heure et le hasard sont injectés
 
 L'heure du jeu vient de l'horloge passée à l'application. Dans tout le client, seul
-`src/main.tsx`, qui assemble, lit l'horloge de l'appareil. Le hasard ne sert qu'au décor, dans
-`src/cell/`, jamais à une valeur montrée comme vraie.
+`src/main.tsx`, qui assemble, lit l'horloge de l'appareil. Le hasard ne sert qu'au décor : le dessin
+dans `src/cell/`, le son dans `src/sound/` (ADR 0071), toujours tiré d'une graine, jamais pour
+une valeur montrée comme vraie.
 
 - **Pourquoi :** c'est ce qui rend l'interface testable et l'accord avec le serveur exact.
 - **Contrôle :** Machine (`pnpm lint`).

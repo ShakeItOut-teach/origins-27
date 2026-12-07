@@ -12,7 +12,7 @@ const INTERDIT_DANS_CORE =
 const HEURE_INJECTEE =
   "L'heure vient de l'horloge passée en paramètre, jamais de l'appareil (règles F-18 et B-19).";
 const HASARD_INJECTE =
-  "Le hasard vient d'une graine passée en paramètre ; dans l'interface, il ne sert qu'au décor, dans src/cell (règles F-18 et B-19).";
+  "Le hasard vient d'une graine passée en paramètre ; dans l'interface, il ne sert qu'au décor, dans src/cell et src/sound (règles F-18 et B-19).";
 
 /** Ni horloge de l'appareil ni hasard non semé : ce qui se calcule doit pouvoir se rejouer. */
 const SANS_HORLOGE_NI_HASARD = [

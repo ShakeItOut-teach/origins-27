@@ -71,11 +71,12 @@ export interface Plan {
   readonly brightness: number;
   /** Le volume des deux notes du danger ; 0 : elles se taisent. */
   readonly danger: number;
+  /** La part envoyée dans la réverbération : plus, c'est plus loin, plus vaste. */
+  readonly echo: number;
   /** Les chances, à chaque temps, d'une note de verre, de gouttes d'eau, d'un sonar. */
   readonly melody: number;
   readonly water: number;
   readonly sonar: number;
-  readonly echo: number;
 }
 
 /** L'âge d'un jour de la saison : 0 (abysses) à 3 (APEX). */
@@ -207,7 +208,6 @@ export interface Music {
   readonly start: () => void;
   readonly stop: () => void;
   readonly setScene: (scene: Scene) => void;
-  readonly plan: () => Plan;
 }
 
 const LOOK_AHEAD_S = 0.35;
@@ -241,6 +241,5 @@ export function createMusic(kit: Kit, out: AudioNode): Music {
     setScene(scene) {
       plan = planOf(scene);
     },
-    plan: () => plan,
   };
 }

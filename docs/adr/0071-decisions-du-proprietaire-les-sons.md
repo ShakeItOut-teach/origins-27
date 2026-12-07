@@ -67,7 +67,8 @@ Ce qui n'est pas entre guillemets n'est pas de lui : ce sont nos choix pour teni
    - Gardés sur l'appareil (`o27.son.v1`).
 7. **Les règles du navigateur et du téléphone** :
    - aucun son avant le premier geste du joueur ;
-   - silence quand le jeu passe à l'arrière-plan ;
+   - silence quand le jeu passe à l'arrière-plan ; son coupé, le moteur s'arrête tout à fait,
+     pour la batterie ;
    - sur iPhone, le jeu respecte le bouton silencieux et n'arrête pas la musique du joueur
      (`audioSession` « ambient »).
 8. **Rien au premier chargement** : le moteur du son est chargé à part, après le premier geste
@@ -80,7 +81,14 @@ Ce qui n'est pas entre guillemets n'est pas de lui : ce sont nos choix pour teni
      Ces mesures répondent à : quelle part des joueurs coupe le son, et vite ? Quels réglages
      gardent-ils ?
 
+10. **Le hasard du son est du décor** : comme le dessin, il est tiré d'une graine. La règle F-18
+    (`docs/regles/interface.md`) et son message de lint (`eslint.config.js`) nomment désormais
+    `src/sound/` à côté de `src/cell/`. Le lint ne change pas : le son n'emploie pas
+    `Math.random`.
+
 ## Limites connues
+
+Elles sont la suite du travail, dans `docs/plans/2026-12-07-sons.md`.
 
 - Une attaque d'un vrai joueur n'a pas encore son cor. Seules les attaques des rivaux simulés
   et le Léviathan le font sonner.

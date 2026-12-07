@@ -5,8 +5,10 @@ import { describe, expect, it } from "vitest";
 import {
   CUES,
   MAX_CUES_AT_ONCE,
+  SAME_CUE_GAP_S,
   cuesOf,
   eventCue,
+  mayPlay,
   musicMoment,
   watchCues,
   watchOf,
@@ -136,5 +138,17 @@ describe("le moment de la musique", () => {
     expect(musicMoment({ ...quiet, asleep: true }, "map")).toBe("rest");
     expect(musicMoment(quiet, "map")).toBe("map");
     expect(musicMoment(quiet, "cell")).toBe("calm");
+  });
+});
+
+describe("un effet peut-il jouer ?", () => {
+  const on = { on: true, music: 0.35, effects: 0.6 };
+  it("le son activé, les effets audibles, le moteur en marche, pas de rafale", () => {
+    expect(mayPlay(on, true, 1)).toBe(true);
+    expect(mayPlay({ ...on, on: false }, true, 1)).toBe(false);
+    expect(mayPlay({ ...on, effects: 0 }, true, 1)).toBe(false);
+    expect(mayPlay(on, false, 1)).toBe(false);
+    expect(mayPlay(on, true, SAME_CUE_GAP_S / 2)).toBe(false);
+    expect(mayPlay(on, true, SAME_CUE_GAP_S)).toBe(true);
   });
 });

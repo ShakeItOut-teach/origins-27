@@ -5,6 +5,7 @@
 import { MICRO, attackWarning, leviathanThreat, nightEnd, seasonDay } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
 import { BALANCE, SEASON_DAYS } from "@o27/data";
+import type { SoundSettings } from "./soundSettings";
 import type { Tab } from "./tabs";
 import { isVisible } from "./unlock";
 
@@ -67,6 +68,17 @@ const BY_EVENT: Partial<Record<GameEvent["type"], Cue>> = {
   alliesHelped: "alliance",
   buildHelped: "alliance",
 };
+
+/** Un même son ne se répète pas avant ce délai, en secondes : pas de rafale. */
+export const SAME_CUE_GAP_S = 0.15;
+
+/**
+ * Un effet peut jouer : le son activé, les effets audibles, le moteur en marche, et pas le même
+ * son à l'instant (`sinceSameS` : secondes depuis qu'il a sonné).
+ */
+export function mayPlay(settings: SoundSettings, running: boolean, sinceSameS: number): boolean {
+  return settings.on && settings.effects > 0 && running && sinceSameS >= SAME_CUE_GAP_S;
+}
 
 /** Le son d'un événement du jeu ; `null` pour ceux qui passent en silence. */
 export function eventCue(event: GameEvent): Cue | null {

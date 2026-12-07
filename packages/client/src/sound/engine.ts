@@ -4,10 +4,12 @@
  * réverbération pour l'espace des grands fonds ; un compresseur pour que rien ne sature.
  */
 import { createRng } from "@o27/core";
+import { recordCrash } from "../game/crash";
+import { mayPlay } from "../game/soundCues";
 import type { Cue } from "../game/soundCues";
 import type { SoundSettings } from "../game/soundSettings";
 import { EFFECTS, duckingOf } from "./effects";
-import { createMusic } from "./music";
+import { createMusic, planOf } from "./music";
 import type { Scene } from "./music";
 import { makeNoise, makeReverb } from "./voices";
 import type { Kit } from "./voices";
@@ -25,9 +27,6 @@ export interface SoundEngine {
   readonly close: () => void;
 }
 
-/** Un même son ne se répète pas avant ce délai : pas de rafale. */
-export const SAME_CUE_GAP_S = 0.15;
-
 /** Sur un iPhone, l'interrupteur « silencieux » coupe le jeu, et le jeu ne coupe pas la musique du joueur. */
 function shareTheSpeaker(): void {
   const session: unknown = Reflect.get(navigator, "audioSession");
@@ -36,7 +35,16 @@ function shareTheSpeaker(): void {
 
 interface Bus {
   readonly input: GainNode;
+  /** La part envoyée dans la réverbération. */
+  readonly send: GainNode;
   readonly volume: GainNode;
+}
+
+/** Un refus du navigateur ne casse rien : le jeu reste muet, la panne est notée (règle C-05). */
+function noted(change: Promise<void>): void {
+  change.catch(() => {
+    recordCrash("son_casse");
+  });
 }
 
 /** Une voie : son entrée, une part envoyée dans la réverbération, puis son volume. */
@@ -52,7 +60,7 @@ function makeBus(kit: Kit, echo: number, seconds: number, out: AudioNode): Bus {
   send.connect(reverb);
   reverb.connect(volume);
   volume.connect(out);
-  return { input, volume };
+  return { input, send, volume };
 }
 
 /** `null` si ce navigateur ne sait pas jouer de son : le jeu reste muet, rien d'autre ne change. */
@@ -96,26 +104,31 @@ export function createSoundEngine(seed: number): SoundEngine | null {
       effects.volume.gain.setTargetAtTime(next.effects, now, 0.05);
       if (next.on && next.music > 0) score.start();
       else score.stop();
+      // Son coupé : le moteur s'arrête tout à fait, pour la batterie.
+      if (!next.on && ac.state === "running") noted(ac.suspend());
+      if (next.on && ac.state === "suspended") noted(ac.resume());
     },
     play(cue) {
-      if (!settings.on || settings.effects <= 0 || ac.state !== "running") return;
       const now = ac.currentTime;
-      if (now - (lastPlayed.get(cue) ?? -1) < SAME_CUE_GAP_S) return;
+      if (!mayPlay(settings, ac.state === "running", now - (lastPlayed.get(cue) ?? -1))) return;
       lastPlayed.set(cue, now);
       EFFECTS[cue](kit, now + 0.02, effects.input);
       lower(duckingOf(cue));
     },
-    setScene: score.setScene,
+    setScene(scene) {
+      score.setScene(scene);
+      music.send.gain.setTargetAtTime(planOf(scene).echo, ac.currentTime, 1.5);
+    },
     wake() {
-      if (ac.state === "suspended") void ac.resume();
+      if (settings.on && ac.state === "suspended") noted(ac.resume());
     },
     sleep() {
-      if (ac.state === "running") void ac.suspend();
+      if (ac.state === "running") noted(ac.suspend());
     },
     age: () => ac.currentTime,
     close() {
       score.stop();
-      void ac.close();
+      noted(ac.close());
     },
   };
 }

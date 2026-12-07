@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import type { DeviceKind } from "@o27/data";
 import { noteGesture } from "../game/gestures";
 import { createPart } from "../game/lazyPart";
+import type { Part } from "../game/lazyPart";
 import { onTabChange, openTab } from "../game/noteMove";
 import { cuesOf, eventCue, musicMoment, watchCues, watchOf } from "../game/soundCues";
 import { changeGestures, openingGestures } from "../game/soundMeasure";
@@ -14,19 +15,48 @@ import type { SoundSettingsStore } from "../game/soundSettings";
 import type { GameStore } from "../game/store";
 import type { SoundEngine } from "./engine";
 
-const engineCode = createPart(() => import("./engine"));
+/** Ce que le chef d'orchestre attend du code du moteur, chargé à part. */
+export interface EngineCode {
+  readonly createSoundEngine: (seed: number) => SoundEngine | null;
+}
+
+/** La page : ses gestes, et si elle est cachée. */
+export interface Page extends EventTarget {
+  readonly hidden: boolean;
+}
 
 /** Le moteur est préparé en arrière-plan peu après l'ouverture, pour sonner dès le premier geste. */
-const PRELOAD_MS = 4000;
+export const PRELOAD_MS = 4000;
 
 export interface SoundDeps {
-  readonly store: GameStore;
+  readonly store: Pick<GameStore, "getState" | "subscribe" | "onEvents">;
   readonly settings: SoundSettingsStore;
   readonly device: DeviceKind;
 }
 
+interface Stage extends SoundDeps {
+  readonly page: Page;
+  readonly code: Part<EngineCode>;
+}
+
+/** Un geste du joueur sur un bouton : le clic de la matière. */
+function onButton(event: Event): boolean {
+  const target = event.target;
+  return (
+    typeof Element !== "undefined" && target instanceof Element && target.closest("button") !== null
+  );
+}
+
+/** Branche les écouteurs de la page ; rend de quoi les retirer. */
+function listen(page: Page, entries: readonly (readonly [string, (event: Event) => void])[]) {
+  for (const [type, handler] of entries) page.addEventListener(type, handler, true);
+  return () => {
+    for (const [type, handler] of entries) page.removeEventListener(type, handler, true);
+  };
+}
+
 /** Branche le son sur le jeu ; rend de quoi tout débrancher. */
-export function conduct({ store, settings, device }: SoundDeps): () => void {
+export function conduct({ store, settings, device, page, code }: Stage): () => void {
   let engine: SoundEngine | null = null;
   let alive = true;
   let watch = watchOf(store.getState());
@@ -34,9 +64,9 @@ export function conduct({ store, settings, device }: SoundDeps): () => void {
   const scene = () => ({ day: watch.day, moment: musicMoment(watch, openTab()) });
 
   const begin = (): void => {
-    const code = engineCode.read();
-    if (!alive || engine !== null || code.status !== "ready") return;
-    engine = code.value.createSoundEngine(store.getState().seed);
+    const loaded = code.read();
+    if (!alive || engine !== null || loaded.status !== "ready") return;
+    engine = loaded.value.createSoundEngine(store.getState().seed);
     if (engine === null) return;
     engine.apply(last);
     engine.wake();
@@ -45,16 +75,8 @@ export function conduct({ store, settings, device }: SoundDeps): () => void {
   };
   const onGesture = (): void => {
     if (engine !== null) engine.wake();
-    else void engineCode.start().then(begin);
+    else void code.start().then(begin);
     begin();
-  };
-  const onClick = (event: MouseEvent): void => {
-    if (event.target instanceof Element && event.target.closest("button") !== null)
-      engine?.play("click");
-  };
-  const onVisibility = (): void => {
-    if (document.hidden) engine?.sleep();
-    else engine?.wake();
   };
   const onState = (): void => {
     const next = watchOf(store.getState());
@@ -70,12 +92,14 @@ export function conduct({ store, settings, device }: SoundDeps): () => void {
     engine?.apply(next);
   };
 
-  const preload = setTimeout(() => void engineCode.start(), PRELOAD_MS);
-  document.addEventListener("pointerdown", onGesture, true);
-  document.addEventListener("keydown", onGesture, true);
-  document.addEventListener("click", onClick, true);
-  document.addEventListener("visibilitychange", onVisibility);
+  const preload = setTimeout(() => void code.start(), PRELOAD_MS);
   const stops = [
+    listen(page, [
+      ["pointerdown", onGesture],
+      ["keydown", onGesture],
+      ["click", (event) => (onButton(event) ? engine?.play("click") : undefined)],
+      ["visibilitychange", () => (page.hidden ? engine?.sleep() : engine?.wake())],
+    ]),
     store.subscribe(onState),
     store.onEvents((events) => {
       for (const cue of cuesOf(events.map(eventCue))) engine?.play(cue);
@@ -86,15 +110,16 @@ export function conduct({ store, settings, device }: SoundDeps): () => void {
   return () => {
     alive = false;
     clearTimeout(preload);
-    document.removeEventListener("pointerdown", onGesture, true);
-    document.removeEventListener("keydown", onGesture, true);
-    document.removeEventListener("click", onClick, true);
-    document.removeEventListener("visibilitychange", onVisibility);
     for (const stop of stops) stop();
     engine?.close();
   };
 }
 
+const engineCode = createPart<EngineCode>(() => import("./engine"));
+
 export function useSound({ store, settings, device }: SoundDeps): void {
-  useEffect(() => conduct({ store, settings, device }), [store, settings, device]);
+  useEffect(
+    () => conduct({ store, settings, device, page: document, code: engineCode }),
+    [store, settings, device],
+  );
 }

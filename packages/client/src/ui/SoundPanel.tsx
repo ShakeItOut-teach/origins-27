@@ -55,11 +55,13 @@ export function SoundPanel({ lang }: { readonly lang: Lang }) {
   return (
     <div className="sound-panel" data-testid="sound-panel">
       <div className="sound-panel-row">
-        <span>{translate(lang, "sound.toggle")}</span>
+        <span id="sound-toggle-label">{translate(lang, "sound.toggle")}</span>
+        {/* Un nom fixe, « Son » : aria-pressed dit s'il est activé (règle F-11). */}
         <button
           type="button"
           className="button button-small sound-panel-toggle"
           aria-pressed={settings.on}
+          aria-labelledby="sound-toggle-label"
           data-testid="sound-toggle"
           onClick={() => {
             change({ on: !settings.on });
