@@ -1,7 +1,7 @@
 # ADR 0077 — Des ordres construits mais pas encore ouverts
 
-Date : 2026-12-07 · État : proposée (backend, tâche RJ-04). Précise le contrôle de la règle
-B-23 ; ne change pas la règle. Le propriétaire n'a encore rien décidé ici.
+Date : 2026-12-07 · État : acceptée (réponse du propriétaire du 07/12/2026). Proposée par le
+backend (tâche RJ-04). Précise le contrôle de la règle B-23 ; ne change pas la règle.
 
 ## Contexte
 
@@ -17,7 +17,7 @@ Son contrôle, un test de `data`, demandait que **chaque ordre appartienne à ex
 palier**. Un ordre construit mais fermé n'a pas encore de palier : le mettre dans la table
 l'ouvrirait en ligne ; ne pas l'y mettre faisait échouer le contrôle.
 
-## Décision proposée
+## Décision
 
 1. Un ordre construit mais pas encore ouvert est écrit dans une liste à part,
    `UNOPENED_ORDERS` (`packages/data/src/unlocks.ts`), et **dans aucun palier** de la table.
@@ -34,6 +34,20 @@ l'ouvrirait en ligne ; ne pas l'y mettre faisait échouer le contrôle.
 6. Ouvrir la mécanique, c'est retirer l'ordre de `UNOPENED_ORDERS` et le mettre dans le palier
    de la table qui a le même palier que son contenu (aujourd'hui le palier 7, jour 4). C'est un
    changement de la table, relu comme tel.
+
+## Réponse du propriétaire
+
+Le gardien a refusé RJ-04 tant que le propriétaire n'avait pas accepté ce changement de
+contrôle (README des règles, « Changer une règle », étape 2). La question lui a été posée ainsi :
+« Acceptez-vous qu'un ordre soit construit sur main avant d'être ouvert aux joueurs ? », avec
+deux réponses proposées par nous, « Oui, j'accepte » et « Non, attendre ». Il a répondu, mot
+pour mot :
+
+> Oui, j'accepte
+
+Il a accepté le principe tel qu'on le lui a présenté : un ordre construit sur main, refusé à
+tous les joueurs tant qu'il n'est pas ouvert. Le détail ci-dessus (la liste `UNOPENED_ORDERS`,
+l'aperçu des robots) est notre façon de le faire, pas ses mots.
 
 ## Fichiers de la barrière changés
 

@@ -7,6 +7,6 @@
 - La table de déblocage est la source unique : chaque ordre et chaque élément d'interface
   appartient à exactement un palier. Seule exception : un ordre construit mais pas encore
   ouvert n'est dans aucun palier ; il attend dans `UNOPENED_ORDERS` et le moteur le refuse à
-  tous (ADR 0077, proposée).
+  tous (ADR 0077).
 - Un texte existe toujours en français et en anglais, en mots simples.
 - Tout changement de chiffre est noté dans `docs/equilibrage/journal.md` avec la mesure avant et après.

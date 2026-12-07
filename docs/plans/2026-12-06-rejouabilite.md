@@ -115,8 +115,8 @@ prêt pour la saison de janvier vient après.
   entre branches (le contre est-il juste ?).
 - **Pas encore dans la table de déblocage :** la fourche n'ouvre qu'avec RJ-09.
 - **Attend :** RJ-01
-- **Construit le 2026-12-07** (branche `rj-04-fourche`, en attente du verdict du gardien) : la
-  fourche du souffle seulement, fermée en ligne (`UNOPENED_ORDERS`, ADR 0077 proposée). Les
+- **Construit le 2026-12-07** (branche `rj-04-fourche`) : la
+  fourche du souffle seulement, fermée en ligne (`UNOPENED_ORDERS`, ADR 0077 acceptée). Les
   robots la jouent avec l'aperçu (`paths: true`) ; leur mesure est dans le journal
   d'équilibrage. La sauvegarde passe en version 15. Restent pour plus tard : les fourches du
   jour 9 et du jour 17 (RJ-07, RJ-08), la vitrine `paths` des humains (`HumanCard`, partie 14 de
@@ -306,24 +306,24 @@ prêt pour la saison de janvier vient après.
 
 ## Traçabilité
 
-| Tâche | Concept    | Ce qui se voit | État                            |
-| ----- | ---------- | -------------- | ------------------------------- |
-| RJ-01 | 27 chemins | non            | fait                            |
-| RJ-02 | 27 chemins | maquettes      | à faire                         |
-| RJ-03 | 27 chemins | oui            | à faire                         |
-| RJ-04 | 27 chemins | non            | construit, fermé (en relecture) |
-| RJ-05 | 27 chemins | oui            | à faire                         |
-| RJ-06 | 27 chemins | oui            | à faire                         |
-| RJ-07 | 27 chemins | oui            | à faire                         |
-| RJ-08 | 27 chemins | oui            | à faire                         |
-| RJ-09 | 27 chemins | oui            | à faire                         |
-| RJ-10 | océan neuf | non            | à faire                         |
-| RJ-11 | océan neuf | maquettes      | à faire                         |
-| RJ-12 | océan neuf | non            | à faire                         |
-| RJ-13 | océan neuf | non            | à faire                         |
-| RJ-14 | océan neuf | oui            | à faire                         |
-| RJ-15 | émergences | non            | à faire                         |
-| RJ-16 | émergences | maquettes      | à faire                         |
-| RJ-17 | émergences | non            | à faire                         |
-| RJ-18 | émergences | oui            | à faire                         |
-| RJ-20 | ancien jeu | non            | à faire                         |
+| Tâche | Concept    | Ce qui se voit | État                                 |
+| ----- | ---------- | -------------- | ------------------------------------ |
+| RJ-01 | 27 chemins | non            | fait                                 |
+| RJ-02 | 27 chemins | maquettes      | à faire                              |
+| RJ-03 | 27 chemins | oui            | à faire                              |
+| RJ-04 | 27 chemins | non            | construit, fermé en ligne (ADR 0077) |
+| RJ-05 | 27 chemins | oui            | à faire                              |
+| RJ-06 | 27 chemins | oui            | à faire                              |
+| RJ-07 | 27 chemins | oui            | à faire                              |
+| RJ-08 | 27 chemins | oui            | à faire                              |
+| RJ-09 | 27 chemins | oui            | à faire                              |
+| RJ-10 | océan neuf | non            | à faire                              |
+| RJ-11 | océan neuf | maquettes      | à faire                              |
+| RJ-12 | océan neuf | non            | à faire                              |
+| RJ-13 | océan neuf | non            | à faire                              |
+| RJ-14 | océan neuf | oui            | à faire                              |
+| RJ-15 | émergences | non            | à faire                              |
+| RJ-16 | émergences | maquettes      | à faire                              |
+| RJ-17 | émergences | non            | à faire                              |
+| RJ-18 | émergences | oui            | à faire                              |
+| RJ-20 | ancien jeu | non            | à faire                              |
