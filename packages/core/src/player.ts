@@ -19,7 +19,16 @@ import {
 import type { CounterId, MutationId, OrganelleId, ResourceId, TraitId, TroopId } from "@o27/data";
 import { createRng } from "./rng";
 import { readBattle, writeBattle } from "./save-battle";
-import { readNight, readRewards, readWhere, writeRewards, writeWhere } from "./save-parts";
+import {
+  LATER_TROOPS,
+  readApex,
+  readNight,
+  readRewards,
+  readWhere,
+  sortedByKey,
+  writeRewards,
+  writeWhere,
+} from "./save-parts";
 import type {
   Alliance,
   DailyRecord,
@@ -379,16 +388,8 @@ export function serializeState(state: PlayerState): string {
           return entry === undefined ? [] : [[id, writeIntel(entry)]];
         }),
     ),
-    spiedUntil: Object.fromEntries(
-      Object.keys(state.spiedUntil)
-        .sort()
-        .map((id) => [id, state.spiedUntil[id]]),
-    ),
-    spyLevels: Object.fromEntries(
-      Object.keys(state.spyLevels)
-        .sort()
-        .map((id) => [id, state.spyLevels[id]]),
-    ),
+    spiedUntil: sortedByKey(state.spiedUntil),
+    spyLevels: sortedByKey(state.spyLevels),
     spies: state.spies,
     spiesAt: state.spiesAt,
     shieldUntil: state.shieldUntil,
@@ -443,9 +444,6 @@ function isCount(value: unknown): value is number {
 }
 
 /** `added` : clés apparues depuis, absentes des anciennes sauvegardes, qui valent alors 0. */
-/** Les cellules filles de rang 2 : une sauvegarde plus ancienne n'en a simplement aucune. */
-const RANK_2: readonly TroopId[] = TROOP_IDS.filter((id) => BALANCE.troops[id].family !== null);
-
 function readCounts<K extends string>(
   keys: readonly K[],
   value: unknown,
@@ -674,7 +672,7 @@ function readHunt(value: unknown): Hunt | null {
     result = {
       won: outcome.won,
       struck: outcome.struck,
-      losses: readCounts(TROOP_IDS, outcome.losses, RANK_2),
+      losses: readCounts(TROOP_IDS, outcome.losses, LATER_TROOPS),
     };
   }
   return {
@@ -684,7 +682,7 @@ function readHunt(value: unknown): Hunt | null {
     proteins,
     energy,
     restMs,
-    party: readCounts(TROOP_IDS, value.party, RANK_2),
+    party: readCounts(TROOP_IDS, value.party, LATER_TROOPS),
     startedAt,
     arrivesAt,
     resolveAt,
@@ -712,11 +710,11 @@ function readEscort(value: unknown): Escort | null {
   return {
     attack,
     slot,
-    party: readCounts(TROOP_IDS, value.party, RANK_2),
+    party: readCounts(TROOP_IDS, value.party, LATER_TROOPS),
     startedAt,
     arrivesAt,
     returnsAt,
-    losses: readCounts(TROOP_IDS, value.losses, RANK_2),
+    losses: readCounts(TROOP_IDS, value.losses, LATER_TROOPS),
     ...(value.battle === undefined ? {} : { battle: readBattle(value.battle) }),
     held,
   };
@@ -782,7 +780,7 @@ function readIntel(value: unknown): Record<string, HumanIntel> {
       defense: count("defense"),
       troopsLow: count("troopsLow"),
       troopsHigh: count("troopsHigh"),
-      troops: entry.troops === null ? null : readCounts(TROOP_IDS, entry.troops, RANK_2),
+      troops: entry.troops === null ? null : readCounts(TROOP_IDS, entry.troops, LATER_TROOPS),
       shieldUntil: count("shieldUntil"),
     };
   }
@@ -825,7 +823,7 @@ function readRaid(value: unknown): Raid | null {
     result = {
       won: outcome.won,
       struck: outcome.struck,
-      losses: readCounts(TROOP_IDS, outcome.losses, RANK_2),
+      losses: readCounts(TROOP_IDS, outcome.losses, LATER_TROOPS),
       ...(outcome.battle === undefined ? {} : { battle: readBattle(outcome.battle) }),
     };
   }
@@ -838,7 +836,7 @@ function readRaid(value: unknown): Raid | null {
     proteins,
     energy,
     restMs,
-    party: readCounts(TROOP_IDS, value.party, RANK_2),
+    party: readCounts(TROOP_IDS, value.party, LATER_TROOPS),
     startedAt,
     arrivesAt,
     resolveAt,
@@ -927,10 +925,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     autoHarvest: raw.autoHarvest === true,
     // Avant la file de chantiers : rien n'attendait.
     buildQueue: raw.buildQueue === undefined ? [] : readQueue(raw.buildQueue),
-    apex:
-      isRecord(raw.apex) && isCount(raw.apex.endsAt) && isCount(raw.apex.place)
-        ? { endsAt: raw.apex.endsAt, place: raw.apex.place }
-        : null,
+    apex: readApex(raw.apex),
     reports: raw.reports === undefined ? [] : readReports(raw.reports),
     ...readRewards(raw),
     // Avant les concours : le joueur y entrera au prochain passage du temps.
@@ -967,7 +962,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     ...readNight(raw),
     // Avant les quêtes : le joueur en recevra dès que le temps avancera.
     quests: version < 4 ? null : readQuests(raw.quests),
-    troops: beforeHunt ? fill(TROOP_IDS, 0) : readCounts(TROOP_IDS, raw.troops, RANK_2),
+    troops: beforeHunt ? fill(TROOP_IDS, 0) : readCounts(TROOP_IDS, raw.troops, LATER_TROOPS),
     training: beforeHunt ? null : readTraining(raw.training),
     hunt: beforeHunt ? null : readHunt(raw.hunt),
     worldSeed: old ? (world?.worldSeed ?? seed) >>> 0 : (worldSeed as number),

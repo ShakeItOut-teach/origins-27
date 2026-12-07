@@ -2,7 +2,6 @@
 import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type {
   BoostTarget,
-  DrillId,
   EvolutionId,
   GeneFamily,
   MutationId,
@@ -16,7 +15,7 @@ import { allianceOrder, autoHelp } from "./alliance";
 import { declareWar, makePeace, voteLeader } from "./politics";
 import { leaveWater } from "./apex";
 import { rewardOrder } from "./chests";
-import { drillOffer } from "./drills";
+import { drill } from "./drills";
 import { trackDaily } from "./daily";
 import { eventCovers, findEvent } from "./events";
 import { gather, sendExpedition } from "./expeditions";
@@ -601,27 +600,6 @@ function useBoost(state: PlayerState, target: BoostTarget): Outcome {
           ? { ...state, boosts, research: { ...state.research, endsAt } }
           : state,
     events: [{ type: "boostUsed", at: state.now, target, savedMs }],
-  };
-}
-
-/** Recherche militaire : payer le niveau suivant d'un pouvoir. Il vaut tout de suite. */
-function drill(state: PlayerState, power: DrillId): Outcome {
-  const offer = drillOffer(state, power);
-  if (offer.blocked !== null) return { error: offer.blocked };
-  if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) {
-    return { error: "insufficient" };
-  }
-  return {
-    state: {
-      ...state,
-      resources: {
-        sugar: state.resources.sugar - offer.cost.sugar,
-        bricks: state.resources.bricks - offer.cost.bricks,
-        proteins: state.resources.proteins - offer.cost.proteins,
-      },
-      drills: { ...state.drills, [power]: offer.toLevel },
-    },
-    events: [{ type: "drillLearned", at: state.now, power, level: offer.toLevel }],
   };
 }
 

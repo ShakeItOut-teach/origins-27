@@ -58,10 +58,10 @@ import {
   EVOLUTION_IDS,
   GENE_FAMILIES,
   ORGANELLE_IDS,
-  RESOURCE_IDS,
   TROOP_IDS,
 } from "@o27/data";
 import type { Order, OrganelleId, TroopId } from "@o27/data";
+import { BUILD_ORDER, affordable, noMilestones } from "./habits";
 import { closingAt, sessionsOn } from "./profiles";
 import { raidTarget, upkeepBudget } from "./raider";
 import type { Closing, HumanProfile } from "./profiles";
@@ -123,24 +123,6 @@ export interface HumanReport {
   readonly closing: Closing;
 }
 
-/** Ordre de préférence pour bâtir et améliorer : produire d'abord, puis l'armée, puis le reste. */
-const BUILD_ORDER: readonly OrganelleId[] = [
-  "mitochondrion",
-  "ribosome",
-  "vacuole",
-  "nursery",
-  "nucleus",
-  "wall",
-  "golgi",
-  "lysosome",
-  "cilia",
-  "receptor",
-];
-
-function affordable(state: PlayerState, cost: Readonly<Record<string, number>>): boolean {
-  return RESOURCE_IDS.every((id) => state.resources[id] >= (cost[id] ?? 0));
-}
-
 /** Fait jouer une saison à un joueur au rythme humain, et raconte chaque jour. */
 export function simulateHuman(options: HumanOptions): HumanReport {
   const seasonStart = 1_800_000_000_000;
@@ -157,21 +139,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     starved: 0,
     chestsOpened: 0,
   };
-  const milestones: Record<string, number | null> = {
-    "premier organite au niveau maximum": null,
-    "tous les organites au niveau maximum": null,
-    "première évolution au niveau maximum": null,
-    "toutes les évolutions disponibles au maximum": null,
-    "première cellule de rang 2": null,
-    "compagnon apprivoisé": null,
-    "compagnon adulte": null,
-    "zone de minuit atteinte": null,
-    "zone crépusculaire atteinte": null,
-    "zone éclairée atteinte": null,
-    "premier Léviathan vaincu": null,
-    "Officier d'alliance": null,
-    "sortie des eaux": null,
-  };
+  const milestones = noMilestones();
   let today = 1;
   const reach = (name: string, done: boolean): void => {
     if (done && milestones[name] === null) milestones[name] = today;

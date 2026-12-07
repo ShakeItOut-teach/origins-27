@@ -27,6 +27,7 @@ import {
 import { CurveSchema } from "./curve";
 import { OceanSchema } from "./ocean";
 import { RivalsSchema } from "./rivals";
+import { CostSchema, TroopsSchema } from "./troops";
 
 const positiveInt = z.number().int().positive();
 const nonNegativeInt = z.number().int().nonnegative();
@@ -34,8 +35,6 @@ const nonNegativeInt = z.number().int().nonnegative();
 const curve = CurveSchema;
 
 /** Un coût, en unités entières de chaque ressource. */
-export const CostSchema = z.strictObject({ sugar: nonNegativeInt, bricks: nonNegativeInt });
-
 export const OrganelleEffectSchema = z.discriminatedUnion("kind", [
   z.strictObject({
     kind: z.literal("production"),
@@ -96,24 +95,6 @@ const CompanionFamilySchema = z.strictObject({
     stat: z.enum(STAT_IDS),
     percent: z.tuple([z.number().int(), z.number().int()]),
   }),
-});
-
-export const TroopSchema = z.strictObject({
-  /** Palier à partir duquel on peut la faire naître. */
-  tier: nonNegativeInt,
-  /** Famille de gènes demandée, et combien de ses gènes il faut. `null` : aucune. */
-  family: z.enum(GENE_FAMILIES).nullable(),
-  genes: nonNegativeInt,
-  cost: CostSchema,
-  /** Protéines demandées en plus, à la naissance. */
-  proteins: nonNegativeInt,
-  seconds: positiveInt,
-  /** Ce qu'elle vaut à l'attaque, à la défense de la cellule, et ce qu'elle porte. */
-  power: positiveInt,
-  defense: positiveInt,
-  carry: positiveInt,
-  /** Ce qu'elle mange, en parts de l'entretien d'une cellule fille de rang 1. */
-  upkeep: positiveInt,
 });
 
 export const BalanceSchema = z.strictObject({
@@ -186,27 +167,7 @@ export const BalanceSchema = z.strictObject({
       .length(3),
   }),
   /** Les cellules filles : ce que chacune coûte et le temps qu'elle met à naître. */
-  troops: z.strictObject({
-    hunter: TroopSchema,
-    armored: TroopSchema,
-    swift: TroopSchema,
-    toxic: TroopSchema,
-    guardian: TroopSchema,
-    scout: TroopSchema,
-    carrier: TroopSchema,
-    rotifer: TroopSchema,
-    tardigrade: TroopSchema,
-    copepod: TroopSchema,
-    salp: TroopSchema,
-    chaetognath: TroopSchema,
-    ostracod: TroopSchema,
-    krill: TroopSchema,
-    larvacean: TroopSchema,
-    eurypterid: TroopSchema,
-    trilobite: TroopSchema,
-    conodont: TroopSchema,
-    nautiloid: TroopSchema,
-  } satisfies Record<(typeof TROOP_IDS)[number], unknown>),
+  troops: TroopsSchema,
   /** Les évolutions : ce que le Noyau peut exprimer. */
   research: z.strictObject({
     tier: positiveInt,
