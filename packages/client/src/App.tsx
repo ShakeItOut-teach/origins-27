@@ -4,7 +4,6 @@ import {
   crisisRate,
   maxLevelOf,
   nucleusCap,
-  nucleusPercent,
   isHigherLevel,
   plannedLevel,
   queueHasRoom,
@@ -71,6 +70,7 @@ import { TabBar } from "./ui/TabBar";
 import { TabPages } from "./ui/TabPages";
 import type { ResearchPart } from "./game/research";
 import { isVisible } from "./game/unlock";
+import { NucleusPart } from "./ui/NucleusPart";
 import { AccountSheet } from "./ui/AccountSheet";
 import { bannerLabel } from "./game/banner";
 import { BattleSheet } from "./ui/BattleSheet";
@@ -1501,22 +1501,8 @@ function OrganelleSheet({
             }}
           />
         )}
-        {id === "nucleus" && canUpgrade && level > 1 && (
-          <p className="sheet-level" data-testid="nucleus-bonus">
-            {t("nucleus.bonus").replace("{n}", String(nucleusPercent(state, "sugarProduction")))}
-          </p>
-        )}
-        {id === "nucleus" && isVisible("evolutions", state.tier) && (
-          <button
-            type="button"
-            className="button button-quiet"
-            data-testid="nucleus-research"
-            onClick={() => {
-              onResearch("cell");
-            }}
-          >
-            {t("research.seeEvolutions")} →
-          </button>
+        {id === "nucleus" && (
+          <NucleusPart state={state} lang={lang} canUpgrade={canUpgrade} onResearch={onResearch} />
         )}
 
         {building && (
