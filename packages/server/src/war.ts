@@ -11,6 +11,7 @@
  */
 import {
   awaitsDuel,
+  chosenPaths,
   deserializeState,
   withCrowd,
   humansBySlot,
@@ -24,6 +25,7 @@ import type {
   Battle,
   Crowd,
   DuelSummary,
+  FoePaths,
   GameEvent,
   MoveContext,
   PlayerState,
@@ -85,6 +87,27 @@ export interface SpyRecord {
   readonly at: number;
 }
 
+/**
+ * Le résumé d'un duel tel que la base le garde : avec les branches des 27 chemins des deux camps,
+ * pour compter les victoires entre branches (règle C-17). Une ligne d'avant n'en a pas.
+ */
+export type SettledDuel = DuelSummary & {
+  readonly paths: { readonly attacker: FoePaths; readonly defender: FoePaths };
+};
+
+/** Le résumé à garder, avec les branches des deux camps à l'heure du combat. */
+export function settledDuel(
+  summary: DuelSummary | null,
+  attacker: PlayerState,
+  defender: PlayerState,
+): SettledDuel | null {
+  if (summary === null) return null;
+  return {
+    ...summary,
+    paths: { attacker: chosenPaths(attacker), defender: chosenPaths(defender) },
+  };
+}
+
 export interface Settlement {
   readonly attack: string;
   /** Les parties à écrire d'un seul coup ; si une version a bougé, rien n'est écrit. */
@@ -94,7 +117,7 @@ export interface Settlement {
     readonly state: string;
   }[];
   /** `null` : l'attaque n'existe plus chez l'attaquant ; elle est close sans combat. */
-  readonly summary: DuelSummary | null;
+  readonly summary: SettledDuel | null;
   /** Le détail du combat, vu de l'attaquant, pour le fil d'alliance. */
   readonly battle: Battle | null;
 }
@@ -190,7 +213,8 @@ async function settleOne(
     const fought = result.attacker.state.raid?.outcome?.battle;
     // Le fil d'alliance raconte le combat sans la case de la cible (ADR 0063).
     const battle = fought === undefined ? null : withoutFoeAt(fought);
-    if (await war.settle({ attack: row.id, writes, summary: result.summary, battle })) return;
+    const summary = settledDuel(result.summary, attacker.state, defender.state);
+    if (await war.settle({ attack: row.id, writes, summary, battle })) return;
   }
 }
 

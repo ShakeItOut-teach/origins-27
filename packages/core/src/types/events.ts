@@ -8,6 +8,8 @@ import type {
   ChestReward,
   DrillId,
   EvolutionId,
+  PathFork,
+  PathId,
   GeneFamily,
   MutationId,
   OrganelleId,
@@ -245,6 +247,13 @@ export type GameEvent =
       readonly at: number;
       readonly place: number;
       readonly lineage: ApexLineage;
+    }
+  /** Une branche des 27 chemins, prise pour toute la saison. */
+  | {
+      readonly type: "pathChosen";
+      readonly at: number;
+      readonly fork: PathFork;
+      readonly path: PathId;
     }
   | {
       readonly type: "drillLearned";

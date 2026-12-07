@@ -63,6 +63,12 @@ export const frScience = {
   "troop.trilobite.name": "Trilobite",
   "troop.conodont.name": "Conodonte",
   "troop.nautiloid.name": "Nautiloïde",
+  "troop.diatom.name": "Diatomée",
+  "troop.beggiatoa.name": "Beggiatoa",
+  "troop.metopus.name": "Metopus",
+  "path.photosynthesis.name": "Photosynthèse",
+  "path.chemosynthesis.name": "Chimiosynthèse",
+  "path.fermentation.name": "Fermentation",
 } as const satisfies ScienceTexts;
 
 export const enScience = {
@@ -122,6 +128,12 @@ export const enScience = {
   "troop.trilobite.name": "Trilobite",
   "troop.conodont.name": "Conodont",
   "troop.nautiloid.name": "Nautiloid",
+  "troop.diatom.name": "Diatom",
+  "troop.beggiatoa.name": "Beggiatoa",
+  "troop.metopus.name": "Metopus",
+  "path.photosynthesis.name": "Photosynthesis",
+  "path.chemosynthesis.name": "Chemosynthesis",
+  "path.fermentation.name": "Fermentation",
 } as const satisfies Record<keyof typeof frScience, string>;
 
 /** Les mots expliqués dans le lexique : la clé du mot, et celle de son explication. */

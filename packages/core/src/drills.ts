@@ -3,10 +3,12 @@
  * le double du précédent : les premiers sont à portée de tous, les derniers demandent une
  * réserve immense : il faut d'abord agrandir la Vacuole.
  */
-import { BALANCE, DRILL_IDS } from "@o27/data";
+import { BALANCE, DRILL_IDS, RESOURCE_IDS } from "@o27/data";
 import type { DrillId, ResourceId, StatId } from "@o27/data";
 import { MICRO } from "./types";
-import type { PlayerState } from "./types";
+import type { OrderErrorCode, PlayerState, Step } from "./types";
+
+type Outcome = Step | { readonly error: OrderErrorCode };
 
 const RULES = BALANCE.drills;
 
@@ -52,5 +54,26 @@ export function drillOffer(state: PlayerState, id: DrillId): DrillOffer {
       proteins: RULES.cost.proteins * factor,
     },
     blocked: state.tier < RULES.tier ? "locked" : level >= drillMaxLevel() ? "maxLevel" : null,
+  };
+}
+
+/** Recherche militaire : payer le niveau suivant d'un pouvoir. Il vaut tout de suite. */
+export function drill(state: PlayerState, power: DrillId): Outcome {
+  const offer = drillOffer(state, power);
+  if (offer.blocked !== null) return { error: offer.blocked };
+  if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) {
+    return { error: "insufficient" };
+  }
+  return {
+    state: {
+      ...state,
+      resources: {
+        sugar: state.resources.sugar - offer.cost.sugar,
+        bricks: state.resources.bricks - offer.cost.bricks,
+        proteins: state.resources.proteins - offer.cost.proteins,
+      },
+      drills: { ...state.drills, [power]: offer.toLevel },
+    },
+    events: [{ type: "drillLearned", at: state.now, power, level: offer.toLevel }],
   };
 }

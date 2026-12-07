@@ -1,11 +1,13 @@
 /**
  * Des morceaux de la sauvegarde, écrits et relus à part de `player.ts` : la case propre et le
  * déplacement en cours (R-141, version 12 de l'état), les coffres et les tutos récompensés, le
- * bouclier de nuit, le pigment de la cellule.
+ * bouclier de nuit, le pigment de la cellule, la sortie des eaux, les cellules filles venues après
+ * les premières.
  * Comme pour tout le reste, une forme inattendue est refusée (règle B-20).
  */
-import { PIGMENT_IDS, REWARD_CHEST_KINDS, TUTORIAL_IDS } from "@o27/data";
-import type { PigmentId, TutorialId } from "@o27/data";
+import { BALANCE, PIGMENT_IDS, REWARD_CHEST_KINDS, TROOP_IDS, TUTORIAL_IDS } from "@o27/data";
+import type { PigmentId, TroopId, TutorialId } from "@o27/data";
+import { PATH_TROOPS } from "./paths";
 import type { CellMove, OceanCell, PlayerState, RewardChest } from "./types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -157,4 +159,35 @@ function readPigment(raw: Readonly<Record<string, unknown>>): PigmentId | null {
   const pigment: PigmentId | undefined = PIGMENT_IDS.find((known) => known === raw.pigment);
   if (pigment === undefined) throw new TypeError("sauvegarde invalide : pigment");
   return pigment;
+}
+
+/**
+ * Les cellules filles venues après celles de rang 1 (de rang 2 et plus, et celles des branches) :
+ * une sauvegarde plus ancienne n'en a simplement aucune. Une troupe de branche à zéro n'est
+ * jamais écrite (`save-paths.ts`).
+ */
+export const LATER_TROOPS: readonly TroopId[] = TROOP_IDS.filter(
+  (id) => BALANCE.troops[id].family !== null || PATH_TROOPS.includes(id),
+);
+
+/** La zone de l'océan ; avant l'océan (version 6), le joueur est dans les abysses. */
+export function readZone(raw: Readonly<Record<string, unknown>>, version: number): number {
+  const zone = raw.zone;
+  return version < 6 || !isCount(zone) ? 0 : Math.min(zone, BALANCE.ocean.zones.length - 1);
+}
+
+/** La sortie des eaux en cours ; une sauvegarde d'avant la course n'en a aucune. */
+export function readApex(value: unknown): PlayerState["apex"] {
+  return isRecord(value) && isCount(value.endsAt) && isCount(value.place)
+    ? { endsAt: value.endsAt, place: value.place }
+    : null;
+}
+
+/** Des instants rangés par clé : deux états égaux s'écrivent toujours de la même façon. */
+export function sortedByKey(times: Readonly<Record<string, number>>): Record<string, number> {
+  return Object.fromEntries(
+    Object.keys(times)
+      .sort()
+      .map((id) => [id, times[id] ?? 0]),
+  );
 }

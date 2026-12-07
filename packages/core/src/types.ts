@@ -24,6 +24,8 @@ export type {
   DailyRecord,
   Expedition,
   OceanCell,
+  PathChoice,
+  PathChoices,
   PlayerState,
   Quest,
   QueuedBuild,

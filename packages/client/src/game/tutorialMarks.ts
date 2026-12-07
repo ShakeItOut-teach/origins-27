@@ -5,6 +5,7 @@
  */
 import { BALANCE, TROOP_IDS, UNLOCKS } from "@o27/data";
 import type { TutorialMark, TutorialPlace, TutorialStep, UiElementId } from "@o27/data";
+import { pathOf } from "@o27/core";
 import { settlePlace } from "./tabs";
 import type { Place, TabsContext } from "./tabs";
 
@@ -14,7 +15,8 @@ const startsWith = (prefix: string): string => `[data-testid^="${prefix}"]`;
 /** Les cellules filles qui arrivent avec cet élément de la table de déblocage (un rang). */
 export function troopsOf(element: UiElementId): string[] {
   const tier = UNLOCKS.find((unlock) => unlock.ui.includes(element))?.tier;
-  return TROOP_IDS.filter((troop) => BALANCE.troops[troop].tier === tier);
+  // Les troupes des 27 chemins ne viennent pas avec un palier : avec une branche choisie.
+  return TROOP_IDS.filter((troop) => BALANCE.troops[troop].tier === tier && pathOf(troop) === null);
 }
 
 /** Les boutons « +1 » des seules cellules de ce rang. */

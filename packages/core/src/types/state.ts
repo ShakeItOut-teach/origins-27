@@ -8,6 +8,8 @@ import type {
   GeneFamily,
   MutationId,
   OrganelleId,
+  PathFork,
+  PathId,
   PlaceKind,
   QuestId,
   PigmentId,
@@ -18,6 +20,15 @@ import type {
 } from "@o27/data";
 import type { Duels, Escort, HumanIntel, Hunt, Raid, Report } from "./combat";
 import type { Crowd } from "./crowd";
+
+/** Une branche des 27 chemins prise par le joueur, et l'instant du choix (pour l'herbier). */
+export interface PathChoice {
+  readonly path: PathId;
+  readonly at: number;
+}
+
+/** Les branches du joueur, fourche par fourche ; `null` tant qu'il n'a pas choisi. */
+export type PathChoices = Readonly<Record<PathFork, PathChoice | null>>;
 
 /** Un chantier en file, payé d'avance : il démarre quand le précédent s'achève. */
 export interface QueuedBuild {
@@ -154,7 +165,7 @@ export interface CellMove {
 }
 
 export interface PlayerState {
-  readonly version: 15;
+  readonly version: 16;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -190,6 +201,8 @@ export interface PlayerState {
   readonly tutorialRewards: readonly TutorialId[];
   /** Le pigment choisi pour la cellule ; `null` : la teinte tirée de la graine (ADR 0075). */
   readonly pigment: PigmentId | null;
+  /** Les branches des 27 chemins, sans retour pour la saison (version 16 de l'état). */
+  readonly paths: PathChoices;
   /** Graine du joueur : fixe son apparence et tous ses tirages. */
   readonly seed: number;
   readonly rngState: number;

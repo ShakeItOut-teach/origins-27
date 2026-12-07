@@ -115,6 +115,13 @@ prêt pour la saison de janvier vient après.
   entre branches (le contre est-il juste ?).
 - **Pas encore dans la table de déblocage :** la fourche n'ouvre qu'avec RJ-09.
 - **Attend :** RJ-01
+- **Construit le 2026-12-07** (branche `rj-04-fourche`) : la
+  fourche du souffle seulement, fermée en ligne (`UNOPENED_ORDERS`, ADR 0077 acceptée). Les
+  robots la jouent avec l'aperçu (`paths: true`) ; leur mesure est dans le journal
+  d'équilibrage. La sauvegarde passe en version 16 (la 15 est celle de la teinte choisie, ADR 0075). Restent pour plus tard : les fourches du
+  jour 9 et du jour 17 (RJ-07, RJ-08), la vitrine `paths` des humains (`HumanCard`, partie 14 de
+  la spécification), le `weak` du détail des combats et l'écran (RJ-05), la requête qui lit les
+  mesures en ligne (RJ-09).
 
 ### RJ-05 — La fourche à l'écran
 
@@ -123,6 +130,11 @@ prêt pour la saison de janvier vient après.
   troupes et leurs gravures, l'annonce du calendrier (« Prochaine ouverture »)
 - **Terminé quand :** l'écran suit la maquette validée ; le propriétaire a vu les captures au
   téléphone et à l'ordinateur et a répondu ; les tests d'interface passent.
+- **À corriger à l'ouverture (F-01) :** `packages/client/src/ui/RivalsView.tsx:166-167`
+  calcule la force annoncée d'un pillage avec `raidForce(party, rival.kind, …)`, sans la
+  branche d'en face : une fois la fourche ouverte, l'écran annoncerait une autre force que celle
+  du combat. Lui passer `rivalPaths(state, rival.id, maintenant)` (et la branche d'un humain,
+  par sa vitrine).
 - **Attend :** RJ-02, RJ-04
 
 ### RJ-06 — L'herbier des espèces au Muséum
@@ -164,6 +176,11 @@ prêt pour la saison de janvier vient après.
     6 points (8,5 points des jours 17 à 21 dans l'estimation du 2026-12-06) ;
   - un joueur déjà au-delà du jour 4 quand la mise en ligne arrive passe ses fourches à son
     rythme (spécification, parties 8 et 14 ; `C-16`, `B-20`).
+- **Retour au serveur d'avant :** depuis RJ-04, l'appareil écrit les troupes de branche (à 0)
+  dans les groupes qu'il envoie (`sendHunt`, `sendRaid`…). Le serveur de RJ-04 les accepte
+  (`.default(0)`), mais un serveur d'avant RJ-04, au schéma strict, refuserait ces ordres
+  (« invalid »). Revenir au serveur d'avant demande donc de revenir aussi au site d'avant, ou
+  d'envoyer des groupes sans les clés à 0.
 - **Mesure :** celles de RJ-04, RJ-07 et RJ-08, en ligne.
 - **Attend :** RJ-03, RJ-05, RJ-06, RJ-08
 
@@ -289,24 +306,24 @@ prêt pour la saison de janvier vient après.
 
 ## Traçabilité
 
-| Tâche | Concept    | Ce qui se voit | État    |
-| ----- | ---------- | -------------- | ------- |
-| RJ-01 | 27 chemins | non            | fait    |
-| RJ-02 | 27 chemins | maquettes      | à faire |
-| RJ-03 | 27 chemins | oui            | à faire |
-| RJ-04 | 27 chemins | non            | à faire |
-| RJ-05 | 27 chemins | oui            | à faire |
-| RJ-06 | 27 chemins | oui            | à faire |
-| RJ-07 | 27 chemins | oui            | à faire |
-| RJ-08 | 27 chemins | oui            | à faire |
-| RJ-09 | 27 chemins | oui            | à faire |
-| RJ-10 | océan neuf | non            | à faire |
-| RJ-11 | océan neuf | maquettes      | à faire |
-| RJ-12 | océan neuf | non            | à faire |
-| RJ-13 | océan neuf | non            | à faire |
-| RJ-14 | océan neuf | oui            | à faire |
-| RJ-15 | émergences | non            | à faire |
-| RJ-16 | émergences | maquettes      | à faire |
-| RJ-17 | émergences | non            | à faire |
-| RJ-18 | émergences | oui            | à faire |
-| RJ-20 | ancien jeu | non            | à faire |
+| Tâche | Concept    | Ce qui se voit | État                                 |
+| ----- | ---------- | -------------- | ------------------------------------ |
+| RJ-01 | 27 chemins | non            | fait                                 |
+| RJ-02 | 27 chemins | maquettes      | à faire                              |
+| RJ-03 | 27 chemins | oui            | à faire                              |
+| RJ-04 | 27 chemins | non            | construit, fermé en ligne (ADR 0077) |
+| RJ-05 | 27 chemins | oui            | à faire                              |
+| RJ-06 | 27 chemins | oui            | à faire                              |
+| RJ-07 | 27 chemins | oui            | à faire                              |
+| RJ-08 | 27 chemins | oui            | à faire                              |
+| RJ-09 | 27 chemins | oui            | à faire                              |
+| RJ-10 | océan neuf | non            | à faire                              |
+| RJ-11 | océan neuf | maquettes      | à faire                              |
+| RJ-12 | océan neuf | non            | à faire                              |
+| RJ-13 | océan neuf | non            | à faire                              |
+| RJ-14 | océan neuf | oui            | à faire                              |
+| RJ-15 | émergences | non            | à faire                              |
+| RJ-16 | émergences | maquettes      | à faire                              |
+| RJ-17 | émergences | non            | à faire                              |
+| RJ-18 | émergences | oui            | à faire                              |
+| RJ-20 | ancien jeu | non            | à faire                              |

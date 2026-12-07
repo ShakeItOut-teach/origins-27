@@ -1,5 +1,12 @@
 export { createRng } from "./rng";
-export { battleAdvice, withoutFoeAt } from "./battle";
+export {
+  battleAdvice,
+  partyDefense,
+  troopAttack,
+  troopDefense,
+  versusPower,
+  withoutFoeAt,
+} from "./battle";
 export type { BattleAdvice } from "./battle";
 export type { Rng } from "./rng";
 export { MICRO, DAY_MS } from "./types";
@@ -27,6 +34,8 @@ export type {
   Expedition,
   CellMove,
   OceanCell,
+  PathChoice,
+  PathChoices,
   GameEvent,
   Hunt,
   Training,
@@ -303,6 +312,22 @@ export type {
 } from "./versus";
 export { awaitsDuel } from "./escort";
 export { parseBattle } from "./save-battle";
+export {
+  anoxiaProof,
+  chosenPaths,
+  counterPercent,
+  forkDay,
+  NO_PATHS,
+  organismPaths,
+  PATH_TROOPS,
+  pathAllows,
+  pathEffectWords,
+  pathOf,
+  pathPercent,
+  rivalPaths,
+  troopShown,
+} from "./paths";
+export type { FoePaths, PreviewContext } from "./paths";
 // La politique des bannières : alliés, neutres, ennemis ; chef élu ; guerres.
 export {
   atWar,

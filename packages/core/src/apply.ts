@@ -2,7 +2,6 @@
 import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type {
   BoostTarget,
-  DrillId,
   EvolutionId,
   GeneFamily,
   MutationId,
@@ -16,14 +15,16 @@ import { allianceOrder, autoHelp } from "./alliance";
 import { declareWar, makePeace, voteLeader } from "./politics";
 import { leaveWater } from "./apex";
 import { rewardOrder } from "./chests";
-import { drillOffer } from "./drills";
+import { drill } from "./drills";
 import { trackDaily } from "./daily";
 import { eventCovers, findEvent } from "./events";
 import { gather, sendExpedition } from "./expeditions";
 import { leviathanBeaten, leviathanKind, leviathanOffer } from "./leviathan";
 import { shareOffer } from "./companion";
 import { researchOffer } from "./evolutions";
-import { troopUnlocked } from "./genes";
+import { choosePath, previewed } from "./paths";
+import { trainTroop } from "./births";
+import type { PreviewContext } from "./paths";
 import {
   capacity,
   foePower,
@@ -36,7 +37,7 @@ import {
   tapYield,
 } from "./stats";
 import type { GameEvent, OrderErrorCode, OrderResult, PlayerState } from "./types";
-import { canTrain, partyOf, partySize, resolveHunt, trainMs } from "./hunt";
+import { partyOf, partySize, resolveHunt } from "./hunt";
 import { openChest, trackQuests } from "./quests";
 import { trackReports } from "./reports";
 import { dropShield } from "./protection";
@@ -207,36 +208,6 @@ function cancelExpedition(state: PlayerState): Outcome {
       expedition: { ...expedition, returnsAt, cancelled: true },
     },
     events: [{ type: "expeditionCancelled", at: state.now, returnsAt }],
-  };
-}
-
-function trainTroop(state: PlayerState, troop: TroopId, count: number): Outcome {
-  if (!canTrain(state)) return { error: "notBuilt" };
-  if (!troopUnlocked(state, troop)) return { error: "geneMissing" };
-  if (state.training !== null) return { error: "busy" };
-  const data = BALANCE.troops[troop];
-  const sugar = data.cost.sugar * MICRO * count;
-  const bricks = data.cost.bricks * MICRO * count;
-  const proteins = data.proteins * MICRO * count;
-  if (
-    state.resources.sugar < sugar ||
-    state.resources.bricks < bricks ||
-    state.resources.proteins < proteins
-  ) {
-    return { error: "insufficient" };
-  }
-  return {
-    state: {
-      ...state,
-      resources: {
-        ...state.resources,
-        sugar: state.resources.sugar - sugar,
-        bricks: state.resources.bricks - bricks,
-        proteins: state.resources.proteins - proteins,
-      },
-      training: { troop, remaining: count, nextAt: state.now + trainMs(state, troop) },
-    },
-    events: [],
   };
 }
 
@@ -593,27 +564,6 @@ function useBoost(state: PlayerState, target: BoostTarget): Outcome {
   };
 }
 
-/** Recherche militaire : payer le niveau suivant d'un pouvoir. Il vaut tout de suite. */
-function drill(state: PlayerState, power: DrillId): Outcome {
-  const offer = drillOffer(state, power);
-  if (offer.blocked !== null) return { error: offer.blocked };
-  if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) {
-    return { error: "insufficient" };
-  }
-  return {
-    state: {
-      ...state,
-      resources: {
-        sugar: state.resources.sugar - offer.cost.sugar,
-        bricks: state.resources.bricks - offer.cost.bricks,
-        proteins: state.resources.proteins - offer.cost.proteins,
-      },
-      drills: { ...state.drills, [power]: offer.toLevel },
-    },
-    events: [{ type: "drillLearned", at: state.now, power, level: offer.toLevel }],
-  };
-}
-
 function claimQuest(state: PlayerState, index: number): Outcome {
   const quest = state.quests?.items[index];
   if (quest === undefined) return { error: "noQuest" };
@@ -622,8 +572,19 @@ function claimQuest(state: PlayerState, index: number): Outcome {
   return openChest(state, index, state.now);
 }
 
-/** Les ordres que `execute` reçoit : le déplacement passe par `moves.ts`. */
-type CellOrder = Exclude<Order, { readonly type: "moveCell" }>;
+/** Les ordres que `execute` reçoit : le déplacement passe par `moves.ts`, la fourche par `paths.ts`. */
+type CellOrder = Exclude<Order, { readonly type: "moveCell" | "choosePath" }>;
+
+/** Où va un ordre : se déplacer, prendre une branche, ou tout le reste. */
+function dispatch(
+  state: PlayerState,
+  order: Order,
+  context?: VersusContext & MoveContext,
+): Outcome {
+  if (order.type === "moveCell") return startMove(state, order, context?.underAttack === true);
+  if (order.type === "choosePath") return choosePath(state, order.path);
+  return execute(state, order, context);
+}
 
 function execute(state: PlayerState, order: CellOrder, context?: VersusContext): Outcome {
   if (isSettingOrder(order)) return settingOrder(state, order);
@@ -716,17 +677,15 @@ export function applyOrder(
   state: PlayerState,
   order: Order,
   now: number,
-  context?: VersusContext & MoveContext,
+  context?: VersusContext & MoveContext & PreviewContext,
 ): OrderResult {
   if (!Number.isSafeInteger(now) || now < state.now) return { ok: false, error: "timeBackwards" };
   const before = advance(state, now);
-  if (orderTier(order.type) > before.state.tier) return { ok: false, error: "locked" };
+  const opened = orderTier(order.type) <= before.state.tier || previewed(order.type, context);
+  if (!opened) return { ok: false, error: "locked" };
   // Pendant un trajet, aucune cellule ne sort, et on ne remonte pas.
   if (waitsForMove(before.state, order.type)) return { ok: false, error: "moving" };
-  const executed =
-    order.type === "moveCell"
-      ? startMove(before.state, order, context?.underAttack === true)
-      : execute(before.state, order, context);
+  const executed = dispatch(before.state, order, context);
   if ("error" in executed) return { ok: false, error: executed.error };
   // Un chantier lancé dans une alliance : l'aide part toute seule.
   const helped = autoHelp(executed.state, now);

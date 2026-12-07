@@ -6,6 +6,7 @@
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { GeneFamily, StatId, TroopId } from "@o27/data";
 import type { PlayerState } from "./types";
+import { pathAllows } from "./paths";
 
 /** Nombre de gènes que le joueur possède dans une famille. */
 export function familyGenes(state: PlayerState, family: GeneFamily): number {
@@ -54,5 +55,9 @@ export function genesMissing(state: PlayerState, troop: TroopId): number {
 
 /** Le joueur peut-il faire naître cette sorte de cellule fille ? */
 export function troopUnlocked(state: PlayerState, troop: TroopId): boolean {
-  return state.tier >= BALANCE.troops[troop].tier && genesMissing(state, troop) === 0;
+  return (
+    state.tier >= BALANCE.troops[troop].tier &&
+    genesMissing(state, troop) === 0 &&
+    pathAllows(state, troop)
+  );
 }
