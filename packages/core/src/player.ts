@@ -18,7 +18,7 @@ import {
 } from "@o27/data";
 import type { CounterId, MutationId, OrganelleId, ResourceId, TroopId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
-import { readNight, readRewards, readWhere, writeRewards, writeWhere } from "./save-parts";
+import { readNight, readExtras, readWhere, writeExtras, writeWhere } from "./save-parts";
 import type {
   Alliance,
   DailyRecord,
@@ -68,7 +68,7 @@ export function createPlayer(
     apex: null,
     reports: [],
     // Aucun coffre, aucun tuto récompensé : ce que relit une sauvegarde qui n'en a pas.
-    ...readRewards({}),
+    ...readExtras({}),
     contest: null,
     companion: null,
     taming: null,
@@ -198,7 +198,7 @@ export function serializeState(state: PlayerState): string {
     })),
     apex: state.apex === null ? null : { endsAt: state.apex.endsAt, place: state.apex.place },
     contest: state.contest === null ? null : { week: state.contest.week, base: state.contest.base },
-    ...writeRewards(state),
+    ...writeExtras(state),
     reports: state.reports.map((report) => ({
       at: report.at,
       kind: report.kind,
@@ -909,7 +909,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
         ? { endsAt: raw.apex.endsAt, place: raw.apex.place }
         : null,
     reports: raw.reports === undefined ? [] : readReports(raw.reports),
-    ...readRewards(raw),
+    ...readExtras(raw),
     // Avant les concours : le joueur y entrera au prochain passage du temps.
     contest:
       isRecord(raw.contest) && isCount(raw.contest.week) && isCount(raw.contest.base)

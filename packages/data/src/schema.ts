@@ -11,9 +11,7 @@ import {
   EVOLUTION_BRANCHES,
   EVOLUTION_IDS,
   GENE_FAMILIES,
-  COUNTER_IDS,
   MUTATION_IDS,
-  ORDER_TYPES,
   ORGANELLE_IDS,
   QUEST_IDS,
   RANKING_IDS,
@@ -22,7 +20,6 @@ import {
   STAT_IDS,
   TRAIT_IDS,
   TUTORIAL_IDS,
-  UI_ELEMENT_IDS,
 } from "./ids";
 import { CurveSchema } from "./curve";
 import { OceanSchema } from "./ocean";
@@ -669,19 +666,6 @@ export type Balance = z.infer<typeof BalanceSchema>;
 export type OrganelleData = z.infer<typeof OrganelleSchema>;
 export type MutationData = z.infer<typeof MutationSchema>;
 export type Cost = z.infer<typeof CostSchema>;
-
-export const UnlockSchema = z.strictObject({
-  tier: nonNegativeInt,
-  /** Ce que le joueur doit avoir accompli. `null` : rien à accomplir. */
-  condition: z.strictObject({ counter: z.enum(COUNTER_IDS), atLeast: positiveInt }).nullable(),
-  /** Jour de saison minimal (1 = premier jour). `null` : pas de date. */
-  minDay: positiveInt.nullable(),
-  /** Éléments d'interface qui apparaissent à ce palier. */
-  ui: z.array(z.enum(UI_ELEMENT_IDS)),
-  /** Ordres qui deviennent autorisés à ce palier. */
-  orders: z.array(z.enum(ORDER_TYPES)),
-});
-export type Unlock = z.infer<typeof UnlockSchema>;
 
 const troopCount = z.number().int().min(0).max(100_000);
 /** Un groupe : combien de cellules filles de chaque sorte. Une sorte absente vaut zéro. */

@@ -56,13 +56,14 @@ function readChests(value: unknown): RewardChest[] {
   });
 }
 
-type Rewards = Pick<PlayerState, "chests" | "tutorialRewards">;
+/** Les champs facultatifs venus après coup : les coffres, les tutos récompensés. */
+type Extras = Pick<PlayerState, "chests" | "tutorialRewards">;
 
 /**
  * La liste des tutos récompensés n'est écrite que si elle n'est pas vide : une partie qui n'en a
  * reçu aucun s'écrit comme avant (les sauvegardes figées se relisent à l'identique).
  */
-export function writeRewards(state: PlayerState): Partial<Rewards> {
+export function writeExtras(state: PlayerState): Partial<Extras> {
   const chests = writeChests(state.chests);
   const tutorials = state.tutorialRewards;
   return tutorials.length === 0 ? { chests } : { chests, tutorialRewards: [...tutorials] };
@@ -81,7 +82,7 @@ function readTutorials(value: unknown): TutorialId[] {
  * Une sauvegarde d'avant les coffres ou les récompenses de tutos n'en a simplement aucun : la
  * liste des tutos n'existe qu'à partir de la version 14 de l'état (ADR 0070).
  */
-export function readRewards(raw: Readonly<Record<string, unknown>>): Rewards {
+export function readExtras(raw: Readonly<Record<string, unknown>>): Extras {
   const tutorials = typeof raw.version === "number" && raw.version >= 14;
   return {
     chests: raw.chests === undefined ? [] : readChests(raw.chests),

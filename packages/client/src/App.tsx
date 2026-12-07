@@ -39,6 +39,7 @@ import { GainFlights } from "./ui/GainFlights";
 import { cellScene } from "./cell/scene";
 import { SLOT_POSITION } from "./cell/slots";
 import { TitlePage } from "./ui/TitlePage";
+import { LossNote } from "./ui/LossNote";
 import type { Account } from "./game/api";
 import type { Community } from "./game/community";
 import type { Installer } from "./game/visit";
@@ -1297,23 +1298,13 @@ export function App({
       )}
 
       {loss !== null && (
-        <div className="loss" role="status" data-testid="loss">
-          <strong>
-            {t("loss.title")} · <ResourceIcon id={loss.resource} />
-            {formatAmount(loss.amount, lang)}
-          </strong>
-          <span>{t("loss.text")}</span>
-          <button
-            type="button"
-            className="close"
-            aria-label={t("action.close")}
-            onClick={() => {
-              setLoss(null);
-            }}
-          >
-            ×
-          </button>
-        </div>
+        <LossNote
+          loss={loss}
+          lang={lang}
+          onClose={() => {
+            setLoss(null);
+          }}
+        />
       )}
 
       {selected !== null && (

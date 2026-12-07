@@ -40,7 +40,7 @@ import { canTrain, partyOf, partySize, resolveHunt, trainMs } from "./hunt";
 import { openChest, trackQuests } from "./quests";
 import { trackReports } from "./reports";
 import { dropShield } from "./protection";
-import { settingOrder } from "./settings";
+import { isSettingOrder, settingOrder } from "./settings";
 import { isAlly, raidOffer, reachableRivals, resolveRaid } from "./rivals";
 import { MICRO } from "./types";
 import { spyOn } from "./spy";
@@ -626,6 +626,7 @@ function claimQuest(state: PlayerState, index: number): Outcome {
 type CellOrder = Exclude<Order, { readonly type: "moveCell" }>;
 
 function execute(state: PlayerState, order: CellOrder, context?: VersusContext): Outcome {
+  if (isSettingOrder(order)) return settingOrder(state, order);
   switch (order.type) {
     case "harvest":
       return harvest(state, order.taps);
@@ -691,10 +692,6 @@ function execute(state: PlayerState, order: CellOrder, context?: VersusContext):
       return leaveWater(state);
     case "drill":
       return drill(state, order.power);
-    case "goAway":
-    case "setNight":
-    case "setAutoHarvest":
-      return settingOrder(state, order);
     case "openReward":
     case "claimTutorial":
       return rewardOrder(state, order);
