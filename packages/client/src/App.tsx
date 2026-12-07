@@ -56,7 +56,7 @@ import {
   translate,
 } from "./game/text";
 import type { Lang } from "./game/text";
-import { noteGesture } from "./game/gestures";
+import { noteMove } from "./game/noteMove";
 import {
   moveTo,
   readsReports,
@@ -384,7 +384,7 @@ export function App({
   /** Ouvre un onglet, à la rubrique voulue ou à celle qu'on y lisait ; compte le geste (C-17). */
   function go(tab: Tab, rubric?: Rubric): void {
     const move = moveTo(here, memory, { tab, rubric }, tabsContext);
-    for (const gesture of move.gestures) noteGesture(gesture);
+    noteMove(move);
     setMemory(move.memory);
     setPlace(move.place);
   }

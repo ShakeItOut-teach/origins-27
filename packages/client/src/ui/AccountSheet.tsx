@@ -12,6 +12,7 @@ import { CountDot } from "./CountDot";
 import { DeletePanel } from "./DeletePanel";
 import { FeedbackPanel } from "./FeedbackPanel";
 import { LegalPanel } from "./LegalPanel";
+import { SoundPanel } from "./SoundPanel";
 import { CheatPanel, StatsPanel } from "./OnDemandViews";
 
 interface Props {
@@ -25,16 +26,24 @@ interface Props {
   readonly onDeleted: () => void;
 }
 
-type Panel = "home" | "feedback" | "legal" | "stats" | "cheat" | "delete";
+type Panel = "home" | "sound" | "feedback" | "legal" | "stats" | "cheat" | "delete";
 
 const PANEL_TITLE: Readonly<Record<Panel, TextKey>> = {
   home: "account.title",
+  sound: "menu.sound",
   feedback: "feedback.title",
   legal: "menu.legal",
   stats: "menu.stats",
   cheat: "menu.cheat",
   delete: "menu.delete",
 };
+
+/** Les écrans qui n'ont besoin que de la langue : le son, les règles. */
+function PlainPanel({ panel, lang }: { readonly panel: Panel; readonly lang: Lang }) {
+  if (panel === "sound") return <SoundPanel lang={lang} />;
+  if (panel === "legal") return <LegalPanel lang={lang} />;
+  return null;
+}
 
 /**
  * La fiche « Ma partie » : retrouver sa partie par e-mail, puis tout ce qui entoure le jeu.
@@ -136,6 +145,7 @@ export function AccountSheet({ account, community, installer, lang, onClose, onD
 
         {panel === "home" && (
           <nav className="menu" data-testid="menu">
+            {entry("sound", "menu.sound")}
             {community !== null && entry("feedback", "menu.feedback")}
             {install !== "done" && (
               <div className="menu-install" data-testid="menu-install">
@@ -170,7 +180,7 @@ export function AccountSheet({ account, community, installer, lang, onClose, onD
         {panel === "feedback" && community !== null && (
           <FeedbackPanel community={community} lang={lang} />
         )}
-        {panel === "legal" && <LegalPanel lang={lang} />}
+        <PlainPanel panel={panel} lang={lang} />
         {panel === "stats" && stats !== null && stats !== undefined && (
           <StatsPanel stats={stats} lang={lang} />
         )}

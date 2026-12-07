@@ -4,6 +4,7 @@
  */
 import { z } from "zod";
 import { HELP_GESTURES } from "./faq";
+import { SOUND_GESTURES } from "./sound";
 import { TUTORIAL_GESTURES, TUTORIAL_TIMING_GESTURES } from "./tutorials";
 
 /**
@@ -15,7 +16,7 @@ import { TUTORIAL_GESTURES, TUTORIAL_TIMING_GESTURES } from "./tutorials";
  * l'endroit où on l'avait laissée (ADR 0067).
  * `tab…` : un onglet ouvert ; `rub…` : une rubrique d’onglet ouverte (le jeu par onglets,
  * ADR 0062). `tuto…` et `know…` : les tutos, chacun commencé, fini, passé, et comment ça
- * s'est passé (ADR 0068).
+ * s'est passé (ADR 0068). `snd…`, `mus…`, `fx…` : le son et ses réglages (ADR 0071).
  */
 export const GESTURES = [
   "goTo",
@@ -59,6 +60,7 @@ export const GESTURES = [
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,
+  ...SOUND_GESTURES,
 ] as const;
 export type Gesture = (typeof GESTURES)[number];
 /**

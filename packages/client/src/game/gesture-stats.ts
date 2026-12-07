@@ -6,6 +6,7 @@
 import { FAQ_IDS, TUTORIAL_IDS, TUTORIAL_TIMING_GESTURES } from "@o27/data";
 import type { Gesture, TextKey, TutorialId } from "@o27/data";
 import { num, rows, text } from "./read";
+import { SOUND_GESTURE_NAMES } from "./soundMeasure";
 import { gestureName } from "./tabs";
 
 export interface GestureTotal {
@@ -35,6 +36,7 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   foeAtSeen: "gesture.foeAtSeen",
   foeAtMap: "gesture.foeAtMap",
   spotBack: "gesture.spotBack",
+  ...SOUND_GESTURE_NAMES,
 };
 
 function isOther(gesture: string): gesture is OtherGesture {

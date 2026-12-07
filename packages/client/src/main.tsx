@@ -14,6 +14,7 @@ import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
 import { countGesturesOn } from "./game/gestures";
+import { keepSoundSettingsOn } from "./game/soundSettings";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
 import { SAVE_KEY, createStore } from "./game/store";
 import { sanctionTexts } from "./game/sanction";
@@ -27,6 +28,7 @@ import { ErrorBoundary } from "./ui/ErrorBoundary";
 import { LinkArrivalSheet, SanctionSheet } from "./ui/OnDemandViews";
 import { OutdatedGate } from "./ui/OutdatedGate";
 import { SessionLostSheet } from "./ui/SessionLostSheet";
+import { SoundDirector } from "./ui/SoundDirector";
 import { SeasonGate } from "./ui/SeasonGate";
 import { SpeedBadge } from "./ui/SpeedBadge";
 
@@ -122,6 +124,12 @@ function tabLinks(): Pick<ApiDeps, "locks" | "watch"> {
   return { watch, locks: { request: (name, run) => locks.request(name, () => run()) } };
 }
 
+// La sorte d'appareil : pour les visites, et pour les mesures du son.
+const device = deviceKind(
+  Math.min(window.screen.width, window.screen.height),
+  navigator.maxTouchPoints > 0,
+);
+
 const api =
   SERVER === null || trial
     ? null
@@ -134,10 +142,7 @@ const api =
         ...tabLinks(),
         visitInfo: () => ({
           lang: initialLang(window.localStorage, navigator.languages),
-          device: deviceKind(
-            Math.min(window.screen.width, window.screen.height),
-            navigator.maxTouchPoints > 0,
-          ),
+          device,
           installed: standalone(),
           source,
         }),
@@ -145,6 +150,9 @@ const api =
 
 // Les gestes faits à l'écran ne se comptent que s'ils peuvent partir au serveur (règle C-17).
 if (api !== null) countGesturesOn(window.localStorage);
+
+// Le son : ses réglages restent sur l'appareil (ADR 0071).
+keepSoundSettingsOn(window.localStorage);
 
 // L'adresse est nettoyée une fois le lien réglé ; après une panne, elle garde le code pour
 // réessayer.
@@ -206,6 +214,7 @@ function Root() {
             }}
           />
         )}
+        <SoundDirector store={store} device={device} />
         <SeasonGate
           store={store}
           clock={clock}

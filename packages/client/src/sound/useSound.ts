@@ -1,0 +1,100 @@
+/**
+ * Le chef d'orchestre (ADR 0071) : il écoute le jeu et fait jouer le moteur. Aucun son avant le
+ * premier geste du joueur ; le moteur n'est chargé qu'à ce moment (ou un peu avant, en
+ * arrière-plan), donc il ne pèse rien au premier chargement. Onglet caché : silence.
+ */
+import { useEffect } from "react";
+import type { DeviceKind } from "@o27/data";
+import { noteGesture } from "../game/gestures";
+import { createPart } from "../game/lazyPart";
+import { onTabChange, openTab } from "../game/noteMove";
+import { cuesOf, eventCue, musicMoment, watchCues, watchOf } from "../game/soundCues";
+import { changeGestures, openingGestures } from "../game/soundMeasure";
+import type { SoundSettingsStore } from "../game/soundSettings";
+import type { GameStore } from "../game/store";
+import type { SoundEngine } from "./engine";
+
+const engineCode = createPart(() => import("./engine"));
+
+/** Le moteur est préparé en arrière-plan peu après l'ouverture, pour sonner dès le premier geste. */
+const PRELOAD_MS = 4000;
+
+export interface SoundDeps {
+  readonly store: GameStore;
+  readonly settings: SoundSettingsStore;
+  readonly device: DeviceKind;
+}
+
+/** Branche le son sur le jeu ; rend de quoi tout débrancher. */
+export function conduct({ store, settings, device }: SoundDeps): () => void {
+  let engine: SoundEngine | null = null;
+  let alive = true;
+  let watch = watchOf(store.getState());
+  let last = settings.get();
+  const scene = () => ({ day: watch.day, moment: musicMoment(watch, openTab()) });
+
+  const begin = (): void => {
+    const code = engineCode.read();
+    if (!alive || engine !== null || code.status !== "ready") return;
+    engine = code.value.createSoundEngine(store.getState().seed);
+    if (engine === null) return;
+    engine.apply(last);
+    engine.wake();
+    engine.setScene(scene());
+    for (const gesture of openingGestures(last, device)) noteGesture(gesture);
+  };
+  const onGesture = (): void => {
+    if (engine !== null) engine.wake();
+    else void engineCode.start().then(begin);
+    begin();
+  };
+  const onClick = (event: MouseEvent): void => {
+    if (event.target instanceof Element && event.target.closest("button") !== null)
+      engine?.play("click");
+  };
+  const onVisibility = (): void => {
+    if (document.hidden) engine?.sleep();
+    else engine?.wake();
+  };
+  const onState = (): void => {
+    const next = watchOf(store.getState());
+    for (const cue of watchCues(watch, next)) engine?.play(cue);
+    watch = next;
+    engine?.setScene(scene());
+  };
+  const onSettings = (): void => {
+    const next = settings.get();
+    const heardMs = engine === null ? 0 : engine.age() * 1000;
+    for (const gesture of changeGestures(last, next, heardMs)) noteGesture(gesture);
+    last = next;
+    engine?.apply(next);
+  };
+
+  const preload = setTimeout(() => void engineCode.start(), PRELOAD_MS);
+  document.addEventListener("pointerdown", onGesture, true);
+  document.addEventListener("keydown", onGesture, true);
+  document.addEventListener("click", onClick, true);
+  document.addEventListener("visibilitychange", onVisibility);
+  const stops = [
+    store.subscribe(onState),
+    store.onEvents((events) => {
+      for (const cue of cuesOf(events.map(eventCue))) engine?.play(cue);
+    }),
+    settings.subscribe(onSettings),
+    onTabChange(() => engine?.setScene(scene())),
+  ];
+  return () => {
+    alive = false;
+    clearTimeout(preload);
+    document.removeEventListener("pointerdown", onGesture, true);
+    document.removeEventListener("keydown", onGesture, true);
+    document.removeEventListener("click", onClick, true);
+    document.removeEventListener("visibilitychange", onVisibility);
+    for (const stop of stops) stop();
+    engine?.close();
+  };
+}
+
+export function useSound({ store, settings, device }: SoundDeps): void {
+  useEffect(() => conduct({ store, settings, device }), [store, settings, device]);
+}

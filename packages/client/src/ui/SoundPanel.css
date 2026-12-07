@@ -1,0 +1,48 @@
+/* La fiche « Son » (ADR 0071) : couper le son, le volume de la musique, celui des effets. */
+.sound-panel {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sound-panel-row {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr) 3.5em;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: var(--touch);
+  border-bottom: 1px dotted var(--ink-soft);
+}
+
+.sound-panel-row:last-of-type {
+  border-bottom: 0;
+}
+
+.sound-panel-toggle {
+  justify-self: start;
+}
+
+.sound-panel-range {
+  width: 100%;
+  min-height: var(--touch);
+  accent-color: var(--prussian);
+}
+
+.sound-panel-range:focus-visible,
+.sound-panel-toggle:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.sound-panel-value {
+  font-family: var(--font-number);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.sound-panel-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--font-size-3);
+  font-style: italic;
+}

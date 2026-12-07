@@ -1,0 +1,121 @@
+/**
+ * Le moteur du son (ADR 0071), chargé seulement au premier geste du joueur : il ne pèse rien au
+ * premier chargement. Deux voies, la musique et les effets, chacune avec son volume ; une
+ * réverbération pour l'espace des grands fonds ; un compresseur pour que rien ne sature.
+ */
+import { createRng } from "@o27/core";
+import type { Cue } from "../game/soundCues";
+import type { SoundSettings } from "../game/soundSettings";
+import { EFFECTS, duckingOf } from "./effects";
+import { createMusic } from "./music";
+import type { Scene } from "./music";
+import { makeNoise, makeReverb } from "./voices";
+import type { Kit } from "./voices";
+
+export interface SoundEngine {
+  readonly apply: (settings: SoundSettings) => void;
+  readonly play: (cue: Cue) => void;
+  readonly setScene: (scene: Scene) => void;
+  /** Reprend après un geste, ou au retour sur l'onglet. */
+  readonly wake: () => void;
+  /** Onglet caché, téléphone verrouillé : silence. */
+  readonly sleep: () => void;
+  /** Secondes depuis que le jeu peut sonner. */
+  readonly age: () => number;
+  readonly close: () => void;
+}
+
+/** Un même son ne se répète pas avant ce délai : pas de rafale. */
+export const SAME_CUE_GAP_S = 0.15;
+
+/** Sur un iPhone, l'interrupteur « silencieux » coupe le jeu, et le jeu ne coupe pas la musique du joueur. */
+function shareTheSpeaker(): void {
+  const session: unknown = Reflect.get(navigator, "audioSession");
+  if (typeof session === "object" && session !== null) Reflect.set(session, "type", "ambient");
+}
+
+interface Bus {
+  readonly input: GainNode;
+  readonly volume: GainNode;
+}
+
+/** Une voie : son entrée, une part envoyée dans la réverbération, puis son volume. */
+function makeBus(kit: Kit, echo: number, seconds: number, out: AudioNode): Bus {
+  const { ac } = kit;
+  const input = ac.createGain();
+  const volume = ac.createGain();
+  const send = ac.createGain();
+  const reverb = makeReverb(kit, seconds);
+  send.gain.value = echo;
+  input.connect(volume);
+  input.connect(send);
+  send.connect(reverb);
+  reverb.connect(volume);
+  volume.connect(out);
+  return { input, volume };
+}
+
+/** `null` si ce navigateur ne sait pas jouer de son : le jeu reste muet, rien d'autre ne change. */
+export function createSoundEngine(seed: number): SoundEngine | null {
+  if (typeof AudioContext === "undefined") return null;
+  shareTheSpeaker();
+  const ac = new AudioContext();
+  const rng = createRng(seed);
+  const base = { ac, rnd: () => rng.next() };
+  const kit: Kit = { ...base, noise: makeNoise(base), strings: new Map() };
+  const master = ac.createGain();
+  const limiter = ac.createDynamicsCompressor();
+  limiter.threshold.value = -16;
+  limiter.ratio.value = 4;
+  master.connect(limiter);
+  limiter.connect(ac.destination);
+  const duck = ac.createGain();
+  duck.connect(master);
+  const music = makeBus(kit, 0.45, 3.4, duck);
+  const effects = makeBus(kit, 0.22, 1.8, master);
+  // La musique des profondeurs est douce : elle est remontée au niveau des effets.
+  music.input.gain.value = 1.8;
+  const score = createMusic(kit, music.input);
+  const lastPlayed = new Map<Cue, number>();
+  let settings: SoundSettings = { on: false, music: 0, effects: 0 };
+
+  const lower = (depth: number): void => {
+    if (depth >= 1) return;
+    const now = ac.currentTime;
+    duck.gain.cancelScheduledValues(now);
+    duck.gain.setTargetAtTime(depth, now, 0.03);
+    duck.gain.setTargetAtTime(1, now + (depth < 0.5 ? 1.6 : 0.8), 0.4);
+  };
+
+  return {
+    apply(next) {
+      settings = next;
+      const now = ac.currentTime;
+      master.gain.setTargetAtTime(next.on ? 1 : 0, now, 0.05);
+      music.volume.gain.setTargetAtTime(next.music * 0.9, now, 0.08);
+      effects.volume.gain.setTargetAtTime(next.effects, now, 0.05);
+      if (next.on && next.music > 0) score.start();
+      else score.stop();
+    },
+    play(cue) {
+      if (!settings.on || settings.effects <= 0 || ac.state !== "running") return;
+      const now = ac.currentTime;
+      if (now - (lastPlayed.get(cue) ?? -1) < SAME_CUE_GAP_S) return;
+      lastPlayed.set(cue, now);
+      EFFECTS[cue](kit, now + 0.02, effects.input);
+      lower(duckingOf(cue));
+    },
+    setScene: score.setScene,
+    wake() {
+      if (ac.state === "suspended") void ac.resume();
+    },
+    sleep() {
+      if (ac.state === "running") void ac.suspend();
+    },
+    age: () => ac.currentTime,
+    close() {
+      score.stop();
+      void ac.close();
+    },
+  };
+}
