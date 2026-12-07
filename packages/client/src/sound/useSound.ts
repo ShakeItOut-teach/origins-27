@@ -47,11 +47,17 @@ function onButton(event: Event): boolean {
   );
 }
 
+/**
+ * Les gestes sont écoutés avant tout le reste. Écrit en objet : Node 22 ne retire pas un écouteur
+ * posé avec `true` (la CI l'a vu), les navigateurs si.
+ */
+const CAPTURE = { capture: true } as const;
+
 /** Branche les écouteurs de la page ; rend de quoi les retirer. */
 function listen(page: Page, entries: readonly (readonly [string, (event: Event) => void])[]) {
-  for (const [type, handler] of entries) page.addEventListener(type, handler, true);
+  for (const [type, handler] of entries) page.addEventListener(type, handler, CAPTURE);
   return () => {
-    for (const [type, handler] of entries) page.removeEventListener(type, handler, true);
+    for (const [type, handler] of entries) page.removeEventListener(type, handler, CAPTURE);
   };
 }
 
