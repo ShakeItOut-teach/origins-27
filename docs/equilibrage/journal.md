@@ -1116,3 +1116,76 @@ touche pas), l'appliqué touche toujours.
 ne touche pas, ne perd plus que les chasses où son groupe était trop faible, et il le sait
 avant de partir : la fiche annonce « victoire » ou « défaite » avec les deux forces. Aucune
 défaite ne ramène un robot à zéro cellule (au moins 4 restent).
+
+## 2026-12-07 — Le pillage au cœur du jeu (ADR 0073, décisions 2 à 6)
+
+**Intention :** on peut perdre contre les organismes simulés, et piller rapporte plus que rester
+tranquille. Sur 27 jours, 8 graines par profil :
+
+- « deux » (2 visites de 10 min, aucun pillage) : 15 à 40 % d'attaques subies réussies, et un
+  rang final entre 50 et 100 ;
+- « dix » (10 visites de 5 min, 2 pillages par jour) : moins de 10 % d'attaques subies réussies ;
+- « pillard » (10 visites de 5 min, 6 pillages par jour, nouveau) : plus fort que « dix » ;
+- rien ne casse : première session, faim, sortie des eaux, cibles des robots, petits
+  déplacements.
+
+**Mesure :** hors dépôt (`research_notes/reequilibrage`), `simulateHuman`, graines 1 à 8, monde
+`1000 + 7 × graine`, place `13 × graine mod 500`. Le rang est celui de la fermeture. « Attaques
+subies réussies » : la part des attaques des organismes que la défense n'a pas repoussées.
+
+**Changements, un par un, et ce que chacun a montré :**
+
+| Étape | Changement                                                                      | Ce que la mesure a montré                                                                                   |
+| ----- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 1     | caractère, envie d'attaquer, courbes (sans changer les chiffres)                | rien ne bouge : les courbes redonnent les droites d'avant                                                   |
+| 2     | garde et attaque en courbes plus fortes, butin plus gros, coûts plus chers      | « deux » est attaqué avec succès ; le pillard finit sous « dix » : ses pertes dépassent ses naissances      |
+| 3     | le robot envoie le groupe qu'il faut et compte le butin pour nourrir l'armée    | sans effet sur le pillard : la réserve est pleine et le robot ne faisait naître que dix cellules par visite |
+| 4     | plus de plafond de dix naissances : la file tourne pendant l'absence            | le pillard passe devant « dix » ; mais « deux » ne sort plus des eaux (l'armée mange l'épargne)             |
+| 5     | le robot économise pour remonter d'une zone avant de faire naître               | sortie des eaux au jour 22 pour tous ; « deux » devient bien plus fort (5 % d'attaques réussies, rang 23)   |
+| 6     | attaque des organismes plus forte du jour 7 au jour 27                          | « deux » à 30 % ; les tests du moteur rappellent les renforts et le début de partie (voir ci-dessous)       |
+| 7     | renforts des alliés 15 % → 2 % de la garde ; attaque des jours 1 à 5 abaissée   | renforts : l'aide reste celle d'avant (la garde est environ sept fois plus grande)                          |
+| 8     | évolutions 150 %, rangs supérieurs 137 % par niveau                             | au plus ce que permettent la Réserve (évolutions) et la promesse du palier 10 (« moins vite qu'avant »)     |
+| 9     | classement : troupes médianes plus fortes du jour 9 au jour 27, tête plus haute | « deux » au rang 64,5 ; « dix » jamais premier d'office                                                     |
+
+Pourquoi les premiers jours ont baissé : un pillard vient bien plus souvent qu'un paisible, et
+il attaque à 160 %. L'attaque moyenne des jours 1 à 5 serait montée d'environ 40 % ; elle est
+abaissée d'autant, et « une bonne défense repousse bien plus souvent qu'une cellule nue » tient.
+
+Les petits déplacements (environ six heures de production nette par traversée, cible validée
+par le propriétaire) fixent la part de production que le robot donne à son armée : 85 %. Un
+essai à 70 % (pour qu'une anoxie n'affame jamais l'armée) faisait tomber la traversée de la
+zone 0 à 2 h 30 ; il a été retiré.
+
+**Mesure avant** (`main` du 07/12, chasses sans hasard comprises) :
+
+| Profil  | Rang final (médiane, min-max) | Puissance | Attaques subies réussies | Pillages gagnés / perdus | Faim | Sortie des eaux |
+| ------- | ----------------------------- | --------- | ------------------------ | ------------------------ | ---- | --------------- |
+| deux    | 2 (1-13)                      | 46 074    | 0,0 %                    | 0 / 0                    | 0    | jour 22         |
+| trois   | 2,5 (1-10)                    | 46 828    | 0,3 %                    | 26 / 0                   | 0    | jour 22         |
+| dix     | 1 (1-1)                       | 65 281    | 0,0 %                    | 52 / 0                   | 0    | jour 22         |
+| pillard | 1 (1-1)                       | 71 098    | 0,0 %                    | 156 / 0                  | 0    | jour 22         |
+
+**Mesure après :**
+
+| Profil  | Rang final (médiane, min-max) | Puissance | Attaques subies réussies | Pillages gagnés / perdus | Faim (cellules, 8 saisons) | Sortie des eaux |
+| ------- | ----------------------------- | --------- | ------------------------ | ------------------------ | -------------------------- | --------------- |
+| deux    | 64,5 (17-325)                 | 37 448    | 29,3 %                   | 0 / 0                    | 0                          | jour 22         |
+| trois   | 50,5 (11-171)                 | 44 744    | 9,1 %                    | 25,9 / 0,1               | 62 (une saison)            | jour 22         |
+| dix     | 14 (7-31)                     | 73 091    | 3,0 %                    | 52 / 0                   | 0                          | jour 22         |
+| pillard | 12,5 (7-27)                   | 76 018    | 1,8 %                    | 156 / 0                  | 76 (une saison)            | jour 22         |
+
+« dix » n'est jamais premier à partir du jour 9 ; le pillard l'est deux jours sur une graine.
+Aucun des quatre n'a été « trop pauvre » plus d'une fois en moyenne.
+
+**Ce qui n'atteint pas sa cible :**
+
+- **Aucun pillage perdu.** Le butin est si gros que le robot envoie toute son armée pour le
+  porter ; elle dépasse de loin la garde d'un organisme, même défensif. Le pillage coûte des
+  cellules (2 % du groupe au moins à chaque fois), mais il ne rate jamais. La garde ne peut pas
+  monter beaucoup sans casser l'échelle des forces (`scale.test.ts`).
+- **La faim pendant une anoxie.** Sur une des huit graines (monde 1056), une anoxie (−30 % de
+  production pendant 16 heures) affame une armée nourrie à 85 % : 62 à 78 cellules sur environ
+  1 500. Le robot d'avant, limité à dix naissances par visite, n'atteignait jamais ce plafond.
+  Un vrai joueur à 85 % le peut aussi : une règle reste à décider (une famine qui s'arrête dès que la production nourrit ce qui reste, ou une anoxie plus douce).
+- **« trois » finit devant « deux »** depuis que l'armée de « deux » est plus souvent battue ; ce
+  n'est pas une cible.
