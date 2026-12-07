@@ -6,6 +6,7 @@ import {
   oceanRivals,
   placeOffer,
   playerCell,
+  tutorialLoot,
   visiblePlaces,
 } from "@o27/core";
 import { describe, expect, it } from "vitest";
@@ -40,6 +41,25 @@ function harvest(n: number, taps = 1) {
 }
 
 describe("ordre", () => {
+  it("la récompense d'un tuto passe par le serveur, une seule fois (ADR 0070)", async () => {
+    const { deps } = setup();
+    const claim = (n: number, tutorial: string) =>
+      handleOrder(deps, ALICE, { orderId: id(n), order: { type: "claimTutorial", tutorial } });
+    const first = await claim(90, "Harvest");
+    expect(first).toMatchObject({ status: "done", outcome: { ok: true } });
+    if (first.status !== "done") return;
+    expect(first.state.tutorialRewards).toEqual(["Harvest"]);
+    expect(first.state.resources.sugar).toBe(tutorialLoot("Harvest").sugar * MICRO);
+    const again = await claim(91, "Harvest");
+    expect(again).toMatchObject({
+      status: "done",
+      outcome: { ok: false, error: "alreadyClaimed" },
+    });
+    const later = await claim(92, "Hunt");
+    expect(later).toMatchObject({ status: "done", outcome: { ok: false, error: "locked" } });
+    expect((await claim(93, "Nope")).status).toBe("invalid");
+  });
+
   it("crée le joueur à son premier ordre et applique l'ordre", async () => {
     const { deps } = setup();
     const reply = await handleOrder(deps, ALICE, harvest(1));
@@ -196,7 +216,7 @@ describe("place dans la goutte", () => {
 
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
-    expect(back.state.version).toBe(13);
+    expect(back.state.version).toBe(14);
     expect(back.state.counters.harvests).toBe(3);
     expect(back.state.worldSeed).toBe(27);
     expect(back.state.slot).toBeGreaterThan(first.state.slot);

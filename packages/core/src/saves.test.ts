@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { advance, deserializeState, humanCard, playerCell, serializeState } from "./index";
-import { SAVE_V11, SAVE_V12, SAVE_V13 } from "./saves.fixture";
+import { SAVE_V11, SAVE_V12, SAVE_V13, SAVE_V14 } from "./saves.fixture";
 
 describe("les sauvegardes figées se relisent toujours (B-20)", () => {
   it("une partie de la version 11 se relit sans case propre ni trajet, et rien d'autre ne change", () => {
     const state = deserializeState(SAVE_V11);
-    expect(state.version).toBe(13);
+    expect(state.version).toBe(14);
     expect(state.place).toBeNull();
     expect(state.move).toBeNull();
     // Récrite, elle ne diffère de l'ancienne que par le numéro et les deux champs nouveaux.
@@ -28,9 +28,9 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
       arrivesAt: 1800523338364,
     });
     expect(playerCell(state)).toEqual({ x: -3, y: -90 });
-    // Récrite, elle ne diffère de l'ancienne que par le numéro (la version 13 n'ajoute qu'un champ
-    // facultatif au détail des combats, et cette partie n'en a aucun).
-    expect(serializeState(state)).toBe(SAVE_V12.replace('"version":12', '"version":13'));
+    // Récrite, elle ne diffère de l'ancienne que par le numéro (les versions 13 et 14 n'ajoutent que
+    // des champs facultatifs, et cette partie n'en a aucun).
+    expect(serializeState(state)).toBe(SAVE_V12.replace('"version":12', '"version":14'));
     // Et le trajet arrive comme prévu.
     const there = advance(state, 1800523338364).state;
     expect(playerCell(there)).toEqual({ x: -5, y: -96 });
@@ -39,10 +39,31 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
 
   it("une partie de la version 13 garde la case de l'attaquant dans son rapport (ADR 0063)", () => {
     const state = deserializeState(SAVE_V13);
-    expect(state.version).toBe(13);
+    expect(state.version).toBe(14);
     expect(state.reports[0]?.kind).toBe("defense");
     expect(state.reports[0]?.battle?.foeAt).toEqual({ x: -86, y: 89 });
-    expect(serializeState(state)).toBe(SAVE_V13);
+    // Elle n'a reçu aucune récompense de tuto (la version 14 n'existait pas encore).
+    expect(state.tutorialRewards).toEqual([]);
+    expect(serializeState(state)).toBe(SAVE_V13.replace('"version":13', '"version":14'));
+  });
+
+  it("une partie de la version 14 garde ses tutos récompensés (ADR 0070)", () => {
+    const state = deserializeState(SAVE_V14);
+    expect(state.version).toBe(14);
+    expect(state.tutorialRewards).toEqual(["Harvest", "Build", "Chest"]);
+    expect(serializeState(state)).toBe(SAVE_V14);
+  });
+
+  it("une liste de tutos récompensés abîmée est refusée", () => {
+    const good = '"tutorialRewards":["Harvest","Build","Chest"]';
+    expect(SAVE_V14).toContain(good);
+    for (const bad of [
+      '"tutorialRewards":["Harvest","Nope"]',
+      '"tutorialRewards":"Harvest"',
+      '"tutorialRewards":[1]',
+    ]) {
+      expect(() => deserializeState(SAVE_V14.replace(good, bad))).toThrow(TypeError);
+    }
   });
 
   it("une case de l'autre camp abîmée est refusée", () => {

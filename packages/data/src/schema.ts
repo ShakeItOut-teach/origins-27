@@ -21,6 +21,7 @@ import {
   TROOP_IDS,
   STAT_IDS,
   TRAIT_IDS,
+  TUTORIAL_IDS,
   UI_ELEMENT_IDS,
 } from "./ids";
 import { OceanSchema } from "./ocean";
@@ -887,6 +888,8 @@ export const OrderSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("askHelp") }),
   /** Prendre le cadeau d'alliance du jour. */
   z.strictObject({ type: z.literal("claimGift") }),
+  /** Recevoir la petite récompense d'un tuto fini, une fois par saison (ADR 0070). */
+  z.strictObject({ type: z.literal("claimTutorial"), tutorial: z.enum(TUTORIAL_IDS) }),
   /** Recherche militaire : prendre le niveau suivant d'un pouvoir. */
   z.strictObject({ type: z.literal("drill"), power: z.enum(DRILL_IDS) }),
   /** Lancer la sortie des eaux : la course à l'APEX. */

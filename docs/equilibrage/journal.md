@@ -1054,3 +1054,39 @@ en mémoire ; une configuration `vitest` qui n'inclut que ce fichier ; commande
 `pnpm exec vitest run --config <dossier>/mesure.config.mjs --dir <dossier>` depuis la racine
 (environ 11 secondes par saison). Le modèle de combat est un script `node` qui lit les relevés.
 Les deux sont à reprendre en vrais tests des robots dans RJ-04.
+
+## 2026-12-07 — La récompense des tutos (TU-07, ADR 0070)
+
+**Intention :** « de faibles récompenses d'avoir effectué les tutos » (le propriétaire). Un
+merci, pas une source de revenus : rien qui fasse sauter une étape au début, rien qui compte
+face aux quêtes du jour ensuite.
+
+**Changement :**
+
+- `TUTORIAL_REWARD` (`packages/data/src/tutorials.ts`) : la moitié d'un coffre de quête
+  normal, sans son énergie, calculée depuis `BALANCE.chests.normal` (80, 40, 6), soit 40 ATP,
+  20 lipides et 3 protéines. Aucun chiffre ajouté à `BALANCE` ;
+- entière à partir du chapitre des quêtes du jour (palier 4, lu dans la table de déblocage) ;
+  divisée par deux (`TUTORIAL_REWARD_STEP`, dans `packages/data/src/tutorials.ts`) pour
+  chaque chapitre avant, arrondie vers le bas ;
+- une ressource n'est donnée qu'à partir du chapitre où son compteur s'ouvre.
+
+**Mesure avant :** aucune récompense.
+
+**Mesure après** (calculée par `tutorialLoot` sur les 37 tutos) :
+
+| Chapitre (palier) | Par tuto (ATP / lipides / protéines) | Ce que le joueur a sous la main                 |
+| ----------------- | ------------------------------------ | ----------------------------------------------- |
+| I (0)             | 2 / 0 / 0                            | 1 ATP pour 10 touchers ; Mitochondrie à 1 ATP   |
+| II (1)            | 5 / 0 / 0                            | Vacuole à 60 ATP                                |
+| III (2)           | 10 / 5 / 0                           | améliorations à 20 ou 30 lipides                |
+| IV (3)            | 20 / 10 / 0                          |                                                 |
+| V à XIII (4 à 12) | 40 / 20 / 3                          | trois coffres de quête par jour, de 80 / 40 / 6 |
+
+Sur toute la saison, si le joueur finit tous les tutos : 1 297 ATP, 645 lipides et
+93 protéines. C'est autant qu'environ seize coffres de quête normaux, soit un peu plus de cinq
+jours de quêtes, étalé sur 37 gestes uniques.
+
+**Ce qui n'est pas mesuré :** les robots joueurs ne font pas de tutos, leurs temps ne changent
+pas. Le nombre de récompenses reçues se lira dans le geste `tutoReward`, à côté des tutos finis
+(TU-05).

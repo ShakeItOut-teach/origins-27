@@ -3,7 +3,10 @@ import { fillText } from "../game/researchTree";
 import { tutorialText } from "../game/tutorial";
 import { ARROW, RING_PAD, arrowOf, bandMarks, chapterNumeral } from "../game/tutorialRun";
 import type { Band, Ring } from "../game/tutorialRun";
+import { rewardGains } from "../game/tutorialReward";
+import type { TutorialReward } from "../game/tutorialReward";
 import type { TutorialView } from "../game/useTutorial";
+import { ResourceIcon } from "./icons";
 import "./TutorialLayer.css";
 
 type Translate = (key: TextKey) => string;
@@ -35,6 +38,21 @@ function TutorialBand({ t, band, onSkip }: { t: Translate; band: Band; onSkip: (
         {t("tuto.skip")}
       </button>
     </section>
+  );
+}
+
+/** La récompense d'un tuto fini pour la première fois (ADR 0070), sous « À savoir ». */
+function TutorialGains({ t, reward }: { t: Translate; reward: TutorialReward }) {
+  return (
+    <p className="tuto-reward" data-testid="tuto-reward">
+      <span className="tuto-reward-label">{t("tuto.reward")}</span>
+      {rewardGains(reward).map(({ resource, amount }) => (
+        <span key={resource} className="tuto-gain">
+          <ResourceIcon id={resource} />
+          {fillText(t("tuto.gain"), { n: amount, name: t(`resource.${resource}`) })}
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -105,6 +123,7 @@ export function TutorialLayer({ t, view }: { t: Translate; view: TutorialView })
           >
             {t("tuto.gotIt")}
           </button>
+          {view.reward !== null && <TutorialGains t={t} reward={view.reward} />}
         </aside>
       )}
     </>

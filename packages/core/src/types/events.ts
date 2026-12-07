@@ -15,6 +15,7 @@ import type {
   ResourceId,
   RewardChestKind,
   TroopId,
+  TutorialId,
 } from "@o27/data";
 import type { Battle } from "./combat";
 
@@ -250,6 +251,13 @@ export type GameEvent =
       readonly at: number;
       readonly power: DrillId;
       readonly level: number;
+    }
+  /** Un tuto fini pour la première fois : sa petite récompense, en unités entières. */
+  | {
+      readonly type: "tutorialRewarded";
+      readonly at: number;
+      readonly tutorial: TutorialId;
+      readonly loot: Readonly<Record<ResourceId, number>>;
     }
   | { readonly type: "chestEarned"; readonly at: number; readonly kind: RewardChestKind }
   /** Un concours de la semaine s'achève : le rang du joueur et sa progression. */

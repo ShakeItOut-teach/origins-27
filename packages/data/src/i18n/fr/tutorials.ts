@@ -28,6 +28,9 @@ export const frTutorials = {
   "gesture.knowQuick": "« À savoir » lu moins de 3 s",
   "gesture.knowCalm": "« À savoir » lu 3 à 10 s",
   "gesture.knowLong": "« À savoir » lu plus de 10 s",
+  "gesture.tutoReward": "Récompense de tuto reçue",
+  "tuto.reward": "Récompense",
+  "tuto.gain": "+{n} {name}",
 
   "chapter.0.name": "Naître",
   "chapter.1.name": "Construire",

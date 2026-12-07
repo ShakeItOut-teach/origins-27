@@ -22,13 +22,17 @@ import {
   tapped,
 } from "./tutorialRun";
 import { noteGesture } from "./gestures";
+import { claimReward, rewardDue, shownReward } from "./tutorialReward";
+import type { TutorialReward } from "./tutorialReward";
 import type { Band, Move, Ring, Scene, TutorialSession } from "./tutorialRun";
 import type { Place, TabsContext } from "./tabs";
-import type { TutorialId, TutorialMark } from "@o27/data";
+import type { OrderResult, PlayerState } from "@o27/core";
+import type { Order, TutorialId, TutorialMark } from "@o27/data";
 
 export interface TutorialInput {
-  readonly tier: number;
-  readonly now: number;
+  readonly state: PlayerState;
+  /** Envoie un ordre : la récompense d'un tuto fini (ADR 0070). */
+  readonly send: (order: Order) => OrderResult;
   readonly here: Place;
   readonly tabs: TabsContext;
   /** Rien d'autre ne demande l'attention (page de titre, résumé du retour, page ouverte). */
@@ -47,6 +51,8 @@ export interface TutorialView {
   readonly start: (id: TutorialId) => void;
   /** Le « ? » s'ouvre : compté. */
   readonly helpOpened: () => void;
+  /** La récompense du tuto que raconte « À savoir », s'il en a reçu une. */
+  readonly reward: TutorialReward | null;
 }
 
 /** Le premier élément visible qui répond au sélecteur. */
@@ -63,8 +69,8 @@ const veilOpen = (): boolean => document.querySelector(".veil") !== null;
 
 function sceneOf(input: TutorialInput): Scene {
   return {
-    tier: input.tier,
-    now: input.now,
+    tier: input.state.tier,
+    now: input.state.now,
     isAt: (place) => isAtPlace(input.here, place),
     free: screenFree({ free: input.free, choosing: input.choosing, veilOpen: veilOpen() }),
     canStart: (tutorial) =>
@@ -92,19 +98,24 @@ function ringOf(session: TutorialSession, input: TutorialInput): Ring | null {
 
 export function useTutorial(input: TutorialInput): TutorialView {
   const [session, setSession] = useState(() =>
-    openSession(readTutorialMemory(window.localStorage, input.tier), input.now),
+    openSession(readTutorialMemory(window.localStorage, input.state.tier), input.state.now),
   );
   const [ring, setRing] = useState<Ring | null>(null);
+  const [reward, setReward] = useState<TutorialReward | null>(null);
   const current = useRef(session);
   const latest = useRef(input);
   latest.current = input;
 
   const apply = useCallback((move: Move) => {
     if (move.session === current.current) return;
+    const due = rewardDue(current.current, move.session);
     current.current = move.session;
     setSession(move.session);
     for (const gesture of move.gestures) noteGesture(gesture);
     if (move.save) saveTutorialMemory(window.localStorage, move.session.memory);
+    const got = due === null ? null : claimReward(due, latest.current.send);
+    if (got !== null) noteGesture("tutoReward");
+    if (due !== null) setReward(got);
   }, []);
 
   // À chaque rendu : un tuto commence, ou celui en cours se termine.
@@ -116,7 +127,7 @@ export function useTutorial(input: TutorialInput): TutorialView {
   const { tab, rubric } = input.here;
   useEffect(() => {
     apply({
-      session: placeChanged(current.current, latest.current.now),
+      session: placeChanged(current.current, latest.current.state.now),
       gestures: [],
       save: false,
     });
@@ -162,13 +173,14 @@ export function useTutorial(input: TutorialInput): TutorialView {
       apply(skip(current.current, sceneOf(latest.current)));
     },
     gotIt: () => {
-      apply(closeKnow(current.current, latest.current.now));
+      apply(closeKnow(current.current, latest.current.state.now));
     },
     start: (id) => {
-      apply(startFromHelp(current.current, id, latest.current.now));
+      apply(startFromHelp(current.current, id, latest.current.state.now));
     },
     helpOpened: () => {
       for (const gesture of helpGestures(current.current)) noteGesture(gesture);
     },
+    reward: shownReward(reward, session),
   };
 }

@@ -281,6 +281,7 @@ export const ORDER_TYPES = [
   "voteLeader",
   "declareWar",
   "makePeace",
+  "claimTutorial",
 ] as const;
 export type OrderType = (typeof ORDER_TYPES)[number];
 

@@ -1,3 +1,4 @@
+import { createPlayer } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -22,8 +23,8 @@ function shelf(saved: string | null): Pick<Storage, "getItem" | "setItem"> {
 }
 
 const input: TutorialInput = {
-  tier: 0,
-  now: 1000,
+  state: createPlayer(7, 0, 1000),
+  send: () => ({ ok: false, error: "locked" }),
   here: { tab: "cell", rubric: null },
   tabs: { tier: 0, inAlliance: false },
   free: true,
@@ -72,6 +73,7 @@ describe("la couche des tutos", () => {
     gotIt: () => undefined,
     start: () => undefined,
     helpOpened: () => undefined,
+    reward: null,
     ...over,
   });
 
@@ -111,5 +113,24 @@ describe("la couche des tutos", () => {
     expect(html).toContain('data-testid="tuto-arrow"');
     expect(html).toContain('data-testid="tuto-know"');
     expect(html).toContain(t("tuto.gotIt"));
+    expect(html).not.toContain('data-testid="tuto-reward"');
+  });
+
+  it("la récompense sous « À savoir » : seulement les ressources reçues", () => {
+    const html = renderToStaticMarkup(
+      createElement(TutorialLayer, {
+        t,
+        view: view({
+          session: { ...idle, know: { id: "Build", shownAt: 0 } },
+          reward: { id: "Build", loot: { sugar: 40, bricks: 0, proteins: 0 } },
+        }),
+      }),
+    );
+    expect(html).toContain('data-testid="tuto-reward"');
+    expect(html).toContain(t("tuto.reward"));
+    expect(html).toContain(
+      t("tuto.gain").replace("{n}", "40").replace("{name}", t("resource.sugar")),
+    );
+    expect(html).not.toContain(t("resource.bricks"));
   });
 });

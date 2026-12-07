@@ -716,6 +716,7 @@ function execute(state: PlayerState, order: CellOrder, context?: VersusContext):
     case "setAutoHarvest":
       return { state: { ...state, autoHarvest: order.on }, events: [] };
     case "openReward":
+    case "claimTutorial":
       return rewardOrder(state, order);
     case "joinAlliance":
     case "donate":

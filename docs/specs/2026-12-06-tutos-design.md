@@ -37,7 +37,9 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
   clignote ni ne grossit (charte, § 8).
 - **La carte « À savoir ».** En bas de l'écran, au-dessus de la barre des onglets, une ou deux
   phrases, légendées « ✓ Fait · À savoir », et un bouton discret « Compris ». Elle s'efface sur
-  « Compris » ou au premier toucher ailleurs. Elle ne bloque rien.
+  « Compris » ou au premier toucher ailleurs. Elle ne bloque rien. Un tuto fini pour la première
+  fois y ajoute une ligne « Récompense » : l'icône et le nombre de chaque ressource reçue
+  (ADR 0070).
 - **Le « ? ».** La page « Aide » remplace « Le guide ». En haut, les questions fréquentes : une
   ligne par question, la réponse s'ouvre dessous. Plus bas, les tutos chapitre par chapitre,
   dans l'ordre :
@@ -112,6 +114,13 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
 
 7. **Aucune règle de jeu dans l'interface** (F-01) : le tuto ne décide de rien, il montre. Un
    ordre passe par le magasin comme d'habitude.
+8. **La récompense** (ADR 0070). Un tuto fini pour la première fois envoie l'ordre
+   `claimTutorial`. Le moteur la donne une fois par tuto et par saison, et retient les tutos
+   récompensés dans l'état du joueur. Il ne donne une ressource qu'à partir du chapitre où son
+   compteur s'ouvre. Il la divise par deux (`TUTORIAL_REWARD_STEP`) pour chaque chapitre avant
+   celui des quêtes du jour, où elle vaut un demi-coffre de quête (`TUTORIAL_REWARD`).
+   L'appareil ne la demande pas pour un tuto passé ou rejoué ; le serveur ne sait pas si le
+   tuto a été fait (risque accepté et borné, ADR 0070).
 
 ## 4. Le catalogue
 
@@ -215,6 +224,7 @@ fois les tutos à l'écran (TU-03).
 | `tutoFirstFast`, `tutoFirstSoon`, `tutoFirstSlow`, `tutoFirstLate`    | du début du tuto au premier geste fait : moins de 5 s, 5 à 15 s, 15 à 60 s, plus |
 | `knowQuick`, `knowCalm`, `knowLong`                                   | le temps passé sur « À savoir » : moins de 3 s, 3 à 10 s, plus de 10 s           |
 | `tutoReplay`                                                          | un tuto rejoué depuis le « ? »                                                   |
+| `tutoReward`                                                          | une récompense de tuto reçue (ADR 0070)                                          |
 | `helpOpen`, `helpInTuto`                                              | le « ? » ouvert ; ouvert pendant un tuto                                         |
 | `faq<Id>`                                                             | une question fréquente ouverte                                                   |
 
@@ -248,5 +258,10 @@ Ceux de `data` et de la logique existent depuis TU-02, ceux de l'écran depuis T
   les tranches de temps.
 - `client/src/game/tutorialMarks.ts` : chaque repère vise une marque de test qui existe dans
   l'interface ; chaque endroit est un onglet et une rubrique qui existent.
+- La récompense (ADR 0070) : `core/src/tutorials.test.ts` (une fois par tuto, refusée avant son
+  chapitre, rien d'une ressource cachée, elle grandit avec le chapitre, la sauvegarde se relit
+  à l'identique), `server/src/service.test.ts` (l'ordre passe par le serveur),
+  `client/src/game/tutorialReward.test.ts` (demandée à la première fin seulement, montrée sous
+  « À savoir » du même tuto).
 - Le parcours de la première session : il est rejoué au navigateur sans fenêtre, avant / après,
   pour compter fenêtres et mots.

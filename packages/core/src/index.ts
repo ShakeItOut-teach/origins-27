@@ -68,6 +68,7 @@ export {
 } from "./hunt";
 export type { Party } from "./hunt";
 export { drawQuests, questIsAmount, questsRenewAt } from "./quests";
+export { tutorialLoot } from "./tutorials";
 export {
   attackWarning,
   defensePower,

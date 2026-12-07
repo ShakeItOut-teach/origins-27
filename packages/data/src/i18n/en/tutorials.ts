@@ -25,6 +25,9 @@ export const enTutorials = {
   "gesture.tutoFirstLate": "First gesture after a minute",
   "gesture.knowQuick": "“Good to know” read under 3 s",
   "gesture.knowCalm": "“Good to know” read 3 to 10 s",
+  "gesture.tutoReward": "Tutorial reward received",
+  "tuto.reward": "Reward",
+  "tuto.gain": "+{n} {name}",
   "gesture.knowLong": "“Good to know” read over 10 s",
 
   "chapter.0.name": "Birth",

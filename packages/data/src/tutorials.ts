@@ -7,7 +7,7 @@
 import { z } from "zod";
 import { BALANCE } from "./balance";
 import { SEASON_DAYS, TUTORIAL_IDS, UI_ELEMENT_IDS } from "./ids";
-import type { TutorialId, UiElementId } from "./ids";
+import type { ResourceId, TutorialId, UiElementId } from "./ids";
 import { UNLOCKS } from "./unlocks";
 
 /** Les endroits où une étape demande d'être : un onglet et sa rubrique. */
@@ -238,7 +238,7 @@ export const TUTORIAL_GESTURES = TUTORIAL_IDS.flatMap(
 /**
  * Les gestes qui disent comment un tuto s'est passé : l'étape où l'on a passé ; le temps du
  * début du tuto au premier geste (5 s, 15 s, 60 s, plus) ; le temps passé sur « À savoir »
- * (moins de 3 s, 3 à 10 s, plus).
+ * (moins de 3 s, 3 à 10 s, plus) ; une récompense reçue (ADR 0070).
  */
 export const TUTORIAL_TIMING_GESTURES = [
   "tutoNoStepOne",
@@ -252,4 +252,36 @@ export const TUTORIAL_TIMING_GESTURES = [
   "knowQuick",
   "knowCalm",
   "knowLong",
+  "tutoReward",
 ] as const;
+
+/**
+ * Le compteur de chaque ressource : la récompense d'un tuto ne donne une ressource qu'à partir
+ * du chapitre où son compteur s'ouvre (règle F-03, ADR 0070).
+ */
+export const TUTORIAL_REWARD_COUNTERS: Readonly<Record<ResourceId, UiElementId>> = {
+  sugar: "sugarCounter",
+  bricks: "bricksCounter",
+  proteins: "hunt",
+};
+
+/**
+ * La récompense entière d'un tuto (ADR 0070) : la moitié d'un coffre de quête normal, sans son
+ * énergie. Elle suit les coffres quand on les règle.
+ */
+export const TUTORIAL_REWARD: Readonly<Record<ResourceId, number>> = {
+  sugar: Math.floor(BALANCE.chests.normal.sugar / 2),
+  bricks: Math.floor(BALANCE.chests.normal.bricks / 2),
+  proteins: Math.floor(BALANCE.chests.normal.proteins / 2),
+};
+
+/**
+ * La récompense d'un tuto est entière à partir du chapitre où s'ouvrent les quêtes du jour (un
+ * `TUTORIAL_REWARD`) ; avant, elle est divisée par `TUTORIAL_REWARD_STEP` pour chaque chapitre
+ * qui manque. Le premier tuto rapporte ainsi quelques ATP, pas de quoi sauter une étape
+ * (ADR 0070).
+ */
+export const TUTORIAL_REWARD_FULL_AT: UiElementId = "dailyQuests";
+
+/** Ce qui divise la récompense d'un tuto pour chaque chapitre avant `TUTORIAL_REWARD_FULL_AT`. */
+export const TUTORIAL_REWARD_STEP = 2;

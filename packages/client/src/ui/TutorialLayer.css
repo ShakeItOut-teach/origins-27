@@ -125,3 +125,28 @@
   font-size: var(--font-size-3);
   color: var(--ink);
 }
+
+/* La récompense d'un tuto (ADR 0070) : sous le texte, discrète, les gains à la suite. */
+.tuto-reward {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  margin: 0;
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+  color: var(--ink);
+}
+
+.tuto-reward-label {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.tuto-gain {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+}

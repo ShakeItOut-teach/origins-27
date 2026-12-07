@@ -13,6 +13,7 @@ import type {
   ResourceId,
   RewardChestKind,
   TroopId,
+  TutorialId,
 } from "@o27/data";
 import type { Duels, Escort, HumanIntel, Hunt, Raid, Report } from "./combat";
 import type { Crowd } from "./crowd";
@@ -152,7 +153,7 @@ export interface CellMove {
 }
 
 export interface PlayerState {
-  readonly version: 13;
+  readonly version: 14;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -184,6 +185,8 @@ export interface PlayerState {
   readonly contest: { readonly week: number; readonly base: number } | null;
   /** Les coffres de récompense à ouvrir, du plus ancien au plus récent. */
   readonly chests: readonly RewardChest[];
+  /** Les tutos dont la récompense a été reçue cette saison, dans l’ordre (ADR 0070). */
+  readonly tutorialRewards: readonly TutorialId[];
   /** Graine du joueur : fixe son apparence et tous ses tirages. */
   readonly seed: number;
   readonly rngState: number;

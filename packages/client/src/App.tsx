@@ -414,8 +414,8 @@ export function App({
     enlisted !== null ||
     evolved !== null;
   const tutorial = useTutorial({
-    tier: state.tier,
-    now: state.now,
+    state,
+    send: store.send,
     here,
     tabs: tabsContext,
     free: absence === null && !titlePage && !sheetOpen,

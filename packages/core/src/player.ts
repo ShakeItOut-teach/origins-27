@@ -59,7 +59,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 13,
+    version: 14,
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
     boosts: 0,
@@ -68,7 +68,7 @@ export function createPlayer(
     buildQueue: [],
     apex: null,
     reports: [],
-    // Aucun coffre : ce que relit une sauvegarde qui n'en a pas.
+    // Aucun coffre, aucun tuto récompensé : ce que relit une sauvegarde qui n'en a pas.
     ...readRewards({}),
     contest: null,
     companion: null,
@@ -892,7 +892,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
   if (
     !isRecord(raw) ||
     typeof version !== "number" ||
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].includes(version)
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].includes(version)
   ) {
     throw new TypeError("sauvegarde invalide : version");
   }
@@ -916,7 +916,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     throw new TypeError("sauvegarde invalide : carte");
   }
   return {
-    version: 13,
+    version: 14,
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance),
     daily: version < 11 ? { day: 0, wins: 0, losses: 0 } : readDaily(raw.daily),

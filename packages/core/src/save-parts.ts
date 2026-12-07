@@ -1,9 +1,11 @@
 /**
  * Des morceaux de la sauvegarde, écrits et relus à part de `player.ts` : la case propre et le
- * déplacement en cours (R-141, version 12 de l'état), les coffres, le bouclier de nuit.
+ * déplacement en cours (R-141, version 12 de l'état), les coffres et les tutos récompensés, le
+ * bouclier de nuit.
  * Comme pour tout le reste, une forme inattendue est refusée (règle B-20).
  */
-import { REWARD_CHEST_KINDS } from "@o27/data";
+import { REWARD_CHEST_KINDS, TUTORIAL_IDS } from "@o27/data";
+import type { TutorialId } from "@o27/data";
 import type { CellMove, OceanCell, PlayerState, RewardChest } from "./types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -54,15 +56,38 @@ function readChests(value: unknown): RewardChest[] {
   });
 }
 
-type Rewards = Pick<PlayerState, "chests">;
+type Rewards = Pick<PlayerState, "chests" | "tutorialRewards">;
 
-export function writeRewards(state: PlayerState): Rewards {
-  return { chests: writeChests(state.chests) };
+/**
+ * La liste des tutos récompensés n'est écrite que si elle n'est pas vide : une partie qui n'en a
+ * reçu aucun s'écrit comme avant (les sauvegardes figées se relisent à l'identique).
+ */
+export function writeRewards(state: PlayerState): Partial<Rewards> {
+  const chests = writeChests(state.chests);
+  const tutorials = state.tutorialRewards;
+  return tutorials.length === 0 ? { chests } : { chests, tutorialRewards: [...tutorials] };
 }
 
-/** Une sauvegarde d'avant les coffres n'en a simplement aucun. */
+function readTutorials(value: unknown): TutorialId[] {
+  if (!Array.isArray(value)) throw new TypeError("sauvegarde invalide : tutos");
+  return value.map((entry: unknown) => {
+    const id = TUTORIAL_IDS.find((known) => known === entry);
+    if (id === undefined) throw new TypeError("sauvegarde invalide : tuto");
+    return id;
+  });
+}
+
+/**
+ * Une sauvegarde d'avant les coffres ou les récompenses de tutos n'en a simplement aucun : la
+ * liste des tutos n'existe qu'à partir de la version 14 de l'état (ADR 0070).
+ */
 export function readRewards(raw: Readonly<Record<string, unknown>>): Rewards {
-  return { chests: raw.chests === undefined ? [] : readChests(raw.chests) };
+  const tutorials = typeof raw.version === "number" && raw.version >= 14;
+  return {
+    chests: raw.chests === undefined ? [] : readChests(raw.chests),
+    tutorialRewards:
+      tutorials && raw.tutorialRewards !== undefined ? readTutorials(raw.tutorialRewards) : [],
+  };
 }
 
 type Night = Pick<PlayerState, "nightStart" | "nightOffUntil" | "nightReadyAt">;
