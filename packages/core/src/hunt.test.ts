@@ -16,12 +16,12 @@ import {
   partySize,
   preyOffer,
   serializeState,
-  strikeChance,
+  huntForce,
+  huntWins,
   canTrain,
   trainMs,
   troopsOwned,
   upkeepRate,
-  unattendedChance,
   visiblePrey,
   winChance,
   partyOf,
@@ -106,26 +106,29 @@ describe("les proies de la goutte", () => {
   });
 });
 
-describe("force, chances et pertes", () => {
+describe("force, issue et pertes", () => {
   it("la cellule du bon type compte double", () => {
     expect(partyPower(party({ hunter: 3 }), "soft")).toBe(6);
     expect(partyPower(party({ hunter: 3 }), "fleeing")).toBe(3);
     expect(partyPower(party(partyOf({ hunter: 1, armored: 1, swift: 1 })), "aggressive")).toBe(4);
   });
 
-  it("à force égale, une chance sur deux ; jamais 0 ni 100", () => {
+  it("à force égale, le groupe pèse la moitié du combat ; jamais 0 ni 100", () => {
     expect(winChance(party({ swift: 6 }), "soft", 6)).toBe(50);
     expect(winChance(party({ hunter: 3 }), "soft", 6)).toBe(50);
     expect(winChance(party({ hunter: 500 }), "soft", 1)).toBe(99);
     expect(winChance(party({ swift: 1 }), "soft", 500)).toBe(1);
   });
 
-  it("toucher : victoire certaine à partir d'une chance sur quatre, chances doublées en dessous", () => {
-    const limit = BALANCE.hunt.certainFromPercent;
-    expect(strikeChance(limit)).toBe(100);
-    expect(strikeChance(80)).toBe(100);
-    expect(strikeChance(limit - 1)).toBe(2 * (limit - 1));
-    expect(strikeChance(10)).toBe(20);
+  it("toucher la proie ajoute de la force ; la plus forte l'emporte, à égalité la proie s'échappe", () => {
+    const group = party({ hunter: 3 });
+    expect(huntForce(group, "soft", false)).toBe(6);
+    expect(huntForce(group, "soft", true)).toBe(
+      Math.floor((6 * (100 + BALANCE.hunt.strikeAttackPercent)) / 100),
+    );
+    expect(huntWins(7, 6)).toBe(true);
+    expect(huntWins(6, 6)).toBe(false);
+    expect(huntWins(5, 6)).toBe(false);
   });
 
   it("on perd moins en gagnant qu'en perdant, et jamais tout le groupe", () => {
@@ -372,9 +375,7 @@ describe("la chasse", () => {
     for (let seed = 1; seed <= 40; seed++) {
       const group = party({ [strong]: 3 });
       const sent = ok(atTier4({ [strong]: 3 }, seed), hunt(target, group), T0);
-      expect(winChance(group, target.kind, offer.power)).toBeGreaterThanOrEqual(
-        BALANCE.hunt.certainFromPercent,
-      );
+      expect(huntWins(huntForce(group, target.kind, true), offer.power)).toBe(true);
       const struck = ok(sent, { type: "strikeHunt" }, T0 + half + 1000);
       expect(struck.hunt?.outcome).toMatchObject({ won: true, struck: true });
     }
@@ -385,30 +386,35 @@ describe("la chasse", () => {
     expect(refusal(sent, { type: "strikeHunt" }, T0 + half - 1)).toBe("notFighting");
     const struck = ok(sent, { type: "strikeHunt" }, T0 + half);
     expect(refusal(struck, { type: "strikeHunt" }, T0 + half + 1)).toBe("tooLate");
-    // Fenêtre passée : le sort a déjà décidé.
+    // Fenêtre passée : le combat est déjà joué.
     expect(refusal(sent, { type: "strikeHunt" }, T0 + half + WINDOW)).toBe("tooLate");
     expect(refusal(atTier4(), { type: "strikeHunt" }, T0)).toBe("noHunt");
   });
 
-  it("ne pas toucher coûte quelques points de chance, jamais en dessous de 1", () => {
-    expect(unattendedChance(50)).toBe(50 - BALANCE.hunt.unattendedPenaltyPercent);
-    expect(unattendedChance(3)).toBe(1);
-  });
-
-  it("sans toucher, le sort décide à la fin de la fenêtre, selon les chances annoncées", () => {
+  it("sans toucher, la force seule décide à la fin de la fenêtre : même chasse, toute graine, même issue", () => {
     const group = party({ [strong]: 3 });
-    const chance = unattendedChance(winChance(group, target.kind, offer.power));
-    let wins = 0;
-    const games = 400;
-    for (let seed = 1; seed <= games; seed++) {
+    const expected = huntWins(huntForce(group, target.kind, false), offer.power);
+    for (let seed = 1; seed <= 40; seed++) {
       const sent = ok(atTier4({ [strong]: 3 }, seed), hunt(target, group), T0);
       expect(advance(sent, T0 + half + WINDOW - 1).state.hunt?.outcome).toBeNull();
       const resolved = advance(sent, T0 + half + WINDOW).state;
-      expect(resolved.hunt?.outcome?.struck).toBe(false);
-      if (resolved.hunt?.outcome?.won === true) wins += 1;
+      expect(resolved.hunt?.outcome).toMatchObject({ struck: false, won: expected });
     }
-    expect((100 * wins) / games).toBeGreaterThan(chance - 10);
-    expect((100 * wins) / games).toBeLessThan(chance + 10);
+  });
+
+  it("un groupe un peu trop faible perd s'il n'est pas là, et gagne s'il touche la proie", () => {
+    const count = Array.from({ length: 60 }, (_, index) => index + 1).find((n) => {
+      const group = party({ [strong]: n });
+      return (
+        !huntWins(huntForce(group, target.kind, false), offer.power) &&
+        huntWins(huntForce(group, target.kind, true), offer.power)
+      );
+    });
+    if (count === undefined) throw new Error("un groupe entre les deux est attendu");
+    const group = party({ [strong]: count });
+    const sent = ok(atTier4({ [strong]: count }), hunt(target, group), T0);
+    expect(advance(sent, T0 + half + WINDOW).state.hunt?.outcome?.won).toBe(false);
+    expect(ok(sent, { type: "strikeHunt" }, T0 + half).hunt?.outcome?.won).toBe(true);
   });
 
   it("victoire : les survivantes rentrent avec les protéines, la proie se repose", () => {

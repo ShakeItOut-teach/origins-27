@@ -48,7 +48,6 @@ import {
   techLevel,
   totalPower,
   troopUnlocked,
-  unattendedChance,
   upkeepRate,
   cellDistance,
   visiblePlaces,
@@ -358,7 +357,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
         .slice(0, 8);
       for (const predator of predators) {
         const power = foePower(state, predatorOffer(state, predator, now).power);
-        if (unattendedChance(winChance(party, predator.kind, power)) < 60) continue;
+        if (winChance(party, predator.kind, power) <= 50) continue;
         const tame = state.tier >= BALANCE.companion.tier && state.companion === null;
         const order: Order = tame
           ? { type: "tamePredator", predator: predator.id, party }
@@ -370,7 +369,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       for (const prey of visiblePrey(state.worldSeed, state.slot)) {
         if ((state.placeReadyAt[prey.id] ?? 0) > now) continue;
         const power = foePower(state, preyOffer(prey).power);
-        if (unattendedChance(winChance(party, prey.kind, power)) < 60) continue;
+        if (winChance(party, prey.kind, power) <= 50) continue;
         if (send({ type: "sendHunt", prey: prey.id, party }, now)) return;
       }
     }

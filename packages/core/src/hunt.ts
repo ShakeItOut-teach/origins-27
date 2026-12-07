@@ -1,10 +1,10 @@
 /**
- * La chasse : force d'un groupe, chances de victoire, pertes, issue du combat.
- * Entiers uniquement. Le seul hasard vient de la graine du joueur.
+ * La chasse : force d'un groupe, pertes, issue du combat.
+ * Entiers uniquement. Aucun hasard (ADR 0018, règle B-25) : la plus forte des deux forces
+ * l'emporte, comme dans un pillage.
  */
 import { BALANCE, ORGANELLE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { PreyKind, TroopId } from "@o27/data";
-import { createRng } from "./rng";
 import { modifierPercent } from "./stats";
 import { MICRO } from "./types";
 import type { GameEvent, Hunt, PlayerState, Step } from "./types";
@@ -53,7 +53,10 @@ export function partyPower(party: Party, kind: PreyKind): number {
   );
 }
 
-/** Chances de victoire, de 1 à 99 %. À force égale : une chance sur deux. */
+/**
+ * La part du combat que pèse le groupe, de 1 à 99 %. À force égale : la moitié. Elle ne décide
+ * pas de l'issue : elle dit combien de cellules on y laisse, et aide les robots à choisir.
+ */
 export function winChance(party: Party, kind: PreyKind, preyPower: number): number {
   const power = partyPower(party, kind);
   if (power <= 0) return 1;
@@ -61,14 +64,18 @@ export function winChance(party: Party, kind: PreyKind, preyPower: number): numb
   return Math.max(1, Math.min(99, percent));
 }
 
-/** Chances quand le joueur n'est pas là pour toucher : un peu moins bonnes. */
-export function unattendedChance(chance: number): number {
-  return Math.max(1, chance - BALANCE.hunt.unattendedPenaltyPercent);
+/**
+ * La force d'une chasse : celle du groupe face à la proie, et bien davantage si le joueur touche
+ * la proie pendant le combat.
+ */
+export function huntForce(party: Party, kind: PreyKind, struck: boolean): number {
+  const power = partyPower(party, kind);
+  return struck ? Math.floor((power * (100 + BALANCE.hunt.strikeAttackPercent)) / 100) : power;
 }
 
-/** Ce que vaut un toucher du joueur : victoire certaine, ou chances doublées. */
-export function strikeChance(chance: number): number {
-  return chance >= BALANCE.hunt.certainFromPercent ? 100 : Math.min(99, chance * 2);
+/** La chasse est-elle gagnée ? Il faut être plus fort que la proie ; à égalité, elle s'échappe. */
+export function huntWins(force: number, prey: number): boolean {
+  return force > prey;
 }
 
 /**
@@ -261,15 +268,12 @@ export function spared(
 }
 
 /**
- * Le combat a lieu : soit le joueur vient de toucher la proie, soit la fenêtre est passée et
- * le sort décide. Le tirage consomme la graine du joueur, donc le serveur et l'appareil
- * trouvent le même résultat.
+ * Le combat a lieu : soit le joueur vient de toucher la proie, soit la fenêtre est passée sans
+ * toucher. Rien n'est tiré : la force du groupe contre celle de la proie décide.
  */
 export function resolveHunt(state: PlayerState, hunt: Hunt, at: number, struck: boolean): Step {
   const base = winChance(hunt.party, hunt.kind, hunt.power);
-  const chance = struck ? strikeChance(base) : unattendedChance(base);
-  const rng = createRng(state.rngState);
-  const won = rng.int(100) < chance;
+  const won = huntWins(huntForce(hunt.party, hunt.kind, struck), hunt.power);
   const full = lossesFor(hunt.party, base, won);
   // Les proies se chassent pour leurs protéines : on y perd dix fois moins de cellules qu'à la
   // guerre. Les prédateurs (identifiants « p: ») gardent leurs pertes entières.
@@ -278,7 +282,7 @@ export function resolveHunt(state: PlayerState, hunt: Hunt, at: number, struck: 
   const losses = spared(state, scaled);
   const event: GameEvent = { type: "huntResolved", at, won, struck, losses };
   return {
-    state: { ...state, rngState: rng.state, hunt: { ...hunt, outcome: { won, struck, losses } } },
+    state: { ...state, hunt: { ...hunt, outcome: { won, struck, losses } } },
     events: [event],
   };
 }

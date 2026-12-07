@@ -292,12 +292,10 @@ export const BalanceSchema = z.strictObject({
     strongMultiplier: positiveInt,
     /** Durée pendant laquelle le joueur peut toucher la proie, à l'arrivée du groupe. */
     strikeWindowSeconds: positiveInt,
-    /** À partir de ces chances, toucher rend la victoire certaine ; en dessous, il les double. */
-    certainFromPercent: z.number().int().min(1).max(100),
-    /** Points de chance en moins quand le joueur laisse le sort décider sans toucher la proie. */
+    /** Force en plus, en pourcentage, quand le joueur touche la proie pendant le combat. */
+    strikeAttackPercent: z.number().int().min(0).max(400),
     /** Part des pertes ordinaires subie à la chasse aux proies (les prédateurs gardent les leurs). */
     preyLossPercent: z.number().int().min(0).max(100),
-    unattendedPenaltyPercent: z.number().int().min(0).max(50),
     /** Du plus proche au plus loin. */
     bands: z
       .array(

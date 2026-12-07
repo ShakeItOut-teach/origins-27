@@ -490,8 +490,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   hunt: {
     strongMultiplier: 2,
     strikeWindowSeconds: 8,
-    certainFromPercent: 25,
-    unattendedPenaltyPercent: 10,
+    strikeAttackPercent: 100,
     preyLossPercent: 10,
     bands: [
       { energy: 1, seconds: 60, power: 6, proteins: 5, restSeconds: 180 },

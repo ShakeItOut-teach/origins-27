@@ -57,13 +57,13 @@ export {
   takeLosses,
   partyPower,
   partySize,
-  strikeChance,
+  huntForce,
+  huntWins,
   canTrain,
   partyOf,
   trainMs,
   troopsOwned,
   upkeepRate,
-  unattendedChance,
   winChance,
 } from "./hunt";
 export type { Party } from "./hunt";

@@ -1127,12 +1127,6 @@ p {
   font-size: 20px;
 }
 
-.chance .chance-word {
-  color: var(--algae);
-  font-family: var(--font-text);
-  font-size: 17px;
-}
-
 .chance-sure {
   color: var(--ink-soft);
   font-size: 14px;

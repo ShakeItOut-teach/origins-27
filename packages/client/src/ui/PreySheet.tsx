@@ -1,4 +1,4 @@
-import { foePower, partyOf, partySize, strikeChance, unattendedChance, winChance } from "@o27/core";
+import { foePower, huntForce, huntWins, partyOf, partySize } from "@o27/core";
 import type { PlayerState, PreyOffer } from "@o27/core";
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, PreyKind, TextKey, TroopId } from "@o27/data";
@@ -35,6 +35,22 @@ interface Props {
 /** Le temps pendant lequel le joueur peut toucher la proie, à l'arrivée du groupe. */
 const WINDOW_MS = BALANCE.hunt.strikeWindowSeconds * 1000;
 
+/**
+ * L'issue annoncée avant l'envoi. Aucun hasard : la plus forte des deux forces gagne, et le
+ * joueur le sait avant de partir.
+ */
+function huntVerdict(
+  t: (key: TextKey) => string,
+  party: Record<TroopId, number>,
+  kind: PreyKind,
+  prey: number,
+  struck: boolean,
+): string {
+  const force = huntForce(party, kind, struck);
+  const forces = t("label.forces").replace("{a}", String(force)).replace("{b}", String(prey));
+  return `${t(huntWins(force, prey) ? "label.raidWins" : "label.raidLoses")} (${forces})`;
+}
+
 /** Fiche d'une chasse : le point faible, le groupe à envoyer, les chances, un bouton. */
 export function PreySheet(props: Props) {
   const { state, lang, target, offer, onClose, onOrder } = props;
@@ -47,8 +63,8 @@ export function PreySheet(props: Props) {
   const party = partyOf();
   for (const id of TROOP_IDS) party[id] = Math.max(0, state.troops[id] - kept[id]);
   // Les bonus d'attaque du joueur affaiblissent ce qu'il affronte.
-  const chance = winChance(party, target.kind, foePower(state, offer.power));
-  const sure = partySize(party) > 0 && strikeChance(chance) === 100;
+  const verdict = (struck: boolean): string =>
+    huntVerdict(t, party, target.kind, foePower(state, offer.power), struck);
 
   const blocked = preyBlocked(state, props, lang);
 
@@ -148,13 +164,10 @@ export function PreySheet(props: Props) {
               </div>
               <div className="chance" data-testid="prey-chance">
                 <p>
-                  {t("label.chance")} : <strong>{unattendedChance(chance)} %</strong>
+                  {t("label.chance")} : <strong>{verdict(false)}</strong>
                 </p>
                 <p data-testid="prey-chance-there">
-                  {t("label.chanceThere")} :{" "}
-                  <strong className={sure ? "chance-word" : undefined}>
-                    {sure ? t("label.sureIfStruck") : `${String(strikeChance(chance))} %`}
-                  </strong>
+                  {t("label.chanceThere")} : <strong>{verdict(true)}</strong>
                 </p>
                 <small className="chance-sure">
                   {t("label.chanceWhen")

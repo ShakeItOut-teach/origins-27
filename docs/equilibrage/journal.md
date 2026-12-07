@@ -1090,3 +1090,26 @@ jours de quêtes, étalé sur 37 gestes uniques.
 **Ce qui n'est pas mesuré :** les robots joueurs ne font pas de tutos, leurs temps ne changent
 pas. Le nombre de récompenses reçues se lira dans le geste `tutoReward`, à côté des tutos finis
 (TU-05).
+
+## 2026-12-07 — Les chasses sans tirage (R-27)
+
+**Intention :** plus aucun hasard dans l'issue d'une chasse (ADR 0018, règle B-25). Le
+propriétaire, le 07/12/2026, après l'audit des 200 saisons : « Enlevons ce hasard. »
+
+**Changement :** le groupe gagne s'il est plus fort que la proie ; à égalité, la proie
+s'échappe. Toucher la proie pendant le combat double la force du groupe
+(`BALANCE.hunt.strikeAttackPercent` : 100). `certainFromPercent` et `unattendedPenaltyPercent`
+disparaissent. Les robots ne partent plus qu'avec un groupe qui gagne même sans toucher.
+
+**Mesure** (`simulate`, 20 graines par robot, 6 heures de jeu, but : 30 chasses gagnées) :
+
+| Robot    | Première chasse gagnée (médiane) | Gagnées   | Perdues | Deuxième mutation (médiane) |
+| -------- | -------------------------------- | --------- | ------- | --------------------------- |
+| appliqué | 12 min → 12 min                  | 416 → 416 | 0 → 0   | 20 min → 20 min             |
+| débutant | 16 min → 14 min                  | 325 → 384 | 86 → 24 | 52 min → 52 min             |
+| absent   | aucune en 6 h → aucune           | 0 → 0     | 0 → 0   | —                           |
+
+**Lecture :** l'appliqué touche toujours la proie : rien ne change pour lui. Le débutant, qui
+ne touche pas, ne perd plus que les chasses où son groupe était trop faible, et il le sait
+avant de partir : la fiche annonce « victoire » ou « défaite » avec les deux forces. Aucune
+défaite ne ramène un robot à zéro cellule (au moins 4 restent).

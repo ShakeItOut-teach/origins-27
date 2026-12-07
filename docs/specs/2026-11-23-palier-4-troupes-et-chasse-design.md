@@ -2,10 +2,10 @@
 
 Date : 2026-11-23 · État : **validé par le propriétaire**
 
-> **Mise à jour du 29/11/2026 (ADR 0018).** La décision 3 ci-dessous est remplacée : une chasse
-> ne se décide plus par un tirage, mais par la force et les choix du joueur, comme un combat.
-> Ce document décrit encore l'ancienne règle ; il sera réécrit avec la tâche R-27 du plan de
-> mise aux règles.
+> **Mise à jour du 29/11/2026 (ADR 0018), appliquée le 07/12/2026 (tâche R-27).** La décision 3
+> ci-dessous est remplacée : une chasse ne se décide plus par un tirage, mais par la force et les
+> choix du joueur, comme un combat. Les parties « Ce que le joueur vit » et « L'issue » décrivent
+> la règle d'aujourd'hui ; « Trois points discutés » garde l'histoire de l'ancienne.
 
 Au palier 3, le joueur choisit où envoyer un filament. Au palier 4, il prend son premier
 **risque** : lever des cellules filles et les envoyer chasser. C'est aussi le premier pas vers
@@ -26,10 +26,13 @@ les combats entre joueurs du palier 5.
    Un nouvel emplacement apparaît sur la cellule : la **Pouponnière**.
 2. Dans la Pouponnière, il fait naître des **cellules filles**, de trois sortes.
 3. Sur la goutte, des **proies** sont apparues parmi les lieux. Il en touche une : la fiche
-   montre la proie, son point faible, et ses chances de victoire avec les cellules choisies.
+   montre la proie, son point faible, et l'issue du combat avec les cellules choisies : victoire
+   ou défaite, s'il est là et s'il n'est pas là, avec les deux forces.
 4. Il envoie. Le groupe part comme un filament. Quand il atteint la proie, deux possibilités :
-   - le joueur est là : la proie se débat quelques secondes, **il la touche, la chasse est gagnée** ;
-   - il n'est pas là (ou ne touche pas) : le sort décide, selon les chances annoncées.
+   - le joueur est là : la proie se débat quelques secondes, **il la touche, et la force de son
+     groupe double** ;
+   - il n'est pas là (ou ne touche pas) : son groupe se bat avec sa force seule.
+     Dans les deux cas, la plus forte des deux forces l'emporte : rien n'est tiré au sort.
 5. Le groupe revient avec des **protéines**, moins les cellules perdues.
 6. Les protéines servent à provoquer une **nouvelle mutation** : la chasse est le chemin de
    l'évolution de la créature.
@@ -61,11 +64,14 @@ les combats entre joueurs du palier 5.
 ### L'issue
 
 - La **force** du groupe = somme des cellules, celles du bon type comptant double.
-- Les **chances** = force du groupe comparée à celle de la proie. À force égale : une chance
-  sur deux. La fiche affiche le pourcentage avant l'envoi.
+- **Qui gagne** : le groupe, s'il est plus fort que la proie ; à égalité, la proie s'échappe.
+  Aucun tirage (ADR 0018, règle B-25) : la même chasse finit toujours de la même façon. La fiche
+  annonce l'issue avant l'envoi, avec les deux forces.
 - **Le petit combat.** Quand le groupe arrive sur la proie, une fenêtre de quelques secondes
-  s'ouvre. Si le joueur touche la proie pendant cette fenêtre, la victoire est certaine.
-  Sinon, le serveur tire au sort selon les chances.
+  s'ouvre. Si le joueur touche la proie pendant cette fenêtre, la force de son groupe double
+  (`BALANCE.hunt.strikeAttackPercent`, 100 %). Sinon, le groupe se bat avec sa force seule.
+- La **part du combat** que pèse le groupe (sa force sur la somme des deux) ne décide pas de
+  l'issue : elle règle seulement les pertes.
 - **Victoire** : protéines selon la taille de la proie, et quelques cellules perdues (d'autant
   moins que le groupe était fort).
 - **Défaite** : pas de protéines, et davantage de cellules perdues. Jamais toutes : les
@@ -81,8 +87,9 @@ les combats entre joueurs du palier 5.
 
 ## Trois points discutés
 
-Point 1 tranché par le propriétaire : **le toucher garantit la victoire à partir d'une chance
-sur quatre** ; en dessous, il double les chances.
+Point 1 tranché par le propriétaire le 23/11 : **le toucher garantit la victoire à partir d'une
+chance sur quatre** ; en dessous, il double les chances. Remplacé le 29/11 par l'ADR 0018 : le
+toucher double la force du groupe, et la plus forte l'emporte.
 
 1. **« Si on touche, on est certain » — sans condition ?** Tel quel, une seule cellule fille
    envoyée contre la plus grosse proie gagne à coup sûr, pourvu qu'on soit là pour toucher. Je
@@ -115,8 +122,8 @@ sur quatre** ; en dessous, il double les chances.
 - Première chasse envoyée **moins de 5 minutes** après l'ouverture du palier 4.
 - Première chasse gagnée dans la **première session** pour un joueur appliqué.
 - Deuxième mutation atteignable **le premier jour** pour un joueur qui revient deux ou trois fois.
-- Un joueur qui ne touche jamais (il laisse le sort décider) progresse quand même, environ
-  deux fois moins vite.
+- Un joueur qui ne touche jamais progresse quand même, environ deux fois moins vite : il doit
+  envoyer un groupe deux fois plus fort pour gagner la même chasse.
 - Aucune défaite ne ramène un joueur à zéro cellule fille.
 
 ## Hors de ce palier

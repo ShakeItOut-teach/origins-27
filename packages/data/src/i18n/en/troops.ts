@@ -19,7 +19,6 @@ export const enTroops = {
   "label.chanceWhen":
     "The fight starts when your group arrives, in {t}. You will then have {s} seconds to tap the prey.",
   "label.party": "Your group",
-  "label.sureIfStruck": "certain win",
   "missing.title": "Missing:",
   "missing.wait": "ready in {t}",
   "missing.hunt": "earned by hunting or raiding",

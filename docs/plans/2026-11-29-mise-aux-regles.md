@@ -832,6 +832,11 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   après.
 - **Attend :** R-26 (D1 : pas de tirage)
 - **Écarts couverts :** moteur n° 3, 15
+- **Fait :** livré le 07/12/2026, à la demande du propriétaire (« Enlevons ce hasard »), sans
+  attendre R-26. Plus aucun tirage dans l'issue d'une chasse : le groupe gagne s'il est plus fort
+  que la proie, et toucher double sa force (`BALANCE.hunt.strikeAttackPercent`). Le test
+  « même chasse, toute graine, même issue » est dans `core/hunt.test.ts` ; R-26 le reprendra
+  dans le contrôle B-25 commun. Spécification du palier 4 réécrite, mesure au journal.
 
 ### R-28 — La mémoire des anneaux de l'océan est bornée
 

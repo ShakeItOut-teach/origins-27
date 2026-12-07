@@ -53,7 +53,8 @@ describe("l'échelle des forces, depuis que les armées n'ont plus de plafond", 
     // Rival moyen de la zone éclairée au dernier jour : difficile, mais jamais sans espoir.
     const top = BALANCE.ocean.zones.length - 1;
     const hardest = winChance(mixed, "soft", rivalStats(average(top), 27).guard);
-    expect(hardest).toBeGreaterThanOrEqual(BALANCE.hunt.certainFromPercent);
+    // Jamais sans espoir : l'armée pèse au moins le quart du combat.
+    expect(hardest).toBeGreaterThanOrEqual(25);
     expect(hardest).toBeLessThan(50);
   });
 
