@@ -1341,3 +1341,69 @@ lire le contre. À refaire avec RJ-09, sur plus de graines, quand les pillages p
 chaque branche, et à quel jour) ; chaque duel entre humains garde les branches des deux camps
 dans `attaques.resultat` (`paths`), pour la matrice des victoires. La requête qui les lit
 reste à écrire avec RJ-09.
+
+## 2026-12-07 — Les 27 chemins : la fourche de la perception, construite mais fermée (RJ-07)
+
+**Intention :** construire la deuxième fourche (Magnétosomes, Ocelle, Pseudopodes ; à l'écran
+Boussole, Œil, Englobeuse) dans les données, le moteur, le serveur et les robots, sans rien
+ouvrir en ligne (ADR 0077). Les chiffres sont ceux de la spécification
+(`docs/specs/2026-12-06-les-27-chemins-design.md`, parties 4 à 6) ; aucun chiffre existant ne
+change. Rien n'est réglé ici : c'est RJ-09.
+
+**Changement :** chiffres nouveaux seulement, dans `packages/data/src/paths.ts` et `troops.ts` :
+
+- la fourche au palier 9 (jour 9), après celle du souffle ; le cercle Ocelle → Magnétosomes →
+  Pseudopodes → Ocelle, avec le même ×2 et ×½ que le souffle ;
+- les effets : Magnétosomes, trajets −20 % ; Ocelle, deux niveaux d'espion de plus (pour
+  espionner et pour déjouer), préavis d'attaque de 30 minutes au lieu de 10, défense +15 % ;
+  Pseudopodes, butin porté +25 % et protéines de chasse +15 % ;
+- les troupes (rang 3, entretien 3) : Nauplius 8/2/5, 200/90/12, 110 s ; Érythropsidinium
+  4/11/3, 160/160/12, 150 s ; Foraminifère 6/4/9, 190/120/10, 150 s.
+
+**Mesure avant (le jeu en ligne) :** rien ne change pour un joueur : la fourche est refusée à
+tous, aucune troupe de la perception ne naît ni ne s'affiche. Les robots sans aperçu jouent la
+même saison qu'avant (tests des robots inchangés). Les sauvegardes passent en version 17 ; une
+partie qui n'a pris aucune branche se réécrit à l'identique, au numéro près.
+
+**Mesure après (robots avec l'aperçu, profil « dix », monde 27, graines 30 à 38, 27 jours) :**
+chaque graine joue la même saison deux fois, avec le souffle seul (`paths: ["breath"]`) puis
+avec le souffle et la perception (`paths: true`). Les graines 30 à 38 font les neuf paires
+souffle × perception, trois par branche de la perception. Écart de puissance dû à la
+perception, médiane de trois graines :
+
+| Perception   | Jour du choix | Jour 9  | Jour 10 | Jour 12 | Jour 13 | Jour 17 | Jour 21 | Jour 27 |
+| ------------ | ------------- | ------- | ------- | ------- | ------- | ------- | ------- | ------- |
+| Ocelle       | 9 (3 sur 3)   | +14,7 % | +20,8 % | +23,8 % | +18,5 % | +9,5 %  | +1,0 %  | +0,2 %  |
+| Magnétosomes | 9 (3 sur 3)   | +3,4 %  | +4,8 %  | +5,7 %  | +3,8 %  | +0,4 %  | 0,0 %   | −1,7 %  |
+| Pseudopodes  | 9 (3 sur 3)   | +3,4 %  | +5,4 %  | +5,7 %  | +4,3 %  | +1,5 %  | −1,0 %  | −1,7 %  |
+
+**L'écart entre les branches de la perception** est de 11 à 18 points du jour 9 au jour 13
+(Ocelle devant), de 8 à 9 points au jour 17, puis de 1 à 2 points du jour 21 à la fin. Il vient
+surtout de la puissance elle-même : une cellule fille y compte pour son attaque plus sa défense
+(`troopPower`, `packages/core/src/power.ts`). L'Érythropsidinium vaut 4 + 11 = 15, le Nauplius
+et le Foraminifère 8 + 2 et 6 + 4 = 10 ; les robots en font naître autant (206 à 226 par
+saison). Le +15 % de défense de l'Ocelle ne compte pas dans la puissance. Les troupes de rang 3
+à gènes ont le même écart (Tardigrade 16, Rotifère 11, Copépode 9). C'est au-dessus de la cible
+de 6 points de RJ-09 au milieu de la saison, en dessous en fin de saison : à régler par RJ-09
+(chiffres des troupes ou poids de la défense dans la puissance), pas ici.
+
+Le souffle ne change rien à l'ordre : à perception égale, les trois souffles gagnent à peu près
+autant (Ocelle : +23,8 %, +22,4 % et +26,9 % au jour 12).
+
+**Combats :** les robots ne perdent toujours aucun pillage (52 sur 52 par saison, avec ou sans
+perception) ; les attaques subies varient d'au plus 5 sur une saison entre les deux variantes.
+Le contre de la perception n'est donc pas lisible dans ces saisons, comme celui du souffle
+(entrée RJ-04).
+
+**Espionnage :** les robots n'espionnent jamais (aucun ordre `spyRival` dans
+`packages/bots/src/human.ts`). Ni les deux niveaux de l'Œil ni la part des attaques précédées
+d'un espionnage ne se mesurent donc par les robots ; les tests du moteur les vérifient
+(`packages/core/src/paths-sense.test.ts`). Apprendre aux robots à espionner change le jeu des
+robots en ligne : à décider avec RJ-09.
+
+**Mesures en ligne prévues (C-17), sans table nouvelle :** le choix est noté dans
+`usage_ordres` sous `choosePath:<branche>` (comme le souffle) ; une attaque d'un joueur qui a
+pris sa perception est notée `sendRaid:<branche>:spied` si un rapport d'espionnage de la même
+cible était encore valable, `sendRaid:<branche>:blind` sinon ; sans perception, `sendRaid` comme
+avant. Les duels gardent les branches des deux camps, perception comprise, dans
+`attaques.resultat`. La requête qui les lit reste à écrire avec RJ-09.

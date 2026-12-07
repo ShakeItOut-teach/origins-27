@@ -156,6 +156,16 @@ prêt pour la saison de janvier vient après.
   serveur, écran.
 - **Mesure :** les espionnages faits avant une attaque, selon la branche.
 - **Attend :** RJ-05
+- **Partie moteur construite le 2026-12-07** (branche `rj-07-fourche-perception`), fermée en
+  ligne comme la fourche du souffle (`choosePath` reste dans `UNOPENED_ORDERS`, ADR 0077) :
+  données et textes de la Boussole, de l'Œil et de l'Englobeuse (Magnétosomes, Ocelle,
+  Pseudopodes) et de leurs troupes ; le choix au palier 9, après celui du souffle, sans retour ;
+  les effets (trajets, espionnage et préavis de l'Œil, défense, butin, protéines de chasse) ; le
+  contre ×2 / ×½ de la perception ; les branches des organismes ; la sauvegarde en version 17 ;
+  les robots avec l'aperçu ; la mesure en ligne prévue (`sendRaid:<branche>:spied` ou
+  `:blind`) ; la mesure des robots dans le journal d'équilibrage. **Restent :** les maquettes,
+  les gravures des trois troupes et l'écran, qui attendent RJ-02 et RJ-05 ; la vitrine `paths`
+  des humains, comme pour le souffle.
 
 ### RJ-08 — La fourche du jour 17 (le corps)
 
@@ -177,11 +187,13 @@ prêt pour la saison de janvier vient après.
   - un joueur déjà au-delà du jour 4 quand la mise en ligne arrive passe ses fourches à son
     rythme (spécification, parties 8 et 14 ; `C-16`, `B-20`).
 - **Retour au serveur d'avant :** depuis RJ-04, l'appareil écrit les troupes de branche (à 0)
-  dans les groupes qu'il envoie (`sendHunt`, `sendRaid`…). Le serveur de RJ-04 les accepte
-  (`.default(0)`), mais un serveur d'avant RJ-04, au schéma strict, refuserait ces ordres
-  (« invalid »). Revenir au serveur d'avant demande donc de revenir aussi au site d'avant, ou
+  dans les groupes qu'il envoie (`sendHunt`, `sendRaid`…), et depuis RJ-07 celles de la
+  perception aussi. Le serveur de chaque version les accepte (`.default(0)`), mais un serveur
+  plus ancien que le site, au schéma strict, refuserait ces ordres (« invalid »). Revenir au serveur d'avant demande donc de revenir aussi au site d'avant, ou
   d'envoyer des groupes sans les clés à 0.
-- **Mesure :** celles de RJ-04, RJ-07 et RJ-08, en ligne.
+- **Mesure :** celles de RJ-04, RJ-07 et RJ-08, en ligne. La requête qui les lit compte les
+  attaques sous `sendRaid` et `sendRaid:%` : depuis RJ-07, une attaque d'un joueur qui a pris sa
+  perception est notée avec sa branche et « espionnée » ou « à l'aveugle ».
 - **Attend :** RJ-03, RJ-05, RJ-06, RJ-08
 
 ## Lot 3 — Un océan neuf à chaque saison
@@ -306,24 +318,24 @@ prêt pour la saison de janvier vient après.
 
 ## Traçabilité
 
-| Tâche | Concept    | Ce qui se voit | État                                 |
-| ----- | ---------- | -------------- | ------------------------------------ |
-| RJ-01 | 27 chemins | non            | fait                                 |
-| RJ-02 | 27 chemins | maquettes      | à faire                              |
-| RJ-03 | 27 chemins | oui            | à faire                              |
-| RJ-04 | 27 chemins | non            | construit, fermé en ligne (ADR 0077) |
-| RJ-05 | 27 chemins | oui            | à faire                              |
-| RJ-06 | 27 chemins | oui            | à faire                              |
-| RJ-07 | 27 chemins | oui            | à faire                              |
-| RJ-08 | 27 chemins | oui            | à faire                              |
-| RJ-09 | 27 chemins | oui            | à faire                              |
-| RJ-10 | océan neuf | non            | à faire                              |
-| RJ-11 | océan neuf | maquettes      | à faire                              |
-| RJ-12 | océan neuf | non            | à faire                              |
-| RJ-13 | océan neuf | non            | à faire                              |
-| RJ-14 | océan neuf | oui            | à faire                              |
-| RJ-15 | émergences | non            | à faire                              |
-| RJ-16 | émergences | maquettes      | à faire                              |
-| RJ-17 | émergences | non            | à faire                              |
-| RJ-18 | émergences | oui            | à faire                              |
-| RJ-20 | ancien jeu | non            | à faire                              |
+| Tâche | Concept    | Ce qui se voit | État                                    |
+| ----- | ---------- | -------------- | --------------------------------------- |
+| RJ-01 | 27 chemins | non            | fait                                    |
+| RJ-02 | 27 chemins | maquettes      | à faire                                 |
+| RJ-03 | 27 chemins | oui            | à faire                                 |
+| RJ-04 | 27 chemins | non            | construit, fermé en ligne (ADR 0077)    |
+| RJ-05 | 27 chemins | oui            | à faire                                 |
+| RJ-06 | 27 chemins | oui            | à faire                                 |
+| RJ-07 | 27 chemins | oui            | moteur construit, fermé ; écran à faire |
+| RJ-08 | 27 chemins | oui            | à faire                                 |
+| RJ-09 | 27 chemins | oui            | à faire                                 |
+| RJ-10 | océan neuf | non            | à faire                                 |
+| RJ-11 | océan neuf | maquettes      | à faire                                 |
+| RJ-12 | océan neuf | non            | à faire                                 |
+| RJ-13 | océan neuf | non            | à faire                                 |
+| RJ-14 | océan neuf | oui            | à faire                                 |
+| RJ-15 | émergences | non            | à faire                                 |
+| RJ-16 | émergences | maquettes      | à faire                                 |
+| RJ-17 | émergences | non            | à faire                                 |
+| RJ-18 | émergences | oui            | à faire                                 |
+| RJ-20 | ancien jeu | non            | à faire                                 |

@@ -18,8 +18,11 @@ Comment la lire :
   est notre proposition : les noms, les chiffres, le calendrier, le contre, et les phrases
   d'écran proposées entre guillemets.
 - Chaque chiffre repris du dépôt cite son fichier et sa ligne (relevés au commit `172e6ce`).
-- Rien de ce qui est décrit ici n'est codé. Les chiffres « mesurés » sont des **estimations**
-  faites avec les robots joueurs et un modèle de combat hors du dépôt (partie 15). Ce qui
+- Quand elle a été écrite, rien de ce qui est décrit ici n'était codé. Depuis, la fourche du
+  souffle (RJ-04) et celle de la perception (RJ-07) sont construites dans le moteur, fermées en
+  ligne (ADR 0077) ; la troisième ne l'est pas encore. Les chiffres « mesurés » de la partie 15
+  sont des **estimations** faites avec les robots joueurs et un modèle de combat hors du dépôt ;
+  les mesures dans le vrai moteur sont dans le journal d'équilibrage. Ce qui
   annonce un test ou un contrôle dit qu'il est **à construire** (RJ-04, RJ-07, RJ-08).
 
 ## 0. En bref
@@ -149,11 +152,11 @@ régulière et tient quand l'air manque. Une formule à deux nombres par branche
 
 ### Fourche 2 — Percevoir (jour 9, palier 9)
 
-| Branche (mot simple)     | Effet                                                                                                                                                                                                                                                                       | Caractère                           | Troupe           |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------- |
-| Magnétosomes (Boussole)  | trajets **−20 %** (`travelTime`) : attaques, chasses, renforts et récoltes lointaines                                                                                                                                                                                       | chaîne de perles noires (magnétite) | Nauplius         |
-| Ocelle (Œil)             | espionne **avec deux niveaux de plus** et déjoue de même les espions (règle nouvelle, sur `spiedLevel`, `versus.ts`) ; **voit venir les attaques** 30 minutes avant au lieu de 10 (règle nouvelle, sur `warningMinutes`, `packages/data/src/rivals.ts`) ; défense **+15 %** | tache oculaire rouge                | Érythropsidinium |
-| Pseudopodes (Englobeuse) | butin porté **+25 %** (`carry`) ; protéines de chasse **+15 %** (`huntProteins`)                                                                                                                                                                                            | lobes mouvants                      | Foraminifère     |
+| Branche (mot simple)     | Effet                                                                                                                                                                                                                                                                             | Caractère                           | Troupe           |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------- |
+| Magnétosomes (Boussole)  | trajets **−20 %** (`travelTime`) : attaques, chasses, renforts et récoltes lointaines                                                                                                                                                                                             | chaîne de perles noires (magnétite) | Nauplius         |
+| Ocelle (Œil)             | espionne **avec deux niveaux de plus** et déjoue de même les espions (règle nouvelle : `spyPower`, `packages/core/src/spy.ts`) ; **voit venir les attaques** 30 minutes avant au lieu de 10 (règle nouvelle : `warningMinutes`, `packages/core/src/paths.ts`) ; défense **+15 %** | tache oculaire rouge                | Érythropsidinium |
+| Pseudopodes (Englobeuse) | butin porté **+25 %** (`carry`) ; protéines de chasse **+15 %** (`huntProteins`)                                                                                                                                                                                                  | lobes mouvants                      | Foraminifère     |
 
 ### Fourche 3 — Le corps (jour 17, palier 11)
 
@@ -382,7 +385,9 @@ Les combos sont à vérifier sur les 27 espèces par la mesure de RJ-04 (partie 
 - **Ils font naître leur troupe de branche** pour la moitié de leurs naissances au rang de la
   fourche (aujourd'hui ils prennent la troupe à gènes du plus haut rang,
   `train`, `packages/bots/src/human.ts`). C'est cette moitié que le modèle de la partie 15
-  suppose.
+  suppose. À la perception, la troupe de branche (rang 3) remplace aussi une naissance de rang 2
+  sur deux : du jour 9 au jour 13, elle est la seule troupe de rang 3 (`withPathTroop`,
+  `packages/bots/src/paths.ts`).
 - Avec la fin du tirage (RJ-03), ils n'expriment plus « la favorisée d'abord »
   (`human.ts`) mais la moins avancée.
 
@@ -478,7 +483,10 @@ d'identifiant de joueur dans le relevé) :
   fourche : combats, victoires de l'attaque, rapport moyen des forces, pertes moyennes. C'est
   la matrice des victoires (RJ-04, RJ-08).
 - **Lecture avant l'attaque :** part des attaques précédées d'un espionnage de la même cible,
-  selon la branche de perception (RJ-07).
+  selon la branche de perception (RJ-07). Notée par le serveur sans table nouvelle : une attaque
+  d'un joueur qui a pris sa perception compte sous `sendRaid:<branche>:spied` (un rapport
+  d'espionnage de la cible encore valable) ou `sendRaid:<branche>:blind` ; sans perception, sous
+  `sendRaid`, comme avant.
 - **Troupes :** naissances de chaque troupe de branche, et sa part dans l'armée, par jour.
 - **Puissance :** puissance médiane par branche et par jour (l'écart entre branches).
 - **Espèces :** les 27 espèces menées au bout ; d'une saison à l'autre, le nombre d'espèces
@@ -490,10 +498,12 @@ d'identifiant de joueur dans le relevé) :
 - **Sauvegardes.** L'état gagne `paths` (une branche par fourche, `null` tant que non choisie)
   et une troupe par branche dans `troops` : la version de sauvegarde monte d'un cran à chaque
   lot. RJ-04 l'a montée à 16 pour la fourche du souffle (la 15 est celle de la teinte choisie, ADR 0075) (`SAVE_VERSION`,
-  `packages/core/src/save-version.ts` ; `save-paths.ts`). Une sauvegarde d'avant se relit avec
-  `null` et zéro troupe de branche ; l'exemple figé `SAVE_V16` est dans les tests (B-20). Pour
-  qu'une partie sans branche se réécrive à l'identique, `paths` n'est écrit qu'une fois une
-  branche prise, et une troupe de branche à zéro n'est pas écrite.
+  `packages/core/src/save-version.ts` ; `save-paths.ts`), RJ-07 à 17 pour la perception. Une
+  sauvegarde d'avant se relit avec `null` et zéro troupe de branche ; les exemples figés
+  `SAVE_V16` et `SAVE_V17` sont dans les tests (B-20). Pour qu'une partie sans branche se
+  réécrive à l'identique, `paths` n'est écrit qu'une fois une branche prise, une fourche n'y est
+  écrite qu'une fois tranchée, et une troupe de branche à zéro n'est pas écrite. Une sauvegarde
+  de la version 16 qui porterait la perception, ou une perception sans souffle, est refusée.
 - **Mondes déjà ouverts.** Mis en ligne en pleine saison, rien n'est retiré : chaque joueur voit
   s'ouvrir, une à une, les fourches des paliers qu'il a déjà atteints, et choisit à son rythme.
   Les branches des organismes viennent d'une suite tirée à part : aucun nom, aucune sorte, aucun
@@ -502,7 +512,7 @@ d'identifiant de joueur dans le relevé) :
   recharger, sans boucler (règle C-16, mécanisme existant de `isNewerSave`,
   `save-version.ts:12-16`). Elle n'envoie jamais `choosePath`.
 - **Nouveau site, ancien serveur.** Le site ne montre la fourche que si la partie reçue est de
-  la version 16 ou plus (`paths` n'y est écrit qu'après un choix : sa présence ne suffit pas) ;
+  la version 16 ou plus (17 ou plus pour la perception) (`paths` n'y est écrit qu'après un choix : sa présence ne suffit pas) ;
   un refus de `choosePath` par un serveur qui ne le connaît pas propose de recharger
   plus tard, sans réessayer en boucle.
 - **La foule.** La vitrine d'un humain (`HumanCard`, `packages/core/src/types/crowd.ts:8-37`)
@@ -569,6 +579,10 @@ Ce que les données ne savent pas dire aujourd'hui, et que le moteur devra appre
 7. les branches des organismes simulés (suite tirée à part) et leur adaptation par époque ;
 8. le chemin dans la vitrine, la planche et le compte des espèces du Muséum.
 
+Où on en est (RJ-04, RJ-07) : les points 1 à 6 sont construits pour le souffle et la perception,
+fermés en ligne ; le point 7, pour les branches des organismes à ces deux fourches (leur
+adaptation au corps reste à faire, RJ-08) ; le point 8 reste à faire.
+
 ## 17. Ce qui reste à trancher par le propriétaire
 
 > **Tranché le 2026-12-06 (ADR 0069)** : 1, ni A ni B, tout est fait sans date ; 2, le contre
@@ -591,7 +605,8 @@ Ce que les données ne savent pas dire aujourd'hui, et que le moteur devra appre
 - Entre robots, l'attaque gagne presque toujours (rapport des forces de 1 à 4 à armées égales,
   partie 15) : c'est le jeu d'aujourd'hui, pas un effet des branches. Le contre change les
   marges et les pertes plus souvent que l'issue.
-- Les troupes de rang 3 au jour 9 avancent un peu la montée en puissance de tous, organismes
-  simulés compris : à mesurer dans RJ-07.
+- Les troupes de rang 3 au jour 9 avancent un peu la montée en puissance de tous. Les organismes
+  simulés n'en ont pas : leur force suit une courbe (B-26), que la perception ne change pas. Ce
+  que les robots y gagnent est mesuré dans le journal d'équilibrage (RJ-07).
 - L'adaptation des rivaux demande que le serveur enregistre, à chaque époque, le corps le plus
   choisi par les humains du monde : rien de tel n'existe aujourd'hui (à construire dans RJ-04).
