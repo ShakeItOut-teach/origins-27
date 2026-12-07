@@ -53,9 +53,12 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
   (règle B-20). Un pigment inconnu est refusé.
 - La teinte tirée de la graine est toujours tirée, même avec un pigment : le nombre de taches
   de la cellule ne change pas.
-- La pastille et le lavis sont les seules couleurs de l'interface calculées hors des jetons de
-  la charte (`swatchColor`, `swatchEdge`, `washColor`) : elles sont la teinte du joueur, comme
-  celle que PixiJS donne déjà à sa cellule.
+- Les couleurs de la pastille, de son bord et du lavis sont des jetons de `tokens.css`
+  (`--pigment-<id>`, `-edge`, `-wash`), cités dans la charte ; un test vérifie que leur teinte
+  est celle de `PIGMENT_HUES`, que `data` valide par un schéma (entiers de 0 à 359, tous
+  différents).
+- Retoucher dans la fiche du Noyau le pigment que la cellule porte déjà n'envoie rien et ne
+  compte rien.
 - Mesures (règle C-17) : `pigKept` (pigment proposé gardé à la naissance), `pigBorn` (un autre
   choisi à la naissance), `pigChanged` (changé après), et un compte par pigment pris.
 - Une pastille fait 44 px, la plus petite zone tactile permise, pour que les six tiennent sur

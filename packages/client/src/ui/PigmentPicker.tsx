@@ -1,5 +1,6 @@
 import { PIGMENT_IDS } from "@o27/data";
 import type { PigmentId, TextKey } from "@o27/data";
+import { useId } from "react";
 import type { CSSProperties } from "react";
 import { swatchColor, swatchEdge } from "../game/pigment";
 import { translate } from "../game/text";
@@ -20,9 +21,10 @@ interface Props {
  */
 export function PigmentPicker({ lang, picked, onPick }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
+  const label = useId();
   return (
-    <div className="pigments" role="group" aria-labelledby="pigments-label">
-      <p className="pigments-label" id="pigments-label">
+    <div className="pigments" role="group" aria-labelledby={label}>
+      <p className="pigments-label" id={label}>
         {t("pigment.label")}
       </p>
       <ul className="pigments-row">

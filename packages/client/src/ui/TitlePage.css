@@ -64,7 +64,7 @@
   opacity: 0.5;
   mix-blend-mode: screen;
   mask: url("/planches/cellule-lavis.svg") center / 100% no-repeat;
-  transition: background-color 0.4s ease-out;
+  transition: background-color var(--dur-appear) ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

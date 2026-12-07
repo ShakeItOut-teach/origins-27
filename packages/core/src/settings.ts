@@ -27,7 +27,12 @@ function chooseNight(state: PlayerState, minute: number): Outcome {
   return { state: setNight(state, minute, state.now), events: [] };
 }
 
-const SETTING_TYPES: readonly string[] = ["goAway", "setNight", "setAutoHarvest", "choosePigment"];
+const SETTING_TYPES: readonly string[] = [
+  "goAway",
+  "setNight",
+  "setAutoHarvest",
+  "choosePigment",
+] satisfies readonly SettingOrder["type"][];
 
 /** Un ordre de réglage : il passe par `settingOrder`. */
 export function isSettingOrder<T extends { readonly type: string }>(

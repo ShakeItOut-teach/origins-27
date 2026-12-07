@@ -7,6 +7,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { PigmentPicker } from "./PigmentPicker";
+import "./NucleusPart.css";
 
 interface Props {
   readonly state: PlayerState;
@@ -49,7 +50,7 @@ export function NucleusPart({ state, lang, canUpgrade, onResearch, onOrder }: Pr
           lang={lang}
           picked={state.pigment}
           onPick={(pigment) => {
-            takePigment(onOrder, pigment, { birth: false });
+            takePigment(onOrder, pigment, { birth: false, current: state.pigment });
           }}
         />
         <p className="sheet-note">{t("pigment.change")}</p>

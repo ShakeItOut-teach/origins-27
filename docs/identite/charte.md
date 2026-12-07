@@ -70,10 +70,11 @@ Règles :
   `--plate-verdigris` `#8DBFAF`, plus `--plate-moss` `#B9C48A` pour le plancton. Elles ne servent
   nulle part ailleurs. PixiJS les lit dans `packages/client/src/cell/plate.ts`.
 - **Le nuancier de la cellule** (ADR 0075) : six pigments d'aquarelle (garance, ocre, vert de
-  vessie, vert-de-gris, cobalt, violet de Mars), la teinte que le joueur donne à sa cellule. Leurs
-  pastilles mates sur le papier et leur lavis sur la planche sont calculés depuis `PIGMENT_HUES`
-  (`packages/client/src/game/pigment.ts`) : la seule couleur hors jetons, parce qu'elle est
-  celle du joueur. La pastille prise porte le double filet.
+  vessie, vert-de-gris, cobalt, violet de Mars), la teinte que le joueur donne à sa cellule. Pour
+  chacun, trois jetons : `--pigment-<id>` (la pastille mate sur le papier), `--pigment-<id>-edge`
+  (son bord, plus foncé) et `--pigment-<id>-wash` (son lavis sur la planche noire), de la teinte
+  de `PIGMENT_HUES` (`packages/data/src/pigments.ts`). Ils ne servent qu'au nuancier et à la
+  page de naissance. La pastille prise porte le double filet.
 - Deux états qu'on doit distinguer diffèrent aussi par la forme ou par un mot, pas seulement
   par la teinte.
 - Les anciens noms (`--eosin`, `--algae`, `--iodine`, `--slide`, `--lens-*`, `--on-dark`,

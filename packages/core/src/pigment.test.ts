@@ -47,12 +47,4 @@ describe("le pigment de la cellule (ADR 0075)", () => {
     expect(back.pigment).toBe("madder");
     expect(back).toEqual(chosen.state);
   });
-
-  it("chaque pigment a sa teinte, de 0 à 359, et deux pigments ne se confondent pas", () => {
-    const hues = PIGMENT_IDS.map((id) => PIGMENT_HUES[id]);
-    for (const hue of hues) {
-      expect(Number.isInteger(hue) && hue >= 0 && hue < 360).toBe(true);
-    }
-    expect(new Set(hues).size).toBe(PIGMENT_IDS.length);
-  });
 });

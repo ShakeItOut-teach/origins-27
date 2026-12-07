@@ -1,0 +1,7 @@
+/* La fiche du Noyau (ADR 0075) : le nuancier, sous un filet pointillé. */
+.nucleus-pigment {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px dotted var(--ink-soft);
+  text-align: center;
+}
