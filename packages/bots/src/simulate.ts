@@ -101,9 +101,13 @@ export interface Report {
   readonly firstRaidSeconds: number | null;
   readonly raidsWon: number;
   readonly raidsLost: number;
+  /** Secondes avant le retour de la première attaque jouée, gagnée ou perdue. */
+  readonly firstRaidResultSeconds: number | null;
   /** Attaques de rivaux repoussées et subies. */
   readonly attacksRepelled: number;
   readonly attacksSuffered: number;
+  /** Secondes avant la première attaque d'un rival, repoussée ou subie. */
+  readonly firstAttackSeconds: number | null;
   /** Coffres de quêtes ouverts, dont ceux des défis. */
   readonly chestsOpened: number;
   readonly challengeChestsOpened: number;

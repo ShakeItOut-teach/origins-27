@@ -246,8 +246,12 @@ describe("cibles du palier 5 (les rivaux)", () => {
   it("le robot qui attaque dès l'ouverture n'est pas attaqué dans les heures qui suivent", () => {
     // Attaquer fait perdre la protection du nouveau joueur, mais les rivaux mettent au moins
     // cinq heures à venir : en quatre heures de rivaux, il ne se passe rien.
-    const report = played(PROFILES.applique, 1, 28 * HOUR, "time");
-    expect(report.raidsWon + report.raidsLost).toBeGreaterThan(0);
-    expect(report.attacksSuffered + report.attacksRepelled).toBe(0);
+    // La partie de trente heures de la graine 1 suffit : la simulation ne dépend pas de sa
+    // durée, ses 28 premières heures sont celles d'une partie de 28 heures, seconde par seconde.
+    // La rejouer à part coûtait plus que la limite de temps quand la machine était chargée.
+    const [report] = games;
+    const window = 28 * HOUR;
+    expect(report?.firstRaidResultSeconds ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(window);
+    expect(report?.firstAttackSeconds ?? Number.POSITIVE_INFINITY).toBeGreaterThan(window);
   });
 });

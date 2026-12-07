@@ -8,8 +8,10 @@ export interface Tally {
   lootLost: number;
   raidsWon: number;
   raidsLost: number;
+  firstRaidResultSeconds: number | null;
   attacksRepelled: number;
   attacksSuffered: number;
+  firstAttackSeconds: number | null;
   firstHuntWonSeconds: number | null;
   huntsLost: number;
   chestsOpened: number;
@@ -24,8 +26,10 @@ export function emptyTally(): Tally {
     lootLost: 0,
     raidsWon: 0,
     raidsLost: 0,
+    firstRaidResultSeconds: null,
     attacksRepelled: 0,
     attacksSuffered: 0,
+    firstAttackSeconds: null,
     firstHuntWonSeconds: null,
     huntsLost: 0,
     chestsOpened: 0,
@@ -40,14 +44,18 @@ function countLoot(tally: Tally, event: Event): void {
   }
 }
 
-function countAttack(tally: Tally, event: Event): void {
+function countAttack(tally: Tally, event: Event, second: number): void {
   if (event.type === "attackRepelled") tally.attacksRepelled += 1;
   if (event.type === "attackSuffered") tally.attacksSuffered += 1;
+  if (event.type === "attackRepelled" || event.type === "attackSuffered") {
+    tally.firstAttackSeconds ??= second;
+  }
 }
 
-function countRaid(tally: Tally, event: Event): void {
+function countRaid(tally: Tally, event: Event, second: number): void {
   if (event.type !== "raidReturned" || !("won" in event) || !("cancelled" in event)) return;
   if (event.cancelled === true) return;
+  tally.firstRaidResultSeconds ??= second;
   if (event.won === true) tally.raidsWon += 1;
   else tally.raidsLost += 1;
 }
@@ -69,8 +77,8 @@ function countHunt(tally: Tally, event: Event, second: number): void {
 export function countEvents(tally: Tally, events: readonly Event[], second: number): void {
   for (const event of events) {
     countLoot(tally, event);
-    countAttack(tally, event);
-    countRaid(tally, event);
+    countAttack(tally, event, second);
+    countRaid(tally, event, second);
     countChest(tally, event);
     countHunt(tally, event, second);
   }
