@@ -61,7 +61,7 @@ import {
   TROOP_IDS,
 } from "@o27/data";
 import type { Order, OrganelleId, TroopId } from "@o27/data";
-import { BUILD_ORDER, affordable, noMilestones } from "./habits";
+import { BUILD_ORDER, affordable, noMilestones, payable } from "./habits";
 import { closingAt, sessionsOn } from "./profiles";
 import { raidTarget, upkeepBudget } from "./raider";
 import type { Closing, HumanProfile } from "./profiles";
@@ -274,12 +274,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     const data = BALANCE.troops[troop];
     const each = data.upkeep * BALANCE.troopUpkeep.milliPerSecond;
     const room = Math.floor((budget - upkeepRate(state)) / each);
-    const byCost = Math.min(
-      data.cost.sugar === 0 ? 99 : Math.floor(state.resources.sugar / (data.cost.sugar * MICRO)),
-      data.cost.bricks === 0 ? 99 : Math.floor(state.resources.bricks / (data.cost.bricks * MICRO)),
-      data.proteins === 0 ? 99 : Math.floor(state.resources.proteins / (data.proteins * MICRO)),
-    );
-    const count = Math.min(room, byCost);
+    const count = Math.min(room, payable(state, troop));
     if (count > 0) send({ type: "trainTroop", troop, count }, now);
     if (rank2.length > 0)
       reach(

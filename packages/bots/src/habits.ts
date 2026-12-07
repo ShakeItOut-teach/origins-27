@@ -1,9 +1,9 @@
 /**
  * Les habitudes du joueur au rythme humain (`human.ts`) : ce qu'il bâtit d'abord, ce qu'il
- * peut payer, et les étapes de la saison dont il note le jour.
+ * peut payer (organites, cellules filles), et les étapes de la saison dont il note le jour.
  */
-import { RESOURCE_IDS } from "@o27/data";
-import type { OrganelleId } from "@o27/data";
+import { BALANCE, RESOURCE_IDS } from "@o27/data";
+import type { OrganelleId, TroopId } from "@o27/data";
 import type { PlayerState } from "@o27/core";
 
 /** Ordre de préférence pour bâtir et améliorer : produire d'abord, puis l'armée, puis le reste. */
@@ -22,6 +22,20 @@ export const BUILD_ORDER: readonly OrganelleId[] = [
 
 export function affordable(state: PlayerState, cost: Readonly<Record<string, number>>): boolean {
   return RESOURCE_IDS.every((id) => state.resources[id] >= (cost[id] ?? 0));
+}
+
+const MICRO = 1_000_000;
+
+/** Combien de cellules filles de cette sorte les réserves paient (99 au plus pour un prix nul). */
+export function payable(state: PlayerState, troop: TroopId): number {
+  const data = BALANCE.troops[troop];
+  const units = (have: number, price: number): number =>
+    price === 0 ? 99 : Math.floor(have / (price * MICRO));
+  return Math.min(
+    units(state.resources.sugar, data.cost.sugar),
+    units(state.resources.bricks, data.cost.bricks),
+    units(state.resources.proteins, data.proteins),
+  );
 }
 
 /** Les étapes de la saison dont le rapport donne le jour, dans l'ordre où elles arrivent. */
