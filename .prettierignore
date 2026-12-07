@@ -7,3 +7,8 @@ supabase/functions/_shared/server.js
 packages/client/public/planches
 packages/client/public/decouvrir
 packages/client/public/discover
+# Copies du jeu construit, faites par Capacitor dans les projets natifs (ADR 0078)
+mobile/android/app/src/main/assets
+mobile/ios/App/App/public
+mobile/ios/App/App/capacitor.config.json
+mobile/ios/App/App/config.xml

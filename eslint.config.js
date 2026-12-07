@@ -77,6 +77,8 @@ export default tseslint.config(
       "*.config.js",
       "*.config.ts",
       "supabase/**",
+      // L'enveloppe des magasins : projets natifs et copies du jeu construit (ADR 0078).
+      "mobile/**",
       // Fichiers servis tels quels (icônes, programme de mise en réserve) : ni TypeScript ni build.
       "packages/client/public/**",
     ],

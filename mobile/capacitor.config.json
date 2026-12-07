@@ -1,0 +1,7 @@
+{
+  "appId": "com.origins27.jeu",
+  "appName": "Origins 27",
+  "webDir": "../packages/client/dist",
+  "android": { "backgroundColor": "#ede6d6" },
+  "ios": { "backgroundColor": "#ede6d6" }
+}
