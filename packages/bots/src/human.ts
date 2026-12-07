@@ -394,6 +394,18 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     }
   };
 
+  /**
+   * Remonte d'une zone si elle est ouverte et payable (vrai alors) ; sinon fait naître des
+   * cellules, sauf s'il économise pour sortir des eaux ou pour cette remontée.
+   */
+  const moveOrTrain = (now: number, ready: boolean): boolean => {
+    // Remonter passe avant tout : on ne déménage pas avec des cellules dehors, donc on les attend.
+    const move = state.tier >= BALANCE.ocean.tier ? migrateOffer(state, now) : null;
+    if (move?.open === true) return affordable(state, move.cost);
+    if (!ready) train(now);
+    return false;
+  };
+
   /** Tout ce que le joueur fait à un instant de sa connexion. */
   const act = (now: number): { build: string; research: string } => {
     if (state.hunt !== null && state.hunt.outcome === null && now >= state.hunt.arrivesAt) {
@@ -445,11 +457,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
         send({ type: "useBoost", target: "construction" }, now);
       }
     }
-    // Remonter passe avant tout : on ne déménage pas avec des cellules dehors, donc on les attend.
-    const move = state.tier >= BALANCE.ocean.tier ? migrateOffer(state, now) : null;
-    const moving = move !== null && move.open && affordable(state, move.cost);
-    // Il économise pour sortir des eaux ou remonter d'une zone plutôt que de faire naître.
-    if (!ready && (move === null || !move.open)) train(now);
+    const moving = moveOrTrain(now, ready);
     if (state.tier >= BALANCE.apex.tier && state.apex === null) send({ type: "leaveWater" }, now);
     if (state.tier >= 4 && !state.autoHarvest) send({ type: "setAutoHarvest", on: true }, now);
     if (moving) send({ type: "migrate" }, now);

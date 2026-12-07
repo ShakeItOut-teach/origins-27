@@ -1,11 +1,11 @@
 {
   "ecarts": {
     "C-03/chemins": {
-      "packages/bots/src/human.ts › act": 45,
+      "packages/bots/src/human.ts › act": 41,
       "packages/bots/src/human.ts › build": 8,
       "packages/bots/src/human.ts › harvest": 3,
       "packages/bots/src/human.ts › simulateHuman": 10,
-      "packages/bots/src/human.ts › sortie": 15,
+      "packages/bots/src/human.ts › sortie": 8,
       "packages/bots/src/simulate.ts › simulate": 91,
       "packages/client/src/App.tsx › (sans nom)": 13,
       "packages/client/src/App.tsx › App": 116,
@@ -39,7 +39,7 @@
       "packages/server/src/war.ts › afterCommit": 3
     },
     "C-03/fichier": {
-      "packages/bots/src/human.ts": 149,
+      "packages/bots/src/human.ts": 144,
       "packages/client/src/App.tsx": 1182,
       "packages/client/src/cell/draw.ts": 237,
       "packages/client/src/cell/oceanLife.ts": 86,
@@ -47,14 +47,13 @@
       "packages/client/src/ui/WorldView.tsx": 338,
       "packages/core/src/apply.ts": 283,
       "packages/core/src/player.ts": 528,
-      "packages/core/src/rivals.ts": 173,
-      "packages/core/src/versus.ts": 70,
-      "packages/data/src/balance.ts": 406,
-      "packages/data/src/schema.ts": 269
+      "packages/core/src/versus.ts": 63,
+      "packages/data/src/balance.ts": 359,
+      "packages/data/src/schema.ts": 205
     },
     "C-03/fonction": {
-      "packages/bots/src/human.ts › act": 15,
-      "packages/bots/src/human.ts › simulateHuman": 346,
+      "packages/bots/src/human.ts › act": 13,
+      "packages/bots/src/human.ts › simulateHuman": 343,
       "packages/bots/src/simulate.ts › simulate": 183,
       "packages/client/src/App.tsx › App": 1050,
       "packages/client/src/App.tsx › OrganelleSheet": 42,
