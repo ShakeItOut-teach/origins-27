@@ -107,6 +107,15 @@ Sur les petits défauts d'affichage de l'audit : « On corrige ».
 - L'apparence du héros et de sa progression (décision 8) : maquettes à venir.
 - Les chiffres : ils sont réglés par les robots, puis montrés au propriétaire dans le journal
   d'équilibrage avant chaque mise en ligne.
+- Deux cibles manquées : aucun pillage n'est perdu, et une grosse armée peut mourir de faim
+  pendant une anoxie. Faut-il que des pillages ratent ? Quelle règle contre la famine ?
+
+## L'accord du propriétaire pour la mise en ligne
+
+Le 07/12/2026, on lui a montré les rangs mesurés, les deux cibles manquées et la baisse de
+l'aide des alliés aux jours 9 et 10. À la question « Shall I put the rebalance online? », il a
+répondu « Yes, put it online ». Les décisions 2 à 6 partent donc en ligne telles quelles ; les
+deux cibles manquées restent à trancher avec lui.
 
 ## Conséquences
 
