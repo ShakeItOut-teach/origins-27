@@ -54,6 +54,7 @@ export const enComfort = {
   "tuto.skipAllHint": "Skip at once the tutorials finished last season. Their rewards are kept.",
   "gesture.mapFilter": "Map layer turned on or off",
   "map.filter": "Layers",
+  "map.filterCount": "Layers · {n}/{m}",
   "map.layer.marches": "My marches",
   "map.layer.allies": "Allies",
   "map.layer.rivals": "Rivals",

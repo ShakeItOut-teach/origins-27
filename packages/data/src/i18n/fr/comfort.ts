@@ -57,6 +57,7 @@ export const frComfort = {
     "Passer d’un coup les tutos finis la saison d’avant. Leurs récompenses sont gardées.",
   "gesture.mapFilter": "Calque de la carte allumé ou éteint",
   "map.filter": "Calques",
+  "map.filterCount": "Calques · {n}/{m}",
   "map.layer.marches": "Mes marches",
   "map.layer.allies": "Alliés",
   "map.layer.rivals": "Rivaux",

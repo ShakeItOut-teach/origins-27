@@ -32,7 +32,9 @@ export function MapFilterBar(props: {
           setOpen((was) => !was);
         }}
       >
-        {t("map.filter")} · {shown}/{layers.length}
+        {t("map.filterCount").replace(/{(n|m)}/g, (_, key: string) =>
+          String(key === "n" ? shown : layers.length),
+        )}
       </button>
       {open && (
         <div
