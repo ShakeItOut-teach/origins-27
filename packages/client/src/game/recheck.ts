@@ -1,9 +1,13 @@
 /**
  * Une question posée au moteur à chaque rendu (quatre par seconde) ne change guère d'un rendu à
  * l'autre (QV-02 bis). On garde la réponse le temps d'une seconde de jeu, et on la redemande tout
- * de suite quand ce qu'elle lit change : un chantier lancé, un palier gagné, des réserves dépensées.
- * Seule une hausse (des réserves qui montent, une troupe qui sort de la Pouponnière) attend la
- * seconde suivante : la pastille ou le bouton arrive au plus une seconde plus tard.
+ * de suite quand ce qu'elle lit change : chaque question dit ce qu'elle lit (une clé exacte, et
+ * des quantités qui ne doivent pas baisser).
+ * Ce qui n'est pas lu attend la seconde suivante, dans les deux sens : des quantités qui montent,
+ * et ce que le temps seul fait changer (un repos qui finit, un bouclier qui tombe, un événement
+ * qui s'achève). Une pastille ou un bouton peut donc arriver, ou rester, jusqu'à une seconde de
+ * trop. Le moteur reste seul juge : un ordre envoyé dans cette seconde reçoit son refus et sa
+ * raison.
  */
 
 /** Une seconde de jeu : le plus longtemps qu'une réponse gardée peut attendre. */

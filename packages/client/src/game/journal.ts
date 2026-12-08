@@ -4,10 +4,11 @@
  * manquait après une défaite (QV-06) et « Refaire » (QV-08). Le moteur reste seul juge de ce
  * qui part.
  */
-import { applyOrder, battleAdvice, partyOf } from "@o27/core";
+import { applyOrder, battleAdvice, crowdStamp, partyOf, totalPower } from "@o27/core";
 import type { OrderErrorCode, PlayerState, Report } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { keptPer } from "./recheck";
+import type { Reading } from "./recheck";
 
 /** Les onglets du journal : tout, les combats, les récoltes. */
 export type JournalTab = "all" | "fights" | "harvests";
@@ -116,6 +117,32 @@ export function againChoice(
 const keptAgain = keptPer<AgainChoice | null>();
 
 /**
+ * Ce que l'envoi lit dans l'état. Les troupes et la puissance sont dans la clé, pas dans les
+ * quantités : plus fort, on peut devenir trop fort pour une cible humaine (`tooWeak`).
+ * Seule l'énergie qui remonte attend la seconde suivante.
+ */
+export function againReading(state: PlayerState, canOrder: boolean): Reading {
+  return {
+    key: [
+      canOrder,
+      state.tier,
+      state.zone,
+      state.alliance?.banner ?? "",
+      crowdStamp(state),
+      totalPower(state),
+      state.expedition === null,
+      state.hunt === null,
+      state.raid === null,
+      state.move === null,
+      state.place?.x ?? "",
+      state.place?.y ?? "",
+      ...Object.values(state.troops),
+    ].join(","),
+    amounts: [state.energy],
+  };
+}
+
+/**
  * `againChoice`, demandé au moteur au plus une fois par seconde de jeu pour chaque rapport
  * (QV-02 bis) : jusqu’à quarante rapports à chaque rendu, c’était le plus lourd du journal.
  */
@@ -124,20 +151,7 @@ export function againChoiceKept(
   report: Report,
   canOrder: boolean,
 ): AgainChoice | null {
-  const reading = {
-    key: [
-      canOrder,
-      state.tier,
-      state.zone,
-      state.expedition === null,
-      state.hunt === null,
-      state.raid === null,
-      state.move === null,
-      state.place?.x ?? "",
-      state.place?.y ?? "",
-    ].join(","),
-    amounts: [state.energy, ...Object.values(state.troops)],
-  };
+  const reading = againReading(state, canOrder);
   return keptAgain(report, state.now, reading, () => againChoice(state, report, canOrder));
 }
 

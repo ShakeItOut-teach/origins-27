@@ -30,7 +30,12 @@ export function researchIdle(state: PlayerState): boolean {
   return EVOLUTION_IDS.some((evolution) => accepted(state, { type: "research", evolution }));
 }
 
-/** Ce que les deux questions lisent dans l'état : le reste ne change pas la réponse. */
+/**
+ * Ce que les deux questions lisent dans l'état. Aujourd'hui, seuls ces champs changent ce que
+ * coûte et permet un chantier ou une évolution (la mutation qui rend les chantiers moins chers
+ * compte dans les mutations). Une règle nouvelle qui toucherait ces coûts (alliance, lignée…)
+ * devra s'y ajouter.
+ */
 function idleReading(state: PlayerState): Reading {
   return {
     key: [

@@ -118,7 +118,7 @@ describe("la mesure de la pastille « rien ne tourne » (QV-02)", () => {
 });
 
 describe("« rien ne tourne », demandé moins souvent (QV-02 bis)", () => {
-  it("la réponse gardée dit la même chose que le moteur, et suit un chantier lancé ou des réserves dépensées", () => {
+  it("la réponse gardée dit la même chose que le moteur, et suit des réserves dépensées", () => {
     const rich = { ...builder(), now: 50_000 };
     const poor = { ...createPlayer(1, 0, 50_000), tier: 1 };
     expect(constructionIdleKept(rich)).toBe(constructionIdle(rich));
@@ -130,5 +130,17 @@ describe("« rien ne tourne », demandé moins souvent (QV-02 bis)", () => {
     };
     expect(researchIdleKept(lab)).toBe(researchIdle(lab));
     expect(researchIdleKept({ ...lab, resources: poor.resources })).toBe(false);
+  });
+
+  it("un chantier lancé dans la même seconde éteint la pastille tout de suite", () => {
+    const rich = { ...builder(), now: 70_000 };
+    expect(constructionIdleKept(rich)).toBe(true);
+    const busy = {
+      ...rich,
+      now: 70_250,
+      construction: { organelle: "nucleus" as const, toLevel: 1, endsAt: 130_000, helped: false },
+    };
+    expect(constructionIdleKept(busy)).toBe(false);
+    expect(constructionIdleKept(busy)).toBe(constructionIdle(busy));
   });
 });

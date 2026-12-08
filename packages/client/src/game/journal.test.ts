@@ -1,9 +1,11 @@
 import { MICRO, createPlayer, nearRivals } from "@o27/core";
-import type { Battle, Report } from "@o27/core";
+import type { Alliance, Battle, HumanCard, PlayerState, Report } from "@o27/core";
+import { ALLIANCE_TECH_IDS, RANKING_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   againChoice,
   againChoiceKept,
+  againReading,
   againOrder,
   againRefusal,
   foeReports,
@@ -168,30 +170,95 @@ describe("« Refaire » (QV-08)", () => {
   });
 });
 
+/** Un joueur prêt à refaire une attaque, et son rapport. */
+function readyToRaid(): {
+  readonly ready: PlayerState;
+  readonly raid: Report;
+  readonly base: PlayerState;
+} {
+  const base = createPlayer(7, 0, 1000);
+  const rich = Object.fromEntries(Object.keys(base.resources).map((id) => [id, 5000 * MICRO]));
+  const organelles = Object.fromEntries(
+    Object.entries(base.organelles).map(([id, level]) => [
+      id,
+      id === "nucleus" ? 8 : Math.max(level, 4),
+    ]),
+  );
+  const ready = {
+    ...base,
+    tier: 6,
+    energy: 10,
+    resources: rich as typeof base.resources,
+    organelles: organelles as typeof base.organelles,
+    troops: { ...base.troops, hunter: 12, armored: 5 },
+  };
+  const raid = report("raid", { who: nearRivals(ready)[0]?.id ?? "", battle: battle(1, 2) });
+  return { ready, raid, base };
+}
+
+/** Un autre humain de la saison, vu par le joueur. */
+function human(slot: number, seenAt: number): HumanCard {
+  return {
+    slot,
+    name: "Autre",
+    hue: 0,
+    tier: 6,
+    zone: 0,
+    scores: Object.fromEntries(RANKING_IDS.map((id) => [id, 0])) as HumanCard["scores"],
+    week: 0,
+    contest: 0,
+    seenAt,
+    family: null,
+    banner: null,
+    given: 0,
+    shield: 0,
+  };
+}
+
 describe("« Refaire », demandé moins souvent (QV-02 bis)", () => {
   it("la réponse gardée dit la même chose, et suit des troupes parties", () => {
-    const base = createPlayer(7, 0, 1000);
-    const rich = Object.fromEntries(Object.keys(base.resources).map((id) => [id, 5000 * MICRO]));
-    const organelles = Object.fromEntries(
-      Object.entries(base.organelles).map(([id, level]) => [
-        id,
-        id === "nucleus" ? 8 : Math.max(level, 4),
-      ]),
-    );
-    const ready = {
-      ...base,
-      tier: 6,
-      energy: 10,
-      resources: rich as typeof base.resources,
-      organelles: organelles as typeof base.organelles,
-      troops: { ...base.troops, hunter: 12, armored: 5 },
-    };
-    const raid = report("raid", { who: nearRivals(ready)[0]?.id ?? "", battle: battle(1, 2) });
+    const { ready, raid, base } = readyToRaid();
     expect(againChoiceKept(ready, raid, true)).toEqual(againChoice(ready, raid, true));
     expect(againChoiceKept(ready, raid, true)?.refusal).toBeNull();
     // Dans la même seconde, les troupes sont parties : le refus arrive tout de suite.
     const gone = { ...ready, now: ready.now + 250, troops: base.troops };
     expect(againChoiceKept(gone, raid, true)).toEqual(againChoice(gone, raid, true));
     expect(againChoiceKept(gone, raid, true)?.refusal).not.toBeNull();
+  });
+
+  it("rejoindre la bannière de la cible : le refus arrive dans la même seconde", () => {
+    const { ready, raid } = readyToRaid();
+    const banner = nearRivals(ready).find((rival) => rival.id === raid.who)?.banner ?? "aby";
+    expect(againChoiceKept(ready, raid, true)?.refusal).toBeNull();
+    const alliance = {
+      banner,
+      freeUntil: 0,
+      points: 0,
+      credits: 0,
+      day: 0,
+      donations: 0,
+      helped: 0,
+      gift: false,
+      tech: Object.fromEntries(ALLIANCE_TECH_IDS.map((id) => [id, 0])) as Alliance["tech"],
+      recommended: null,
+      syncedAt: 0,
+    };
+    const joined = { ...ready, now: ready.now + 250, alliance };
+    expect(againReading(joined, true).key).not.toBe(againReading(ready, true).key);
+    expect(againChoiceKept(joined, raid, true)).toEqual(againChoice(joined, raid, true));
+    expect(againChoiceKept(joined, raid, true)?.refusal).not.toBeNull();
+  });
+
+  it("des troupes en plus, la puissance qui monte, la foule qui change : on redemande tout de suite", () => {
+    const { ready } = readyToRaid();
+    const key = againReading(ready, true).key;
+    const stronger = { ...ready, troops: { ...ready.troops, hunter: ready.troops.hunter + 1 } };
+    expect(againReading(stronger, true).key).not.toBe(key);
+    const crowded = { ...ready, crowd: { cards: [human(ready.slot + 1, 1)] } };
+    const moved = { ...ready, crowd: { cards: [human(ready.slot + 1, 2)] } };
+    expect(againReading(crowded, true).key).not.toBe(key);
+    expect(againReading(moved, true).key).not.toBe(againReading(crowded, true).key);
+    // L’énergie qui remonte, elle, attend la seconde suivante.
+    expect(againReading({ ...ready, energy: ready.energy + 1 }, true).key).toBe(key);
   });
 });

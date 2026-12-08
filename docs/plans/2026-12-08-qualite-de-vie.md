@@ -116,12 +116,17 @@ ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant �
   (jusqu'à 40), si l'envoi serait accepté, à chaque rendu.
 - **Mesure :** le temps d'un rendu de la barre d'onglets, avant et après.
 - **Fait :** livré le 08/12/2026 (`client/src/game/recheck.ts`). La réponse du moteur est gardée
-  une seconde de jeu ; elle est redemandée tout de suite quand ce qu'elle lit change (chantier ou
-  évolution lancés, palier, organites, réserves dépensées, troupes parties, sortie en cours). Seule
-  une hausse (des réserves qui montent) attend la seconde suivante : la pastille ou « Refaire »
-  arrive au plus une seconde plus tard, ce qu'elle dit ne change pas. Mesuré sur ordinateur, 400
+  une seconde de jeu ; elle est redemandée tout de suite quand ce qu'elle lit change. La pastille
+  lit le palier, le chantier et l'évolution en cours, les organites, les évolutions, les mutations
+  et des réserves qui baissent. « Refaire » lit le palier, la zone, la case, l'alliance, la foule
+  des autres humains, la puissance, les troupes, les sorties en cours et l'énergie qui baisse. Ce
+  qui n'est pas lu attend la seconde suivante, dans les deux sens : des réserves ou une énergie
+  qui montent, et ce que le temps seul fait changer (un repos qui finit, un bouclier qui tombe, un
+  événement qui s'achève). La pastille ou « Refaire » peut donc arriver, ou rester, jusqu'à une
+  seconde de trop ; un envoi dans cette seconde reçoit le refus du moteur et sa raison. Mesuré sur
+  ordinateur, 400
   rendus d'un joueur au dernier palier sans rien de payable, 40 rapports d'attaque : la barre
-  d'onglets passe de 0,84 ms à 0,22 ms par rendu, « Refaire » sur 40 rapports de 1,5 ms à 0,40 ms.
+  d'onglets passe de 0,84 ms à 0,22 ms par rendu, « Refaire » sur 40 rapports de 1,5 ms à 0,53 ms.
 
 ## Lot 3 — Rien ne se perd
 
