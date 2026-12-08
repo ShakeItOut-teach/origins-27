@@ -61,8 +61,9 @@ perdent presque jamais un pillage. Ce qu'on en sait vient de deux sessions, dans
 2. Ensuite, la session « Audit » a rapporté qu'il avait repris trois suites de l'audit et
    demandé qu'on les fasse, dont la suite 2 : « Ramener l'Ocelle et les Magnétosomes sous les
    6 points d'écart, et régler l'écart du souffle après le jour 17. À faire avec le réglage des
-   branches déjà en cours. » Ces mots sont ceux de l'audit (partie « Suites proposées »),
-   repris par lui ; ses propres mots ne nous sont pas connus.
+   branches déjà en cours. » Ce texte est celui que la session « Audit » a transmis. Il
+   reprend en substance la suite 2 du rapport d'audit (partie « Suites proposées »), sans en
+   être la copie mot pour mot. Les propres mots du propriétaire ne nous sont pas connus.
 
 ## Décisions
 

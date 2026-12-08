@@ -239,6 +239,8 @@ prêt pour la saison de janvier vient après.
     retirer son pourcentage de l'entretien déjà réduit, à écrire par `backend-senior`), ou
     par −1 % (mesuré aux rythmes « dix » et récolteur : la cible y tient, la Colonie reste un
     peu devant) ;
+  - **des mesures qui manquent** : le souffle au rythme agressif aux jours 26 et 27 (illisible
+    sur neuf graines), et le rythme récolteur pour le souffle et la perception ;
   - **la Coque chez le récolteur** : elle passe sous la saison sans corps aux jours 24 à 27
     (−3,3 % au jour 24) ; sa troupe coûte 380 briques. À comprendre ;
   - **le Grand prédateur** (ADR 0079, décision 3) : rien n'a changé. Aucun chiffre de

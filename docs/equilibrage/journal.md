@@ -1501,8 +1501,9 @@ deux camps dans `attaques.resultat`. La requête qui les lit reste à écrire av
    finissent à moins de 6 points d'écart de puissance (ADR 0079, décision 4). Une branche
    offensive, le Grand prédateur, n'y est pas tenue.
 2. La suite 2 de l'audit des 27 chemins (`docs/audits/2026-12-08-audit-27-chemins.md`) :
-   ramener l'Œil et la Boussole sous les 6 points, et régler l'écart du souffle après le jour 17. La session « Audit » a rapporté que le propriétaire l'avait reprise ; les mots sont ceux
-   de l'audit (ADR 0079, « Ce que le propriétaire a dit »). Ce sont des branches sans risque :
+   ramener l'Œil et la Boussole sous les 6 points, et régler l'écart du souffle après le jour 17. La session « Audit » a rapporté que le propriétaire l'avait reprise ; le texte cité est
+   celui que cette session a transmis, qui reprend la suite 2 en substance, pas mot pour mot ;
+   les mots du propriétaire ne nous sont pas connus (ADR 0079, « Ce que le propriétaire a dit »). Ce sont des branches sans risque :
    la cible de 6 points s'y applique.
 3. Le Grand prédateur rapporte plus à qui attaque bien, avec plus de risque, sans malus de
    branche (ADR 0079, décision 3 ; ADR 0069, décision 7).
