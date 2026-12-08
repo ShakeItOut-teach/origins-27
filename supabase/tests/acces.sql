@@ -3397,10 +3397,14 @@ begin
     raise exception 'ECHEC : on retire le message d''un autre';
   end if;
   perform public.signaler_message(saison, ana, de_ben, 5);
-  if not public.retirer_message(saison, ben, de_ben, 120)
-    or exists (select 1 from public.messages_alliance m where m.id = de_ben)
+  -- L'appel et la vérification en deux instructions : dans une seule, les « exists » liraient
+  -- la table d'avant l'appel.
+  if not public.retirer_message(saison, ben, de_ben, 120) then
+    raise exception 'ECHEC : Ben ne peut pas retirer son message';
+  end if;
+  if exists (select 1 from public.messages_alliance m where m.id = de_ben)
     or exists (select 1 from public.signalements_messages s where s.message = de_ben) then
-    raise exception 'ECHEC : Ben ne peut pas retirer son message, ou ses signalements restent';
+    raise exception 'ECHEC : le message retiré, ou ses signalements, restent';
   end if;
   update public.messages_alliance set cree_le = now() - interval '121 seconds' where id = de_cle;
   if public.retirer_message(saison, cle, de_cle, 120) then

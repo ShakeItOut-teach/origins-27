@@ -115,10 +115,19 @@ async function main() {
       return "ok";
     },
     signaler_message: () => true,
+    // Masquer, ne plus masquer, retirer (QV-14, QV-15).
+    lire_masques: () => hidden.map((slot) => ({ slot, name: "Vorticella" })),
+    masquer_joueur() {
+      hidden.push(7);
+      return "ok";
+    },
+    demasquer_joueur: (a) => hidden.splice(hidden.indexOf(a.p_place), 1).length > 0,
+    retirer_message: (a) => a.p_message === 1,
   };
   // Une attaque arrivée à l'heure du combat, dont le défenseur n'existe plus.
   let bench = true;
   const chat = [];
+  const hidden = [];
   const due = [{ id: "attaque-1", attacker: "joueur-1", defender: "joueur-parti", resolveAt: 1 }];
   const builder = (table) => {
     const filters = {};
@@ -451,6 +460,32 @@ async function main() {
     "discussion : signaler un message passe par la base",
     flagged.status === 200 && rpcCall("signaler_message")?.p_message === 1,
     flagged,
+  );
+  const masked = await post("discussion", { masquer: 1 });
+  check(
+    "discussion : masquer un joueur passe par la base, la liste des masqués revient",
+    masked.status === 200 &&
+      rpcCall("masquer_joueur")?.p_message === 1 &&
+      rpcCall("masquer_joueur")?.p_max > 0 &&
+      masked.body.hidden?.[0]?.slot === 7,
+    masked,
+  );
+  const unmasked = await post("discussion", { demasquer: 7 });
+  check(
+    "discussion : ne plus masquer passe par la base, par la place",
+    unmasked.status === 200 &&
+      rpcCall("demasquer_joueur")?.p_place === 7 &&
+      Array.isArray(unmasked.body.hidden) &&
+      unmasked.body.hidden.length === 0,
+    unmasked,
+  );
+  const takenBack = await post("discussion", { retirer: 1 });
+  check(
+    "discussion : retirer son message passe par la base, avec le délai permis",
+    takenBack.status === 200 &&
+      rpcCall("retirer_message")?.p_message === 1 &&
+      rpcCall("retirer_message")?.p_secondes > 0,
+    takenBack,
   );
   bench = false;
   const alone = await post("discussion", {});
