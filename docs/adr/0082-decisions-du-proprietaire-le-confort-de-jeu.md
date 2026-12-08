@@ -40,6 +40,8 @@ lui.
 
 - Les durées et les chiffres de l'étude sont des propositions : « annuler pendant une minute »,
   « retirer son message pendant 2 minutes ». Ils sont gardés tels quels et se règlent ensuite.
+  S'y ajoute un chiffre de notre part : au plus 50 joueurs masqués (QV-14), pour qu'une liste
+  gardée au serveur reste bornée (B-21, B-02).
 - « Annuler » rend tout, mais seulement dans la minute qui suit le lancement : au-delà, rien ne
   change.
 - « Rien ne se perd » ne donne rien de plus : une quête finie et oubliée donne le coffre
@@ -47,6 +49,8 @@ lui.
   Stock au lieu d'être perdu.
 - Les améliorations de la carte et du Muséum sont faites maintenant, même si l'étude les disait
   « plus tard » : sa réponse porte sur les vingt et une.
+- La pastille « rien ne tourne » (QV-02) ne vise pas la Pouponnière, que l'étude nommait : une
+  naissance coûte un entretien, son arrêt peut être voulu.
 - La part des espèces par mutation (QV-18) ne compte que les joueurs : les rivaux simulés
   n'ont pas de mutation (B-26). Elle ne s'affiche qu'à partir de 20 joueurs ayant choisi,
   pour ne trahir le choix de personne.

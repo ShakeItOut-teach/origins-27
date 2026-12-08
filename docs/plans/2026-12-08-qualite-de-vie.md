@@ -22,9 +22,9 @@ ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant �
 - **Rôle :** à prendre (`interface-senior`)
 - **Quoi :** un chantier, une évolution et une naissance qui durent disent leur heure de fin : « fini à 14 h 32 », ou « demain à 7 h 40 » quand la fin
   tombe un autre jour. Le déplacement le dit déjà (« arrivée à »).
-- **Mesure :** le temps mort de la file de construction (minutes entre la fin d'un chantier et le
-  lancement du suivant), suivi par les gestes `queueIdleSeen` et `queueIdleFix` de QV-02 ; aucun compteur
-  nouveau au serveur.
+- **Mesure :** par les gestes de QV-02 : moins de pastilles « rien ne tourne » vues par jour
+  (`queueIdleSeen`), et la part relancée juste après (`queueIdleFix`). Ces gestes sont des totaux
+  par jour : ils ne donnent pas de minutes, et aucun compteur nouveau n'est ajouté au serveur.
 
 ### QV-02 — La pastille « rien ne tourne » (Travian, TU ; The Ants, A2111)
 
