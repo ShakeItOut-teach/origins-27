@@ -3,7 +3,9 @@
  * qu'à partir du palier de sa première rubrique, une rubrique qu'à partir du sien : tout suit
  * la table de déblocage, rien n'est affiché en avance.
  */
+import type { PlayerState } from "@o27/core";
 import type { Gesture, TextKey } from "@o27/data";
+import { constructionIdle, researchIdle } from "./idle";
 import { researchParts } from "./research";
 import type { ResearchPart } from "./research";
 import { translate } from "./text";
@@ -201,7 +203,12 @@ export function readsReports(place: Place): boolean {
 export interface Waiting {
   readonly count: number;
   readonly tone: "alert" | "reward";
+  /** Combien de ces attentes sont des files à l'arrêt (« rien ne tourne », QV-02). */
+  readonly idle?: number;
 }
+
+/** Une file débloquée qui pourrait travailler et ne fait rien : une tâche, en garance. */
+const IDLE: Waiting = { count: 1, tone: "alert", idle: 1 };
 
 /** Ce que le jeu sait de ce qui attend le joueur, d'où viennent les pastilles. */
 export interface WaitingFacts {
@@ -215,8 +222,11 @@ export interface WaitingFacts {
   readonly newReports: number;
   /** Le cadeau du jour et l'aide aux alliés qui restent à faire. */
   readonly allianceToDo: number;
-  /** La course à l'APEX est ouverte et le joueur n'y a pas encore choisi sa voie. */
-  readonly apexToChoose: boolean;
+  /**
+   * Le joueur : la course à l'APEX ouverte sans voie choisie, et l'évolution à l'arrêt
+   * (« rien ne tourne », QV-02).
+   */
+  readonly state: PlayerState;
 }
 
 /**
@@ -231,8 +241,30 @@ export function rubricsWaiting(facts: WaitingFacts): Partial<Record<Rubric, Wait
   if (facts.attacked) found.defense = { count: 1, tone: "alert" };
   if (facts.newReports > 0) found.reports = { count: facts.newReports, tone: "alert" };
   if (facts.allianceToDo > 0) found.help = { count: facts.allianceToDo, tone: "alert" };
-  if (facts.apexToChoose) found.apex = { count: 1, tone: "reward" };
+  const { state } = facts;
+  if (isVisible("apexRace", state.tier) && state.apex === null) {
+    found.apex = { count: 1, tone: "reward" };
+  }
+  if (researchIdle(state)) found.cell = IDLE;
   return found;
+}
+
+/** Les files à l'arrêt montrées par les pastilles, tous onglets réunis (QV-02). */
+export function idleCount(waiting: Partial<Record<Tab, Waiting>>): number {
+  return Object.values(waiting).reduce((sum, wait) => sum + (wait.idle ?? 0), 0);
+}
+
+/**
+ * Le geste à compter quand ce nombre change pendant la visite : « vue » quand une pastille
+ * « rien ne tourne » s'allume, « éteinte » quand elle s'en va (C-17).
+ */
+export function idleGesture(
+  before: number,
+  now: number,
+): { readonly gesture: "queueIdleSeen" | "queueIdleFix"; readonly count: number } | null {
+  if (now > before) return { gesture: "queueIdleSeen", count: now - before };
+  if (now < before) return { gesture: "queueIdleFix", count: before - now };
+  return null;
 }
 
 /** Au-delà, une pastille dit « 99 » : elle reste petite, le compte exact est dans la page. */
@@ -254,18 +286,25 @@ export function waitingLabel(lang: Lang, name: string, waiting: Waiting | undefi
 export function addWaiting(a: Waiting | undefined, b: Waiting | undefined): Waiting | undefined {
   if (a === undefined || a.count <= 0) return b !== undefined && b.count > 0 ? b : undefined;
   if (b === undefined || b.count <= 0) return a;
+  const idle = (a.idle ?? 0) + (b.idle ?? 0);
   return {
     count: a.count + b.count,
     tone: a.tone === "alert" || b.tone === "alert" ? "alert" : "reward",
+    ...(idle > 0 ? { idle } : {}),
   };
 }
 
-/** Ce qui attend dans chaque onglet : la somme de ce qui attend dans ses rubriques. */
+/**
+ * Ce qui attend dans chaque onglet : la somme de ce qui attend dans ses rubriques. La Cellule n'a
+ * pas de rubrique : elle porte le chantier à l'arrêt (« rien ne tourne », QV-02).
+ */
 export function tabsWaiting(
   rubrics: Partial<Record<Rubric, Waiting>>,
   context: TabsContext,
+  state?: PlayerState,
 ): Partial<Record<Tab, Waiting>> {
   const found: Partial<Record<Tab, Waiting>> = {};
+  if (state !== undefined && constructionIdle(state)) found.cell = IDLE;
   for (const tab of tabsOf(context)) {
     let sum: Waiting | undefined;
     for (const rubric of rubricsOf(tab, context)) sum = addWaiting(sum, rubrics[rubric]);

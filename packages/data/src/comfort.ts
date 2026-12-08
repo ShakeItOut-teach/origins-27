@@ -1,0 +1,11 @@
+/**
+ * Le confort de jeu (ADR 0082) : ce qu'on en mesure (règle C-17). Chaque amélioration ajoute ici
+ * ses gestes : des totaux par jour et par palier, rien de personnel.
+ */
+export const COMFORT_GESTURES = [
+  // QV-02 : la pastille « rien ne tourne » apparaît sur un onglet…
+  "queueIdleSeen",
+  // … puis s'éteint pendant la visite, le plus souvent parce qu'un chantier est lancé.
+  "queueIdleFix",
+] as const;
+export type ComfortGesture = (typeof COMFORT_GESTURES)[number];

@@ -468,7 +468,7 @@ export function App({
     attacked: warning !== null,
     newReports,
     allianceToDo,
-    apexToChoose: show("apexRace") && state.apex === null,
+    state,
   });
   const rubricsHere = rubricsOf(here.tab, tabsContext);
   /** Le stock : monté partout, pour la pastille et les vols ; sa page s'ouvre dans l'onglet Quêtes. */
@@ -936,7 +936,7 @@ export function App({
           lang={lang}
           tabs={tabs}
           current={here.tab}
-          waiting={tabsWaiting(rubricWaiting, tabsContext)}
+          waiting={tabsWaiting(rubricWaiting, tabsContext, state)}
           onPick={(tab) => {
             go(tab);
           }}

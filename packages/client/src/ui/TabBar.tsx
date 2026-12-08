@@ -5,6 +5,7 @@ import type { Tab, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { TabIcon } from "./TabIcon";
+import { useIdleMeasure } from "./tabBarHooks";
 import { WaitBadge } from "./WaitBadge";
 import "./TabBar.css";
 
@@ -26,6 +27,7 @@ interface Props {
  */
 export function TabBar({ lang, tabs, current, waiting, onPick, questsRef }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
+  useIdleMeasure(waiting);
   return (
     <nav className="tabbar" aria-label={t("tabs.label")} data-testid="tabbar">
       <div className="tabbar-list" role="tablist">

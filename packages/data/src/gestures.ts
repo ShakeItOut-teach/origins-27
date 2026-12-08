@@ -3,6 +3,7 @@
  * par palier, rien de personnel. Un geste qui n'est pas dans cette liste n'est pas compté.
  */
 import { z } from "zod";
+import { COMFORT_GESTURES } from "./comfort";
 import { HELP_GESTURES } from "./faq";
 import { PIGMENT_GESTURES } from "./pigments";
 import { SOUND_GESTURES } from "./sound";
@@ -18,6 +19,7 @@ import { TUTORIAL_GESTURES, TUTORIAL_TIMING_GESTURES } from "./tutorials";
  * `tab…` : un onglet ouvert ; `rub…` : une rubrique d’onglet ouverte (le jeu par onglets,
  * ADR 0062). `tuto…` et `know…` : les tutos, chacun commencé, fini, passé, et comment ça
  * s'est passé (ADR 0068). `snd…`, `mus…`, `fx…` : le son et ses réglages (ADR 0071). `pig…` : le pigment de la cellule (ADR 0075).
+ * Ceux du confort de jeu (ADR 0082) sont décrits dans `comfort.ts`.
  */
 export const GESTURES = [
   "goTo",
@@ -63,6 +65,7 @@ export const GESTURES = [
   ...HELP_GESTURES,
   ...SOUND_GESTURES,
   ...PIGMENT_GESTURES,
+  ...COMFORT_GESTURES,
 ] as const;
 export type Gesture = (typeof GESTURES)[number];
 /**

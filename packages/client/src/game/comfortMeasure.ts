@@ -1,0 +1,7 @@
+/** Les noms des gestes du confort de jeu (ADR 0082), pour l'écran des statistiques du gardien. */
+import type { ComfortGesture, TextKey } from "@o27/data";
+
+export const COMFORT_GESTURE_NAMES: Readonly<Record<ComfortGesture, TextKey>> = {
+  queueIdleSeen: "gesture.queueIdleSeen",
+  queueIdleFix: "gesture.queueIdleFix",
+};

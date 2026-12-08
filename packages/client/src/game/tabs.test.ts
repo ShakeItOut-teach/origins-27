@@ -1,3 +1,4 @@
+import { createPlayer } from "@o27/core";
 import { GESTURES, MAX_RELEASED_TIER } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -198,7 +199,7 @@ describe("d'où viennent les pastilles", () => {
     attacked: false,
     newReports: 0,
     allianceToDo: 0,
-    apexToChoose: false,
+    state: createPlayer(1, 0, 1000),
   };
 
   it("rien n'attend : aucune pastille", () => {
@@ -214,7 +215,8 @@ describe("d'où viennent les pastilles", () => {
         attacked: true,
         newReports: 4,
         allianceToDo: 1,
-        apexToChoose: true,
+        // La course à l'APEX est ouverte, et aucune voie n'est choisie.
+        state: { ...createPlayer(1, 0, 1000), tier: MAX_RELEASED_TIER },
       }),
     ).toEqual({
       genes: { count: 1, tone: "reward" },

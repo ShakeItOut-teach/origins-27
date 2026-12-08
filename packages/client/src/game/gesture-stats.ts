@@ -5,6 +5,7 @@
  */
 import { FAQ_IDS, TUTORIAL_IDS, TUTORIAL_TIMING_GESTURES } from "@o27/data";
 import type { Gesture, TextKey, TutorialId } from "@o27/data";
+import { COMFORT_GESTURE_NAMES } from "./comfortMeasure";
 import { num, rows, text } from "./read";
 import { PIGMENT_GESTURE_NAMES } from "./pigment";
 import { SOUND_GESTURE_NAMES } from "./soundMeasure";
@@ -39,6 +40,7 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   spotBack: "gesture.spotBack",
   ...SOUND_GESTURE_NAMES,
   ...PIGMENT_GESTURE_NAMES,
+  ...COMFORT_GESTURE_NAMES,
 };
 
 function isOther(gesture: string): gesture is OtherGesture {
