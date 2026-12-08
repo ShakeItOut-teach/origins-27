@@ -233,6 +233,52 @@ describe("ce que le serveur note d'un ordre", () => {
     expect(describeOrder(ALICE, now, body("o:14"), done(eye))?.type).toBe("sendRaid:ocellus:blind");
   });
 
+  it("une attaque d'un joueur qui a pris son corps le dit aussi, à la fin de la clé (C-17, RJ-09)", () => {
+    const now = START + 17 * DAY_MS;
+    const base = createPlayer(7, START, now, { worldSeed: 27, slot: 4 });
+    const body = (rival: string) => ({
+      orderId: "00000000-0000-4000-8000-000000000006",
+      order: { type: "sendRaid", rival, party: { hunter: 3, armored: 0, swift: 0 } },
+    });
+    const done = (state: PlayerState) => ({
+      status: "done" as const,
+      outcome: { ok: true as const, events: [] },
+      state,
+    });
+    const predator: PlayerState = {
+      ...base,
+      paths: {
+        breath: { path: "fermentation", at: now },
+        sense: { path: "ocellus", at: now },
+        body: { path: "greatPredator", at: now },
+      },
+      spiedUntil: { "o:12": now + 3_600_000 },
+      spyLevels: { "o:12": 5 },
+    };
+    // On compte les attaques des joueurs du Grand prédateur (et de chaque corps)…
+    const spied = describeOrder(ALICE, now, body("o:12"), done(predator))?.type;
+    const blind = describeOrder(ALICE, now, body("o:13"), done(predator))?.type;
+    expect(spied).toBe("sendRaid:ocellus:spied:greatPredator");
+    expect(blind).toBe("sendRaid:ocellus:blind:greatPredator");
+    // … en ajoutant, sans renommer (C-16) : les lectures déjà en ligne, `sendRaid:%` et
+    // `sendRaid:<perception>:spied%` ou `:blind%`, comptent toujours ces attaques.
+    expect(spied?.startsWith("sendRaid:ocellus:spied")).toBe(true);
+    expect(blind?.startsWith("sendRaid:ocellus:blind")).toBe(true);
+    const shell: PlayerState = {
+      ...predator,
+      paths: { ...predator.paths, body: { path: "shell", at: now } },
+    };
+    expect(describeOrder(ALICE, now, body("o:13"), done(shell))?.type).toBe(
+      "sendRaid:ocellus:blind:shell",
+    );
+    // Un autre ordre que l'attaque ne change pas.
+    const harvest = {
+      orderId: "00000000-0000-4000-8000-000000000007",
+      order: { type: "harvest", taps: 1 },
+    };
+    expect(describeOrder(ALICE, now, harvest, done(predator))?.type).toBe("harvest");
+  });
+
   it("une demande mal formée n'est pas notée", async () => {
     const { deps, time } = setup();
     const reply = await handleOrder(deps, ALICE, { n: 1 });

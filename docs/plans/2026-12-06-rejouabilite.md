@@ -224,13 +224,26 @@ prêt pour la saison de janvier vient après.
   perception est notée avec sa branche et « espionnée » ou « à l'aveugle ». Depuis RJ-08, le
   choix d'un corps est noté `choosePath:<corps>:<souffle>:<perception>` quand le souffle et la
   perception sont pris : un corps se compte sous `choosePath:<corps>` et `choosePath:<corps>:%`.
-  Le butin de plus du Grand prédateur (spécification, partie 16, point 9) **n'est compté nulle
-  part** : les attaques sont notées avec la perception, pas le corps ; le résumé d'un duel garde
-  ce que la cible a perdu, sans le bonus ; le score « butin » d'un joueur (`lootTaken`) le
-  contient, mêlé au reste. Proposé, à construire avec son test serveur : noter aussi le corps
-  dans l'attaque (`sendRaid:<perception>:<corps>:…`), puis comparer le score « butin » des
-  joueurs selon leur corps (`choosePath:<corps>:%`) ; pour compter le bonus lui-même, un
-  compteur de la partie (nouvelle version de sauvegarde) ou un champ du retour d'attaque.
+  Depuis RJ-09 (le butin du Grand prédateur), une attaque d'un joueur qui a pris son corps le
+  dit **à la fin** de sa clé : `sendRaid:<perception>:spied:<corps>` ou `…:blind:<corps>`
+  (`packages/server/src/community.ts`, testé dans `community.test.ts`). C'est un ajout, rien
+  n'est renommé (C-16) : `sendRaid:%` et `sendRaid:<perception>:spied%` (ou `:blind%`)
+  comptent toujours ces attaques. Les attaques des joueurs du Grand prédateur, jour par jour :
+
+  ```sql
+  select jour, sum(acceptes) as attaques, sum(refuses) as refusees
+  from public.usage_ordres
+  where type like 'sendRaid:%:greatPredator'
+  group by jour
+  order by jour;
+  ```
+
+  Pour comparer les corps : `split_part(type, ':', 4)` sur `type like 'sendRaid:%:%:%'`.
+  Le butin de plus lui-même **n'est pas encore compté** : le résumé d'un duel garde ce que la
+  cible a perdu, sans le bonus ; le score « butin » (`lootTaken`, classement « Pillards ») le
+  contient, mêlé au reste. Reste à faire, avec son test serveur : un compteur de la partie
+  (nouvelle version de sauvegarde) ou un champ du retour d'attaque.
+
 - **Attend :** RJ-03, RJ-05, RJ-06, RJ-08
 - **Où on en est (réglage des branches, 08/12/2026).** Fait, mesuré par les robots dans le vrai
   moteur (journal d'équilibrage, entrée RJ-09, graines 0 à 26) :
@@ -260,9 +273,11 @@ prêt pour la saison de janvier vient après.
     comme sa fourche : le butin d'une attaque **gagnée** grandit de `wonLootPercent` (+25 %,
     une estimation), au retour du groupe (`raidBack`), pour un pillage comme pour un duel ;
     jamais en défense, en récolte, en chasse ni sur une attaque perdue ; la charge des
-    survivantes et la place en réserve restent des limites. **Restent** : régler le chiffre
-    par la mesure ; le compter en ligne (aujourd'hui, rien ne note le butin de plus : voir
-    « Mesure » ci-dessous et le journal d'équilibrage) ; le robot pillard ne sait pas encore
+    survivantes et la place en réserve restent des limites. Le bonus lit la branche au retour
+    du groupe ; il compte dans `lootTaken`, donc dans le classement « Pillards ». Les attaques
+    des joueurs du Grand prédateur se comptent en ligne. **Restent** : régler le chiffre par la
+    mesure ; compter le butin de plus lui-même (aujourd'hui, rien ne le note : voir
+    « Mesure » ci-dessus et le journal d'équilibrage) ; le robot pillard ne sait pas encore
     qu'il peut prendre plus (il prévoit sa place pour le butin offert, avec 30 % de marge) ;
     l'écran, à l'ouverture (RJ-05), qui annonce le butin d'une attaque (F-01) ;
   - **le mesurer** : les robots ne peuvent mesurer ni ce gain ni le risque. Leurs réserves de

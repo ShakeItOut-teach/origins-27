@@ -525,6 +525,10 @@ d'identifiant de joueur dans le relevé) :
   d'un joueur qui a pris sa perception compte sous `sendRaid:<branche>:spied` (un rapport
   d'espionnage de la cible encore valable) ou `sendRaid:<branche>:blind` ; sans perception, sous
   `sendRaid`, comme avant.
+- **Attaques par corps (RJ-09) :** une attaque d'un joueur qui a pris son corps le dit à la fin
+  de sa clé, `sendRaid:<perception>:spied:<corps>` ou `…:blind:<corps>`, sans rien renommer :
+  on compte ainsi les attaques des joueurs du Grand prédateur, jour par jour. Le butin de plus
+  qu'ils rangent (partie 16, point 9) n'est pas encore compté à part (plan, RJ-09).
 - **Troupes :** naissances de chaque troupe de branche, et sa part dans l'armée, par jour.
 - **Puissance :** puissance médiane par branche et par jour (l'écart entre branches).
 - **Espèces prises :** notées par le serveur sans table nouvelle. Le choix du corps, la dernière

@@ -112,13 +112,15 @@ export interface OrderRecord {
    * Le type de l'ordre ; pour une branche des 27 chemins, avec elle : `choosePath:fermentation`.
    * Le choix du corps dit aussi l'espèce, souffle et perception à la suite :
    * `choosePath:shell:fermentation:ocellus`. Une attaque d'un joueur qui a pris sa perception dit
-   * aussi s'il avait espionné sa cible : `sendRaid:ocellus:spied` ou `sendRaid:ocellus:blind`.
+   * aussi s'il avait espionné sa cible : `sendRaid:ocellus:spied` ou `sendRaid:ocellus:blind` ;
+   * chez qui a pris son corps, celui-ci à la fin : `sendRaid:ocellus:blind:greatPredator`.
    */
   readonly type:
     | OrderType
     | `choosePath:${PathId}`
     | `choosePath:${PathId}:${PathId}:${PathId}`
-    | `sendRaid:${PathId}:${"spied" | "blind"}`;
+    | `sendRaid:${PathId}:${"spied" | "blind"}`
+    | `sendRaid:${PathId}:${"spied" | "blind"}:${PathId}`;
   readonly ok: boolean;
   /** Le motif du refus ; `null` pour un ordre accepté. */
   readonly error: string | null;
@@ -129,13 +131,17 @@ export interface OrderRecord {
  * combien de joueurs prennent chaque branche (règle C-17), sans table nouvelle. Une attaque, chez
  * qui a pris sa perception, garde sa branche et dit si la même cible était espionnée à cet
  * instant (un rapport encore valable) : la part des attaques précédées d'un espionnage, selon la
- * branche (RJ-07). Sans perception, l'attaque reste notée `sendRaid`, comme avant.
+ * branche (RJ-07). Sans perception, l'attaque reste notée `sendRaid`, comme avant. Chez qui a
+ * pris son corps, celui-ci s'ajoute à la fin : les attaques du Grand prédateur se comptent (RJ-09),
+ * et les lectures d'avant (`sendRaid:%`, `sendRaid:<perception>:spied%`) les comptent toujours.
  */
 function recordedType(order: Order, state: PlayerState): OrderRecord["type"] {
   if (order.type === "choosePath") return choiceType(order.path, state);
   const sense = state.paths.sense?.path;
   if (order.type !== "sendRaid" || sense === undefined) return order.type;
-  return `sendRaid:${sense}:${spiedLevel(state, order.rival) > 0 ? "spied" : "blind"}`;
+  const spied = spiedLevel(state, order.rival) > 0 ? "spied" : "blind";
+  const body = state.paths.body?.path;
+  return body === undefined ? `sendRaid:${sense}:${spied}` : `sendRaid:${sense}:${spied}:${body}`;
 }
 
 /**
