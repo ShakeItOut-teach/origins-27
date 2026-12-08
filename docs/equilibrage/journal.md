@@ -2085,3 +2085,37 @@ longtemps dans un coin déjà pillé. `UNDO.seconds` ne change aucune production
 mesuré par les robots, qui n'annulent jamais. En ligne (règle C-17), la part des lancements
 annulés se lit sur le serveur (ordres `undoStart` contre `build`, `upgrade`, `research`,
 `trainTroop`), et le geste `undo` compte les annulations faites à l'écran.
+
+## 2026-12-08 — Un début deux fois plus rapide jusqu'à la goutte
+
+**Intention :** demande du propriétaire, mot pour mot : « j'aimerais que le début soit plus
+dynamique, divisons par 2 les temps d'attentes et par 2 les ressources nécessaires à
+l'ouverture de la goutte ». La goutte, c'est le palier 3 : il faut 10 récoltes, 3 organites
+bâtis, puis une mutation choisie. Les organites qui y mènent sont la Mitochondrie, la Vacuole
+et les Cils.
+
+**Changement** (`packages/data/src/balance.ts`) :
+
+| Organite     | Prix en sucres | Chantier    |
+| ------------ | -------------- | ----------- |
+| Mitochondrie | 1 (inchangé)   | 5 s → 3 s   |
+| Vacuole      | 60 → 30        | 45 s → 23 s |
+| Cils         | 70 → 35        | 60 s → 30 s |
+
+La cible « un joueur appliqué choisit sa première mutation en 2 à 6 minutes »
+(`packages/bots/src/cibles.test.ts`) devient « en 1 à 3 minutes », à la demande du propriétaire.
+
+**Méthode.** `simulate`, profils `applique` et `debutant`, graines 1 à 8, une heure de jeu,
+moyenne des huit parties.
+
+| Robot    | Mutation (goutte ouverte) avant | après |
+| -------- | ------------------------------- | ----- |
+| appliqué | 230 s                           | 117 s |
+| débutant | 304 s                           | 160 s |
+
+Le palier 1 ne bouge pas (3 s et 9 s) ; aucun robot n'attend sans rien pouvoir faire, avant
+comme après.
+
+**À savoir.** Le prix en sucres et la durée des améliorations de ces trois organites partent de
+ces chiffres : ils sont aussi divisés par deux à tous les niveaux. Le prix en briques, qui pèse le
+plus dans les améliorations, ne change pas. À revoir si le propriétaire juge la suite trop facile.

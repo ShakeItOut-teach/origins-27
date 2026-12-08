@@ -160,15 +160,16 @@ describe("palier 1 : construire", () => {
     const start = give(atTier1(), 1);
     const building = ok(start, { type: "build", organelle: "mitochondrion" }, T0);
     expect(building.resources.sugar).toBe(0);
-    expect(building.construction?.endsAt).toBe(T0 + 5000);
+    const built = T0 + BALANCE.organelles.mitochondrion.buildSeconds * 1000;
+    expect(building.construction?.endsAt).toBe(built);
     expect(productionRate(building, "sugar")).toBe(0);
 
-    const done = advance(building, T0 + 5000);
+    const done = advance(building, built);
     expect(done.state.organelles.mitochondrion).toBe(1);
     expect(done.state.construction).toBeNull();
     expect(done.events.map((e) => e.type)).toEqual(["constructionDone"]);
 
-    const later = advance(done.state, T0 + 15_000).state;
+    const later = advance(done.state, built + 10_000).state;
     expect(later.resources.sugar).toBe(5 * MICRO);
   });
 

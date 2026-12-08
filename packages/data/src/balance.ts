@@ -19,15 +19,16 @@ export const BALANCE: Balance = BalanceSchema.parse({
     mitochondrion: {
       tier: 1,
       buildCost: { sugar: 1, bricks: 0 },
-      buildSeconds: 5,
+      // Le début est rapide : les trois premiers organites mènent à la goutte (palier 3).
+      buildSeconds: 3,
       upgradeBricks: 20,
       maxLevel: 5,
       effect: { kind: "production", resource: "sugar", milliPerSecondPerLevel: 500 },
     },
     vacuole: {
       tier: 1,
-      buildCost: { sugar: 60, bricks: 0 },
-      buildSeconds: 45,
+      buildCost: { sugar: 30, bricks: 0 },
+      buildSeconds: 23,
       upgradeBricks: 30,
       maxLevel: 5,
       // Au niveau 5, la réserve doit contenir le prix du plus cher des organites (Noyau 5 :
@@ -36,8 +37,8 @@ export const BALANCE: Balance = BalanceSchema.parse({
     },
     cilia: {
       tier: 1,
-      buildCost: { sugar: 70, bricks: 0 },
-      buildSeconds: 60,
+      buildCost: { sugar: 35, bricks: 0 },
+      buildSeconds: 30,
       upgradeBricks: 40,
       maxLevel: 5,
       effect: { kind: "bonus", stat: "travelTime", percentPerLevel: -4 },

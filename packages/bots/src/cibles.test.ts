@@ -48,11 +48,12 @@ describe("cibles d'équilibrage", () => {
     }
   });
 
-  it("un joueur appliqué choisit sa première mutation en 2 à 6 minutes", () => {
+  // Le propriétaire a voulu un début deux fois plus rapide (journal, 2026-12-08) : 1 à 3 minutes.
+  it("un joueur appliqué choisit sa première mutation en 1 à 3 minutes", () => {
     for (const seed of SEEDS) {
       const report = played(PROFILES.applique, seed, HOUR);
-      expect(report.mutationSeconds).toBeGreaterThanOrEqual(120);
-      expect(report.mutationSeconds).toBeLessThanOrEqual(360);
+      expect(report.mutationSeconds).toBeGreaterThanOrEqual(60);
+      expect(report.mutationSeconds).toBeLessThanOrEqual(180);
     }
   });
 
