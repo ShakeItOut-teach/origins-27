@@ -1920,3 +1920,36 @@ moins hauts (174 → 170 niveaux au jour 27, monde 27) et plus de « une fois et
 - **Mesure en ligne (C-17)** : un ordre `research` est noté sans l'évolution choisie
   (`usage_ordres`). Pour voir la même répartition chez les joueurs, le noter `research:<évolution>`
   comme `choosePath`, à décider dans une tâche à part.
+
+## 2026-12-08 — Le confort, lot 3 : annuler dans la minute, la récolte auto plus futée (QV-12, QV-13, ADR 0082)
+
+**Intention :** que rien ne se perde. Un lancement par erreur se reprend sans rien perdre
+(QV-12), et la récolte auto ne part pas pour presque rien quand mieux est à portée (QV-13).
+
+**Changement :**
+
+- `UNDO.seconds` (`packages/data/src/comfort.ts`) : nouveau, 60. Pendant 60 secondes après un
+  chantier, une évolution ou une naissance lancés, « Annuler » rend tout ce qui a été payé. La
+  fenêtre se ferme plus tôt si le lancement avance (une naissance, la fin du chantier), si un
+  chantier est mis en file derrière lui, ou si un accélérateur y est dépensé : rien de ce qui
+  n'est pas rendu ne s'y attache, et aucun niveau ne se gagne sans être payé.
+- `BALANCE.ocean.expedition.autoMinPercent` (`packages/data/src/ocean.ts`) : nouveau, 50. La
+  récolte auto passe après les autres un gisement qui ne remplirait pas la moitié d'un
+  chargement.
+
+**Méthode (QV-13).** `simulateHuman` avec le rythme `HUMAN_TEN_A_DAY`, monde 27, une saison
+entière, graines 1 à 5, place égale à la graine. Le même code joué deux fois : `autoMinPercent`
+à 0 (avant, la règle d'hier), puis à 50 (après). On compte ce que rapporte chaque expédition
+rentrée, en moyenne sur toutes les expéditions des cinq parties.
+
+| Règle                       | Rapporté par expédition |
+| --------------------------- | ----------------------- |
+| avant (`autoMinPercent` 0)  | 1 870                   |
+| après (`autoMinPercent` 50) | 1 873                   |
+
+**Lecture.** +0,2 % : les robots tombent rarement sur un gisement presque vide, la règle ne
+change presque rien à leur saison. Elle sert le joueur qui laisse la récolte auto tourner
+longtemps dans un coin déjà pillé. `UNDO.seconds` ne change aucune production : rien n'est
+mesuré par les robots, qui n'annulent jamais. En ligne (règle C-17), la part des lancements
+annulés se lit sur le serveur (ordres `undoStart` contre `build`, `upgrade`, `research`,
+`trainTroop`), et le geste `undo` compte les annulations faites à l'écran.

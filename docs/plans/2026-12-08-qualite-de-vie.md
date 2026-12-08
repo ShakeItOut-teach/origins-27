@@ -120,44 +120,63 @@ ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant �
 
 ### QV-09 — Ouvrir tous les coffres d'un geste (Rise of Kingdoms, R89)
 
-- **Rôle :** à prendre (`interface-senior`)
+- **Rôle :** `interface-senior`
 - **Quoi :** quand plusieurs coffres attendent, « Ouvrir les n coffres » : le premier s'ouvre
   avec son animation, les autres ensuite, et un seul récapitulatif dit tout ce qu'ils ont donné.
   Chaque coffre reste un ordre `openReward` à part.
-- **Mesure :** geste `chestAll` ; coffres ouverts par visite.
+- **Mesure :** geste `chestAll` (le bouton touché). Les coffres ouverts par visite ne sont pas
+  comptés à part.
+- **Fait :** livré le 08/12/2026. Un seul récapitulatif, « n coffres ouverts », dit le total.
 
 ### QV-10 — Une quête finie et oubliée se réclame seule (Rise of Kingdoms, R94, R71)
 
-- **Rôle :** à prendre (`backend-senior`)
+- **Rôle :** `backend-senior`
 - **Quoi :** au changement de jour, une quête du jour finie et pas réclamée se réclame seule ;
   son coffre attend comme les autres. Rien de plus que ce qu'elle aurait donné.
-- **Mesure :** un compteur du moteur, les quêtes réclamées seules, lu par l'écran du gardien.
+- **Mesure :** geste `questKept` : l'appareil compte les coffres de quête nés au changement de
+  jour, sans compteur de plus dans le moteur.
 - **Test :** moteur, et relecture d'un ancien état (B-20).
+- **Fait :** le moteur le faisait déjà (`renewQuests`, 24/11/2026, testé) ; seule la mesure est
+  ajoutée, le 08/12/2026.
 
 ### QV-11 — Le coffre qui déborde garde le reste (Rise of Kingdoms, R39)
 
-- **Rôle :** à prendre (`backend-senior`)
+- **Rôle :** `backend-senior`
 - **Quoi :** ce qu'un coffre ne peut pas faire entrer dans la Réserve attend au Stock au lieu
   d'être perdu, et se reprend quand il y a de la place. Avant d'ouvrir un coffre qui
   déborderait, une ligne le dit.
 - **Mesure :** compteur des ressources mises de côté, et du reste repris.
 - **Test :** moteur, et relecture d'un ancien état (B-20).
+- **Déjà là :** un coffre ne perd rien. Il fait entrer tout ce qu'il donne, même au-delà de la
+  Réserve (« un coffre est un cadeau », `openReward` et `openChest`, testés), et la production
+  ne le rogne pas. Rien à mettre de côté, donc rien à coder ni à mesurer.
 
 ### QV-12 — Annuler pendant une minute (Travian, T24)
 
-- **Rôle :** à prendre (`backend-senior`, puis `interface-senior`)
+- **Rôle :** `backend-senior`, puis `interface-senior`
 - **Quoi :** une minute après avoir lancé une naissance, un chantier ou une évolution, on peut
   l'annuler et tout est rendu. Après la minute, le bouton n'existe plus.
-- **Mesure :** geste `undo` ; part des lancements annulés.
+- **Mesure :** geste `undo`. La part des lancements annulés se lit sur le serveur, qui note
+  chaque ordre par son type : `undoStart` contre `build`, `upgrade`, `research` et `trainTroop`.
 - **Test :** moteur, et le nouvel ordre par le serveur.
+- **Fait :** livré le 08/12/2026. Ordre `undoStart`, sauvegarde en version 20. L'annulation
+  n'est plus offerte dès que le lancement a avancé (une naissance, un niveau), dès qu'un
+  chantier est mis en file derrière lui (sinon le suivant partirait de l'ancien niveau : un niveau
+  gagné sans le payer), ni dès qu'un accélérateur y est dépensé (il ne se rend pas, et le bouton
+  promet de tout rendre). Seul le dernier lancement s'annule. Le bouton compte le vrai temps qui reste : la minute, ou
+  moins si la première naissance vient avant.
 
 ### QV-13 — La récolte auto plus futée (Rise of Kingdoms, R91)
 
-- **Rôle :** à prendre (`backend-senior`)
+- **Rôle :** `backend-senior`
 - **Quoi :** la récolte auto évite un lieu déjà visé par une autre expédition du joueur, ou
   presque vide.
 - **Mesure :** ressources rapportées par expédition en récolte auto, avant et après (robots).
 - **Test :** moteur.
+- **Fait :** livré le 08/12/2026. Un joueur n'a qu'une expédition à la fois : il n'y a pas
+  d'autre expédition à éviter. Un gisement qui ne remplirait pas la moitié d'un chargement
+  (`autoMinPercent`, 50 %) passe après les autres. Robots, 5 parties d'une saison : 1 870 → 1 873
+  rapportés par expédition (+0,2 %). Les robots tombent rarement sur un gisement presque vide.
 
 ## Lot 4 — La discussion
 
