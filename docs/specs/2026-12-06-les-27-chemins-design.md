@@ -131,7 +131,7 @@ Identifiants proposés pour `packages/data/src/ids.ts` : `PATH_FORKS = ["breath"
 "body"]` ; `PATH_IDS = ["photosynthesis", "chemosynthesis", "fermentation", "magnetosomes",
 "ocellus", "pseudopods", "shell", "colony", "greatPredator"]`. Chaque effet passe par une
 statistique qui existe (`STAT_IDS`, `ids.ts:57-73`) et s'ajoute aux autres bonus comme eux
-(`modifierPercent`, `packages/core/src/stats.ts`), sauf les quatre effets marqués
+(`modifierPercent`, `packages/core/src/stats.ts`), sauf les cinq effets marqués
 **règle nouvelle**, à écrire par `backend-senior` (partie 16).
 
 Les zones sont celles de l'océan : 0 les abysses (ouverte au jour 1), 1 minuit (jour 6),
@@ -161,19 +161,20 @@ régulière et tient quand l'air manque. Une formule à deux nombres par branche
 
 ### Fourche 3 — Le corps (jour 17, palier 11)
 
-| Branche         | Effet                                                       | Caractère                                   | Troupe          |
-| --------------- | ----------------------------------------------------------- | ------------------------------------------- | --------------- |
-| Coque           | défense **+15 %**                                           | thèque de plaques de craie, percée de pores | Coccolithophore |
-| Colonie         | entretien de toutes les cellules filles **−2 %** (`upkeep`) | cellules sœurs reliées autour de la cellule | Volvox          |
-| Grand prédateur | attaque **+15 %**                                           | couronne de peignes et bouche               | Cténophore      |
+| Branche         | Effet                                                                                                       | Caractère                                   | Troupe          |
+| --------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------- | --------------- |
+| Coque           | défense **+15 %**                                                                                           | thèque de plaques de craie, percée de pores | Coccolithophore |
+| Colonie         | entretien de toutes les cellules filles **−2 %** (`upkeep`)                                                 | cellules sœurs reliées autour de la cellule | Volvox          |
+| Grand prédateur | attaque **+15 %** ; butin des attaques gagnées **+25 %** (règle nouvelle : `wonLootPercent`, `pathWonLoot`) | couronne de peignes et bouche               | Cténophore      |
 
 **Réglé par RJ-09 (ADR 0079, journal d'équilibrage).** La Colonie passe de −10 % à **−2 %**
 d'entretien : les bonus d'entretien s'additionnent (Noyau, Frugalité, entretien partagé de
 l'alliance, Dormance) et font déjà plus de −50 % au jour 17 ; ses points se retiraient d'un
 entretien déjà réduit et l'allégeaient de 22 à 26 %, une avance sans risque de 25 à 35 points
-de puissance. Le Grand prédateur ne change pas : aucun chiffre ne le rend plus payant pour qui
-attaque, il y faut une règle (partie 16). Dans chaque fourche, les troupes de branche pèsent
-autant dans la puissance (attaque + défense, à 2 points près) : la Guetteuse passe de 4/11 à
+de puissance. Le Grand prédateur garde son attaque +15 % : aucun chiffre de `data` ne le
+rendait plus payant pour qui attaque. La règle qu'il fallait est construite, fermée en ligne comme
+sa fourche (partie 16, point 9) : le butin de ses attaques gagnées grandit de 25 %. Dans chaque
+fourche, les troupes de branche pèsent autant dans la puissance (attaque + défense, à 2 points près) : la Guetteuse passe de 4/11 à
 3/7, la Verrière de 1/4 à 1/5 (partie 5).
 
 Au corps, la branche n'a qu'un nom, le même à l'écran et dans les termes de la biologie
@@ -638,11 +639,15 @@ Proposées par RJ-09 (ADR 0079) :
    butin d'un duel : jamais en défense, en récolte, en chasse, ni sur une attaque perdue. Le
    bonus grandit ce que le groupe prend à la cible ; la charge des survivantes puis la place en
    réserve restent des limites. Dans un duel, la cible ne perd pas davantage : elle perd ce que
-   prend le groupe, sous son plafond de la semaine, et le bonus s'ajoute au retour. Il ne vaut
-   que si le joueur a la place de ranger ce butin : les robots, réserves pleines dès le jour 17,
-   n'en tirent rien (journal) ;
-10. pas encore construit : le pourcentage de la Colonie retiré de l'entretien **déjà réduit** par les autres bonus,
-    au lieu de s'y additionner : son chiffre dirait alors ce qu'il fait, plancher compris.
+   prend le groupe, sous son plafond de la semaine, et le bonus s'ajoute au retour. Le bonus lit
+   la branche **au retour du groupe** : un pillage parti avant le choix du corps et rentré après
+   en profite. Ce qui est rangé compte dans `lootTaken`, donc le classement « Pillards » compte
+   aussi ce bonus, et plus seulement ce qui a été pris aux rivaux. Il ne vaut que si le joueur a
+   la place de ranger ce butin : les robots, réserves pleines dès le jour 17, n'en tirent rien
+   (journal) ;
+10. pas encore construit : le pourcentage de la Colonie retiré de l'entretien **déjà réduit**
+    par les autres bonus, au lieu de s'y additionner : son chiffre dirait alors ce qu'il fait,
+    plancher compris.
 
 Où on en est (RJ-04, RJ-07, RJ-08, RJ-09) : les points 1 à 6 sont construits pour les trois
 fourches, fermés en ligne ; le point 7, pour les branches des organismes aux trois fourches ; leur
