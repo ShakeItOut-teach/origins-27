@@ -3515,27 +3515,46 @@ set local enable_seqscan = on;
 
 -- 8 undecies. La part des espèces par mutation (QV-18 ; ADR 0082) : chaque choix compte une fois,
 -- la première mutation d'un joueur entre au total (sous le nom vide) ; un nom mal formé est
--- refusé ; les compteurs partent avec leur saison, sans toucher aux autres ; personne ne les lit
--- ni ne les écrit sans le serveur.
+-- refusé ; chaque mutation notée purge, 100 lignes au plus, les compteurs des saisons plus
+-- anciennes, sans toucher aux plus récentes ; les compteurs partent aussi avec leur saison ;
+-- personne ne les lit ni ne les écrit sans le serveur.
 reset role;
-do $
+do $$
 declare
+  s_ancienne bigint;
   s_test bigint;
-  s_autre bigint;
+  s_recente bigint;
   parts jsonb;
 begin
-  insert into public.saisons (debut, graine) values ('2002-04-01', 5) returning id into s_test;
-  insert into public.saisons (debut, graine) values ('2002-05-01', 6) returning id into s_autre;
+  insert into public.saisons (debut, graine) values ('2002-04-01', 5) returning id into s_ancienne;
+  insert into public.saisons (debut, graine) values ('2002-05-01', 6) returning id into s_test;
+  insert into public.saisons (debut, graine) values ('2002-06-01', 7) returning id into s_recente;
   if public.lire_parts_mutations(s_test) <> '{}'::jsonb then
     raise exception 'ECHEC : une saison sans choix ne rend pas un objet vide';
   end if;
+  -- 150 compteurs d'une saison plus ancienne, 1 d'une saison plus récente.
+  insert into public.parts_mutations (saison, mutation, joueurs)
+  select s_ancienne, 'm' || translate(i::text, '0123456789', 'abcdefghij'), 1
+  from generate_series(1, 150) i;
+  insert into public.parts_mutations (saison, mutation, joueurs) values (s_recente, '', 9);
+
+  -- Chaque appel et sa vérification sont deux instructions : dans une seule, la lecture des
+  -- tables verrait l'état d'avant l'appel.
   perform public.noter_mutation(s_test, 'thickWall', true);
+  if (select count(*) from public.parts_mutations p where p.saison = s_ancienne) <> 50 then
+    raise exception 'ECHEC : la purge des saisons anciennes n''est pas bornée à 100 lignes';
+  end if;
   perform public.noter_mutation(s_test, 'swiftCilia', false);
   perform public.noter_mutation(s_test, 'thickWall', true);
-  perform public.noter_mutation(s_autre, 'thickWall', true);
+  if exists (select 1 from public.parts_mutations p where p.saison = s_ancienne) then
+    raise exception 'ECHEC : les compteurs d''une saison ancienne restent';
+  end if;
   parts := public.lire_parts_mutations(s_test);
   if parts <> '{"": 2, "thickWall": 2, "swiftCilia": 1}'::jsonb then
     raise exception 'ECHEC : parts des mutations fausses : %', parts;
+  end if;
+  if public.lire_parts_mutations(s_recente) <> '{"": 9}'::jsonb then
+    raise exception 'ECHEC : la purge touche une saison plus récente';
   end if;
   begin
     perform public.noter_mutation(s_test, 'pas une mutation', false);
@@ -3549,16 +3568,16 @@ begin
   if exists (select 1 from public.parts_mutations p where p.saison = s_test) then
     raise exception 'ECHEC : les parts ne partent pas avec leur saison';
   end if;
-  if public.lire_parts_mutations(s_autre) <> '{"": 1, "thickWall": 1}'::jsonb then
+  if public.lire_parts_mutations(s_recente) <> '{"": 9}'::jsonb then
     raise exception 'ECHEC : les parts d''une autre saison sont touchées';
   end if;
 end;
-$;
+$$;
 
 -- Ni un joueur ni un visiteur ne lit les parts ou n'appelle ces fonctions sans le serveur.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000e0001","role":"authenticated"}';
-do $
+do $$
 begin
   begin
     perform count(*) from public.parts_mutations;
@@ -3576,10 +3595,10 @@ begin
   exception when insufficient_privilege then null;
   end;
 end;
-$;
+$$;
 set local role anon;
 set local request.jwt.claims = '{"role":"anon"}';
-do $
+do $$
 begin
   begin
     perform public.lire_parts_mutations(1);
@@ -3587,7 +3606,7 @@ begin
   exception when insufficient_privilege then null;
   end;
 end;
-$;
+$$;
 
 -- Le plan (règle B-12) : les parts d'une saison se lisent par la clé.
 reset role;
@@ -3598,7 +3617,7 @@ from public.saisons z,
 on conflict do nothing;
 analyze public.parts_mutations;
 set local enable_seqscan = off;
-do $
+do $$
 declare
   s bigint;
 begin
@@ -3606,8 +3625,15 @@ begin
   perform pg_temp.plan_par_index(format(
     'select p.mutation, p.joueurs from public.parts_mutations p where p.saison = %s', s),
     'parts_mutations', 'parts_mutations_pkey');
+  -- La purge des saisons plus anciennes, recopiée de `noter_mutation`.
+  perform pg_temp.plan_par_index(format(
+    'select v.saison, v.mutation from public.parts_mutations v where v.saison in ('
+    'select z.id from public.saisons z where z.debut < '
+    '(select c.debut from public.saisons c where c.id = %s)) '
+    'order by v.saison, v.mutation limit 100', s),
+    'parts_mutations', 'parts_mutations_pkey');
 end;
-$;
+$$;
 set local enable_seqscan = on;
 
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
