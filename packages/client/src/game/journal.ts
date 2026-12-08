@@ -95,6 +95,23 @@ export function againOrder(report: Report): Order | null {
     : { type: "sendHunt", prey: report.who, party };
 }
 
+/** Ce que « Refaire » montre sous un rapport : le bouton, avec l'ordre que le moteur accepte, ou le refus. */
+export type AgainChoice =
+  | { readonly order: Order; readonly refusal: null }
+  | { readonly order: null; readonly refusal: TextKey };
+
+/** `null` quand il n'y a rien à refaire, ou que l'écran ne sait pas envoyer d'ordre. */
+export function againChoice(
+  state: PlayerState,
+  report: Report,
+  canOrder: boolean,
+): AgainChoice | null {
+  const order = canOrder ? againOrder(report) : null;
+  if (order === null) return null;
+  const refusal = againRefusal(state, order);
+  return refusal === null ? { order, refusal } : { order: null, refusal };
+}
+
 /** Pourquoi le moteur refuserait de refaire l'envoi, dit avec le chemin ; `null` s'il l'accepte. */
 export function againRefusal(state: PlayerState, order: Order): TextKey | null {
   const result = applyOrder(state, order, state.now);

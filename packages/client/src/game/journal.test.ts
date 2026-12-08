@@ -1,7 +1,8 @@
-import { createPlayer } from "@o27/core";
+import { MICRO, createPlayer, nearRivals } from "@o27/core";
 import type { Battle, Report } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import {
+  againChoice,
   againOrder,
   againRefusal,
   foeReports,
@@ -121,6 +122,41 @@ describe("« Refaire » (QV-08)", () => {
     expect(againOrder(report("raid", { who: "o:3" }))).toBeNull();
     const defended = { ...battle(1, 2), mine: "defender" as const };
     expect(againOrder(report("defense", { who: "o:3", battle: defended }))).toBeNull();
+  });
+
+  it("le choix de « Refaire » : rien sans ordre possible, sinon le refus à la place du bouton", () => {
+    const state = createPlayer(1, 0, 1000);
+    const raid = report("raid", { who: "o:99999", battle: battle(1, 2) });
+    expect(againChoice(state, raid, false)).toBeNull();
+    expect(againChoice(state, report("harvest"), true)).toBeNull();
+    expect(againChoice(state, raid, true)).toMatchObject({ order: null });
+    expect(againChoice(state, raid, true)?.refusal).not.toBeNull();
+  });
+
+  it("quand le moteur accepte, « Refaire » porte l'ordre à envoyer", () => {
+    const base = createPlayer(7, 0, 1000);
+    const rich = Object.fromEntries(Object.keys(base.resources).map((id) => [id, 5000 * MICRO]));
+    const organelles = Object.fromEntries(
+      Object.entries(base.organelles).map(([id, level]) => [
+        id,
+        id === "nucleus" ? 8 : Math.max(level, 4),
+      ]),
+    );
+    const state = {
+      ...base,
+      tier: 6,
+      energy: 10,
+      resources: rich as typeof base.resources,
+      organelles: organelles as typeof base.organelles,
+      troops: { ...base.troops, hunter: 12, armored: 5 },
+    };
+    const rival = nearRivals(state)[0];
+    expect(rival).toBeDefined();
+    const raid = report("raid", { who: rival?.id ?? "", battle: battle(1, 2) });
+    expect(againChoice(state, raid, true)).toMatchObject({
+      order: { type: "sendRaid" },
+      refusal: null,
+    });
   });
 
   it("un refus du moteur est dit avec le chemin", () => {

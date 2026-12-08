@@ -3,7 +3,8 @@ import type { PlayerState, Report } from "@o27/core";
 import type { Order, OrganelleId, TextKey } from "@o27/data";
 import { formatCoords } from "../game/coords";
 import { noteGesture } from "../game/gestures";
-import { againOrder, againRefusal, foeOf, missingForce } from "../game/journal";
+import { againChoice, foeOf, missingForce } from "../game/journal";
+import type { AgainChoice } from "../game/journal";
 import { formatAmount, formatAway, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
@@ -61,10 +62,8 @@ export function ReportGains({ report, lang }: { readonly report: Report; readonl
 /** Un rapport : ce qui s'est passé, ce qu'on y a gagné, et ce qu'on peut faire ensuite. */
 export function JournalRow({ state, lang, report, ...actions }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  const foe = foeOf(report);
   const missing = missingForce(report);
-  const again = actions.onOrder === undefined ? null : againOrder(report);
-  const refusal = again === null ? null : againRefusal(state, again);
+  const again = againChoice(state, report, actions.onOrder !== undefined);
   return (
     <li
       className={`journal-row is-${report.kind} ${report.won ? "is-won" : "is-lost"}`}
@@ -79,6 +78,38 @@ export function JournalRow({ state, lang, report, ...actions }: Props) {
         </span>
       </div>
       <ReportGains report={report} lang={lang} />
+      <ReportNotes {...{ report, lang, missing, again }} />
+      <div className="journal-actions">
+        {hasBattle(report) && (
+          <button
+            type="button"
+            className="link-button journal-battle"
+            data-testid="journal-battle"
+            onClick={() => {
+              actions.onOpenBattle(report);
+            }}
+          >
+            {t("battle.open")} →
+          </button>
+        )}
+        <NextButtons {...{ state, lang, report, missing, again, actions }} />
+      </div>
+    </li>
+  );
+}
+
+interface NotesProps {
+  readonly report: Report;
+  readonly lang: Lang;
+  readonly missing: number | null;
+  readonly again: AgainChoice | null;
+}
+
+/** Ce que le rapport dit en plus : d'où venait le rival, la force qui manquait, un refus. */
+function ReportNotes({ report, lang, missing, again }: NotesProps) {
+  const t = (key: TextKey): string => translate(lang, key);
+  return (
+    <>
       {(report.kind === "raid" || report.kind === "defense") &&
         report.battle?.foeAt !== undefined && (
           <p className="journal-detail" data-testid="journal-foe-at">
@@ -93,62 +124,68 @@ export function JournalRow({ state, lang, report, ...actions }: Props) {
           {t("reports.missing").replace("{n}", formatCount(missing, lang))}
         </p>
       )}
-      {again !== null && refusal !== null && (
+      {again !== null && again.refusal !== null && (
         <p className="journal-refusal" data-testid="journal-again-refusal">
-          {t(refusal)}
+          {t(again.refusal)}
         </p>
       )}
-      <div className="journal-actions">
-        {hasBattle(report) && (
-          <button
-            type="button"
-            className="link-button journal-battle"
-            data-testid="journal-battle"
-            onClick={() => {
-              actions.onOpenBattle(report);
-            }}
-          >
-            {t("battle.open")} →
-          </button>
-        )}
-        {again !== null && refusal === null && actions.onOrder !== undefined && (
-          <button
-            type="button"
-            className="link-button"
-            data-testid="journal-again"
-            onClick={() => {
-              if (actions.onOrder?.(again) === true) noteGesture("again");
-            }}
-          >
-            {t("reports.again")} <span aria-hidden="true">↻</span>
-          </button>
-        )}
-        {missing !== null && actions.onOpenOrganelle !== undefined && (
-          <button
-            type="button"
-            className="link-button"
-            data-testid="journal-loss-fix"
-            onClick={() => {
-              noteGesture("lossFix");
-              actions.onOpenOrganelle?.("nursery");
-            }}
-          >
-            {t("reports.missingGo")} →
-          </button>
-        )}
-        {foe !== null && actions.onFoe !== undefined && (
-          <button
-            type="button"
-            className="link-button"
-            data-testid="journal-foe"
-            onClick={() => {
-              actions.onFoe?.(foe);
-            }}
-          >
-            {t("reports.foeOnly").replace("{name}", rivalName(state, foe) || t("reports.someone"))}
-          </button>
-        )}
-      </div>
-    </li>
+    </>
+  );
+}
+
+interface NextProps {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly report: Report;
+  readonly missing: number | null;
+  readonly again: AgainChoice | null;
+  readonly actions: Omit<RowActions, "onOpenBattle">;
+}
+
+/** Les gestes qui suivent un rapport : refaire, se renforcer, ne voir que ce rival. */
+function NextButtons({ state, lang, report, missing, again, actions }: NextProps) {
+  const t = (key: TextKey): string => translate(lang, key);
+  const foe = foeOf(report);
+  const { onOrder, onOpenOrganelle, onFoe } = actions;
+  return (
+    <>
+      {again !== null && again.order !== null && onOrder !== undefined && (
+        <button
+          type="button"
+          className="link-button"
+          data-testid="journal-again"
+          onClick={() => {
+            if (onOrder(again.order)) noteGesture("again");
+          }}
+        >
+          {t("reports.again")} <span aria-hidden="true">↻</span>
+        </button>
+      )}
+      {missing !== null && onOpenOrganelle !== undefined && (
+        <button
+          type="button"
+          className="link-button"
+          data-testid="journal-loss-fix"
+          onClick={() => {
+            noteGesture("lossFix");
+            onOpenOrganelle("nursery");
+          }}
+        >
+          {t("reports.missingGo")} →
+        </button>
+      )}
+      {foe !== null && onFoe !== undefined && (
+        <button
+          type="button"
+          className="link-button"
+          data-testid="journal-foe"
+          onClick={() => {
+            onFoe(foe);
+          }}
+        >
+          {t("reports.foeOnly").replace("{name}", rivalName(state, foe) || t("reports.someone"))}
+        </button>
+      )}
+    </>
   );
 }
