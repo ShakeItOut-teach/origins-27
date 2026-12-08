@@ -40,6 +40,8 @@ import { cellScene } from "./cell/scene";
 import { SLOT_POSITION } from "./cell/slots";
 import { TitlePage } from "./ui/TitlePage";
 import { LossNote } from "./ui/LossNote";
+import { RaidNote } from "./ui/RaidNote";
+import type { RaidResult } from "./ui/RaidNote";
 import type { Account } from "./game/api";
 import type { Community } from "./game/community";
 import type { Installer } from "./game/visit";
@@ -157,12 +159,7 @@ export function App({
   const [stockFresh, setStockFresh] = useState(0);
   const questsTab = useRef<HTMLButtonElement>(null);
   /** Résultat de la dernière attaque rentrée, et dernière attaque subie. */
-  const [raidNote, setRaidNote] = useState<{
-    at: number;
-    won: boolean;
-    gained: Readonly<Record<ResourceId, number>>;
-    losses: number;
-  } | null>(null);
+  const [raidNote, setRaidNote] = useState<RaidResult | null>(null);
   const [attackNote, setAttackNote] = useState<{
     at: number;
     rival: string;
@@ -1170,49 +1167,21 @@ export function App({
       )}
 
       {raidNote !== null && (
-        <div
-          className={`loss${raidNote.won ? " is-good" : ""}`}
-          role="status"
-          data-testid="raid-note"
-        >
-          <strong>{raidNote.won ? t("raid.won") : t("raid.lost")}</strong>
-          <span className="chest-loot">
-            {raidNote.won &&
-              (["sugar", "bricks", "proteins"] as const)
-                .filter((id) => raidNote.gained[id] >= MICRO)
-                .map((id) => (
-                  <span key={id}>
-                    <ResourceIcon id={id} />+{formatAmount(raidNote.gained[id], lang)}
-                  </span>
-                ))}
-            <span>
-              {t("hunt.losses")} : {raidNote.losses}
-            </span>
-          </span>
-          {noteBattle(raidNote.at) !== null && (
-            <button
-              type="button"
-              className="link-button"
-              data-testid="raid-note-report"
-              onClick={() => {
-                setBattle(noteBattle(raidNote.at));
-                setRaidNote(null);
-              }}
-            >
-              {t("battle.open")} →
-            </button>
-          )}
-          <button
-            type="button"
-            className="close"
-            aria-label={t("action.close")}
-            onClick={() => {
-              setRaidNote(null);
-            }}
-          >
-            ×
-          </button>
-        </div>
+        <RaidNote
+          note={raidNote}
+          lang={lang}
+          onReport={
+            noteBattle(raidNote.at) === null
+              ? null
+              : () => {
+                  setBattle(noteBattle(raidNote.at));
+                  setRaidNote(null);
+                }
+          }
+          onClose={() => {
+            setRaidNote(null);
+          }}
+        />
       )}
 
       {attackNote !== null && (
