@@ -1,9 +1,10 @@
 import { rivalName } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
-import type { TextKey } from "@o27/data";
+import type { OrganelleId, TextKey } from "@o27/data";
 import { formatCoords } from "../game/coords";
-import { foeOf } from "../game/journal";
-import { formatAmount, formatAway, translate } from "../game/text";
+import { noteGesture } from "../game/gestures";
+import { foeOf, missingForce } from "../game/journal";
+import { formatAmount, formatAway, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
 import { hasBattle, reportTitle } from "../game/reportText";
@@ -18,6 +19,7 @@ export interface RowActions {
   readonly onOpenBattle: (report: BattleReport) => void;
   /** Ne garder que les rapports avec ce rival (QV-05). */
   readonly onFoe?: (foe: string) => void;
+  readonly onOpenOrganelle?: (id: OrganelleId) => void;
 }
 
 interface Props extends RowActions {
@@ -59,6 +61,7 @@ export function ReportGains({ report, lang }: { readonly report: Report; readonl
 export function JournalRow({ state, lang, report, ...actions }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const foe = foeOf(report);
+  const missing = missingForce(report);
   return (
     <li
       className={`journal-row is-${report.kind} ${report.won ? "is-won" : "is-lost"}`}
@@ -82,6 +85,11 @@ export function JournalRow({ state, lang, report, ...actions }: Props) {
             )}
           </p>
         )}
+      {missing !== null && (
+        <p className="journal-missing" data-testid="journal-missing">
+          {t("reports.missing").replace("{n}", formatCount(missing, lang))}
+        </p>
+      )}
       <div className="journal-actions">
         {hasBattle(report) && (
           <button
@@ -93,6 +101,19 @@ export function JournalRow({ state, lang, report, ...actions }: Props) {
             }}
           >
             {t("battle.open")} →
+          </button>
+        )}
+        {missing !== null && actions.onOpenOrganelle !== undefined && (
+          <button
+            type="button"
+            className="link-button"
+            data-testid="journal-loss-fix"
+            onClick={() => {
+              noteGesture("lossFix");
+              actions.onOpenOrganelle?.("nursery");
+            }}
+          >
+            {t("reports.missingGo")} →
           </button>
         )}
         {foe !== null && actions.onFoe !== undefined && (

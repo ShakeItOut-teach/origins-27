@@ -1,5 +1,5 @@
 import { DAY_MS, createPlayer } from "@o27/core";
-import type { PlayerState, Report } from "@o27/core";
+import type { Battle, PlayerState, Report } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -9,6 +9,19 @@ import { JournalSheet } from "./JournalSheet";
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 9 * DAY_MS;
 const noop = (): void => undefined;
+
+const lost: Battle = {
+  mine: "attacker",
+  attacker: {
+    troops: [{ troop: "hunter", count: 4, each: 20, strong: false, lost: 4 }],
+    lines: [],
+    total: 80,
+    lossPercent: 100,
+  },
+  defender: { troops: [], lines: [], total: 200, lossPercent: null },
+  attackerWon: false,
+  kind: null,
+};
 
 function report(kind: Report["kind"], extra: Partial<Report> = {}): Report {
   return {
@@ -25,14 +38,16 @@ function report(kind: Report["kind"], extra: Partial<Report> = {}): Report {
   };
 }
 
-function render(reports: readonly Report[]): string {
+function render(reports: readonly Report[], full = true): string {
   const state: PlayerState = { ...createPlayer(7, SEASON, NOW), reports };
+  const actions = full ? { onOpenOrganelle: noop } : {};
   return renderToStaticMarkup(
     createElement(JournalSheet, {
       state,
       lang: "fr",
       onClose: noop,
       onOpenBattle: noop,
+      ...actions,
     }),
   );
 }
@@ -59,5 +74,17 @@ describe("les rapports, lot 2 du confort de jeu", () => {
   it("le nom du rival se touche pour ne voir que ses rapports (QV-05)", () => {
     const html = render([report("raid", { who: "o:99999", won: true })]);
     expect(html).toContain('data-testid="journal-foe"');
+  });
+
+  it("une attaque perdue dit la force qui manquait et mène à la Pouponnière (QV-06)", () => {
+    const html = render([report("raid", { who: "o:99999", won: false, battle: lost })]);
+    expect(html).toContain("Il manquait 121 de force.");
+    expect(html).toContain('data-testid="journal-loss-fix"');
+  });
+
+  it("sans les gestes branchés, le rapport reste comme avant", () => {
+    const html = render([report("raid", { who: "o:99999", won: false, battle: lost })], false);
+    expect(html).not.toContain('data-testid="journal-loss-fix"');
+    expect(html).toContain("Il manquait 121 de force.");
   });
 });

@@ -1,6 +1,6 @@
-import type { Report } from "@o27/core";
+import type { Battle, Report } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { foeReports, groupHarvests, inTab } from "./journal";
+import { foeReports, groupHarvests, inTab, missingForce } from "./journal";
 
 function report(kind: Report["kind"], extra: Partial<Report> = {}): Report {
   return {
@@ -14,6 +14,25 @@ function report(kind: Report["kind"], extra: Partial<Report> = {}): Report {
     lost: 0,
     troops: 0,
     ...extra,
+  };
+}
+
+function battle(attack: number, defense: number): Battle {
+  const side = (total: number, troops: Battle["attacker"]["troops"]) => ({
+    troops,
+    lines: [],
+    total,
+    lossPercent: 0,
+  });
+  return {
+    mine: "attacker",
+    attacker: side(attack, [
+      { troop: "hunter", count: 3, each: 10, strong: false, lost: 1 },
+      { troop: "armored", count: 2, each: 5, strong: false, lost: 0 },
+    ]),
+    defender: side(defense, []),
+    attackerWon: attack > defense,
+    kind: null,
   };
 }
 
@@ -54,5 +73,19 @@ describe("les rapports d'un seul rival (QV-05)", () => {
       report("hunt", { who: "o:1" }),
     ];
     expect(foeReports(all, "o:1")).toHaveLength(2);
+  });
+});
+
+describe("la défaite dit ce qui manquait (QV-06)", () => {
+  it("il faut dépasser l'autre camp d'au moins un", () => {
+    expect(missingForce(report("raid", { won: false, battle: battle(80, 200) }))).toBe(121);
+    expect(missingForce(report("hunt", { won: false, battle: battle(50, 50) }))).toBe(1);
+  });
+
+  it("rien à dire pour une victoire, une défense, ou sans détail du combat", () => {
+    expect(missingForce(report("raid", { won: true, battle: battle(300, 200) }))).toBeNull();
+    expect(missingForce(report("raid", { won: false }))).toBeNull();
+    const defended = { ...battle(80, 200), mine: "defender" as const };
+    expect(missingForce(report("defense", { won: false, battle: defended }))).toBeNull();
   });
 });

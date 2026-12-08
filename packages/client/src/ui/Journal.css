@@ -12,6 +12,12 @@
   font-size: 13px;
 }
 
+.journal-missing {
+  margin: 0;
+  color: var(--madder);
+  font-size: 13px;
+}
+
 .journal-foe {
   display: flex;
   flex-wrap: wrap;

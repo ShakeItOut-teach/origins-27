@@ -15,5 +15,7 @@ export const COMFORT_GESTURES = [
   "harvestGroupOpen",
   // QV-05 : les rapports d'un seul rival affichés, en touchant son nom.
   "reportsFoe",
+  // QV-06 : « Renforcer » touché sous une défaite qui dit la force qui manquait.
+  "lossFix",
 ] as const;
 export type ComfortGesture = (typeof COMFORT_GESTURES)[number];

@@ -103,8 +103,8 @@ const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode
   contest: ({ state, lang }) => <ContestSheet state={state} lang={lang} onClose={stay} />,
   rivals: ({ state, lang, onOrder }) => <RivalsView state={state} lang={lang} onOrder={onOrder} />,
   defense: (props) => <Defense {...props} />,
-  reports: ({ state, lang, onOpenBattle }) => (
-    <JournalSheet state={state} lang={lang} onClose={stay} onOpenBattle={onOpenBattle} />
+  reports: ({ state, lang, onOpenBattle, onOpenOrganelle }) => (
+    <JournalSheet {...{ state, lang, onOpenBattle, onOpenOrganelle }} onClose={stay} />
   ),
   power: ({ state, lang }) => <RankingSheet state={state} lang={lang} onClose={stay} />,
   gazette: ({ state, lang }) => <GazetteSheet state={state} lang={lang} onClose={stay} />,

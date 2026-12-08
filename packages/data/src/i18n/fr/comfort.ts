@@ -10,7 +10,10 @@ export const frComfort = {
   "gesture.keyGo": "Bouton principal touché avec Entrée",
   "gesture.harvestGroupOpen": "Récoltes regroupées dépliées",
   "gesture.reportsFoe": "Rapports d’un seul rival affichés",
+  "gesture.lossFix": "« Renforcer » touché sous une défaite",
   "reports.harvestGroup": "{n} récoltes rentrées",
   "reports.foeOnly": "Seulement les rapports avec {name}",
   "reports.foeAll": "Tous les rapports",
+  "reports.missing": "Il manquait {n} de force.",
+  "reports.missingGo": "Renforcer à la Pouponnière",
 } as const;

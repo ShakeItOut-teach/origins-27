@@ -1,7 +1,9 @@
 /**
  * Les calculs du journal des rapports : ses onglets, et le lot 2 du confort de jeu (ADR 0082) —
- * les récoltes à la suite réunies (QV-04), les rapports d'un seul rival (QV-05).
+ * les récoltes à la suite réunies (QV-04), les rapports d'un seul rival (QV-05) et la force qui
+ * manquait après une défaite (QV-06).
  */
+import { battleAdvice } from "@o27/core";
 import type { Report } from "@o27/core";
 
 /** Les onglets du journal : tout, les combats, les récoltes. */
@@ -64,4 +66,15 @@ export function foeOf(report: Report): string | null {
 /** Les rapports échangés avec ce rival seulement. */
 export function foeReports(reports: readonly Report[], foe: string): Report[] {
   return reports.filter((report) => foeOf(report) === foe);
+}
+
+/**
+ * La force qui manquait pour gagner une attaque ou une chasse perdue, telle que le moteur la
+ * compte (pas de hasard : l'attaquant doit dépasser la garde). `null` sans détail du combat.
+ */
+export function missingForce(report: Report): number | null {
+  const battle = report.battle;
+  if (report.won || battle === undefined || battle.mine !== "attacker") return null;
+  if (report.kind !== "raid" && report.kind !== "hunt") return null;
+  return battleAdvice(battle).missing;
 }
