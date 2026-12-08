@@ -3,7 +3,7 @@ import type { PlayerState, Report } from "@o27/core";
 import type { Order, OrganelleId, TextKey } from "@o27/data";
 import { formatCoords } from "../game/coords";
 import { noteGesture } from "../game/gestures";
-import { againChoice, foeOf, missingForce } from "../game/journal";
+import { againChoiceKept, foeOf, missingForce } from "../game/journal";
 import type { AgainChoice } from "../game/journal";
 import { formatAmount, formatAway, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -63,7 +63,7 @@ export function ReportGains({ report, lang }: { readonly report: Report; readonl
 export function JournalRow({ state, lang, report, ...actions }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const missing = missingForce(report);
-  const again = againChoice(state, report, actions.onOrder !== undefined);
+  const again = againChoiceKept(state, report, actions.onOrder !== undefined);
   return (
     <li
       className={`journal-row is-${report.kind} ${report.won ? "is-won" : "is-lost"}`}

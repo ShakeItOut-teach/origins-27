@@ -7,6 +7,7 @@
 import { applyOrder, battleAdvice, partyOf } from "@o27/core";
 import type { OrderErrorCode, PlayerState, Report } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
+import { keptPer } from "./recheck";
 
 /** Les onglets du journal : tout, les combats, les récoltes. */
 export type JournalTab = "all" | "fights" | "harvests";
@@ -110,6 +111,34 @@ export function againChoice(
   if (order === null) return null;
   const refusal = againRefusal(state, order);
   return refusal === null ? { order, refusal } : { order: null, refusal };
+}
+
+const keptAgain = keptPer<AgainChoice | null>();
+
+/**
+ * `againChoice`, demandé au moteur au plus une fois par seconde de jeu pour chaque rapport
+ * (QV-02 bis) : jusqu’à quarante rapports à chaque rendu, c’était le plus lourd du journal.
+ */
+export function againChoiceKept(
+  state: PlayerState,
+  report: Report,
+  canOrder: boolean,
+): AgainChoice | null {
+  const reading = {
+    key: [
+      canOrder,
+      state.tier,
+      state.zone,
+      state.expedition === null,
+      state.hunt === null,
+      state.raid === null,
+      state.move === null,
+      state.place?.x ?? "",
+      state.place?.y ?? "",
+    ].join(","),
+    amounts: [state.energy, ...Object.values(state.troops)],
+  };
+  return keptAgain(report, state.now, reading, () => againChoice(state, report, canOrder));
 }
 
 /** Pourquoi le moteur refuserait de refaire l'envoi, dit avec le chemin ; `null` s'il l'accepte. */

@@ -3,6 +3,7 @@ import type { Battle, Report } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import {
   againChoice,
+  againChoiceKept,
   againOrder,
   againRefusal,
   foeReports,
@@ -164,5 +165,33 @@ describe("« Refaire » (QV-08)", () => {
     const order = againOrder(report("raid", { who: "o:99999", battle: battle(1, 2) }));
     expect(order).not.toBeNull();
     if (order !== null) expect(againRefusal(state, order)).not.toBeNull();
+  });
+});
+
+describe("« Refaire », demandé moins souvent (QV-02 bis)", () => {
+  it("la réponse gardée dit la même chose, et suit des troupes parties", () => {
+    const base = createPlayer(7, 0, 1000);
+    const rich = Object.fromEntries(Object.keys(base.resources).map((id) => [id, 5000 * MICRO]));
+    const organelles = Object.fromEntries(
+      Object.entries(base.organelles).map(([id, level]) => [
+        id,
+        id === "nucleus" ? 8 : Math.max(level, 4),
+      ]),
+    );
+    const ready = {
+      ...base,
+      tier: 6,
+      energy: 10,
+      resources: rich as typeof base.resources,
+      organelles: organelles as typeof base.organelles,
+      troops: { ...base.troops, hunter: 12, armored: 5 },
+    };
+    const raid = report("raid", { who: nearRivals(ready)[0]?.id ?? "", battle: battle(1, 2) });
+    expect(againChoiceKept(ready, raid, true)).toEqual(againChoice(ready, raid, true));
+    expect(againChoiceKept(ready, raid, true)?.refusal).toBeNull();
+    // Dans la même seconde, les troupes sont parties : le refus arrive tout de suite.
+    const gone = { ...ready, now: ready.now + 250, troops: base.troops };
+    expect(againChoiceKept(gone, raid, true)).toEqual(againChoice(gone, raid, true));
+    expect(againChoiceKept(gone, raid, true)?.refusal).not.toBeNull();
   });
 });

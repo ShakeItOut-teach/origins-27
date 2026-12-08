@@ -5,7 +5,7 @@
  */
 import type { PlayerState } from "@o27/core";
 import type { Gesture, TextKey } from "@o27/data";
-import { constructionIdle, researchIdle } from "./idle";
+import { constructionIdleKept, researchIdleKept } from "./idle";
 import { researchParts } from "./research";
 import type { ResearchPart } from "./research";
 import { translate } from "./text";
@@ -245,7 +245,7 @@ export function rubricsWaiting(facts: WaitingFacts): Partial<Record<Rubric, Wait
   if (isVisible("apexRace", state.tier) && state.apex === null) {
     found.apex = { count: 1, tone: "reward" };
   }
-  if (researchIdle(state)) found.cell = IDLE;
+  if (researchIdleKept(state)) found.cell = IDLE;
   return found;
 }
 
@@ -304,7 +304,7 @@ export function tabsWaiting(
   state?: PlayerState,
 ): Partial<Record<Tab, Waiting>> {
   const found: Partial<Record<Tab, Waiting>> = {};
-  if (state !== undefined && constructionIdle(state)) found.cell = IDLE;
+  if (state !== undefined && constructionIdleKept(state)) found.cell = IDLE;
   for (const tab of tabsOf(context)) {
     let sum: Waiting | undefined;
     for (const rubric of rubricsOf(tab, context)) sum = addWaiting(sum, rubrics[rubric]);

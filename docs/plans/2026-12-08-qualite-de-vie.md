@@ -115,6 +115,13 @@ ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant �
   au lot 2 : « Refaire » demande au moteur, pour chaque rapport d'attaque ou de chasse affiché
   (jusqu'à 40), si l'envoi serait accepté, à chaque rendu.
 - **Mesure :** le temps d'un rendu de la barre d'onglets, avant et après.
+- **Fait :** livré le 08/12/2026 (`client/src/game/recheck.ts`). La réponse du moteur est gardée
+  une seconde de jeu ; elle est redemandée tout de suite quand ce qu'elle lit change (chantier ou
+  évolution lancés, palier, organites, réserves dépensées, troupes parties, sortie en cours). Seule
+  une hausse (des réserves qui montent) attend la seconde suivante : la pastille ou « Refaire »
+  arrive au plus une seconde plus tard, ce qu'elle dit ne change pas. Mesuré sur ordinateur, 400
+  rendus d'un joueur au dernier palier sans rien de payable, 40 rapports d'attaque : la barre
+  d'onglets passe de 0,84 ms à 0,22 ms par rendu, « Refaire » sur 40 rapports de 1,5 ms à 0,40 ms.
 
 ## Lot 3 — Rien ne se perd
 

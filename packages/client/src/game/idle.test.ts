@@ -2,7 +2,7 @@ import { MICRO, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { MAX_RELEASED_TIER } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { constructionIdle, researchIdle } from "./idle";
+import { constructionIdle, constructionIdleKept, researchIdle, researchIdleKept } from "./idle";
 import { addWaiting, idleCount, idleGesture, rubricsWaiting, tabsWaiting } from "./tabs";
 
 const RICH = { sugar: 1e6 * MICRO, bricks: 1e6 * MICRO, proteins: 1e6 * MICRO } as const;
@@ -114,5 +114,21 @@ describe("la mesure de la pastille « rien ne tourne » (QV-02)", () => {
     expect(
       rubricsWaiting({ ...calm, state: { ...poor, tier: MAX_RELEASED_TIER } }).cell,
     ).toBeUndefined();
+  });
+});
+
+describe("« rien ne tourne », demandé moins souvent (QV-02 bis)", () => {
+  it("la réponse gardée dit la même chose que le moteur, et suit un chantier lancé ou des réserves dépensées", () => {
+    const rich = { ...builder(), now: 50_000 };
+    const poor = { ...createPlayer(1, 0, 50_000), tier: 1 };
+    expect(constructionIdleKept(rich)).toBe(constructionIdle(rich));
+    expect(constructionIdleKept(poor)).toBe(constructionIdle(poor));
+    const lab = {
+      ...rich,
+      tier: MAX_RELEASED_TIER,
+      organelles: { ...rich.organelles, nucleus: 5 },
+    };
+    expect(researchIdleKept(lab)).toBe(researchIdle(lab));
+    expect(researchIdleKept({ ...lab, resources: poor.resources })).toBe(false);
   });
 });

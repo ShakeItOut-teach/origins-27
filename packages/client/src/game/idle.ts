@@ -7,6 +7,8 @@ import { applyOrder } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { EVOLUTION_IDS, ORGANELLE_IDS } from "@o27/data";
 import type { Order } from "@o27/data";
+import { keptOne } from "./recheck";
+import type { Reading } from "./recheck";
 import { isVisible } from "./unlock";
 
 function accepted(state: PlayerState, order: Order): boolean {
@@ -26,4 +28,34 @@ export function constructionIdle(state: PlayerState): boolean {
 export function researchIdle(state: PlayerState): boolean {
   if (!isVisible("evolutions", state.tier) || state.research !== null) return false;
   return EVOLUTION_IDS.some((evolution) => accepted(state, { type: "research", evolution }));
+}
+
+/** Ce que les deux questions lisent dans l'état : le reste ne change pas la réponse. */
+function idleReading(state: PlayerState): Reading {
+  return {
+    key: [
+      state.tier,
+      state.construction === null,
+      state.research === null,
+      state.mutations.length,
+      ...Object.values(state.organelles),
+      ...Object.values(state.evolutions),
+    ].join(","),
+    amounts: Object.values(state.resources),
+  };
+}
+
+const keptConstruction = keptOne<boolean>();
+const keptResearch = keptOne<boolean>();
+
+/** `constructionIdle`, demandé au moteur au plus une fois par seconde de jeu (QV-02 bis). */
+export function constructionIdleKept(state: PlayerState): boolean {
+  if (!isVisible("buildSlots", state.tier) || state.construction !== null) return false;
+  return keptConstruction(state.now, idleReading(state), () => constructionIdle(state));
+}
+
+/** `researchIdle`, demandé au moteur au plus une fois par seconde de jeu (QV-02 bis). */
+export function researchIdleKept(state: PlayerState): boolean {
+  if (!isVisible("evolutions", state.tier) || state.research !== null) return false;
+  return keptResearch(state.now, idleReading(state), () => researchIdle(state));
 }
