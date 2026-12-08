@@ -95,6 +95,13 @@ export const frCell = {
   "label.level": "Niveau",
   "label.perSecond": "par seconde",
   "label.perMinute": "par minute",
+  "counter.gain": "+{n}",
+  "counter.rate.gain": "+{n} par minute",
+  "counter.rate.loss": "−{n} par minute",
+  "counter.rateShort.gain": "+{n}/min",
+  "counter.rateShort.loss": "−{n}/min",
+  "counter.of": "/{n}",
+  "counter.energyNext": "+1 · {t}",
   "label.cell": "Votre cellule",
   "label.cellFigure": "Fig. 1. — Votre cellule, vue au microscope.",
 

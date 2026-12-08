@@ -185,6 +185,7 @@ export { HARVESTS_KEPT, REPORTS_KEPT } from "./reports";
 export { drillBonus, drillMaxLevel, drillOffer, drillPercent } from "./drills";
 export type { DrillOffer } from "./drills";
 export { crisisFamily, crisisKind, crisisOf, crisisPercent, crisisRate } from "./crisis";
+export { isFull, netRate, nextEnergyIn } from "./reserves";
 export type { Crisis, CrisisPhase } from "./crisis";
 export { speciesOf } from "./species";
 export { museumPlate, seasonOver } from "./museum";

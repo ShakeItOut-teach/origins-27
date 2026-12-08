@@ -95,6 +95,13 @@ export const enCell = {
   "label.level": "Level",
   "label.perSecond": "per second",
   "label.perMinute": "per minute",
+  "counter.gain": "+{n}",
+  "counter.rate.gain": "+{n} per minute",
+  "counter.rate.loss": "−{n} per minute",
+  "counter.rateShort.gain": "+{n}/min",
+  "counter.rateShort.loss": "−{n}/min",
+  "counter.of": "/{n}",
+  "counter.energyNext": "+1 · {t}",
   "label.cell": "Your cell",
   "label.cellFigure": "Fig. 1. — Your cell, under the microscope.",
 

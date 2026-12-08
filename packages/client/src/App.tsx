@@ -17,7 +17,6 @@ import {
   nextOpening,
   rivalName as nameOfRival,
   upkeepRate,
-  capacity,
   describeCreature,
   levelCost,
   levelDuration,
@@ -45,7 +44,6 @@ import {
   formatAway,
   formatCountdown,
   formatDuration,
-  formatPerMinute,
   saveScience,
   savedScience,
   setScience,
@@ -76,7 +74,7 @@ import { hasBattle } from "./game/reportText";
 import type { BattleReport } from "./game/reportText";
 import { BuildQueue } from "./ui/BuildQueue";
 import { BuildingNote } from "./ui/BuildingNote";
-import { EnergyIcon, OrganelleIcon, ResourceIcon } from "./ui/icons";
+import { OrganelleIcon, ResourceIcon } from "./ui/icons";
 import { CellCanvas, MapView } from "./ui/OnDemandViews";
 import { openingName } from "./ui/CalendarSheet";
 import { useChestOpening } from "./ui/useChestOpening";
@@ -98,6 +96,9 @@ import { HelpButton } from "./ui/HelpButton";
 import { HelpSheet } from "./ui/HelpSheet";
 import { helpWaiting } from "./game/help";
 import { TutorialLayer } from "./ui/TutorialLayer";
+import { Counters } from "./ui/Counters";
+import { TAP_IDLE_MS } from "./game/taps";
+import type { Tap } from "./game/taps";
 import { useTutorial } from "./game/useTutorial";
 import { useNewReports } from "./game/reports-seen";
 import { useMapTabOnFocus } from "./game/mapFocus";
@@ -118,11 +119,6 @@ interface Props {
 const ADVANCED_SEEN_KEY = "o27.plus-loin.vu";
 /** Durée du rougeoiement après un coup reçu. */
 const ALARM_FLASH_MS = 6000;
-
-/** Les touchers comptent dans la production affichée tant qu'on touche ; 10 s sans toucher, on repart de zéro. */
-const TAP_IDLE_MS = 10_000;
-/** Le chiffre reste en gras tant qu'on touche (un toucher de moins de deux secondes). */
-const TAP_BOLD_MS = 2_000;
 
 function canAfford(state: PlayerState, organelle: OrganelleId, toLevel: number): boolean {
   const cost = levelCost(state, organelle, toLevel);
@@ -209,7 +205,7 @@ export function App({
   // Une partie neuve s'ouvre sur la page de titre ; « Naître » la lève et fait naître la cellule.
   const [titlePage, setTitlePage] = useState(state.counters.harvests === 0);
   const [newborn, setNewborn] = useState(false);
-  const [taps, setTaps] = useState<readonly { readonly at: number; readonly gained: number }[]>([]);
+  const [taps, setTaps] = useState<readonly Tap[]>([]);
   const [fullFlash, setFullFlash] = useState(0);
 
   const [absenceSeen, setAbsenceSeen] = useState(false);
@@ -566,63 +562,17 @@ export function App({
         }
       />
       <TutorialLayer t={t} view={tutorial} />
-      <header className="counters">
-        {counters.map((id) => {
-          // Ce que les touchers de la dernière minute ont rapporté, en plus de la production.
-          const wall = Date.now();
-          const latest = taps.at(-1)?.at ?? 0;
-          const recent = id === "sugar" && wall - latest <= TAP_IDLE_MS ? taps : [];
-          const tapped = recent.reduce((sum, entry) => sum + entry.gained, 0);
-          const lastTap = recent.at(-1)?.at ?? 0;
-          const tapping = wall - lastTap < TAP_BOLD_MS;
-          const full = state.resources[id] >= capacity(state, id);
-          // Ce que la cellule gagne vraiment : sa production, moins ce que mangent les troupes.
-          const rate =
-            crisisRate(state, productionRate(state, id)) - (id === "sugar" ? upkeepRate(state) : 0);
-          return (
-            <div
-              key={id === "sugar" ? `${id}-${String(fullFlash)}` : id}
-              className={`counter${full ? " is-full" : ""}${id === "sugar" && fullFlash > 0 && full ? " shake" : ""}`}
-              data-testid={`counter-${id}`}
-            >
-              <ResourceIcon id={id} />
-              <span className="counter-value">{formatAmount(state.resources[id], lang)}</span>
-              <span className="counter-label">{full ? t("state.full") : t(`resource.${id}`)}</span>
-              {((show("productionRate") && rate !== 0) || tapped > 0) && (
-                <span
-                  className={`counter-rate${rate + tapped / 60_000 < 0 ? " is-negative" : ""}${tapping ? " is-tapping" : ""}`}
-                  data-testid={`rate-${id}`}
-                >
-                  {rate * 60_000 + tapped >= 0 ? "+" : "−"}
-                  {formatPerMinute(Math.abs(rate * 60_000 + tapped), lang)}
-                  {show("energy") ? "/min" : ` ${t("label.perMinute")}`}
-                  {tapped > 0 && (
-                    <strong key={lastTap} className="counter-tap" data-testid="rate-tap">
-                      +{formatPerMinute(tapped, lang)}
-                    </strong>
-                  )}
-                </span>
-              )}
-            </div>
-          );
-        })}
-        {show("energy") && (
-          <div className="counter counter-energy" data-testid="counter-energy">
-            <EnergyIcon />
-            <span className="counter-value">
-              {state.energy}
-              <small>/{BALANCE.energy.max}</small>
-            </span>
-            <span className="counter-label">{t("label.energy")}</span>
-            {state.energy < BALANCE.energy.max && (
-              <span className="counter-rate" data-testid="energy-next">
-                +1 ·{" "}
-                {formatDuration(state.energyAt + BALANCE.energy.regenSeconds * 1000 - state.now)}
-              </span>
-            )}
-          </div>
-        )}
-      </header>
+      <Counters
+        state={state}
+        lang={lang}
+        t={t}
+        ids={counters}
+        rates={show("productionRate")}
+        energy={show("energy")}
+        taps={taps}
+        wall={Date.now()}
+        fullFlash={fullFlash}
+      />
 
       {show("calendar") && upcoming !== null && (
         <button

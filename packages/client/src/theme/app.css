@@ -88,77 +88,6 @@ p {
 }
 
 /* Compteurs */
-.counters {
-  display: flex;
-  gap: var(--space-5);
-  min-height: 84px;
-  align-items: flex-start;
-}
-
-.counter {
-  display: grid;
-  grid-template-columns: auto auto;
-  column-gap: var(--space-2);
-  align-items: center;
-  justify-items: start;
-}
-
-.counter-value {
-  font-family: var(--font-number);
-  font-weight: 500;
-  font-size: 40px;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.counter-label {
-  grid-column: 1 / -1;
-  font-family: var(--font-text);
-  font-style: italic;
-  font-size: 18px;
-  color: var(--ink-soft);
-}
-
-.counter-rate {
-  grid-column: 1 / -1;
-  font-family: var(--font-number);
-  font-size: 13px;
-  color: var(--algae);
-}
-
-.counter-rate.is-negative {
-  color: var(--eosin);
-}
-
-/* On touche la cellule : le chiffre vert s'épaissit, et ce que rapportent les touchers apparaît. */
-.counter-rate.is-tapping {
-  font-weight: 700;
-}
-
-.counter-tap {
-  display: inline-block;
-  margin-left: var(--space-1);
-  font-weight: 700;
-  animation: tap-pop 320ms ease-out;
-}
-
-@keyframes tap-pop {
-  from {
-    transform: translateY(4px);
-    opacity: 0.4;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .counter-tap {
-    animation: none;
-  }
-}
-
 /* L'âge du serveur : le jour de la saison, toujours visible. */
 .season-day {
   position: fixed;
@@ -401,10 +330,6 @@ p {
   min-width: var(--touch);
   padding: 0 var(--space-2);
   font-size: 16px;
-}
-
-.counter.is-full .counter-label {
-  color: var(--eosin);
 }
 
 .icon-sugar {
@@ -891,10 +816,6 @@ p {
   display: none;
 }
 
-.counter-energy .counter-value {
-  font-size: 32px;
-}
-
 .icon-energy {
   color: var(--algae);
 }
@@ -980,29 +901,6 @@ p {
   color: var(--eosin);
 }
 
-/* Trois compteurs sur un téléphone : on resserre, sans retour à la ligne */
-.counter-label,
-.counter-rate {
-  white-space: nowrap;
-}
-
-.counters:has(.counter-energy) {
-  gap: var(--space-4);
-}
-
-.counters:has(.counter-energy) .counter-value {
-  font-size: 30px;
-}
-
-.counter-value small {
-  font-size: 0.5em;
-  color: var(--ink-soft);
-}
-
-.counters:has(.counter-energy) .counter-rate {
-  font-size: 11px;
-}
-
 /* Palier 4 : cellules filles, proies, combat */
 .icon-proteins {
   color: var(--algae);
@@ -1023,18 +921,6 @@ p {
 .place.is-fighting {
   border-color: var(--on-dark);
   animation: breathe 0.6s ease-in-out infinite;
-}
-
-.counters:has(.counter-energy):has([data-testid="counter-proteins"]) {
-  gap: var(--space-3);
-}
-
-.counters:has(.counter-energy):has([data-testid="counter-proteins"]) .counter-value {
-  font-size: 24px;
-}
-
-.counters:has(.counter-energy):has([data-testid="counter-proteins"]) .counter-label {
-  font-size: 15px;
 }
 
 .troops,
@@ -1420,11 +1306,6 @@ p {
   font-family: var(--font-number);
   font-size: 13px;
   color: var(--ink-soft);
-}
-
-/* Le bouton de langue ne recouvre plus les compteurs quand ils sont quatre */
-.counters:has(.counter-energy):has([data-testid="counter-proteins"]) {
-  margin-top: var(--space-5);
 }
 
 /* La bulle à attraper pendant une attaque */
@@ -2851,14 +2732,6 @@ p.season-next {
   --chest-tone: var(--eosin);
 }
 
-/* Aux grands nombres, les compteurs passent à la ligne plutôt que de sortir de l'écran. */
-.counters {
-  max-width: 100%;
-  flex-wrap: wrap;
-  justify-content: center;
-  row-gap: var(--space-2);
-}
-
 /* Essai accéléré : un rappel discret en bas à gauche, sous les fenêtres, qui s'ouvre vers le haut. */
 .speed-badge {
   position: fixed;
@@ -3428,26 +3301,6 @@ body.trial {
   100% {
     opacity: 0.85;
     transform: translate(var(--dx), var(--dy)) scale(0.6);
-  }
-}
-
-.counter-value {
-  display: inline-block;
-  transform-origin: left center;
-}
-
-.counter.is-gaining .counter-value {
-  animation: gain 460ms 420ms ease-out;
-}
-
-.counter.is-gaining svg {
-  animation: gain 460ms 420ms ease-out;
-}
-
-@keyframes gain {
-  35% {
-    transform: translateY(-2px);
-    color: var(--verdigris);
   }
 }
 

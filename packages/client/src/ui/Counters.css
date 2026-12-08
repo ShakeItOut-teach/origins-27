@@ -1,0 +1,135 @@
+/*
+ * Les compteurs en tête de page (Counters.tsx) : le chiffre en Plex Mono, son nom dessous en
+ * légende, le gain en vert-de-gris, le manque en garance (charte, § 6). Aux grands nombres, ils
+ * passent à la ligne plutôt que de sortir de l'écran.
+ */
+.counters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-5);
+  max-width: 100%;
+  min-height: 84px;
+}
+
+.counter {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: var(--space-2);
+  align-items: center;
+  justify-items: start;
+}
+
+.counter-value {
+  display: inline-block;
+  transform-origin: left center;
+  font-family: var(--font-number);
+  font-weight: 500;
+  font-size: 40px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.counter-value small {
+  font-size: 0.5em;
+  color: var(--ink-soft);
+}
+
+.counter-energy .counter-value {
+  font-size: 32px;
+}
+
+.counter-label {
+  grid-column: 1 / -1;
+  white-space: nowrap;
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--ink-soft);
+}
+
+.counter.is-full .counter-label {
+  color: var(--eosin);
+}
+
+.counter-rate {
+  grid-column: 1 / -1;
+  white-space: nowrap;
+  font-family: var(--font-number);
+  font-size: 13px;
+  color: var(--algae);
+}
+
+.counter-rate.is-negative {
+  color: var(--eosin);
+}
+
+/* On touche la cellule : le chiffre vert s'épaissit, et ce que rapportent les touchers apparaît. */
+.counter-rate.is-tapping {
+  font-weight: 700;
+}
+
+.counter-tap {
+  display: inline-block;
+  margin-left: var(--space-1);
+  font-weight: 700;
+  animation: tap-pop 320ms ease-out;
+}
+
+@keyframes tap-pop {
+  from {
+    transform: translateY(4px);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Un gain soudain : le compteur sursaute (GainFlights.tsx). */
+.counter.is-gaining .counter-value,
+.counter.is-gaining svg {
+  animation: gain 460ms 420ms ease-out;
+}
+
+@keyframes gain {
+  35% {
+    transform: translateY(-2px);
+    color: var(--verdigris);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .counter-tap {
+    animation: none;
+  }
+}
+
+/* Trois compteurs sur un téléphone : on resserre. */
+.counters:has(.counter-energy) {
+  column-gap: var(--space-4);
+}
+
+.counters:has(.counter-energy) .counter-value {
+  font-size: 30px;
+}
+
+.counters:has(.counter-energy) .counter-rate {
+  font-size: 11px;
+}
+
+/* Quatre : plus serrés encore, et plus bas, pour que le bouton de langue ne les recouvre pas. */
+.counters:has(.counter-energy):has([data-testid="counter-proteins"]) {
+  column-gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.counters:has(.counter-energy):has([data-testid="counter-proteins"]) .counter-value {
+  font-size: 24px;
+}
+
+.counters:has(.counter-energy):has([data-testid="counter-proteins"]) .counter-label {
+  font-size: 15px;
+}
