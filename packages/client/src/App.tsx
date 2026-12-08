@@ -79,6 +79,7 @@ import { BattleSheet } from "./ui/BattleSheet";
 import { hasBattle } from "./ui/JournalSheet";
 import type { BattleReport } from "./ui/JournalSheet";
 import { BuildQueue } from "./ui/BuildQueue";
+import { BuildingNote } from "./ui/BuildingNote";
 import { EnergyIcon, OrganelleIcon, ResourceIcon } from "./ui/icons";
 import { CellCanvas, MapView } from "./ui/OnDemandViews";
 import { openingName } from "./ui/CalendarSheet";
@@ -1500,24 +1501,7 @@ function OrganelleSheet({
         )}
         {id === "nucleus" && <NucleusPart {...{ state, lang, canUpgrade, onResearch, onOrder }} />}
 
-        {building && (
-          <p className="sheet-building">
-            {t("state.building")} · {formatDuration(building.endsAt - state.now)}
-          </p>
-        )}
-        {building && state.boosts > 0 && (
-          <button
-            type="button"
-            className="button button-small button-quiet"
-            data-testid="boost-construction"
-            onClick={() => {
-              onOrder({ type: "useBoost", target: "construction" });
-            }}
-          >
-            {t("action.boost").replace("{t}", formatAway(BALANCE.boost.minutes * 60_000, lang))} ·{" "}
-            {t("boost.left").replace("{n}", String(state.boosts))}
-          </button>
-        )}
+        {building && <BuildingNote {...{ state, lang, building, onOrder }} />}
 
         {queuedHere.length > 0 && (
           <p className="sheet-note" data-testid="sheet-queued">
