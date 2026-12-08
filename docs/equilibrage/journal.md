@@ -1815,11 +1815,11 @@ organisme rapporte une accélération d'une heure.
 fois l'accélérateur ouvert (`useBoost`, palier 7) ; avant, l'ennemi n'est pas noté et reste
 nouveau.
 
-**Méthode.** Celle de RA-01 (entrée précédente) : `simulateHuman`, 27 jours, chemins fermés,
-graines 1, 4, 7 … 34, quatre rythmes. Le même code joué deux fois : `newFoeBoosts` à 0 (avant),
-puis à 1 (après). Le témoin à 0 redonne exactement les chiffres de l'entrée RA-01. Les robots
-dépensent leurs accélérateurs dès qu'ils en ont (`packages/bots/src/human.ts`) : leur réserve
-finit à 0.
+**Méthode.** Celle de RA-01 (entrée « des défensifs bien gardés », plus haut) : `simulateHuman`,
+27 jours, chemins fermés, graines 1, 4, 7 … 34, quatre rythmes. Le même code joué deux fois :
+`newFoeBoosts` à 0 (avant), puis à 1 (après). Le témoin à 0 redonne exactement les chiffres de
+l'entrée RA-01. Les robots dépensent leurs accélérateurs dès qu'ils en ont
+(`packages/bots/src/human.ts`) : leur réserve finit à 0.
 
 | Rythme   | Règle                | Rang médian | p90 | Pire rang (graine) | Puissance | Gagnés | Perdus |
 | -------- | -------------------- | ----------- | --- | ------------------ | --------- | ------ | ------ |
