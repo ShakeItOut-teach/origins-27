@@ -201,8 +201,12 @@ prêt pour la saison de janvier vient après.
   - les trois fourches entrent ensemble dans la table de déblocage ;
   - les robots jouent des saisons entières dans le vrai moteur, et le journal d'équilibrage
     le dit ;
-  - l'écart de puissance entre les trois souffles en fin de saison tient sous la cible de
-    6 points (8,5 points des jours 17 à 21 dans l'estimation du 2026-12-06) ;
+  - l'écart de puissance entre les branches **sans risque** d'une même fourche tient sous
+    6 points, toute la saison (cible changée par l'ADR 0079, décision 4 : une branche offensive,
+    le Grand prédateur, a le droit de rapporter davantage à un joueur présent et n'y est pas
+    tenue) ;
+  - le Grand prédateur rapporte plus à qui attaque bien, avec plus de risque, sans malus de
+    branche (ADR 0079, décisions 3, et ADR 0069, décision 7) ;
   - un joueur déjà au-delà du jour 4 quand la mise en ligne arrive passe ses fourches à son
     rythme (spécification, parties 8 et 14 ; `C-16`, `B-20`).
 - **Retour au serveur d'avant :** depuis RJ-04, l'appareil écrit les troupes de branche (à 0)
@@ -216,6 +220,35 @@ prêt pour la saison de janvier vient après.
   choix d'un corps est noté `choosePath:<corps>:<souffle>:<perception>` quand le souffle et la
   perception sont pris : un corps se compte sous `choosePath:<corps>` et `choosePath:<corps>:%`.
 - **Attend :** RJ-03, RJ-05, RJ-06, RJ-08
+- **Où on en est (réglage des branches, 08/12/2026).** Fait, mesuré par les robots dans le vrai
+  moteur (journal d'équilibrage, entrée RJ-09) : la Colonie baisse (−10 % → −2 % d'entretien,
+  ADR 0079, décision 2) ; la suite 2 de l'audit des 27 chemins, reprise par le propriétaire
+  (l'Œil et la Boussole sous les 6 points, le souffle après le jour 17), par deux troupes de
+  branche : la Guetteuse (4/11 → 3/7) et la Verrière (1/4 → 1/5). Les branches sans risque finissent sous
+  6 points dans les trois fourches au rythme « dix » (deux séries de mondes) et au rythme
+  agressif ; au rythme récolteur, la Coque et la Colonie restent à 6,3 à 7,9 points aux jours 21
+  à 27, d'abord parce que la Coque y passe sous la saison sans corps (journal). Reste à faire :
+  - **la Colonie à la source** : retirer son pourcentage de l'entretien déjà réduit, au lieu de
+    l'additionner aux autres bonus (spécification, partie 16, point 10), à écrire par
+    `backend-senior` ; ou −1 %, mesuré : la cible tient alors pour les trois rythmes ;
+  - **le Grand prédateur** (ADR 0079, décision 3) : rien n'a changé. Aucun chiffre de
+    `data` ne le rend plus payant pour qui attaque : son attaque portée à +40 % ne change
+    rien pour les robots. Le gain demande une règle nouvelle, à écrire par `backend-senior` :
+    le butin d'une attaque **gagnée** grandit d'un pourcentage de branche (une statistique
+    nouvelle, lue par une fonction de branche de `core/paths.ts` à l'endroit où le butin
+    d'un pillage gagné est chargé, et dans le duel entre humains), jamais en défense, en
+    récolte ni en chasse ;
+  - **le mesurer** : les robots ne peuvent mesurer ni ce gain ni le risque. Leurs réserves de
+    sucre et de briques sont pleines à la fin de chaque jour à partir du jour 17, leur armée suit
+    un budget d'entretien, et ils n'envoient que des groupes bien plus forts que la garde :
+    un butin de pillage augmenté de 60 % ne leur rapporte rien, et ils ne perdent aucun
+    pillage. Il faut des robots qui dépensent leur butin (une armée nourrie par le pillage) et
+    qui prennent un vrai risque (suite 1 de l'audit, branche `risque-attaque`), puis les
+    mesures en ligne ;
+  - **la Boussole** : son avantage (trajets −20 %) ne se voit pas dans la puissance, et les
+    robots ne s'en servent pas (autant de chasses avec ou sans). À mesurer par le temps gagné :
+    sorties faites par jour, ressources rapportées par heure de connexion ;
+  - l'ouverture elle-même (la table de déblocage), et les autres conditions ci-dessus.
 
 ## Lot 3 — Un océan neuf à chaque saison
 
@@ -349,7 +382,7 @@ prêt pour la saison de janvier vient après.
 | RJ-06 | 27 chemins | oui            | à faire                                                                                                                  |
 | RJ-07 | 27 chemins | oui            | moteur construit, fermé ; écran à faire                                                                                  |
 | RJ-08 | 27 chemins | oui            | moteur construit sans l’adaptation des organismes, fermé ; adaptation, robot adaptatif, vitrine `paths` et écran à faire |
-| RJ-09 | 27 chemins | oui            | à faire                                                                                                                  |
+| RJ-09 | 27 chemins | oui            | branches sans risque réglées ; Grand prédateur, mesures du risque et ouverture à faire                                   |
 | RJ-10 | océan neuf | non            | à faire                                                                                                                  |
 | RJ-11 | océan neuf | maquettes      | à faire                                                                                                                  |
 | RJ-12 | océan neuf | non            | à faire                                                                                                                  |

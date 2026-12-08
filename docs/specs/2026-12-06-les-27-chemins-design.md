@@ -161,11 +161,20 @@ régulière et tient quand l'air manque. Une formule à deux nombres par branche
 
 ### Fourche 3 — Le corps (jour 17, palier 11)
 
-| Branche         | Effet                                                        | Caractère                                   | Troupe          |
-| --------------- | ------------------------------------------------------------ | ------------------------------------------- | --------------- |
-| Coque           | défense **+15 %**                                            | thèque de plaques de craie, percée de pores | Coccolithophore |
-| Colonie         | entretien de toutes les cellules filles **−10 %** (`upkeep`) | cellules sœurs reliées autour de la cellule | Volvox          |
-| Grand prédateur | attaque **+15 %**                                            | couronne de peignes et bouche               | Cténophore      |
+| Branche         | Effet                                                       | Caractère                                   | Troupe          |
+| --------------- | ----------------------------------------------------------- | ------------------------------------------- | --------------- |
+| Coque           | défense **+15 %**                                           | thèque de plaques de craie, percée de pores | Coccolithophore |
+| Colonie         | entretien de toutes les cellules filles **−2 %** (`upkeep`) | cellules sœurs reliées autour de la cellule | Volvox          |
+| Grand prédateur | attaque **+15 %**                                           | couronne de peignes et bouche               | Cténophore      |
+
+**Réglé par RJ-09 (ADR 0079, journal d'équilibrage).** La Colonie passe de −10 % à **−2 %**
+d'entretien : les bonus d'entretien s'additionnent (Noyau, Frugalité, entretien partagé de
+l'alliance, Dormance) et font déjà plus de −50 % au jour 17 ; ses points se retiraient d'un
+entretien déjà réduit et l'allégeaient de 22 à 26 %, une avance sans risque de 25 à 35 points
+de puissance. Le Grand prédateur ne change pas : aucun chiffre ne le rend plus payant pour qui
+attaque, il y faut une règle (partie 16). Dans chaque fourche, les troupes de branche pèsent
+autant dans la puissance (attaque + défense, à 2 points près) : la Guetteuse passe de 4/11 à
+3/7, la Verrière de 1/4 à 1/5 (partie 5).
 
 Au corps, la branche n'a qu'un nom, le même à l'écran et dans les termes de la biologie
 (`packages/data/src/i18n/fr/paths.ts`) ; la troupe a son mot simple à l'écran (Cuirassée de
@@ -203,7 +212,7 @@ protéines, durée de naissance, sorte de proie contre laquelle elle compte doub
 
 | Troupe (mot simple)                          | Att. | Déf. | Charge | Entr. | Prix        | Durée | Forte contre |
 | -------------------------------------------- | ---- | ---- | ------ | ----- | ----------- | ----- | ------------ |
-| **Diatomée** (Verrière) — Photosynthèse      | 1    | 4    | 3      | 2     | 60 / 50 / 2 | 60 s  | `aggressive` |
+| **Diatomée** (Verrière) — Photosynthèse      | 1    | 5    | 3      | 2     | 60 / 50 / 2 | 60 s  | `aggressive` |
 | **Beggiatoa** (Filament) — Chimiosynthèse    | 4    | 2    | 1      | 2     | 90 / 30 / 4 | 60 s  | `soft`       |
 | **Metopus** (Cilié des vases) — Fermentation | 3    | 3    | 2      | 2     | 70 / 40 / 3 | 50 s  | `fleeing`    |
 | Venimeuse `toxic`                            | 4    | 1    | 1      | 2     | 90 / 30 / 4 | 60 s  | `soft`       |
@@ -219,7 +228,7 @@ Elles s'ouvrent au jour 4, un jour avant les troupes de rang 2 à gènes (palier
 | Troupe (mot simple)                         | Att. | Déf. | Charge | Entr. | Prix           | Durée | Forte contre |
 | ------------------------------------------- | ---- | ---- | ------ | ----- | -------------- | ----- | ------------ |
 | **Nauplius** (Larve nageuse) — Magnétosomes | 8    | 2    | 5      | 3     | 200 / 90 / 12  | 110 s | `fleeing`    |
-| **Érythropsidinium** (Guetteuse) — Ocelle   | 4    | 11   | 3      | 3     | 160 / 160 / 12 | 150 s | `aggressive` |
+| **Érythropsidinium** (Guetteuse) — Ocelle   | 3    | 7    | 3      | 3     | 160 / 160 / 12 | 150 s | `aggressive` |
 | **Foraminifère** (Englobeuse) — Pseudopodes | 6    | 4    | 9      | 3     | 190 / 120 / 10 | 150 s | `soft`       |
 | Rotifère `rotifer`                          | 9    | 2    | 2      | 3     | 220 / 90 / 12  | 150 s | `soft`       |
 | Tardigrade `tardigrade`                     | 4    | 12   | 2      | 3     | 160 / 160 / 12 | 150 s | `aggressive` |
@@ -337,7 +346,7 @@ deux premiers sont les exemples que le propriétaire a vus.
 | **Fermentation + Coque**      | Pendant la crise anoxique (un monde sur trois ; le monde 27 des robots la tire), les mieux classés perdent jusqu'à 25 % de production (`maxMalusPercent`, `packages/data/src/events.ts` ; `effectFor`, `crisis.ts`). Les robots perdent 24 % de sucre le jour 19 : leur armée a faim et fond (de 370 à 156 Venimeuses, graine 1). La Fermentation ne perd rien et nourrit toute son armée ; la Coque la défend (+15 %, ×2 contre un Grand prédateur). C'est l'espèce qui tient la zone sans air. |
 | **Ocelle + Grand prédateur**  | L'Ocelle voit les troupes exactes de sa cible là où un autre se ferait déjouer (deux niveaux d'espion de plus). Le Grand prédateur choisit une Colonie (rapport des forces +38 %) et évite une Coque (−33 %) : il ne se trompe plus de proie.                                                                                                                                                                                                                                                    |
 | Chimiosynthèse + Magnétosomes | Fort dès le jour 4 dans les profondeurs (+18 % de sucre), et des trajets 20 % plus courts : le pillard du début de saison.                                                                                                                                                                                                                                                                                                                                                                       |
-| Photosynthèse + Colonie       | +15 % de sucre en zone éclairée et −10 % d'entretien : un quart d'armée en plus à nourrir pendant la course à l'APEX (jour 21).                                                                                                                                                                                                                                                                                                                                                                  |
+| Photosynthèse + Colonie       | +15 % de sucre en zone éclairée et −2 % d'entretien : quelques cellules de plus à nourrir pendant la course à l'APEX (jour 21).                                                                                                                                                                                                                                                                                                                                                                  |
 | Pseudopodes + Grand prédateur | Attaque +15 % et butin +25 % : le pilleur de fin de saison.                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | Fermentation + Pseudopodes    | Une zone anoxique affaiblit la garde des organismes de 30 % (`guardPercent`, `packages/data/src/events.ts`) et la production de tous ; la Fermentation y produit à plein et y pille plus.                                                                                                                                                                                                                                                                                                        |
 
@@ -610,6 +619,17 @@ Ce que les données ne savent pas dire aujourd'hui, et que le moteur devra appre
    avec la règle « jamais deux multiplicateurs » ;
 7. les branches des organismes simulés (suite tirée à part) et leur adaptation par époque ;
 8. le chemin dans la vitrine, la planche et le compte des espèces du Muséum.
+
+Proposées par RJ-09 (ADR 0079), pas encore construites :
+
+9. le butin d'une attaque **gagnée** (pillage d'un organisme, duel) plus grand d'un
+   pourcentage de branche pour le Grand prédateur : une statistique nouvelle, lue par une
+   fonction de branche (`packages/core/src/paths.ts`) là où le butin d'une attaque gagnée
+   est chargé, jamais en défense, en récolte ni en chasse. Elle ne vaut que si le joueur a la
+   place de ranger ce butin : les robots, réserves pleines dès le jour 17, n'en tirent rien
+   (journal) ;
+10. le pourcentage de la Colonie retiré de l'entretien **déjà réduit** par les autres bonus,
+    au lieu de s'y additionner : son chiffre dirait alors ce qu'il fait, plancher compris.
 
 Où on en est (RJ-04, RJ-07, RJ-08) : les points 1 à 6 sont construits pour les trois fourches,
 fermés en ligne ; le point 7, pour les branches des organismes aux trois fourches ; leur

@@ -1491,3 +1491,187 @@ comme la foule.
 `usage_ordres` sous `choosePath:<corps>:<souffle>:<perception>`, l'espèce entière, sans
 identifiant de joueur ; un refus est noté de même. Les duels gardent les trois branches des
 deux camps dans `attaques.resultat`. La requête qui les lit reste à écrire avec RJ-09.
+
+## 2026-12-08 — Les 27 chemins : le réglage des branches sans risque (RJ-09, ADR 0079)
+
+**Intentions :**
+
+1. La Colonie n'est plus la branche qui fait tout (ADR 0079, décision 2) : dans chaque fourche,
+   les branches **sans risque** finissent à moins de 6 points d'écart de puissance (ADR 0079,
+   décision 4). Une branche offensive, le Grand prédateur, n'y est pas tenue.
+2. La suite 2 de l'audit des 27 chemins (`docs/audits/2026-12-08-audit-27-chemins.md`), reprise
+   par le propriétaire : l'Œil et la Boussole sous les 6 points, et l'écart du souffle après le
+   jour 17. Ce sont des branches sans risque : la cible de 6 points s'y applique (notre lecture
+   de l'ADR 0079 ; le propriétaire n'a rien tranché sur l'Œil).
+3. Le Grand prédateur rapporte plus à qui attaque bien, avec plus de risque, sans malus de
+   branche (ADR 0079, décision 3 ; ADR 0069, décision 7).
+
+**Méthode.** Toujours la même graine jouée deux fois, avec et sans la fourche mesurée, et l'écart
+de puissance de l'une à l'autre (médiane de neuf graines par branche). Les autres fourches sont
+prises dans les deux saisons. Le souffle : sans fourche, puis le souffle seul
+(`paths: ["breath"]`) ; la perception : le souffle seul, puis le souffle et la perception ; le
+corps : le souffle et la perception, puis les trois (`paths: true`). Graines 0 à 26 (les 27
+espèces, neuf par branche), 27 jours, dans deux séries de mondes :
+
+- **monde 27** : graine du monde 27, place 4 (celles de RJ-04 à RJ-08) ;
+- **mondes de l'audit** : graine du monde 1000 + 7 × graine, place 13 × graine modulo 500 (ceux
+  de l'audit, un monde par graine).
+
+Les rythmes sont ceux de `HumanProfile` (`packages/bots/src/profiles.ts`) : « dix »
+(`HUMAN_TEN_A_DAY`, deux pillages par jour), « agressif » (le même, six pillages par jour) et
+« récolteur » (le même, aucun pillage). Les deux derniers ne sont que des réglages de
+`simulateHuman`, pas des profils du dépôt. Le programme de mesure est hors du dépôt.
+
+**Pourquoi l'audit et RJ-08 ne disaient pas la même chose sur la Colonie** (+7,5 à +15 points
+contre +26 à +38). L'audit compare chaque saison à des saisons **d'autres mondes** sans fourche
+(le témoin) : l'écart d'un monde à l'autre est plus grand que l'effet d'une branche (par
+exemple, au rythme « dix », Colonie +0,5 % et Grand prédateur −13,2 % à la fermeture contre ce
+témoin). Et dans ses mondes, la Colonie ne sert presque à rien (ci-dessous). Nous retenons la
+mesure par paires (la même graine avec et sans), dans les deux séries de mondes.
+
+### La Colonie : d'où venait son avance
+
+Les bonus d'entretien **s'additionnent** (`modifierPercent`, `packages/core/src/stats.ts`) :
+Noyau (−2 % par niveau au-delà du premier), évolution Frugalité (−3 % par niveau), entretien
+partagé de l'alliance (−3 % par niveau), mutation Dormance (−15 %), avec un plancher à −75 %
+(`BALANCE.modifierFloorPercent`). Chez les robots du monde 27, ils font déjà **−54 % au jour 17
+et −61 % au jour 27**. Les 10 points de la Colonie se retirent alors d'un entretien déjà réduit :
+de 46 à 36 % du prix de départ au jour 17, soit **−22 % d'entretien réel** ; de 39 à 29 % au
+jour 27, **−26 %**. Les robots font naître des cellules tant que leur budget d'entretien le
+permet (`upkeepBudget`, `packages/bots/src/raider.ts`) : le même budget nourrit une armée
+d'entretien 28 à 35 % plus grande, faite surtout de cellules de rang 4. C'est le gain mesuré
+par RJ-08 (+26 à +38 %), et ce qui n'y était pas expliqué.
+
+Dans les mondes de l'audit, les robots touchent le plancher de −75 % dès le jour 13 (médiane) :
+la Colonie, à −10 % comme à −2 %, n'y ajoute rien. Son effet dépend donc surtout de la distance
+au plancher.
+
+**Changement :** `BALANCE.paths.branches.colony`, entretien **−10 % → −2 %**. Deux points
+allègent l'entretien réel de 4 à 5 % aux niveaux des robots du monde 27. Un test du moteur le
+garde (`packages/core/src/paths-body.test.ts` : de −54 à −60 % d'autres bonus, la Colonie
+n'allège pas l'entretien réel de plus de 6 %) ; il échoue avec −10.
+
+**Corps, monde 27, gain de puissance dû au corps, médiane de neuf graines :**
+
+| Corps (rythme)         | Jour 17      | Jour 18       | Jour 19       | Jour 21      | Jour 24      | Jour 27      |
+| ---------------------- | ------------ | ------------- | ------------- | ------------ | ------------ | ------------ |
+| Coque (dix)            | +1,6 → +1,7  | +1,9 → +2,6   | +5,8 → +6,0   | +2,5 → +2,5  | +1,4 → +1,5  | +1,3 → +1,1  |
+| Colonie (dix)          | +34,8 → +6,8 | +33,2 → +7,0  | +38,0 → +9,6  | +32,4 → +6,4 | +28,0 → +5,4 | +26,1 → +4,6 |
+| Grand prédateur (dix)  | +1,1 → +1,1  | +1,3 → +1,1   | +4,7 → +4,7   | +1,2 → +1,2  | +0,5 → +0,4  | +0,3 → +0,4  |
+| Coque (agressif)       | +3,1 → +3,4  | +5,6 → +5,7   | +7,9 → +8,7   | +2,0 → +2,3  | +0,8 → +0,8  | +0,2 → −0,3  |
+| Colonie (agressif)     | +34,0 → +7,4 | +33,6 → +10,2 | +38,4 → +11,6 | +29,1 → +6,0 | +27,6 → +4,9 | +29,7 → +5,4 |
+| Grand prédateur (agr.) | +1,7 → +1,8  | +5,2 → +5,3   | +7,2 → +7,3   | −0,1 → 0,0   | −0,2 → −0,2  | 0,0 → +0,4   |
+| Coque (récolteur)      | +0,5 → +0,5  | +1,1 → +1,1   | +4,1 → +4,1   | +1,3 → +1,6  | −3,6 → −3,3  | −1,7 → −1,3  |
+| Colonie (récolteur)    | +35,1 → +6,3 | +32,4 → +6,3  | +37,2 → +8,7  | +33,8 → +8,3 | +27,8 → +4,6 | +29,6 → +5,0 |
+| Grand prédateur (réc.) | +0,7 → +0,6  | +1,2 → +1,2   | +3,6 → +3,6   | +3,1 → +3,4  | +1,0 → +1,0  | +1,5 → +1,6  |
+
+(avant → après ; « après » compte aussi la Guetteuse et la Verrière ci-dessous). Écart entre la
+Coque et la Colonie, les deux branches sans risque : de 25 à 35 points avant ; après, **3,5 à 5,1
+points** au rythme « dix », **2,9 à 5,7** au rythme « agressif », et **4,6 à 7,9** au rythme
+« récolteur ». **Cible manquée pour le récolteur aux jours 21 à 27 (6,3 à 7,9 points)**, d'abord
+parce que la Coque y passe sous la saison sans corps (−3,3 % au jour 24, sur les neuf graines) :
+sa troupe coûte 380 briques, et un robot qui ne pille pas en manque. À −1 %, mesuré sur les mêmes
+graines, la Colonie fait +2,4 à +6,1 % (récolteur) et +2,6 à +6,5 % (dix) : la cible tient
+partout, mais une branche à « 1 % de moins » ne dit plus rien au joueur. Nous gardons −2 %, et la
+vraie correction est une règle (ci-dessous).
+
+**Corps, mondes de l'audit, rythme « dix » :** Colonie +1,2 à +2,5 % avant comme après (au
+plancher, son entretien ne compte pas) ; Coque +1,6 à +4,7 % ; Grand prédateur +0,9 à +2,9 %.
+Écart sous 3 points, avant et après.
+
+**Ce qui corrigerait à la source, et demande une règle (à `backend-senior`) :** retirer le
+pourcentage de la Colonie de l'entretien **déjà réduit** par les autres bonus, au lieu de
+l'additionner à eux. Son chiffre dirait alors ce qu'il fait (« 5 % de moins » vaudrait 5 %
+partout, plancher compris).
+
+### L'Œil : la Guetteuse pesait plus que ses sœurs
+
+La puissance compte une cellule fille pour son attaque plus sa défense (`troopPower`,
+`packages/core/src/power.ts`). La Guetteuse valait 4 + 11 = 15, la Larve nageuse 8 + 2 = 10 et
+l'Englobeuse 6 + 4 = 10, pour un prix voisin : c'était un vrai avantage dans le jeu (classement
+de puissance, défense), pas seulement dans la mesure. Le +15 % de défense de l'Œil, lui, ne compte
+pas dans la puissance.
+
+**Changement :** Guetteuse (`erythropsidinium`, `packages/data/src/path-troops.ts`) attaque
+**4 → 3**, défense **11 → 7** : 10, comme ses sœurs, et toujours la meilleure défense des trois.
+Un test des données le garde : dans une fourche, les troupes de branche pèsent autant dans la
+puissance, à 2 points près (`packages/data/src/paths.test.ts`).
+
+**Perception, gain de puissance dû à la perception, médiane de neuf graines (avant → après) :**
+
+| Monde, branche    | Jour 9       | Jour 10      | Jour 12      | Jour 13      | Jour 15      | Jour 17      | Jour 21     | Jour 27     |
+| ----------------- | ------------ | ------------ | ------------ | ------------ | ------------ | ------------ | ----------- | ----------- |
+| 27, Boussole      | +3,4 → +3,3  | +4,7 → +4,6  | +5,7 → +5,6  | +3,5 → +3,4  | +0,9 → +0,9  | +0,7 → +0,7  | −0,4 → −0,4 | −1,8 → −1,8 |
+| 27, Œil           | +13,9 → +3,6 | +20,0 → +5,2 | +22,9 → +5,7 | +18,3 → +3,7 | +12,7 → +1,2 | +8,9 → +0,6  | +1,8 → −1,1 | −0,6 → −2,1 |
+| 27, Englobeuse    | +3,5 → +3,4  | +5,3 → +5,0  | +5,7 → +5,7  | +4,1 → +3,8  | +1,1 → +1,1  | +1,6 → +1,0  | −1,1 → −1,1 | −1,7 → −1,5 |
+| audit, Boussole   | +4,4 → +4,2  | +5,5 → +5,5  | +7,4 → +6,3  | +4,9 → +4,4  | +1,6 → +1,0  | +1,5 → +1,3  | −0,4 → 0,0  | −2,5 → −2,5 |
+| audit, Œil        | +16,8 → +4,3 | +25,7 → +6,0 | +26,9 → +6,3 | +23,3 → +5,5 | +17,5 → +1,6 | +14,0 → +1,4 | +5,7 → −0,7 | −0,3 → −2,6 |
+| audit, Englobeuse | +5,7 → +4,1  | +6,2 → +5,8  | +6,9 → +6,7  | +4,4 → +4,0  | +0,9 → +0,6  | +0,6 → +0,6  | 0,0 → −0,1  | −2,3 → −2,3 |
+
+Écart entre les trois branches : de 10 à 17 points (monde 27) et de 12 à 20 points (audit) aux
+jours 9 à 13 avant ; après, **1 point au plus** au monde 27 et **2,3 points au plus** dans les
+mondes de l'audit, toute la saison.
+
+**La Boussole** (trajets −20 %) : son avantage ne se voit pas dans la puissance, et les robots
+ne s'en servent pas : 440 chasses gagnées par saison avec elle, 439 sans (monde 27). L'écart
+qu'on lui voit vient de la mesure, pas du jeu : un joueur qui revient plus souvent fait plus de
+sorties dans le même temps. Nous ne la gonflons pas. Mesure juste proposée : les sorties faites
+par jour (chasses, pillages, récoltes) et les ressources rapportées par heure de connexion, à
+rythme égal.
+
+### Le souffle : la Verrière pesait moins que ses sœurs
+
+Les robots nourrissent une armée en proportion de leur sucre : la Chimiosynthèse (+18 % dans les
+abysses) et la Fermentation (+8 %) menaient tôt. Mais la Photosynthèse restait derrière plus que
+son sucre ne l'explique : la Verrière valait 1 + 4 = 5 dans la puissance, le Filament 4 + 2 = 6
+et le Cilié des vases 3 + 3 = 6. Essai d'abord avec la seule Photosynthèse portée à +8 % et +3 %
+par zone (monde 27 et audit) : écart encore de 6,1 à 7,1 points aux jours 8 à 10 ; abandonné.
+
+**Changement :** Verrière (`diatom`) défense **4 → 5** : 6, comme ses sœurs. Son prix ne change
+pas. Les effets des trois souffles ne changent pas.
+
+**Souffle, gain de puissance dû au souffle, médiane de neuf graines (avant → après) :**
+
+| Monde, branche        | Jour 4 | Jour 6      | Jour 8      | Jour 10      | Jour 12      | Jour 14     | Jour 17     | Jour 19     | Jour 21     | Jour 24     | Jour 27     |
+| --------------------- | ------ | ----------- | ----------- | ------------ | ------------ | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- |
+| 27, Photosynthèse     | +1,0   | +3,4 → +8,4 | +3,2 → +8,2 | +3,1 → +9,0  | +4,4 → +10,7 | +3,9 → +7,4 | +0,1 → +2,1 | +3,0 → +3,7 | +1,7 → +1,7 | +3,6 → +3,7 | +3,8 → +3,9 |
+| 27, Chimiosynthèse    | +6,5   | +9,6        | +9,7        | +10,6        | +8,9         | +6,2        | +2,7        | −0,8        | −0,1        | −0,6        | −0,1        |
+| 27, Fermentation      | +2,7   | +7,7        | +8,3        | +9,0         | +9,3         | +6,0        | +2,0        | +1,5        | +0,1        | +0,8        | +2,3        |
+| audit, Photosynthèse  | +1,1   | +3,2 → +7,4 | +2,8 → +7,8 | +3,0 → +10,2 | +4,4 → +12,1 | +4,6 → +8,2 | +1,4 → +4,2 | +3,2 → +5,1 | +2,3 → +3,8 | +2,6 → +3,2 | +1,8 → +2,2 |
+| audit, Chimiosynthèse | +6,4   | +9,0        | +9,6        | +11,3        | +9,8         | +7,5        | +4,0        | +0,3        | −0,7        | −1,6        | −1,8        |
+| audit, Fermentation   | +2,7   | +7,7        | +8,2        | +8,9         | +10,2        | +5,2        | +4,7        | +1,6        | +1,3        | +0,3        | −0,4        |
+
+(la Chimiosynthèse et la Fermentation ne bougent pas : leur troupe ne change pas.) Écart entre
+les souffles : de 5,8 à 8,3 points aux jours 6 à 10 avant ; après, **0,7 à 3,0 points** des jours
+6 à 17, **1,8 à 4,8** des jours 19 à 27, et **5,3 à 5,5 au jour 4**, le jour du choix (avant la
+première Verrière). Sous 6 partout. **Après le jour 17**, l'écart était déjà de 1,8 à 4,2 points
+dans cette mesure avant le changement (1,8 à 4,8 après) : les 9 à 12 points de l'audit viennent de sa comparaison
+à d'autres mondes, pas du jeu.
+
+### Le Grand prédateur : rien ne change, faute de pouvoir le mesurer
+
+- **Son attaque.** Portée de +15 % à **+40 %** (essai, graines 18 à 26, monde 27) : aucun
+  changement pour les robots, ni en puissance (rythme agressif : −1,1 à +6,9 % contre −0,2 à
+  +7,2 % à +15 %), ni en pillages gagnés (594 sur 594). Ils gagnent déjà tous leurs pillages.
+- **Plus de butin au pillage gagné** (essai hors du dépôt : le butin d'un pillage gagné par un
+  Grand prédateur multiplié par 1,3 puis 1,6, le moteur remis ensuite à l'identique) : **aucun
+  gain** pour les robots, ni en puissance ni même en butin rangé (1 402 294 à +60 % contre
+  1 464 242). Leurs réserves de sucre et de briques sont **pleines à la fin de chaque jour à
+  partir du jour 17** (médiane 100 %, sauf le jour 19, 47 % de sucre) : ce qu'ils rapportent de
+  plus ne trouve pas de place. Et leur armée suit un budget d'entretien, pas leur butin.
+- **Le risque.** Les robots ne perdent aucun pillage : 594 sur 594 au rythme agressif, 198 sur
+  198 au rythme « dix », avec ou sans corps, avant et après. Ils envoient la force voulue avec
+  une marge de 30 %, puis ajoutent les porteuses, qui ajoutent aussi leur force. **Nous ne
+  pouvons pas mesurer le risque du Grand prédateur avec ces robots** ; nous ne donnons pas de
+  chiffre.
+
+Aucun chiffre du Grand prédateur ne change donc. Ce qu'il faut, et qui n'est pas de `data` :
+une règle de butin des attaques gagnées pour la branche, des robots qui dépensent leur butin et
+prennent un vrai risque (suite 1 de l'audit), puis les mesures en ligne (plan, RJ-09).
+
+### Le jeu en ligne ne bouge pas
+
+Saisons sans aperçu, graines 0 à 26, monde 27, rythmes « dix » et « absent » (54 saisons) : le
+rapport de chaque saison est **identique**, jour par jour, avant et après le changement (même
+puissance, mêmes cellules, mêmes combats, même fermeture). La table de déblocage n'ouvre
+toujours rien.
