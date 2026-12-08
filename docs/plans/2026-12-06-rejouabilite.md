@@ -94,12 +94,11 @@ prêt pour la saison de janvier vient après.
   version doit encore comprendre la réponse du serveur, et le nouveau client celle d'un
   serveur pas encore à jour (`C-16`). Le journal d'équilibrage note la mesure avant et après.
 - **Mesure :** la répartition des évolutions exprimées, avant et après.
-- **Attend :** RJ-02 (la maquette de l'arbre sans point jaune est validée)
+- **Attend :** RJ-02 (la maquette de l'arbre sans point jaune n'est pas refusée, ADR 0081)
 - **Où on en est (moteur, données et robots, 08/12/2026, branche `rj-03-sans-tirage`).** Fait :
   - **moteur** : plus de `seasonDraw` ni de `SeasonDraw` ; `evolutionBonus(id, level)` donne le
     même effet dans tous les mondes ; `researchOffer` ne bloque plus d'évolution « dormante ».
-    `battle.ts` ne lisait rien du tirage : sa fonction `favoured` (l'avantage d'une cellule
-    au combat) s'appelle maintenant `hasEdge`, pour que la recherche ne la confonde plus ;
+    `battle.ts` ne lisait rien du tirage : il n'est pas touché ;
   - **données** : `dormantPerBranch` et `favouredPercent` retirés de `BALANCE` et du schéma ;
   - **robots** : ils expriment la moins avancée (plus la favorisée d'abord) ; un test vérifie
     qu'ils expriment les douze ;
@@ -127,25 +126,35 @@ prêt pour la saison de janvier vient après.
     l'état ne change pas : rien ne lui propose de recharger ;
   - **quand le retirer** : dans une mise en ligne suivante, quand ce changement est en ligne
     (serveur et site) et que la saison en cours est effacée (ses ordres gardés, table `ordres`,
-    peuvent porter ce motif). Le texte « Dormante cette saison » (`state.dormant`) ne sert pas
-    à ce refus : le site n'affiche pas le motif d'un refus du serveur.
-- **Reste à l'interface (`interface-senior`).** Le site a été touché au plus juste pour
-  compiler : plus d'appel au tirage, `favoured: false` sur chaque médaillon d'évolution,
-  `badge={null}` dans le détail, plus de motif « dormante » dans `researchTree.ts`, les
-  évolutions comptées sur douze dans `AdvancedSheet.tsx`, et ses tests. À retirer :
-  - `ui/EvolutionPanel.tsx` : la phrase `label.seasonDraw` (« Cette saison, dans chaque
-    branche, une évolution dort… »), toujours affichée et désormais fausse ;
-  - `ui/ResearchTree.tsx` : le point jaune (`node.favoured`, cercle `research-tree-favour`) ;
-  - `ui/ResearchTree.css` : `.research-tree-favour` et les règles `.is-dormant` (vérifier ce
-    qu'elles partagent avec `.is-missing`) ;
-  - `game/researchTree.ts` : le champ `favoured` de `TreeNode` (faux partout), `"dormant"` de
-    `TreeLook`, le commentaire de `tag` qui cite « Dormante » ;
-  - `ui/TreeDetail.tsx` : la prop `badge`, `null` partout (`EvolutionDetail`, `DrillDetail`,
-    `GeneDetail`) ;
-  - les textes, en français et en anglais : `label.seasonDraw`, `label.favoured`,
-    `state.dormant` (`i18n/*/cell.ts`), `tree.caption.dormant`, `tree.state.runningFavoured`
-    (`i18n/*/tree.ts`) ;
-  - les captures téléphone et ordinateur de l'arbre sans point jaune.
+    peuvent porter ce motif). Le site n'affiche pas le motif d'un refus du serveur : aucun texte
+    n'est gardé pour lui (`state.dormant` est retiré avec l'écran).
+- **L'interface (`interface-senior`, 08/12/2026, même branche).** Faite en suivant la maquette
+  « l'arbre sans point jaune » de RJ-02, que le propriétaire n'a pas refusée (ADR 0081) :
+  - la phrase « Cette saison, dans chaque branche, une évolution dort… » a quitté le panneau
+    des évolutions (`ui/EvolutionPanel.tsx`) ;
+  - le point jaune « favorisée » (`ui/ResearchTree.tsx`, `.research-tree-favour`) et la forme
+    « dormante » (`"dormant"` de `TreeLook`, règles `.is-dormant`) ont disparu ; le gène pas
+    encore porté garde son allure pâle et pointillée (`.is-missing`) ;
+  - le champ `favoured` de `TreeNode` et la prop `badge` de `TreeDetail` (avec sa pastille)
+    sont retirés ;
+  - les textes qui ne servaient plus, en français et en anglais : `label.seasonDraw`,
+    `label.favoured`, `state.dormant`, `tree.caption.dormant`, `tree.state.runningFavoured` ;
+  - le test `ui/EvolutionPanel.test.ts` rend le panneau dans cinq mondes, en français et en
+    anglais : aucun mot du tirage, un seul cercle par médaillon (plus de pastille), et chacune
+    des douze dit son niveau ;
+  - les captures téléphone (375 × 812) et ordinateur (1280 × 800), en français et en anglais
+    (l'arbre, la page entière, la fiche de Sobriété), sont rangées hors du dépôt, dans
+    `capture/rejouabilite/rj-03-arbre/`, avec l'outil qui les refait et ses contrôles : douze
+    médaillons, aucun mot du tirage, aucun défilement de côté, cibles de 44 px au moins.
+- **Reste :** le verdict du gardien, puis la mise en ligne ; plus tard, retirer le code de
+  refus `"dormant"` (plus haut, « quand le retirer »).
+- **Suites (tâches à part, après RJ-03) :**
+  - `equilibrage` : regarder Sobriété, qui pèse lourd maintenant qu'elle ne dort plus
+    (journal, entrée RJ-03), et refaire au monde 27 les mesures de RJ-04 à RJ-09, faites quand
+    Sobriété et Enzymes y dormaient ;
+  - `backend-senior` : noter en ligne l'évolution choisie (`research:<évolution>` dans
+    `usage_ordres`, comme `choosePath`), avec son test serveur, pour voir la répartition chez
+    les vrais joueurs (`C-17`).
 
 ### RJ-04 — La fourche dans le moteur, les données et le serveur
 
@@ -473,7 +482,7 @@ prêt pour la saison de janvier vient après.
 | ----- | ---------- | -------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | RJ-01 | 27 chemins | non            | fait                                                                                                                     |
 | RJ-02 | 27 chemins | maquettes      | maquettes vues, réponses dans l'ADR 0081 ; gravures à faire                                                              |
-| RJ-03 | 27 chemins | oui            | moteur, données et robots faits ; écran à faire                                                                          |
+| RJ-03 | 27 chemins | oui            | moteur, données, robots et écran faits ; verdict du gardien et mise en ligne à faire                                     |
 | RJ-04 | 27 chemins | non            | construit, fermé en ligne (ADR 0077)                                                                                     |
 | RJ-05 | 27 chemins | oui            | à faire                                                                                                                  |
 | RJ-06 | 27 chemins | oui            | à faire                                                                                                                  |
