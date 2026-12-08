@@ -1915,11 +1915,13 @@ d'autres livraisons sont arrivées entre-temps (réglage des branches, tirage de
 | deux     | avant | 48          | 78  | 81 (7)             | 46 627    | 0      | 0      | 97 %                 |
 | deux     | après | 48          | 54  | 79 (19)            | 45 220    | 0      | 0      | 42 %                 |
 
-**Le début de saison** ne recule pas, malgré le Noyau ×4 : pour les cinq rythmes, les paliers 4
-à 8 sont atteints les mêmes jours (médiane : jours 1 à 5), et la puissance médiane des jours 1 à 5
-est égale ou plus haute qu'avant (« dix » : 1 610 / 2 425 / 3 050 / 3 920 / 6 722 avant,
+**Le début de saison** ne recule presque pas, malgré le Noyau ×4 : pour les cinq rythmes, les
+paliers 4 à 8 sont atteints les mêmes jours (médiane : jours 1 à 5). La puissance médiane est plus
+haute qu'avant aux jours 1 à 4 pour les cinq rythmes ; au jour 5, elle est plus haute pour
+« agressif », « trois » et « deux », et un peu plus basse pour « dix » (6 722 → 6 670, −0,8 %) et
+« récolte » (6 700 → 6 627, −1,1 %). « dix » : 1 610 / 2 425 / 3 050 / 3 920 / 6 722 avant,
 1 855 / 2 700 / 3 320 / 3 980 / 6 670 après ; « trois » : 705 → 855 au jour 1, 2 082 → 3 035 au
-jour 5). La réserve plus grande compense : on n'attend plus qu'elle soit pleine pour acheter.
+jour 5. La réserve plus grande compense : on n'attend plus qu'elle soit pleine pour acheter.
 
 **Lecture.**
 
