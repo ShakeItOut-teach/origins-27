@@ -13,5 +13,7 @@ export const COMFORT_GESTURES = [
   "keyGo",
   // QV-04 : une ligne de récoltes regroupées dépliée dans les rapports.
   "harvestGroupOpen",
+  // QV-05 : les rapports d'un seul rival affichés, en touchant son nom.
+  "reportsFoe",
 ] as const;
 export type ComfortGesture = (typeof COMFORT_GESTURES)[number];

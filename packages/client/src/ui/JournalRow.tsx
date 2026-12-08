@@ -1,6 +1,8 @@
+import { rivalName } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { formatCoords } from "../game/coords";
+import { foeOf } from "../game/journal";
 import { formatAmount, formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
@@ -14,6 +16,8 @@ function isTaken(report: Report): boolean {
 
 export interface RowActions {
   readonly onOpenBattle: (report: BattleReport) => void;
+  /** Ne garder que les rapports avec ce rival (QV-05). */
+  readonly onFoe?: (foe: string) => void;
 }
 
 interface Props extends RowActions {
@@ -54,6 +58,7 @@ export function ReportGains({ report, lang }: { readonly report: Report; readonl
 /** Un rapport : ce qui s'est passé, ce qu'on y a gagné, et ce qu'on peut faire ensuite. */
 export function JournalRow({ state, lang, report, ...actions }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
+  const foe = foeOf(report);
   return (
     <li
       className={`journal-row is-${report.kind} ${report.won ? "is-won" : "is-lost"}`}
@@ -77,18 +82,32 @@ export function JournalRow({ state, lang, report, ...actions }: Props) {
             )}
           </p>
         )}
-      {hasBattle(report) && (
-        <button
-          type="button"
-          className="link-button journal-battle"
-          data-testid="journal-battle"
-          onClick={() => {
-            actions.onOpenBattle(report);
-          }}
-        >
-          {t("battle.open")} →
-        </button>
-      )}
+      <div className="journal-actions">
+        {hasBattle(report) && (
+          <button
+            type="button"
+            className="link-button journal-battle"
+            data-testid="journal-battle"
+            onClick={() => {
+              actions.onOpenBattle(report);
+            }}
+          >
+            {t("battle.open")} →
+          </button>
+        )}
+        {foe !== null && actions.onFoe !== undefined && (
+          <button
+            type="button"
+            className="link-button"
+            data-testid="journal-foe"
+            onClick={() => {
+              actions.onFoe?.(foe);
+            }}
+          >
+            {t("reports.foeOnly").replace("{name}", rivalName(state, foe) || t("reports.someone"))}
+          </button>
+        )}
+      </div>
     </li>
   );
 }

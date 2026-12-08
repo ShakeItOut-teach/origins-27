@@ -1,6 +1,6 @@
 import type { Report } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { groupHarvests, inTab } from "./journal";
+import { foeReports, groupHarvests, inTab } from "./journal";
 
 function report(kind: Report["kind"], extra: Partial<Report> = {}): Report {
   return {
@@ -42,5 +42,17 @@ describe("les récoltes à la suite réunies (QV-04)", () => {
   it("les combats restent un par un", () => {
     const entries = groupHarvests([report("raid"), report("hunt")]);
     expect(entries.map((entry) => entry.kind)).toEqual(["one", "one"]);
+  });
+});
+
+describe("les rapports d'un seul rival (QV-05)", () => {
+  it("garde les attaques données, reçues et les renforts avec lui, rien d'autre", () => {
+    const all = [
+      report("raid", { who: "o:1" }),
+      report("defense", { who: "o:1" }),
+      report("raid", { who: "o:2" }),
+      report("hunt", { who: "o:1" }),
+    ];
+    expect(foeReports(all, "o:1")).toHaveLength(2);
   });
 });

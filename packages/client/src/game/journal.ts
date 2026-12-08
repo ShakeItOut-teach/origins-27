@@ -1,6 +1,6 @@
 /**
- * Les calculs du journal des rapports : ses onglets, et les récoltes à la suite réunies (QV-04,
- * lot 2 du confort de jeu, ADR 0082).
+ * Les calculs du journal des rapports : ses onglets, et le lot 2 du confort de jeu (ADR 0082) —
+ * les récoltes à la suite réunies (QV-04), les rapports d'un seul rival (QV-05).
  */
 import type { Report } from "@o27/core";
 
@@ -53,4 +53,15 @@ export function groupHarvests(reports: readonly Report[]): JournalEntry[] {
   }
   close();
   return entries;
+}
+
+/** Le rival d'un rapport, s'il en a un : attaque donnée, reçue ou renforts. */
+export function foeOf(report: Report): string | null {
+  const withRival = report.kind === "raid" || report.kind === "defense" || report.kind === "escort";
+  return withRival && report.who !== "" ? report.who : null;
+}
+
+/** Les rapports échangés avec ce rival seulement. */
+export function foeReports(reports: readonly Report[], foe: string): Report[] {
+  return reports.filter((report) => foeOf(report) === foe);
 }

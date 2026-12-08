@@ -9,5 +9,8 @@ export const enComfort = {
   "gesture.keyTab": "Tab opened with the keyboard (1 to 7)",
   "gesture.keyGo": "Main button pressed with Enter",
   "gesture.harvestGroupOpen": "Grouped harvests opened",
+  "gesture.reportsFoe": "Reports of one rival shown",
   "reports.harvestGroup": "{n} harvests brought home",
+  "reports.foeOnly": "Only reports with {name}",
+  "reports.foeAll": "All reports",
 } as const;

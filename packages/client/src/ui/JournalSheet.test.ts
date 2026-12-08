@@ -55,4 +55,9 @@ describe("les rapports, lot 2 du confort de jeu", () => {
     expect(html.match(/data-testid="journal-group"/g)).toHaveLength(1);
     expect(html).not.toContain('data-testid="journal-row"');
   });
+
+  it("le nom du rival se touche pour ne voir que ses rapports (QV-05)", () => {
+    const html = render([report("raid", { who: "o:99999", won: true })]);
+    expect(html).toContain('data-testid="journal-foe"');
+  });
 });

@@ -1,4 +1,34 @@
 /* Le confort des rapports (lot 2 du confort de jeu, ADR 0082). */
+.journal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+}
+
+.journal-actions .link-button {
+  min-height: var(--touch);
+  padding: 0;
+  font-size: 13px;
+}
+
+.journal-foe {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius);
+}
+
+.journal-foe .link-button {
+  min-height: var(--touch);
+  padding: 0;
+}
+
 .journal-group > .link-button {
   justify-self: start;
   min-height: var(--touch);

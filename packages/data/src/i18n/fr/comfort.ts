@@ -9,5 +9,8 @@ export const frComfort = {
   "gesture.keyTab": "Onglet ouvert au clavier (1 à 7)",
   "gesture.keyGo": "Bouton principal touché avec Entrée",
   "gesture.harvestGroupOpen": "Récoltes regroupées dépliées",
+  "gesture.reportsFoe": "Rapports d’un seul rival affichés",
   "reports.harvestGroup": "{n} récoltes rentrées",
+  "reports.foeOnly": "Seulement les rapports avec {name}",
+  "reports.foeAll": "Tous les rapports",
 } as const;

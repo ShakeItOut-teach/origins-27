@@ -1,8 +1,9 @@
+import { rivalName } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { useState } from "react";
 import { noteGesture } from "../game/gestures";
-import { groupHarvests, inTab } from "../game/journal";
+import { foeReports, groupHarvests, inTab } from "../game/journal";
 import type { JournalEntry, JournalTab } from "../game/journal";
 import { formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -13,7 +14,7 @@ import "./Journal.css";
 
 const TABS: readonly JournalTab[] = ["all", "fights", "harvests"];
 
-interface Props extends RowActions {
+interface Props extends Omit<RowActions, "onFoe"> {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly onClose: () => void;
@@ -23,7 +24,14 @@ interface Props extends RowActions {
 export function JournalSheet({ state, lang, onClose, ...actions }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [tab, setTab] = useState<JournalTab>("all");
-  const entries = groupHarvests(state.reports.filter((report) => inTab(tab, report)));
+  // QV-05 : les rapports d'un seul rival, quand le joueur a touché son nom.
+  const [foe, setFoe] = useState<string | null>(null);
+  const reports = foe === null ? state.reports : foeReports(state.reports, foe);
+  const entries = groupHarvests(reports.filter((report) => inTab(tab, report)));
+  const onFoe = (id: string): void => {
+    setFoe(id);
+    noteGesture("reportsFoe");
+  };
   return (
     <SheetFrame
       title={t("label.reports")}
@@ -49,6 +57,21 @@ export function JournalSheet({ state, lang, onClose, ...actions }: Props) {
           </button>
         ))}
       </div>
+      {foe !== null && (
+        <div className="journal-foe" data-testid="journal-foe-bar">
+          <strong>{rivalName(state, foe) || t("reports.someone")}</strong>
+          <button
+            type="button"
+            className="link-button"
+            data-testid="journal-foe-all"
+            onClick={() => {
+              setFoe(null);
+            }}
+          >
+            {t("reports.foeAll")}
+          </button>
+        </div>
+      )}
       {entries.length === 0 && (
         <p className="sheet-building" data-testid="journal-none">
           {t("reports.none")}
@@ -59,7 +82,14 @@ export function JournalSheet({ state, lang, onClose, ...actions }: Props) {
           const first = entry.kind === "one" ? entry.report : entry.reports[0];
           const key = `${String(first?.at)}-${first?.kind ?? ""}-${String(index)}`;
           return entry.kind === "one" ? (
-            <JournalRow key={key} state={state} lang={lang} report={entry.report} {...actions} />
+            <JournalRow
+              key={key}
+              state={state}
+              lang={lang}
+              report={entry.report}
+              {...actions}
+              {...(foe === null ? { onFoe } : {})}
+            />
           ) : (
             <HarvestGroup key={key} state={state} lang={lang} group={entry} {...actions} />
           );
@@ -69,7 +99,7 @@ export function JournalSheet({ state, lang, onClose, ...actions }: Props) {
   );
 }
 
-interface GroupProps extends RowActions {
+interface GroupProps extends Omit<RowActions, "onFoe"> {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly group: Extract<JournalEntry, { kind: "harvests" }>;
