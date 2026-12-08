@@ -21,5 +21,7 @@ export const COMFORT_GESTURES = [
   "troopKept",
   // QV-08 : « Refaire » touché depuis un rapport, et l'envoi accepté.
   "again",
+  // QV-09 : « Ouvrir les n coffres » touché, et les coffres ouverts d'un geste.
+  "chestAll",
 ] as const;
 export type ComfortGesture = (typeof COMFORT_GESTURES)[number];

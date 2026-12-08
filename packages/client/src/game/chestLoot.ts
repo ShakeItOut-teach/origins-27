@@ -4,7 +4,8 @@
  * unités.
  */
 import { MICRO } from "@o27/core";
-import type { GameEvent } from "@o27/core";
+import type { GameEvent, OrderResult } from "@o27/core";
+import type { Order } from "@o27/data";
 
 export interface ChestLoot {
   readonly sugar: number;
@@ -12,6 +13,35 @@ export interface ChestLoot {
   readonly proteins: number;
   readonly energy: number;
   readonly boosts: number;
+}
+
+/** Ce que plusieurs coffres ont donné, mis ensemble (QV-09). */
+export function addLoot(a: ChestLoot, b: ChestLoot): ChestLoot {
+  return {
+    sugar: a.sugar + b.sugar,
+    bricks: a.bricks + b.bricks,
+    proteins: a.proteins + b.proteins,
+    energy: a.energy + b.energy,
+    boosts: a.boosts + b.boosts,
+  };
+}
+
+/**
+ * Ouvre les `count` coffres qui attendent, chacun par son propre ordre `openReward`, et rend ce
+ * qu'ils ont donné ensemble ; s'arrête au premier refus. `null` si aucun ne s'est ouvert.
+ */
+export function openAllChests(
+  send: (order: Order) => OrderResult,
+  count: number,
+): ChestLoot | null {
+  let total: ChestLoot | null = null;
+  for (let left = count; left > 0; left -= 1) {
+    const result = send({ type: "openReward", index: 0 });
+    const loot = result.ok ? lootOf(result.events) : null;
+    if (loot === null) break;
+    total = total === null ? loot : addLoot(total, loot);
+  }
+  return total;
 }
 
 /** Le contenu du premier coffre ouvert parmi ces événements ; `null` s'il n'y en a pas. */

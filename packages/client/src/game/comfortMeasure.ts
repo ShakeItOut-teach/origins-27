@@ -11,4 +11,5 @@ export const COMFORT_GESTURE_NAMES: Readonly<Record<ComfortGesture, TextKey>> = 
   lossFix: "gesture.lossFix",
   troopKept: "gesture.troopKept",
   again: "gesture.again",
+  chestAll: "gesture.chestAll",
 };

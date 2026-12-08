@@ -19,6 +19,8 @@ interface Props {
   readonly waiting: number;
   /** Le joueur touche le coffre : on envoie l'ordre, et on rend ce qu'il contenait. */
   readonly onOpen: () => ChestLoot | null;
+  /** Ouvre tous les coffres qui attendent et rend ce qu'ils ont donné ensemble (QV-09). */
+  readonly onOpenAll?: () => ChestLoot | null;
   readonly onNext: () => void;
   readonly onClose: () => void;
 }
@@ -28,16 +30,22 @@ interface Props {
  * soulève, les spores s'échappent, et ce qu'il contenait en sort. Ce n'est que de l'affichage : le contenu est fixé par
  * le moteur avant l'ouverture.
  */
-export function ChestOverlay({ lang, title, tone, waiting, onOpen, onNext, onClose }: Props) {
+export function ChestOverlay(props: Props) {
+  const { lang, title, tone, waiting, onOpen, onOpenAll, onNext, onClose } = props;
   const t = (key: TextKey): string => translate(lang, key);
   // Le titre est figé à l'apparition : après l'ouverture, la liste des coffres a déjà avancé.
   const [shown] = useState({ title, tone });
   const [loot, setLoot] = useState<ChestLoot | null>(null);
-  const open = (): void => {
+  // Combien de coffres ont été ouverts d'un geste ; `null` pour un seul coffre.
+  const [all, setAll] = useState<number | null>(null);
+  const open = (opener: () => ChestLoot | null, count: number | null): void => {
     if (loot !== null) return;
-    const found = onOpen();
+    const found = opener();
     if (found === null) onClose();
-    else setLoot(found);
+    else {
+      setLoot(found);
+      setAll(count);
+    }
   };
   const items: { key: string; node: ReactNode }[] = [];
   if (loot !== null) {
@@ -87,21 +95,39 @@ export function ChestOverlay({ lang, title, tone, waiting, onOpen, onNext, onClo
           event.stopPropagation();
         }}
       >
-        <h2 className="chest-title">{shown.title}</h2>
+        <h2 className="chest-title" data-testid="chest-title">
+          {all === null ? shown.title : t("chest.allOpened").replace("{n}", String(all))}
+        </h2>
         <button
           type="button"
           className="chest-box"
           aria-label={t("action.openChest")}
           disabled={loot !== null}
           data-testid="chest-box"
-          onClick={open}
+          onClick={() => {
+            open(onOpen, null);
+          }}
         >
           <SporeChest />
         </button>
         {loot === null ? (
-          <p className="chest-hint" data-testid="chest-hint">
-            {t("chest.tap")}
-          </p>
+          <>
+            <p className="chest-hint" data-testid="chest-hint">
+              {t("chest.tap")}
+            </p>
+            {waiting > 1 && onOpenAll !== undefined && (
+              <button
+                type="button"
+                className="button button-quiet"
+                data-testid="chest-open-all"
+                onClick={() => {
+                  open(onOpenAll, waiting);
+                }}
+              >
+                {t("action.openAllChests").replace("{n}", String(waiting))}
+              </button>
+            )}
+          </>
         ) : (
           <>
             <ul className="chest-items" data-testid="chest-items">

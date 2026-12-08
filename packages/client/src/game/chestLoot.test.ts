@@ -1,7 +1,8 @@
 import { MICRO, applyOrder, createPlayer } from "@o27/core";
-import type { GameEvent, RewardChest } from "@o27/core";
+import type { GameEvent, PlayerState, RewardChest } from "@o27/core";
+import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { lootOf } from "./chestLoot";
+import { addLoot, lootOf, openAllChests } from "./chestLoot";
 
 const chest: RewardChest = {
   kind: "leviathan",
@@ -48,5 +49,40 @@ describe("ce qu'un coffre a donné", () => {
 
   it("rien d'ouvert : rien à montrer", () => {
     expect(lootOf([])).toBeNull();
+  });
+});
+
+describe("plusieurs coffres ouverts d'un geste (QV-09)", () => {
+  it("ce qu'ils ont donné s'additionne, rien ne se perd", () => {
+    const one = { sugar: 3, bricks: 0, proteins: 1, energy: 2, boosts: 1 };
+    const two = { sugar: 1, bricks: 4, proteins: 0, energy: 0, boosts: 2 };
+    expect(addLoot(one, two)).toEqual({ sugar: 4, bricks: 4, proteins: 1, energy: 2, boosts: 3 });
+  });
+
+  it("chaque coffre part par son propre ordre, et le moteur les vide tous", () => {
+    let state: PlayerState = {
+      ...createPlayer(1, 0, 1000),
+      tier: 4,
+      chests: [chest, chest, chest],
+    };
+    const sent: Order[] = [];
+    const send = (order: Order) => {
+      sent.push(order);
+      const result = applyOrder(state, order, 1000);
+      if (result.ok) state = result.state;
+      return result;
+    };
+    expect(openAllChests(send, 3)).toMatchObject({ sugar: 9 * MICRO, energy: 6, boosts: 3 });
+    expect(sent).toHaveLength(3);
+    expect(state.chests).toHaveLength(0);
+  });
+
+  it("s'arrête au premier refus, sans rien inventer", () => {
+    const state = { ...createPlayer(1, 0, 1000), tier: 4, chests: [chest] };
+    const send = (order: Order) => applyOrder(state, order, 1000);
+    expect(
+      openAllChests((order) => applyOrder({ ...state, chests: [] }, order, 1000), 2),
+    ).toBeNull();
+    expect(openAllChests(send, 1)).toMatchObject({ sugar: 3 * MICRO });
   });
 });

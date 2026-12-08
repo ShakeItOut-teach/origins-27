@@ -2,7 +2,8 @@ import type { PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { lootOf } from "../game/chestLoot";
+import { lootOf, openAllChests } from "../game/chestLoot";
+import { noteGesture } from "../game/gestures";
 import type { ChestLoot } from "../game/chestLoot";
 import type { GameStore } from "../game/store";
 import { translate } from "../game/text";
@@ -68,6 +69,12 @@ export function useChestOpening(store: GameStore, state: PlayerState, lang: Lang
     const result = store.send(orderOf(opening));
     return result.ok ? lootOf(result.events) : null;
   };
+  // QV-09 : tous les coffres qui attendent, chacun par son propre ordre, et un seul récapitulatif.
+  const openAll = (): ChestLoot | null => {
+    const total = openAllChests(store.send, state.chests.length);
+    if (total !== null) noteGesture("chestAll");
+    return total;
+  };
   const overlay =
     opening === null ? null : (
       <ChestOverlay
@@ -76,6 +83,7 @@ export function useChestOpening(store: GameStore, state: PlayerState, lang: Lang
         {...chestTitle(state, opening, t)}
         waiting={state.chests.length}
         onOpen={open}
+        {...(opening.kind === "reward" ? { onOpenAll: openAll } : {})}
         onNext={() => {
           present({ kind: "reward" });
         }}

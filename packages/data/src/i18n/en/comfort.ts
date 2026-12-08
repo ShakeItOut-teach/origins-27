@@ -24,4 +24,7 @@ export const enComfort = {
   "again.resting": "The target is recovering: come back a little later.",
   "again.noTroops": "Not all of last time’s cells are here: the Nursery breeds more.",
   "again.other": "Not possible now: open the target to see why.",
+  "gesture.chestAll": "Chests opened at once",
+  "action.openAllChests": "Open the {n} chests",
+  "chest.allOpened": "{n} chests opened",
 } as const;
