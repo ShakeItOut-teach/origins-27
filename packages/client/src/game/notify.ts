@@ -4,9 +4,10 @@
  * l'autorisation du navigateur, puis abonne l'appareil chez son service d'envoi et le dit au
  * serveur ; tout éteindre le désabonne. Rien ne se demande à l'arrivée : seulement sur un geste.
  */
-import { NOTIFY_KINDS, NOTIFY_UNLOCK } from "@o27/data";
-import type { NotifyKind } from "@o27/data";
+import { NOTIFY, NOTIFY_KINDS, NOTIFY_UNLOCK } from "@o27/data";
+import type { NotifyKind, TextKey } from "@o27/data";
 import { isRecord } from "./read";
+import { fillText } from "./researchTree";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
@@ -41,6 +42,17 @@ export function isNotifyOpen(data: unknown): boolean {
 /** Les sortes que la table de déblocage a ouvertes à ce palier, dans l'ordre de `data`. */
 export function shownKinds(tier: number): NotifyKind[] {
   return NOTIFY_KINDS.filter((kind) => isVisible(NOTIFY_UNLOCK[kind], tier));
+}
+
+const KIND_TEXT: Readonly<Record<NotifyKind, TextKey>> = {
+  attack: "notify.kind.attack",
+  shield: "notify.kind.shield",
+  build: "notify.kind.build",
+};
+
+/** Le nom d'une sorte, son délai rempli depuis `data` (règle B-24), jamais écrit en dur. */
+export function kindName(t: (key: TextKey) => string, kind: NotifyKind): string {
+  return fillText(t(KIND_TEXT[kind]), { minutes: NOTIFY.shieldLeadMinutes });
 }
 
 /** Les sortes choisies, une allumée ou éteinte, rangées dans l'ordre de `data`. */

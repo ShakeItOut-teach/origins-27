@@ -1,14 +1,8 @@
 import type { TextKey } from "@o27/data";
+import { kindName } from "../game/notify";
 import type { NotifyKindStats } from "../game/notify-stats";
 import { fillText } from "../game/researchTree";
-import { NOTIFY } from "@o27/data";
 import "./NotifyStats.css";
-
-const KIND_TEXT: Readonly<Record<NotifyKindStats["kind"], TextKey>> = {
-  attack: "notify.kind.attack",
-  shield: "notify.kind.shield",
-  build: "notify.kind.build",
-};
 
 /**
  * Les notifications sur le téléphone, sur l'écran du gardien (QV-20, ADR 0083) : par sorte, les
@@ -31,7 +25,7 @@ export function NotifyStatsList({
       <ul className="stat-list notify-stats">
         {notifications.map((row) => (
           <li key={row.kind}>
-            <span>{fillText(t(KIND_TEXT[row.kind]), { minutes: NOTIFY.shieldLeadMinutes })}</span>
+            <span>{kindName(t, row.kind)}</span>
             <strong>{row.subscribers}</strong>
             <small>
               {fillText(t("stats.notify.row"), {

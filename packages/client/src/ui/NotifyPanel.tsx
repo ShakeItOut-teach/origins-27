@@ -1,17 +1,16 @@
-import { NOTIFY } from "@o27/data";
 import type { NotifyKind, TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
 import type { Community } from "../game/community";
 import {
   chooseKinds,
   deviceNotifySupport,
+  kindName,
   loadKinds,
   sharedBrowserPush,
   shownKinds,
   withKind,
 } from "../game/notify";
 import type { DevicePush, NotifyOutcome, NotifyServer, NotifySupport } from "../game/notify";
-import { fillText } from "../game/researchTree";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import "./Filters.css";
@@ -51,17 +50,6 @@ export function NotifyEntry({
   );
 }
 
-const KIND_TEXT: Readonly<Record<NotifyKind, TextKey>> = {
-  attack: "notify.kind.attack",
-  shield: "notify.kind.shield",
-  build: "notify.kind.build",
-};
-
-/** Le nom d'une sorte, son délai rempli depuis `data` (règle B-24). */
-export function kindName(lang: Lang, kind: NotifyKind): string {
-  return fillText(translate(lang, KIND_TEXT[kind]), { minutes: NOTIFY.shieldLeadMinutes });
-}
-
 /** Ce que dit la fiche après un choix qui n'a pas abouti. */
 const OUTCOME_TEXT: Readonly<Record<Exclude<NotifyOutcome, "done">, TextKey>> = {
   denied: "notify.denied",
@@ -85,7 +73,7 @@ function KindRow({
   const on = chosen?.includes(kind) === true;
   return (
     <div className="notify-panel-row">
-      <span id={`notify-${kind}-label`}>{kindName(lang, kind)}</span>
+      <span id={`notify-${kind}-label`}>{kindName((key) => translate(lang, key), kind)}</span>
       {/* Un nom fixe, celui de la sorte : aria-pressed dit si elle est allumée (règle F-11). */}
       <button
         type="button"

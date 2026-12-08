@@ -1,9 +1,12 @@
+import { NOTIFY } from "@o27/data";
+import type { TextKey } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   bytesKey,
   chooseKinds,
   deviceNotifySupport,
   isNotifyOpen,
+  kindName,
   keyBytes,
   loadKinds,
   madeWithOtherKey,
@@ -15,6 +18,7 @@ import {
   withKind,
 } from "./notify";
 import type { DevicePush, DeviceSubscription, NotifyServer } from "./notify";
+import { translate } from "./text";
 
 const SUB: DeviceSubscription = {
   endpoint: "https://fcm.googleapis.com/x",
@@ -88,6 +92,13 @@ describe("les sortes que le palier ouvre", () => {
     expect(shownKinds(0)).toEqual([]);
     expect(shownKinds(1)).toEqual(["build"]);
     expect(shownKinds(99)).toEqual(["attack", "shield", "build"]);
+  });
+
+  it("nomme chaque sorte, le délai du bouclier rempli depuis NOTIFY", () => {
+    const t = (key: TextKey): string => translate("fr", key);
+    expect(kindName(t, "build")).toBe(translate("fr", "notify.kind.build"));
+    expect(kindName(t, "shield")).toContain(`${String(NOTIFY.shieldLeadMinutes)} min`);
+    expect(kindName((key) => translate("en", key), "shield")).not.toContain("{");
   });
 
   it("allume ou éteint une sorte et garde l'ordre de data", () => {
