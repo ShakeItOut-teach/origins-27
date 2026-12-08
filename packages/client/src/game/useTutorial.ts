@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { currentStep, readTutorialMemory, ringTarget, saveTutorialMemory } from "./tutorial";
 import { MARK_SELECTORS, isAtPlace, placeSelector } from "./tutorialMarks";
+import { revealInSheet } from "./tutorialReveal";
 import {
   advance,
   bandOf,
@@ -73,6 +74,9 @@ function shown(selector: string): Element | null {
 
 const markShown = (mark: TutorialMark): boolean => shown(MARK_SELECTORS[mark]) !== null;
 
+/** Les éléments déjà ramenés dans la vue de leur fiche. */
+const revealed = new WeakSet();
+
 const veilOpen = (): boolean => document.querySelector(".veil") !== null;
 
 function sceneOf(input: TutorialInput): Scene {
@@ -96,6 +100,7 @@ function ringOf(session: TutorialSession, input: TutorialInput): Ring | null {
     target.kind === "mark" ? MARK_SELECTORS[target.mark] : placeSelector(input.here, target.place);
   const element = shown(selector);
   if (element === null) return null;
+  revealInSheet(element, revealed);
   return ringFrom({
     box: element.getBoundingClientRect(),
     room: window.innerWidth,
