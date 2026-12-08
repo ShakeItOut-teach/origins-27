@@ -8,4 +8,6 @@ export const frComfort = {
   "gesture.queueIdleFix": "Pastille « rien ne tourne » éteinte pendant la visite",
   "gesture.keyTab": "Onglet ouvert au clavier (1 à 7)",
   "gesture.keyGo": "Bouton principal touché avec Entrée",
+  "gesture.harvestGroupOpen": "Récoltes regroupées dépliées",
+  "reports.harvestGroup": "{n} récoltes rentrées",
 } as const;

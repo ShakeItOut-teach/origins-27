@@ -1,0 +1,7 @@
+/* Le confort des rapports (lot 2 du confort de jeu, ADR 0082). */
+.journal-group > .link-button {
+  justify-self: start;
+  min-height: var(--touch);
+  padding: 0;
+  font-size: 13px;
+}

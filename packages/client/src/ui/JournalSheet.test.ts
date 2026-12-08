@@ -43,3 +43,16 @@ describe("le journal", () => {
     expect(html.match(/data-testid="journal-row"/g)).toHaveLength(1);
   });
 });
+
+describe("les rapports, lot 2 du confort de jeu", () => {
+  it("les récoltes à la suite tiennent sur une ligne qui fait les comptes (QV-04)", () => {
+    const html = render([
+      report("harvest", { sugar: 2_000_000 }),
+      report("harvest", { sugar: 3_000_000 }),
+      report("harvest", { sugar: 1_000_000 }),
+    ]);
+    expect(html).toContain("3 récoltes rentrées");
+    expect(html.match(/data-testid="journal-group"/g)).toHaveLength(1);
+    expect(html).not.toContain('data-testid="journal-row"');
+  });
+});

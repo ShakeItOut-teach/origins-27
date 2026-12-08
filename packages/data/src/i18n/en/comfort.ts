@@ -8,4 +8,6 @@ export const enComfort = {
   "gesture.queueIdleFix": "“Nothing running” badge cleared during the visit",
   "gesture.keyTab": "Tab opened with the keyboard (1 to 7)",
   "gesture.keyGo": "Main button pressed with Enter",
+  "gesture.harvestGroupOpen": "Grouped harvests opened",
+  "reports.harvestGroup": "{n} harvests brought home",
 } as const;

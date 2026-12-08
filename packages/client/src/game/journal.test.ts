@@ -1,6 +1,6 @@
 import type { Report } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { inTab } from "./journal";
+import { groupHarvests, inTab } from "./journal";
 
 function report(kind: Report["kind"], extra: Partial<Report> = {}): Report {
   return {
@@ -24,5 +24,23 @@ describe("les onglets du journal", () => {
     expect([inTab("all", harvest), inTab("all", raid)]).toEqual([true, true]);
     expect([inTab("fights", harvest), inTab("fights", raid)]).toEqual([false, true]);
     expect([inTab("harvests", harvest), inTab("harvests", raid)]).toEqual([true, false]);
+  });
+});
+
+describe("les récoltes à la suite réunies (QV-04)", () => {
+  it("deux récoltes ou plus à la suite deviennent une ligne qui fait les comptes", () => {
+    const entries = groupHarvests([
+      report("harvest", { sugar: 5, bricks: 1 }),
+      report("harvest", { sugar: 7, lost: 2 }),
+      report("raid", { who: "o:1" }),
+      report("harvest", { proteins: 3 }),
+    ]);
+    expect(entries.map((entry) => entry.kind)).toEqual(["harvests", "one", "one"]);
+    expect(entries[0]).toMatchObject({ sugar: 12, bricks: 1, proteins: 0, lost: 2 });
+  });
+
+  it("les combats restent un par un", () => {
+    const entries = groupHarvests([report("raid"), report("hunt")]);
+    expect(entries.map((entry) => entry.kind)).toEqual(["one", "one"]);
   });
 });

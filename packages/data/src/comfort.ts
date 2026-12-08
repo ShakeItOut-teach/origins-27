@@ -11,5 +11,7 @@ export const COMFORT_GESTURES = [
   "keyTab",
   // … et le bouton principal d'une fiche touché avec Entrée.
   "keyGo",
+  // QV-04 : une ligne de récoltes regroupées dépliée dans les rapports.
+  "harvestGroupOpen",
 ] as const;
 export type ComfortGesture = (typeof COMFORT_GESTURES)[number];

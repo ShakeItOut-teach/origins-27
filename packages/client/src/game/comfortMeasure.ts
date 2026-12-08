@@ -6,4 +6,5 @@ export const COMFORT_GESTURE_NAMES: Readonly<Record<ComfortGesture, TextKey>> = 
   queueIdleFix: "gesture.queueIdleFix",
   keyTab: "gesture.keyTab",
   keyGo: "gesture.keyGo",
+  harvestGroupOpen: "gesture.harvestGroupOpen",
 };
