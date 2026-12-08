@@ -40,7 +40,6 @@ import {
   ranking,
   researchOffer,
   seasonDay,
-  seasonDraw,
   shareOffer,
   techLevel,
   totalPower,
@@ -186,7 +185,6 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     return true;
   };
 
-  const draw = seasonDraw(options.worldSeed);
   let raidsToday = 0;
   /** Les rivaux qui l'ont battu : il n'y retourne plus. */
   const lostTo = new Set<string>();
@@ -245,14 +243,13 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     return wanted ? waiting() : "nothing";
   };
 
-  /** Exprime une évolution : la favorisée de la saison d'abord, puis la moins avancée. */
+  /** Exprime une évolution : la moins avancée d'abord (plus de tirage de saison, RJ-03). */
   const research = (now: number): "started" | "nothing" | "poor" | "busy" => {
     if (state.organelles.nucleus === 0) return "nothing";
     if (state.research !== null) return "busy";
-    const ordered = [...EVOLUTION_IDS].sort((one, other) => {
-      const favoured = Number(draw.favoured.includes(other)) - Number(draw.favoured.includes(one));
-      return favoured || state.evolutions[one] - state.evolutions[other];
-    });
+    const ordered = [...EVOLUTION_IDS].sort(
+      (one, other) => state.evolutions[one] - state.evolutions[other],
+    );
     let wanted = false;
     for (const id of ordered) {
       const offer = researchOffer(state, id);
@@ -515,16 +512,15 @@ export function simulateHuman(options: HumanOptions): HumanReport {
 
     const open = ORGANELLE_IDS.filter((id) => BALANCE.organelles[id].tier <= state.tier);
     const maxed = open.filter((id) => state.organelles[id] >= maxLevelOf(state, id));
-    const evolutions = EVOLUTION_IDS.filter((id) => !draw.dormant.includes(id));
     reach("premier organite au niveau maximum", maxed.length > 0);
     reach("tous les organites au niveau maximum", state.tier >= 7 && maxed.length === open.length);
     reach(
       "première évolution au niveau maximum",
-      evolutions.some((id) => state.evolutions[id] >= BALANCE.research.maxLevel),
+      EVOLUTION_IDS.some((id) => state.evolutions[id] >= BALANCE.research.maxLevel),
     );
     reach(
       "toutes les évolutions disponibles au maximum",
-      evolutions.every((id) => state.evolutions[id] >= BALANCE.research.maxLevel),
+      EVOLUTION_IDS.every((id) => state.evolutions[id] >= BALANCE.research.maxLevel),
     );
     reach("zone de minuit atteinte", state.zone >= 1);
     reach("zone crépusculaire atteinte", state.zone >= 2);

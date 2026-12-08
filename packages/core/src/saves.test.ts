@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { PIGMENT_HUES } from "@o27/data";
+import { BALANCE, PIGMENT_HUES } from "@o27/data";
 import {
   advance,
+  applyOrder,
   describeCreature,
   deserializeState,
+  evolutionPercent,
   humanCard,
   playerCell,
   serializeState,
@@ -170,6 +172,23 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     // Avant la version 19, la liste n'existait pas : elle est ignorée, la partie repart de zéro.
     const v18 = deserializeState(SAVE_V19.replace('"version":19', '"version":18'));
     expect(v18.beatenRivals).toEqual([]);
+  });
+
+  it("une partie d'avant RJ-03 se relit sans tirage : rien n'y était écrit (ADR 0069)", () => {
+    // Le monde 27 endormait Nage rapide et favorisait Toxines. Le tirage se calculait depuis la
+    // graine du monde ; la sauvegarde n'en gardait rien. Une partie de ce monde, avec deux
+    // niveaux de Toxines exprimés sous l'ancien tirage, se relit et se réécrit comme la même
+    // partie sans ces niveaux : seule la version de sauvegarde change, rien d'un tirage.
+    const old = SAVE_V18.replace('"venom":0', '"venom":2');
+    const state = deserializeState(old);
+    expect(state.worldSeed).toBe(27);
+    const plain = serializeState(deserializeState(SAVE_V18));
+    expect(serializeState(state)).toBe(plain.replace('"venom":0', '"venom":2'));
+    // Ses deux niveaux de Toxines valent ce qu'ils valent partout : ni plus, ni moins.
+    expect(evolutionPercent(state, "attack")).toBe(2 * BALANCE.evolutions.venom.percentPerLevel);
+    // Et l'évolution que l'ancien tirage endormait s'exprime.
+    const result = applyOrder(state, { type: "research", evolution: "pursuit" }, state.now);
+    expect(result.ok).toBe(true);
   });
 
   it("une branche du corps abîmée, mal rangée, sans perception ou trop tôt venue est refusée", () => {

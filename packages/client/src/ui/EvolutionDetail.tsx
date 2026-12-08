@@ -1,4 +1,4 @@
-import { researchOffer, seasonDraw } from "@o27/core";
+import { researchOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { EvolutionId, Order } from "@o27/data";
@@ -26,7 +26,6 @@ interface Props {
 export function EvolutionDetail({ state, lang, id, onOrder, onOpenStore }: Props) {
   const offer = researchOffer(state, id);
   const running = state.research;
-  const favoured = seasonDraw(state.worldSeed).favoured.includes(id);
   const blocked = evolutionBlockReason(state, lang, id);
   const poor = shortfalls(state, offer.cost).length > 0;
   const tag = fillText(translate(lang, "tree.level"), {
@@ -37,7 +36,7 @@ export function EvolutionDetail({ state, lang, id, onOrder, onOpenStore }: Props
     <TreeDetail
       title={translate(lang, `evolution.${id}.name`)}
       tag={tag}
-      badge={favoured ? translate(lang, "label.favoured") : null}
+      badge={null}
       testId="evolution-detail"
     >
       <p className="tree-detail-effect">{evolutionEffect(state, lang, id)}</p>

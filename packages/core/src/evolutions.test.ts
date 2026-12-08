@@ -1,4 +1,4 @@
-import { BALANCE, EVOLUTION_BRANCHES, EVOLUTION_IDS, SEASON_DAYS } from "@o27/data";
+import { BALANCE, EVOLUTION_IDS, SEASON_DAYS } from "@o27/data";
 import type { EvolutionId, Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -15,7 +15,6 @@ import {
   nextOpening,
   researchOffer,
   seasonCalendar,
-  seasonDraw,
   serializeState,
 } from "./index";
 import type { OrderErrorCode, PlayerState } from "./index";
@@ -62,43 +61,38 @@ function ok(state: PlayerState, order: Order, now: number): PlayerState {
   return result.state;
 }
 
-/** Une évolution que la saison de ce monde permet d'exprimer, favorisée ou non. */
-function awake(favoured: boolean, worldSeed = WORLD.worldSeed): EvolutionId {
-  const draw = seasonDraw(worldSeed);
-  const found = EVOLUTION_IDS.find(
-    (id) => !draw.dormant.includes(id) && draw.favoured.includes(id) === favoured,
-  );
-  if (found === undefined) throw new Error("évolution attendue");
-  return found;
+/** Un joueur du même palier dans un autre monde : sa graine de monde change, rien d'autre. */
+function inWorld(worldSeed: number, nucleus = 1): PlayerState {
+  return { ...player(nucleus), worldSeed };
 }
 
-describe("le tirage de la saison", () => {
-  it("dans chaque branche, une évolution dort et une autre est favorisée", () => {
-    for (let seed = 1; seed <= 40; seed++) {
-      const draw = seasonDraw(seed);
-      for (const branch of EVOLUTION_BRANCHES) {
-        const inBranch = (id: EvolutionId): boolean => BALANCE.evolutions[id].branch === branch;
-        expect(draw.dormant.filter(inBranch)).toHaveLength(RULES.dormantPerBranch);
-        expect(draw.favoured.filter(inBranch)).toHaveLength(1);
+describe("sans tirage de saison (RJ-03, ADR 0069)", () => {
+  it("dans tous les mondes, les douze évolutions s'expriment", () => {
+    for (let worldSeed = 0; worldSeed <= 40; worldSeed++) {
+      const state = inWorld(worldSeed);
+      for (const id of EVOLUTION_IDS) {
+        expect(researchOffer(state, id).blocked).toBeNull();
+        expect(refusal(state, { type: "research", evolution: id }, state.now)).toBeNull();
       }
-      expect(draw.favoured.some((id) => draw.dormant.includes(id))).toBe(false);
-      expect(seasonDraw(seed)).toEqual(draw);
     }
   });
 
-  it("deux saisons ne se ressemblent pas", () => {
-    const seen = new Set<string>();
-    for (let seed = 1; seed <= 40; seed++) {
-      const draw = seasonDraw(seed);
-      seen.add([...draw.dormant, "|", ...draw.favoured].join(","));
+  it("dans tous les mondes, une évolution donne le même effet : aucune n'est favorisée", () => {
+    for (let worldSeed = 0; worldSeed <= 40; worldSeed++) {
+      for (const id of EVOLUTION_IDS) {
+        const base = inWorld(worldSeed);
+        const state = { ...base, evolutions: { ...base.evolutions, [id]: 3 } };
+        const { stat, percentPerLevel } = BALANCE.evolutions[id];
+        expect(evolutionPercent(state, stat)).toBe(3 * percentPerLevel);
+        expect(evolutionBonus(id, 3)).toBe(3 * percentPerLevel);
+      }
     }
-    expect(seen.size).toBeGreaterThan(15);
   });
 });
 
 describe("exprimer une évolution", () => {
-  it("demande le palier 7, un Noyau, et une évolution que la saison n'a pas endormie", () => {
-    const id = awake(false);
+  it("demande le palier 7, un Noyau et de quoi payer", () => {
+    const id: EvolutionId = "pursuit";
     const order: Order = { type: "research", evolution: id };
     const state = player();
     expect(
@@ -107,16 +101,13 @@ describe("exprimer une évolution", () => {
     expect(
       refusal({ ...state, organelles: { ...state.organelles, nucleus: 0 } }, order, state.now),
     ).toBe("notBuilt");
-    const asleep = seasonDraw(WORLD.worldSeed).dormant[0];
-    if (asleep === undefined) throw new Error("évolution dormante attendue");
-    expect(refusal(state, { type: "research", evolution: asleep }, state.now)).toBe("dormant");
     expect(
       refusal({ ...state, resources: { sugar: 0, bricks: 0, proteins: 0 } }, order, state.now),
     ).toBe("insufficient");
   });
 
   it("coûte, dure, puis s'exprime ; le Noyau n'en mène qu'une à la fois", () => {
-    const id = awake(false);
+    const id: EvolutionId = "shell";
     const state = player();
     const offer = researchOffer(state, id);
     expect(offer.toLevel).toBe(1);
@@ -128,7 +119,7 @@ describe("exprimer une évolution", () => {
       toLevel: 1,
       endsAt: state.now + offer.durationMs,
     });
-    expect(refusal(started, { type: "research", evolution: awake(true) }, state.now)).toBe(
+    expect(refusal(started, { type: "research", evolution: "venom" }, state.now)).toBe(
       "researching",
     );
     expect(advance(started, state.now + offer.durationMs - 1).state.evolutions[id]).toBe(0);
@@ -145,7 +136,7 @@ describe("exprimer une évolution", () => {
   });
 
   it("chaque niveau coûte plus et dure plus ; le Noyau doit suivre, et accélère", () => {
-    const id = awake(false);
+    const id: EvolutionId = "shell";
     const one = { ...player(1), evolutions: { ...player(1).evolutions, [id]: 1 } };
     expect(researchOffer(one, id).blocked).toBe("needsNucleus");
     const three = { ...player(3), evolutions: { ...player(3).evolutions, [id]: 1 } };
@@ -167,9 +158,8 @@ describe("exprimer une évolution", () => {
     expect(researchOffer(last, id).cost.sugar).toBeLessThanOrEqual(capacity(last, "sugar"));
   });
 
-  it("une évolution exprimée agit ; favorisée par la saison, elle agit plus fort", () => {
-    const plain = awake(false);
-    const lucky = awake(true);
+  it("une évolution exprimée agit, autant de fois que son niveau", () => {
+    const plain: EvolutionId = "shell";
     const state = player();
     const stat = (id: EvolutionId) => BALANCE.evolutions[id].stat;
     const per = (id: EvolutionId) => BALANCE.evolutions[id].percentPerLevel;
@@ -179,9 +169,6 @@ describe("exprimer une évolution", () => {
     });
     expect(evolutionPercent(state, stat(plain))).toBe(0);
     expect(evolutionPercent(with2(plain), stat(plain))).toBe(2 * per(plain));
-    expect(evolutionPercent(with2(lucky), stat(lucky))).toBe(
-      Math.trunc((2 * per(lucky) * RULES.favouredPercent) / 100),
-    );
     expect(cellPower(with2(plain))).toBe(cellPower(state) + 2 * BALANCE.power.perEvolutionLevel);
   });
 
@@ -211,29 +198,26 @@ describe("exprimer une évolution", () => {
 });
 
 describe("ce qu'une évolution donne, niveau par niveau", () => {
-  // Le monde 27 favorise Venin, Réparation rapide et Synthèse ; il endort Nage rapide.
   it("une évolution ordinaire donne son effet autant de fois que son niveau", () => {
-    const state = player();
-    expect(evolutionBonus(state, "frenzy", 0)).toBe(0);
-    expect(evolutionBonus(state, "frenzy", 1)).toBe(-5);
-    expect(evolutionBonus(state, "frenzy", 2)).toBe(-10);
-    expect(evolutionBonus(state, "shell", 3)).toBe(18);
+    expect(evolutionBonus("frenzy", 0)).toBe(0);
+    expect(evolutionBonus("frenzy", 1)).toBe(-5);
+    expect(evolutionBonus("frenzy", 2)).toBe(-10);
+    expect(evolutionBonus("shell", 3)).toBe(18);
   });
 
-  it("une favorisée agit une fois et demie plus fort, arrondi vers zéro au total", () => {
-    const state = player();
-    expect(evolutionBonus(state, "venom", 1)).toBe(6);
-    expect(evolutionBonus(state, "venom", 10)).toBe(60);
-    expect(evolutionBonus(state, "repair", 1)).toBe(-7);
-    expect(evolutionBonus(state, "repair", 2)).toBe(-15);
-    expect(evolutionBonus(state, "synthesis", 3)).toBe(22);
+  it("celles que le monde 27 favorisait avant RJ-03 donnent leur effet ordinaire", () => {
+    expect(evolutionBonus("venom", 1)).toBe(4);
+    expect(evolutionBonus("venom", 10)).toBe(40);
+    expect(evolutionBonus("repair", 1)).toBe(-5);
+    expect(evolutionBonus("repair", 2)).toBe(-10);
+    expect(evolutionBonus("synthesis", 3)).toBe(15);
   });
 
   it("c'est exactement ce que la cellule reçoit", () => {
     const state = player();
     const grown = { ...state, evolutions: { ...state.evolutions, repair: 2, venom: 1 } };
-    expect(evolutionPercent(grown, "buildTime")).toBe(-15);
-    expect(evolutionPercent(grown, "attack")).toBe(6);
+    expect(evolutionPercent(grown, "buildTime")).toBe(-10);
+    expect(evolutionPercent(grown, "attack")).toBe(4);
   });
 });
 

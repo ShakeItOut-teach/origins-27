@@ -283,6 +283,24 @@ describe("dialogue avec le serveur", () => {
     expect((await api.fetchState()).sanction).toBeNull();
   });
 
+  it("un refus « dormant » d'un serveur d'avant RJ-03 : la partie suit le serveur (C-16)", async () => {
+    // Le nouveau site exprime une évolution que l'ancien tirage endormait ; un serveur pas encore
+    // à jour la refuse. Sa réponse se lit : la partie reprend l'état du serveur, sans panne.
+    const storage = memory({ "o27.session.v1": JSON.stringify({ access: "A", refresh: "R" }) });
+    const outcome = { ok: false, error: "dormant" };
+    const { fetchLike, calls } = fakeFetch(() => [200, { status: "done", outcome, state }]);
+    const api = createApi({
+      url: "https://serveur.test",
+      key: "k",
+      fetch: fetchLike,
+      storage,
+      now: () => START,
+    });
+    const order: Order = { type: "research", evolution: "pursuit" };
+    expect((await api.sendOrder("o-1", order)).state).toEqual(state);
+    expect(calls).toEqual(["/functions/v1/jeu/ordre"]);
+  });
+
   it("renouvelle un jeton périmé sans créer un nouveau compte", async () => {
     const storage = memory({ "o27.session.v1": JSON.stringify({ access: "vieux", refresh: "R" }) });
     const { fetchLike, calls } = fakeFetch((url, token) => {

@@ -11,7 +11,6 @@ import {
   evolutionBonus,
   familyGenes,
   researchOffer,
-  seasonDraw,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import {
@@ -96,26 +95,17 @@ const BRANCH_GLYPHS: Readonly<Record<EvolutionBranch, TreeGlyph>> = {
 function evolutionLook(state: PlayerState, id: EvolutionId): TreeLook {
   if (state.research?.evolution === id) return "running";
   const blocked = researchOffer(state, id).blocked;
-  if (blocked === "dormant") return "dormant";
   if (blocked === "maxLevel") return "maxed";
   return blocked === null ? "open" : "blocked";
 }
 
 /** Ce que l'on dit d'une évolution, en plus de son niveau : son état, ou ce qui l'empêche. */
-function evolutionState(
-  state: PlayerState,
-  lang: Lang,
-  id: EvolutionId,
-  favoured: boolean,
-): string | null {
+function evolutionState(state: PlayerState, lang: Lang, id: EvolutionId): string | null {
   const look = evolutionLook(state, id);
   if (look === "blocked") return evolutionBlockReason(state, lang, id);
-  if (look === "running") {
-    return translate(lang, favoured ? "tree.state.runningFavoured" : "tree.state.running");
-  }
-  if (look === "dormant") return translate(lang, "state.dormant");
+  if (look === "running") return translate(lang, "tree.state.running");
   if (look === "maxed") return translate(lang, "tree.state.maxed");
-  return favoured ? translate(lang, "label.favoured") : null;
+  return null;
 }
 
 function captionOf(lang: Lang, look: TreeLook): string | null {
@@ -126,7 +116,6 @@ function evolutionNode(state: PlayerState, lang: Lang, id: EvolutionId): TreeNod
   const max = BALANCE.research.maxLevel;
   const level = state.evolutions[id];
   const look = evolutionLook(state, id);
-  const favoured = seasonDraw(state.worldSeed).favoured.includes(id);
   const name = translate(lang, `evolution.${id}.name`);
   return {
     id,
@@ -134,15 +123,11 @@ function evolutionNode(state: PlayerState, lang: Lang, id: EvolutionId): TreeNod
     level,
     max,
     look,
-    favoured,
+    favoured: false,
     glyph: BRANCH_GLYPHS[BALANCE.evolutions[id].branch],
-    // Une dormante ne monte pas cette saison : son étiquette dit pourquoi, pas son niveau.
-    tag:
-      look === "dormant"
-        ? translate(lang, "tree.caption.dormant")
-        : fillText(translate(lang, "tree.level"), { n: level, m: max }),
+    tag: fillText(translate(lang, "tree.level"), { n: level, m: max }),
     caption: captionOf(lang, look),
-    label: levelLabel(lang, name, level, max, evolutionState(state, lang, id, favoured)),
+    label: levelLabel(lang, name, level, max, evolutionState(state, lang, id)),
     testId: `evolution-${id}`,
   };
 }
@@ -308,8 +293,8 @@ function effectLine(lang: Lang, stat: StatId, now: number, next: number | null):
 export function evolutionEffect(state: PlayerState, lang: Lang, id: EvolutionId): string {
   const level = state.evolutions[id];
   const last = researchOffer(state, id).blocked === "maxLevel";
-  const now = evolutionBonus(state, id, level);
-  const next = last ? null : evolutionBonus(state, id, level + 1);
+  const now = evolutionBonus(id, level);
+  const next = last ? null : evolutionBonus(id, level + 1);
   return effectLine(lang, BALANCE.evolutions[id].stat, now, next);
 }
 
@@ -324,7 +309,6 @@ export function drillEffect(state: PlayerState, lang: Lang, id: DrillId): string
 /** Ce qui empêche d'exprimer une évolution, dit au joueur ; rien si on peut la lancer. */
 export function evolutionBlockReason(state: PlayerState, lang: Lang, id: EvolutionId) {
   const offer = researchOffer(state, id);
-  if (offer.blocked === "dormant") return translate(lang, "state.dormant");
   if (offer.blocked === "maxLevel") return translate(lang, "tree.state.maxed");
   if (offer.blocked === "notBuilt") return translate(lang, "tree.state.notBuilt");
   if (offer.blocked === "needsNucleus") {

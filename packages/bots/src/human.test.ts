@@ -1,4 +1,4 @@
-import { OrderSchema } from "@o27/data";
+import { EVOLUTION_IDS, OrderSchema } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
 import { simulateHuman } from "./human";
 import { HUMAN_ABSENT, HUMAN_TEN_A_DAY } from "./profiles";
@@ -7,6 +7,7 @@ vi.setConfig({ testTimeout: 60_000 });
 
 describe("une saison au rythme humain (dix connexions par jour)", () => {
   const refusedBySchema: string[] = [];
+  let finalLevels: number[] = [];
   const report = simulateHuman({
     ...HUMAN_TEN_A_DAY,
     seed: 7,
@@ -15,6 +16,9 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     observe: {
       order(order) {
         if (!OrderSchema.safeParse(order).success) refusedBySchema.push(JSON.stringify(order));
+      },
+      dayEnd(state) {
+        finalLevels = EVOLUTION_IDS.map((id) => state.evolutions[id]);
       },
     },
   });
@@ -62,6 +66,12 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(high).toBeGreaterThanOrEqual(ranked.length - 3);
     // … mais premier quelques jours au plus : les plus ambitieux de l'océan vont plus vite.
     expect(ranked.filter((day) => day.rank === 1).length).toBeLessThanOrEqual(3);
+  });
+
+  it("il exprime les douze évolutions, la moins avancée d'abord (sans tirage, RJ-03)", () => {
+    // Dans le monde 27, le tirage de saison endormait Nage rapide, Sobriété et Enzymes.
+    expect(Math.min(...finalLevels)).toBeGreaterThan(0);
+    expect(Math.max(...finalLevels) - Math.min(...finalLevels)).toBeLessThanOrEqual(1);
   });
 
   it("il ne meurt pas de faim et garde une armée", () => {

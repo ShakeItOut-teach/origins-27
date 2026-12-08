@@ -1,4 +1,4 @@
-import { drillMaxLevel, maxLevelOf, seasonDraw } from "@o27/core";
+import { drillMaxLevel, maxLevelOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, DRILL_IDS, EVOLUTION_IDS, ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId, TextKey } from "@o27/data";
@@ -51,9 +51,7 @@ export function AdvancedSheet({
   const open = openOrganelles(state);
   const beyond = open.filter((id) => state.organelles[id] > BALANCE.organelles[id].maxLevel);
   const top = maxLevelOf(state, "vacuole");
-  // Les évolutions que la saison a endormies ne comptent pas.
-  const awake = EVOLUTION_IDS.filter((id) => !seasonDraw(state.worldSeed).dormant.includes(id));
-  const deepEvolutions = awake.filter((id) => state.evolutions[id] > 5).length;
+  const deepEvolutions = EVOLUTION_IDS.filter((id) => state.evolutions[id] > 5).length;
   const topDrills = DRILL_IDS.filter((id) => state.drills[id] >= drillMaxLevel()).length;
 
   const go = (id: OrganelleId, label: string) => (
@@ -115,7 +113,7 @@ export function AdvancedSheet({
           <p className="sheet-level">
             {t("advanced.count")
               .replace("{n}", String(deepEvolutions))
-              .replace("{m}", String(awake.length))}
+              .replace("{m}", String(EVOLUTION_IDS.length))}
           </p>
           {research("cell")}
         </section>

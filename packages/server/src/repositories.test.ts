@@ -169,6 +169,8 @@ describe("les parties", () => {
     const outcomes: unknown[] = [
       { ok: true, events: [{ type: "harvested" }] },
       { ok: false, error: "un-motif-retire-depuis" },
+      // Le refus d'une évolution dormante, écrit avant la fin du tirage de saison (RJ-03).
+      { ok: false, error: "dormant" },
     ];
     for (const resultat of outcomes) {
       t.db.table("ordres", () => ({ data: { resultat }, error: null }));

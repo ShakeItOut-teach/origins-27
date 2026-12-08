@@ -231,14 +231,8 @@ export {
   seasonEndsAt,
 } from "./unlock";
 export { familyGenes, familyTroop, genesMissing, hasLineage, troopUnlocked } from "./genes";
-export {
-  evolutionBonus,
-  evolutionLevels,
-  evolutionPercent,
-  researchOffer,
-  seasonDraw,
-} from "./evolutions";
-export type { ResearchOffer, SeasonDraw } from "./evolutions";
+export { evolutionBonus, evolutionLevels, evolutionPercent, researchOffer } from "./evolutions";
+export type { ResearchOffer } from "./evolutions";
 export { nextOpening, seasonCalendar } from "./calendar";
 export {
   companionEffects,

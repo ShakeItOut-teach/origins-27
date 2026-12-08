@@ -1,4 +1,4 @@
-import { DAY_MS, createPlayer, seasonDraw } from "@o27/core";
+import { DAY_MS, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, EVOLUTION_BRANCHES, EVOLUTION_IDS, GENE_FAMILIES } from "@o27/data";
 import type { EvolutionId } from "@o27/data";
@@ -62,23 +62,15 @@ describe("les évolutions de la cellule en arbre", () => {
     expect(treeHeight(tree)).toBe(4);
   });
 
-  it("une dormante porte le mot « Dormante » sur son étiquette, lu aussi à voix haute", () => {
-    const state = player();
-    const [asleep] = seasonDraw(state.worldSeed).dormant;
-    const node = nodes(evolutionTree(state, "fr")).find((n) => n.id === asleep);
-    expect(node?.look).toBe("dormant");
-    expect(node?.tag).toBe("Dormante");
-    expect(node?.caption).toBeNull();
-    expect(node?.label).toContain("Dormante cette saison");
-  });
-
-  it("une favorisée le dit au lecteur d'écran, et son niveau se lit « n/max »", () => {
-    const state = player();
-    const [lucky] = seasonDraw(state.worldSeed).favoured;
-    const node = nodes(evolutionTree(state, "fr")).find((n) => n.id === lucky);
-    expect(node?.favoured).toBe(true);
-    expect(node?.tag).toBe(`0/${String(BALANCE.research.maxLevel)}`);
-    expect(node?.label).toContain("Favorisée cette saison");
+  it("dans tous les mondes, aucune n'est dormante ni favorisée : chacune dit son niveau (RJ-03)", () => {
+    for (let worldSeed = 0; worldSeed <= 40; worldSeed++) {
+      for (const node of nodes(evolutionTree({ ...player(), worldSeed }, "fr"))) {
+        expect(node.look).toBe("open");
+        expect(node.favoured).toBe(false);
+        expect(node.tag).toBe(`0/${String(BALANCE.research.maxLevel)}`);
+        expect(node.label).toBe(`${node.name}, niveau 0 sur ${String(BALANCE.research.maxLevel)}.`);
+      }
+    }
   });
 
   it("celle qui s'exprime a sa forme et son mot", () => {
@@ -90,16 +82,13 @@ describe("les évolutions de la cellule en arbre", () => {
 
   it("au-delà du niveau du Noyau, le médaillon est éteint et dit pourquoi", () => {
     const state = player();
-    const id = EVOLUTION_IDS.find((e) => !seasonDraw(state.worldSeed).dormant.includes(e));
-    if (id === undefined) throw new Error("aucune évolution éveillée");
+    const id: EvolutionId = "pursuit";
     const high = { ...state, evolutions: { ...state.evolutions, [id]: 3 } };
     const node = nodes(evolutionTree(high, "fr")).find((n) => n.id === id);
     expect(node?.look).toBe("blocked");
     expect(node?.label).toContain("Noyau de niveau 4 requis");
   });
 
-  // Le monde 27 favorise Venin, Réparation rapide et Synthèse ; il endort Nage rapide,
-  // Sobriété et Enzymes.
   it("au niveau 0, l'effet dit ce que donnera le premier niveau", () => {
     const state = player();
     expect(evolutionEffect(state, "fr", "shell")).toBe("Défense : +6 %");
@@ -107,22 +96,22 @@ describe("les évolutions de la cellule en arbre", () => {
     expect(evolutionEffect(state, "en", "shell")).toBe("Defence: +6%");
   });
 
-  it("une favorisée agit une fois et demie plus fort, arrondi vers zéro", () => {
+  it("celles que le monde 27 favorisait avant RJ-03 donnent leur effet ordinaire", () => {
     const state = player();
-    expect(evolutionEffect(state, "fr", "venom")).toBe("Attaque : +6 %");
+    expect(evolutionEffect(state, "fr", "venom")).toBe("Attaque : +4 %");
     const grown = { ...state, evolutions: { ...state.evolutions, venom: 2, repair: 1 } };
-    expect(evolutionEffect(grown, "fr", "venom")).toBe("Attaque : +12 % → +18 %");
-    expect(evolutionEffect(grown, "fr", "repair")).toBe("Durée des chantiers : −7 % → −15 %");
+    expect(evolutionEffect(grown, "fr", "venom")).toBe("Attaque : +8 % → +12 %");
+    expect(evolutionEffect(grown, "fr", "repair")).toBe("Durée des chantiers : −5 % → −10 %");
   });
 
   it("au plus haut niveau, l'effet ne promet plus de suite", () => {
     const state = player();
     const top = { ...state, evolutions: { ...state.evolutions, venom: 10, shell: 10 } };
-    expect(evolutionEffect(top, "fr", "venom")).toBe("Attaque : +60 %");
+    expect(evolutionEffect(top, "fr", "venom")).toBe("Attaque : +40 %");
     expect(evolutionEffect(top, "fr", "shell")).toBe("Défense : +60 %");
   });
 
-  it("une dormante dit tout de même ce qu'elle aurait donné", () => {
+  it("celle que le monde 27 endormait avant RJ-03 dit ce qu'elle donnera", () => {
     expect(evolutionEffect(player(), "fr", "pursuit")).toBe(
       "Durée des trajets dans l’océan : −4 %",
     );
@@ -135,7 +124,7 @@ describe("le médaillon choisi au départ", () => {
     expect(chosenNode(evolutionTree(running, "fr"), null)?.id).toBe("reserve");
   });
 
-  it("sinon le premier que l'on peut exprimer, pas une dormante", () => {
+  it("sinon le premier que l'on peut exprimer", () => {
     const tree = evolutionTree(player(), "fr");
     expect(chosenNode(tree, null)?.look).toBe("open");
   });
@@ -195,20 +184,14 @@ describe("les gènes en arbre", () => {
 });
 
 describe("ce qui empêche d'exprimer une évolution", () => {
-  it("une dormante le dit, une éveillée sous le Noyau ne dit rien", () => {
+  it("sous le Noyau, aucune ne dit rien : la saison n'en endort plus (RJ-03)", () => {
     const state = player();
-    const draw = seasonDraw(state.worldSeed);
-    const [asleep] = draw.dormant;
-    const awake = EVOLUTION_IDS.find((id) => !draw.dormant.includes(id));
-    if (asleep === undefined || awake === undefined) throw new Error("tirage vide");
-    expect(evolutionBlockReason(state, "fr", asleep)).toBe("Dormante cette saison");
-    expect(evolutionBlockReason(state, "fr", awake)).toBeNull();
+    for (const id of EVOLUTION_IDS) expect(evolutionBlockReason(state, "fr", id)).toBeNull();
   });
 
   it("au-delà du Noyau : le niveau de Noyau qu'il faut", () => {
     const state = player();
-    const awake = EVOLUTION_IDS.find((id) => !seasonDraw(state.worldSeed).dormant.includes(id));
-    if (awake === undefined) throw new Error("tirage vide");
+    const awake: EvolutionId = "pursuit";
     const high = { ...state, evolutions: { ...state.evolutions, [awake]: 3 } };
     expect(evolutionBlockReason(high, "fr", awake)).toBe("Noyau de niveau 4 requis");
   });

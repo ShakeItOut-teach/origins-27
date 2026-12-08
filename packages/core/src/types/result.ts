@@ -43,6 +43,13 @@ export type OrderErrorCode =
   | "surface"
   | "unknownPredator"
   | "geneMissing"
+  /**
+   * Plus produit par le moteur depuis la fin du tirage de saison (RJ-03, ADR 0069) : les douze
+   * évolutions s'expriment toutes. Gardé parce qu'il s'échange (règle C-16) : un serveur
+   * d'avant RJ-03, encore en ligne, peut refuser ainsi l'ordre d'un nouveau client ; un
+   * ancien ordre refusé ainsi se rejoue tel quel. Le plan de la rejouabilité (RJ-03) dit
+   * jusqu'à quand.
+   */
   | "dormant"
   | "needsNucleus"
   | "researching"
