@@ -166,12 +166,14 @@ export const PATHS = {
       troop: "coccolithophore",
       effects: [{ stat: "defense", percent: 15, perZonePercent: 0 }],
     },
-    // L'entretien de toutes les cellules filles.
+    // L'entretien de toutes les cellules filles. Les bonus d'entretien s'additionnent : au jour
+    // 17, les autres en font déjà −54 % chez les robots, −61 % au jour 27. Deux points y allègent
+    // l'entretien réel de 4 à 5 % ; les 10 points d'avant, de 22 à 26 % (RJ-09, ADR 0079).
     colony: {
       ...PLAIN,
       fork: "body",
       troop: "volvox",
-      effects: [{ stat: "upkeep", percent: -10, perZonePercent: 0 }],
+      effects: [{ stat: "upkeep", percent: -2, perZonePercent: 0 }],
     },
     // L'attaque.
     greatPredator: {

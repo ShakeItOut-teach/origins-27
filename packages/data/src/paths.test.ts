@@ -68,7 +68,8 @@ describe("les 27 chemins : les fourches du souffle, de la perception et du corps
       cycle: ["shell", "greatPredator", "colony"],
     });
     expect(shell.effects).toEqual([{ stat: "defense", percent: 15, perZonePercent: 0 }]);
-    expect(colony.effects).toEqual([{ stat: "upkeep", percent: -10, perZonePercent: 0 }]);
+    // La Colonie : −10 % dans la spécification, −2 % depuis RJ-09 (ADR 0079, journal).
+    expect(colony.effects).toEqual([{ stat: "upkeep", percent: -2, perZonePercent: 0 }]);
     expect(greatPredator.effects).toEqual([{ stat: "attack", percent: 15, perZonePercent: 0 }]);
     expect([shell.troop, colony.troop, greatPredator.troop]).toEqual([
       "coccolithophore",

@@ -162,11 +162,17 @@ describe("ce que change chaque branche du corps, et rien d'autre (ADR 0069, aucu
     expect(defensePower(shell)).toBeGreaterThan(defensePower(plain));
   });
 
-  it("la Colonie nourrit toutes ses cellules filles 10 % moins cher", () => {
+  it("la Colonie nourrit toutes ses cellules filles moins cher, de son pourcentage", () => {
     const plain = armed(null);
     const colony = armed("colony");
+    const [effect] = BALANCE.paths.branches.colony.effects;
+    expect(effect?.stat).toBe("upkeep");
+    expect(effect?.percent).toBeLessThan(0);
     expect(modifierPercent(colony, "upkeep")).toBe(
-      Math.max(BALANCE.modifierFloorPercent, modifierPercent(plain, "upkeep") - 10),
+      Math.max(
+        BALANCE.modifierFloorPercent,
+        modifierPercent(plain, "upkeep") + (effect?.percent ?? 0),
+      ),
     );
     expect(upkeepRate(colony)).toBeLessThan(upkeepRate(plain));
     // Toutes les cellules filles : un rang de plus, la même baisse.
@@ -175,6 +181,25 @@ describe("ce que change chaque branche du corps, et rien d'autre (ADR 0069, aucu
       troops: { ...state.troops, volvox: 0, ostracod: 15 },
     });
     expect(upkeepRate(more(colony))).toBeLessThan(upkeepRate(more(plain)));
+  });
+
+  // ADR 0079 : la Colonie, sans risque, ne doit plus être la branche qui fait tout. Les bonus
+  // d'entretien s'additionnent : au jour 17, les robots en ont déjà −54 %, −61 % au jour 27
+  // (journal d'équilibrage, RJ-09). Ses points se retirent alors d'un entretien déjà réduit, et
+  // l'allègent bien plus que leur chiffre : −10 points y valaient −22 à −26 % d'entretien réel.
+  it("au plus fort des autres bonus de la saison, la Colonie n'allège l'entretien que de 6 % au plus", () => {
+    // Un Noyau au niveau 28 à 31 : −54 à −60 % d'entretien sans la Colonie.
+    for (const nucleus of [28, 29, 30, 31]) {
+      const grown = (body: PathId | null) => {
+        const state = armed(body);
+        return { ...state, organelles: { ...state.organelles, nucleus } };
+      };
+      const plain = grown(null);
+      expect(modifierPercent(plain, "upkeep")).toBeLessThanOrEqual(-54);
+      const kept = upkeepRate(grown("colony")) / upkeepRate(plain);
+      expect(kept).toBeLessThan(1);
+      expect(kept).toBeGreaterThanOrEqual(0.94);
+    }
   });
 
   it("le Grand prédateur attaque 15 % plus fort : les gardes qu'il affronte en sont affaiblies", () => {
