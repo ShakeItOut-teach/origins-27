@@ -92,5 +92,7 @@ robots, pas du jeu.
   livraison à part, chiffres et mesures notés dans `docs/equilibrage/journal.md`.
 - La boucle des 200 saisons (suite 3) est refaite après ces deux livraisons et après le réglage
   des branches (RJ-09), avec les mêmes graines.
+- Le réglage de la décision 3 (RA-03, 08/12/2026) fait coûter les rangs supérieurs plus vite :
+  la promesse « un rang supérieur coûte moins vite qu'avant » (ADR 0073, décision 5 ; palier 10) est levée. Chiffres et mesures dans le journal d'équilibrage.
 - Aucun hasard n'entre dans les combats (ADR 0018) : la garde d'un défensif est un chiffre fixe,
   que l'espionnage révèle.

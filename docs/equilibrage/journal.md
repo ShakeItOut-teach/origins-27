@@ -1845,6 +1845,120 @@ l'entrée RA-01. Les robots dépensent leurs accélérateurs dès qu'ils en ont
 La mesure d'usage du jeu (règle C-17) : le geste `newFoeBoost`, compté chaque fois que le
 bandeau de l'attaque rentrée annonce un accélérateur.
 
+## 2026-12-08 — Le risque de l'attaque : des réserves qui ne se remplissent plus toutes seules (RA-03, ADR 0080)
+
+**Intention :** qu'un joueur présent dépense ce qu'il produit, et pille pour lancer son prochain
+chantier (ADR 0080, décisions 3 et 4 ; le propriétaire : « Si ça se rempli tout seule, les gens
+attendent et se désintéressent »). Cibles mesurées par les robots : la réserve d'un joueur
+présent n'est presque jamais pleine ; le joueur présent et avisé qui attaque finit devant celui
+qui ne fait que récolter.
+
+**Ce qui remplissait la réserve.** Robot « dix », graine 4, jour 10 : il produit environ
+1,24 million de sucre par jour, dont son armée mange 85 %, et 0,42 million de briques. Il dépense
+environ 100 000 sucres et 40 000 briques par jour. Les briques débordent d'un facteur dix, le
+sucre d'un facteur deux. La réserve (37 000) se remplit en moins d'une heure. Le robot n'est
+jamais « trop pauvre » : ce qui le freine, c'est la durée des chantiers, pas leur prix.
+
+**Changement** (`packages/data/src/balance.ts`, `packages/data/src/ocean.ts`) :
+
+- `higherRanks.costGrowthPercent` : 137 → **165**. Chaque rang de 6 à 20 coûte 65 % de plus que
+  le précédent. La réserve au-delà de la Vacuole 5 grandit au même rythme (c'est le même chiffre),
+  donc tout ce qui s'achète tient toujours dans la réserve.
+- Prix en briques **×4** des organites qui s'ouvrent à partir du palier 4, et des évolutions :
+  - construction : Paroi 80 → 320, Golgi 100 → 400, Noyau 120 → 480, Lysosome 120 → 480,
+    Récepteur 40 → 160 ;
+  - amélioration (`upgradeBricks`) : Nurserie 80 → 320, Paroi 100 → 400, Golgi 120 → 480,
+    Noyau 150 → 600, Lysosome 120 → 480, Récepteur 60 → 240 ;
+  - évolutions : combat 80 → 320, défense 120 → 480, récolte 100 → 400 briques.
+    La Mitochondrie, la Vacuole, les Cils, le Ribosome et la construction de la Nurserie gardent
+    leurs prix : à ×4, la première chasse du palier 4 arrivait 450 secondes après l'ouverture
+    (cible : moins de 300, `cibles.test.ts`).
+- `organelles.vacuole.effect.addPerLevel` : 260 → **520**. La réserve est deux fois plus grande.
+  Sans ça, les prix ×4 ralentissaient de moitié le début de saison (il faut une réserve pleine
+  pour acheter) et le joueur qui vient trois fois par jour tombait du 50ᵉ au 105ᵉ rang.
+- `ocean.move.perCell` (prix d'une case parcourue, zones 0 à 3) : sucre 75 / 200 / 315 / 495 →
+  **80 / 165 / 255 / 205**, briques 210 / 540 / 1 000 / 1 550 → **180 / 420 / 795 / 1 405**.
+  Ce n'est pas un choix de RA-03 : c'est la cible validée de R-141 (traverser sa zone coûte
+  environ six heures de production nette, `deplacements.test.ts`) remise d'aplomb. La production
+  nette a baissé, surtout le sucre de la zone 3 (9 733 → 3 953 par heure, médiane de 8 graines) :
+  l'armée, plus grande, en mange davantage. Avec les anciens prix, la traversée de la zone 3
+  coûtait 14,5 heures de sucre.
+
+La promesse « un rang supérieur coûte moins vite qu'avant » (ADR 0073, décision 5 ; palier 10)
+ne tient plus : l'ADR 0073 disait qu'aller plus loin demandait l'avis du propriétaire, et
+l'ADR 0080 est cet avis. `tier10.test.ts` dit maintenant le contraire. L'empreinte figée de
+`births.test.ts` change, parce que la réserve est plus grande.
+
+**Méthode.** Celle de RA-01 et RA-02 (`simulateHuman`, 27 jours, chemins fermés, graines 1, 4,
+7 … 34, graine du monde 1000 + 7 × graine, place 13 × graine modulo 500), avec un cinquième
+rythme : « récolte » (10 visites de cinq minutes, aucun pillage), le même joueur que « dix »
+sans attaque. Mesure nouvelle : à l'ouverture de chaque connexion, la part de la réserve
+remplie ; elle est « pleine » quand le sucre ou les briques sont à 95 % ou plus. Comptée à
+partir du jour 10, sur les connexions de chaque saison, puis la médiane des douze saisons.
+Programme de mesure hors du dépôt (`research_notes\risque-attaque\`, dossier `r3`).
+
+L'« avant » est rejoué sur le `main` du jour : il diffère des chiffres de RA-02, parce que
+d'autres livraisons sont arrivées entre-temps (réglage des branches, tirage de saison retiré).
+
+| Rythme   | Règle | Rang médian | p90 | Pire rang (graine) | Puissance | Gagnés | Perdus | Pleine à l'ouverture |
+| -------- | ----- | ----------- | --- | ------------------ | --------- | ------ | ------ | -------------------- |
+| agressif | avant | 13          | 15  | 20 (10)            | 77 687    | 1 872  | 0      | 99 %                 |
+| agressif | après | 6           | 7   | 11 (13)            | 98 750    | 1 872  | 0      | 32 %                 |
+| dix      | avant | 16          | 19  | 24 (10)            | 75 540    | 624    | 0      | 98 %                 |
+| dix      | après | 12          | 15  | 20 (10)            | 79 890    | 624    | 0      | 2 %                  |
+| récolte  | avant | 24          | 29  | 31 (10)            | 63 817    | 0      | 0      | 99 %                 |
+| récolte  | après | 22          | 28  | 30 (10)            | 66 342    | 0      | 0      | 1 %                  |
+| trois    | avant | 50          | 75  | 200 (13)           | 46 900    | 299    | 13     | 98 %                 |
+| trois    | après | 60          | 86  | 220 (13)           | 43 382    | 308    | 4      | 30 %                 |
+| deux     | avant | 48          | 78  | 81 (7)             | 46 627    | 0      | 0      | 97 %                 |
+| deux     | après | 48          | 54  | 79 (19)            | 45 220    | 0      | 0      | 42 %                 |
+
+**Lecture.**
+
+- **Cible 1, atteinte.** Le joueur présent (« dix ») ouvrait sa partie sur une réserve pleine
+  98 fois sur 100 à partir du jour 10 ; c'est 2 fois sur 100 (au pire 17, graine 34). Du jour 10
+  au jour 27, son sucre est rempli à 13 % en moyenne et ses briques à 47 %. Avant le jour 10, la
+  réserve se remplit encore souvent : sur toute la saison, 27 % des ouvertures.
+- **Cible 2, atteinte.** L'offensif (6 pillages par jour) finit 6ᵉ en médiane, le récolteur 22ᵉ ;
+  l'écart passe de 11 à 16 rangs, et la puissance de l'offensif de +22 % à +49 % sur le
+  récolteur. Sa réserve est pleine plus souvent (32 %) : c'est le butin qui la remplit.
+- Le joueur présent devient « trop pauvre » de temps en temps : une connexion sur toute la saison
+  pour « dix » (cible du test des robots : 3 au plus), 12 en médiane pour le récolteur (au pire 24).
+  C'est voulu : sans pillage, on attend sa production.
+- Les cellules mortes de faim augmentent chez les présents qui ne pillent pas : 339 → 576 sur les
+  douze saisons de « dix », 715 → 932 pour le récolteur. Leur sucre est presque toujours dépensé,
+  l'armée vit au bord de la famine. L'offensif n'en perd plus aucune (119 → 0).
+- Les peu présents bougent peu : « trois » recule de 10 rangs en médiane (50ᵉ → 60ᵉ), « deux »
+  ne bouge pas et son p90 s'améliore (78ᵉ → 54ᵉ). Leur réserve, plus grande, garde de quoi bâtir
+  entre deux visites.
+
+**Les protections (décision 4) ne sont pas baissées dans cette livraison.** Deux leviers se
+mesurent avec les robots : la durée de la nuit protégée (`rivals.night.hours`, 8 heures) et les
+pertes de la défense (`rivals.combat.defenderLossPercent`, 15 %). Mesurés sur un réglage voisin
+(le même, avec les briques ×4 partout), ils ne changent rien aux joueurs présents, qui repoussent
+presque toutes les attaques (une subie par saison), et font plonger ceux qui jouent peu :
+
+| Protection                   | agressif | dix | récolte | trois | deux |
+| ---------------------------- | -------- | --- | ------- | ----- | ---- |
+| aucune baisse                | 5        | 13  | 22      | 59    | 49   |
+| nuit de 7 heures             | 5        | 12  | 21      | 81    | 55   |
+| nuit de 6 heures             | 5        | 15  | 21      | 107   | 75   |
+| pertes en défense 18 %       | 5        | 13  | 21      | 99    | 55   |
+| pertes en défense 20 %       | 5        | 13  | 21      | 116   | 77   |
+| nuit de 6 h et pertes à 20 % | 6        | 15  | 21      | 270   | 161  |
+
+(rang médian de fin de saison). Ces leviers ne font pas « payer l'activité » du joueur présent :
+ils punissent l'absence. C'est au propriétaire de dire s'il le veut. La « part de la réserve à
+l'abri » n'existe pas contre les organismes simulés : l'attaquant repart avec ce que portent ses
+survivantes. Le bouclier de la boutique d'alliance (4 heures) et le mode absent (72 heures) ne
+sont pas joués par les robots : rien ne permet de les mesurer.
+
+**Parties en cours.** Les prix changent tout de suite pour les parties en ligne (aucune saison
+réelle n'est ouverte) ; la réserve s'agrandit avec eux, rien n'est retiré à personne.
+
+**À suivre** dans la boucle des 200 saisons (RA-05) : la famine des joueurs présents qui ne
+pillent pas, et la saison de « trois » qui s'effondre (graine 13, déjà la pire avant).
+
 ## 2026-12-08 — Le tirage de saison retiré : les douze évolutions s'expriment (RJ-03, ADR 0069)
 
 **Intention :** retirer le tirage « dormante / favorisée » des évolutions (ADR 0069, décision 9 ;

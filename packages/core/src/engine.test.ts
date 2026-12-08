@@ -185,7 +185,11 @@ describe("palier 1 : construire", () => {
 
   it("la réserve agrandit le stockage ; rien n'augmente le toucher, qui vaut un dixième", () => {
     const state = atTier2();
-    expect(capacity(state, "sugar")).toBe((BALANCE.baseStorage.sugar + 260) * MICRO);
+    const vacuole = BALANCE.organelles.vacuole.effect;
+    if (vacuole.kind !== "storage") throw new Error("la Vacuole agrandit la réserve");
+    expect(capacity(state, "sugar")).toBe(
+      (BALANCE.baseStorage.sugar + vacuole.addPerLevel) * MICRO,
+    );
     expect(tapYield()).toBe(MICRO / 10);
     expect(BALANCE.organelles.cilia.effect.kind).toBe("bonus");
   });

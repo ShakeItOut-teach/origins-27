@@ -76,7 +76,9 @@ describe("palier 10 : les rangs supérieurs", () => {
     expect(open.events).toContainEqual({ type: "tierReached", at: SEASON + 12 * DAY_MS, tier: 10 });
   });
 
-  it("un niveau supérieur est un long chantier, de plus en plus cher, mais moins vite qu'avant", () => {
+  // ADR 0080, décision 3 : les rangs supérieurs coûtent plus vite qu'avant (« les constructions ne
+  // coûtent pas assez »). La promesse « moins vite qu'avant » de l'ADR 0073 ne tient plus.
+  it("un niveau supérieur est un long chantier, de plus en plus cher, et plus vite qu'avant", () => {
     const state = player(13);
     expect(state.tier).toBe(10);
     const fifth = levelCost(state, "nucleus", 5).sugar;
@@ -84,7 +86,7 @@ describe("palier 10 : les rangs supérieurs", () => {
     const tenth = levelCost(state, "nucleus", 10).sugar;
     expect(sixth).toBe(Math.floor((fifth * RULES.costGrowthPercent) / 100));
     expect(tenth).toBeGreaterThan(sixth);
-    expect(tenth).toBeLessThan(fifth * 5);
+    expect(tenth).toBeGreaterThan(fifth * 10);
     for (const id of ORGANELLE_IDS) {
       for (let level = 6; level <= TEN; level++) {
         expect(levelDuration(state, id, level)).toBeGreaterThanOrEqual(
