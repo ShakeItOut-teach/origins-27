@@ -6,7 +6,8 @@
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
-import type { ChatLine, ChatResult, Community } from "../game/community";
+import type { ChatLine, ChatResult } from "../game/chat";
+import type { Community } from "../game/community";
 import { formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
 

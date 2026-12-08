@@ -7,6 +7,8 @@ import { parseBattle } from "@o27/core";
 import type { Battle, DuelSummary, MuseumPlate } from "@o27/core";
 import type { Feedback } from "@o27/data";
 import { readAlliances } from "./alliance-stats";
+import { askChat } from "./chat";
+import type { ChatRequest, ChatResult } from "./chat";
 import { askCheat } from "./cheat";
 import type { CheatAnswer, CheatRequest } from "./cheat";
 import { readClosing } from "./closing-stats";
@@ -81,38 +83,6 @@ export interface GameStats {
   readonly closing: ReturnType<typeof readClosing>;
   /** Les gestes à l'écran, dont les onglets ouverts (ADR 0062) ; `null` sans réponse. */
   readonly gestures: ReturnType<typeof readGestures>;
-}
-
-/** Un message de la discussion d'alliance. */
-export interface ChatLine {
-  readonly id: number;
-  readonly slot: number;
-  readonly name: string;
-  readonly text: string;
-  readonly at: number;
-  readonly mine: boolean;
-  readonly reported: boolean;
-}
-
-/** Ce que répond la discussion : les messages, ou pourquoi elle refuse. */
-export type ChatResult =
-  | { readonly status: "done" | "closed"; readonly messages: readonly ChatLine[] }
-  | { readonly status: "invalid" | "tooMany" | "failed" };
-
-/** Relit les messages envoyés par le serveur ; une ligne mal formée est écartée. */
-export function readChat(payload: unknown): readonly ChatLine[] {
-  if (!isRecord(payload)) return [];
-  return rows(payload.messages)
-    .filter((row) => typeof row.id === "number" && typeof row.text === "string")
-    .map((row) => ({
-      id: num(row.id),
-      slot: num(row.slot),
-      name: text(row.name),
-      text: text(row.text),
-      at: num(row.at),
-      mine: row.mine === true,
-      reported: row.reported === true,
-    }));
 }
 
 /** Les combats entre humains : jour par jour, sur la dernière semaine. */
@@ -314,9 +284,7 @@ export interface Community {
   /** Les fils d'alliance du joueur ; `null` si le serveur ne répond pas. */
   readonly feeds: () => Promise<Feeds | null>;
   /** La discussion d'alliance : lire (`{}`), écrire (`{ texte }`), signaler (`{ signaler }`). */
-  readonly chat: (
-    request: Readonly<{ texte: string } | { signaler: number } | Record<string, never>>,
-  ) => Promise<ChatResult>;
+  readonly chat: (request: ChatRequest) => Promise<ChatResult>;
   /** Le podium de la saison close et la ligne du joueur ; `null` si le serveur ne répond pas. */
   readonly podium: () => Promise<PodiumReply | null>;
   /** La triche, pour un gardien : lire, écarter ou juger ; `null` sinon (ou sans réponse). */
@@ -440,18 +408,7 @@ export function createCommunity(
         return null;
       }
     },
-    async chat(request) {
-      try {
-        const response = await call("discussion", request);
-        if (response.status === 400) return { status: "invalid" };
-        if (response.status === 429) return { status: "tooMany" };
-        if (response.status === 403) return { status: "closed", messages: [] };
-        if (!response.ok) return { status: "failed" };
-        return { status: "done", messages: readChat(await response.json()) };
-      } catch {
-        return { status: "failed" };
-      }
-    },
+    chat: (request) => askChat(call, request),
     podium: () => askPodium(call),
     cheat: (request) => askCheat(call, request),
     async deleteAccount() {
