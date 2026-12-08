@@ -1496,13 +1496,14 @@ deux camps dans `attaques.resultat`. La requête qui les lit reste à écrire av
 
 **Intentions :**
 
-1. La Colonie n'est plus la branche qui fait tout (ADR 0079, décision 2) : dans chaque fourche,
-   les branches **sans risque** finissent à moins de 6 points d'écart de puissance (ADR 0079,
-   décision 4). Une branche offensive, le Grand prédateur, n'y est pas tenue.
-2. La suite 2 de l'audit des 27 chemins (`docs/audits/2026-12-08-audit-27-chemins.md`), reprise
-   par le propriétaire : l'Œil et la Boussole sous les 6 points, et l'écart du souffle après le
-   jour 17. Ce sont des branches sans risque : la cible de 6 points s'y applique (notre lecture
-   de l'ADR 0079 ; le propriétaire n'a rien tranché sur l'Œil).
+1. La Colonie baisse (ADR 0079, décision 2). Notre but : qu'elle ne soit plus la meilleure
+   branche du corps (lecture de l'ADR 0079). Dans chaque fourche, les branches **sans risque**
+   finissent à moins de 6 points d'écart de puissance (ADR 0079, décision 4). Une branche
+   offensive, le Grand prédateur, n'y est pas tenue.
+2. La suite 2 de l'audit des 27 chemins (`docs/audits/2026-12-08-audit-27-chemins.md`) :
+   ramener l'Œil et la Boussole sous les 6 points, et régler l'écart du souffle après le jour 17. La session « Audit » a rapporté que le propriétaire l'avait reprise ; les mots sont ceux
+   de l'audit (ADR 0079, « Ce que le propriétaire a dit »). Ce sont des branches sans risque :
+   la cible de 6 points s'y applique.
 3. Le Grand prédateur rapporte plus à qui attaque bien, avec plus de risque, sans malus de
    branche (ADR 0079, décision 3 ; ADR 0069, décision 7).
 
@@ -1572,8 +1573,13 @@ points** au rythme « dix », **2,9 à 5,7** au rythme « agressif », et **4,6 
 parce que la Coque y passe sous la saison sans corps (−3,3 % au jour 24, sur les neuf graines) :
 sa troupe coûte 380 briques, et un robot qui ne pille pas en manque. À −1 %, mesuré sur les mêmes
 graines, la Colonie fait +2,4 à +6,1 % (récolteur) et +2,6 à +6,5 % (dix) : la cible tient
-partout, mais une branche à « 1 % de moins » ne dit plus rien au joueur. Nous gardons −2 %, et la
+à ces deux rythmes (l'agressif n'a pas été mesuré à −1 %), mais une branche à « 1 % de moins » ne dit plus rien au joueur. Nous gardons −2 %, et la
 vraie correction est une règle (ci-dessous).
+
+**Ce qui est vrai après ce réglage, au monde 27 :** la Colonie est baissée (−10 % → −2 %), mais
+elle **reste en tête du corps**, de 2,9 à 7,9 points devant la Coque selon le rythme et le jour.
+Notre but (qu'elle ne soit plus la meilleure branche) n'est donc pas atteint. La cible de
+moins de 6 points est tenue aux rythmes « dix » et agressif, pas chez le récolteur.
 
 **Corps, mondes de l'audit, rythme « dix » :** Colonie +1,2 à +2,5 % avant comme après (au
 plancher, son entretien ne compte pas) ; Coque +1,6 à +4,7 % ; Grand prédateur +0,9 à +2,9 %.
@@ -1597,7 +1603,8 @@ pas dans la puissance.
 Un test des données le garde : dans une fourche, les troupes de branche pèsent autant dans la
 puissance, à 2 points près (`packages/data/src/paths.test.ts`).
 
-**Perception, gain de puissance dû à la perception, médiane de neuf graines (avant → après) :**
+**Perception, rythme « dix », gain de puissance dû à la perception, médiane de neuf graines
+(avant → après) :**
 
 | Monde, branche    | Jour 9       | Jour 10      | Jour 12      | Jour 13      | Jour 15      | Jour 17      | Jour 21     | Jour 27     |
 | ----------------- | ------------ | ------------ | ------------ | ------------ | ------------ | ------------ | ----------- | ----------- |
@@ -1630,7 +1637,8 @@ par zone (monde 27 et audit) : écart encore de 6,1 à 7,1 points aux jours 8 à
 **Changement :** Verrière (`diatom`) défense **4 → 5** : 6, comme ses sœurs. Son prix ne change
 pas. Les effets des trois souffles ne changent pas.
 
-**Souffle, gain de puissance dû au souffle, médiane de neuf graines (avant → après) :**
+**Souffle, rythme « dix », gain de puissance dû au souffle, médiane de neuf graines (avant →
+après) :**
 
 | Monde, branche        | Jour 4 | Jour 6      | Jour 8      | Jour 10      | Jour 12      | Jour 14     | Jour 17     | Jour 19     | Jour 21     | Jour 24     | Jour 27     |
 | --------------------- | ------ | ----------- | ----------- | ------------ | ------------ | ----------- | ----------- | ----------- | ----------- | ----------- | ----------- |
@@ -1645,8 +1653,21 @@ pas. Les effets des trois souffles ne changent pas.
 les souffles : de 5,8 à 8,3 points aux jours 6 à 10 avant ; après, **0,7 à 3,0 points** des jours
 6 à 17, **1,8 à 4,8** des jours 19 à 27, et **5,3 à 5,5 au jour 4**, le jour du choix (avant la
 première Verrière). Sous 6 partout. **Après le jour 17**, l'écart était déjà de 1,8 à 4,2 points
-dans cette mesure avant le changement (1,8 à 4,8 après) : les 9 à 12 points de l'audit viennent de sa comparaison
-à d'autres mondes, pas du jeu.
+dans cette mesure avant le changement (1,8 à 4,8 après) : les 9 à 12 points de l'audit viennent
+de sa comparaison à d'autres mondes, pas du jeu.
+
+**Souffle et perception au rythme agressif** (après le changement seulement, monde 27, mêmes
+graines 0 à 26, six pillages par jour) :
+
+- perception : écart entre les trois branches de **1,2 point au plus**, des jours 9 à 27 (l'Œil
+  +4,8 / +5,7 / +5,9 aux jours 9, 10 et 12, la Boussole +4,7 / +5,6 / +5,9, l'Englobeuse
+  +4,2 / +5,6 / +6,1) ;
+- souffle : écart de **0,8 à 5,5 points** des jours 4 à 24 (Photosynthèse +7,2 à +11,0 des jours
+  6 à 12, Chimiosynthèse +8,9 à +10,7, Fermentation +7,6 à +9,0). **Aux jours 26 et 27, il ne se
+  lit pas** : d'une graine à l'autre, le même souffle va de −32 % à +69 % (le moment où le
+  robot dépense ou sort des eaux, à la fin de la saison, change d'une saison à l'autre). La
+  médiane du jour 27 donne 11,8 points (Photosynthèse +7,5, Chimiosynthèse −4,3) ; nous ne la
+  tenons pas pour un effet des branches, sans pouvoir le prouver avec neuf graines.
 
 ### Le Grand prédateur : rien ne change, faute de pouvoir le mesurer
 

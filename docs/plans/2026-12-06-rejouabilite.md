@@ -221,16 +221,26 @@ prêt pour la saison de janvier vient après.
   perception sont pris : un corps se compte sous `choosePath:<corps>` et `choosePath:<corps>:%`.
 - **Attend :** RJ-03, RJ-05, RJ-06, RJ-08
 - **Où on en est (réglage des branches, 08/12/2026).** Fait, mesuré par les robots dans le vrai
-  moteur (journal d'équilibrage, entrée RJ-09) : la Colonie baisse (−10 % → −2 % d'entretien,
-  ADR 0079, décision 2) ; la suite 2 de l'audit des 27 chemins, reprise par le propriétaire
-  (l'Œil et la Boussole sous les 6 points, le souffle après le jour 17), par deux troupes de
-  branche : la Guetteuse (4/11 → 3/7) et la Verrière (1/4 → 1/5). Les branches sans risque finissent sous
-  6 points dans les trois fourches au rythme « dix » (deux séries de mondes) et au rythme
-  agressif ; au rythme récolteur, la Coque et la Colonie restent à 6,3 à 7,9 points aux jours 21
-  à 27, d'abord parce que la Coque y passe sous la saison sans corps (journal). Reste à faire :
-  - **la Colonie à la source** : retirer son pourcentage de l'entretien déjà réduit, au lieu de
-    l'additionner aux autres bonus (spécification, partie 16, point 10), à écrire par
-    `backend-senior` ; ou −1 %, mesuré : la cible tient alors pour les trois rythmes ;
+  moteur (journal d'équilibrage, entrée RJ-09, graines 0 à 26) :
+  - la Colonie est baissée, de −10 % à −2 % d'entretien (ADR 0079, décision 2). Au monde 27,
+    elle reste en tête du corps, de 2,9 à 7,9 points devant la Coque. La cible de moins de
+    6 points entre la Coque et la Colonie est tenue aux rythmes « dix » et agressif, pas chez le
+    récolteur (6,3 à 7,9 points aux jours 21 à 27) ;
+  - la suite 2 de l'audit des 27 chemins, que le propriétaire a reprise selon la session
+    « Audit » (ADR 0079) : la Guetteuse passe de 4/11 à 3/7, la Verrière de 1/4 à 1/5. Au rythme
+    « dix », dans deux séries de mondes, la perception et le souffle tiennent sous 6 points
+    toute la saison. Au rythme agressif (monde 27) : la perception aussi ; le souffle jusqu'au
+    jour 24, ses jours 26 et 27 ne se lisent pas (écarts de −32 % à +69 % d'une graine à
+    l'autre). Le rythme récolteur n'a pas été mesuré pour ces deux fourches.
+
+  Reste à faire :
+  - **la Colonie** : qu'elle ne soit plus la meilleure branche du corps (notre but, ADR 0079)
+    et la cible chez le récolteur. Par la règle de la spécification (partie 16, point 10 :
+    retirer son pourcentage de l'entretien déjà réduit, à écrire par `backend-senior`), ou
+    par −1 % (mesuré aux rythmes « dix » et récolteur : la cible y tient, la Colonie reste un
+    peu devant) ;
+  - **la Coque chez le récolteur** : elle passe sous la saison sans corps aux jours 24 à 27
+    (−3,3 % au jour 24) ; sa troupe coûte 380 briques. À comprendre ;
   - **le Grand prédateur** (ADR 0079, décision 3) : rien n'a changé. Aucun chiffre de
     `data` ne le rend plus payant pour qui attaque : son attaque portée à +40 % ne change
     rien pour les robots. Le gain demande une règle nouvelle, à écrire par `backend-senior` :
