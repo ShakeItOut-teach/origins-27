@@ -1,0 +1,56 @@
+import { DAY_MS, createPlayer } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import type { Lang } from "../game/text";
+import { AdvancedSheet } from "./AdvancedSheet";
+
+/**
+ * « Aller plus loin », partie « Évolutions poussées » : sans tirage de saison (RJ-03), les
+ * douze évolutions comptent, dans tous les mondes. Avant, la saison en endormait trois (« / 9 »).
+ */
+const SEASON = 1_800_000_000_000;
+const NOW = SEASON + 20 * DAY_MS;
+
+/** Un joueur du palier 8, dans le monde donné, avec trois évolutions poussées au-delà du 5. */
+function player(worldSeed: number): PlayerState {
+  const base = createPlayer(7, SEASON, NOW, { worldSeed, slot: 4 });
+  return {
+    ...base,
+    tier: 8,
+    organelles: { ...base.organelles, nucleus: 4 },
+    evolutions: { ...base.evolutions, venom: 6, shell: 8, digestion: 5, frugal: 7 },
+  };
+}
+
+/** La ligne du compte, dans la partie des évolutions. */
+function evolutionCount(state: PlayerState, lang: Lang): string {
+  const html = renderToStaticMarkup(
+    createElement(AdvancedSheet, {
+      state,
+      lang,
+      showEvolutions: true,
+      showDrills: false,
+      onClose: () => undefined,
+      onOpen: () => undefined,
+      onResearch: () => undefined,
+    }),
+  );
+  const part = html.slice(html.indexOf('data-testid="advanced-evolutions"'));
+  // Par le texte de la ligne, jamais par une classe de style (F-22).
+  const line = />((?:Au-delà du niveau|Beyond level) 5[^<]*)</.exec(part);
+  return line?.[1] ?? "";
+}
+
+describe("« Aller plus loin » compte les douze évolutions (RJ-03)", () => {
+  it("dans tous les mondes, le compte est sur douze", () => {
+    for (const worldSeed of [0, 1, 7, 27, 40]) {
+      expect(evolutionCount(player(worldSeed), "fr")).toBe("Au-delà du niveau 5 : 3 / 12");
+    }
+  });
+
+  it("en anglais aussi", () => {
+    expect(evolutionCount(player(27), "en")).toBe("Beyond level 5: 3 / 12");
+  });
+});
