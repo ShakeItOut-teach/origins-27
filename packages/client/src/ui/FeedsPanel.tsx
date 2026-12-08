@@ -3,9 +3,8 @@
  * Tenus par le jeu, sans texte libre. Une attaque contre un allié y paraît avant d'arriver, et
  * on peut lui envoyer des renforts. Le client ne fait que lire et afficher : le serveur fait foi.
  */
-import { escortTrip, partyOf, partySize } from "@o27/core";
+import { escortTrip, partySize } from "@o27/core";
 import type { Battle, PlayerState } from "@o27/core";
-import { TROOP_IDS } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
 import { useEffect, useState } from "react";
 import { escortBlocked } from "../game/blocked";
@@ -13,7 +12,7 @@ import type { Community, FeedAttack, Feeds } from "../game/community";
 import { formatAway, formatCount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { BattleReport } from "./JournalSheet";
-import { TroopIcon } from "./icons";
+import { PartyRows, useParty } from "./PartyPicker";
 
 /** Les fils sont relus toutes les trente secondes tant qu'ils sont à l'écran. */
 const REFRESH_MS = 30_000;
@@ -351,9 +350,8 @@ function DefendSheet({
   readonly onSend: (party: Record<TroopId, number>) => void;
 }) {
   const t = (key: TextKey): string => translate(lang, key);
-  const [kept, setKept] = useState<Record<TroopId, number>>(() => partyOf());
-  const party = partyOf();
-  for (const id of TROOP_IDS) party[id] = Math.max(0, state.troops[id] - kept[id]);
+  const pick = useParty(state);
+  const { party } = pick;
   const trip = escortTrip(state, attack.defenderSlot);
   const blocked = escortBlocked(state, { trip, resolveAt: attack.resolveAt }, lang);
 
@@ -386,37 +384,7 @@ function DefendSheet({
           </p>
         )}
         {blocked === null ? (
-          <div className="party" aria-label={t("label.party")}>
-            {TROOP_IDS.filter((id) => state.troops[id] > 0).map((id) => (
-              <div key={id} className="party-row">
-                <TroopIcon id={id} />
-                <span className="party-name">{t(`troop.${id}.name`)}</span>
-                <button
-                  type="button"
-                  className="step"
-                  aria-label={`${t(`troop.${id}.name`)} −`}
-                  disabled={party[id] === 0}
-                  onClick={() => {
-                    setKept({ ...kept, [id]: kept[id] + 1 });
-                  }}
-                >
-                  −
-                </button>
-                <span className="party-count">{party[id]}</span>
-                <button
-                  type="button"
-                  className="step"
-                  aria-label={`${t(`troop.${id}.name`)} +`}
-                  disabled={kept[id] === 0}
-                  onClick={() => {
-                    setKept({ ...kept, [id]: Math.max(0, kept[id] - 1) });
-                  }}
-                >
-                  +
-                </button>
-              </div>
-            ))}
-          </div>
+          <PartyRows {...pick} state={state} lang={lang} />
         ) : (
           <p className="sheet-building is-warning" data-testid="defend-blocked">
             {blocked}

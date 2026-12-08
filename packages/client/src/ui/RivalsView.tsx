@@ -7,7 +7,6 @@ import {
   versusBlock,
   foePower,
   isAlly,
-  partyOf,
   nearRivals,
   isNewcomer,
   protectedUntil,
@@ -27,7 +26,7 @@ import {
 } from "@o27/core";
 import type { HumanIntel, OrderErrorCode, PlayerState, Rival } from "@o27/core";
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
-import type { Order, TextKey, TroopId } from "@o27/data";
+import type { Order, TextKey } from "@o27/data";
 import { useState } from "react";
 import { raidBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
@@ -39,6 +38,7 @@ import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
 import { PageHead } from "./PageHead";
 import { RelationMark } from "./RelationMark";
 import { RivalVignette } from "./RivalVignette";
+import { PartyRows, useParty } from "./PartyPicker";
 
 interface Props {
   readonly state: PlayerState;
@@ -158,9 +158,8 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
   const mine = raid !== null && raid.rival === rival.id ? raid : null;
   const weakness = TROOP_IDS.find((id) => STRONG_AGAINST[id] === rival.kind) ?? "hunter";
   const range = guardRange(offer.guard);
-  const [kept, setKept] = useState<Record<TroopId, number>>(() => partyOf());
-  const party = partyOf();
-  for (const id of TROOP_IDS) party[id] = Math.max(0, state.troops[id] - kept[id]);
+  const pick = useParty(state);
+  const { party } = pick;
   // Pas de hasard : la plus forte gagne. Attraper la bulle renforce l'attaque.
   const foe = foePower(state, offer.guard);
   const away = raidForce(party, rival.kind, false);
@@ -399,37 +398,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
           <>
             {blocked === null && (
               <>
-                <div className="party" aria-label={t("label.party")}>
-                  {TROOP_IDS.filter((id) => state.troops[id] > 0).map((id) => (
-                    <div key={id} className="party-row">
-                      <TroopIcon id={id} />
-                      <span className="party-name">{t(`troop.${id}.name`)}</span>
-                      <button
-                        type="button"
-                        className="step"
-                        aria-label={`${t(`troop.${id}.name`)} −`}
-                        disabled={party[id] === 0}
-                        onClick={() => {
-                          setKept({ ...kept, [id]: kept[id] + 1 });
-                        }}
-                      >
-                        −
-                      </button>
-                      <span className="party-count">{party[id]}</span>
-                      <button
-                        type="button"
-                        className="step"
-                        aria-label={`${t(`troop.${id}.name`)} +`}
-                        disabled={kept[id] === 0}
-                        onClick={() => {
-                          setKept({ ...kept, [id]: Math.max(0, kept[id] - 1) });
-                        }}
-                      >
-                        +
-                      </button>
-                    </div>
-                  ))}
-                </div>
+                <PartyRows {...pick} state={state} lang={lang} />
                 {rival.human ? (
                   intel !== undefined && intel.defense > 0 ? (
                     <div className="chance" data-testid="rival-chance">

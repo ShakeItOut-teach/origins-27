@@ -1,14 +1,14 @@
-import { foePower, partyOf, partySize } from "@o27/core";
+import { foePower, partySize } from "@o27/core";
 import type { PlayerState, PreyOffer } from "@o27/core";
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, PreyKind, TextKey, TroopId } from "@o27/data";
-import { useState } from "react";
 import { preyBlocked } from "../game/blocked";
 import { huntVerdict } from "../game/huntVerdict";
 import { formatAmount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
 import { SheetFrame } from "./SheetFrame";
+import { PartyRows, useParty } from "./PartyPicker";
 
 interface Props {
   readonly state: PlayerState;
@@ -44,9 +44,8 @@ export function PreySheet(props: Props) {
   const mine = hunt !== null && hunt.prey === target.id ? hunt : null;
   const weakness = TROOP_IDS.find((id) => STRONG_AGAINST[id] === target.kind) ?? "hunter";
   // Par défaut, tout le monde part. Le joueur peut en garder à la maison.
-  const [kept, setKept] = useState<Record<TroopId, number>>(() => partyOf());
-  const party = partyOf();
-  for (const id of TROOP_IDS) party[id] = Math.max(0, state.troops[id] - kept[id]);
+  const pick = useParty(state);
+  const { party } = pick;
   // Les bonus d'attaque du joueur affaiblissent ce qu'il affronte.
   const verdict = (struck: boolean): string =>
     huntVerdict(lang, party, target.kind, foePower(state, offer.power), struck);
@@ -114,39 +113,7 @@ export function PreySheet(props: Props) {
         <>
           {blocked === null && (
             <>
-              <div className="party" aria-label={t("label.party")}>
-                {TROOP_IDS.filter((id) => state.troops[id] > 0).map((id) => (
-                  <div key={id} className="party-row">
-                    <TroopIcon id={id} />
-                    <span className="party-name">{t(`troop.${id}.name`)}</span>
-                    <button
-                      type="button"
-                      className="step"
-                      aria-label={`${t(`troop.${id}.name`)} −`}
-                      disabled={party[id] === 0}
-                      onClick={() => {
-                        setKept({ ...kept, [id]: kept[id] + 1 });
-                      }}
-                    >
-                      −
-                    </button>
-                    <span className="party-count" data-testid={`party-${id}`}>
-                      {party[id]}
-                    </span>
-                    <button
-                      type="button"
-                      className="step"
-                      aria-label={`${t(`troop.${id}.name`)} +`}
-                      disabled={kept[id] === 0}
-                      onClick={() => {
-                        setKept({ ...kept, [id]: Math.max(0, kept[id] - 1) });
-                      }}
-                    >
-                      +
-                    </button>
-                  </div>
-                ))}
-              </div>
+              <PartyRows {...pick} state={state} lang={lang} />
               <div className="chance" data-testid="prey-chance">
                 <p>
                   {t("label.chance")} : <strong>{verdict(false)}</strong>
