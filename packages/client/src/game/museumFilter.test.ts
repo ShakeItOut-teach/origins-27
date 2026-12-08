@@ -1,5 +1,5 @@
 import type { MuseumPlate } from "@o27/core";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { NO_FILTER, filterPlates, plateSeasons, seasonLabel } from "./museumFilter";
 
 const JAN = Date.UTC(2027, 0, 4);
@@ -38,8 +38,18 @@ describe("le filtre du Muséum (QV-17)", () => {
   it("une saison se nomme par le mois et l'année de son début", () => {
     expect(seasonLabel(JAN, "fr", "UTC")).toBe("janvier 2027");
     expect(seasonLabel(FEB, "en", "UTC")).toBe("February 2027");
-    // Lue en temps universel par défaut : minuit le 1er reste janvier, même à l'ouest.
-    expect(seasonLabel(Date.UTC(2027, 0, 1), "fr")).toBe("janvier 2027");
-    expect(seasonLabel(Date.UTC(2027, 0, 1), "fr", "America/New_York")).toBe("décembre 2026");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("le mois se lit en temps universel, même sur un appareil réglé à l'ouest", () => {
+    // Les tests tournent en temps universel (ADR 0060) : on règle l'appareil sur New York.
+    vi.stubEnv("TZ", "America/New_York");
+    const midnight = Date.UTC(2027, 0, 1);
+    expect(new Date(midnight).getMonth()).toBe(11);
+    expect(seasonLabel(midnight, "fr")).toBe("janvier 2027");
+    expect(seasonLabel(midnight, "en")).toBe("January 2027");
   });
 });
