@@ -7,6 +7,14 @@ import { z } from "zod";
 export const UNDO = z.strictObject({ seconds: z.number().int().positive() }).parse({ seconds: 60 });
 
 /**
+ * QV-18 : la part des espèces qui ont choisi une mutation ne se montre qu'à partir de ce nombre
+ * de joueurs ayant choisi, pour ne trahir le choix de personne (ADR 0082).
+ */
+export const MUTATION_SHARE = z
+  .strictObject({ minPlayers: z.number().int().min(2) })
+  .parse({ minPlayers: 20 });
+
+/**
  * Le confort de jeu (ADR 0082) : ce qu'on en mesure (règle C-17). Chaque amélioration ajoute ici
  * ses gestes : des totaux par jour et par palier, rien de personnel.
  */
@@ -41,6 +49,14 @@ export const COMFORT_GESTURES = [
   "chatQuote",
   // … et « Retirer » touché sous son propre message.
   "chatTakeBack",
+  // QV-17 : le Muséum filtré par saison ou par stade atteint.
+  "museumFilter",
+  // QV-19 : « J'ai déjà joué », les tutos finis une saison d'avant passés d'un coup.
+  "tutoSkipAll",
+  // QV-16 : un calque de la carte allumé ou éteint.
+  "mapFilter",
+  // QV-18 : la part des espèces qui ont choisi une mutation, lue sous le choix.
+  "mutationShare",
 ] as const;
 export type ComfortGesture = (typeof COMFORT_GESTURES)[number];
 

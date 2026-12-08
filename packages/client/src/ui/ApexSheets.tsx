@@ -4,9 +4,12 @@ import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
 import { apexFigureSrc } from "../game/apexFigure";
+import { noteGesture } from "../game/gestures";
+import { NO_FILTER, filterPlates } from "../game/museumFilter";
 import { formatAmount, formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
+import { MuseumFilterBar } from "./MuseumFilterBar";
 import { PlateCard } from "./PlateCard";
 import { SheetFrame } from "./SheetFrame";
 import { StorageHint } from "./StorageHint";
@@ -162,6 +165,7 @@ export function MuseumSheet({ state, lang, onClose, loadPlates }: MuseumProps) {
   const over = seasonOver(state, state.now);
   const [kept, setKept] = useState<MuseumPlate[]>(localPlates);
   const [remote, setRemote] = useState<MuseumPlate[]>([]);
+  const [filter, setFilter] = useState(NO_FILTER);
   useEffect(() => {
     if (!over) return;
     const local = localPlates();
@@ -211,9 +215,52 @@ export function MuseumSheet({ state, lang, onClose, loadPlates }: MuseumProps) {
           {t("museum.none")}
         </p>
       )}
-      {plates.map((plate) => (
-        <PlateCard key={plate.season} plate={plate} lang={lang} />
-      ))}
+      <MuseumFilterBar
+        plates={plates}
+        filter={filter}
+        lang={lang}
+        onChange={(next) => {
+          noteGesture("museumFilter");
+          setFilter(next);
+        }}
+      />
+      <MuseumPlates
+        plates={filterPlates(plates, filter)}
+        lang={lang}
+        onReset={
+          plates.length > 0
+            ? () => {
+                setFilter(NO_FILTER);
+              }
+            : null
+        }
+      />
     </SheetFrame>
   );
+}
+
+/**
+ * Les planches retenues par le filtre ; aucune, et la phrase dit comment tout revoir (QV-17).
+ * `onReset` est nul quand il n'y a aucune planche du tout : « Aucune saison terminée » le dit.
+ */
+function MuseumPlates({
+  plates,
+  lang,
+  onReset,
+}: {
+  readonly plates: readonly MuseumPlate[];
+  readonly lang: Lang;
+  readonly onReset: (() => void) | null;
+}) {
+  if (plates.length === 0 && onReset !== null) {
+    return (
+      <div className="sheet-building" data-testid="museum-filter-none">
+        <p>{translate(lang, "museum.filterNone")}</p>
+        <button type="button" className="link-button" onClick={onReset}>
+          {translate(lang, "museum.filterReset")}
+        </button>
+      </div>
+    );
+  }
+  return plates.map((plate) => <PlateCard key={plate.season} plate={plate} lang={lang} />);
 }

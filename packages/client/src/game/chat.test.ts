@@ -30,6 +30,14 @@ describe("la discussion vue du client (QV-14, QV-15)", () => {
     expect(quoteOf({ name: "Dan", text: '"Pas fermé' }, "fr")).toBe('« Dan : "Pas fermé » ');
   });
 
+  it("le message et le nom cités restent tels quels, même avec « $ » ou des accolades", () => {
+    expect(quoteOf({ name: "Ana", text: "10 $$ et $& puis $' et $`" }, "fr")).toBe(
+      "« Ana : 10 $$ et $& puis $' et $` » ",
+    );
+    expect(quoteOf({ name: "{text}", text: "Salut" }, "fr")).toBe("« {text} : Salut » ");
+    expect(quoteOf({ name: "Ben", text: "{name} vient" }, "en")).toBe('"Ben: {name} vient" ');
+  });
+
   it("« Retirer » : son propre message, pendant la durée permise, avec les secondes qui restent", () => {
     const mine = { mine: true, at: NOW };
     expect(takeBackLeft(mine, NOW)).toBe(CHAT_COMFORT.takeBackSeconds);

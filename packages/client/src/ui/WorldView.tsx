@@ -4,20 +4,15 @@ import {
   depositLeft,
   othersTaken,
   eventCovers,
-  findEvent,
-  findPredator,
   gatherOffer,
   leviathanBeaten,
   oceanPredators,
   oceanRivals,
   playerCell,
-  playerDeposit,
   playerDeposits,
   predatorOffer,
   seasonDay,
-  seenOrganisms,
   visibleEvents,
-  slotRelation,
 } from "@o27/core";
 import type { Deposit, OceanCell, PlayerState } from "@o27/core";
 import { BALANCE, RESOURCE_IDS, zoneNameKey } from "@o27/data";
@@ -28,7 +23,6 @@ import { OceanCanvas } from "../cell/OceanCanvas";
 import type { OceanScene } from "../cell/OceanCanvas";
 import { depositBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
-import { filamentReach } from "../game/mapLayout";
 import { weekRichWaters } from "../game/move";
 import {
   formatAmount,
@@ -60,6 +54,9 @@ import { MoveSheet } from "./MoveSheet";
 import { PreySheet } from "./PreySheet";
 import { RivalSheet } from "./RivalsView";
 import { WorldRuler } from "./WorldRuler";
+import { sceneOrganisms, sceneTrails } from "../game/oceanScene";
+import { SHOW_ALL, filterScene, shownDeposits, shownRivals } from "../game/mapFilter";
+import { MapFilterBar } from "./MapFilterBar";
 import "./WorldView.css";
 
 interface Props {
@@ -91,6 +88,8 @@ export function WorldView(props: Props) {
   // Centrée sur la cellule, ou sur la case qu'un rapport de combat demande (ADR 0063).
   const [camera, setCamera] = useFocusCamera(home, SPAN.start);
   const [selected, setSelected] = useState<string | null>(null);
+  // Les calques de la carte (QV-16) : tout est montré par défaut.
+  const [filter, setFilter] = useState(SHOW_ALL);
   const [rising, setRising] = useState(false);
   const [listing, setListing] = useState(false);
   const [picked, setPicked] = useState<OceanCell | null>(null);
@@ -154,66 +153,8 @@ export function WorldView(props: Props) {
   };
 
   const reachable = new Map(rivals.map((rival) => [rival.id, rival]));
-  const organisms: OceanScene["organisms"][number][] = [];
-  for (const organism of seenOrganisms(state, day)) {
-    if (organism.slot === state.slot) continue;
-    if (organism.x === home.x && organism.y === home.y) continue;
-    const id = `o:${String(organism.slot)}`;
-    const closed = (state.placeReadyAt[id] ?? 0) > state.now;
-    organisms.push({
-      x: organism.x,
-      y: organism.y,
-      hue: organism.hue,
-      tone: reachable.has(id) ? (closed ? "closed" : "reach") : "above",
-      relation: slotRelation(state, organism.slot),
-    });
-  }
-
-  const trails: OceanScene["trails"][number][] = [];
-  const raided = raid === null ? undefined : reachable.get(raid.rival);
-  if (raid !== null && raided !== undefined) {
-    trails.push({
-      x: raided.x,
-      y: raided.y,
-      reach: filamentReach(
-        { ...raid, leavesAt: raid.resolveAt },
-        BALANCE.expedition.cancelSpeedup,
-        state.now,
-      ),
-    });
-  }
-  // Le groupe est parti chasser un prédateur, ou affronter le Léviathan d'un événement.
-  const hunted =
-    hunt === null
-      ? null
-      : (findPredator(state.worldSeed, hunt.prey, hunt.startedAt) ??
-        findEvent(state.worldSeed, hunt.prey, hunt.startedAt));
-  if (hunt !== null && hunted !== null) {
-    trails.push({
-      x: hunted.x,
-      y: hunted.y,
-      reach: filamentReach(
-        { ...hunt, leavesAt: hunt.resolveAt },
-        BALANCE.expedition.cancelSpeedup,
-        state.now,
-      ),
-    });
-  }
-  // Le gisement visé peut s'être vidé depuis le départ : on le retrouve à l'heure du départ.
-  const tripTarget = trip === null ? null : playerDeposit(state, trip.place, trip.startedAt);
-  if (trip !== null && tripTarget !== null) {
-    const arrivesAt =
-      trip.startedAt + gatherOffer(state, tripTarget, trip.startedAt).durationMs / 2;
-    trails.push({
-      x: tripTarget.x,
-      y: tripTarget.y,
-      reach: filamentReach(
-        { ...trip, arrivesAt, leavesAt: arrivesAt },
-        BALANCE.expedition.cancelSpeedup,
-        state.now,
-      ),
-    });
-  }
+  const organisms = sceneOrganisms(state, day, home, reachable);
+  const trails = sceneTrails(state, reachable);
 
   const scene: OceanScene = {
     camera,
@@ -294,7 +235,7 @@ export function WorldView(props: Props) {
             setCamera((current) => zoomCamera(current, event.deltaY > 0 ? 1.15 : 1 / 1.15));
           }}
         >
-          <OceanCanvas scene={scene} lang={lang} />
+          <OceanCanvas scene={filterScene(scene, filter)} lang={lang} />
           <WorldRuler camera={camera} aspect={aspect} lang={lang} />
           {touchable && (
             <MovePick
@@ -366,7 +307,7 @@ export function WorldView(props: Props) {
               );
             })}
           {touchable &&
-            deposits.map((deposit) => {
+            shownDeposits(deposits, filter).map((deposit) => {
               const point = seen(deposit.x, deposit.y);
               if (point === null) return null;
               const target = trip !== null && trip.place === deposit.id ? trip : null;
@@ -425,7 +366,7 @@ export function WorldView(props: Props) {
               );
             })}
           {touchable &&
-            rivals.map((rival) => {
+            shownRivals(state, rivals, filter).map((rival) => {
               const point = seen(rival.x, rival.y);
               if (point === null) return null;
               const closedFor = (state.placeReadyAt[rival.id] ?? 0) - state.now;
@@ -513,6 +454,12 @@ export function WorldView(props: Props) {
           </button>
         )}
         <CoordsGo lang={lang} onCamera={setCamera} />
+        <MapFilterBar
+          lang={lang}
+          inAlliance={state.alliance !== null}
+          filter={filter}
+          onChange={setFilter}
+        />
         <p className="world-place" data-testid="world-place">
           {placeLine(lang, home, state.zone)} · {t("label.day").replace("{n}", String(day))}
         </p>

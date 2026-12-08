@@ -1798,10 +1798,14 @@ begin
     raise exception 'ECHEC : il reste des lignes d''une saison finie depuis plus de 30 jours';
   end if;
   -- Une fois effacée, la saison n'est plus figée : la file ne se remplit pas à nouveau (B-13).
-  if public.prendre_lot_a_figer(la_saison, joueurs[1], 4, 2, 3, 60, '2000-03-01') is not null
-    or exists (select 1 from public.fins_de_saison f where f.saison = la_saison)
-    or exists (select 1 from public.clotures_monde c where c.saison = la_saison) then
+  -- L'appel et la lecture des tables en deux instructions : dans une seule, la lecture verrait
+  -- les tables d'avant l'appel.
+  if public.prendre_lot_a_figer(la_saison, joueurs[1], 4, 2, 3, 60, '2000-03-01') is not null then
     raise exception 'ECHEC : une saison effacée est remise dans la file';
+  end if;
+  if exists (select 1 from public.fins_de_saison f where f.saison = la_saison)
+    or exists (select 1 from public.clotures_monde c where c.saison = la_saison) then
+    raise exception 'ECHEC : une saison effacée laisse des lignes dans la file';
   end if;
   if not exists (select 1 from public.fins_de_saison f where f.saison = en_cours and f.joueur = compte) then
     raise exception 'ECHEC : l''effacement touche la saison en cours';
@@ -2790,9 +2794,12 @@ begin
   if public.purger_signalements('1990-01-01', 100) <> 0 then
     raise exception 'ECHEC : la purge efface les signalements d''une saison récente';
   end if;
-  if public.purger_signalements('2001-01-02', 1) <> 1
-    or not exists (select 1 from public.signalements_triche where saison = s) then
+  -- L'appel et la lecture de la table en deux instructions (même raison qu'au-dessus).
+  if public.purger_signalements('2001-01-02', 1) <> 1 then
     raise exception 'ECHEC : la purge n''est pas bornée';
+  end if;
+  if not exists (select 1 from public.signalements_triche where saison = s) then
+    raise exception 'ECHEC : la purge bornée à 1 efface plus d''un signalement';
   end if;
   perform public.purger_signalements('2001-01-02', 10000);
   if exists (select 1 from public.signalements_triche where saison = s) then
@@ -3396,6 +3403,9 @@ begin
   if public.retirer_message(saison, ana, de_ben, 120) then
     raise exception 'ECHEC : on retire le message d''un autre';
   end if;
+  if not exists (select 1 from public.messages_alliance m where m.id = de_ben) then
+    raise exception 'ECHEC : le message d''un autre part quand on le retire';
+  end if;
   perform public.signaler_message(saison, ana, de_ben, 5);
   -- L'appel et la vérification en deux instructions : dans une seule, les « exists » liraient
   -- la table d'avant l'appel.
@@ -3409,6 +3419,9 @@ begin
   update public.messages_alliance set cree_le = now() - interval '121 seconds' where id = de_cle;
   if public.retirer_message(saison, cle, de_cle, 120) then
     raise exception 'ECHEC : un message se retire après le délai';
+  end if;
+  if not exists (select 1 from public.messages_alliance m where m.id = de_cle) then
+    raise exception 'ECHEC : un message part quand on le retire après le délai';
   end if;
 
   -- Supprimer le compte de celui qui masque, ou du joueur masqué, efface le masque.
@@ -3496,6 +3509,129 @@ begin
   perform pg_temp.plan_par_index(format(
     'select k.joueur from public.masques_discussion k where k.auteur = %L', j),
     'masques_discussion', 'masques_par_auteur');
+end;
+$$;
+set local enable_seqscan = on;
+
+-- 8 undecies. La part des espèces par mutation (QV-18 ; ADR 0082) : chaque choix compte une fois,
+-- la première mutation d'un joueur entre au total (sous le nom vide) ; un nom mal formé est
+-- refusé ; chaque mutation notée purge, 100 lignes au plus, les compteurs des saisons plus
+-- anciennes, sans toucher aux plus récentes ; les compteurs partent aussi avec leur saison ;
+-- personne ne les lit ni ne les écrit sans le serveur.
+reset role;
+do $$
+declare
+  s_ancienne bigint;
+  s_test bigint;
+  s_recente bigint;
+  parts jsonb;
+begin
+  insert into public.saisons (debut, graine) values ('2002-04-01', 5) returning id into s_ancienne;
+  insert into public.saisons (debut, graine) values ('2002-05-01', 6) returning id into s_test;
+  insert into public.saisons (debut, graine) values ('2002-06-01', 7) returning id into s_recente;
+  if public.lire_parts_mutations(s_test) <> '{}'::jsonb then
+    raise exception 'ECHEC : une saison sans choix ne rend pas un objet vide';
+  end if;
+  -- 150 compteurs d'une saison plus ancienne, 1 d'une saison plus récente.
+  insert into public.parts_mutations (saison, mutation, joueurs)
+  select s_ancienne, 'm' || translate(i::text, '0123456789', 'abcdefghij'), 1
+  from generate_series(1, 150) i;
+  insert into public.parts_mutations (saison, mutation, joueurs) values (s_recente, '', 9);
+
+  -- Chaque appel et sa vérification sont deux instructions : dans une seule, la lecture des
+  -- tables verrait l'état d'avant l'appel.
+  perform public.noter_mutation(s_test, 'thickWall', true);
+  if (select count(*) from public.parts_mutations p where p.saison = s_ancienne) <> 50 then
+    raise exception 'ECHEC : la purge des saisons anciennes n''est pas bornée à 100 lignes';
+  end if;
+  perform public.noter_mutation(s_test, 'swiftCilia', false);
+  perform public.noter_mutation(s_test, 'thickWall', true);
+  if exists (select 1 from public.parts_mutations p where p.saison = s_ancienne) then
+    raise exception 'ECHEC : les compteurs d''une saison ancienne restent';
+  end if;
+  parts := public.lire_parts_mutations(s_test);
+  if parts <> '{"": 2, "thickWall": 2, "swiftCilia": 1}'::jsonb then
+    raise exception 'ECHEC : parts des mutations fausses : %', parts;
+  end if;
+  if public.lire_parts_mutations(s_recente) <> '{"": 9}'::jsonb then
+    raise exception 'ECHEC : la purge touche une saison plus récente';
+  end if;
+  begin
+    perform public.noter_mutation(s_test, 'pas une mutation', false);
+    raise exception 'ECHEC : un nom de mutation mal formé est noté';
+  exception when raise_exception then
+    if sqlerrm <> 'mutation' then
+      raise;
+    end if;
+  end;
+  delete from public.saisons z where z.id = s_test;
+  if exists (select 1 from public.parts_mutations p where p.saison = s_test) then
+    raise exception 'ECHEC : les parts ne partent pas avec leur saison';
+  end if;
+  if public.lire_parts_mutations(s_recente) <> '{"": 9}'::jsonb then
+    raise exception 'ECHEC : les parts d''une autre saison sont touchées';
+  end if;
+end;
+$$;
+
+-- Ni un joueur ni un visiteur ne lit les parts ou n'appelle ces fonctions sans le serveur.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000e0001","role":"authenticated"}';
+do $$
+begin
+  begin
+    perform count(*) from public.parts_mutations;
+    raise exception 'ECHEC : un joueur lit la table des parts des mutations';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.noter_mutation(1, 'thickWall', true);
+    raise exception 'ECHEC : un joueur note une mutation sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.lire_parts_mutations(1);
+    raise exception 'ECHEC : un joueur lit les parts sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+do $$
+begin
+  begin
+    perform public.lire_parts_mutations(1);
+    raise exception 'ECHEC : un visiteur lit les parts des mutations';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+-- Le plan (règle B-12) : les parts d'une saison se lisent par la clé.
+reset role;
+insert into public.parts_mutations (saison, mutation, joueurs)
+select z.id, m.nom, 1
+from public.saisons z,
+  (values (''), ('thickWall'), ('swiftCilia'), ('fastMetabolism')) m (nom)
+on conflict do nothing;
+analyze public.parts_mutations;
+set local enable_seqscan = off;
+do $$
+declare
+  s bigint;
+begin
+  select p.saison into strict s from public.parts_mutations p limit 1;
+  perform pg_temp.plan_par_index(format(
+    'select p.mutation, p.joueurs from public.parts_mutations p where p.saison = %s', s),
+    'parts_mutations', 'parts_mutations_pkey');
+  -- La purge des saisons plus anciennes, recopiée de `noter_mutation`.
+  perform pg_temp.plan_par_index(format(
+    'select v.saison, v.mutation from public.parts_mutations v where v.saison in ('
+    'select z.id from public.saisons z where z.debut < '
+    '(select c.debut from public.saisons c where c.id = %s)) '
+    'order by v.saison, v.mutation limit 100', s),
+    'parts_mutations', 'parts_mutations_pkey');
 end;
 $$;
 set local enable_seqscan = on;

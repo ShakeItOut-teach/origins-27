@@ -24,7 +24,7 @@ function shelf(saved: string | null): Pick<Storage, "getItem" | "setItem"> {
 
 const input: TutorialInput = {
   state: createPlayer(7, 0, 1000),
-  send: () => ({ ok: false, error: "locked" }),
+  store: { send: () => ({ ok: false, error: "locked" }), isReady: () => true },
   here: { tab: "cell", rubric: null },
   tabs: { tier: 0, inAlliance: false },
   free: true,
@@ -70,6 +70,7 @@ describe("la couche des tutos", () => {
     band: null,
     ring: null,
     skip: () => undefined,
+    skipAll: null,
     gotIt: () => undefined,
     start: () => undefined,
     helpOpened: () => undefined,
@@ -96,6 +97,24 @@ describe("la couche des tutos", () => {
     expect(html).toContain(t("tuto.markDone") + t("tuto.markLeft") + t("tuto.markLeft"));
     expect(html).toContain(t("tuto.Build.goal"));
     expect(html).toContain('data-testid="tuto-skip"');
+    expect(html).not.toContain('data-testid="tuto-skip-all"');
+  });
+
+  it("« J'ai déjà joué » à côté de « Passer », pendant un tuto vu une saison d'avant (QV-19)", () => {
+    const html = renderToStaticMarkup(
+      createElement(TutorialLayer, {
+        t,
+        view: view({
+          session: { ...idle, running: startTutorial("Build", 0) },
+          band: { id: "Build", chapter: 1, done: 0, total: 3, taps: null },
+          skipAll: () => undefined,
+        }),
+      }),
+    );
+    expect(html).toContain('data-testid="tuto-skip-all"');
+    const escaped = (text: string): string => text.replaceAll("'", "&#x27;");
+    expect(html).toContain(escaped(t("tuto.skipAll")));
+    expect(html).toContain(escaped(t("tuto.skipAllHint")));
   });
 
   it("l'anneau et sa flèche ; « À savoir » une fois fini", () => {

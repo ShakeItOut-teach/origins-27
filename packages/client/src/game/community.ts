@@ -9,6 +9,8 @@ import type { Feedback } from "@o27/data";
 import { readAlliances } from "./alliance-stats";
 import { askChat } from "./chat";
 import type { ChatRequest, ChatResult } from "./chat";
+import { fetchShares } from "./mutationShares";
+import type { MutationShares } from "./mutationShares";
 import { askCheat } from "./cheat";
 import type { CheatAnswer, CheatRequest } from "./cheat";
 import { readClosing } from "./closing-stats";
@@ -289,6 +291,8 @@ export interface Community {
   readonly podium: () => Promise<PodiumReply | null>;
   /** La triche, pour un gardien : lire, écarter ou juger ; `null` sinon (ou sans réponse). */
   readonly cheat: (request: CheatRequest) => Promise<CheatAnswer>;
+  /** La part des espèces par mutation (QV-18) ; aucune si le serveur ne répond pas. */
+  readonly mutationShares: () => Promise<MutationShares>;
 }
 
 function shares(value: unknown): Share[] {
@@ -411,6 +415,7 @@ export function createCommunity(
     chat: (request) => askChat(call, request),
     podium: () => askPodium(call),
     cheat: (request) => askCheat(call, request),
+    mutationShares: () => fetchShares(call),
     async deleteAccount() {
       try {
         const response = await call("supprimer", { confirm: true });

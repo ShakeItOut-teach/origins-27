@@ -1,0 +1,11 @@
+/* La part des espèces qui ont choisi une mutation (QV-18) : discrète, sous son effet. */
+.mutation-share {
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+}
+
+/* Sur la carte choisie (fond bleu), la part et la famille passent dans la couleur du papier. */
+.mutation.is-picked .mutation-share,
+.mutation.is-picked .mutation-family {
+  color: var(--paper);
+}

@@ -210,31 +210,53 @@ ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant �
 
 ### QV-16 — Le filtre de la carte (Rise of Kingdoms, R94, R88)
 
-- **Rôle :** à prendre (`interface-senior`)
+- **Rôle :** `interface-senior`
 - **Quoi :** sur l'océan, choisir ce qui se voit : mes marches, alliés, rivaux, gisements.
   Tout est montré par défaut ; la cellule du joueur reste toujours visible.
 - **Mesure :** geste `mapFilter`.
+- **Fait :** livré le 08/12/2026. Sur l'océan, la pastille « Calques · 4/4 » ouvre quatre
+  pastilles à allumer ou éteindre : mes marches (les trajets de mes groupes), alliés (seulement
+  avec une alliance), rivaux, gisements. Un calque éteint retire son dessin et ses boutons ; la
+  pastille dit combien sont montrés. Votre cellule reste toujours visible et touchable. Le filtre
+  ne dure que le temps de la visite de la carte.
 
 ### QV-17 — Le filtre du Muséum (The Ants, A1603)
 
-- **Rôle :** à prendre (`interface-senior`)
+- **Rôle :** `interface-senior`
 - **Quoi :** le Muséum se filtre par saison et par stade atteint.
 - **Mesure :** geste `museumFilter`.
+- **Fait :** livré le 08/12/2026. Au-dessus des planches, deux rangées de pastilles : la saison
+  (« Toutes les saisons », puis chaque saison par son mois) et le stade (« Sorties des eaux »,
+  « Restées dans l'eau »). La barre n'apparaît qu'à partir de deux planches. Quand aucune planche
+  ne répond, le Muséum le dit et offre « Tout montrer ».
 
 ### QV-18 — La part des espèces par mutation (Rise of Kingdoms, R88)
 
-- **Rôle :** à prendre (`backend-senior`, puis `interface-senior`)
+- **Rôle :** `backend-senior`, puis `interface-senior`
 - **Quoi :** sous une mutation : « 38 % des espèces l'ont choisie cette saison ». Le calcul
   ne compte que les joueurs (les rivaux simulés n'ont pas de mutation, B-26), ne nomme
   personne, et ne s'affiche qu'à partir de 20 joueurs ayant choisi.
 - **Mesure :** geste `mutationShare` (la part lue).
+- **Fait :** livré le 08/12/2026. Après chaque mutation acceptée, le serveur ajoute 1 à son
+  compteur de la saison, et 1 au total si c'est la première mutation du joueur
+  (`parts_mutations`, sans compte ni nom). À l'ouverture du choix, l'écran demande
+  `/mutations` une fois ; le serveur ne rend les parts qu'à partir de 20 joueurs ayant choisi
+  (`MUTATION_SHARE`), arrondies au pour cent. Hors ligne, ou sous le seuil, rien ne s'écrit. Chaque
+  mutation notée efface, 100 lignes au plus, les compteurs des saisons plus anciennes : la table
+  ne garde que la saison en cours.
 
 ### QV-19 — « J'ai déjà joué » (The Ants, A2904)
 
-- **Rôle :** à prendre (`interface-senior`)
+- **Rôle :** `interface-senior`
 - **Quoi :** au début d'une saison suivante, un joueur qui a fini des tutos la saison d'avant
   peut les passer d'un coup ; leurs récompenses sont gardées (ADR 0070).
 - **Mesure :** geste `tutoSkipAll`.
+- **Fait :** livré le 08/12/2026. L'appareil retient la saison de sa mémoire des tutos. À une
+  saison nouvelle, les tutos finis reviennent ; pendant l'un d'eux, « J'ai déjà joué » s'affiche
+  à côté de « Passer » et les passe tous d'un coup. Leurs récompenses sont gardées (exception
+  écrite dans l'ADR 0082) : dès que le moteur accepte d'en donner une (son chapitre est ouvert),
+  son « À savoir » s'ouvre avec la ligne « Récompense », une à la fois. Un tuto refusé (« Passer »)
+  reste passé. Rien ne bouge avant que la partie du serveur soit arrivée.
 
 ## Lot 6 — Les notifications
 
