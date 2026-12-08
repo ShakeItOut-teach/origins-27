@@ -11,9 +11,11 @@ export const enComfort = {
   "gesture.harvestGroupOpen": "Grouped harvests opened",
   "gesture.reportsFoe": "Reports of one rival shown",
   "gesture.lossFix": "“Reinforce” tapped under a defeat",
+  "gesture.troopKept": "Sent with the last troop, unchanged",
   "reports.harvestGroup": "{n} harvests brought home",
   "reports.foeOnly": "Only reports with {name}",
   "reports.foeAll": "All reports",
   "reports.missing": "{n} strength was missing.",
   "reports.missingGo": "Reinforce at the Nursery",
+  "party.remembered": "Same as last time.",
 } as const;

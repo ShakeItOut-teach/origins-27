@@ -4,6 +4,7 @@ import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, PreyKind, TextKey, TroopId } from "@o27/data";
 import { preyBlocked } from "../game/blocked";
 import { huntVerdict } from "../game/huntVerdict";
+import { preyTarget } from "../game/partyMemory";
 import { formatAmount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
@@ -30,7 +31,8 @@ interface Props {
   /** L'ordre à envoyer pour partir avec ce groupe. */
   readonly order: (party: Readonly<Record<TroopId, number>>) => Order;
   readonly onClose: () => void;
-  readonly onOrder: (order: Order) => void;
+  /** Envoie l'ordre ; faux s'il est refusé. */
+  readonly onOrder: (order: Order) => boolean;
 }
 
 /** Le temps pendant lequel le joueur peut toucher la proie, à l'arrivée du groupe. */
@@ -44,7 +46,7 @@ export function PreySheet(props: Props) {
   const mine = hunt !== null && hunt.prey === target.id ? hunt : null;
   const weakness = TROOP_IDS.find((id) => STRONG_AGAINST[id] === target.kind) ?? "hunter";
   // Par défaut, tout le monde part. Le joueur peut en garder à la maison.
-  const pick = useParty(state);
+  const pick = useParty(state, preyTarget(target.id));
   const { party } = pick;
   // Les bonus d'attaque du joueur affaiblissent ce qu'il affronte.
   const verdict = (struck: boolean): string =>
@@ -140,7 +142,7 @@ export function PreySheet(props: Props) {
             disabled={blocked !== null || partySize(party) === 0}
             data-testid="prey-send"
             onClick={() => {
-              onOrder(props.order(party));
+              pick.sent(onOrder(props.order(party)));
             }}
           >
             {t("action.hunt")}

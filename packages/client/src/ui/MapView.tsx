@@ -133,12 +133,12 @@ export function MapView(props: Props) {
     hunt !== null && !hunt.cancelled && hunt.outcome === null && state.now >= hunt.arrivesAt
       ? hunt.prey
       : null;
-  const close = (): void => {
+  /** Ferme la fiche ; vrai, pour suivre un envoi parti. */
+  const close = (): true => {
     setSelected(null);
+    return true;
   };
-  const act = (order: Order): void => {
-    if (onOrder(order)) setSelected(null);
-  };
+  const act = (order: Order): boolean => onOrder(order) && close();
 
   return (
     <>

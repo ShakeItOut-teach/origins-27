@@ -11,9 +11,11 @@ export const frComfort = {
   "gesture.harvestGroupOpen": "Récoltes regroupées dépliées",
   "gesture.reportsFoe": "Rapports d’un seul rival affichés",
   "gesture.lossFix": "« Renforcer » touché sous une défaite",
+  "gesture.troopKept": "Envoi parti avec la dernière troupe, sans retouche",
   "reports.harvestGroup": "{n} récoltes rentrées",
   "reports.foeOnly": "Seulement les rapports avec {name}",
   "reports.foeAll": "Tous les rapports",
   "reports.missing": "Il manquait {n} de force.",
   "reports.missingGo": "Renforcer à la Pouponnière",
+  "party.remembered": "Comme la dernière fois.",
 } as const;

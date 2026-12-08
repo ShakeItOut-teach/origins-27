@@ -158,7 +158,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
   const mine = raid !== null && raid.rival === rival.id ? raid : null;
   const weakness = TROOP_IDS.find((id) => STRONG_AGAINST[id] === rival.kind) ?? "hunter";
   const range = guardRange(offer.guard);
-  const pick = useParty(state);
+  const pick = useParty(state, "rival");
   const { party } = pick;
   // Pas de hasard : la plus forte gagne. Attraper la bulle renforce l'attaque.
   const foe = foePower(state, offer.guard);
@@ -451,7 +451,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
               disabled={blocked !== null || partySize(party) === 0}
               data-testid="rival-raid"
               onClick={() => {
-                if (onOrder({ type: "sendRaid", rival: rival.id, party })) onClose();
+                if (pick.sent(onOrder({ type: "sendRaid", rival: rival.id, party }))) onClose();
               }}
             >
               {t("action.raid")}

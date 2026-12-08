@@ -17,5 +17,7 @@ export const COMFORT_GESTURES = [
   "reportsFoe",
   // QV-06 : « Renforcer » touché sous une défaite qui dit la force qui manquait.
   "lossFix",
+  // QV-07 : un envoi parti avec la dernière troupe proposée, sans retouche.
+  "troopKept",
 ] as const;
 export type ComfortGesture = (typeof COMFORT_GESTURES)[number];

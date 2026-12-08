@@ -53,7 +53,7 @@ describe("pendant un trajet, les fiches attendent l'arrivée", () => {
         title: "Proie",
         order: (party) => ({ type: "sendHunt", prey: "h:3,4", party }),
         onClose: () => undefined,
-        onOrder: () => undefined,
+        onOrder: () => true,
       }),
     );
 

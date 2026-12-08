@@ -123,7 +123,9 @@ export function EventSheet({ state, lang, event, onClose, onOrder }: SheetProps)
         order={(party) => ({ type: "huntLeviathan", event: event.id, party })}
         onClose={onClose}
         onOrder={(order) => {
-          if (onOrder(order) && order.type === "huntLeviathan") onClose();
+          const sent = onOrder(order);
+          if (sent && order.type === "huntLeviathan") onClose();
+          return sent;
         }}
       />
     );

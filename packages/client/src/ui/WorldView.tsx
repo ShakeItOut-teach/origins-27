@@ -588,9 +588,9 @@ export function WorldView(props: Props) {
           }}
           onOrder={(order) => {
             const sent = onOrder(order);
-            if (sent && (order.type === "huntPredator" || order.type === "tamePredator")) {
-              setSelected(null);
-            }
+            const leaves = order.type === "huntPredator" || order.type === "tamePredator";
+            if (sent && leaves) setSelected(null);
+            return sent;
           }}
         />
       )}
