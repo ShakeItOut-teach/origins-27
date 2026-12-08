@@ -396,8 +396,9 @@ async function pushRound(
 const TASK_KEY = /^[0-9a-f]{64}$/;
 
 /**
- * La fonction `pousser` : une clé mal formée est refusée tout de suite ; puis la base compte
- * l'appel (règle B-08, `NOTIFY.pushCallsMax` par minute pour tout le jeu) et vérifie la clé ;
+ * La fonction `pousser` : une clé mal formée est refusée tout de suite ; puis la base reconnaît
+ * l'appelant et compte l'appel sur sa ligne (règle B-08, `NOTIFY.pushCallsMax` par minute pour la
+ * tâche, autant pour tous les inconnus ensemble : ils ne prennent jamais la place de la tâche) ;
  * puis des lots, tant que le précédent était plein, jusqu'à `NOTIFY.rounds` lots et
  * `NOTIFY.roundsBudgetMs` : le débit suit la file, avec un plafond.
  */

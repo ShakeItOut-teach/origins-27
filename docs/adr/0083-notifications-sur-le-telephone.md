@@ -60,9 +60,11 @@ planifiée. Sans ressource payante.
   tirée au hasard dans la base à sa création et gardée dans le coffre : la tâche la lit et
   l'envoie, la fonction la fait vérifier par la base. Une clé qui n'a pas la forme de celle de
   la tâche (64 signes hexadécimaux) est refusée sans toucher la base.
-- Sa limite de débit (règle B-08) : n'ayant pas de joueur, elle en a une pour tout le jeu,
-  `NOTIFY.pushCallsMax` appels par minute, comptée par la base (une ligne, `appels_pousser`)
-  avant de vérifier la clé ; au-delà, « trop de demandes » (429).
+- Sa limite de débit (règle B-08) : n'ayant pas de joueur, la base reconnaît d'abord l'appelant
+  (la clé de la tâche, ou non), puis compte l'appel sur sa ligne de `appels_pousser` : une pour
+  la tâche, une pour tous les inconnus, `NOTIFY.pushCallsMax` appels par minute chacune ; au-delà,
+  « trop de demandes » (429). Des inconnus, même nombreux, n'entament jamais la place de la
+  tâche : ils ne peuvent pas couper les notifications de tous.
 - Le débit suit la file : un appel prend un lot (`NOTIFY.batch`) ; tant que le lot était plein,
   il en prend un autre, jusqu'à `NOTIFY.rounds` lots et `NOTIFY.roundsBudgetMs` (la tâche
   attend 60 s au plus). Chaque notification prise est effacée ; un abonnement que le service

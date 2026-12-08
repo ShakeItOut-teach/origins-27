@@ -3663,6 +3663,7 @@ declare
   envois jsonb;
   lu jsonb;
   premiere text;
+  appel_inconnu integer;
 begin
   -- Sans appareil abonné, rien n'est prévu.
   perform public.prevoir_notifications(alice, '[{"kind":"build","at":5000}]', 1000, true, le_jour, heure);
@@ -3905,20 +3906,29 @@ begin
   premiere := (select v.decrypted_secret from vault.decrypted_secrets v
     where v.name = 'cle_pousser');
   delete from public.appels_pousser;
-  if public.verifier_cle_pousser(null, 5, 60000, 1000) <> 'cle'
-    or public.verifier_cle_pousser('', 5, 60000, 1000) <> 'cle'
-    or public.verifier_cle_pousser('pas la bonne', 5, 60000, 1000) <> 'cle'
-    or public.verifier_cle_pousser(premiere, 5, 60000, 1000) <> 'ok' then
+  if public.verifier_cle_pousser(null, 3, 60000, 1000) <> 'cle'
+    or public.verifier_cle_pousser('', 3, 60000, 1000) <> 'cle'
+    or public.verifier_cle_pousser('pas la bonne', 3, 60000, 1000) <> 'cle'
+    or public.verifier_cle_pousser(premiere, 3, 60000, 1000) <> 'ok' then
     raise exception 'ECHEC : la clé de la tâche est mal vérifiée';
   end if;
-  -- Le cinquième appel de la fenêtre passe ; le sixième, même avec la bonne clé, non ; la
-  -- fenêtre suivante rouvre.
-  if public.verifier_cle_pousser(premiere, 5, 60000, 2000) <> 'ok'
-    or public.verifier_cle_pousser(premiere, 5, 60000, 3000) <> 'trop'
-    or public.verifier_cle_pousser('pas la bonne', 5, 60000, 4000) <> 'trop'
-    or public.verifier_cle_pousser(premiere, 5, 60000, 61000) <> 'ok'
-    or (select count(*) from public.appels_pousser) <> 1 then
-    raise exception 'ECHEC : la limite des appels de pousser est mal tenue';
+  -- Les inconnus ont épuisé leur ligne : au-delà, 'trop', autant qu'ils insistent...
+  for appel_inconnu in 1..10 loop
+    if public.verifier_cle_pousser('f' || appel_inconnu, 3, 60000, 2000) <> 'trop' then
+      raise exception 'ECHEC : un inconnu passe au-delà de la limite';
+    end if;
+  end loop;
+  -- ... mais la tâche garde sa place : ses appels restent comptés à part (règle B-08).
+  if public.verifier_cle_pousser(premiere, 3, 60000, 3000) <> 'ok'
+    or public.verifier_cle_pousser(premiere, 3, 60000, 4000) <> 'ok'
+    or public.verifier_cle_pousser(premiere, 3, 60000, 5000) <> 'trop' then
+    raise exception 'ECHEC : des inconnus prennent la place de la tâche, ou sa limite est mal tenue';
+  end if;
+  -- La fenêtre suivante rouvre, pour chacun.
+  if public.verifier_cle_pousser(premiere, 3, 60000, 61000) <> 'ok'
+    or public.verifier_cle_pousser('pas la bonne', 3, 60000, 61000) <> 'cle'
+    or (select count(*) from public.appels_pousser) <> 2 then
+    raise exception 'ECHEC : la fenêtre des appels de pousser ne rouvre pas';
   end if;
   delete from public.appels_pousser;
   if (select char_length(v.decrypted_secret) from vault.decrypted_secrets v

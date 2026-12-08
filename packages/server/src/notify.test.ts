@@ -262,6 +262,23 @@ describe("la fonction pousser", () => {
     expect(t.db.argsOf("prendre_notifications")).toEqual([]);
   });
 
+  it("des inconnus qui insistent ne prennent jamais la place de la tâche (règle B-08)", async () => {
+    const t = pusher({});
+    // Comme la base : une ligne par appelant reconnu, la tâche ou les inconnus.
+    const calls = { ok: 0, cle: 0 };
+    t.db.answer("verifier_cle_pousser", (a) => {
+      const who = a.p_cle === TASK ? "ok" : "cle";
+      calls[who] += 1;
+      return calls[who] > NOTIFY.pushCallsMax ? "trop" : who;
+    });
+    t.db.answer("prendre_notifications", () => batchOf([]));
+    for (let i = 0; i < NOTIFY.pushCallsMax * 3; i += 1) {
+      const reply = await t.push({ method: "POST", key: "f".repeat(64) });
+      expect([401, 429]).toContain(reply.status);
+    }
+    expect((await t.push({ method: "POST", key: TASK })).status).toBe(200);
+  });
+
   it("au-delà de la limite d'appels : 429, rien n'est pris (règle B-08)", async () => {
     const t = pusher({});
     t.db.answer("verifier_cle_pousser", () => "trop");

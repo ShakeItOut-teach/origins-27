@@ -88,10 +88,12 @@ create table public.stats_notifications (
   primary key (jour, sorte)
 );
 
--- Les appels de `pousser` dans la fenêtre en cours (règle B-08) : une seule ligne, réécrite sur
--- place. Un chemin sans joueur a sa limite pour tout le jeu, tenue par la base.
+-- Les appels de `pousser` dans la fenêtre en cours (règle B-08), par appelant reconnu : une
+-- ligne pour la tâche planifiée (la bonne clé), une pour tous les autres, réécrites sur place.
+-- Un chemin sans joueur a sa limite tenue par la base ; les inconnus n'entament jamais celle
+-- de la tâche.
 create unlogged table public.appels_pousser (
-  id integer primary key check (id = 1),
+  qui text primary key check (qui in ('tache', 'inconnu')),
   debut bigint not null,
   nombre integer not null check (nombre >= 1)
 );
@@ -470,10 +472,11 @@ begin
 end;
 $$;
 
--- L'appel de `pousser` : d'abord la limite de débit (règle B-08), `p_max` appels par fenêtre
--- de `p_fenetre_ms` pour tout le jeu, comptés avant tout autre travail, même avec une mauvaise
--- clé ; puis la clé. Rend 'trop', 'cle' ou 'ok'. Une seule instruction verrouille la ligne :
--- deux appels en même temps ne passent jamais tous les deux la limite.
+-- L'appel de `pousser` : la base reconnaît d'abord l'appelant (la clé de la tâche, ou non),
+-- puis compte l'appel sur sa ligne (règle B-08), `p_max` appels par fenêtre de `p_fenetre_ms`,
+-- avant tout autre travail. Rend 'trop', 'cle' ou 'ok'. Des inconnus, même nombreux, ne
+-- comptent que sur leur ligne : la tâche garde toujours sa place. Une seule instruction
+-- verrouille la ligne : deux appels en même temps ne passent jamais tous les deux la limite.
 create function public.verifier_cle_pousser (
   p_cle text,
   p_max integer,
@@ -485,11 +488,15 @@ security definer
 set search_path = ''
 as $$
 declare
+  v_tache boolean;
   v_nombre integer;
 begin
-  insert into public.appels_pousser as d (id, debut, nombre)
-  values (1, p_maintenant, 1)
-  on conflict (id) do update set
+  v_tache := coalesce(p_cle = (
+    select s.decrypted_secret from vault.decrypted_secrets s where s.name = 'cle_pousser'
+  ), false);
+  insert into public.appels_pousser as d (qui, debut, nombre)
+  values (case when v_tache then 'tache' else 'inconnu' end, p_maintenant, 1)
+  on conflict (qui) do update set
     debut = case
       when d.debut + p_fenetre_ms <= excluded.debut then excluded.debut
       else d.debut
@@ -502,9 +509,7 @@ begin
   if v_nombre > p_max then
     return 'trop';
   end if;
-  if coalesce(p_cle = (
-    select s.decrypted_secret from vault.decrypted_secrets s where s.name = 'cle_pousser'
-  ), false) then
+  if v_tache then
     return 'ok';
   end if;
   return 'cle';
