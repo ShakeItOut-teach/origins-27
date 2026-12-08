@@ -399,7 +399,7 @@ export function App({
     evolved !== null;
   const tutorial = useTutorial({
     state,
-    send: store.send,
+    store,
     here,
     tabs: tabsContext,
     free: absence === null && !titlePage && !sheetOpen,

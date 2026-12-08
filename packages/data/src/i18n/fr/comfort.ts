@@ -51,4 +51,8 @@ export const frComfort = {
   "museum.stage.water": "Restées dans l’eau",
   "museum.filterNone": "Aucune planche ne répond à ce filtre.",
   "museum.filterReset": "Tout montrer",
+  "gesture.tutoSkipAll": "Tutos passés d’un coup (« J’ai déjà joué »)",
+  "tuto.skipAll": "J’ai déjà joué",
+  "tuto.skipAllHint":
+    "Passer d’un coup les tutos finis la saison d’avant. Leurs récompenses sont gardées.",
 } as const;

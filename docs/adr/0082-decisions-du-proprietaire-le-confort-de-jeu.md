@@ -59,6 +59,13 @@ lui.
 - Les notifications sur le téléphone suivent l'ADR 0013 : abonnement par appareil gardé sur le
   serveur, demande faite après un geste du joueur, jamais à l'arrivée. Le joueur choisit les
   sortes de notifications qu'il reçoit.
+- « J'ai déjà joué » (QV-19) : jusqu'ici, l'appareil gardait les tutos faits d'une saison à
+  l'autre ; ils ne revenaient jamais, et ne rapportaient plus rien. À une saison nouvelle, ils
+  reviennent, et le joueur qui les a finis une saison d'avant peut les passer d'un coup. Ceux-là
+  gardent leur récompense : c'est une exception au point 1 de l'ADR 0070 (« pas pour un tuto
+  passé »), puisque le joueur les a vraiment finis. Le gain reste celui d'un joueur qui refait
+  tous les tutos, une fois par saison ; chaque récompense est demandée quand son chapitre
+  s'ouvre, le moteur refusant les autres. Un tuto refusé (« Passer ») reste passé.
 
 ## Conséquences
 

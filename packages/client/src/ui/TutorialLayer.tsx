@@ -12,7 +12,17 @@ import "./TutorialLayer.css";
 type Translate = (key: TextKey) => string;
 
 /** Le bandeau d'objectif, dans le flux de la page : il ne cache rien (ADR 0068). */
-function TutorialBand({ t, band, onSkip }: { t: Translate; band: Band; onSkip: () => void }) {
+function TutorialBand({
+  t,
+  band,
+  onSkip,
+  onSkipAll,
+}: {
+  t: Translate;
+  band: Band;
+  onSkip: () => void;
+  onSkipAll: (() => void) | null;
+}) {
   const goal: TextKey = `tuto.${band.id}.goal`;
   const { marks, step } = bandMarks(band, { done: t("tuto.markDone"), left: t("tuto.markLeft") });
   return (
@@ -34,9 +44,23 @@ function TutorialBand({ t, band, onSkip }: { t: Translate; band: Band; onSkip: (
           {tutorialText(t(goal), t)}
         </p>
       </div>
-      <button type="button" className="tuto-skip" data-testid="tuto-skip" onClick={onSkip}>
-        {t("tuto.skip")}
-      </button>
+      <div className="tuto-band-actions">
+        {onSkipAll !== null && (
+          <button
+            type="button"
+            className="tuto-skip tuto-skip-all"
+            data-testid="tuto-skip-all"
+            aria-description={t("tuto.skipAllHint")}
+            title={t("tuto.skipAllHint")}
+            onClick={onSkipAll}
+          >
+            {t("tuto.skipAll")}
+          </button>
+        )}
+        <button type="button" className="tuto-skip" data-testid="tuto-skip" onClick={onSkip}>
+          {t("tuto.skip")}
+        </button>
+      </div>
     </section>
   );
 }
@@ -109,7 +133,9 @@ export function TutorialLayer({ t, view }: { t: Translate; view: TutorialView })
   const text: TextKey | null = know === null ? null : `tuto.${know.id}.know`;
   return (
     <>
-      {view.band !== null && <TutorialBand t={t} band={view.band} onSkip={view.skip} />}
+      {view.band !== null && (
+        <TutorialBand t={t} band={view.band} onSkip={view.skip} onSkipAll={view.skipAll} />
+      )}
       {view.ring !== null && <TutorialRing ring={view.ring} />}
       {text !== null && (
         <aside className="tuto-know" data-tuto-know="" data-testid="tuto-know" aria-live="polite">

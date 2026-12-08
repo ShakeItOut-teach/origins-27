@@ -33,6 +33,12 @@ type Shelf = Pick<Storage, "getItem" | "setItem">;
 export interface TutorialMemory {
   readonly done: ReadonlySet<TutorialId>;
   readonly skipped: ReadonlySet<TutorialId>;
+  /** Le début de la saison dont parle cette mémoire (QV-19, `tutorialSeason.ts`). */
+  readonly season?: number;
+  /** Finis une saison d'avant et pas encore refaits : « J'ai déjà joué » les passe d'un coup. */
+  readonly known?: ReadonlySet<TutorialId>;
+  /** Passés par « J'ai déjà joué » : leur récompense attend que leur chapitre s'ouvre. */
+  readonly owed?: ReadonlySet<TutorialId>;
 }
 
 /** Le tuto en cours : combien d'étapes « toucher » sont faites, et combien de touchers dans l'étape. */
@@ -47,7 +53,7 @@ export interface Running {
   readonly replay: boolean;
 }
 
-function idsOf(value: unknown): Set<TutorialId> {
+export function idsOf(value: unknown): Set<TutorialId> {
   const ids = new Set<TutorialId>();
   if (!Array.isArray(value)) return ids;
   for (const entry of value) {
@@ -72,7 +78,11 @@ function readSaved(storage: Shelf): unknown {
  */
 export function readTutorialMemory(storage: Shelf, tier: number): TutorialMemory {
   const saved = readSaved(storage);
-  if (isRecord(saved)) return { done: idsOf(saved.done), skipped: idsOf(saved.skipped) };
+  if (isRecord(saved)) {
+    const memory = { done: idsOf(saved.done), skipped: idsOf(saved.skipped) };
+    if (typeof saved.season !== "number") return memory;
+    return { ...memory, season: saved.season, known: idsOf(saved.known), owed: idsOf(saved.owed) };
+  }
   const passed = TUTORIALS.filter((tutorial) => tutorialChapter(tutorial) < tier);
   return { done: new Set(passed.map((tutorial) => tutorial.id)), skipped: new Set() };
 }
@@ -82,7 +92,17 @@ export function saveTutorialMemory(storage: Shelf, memory: TutorialMemory): bool
   try {
     storage.setItem(
       TUTORIALS_KEY,
-      JSON.stringify({ done: [...memory.done].sort(), skipped: [...memory.skipped].sort() }),
+      JSON.stringify({
+        done: [...memory.done].sort(),
+        skipped: [...memory.skipped].sort(),
+        ...(memory.season === undefined
+          ? {}
+          : {
+              season: memory.season,
+              known: [...(memory.known ?? [])].sort(),
+              owed: [...(memory.owed ?? [])].sort(),
+            }),
+      }),
     );
     return true;
   } catch {
@@ -228,7 +248,7 @@ export function rememberTutorial(
   } else if (!done.has(running.id)) {
     skipped.add(running.id);
   }
-  return { done, skipped };
+  return { ...memory, done, skipped };
 }
 
 /** Le geste compté pour le temps entre le début du tuto et le premier geste. */

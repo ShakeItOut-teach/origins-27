@@ -49,4 +49,7 @@ export const enComfort = {
   "museum.stage.water": "Stayed in the water",
   "museum.filterNone": "No plate matches this filter.",
   "museum.filterReset": "Show all",
+  "gesture.tutoSkipAll": "Tutorials skipped at once (“I’ve played before”)",
+  "tuto.skipAll": "I’ve played before",
+  "tuto.skipAllHint": "Skip at once the tutorials finished last season. Their rewards are kept.",
 } as const;

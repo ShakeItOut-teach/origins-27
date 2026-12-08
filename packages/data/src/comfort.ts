@@ -43,6 +43,8 @@ export const COMFORT_GESTURES = [
   "chatTakeBack",
   // QV-17 : le Muséum filtré par saison ou par stade atteint.
   "museumFilter",
+  // QV-19 : « J'ai déjà joué », les tutos finis une saison d'avant passés d'un coup.
+  "tutoSkipAll",
 ] as const;
 export type ComfortGesture = (typeof COMFORT_GESTURES)[number];
 

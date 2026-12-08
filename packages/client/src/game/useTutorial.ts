@@ -24,16 +24,21 @@ import {
 } from "./tutorialRun";
 import { noteGesture } from "./gestures";
 import { claimReward, rewardDue, shownReward } from "./tutorialReward";
+import { canSkipAll, seasonMove, skipAll } from "./tutorialSeason";
 import type { TutorialReward } from "./tutorialReward";
 import type { Band, Move, Ring, Scene, TutorialSession } from "./tutorialRun";
 import type { Place, TabsContext } from "./tabs";
-import type { OrderResult, PlayerState } from "@o27/core";
-import type { Order, TutorialId, TutorialMark } from "@o27/data";
+import type { PlayerState } from "@o27/core";
+import type { GameStore } from "./store";
+import type { TutorialId, TutorialMark } from "@o27/data";
 
 export interface TutorialInput {
   readonly state: PlayerState;
-  /** Envoie un ordre : la récompense d'un tuto fini (ADR 0070). */
-  readonly send: (order: Order) => OrderResult;
+  /**
+   * Le jeu : il envoie les ordres (la récompense d'un tuto fini, ADR 0070) et dit si la partie
+   * du serveur est arrivée (avant, la saison affichée n'est pas celle du joueur, QV-19).
+   */
+  readonly store: Pick<GameStore, "send" | "isReady">;
   readonly here: Place;
   readonly tabs: TabsContext;
   /** Rien d'autre ne demande l'attention (page de titre, résumé du retour, page ouverte). */
@@ -47,6 +52,8 @@ export interface TutorialView {
   readonly band: Band | null;
   readonly ring: Ring | null;
   readonly skip: () => void;
+  /** « J'ai déjà joué » (QV-19), seulement pendant un tuto fini une saison d'avant. */
+  readonly skipAll: (() => void) | null;
   readonly gotIt: () => void;
   /** « Commencer » ou « Rejouer », depuis le « ? ». */
   readonly start: (id: TutorialId) => void;
@@ -159,13 +166,21 @@ export function useTutorial(input: TutorialInput): TutorialView {
     setSession(move.session);
     for (const gesture of move.gestures) noteGesture(gesture);
     if (move.save) saveTutorialMemory(window.localStorage, move.session.memory);
-    const got = due === null ? null : claimReward(due, latest.current.send);
+    const got = due === null ? null : claimReward(due, latest.current.store.send);
     if (got !== null) noteGesture("tutoReward");
     if (due !== null) setReward(got);
   }, []);
 
-  // À chaque rendu : un tuto commence, ou celui en cours se termine.
+  // À chaque rendu : la saison, puis un tuto commence, ou celui en cours se termine.
   useEffect(() => {
+    apply(
+      seasonMove(current.current, {
+        free: latest.current.free && latest.current.store.isReady(),
+        season: latest.current.state.seasonStart,
+        tier: latest.current.state.tier,
+        send: latest.current.store.send,
+      }),
+    );
     apply(advance(current.current, sceneOf(latest.current)));
   });
 
@@ -189,6 +204,11 @@ export function useTutorial(input: TutorialInput): TutorialView {
     skip: () => {
       apply(skip(current.current, sceneOf(latest.current)));
     },
+    skipAll: canSkipAll(session)
+      ? () => {
+          apply(skipAll(current.current, latest.current.state.now));
+        }
+      : null,
     gotIt: () => {
       apply(closeKnow(current.current, latest.current.state.now));
     },
