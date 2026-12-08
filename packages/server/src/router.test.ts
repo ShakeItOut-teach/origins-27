@@ -8,6 +8,7 @@ import {
   CHEAT,
   GESTURE_KEEP_DAYS,
   GESTURE_MAX,
+  NOTIFY,
   RATE_LIMITS,
   SEASON_CLOSING,
   SEASON_DAYS,
@@ -94,6 +95,7 @@ describe("/etat", () => {
       "enregistrer",
       "sanction_a_voir",
       "montrer_vitrine",
+      "prevoir_notifications",
       "noter_visite",
       "effacer_saisons_finies",
       "purger_signalements",
@@ -123,7 +125,7 @@ describe("/etat", () => {
   it("après la réponse : la vitrine, la visite et l'effacement dû, des travaux qui ne la retardent pas", async () => {
     const t = setup();
     const reply = await t.post("etat", { info: INFO });
-    expect(t.waiting).toHaveLength(3);
+    expect(t.waiting).toHaveLength(4);
     await t.settle();
     const state = (reply.body as { state: { slot: number; seasonStart: number } }).state;
     const [shown] = t.db.argsOf("montrer_vitrine");
@@ -143,13 +145,24 @@ describe("/etat", () => {
         p_planche: null,
       },
     ]);
+    // Les instants à prévenir sur le téléphone (QV-20) : aucun au palier 0 ; c'est une visite.
+    expect(t.db.argsOf("prevoir_notifications")).toEqual([
+      {
+        p_joueur: "joueur-1",
+        p_moments: [],
+        p_maintenant: NOW,
+        p_visite: true,
+        p_jour: "2027-01-04",
+        p_fenetre_ms: NOTIFY.visitWindowMinutes * 60_000,
+      },
+    ]);
     expect(t.logs).toEqual([]);
   });
 
   it("les gestes comptés par l'appareil sont notés, sans le joueur ; sans geste, rien", async () => {
     const t = setup();
     await t.post("etat", { info: INFO, gestures: { goTo: 2 } });
-    expect(t.waiting).toHaveLength(4);
+    expect(t.waiting).toHaveLength(5);
     await t.settle();
     expect(t.db.argsOf("noter_gestes")).toEqual([
       {
@@ -162,7 +175,7 @@ describe("/etat", () => {
     ]);
     const u = setup();
     await u.post("etat", { info: INFO, gestures: { goTo: 0 } });
-    expect(u.waiting).toHaveLength(3);
+    expect(u.waiting).toHaveLength(4);
     await u.settle();
     expect(u.db.argsOf("noter_gestes")).toEqual([]);
   });
@@ -292,9 +305,14 @@ describe("/ordre", () => {
     const reply = await t.post("ordre", harvest);
     expect(reply.status).toBe(200);
     expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });
-    expect(t.waiting).toHaveLength(2);
+    expect(t.waiting).toHaveLength(3);
     await t.settle();
-    expect(t.names().slice(-2)).toEqual(["montrer_vitrine", "noter_ordre"]);
+    expect(t.names().slice(-3)).toEqual([
+      "montrer_vitrine",
+      "prevoir_notifications",
+      "noter_ordre",
+    ]);
+    expect(t.db.argsOf("prevoir_notifications")).toMatchObject([{ p_visite: false }]);
     expect(t.db.argsOf("noter_ordre")).toEqual([
       {
         p_joueur: "joueur-1",
@@ -331,7 +349,12 @@ describe("/ordre", () => {
     expect(reply.status).toBe(200);
     expect(outcome.ok).toBe(false);
     expect(t.db.argsOf("noter_refus")).toEqual([{ p_jour: "2027-01-04", p_code: outcome.error }]);
-    expect(t.names().slice(-3)).toEqual(["montrer_vitrine", "noter_refus", "noter_ordre"]);
+    expect(t.names().slice(-4)).toEqual([
+      "montrer_vitrine",
+      "prevoir_notifications",
+      "noter_refus",
+      "noter_ordre",
+    ]);
   });
 
   it("après la fermeture : 403 { status: closed }, le refus est compté", async () => {
@@ -603,6 +626,13 @@ describe("/discussion", () => {
 });
 
 describe("/stats", () => {
+  const NOTIFY_STATS = {
+    jours: [
+      { sorte: "build", envoyees: 5, visites: 2, abonnements: 3, desabonnements: 1, perdues: 0 },
+    ],
+    abonnes: { build: 2 },
+  };
+
   function stats(guardian: boolean) {
     const t = setup();
     t.db.answer("statistiques", () => (guardian ? { joueurs: 3 } : null));
@@ -613,6 +643,7 @@ describe("/stats", () => {
     t.db.answer("statistiques_gestes", () => [
       { jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 },
     ]);
+    t.db.answer("lire_stats_notifications", () => NOTIFY_STATS);
     return t;
   }
 
@@ -640,6 +671,7 @@ describe("/stats", () => {
           alliances: { messages7j: 2 },
           cloture: { figees: 4 },
           gestes: [{ jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 }],
+          notifications: NOTIFY_STATS,
         },
       },
     });
@@ -656,6 +688,8 @@ describe("/stats", () => {
     expect(t.db.argsOf("statistiques_gestes")).toEqual([
       { p_joueur: "joueur-1", p_aujourdhui: "2027-01-04" },
     ]);
+    // Les notifications (QV-20) : les 7 derniers jours.
+    expect(t.db.argsOf("lire_stats_notifications")).toEqual([{ p_depuis: "2026-12-28" }]);
   });
 
   it("sans saison, ou une partie des chiffres en panne : le reste suffit", async () => {
@@ -670,6 +704,7 @@ describe("/stats", () => {
         alliances: null,
         cloture: null,
         gestes: [{ jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 }],
+        notifications: NOTIFY_STATS,
       },
     });
     expect(t.names()).toEqual([
@@ -678,6 +713,7 @@ describe("/stats", () => {
       "statistiques",
       "saisons",
       "statistiques_gestes",
+      "lire_stats_notifications",
     ]);
 
     const u = stats(true);
@@ -687,6 +723,7 @@ describe("/stats", () => {
     u.db.fail("statistiques_alliances", failure);
     u.db.fail("statistiques_cloture", failure);
     u.db.fail("statistiques_gestes", failure);
+    u.db.fail("lire_stats_notifications", failure);
     const partial = await u.post("stats");
     expect(partial.status).toBe(200);
     expect(partial.body).toEqual({
@@ -697,9 +734,10 @@ describe("/stats", () => {
         alliances: null,
         cloture: null,
         gestes: null,
+        notifications: null,
       },
     });
-    expect(u.logs).toEqual([failure, failure, failure, failure, failure]);
+    expect(u.logs).toEqual([failure, failure, failure, failure, failure, failure]);
   });
 
   it("une erreur de la base : 500 { error: server }", async () => {

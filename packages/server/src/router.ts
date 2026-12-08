@@ -9,6 +9,7 @@
  *   POST …/discussion → la discussion de son banc : lire, écrire { texte }, signaler { signaler },
  *                       masquer { masquer }, démasquer { demasquer }, retirer { retirer }
  *   POST …/mutations  → la part des espèces qui ont choisi chaque mutation (QV-18)
+ *   POST …/notifications → la clé du serveur, abonner ou désabonner un appareil (QV-20)
  *   POST …/stats      → les statistiques du jeu, pour un gardien seulement
  *   POST …/triche     → les signalements de triche, pour un gardien seulement { ecarter }
  *   POST …/supprimer  → supprime le compte du joueur et tout ce qui est à lui { confirm }
@@ -32,6 +33,8 @@ import { handleFeedback } from "./community";
 import { playOrder, playPodium, playState } from "./play";
 import type { PlayDeps } from "./play";
 import { handleMutationShares } from "./mutationShare";
+import { handleNotifications } from "./notify";
+import type { PushCrypto } from "./push";
 import { createSupabaseRepositories } from "./repositories";
 import { takeToken } from "./rate";
 import { createCrowdCache, currentSeason } from "./season";
@@ -57,6 +60,8 @@ export interface GameDeps {
   readonly markKey?: string | undefined;
   /** Le calcul de la marque, fourni par la plateforme (`crypto.subtle`). */
   readonly signer?: Signer | undefined;
+  /** Le calcul des notifications (`crypto.subtle`, ADR 0083) ; sans lui, aucune clé n'est donnée. */
+  readonly push?: PushCrypto | undefined;
 }
 
 interface Visit {
@@ -202,6 +207,7 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   supprimer: async (v) => handleDelete(v.deps, v.playerId, await v.request.body()),
   musee: (v) => handleMuseum(v.deps, v.playerId),
   mutations: inSeason((v, season) => handleMutationShares(v.deps, season.id)),
+  notifications: async (v) => handleNotifications(v.deps, v.playerId, await v.request.body()),
   stats: (v) => handleStats(v.deps, v.playerId),
   triche: async (v) => handleCheat(v.deps, v.playerId, await v.request.body()),
   sanction: async (v) => handleSanction(v.deps, v.playerId, await v.request.body()),

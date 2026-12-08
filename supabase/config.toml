@@ -11,3 +11,8 @@ enable_anonymous_sign_ins = true
 [functions.jeu]
 # La fonction vérifie elle-même le jeton du joueur.
 verify_jwt = true
+
+[functions.pousser]
+# Appelée par la tâche planifiée de la base, sans jeton de joueur : la fonction vérifie
+# elle-même la clé de la tâche (ADR 0083).
+verify_jwt = false

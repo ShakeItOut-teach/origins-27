@@ -48,6 +48,10 @@ export type { ChatMessage, ChatReply, ChatRepository } from "./chat";
 // La porte d'entrée du jeu, que la fonction Supabase branche sur la vraie base.
 export { createGame } from "./router";
 export type { GameDeps } from "./router";
+// La fonction `pousser` : les notifications dues, envoyées aux téléphones (QV-20, ADR 0083).
+export { createPusher } from "./notify";
+export type { PusherDeps, PushRequest } from "./notify";
+export type { PushCrypto } from "./push";
 export type { GameRequest, GameResponse } from "./http";
 export type { AuthClient, DbClient, DbQuery, DbResult } from "./db";
 export { createSupabaseRepositories } from "./repositories";

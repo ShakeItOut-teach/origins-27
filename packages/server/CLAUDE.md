@@ -55,5 +55,11 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   signalement reste à regarder.
 - `sanction.ts` : la sanction qu'un joueur n'a pas encore vue, jointe à la réponse de `/etat`
   (`sanction_a_voir`), et `/sanction`, « J'ai compris » (`voir_sanction`).
+- `notify.ts` : `/notifications` (QV-20, ADR 0083) — lire, s'abonner, se désabonner pour
+  l'appareil du joueur ; `plannedNotifications` (les moments que `play.ts` envoie à
+  `prevoir_notifications` après une visite ou un ordre) ; `createPusher`, branché par la
+  fonction `supabase/functions/pousser` qu'une tâche de la base (pg_cron) appelle chaque minute
+  avec la clé du coffre `cle_pousser`. `push.ts` : le chiffrement (RFC 8291) et la signature
+  VAPID (RFC 8292), écrits à la main sur `crypto.subtle`, branché par la fonction.
 - `service.ts`, `war.ts`, `politics.ts`, `community.ts`, `chat.ts` : la logique, derrière des
   interfaces. `memory.ts` et `fake-db.ts` sont des bases pour les tests.

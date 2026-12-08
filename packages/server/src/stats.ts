@@ -3,6 +3,7 @@
  * généraux s'ajoutent ceux de la saison en cours ; s'ils manquent, le reste suffit.
  */
 import { SEASON_CLOSING } from "@o27/data";
+import { DAY_MS } from "@o27/core";
 import { dayOf } from "./community";
 import { isRecord } from "./db";
 import type { DbClient, DbResult } from "./db";
@@ -56,7 +57,19 @@ export async function handleStats(deps: StatsDeps, playerId: string): Promise<Ga
     p_joueur: playerId,
     p_aujourdhui: dayOf(deps.clock()),
   });
+  // Les notifications sur le téléphone (QV-20) : 7 jours par sorte, et les abonnés du moment.
+  const notifications = await part(deps, "lire_stats_notifications", {
+    p_depuis: dayOf(deps.clock() - 7 * DAY_MS),
+  });
   return json(200, {
-    stats: { ...(isRecord(data) ? data : {}), ocean, combats, alliances, cloture, gestes },
+    stats: {
+      ...(isRecord(data) ? data : {}),
+      ocean,
+      combats,
+      alliances,
+      cloture,
+      gestes,
+      notifications,
+    },
   });
 }

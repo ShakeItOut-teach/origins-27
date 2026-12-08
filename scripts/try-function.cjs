@@ -1,6 +1,7 @@
 // Essai de la fonction du serveur (supabase/functions/jeu/index.ts) hors de Supabase :
 // une fausse base en mémoire, de vraies requêtes, toutes les routes. Ce fichier-là tourne
 // sous Deno chez Supabase, hors de nos tests habituels : ici, on le fait tourner sous Node.
+// La fonction des notifications (supabase/functions/pousser/index.ts) est essayée à la fin.
 // À lancer après `pnpm server:bundle` : `pnpm server:try`.
 const fs = require("node:fs");
 const os = require("node:os");
@@ -8,6 +9,8 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
 const root = path.resolve(__dirname, "..");
+/** La clé de la tâche planifiée, de la forme que la base tire : 64 signes hexadécimaux. */
+const TASK_KEY = "0123456789abcdef".repeat(4);
 const ts = require(path.join(root, "node_modules/typescript"));
 
 async function main() {
@@ -42,6 +45,7 @@ async function main() {
   const states = new Map();
   const outcomes = new Map();
   let slots = 0;
+  let pushKey = null;
   let guardian = false;
   // La limite de débit : la vraie base compte ; ici elle laisse passer tant que `full` est faux.
   let full = false;
@@ -98,6 +102,33 @@ async function main() {
     // La part des espèces par mutation (QV-18) : 25 joueurs ont choisi, dont 10 la paroi épaisse.
     noter_mutation: () => null,
     lire_parts_mutations: () => ({ "": 25, thickWall: 10, nePasLire: 3 }),
+    // Les notifications (QV-20) : la clé du serveur gardée au premier besoin, un abonnement.
+    prevoir_notifications: () => null,
+    lire_cle_push: () => pushKey,
+    poser_cle_push(a) {
+      pushKey = a.p_cle;
+      return pushKey;
+    },
+    lire_abonnement: () => ["build"],
+    ecrire_abonnement: () => null,
+    retirer_abonnement: () => null,
+    lire_stats_notifications: () => (guardian ? { jours: [], abonnes: { build: 2 } } : null),
+    // La fonction pousser : la clé de la tâche, un lot dû, ce qui est parti.
+    verifier_cle_pousser: (a) => (a.p_cle === TASK_KEY ? "ok" : "cle"),
+    prendre_notifications: () => ({
+      prises: 1,
+      envois: [
+        {
+          endpoint: "https://fcm.googleapis.com/fcm/send/essai",
+          p256dh:
+            "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4",
+          auth: "BTBZMqHH6r4Tts7J_aSIgg",
+          lang: "fr",
+          kind: "attack",
+        },
+      ],
+    }),
+    noter_envois: () => null,
     // Les lignes telles que la vraie fonction SQL les construit : le serveur les vérifie.
     lire_messages: () =>
       bench
@@ -546,6 +577,45 @@ async function main() {
     shares,
   );
 
+  const FCM = "https://fcm.googleapis.com/fcm/send/essai";
+  const key = await post("notifications", { action: "read", endpoint: FCM });
+  check(
+    "notifications : la clé publique du serveur, fabriquée et gardée une fois, et les sortes",
+    key.status === 200 &&
+      /^[A-Za-z0-9_-]{87}$/.test(key.body.publicKey ?? "") &&
+      key.body.kinds?.[0] === "build" &&
+      typeof pushKey === "string" &&
+      JSON.parse(pushKey).kty === "EC",
+    key,
+  );
+  const subscribed = await post("notifications", {
+    action: "subscribe",
+    endpoint: FCM,
+    p256dh:
+      "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4",
+    auth: "BTBZMqHH6r4Tts7J_aSIgg",
+    kinds: ["attack"],
+    lang: "fr",
+  });
+  check(
+    "notifications : s'abonner écrit l'appareil et ses sortes",
+    subscribed.status === 200 && rpcCall("ecrire_abonnement")?.p_sortes?.[0] === "attack",
+    subscribed,
+  );
+  const elsewhere = await post("notifications", {
+    action: "read",
+    endpoint: "https://evil.test/x",
+  });
+  check(
+    "notifications : une adresse d'envoi inconnue est refusée",
+    elsewhere.status === 400,
+    elsewhere,
+  );
+  check(
+    "notifications : chaque visite prévoit les instants à prévenir",
+    rpcCall("prevoir_notifications")?.p_joueur === "joueur-1",
+    rpcCall("prevoir_notifications"),
+  );
   const closed = await post("stats", {});
   check("stats pour un compte ordinaire : 403", closed.status === 403, closed);
   guardian = true;
@@ -562,6 +632,12 @@ async function main() {
     open,
   );
 
+  check(
+    "stats pour un gardien : les notifications par sorte",
+    open.body.stats?.notifications?.abonnes?.build === 2,
+    open.body.stats?.notifications,
+  );
+
   const unsure = await post("supprimer", {});
   check(
     "supprimer sans confirmation : 400, rien n'est effacé",
@@ -574,6 +650,66 @@ async function main() {
     gone.status === 200 && calls.some(([n, id]) => n === "deleteUser" && id === "joueur-1"),
     gone,
   );
+  // La fonction pousser (supabase/functions/pousser/index.ts), avec la même fausse base.
+  const pusherSource = fs.readFileSync(
+    path.join(root, "supabase/functions/pousser/index.ts"),
+    "utf8",
+  );
+  const pusherJs = ts
+    .transpileModule(pusherSource, {
+      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+    })
+    .outputText.replace(
+      /import \{ createClient \} from "npm:@supabase\/supabase-js@[0-9.]+";/,
+      () => "const createClient = globalThis.__createClient;",
+    )
+    .replace('"../_shared/server.js"', JSON.stringify(serverUrl));
+  const pusherOut = path.join(os.tmpdir(), `o27-pousser-${String(process.pid)}.mjs`);
+  fs.writeFileSync(pusherOut, pusherJs);
+  handler = null;
+  const pushed = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (url, init) => {
+    pushed.push({ url, init });
+    return Promise.resolve(new Response(null, { status: 201 }));
+  };
+  await import(pathToFileURL(pusherOut).href);
+  if (handler === null) throw new Error("la fonction pousser ne s'est pas branchée");
+  const knock = (key) =>
+    handler(
+      new Request("https://faux.test/functions/v1/pousser", {
+        method: "POST",
+        headers: key === null ? {} : { "x-cle": key },
+        body: "{}",
+      }),
+    );
+  const noKey = await knock(null);
+  check(
+    "pousser sans la clé de la tâche : 401, rien n'est pris",
+    noKey.status === 401 && pushed.length === 0,
+    noKey.status,
+  );
+  const wrongKey = await knock("f".repeat(64));
+  check(
+    "pousser avec une autre clé : 401, rien n'est pris",
+    wrongKey.status === 401 && pushed.length === 0,
+    wrongKey.status,
+  );
+  const pushedReply = await knock(TASK_KEY);
+  const pushedBody = await pushedReply.json();
+  const sentHeaders = pushed[0]?.init?.headers ?? {};
+  check(
+    "pousser : le lot est chiffré, signé et envoyé, puis noté",
+    pushedReply.status === 200 &&
+      pushedBody.sent === 1 &&
+      pushed[0]?.url === "https://fcm.googleapis.com/fcm/send/essai" &&
+      sentHeaders["Content-Encoding"] === "aes128gcm" &&
+      /^vapid t=/.test(sentHeaders.Authorization ?? "") &&
+      rpcCall("noter_envois")?.p_envois?.attack === 1,
+    { pushedBody, sentHeaders },
+  );
+  globalThis.fetch = realFetch;
+  fs.unlinkSync(pusherOut);
   fs.unlinkSync(out);
   if (process.exitCode !== 1) {
     process.stdout.write("Fonction du serveur essayée : toutes les routes répondent.\n");

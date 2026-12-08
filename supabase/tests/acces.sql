@@ -3636,6 +3636,409 @@ end;
 $$;
 set local enable_seqscan = on;
 
+-- 8 duodecies. Les notifications sur le téléphone (QV-20 ; ADR 0083) : rien n'est prévu sans
+-- appareil abonné ; s'abonner compte chaque sorte allumée, changer ses sortes compte celles
+-- éteintes ; au-delà du plafond, le plus ancien appareil part ; des entrées mal formées sont
+-- refusées ; les instants du moteur sont remplacés à chaque visite, sans toucher à ceux d'une
+-- attaque d'un humain ; une attaque rappelée ne prévient plus ; un lot pris est effacé, borné,
+-- sans les notifications en retard (comptées) ni les sortes non choisies ; la visite qui suit un envoi
+-- compte une fois ; les appareils perdus, les vieux totaux et les abonnements oubliés partent ;
+-- la clé du serveur n'est gardée qu'une fois ; seule la clé de la tâche ouvre `pousser`, et ses
+-- appels ont leur limite de débit.
+reset role;
+do $$
+declare
+  alice constant uuid := '00000000-0000-4000-8000-00000000000a';
+  bob constant uuid := '00000000-0000-4000-8000-00000000000b';
+  fcm constant text := 'https://fcm.googleapis.com/fcm/send/alice-1';
+  pomme1 constant text := 'https://web.push.apple.com/alice-2';
+  pomme2 constant text := 'https://web.push.apple.com/alice-3';
+  cle constant text := repeat('B', 87);
+  secret constant text := repeat('s', 22);
+  le_jour constant date := '2027-01-04';
+  heure constant bigint := 3600000;
+  s bigint;
+  rappelee uuid;
+  gardee uuid;
+  envois jsonb;
+  lu jsonb;
+  premiere text;
+begin
+  -- Sans appareil abonné, rien n'est prévu.
+  perform public.prevoir_notifications(alice, '[{"kind":"build","at":5000}]', 1000, true, le_jour, heure);
+  if exists (select 1 from public.notifications_prevues n where n.joueur = alice) then
+    raise exception 'ECHEC : une notification est prévue sans appareil abonné';
+  end if;
+
+  -- S'abonner : les sortes sont rangées sans doublon, chacune compte un abonnement.
+  perform public.ecrire_abonnement(alice, fcm, cle, secret, array['build', 'attack', 'build'],
+    'fr', 1000, le_jour, 2);
+  if (select a.sortes from public.abonnements_push a where a.adresse = fcm)
+    is distinct from array['attack', 'build'] then
+    raise exception 'ECHEC : les sortes de l''abonnement sont mal rangées';
+  end if;
+  -- Éteindre une sorte compte un désabonnement ; l'autre ne compte pas deux fois.
+  perform public.ecrire_abonnement(alice, fcm, cle, secret, array['build'], 'en', 1100, le_jour, 2);
+  if (select a.langue from public.abonnements_push a where a.adresse = fcm) <> 'en'
+    or (select t.abonnements from public.stats_notifications t
+        where t.jour = le_jour and t.sorte = 'build') <> 1
+    or (select t.abonnements from public.stats_notifications t
+        where t.jour = le_jour and t.sorte = 'attack') <> 1
+    or (select t.desabonnements from public.stats_notifications t
+        where t.jour = le_jour and t.sorte = 'attack') <> 1 then
+    raise exception 'ECHEC : abonnements et désabonnements mal comptés';
+  end if;
+  -- Au-delà de 2 appareils, le plus ancien part.
+  perform public.ecrire_abonnement(alice, pomme1, cle, secret, array['shield'], 'fr', 1200, le_jour, 2);
+  perform public.ecrire_abonnement(alice, pomme2, cle, secret, array['shield'], 'fr', 1300, le_jour, 2);
+  if exists (select 1 from public.abonnements_push a where a.adresse = fcm)
+    or (select count(*) from public.abonnements_push a where a.joueur = alice) <> 2 then
+    raise exception 'ECHEC : le plafond d''appareils n''efface pas le plus ancien';
+  end if;
+  -- Se désabonner : seulement son propre appareil.
+  perform public.retirer_abonnement(bob, pomme1, le_jour);
+  if not exists (select 1 from public.abonnements_push a where a.adresse = pomme1) then
+    raise exception 'ECHEC : un joueur désabonne l''appareil d''un autre';
+  end if;
+  perform public.retirer_abonnement(alice, pomme1, le_jour);
+  perform public.retirer_abonnement(alice, pomme2, le_jour);
+  if exists (select 1 from public.abonnements_push a where a.joueur = alice)
+    or (select t.desabonnements from public.stats_notifications t
+        where t.jour = le_jour and t.sorte = 'shield') <> 2 then
+    raise exception 'ECHEC : se désabonner n''efface pas l''appareil, ou ne le compte pas';
+  end if;
+  if public.lire_abonnement(alice, pomme1) is not null then
+    raise exception 'ECHEC : un appareil désabonné a encore des sortes';
+  end if;
+  perform public.ecrire_abonnement(alice, fcm, cle, secret, array['attack', 'build'], 'fr', 1400,
+    le_jour, 2);
+  if public.lire_abonnement(alice, fcm) is distinct from array['attack', 'build']
+    or public.lire_abonnement(bob, fcm) is not null then
+    raise exception 'ECHEC : les sortes d''un appareil se lisent mal';
+  end if;
+
+  -- Des entrées mal formées sont refusées.
+  begin
+    perform public.ecrire_abonnement(alice, fcm, cle, secret, array['cafe'], 'fr', 1, le_jour, 2);
+    raise exception 'ECHEC : une sorte inconnue est gardée';
+  exception when check_violation then null;
+  end;
+  begin
+    perform public.ecrire_abonnement(alice, fcm, cle, secret, array[]::text[], 'fr', 1, le_jour, 2);
+    raise exception 'ECHEC : un abonnement sans sorte est gardé';
+  exception when raise_exception then
+    if sqlerrm <> 'abonnement' then
+      raise;
+    end if;
+  end;
+  begin
+    perform public.ecrire_abonnement(alice, 'http://fcm.googleapis.com/x', cle, secret,
+      array['build'], 'fr', 1, le_jour, 2);
+    raise exception 'ECHEC : une adresse d''envoi sans https est gardée';
+  exception when check_violation then null;
+  end;
+  begin
+    perform public.ecrire_abonnement(alice, pomme1, 'trop-court', secret, array['build'], 'fr', 1,
+      le_jour, 2);
+    raise exception 'ECHEC : une clé d''appareil mal formée est gardée';
+  exception when check_violation then null;
+  end;
+  foreach premiere in array array[
+    '{"kind":"build"}',
+    '[{"kind":"build","at":1.5}]',
+    '[{"kind":"build","at":-5}]',
+    '[{"kind":"cafe","at":5000}]',
+    '[{"kind":"build","at":5000},{"kind":"build","at":6000}]',
+    '[{"kind":"build","at":1},{"kind":"shield","at":2},{"kind":"attack","at":3},{"kind":"build","at":4}]',
+    '["build"]'
+  ] loop
+    begin
+      perform public.prevoir_notifications(alice, premiere::jsonb, 1000, false, le_jour, heure);
+      raise exception 'ECHEC : des instants mal formés sont gardés : %', premiere;
+    exception when raise_exception then
+      if sqlerrm <> 'moments' then
+        raise;
+      end if;
+    end;
+  end loop;
+
+  -- Les instants du moteur : seuls ceux à venir, remplacés à chaque fois.
+  perform public.prevoir_notifications(alice,
+    '[{"kind":"build","at":5000},{"kind":"shield","at":900}]', 1000, false, le_jour, heure);
+  if (select count(*) from public.notifications_prevues n where n.joueur = alice) <> 1
+    or not exists (select 1 from public.notifications_prevues n
+      where n.joueur = alice and n.sorte = 'build' and n.a = 5000) then
+    raise exception 'ECHEC : les instants du moteur sont mal prévus';
+  end if;
+
+  -- L'attaque d'un humain prévient tout de suite ; rappelée, elle ne prévient plus.
+  insert into public.saisons (debut, graine) values ('2002-07-01', 8) returning id into s;
+  insert into public.attaques (saison, attaquant, defenseur, place_attaquant, place_defenseur,
+    nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
+  values (s, bob, alice, 1, 2, 'b', 'a', '{}', 1500, 9000, 9000) returning id into gardee;
+  insert into public.attaques (saison, attaquant, defenseur, place_attaquant, place_defenseur,
+    nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
+  values (s, bob, alice, 1, 2, 'b', 'a', '{}', 1600, 9000, 9000) returning id into rappelee;
+  update public.attaques a set etat = 'annulee' where a.id = rappelee;
+  if exists (select 1 from public.notifications_prevues n where n.attaque = rappelee)
+    or not exists (select 1 from public.notifications_prevues n
+      where n.attaque = gardee and n.joueur = alice and n.sorte = 'attack' and n.a = 1500) then
+    raise exception 'ECHEC : l''attaque d''un humain prévient mal';
+  end if;
+  -- Une attaque vers un joueur sans appareil abonné n'écrit rien.
+  insert into public.attaques (saison, attaquant, defenseur, place_attaquant, place_defenseur,
+    nom_attaquant, nom_defenseur, troupes, depart, arrivee, combat)
+  values (s, alice, bob, 2, 1, 'a', 'b', '{}', 1700, 9000, 9000);
+  if exists (select 1 from public.notifications_prevues n where n.joueur = bob) then
+    raise exception 'ECHEC : une attaque prévient un joueur sans appareil abonné';
+  end if;
+  -- Une visite remplace les instants du moteur, pas celui de l'attaque.
+  perform public.prevoir_notifications(alice, '[{"kind":"attack","at":6000}]', 1000, true, le_jour,
+    heure);
+  if exists (select 1 from public.notifications_prevues n
+      where n.joueur = alice and n.sorte = 'build')
+    or (select count(*) from public.notifications_prevues n where n.joueur = alice) <> 2 then
+    raise exception 'ECHEC : une visite remplace mal les instants prévus';
+  end if;
+
+  -- Prendre un lot : seulement les dues, bornées, effacées une fois prises ; ni les retards ni
+  -- les sortes que l'appareil n'a pas choisies.
+  insert into public.notifications_prevues (joueur, sorte, a) values
+    (alice, 'shield', 6500), (alice, 'build', 10), (alice, 'build', 99999);
+  envois := public.prendre_notifications(7000, 3, 6000, le_jour);
+  -- Les trois plus anciennes : le retard (10), l'attaque (1500), l'instant du moteur (6000).
+  if (envois ->> 'prises')::integer <> 3
+    or jsonb_array_length(envois -> 'envois') <> 2
+    or exists (select 1 from jsonb_array_elements(envois -> 'envois') e (v)
+      where e.v ->> 'kind' <> 'attack' or e.v ->> 'endpoint' <> fcm or e.v ->> 'lang' <> 'fr'
+        or e.v ->> 'p256dh' <> cle or e.v ->> 'auth' <> secret) then
+    raise exception 'ECHEC : le lot pris est faux : %', envois;
+  end if;
+  -- Le retard (10) est jeté, mais compté.
+  if (select t.en_retard from public.stats_notifications t
+      where t.jour = le_jour and t.sorte = 'build') <> 1 then
+    raise exception 'ECHEC : une notification jetée en retard n''est pas comptée';
+  end if;
+  if (select count(*) from public.notifications_prevues n where n.joueur = alice) <> 2
+    or exists (select 1 from public.notifications_prevues n where n.a in (10, 1500, 6000)) then
+    raise exception 'ECHEC : le lot pris n''est pas effacé, ou n''est pas borné';
+  end if;
+  if (select a.envoye_le from public.abonnements_push a where a.adresse = fcm) <> 7000
+    or (select a.envoye_sorte from public.abonnements_push a where a.adresse = fcm) <> 'attack' then
+    raise exception 'ECHEC : l''envoi n''est pas noté sur l''appareil';
+  end if;
+  envois := public.prendre_notifications(7000, 10, 6000, le_jour);
+  -- Le bouclier (6500) n'est pas choisi : effacé sans envoi. Le chantier (99999) attend.
+  if envois <> '{"envois": [], "prises": 1}'::jsonb
+    or exists (select 1 from public.notifications_prevues n where n.sorte = 'shield')
+    or not exists (select 1 from public.notifications_prevues n where n.a = 99999) then
+    raise exception 'ECHEC : une sorte non choisie est envoyée, ou une notification à venir est prise';
+  end if;
+
+  -- La visite qui suit un envoi compte une fois.
+  perform public.prevoir_notifications(alice, '[]', 8000, true, le_jour, heure);
+  perform public.prevoir_notifications(alice, '[]', 8100, true, le_jour, heure);
+  if (select t.visites from public.stats_notifications t
+      where t.jour = le_jour and t.sorte = 'attack') <> 1 then
+    raise exception 'ECHEC : la visite après un envoi est mal comptée';
+  end if;
+  if (select a.vu_le from public.abonnements_push a where a.adresse = fcm) <> 8100 then
+    raise exception 'ECHEC : la venue du joueur n''est pas notée sur son appareil';
+  end if;
+
+  -- Après un passage : les envois comptés, l'appareil perdu retiré, les purges.
+  insert into public.stats_notifications (jour, sorte, envoyees) values ('2026-09-01', 'build', 3);
+  insert into public.abonnements_push (adresse, joueur, cle_appareil, secret_appareil, sortes,
+    langue, cree_le, vu_le)
+  values ('https://fcm.googleapis.com/fcm/send/bob-oublie', bob, cle, secret, array['build'],
+    'fr', 0, 0);
+  perform public.noter_envois(le_jour, '{"attack": 2}', array[fcm], 90, 8000, 7000);
+  if (select t.envoyees from public.stats_notifications t
+      where t.jour = le_jour and t.sorte = 'attack') <> 2
+    or (select t.perdues from public.stats_notifications t
+      where t.jour = le_jour and t.sorte = 'attack') <> 1
+    or (select t.perdues from public.stats_notifications t
+      where t.jour = le_jour and t.sorte = 'build') <> 1
+    or exists (select 1 from public.abonnements_push a where a.adresse = fcm) then
+    raise exception 'ECHEC : les envois ou les appareils perdus sont mal notés';
+  end if;
+  if exists (select 1 from public.stats_notifications t where t.jour = '2026-09-01')
+    or exists (select 1 from public.abonnements_push a where a.joueur = bob) then
+    raise exception 'ECHEC : les vieux totaux ou les abonnements oubliés restent';
+  end if;
+  foreach premiere in array array['{"cafe": 1}', '{"attack": -1}', '{"attack": 1.5}', '[]'] loop
+    begin
+      perform public.noter_envois(le_jour, premiere::jsonb, array[]::text[], 90, 8000, 7000);
+      raise exception 'ECHEC : des envois mal formés sont comptés : %', premiere;
+    exception when raise_exception then
+      if sqlerrm <> 'envois' then
+        raise;
+      end if;
+    end;
+  end loop;
+  lu := public.lire_stats_notifications(le_jour);
+  if not exists (select 1 from jsonb_array_elements(lu -> 'jours') d (v)
+      where d.v ->> 'sorte' = 'attack' and (d.v ->> 'envoyees')::integer = 2
+        and (d.v ->> 'visites')::integer = 1)
+    or not exists (select 1 from jsonb_array_elements(lu -> 'jours') d (v)
+      where d.v ->> 'sorte' = 'build' and (d.v ->> 'en_retard')::integer = 1)
+    or lu -> 'abonnes' <> '{}'::jsonb then
+    raise exception 'ECHEC : les statistiques des notifications sont fausses : %', lu;
+  end if;
+
+  -- La clé du serveur n'est gardée qu'une fois ; une clé mal formée est refusée.
+  premiere := public.poser_cle_push('{"kty":"EC","crv":"P-256","d":"un"}');
+  if public.poser_cle_push('{"kty":"EC","crv":"P-256","d":"deux"}') <> premiere
+    or public.lire_cle_push() <> premiere then
+    raise exception 'ECHEC : la clé du serveur est remplacée';
+  end if;
+  begin
+    perform public.poser_cle_push('pas une clé');
+    raise exception 'ECHEC : une clé mal formée est gardée';
+  exception when raise_exception then
+    if sqlerrm <> 'cle' then
+      raise;
+    end if;
+  end;
+
+  -- Seule la clé de la tâche ouvre `pousser`, et la tâche est là, chaque minute.
+  premiere := (select v.decrypted_secret from vault.decrypted_secrets v
+    where v.name = 'cle_pousser');
+  delete from public.appels_pousser;
+  if public.verifier_cle_pousser(null, 5, 60000, 1000) <> 'cle'
+    or public.verifier_cle_pousser('', 5, 60000, 1000) <> 'cle'
+    or public.verifier_cle_pousser('pas la bonne', 5, 60000, 1000) <> 'cle'
+    or public.verifier_cle_pousser(premiere, 5, 60000, 1000) <> 'ok' then
+    raise exception 'ECHEC : la clé de la tâche est mal vérifiée';
+  end if;
+  -- Le cinquième appel de la fenêtre passe ; le sixième, même avec la bonne clé, non ; la
+  -- fenêtre suivante rouvre.
+  if public.verifier_cle_pousser(premiere, 5, 60000, 2000) <> 'ok'
+    or public.verifier_cle_pousser(premiere, 5, 60000, 3000) <> 'trop'
+    or public.verifier_cle_pousser('pas la bonne', 5, 60000, 4000) <> 'trop'
+    or public.verifier_cle_pousser(premiere, 5, 60000, 61000) <> 'ok'
+    or (select count(*) from public.appels_pousser) <> 1 then
+    raise exception 'ECHEC : la limite des appels de pousser est mal tenue';
+  end if;
+  delete from public.appels_pousser;
+  if (select char_length(v.decrypted_secret) from vault.decrypted_secrets v
+      where v.name = 'cle_pousser') <> 64 then
+    raise exception 'ECHEC : la clé de la tâche n''a pas 64 signes';
+  end if;
+  if not exists (select 1 from cron.job j
+      where j.jobname = 'pousser-notifications' and j.schedule = '* * * * *'
+        and j.command like '%/functions/v1/pousser%'
+        and j.command like '%notifications_prevues%') then
+    raise exception 'ECHEC : la tâche planifiée des notifications manque';
+  end if;
+  delete from public.saisons z where z.id = s;
+  delete from public.notifications_prevues n where n.joueur = alice;
+end;
+$$;
+
+-- Ni un joueur ni un visiteur ne lit ces tables ou n'appelle ces fonctions sans le serveur.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
+do $$
+declare
+  appel text;
+begin
+  begin
+    perform count(*) from public.abonnements_push;
+    raise exception 'ECHEC : un joueur lit les abonnements';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform count(*) from public.notifications_prevues;
+    raise exception 'ECHEC : un joueur lit les notifications prévues';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform count(*) from public.stats_notifications;
+    raise exception 'ECHEC : un joueur lit les totaux des notifications';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform count(*) from public.appels_pousser;
+    raise exception 'ECHEC : un joueur lit les appels de pousser';
+  exception when insufficient_privilege then null;
+  end;
+  foreach appel in array array[
+    'select public.ecrire_abonnement(''00000000-0000-4000-8000-00000000000a'', ''https://fcm.googleapis.com/x'', '''', '''', array[''build''], ''fr'', 1, ''2027-01-04'', 2)',
+    'select public.retirer_abonnement(''00000000-0000-4000-8000-00000000000a'', ''https://fcm.googleapis.com/x'', ''2027-01-04'')',
+    'select public.lire_abonnement(''00000000-0000-4000-8000-00000000000a'', ''https://fcm.googleapis.com/x'')',
+    'select public.prevoir_notifications(''00000000-0000-4000-8000-00000000000a'', ''[]'', 1, true, ''2027-01-04'', 1)',
+    'select public.prendre_notifications(1, 1, 1, ''2027-01-04'')',
+    'select public.noter_envois(''2027-01-04'', ''{}'', array[]::text[], 1, 1, 1)',
+    'select public.compter_notifications(''2027-01-04'', array[''build''], ''envoyees'', 1)',
+    'select public.lire_stats_notifications(''2027-01-04'')',
+    'select public.lire_cle_push()',
+    'select public.poser_cle_push(''{"kty":"EC"}'')',
+    'select public.verifier_cle_pousser(''x'', 1, 1, 1)'
+  ] loop
+    begin
+      execute appel;
+      raise exception 'ECHEC : un joueur appelle sans le serveur : %', appel;
+    exception when insufficient_privilege then null;
+    end;
+  end loop;
+end;
+$$;
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+do $$
+begin
+  begin
+    perform public.lire_cle_push();
+    raise exception 'ECHEC : un visiteur lit la clé du serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.verifier_cle_pousser('x', 1, 1, 1);
+    raise exception 'ECHEC : un visiteur essaie la clé de la tâche';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform count(*) from public.abonnements_push;
+    raise exception 'ECHEC : un visiteur lit les abonnements';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+-- Les plans (règle B-12) : le lot dû par l'instant, les instants d'un joueur et ses appareils
+-- par le joueur, les abonnements oubliés par leur dernière venue.
+reset role;
+insert into public.abonnements_push (adresse, joueur, cle_appareil, secret_appareil, sortes,
+  langue, cree_le, vu_le)
+select 'https://fcm.googleapis.com/fcm/send/plan-' || i, '00000000-0000-4000-8000-00000000000b',
+  repeat('B', 87), repeat('s', 22), array['build'], 'fr', i, i
+from generate_series(1, 200) i;
+insert into public.notifications_prevues (joueur, sorte, a)
+select '00000000-0000-4000-8000-00000000000b', 'build', i from generate_series(1, 2000) i;
+analyze public.abonnements_push;
+analyze public.notifications_prevues;
+set local enable_seqscan = off;
+do $$
+begin
+  perform pg_temp.plan_par_index(
+    'select d.id from public.notifications_prevues d where d.a <= 100 order by d.a limit 100',
+    'notifications_prevues', 'notifications_prevues_a');
+  perform pg_temp.plan_par_index(
+    'select 1 from public.notifications_prevues n where n.joueur = ''00000000-0000-4000-8000-00000000000b''',
+    'notifications_prevues', 'notifications_prevues_joueur');
+  perform pg_temp.plan_par_index(
+    'select 1 from public.abonnements_push a where a.joueur = ''00000000-0000-4000-8000-00000000000b''',
+    'abonnements_push', 'abonnements_push_joueur');
+  perform pg_temp.plan_par_index(
+    'select o.adresse from public.abonnements_push o where o.vu_le < 50 order by o.vu_le limit 100',
+    'abonnements_push', 'abonnements_push_vu_le');
+end;
+$$;
+set local enable_seqscan = on;
+delete from public.notifications_prevues;
+delete from public.abonnements_push;
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$
@@ -3645,6 +4048,12 @@ begin
   -- Une partie figée d'alice, pour vérifier qu'elle part avec le compte (C-09).
   insert into public.fins_de_saison (saison, joueur, monde, place, pris_le)
   select s.id, alice, 1, 0, now() from public.saisons s order by s.debut desc limit 1;
+  -- Un appareil abonné et une notification prévue (QV-20) partent aussi avec le compte.
+  insert into public.abonnements_push (adresse, joueur, cle_appareil, secret_appareil, sortes,
+    langue, cree_le, vu_le)
+  values ('https://fcm.googleapis.com/fcm/send/alice-fin', alice, repeat('B', 87),
+    repeat('s', 22), array['build'], 'fr', 1, 1);
+  insert into public.notifications_prevues (joueur, sorte, a) values (alice, 'build', 1);
   delete from auth.users where id = alice;
   if exists (select 1 from public.etats_joueur e where e.joueur = alice)
     or exists (select 1 from public.presences p where p.joueur = alice)
@@ -3663,7 +4072,9 @@ begin
     or exists (select 1 from public.fins_de_saison f where f.joueur = alice)
     or exists (select 1 from public.marques_adresse m where m.joueur = alice)
     or exists (select 1 from public.signalements_comptes c where c.joueur = alice)
-    or exists (select 1 from public.sanctions sa where sa.joueur = alice) then
+    or exists (select 1 from public.sanctions sa where sa.joueur = alice)
+    or exists (select 1 from public.abonnements_push a where a.joueur = alice)
+    or exists (select 1 from public.notifications_prevues n where n.joueur = alice) then
     raise exception 'ECHEC : il reste des données du joueur après la suppression de son compte';
   end if;
   if (select count(*) from public.avis a where a.joueur is null) <> 2 then

@@ -92,7 +92,13 @@ function setup(markKey?: string, signer: Signer = SIGNER) {
   db.answer("effacer_saisons_finies", () => 0);
   db.answer("purger_signalements", () => 0);
   db.answer("purger_sanctions", () => 0);
-  for (const name of ["noter_visite", "montrer_vitrine", "noter_marque", "sanction_a_voir"]) {
+  for (const name of [
+    "noter_visite",
+    "montrer_vitrine",
+    "prevoir_notifications",
+    "noter_marque",
+    "sanction_a_voir",
+  ]) {
     db.answer(name, () => null);
   }
   const game = createGame({

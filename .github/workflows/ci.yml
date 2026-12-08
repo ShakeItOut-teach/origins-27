@@ -181,11 +181,21 @@ jobs:
       - name: Déployer la fonction du jeu
         if: steps.secrets.outputs.ready == 'true'
         run: npx --yes supabase@2 functions deploy jeu --project-ref "$SUPABASE_PROJECT" --use-api
+      # La fonction qui envoie les notifications (ADR 0083), appelée par la tâche de la base.
+      - name: Déployer la fonction des notifications
+        if: steps.secrets.outputs.ready == 'true'
+        run: npx --yes supabase@2.122.1 functions deploy pousser --project-ref "$SUPABASE_PROJECT" --use-api
       - name: La fonction répond et refuse un inconnu
         if: steps.secrets.outputs.ready == 'true'
         run: |
           code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "https://$SUPABASE_PROJECT.supabase.co/functions/v1/jeu/etat")
           echo "Réponse sans jeton : $code"
+          test "$code" = "401"
+      - name: La fonction des notifications refuse un appel sans la clé de la tâche
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST "https://$SUPABASE_PROJECT.supabase.co/functions/v1/pousser")
+          echo "Réponse sans clé : $code"
           test "$code" = "401"
       # Le lien reçu par e-mail ne peut ramener le joueur que vers une adresse autorisée.
       # On ajoute celles du jeu sans toucher à celles déjà présentes.

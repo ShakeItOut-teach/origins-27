@@ -36,6 +36,11 @@ const game = createGame({
   // La clé de la marque brouillée de l'adresse (R-142b) : sans elle, aucune marque n'est faite.
   markKey: Deno.env.get("IP_MARK_KEY"),
   signer: crypto.subtle,
+  // Le calcul des notifications (QV-20, ADR 0083) : la clé publique du serveur, fabriquée une fois.
+  push: {
+    subtle: crypto.subtle,
+    random: (length: number) => crypto.getRandomValues(new Uint8Array(length)),
+  },
 });
 
 Deno.serve(async (request) => {

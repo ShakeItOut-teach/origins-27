@@ -14,6 +14,7 @@ import type { FreezeDeps } from "./freeze";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
 import { chosenMutation } from "./mutationShare";
+import { plannedNotifications } from "./notify";
 import { countFirst, readPodium } from "./podium";
 import { pendingSanction } from "./sanction";
 import { handleOrder, handleState } from "./service";
@@ -107,6 +108,8 @@ export async function playState(
       pendingSanction(deps, playerId, deps.seasonId),
     ]);
     showCard(deps, playerId, reply.state);
+    // Les prochains instants à prévenir sur le téléphone (QV-20) ; rien sans appareil abonné.
+    later(deps, "prevoir_notifications", plannedNotifications(playerId, reply.state, true));
     const visit = describeVisit(playerId, reply.state, reply.state.now, body);
     later(deps, "noter_visite", {
       p_joueur: playerId,
@@ -145,7 +148,10 @@ export async function playOrder(
   const reply = await handleOrder(deps, playerId, body);
   const record =
     reply.status === "done" ? describeOrder(playerId, reply.state.now, body, reply) : null;
-  if (reply.status === "done") showCard(deps, playerId, reply.state);
+  if (reply.status === "done") {
+    showCard(deps, playerId, reply.state);
+    later(deps, "prevoir_notifications", plannedNotifications(playerId, reply.state, false));
+  }
   const take = describeTake(playerId, body, reply);
   if (take !== null) {
     later(deps, "prendre_gisement", {
