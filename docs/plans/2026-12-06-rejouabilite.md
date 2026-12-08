@@ -142,10 +142,16 @@ prêt pour la saison de janvier vient après.
   - le test `ui/EvolutionPanel.test.ts` rend le panneau dans cinq mondes, en français et en
     anglais : aucun mot du tirage, un seul cercle par médaillon (plus de pastille), et chacune
     des douze dit son niveau ;
+  - la fenêtre « Aller plus loin » (`ui/AdvancedSheet.tsx`) : la ligne « Évolutions poussées —
+    Au-delà du niveau 5 : n / m » compte maintenant sur douze (« / 12 », avant « / 9 ») ; le
+    test `ui/AdvancedSheet.test.ts` le vérifie dans cinq mondes, en français et en anglais ;
   - les captures téléphone (375 × 812) et ordinateur (1280 × 800), en français et en anglais
-    (l'arbre, la page entière, la fiche de Sobriété), sont rangées hors du dépôt, dans
-    `capture/rejouabilite/rj-03-arbre/`, avec l'outil qui les refait et ses contrôles : douze
-    médaillons, aucun mot du tirage, aucun défilement de côté, cibles de 44 px au moins.
+    (l'arbre, la page entière, la fiche de Sobriété, la fenêtre « Aller plus loin » avec
+    « / 12 »), sont rangées hors du dépôt, dans `capture/rejouabilite/rj-03-arbre/`, avec
+    l'outil qui les refait et ses contrôles : douze médaillons, aucun mot du tirage, aucun
+    défilement de côté, cibles de 44 px au moins, et le compte lu dans « Aller plus loin ».
+    Pour atteindre cette fenêtre, l'outil prend une variante de la partie d'essai du jour 20
+    (Noyau au niveau 15, deux évolutions au-delà du niveau 5).
 - **Reste :** le verdict du gardien, puis la mise en ligne ; plus tard, retirer le code de
   refus `"dormant"` (plus haut, « quand le retirer »).
 - **Suites (tâches à part, après RJ-03) :**
