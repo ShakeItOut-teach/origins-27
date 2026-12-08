@@ -1,7 +1,9 @@
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
-import { formatAway, formatDuration, translate } from "../game/text";
+import { leftHoles } from "../game/doneAt";
+import { fillText } from "../game/researchTree";
+import { formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
 
 interface Props {
@@ -13,15 +15,15 @@ interface Props {
 }
 
 /**
- * Dans la fiche d'un organite : le chantier en cours et le temps qui reste, puis l'accélérateur
- * s'il en reste.
+ * Dans la fiche d'un organite : le chantier en cours, le temps qui reste et l'heure où il finit
+ * (QV-01, ADR 0082), puis l'accélérateur s'il en reste.
  */
 export function BuildingNote({ state, lang, building, onOrder }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   return (
     <>
-      <p className="sheet-building">
-        {t("state.building")} · {formatDuration(building.endsAt - state.now)}
+      <p className="sheet-building" data-testid="sheet-building">
+        {fillText(t("left.building"), leftHoles(building.endsAt, state.now, lang))}
       </p>
       {state.boosts > 0 && (
         <button

@@ -9,7 +9,6 @@ export const frTree = {
   "tree.state.runningFavoured": "S’exprime en ce moment, favorisée cette saison",
   "tree.state.notBuilt": "Il faut d’abord un Noyau",
   "tree.state.maxed": "Niveau le plus haut atteint",
-  "tree.running": "S’exprime : {name}, niveau {n} · {t}",
   "tree.boost": "Accélérer de {t} · {n} en réserve",
   "tree.percent.up": "+{n} %",
   "tree.percent.down": "−{n} %",

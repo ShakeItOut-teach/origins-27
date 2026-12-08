@@ -2,7 +2,8 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { chosenNode, evolutionTree, fillText } from "../game/researchTree";
-import { formatAway, formatDuration, translate } from "../game/text";
+import { leftHoles } from "../game/doneAt";
+import { formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EvolutionDetail } from "./EvolutionDetail";
 import { OrganelleIcon } from "./icons";
@@ -33,10 +34,10 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore }: Props) {
     <div className="evolutions" data-testid="evolutions">
       {running !== null && (
         <p className="sheet-building" data-testid="research">
-          {fillText(t("tree.running"), {
+          {fillText(t("left.research"), {
             name: t(`evolution.${running.evolution}.name`),
             n: running.toLevel,
-            t: formatDuration(running.endsAt - state.now),
+            ...leftHoles(running.endsAt, state.now, lang),
           })}
         </p>
       )}

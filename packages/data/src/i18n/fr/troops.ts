@@ -33,7 +33,6 @@ export const frTroops = {
   "action.hunt": "Chasser",
   "action.strike": "Touchez la proie !",
   "action.mutate": "Muter",
-  "state.born": "Naissance",
   "state.nurseryFull": "Pouponnière pleine",
   "state.noTroops": "Faites d’abord naître des cellules filles.",
   "state.fighting": "Au combat",

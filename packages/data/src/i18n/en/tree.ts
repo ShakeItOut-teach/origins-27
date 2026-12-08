@@ -11,7 +11,6 @@ export const enTree = {
   "tree.state.runningFavoured": "Being expressed now, favoured this season",
   "tree.state.notBuilt": "You need a Nucleus first",
   "tree.state.maxed": "Highest level reached",
-  "tree.running": "Expressing: {name}, level {n} · {t}",
   "tree.boost": "Speed up by {t} · {n} in stock",
   "tree.percent.up": "+{n}%",
   "tree.percent.down": "−{n}%",

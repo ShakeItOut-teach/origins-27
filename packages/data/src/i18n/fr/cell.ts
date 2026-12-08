@@ -96,7 +96,6 @@ export const frCell = {
   "opening.start": "Naître",
   "opening.note": "Gratuit. Quelques minutes par jour.",
   "state.full": "Réserve pleine",
-  "state.building": "En construction",
   "label.level": "Niveau",
   "label.perSecond": "par seconde",
   "label.perMinute": "par minute",

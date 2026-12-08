@@ -19,6 +19,7 @@ import { frTutorials } from "./fr/tutorials";
 import { frSound } from "./fr/sound";
 import { frPigments } from "./fr/pigments";
 import { frPaths } from "./fr/paths";
+import { frComfort } from "./fr/comfort";
 
 export const fr = {
   ...frCell,
@@ -38,6 +39,7 @@ export const fr = {
   ...frSound,
   ...frPigments,
   ...frPaths,
+  ...frComfort,
 } as const;
 
 export type TextKey = keyof typeof fr;

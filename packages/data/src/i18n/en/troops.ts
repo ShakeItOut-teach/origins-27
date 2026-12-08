@@ -35,7 +35,6 @@ export const enTroops = {
   "action.hunt": "Hunt",
   "action.strike": "Tap the prey!",
   "action.mutate": "Mutate",
-  "state.born": "Growing",
   "state.nurseryFull": "Nursery full",
   "state.noTroops": "Grow some daughter cells first.",
   "state.fighting": "Fighting",

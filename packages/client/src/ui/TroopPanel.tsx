@@ -3,7 +3,6 @@ import {
   genesMissing,
   maxTrainable,
   productionRate,
-  trainMs,
   troopShown,
   troopUnlocked,
   troopsOwned,
@@ -13,7 +12,8 @@ import type { PlayerState } from "@o27/core";
 import { useState } from "react";
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
-import { formatAmount, formatDuration, formatRate, translate } from "../game/text";
+import { bornText } from "../game/doneAt";
+import { formatAmount, formatRate, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { PreyIcon, ResourceIcon, TroopIcon } from "./icons";
 
@@ -218,11 +218,7 @@ export function TroopPanel({ state, lang, onOrder, onResearch, onGenes }: Props)
       )}
       {training !== null && (
         <p className="sheet-building" data-testid="training">
-          {t("state.born")} · {t(`troop.${training.troop}.name`)}
-          {training.remaining > 1 ? ` × ${String(training.remaining)}` : ""} ·{" "}
-          {formatDuration(
-            training.nextAt - state.now + (training.remaining - 1) * trainMs(state, training.troop),
-          )}
+          {bornText(state, training, lang)}
         </p>
       )}
     </div>
