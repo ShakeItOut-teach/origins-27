@@ -14,7 +14,8 @@ export const SOUND_DEFAULTS = { on: true, music: 0.15, effects: 0.6 } as const;
  * Les mesures du son, sans rien de personnel. Une fois par ouverture du jeu, au premier geste :
  * le son activé ou coupé, par sorte d'appareil, et la tranche de chaque volume. Puis, quand le
  * joueur les fait : couper le son (dans les cinq premières minutes ou plus tard), couper la
- * musique, couper les effets.
+ * musique, couper les effets. Enfin, une fois par visite, si la carte son a manqué de son (le
+ * grésillement, ADR 0084), par sorte d'appareil.
  */
 export const SOUND_GESTURES = [
   "sndOnPhone",
@@ -37,6 +38,9 @@ export const SOUND_GESTURES = [
   "sndCutLater",
   "musCut",
   "fxCut",
+  "sndHiccupPhone",
+  "sndHiccupTablet",
+  "sndHiccupDesktop",
 ] as const;
 export type SoundGesture = (typeof SOUND_GESTURES)[number];
 

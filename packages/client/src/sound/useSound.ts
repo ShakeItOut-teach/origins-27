@@ -10,7 +10,7 @@ import { createPart } from "../game/lazyPart";
 import type { Part } from "../game/lazyPart";
 import { onTabChange, openTab } from "../game/noteMove";
 import { cuesOf, eventCue, musicMoment, watchCues, watchOf } from "../game/soundCues";
-import { changeGestures, openingGestures } from "../game/soundMeasure";
+import { HICCUP_GESTURE, changeGestures, openingGestures } from "../game/soundMeasure";
 import type { SoundSettingsStore } from "../game/soundSettings";
 import type { GameStore } from "../game/store";
 import type { SoundEngine } from "./engine";
@@ -27,6 +27,9 @@ export interface Page extends EventTarget {
 
 /** Le moteur est préparé en arrière-plan peu après l'ouverture, pour sonner dès le premier geste. */
 export const PRELOAD_MS = 4000;
+
+/** Toutes les 30 secondes, le jeu demande au navigateur si la carte son a manqué de son. */
+export const HICCUP_CHECK_MS = 30_000;
 
 export interface SoundDeps {
   readonly store: Pick<GameStore, "getState" | "subscribe" | "onEvents">;
@@ -61,12 +64,38 @@ function listen(page: Page, entries: readonly (readonly [string, (event: Event) 
   };
 }
 
+/**
+ * Le son qui hache (ADR 0084), noté une seule fois par visite : on compte les appareils, pas les
+ * coupures. Le navigateur compte toujours une coupure quand le son (re)démarre : seules celles
+ * d'après la première lecture qui suit comptent.
+ */
+function watchHiccups(device: DeviceKind) {
+  let noted = false;
+  let before: number | null = null;
+  return {
+    check(engine: SoundEngine | null): void {
+      const count = engine?.hiccups() ?? null;
+      if (noted || count === null) return;
+      if (before !== null && count > before) {
+        noted = true;
+        noteGesture(HICCUP_GESTURE[device]);
+      }
+      before ??= count;
+    },
+    /** Le son vient de (re)démarrer : la prochaine lecture sert de départ. */
+    restart(): void {
+      before = null;
+    },
+  };
+}
+
 /** Branche le son sur le jeu ; rend de quoi tout débrancher. */
 export function conduct({ store, settings, device, page, code }: Stage): () => void {
   let engine: SoundEngine | null = null;
   let alive = true;
   let watch = watchOf(store.getState());
   let last = settings.get();
+  const hiccups = watchHiccups(device);
   const scene = () => ({ day: watch.day, moment: musicMoment(watch, openTab()) });
 
   const begin = (): void => {
@@ -95,16 +124,27 @@ export function conduct({ store, settings, device, page, code }: Stage): () => v
     const heardMs = engine === null ? 0 : engine.age() * 1000;
     for (const gesture of changeGestures(last, next, heardMs)) noteGesture(gesture);
     last = next;
+    hiccups.restart();
     engine?.apply(next);
   };
 
   const preload = setTimeout(() => void code.start(), PRELOAD_MS);
+  const hiccupCheck = setInterval(() => {
+    hiccups.check(engine);
+  }, HICCUP_CHECK_MS);
   const stops = [
     listen(page, [
       ["pointerdown", onGesture],
       ["keydown", onGesture],
       ["click", (event) => (onButton(event) ? engine?.play("click") : undefined)],
-      ["visibilitychange", () => (page.hidden ? engine?.sleep() : engine?.wake())],
+      [
+        "visibilitychange",
+        () => {
+          hiccups.restart();
+          if (page.hidden) engine?.sleep();
+          else engine?.wake();
+        },
+      ],
     ]),
     store.subscribe(onState),
     store.onEvents((events) => {
@@ -116,6 +156,7 @@ export function conduct({ store, settings, device, page, code }: Stage): () => v
   return () => {
     alive = false;
     clearTimeout(preload);
+    clearInterval(hiccupCheck);
     for (const stop of stops) stop();
     engine?.close();
   };

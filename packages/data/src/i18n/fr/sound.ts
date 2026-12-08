@@ -33,4 +33,7 @@ export const frSound = {
   "gesture.sndCutLater": "Son coupé après 5 minutes",
   "gesture.musCut": "Musique baissée à 0",
   "gesture.fxCut": "Effets baissés à 0",
+  "gesture.sndHiccupPhone": "Son haché pendant la visite, au téléphone",
+  "gesture.sndHiccupTablet": "Son haché pendant la visite, sur tablette",
+  "gesture.sndHiccupDesktop": "Son haché pendant la visite, à l’ordinateur",
 } as const;

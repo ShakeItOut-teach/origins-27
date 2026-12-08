@@ -9,7 +9,7 @@ import type { Cue } from "../game/soundCues";
 import { createSoundSettings } from "../game/soundSettings";
 import type { SoundEngine } from "./engine";
 import type { Scene } from "./music";
-import { PRELOAD_MS, conduct } from "./useSound";
+import { HICCUP_CHECK_MS, PRELOAD_MS, conduct } from "./useSound";
 import type { EngineCode, Page } from "./useSound";
 
 const SEASON = 1_800_000_000_000;
@@ -41,6 +41,7 @@ function fakeEngine() {
     slept: 0,
     closed: 0,
     age: 0,
+    hiccups: null as number | null,
   };
   const engine: SoundEngine = {
     apply: () => {
@@ -59,6 +60,7 @@ function fakeEngine() {
       log.slept += 1;
     },
     age: () => log.age,
+    hiccups: () => log.hiccups,
     close: () => {
       log.closed += 1;
     },
@@ -217,5 +219,54 @@ describe("le chef d'orchestre (ADR 0071)", () => {
     await code.start();
     page.touch();
     expect(pendingGestures(shelf)).toEqual({});
+  });
+});
+
+describe("le son qui hache (ADR 0084)", () => {
+  it("noté une seule fois par visite, au téléphone, dès qu'une coupure suit le démarrage", async () => {
+    vi.useFakeTimers();
+    const { engine, log } = fakeEngine();
+    const { code, page, stop } = stage(engine);
+    await code.start();
+    page.touch();
+    // Chrome compte toujours une coupure au démarrage du son : elle ne compte pas.
+    log.hiccups = 1;
+    vi.advanceTimersByTime(HICCUP_CHECK_MS * 3);
+    expect(pendingGestures(shelf).sndHiccupPhone).toBeUndefined();
+    log.hiccups = 2;
+    vi.advanceTimersByTime(HICCUP_CHECK_MS * 3);
+    expect(pendingGestures(shelf).sndHiccupPhone).toBe(1);
+    stop();
+  });
+
+  it("le redémarrage du son, au retour sur l'onglet, ne compte pas", async () => {
+    vi.useFakeTimers();
+    const { engine, log } = fakeEngine();
+    const { code, page, stop } = stage(engine);
+    await code.start();
+    page.touch();
+    log.hiccups = 1;
+    vi.advanceTimersByTime(HICCUP_CHECK_MS);
+    page.hidden = true;
+    page.dispatchEvent(new Event("visibilitychange"));
+    page.hidden = false;
+    page.dispatchEvent(new Event("visibilitychange"));
+    log.hiccups = 2;
+    vi.advanceTimersByTime(HICCUP_CHECK_MS * 2);
+    expect(pendingGestures(shelf).sndHiccupPhone).toBeUndefined();
+    log.hiccups = 3;
+    vi.advanceTimersByTime(HICCUP_CHECK_MS);
+    expect(pendingGestures(shelf).sndHiccupPhone).toBe(1);
+    stop();
+  });
+
+  it("rien n'est noté si le navigateur ne dit rien des coupures", async () => {
+    vi.useFakeTimers();
+    const { code, page, stop } = stage();
+    await code.start();
+    page.touch();
+    vi.advanceTimersByTime(HICCUP_CHECK_MS * 4);
+    expect(pendingGestures(shelf).sndHiccupPhone).toBeUndefined();
+    stop();
   });
 });

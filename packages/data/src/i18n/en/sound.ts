@@ -35,4 +35,7 @@ export const enSound = {
   "gesture.sndCutLater": "Sound turned off after 5 minutes",
   "gesture.musCut": "Music lowered to 0",
   "gesture.fxCut": "Effects lowered to 0",
+  "gesture.sndHiccupPhone": "Choppy sound during the visit, on a phone",
+  "gesture.sndHiccupTablet": "Choppy sound during the visit, on a tablet",
+  "gesture.sndHiccupDesktop": "Choppy sound during the visit, on a computer",
 } as const satisfies Record<keyof typeof frSound, string>;

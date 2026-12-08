@@ -8,7 +8,9 @@ import { recordCrash } from "../game/crash";
 import { mayPlay } from "../game/soundCues";
 import type { Cue } from "../game/soundCues";
 import type { SoundSettings } from "../game/soundSettings";
-import { EFFECTS, duckingOf } from "./effects";
+import { fillBank, playCue, renderer } from "./bank";
+import type { CueBank } from "./bank";
+import { duckingOf } from "./effects";
 import { createMusic, planOf } from "./music";
 import type { Scene } from "./music";
 import { loadTrack } from "./track";
@@ -25,6 +27,8 @@ export interface SoundEngine {
   readonly sleep: () => void;
   /** Secondes depuis que le jeu peut sonner. */
   readonly age: () => number;
+  /** Les fois où la carte son a manqué de son (le grésillement) ; `null` si le navigateur ne le dit pas. */
+  readonly hiccups: () => number | null;
   readonly close: () => void;
 }
 
@@ -77,11 +81,25 @@ function decoderFor(ac: AudioContext): BaseAudioContext {
   }
 }
 
+/** Ce que dit le navigateur des coupures de la carte son (Chrome) ; `null` s'il ne le dit pas. */
+export function hiccupsOf(ac: object): number | null {
+  const stats: unknown = Reflect.get(ac, "playbackStats");
+  if (typeof stats !== "object" || stats === null) return null;
+  const count: unknown = Reflect.get(stats, "underrunEvents");
+  return typeof count === "number" ? count : null;
+}
+
+/**
+ * Une marge pour la carte son (ADR 0084) : un téléphone chargé a le temps de la remplir, au prix
+ * de quelques centièmes de seconde de retard, insensibles dans un jeu de stratégie.
+ */
+const LATENCY: AudioContextLatencyCategory = "balanced";
+
 /** `null` si ce navigateur ne sait pas jouer de son : le jeu reste muet, rien d'autre ne change. */
 export function createSoundEngine(seed: number): SoundEngine | null {
   if (typeof AudioContext === "undefined") return null;
   shareTheSpeaker();
-  const ac = new AudioContext();
+  const ac = new AudioContext({ latencyHint: LATENCY });
   const rng = createRng(seed);
   const base = { ac, rnd: () => rng.next() };
   const kit: Kit = { ...base, noise: makeNoise(base), strings: new Map() };
@@ -102,6 +120,8 @@ export function createSoundEngine(seed: number): SoundEngine | null {
   );
   const lastPlayed = new Map<Cue, number>();
   let settings: SoundSettings = { on: false, music: 0, effects: 0 };
+  // Calculés seulement si les effets sonnent : rien de pris à un joueur qui les a coupés.
+  let bank: CueBank | null = null;
 
   const lower = (depth: number): void => {
     if (depth >= 1) return;
@@ -118,6 +138,10 @@ export function createSoundEngine(seed: number): SoundEngine | null {
       master.gain.setTargetAtTime(next.on ? 1 : 0, now, 0.05);
       music.volume.gain.setTargetAtTime(next.music * 0.9, now, 0.08);
       effects.volume.gain.setTargetAtTime(next.effects, now, 0.05);
+      if (next.on && next.effects > 0)
+        bank ??= fillBank(renderer(kit), () => {
+          recordCrash("son_casse");
+        });
       if (next.on && next.music > 0) score.start();
       else score.stop();
       // Son coupé : le moteur s'arrête tout à fait, pour la batterie.
@@ -128,7 +152,7 @@ export function createSoundEngine(seed: number): SoundEngine | null {
       const now = ac.currentTime;
       if (!mayPlay(settings, ac.state === "running", now - (lastPlayed.get(cue) ?? -1))) return;
       lastPlayed.set(cue, now);
-      EFFECTS[cue](kit, now + 0.02, effects.input);
+      playCue(kit, bank, cue, now + 0.02, effects.input);
       lower(duckingOf(cue));
     },
     setScene(scene) {
@@ -142,6 +166,7 @@ export function createSoundEngine(seed: number): SoundEngine | null {
       if (ac.state === "running") noted(ac.suspend());
     },
     age: () => ac.currentTime,
+    hiccups: () => hiccupsOf(ac),
     close() {
       score.stop();
       noted(ac.close());

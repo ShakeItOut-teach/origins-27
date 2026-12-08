@@ -34,6 +34,13 @@ export function openingGestures(settings: SoundSettings, device: DeviceKind): So
   ];
 }
 
+/** Ce qu'on note, une fois par visite, si la carte son a manqué de son (ADR 0084). */
+export const HICCUP_GESTURE: Readonly<Record<DeviceKind, SoundGesture>> = {
+  phone: "sndHiccupPhone",
+  tablet: "sndHiccupTablet",
+  desktop: "sndHiccupDesktop",
+};
+
 /** Ce qu'on note quand les réglages changent ; `heardMs` : depuis quand le jeu peut sonner. */
 export function changeGestures(
   before: SoundSettings,
@@ -70,4 +77,7 @@ export const SOUND_GESTURE_NAMES: Readonly<Record<SoundGesture, TextKey>> = {
   sndCutLater: "gesture.sndCutLater",
   musCut: "gesture.musCut",
   fxCut: "gesture.fxCut",
+  sndHiccupPhone: "gesture.sndHiccupPhone",
+  sndHiccupTablet: "gesture.sndHiccupTablet",
+  sndHiccupDesktop: "gesture.sndHiccupDesktop",
 };
