@@ -95,6 +95,57 @@ prêt pour la saison de janvier vient après.
   serveur pas encore à jour (`C-16`). Le journal d'équilibrage note la mesure avant et après.
 - **Mesure :** la répartition des évolutions exprimées, avant et après.
 - **Attend :** RJ-02 (la maquette de l'arbre sans point jaune est validée)
+- **Où on en est (moteur, données et robots, 08/12/2026, branche `rj-03-sans-tirage`).** Fait :
+  - **moteur** : plus de `seasonDraw` ni de `SeasonDraw` ; `evolutionBonus(id, level)` donne le
+    même effet dans tous les mondes ; `researchOffer` ne bloque plus d'évolution « dormante ».
+    `battle.ts` ne lisait rien du tirage : sa fonction `favoured` (l'avantage d'une cellule
+    au combat) s'appelle maintenant `hasEdge`, pour que la recherche ne la confonde plus ;
+  - **données** : `dormantPerBranch` et `favouredPercent` retirés de `BALANCE` et du schéma ;
+  - **robots** : ils expriment la moins avancée (plus la favorisée d'abord) ; un test vérifie
+    qu'ils expriment les douze ;
+  - **sauvegardes** : le tirage n'y était pas écrit (il se calculait depuis la graine du monde) ;
+    RJ-03 ne change pas la forme de l'état ni la version de sauvegarde. Un test relit une
+    partie d'avant (version 18), avec des niveaux sur une ancienne favorisée, et la réécrit
+    comme la même partie sans ces niveaux, au numéro de version près ;
+  - **serveur** (`packages/server`, `supabase/functions`) : il ne lisait rien du tirage ;
+  - **la mesure** (journal d'équilibrage, entrée du 08/12/2026, RJ-03) : les robots expriment
+    les douze, à un niveau près l'une de l'autre, toutes au niveau 10 au jour 22 (avant : neuf,
+    au jour 18 ou 19). Leur puissance de fermeture monte de 57 % au monde 27, où Sobriété
+    dormait, et baisse de 6 % en médiane dans les mondes de l'audit. Sobriété est signalée à
+    `equilibrage` ; aucun chiffre n'est changé ici.
+- **Le refus `"dormant"` (`C-16`).** Le moteur ne le produit plus, mais il reste dans
+  `OrderErrorCode` (`packages/core/src/types/result.ts`, commenté) :
+  - un nouveau site face à un serveur d'avant RJ-03 : le serveur refuse l'ordre avec
+    `"dormant"` (réponse 200, `outcome.ok` faux) ; le site ne lit pas le motif, il reprend l'état
+    du serveur (test `packages/client/src/game/remote.test.ts`) ;
+  - un ordre refusé ainsi avant la mise à jour se rejoue tel quel (le serveur relit tout motif
+    gardé, test `packages/server/src/repositories.test.ts`) ;
+  - une page restée ouverte sur l'ancien site face au nouveau serveur : elle ne reçoit jamais
+    `"dormant"` (le nouveau serveur ne le produit plus) et refuse elle-même, sans rien envoyer,
+    ses anciennes dormantes. Jusqu'au rechargement, elle prévoit encore une favorisée
+    une fois et demie plus forte ; le serveur fait foi et l'écran suit sa réponse. La forme de
+    l'état ne change pas : rien ne lui propose de recharger ;
+  - **quand le retirer** : dans une mise en ligne suivante, quand ce changement est en ligne
+    (serveur et site) et que la saison en cours est effacée (ses ordres gardés, table `ordres`,
+    peuvent porter ce motif). Le texte « Dormante cette saison » (`state.dormant`) ne sert pas
+    à ce refus : le site n'affiche pas le motif d'un refus du serveur.
+- **Reste à l'interface (`interface-senior`).** Le site a été touché au plus juste pour
+  compiler : plus d'appel au tirage, `favoured: false` sur chaque médaillon d'évolution,
+  `badge={null}` dans le détail, plus de motif « dormante » dans `researchTree.ts`, les
+  évolutions comptées sur douze dans `AdvancedSheet.tsx`, et ses tests. À retirer :
+  - `ui/EvolutionPanel.tsx` : la phrase `label.seasonDraw` (« Cette saison, dans chaque
+    branche, une évolution dort… »), toujours affichée et désormais fausse ;
+  - `ui/ResearchTree.tsx` : le point jaune (`node.favoured`, cercle `research-tree-favour`) ;
+  - `ui/ResearchTree.css` : `.research-tree-favour` et les règles `.is-dormant` (vérifier ce
+    qu'elles partagent avec `.is-missing`) ;
+  - `game/researchTree.ts` : le champ `favoured` de `TreeNode` (faux partout), `"dormant"` de
+    `TreeLook`, le commentaire de `tag` qui cite « Dormante » ;
+  - `ui/TreeDetail.tsx` : la prop `badge`, `null` partout (`EvolutionDetail`, `DrillDetail`,
+    `GeneDetail`) ;
+  - les textes, en français et en anglais : `label.seasonDraw`, `label.favoured`,
+    `state.dormant` (`i18n/*/cell.ts`), `tree.caption.dormant`, `tree.state.runningFavoured`
+    (`i18n/*/tree.ts`) ;
+  - les captures téléphone et ordinateur de l'arbre sans point jaune.
 
 ### RJ-04 — La fourche dans le moteur, les données et le serveur
 
@@ -259,6 +310,10 @@ prêt pour la saison de janvier vient après.
     l'autre). Le rythme récolteur n'a pas été mesuré pour ces deux fourches.
 
   Reste à faire :
+  - **remesurer sans le tirage** (RJ-03, journal d'équilibrage du 08/12/2026) : le monde 27,
+    où ces mesures ont été faites, endormait Sobriété et Enzymes. Sans le tirage, l'armée des
+    robots y double presque et leur puissance de fermeture monte de 57 % en médiane ; l'écart
+    entre branches qui touchent à l'entretien (la Colonie) est à refaire sur cette base ;
   - **la Colonie** : qu'elle ne soit plus la meilleure branche du corps (notre but, ADR 0079)
     et la cible chez le récolteur. Par la règle de la spécification (partie 16, point 10 :
     retirer son pourcentage de l'entretien déjà réduit, à écrire par `backend-senior`), ou
@@ -418,7 +473,7 @@ prêt pour la saison de janvier vient après.
 | ----- | ---------- | -------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | RJ-01 | 27 chemins | non            | fait                                                                                                                     |
 | RJ-02 | 27 chemins | maquettes      | maquettes vues, réponses dans l'ADR 0081 ; gravures à faire                                                              |
-| RJ-03 | 27 chemins | oui            | à faire                                                                                                                  |
+| RJ-03 | 27 chemins | oui            | moteur, données et robots faits ; écran à faire                                                                          |
 | RJ-04 | 27 chemins | non            | construit, fermé en ligne (ADR 0077)                                                                                     |
 | RJ-05 | 27 chemins | oui            | à faire                                                                                                                  |
 | RJ-06 | 27 chemins | oui            | à faire                                                                                                                  |

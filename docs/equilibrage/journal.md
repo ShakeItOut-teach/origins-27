@@ -1844,3 +1844,79 @@ l'entrée RA-01. Les robots dépensent leurs accélérateurs dès qu'ils en ont
 
 La mesure d'usage du jeu (règle C-17) : le geste `newFoeBoost`, compté chaque fois que le
 bandeau de l'attaque rentrée annonce un accélérateur.
+
+## 2026-12-08 — Le tirage de saison retiré : les douze évolutions s'expriment (RJ-03, ADR 0069)
+
+**Intention :** retirer le tirage « dormante / favorisée » des évolutions (ADR 0069, décision 9 ;
+plan de la rejouabilité, RJ-03). Les douze s'expriment dans toutes les saisons, avec le même
+effet dans tous les mondes.
+
+**Changement :** deux chiffres quittent `BALANCE.research` (`packages/data/src/balance.ts`) :
+`dormantPerBranch` (1 évolution dormante par branche) et `favouredPercent` (150 : une favorisée
+par branche agissait une fois et demie plus fort). Aucun autre chiffre ne change. Les robots
+expriment la moins avancée ; avant, la favorisée d'abord (`packages/bots/src/human.ts`).
+
+**Méthode.** Le jeu en ligne (fourches fermées, robots sans aperçu), rythme « dix »
+(`HUMAN_TEN_A_DAY`), 27 jours, graines 0 à 26, dans les deux séries de mondes de RJ-09 : **monde
+27** (place 4) et **mondes de l'audit** (graine du monde 1000 + 7 × graine, place 13 × graine
+modulo 500). Chaque graine est jouée par le code d'avant (`f8dfdb5`) et par celui d'après ; les
+niveaux de chaque évolution sont relevés à la fin des jours 5, 9, 13, 17, 21, 24 et 27
+(`observe.dayEnd` de `simulateHuman`). Programme de mesure hors du dépôt, comme pour RJ-09.
+
+**Le tirage du monde 27** endormait Nage rapide, Sobriété et Enzymes, et favorisait Toxines,
+Réparation rapide et Synthèse. Dans les 27 mondes de l'audit, chacune des douze a été dormante
+de 3 (Sobriété) à 10 fois (Carapace).
+
+**La répartition des évolutions exprimées** (médiane des 27 graines ; niveau moyen par
+évolution, rangé selon ce que le tirage du même monde en faisait avant) :
+
+| Série | Jour | Niveaux, avant | Niveaux, après | Dormantes, avant → après | Favorisées, avant → après | Les autres, avant → après |
+| ----- | ---- | -------------- | -------------- | ------------------------ | ------------------------- | ------------------------- |
+| monde | 5    | 24             | 26             | 0 → 2,0                  | 5,9 → 2,3                 | 1,0 → 2,2                 |
+| 27    | 9    | 39             | 66             | 0 → 5,7                  | 9,7 → 5,3                 | 1,6 → 5,5                 |
+|       | 13   | 76             | 93             | 0 → 8,0                  | 10 → 7,8                  | 7,7 → 7,7                 |
+|       | 17   | 88             | 109            | 0 → 9,0                  | 10 → 9,3                  | 9,6 → 9,0                 |
+|       | 21   | 90             | 118            | 0 → 10                   | 10 → 10                   | 10 → 9,7                  |
+|       | 27   | 90             | 120            | 0 → 10                   | 10 → 10                   | 10 → 10                   |
+| audit | 5    | 22             | 26             | 0 → 2,2                  | 6,1 → 2,1                 | 0,7 → 2,2                 |
+|       | 9    | 37             | 66             | 0 → 5,5                  | 9,6 → 5,5                 | 1,3 → 5,5                 |
+|       | 13   | 74             | 94             | 0 → 7,8                  | 10 → 7,8                  | 7,4 → 7,8                 |
+|       | 17   | 87             | 109            | 0 → 9,1                  | 10 → 9,1                  | 9,5 → 9,1                 |
+|       | 21   | 90             | 118            | 0 → 9,8                  | 10 → 9,8                  | 10 → 9,9                  |
+|       | 27   | 90             | 120            | 0 → 10                   | 10 → 10                   | 10 → 10                   |
+
+Avant, chaque graine laissait trois évolutions à 0 toute la saison et poussait d'abord les trois
+favorisées au niveau 10 (jour 9). Après, aucune ne reste à 0 ; d'une évolution à l'autre,
+l'écart ne dépasse jamais un niveau. La première évolution au niveau 10 arrive au jour 17 au lieu
+du jour 9 ; toutes au niveau 10 au jour 22 au lieu du jour 18 ou 19 (120 niveaux au lieu de 90).
+
+**La puissance à la fermeture**, même graine avant et après :
+
+| Série                                      | Avant (médiane) | Après (médiane) | Écart par graine, médiane (min ; max) | Rang médian |
+| ------------------------------------------ | --------------- | --------------- | ------------------------------------- | ----------- |
+| monde 27                                   | 43 035          | 67 272          | +56,6 % (+50,5 ; +104,3)              | 52ᵉ → 24ᵉ   |
+| audit                                      | 72 505          | 69 932          | −5,6 % (−15,5 ; +67,4)                | 17ᵉ → 18ᵉ   |
+| — Sobriété dormante avant (3 mondes)       |                 |                 | +55,3 % (+39,9 ; +67,4)               |             |
+| — Sobriété favorisée avant (5 mondes)      |                 |                 | −6,0 % (−8,3 ; +23,8)                 |             |
+| — Sobriété ni l'une ni l'autre (19 mondes) |                 |                 | −5,9 % (−15,5 ; +30,9)                |             |
+
+Ce qui fait l'écart (monde 27, graines 0 à 8, médianes, avant → après) : l'armée, 687 → 1 257
+cellules au jour 27 (1 001 → 1 882 au jour 13) ; le sucre, 18,6 → 21,7 par seconde ; le rang au
+jour 13, 41ᵉ → 3ᵉ. Les robots font naître des cellules tant que leur budget d'entretien le
+permet (`upkeepBudget`, `packages/bots/src/raider.ts`) : Sobriété au niveau 10 (entretien −30 %)
+nourrit une armée bien plus grande, et Enzymes au niveau 10 donne +50 % de sucre. Ailleurs, la
+saison perd un peu (−6 % en médiane) : 120 niveaux à payer au lieu de 90, des organites un peu
+moins hauts (174 → 170 niveaux au jour 27, monde 27) et plus de « une fois et demie ».
+
+**Ce qu'on en retient (à l'équilibrage, aucun chiffre changé ici) :**
+
+- **Sobriété pèse lourd** : là où le tirage l'endormait, la saison gagne de +40 à +104 % de
+  puissance quand elle revient ; ailleurs, la saison perd un peu. À regarder par `equilibrage`
+  (son pourcentage, ou la façon dont l'armée pèse dans la puissance) ; ici, rien n'est changé.
+- **Les mesures de RJ-04 à RJ-09 au monde 27** ont été faites dans un monde où Sobriété et
+  Enzymes dormaient : l'armée y était bien plus petite qu'elle ne le sera. L'écart entre les
+  branches qui jouent sur l'entretien (la Colonie) est à remesurer sur cette base, avant
+  l'ouverture des fourches (RJ-09).
+- **Mesure en ligne (C-17)** : un ordre `research` est noté sans l'évolution choisie
+  (`usage_ordres`). Pour voir la même répartition chez les joueurs, le noter `research:<évolution>`
+  comme `choosePath`, à décider dans une tâche à part.

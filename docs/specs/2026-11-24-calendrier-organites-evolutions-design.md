@@ -46,6 +46,11 @@ organite est dessiné d'après le réel : saccules empilés et vésicules pour l
 > décrit toujours le jeu en ligne. Dès que RJ-03 est en ligne, le tirage ne décrit plus le jeu ;
 > la section est remplacée par la spécification des 27 chemins quand RJ-09 ouvre les fourches
 > (ADR 0069, décision 10).
+>
+> **Note du 2026-12-08.** RJ-03 retire le tirage du moteur, des données et des robots : les
+> douze évolutions s'expriment dans toutes les saisons, avec le même effet. Dès que ce
+> changement est en ligne, le paragraphe barré plus bas ne décrit plus le jeu ; il reste écrit
+> pour l'histoire.
 
 - Le Noyau **exprime** une évolution à la fois, contre des ressources et du temps. Chaque
   évolution a 5 niveaux ; le niveau N demande un Noyau de niveau N.
@@ -57,10 +62,12 @@ organite est dessiné d'après le réel : saccules empilés et vésicules pour l
   | Défense | Carapace (défense +6 %), Sobriété (entretien −3 %), Grandes réserves (réserves +10 %), Réparation rapide (chantiers −5 %) |
   | Récolte | Enzymes (sucre +5 %), Synthèse (briques +5 %), Fourrage (récolte dans l'océan +8 %), Digestion (protéines de chasse +6 %) |
 
-- **Chaque saison a son tirage**, fixé par le monde et identique pour tous ses joueurs : dans
+- **Plus de tirage de saison (RJ-03).** Les douze évolutions s'expriment dans toutes les
+  saisons, avec le même effet dans tous les mondes.
+- ~~**Chaque saison a son tirage**, fixé par le monde et identique pour tous ses joueurs : dans
   chaque branche, une évolution est **dormante** (on ne peut pas l'exprimer) et une autre est
   **favorisée** (elle agit moitié plus fort). Il y a 4 × 3 = 12 combinaisons par branche, donc
-  1 728 saisons différentes. Le joueur voit les dormantes : il sait ce qu'il n'aura pas.
+  1 728 saisons différentes. Le joueur voit les dormantes : il sait ce qu'il n'aura pas.~~
 - Coût du premier niveau : 120 à 150 sucres, 80 à 120 briques, 15 à 25 protéines, pour
   10 minutes. Chaque niveau coûte 30 % de plus et dure 80 % de plus.
 - Chaque niveau exprimé compte 15 points de puissance.
@@ -71,7 +78,5 @@ organite est dessiné d'après le réel : saccules empilés et vésicules pour l
 
 - Les rivaux simulés n'expriment pas d'évolutions : leur force suit toujours le seul jour de
   saison.
-- Une évolution dormante ne peut être réveillée par aucun moyen.
-- « Grandes réserves » est la seule façon d'agrandir les réserves au-delà de la Vacuole ; si la
-  saison l'endort, les grandes armées restent limitées par la production.
+- « Grandes réserves » est la seule façon d'agrandir les réserves au-delà de la Vacuole.
 - Chiffres non joués sur une saison.
