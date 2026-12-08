@@ -1765,3 +1765,43 @@ boucle des 200 saisons (RA-05).
 butin ne l'avance pas encore. Viennent ensuite l'accélérateur par nouvel ennemi (RA-02), puis
 les constructions plus chères et les protections plus faibles (RA-03), puis la boucle des 200
 saisons refaite avec les mêmes graines (RA-05).
+
+## 2026-12-08 — Le Grand prédateur : plus de butin aux attaques gagnées (RJ-09, ADR 0079)
+
+**Intention :** que le Grand prédateur rapporte plus à qui attaque bien (ADR 0079, décision 3),
+sans malus de branche (ADR 0069, décision 7). Spécification des 27 chemins, partie 16, point 9.
+
+**Changement :** une statistique de branche nouvelle, `BALANCE.paths.branches.*.wonLootPercent`
+: 0 partout, **+25 %** pour le Grand prédateur (avant : rien). Le chiffre est une **estimation** ;
+il se règlera par la mesure. L'attaque +15 % de la branche ne change pas. La fourche reste fermée
+en ligne (`choosePath` dans `UNOPENED_ORDERS`, ADR 0077) : le jeu en ligne ne bouge pas.
+
+**Où le bonus agit.** Au retour d'une attaque **gagnée** (`raidBack`), pillage d'un organisme
+comme duel : il grandit ce que le groupe prend à la cible, **avant** la charge des survivantes,
+puis la place en réserve borne le tout. Jamais en défense, en récolte, en chasse, ni sur une
+attaque perdue. Dans un duel, la cible perd ce que prend le groupe, sous son plafond de la semaine,
+comme avant ; le bonus s'ajoute au retour, sans rien lui prendre de plus.
+
+**La charge borne-t-elle toujours ?** Non. Robots avec l'aperçu (`simulateHuman`, rythmes
+agressif et « dix », graines 0 à 24 de trois en trois), à partir du jour 17 : la charge du groupe
+envoyé, comparée au butin offert (avant pertes).
+
+| Corps           | Pillages | Charge < butin | Entre 1 et 1,25 fois | Au moins 1,25 fois |
+| --------------- | -------- | -------------- | -------------------- | ------------------ |
+| Grand prédateur | 264      | 25 %           | 17 %                 | 58 %               |
+| Coque           | 264      | 5 %            | 9 %                  | 86 %               |
+| Colonie         | 264      | 14 %           | 2 %                  | 84 %               |
+
+Le robot prévoit sa place pour le butin offert, avec 30 % de marge, sans savoir qu'il peut prendre
+plus. Un joueur qui emmène assez de porteuses touche le bonus entier.
+
+**Mesure avant et après** (les neuf saisons Grand prédateur : graines 18 à 26, monde 27, rythmes
+agressif et « dix », bonus à 0 puis à 25 dans le même moteur) : la puissance médiane est
+**identique** des jours 17 à 27 (écart d'une graine de −0,7 % à +2,0 %) ; le butin rangé ne monte
+que de **0,1 à 0,5 %**. Les réserves de sucre et de briques sont pleines à la fin de chaque jour
+(médiane 100 %) : comme prévu (entrée RJ-09 plus haut), ce que les robots prennent de plus ne
+trouve pas de place.
+
+**À venir :** régler le chiffre avec des robots qui dépensent leur butin et prennent un vrai risque
+(suite 1 de l'audit), puis en ligne une fois les fourches ouvertes. Aujourd'hui, rien ne compte en
+ligne le butin de plus (voir le plan, RJ-09).

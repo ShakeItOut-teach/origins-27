@@ -139,6 +139,9 @@ prêt pour la saison de janvier vient après.
   d'espion avec `receptorLevel(state)` ; le moteur juge avec `spyPower(state)`, qui ajoute les
   deux niveaux de l'Œil. Et `MapView.tsx` montre la durée d'une chasse avec `preyOffer(proie)` ;
   le moteur la compte avec `preyOffer(proie, state)`, 20 % plus courte avec la Boussole.
+- **À corriger à l'ouverture du corps (F-01, RJ-09) :** `RivalsView.tsx` (`rival-loot`) annonce
+  le butin offert par la cible ; le Grand prédateur en range davantage au retour d'une attaque
+  gagnée (`pathWonLoot`, dans la limite de sa charge et de sa réserve).
 - **À poser au propriétaire avec les captures :** « Cuirassée de craie » ressemble au nom de la
   troupe de rang 1 « Cuirassée » ; garder ou renommer (ADR 0081, question ouverte).
 - **Attend :** RJ-02, RJ-04
@@ -221,6 +224,13 @@ prêt pour la saison de janvier vient après.
   perception est notée avec sa branche et « espionnée » ou « à l'aveugle ». Depuis RJ-08, le
   choix d'un corps est noté `choosePath:<corps>:<souffle>:<perception>` quand le souffle et la
   perception sont pris : un corps se compte sous `choosePath:<corps>` et `choosePath:<corps>:%`.
+  Le butin de plus du Grand prédateur (spécification, partie 16, point 9) **n'est compté nulle
+  part** : les attaques sont notées avec la perception, pas le corps ; le résumé d'un duel garde
+  ce que la cible a perdu, sans le bonus ; le score « butin » d'un joueur (`lootTaken`) le
+  contient, mêlé au reste. Proposé, à construire avec son test serveur : noter aussi le corps
+  dans l'attaque (`sendRaid:<perception>:<corps>:…`), puis comparer le score « butin » des
+  joueurs selon leur corps (`choosePath:<corps>:%`) ; pour compter le bonus lui-même, un
+  compteur de la partie (nouvelle version de sauvegarde) ou un champ du retour d'attaque.
 - **Attend :** RJ-03, RJ-05, RJ-06, RJ-08
 - **Où on en est (réglage des branches, 08/12/2026).** Fait, mesuré par les robots dans le vrai
   moteur (journal d'équilibrage, entrée RJ-09, graines 0 à 26) :
@@ -245,13 +255,16 @@ prêt pour la saison de janvier vient après.
     sur neuf graines), et le rythme récolteur pour le souffle et la perception ;
   - **la Coque chez le récolteur** : elle passe sous la saison sans corps aux jours 24 à 27
     (−3,3 % au jour 24) ; sa troupe coûte 380 briques. À comprendre ;
-  - **le Grand prédateur** (ADR 0079, décision 3) : rien n'a changé. Aucun chiffre de
-    `data` ne le rend plus payant pour qui attaque : son attaque portée à +40 % ne change
-    rien pour les robots. Le gain demande une règle nouvelle, à écrire par `backend-senior` :
-    le butin d'une attaque **gagnée** grandit d'un pourcentage de branche (une statistique
-    nouvelle, lue par une fonction de branche de `core/paths.ts` à l'endroit où le butin
-    d'un pillage gagné est chargé, et dans le duel entre humains), jamais en défense, en
-    récolte ni en chasse ;
+  - **le Grand prédateur** (ADR 0079, décision 3) : **la règle est construite** le 08/12/2026
+    (branche `rj-09-grand-predateur`, spécification partie 16, point 9), fermée en ligne
+    comme sa fourche : le butin d'une attaque **gagnée** grandit de `wonLootPercent` (+25 %,
+    une estimation), au retour du groupe (`raidBack`), pour un pillage comme pour un duel ;
+    jamais en défense, en récolte, en chasse ni sur une attaque perdue ; la charge des
+    survivantes et la place en réserve restent des limites. **Restent** : régler le chiffre
+    par la mesure ; le compter en ligne (aujourd'hui, rien ne note le butin de plus : voir
+    « Mesure » ci-dessous et le journal d'équilibrage) ; le robot pillard ne sait pas encore
+    qu'il peut prendre plus (il prévoit sa place pour le butin offert, avec 30 % de marge) ;
+    l'écran, à l'ouverture (RJ-05), qui annonce le butin d'une attaque (F-01) ;
   - **le mesurer** : les robots ne peuvent mesurer ni ce gain ni le risque. Leurs réserves de
     sucre et de briques sont pleines à la fin de chaque jour à partir du jour 17, leur armée suit
     un budget d'entretien, et ils n'envoient que des groupes bien plus forts que la garde :

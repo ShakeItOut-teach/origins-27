@@ -624,20 +624,26 @@ Ce que les données ne savent pas dire aujourd'hui, et que le moteur devra appre
 7. les branches des organismes simulés (suite tirée à part) et leur adaptation par époque ;
 8. le chemin dans la vitrine, la planche et le compte des espèces du Muséum.
 
-Proposées par RJ-09 (ADR 0079), pas encore construites :
+Proposées par RJ-09 (ADR 0079) :
 
-9. le butin d'une attaque **gagnée** (pillage d'un organisme, duel) plus grand d'un
-   pourcentage de branche pour le Grand prédateur : une statistique nouvelle, lue par une
-   fonction de branche (`packages/core/src/paths.ts`) là où le butin d'une attaque gagnée
-   est chargé, jamais en défense, en récolte ni en chasse. Elle ne vaut que si le joueur a la
-   place de ranger ce butin : les robots, réserves pleines dès le jour 17, n'en tirent rien
-   (journal) ;
-10. le pourcentage de la Colonie retiré de l'entretien **déjà réduit** par les autres bonus,
+9. **construit le 2026-12-08, fermé en ligne** (branche `rj-09-grand-predateur`) : le butin
+   d'une attaque **gagnée** (pillage d'un organisme, duel) plus grand d'un pourcentage de
+   branche pour le Grand prédateur, +25 % (`wonLootPercent`, une estimation à régler par la
+   mesure). La fonction de branche `pathWonLoot` (`packages/core/src/paths.ts`) n'est lue
+   qu'au retour du groupe (`raidBack`, `packages/core/src/loot.ts`), qui range aussi le
+   butin d'un duel : jamais en défense, en récolte, en chasse, ni sur une attaque perdue. Le
+   bonus grandit ce que le groupe prend à la cible ; la charge des survivantes puis la place en
+   réserve restent des limites. Dans un duel, la cible ne perd pas davantage : elle perd ce que
+   prend le groupe, sous son plafond de la semaine, et le bonus s'ajoute au retour. Il ne vaut
+   que si le joueur a la place de ranger ce butin : les robots, réserves pleines dès le jour 17,
+   n'en tirent rien (journal) ;
+10. pas encore construit : le pourcentage de la Colonie retiré de l'entretien **déjà réduit** par les autres bonus,
     au lieu de s'y additionner : son chiffre dirait alors ce qu'il fait, plancher compris.
 
-Où on en est (RJ-04, RJ-07, RJ-08) : les points 1 à 6 sont construits pour les trois fourches,
-fermés en ligne ; le point 7, pour les branches des organismes aux trois fourches ; leur
-adaptation au corps attend une donnée du serveur (partie 9) ; le point 8 reste à faire.
+Où on en est (RJ-04, RJ-07, RJ-08, RJ-09) : les points 1 à 6 sont construits pour les trois
+fourches, fermés en ligne ; le point 7, pour les branches des organismes aux trois fourches ; leur
+adaptation au corps attend une donnée du serveur (partie 9) ; le point 9 est construit, fermé en
+ligne ; les points 8 et 10 restent à faire.
 
 ## 17. Ce qui reste à trancher par le propriétaire
 
