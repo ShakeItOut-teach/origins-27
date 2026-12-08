@@ -39,22 +39,6 @@
   font-weight: 500;
 }
 
-.tree-detail-badge {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  font-size: var(--font-size-3);
-  font-style: italic;
-}
-
-.tree-detail-dot {
-  width: 10px;
-  height: 10px;
-  border: 1px solid var(--ink);
-  border-radius: 50%;
-  background: var(--gamboge);
-}
-
 /* Ce que fait la recherche, et ce qui l'empêche. */
 .tree-detail-effect {
   font-size: var(--font-size-3);

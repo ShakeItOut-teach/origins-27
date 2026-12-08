@@ -27,12 +27,7 @@ export function DrillDetail({ state, lang, id, onOrder, onOpenStore }: Props) {
   const poor = shortfalls(state, offer.cost).length > 0;
   const tag = fillText(translate(lang, "tree.level"), { n: state.drills[id], m: drillMaxLevel() });
   return (
-    <TreeDetail
-      title={translate(lang, `drill.${id}.name`)}
-      tag={tag}
-      badge={null}
-      testId="drill-detail"
-    >
+    <TreeDetail title={translate(lang, `drill.${id}.name`)} tag={tag} testId="drill-detail">
       <p className="tree-detail-effect">{drillEffect(state, lang, id)}</p>
       {offer.blocked === "maxLevel" && (
         <p className="tree-detail-note">{translate(lang, "sheet.maxed")}</p>

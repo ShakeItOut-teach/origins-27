@@ -33,12 +33,7 @@ export function EvolutionDetail({ state, lang, id, onOrder, onOpenStore }: Props
     m: BALANCE.research.maxLevel,
   });
   return (
-    <TreeDetail
-      title={translate(lang, `evolution.${id}.name`)}
-      tag={tag}
-      badge={null}
-      testId="evolution-detail"
-    >
+    <TreeDetail title={translate(lang, `evolution.${id}.name`)} tag={tag} testId="evolution-detail">
       <p className="tree-detail-effect">{evolutionEffect(state, lang, id)}</p>
       {blocked !== null && <p className="tree-detail-note">{blocked}</p>}
       {blocked === null && running !== null && (

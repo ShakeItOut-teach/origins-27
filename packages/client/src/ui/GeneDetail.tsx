@@ -24,7 +24,7 @@ export function GeneDetail({ state, lang, id, families }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const owned = state.mutations.includes(id);
   return (
-    <TreeDetail title={t(`mutation.${id}.name`)} tag={null} badge={null} testId="gene-detail">
+    <TreeDetail title={t(`mutation.${id}.name`)} tag={null} testId="gene-detail">
       <p className="tree-detail-effect">{t(`mutation.${id}.effect`)}</p>
       <p className="tree-detail-note">
         {owned ? t("tree.gene.ownedText") : t("tree.gene.missingText")}
