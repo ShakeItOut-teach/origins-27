@@ -182,17 +182,29 @@ ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant �
 
 ### QV-14 — Masquer un joueur (Rise of Kingdoms, R94)
 
-- **Rôle :** à prendre (`backend-senior`, puis `interface-senior`)
+- **Rôle :** `backend-senior`, puis `interface-senior`
 - **Quoi :** dans la discussion du banc, « Masquer ce joueur » cache ses messages pour soi ;
   la liste se défait dans la même fiche. Au plus 50 joueurs masqués (B-21, B-02). Demandé aussi par les magasins d'applications.
 - **Mesure :** geste `chatHide`.
+- **Fait :** livré le 08/12/2026. « Masquer » sous le message d'un joueur du banc : ses
+  messages, anciens et nouveaux, disparaissent pour soi seul ; personne ne sait qu'il est
+  masqué. La liste des masqués (place et nom, jamais le compte) se replie sous la discussion,
+  chacun avec « Ne plus masquer ». À 50, « Masquer » reste affiché mais éteint, avec à côté
+  « 50 masqués au plus : liste pleine » ; la liste dit comment en masquer un autre. Table `masques_discussion` : les masques d'une saison plus ancienne
+  partent au masque suivant, et suivent le compte supprimé. Les limites vivent dans
+  `CHAT_COMFORT` (`data/comfort.ts`).
 
 ### QV-15 — Répondre en citant, retirer son message (Rise of Kingdoms, R71)
 
-- **Rôle :** à prendre (`backend-senior`, puis `interface-senior`)
+- **Rôle :** `backend-senior`, puis `interface-senior`
 - **Quoi :** « Répondre » cite le message ; « Retirer » efface son propre message pendant
   2 minutes.
 - **Mesure :** gestes `chatQuote` et `chatTakeBack`.
+- **Fait :** livré le 08/12/2026. « Répondre » met le début du message (60 caractères au plus)
+  entre les guillemets de la langue du joueur (« Nom : … » ou "Name: …") dans la zone
+  d'écriture ; une citation déjà citée, dans l'une ou l'autre langue, n'est pas recitée.
+  « Retirer » efface son propre message, et ses signalements, pendant 2 minutes ; le bouton
+  compte les secondes qui restent. Le serveur refuse après le délai.
 
 ## Lot 5 — Carte, Muséum, saison suivante
 
