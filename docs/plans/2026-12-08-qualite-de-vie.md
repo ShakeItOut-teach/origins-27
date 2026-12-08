@@ -262,14 +262,29 @@ ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant �
 
 ### QV-20 — Les notifications sur le téléphone (Travian Plus, TP)
 
-- **Rôle :** à prendre (`backend-senior`, puis `interface-senior`)
+- **Rôle :** `backend-senior`, puis `interface-senior`
 - **Quoi :** au choix du joueur, par sorte : attaque en route, bouclier qui tombe dans une heure,
   chantier fini. Abonnement par appareil gardé sur le serveur ; la demande vient après un geste
   du joueur, jamais à l'arrivée ; sur iPhone, le jeu doit être installé (ADR 0013).
 - **Mesure :** abonnés par sorte, notifications envoyées, visites dans l'heure qui suit,
   désabonnements.
-- **Attend :** une décision sur l'outil d'envoi (ADR à écrire : clés, fonction du serveur,
-  tâche planifiée), sans ressource payante.
+- **Fait :** livré le 08/12/2026 (ADR 0083). « Ma partie » › « Notifications » : une ligne par
+  sorte déjà ouverte au palier du joueur, allumée ou éteinte. Allumer la première demande
+  l'autorisation du navigateur, sur ce geste seulement ; sur iPhone, la fiche dit d'abord
+  d'installer le jeu. Le serveur garde l'adresse d'envoi de l'appareil (5 appareils au plus par
+  joueur) et prévoit les moments à chaque visite et après chaque ordre ; une attaque d'un autre
+  joueur est prévue par la base dès qu'elle part. Chaque minute, une tâche de la base appelle la
+  fonction `pousser`, qui chiffre et signe chaque envoi elle-même (Web Push, sans dépendance ni
+  service payant). Mesure : par sorte, les abonnés, les envois, les jeux ouverts dans l'heure,
+  les abonnements, les désabonnements, les appareils perdus (écran du gardien), et le geste
+  `notifyOpen`.
+
+### Remarques à reprendre (gardien du lot 5, sans blocage)
+
+- Une mutation choisie par moins de 0,5 % des espèces s'affiche « 0 % »
+  (`packages/server/src/mutationShare.ts`, arrondi au pour cent) : « moins de 1 % » serait plus
+  juste.
+- `MapFilterBar` remplit son compte à la main : il pourrait utiliser `fillText`.
 
 ## Lot 7 — Les candidatures
 
