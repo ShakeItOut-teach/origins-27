@@ -145,6 +145,9 @@
   /* Les tutos (ADR 0068) : l'anneau, la flèche et « À savoir », devant les fiches et le choix
      d'une mutation qu'ils montrent, derrière la page de titre. L'anneau ne capte aucun toucher. */
   --layer-tuto: 70;
+  /* La fiche d'une recherche, collée en bas de l'écran, devant l'arbre qui défile dessous
+     (ui/TreeDetail.css, ADR 0085). */
+  --layer-tree-detail: 2;
   /* La place que prend le bandeau d'un tuto au-dessus de la cellule, sur deux lignes, avec son
      écart : la cellule rétrécit d'autant pendant un tuto (TutorialLayer.css). */
   --tuto-band-room: 140px;
