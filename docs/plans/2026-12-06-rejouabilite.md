@@ -139,6 +139,8 @@ prêt pour la saison de janvier vient après.
   d'espion avec `receptorLevel(state)` ; le moteur juge avec `spyPower(state)`, qui ajoute les
   deux niveaux de l'Œil. Et `MapView.tsx` montre la durée d'une chasse avec `preyOffer(proie)` ;
   le moteur la compte avec `preyOffer(proie, state)`, 20 % plus courte avec la Boussole.
+- **À poser au propriétaire avec les captures :** « Cuirassée de craie » ressemble au nom de la
+  troupe de rang 1 « Cuirassée » ; garder ou renommer (ADR 0081, question ouverte).
 - **Attend :** RJ-02, RJ-04
 
 ### RJ-06 — L'herbier des espèces au Muséum
@@ -167,8 +169,8 @@ prêt pour la saison de janvier vient après.
   les effets (trajets, espionnage et préavis de l'Œil, défense, butin, protéines de chasse) ; le
   contre ×2 / ×½ de la perception ; les branches des organismes ; la sauvegarde en version 17 ;
   les robots avec l'aperçu ; la mesure en ligne prévue (`sendRaid:<branche>:spied` ou
-  `:blind`) ; la mesure des robots dans le journal d'équilibrage. **Restent :** les maquettes,
-  les gravures des trois troupes et l'écran, qui attendent RJ-02 et RJ-05 ; la vitrine `paths`
+  `:blind`) ; la mesure des robots dans le journal d'équilibrage. Maquettes vues par le
+  propriétaire (ADR 0081). **Restent :** les gravures des trois troupes et l'écran (RJ-05) ; la vitrine `paths`
   des humains, comme pour le souffle.
 
 ### RJ-08 — La fourche du jour 17 (le corps)
@@ -185,8 +187,8 @@ prêt pour la saison de janvier vient après.
   après le souffle et la perception ; la sauvegarde en version 18 ; les robots avec l'aperçu, les
   27 espèces sur les graines 0 à 26 ; la mesure en ligne prévue (`choosePath:<corps>:<souffle>:<perception>`,
   et les trois fourches dans les duels) ; la mesure des robots dans le journal d'équilibrage.
-  **Restent :** les maquettes, les gravures des trois troupes et l'écran, qui attendent RJ-02 et
-  RJ-05 ; la vitrine `paths` des humains ; **l'adaptation des organismes au corps**, qui demande
+  Maquettes vues par le propriétaire (ADR 0081 : le Grand prédateur a des mâchoires).
+  **Restent :** les gravures des trois troupes et l'écran (RJ-05) ; la vitrine `paths` des humains ; **l'adaptation des organismes au corps**, qui demande
   au serveur un compte du corps le plus choisi par monde et par époque de douze heures (ou la
   vitrine `paths` avec l'heure de chaque choix), passé au moteur comme la foule : sans lui, le
   moteur ne peut pas la calculer de la même façon pour tous (spécification, partie 9) ; le

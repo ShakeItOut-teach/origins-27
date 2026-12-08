@@ -63,9 +63,10 @@ répondu :
 2. **Le Grand prédateur a des mâchoires** (réponse 2, puis « La C pour l machoire ») : deux
    crocs qui sortent de la membrane et claquent sur une proie, avec ses peignes. La fente des
    premières maquettes est abandonnée.
-3. **Le nom des troupes n'est plus une question** (réponse 3). La règle est celle de
-   l'ADR 0069 (« les noms des troupes et des espèces : comme proposé ») : le mot simple à
-   l'écran, le nom savant à part (`packages/data/src/i18n/science.ts`).
+3. **Le nom des troupes n'est plus une question** (réponse 3). L'ADR 0069 l'a tranché, à sa
+   décision 8 : « Les noms des neuf troupes et des 27 espèces sont ceux de la spécification. »
+   La spécification des 27 chemins (partie 4) donne à chaque troupe son mot simple à l'écran et
+   son nom savant à part (`packages/data/src/i18n/science.ts`).
 4. **Les gravures des neuf troupes se font** (réponse 4).
 5. **Une troupe est renommée** (remarque « Englobeuse »). La troupe de la branche Englobeuse
    (le foraminifère) s'appelle **Pêcheuse** (en anglais _Netcaster_) ; la branche garde son
@@ -86,7 +87,8 @@ répondu :
   les messages des gravures le demandent déjà.
 - **« Cuirassée de craie »** ressemble toujours au nom de la troupe de rang 1 « Cuirassée »
   (spécification des 27 chemins, partie 4). Il ne s'est pas prononcé ; le nom reste tel quel
-  pour l'instant.
+  pour l'instant, et la question reste ouverte : elle sera posée avec les captures de l'écran
+  des fourches (RJ-05).
 
 ## Conséquences
 
@@ -96,7 +98,5 @@ répondu :
 - RJ-03 (retirer le tirage « dormante / favorisée ») peut commencer : la maquette de l'arbre
   sans point jaune n'a pas été refusée.
 - RJ-05 (l'écran des fourches) suit les réponses 1 et 5, et dessine le Grand prédateur avec
-  les mâchoires C (dessin de la maquette : `mouthJaws`, `capture
-ejouabilite
-j-02-maquettescommuncellule.js`,
+  les mâchoires C (dessin de la maquette : `mouthJaws`, `capture/rejouabilite/rj-02-maquettes/commun/cellule.js`,
   hors du dépôt).

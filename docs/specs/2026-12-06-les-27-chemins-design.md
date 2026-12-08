@@ -180,7 +180,8 @@ Au corps, la branche n'a qu'un nom, le même à l'écran et dans les termes de l
 (`packages/data/src/i18n/fr/paths.ts`) ; la troupe a son mot simple à l'écran (Cuirassée de
 craie, Sphère, Peigne) et son nom savant à part (`packages/data/src/i18n/science.ts`). « Cuirassée
 de craie » ressemble au nom de la troupe de rang 1 « Cuirassée » (`armored`) : gardé tel que la
-spécification le donne, à revoir avec les maquettes (RJ-02).
+spécification le donne. Les maquettes (RJ-02) ne l'ont pas tranché : la question reste ouverte
+(ADR 0081), elle sera posée avec les captures de l'écran des fourches (RJ-05).
 
 La troupe de la branche Englobeuse s'appelait aussi « Englobeuse » : elle s'appelle désormais
 « Pêcheuse » (ADR 0081). La branche garde son nom.
