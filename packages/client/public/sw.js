@@ -1,6 +1,7 @@
 // Le petit programme qui garde le jeu en réserve sur l'appareil (« service worker »).
-// Il sert à deux choses : le jeu s'ouvre même sans connexion, et il peut s'installer sur
-// l'écran d'accueil. Il ne touche jamais aux échanges avec le serveur du jeu.
+// Il sert à trois choses : le jeu s'ouvre même sans connexion, il peut s'installer sur
+// l'écran d'accueil, et il montre les notifications (ADR 0083). Il ne touche jamais aux
+// échanges avec le serveur du jeu.
 //
 // Règles, pour ne jamais enfermer un joueur dans une vieille version :
 //   - la page elle-même est toujours demandée au réseau d'abord ; la réserve ne sert qu'en panne ;
@@ -62,4 +63,48 @@ self.addEventListener("fetch", (event) => {
   } else if (url.pathname.startsWith("/assets/") || url.pathname.startsWith("/icons/")) {
     event.respondWith(assetFirstFromCache(request));
   }
+});
+
+// Les notifications sur le téléphone (QV-20, ADR 0083). Le serveur envoie un message chiffré
+// pour cet appareil : la sorte, son titre et son texte, dans la langue du joueur. Rien d'autre.
+self.addEventListener("push", (event) => {
+  let message = {};
+  try {
+    message = event.data ? event.data.json() : {};
+  } catch {
+    message = {};
+  }
+  const kind = typeof message.kind === "string" ? message.kind : "game";
+  const title = typeof message.title === "string" ? message.title : "Origins 27";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: typeof message.body === "string" ? message.body : "",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      // Une seule notification par sorte : la nouvelle remplace l'ancienne.
+      tag: kind,
+      data: { kind },
+    }),
+  );
+});
+
+// Toucher la notification ramène le jeu devant (la page est prévenue, pour le compter), ou
+// l'ouvre avec `?notif=`.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const kind = event.notification.data && event.notification.data.kind;
+  const target = `/?notif=${encodeURIComponent(typeof kind === "string" ? kind : "game")}`;
+  event.waitUntil(
+    (async () => {
+      const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of open) {
+        if (new URL(client.url).origin === self.location.origin && "focus" in client) {
+          await client.focus();
+          client.postMessage({ type: "notifyOpen" });
+          return;
+        }
+      }
+      await self.clients.openWindow(target);
+    })(),
+  );
 });

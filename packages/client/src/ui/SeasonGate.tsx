@@ -97,6 +97,8 @@ function Closed({
           community={community}
           installer={installer}
           lang={lang}
+          // Saison close : plus d'attaque ni de chantier, aucune notification à proposer.
+          tier={0}
           onDeleted={onAccountDeleted}
           onClose={() => {
             setAccountOpen(false);

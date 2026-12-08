@@ -1,0 +1,9 @@
+/* La mesure des notifications (QV-20) : la sorte et ses abonnés, puis le détail sur sa ligne. */
+.stat-list.notify-stats li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.stat-list.notify-stats small {
+  grid-column: 1 / -1;
+  text-align: left;
+}

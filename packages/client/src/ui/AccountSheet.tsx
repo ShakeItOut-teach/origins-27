@@ -12,6 +12,7 @@ import { CountDot } from "./CountDot";
 import { DeletePanel } from "./DeletePanel";
 import { FeedbackPanel } from "./FeedbackPanel";
 import { LegalPanel } from "./LegalPanel";
+import { NotifyEntry, NotifyPanel } from "./NotifyPanel";
 import { SoundPanel } from "./SoundPanel";
 import { CheatPanel, StatsPanel } from "./OnDemandViews";
 
@@ -21,16 +22,19 @@ interface Props {
   readonly community: Community | null;
   readonly installer: Installer;
   readonly lang: Lang;
+  /** Le palier du joueur : il dit quelles notifications existent déjà (QV-20). */
+  readonly tier: number;
   readonly onClose: () => void;
   /** Le compte vient d'être supprimé : l'appareil doit tout oublier et repartir de zéro. */
   readonly onDeleted: () => void;
 }
 
-type Panel = "home" | "sound" | "feedback" | "legal" | "stats" | "cheat" | "delete";
+type Panel = "home" | "sound" | "notify" | "feedback" | "legal" | "stats" | "cheat" | "delete";
 
 const PANEL_TITLE: Readonly<Record<Panel, TextKey>> = {
   home: "account.title",
   sound: "menu.sound",
+  notify: "menu.notify",
   feedback: "feedback.title",
   legal: "menu.legal",
   stats: "menu.stats",
@@ -52,7 +56,8 @@ function PlainPanel({ panel, lang }: { readonly panel: Panel; readonly lang: Lan
  * écran. Le lien par e-mail et la suppression restent montés hors de leur écran : ce qu'on y a
  * tapé ou appris survit à un aller-retour.
  */
-export function AccountSheet({ account, community, installer, lang, onClose, onDeleted }: Props) {
+export function AccountSheet(props: Props) {
+  const { account, community, installer, lang, tier, onClose, onDeleted } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const [panel, setPanel] = useState<Panel>("home");
   const [busy, setBusy] = useState(false);
@@ -146,6 +151,7 @@ export function AccountSheet({ account, community, installer, lang, onClose, onD
         {panel === "home" && (
           <nav className="menu" data-testid="menu">
             {entry("sound", "menu.sound")}
+            <NotifyEntry lang={lang} tier={tier} community={community} onOpen={setPanel} />
             {community !== null && entry("feedback", "menu.feedback")}
             {install !== "done" && (
               <div className="menu-install" data-testid="menu-install">
@@ -181,6 +187,7 @@ export function AccountSheet({ account, community, installer, lang, onClose, onD
           <FeedbackPanel community={community} lang={lang} />
         )}
         <PlainPanel panel={panel} lang={lang} />
+        <NotifyPanel shown={panel === "notify"} lang={lang} tier={tier} community={community} />
         {panel === "stats" && stats !== null && stats !== undefined && (
           <StatsPanel stats={stats} lang={lang} />
         )}

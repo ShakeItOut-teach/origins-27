@@ -550,6 +550,7 @@ export function App({
           community={community}
           installer={installer}
           lang={lang}
+          tier={state.tier}
           onDeleted={onAccountDeleted}
           onClose={() => {
             setAccountOpen(false);

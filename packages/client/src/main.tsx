@@ -13,7 +13,8 @@ import { createRoot } from "react-dom/client";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
-import { countGesturesOn } from "./game/gestures";
+import { countGesturesOn, noteGesture } from "./game/gestures";
+import { isNotifyOpen, openedFromNotification } from "./game/notify";
 import { keepSoundSettingsOn } from "./game/soundSettings";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
 import { SAVE_KEY, createStore } from "./game/store";
@@ -150,6 +151,18 @@ const api =
 
 // Les gestes faits à l'écran ne se comptent que s'ils peuvent partir au serveur (règle C-17).
 if (api !== null) countGesturesOn(window.localStorage);
+
+// Le jeu ouvert en touchant une notification (QV-20) : compté une fois, puis l'adresse nettoyée.
+if (openedFromNotification(window.location.search)) {
+  noteGesture("notifyOpen");
+  window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+}
+// … ou ramené devant, déjà ouvert : le programme de mise en réserve prévient la page.
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", (event: MessageEvent<unknown>) => {
+    if (isNotifyOpen(event.data)) noteGesture("notifyOpen");
+  });
+}
 
 // Le son : ses réglages restent sur l'appareil (ADR 0071).
 keepSoundSettingsOn(window.localStorage);

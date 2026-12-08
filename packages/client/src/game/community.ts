@@ -15,6 +15,9 @@ import { askCheat } from "./cheat";
 import type { CheatAnswer, CheatRequest } from "./cheat";
 import { readClosing } from "./closing-stats";
 import { readGestures } from "./gesture-stats";
+import { notifyServer } from "./notify";
+import type { NotifyServer } from "./notify";
+import { readNotifyStats } from "./notify-stats";
 import { askPodium } from "./podium";
 import type { PodiumReply } from "./podium";
 import { isRecord, num, rows, text } from "./read";
@@ -85,6 +88,8 @@ export interface GameStats {
   readonly closing: ReturnType<typeof readClosing>;
   /** Les gestes à l'écran, dont les onglets ouverts (ADR 0062) ; `null` sans réponse. */
   readonly gestures: ReturnType<typeof readGestures>;
+  /** Les notifications sur le téléphone (QV-20) : par sorte ; `null` si le serveur ne les a pas données. */
+  readonly notifications: ReturnType<typeof readNotifyStats>;
 }
 
 /** Les combats entre humains : jour par jour, sur la dernière semaine. */
@@ -293,6 +298,8 @@ export interface Community {
   readonly cheat: (request: CheatRequest) => Promise<CheatAnswer>;
   /** La part des espèces par mutation (QV-18) ; aucune si le serveur ne répond pas. */
   readonly mutationShares: () => Promise<MutationShares>;
+  /** Les notifications sur le téléphone de cet appareil (QV-20) : lire, s'abonner, se désabonner. */
+  readonly notify: NotifyServer;
 }
 
 function shares(value: unknown): Share[] {
@@ -369,6 +376,7 @@ export function readStats(payload: unknown): GameStats | null {
     alliances: readAlliances(stats.alliances),
     closing: readClosing(stats.cloture),
     gestures: readGestures(stats.gestes),
+    notifications: readNotifyStats(stats.notifications),
   };
 }
 
@@ -416,6 +424,7 @@ export function createCommunity(
     podium: () => askPodium(call),
     cheat: (request) => askCheat(call, request),
     mutationShares: () => fetchShares(call),
+    notify: notifyServer(call),
     async deleteAccount() {
       try {
         const response = await call("supprimer", { confirm: true });

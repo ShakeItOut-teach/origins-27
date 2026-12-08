@@ -1,0 +1,42 @@
+/* La fiche « Notifications » (QV-20, ADR 0083) : une ligne par sorte, allumée ou éteinte. */
+.notify-panel {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.notify-panel-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: var(--touch);
+  border-bottom: 1px dotted var(--ink-soft);
+}
+
+.notify-panel-row:last-of-type {
+  border-bottom: 0;
+}
+
+/* Une pastille comme celles des filtres : allumée, filet d'encre et gras ; même largeur pour toutes. */
+.notify-panel-toggle {
+  min-width: 8.5em;
+}
+
+.notify-panel-toggle:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.notify-panel-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--font-size-3);
+  font-style: italic;
+}
+
+/* Un refus ou une panne : en garance, la couleur qui alerte. */
+.notify-panel-alert {
+  margin: 0;
+  color: var(--madder);
+  font-size: var(--font-size-3);
+}
