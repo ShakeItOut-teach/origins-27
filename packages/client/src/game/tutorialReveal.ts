@@ -4,6 +4,9 @@
  * seule fois par élément, pour ne pas reprendre la main au joueur qui fait défiler.
  */
 
+/** Une fiche, reconnue à son rôle et non à son style. */
+export const SHEET = '[role="dialog"]';
+
 /** Ce qu'il faut d'un élément pour le ramener dans la vue de sa fiche. */
 export interface Revealable {
   readonly closest: (selector: string) => unknown;
@@ -12,7 +15,7 @@ export interface Revealable {
 
 /** Vrai si l'élément vient d'être ramené dans la vue de sa fiche. */
 export function revealInSheet(element: Revealable, done: WeakSet<object>): boolean {
-  if (done.has(element) || element.closest(".sheet") === null) return false;
+  if (done.has(element) || element.closest(SHEET) === null) return false;
   done.add(element);
   element.scrollIntoView({ block: "center" });
   return true;

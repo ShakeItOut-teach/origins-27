@@ -35,7 +35,9 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
   planche noire, il prend le bleu éclairci. Une flèche gravée le vise, sauf pour un bouton qui
   fait toute la largeur et pour un onglet d'une rangée (la barre du bas, les rubriques) : posée
   à côté, elle barrerait les onglets voisins, et l'anneau suffit. L'anneau ne capte aucun toucher : tout l'écran reste jouable. Rien ne
-  clignote ni ne grossit (charte, § 8).
+  clignote ni ne grossit (charte, § 8). Une fiche d'organite ne monte qu'à mi-écran : quand
+  l'élément visé est dans une fiche mais sous son bord, la fiche défile une fois pour le ramener
+  en son milieu, puis le joueur garde la main pour faire défiler.
 - **La carte « À savoir ».** En bas de l'écran, au-dessus de la barre des onglets, une ou deux
   phrases, légendées « ✓ Fait · À savoir », et un bouton discret « Compris ». Elle s'efface sur
   « Compris » ou au premier toucher ailleurs. Elle ne bloque rien. Un tuto fini pour la première

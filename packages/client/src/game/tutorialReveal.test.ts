@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { revealInSheet } from "./tutorialReveal";
+import { SHEET, revealInSheet } from "./tutorialReveal";
 import type { Revealable } from "./tutorialReveal";
 
 /** Un élément pour l'essai : dans une fiche ou non, et le compte des défilements demandés. */
@@ -7,7 +7,7 @@ function element(inSheet: boolean): Revealable & { scrolls: ScrollIntoViewOption
   const scrolls: ScrollIntoViewOptions[] = [];
   return {
     scrolls,
-    closest: (selector) => (inSheet && selector === ".sheet" ? {} : null),
+    closest: (selector) => (inSheet && selector === SHEET ? {} : null),
     scrollIntoView: (options) => {
       scrolls.push(options);
     },
