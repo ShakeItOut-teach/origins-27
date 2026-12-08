@@ -159,6 +159,6 @@
 
 /* Le bandeau pousse la cellule vers le bas : elle rétrécit d'autant, pour que ses médaillons du
    bas restent au-dessus des onglets, jamais cachés dessous (un tuto peut viser la Pouponnière). */
-.page:has(.tuto-band) .lens:not(.is-aside) {
+.page:has(.tuto-band) .lens-cell:not(.is-aside) {
   width: min(89vw, calc(58vh - var(--tuto-band-room)), 520px);
 }

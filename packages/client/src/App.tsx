@@ -786,7 +786,7 @@ export function App({
       )}
 
       <section
-        className={`lens${newborn ? " is-newborn" : ""}${here.tab === "cell" ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
+        className={`lens lens-cell${newborn ? " is-newborn" : ""}${here.tab === "cell" ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
       >
         {here.tab !== "cell" && (
           <button
