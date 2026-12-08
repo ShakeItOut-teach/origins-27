@@ -33,7 +33,7 @@ l'armée faite le premier jour, et le joueur premier du serveur sans effort.
   par jour (200 et 60 avant). Un joueur appliqué n'est plus premier d'office.
 - **Le toucher vaut un dixième d'ATP**, et plus rien ne l'augmente (décision du propriétaire :
   « ce n'est pas un cookie clicker, c'est pour avoir quelque chose à faire en attendant »).
-  En conséquence : la Mitochondrie coûte 1 ATP, les Cils coûtent 70 ATP et raccourcissent les
+  En conséquence : la Mitochondrie coûte 1 ATP, les Cils coûtent 70 ATP (35 depuis le 08/12/2026) et raccourcissent les
   trajets dans l'océan (4 % par niveau), la mutation « Cils vifs » augmente la récolte dans
   l'océan, et la quête « toucher la cellule » demande 5 à 12 ATP.
 
