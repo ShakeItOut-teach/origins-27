@@ -28,4 +28,6 @@ export const enComfort = {
   "gesture.questKept": "Forgotten quests turned into chests",
   "action.openAllChests": "Open the {n} chests",
   "chest.allOpened": "{n} chests opened",
+  "gesture.undo": "Launch undone within the minute",
+  "action.undo": "Undo · everything back · {s} s",
 } as const;

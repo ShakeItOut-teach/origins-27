@@ -5,6 +5,7 @@ import { leftHoles } from "../game/doneAt";
 import { fillText } from "../game/researchTree";
 import { formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { UndoButton } from "./UndoButton";
 
 interface Props {
   readonly state: PlayerState;
@@ -38,6 +39,7 @@ export function BuildingNote({ state, lang, building, onOrder }: Props) {
           {t("boost.left").replace("{n}", String(state.boosts))}
         </button>
       )}
+      <UndoButton state={state} lang={lang} target="construction" onOrder={onOrder} />
     </>
   );
 }

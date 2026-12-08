@@ -33,5 +33,7 @@ export const COMFORT_GESTURES = [
   "chestAll",
   // QV-10 : une quête finie et oubliée devenue coffre au changement de jour (le moteur le fait déjà).
   "questKept",
+  // QV-12 : « Annuler » touché dans la minute qui suit un lancement, tout rendu.
+  "undo",
 ] as const;
 export type ComfortGesture = (typeof COMFORT_GESTURES)[number];

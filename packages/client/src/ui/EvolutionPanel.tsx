@@ -9,6 +9,7 @@ import { EvolutionDetail } from "./EvolutionDetail";
 import { OrganelleIcon } from "./icons";
 import { useTreeChoice } from "../game/treeChoice";
 import { ResearchTree } from "./ResearchTree";
+import { UndoButton } from "./UndoButton";
 
 interface Props {
   readonly state: PlayerState;
@@ -55,6 +56,7 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore }: Props) {
           })}
         </button>
       )}
+      <UndoButton state={state} lang={lang} target="research" onOrder={onOrder} />
       <ResearchTree
         tree={tree}
         chosen={chosen?.id ?? null}

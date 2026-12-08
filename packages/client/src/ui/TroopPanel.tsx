@@ -12,10 +12,10 @@ import type { PlayerState } from "@o27/core";
 import { useState } from "react";
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
-import { bornText } from "../game/doneAt";
 import { formatAmount, formatRate, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { PreyIcon, ResourceIcon, TroopIcon } from "./icons";
+import { TrainingNote } from "./TrainingNote";
 
 interface Props {
   readonly state: PlayerState;
@@ -216,11 +216,7 @@ export function TroopPanel({ state, lang, onOrder, onResearch, onGenes }: Props)
           {t("research.seeDrills")} →
         </button>
       )}
-      {training !== null && (
-        <p className="sheet-building" data-testid="training">
-          {bornText(state, training, lang)}
-        </p>
-      )}
+      <TrainingNote state={state} lang={lang} onOrder={onOrder} />
     </div>
   );
 }

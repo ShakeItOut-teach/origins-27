@@ -29,4 +29,6 @@ export const frComfort = {
   "gesture.questKept": "Quêtes oubliées devenues coffres",
   "action.openAllChests": "Ouvrir les {n} coffres",
   "chest.allOpened": "{n} coffres ouverts",
+  "gesture.undo": "Lancement annulé dans la minute",
+  "action.undo": "Annuler · tout est rendu · {s} s",
 } as const;
