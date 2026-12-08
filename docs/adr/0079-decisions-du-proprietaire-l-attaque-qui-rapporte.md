@@ -10,10 +10,12 @@ Les trois fourches des 27 chemins sont construites dans le moteur et fermées en
 
 - **Colonie** (entretien de toutes les cellules −10 %) : +26 % à +38 % de puissance par
   rapport à la même saison sans corps ;
-- **Coque** (défense +15 %) et **Grand prédateur** (attaque +15 %) : moins de 2 %.
+- **Coque** (défense +15 %) et **Grand prédateur** (attaque +15 %) : de +0,3 % à +5,8 %, selon
+  le jour.
 
 Le plan (`docs/plans/2026-12-06-rejouabilite.md`, RJ-09) visait moins de 6 points d'écart entre
-les branches d'une même fourche. Les robots ne perdent presque jamais un pillage : ils ne
+les trois souffles en fin de saison ; le journal d'équilibrage (entrées RJ-07 et RJ-08) a étendu
+cette cible aux deux autres fourches. Les robots ne perdent presque jamais un pillage : ils ne
 mesurent ni le risque de l'attaque ni ce qu'elle rapporte à un joueur avisé.
 
 ## Ce que le propriétaire a dit
@@ -49,18 +51,25 @@ présents ? ». Sa réponse, mot pour mot :
 
 > oui
 
-Il n'a rien tranché sur deux autres constats, présentés à côté (audit des 250 saisons avec
-les fourches) : l'Œil est la branche qui déséquilibre le plus (+22 points en milieu de
-saison), et les robots ne perdent presque jamais un pillage. Ce qui est fait sur ces deux
-points relève de nos lectures, plus bas, ou du plan (RJ-09), pas d'une décision de sa part.
+Deux autres constats de l'audit des 27 chemins (200 saisons avec les fourches, et 50 sans, en
+témoin ; `docs/audits/2026-12-08-audit-27-chemins.md`) lui ont été présentés à côté : l'Œil
+est la branche qui déséquilibre le plus (+22 points en milieu de saison), et les robots ne
+perdent presque jamais un pillage. Ce qu'on en sait vient de deux sessions, dans cet ordre :
+
+1. Lors de ce « oui », la session qui suit les règles de développement a rapporté qu'il
+   n'avait rien tranché sur ces deux constats.
+2. Ensuite, la session « Audit » a rapporté qu'il avait repris trois suites de l'audit et
+   demandé qu'on les fasse, dont la suite 2 : « Ramener l'Ocelle et les Magnétosomes sous les
+   6 points d'écart, et régler l'écart du souffle après le jour 17. À faire avec le réglage des
+   branches déjà en cours. » Ces mots sont ceux de l'audit (partie « Suites proposées »),
+   repris par lui ; ses propres mots ne nous sont pas connus.
 
 ## Décisions
 
 1. **Un principe d'équilibrage, de lui.** Une stratégie offensive, jouée par un joueur présent
    et avisé, peut rapporter bien plus qu'une stratégie de récolte peu présente. Elle peut aussi
    tout perdre plus facilement.
-2. **La Colonie baisse.** Elle ne doit plus être, chez les robots, la meilleure branche du
-   corps.
+2. **La Colonie baisse.**
 3. **Le Grand prédateur rapporte plus à qui attaque bien**, avec plus de risque.
 4. **La cible de RJ-09 change.** Moins de 6 points d'écart entre les branches sans risque.
    Une branche offensive a le droit de rapporter davantage à un joueur présent ; elle n'est pas
@@ -68,6 +77,8 @@ points relève de nos lectures, plus bas, ou du plan (RJ-09), pas d'une décisio
 
 ## Lectures de notre part (pas ses mots)
 
+- **Un but de notre part : que la Colonie ne soit plus la meilleure branche du corps.** Il a
+  accepté de la baisser ; jusqu'où, c'est notre réglage (RJ-09, journal d'équilibrage).
 - **Le risque passe par les troupes, pas par un malus.** L'ADR 0069 (décision 7) dit « aucun
   malus » de branche, et le propriétaire ne l'a pas changé. Le risque de « tout perdre » vient
   donc de ce qui existe déjà : la troupe du Grand prédateur attaque fort et défend mal, et une
