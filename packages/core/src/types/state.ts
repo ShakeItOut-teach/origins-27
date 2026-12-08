@@ -17,6 +17,7 @@ import type {
   RewardChestKind,
   TroopId,
   TutorialId,
+  UndoTarget,
 } from "@o27/data";
 import type { Duels, Escort, HumanIntel, Hunt, Raid, Report } from "./combat";
 import type { Crowd } from "./crowd";
@@ -29,6 +30,19 @@ export interface PathChoice {
 
 /** Les branches du joueur, fourche par fourche ; `null` tant qu'il n'a pas choisi. */
 export type PathChoices = Readonly<Record<PathFork, PathChoice | null>>;
+
+/**
+ * Ce qu'on vient de lancer et qu'on peut encore annuler, tout rendu, jusqu'à `until` (QV-12) :
+ * l'organite, l'évolution ou la troupe, et son niveau (pour une troupe, le nombre de naissances).
+ */
+export interface UndoWindow {
+  readonly target: UndoTarget;
+  readonly what: string;
+  readonly level: number;
+  readonly until: number;
+  /** Ce qui a été payé, en millionièmes. */
+  readonly paid: Readonly<Record<ResourceId, number>>;
+}
 
 /** Un chantier en file, payé d'avance : il démarre quand le précédent s'achève. */
 export interface QueuedBuild {
@@ -165,7 +179,7 @@ export interface CellMove {
 }
 
 export interface PlayerState {
-  readonly version: 19;
+  readonly version: 20;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -206,6 +220,8 @@ export interface PlayerState {
    * un nouvel ennemi rapporte une accélération (ADR 0080). Depuis la version 19 de l'état.
    */
   readonly beatenRivals: readonly string[];
+  /** Le dernier lancement, annulable pendant une minute (QV-12) ; depuis la version 20 de l'état. */
+  readonly undo: UndoWindow | null;
   /**
    * Les branches des 27 chemins, sans retour pour la saison : le souffle depuis la version 16 de
    * l'état, la perception depuis la 17, le corps depuis la 18.

@@ -13,7 +13,9 @@ import { gather, sendExpedition } from "./expeditions";
 import { leviathanBeaten, leviathanKind, leviathanOffer } from "./leviathan";
 import { shareOffer } from "./companion";
 import { research } from "./evolutions";
+import { undoStart } from "./undo";
 import { useBoost } from "./boost";
+import { openUndo } from "./undo-window";
 import { choosePath, previewed } from "./paths";
 import { trainTroop } from "./births";
 import type { PreviewContext } from "./paths";
@@ -95,16 +97,18 @@ function startConstruction(state: PlayerState, organelle: OrganelleId, toLevel: 
     };
   }
   const endsAt = state.now + levelDuration(state, organelle, toLevel);
-  return {
-    state: {
-      ...state,
-      resources: {
-        ...state.resources,
-        sugar: state.resources.sugar - cost.sugar,
-        bricks: state.resources.bricks - cost.bricks,
-      },
-      construction: { organelle, toLevel, endsAt, helped: false },
+  const started: PlayerState = {
+    ...state,
+    resources: {
+      ...state.resources,
+      sugar: state.resources.sugar - cost.sugar,
+      bricks: state.resources.bricks - cost.bricks,
     },
+    construction: { organelle, toLevel, endsAt, helped: false },
+  };
+  const paid = { sugar: cost.sugar, bricks: cost.bricks, proteins: 0 };
+  return {
+    state: openUndo(started, { target: "construction", what: organelle, level: toLevel }, paid),
     events: [{ type: "constructionStarted", at: state.now, organelle, toLevel, endsAt }],
   };
 }
@@ -524,7 +528,7 @@ function claimQuest(state: PlayerState, index: number): Outcome {
 }
 
 /** Les ordres que `execute` reçoit : le déplacement passe par `moves.ts`, la fourche par `paths.ts`. */
-type CellOrder = Exclude<Order, { readonly type: "moveCell" | "choosePath" }>;
+type CellOrder = Exclude<Order, { readonly type: "moveCell" | "choosePath" | "undoStart" }>;
 
 /** Où va un ordre : se déplacer, prendre une branche, ou tout le reste. */
 function dispatch(
@@ -534,6 +538,7 @@ function dispatch(
 ): Outcome {
   if (order.type === "moveCell") return startMove(state, order, context?.underAttack === true);
   if (order.type === "choosePath") return choosePath(state, order.path);
+  if (order.type === "undoStart") return undoStart(state, order.target);
   return execute(state, order, context);
 }
 

@@ -27,6 +27,7 @@ import { DAY_MS } from "./types";
 import { evaluateTier, seasonDay, seasonEndsAt } from "./unlock";
 import { spiesAt } from "./spy";
 import { energyAt } from "./world";
+import { closeStaleUndo } from "./undo-window";
 
 /** Le chantier achevé, le suivant de la file démarre à l'instant même. */
 function startNext(state: PlayerState, at: number, done: GameEvent): Step {
@@ -444,5 +445,6 @@ function advanceUntil(state: PlayerState, now: number): Step {
   events.push(...joined.events);
   const allied = contestStep(joined.state, now);
   events.push(...allied.events);
-  return { state: ensureIncoming(ensureQuests(allied.state, now), now), events };
+  const ready = ensureIncoming(ensureQuests(allied.state, now), now);
+  return { state: closeStaleUndo(ready), events };
 }

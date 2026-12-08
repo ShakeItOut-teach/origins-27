@@ -12,6 +12,7 @@ import type { UpkeepSeries } from "./hunt";
 import { capacity, productionRate } from "./stats";
 import { MICRO } from "./types";
 import type { OrderErrorCode, PlayerState, Step, Training } from "./types";
+import { openUndo } from "./undo-window";
 
 /** Ce que la cellule produit vraiment : la production, une fois la crise de saison comptée. */
 export function made(state: PlayerState, id: "sugar" | "bricks" | "proteins"): number {
@@ -277,17 +278,16 @@ export function trainTroop(
   ) {
     return { error: "insufficient" };
   }
-  return {
-    state: {
-      ...state,
-      resources: {
-        ...state.resources,
-        sugar: state.resources.sugar - sugar,
-        bricks: state.resources.bricks - bricks,
-        proteins: state.resources.proteins - proteins,
-      },
-      training: { troop, remaining: count, nextAt: state.now + trainMs(state, troop) },
+  const started: PlayerState = {
+    ...state,
+    resources: {
+      ...state.resources,
+      sugar: state.resources.sugar - sugar,
+      bricks: state.resources.bricks - bricks,
+      proteins: state.resources.proteins - proteins,
     },
-    events: [],
+    training: { troop, remaining: count, nextAt: state.now + trainMs(state, troop) },
   };
+  const launched = { target: "training", what: troop, level: count } as const;
+  return { state: openUndo(started, launched, { sugar, bricks, proteins }), events: [] };
 }

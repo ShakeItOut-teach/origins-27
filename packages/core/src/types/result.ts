@@ -20,6 +20,8 @@ export type OrderErrorCode =
   | "placeResting"
   | "noEnergy"
   | "noExpedition"
+  /** Rien à annuler : la minute est passée, ou ce qui a été lancé a déjà avancé (QV-12). */
+  | "nothingToUndo"
   | "troopsFull"
   | "noTroops"
   | "unknownPrey"

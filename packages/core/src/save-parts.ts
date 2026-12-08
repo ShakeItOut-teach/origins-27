@@ -5,10 +5,20 @@
  * les premières.
  * Comme pour tout le reste, une forme inattendue est refusée (règle B-20).
  */
-import { BALANCE, PIGMENT_IDS, REWARD_CHEST_KINDS, TROOP_IDS, TUTORIAL_IDS } from "@o27/data";
-import type { PigmentId, TroopId, TutorialId } from "@o27/data";
+import {
+  BALANCE,
+  EVOLUTION_IDS,
+  ORGANELLE_IDS,
+  PIGMENT_IDS,
+  RESOURCE_IDS,
+  REWARD_CHEST_KINDS,
+  TROOP_IDS,
+  TUTORIAL_IDS,
+  UNDO_TARGETS,
+} from "@o27/data";
+import type { PigmentId, TroopId, TutorialId, UndoTarget } from "@o27/data";
 import { PATH_TROOPS } from "./paths";
-import type { CellMove, OceanCell, PlayerState, RewardChest } from "./types";
+import type { CellMove, OceanCell, PlayerState, RewardChest, UndoWindow } from "./types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -60,9 +70,9 @@ function readChests(value: unknown): RewardChest[] {
 
 /**
  * Les champs facultatifs venus après coup : les coffres, les tutos récompensés, le pigment, les
- * ennemis déjà pillés.
+ * ennemis déjà pillés, le lancement encore annulable.
  */
-type Extras = Pick<PlayerState, "chests" | "tutorialRewards" | "pigment" | "beatenRivals">;
+type Extras = Pick<PlayerState, "chests" | "tutorialRewards" | "pigment" | "beatenRivals" | "undo">;
 
 /**
  * La liste des tutos récompensés n'est écrite que si elle n'est pas vide, et le pigment qu'une fois
@@ -77,6 +87,7 @@ export function writeExtras(state: PlayerState): Partial<Extras> {
     ...(tutorials.length === 0 ? {} : { tutorialRewards: [...tutorials] }),
     ...(state.pigment === null ? {} : { pigment: state.pigment }),
     ...(state.beatenRivals.length === 0 ? {} : { beatenRivals: [...state.beatenRivals] }),
+    ...(state.undo === null ? {} : { undo: { ...state.undo, paid: { ...state.undo.paid } } }),
   };
 }
 
@@ -101,6 +112,7 @@ export function readExtras(raw: Readonly<Record<string, unknown>>): Extras {
       tutorials && raw.tutorialRewards !== undefined ? readTutorials(raw.tutorialRewards) : [],
     pigment: readPigment(raw),
     beatenRivals: readBeaten(raw),
+    undo: readUndo(raw),
   };
 }
 
@@ -175,6 +187,43 @@ function readBeaten(raw: Readonly<Record<string, unknown>>): string[] {
     throw new TypeError("sauvegarde invalide : ennemis pillés");
   }
   return sorted;
+}
+
+/** Ce que chaque sorte de lancement peut nommer : un organite, une évolution, une troupe. */
+const UNDO_NAMES: Readonly<Record<UndoTarget, readonly string[]>> = {
+  construction: ORGANELLE_IDS,
+  research: EVOLUTION_IDS,
+  training: TROOP_IDS,
+};
+
+/** Avant la version 20 de l'état, rien n'est annulable (QV-12) ; absent : rien non plus. */
+function readUndo(raw: Readonly<Record<string, unknown>>): UndoWindow | null {
+  const known = typeof raw.version === "number" && raw.version >= 20;
+  if (!known || raw.undo === undefined || raw.undo === null) return null;
+  const value: unknown = raw.undo;
+  if (!isRecord(value) || !isRecord(value.paid))
+    throw new TypeError("sauvegarde invalide : annuler");
+  const target = UNDO_TARGETS.find((id) => id === value.target);
+  const { what, level, until, paid } = value;
+  if (
+    target === undefined ||
+    typeof what !== "string" ||
+    !UNDO_NAMES[target].includes(what) ||
+    !isCount(level) ||
+    level < 1 ||
+    !isCount(until) ||
+    !RESOURCE_IDS.every((id) => isCount(paid[id]))
+  ) {
+    throw new TypeError("sauvegarde invalide : annuler");
+  }
+  const amount = (id: (typeof RESOURCE_IDS)[number]): number => (isCount(paid[id]) ? paid[id] : 0);
+  return {
+    target,
+    what,
+    level,
+    until,
+    paid: { sugar: amount("sugar"), bricks: amount("bricks"), proteins: amount("proteins") },
+  };
 }
 
 /** Avant la version 15 de l'état, aucun pigment choisi : la teinte vient de la graine (ADR 0075). */

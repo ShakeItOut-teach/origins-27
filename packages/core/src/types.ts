@@ -32,6 +32,7 @@ export type {
   Research,
   RewardChest,
   Training,
+  UndoWindow,
 } from "./types/state";
 export type { GameEvent } from "./types/events";
 export type { OrderErrorCode, OrderResult, Step } from "./types/result";

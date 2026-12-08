@@ -45,7 +45,7 @@ export { GESTURE_KEEP_DAYS, GESTURE_MAX, GESTURES, GestureCountSchema } from "./
 export type { Gesture, Gestures } from "./gestures";
 export { SOUND_DEFAULTS, SOUND_EARLY_CUT_MS, SOUND_GESTURES } from "./sound";
 export type { SoundGesture } from "./sound";
-export { COMFORT_GESTURES } from "./comfort";
+export { COMFORT_GESTURES, UNDO } from "./comfort";
 export type { ComfortGesture } from "./comfort";
 export {
   UNLOCKS,

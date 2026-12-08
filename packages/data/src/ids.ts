@@ -169,6 +169,10 @@ export const FOSSIL_IDS = Object.keys(FOSSIL_AGES) as readonly FossilId[];
 export const BOOST_TARGETS = ["construction", "research"] as const;
 export type BoostTarget = (typeof BOOST_TARGETS)[number];
 
+/** Ce qu'on peut annuler dans la minute qui suit son lancement, tout rendu (QV-12, ADR 0082). */
+export const UNDO_TARGETS = ["construction", "research", "training"] as const;
+export type UndoTarget = (typeof UNDO_TARGETS)[number];
+
 /** La recherche militaire : de petits pouvoirs pour les cellules filles, de plus en plus chers. */
 export const DRILL_IDS = ["fury", "guard", "survival", "haste"] as const;
 export type DrillId = (typeof DRILL_IDS)[number];
@@ -283,6 +287,7 @@ export const ORDER_TYPES = [
   "claimTutorial",
   "choosePigment",
   "choosePath",
+  "undoStart",
 ] as const;
 export type OrderType = (typeof ORDER_TYPES)[number];
 

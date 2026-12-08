@@ -36,7 +36,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     condition: { counter: "harvests", atLeast: 10 },
     minDay: null,
     ui: ["buildSlots", "productionRate", "constructionTimer"],
-    orders: ["build"],
+    orders: ["build", "undoStart"],
   },
   {
     tier: 2,

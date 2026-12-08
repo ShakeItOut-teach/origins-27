@@ -6,7 +6,7 @@
 import type { PlayerState } from "./types";
 
 /** Typée par l'état : changer la version de la sauvegarde oblige à changer celle-ci. */
-export const SAVE_VERSION: PlayerState["version"] = 19;
+export const SAVE_VERSION: PlayerState["version"] = 20;
 
 /** Une partie (déjà lue en JSON) écrite dans une version plus récente que ce moteur. */
 export function isNewerSave(value: unknown): boolean {

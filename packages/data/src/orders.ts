@@ -16,6 +16,7 @@ import {
   PATH_IDS,
   TROOP_IDS,
   TUTORIAL_IDS,
+  UNDO_TARGETS,
 } from "./ids";
 import { PIGMENT_IDS } from "./pigments";
 import { PartySchema } from "./party";
@@ -126,6 +127,7 @@ export const OrderSchema = z.discriminatedUnion("type", [
   /** Retirer le dernier chantier de la file : il est remboursé. */
   z.strictObject({ type: z.literal("unqueue") }),
   /** Annuler ce qu'on vient de lancer, dans la minute : tout est rendu (QV-12). */
+  z.strictObject({ type: z.literal("undoStart"), target: z.enum(UNDO_TARGETS) }),
   /** Ouvrir un coffre de récompense en attente, désigné par sa place dans la liste. */
   z.strictObject({ type: z.literal("openReward"), index: z.number().int().min(0).max(99) }),
   /** Dépenser un accélérateur sur le chantier ou sur l'évolution en cours. */

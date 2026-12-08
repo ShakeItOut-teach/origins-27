@@ -233,7 +233,7 @@ describe("place dans la goutte", () => {
 
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
-    expect(back.state.version).toBe(19);
+    expect(back.state.version).toBe(20);
     expect(back.state.counters.harvests).toBe(3);
     expect(back.state.worldSeed).toBe(27);
     expect(back.state.slot).toBeGreaterThan(first.state.slot);
@@ -389,8 +389,27 @@ describe("océan et alliances", () => {
     expect(apex).toMatchObject({ status: "done", outcome: { ok: false, error: "locked" } });
     // La file de chantiers : un second chantier attend, puis on le retire, remboursé.
     // Le Noyau d'abord : c'est lui qui ouvre le niveau suivant des autres organites.
-    const first = await handleOrder(deps, ALICE, {
+    const launched = await handleOrder(deps, ALICE, {
       orderId: id(71),
+      order: { type: "upgrade", organelle: "nucleus" },
+    });
+    expect(launched).toMatchObject({ status: "done", outcome: { ok: true } });
+    // Annuler dans la minute (QV-12) : le chantier du Noyau est rendu ; ensuite, rien à annuler.
+    const undo = { type: "undoStart", target: "construction" } as const;
+    const undone = await handleOrder(deps, ALICE, { orderId: id(75), order: undo });
+    expect(undone).toMatchObject({
+      status: "done",
+      outcome: { ok: true },
+      state: { construction: null },
+    });
+    const twice = await handleOrder(deps, ALICE, { orderId: id(76), order: undo });
+    expect(twice).toMatchObject({ status: "done", outcome: { ok: false, error: "nothingToUndo" } });
+    const odd = { type: "undoStart", target: "boost" };
+    expect((await handleOrder(deps, ALICE, { orderId: id(77), order: odd })).status).toBe(
+      "invalid",
+    );
+    const first = await handleOrder(deps, ALICE, {
+      orderId: id(78),
       order: { type: "upgrade", organelle: "nucleus" },
     });
     expect(first).toMatchObject({ status: "done", outcome: { ok: true } });
@@ -410,6 +429,12 @@ describe("océan et alliances", () => {
     );
     const empty = await handleOrder(deps, ALICE, { orderId: id(74), order: { type: "unqueue" } });
     expect(empty).toMatchObject({ status: "done", outcome: { ok: false, error: "queueEmpty" } });
+    // Un chantier mis en file a fermé la fenêtre d'annulation, même retiré depuis (QV-12).
+    const closed = await handleOrder(deps, ALICE, { orderId: id(79), order: undo });
+    expect(closed).toMatchObject({
+      status: "done",
+      outcome: { ok: false, error: "nothingToUndo" },
+    });
     // Le journal a suivi le joueur côté serveur.
     expect(Array.isArray(boost.state.reports)).toBe(true);
     const wrong = await handleOrder(deps, ALICE, {

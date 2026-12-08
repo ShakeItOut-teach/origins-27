@@ -9,6 +9,7 @@ import { BALANCE, EVOLUTION_IDS, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
 import type { EvolutionId, ResourceId, StatId } from "@o27/data";
 import { MICRO } from "./types";
 import type { OrderErrorCode, PlayerState, Step } from "./types";
+import { openUndo } from "./undo-window";
 
 /**
  * Les totaux par statistique, gardés tant que les évolutions du joueur ne changent pas : ce
@@ -114,16 +115,15 @@ export function research(
   if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) {
     return { error: "insufficient" };
   }
-  return {
-    state: {
-      ...state,
-      resources: {
-        sugar: state.resources.sugar - offer.cost.sugar,
-        bricks: state.resources.bricks - offer.cost.bricks,
-        proteins: state.resources.proteins - offer.cost.proteins,
-      },
-      research: { evolution, toLevel: offer.toLevel, endsAt: state.now + offer.durationMs },
+  const started: PlayerState = {
+    ...state,
+    resources: {
+      sugar: state.resources.sugar - offer.cost.sugar,
+      bricks: state.resources.bricks - offer.cost.bricks,
+      proteins: state.resources.proteins - offer.cost.proteins,
     },
-    events: [],
+    research: { evolution, toLevel: offer.toLevel, endsAt: state.now + offer.durationMs },
   };
+  const launched = { target: "research", what: evolution, level: offer.toLevel } as const;
+  return { state: openUndo(started, launched, offer.cost), events: [] };
 }

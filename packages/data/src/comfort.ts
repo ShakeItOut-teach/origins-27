@@ -1,3 +1,11 @@
+import { z } from "zod";
+
+/**
+ * QV-12 : un chantier, une évolution ou des naissances qu'on vient de lancer s'annulent pendant
+ * ce temps-là, tout rendu (ADR 0082).
+ */
+export const UNDO = z.strictObject({ seconds: z.number().int().positive() }).parse({ seconds: 60 });
+
 /**
  * Le confort de jeu (ADR 0082) : ce qu'on en mesure (règle C-17). Chaque amélioration ajoute ici
  * ses gestes : des totaux par jour et par palier, rien de personnel.

@@ -44,11 +44,10 @@
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 122,
       "packages/client/src/ui/WorldView.tsx": 338,
-      "packages/core/src/apply.ts": 230,
+      "packages/core/src/apply.ts": 190,
       "packages/core/src/player.ts": 486,
       "packages/core/src/versus.ts": 63,
-      "packages/data/src/balance.ts": 97,
-      "packages/data/src/schema.ts": 96
+      "packages/data/src/balance.ts": 97
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › act": 13,
@@ -70,7 +69,7 @@
       "packages/client/src/ui/RivalsView.tsx › RivalSheet": 155,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 45,
       "packages/client/src/ui/TroopPanel.tsx › (sans nom)": 66,
-      "packages/client/src/ui/TroopPanel.tsx › TroopPanel": 33,
+      "packages/client/src/ui/TroopPanel.tsx › TroopPanel": 29,
       "packages/client/src/ui/WorldView.tsx › WorldView": 416,
       "packages/core/src/player.ts › deserializeState": 17,
       "packages/core/src/player.ts › serializeState": 151,
