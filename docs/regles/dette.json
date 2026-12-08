@@ -38,7 +38,7 @@
       "packages/server/src/war.ts › afterCommit": 3
     },
     "C-03/fichier": {
-      "packages/bots/src/human.ts": 114,
+      "packages/bots/src/human.ts": 110,
       "packages/client/src/App.tsx": 1114,
       "packages/client/src/cell/draw.ts": 237,
       "packages/client/src/cell/oceanLife.ts": 86,
@@ -47,12 +47,12 @@
       "packages/core/src/apply.ts": 230,
       "packages/core/src/player.ts": 486,
       "packages/core/src/versus.ts": 63,
-      "packages/data/src/balance.ts": 99,
-      "packages/data/src/schema.ts": 98
+      "packages/data/src/balance.ts": 97,
+      "packages/data/src/schema.ts": 96
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › act": 13,
-      "packages/bots/src/human.ts › simulateHuman": 326,
+      "packages/bots/src/human.ts › simulateHuman": 323,
       "packages/bots/src/simulate.ts › simulate": 183,
       "packages/client/src/App.tsx › App": 1007,
       "packages/client/src/App.tsx › OrganelleSheet": 10,

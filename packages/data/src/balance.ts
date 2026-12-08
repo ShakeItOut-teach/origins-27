@@ -131,8 +131,6 @@ export const BALANCE: Balance = BalanceSchema.parse({
     maxLevel: 10,
     costGrowthPercent: 150,
     timeGrowthPercent: 180,
-    dormantPerBranch: 1,
-    favouredPercent: 150,
   },
   evolutions: {
     venom: {

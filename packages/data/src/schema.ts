@@ -177,10 +177,6 @@ export const BalanceSchema = z.strictObject({
     /** Le coût et la durée sont multipliés par ces pourcentages à chaque niveau. */
     costGrowthPercent: z.number().int().min(100),
     timeGrowthPercent: z.number().int().min(100),
-    /** Nombre d'évolutions dormantes par branche, chaque saison. */
-    dormantPerBranch: nonNegativeInt,
-    /** Effet d'une évolution favorisée par la saison, en pourcentage de l'effet normal. */
-    favouredPercent: z.number().int().min(100),
   }),
   evolutions: z.record(
     z.enum(EVOLUTION_IDS),

@@ -77,9 +77,8 @@ export type StatId = (typeof STAT_IDS)[number];
 export const SEASON_DAYS = 27;
 
 /**
- * Les évolutions : des caractères que le Noyau exprime, niveau après niveau. Trois branches.
- * Chaque saison, quelques-unes sont dormantes et d'autres favorisées : on ne joue jamais deux
- * fois la même cellule.
+ * Les évolutions : des caractères que le Noyau exprime, niveau après niveau. Trois branches. Les
+ * douze s'expriment dans toutes les saisons (le tirage « dormante / favorisée » est retiré, RJ-03).
  */
 export const EVOLUTION_BRANCHES = ["combat", "defense", "harvest"] as const;
 export type EvolutionBranch = (typeof EVOLUTION_BRANCHES)[number];
