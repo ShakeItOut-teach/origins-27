@@ -35,5 +35,24 @@ export const COMFORT_GESTURES = [
   "questKept",
   // QV-12 : « Annuler » touché dans la minute qui suit un lancement, tout rendu.
   "undo",
+  // QV-14 : « Masquer » touché sous le message d'un joueur du banc.
+  "chatHide",
+  // QV-15 : « Répondre » touché (le message est cité)…
+  "chatQuote",
+  // … et « Retirer » touché sous son propre message.
+  "chatTakeBack",
 ] as const;
 export type ComfortGesture = (typeof COMFORT_GESTURES)[number];
+
+/**
+ * La discussion du banc (QV-14, QV-15) : au plus `hideMax` joueurs masqués par joueur et par
+ * saison ; son propre message se retire pendant `takeBackSeconds` ; « Répondre » cite au plus
+ * `quoteLength` caractères du message.
+ */
+export const CHAT_COMFORT = z
+  .strictObject({
+    hideMax: z.number().int().min(1).max(200),
+    takeBackSeconds: z.number().int().positive().max(600),
+    quoteLength: z.number().int().min(10).max(100),
+  })
+  .parse({ hideMax: 50, takeBackSeconds: 120, quoteLength: 60 });

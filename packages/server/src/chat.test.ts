@@ -1,4 +1,4 @@
-import { BALANCE } from "@o27/data";
+import { BALANCE, CHAT_COMFORT } from "@o27/data";
 import { DAY_MS, advance, createPlayer, readCrowd, serializeState } from "@o27/core";
 import type { BannerId } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -99,6 +99,67 @@ describe("la discussion d'alliance", () => {
     time.now += RULES.keepDays * DAY_MS + 1;
     const later = await handleChat(chat, "bob", {});
     expect(later.status === "done" && later.messages).toEqual([]);
+  });
+  it("masquer un joueur cache ses messages pour soi seul ; la liste se défait (QV-14)", async () => {
+    const { chat } = setup();
+    await handleChat(chat, "alice", { texte: "message d Alicia" });
+    await handleChat(chat, "carol", { texte: "message de Carola" });
+    const [fromAlice, fromCarol] = chat.all().map((entry) => entry.id);
+    // On ne masque ni soi-même, ni un joueur hors de son banc.
+    await handleChat(chat, "alice", { masquer: fromAlice ?? 0 });
+    await handleChat(chat, "eve", { masquer: fromAlice ?? 0 });
+    const hidden = await handleChat(chat, "bob", { masquer: fromAlice ?? 0 });
+    expect(hidden.status === "done" && hidden.messages.map((entry) => entry.text)).toEqual([
+      "message de Carola",
+    ]);
+    expect(hidden.status === "done" && hidden.hidden).toEqual([{ slot: 1, name: "Alicia" }]);
+    // Masquer deux fois ne double pas la liste ; Carola lit toujours Alicia.
+    await handleChat(chat, "bob", { masquer: fromAlice ?? 0 });
+    const carol = await handleChat(chat, "carol", {});
+    expect(carol.status === "done" && carol.messages).toHaveLength(2);
+    expect(carol.status === "done" && carol.hidden).toEqual([]);
+    // Un nouveau message d Alicia reste caché pour Bobus.
+    await handleChat(chat, "alice", { texte: "encore moi" });
+    const again = await handleChat(chat, "bob", {});
+    expect(again.status === "done" && again.hidden).toHaveLength(1);
+    expect(again.status === "done" && again.messages.map((entry) => entry.id)).toEqual([fromCarol]);
+    const back = await handleChat(chat, "bob", { demasquer: 1 });
+    expect(back.status === "done" && back.messages).toHaveLength(3);
+    expect(back.status === "done" && back.hidden).toEqual([]);
+  });
+
+  it("au plus CHAT_COMFORT.hideMax joueurs masqués", async () => {
+    const many: Record<string, { banner: string; slot: number; name: string }> = {};
+    for (let slot = 0; slot <= CHAT_COMFORT.hideMax + 1; slot += 1) {
+      many[`p${String(slot)}`] = { banner: "aby", slot, name: `N${String(slot)}` };
+    }
+    const chat = createMemoryChat(
+      (id) => many[id] ?? null,
+      () => 1_000_000,
+    );
+    for (let slot = 1; slot <= CHAT_COMFORT.hideMax + 1; slot += 1) {
+      await chat.write(`p${String(slot)}`, "bonjour");
+    }
+    for (const entry of chat.all()) await handleChat(chat, "p0", { masquer: entry.id });
+    const seen = await handleChat(chat, "p0", {});
+    expect(seen.status === "done" && seen.hidden).toHaveLength(CHAT_COMFORT.hideMax);
+    expect(seen.status === "done" && seen.messages).toHaveLength(1);
+    expect(await chat.hide("p0", chat.all().at(-1)?.id ?? 0)).toBe("full");
+  });
+
+  it("retirer son propre message, pendant CHAT_COMFORT.takeBackSeconds seulement (QV-15)", async () => {
+    const { chat, time } = setup();
+    await handleChat(chat, "alice", { texte: "oups" });
+    await handleChat(chat, "alice", { texte: "gardé" });
+    const [first, second] = chat.all().map((entry) => entry.id);
+    // Pas le message d un autre.
+    await handleChat(chat, "bob", { retirer: first ?? 0 });
+    expect(chat.all()).toHaveLength(2);
+    const gone = await handleChat(chat, "alice", { retirer: first ?? 0 });
+    expect(gone.status === "done" && gone.messages.map((entry) => entry.text)).toEqual(["gardé"]);
+    time.now += CHAT_COMFORT.takeBackSeconds * 1000 + 1;
+    expect(await chat.takeBack("alice", second ?? 0)).toBe(false);
+    expect(chat.all()).toHaveLength(1);
   });
 });
 

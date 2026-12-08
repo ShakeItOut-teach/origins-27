@@ -6,7 +6,7 @@
  */
 import { DAY_MS } from "@o27/core";
 import { BALANCE, CHEAT } from "@o27/data";
-import type { ChatMessage, ChatRepository } from "./chat";
+import type { ChatMessage, ChatRepository, HiddenPlayer } from "./chat";
 import { CHAT_LIMITS } from "./chat";
 import type { CommunityRepository } from "./community";
 import { DbFailure, isRecord, mustCall, unreadable } from "./db";
@@ -49,6 +49,10 @@ function isChatMessage(value: unknown): value is ChatMessage {
     typeof value.mine === "boolean" &&
     typeof value.reported === "boolean"
   );
+}
+
+function isHiddenPlayer(value: unknown): value is HiddenPlayer {
+  return isRecord(value) && typeof value.slot === "number" && typeof value.name === "string";
 }
 
 function readAttack(row: unknown): AttackRow {
@@ -265,6 +269,41 @@ function chatOf(db: DbClient, season: number): ChatRepository {
         p_joueur: player,
         p_message: id,
         p_masquer_apres: CHAT_LIMITS.hideAfterReports,
+      });
+      return data === true;
+    },
+    async hidden(player) {
+      const data = await mustCall(db, "lire_masques", {
+        p_saison: season,
+        p_joueur: player,
+        p_max: CHAT_LIMITS.hideMax,
+      });
+      if (!Array.isArray(data) || !data.every(isHiddenPlayer)) throw unreadable("lire_masques");
+      return data;
+    },
+    async hide(player, id) {
+      const data = await mustCall(db, "masquer_joueur", {
+        p_saison: season,
+        p_joueur: player,
+        p_message: id,
+        p_max: CHAT_LIMITS.hideMax,
+      });
+      return data === "ok" ? "done" : data === "plein" ? "full" : "no";
+    },
+    async unhide(player, slot) {
+      const data = await mustCall(db, "demasquer_joueur", {
+        p_saison: season,
+        p_joueur: player,
+        p_place: slot,
+      });
+      return data === true;
+    },
+    async takeBack(player, id) {
+      const data = await mustCall(db, "retirer_message", {
+        p_saison: season,
+        p_joueur: player,
+        p_message: id,
+        p_secondes: CHAT_LIMITS.takeBackSeconds,
       });
       return data === true;
     },

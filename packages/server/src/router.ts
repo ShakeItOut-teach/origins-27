@@ -6,7 +6,8 @@
  *   POST …/avis       → garde l'avis du joueur { rating, text, lang }
  *   POST …/musee      → les planches du Muséum du joueur
  *   POST …/fils       → les fils d'alliance du joueur : attaques et espionnages de son banc
- *   POST …/discussion → la discussion de son banc : lire, écrire { texte }, signaler { signaler }
+ *   POST …/discussion → la discussion de son banc : lire, écrire { texte }, signaler { signaler },
+ *                       masquer { masquer }, démasquer { demasquer }, retirer { retirer }
  *   POST …/stats      → les statistiques du jeu, pour un gardien seulement
  *   POST …/triche     → les signalements de triche, pour un gardien seulement { ecarter }
  *   POST …/supprimer  → supprime le compte du joueur et tout ce qui est à lui { confirm }

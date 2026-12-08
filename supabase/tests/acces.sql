@@ -3302,6 +3302,200 @@ end;
 $$;
 set local enable_seqscan = on;
 
+-- 8 decies. La discussion plus confortable (QV-14, QV-15 ; ADR 0082) : masquer un joueur cache
+-- ses messages pour soi seul, dans son banc seulement, au plus `p_max` joueurs ; la liste ne dit
+-- que la place et le nom ; on ne masque plus une place ; les masques d'une saison plus ancienne
+-- partent au masque suivant ; on retire son propre message, et seulement pendant `p_secondes`.
+reset role;
+do $$
+declare
+  ana constant uuid := '00000000-0000-4000-8000-0000000d0001';
+  ben constant uuid := '00000000-0000-4000-8000-0000000d0002';
+  cle constant uuid := '00000000-0000-4000-8000-0000000d0003';
+  dan constant uuid := '00000000-0000-4000-8000-0000000d0004';
+  ancienne bigint;
+  saison bigint;
+  de_ben bigint;
+  de_cle bigint;
+  de_dan bigint;
+  lus jsonb;
+begin
+  insert into auth.users (id) values (ana), (ben), (cle), (dan);
+  insert into public.saisons (debut, graine) values ('2002-02-02', 3) returning id into ancienne;
+  insert into public.saisons (debut, graine) values ('2002-03-01', 4) returning id into saison;
+  -- Ana, Ben et Clé sous « tox » ; Dan sous « aby ».
+  perform public.montrer_vitrine(ana, saison, 1, '{"slot":1,"name":"Ana","banner":"tox","tier":9}');
+  perform public.montrer_vitrine(ben, saison, 2, '{"slot":2,"name":"Ben","banner":"tox","tier":9}');
+  perform public.montrer_vitrine(cle, saison, 3, '{"slot":3,"name":"Clé","banner":"tox","tier":9}');
+  perform public.montrer_vitrine(dan, saison, 4, '{"slot":4,"name":"Dan","banner":"aby","tier":9}');
+  perform public.ecrire_message(saison, ana, 'Bonjour', 9, 5, 7);
+  perform public.ecrire_message(saison, ben, 'Salut', 9, 5, 7);
+  perform public.ecrire_message(saison, cle, 'Coucou', 9, 5, 7);
+  perform public.ecrire_message(saison, dan, 'Hors banc', 9, 5, 7);
+  select m.id into strict de_ben from public.messages_alliance m where m.auteur = ben;
+  select m.id into strict de_cle from public.messages_alliance m where m.auteur = cle;
+  select m.id into strict de_dan from public.messages_alliance m where m.auteur = dan;
+
+  -- Masquer : pas soi-même, pas hors de son banc.
+  if public.masquer_joueur(saison, ben, de_ben, 50) <> 'non' then
+    raise exception 'ECHEC : on se masque soi-même';
+  end if;
+  if public.masquer_joueur(saison, ana, de_dan, 50) <> 'non' then
+    raise exception 'ECHEC : on masque un joueur hors de son banc';
+  end if;
+  if public.masquer_joueur(saison, ana, de_ben, 50) <> 'ok'
+    or public.masquer_joueur(saison, ana, de_ben, 50) <> 'ok' then
+    raise exception 'ECHEC : Ana ne peut pas masquer Ben';
+  end if;
+  if (select count(*) from public.masques_discussion) <> 1 then
+    raise exception 'ECHEC : masquer deux fois le même joueur double le masque';
+  end if;
+  lus := public.lire_messages(saison, ana, 9, 7);
+  if jsonb_array_length(lus) <> 2 or lus::text like '%Salut%' then
+    raise exception 'ECHEC : Ana lit encore Ben après l''avoir masqué : %', lus;
+  end if;
+  if jsonb_array_length(public.lire_messages(saison, cle, 9, 7)) <> 3 then
+    raise exception 'ECHEC : le masque d''Ana cache Ben aux autres';
+  end if;
+  if public.lire_masques(saison, ana, 50) <> '[{"slot":2,"name":"Ben"}]'::jsonb then
+    raise exception 'ECHEC : la liste des masqués est fausse : %', public.lire_masques(saison, ana, 50);
+  end if;
+  if public.lire_masques(saison, ana, 50)::text like '%00000000-0000-4000-8000%' then
+    raise exception 'ECHEC : la liste des masqués dit à quel compte appartient un joueur';
+  end if;
+  -- Un nouveau message de Ben reste caché pour Ana.
+  perform public.ecrire_message(saison, ben, 'Encore moi', 9, 5, 7);
+  if public.lire_messages(saison, ana, 9, 7)::text like '%Encore moi%' then
+    raise exception 'ECHEC : un nouveau message d''un joueur masqué se lit';
+  end if;
+
+  -- La limite : au plus `p_max` joueurs masqués.
+  if public.masquer_joueur(saison, ana, de_cle, 1) <> 'plein' then
+    raise exception 'ECHEC : la limite des joueurs masqués n''est pas tenue';
+  end if;
+
+  -- Ne plus masquer : par la place, seulement ses propres masques.
+  if public.demasquer_joueur(saison, cle, 2) then
+    raise exception 'ECHEC : on défait le masque d''un autre';
+  end if;
+  if not public.demasquer_joueur(saison, ana, 2)
+    or jsonb_array_length(public.lire_messages(saison, ana, 9, 7)) <> 4
+    or public.lire_masques(saison, ana, 50) <> '[]'::jsonb then
+    raise exception 'ECHEC : Ana ne peut plus lire Ben après l''avoir démasqué';
+  end if;
+
+  -- La purge : un masque d'une saison plus ancienne part au masque suivant.
+  insert into public.masques_discussion (saison, joueur, auteur, place, nom)
+  values (ancienne, ana, dan, 4, 'Dan');
+  perform public.masquer_joueur(saison, ana, de_cle, 50);
+  if exists (select 1 from public.masques_discussion k where k.saison = ancienne) then
+    raise exception 'ECHEC : les masques d''une saison plus ancienne ne sont pas purgés';
+  end if;
+
+  -- Retirer : son propre message seulement, et seulement peu après l'avoir écrit.
+  if public.retirer_message(saison, ana, de_ben, 120) then
+    raise exception 'ECHEC : on retire le message d''un autre';
+  end if;
+  perform public.signaler_message(saison, ana, de_ben, 5);
+  if not public.retirer_message(saison, ben, de_ben, 120)
+    or exists (select 1 from public.messages_alliance m where m.id = de_ben)
+    or exists (select 1 from public.signalements_messages s where s.message = de_ben) then
+    raise exception 'ECHEC : Ben ne peut pas retirer son message, ou ses signalements restent';
+  end if;
+  update public.messages_alliance set cree_le = now() - interval '121 seconds' where id = de_cle;
+  if public.retirer_message(saison, cle, de_cle, 120) then
+    raise exception 'ECHEC : un message se retire après le délai';
+  end if;
+
+  -- Supprimer le compte de celui qui masque, ou du joueur masqué, efface le masque.
+  delete from auth.users where id = cle;
+  if exists (select 1 from public.masques_discussion k where k.auteur = cle) then
+    raise exception 'ECHEC : le masque d''un compte supprimé reste';
+  end if;
+end;
+$$;
+
+-- Ni un joueur ni un visiteur ne lit les masques ou n'appelle ces fonctions sans le serveur.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000d0001","role":"authenticated"}';
+do $$
+begin
+  begin
+    perform count(*) from public.masques_discussion;
+    raise exception 'ECHEC : un joueur lit la table des masques';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.masquer_joueur(1, '00000000-0000-4000-8000-0000000d0001', 1, 50);
+    raise exception 'ECHEC : un joueur masque sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.demasquer_joueur(1, '00000000-0000-4000-8000-0000000d0001', 1);
+    raise exception 'ECHEC : un joueur démasque sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.lire_masques(1, '00000000-0000-4000-8000-0000000d0001', 50);
+    raise exception 'ECHEC : un joueur lit des masques sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.retirer_message(1, '00000000-0000-4000-8000-0000000d0001', 1, 120);
+    raise exception 'ECHEC : un joueur retire un message sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+do $$
+begin
+  begin
+    perform public.lire_masques(1, '00000000-0000-4000-8000-0000000d0001', 50);
+    raise exception 'ECHEC : un visiteur lit des masques';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+-- Les plans (règle B-12) : le masque d'un lecteur, lu pour chaque message, et la liste de ses
+-- masques passent par la clé ; la purge par saison et la suppression d'un compte masqué par
+-- leur index.
+reset role;
+insert into public.masques_discussion (saison, joueur, auteur, place, nom)
+select s.id, u.id, v.id, 0, 'P'
+from (select id from public.saisons order by debut limit 1) s,
+  (select id from auth.users order by id limit 40) u,
+  (select id from auth.users order by id desc limit 40) v
+where u.id <> v.id
+on conflict do nothing;
+analyze public.masques_discussion;
+set local enable_seqscan = off;
+do $$
+declare
+  s bigint;
+  j uuid;
+begin
+  select k.saison, k.joueur into strict s, j from public.masques_discussion k limit 1;
+  perform pg_temp.plan_par_index(format(
+    'select 1 from public.masques_discussion k where k.saison = %s and k.joueur = %L '
+    'and k.auteur = %L', s, j, j),
+    'masques_discussion', 'masques_discussion_pkey');
+  perform pg_temp.plan_par_index(format(
+    'select k.place, k.nom from public.masques_discussion k where k.saison = %s '
+    'and k.joueur = %L order by k.cree_le limit 50', s, j),
+    'masques_discussion', 'masques_discussion_pkey');
+  perform pg_temp.plan_par_index(format(
+    'select k.joueur from public.masques_discussion k where k.saison = %s limit 100', s),
+    'masques_discussion', 'masques_par_saison|masques_discussion_pkey');
+  perform pg_temp.plan_par_index(format(
+    'select k.joueur from public.masques_discussion k where k.auteur = %L', j),
+    'masques_discussion', 'masques_par_auteur');
+end;
+$$;
+set local enable_seqscan = on;
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$
@@ -3323,6 +3517,7 @@ begin
     or exists (select 1 from public.espionnages e where e.espion = alice or e.cible = alice)
     or exists (select 1 from public.votes_chef v where v.votant = alice)
     or exists (select 1 from public.messages_alliance m where m.auteur = alice)
+    or exists (select 1 from public.masques_discussion k where k.joueur = alice or k.auteur = alice)
     or exists (select 1 from public.debits d where d.joueur = alice)
     or exists (select 1 from public.places p where p.joueur = alice)
     or exists (select 1 from public.fins_de_saison f where f.joueur = alice)

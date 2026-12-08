@@ -14,4 +14,7 @@ export const COMFORT_GESTURE_NAMES: Readonly<Record<ComfortGesture, TextKey>> = 
   chestAll: "gesture.chestAll",
   questKept: "gesture.questKept",
   undo: "gesture.undo",
+  chatHide: "gesture.chatHide",
+  chatQuote: "gesture.chatQuote",
+  chatTakeBack: "gesture.chatTakeBack",
 };

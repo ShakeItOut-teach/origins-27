@@ -8,9 +8,11 @@
  * - pas de lien cliquable : une adresse devient « [lien] » ;
  * - un bouton « signaler » ; un message signalé par plusieurs membres est masqué ;
  * - les messages sont gardés une semaine, puis effacés ;
+ * - chacun peut masquer, pour lui seul, les messages d'un joueur du banc (QV-14), et retirer
+ *   son propre message peu après l'avoir écrit (QV-15) ;
  * - aucun texte libre ne sort du banc.
  */
-import { BALANCE, ChatRequestSchema } from "@o27/data";
+import { BALANCE, CHAT_COMFORT, ChatRequestSchema } from "@o27/data";
 
 const RULES = BALANCE.alliance.chat;
 
@@ -20,7 +22,15 @@ export const CHAT_LIMITS = {
   perMinute: RULES.perMinute,
   keepDays: RULES.keepDays,
   hideAfterReports: RULES.hideAfterReports,
+  hideMax: CHAT_COMFORT.hideMax,
+  takeBackSeconds: CHAT_COMFORT.takeBackSeconds,
 } as const;
+
+/** Un joueur masqué : sa place et son nom, jamais son compte (règle B-18). */
+export interface HiddenPlayer {
+  readonly slot: number;
+  readonly name: string;
+}
 
 /** Un message tel que le joueur le lit. */
 export interface ChatMessage {
@@ -42,6 +52,14 @@ export interface ChatRepository {
   readonly write: (playerId: string, text: string) => Promise<"done" | "noBench" | "tooMany">;
   /** Signale un message de son banc. Faux s'il n'existe pas ou n'est pas de son banc. */
   readonly report: (playerId: string, id: number) => Promise<boolean>;
+  /** Les joueurs qu'il a masqués, dans l'ordre où il l'a fait. */
+  readonly hidden: (playerId: string) => Promise<HiddenPlayer[]>;
+  /** Masque l'auteur d'un message de son banc ; « full » au-delà de `hideMax` joueurs. */
+  readonly hide: (playerId: string, id: number) => Promise<"done" | "full" | "no">;
+  /** Ne masque plus le joueur de cette place. */
+  readonly unhide: (playerId: string, slot: number) => Promise<boolean>;
+  /** Retire son propre message, pendant `takeBackSeconds` après l'avoir écrit. */
+  readonly takeBack: (playerId: string, id: number) => Promise<boolean>;
 }
 
 /**
@@ -156,15 +174,21 @@ export function cleanMessage(raw: unknown): string | null {
 }
 
 export type ChatReply =
-  | { readonly status: "done"; readonly messages: readonly ChatMessage[] }
+  | {
+      readonly status: "done";
+      readonly messages: readonly ChatMessage[];
+      readonly hidden: readonly HiddenPlayer[];
+    }
   /** Pas de banc : pas de discussion. */
   | { readonly status: "closed" }
   | { readonly status: "invalid" }
   | { readonly status: "tooMany" };
 
 /**
- * Lire, écrire ou signaler. `body` vient du client : `{ texte }` pour écrire, `{ signaler }`
- * pour signaler un message, rien pour lire. On renvoie toujours la discussion à jour.
+ * Lire, écrire, signaler, masquer ou retirer. `body` vient du client : `{ texte }` pour écrire,
+ * `{ signaler }`, `{ masquer }` ou `{ retirer }` avec l'identifiant d'un message,
+ * `{ demasquer }` avec une place, rien pour lire. On renvoie toujours la discussion à jour ; un
+ * masque refusé (plus de `hideMax` joueurs) se voit à la liste des masqués, déjà pleine.
  */
 export async function handleChat(
   chat: ChatRepository,
@@ -182,11 +206,45 @@ export async function handleChat(
     if (written === "tooMany") return { status: "tooMany" };
   } else if ("signaler" in request) {
     await chat.report(playerId, request.signaler);
+  } else if ("masquer" in request) {
+    await chat.hide(playerId, request.masquer);
+  } else if ("demasquer" in request) {
+    await chat.unhide(playerId, request.demasquer);
+  } else if ("retirer" in request) {
+    await chat.takeBack(playerId, request.retirer);
   }
   const messages = await chat.read(playerId);
-  return messages === null ? { status: "closed" } : { status: "done", messages };
+  if (messages === null) return { status: "closed" };
+  return { status: "done", messages, hidden: await chat.hidden(playerId) };
 }
 
+/** Les masques de la discussion en mémoire (QV-14) : pour chacun, les auteurs qu'il a masqués. */
+function memoryMasks() {
+  const masks = new Map<string, { author: string; slot: number; name: string }[]>();
+  const of = (playerId: string): { author: string; slot: number; name: string }[] =>
+    masks.get(playerId) ?? [];
+  return {
+    hides: (playerId: string, author: string): boolean =>
+      of(playerId).some((mask) => mask.author === author),
+    hidden: (playerId: string): HiddenPlayer[] =>
+      of(playerId).map(({ slot, name }) => ({ slot, name })),
+    add(playerId: string, mask: { author: string; slot: number; name: string }): "done" | "full" {
+      const list = of(playerId);
+      if (list.some((entry) => entry.author === mask.author)) return "done";
+      if (list.length >= CHAT_COMFORT.hideMax) return "full";
+      masks.set(playerId, [...list, mask]);
+      return "done";
+    },
+    remove(playerId: string, slot: number): boolean {
+      const list = of(playerId);
+      const kept = list.filter((mask) => mask.slot !== slot);
+      masks.set(playerId, kept);
+      return kept.length < list.length;
+    },
+  };
+}
+
+/** Un message gardé par la discussion en mémoire. */
 interface Stored {
   readonly id: number;
   readonly banner: string;
@@ -219,6 +277,7 @@ export function createMemoryChat(
   clock: () => number,
 ): ChatRepository & { readonly all: () => readonly (ChatMessage & { readonly banner: string })[] } {
   const messages: Stored[] = [];
+  const masks = memoryMasks();
   let next = 1;
   const keepMs = RULES.keepDays * 86_400_000;
   /** Le message d'un autre joueur de son banc, ou `undefined`. */
@@ -238,7 +297,8 @@ export function createMemoryChat(
         (entry) =>
           entry.at > clock() - keepMs &&
           entry.banner === bench.banner &&
-          entry.reports.size < RULES.hideAfterReports,
+          entry.reports.size < RULES.hideAfterReports &&
+          !masks.hides(playerId, entry.author),
       );
       return Promise.resolve(seen.map((entry) => asRead(entry, playerId)));
     },
@@ -266,6 +326,24 @@ export function createMemoryChat(
       const found = othersMessage(playerId, id);
       found?.reports.add(playerId);
       return Promise.resolve(found !== undefined);
+    },
+    hidden: (playerId) => Promise.resolve(masks.hidden(playerId)),
+    hide(playerId, id) {
+      const found = othersMessage(playerId, id);
+      if (found === undefined) return Promise.resolve("no");
+      const { author, slot, name } = found;
+      return Promise.resolve(masks.add(playerId, { author, slot, name }));
+    },
+    unhide: (playerId, slot) => Promise.resolve(masks.remove(playerId, slot)),
+    takeBack(playerId, id) {
+      const at = messages.findIndex(
+        (entry) =>
+          entry.id === id &&
+          entry.author === playerId &&
+          entry.at > clock() - CHAT_COMFORT.takeBackSeconds * 1000,
+      );
+      if (at !== -1) messages.splice(at, 1);
+      return Promise.resolve(at !== -1);
     },
   };
 }

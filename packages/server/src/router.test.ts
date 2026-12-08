@@ -488,8 +488,13 @@ describe("/discussion", () => {
     t.db.answer("lire_messages", () => [MESSAGE]);
     t.db.answer("ecrire_message", () => "ok");
     t.db.answer("signaler_message", () => true);
+    t.db.answer("lire_masques", () => [HIDDEN]);
+    t.db.answer("masquer_joueur", () => "ok");
+    t.db.answer("demasquer_joueur", () => true);
+    t.db.answer("retirer_message", () => true);
     return t;
   }
+  const HIDDEN = { slot: 4, name: "Eva" };
   const READ = {
     p_saison: 1,
     p_joueur: "joueur-1",
@@ -497,15 +502,48 @@ describe("/discussion", () => {
     p_jours: CHAT_LIMITS.keepDays,
   };
 
-  it("lire : 200 { status: done, messages }", async () => {
+  it("lire : 200 { status: done, messages, hidden }", async () => {
     const t = chat();
     const reply = await t.post("discussion", {});
     expect(reply).toEqual({
       status: 200,
       headers: JSON_HEADERS,
-      body: { status: "done", messages: [MESSAGE] },
+      body: { status: "done", messages: [MESSAGE], hidden: [HIDDEN] },
     });
     expect(t.db.argsOf("lire_messages")).toEqual([READ]);
+    expect(t.db.argsOf("lire_masques")).toEqual([
+      { p_saison: 1, p_joueur: "joueur-1", p_max: CHAT_LIMITS.hideMax },
+    ]);
+  });
+
+  it("masquer, ne plus masquer, retirer : la base reçoit le message, la place, les limites", async () => {
+    const t = chat();
+    expect((await t.post("discussion", { masquer: 7 })).status).toBe(200);
+    expect(t.db.argsOf("masquer_joueur")).toEqual([
+      { p_saison: 1, p_joueur: "joueur-1", p_message: 7, p_max: CHAT_LIMITS.hideMax },
+    ]);
+    expect((await t.post("discussion", { demasquer: 4 })).status).toBe(200);
+    expect(t.db.argsOf("demasquer_joueur")).toEqual([
+      { p_saison: 1, p_joueur: "joueur-1", p_place: 4 },
+    ]);
+    expect((await t.post("discussion", { retirer: 9 })).status).toBe(200);
+    expect(t.db.argsOf("retirer_message")).toEqual([
+      {
+        p_saison: 1,
+        p_joueur: "joueur-1",
+        p_message: 9,
+        p_secondes: CHAT_LIMITS.takeBackSeconds,
+      },
+    ]);
+    // Un masque refusé (liste pleine) ne change pas la réponse : la liste dit qu'elle est pleine.
+    t.db.answer("masquer_joueur", () => "plein");
+    const full = await t.post("discussion", { masquer: 8 });
+    expect(full.status).toBe(200);
+    expect(t.names().slice(-3)).toEqual(["masquer_joueur", "lire_messages", "lire_masques"]);
+    // Une place hors bornes, un identifiant négatif : refusés avant la base.
+    expect((await t.post("discussion", { demasquer: -1 })).status).toBe(400);
+    expect((await t.post("discussion", { retirer: 0 })).status).toBe(400);
+    expect((await t.post("discussion", { masquer: 1, retirer: 1 })).status).toBe(400);
   });
 
   it("écrire : le message nettoyé part en base, avec le rythme permis", async () => {
@@ -515,7 +553,7 @@ describe("/discussion", () => {
     expect(t.db.argsOf("ecrire_message")).toEqual([
       { ...READ, p_texte: "Salut à tous", p_par_minute: CHAT_LIMITS.perMinute },
     ]);
-    expect(t.names().slice(-2)).toEqual(["ecrire_message", "lire_messages"]);
+    expect(t.names().slice(-3)).toEqual(["ecrire_message", "lire_messages", "lire_masques"]);
   });
 
   it("signaler : la base reçoit le message et le seuil de masquage", async () => {
@@ -557,7 +595,10 @@ describe("/discussion", () => {
     expect((await t.post("discussion", { texte: "x" })).status).toBe(500);
     t.db.fail("signaler_message", { message: "signal" });
     expect((await t.post("discussion", { signaler: 2 })).status).toBe(500);
-    expect(t.logs).toHaveLength(4);
+    t.db.answer("signaler_message", () => true);
+    t.db.answer("lire_masques", () => [{ slot: "4", name: "Eva" }]);
+    expect((await t.post("discussion", {})).status).toBe(500);
+    expect(t.logs).toHaveLength(5);
   });
 });
 

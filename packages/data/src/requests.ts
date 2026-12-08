@@ -6,11 +6,15 @@ import { z } from "zod";
 
 /**
  * Une demande à la discussion d'alliance : écrire (`texte`), signaler un message (`signaler`),
- * ou rien pour lire. La longueur exacte est jugée par le serveur, après nettoyage.
+ * masquer son auteur (`masquer`, l'identifiant d'un de ses messages), ne plus masquer la place
+ * d'un joueur (`demasquer`), retirer son propre message (`retirer`), ou rien pour lire. La longueur exacte est jugée par le serveur, après nettoyage.
  */
 export const ChatRequestSchema = z.union([
   z.strictObject({ texte: z.string().max(4000) }),
   z.strictObject({ signaler: z.number().int().positive().max(Number.MAX_SAFE_INTEGER) }),
+  z.strictObject({ masquer: z.number().int().positive().max(Number.MAX_SAFE_INTEGER) }),
+  z.strictObject({ demasquer: z.number().int().min(0).max(100_000) }),
+  z.strictObject({ retirer: z.number().int().positive().max(Number.MAX_SAFE_INTEGER) }),
   z.strictObject({}),
 ]);
 export type ChatRequest = z.infer<typeof ChatRequestSchema>;
