@@ -171,14 +171,13 @@ export function useTutorial(input: TutorialInput): TutorialView {
     if (due !== null) setReward(got);
   }, []);
 
-  // À chaque rendu : la saison, puis un tuto commence, ou celui en cours se termine.
+  // À chaque rendu : la saison (et une récompense gardée à montrer), puis un tuto commence, ou
+  // celui en cours se termine.
   useEffect(() => {
     apply(
       seasonMove(current.current, {
         free: latest.current.free && latest.current.store.isReady(),
-        season: latest.current.state.seasonStart,
-        tier: latest.current.state.tier,
-        send: latest.current.store.send,
+        state: latest.current.state,
       }),
     );
     apply(advance(current.current, sceneOf(latest.current)));

@@ -1,7 +1,6 @@
-import { applyOrder, createPlayer } from "@o27/core";
-import type { OrderResult } from "@o27/core";
+import { createPlayer } from "@o27/core";
 import { tutorialChapter } from "@o27/data";
-import type { Order, TutorialId } from "@o27/data";
+import type { TutorialId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   readTutorialMemory,
@@ -100,52 +99,47 @@ describe("« J'ai déjà joué »", () => {
 
 describe("les récompenses gardées", () => {
   const owing: TutorialMemory = { ...lastSeason, season: S2, owed: ids("Harvest", "Hunt") };
+  const player = createPlayer(7, S2, S2);
+  const claimed = { ...player, tutorialRewards: ["Harvest" as const] };
 
-  it("dues seulement quand leur chapitre est ouvert", () => {
-    expect(chapter("Hunt")).toBeGreaterThan(chapter("Harvest"));
-    expect(owedNow(owing, chapter("Harvest"))).toEqual(["Harvest"]);
-    expect(owedNow(owing, chapter("Hunt"))).toEqual(["Harvest", "Hunt"]);
+  it("le moteur en juge, sans rien envoyer : prête, refusée pour toujours, ou pas encore", () => {
+    expect(chapter("Hunt")).toBeGreaterThan(player.tier);
+    expect(chapter("Harvest")).toBeLessThanOrEqual(player.tier);
+    expect(owedNow(owing, player)).toEqual({ ready: ["Harvest"], gone: [] });
+    expect(owedNow(owing, claimed)).toEqual({ ready: [], gone: ["Harvest"] });
     expect(paid(owing, ["Harvest"]).owed).toEqual(ids("Hunt"));
     expect(paid(owing, [])).toBe(owing);
   });
 
-  it("demandées au moteur sur un écran libre, chacune comptée", () => {
-    const player = createPlayer(7, S2, S2);
-    const sent: Order[] = [];
-    const send = (order: Order): OrderResult => {
-      sent.push(order);
-      return applyOrder(player, order, S2);
-    };
+  it("sur un écran libre, son « À savoir » s'ouvre, une à la fois ; le hook la demande", () => {
     const session = openSession(owing, S2);
-    const look = { free: true, season: S2, tier: player.tier, send };
-    expect(seasonMove(session, { ...look, free: false }).session).toBe(session);
-    expect(sent).toEqual([]);
-    const move = seasonMove(session, look);
-    expect(sent).toEqual([{ type: "claimTutorial", tutorial: "Harvest" }]);
-    expect(move.gestures).toEqual(["tutoReward"]);
-    expect(move.save).toBe(true);
+    expect(seasonMove(session, { free: false, state: player }).session).toBe(session);
+    const move = seasonMove(session, { free: true, state: player });
+    expect(move.session.know).toEqual({ id: "Harvest", shownAt: S2 });
     expect(move.session.memory.owed).toEqual(ids("Hunt"));
-    expect(seasonMove(move.session, look).session).toBe(move.session);
+    expect(move.save).toBe(true);
+    expect(move.gestures).toEqual([]);
+    // « À savoir » ouvert, ou un tuto en cours : rien de plus.
+    expect(seasonMove(move.session, { free: true, state: player }).session).toBe(move.session);
+    const busy = { ...session, running: startTutorial("Build", S2) };
+    expect(seasonMove(busy, { free: true, state: player }).session).toBe(busy);
   });
 
-  it("refusée par le moteur (déjà reçue) : plus due, rien de compté", () => {
-    const move = seasonMove(openSession(owing, S2), {
-      free: true,
-      season: S2,
-      tier: chapter("Harvest"),
-      send: () => ({ ok: false, error: "alreadyClaimed" }),
-    });
-    expect(move.gestures).toEqual([]);
+  it("refusée pour toujours (déjà reçue) : plus due, rien ne s'ouvre", () => {
+    const move = seasonMove(openSession(owing, S2), { free: true, state: claimed });
+    expect(move.session.know).toBeNull();
+    expect(move.session.memory.owed).toEqual(ids("Hunt"));
+  });
+
+  it("refusée parce que son chapitre n'est pas ouvert : toujours due", () => {
+    const waiting = openSession({ ...owing, owed: ids("Hunt") }, S2);
+    const move = seasonMove(waiting, { free: true, state: player });
+    expect(move.session).toBe(waiting);
     expect(move.session.memory.owed).toEqual(ids("Hunt"));
   });
 
   it("le premier rendu prêt d'une saison nouvelle fait revenir les tutos", () => {
-    const move = seasonMove(openSession(lastSeason, S2), {
-      free: true,
-      season: S2,
-      tier: 0,
-      send: () => ({ ok: false, error: "locked" }),
-    });
+    const move = seasonMove(openSession(lastSeason, S2), { free: true, state: player });
     expect(move.save).toBe(true);
     expect(move.session.memory.known).toEqual(ids("Harvest", "Build"));
   });

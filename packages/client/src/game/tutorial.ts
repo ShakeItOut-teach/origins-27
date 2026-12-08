@@ -53,7 +53,7 @@ export interface Running {
   readonly replay: boolean;
 }
 
-export function idsOf(value: unknown): Set<TutorialId> {
+function idsOf(value: unknown): Set<TutorialId> {
   const ids = new Set<TutorialId>();
   if (!Array.isArray(value)) return ids;
   for (const entry of value) {

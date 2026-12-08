@@ -1,15 +1,14 @@
 /**
  * « J'ai déjà joué » (QV-19, comme The Ants) : à une saison nouvelle, les tutos reviennent, mais
  * un joueur qui les a finis une saison d'avant peut les passer d'un coup. Leurs récompenses sont
- * gardées (ADR 0070) : chacune est demandée quand son chapitre s'ouvre, puisque le moteur refuse
- * celle d'un chapitre pas encore atteint. Rien ne touche à l’écran : `useTutorial.ts` les branche.
+ * gardées (ADR 0070) : quand le moteur accepte de donner l'une d'elles (il refuse celle d'un
+ * chapitre pas encore ouvert), son « À savoir » s'ouvre et le hook la demande, puis la montre.
+ * Rien ne touche à l’écran : `useTutorial.ts` les branche.
  */
-import { tutorialChapter } from "@o27/data";
-import type { OrderResult } from "@o27/core";
-import type { Gesture, Order, TutorialId } from "@o27/data";
-import { tutorialOf } from "./tutorial";
+import { applyOrder } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import type { TutorialId } from "@o27/data";
 import type { TutorialMemory } from "./tutorial";
-import { claimReward } from "./tutorialReward";
 import type { Move, TutorialSession } from "./tutorialRun";
 
 const none: ReadonlySet<TutorialId> = new Set();
@@ -66,37 +65,50 @@ export function skipAll(session: TutorialSession, now: number): Move {
   };
 }
 
-/** Les récompenses gardées dont le chapitre est ouvert : à demander maintenant. */
-export function owedNow(memory: TutorialMemory, tier: number): TutorialId[] {
-  return [...(memory.owed ?? none)].filter((id) => tutorialChapter(tutorialOf(id)) <= tier).sort();
+/**
+ * Les récompenses gardées, telles que le moteur les jugerait maintenant (essai à blanc, rien
+ * n'est envoyé) : `ready`, il les donnerait ; `gone`, il les refuse pour toujours (déjà reçues).
+ * Celles qu'il refuse parce que leur chapitre n'est pas ouvert (`locked`) restent dues.
+ */
+export function owedNow(
+  memory: TutorialMemory,
+  state: PlayerState,
+): { readonly ready: TutorialId[]; readonly gone: TutorialId[] } {
+  const ready: TutorialId[] = [];
+  const gone: TutorialId[] = [];
+  for (const id of [...(memory.owed ?? none)].sort()) {
+    const tried = applyOrder(state, { type: "claimTutorial", tutorial: id }, state.now);
+    if (tried.ok) ready.push(id);
+    else if (tried.error !== "locked") gone.push(id);
+  }
+  return { ready, gone };
 }
 
-/** La mémoire une fois ces récompenses demandées : reçues ou refusées, elles ne sont plus dues. */
+/** La mémoire sans ces récompenses : montrées (le hook les demande) ou refusées pour toujours. */
 export function paid(memory: TutorialMemory, ids: readonly TutorialId[]): TutorialMemory {
   if (ids.length === 0) return memory;
   return { ...memory, owed: new Set([...(memory.owed ?? none)].filter((id) => !ids.includes(id))) };
 }
 
 /**
- * À chaque rendu : la saison qui se joue, puis les récompenses gardées dont le chapitre s'ouvre.
- * Seulement sur un écran libre : le jeu est prêt, la partie affichée est bien celle du joueur
- * (avant la réponse du serveur, la saison affichée n'est pas la sienne).
+ * À chaque rendu : la saison qui se joue, puis une récompense gardée que le moteur donnerait
+ * maintenant. Son « À savoir » s'ouvre (ADR 0070, point 5) ; le hook la demande alors comme celle
+ * d'un tuto qui vient de finir, et la montre. Une à la fois, quand aucun tuto ne tourne et
+ * qu'aucun « À savoir » n'est ouvert. Seulement sur un écran libre : le jeu est prêt, la partie
+ * affichée est bien celle du joueur (avant la réponse du serveur, la saison n'est pas la sienne).
  */
 export function seasonMove(
   session: TutorialSession,
-  look: {
-    readonly free: boolean;
-    readonly season: number;
-    readonly tier: number;
-    readonly send: (order: Order) => OrderResult;
-  },
+  look: { readonly free: boolean; readonly state: PlayerState },
 ): Move {
-  if (!look.free) return { session, gestures: [], save: false };
-  const turned = turnSeason(session.memory, look.season);
-  const due = owedNow(turned, look.tier);
-  const gestures: Gesture[] = [];
-  for (const id of due) if (claimReward(id, look.send) !== null) gestures.push("tutoReward");
-  const memory = paid(turned, due);
-  if (memory === session.memory) return { session, gestures, save: false };
-  return { session: { ...session, memory }, gestures, save: true };
+  const still: Move = { session, gestures: [], save: false };
+  if (!look.free) return still;
+  const turned = turnSeason(session.memory, look.state.seasonStart);
+  const { ready, gone } = owedNow(turned, look.state);
+  const idle = session.running === null && session.know === null;
+  const next = idle ? ready[0] : undefined;
+  const memory = paid(turned, next === undefined ? gone : [...gone, next]);
+  if (memory === session.memory) return still;
+  const know = next === undefined ? session.know : { id: next, shownAt: look.state.now };
+  return { session: { ...session, memory, know }, gestures: [], save: true };
 }
