@@ -25,6 +25,7 @@ export const enComfort = {
   "again.noTroops": "Not all of last time’s cells are here: the Nursery breeds more.",
   "again.other": "Not possible now: open the target to see why.",
   "gesture.chestAll": "Chests opened at once",
+  "gesture.questKept": "Forgotten quests turned into chests",
   "action.openAllChests": "Open the {n} chests",
   "chest.allOpened": "{n} chests opened",
 } as const;

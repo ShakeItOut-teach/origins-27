@@ -26,6 +26,7 @@ export const frComfort = {
     "Les cellules de la dernière fois ne sont plus toutes là : la Pouponnière en fait naître.",
   "again.other": "Pas possible maintenant : ouvrez la cible pour savoir pourquoi.",
   "gesture.chestAll": "Coffres ouverts d’un geste",
+  "gesture.questKept": "Quêtes oubliées devenues coffres",
   "action.openAllChests": "Ouvrir les {n} coffres",
   "chest.allOpened": "{n} coffres ouverts",
 } as const;

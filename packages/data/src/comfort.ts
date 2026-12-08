@@ -23,5 +23,7 @@ export const COMFORT_GESTURES = [
   "again",
   // QV-09 : « Ouvrir les n coffres » touché, et les coffres ouverts d'un geste.
   "chestAll",
+  // QV-10 : une quête finie et oubliée devenue coffre au changement de jour (le moteur le fait déjà).
+  "questKept",
 ] as const;
 export type ComfortGesture = (typeof COMFORT_GESTURES)[number];

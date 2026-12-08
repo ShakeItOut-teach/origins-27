@@ -44,6 +44,17 @@ export function openAllChests(
   return total;
 }
 
+/**
+ * Les quêtes finies et oubliées que le moteur a changées en coffres au changement de jour
+ * (QV-10) : seules elles donnent un coffre de quête ou de défi en attente.
+ */
+export function keptQuests(events: readonly GameEvent[]): number {
+  return events.filter(
+    (event) =>
+      event.type === "chestEarned" && (event.kind === "quest" || event.kind === "challenge"),
+  ).length;
+}
+
 /** Le contenu du premier coffre ouvert parmi ces événements ; `null` s'il n'y en a pas. */
 export function lootOf(events: readonly GameEvent[]): ChestLoot | null {
   for (const event of events) {

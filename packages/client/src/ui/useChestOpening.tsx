@@ -1,8 +1,8 @@
 import type { PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { lootOf, openAllChests } from "../game/chestLoot";
+import { keptQuests, lootOf, openAllChests } from "../game/chestLoot";
 import { noteGesture } from "../game/gestures";
 import type { ChestLoot } from "../game/chestLoot";
 import type { GameStore } from "../game/store";
@@ -60,6 +60,15 @@ export function useChestOpening(store: GameStore, state: PlayerState, lang: Lang
   const t = (key: TextKey): string => translate(lang, key);
   const [opening, setOpening] = useState<Opening | null>(null);
   const [count, setCount] = useState(0);
+  // QV-10 : mesurer les quêtes oubliées que le moteur a gardées en coffres.
+  useEffect(
+    () =>
+      store.onEvents((events) => {
+        const kept = keptQuests(events);
+        if (kept > 0) noteGesture("questKept", kept);
+      }),
+    [store],
+  );
   const present = (next: Opening): void => {
     setOpening(next);
     setCount((before) => before + 1);

@@ -2,7 +2,7 @@ import { MICRO, applyOrder, createPlayer } from "@o27/core";
 import type { GameEvent, PlayerState, RewardChest } from "@o27/core";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { addLoot, lootOf, openAllChests } from "./chestLoot";
+import { addLoot, keptQuests, lootOf, openAllChests } from "./chestLoot";
 
 const chest: RewardChest = {
   kind: "leviathan",
@@ -49,6 +49,15 @@ describe("ce qu'un coffre a donné", () => {
 
   it("rien d'ouvert : rien à montrer", () => {
     expect(lootOf([])).toBeNull();
+  });
+});
+
+describe("les quêtes oubliées gardées en coffres (QV-10)", () => {
+  it("compte les coffres de quête et de défi gagnés, rien d'autre", () => {
+    const earned = (kind: string) => ({ type: "chestEarned", at: 0, kind });
+    const events = [earned("quest"), earned("challenge"), earned("leviathan")];
+    expect(keptQuests(events as unknown as GameEvent[])).toBe(2);
+    expect(keptQuests([])).toBe(0);
   });
 });
 
