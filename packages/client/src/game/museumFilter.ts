@@ -32,12 +32,16 @@ export function filterPlates(
   );
 }
 
-/** Le nom court d'une saison : le mois et l'année de son début (« janvier 2027 »). */
-export function seasonLabel(season: number, lang: "fr" | "en", timeZone?: string): string {
+/**
+ * Le nom court d'une saison : le mois et l'année de son début (« janvier 2027 »), lus en temps
+ * universel : une saison qui commence le 1er à 0 h ne prend pas le mois d'avant sur un appareil
+ * réglé à l'ouest.
+ */
+export function seasonLabel(season: number, lang: "fr" | "en", timeZone = "UTC"): string {
   const locale = lang === "fr" ? "fr-FR" : "en-GB";
   return new Intl.DateTimeFormat(locale, {
     month: "long",
     year: "numeric",
-    ...(timeZone === undefined ? {} : { timeZone }),
+    timeZone,
   }).format(season);
 }

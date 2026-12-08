@@ -38,5 +38,8 @@ describe("le filtre du Muséum (QV-17)", () => {
   it("une saison se nomme par le mois et l'année de son début", () => {
     expect(seasonLabel(JAN, "fr", "UTC")).toBe("janvier 2027");
     expect(seasonLabel(FEB, "en", "UTC")).toBe("February 2027");
+    // Lue en temps universel par défaut : minuit le 1er reste janvier, même à l'ouest.
+    expect(seasonLabel(Date.UTC(2027, 0, 1), "fr")).toBe("janvier 2027");
+    expect(seasonLabel(Date.UTC(2027, 0, 1), "fr", "America/New_York")).toBe("décembre 2026");
   });
 });
