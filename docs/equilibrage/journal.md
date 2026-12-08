@@ -1697,3 +1697,71 @@ Saisons sans aperçu, graines 0 à 26, monde 27, rythmes « dix » et « absent 
 rapport de chaque saison est **identique**, jour par jour, avant et après le changement (même
 puissance, mêmes cellules, mêmes combats, même fermeture). La table de déblocage n'ouvre
 toujours rien.
+
+## 2026-12-08 — Le risque de l'attaque : des défensifs bien gardés (RA-01, ADR 0080)
+
+**Intention :** donner du vrai risque à l'attaque (suite 1 de l'audit des 27 chemins). Qui
+pille sans espionner peut tomber sur plus fort que lui (ADR 0080, décision 1).
+
+**Changement :**
+
+- `BALANCE.rivals.characters.defender.guardPercent` : 170 → 300. Le choix du propriétaire
+  (« Plus doux, ×3 »), entre 1,7 et l'essai à 4.
+- Le robot qui pille (`packages/bots/src/raider.ts`) devient avisé : parmi les cibles qu'il
+  pense battre, il prend le meilleur gain, butin moins les cellules que le combat lui coûtera.
+  C'est un changement des robots, pas du jeu ; il est mesuré à part ci-dessous.
+
+La garde des défensifs compte aussi dans les renforts d'alliance (`reinforcements`,
+`packages/core/src/rivals.ts`) : un défensif allié renforce davantage le joueur. C'est ce qui
+change les empreintes figées de `births.test.ts`.
+
+**Méthode.** `simulateHuman`, 27 jours, chemins fermés, graines 1, 4, 7 … 34 (douze), graine du
+monde 1000 + 7 × graine, place 13 × graine modulo 500. Quatre rythmes, cinq minutes par
+visite sauf « deux » (dix minutes) : « agressif » (10 visites, 6 pillages par jour), « dix »
+(10 visites, 2 pillages), « trois » (3 visites, 1 pillage), « deux » (2 visites, aucun
+pillage). Le programme de mesure est hors du dépôt (`research_notes\risque-attaque\`).
+
+**Mesures.** Rangs sur les douze saisons : la médiane, le 90ᵉ centile (p90) et le pire rang, avec
+sa graine. Puissance : la médiane. Pillages : le total des douze saisons.
+
+| Rythme   | Règle                   | Rang médian | p90 | Pire rang (graine) | Puissance | Gagnés | Perdus |
+| -------- | ----------------------- | ----------- | --- | ------------------ | --------- | ------ | ------ |
+| agressif | garde 170, ancien robot | 17          | 62  | 87 (16)            | 74 252    | 1 872  | 0      |
+| agressif | garde 170, robot avisé  | 17          | 62  | 116 (16)           | 74 387    | 1 872  | 0      |
+| agressif | garde 300, robot avisé  | 16          | 30  | 180 (28)           | 74 752    | 1 862  | 10     |
+| dix      | garde 170, ancien robot | 21          | 40  | 43 (28)            | 69 500    | 624    | 0      |
+| dix      | garde 170, robot avisé  | 21          | 41  | 43 (28)            | 69 327    | 624    | 0      |
+| dix      | garde 300, robot avisé  | 21          | 38  | 43 (28)            | 68 820    | 624    | 0      |
+| trois    | garde 170, ancien robot | 58          | 132 | 145 (13)           | 45 740    | 310    | 1      |
+| trois    | garde 170, robot avisé  | 63          | 121 | 153 (13)           | 38 107    | 310    | 1      |
+| trois    | garde 300, robot avisé  | 50          | 106 | 210 (13)           | 45 470    | 290    | 22     |
+| deux     | garde 170, ancien robot | 71          | 233 | 253 (19)           | 37 417    | 0      | 0      |
+| deux     | garde 170, robot avisé  | 71          | 233 | 253 (19)           | 37 417    | 0      | 0      |
+| deux     | garde 300, robot avisé  | 74          | 116 | 193 (13)           | 35 905    | 0      | 0      |
+
+**Le robot avisé seul** (garde 170) : les médianes de rang ne bougent pas, sauf « trois » (58ᵉ →
+63ᵉ), dont la puissance médiane baisse de 45 740 à 38 107. Le pire rang de « agressif » passe de
+87 à 116 (graine 16) ; le p90 de « dix » de 40 à 41.
+
+**La garde 300** (robot avisé dans les deux cas) :
+
+- Le pillage n'est plus sans risque : 32 pillages perdus au lieu d'un.
+- L'effet est grand, dans les deux sens, d'une saison à l'autre. Pour « agressif », la graine 28
+  s'effondre : 3 pillages perdus, puissance divisée par deux (39 390 → 20 072), du 62ᵉ au 180ᵉ
+  rang. La graine 16 monte au contraire : 7 pillages perdus, mais du 116ᵉ au 28ᵉ rang (26 620 →
+  58 800). La médiane ne bouge pas (17ᵉ → 16ᵉ) et le p90 s'améliore (62 → 30).
+- « trois », peu présent et sans espionnage, perd 22 pillages. Sa médiane monte (63ᵉ → 50ᵉ) mais
+  son pire rang descend (153ᵉ → 210ᵉ, graine 13).
+- « dix », présent et qui pille peu, ne bouge pas.
+- « deux », qui ne pille pas, recule de trois rangs en médiane ; son pire rang s'améliore (253ᵉ →
+  193ᵉ). Pour « trois » et « deux », les renforts d'alliance plus forts jouent sans doute, ce
+  qui n'a pas été mesuré à part.
+
+C'est le principe du propriétaire : qui attaque peut être avantagé, ou tout perdre plus
+facilement. Une saison sur douze qui s'effondre chez l'offensif est un risque à suivre dans la
+boucle des 200 saisons (RA-05).
+
+**Ce qui reste.** Les réserves d'un joueur présent sont toujours pleines dès le jour 10 : le
+butin ne l'avance pas encore. Viennent ensuite l'accélérateur par nouvel ennemi (RA-02), puis
+les constructions plus chères et les protections plus faibles (RA-03), puis la boucle des 200
+saisons refaite avec les mêmes graines (RA-05).

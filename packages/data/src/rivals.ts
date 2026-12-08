@@ -175,7 +175,7 @@ export const RIVALS: Rivals = RivalsSchema.parse({
     defender: {
       weight: 25,
       attackPercent: 60,
-      guardPercent: 170,
+      guardPercent: 300,
       richPercent: 100,
       envy: 8,
       troopsOutPercent: 100,

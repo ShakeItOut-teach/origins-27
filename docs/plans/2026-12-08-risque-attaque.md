@@ -1,0 +1,52 @@
+# Plan — le risque de l'attaque, l'activité qui paie
+
+Date : 2026-12-08 · Décision : ADR 0080 · Livre de règles : `docs/regles/`
+
+L'audit des 27 chemins a montré que l'attaque ne comportait aucun risque. Le propriétaire a
+choisi une réponse systémique (ADR 0080). Ce plan garde ce qui reste à faire.
+
+**Comment s'en servir.** Une tâche = une branche courte partie de `origin/main`, dans un
+sous-dossier de `C:\Users\thier\Desktop\origins-27` nommé comme elle. Le test d'abord, puis le
+code, et `pnpm check` au vert. Ensuite le verdict de `chef-de-projet`, la fusion sur `main`, la
+CI et le contrôle du site en ligne. Ce qui se voit est d'abord montré au propriétaire.
+
+### RA-01 — Des défensifs bien gardés, un robot qui compte ses pertes
+
+- **Rôle :** session « risque de l'attaque »
+- **Fait :** le 08/12/2026 (branche `risque-attaque`, ADR 0080, décision 1) : la garde des
+  défensifs passe de 1,7 à 3 fois la moyenne ; le robot qui pille compte ses pertes.
+
+### RA-02 — Un accélérateur par nouvel ennemi
+
+- **Rôle :** session « risque de l'attaque »
+- **Attend :** RA-01.
+- **Quoi :** ADR 0080, décision 2. Le premier pillage réussi contre un organisme rapporte une
+  accélération d'une heure, une fois l'accélérateur ouvert (palier 7) ; la liste des ennemis
+  déjà pillés entre dans la sauvegarde. Le bandeau de l'attaque rentrée le dit, avec le nombre
+  réellement gagné. Un test par palier : rien n'est montré ni proposé avant le palier 7. Sa
+  mesure d'usage (règle C-17) et sa ligne du journal d'équilibrage, avant et après.
+
+### RA-03 — Des réserves qui ne se remplissent plus toutes seules
+
+- **Rôle :** à prendre (`equilibrage`)
+- **Quoi :** ADR 0080, décisions 3 et 4. Les constructions coûtent davantage et les
+  protections (part de la réserve à l'abri, boucliers) baissent, pour qu'un joueur présent
+  dépense en continu et pille pour lancer son prochain bâtiment. Cible mesurée par les robots :
+  la réserve d'un joueur présent n'est presque jamais pleine ; le joueur présent et avisé qui
+  attaque finit devant celui qui récolte. Chiffres et mesures dans `docs/equilibrage/journal.md`.
+
+### RA-04 — Le classement des meilleurs héros
+
+- **Rôle :** à prendre
+- **Attend :** le héros lui-même (ADR 0073, décision 8 : le compagnon devient le héros et gagne
+  de l'expérience au combat).
+- **Quoi :** un classement de plus, rangé par l'expérience du héros (ADR 0080, décision 6).
+
+### RA-05 — Refaire la boucle des 200 saisons
+
+- **Rôle :** à prendre
+- **Attend :** RJ-09 (fait), RA-01, RA-02, RA-03.
+- **Quoi :** la suite 3 de l'audit (`docs/audits/2026-12-08-audit-27-chemins.md`) : les mêmes
+  graines (0 à 199), les mêmes profils, comparées chiffre à chiffre à l'audit du 8 décembre.
+  Pour l'effet d'une branche, comparer aussi la même graine jouée avec et sans la fourche, comme
+  le journal de RJ-09 (ADR 0079) : l'écart d'un monde à l'autre dépasse l'effet d'une branche.

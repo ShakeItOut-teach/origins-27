@@ -1,0 +1,95 @@
+# ADR 0080 — Les décisions du propriétaire : le risque de l'attaque, l'activité qui paie
+
+Date : 2026-12-08 · État : acceptée (réponses du propriétaire du 08/12/2026).
+
+## Contexte
+
+L'audit des 27 chemins (`docs/audits/2026-12-08-audit-27-chemins.md`) a montré que l'attaque ne
+comporte aucun risque : 11 171 pillages gagnés pour 20 perdus en 200 saisons, aucun perdu par le
+robot offensif. Il a proposé trois suites, que le propriétaire a reprises mot pour mot en
+demandant de les faire (« on fait ») :
+
+> 1. Donner du vrai risque à l'attaque : des cibles qui se défendent vraiment, et un pillage raté
+>    qui coûte cher. C'est ce qui permettra de tenir votre principe, et de le mesurer.
+> 2. Ramener l'Ocelle et les Magnétosomes sous les 6 points d'écart, et régler l'écart du souffle
+>    après le jour 17. À faire avec le réglage des branches déjà en cours.
+> 3. Refaire cette boucle après ce réglage, avec les mêmes graines, pour comparer chiffre à
+>    chiffre.
+
+La suite 2 est confiée au réglage des branches (RJ-09, ADR 0079). Cet ADR porte sur la suite 1.
+
+Les essais de la suite 1 (relevés dans l'atelier, `research_notes\risque-attaque\`) ont montré :
+
+- **La garde des organismes simulés est très loin des armées des joueurs.** Un robot offensif
+  envoie toute son armée, qui vaut 6 à 17 fois la garde de sa cible (6 fois pour un défensif).
+- **Monter la garde de tous les organismes punit tout pillage.** À ×4, ×6 ou ×8, le robot
+  offensif perd une part de son armée à chaque victoire et finit entre le 146ᵉ et le 196ᵉ rang ;
+  le joueur présent qui pille peu ne bouge presque pas.
+- **Le butin ne sert plus à rien chez un joueur présent.** Sa réserve de sucre et de briques est
+  pleine dès le jour 10 (audit du 7 décembre, constat I3). Doubler ou tripler le butin ne
+  l'avance pas.
+- **Des organismes défensifs vraiment bien gardés** font perdre de vrais pillages à qui
+  n'espionne pas, sans écraser les joueurs peu présents.
+
+## Ce que le propriétaire a dit
+
+À la question « Que doit rapporter un pillage réussi pour que l'attaque avantage vraiment le
+joueur présent et avisé ? », il a répondu, mot pour mot :
+
+> Je pense que c'est sytèmique. SI naturellement on a des dépots pleins, c'est que les
+> constructions ne coutent pas assez. Il faut aussi ne pas trop protéger facilement ressources +
+> troupes, l'activité doit être payante. esquiver l'attaque, constamment utiliser les
+> ressources, faire des pillages pour arriver à lancer son prochain bâtiment. Si ça se rempli
+> tout seule, les gens attendent et se désintéressent. Pillages réussi sur un nouvel ennemi
+> donne 1h en accélération bonus. N'a t-on pas déjà un classement du guerrier ? si ce n'est pas
+> le cas on veut un classement. On veut aussi un classement des meilleurs héros, qui je le
+> rappelle prennent beaucoup d'xp à tuer des troupes.
+
+À la question « Les organismes défensifs gardent aujourd'hui 1,7 fois mieux que la moyenne. À 4
+fois mieux, l'attaquant qui n'espionne pas perd de vrais pillages […]. On le fait ? », il a
+choisi : « Plus doux, ×3 ».
+
+## Décisions
+
+1. **Les organismes défensifs gardent 3 fois mieux que la moyenne** (au lieu de 1,7). Celui qui
+   attaque sans espionner peut tomber sur plus fort que lui et perdre le groupe envoyé.
+2. **Un pillage réussi sur un nouvel ennemi rapporte une accélération d'une heure** (un
+   « boost » de 60 minutes, comme ceux des coffres). « Nouvel ennemi » : un organisme que le
+   joueur n'avait encore jamais pillé avec succès dans la saison.
+   L'accélérateur ne s'ouvre qu'au palier 7 (`useBoost`, table de déblocage), et les pillages
+   dès le palier 5. Choix de mise en œuvre, pas une parole du propriétaire : le bonus ne se gagne
+   qu'une fois l'accélérateur ouvert, et un organisme ne compte comme « déjà pillé » que si le
+   bonus a été payé. Avant le palier 7, rien de cette mécanique n'existe ni à l'écran ni dans
+   l'état (règle n° 1 : une mécanique non débloquée n'existe pas).
+3. **Les réserves ne se remplissent plus toutes seules.** Les constructions coûtent davantage,
+   pour qu'un joueur présent dépense ses ressources en continu et pille pour lancer son
+   prochain bâtiment. Cible mesurée par les robots : la réserve d'un joueur présent n'est
+   presque jamais pleine.
+4. **Ressources et troupes sont moins faciles à protéger.** Les protections (part de la réserve
+   à l'abri, boucliers) sont revues à la baisse, pour que l'activité paie : esquiver une
+   attaque, dépenser, piller.
+5. **Le classement du guerrier existe déjà** : le classement « Pillards » (tout ce qui a été pris
+   à des rivaux) et le classement « Duels » (les cellules humaines détruites). Rien à créer.
+6. **Un classement des meilleurs héros** viendra avec le héros lui-même (ADR 0073, décision 8 :
+   le compagnon devient le héros et gagne de l'expérience au combat). Le héros n'est pas encore
+   construit ; son classement est inscrit au plan avec lui.
+
+Le robot qui pille devient aussi « avisé » : il ne pille que si le butin vaut plus que les
+cellules que le combat lui coûtera (`packages/bots/src/raider.ts`). C'est un changement des
+robots, pas du jeu.
+
+## Conséquences
+
+- Deux livraisons séparées, chacune annulable seule et mesurée seule (règle C-13) :
+  - la décision 1 et le robot avisé : un chiffre (`BALANCE.rivals`) et les robots ;
+  - la décision 2 : une mécanique dans le moteur (la liste des ennemis déjà pillés, gardée dans
+    la sauvegarde), ses textes en français et en anglais, et sa mesure d'usage (règle C-17) :
+    le nombre d'accélérateurs « nouvel ennemi » gagnés, par jour et sans donnée personnelle.
+- La garde des défensifs compte aussi dans les renforts d'alliance (`reinforcements`,
+  `packages/core/src/rivals.ts`) : un défensif allié renforce donc davantage le joueur.
+- Les décisions 3 et 4 changent toute l'économie : elles se règlent avec les robots, dans une
+  livraison à part, chiffres et mesures notés dans `docs/equilibrage/journal.md`.
+- La boucle des 200 saisons (suite 3) est refaite après ces deux livraisons et après le réglage
+  des branches (RJ-09), avec les mêmes graines.
+- Aucun hasard n'entre dans les combats (ADR 0018) : la garde d'un défensif est un chiffre fixe,
+  que l'espionnage révèle.
