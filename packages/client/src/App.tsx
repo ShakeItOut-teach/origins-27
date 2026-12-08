@@ -86,9 +86,8 @@ import { BuildingNote } from "./ui/BuildingNote";
 import { EnergyIcon, OrganelleIcon, ResourceIcon } from "./ui/icons";
 import { CellCanvas, MapView } from "./ui/OnDemandViews";
 import { openingName } from "./ui/CalendarSheet";
-import { ChestOverlay } from "./ui/ChestOverlay";
+import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
-import type { ChestLoot, ChestTone } from "./ui/ChestOverlay";
 import { companionName } from "./ui/CompanionPanel";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
 import { MissingHint } from "./ui/MissingHint";
@@ -121,12 +120,6 @@ interface Props {
   /** Le compte vient d'être supprimé : l'appareil oublie tout et repart de zéro. */
   readonly onAccountDeleted: () => void;
 }
-
-/** Ce que le joueur ouvre : un coffre en attente, le coffre d'une quête finie, le cadeau d'alliance. */
-type Opening =
-  | { readonly kind: "reward" }
-  | { readonly kind: "quest"; readonly index: number }
-  | { readonly kind: "gift" };
 
 /** Où l'appareil retient que la fenêtre « Aller plus loin » a déjà été montrée. */
 const ADVANCED_SEEN_KEY = "o27.plus-loin.vu";
@@ -184,13 +177,6 @@ export function App({
   const [landed, setLanded] = useState<number | null>(null);
   /** Le rang obtenu au concours qui vient de finir. */
   const [contestRank, setContestRank] = useState<number | null>(null);
-  /** Le coffre que le joueur est en train d'ouvrir, et un compteur pour repartir d'un coffre fermé. */
-  const [opening, setOpening] = useState<Opening | null>(null);
-  const [openingCount, setOpeningCount] = useState(0);
-  const present = (next: Opening): void => {
-    setOpening(next);
-    setOpeningCount((count) => count + 1);
-  };
   /** Instant de la dernière attaque subie : l'écran rougit quelques secondes. */
   const [hitAt, setHitAt] = useState(0);
   /** La bannière qui vient d'accueillir le joueur, et s'il a été recruté d'office. */
@@ -220,6 +206,8 @@ export function App({
     losses: number;
   } | null>(null);
   const state = useSyncExternalStore(store.subscribe, store.getState);
+  /** Le coffre que le joueur est en train d'ouvrir, et sa scène. */
+  const { opening, present, overlay: chestOverlay } = useChestOpening(store, state, lang);
   /** La page « Aide » derrière le « ? » : questions fréquentes et tutos (ADR 0068). */
   const [helpOpen, setHelpOpen] = useState(false);
   const t = (key: TextKey): string => translate(lang, key);
@@ -480,44 +468,6 @@ export function App({
       }}
     />
   );
-
-  const chestTitle = (): { title: string; tone: ChestTone } => {
-    if (opening?.kind === "gift") return { title: t("chest.kind.gift"), tone: "gift" };
-    if (opening?.kind === "quest") {
-      const tone = state.quests?.items[opening.index]?.challenge === true ? "challenge" : "quest";
-      return { title: t(`chest.kind.${tone}`), tone };
-    }
-    const first = state.chests[0];
-    if (first === undefined) return { title: t("chest.title"), tone: "quest" };
-    const league =
-      first.kind === "league" ? ` · ${t(`league.${String(first.level)}.name` as TextKey)}` : "";
-    return { title: `${t(`chest.kind.${first.kind}`)}${league}`, tone: first.kind };
-  };
-  const openChest = (): ChestLoot | null => {
-    if (opening === null) return null;
-    const order: Order =
-      opening.kind === "reward"
-        ? { type: "openReward", index: 0 }
-        : opening.kind === "quest"
-          ? { type: "claimQuest", index: opening.index }
-          : { type: "claimGift" };
-    const result = store.send(order);
-    if (!result.ok) return null;
-    for (const event of result.events) {
-      if (event.type === "rewardOpened") return event.loot;
-      if (event.type === "allianceGift") return { ...event.loot, energy: event.energy, boosts: 0 };
-      if (event.type === "chestOpened") {
-        return {
-          sugar: (event.loot.sugar ?? 0) * MICRO,
-          bricks: (event.loot.bricks ?? 0) * MICRO,
-          proteins: (event.loot.proteins ?? 0) * MICRO,
-          energy: event.loot.energy ?? 0,
-          boosts: 0,
-        };
-      }
-    }
-    return null;
-  };
 
   if (!store.isReady()) {
     return <main className="page" data-tier="loading" aria-busy="true" />;
@@ -977,21 +927,7 @@ export function App({
           </div>
         )}
 
-        {opening !== null && (
-          <ChestOverlay
-            key={openingCount}
-            lang={lang}
-            {...chestTitle()}
-            waiting={state.chests.length}
-            onOpen={openChest}
-            onNext={() => {
-              present({ kind: "reward" });
-            }}
-            onClose={() => {
-              setOpening(null);
-            }}
-          />
-        )}
+        {chestOverlay}
 
         {contestRank !== null && (
           <div className="loss is-good" role="status" data-testid="contest-note">
