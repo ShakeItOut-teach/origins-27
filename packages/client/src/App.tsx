@@ -1353,7 +1353,7 @@ function OrganelleSheet({
   return (
     <div className="veil veil-bottom" onClick={onClose}>
       <div
-        className="sheet"
+        className="sheet organelle-sheet"
         role="dialog"
         aria-modal="true"
         data-testid="sheet"
