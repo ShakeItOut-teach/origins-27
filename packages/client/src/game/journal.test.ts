@@ -1,6 +1,14 @@
+import { createPlayer } from "@o27/core";
 import type { Battle, Report } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { foeReports, groupHarvests, inTab, missingForce } from "./journal";
+import {
+  againOrder,
+  againRefusal,
+  foeReports,
+  groupHarvests,
+  inTab,
+  missingForce,
+} from "./journal";
 
 function report(kind: Report["kind"], extra: Partial<Report> = {}): Report {
   return {
@@ -87,5 +95,38 @@ describe("la défaite dit ce qui manquait (QV-06)", () => {
     expect(missingForce(report("raid", { won: false }))).toBeNull();
     const defended = { ...battle(80, 200), mine: "defender" as const };
     expect(missingForce(report("defense", { won: false, battle: defended }))).toBeNull();
+  });
+});
+
+describe("« Refaire » (QV-08)", () => {
+  it("refait le même envoi, même cible et même troupe", () => {
+    const order = againOrder(report("raid", { who: "o:3", battle: battle(1, 2) }));
+    expect(order).toMatchObject({ type: "sendRaid", rival: "o:3" });
+    expect(order !== null && "party" in order ? order.party : null).toMatchObject({
+      hunter: 3,
+      armored: 2,
+    });
+    expect(againOrder(report("hunt", { who: "h:1:2", battle: battle(1, 2) }))).toMatchObject({
+      type: "sendHunt",
+      prey: "h:1:2",
+    });
+    expect(againOrder(report("hunt", { who: "e:1:2:3", battle: battle(1, 2) }))).toMatchObject({
+      type: "huntLeviathan",
+      event: "e:1:2:3",
+    });
+  });
+
+  it("ne sait pas refaire une défense, une récolte, ou un rapport sans détail", () => {
+    expect(againOrder(report("harvest"))).toBeNull();
+    expect(againOrder(report("raid", { who: "o:3" }))).toBeNull();
+    const defended = { ...battle(1, 2), mine: "defender" as const };
+    expect(againOrder(report("defense", { who: "o:3", battle: defended }))).toBeNull();
+  });
+
+  it("un refus du moteur est dit avec le chemin", () => {
+    const state = createPlayer(1, 0, 1000);
+    const order = againOrder(report("raid", { who: "o:99999", battle: battle(1, 2) }));
+    expect(order).not.toBeNull();
+    if (order !== null) expect(againRefusal(state, order)).not.toBeNull();
   });
 });

@@ -12,10 +12,17 @@ export const frComfort = {
   "gesture.reportsFoe": "Rapports d’un seul rival affichés",
   "gesture.lossFix": "« Renforcer » touché sous une défaite",
   "gesture.troopKept": "Envoi parti avec la dernière troupe, sans retouche",
+  "gesture.again": "« Refaire » touché depuis un rapport",
   "reports.harvestGroup": "{n} récoltes rentrées",
   "reports.foeOnly": "Seulement les rapports avec {name}",
   "reports.foeAll": "Tous les rapports",
   "reports.missing": "Il manquait {n} de force.",
   "reports.missingGo": "Renforcer à la Pouponnière",
+  "reports.again": "Refaire",
   "party.remembered": "Comme la dernière fois.",
+  "again.gone": "La cible n’est plus là.",
+  "again.resting": "La cible se remet : revenez un peu plus tard.",
+  "again.noTroops":
+    "Les cellules de la dernière fois ne sont plus toutes là : la Pouponnière en fait naître.",
+  "again.other": "Pas possible maintenant : ouvrez la cible pour savoir pourquoi.",
 } as const;

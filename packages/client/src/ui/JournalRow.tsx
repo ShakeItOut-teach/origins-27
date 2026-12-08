@@ -1,9 +1,9 @@
 import { rivalName } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
-import type { OrganelleId, TextKey } from "@o27/data";
+import type { Order, OrganelleId, TextKey } from "@o27/data";
 import { formatCoords } from "../game/coords";
 import { noteGesture } from "../game/gestures";
-import { foeOf, missingForce } from "../game/journal";
+import { againOrder, againRefusal, foeOf, missingForce } from "../game/journal";
 import { formatAmount, formatAway, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
@@ -19,6 +19,7 @@ export interface RowActions {
   readonly onOpenBattle: (report: BattleReport) => void;
   /** Ne garder que les rapports avec ce rival (QV-05). */
   readonly onFoe?: (foe: string) => void;
+  readonly onOrder?: (order: Order) => boolean;
   readonly onOpenOrganelle?: (id: OrganelleId) => void;
 }
 
@@ -62,6 +63,8 @@ export function JournalRow({ state, lang, report, ...actions }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const foe = foeOf(report);
   const missing = missingForce(report);
+  const again = actions.onOrder === undefined ? null : againOrder(report);
+  const refusal = again === null ? null : againRefusal(state, again);
   return (
     <li
       className={`journal-row is-${report.kind} ${report.won ? "is-won" : "is-lost"}`}
@@ -90,6 +93,11 @@ export function JournalRow({ state, lang, report, ...actions }: Props) {
           {t("reports.missing").replace("{n}", formatCount(missing, lang))}
         </p>
       )}
+      {again !== null && refusal !== null && (
+        <p className="journal-refusal" data-testid="journal-again-refusal">
+          {t(refusal)}
+        </p>
+      )}
       <div className="journal-actions">
         {hasBattle(report) && (
           <button
@@ -101,6 +109,18 @@ export function JournalRow({ state, lang, report, ...actions }: Props) {
             }}
           >
             {t("battle.open")} →
+          </button>
+        )}
+        {again !== null && refusal === null && actions.onOrder !== undefined && (
+          <button
+            type="button"
+            className="link-button"
+            data-testid="journal-again"
+            onClick={() => {
+              if (actions.onOrder?.(again) === true) noteGesture("again");
+            }}
+          >
+            {t("reports.again")} <span aria-hidden="true">↻</span>
           </button>
         )}
         {missing !== null && actions.onOpenOrganelle !== undefined && (

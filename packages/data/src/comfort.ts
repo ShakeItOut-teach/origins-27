@@ -19,5 +19,7 @@ export const COMFORT_GESTURES = [
   "lossFix",
   // QV-07 : un envoi parti avec la dernière troupe proposée, sans retouche.
   "troopKept",
+  // QV-08 : « Refaire » touché depuis un rapport, et l'envoi accepté.
+  "again",
 ] as const;
 export type ComfortGesture = (typeof COMFORT_GESTURES)[number];

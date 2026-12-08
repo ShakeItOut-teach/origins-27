@@ -1,10 +1,12 @@
 /**
  * Les calculs du journal des rapports : ses onglets, et le lot 2 du confort de jeu (ADR 0082) —
- * les récoltes à la suite réunies (QV-04), les rapports d'un seul rival (QV-05) et la force qui
- * manquait après une défaite (QV-06).
+ * les récoltes à la suite réunies (QV-04), les rapports d'un seul rival (QV-05), la force qui
+ * manquait après une défaite (QV-06) et « Refaire » (QV-08). Le moteur reste seul juge de ce
+ * qui part.
  */
-import { battleAdvice } from "@o27/core";
-import type { Report } from "@o27/core";
+import { applyOrder, battleAdvice, partyOf } from "@o27/core";
+import type { OrderErrorCode, PlayerState, Report } from "@o27/core";
+import type { Order, TextKey } from "@o27/data";
 
 /** Les onglets du journal : tout, les combats, les récoltes. */
 export type JournalTab = "all" | "fights" | "harvests";
@@ -78,3 +80,35 @@ export function missingForce(report: Report): number | null {
   if (report.kind !== "raid" && report.kind !== "hunt") return null;
   return battleAdvice(battle).missing;
 }
+
+/** Le même envoi que dans le rapport : même cible, même troupe. `null` si on ne sait pas le refaire. */
+export function againOrder(report: Report): Order | null {
+  const battle = report.battle;
+  if (battle === undefined || battle.mine !== "attacker" || report.who === "") return null;
+  const party = partyOf();
+  for (const line of battle.attacker.troops) party[line.troop] += line.count;
+  if (report.kind === "raid") return { type: "sendRaid", rival: report.who, party };
+  if (report.kind !== "hunt") return null;
+  // Une chasse contre l'animal d'un événement : c'était le Léviathan.
+  return report.who.startsWith("e:")
+    ? { type: "huntLeviathan", event: report.who, party }
+    : { type: "sendHunt", prey: report.who, party };
+}
+
+/** Pourquoi le moteur refuserait de refaire l'envoi, dit avec le chemin ; `null` s'il l'accepte. */
+export function againRefusal(state: PlayerState, order: Order): TextKey | null {
+  const result = applyOrder(state, order, state.now);
+  return result.ok ? null : (REFUSALS[result.error] ?? "again.other");
+}
+
+const REFUSALS: Partial<Record<OrderErrorCode, TextKey>> = {
+  busy: "state.oneSortie",
+  moving: "state.moving",
+  noEnergy: "state.noEnergy",
+  noTroops: "again.noTroops",
+  unknownPrey: "again.gone",
+  unknownEvent: "again.gone",
+  unknownRival: "again.gone",
+  placeResting: "again.resting",
+  rivalClosed: "again.resting",
+};

@@ -40,7 +40,7 @@ function report(kind: Report["kind"], extra: Partial<Report> = {}): Report {
 
 function render(reports: readonly Report[], full = true): string {
   const state: PlayerState = { ...createPlayer(7, SEASON, NOW), reports };
-  const actions = full ? { onOpenOrganelle: noop } : {};
+  const actions = full ? { onOrder: () => true, onOpenOrganelle: noop } : {};
   return renderToStaticMarkup(
     createElement(JournalSheet, {
       state,
@@ -82,9 +82,16 @@ describe("les rapports, lot 2 du confort de jeu", () => {
     expect(html).toContain('data-testid="journal-loss-fix"');
   });
 
+  it("« Refaire » refusé dit pourquoi, au lieu d'un bouton mort (QV-08)", () => {
+    const html = render([report("raid", { who: "o:99999", won: false, battle: lost })]);
+    expect(html).toContain('data-testid="journal-again-refusal"');
+    expect(html).not.toContain('data-testid="journal-again"');
+  });
+
   it("sans les gestes branchés, le rapport reste comme avant", () => {
     const html = render([report("raid", { who: "o:99999", won: false, battle: lost })], false);
     expect(html).not.toContain('data-testid="journal-loss-fix"');
+    expect(html).not.toContain('data-testid="journal-again-refusal"');
     expect(html).toContain("Il manquait 121 de force.");
   });
 });
