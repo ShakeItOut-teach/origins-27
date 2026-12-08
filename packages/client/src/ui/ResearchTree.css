@@ -166,13 +166,6 @@
   opacity: 1;
 }
 
-/* Favorisée : une pastille de gomme-gutte cernée d'encre (le mot est dans le détail). */
-.research-tree-favour {
-  fill: var(--gamboge);
-  stroke: var(--ink);
-  stroke-width: 1;
-}
-
 /* L'étiquette de papier accrochée sous le médaillon. */
 .research-tree-tag {
   position: relative;
@@ -199,13 +192,11 @@
   background: var(--paper);
 }
 
-/* Dormante cette saison, ou gène pas encore porté : pâle et en pointillé. */
-.research-tree-node.is-dormant,
+/* Un gène pas encore porté : pâle et en pointillé. */
 .research-tree-node.is-missing {
   color: var(--ink-soft);
 }
 
-.is-dormant .research-tree-disc,
 .is-missing .research-tree-disc {
   stroke-dasharray: 2.4 2.4;
 }
@@ -213,14 +204,6 @@
 /* Un gène porté : son étiquette dit « Porté », un mot, pas un chiffre. */
 .is-owned .research-tree-tag {
   font-family: var(--font-text);
-}
-
-/* L'étiquette d'une dormante porte un mot, pas un niveau : en italique, filet pointillé. */
-.is-dormant .research-tree-tag {
-  border-style: dashed;
-  color: var(--ink-soft);
-  font-family: var(--font-text);
-  font-style: italic;
 }
 
 /*

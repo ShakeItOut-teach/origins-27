@@ -66,7 +66,6 @@ describe("les évolutions de la cellule en arbre", () => {
     for (let worldSeed = 0; worldSeed <= 40; worldSeed++) {
       for (const node of nodes(evolutionTree({ ...player(), worldSeed }, "fr"))) {
         expect(node.look).toBe("open");
-        expect(node.favoured).toBe(false);
         expect(node.tag).toBe(`0/${String(BALANCE.research.maxLevel)}`);
         expect(node.label).toBe(`${node.name}, niveau 0 sur ${String(BALANCE.research.maxLevel)}.`);
       }

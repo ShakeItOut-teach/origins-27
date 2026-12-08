@@ -136,7 +136,6 @@ function TreeNodeButton(props: {
           />
         ))}
         <TreeGlyph glyph={node.glyph} />
-        {node.favoured && <circle className="research-tree-favour" cx="39" cy="9" r="4.6" />}
         {node.look === "blocked" && <TreeLock />}
       </svg>
       {node.tag !== null && <span className="research-tree-tag">{node.tag}</span>}

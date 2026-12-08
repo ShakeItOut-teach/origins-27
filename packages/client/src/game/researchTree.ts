@@ -30,7 +30,7 @@ import type { Lang } from "./text";
 export type TreeGlyph = "attack" | "shield" | "harvest" | "speed" | "heart" | "gene";
 
 /** La forme d'un médaillon. Deux états se distinguent par la forme, jamais par la teinte seule. */
-export type TreeLook = "open" | "blocked" | "dormant" | "running" | "maxed" | "owned" | "missing";
+export type TreeLook = "open" | "blocked" | "running" | "maxed" | "owned" | "missing";
 
 export interface TreeNode<Id extends string = string> {
   readonly id: Id;
@@ -38,9 +38,8 @@ export interface TreeNode<Id extends string = string> {
   readonly level: number;
   readonly max: number;
   readonly look: TreeLook;
-  readonly favoured: boolean;
   readonly glyph: TreeGlyph;
-  /** L'étiquette de papier accrochée sous le médaillon (« 2/10 », « Dormante »), ou rien. */
+  /** L'étiquette de papier accrochée sous le médaillon (« 2/10 », « Porté »), ou rien. */
   readonly tag: string | null;
   /** Le mot sous l'étiquette (« S’exprime »), ou rien. */
   readonly caption: string | null;
@@ -123,7 +122,6 @@ function evolutionNode(state: PlayerState, lang: Lang, id: EvolutionId): TreeNod
     level,
     max,
     look,
-    favoured: false,
     glyph: BRANCH_GLYPHS[BALANCE.evolutions[id].branch],
     tag: fillText(translate(lang, "tree.level"), { n: level, m: max }),
     caption: captionOf(lang, look),
@@ -168,7 +166,6 @@ function drillNode(state: PlayerState, lang: Lang, id: DrillId): TreeNode<DrillI
     level,
     max,
     look,
-    favoured: false,
     glyph: DRILL_GLYPHS[id],
     tag: fillText(translate(lang, "tree.level"), { n: level, m: max }),
     caption: null,
@@ -197,7 +194,6 @@ function geneNode(state: PlayerState, lang: Lang, id: MutationId): TreeNode<Muta
     level: owned ? 1 : 0,
     max: 1,
     look: owned ? "owned" : "missing",
-    favoured: false,
     glyph: "gene",
     tag: owned ? translate(lang, "tree.gene.tag") : null,
     caption: null,

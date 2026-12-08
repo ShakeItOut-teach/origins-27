@@ -41,9 +41,7 @@ export const frCell = {
   "organelle.lysosome.role":
     "Digère les proies : un dixième de protéines en plus par niveau, à chaque chasse.",
   "label.evolutions": "Évolutions",
-  "label.favoured": "Favorisée cette saison",
   "action.express": "Exprimer",
-  "state.dormant": "Dormante cette saison",
   "state.needsNucleus": "Noyau de niveau {n} requis",
   "state.researching": "Le Noyau exprime déjà une évolution",
   "evolution.done": "Évolution exprimée",
