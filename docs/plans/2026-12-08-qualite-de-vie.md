@@ -4,8 +4,8 @@ Date : 2026-12-08 · Décision : ADR 0082 · Étude : artefact « Confort de jeu
 du dépôt : `reports\qualite-de-vie\index.html`) · Livre de règles : `docs/regles/`
 
 Vingt et une améliorations venues des notes de mise à jour de Travian, Rise of Kingdoms et
-The Ants, pour que le jeu soit plus fluide au quotidien. Les sources (lien et date de chaque
-note) sont dans l'étude ; le code de la source suit le nom de chaque tâche.
+The Ants, pour que le jeu soit plus fluide au quotidien. Les sources (le lien de chaque
+note, et sa date quand elle est connue) sont dans l'étude ; le code de la source suit le nom de chaque tâche.
 
 **Comment s'en servir.** Une tâche = une branche courte partie de `origin/main`, dans un
 sous-dossier de `C:\Users\thier\Desktop\origins-27` nommé comme elle. Un lot peut réunir
@@ -20,19 +20,18 @@ ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant �
 ### QV-01 — L'heure de fin partout (Travian, T24)
 
 - **Rôle :** à prendre (`interface-senior`)
-- **Quoi :** un chantier, une évolution, une recherche de pouvoir, une naissance et un trajet qui
-  durent disent leur heure de fin : « fini à 14 h 32 », ou « demain à 7 h 40 » quand la fin
+- **Quoi :** un chantier, une évolution et une naissance qui durent disent leur heure de fin : « fini à 14 h 32 », ou « demain à 7 h 40 » quand la fin
   tombe un autre jour. Le déplacement le dit déjà (« arrivée à »).
 - **Mesure :** le temps mort de la file de construction (minutes entre la fin d'un chantier et le
-  lancement du suivant), avant et après, par les compteurs du serveur ; à défaut, le geste
-  `queueIdleSeen` de QV-02.
+  lancement du suivant), suivi par les gestes `queueIdleSeen` et `queueIdleFix` de QV-02 ; aucun compteur
+  nouveau au serveur.
 
 ### QV-02 — La pastille « rien ne tourne » (Travian, TU ; The Ants, A2111)
 
 - **Rôle :** à prendre (`interface-senior`)
 - **Quoi :** sur l'onglet Cellule et sur l'onglet Évoluer, une pastille dit qu'une file
-  débloquée est à l'arrêt alors qu'elle pourrait travailler : aucun chantier, aucune évolution,
-  aucune naissance. Elle se tait si rien n'est payable. Couleur garance (une tâche), un nombre,
+  débloquée est à l'arrêt alors qu'elle pourrait travailler : aucun chantier, aucune évolution.
+  La Pouponnière n'en a pas : une naissance coûte un entretien, son arrêt peut être voulu. La pastille se tait si rien n'est payable. Couleur garance (une tâche), un nombre,
   jamais la couleur seule (ADR 0062).
 - **Mesure :** geste `queueIdleSeen` (la pastille vue) et `queueIdleFix` (un chantier lancé
   juste après).
@@ -103,7 +102,8 @@ ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant �
 
 - **Rôle :** à prendre (`backend-senior`)
 - **Quoi :** ce qu'un coffre ne peut pas faire entrer dans la Réserve attend au Stock au lieu
-  d'être perdu, et se reprend quand il y a de la place.
+  d'être perdu, et se reprend quand il y a de la place. Avant d'ouvrir un coffre qui
+  déborderait, une ligne le dit.
 - **Mesure :** compteur des ressources mises de côté, et du reste repris.
 - **Test :** moteur, et relecture d'un ancien état (B-20).
 
@@ -129,7 +129,7 @@ ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant �
 
 - **Rôle :** à prendre (`backend-senior`, puis `interface-senior`)
 - **Quoi :** dans la discussion du banc, « Masquer ce joueur » cache ses messages pour soi ;
-  la liste se défait dans la même fiche. Demandé aussi par les magasins d'applications.
+  la liste se défait dans la même fiche. Au plus 50 joueurs masqués (B-21, B-02). Demandé aussi par les magasins d'applications.
 - **Mesure :** geste `chatHide`.
 
 ### QV-15 — Répondre en citant, retirer son message (Rise of Kingdoms, R71)
@@ -158,7 +158,8 @@ ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant �
 
 - **Rôle :** à prendre (`backend-senior`, puis `interface-senior`)
 - **Quoi :** sous une mutation : « 38 % des espèces l'ont choisie cette saison ». Le calcul
-  compte les organismes du monde (rivaux compris) et ne nomme personne.
+  ne compte que les joueurs (les rivaux simulés n'ont pas de mutation, B-26), ne nomme
+  personne, et ne s'affiche qu'à partir de 20 joueurs ayant choisi.
 - **Mesure :** geste `mutationShare` (la part lue).
 
 ### QV-19 — « J'ai déjà joué » (The Ants, A2904)

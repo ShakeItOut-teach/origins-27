@@ -13,7 +13,7 @@ Le 08/12/2026, le propriétaire a demandé, mot pour mot :
 
 L'étude lui a été remise le même jour dans l'artefact « Confort de jeu comparé » (copie hors du
 dépôt : `reports\qualite-de-vie\index.html`). Elle relève 59 améliorations dans les notes de
-mise à jour de Travian, Rise of Kingdoms et The Ants, chacune avec sa source et sa date : 28 sont
+mise à jour de Travian, Rise of Kingdoms et The Ants, chacune avec sa source, et sa date quand elle est connue : 28 sont
 déjà dans le jeu, 21 sont possibles, 10 ne conviennent pas (hasard, achat, pilotage
 automatique, outils pour plusieurs villages). Après l'avoir lue, il a répondu, mot pour mot :
 
@@ -32,8 +32,9 @@ lui.
 3. Les dix améliorations « pas adaptées » ne sont pas faites. Les raisons sont dans l'étude :
    piller toutes ses cibles d'un clic, compétences lancées seules (ADR 0018), roue de hasard,
    achats, changer de compte d'un geste (ADR 0054), outils pour plusieurs villages, rester sur
-   place après une victoire, éclaireurs envoyés en groupe, spécialités multiples et recherche
-   dans une liste de 50 membres (à revoir vers 5 000 joueurs, ADR 0046).
+   place après une victoire, éclaireurs envoyés en groupe, plusieurs spécialités pour un même
+   membre d'alliance (une alliance de 50 au plus se mène avec ses rangs ; à revoir vers
+   5 000 joueurs, ADR 0046).
 
 ## Lectures de notre part (proposition, pas de lui)
 
@@ -46,6 +47,9 @@ lui.
   Stock au lieu d'être perdu.
 - Les améliorations de la carte et du Muséum sont faites maintenant, même si l'étude les disait
   « plus tard » : sa réponse porte sur les vingt et une.
+- La part des espèces par mutation (QV-18) ne compte que les joueurs : les rivaux simulés
+  n'ont pas de mutation (B-26). Elle ne s'affiche qu'à partir de 20 joueurs ayant choisi,
+  pour ne trahir le choix de personne.
 - Les candidatures (QV-21) ne peuvent pas exister avant « postuler » (ADR 0046), qui vient avec
   l'arbre de l'alliance (R-140). Elles sont ajoutées à ce que R-140 doit livrer.
 - Les notifications sur le téléphone suivent l'ADR 0013 : abonnement par appareil gardé sur le
