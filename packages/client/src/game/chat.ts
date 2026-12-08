@@ -83,7 +83,12 @@ export function quoteOf(line: Pick<ChatLine, "name" | "text">, lang: Lang): stri
     said.length > CHAT_COMFORT.quoteLength
       ? `${said.slice(0, CHAT_COMFORT.quoteLength - 1).trimEnd()}…`
       : said;
-  return `${translate(lang, "chat.quote").replace("{name}", line.name).replace("{text}", cut)} `;
+  // En un seul passage, par une fonction : ni les « $ » du message ni des accolades dans le nom
+  // ne sont lus comme des motifs de remplacement.
+  const filled = translate(lang, "chat.quote").replace(/{(name|text)}/g, (_, key: string) =>
+    key === "name" ? line.name : cut,
+  );
+  return `${filled} `;
 }
 
 /** « Retirer » (QV-15) : son propre message, pendant la durée permise ; sinon `null`. */
