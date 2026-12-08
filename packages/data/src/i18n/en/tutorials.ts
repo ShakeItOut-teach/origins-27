@@ -92,8 +92,7 @@ export const enTutorials = {
     "A defence at least equal to the attack repels it. After an attack, you are protected for a while.",
   "tuto.Night.title": "Setting your night",
   "tuto.Night.goal": "Set your night.",
-  "tuto.Night.know":
-    "Every day, {nightHours} hours without attacks. Attacking ends the protection.",
+  "tuto.Night.know": "Every day, {h:nightHours} without attacks. Attacking ends the protection.",
   "tuto.Report.title": "Reading a report",
   "tuto.Report.goal": "Open the battle reports.",
   "tuto.Report.know": "Each tells the strengths, the losses and what made the difference.",

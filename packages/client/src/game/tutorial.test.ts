@@ -22,6 +22,7 @@ import {
   tutorialText,
 } from "./tutorial";
 import type { TutorialMemory } from "./tutorial";
+import { formatHours } from "./text";
 
 function shelf(initial: string | null = null) {
   let value = initial;
@@ -222,5 +223,15 @@ describe("les mesures et les textes", () => {
       `${fr["organelle.nucleus.name"]} ${fr["resource.sugar"]} ${String(harvests)}`,
     );
     expect(tutorialText("{o:rien} {r:rien} {rien}", t)).toBe("{o:rien} {r:rien} {rien}");
+  });
+
+  it("écrit une durée en heures et minutes : « 7 h 45 », « 8 h », jamais « 7.75 »", () => {
+    expect(formatHours(7.75, "h")).toBe("7 h 45");
+    expect(formatHours(7.5, "h")).toBe("7 h 30");
+    expect(formatHours(8, "h")).toBe("8 h");
+    expect(tutorialText("{h:nightHours}", t)).toBe(
+      formatHours(TUTORIAL_VALUES.nightHours ?? 0, "h"),
+    );
+    expect(tutorialText("{h:rien}", t)).toBe("{h:rien}");
   });
 });

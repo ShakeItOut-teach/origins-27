@@ -129,8 +129,9 @@ Les 37 tutos, avec leurs textes du 06/12/2026. Ils sont dans `data` depuis TU-02
 (`packages/data/src/tutorials.ts` et `i18n/*/tutorials.ts`) : c'est `data` qui fait foi. Le chapitre est le palier, le numéro romain est le
 palier plus un. Les trous restent tels quels : `{harvests}` vient de la table de déblocage (le
 nombre de touchers qui ouvre le palier 1) ; `{energyMinutes}`, `{energyMax}`,
-`{nightHours}`, `{lineageGenes}` et `{adaptedGenes}` viennent de `BALANCE` ; `{o:…}` et
-`{r:…}` sont des noms d'organites et de ressources. Aucun réglage n'est écrit en lettres
+`{h:nightHours}`, `{lineageGenes}` et `{adaptedGenes}` viennent de `BALANCE` ; `{o:…}` et
+`{r:…}` sont des noms d'organites et de ressources ; `{h:nightHours}` écrit un nombre d'heures
+de `BALANCE` en durée (« 7 h 30 », depuis la décision 4 de l'ADR 0080). Aucun réglage n'est écrit en lettres
 (« deux », « double »…) : un test (`tutorials.test.ts`) le vérifie. « Rang 2 » et « rang 3 »
 sont des noms, et le « 1 » de « 1 toutes les » est l'unité, pas un réglage.
 
@@ -162,7 +163,7 @@ Une étape vers un bouton de fiche passe d'abord par l'organite qui la porte (`v
 | VI   | Attaquer un rival              | Attaquez un rival.                             | Aucun hasard : votre attaque doit dépasser sa garde. Le bon type de cellule compte plus.                       | Rivaux → un rival → Attaquer                           |
 | VI   | Espionner                      | Espionnez un rival.                            | Plus votre {o:receptor} est haut, plus le rapport est précis.                                                  | Rivaux → un rival → Espionner                          |
 | VI   | Se défendre                    | Construisez l’organite {o:wall}.               | Une défense au moins égale à l’attaque la repousse. Après une attaque subie, vous êtes protégé un moment.      | Cellule → Membrane → le bouton de la fiche             |
-| VI   | Régler sa nuit                 | Réglez votre nuit.                             | Chaque jour, {nightHours} heures sans attaque. Attaquer met fin à la protection.                               | Rivaux · Défense → la nuit                             |
+| VI   | Régler sa nuit                 | Réglez votre nuit.                             | Chaque jour, {h:nightHours} sans attaque. Attaquer met fin à la protection.                                    | Rivaux · Défense → la nuit                             |
 | VI   | Lire un rapport                | Ouvrez les rapports de combat.                 | Chacun dit les forces, les pertes et ce qui a fait la différence.                                              | Rivaux · Rapports                                      |
 | VII  | Voir l’océan                   | Ouvrez l’océan.                                | Plus haut, tout est plus riche et mieux gardé. Les vrais joueurs portent un badge.                             | Carte → Voir l'océan                                   |
 | VII  | Puiser dans un gisement        | Envoyez une récolte vers un gisement.          | Les gisements sont à tous : ils se vident, puis se remplissent. Arrivez tôt.                                   | Carte → un gisement → Envoyer                          |

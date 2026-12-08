@@ -63,7 +63,7 @@ describe("les questions fréquentes", () => {
   it("les trous des réponses existent : organites, ressources, chiffres de l'équilibrage", () => {
     for (const id of FAQ_IDS) {
       for (const lang of texts) {
-        for (const [, kind, name] of both(lang, id).matchAll(/\{(?:(o|r):)?(\w+)\}/g)) {
+        for (const [, kind, name] of both(lang, id).matchAll(/\{(?:(o|r|h):)?(\w+)\}/g)) {
           if (kind === "o") expect(ORGANELLE_IDS, `${id} : ${String(name)}`).toContain(name);
           else if (kind === "r") expect(RESOURCE_IDS, `${id} : ${String(name)}`).toContain(name);
           else expect(TUTORIAL_VALUES[name ?? ""], `${id} : ${String(name)}`).toBeTypeOf("number");

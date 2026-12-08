@@ -354,12 +354,12 @@ describe("attaquer un rival", () => {
     expect(raidWins(11, 10)).toBe(true);
   });
 
-  it("les pertes : 30 % pour l'attaque et 15 % pour la défense à force égale, moins quand on domine", () => {
+  it("les pertes : 30 % pour l'attaque et 15,5 % (arrondi à 16) pour la défense à force égale, moins quand on domine", () => {
     const combat = BALANCE.rivals.combat;
     expect(combatLossPercent(combat.attackerLossPercent, 100, 100)).toBe(30);
-    expect(combatLossPercent(combat.defenderLossPercent, 100, 100)).toBe(15);
+    expect(combatLossPercent(combat.defenderLossPercent, 100, 100)).toBe(16);
     expect(combatLossPercent(combat.attackerLossPercent, 200, 100)).toBe(15);
-    expect(combatLossPercent(combat.defenderLossPercent, 50, 100)).toBe(30);
+    expect(combatLossPercent(combat.defenderLossPercent, 50, 100)).toBe(31);
     expect(combatLossPercent(combat.attackerLossPercent, 1000, 1)).toBe(combat.minLossPercent);
     expect(combatLossPercent(combat.attackerLossPercent, 1, 1000)).toBe(combat.maxLossPercent);
   });

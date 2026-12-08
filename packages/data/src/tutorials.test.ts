@@ -96,7 +96,7 @@ describe("les tutos", () => {
     for (const id of TUTORIAL_IDS) {
       for (const lang of texts) {
         const text = `${lang[`tuto.${id}.goal`] ?? ""} ${lang[`tuto.${id}.know`] ?? ""}`;
-        for (const [, kind, name] of text.matchAll(/\{(?:(o|r):)?(\w+)\}/g)) {
+        for (const [, kind, name] of text.matchAll(/\{(?:(o|r|h):)?(\w+)\}/g)) {
           if (kind === "o") expect(ORGANELLE_IDS, `${id} : ${String(name)}`).toContain(name);
           else if (kind === "r") expect(RESOURCE_IDS, `${id} : ${String(name)}`).toContain(name);
           else expect(TUTORIAL_VALUES[name ?? ""], `${id} : ${String(name)}`).toBeTypeOf("number");

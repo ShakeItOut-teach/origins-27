@@ -1,9 +1,10 @@
 import { defensePower, isNewcomer, protectedUntil } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { formatAway, translate } from "../game/text";
+import { formatAway, formatHours, translate } from "../game/text";
 import type { Lang } from "../game/text";
 
 interface Props {
@@ -32,6 +33,8 @@ export function DefensePanel({ state, lang, onOrder, incoming }: Props) {
   const [hour, setHour] = useState<number>(localHour ?? 23);
   const nightRest = state.nightReadyAt - state.now;
   const awayRest = state.awayReadyAt - state.now;
+  // La durée de la nuit vient de l'équilibrage : « 7 h 30 ».
+  const nightLength = formatHours(BALANCE.rivals.night.hours, t("unit.hours"));
 
   return (
     <div className="defense" data-testid="defense">
@@ -72,7 +75,7 @@ export function DefensePanel({ state, lang, onOrder, incoming }: Props) {
         </>
       )}
       <div className="night" data-testid="night">
-        <label htmlFor="night-hour">{t("label.night")}</label>
+        <label htmlFor="night-hour">{t("label.night").replace("{t}", nightLength)}</label>
         {nightRest > 0 ? (
           <strong data-testid="night-hour">
             {localHour === null
@@ -112,7 +115,7 @@ export function DefensePanel({ state, lang, onOrder, incoming }: Props) {
         <p className="away-hint">
           {nightRest > 0
             ? t("label.nightResting").replace("{t}", formatAway(nightRest, lang))
-            : t("label.nightHint")}
+            : t("label.nightHint").replace("{t}", nightLength)}
         </p>
       </div>
     </div>

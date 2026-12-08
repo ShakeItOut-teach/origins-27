@@ -95,8 +95,7 @@ export const frTutorials = {
     "Une défense au moins égale à l’attaque la repousse. Après une attaque subie, vous êtes protégé un moment.",
   "tuto.Night.title": "Régler sa nuit",
   "tuto.Night.goal": "Réglez votre nuit.",
-  "tuto.Night.know":
-    "Chaque jour, {nightHours} heures sans attaque. Attaquer met fin à la protection.",
+  "tuto.Night.know": "Chaque jour, {h:nightHours} sans attaque. Attaquer met fin à la protection.",
   "tuto.Report.title": "Lire un rapport",
   "tuto.Report.goal": "Ouvrez les rapports de combat.",
   "tuto.Report.know": "Chacun dit les forces, les pertes et ce qui a fait la différence.",

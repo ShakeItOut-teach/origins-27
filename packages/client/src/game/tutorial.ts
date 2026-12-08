@@ -12,6 +12,7 @@ import {
   tutorialChapter,
 } from "@o27/data";
 import { isRecord } from "./read";
+import { formatHours } from "./text";
 import type {
   Gesture,
   TextKey,
@@ -276,10 +277,11 @@ export function skipStepGesture(index: number): Gesture {
 
 /**
  * Le texte d'un tuto : `{o:…}` prend le nom de l'organite, `{r:…}` celui de la ressource (dans les
- * mots choisis par le joueur), `{nom}` un chiffre de l'équilibrage.
+ * mots choisis par le joueur), `{nom}` un chiffre de l'équilibrage, `{h:nom}` un nombre d'heures
+ * de l'équilibrage écrit en durée (« 7 h 30 »).
  */
 export function tutorialText(text: string, t: (key: TextKey) => string): string {
-  return text.replace(/\{(?:(o|r):)?(\w+)\}/g, (whole, kind: string | undefined, id: string) => {
+  return text.replace(/\{(?:(o|r|h):)?(\w+)\}/g, (whole, kind: string | undefined, id: string) => {
     if (kind === "o") {
       const organelle = ORGANELLE_IDS.find((entry) => entry === id);
       return organelle === undefined ? whole : t(`organelle.${organelle}.name`);
@@ -289,6 +291,8 @@ export function tutorialText(text: string, t: (key: TextKey) => string): string 
       return resource === undefined ? whole : t(`resource.${resource}`);
     }
     const value = TUTORIAL_VALUES[id];
-    return value === undefined ? whole : String(value);
+    if (value === undefined) return whole;
+    if (kind === "h") return formatHours(value, t("unit.hours"));
+    return String(value);
   });
 }

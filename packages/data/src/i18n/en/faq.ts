@@ -43,7 +43,7 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
   "faq.Starve.a": "Each one eats from your stores. When they run dry, the extra cells starve.",
   "faq.Attacked.q": "Can I be attacked?",
   "faq.Attacked.a":
-    "Yes. A defence at least equal to the attack pushes it back. And each day, {nightHours} hours are safe from attacks.",
+    "Yes. A defence at least equal to the attack pushes it back. And each day, {h:nightHours} are safe from attacks.",
   "faq.Next.q": "When does the next part open?",
   "faq.Next.a":
     "Each chapter opens on its day, or as you play. The calendar, on the map, tells you when.",

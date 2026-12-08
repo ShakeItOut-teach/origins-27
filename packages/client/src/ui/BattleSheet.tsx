@@ -7,6 +7,7 @@ import type { Lang } from "../game/text";
 import { BattleFoeAt } from "./BattleFoeAt";
 import { ResourceIcon } from "./icons";
 import { reportTitle } from "../game/reportText";
+import { battleRuleNumbers } from "../game/battleRules";
 import { SheetFrame } from "./SheetFrame";
 
 interface Props {
@@ -226,14 +227,7 @@ export function BattleSheet({ state, lang, report, onClose, names }: Props) {
 
       <section className="battle-rules">
         <h3>{t("battle.rulesTitle")}</h3>
-        <p>
-          {fill(t(raid ? "battle.rules.raid" : "battle.rules.defense"), {
-            a: String(BALANCE.rivals.combat.attackerLossPercent),
-            d: String(BALANCE.rivals.combat.defenderLossPercent),
-            min: String(BALANCE.rivals.combat.minLossPercent),
-            max: String(BALANCE.rivals.combat.maxLossPercent),
-          })}
-        </p>
+        <p>{fill(t(raid ? "battle.rules.raid" : "battle.rules.defense"), battleRuleNumbers())}</p>
       </section>
     </SheetFrame>
   );

@@ -26,6 +26,7 @@ Aujourd'hui, une attaque se joue à la chance, et seul l'attaquant perd des cell
 
 - **Pertes de l'attaquant** : `30 % × D / A`.
 - **Pertes du défenseur** : `15 % × A / D` (la moitié de celles de l'attaquant à force égale).
+  Depuis la décision 4 de l'ADR 0080 (08/12/2026) : `15,5 % × A / D`, arrondi au point.
 - Bornes : jamais moins de 2 %, jamais plus de 90 % ; il reste toujours au moins une cellule.
 
 | Rapport des forces | Attaquant perd | Défenseur perd |

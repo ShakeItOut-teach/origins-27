@@ -76,7 +76,8 @@ export const RivalsSchema = z.strictObject({
   combat: z
     .strictObject({
       attackerLossPercent: z.number().int().min(1).max(100),
-      defenderLossPercent: z.number().int().min(1).max(100),
+      /** Au demi-point près : la décision 4 de l'ADR 0080 la baisse « très faiblement ». */
+      defenderLossPercent: z.number().min(1).max(100).multipleOf(0.5),
       minLossPercent: z.number().int().min(0).max(100),
       maxLossPercent: z.number().int().min(1).max(100),
     })
@@ -122,8 +123,14 @@ export const RivalsSchema = z.strictObject({
     weeklyLootPercent: z.number().int().min(1).max(100),
     holdHours: positiveInt,
   }),
-  /** Bouclier de nuit : sa durée chaque jour, et le délai avant de pouvoir changer d'heure. */
-  night: z.strictObject({ hours: z.number().int().min(1).max(23), changeHours: positiveInt }),
+  /**
+   * Bouclier de nuit : sa durée chaque jour (au quart d'heure près), et le délai avant de pouvoir
+   * changer d'heure.
+   */
+  night: z.strictObject({
+    hours: z.number().min(1).max(23).multipleOf(0.25),
+    changeHours: positiveInt,
+  }),
 });
 
 export type Rivals = z.infer<typeof RivalsSchema>;
@@ -216,11 +223,12 @@ export const RIVALS: Rivals = RivalsSchema.parse({
   },
   /**
    * Pertes d'un combat contre un organisme : à force égale, l'attaquant perd 30 % et le
-   * défenseur 15 % ; plus un camp est fort par rapport à l'autre, moins il perd.
+   * défenseur 15,5 % (arrondi à 16) ; plus un camp est fort par rapport à l'autre, moins il
+   * perd. La défense perdait 15 % avant la décision 4 de l'ADR 0080 (journal d'équilibrage).
    */
   combat: {
     attackerLossPercent: 30,
-    defenderLossPercent: 15,
+    defenderLossPercent: 15.5,
     minLossPercent: 2,
     maxLossPercent: 90,
   },
@@ -254,5 +262,6 @@ export const RIVALS: Rivals = RivalsSchema.parse({
     weeklyLootPercent: 70,
     holdHours: 12,
   },
-  night: { hours: 8, changeHours: 24 },
+  /** 7 h 30 (8 heures avant la décision 4 de l'ADR 0080, journal d'équilibrage). */
+  night: { hours: 7.5, changeHours: 24 },
 });

@@ -44,7 +44,7 @@ export const frFaq = {
     "Chacune mange sur vos réserves. Quand elles se vident, les cellules en trop meurent de faim.",
   "faq.Attacked.q": "Peut-on m’attaquer ?",
   "faq.Attacked.a":
-    "Oui. Une défense au moins égale à l’attaque la repousse. Et chaque jour, {nightHours} heures sont sans attaque.",
+    "Oui. Une défense au moins égale à l’attaque la repousse. Et chaque jour, {h:nightHours} sont sans attaque.",
   "faq.Next.q": "Quand s’ouvre la suite ?",
   "faq.Next.a":
     "Chaque chapitre s’ouvre à son jour, ou en jouant. Le calendrier, sur la carte, dit quand.",

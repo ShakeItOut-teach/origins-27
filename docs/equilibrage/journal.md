@@ -2119,3 +2119,137 @@ comme après.
 **À savoir.** Le prix en sucres et la durée des améliorations de ces trois organites partent de
 ces chiffres : ils sont aussi divisés par deux à tous les niveaux. Le prix en briques, qui pèse le
 plus dans les améliorations, ne change pas. À revoir si le propriétaire juge la suite trop facile.
+
+## 2026-12-08 — Le risque de l'attaque : des protections baissées très faiblement (RA-03, décision 4, ADR 0080)
+
+**Intention :** ressources et troupes un peu moins faciles à protéger, pour que l'activité paie
+(ADR 0080, décision 4). Le propriétaire, après avoir vu les mesures de l'entrée RA-03 des
+réserves, plus haut : « baisser les deux très faiblement ». Cible retenue : le joueur qui vient
+trois fois par jour (« trois ») ne recule presque pas, très loin des 81ᵉ (une heure de nuit en
+moins) à 116ᵉ rangs (cinq points de pertes en plus) mesurés pendant RA-03. Et les deux cibles de
+RA-03 tiennent toujours, tests des robots compris.
+
+**Changement** (`packages/data/src/rivals.ts`) :
+
+- `rivals.night.hours` : 8 → **7,5** (une nuit protégée de 7 h 30). Le schéma accepte le quart
+  d'heure (il n'acceptait que l'heure pleine).
+- `rivals.combat.defenderLossPercent` : 15 → **15,5**. Le schéma accepte le demi-point. Le
+  pourcentage est arrondi au point à chaque combat : à force égale, la défense perd 16 % de ses
+  cellules au lieu de 15 % ; deux fois plus faible que l'attaque, 31 % au lieu de 30 %.
+- Les deux comptent contre les organismes simulés et entre humains (même nuit, mêmes pertes).
+  Le bouclier d'une heure après une attaque subie, le mode absent (72 heures) et le plafond de
+  pillage entre humains (70 % par semaine) ne bougent pas.
+- Les textes du jeu ne disent plus « 8 h » en dur : l'écran de défense, le tuto « Régler sa
+  nuit » et la FAQ lisent la durée dans l'équilibrage et l'écrivent « 7 h 30 »
+  (`formatHours`, `packages/client/src/game/text.ts` ; `{h:nightHours}` dans les tutos et la
+  FAQ). Les règles de la fiche de combat écrivent le pourcentage que le jeu applique (16 %),
+  pas « 15.5 » (`battleRuleNumbers`, `packages/client/src/game/battleRules.ts`).
+
+**Méthode :** robots joueurs (`simulateHuman`), 27 jours, monde de la graine, les mêmes cinq
+rythmes que l'entrée RA-03 des réserves : offensif (10 visites, 6 pillages par jour), « dix »
+(10, 2), récolteur (10, 0), « trois » (3 visites, 1 pillage), « deux » (2 visites de
+10 minutes, aucun pillage). Douze graines (1, 4 … 34) pour tous ; **72 graines** (1 à 72) pour
+« trois » et « deux », parce que leur rang varie beaucoup d'un monde à l'autre (voir « Lecture »).
+Harnais hors dépôt : `research_notes\risque-attaque\` (`r3/variants.ts`, `agg72.cjs`,
+`agg72r5.cjs` ; résultats `out/r4-*`, `out/r4x-*`, `out/r5-*`, `out/r5x-*`, `out/probe7.txt`).
+
+**Les pas essayés** (mesurés sur `main` 649c469, juste après RA-03 ; « trois » et « deux », rang
+médian de fin de saison ; entre parenthèses le p90 ; 72 graines sauf mention) :
+
+| Réglage                                   | trois        | deux          | puissance de « trois » |
+| ----------------------------------------- | ------------ | ------------- | ---------------------- |
+| aucune baisse                             | 46 (85)      | 50 (62)       | 46 597                 |
+| pertes 15,5 %                             | 49 (83)      | 50 (62)       | 45 725                 |
+| nuit 7 h 45                               | 50 (118)     | 48,5 (63)     | 42 696                 |
+| nuit 7 h 45 et pertes 15,5 %              | 52,5 (124)   | 49,5 (67)     | 41 565                 |
+| nuit 7 h 50 et pertes 15,5 %              | 53 (115)     | 49 (86)       | 42 951                 |
+| **nuit 7 h 30 et pertes 15,5 % (retenu)** | **58 (183)** | **50,5 (75)** | **40 536**             |
+| pertes 16 % (12 graines)                  | 65 (112)     | 48 (99)       | 39 075                 |
+| pertes 17 % (12 graines)                  | 76 (184)     | 53 (96)       | 36 617                 |
+| nuit 7 h 30 (36 graines)                  | 45,5 (165)   | 50 (79)       | 45 301                 |
+
+Pour mémoire, mesuré pendant RA-03 sur un réglage voisin : nuit de 7 heures, « trois » 81ᵉ ;
+pertes à 18 %, 99ᵉ ; à 20 %, 116ᵉ ; les deux à la fois (6 heures et 20 %), 270ᵉ.
+
+**Pourquoi 7 h 30 et pas 7 h 45.** Avec 7 h 45, « trois » recule un peu moins, mais le test des
+robots qui garde la seconde cible de RA-03 (`human.test.ts`, graine 7, monde 27 : six pillages
+par jour finissent devant aucun, avec au moins 25 % de puissance en plus) échoue sur `main`
+518df17. Dans ce monde, le pilleur tombe du 5ᵉ au 10ᵉ rang. Même monde, même graine
+(`out/probe7.txt`) :
+
+| Nuit, pertes                | pilleur (rang, puissance) | récolteur (rang, puissance) | écart     |
+| --------------------------- | ------------------------- | --------------------------- | --------- |
+| 8 h, 15 % (avant)           | 5ᵉ, 93 650                | 24ᵉ, 67 190                 | +39 %     |
+| 8 h, 15,5 %                 | 5ᵉ, 93 517                | 24ᵉ, 67 122                 | +39 %     |
+| 7 h 45, 15 %                | 10ᵉ, 82 075               | 24ᵉ, 66 905                 | +23 %     |
+| 7 h 45, 15,5 %              | 10ᵉ, 81 907               | 24ᵉ, 67 022                 | +22 %     |
+| 7 h 45, 16 %                | 10ᵉ, 81 847               | 25ᵉ, 66 040                 | +24 %     |
+| **7 h 30, 15,5 % (retenu)** | **5ᵉ, 94 010**            | **27ᵉ, 64 212**             | **+46 %** |
+| 7 h 30, 15 %                | 5ᵉ, 94 010                | 27ᵉ, 64 380                 | +46 %     |
+| 7 h 15, 15,5 %              | 5ᵉ, 93 337                | 24ᵉ, 66 902                 | +39,5 %   |
+| 7 h, 15,5 %                 | 5ᵉ, 94 055                | 25ᵉ, 66 260                 | +42 %     |
+
+C'est la nuit de 7 h 45 elle-même, pas les pertes, qui fait tomber ce pilleur dans ce monde ;
+sur douze mondes, l'offensif reste 4ᵉ en médiane avec 7 h 45 comme avec 7 h 30. Abaisser le
+seuil du test pour garder 7 h 45 n'est pas permis (règle C-02).
+
+**Avant → après**, mesuré sur `main` 518df17 (avec le début deux fois plus rapide de l'entrée
+précédente) ; « avant » = 8 heures et 15 %, « après » = 7 h 30 et 15,5 % ; 12 graines,
+connexions comptées à partir du jour 10 ; « trois » et « deux » aussi sur 72 graines :
+
+| Rythme         | rang médian | p90      | pire rang (graine)  | puissance médiane | pillages gagnés / perdus | attaques subies | réserve pleine en se connectant |
+| -------------- | ----------- | -------- | ------------------- | ----------------- | ------------------------ | --------------- | ------------------------------- |
+| offensif       | 5 → 4       | 7 → 7    | 11 (13) → 11 (13)   | 100 250 → 101 650 | 1 872 / 0 → 1 872 / 0    | 7 → 14          | 28 % → 28 %                     |
+| « dix »        | 12 → 12     | 15 → 16  | 16 (10) → 18 (7)    | 82 597 → 82 342   | 624 / 0 → 624 / 0        | 9 → 10          | 2 % → 2 %                       |
+| récolteur      | 22 → 21     | 28 → 27  | 30 (10) → 31 (10)   | 66 290 → 67 620   | 0 / 0 → 0 / 0            | 6 → 7           | 1 % → 1 %                       |
+| « trois » (12) | 59 → 56     | 78 → 241 | 270 (13) → 245 (13) | 44 647 → 43 382   | 308 / 4 → 309 / 3        | 19 → 23         | 33 % → 35 %                     |
+| « trois » (72) | 45,5 → 54   | 85 → 175 | 270 (13) → 276 (29) | 46 702 → 43 597   | 1 852 / 20 → 1 854 / 18  | 75 → 121        | —                               |
+| « deux » (12)  | 45 → 49     | 50 → 63  | 52 (10) → 65 (34)   | 47 025 → 44 330   | 0 / 0 → 0 / 0            | 20 → 25         | 44 % → 44 %                     |
+| « deux » (72)  | 49 → 51     | 59 → 69  | 91 (71) → 113 (39)  | 45 231 → 43 831   | 0 / 0 → 0 / 0            | 208 → 241       | —                               |
+
+**Lecture.**
+
+- **Le joueur présent ne bouge pas** : l'offensif, « dix » et le récolteur gardent leur rang,
+  leur puissance et leurs pillages. Ils repoussent presque toutes les attaques : environ une par
+  saison passe (l'offensif en subit 14 en douze saisons au lieu de 7, « dix » 10 au lieu de 9). Les deux cibles de l'entrée RA-03 des
+  réserves tiennent : l'offensif finit 4ᵉ, le récolteur 21ᵉ ; la réserve de « dix » est pleine à
+  2 % des connexions ; le test du pilleur donne +46 %.
+- **Le joueur peu présent recule un peu** : « trois » perd 8 à 9 rangs en médiane sur 72
+  saisons (45,5ᵉ → 54ᵉ) et 7 % de puissance ; il subit une attaque de plus environ deux saisons
+  sur trois. « deux » recule de 2 rangs. C'est l'effet voulu de la décision 4 (l'absence protège
+  un peu moins), à l'échelle « très faible » demandée.
+- **Le p90 de « trois » double** (85ᵉ → 175ᵉ) : une saison sur dix environ tourne mal. Raccourcir
+  la nuit, même de 10 minutes, décale l'heure de toutes les attaques suivantes (une attaque qui
+  tombe dans la nuit revient « fin de nuit + 5 à 11 heures »). Dans certains mondes, la saison
+  de « trois » s'effondre (graines 13 et 29) ; dans d'autres, rien ne change. Une nuit de 7 h 50
+  ne fait pas mieux que 7 h 45 : l'effet ne suit pas la taille du pas. Les pertes à 15,5 % seules
+  ne changent presque rien (46ᵉ → 49ᵉ).
+- **Douze graines ne suffisent pas pour ces deux rythmes** : sur les douze premières, « trois »
+  passe du 59ᵉ au 56ᵉ rang ; sur 72, du 45,5ᵉ au 54ᵉ.
+- **La faim des joueurs présents qui ne pillent pas** : « dix » 1 251 → 1 205 cellules mortes de
+  faim en tout sur douze saisons, récolteur 891 → 1 544. Elle tient à quelques mondes (graines
+  1, 16, 22, et 25 pour le récolteur), et pas aux attaques : la graine 25 du récolteur perd 436
+  cellules de faim sans subir une seule attaque. À suivre dans la boucle des 200 saisons
+  (RA-05), avec la famine notée dans l'entrée RA-03 des réserves.
+
+**Tests** : le schéma refuse une nuit qui n'est pas au quart d'heure et des pertes qui ne sont
+pas au demi-point (`packages/data/src/rivals.test.ts`). `packages/core/src/rivals.test.ts` (16 %
+à force égale, 31 % à un contre deux) ; `packages/client/src/game/battleRules.test.ts` (la fiche
+écrit 16, jamais « 15.5 ») ; `packages/client/src/game/tutorial.test.ts` (« 7 h 30 », « 7 h 45 »,
+« 8 h », jamais « 7.75 »). Les deux tests des robots de l'entrée RA-03 des réserves
+(`human.test.ts`) passent. Les empreintes figées du rattrapage des naissances
+(`packages/core/src/births.test.ts`) changent pour quelques absences (la nuit et les pertes
+entrent dans l'état) : le nombre de naissances est le même partout, et le rattrapage par lots
+donne toujours l'état calculé naissance par naissance.
+
+**Captures** (hors dépôt) : `research_notes\risque-attaque\captures\decision-4\`.
+
+- L'écran de défense, sur téléphone et sur ordinateur, en français et en anglais.
+- Le tuto « Régler sa nuit », sur ordinateur en français et sur téléphone en anglais.
+- La FAQ « Peut-on m'attaquer ? », sur téléphone et sur ordinateur, en français.
+- Partout, la nuit est écrite « 7 h 30 ».
+- Les règles de la fiche de combat, dans un rapport de défense, sur téléphone et sur
+  ordinateur : « la défense perd 16 % ».
+
+**Parties en cours** : la nuit et les pertes changent dès la mise en ligne, pour tous (aucune
+saison réelle n'est ouverte). L'heure de nuit choisie par chaque joueur ne change pas.

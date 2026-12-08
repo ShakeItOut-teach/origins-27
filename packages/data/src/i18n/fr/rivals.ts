@@ -44,10 +44,10 @@ export const frRivals = {
   "label.awayResting": "Mode absent de nouveau possible dans {t}",
   "label.shieldDrop": "Attaquer met fin à votre protection.",
   "label.bubble": "Bulle de protéines",
-  "label.night": "Bouclier de nuit : 8 h à partir de",
+  "label.night": "Bouclier de nuit : {t} à partir de",
   "label.nightNone": "pas réglé",
   "label.nightHint":
-    "Chaque jour, personne ne vous attaque pendant ces 8 heures. Attaquer fait perdre la nuit en cours.",
+    "Chaque jour, personne ne vous attaque pendant ces {t}. Attaquer fait perdre la nuit en cours.",
   "label.nightResting": "Heure modifiable dans {t}",
   "action.setNight": "Valider",
   "label.newcomer":

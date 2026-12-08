@@ -44,10 +44,10 @@ export const enRivals = {
   "label.awayResting": "Away mode available again in {t}",
   "label.shieldDrop": "Attacking ends your protection.",
   "label.bubble": "Protein bubble",
-  "label.night": "Night shield: 8 h starting at",
+  "label.night": "Night shield: {t} starting at",
   "label.nightNone": "not set",
   "label.nightHint":
-    "Every day, nobody attacks you during these 8 hours. Attacking loses the current night.",
+    "Every day, nobody attacks you during these {t}. Attacking loses the current night.",
   "label.nightResting": "Hour can change in {t}",
   "action.setNight": "Confirm",
   "label.newcomer": "New player: nobody attacks you until tier 6, as long as you do not attack.",

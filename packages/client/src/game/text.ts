@@ -94,6 +94,13 @@ export function formatAway(ms: number, lang: Lang): string {
   return `${String(Math.floor(hours / 24))} ${translate(lang, "unit.days")}`;
 }
 
+/** Un nombre d'heures de l'équilibrage écrit en durée : « 7 h 30 », « 8 h ». */
+export function formatHours(hours: number, unit: string): string {
+  const minutes = Math.round(hours * 60);
+  const whole = `${String(Math.floor(minutes / 60))} ${unit}`;
+  return minutes % 60 === 0 ? whole : `${whole} ${String(minutes % 60).padStart(2, "0")}`;
+}
+
 /** Un compte à rebours : « 3 j 4 h », « 5 h 12 », « 8 min ». */
 export function formatCountdown(ms: number, lang: Lang): string {
   const minutes = Math.max(0, Math.ceil(ms / 60_000));

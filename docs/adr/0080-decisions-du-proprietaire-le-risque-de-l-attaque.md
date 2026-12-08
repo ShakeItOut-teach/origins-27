@@ -49,6 +49,12 @@ joueur présent et avisé ? », il a répondu, mot pour mot :
 fois mieux, l'attaquant qui n'espionne pas perd de vrais pillages […]. On le fait ? », il a
 choisi : « Plus doux, ×3 ».
 
+Plus tard le même jour, on lui a montré les mesures des deux protections que les robots savent
+jouer (la durée de la nuit protégée et les pertes de la défense) : les baisser ne change rien
+aux joueurs présents et fait reculer ceux qui jouent peu. Il a répondu, mot pour mot :
+
+> baisser les deux très faiblement
+
 ## Décisions
 
 1. **Les organismes défensifs gardent 3 fois mieux que la moyenne** (au lieu de 1,7). Celui qui
@@ -67,7 +73,15 @@ choisi : « Plus doux, ×3 ».
    presque jamais pleine.
 4. **Ressources et troupes sont moins faciles à protéger.** Les protections (part de la réserve
    à l'abri, boucliers) sont revues à la baisse, pour que l'activité paie : esquiver une
-   attaque, dépenser, piller.
+   attaque, dépenser, piller. Le propriétaire a demandé de « baisser les deux très faiblement » :
+   la nuit protégée passe de 8 heures à **7 h 30**, et la défense perd **15,5 %** de ses
+   cellules à force égale au lieu de 15 % (arrondi au point : 16 %). Le joueur qui vient trois
+   fois par jour recule d'environ 8 rangs en médiane ; une heure de nuit en moins le faisait
+   reculer de 22 rangs, des pertes à 18 % de 40. Une nuit de 7 h 45 le faisait reculer un peu
+   moins, mais faisait tomber, dans un monde, le pilleur présent derrière la cible de l'ADR
+   (25 % de puissance de plus que le récolteur) : 7 h 30 la garde. Les deux chiffres comptent aussi dans les
+   combats entre humains. Le bouclier d'une heure après une attaque subie, le mode absent et la
+   part de pillage plafonnée entre humains ne bougent pas.
 5. **Le classement du guerrier existe déjà** : le classement « Pillards » (tout ce qui a été pris
    à des rivaux) et le classement « Duels » (les cellules humaines détruites). Rien à créer.
 6. **Un classement des meilleurs héros** viendra avec le héros lui-même (ADR 0073, décision 8 :
@@ -94,5 +108,8 @@ robots, pas du jeu.
   des branches (RJ-09), avec les mêmes graines.
 - Le réglage de la décision 3 (RA-03, 08/12/2026) fait coûter les rangs supérieurs plus vite :
   la promesse « un rang supérieur coûte moins vite qu'avant » (ADR 0073, décision 5 ; palier 10) est levée. Chiffres et mesures dans le journal d'équilibrage.
+- Le réglage de la décision 4 (08/12/2026) : chiffres et mesures sur 72 saisons pour les joueurs
+  peu présents dans le journal d'équilibrage. Les textes du jeu ne citent plus la durée de la
+  nuit en dur : ils la lisent dans l'équilibrage et l'écrivent « 7 h 30 ».
 - Aucun hasard n'entre dans les combats (ADR 0018) : la garde d'un défensif est un chiffre fixe,
   que l'espionnage révèle.
