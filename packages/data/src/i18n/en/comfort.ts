@@ -6,4 +6,6 @@ export const enComfort = {
   "left.bornOne": "Growing · {troop} · {d} · ends: {at}",
   "gesture.queueIdleSeen": "“Nothing running” badge seen",
   "gesture.queueIdleFix": "“Nothing running” badge cleared during the visit",
+  "gesture.keyTab": "Tab opened with the keyboard (1 to 7)",
+  "gesture.keyGo": "Main button pressed with Enter",
 } as const;

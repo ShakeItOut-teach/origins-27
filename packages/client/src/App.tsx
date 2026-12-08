@@ -1580,6 +1580,7 @@ function OrganelleSheet({
               className="button"
               disabled={!affordable}
               data-testid="sheet-action"
+              data-enter=""
               onClick={() => {
                 onAct({ type: planned === 0 ? "build" : "upgrade", organelle: id });
               }}
@@ -1635,6 +1636,7 @@ function MutationChoice({ options, families, lang, onChoose }: ChoiceProps) {
           className="button"
           disabled={picked === null}
           data-testid="mutation-confirm"
+          data-enter=""
           onClick={() => {
             if (picked !== null) onChoose(picked);
           }}

@@ -5,7 +5,7 @@ import type { Tab, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { TabIcon } from "./TabIcon";
-import { useIdleMeasure } from "./tabBarHooks";
+import { useIdleMeasure, useKeyShortcuts } from "./tabBarHooks";
 import { WaitBadge } from "./WaitBadge";
 import "./TabBar.css";
 
@@ -23,10 +23,12 @@ interface Props {
 /**
  * La barre des onglets (ADR 0062) : en bas de l'écran au téléphone, où elle ne défile jamais ;
  * en colonne à gauche sur un écran large. Chaque onglet a son pictogramme, son nom et, quand
- * quelque chose l'attend, une pastille qui porte un nombre (jamais la couleur seule).
+ * quelque chose l'attend, une pastille qui porte un nombre (jamais la couleur seule). Sur
+ * ordinateur, les touches 1 à 7 ouvrent les onglets (QV-03).
  */
 export function TabBar({ lang, tabs, current, waiting, onPick, questsRef }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
+  useKeyShortcuts(tabs, onPick);
   useIdleMeasure(waiting);
   return (
     <nav className="tabbar" aria-label={t("tabs.label")} data-testid="tabbar">

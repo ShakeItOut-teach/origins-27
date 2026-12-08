@@ -6,4 +6,6 @@ export const frComfort = {
   "left.bornOne": "Naissance · {troop} · {d} · fin : {at}",
   "gesture.queueIdleSeen": "Pastille « rien ne tourne » vue",
   "gesture.queueIdleFix": "Pastille « rien ne tourne » éteinte pendant la visite",
+  "gesture.keyTab": "Onglet ouvert au clavier (1 à 7)",
+  "gesture.keyGo": "Bouton principal touché avec Entrée",
 } as const;

@@ -4,4 +4,6 @@ import type { ComfortGesture, TextKey } from "@o27/data";
 export const COMFORT_GESTURE_NAMES: Readonly<Record<ComfortGesture, TextKey>> = {
   queueIdleSeen: "gesture.queueIdleSeen",
   queueIdleFix: "gesture.queueIdleFix",
+  keyTab: "gesture.keyTab",
+  keyGo: "gesture.keyGo",
 };
