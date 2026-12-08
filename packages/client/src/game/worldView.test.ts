@@ -60,6 +60,26 @@ describe("le cadrage de la grande carte", () => {
     expect(project(east, oceanRadius(), 0).x).toBeCloseTo(0.5);
   });
 
+  it("chaque case de l'océan peut être centrée, de près comme à mi-recul", () => {
+    const edge = oceanRadius();
+    for (const span of [SPAN.start, edge]) {
+      for (let x = -edge; x <= edge; x += 7) {
+        for (let y = -edge; y <= edge; y += 7) {
+          if (x * x + y * y > edge * edge) continue;
+          const view = centerCamera({ x: 0, y: 0, span }, { x, y });
+          expect(project(view, x, y)).toEqual({ x: 0.5, y: 0.5 });
+        }
+      }
+    }
+  });
+
+  it("entre mi-recul et recul complet, la vue s'écarte de moins en moins du centre", () => {
+    // 200 cases de recul : la vue s'arrête à 80 cases du centre (40 + une demi-marge de 40).
+    const far = centerCamera({ x: 0, y: 0, span: 200 }, { x: oceanRadius(), y: 0 });
+    expect(far.x).toBe(80);
+    expect(centerCamera({ x: 0, y: 0, span: 2 * oceanRadius() }, { x: 90, y: 0 }).x).toBe(0);
+  });
+
   it("sur un écran en hauteur ou en largeur, une case reste carrée", () => {
     const view: WorldCamera = { x: 0, y: 0, span: 40 };
     // Écran deux fois plus haut que large : 40 cases en largeur, 80 en hauteur.

@@ -1706,7 +1706,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Attend :** rien
 - **Écarts couverts :** écrans n° 14
 
-### R-60 — Toute la mer peut être mise à portée du doigt
+### R-60 — Toute la mer peut être mise à portée du doigt — fait le 09/12/2026
 
 - **Règles :** F-01
 - **Gravité :** majeur
@@ -1714,6 +1714,9 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Fichiers :** `client/game/worldView.ts`, test
 - **Constat :** `EDGE = 126` (`worldView.ts:21`) alors que la plus grande zone fait 140.
 - **Terminé quand :** limite tirée d'`OCEAN` de `data` ; test « chaque case peut être centrée ».
+- **Fait :** la limite vient d'`oceanRadius()` du moteur (140, tiré d'`OCEAN`). Le test « chaque
+  case de l'océan peut être centrée » le vérifie de près et à mi-recul ; la vue peut aussi dépasser
+  le bord d'une demi-vue, pour que le bord vienne au milieu de l'écran (demande du 08/12/2026).
 - **Attend :** rien
 - **Écarts couverts :** socle n° 27
 
