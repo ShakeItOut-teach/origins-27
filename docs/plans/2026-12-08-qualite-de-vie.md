@@ -59,38 +59,62 @@ ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant �
 
 ### QV-04 — Les récoltes rentrées regroupées (Travian, T24)
 
-- **Rôle :** à prendre (`interface-senior`)
-- **Quoi :** dans Rivaux · Rapports, les récoltes rentrées à la suite deviennent une ligne :
-  « 14 récoltes rentrées : +2 300 sucre, +410 briques ». Les combats restent un par un.
-- **Mesure :** geste `harvestGroupOpen` (la ligne dépliée) ; lignes de rapport par visite.
+- **Rôle :** `interface-senior`
+- **Quoi :** dans les rapports, deux récoltes ou plus rentrées à la suite deviennent une ligne,
+  « 14 récoltes rentrées », suivie de ce qu'elles ont rapporté en tout (+2 300 sucre,
+  +410 briques). Elle se déplie. Les combats restent un par un.
+- **Mesure :** geste `harvestGroupOpen` (la ligne dépliée).
+- **Fait :** livré le 08/12/2026.
 
 ### QV-05 — Les rapports d'un seul rival (Travian, T24)
 
-- **Rôle :** à prendre (`interface-senior`)
-- **Quoi :** toucher le nom d'un rival dans un rapport n'affiche plus que ses rapports (attaques
-  données et reçues) ; un bouton rend la liste entière.
+- **Rôle :** `interface-senior`
+- **Quoi :** sous un rapport d'attaque donnée, reçue ou de renforts, « Seulement les rapports
+  avec … » n'affiche plus que les rapports de ce rival ; « Tous les rapports » rend la liste
+  entière.
 - **Mesure :** geste `reportsFoe`.
+- **Fait :** livré le 08/12/2026.
 
 ### QV-06 — La défaite dit ce qui manquait (Rise of Kingdoms, R88)
 
-- **Rôle :** à prendre (`interface-senior`)
+- **Rôle :** `interface-senior`
 - **Quoi :** un rapport d'attaque ou de chasse perdue dit, sans hasard, la force qui manquait
-  et mène à la Pouponnière : « Il manquait 120 de force ».
+  (dépasser l'autre camp d'au moins un) : « Il manquait 121 de force. ». Le bouton « Renforcer
+  à la Pouponnière » y mène.
 - **Mesure :** geste `lossFix` (le bouton touché).
+- **Fait :** livré le 08/12/2026.
 
 ### QV-07 — La dernière troupe retenue (Rise of Kingdoms, R88, R71)
 
-- **Rôle :** à prendre (`interface-senior`)
+- **Rôle :** `interface-senior`
 - **Quoi :** la dernière troupe envoyée contre chaque sorte de cible (proie, rival, Léviathan)
-  est proposée de nouveau, déjà réglée, tant que les cellules sont là.
+  est proposée de nouveau, déjà réglée, tant que les cellules sont là, et le sélecteur le dit :
+  « Comme la dernière fois. ».
 - **Mesure :** geste `troopKept` (envoi parti avec la troupe proposée, sans retouche).
+- **Fait :** livré le 08/12/2026. La troupe est gardée sur l'appareil seulement
+  (`o27.troupe-retenue.v1`) : c'est une commodité, pas une règle du jeu.
 
 ### QV-08 — « Refaire » depuis le rapport (The Ants, A2104)
 
-- **Rôle :** à prendre (`interface-senior`)
+- **Rôle :** `interface-senior`
 - **Quoi :** dans le rapport d'une chasse ou d'une attaque, « Refaire » renvoie la même troupe
   sur la même cible si elle est encore là ; sinon un refus qui dit le chemin.
-- **Mesure :** geste `again`.
+- **Mesure :** geste `again` (compté quand l'envoi est accepté).
+- **Fait :** livré le 08/12/2026. Le moteur est consulté avant d'afficher le bouton ; s'il
+  refuserait, le rapport dit pourquoi à la place : la cible n'est plus là, elle se remet, les
+  cellules ne sont plus toutes là (la Pouponnière en fait naître), une sortie est déjà en
+  route, la cellule se déplace, ou l'énergie manque.
+
+### QV-02 bis — La pastille calculée moins souvent (reste de QV-02)
+
+- **Rôle :** `interface-senior`, branche à part.
+- **Quoi :** la pastille « rien ne tourne » demande au moteur, à chaque rendu (quatre par
+  seconde), si un chantier ou une évolution serait accepté : jusqu'à 22 essais, 1,9 ms par rendu
+  sur ordinateur quand rien n'est payable. La calculer moins souvent, sans changer ce qu'elle
+  dit. Relevé par `chef-de-projet` à la relecture du lot 1 (règle F-16). Même famille, relevé
+  au lot 2 : « Refaire » demande au moteur, pour chaque rapport d'attaque ou de chasse affiché
+  (jusqu'à 40), si l'envoi serait accepté, à chaque rendu.
+- **Mesure :** le temps d'un rendu de la barre d'onglets, avant et après.
 
 ## Lot 3 — Rien ne se perd
 
