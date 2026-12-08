@@ -62,4 +62,6 @@ export const frComfort = {
   "map.layer.rivals": "Rivaux",
   "map.layer.deposits": "Gisements",
   "map.filterHome": "Votre cellule reste toujours visible.",
+  "gesture.mutationShare": "Part des espèces par mutation lue",
+  "mutation.share": "{n} % des espèces l’ont choisie cette saison",
 } as const;

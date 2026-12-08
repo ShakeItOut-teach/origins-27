@@ -1293,9 +1293,8 @@ export function App({
           options={state.mutationOffer}
           families={show("genome")}
           lang={lang}
-          onChoose={(mutation) => {
-            store.send({ type: "chooseMutation", mutation });
-          }}
+          community={community}
+          onChoose={(mutation) => store.send({ type: "chooseMutation", mutation })}
         />
       )}
     </main>

@@ -20,4 +20,5 @@ export const COMFORT_GESTURE_NAMES: Readonly<Record<ComfortGesture, TextKey>> = 
   museumFilter: "gesture.museumFilter",
   tutoSkipAll: "gesture.tutoSkipAll",
   mapFilter: "gesture.mapFilter",
+  mutationShare: "gesture.mutationShare",
 };

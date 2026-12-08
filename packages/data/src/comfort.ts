@@ -55,6 +55,8 @@ export const COMFORT_GESTURES = [
   "tutoSkipAll",
   // QV-16 : un calque de la carte allumé ou éteint.
   "mapFilter",
+  // QV-18 : la part des espèces qui ont choisi une mutation, lue sous le choix.
+  "mutationShare",
 ] as const;
 export type ComfortGesture = (typeof COMFORT_GESTURES)[number];
 
