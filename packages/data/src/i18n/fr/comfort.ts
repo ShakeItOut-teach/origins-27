@@ -21,7 +21,9 @@ export const frComfort = {
   "chat.hidden": "Joueurs masqués (vous seul ne lisez plus leurs messages)",
   "chat.hideFull":
     "{n} joueurs masqués au plus : ne masquez plus l’un d’eux pour en masquer un autre.",
+  "chat.hideFullShort": "{n} masqués au plus : liste pleine",
   "chat.reply": "Répondre",
+  "chat.quote": "« {name} : {text} »",
   "chat.takeBack": "Retirer · {s} s",
   "reports.harvestGroup": "{n} récoltes rentrées",
   "reports.foeOnly": "Seulement les rapports avec {name}",

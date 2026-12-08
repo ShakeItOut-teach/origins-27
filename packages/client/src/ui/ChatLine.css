@@ -1,0 +1,37 @@
+/* Les gestes sous un message de la discussion, et la liste des joueurs masqués (QV-14, QV-15). */
+.chat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-1);
+  margin-left: calc(-1 * var(--space-2));
+}
+.chat-hidden summary {
+  min-height: var(--touch);
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+  line-height: var(--touch);
+  cursor: pointer;
+}
+.chat-hidden ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chat-hidden li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+}
+/* « Masquer » éteint quand la liste est pleine : sa raison est écrite à côté (F-03). */
+.chat-actions .link-button:disabled {
+  color: var(--ink-soft);
+  text-decoration: none;
+  cursor: default;
+}
+/* Les mots sans bouton s'alignent sur les boutons voisins, qui ont leur marge. */
+.chat-actions .chat-count {
+  padding: 0 var(--space-2);
+}

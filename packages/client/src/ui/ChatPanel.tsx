@@ -1,14 +1,19 @@
 /**
  * La discussion d'alliance : du texte libre entre espèces humaines du banc. Le serveur filtre
  * les grossièretés et les liens, limite le rythme, garde les messages une semaine et masque un
- * message signalé par plusieurs membres. L'écran lit toutes les quinze secondes quand il est ouvert.
+ * message signalé par plusieurs membres. Chacun peut répondre en citant, masquer un joueur pour
+ * soi seul, retirer son message peu après l'avoir écrit (QV-14, QV-15). L'écran lit toutes les
+ * quinze secondes quand il est ouvert.
  */
-import { BALANCE } from "@o27/data";
-import type { TextKey } from "@o27/data";
+import { BALANCE, CHAT_COMFORT } from "@o27/data";
+import type { ComfortGesture, TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
-import type { ChatLine, ChatResult } from "../game/chat";
+import { quoteOf } from "../game/chat";
+import type { ChatLine, ChatRequest, ChatResult, HiddenLine } from "../game/chat";
+import { noteGesture } from "../game/gestures";
+import { ChatLineItem, HiddenList } from "./ChatLineItem";
 import type { Community } from "../game/community";
-import { formatAway, translate } from "../game/text";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 
 const REFRESH_MS = 15_000;
@@ -23,13 +28,17 @@ interface Props {
 export function ChatPanel({ lang, community, now }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [lines, setLines] = useState<readonly ChatLine[] | null>(null);
+  const [hidden, setHidden] = useState<readonly HiddenLine[]>([]);
   const [status, setStatus] = useState<ChatResult["status"] | "loading">("loading");
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
 
   const take = (result: ChatResult): void => {
     setStatus(result.status);
-    if (result.status === "done" || result.status === "closed") setLines(result.messages);
+    if (result.status === "done" || result.status === "closed") {
+      setLines(result.messages);
+      setHidden(result.hidden);
+    }
   };
 
   useEffect(() => {
@@ -68,6 +77,17 @@ export function ChatPanel({ lang, community, now }: Props) {
     });
   };
 
+  const ask = (request: ChatRequest): void => {
+    const gesture: ComfortGesture | null =
+      "masquer" in request ? "chatHide" : "retirer" in request ? "chatTakeBack" : null;
+    if (gesture !== null) noteGesture(gesture);
+    void community.chat(request).then(take);
+  };
+  const quote = (line: ChatLine): void => {
+    noteGesture("chatQuote");
+    setDraft((before) => (quoteOf(line, lang) + before).slice(0, MAX));
+  };
+
   const notice =
     status === "tooMany"
       ? t("chat.tooMany")
@@ -92,34 +112,18 @@ export function ChatPanel({ lang, community, now }: Props) {
           )}
           <ol className="chat-list" data-testid="chat-list" aria-live="polite">
             {(lines ?? []).map((line) => (
-              <li
+              <ChatLineItem
                 key={line.id}
-                className={`chat-line${line.mine ? " is-mine" : ""}`}
-                data-testid="chat-line"
-              >
-                <div className="chat-head">
-                  <strong>{line.mine ? t("chat.you") : line.name}</strong>
-                  <span>{t("reports.ago").replace("{t}", formatAway(now - line.at, lang))}</span>
-                </div>
-                <p className="chat-text">{line.text}</p>
-                {!line.mine &&
-                  (line.reported ? (
-                    <small className="chat-count">{t("chat.reported")}</small>
-                  ) : (
-                    <button
-                      type="button"
-                      className="link-button"
-                      data-testid="chat-report"
-                      onClick={() => {
-                        void community.chat({ signaler: line.id }).then(take);
-                      }}
-                    >
-                      {t("chat.report")}
-                    </button>
-                  ))}
-              </li>
+                line={line}
+                lang={lang}
+                now={now}
+                full={hidden.length >= CHAT_COMFORT.hideMax}
+                onAsk={ask}
+                onQuote={quote}
+              />
             ))}
           </ol>
+          <HiddenList hidden={hidden} lang={lang} onAsk={ask} />
           <form
             className="chat-form"
             onSubmit={(event) => {

@@ -2,7 +2,10 @@
  * La discussion d'alliance, vue du client : la demande au serveur et la relecture de sa
  * réponse, champ par champ (sortie de community.ts).
  */
+import { CHAT_COMFORT } from "@o27/data";
 import { isRecord, num, rows, text } from "./read";
+import { translate } from "./text";
+import type { Lang } from "./text";
 
 /** Un message de la discussion d'alliance. */
 export interface ChatLine {
@@ -15,9 +18,19 @@ export interface ChatLine {
   readonly reported: boolean;
 }
 
-/** Ce que répond la discussion : les messages, ou pourquoi elle refuse. */
+/** Un joueur masqué (QV-14) : sa place et son nom. */
+export interface HiddenLine {
+  readonly slot: number;
+  readonly name: string;
+}
+
+/** Ce que répond la discussion : les messages et les masqués, ou pourquoi elle refuse. */
 export type ChatResult =
-  | { readonly status: "done" | "closed"; readonly messages: readonly ChatLine[] }
+  | {
+      readonly status: "done" | "closed";
+      readonly messages: readonly ChatLine[];
+      readonly hidden: readonly HiddenLine[];
+    }
   | { readonly status: "invalid" | "tooMany" | "failed" };
 
 /** Relit les messages envoyés par le serveur ; une ligne mal formée est écartée. */
@@ -36,9 +49,61 @@ export function readChat(payload: unknown): readonly ChatLine[] {
     }));
 }
 
-/** Ce qu'on demande à la discussion : lire (`{}`), écrire (`{ texte }`), signaler (`{ signaler }`). */
+/** Relit les joueurs masqués ; un serveur d'avant n'en envoie pas : la liste est vide. */
+export function readHidden(payload: unknown): readonly HiddenLine[] {
+  if (!isRecord(payload)) return [];
+  return rows(payload.hidden)
+    .filter((row) => typeof row.slot === "number" && typeof row.name === "string")
+    .map((row) => ({ slot: num(row.slot), name: text(row.name) }));
+}
+
+const QUOTE_LANGS: readonly Lang[] = ["fr", "en"];
+
+/**
+ * Ce qui suit une citation déjà là, écrite dans l'une ou l'autre langue (le message vient peut-être
+ * d'un joueur qui joue dans l'autre) ; le texte entier s'il n'en commence pas par une.
+ */
+function afterQuote(said: string): string {
+  for (const lang of QUOTE_LANGS) {
+    const [open = "", rest = ""] = translate(lang, "chat.quote").split("{name}");
+    const close = rest.split("{text}")[1] ?? "";
+    const at = said.startsWith(open) ? said.indexOf(`${close} `, open.length) : -1;
+    if (open !== "" && close !== "" && at !== -1) return said.slice(at + close.length + 1);
+  }
+  return said;
+}
+
+/**
+ * « Répondre » (QV-15) : le début du message cité, entre les guillemets de la langue du joueur,
+ * avant ce qu'on écrit. Une citation déjà là n'est pas recitée : on ne garde que ce qui la suit.
+ */
+export function quoteOf(line: Pick<ChatLine, "name" | "text">, lang: Lang): string {
+  const said = afterQuote(line.text);
+  const cut =
+    said.length > CHAT_COMFORT.quoteLength
+      ? `${said.slice(0, CHAT_COMFORT.quoteLength - 1).trimEnd()}…`
+      : said;
+  return `${translate(lang, "chat.quote").replace("{name}", line.name).replace("{text}", cut)} `;
+}
+
+/** « Retirer » (QV-15) : son propre message, pendant la durée permise ; sinon `null`. */
+export function takeBackLeft(line: Pick<ChatLine, "mine" | "at">, now: number): number | null {
+  if (!line.mine) return null;
+  const left = line.at + CHAT_COMFORT.takeBackSeconds * 1000 - now;
+  return left > 0 ? Math.ceil(left / 1000) : null;
+}
+
+/**
+ * Ce qu'on demande à la discussion : lire (`{}`), écrire (`{ texte }`), signaler, masquer
+ * l'auteur ou retirer un message (son identifiant), ne plus masquer une place (`{ demasquer }`).
+ */
 export type ChatRequest = Readonly<
-  { texte: string } | { signaler: number } | Record<string, never>
+  | { texte: string }
+  | { signaler: number }
+  | { masquer: number }
+  | { demasquer: number }
+  | { retirer: number }
+  | Record<string, never>
 >;
 
 /** Pose une demande à la discussion ; une panne ou une réponse inattendue donne « failed ». */
@@ -50,9 +115,10 @@ export async function askChat(
     const response = await call("discussion", request);
     if (response.status === 400) return { status: "invalid" };
     if (response.status === 429) return { status: "tooMany" };
-    if (response.status === 403) return { status: "closed", messages: [] };
+    if (response.status === 403) return { status: "closed", messages: [], hidden: [] };
     if (!response.ok) return { status: "failed" };
-    return { status: "done", messages: readChat(await response.json()) };
+    const payload: unknown = await response.json();
+    return { status: "done", messages: readChat(payload), hidden: readHidden(payload) };
   } catch {
     return { status: "failed" };
   }
