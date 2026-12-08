@@ -68,8 +68,9 @@ organite est dessiné d'après le réel : saccules empilés et vésicules pour l
   chaque branche, une évolution est **dormante** (on ne peut pas l'exprimer) et une autre est
   **favorisée** (elle agit moitié plus fort). Il y a 4 × 3 = 12 combinaisons par branche, donc
   1 728 saisons différentes. Le joueur voit les dormantes : il sait ce qu'il n'aura pas.~~
-- Coût du premier niveau : 120 à 150 sucres, 80 à 120 briques, 15 à 25 protéines, pour
-  10 minutes. Chaque niveau coûte 30 % de plus et dure 80 % de plus.
+- Coût du premier niveau : 120 à 150 sucres, 320 à 480 briques (80 à 120 avant l'ADR 0080,
+  tâche RA-03 du 08/12/2026), 15 à 25 protéines, pour 10 minutes. Chaque niveau coûte 50 % de
+  plus (30 % avant l'ADR 0073) et dure 80 % de plus.
 - Chaque niveau exprimé compte 15 points de puissance.
 - Les évolutions s'ajoutent aux gènes et aux lignées : une lignée Résilience et une Carapace
   au maximum se cumulent.

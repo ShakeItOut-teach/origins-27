@@ -1864,7 +1864,9 @@ jamais « trop pauvre » : ce qui le freine, c'est la durée des chantiers, pas 
 - `higherRanks.costGrowthPercent` : 137 → **165**. Chaque rang de 6 à 20 coûte 65 % de plus que
   le précédent. La réserve au-delà de la Vacuole 5 grandit au même rythme (c'est le même chiffre),
   donc tout ce qui s'achète tient toujours dans la réserve.
-- Prix en briques **×4** des organites qui s'ouvrent à partir du palier 4, et des évolutions :
+- Prix en briques **×4** du Noyau, des organites qui s'ouvrent à partir du palier 4, et des
+  évolutions. Le Noyau est là dès la naissance (palier 0) et borne le niveau de tous les autres :
+  son amélioration coûte ×4 dès le début de la saison (voir « Le début de saison », plus bas) :
   - construction : Paroi 80 → 320, Golgi 100 → 400, Noyau 120 → 480, Lysosome 120 → 480,
     Récepteur 40 → 160 ;
   - amélioration (`upgradeBricks`) : Nurserie 80 → 320, Paroi 100 → 400, Golgi 120 → 480,
@@ -1913,12 +1915,21 @@ d'autres livraisons sont arrivées entre-temps (réglage des branches, tirage de
 | deux     | avant | 48          | 78  | 81 (7)             | 46 627    | 0      | 0      | 97 %                 |
 | deux     | après | 48          | 54  | 79 (19)            | 45 220    | 0      | 0      | 42 %                 |
 
+**Le début de saison** ne recule pas, malgré le Noyau ×4 : pour les cinq rythmes, les paliers 4
+à 8 sont atteints les mêmes jours (médiane : jours 1 à 5), et la puissance médiane des jours 1 à 5
+est égale ou plus haute qu'avant (« dix » : 1 610 / 2 425 / 3 050 / 3 920 / 6 722 avant,
+1 855 / 2 700 / 3 320 / 3 980 / 6 670 après ; « trois » : 705 → 855 au jour 1, 2 082 → 3 035 au
+jour 5). La réserve plus grande compense : on n'attend plus qu'elle soit pleine pour acheter.
+
 **Lecture.**
 
 - **Cible 1, atteinte.** Le joueur présent (« dix ») ouvrait sa partie sur une réserve pleine
   98 fois sur 100 à partir du jour 10 ; c'est 2 fois sur 100 (au pire 17, graine 34). Du jour 10
   au jour 27, son sucre est rempli à 13 % en moyenne et ses briques à 47 %. Avant le jour 10, la
-  réserve se remplit encore souvent : sur toute la saison, 27 % des ouvertures.
+  réserve se remplit encore souvent : sur toute la saison, 27 % des ouvertures. Une part de ce
+  résultat vient de la seule réserve plus grande, qui se remplit moins vite : avec les mêmes prix
+  mais une Vacuole inchangée, « dix » ouvrait sur une réserve pleine 10 fois sur 100 (essai voisin,
+  briques ×4 partout).
 - **Cible 2, atteinte.** L'offensif (6 pillages par jour) finit 6ᵉ en médiane, le récolteur 22ᵉ ;
   l'écart passe de 11 à 16 rangs, et la puissance de l'offensif de +22 % à +49 % sur le
   récolteur. Sa réserve est pleine plus souvent (32 %) : c'est le butin qui la remplit.
@@ -1955,6 +1966,12 @@ sont pas joués par les robots : rien ne permet de les mesurer.
 
 **Parties en cours.** Les prix changent tout de suite pour les parties en ligne (aucune saison
 réelle n'est ouverte) ; la réserve s'agrandit avec eux, rien n'est retiré à personne.
+
+**Les tests qui gardent les cibles** (`packages/bots/src/human.test.ts`, graine 7, monde 27) :
+le joueur « dix » ouvre au plus 10 % de ses connexions sur une réserve pleine à partir du jour 10
+(177 sur 180 avant, 1 sur 180 après) ; à présence égale, six pillages par jour finissent devant
+aucun, avec au moins 25 % de puissance en plus (8 % avant, 36 % après). Les deux échouent avec les
+chiffres d'avant.
 
 **À suivre** dans la boucle des 200 saisons (RA-05) : la famine des joueurs présents qui ne
 pillent pas, et la saison de « trois » qui s'effondre (graine 13, déjà la pire avant).

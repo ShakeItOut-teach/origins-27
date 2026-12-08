@@ -30,8 +30,8 @@ CI et le contrôle du site en ligne. Ce qui se voit est d'abord montré au propr
 
 - **Rôle :** session « réserves » (`equilibrage`)
 - **Fait :** le 08/12/2026 (branche `ra-03-reserves`), pour la décision 3 : rangs supérieurs à
-  165 % par rang, briques ×4 à partir du palier 4 et pour les évolutions, Vacuole deux fois plus
-  grande. Les deux cibles sont atteintes (journal d'équilibrage). La décision 4 (protections)
+  165 % par rang, briques ×4 pour le Noyau, les organites du palier 4 et plus et les évolutions,
+  Vacuole deux fois plus grande. Deux tests des robots gardent les cibles (`human.test.ts`). Les deux cibles sont atteintes (journal d'équilibrage). La décision 4 (protections)
   est mesurée mais **pas appliquée** : les leviers mesurables (nuit, pertes en défense) ne
   touchent pas le joueur présent et font plonger ceux qui jouent peu. **Attend** le choix du
   propriétaire.
