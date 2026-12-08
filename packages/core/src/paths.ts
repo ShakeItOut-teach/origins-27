@@ -144,6 +144,20 @@ export function pathTravelMs(state: PlayerState, ms: number): number {
   return Math.max(1000, Math.floor((ms * (100 + pathPercent(state, "travelTime"))) / 100));
 }
 
+/**
+ * Le butin d'une attaque gagnée, grandi par les branches prises (le Grand prédateur) : ce que le
+ * groupe prend à la cible. Seul `raidBack` l'appelle, avant la charge des survivantes et la place
+ * en réserve, qui restent des limites. Jamais en défense, en récolte, en chasse, ni sur une
+ * attaque perdue.
+ */
+export function pathWonLoot(state: PlayerState, amount: number): number {
+  const percent = chosenBranches(state).reduce(
+    (sum, path) => sum + RULES.branches[path].wonLootPercent,
+    0,
+  );
+  return Math.floor((amount * (100 + percent)) / 100);
+}
+
 /** Les niveaux d'espion que les branches prises ajoutent, pour espionner comme pour déjouer. */
 export function pathSpyLevels(state: PlayerState): number {
   return chosenBranches(state).reduce((sum, path) => sum + RULES.branches[path].spyLevels, 0);
@@ -169,6 +183,8 @@ export interface PathEffectWords {
   readonly spyLevels: number;
   /** Son préavis d'attaque, en minutes. */
   readonly warningMinutes: number;
+  /** Le butin de plus de ses attaques gagnées, en pourcentage. */
+  readonly wonLoot: number;
 }
 
 /**
@@ -184,6 +200,7 @@ export function pathEffectWords(path: PathId): PathEffectWords {
     other: Math.abs(second?.percent ?? 0),
     spyLevels: branch.spyLevels,
     warningMinutes: branch.warningMinutes ?? 0,
+    wonLoot: branch.wonLootPercent,
   };
 }
 

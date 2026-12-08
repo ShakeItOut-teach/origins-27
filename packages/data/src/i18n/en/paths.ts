@@ -52,7 +52,7 @@ export const enPaths = {
   "path.greatPredator.name": "Great predator",
   "path.shell.effect": "Defence +{percent}%.",
   "path.colony.effect": "Upkeep of all daughter cells {percent}% lower.",
-  "path.greatPredator.effect": "Attack +{percent}%.",
+  "path.greatPredator.effect": "Attack +{percent}%. Loot from won attacks +{wonLoot}%.",
   "path.shell.beats": "The Shell stops the Great predator.",
   "path.greatPredator.beats": "The Great predator devours the Colony.",
   "path.colony.beats": "The Colony overwhelms the Shell.",

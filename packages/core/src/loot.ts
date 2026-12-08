@@ -4,6 +4,7 @@
  */
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import { partyOf, partySize } from "./hunt";
+import { pathWonLoot } from "./paths";
 import { modifierPercent } from "./stats";
 import { MICRO } from "./types";
 import type { PlayerState, Raid, Step } from "./types";
@@ -52,8 +53,15 @@ export function raidBack(
     (load * BALANCE.rivals.raid.carryPerCell * MICRO * (100 + modifierPercent(state, "carry"))) /
       100,
   );
+  // Gagnée, l'attaque prend à la cible ce qu'elle offrait, plus le bonus des branches (le Grand
+  // prédateur) ; la charge des survivantes puis la place en réserve le bornent.
+  const grown = (amount: number): number => pathWonLoot(state, amount);
   const taken = won
-    ? loadLoot(carry, { sugar: raid.sugar, bricks: raid.bricks, proteins: raid.proteins })
+    ? loadLoot(carry, {
+        sugar: grown(raid.sugar),
+        bricks: grown(raid.bricks),
+        proteins: grown(raid.proteins),
+      })
     : { sugar: 0, bricks: 0, proteins: 0 };
   const gained = {
     sugar: Math.min(Math.max(0, room.sugar), taken.sugar),

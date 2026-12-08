@@ -169,6 +169,7 @@ describe("ce que change chaque branche", () => {
       other: 0,
       spyLevels: 0,
       warningMinutes: 0,
+      wonLoot: 0,
     });
     // Les trajets plus courts : « 20 % plus courts », jamais « -20 % ».
     expect(pathEffectWords("magnetosomes").percent).toBe(20);

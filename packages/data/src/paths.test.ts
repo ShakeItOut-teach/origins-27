@@ -87,6 +87,30 @@ describe("les 27 chemins : les fourches du souffle, de la perception et du corps
     expect(BALANCE.troops.chaetognath.upkeep).toBe(5);
   });
 
+  it("le Grand prédateur, et lui seul, grandit le butin de ses attaques gagnées (ADR 0079)", () => {
+    for (const id of PATH_IDS) {
+      const won = BALANCE.paths.branches[id].wonLootPercent;
+      expect(won).toBe(id === "greatPredator" ? 25 : 0);
+    }
+    // Pas de malus de branche (ADR 0069, décision 7) : jamais un butin plus petit.
+    const shrunk = {
+      ...PATHS,
+      branches: {
+        ...PATHS.branches,
+        greatPredator: { ...PATHS.branches.greatPredator, wonLootPercent: -10 },
+      },
+    };
+    expect(PathsSchema.safeParse(shrunk).success).toBe(false);
+    const broken = {
+      ...PATHS,
+      branches: {
+        ...PATHS.branches,
+        greatPredator: { ...PATHS.branches.greatPredator, wonLootPercent: 12.5 },
+      },
+    };
+    expect(PathsSchema.safeParse(broken).success).toBe(false);
+  });
+
   it("une branche a un seul bonus par statistique", () => {
     const effect = { stat: "carry", percent: 25, perZonePercent: 0 } as const;
     const twice = {
@@ -208,6 +232,7 @@ describe("les 27 chemins : les fourches du souffle, de la perception et du corps
         expect(text.includes("{spyLevels}")).toBe(branch.spyLevels > 0);
         expect(text.includes("{warningMinutes}")).toBe(branch.warningMinutes !== null);
         expect(text.includes("{other}")).toBe(branch.effects.length > 1);
+        expect(text.includes("{wonLoot}")).toBe(branch.wonLootPercent > 0);
       }
     }
   });

@@ -34,6 +34,11 @@ const BranchSchema = z
     spyLevels: z.number().int().min(0).max(10),
     /** Le préavis d'une attaque qui approche, en minutes ; `null` : celui de tous. */
     warningMinutes: positiveInt.nullable(),
+    /**
+     * Le butin d'une attaque gagnée (pillage d'un organisme, duel), plus grand de ce
+     * pourcentage. Jamais en défense, en récolte ni en chasse ; jamais un malus (ADR 0069).
+     */
+    wonLootPercent: z.number().int().min(0).max(100),
   })
   .refine(
     (branch) => new Set(branch.effects.map((effect) => effect.stat)).size === branch.effects.length,
@@ -96,8 +101,16 @@ export const PathsSchema = z
   });
 export type Paths = z.infer<typeof PathsSchema>;
 
-/** Ce qu'une branche n'a pas : ni espion de plus, ni préavis à elle, ni défense contre l'anoxie. */
-const PLAIN = { anoxiaProof: false, spyLevels: 0, warningMinutes: null } as const;
+/**
+ * Ce qu'une branche n'a pas : ni espion de plus, ni préavis à elle, ni défense contre l'anoxie,
+ * ni butin de plus aux attaques gagnées.
+ */
+const PLAIN = {
+  anoxiaProof: false,
+  spyLevels: 0,
+  warningMinutes: null,
+  wonLootPercent: 0,
+} as const;
 
 export const PATHS = {
   counter: { strongPercent: 200, weakPercent: 50 },
@@ -175,12 +188,14 @@ export const PATHS = {
       troop: "volvox",
       effects: [{ stat: "upkeep", percent: -2, perZonePercent: 0 }],
     },
-    // L'attaque.
+    // L'attaque, et le butin des attaques gagnées : il rapporte plus à qui attaque bien (ADR
+    // 0079, décision 3). +25 % est une estimation, à régler par la mesure (journal, RJ-09).
     greatPredator: {
       ...PLAIN,
       fork: "body",
       troop: "ctenophore",
       effects: [{ stat: "attack", percent: 15, perZonePercent: 0 }],
+      wonLootPercent: 25,
     },
   },
 } satisfies z.input<typeof PathsSchema>;

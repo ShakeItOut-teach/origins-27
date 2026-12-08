@@ -334,6 +334,7 @@ export {
   pathOf,
   pathPercent,
   pathSpyLevels,
+  pathWonLoot,
   rivalPaths,
   troopShown,
   warningMinutes,
