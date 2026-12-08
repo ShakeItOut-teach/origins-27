@@ -1491,6 +1491,7 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Gravité :** majeur
 - **Rôle :** interface-senior
 - **Fichiers :** nouveau `client/ui/Dialog.tsx`, `SheetFrame.tsx` et ses copies (`App.tsx`,
+  `MutationChoice.tsx`, sorti d'`App.tsx` le 08/12/2026,
   `QuestSheet.tsx`, `AccountSheet.tsx`, `AllianceSheet.tsx`, `RivalsView.tsx`,
   `FeedsPanel.tsx`, `ChestOverlay.tsx`), `GuidePanel.tsx`
 - **Constat :** aucune fiche ne prend, ne garde ni ne rend le focus, ni ne se ferme par Échap ;

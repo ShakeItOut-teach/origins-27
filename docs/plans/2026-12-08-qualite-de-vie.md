@@ -241,8 +241,9 @@ ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant �
   compteur de la saison, et 1 au total si c'est la première mutation du joueur
   (`parts_mutations`, sans compte ni nom). À l'ouverture du choix, l'écran demande
   `/mutations` une fois ; le serveur ne rend les parts qu'à partir de 20 joueurs ayant choisi
-  (`MUTATION_SHARE`), arrondies au pour cent. Hors ligne, ou sous le seuil, rien ne s'écrit. Les
-  compteurs partent avec leur saison.
+  (`MUTATION_SHARE`), arrondies au pour cent. Hors ligne, ou sous le seuil, rien ne s'écrit. Chaque
+  mutation notée efface, 100 lignes au plus, les compteurs des saisons plus anciennes : la table
+  ne garde que la saison en cours.
 
 ### QV-19 — « J'ai déjà joué » (The Ants, A2904)
 
@@ -252,8 +253,9 @@ ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant �
 - **Mesure :** geste `tutoSkipAll`.
 - **Fait :** livré le 08/12/2026. L'appareil retient la saison de sa mémoire des tutos. À une
   saison nouvelle, les tutos finis reviennent ; pendant l'un d'eux, « J'ai déjà joué » s'affiche
-  à côté de « Passer » et les passe tous d'un coup. Leurs récompenses sont gardées, demandées
-  quand leur chapitre s'ouvre (exception écrite dans l'ADR 0082). Un tuto refusé (« Passer »)
+  à côté de « Passer » et les passe tous d'un coup. Leurs récompenses sont gardées (exception
+  écrite dans l'ADR 0082) : dès que le moteur accepte d'en donner une (son chapitre est ouvert),
+  son « À savoir » s'ouvre avec la ligne « Récompense », une à la fois. Un tuto refusé (« Passer »)
   reste passé. Rien ne bouge avant que la partie du serveur soit arrivée.
 
 ## Lot 6 — Les notifications
