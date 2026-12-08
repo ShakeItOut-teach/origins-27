@@ -19,29 +19,41 @@ ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant �
 
 ### QV-01 — L'heure de fin partout (Travian, T24)
 
-- **Rôle :** à prendre (`interface-senior`)
-- **Quoi :** un chantier, une évolution et une naissance qui durent disent leur heure de fin : « fini à 14 h 32 », ou « demain à 7 h 40 » quand la fin
-  tombe un autre jour. Le déplacement le dit déjà (« arrivée à »).
+- **Rôle :** `interface-senior`
+- **Quoi :** un chantier, une évolution et une naissance qui durent disent leur heure de fin,
+  au format du jeu et à l'heure de l'appareil : « fin : 14:32 », « fin : demain 07:40 » quand la
+  fin tombe le lendemain, « fin : jeu. 07:40 » plus tard. Le déplacement le dit déjà
+  (« arrivée à »).
 - **Mesure :** par les gestes de QV-02 : moins de pastilles « rien ne tourne » vues par jour
-  (`queueIdleSeen`), et la part relancée juste après (`queueIdleFix`). Ces gestes sont des totaux
-  par jour : ils ne donnent pas de minutes, et aucun compteur nouveau n'est ajouté au serveur.
+  (`queueIdleSeen`), et combien s'éteignent pendant la visite (`queueIdleFix`). Ces gestes sont
+  des totaux par jour : ils ne donnent pas de minutes, et aucun compteur nouveau n'est ajouté au
+  serveur.
+- **Fait :** livré le 08/12/2026 : la fiche d'un organite en chantier, l'évolution en cours et
+  les naissances disent le temps qui reste et l'heure de fin, chacune dans sa propre phrase.
 
 ### QV-02 — La pastille « rien ne tourne » (Travian, TU ; The Ants, A2111)
 
-- **Rôle :** à prendre (`interface-senior`)
+- **Rôle :** `interface-senior`
 - **Quoi :** sur l'onglet Cellule et sur l'onglet Évoluer, une pastille dit qu'une file
   débloquée est à l'arrêt alors qu'elle pourrait travailler : aucun chantier, aucune évolution.
-  La Pouponnière n'en a pas : une naissance coûte un entretien, son arrêt peut être voulu. La pastille se tait si rien n'est payable. Couleur garance (une tâche), un nombre,
-  jamais la couleur seule (ADR 0062).
-- **Mesure :** geste `queueIdleSeen` (la pastille vue) et `queueIdleFix` (un chantier lancé
-  juste après).
+  La Pouponnière n'en a pas : une naissance coûte un entretien, son arrêt peut être voulu. La
+  pastille se tait si rien n'est payable. Couleur garance (une tâche), un nombre, jamais la
+  couleur seule (ADR 0062).
+- **Mesure :** geste `queueIdleSeen` (une pastille qui s'allume) et `queueIdleFix` (une
+  pastille qui s'éteint pendant la visite, le plus souvent parce qu'un chantier est lancé).
+- **Fait :** livré le 08/12/2026 : la pastille s'allume quand le moteur accepterait un chantier
+  ou une évolution.
 
 ### QV-03 — Les raccourcis clavier sur ordinateur (Travian, T24)
 
-- **Rôle :** à prendre (`interface-senior`)
+- **Rôle :** `interface-senior`
 - **Quoi :** sur ordinateur, les touches 1 à 7 ouvrent les sept onglets (ceux qui existent) ;
   Entrée touche le bouton principal d'une fiche ouverte. Jamais quand on écrit dans un champ.
 - **Mesure :** gestes `keyTab` et `keyGo`.
+- **Fait :** livré le 08/12/2026. Entrée touche le bouton marqué principal (`data-enter`) de la
+  fiche du dessus. Pour l'instant, deux fiches en ont un : celle d'un organite (construire,
+  améliorer) et le choix d'une mutation. Dans les autres, Entrée ne fait rien ; chaque fiche
+  pourra marquer le sien.
 
 ## Lot 2 — Rapports et envois
 
