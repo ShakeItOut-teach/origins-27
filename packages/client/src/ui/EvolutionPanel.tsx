@@ -18,10 +18,9 @@ interface Props {
 }
 
 /**
- * Dans le Noyau : les évolutions de la saison, dessinées en arbre. Le Noyau est le tronc, une
+ * Dans le Noyau : les évolutions de la cellule, dessinées en arbre. Le Noyau est le tronc, une
  * branche par famille, un médaillon par évolution. Toucher un médaillon montre son détail
- * dessous. Celles que la saison a endormies sont montrées, pâles, pour que le joueur sache ce
- * qu'il n'aura pas cette fois-ci.
+ * dessous. Les douze s'expriment dans toutes les saisons (RJ-03).
  */
 export function EvolutionPanel({ state, lang, onOrder, onOpenStore }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
@@ -71,7 +70,6 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore }: Props) {
           onOpenStore={onOpenStore}
         />
       )}
-      <p className="sheet-role">{t("label.seasonDraw")}</p>
     </div>
   );
 }

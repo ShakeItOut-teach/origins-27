@@ -41,8 +41,6 @@ export const enCell = {
   "organelle.lysosome.name": "Stomach",
   "organelle.lysosome.role": "Digests prey: a tenth more proteins per level, on every hunt.",
   "label.evolutions": "Evolutions",
-  "label.seasonDraw":
-    "This season, in each branch, one evolution is dormant and another is favoured. Next season, they will not be the same.",
   "label.favoured": "Favoured this season",
   "action.express": "Express",
   "state.dormant": "Dormant this season",

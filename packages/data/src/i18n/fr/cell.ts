@@ -41,8 +41,6 @@ export const frCell = {
   "organelle.lysosome.role":
     "Digère les proies : un dixième de protéines en plus par niveau, à chaque chasse.",
   "label.evolutions": "Évolutions",
-  "label.seasonDraw":
-    "Cette saison, dans chaque branche, une évolution dort et une autre est favorisée. La saison prochaine, ce ne seront pas les mêmes.",
   "label.favoured": "Favorisée cette saison",
   "action.express": "Exprimer",
   "state.dormant": "Dormante cette saison",
