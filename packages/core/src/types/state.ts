@@ -165,7 +165,7 @@ export interface CellMove {
 }
 
 export interface PlayerState {
-  readonly version: 18;
+  readonly version: 19;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -201,6 +201,11 @@ export interface PlayerState {
   readonly tutorialRewards: readonly TutorialId[];
   /** Le pigment choisi pour la cellule ; `null` : la teinte tirée de la graine (ADR 0075). */
   readonly pigment: PigmentId | null;
+  /**
+   * Les rivaux déjà pillés avec succès cette saison, rangés : le premier pillage réussi contre
+   * un nouvel ennemi rapporte une accélération (ADR 0080). Depuis la version 19 de l'état.
+   */
+  readonly beatenRivals: readonly string[];
   /**
    * Les branches des 27 chemins, sans retour pour la saison : le souffle depuis la version 16 de
    * l'état, la perception depuis la 17, le corps depuis la 18.

@@ -7,6 +7,7 @@ import { partyOf, partySize } from "./hunt";
 import { pathWonLoot } from "./paths";
 import { modifierPercent } from "./stats";
 import { MICRO } from "./types";
+import { orderTier } from "./unlock";
 import type { PlayerState, Raid, Step } from "./types";
 
 export interface Loot {
@@ -33,6 +34,19 @@ export function loadLoot(carry: number, available: Loot): Loot {
     bricks,
     proteins: Math.min(available.proteins, Math.floor(left / raid.proteinWeight)),
   };
+}
+
+/**
+ * Le premier pillage réussi contre un nouvel ennemi rapporte une accélération (ADR 0080), une
+ * fois l'accélérateur ouvert : avant, rien n'est gagné ni noté, l'ennemi reste nouveau.
+ */
+function isNewFoe(state: PlayerState, raid: Raid, won: boolean): boolean {
+  return (
+    won &&
+    !raid.cancelled &&
+    orderTier("useBoost") <= state.tier &&
+    !state.beatenRivals.includes(raid.rival)
+  );
 }
 
 /** Le groupe d'attaque est rentré : survivantes à la maison, butin dans la réserve. */
@@ -68,6 +82,8 @@ export function raidBack(
     bricks: Math.min(Math.max(0, room.bricks), taken.bricks),
     proteins: Math.min(Math.max(0, room.proteins), taken.proteins),
   };
+  const newFoe = isNewFoe(state, raid, won);
+  const boosts = newFoe ? BALANCE.rivals.raid.newFoeBoosts : 0;
   const lost =
     taken.sugar -
     gained.sugar +
@@ -79,6 +95,8 @@ export function raidBack(
       ...state,
       raid: null,
       troops,
+      boosts: state.boosts + boosts,
+      beatenRivals: newFoe ? [...state.beatenRivals, raid.rival].sort() : state.beatenRivals,
       resources: {
         sugar: state.resources.sugar + gained.sugar,
         bricks: state.resources.bricks + gained.bricks,
@@ -107,9 +125,11 @@ export function raidBack(
         gained,
         lost,
         losses: partySize(losses),
+        boosts,
         cancelled: raid.cancelled,
         ...(raid.outcome?.battle === undefined ? {} : { battle: raid.outcome.battle }),
       },
+      ...(boosts > 0 ? [{ type: "boostGained" as const, at: raid.returnsAt, count: boosts }] : []),
     ],
   };
 }

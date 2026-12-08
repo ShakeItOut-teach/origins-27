@@ -84,7 +84,8 @@ robots, pas du jeu.
   - la décision 1 et le robot avisé : un chiffre (`BALANCE.rivals`) et les robots ;
   - la décision 2 : une mécanique dans le moteur (la liste des ennemis déjà pillés, gardée dans
     la sauvegarde), ses textes en français et en anglais, et sa mesure d'usage (règle C-17) :
-    le nombre d'accélérateurs « nouvel ennemi » gagnés, par jour et sans donnée personnelle.
+    le nombre d'accélérateurs « nouvel ennemi » gagnés, par jour et sans donnée personnelle (le
+    geste `newFoeBoost`, compté quand le bandeau de l'attaque rentrée l'annonce).
 - La garde des défensifs compte aussi dans les renforts d'alliance (`reinforcements`,
   `packages/core/src/rivals.ts`) : un défensif allié renforce donc davantage le joueur.
 - Les décisions 3 et 4 changent toute l'économie : elles se règlent avec les robots, dans une

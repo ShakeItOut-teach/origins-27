@@ -58,8 +58,11 @@ function readChests(value: unknown): RewardChest[] {
   });
 }
 
-/** Les champs facultatifs venus après coup : les coffres, les tutos récompensés, le pigment. */
-type Extras = Pick<PlayerState, "chests" | "tutorialRewards" | "pigment">;
+/**
+ * Les champs facultatifs venus après coup : les coffres, les tutos récompensés, le pigment, les
+ * ennemis déjà pillés.
+ */
+type Extras = Pick<PlayerState, "chests" | "tutorialRewards" | "pigment" | "beatenRivals">;
 
 /**
  * La liste des tutos récompensés n'est écrite que si elle n'est pas vide, et le pigment qu'une fois
@@ -73,6 +76,7 @@ export function writeExtras(state: PlayerState): Partial<Extras> {
     chests,
     ...(tutorials.length === 0 ? {} : { tutorialRewards: [...tutorials] }),
     ...(state.pigment === null ? {} : { pigment: state.pigment }),
+    ...(state.beatenRivals.length === 0 ? {} : { beatenRivals: [...state.beatenRivals] }),
   };
 }
 
@@ -96,6 +100,7 @@ export function readExtras(raw: Readonly<Record<string, unknown>>): Extras {
     tutorialRewards:
       tutorials && raw.tutorialRewards !== undefined ? readTutorials(raw.tutorialRewards) : [],
     pigment: readPigment(raw),
+    beatenRivals: readBeaten(raw),
   };
 }
 
@@ -149,6 +154,27 @@ function readMove(value: unknown): CellMove | null {
 export function readWhere(raw: Readonly<Record<string, unknown>>, version: number): Where {
   if (version < 12) return { place: null, move: null };
   return { place: readCell(raw.place), move: readMove(raw.move) };
+}
+
+/**
+ * Avant la version 19 de l'état, aucun ennemi n'est encore compté comme pillé (ADR 0080). La
+ * liste est rangée, sans doublon.
+ */
+function readBeaten(raw: Readonly<Record<string, unknown>>): string[] {
+  const counted = typeof raw.version === "number" && raw.version >= 19;
+  if (!counted || raw.beatenRivals === undefined) return [];
+  const list: unknown = raw.beatenRivals;
+  if (
+    !Array.isArray(list) ||
+    !list.every((id): id is string => typeof id === "string" && id !== "")
+  ) {
+    throw new TypeError("sauvegarde invalide : ennemis pillés");
+  }
+  const sorted = [...new Set(list)].sort();
+  if (sorted.length !== list.length || sorted.some((id, index) => id !== list[index])) {
+    throw new TypeError("sauvegarde invalide : ennemis pillés");
+  }
+  return sorted;
 }
 
 /** Avant la version 15 de l'état, aucun pigment choisi : la teinte vient de la graine (ADR 0075). */

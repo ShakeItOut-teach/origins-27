@@ -54,6 +54,10 @@ export const frRivals = {
     "Nouveau joueur : personne ne vous attaque jusqu’au palier 6, tant que vous n’attaquez pas.",
 
   "raid.won": "Attaque réussie",
+  "raid.newFoe": "Nouvel ennemi vaincu, accélérateurs : +{n}",
+  "raid.losses": "Cellules perdues : {n}",
+  "raid.gain": "+{n}",
+  "gesture.newFoeBoost": "Accélérateur gagné contre un nouvel ennemi",
   "raid.lost": "Attaque repoussée",
   "incoming.repelled": "Vos cellules ont repoussé",
   "incoming.suffered": "Vous avez été attaqué par",

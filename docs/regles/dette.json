@@ -39,7 +39,7 @@
     },
     "C-03/fichier": {
       "packages/bots/src/human.ts": 114,
-      "packages/client/src/App.tsx": 1118,
+      "packages/client/src/App.tsx": 1114,
       "packages/client/src/cell/draw.ts": 237,
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 153,
@@ -54,7 +54,7 @@
       "packages/bots/src/human.ts › act": 13,
       "packages/bots/src/human.ts › simulateHuman": 326,
       "packages/bots/src/simulate.ts › simulate": 183,
-      "packages/client/src/App.tsx › App": 1012,
+      "packages/client/src/App.tsx › App": 1007,
       "packages/client/src/App.tsx › OrganelleSheet": 10,
       "packages/client/src/cell/draw.ts › drawScene": 393,
       "packages/client/src/cell/land.ts › drawLand": 69,

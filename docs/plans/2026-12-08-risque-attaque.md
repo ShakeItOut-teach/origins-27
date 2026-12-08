@@ -19,7 +19,7 @@ CI et le contrôle du site en ligne. Ce qui se voit est d'abord montré au propr
 ### RA-02 — Un accélérateur par nouvel ennemi
 
 - **Rôle :** session « risque de l'attaque »
-- **Attend :** RA-01.
+- **Fait :** le 08/12/2026 (branche `nouvel-ennemi`).
 - **Quoi :** ADR 0080, décision 2. Le premier pillage réussi contre un organisme rapporte une
   accélération d'une heure, une fois l'accélérateur ouvert (palier 7) ; la liste des ennemis
   déjà pillés entre dans la sauvegarde. Le bandeau de l'attaque rentrée le dit, avec le nombre

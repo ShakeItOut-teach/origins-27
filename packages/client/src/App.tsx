@@ -41,7 +41,8 @@ import { SLOT_POSITION } from "./cell/slots";
 import { TitlePage } from "./ui/TitlePage";
 import { LossNote } from "./ui/LossNote";
 import { RaidNote } from "./ui/RaidNote";
-import type { RaidResult } from "./ui/RaidNote";
+import { countNewFoe, raidResult } from "./game/raidNote";
+import type { RaidResult } from "./game/raidNote";
 import type { Account } from "./game/api";
 import type { Community } from "./game/community";
 import type { Installer } from "./game/visit";
@@ -269,12 +270,7 @@ export function App({
             setStarved((count) => count + dead);
           }
           if (event.type === "raidReturned" && !event.cancelled) {
-            setRaidNote({
-              at: event.at,
-              won: event.won,
-              gained: event.gained,
-              losses: event.losses,
-            });
+            setRaidNote(countNewFoe(raidResult(event, store.getState().tier)));
           }
           if (event.type === "attackRepelled") {
             setAttackNote({

@@ -53,6 +53,10 @@ export const enRivals = {
   "label.newcomer": "New player: nobody attacks you until tier 6, as long as you do not attack.",
 
   "raid.won": "Attack won",
+  "raid.newFoe": "New enemy beaten, boosters: +{n}",
+  "raid.losses": "Cells lost: {n}",
+  "raid.gain": "+{n}",
+  "gesture.newFoeBoost": "Booster won against a new enemy",
   "raid.lost": "Attack pushed back",
   "incoming.repelled": "Your cells pushed back",
   "incoming.suffered": "You were attacked by",

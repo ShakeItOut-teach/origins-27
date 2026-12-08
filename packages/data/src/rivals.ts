@@ -69,6 +69,8 @@ export const RivalsSchema = z.strictObject({
     proteinWeight: positiveInt,
     /** Part des protéines d'un organisme qu'un pillage peut prendre, au plus. */
     proteinSharePercent: z.number().int().min(0).max(100),
+    /** Accélérations d'une heure gagnées au premier pillage réussi contre un nouvel ennemi. */
+    newFoeBoosts: z.number().int().min(0).max(5),
   }),
   /** Les pertes d'un combat contre un organisme (humain ou simulé). */
   combat: z
@@ -210,6 +212,7 @@ export const RIVALS: Rivals = RivalsSchema.parse({
     restHours: 2,
     proteinWeight: 4,
     proteinSharePercent: 30,
+    newFoeBoosts: 1,
   },
   /**
    * Pertes d'un combat contre un organisme : à force égale, l'attaquant perd 30 % et le

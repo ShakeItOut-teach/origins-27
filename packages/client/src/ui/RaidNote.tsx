@@ -1,16 +1,8 @@
-import { MICRO } from "@o27/core";
-import type { ResourceId, TextKey } from "@o27/data";
+import type { TextKey } from "@o27/data";
 import { formatAmount, translate } from "../game/text";
+import type { RaidResult } from "../game/raidNote";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
-
-/** Le résultat de la dernière attaque rentrée. */
-export interface RaidResult {
-  readonly at: number;
-  readonly won: boolean;
-  readonly gained: Readonly<Record<ResourceId, number>>;
-  readonly losses: number;
-}
 
 interface Props {
   readonly note: RaidResult;
@@ -20,24 +12,28 @@ interface Props {
   readonly onClose: () => void;
 }
 
-/** Le bandeau qui annonce une attaque rentrée : gagnée ou perdue, le butin, les pertes. */
+/**
+ * Le bandeau qui annonce une attaque rentrée : gagnée ou perdue, le butin, les pertes, et
+ * l'accélérateur gagné contre un nouvel ennemi.
+ */
 export function RaidNote({ note, lang, onReport, onClose }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   return (
     <div className={`loss${note.won ? " is-good" : ""}`} role="status" data-testid="raid-note">
       <strong>{note.won ? t("raid.won") : t("raid.lost")}</strong>
       <span className="chest-loot">
-        {note.won &&
-          (["sugar", "bricks", "proteins"] as const)
-            .filter((id) => note.gained[id] >= MICRO)
-            .map((id) => (
-              <span key={id}>
-                <ResourceIcon id={id} />+{formatAmount(note.gained[id], lang)}
-              </span>
-            ))}
-        <span>
-          {t("hunt.losses")} : {note.losses}
-        </span>
+        {note.gained.map(({ id, amount }) => (
+          <span key={id}>
+            <ResourceIcon id={id} />
+            {t("raid.gain").replace("{n}", formatAmount(amount, lang))}
+          </span>
+        ))}
+        <span>{t("raid.losses").replace("{n}", String(note.losses))}</span>
+        {note.boosts > 0 && (
+          <span data-testid="raid-note-boost">
+            {t("raid.newFoe").replace("{n}", String(note.boosts))}
+          </span>
+        )}
       </span>
       {onReport !== null && (
         <button
@@ -46,7 +42,7 @@ export function RaidNote({ note, lang, onReport, onClose }: Props) {
           data-testid="raid-note-report"
           onClick={onReport}
         >
-          {t("battle.open")} →
+          {t("battle.open")} <span aria-hidden="true">→</span>
         </button>
       )}
       <button type="button" className="close" aria-label={t("action.close")} onClick={onClose}>

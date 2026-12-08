@@ -170,6 +170,8 @@ export type GameEvent =
       readonly gained: Readonly<Record<ResourceId, number>>;
       readonly lost: number;
       readonly losses: number;
+      /** Accélérations gagnées : le premier pillage réussi contre un nouvel ennemi (ADR 0080). */
+      readonly boosts: number;
       readonly cancelled: boolean;
       readonly battle?: Battle;
     }

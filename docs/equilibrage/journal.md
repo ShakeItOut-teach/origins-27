@@ -1805,3 +1805,42 @@ trouve pas de place.
 **À venir :** régler le chiffre avec des robots qui dépensent leur butin et prennent un vrai risque
 (suite 1 de l'audit), puis en ligne une fois les fourches ouvertes. Aujourd'hui, rien ne compte en
 ligne le butin de plus (voir le plan, RJ-09).
+
+## 2026-12-08 — Le risque de l'attaque : un accélérateur par nouvel ennemi (RA-02, ADR 0080)
+
+**Intention :** que l'activité paie (ADR 0080, décision 2) : le premier pillage réussi contre un
+organisme rapporte une accélération d'une heure.
+
+**Changement :** `BALANCE.rivals.raid.newFoeBoosts` : nouveau, 1. Le bonus ne se gagne qu'une
+fois l'accélérateur ouvert (`useBoost`, palier 7) ; avant, l'ennemi n'est pas noté et reste
+nouveau.
+
+**Méthode.** Celle de RA-01 (entrée précédente) : `simulateHuman`, 27 jours, chemins fermés,
+graines 1, 4, 7 … 34, quatre rythmes. Le même code joué deux fois : `newFoeBoosts` à 0 (avant),
+puis à 1 (après). Le témoin à 0 redonne exactement les chiffres de l'entrée RA-01. Les robots
+dépensent leurs accélérateurs dès qu'ils en ont (`packages/bots/src/human.ts`) : leur réserve
+finit à 0.
+
+| Rythme   | Règle                | Rang médian | p90 | Pire rang (graine) | Puissance | Gagnés | Perdus |
+| -------- | -------------------- | ----------- | --- | ------------------ | --------- | ------ | ------ |
+| agressif | sans accélérateur    | 16          | 30  | 180 (28)           | 74 752    | 1 862  | 10     |
+| agressif | un par nouvel ennemi | 17          | 26  | 181 (28)           | 76 695    | 1 862  | 10     |
+| dix      | sans accélérateur    | 21          | 38  | 43 (28)            | 68 820    | 624    | 0      |
+| dix      | un par nouvel ennemi | 21          | 38  | 42 (28)            | 68 880    | 624    | 0      |
+| trois    | sans accélérateur    | 50          | 106 | 210 (13)           | 45 470    | 290    | 22     |
+| trois    | un par nouvel ennemi | 59          | 107 | 235 (13)           | 43 910    | 294    | 18     |
+| deux     | sans accélérateur    | 74          | 116 | 193 (13)           | 35 905    | 0      | 0      |
+| deux     | un par nouvel ennemi | 74          | 116 | 193 (13)           | 35 905    | 0      | 0      |
+
+**Lecture.** L'effet est petit.
+
+- L'offensif très présent y gagne un peu : puissance médiane +2,6 % (74 752 → 76 695), p90 du
+  30ᵉ au 26ᵉ rang ; sa saison qui s'effondre (graine 28) ne change pas.
+- « dix » ne bouge pas. « deux », qui ne pille pas, est identique.
+- « trois », peu présent, perd des rangs sur quatre graines sur douze : 7 (43ᵉ → 59ᵉ), 13
+  (210ᵉ → 235ᵉ), 19 (57ᵉ → 65ᵉ) et 28 (55ᵉ → 70ᵉ). Ce n'est pas expliqué à ce jour ; un
+  accélérateur dépensé change l'ordre de ses chantiers, et donc toute la suite de sa saison.
+  À suivre dans la boucle des 200 saisons (RA-05).
+
+La mesure d'usage du jeu (règle C-17) : le geste `newFoeBoost`, compté chaque fois que le
+bandeau de l'attaque rentrée annonce un accélérateur.

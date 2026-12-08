@@ -38,6 +38,7 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   foeAtSeen: "gesture.foeAtSeen",
   foeAtMap: "gesture.foeAtMap",
   spotBack: "gesture.spotBack",
+  newFoeBoost: "gesture.newFoeBoost",
   ...SOUND_GESTURE_NAMES,
   ...PIGMENT_GESTURE_NAMES,
   ...COMFORT_GESTURE_NAMES,
