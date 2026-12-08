@@ -124,6 +124,22 @@ describe("les 27 chemins : les fourches du souffle, de la perception et du corps
     }
   });
 
+  // La puissance (et le classement) compte une cellule fille pour son attaque plus sa défense
+  // (`troopPower`, core). Une troupe de branche qui y pèse plus que ses sœurs donne une avance
+  // sans risque à sa branche : l'Œil avait 11 à 18 points d'avance en milieu de saison avec une
+  // Guetteuse à 4 + 11 contre 8 + 2 et 6 + 4 (RJ-07, RJ-09, ADR 0079).
+  it("dans une fourche, les troupes de branche pèsent autant dans la puissance, à 2 points près", () => {
+    for (const fork of PATH_FORKS) {
+      const weights = PATH_IDS.filter((id) => BALANCE.paths.branches[id].fork === fork).map(
+        (id) => {
+          const troop = BALANCE.troops[BALANCE.paths.branches[id].troop];
+          return troop.power + troop.defense;
+        },
+      );
+      expect(Math.max(...weights) - Math.min(...weights)).toBeLessThanOrEqual(2);
+    }
+  });
+
   it("une troupe de branche est du palier de sa fourche, sans gène ni famille", () => {
     for (const id of PATH_IDS) {
       const branch = BALANCE.paths.branches[id];

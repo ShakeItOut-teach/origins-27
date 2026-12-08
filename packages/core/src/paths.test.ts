@@ -309,7 +309,8 @@ describe("le contre entre branches : ×2 ou ×½, sans tirage", () => {
     expect(troopAttack("diatom", "soft", foe("fermentation"))).toBe(2);
     expect(troopAttack("diatom", "soft", foe("chemosynthesis"))).toBe(1);
     expect(troopAttack("metopus", "soft", foe("photosynthesis"))).toBe(2);
-    expect(troopDefense("diatom", foe("chemosynthesis"))).toBe(2);
+    // La Verrière défend 5 : sa moitié, 2,5, compte 3.
+    expect(troopDefense("diatom", foe("chemosynthesis"))).toBe(3);
     expect(troopDefense("beggiatoa", foe("photosynthesis"))).toBe(4);
     for (const troop of PATH_TROOPS) {
       for (const path of PATH_IDS) {
