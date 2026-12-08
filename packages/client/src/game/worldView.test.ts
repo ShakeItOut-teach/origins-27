@@ -49,6 +49,16 @@ describe("le cadrage de la grande carte", () => {
     expect(lost.y).toBeLessThanOrEqual(126);
   });
 
+  it("la vue peut dépasser le bord de l'océan : ce qui est au bord vient au milieu de l'écran", () => {
+    let north: WorldCamera = { x: 0, y: 0, span: SPAN.start };
+    for (let i = 0; i < 50; i++) north = panCamera(north, 0, 1);
+    // Le bord nord de l'océan (126 cases) se pose au milieu de la vue, pas contre son bord.
+    expect(project(north, 0, -126).y).toBeCloseTo(0.5);
+    let east: WorldCamera = { x: 0, y: 0, span: SPAN.start };
+    for (let i = 0; i < 50; i++) east = panCamera(east, -1, 0);
+    expect(project(east, 126, 0).x).toBeCloseTo(0.5);
+  });
+
   it("sur un écran en hauteur ou en largeur, une case reste carrée", () => {
     const view: WorldCamera = { x: 0, y: 0, span: 40 };
     // Écran deux fois plus haut que large : 40 cases en largeur, 80 en hauteur.

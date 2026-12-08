@@ -23,9 +23,20 @@ const EDGE = 126;
 const clamp = (value: number, low: number, high: number): number =>
   Math.max(low, Math.min(high, value));
 
-/** Plus on recule, moins la vue peut s'écarter du centre : de très loin, l'océan est centré. */
+/**
+ * De combien la vue peut dépasser le bord de l'océan, en part de la vue : une demi-vue, pour que
+ * ce qui est au bord vienne au milieu de l'écran, loin des barres et du pouce (demande du
+ * propriétaire, 08/12/2026).
+ */
+const OVERSHOOT = 0.5;
+
+/**
+ * Plus on recule, moins la vue peut s'écarter du centre : de très loin, l'océan est centré. Tant
+ * que l'océan dépasse la vue, elle peut aller au-delà de son bord, d'au plus une demi-vue.
+ */
 function keepInside(camera: WorldCamera): WorldCamera {
-  const limit = Math.max(0, EDGE - camera.span / 2);
+  const slack = Math.max(0, Math.min(camera.span, 2 * EDGE - camera.span));
+  const limit = Math.max(0, EDGE - camera.span / 2) + OVERSHOOT * slack;
   return { ...camera, x: clamp(camera.x, -limit, limit), y: clamp(camera.y, -limit, limit) };
 }
 
