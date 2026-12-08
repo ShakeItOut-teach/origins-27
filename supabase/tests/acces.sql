@@ -1798,10 +1798,14 @@ begin
     raise exception 'ECHEC : il reste des lignes d''une saison finie depuis plus de 30 jours';
   end if;
   -- Une fois effacée, la saison n'est plus figée : la file ne se remplit pas à nouveau (B-13).
-  if public.prendre_lot_a_figer(la_saison, joueurs[1], 4, 2, 3, 60, '2000-03-01') is not null
-    or exists (select 1 from public.fins_de_saison f where f.saison = la_saison)
-    or exists (select 1 from public.clotures_monde c where c.saison = la_saison) then
+  -- L'appel et la lecture des tables en deux instructions : dans une seule, la lecture verrait
+  -- les tables d'avant l'appel.
+  if public.prendre_lot_a_figer(la_saison, joueurs[1], 4, 2, 3, 60, '2000-03-01') is not null then
     raise exception 'ECHEC : une saison effacée est remise dans la file';
+  end if;
+  if exists (select 1 from public.fins_de_saison f where f.saison = la_saison)
+    or exists (select 1 from public.clotures_monde c where c.saison = la_saison) then
+    raise exception 'ECHEC : une saison effacée laisse des lignes dans la file';
   end if;
   if not exists (select 1 from public.fins_de_saison f where f.saison = en_cours and f.joueur = compte) then
     raise exception 'ECHEC : l''effacement touche la saison en cours';
@@ -2790,9 +2794,12 @@ begin
   if public.purger_signalements('1990-01-01', 100) <> 0 then
     raise exception 'ECHEC : la purge efface les signalements d''une saison récente';
   end if;
-  if public.purger_signalements('2001-01-02', 1) <> 1
-    or not exists (select 1 from public.signalements_triche where saison = s) then
+  -- L'appel et la lecture de la table en deux instructions (même raison qu'au-dessus).
+  if public.purger_signalements('2001-01-02', 1) <> 1 then
     raise exception 'ECHEC : la purge n''est pas bornée';
+  end if;
+  if not exists (select 1 from public.signalements_triche where saison = s) then
+    raise exception 'ECHEC : la purge bornée à 1 efface plus d''un signalement';
   end if;
   perform public.purger_signalements('2001-01-02', 10000);
   if exists (select 1 from public.signalements_triche where saison = s) then
@@ -3396,6 +3403,9 @@ begin
   if public.retirer_message(saison, ana, de_ben, 120) then
     raise exception 'ECHEC : on retire le message d''un autre';
   end if;
+  if not exists (select 1 from public.messages_alliance m where m.id = de_ben) then
+    raise exception 'ECHEC : le message d''un autre part quand on le retire';
+  end if;
   perform public.signaler_message(saison, ana, de_ben, 5);
   -- L'appel et la vérification en deux instructions : dans une seule, les « exists » liraient
   -- la table d'avant l'appel.
@@ -3409,6 +3419,9 @@ begin
   update public.messages_alliance set cree_le = now() - interval '121 seconds' where id = de_cle;
   if public.retirer_message(saison, cle, de_cle, 120) then
     raise exception 'ECHEC : un message se retire après le délai';
+  end if;
+  if not exists (select 1 from public.messages_alliance m where m.id = de_cle) then
+    raise exception 'ECHEC : un message part quand on le retire après le délai';
   end if;
 
   -- Supprimer le compte de celui qui masque, ou du joueur masqué, efface le masque.

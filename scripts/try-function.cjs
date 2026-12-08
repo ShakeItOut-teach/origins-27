@@ -124,7 +124,10 @@ async function main() {
       hidden.push(7);
       return "ok";
     },
-    demasquer_joueur: (a) => hidden.splice(hidden.indexOf(a.p_place), 1).length > 0,
+    demasquer_joueur(a) {
+      const at = hidden.indexOf(a.p_place);
+      return at !== -1 && hidden.splice(at, 1).length > 0;
+    },
     retirer_message: (a) => a.p_message === 1,
   };
   // Une attaque arrivée à l'heure du combat, dont le défenseur n'existe plus.
