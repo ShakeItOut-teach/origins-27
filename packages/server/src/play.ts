@@ -13,6 +13,7 @@ import { freezeFirst } from "./freeze";
 import type { FreezeDeps } from "./freeze";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
+import { chosenMutation } from "./mutationShare";
 import { countFirst, readPodium } from "./podium";
 import { pendingSanction } from "./sanction";
 import { handleOrder, handleState } from "./service";
@@ -152,6 +153,15 @@ export async function playOrder(
       p_gisement: take.deposit,
       p_quantite: take.amount,
       p_joueur: take.player,
+    });
+  }
+  // Une mutation choisie compte dans la part des espèces de la saison (QV-18).
+  const picked = chosenMutation(reply);
+  if (picked !== null) {
+    later(deps, "noter_mutation", {
+      p_saison: deps.seasonId,
+      p_mutation: picked.mutation,
+      p_premiere: picked.first,
     });
   }
   if (record?.error) later(deps, "noter_refus", { p_jour: record.day, p_code: record.error });

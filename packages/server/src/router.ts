@@ -8,6 +8,7 @@
  *   POST …/fils       → les fils d'alliance du joueur : attaques et espionnages de son banc
  *   POST …/discussion → la discussion de son banc : lire, écrire { texte }, signaler { signaler },
  *                       masquer { masquer }, démasquer { demasquer }, retirer { retirer }
+ *   POST …/mutations  → la part des espèces qui ont choisi chaque mutation (QV-18)
  *   POST …/stats      → les statistiques du jeu, pour un gardien seulement
  *   POST …/triche     → les signalements de triche, pour un gardien seulement { ecarter }
  *   POST …/supprimer  → supprime le compte du joueur et tout ce qui est à lui { confirm }
@@ -30,6 +31,7 @@ import type { Signer } from "./mark";
 import { handleFeedback } from "./community";
 import { playOrder, playPodium, playState } from "./play";
 import type { PlayDeps } from "./play";
+import { handleMutationShares } from "./mutationShare";
 import { createSupabaseRepositories } from "./repositories";
 import { takeToken } from "./rate";
 import { createCrowdCache, currentSeason } from "./season";
@@ -199,6 +201,7 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
     handleResume(v.deps, { id: v.playerId, anonymous: v.anonymous }, await v.request.body()),
   supprimer: async (v) => handleDelete(v.deps, v.playerId, await v.request.body()),
   musee: (v) => handleMuseum(v.deps, v.playerId),
+  mutations: inSeason((v, season) => handleMutationShares(v.deps, season.id)),
   stats: (v) => handleStats(v.deps, v.playerId),
   triche: async (v) => handleCheat(v.deps, v.playerId, await v.request.body()),
   sanction: async (v) => handleSanction(v.deps, v.playerId, await v.request.body()),

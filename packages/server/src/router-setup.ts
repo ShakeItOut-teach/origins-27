@@ -53,6 +53,7 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
     "noter_gestes",
     "noter_ordre",
     "noter_refus",
+    "noter_mutation",
     "montrer_vitrine",
     "prendre_gisement",
     "place_de",

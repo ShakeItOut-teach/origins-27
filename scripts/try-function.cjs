@@ -95,6 +95,9 @@ async function main() {
     effacer_saisons_finies: () => 0,
     statistiques_cloture: () => (guardian ? { figees: 4 } : null),
     lire_podium: () => ({ podium: null, joueur: null }),
+    // La part des espèces par mutation (QV-18) : 25 joueurs ont choisi, dont 10 la paroi épaisse.
+    noter_mutation: () => null,
+    lire_parts_mutations: () => ({ "": 25, thickWall: 10, nePasLire: 3 }),
     // Les lignes telles que la vraie fonction SQL les construit : le serveur les vérifie.
     lire_messages: () =>
       bench
@@ -527,6 +530,17 @@ async function main() {
       podium.body.player === null &&
       !calls.some(([n]) => n === "monde_a_compter"),
     podium,
+  );
+
+  const shares = await post("mutations", {});
+  check(
+    "mutations : 200, les parts de la saison en pour cent, sans nom inconnu",
+    shares.status === 200 &&
+      shares.body.shares?.thickWall === 40 &&
+      shares.body.shares.swiftCilia === 0 &&
+      !("nePasLire" in shares.body.shares) &&
+      rpcCall("lire_parts_mutations")?.p_saison === 1,
+    shares,
   );
 
   const closed = await post("stats", {});

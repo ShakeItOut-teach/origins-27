@@ -7,6 +7,14 @@ import { z } from "zod";
 export const UNDO = z.strictObject({ seconds: z.number().int().positive() }).parse({ seconds: 60 });
 
 /**
+ * QV-18 : la part des espèces qui ont choisi une mutation ne se montre qu'à partir de ce nombre
+ * de joueurs ayant choisi, pour ne trahir le choix de personne (ADR 0082).
+ */
+export const MUTATION_SHARE = z
+  .strictObject({ minPlayers: z.number().int().min(2) })
+  .parse({ minPlayers: 20 });
+
+/**
  * Le confort de jeu (ADR 0082) : ce qu'on en mesure (règle C-17). Chaque amélioration ajoute ici
  * ses gestes : des totaux par jour et par palier, rien de personnel.
  */
