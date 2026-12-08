@@ -1,5 +1,6 @@
 export * from "./ids";
 export * from "./schema";
+export * from "./orders";
 export * from "./requests";
 export { BALANCE } from "./balance";
 export { STRONG_AGAINST } from "./troops";

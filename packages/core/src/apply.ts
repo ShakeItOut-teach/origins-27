@@ -1,15 +1,6 @@
 /** Point d'entrée du moteur : appliquer un ordre du joueur à un instant donné. */
 import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
-import type {
-  BoostTarget,
-  EvolutionId,
-  GeneFamily,
-  MutationId,
-  Order,
-  OrganelleId,
-  PreyKind,
-  TroopId,
-} from "@o27/data";
+import type { GeneFamily, MutationId, Order, OrganelleId, PreyKind, TroopId } from "@o27/data";
 import { advance } from "./advance";
 import { allianceOrder, autoHelp } from "./alliance";
 import { declareWar, makePeace, voteLeader } from "./politics";
@@ -21,7 +12,8 @@ import { eventCovers, findEvent } from "./events";
 import { gather, sendExpedition } from "./expeditions";
 import { leviathanBeaten, leviathanKind, leviathanOffer } from "./leviathan";
 import { shareOffer } from "./companion";
-import { researchOffer } from "./evolutions";
+import { research } from "./evolutions";
+import { useBoost } from "./boost";
 import { choosePath, previewed } from "./paths";
 import { trainTroop } from "./births";
 import type { PreviewContext } from "./paths";
@@ -170,28 +162,6 @@ function chooseMutation(state: PlayerState, mutation: MutationId): Outcome {
       counters: { ...state.counters, mutationsChosen: state.counters.mutationsChosen + 1 },
     },
     events: [{ type: "mutationChosen", at: state.now, mutation }],
-  };
-}
-
-/** Exprimer le niveau suivant d'une évolution : le Noyau n'en mène qu'une à la fois. */
-function research(state: PlayerState, evolution: EvolutionId): Outcome {
-  if (state.research !== null) return { error: "researching" };
-  const offer = researchOffer(state, evolution);
-  if (offer.blocked !== null) return { error: offer.blocked };
-  if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) {
-    return { error: "insufficient" };
-  }
-  return {
-    state: {
-      ...state,
-      resources: {
-        sugar: state.resources.sugar - offer.cost.sugar,
-        bricks: state.resources.bricks - offer.cost.bricks,
-        proteins: state.resources.proteins - offer.cost.proteins,
-      },
-      research: { evolution, toLevel: offer.toLevel, endsAt: state.now + offer.durationMs },
-    },
-    events: [],
   };
 }
 
@@ -542,25 +512,6 @@ function cancelRaid(state: PlayerState): Outcome {
       raid: { ...raid, returnsAt, cancelled: true },
     },
     events: [{ type: "raidCancelled", at: state.now, returnsAt }],
-  };
-}
-
-/** Dépenser un accélérateur : le chantier ou l'évolution en cours finit plus tôt. */
-function useBoost(state: PlayerState, target: BoostTarget): Outcome {
-  if (state.boosts <= 0) return { error: "noBoost" };
-  const running = target === "construction" ? state.construction : state.research;
-  if (running === null) return { error: "nothingToBoost" };
-  const savedMs = Math.min(Math.max(0, running.endsAt - state.now), BALANCE.boost.minutes * 60_000);
-  const endsAt = running.endsAt - savedMs;
-  const boosts = state.boosts - 1;
-  return {
-    state:
-      target === "construction" && state.construction !== null
-        ? { ...state, boosts, construction: { ...state.construction, endsAt } }
-        : state.research !== null
-          ? { ...state, boosts, research: { ...state.research, endsAt } }
-          : state,
-    events: [{ type: "boostUsed", at: state.now, target, savedMs }],
   };
 }
 

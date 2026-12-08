@@ -5,10 +5,10 @@
  * a été retiré (RJ-03, ADR 0069, décision 9) ; ce sont les fourches des 27 chemins qui font
  * qu'une saison ne se joue pas comme la précédente.
  */
-import { BALANCE, EVOLUTION_IDS, ORGANELLE_IDS } from "@o27/data";
+import { BALANCE, EVOLUTION_IDS, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
 import type { EvolutionId, ResourceId, StatId } from "@o27/data";
 import { MICRO } from "./types";
-import type { PlayerState } from "./types";
+import type { OrderErrorCode, PlayerState, Step } from "./types";
 
 /**
  * Les totaux par statistique, gardés tant que les évolutions du joueur ne changent pas : ce
@@ -101,4 +101,29 @@ export function evolutionLevels(state: PlayerState): number {
   let total = 0;
   for (const id of EVOLUTION_IDS) total += state.evolutions[id];
   return total;
+}
+
+/** Exprimer le niveau suivant d'une évolution : le Noyau n'en mène qu'une à la fois. */
+export function research(
+  state: PlayerState,
+  evolution: EvolutionId,
+): Step | { readonly error: OrderErrorCode } {
+  if (state.research !== null) return { error: "researching" };
+  const offer = researchOffer(state, evolution);
+  if (offer.blocked !== null) return { error: offer.blocked };
+  if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) {
+    return { error: "insufficient" };
+  }
+  return {
+    state: {
+      ...state,
+      resources: {
+        sugar: state.resources.sugar - offer.cost.sugar,
+        bricks: state.resources.bricks - offer.cost.bricks,
+        proteins: state.resources.proteins - offer.cost.proteins,
+      },
+      research: { evolution, toLevel: offer.toLevel, endsAt: state.now + offer.durationMs },
+    },
+    events: [],
+  };
 }

@@ -1,33 +1,24 @@
 /** Schémas de validation : une donnée invalide fait échouer le chargement et les tests. */
 import { z } from "zod";
+import type { ALLIANCE_SHOP_IDS, MUTATION_IDS, ORGANELLE_IDS } from "./ids";
 import {
   ALLIANCE_BRANCHES,
-  ALLIANCE_SHOP_IDS,
   ALLIANCE_TECH_IDS,
-  BANNER_IDS,
-  BOOST_TARGETS,
   DRILL_IDS,
   EVOLUTION_BRANCHES,
   EVOLUTION_IDS,
   GENE_FAMILIES,
-  MUTATION_IDS,
-  ORGANELLE_IDS,
-  PATH_IDS,
   QUEST_IDS,
   RANKING_IDS,
   RESOURCE_IDS,
-  TROOP_IDS,
   STAT_IDS,
   TRAIT_IDS,
-  TUTORIAL_IDS,
 } from "./ids";
-import { PIGMENT_IDS } from "./pigments";
 import { CurveSchema } from "./curve";
 import { CrisisSchema, EventsSchema } from "./events";
 import { OceanSchema } from "./ocean";
 import { RivalsSchema } from "./rivals";
 import { CostSchema, TroopsSchema } from "./troops";
-import { PartySchema } from "./party";
 import { PathsSchema } from "./paths";
 
 const positiveInt = z.number().int().positive();
@@ -559,145 +550,3 @@ export type Balance = z.infer<typeof BalanceSchema>;
 export type OrganelleData = z.infer<typeof OrganelleSchema>;
 export type MutationData = z.infer<typeof MutationSchema>;
 export type Cost = z.infer<typeof CostSchema>;
-
-const RIVAL_ID = /^(r:-?\d{1,6}:-?\d{1,6}|o:\d{1,4})$/;
-const DEPOSIT_ID = /^(d:-?\d{1,4}:-?\d{1,4}:\d{1,9}|v:-?\d{1,4}:-?\d{1,4}:\d{1,9}:\d)$/;
-
-/** Un ordre envoyé par le joueur. Le serveur valide toute entrée avec ce schéma. */
-export const OrderSchema = z.discriminatedUnion("type", [
-  z.strictObject({ type: z.literal("harvest"), taps: z.number().int().min(1).max(100) }),
-  z.strictObject({ type: z.literal("build"), organelle: z.enum(ORGANELLE_IDS) }),
-  z.strictObject({ type: z.literal("upgrade"), organelle: z.enum(ORGANELLE_IDS) }),
-  z.strictObject({ type: z.literal("chooseMutation"), mutation: z.enum(MUTATION_IDS) }),
-  /** Un lieu est désigné par sa case : « colonne:ligne ». */
-  z.strictObject({
-    type: z.literal("sendExpedition"),
-    place: z.string().regex(/^-?\d{1,6}:-?\d{1,6}$/),
-  }),
-  z.strictObject({ type: z.literal("cancelExpedition") }),
-  z.strictObject({
-    type: z.literal("trainTroop"),
-    troop: z.enum(TROOP_IDS),
-    // Aucun plafond de jeu : la borne ne sert qu'à refuser un nombre absurde.
-    count: z.number().int().min(1).max(1_000_000),
-  }),
-  /** Une proie est désignée par sa case, précédée de « h: ». */
-  z.strictObject({
-    type: z.literal("sendHunt"),
-    prey: z.string().regex(/^h:-?\d{1,6}:-?\d{1,6}$/),
-    party: PartySchema,
-  }),
-  z.strictObject({ type: z.literal("strikeHunt") }),
-  z.strictObject({ type: z.literal("cancelHunt") }),
-  z.strictObject({ type: z.literal("buyMutation") }),
-  /** Ouvrir le coffre d'une quête terminée, désignée par sa position dans la liste du jour. */
-  z.strictObject({ type: z.literal("claimQuest"), index: z.number().int().min(0).max(9) }),
-  /**
-   * Un rival est désigné par sa place dans la goutte, précédée de « r: », ou, dans l'océan,
-   * par son numéro d'organisme, précédé de « o: ».
-   */
-  z.strictObject({ type: z.literal("spyRival"), rival: z.string().regex(RIVAL_ID) }),
-  z.strictObject({
-    type: z.literal("sendRaid"),
-    rival: z.string().regex(RIVAL_ID),
-    party: PartySchema,
-  }),
-  z.strictObject({ type: z.literal("strikeRaid") }),
-  /**
-   * Envoyer des cellules filles défendre un allié humain attaqué : l'attaque (son numéro dans la
-   * file du serveur) et la place de l'allié dans l'océan.
-   */
-  z.strictObject({
-    type: z.literal("reinforceAlly"),
-    attack: z.uuid(),
-    slot: z.number().int().min(0).max(9999),
-    party: PartySchema,
-  }),
-  z.strictObject({ type: z.literal("cancelRaid") }),
-  /** Exprimer le niveau suivant d'une évolution, dans le Noyau. */
-  z.strictObject({ type: z.literal("research"), evolution: z.enum(EVOLUTION_IDS) }),
-  /** Passer en mode absent : une longue protection, que la première attaque envoyée fait tomber. */
-  z.strictObject({ type: z.literal("goAway") }),
-  /** Choisir l'heure de son bouclier de nuit : la minute du jour (temps universel) où il commence. */
-  z.strictObject({ type: z.literal("setNight"), minute: z.number().int().min(0).max(1439) }),
-  /**
-   * Récolter un gisement commun, désigné par son secteur et son cycle : « d:colonne:ligne:cycle »,
-   * ou un gisement né d'un événement : « v:colonne:ligne:cycle:numéro ».
-   */
-  z.strictObject({ type: z.literal("gather"), deposit: z.string().regex(DEPOSIT_ID) }),
-  /** Affronter le Léviathan d'un événement : « e:colonne:ligne:cycle ». */
-  z.strictObject({
-    type: z.literal("huntLeviathan"),
-    event: z.string().regex(/^e:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/),
-    party: PartySchema,
-  }),
-  /** Se ranger sous une bannière (ou en changer). */
-  z.strictObject({ type: z.literal("joinAlliance"), banner: z.enum(BANNER_IDS) }),
-  /** Voter pour le chef de sa bannière : une espèce humaine du banc, ou soi-même (sa place). */
-  z.strictObject({
-    type: z.literal("voteLeader"),
-    slot: z.number().int().min(0).max(9999),
-  }),
-  /** Le chef déclare la guerre à une autre bannière, ou fait la paix avec elle. */
-  z.strictObject({ type: z.literal("declareWar"), banner: z.enum(BANNER_IDS) }),
-  z.strictObject({ type: z.literal("makePeace"), banner: z.enum(BANNER_IDS) }),
-  /** Donner des ressources à une technologie de son alliance. */
-  z.strictObject({ type: z.literal("donate"), tech: z.enum(ALLIANCE_TECH_IDS) }),
-  /** Officier : choisir la technologie que l'alliance recommande. */
-  z.strictObject({ type: z.literal("recommend"), tech: z.enum(ALLIANCE_TECH_IDS) }),
-  /** Répondre à toutes les demandes d'aide des autres membres. */
-  z.strictObject({ type: z.literal("helpAllies") }),
-  /** Demander l'aide des alliés pour le chantier en cours. */
-  z.strictObject({ type: z.literal("askHelp") }),
-  /** Prendre le cadeau d'alliance du jour. */
-  z.strictObject({ type: z.literal("claimGift") }),
-  /** Recevoir la petite récompense d'un tuto fini, une fois par saison (ADR 0070). */
-  z.strictObject({ type: z.literal("claimTutorial"), tutorial: z.enum(TUTORIAL_IDS) }),
-  /** Donner à sa cellule la teinte d'un pigment, gratuitement et quand on veut (ADR 0075). */
-  z.strictObject({ type: z.literal("choosePigment"), pigment: z.enum(PIGMENT_IDS) }),
-  /** Recherche militaire : prendre le niveau suivant d'un pouvoir. */
-  z.strictObject({ type: z.literal("drill"), power: z.enum(DRILL_IDS) }),
-  /** Lancer la sortie des eaux : la course à l'APEX. */
-  z.strictObject({ type: z.literal("leaveWater") }),
-  /** Prendre une branche des 27 chemins, pour toute la saison : sa fourche s'en déduit. */
-  z.strictObject({ type: z.literal("choosePath"), path: z.enum(PATH_IDS) }),
-  /** Récolte automatique : au retour d'une récolte, les cellules repartent toutes seules. */
-  z.strictObject({ type: z.literal("setAutoHarvest"), on: z.boolean() }),
-  /** Retirer le dernier chantier de la file : il est remboursé. */
-  z.strictObject({ type: z.literal("unqueue") }),
-  /** Ouvrir un coffre de récompense en attente, désigné par sa place dans la liste. */
-  z.strictObject({ type: z.literal("openReward"), index: z.number().int().min(0).max(99) }),
-  /** Dépenser un accélérateur sur le chantier ou sur l'évolution en cours. */
-  z.strictObject({ type: z.literal("useBoost"), target: z.enum(BOOST_TARGETS) }),
-  /** Acheter dans la boutique d'alliance, avec ses crédits. */
-  z.strictObject({ type: z.literal("buyAlliance"), item: z.enum(ALLIANCE_SHOP_IDS) }),
-  /** Chasser un prédateur de l'océan, désigné par son secteur et son cycle : « p:colonne:ligne:cycle ». */
-  z.strictObject({
-    type: z.literal("huntPredator"),
-    predator: z.string().regex(/^p:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/),
-    party: PartySchema,
-  }),
-  /** Apprivoiser un prédateur : on le bat sans le tuer, il devient le compagnon du joueur. */
-  z.strictObject({
-    type: z.literal("tamePredator"),
-    predator: z.string().regex(/^p:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/),
-    party: PartySchema,
-  }),
-  /** Partager un gène d'une famille avec son compagnon. */
-  z.strictObject({ type: z.literal("shareGene"), family: z.enum(GENE_FAMILIES) }),
-  /** Relâcher son compagnon, pour en apprivoiser un autre. */
-  z.strictObject({ type: z.literal("releaseCompanion") }),
-  /** Remonter d'une zone vers la surface. */
-  z.strictObject({ type: z.literal("migrate") }),
-  /** Se déplacer, lentement, vers une case libre de sa zone (R-141). */
-  z.strictObject({
-    type: z.literal("moveCell"),
-    x: z.number().int().min(-999).max(999),
-    y: z.number().int().min(-999).max(999),
-  }),
-]);
-export type Order = z.infer<typeof OrderSchema>;
-
-/** Ce que le client envoie pour passer un ordre. L'identifiant sert à ne jamais le compter deux fois. */
-export const OrderRequestSchema = z.strictObject({ orderId: z.uuid(), order: OrderSchema });
-export type OrderRequest = z.infer<typeof OrderRequestSchema>;
