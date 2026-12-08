@@ -6,7 +6,7 @@ import { formatAmount, formatAway, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { BattleFoeAt } from "./BattleFoeAt";
 import { ResourceIcon } from "./icons";
-import { reportTitle } from "./JournalSheet";
+import { reportTitle } from "../game/reportText";
 import { SheetFrame } from "./SheetFrame";
 
 interface Props {

@@ -19,7 +19,7 @@ import { DefensePanel } from "./DefensePanel";
 import { EventsSheet } from "./EventsSheet";
 import { GazetteSheet } from "./GazetteSheet";
 import { JournalSheet } from "./JournalSheet";
-import type { BattleReport } from "./JournalSheet";
+import type { BattleReport } from "../game/reportText";
 import { RivalsView } from "./OnDemandViews";
 import { QuestSheet } from "./QuestSheet";
 import { PageHead } from "./PageHead";

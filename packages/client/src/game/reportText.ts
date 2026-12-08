@@ -1,0 +1,38 @@
+import { rivalName } from "@o27/core";
+import type { Battle, PlayerState, Report } from "@o27/core";
+import type { TextKey } from "@o27/data";
+import { translate } from "./text";
+import type { Lang } from "./text";
+
+/** Le titre d'un rapport : ce qui s'est passé, et avec qui. */
+export function reportTitle(lang: Lang, state: PlayerState, report: Report): string {
+  const t = (key: TextKey): string => translate(lang, key);
+  const outcome = report.won ? "won" : "lost";
+  switch (report.kind) {
+    case "raid":
+    case "defense":
+    case "escort":
+      return t(`reports.${report.kind}.${outcome}`).replace(
+        "{name}",
+        rivalName(state, report.who) || t("reports.someone"),
+      );
+    case "hunt":
+      // Une chasse contre l'animal d'un événement : c'était le Léviathan.
+      return t(
+        report.who.startsWith("e:") ? `reports.beast.${outcome}` : `reports.hunt.${outcome}`,
+      );
+    case "leviathan":
+      return t(`reports.leviathan.${outcome}`);
+    case "harvest":
+      return t("reports.harvest");
+    case "famine":
+      return t("reports.famine");
+  }
+}
+
+/** Un rapport qui porte le détail de son combat : il s'ouvre en page entière. */
+export type BattleReport = Report & { readonly battle: Battle };
+
+export function hasBattle(report: Report): report is BattleReport {
+  return report.battle !== undefined;
+}

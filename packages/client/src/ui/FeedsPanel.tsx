@@ -11,7 +11,7 @@ import { escortBlocked } from "../game/blocked";
 import type { Community, FeedAttack, Feeds } from "../game/community";
 import { formatAway, formatCount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import type { BattleReport } from "./JournalSheet";
+import type { BattleReport } from "../game/reportText";
 import { PartyRows, useParty } from "./PartyPicker";
 
 /** Les fils sont relus toutes les trente secondes tant qu'ils sont à l'écran. */
