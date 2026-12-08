@@ -2,6 +2,7 @@
  * Le cadrage de la carte de l'océan : où regarde le joueur et de combien il a reculé.
  * Ceci n'est que de l'affichage : aucune règle du jeu ne dépend de ces valeurs.
  */
+import { oceanRadius } from "@o27/core";
 
 export interface WorldCamera {
   /** Centre de la vue, en cases de l'océan. */
@@ -11,14 +12,15 @@ export interface WorldCamera {
   readonly span: number;
 }
 
-/** Limites du recul : au plus près, à l'ouverture, et l'océan entier. */
-export const SPAN = { min: 12, start: 30, max: 264 } as const;
+/** L'océan tient dans ce rayon, en cases (celui du moteur) : on ne peut pas se perdre plus loin. */
+const EDGE = oceanRadius();
+
+/** Limites du recul : au plus près, à l'ouverture, et l'océan entier, avec un peu de marge. */
+export const SPAN = { min: 12, start: 30, max: 2 * EDGE + 12 } as const;
 /** Au-delà de ce recul, organismes et gisements sont trop serrés pour être touchés du doigt. */
 export const TOUCH_SPAN = 50;
 /** En deçà de ce recul, rivaux et prédateurs portent leur nom ; au-delà, les noms se chevauchent. */
 export const NAME_SPAN = 36;
-/** L'océan tient dans ce rayon, en cases : on ne peut pas se perdre plus loin. */
-const EDGE = 126;
 
 const clamp = (value: number, low: number, high: number): number =>
   Math.max(low, Math.min(high, value));

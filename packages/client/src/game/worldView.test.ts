@@ -1,3 +1,4 @@
+import { oceanRadius } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import {
   centerCamera,
@@ -45,18 +46,18 @@ describe("le cadrage de la grande carte", () => {
     expect(project(moved, 2, -1).x).toBeCloseTo(1);
     let lost = camera;
     for (let i = 0; i < 50; i++) lost = panCamera(lost, -1, -1);
-    expect(lost.x).toBeLessThanOrEqual(126);
-    expect(lost.y).toBeLessThanOrEqual(126);
+    expect(lost.x).toBeLessThanOrEqual(oceanRadius());
+    expect(lost.y).toBeLessThanOrEqual(oceanRadius());
   });
 
   it("la vue peut dépasser le bord de l'océan : ce qui est au bord vient au milieu de l'écran", () => {
     let north: WorldCamera = { x: 0, y: 0, span: SPAN.start };
     for (let i = 0; i < 50; i++) north = panCamera(north, 0, 1);
-    // Le bord nord de l'océan (126 cases) se pose au milieu de la vue, pas contre son bord.
-    expect(project(north, 0, -126).y).toBeCloseTo(0.5);
+    // Le bord nord de l'océan (celui du moteur) se pose au milieu de la vue, pas contre son bord.
+    expect(project(north, 0, -oceanRadius()).y).toBeCloseTo(0.5);
     let east: WorldCamera = { x: 0, y: 0, span: SPAN.start };
     for (let i = 0; i < 50; i++) east = panCamera(east, -1, 0);
-    expect(project(east, 126, 0).x).toBeCloseTo(0.5);
+    expect(project(east, oceanRadius(), 0).x).toBeCloseTo(0.5);
   });
 
   it("sur un écran en hauteur ou en largeur, une case reste carrée", () => {
@@ -81,7 +82,7 @@ describe("le cadrage de la grande carte", () => {
   it("la profondeur d'un cercle s'écrit là où il passe le plus près du regard", () => {
     const east: WorldCamera = { x: 100, y: 0, span: 30 };
     expect(labelSpot(east, 98)).toEqual(project(east, 98, 0));
-    const centre: WorldCamera = { x: 0, y: 0, span: 264 };
+    const centre: WorldCamera = { x: 0, y: 0, span: SPAN.max };
     expect(labelSpot(centre, 50)).toEqual(project(centre, 0, -50));
   });
 });
@@ -90,8 +91,8 @@ describe("se repérer sur la grande carte", () => {
   it("« Aller à » centre la vue sur la case, sans sortir de l'océan", () => {
     const camera: WorldCamera = { x: 0, y: 0, span: 30 };
     expect(centerCamera(camera, { x: 12, y: -40 })).toEqual({ x: 12, y: -40, span: 30 });
-    const edge = centerCamera(camera, { x: 140, y: 0 });
-    expect(edge.x).toBeLessThan(140);
+    const edge = centerCamera(camera, { x: 200, y: 0 });
+    expect(edge.x).toBeLessThanOrEqual(oceanRadius());
     expect(edge.span).toBe(30);
   });
 
