@@ -182,6 +182,9 @@ craie, Sphère, Peigne) et son nom savant à part (`packages/data/src/i18n/scien
 de craie » ressemble au nom de la troupe de rang 1 « Cuirassée » (`armored`) : gardé tel que la
 spécification le donne, à revoir avec les maquettes (RJ-02).
 
+La troupe de la branche Englobeuse s'appelait aussi « Englobeuse » : elle s'appelle désormais
+« Pêcheuse » (ADR 0081). La branche garde son nom.
+
 Les dessins de corps doivent se distinguer des traits de mutation proches : Plaques de
 cuirasse (`plates`), Essaimage (`swarm`), Voracité (`mouth`) (`ids.ts:40-53`). La cellule
 reste toujours visible sous son caractère.
@@ -229,7 +232,7 @@ Elles s'ouvrent au jour 4, un jour avant les troupes de rang 2 à gènes (palier
 | ------------------------------------------- | ---- | ---- | ------ | ----- | -------------- | ----- | ------------ |
 | **Nauplius** (Larve nageuse) — Magnétosomes | 8    | 2    | 5      | 3     | 200 / 90 / 12  | 110 s | `fleeing`    |
 | **Érythropsidinium** (Guetteuse) — Ocelle   | 3    | 7    | 3      | 3     | 160 / 160 / 12 | 150 s | `aggressive` |
-| **Foraminifère** (Englobeuse) — Pseudopodes | 6    | 4    | 9      | 3     | 190 / 120 / 10 | 150 s | `soft`       |
+| **Foraminifère** (Pêcheuse) — Pseudopodes   | 6    | 4    | 9      | 3     | 190 / 120 / 10 | 150 s | `soft`       |
 | Rotifère `rotifer`                          | 9    | 2    | 2      | 3     | 220 / 90 / 12  | 150 s | `soft`       |
 | Tardigrade `tardigrade`                     | 4    | 12   | 2      | 3     | 160 / 160 / 12 | 150 s | `aggressive` |
 | Copépode `copepod`                          | 7    | 2    | 5      | 3     | 200 / 90 / 12  | 120 s | `fleeing`    |

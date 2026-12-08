@@ -42,8 +42,9 @@ export const enPaths = {
   "troop.nauplius.role": "Compass path. A quick larva: it strikes hard and carries well.",
   "troop.erythropsidinium.name": "Watcher",
   "troop.erythropsidinium.role": "Eye path. It keeps watch: it defends very well.",
-  "troop.foraminifer.name": "Engulfer",
-  "troop.foraminifer.role": "Engulfer path. It swallows everything: it carries a lot.",
+  "troop.foraminifer.name": "Netcaster",
+  "troop.foraminifer.role":
+    "Engulfer path. It casts a net of sticky threads and hauls everything in: it carries a lot.",
 
   "fork.body.name": "The body",
   "path.shell.name": "Shell",

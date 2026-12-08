@@ -43,8 +43,9 @@ export const frPaths = {
   "troop.nauplius.role": "Branche Boussole. Une larve rapide : elle frappe fort et porte bien.",
   "troop.erythropsidinium.name": "Guetteuse",
   "troop.erythropsidinium.role": "Branche Œil. Elle guette : elle défend très bien.",
-  "troop.foraminifer.name": "Englobeuse",
-  "troop.foraminifer.role": "Branche Englobeuse. Elle avale tout : elle porte beaucoup.",
+  "troop.foraminifer.name": "Pêcheuse",
+  "troop.foraminifer.role":
+    "Branche Englobeuse. Elle jette un filet de fils collants et ramène tout : elle porte beaucoup.",
 
   "fork.body.name": "Le corps",
   "path.shell.name": "Coque",
