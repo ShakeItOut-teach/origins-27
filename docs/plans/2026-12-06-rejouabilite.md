@@ -387,7 +387,7 @@ prêt pour la saison de janvier vient après.
 | Tâche | Concept    | Ce qui se voit | État                                                                                                                     |
 | ----- | ---------- | -------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | RJ-01 | 27 chemins | non            | fait                                                                                                                     |
-| RJ-02 | 27 chemins | maquettes      | à faire                                                                                                                  |
+| RJ-02 | 27 chemins | maquettes      | maquettes vues, réponses dans l'ADR 0081 ; gravures à faire                                                              |
 | RJ-03 | 27 chemins | oui            | à faire                                                                                                                  |
 | RJ-04 | 27 chemins | non            | construit, fermé en ligne (ADR 0077)                                                                                     |
 | RJ-05 | 27 chemins | oui            | à faire                                                                                                                  |
