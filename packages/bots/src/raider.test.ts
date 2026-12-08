@@ -2,17 +2,19 @@ import {
   advance,
   createPlayer,
   DAY_MS,
+  foePower,
   MICRO,
   partyOf,
   partyPower,
   partySize,
   raidOffer,
   reachableRivals,
+  winChance,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { BALANCE } from "@o27/data";
-import { MARGIN_PERCENT, raidParty, raidTarget } from "./raider";
+import { bestRaid, lossCost, MARGIN_PERCENT, raidParty, raidTarget, SURE_PERCENT } from "./raider";
 
 const SEASON = 1_800_000_000_000;
 const T0 = SEASON + DAY_MS + 3_600_000;
@@ -37,7 +39,7 @@ describe("le rival que le robot choisit de piller", () => {
     expect(raidTarget(raider(0), T0, new Set())).toBeNull();
   });
 
-  it("avec une armée, il vise le plus gros butin, estimé sans connaître le caractère", () => {
+  it("avec une armée, il vise le meilleur gain, estimé sans connaître le caractère", () => {
     const state = raider(5_000);
     const chosen = raidTarget(state, T0, new Set())?.id ?? null;
     expect(chosen).not.toBeNull();
@@ -45,9 +47,21 @@ describe("le rival que le robot choisit de piller", () => {
       const rival = reachableRivals(state).find((entry) => entry.id === id);
       if (rival === undefined) throw new Error("rival attendu");
       const offer = raidOffer(state, { ...rival, character: "opportunist" }, T0);
-      return offer.sugar + 2 * offer.bricks + 4 * offer.proteins;
+      const guard = foePower(state, offer.guard);
+      const loot = offer.sugar + 2 * offer.bricks + 4 * offer.proteins;
+      return loot - lossCost(raidParty(state, rival.kind, guard, loot), rival.kind, guard);
     };
+    // Le gain : le butin moins les cellules que le combat lui coûtera (ADR 0080).
+    expect(estimate(chosen)).toBeGreaterThan(0);
     for (const rival of reachableRivals(state)) {
+      if (
+        winChance(
+          state.troops,
+          rival.kind,
+          foePower(state, raidOffer(state, { ...rival, character: "opportunist" }, T0).guard),
+        ) < SURE_PERCENT
+      )
+        continue;
       expect(estimate(chosen)).toBeGreaterThanOrEqual(estimate(rival.id));
     }
   });
@@ -78,5 +92,30 @@ describe("le rival que le robot choisit de piller", () => {
   it("une armée trop petite part tout entière", () => {
     const state = raider(3);
     expect(raidParty(state, "soft", 1_000, 1_000)).toEqual({ ...partyOf(), hunter: 3 });
+  });
+
+  it("il compte ses pertes : plus la garde est forte, plus le pillage lui coûte", () => {
+    const party = { ...partyOf(), hunter: 100 };
+    const power = partyPower(party, "soft");
+    expect(lossCost(party, "soft", power / 10)).toBeLessThan(lossCost(party, "soft", power / 2));
+    expect(lossCost(partyOf(), "soft", power)).toBe(0);
+  });
+});
+
+describe("le choix avisé entre plusieurs cibles", () => {
+  const plan = (id: string) => ({ id, party: { ...partyOf(), hunter: 10 } });
+
+  it("il prend le meilleur gain, même quand une autre cible a un plus gros butin", () => {
+    const rich = { plan: plan("riche"), loot: 1_000, cost: 900 };
+    const fair = { plan: plan("rentable"), loot: 600, cost: 100 };
+    expect(bestRaid([rich, fair])?.id).toBe("rentable");
+    expect(bestRaid([fair, rich])?.id).toBe("rentable");
+  });
+
+  it("si aucune cible ne rapporte plus qu'elle ne coûte, il ne pille pas", () => {
+    const costly = { plan: plan("chère"), loot: 300, cost: 400 };
+    const even = { plan: plan("à égalité"), loot: 500, cost: 500 };
+    expect(bestRaid([costly, even])).toBeNull();
+    expect(bestRaid([])).toBeNull();
   });
 });

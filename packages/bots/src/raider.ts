@@ -2,6 +2,7 @@
  * Le robot pillard : qui il pille, et l'armée que son butin lui permet de nourrir.
  */
 import {
+  combatLossPercent,
   foePower,
   isAlly,
   partyOf,
@@ -17,7 +18,7 @@ import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { PreyKind, TroopId } from "@o27/data";
 
 /** Chances qu'il exige avant d'attaquer, en pourcentage. */
-const SURE_PERCENT = 60;
+export const SURE_PERCENT = 60;
 /**
  * Force et place qu'il emmène, en pourcentage de la garde estimée et du butin espéré. La marge
  * couvre l'organisme moyen, pas le défensif bien gardé : sans espionner, il prend ce risque.
@@ -64,18 +65,59 @@ export function raidParty(state: PlayerState, kind: PreyKind, guard: number, loa
   return party;
 }
 
+/** Ce qu'une cellule a coûté, en unités de sucre (une brique en vaut deux, une protéine quatre). */
+function troopWorth(id: TroopId): number {
+  const troop = BALANCE.troops[id];
+  return troop.cost.sugar + 2 * troop.cost.bricks + 4 * troop.proteins;
+}
+
 /**
- * Le rival qu'un joueur avisé choisit de piller. Il vise le plus gros butin parmi ceux qu'il
- * pense battre. Sans espionnage, il ne connaît pas leur caractère (ADR 0073) : il les estime
- * comme un organisme moyen, et peut donc tomber sur un défensif mieux gardé que prévu. Celui qui
- * l'a battu une fois, il ne l'attaque plus.
+ * Ce que le pillard s'attend à perdre s'il gagne contre la garde qu'il estime : la part du
+ * groupe que le combat emporte, au prix de ses cellules.
+ */
+export function lossCost(party: Party, kind: PreyKind, guard: number): number {
+  const percent = combatLossPercent(
+    BALANCE.rivals.combat.attackerLossPercent,
+    partyPower(party, kind),
+    guard,
+  );
+  let worth = 0;
+  for (const id of TROOP_IDS) worth += party[id] * troopWorth(id);
+  return Math.floor((worth * percent) / 100);
+}
+
+/** Une cible possible : ce qu'elle rapporterait, et ce que le combat coûterait en cellules. */
+export interface RaidCandidate {
+  readonly plan: RaidPlan;
+  readonly loot: number;
+  readonly cost: number;
+}
+
+/**
+ * Le choix avisé : la cible au meilleur gain (butin moins pertes), pas au plus gros butin. Si
+ * aucune ne rapporte plus qu'elle ne coûte, il ne pille pas.
+ */
+export function bestRaid(candidates: readonly RaidCandidate[]): RaidPlan | null {
+  let best: { gain: number; plan: RaidPlan } | null = null;
+  for (const candidate of candidates) {
+    const gain = candidate.loot - candidate.cost;
+    if (gain > 0 && (best === null || gain > best.gain)) best = { gain, plan: candidate.plan };
+  }
+  return best?.plan ?? null;
+}
+
+/**
+ * Le rival qu'un joueur avisé choisit de piller. Parmi ceux qu'il pense battre, il vise le
+ * meilleur gain : le butin moins les cellules que le combat lui coûtera. Sans espionnage, il ne
+ * connaît pas leur caractère (ADR 0073) : il les estime comme un organisme moyen, et peut donc
+ * tomber sur un défensif mieux gardé que prévu. Celui qui l'a battu une fois, il ne l'attaque plus.
  */
 export function raidTarget(
   state: PlayerState,
   now: number,
   lostTo: ReadonlySet<string>,
 ): RaidPlan | null {
-  let best: { loot: number; plan: RaidPlan } | null = null;
+  const candidates: RaidCandidate[] = [];
   for (const rival of reachableRivals(state).slice(0, 20)) {
     if (isAlly(state, rival) || lostTo.has(rival.id)) continue;
     if ((state.placeReadyAt[rival.id] ?? 0) > now) continue;
@@ -83,15 +125,13 @@ export function raidTarget(
     const offer = raidOffer(state, { ...rival, character: "opportunist" }, now);
     const guard = foePower(state, offer.guard);
     const chance = winChance(state.troops, rival.kind, guard);
+    if (chance < SURE_PERCENT) continue;
     const loot = offer.sugar + 2 * offer.bricks + 4 * offer.proteins;
-    if (chance >= SURE_PERCENT && (best === null || loot > best.loot)) {
-      best = {
-        loot,
-        plan: { id: rival.id, party: raidParty(state, rival.kind, guard, loot) },
-      };
-    }
+    const party = raidParty(state, rival.kind, guard, loot);
+    const cost = lossCost(party, rival.kind, guard);
+    candidates.push({ plan: { id: rival.id, party }, loot, cost });
   }
-  return best?.plan ?? null;
+  return bestRaid(candidates);
 }
 
 /**
