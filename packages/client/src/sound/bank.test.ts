@@ -128,9 +128,7 @@ describe("la réserve des sons", () => {
       asked.push(cue);
       return Promise.resolve(tone(asked.length));
     }, vi.fn());
-    await vi.waitFor(() => {
-      expect(asked).toHaveLength(BANKED.length);
-    });
+    await bank.ready;
     expect(asked).toEqual([...BANKED]);
     expect(bank.get("buildDone")?.length).toBe(1);
     expect(bank.get("click")).toBeUndefined();
@@ -142,9 +140,8 @@ describe("la réserve des sons", () => {
       (cue) => (cue === "ready" ? Promise.reject(new Error("refusé")) : Promise.resolve(tone(9))),
       failed,
     );
-    await vi.waitFor(() => {
-      expect(failed).toHaveBeenCalledTimes(1);
-    });
+    await bank.ready;
+    expect(failed).toHaveBeenCalledTimes(1);
     expect(bank.get("buildDone")).toBeDefined();
     expect(bank.get("ready")).toBeUndefined();
     expect(bank.get("win")).toBeUndefined();
@@ -155,7 +152,10 @@ describe("jouer un son", () => {
   it("prêt : une seule lecture du son calculé, aucune voix fabriquée", () => {
     const { ac, made } = fakeContext();
     const ready = tone(5);
-    const bank: CueBank = { get: (cue) => (cue === "buildDone" ? ready : undefined) };
+    const bank: CueBank = {
+      get: (cue) => (cue === "buildDone" ? ready : undefined),
+      ready: Promise.resolve(),
+    };
     playCue(kitOn(ac), bank, "buildDone", 2, ac.destination as unknown as AudioNode);
     expect(made.sources).toEqual([{ buffer: ready, at: 2 }]);
     expect(made.oscillators).toBe(0);

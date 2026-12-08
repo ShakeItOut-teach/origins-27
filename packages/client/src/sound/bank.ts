@@ -77,6 +77,8 @@ export function renderer(kit: Kit, offline: Offline = BROWSER): RenderCue {
 export interface CueBank {
   /** Le son calculé, ou `undefined` : pas encore prêt, ou fabriqué en direct. */
   readonly get: (cue: Cue) => AudioBuffer | undefined;
+  /** Tenue quand le calcul est fini, ou arrêté par une panne : jamais refusée. */
+  readonly ready: Promise<void>;
 }
 
 /**
@@ -88,8 +90,8 @@ export function fillBank(render: RenderCue, onFail: () => void): CueBank {
   const fill = async (): Promise<void> => {
     for (const cue of BANKED) kept.set(cue, await render(cue));
   };
-  fill().catch(onFail);
-  return { get: (cue) => kept.get(cue) };
+  const ready = fill().catch(onFail);
+  return { get: (cue) => kept.get(cue), ready };
 }
 
 /** Joue un son : calculé d'avance s'il est prêt (une seule lecture), sinon fabriqué en direct. */
