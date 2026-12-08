@@ -39,6 +39,7 @@ import {
   partyOf,
 } from "./index";
 import type { Deposit, OrderErrorCode, PlayerState } from "./index";
+import { worthFirst } from "./expeditions";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -414,5 +415,43 @@ describe("la sauvegarde", () => {
     expect(back.version).toBe(19);
     expect(back.zone).toBe(0);
     expect(back.taken).toEqual({});
+  });
+});
+
+describe("la récolte auto plus futée (QV-13)", () => {
+  it("un gisement presque vide passe après un gisement garni", () => {
+    const state = atTier6(3);
+    const home = playerCell(state);
+    const [first, second] = oceanDeposits(state.worldSeed, state.now, state.seasonStart)
+      .filter((deposit) => deposit.zone === 0 && deposit.endsAt - state.now > HOUR)
+      .sort((one, other) => cellDistance(home, one) - cellDistance(home, other));
+    if (first === undefined || second === undefined) throw new Error("deux gisements attendus");
+    expect(worthFirst(state, [first, second])).toEqual([first, second]);
+    // Le premier n'a plus qu'un dixième de chargement : il passe en second.
+    const left = depositLeft(first, {}, state.now);
+    const drained = { ...state, taken: { [first.id]: left - Math.floor(first.load / 10) } };
+    expect(worthFirst(drained, [first, second])).toEqual([second, first]);
+  });
+
+  it("la récolte auto repart vers le gisement garni, pas vers celui qu'elle vient de presque vider", () => {
+    const state = atTier6(3);
+    const deposit = nearestDeposit(state, 0);
+    const sent = ok(
+      { ...state, autoHarvest: true },
+      { type: "gather", deposit: deposit.id },
+      state.now,
+    );
+    const trip = sent.expedition;
+    if (trip === null) throw new Error("expédition attendue");
+    const left = depositLeft(deposit, sent.taken, state.now);
+    const almost = {
+      ...sent.taken,
+      [deposit.id]: (sent.taken[deposit.id] ?? 0) + left - Math.floor(deposit.load / 10),
+    };
+    const back = advance({ ...sent, taken: almost }, trip.returnsAt).state;
+    expect(back.expedition?.place).not.toBe(deposit.id);
+    // Garni, il aurait été repris.
+    const again = advance(sent, trip.returnsAt).state;
+    expect(again.expedition?.place).toBe(deposit.id);
   });
 });

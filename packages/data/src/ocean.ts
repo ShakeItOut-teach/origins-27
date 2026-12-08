@@ -66,6 +66,8 @@ export const OceanSchema = z.strictObject({
     /** Durée de trajet par case, aller simple. */
     secondsPerCell: positiveInt,
     minSeconds: positiveInt,
+    /** En dessous de ce pourcentage d'un chargement, la récolte auto va d'abord ailleurs (QV-13). */
+    autoMinPercent: z.number().int().min(1).max(100),
   }),
   /** Prix pour remonter dans la zone suivante : une ligne par frontière. */
   migrate: z.array(
@@ -158,6 +160,11 @@ export const OCEAN = {
     energy: 2,
     secondsPerCell: 12,
     minSeconds: 60,
+    /**
+     * La récolte auto passe après les autres un gisement qui ne remplirait pas ce pourcentage d'un
+     * chargement (QV-13) : elle ne part pas pour presque rien quand mieux est à portée.
+     */
+    autoMinPercent: 50,
   },
   migrate: [
     { sugar: 300, bricks: 150, proteins: 40 },

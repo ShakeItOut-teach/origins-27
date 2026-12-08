@@ -2,8 +2,10 @@
  * Envoyer récolter : dans la goutte ou dans l'océan. Ces règles servent à l'ordre du joueur et
  * à la récolte automatique, qui relance les cellules dès leur retour.
  */
+import { BALANCE } from "@o27/data";
 import { gatherOffer, playerDeposit, playerDeposits } from "./gather";
 import { cellDistance, playerCell } from "./ocean";
+import type { Deposit } from "./ocean";
 import { capacity } from "./stats";
 import type { Expedition, GameEvent, OrderErrorCode, PlayerState, Step } from "./types";
 import { placeOffer, visiblePlaces } from "./world";
@@ -76,6 +78,17 @@ export function gather(state: PlayerState, depositId: string): Outcome {
 }
 
 /**
+ * QV-13 : les gisements qui rempliraient au moins `autoMinPercent` d'un chargement d'abord, les
+ * presque vides ensuite, chacun dans son ordre d'origine.
+ */
+export function worthFirst(state: PlayerState, deposits: readonly Deposit[]): Deposit[] {
+  const percent = BALANCE.ocean.deposit.autoMinPercent;
+  const worth = (deposit: Deposit): boolean =>
+    gatherOffer(state, deposit, state.now).loot * 100 >= deposit.load * percent;
+  return [...deposits.filter(worth), ...deposits.filter((deposit) => !worth(deposit))];
+}
+
+/**
  * Récolte automatique : les cellules qui rentrent repartent aussitôt. Dans l'océan, vers le
  * même gisement s'il en reste, sinon vers le plus proche ; dans la goutte, vers le lieu
  * disponible le plus proche. Elles ne partent pas si la réserve est pleine, ni sans énergie.
@@ -94,7 +107,7 @@ export function autoHarvest(state: PlayerState, last: Expedition): Step {
       )
       .slice(0, 6);
     const same = playerDeposit(state, last.place, state.now);
-    for (const deposit of same === null ? near : [same, ...near]) {
+    for (const deposit of worthFirst(state, same === null ? near : [same, ...near])) {
       const offer = gatherOffer(state, deposit, state.now);
       if (capacity(state, offer.resource) - state.resources[offer.resource] <= 0) continue;
       const started = tryStart(gather(state, deposit.id));
