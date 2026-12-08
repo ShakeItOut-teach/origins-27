@@ -52,4 +52,11 @@ export const enComfort = {
   "gesture.tutoSkipAll": "Tutorials skipped at once (“I’ve played before”)",
   "tuto.skipAll": "I’ve played before",
   "tuto.skipAllHint": "Skip at once the tutorials finished last season. Their rewards are kept.",
+  "gesture.mapFilter": "Map layer turned on or off",
+  "map.filter": "Layers",
+  "map.layer.marches": "My marches",
+  "map.layer.allies": "Allies",
+  "map.layer.rivals": "Rivals",
+  "map.layer.deposits": "Deposits",
+  "map.filterHome": "Your cell always stays visible.",
 } as const;

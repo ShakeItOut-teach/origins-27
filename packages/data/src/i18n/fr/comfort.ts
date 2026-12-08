@@ -55,4 +55,11 @@ export const frComfort = {
   "tuto.skipAll": "J’ai déjà joué",
   "tuto.skipAllHint":
     "Passer d’un coup les tutos finis la saison d’avant. Leurs récompenses sont gardées.",
+  "gesture.mapFilter": "Calque de la carte allumé ou éteint",
+  "map.filter": "Calques",
+  "map.layer.marches": "Mes marches",
+  "map.layer.allies": "Alliés",
+  "map.layer.rivals": "Rivaux",
+  "map.layer.deposits": "Gisements",
+  "map.filterHome": "Votre cellule reste toujours visible.",
 } as const;

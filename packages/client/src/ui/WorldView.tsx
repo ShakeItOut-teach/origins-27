@@ -55,6 +55,8 @@ import { PreySheet } from "./PreySheet";
 import { RivalSheet } from "./RivalsView";
 import { WorldRuler } from "./WorldRuler";
 import { sceneOrganisms, sceneTrails } from "../game/oceanScene";
+import { SHOW_ALL, filterScene, shownDeposits, shownRivals } from "../game/mapFilter";
+import { MapFilterBar } from "./MapFilterBar";
 import "./WorldView.css";
 
 interface Props {
@@ -86,6 +88,8 @@ export function WorldView(props: Props) {
   // Centrée sur la cellule, ou sur la case qu'un rapport de combat demande (ADR 0063).
   const [camera, setCamera] = useFocusCamera(home, SPAN.start);
   const [selected, setSelected] = useState<string | null>(null);
+  // Les calques de la carte (QV-16) : tout est montré par défaut.
+  const [filter, setFilter] = useState(SHOW_ALL);
   const [rising, setRising] = useState(false);
   const [listing, setListing] = useState(false);
   const [picked, setPicked] = useState<OceanCell | null>(null);
@@ -231,7 +235,7 @@ export function WorldView(props: Props) {
             setCamera((current) => zoomCamera(current, event.deltaY > 0 ? 1.15 : 1 / 1.15));
           }}
         >
-          <OceanCanvas scene={scene} lang={lang} />
+          <OceanCanvas scene={filterScene(scene, filter)} lang={lang} />
           <WorldRuler camera={camera} aspect={aspect} lang={lang} />
           {touchable && (
             <MovePick
@@ -303,7 +307,7 @@ export function WorldView(props: Props) {
               );
             })}
           {touchable &&
-            deposits.map((deposit) => {
+            shownDeposits(deposits, filter).map((deposit) => {
               const point = seen(deposit.x, deposit.y);
               if (point === null) return null;
               const target = trip !== null && trip.place === deposit.id ? trip : null;
@@ -362,7 +366,7 @@ export function WorldView(props: Props) {
               );
             })}
           {touchable &&
-            rivals.map((rival) => {
+            shownRivals(state, rivals, filter).map((rival) => {
               const point = seen(rival.x, rival.y);
               if (point === null) return null;
               const closedFor = (state.placeReadyAt[rival.id] ?? 0) - state.now;
@@ -450,6 +454,12 @@ export function WorldView(props: Props) {
           </button>
         )}
         <CoordsGo lang={lang} onCamera={setCamera} />
+        <MapFilterBar
+          lang={lang}
+          inAlliance={state.alliance !== null}
+          filter={filter}
+          onChange={setFilter}
+        />
         <p className="world-place" data-testid="world-place">
           {placeLine(lang, home, state.zone)} · {t("label.day").replace("{n}", String(day))}
         </p>

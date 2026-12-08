@@ -45,6 +45,8 @@ export const COMFORT_GESTURES = [
   "museumFilter",
   // QV-19 : « J'ai déjà joué », les tutos finis une saison d'avant passés d'un coup.
   "tutoSkipAll",
+  // QV-16 : un calque de la carte allumé ou éteint.
+  "mapFilter",
 ] as const;
 export type ComfortGesture = (typeof COMFORT_GESTURES)[number];
 

@@ -16,11 +16,33 @@
   background: var(--paper);
   color: var(--ink-soft);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--font-size-3);
   cursor: pointer;
 }
 .filter-chip[aria-pressed="true"] {
   border-color: var(--ink);
   color: var(--ink);
   font-weight: 600;
+}
+
+/* Les calques de la carte (QV-16) : sous « Retour » et les événements, à gauche. */
+.lens-world .lens-pill.map-filter-open {
+  top: calc(156px + env(safe-area-inset-top));
+}
+.map-filter-panel {
+  position: absolute;
+  top: calc(208px + env(safe-area-inset-top));
+  left: calc(var(--space-3) + var(--tabs-side));
+  width: min(320px, calc(100% - 2 * var(--space-3) - var(--tabs-side)));
+  padding: var(--space-2);
+  border: var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  background: var(--paper) var(--paper-grain);
+}
+.map-filter-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
 }

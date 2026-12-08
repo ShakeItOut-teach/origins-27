@@ -19,4 +19,5 @@ export const COMFORT_GESTURE_NAMES: Readonly<Record<ComfortGesture, TextKey>> = 
   chatTakeBack: "gesture.chatTakeBack",
   museumFilter: "gesture.museumFilter",
   tutoSkipAll: "gesture.tutoSkipAll",
+  mapFilter: "gesture.mapFilter",
 };
