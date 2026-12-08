@@ -41,6 +41,8 @@ export const COMFORT_GESTURES = [
   "chatQuote",
   // … et « Retirer » touché sous son propre message.
   "chatTakeBack",
+  // QV-17 : le Muséum filtré par saison ou par stade atteint.
+  "museumFilter",
 ] as const;
 export type ComfortGesture = (typeof COMFORT_GESTURES)[number];
 

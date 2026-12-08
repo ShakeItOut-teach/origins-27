@@ -43,4 +43,12 @@ export const frComfort = {
   "chest.allOpened": "{n} coffres ouverts",
   "gesture.undo": "Lancement annulé dans la minute",
   "action.undo": "Annuler · tout est rendu · {s} s",
+  "gesture.museumFilter": "Muséum filtré (saison ou stade)",
+  "museum.filter": "Filtrer les planches",
+  "museum.allSeasons": "Toutes les saisons",
+  "museum.stage.all": "Tous les stades",
+  "museum.stage.land": "Sorties des eaux",
+  "museum.stage.water": "Restées dans l’eau",
+  "museum.filterNone": "Aucune planche ne répond à ce filtre.",
+  "museum.filterReset": "Tout montrer",
 } as const;

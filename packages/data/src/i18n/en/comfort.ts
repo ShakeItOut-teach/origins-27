@@ -41,4 +41,12 @@ export const enComfort = {
   "chest.allOpened": "{n} chests opened",
   "gesture.undo": "Launch undone within the minute",
   "action.undo": "Undo · everything back · {s} s",
+  "gesture.museumFilter": "Museum filtered (season or stage)",
+  "museum.filter": "Filter the plates",
+  "museum.allSeasons": "All seasons",
+  "museum.stage.all": "All stages",
+  "museum.stage.land": "Left the water",
+  "museum.stage.water": "Stayed in the water",
+  "museum.filterNone": "No plate matches this filter.",
+  "museum.filterReset": "Show all",
 } as const;
