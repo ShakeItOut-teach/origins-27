@@ -65,4 +65,28 @@ export const frComfort = {
   "map.filterHome": "Votre cellule reste toujours visible.",
   "gesture.mutationShare": "Part des espèces par mutation lue",
   "mutation.share": "{n} % des espèces l’ont choisie cette saison",
+  "gesture.notifyOpen": "Jeu ouvert depuis une notification",
+  "menu.notify": "Notifications",
+  "notify.text": "Le téléphone vous prévient, même quand le jeu est fermé. Choisissez quoi :",
+  "notify.kind.attack": "Une attaque arrive",
+  "notify.kind.shield": "Mon bouclier tombe dans {minutes} min",
+  "notify.kind.build": "Un chantier est fini",
+  "notify.ios":
+    "Sur iPhone, installez d’abord le jeu sur l’écran d’accueil : les notifications viennent ensuite.",
+  "notify.denied":
+    "Les notifications sont bloquées pour ce jeu. Ouvrez-les dans les réglages du navigateur, puis revenez ici.",
+  "notify.failed": "Réglage impossible pour l’instant. Réessayez plus tard.",
+  "push.attack.title": "Une attaque arrive",
+  "push.attack.body": "Un rival vient vers votre cellule. Ouvrez le jeu pour vous préparer.",
+  "push.shield.title": "Votre bouclier tombe bientôt",
+  "push.shield.body": "Dans {minutes} min, votre cellule ne sera plus à l’abri.",
+  "push.build.title": "Chantier fini",
+  "push.build.body": "Un nouveau chantier peut commencer.",
+  "notify.on": "Activée",
+  "notify.off": "Désactivée",
+  "stats.notify.title": "Notifications sur le téléphone",
+  "stats.notify.text":
+    "Par sorte : les appareils abonnés aujourd’hui, puis ce qui s’est passé sur 7 jours.",
+  "stats.notify.row":
+    "Envoyées : {sent} · jeux ouverts dans l’heure : {visits} · abonnés : +{subscribed} / −{unsubscribed} · appareils perdus : {lost} · jetées en retard : {late}",
 } as const;

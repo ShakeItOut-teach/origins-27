@@ -25,6 +25,7 @@ export const SERVER_ROUTES = [
   "supprimer",
   "podium",
   "mutations",
+  "notifications",
 ] as const;
 export type ServerRoute = (typeof SERVER_ROUTES)[number];
 
@@ -56,6 +57,8 @@ const LIMITS = {
   podium: { max: 30, windowSeconds: MINUTE },
   // La part des espèces par mutation (QV-18) : lue quand le choix d'une mutation s'ouvre.
   mutations: { max: 30, windowSeconds: MINUTE },
+  // Les notifications (QV-20) : lire la clé, s'abonner, changer ses sortes, se désabonner.
+  notifications: { max: 30, windowSeconds: MINUTE },
 } satisfies Record<ServerRoute, RateLimit>;
 
 export const RATE_LIMITS: Readonly<Record<ServerRoute, RateLimit>> = z

@@ -47,6 +47,8 @@ export { SOUND_DEFAULTS, SOUND_EARLY_CUT_MS, SOUND_GESTURES } from "./sound";
 export type { SoundGesture } from "./sound";
 export { CHAT_COMFORT, COMFORT_GESTURES, MUTATION_SHARE, UNDO } from "./comfort";
 export type { ComfortGesture } from "./comfort";
+export { NOTIFY, NOTIFY_KINDS, NOTIFY_UNLOCK, PUSH_HOSTS } from "./notify";
+export type { NotifyKind } from "./notify";
 export {
   UNLOCKS,
   MAX_RELEASED_TIER,

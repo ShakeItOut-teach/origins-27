@@ -80,6 +80,8 @@ export type { Party } from "./hunt";
 export { drawQuests, questIsAmount, questsRenewAt } from "./quests";
 export { tutorialLoot } from "./tutorials";
 export { attackWarning, isNewcomer, nightEnd, protectedUntil } from "./protection";
+export { notifyKindOpen, notifyMoments } from "./notify";
+export type { NotifyMoment } from "./notify";
 export { loadLoot } from "./loot";
 export {
   defensePower,

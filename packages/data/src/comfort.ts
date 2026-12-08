@@ -57,6 +57,8 @@ export const COMFORT_GESTURES = [
   "mapFilter",
   // QV-18 : la part des espèces qui ont choisi une mutation, lue sous le choix.
   "mutationShare",
+  // QV-20 : le jeu ouvert en touchant une notification sur le téléphone.
+  "notifyOpen",
 ] as const;
 export type ComfortGesture = (typeof COMFORT_GESTURES)[number];
 

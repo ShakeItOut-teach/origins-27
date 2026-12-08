@@ -56,7 +56,7 @@ export const enAccount = {
     "The game is meant for people aged 15 and over. If you are younger, play with a parent’s agreement.",
   "legal.data.title": "What we keep",
   "legal.data.text":
-    "Your game. Your e-mail, only if you give it to find your game again. The days you come, the kind of device, the language and what is played, to know whether the game is enjoyed. Your opinions, if you give any. No advertising, no tracker from another site; nothing is sold or shared.",
+    "Your game. Your e-mail, only if you give it to find your game again. The days you come, the kind of device, the language and what is played, to know whether the game is enjoyed. Your opinions, if you give any. If you turn on notifications, your device’s delivery address and the kinds you chose, until you turn them off. No advertising, no tracker from another site; nothing is sold or shared.",
   "legal.mark.title": "Against cheating",
   "legal.mark.text":
     "To spot multiple accounts, we keep a scrambled mark of your IP address: the address cannot be recovered from it. It is deleted after {days} days.",
