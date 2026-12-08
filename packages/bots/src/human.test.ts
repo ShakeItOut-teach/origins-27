@@ -1,3 +1,5 @@
+import { capacity } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import { EVOLUTION_IDS, OrderSchema } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
 import { simulateHuman } from "./human";
@@ -5,17 +7,34 @@ import { HUMAN_ABSENT, HUMAN_TEN_A_DAY } from "./profiles";
 
 vi.setConfig({ testTimeout: 60_000 });
 
+const SEASON_START = 1_800_000_000_000;
+const DAY = 86_400_000;
+
+/** La réserve est pleine : le sucre ou les briques à 95 % ou plus. */
+function storeFull(state: PlayerState): boolean {
+  return (["sugar", "bricks"] as const).some(
+    (id) => state.resources[id] * 100 >= capacity(state, id) * 95,
+  );
+}
+
 describe("une saison au rythme humain (dix connexions par jour)", () => {
   const refusedBySchema: string[] = [];
   let finalLevels: number[] = [];
+  /** À l'ouverture de chaque connexion à partir du jour 10 : la réserve était-elle pleine ? */
+  const openedFull: boolean[] = [];
+  let lastOrderAt = 0;
   const report = simulateHuman({
     ...HUMAN_TEN_A_DAY,
     seed: 7,
     worldSeed: 27,
     slot: 4,
     observe: {
-      order(order) {
+      order(order, _result, before) {
         if (!OrderSchema.safeParse(order).success) refusedBySchema.push(JSON.stringify(order));
+        // Une nouvelle connexion : plus de vingt minutes depuis le dernier ordre tenté.
+        const opening = before.now - lastOrderAt > 20 * 60_000;
+        if (opening && before.now >= SEASON_START + 9 * DAY) openedFull.push(storeFull(before));
+        lastOrderAt = before.now;
       },
       dayEnd(state) {
         finalLevels = EVOLUTION_IDS.map((id) => state.evolutions[id]);
@@ -74,6 +93,13 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(Math.max(...finalLevels) - Math.min(...finalLevels)).toBeLessThanOrEqual(1);
   });
 
+  it("à partir du jour 10, sa réserve n'est presque jamais pleine quand il se connecte (ADR 0080)", () => {
+    // Avant RA-03 : pleine à 177 connexions sur 180 ; après : 1 sur 180.
+    expect(openedFull.length).toBeGreaterThan(150);
+    const full = openedFull.filter(Boolean).length;
+    expect(full * 100).toBeLessThanOrEqual(openedFull.length * 10);
+  });
+
   it("il ne meurt pas de faim et garde une armée", () => {
     for (const day of report.days) expect(day.starved).toBe(0);
     // Une chasse ratée peut coûter cher un jour donné : on regarde la dernière semaine.
@@ -119,5 +145,17 @@ describe("un joueur qui ne vient plus les trois derniers jours (le profil « abs
     expect(absent.closing.power).toBeLessThan(assiduous.closing.power);
     const assiduousLast = assiduous.days[26];
     expect(assiduous.closing).toEqual({ power: assiduousLast?.power, rank: assiduousLast?.rank });
+  });
+});
+
+describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080)", () => {
+  const world = { seed: 7, worldSeed: 27, slot: 4 };
+  const raider = simulateHuman({ ...HUMAN_TEN_A_DAY, ...world, raidsPerDay: 6 });
+  const farmer = simulateHuman({ ...HUMAN_TEN_A_DAY, ...world, raidsPerDay: 0 });
+
+  it("à présence égale, six pillages par jour finissent devant aucun", () => {
+    expect(raider.closing.rank).toBeLessThan(farmer.closing.rank);
+    // Avant RA-03 : 8 % de puissance de plus que le récolteur ; après : 36 %.
+    expect(raider.closing.power * 100).toBeGreaterThan(farmer.closing.power * 125);
   });
 });
