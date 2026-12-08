@@ -1,0 +1,192 @@
+# Plan — le confort de jeu
+
+Date : 2026-12-08 · Décision : ADR 0082 · Étude : artefact « Confort de jeu comparé » (copie hors
+du dépôt : `reports\qualite-de-vie\index.html`) · Livre de règles : `docs/regles/`
+
+Vingt et une améliorations venues des notes de mise à jour de Travian, Rise of Kingdoms et
+The Ants, pour que le jeu soit plus fluide au quotidien. Les sources (lien et date de chaque
+note) sont dans l'étude ; le code de la source suit le nom de chaque tâche.
+
+**Comment s'en servir.** Une tâche = une branche courte partie de `origin/main`, dans un
+sous-dossier de `C:\Users\thier\Desktop\origins-27` nommé comme elle. Un lot peut réunir
+plusieurs tâches proches dans une même branche, une tâche par commit. Le test d'abord, puis le
+code, et `pnpm check` au vert. Ensuite le verdict de `chef-de-projet`, la fusion sur `main`, la
+CI et le contrôle du site en ligne, sans créer de partie de visiteur. Ce qui se voit est montré
+en captures, téléphone et ordinateur. Chaque tâche nomme sa mesure (règle C-17). Rien n'est
+ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant à part.
+
+## Lot 1 — Savoir quand revenir
+
+### QV-01 — L'heure de fin partout (Travian, T24)
+
+- **Rôle :** à prendre (`interface-senior`)
+- **Quoi :** un chantier, une évolution, une recherche de pouvoir, une naissance et un trajet qui
+  durent disent leur heure de fin : « fini à 14 h 32 », ou « demain à 7 h 40 » quand la fin
+  tombe un autre jour. Le déplacement le dit déjà (« arrivée à »).
+- **Mesure :** le temps mort de la file de construction (minutes entre la fin d'un chantier et le
+  lancement du suivant), avant et après, par les compteurs du serveur ; à défaut, le geste
+  `queueIdleSeen` de QV-02.
+
+### QV-02 — La pastille « rien ne tourne » (Travian, TU ; The Ants, A2111)
+
+- **Rôle :** à prendre (`interface-senior`)
+- **Quoi :** sur l'onglet Cellule et sur l'onglet Évoluer, une pastille dit qu'une file
+  débloquée est à l'arrêt alors qu'elle pourrait travailler : aucun chantier, aucune évolution,
+  aucune naissance. Elle se tait si rien n'est payable. Couleur garance (une tâche), un nombre,
+  jamais la couleur seule (ADR 0062).
+- **Mesure :** geste `queueIdleSeen` (la pastille vue) et `queueIdleFix` (un chantier lancé
+  juste après).
+
+### QV-03 — Les raccourcis clavier sur ordinateur (Travian, T24)
+
+- **Rôle :** à prendre (`interface-senior`)
+- **Quoi :** sur ordinateur, les touches 1 à 7 ouvrent les sept onglets (ceux qui existent) ;
+  Entrée touche le bouton principal d'une fiche ouverte. Jamais quand on écrit dans un champ.
+- **Mesure :** gestes `keyTab` et `keyGo`.
+
+## Lot 2 — Rapports et envois
+
+### QV-04 — Les récoltes rentrées regroupées (Travian, T24)
+
+- **Rôle :** à prendre (`interface-senior`)
+- **Quoi :** dans Rivaux · Rapports, les récoltes rentrées à la suite deviennent une ligne :
+  « 14 récoltes rentrées : +2 300 sucre, +410 briques ». Les combats restent un par un.
+- **Mesure :** geste `harvestGroupOpen` (la ligne dépliée) ; lignes de rapport par visite.
+
+### QV-05 — Les rapports d'un seul rival (Travian, T24)
+
+- **Rôle :** à prendre (`interface-senior`)
+- **Quoi :** toucher le nom d'un rival dans un rapport n'affiche plus que ses rapports (attaques
+  données et reçues) ; un bouton rend la liste entière.
+- **Mesure :** geste `reportsFoe`.
+
+### QV-06 — La défaite dit ce qui manquait (Rise of Kingdoms, R88)
+
+- **Rôle :** à prendre (`interface-senior`)
+- **Quoi :** un rapport d'attaque ou de chasse perdue dit, sans hasard, la force qui manquait
+  et mène à la Pouponnière : « Il manquait 120 de force ».
+- **Mesure :** geste `lossFix` (le bouton touché).
+
+### QV-07 — La dernière troupe retenue (Rise of Kingdoms, R88, R71)
+
+- **Rôle :** à prendre (`interface-senior`)
+- **Quoi :** la dernière troupe envoyée contre chaque sorte de cible (proie, rival, Léviathan)
+  est proposée de nouveau, déjà réglée, tant que les cellules sont là.
+- **Mesure :** geste `troopKept` (envoi parti avec la troupe proposée, sans retouche).
+
+### QV-08 — « Refaire » depuis le rapport (The Ants, A2104)
+
+- **Rôle :** à prendre (`interface-senior`)
+- **Quoi :** dans le rapport d'une chasse ou d'une attaque, « Refaire » renvoie la même troupe
+  sur la même cible si elle est encore là ; sinon un refus qui dit le chemin.
+- **Mesure :** geste `again`.
+
+## Lot 3 — Rien ne se perd
+
+### QV-09 — Ouvrir tous les coffres d'un geste (Rise of Kingdoms, R89)
+
+- **Rôle :** à prendre (`interface-senior`)
+- **Quoi :** quand plusieurs coffres attendent, « Ouvrir les n coffres » : le premier s'ouvre
+  avec son animation, les autres ensuite, et un seul récapitulatif dit tout ce qu'ils ont donné.
+  Chaque coffre reste un ordre `openReward` à part.
+- **Mesure :** geste `chestAll` ; coffres ouverts par visite.
+
+### QV-10 — Une quête finie et oubliée se réclame seule (Rise of Kingdoms, R94, R71)
+
+- **Rôle :** à prendre (`backend-senior`)
+- **Quoi :** au changement de jour, une quête du jour finie et pas réclamée se réclame seule ;
+  son coffre attend comme les autres. Rien de plus que ce qu'elle aurait donné.
+- **Mesure :** un compteur du moteur, les quêtes réclamées seules, lu par l'écran du gardien.
+- **Test :** moteur, et relecture d'un ancien état (B-20).
+
+### QV-11 — Le coffre qui déborde garde le reste (Rise of Kingdoms, R39)
+
+- **Rôle :** à prendre (`backend-senior`)
+- **Quoi :** ce qu'un coffre ne peut pas faire entrer dans la Réserve attend au Stock au lieu
+  d'être perdu, et se reprend quand il y a de la place.
+- **Mesure :** compteur des ressources mises de côté, et du reste repris.
+- **Test :** moteur, et relecture d'un ancien état (B-20).
+
+### QV-12 — Annuler pendant une minute (Travian, T24)
+
+- **Rôle :** à prendre (`backend-senior`, puis `interface-senior`)
+- **Quoi :** une minute après avoir lancé une naissance, un chantier ou une évolution, on peut
+  l'annuler et tout est rendu. Après la minute, le bouton n'existe plus.
+- **Mesure :** geste `undo` ; part des lancements annulés.
+- **Test :** moteur, et le nouvel ordre par le serveur.
+
+### QV-13 — La récolte auto plus futée (Rise of Kingdoms, R91)
+
+- **Rôle :** à prendre (`backend-senior`)
+- **Quoi :** la récolte auto évite un lieu déjà visé par une autre expédition du joueur, ou
+  presque vide.
+- **Mesure :** ressources rapportées par expédition en récolte auto, avant et après (robots).
+- **Test :** moteur.
+
+## Lot 4 — La discussion
+
+### QV-14 — Masquer un joueur (Rise of Kingdoms, R94)
+
+- **Rôle :** à prendre (`backend-senior`, puis `interface-senior`)
+- **Quoi :** dans la discussion du banc, « Masquer ce joueur » cache ses messages pour soi ;
+  la liste se défait dans la même fiche. Demandé aussi par les magasins d'applications.
+- **Mesure :** geste `chatHide`.
+
+### QV-15 — Répondre en citant, retirer son message (Rise of Kingdoms, R71)
+
+- **Rôle :** à prendre (`backend-senior`, puis `interface-senior`)
+- **Quoi :** « Répondre » cite le message ; « Retirer » efface son propre message pendant
+  2 minutes.
+- **Mesure :** gestes `chatQuote` et `chatTakeBack`.
+
+## Lot 5 — Carte, Muséum, saison suivante
+
+### QV-16 — Le filtre de la carte (Rise of Kingdoms, R94, R88)
+
+- **Rôle :** à prendre (`interface-senior`)
+- **Quoi :** sur l'océan, choisir ce qui se voit : mes marches, alliés, rivaux, gisements.
+  Tout est montré par défaut ; la cellule du joueur reste toujours visible.
+- **Mesure :** geste `mapFilter`.
+
+### QV-17 — Le filtre du Muséum (The Ants, A1603)
+
+- **Rôle :** à prendre (`interface-senior`)
+- **Quoi :** le Muséum se filtre par saison et par stade atteint.
+- **Mesure :** geste `museumFilter`.
+
+### QV-18 — La part des espèces par mutation (Rise of Kingdoms, R88)
+
+- **Rôle :** à prendre (`backend-senior`, puis `interface-senior`)
+- **Quoi :** sous une mutation : « 38 % des espèces l'ont choisie cette saison ». Le calcul
+  compte les organismes du monde (rivaux compris) et ne nomme personne.
+- **Mesure :** geste `mutationShare` (la part lue).
+
+### QV-19 — « J'ai déjà joué » (The Ants, A2904)
+
+- **Rôle :** à prendre (`interface-senior`)
+- **Quoi :** au début d'une saison suivante, un joueur qui a fini des tutos la saison d'avant
+  peut les passer d'un coup ; leurs récompenses sont gardées (ADR 0070).
+- **Mesure :** geste `tutoSkipAll`.
+
+## Lot 6 — Les notifications
+
+### QV-20 — Les notifications sur le téléphone (Travian Plus, TP)
+
+- **Rôle :** à prendre (`backend-senior`, puis `interface-senior`)
+- **Quoi :** au choix du joueur, par sorte : attaque en route, bouclier qui tombe dans une heure,
+  chantier fini. Abonnement par appareil gardé sur le serveur ; la demande vient après un geste
+  du joueur, jamais à l'arrivée ; sur iPhone, le jeu doit être installé (ADR 0013).
+- **Mesure :** abonnés par sorte, notifications envoyées, visites dans l'heure qui suit,
+  désabonnements.
+- **Attend :** une décision sur l'outil d'envoi (ADR à écrire : clés, fonction du serveur,
+  tâche planifiée), sans ressource payante.
+
+## Lot 7 — Les candidatures
+
+### QV-21 — Accepter une candidature sans changer de page (Rise of Kingdoms, R91)
+
+- **Rôle :** avec R-140 (l'arbre de l'alliance)
+- **Quoi :** quand quelqu'un postule, une pastille sur l'onglet Alliance du chef et de ses
+  vice-chefs, et « Accepter · Refuser » dans la même fiche.
+- **Mesure :** délai entre une candidature et sa réponse.
+- **Attend :** « postuler » (ADR 0046), livré avec R-140.

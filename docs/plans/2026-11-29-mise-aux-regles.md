@@ -1125,6 +1125,9 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   et 2, et ADR 0052 ; promotion, ADR 0053, section 4), où entreront le choix de la
   recherche conseillée, le panneau du chef, le retrait d'un
   membre et l'accord donné à qui postule.
+- **S'y ajoute (ADR 0082) :** QV-21 du plan `2026-12-08-qualite-de-vie.md` : quand quelqu'un
+  postule, une pastille sur l'onglet Alliance du chef et de ses vice-chefs, et « Accepter ·
+  Refuser » dans la même fiche.
 - **Écarts couverts :** aucun des rapports — décision du propriétaire
 
 ### R-141 — Le stock et les téléportations
