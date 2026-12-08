@@ -187,57 +187,60 @@ export async function handleChat(
   return messages === null ? { status: "closed" } : { status: "done", messages };
 }
 
+interface Stored {
+  readonly id: number;
+  readonly banner: string;
+  readonly author: string;
+  readonly slot: number;
+  readonly name: string;
+  readonly text: string;
+  readonly at: number;
+  readonly reports: Set<string>;
+}
+
+/** Un message en mémoire tel que `playerId` le lit. */
+function asRead(entry: Stored, playerId: string): ChatMessage {
+  return {
+    id: entry.id,
+    slot: entry.slot,
+    name: entry.name,
+    text: entry.text,
+    at: entry.at,
+    mine: entry.author === playerId,
+    reported: entry.reports.has(playerId),
+  };
+}
+
+type Bench = { readonly banner: string; readonly slot: number; readonly name: string } | null;
+
 /** Une discussion en mémoire, avec les mêmes règles que la base. Sert aux tests. */
 export function createMemoryChat(
-  benchOf: (
-    playerId: string,
-  ) => { readonly banner: string; readonly slot: number; readonly name: string } | null,
+  benchOf: (playerId: string) => Bench,
   clock: () => number,
 ): ChatRepository & { readonly all: () => readonly (ChatMessage & { readonly banner: string })[] } {
-  interface Stored {
-    readonly id: number;
-    readonly banner: string;
-    readonly author: string;
-    readonly slot: number;
-    readonly name: string;
-    readonly text: string;
-    readonly at: number;
-    readonly reports: Set<string>;
-  }
   const messages: Stored[] = [];
   let next = 1;
   const keepMs = RULES.keepDays * 86_400_000;
-  const fresh = (): Stored[] => messages.filter((entry) => entry.at > clock() - keepMs);
+  /** Le message d'un autre joueur de son banc, ou `undefined`. */
+  const othersMessage = (playerId: string, id: number): Stored | undefined => {
+    const bench = benchOf(playerId);
+    const found = messages.find((entry) => entry.id === id);
+    return bench !== null && found?.banner === bench.banner && found.author !== playerId
+      ? found
+      : undefined;
+  };
   return {
-    all: () =>
-      messages.map((entry) => ({
-        id: entry.id,
-        banner: entry.banner,
-        slot: entry.slot,
-        name: entry.name,
-        text: entry.text,
-        at: entry.at,
-        mine: false,
-        reported: false,
-      })),
+    all: () => messages.map((entry) => ({ ...asRead(entry, ""), banner: entry.banner })),
     read(playerId) {
       const bench = benchOf(playerId);
       if (bench === null) return Promise.resolve(null);
-      return Promise.resolve(
-        fresh()
-          .filter(
-            (entry) => entry.banner === bench.banner && entry.reports.size < RULES.hideAfterReports,
-          )
-          .map((entry) => ({
-            id: entry.id,
-            slot: entry.slot,
-            name: entry.name,
-            text: entry.text,
-            at: entry.at,
-            mine: entry.author === playerId,
-            reported: entry.reports.has(playerId),
-          })),
+      const seen = messages.filter(
+        (entry) =>
+          entry.at > clock() - keepMs &&
+          entry.banner === bench.banner &&
+          entry.reports.size < RULES.hideAfterReports,
       );
+      return Promise.resolve(seen.map((entry) => asRead(entry, playerId)));
     },
     write(playerId, text) {
       const bench = benchOf(playerId);
@@ -246,12 +249,13 @@ export function createMemoryChat(
         (entry) => entry.author === playerId && entry.at > clock() - 60_000,
       ).length;
       if (recent >= RULES.perMinute) return Promise.resolve("tooMany");
+      const { banner, slot, name } = bench;
       messages.push({
         id: next++,
-        banner: bench.banner,
+        banner,
         author: playerId,
-        slot: bench.slot,
-        name: bench.name,
+        slot,
+        name,
         text,
         at: clock(),
         reports: new Set(),
@@ -259,13 +263,9 @@ export function createMemoryChat(
       return Promise.resolve("done");
     },
     report(playerId, id) {
-      const bench = benchOf(playerId);
-      const found = messages.find((entry) => entry.id === id);
-      if (bench === null || found?.banner !== bench.banner || found.author === playerId) {
-        return Promise.resolve(false);
-      }
-      found.reports.add(playerId);
-      return Promise.resolve(true);
+      const found = othersMessage(playerId, id);
+      found?.reports.add(playerId);
+      return Promise.resolve(found !== undefined);
     },
   };
 }

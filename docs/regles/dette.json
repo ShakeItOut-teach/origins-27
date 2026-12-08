@@ -75,8 +75,7 @@
       "packages/core/src/player.ts › serializeState": 151,
       "packages/core/src/quests.ts › gain": 12,
       "packages/core/src/reports.ts › reportOf": 20,
-      "packages/core/src/versus.ts › resolveDuel": 129,
-      "packages/server/src/chat.ts › createMemoryChat": 1
+      "packages/core/src/versus.ts › resolveDuel": 129
     },
     "C-03/parametres": {
       "packages/client/src/cell/draw.ts › drawScene": 4,
