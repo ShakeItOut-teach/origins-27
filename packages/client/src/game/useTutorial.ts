@@ -98,11 +98,55 @@ function ringOf(session: TutorialSession, input: TutorialInput): Ring | null {
   });
 }
 
+/** Les touchers : on lit où le doigt est tombé, `tapped` décide. */
+function useTaps(
+  apply: (move: Move) => void,
+  current: { readonly current: TutorialSession },
+  latest: { readonly current: TutorialInput },
+): void {
+  useEffect(() => {
+    const onClick = (event: MouseEvent): void => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const tap = {
+        inKnow: target.closest("[data-tuto-know]") !== null,
+        hits: (mark: TutorialMark) => target.closest(MARK_SELECTORS[mark]) !== null,
+      };
+      apply(tapped(current.current, tap, sceneOf(latest.current)));
+    };
+    document.addEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [apply, current, latest]);
+}
+
+/** L'anneau suit l'élément visé : il bouge, s'ouvre, se ferme avec l'écran. */
+function useRing(
+  running: TutorialSession["running"],
+  current: { readonly current: TutorialSession },
+  latest: { readonly current: TutorialInput },
+): Ring | null {
+  const [ring, setRing] = useState<Ring | null>(null);
+  useEffect(() => {
+    const follow = (): void => {
+      const next = ringOf(current.current, latest.current);
+      setRing((previous) => (sameRing(previous, next) ? previous : next));
+    };
+    follow();
+    if (running === null) return;
+    const timer = window.setInterval(follow, 250);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [running, current, latest]);
+  return ring;
+}
+
 export function useTutorial(input: TutorialInput): TutorialView {
   const [session, setSession] = useState(() =>
     openSession(readTutorialMemory(window.localStorage, input.state.tier), input.state.now),
   );
-  const [ring, setRing] = useState<Ring | null>(null);
   const [reward, setReward] = useState<TutorialReward | null>(null);
   const current = useRef(session);
   const latest = useRef(input);
@@ -135,37 +179,8 @@ export function useTutorial(input: TutorialInput): TutorialView {
     });
   }, [apply, tab, rubric]);
 
-  // Les touchers : on lit où le doigt est tombé, `tapped` décide.
-  useEffect(() => {
-    const onClick = (event: MouseEvent): void => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const tap = {
-        inKnow: target.closest("[data-tuto-know]") !== null,
-        hits: (mark: TutorialMark) => target.closest(MARK_SELECTORS[mark]) !== null,
-      };
-      apply(tapped(current.current, tap, sceneOf(latest.current)));
-    };
-    document.addEventListener("click", onClick, true);
-    return () => {
-      document.removeEventListener("click", onClick, true);
-    };
-  }, [apply]);
-
-  // L'anneau suit l'élément visé : il bouge, s'ouvre, se ferme avec l'écran.
-  const running = session.running;
-  useEffect(() => {
-    const follow = (): void => {
-      const next = ringOf(current.current, latest.current);
-      setRing((previous) => (sameRing(previous, next) ? previous : next));
-    };
-    follow();
-    if (running === null) return;
-    const timer = window.setInterval(follow, 250);
-    return () => {
-      window.clearInterval(timer);
-    };
-  }, [running]);
+  useTaps(apply, current, latest);
+  const ring = useRing(session.running, current, latest);
 
   return {
     session,
