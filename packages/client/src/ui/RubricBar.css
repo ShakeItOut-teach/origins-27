@@ -1,10 +1,14 @@
 /*
  * Les rubriques d'un onglet (ADR 0062) : une rangée encadrée en tête de sa page, un filet
  * entre deux, l'ouverte à l'encre (charte, § 6, « Onglets »).
+ *
+ * Sur une seule ligne dès qu'elles y tiennent (demande du propriétaire, 09/12/2026) : une case
+ * ne descend pas sous son mot, et elles se partagent la place qui reste. Seulement si leurs mots
+ * ne tiennent pas côte à côte, elles passent à la ligne ; chaque rangée reste alors pleine.
  */
 .rubrics {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 1.5px;
   width: min(100%, 640px);
   border: var(--line);
@@ -15,19 +19,6 @@
 /* Au-dessus d'une page plus étroite (la recherche, les rivaux), la rangée prend sa largeur. */
 .rubrics:has(+ .research, + .rivals) {
   width: min(100%, 460px);
-}
-
-.rubrics.is-many {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-/* Pas de case vide au bout de la dernière rangée : la dernière rubrique s'étire. */
-.rubrics.is-many > .rubric:last-child:nth-child(3n + 2) {
-  grid-column: span 2;
-}
-
-.rubrics.is-many > .rubric:last-child:nth-child(3n + 1) {
-  grid-column: span 3;
 }
 
 /*
@@ -44,10 +35,13 @@
   margin: 0 auto var(--space-2);
 }
 
+/* Jamais plus étroite qu'un doigt (`--touch`, règle F-10), ni que son nom, écrit sur une ligne. */
 .rubric {
   position: relative;
+  flex: 1 0 var(--touch);
+  white-space: nowrap;
   min-height: 44px;
-  padding: 0 var(--space-1);
+  padding: 0 calc(var(--space-1) / 2);
   border: 0;
   background: var(--paper) var(--paper-grain);
   color: var(--ink);

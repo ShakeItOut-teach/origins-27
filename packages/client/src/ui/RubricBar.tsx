@@ -23,15 +23,15 @@ interface Props {
 
 /**
  * Les rubriques d'un onglet, en tête de sa page : une rangée encadrée, la rubrique ouverte à
- * l'encre (charte, § 6, « Onglets »). Au téléphone, au-delà de quatre, elles passent sur deux
- * rangées plutôt que de déborder. Une seule rubrique : pas de rangée.
+ * l'encre (charte, § 6, « Onglets »). Sur une ligne dès que leurs mots y tiennent ;
+ * sinon sur deux rangées pleines, plutôt que de déborder. Une seule rubrique : pas de rangée.
  */
 export function RubricBar({ lang, rubrics, current, waiting, names, onPick, docked }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   if (rubrics.length < 2) return null;
   return (
     <div
-      className={`rubrics${rubrics.length > 4 ? " is-many" : ""}${docked === true ? " is-docked" : ""}`}
+      className={`rubrics${docked === true ? " is-docked" : ""}`}
       role="tablist"
       aria-label={t("tabs.rubrics")}
       data-testid="rubrics"
