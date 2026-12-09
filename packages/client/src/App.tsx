@@ -4,7 +4,6 @@ import {
   crisisRate,
   maxLevelOf,
   nucleusCap,
-  isHigherLevel,
   plannedLevel,
   queueHasRoom,
   allianceToday,
@@ -19,7 +18,6 @@ import {
   upkeepRate,
   describeCreature,
   levelCost,
-  levelDuration,
   productionRate,
 } from "@o27/core";
 import type { AbsenceSummary, PlayerState } from "@o27/core";
@@ -77,11 +75,9 @@ import { OrganelleIcon, ResourceIcon } from "./ui/icons";
 import { CellCanvas, MapView } from "./ui/OnDemandViews";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
-import { SheetAction } from "./ui/SheetAction";
-import { MissingHint } from "./ui/MissingHint";
+import { SheetOffer } from "./ui/SheetOffer";
 import { companionName } from "./ui/CompanionPanel";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
-import { StorageHint } from "./ui/StorageHint";
 import { LexiconSheet } from "./ui/LexiconSheet";
 import { RaidBubble } from "./ui/RaidBubble";
 import { FeedsPanel, IncomingAttacks, useFeeds } from "./ui/FeedsPanel";
@@ -1239,14 +1235,8 @@ function OrganelleSheet({
   const queueOpen = state.tier >= BALANCE.buildQueue.tier;
   const maxed = planned >= maxLevelOf(state, id);
   const offersAction = (planned === 0 || (canUpgrade && !maxed)) && (!busy || queueHasRoom(state));
-  const toLevel = planned + 1;
-  const cost = levelCost(state, id, toLevel);
-  const affordable = canAfford(state, id, toLevel);
   // Le Noyau commande : un organite ne monte pas plus haut que lui.
-  const capped = planned > 0 && toLevel > nucleusCap(state, id);
-  const openStore = (): void => {
-    onOpen("vacuole");
-  };
+  const capped = planned > 0 && planned + 1 > nucleusCap(state, id);
 
   return (
     <div className="veil veil-bottom" onClick={onClose}>
@@ -1311,60 +1301,11 @@ function OrganelleSheet({
             {t("sheet.maxed")}
           </p>
         )}
-        {offersAction && !capped && level > 0 && isHigherLevel(id, toLevel) && (
-          <p className="storage-hint sheet-higher" data-testid="sheet-higher">
-            <span>{t("sheet.higher")}</span>
-            <button
-              type="button"
-              className="link-button"
-              data-testid="sheet-go-further"
-              onClick={onGoFurther}
-            >
-              {t("sheet.goFurther")} →
-            </button>
-          </p>
-        )}
-
-        {offersAction && capped && (
-          <p className="storage-hint" data-testid="sheet-needs-nucleus">
-            <span>
-              {t("nucleus.needed").replace(
-                "{n}",
-                String(toLevel - (id === "vacuole" ? BALANCE.nucleusRule.storageAhead : 0)),
-              )}
-            </span>
-            <button
-              type="button"
-              className="link-button"
-              data-testid="sheet-open-nucleus"
-              onClick={() => {
-                onOpen("nucleus");
-              }}
-            >
-              {t("nucleus.open")} →
-            </button>
-          </p>
-        )}
-        {offersAction && !capped && (
-          <>
-            {id !== "vacuole" && (
-              <StorageHint state={state} cost={cost} lang={lang} onOpenStore={openStore} />
-            )}
-            <MissingHint state={state} cost={cost} lang={lang} />
-            <SheetAction
-              state={state}
-              lang={lang}
-              cost={cost}
-              durationMs={levelDuration(state, id, toLevel)}
-              label={
-                busy ? t("action.queue") : planned === 0 ? t("action.build") : t("action.upgrade")
-              }
-              disabled={!affordable}
-              onAct={() => {
-                onAct({ type: planned === 0 ? "build" : "upgrade", organelle: id });
-              }}
-            />
-          </>
+        {offersAction && (
+          <SheetOffer
+            {...{ state, lang, id, level, planned, busy, capped, onGoFurther, onOpen, onAct }}
+            affordable={canAfford(state, id, planned + 1)}
+          />
         )}
       </div>
     </div>

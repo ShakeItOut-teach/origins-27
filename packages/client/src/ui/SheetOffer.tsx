@@ -1,0 +1,102 @@
+import { BALANCE } from "@o27/data";
+import type { OrganelleId, TextKey } from "@o27/data";
+import { isHigherLevel, levelCost, levelDuration } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { MissingHint } from "./MissingHint";
+import { SheetAction } from "./SheetAction";
+import { StorageHint } from "./StorageHint";
+
+interface Props {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly id: OrganelleId;
+  readonly level: number;
+  /** Le niveau une fois achevés le chantier en cours et la file. */
+  readonly planned: number;
+  /** Un chantier est en cours : le bouton met en file. */
+  readonly busy: boolean;
+  /** Le Noyau commande : il faut le monter d'abord. */
+  readonly capped: boolean;
+  readonly affordable: boolean;
+  readonly onGoFurther: () => void;
+  readonly onOpen: (id: OrganelleId) => void;
+  readonly onAct: (
+    order: { type: "build"; organelle: OrganelleId } | { type: "upgrade"; organelle: OrganelleId },
+  ) => void;
+}
+
+/**
+ * Le bas de la fiche d'un organite qu'on peut bâtir ou monter : « aller plus loin », le Noyau
+ * qui commande, ce qui manque, et le bouton avec son prix. Sorti tel quel d'App.tsx.
+ */
+export function SheetOffer(props: Props) {
+  const { state, lang, id, level, planned, busy, capped, affordable, onGoFurther, onOpen, onAct } =
+    props;
+  const t = (key: TextKey): string => translate(lang, key);
+  const toLevel = planned + 1;
+  const cost = levelCost(state, id, toLevel);
+  const openStore = (): void => {
+    onOpen("vacuole");
+  };
+  return (
+    <>
+      {!capped && level > 0 && isHigherLevel(id, toLevel) && (
+        <p className="storage-hint sheet-higher" data-testid="sheet-higher">
+          <span>{t("sheet.higher")}</span>
+          <button
+            type="button"
+            className="link-button"
+            data-testid="sheet-go-further"
+            onClick={onGoFurther}
+          >
+            {t("sheet.goFurther")} →
+          </button>
+        </p>
+      )}
+
+      {capped && (
+        <p className="storage-hint" data-testid="sheet-needs-nucleus">
+          <span>
+            {t("nucleus.needed").replace(
+              "{n}",
+              String(toLevel - (id === "vacuole" ? BALANCE.nucleusRule.storageAhead : 0)),
+            )}
+          </span>
+          <button
+            type="button"
+            className="link-button"
+            data-testid="sheet-open-nucleus"
+            onClick={() => {
+              onOpen("nucleus");
+            }}
+          >
+            {t("nucleus.open")} →
+          </button>
+        </p>
+      )}
+      {!capped && (
+        <>
+          {id !== "vacuole" && (
+            <StorageHint state={state} cost={cost} lang={lang} onOpenStore={openStore} />
+          )}
+          <MissingHint state={state} cost={cost} lang={lang} />
+          <SheetAction
+            state={state}
+            lang={lang}
+            cost={cost}
+            durationMs={levelDuration(state, id, toLevel)}
+            label={
+              busy ? t("action.queue") : planned === 0 ? t("action.build") : t("action.upgrade")
+            }
+            disabled={!affordable}
+            onAct={() => {
+              onAct({ type: planned === 0 ? "build" : "upgrade", organelle: id });
+            }}
+          />
+        </>
+      )}
+    </>
+  );
+}
