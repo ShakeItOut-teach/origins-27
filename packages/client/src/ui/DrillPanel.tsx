@@ -1,7 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { chosenNode, drillTree } from "../game/researchTree";
-import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { DrillDetail } from "./DrillDetail";
 import { OrganelleIcon } from "./icons";
@@ -17,7 +16,8 @@ interface Props {
 
 /**
  * La recherche militaire : de petits pouvoirs pour toutes les cellules filles, dessinés en
- * arbre, la Pouponnière en tronc. Toucher un pouvoir montre son détail dessous.
+ * arbre, le Centrosome en tronc. Toucher un pouvoir montre son détail dessous : ce qu'il fait,
+ * plutôt qu'une phrase générale (demande du propriétaire, 09/12/2026).
  */
 export function DrillPanel({ state, lang, onOrder, onOpenStore }: Props) {
   const [touched, setTouched] = useTreeChoice("drills");
@@ -40,7 +40,6 @@ export function DrillPanel({ state, lang, onOrder, onOpenStore }: Props) {
           onOpenStore={onOpenStore}
         />
       )}
-      <p className="sheet-role">{translate(lang, "drills.text")}</p>
     </section>
   );
 }

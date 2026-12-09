@@ -162,12 +162,15 @@ export const frTroops = {
   "troop.larvacean.name": "Filtreuse",
   "troop.larvacean.role": "Rang 4. Porte trente fois plus de butin.",
   "label.drills": "Recherche militaire",
-  "drills.text":
-    "De petits pouvoirs pour toutes vos cellules filles. Chaque niveau coûte le double du précédent.",
   "drill.fury.name": "Furie",
   "drill.guard.name": "Garde",
   "drill.survival.name": "Survie",
   "drill.haste.name": "Hâte",
+  "drill.fury.text":
+    "Toutes vos cellules filles frappent plus fort, à la chasse comme contre les rivaux.",
+  "drill.guard.text": "Votre cellule se défend mieux quand un rival vient la piller.",
+  "drill.survival.text": "Moins de cellules filles meurent au combat.",
+  "drill.haste.text": "Vos cellules filles naissent plus vite.",
   "stat.losses": "Pertes au combat",
   "action.drill": "Rechercher",
   "drills.done": "Pouvoir acquis",

@@ -19,8 +19,8 @@ interface Props {
 }
 
 /**
- * Le détail d'un pouvoir militaire, sous l'arbre : ce qu'il donne et donnera, ce qui manque
- * pour le payer (chaque niveau coûte le double), son prix et le geste qui l'achète.
+ * Le détail d'un pouvoir militaire, sous l'arbre : ce que fait le pouvoir, ce qu'il donne et
+ * donnera, ce qui manque pour le payer, son prix et le geste qui l'achète.
  */
 export function DrillDetail({ state, lang, id, onOrder, onOpenStore }: Props) {
   const offer = drillOffer(state, id);
@@ -28,6 +28,9 @@ export function DrillDetail({ state, lang, id, onOrder, onOpenStore }: Props) {
   const tag = fillText(translate(lang, "tree.level"), { n: state.drills[id], m: drillMaxLevel() });
   return (
     <TreeDetail title={translate(lang, `drill.${id}.name`)} tag={tag} testId="drill-detail">
+      <p className="tree-detail-effect" data-testid="drill-what">
+        {translate(lang, `drill.${id}.text`)}
+      </p>
       <p className="tree-detail-effect">{drillEffect(state, lang, id)}</p>
       {offer.blocked === "maxLevel" && (
         <p className="tree-detail-note">{translate(lang, "sheet.maxed")}</p>
