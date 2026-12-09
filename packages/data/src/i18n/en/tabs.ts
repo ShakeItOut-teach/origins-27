@@ -52,4 +52,18 @@ export const enTabs = {
   "gesture.spotBack": "Page reopened where it was left",
   "stock.empty":
     "Your stock is empty. Chests won from quests, the contest and the ranking land here.",
+  "rail.label": "Side notes",
+  "rail.alerts": "Alerts",
+  "rail.alertsVoice": "Alerts: {n}",
+  "rail.tuto": "Current tutorial",
+  "rail.tutoVoice": "Current tutorial, step {n} of {m}",
+  "rail.events": "Events",
+  "rail.left.in": "in {t}",
+  "rail.left.crisisWarning": "arrives in {t}",
+  "rail.left.crisisOn": "under way, ends in {t}",
+  "rail.left.endsIn": "Ends in {t}",
+  "rail.left.nextStrike": "Next strike in {t}",
+  "gesture.railAlerts": "Alerts opened, on the left",
+  "gesture.railTuto": "Current tutorial opened, on the left",
+  "gesture.railEvents": "Events opened, on the left",
 } as const satisfies Record<keyof typeof frTabs, string>;

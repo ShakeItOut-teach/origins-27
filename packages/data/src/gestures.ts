@@ -21,7 +21,8 @@ import { TUTORIAL_GESTURES, TUTORIAL_TIMING_GESTURES } from "./tutorials";
  * s'est passé (ADR 0068). `snd…`, `mus…`, `fx…` : le son et ses réglages (ADR 0071). `pig…` : le pigment de la cellule (ADR 0075).
  * Ceux du confort de jeu (ADR 0082) sont décrits dans `comfort.ts`.
  * `newFoeBoost` : un accélérateur gagné contre un nouvel ennemi, compté quand le bandeau de
- * l'attaque rentrée l'annonce (ADR 0080).
+ * l'attaque rentrée l'annonce (ADR 0080). `rail…` : un repère de la colonne de gauche ouvert d'un
+ * toucher — les alertes, le tuto en cours, les événements (ADR 0085).
  */
 export const GESTURES = [
   "goTo",
@@ -63,6 +64,9 @@ export const GESTURES = [
   "rubPolitics",
   "rubChat",
   "newFoeBoost",
+  "railAlerts",
+  "railTuto",
+  "railEvents",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,

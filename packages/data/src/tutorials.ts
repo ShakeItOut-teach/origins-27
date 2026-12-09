@@ -71,6 +71,7 @@ export const TUTORIAL_MARKS = [
   "donate",
   "allianceHelp",
   "crisis",
+  "alerts",
 ] as const;
 export type TutorialMark = (typeof TUTORIAL_MARKS)[number];
 
@@ -199,7 +200,7 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
     steps: [at("cell"), touch("trainRankThree", "slotNursery")],
   },
   { id: "Species", ui: ["speciesSheet"], steps: [at("species")] },
-  { id: "Crisis", ui: ["crisis"], steps: [touch("crisis")] },
+  { id: "Crisis", ui: ["crisis"], steps: [touch("crisis", "alerts")] },
   { id: "Apex", ui: ["apexRace"], steps: [at("apex")] },
   { id: "Museum", ui: ["museum"], steps: [at("museum")] },
 ]);

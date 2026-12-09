@@ -148,7 +148,10 @@
   /* La fiche d'une recherche, collée en bas de l'écran, devant l'arbre qui défile dessous
      (ui/TreeDetail.css, ADR 0085). */
   --layer-tree-detail: 2;
-  /* La place que prend le bandeau d'un tuto au-dessus de la cellule, sur deux lignes, avec son
-     écart : la cellule rétrécit d'autant pendant un tuto (TutorialLayer.css). */
-  --tuto-band-room: 140px;
+  /* La barre des compteurs, épinglée en haut, et la colonne des repères à gauche
+     (ui/Counters.css, ui/InfoRail.css, ADR 0085) : sous les repères du haut, derrière les fiches. */
+  --layer-counters: 4;
+  /* La hauteur de la barre des compteurs, avant qu'elle soit mesurée (game/useRoom.ts) : la
+     rangée des repères du haut, puis une ligne de compteurs. */
+  --counters-room: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + 44px);
 }

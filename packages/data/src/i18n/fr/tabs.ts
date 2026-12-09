@@ -50,4 +50,18 @@ export const frTabs = {
   "gesture.spotBack": "Page rouverte là où on l’avait laissée",
   "stock.empty":
     "Votre stock est vide. Les coffres gagnés aux quêtes, au concours et au classement y arrivent.",
+  "rail.label": "Repères",
+  "rail.alerts": "Alertes",
+  "rail.alertsVoice": "Alertes : {n}",
+  "rail.tuto": "Tuto en cours",
+  "rail.tutoVoice": "Tuto en cours, geste {n} sur {m}",
+  "rail.events": "Événements",
+  "rail.left.in": "dans {t}",
+  "rail.left.crisisWarning": "arrive dans {t}",
+  "rail.left.crisisOn": "en cours, fin dans {t}",
+  "rail.left.endsIn": "Fin dans {t}",
+  "rail.left.nextStrike": "Prochaine frappe dans {t}",
+  "gesture.railAlerts": "Alertes ouvertes, à gauche",
+  "gesture.railTuto": "Tuto en cours ouvert, à gauche",
+  "gesture.railEvents": "Événements ouverts, à gauche",
 } as const;

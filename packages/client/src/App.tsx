@@ -42,7 +42,6 @@ import type { GameStore } from "./game/store";
 import {
   formatAmount,
   formatAway,
-  formatCountdown,
   formatDuration,
   saveScience,
   savedScience,
@@ -76,7 +75,6 @@ import { BuildQueue } from "./ui/BuildQueue";
 import { BuildingNote } from "./ui/BuildingNote";
 import { OrganelleIcon, ResourceIcon } from "./ui/icons";
 import { CellCanvas, MapView } from "./ui/OnDemandViews";
-import { openingName } from "./ui/CalendarSheet";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
 import { companionName } from "./ui/CompanionPanel";
@@ -99,6 +97,7 @@ import { TutorialLayer } from "./ui/TutorialLayer";
 import { Counters } from "./ui/Counters";
 import { TAP_IDLE_MS } from "./game/taps";
 import type { Tap } from "./game/taps";
+import { ScreenNotes } from "./ui/ScreenNotes";
 import { useTutorial } from "./game/useTutorial";
 import { useNewReports } from "./game/reports-seen";
 import { useMapTabOnFocus } from "./game/mapFocus";
@@ -573,49 +572,27 @@ export function App({
         wall={Date.now()}
         fullFlash={fullFlash}
       />
-
-      {show("calendar") && upcoming !== null && (
-        <button
-          type="button"
-          className="season-next"
-          data-testid="season-next"
-          onClick={() => {
-            go("map", "calendar");
-          }}
-        >
-          <span className="season-next-label">{t("label.nextOpening")}</span>
-          <strong>{openingName(lang, upcoming)}</strong>
-          <span className="season-next-left">
-            {t("label.in")} {formatCountdown(upcoming.at - state.now, lang)}
-          </span>
-        </button>
-      )}
+      <ScreenNotes
+        t={t}
+        lang={lang}
+        now={state.now}
+        upcoming={show("calendar") ? upcoming : null}
+        warning={warning}
+        crisis={crisis}
+        anoxia={anoxia}
+        threat={threat}
+        tutorial={tutorial}
+        onCalendar={() => {
+          go("map", "calendar");
+        }}
+        onCrisis={() => {
+          setCrisisOpen(true);
+        }}
+        onEvents={() => {
+          go("map", "events");
+        }}
+      />
       {alarm && <div className="alarm" data-testid="alarm" aria-hidden="true" />}
-      {warning !== null && (
-        <p className="season-next is-danger" role="alert" data-testid="attack-strip">
-          <strong>{t("alarm.attack")}</strong>
-          <span className="season-next-left">
-            {t("label.in")} {formatCountdown(warning - state.now, lang)}
-          </span>
-        </p>
-      )}
-      {crisis !== null && crisis.phase !== "done" && (
-        <button
-          type="button"
-          className="season-next is-danger"
-          data-testid="crisis-strip"
-          onClick={() => {
-            setCrisisOpen(true);
-          }}
-        >
-          <strong>{t(`crisis.${crisis.kind}.name`)}</strong>
-          <span className="season-next-left">
-            {crisis.phase === "warning"
-              ? `${t("crisis.warning")} ${formatCountdown(crisis.startsAt - state.now, lang)}`
-              : `${t("crisis.on")} ${formatCountdown(crisis.endsAt - state.now, lang)}`}
-          </span>
-        </button>
-      )}
       {show("crisis") && crisisOpen && (
         <CrisisSheet
           state={state}
@@ -624,36 +601,6 @@ export function App({
             setCrisisOpen(false);
           }}
         />
-      )}
-      {anoxia !== null && (
-        <button
-          type="button"
-          className="season-next is-danger"
-          data-testid="anoxia-strip"
-          onClick={() => {
-            go("map", "events");
-          }}
-        >
-          <strong>{t("state.anoxic")}</strong>
-          <span className="season-next-left">
-            {t("label.endsIn")} {formatCountdown(anoxia.endsAt - state.now, lang)}
-          </span>
-        </button>
-      )}
-      {threat !== null && (
-        <button
-          type="button"
-          className="season-next is-danger"
-          data-testid="leviathan-strip"
-          onClick={() => {
-            go("map", "events");
-          }}
-        >
-          <strong>{t("state.leviathanNear")}</strong>
-          <span className="season-next-left">
-            {t("label.nextStrike")} {formatCountdown(threat.strikesAt - state.now, lang)}
-          </span>
-        </button>
       )}
       {show("map") && (
         <MapView

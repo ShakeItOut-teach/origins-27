@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MAX_RELEASED_TIER, TUTORIAL_VALUES } from "@o27/data";
 import type { TutorialMark, TutorialPlace } from "@o27/data";
-import { TUTORIAL_GAP_MS, knowGesture, startTutorial, tutorialOf } from "./tutorial";
+import { TUTORIAL_GAP_MS, knowGesture, ringTarget, startTutorial, tutorialOf } from "./tutorial";
 import type { TutorialMemory } from "./tutorial";
 import {
   advance,
@@ -197,6 +197,20 @@ describe("ce que l'écran laisse faire", () => {
     expect(startable(help, { tabs, choosing: false, shown: all })).toBe(false);
     const joined = { tier: MAX_RELEASED_TIER, inAlliance: true };
     expect(startable(help, { tabs: joined, choosing: false, shown: all })).toBe(true);
+  });
+
+  it("le tuto « La crise » commence quand son bouton est rangé dans « Alertes », et le trouve", () => {
+    const tabs = { tier: MAX_RELEASED_TIER, inAlliance: false };
+    const crisis = tutorialOf("Crisis");
+    const step = crisis.steps[0];
+    if (step === undefined) throw new Error("le tuto « La crise » a une étape");
+    // « Alertes » fermé : seul son repère est à l'écran ; l'anneau le montre.
+    const closed = (mark: TutorialMark) => mark === "alerts";
+    expect(startable(crisis, { tabs, choosing: false, shown: closed })).toBe(true);
+    expect(ringTarget(step, closed)).toEqual({ kind: "mark", mark: "alerts" });
+    // « Alertes » ouvert : le bouton de la crise est à l'écran ; l'anneau passe dessus.
+    const opened = (mark: TutorialMark) => mark === "alerts" || mark === "crisis";
+    expect(ringTarget(step, opened)).toEqual({ kind: "mark", mark: "crisis" });
   });
 });
 

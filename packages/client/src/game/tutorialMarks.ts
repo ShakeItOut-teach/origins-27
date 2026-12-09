@@ -61,6 +61,8 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   donate: startsWith("donate-"),
   allianceHelp: `button${id("alliance-help-all")}`,
   crisis: id("crisis-strip"),
+  // Le bouton de la crise est rangé dans le repère « Alertes », à gauche (ADR 0085).
+  alerts: id("rail-alerts"),
 };
 
 /** L'onglet et la rubrique de chaque endroit des tutos. */

@@ -11,8 +11,12 @@ import "./TutorialLayer.css";
 
 type Translate = (key: TextKey) => string;
 
-/** Le bandeau d'objectif, dans le flux de la page : il ne cache rien (ADR 0068). */
-function TutorialBand({
+/**
+ * L'objectif du tuto en cours : le chapitre, les gestes, l'objectif, « Passer ». Il se lit dans le
+ * repère « Tuto en cours » de la colonne de gauche (ui/ScreenNotes.tsx), qui s'ouvre de lui-même à
+ * chaque nouvel objectif.
+ */
+export function TutorialBand({
   t,
   band,
   onSkip,
@@ -124,18 +128,15 @@ function TutorialRing({ ring }: { ring: Ring }) {
 }
 
 /**
- * Les tutos à l'écran : le bandeau d'objectif, l'anneau sur le geste à faire, et « À savoir »
- * quand c'est fait. Rien ne bloque : « Passer » est toujours là, « À savoir » s'efface au
- * premier toucher.
+ * Les tutos à l'écran : l'anneau sur le geste à faire, et « À savoir » quand c'est fait
+ * (l'objectif est dans la colonne de gauche). Rien ne bloque : « Passer » est toujours là,
+ * « À savoir » s'efface au premier toucher.
  */
 export function TutorialLayer({ t, view }: { t: Translate; view: TutorialView }) {
   const know = view.session.know;
   const text: TextKey | null = know === null ? null : `tuto.${know.id}.know`;
   return (
     <>
-      {view.band !== null && (
-        <TutorialBand t={t} band={view.band} onSkip={view.skip} onSkipAll={view.skipAll} />
-      )}
       {view.ring !== null && <TutorialRing ring={view.ring} />}
       {text !== null && (
         <aside className="tuto-know" data-tuto-know="" data-testid="tuto-know" aria-live="polite">

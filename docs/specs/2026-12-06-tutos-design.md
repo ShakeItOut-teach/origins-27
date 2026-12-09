@@ -28,9 +28,12 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
 
 ## 2. Ce que voit le joueur
 
-- **Le bandeau d'objectif.** Il se pose sous l'en-tête, au-dessus des compteurs, dans le flux
-  de la page : il ne cache rien. Il porte, en légende, « Chap. II · Objectif » et les gestes
-  qui restent (● ○, ou « 3 / 10 »), puis l'objectif en une ligne et « Passer ».
+- **L'objectif.** Il se lit dans l'icône « Tuto en cours » de la colonne de gauche, sous les
+  compteurs (ADR 0085). Elle s'ouvre d'elle-même à chaque nouvel objectif, sauf si elle
+  cacherait l'élément montré, et sans jamais fermer un autre repère que le joueur lit ; ouverte
+  d'un toucher, elle reste, et « Passer » avec elle ;
+  son icône porte l'étape (« 2 / 3 »). L'objectif porte, en légende, « Chap. II · Objectif »
+  et les gestes qui restent (● ○, ou « 3 / 10 »), puis l'objectif en une ligne et « Passer ».
 - **L'anneau.** C'est un double filet bleu de Prusse autour de l'élément à toucher. Sur la
   planche noire, il prend le bleu éclairci. Une flèche gravée le vise, sauf pour un bouton qui
   fait toute la largeur et pour un onglet d'une rangée (la barre du bas, les rubriques) : posée

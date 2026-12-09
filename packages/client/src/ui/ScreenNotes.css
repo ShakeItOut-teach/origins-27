@@ -1,0 +1,12 @@
+/*
+ * Ce que disent les repères de la colonne de gauche sans qu'on les ouvre (ScreenNotes.tsx) : le
+ * nom des alertes en cours, pour le lecteur d'écran seulement. La colonne, elle, se voit.
+ */
+.screen-notes-voice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

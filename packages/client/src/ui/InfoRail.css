@@ -1,0 +1,107 @@
+/*
+ * La colonne des repères (ADR 0085) : à gauche, sous les compteurs, une petite icône par
+ * information — les alertes, le tuto, les événements. Des carrés de papier cerclés d'encre, aux
+ * coins de 2 px (charte, § 5) ; une alerte est garance. Ce qu'ouvre une icône se pose à sa
+ * droite, comme une étiquette, sans voile.
+ */
+.info-rail {
+  position: fixed;
+  top: calc(var(--counters-room) + var(--space-3));
+  left: calc(var(--tabs-side, 0px) + var(--space-2));
+  z-index: var(--layer-counters);
+}
+
+.info-rail-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.info-rail-item {
+  position: relative;
+}
+
+.info-rail-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper) var(--paper-grain);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.info-rail-button svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.info-rail-button.is-danger {
+  border-color: var(--eosin);
+  color: var(--eosin);
+}
+
+.info-rail-button.is-open {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* La marque : un petit carré, comme ce qui attend sur un onglet (charte, § 6), en haut à droite. */
+.info-rail-badge {
+  position: absolute;
+  top: calc(-1 * var(--space-1));
+  right: calc(-1 * var(--space-2));
+  min-width: 18px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius);
+  background: var(--prussian);
+  color: var(--paper);
+  font-family: var(--font-number);
+  font-size: var(--font-size-1);
+  line-height: 18px;
+  text-align: center;
+}
+
+.info-rail-button.is-danger .info-rail-badge {
+  background: var(--eosin);
+}
+
+.info-rail-pop {
+  position: absolute;
+  top: 0;
+  left: calc(100% + var(--space-2));
+  width: min(340px, calc(100vw - var(--tabs-side, 0px) - var(--touch) - 4 * var(--space-2)));
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper) var(--paper-grain);
+  box-shadow: var(--shadow);
+}
+
+/* Au téléphone, les pages d'onglet laissent la place de la colonne : rien n'est caché dessous. */
+@media (max-width: 1099px) {
+  .page:has(.info-rail):has(.rubrics) {
+    padding-left: calc(2 * var(--space-2) + var(--touch));
+  }
+}
+
+/* Sur un écran large, la colonne se pose à droite de celle des onglets, sans la toucher. */
+@media (min-width: 1100px) {
+  .info-rail {
+    left: calc(var(--tabs-side) + var(--space-5));
+  }
+}

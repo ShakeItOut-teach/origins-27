@@ -2,12 +2,12 @@ import { createPlayer } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { TUTORIALS_KEY, startTutorial } from "./tutorial";
+import { TUTORIALS_KEY } from "./tutorial";
 import { translate } from "./text";
 import { openSession } from "./tutorialRun";
 import { useTutorial } from "./useTutorial";
 import type { TutorialInput, TutorialView } from "./useTutorial";
-import { TutorialLayer } from "../ui/TutorialLayer";
+import { TutorialBand, TutorialLayer } from "../ui/TutorialLayer";
 
 /**
  * Les tutos à l'écran : le hook lit la mémoire de l'appareil au premier rendu, sans rien
@@ -82,14 +82,13 @@ describe("la couche des tutos", () => {
     expect(renderToStaticMarkup(createElement(TutorialLayer, { t, view: view({}) }))).toBe("");
   });
 
-  it("le bandeau : chapitre, gestes, objectif, « Passer »", () => {
+  it("l'objectif : chapitre, gestes, objectif, « Passer »", () => {
     const html = renderToStaticMarkup(
-      createElement(TutorialLayer, {
+      createElement(TutorialBand, {
         t,
-        view: view({
-          session: { ...idle, running: startTutorial("Build", 0) },
-          band: { id: "Build", chapter: 1, done: 1, total: 3, taps: null },
-        }),
+        band: { id: "Build", chapter: 1, done: 1, total: 3, taps: null },
+        onSkip: () => undefined,
+        onSkipAll: null,
       }),
     );
     expect(html).toContain('data-testid="tuto-band"');
@@ -102,13 +101,11 @@ describe("la couche des tutos", () => {
 
   it("« J'ai déjà joué » à côté de « Passer », pendant un tuto vu une saison d'avant (QV-19)", () => {
     const html = renderToStaticMarkup(
-      createElement(TutorialLayer, {
+      createElement(TutorialBand, {
         t,
-        view: view({
-          session: { ...idle, running: startTutorial("Build", 0) },
-          band: { id: "Build", chapter: 1, done: 0, total: 3, taps: null },
-          skipAll: () => undefined,
-        }),
+        band: { id: "Build", chapter: 1, done: 0, total: 3, taps: null },
+        onSkip: () => undefined,
+        onSkipAll: () => undefined,
       }),
     );
     expect(html).toContain('data-testid="tuto-skip-all"');

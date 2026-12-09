@@ -1,22 +1,39 @@
 /*
- * Les compteurs en tête de page (Counters.tsx) : le chiffre en Plex Mono, son nom dessous en
- * légende, le gain en vert-de-gris, le manque en garance (charte, § 6). Aux grands nombres, ils
- * passent à la ligne plutôt que de sortir de l'écran.
+ * Les compteurs, épinglés en haut de l'écran (ADR 0085). Une barre de papier : l'icône dit la
+ * ressource, le nombre, puis le gain par minute dessous (charte, § 6). Les repères du haut
+ * (compte, jour, aide, langue) se posent dans sa première rangée, sur la marge de papier du haut
+ * (`.page::before`), qu'elle prolonge. La page passe dessous en défilant.
+ *
+ * Aux grands nombres, les compteurs passent à la ligne plutôt que d'être coupés : la barre
+ * grandit, et sa hauteur mesurée (`--counters-room`, game/useRoom.ts) écarte la page d'autant.
  */
 .counters {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: var(--layer-counters);
+  box-sizing: border-box;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: flex-start;
-  gap: var(--space-2) var(--space-5);
-  max-width: 100%;
-  min-height: 84px;
+  gap: var(--space-1) var(--space-4);
+  padding: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch)) var(--space-3)
+    var(--space-2);
+  border-bottom: 3px double var(--ink);
+  background: var(--paper) var(--paper-grain);
+}
+
+/* Rien de la page n'est caché sous la barre. */
+.page:has(.counters) {
+  padding-top: calc(var(--counters-room) + var(--space-4));
 }
 
 .counter {
   display: grid;
   grid-template-columns: auto auto;
-  column-gap: var(--space-2);
+  column-gap: var(--space-1);
   align-items: center;
   justify-items: start;
 }
@@ -26,7 +43,7 @@
   transform-origin: left center;
   font-family: var(--font-number);
   font-weight: 500;
-  font-size: 40px;
+  font-size: var(--font-size-6);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -36,29 +53,47 @@
   color: var(--ink-soft);
 }
 
-.counter-energy .counter-value {
-  font-size: 32px;
-}
-
+/* Le nom de la ressource : dans la barre, l'icône la dit déjà (ADR 0085). Il reste dit au
+   lecteur d'écran, écrit pour le seul compteur du début, et à la place du gain quand c'est plein. */
 .counter-label {
-  grid-column: 1 / -1;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
-  font-family: var(--font-text);
-  font-style: italic;
-  font-size: 18px;
-  color: var(--ink-soft);
 }
 
+.counter:only-child .counter-label,
 .counter.is-full .counter-label {
-  color: var(--eosin);
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  grid-column: 1 / -1;
+  font-family: var(--font-number);
+  font-size: var(--font-size-1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--counter-label-tone, var(--ink-soft));
+}
+
+/* Plein : le nom se lit en garance. */
+.counter.is-full {
+  --counter-label-tone: var(--eosin);
 }
 
 .counter-rate {
   grid-column: 1 / -1;
   white-space: nowrap;
   font-family: var(--font-number);
-  font-size: 13px;
+  font-size: var(--font-size-1);
   color: var(--algae);
+}
+
+/* Plein : la ligne dit « Plein » à la place du gain. */
+.counter.is-full .counter-rate {
+  display: none;
 }
 
 .counter-rate.is-negative {
@@ -107,29 +142,13 @@
   }
 }
 
-/* Trois compteurs sur un téléphone : on resserre. */
-.counters:has(.counter-energy) {
-  column-gap: var(--space-4);
-}
+/* Quatre compteurs sur un téléphone : on resserre, pour qu'ils tiennent d'ordinaire sur une ligne. */
+@media (max-width: 420px) {
+  .counters {
+    column-gap: var(--space-3);
+  }
 
-.counters:has(.counter-energy) .counter-value {
-  font-size: 30px;
-}
-
-.counters:has(.counter-energy) .counter-rate {
-  font-size: 11px;
-}
-
-/* Quatre : plus serrés encore, et plus bas, pour que le bouton de langue ne les recouvre pas. */
-.counters:has(.counter-energy):has([data-testid="counter-proteins"]) {
-  column-gap: var(--space-3);
-  margin-top: var(--space-5);
-}
-
-.counters:has(.counter-energy):has([data-testid="counter-proteins"]) .counter-value {
-  font-size: 24px;
-}
-
-.counters:has(.counter-energy):has([data-testid="counter-proteins"]) .counter-label {
-  font-size: 15px;
+  .counters:has(.counter-energy) .counter-value {
+    font-size: var(--font-size-5);
+  }
 }

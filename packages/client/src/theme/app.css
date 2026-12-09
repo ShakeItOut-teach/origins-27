@@ -132,7 +132,8 @@ p {
   justify-self: end;
 }
 
-/* Le prochain rendez-vous de la saison, toujours affiché. */
+/* Un bandeau de la saison : le prochain rendez-vous, ou une alerte (garance), rangés dans les
+   repères « Événements » et « Alertes » de la colonne de gauche (ui/ScreenNotes.tsx, ADR 0085). */
 .season-next {
   display: inline-flex;
   flex-wrap: wrap;

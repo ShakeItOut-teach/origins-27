@@ -4,10 +4,12 @@ import { BALANCE } from "@o27/data";
 import type { ResourceId, TextKey } from "@o27/data";
 import { fillText } from "../game/researchTree";
 import { perMinute, recentTaps } from "../game/taps";
+import { useRoom } from "../game/useRoom";
 import type { Tap } from "../game/taps";
 import { formatAmount, formatDuration, formatPerMinute } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon } from "./icons";
+import { useRef } from "react";
 import "./Counters.css";
 
 type Translate = (key: TextKey) => string;
@@ -109,10 +111,15 @@ function EnergyCounter({ state, t }: { readonly state: PlayerState; readonly t: 
   );
 }
 
-/** Les compteurs en tête de page : chaque ressource montrée et son gain par minute, puis l'énergie. */
+/**
+ * Les compteurs, épinglés en haut de l'écran (ADR 0085) : chaque ressource montrée et son gain
+ * par minute, puis l'énergie. Leur hauteur écarte la page (`--counters-room`).
+ */
 export function Counters(props: Props) {
+  const bar = useRef<HTMLElement>(null);
+  useRoom(bar, "--counters-room");
   return (
-    <header className="counters">
+    <header className="counters" ref={bar}>
       {props.ids.map((id) => (
         <Counter
           key={id === "sugar" ? `${id}-${String(props.fullFlash)}` : id}
