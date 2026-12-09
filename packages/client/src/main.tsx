@@ -9,6 +9,7 @@ import "./theme/app.css";
 import "./ui/OrganelleSheet.css";
 import "./theme/plate.css";
 import "./theme/motion.css";
+import "./theme/pinch.css";
 import { StrictMode, useEffect, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
@@ -16,6 +17,7 @@ import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
 import { countGesturesOn, noteGesture } from "./game/gestures";
 import { isNotifyOpen, openedFromNotification } from "./game/notify";
+import { keepPinchSettingOn, viewportContent } from "./game/pinch";
 import { keepSoundSettingsOn } from "./game/soundSettings";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
 import { SAVE_KEY, createStore } from "./game/store";
@@ -167,6 +169,22 @@ if ("serviceWorker" in navigator) {
 
 // Le son : ses réglages restent sur l'appareil (ADR 0071).
 keepSoundSettingsOn(window.localStorage);
+
+// Le zoom à deux doigts : coupé dans l'application installée sur un écran tactile (téléphone,
+// tablette), sauf si le joueur le rallume
+// dans « Ma partie » (ADR 0088). Android lit la balise viewport ; l'iPhone, non : son geste de
+// zoom est retenu, et la page ne laisse au doigt que le défilement.
+let pinchOff = false;
+keepPinchSettingOn(window.localStorage, standalone() && device !== "desktop", (allowed) => {
+  pinchOff = !allowed;
+  document
+    .querySelector('meta[name="viewport"]')
+    ?.setAttribute("content", viewportContent(allowed));
+  document.documentElement.classList.toggle("no-pinch", !allowed);
+});
+document.addEventListener("gesturestart", (event) => {
+  if (pinchOff) event.preventDefault();
+});
 
 // L'adresse est nettoyée une fois le lien réglé ; après une panne, elle garde le code pour
 // réessayer.

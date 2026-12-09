@@ -47,6 +47,14 @@ export const frAccount = {
   "install.menu":
     "Dans le menu de votre navigateur, choisissez « Installer » ou « Ajouter à l’écran d’accueil ».",
   "install.done": "Le jeu est installé sur cet appareil.",
+  "menu.zoom": "Zoom",
+  "zoom.toggle": "Zoom à deux doigts",
+  "zoom.on": "Activé",
+  "zoom.off": "Coupé",
+  "zoom.note":
+    "Dans l’application, le zoom à deux doigts est coupé au départ : il gênait le jeu. Rallumez-le ici si vous en avez besoin. Le choix reste sur cet appareil.",
+  "gesture.zoomOn": "Zoom à deux doigts rallumé, dans l’application",
+  "gesture.zoomOff": "Zoom à deux doigts recoupé, dans l’application",
   "legal.game.title": "Le jeu",
   "legal.game.text": "Origins 27 est gratuit. Rien ne s’y achète : aucun avantage ne se paie.",
   "legal.fair.title": "Jouer franc",

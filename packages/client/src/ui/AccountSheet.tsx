@@ -14,6 +14,7 @@ import { FeedbackPanel } from "./FeedbackPanel";
 import { LegalPanel } from "./LegalPanel";
 import { NotifyEntry, NotifyPanel } from "./NotifyPanel";
 import { SoundPanel } from "./SoundPanel";
+import { ZoomEntry, ZoomPanel } from "./ZoomPanel";
 import { CheatPanel, StatsPanel } from "./OnDemandViews";
 
 interface Props {
@@ -29,11 +30,13 @@ interface Props {
   readonly onDeleted: () => void;
 }
 
-type Panel = "home" | "sound" | "notify" | "feedback" | "legal" | "stats" | "cheat" | "delete";
+type Panel =
+  "home" | "sound" | "zoom" | "notify" | "feedback" | "legal" | "stats" | "cheat" | "delete";
 
 const PANEL_TITLE: Readonly<Record<Panel, TextKey>> = {
   home: "account.title",
   sound: "menu.sound",
+  zoom: "menu.zoom",
   notify: "menu.notify",
   feedback: "feedback.title",
   legal: "menu.legal",
@@ -42,9 +45,10 @@ const PANEL_TITLE: Readonly<Record<Panel, TextKey>> = {
   delete: "menu.delete",
 };
 
-/** Les écrans qui n'ont besoin que de la langue : le son, les règles. */
+/** Les écrans qui n'ont besoin que de la langue : le son, le zoom, les règles. */
 function PlainPanel({ panel, lang }: { readonly panel: Panel; readonly lang: Lang }) {
   if (panel === "sound") return <SoundPanel lang={lang} />;
+  if (panel === "zoom") return <ZoomPanel lang={lang} />;
   if (panel === "legal") return <LegalPanel lang={lang} />;
   return null;
 }
@@ -151,6 +155,7 @@ export function AccountSheet(props: Props) {
         {panel === "home" && (
           <nav className="menu" data-testid="menu">
             {entry("sound", "menu.sound")}
+            <ZoomEntry lang={lang} onOpen={setPanel} />
             <NotifyEntry lang={lang} tier={tier} community={community} onOpen={setPanel} />
             {community !== null && entry("feedback", "menu.feedback")}
             {install !== "done" && (

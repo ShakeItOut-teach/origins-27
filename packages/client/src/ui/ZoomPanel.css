@@ -1,0 +1,26 @@
+/* La fiche « Zoom » (ADR 0088) : rallumer le zoom à deux doigts dans l'application. */
+.zoom-panel {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.zoom-panel-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch);
+}
+
+.zoom-panel-toggle:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.zoom-panel-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--font-size-3);
+  font-style: italic;
+}

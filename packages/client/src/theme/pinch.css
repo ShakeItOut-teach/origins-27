@@ -1,0 +1,4 @@
+/* Zoom à deux doigts coupé (application installée, ADR 0088) : le doigt ne fait que défiler. */
+html.no-pinch {
+  touch-action: pan-x pan-y;
+}
