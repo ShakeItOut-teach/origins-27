@@ -77,9 +77,10 @@ import { OrganelleIcon, ResourceIcon } from "./ui/icons";
 import { CellCanvas, MapView } from "./ui/OnDemandViews";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
+import { SheetAction } from "./ui/SheetAction";
+import { MissingHint } from "./ui/MissingHint";
 import { companionName } from "./ui/CompanionPanel";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
-import { MissingHint } from "./ui/MissingHint";
 import { StorageHint } from "./ui/StorageHint";
 import { LexiconSheet } from "./ui/LexiconSheet";
 import { RaidBubble } from "./ui/RaidBubble";
@@ -1349,33 +1350,20 @@ function OrganelleSheet({
             {id !== "vacuole" && (
               <StorageHint state={state} cost={cost} lang={lang} onOpenStore={openStore} />
             )}
-            <div className="costs">
-              {RESOURCE_IDS.filter((resource) => cost[resource] > 0).map((resource) => (
-                <span
-                  key={resource}
-                  className={`cost${state.resources[resource] < cost[resource] ? " is-missing" : ""}`}
-                >
-                  <ResourceIcon id={resource} />
-                  {formatAmount(cost[resource], lang)}
-                </span>
-              ))}
-              <span className="cost cost-time">
-                {formatDuration(levelDuration(state, id, toLevel))}
-              </span>
-            </div>
             <MissingHint state={state} cost={cost} lang={lang} />
-            <button
-              type="button"
-              className="button"
+            <SheetAction
+              state={state}
+              lang={lang}
+              cost={cost}
+              durationMs={levelDuration(state, id, toLevel)}
+              label={
+                busy ? t("action.queue") : planned === 0 ? t("action.build") : t("action.upgrade")
+              }
               disabled={!affordable}
-              data-testid="sheet-action"
-              data-enter=""
-              onClick={() => {
+              onAct={() => {
                 onAct({ type: planned === 0 ? "build" : "upgrade", organelle: id });
               }}
-            >
-              {busy ? t("action.queue") : planned === 0 ? t("action.build") : t("action.upgrade")}
-            </button>
+            />
           </>
         )}
       </div>

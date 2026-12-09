@@ -11,6 +11,8 @@ interface Props {
   readonly state: PlayerState;
   readonly cost: Readonly<Record<ResourceId, number>>;
   readonly lang: Lang;
+  /** Le court rappel, collé au bouton : les quantités seules, sans l'explication ni l'attente. */
+  readonly brief?: boolean;
 }
 
 /** Pourquoi la production ne donnera pas cette ressource. Rien si la réserve est trop petite. */
@@ -27,7 +29,7 @@ function reason(state: PlayerState, lack: Shortfall): TextKey | null {
  * Sous un prix que le joueur ne peut pas encore payer : ce qui manque, et comment l'avoir.
  * Un bouton grisé ne dit jamais seul pourquoi on ne peut pas.
  */
-export function MissingHint({ state, cost, lang }: Props) {
+export function MissingHint({ state, cost, lang, brief = false }: Props) {
   const lacks = shortfalls(state, cost);
   if (lacks.length === 0) return null;
   const t = (key: TextKey): string => translate(lang, key);
@@ -35,10 +37,10 @@ export function MissingHint({ state, cost, lang }: Props) {
   const known = lacks.flatMap((lack) => (lack.waitMs === null ? [] : [lack.waitMs]));
   const wait = known.length === lacks.length ? Math.max(...known) : null;
   return (
-    <p className="missing-hint" data-testid="missing-hint">
+    <p className="missing-hint" data-testid={brief ? "missing-brief" : "missing-hint"}>
       <span>{t("missing.title")}</span>
       {lacks.map((lack) => {
-        const why = reason(state, lack);
+        const why = brief ? null : reason(state, lack);
         return (
           <span
             key={lack.resource}
@@ -53,7 +55,7 @@ export function MissingHint({ state, cost, lang }: Props) {
           </span>
         );
       })}
-      {wait !== null && (
+      {!brief && wait !== null && (
         <small data-testid="missing-wait">
           {t("missing.wait").replace("{t}", formatDuration(wait))}
         </small>

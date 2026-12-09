@@ -1,6 +1,6 @@
 /* La fiche d'un organite ne monte pas plus haut que la moitié de l'écran : le pouce la ferme
    sans remonter (décision du propriétaire, 08/12/2026). Le reste défile dedans ; le titre et sa
-   croix restent en place. */
+   croix restent en place en haut, le prix et le bouton en bas (SheetAction.css, ADR 0086). */
 .sheet.organelle-sheet {
   max-height: 50vh;
   max-height: 50dvh;
