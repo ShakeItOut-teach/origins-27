@@ -64,6 +64,7 @@ export {
   combatLossPercent,
   lossesFor,
   maxTrainable,
+  trainingCost,
   takeLosses,
   partyPower,
   partySize,

@@ -6,11 +6,10 @@ import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { crisisPercent, crisisRate } from "./crisis";
 import { troopUnlocked } from "./genes";
-import { canTrain, partySize, trainMs, upkeepRate, upkeepSeries } from "./hunt";
+import { canTrain, partySize, trainMs, trainingCost, upkeepRate, upkeepSeries } from "./hunt";
 import { troopRefusal } from "./paths";
 import type { UpkeepSeries } from "./hunt";
 import { capacity, productionRate } from "./stats";
-import { MICRO } from "./types";
 import type { OrderErrorCode, PlayerState, Step, Training } from "./types";
 import { openUndo } from "./undo-window";
 
@@ -267,10 +266,7 @@ export function trainTroop(
   if (!canTrain(state)) return { error: "notBuilt" };
   if (!troopUnlocked(state, troop)) return { error: troopRefusal(state, troop) };
   if (state.training !== null) return { error: "busy" };
-  const data = BALANCE.troops[troop];
-  const sugar = data.cost.sugar * MICRO * count;
-  const bricks = data.cost.bricks * MICRO * count;
-  const proteins = data.proteins * MICRO * count;
+  const { sugar, bricks, proteins } = trainingCost(troop, count);
   if (
     state.resources.sugar < sugar ||
     state.resources.bricks < bricks ||

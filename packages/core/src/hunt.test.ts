@@ -11,6 +11,7 @@ import {
   lossesFor,
   MICRO,
   maxTrainable,
+  trainingCost,
   nextMutationPrice,
   partyPower,
   partySize,
@@ -214,6 +215,22 @@ describe("la Pouponnière", () => {
     expect(
       maxTrainable({ ...rich, resources: { sugar: 0, bricks: 0, proteins: 0 } }, "swift"),
     ).toBe(0);
+  });
+
+  it("le prix d'un lot est ce que l'ordre prélève, ressource par ressource", () => {
+    const rich = {
+      ...atTier4(),
+      resources: { sugar: 50_000 * MICRO, bricks: 50_000 * MICRO, proteins: 50_000 * MICRO },
+    };
+    for (const troop of ["hunter", "swift"] as const) {
+      const ordered = ok(rich, { type: "trainTroop", troop, count: 7 }, T0);
+      expect(trainingCost(troop, 7)).toEqual({
+        sugar: rich.resources.sugar - ordered.resources.sugar,
+        bricks: rich.resources.bricks - ordered.resources.bricks,
+        proteins: rich.resources.proteins - ordered.resources.proteins,
+      });
+    }
+    expect(trainingCost("swift", 0)).toEqual({ sugar: 0, bricks: 0, proteins: 0 });
   });
 
   it("refuse : sans Pouponnière, pendant une naissance, sans ressources", () => {

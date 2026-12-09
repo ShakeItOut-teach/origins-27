@@ -4,7 +4,7 @@
  * l'emporte, comme dans un pillage.
  */
 import { BALANCE, ORGANELLE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
-import type { PreyKind, TroopId } from "@o27/data";
+import type { PreyKind, ResourceId, TroopId } from "@o27/data";
 import { modifierPercent } from "./stats";
 import { MICRO } from "./types";
 import type { GameEvent, Hunt, PlayerState, Step } from "./types";
@@ -160,6 +160,16 @@ function trainingBonus(state: PlayerState): number | null {
 /** Le joueur peut-il faire naître des cellules filles ? Leur nombre n'a pas de plafond. */
 export function canTrain(state: PlayerState): boolean {
   return trainingBonus(state) !== null;
+}
+
+/** Le prix de `count` cellules filles de cette sorte, payé d'avance (en millionièmes). */
+export function trainingCost(troop: TroopId, count: number): Readonly<Record<ResourceId, number>> {
+  const data = BALANCE.troops[troop];
+  return {
+    sugar: data.cost.sugar * MICRO * count,
+    bricks: data.cost.bricks * MICRO * count,
+    proteins: data.proteins * MICRO * count,
+  };
 }
 
 /**
