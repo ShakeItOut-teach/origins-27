@@ -9,7 +9,7 @@
       "packages/bots/src/simulate.ts › simulate": 91,
       "packages/client/src/App.tsx › (sans nom)": 8,
       "packages/client/src/App.tsx › App": 102,
-      "packages/client/src/App.tsx › OrganelleSheet": 9,
+      "packages/client/src/App.tsx › OrganelleSheet": 11,
       "packages/client/src/cell/draw.ts › drawScene": 58,
       "packages/client/src/cell/land.ts › drawLand": 7,
       "packages/client/src/cell/OceanCanvas.tsx › (sans nom)": 24,
@@ -39,7 +39,7 @@
     },
     "C-03/fichier": {
       "packages/bots/src/human.ts": 110,
-      "packages/client/src/App.tsx": 826,
+      "packages/client/src/App.tsx": 830,
       "packages/client/src/cell/draw.ts": 237,
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 122,
@@ -67,8 +67,6 @@
       "packages/client/src/ui/MapView.tsx › MapView": 50,
       "packages/client/src/ui/RivalsView.tsx › RivalSheet": 155,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 45,
-      "packages/client/src/ui/TroopPanel.tsx › (sans nom)": 66,
-      "packages/client/src/ui/TroopPanel.tsx › TroopPanel": 29,
       "packages/client/src/ui/WorldView.tsx › WorldView": 368,
       "packages/core/src/player.ts › deserializeState": 17,
       "packages/core/src/player.ts › serializeState": 151,
@@ -117,7 +115,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 2730
+      "packages/client/src/theme/app.css": 2633
     }
   },
   "controles_a_construire": [

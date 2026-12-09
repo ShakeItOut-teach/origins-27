@@ -20,6 +20,8 @@ interface Props {
   /** Le Noyau commande : il faut le monter d'abord. */
   readonly capped: boolean;
   readonly affordable: boolean;
+  /** Le bouton collé en bas de la fiche (ADR 0086), sauf au Centrosome (ADR 0087). */
+  readonly pinned: boolean;
   readonly onGoFurther: () => void;
   readonly onOpen: (id: OrganelleId) => void;
   readonly onAct: (
@@ -91,6 +93,7 @@ export function SheetOffer(props: Props) {
               busy ? t("action.queue") : planned === 0 ? t("action.build") : t("action.upgrade")
             }
             disabled={!affordable}
+            pinned={props.pinned}
             onAct={() => {
               onAct({ type: planned === 0 ? "build" : "upgrade", organelle: id });
             }}

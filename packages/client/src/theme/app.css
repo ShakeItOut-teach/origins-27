@@ -105,33 +105,6 @@ p {
   text-transform: uppercase;
 }
 
-/* Une cellule fille tient sur deux lignes : qui elle est, puis ce qu'elle coûte. */
-.troops .troop-row {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  row-gap: var(--space-1);
-}
-
-.troops .troop-name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px var(--space-2);
-  min-width: 0;
-}
-
-.troops .troop-row .cost {
-  grid-column: 1 / 3;
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px var(--space-2);
-}
-
-.troops .train-buttons {
-  grid-column: 3;
-  justify-self: end;
-}
-
 /* Un bandeau de la saison : le prochain rendez-vous, ou une alerte (garance), rangés dans les
    repères « Événements » et « Alertes » de la colonne de gauche (ui/ScreenNotes.tsx, ADR 0085). */
 .season-next {
@@ -266,21 +239,6 @@ p {
   font-size: 12px;
 }
 
-.troop-role {
-  flex-basis: 100%;
-  color: var(--ink-soft);
-  font-size: 12px;
-}
-
-.troop-row.is-rank2 {
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--grid);
-}
-
-.troop-row.is-locked {
-  opacity: 0.6;
-}
-
 .mutation-family {
   font-family: var(--font-number);
   font-size: 12px;
@@ -319,18 +277,6 @@ p {
 .upkeep.is-starving strong,
 .upkeep.is-starving small {
   color: var(--eosin);
-}
-
-.train-buttons {
-  display: inline-flex;
-  gap: var(--space-1);
-}
-
-.train-buttons .step {
-  width: auto;
-  min-width: var(--touch);
-  padding: 0 var(--space-2);
-  font-size: 16px;
 }
 
 .icon-sugar {
@@ -936,26 +882,11 @@ p {
   font-size: 18px;
 }
 
-.troop-row,
 .party-row {
   display: grid;
   grid-template-columns: auto 1fr auto auto auto;
   align-items: center;
   gap: var(--space-2);
-}
-
-.troop-name small {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: var(--space-2);
-  color: var(--ink-soft);
-  font-size: 12px;
-}
-
-.troop-name small svg {
-  width: 14px;
-  height: 14px;
 }
 
 .troop-count,
@@ -964,15 +895,6 @@ p {
   text-align: center;
   font-family: var(--font-number);
   font-size: 18px;
-}
-
-.troop-row .cost {
-  font-size: 14px;
-}
-
-.troop-row .cost svg {
-  width: 14px;
-  height: 14px;
 }
 
 .step {
@@ -3202,21 +3124,7 @@ body.trial {
   color: var(--plate-gamboge);
 }
 
-/* Le chemin pour ouvrir une cellule fille : sous son nom, en clair, avec le lien qui y mène. */
-.troop-how {
-  display: block;
-  margin-top: 2px;
-  color: var(--ink-soft);
-  font-size: 13px;
-  line-height: 1.3;
-}
-
 /* Choisir le nombre de cellules filles à faire naître : un champ, et son bouton accolé. */
-.troops .train-buttons {
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
 .train-count {
   display: inline-flex;
 }
@@ -3547,38 +3455,6 @@ body.trial {
   border-bottom: 3px double var(--ink);
   background: var(--paper) var(--paper-grain);
   content: "";
-}
-
-/*
- * Une cellule fille tient sur trois lignes : qui elle est et combien on en a ; ce qu'elle
- * coûte ; les boutons pour en faire naître. Les boutons ont leur propre ligne : placés à côté
- * du nom, ils l'écrasaient jusqu'à l'écrire une lettre par ligne.
- */
-.troops .troop-row .cost,
-.troops .train-buttons {
-  grid-column: 1 / -1;
-}
-
-.troops .train-buttons {
-  display: flex;
-  flex-wrap: nowrap;
-  justify-self: stretch;
-}
-
-.troops .train-count {
-  flex: 1;
-  min-width: 0;
-}
-
-.troops .train-count-field {
-  flex: 1;
-  width: 0;
-  min-width: 56px;
-}
-
-.troops .troop-row + .troop-row {
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--grid);
 }
 
 /*

@@ -65,6 +65,11 @@ describe("le bouton d'une fiche et son prix, ensemble", () => {
     expect(briefOf(render({ disabled: true }))).not.toContain("<small");
   });
 
+  it("collé en bas par défaut ; à la suite du reste si on le demande", () => {
+    expect(render()).toMatch(/^<div class="sheet-action is-pinned"/);
+    expect(render({ pinned: false })).toMatch(/^<div class="sheet-action"/);
+  });
+
   it("rien ne manque : pas de rappel", () => {
     const rich = { ...state, resources: { sugar: 100 * MICRO, bricks: 100 * MICRO, proteins: 0 } };
     expect(render({ state: rich })).not.toContain("missing-brief");

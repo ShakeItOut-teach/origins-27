@@ -24,6 +24,9 @@ import { PartySchema } from "./party";
 const RIVAL_ID = /^(r:-?\d{1,6}:-?\d{1,6}|o:\d{1,4})$/;
 const DEPOSIT_ID = /^(d:-?\d{1,4}:-?\d{1,4}:\d{1,9}|v:-?\d{1,4}:-?\d{1,4}:\d{1,9}:\d)$/;
 
+/** Le plus grand nombre de cellules filles qu'un ordre accepte : la borne refuse l'absurde. */
+export const TRAIN_COUNT_MAX = 1_000_000;
+
 /** Un ordre envoyé par le joueur. Le serveur valide toute entrée avec ce schéma. */
 export const OrderSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("harvest"), taps: z.number().int().min(1).max(100) }),
@@ -40,7 +43,7 @@ export const OrderSchema = z.discriminatedUnion("type", [
     type: z.literal("trainTroop"),
     troop: z.enum(TROOP_IDS),
     // Aucun plafond de jeu : la borne ne sert qu'à refuser un nombre absurde.
-    count: z.number().int().min(1).max(1_000_000),
+    count: z.number().int().min(1).max(TRAIN_COUNT_MAX),
   }),
   /** Une proie est désignée par sa case, précédée de « h: ». */
   z.strictObject({

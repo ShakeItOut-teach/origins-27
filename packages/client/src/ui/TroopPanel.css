@@ -1,0 +1,167 @@
+/*
+ * Le Centrosome, plein écran (ADR 0087) : une ligne par cellule fille, pour en voir beaucoup
+ * d'un coup. On touche une ligne pour la choisir ; ses boutons sont dans la barre collée en bas.
+ */
+.troop-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.troop-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  border-top: 1px solid var(--grid);
+}
+
+/* Les cellules de rang 2 commencent sous un double filet. */
+.troop-line:not(.is-rank2) + .troop-line.is-rank2 {
+  border-top: 3px double var(--grid);
+}
+
+.troop-pick {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-left: 3px solid transparent;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.troop-line.is-picked .troop-pick {
+  border-left-color: var(--ink);
+  background: var(--paper-deep);
+}
+
+.troop-line.is-locked .troop-pick {
+  color: var(--ink-soft);
+}
+
+.troop-line-text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.troop-line-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--font-size-4);
+}
+
+.troop-line-name small,
+.troop-line-lack {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+}
+
+.troop-line-name small svg,
+.troop-line .cost svg {
+  width: 14px;
+  height: 14px;
+}
+
+.troop-line .costs {
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--font-size-2);
+}
+
+/* Une ligne fermée n'a pas de « +1 » : une place vide garde les nombres alignés. */
+.troop-line.is-locked::after {
+  width: var(--touch);
+  content: "";
+}
+
+.troop-line > .step {
+  width: var(--touch);
+  font-size: var(--font-size-4);
+}
+
+.troop-bar-buttons .step {
+  width: auto;
+  min-width: var(--touch);
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-4);
+}
+
+/* Ce que coûte l'entretien, en clair : après la liste, pour qu'elle commence plus haut. */
+.troops-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+}
+
+/* La cellule fille choisie : collée en bas, sous un double filet, au-dessus de la liste. */
+.troop-bar {
+  position: sticky;
+  bottom: calc(-1 * max(var(--space-5), env(safe-area-inset-bottom)));
+  z-index: var(--layer-sheet-head);
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--space-5));
+  padding: var(--space-3) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
+  border-top: 3px double var(--ink);
+  background: var(--paper) var(--paper-grain);
+}
+
+.troop-bar-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-4);
+}
+
+.troop-bar-name .costs {
+  margin-left: auto;
+}
+
+.troop-bar-name small {
+  flex-basis: 100%;
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+}
+
+.troop-bar-buttons {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.troop-bar-buttons .train-count {
+  flex: 1;
+  min-width: 0;
+}
+
+.troop-bar-buttons .train-count-field {
+  flex: 1;
+  width: 0;
+  min-width: 56px;
+}
+
+/* Le chemin pour ouvrir une cellule fille : en clair, avec le lien qui y mène. */
+.troop-how {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+  line-height: 1.3;
+}

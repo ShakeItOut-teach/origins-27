@@ -18,10 +18,15 @@ export function SheetAction(props: {
   readonly label: string;
   readonly disabled: boolean;
   readonly onAct: () => void;
+  /** Collé en bas de la fiche (par défaut). Pas au Centrosome : sa barre du bas est aux troupes. */
+  readonly pinned?: boolean;
 }) {
   const { state, lang, cost } = props;
   return (
-    <div className="sheet-action" data-testid="sheet-action-bar">
+    <div
+      className={`sheet-action${props.pinned === false ? "" : " is-pinned"}`}
+      data-testid="sheet-action-bar"
+    >
       <CostLine
         state={state}
         cost={cost}

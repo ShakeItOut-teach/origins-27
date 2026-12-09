@@ -75,6 +75,7 @@ import { OrganelleIcon, ResourceIcon } from "./ui/icons";
 import { CellCanvas, MapView } from "./ui/OnDemandViews";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
+import { sheetShape } from "./game/sheetShape";
 import { SheetOffer } from "./ui/SheetOffer";
 import { companionName } from "./ui/CompanionPanel";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
@@ -1227,6 +1228,8 @@ function OrganelleSheet({
 }: SheetProps) {
   const t = (key: TextKey): string => translate(lang, key);
   const level = state.organelles[id];
+  // Le Centrosome bâti prend tout l'écran : on y choisit ses cellules filles (ADR 0087).
+  const shape = sheetShape(id, level);
   const building = state.construction?.organelle === id ? state.construction : null;
   // Le niveau une fois achevés le chantier en cours et la file : on prévoit à partir de lui.
   const planned = plannedLevel(state, id);
@@ -1241,7 +1244,7 @@ function OrganelleSheet({
   return (
     <div className="veil veil-bottom" onClick={onClose}>
       <div
-        className="sheet organelle-sheet"
+        className={`sheet organelle-sheet${shape.full ? " is-full" : ""}`}
         role="dialog"
         aria-modal="true"
         data-testid="sheet"
@@ -1265,8 +1268,8 @@ function OrganelleSheet({
             ×
           </button>
         </div>
-        <p className="sheet-role">{t(`organelle.${id}.role`)}</p>
-        {id === "nursery" && level > 0 && (
+        {shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
+        {shape.full && (
           <TroopPanel
             state={state}
             lang={lang}
@@ -1305,8 +1308,10 @@ function OrganelleSheet({
           <SheetOffer
             {...{ state, lang, id, level, planned, busy, capped, onGoFurther, onOpen, onAct }}
             affordable={canAfford(state, id, planned + 1)}
+            pinned={shape.pinned}
           />
         )}
+        {!shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
       </div>
     </div>
   );

@@ -14,3 +14,17 @@
   padding: var(--space-5) var(--space-5) var(--space-3);
   background: var(--paper) var(--paper-grain);
 }
+
+/* Exception : le Centrosome bâti prend tout l'écran. Il y a trop à lire ; on y choisit ses
+   cellules filles sur une longue liste (décision du propriétaire, 09/12/2026, ADR 0087). */
+.sheet.organelle-sheet.is-full {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  border-radius: 0;
+}
+
+.sheet.organelle-sheet.is-full > .sheet-head {
+  padding-top: max(var(--space-5), env(safe-area-inset-top));
+}
