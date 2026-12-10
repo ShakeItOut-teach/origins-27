@@ -15,7 +15,7 @@ import {
   visibleEvents,
 } from "@o27/core";
 import type { Deposit, OceanCell, PlayerState } from "@o27/core";
-import { BALANCE, RESOURCE_IDS, zoneNameKey } from "@o27/data";
+import { BALANCE, zoneNameKey } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
@@ -415,18 +415,6 @@ export function WorldView(props: Props) {
               {t("label.worldHint")}
             </p>
           )}
-        </div>
-        <div className="world-hud" data-testid="world-hud">
-          {RESOURCE_IDS.map((id) => (
-            <span key={id} className="world-hud-item">
-              <ResourceIcon id={id} />
-              {formatAmount(state.resources[id], lang)}
-            </span>
-          ))}
-          <span className="world-hud-item">
-            <EnergyIcon />
-            {state.energy}/{BALANCE.energy.max}
-          </span>
         </div>
         <button type="button" className="lens-pill" data-testid="world-back" onClick={onBack}>
           {t("action.worldBack")}

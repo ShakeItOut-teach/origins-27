@@ -24,7 +24,8 @@ import { TUTORIAL_GESTURES, TUTORIAL_TIMING_GESTURES } from "./tutorials";
  * l'attaque rentrée l'annonce (ADR 0080). `rail…` : un repère de la colonne de gauche ouvert d'un
  * toucher — les alertes, le tuto en cours, les événements (ADR 0085). `zoomOn`, `zoomOff` : le zoom à
  * deux doigts rallumé ou recoupé dans l'application installée (ADR 0088). `glyphName` : le nom
- * d'une icône sans texte lu en gardant le doigt dessus (ADR 0089).
+ * d'une icône sans texte lu en gardant le doigt dessus (ADR 0089). `barThrough` : un toucher qui
+ * traverse la barre des compteurs pour atteindre la cellule, la goutte ou l'océan (ADR 0091).
  */
 export const GESTURES = [
   "goTo",
@@ -72,6 +73,7 @@ export const GESTURES = [
   "zoomOn",
   "zoomOff",
   "glyphName",
+  "barThrough",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,

@@ -61,6 +61,7 @@ export const frTabs = {
   "rail.left.endsIn": "Fin dans {t}",
   "rail.left.nextStrike": "Prochaine frappe dans {t}",
   "gesture.railAlerts": "Alertes ouvertes, à gauche",
+  "gesture.barThrough": "Toucher passé à travers la barre des ressources",
   "gesture.glyphName": "Nom d’une icône lu en gardant le doigt dessus",
   "gesture.railTuto": "Tuto en cours ouvert, à gauche",
   "gesture.railEvents": "Événements ouverts, à gauche",

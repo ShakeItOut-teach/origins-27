@@ -42,7 +42,7 @@
       "packages/client/src/cell/draw.ts": 237,
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 107,
-      "packages/client/src/ui/WorldView.tsx": 287,
+      "packages/client/src/ui/WorldView.tsx": 275,
       "packages/core/src/apply.ts": 190,
       "packages/core/src/player.ts": 486,
       "packages/core/src/versus.ts": 63,
@@ -66,7 +66,7 @@
       "packages/client/src/ui/MapView.tsx › MapView": 50,
       "packages/client/src/ui/RivalsView.tsx › RivalSheet": 150,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 45,
-      "packages/client/src/ui/WorldView.tsx › WorldView": 368,
+      "packages/client/src/ui/WorldView.tsx › WorldView": 356,
       "packages/core/src/player.ts › deserializeState": 17,
       "packages/core/src/player.ts › serializeState": 151,
       "packages/core/src/quests.ts › gain": 12,
@@ -111,7 +111,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 2633
+      "packages/client/src/theme/app.css": 2613
     }
   },
   "controles_a_construire": [

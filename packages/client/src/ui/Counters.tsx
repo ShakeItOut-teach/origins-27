@@ -4,6 +4,7 @@ import { BALANCE } from "@o27/data";
 import type { ResourceId, TextKey } from "@o27/data";
 import { fillText } from "../game/researchTree";
 import { perMinute, recentTaps } from "../game/taps";
+import { useBarThrough } from "../game/barThrough";
 import { useRoom } from "../game/useRoom";
 import type { Tap } from "../game/taps";
 import { formatAmount, formatDuration, formatPerMinute } from "../game/text";
@@ -113,11 +114,13 @@ function EnergyCounter({ state, t }: { readonly state: PlayerState; readonly t: 
 
 /**
  * Les compteurs, épinglés en haut de l'écran (ADR 0085) : chaque ressource montrée et son gain
- * par minute, puis l'énergie. Leur hauteur écarte la page (`--counters-room`).
+ * par minute, puis l'énergie. Leur hauteur écarte la page (`--counters-room`). La barre ne se
+ * touche pas : le doigt passe au travers (ADR 0091), et chaque toucher qui la traverse est compté.
  */
 export function Counters(props: Props) {
   const bar = useRef<HTMLElement>(null);
   useRoom(bar, "--counters-room");
+  useBarThrough(bar);
   return (
     <header className="counters" ref={bar}>
       {props.ids.map((id) => (

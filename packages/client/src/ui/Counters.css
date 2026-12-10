@@ -23,6 +23,8 @@
     var(--space-2);
   border-bottom: 3px double var(--ink);
   background: var(--paper) var(--paper-grain);
+  /* Elle ne se touche pas : le doigt passe au travers, jusqu’à ce qui est dessous (ADR 0091). */
+  pointer-events: none;
 }
 
 /* Rien de la page n'est caché sous la barre. */
@@ -151,4 +153,29 @@
   .counters:has(.counter-energy) .counter-value {
     font-size: var(--font-size-5);
   }
+}
+
+/*
+ * Dans l’océan, la même barre passe devant la carte (ADR 0091), sur une seule ligne, sans le
+ * gain par minute : elle tient dans la bande du haut, au-dessus des boutons de l’océan, et en
+ * cache le moins possible. Une réserve pleine s’y lit au nombre, en garance.
+ */
+.page:has(.lens-world) .counters {
+  z-index: var(--layer-counters-ocean);
+  flex-wrap: nowrap;
+  align-items: center;
+  padding: max(var(--space-2), env(safe-area-inset-top)) var(--space-3) var(--space-2);
+}
+
+.page:has(.lens-world) .counter-rate,
+.page:has(.lens-world) .counter-label {
+  display: none;
+}
+
+.page:has(.lens-world) .counter-value {
+  font-size: var(--font-size-5);
+}
+
+.page:has(.lens-world) .counter.is-full .counter-value {
+  color: var(--eosin);
 }

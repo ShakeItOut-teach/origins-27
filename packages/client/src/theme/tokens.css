@@ -152,6 +152,9 @@
   /* La barre des compteurs, épinglée en haut, et la colonne des repères à gauche
      (ui/Counters.css, ui/InfoRail.css, ADR 0085) : sous les repères du haut, derrière les fiches. */
   --layer-counters: 4;
+  /* La même barre dans l’océan (ui/Counters.css, ADR 0091) : devant la carte, qui prend tout
+     l’écran (6), au rang de la barre des onglets ; elle ne capte aucun toucher. */
+  --layer-counters-ocean: 7;
   /* La hauteur de la barre des compteurs, avant qu'elle soit mesurée (game/useRoom.ts) : la
      rangée des repères du haut, puis une ligne de compteurs. */
   --counters-room: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + 44px);
