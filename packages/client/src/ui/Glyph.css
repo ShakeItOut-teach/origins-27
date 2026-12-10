@@ -1,7 +1,8 @@
 /*
  * Les icônes gravées (charte Atlas, § 7 ; ADR 0089). Sur le papier : trait d'encre, ombre à
- * l'encre, lavis des pigments. Sur la planche noire d'un bouton ouvert : trait couleur d'os,
- * ombre plus noire que la planche, lavis pâles.
+ * l'encre, lavis des quatre couleurs de la charte (§ 3) ou du brun de l'encre douce. Sur la
+ * planche noire d'un bouton ouvert : trait couleur d'os, ombre plus noire que la planche, lavis
+ * des mêmes couleurs éclaircies pour la planche.
  */
 .glyph {
   --glyph-paper: var(--paper);
@@ -12,8 +13,7 @@
   --glyph-madder: var(--madder);
   --glyph-gamboge: var(--gamboge);
   --glyph-verdigris: var(--verdigris);
-  --glyph-moss: var(--pigment-sap-green);
-  --glyph-soft: var(--pigment-ochre);
+  --glyph-soft: var(--ink-soft);
   --glyph-madder-line: var(--madder);
   --glyph-verdigris-line: var(--verdigris);
 
@@ -36,8 +36,7 @@
   --glyph-madder: var(--plate-madder);
   --glyph-gamboge: var(--plate-gamboge);
   --glyph-verdigris: var(--plate-verdigris);
-  --glyph-moss: var(--plate-moss);
-  --glyph-soft: var(--pigment-ochre-edge);
+  --glyph-soft: var(--ink-soft);
   --glyph-madder-line: var(--plate-madder);
   --glyph-verdigris-line: var(--plate-verdigris);
 }

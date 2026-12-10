@@ -57,9 +57,9 @@ export interface TutorialView {
   /** « J'ai déjà joué » (QV-19), seulement pendant un tuto fini une saison d'avant. */
   readonly skipAll: (() => void) | null;
   readonly gotIt: () => void;
-  /** « Commencer » ou « Rejouer », depuis le « ? ». */
+  /** « Commencer » ou « Rejouer », depuis l'aide. */
   readonly start: (id: TutorialId) => void;
-  /** Le « ? » s'ouvre : compté. */
+  /** L'aide s'ouvre : compté. */
   readonly helpOpened: () => void;
   /** La récompense du tuto que raconte « À savoir », s'il en a reçu une. */
   readonly reward: TutorialReward | null;

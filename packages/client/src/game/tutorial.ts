@@ -50,7 +50,7 @@ export interface Running {
   /** Quand il a commencé, et quand le premier geste a été fait (temps de l'horloge du jeu). */
   readonly startedAt: number;
   readonly firstAt: number | null;
-  /** Rejoué depuis le « ? » : finir ne change rien à ce que l'appareil retient. */
+  /** Rejoué depuis l'aide : finir ne change rien à ce que l'appareil retient. */
   readonly replay: boolean;
 }
 

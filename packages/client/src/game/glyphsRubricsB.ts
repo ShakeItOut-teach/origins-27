@@ -35,7 +35,7 @@ export const RUBRIC_GLYPHS_B: Readonly<Record<Part, readonly Layer[]>> = {
   species: [
     body("M5 13.6a4.4 4.4 0 0 1 4.4-4.4h8.4a4.4 4.4 0 0 1 0 8.8H9.4A4.4 4.4 0 0 1 5 13.6z", {
       box: [5, 9.2, 22.2, 18],
-      wash: "moss",
+      wash: "verdigris",
       stipple: 3,
       line: 1.8,
     }),

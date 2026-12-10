@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { noteGesture } from "../game/gestures";
 import { closesRail, hidesTarget, staysOpen, toggleRail, wakeRail } from "../game/infoRail";
 import type { Box, RailOpening } from "../game/infoRail";
+import { useNameBubble } from "./NameBubble";
 import "./InfoRail.css";
 
 /** Un repère de la colonne : une icône, et ce qu'elle ouvre. */
@@ -72,7 +73,8 @@ function useClose(
 
 /**
  * La colonne des repères, à gauche sous les compteurs (ADR 0085) : une petite icône par
- * information. Toucher une icône ouvre son contenu à côté, sans voile : le reste de l'écran
+ * information, gravée et sans texte (ADR 0089 : un appui long montre son nom). Toucher une
+ * icône ouvre son contenu à côté, sans voile : le reste de l'écran
  * reste jouable. Un repère ouvert de lui-même se referme s'il cacherait `avoid` (l'élément que
  * montre un tuto) ; ouvert d'un toucher, il reste, pour que « Passer » soit toujours à portée.
  */
@@ -88,6 +90,7 @@ export function InfoRail(props: {
   const baseId = useId();
   useWake(items, opened, setOpened);
   useClose(opened, setOpened, rootRef);
+  const { bind, bubble } = useNameBubble();
   useLayoutEffect(() => {
     const pop = popRef.current;
     if (opened === null || pop === null || avoid === null) return;
@@ -116,6 +119,7 @@ export function InfoRail(props: {
                   if (next.opened) noteGesture(item.gesture);
                   setOpened(next.open === null ? null : { id: next.open, how: "touch" });
                 }}
+                {...bind(item.label)}
               >
                 {item.icon}
                 {item.badge !== undefined && (
@@ -144,6 +148,7 @@ export function InfoRail(props: {
           );
         })}
       </ul>
+      {bubble}
     </nav>
   );
 }

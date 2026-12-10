@@ -25,3 +25,22 @@ const SLIDE = 10;
 export function slid(fromX: number, fromY: number, x: number, y: number): boolean {
   return Math.hypot(x - fromX, y - fromY) > SLIDE;
 }
+
+/** La place qu'il faut au-dessus d'un bouton pour y poser la bulle. */
+const ROOM_ABOVE = 56;
+
+/** La bulle se pose au-dessus du bouton ; sous lui s'il est trop près du haut de l'écran. */
+export function bubbleBelow(buttonTop: number): boolean {
+  return buttonTop < ROOM_ABOVE;
+}
+
+/**
+ * Le toucher qui suit un appui long ne doit pas ouvrir : le joueur voulait lire le nom. Ce qui
+ * reste vrai ensuite : rien, le toucher suivant ouvre de nouveau.
+ */
+export function clickAfterPress(held: boolean): {
+  readonly blocked: boolean;
+  readonly held: false;
+} {
+  return { blocked: held, held: false };
+}

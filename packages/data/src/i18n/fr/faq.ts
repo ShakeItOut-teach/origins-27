@@ -24,7 +24,7 @@ export const frFaq = {
     "Ses organites produisent seuls, jusqu’à remplir la réserve. À votre retour, un résumé dit ce qui s’est passé.",
   "faq.Words.q": "Un mot m’échappe.",
   "faq.Words.a":
-    "Sous « Aa », chaque mot du jeu est expliqué, et des mots plus simples sont proposés.",
+    "Sous le livre, en haut de l’écran, chaque mot du jeu est expliqué, et des mots plus simples sont proposés.",
   "faq.Season.q": "Combien dure une saison ?",
   "faq.Season.a":
     "{seasonDays} jours, pour tous les joueurs à la fois. Les chapitres s’ouvrent au fil des jours.",

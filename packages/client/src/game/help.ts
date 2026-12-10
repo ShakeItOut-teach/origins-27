@@ -1,5 +1,5 @@
 /**
- * La page « Aide » derrière le « ? » (ADR 0068) : les questions ouvertes à ce palier, et les
+ * La page « Aide » derrière la bouée (l'aide) (ADR 0068) : les questions ouvertes à ce palier, et les
  * tutos chapitre par chapitre. Un chapitre pas encore ouvert ne dit que son numéro et quand il
  * s'ouvre (règle F-03). Des fonctions pures : `ui/HelpSheet.tsx` ne fait qu'afficher.
  */
@@ -58,7 +58,7 @@ export function helpChapters(tier: number, memory: TutorialMemory): HelpChapter[
 }
 
 /**
- * La pastille garance du « ? » : les tutos ouverts pas encore faits, sauf celui qui se joue
+ * La pastille garance de la bouée (l'aide) : les tutos ouverts pas encore faits, sauf celui qui se joue
  * déjà. Un tuto passé compte : il reste à faire.
  */
 export function helpWaiting(tier: number, session: TutorialSession): Waiting {

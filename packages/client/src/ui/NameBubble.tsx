@@ -1,13 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import type { MouseEvent, PointerEvent, ReactNode } from "react";
-import { bubbleCenter, NAME_PRESS_MS, NAME_STAY_MS, slid } from "../game/glyphName";
+import {
+  bubbleBelow,
+  bubbleCenter,
+  clickAfterPress,
+  NAME_PRESS_MS,
+  NAME_STAY_MS,
+  slid,
+} from "../game/glyphName";
 import { noteGesture } from "../game/gestures";
 import "./NameBubble.css";
 
 interface Shown {
   readonly name: string;
   readonly center: number;
-  readonly top: number;
+  /** Le haut de la bulle s'il est dessous, son bas s'il est au-dessus. */
+  readonly at: number;
+  readonly below: boolean;
 }
 
 /** Ce qu'un bouton à icône reçoit pour montrer son nom quand on garde le doigt dessus. */
@@ -23,7 +32,7 @@ export interface NameHandlers {
 
 /**
  * Le nom d'une icône sans texte (ADR 0089) : un appui long le montre dans une bulle, au-dessus
- * du bouton, au lieu d'ouvrir. Compté comme geste (C-17) : on saura si les icônes se
+ * du bouton (dessous pour un bouton du haut de l'écran), au lieu d'ouvrir. Compté comme geste (C-17) : on saura si les icônes se
  * comprennent seules. La bulle ne dit rien aux lecteurs d'écran, qui lisent déjà l'étiquette.
  */
 export function useNameBubble(): {
@@ -56,7 +65,13 @@ export function useNameBubble(): {
       const timer = window.setTimeout(() => {
         held.current = true;
         window.clearTimeout(hide.current);
-        setShown({ name, center: box.left + box.width / 2, top: box.top });
+        const below = bubbleBelow(box.top);
+        setShown({
+          name,
+          center: box.left + box.width / 2,
+          at: below ? box.bottom : box.top,
+          below,
+        });
         noteGesture("glyphName");
       }, NAME_PRESS_MS);
       press.current = { timer, x: event.clientX, y: event.clientY };
@@ -69,8 +84,9 @@ export function useNameBubble(): {
     onPointerLeave: release,
     onPointerCancel: release,
     onClickCapture: (event) => {
-      if (!held.current) return;
-      held.current = false;
+      const after = clickAfterPress(held.current);
+      held.current = after.held;
+      if (!after.blocked) return;
       event.preventDefault();
       event.stopPropagation();
     },
@@ -91,10 +107,10 @@ function Bubble({ shown }: { readonly shown: Shown }) {
   return (
     <span
       ref={ref}
-      className="name-bubble"
+      className={`name-bubble${shown.below ? " is-below" : ""}`}
       aria-hidden="true"
       data-testid="name-bubble"
-      style={{ left: `${String(left)}px`, top: `${String(shown.top)}px` }}
+      style={{ left: `${String(left)}px`, top: `${String(shown.at)}px` }}
     >
       {shown.name}
     </span>

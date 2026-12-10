@@ -7,13 +7,16 @@ import "./Glyph.css";
 const SHADE_SHIFT = "translate(1.3 1.4)";
 const WASH_SHIFT = "translate(2.2 2.5)";
 
-/** Une icône n'est gravée qu'une fois : ses hachures et son pointillé sont gardés. */
-const engraved = new Map<string, readonly Engraved[]>();
+/**
+ * Une icône n'est gravée qu'une fois : ses hachures et son pointillé sont gardés, rangés par
+ * son dessin (deux icônes de même nom ne se mélangent pas).
+ */
+const engraved = new WeakMap<readonly Layer[], readonly Engraved[]>();
 function engravedOf(name: string, layers: readonly Layer[]): readonly Engraved[] {
-  const known = engraved.get(name);
+  const known = engraved.get(layers);
   if (known !== undefined) return known;
   const made = engrave(name, layers);
-  engraved.set(name, made);
+  engraved.set(layers, made);
   return made;
 }
 

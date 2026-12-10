@@ -83,6 +83,11 @@
         "name": "plate-moss",
         "value": "#b9c48a",
         "usage": "Mousse : le plancton, les lysosomes. Sur la planche noire seulement."
+      },
+      {
+        "name": "plate-shadow",
+        "value": "#000000",
+        "usage": "Le trait d'ombre d'une gravure posée sur la planche noire (une icône d'un bouton ouvert, ADR 0089)."
       }
     ]
   },

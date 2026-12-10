@@ -149,7 +149,7 @@ export function placeChanged(session: TutorialSession, now: number): TutorialSes
   return { ...session, running: notePlaceReached(session.running, now) };
 }
 
-/** « Passer » : le tuto s'arrête, il reste à faire dans le « ? ». */
+/** « Passer » : le tuto s'arrête, il reste à faire dans l'aide. */
 export function skip(session: TutorialSession, scene: Scene): Move {
   const running = session.running;
   if (running === null) return still(session);
@@ -178,7 +178,7 @@ export function closeKnow(session: TutorialSession, now: number): Move {
 }
 
 /**
- * « Commencer » ou « Rejouer » depuis le « ? » : le tuto choisi commence tout de suite, à la place
+ * « Commencer » ou « Rejouer » depuis l'aide : le tuto choisi commence tout de suite, à la place
  * de celui en cours. Un tuto déjà fait se rejoue sans rien changer à ce que l’appareil retient.
  */
 export function startFromHelp(session: TutorialSession, id: TutorialId, now: number): Move {
@@ -191,7 +191,7 @@ export function startFromHelp(session: TutorialSession, id: TutorialId, now: num
   };
 }
 
-/** Les gestes comptés quand le « ? » s’ouvre : ouvert, et ouvert pendant un tuto. */
+/** Les gestes comptés quand l’aide s’ouvre : ouvert, et ouvert pendant un tuto. */
 export function helpGestures(session: TutorialSession): Gesture[] {
   return session.running === null ? ["helpOpen"] : ["helpOpen", "helpInTuto"];
 }

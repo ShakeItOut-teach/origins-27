@@ -16,23 +16,28 @@ taille et de lisibilité : rien de son dessin n'est repris.
 
 ## Décision
 
-1. **Les 38 boutons à icône sont gravés** selon la charte (§ 7) : les 7 onglets, les 24 rubriques
-   (plus l'océan, qui remplace la goutte quand la carte du monde s'ouvre), les 5 boutons du haut
-   (ma partie, le jour, l'aide, les mots du jeu, la langue) et les 3 repères de gauche (alertes,
-   tuto, événements). Chaque icône dit **le rôle** du bouton.
+1. **Les 38 boutons à icône sont gravés** selon la charte (§ 7) : les 7 onglets, les 24 rubriques,
+   les 4 boutons du haut (ma partie, l'aide, les mots du jeu, la langue) et les 3 repères de
+   gauche (alertes, tuto, événements). S'y ajoutent deux icônes qui ne sont pas des boutons à
+   part : le soleil du jour, à côté de son nombre, et l'océan, qui remplace la goutte dans sa
+   rubrique quand la carte du monde s'ouvre. 40 dessins en tout. Chaque icône dit **le rôle** du
+   bouton.
 2. **La gravure est calculée par le code, jamais retouchée à la main** (charte, § 7 et § 11).
    Une icône est décrite par des formes simples sur une grille de 48 points
-   (`ui/glyphsTabs.ts`, `ui/glyphsScreen.ts`, `ui/glyphsRubricsA.ts`, `ui/glyphsRubricsB.ts`) ;
+   (`game/glyphsTabs.ts`, `game/glyphsScreen.ts`, `game/glyphsRubricsA.ts`, `game/glyphsRubricsB.ts`) ;
    `game/engrave.ts` en tire l'ombre, le lavis, les hachures (plus serrées vers le bas, croisées
    au plus sombre) et le pointillé (plus serré vers le bord), sans hasard ; `ui/Glyph.tsx` les
-   dessine. Sur la planche noire d'un bouton ouvert, on inverse : trait couleur d'os, lavis pâles.
+   dessine. Les lavis prennent les quatre couleurs de la charte (§ 3) ou le brun de l'encre
+   douce ; sur la planche noire d'un bouton ouvert, on inverse : trait couleur d'os, lavis des
+   couleurs de la planche. Une icône est petite : la charte (§ 7) donne son échelle à elle.
 3. **Plus de texte dans ces boutons au téléphone.** « EN », « Aa », « ? », « Jour » et les noms
    des onglets et des rubriques disparaissent. Sur un écran large, la colonne des onglets garde
    le nom écrit à côté de l'icône : elle en a la place.
 4. **Le nom n'est jamais perdu** (règle F-11) :
    - les lecteurs d'écran le disent toujours, par l'étiquette du bouton (et le nombre de ce qui
      attend) ;
-   - un **appui long** (0,45 s) le montre dans une bulle au-dessus du bouton, sans l'ouvrir ;
+   - un **appui long** (0,45 s) le montre dans une bulle au-dessus du bouton (dessous pour les
+     boutons du haut), sans l'ouvrir : onglets, rubriques, boutons du haut et repères de gauche ;
    - les nombres restent écrits : le jour (« 7 / 27 »), les pastilles.
 5. **Des boutons plus grands** : icônes de 42 points dans les onglets, 38 dans les rubriques et
    les repères, 40 en haut, sur une case de papier au filet double, comme tout ce qui se touche.

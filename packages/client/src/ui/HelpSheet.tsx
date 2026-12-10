@@ -113,7 +113,7 @@ function ChapterRow(props: {
   );
 }
 
-/** La page « Aide » derrière le « ? » : les questions fréquentes, puis les tutos par chapitre. */
+/** La page « Aide » derrière la bouée (l'aide) : les questions fréquentes, puis les tutos par chapitre. */
 export function HelpSheet(props: {
   readonly t: Translate;
   readonly tier: number;

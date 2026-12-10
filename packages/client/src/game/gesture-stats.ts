@@ -74,7 +74,7 @@ export interface GestureStats {
   readonly tutorials: readonly TutorialTotal[];
   /** Comment les tutos se passent : l'étape passée, le temps au premier geste, « À savoir ». */
   readonly tutorialTiming: readonly GestureTotal[];
-  /** Le « ? » : ouvert, ouvert pendant un tuto, un tuto rejoué, chaque question ouverte. */
+  /** L'aide (la bouée, « ? » avant l'ADR 0089) : ouvert, ouvert pendant un tuto, un tuto rejoué, chaque question ouverte. */
   readonly help: readonly GestureTotal[];
   readonly others: readonly GestureTotal[];
 }

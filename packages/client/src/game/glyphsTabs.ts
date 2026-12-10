@@ -72,7 +72,7 @@ export const TAB_GLYPHS: Readonly<Record<Tab, readonly Layer[]>> = {
   evolve: [
     body("M9 42c2-4.6 8-7 15-7s13 2.4 15 7z", {
       box: [9, 35, 39, 42],
-      wash: "moss",
+      wash: "verdigris",
       hatch: { from: 58, cross: 70 },
       stipple: 2,
     }),
@@ -81,12 +81,12 @@ export const TAB_GLYPHS: Readonly<Record<Tab, readonly Layer[]>> = {
     stroke("M24 30.4c-4-1-8-3.2-10-8.4M24 24.6c4-1 8-3.4 10-7.8", 1.9),
     stroke("M18.6 15l5.4-6.4 5.4 6.4", 2.3),
     body("M14 22.4c-5.6-.4-8.6-4-8.6-9.2 5.4 0 8.8 3.6 8.6 9.2z", {
-      wash: "moss",
+      wash: "verdigris",
       hatch: { from: 30, cross: 40 },
       line: 1.7,
     }),
     body("M34 16.8c.2-5.6 3.6-8.8 9-8.8 0 5.4-3.4 8.8-9 8.8z", {
-      wash: "moss",
+      wash: "verdigris",
       hatch: { from: 50, cross: 56 },
       line: 1.7,
     }),

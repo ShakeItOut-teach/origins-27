@@ -2,7 +2,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { waitingLabel } from "../game/tabs";
 import type { Waiting } from "../game/tabs";
-import { ScreenGlyph } from "./ScreenGlyph";
+import { GlyphButton } from "./GlyphButton";
 import { WaitBadge } from "./WaitBadge";
 import "./HelpButton.css";
 
@@ -15,16 +15,17 @@ export function HelpButton(props: {
   readonly waiting: Waiting;
   readonly onOpen: () => void;
 }) {
+  const name = translate(props.lang, "help.open");
   return (
-    <button
-      type="button"
+    <GlyphButton
+      glyph="help"
+      name={name}
+      voice={waitingLabel(props.lang, name, props.waiting)}
       className="lang help-open"
-      aria-label={waitingLabel(props.lang, translate(props.lang, "help.open"), props.waiting)}
-      data-testid="help-open"
+      testId="help-open"
       onClick={props.onOpen}
     >
-      <ScreenGlyph id="help" />
       <WaitBadge waiting={props.waiting} on="rubric" testId="help-badge" />
-    </button>
+    </GlyphButton>
   );
 }

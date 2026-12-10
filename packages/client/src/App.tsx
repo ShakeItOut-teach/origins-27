@@ -90,7 +90,7 @@ import { SeasonDay } from "./ui/SeasonDay";
 import { TroopPanel } from "./ui/TroopPanel";
 import { HelpButton } from "./ui/HelpButton";
 import { HelpSheet } from "./ui/HelpSheet";
-import { ScreenGlyph } from "./ui/ScreenGlyph";
+import { GlyphButton } from "./ui/GlyphButton";
 import { helpWaiting } from "./game/help";
 import { TutorialLayer } from "./ui/TutorialLayer";
 import { Counters } from "./ui/Counters";
@@ -195,7 +195,7 @@ export function App({
   const state = useSyncExternalStore(store.subscribe, store.getState);
   /** Le coffre que le joueur est en train d'ouvrir, et sa scène. */
   const { opening, present, overlay: chestOverlay } = useChestOpening(store, state, lang);
-  /** La page « Aide » derrière le « ? » : questions fréquentes et tutos (ADR 0068). */
+  /** La page « Aide » derrière la bouée (l'aide) : questions fréquentes et tutos (ADR 0068). */
   const [helpOpen, setHelpOpen] = useState(false);
   const t = (key: TextKey): string => translate(lang, key);
   const [selected, setSelected] = useState<OrganelleId | null>(null);
@@ -462,27 +462,23 @@ export function App({
 
   return (
     <main className="page" data-tier={state.tier}>
-      <button
-        type="button"
+      <GlyphButton
+        glyph="lang"
+        name={t("action.switchLanguage")}
         className="lang"
-        aria-label={t("action.switchLanguage")}
-        data-testid="lang"
+        testId="lang"
         onClick={onSwitchLang}
-      >
-        <ScreenGlyph id="lang" />
-      </button>
+      />
       <SeasonDay state={state} lang={lang} />
-      <button
-        type="button"
+      <GlyphButton
+        glyph="words"
+        name={t("action.lexicon")}
         className="lang lexicon-open"
-        aria-label={t("action.lexicon")}
-        data-testid="lexicon-open"
+        testId="lexicon-open"
         onClick={() => {
           setLexiconOpen(true);
         }}
-      >
-        <ScreenGlyph id="words" />
-      </button>
+      />
       {show("buildSlots") && (
         <HelpButton
           lang={lang}
@@ -524,17 +520,15 @@ export function App({
           }}
         />
       )}
-      <button
-        type="button"
+      <GlyphButton
+        glyph="account"
+        name={t("account.open")}
         className="account-open"
-        aria-label={t("account.open")}
-        data-testid="account-open"
+        testId="account-open"
         onClick={() => {
           setAccountOpen(true);
         }}
-      >
-        <ScreenGlyph id="account" />
-      </button>
+      />
       {accountOpen && (
         <AccountSheet
           account={account}

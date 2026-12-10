@@ -18,3 +18,8 @@
   white-space: nowrap;
   pointer-events: none;
 }
+
+/* Sous un bouton du haut de l'écran : au-dessus, elle sortirait de l'écran. */
+.name-bubble.is-below {
+  transform: translate(-50%, var(--space-2));
+}
