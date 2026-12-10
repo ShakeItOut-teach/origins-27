@@ -207,16 +207,16 @@ suivent les six règles de dessin ci-dessus, dans le même ordre, calculées par
 (`game/glyphs*.ts`) ; on ne les retouche jamais à la main. Une icône est petite (38 à 42 px) :
 les mesures ci-dessus, faites pour les planches, y sont réduites, en points de sa grille :
 
-| Règle         | Sur une planche  | Sur une icône (grille de 48)                  |
-| ------------- | ---------------- | --------------------------------------------- |
-| Trait d'ombre | décalé de 2 px   | décalé de 1,3 à droite, 1,4 vers le bas       |
-| Lavis         | décalé de 3 à 4  | décalé de 2,2 et 2,5, flou de 1,1             |
-| Hachures      | 0,9 px, 5 à 7 px | 0,75, espacées de 2,7 en haut à 1,45 en bas   |
-| Contour       | 2,2 à 2,6 px     | 2,3 au premier plan, 0,8 à 1,9 pour un détail |
+| Règle         | Sur une planche  | Sur une icône (grille de 48)                             |
+| ------------- | ---------------- | -------------------------------------------------------- |
+| Trait d'ombre | décalé de 2 px   | décalé de 1,3 à droite, 1,4 vers le bas                  |
+| Lavis         | décalé de 3 à 4  | décalé de 2,2 et 2,5, flou de 1,1                        |
+| Hachures      | 0,9 px, 5 à 7 px | 0,75, espacées de 2,7 en haut à 1,45 en bas              |
+| Contour       | 2,2 à 2,6 px     | 2,3 au premier plan, 0,8 à 2,2 pour une forme secondaire |
 
-Les lavis prennent les quatre couleurs (§ 3) ou le brun de l'encre douce (`--ink-soft`).
+Les lavis prennent les quatre couleurs (§ 3) ou le brun de l’encre pâle (`--ink-soft`).
 Chacune dit le rôle du bouton. Sur la planche noire d'un bouton ouvert, trait couleur d'os et
-lavis des couleurs de la planche. Le nom du bouton est toujours dit aux lecteurs d'écran, et
+lavis des couleurs de la planche et du brun de l’encre pâle. Le nom du bouton est toujours dit aux lecteurs d'écran, et
 montré par un appui long, dans une étiquette de papier au filet double, au-dessus du bouton
 (dessous pour les boutons du haut de l'écran).
 

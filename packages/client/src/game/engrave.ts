@@ -14,7 +14,7 @@
  * Tout est calculé une fois par icône, sans hasard : un tirage fixe donne le même pointillé.
  */
 
-/** Les teintes de lavis : les quatre couleurs de la charte (§ 3), et « soft », le brun de l'encre douce. */
+/** Les teintes de lavis : les quatre couleurs de la charte (§ 3), et « soft », le brun de l’encre pâle. */
 export type Wash = "prussian" | "madder" | "gamboge" | "verdigris" | "soft";
 
 /** Une forme gravée : elle a son ombre, son papier et son contour. */

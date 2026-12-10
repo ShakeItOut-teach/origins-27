@@ -28,8 +28,8 @@ taille et de lisibilité : rien de son dessin n'est repris.
    `game/engrave.ts` en tire l'ombre, le lavis, les hachures (plus serrées vers le bas, croisées
    au plus sombre) et le pointillé (plus serré vers le bord), sans hasard ; `ui/Glyph.tsx` les
    dessine. Les lavis prennent les quatre couleurs de la charte (§ 3) ou le brun de l'encre
-   douce ; sur la planche noire d'un bouton ouvert, on inverse : trait couleur d'os, lavis des
-   couleurs de la planche. Une icône est petite : la charte (§ 7) donne son échelle à elle.
+   pâle ; sur la planche noire d'un bouton ouvert, on inverse : trait couleur d'os, lavis des
+   couleurs de la planche et du brun de l’encre pâle. Une icône est petite : la charte (§ 7) donne son échelle à elle.
 3. **Plus de texte dans ces boutons au téléphone.** « EN », « Aa », « ? », « Jour » et les noms
    des onglets et des rubriques disparaissent. Sur un écran large, la colonne des onglets garde
    le nom écrit à côté de l'icône : elle en a la place.
