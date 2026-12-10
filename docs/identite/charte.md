@@ -282,14 +282,15 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 - Une apparition dure 0,2 à 0,35 s. Rien ne rebondit, rien ne clignote, rien ne grossit.
 - **Chaque effet a sa durée et sa courbe** (ADR 0064), en jetons dans `tokens.css` :
 
-  | Effet                            | Durée  | Jeton           | Ce qu'on voit                                                                                     |
-  | -------------------------------- | ------ | --------------- | ------------------------------------------------------------------------------------------------- |
-  | Toucher un bouton                | 0,1 s  | `--dur-press`   | il descend d'un point                                                                             |
-  | Une fiche, une note qui apparaît | 0,3 s  | `--dur-appear`  | elle monte de 8 points en paraissant                                                              |
-  | Un niveau qui monte              | 0,9 s  | `--dur-level`   | l'étiquette part d'un cran plus haut et se repose, lavée de gomme-gutte ; un anneau d'os s'efface |
-  | Une attaque reçue                | 0,42 s | `--dur-hit`     | la planche bouge de 3 points, une fois, cerclée de garance                                        |
-  | Un coffre qui s'ouvre            | 0,85 s | `--dur-chest`   | le chapeau se soulève, puis les gains montent un par un                                           |
-  | Une victoire                     | 1,2 s  | `--dur-victory` | un liseré vert-de-gris se trace, puis le texte paraît                                             |
+  | Effet                            | Durée  | Jeton               | Ce qu'on voit                                                                                     |
+  | -------------------------------- | ------ | ------------------- | ------------------------------------------------------------------------------------------------- |
+  | Toucher un bouton                | 0,1 s  | `--dur-press`       | il descend d'un point                                                                             |
+  | Une fiche, une note qui apparaît | 0,3 s  | `--dur-appear`      | elle monte de 8 points en paraissant                                                              |
+  | Un niveau qui monte              | 0,9 s  | `--dur-level`       | l'étiquette part d'un cran plus haut et se repose, lavée de gomme-gutte ; un anneau d'os s'efface |
+  | Une attaque reçue                | 0,42 s | `--dur-hit`         | la planche bouge de 3 points, une fois, cerclée de garance                                        |
+  | Un coffre qui s'ouvre            | 0,85 s | `--dur-chest`       | le chapeau se soulève, puis les gains montent un par un                                           |
+  | Une victoire                     | 1,2 s  | `--dur-victory`     | un liseré vert-de-gris se trace, puis le texte paraît                                             |
+  | Le cadre d'un tuto qui respire   | 1,6 s  | `--dur-tuto-breath` | le double filet bleu de Prusse pâlit puis revient, sans fin, sans grossir (ADR 0092)              |
 
   Trois courbes : `--ease-enter` (ce qui arrive), `--ease-natural` (ce qui vit),
   `--ease-precise` (ce qui frappe). Les effets sont rangés dans

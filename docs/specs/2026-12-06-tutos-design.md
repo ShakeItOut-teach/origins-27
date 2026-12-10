@@ -34,14 +34,16 @@ passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) ra
   d'un toucher, elle reste, et « Passer » avec elle ;
   son icône porte l'étape (« 2 / 3 »). L'objectif porte, en légende, « Chap. II · Objectif »
   et les gestes qui restent (● ○, ou « 3 / 10 »), puis l'objectif en une ligne et « Passer ».
-- **L'anneau.** C'est un double filet bleu de Prusse autour de l'élément à toucher. Sur la
-  planche noire, il prend le bleu éclairci. Une flèche gravée le vise, sauf pour un bouton qui
-  fait toute la largeur et pour un onglet d'une rangée (la barre du bas, les rubriques) : posée
-  à côté, elle barrerait les onglets voisins, et l'anneau suffit. L'anneau ne capte aucun toucher : tout l'écran reste jouable. Rien ne
-  clignote ni ne grossit (charte, § 8). Une fiche d'organite ne monte qu'à mi-écran : quand
-  l'élément visé est dans une fiche ou une fenêtre mais pas entièrement visible, elle défile une
-  fois pour le ramener en son milieu ; déjà visible, rien ne bouge. Puis le joueur garde la main
-  pour faire défiler.
+- **Le cadre et la main** (ADR 0092). L'élément à toucher porte lui-même son cadre : un
+  double filet épais de bleu de Prusse, qui respire doucement (son encre pâlit puis revient) ;
+  sur la planche noire, le bleu de la planche. Une petite main, détourée de papier, est collée
+  au bouton, le doigt dessus. Cadre et main défilent avec l'élément : rien n'est mesuré pour
+  les dessiner, ils ne peuvent ni traîner ni passer sur l'en-tête. Ils ne captent aucun
+  toucher : tout l'écran reste jouable, sans voile. Rien ne clignote ni ne grossit, et
+  « Réduire les animations » laisse le cadre fixe (charte, § 8). Quand l'élément visé n'est
+  pas entièrement visible (sous le bord d'une fiche d'organite, qui ne monte qu'à mi-écran, ou
+  plus bas dans la page, sous la barre des onglets), l'écran défile une fois pour le ramener au
+  milieu ; déjà visible, rien ne bouge. Puis le joueur garde la main pour faire défiler.
 - **La carte « À savoir ».** En bas de l'écran, au-dessus de la barre des onglets, une ou deux
   phrases, légendées « ✓ Fait · À savoir », et un bouton discret « Compris ». Elle s'efface sur
   « Compris » ou au premier toucher ailleurs. Elle ne bloque rien. Un tuto fini pour la première
@@ -81,7 +83,7 @@ passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) ra
    auront le leur.
 2. **Un tuto, ce sont des étapes.** Il y en a deux sortes :
    - **être à un endroit** : un onglet et sa rubrique. L'étape est faite tant qu'on y est :
-     si l'on s'en va, elle redevient l'étape en cours et l'anneau vise l'onglet, puis la
+     si l'on s'en va, elle redevient l'étape en cours et le cadre se pose sur l'onglet, puis la
      rubrique ;
    - **toucher un repère** : un élément de l'écran, une ou plusieurs fois (« 3 / 10 »).
      `data` nomme le repère ; l'interface seule sait où le trouver
@@ -89,7 +91,7 @@ passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) ra
      posée sur l'élément. Un bouton éteint ne se touche pas : le tuto attend, et le
      bouton dit à côté ce qui manque (règle F-03).
 
-   Quand le repère visé n'est pas à l'écran, l'anneau vise le chemin qui y mène : une étape
+   Quand le repère visé n'est pas à l'écran, le cadre se pose sur le chemin qui y mène : une étape
    peut nommer, dans l'ordre, les repères à chercher à sa place (`via`), par exemple
    l'organite dont la fiche porte le bouton. « Le rang 2 » et « Le rang 3 » n'entourent que
    les boutons « +1 » des cellules de ce rang, celles qui arrivent avec leur élément de la table
@@ -97,7 +99,7 @@ passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) ra
    peut pas attaquer : un allié, un organisme encore sur ses gardes, ou une espèce humaine
    qu'un garde-fou protège, trop jeune par exemple (`outOfReach`, dans
    `packages/client/src/game/blocked.ts` ; demandes du propriétaire du 10/12/2026). Si aucun
-   des six voisins ne s'attaque, l'anneau attend, et le tuto se passe.
+   des six voisins ne s'attaque, le cadre attend, et le tuto se passe.
 
    **Certains tutos finissent aussi par ce que fait le jeu**, où que le joueur l'ait fait
    (demande du propriétaire du 10/12/2026). La table `DONE_BY` de
@@ -119,8 +121,7 @@ passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) ra
    attendent `TUTORIAL_GAP_MS`, environ une minute de jeu, après la fin du précédent. Il n'y a
    plus de suite de fenêtres. Une seule fenêtre laisse démarrer un tuto : le choix d'une
    mutation, et seulement un tuto qui commence par toucher ce qu'elle montre (« Choisir une
-   mutation »). L'anneau ne se dessine jamais autour d'un élément qu'une fenêtre ouverte
-   recouvre.
+   mutation »). Le cadre ne se pose jamais sur un élément qu'une fenêtre ouverte recouvre.
 4. **« Passer »** arrête le tuto ; il reste « à faire » dans l’aide (la bouée). Rejouer un tuto fait ne
    change pas son état.
 5. **Ce que l'appareil retient** : les tutos faits et passés, sous la clé `o27.tutos.v1` (règle
