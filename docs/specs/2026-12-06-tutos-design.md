@@ -93,7 +93,11 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
    peut nommer, dans l'ordre, les repères à chercher à sa place (`via`), par exemple
    l'organite dont la fiche porte le bouton. « Le rang 2 » et « Le rang 3 » n'entourent que
    les boutons « +1 » des cellules de ce rang, celles qui arrivent avec leur élément de la table
-   de déblocage.
+   de déblocage. « Attaquer un rival » et « Espionner » n'entourent jamais un rival qu'on ne
+   peut pas attaquer : un allié, un organisme encore sur ses gardes, ou une espèce humaine
+   qu'un garde-fou protège, trop jeune par exemple (`outOfReach`, dans
+   `packages/client/src/game/blocked.ts` ; demandes du propriétaire du 10/12/2026). Si aucun
+   des six voisins ne s'attaque, l'anneau attend, et le tuto se passe.
 
    **Certains tutos finissent aussi par ce que fait le jeu**, où que le joueur l'ait fait
    (demande du propriétaire du 10/12/2026). La table `DONE_BY` de

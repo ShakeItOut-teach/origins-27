@@ -45,8 +45,8 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   trainRankTwo: trainOf("rank2Troops"),
   trainRankThree: trainOf("higherRanks"),
   questClaim: startsWith("claim-"),
-  // Jamais un allié : on ne l’attaque pas, on ne l’espionne pas.
-  rival: `button.rival:not(.is-ally)${startsWith("rival-")}`,
+  // Jamais un rival qu’on ne peut pas attaquer : un allié, une espèce trop jeune… (`outOfReach`).
+  rival: `button.rival:not(.is-out)${startsWith("rival-")}`,
   raidSend: id("rival-raid"),
   spySend: id("rival-spy"),
   nightSet: id("night-set"),

@@ -4,8 +4,8 @@
  * première raison qui tient est la seule dite. Pendant un trajet, c'est toujours celle-là, comme
  * pour le moteur (`waitsForMove`).
  */
-import { partyOf, partySize, waitsForMove } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import { humanTarget, isAlly, partyOf, partySize, versusBlock, waitsForMove } from "@o27/core";
+import type { PlayerState, Rival } from "@o27/core";
 import type { OrderType, TroopId } from "@o27/data";
 import { formatAway, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
@@ -38,6 +38,19 @@ export function raidBlocked(state: PlayerState, raid: RaidSituation, lang: Lang)
   if (partySize(state.troops) === 0) return translate(lang, "state.noTroops");
   if (state.energy < raid.energy) return translate(lang, "state.noEnergy");
   return null;
+}
+
+/**
+ * Un rival qu'on ne peut pas attaquer, pour une raison qui tient à lui : un allié, un organisme
+ * encore sur ses gardes, ou une espèce humaine qu'un garde-fou protège (trop jeune, trop
+ * faible, déjà attaquée aujourd'hui, sous bouclier, ou inconnue). Un tuto ne le montre pas.
+ */
+export function outOfReach(state: PlayerState, rival: Rival): boolean {
+  if (isAlly(state, rival)) return true;
+  if ((state.placeReadyAt[rival.id] ?? 0) > state.now) return true;
+  if (!rival.human) return false;
+  const target = humanTarget(state, rival);
+  return target === null || versusBlock(state, target) !== null;
 }
 
 /** Une sortie vers un lieu : le lieu d'une goutte, ou un gisement de l'océan. */

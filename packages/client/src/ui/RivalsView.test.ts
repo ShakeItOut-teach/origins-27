@@ -1,8 +1,18 @@
-import { DAY_MS, applyOrder, createPlayer, isAlly, nearRivals } from "@o27/core";
+import {
+  DAY_MS,
+  applyOrder,
+  createPlayer,
+  humanCard,
+  isAlly,
+  nearRivals,
+  partyOf,
+  withCrowd,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { outOfReach } from "../game/blocked";
 import { MARK_SELECTORS } from "../game/tutorialMarks";
 import { RivalsView } from "./RivalsView";
 
@@ -27,6 +37,19 @@ function allied(): PlayerState {
   return joined.state;
 }
 
+/** Le joueur allié, avec en plus une espèce humaine du palier 5 parmi ses voisins non alliés. */
+function besideYoung(): { state: PlayerState; young: string } {
+  const state = allied();
+  const near = nearRivals(state).find((rival) => !isAlly(state, rival));
+  if (near === undefined) throw new Error("un voisin non allié attendu");
+  const born = createPlayer(8, SEASON, NOW, { worldSeed: 27, slot: Number(near.id.slice(2)) });
+  const card = humanCard({ ...born, tier: 5, troops: partyOf({ hunter: 20 }), shieldUntil: 0 });
+  return {
+    state: withCrowd(state, { cards: [card] }),
+    young: near.id,
+  };
+}
+
 /** Les rivaux de la liste, avec leur classe, dans l'ordre de l'écran. */
 function buttons(html: string): { id: string; classes: string[] }[] {
   return [
@@ -47,10 +70,27 @@ describe("les rivaux montrés par les tutos", () => {
     expect(rivals.some((rival) => !isAlly(state, rival))).toBe(true);
     for (const rival of rivals) {
       const classes = list.find((button) => button.id === rival.id)?.classes ?? [];
-      expect(classes.includes("is-ally")).toBe(isAlly(state, rival));
+      expect(classes.includes("is-out")).toBe(isAlly(state, rival));
     }
     // Le repère des tutos « Attaquer » et « Espionner » écarte ces boutons-là.
-    expect(MARK_SELECTORS.rival).toContain(":not(.is-ally)");
+    expect(MARK_SELECTORS.rival).toContain(":not(.is-out)");
     expect(MARK_SELECTORS.rival).toMatch(/^button\.rival/);
+  });
+
+  // 10/12/2026 : « Même problème si le joueur n'est pas attaquable car trop jeune. »
+  it("une espèce humaine trop jeune est marquée elle aussi, comme tout rival hors d'atteinte", () => {
+    const { state, young } = besideYoung();
+    const html = renderToStaticMarkup(
+      createElement(RivalsView, { state, lang: "fr", onOrder: () => false }),
+    );
+    const list = buttons(html);
+    const rivals = nearRivals(state);
+    const human = rivals.find((rival) => rival.id === young);
+    expect(human?.human).toBe(true);
+    expect(list.find((button) => button.id === young)?.classes).toContain("is-out");
+    for (const rival of rivals) {
+      const classes = list.find((button) => button.id === rival.id)?.classes ?? [];
+      expect(classes.includes("is-out")).toBe(outOfReach(state, rival));
+    }
   });
 });

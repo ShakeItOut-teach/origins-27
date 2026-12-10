@@ -28,7 +28,7 @@ import type { HumanIntel, OrderErrorCode, PlayerState, Rival } from "@o27/core";
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useState } from "react";
-import { raidBlocked } from "../game/blocked";
+import { outOfReach, raidBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
 import { guardLine, guardRangeText } from "../game/rivalGuard";
 import { romanRank } from "../game/roman";
@@ -72,8 +72,8 @@ export function RivalsView({ state, lang, onOrder }: Props) {
             <li key={rival.id}>
               <button
                 type="button"
-                // Un allié (`is-ally`) n'est jamais montré par un tuto : on ne l'attaque pas.
-                className={`rival${closedFor > 0 ? " is-closed" : ""}${mine !== null ? " is-target" : ""}${isAlly(state, rival) ? " is-ally" : ""}`}
+                // Un rival hors d'atteinte (`is-out`, un allié, une espèce trop jeune…) : aucun tuto ne le montre.
+                className={`rival${closedFor > 0 ? " is-closed" : ""}${mine !== null ? " is-target" : ""}${outOfReach(state, rival) ? " is-out" : ""}`}
                 data-testid={`rival-${rival.id}`}
                 onClick={() => {
                   setSelected(rival.id);

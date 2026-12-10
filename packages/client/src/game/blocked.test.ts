@@ -3,15 +3,25 @@ import {
   MICRO,
   applyOrder,
   createPlayer,
+  humanCard,
+  nearRivals,
   partyOf,
   visiblePlaces,
   visiblePrey,
   reachableRivals,
+  withCrowd,
 } from "@o27/core";
 import type { Escort, PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { depositBlocked, escortBlocked, placeBlocked, preyBlocked, raidBlocked } from "./blocked";
+import {
+  depositBlocked,
+  escortBlocked,
+  outOfReach,
+  placeBlocked,
+  preyBlocked,
+  raidBlocked,
+} from "./blocked";
 import { translate } from "./text";
 
 /**
@@ -98,6 +108,48 @@ describe("attaquer un rival", () => {
     );
     expect(raidBlocked({ ...state, troops: partyOf() }, raid, "fr")).toBe(fr("state.noTroops"));
     expect(raidBlocked({ ...state, energy: 4 }, raid, "fr")).toBe(fr("state.noEnergy"));
+  });
+});
+
+/** Le joueur, avec pour plus proche voisin une espèce humaine du palier donné. */
+function besideHuman(tier: number): { state: PlayerState; id: string } {
+  const me = player();
+  const near = first(nearRivals(me));
+  const born = createPlayer(8, SEASON, NOW, {
+    worldSeed: WORLD.worldSeed,
+    slot: Number(near.id.slice(2)),
+  });
+  const card = humanCard({ ...born, tier, troops: partyOf({ hunter: 20 }), shieldUntil: 0 });
+  return { state: withCrowd(me, { cards: [card] }), id: near.id };
+}
+
+/**
+ * Demande du propriétaire du 10/12/2026 : le tuto « Attaquer » l'a mené vers une espèce encore
+ * jeune, qu'on n'attaque pas avant le palier 6. « Même problème […] on est bloqué. »
+ */
+describe("un rival hors d'atteinte, qu'aucun tuto ne montre", () => {
+  const rival = (state: PlayerState, id: string) => {
+    const found = nearRivals(state).find((one) => one.id === id);
+    if (found === undefined) throw new Error("rival attendu");
+    return found;
+  };
+
+  it("un organisme simulé s'attaque, sauf tant qu'il est sur ses gardes", () => {
+    const state = player();
+    const organism = rival(state, RIVAL);
+    expect(organism.human).toBe(false);
+    expect(outOfReach(state, organism)).toBe(false);
+    const wary = { ...state, placeReadyAt: { [RIVAL]: NOW + 3_600_000 } };
+    expect(outOfReach(wary, organism)).toBe(true);
+  });
+
+  it("une espèce humaine trop jeune (avant le palier 6) est hors d'atteinte", () => {
+    const young = besideHuman(5);
+    const human = rival(young.state, young.id);
+    expect(human.human).toBe(true);
+    expect(outOfReach(young.state, human)).toBe(true);
+    const grown = besideHuman(6);
+    expect(outOfReach(grown.state, rival(grown.state, grown.id))).toBe(false);
   });
 });
 
