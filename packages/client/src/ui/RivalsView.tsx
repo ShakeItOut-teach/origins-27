@@ -72,7 +72,8 @@ export function RivalsView({ state, lang, onOrder }: Props) {
             <li key={rival.id}>
               <button
                 type="button"
-                className={`rival${closedFor > 0 ? " is-closed" : ""}${mine !== null ? " is-target" : ""}`}
+                // Un allié (`is-ally`) n'est jamais montré par un tuto : on ne l'attaque pas.
+                className={`rival${closedFor > 0 ? " is-closed" : ""}${mine !== null ? " is-target" : ""}${isAlly(state, rival) ? " is-ally" : ""}`}
                 data-testid={`rival-${rival.id}`}
                 onClick={() => {
                   setSelected(rival.id);
