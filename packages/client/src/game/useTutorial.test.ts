@@ -118,28 +118,18 @@ describe("la couche des tutos", () => {
     expect(html).toContain(escaped(t("tuto.skipAllHint")));
   });
 
-  it("l'anneau et sa flèche ; « À savoir » une fois fini", () => {
+  it("ni anneau ni flèche dessinés à part (ADR 0092) ; « À savoir » une fois fini", () => {
     const html = renderToStaticMarkup(
       createElement(TutorialLayer, {
         t,
         view: view({
           session: { ...idle, know: { id: "Build", shownAt: 0 } },
-          ring: {
-            top: 100,
-            left: 200,
-            width: 40,
-            height: 40,
-            wide: false,
-            row: false,
-            plate: true,
-            room: 375,
-          },
+          ring: { top: 100, left: 200, width: 40, height: 40, inRail: false },
         }),
       }),
     );
-    expect(html).toContain('data-testid="tuto-ring"');
-    expect(html).toContain('data-plate="true"');
-    expect(html).toContain('data-testid="tuto-arrow"');
+    expect(html).not.toContain('data-testid="tuto-ring"');
+    expect(html).not.toContain('data-testid="tuto-arrow"');
     expect(html).toContain('data-testid="tuto-know"');
     expect(html).toContain(t("tuto.gotIt"));
     expect(html).not.toContain('data-testid="tuto-reward"');

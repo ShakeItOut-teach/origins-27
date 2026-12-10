@@ -6,14 +6,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { currentStep, readTutorialMemory, ringTarget, saveTutorialMemory } from "./tutorial";
 import { MARK_SELECTORS, isAtPlace, placeSelector } from "./tutorialMarks";
-import { revealInSheet } from "./tutorialReveal";
+import { revealTarget, screenRoom } from "./tutorialReveal";
+import { moveFrame } from "./tutorialFrame";
 import {
   advance,
   bandOf,
   closeKnow,
   happened,
   helpGestures,
-  isRow,
   openSession,
   placeChanged,
   ringFrom,
@@ -78,6 +78,9 @@ const markShown = (mark: TutorialMark): boolean => shown(MARK_SELECTORS[mark]) !
 /** Les éléments déjà ramenés dans la vue de leur fiche. */
 const revealed = new WeakSet();
 
+/** Les barres qui ne défilent pas : les compteurs, la rangée des rubriques posée en bas, les onglets. */
+const FIXED_BARS = ".counters, .rubrics.is-docked, .tabbar";
+
 const veilOpen = (): boolean => document.querySelector(".veil") !== null;
 
 function sceneOf(input: TutorialInput): Scene {
@@ -91,7 +94,11 @@ function sceneOf(input: TutorialInput): Scene {
   };
 }
 
-function ringOf(session: TutorialSession, input: TutorialInput): Ring | null {
+/** L'élément que montre le tuto en cours, à l'écran et pas sous une fiche, et sa place. */
+function targetOf(
+  session: TutorialSession,
+  input: TutorialInput,
+): { readonly element: Element; readonly ring: Ring } | null {
   const running = session.running;
   if (running === null) return null;
   const step = currentStep(running, (place) => isAtPlace(input.here, place));
@@ -101,14 +108,17 @@ function ringOf(session: TutorialSession, input: TutorialInput): Ring | null {
     target.kind === "mark" ? MARK_SELECTORS[target.mark] : placeSelector(input.here, target.place);
   const element = shown(selector);
   if (element === null) return null;
-  revealInSheet(element, revealed);
-  return ringFrom({
+  const ring = ringFrom({
     box: element.getBoundingClientRect(),
-    room: window.innerWidth,
-    row: isRow(element.closest('[role="tablist"]')?.getBoundingClientRect()),
-    plate: element.closest(".lens") !== null,
     hidden: veilOpen() && element.closest(".veil") === null,
+    inRail: element.closest(".info-rail") !== null,
   });
+  if (ring === null) return null;
+  const bars = [...document.querySelectorAll(FIXED_BARS)].map((bar) => bar.getBoundingClientRect());
+  if (revealTarget(element, revealed, screenRoom(window.innerHeight, bars))) {
+    noteGesture("tutoScrolled");
+  }
+  return { element, ring };
 }
 
 /** Les touchers : on lit où le doigt est tombé, `tapped` décide. */
@@ -134,7 +144,11 @@ function useTaps(
   }, [apply, current, latest]);
 }
 
-/** L'anneau suit l'élément visé : il bouge, s'ouvre, se ferme avec l'écran. */
+/**
+ * Le cadre est posé sur l'élément visé lui-même (ADR 0092) : il défile et bouge avec lui, sans
+ * rien recalculer. On ne fait que chercher, de temps en temps, quel élément montrer (l'écran
+ * change : un onglet, une fiche) et poser ou retirer sa marque.
+ */
 function useRing(
   running: TutorialSession["running"],
   current: { readonly current: TutorialSession },
@@ -142,15 +156,24 @@ function useRing(
 ): Ring | null {
   const [ring, setRing] = useState<Ring | null>(null);
   useEffect(() => {
+    let framed: Element | null = null;
     const follow = (): void => {
-      const next = ringOf(current.current, latest.current);
+      const target = targetOf(current.current, latest.current);
+      moveFrame(
+        framed,
+        target === null
+          ? null
+          : { element: target.element, position: getComputedStyle(target.element).position },
+      );
+      framed = target?.element ?? null;
+      const next = target?.ring ?? null;
       setRing((previous) => (sameRing(previous, next) ? previous : next));
     };
     follow();
-    if (running === null) return;
-    const timer = window.setInterval(follow, 250);
+    const timer = running === null ? null : window.setInterval(follow, 250);
     return () => {
-      window.clearInterval(timer);
+      if (timer !== null) window.clearInterval(timer);
+      moveFrame(framed, null);
     };
   }, [running, current, latest]);
   return ring;

@@ -29,6 +29,7 @@ export const frTutorials = {
   "gesture.knowCalm": "« À savoir » lu 3 à 10 s",
   "gesture.knowLong": "« À savoir » lu plus de 10 s",
   "gesture.tutoReward": "Récompense de tuto reçue",
+  "gesture.tutoScrolled": "Écran défilé jusqu’à l’élément montré",
   "tuto.reward": "Récompense",
   "tuto.gain": "+{n} {name}",
 

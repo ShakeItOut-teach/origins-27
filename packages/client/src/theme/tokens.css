@@ -110,6 +110,8 @@
   /* Le papier patiné (ADR 0064) : un grain d'encre très fin et quelques taches de patine, tirés
      du papier lui-même. Ni dégradé, ni quadrillage : le papier d'un vieil atlas. */
   --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 -1.1 0.62'/%3E%3C/filter%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.36 0 0 0 0 0.2 0 0 0 -1.4 0.8'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)' opacity='0.16'/%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='0.22'/%3E%3C/svg%3E");
+  /* La petite main du tuto, le doigt en haut : une forme, sans couleur (ADR 0092). */
+  --tuto-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.2 2.2c0-.9.7-1.6 1.6-1.6s1.6.7 1.6 1.6v8.3c.2-.9 1-1.5 1.9-1.4.9.1 1.5.8 1.5 1.7v.6c.3-.7 1-1.1 1.8-1 .9.1 1.5.8 1.5 1.7v.8c.3-.5.9-.8 1.5-.7.8.1 1.4.8 1.4 1.6V17c0 3.6-2.9 6.4-6.4 6.4h-1.7c-2.2 0-4.2-1.1-5.4-2.9L3.4 15.6c-.5-.8-.3-1.8.5-2.3.8-.5 1.8-.3 2.3.4l2.1 2.6c.6.7 1.9.3 1.9-.6z'/%3E%3C/svg%3E");
   /* La couronne graduée qui entoure une planche noire, côté papier : un trait tous les 2°, un
      plus long tous les 10°, comme le limbe d'un instrument. */
   --plate-ring-fine: repeating-conic-gradient(var(--ink) 0deg 0.45deg, transparent 0.45deg 2deg);
@@ -123,6 +125,7 @@
   --dur-hit: 0.42s; /* une attaque reçue */
   --dur-chest: 0.85s; /* un coffre qui s'ouvre */
   --dur-victory: 1.2s; /* une victoire, une évolution exprimée */
+  --dur-tuto-breath: 1.6s; /* le cadre du tuto qui respire, aller puis retour (ADR 0092) */
   --ease-enter: cubic-bezier(0, 0, 0.2, 1);
   --ease-natural: cubic-bezier(0.2, 0.6, 0.3, 1);
   --ease-precise: cubic-bezier(0.4, 0, 0.2, 1);
@@ -143,9 +146,12 @@
   --layer-plate-legend: 1;
   /* Le titre d'une fiche d'organite et sa croix, devant le texte qui défile dessous. */
   --layer-sheet-head: 1;
-  /* Les tutos (ADR 0068) : l'anneau, la flèche et « À savoir », devant les fiches et le choix
-     d'une mutation qu'ils montrent, derrière la page de titre. L'anneau ne capte aucun toucher. */
+  /* Les tutos (ADR 0068) : « À savoir », devant les fiches et le choix
+     d'une mutation qu'ils montrent, derrière la page de titre. */
   --layer-tuto: 70;
+  /* La petite main du tuto, devant le bouton qu'elle montre seulement : elle passe sous l'en-tête
+     et les onglets quand la page défile (ADR 0092). */
+  --layer-tuto-hand: 1;
   /* La fiche d'une recherche, collée en bas de l'écran, devant l'arbre qui défile dessous
      (ui/TreeDetail.css, ADR 0085). */
   --layer-tree-detail: 2;

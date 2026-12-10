@@ -205,7 +205,7 @@ export function notePlaceReached(running: Running, now: number): Running {
   return running.firstAt === null ? { ...running, firstAt: now } : running;
 }
 
-/** Ce que l'anneau doit viser pour l'étape en cours. */
+/** Ce que le cadre doit entourer pour l'étape en cours (ADR 0092). */
 export type RingTarget =
   | { readonly kind: "place"; readonly place: TutorialPlace }
   | { readonly kind: "mark"; readonly mark: TutorialMark }

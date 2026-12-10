@@ -239,7 +239,8 @@ export const TUTORIAL_GESTURES = TUTORIAL_IDS.flatMap(
 /**
  * Les gestes qui disent comment un tuto s'est passé : l'étape où l'on a passé ; le temps du
  * début du tuto au premier geste (5 s, 15 s, 60 s, plus) ; le temps passé sur « À savoir »
- * (moins de 3 s, 3 à 10 s, plus) ; une récompense reçue (ADR 0070).
+ * (moins de 3 s, 3 à 10 s, plus) ; une récompense reçue (ADR 0070) ; l'écran qui a défilé tout
+ * seul jusqu'à l'élément montré, hors de vue (ADR 0092).
  */
 export const TUTORIAL_TIMING_GESTURES = [
   "tutoNoStepOne",
@@ -254,6 +255,7 @@ export const TUTORIAL_TIMING_GESTURES = [
   "knowCalm",
   "knowLong",
   "tutoReward",
+  "tutoScrolled",
 ] as const;
 
 /**

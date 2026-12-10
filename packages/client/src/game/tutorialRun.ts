@@ -241,41 +241,6 @@ export function bandMarks(
   };
 }
 
-/** La marge entre l'élément et l'anneau, et la taille de la flèche gravée. */
-export const RING_PAD = 6;
-export const ARROW = { width: 64, height: 26, gap: 8 } as const;
-
-/**
- * Où poser la flèche : à gauche de l'anneau, pointée vers lui ; à droite quand il n'y a pas la
- * place à gauche (une colonne d'onglets sur ordinateur) ; dessous, pointée vers le haut, quand il
- * n'y a la place d'aucun côté. Aucune pour un élément sur toute la largeur, ni pour un onglet
- * d'une rangée : posée à côté, elle barrerait les onglets voisins ; posée dessus ou dessous, la
- * barre voisine. L'anneau suffit à le montrer.
- */
-export function arrowOf(
-  box: {
-    readonly top: number;
-    readonly left: number;
-    readonly width: number;
-    readonly height: number;
-    readonly wide: boolean;
-    readonly row?: boolean;
-  },
-  room: number,
-): { readonly left: number; readonly top: number; readonly turn: number } | null {
-  if (box.wide || box.row === true) return null;
-  const middle = box.top + box.height / 2 - ARROW.height / 2;
-  const left = box.left - RING_PAD - ARROW.gap - ARROW.width;
-  if (left >= 0) return { left, top: middle, turn: 0 };
-  const right = box.left + box.width + RING_PAD + ARROW.gap;
-  if (right + ARROW.width <= room) return { left: right, top: middle, turn: 180 };
-  return {
-    left: box.left + box.width / 2 - ARROW.width / 2,
-    top: box.top + box.height + RING_PAD + ARROW.gap + ARROW.width / 2 - ARROW.height / 2,
-    turn: -90,
-  };
-}
-
 /** L'écran est-il libre pour qu'un tuto commence ? Une fiche ouverte (un voile) le fait attendre, sauf le choix d'une mutation. */
 export function screenFree(look: {
   readonly free: boolean;
@@ -303,23 +268,23 @@ export function startable(
   return ringTarget(first, look.shown) !== null;
 }
 
-/** L'anneau : la place de l'élément visé, s'il est sur une planche noire, et la largeur de l'écran. */
+/**
+ * La place de l'élément que montre le tuto, lue à l'écran. Elle ne sert plus à dessiner : le
+ * cadre est posé sur l'élément lui-même (ADR 0092, `tutorialFrame.ts`). Elle sert seulement à
+ * refermer un repère de gauche ouvert de lui-même qui le cacherait (`infoRail.ts`).
+ */
 export interface Ring {
   readonly top: number;
   readonly left: number;
   readonly width: number;
   readonly height: number;
-  /** Un élément sur plus de la moitié de l'écran n'a pas besoin de flèche. */
-  readonly wide: boolean;
-  /** L'élément est un onglet d'une rangée posée à l'horizontale (la barre du bas, les rubriques). */
-  readonly row: boolean;
-  readonly plate: boolean;
-  readonly room: number;
+  /** L'élément est rangé dans la colonne des repères elle-même (le bouton de la crise). */
+  readonly inRail: boolean;
 }
 
 /**
- * L'anneau autour d'un élément lu à l'écran. Aucun quand une fiche ouverte le cache : l'anneau
- * ne se dessine jamais par-dessus une fenêtre, autour de ce qu'elle recouvre.
+ * La place d'un élément lu à l'écran. Aucune quand une fiche ouverte le cache : le cadre ne se
+ * montre jamais sous une fenêtre, autour de ce qu'elle recouvre.
  */
 export function ringFrom(seen: {
   readonly box: {
@@ -328,10 +293,8 @@ export function ringFrom(seen: {
     readonly width: number;
     readonly height: number;
   };
-  readonly room: number;
-  readonly row: boolean;
-  readonly plate: boolean;
   readonly hidden: boolean;
+  readonly inRail: boolean;
 }): Ring | null {
   if (seen.hidden) return null;
   return {
@@ -339,22 +302,8 @@ export function ringFrom(seen: {
     left: Math.round(seen.box.left),
     width: Math.round(seen.box.width),
     height: Math.round(seen.box.height),
-    wide: seen.box.width > seen.room * 0.6,
-    row: seen.row,
-    plate: seen.plate,
-    room: seen.room,
+    inRail: seen.inRail,
   };
-}
-
-/**
- * L'élément est-il un onglet d'une rangée posée à l'horizontale ? Oui si sa liste d'onglets est
- * plus large que haute (la barre du bas, les rubriques) ; non pour la colonne d'onglets de
- * l'ordinateur, ni pour un élément hors d'une liste.
- */
-export function isRow(
-  list: { readonly width: number; readonly height: number } | undefined,
-): boolean {
-  return list !== undefined && list.width > list.height;
 }
 
 export const sameRing = (a: Ring | null, b: Ring | null): boolean =>
@@ -365,10 +314,7 @@ export const sameRing = (a: Ring | null, b: Ring | null): boolean =>
     a.left === b.left &&
     a.width === b.width &&
     a.height === b.height &&
-    a.wide === b.wide &&
-    a.row === b.row &&
-    a.plate === b.plate &&
-    a.room === b.room);
+    a.inRail === b.inRail);
 
 /**
  * Un toucher n'importe où : hors de « À savoir », il le ferme ; sur le repère attendu, le tuto

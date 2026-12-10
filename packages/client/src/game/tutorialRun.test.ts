@@ -6,8 +6,6 @@ import type { TutorialMemory } from "./tutorial";
 import type { GameEvent } from "@o27/core";
 import {
   advance,
-  arrowOf,
-  isRow,
   bandMarks,
   bandOf,
   chapterNumeral,
@@ -148,33 +146,6 @@ describe("passer, et « À savoir »", () => {
   });
 });
 
-describe("la flèche gravée", () => {
-  it("à gauche quand il y a la place, à droite sinon, dessous en dernier, aucune sur toute la largeur", () => {
-    const box = { top: 100, left: 200, width: 40, height: 40, wide: false };
-    expect(arrowOf(box, 400)).toEqual({ left: 200 - 6 - 8 - 64, top: 120 - 13, turn: 0 });
-    expect(arrowOf({ ...box, left: 20 }, 400)).toEqual({
-      left: 20 + 40 + 6 + 8,
-      top: 120 - 13,
-      turn: 180,
-    });
-    expect(arrowOf({ ...box, left: 20 }, 120)?.turn).toBe(-90);
-    expect(arrowOf({ ...box, left: 20 }, 120)?.top).toBe(100 + 40 + 6 + 8 + 32 - 13);
-    expect(arrowOf({ ...box, wide: true }, 400)).toBeNull();
-  });
-
-  it("une rangée : la barre du bas ou les rubriques, pas la colonne de l'ordinateur", () => {
-    expect(isRow({ width: 375, height: 64 })).toBe(true);
-    expect(isRow({ width: 240, height: 420 })).toBe(false);
-    expect(isRow(undefined)).toBe(false);
-  });
-
-  it("aucune sur un onglet d'une rangée : elle barrerait les voisins, l'anneau suffit", () => {
-    const tab = { top: 700, left: 200, width: 60, height: 50, wide: false, row: true };
-    expect(arrowOf(tab, 400)).toBeNull();
-    expect(arrowOf({ ...tab, row: false }, 400)).not.toBeNull();
-  });
-});
-
 describe("ce que l'écran laisse faire", () => {
   it("une fiche ouverte fait attendre, sauf le choix d'une mutation", () => {
     expect(screenFree({ free: true, choosing: false, veilOpen: false })).toBe(true);
@@ -216,37 +187,30 @@ describe("ce que l'écran laisse faire", () => {
   });
 });
 
-describe("l'anneau lu à l'écran", () => {
+describe("la place de l'élément montré, lue à l'écran", () => {
   const box = { top: 10.4, left: 20.6, width: 40, height: 30 };
 
-  it("arrondi, large au-delà de six dixièmes de l'écran, sur planche ou non", () => {
-    expect(ringFrom({ box, room: 375, row: false, plate: true, hidden: false })).toEqual({
+  it("arrondie au point", () => {
+    expect(ringFrom({ box, hidden: false, inRail: false })).toEqual({
       top: 10,
       left: 21,
       width: 40,
       height: 30,
-      wide: false,
-      row: false,
-      plate: true,
-      room: 375,
+      inRail: false,
     });
-    const large = { ...box, width: 300 };
-    expect(ringFrom({ box: large, room: 375, row: false, plate: false, hidden: false })?.wide).toBe(
-      true,
-    );
   });
 
-  it("aucun anneau sur ce qu'une fiche ouverte recouvre", () => {
-    expect(ringFrom({ box, room: 375, row: false, plate: false, hidden: true })).toBeNull();
+  it("aucune sur ce qu'une fiche ouverte recouvre", () => {
+    expect(ringFrom({ box, hidden: true, inRail: false })).toBeNull();
   });
 
-  it("le même anneau ne se redessine pas", () => {
-    const a = ringFrom({ box, room: 375, row: false, plate: false, hidden: false });
-    const b = ringFrom({ box, room: 375, row: false, plate: false, hidden: false });
+  it("la même place ne fait rien redessiner", () => {
+    const a = ringFrom({ box, hidden: false, inRail: false });
+    const b = ringFrom({ box, hidden: false, inRail: false });
     expect(sameRing(a, b)).toBe(true);
     expect(sameRing(a, null)).toBe(false);
     expect(sameRing(null, null)).toBe(true);
-    expect(sameRing(a, ringFrom({ box, room: 800, row: false, plate: false, hidden: false }))).toBe(
+    expect(sameRing(a, ringFrom({ box: { ...box, top: 200 }, hidden: false, inRail: false }))).toBe(
       false,
     );
   });

@@ -65,6 +65,7 @@ describe("les gestes sur l'écran du gardien", () => {
       { geste: "tutoOkHarvest", nombre: 5 },
       { geste: "knowLong", nombre: 2 },
       { geste: "tutoFirstFast", nombre: 6 },
+      { geste: "tutoScrolled", nombre: 3 },
       { geste: "tutoGoInconnu", nombre: 9 },
     ]);
     expect(stats?.tutorials).toEqual([
@@ -74,6 +75,7 @@ describe("les gestes sur l'écran du gardien", () => {
     expect(stats?.tutorialTiming.map((total) => [total.gesture, total.label])).toEqual([
       ["tutoFirstFast", "gesture.tutoFirstFast"],
       ["knowLong", "gesture.knowLong"],
+      ["tutoScrolled", "gesture.tutoScrolled"],
     ]);
     expect(stats?.others).toEqual([]);
   });

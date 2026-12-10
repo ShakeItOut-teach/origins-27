@@ -25,16 +25,27 @@ describe("le contenu s'efface quand il cache l'élément montré, pas quand il l
   const pop = { top: 100, left: 60, width: 280, height: 120 };
 
   it("un élément de la page sous le contenu : il s'efface", () => {
-    expect(hidesTarget(pop, { top: 200, left: 100, width: 80, height: 80 })).toBe(true);
+    expect(hidesTarget(pop, { top: 200, left: 100, width: 80, height: 80, inRail: false })).toBe(
+      true,
+    );
   });
 
-  it("le bouton de la crise, dans « Alertes » ouvert : le contenu reste", () => {
-    // L'anneau déborde un peu du bouton : c'est son milieu qui compte.
-    expect(hidesTarget(pop, { top: 96, left: 56, width: 288, height: 60 })).toBe(false);
+  it("une rubrique tout entière sous le contenu, son milieu dedans : il s'efface (ADR 0092)", () => {
+    expect(hidesTarget(pop, { top: 104, left: 242, width: 58, height: 52, inRail: false })).toBe(
+      true,
+    );
+  });
+
+  it("le bouton de la crise, rangé dans « Alertes » ouvert : le contenu reste", () => {
+    expect(hidesTarget(pop, { top: 96, left: 56, width: 288, height: 60, inRail: true })).toBe(
+      false,
+    );
   });
 
   it("un élément à côté : rien à effacer", () => {
-    expect(hidesTarget(pop, { top: 300, left: 60, width: 80, height: 40 })).toBe(false);
+    expect(hidesTarget(pop, { top: 300, left: 60, width: 80, height: 40, inRail: false })).toBe(
+      false,
+    );
   });
 });
 

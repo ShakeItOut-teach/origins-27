@@ -23,17 +23,12 @@ export function overlaps(a: Box, b: Box): boolean {
 
 /**
  * Le contenu ouvert cache-t-il l'élément que montre un tuto ? Oui s'il le recouvre, sauf quand
- * cet élément est dans le contenu lui-même (le bouton de la crise, rangé dans « Alertes ») : son
- * milieu tombe alors dans le contenu, qui reste à l'écran.
+ * cet élément est rangé dans la colonne elle-même (`inRail` : le bouton de la crise, dans
+ * « Alertes »), qui reste alors à l'écran. On le lit dans la page, et non à sa place : une
+ * rubrique sous le contenu, son milieu dedans, est bien cachée (ADR 0092).
  */
-export function hidesTarget(pop: Box, target: Box): boolean {
-  const middle = { top: target.top + target.height / 2, left: target.left + target.width / 2 };
-  const inside =
-    middle.top >= pop.top &&
-    middle.top <= pop.top + pop.height &&
-    middle.left >= pop.left &&
-    middle.left <= pop.left + pop.width;
-  return overlaps(pop, target) && !inside;
+export function hidesTarget(pop: Box, target: Box & { readonly inRail: boolean }): boolean {
+  return overlaps(pop, target) && !target.inRail;
 }
 
 /** Ce que la colonne sait d'un repère pour décider : son nom, et sa marque de réveil. */
@@ -76,7 +71,7 @@ export type RailOpening = "wake" | "touch";
 
 /**
  * Le repère ouvert reste-t-il ouvert, une fois posé à l'écran ? Ouvert de lui-même, il se
- * referme s'il cacherait l'élément que montre un tuto : l'anneau et la flèche suffisent, et son
+ * referme s'il cacherait l'élément que montre un tuto : son cadre et la main suffisent, et son
  * icône reste là. Ouvert d'un toucher, il reste : le joueur l'a voulu, et « Passer » doit
  * toujours être à portée (ADR 0068).
  */

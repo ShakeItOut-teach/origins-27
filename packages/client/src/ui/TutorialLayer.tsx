@@ -1,8 +1,8 @@
 import type { TextKey } from "@o27/data";
 import { fillText } from "../game/researchTree";
 import { tutorialText } from "../game/tutorial";
-import { ARROW, RING_PAD, arrowOf, bandMarks, chapterNumeral } from "../game/tutorialRun";
-import type { Band, Ring } from "../game/tutorialRun";
+import { bandMarks, chapterNumeral } from "../game/tutorialRun";
+import type { Band } from "../game/tutorialRun";
 import { rewardGains } from "../game/tutorialReward";
 import type { TutorialReward } from "../game/tutorialReward";
 import type { TutorialView } from "../game/useTutorial";
@@ -84,60 +84,17 @@ function TutorialGains({ t, reward }: { t: Translate; reward: TutorialReward }) 
   );
 }
 
-/** L'anneau et la flèche gravée : ils ne captent aucun toucher, tout reste jouable. */
-function TutorialRing({ ring }: { ring: Ring }) {
-  const arrow = arrowOf(ring, ring.room);
-  const box = `0 0 ${String(ARROW.width)} ${String(ARROW.height)}`;
-  const tone = ring.plate ? " is-plate" : "";
-  return (
-    <>
-      <div
-        className={`tuto-ring${tone}`}
-        data-testid="tuto-ring"
-        data-plate={ring.plate}
-        aria-hidden="true"
-        style={{
-          top: ring.top - RING_PAD,
-          left: ring.left - RING_PAD,
-          width: ring.width + RING_PAD * 2,
-          height: ring.height + RING_PAD * 2,
-        }}
-      />
-      {arrow !== null && (
-        <svg
-          className={`tuto-arrow${tone}`}
-          data-testid="tuto-arrow"
-          width={ARROW.width}
-          height={ARROW.height}
-          viewBox={box}
-          aria-hidden="true"
-          style={{
-            top: arrow.top,
-            left: arrow.left,
-            transform: `rotate(${String(arrow.turn)}deg)`,
-          }}
-        >
-          <path d="M4 13 H54" />
-          <path d="M44 4 L58 13 L44 22" />
-          <path d="M4 7 L11 13 L4 19" />
-          <path d="M11 7 L18 13 L11 19" />
-        </svg>
-      )}
-    </>
-  );
-}
-
 /**
- * Les tutos à l'écran : l'anneau sur le geste à faire, et « À savoir » quand c'est fait
- * (l'objectif est dans la colonne de gauche). Rien ne bloque : « Passer » est toujours là,
- * « À savoir » s'efface au premier toucher.
+ * Les tutos à l'écran : « À savoir » quand c'est fait (l'objectif est dans la colonne de gauche).
+ * Le cadre du geste à faire n'est pas dessiné ici : il est posé sur l'élément lui-même
+ * (ADR 0092, `game/tutorialFrame.ts`). Rien ne bloque : « Passer » est toujours là, « À savoir »
+ * s'efface au premier toucher.
  */
 export function TutorialLayer({ t, view }: { t: Translate; view: TutorialView }) {
   const know = view.session.know;
   const text: TextKey | null = know === null ? null : `tuto.${know.id}.know`;
   return (
     <>
-      {view.ring !== null && <TutorialRing ring={view.ring} />}
       {text !== null && (
         <aside className="tuto-know" data-tuto-know="" data-testid="tuto-know" aria-live="polite">
           <p className="tuto-kicker">{t("tuto.done")}</p>

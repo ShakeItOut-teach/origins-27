@@ -81,7 +81,7 @@ function useClose(
 export function InfoRail(props: {
   readonly name: string;
   readonly items: readonly RailItem[];
-  readonly avoid: Box | null;
+  readonly avoid: (Box & { readonly inRail: boolean }) | null;
 }) {
   const { items, avoid } = props;
   const [opened, setOpened] = useState<Opened>(null);

@@ -109,7 +109,7 @@ export function canTeach(steps: readonly TutorialStep[], context: TabsContext): 
 }
 
 /**
- * Ce que l'anneau entoure pour mener à un endroit : l'onglet si l'on n'y est pas, sinon la
+ * Ce que le cadre entoure pour mener à un endroit : l'onglet si l'on n'y est pas, sinon la
  * rubrique.
  */
 export function placeSelector(here: Place, place: TutorialPlace): string {

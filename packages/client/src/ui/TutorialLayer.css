@@ -1,9 +1,9 @@
 /*
- * Les tutos (ADR 0068, ADR 0085). L'objectif se lit dans le repère « Tuto en cours » de la
- * colonne de gauche ; ouvert de lui-même, il se referme s'il cacherait l'élément montré, et
- * « Passer » y reste toujours à un toucher. L'anneau et la flèche sont posés devant tout, sans
- * capter aucun toucher. « À savoir » se pose au-dessus de la barre des onglets. Rien ne clignote
- * ni ne grossit (charte, § 8).
+ * Les tutos (ADR 0068, ADR 0085, ADR 0092). L'objectif se lit dans le repère « Tuto en cours » de
+ * la colonne de gauche ; ouvert de lui-même, il se referme s'il cacherait l'élément montré, et
+ * « Passer » y reste toujours à un toucher. Le cadre et la petite main sont posés sur l'élément
+ * montré lui-même : ils défilent avec lui, sans capter aucun toucher. « À savoir » se pose
+ * au-dessus de la barre des onglets. Rien ne clignote ni ne grossit (charte, § 8).
  */
 
 .tuto-band {
@@ -60,31 +60,79 @@
   text-decoration: underline;
 }
 
-.tuto-ring,
-.tuto-arrow {
-  position: fixed;
-  z-index: var(--layer-tuto);
+/*
+ * Le cadre du tuto (ADR 0092, demande du propriétaire du 10/12/2026 : « encadré sans aucun
+ * calcul »). L'élément montré porte la marque `data-tuto-ring` : un double filet de bleu de
+ * Prusse épais l'entoure et respire doucement (son encre pâlit puis revient), sans grossir ; sur
+ * la planche noire, le bleu de la planche. « Réduire les animations » le laisse fixe.
+ */
+[data-tuto-ring] {
+  --tuto-ink: var(--prussian);
+  --tuto-hand-ink: var(--tuto-ink);
+  --tuto-hand-top: min(42%, calc(100% - 34px));
+  --tuto-hand-left: calc(100% - min(50%, 28px) - 14px);
+  outline: 5px double var(--tuto-ink);
+  outline-offset: 2px;
+  animation: tuto-breath var(--dur-tuto-breath) var(--ease-natural) infinite alternate;
+}
+
+.lens [data-tuto-ring]:not(.lens-canvas) {
+  --tuto-ink: var(--plate-prussian);
+}
+
+/* La cellule elle-même : le cadre passe hors de la couronne graduée, la main se pose sur elle. */
+.lens-canvas[data-tuto-ring] {
+  --tuto-hand-ink: var(--plate-prussian);
+  --tuto-hand-top: 58%;
+  --tuto-hand-left: calc(50% - 15px);
+  outline-offset: 16px;
+}
+
+/* Un élément pas encore placé le devient, pour que la main s'accroche à lui (tutorialFrame.ts). */
+[data-tuto-ring="anchor"] {
+  position: relative;
+}
+
+/*
+ * La petite main collée au bouton (`::after`) : le bout du doigt un peu au-dessus de son milieu
+ * (à 28 points de son bord droit s'il est large), la main dessous, entière même dans un bouton
+ * rond. Elle est détourée de papier (`::before`, la même main un peu plus grande) pour se lire
+ * sur un bouton bleu comme sur la planche noire. Elle ne capte aucun toucher. L'attribut est
+ * écrit deux fois pour passer devant le `::before` et le `::after` qu'un élément aurait déjà.
+ */
+[data-tuto-ring][data-tuto-ring]::before {
+  content: "";
+  position: absolute;
+  z-index: var(--layer-tuto-hand);
+  top: var(--tuto-hand-top);
+  left: var(--tuto-hand-left);
+  margin: -2px 0 0 -2px;
+  width: 34px;
+  height: 34px;
+  background: var(--paper);
+  -webkit-mask: var(--tuto-hand) center / contain no-repeat;
+  mask: var(--tuto-hand) center / contain no-repeat;
   pointer-events: none;
-  color: var(--prussian);
 }
 
-.tuto-ring {
-  border: 2px solid currentcolor;
-  border-radius: var(--radius);
-  outline: 1px solid currentcolor;
-  outline-offset: 4px;
+[data-tuto-ring][data-tuto-ring]::after {
+  content: "";
+  position: absolute;
+  z-index: var(--layer-tuto-hand);
+  top: var(--tuto-hand-top);
+  left: var(--tuto-hand-left);
+  width: 30px;
+  height: 30px;
+  background: var(--tuto-hand-ink);
+  -webkit-mask: var(--tuto-hand) center / contain no-repeat;
+  mask: var(--tuto-hand) center / contain no-repeat;
+  pointer-events: none;
 }
 
-.tuto-ring.is-plate,
-.tuto-arrow.is-plate {
-  color: var(--plate-prussian);
-}
-
-.tuto-arrow {
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 2;
-  stroke-linecap: round;
+@keyframes tuto-breath {
+  to {
+    outline-color: color-mix(in srgb, var(--tuto-ink) 35%, transparent);
+  }
 }
 
 .tuto-know {
