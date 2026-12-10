@@ -1,22 +1,30 @@
 import { describe, expect, it } from "vitest";
-import { SHEET, revealTarget, screenRoom } from "./tutorialReveal";
+import { FIXED_BARS, SHEET, revealTarget, screenRoom } from "./tutorialReveal";
 import type { Revealable } from "./tutorialReveal";
 
 /** La fiche de l'essai : de 400 à 800 px du haut de l'écran, qui en fait 812. */
 const SHEET_BOX = { top: 400, bottom: 800 };
-const SCREEN = { top: 0, bottom: 812 };
+const SCREEN = (): { top: number; bottom: number } => ({ top: 0, bottom: 812 });
 
-/** Un élément pour l'essai : sa place, dans une fiche ou non, et les défilements demandés. */
+/**
+ * Un élément pour l'essai : sa place (son haut, son bord gauche), dans une fiche, dans la page ou dans une barre qui ne
+ * défile pas, et les défilements demandés.
+ */
 function element(
   top: number,
-  inSheet = true,
+  place: "sheet" | "page" | "bar" = "sheet",
+  left = 100,
 ): Revealable & { readonly scrolls: ScrollIntoViewOptions[] } {
   const scrolls: ScrollIntoViewOptions[] = [];
+  const parents = new Map([
+    [SHEET, place === "sheet"],
+    [FIXED_BARS, place === "bar"],
+  ]);
   return {
     scrolls,
     closest: (selector) =>
-      inSheet && selector === SHEET ? { getBoundingClientRect: () => SHEET_BOX } : null,
-    getBoundingClientRect: () => ({ top, bottom: top + 48 }),
+      parents.get(selector) === true ? { getBoundingClientRect: () => SHEET_BOX } : null,
+    getBoundingClientRect: () => ({ top, bottom: top + 48, left, right: left + 200 }),
     scrollIntoView: (options) => {
       scrolls.push(options);
     },
@@ -50,7 +58,7 @@ describe("ramener dans la vue de sa fiche, ou de l'écran, ce que montre un tuto
   });
 
   it("hors d'une fiche, plus bas que l'écran : la page défile jusqu'à lui, une fois (ADR 0092)", () => {
-    const row = element(900, false);
+    const row = element(900, "page");
     const done = new WeakSet();
     expect(revealTarget(row, done, SCREEN)).toBe(true);
     expect(revealTarget(row, done, SCREEN)).toBe(false);
@@ -58,29 +66,49 @@ describe("ramener dans la vue de sa fiche, ou de l'écran, ce que montre un tuto
   });
 
   it("hors d'une fiche, déjà à l'écran : rien ne bouge", () => {
-    const tab = element(700, false);
+    const tab = element(700, "page");
     expect(revealTarget(tab, new WeakSet(), SCREEN)).toBe(false);
     expect(tab.scrolls).toHaveLength(0);
   });
 });
 
 describe("la place laissée par l'en-tête et la barre des onglets (ADR 0092)", () => {
+  const WIDE = { left: 0, right: 375 };
+  const ROW = { top: 0, bottom: 0, left: 100, right: 300 };
+
   it("au téléphone : entre les compteurs en haut et les onglets en bas", () => {
     const bars = [
-      { top: 0, bottom: 96 },
-      { top: 480, bottom: 560 },
+      { top: 0, bottom: 96, ...WIDE },
+      { top: 480, bottom: 560, ...WIDE },
     ];
-    expect(screenRoom(560, bars)).toEqual({ top: 96, bottom: 480 });
+    expect(screenRoom(560, bars, ROW)).toEqual({ top: 96, bottom: 480 });
   });
 
-  it("une colonne d'onglets haute comme l'écran ne réduit rien", () => {
-    expect(screenRoom(800, [{ top: 0, bottom: 800 }])).toEqual({ top: 0, bottom: 800 });
+  it("à l'ordinateur, la colonne des onglets, à gauche, ne réduit rien à côté d'elle", () => {
+    const bars = [
+      { top: 0, bottom: 100, left: 0, right: 1280 },
+      { top: 80, bottom: 484, left: 24, right: 256 },
+    ];
+    const rubric = { top: 150, bottom: 202, left: 420, right: 480 };
+    expect(screenRoom(900, bars, rubric)).toEqual({ top: 100, bottom: 900 });
+    const shown = element(150, "page", 420);
+    const room = (box: typeof rubric): { top: number; bottom: number } =>
+      screenRoom(900, bars, box);
+    expect(revealTarget(shown, new WeakSet(), room)).toBe(false);
+    expect(shown.scrolls).toHaveLength(0);
   });
 
   it("une ligne cachée sous les onglets n'est pas visible : l'écran défile jusqu'à elle", () => {
-    const row = element(482, false);
-    const room = screenRoom(560, [{ top: 480, bottom: 560 }]);
-    expect(revealTarget(row, new WeakSet(), room)).toBe(true);
+    const row = element(482, "page");
+    const bars = [{ top: 480, bottom: 560, ...WIDE }];
+    expect(revealTarget(row, new WeakSet(), (box) => screenRoom(560, bars, box))).toBe(true);
     expect(row.scrolls).toEqual([{ block: "center" }]);
+  });
+
+  it("un onglet rangé dans la barre des onglets n'est jamais caché par elle : rien ne défile", () => {
+    const tab = element(751, "bar");
+    const bars = [{ top: 748, bottom: 812, ...WIDE }];
+    expect(revealTarget(tab, new WeakSet(), (box) => screenRoom(812, bars, box))).toBe(false);
+    expect(tab.scrolls).toHaveLength(0);
   });
 });

@@ -6,7 +6,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { currentStep, readTutorialMemory, ringTarget, saveTutorialMemory } from "./tutorial";
 import { MARK_SELECTORS, isAtPlace, placeSelector } from "./tutorialMarks";
-import { revealTarget, screenRoom } from "./tutorialReveal";
+import { FIXED_BARS, revealTarget, screenRoom } from "./tutorialReveal";
+import type { Span } from "./tutorialReveal";
 import { moveFrame } from "./tutorialFrame";
 import {
   advance,
@@ -78,9 +79,6 @@ const markShown = (mark: TutorialMark): boolean => shown(MARK_SELECTORS[mark]) !
 /** Les éléments déjà ramenés dans la vue de leur fiche. */
 const revealed = new WeakSet();
 
-/** Les barres qui ne défilent pas : les compteurs, la rangée des rubriques posée en bas, les onglets. */
-const FIXED_BARS = ".counters, .rubrics.is-docked, .tabbar";
-
 const veilOpen = (): boolean => document.querySelector(".veil") !== null;
 
 function sceneOf(input: TutorialInput): Scene {
@@ -114,8 +112,13 @@ function targetOf(
     inRail: element.closest(".info-rail") !== null,
   });
   if (ring === null) return null;
-  const bars = [...document.querySelectorAll(FIXED_BARS)].map((bar) => bar.getBoundingClientRect());
-  if (revealTarget(element, revealed, screenRoom(window.innerHeight, bars))) {
+  const screen = (box: Span): { top: number; bottom: number } =>
+    screenRoom(
+      window.innerHeight,
+      [...document.querySelectorAll(FIXED_BARS)].map((bar) => bar.getBoundingClientRect()),
+      box,
+    );
+  if (revealTarget(element, revealed, screen)) {
     noteGesture("tutoScrolled");
   }
   return { element, ring };

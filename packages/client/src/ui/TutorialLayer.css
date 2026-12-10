@@ -64,15 +64,25 @@
  * Le cadre du tuto (ADR 0092, demande du propriétaire du 10/12/2026 : « encadré sans aucun
  * calcul »). L'élément montré porte la marque `data-tuto-ring` : un double filet de bleu de
  * Prusse épais l'entoure et respire doucement (son encre pâlit puis revient), sans grossir ; sur
- * la planche noire, le bleu de la planche. « Réduire les animations » le laisse fixe.
+ * la planche noire, le bleu de la planche. « Réduire les animations » le laisse fixe. Sa
+ * respiration, `tuto-breath`, est rangée avec les autres effets (`theme/motion.css`).
  */
 [data-tuto-ring] {
   --tuto-ink: var(--prussian);
+  --tuto-offset: 2px;
   --tuto-hand-ink: var(--tuto-ink);
   --tuto-hand-top: min(42%, calc(100% - 34px));
   --tuto-hand-left: calc(100% - min(50%, 28px) - 14px);
+}
+
+/*
+ * Le cadre lui-même. L'attribut est écrit trois fois pour passer devant ce que l'élément montré
+ * porte déjà : le contour du focus, ou l'appel d'une case libre prête (`.slot.is-ready`), dont
+ * la respiration laisse place à celle du cadre tant qu'il est montré.
+ */
+[data-tuto-ring][data-tuto-ring][data-tuto-ring] {
   outline: 5px double var(--tuto-ink);
-  outline-offset: 2px;
+  outline-offset: var(--tuto-offset);
   animation: tuto-breath var(--dur-tuto-breath) var(--ease-natural) infinite alternate;
 }
 
@@ -85,7 +95,7 @@
   --tuto-hand-ink: var(--plate-prussian);
   --tuto-hand-top: 58%;
   --tuto-hand-left: calc(50% - 15px);
-  outline-offset: 16px;
+  --tuto-offset: 16px;
 }
 
 /* Un élément pas encore placé le devient, pour que la main s'accroche à lui (tutorialFrame.ts). */
@@ -127,12 +137,6 @@
   -webkit-mask: var(--tuto-hand) center / contain no-repeat;
   mask: var(--tuto-hand) center / contain no-repeat;
   pointer-events: none;
-}
-
-@keyframes tuto-breath {
-  to {
-    outline-color: color-mix(in srgb, var(--tuto-ink) 35%, transparent);
-  }
 }
 
 .tuto-know {

@@ -11,7 +11,8 @@ import { TutorialBand, TutorialLayer } from "../ui/TutorialLayer";
 
 /**
  * Les tutos à l'écran : le hook lit la mémoire de l'appareil au premier rendu, sans rien
- * commencer avant que l'écran soit là ; la couche affiche le bandeau, l'anneau et « À savoir ».
+ * commencer avant que l'écran soit là ; la couche affiche le bandeau et « À savoir » ; le cadre est posé sur l'élément lui-même
+ * (ADR 0092).
  */
 function shelf(saved: string | null): Pick<Storage, "getItem" | "setItem"> {
   const data = new Map<string, string>();

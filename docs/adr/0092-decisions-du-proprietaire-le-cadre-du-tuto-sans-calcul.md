@@ -41,8 +41,11 @@ lui : les questions et leurs choix ont été écrits pour lui. Les captures sont
 2. **Le cadre** : un double filet de 5 points, en bleu de Prusse (`--prussian`), à 2 points de
    l'élément. Sur la planche noire, c'est le bleu de la planche (`--plate-prussian`). Autour de
    la cellule, il passe hors de la couronne graduée. Il respire : son encre pâlit puis revient,
-   en 1,6 s (`--dur-tuto-breath`, courbe `--ease-natural`), sans grossir. « Réduire les
-   animations » le laisse fixe, comme toutes les animations (`theme/app.css`).
+   en 1,6 s (`--dur-tuto-breath`, courbe `--ease-natural`, effet `tuto-breath` rangé dans
+   `theme/motion.css`), sans grossir. Il respire sur tout élément montré : il passe devant le
+   contour du focus et devant l'appel d'une case libre prête, qui laisse sa propre respiration
+   au cadre tant qu'il est montré. « Réduire les animations » le laisse fixe, comme toutes les
+   animations (`theme/app.css`).
 3. **La main** (`--tuto-hand`, une forme sans couleur) est un `::after` de l'élément, posée dans
    le cadre :
    - le bout du doigt est un peu au-dessus du milieu, ou à 28 points du bord droit si l'élément
@@ -58,9 +61,12 @@ lui : les questions et leurs choix ont été écrits pour lui. Les captures sont
 
 4. **Un élément hors de vue fait défiler l'écran une fois** (`game/tutorialReveal.ts`) : dans sa
    fiche, comme avant, ou dans la page. La place visible est celle que laissent les barres qui ne
-   défilent pas : les compteurs en haut, les rubriques posées en bas et les onglets
-   (`screenRoom`). Une ligne cachée sous les onglets n'est donc pas visible. Ensuite, le joueur
-   garde la main pour faire défiler.
+   défilent pas, au-dessus et au-dessous de l'élément : les compteurs en haut, les rubriques
+   posées en bas et les onglets (`screenRoom`). Une ligne cachée sous les onglets n'est donc
+   pas visible. La colonne des onglets, à gauche sur un grand écran, ne cache rien à côté d'elle.
+   Un élément rangé dans une de ces barres (un onglet, une rubrique posée en bas) est toujours à
+   l'écran : rien ne défile. Déjà visible, rien ne bouge. Ensuite, le joueur garde la main pour
+   faire défiler.
 5. **Rien d'autre ne change** : pas de voile, tout l'écran reste jouable.
 6. **La place de l'élément est encore lue** pour une seule chose : refermer « Tuto en cours »
    ouvert de lui-même s'il cacherait l'élément (ADR 0085). On ne la lit plus d'après le milieu de

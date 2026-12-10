@@ -154,3 +154,13 @@
     transform: translateX(2px);
   }
 }
+
+/*
+ * Le cadre d'un tuto qui respire (`--dur-tuto-breath`, ADR 0092) : son encre pâlit puis revient,
+ * sans fin et sans grossir. Le cadre est posé sur l'élément montré (ui/TutorialLayer.css).
+ */
+@keyframes tuto-breath {
+  to {
+    outline-color: color-mix(in srgb, var(--tuto-ink) 35%, transparent);
+  }
+}

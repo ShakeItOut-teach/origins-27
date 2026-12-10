@@ -93,7 +93,7 @@ describe("toucher un repère", () => {
 });
 
 describe("un repère ouvert qui cacherait l'élément montré", () => {
-  it("ouvert de lui-même, il se referme : l'anneau suffit, l'icône reste", () => {
+  it("ouvert de lui-même, il se referme : le cadre et la main suffisent, l'icône reste", () => {
     expect(staysOpen("wake", true)).toBe(false);
     expect(staysOpen("wake", false)).toBe(true);
   });
