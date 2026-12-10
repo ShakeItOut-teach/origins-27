@@ -179,9 +179,11 @@ export const PATHS = {
       troop: "coccolithophore",
       effects: [{ stat: "defense", percent: 15, perZonePercent: 0 }],
     },
-    // L'entretien de toutes les cellules filles. Les bonus d'entretien s'additionnent : au jour
-    // 17, les autres en font déjà −54 % chez les robots, −61 % au jour 27. Deux points y allègent
-    // l'entretien réel de 4 à 5 % ; les 10 points d'avant, de 22 à 26 % (RJ-09, ADR 0079).
+    // L'entretien de toutes les cellules filles. Les bonus d'entretien s'additionnent. Avec le
+    // tirage de saison (RJ-09, ADR 0079), les autres en faisaient −54 % au jour 17 chez les
+    // robots, −61 % au jour 27 : deux points y allégeaient l'entretien réel de 4 à 5 %, les
+    // 10 points d'avant de 22 à 26 %. Sans le tirage, la pile touche le plancher de −75 % vers
+    // le jour 15 et ces deux points n'y ajoutent plus rien (journal d'équilibrage, 10/12/2026).
     colony: {
       ...PLAIN,
       fork: "body",

@@ -184,9 +184,11 @@ describe("ce que change chaque branche du corps, et rien d'autre (ADR 0069, aucu
   });
 
   // ADR 0079 : la Colonie, sans risque, ne doit plus être la branche qui fait tout. Les bonus
-  // d'entretien s'additionnent : au jour 17, les robots en ont déjà −54 %, −61 % au jour 27
-  // (journal d'équilibrage, RJ-09). Ses points se retirent alors d'un entretien déjà réduit, et
-  // l'allègent bien plus que leur chiffre : −10 points y valaient −22 à −26 % d'entretien réel.
+  // d'entretien s'additionnent : avec le tirage de saison, les robots en avaient −54 % au jour 17,
+  // −61 % au jour 27 (journal d'équilibrage, RJ-09). Ses points se retirent alors d'un entretien
+  // déjà réduit, et l'allègent bien plus que leur chiffre : −10 points y valaient −22 à −26 %
+  // d'entretien réel. Sans le tirage, la pile touche le plancher de −75 % vers le jour 15
+  // (journal, 10/12/2026) ; ce test garde le cas d'une pile encore sous le plancher.
   it("au plus fort des autres bonus de la saison, la Colonie n'allège l'entretien que de 6 % au plus", () => {
     // Un Noyau au niveau 28 à 31 : −54 à −60 % d'entretien sans la Colonie.
     for (const nucleus of [28, 29, 30, 31]) {
