@@ -3,8 +3,8 @@
  * remplacent les mots « Jour », « ? », « Aa » et « EN ». Grille de 48 points ; la gravure est
  * ajoutée par `game/engrave`.
  */
-import type { Layer } from "../game/engrave";
-import { beads, blot, body, circle, dot, ellipse, spokes, star, stroke } from "../game/engrave";
+import type { Layer } from "./engrave";
+import { beads, blot, body, circle, dot, ellipse, spokes, star, stroke } from "./engrave";
 
 export type ScreenGlyph =
   "account" | "day" | "help" | "words" | "lang" | "alert" | "tuto" | "events";

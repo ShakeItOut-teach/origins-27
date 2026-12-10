@@ -2,9 +2,9 @@
  * Les icônes gravées des rubriques du classement et de l'alliance (ADR 0089). Grille de 48
  * points ; la gravure est ajoutée par `game/engrave`.
  */
-import type { Layer } from "../game/engrave";
-import { body, circle, dot, ellipse, star, stroke } from "../game/engrave";
-import type { Rubrics } from "../game/tabs";
+import type { Layer } from "./engrave";
+import { body, circle, dot, ellipse, star, stroke } from "./engrave";
+import type { Rubrics } from "./tabs";
 
 type Part = Rubrics["ranking"] | Rubrics["alliance"];
 

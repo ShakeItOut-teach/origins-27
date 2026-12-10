@@ -5,7 +5,7 @@ import type { Tab, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { Glyph } from "./Glyph";
-import { TAB_GLYPHS } from "./glyphs";
+import { TAB_GLYPHS } from "../game/glyphs";
 import { useNameBubble } from "./NameBubble";
 import { useIdleMeasure, useKeyShortcuts } from "./tabBarHooks";
 import { WaitBadge } from "./WaitBadge";

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { TABS } from "../game/tabs";
 import type { Rubric } from "../game/tabs";
 import { Glyph } from "./Glyph";
-import { rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
+import { rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "../game/glyphs";
 
 /** Toutes les rubriques des onglets (game/tabs.ts, `Rubrics`). */
 const RUBRICS: readonly Rubric[] = [

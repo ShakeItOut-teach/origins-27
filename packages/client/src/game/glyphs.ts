@@ -2,8 +2,8 @@
  * Où trouver l'icône gravée d'un onglet, d'une rubrique ou d'un bouton de l'écran (ADR 0089).
  * Un onglet ou une rubrique ajouté sans icône est refusé par le compilateur.
  */
-import type { Layer } from "../game/engrave";
-import type { Rubric } from "../game/tabs";
+import type { Layer } from "./engrave";
+import type { Rubric } from "./tabs";
 import { OCEAN_GLYPH, RUBRIC_GLYPHS_A } from "./glyphsRubricsA";
 import { RUBRIC_GLYPHS_B } from "./glyphsRubricsB";
 

@@ -3,9 +3,9 @@
  * nom : on la comprend sans la lire. Les formes sont sur une grille de 48 points ; la gravure
  * (ombre, lavis, hachures, pointillé) est ajoutée par `game/engrave`.
  */
-import type { Layer } from "../game/engrave";
-import { body, circle, dot, ellipse, laurel, star, stroke } from "../game/engrave";
-import type { Tab } from "../game/tabs";
+import type { Layer } from "./engrave";
+import { body, circle, dot, ellipse, laurel, star, stroke } from "./engrave";
+import type { Tab } from "./tabs";
 
 /** Le champignon-coffre des quêtes : le chapeau tacheté d'une amanite (charte, § 7). */
 const SPOTS: readonly (readonly [number, number, number])[] = [

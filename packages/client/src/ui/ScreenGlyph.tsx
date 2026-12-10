@@ -1,6 +1,6 @@
 import { Glyph } from "./Glyph";
-import { SCREEN_GLYPHS } from "./glyphs";
-import type { ScreenGlyph as Id } from "./glyphs";
+import { SCREEN_GLYPHS } from "../game/glyphs";
+import type { ScreenGlyph as Id } from "../game/glyphs";
 import "./ScreenGlyph.css";
 
 /**

@@ -8,7 +8,7 @@ import type { Lang } from "../game/text";
 import type { TutorialView } from "../game/useTutorial";
 import { openingName } from "./CalendarSheet";
 import { Glyph } from "./Glyph";
-import { SCREEN_GLYPHS } from "./glyphs";
+import { SCREEN_GLYPHS } from "../game/glyphs";
 import { InfoRail } from "./InfoRail";
 import type { RailItem } from "./InfoRail";
 import { TutorialBand } from "./TutorialLayer";

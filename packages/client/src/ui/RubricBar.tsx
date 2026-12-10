@@ -4,7 +4,7 @@ import type { Rubric, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { Glyph } from "./Glyph";
-import { rubricGlyph } from "./glyphs";
+import { rubricGlyph } from "../game/glyphs";
 import { useNameBubble } from "./NameBubble";
 import { WaitBadge } from "./WaitBadge";
 import "./RubricBar.css";

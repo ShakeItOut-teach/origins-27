@@ -2,9 +2,9 @@
  * Les icônes gravées des rubriques de la carte, de l'évolution, des quêtes et des rivaux
  * (ADR 0089). Grille de 48 points ; la gravure est ajoutée par `game/engrave`.
  */
-import type { Layer } from "../game/engrave";
-import { body, circle, dot, ellipse, spokes, star, stroke } from "../game/engrave";
-import type { Rubrics } from "../game/tabs";
+import type { Layer } from "./engrave";
+import { body, circle, dot, ellipse, spokes, star, stroke } from "./engrave";
+import type { Rubrics } from "./tabs";
 import { SCREEN_GLYPHS } from "./glyphsScreen";
 
 type Part = Rubrics["map"] | Rubrics["evolve"] | Rubrics["quests"] | Rubrics["rivals"];
