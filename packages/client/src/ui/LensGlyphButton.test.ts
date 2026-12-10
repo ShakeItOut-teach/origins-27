@@ -22,14 +22,13 @@ describe("un bouton de la goutte ou de l'océan, sans texte (ADR 0090)", () => {
   it("montre l'icône gravée et rien d'écrit ; son nom est dit aux lecteurs d'écran", () => {
     const markup = html();
     expect(markup).toContain('aria-label="Récolte auto"');
-    expect(markup).toContain("lens-glyph");
+    expect(markup).toContain('data-testid="auto-harvest"');
     expect(markup).toContain("<svg");
     expect(seen(markup)).toBe("");
   });
 
   it("le nombre ou l'état se lit dans la marque du coin, et en entier pour les lecteurs", () => {
     const markup = html({ pressed: true, mark: "✓", voice: "Récolte auto : oui" });
-    expect(markup).toContain("is-on");
     expect(markup).toContain('aria-label="Récolte auto : oui"');
     expect(markup).toContain('aria-pressed="true"');
     expect(markup).toContain('data-testid="auto-harvest-mark"');

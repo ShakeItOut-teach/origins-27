@@ -22,7 +22,7 @@ describe("le bouton des calques (QV-16, sans texte depuis l'ADR 0090)", () => {
   it("un calque éteint : le bouton le signale", () => {
     const shown = html(false, "fr", { ...SHOW_ALL, deposits: false });
     expect(shown).toContain('aria-label="Calques · 2/3"');
-    expect(shown).toContain("is-on");
-    expect(html(false)).not.toContain("is-on");
+    expect(shown).toMatch(/data-testid="map-filter-open-mark">2\/3</);
+    expect(html(false)).toMatch(/data-testid="map-filter-open-mark">3\/3</);
   });
 });
