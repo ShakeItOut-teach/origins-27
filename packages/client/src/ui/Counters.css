@@ -161,15 +161,6 @@
  * nombres, les compteurs passent à la ligne comme ailleurs, et l’océan descend d’autant : rien
  * n’est coupé, rien n’est caché.
  */
-.page {
-  /* La hauteur d’une ligne de compteurs dans l’océan, et celle de la barre sur une seule ligne. */
-  --counters-ocean-line: 22px;
-  --counters-ocean-room: calc(
-    max(var(--space-2), env(safe-area-inset-top)) + var(--counters-ocean-line) + var(--space-2) +
-      3px
-  );
-}
-
 .page:has(.lens-world) .counters {
   z-index: var(--layer-counters-ocean);
   align-items: center;

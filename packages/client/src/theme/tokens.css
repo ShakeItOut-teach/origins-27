@@ -158,4 +158,11 @@
   /* La hauteur de la barre des compteurs, avant qu'elle soit mesurée (game/useRoom.ts) : la
      rangée des repères du haut, puis une ligne de compteurs. */
   --counters-room: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + 44px);
+  /* Dans l’océan, la barre des compteurs (ui/Counters.css, ADR 0091) : la hauteur d’une ligne de
+     compteurs, puis celle de la barre sur une seule ligne. L’océan descend de ce qu’elle a de plus. */
+  --counters-ocean-line: 22px;
+  --counters-ocean-room: calc(
+    max(var(--space-2), env(safe-area-inset-top)) + var(--counters-ocean-line) + var(--space-2) +
+      3px
+  );
 }
