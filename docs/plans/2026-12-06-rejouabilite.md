@@ -157,7 +157,29 @@ prêt pour la saison de janvier vient après.
 - **Suites (tâches à part, après RJ-03) :**
   - `equilibrage` : regarder Sobriété, qui pèse lourd maintenant qu'elle ne dort plus
     (journal, entrée RJ-03), et refaire au monde 27 les mesures de RJ-04 à RJ-09, faites quand
-    Sobriété et Enzymes y dormaient ;
+    Sobriété et Enzymes y dormaient. **Mesuré le 10/12/2026, aucun chiffre changé** (journal,
+    entrée « Sobriété pesée ») : Sobriété domine les onze autres (+60 à +74 % de puissance aux
+    jours 13 à 17, +43 à +98 % à la fermeture ; Enzymes +14 à +31 % aux jours 13 à 27,
+    Réparation rapide +5 à +37 %). Cause : les réductions d'entretien s'additionnent (Noyau, Dormance, alliance,
+    Sobriété) et passent le plancher de −75 % vers le jour 15. **Décision du propriétaire
+    attendue**, entre :
+    - Sobriété à **−2 %** par niveau : son poids est coupé de moitié aux jours 9 à 13 et baisse
+      encore de 6 à 14 points au jour 17 (la pile n'y est pas encore au plancher), mais rien ne
+      change à partir du jour 21 (le plancher) ; elle reste loin devant. Puissance −19 à −21 %
+      au jour 13, la même à la fermeture ;
+    - Sobriété à **−1 %** par niveau : elle revient au niveau d'Enzymes (+14 à +15 % au jour 13),
+      mais toute la saison y perd (−31 à −34 % de puissance au jour 13, −3 à −17 % à la
+      fermeture ; récolteur du monde 27 du 26ᵉ au 34ᵉ rang), la Colonie repasse en tête du corps
+      (6,1 à 7,4 points chez le récolteur), et une baisse en pleine saison ferait mourir de faim
+      plus d'un quart de l'armée d'un joueur au jour 13 ;
+    - ou la règle à `backend-senior` : chaque réduction d'entretien retirée de l'entretien déjà
+      réduit (la règle de la Colonie, spécification des 27 chemins, partie 16, point 10, étendue
+      à toutes) ; estimée, pas mesurée : Sobriété vers +32 à +43 %, mais les armées de tous
+      fondraient d'un tiers environ.
+
+    Une baisse forte se fait entre deux saisons (ou avec une règle de passage), jamais en
+    pleine saison ;
+
   - `backend-senior` : noter en ligne l'évolution choisie (`research:<évolution>` dans
     `usage_ordres`, comme `choosePath`), avec son test serveur, pour voir la répartition chez
     les vrais joueurs (`C-17`).
@@ -316,28 +338,37 @@ prêt pour la saison de janvier vient après.
   - la Colonie est baissée, de −10 % à −2 % d'entretien (ADR 0079, décision 2). Au monde 27,
     elle reste en tête du corps, de 2,9 à 7,9 points devant la Coque. La cible de moins de
     6 points entre la Coque et la Colonie est tenue aux rythmes « dix » et agressif, pas chez le
-    récolteur (6,3 à 7,9 points aux jours 21 à 27) ;
+    récolteur (6,3 à 7,9 points aux jours 21 à 27). Ces mesures datent du tirage de saison ;
+    remesurées sans lui le 10/12/2026, la Colonie n'est plus nettement en tête (« Reste à
+    faire », plus bas) ;
   - la suite 2 de l'audit des 27 chemins, que le propriétaire a reprise selon la session
     « Audit » (ADR 0079) : la Guetteuse passe de 4/11 à 3/7, la Verrière de 1/4 à 1/5. Au rythme
     « dix », dans deux séries de mondes, la perception et le souffle tiennent sous 6 points
     toute la saison. Au rythme agressif (monde 27) : la perception aussi ; le souffle jusqu'au
     jour 24, ses jours 26 et 27 ne se lisent pas (écarts de −32 % à +69 % d'une graine à
-    l'autre). Le rythme récolteur n'a pas été mesuré pour ces deux fourches.
+    l'autre). Le rythme récolteur n'a pas été mesuré pour ces deux fourches (il l'est depuis le
+    10/12/2026, sans le tirage : plus bas).
 
   Reste à faire :
-  - **remesurer sans le tirage** (RJ-03, journal d'équilibrage du 08/12/2026) : le monde 27,
-    où ces mesures ont été faites, endormait Sobriété et Enzymes. Sans le tirage, l'armée des
-    robots y double presque et leur puissance de fermeture monte de 57 % en médiane ; l'écart
-    entre branches qui touchent à l'entretien (la Colonie) est à refaire sur cette base ;
-  - **la Colonie** : qu'elle ne soit plus la meilleure branche du corps (notre but, ADR 0079)
-    et la cible chez le récolteur. Par la règle de la spécification (partie 16, point 10 :
-    retirer son pourcentage de l'entretien déjà réduit, à écrire par `backend-senior`), ou
-    par −1 % (mesuré aux rythmes « dix » et récolteur : la cible y tient, la Colonie reste un
-    peu devant) ;
-  - **des mesures qui manquent** : le souffle au rythme agressif aux jours 26 et 27 (illisible
-    sur neuf graines), et le rythme récolteur pour le souffle et la perception ;
-  - **la Coque chez le récolteur** : elle passe sous la saison sans corps aux jours 24 à 27
-    (−3,3 % au jour 24) ; sa troupe coûte 380 briques. À comprendre ;
+  - **remesuré sans le tirage le 10/12/2026** (journal, entrée « Sobriété pesée »), au monde 27,
+    graines 0 à 26, rythmes « dix », agressif et récolteur. Écart le plus grand entre branches
+    sans risque, en points (« dix » / agressif / récolteur) : perception 4,7 / 1,1 / 1,9 ;
+    corps (Coque et Colonie) 1,7 / 3,0 / 2,3 ; souffle sous 6 points sauf trois jours : 14,5 au
+    jour 27 (« dix ») et 10,4 au jour 21 (récolteur), la Fermentation seule le temps d'un jour
+    (au jour 27, une zone anoxique sur la cellule ; le jour 21 n'est pas expliqué), et 6,0 au
+    jour 27 (récolteur) ;
+  - **la Colonie** n'est plus nettement en tête du corps au monde 27 : sans le tirage, la pile
+    d'entretien touche le plancher vers le jour 15 et ses −2 % n'y ajoutent rien. La Coque mène
+    tous les jours mesurés aux rythmes « dix » et agressif ; chez le récolteur, la Colonie mène aux
+    jours 18 (de moins de 0,1 point) et 24 (de 2,3 points). L'écart ne dépasse pas 3 points,
+    dans un sens ou dans l'autre, et la cible tient aux trois rythmes. **Mais si Sobriété baisse** (décision attendue,
+    RJ-03 « Suites »), la Colonie repasse devant : avec Sobriété à −1 %, de 3,9 à 7,4 points,
+    cible manquée chez le récolteur tous les jours. La règle de la spécification (partie 16,
+    point 10 : retirer son pourcentage de l'entretien déjà réduit, à écrire par
+    `backend-senior`) reste la correction à la source ;
+  - **le pic de la Fermentation au jour 21 du récolteur** (monde 27) : à comprendre ;
+  - **la Coque chez le récolteur** ne passe plus sous la saison sans corps qu'au jour 24
+    (−2,2 %) ; elle finit à +1,7 % ;
   - **le Grand prédateur** (ADR 0079, décision 3) : **la règle est construite** le 08/12/2026
     (branche `rj-09-grand-predateur`, spécification partie 16, point 9), fermée en ligne
     comme sa fourche : le butin d'une attaque **gagnée** grandit de `wonLootPercent` (+25 %,
