@@ -200,8 +200,9 @@ Règles : un trait de 1,6 à l'encre du texte ; les petits signes des ressources
 briques, grains) sont pleins et sont **les mêmes** que ceux des compteurs ; jamais plus de
 deux idées dans un pictogramme (`packages/client/src/ui/icons.tsx`).
 
-**Les icônes des boutons sont gravées, sans texte** (ADR 0089, demande du propriétaire du
-10/12/2026) : les onglets, les rubriques, les boutons du haut et les repères de gauche. Elles
+**Les icônes des boutons sont gravées, sans texte** (ADR 0089 et 0090, demandes du propriétaire du
+10/12/2026) : les onglets, les rubriques, les boutons du haut, les repères de gauche et les
+boutons de la goutte et de l'océan. Elles
 suivent les six règles de dessin ci-dessus, dans le même ordre, calculées par
 `packages/client/src/game/engrave.ts` à partir de formes simples sur une grille de 48 points
 (`game/glyphs*.ts`) ; on ne les retouche jamais à la main. Une icône est petite (38 à 42 px) :
@@ -218,7 +219,9 @@ Les lavis prennent les quatre couleurs (§ 3) ou le brun de l’encre pâle (`--
 Chacune dit le rôle du bouton. Sur la planche noire d'un bouton ouvert, trait couleur d'os et
 lavis des couleurs de la planche et du brun de l’encre pâle. Le nom du bouton est toujours dit aux lecteurs d'écran, et
 montré par un appui long, dans une étiquette de papier au filet double, au-dessus du bouton
-(dessous pour les boutons du haut de l'écran).
+(dessous pour les boutons du haut de l'écran). Sur la goutte et l'océan, un bouton est une
+case carrée de 48 px (`--touch`), l'icône de 40 px ; un nombre ou un état (« 17 », « 4/4 », une coche) se
+lit dans une marque au coin, comme sur un onglet, et un bouton allumé passe à l'encre (ADR 0090).
 
 **Les figures gravées des pages** (ADR 0064). La page « Votre espèce » montre deux figures sur
 de petites planches noires : l'ancêtre (une bactérie) et la lignée (une cellule à noyau), avec

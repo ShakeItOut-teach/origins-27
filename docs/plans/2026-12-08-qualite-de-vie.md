@@ -229,7 +229,7 @@ ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant �
 - **Fait :** livré le 08/12/2026. Sur l'océan, la pastille « Calques · 4/4 » ouvre quatre
   pastilles à allumer ou éteindre : mes marches (les trajets de mes groupes), alliés (seulement
   avec une alliance), rivaux, gisements. Un calque éteint retire son dessin et ses boutons ; la
-  pastille dit combien sont montrés. Votre cellule reste toujours visible et touchable. Le filtre
+  pastille dit combien sont montrés (depuis l'ADR 0090 : une icône gravée, « 4/4 » au coin). Votre cellule reste toujours visible et touchable. Le filtre
   ne dure que le temps de la visite de la carte.
 
 ### QV-17 — Le filtre du Muséum (The Ants, A1603)
