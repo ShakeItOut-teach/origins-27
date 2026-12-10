@@ -647,7 +647,11 @@ Proposées par RJ-09 (ADR 0079) :
    (journal) ;
 10. pas encore construit : le pourcentage de la Colonie retiré de l'entretien **déjà réduit**
     par les autres bonus, au lieu de s'y additionner : son chiffre dirait alors ce qu'il fait,
-    plancher compris.
+    plancher compris. Sans le tirage de saison (RJ-03), la pile d'entretien des robots touche le
+    plancher de −75 % vers le jour 15 : la Colonie n'y ajoute plus rien, et c'est Sobriété qui
+    pèse le plus lourd des évolutions, pour la même raison (journal d'équilibrage, entrée du
+    10/12/2026). La même règle, étendue à toutes les réductions d'entretien, est proposée là ; la
+    décision attend le propriétaire (plan de la rejouabilité, RJ-03 « Suites »).
 
 Où on en est (RJ-04, RJ-07, RJ-08, RJ-09) : les points 1 à 6 sont construits pour les trois
 fourches, fermés en ligne ; le point 7, pour les branches des organismes aux trois fourches ; leur
