@@ -128,6 +128,7 @@ export const frMap = {
   "state.moveUnderAttack": "Impossible tant qu’une attaque vous vise : attendez son combat.",
   "state.moveCellTaken":
     "Cette case est prise : un organisme est trop près. Touchez une case un peu plus loin.",
-  "state.moveOtherZone": "Cette case est dans une autre zone. Pour changer de zone : Remonter.",
+  "state.moveOtherZone":
+    "Cette case est dans une autre zone. Pour changer de zone : « Remonter », le bouton à la flèche qui monte, en haut à droite de l’océan.",
   "state.moving": "Un trajet est déjà en cours : attendez l’arrivée.",
 } as const;

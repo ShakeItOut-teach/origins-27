@@ -10,6 +10,7 @@ import { filamentReach, layoutSpots } from "../game/mapLayout";
 import { formatAmount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, PreyIcon, ResourceIcon } from "./icons";
+import { DropButtons } from "./DropButtons";
 import { PreySheet } from "./PreySheet";
 import { SheetFrame } from "./SheetFrame";
 import { useFarOnFocus } from "../game/mapFocus";
@@ -207,32 +208,17 @@ export function MapView(props: Props) {
             </button>
           );
         })}
-        {state.tier >= AUTO_TIER && (
-          <button
-            type="button"
-            className={`lens-pill lens-pill-right${state.autoHarvest ? " is-on" : ""}`}
-            aria-pressed={state.autoHarvest}
-            title={t("autoHarvest.text")}
-            data-testid="auto-harvest"
-            onClick={() => {
-              onOrder({ type: "setAutoHarvest", on: !state.autoHarvest });
-            }}
-          >
-            {t("label.autoHarvest")} : {state.autoHarvest ? t("state.on") : t("state.off")}
-          </button>
-        )}
-        {showWorld && (
-          <button
-            type="button"
-            className="lens-pill"
-            data-testid="world-open"
-            onClick={() => {
-              setFar(true);
-            }}
-          >
-            {t("action.world")}
-          </button>
-        )}
+        <DropButtons
+          lang={lang}
+          autoHarvest={state.tier >= AUTO_TIER ? state.autoHarvest : null}
+          showWorld={showWorld}
+          onAutoHarvest={(on) => {
+            onOrder({ type: "setAutoHarvest", on });
+          }}
+          onWorld={() => {
+            setFar(true);
+          }}
+        />
       </section>
       {state.tier >= AUTO_TIER && !hidden && !world && (
         <p className="auto-hint" data-testid="auto-hint">

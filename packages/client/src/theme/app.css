@@ -290,8 +290,8 @@ p {
 /* La lame de microscope */
 .lens {
   position: relative;
-  /* Un peu moins que la largeur de l'écran : la couronne graduée tient autour. */
-  width: min(89vw, 58vh, 520px);
+  /* Un peu moins que l'écran, jamais plus que la page (la colonne des repères à gauche). */
+  width: min(89vw, 58vh, 520px, 100%);
   aspect-ratio: 1;
   border: var(--line);
   border-width: 2px;
@@ -1673,7 +1673,7 @@ p {
 }
 
 .lens-world .lens-pill-events {
-  top: calc(104px + env(safe-area-inset-top));
+  top: calc(112px + env(safe-area-inset-top));
 }
 
 .organism-event {

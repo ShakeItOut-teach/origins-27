@@ -128,6 +128,7 @@ export const enMap = {
   "state.moveUnderAttack": "Not while an attack is heading for you: wait for the fight.",
   "state.moveCellTaken":
     "This spot is taken: an organism is too close. Tap a spot a little further away.",
-  "state.moveOtherZone": "This spot is in another zone. To change zones: Rise.",
+  "state.moveOtherZone":
+    "This spot is in another zone. To change zones: “Rise”, the button with the rising arrow, top right of the ocean.",
   "state.moving": "A trip is already under way: wait until you arrive.",
 } as const satisfies Record<keyof typeof frMap, string>;

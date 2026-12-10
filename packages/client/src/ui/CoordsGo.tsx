@@ -7,9 +7,13 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { centerCamera } from "../game/worldView";
 import type { WorldCamera } from "../game/worldView";
+import { LensGlyphButton } from "./LensGlyphButton";
 import "./CoordsGo.css";
 
-/** « Aller à… » : on écrit des coordonnées, la carte se centre dessus. La cellule ne bouge pas. */
+/**
+ * « Aller à… » (la boussole, sans texte depuis l'ADR 0090) : on écrit des coordonnées, la carte
+ * se centre dessus. La cellule ne bouge pas.
+ */
 export function CoordsGo(props: {
   readonly lang: Lang;
   /** Le cadrage de la carte, que « Aller à » centre sur la case écrite. */
@@ -33,18 +37,17 @@ export function CoordsGo(props: {
   };
   return (
     <div className="coords-go">
-      <button
-        type="button"
-        className="lens-pill coords-go-open"
-        aria-expanded={open}
-        data-testid="coords-go-open"
+      <LensGlyphButton
+        glyph="goTo"
+        name={t("action.goTo")}
+        className="lens-pill-right coords-go-open"
+        expanded={open}
+        testId="coords-go-open"
         onClick={() => {
           setOpen((was) => !was);
           setWrong(null);
         }}
-      >
-        {t("action.goTo")}
-      </button>
+      />
       {open && (
         <form className="coords-go-form" data-testid="coords-go-form" onSubmit={submit}>
           <input

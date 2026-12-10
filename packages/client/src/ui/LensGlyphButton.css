@@ -1,0 +1,51 @@
+/*
+ * Les boutons de la goutte et de l'océan, sans texte (ADR 0090) : une case de papier carrée au
+ * filet double, l'icône gravée presque aussi grande qu'elle. Allumé (la récolte auto en marche,
+ * un calque éteint), le bouton passe à l'encre : la gravure se pose alors sur la planche noire
+ * (charte, § 7).
+ */
+.lens-pill.lens-glyph {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  background: var(--paper) var(--paper-grain);
+  color: var(--ink);
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.lens-pill.lens-glyph.is-on {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.lens-glyph-art {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+/* La marque du coin : un nombre ou un état, comme ce qui attend sur un onglet (charte, § 6). */
+.lens-glyph-mark {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  right: calc(-1 * var(--space-2));
+  min-width: 18px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius);
+  background: var(--prussian);
+  color: var(--paper);
+  font-family: var(--font-number);
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+
+.lens-pill.lens-glyph.is-on .lens-glyph-mark {
+  background: var(--verdigris);
+}

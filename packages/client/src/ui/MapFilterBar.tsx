@@ -5,11 +5,13 @@ import { mapLayers, shownCount, toggleLayer } from "../game/mapFilter";
 import type { MapFilter } from "../game/mapFilter";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { LensGlyphButton } from "./LensGlyphButton";
 import "./Filters.css";
 
 /**
- * « Calques » sur l'océan (QV-16) : une pastille qui ouvre les calques, chacun qu'on allume ou
- * qu'on éteint. La pastille dit combien sont montrés ; votre cellule l'est toujours.
+ * « Calques » sur l'océan (QV-16) : un bouton gravé, sans texte (ADR 0090), qui ouvre les
+ * calques, chacun qu'on allume ou qu'on éteint. Sa marque dit combien sont montrés (« 4/4 ») ;
+ * votre cellule l'est toujours.
  */
 export function MapFilterBar(props: {
   readonly lang: Lang;
@@ -21,21 +23,22 @@ export function MapFilterBar(props: {
   const [open, setOpen] = useState(false);
   const layers = mapLayers(props.inAlliance);
   const shown = shownCount(props.filter, layers);
+  const fill = (key: TextKey): string =>
+    t(key).replace(/{(n|m)}/g, (_, hole: string) => String(hole === "n" ? shown : layers.length));
   return (
     <div className="map-filter">
-      <button
-        type="button"
-        className={`lens-pill map-filter-open${shown < layers.length ? " is-on" : ""}`}
-        aria-expanded={open}
-        data-testid="map-filter-open"
+      <LensGlyphButton
+        glyph="layers"
+        name={t("map.filter")}
+        voice={fill("map.filterCount")}
+        className={`map-filter-open${shown < layers.length ? " is-on" : ""}`}
+        mark={fill("map.filterMark")}
+        expanded={open}
+        testId="map-filter-open"
         onClick={() => {
           setOpen((was) => !was);
         }}
-      >
-        {t("map.filterCount").replace(/{(n|m)}/g, (_, key: string) =>
-          String(key === "n" ? shown : layers.length),
-        )}
-      </button>
+      />
       {open && (
         <div
           className="map-filter-panel filter-row"

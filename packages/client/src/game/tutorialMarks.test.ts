@@ -26,9 +26,17 @@ const code = Object.values(
   }),
 ).join("\n");
 
-/** Écrit tel quel, ou construit : `slot-${id}` écrit `slot-nucleus`. */
+/**
+ * Écrit tel quel, ou construit : `slot-${id}` écrit `slot-nucleus`. Les boutons gravés de la goutte
+ * et de l'océan (`LensGlyphButton`, ADR 0090) reçoivent leur marque par `testId="…"`.
+ */
 function isWritten(name: string): boolean {
-  const fixed = [`data-testid="${name}`, `data-testid={\`${name}`, `testId: \`${name}`];
+  const fixed = [
+    `data-testid="${name}`,
+    `data-testid={\`${name}`,
+    `testId: \`${name}`,
+    `testId="${name}"`,
+  ];
   const built = [...name.matchAll(/-/g)].flatMap(({ index }) => {
     const prefix = name.slice(0, index + 1);
     return [`data-testid={\`${prefix}\${`, `testId: \`${prefix}\${`];
@@ -40,7 +48,11 @@ function isWritten(name: string): boolean {
 function tagsWith(name: string, isPrefix: boolean): string[] {
   // Un nom exact s'arrête au guillemet : `cell` n'est pas `cell-caption`.
   const close = isPrefix ? "" : '"';
-  const written = [`data-testid="${name}${close}`, `data-testid={\`${name}`].concat(
+  const written = [
+    `data-testid="${name}${close}`,
+    `data-testid={\`${name}`,
+    `testId="${name}${close}`,
+  ].concat(
     [...name.matchAll(/-/g)].map(({ index }) => `data-testid={\`${name.slice(0, index + 1)}\${`),
   );
   return written.flatMap((text) => {
@@ -97,7 +109,11 @@ describe("les repères des tutos à l'écran", () => {
       const selector = MARK_SELECTORS[mark];
       for (const [, prefix, name = ""] of selector.matchAll(/data-testid(\^?)="([^"]+)"/g)) {
         const touchable = tagsWith(name, prefix === "^").map(
-          (tag) => tag.startsWith("<button") || tag.includes('"button"'),
+          (tag) =>
+            tag.startsWith("<button") ||
+            tag.includes('"button"') ||
+            // Un bouton gravé de la goutte ou de l'océan (ADR 0090) est un <button>.
+            tag.startsWith("<LensGlyphButton"),
         );
         // Un sélecteur qui commence par `button` écarte lui-même les autres éléments du même
         // préfixe (`slot-queue-…`) : il suffit qu'un bouton porte la marque, si elle est écrite

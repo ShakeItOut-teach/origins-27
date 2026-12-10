@@ -57,6 +57,7 @@ import { WorldRuler } from "./WorldRuler";
 import { sceneOrganisms, sceneTrails } from "../game/oceanScene";
 import { SHOW_ALL, filterScene, shownDeposits, shownRivals } from "../game/mapFilter";
 import { MapFilterBar } from "./MapFilterBar";
+import { WorldButtons } from "./WorldButtons";
 import "./WorldView.css";
 
 interface Props {
@@ -416,31 +417,19 @@ export function WorldView(props: Props) {
             </p>
           )}
         </div>
-        <button type="button" className="lens-pill" data-testid="world-back" onClick={onBack}>
-          {t("action.worldBack")}
-        </button>
-        <button
-          type="button"
-          className="lens-pill lens-pill-right"
-          data-testid="migrate-open"
-          onClick={() => {
+        <WorldButtons
+          lang={lang}
+          onBack={onBack}
+          onRise={() => {
             setRising(true);
           }}
-        >
-          {t("action.migrate")}
-        </button>
-        {events.length > 0 && (
-          <button
-            type="button"
-            className="lens-pill lens-pill-events"
-            data-testid="events-open"
-            onClick={() => {
-              setListing(true);
-            }}
-          >
-            {t("label.events")} · {events.filter((event) => event.zone <= state.zone).length}
-          </button>
-        )}
+          onEvents={() => {
+            setListing(true);
+          }}
+          events={
+            events.length > 0 ? events.filter((event) => event.zone <= state.zone).length : null
+          }
+        />
         <CoordsGo lang={lang} onCamera={setCamera} />
         <MapFilterBar
           lang={lang}
