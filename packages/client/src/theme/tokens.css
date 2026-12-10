@@ -20,6 +20,7 @@
   /* La planche noire : le fond des vues vivantes (cellule, carte). */
   --plate: #14110e;
   --plate-glow: #221d18;
+  --plate-shadow: #000; /* le trait d'ombre d'une gravure posée sur la planche (charte § 7) */
   --bone: #f1ebdd;
   /* Les mêmes teintes, éclaircies : seulement sur la planche noire, où les teintes du papier
      seraient trop sombres. PixiJS les lit dans src/cell/plate.ts. */

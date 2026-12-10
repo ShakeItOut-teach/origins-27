@@ -4,7 +4,9 @@ import { waitingLabel } from "../game/tabs";
 import type { Tab, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { TabIcon } from "./TabIcon";
+import { Glyph } from "./Glyph";
+import { TAB_GLYPHS } from "./glyphs";
+import { useNameBubble } from "./NameBubble";
 import { useIdleMeasure, useKeyShortcuts } from "./tabBarHooks";
 import { WaitBadge } from "./WaitBadge";
 import "./TabBar.css";
@@ -22,14 +24,16 @@ interface Props {
 
 /**
  * La barre des onglets (ADR 0062) : en bas de l'écran au téléphone, où elle ne défile jamais ;
- * en colonne à gauche sur un écran large. Chaque onglet a son pictogramme, son nom et, quand
- * quelque chose l'attend, une pastille qui porte un nombre (jamais la couleur seule). Sur
- * ordinateur, les touches 1 à 7 ouvrent les onglets (QV-03).
+ * en colonne à gauche sur un écran large. Chaque onglet a son icône gravée, sans texte au
+ * téléphone (ADR 0089) : un appui long montre son nom, les lecteurs d'écran le disent toujours.
+ * Sur un écran large, le nom est écrit à côté. Quand quelque chose l'attend, une pastille porte
+ * un nombre (jamais la couleur seule). Sur ordinateur, les touches 1 à 7 ouvrent les onglets (QV-03).
  */
 export function TabBar({ lang, tabs, current, waiting, onPick, questsRef }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   useKeyShortcuts(tabs, onPick);
   useIdleMeasure(waiting);
+  const { bind, bubble } = useNameBubble();
   return (
     <nav className="tabbar" aria-label={t("tabs.label")} data-testid="tabbar">
       <div className="tabbar-list" role="tablist">
@@ -50,23 +54,20 @@ export function TabBar({ lang, tabs, current, waiting, onPick, questsRef }: Prop
               onClick={() => {
                 onPick(tab);
               }}
+              {...bind(name)}
             >
-              <TabIcon id={tab} />
-              {tab === "ranking" ? (
-                <>
-                  <span className="tabbar-name tabbar-long">{name}</span>
-                  <span className="tabbar-name tabbar-short" aria-hidden="true">
-                    {t("tab.ranking.short")}
-                  </span>
-                </>
-              ) : (
-                <span className="tabbar-name">{name}</span>
-              )}
+              <span className="tabbar-glyph">
+                <Glyph name={`tab-${tab}`} layers={TAB_GLYPHS[tab]} />
+              </span>
+              <span className="tabbar-name" aria-hidden="true">
+                {name}
+              </span>
               <WaitBadge waiting={wait} on="tab" testId={`tab-badge-${tab}`} />
             </button>
           );
         })}
       </div>
+      {bubble}
     </nav>
   );
 }

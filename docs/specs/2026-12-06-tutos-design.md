@@ -4,16 +4,16 @@ Date : 2026-12-06 · Décision : ADR 0068 · Plan : `docs/plans/2026-12-06-tutos
 
 Le jeu apprend en faisant jouer, pas en faisant lire. Un tuto par mécanique : une ligne
 d'objectif, le jeu montre le geste, deux phrases « À savoir » à la fin. Rien ne bloque, tout se
-passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejouer.
+passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) rassemble les questions fréquentes et tous les tutos, à rejouer.
 
 ## 1. Ce qu'on remplace (mesuré le 06/12/2026 sur `main` 553c0d5)
 
-| Ce qui s'ouvre                                  | Quand                              | Texte                    |
-| ----------------------------------------------- | ---------------------------------- | ------------------------ |
-| L'annonce du palier (`unlock.N`), fenêtre       | à chaque palier, 12 fois           | 9 à 58 mots              |
-| Une fiche « Nouveau » par nouveauté (`guide.*`) | à la suite de l'annonce, 39 fiches | 14 à 85 mots             |
-| « Les mots du jeu », ouverte d'office           | au palier 1                        | 228 mots                 |
-| « Le guide » derrière le « ? »                  | à la demande                       | les 39 fiches à la suite |
+| Ce qui s'ouvre                                    | Quand                              | Texte                    |
+| ------------------------------------------------- | ---------------------------------- | ------------------------ |
+| L'annonce du palier (`unlock.N`), fenêtre         | à chaque palier, 12 fois           | 9 à 58 mots              |
+| Une fiche « Nouveau » par nouveauté (`guide.*`)   | à la suite de l'annonce, 39 fiches | 14 à 85 mots             |
+| « Les mots du jeu », ouverte d'office             | au palier 1                        | 228 mots                 |
+| « Le guide » derrière la bouée (l’aide, ADR 0089) | à la demande                       | les 39 fiches à la suite |
 
 - Toute la saison : 51 fenêtres, 1 550 mots.
 - La première session a été jouée par un parcours automatique, sur la partie d'essai locale
@@ -47,7 +47,7 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
   « Compris » ou au premier toucher ailleurs. Elle ne bloque rien. Un tuto fini pour la première
   fois y ajoute une ligne « Récompense » : l'icône et le nombre de chaque ressource reçue
   (ADR 0070).
-- **Le « ? ».** La page « Aide » remplace « Le guide ». En haut, les questions fréquentes : une
+- **L’aide (la bouée).** La page « Aide » remplace « Le guide ». En haut, les questions fréquentes : une
   ligne par question, la réponse s'ouvre dessous. Plus bas, les tutos chapitre par chapitre,
   dans l'ordre :
   - ✓ pour un tuto fait, avec « Rejouer » ;
@@ -56,14 +56,14 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
     jour 2 »), ou « en jouant » quand il s'ouvre par un geste et non par une date. Rien n'est
     dévoilé avant l'heure (règle F-03).
 
-  Un carré garance sur le « ? » compte les tutos pas encore faits.
+  Un carré garance sur la bouée compte les tutos pas encore faits.
 
 - **Disparaissent :** l'annonce de palier, les fiches « Nouveau », « Le guide » et l'ouverture
-  d'office de « Les mots du jeu », qui reste sous « Aa » (ADR 0068).
+  d'office de « Les mots du jeu », qui reste sous le livre (les mots du jeu, ADR 0089) (ADR 0068).
 - **Le vocabulaire ne change pas.** Sans l'ouverture d'office, le joueur n'est plus invité à
   choisir : il garde les vrais termes, comme le jeu le fait déjà quand rien n'est choisi
   (`docs/CONCEPT.md`, « Le ton », décision du propriétaire du 24/11/2026). Les mots simples se
-  choisissent sous « Aa ». Mais la section « Ce qui a bien marché dans le brouillon (à garder
+  choisissent sous le livre (les mots du jeu, ADR 0089). Mais la section « Ce qui a bien marché dans le brouillon (à garder
   comme intention) » du même document dit : « Le vocabulaire « mots simples » par défaut,
   termes scientifiques en option. » Cette contradiction est au propriétaire de la trancher ; ce
   chantier ne la tranche pas.
@@ -121,13 +121,13 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
    mutation, et seulement un tuto qui commence par toucher ce qu'elle montre (« Choisir une
    mutation »). L'anneau ne se dessine jamais autour d'un élément qu'une fenêtre ouverte
    recouvre.
-4. **« Passer »** arrête le tuto ; il reste « à faire » dans le « ? ». Rejouer un tuto fait ne
+4. **« Passer »** arrête le tuto ; il reste « à faire » dans l’aide (la bouée). Rejouer un tuto fait ne
    change pas son état.
 5. **Ce que l'appareil retient** : les tutos faits et passés, sous la clé `o27.tutos.v1` (règle
    F-19). La première fois, un joueur déjà avancé ne reçoit pas tous les tutos d'un coup : ceux
    des chapitres passés comptent comme faits, comme le faisait le guide.
 6. **Les textes** sont dans `data`, en français et en anglais :
-   - `tuto.<id>.title` (le nom dans le « ? ») ;
+   - `tuto.<id>.title` (le nom dans l’aide (la bouée)) ;
    - `tuto.<id>.goal` (une ligne, 8 mots au plus) ;
    - `tuto.<id>.know` (25 mots au plus) ;
    - `chapter.<palier>.name`, `faq.<id>.q` et `faq.<id>.a`.
@@ -250,12 +250,12 @@ fois les tutos à l'écran (TU-03).
 | `tutoNoStepOne`, `tutoNoStepTwo`, `tutoNoStepThree`, `tutoNoStepMore` | l'étape où l'on a passé                                                          |
 | `tutoFirstFast`, `tutoFirstSoon`, `tutoFirstSlow`, `tutoFirstLate`    | du début du tuto au premier geste fait : moins de 5 s, 5 à 15 s, 15 à 60 s, plus |
 | `knowQuick`, `knowCalm`, `knowLong`                                   | le temps passé sur « À savoir » : moins de 3 s, 3 à 10 s, plus de 10 s           |
-| `tutoReplay`                                                          | un tuto rejoué depuis le « ? »                                                   |
+| `tutoReplay`                                                          | un tuto rejoué depuis l’aide                                                     |
 | `tutoReward`                                                          | une récompense de tuto reçue (ADR 0070)                                          |
-| `helpOpen`, `helpInTuto`                                              | le « ? » ouvert ; ouvert pendant un tuto                                         |
+| `helpOpen`, `helpInTuto`                                              | l’aide ouverte ; ouvert pendant un tuto                                          |
 | `faq<Id>`                                                             | une question fréquente ouverte                                                   |
 
-Un tuto rejoué depuis le « ? » n'est compté que par `tutoReplay` : ni commencé, ni fini, ni
+Un tuto rejoué depuis l’aide n'est compté que par `tutoReplay` : ni commencé, ni fini, ni
 passé, ni ses temps. Les autres chiffres ne parlent ainsi que des premières fois.
 
 Les durées sont des secondes réelles, lues sur l'horloge passée à l'application (règle F-18).
@@ -266,8 +266,8 @@ compare avant et après la mise en ligne.
 
 ## 7. Les tests
 
-Ceux de `data` et de la logique existent depuis TU-02, ceux de l'écran depuis TU-03, ceux du
-« ? » depuis TU-04.
+Ceux de `data` et de la logique existent depuis TU-02, ceux de l'écran depuis TU-03, ceux de
+l’aide depuis TU-04.
 
 - `data` : chaque élément de la table de déblocage a son tuto ; chaque tuto et chaque chapitre
   a ses textes en français et en anglais, dans les longueurs et avec les mêmes trous ; chaque
@@ -276,8 +276,8 @@ Ceux de `data` et de la logique existent depuis TU-02, ceux de l'écran depuis T
   réponse dans les deux langues, courtes, avec les mêmes trous, sans chiffre écrit ; elles
   s'ouvrent à un palier livré, dans l'ordre.
 - `client/src/game/help.ts` : les questions du palier ; les chapitres ouverts avec leurs tutos
-  faits ou non ; les chapitres à venir réduits à leur numéro et leur date ; la pastille du « ? ».
-  `tutorialRun.ts` : « Commencer », « Rejouer » et les gestes du « ? » ; la fin par
+  faits ou non ; les chapitres à venir réduits à leur numéro et leur date ; la pastille de la bouée.
+  `tutorialRun.ts` : « Commencer », « Rejouer » et les gestes de l’aide ; la fin par
   événement (`happened`) : chacune des trois ouvertures finit « Ouvrir un coffre », et rien
   ne change pour un coffre ouvert tout seul, un autre événement, un autre tuto ou aucun tuto. `ui/HelpSheet.test.ts` :
   rien n'est dévoilé avant l'heure.

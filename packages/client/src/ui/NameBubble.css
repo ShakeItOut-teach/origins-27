@@ -1,0 +1,20 @@
+/*
+ * Le nom d'une icône, montré par un appui long (ADR 0089) : une étiquette de papier, filet
+ * double, posée au-dessus du bouton (charte, § 6).
+ */
+.name-bubble {
+  position: fixed;
+  z-index: var(--layer-tuto);
+  transform: translate(-50%, calc(-100% - var(--space-2)));
+  padding: var(--space-1) var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper) var(--paper-grain);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--font-size-3);
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}

@@ -10,7 +10,6 @@ export const frTabs = {
   "tab.quests": "Quêtes",
   "tab.rivals": "Rivaux",
   "tab.ranking": "Classement",
-  "tab.ranking.short": "Rang",
   "tab.alliance": "Alliance",
   "rub.chart": "La goutte",
   "rub.chart.ocean": "L’océan",
@@ -62,6 +61,7 @@ export const frTabs = {
   "rail.left.endsIn": "Fin dans {t}",
   "rail.left.nextStrike": "Prochaine frappe dans {t}",
   "gesture.railAlerts": "Alertes ouvertes, à gauche",
+  "gesture.glyphName": "Nom d’une icône lu en gardant le doigt dessus",
   "gesture.railTuto": "Tuto en cours ouvert, à gauche",
   "gesture.railEvents": "Événements ouverts, à gauche",
 } as const;

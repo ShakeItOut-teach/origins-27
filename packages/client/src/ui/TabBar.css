@@ -26,6 +26,8 @@
   flex: 1 1 0;
   min-width: 44px;
   min-height: 60px;
+  -webkit-touch-callout: none;
+  user-select: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -57,13 +59,15 @@
   outline-offset: -3px;
 }
 
-.tabbar-name {
-  white-space: nowrap;
+/* Une icône gravée, sans texte au téléphone (ADR 0089) : le nom se lit en gardant le doigt dessus. */
+.tabbar-glyph {
+  width: 42px;
+  height: 42px;
 }
 
-/* « Classement » ne tient pas dans un septième de téléphone : on y lit « Rang ». */
-.tabbar-long {
+.tabbar-name {
   display: none;
+  white-space: nowrap;
 }
 
 @media (min-width: 1100px) {
@@ -99,11 +103,14 @@
     border-top: 0;
   }
 
-  .tabbar-long {
-    display: inline;
+  .tabbar-glyph {
+    width: 36px;
+    height: 36px;
+    flex: none;
   }
 
-  .tabbar-short {
-    display: none;
+  /* Sur un écran large, la colonne a la place d'écrire le nom à côté de l'icône. */
+  .tabbar-name {
+    display: inline;
   }
 }

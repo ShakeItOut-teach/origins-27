@@ -1,6 +1,5 @@
 import type { crisisOf, leviathanThreat, nextOpening, playerAnoxia } from "@o27/core";
 import type { TextKey } from "@o27/data";
-import type { ReactNode } from "react";
 import { fillText } from "../game/researchTree";
 import { screenAlerts } from "../game/screenAlerts";
 import type { ScreenAlert } from "../game/screenAlerts";
@@ -8,6 +7,8 @@ import { formatCountdown } from "../game/text";
 import type { Lang } from "../game/text";
 import type { TutorialView } from "../game/useTutorial";
 import { openingName } from "./CalendarSheet";
+import { Glyph } from "./Glyph";
+import { SCREEN_GLYPHS } from "./glyphs";
 import { InfoRail } from "./InfoRail";
 import type { RailItem } from "./InfoRail";
 import { TutorialBand } from "./TutorialLayer";
@@ -29,15 +30,6 @@ interface Props {
   readonly onCalendar: () => void;
   readonly onCrisis: () => void;
   readonly onEvents: () => void;
-}
-
-/** Un pictogramme de la colonne, au trait, comme les onglets. */
-function Glyph({ children }: { readonly children: ReactNode }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      {children}
-    </svg>
-  );
 }
 
 /** Le nom d'une alerte et le temps qui reste, comme dans les anciens bandeaux. */
@@ -123,13 +115,7 @@ function alertsItem(alerts: readonly ScreenAlert[], props: Props): RailItem {
     voice: fillText(t("rail.alertsVoice"), { n: count }),
     danger: true,
     badge: count,
-    icon: (
-      <Glyph>
-        <path d="M12 3 22 20H2Z" />
-        <path d="M12 9.5v5" />
-        <path d="M12 17.2v.3" />
-      </Glyph>
-    ),
+    icon: <Glyph name="screen-alert" layers={SCREEN_GLYPHS.alert} />,
     body: () => alerts.map((alert) => <AlertStrip key={alert} alert={alert} props={props} />),
   };
 }
@@ -147,12 +133,7 @@ function tutoItem(props: Props): RailItem | null {
     badge: fillText(t("tuto.taps"), step),
     // Chaque nouvel objectif s'ouvre de lui-même : le joueur lit ce qu'il a à faire.
     wake: `${band.id}:${String(band.done)}`,
-    icon: (
-      <Glyph>
-        <path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3Z" />
-        <path d="M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7Z" />
-      </Glyph>
-    ),
+    icon: <Glyph name="screen-tuto" layers={SCREEN_GLYPHS.tuto} />,
     body: () => (
       <TutorialBand t={t} band={band} onSkip={tutorial.skip} onSkipAll={tutorial.skipAll} />
     ),
@@ -167,12 +148,7 @@ function eventsItem(props: Props): RailItem | null {
     gesture: "railEvents",
     label: t("rail.events"),
     voice: t("rail.events"),
-    icon: (
-      <Glyph>
-        <rect x="3.5" y="5" width="17" height="15" rx="1" />
-        <path d="M3.5 10h17M8 3v4M16 3v4" />
-      </Glyph>
-    ),
+    icon: <Glyph name="screen-events" layers={SCREEN_GLYPHS.events} />,
     body: () => (
       <button
         type="button"

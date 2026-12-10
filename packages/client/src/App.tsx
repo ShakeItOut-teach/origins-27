@@ -90,6 +90,7 @@ import { SeasonDay } from "./ui/SeasonDay";
 import { TroopPanel } from "./ui/TroopPanel";
 import { HelpButton } from "./ui/HelpButton";
 import { HelpSheet } from "./ui/HelpSheet";
+import { ScreenGlyph } from "./ui/ScreenGlyph";
 import { helpWaiting } from "./game/help";
 import { TutorialLayer } from "./ui/TutorialLayer";
 import { Counters } from "./ui/Counters";
@@ -468,7 +469,7 @@ export function App({
         data-testid="lang"
         onClick={onSwitchLang}
       >
-        {lang === "fr" ? "EN" : "FR"}
+        <ScreenGlyph id="lang" />
       </button>
       <SeasonDay state={state} lang={lang} />
       <button
@@ -480,7 +481,7 @@ export function App({
           setLexiconOpen(true);
         }}
       >
-        Aa
+        <ScreenGlyph id="words" />
       </button>
       {show("buildSlots") && (
         <HelpButton
@@ -532,10 +533,7 @@ export function App({
           setAccountOpen(true);
         }}
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="8" r="4" />
-          <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
-        </svg>
+        <ScreenGlyph id="account" />
       </button>
       {accountOpen && (
         <AccountSheet

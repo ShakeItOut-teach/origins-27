@@ -2,10 +2,14 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { waitingLabel } from "../game/tabs";
 import type { Waiting } from "../game/tabs";
+import { ScreenGlyph } from "./ScreenGlyph";
 import { WaitBadge } from "./WaitBadge";
 import "./HelpButton.css";
 
-/** Le « ? » en haut de l'écran : il ouvre l'aide, et compte les tutos qui restent à faire. */
+/**
+ * La bouée en haut de l'écran (ADR 0089 ; c'était un « ? ») : elle ouvre l'aide, et compte les
+ * tutos qui restent à faire.
+ */
 export function HelpButton(props: {
   readonly lang: Lang;
   readonly waiting: Waiting;
@@ -19,7 +23,7 @@ export function HelpButton(props: {
       data-testid="help-open"
       onClick={props.onOpen}
     >
-      {translate(props.lang, "help.sign")}
+      <ScreenGlyph id="help" />
       <WaitBadge waiting={props.waiting} on="rubric" testId="help-badge" />
     </button>
   );

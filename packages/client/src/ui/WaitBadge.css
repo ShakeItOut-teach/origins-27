@@ -25,11 +25,11 @@
   color: var(--ink);
 }
 
-/* Au téléphone, dans le coin de l'onglet, au-dessus du pictogramme. */
+/* Au téléphone, dans le coin de l'onglet, sans cacher le cœur de l'icône gravée (ADR 0089). */
 .wait-badge.on-tab {
   position: absolute;
-  top: 4px;
-  right: calc(50% - 24px);
+  top: 2px;
+  right: 2px;
 }
 
 /* À cheval sur le filet du haut : une case étroite garde son mot lisible dessous. */

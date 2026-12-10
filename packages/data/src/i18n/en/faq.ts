@@ -14,7 +14,6 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
   "help.done": "Done",
   "help.notDone": "To do",
   "help.lexicon": "Words of the game →",
-  "help.sign": "?",
   "help.signOpen": "−",
   "help.signClosed": "+",
   "help.signDone": "✓",

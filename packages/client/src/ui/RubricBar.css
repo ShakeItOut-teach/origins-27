@@ -2,9 +2,8 @@
  * Les rubriques d'un onglet (ADR 0062) : une rangée encadrée en tête de sa page, un filet
  * entre deux, l'ouverte à l'encre (charte, § 6, « Onglets »).
  *
- * Sur une seule ligne dès qu'elles y tiennent (demande du propriétaire, 09/12/2026) : une case
- * ne descend pas sous son mot, et elles se partagent la place qui reste. Seulement si leurs mots
- * ne tiennent pas côte à côte, elles passent à la ligne ; chaque rangée reste alors pleine.
+ * Sur une seule ligne (demande du propriétaire, 09/12/2026) : depuis qu'elles n'ont plus de mots
+ * mais une icône gravée (ADR 0089), six cases tiennent côte à côte au téléphone.
  */
 .rubrics {
   display: flex;
@@ -35,13 +34,17 @@
   margin: 0 auto var(--space-2);
 }
 
-/* Jamais plus étroite qu'un doigt (`--touch`, règle F-10), ni que son nom, écrit sur une ligne. */
+/* Jamais plus étroite que 44 px (règle F-10) : six cases tiennent à côté de la colonne des repères. */
 .rubric {
   position: relative;
-  flex: 1 0 var(--touch);
-  white-space: nowrap;
-  min-height: 44px;
-  padding: 0 calc(var(--space-1) / 2);
+  flex: 1 0 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: var(--space-1) 0;
+  -webkit-touch-callout: none;
+  user-select: none;
   border: 0;
   background: var(--paper) var(--paper-grain);
   color: var(--ink);
@@ -61,11 +64,9 @@
   outline-offset: -3px;
 }
 
-/* Au-delà d'un petit téléphone, « Compagnon » tient en plus grand. */
-@media (min-width: 420px) {
-  .rubric {
-    font-size: var(--font-size-3);
-  }
+.rubric-glyph {
+  width: 38px;
+  height: 38px;
 }
 
 @media (min-width: 1100px) {

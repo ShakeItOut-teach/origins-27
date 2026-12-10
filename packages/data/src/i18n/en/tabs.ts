@@ -12,7 +12,6 @@ export const enTabs = {
   "tab.quests": "Quests",
   "tab.rivals": "Rivals",
   "tab.ranking": "Ranking",
-  "tab.ranking.short": "Rank",
   "tab.alliance": "Alliance",
   "rub.chart": "The drop",
   "rub.chart.ocean": "The ocean",
@@ -64,6 +63,7 @@ export const enTabs = {
   "rail.left.endsIn": "Ends in {t}",
   "rail.left.nextStrike": "Next strike in {t}",
   "gesture.railAlerts": "Alerts opened, on the left",
+  "gesture.glyphName": "Icon name read by holding a finger on it",
   "gesture.railTuto": "Current tutorial opened, on the left",
   "gesture.railEvents": "Events opened, on the left",
 } as const satisfies Record<keyof typeof frTabs, string>;

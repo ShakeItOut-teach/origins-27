@@ -44,6 +44,7 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   railEvents: "gesture.railEvents",
   zoomOn: "gesture.zoomOn",
   zoomOff: "gesture.zoomOff",
+  glyphName: "gesture.glyphName",
   ...SOUND_GESTURE_NAMES,
   ...PIGMENT_GESTURE_NAMES,
   ...COMFORT_GESTURE_NAMES,

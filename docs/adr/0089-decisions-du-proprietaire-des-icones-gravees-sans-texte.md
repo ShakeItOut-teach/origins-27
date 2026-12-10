@@ -1,0 +1,52 @@
+# ADR 0089 — Les décisions du propriétaire : des icônes gravées, sans texte
+
+Date : 2026-12-10 · État : acceptée (demande du propriétaire du 10/12/2026)
+
+## Contexte
+
+Le propriétaire, le 10/12/2026, en montrant un autre jeu pour téléphone : « On a un gros travail
+d'harmonisation des icônes. On va essayer de supprimer les textes dans nos icônes. Mais pour cela
+il faut que ce que l'on voit soit beaucoup plus explicites. Ce qui va généraliser la taille de nos
+boutons à cliquer ». Puis : « J'aimerais que tu rajoutes un peu de travail aux icônes. Qu'ils ne
+se retrouvent pas être de simples icônes mais qu'ils respectent la charte atlas ». Après avoir vu
+la maquette et la planche des icônes gravées : « Oui, fais les 38 ».
+
+Ce qui n'est pas entre guillemets n'est pas de lui. L'autre jeu n'a servi que d'exemple de
+taille et de lisibilité : rien de son dessin n'est repris.
+
+## Décision
+
+1. **Les 38 boutons à icône sont gravés** selon la charte (§ 7) : les 7 onglets, les 24 rubriques
+   (plus l'océan, qui remplace la goutte quand la carte du monde s'ouvre), les 5 boutons du haut
+   (ma partie, le jour, l'aide, les mots du jeu, la langue) et les 3 repères de gauche (alertes,
+   tuto, événements). Chaque icône dit **le rôle** du bouton.
+2. **La gravure est calculée par le code, jamais retouchée à la main** (charte, § 7 et § 11).
+   Une icône est décrite par des formes simples sur une grille de 48 points
+   (`ui/glyphsTabs.ts`, `ui/glyphsScreen.ts`, `ui/glyphsRubricsA.ts`, `ui/glyphsRubricsB.ts`) ;
+   `game/engrave.ts` en tire l'ombre, le lavis, les hachures (plus serrées vers le bas, croisées
+   au plus sombre) et le pointillé (plus serré vers le bord), sans hasard ; `ui/Glyph.tsx` les
+   dessine. Sur la planche noire d'un bouton ouvert, on inverse : trait couleur d'os, lavis pâles.
+3. **Plus de texte dans ces boutons au téléphone.** « EN », « Aa », « ? », « Jour » et les noms
+   des onglets et des rubriques disparaissent. Sur un écran large, la colonne des onglets garde
+   le nom écrit à côté de l'icône : elle en a la place.
+4. **Le nom n'est jamais perdu** (règle F-11) :
+   - les lecteurs d'écran le disent toujours, par l'étiquette du bouton (et le nombre de ce qui
+     attend) ;
+   - un **appui long** (0,45 s) le montre dans une bulle au-dessus du bouton, sans l'ouvrir ;
+   - les nombres restent écrits : le jour (« 7 / 27 »), les pastilles.
+5. **Des boutons plus grands** : icônes de 42 points dans les onglets, 38 dans les rubriques et
+   les repères, 40 en haut, sur une case de papier au filet double, comme tout ce qui se touche.
+   Une rubrique ne descend jamais sous 44 px (règle F-10) : six tiennent sur une ligne à côté de
+   la colonne des repères.
+6. **On mesure** (règle C-17 ; sa demande du 25/11/2026 : « Le plus de stats le mieux c'est. ») :
+   `glyphName` compte chaque nom lu par un appui long. S'il monte, une icône se comprend mal.
+
+## Ce que cela coûte
+
+- Un joueur qui ne devine pas une icône doit garder le doigt dessus. La mesure `glyphName` dira
+  lesquelles redessiner.
+- Les icônes sont dessinées par le navigateur à chaque affichage, une fois calculées : le
+  premier chargement reste sous son plafond (294 Ko de code sur 375, 18,8 Ko de styles sur 20).
+- Le mot « Jour » et les noms restent dans les textes du jeu (FR et EN) : ils servent aux
+  lecteurs d'écran et à la bulle. Seuls « ? » (`help.sign`) et « Rang » (`tab.ranking.short`),
+  qui ne servaient qu'à l'écran, sont retirés.

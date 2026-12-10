@@ -16,3 +16,13 @@
 .season-day small {
   font-size: var(--font-size-1);
 }
+
+/* « Jour » : le soleil gravé le dit à l'œil (ADR 0089) ; le mot reste dit au lecteur d'écran. */
+.season-day-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

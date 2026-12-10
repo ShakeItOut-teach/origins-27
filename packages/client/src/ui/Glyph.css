@@ -1,0 +1,67 @@
+/*
+ * Les icônes gravées (charte Atlas, § 7 ; ADR 0089). Sur le papier : trait d'encre, ombre à
+ * l'encre, lavis des pigments. Sur la planche noire d'un bouton ouvert : trait couleur d'os,
+ * ombre plus noire que la planche, lavis pâles.
+ */
+.glyph {
+  --glyph-paper: var(--paper);
+  --glyph-ink: currentcolor;
+  --glyph-shade: var(--ink);
+  --glyph-wash-opacity: 0.5;
+  --glyph-prussian: var(--prussian);
+  --glyph-madder: var(--madder);
+  --glyph-gamboge: var(--gamboge);
+  --glyph-verdigris: var(--verdigris);
+  --glyph-moss: var(--pigment-sap-green);
+  --glyph-soft: var(--pigment-ochre);
+  --glyph-madder-line: var(--madder);
+  --glyph-verdigris-line: var(--verdigris);
+
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.is-on .glyph,
+.is-open .glyph {
+  --glyph-paper: var(--plate);
+  --glyph-shade: var(--plate-shadow);
+  --glyph-wash-opacity: 0.6;
+  --glyph-prussian: var(--plate-prussian);
+  --glyph-madder: var(--plate-madder);
+  --glyph-gamboge: var(--plate-gamboge);
+  --glyph-verdigris: var(--plate-verdigris);
+  --glyph-moss: var(--plate-moss);
+  --glyph-soft: var(--pigment-ochre-edge);
+  --glyph-madder-line: var(--plate-madder);
+  --glyph-verdigris-line: var(--plate-verdigris);
+}
+
+.glyph-shade {
+  fill: var(--glyph-shade);
+  stroke: none;
+}
+
+.glyph-paper {
+  fill: var(--glyph-paper);
+  stroke: none;
+}
+
+.glyph-wash {
+  stroke: none;
+  opacity: var(--glyph-wash-opacity);
+}
+
+.glyph-hatch {
+  stroke-width: 0.75;
+  opacity: 0.9;
+}
+
+.glyph-stipple {
+  stroke-width: 0.95;
+}

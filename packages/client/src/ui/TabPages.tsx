@@ -68,7 +68,8 @@ export function TabPages(props: Props) {
   const rubric = place.rubric;
   if (place.tab === "cell" || rubric === null) return null;
   const plate = translate(lang, "page.plate").replace("{n}", romanRank(TABS.indexOf(place.tab)));
-  const names: Partial<Record<Rubric, string>> = isVisible("worldMap", state.tier)
+  const ocean = isVisible("worldMap", state.tier);
+  const names: Partial<Record<Rubric, string>> = ocean
     ? { chart: translate(lang, "rub.chart.ocean") }
     : {};
   return (
@@ -79,6 +80,7 @@ export function TabPages(props: Props) {
         current={rubric}
         waiting={props.waiting}
         names={names}
+        ocean={ocean}
         onPick={props.onRubric}
         docked={place.tab === "map"}
       />

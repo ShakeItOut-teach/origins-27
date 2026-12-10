@@ -12,7 +12,6 @@ export const frFaq = {
   "help.done": "Fait",
   "help.notDone": "À faire",
   "help.lexicon": "Les mots du jeu →",
-  "help.sign": "?",
   "help.signOpen": "−",
   "help.signClosed": "+",
   "help.signDone": "✓",
