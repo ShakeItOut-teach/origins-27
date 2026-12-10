@@ -156,19 +156,39 @@
 }
 
 /*
- * Dans l’océan, la même barre passe devant la carte (ADR 0091), sur une seule ligne, sans le
- * gain par minute : elle tient dans la bande du haut, au-dessus des boutons de l’océan, et en
- * cache le moins possible. Une réserve pleine s’y lit au nombre, en garance.
+ * Dans l’océan, la même barre passe devant la carte (ADR 0091), sans le gain par minute : d’ordinaire
+ * sur une seule ligne, dans la bande du haut, au-dessus des boutons de l’océan. Aux grands
+ * nombres, les compteurs passent à la ligne comme ailleurs, et l’océan descend d’autant : rien
+ * n’est coupé, rien n’est caché.
  */
+.page {
+  /* La hauteur d’une ligne de compteurs dans l’océan, et celle de la barre sur une seule ligne. */
+  --counters-ocean-line: 22px;
+  --counters-ocean-room: calc(
+    max(var(--space-2), env(safe-area-inset-top)) + var(--counters-ocean-line) + var(--space-2) +
+      3px
+  );
+}
+
 .page:has(.lens-world) .counters {
   z-index: var(--layer-counters-ocean);
-  flex-wrap: nowrap;
   align-items: center;
   padding: max(var(--space-2), env(safe-area-inset-top)) var(--space-3) var(--space-2);
 }
 
-.page:has(.lens-world) .counter-rate,
-.page:has(.lens-world) .counter-label {
+.page:has(.counters) .lens.lens-world {
+  top: max(0px, calc(var(--counters-room) - var(--counters-ocean-room)));
+}
+
+/* Sur une ligne : l’icône, le nombre, puis « Plein » quand la réserve l’est. */
+.page:has(.lens-world) .counter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--counters-ocean-line);
+}
+
+.page:has(.lens-world) .counter-rate {
   display: none;
 }
 
@@ -176,6 +196,19 @@
   font-size: var(--font-size-5);
 }
 
-.page:has(.lens-world) .counter.is-full .counter-value {
-  color: var(--eosin);
+/* Le nom de la ressource n’y est pas écrit : l’icône le dit, et il reste dit à voix haute. */
+.page:has(.lens-world) .counter-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Une réserve pleine : « Plein » écrit à côté du nombre, en garance, comme ailleurs. */
+.page:has(.lens-world) .counter.is-full .counter-label {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
 }
