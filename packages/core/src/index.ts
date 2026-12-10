@@ -293,6 +293,7 @@ export {
   spyCapacity,
   spyPower,
   spyReveal,
+  guardEstimate,
 } from "./spy";
 export type { SpyReveal } from "./spy";
 export { nucleusCap, nucleusPercent } from "./stats";

@@ -101,6 +101,8 @@ export const RivalsSchema = z.strictObject({
     /** Marge d'erreur, en pourcentage, des deux estimations de troupes. */
     roughPercent: positiveInt,
     closePercent: positiveInt,
+    /** Marge, en pourcentage, de la garde estimée d'un organisme qu'on n'a pas espionné. */
+    guardMarginPercent: positiveInt,
   }),
   /** Les attaques que le joueur subit. */
   incoming: z.strictObject({
@@ -239,6 +241,7 @@ export const RIVALS: Rivals = RivalsSchema.parse({
     reveal: { total: 1, available: 3, power: 5, troopsRough: 7, troopsClose: 9, everything: 11 },
     roughPercent: 50,
     closePercent: 15,
+    guardMarginPercent: 30,
   },
   incoming: {
     newcomerUntilTier: 6,

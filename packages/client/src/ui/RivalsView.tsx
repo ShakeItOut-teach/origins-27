@@ -30,6 +30,7 @@ import type { Order, TextKey } from "@o27/data";
 import { useState } from "react";
 import { raidBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
+import { guardLine, guardRangeText } from "../game/rivalGuard";
 import { romanRank } from "../game/roman";
 import { formatAmount, formatAway, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -45,11 +46,6 @@ interface Props {
   readonly lang: Lang;
   /** Envoie un ordre ; renvoie vrai s'il a été accepté. */
   readonly onOrder: (order: Order) => boolean;
-}
-
-/** Sans espionnage, on ne connaît la garde d'un rival qu'à peu près. */
-function guardRange(guard: number): { low: number; high: number } {
-  return { low: Math.max(1, Math.floor(guard * 0.7)), high: Math.ceil(guard * 1.3) };
 }
 
 /** Les rivaux : six voisins à espionner et à attaquer. Sa propre défense a sa rubrique (ADR 0062). */
@@ -71,15 +67,7 @@ export function RivalsView({ state, lang, onOrder }: Props) {
           const knowsGuard = spyReveal(spiedLevel(state, rival.id)).power;
           const closedFor = (state.placeReadyAt[rival.id] ?? 0) - state.now;
           const mine = raid !== null && raid.rival === rival.id ? raid : null;
-          const range = guardRange(offer.guard);
-          const intel = rival.human ? state.intel[rival.id] : undefined;
-          const guardText = rival.human
-            ? intel !== undefined && intel.defense > 0
-              ? String(intel.defense)
-              : "?"
-            : knowsGuard
-              ? String(offer.guard)
-              : `${String(range.low)}–${String(range.high)}`;
+          const guardText = guardLine(state, rival, offer.guard, knowsGuard, t);
           return (
             <li key={rival.id}>
               <button
@@ -157,7 +145,6 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
   const raid = state.raid;
   const mine = raid !== null && raid.rival === rival.id ? raid : null;
   const weakness = TROOP_IDS.find((id) => STRONG_AGAINST[id] === rival.kind) ?? "hunter";
-  const range = guardRange(offer.guard);
   const pick = useParty(state, "rival");
   const { party } = pick;
   // Pas de hasard : la plus forte gagne. Attraper la bulle renforce l'attaque.
@@ -237,11 +224,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
           {!rival.human && (
             <span className="cost">
               {t("label.guard")}{" "}
-              {spied
-                ? offer.guard
-                : t("label.range")
-                    .replace("{a}", String(range.low))
-                    .replace("{b}", String(range.high))}
+              {spied ? offer.guard : guardRangeText(t("label.range"), offer.guard)}
             </span>
           )}
           <span className="cost cost-time">{formatDuration(offer.durationMs)}</span>

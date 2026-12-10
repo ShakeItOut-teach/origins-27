@@ -97,6 +97,18 @@ export function spyReveal(level: number): SpyReveal {
   };
 }
 
+/**
+ * La garde d'un organisme qu'on n'a pas espionné, à peu près : une fourchette à ± `guardMarginPercent`,
+ * jamais sous 1.
+ */
+export function guardEstimate(guard: number): { readonly low: number; readonly high: number } {
+  const low = Math.floor(guard * ((100 - RULES.guardMarginPercent) / 100));
+  return {
+    low: Math.max(1, low),
+    high: Math.ceil(guard * ((100 + RULES.guardMarginPercent) / 100)),
+  };
+}
+
 /** Le niveau du renseignement qu'on a sur un rival ; 0 s'il n'est pas (ou plus) espionné. */
 export function spiedLevel(state: PlayerState, rivalId: string): number {
   if ((state.spiedUntil[rivalId] ?? 0) <= state.now) return 0;

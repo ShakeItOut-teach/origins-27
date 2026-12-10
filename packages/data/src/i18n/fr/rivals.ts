@@ -12,6 +12,8 @@ export const frRivals = {
   "label.shield": "Vous êtes protégé encore {t}",
   "label.nextRaid": "Aucune protection : un rival peut attaquer.",
   "label.range": "entre {a} et {b}",
+  "label.guardSpan": "{a}–{b}",
+  "label.guardUnknown": "?",
   "label.strikeBonus":
     "Aucun hasard : la plus forte l’emporte. Attrapez la bulle pendant le combat : votre attaque frappe un quart plus fort.",
   "label.blind": "Vous attaquez sans avoir espionné.",

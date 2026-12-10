@@ -14,6 +14,8 @@ export const enRivals = {
   "label.shield": "You are protected for {t}",
   "label.nextRaid": "No protection: a rival may attack.",
   "label.range": "between {a} and {b}",
+  "label.guardSpan": "{a}–{b}",
+  "label.guardUnknown": "?",
   "label.strikeBonus":
     "No luck involved: the stronger side wins. Catch the bubble during the fight and your attack hits a quarter harder.",
   "label.blind": "You attack without spying first.",

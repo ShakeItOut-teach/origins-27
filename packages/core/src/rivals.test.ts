@@ -20,6 +20,7 @@ import {
   spiedLevel,
   spyCapacity,
   spyReveal,
+  guardEstimate,
   raidForce,
   raidWins,
   raidOffer,
@@ -268,6 +269,21 @@ describe("espionner", () => {
     expect(spyReveal(7).troopsMargin).toBe(spy.roughPercent);
     expect(spyReveal(9).troopsMargin).toBe(spy.closePercent);
     expect(spyReveal(11)).toMatchObject({ troopsMargin: 0, everything: true });
+  });
+
+  it("sans espionnage, la garde d'un organisme se lit à ± guardMarginPercent, jamais sous 1", () => {
+    expect(spy.guardMarginPercent).toBe(30);
+    expect(guardEstimate(10)).toEqual({ low: 7, high: 13 });
+    expect(guardEstimate(1)).toEqual({ low: 1, high: 2 });
+    // Les nombres que l'écran montrait avant que la marge ne vienne de la table, à l'unité près
+    // (90 × 0,7 s'arrondit à 62 : la même écriture garde ce décalage).
+    expect(guardEstimate(90)).toEqual({ low: 62, high: 117 });
+    for (let guard = 1; guard <= 100_000; guard++) {
+      const before = { low: Math.max(1, Math.floor(guard * 0.7)), high: Math.ceil(guard * 1.3) };
+      if (guardEstimate(guard).low !== before.low || guardEstimate(guard).high !== before.high) {
+        expect({ guard, now: guardEstimate(guard) }).toEqual({ guard, now: before });
+      }
+    }
   });
 
   it("refuse un rival qui n'est pas un voisin", () => {
