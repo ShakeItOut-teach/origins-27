@@ -95,6 +95,21 @@ passe. Le « ? » rassemble les questions fréquentes et tous les tutos, à rejo
    les boutons « +1 » des cellules de ce rang, celles qui arrivent avec leur élément de la table
    de déblocage.
 
+   **Certains tutos finissent aussi par ce que fait le jeu**, où que le joueur l'ait fait
+   (demande du propriétaire du 10/12/2026). La table `DONE_BY` de
+   `packages/client/src/game/tutorialRun.ts` dit, pour ces tutos, quels événements du jeu les
+   finissent. L'écran les reçoit par `store.onEvents`. « Ouvrir un coffre » finit par trois
+   ouvertures :
+   - un coffre de quête (`chestOpened`) ;
+   - un coffre gardé ouvert par le joueur (`rewardOpened` sans `auto`) ;
+   - le cadeau d'alliance (`allianceGift`).
+
+   Un coffre ouvert tout seul, parce que trop attendaient, ne compte pas : ce n'est pas un
+   geste du joueur. Seul le tuto en cours est concerné : un coffre ouvert avant que le tuto ne
+   commence ne le fait pas d'avance. Un tuto fini ainsi se retient et se compte comme les
+   autres (`tutoOk<Id>`, le temps du premier geste), « À savoir » s'affiche et la récompense
+   de l'ADR 0070 tombe.
+
 3. **Un seul tuto à la fois.** Le premier tuto d'un chapitre qui s'ouvre démarre aussitôt que
    l'écran est libre (pas de page de titre, de résumé du retour ni de fenêtre). Les autres
    attendent `TUTORIAL_GAP_MS`, environ une minute de jeu, après la fin du précédent. Il n'y a
@@ -258,7 +273,9 @@ Ceux de `data` et de la logique existent depuis TU-02, ceux de l'écran depuis T
   s'ouvrent à un palier livré, dans l'ordre.
 - `client/src/game/help.ts` : les questions du palier ; les chapitres ouverts avec leurs tutos
   faits ou non ; les chapitres à venir réduits à leur numéro et leur date ; la pastille du « ? ».
-  `tutorialRun.ts` : « Commencer », « Rejouer » et les gestes du « ? ». `ui/HelpSheet.test.ts` :
+  `tutorialRun.ts` : « Commencer », « Rejouer » et les gestes du « ? » ; la fin par
+  événement (`happened`) : chacune des trois ouvertures finit « Ouvrir un coffre », et rien
+  ne change pour un coffre ouvert tout seul, un autre événement, un autre tuto ou aucun tuto. `ui/HelpSheet.test.ts` :
   rien n'est dévoilé avant l'heure.
 - `client/src/game/tutorial.ts` : la file (un seul à la fois, le délai, le premier tuto d'un
   chapitre neuf, les chapitres passés comptés faits), les étapes (être à un endroit, toucher,

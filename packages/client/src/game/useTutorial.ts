@@ -11,6 +11,7 @@ import {
   advance,
   bandOf,
   closeKnow,
+  happened,
   helpGestures,
   isRow,
   openSession,
@@ -39,7 +40,7 @@ export interface TutorialInput {
    * Le jeu : il envoie les ordres (la récompense d'un tuto fini, ADR 0070) et dit si la partie
    * du serveur est arrivée (avant, la saison affichée n'est pas celle du joueur, QV-19).
    */
-  readonly store: Pick<GameStore, "send" | "isReady">;
+  readonly store: Pick<GameStore, "send" | "isReady" | "onEvents">;
   readonly here: Place;
   readonly tabs: TabsContext;
   /** Rien d'autre ne demande l'attention (page de titre, résumé du retour, page ouverte). */
@@ -197,6 +198,16 @@ export function useTutorial(input: TutorialInput): TutorialView {
       save: false,
     });
   }, [apply, tab, rubric]);
+
+  // Ce que le jeu fait peut finir un tuto, où que ce soit fait (un coffre ouvert ailleurs).
+  const { onEvents } = input.store;
+  useEffect(
+    () =>
+      onEvents((events) => {
+        apply(happened(current.current, events, latest.current.state.now));
+      }),
+    [apply, onEvents],
+  );
 
   useTaps(apply, current, latest);
   const ring = useRing(session.running, current, latest);

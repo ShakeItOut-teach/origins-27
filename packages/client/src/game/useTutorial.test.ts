@@ -24,7 +24,11 @@ function shelf(saved: string | null): Pick<Storage, "getItem" | "setItem"> {
 
 const input: TutorialInput = {
   state: createPlayer(7, 0, 1000),
-  store: { send: () => ({ ok: false, error: "locked" }), isReady: () => true },
+  store: {
+    send: () => ({ ok: false, error: "locked" }),
+    isReady: () => true,
+    onEvents: () => () => undefined,
+  },
   here: { tab: "cell", rubric: null },
   tabs: { tier: 0, inAlliance: false },
   free: true,

@@ -22,6 +22,7 @@ import { roman } from "./roman";
 import { canTeach } from "./tutorialMarks";
 import type { TabsContext } from "./tabs";
 import type { Running, TutorialMemory } from "./tutorial";
+import type { GameEvent } from "@o27/core";
 import type { Gesture, Tutorial, TutorialId, TutorialMark, TutorialPlace } from "@o27/data";
 
 /** Où en sont les tutos sur cet appareil. */
@@ -115,6 +116,31 @@ export function touch(session: TutorialSession, mark: TutorialMark, scene: Scene
   const running = touchMark(session.running, mark, { isAt: scene.isAt, now: scene.now });
   if (running === session.running) return still(session);
   return advance({ ...session, running }, scene);
+}
+
+/**
+ * Ce que le jeu fait suffit à certains tutos, où que le joueur l'ait fait. « Ouvrir un coffre » :
+ * un coffre de quête, un coffre gardé (défi, ligue…) ou le cadeau d'alliance, pas seulement le
+ * bouton de la page des quêtes (demande du propriétaire du 10/12/2026). Un coffre ouvert tout
+ * seul, parce que trop attendaient, n'est pas un geste du joueur : il ne compte pas.
+ */
+const DONE_BY: Partial<Readonly<Record<TutorialId, (event: GameEvent) => boolean>>> = {
+  Chest: (event) =>
+    event.type === "chestOpened" ||
+    event.type === "allianceGift" ||
+    (event.type === "rewardOpened" && !event.auto),
+};
+
+/** Le jeu vient de produire ces événements : le tuto en cours est fini s'ils en sont le but. */
+export function happened(
+  session: TutorialSession,
+  events: readonly GameEvent[],
+  now: number,
+): Move {
+  const running = session.running;
+  if (running === null) return still(session);
+  const goal = DONE_BY[running.id];
+  return goal !== undefined && events.some(goal) ? finish(session, running, now) : still(session);
 }
 
 /** Le joueur a changé d'onglet ou de rubrique : c'est un geste, le premier s'il n'y en a pas eu. */

@@ -3,6 +3,7 @@ import { MAX_RELEASED_TIER, TUTORIAL_VALUES } from "@o27/data";
 import type { TutorialMark, TutorialPlace } from "@o27/data";
 import { TUTORIAL_GAP_MS, knowGesture, ringTarget, startTutorial, tutorialOf } from "./tutorial";
 import type { TutorialMemory } from "./tutorial";
+import type { GameEvent } from "@o27/core";
 import {
   advance,
   arrowOf,
@@ -11,6 +12,7 @@ import {
   bandOf,
   chapterNumeral,
   closeKnow,
+  happened,
   helpGestures,
   openSession,
   placeChanged,
@@ -325,5 +327,43 @@ describe("lancé depuis le « ? »", () => {
       "helpOpen",
       "helpInTuto",
     ]);
+  });
+});
+
+describe("un coffre ouvert ailleurs finit « Ouvrir un coffre »", () => {
+  // Demande du propriétaire du 10/12/2026 : un coffre qui se présentait, ou ceux de l'alliance,
+  // n'étaient pas comptés ; seul le bouton de la page des quêtes l'était.
+  const loot = { sugar: 0, bricks: 0, proteins: 0, energy: 0, boosts: 0 };
+  const quest: GameEvent = { type: "chestOpened", at: 0, index: 0, challenge: false, loot: {} };
+  const kept = (auto: boolean): GameEvent => ({
+    type: "rewardOpened",
+    at: 0,
+    kind: "challenge",
+    level: 1,
+    loot,
+    auto,
+  });
+  const gift: GameEvent = { type: "allianceGift", at: 0, loot, energy: 0 };
+  const chest = { ...openSession(none, 0), running: startTutorial("Chest", 0) };
+
+  it("un coffre de quête, un coffre gardé ou le cadeau d'alliance : fini, compté, « À savoir »", () => {
+    for (const event of [quest, kept(false), gift]) {
+      const move = happened(chest, [event], 5000);
+      expect(move.session.running).toBeNull();
+      expect(move.session.memory.done.has("Chest")).toBe(true);
+      expect(move.session.know).toEqual({ id: "Chest", shownAt: 5000 });
+      expect(move.gestures).toContain("tutoOkChest");
+      expect(move.save).toBe(true);
+    }
+  });
+
+  it("un coffre ouvert tout seul, un autre événement ou un autre tuto : rien", () => {
+    expect(happened(chest, [kept(true)], 5000).session).toBe(chest);
+    const boost: GameEvent = { type: "boostGained", at: 0, count: 1 };
+    expect(happened(chest, [boost], 5000).session).toBe(chest);
+    const other = { ...openSession(none, 0), running: startTutorial("Hunt", 0) };
+    expect(happened(other, [quest], 5000).session).toBe(other);
+    const idle = openSession(none, 0);
+    expect(happened(idle, [quest], 5000).session).toBe(idle);
   });
 });
