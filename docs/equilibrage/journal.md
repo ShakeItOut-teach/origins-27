@@ -2253,3 +2253,237 @@ donne toujours l'état calculé naissance par naissance.
 
 **Parties en cours** : la nuit et les pertes changent dès la mise en ligne, pour tous (aucune
 saison réelle n'est ouverte). L'heure de nuit choisie par chaque joueur ne change pas.
+
+## 2026-12-10 — Sobriété pesée, et les branches remesurées sans le tirage (suites de RJ-03, RJ-09 ; aucun chiffre changé)
+
+**Intentions :**
+
+1. Savoir ce que pèse Sobriété (`frugal`, entretien −3 % par niveau) face aux onze autres
+   évolutions, maintenant qu'elle ne dort plus (entrée RJ-03). Cible proposée : à aucun moment de
+   la saison, Sobriété n'apporte nettement plus de puissance qu'Enzymes, l'évolution qui agit sur
+   la même chose (le sucre qui nourrit l'armée). Si elle domine, le plus petit réglage de
+   `BALANCE` qui la ramène dans le rang.
+2. Refaire au monde 27, sans le tirage, les écarts entre branches de RJ-04 à RJ-09. Cible : moins
+   de 6 points entre les branches sans risque d'une fourche (ADR 0079, décision 4) ; le Grand
+   prédateur n'y est pas tenu.
+
+**Aucun chiffre du jeu ne change dans cette entrée** : la cible 1 n'est atteinte qu'au prix d'une
+baisse forte, que le propriétaire doit choisir (plus bas). Le jeu en ligne ne bouge pas.
+
+**Méthode.** `simulateHuman`, 27 jours, code de `main` 2d13506. Les deux séries de mondes de
+RJ-09 : **monde 27** (graine du monde 27, place 4) et **mondes de l'audit** (graine du monde
+1000 + 7 × graine, place 13 × graine modulo 500). Trois rythmes, dix visites de cinq minutes par
+jour : « dix » (2 pillages par jour), agressif (6) et récolteur (aucun). Pour peser une
+évolution, la même graine est jouée deux fois : telle quelle, puis avec l'effet de cette évolution
+mis à 0 (`percentPerLevel` = 0 ; le robot la paie et l'exprime quand même, au même rythme). Son
+poids, c'est la puissance avec, divisée par la puissance sans, moins 1 ; médiane des graines.
+Graines 0 à 26 pour Sobriété et Enzymes, 0 à 8 pour les dix autres. Programme de mesure hors du
+dépôt.
+
+### Ce que pèse chaque évolution (fourches fermées, le jeu en ligne)
+
+Poids en pourcentage de puissance, médiane ; « rang » : rang médian de fermeture, avec puis
+sans l'effet de Sobriété.
+
+| Monde, rythme   | Sobriété j9 | j13   | j17   | j27   | Enzymes j13 | j17   | j27   | Réparation j13 | j27   | Les neuf autres, toute la saison | Rang, sans Sobriété |
+| --------------- | ----------- | ----- | ----- | ----- | ----------- | ----- | ----- | -------------- | ----- | -------------------------------- | ------------------- |
+| 27, « dix »     | +30,1       | +68,9 | +65,0 | +43,2 | +16,5       | +18,8 | +19,8 | +37,2          | +7,9  | −4,8 à +4,0                      | 16ᵉ → 40ᵉ           |
+| 27, agressif    | +23,4       | +74,1 | +67,4 | +97,8 | +14,9       | +14,1 | +14,5 | +32,5          | +21,7 | −1,9 à +10,5                     | 5ᵉ → 46ᵉ            |
+| 27, récolteur   | +23,0       | +64,4 | +59,7 | +47,5 | +21,9       | +30,6 | +24,2 | +35,0          | +7,6  | −4,1 à +2,3                      | 26ᵉ → 52ᵉ           |
+| audit, « dix »  | +29,9       | +67,5 | +65,5 | +46,0 | +19,6       | +17,3 | +24,3 | +30,3          | +16,1 | −2,3 à +6,5                      | 12ᵉ → 34ᵉ           |
+| audit, agressif | +30,7       | +69,3 | +64,2 | +49,6 | +14,3       | +14,8 | +13,9 | +30,0          | +25,6 | −1,5 à +3,0                      | 5ᵉ → 22ᵉ            |
+| audit, récolt.  | +22,9       | +67,3 | +59,7 | +46,4 | +15,8       | +31,0 | +20,3 | +35,2          | +4,9  | −4,0 à +3,6                      | 21ᵉ → 48ᵉ           |
+
+**Sobriété domine les onze autres**, dans les deux séries de mondes et aux trois rythmes : de +60
+à +74 % de puissance aux jours 13 à 17, de +43 à +98 % à la fermeture. Viennent ensuite Enzymes
+(+14 à +31 % aux jours 13 à 27 ; +31 % au jour 17 du récolteur, mondes de l'audit) et
+Réparation rapide (+30 à +37 % au jour 13, puis +5 à +26 %). Les neuf autres pèsent presque 0
+dans la puissance : leurs effets (attaque, défense, charge, trajets, réserve, récolte, protéines
+de chasse) n'y comptent pas, ou les robots n'en tirent rien. C'est une limite
+de la mesure, déjà notée pour la défense de l'Œil (entrée RJ-07), pas la preuve qu'elles ne
+servent à rien.
+
+### Pourquoi : les réductions d'entretien s'additionnent, jusqu'au plancher
+
+Les bonus d'une même statistique s'additionnent (`modifierPercent`,
+`packages/core/src/stats.ts`), et chaque point se retire du prix de départ, pas de l'entretien
+déjà réduit. Pile d'entretien des robots, monde 27, rythme « dix », médiane de 27 graines :
+
+| Jour                                     | 5   | 9   | 13  | 17  | 21  | 24  | 27  |
+| ---------------------------------------- | --- | --- | --- | --- | --- | --- | --- |
+| Somme des réductions, sans plancher (%)  | −37 | −58 | −73 | −81 | −89 | −89 | −91 |
+| dont Sobriété (%)                        | −6  | −18 | −24 | −27 | −30 | −30 | −30 |
+| Noyau (niveau ; −2 % par niveau au-delà) | 9   | 12  | 15  | 16  | 17  | 17  | 18  |
+| Dormance                                 | −15 | −15 | −15 | −15 | −15 | −15 | −15 |
+| Alliance et autres (%)                   | 0   | −3  | −6  | −9  | −12 | −12 | −12 |
+| Entretien payé (% du prix de départ)     | 63  | 42  | 27  | 25  | 25  | 25  | 25  |
+
+(les mondes de l'audit donnent les mêmes chiffres, à un ou trois points près.) Les robots font
+naître des cellules tant que leur sucre nourrit l'armée (`upkeepBudget`,
+`packages/bots/src/raider.ts`) : l'armée suit l'inverse de l'entretien payé.
+
+- **Au jour 13**, sans Sobriété, l'entretien payé serait de 51 % au lieu de 27 % : à sucre égal,
+  l'armée est presque deux fois plus grande avec elle. Plus la pile approche du plancher, plus un
+  même point retiré pèse lourd.
+- **Vers le jour 15**, la pile passe le plancher de −75 % (`modifierFloorPercent`), puis le
+  dépasse de 6 à 16 points. Le poids de Sobriété ne dépend plus alors de son propre chiffre, mais
+  de l'écart entre les autres réductions (−59 à −61 % aux jours 21 à 27) et le plancher : 39 à
+  41 % d'entretien payé sans elle, 25 % avec, soit une armée de +56 à +64 %.
+- **Enzymes**, à l'inverse, ajoute ses +50 % de sucre à +107 % d'autres bonus de sucre (jour 27,
+  médiane) : +24 % de sucre réel. La même addition dilue un bonus « en plus » et concentre une réduction.
+
+**C'est la vraie cause**, et la même que pour la Colonie (entrée RJ-09) : le chiffre d'une
+réduction d'entretien ne dit pas ce qu'elle fait. Le tirage, en endormant Sobriété au monde 27,
+le cachait (entrée RJ-03, +56,6 %).
+
+### Deux réglages essayés : −2 et −1 % par niveau
+
+Mêmes graines (0 à 26), mêmes mondes. Poids de Sobriété (avec / sans son effet − 1), et la
+puissance de la saison face à aujourd'hui (−3 %) :
+
+| Monde, rythme   | Réglage | j9    | j13   | j17   | j21   | j27   | Puissance j13 face à aujourd'hui | j27   | Rang médian |
+| --------------- | ------- | ----- | ----- | ----- | ----- | ----- | -------------------------------- | ----- | ----------- |
+| 27, « dix »     | −3      | +30,1 | +68,9 | +65,0 | +51,3 | +43,2 |                                  |       | 16ᵉ         |
+|                 | −2      | +17,5 | +34,0 | +51,3 | +56,6 | +42,5 | −20,4                            | +0,7  | 16ᵉ         |
+|                 | −1      | +7,8  | +14,0 | +19,4 | +25,9 | +27,5 | −32,6                            | −10,4 | 25ᵉ         |
+| 27, agressif    | −3      | +23,4 | +74,1 | +67,4 | +46,1 | +97,8 |                                  |       | 5ᵉ          |
+|                 | −2      | +14,1 | +37,8 | +53,4 | +47,5 | +97,0 | −20,7                            | −0,3  | 5ᵉ          |
+|                 | −1      | +6,4  | +15,2 | +20,7 | +27,1 | +78,2 | −33,9                            | −10,9 | 10ᵉ         |
+| 27, récolteur   | −3      | +23,0 | +64,4 | +59,7 | +49,0 | +47,5 |                                  |       | 26ᵉ         |
+|                 | −2      | +13,8 | +34,1 | +51,9 | +55,6 | +47,4 | −18,8                            | +0,2  | 26ᵉ         |
+|                 | −1      | +6,3  | +14,0 | +19,0 | +19,9 | +22,4 | −31,0                            | −16,7 | 34ᵉ         |
+| audit, « dix »  | −3      | +29,9 | +67,5 | +65,5 | +47,1 | +46,0 |                                  |       | 12ᵉ         |
+|                 | −2      | +17,4 | +36,2 | +54,7 | +49,5 | +48,0 | −18,9                            | +0,1  | 11ᵉ         |
+|                 | −1      | +7,7  | +14,7 | +20,7 | +26,2 | +32,7 | −31,8                            | −9,0  | 17ᵉ         |
+| audit, agressif | −3      | +30,7 | +69,3 | +64,2 | +53,4 | +49,6 |                                  |       | 5ᵉ          |
+|                 | −2      | +17,8 | +38,1 | +57,8 | +54,6 | +50,0 | −18,5                            | 0,0   | 5ᵉ          |
+|                 | −1      | +7,9  | +15,1 | +21,8 | +28,8 | +36,7 | −32,0                            | −2,6  | 7ᵉ          |
+| audit, récolt.  | −3      | +22,9 | +67,3 | +59,7 | +48,2 | +46,4 |                                  |       | 21ᵉ         |
+|                 | −2      | +13,7 | +35,5 | +52,5 | +55,2 | +51,4 | −19,1                            | +1,2  | 21ᵉ         |
+|                 | −1      | +6,3  | +14,7 | +19,8 | +24,4 | +28,5 | −31,1                            | −12,5 | 31ᵉ         |
+
+- **−2 % par niveau** coupe son poids de moitié aux jours 9 à 13, et le baisse encore de 6 à
+  14 points au jour 17 (+51 à +58 % au lieu de +60 à +67 %) : la pile y est vers −72 %, pas encore
+  au plancher. **À partir du jour 21, il ne change plus rien** : la pile touche de nouveau le
+  plancher, et le poids est le même ou plus haut (+46 à +57 % au jour 21, +42 à +97 % à la
+  fermeture). Sobriété reste loin devant Enzymes. Cible manquée.
+- **−1 % par niveau** la ramène dans le rang d'Enzymes et de Réparation rapide (+14 à +15 % au
+  jour 13, +22 à +37 % à la fermeture, sauf l'agressif du monde 27 : +78 %). Mais toute la saison
+  y perd : de −31 à −34 % de puissance au jour 13, de −3 à −17 % à la fermeture, et les robots
+  reculent face aux organismes simulés, qui ne changent pas (récolteur du monde 27 : 26ᵉ → 34ᵉ ;
+  « dix » : 16ᵉ → 25ᵉ). Et la Colonie repasse devant au corps (plus bas) : elle retrouve de la
+  place sous le plancher.
+
+**Choix : aucun réglage appliqué.** −2 est une baisse visible (le chiffre de la fiche change) qui
+manque sa cible ; −1 l'atteint, mais c'est une baisse forte de tout le jeu, qui demande l'avis du
+propriétaire, et qui rouvre l'écart de la Colonie. Appliquer −2 maintenant, puis −1 ou une règle
+plus tard, ferait changer Sobriété deux fois sous les yeux des joueurs.
+
+### Ce qu'un joueur en ligne verrait si Sobriété baissait en pleine saison
+
+Robots « dix », monde 27, graines 0 à 8 : la saison jouée à −3, puis Sobriété baissée à la fin du
+jour 13 ou du jour 20 (rien n'est retiré : les niveaux restent).
+
+| Baisse               | Cellules mortes de faim ensuite (médiane ; pire) | Armée le lendemain (sans baisse) | Puissance au jour 27 face à sans baisse | Rang de fermeture |
+| -------------------- | ------------------------------------------------ | -------------------------------- | --------------------------------------- | ----------------- |
+| à −2, fin du jour 13 | 0 ; 84                                           | 1 858 (1 944)                    | +1,0 %                                  | 16ᵉ → 13ᵉ         |
+| à −1, fin du jour 13 | 535 ; 558                                        | 1 308 (1 944)                    | −10,6 %                                 | 16ᵉ → 25ᵉ         |
+| à −2, fin du jour 20 | 0 ; 0                                            | 1 738 (1 738)                    | 0,0 %                                   | 16ᵉ → 16ᵉ         |
+| à −1, fin du jour 20 | 163 ; 330                                        | 1 649 (1 738)                    | −10,7 %                                 | 16ᵉ → 25ᵉ         |
+
+Avec −1, l'entretien monte d'un coup et l'armée qui dépasse ce que le sucre nourrit meurt de faim
+(`starve`, `packages/core/src/births.ts`) : au jour 13, plus d'un quart de l'armée en un jour. Ce
+serait retirer au joueur ce qu'il a acquis. Une baisse forte ne peut donc venir qu'entre deux
+saisons, ou avec une règle de passage (à `backend-senior`). Aucune saison réelle n'est ouverte
+aujourd'hui.
+
+### La règle qui corrigerait à la source (proposée à `backend-senior`, pas écrite)
+
+Retirer chaque réduction d'entretien de l'entretien **déjà réduit** par les autres (les
+multiplier), au lieu de les additionner : c'est la règle proposée pour la Colonie (spécification
+des 27 chemins, partie 16, point 10), étendue à toutes les réductions d'entretien. Son chiffre
+dirait alors ce qu'elle fait : « −30 % » vaudrait 30 % de moins à tout moment, plancher compris.
+**Estimation par le calcul, pas mesurée**, sur la pile du tableau plus haut : au jour 13,
+l'entretien payé passerait de 27 % à environ 44 %, au jour 27 de 25 % à environ 35 % ; le poids de
+Sobriété tomberait de +69 % à environ +32 % au jour 13, de +64 % à environ +43 % en fin de saison ;
+avec −2 % par niveau en plus, environ +25 %. Mais les armées de tous les joueurs fondraient d'un
+tiers environ : c'est un rééquilibrage de tout le jeu, à mesurer avant d'être choisi, et à faire
+entre deux saisons.
+
+### Les branches, remesurées sans le tirage (monde 27)
+
+La méthode de RJ-09 : la même graine jouée deux fois, sans puis avec la fourche mesurée (le
+souffle : sans fourche, puis `["breath"]` ; la perception : `["breath"]`, puis
+`["breath", "sense"]` ; le corps : `["breath", "sense"]`, puis `true`) ; graines 0 à 26, neuf par
+branche ; gain de puissance de la branche, médiane ; écart entre les branches sans risque, en
+points. Le rythme récolteur est mesuré pour la première fois au souffle et à la perception.
+
+| Souffle   | j4  | j6  | j8  | j10 | j12 | j14 | j17 | j19 | j21      | j24 | j26 | j27      |
+| --------- | --- | --- | --- | --- | --- | --- | --- | --- | -------- | --- | --- | -------- |
+| « dix »   | 5,1 | 1,4 | 1,7 | 1,5 | 2,2 | 3,2 | 1,6 | 4,7 | 5,6      | 2,7 | 3,8 | **14,5** |
+| agressif  | 5,1 | 1,4 | 1,2 | 1,7 | 2,0 | 1,9 | 1,6 | 4,4 | 2,7      | 3,9 | 4,2 | 5,9      |
+| récolteur | 5,1 | 2,0 | 1,8 | 1,9 | 1,4 | 1,2 | 1,3 | 4,5 | **10,4** | 1,2 | 1,7 | **6,0**  |
+
+| Perception | j9  | j10 | j12 | j13 | j15 | j17 | j21 | j24 | j27 |
+| ---------- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| « dix »    | 0,7 | 0,2 | 0,4 | 2,6 | 0,6 | 1,3 | 4,7 | 1,4 | 3,9 |
+| agressif   | 0,4 | 0,2 | 1,0 | 0,5 | 0,4 | 1,1 | 0,7 | 0,4 | 0,2 |
+| récolteur  | 0,5 | 0,8 | 0,1 | 0,9 | 0,3 | 0,2 | 1,2 | 1,9 | 0,7 |
+
+| Corps : Coque et Colonie | j17 | j18 | j19 | j21 | j24 | j27 |
+| ------------------------ | --- | --- | --- | --- | --- | --- |
+| « dix »                  | 0,6 | 0,8 | 0,6 | 1,0 | 1,6 | 1,7 |
+| agressif                 | 0,9 | 1,6 | 0,9 | 3,0 | 0,7 | 0,8 |
+| récolteur                | 0,3 | 0,1 | 0,3 | 0,0 | 2,3 | 0,4 |
+
+Gain de chaque corps, en pourcentage de puissance, médiane de neuf graines ; « devant » : la
+branche sans risque qui mène ce jour-là.
+
+| Rythme, corps              | j17   | j18             | j19   | j21           | j24           | j27   |
+| -------------------------- | ----- | --------------- | ----- | ------------- | ------------- | ----- |
+| « dix », Coque             | +1,7  | +2,5            | +2,8  | +5,0          | +3,3          | +3,0  |
+| « dix », Colonie           | +1,1  | +1,7            | +2,2  | +4,0          | +1,7          | +1,3  |
+| « dix », Grand prédateur   | +1,1  | +1,8            | +2,8  | +4,5          | +2,8          | +9,5  |
+| « dix », devant            | Coque | Coque           | Coque | Coque         | Coque         | Coque |
+| agressif, Coque            | +2,5  | +4,1            | +5,6  | +7,3          | +2,9          | +2,8  |
+| agressif, Colonie          | +1,6  | +2,5            | +4,7  | +4,3          | +2,2          | +2,0  |
+| agressif, Grand prédateur  | +2,4  | +4,2            | +5,8  | +5,6          | +4,0          | +3,0  |
+| agressif, devant           | Coque | Coque           | Coque | Coque         | Coque         | Coque |
+| récolteur, Coque           | +1,5  | +1,5            | +1,7  | +1,1          | −2,2          | +1,7  |
+| récolteur, Colonie         | +1,2  | +1,5            | +1,4  | +1,1          | +0,1          | +1,3  |
+| récolteur, Grand prédateur | +1,4  | +1,8            | +2,2  | +1,8          | +1,2          | +1,3  |
+| récolteur, devant          | Coque | Colonie (< 0,1) | Coque | Coque (< 0,1) | Colonie (2,3) | Coque |
+
+**Lecture :**
+
+- **La Colonie n'est plus nettement en tête du corps.** Sans le tirage, la pile d'entretien
+  touche le plancher vers le jour 15 (en médiane) : ses −2 % d'entretien n'y ajoutent plus rien.
+  La Coque mène tous les jours mesurés aux rythmes « dix » et agressif ; chez le récolteur, la
+  Colonie mène au jour 18 (de moins de 0,1 point) et au jour 24 (de 2,3 points), la Coque les
+  autres jours. L'écart Coque–Colonie ne dépasse pas 3 points, dans un sens ou dans l'autre
+  (avec le tirage, la Colonie menait de 2,9 à 7,9 points, entrée RJ-09). La cible tient,
+  récolteur compris.
+- **La Coque chez le récolteur** ne passe plus sous la saison sans corps qu'au jour 24 (−2,2 %) ;
+  elle finit à +1,7 %.
+- **La perception** tient à 4,7 points au plus toute la saison, aux trois rythmes.
+- **Le souffle** tient sous 6 points, sauf trois jours. Au jour 4 (le jour du choix), 5,1 points,
+  comme dans RJ-09. Au jour 27 du rythme « dix » (14,5 points) et au jour 21 du récolteur (10,4),
+  c'est la Fermentation seule, sur les neuf graines (+13 % au jour 27, de +3 à +16 % ; +10 % au
+  jour 21, de +8 à +15 %), le temps d'un jour : l'écart est de 3,8 points la veille du jour 27, de
+  3,4 et 2,0 points la veille et le lendemain du jour 21. Au jour 27, une zone anoxique couvre la
+  cellule du robot de 0 h à 16 h (vérifié, graine 2) : la Fermentation ne perd rien sans air
+  (spécification, partie 4), les autres perdent 30 % de production et font naître moins de
+  cellules. C'est l'avantage voulu de cette branche, le jour où son événement tombe ; aucun chiffre
+  n'est changé pour lui. Le pic du jour 21 du récolteur n'est **pas expliqué** : aucune zone
+  anoxique ne couvre sa cellule ce jour-là (graine 2). Le jour 27 du récolteur est à la limite
+  (6,0 points), le jour 27 de l'agressif se lit maintenant (5,9 ; illisible dans RJ-09).
+- **Le Grand prédateur** (non tenu à la cible) : de +1,1 à +9,5 %, au plus haut au jour 27 du
+  rythme « dix ».
+
+**Si Sobriété passait à −1 % par niveau**, le corps changerait (mêmes graines, mêmes rythmes) :
+la Colonie repasserait en tête, de +7 à +14 % ; l'écart Coque–Colonie monterait à 3,9 à
+6,6 points au rythme « dix », 4,0 à 6,1 à l'agressif, **6,1 à 7,4 au récolteur** (cible manquée
+tous les jours). −1 sur Sobriété demanderait donc aussi la règle de la Colonie, ou une Colonie à
+−1 %.
+
+**Le jeu en ligne ne bouge pas** : aucun chiffre changé.
