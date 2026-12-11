@@ -175,3 +175,57 @@ function chromatin(g: Graphics, nx: number, ny: number, nr: number, t: number): 
   }
   g.stroke({ width: 1.1, color: BONE, alpha: 0.75 });
 }
+
+/** MAQUETTE : un grain du cytoplasme, dessiné selon le motif choisi. */
+export function drawGrain(
+  g: Graphics,
+  v: { cx: number; cy: number; base: number; angle: number; distance: number; r: number },
+): void {
+  const { angle } = v;
+  const gx = v.cx + Math.cos(angle) * v.base * v.distance;
+  const gy = v.cy + Math.sin(angle) * v.base * v.distance;
+  const size = Math.max(0.7, v.base * v.r);
+  const alpha = 0.3 + v.r * 40;
+  const mark = size * 3.2;
+  if (MOCK.pattern === "scales") {
+    // Une écaille : un petit arc tourné vers le bord.
+    g.arc(gx, gy, mark, angle - 1.1, angle + 1.1).stroke({ width: 0.9, color: BONE, alpha });
+  } else if (MOCK.pattern === "streaks") {
+    // Une strie : un trait couché dans le courant.
+    const tx = -Math.sin(angle) * mark * 1.4;
+    const ty = Math.cos(angle) * mark * 1.4;
+    g.moveTo(gx - tx, gy - ty)
+      .lineTo(gx + tx, gy + ty)
+      .stroke({ width: 0.9, color: BONE, alpha });
+  } else if (MOCK.pattern === "hatch") {
+    // Une hachure de graveur : toujours le même angle.
+    g.moveTo(gx - mark, gy + mark)
+      .lineTo(gx + mark, gy - mark)
+      .stroke({ width: 0.8, color: BONE, alpha });
+  } else if (MOCK.pattern === "rings") {
+    // Une vésicule : un petit cercle vide.
+    g.circle(gx, gy, mark * 0.7).stroke({ width: 0.8, color: BONE, alpha });
+  } else if (MOCK.pattern === "waves") {
+    // Une onde : un petit trait ondulé, parallèle au bord.
+    const tx = -Math.sin(angle);
+    const ty = Math.cos(angle);
+    const nx2 = Math.cos(angle);
+    const ny2 = Math.sin(angle);
+    g.moveTo(gx - tx * mark * 1.5, gy - ty * mark * 1.5)
+      .quadraticCurveTo(
+        gx - tx * mark * 0.75 + nx2 * mark * 0.8,
+        gy - ty * mark * 0.75 + ny2 * mark * 0.8,
+        gx,
+        gy,
+      )
+      .quadraticCurveTo(
+        gx + tx * mark * 0.75 - nx2 * mark * 0.8,
+        gy + ty * mark * 0.75 - ny2 * mark * 0.8,
+        gx + tx * mark * 1.5,
+        gy + ty * mark * 1.5,
+      )
+      .stroke({ width: 0.8, color: BONE, alpha });
+  } else {
+    g.circle(gx, gy, size).fill({ color: BONE, alpha });
+  }
+}
