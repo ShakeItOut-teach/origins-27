@@ -177,6 +177,17 @@ prêt pour la saison de janvier vient après.
       à toutes) ; estimée, pas mesurée : Sobriété vers +32 à +43 %, mais les armées de tous
       fondraient d'un tiers environ.
 
+    Le propriétaire a répondu « Règle, mesurée d'abord ». **Règle mesurée, décision du
+    propriétaire attendue** (journal, entrée du 11/12/2026 ; rien d'adopté, aucun code ni
+    chiffre changé). Seule, la règle coupe le poids de Sobriété par deux à trois (+24 % au jour
+    13, +29 à +40 % à la fermeture), encore devant Enzymes de 6 à 16 points ; mais les armées
+    perdent un tiers aux jours 13 à 21, et appliquée en pleine saison elle ferait mourir de faim
+    un cinquième à un tiers de l'armée. Deux compensations mesurées : A, l'entretien de base de
+    15 à 10 ; B, de 15 à 9 avec Sobriété à −2 % par niveau (Sobriété au niveau d'Enzymes). Les
+    deux rendent la puissance d'aujourd'hui à 6 % près dès le jour 17, sans cellule morte même en
+    pleine saison, gardent la Colonie à moins de 5 points de la Coque, mais grossissent l'armée
+    des jours 1 à 4 de 50 % (A) ou 67 % (B).
+
     Une baisse forte se fait entre deux saisons (ou avec une règle de passage), jamais en
     pleine saison ;
 

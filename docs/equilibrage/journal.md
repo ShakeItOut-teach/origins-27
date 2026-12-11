@@ -2487,3 +2487,220 @@ tous les jours). −1 sur Sobriété demanderait donc aussi la règle de la Colo
 −1 %.
 
 **Le jeu en ligne ne bouge pas** : aucun chiffre changé.
+
+## 2026-12-11 — La règle de l'entretien déjà réduit, mesurée (suite de RJ-03 ; aucun chiffre changé)
+
+**Ce que le propriétaire a demandé.** Trois corrections de Sobriété lui ont été proposées (entrée
+du 10/12) : −2 % par niveau, −1 % par niveau, ou une règle où chaque réduction d'entretien se
+retire de l'entretien déjà réduit. Sa réponse : « Règle, mesurée d'abord ». Cette entrée est
+cette mesure. **Rien n'est adopté** : ni la règle, ni une compensation.
+
+**Intentions (celles du 10/12, gardées) :**
+
+1. À aucun moment de la saison, Sobriété n'apporte nettement plus de puissance qu'Enzymes.
+2. Moins de 6 points entre les branches sans risque d'une fourche (ADR 0079, décision 4) ; le
+   Grand prédateur n'y est pas tenu.
+3. Ajoutée ici : la saison garde la puissance d'aujourd'hui, et une règle appliquée en cours de
+   saison ne fait mourir aucune cellule de faim (rien de ce qui est acquis n'est retiré).
+
+**La règle mesurée.** Dans `modifierPercent` (`packages/core/src/stats.ts`), pour l'entretien
+seulement : entretien payé = prix × Π(1 + rᵢ) au lieu de prix × (1 + Σ rᵢ). Chaque source compte
+pour **une** réduction : le Noyau (−2 % par niveau au-delà du premier, en un bloc), la Dormance
+(−15 %), Sobriété (−3 % par niveau, en un bloc), l'entretien partagé de l'alliance (−3 % par
+niveau), la Colonie (−2 %). Le plancher de −75 % reste appliqué après. Le moteur a été changé
+le temps de la mesure, dans la branche de travail, puis remis tel quel : aucun code n'est
+livré. La même graine jouée avec l'addition (le jeu d'aujourd'hui) donne exactement la saison
+de l'entrée du 10/12 (vérifié, graine 0) ; ses saisons servent donc de « avant ».
+
+**Méthode** (celle du 10/12). `simulateHuman`, 27 jours, code de `main` 9a8e826 (le moteur n'a pas
+changé depuis 2d13506). Monde 27 (place 4) et mondes de l'audit (monde 1000 + 7 × graine, place
+13 × graine modulo 500). Rythmes « dix » (2 pillages par jour), agressif (6) et récolteur (0),
+dix visites de cinq minutes par jour. Graines 0 à 26 (0 à 8 pour Réparation rapide et pour les
+changements en cours de saison). Poids d'une évolution : puissance avec, divisée par puissance
+sans son effet (`percentPerLevel` = 0), moins 1 ; médiane. Programme de mesure hors du dépôt.
+
+### Ce que fait la règle seule
+
+Pile d'entretien des robots, monde 27, rythme « dix », médiane de 27 graines :
+
+| Jour                                 | 1   | 4   | 5   | 9   | 13  | 17  | 21  | 27  |
+| ------------------------------------ | --- | --- | --- | --- | --- | --- | --- | --- |
+| Noyau (niveau)                       | 6   | 9   | 9   | 12  | 15  | 16  | 17  | 18  |
+| Sobriété (niveaux)                   | 0   | 1   | 2   | 6   | 8   | 9   | 10  | 10  |
+| Dormance (−15 %)                     | non | non | oui | oui | oui | oui | oui | oui |
+| Alliance (%)                         | 0   | 0   | 0   | −3  | −6  | −9  | −12 | −12 |
+| Entretien payé, addition (% du prix) | 90  | 81  | 63  | 42  | 27  | 25  | 25  | 25  |
+| Entretien payé, règle (% du prix)    | 90  | 81  | 67  | 53  | 44  | 40  | 36  | 35  |
+
+Jusqu'au jour 4, seul le Noyau réduit l'entretien : la règle n'y change rien, la première
+session est intacte. Ensuite, l'entretien payé monte de 4 à 17 points. **Le plancher de −75 %
+n'est plus jamais touché** par les robots (au plus −67 %, mondes de l'audit, agressif, jour 27).
+
+Puissance et armée, règle face à l'addition (même graine, médiane, en %) :
+
+| Monde, rythme   | Puissance j9 / j13 / j17 / j21 / j27  | Armée j9 / j13 / j17 / j21 / j27      |
+| --------------- | ------------------------------------- | ------------------------------------- |
+| 27, « dix »     | −16,0 / −33,7 / −32,3 / −23,4 / −23,7 | −17,9 / −34,4 / −37,0 / −33,9 / −26,7 |
+| 27, agressif    | −14,0 / −35,1 / −32,7 / −23,6 / −23,5 | −16,2 / −35,9 / −37,0 / −31,3 / −25,3 |
+| 27, récolteur   | −13,7 / −31,8 / −31,0 / −23,6 / −26,2 | −15,4 / −32,8 / −36,7 / −35,8 / −27,7 |
+| audit, « dix »  | −16,0 / −34,1 / −32,1 / −24,4 / −24,9 | −17,7 / −36,0 / −35,4 / −32,9 / −26,4 |
+| audit, agressif | −16,2 / −34,7 / −30,9 / −26,9 / −22,8 | −18,3 / −38,4 / −36,0 / −30,8 / −24,4 |
+| audit, récolt.  | −13,6 / −33,9 / −31,1 / −24,0 / −23,7 | −15,3 / −34,8 / −36,2 / −35,1 / −27,4 |
+
+- **Les armées fondent d'un tiers aux jours 13 à 21** (−31 à −38 %), d'un quart à la fermeture.
+  L'estimation du 10/12 (« environ un tiers ») est confirmée. La production de sucre ne change
+  pas (12,8 sucres par seconde au jour 9, 23,1 au jour 27, monde 27, « dix ») ; la part que
+  l'armée en mange non plus (77 à 115 % selon le rythme et le jour) : les robots nourrissent la même
+  dépense avec moins de cellules.
+- **Le rang face aux organismes simulés**, qui ne changent pas, recule : fermeture 16ᵉ → 32ᵉ
+  (27, « dix »), 5ᵉ → 21ᵉ (agressif), 26ᵉ → 45ᵉ (récolteur) ; 12ᵉ → 27ᵉ, 5ᵉ → 15ᵉ, 21ᵉ → 41ᵉ
+  (audit). Au jour 13 : 3ᵉ → 23ᵉ (27, « dix »).
+- **Morts de faim** : aucune de plus. Les seules sont celles des mondes de l'audit, déjà là avec
+  l'addition dans les mêmes mondes (de 84 à 281 cellules par saison au lieu de 137 à 465).
+- **Le rythme agressif est au bord de la falaise.** Ses robots dépensent plus de sucre que leur
+  production et comptent sur le pillage (la cause du décrochage n'est pas étudiée ici). Sous la
+  règle, 2 graines sur 27 décrochent déjà (monde 27 : 26 000 et 51 000 de puissance au lieu de
+  71 000), et dès qu'on retire une évolution, plus de la moitié des graines tombe (rang médian
+  171ᵉ sans Sobriété, 159ᵉ dans les mondes de l'audit). Les poids du rythme agressif après le
+  jour 21 ne se lisent donc pas sous la règle seule (+199 % pour Sobriété, +161 % pour Enzymes,
+  +193 % pour Réparation au jour 27) : ce n'est pas l'évolution qui pèse, c'est la chute de
+  l'autre saison.
+
+### Poids des évolutions sous la règle (jours 13 / 21 / 27, médiane, en %)
+
+| Monde, rythme   | Addition : Sobriété ; Enzymes ; Réparation                            | Règle : Sobriété ; Enzymes ; Réparation                                   |
+| --------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 27, « dix »     | +68,9 / +51,3 / +43,2 ; +16,5 / +16,4 / +19,8 ; +37,2 / +12,3 / +7,9  | +23,8 / +34,6 / +30,1 ; +16,9 / +20,2 / +22,9 ; +23,6 / +15,9 / +11,1     |
+| 27, agressif    | +74,1 / +46,1 / +97,8 ; +14,9 / +14,2 / +14,5 ; +32,5 / +18,7 / +21,7 | +25,1 / falaise ; +14,0 / +15,9 / falaise ; +23,5 / +16,3 / falaise       |
+| 27, récolteur   | +64,4 / +49,0 / +47,5 ; +21,9 / +16,8 / +24,2 ; +35,0 / +2,3 / +7,6   | +23,7 / +30,3 / +29,2 ; +16,8 / +15,8 / +19,0 ; +18,9 / +6,4 / +9,2       |
+| audit, « dix »  | +67,5 / +47,1 / +46,0 ; +19,6 / +19,3 / +24,3 ; +30,3 / +8,0 / +16,1  | +24,5 / +34,6 / +39,5 ; +18,6 / +19,0 / +29,7 ; +27,3 / +10,4 / +17,7     |
+| audit, agressif | +69,3 / +53,4 / +49,6 ; +14,3 / +14,5 / +13,9 ; +30,0 / +20,7 / +25,6 | +24,5 / +46,4 / falaise ; +13,0 / +16,2 / +22,8 ; +22,5 / +22,1 / falaise |
+| audit, récolt.  | +67,3 / +48,2 / +46,4 ; +15,8 / +17,1 / +20,3 ; +35,2 / +4,3 / +4,9   | +24,9 / +29,8 / +35,5 ; +14,7 / +15,6 / +20,5 ; +19,6 / +3,4 / +9,2       |
+
+(Réparation rapide : graines 0 à 8.) **La règle coupe le poids de Sobriété par deux à trois** :
++24 à +25 % au jour 13 au lieu de +64 à +74 %, +30 à +46 % au jour 21, +29 à +40 % à la
+fermeture. Au jour 13, elle est au niveau de Réparation rapide. Mais elle reste devant Enzymes
+de 6 à 16 points aux jours 13 à 27 (+34,6 contre +20,2 au jour 21, 27, « dix » ; 30 points au
+jour 21 de l'agressif de l'audit, près de la falaise) : la cible 1 est approchée, pas tenue.
+Enzymes et Réparation ne changent presque pas.
+
+### Les branches sous la règle (monde 27, graines 0 à 26)
+
+Écart le plus grand entre branches sans risque, en points (« dix » / agressif / récolteur) :
+
+| Fourche    | Addition (10/12)                                                             | Règle seule                                                                                            |
+| ---------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Souffle    | sous 6, sauf 14,5 (j27, « dix ») et 10,4 (j21, récolt.) ; 6,0 (j27, récolt.) | sous 6, sauf 9,6 (j27, « dix »), 14,2 (j21, récolt.), et à l'agressif 8,1 (j19), 6,1 (j24), 29,3 (j27) |
+| Perception | 4,7 / 1,1 / 1,9                                                              | 2,3 / 1,8 / 1,9                                                                                        |
+| Corps      | 1,7 / 3,0 / 2,3                                                              | 2,4 / 2,5 / 4,7                                                                                        |
+
+- **La Colonie reprend la tête du corps, sans repasser la cible** : sous la règle, ses −2 %
+  valent 2 % de moins à tout moment, et la pile n'est plus au plancher. Elle mène presque tous
+  les jours, du jour 17 à la fermeture (+2,9 à +10,5 % de puissance), de 4,7 points au plus
+  (récolteur, jour 24). La Coque gagne de −1 à +10 %, le Grand prédateur de +1 à +9 %.
+- **Le souffle** : les deux pics de la Fermentation restent, aux mêmes jours (zone anoxique au
+  jour 27 du « dix », jour 21 du récolteur, entrée du 10/12). Le 29,3 du jour 27 agressif, c'est
+  la falaise : six des neuf graines de la Chimiosynthèse y tombent (d'environ 71 000 à 40 000 –
+  63 000 de puissance), pas un désavantage de branche.
+
+### Une règle appliquée en pleine saison
+
+Saison jouée avec l'addition, puis la règle à la fin du jour 13 ou du jour 20 (rien n'est
+retiré : niveaux et cellules restent). Monde 27, graines 0 à 8.
+
+| Changement                                             | Mortes de faim le lendemain (part de l'armée, médiane ; pire) | Armée le lendemain (sans changement) | Rang de fermeture |
+| ------------------------------------------------------ | ------------------------------------------------------------- | ------------------------------------ | ----------------- |
+| règle seule, j13, « dix »                              | 592 (30,8 % ; 31,4 %)                                         | 1 233 (1 944)                        | 16ᵉ → 33ᵉ         |
+| règle seule, j20, « dix »                              | 464 (25,5 % ; 28,3 %)                                         | 1 236 (1 738)                        | 16ᵉ → 31ᵉ         |
+| règle seule, j13, récolt.                              | 335 (19,1 % ; 22,7 %)                                         | 1 346 (1 876)                        | 26ᵉ → 45ᵉ         |
+| règle seule, j13, agressif                             | 430 sur les jours suivants (21,3 % ; 24,0 %)                  | 1 777 (2 126)                        | 5ᵉ → 18ᵉ          |
+| règle + compensation A ou B, j13 ou j20, trois rythmes | **0**                                                         | de −8 % à +3 %                       | mieux qu'avant    |
+
+**La règle seule, en pleine saison, ferait mourir de faim d'un coup un cinquième à un tiers de
+l'armée.** Elle ne peut venir qu'entre deux saisons, ou avec la compensation (plus bas), qui ne
+tue aucune cellule.
+
+### Deux compensations (mesurées, non retenues)
+
+Le seul chiffre qui n'est pas un choix du joueur est l'entretien de base,
+`BALANCE.troopUpkeep.milliPerSecond` (15). Le Noyau ne peut pas servir : son pourcentage vaut
+pour toutes les statistiques. La Dormance, Sobriété et l'alliance sont des choix : les grossir
+rendrait ce choix obligatoire.
+
+- **A** : la règle, et l'entretien de base de 15 à **10** (−33 %).
+- **B** : la règle, l'entretien de base de 15 à **9** (−40 %), et Sobriété de −3 à **−2 %** par
+  niveau.
+
+Face à l'addition (aujourd'hui), même graine, médiane, en % :
+
+| Monde, rythme   | A : puissance j9 / j13 / j17 / j21 / j27 | B : puissance j9 / j13 / j17 / j21 / j27 | Armée j1 / j9 / j13 / j27, A ; B            |
+| --------------- | ---------------------------------------- | ---------------------------------------- | ------------------------------------------- |
+| 27, « dix »     | +13,1 / −8,7 / −6,4 / +2,6 / +6,8        | +15,7 / −8,2 / −5,7 / −0,9 / +6,5        | +50 / +24 / 0 / +15 ; +67 / +30 / +3 / +16  |
+| 27, agressif    | +23,0 / −9,3 / −5,8 / +6,5 / +11,5       | +25,8 / −7,6 / −4,9 / +3,8 / +12,5       | +50 / +38 / +3 / +21 ; +67 / +45 / +6 / +23 |
+| 27, récolteur   | +15,3 / −9,1 / −5,8 / +3,7 / +3,5        | +19,7 / −9,4 / −4,9 / +1,6 / +2,6        | +50 / +28 / +1 / +13 ; +67 / +35 / +4 / +14 |
+| audit, « dix »  | +13,1 / −10,5 / −5,6 / +5,9 / +6,5       | +15,7 / −10,6 / −5,0 / +2,2 / +5,3       | +50 / +25 / −2 / +15 ; +67 / +31 / 0 / +15  |
+| audit, agressif | +13,4 / −9,3 / −4,9 / +4,6 / +15,8       | +16,1 / −10,6 / −3,4 / +2,4 / +12,4      | +50 / +24 / −4 / +20 ; +67 / +30 / −3 / +20 |
+| audit, récolt.  | +15,2 / −9,8 / −5,8 / +3,3 / +6,8        | +19,6 / −10,2 / −4,9 / +0,6 / +4,0       | +50 / +28 / −1 / +12 ; +67 / +36 / +1 / +13 |
+
+Rang de fermeture (aujourd'hui / règle seule / A / B) : 16ᵉ / 32ᵉ / 11ᵉ / 11ᵉ (27, « dix ») ;
+5ᵉ / 21ᵉ / 4ᵉ / 4ᵉ (agressif) ; 26ᵉ / 45ᵉ / 22ᵉ / 24ᵉ (récolteur) ; 12ᵉ / 27ᵉ / 9ᵉ / 10ᵉ,
+5ᵉ / 15ᵉ / 3ᵉ / 3ᵉ, 21ᵉ / 41ᵉ / 19ᵉ / 20ᵉ (audit). Les paliers s'ouvrent aux mêmes jours.
+
+Poids de Sobriété ; d'Enzymes, jours 13 / 21 / 27 :
+
+| Monde, rythme   | A                                             | B                                             |
+| --------------- | --------------------------------------------- | --------------------------------------------- |
+| 27, « dix »     | +27,1 / +34,9 / +31,4 ; +17,1 / +11,8 / +21,9 | +19,4 / +20,3 / +21,2 ; +17,9 / +13,8 / +23,7 |
+| 27, agressif    | +26,7 / +32,9 / +31,6 ; +14,6 / +14,6 / +19,1 | +18,5 / +19,5 / +22,0 ; +14,7 / +14,6 / +29,8 |
+| 27, récolteur   | +25,7 / +32,0 / +32,1 ; +17,4 / +16,6 / +21,9 | +14,8 / +19,7 / +20,1 ; +12,3 / +17,5 / +21,0 |
+| audit, « dix »  | +26,5 / +35,3 / +39,2 ; +19,7 / +20,3 / +24,8 | +15,5 / +21,1 / +23,5 ; +18,5 / +18,2 / +25,0 |
+| audit, agressif | +27,5 / +37,1 / +42,7 ; +14,1 / +15,2 / +14,5 | +15,8 / +21,9 / +25,6 ; +14,1 / +15,2 / +15,5 |
+| audit, récolt.  | +25,2 / +31,7 / +37,1 ; +14,1 / +16,9 / +21,3 | +16,0 / +19,4 / +21,9 ; +14,1 / +16,5 / +21,3 |
+
+Branches (monde 27), écart le plus grand entre branches sans risque (« dix » / agressif /
+récolteur) : **A** perception 2,8 / 1,5 / 1,1 ; corps 3,3 / 2,5 / 4,7 (la Colonie mène du jour 17
+à la fermeture) ; souffle 6,6 à 6,8 au jour 4, puis sous 6 sauf 8,9 et 11,3 (j24, j27, « dix ») et
+16,4 (j21, récolteur). **B** perception 4,2 / 1,7 / 2,1 ; corps 1,1 / 2,1 / 3,9 (Coque et Colonie
+se relaient) ; souffle 6,5 à 6,6 au jour 4, puis sous 6 sauf 8,3 et 8,8 (j24, j27, « dix »), 6,2
+(j27, agressif) et 16,1 (j21, récolteur). Plus de falaise au rythme agressif.
+
+**Lecture :**
+
+- **A et B rendent la saison** : au jour 13, armée égale à aujourd'hui (−4 à +6 %), puissance
+  −8 à −11 % ; au jour 21, puissance −1 à +7 % ; à la fermeture, un peu plus fortes
+  qu'aujourd'hui (+3 à +16 % de puissance, +12 à +23 % d'armée). Aucune cellule morte de faim,
+  même appliquées en pleine saison.
+- **Mais elles grossissent le début** : l'entretien de base baisse dès le jour 1, quand rien
+  d'autre ne le réduit. Armée +50 % (A) ou +67 % (B) aux jours 1 à 4, +24 à +45 % au jour 9 ;
+  paliers aux mêmes jours. Le premier jour n'est plus celui d'aujourd'hui : des chasses plus
+  faciles, plus de puissance à l'écran. Et le jour 4, celui du choix du souffle, passe de 5,1 à
+  6,5–6,8 points d'écart (cible manquée de peu) : la Chimiosynthèse y profite d'une armée plus
+  grande.
+- **B tient la cible de Sobriété** : de +15 à +26 % aux jours 13 à 27, au niveau d'Enzymes (+12
+  à +30 %). Avec A, Sobriété reste devant Enzymes de 9 à 28 points aux jours 21 à 27.
+- **Aucune compensation par les seuls chiffres ne laisse le début intact** : il faudrait une
+  réduction d'entretien qui grandit avec la saison sans être un choix du joueur. Ce serait une
+  règle nouvelle (par exemple, un chiffre d'entretien propre au Noyau), à décrire à
+  `backend-senior` si le propriétaire le veut.
+
+### Le plancher, et les autres réductions qui s'additionnent
+
+- **Le plancher de −75 % peut rester** : sous la règle, aucun robot ne l'atteint (au plus
+  −67 %). Il ne retiendrait qu'un joueur qui cumulerait tout (Noyau au niveau 31 : −60 % ; avec
+  la Dormance, Sobriété au niveau 10 et l'alliance, environ −80 %). C'est un filet, plus une
+  limite de tous les jours.
+- **Les durées s'additionnent de la même façon** (même fonction, non touchées) : temps de
+  chantier (Noyau, Division rapide −20 %, Réparation rapide −5 % par niveau, Chantiers communs
+  −3 % par niveau), temps de naissance (Noyau, Essaimage −25 %, Division de guerre −5 % par
+  niveau, Hâte −4 % par niveau), temps de trajet (Noyau, Flagelle −20 %, Nage rapide −4 % par
+  niveau, Courants rapides −3 % par niveau, Boussole −20 %, lignée de la mobilité −25 %, Cils
+  −4 % par niveau). Chez les robots, sommes sans plancher (« dix », monde 27, médiane de neuf
+  graines) : chantier −46 % au jour 5, −97 % au jour 13, −116 % au jour 27 ; naissance −56, −93,
+  −109 % ; trajet **−105 % dès le jour 5**, −203 % au jour 27. Toutes passent le plancher entre
+  les jours 5 et 13 : au-delà, un point de plus ne sert à rien (la Boussole, la Flagelle ou les
+  Courants n'y raccourcissent plus rien ; Réparation rapide pèse +30 à +37 % au jour 13, puis +2 à
+  +26 % une fois le plancher passé). Les coûts (−26 à −44 %) et les pertes (−16 à −34 %)
+  restent loin du plancher. Signalé, rien changé.
+
+**Choix : rien n'est adopté.** La décision revient au propriétaire (plan de la rejouabilité,
+RJ-03 « Suites »). **Le jeu en ligne ne bouge pas** : aucun chiffre, aucun code changé.
