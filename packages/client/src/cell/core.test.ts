@@ -17,11 +17,19 @@ describe("le cœur de la cellule en médaillon", () => {
     expect(grainShown(CORE.clearing)).toBe(true);
   });
 
-  it("le cytoplasme est fait de vésicules, qui ne touchent jamais le médaillon (ADR 0094)", () => {
+  it("la plus grosse vésicule ne touche pas le médaillon, même quand le noyau se balance (ADR 0095)", () => {
     const outer = CORE.nucleus * CORE.outerRing;
     const biggest = (CORE.grain.min + CORE.grain.spread) * CORE.vesicle;
+    // Le noyau s'écarte du centre jusqu'à drift sur chaque axe à la fois.
+    const sway = CORE.drift * Math.SQRT2;
+    const halfStrokes = (CORE.stroke.vesicle + CORE.stroke.ring) / 2;
     expect(CORE.vesicle).toBeGreaterThan(1);
-    expect(CORE.clearing - biggest).toBeGreaterThan(outer);
+    // Il reste les deux demi-traits et un demi-pixel de papier, dès une cellule de 80 px de rayon
+    // (un téléphone de 360 px en donne environ 86).
+    for (const base of [80, 90, 140, 240]) {
+      const gap = (CORE.clearing - biggest - sway - outer) * base;
+      expect(gap).toBeGreaterThan(halfStrokes + 0.5);
+    }
   });
 
   it("les organites restent hors du médaillon", () => {

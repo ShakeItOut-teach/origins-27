@@ -18,14 +18,21 @@ export const CORE = {
   ticks: 48,
   shortTick: 1.22,
   /**
-   * Le cytoplasme est fait de vésicules, de petites bulles vides (ADR 0094) : leur rayon, en part
+   * Le cytoplasme est fait de vésicules, de petites bulles vides (ADR 0095) : leur rayon, en part
    * de la taille du grain qu'elles remplacent.
    */
   vesicle: 2.24,
   /** La taille d'un grain du cytoplasme : au moins min, jusqu'à min + spread. */
   grain: { min: 0.004, spread: 0.007 },
-  /** Pas de grain de cytoplasme plus près du centre : la clairière. */
-  clearing: 0.36,
+  /**
+   * Pas de vésicule plus près du centre : la clairière. Assez large pour que la plus grosse
+   * vésicule ne touche pas le médaillon, même quand le noyau se balance (ADR 0095).
+   */
+  clearing: 0.4,
+  /** Le lent balancement du noyau, sur chaque axe, en part du rayon de la cellule. */
+  drift: 0.03,
+  /** Les traits d'os : celui des vésicules et celui du double filet, en pixels. */
+  stroke: { vesicle: 0.8, ring: 1.2 },
   /** Jusqu'où les organites s'écartent du centre. */
   spread: { x: 0.6, y: 0.56 },
   /** La Vacuole grossit avec son niveau, sans jamais dépasser le noyau. */
@@ -69,8 +76,8 @@ export interface CoreView {
 /** Le noyau en médaillon : sombre, cerné d'os, éclairé de l'intérieur, dans son double filet. */
 export function drawNucleus(g: Graphics, view: CoreView): void {
   const { cx, cy, base, t, researching } = view;
-  const nx = cx + base * 0.03 * Math.sin(t * 0.5);
-  const ny = cy + base * 0.03 * Math.cos(t * 0.4);
+  const nx = cx + base * CORE.drift * Math.sin(t * 0.5);
+  const ny = cy + base * CORE.drift * Math.cos(t * 0.4);
   const nr = base * CORE.nucleus;
   // Le nucléole bat plus vite quand le Noyau exprime une évolution.
   const beat = researching ? 0.06 * Math.sin(t * 4) : 0.025 * Math.sin(t * 2.2);
@@ -89,8 +96,9 @@ export function drawNucleus(g: Graphics, view: CoreView): void {
 
 /** Le double filet et ses graduations, comme l'objectif du microscope. */
 function drawMedallionRing(g: Graphics, nx: number, ny: number, nr: number): void {
-  g.circle(nx, ny, nr * CORE.innerRing).stroke({ width: 1.2, color: BONE, alpha: 0.85 });
-  g.circle(nx, ny, nr * CORE.outerRing).stroke({ width: 1.2, color: BONE, alpha: 0.85 });
+  const ring = { width: CORE.stroke.ring, color: BONE, alpha: 0.85 };
+  g.circle(nx, ny, nr * CORE.innerRing).stroke(ring);
+  g.circle(nx, ny, nr * CORE.outerRing).stroke(ring);
   for (const tick of TICKS) {
     g.moveTo(
       nx + Math.cos(tick.angle) * nr * tick.from,

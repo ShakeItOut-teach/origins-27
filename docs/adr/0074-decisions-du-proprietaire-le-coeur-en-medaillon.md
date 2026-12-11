@@ -34,7 +34,8 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
 4. **Rien d'autre ne change.** Les maquettes A et C ne sont pas gardées. La personnalisation
    (teinte, forme, motif) n'a pas été choisie : la teinte reste celle tirée une fois par joueur,
    le noyau reste rond, le cytoplasme garde ses grains. Elle fera l'objet d'une décision à part
-   si le propriétaire la demande.
+   si le propriétaire la demande. Depuis l'ADR 0095, le cytoplasme est fait de vésicules et la
+   clairière passe de 0,36 à 0,40.
 
 ## Conséquences
 

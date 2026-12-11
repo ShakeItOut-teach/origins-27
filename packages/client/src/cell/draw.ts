@@ -1,12 +1,12 @@
 /**
  * Dessin de la lame de microscope : la cellule, ses organites, ses mutations.
  * Le dessin suit ce que montre un vrai microscope à fond noir : une membrane en double
- * feuillet, un cytoplasme granuleux, un noyau avec son enveloppe et ses pores, des
+ * feuillet, un cytoplasme plein de vésicules, un noyau avec son enveloppe et ses pores, des
  * mitochondries à crêtes, un réticulum en feuillets.
  *
  * Le style est celui de la charte « Atlas » (docs/identite/charte.md) : une gravure en clair
- * sur une planche noire. Le trait est couleur d'os ; la matière se dit en pointillé ; la
- * couleur n'est qu'un lavis léger, une teinte par organite.
+ * sur une planche noire. Le trait est couleur d'os ; la matière se dit en pointillé, le cytoplasme
+ * en petites bulles (ADR 0095) ; la couleur n'est qu'un lavis léger, une teinte par organite.
  */
 import { createRng } from "@o27/core";
 import type { Creature } from "@o27/core";
@@ -462,7 +462,7 @@ export function drawScene(
     g.circle(throatX, throatY, base * 0.035).fill({ color: glowColor, alpha: 0.5 });
   }
 
-  // Le cytoplasme : des vésicules, petites bulles vides entraînées par un lent courant (ADR 0094).
+  // Le cytoplasme : des vésicules, petites bulles vides entraînées par un lent courant (ADR 0095).
   for (const grain of decor.grains) {
     if (!grainShown(grain.distance)) continue;
     const angle = grain.angle + t * 0.025 * (1.4 - grain.distance);
@@ -470,7 +470,7 @@ export function drawScene(
       cx + Math.cos(angle) * base * grain.distance,
       cy + Math.sin(angle) * base * grain.distance,
       Math.max(0.7, base * grain.r) * CORE.vesicle,
-    ).stroke({ width: 0.8, color: BONE, alpha: 0.3 + grain.r * 40 });
+    ).stroke({ width: CORE.stroke.vesicle, color: BONE, alpha: 0.3 + grain.r * 40 });
   }
 
   // Les grains de pigment : propres à chaque joueur, plus nombreux avec la mutation.
