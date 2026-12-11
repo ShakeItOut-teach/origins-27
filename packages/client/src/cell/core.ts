@@ -59,6 +59,58 @@ export interface CoreView {
   researching: boolean;
 }
 
+/**
+ * MAQUETTE (branche d'essai, ne va pas sur main) : la forme du noyau et le motif du cytoplasme,
+ * lus dans « o27.maquette.coeur ». Les formes restent dans le double filet du médaillon.
+ */
+export type MockShape = "round" | "oval" | "lobed" | "bean" | "bilobed" | "flower";
+export type MockPattern = "dots" | "scales" | "streaks" | "hatch" | "rings" | "waves";
+export const MOCK: { shape: MockShape; pattern: MockPattern } = (() => {
+  try {
+    const raw = JSON.parse(globalThis.localStorage.getItem("o27.maquette.coeur") ?? "{}") as {
+      shape?: MockShape;
+      pattern?: MockPattern;
+    };
+    return { shape: raw.shape ?? "round", pattern: raw.pattern ?? "dots" };
+  } catch {
+    return { shape: "round", pattern: "dots" };
+  }
+})();
+
+/** Le rayon du noyau dans la direction a, en part de son rayon rond. */
+function shapeAt(a: number): number {
+  switch (MOCK.shape) {
+    case "oval":
+      return 1 / Math.sqrt((Math.cos(a) / 1.14) ** 2 + (Math.sin(a) / 0.76) ** 2);
+    case "lobed":
+      return 1 + 0.14 * Math.sin(3 * a + 0.6);
+    case "bean": {
+      const d = Math.atan2(Math.sin(a - 1.2), Math.cos(a - 1.2));
+      return (1.06 - 0.42 * Math.exp(-(d * d) / 0.3)) * (1 + 0.08 * Math.cos(2 * a));
+    }
+    case "bilobed": {
+      // Un ovale de Cassini : deux lobes et une taille fine.
+      const c = Math.cos(2 * (a - 0.4));
+      return (0.73 * Math.sqrt(c + Math.sqrt(c * c + 1.0736))) / 1.07;
+    }
+    case "flower":
+      return 1 + 0.13 * Math.cos(5 * a);
+    case "round":
+      return 1;
+  }
+}
+
+/** Le contour du noyau, en points. */
+function outline(nx: number, ny: number, r: number): number[] {
+  const points: number[] = [];
+  for (let i = 0; i < 72; i++) {
+    const a = (i / 72) * Math.PI * 2;
+    const k = shapeAt(a);
+    points.push(nx + Math.cos(a) * r * k, ny + Math.sin(a) * r * k);
+  }
+  return points;
+}
+
 /** Le noyau en médaillon : sombre, cerné d'os, éclairé de l'intérieur, dans son double filet. */
 export function drawNucleus(g: Graphics, view: CoreView): void {
   const { cx, cy, base, t, researching } = view;
@@ -68,12 +120,12 @@ export function drawNucleus(g: Graphics, view: CoreView): void {
   // Le nucléole bat plus vite quand le Noyau exprime une évolution.
   const beat = researching ? 0.06 * Math.sin(t * 4) : 0.025 * Math.sin(t * 2.2);
   castShadow(g, nx, ny, nr, 0.7);
-  g.circle(nx, ny, nr)
+  g.poly(outline(nx, ny, nr))
     .fill({ color: PLATE.ground, alpha: 0.85 })
     .stroke({ width: 2, color: BONE, alpha: 1 });
-  g.circle(nx, ny, nr).fill({ color: WASH.madder, alpha: 0.42 });
-  roundVolume(g, nx, ny, nr, 1);
-  g.circle(nx, ny, nr * 0.9).stroke({ width: 1, color: BONE, alpha: 0.55 });
+  g.poly(outline(nx, ny, nr)).fill({ color: WASH.madder, alpha: 0.42 });
+  roundVolume(g, nx, ny, nr * 0.95, 1);
+  g.poly(outline(nx, ny, nr * 0.9)).stroke({ width: 1, color: BONE, alpha: 0.55 });
   pores(g, nx, ny, nr, t);
   chromatin(g, nx, ny, nr, t);
   g.circle(nx + nr * 0.22, ny - nr * 0.18, nr * (0.3 + beat)).fill({ color: BONE, alpha: 0.9 });
@@ -101,8 +153,8 @@ function pores(g: Graphics, nx: number, ny: number, nr: number, t: number): void
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2 + t * 0.05;
     g.circle(
-      nx + Math.cos(a) * nr * 0.94,
-      ny + Math.sin(a) * nr * 0.94,
+      nx + Math.cos(a) * nr * 0.94 * shapeAt(a),
+      ny + Math.sin(a) * nr * 0.94 * shapeAt(a),
       Math.max(1, nr * 0.045),
     ).fill({ color: BONE, alpha: 0.85 });
   }

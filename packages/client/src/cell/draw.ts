@@ -12,7 +12,7 @@ import { createRng } from "@o27/core";
 import type { Creature } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import type { Graphics } from "pixi.js";
-import { CORE, drawNucleus, grainShown, vacuoleScale } from "./core";
+import { CORE, MOCK, drawNucleus, grainShown, vacuoleScale } from "./core";
 import type { CoreView } from "./core";
 import { BONE, LIGHT, SHADOW, WASH, castShadow, roundVolume } from "./engrave";
 import { PLATE } from "./plate";
@@ -466,11 +466,52 @@ export function drawScene(
   for (const grain of decor.grains) {
     if (!grainShown(grain.distance)) continue;
     const angle = grain.angle + t * 0.025 * (1.4 - grain.distance);
-    g.circle(
-      cx + Math.cos(angle) * base * grain.distance,
-      cy + Math.sin(angle) * base * grain.distance,
-      Math.max(0.7, base * grain.r),
-    ).fill({ color: BONE, alpha: 0.3 + grain.r * 40 });
+    const gx = cx + Math.cos(angle) * base * grain.distance;
+    const gy = cy + Math.sin(angle) * base * grain.distance;
+    const size = Math.max(0.7, base * grain.r);
+    const alpha = 0.3 + grain.r * 40;
+    const mark = size * 3.2;
+    if (MOCK.pattern === "scales") {
+      // Une écaille : un petit arc tourné vers le bord.
+      g.arc(gx, gy, mark, angle - 1.1, angle + 1.1).stroke({ width: 0.9, color: BONE, alpha });
+    } else if (MOCK.pattern === "streaks") {
+      // Une strie : un trait couché dans le courant.
+      const tx = -Math.sin(angle) * mark * 1.4;
+      const ty = Math.cos(angle) * mark * 1.4;
+      g.moveTo(gx - tx, gy - ty)
+        .lineTo(gx + tx, gy + ty)
+        .stroke({ width: 0.9, color: BONE, alpha });
+    } else if (MOCK.pattern === "hatch") {
+      // Une hachure de graveur : toujours le même angle.
+      g.moveTo(gx - mark, gy + mark)
+        .lineTo(gx + mark, gy - mark)
+        .stroke({ width: 0.8, color: BONE, alpha });
+    } else if (MOCK.pattern === "rings") {
+      // Une vésicule : un petit cercle vide.
+      g.circle(gx, gy, mark * 0.7).stroke({ width: 0.8, color: BONE, alpha });
+    } else if (MOCK.pattern === "waves") {
+      // Une onde : un petit trait ondulé, parallèle au bord.
+      const tx = -Math.sin(angle);
+      const ty = Math.cos(angle);
+      const nx2 = Math.cos(angle);
+      const ny2 = Math.sin(angle);
+      g.moveTo(gx - tx * mark * 1.5, gy - ty * mark * 1.5)
+        .quadraticCurveTo(
+          gx - tx * mark * 0.75 + nx2 * mark * 0.8,
+          gy - ty * mark * 0.75 + ny2 * mark * 0.8,
+          gx,
+          gy,
+        )
+        .quadraticCurveTo(
+          gx + tx * mark * 0.75 - nx2 * mark * 0.8,
+          gy + ty * mark * 0.75 - ny2 * mark * 0.8,
+          gx + tx * mark * 1.5,
+          gy + ty * mark * 1.5,
+        )
+        .stroke({ width: 0.8, color: BONE, alpha });
+    } else {
+      g.circle(gx, gy, size).fill({ color: BONE, alpha });
+    }
   }
 
   // Les grains de pigment : propres à chaque joueur, plus nombreux avec la mutation.
