@@ -44,6 +44,17 @@ export interface UndoWindow {
   readonly paid: Readonly<Record<ResourceId, number>>;
 }
 
+/**
+ * Le cliché de la dernière fois où le joueur lui-même a été vu : ce qu'il avait, à cet instant.
+ * Le bilan d'une absence part de là, même si un combat a écrit sa partie entre-temps.
+ */
+export interface Presence {
+  readonly at: number;
+  readonly resources: Readonly<Record<ResourceId, number>>;
+  readonly organelles: Readonly<Record<OrganelleId, number>>;
+  readonly tier: number;
+}
+
 /** Un chantier en file, payé d'avance : il démarre quand le précédent s'achève. */
 export interface QueuedBuild {
   readonly organelle: OrganelleId;
@@ -179,7 +190,7 @@ export interface CellMove {
 }
 
 export interface PlayerState {
-  readonly version: 20;
+  readonly version: 21;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -222,6 +233,11 @@ export interface PlayerState {
   readonly beatenRivals: readonly string[];
   /** Le dernier lancement, annulable pendant une minute (QV-12) ; depuis la version 20 de l'état. */
   readonly undo: UndoWindow | null;
+  /**
+   * La dernière fois que le joueur a été vu (un ordre, une visite) ; `null` avant la première,
+   * ou dans une partie d'avant la version 21 de l'état. Rien d'autre ne le change.
+   */
+  readonly presence: Presence | null;
   /**
    * Les branches des 27 chemins, sans retour pour la saison : le souffle depuis la version 16 de
    * l'état, la perception depuis la 17, le corps depuis la 18.

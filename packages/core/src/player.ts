@@ -1,4 +1,4 @@
-/** Naissance d'un joueur, apparence de sa créature, résumé d'absence, sauvegarde. */
+/** Naissance d'un joueur, apparence de sa créature, sauvegarde. */
 import {
   ALLIANCE_TECH_IDS,
   BANNER_IDS,
@@ -44,7 +44,6 @@ import type {
   QueuedBuild,
   DailyQuests,
   Expedition,
-  GameEvent,
   Hunt,
   PlayerState,
   Raid,
@@ -70,7 +69,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 20,
+    version: 21,
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
@@ -128,52 +127,6 @@ export function createPlayer(
     counters: fill(COUNTER_IDS, 0),
     tier: 0,
     tapBudgetAt: now - BALANCE.tap.burst * BALANCE.tap.minIntervalMs,
-  };
-}
-
-export interface AbsenceSummary {
-  readonly elapsedMs: number;
-  readonly gained: Readonly<Record<ResourceId, number>>;
-  readonly constructionsDone: readonly {
-    readonly organelle: OrganelleId;
-    readonly level: number;
-  }[];
-  readonly tiersReached: readonly number[];
-  /** Nombre d'expéditions revenues avec leur butin. */
-  readonly expeditionsBack: number;
-  /** Attaques de rivaux pendant l'absence : repoussées, et subies. */
-  readonly attacksRepelled: number;
-  readonly attacksSuffered: number;
-  /** Cellules filles mortes de faim pendant l'absence. */
-  readonly troopsStarved: number;
-}
-
-/** Ce qui s'est passé entre deux états, pour l'écran « pendant votre absence ». */
-export function summarizeAbsence(
-  before: PlayerState,
-  after: PlayerState,
-  events: readonly GameEvent[],
-): AbsenceSummary {
-  return {
-    elapsedMs: after.now - before.now,
-    gained: {
-      sugar: Math.max(0, after.resources.sugar - before.resources.sugar),
-      bricks: Math.max(0, after.resources.bricks - before.resources.bricks),
-      proteins: Math.max(0, after.resources.proteins - before.resources.proteins),
-    },
-    constructionsDone: events.flatMap((event) =>
-      event.type === "constructionDone" ? [{ organelle: event.organelle, level: event.level }] : [],
-    ),
-    tiersReached: events.flatMap((event) => (event.type === "tierReached" ? [event.tier] : [])),
-    attacksRepelled: events.filter((event) => event.type === "attackRepelled").length,
-    attacksSuffered: events.filter((event) => event.type === "attackSuffered").length,
-    troopsStarved: events.reduce(
-      (sum, event) => sum + (event.type === "troopsStarved" ? event.count : 0),
-      0,
-    ),
-    expeditionsBack: events.filter(
-      (event) => event.type === "expeditionReturned" && !event.cancelled,
-    ).length,
   };
 }
 
@@ -843,7 +796,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
   if (
     !isRecord(raw) ||
     typeof version !== "number" ||
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].includes(version)
+    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].includes(version)
   ) {
     throw new TypeError("sauvegarde invalide : version");
   }
@@ -867,7 +820,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     throw new TypeError("sauvegarde invalide : carte");
   }
   return {
-    version: 20,
+    version: 21,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance),

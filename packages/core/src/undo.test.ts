@@ -187,7 +187,7 @@ describe("annuler pendant une minute (QV-12)", () => {
     expect(text).toMatch(paid);
     expect(() => deserializeState(text.replace(paid, '"paid":7'))).toThrow(TypeError);
     expect(() => deserializeState(text.replace(paid, '"paid":{"sugar":-1}'))).toThrow(TypeError);
-    const old = deserializeState(text.replace('"version":20', '"version":19'));
+    const old = deserializeState(text.replace('"version":21', '"version":19'));
     expect(old.undo).toBeNull();
   });
 

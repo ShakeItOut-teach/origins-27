@@ -2,7 +2,7 @@
  * Des morceaux de la sauvegarde, écrits et relus à part de `player.ts` : la case propre et le
  * déplacement en cours (R-141, version 12 de l'état), les coffres et les tutos récompensés, le
  * bouclier de nuit, le pigment de la cellule, la sortie des eaux, les cellules filles venues après
- * les premières.
+ * les premières, le cliché de la dernière présence.
  * Comme pour tout le reste, une forme inattendue est refusée (règle B-20).
  */
 import {
@@ -18,7 +18,7 @@ import {
 } from "@o27/data";
 import type { PigmentId, TroopId, TutorialId, UndoTarget } from "@o27/data";
 import { PATH_TROOPS } from "./paths";
-import type { CellMove, OceanCell, PlayerState, RewardChest, UndoWindow } from "./types";
+import type { CellMove, OceanCell, PlayerState, Presence, RewardChest, UndoWindow } from "./types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -72,7 +72,10 @@ function readChests(value: unknown): RewardChest[] {
  * Les champs facultatifs venus après coup : les coffres, les tutos récompensés, le pigment, les
  * ennemis déjà pillés, le lancement encore annulable.
  */
-type Extras = Pick<PlayerState, "chests" | "tutorialRewards" | "pigment" | "beatenRivals" | "undo">;
+type Extras = Pick<
+  PlayerState,
+  "chests" | "tutorialRewards" | "pigment" | "beatenRivals" | "undo" | "presence"
+>;
 
 /**
  * La liste des tutos récompensés n'est écrite que si elle n'est pas vide, et le pigment qu'une fois
@@ -88,6 +91,7 @@ export function writeExtras(state: PlayerState): Partial<Extras> {
     ...(state.pigment === null ? {} : { pigment: state.pigment }),
     ...(state.beatenRivals.length === 0 ? {} : { beatenRivals: [...state.beatenRivals] }),
     ...(state.undo === null ? {} : { undo: { ...state.undo, paid: { ...state.undo.paid } } }),
+    ...(state.presence === null ? {} : { presence: writePresence(state.presence) }),
   };
 }
 
@@ -113,6 +117,7 @@ export function readExtras(raw: Readonly<Record<string, unknown>>): Extras {
     pigment: readPigment(raw),
     beatenRivals: readBeaten(raw),
     undo: readUndo(raw),
+    presence: readPresence(raw),
   };
 }
 
@@ -223,6 +228,50 @@ function readUndo(raw: Readonly<Record<string, unknown>>): UndoWindow | null {
     level,
     until,
     paid: { sugar: amount("sugar"), bricks: amount("bricks"), proteins: amount("proteins") },
+  };
+}
+
+/** Le cliché de présence, ses ressources et ses organites toujours dans le même ordre. */
+function writePresence(presence: Presence): Presence {
+  return {
+    at: presence.at,
+    resources: pickCounts(RESOURCE_IDS, presence.resources),
+    organelles: pickCounts(ORGANELLE_IDS, presence.organelles),
+    tier: presence.tier,
+  };
+}
+
+function pickCounts<K extends string>(
+  keys: readonly K[],
+  from: Readonly<Record<K, number>>,
+): Record<K, number> {
+  return Object.fromEntries(keys.map((key) => [key, from[key]])) as Record<K, number>;
+}
+
+function readCountsOf<K extends string>(keys: readonly K[], value: unknown): Record<K, number> {
+  if (!isRecord(value)) throw new TypeError("sauvegarde invalide : présence");
+  return Object.fromEntries(
+    keys.map((key) => {
+      const amount = value[key];
+      if (!isCount(amount)) throw new TypeError("sauvegarde invalide : présence");
+      return [key, amount];
+    }),
+  ) as Record<K, number>;
+}
+
+/** Avant la version 21 de l'état, le joueur n'a jamais été vu : aucun cliché. */
+function readPresence(raw: Readonly<Record<string, unknown>>): Presence | null {
+  const known = typeof raw.version === "number" && raw.version >= 21;
+  if (!known || raw.presence === undefined || raw.presence === null) return null;
+  const value: unknown = raw.presence;
+  if (!isRecord(value) || !isCount(value.at) || !isCount(value.tier)) {
+    throw new TypeError("sauvegarde invalide : présence");
+  }
+  return {
+    at: value.at,
+    resources: readCountsOf(RESOURCE_IDS, value.resources),
+    organelles: readCountsOf(ORGANELLE_IDS, value.organelles),
+    tier: value.tier,
   };
 }
 

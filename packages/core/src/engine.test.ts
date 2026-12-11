@@ -280,7 +280,7 @@ describe("temps", () => {
   it("résume une absence", () => {
     const before = ok(give(atTier1(), 1), { type: "build", organelle: "mitochondrion" }, T0);
     const step = advance(before, T0 + 8 * 3_600_000);
-    const summary = summarizeAbsence(before, step.state, step.events);
+    const summary = summarizeAbsence(step.state, before);
     expect(summary.elapsedMs).toBe(8 * 3_600_000);
     expect(summary.constructionsDone).toEqual([{ organelle: "mitochondrion", level: 1 }]);
     expect(summary.gained.sugar).toBe(capacity(step.state, "sugar"));
@@ -419,7 +419,7 @@ describe("garanties du moteur", () => {
 
   it("refuse une sauvegarde abîmée", () => {
     const good = serializeState(atTier2());
-    expect(() => deserializeState(good.replace('"version":20', '"version":99'))).toThrow(TypeError);
+    expect(() => deserializeState(good.replace('"version":21', '"version":99'))).toThrow(TypeError);
     expect(() => deserializeState(good.replace('"sugar":', '"sucre":'))).toThrow(TypeError);
     expect(() => deserializeState("[]")).toThrow(TypeError);
   });

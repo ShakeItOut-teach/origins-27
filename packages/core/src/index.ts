@@ -42,6 +42,7 @@ export type {
   OrderErrorCode,
   OrderResult,
   PlayerState,
+  Presence,
   Step,
 } from "./types";
 export { advance } from "./advance";
@@ -262,14 +263,10 @@ export {
   tapYield,
   travelMs,
 } from "./stats";
-export {
-  createPlayer,
-  deserializeState,
-  needsWorldPlace,
-  serializeState,
-  summarizeAbsence,
-} from "./player";
-export type { AbsenceSummary, WorldPlace } from "./player";
+export { createPlayer, deserializeState, needsWorldPlace, serializeState } from "./player";
+export type { WorldPlace } from "./player";
+export { stampPresence, summarizeAbsence, worthTelling } from "./absence";
+export type { AbsenceNews, AbsenceSummary, TroopTally } from "./absence";
 export { describeCreature } from "./creature";
 export type { Creature } from "./creature";
 export { SAVE_VERSION, isNewerSave } from "./save-version";

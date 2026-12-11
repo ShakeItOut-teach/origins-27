@@ -7,7 +7,7 @@ import type { SessionLocks } from "./session";
 
 const START = 1_000_000;
 const state = createPlayer(5, START, START);
-const absence = summarizeAbsence(state, state, []);
+const absence = summarizeAbsence(state, state);
 
 /** Le stockage de l'appareil, partagé par tous les onglets ; il prévient les autres onglets. */
 function sharedStorage(initial: Record<string, string> = {}) {

@@ -393,7 +393,7 @@ describe("garanties du moteur avec la carte", () => {
     const text = JSON.stringify({ ...old, version: 1 });
 
     const alone = deserializeState(text);
-    expect(alone.version).toBe(20);
+    expect(alone.version).toBe(21);
     expect(alone.counters.harvests).toBe(10);
     expect(alone.energy).toBe(BALANCE.energy.max);
     expect(alone.slot).toBe(0);
@@ -417,7 +417,7 @@ describe("garanties du moteur avec la carte", () => {
     const target = place(0);
     const sent = ok(atTier3(), send(target), T0);
     const later = advance(sent, T0 + 8 * 3_600_000);
-    const summary = summarizeAbsence(sent, later.state, later.events);
+    const summary = summarizeAbsence(later.state, sent);
     expect(summary.expeditionsBack).toBe(1);
     expect(summary.gained[PLACE_RESOURCE[target.kind]]).toBe(placeOffer(target).loot);
   });

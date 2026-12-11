@@ -12,6 +12,7 @@ import {
   seasonEndOf,
   seasonEndsAt,
   serializeState,
+  stampPresence,
   summarizeAbsence,
   withCrowd,
 } from "@o27/core";
@@ -198,7 +199,9 @@ export async function handleOrder(
     // Contre un autre humain : sa vraie partie, ou l'attaque visée, lues par le serveur.
     const aimed = await contextFor(deps.repo, deps.war, step.state, order, playerId);
     const result = applyOrder(step.state, order, now, aimed.context);
-    const state = result.ok ? result.state : step.state;
+    // Accepté ou refusé, l'ordre dit que le joueur était là : son bilan repartira d'ici.
+    const kept = result.ok ? result.state : step.state;
+    const state = stampPresence(kept, kept.now);
     const outcome: Outcome = result.ok
       ? { ok: true, events: [...step.events, ...result.events] }
       : { ok: false, error: result.error };
@@ -228,21 +231,21 @@ export async function handleState(deps: ServerDeps, playerId: string): Promise<S
     // Après la fermeture, le moteur rend la partie figée à la fin, à chaque visite.
     const now = Math.max(clock, loaded.state.now);
     const step = advance(loaded.state, now);
+    // Le bilan part de la dernière présence du joueur (un combat a pu écrire sa partie depuis),
+    // puis la visite la repose : un bilan vu ne se raconte pas deux fois, même ailleurs.
+    const absence = summarizeAbsence(step.state, loaded.state);
+    // À l'heure de la partie : après la fermeture, elle reste figée à la fin, visite après visite.
+    const state = stampPresence(step.state, step.state.now);
 
     const written = await deps.repo.commit({
       playerId,
       expectedVersion: loaded.version,
-      state: serializeState(step.state),
+      state: serializeState(state),
       order: null,
     });
     if (written) {
-      await follow(deps, playerId, step.state, [], null);
-      return {
-        status: "done",
-        state: step.state,
-        absence: summarizeAbsence(loaded.state, step.state, step.events),
-        created: loaded.version === 0,
-      };
+      await follow(deps, playerId, state, [], null);
+      return { status: "done", state, absence, created: loaded.version === 0 };
     }
   }
   return { status: "busy" };

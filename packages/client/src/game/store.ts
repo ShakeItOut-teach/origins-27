@@ -7,16 +7,17 @@
  * dans l'ordre ; un envoi raté est réessayé avec le même identifiant, donc jamais compté deux fois.
  */
 import {
-  MICRO,
   advance,
   applyOrder,
   awaitsDuel,
   createPlayer,
   deserializeState,
   serializeState,
+  stampPresence,
   summarizeAbsence,
+  worthTelling,
 } from "@o27/core";
-import type { AbsenceSummary, GameEvent, OrderResult, PlayerState } from "@o27/core";
+import type { AbsenceSummary, GameEvent, OrderResult, PlayerState, Step } from "@o27/core";
 import type { Order, SanctionNoticeRead } from "@o27/data";
 
 export const SAVE_KEY = "o27.partie-locale.v1";
@@ -40,8 +41,6 @@ export function awaitsServer(state: PlayerState, now: number): boolean {
 }
 /** Nombre maximal de touchers dans un seul ordre (limite du schéma). */
 const MAX_TAPS_PER_ORDER = 100;
-/** En dessous de cette durée, on ne parle pas d'absence. */
-export const ABSENCE_MIN_MS = 5 * 60_000;
 
 export interface GameStore {
   readonly getState: () => PlayerState;
@@ -89,18 +88,6 @@ function loadSaved(deps: StoreDeps): PlayerState | null {
   }
 }
 
-function worthTelling(summary: AbsenceSummary): boolean {
-  const gained = summary.gained.sugar >= MICRO || summary.gained.bricks >= MICRO;
-  // Une ancienne réponse du serveur peut ne pas connaître les attaques : elles valent alors 0.
-  const attacks =
-    ((summary.attacksRepelled as number | undefined) ?? 0) +
-    ((summary.attacksSuffered as number | undefined) ?? 0);
-  return (
-    summary.elapsedMs >= ABSENCE_MIN_MS &&
-    (gained || summary.constructionsDone.length > 0 || attacks > 0)
-  );
-}
-
 /** Ce que les visites ont à raconter : l'absence (gardée jusqu'à être montrée), la sanction à voir. */
 interface VisitNews {
   readonly absence: AbsenceSummary | null;
@@ -118,6 +105,18 @@ function withVisit(news: VisitNews, reply: Awaited<ReturnType<Remote["fetchState
 /** Ce que l'écran lit des visites : l'absence à raconter, la sanction à voir. */
 function newsReaders(read: () => VisitNews): Pick<GameStore, "getAbsence" | "getSanction"> {
   return { getAbsence: () => read().absence, getSanction: () => read().sanction };
+}
+
+/**
+ * Sans serveur, l'appareil raconte l'absence depuis la dernière présence, puis pose le cliché,
+ * comme le serveur à chaque visite : un bilan vu ne revient pas.
+ */
+function localVisit(news: VisitNews, before: PlayerState, step: Step): [VisitNews, Step] {
+  const summary = summarizeAbsence(step.state, before);
+  return [
+    worthTelling(summary) ? { ...news, absence: summary } : news,
+    { ...step, state: stampPresence(step.state, step.state.now) },
+  ];
 }
 
 export function createStore(deps: StoreDeps): GameStore {
@@ -243,7 +242,8 @@ export function createStore(deps: StoreDeps): GameStore {
     send(order) {
       const result = applyOrder(state, order, now());
       if (result.ok) {
-        commit(result.state, result.events, true);
+        // Le joueur est là : comme le serveur, on fige ce qu'il a pour le prochain bilan.
+        commit(stampPresence(result.state, result.state.now), result.events, true);
         if (remote !== undefined) forward(order);
       }
       return result;
@@ -252,14 +252,11 @@ export function createStore(deps: StoreDeps): GameStore {
       stopped = false;
       const tick = (): void => {
         const before = state;
-        const step = advance(state, now());
+        let step = advance(state, now());
         if (!started) {
           started = true;
           // Avec un serveur, c'est lui qui raconte l'absence.
-          if (remote === undefined) {
-            const summary = summarizeAbsence(before, step.state, step.events);
-            if (worthTelling(summary)) news = { ...news, absence: summary };
-          }
+          if (remote === undefined) [news, step] = localVisit(news, before, step);
         }
         commit(step.state, step.events, step.events.length > 0);
         const at = now();

@@ -160,6 +160,71 @@ describe("la file des attaques entre humains", () => {
     expect(back.state.reports[0]?.battle?.defender.troops[0]?.count).toBe(10);
   });
 
+  it("un combat joué pendant l'absence du défenseur ne touche pas son cliché et figure à son retour", async () => {
+    const { repo, war, time, deps, bob0 } = await world();
+    // Bob passe à midi, puis s'en va.
+    expect((await handleState(deps, BOB)).status).toBe("done");
+    const seen = time.now;
+    await handleOrder(deps, ALICE, {
+      orderId: id(1),
+      order: { type: "sendRaid", rival: `o:${String(bob0.slot)}`, party: partyOf({ hunter: 60 }) },
+    });
+    const queued = war.attacks()[0];
+    if (queued === undefined) throw new Error("attaque attendue");
+
+    // C'est la visite d'Alice qui joue le combat, et l'écrit dans la partie de Bob.
+    time.now = queued.record.resolveAt + 1000;
+    expect((await handleState(deps, ALICE)).status).toBe("done");
+    const written = await stateOf(repo, BOB);
+    const report = written.reports.find((entry) => entry.kind === "defense");
+    expect(report?.won).toBe(false);
+    expect(written.now).toBeGreaterThan(seen);
+    expect(written.presence?.at).toBe(seen);
+
+    // Bob revient une heure plus tard : le combat est dans son bilan, le pillage en perte.
+    time.now += 3_600_000;
+    const back = await handleState(deps, BOB);
+    if (back.status !== "done") throw new Error("état attendu");
+    expect(back.absence.since).toBe(seen);
+    expect(back.absence.elapsedMs).toBe(time.now - seen);
+    expect(back.absence.attacksSuffered).toBe(1);
+    expect(back.absence.lost.sugar).toBeGreaterThanOrEqual(report?.sugar ?? 0);
+    const fell = war.attacks()[0]?.summary?.defenderLost ?? 0;
+    expect(fell).toBeGreaterThan(0);
+    expect(back.absence.troops.hunter).toEqual({ home: 10 - fell, away: 0, lost: fell });
+    expect((await stateOf(repo, BOB)).presence?.at).toBe(time.now);
+  });
+
+  it("des renforts partis : le combat chez l'allié ne touche pas le cliché de celui qui aide", async () => {
+    const { repo, war, time, deps, bob0 } = await world();
+    await handleOrder(deps, ALICE, {
+      orderId: id(1),
+      order: { type: "sendRaid", rival: `o:${String(bob0.slot)}`, party: partyOf({ hunter: 60 }) },
+    });
+    const queued = war.attacks()[0];
+    if (queued === undefined) throw new Error("attaque attendue");
+    await handleOrder(deps, CAROL, {
+      orderId: id(2),
+      order: {
+        type: "reinforceAlly",
+        attack: queued.id,
+        slot: bob0.slot,
+        party: partyOf({ hunter: 30 }),
+      },
+    });
+    const sentAt = time.now;
+    time.now = queued.record.resolveAt + 1000;
+    await handleState(deps, ALICE);
+    const carol = await stateOf(repo, CAROL);
+    expect(carol.escort?.battle).toBeDefined();
+    expect(carol.presence?.at).toBe(sentAt);
+    // Rentrée, Carol trouve le combat de ses renforts dans son bilan.
+    time.now = (carol.escort?.returnsAt ?? 0) + 1000;
+    const back = await handleState(deps, CAROL);
+    if (back.status !== "done") throw new Error("état attendu");
+    expect(back.absence.escortsFought).toBe(1);
+  });
+
   it("un combat qui tomberait après la fermeture n'est jamais joué ; personne ne perd rien", async () => {
     // La saison ferme une minute après le départ de l'attaque (R-139).
     const { repo, war, time, deps, bob0 } = await world(NOW + 60_000 - SEASON_DAYS * DAY_MS);

@@ -42,7 +42,7 @@ function fakeServer(
       const before = state;
       const step = advance(state, Math.max(serverNow(), state.now));
       state = step.state;
-      const absence = summarizeAbsence(before, state, step.events);
+      const absence = summarizeAbsence(state, before);
       return Promise.resolve({ state, absence, sanction: options.sanction ?? null });
     },
     sendOrder(id, order) {
@@ -216,7 +216,7 @@ describe("dialogue avec le serveur", () => {
   }
 
   const state = createPlayer(5, START, START);
-  const absence = summarizeAbsence(state, state, []);
+  const absence = summarizeAbsence(state, state);
 
   it("crée un compte anonyme à la première visite et le garde sur l'appareil", async () => {
     const storage = memory();
@@ -448,7 +448,7 @@ describe("retrouver sa partie par e-mail", () => {
 
 describe("la partie en cours suit le joueur qui se connecte à un compte", () => {
   const state = createPlayer(5, START, START);
-  const absence = summarizeAbsence(state, state, []);
+  const absence = summarizeAbsence(state, state);
 
   function setupLink(options: { transferStatus?: number; oldSessionDead?: boolean } = {}) {
     // Le lien demandé ici vient d'ouvrir le compte : la session d'avant est gardée de côté.

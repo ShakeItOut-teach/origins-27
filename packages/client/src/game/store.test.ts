@@ -1,6 +1,6 @@
-import { MICRO, createPlayer, serializeState } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, deserializeState, serializeState } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { ABSENCE_MIN_MS, createStore } from "./store";
+import { createStore } from "./store";
 import { formatAway, initialLang } from "./text";
 
 function memory(initial: Record<string, string> = {}) {
@@ -26,27 +26,65 @@ function savedWithPlant(): string {
   });
 }
 
+/** Une partie quittée à l'instant 1000, la centrale en chantier. */
+function savedBuilding(): string {
+  const start = createPlayer(7, 0, 1000);
+  const ordered = applyOrder(
+    {
+      ...start,
+      tier: 1,
+      counters: { ...start.counters, harvests: 10 },
+      resources: { ...start.resources, sugar: 40 * MICRO },
+    },
+    { type: "build", organelle: "mitochondrion" },
+    1000,
+  );
+  if (!ordered.ok) throw new Error("chantier attendu");
+  return serializeState(ordered.state);
+}
+
 describe("retour du joueur", () => {
-  it("raconte ce qui a été gagné après une longue absence", () => {
+  it("raconte un chantier fini pendant l'absence, et ce qui a été gagné", () => {
+    const store = createStore({
+      clock: () => 1000 + 8 * 3_600_000,
+      storage: memory({ [SAVE_KEY]: savedBuilding() }),
+      newSeed: () => 1,
+    });
+    store.start()();
+    const absence = store.getAbsence();
+    expect(absence?.elapsedMs).toBe(8 * 3_600_000);
+    expect(absence?.constructionsDone).toEqual([{ organelle: "mitochondrion", level: 1 }]);
+    expect(absence?.gained.sugar).toBeGreaterThan(0);
+  });
+
+  it("ne raconte pas la seule production, même après une longue absence", () => {
     const store = createStore({
       clock: () => 1000 + 8 * 3_600_000,
       storage: memory({ [SAVE_KEY]: savedWithPlant() }),
       newSeed: () => 1,
     });
     store.start()();
-    const absence = store.getAbsence();
-    expect(absence?.elapsedMs).toBe(8 * 3_600_000);
-    expect(absence?.gained.sugar).toBe(80 * MICRO);
+    expect(store.getAbsence()).toBeNull();
   });
 
-  it("ne dit rien après une courte pause", () => {
-    const store = createStore({
-      clock: () => 1000 + ABSENCE_MIN_MS - 1,
-      storage: memory({ [SAVE_KEY]: savedWithPlant() }),
-      newSeed: () => 1,
-    });
-    store.start()();
-    expect(store.getAbsence()).toBeNull();
+  it("un bilan vu ne revient pas : l'appareil pose le cliché à l'ouverture et à chaque ordre", () => {
+    const time = { now: 1000 + 8 * 3_600_000 };
+    const storage = memory({ [SAVE_KEY]: savedBuilding() });
+    const first = createStore({ clock: () => time.now, storage, newSeed: () => 1 });
+    first.start()();
+    expect(first.getAbsence()).not.toBeNull();
+    const kept = (): number | undefined =>
+      deserializeState(storage.getItem(SAVE_KEY) ?? "").presence?.at;
+    expect(kept()).toBe(time.now);
+
+    time.now += 3_600_000;
+    const again = createStore({ clock: () => time.now, storage, newSeed: () => 1 });
+    const stop = again.start();
+    expect(again.getAbsence()).toBeNull();
+    time.now += 1000;
+    expect(again.send({ type: "choosePigment", pigment: "madder" })).toMatchObject({ ok: true });
+    expect(kept()).toBe(time.now);
+    stop();
   });
 
   it("ne dit rien à un nouveau joueur", () => {

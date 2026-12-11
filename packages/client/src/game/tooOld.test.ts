@@ -28,7 +28,7 @@ function memory(initial: Record<string, string> = {}) {
 
 const state = createPlayer(5, START, START);
 const newer = { ...(JSON.parse(serializeState(state)) as object), version: 99 };
-const absence = summarizeAbsence(state, state, []);
+const absence = summarizeAbsence(state, state);
 
 /** Un serveur plus récent que ce site : chaque réponse porte une partie en version 99. */
 function newerServer() {

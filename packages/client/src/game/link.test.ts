@@ -13,7 +13,7 @@ import { dropStaleLink } from "./session";
 
 const START = 1_000_000;
 const state = createPlayer(5, START, START);
-const absence = summarizeAbsence(state, state, []);
+const absence = summarizeAbsence(state, state);
 const ANON = JSON.stringify({ access: "anon", refresh: "Ranon" });
 
 function memory(initial: Record<string, string> = {}) {

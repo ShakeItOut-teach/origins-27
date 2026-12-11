@@ -27,6 +27,7 @@ export type {
   PathChoice,
   PathChoices,
   PlayerState,
+  Presence,
   Quest,
   QueuedBuild,
   Research,
