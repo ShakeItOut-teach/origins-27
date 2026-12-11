@@ -19,12 +19,11 @@ import {
 } from "@o27/core";
 import type { AbsenceSummary, GameEvent, OrderResult, PlayerState, Step } from "@o27/core";
 import type { Order, SanctionNoticeRead } from "@o27/data";
+import { createOrderQueue } from "./orderQueue";
 
 export const SAVE_KEY = "o27.partie-locale.v1";
 const TICK_MS = 250;
 const SAVE_EVERY_MS = 5000;
-/** Les touchers sont regroupés et envoyés au plus une fois par ce délai. */
-const TAP_FLUSH_MS = 800;
 const RETRY_MS = 3000;
 /**
  * Un combat entre humains se joue chez le serveur : passé son heure, l'appareil lui redemande
@@ -39,8 +38,6 @@ export function awaitsServer(state: PlayerState, now: number): boolean {
   const escort = state.escort;
   return escort !== null && escort.returnsAt === null && now >= escort.arrivesAt;
 }
-/** Nombre maximal de touchers dans un seul ordre (limite du schéma). */
-const MAX_TAPS_PER_ORDER = 100;
 
 export interface GameStore {
   readonly getState: () => PlayerState;
@@ -130,13 +127,9 @@ export function createStore(deps: StoreDeps): GameStore {
   let news: VisitNews = { absence: null, sanction: null };
   /** Écart entre l'horloge du serveur et celle de l'appareil. */
   let clockOffset = 0;
-  let tapBuffer = 0;
-  let tapTimer: ReturnType<typeof setTimeout> | null = null;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
-  let inFlight = false;
   let stopped = false;
   let lastDuelPoll = 0;
-  const queue: { readonly id: string; readonly order: Order }[] = [];
   const listeners = new Set<() => void>();
   const eventListeners = new Set<(events: readonly GameEvent[]) => void>();
 
@@ -164,54 +157,21 @@ export function createStore(deps: StoreDeps): GameStore {
   /** Le serveur fait foi : son état remplace la prévision, sauf si des ordres attendent encore. */
   const adopt = (server: PlayerState): void => {
     clockOffset = server.now - deps.clock();
-    if (queue.length > 0 || tapBuffer > 0) return;
+    if (orders?.busy() === true) return;
     state = advance(server, Math.max(deps.clock() + clockOffset, server.now)).state;
     ready = true;
     save();
     notify();
   };
 
-  const newId = (): string => (deps.newId ?? (() => crypto.randomUUID()))();
-
-  const pump = (): void => {
-    const head = queue[0];
-    if (remote === undefined || inFlight || stopped || head === undefined) return;
-    inFlight = true;
-    remote.sendOrder(head.id, head.order).then(
-      (reply) => {
-        inFlight = false;
-        queue.shift();
-        adopt(reply.state);
-        pump();
-      },
-      () => {
-        inFlight = false;
-        retryTimer = setTimeout(pump, RETRY_MS);
-      },
-    );
-  };
-
-  const flushTaps = (): void => {
-    if (tapTimer !== null) clearTimeout(tapTimer);
-    tapTimer = null;
-    while (tapBuffer > 0) {
-      const taps = Math.min(tapBuffer, MAX_TAPS_PER_ORDER);
-      tapBuffer -= taps;
-      queue.push({ id: newId(), order: { type: "harvest", taps } });
-    }
-    pump();
-  };
-
-  const forward = (order: Order): void => {
-    if (order.type === "harvest") {
-      tapBuffer += order.taps;
-      tapTimer ??= setTimeout(flushTaps, TAP_FLUSH_MS);
-      return;
-    }
-    flushTaps();
-    queue.push({ id: newId(), order });
-    pump();
-  };
+  const orders =
+    remote === undefined
+      ? null
+      : createOrderQueue({
+          send: (id, order) => remote.sendOrder(id, order),
+          newId: deps.newId ?? (() => crypto.randomUUID()),
+          adopt,
+        });
 
   const sync = (): void => {
     if (remote === undefined || stopped) return;
@@ -244,12 +204,13 @@ export function createStore(deps: StoreDeps): GameStore {
       if (result.ok) {
         // Le joueur est là : comme le serveur, on fige ce qu'il a pour le prochain bilan.
         commit(stampPresence(result.state, result.state.now), result.events, true);
-        if (remote !== undefined) forward(order);
+        orders?.forward(order);
       }
       return result;
     },
     start() {
       stopped = false;
+      orders?.resume();
       const tick = (): void => {
         const before = state;
         let step = advance(state, now());
@@ -270,9 +231,8 @@ export function createStore(deps: StoreDeps): GameStore {
       const timer = setInterval(tick, TICK_MS);
       return () => {
         clearInterval(timer);
-        if (remote !== undefined) flushTaps();
+        orders?.stop();
         stopped = true;
-        if (tapTimer !== null) clearTimeout(tapTimer);
         if (retryTimer !== null) clearTimeout(retryTimer);
         save();
       };
