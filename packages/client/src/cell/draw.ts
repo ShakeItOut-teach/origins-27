@@ -74,11 +74,11 @@ export function makeDecor(seed: number): Decor {
     distance: 0.25 + rng.next() * 0.5,
     r: 0.035 + rng.next() * 0.045,
   }));
-  // Le pointillé du cytoplasme : serré vers le bord, c'est l'ombre des gravures.
+  // Les vésicules du cytoplasme : serrées vers le bord, c'est l'ombre des gravures.
   const grains = Array.from({ length: 240 }, () => ({
     angle: rng.next() * Math.PI * 2,
     distance: Math.pow(rng.next(), 0.38) * 0.9,
-    r: 0.004 + rng.next() * 0.007,
+    r: CORE.grain.min + rng.next() * CORE.grain.spread,
   }));
   return { motes, spots, grains };
 }
@@ -462,15 +462,15 @@ export function drawScene(
     g.circle(throatX, throatY, base * 0.035).fill({ color: glowColor, alpha: 0.5 });
   }
 
-  // Le cytoplasme : des grains entraînés par un lent courant.
+  // Le cytoplasme : des vésicules, petites bulles vides entraînées par un lent courant (ADR 0094).
   for (const grain of decor.grains) {
     if (!grainShown(grain.distance)) continue;
     const angle = grain.angle + t * 0.025 * (1.4 - grain.distance);
     g.circle(
       cx + Math.cos(angle) * base * grain.distance,
       cy + Math.sin(angle) * base * grain.distance,
-      Math.max(0.7, base * grain.r),
-    ).fill({ color: BONE, alpha: 0.3 + grain.r * 40 });
+      Math.max(0.7, base * grain.r) * CORE.vesicle,
+    ).stroke({ width: 0.8, color: BONE, alpha: 0.3 + grain.r * 40 });
   }
 
   // Les grains de pigment : propres à chaque joueur, plus nombreux avec la mutation.

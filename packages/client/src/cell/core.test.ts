@@ -17,6 +17,13 @@ describe("le cœur de la cellule en médaillon", () => {
     expect(grainShown(CORE.clearing)).toBe(true);
   });
 
+  it("le cytoplasme est fait de vésicules, qui ne touchent jamais le médaillon (ADR 0094)", () => {
+    const outer = CORE.nucleus * CORE.outerRing;
+    const biggest = (CORE.grain.min + CORE.grain.spread) * CORE.vesicle;
+    expect(CORE.vesicle).toBeGreaterThan(1);
+    expect(CORE.clearing - biggest).toBeGreaterThan(outer);
+  });
+
   it("les organites restent hors du médaillon", () => {
     const outer = CORE.nucleus * CORE.outerRing;
     expect(Math.min(CORE.spread.x, CORE.spread.y) - CORE.vacuole.max).toBeGreaterThan(outer);

@@ -149,7 +149,8 @@ sont redevenues des gravures au choix du propriétaire (ADR 0065, plus bas). Les
    un peu, comme sur une gravure coloriée à la main.
 4. **Les hachures** : des traits parallèles de 0,9 px, espacés de 5 à 7 px, plus serrés vers
    le bas de la forme ; croisés dans l'ombre la plus forte.
-5. **Le pointillé et les écailles** : pour la matière (peau, cytoplasme), plus serrés vers le bord.
+5. **Le pointillé et les écailles** : pour la matière (peau), plus serrés vers le bord. Le
+   cytoplasme de la cellule est fait de vésicules, de petites bulles vides au trait (ADR 0094).
 6. **Le contour** : 2,2 à 2,6 px pour le premier plan, 1,7 à 1,9 px pour l'arrière-plan.
 
 Les parties à l'arrière-plan (membres du fond) sont entièrement hachurées et lavées de vert-de-gris.

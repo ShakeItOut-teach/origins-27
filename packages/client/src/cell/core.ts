@@ -17,6 +17,13 @@ export const CORE = {
   /** Les graduations : une longue toutes les quatre ; les courtes partent de ce rayon. */
   ticks: 48,
   shortTick: 1.22,
+  /**
+   * Le cytoplasme est fait de vésicules, de petites bulles vides (ADR 0094) : leur rayon, en part
+   * de la taille du grain qu'elles remplacent.
+   */
+  vesicle: 2.24,
+  /** La taille d'un grain du cytoplasme : au moins min, jusqu'à min + spread. */
+  grain: { min: 0.004, spread: 0.007 },
   /** Pas de grain de cytoplasme plus près du centre : la clairière. */
   clearing: 0.36,
   /** Jusqu'où les organites s'écartent du centre. */
