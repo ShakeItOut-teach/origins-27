@@ -90,6 +90,26 @@ describe("équilibrage", () => {
     expect(BalanceSchema.safeParse({ ...BALANCE, surprise: 1 }).success).toBe(false);
   });
 
+  it("l'entretien de la version B (ADR 0093) : 9 millièmes de base, Sobriété à −2 % par niveau", () => {
+    expect(BALANCE.troopUpkeep.milliPerSecond).toBe(9);
+    expect(BALANCE.evolutions.frugal).toMatchObject({ stat: "upkeep", percentPerLevel: -2 });
+  });
+
+  it("aucune évolution, à son plus haut niveau, ne retire tout d'une statistique", () => {
+    const at = (percentPerLevel: number) => ({
+      ...BALANCE,
+      evolutions: {
+        ...BALANCE.evolutions,
+        frugal: { ...BALANCE.evolutions.frugal, percentPerLevel },
+      },
+    });
+    const deepest = Math.ceil(-99 / BALANCE.research.maxLevel);
+    expect(BalanceSchema.safeParse(at(deepest)).success).toBe(true);
+    expect(BalanceSchema.safeParse(at(deepest - 1)).success).toBe(false);
+    const free = { ...BALANCE, troopUpkeep: { ...BALANCE.troopUpkeep, milliPerSecond: 0 } };
+    expect(BalanceSchema.safeParse(free).success).toBe(false);
+  });
+
   it("les courbes des organismes simulés couvrent toute la saison", () => {
     const { median, drive, quit } = BALANCE.ranking;
     for (const curve of Object.values(median)) {

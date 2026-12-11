@@ -295,7 +295,7 @@ describe("l'entretien des cellules filles", () => {
 
   it("réserve vide : la famine frappe par vagues, jusqu'à ce que la production suffise", () => {
     const base = atTier4({ hunter: 60, swift: 40 });
-    // Une Centrale de niveau 1 nourrit 500 / 15 = 33 cellules filles.
+    // Une Centrale de niveau 1 nourrit 500 / perCell cellules filles (500 / 9 = 55).
     const state = {
       ...base,
       organelles: { ...base.organelles, mitochondrion: 1 },

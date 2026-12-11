@@ -89,7 +89,7 @@ const CompanionFamilySchema = z.strictObject({
   }),
 });
 
-export const BalanceSchema = z.strictObject({
+const BalanceFields = z.strictObject({
   tap: z.strictObject({
     /** Millièmes d'unité gagnés par toucher (100 = un dixième). Rien ne l'augmente : toucher occupe, sans remplacer la production. */
     yieldMilli: positiveInt,
@@ -100,8 +100,9 @@ export const BalanceSchema = z.strictObject({
   }),
   baseStorage: z.strictObject({ sugar: positiveInt, bricks: positiveInt, proteins: positiveInt }),
   /**
-   * Les bonus et malus d'une statistique s'additionnent, mais jamais en dessous de ce pourcentage :
-   * une durée ne tombe jamais sous le quart de sa valeur.
+   * Les bonus et malus d'une statistique s'additionnent (ceux de l'entretien se multiplient,
+   * ADR 0093), mais jamais en dessous de ce pourcentage : une durée, un coût ou un entretien ne
+   * tombe jamais sous le quart de sa valeur.
    */
   modifierFloorPercent: z.number().int().min(-99).max(0),
   upgrade: z.strictObject({
@@ -546,6 +547,14 @@ export const BalanceSchema = z.strictObject({
     searchCells: positiveInt,
   }),
 });
+
+// Une évolution à son plus haut niveau ne retire jamais tout : les réductions d'entretien se
+// multiplient (ADR 0093), et une seule qui retirerait tout rendrait les autres sans effet.
+export const BalanceSchema = BalanceFields.refine((balance) =>
+  Object.values(balance.evolutions).every(
+    (evolution) => evolution.percentPerLevel * balance.research.maxLevel > -100,
+  ),
+);
 export type Balance = z.infer<typeof BalanceSchema>;
 export type OrganelleData = z.infer<typeof OrganelleSchema>;
 export type MutationData = z.infer<typeof MutationSchema>;

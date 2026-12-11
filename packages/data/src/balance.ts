@@ -173,7 +173,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     frugal: {
       branch: "defense",
       stat: "upkeep",
-      percentPerLevel: -3,
+      percentPerLevel: -2,
       cost: { sugar: 120, bricks: 480, proteins: 15 },
       seconds: 600,
     },
@@ -262,7 +262,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   troops: TROOPS,
   paths: PATHS,
   training: { maxSpendPercent: 90 },
-  troopUpkeep: { milliPerSecond: 15, famineSeconds: 60, faminePercent: 10 },
+  troopUpkeep: { milliPerSecond: 9, famineSeconds: 60, faminePercent: 10 },
   hunt: {
     strongMultiplier: 2,
     strikeWindowSeconds: 8,
