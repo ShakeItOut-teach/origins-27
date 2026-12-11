@@ -168,14 +168,14 @@ régulière et tient quand l'air manque. Une formule à deux nombres par branche
 | Grand prédateur | attaque **+15 %** ; butin des attaques gagnées **+25 %** (règle nouvelle : `wonLootPercent`, `pathWonLoot`) | couronne de peignes et bouche               | Cténophore      |
 
 **Réglé par RJ-09 (ADR 0079, journal d'équilibrage).** La Colonie passe de −10 % à **−2 %**
-d'entretien : les bonus d'entretien s'additionnent (Noyau, Frugalité, entretien partagé de
-l'alliance, Dormance) et font déjà plus de −50 % au jour 17 ; ses points se retiraient d'un
-entretien déjà réduit et l'allégeaient de 22 à 26 %, une avance sans risque de 25 à 35 points
-de puissance. Le Grand prédateur garde son attaque +15 % : aucun chiffre de `data` ne le
-rendait plus payant pour qui attaque. La règle qu'il fallait est construite, fermée en ligne comme
-sa fourche (partie 16, point 9) : le butin de ses attaques gagnées grandit de 25 %. Dans chaque
-fourche, les troupes de branche pèsent autant dans la puissance (attaque + défense, à 2 points près) : la Guetteuse passe de 4/11 à
-3/7, la Verrière de 1/4 à 1/5 (partie 5).
+d'entretien : les bonus d'entretien s'additionnaient alors (Noyau, Frugalité, entretien partagé de
+l'alliance, Dormance ; ils se multiplient depuis l'ADR 0093) et faisaient déjà plus de −50 % au jour
+17 ; ses points se retiraient d'un entretien déjà réduit et l'allégeaient de 22 à 26 %, une avance
+sans risque de 25 à 35 points de puissance. Le Grand prédateur garde son attaque +15 % : aucun
+chiffre de `data` ne le rendait plus payant pour qui attaque. La règle qu'il fallait est construite,
+fermée en ligne comme sa fourche (partie 16, point 9) : le butin de ses attaques gagnées grandit de
+25 %. Dans chaque fourche, les troupes de branche pèsent autant dans la puissance (attaque +
+défense, à 2 points près) : la Guetteuse passe de 4/11 à 3/7, la Verrière de 1/4 à 1/5 (partie 5).
 
 Au corps, la branche n'a qu'un nom, le même à l'écran et dans les termes de la biologie
 (`packages/data/src/i18n/fr/paths.ts`) ; la troupe a son mot simple à l'écran (Cuirassée de
@@ -645,18 +645,22 @@ Proposées par RJ-09 (ADR 0079) :
    aussi ce bonus, et plus seulement ce qui a été pris aux rivaux. Il ne vaut que si le joueur a
    la place de ranger ce butin : les robots, réserves pleines dès le jour 17, n'en tirent rien
    (journal) ;
-10. pas encore construit : le pourcentage de la Colonie retiré de l'entretien **déjà réduit**
-    par les autres bonus, au lieu de s'y additionner : son chiffre dirait alors ce qu'il fait,
-    plancher compris. Sans le tirage de saison (RJ-03), la pile d'entretien des robots touche le
-    plancher de −75 % vers le jour 15 : la Colonie n'y ajoute plus rien, et c'est Sobriété qui
-    pèse le plus lourd des évolutions, pour la même raison (journal d'équilibrage, entrée du
-    10/12/2026). La même règle, étendue à toutes les réductions d'entretien, est proposée là ; la
-    décision attend le propriétaire (plan de la rejouabilité, RJ-03 « Suites »).
+10. **construit le 2026-12-11, étendu à toutes les réductions d'entretien** (ADR 0093, branche
+    `regle-entretien`) : le pourcentage de la Colonie se retire de l'entretien **déjà réduit**
+    par les autres, au lieu de s'y additionner ; son chiffre dit ce qu'il fait, plancher compris.
+    Sans le tirage de saison (RJ-03), la pile d'entretien des robots touchait le plancher de
+    −75 % vers le jour 15 : la Colonie n'y ajoutait plus rien, et Sobriété pesait le plus lourd
+    des évolutions, pour la même raison (journal d'équilibrage, entrée du 10/12/2026). Le
+    propriétaire a répondu « Règle, mesurée d'abord », puis « La B » : pour l'entretien
+    seulement, chaque source (Noyau, Dormance, Sobriété, alliance, Colonie…) compte pour une
+    réduction, et elles se multiplient (`compoundPercent`, `packages/core/src/stats.ts`) ; le
+    plancher de −75 % reste, appliqué après ; l'entretien de base passe de 15 à 9, Sobriété de
+    −3 à −2 % par niveau. Les durées et les coûts gardent l'addition.
 
 Où on en est (RJ-04, RJ-07, RJ-08, RJ-09) : les points 1 à 6 sont construits pour les trois
 fourches, fermés en ligne ; le point 7, pour les branches des organismes aux trois fourches ; leur
 adaptation au corps attend une donnée du serveur (partie 9) ; le point 9 est construit, fermé en
-ligne ; les points 8 et 10 restent à faire.
+ligne ; le point 10 est construit (ADR 0093) ; le point 8 reste à faire.
 
 ## 17. Ce qui reste à trancher par le propriétaire
 

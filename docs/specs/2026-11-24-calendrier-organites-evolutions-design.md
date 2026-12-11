@@ -56,11 +56,11 @@ organite est dessiné d'après le réel : saccules empilés et vésicules pour l
   évolution a 5 niveaux ; le niveau N demande un Noyau de niveau N.
 - Douze évolutions, en trois branches :
 
-  | Branche | Évolutions (effet par niveau)                                                                                             |
-  | ------- | ------------------------------------------------------------------------------------------------------------------------- |
-  | Combat  | Toxines (attaque +4 %), Division de guerre (naissances −5 %), Poches à butin (charge +8 %), Nage rapide (trajets −4 %)    |
-  | Défense | Carapace (défense +6 %), Sobriété (entretien −3 %), Grandes réserves (réserves +10 %), Réparation rapide (chantiers −5 %) |
-  | Récolte | Enzymes (sucre +5 %), Synthèse (briques +5 %), Fourrage (récolte dans l'océan +8 %), Digestion (protéines de chasse +6 %) |
+  | Branche | Évolutions (effet par niveau)                                                                                                                     |
+  | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Combat  | Toxines (attaque +4 %), Division de guerre (naissances −5 %), Poches à butin (charge +8 %), Nage rapide (trajets −4 %)                            |
+  | Défense | Carapace (défense +6 %), Sobriété (entretien −2 % ; −3 % avant l'ADR 0093), Grandes réserves (réserves +10 %), Réparation rapide (chantiers −5 %) |
+  | Récolte | Enzymes (sucre +5 %), Synthèse (briques +5 %), Fourrage (récolte dans l'océan +8 %), Digestion (protéines de chasse +6 %)                         |
 
 - **Plus de tirage de saison (RJ-03).** Les douze évolutions s'expriment dans toutes les
   saisons, avec le même effet dans tous les mondes.

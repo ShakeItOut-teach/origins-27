@@ -2704,3 +2704,115 @@ se relaient) ; souffle 6,5 à 6,6 au jour 4, puis sous 6 sauf 8,3 et 8,8 (j24, j
 
 **Choix : rien n'est adopté.** La décision revient au propriétaire (plan de la rejouabilité,
 RJ-03 « Suites »). **Le jeu en ligne ne bouge pas** : aucun chiffre, aucun code changé.
+
+## 2026-12-11 — L'entretien déjà réduit, livré : la version B (suite de RJ-03, ADR 0093)
+
+**Ce que le propriétaire a choisi.** Après la mesure de la règle (entrée précédente), trois choix
+lui ont été présentés : la règle seule, la version A, la version B. Sa réponse : « La B ».
+
+**Ce qui change** (branche `regle-entretien`) :
+
+| Chiffre ou règle                                  | Avant                            | Après                              |
+| ------------------------------------------------- | -------------------------------- | ---------------------------------- |
+| Réductions d'entretien entre elles                | s'additionnent                   | se multiplient (`compoundPercent`) |
+| Plancher de −75 % (`modifierFloorPercent`)        | appliqué à la somme              | appliqué après, comme un filet     |
+| Entretien de base (`troopUpkeep.milliPerSecond`)  | 15                               | **9**                              |
+| Sobriété (`evolutions.frugal.percentPerLevel`)    | −3 % par niveau                  | **−2 %** par niveau                |
+| Durées, coûts, pertes, production et autres stats | s'additionnent jusqu'au plancher | inchangé                           |
+
+Chaque source compte pour une seule réduction : le Noyau, la Dormance, Sobriété (tous ses
+niveaux en un bloc), l'alliance, la Colonie. Le pourcentage combiné est arrondi au point le plus
+proche, calculé en entiers, facteurs rangés : l'ordre ne change rien, et une réduction seule donne
+le même chiffre qu'avec l'addition.
+
+**Vérification par les robots, dans le vrai moteur.** La mesure du 11/12 changeait le moteur le
+temps de la mesure ; celle-ci joue le code livré. Même méthode : `simulateHuman`, 27 jours, monde
+27 (place 4) et mondes de l'audit, rythmes « dix », agressif et récolteur, graines 0 à 8 (0 à 26
+pour le corps). « Avant » : les saisons de l'addition d'aujourd'hui (entrée du 10/12, mêmes
+graines). Programme de mesure hors du dépôt.
+
+- **Les 54 saisons de base (deux séries de mondes, trois rythmes, neuf graines) sont exactement
+  celles de la version B mesurée le 11/12**, jour après jour : le code livré fait ce qui a été
+  mesuré.
+- **Puissance face à aujourd'hui** (médiane, en %) :
+
+  | Monde, rythme   | j1    | j4    | j9    | j13   | j17  | j21  | j27   | Rang de fermeture |
+  | --------------- | ----- | ----- | ----- | ----- | ---- | ---- | ----- | ----------------- |
+  | 27, « dix »     | +37,7 | +32,8 | +15,6 | −8,2  | −5,5 | −1,1 | +8,2  | 16ᵉ → 11ᵉ         |
+  | 27, agressif    | +37,7 | +33,5 | +25,8 | −7,9  | −4,9 | +4,1 | +12,8 | 5ᵉ → 4ᵉ           |
+  | 27, récolteur   | +37,7 | +31,8 | +19,8 | −8,8  | −5,0 | +1,7 | +1,1  | 26ᵉ → 24ᵉ         |
+  | audit, « dix »  | +37,3 | +31,6 | +15,5 | −10,6 | −5,0 | +2,8 | +2,7  | 11ᵉ → 10ᵉ         |
+  | audit, agressif | +37,3 | +32,3 | +16,0 | −10,6 | −3,8 | +2,5 | +11,7 | 4ᵉ → 3ᵉ           |
+  | audit, récolt.  | +37,3 | +31,3 | +19,4 | −13,4 | −5,2 | +0,6 | +3,4  | 21ᵉ → 19ᵉ         |
+
+  Armée : +67 % aux jours 1 à 4, +30 à +46 % au jour 9, −4 à +6 % au jour 13, +12 à +24 % à la
+  fermeture. La puissance reste proche d'aujourd'hui à partir du jour 13 (−4 à −13 % aux jours 13
+  à 17, −1 à +4 % au jour 21, +1 à +13 % à la fermeture) ; le début est plus fort, comme annoncé.
+
+- **Ce que mange une cellule fille de rang 1**, chaque saison avec sa propre pile (millièmes de
+  sucre par seconde, médiane, monde 27, « dix ») : 13,5 → 8,1 au jour 1, 9,5 → 6,2 au jour 5,
+  6,3 → 5,1 au jour 9, **4,1 → 4,3 au jour 13**, **3,8 → 4,0 au jour 17**, 3,8 → 3,7 au jour 21,
+  3,8 → 3,5 au jour 27 (les autres mondes et rythmes à 0,5 près ; jour 13 des mondes de l'audit :
+  3,8 → 4,2). Une cellule mange donc moins jusqu'au jour 9, un peu plus (+3 à +13 %) aux jours 13
+  à 17, autant ou un peu moins ensuite.
+- **Le plancher n'est plus touché** : l'entretien le plus réduit d'un robot, toute la saison, est
+  de −59 à −62 %.
+- **Morts de faim** : aucune au monde 27. Dans les mondes de l'audit, les mêmes graines en
+  perdaient déjà avec l'addition (au pire 280 et 292 cellules sur la saison, au lieu de 370 et
+  293).
+- **Appliquée en pleine saison** (saison jouée avec l'addition, 15 et −3, puis la version B à la
+  fin du jour 13 ou du jour 20 ; monde 27, trois rythmes) : **aucune cellule morte de faim**, ni le
+  lendemain ni ensuite, sur les 54 saisons. Armée du lendemain : −8,5 à +2,5 % face à la saison
+  sans changement ; puissance au jour 27 : +6 à +15 %.
+- **Poids de Sobriété ; d'Enzymes** (puissance avec, divisée par puissance sans son effet, moins
+  1 ; médiane ; jours 13 / 17 / 21 / 27, en %) :
+
+  | Monde, rythme   | Sobriété                      | Enzymes                       | Écart au jour 21 |
+  | --------------- | ----------------------------- | ----------------------------- | ---------------- |
+  | 27, « dix »     | +19,9 / +19,6 / +20,6 / +23,0 | +18,0 / +20,5 / +13,4 / +24,4 | +7,2             |
+  | 27, agressif    | +18,5 / +20,2 / +19,3 / +22,2 | +14,7 / +13,8 / +14,3 / +32,6 | +5,0             |
+  | 27, récolteur   | +15,7 / +18,5 / +18,7 / +20,2 | +12,9 / +38,4 / +17,6 / +21,0 | +1,2             |
+  | audit, « dix »  | +16,0 / +19,7 / +20,3 / +23,5 | +22,5 / +17,8 / +23,7 / +21,7 | −3,4             |
+  | audit, agressif | +15,6 / +19,5 / +21,3 / +25,8 | +14,1 / +14,4 / +15,2 / +14,6 | +6,0             |
+  | audit, récolt.  | +16,1 / +19,1 / +20,8 / +21,9 | +14,1 / +38,7 / +16,6 / +21,3 | +4,2             |
+
+  Sobriété pèse de +16 à +26 % toute la saison, au lieu de +60 à +74 % aux jours 13 à 17 avec
+  l'addition. Au jour 21, elle est au niveau d'Enzymes : de −3 à +7 points selon le monde et le
+  rythme. La cible 1 tient.
+
+- **Les branches** (monde 27, graines 0 à 26, gain de chaque branche face à la même saison sans
+  la fourche ; écart le plus grand entre branches sans risque, « dix » / agressif / récolteur ; les
+  162 saisons du souffle et de la perception sont exactement celles de la mesure du 11/12).
+  **La cible 2 tient pour le corps et la perception** :
+  - corps : écart Coque–Colonie au plus 1,1 / 2,1 / 3,9 points (récolteur, jour 24 ; 1,7 / 3,0 /
+    2,3 le 10/12). La Coque et la Colonie se relaient en tête ; le Grand prédateur gagne de +1 à
+    +8 % ;
+  - perception : 4,2 / 1,7 / 2,1 points au plus (4,7 / 1,1 / 1,9 le 10/12).
+
+  **Pas pour le souffle**, comme déjà avec l'addition, et un peu plus souvent :
+
+  | Souffle, écart en points  | Addition (10/12) | Version B |
+  | ------------------------- | ---------------- | --------- |
+  | jour 4 (le jour du choix) | 5,1              | 6,5 à 6,6 |
+  | jour 24, « dix »          | sous 6           | 8,3       |
+  | jour 27, « dix »          | 14,5             | 8,8       |
+  | jour 27, agressif         | 5,9              | 6,2       |
+  | jour 21, récolteur        | 10,4             | 16,1      |
+  | jour 27, récolteur        | 6,0              | 4,6       |
+  | les autres jours          | sous 6           | sous 6    |
+
+  Au jour 4, la Chimiosynthèse profite des armées plus grandes du début (+7,7 à +7,8 %, contre
+  +1,2 % pour la Photosynthèse). Aux jours 24 et 27 du « dix », la Photosynthèse puis la
+  Fermentation mènent (+7,5 et +8,1 %) devant la Chimiosynthèse (−0,9 et −0,8 %) ; au jour 27 de
+  l'agressif, la Fermentation (+4,0 %) devant la Chimiosynthèse (−2,2 %). Au jour 27, une zone
+  anoxique couvre la cellule (entrée du 10/12). Au jour 21 du récolteur, la Fermentation seule (+14,6 %) : le pic du 10/12 (10,4) est
+  plus haut, et **toujours pas expliqué** ; c'est une suite à comprendre (plan, RJ-09).
+
+**Ce qu'un joueur en ligne verra.** À sa prochaine visite, l'entretien affiché change, sans qu'il
+perde rien : nettement plus bas en début de saison, un peu plus haut (+3 à +13 %) pour un joueur
+déjà très réduit au milieu, à peu près le même ensuite. Même là, aucune cellule ne meurt de faim
+(plus haut). La fiche de Sobriété montre −2 % par niveau au lieu de −3 %. Chaque réduction
+d'entretien fait ce que dit son chiffre. Aucune saison réelle n'est ouverte aujourd'hui.
+
+**Reste signalé, rien changé** : les durées de chantier, de naissance et de trajet passent toujours
+le plancher chez les robots (entrée précédente) ; c'est un autre sujet.

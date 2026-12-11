@@ -16,8 +16,10 @@ grande armée. C'est le ressort des jeux du genre : l'armée grossit avec l'éco
   autant de cellules filles qu'on peut en payer, par 1 ou par 10.
 - **Le Centrosome accélère les naissances** : 25 % plus vite par niveau au-delà du premier
   (20 s au niveau 1, 10 s au niveau 5).
-- **Entretien** : chaque cellule fille vivante consomme 0,015 sucre (ATP) par seconde, à la
-  maison comme en sortie. Celles qui ne sont pas encore nées ne mangent pas.
+- **Entretien** : chaque cellule fille vivante consomme 0,009 sucre (ATP) par seconde (0,015
+  avant l'ADR 0093), à la maison comme en sortie. Celles qui ne sont pas encore nées ne mangent
+  pas. Les réductions d'entretien (Noyau, Dormance, Sobriété, alliance, Colonie) se multiplient :
+  chacune se retire de l'entretien déjà réduit par les autres (ADR 0093).
 - **Ce que l'écran montre** : le compteur de sucre affiche le gain net, en rouge s'il est
   négatif ; le Centrosome affiche l'entretien et prévient quand on dépense plus qu'on ne
   produit.
@@ -25,8 +27,8 @@ grande armée. C'est le ressort des jeux du genre : l'armée grossit avec l'éco
   cellules filles meurent par vagues, à chaque minute pleine : un dixième de celles qui sont à
   la maison (au moins une), jamais plus qu'il n'en faut pour que la production suffise. Les
   plus nombreuses meurent d'abord. Les cellules en sortie ne meurent pas en route.
-- Une Centrale de niveau 1 nourrit 33 cellules filles ; au niveau 5, 166. Au-delà, il faut
-  récolter et piller.
+- Une Centrale de niveau 1 nourrit 55 cellules filles ; au niveau 5, 277 (33 et 166 avant l'ADR
+  0093). Au-delà, il faut récolter et piller.
 
 ## Avec la même livraison
 

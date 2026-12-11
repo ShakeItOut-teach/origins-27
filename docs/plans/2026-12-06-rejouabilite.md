@@ -155,14 +155,14 @@ prêt pour la saison de janvier vient après.
 - **Reste :** le verdict du gardien, puis la mise en ligne ; plus tard, retirer le code de
   refus `"dormant"` (plus haut, « quand le retirer »).
 - **Suites (tâches à part, après RJ-03) :**
-  - `equilibrage` : regarder Sobriété, qui pèse lourd maintenant qu'elle ne dort plus
-    (journal, entrée RJ-03), et refaire au monde 27 les mesures de RJ-04 à RJ-09, faites quand
-    Sobriété et Enzymes y dormaient. **Mesuré le 10/12/2026, aucun chiffre changé** (journal,
-    entrée « Sobriété pesée ») : Sobriété domine les onze autres (+60 à +74 % de puissance aux
-    jours 13 à 17, +43 à +98 % à la fermeture ; Enzymes +14 à +31 % aux jours 13 à 27,
-    Réparation rapide +5 à +37 %). Cause : les réductions d'entretien s'additionnent (Noyau, Dormance, alliance,
-    Sobriété) et passent le plancher de −75 % vers le jour 15. **Décision du propriétaire
-    attendue**, entre :
+  - **Fait le 11/12/2026** (ADR 0093, branche `regle-entretien`). `equilibrage` : regarder Sobriété,
+    qui pèse lourd maintenant qu'elle ne dort plus (journal, entrée RJ-03), et refaire au monde 27
+    les mesures de RJ-04 à RJ-09, faites quand Sobriété et Enzymes y dormaient. **Mesuré le
+    10/12/2026, aucun chiffre changé** (journal, entrée « Sobriété pesée ») : Sobriété domine les
+    onze autres (+60 à +74 % de puissance aux jours 13 à 17, +43 à +98 % à la fermeture ; Enzymes
+    +14 à +31 % aux jours 13 à 27, Réparation rapide +5 à +37 %). Cause : les réductions d'entretien
+    s'additionnent (Noyau, Dormance, alliance, Sobriété) et passent le plancher de −75 % vers le
+    jour 15. Décision du propriétaire demandée entre :
     - Sobriété à **−2 %** par niveau : son poids est coupé de moitié aux jours 9 à 13 et baisse
       encore de 6 à 14 points au jour 17 (la pile n'y est pas encore au plancher), mais rien ne
       change à partir du jour 21 (le plancher) ; elle reste loin devant. Puissance −19 à −21 %
@@ -177,9 +177,8 @@ prêt pour la saison de janvier vient après.
       à toutes) ; estimée, pas mesurée : Sobriété vers +32 à +43 %, mais les armées de tous
       fondraient d'un tiers environ.
 
-    Le propriétaire a répondu « Règle, mesurée d'abord ». **Règle mesurée, décision du
-    propriétaire attendue** (journal, entrée du 11/12/2026 ; rien d'adopté, aucun code ni
-    chiffre changé). Seule, la règle coupe le poids de Sobriété par deux à trois (+24 % au jour
+    Le propriétaire a répondu « Règle, mesurée d'abord ». Règle mesurée (journal, entrée du
+    11/12/2026). Seule, la règle coupe le poids de Sobriété par deux à trois (+24 % au jour
     13, +29 à +40 % à la fermeture), encore devant Enzymes de 6 à 16 points ; mais les armées
     perdent un tiers aux jours 13 à 21, et appliquée en pleine saison elle ferait mourir de faim
     un cinquième à un tiers de l'armée. Deux compensations mesurées : A, l'entretien de base de
@@ -189,7 +188,18 @@ prêt pour la saison de janvier vient après.
     des jours 1 à 4 de 50 % (A) ou 67 % (B).
 
     Une baisse forte se fait entre deux saisons (ou avec une règle de passage), jamais en
-    pleine saison ;
+    pleine saison.
+
+    Le propriétaire a répondu « La B ». **Fait** (ADR 0093 ; journal, entrée « L'entretien déjà
+    réduit, livré ») : pour l'entretien seulement, les réductions se multiplient (`compoundPercent`,
+    `packages/core/src/stats.ts`), le plancher de −75 % reste appliqué après ; l'entretien de base
+    passe de 15 à 9, Sobriété de −3 à −2 % par niveau. Vérifié par les robots dans le code livré
+    (graines 0 à 8, monde 27 et mondes de l'audit, trois rythmes) : les saisons sont exactement
+    celles de la version B mesurée ; Sobriété pèse de +16 à +26 %, au niveau d'Enzymes au jour 21 ;
+    Coque et Colonie à 3,9 points au plus (le souffle manque encore la cible certains jours,
+    RJ-09) ; puissance à −4 à −13 % de celle d'aujourd'hui aux jours 13 à 17, +1 à +13 % à la
+    fermeture ; aucune cellule morte de faim, même appliquée en pleine saison. Reste signalé : les
+    durées et les coûts gardent l'addition et passent encore le plancher chez les robots ;
 
   - `backend-senior` : noter en ligne l'évolution choisie (`research:<évolution>` dans
     `usage_ordres`, comme `choosePath`), avec son test serveur, pour voir la répartition chez
@@ -367,17 +377,24 @@ prêt pour la saison de janvier vient après.
     corps (Coque et Colonie) 1,7 / 3,0 / 2,3 ; souffle sous 6 points sauf trois jours : 14,5 au
     jour 27 (« dix ») et 10,4 au jour 21 (récolteur), la Fermentation seule le temps d'un jour
     (au jour 27, une zone anoxique sur la cellule ; le jour 21 n'est pas expliqué), et 6,0 au
-    jour 27 (récolteur) ;
+    jour 27 (récolteur). **Avec la version B de l'entretien** (ADR 0093, remesuré le 11/12/2026
+    dans le code livré, mêmes graines) : perception 4,2 / 1,7 / 2,1 ; corps 1,1 / 2,1 / 3,9 ; le
+    souffle **manque la cible** un peu plus souvent : 6,5 à 6,6 points au jour 4, le jour du choix
+    (5,1 avec l'addition : la Chimiosynthèse profite des armées plus grandes du début), 8,3 et 8,8
+    aux jours 24 et 27 du « dix » (14,5 au jour 27 avec l'addition), 6,2 au jour 27 de l'agressif
+    (5,9), 16,1 au jour 21 du récolteur (10,4) ; sous 6 points les autres jours ;
   - **la Colonie** n'est plus nettement en tête du corps au monde 27 : sans le tirage, la pile
-    d'entretien touche le plancher vers le jour 15 et ses −2 % n'y ajoutent rien. La Coque mène
-    tous les jours mesurés aux rythmes « dix » et agressif ; chez le récolteur, la Colonie mène aux
-    jours 18 (de moins de 0,1 point) et 24 (de 2,3 points). L'écart ne dépasse pas 3 points,
-    dans un sens ou dans l'autre, et la cible tient aux trois rythmes. **Mais si Sobriété baisse** (décision attendue,
-    RJ-03 « Suites »), la Colonie repasse devant : avec Sobriété à −1 %, de 3,9 à 7,4 points,
-    cible manquée chez le récolteur tous les jours. La règle de la spécification (partie 16,
-    point 10 : retirer son pourcentage de l'entretien déjà réduit, à écrire par
-    `backend-senior`) reste la correction à la source ;
-  - **le pic de la Fermentation au jour 21 du récolteur** (monde 27) : à comprendre ;
+    d'entretien touche le plancher vers le jour 15 et ses −2 % n'y ajoutent rien. La Coque mène tous
+    les jours mesurés aux rythmes « dix » et agressif ; chez le récolteur, la Colonie mène aux jours
+    18 (de moins de 0,1 point) et 24 (de 2,3 points). L'écart ne dépasse pas 3 points, dans un sens
+    ou dans l'autre, et la cible tient aux trois rythmes. **Si Sobriété était passée à −1 %** sans
+    autre règle, la Colonie repassait devant, de 3,9 à 7,4 points, cible manquée chez le récolteur
+    tous les jours (RJ-03 « Suites »). La règle de la spécification (partie 16, point 10 : retirer
+    son pourcentage de l'entretien déjà réduit) est **construite le 11/12/2026** (ADR 0093) : avec
+    la version B, la Coque et la Colonie restent à 3,9 points au plus aux trois rythmes ;
+  - **le pic de la Fermentation au jour 21 du récolteur** (monde 27) : à comprendre. Il monte de
+    10,4 points (addition) à 16,1 avec la version B de l'entretien (Fermentation +14,6 %, seule) ;
+    aucune zone anoxique ne couvre la cellule ce jour-là (vérifié le 10/12, graine 2) ;
   - **la Coque chez le récolteur** ne passe plus sous la saison sans corps qu'au jour 24
     (−2,2 %) ; elle finit à +1,7 % ;
   - **le Grand prédateur** (ADR 0079, décision 3) : **la règle est construite** le 08/12/2026
