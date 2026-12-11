@@ -6,7 +6,7 @@
 import type { AbsenceSummary } from "@o27/core";
 import { RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId, TextKey, TroopId } from "@o27/data";
-import { isResourceShown, isVisible } from "./unlock";
+import { isOrderOpen, isResourceShown, isVisible } from "./unlock";
 
 export interface ResourceRow {
   readonly id: ResourceId;
@@ -37,7 +37,7 @@ export interface ReturnView {
   readonly losses: readonly CountLine[];
   readonly built: readonly { readonly organelle: OrganelleId; readonly level: number }[];
   readonly tiers: readonly number[];
-  /** Les récoltes rentrées, puis les combats. */
+  /** Les récoltes rentrées, puis les combats, renforts compris. */
   readonly counts: readonly CountLine[];
 }
 
@@ -88,6 +88,12 @@ export function returnView(summary: AbsenceSummary, tier: number): ReturnView {
       },
       { id: "count-raids-won", key: "return.raidsWon", n: summary.raidsWon, open: rivalsOpen },
       { id: "count-raids-lost", key: "return.raidsLost", n: summary.raidsLost, open: rivalsOpen },
+      {
+        id: "count-escorts",
+        key: "return.escorts",
+        n: summary.escortsFought,
+        open: isOrderOpen("reinforceAlly", tier),
+      },
     ]),
   };
 }

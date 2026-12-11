@@ -27,6 +27,7 @@ export const enReturns = {
   "return.suffered": "Attacks received, suffered",
   "return.raidsWon": "Attacks sent, won",
   "return.raidsLost": "Attacks sent, lost",
+  "return.escorts": "Reinforcements in battle",
   "gesture.combatCard": "Battle card shown",
   "gesture.combatDetail": "“See the details” touched on a battle card",
   "gesture.returnSummary": "Away summary shown",

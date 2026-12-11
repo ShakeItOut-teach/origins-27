@@ -60,7 +60,7 @@
       "packages/client/src/cell/OceanCanvas.tsx › OceanCanvas": 56,
       "packages/client/src/cell/oceanLife.ts › drawOrganism": 43,
       "packages/client/src/cell/oceanLife.ts › drawPredator": 29,
-      "packages/client/src/game/store.ts › createStore": 53,
+      "packages/client/src/game/store.ts › createStore": 51,
       "packages/client/src/ui/BattleSheet.tsx › (sans nom)": 11,
       "packages/client/src/ui/BattleSheet.tsx › BattleSheet": 44,
       "packages/client/src/ui/MapView.tsx › MapView": 35,

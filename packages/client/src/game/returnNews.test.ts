@@ -5,10 +5,12 @@ import { describe, expect, it } from "vitest";
 import {
   NO_VISIT,
   absenceSeen,
+  awaitsFirstVisit,
   completeAbsence,
   heardVisit,
   localVisit,
   mergeAbsence,
+  visitMissed,
 } from "./returnNews";
 
 /**
@@ -128,6 +130,16 @@ describe("les visites", () => {
 
   it("avant toute visite, aucun repère : aucun combat n'est neuf", () => {
     expect(NO_VISIT.freshSince).toBeNull();
+  });
+
+  it("une première visite ratée n'arrête pas l'écran : rien n'est neuf, le reste du jeu passe", () => {
+    expect(awaitsFirstVisit(NO_VISIT)).toBe(true);
+    const missed = visitMissed(NO_VISIT);
+    expect(awaitsFirstVisit(missed)).toBe(false);
+    expect(missed.freshSince).toBeNull();
+    const heard = heardVisit(missed, { state, absence: summary({ since: 4_000 }) }, true);
+    expect(heard.freshSince).toBe(4_000);
+    expect(awaitsFirstVisit(heard)).toBe(false);
   });
 
   it("la première visite pose le repère au départ du bilan, même sans rien à raconter", () => {

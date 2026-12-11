@@ -18,7 +18,14 @@ import {
 import type { AbsenceNews, AbsenceSummary, GameEvent, OrderResult, PlayerState } from "@o27/core";
 import type { Order, SanctionNoticeRead } from "@o27/data";
 import { createOrderQueue } from "./orderQueue";
-import { NO_VISIT, absenceSeen, heardVisit, localVisit } from "./returnNews";
+import {
+  NO_VISIT,
+  absenceSeen,
+  awaitsFirstVisit,
+  heardVisit,
+  localVisit,
+  visitMissed,
+} from "./returnNews";
 import type { Visits } from "./returnNews";
 
 export const SAVE_KEY = "o27.partie-locale.v1";
@@ -51,6 +58,8 @@ export interface GameStore {
   readonly dismissAbsence: () => void;
   /** L'instant à partir duquel un combat est neuf ; `null` avant la première visite. */
   readonly getFreshSince: () => number | null;
+  /** Vrai tant que la première visite n'a ni répondu ni échoué : l'écran attend pour s'ouvrir. */
+  readonly awaitsFirstVisit: () => boolean;
   /** La page se cache : le joueur part, on fige ce qu'il a. */
   readonly leave: () => void;
   /** La page revient : le jeu redemande ce qui s'est passé. */
@@ -98,11 +107,15 @@ function loadSaved(deps: StoreDeps): PlayerState | null {
 function visitReaders(
   read: () => Visits,
   seen: () => void,
-): Pick<GameStore, "getAbsence" | "getSanction" | "getFreshSince" | "dismissAbsence"> {
+): Pick<
+  GameStore,
+  "getAbsence" | "getSanction" | "getFreshSince" | "awaitsFirstVisit" | "dismissAbsence"
+> {
   return {
     getAbsence: () => read().absence,
     getSanction: () => read().sanction,
     getFreshSince: () => read().freshSince,
+    awaitsFirstVisit: () => awaitsFirstVisit(read()),
     dismissAbsence: seen,
   };
 }
@@ -114,6 +127,8 @@ function subscriber<T>(set: Set<T>): (listener: T) => () => void {
     return () => set.delete(listener);
   };
 }
+
+type VisitKind = "tell" | "leave" | "follow";
 
 export function createStore(deps: StoreDeps): GameStore {
   const { remote } = deps;
@@ -174,19 +189,24 @@ export function createStore(deps: StoreDeps): GameStore {
           adopt,
         });
 
-  /** Une visite au serveur ; celle du départ (`tell` faux) ne raconte rien, et cesse au retour. */
-  const visit = (tell: boolean): void => {
-    if (remote === undefined || stopped || (!tell && !away)) return;
+  /**
+   * Une visite au serveur. `tell` : à l'ouverture et au retour de la page, elle raconte le bilan.
+   * `leave` : la page se cache, elle ne pose que le cliché, et cesse au retour. `follow` : le
+   * suivi d'un combat joué chez le serveur, le joueur est là — l'état et le repère, sans bilan.
+   */
+  const visit = (kind: VisitKind): void => {
+    // Sans serveur, rien à demander : l'appareil raconte lui-même.
+    if (remote === undefined || stopped || (kind === "leave" && !away)) return;
     remote.fetchState().then(
       (reply) => {
-        visits = heardVisit(visits, reply, tell);
+        visits = heardVisit(visits, reply, kind === "tell");
         adopt(reply.state);
         notify();
       },
       () => {
-        retryTimer = setTimeout(() => {
-          visit(tell);
-        }, RETRY_MS);
+        visits = visitMissed(visits);
+        notify();
+        retryTimer = setTimeout(visit, RETRY_MS, kind);
       },
     );
   };
@@ -215,20 +235,16 @@ export function createStore(deps: StoreDeps): GameStore {
     leave() {
       away = true;
       if (!started) return;
-      if (remote !== undefined) {
-        visit(false);
-        return;
-      }
+      visit("leave");
+      if (remote !== undefined) return;
       const step = advance(state, now());
       commit(stampPresence(step.state, step.state.now), step.events, true);
     },
     back() {
       away = false;
       if (!started) return;
-      if (remote !== undefined) {
-        visit(true);
-        return;
-      }
+      visit("tell");
+      if (remote !== undefined) return;
       const [heard, step] = localVisit(visits, state, advance(state, now()));
       visits = heard;
       commit(step.state, step.events, true);
@@ -246,13 +262,17 @@ export function createStore(deps: StoreDeps): GameStore {
         }
         commit(step.state, step.events, step.events.length > 0);
         const at = now();
-        if (remote !== undefined && awaitsServer(state, at) && at - lastDuelPoll >= DUEL_POLL_MS) {
+        // Page cachée, pas de suivi : le retour redemandera tout, bilan compris.
+        const follow = !away && awaitsServer(state, at) && at - lastDuelPoll >= DUEL_POLL_MS;
+        if (remote !== undefined && follow) {
           lastDuelPoll = at;
-          visit(true);
+          visit("follow");
         }
       };
+      // La visite d'ouverture tient lieu de premier suivi : aucune ne lui prend le bilan.
+      lastDuelPoll = now();
       tick();
-      visit(true);
+      visit("tell");
       const timer = setInterval(tick, TICK_MS);
       return () => {
         clearInterval(timer);

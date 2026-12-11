@@ -4,12 +4,14 @@ import {
   applyOrder,
   createPlayer,
   deserializeState,
+  partyOf,
   serializeState,
   stampPresence,
   summarizeAbsence,
 } from "@o27/core";
 import type { AbsenceNews, PlayerState, Report } from "@o27/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { enqueueCombats, NO_COMBATS } from "./combatQueue";
 import { SAVE_KEY, createStore } from "./store";
 import type { Remote } from "./store";
 
@@ -107,8 +109,9 @@ function hit(at: number): Report {
 }
 
 /** Un faux serveur qui, comme le vrai, raconte depuis le cliché puis le repose à chaque visite. */
-function fakeServer(options: { old?: boolean } = {}) {
-  let state: PlayerState = stampPresence(createPlayer(99, 0, Date.now()), Date.now());
+function fakeServer(options: { old?: boolean; initial?: PlayerState } = {}) {
+  let state: PlayerState =
+    options.initial ?? stampPresence(createPlayer(99, 0, Date.now()), Date.now());
   let visits = 0;
   let failures = 0;
   const remote: Remote = {
@@ -152,6 +155,36 @@ function fakeServer(options: { old?: boolean } = {}) {
       failures = count;
     },
   };
+}
+
+/**
+ * Le joueur est là : la centrale vient d'être lancée (3 s de chantier), et des renforts attendent
+ * chez un allié le combat que le serveur jouera — l'appareil le lui redemande toutes les 15 s.
+ */
+function presentWithEscort(at: number): PlayerState {
+  const start = createPlayer(99, 0, at);
+  const ordered = applyOrder(
+    {
+      ...start,
+      tier: 1,
+      counters: { ...start.counters, harvests: 10 },
+      resources: { ...start.resources, sugar: 40 * MICRO },
+    },
+    { type: "build", organelle: "mitochondrion" },
+    at,
+  );
+  if (!ordered.ok) throw new Error("chantier attendu");
+  const escort = {
+    attack: "a-1",
+    slot: 4,
+    party: partyOf({ hunter: 1 }),
+    startedAt: at - 2_000,
+    arrivesAt: at - 1_000,
+    returnsAt: null,
+    losses: partyOf({}),
+    held: false,
+  };
+  return stampPresence({ ...ordered.state, escort }, at);
 }
 
 function setup(server: ReturnType<typeof fakeServer>) {
@@ -236,6 +269,73 @@ describe("avec le serveur : la page cachée, puis revenue", () => {
     await vi.advanceTimersByTimeAsync(10);
     expect(store.getAbsence()?.attacksSuffered).toBe(1);
     expect(store.getAbsence()?.lost).toEqual({ sugar: 0, bricks: 0, proteins: 0 });
+    stop();
+  });
+});
+
+describe("avec le serveur : le suivi pendant que le joueur est là", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(10 * HOUR);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("des renforts en attente : le suivi ne raconte pas de bilan, mais la carte du combat arrive", async () => {
+    const server = fakeServer({ initial: presentWithEscort(Date.now()) });
+    const store = setup(server);
+    const stop = store.start();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.getState().escort).not.toBeNull();
+    const before = server.visits();
+
+    // Le chantier finit, puis une attaque est jouée, entre deux appels de suivi.
+    await vi.advanceTimersByTimeAsync(5_000);
+    server.attack();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(server.visits()).toBeGreaterThan(before);
+    expect(store.getAbsence()).toBeNull();
+    const cards = enqueueCombats(NO_COMBATS, store.getState().reports, store.getFreshSince());
+    expect(cards.waiting).toHaveLength(1);
+    stop();
+  });
+
+  it("la page revenue raconte toujours le bilan, renforts ou pas", async () => {
+    const server = fakeServer({ initial: presentWithEscort(Date.now()) });
+    const store = setup(server);
+    const stop = store.start();
+    await vi.advanceTimersByTimeAsync(10);
+    store.leave();
+    await vi.advanceTimersByTimeAsync(10);
+    server.attack();
+    store.back();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.getAbsence()?.attacksSuffered).toBe(1);
+    stop();
+  });
+});
+
+describe("avec le serveur injoignable", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(10 * HOUR);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("une première visite ratée n'arrête pas l'écran ; la suivante pose le repère", async () => {
+    const server = fakeServer();
+    server.failNext(1);
+    const store = setup(server);
+    const stop = store.start();
+    expect(store.awaitsFirstVisit()).toBe(true);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.awaitsFirstVisit()).toBe(false);
+    expect(store.getFreshSince()).toBeNull();
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(store.getFreshSince()).not.toBeNull();
     stop();
   });
 });

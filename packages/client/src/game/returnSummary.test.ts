@@ -75,4 +75,14 @@ describe("le bilan du retour", () => {
     const atDrop = returnView(busy, 3);
     expect(atDrop.counts).toEqual([{ id: "count-harvests", key: "return.harvests", n: 2 }]);
   });
+
+  it("les renforts engagés, une fois les alliances ouvertes (règle F-03)", () => {
+    const helped: AbsenceSummary = { ...busy, escortsFought: 2 };
+    expect(returnView(helped, 9).counts).toContainEqual({
+      id: "count-escorts",
+      key: "return.escorts",
+      n: 2,
+    });
+    expect(returnView(helped, 8).counts.map((line) => line.id)).not.toContain("count-escorts");
+  });
 });

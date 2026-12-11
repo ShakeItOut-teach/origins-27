@@ -94,6 +94,7 @@ function useShownCount(
 
 export function useReturnNews(store: GameStore, state: PlayerState): ReturnNews {
   const freshSince = useSyncExternalStore(store.subscribe, store.getFreshSince);
+  const firstVisit = useSyncExternalStore(store.subscribe, store.awaitsFirstVisit);
   const absence = useSyncExternalStore(store.subscribe, store.getAbsence);
   const [queue, setQueue] = useState(NO_COMBATS);
   const [showing, setShowing] = useState<ReturnShowing>(null);
@@ -109,8 +110,9 @@ export function useReturnNews(store: GameStore, state: PlayerState): ReturnNews 
   const boosts = card?.kind === "raid" ? shownBoosts(foeBoosts.get(card.at) ?? 0, state.tier) : 0;
   const seen = useShownCount(card, boosts, summary);
   // Avant la première visite, ou un combat neuf pas encore enfilé : on ne sait pas encore ce qui
-  // s'ouvrira, aucun tuto ne doit le devancer.
-  const unsure = freshSince === null || enqueueCombats(queue, reports, freshSince) !== queue;
+  // s'ouvrira, aucun tuto ne doit le devancer. Une première visite ratée ne retient plus rien :
+  // aucun combat n'est neuf, le reste du jeu passe.
+  const unsure = firstVisit || enqueueCombats(queue, reports, freshSince) !== queue;
   return {
     pending: unsure || waiting > 0 || absence !== null,
     settled: !unsure,

@@ -6,7 +6,8 @@
  * - le repère : l'instant à partir duquel un combat est neuf. Il part du début du premier bilan
  *   et ne recule jamais : un combat vu sur un autre appareil a déjà repoussé le cliché du serveur,
  *   donc le début du bilan suivant ;
- * - la sanction pas encore vue, qui suit toujours la dernière visite (R-142d).
+ * - la sanction pas encore vue, qui suit toujours la dernière visite (R-142d) ;
+ * - si la première visite a échoué : l'écran n'attend plus le serveur pour ouvrir le reste.
  */
 import { stampPresence, summarizeAbsence, worthTelling } from "@o27/core";
 import type { AbsenceNews, AbsenceSummary, PlayerState, Step, TroopTally } from "@o27/core";
@@ -18,9 +19,21 @@ export interface Visits {
   readonly sanction: SanctionNoticeRead | null;
   /** `null` tant que la première visite n'a pas répondu : aucun combat n'est neuf. */
   readonly freshSince: number | null;
+  /** Une visite a échoué avant toute réponse (hors ligne, panne). */
+  readonly missed: boolean;
 }
 
-export const NO_VISIT: Visits = { absence: null, sanction: null, freshSince: null };
+export const NO_VISIT: Visits = { absence: null, sanction: null, freshSince: null, missed: false };
+
+/** Vrai tant que la première visite n'a ni répondu ni échoué : on ne sait pas encore quoi ouvrir. */
+export function awaitsFirstVisit(visits: Visits): boolean {
+  return visits.freshSince === null && !visits.missed;
+}
+
+/** Une visite a échoué : rien n'est neuf tant que le serveur n'a pas répondu, le reste passe. */
+export function visitMissed(visits: Visits): Visits {
+  return { ...visits, missed: true };
+}
 
 const NOTHING = { sugar: 0, bricks: 0, proteins: 0 } as const;
 
@@ -123,8 +136,9 @@ function told(visits: Visits, summary: AbsenceSummary): AbsenceSummary | null {
 }
 
 /**
- * Une visite au serveur a répondu. `tell` : faux pour la visite du départ (la page se cache),
- * qui ne pose que le cliché — le joueur était là, il n'y a rien à lui raconter.
+ * Une visite au serveur a répondu. `tell` : faux quand le joueur était là — la visite du départ
+ * (la page se cache) et le suivi des combats joués chez le serveur — : elle ne pose que le
+ * cliché et avance le repère, il n'y a rien à lui raconter.
  */
 export function heardVisit(
   visits: Visits,
@@ -137,6 +151,7 @@ export function heardVisit(
 ): Visits {
   const summary = completeAbsence(reply.absence, reply.state.now);
   return {
+    ...visits,
     absence: tell ? told(visits, summary) : visits.absence,
     sanction: reply.sanction ?? null,
     freshSince: freshFrom(visits, summary.since),
