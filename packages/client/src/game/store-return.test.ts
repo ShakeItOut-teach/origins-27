@@ -114,6 +114,8 @@ function fakeServer(options: { old?: boolean; initial?: PlayerState } = {}) {
     options.initial ?? stampPresence(createPlayer(99, 0, Date.now()), Date.now());
   let visits = 0;
   let failures = 0;
+  let holding = false;
+  let release = (): void => undefined;
   const remote: Remote = {
     fetchState() {
       visits += 1;
@@ -137,7 +139,14 @@ function fakeServer(options: { old?: boolean; initial?: PlayerState } = {}) {
             troopsStarved: full.troopsStarved,
           }
         : full;
-      return Promise.resolve({ state, absence });
+      const reply = { state, absence };
+      if (!holding) return Promise.resolve(reply);
+      holding = false;
+      return new Promise((resolve) => {
+        release = () => {
+          resolve(reply);
+        };
+      });
     },
     sendOrder() {
       return Promise.resolve({ state });
@@ -150,6 +159,13 @@ function fakeServer(options: { old?: boolean; initial?: PlayerState } = {}) {
     /** Un duel joué par la file du serveur : il ne touche pas au cliché. */
     attack() {
       state = { ...state, reports: [hit(Date.now()), ...state.reports] };
+    },
+    /** La prochaine visite est lue tout de suite, mais sa réponse attend : rend de quoi la lâcher. */
+    holdNext(): () => void {
+      holding = true;
+      return () => {
+        release();
+      };
     },
     failNext(count: number) {
       failures = count;
@@ -298,6 +314,46 @@ describe("avec le serveur : le suivi pendant que le joueur est là", () => {
     expect(store.getAbsence()).toBeNull();
     const cards = enqueueCombats(NO_COMBATS, store.getState().reports, store.getFreshSince());
     expect(cards.waiting).toHaveLength(1);
+    stop();
+  });
+
+  it("à l'ouverture, aucun suivi ne part avant la réponse de la visite qui raconte", async () => {
+    // La partie gardée sur l'appareil montre déjà les renforts qui attendent.
+    const left = presentWithEscort(Date.now() - 60_000);
+    const server = fakeServer({ initial: left });
+    const answer = server.holdNext();
+    const store = createStore({
+      clock: () => Date.now(),
+      storage: memory({ [SAVE_KEY]: serializeState(left) }),
+      newSeed: () => 1,
+      remote: server.remote,
+    });
+    const stop = store.start();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(server.visits()).toBe(1);
+    answer();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.getFreshSince()).not.toBeNull();
+    stop();
+  });
+
+  it("au retour de la page, aucun suivi ne part avant la réponse de la visite qui raconte", async () => {
+    const server = fakeServer({ initial: presentWithEscort(Date.now()) });
+    const store = setup(server);
+    const stop = store.start();
+    await vi.advanceTimersByTimeAsync(10);
+    store.leave();
+    await vi.advanceTimersByTimeAsync(20_000);
+    server.attack();
+    const answer = server.holdNext();
+    store.back();
+    const asked = server.visits();
+    await vi.advanceTimersByTimeAsync(20_000);
+    // Un suivi parti avant elle aurait pu poser le cliché sans rien raconter.
+    expect(server.visits()).toBe(asked);
+    answer();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(store.getAbsence()?.attacksSuffered).toBe(1);
     stop();
   });
 

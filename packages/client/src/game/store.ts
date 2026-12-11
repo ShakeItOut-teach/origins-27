@@ -130,6 +130,39 @@ function subscriber<T>(set: Set<T>): (listener: T) => () => void {
 
 type VisitKind = "tell" | "leave" | "follow";
 
+/**
+ * Le suivi des combats joués chez le serveur, toutes les 15 s. Une visite qui raconte (ouverture,
+ * retour de la page) en tient lieu, et aucun suivi ne part tant qu'elle n'a pas répondu, nouveaux
+ * essais compris : arrivé avant elle, le suivi poserait le cliché sans rien raconter.
+ */
+function followClock(): {
+  readonly asked: (at: number) => void;
+  readonly answered: () => void;
+  readonly reset: (at: number) => void;
+  readonly due: (at: number) => boolean;
+} {
+  let last = 0;
+  let telling = 0;
+  return {
+    asked(at) {
+      telling += 1;
+      last = at;
+    },
+    answered() {
+      telling = Math.max(0, telling - 1);
+    },
+    reset(at) {
+      telling = 0;
+      last = at;
+    },
+    due(at) {
+      if (telling > 0 || at - last < DUEL_POLL_MS) return false;
+      last = at;
+      return true;
+    },
+  };
+}
+
 export function createStore(deps: StoreDeps): GameStore {
   const { remote } = deps;
   const saved = loadSaved(deps);
@@ -145,7 +178,7 @@ export function createStore(deps: StoreDeps): GameStore {
   let clockOffset = 0;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let stopped = false;
-  let lastDuelPoll = 0;
+  const follow = followClock();
   const listeners = new Set<() => void>();
   const eventListeners = new Set<(events: readonly GameEvent[]) => void>();
 
@@ -194,11 +227,13 @@ export function createStore(deps: StoreDeps): GameStore {
    * `leave` : la page se cache, elle ne pose que le cliché, et cesse au retour. `follow` : le
    * suivi d'un combat joué chez le serveur, le joueur est là — l'état et le repère, sans bilan.
    */
-  const visit = (kind: VisitKind): void => {
+  const visit = (kind: VisitKind, again = false): void => {
     // Sans serveur, rien à demander : l'appareil raconte lui-même.
     if (remote === undefined || stopped || (kind === "leave" && !away)) return;
+    if (kind === "tell" && !again) follow.asked(now());
     remote.fetchState().then(
       (reply) => {
+        if (kind === "tell") follow.answered();
         visits = heardVisit(visits, reply, kind === "tell");
         adopt(reply.state);
         notify();
@@ -206,7 +241,7 @@ export function createStore(deps: StoreDeps): GameStore {
       () => {
         visits = visitMissed(visits);
         notify();
-        retryTimer = setTimeout(visit, RETRY_MS, kind);
+        retryTimer = setTimeout(visit, RETRY_MS, kind, true);
       },
     );
   };
@@ -263,14 +298,10 @@ export function createStore(deps: StoreDeps): GameStore {
         commit(step.state, step.events, step.events.length > 0);
         const at = now();
         // Page cachée, pas de suivi : le retour redemandera tout, bilan compris.
-        const follow = !away && awaitsServer(state, at) && at - lastDuelPoll >= DUEL_POLL_MS;
-        if (remote !== undefined && follow) {
-          lastDuelPoll = at;
-          visit("follow");
-        }
+        if (!away && awaitsServer(state, at) && follow.due(at)) visit("follow");
       };
-      // La visite d'ouverture tient lieu de premier suivi : aucune ne lui prend le bilan.
-      lastDuelPoll = now();
+      // Une visite d'avant l'arrêt ne répondra plus ; celle d'ouverture tient lieu de premier suivi.
+      follow.reset(now());
       tick();
       visit("tell");
       const timer = setInterval(tick, TICK_MS);
