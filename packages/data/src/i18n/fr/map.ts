@@ -14,10 +14,6 @@ export const frMap = {
   "state.overflow": "Réserve trop pleine : une partie du butin sera perdue. Améliorez la Réserve.",
   "loss.title": "Butin perdu",
   "loss.text": "La réserve était pleine. Améliorez la Réserve pour tout garder.",
-  "absence.expedition": "Expédition revenue",
-  "absence.repelled": "Attaques repoussées",
-  "absence.suffered": "Attaques subies",
-  "incoming.lost": "Perdu",
 
   "action.world": "Voir l’océan",
   "action.worldBack": "Vue proche",

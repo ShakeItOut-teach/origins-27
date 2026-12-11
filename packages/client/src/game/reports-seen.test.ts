@@ -3,6 +3,7 @@ import {
   REPORTS_SEEN_KEY,
   freshReports,
   markReportsRead,
+  readThrough,
   readReportsSeen,
   saveReportsSeen,
 } from "./reports-seen";
@@ -92,5 +93,27 @@ describe("les rapports nouveaux, lus dans la rubrique Rapports", () => {
 
   it("stockage bloqué pendant la lecture : rien ne casse, la pastille s'efface quand même", () => {
     expect(markReportsRead(broken, { reading: true, fresh: 1, now: 400 })).toBe(400);
+  });
+});
+
+describe("les rapports lus sur une carte de combat", () => {
+  const REPORTS = [
+    { at: 400, kind: "hunt" },
+    { at: 300, kind: "defense" },
+    { at: 200, kind: "raid" },
+    { at: 100, kind: "harvest" },
+  ];
+
+  it("le dernier vu avance sur les rapports montrés qui se suivent, du plus ancien au plus récent", () => {
+    expect(readThrough(REPORTS, 100, (report) => report.at === 200 || report.at === 300)).toBe(300);
+  });
+
+  it("il s'arrête au premier rapport neuf qui n'a pas été montré : la pastille le garde", () => {
+    expect(readThrough(REPORTS, 0, (report) => report.at === 200)).toBe(0);
+    expect(readThrough(REPORTS, 100, (report) => report.at === 300)).toBe(100);
+  });
+
+  it("rien de montré : rien ne change", () => {
+    expect(readThrough(REPORTS, 100, () => false)).toBe(100);
   });
 });

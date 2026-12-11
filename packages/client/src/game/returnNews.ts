@@ -1,0 +1,162 @@
+/**
+ * Ce que l'appareil retient des visites (au serveur, ou sur l'appareil sans serveur) :
+ *
+ * - le bilan du retour à raconter, gardé jusqu'à être vu ; deux retours avant de l'avoir vu n'en
+ *   font qu'un ;
+ * - le repère : l'instant à partir duquel un combat est neuf. Il part du début du premier bilan
+ *   et ne recule jamais : un combat vu sur un autre appareil a déjà repoussé le cliché du serveur,
+ *   donc le début du bilan suivant ;
+ * - la sanction pas encore vue, qui suit toujours la dernière visite (R-142d).
+ */
+import { stampPresence, summarizeAbsence, worthTelling } from "@o27/core";
+import type { AbsenceNews, AbsenceSummary, PlayerState, Step, TroopTally } from "@o27/core";
+import type { OrganelleId, ResourceId, SanctionNoticeRead, TroopId } from "@o27/data";
+import { ORGANELLE_IDS, TROOP_IDS } from "@o27/data";
+
+export interface Visits {
+  readonly absence: AbsenceSummary | null;
+  readonly sanction: SanctionNoticeRead | null;
+  /** `null` tant que la première visite n'a pas répondu : aucun combat n'est neuf. */
+  readonly freshSince: number | null;
+}
+
+export const NO_VISIT: Visits = { absence: null, sanction: null, freshSince: null };
+
+const NOTHING = { sugar: 0, bricks: 0, proteins: 0 } as const;
+
+/** Chaque sorte de cellule fille, aucune nulle part. */
+function noTroops(): Record<TroopId, TroopTally> {
+  const troops: Partial<Record<TroopId, TroopTally>> = {};
+  for (const id of TROOP_IDS) troops[id] = { home: 0, away: 0, lost: 0 };
+  return troops as Record<TroopId, TroopTally>;
+}
+
+/**
+ * Un bilan d'un serveur d'avant le cliché de présence n'a ni pertes, ni combats envoyés, ni
+ * cellules par sorte (règle C-16) : on les tient pour nuls, et le départ se tire de la durée.
+ */
+export function completeAbsence(news: AbsenceNews, now: number): AbsenceSummary {
+  return {
+    ...news,
+    since: news.since ?? now - news.elapsedMs,
+    lost: news.lost ?? NOTHING,
+    raidsWon: news.raidsWon ?? 0,
+    raidsLost: news.raidsLost ?? 0,
+    escortsFought: news.escortsFought ?? 0,
+    lostOther: news.lostOther ?? 0,
+    troops: news.troops ?? noTroops(),
+  };
+}
+
+function add(
+  a: Readonly<Record<ResourceId, number>>,
+  b: Readonly<Record<ResourceId, number>>,
+): Record<ResourceId, number> {
+  return {
+    sugar: a.sugar + b.sugar,
+    bricks: a.bricks + b.bricks,
+    proteins: a.proteins + b.proteins,
+  };
+}
+
+/** Les chantiers finis des deux bilans : chaque organite une fois, à son plus haut niveau. */
+function latestBuilds(
+  older: AbsenceSummary["constructionsDone"],
+  newer: AbsenceSummary["constructionsDone"],
+): AbsenceSummary["constructionsDone"] {
+  const levels = new Map<OrganelleId, number>();
+  for (const done of [...older, ...newer]) {
+    levels.set(done.organelle, Math.max(levels.get(done.organelle) ?? 0, done.level));
+  }
+  return ORGANELLE_IDS.flatMap((organelle) => {
+    const level = levels.get(organelle);
+    return level === undefined ? [] : [{ organelle, level }];
+  });
+}
+
+/** Les cellules : où le dernier bilan les trouve, et toutes celles tombées. */
+function laterTroops(older: AbsenceSummary, newer: AbsenceSummary): AbsenceSummary["troops"] {
+  const troops = noTroops();
+  for (const id of TROOP_IDS) {
+    troops[id] = { ...newer.troops[id], lost: older.troops[id].lost + newer.troops[id].lost };
+  }
+  return troops;
+}
+
+/**
+ * Deux bilans pas encore vus, l'un après l'autre : du premier départ au dernier retour. Les
+ * gains, les pertes et les combats s'additionnent ; les cellules sont où le dernier les trouve.
+ */
+export function mergeAbsence(older: AbsenceSummary, newer: AbsenceSummary): AbsenceSummary {
+  const since = Math.min(older.since, newer.since);
+  const end = Math.max(older.since + older.elapsedMs, newer.since + newer.elapsedMs);
+  return {
+    since,
+    elapsedMs: end - since,
+    gained: add(older.gained, newer.gained),
+    lost: add(older.lost, newer.lost),
+    constructionsDone: latestBuilds(older.constructionsDone, newer.constructionsDone),
+    tiersReached: [...new Set([...older.tiersReached, ...newer.tiersReached])].sort(
+      (a, b) => a - b,
+    ),
+    expeditionsBack: older.expeditionsBack + newer.expeditionsBack,
+    attacksRepelled: older.attacksRepelled + newer.attacksRepelled,
+    attacksSuffered: older.attacksSuffered + newer.attacksSuffered,
+    raidsWon: older.raidsWon + newer.raidsWon,
+    raidsLost: older.raidsLost + newer.raidsLost,
+    escortsFought: older.escortsFought + newer.escortsFought,
+    troopsStarved: older.troopsStarved + newer.troopsStarved,
+    lostOther: older.lostOther + newer.lostOther,
+    troops: laterTroops(older, newer),
+  };
+}
+
+/** Le repère avance au début du bilan reçu, sans jamais reculer. */
+function freshFrom(visits: Visits, since: number): number {
+  return Math.max(visits.freshSince ?? since, since);
+}
+
+/** Le bilan à raconter : celui qui attendait, et le nouveau s'il vaut d'être raconté. */
+function told(visits: Visits, summary: AbsenceSummary): AbsenceSummary | null {
+  if (!worthTelling(summary)) return visits.absence;
+  return visits.absence === null ? summary : mergeAbsence(visits.absence, summary);
+}
+
+/**
+ * Une visite au serveur a répondu. `tell` : faux pour la visite du départ (la page se cache),
+ * qui ne pose que le cliché — le joueur était là, il n'y a rien à lui raconter.
+ */
+export function heardVisit(
+  visits: Visits,
+  reply: {
+    readonly state: PlayerState;
+    readonly absence: AbsenceNews;
+    readonly sanction?: SanctionNoticeRead | null;
+  },
+  tell: boolean,
+): Visits {
+  const summary = completeAbsence(reply.absence, reply.state.now);
+  return {
+    absence: tell ? told(visits, summary) : visits.absence,
+    sanction: reply.sanction ?? null,
+    freshSince: freshFrom(visits, summary.since),
+  };
+}
+
+/**
+ * Sans serveur, l'appareil raconte depuis la dernière présence (`before`, la partie avant le
+ * pas de jeu, sert de départ si elle n'a pas de cliché), puis pose le cliché, comme le serveur
+ * à chaque visite : un bilan vu ne revient pas.
+ */
+export function localVisit(visits: Visits, before: PlayerState, step: Step): [Visits, Step] {
+  const summary = summarizeAbsence(step.state, before);
+  return [
+    { ...visits, absence: told(visits, summary), freshSince: freshFrom(visits, summary.since) },
+    { ...step, state: stampPresence(step.state, step.state.now) },
+  ];
+}
+
+/** Le bilan a été vu : il s'efface. */
+export function absenceSeen(visits: Visits): Visits {
+  return { ...visits, absence: null };
+}

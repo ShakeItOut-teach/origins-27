@@ -48,17 +48,46 @@ export function markReportsRead(
   return read.now;
 }
 
-/** Les rapports nouveaux, lus dès que la rubrique Rapports les affiche. */
-export function useNewReports(
-  reports: readonly { readonly at: number }[],
-  reading: boolean,
-  now: number,
+/**
+ * Le dernier vu, une fois lus les rapports montrés ailleurs (une carte de combat) : il avance sur
+ * les rapports neufs montrés qui se suivent, du plus ancien au plus récent, et s'arrête au premier
+ * qui ne l'a pas été. La pastille de Rapports ne dit donc jamais « nouveau » d'un combat déjà lu,
+ * ni « lu » d'un rapport jamais montré.
+ */
+export function readThrough<T extends { readonly at: number }>(
+  reports: readonly T[],
+  seen: number,
+  shown: (report: T) => boolean,
+): number {
+  const fresh = reports.filter((report) => report.at > seen).sort((a, b) => a.at - b.at);
+  let through = seen;
+  for (const report of fresh) {
+    if (!shown(report)) break;
+    through = report.at;
+  }
+  return through;
+}
+
+/**
+ * Les rapports nouveaux, lus dès que la rubrique Rapports les affiche, ou qu'une carte de combat
+ * les a montrés (`shown`).
+ */
+export function useNewReports<T extends { readonly at: number }>(
+  reports: readonly T[],
+  read: { readonly reading: boolean; readonly now: number; readonly shown: (report: T) => boolean },
 ): number {
   const [seen, setSeen] = useState(() => readReportsSeen(window.localStorage));
   const fresh = freshReports(reports, seen);
+  const { reading, now, shown } = read;
+  const through = readThrough(reports, seen, shown);
   useEffect(() => {
-    const read = markReportsRead(window.localStorage, { reading, fresh, now });
-    if (read !== null) setSeen(read);
-  }, [reading, fresh, now]);
+    const marked = markReportsRead(window.localStorage, { reading, fresh, now });
+    if (marked !== null) setSeen(marked);
+    else if (through > seen) {
+      // Comme dans la rubrique : un appareil qui refuse d'écrire n'empêche pas la lecture.
+      saveReportsSeen(window.localStorage, through);
+      setSeen(through);
+    }
+  }, [reading, fresh, now, through, seen]);
   return fresh;
 }

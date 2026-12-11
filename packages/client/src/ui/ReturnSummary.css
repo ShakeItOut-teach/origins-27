@@ -1,0 +1,56 @@
+/*
+ * Le bilan du retour (ui/ReturnSummary.tsx) : une note de papier au double filet, sobre. Deux
+ * petits tableaux (ui/ReturnTable.css), puis des lignes de sommaire.
+ * Sur un petit téléphone, la note défile plutôt que de sortir de l'écran.
+ */
+.return-summary {
+  gap: var(--space-3);
+  max-height: calc(100dvh - 2 * var(--space-4));
+  overflow-y: auto;
+}
+
+.return-summary .return-summary-away {
+  font-size: var(--font-size-3);
+}
+
+.return-summary-events {
+  justify-self: stretch;
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-3);
+  text-align: left;
+}
+
+.return-summary-events:empty {
+  display: none;
+}
+
+.return-summary-events li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.return-summary-events svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* Le mot, les points de conduite, le nombre. */
+.return-summary-line::after {
+  order: 1;
+  flex: 1;
+  min-width: var(--space-3);
+  border-bottom: 2px dotted var(--ink-soft);
+  content: "";
+}
+
+.return-summary-number {
+  order: 2;
+  font-family: var(--font-number);
+  font-weight: 500;
+}

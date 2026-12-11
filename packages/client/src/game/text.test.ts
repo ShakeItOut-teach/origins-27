@@ -1,6 +1,7 @@
 import { LEXICON, en, enScience, fr, frScience } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
-import { isScience, saveScience, savedScience, setScience, translate } from "./text";
+import { MICRO } from "@o27/core";
+import { formatSigned, isScience, saveScience, savedScience, setScience, translate } from "./text";
 
 describe("vrais termes ou mots simples", () => {
   afterEach(() => {
@@ -46,5 +47,15 @@ describe("vrais termes ou mots simples", () => {
       expect(translate("fr", word, true)).toBe(frScience[word]);
       expect(translate("fr", word, false)).toBe(fr[word]);
     }
+  });
+});
+
+describe("une quantité signée", () => {
+  it("un gain porte « + », une perte « − », moins d'une unité ne porte rien", () => {
+    expect(formatSigned(12 * MICRO, "fr")).toBe("+12");
+    expect(formatSigned(-3 * MICRO, "en")).toBe("−3");
+    expect(formatSigned(MICRO - 1, "fr")).toBe("0");
+    expect(formatSigned(-(MICRO - 1), "fr")).toBe("0");
+    expect(formatSigned(0, "fr")).toBe("0");
   });
 });

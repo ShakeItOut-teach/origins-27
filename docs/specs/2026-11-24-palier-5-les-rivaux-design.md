@@ -74,7 +74,8 @@ de la saison** : un voisin facile le jour 2 ne l'est plus le jour 10.
 - Attaque repoussée : rien de perdu. Attaque subie : 20 % du sucre et des briques, et une
   partie des cellules à la maison. Les protéines ne sont jamais volées.
 - Après une attaque subie, **protection de 8 heures**.
-- Le résumé « Pendant votre absence » raconte les attaques.
+- Le bilan du retour raconte les attaques, et la carte de chaque combat s'ouvre d'elle-même
+  (ADR 0094 ; avant, le résumé « Pendant votre absence »).
 
 ### La Paroi
 
@@ -115,8 +116,9 @@ Ces règles remplacent celles du dessus quand elles se contredisent.
   sorte de l'écran (moins de 2 secondes, deux bulles par combat). Elle ajoute 15 points de chance.
 - **Force des rivaux** : elle grandit deux fois moins vite, pour qu'un joueur qui fait naître
   des cellules reste capable de piller jusqu'à la fin de la saison.
-- **Prévenir l'attaqué** : une note à l'écran, et une ligne dans le résumé d'absence. Les
-  notifications sur le téléphone ne sont pas encore faites.
+- **Prévenir l'attaqué** : la carte du combat s'ouvre d'elle-même, à l'écran ou au retour, et le
+  bilan du retour le compte (ADR 0094 ; avant, une note à l'écran et une ligne dans le résumé
+  d'absence). Les notifications sur le téléphone : ADR 0083.
 - **Bouclier de nuit** : 8 heures par jour (7 h 30 depuis la décision 4 de l'ADR 0080, le
   08/12/2026), à l'heure que le joueur choisit. Personne ne
   l'attaque pendant ces heures. S'il attaque pendant sa nuit, il perd la nuit en cours ; les

@@ -69,7 +69,6 @@ export const enTroops = {
   "state.starving": "You are spending more sugar than you make.",
   "starve.title": "Famine",
   "starve.text": "Daughter cells starved",
-  "absence.starved": "Daughter cells starved",
 
   "mutation.armorPlates.name": "Armour plates",
   "mutation.armorPlates.effect": "Your cell defends itself a quarter better.",

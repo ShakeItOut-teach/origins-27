@@ -1,0 +1,123 @@
+/*
+ * La carte courte d'un combat (ui/CombatCard.tsx) : une note de papier au double filet, posée
+ * au milieu de l'écran. L'issue se lit d'abord par son signe de marge (disque plein : gagné ;
+ * losange vide : perdu), puis par son mot et sa teinte.
+ */
+.combat-card {
+  gap: var(--space-3);
+}
+
+.combat-card .combat-card-label {
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.combat-card-outcome {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.combat-card-outcome::before {
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  content: "";
+}
+
+.combat-card-outcome.is-won {
+  color: var(--verdigris);
+}
+
+.combat-card-outcome.is-won::before {
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.combat-card-outcome.is-lost {
+  color: var(--madder);
+}
+
+.combat-card-outcome.is-lost::before {
+  transform: rotate(45deg);
+}
+
+.combat-card .combat-card-foe {
+  color: var(--ink);
+  font-size: var(--font-size-4);
+}
+
+.combat-card-head {
+  justify-self: stretch;
+  margin: 0;
+  padding: var(--space-1) 0;
+  border-top: var(--line);
+  border-bottom: var(--line);
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Des lignes de sommaire : le mot, les points de conduite, le chiffre. */
+.combat-card-lines {
+  justify-self: stretch;
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.combat-card-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--font-size-3);
+}
+
+.combat-card-line dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.combat-card-line dt svg {
+  width: 20px;
+  height: 20px;
+}
+
+.combat-card-line::after {
+  order: 1;
+  flex: 1;
+  min-width: var(--space-3);
+  border-bottom: 2px dotted var(--ink-soft);
+  content: "";
+}
+
+.combat-card-line dd {
+  order: 2;
+  margin: 0;
+  font-family: var(--font-number);
+  font-weight: 500;
+}
+
+.combat-card-line dd.is-gain {
+  color: var(--verdigris);
+}
+
+.combat-card-line dd.is-loss {
+  color: var(--madder);
+}
+
+.combat-card .combat-card-boosts {
+  font-size: var(--font-size-3);
+}
+
+.combat-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+}

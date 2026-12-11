@@ -16,10 +16,6 @@ export const enMap = {
   "state.overflow": "Store too full: part of the haul will be lost. Upgrade the Store.",
   "loss.title": "Haul lost",
   "loss.text": "The store was full. Upgrade the Store to keep it all.",
-  "absence.expedition": "Expedition back",
-  "absence.repelled": "Attacks pushed back",
-  "absence.suffered": "Attacks suffered",
-  "incoming.lost": "Lost",
 
   "action.world": "See the ocean",
   "action.worldBack": "Close view",

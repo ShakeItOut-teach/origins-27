@@ -1,6 +1,6 @@
 /** Ce que le joueur a le droit de voir, d'après la table de déblocage. */
-import { UNLOCKS } from "@o27/data";
-import type { OrderType, UiElementId } from "@o27/data";
+import { TUTORIAL_REWARD_COUNTERS, UNLOCKS } from "@o27/data";
+import type { OrderType, ResourceId, UiElementId } from "@o27/data";
 
 const ELEMENT_TIER = new Map<UiElementId, number>(
   UNLOCKS.flatMap((unlock) => unlock.ui.map((element) => [element, unlock.tier] as const)),
@@ -18,6 +18,11 @@ const ORDER_TIER = new Map<OrderType, number>(
 /** Vrai si l'ordre est permis à ce palier : avant, ce qu'il sert n'existe pas à l'écran. */
 export function isOrderOpen(order: OrderType, tier: number): boolean {
   return (ORDER_TIER.get(order) ?? Number.POSITIVE_INFINITY) <= tier;
+}
+
+/** Vrai si la ressource se montre à ce palier : à partir de celui où son compteur s'ouvre. */
+export function isResourceShown(id: ResourceId, tier: number): boolean {
+  return isVisible(TUTORIAL_REWARD_COUNTERS[id], tier);
 }
 
 /** Tous les éléments visibles à un palier donné. */

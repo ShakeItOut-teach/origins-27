@@ -42,6 +42,13 @@ export function formatAmount(micro: number, lang: Lang): string {
   return Math.floor(micro / MICRO).toLocaleString(lang === "fr" ? "fr-FR" : "en-GB");
 }
 
+/** Une quantité signée : « +12 » gagné, « −3 » perdu ; moins d'une unité, « 0 », sans signe. */
+export function formatSigned(micro: number, lang: Lang): string {
+  const whole = formatAmount(Math.abs(micro), lang);
+  if (Math.abs(micro) < MICRO) return whole;
+  return translate(lang, micro > 0 ? "amount.plus" : "amount.minus").replace("{n}", whole);
+}
+
 /** Un nombre entier (une force, un nombre de cellules), écrit à la façon de la langue. */
 export function formatCount(value: number, lang: Lang): string {
   return Math.round(value).toLocaleString(lang === "fr" ? "fr-FR" : "en-GB");

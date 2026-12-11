@@ -105,9 +105,6 @@ export const frCell = {
   "label.cell": "Votre cellule",
   "label.cellFigure": "Fig. 1. — Votre cellule, vue au microscope.",
 
-  "absence.title": "Pendant votre absence",
-  "absence.away": "Vous êtes parti",
-  "absence.built": "Construction terminée",
   "unit.hours": "h",
   "unit.days": "j",
 

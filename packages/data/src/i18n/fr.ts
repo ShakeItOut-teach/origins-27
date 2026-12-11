@@ -20,6 +20,7 @@ import { frSound } from "./fr/sound";
 import { frPigments } from "./fr/pigments";
 import { frPaths } from "./fr/paths";
 import { frComfort } from "./fr/comfort";
+import { frReturns } from "./fr/returns";
 
 export const fr = {
   ...frCell,
@@ -40,6 +41,7 @@ export const fr = {
   ...frPigments,
   ...frPaths,
   ...frComfort,
+  ...frReturns,
 } as const;
 
 export type TextKey = keyof typeof fr;

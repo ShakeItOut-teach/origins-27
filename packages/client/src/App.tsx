@@ -20,7 +20,7 @@ import {
   levelCost,
   productionRate,
 } from "@o27/core";
-import type { AbsenceSummary, PlayerState } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
 import type { BannerId, EvolutionId, Order, OrganelleId, ResourceId, TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -30,16 +30,12 @@ import { cellScene } from "./cell/scene";
 import { SLOT_POSITION } from "./cell/slots";
 import { TitlePage } from "./ui/TitlePage";
 import { LossNote } from "./ui/LossNote";
-import { RaidNote } from "./ui/RaidNote";
-import { countNewFoe, raidResult } from "./game/raidNote";
-import type { RaidResult } from "./game/raidNote";
 import type { Account } from "./game/api";
 import type { Community } from "./game/community";
 import type { Installer } from "./game/visit";
 import type { GameStore } from "./game/store";
 import {
   formatAmount,
-  formatAway,
   formatDuration,
   saveScience,
   savedScience,
@@ -67,7 +63,6 @@ import { nearestPigment, takePigment } from "./game/pigment";
 import { AccountSheet } from "./ui/AccountSheet";
 import { bannerLabel } from "./game/banner";
 import { BattleSheet } from "./ui/BattleSheet";
-import { hasBattle } from "./game/reportText";
 import type { BattleReport } from "./game/reportText";
 import { BuildQueue } from "./ui/BuildQueue";
 import { BuildingNote } from "./ui/BuildingNote";
@@ -99,6 +94,8 @@ import type { Tap } from "./game/taps";
 import { ScreenNotes } from "./ui/ScreenNotes";
 import { useTutorial } from "./game/useTutorial";
 import { useNewReports } from "./game/reports-seen";
+import { useReturnGate, useReturnNews } from "./game/useReturnNews";
+import { ReturnWindows } from "./ui/ReturnWindows";
 import { useMapTabOnFocus } from "./game/mapFocus";
 
 interface Props {
@@ -139,17 +136,6 @@ export function App({
   /** Les objets nouveaux du stock, et l'onglet Quêtes jusqu'où ils volent. */
   const [stockFresh, setStockFresh] = useState(0);
   const questsTab = useRef<HTMLButtonElement>(null);
-  /** Résultat de la dernière attaque rentrée, et dernière attaque subie. */
-  const [raidNote, setRaidNote] = useState<RaidResult | null>(null);
-  const [attackNote, setAttackNote] = useState<{
-    at: number;
-    rival: string;
-    repelled: boolean;
-    sugar: number;
-    bricks: number;
-    proteins: number;
-    troopsLost: number;
-  } | null>(null);
   /** Butin perdu au dernier retour, faute de place : on le dit, une fois. */
   const [loss, setLoss] = useState<{ resource: ResourceId; amount: number } | null>(null);
   const [tamed, setTamed] = useState(false);
@@ -206,8 +192,8 @@ export function App({
   const [taps, setTaps] = useState<readonly Tap[]>([]);
   const [fullFlash, setFullFlash] = useState(0);
 
-  const [absenceSeen, setAbsenceSeen] = useState(false);
-  const absence: AbsenceSummary | null = absenceSeen ? null : store.getAbsence();
+  // Les cartes de combat, puis le bilan du retour : ils s'ouvrent d'eux-mêmes, un à un.
+  const news = useReturnNews(store, state);
 
   useEffect(
     () =>
@@ -243,31 +229,6 @@ export function App({
           if (event.type === "troopsStarved") {
             const dead = event.count;
             setStarved((count) => count + dead);
-          }
-          if (event.type === "raidReturned" && !event.cancelled) {
-            setRaidNote(countNewFoe(raidResult(event, store.getState().tier)));
-          }
-          if (event.type === "attackRepelled") {
-            setAttackNote({
-              at: event.at,
-              rival: event.rival,
-              repelled: true,
-              sugar: 0,
-              bricks: 0,
-              proteins: 0,
-              troopsLost: event.troopsLost,
-            });
-          }
-          if (event.type === "attackSuffered") {
-            setAttackNote({
-              at: event.at,
-              rival: event.rival,
-              repelled: false,
-              sugar: event.sugar,
-              bricks: event.bricks,
-              proteins: event.proteins,
-              troopsLost: event.troopsLost,
-            });
           }
           if (event.type === "huntReturned" && !event.cancelled) {
             setHuntNote({ won: event.won, gained: event.gained, losses: event.losses });
@@ -320,7 +281,7 @@ export function App({
   const show = (element: Parameters<typeof isVisible>[0]): boolean =>
     isVisible(element, state.tier);
   // Au bout du chemin ordinaire, la fenêtre « Aller plus loin » s'ouvre d'elle-même, une fois.
-  const quiet = absence === null && selected === null;
+  const quiet = !news.pending && selected === null;
   const pathDone = show("upgradeButton") && ordinaryPathDone(state);
   useEffect(() => {
     if (!quiet || !pathDone || window.localStorage.getItem(ADVANCED_SEEN_KEY) !== null) return;
@@ -347,7 +308,7 @@ export function App({
     mutationPool(state).length > 0 &&
     state.resources.proteins >= nextMutationPrice(state);
   const slots = ORGANELLE_IDS.filter((id) => BALANCE.organelles[id].tier <= state.tier);
-  const choosing = absence === null && state.mutationOffer !== null && show("mutationChoice");
+  const choosing = !news.shown && state.mutationOffer !== null && show("mutationChoice");
 
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
   const here = settlePlace(place, tabsContext);
@@ -389,9 +350,12 @@ export function App({
     store,
     here,
     tabs: tabsContext,
-    free: absence === null && !titlePage && !sheetOpen,
+    free: !news.pending && !titlePage && !sheetOpen,
     choosing,
   });
+  // Une carte ou le bilan attend la fin du tuto en cours, et que l'écran soit libre.
+  const { running, know } = tutorial.session;
+  useReturnGate(news, titlePage || running !== null || know !== null, state.now);
   const tabs = tabsOf(tabsContext);
   const raid = state.raid;
   /** Le groupe se bat chez un rival : le joueur peut l'aider. */
@@ -413,15 +377,11 @@ export function App({
   const hit = state.now - hitAt < ALARM_FLASH_MS;
   const alarm = warning !== null || strikeSoon || hit;
   // Les rapports affichés sont lus : l'appareil s'en souvient.
-  const newReports = useNewReports(state.reports, readsReports(here), state.now);
-  /** Le rapport détaillé du combat qu'une note vient d'annoncer, s'il est dans le journal. */
-  const noteBattle = (at: number): BattleReport | null =>
-    state.reports.find(
-      (report): report is BattleReport =>
-        report.at === at &&
-        (report.kind === "raid" || report.kind === "defense") &&
-        hasBattle(report),
-    ) ?? null;
+  const newReports = useNewReports(state.reports, {
+    reading: readsReports(here),
+    now: state.now,
+    shown: news.cardShown,
+  });
   const crisis = show("crisis") ? crisisOf(state) : null;
   const allianceToDo =
     show("alliances") && state.alliance !== null
@@ -977,82 +937,6 @@ export function App({
         </>
       )}
 
-      {raidNote !== null && (
-        <RaidNote
-          note={raidNote}
-          lang={lang}
-          onReport={
-            noteBattle(raidNote.at) === null
-              ? null
-              : () => {
-                  setBattle(noteBattle(raidNote.at));
-                  setRaidNote(null);
-                }
-          }
-          onClose={() => {
-            setRaidNote(null);
-          }}
-        />
-      )}
-
-      {attackNote !== null && (
-        <div
-          className={`loss${attackNote.repelled ? " is-good" : ""}`}
-          role="status"
-          data-testid="attack-note"
-        >
-          <strong>
-            {attackNote.repelled ? t("incoming.repelled") : t("incoming.suffered")}{" "}
-            {rivalName(attackNote.rival)}
-          </strong>
-          {!attackNote.repelled && (
-            <span className="chest-loot">
-              {t("incoming.lost")} :
-              <span>
-                <ResourceIcon id="sugar" />
-                {formatAmount(attackNote.sugar, lang)}
-              </span>
-              <span>
-                <ResourceIcon id="bricks" />
-                {formatAmount(attackNote.bricks, lang)}
-              </span>
-              {attackNote.proteins >= MICRO && (
-                <span>
-                  <ResourceIcon id="proteins" />
-                  {formatAmount(attackNote.proteins, lang)}
-                </span>
-              )}
-              <span>
-                {t("hunt.losses")} : {attackNote.troopsLost}
-              </span>
-            </span>
-          )}
-          {noteBattle(attackNote.at) !== null && (
-            <button
-              type="button"
-              className="link-button"
-              data-testid="attack-note-report"
-              onClick={() => {
-                setBattle(noteBattle(attackNote.at));
-                setAttackNote(null);
-              }}
-            >
-              {t("battle.open")} →
-            </button>
-          )}
-          <button
-            type="button"
-            className="close"
-            aria-label={t("action.close")}
-            onClick={() => {
-              setAttackNote(null);
-            }}
-          >
-            ×
-          </button>
-        </div>
-      )}
-
       {huntNote !== null && (
         <div
           className={`loss${huntNote.won ? " is-good" : ""}`}
@@ -1118,61 +1002,7 @@ export function App({
         />
       )}
 
-      {absence !== null && (
-        <div className="veil" role="dialog" aria-modal="true">
-          <div className="note" data-testid="absence">
-            <h2>{t("absence.title")}</h2>
-            <p>
-              {t("absence.away")} {formatAway(absence.elapsedMs, lang)}
-            </p>
-            <ul className="absence-list">
-              {RESOURCE_IDS.filter((id) => absence.gained[id] >= MICRO).map((id) => (
-                <li key={id}>
-                  <ResourceIcon id={id} />+{formatAmount(absence.gained[id], lang)}{" "}
-                  {t(`resource.${id}`)}
-                </li>
-              ))}
-              {(absence.expeditionsBack as number | undefined) !== undefined &&
-                absence.expeditionsBack > 0 && (
-                  <li>
-                    {t("absence.expedition")}
-                    {absence.expeditionsBack > 1 ? ` × ${String(absence.expeditionsBack)}` : ""}
-                  </li>
-                )}
-              {((absence.attacksRepelled as number | undefined) ?? 0) > 0 && (
-                <li>
-                  {t("absence.repelled")} : {absence.attacksRepelled}
-                </li>
-              )}
-              {((absence.troopsStarved as number | undefined) ?? 0) > 0 && (
-                <li>
-                  {t("absence.starved")} : {absence.troopsStarved}
-                </li>
-              )}
-              {((absence.attacksSuffered as number | undefined) ?? 0) > 0 && (
-                <li>
-                  {t("absence.suffered")} : {absence.attacksSuffered}
-                </li>
-              )}
-              {absence.constructionsDone.map((done) => (
-                <li key={done.organelle}>
-                  <OrganelleIcon id={done.organelle} />
-                  {t(`organelle.${done.organelle}.name`)} · {t("absence.built")}
-                </li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              className="button"
-              onClick={() => {
-                setAbsenceSeen(true);
-              }}
-            >
-              {t("action.continue")}
-            </button>
-          </div>
-        </div>
-      )}
+      <ReturnWindows news={news} state={state} lang={lang} onBattle={setBattle} />
 
       {choosing && (
         <MutationChoice

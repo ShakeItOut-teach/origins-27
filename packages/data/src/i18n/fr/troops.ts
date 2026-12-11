@@ -67,7 +67,6 @@ export const frTroops = {
   "state.starving": "Vous dépensez plus de sucre que vous n’en produisez.",
   "starve.title": "Famine",
   "starve.text": "Cellules filles mortes de faim",
-  "absence.starved": "Cellules filles mortes de faim",
 
   "mutation.armorPlates.name": "Plaques de cuirasse",
   "mutation.armorPlates.effect": "Votre cellule se défend un quart mieux.",

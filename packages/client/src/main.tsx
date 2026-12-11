@@ -17,6 +17,7 @@ import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
 import { countGesturesOn, noteGesture } from "./game/gestures";
 import { isNotifyOpen, openedFromNotification } from "./game/notify";
+import { followVisibility } from "./game/pageVisibility";
 import { keepPinchSettingOn, viewportContent } from "./game/pinch";
 import { keepSoundSettingsOn } from "./game/soundSettings";
 import { TRIAL_SAVE_KEY, readSpeed, resetTrial, trialClock } from "./game/speed";
@@ -205,6 +206,9 @@ const store = createStore({
   newSeed: () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1,
   ...(guarded === null ? {} : { remote: guarded.remote }),
 });
+// Revenu dans le jeu sans recharger la page (souvent, sur un téléphone) : le jeu redemande ce qui
+// s'est passé ; la page cachée dit que le joueur part.
+followVisibility(document, store);
 
 function Root() {
   const [lang, setLang] = useState<Lang>(() =>

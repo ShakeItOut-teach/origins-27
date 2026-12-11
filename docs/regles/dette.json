@@ -7,8 +7,8 @@
       "packages/bots/src/human.ts › simulateHuman": 10,
       "packages/bots/src/human.ts › sortie": 8,
       "packages/bots/src/simulate.ts › simulate": 91,
-      "packages/client/src/App.tsx › (sans nom)": 8,
-      "packages/client/src/App.tsx › App": 101,
+      "packages/client/src/App.tsx › (sans nom)": 4,
+      "packages/client/src/App.tsx › App": 84,
       "packages/client/src/App.tsx › OrganelleSheet": 11,
       "packages/client/src/cell/draw.ts › drawScene": 58,
       "packages/client/src/cell/land.ts › drawLand": 7,
@@ -38,7 +38,7 @@
     },
     "C-03/fichier": {
       "packages/bots/src/human.ts": 110,
-      "packages/client/src/App.tsx": 822,
+      "packages/client/src/App.tsx": 654,
       "packages/client/src/cell/draw.ts": 237,
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 107,
@@ -52,7 +52,7 @@
       "packages/bots/src/human.ts › act": 13,
       "packages/bots/src/human.ts › simulateHuman": 323,
       "packages/bots/src/simulate.ts › simulate": 183,
-      "packages/client/src/App.tsx › App": 845,
+      "packages/client/src/App.tsx › App": 680,
       "packages/client/src/cell/draw.ts › drawScene": 393,
       "packages/client/src/cell/land.ts › drawLand": 69,
       "packages/client/src/cell/MapCanvas.tsx › (sans nom)": 49,
@@ -60,7 +60,7 @@
       "packages/client/src/cell/OceanCanvas.tsx › OceanCanvas": 56,
       "packages/client/src/cell/oceanLife.ts › drawOrganism": 43,
       "packages/client/src/cell/oceanLife.ts › drawPredator": 29,
-      "packages/client/src/game/store.ts › createStore": 63,
+      "packages/client/src/game/store.ts › createStore": 53,
       "packages/client/src/ui/BattleSheet.tsx › (sans nom)": 11,
       "packages/client/src/ui/BattleSheet.tsx › BattleSheet": 44,
       "packages/client/src/ui/MapView.tsx › MapView": 35,
@@ -111,7 +111,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 2613
+      "packages/client/src/theme/app.css": 2595
     }
   },
   "controles_a_construire": [

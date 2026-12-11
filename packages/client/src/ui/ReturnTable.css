@@ -1,0 +1,57 @@
+/*
+ * Un petit tableau d'atlas du bilan du retour (ui/ReturnTable.tsx) : un filet en tête, un filet
+ * fin sous chaque ligne, les chiffres en Plex Mono, alignés à droite.
+ */
+.return-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: var(--line);
+  font-size: var(--font-size-3);
+}
+
+.return-table th,
+.return-table td {
+  padding: var(--space-1) 0 var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--ink-soft);
+  text-align: right;
+}
+
+.return-table thead th {
+  color: var(--ink-soft);
+  font-size: var(--font-size-1);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  vertical-align: bottom;
+}
+
+.return-table th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.return-table tbody th {
+  font-weight: 400;
+}
+
+.return-table tbody th svg {
+  width: 18px;
+  height: 18px;
+  margin-right: var(--space-1);
+  vertical-align: -3px;
+}
+
+.return-table td {
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.return-table td.is-gain {
+  color: var(--verdigris);
+}
+
+.return-table td.is-loss {
+  color: var(--madder);
+}
