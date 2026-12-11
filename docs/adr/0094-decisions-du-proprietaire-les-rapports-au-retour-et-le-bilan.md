@@ -61,6 +61,9 @@ lui : les questions et leurs choix ont été écrits pour lui. Les captures sont
    Il se raconte s'il s'est passé quelque chose (`worthTelling`) : un combat (attaque reçue,
    raid, renforts engagés), une cellule perdue ou morte de faim, un chantier fini, un palier,
    une récolte rentrée. La production seule ne suffit pas. Plus aucune durée minimale.
+   Les appels que le jeu fait seul, toutes les 15 secondes, pour suivre un combat en attente
+   (renforts chez un allié, duel) ne racontent pas de bilan : le joueur est là. Ils reprennent
+   l'état, et la carte d'un combat arrivé s'ouvre.
 
 3. **Un rapport vu ne revient pas sur un autre appareil.** Le bilan rendu par le serveur part du
    cliché, puis le cliché est reposé. La carte d'un combat ne s'ouvre que pour un rapport daté
@@ -77,7 +80,9 @@ lui : les questions et leurs choix ont été écrits pour lui. Les captures sont
    s'ouvre aussi.
 5. **Le bilan** (`ui/ReturnSummary.tsx`) remplace « Pendant votre absence ». Il vient après la
    dernière carte, avec un seul bouton, « Continuer ». Il ne montre que ce qui est débloqué
-   (règle F-03) et que ce qui n'est pas nul. Tant qu'une carte ou le bilan est ouvert, les tutos,
+   (règle F-03). Chaque ressource débloquée a sa ligne, même à zéro ; les cellules, les pertes,
+   les chantiers, les paliers, les récoltes et les combats (renforts engagés compris) ne
+   paraissent que s'ils ne sont pas nuls. Tant qu'une carte ou le bilan est ouvert, les tutos,
    le choix d'une mutation et « Aller plus loin » attendent, comme avant.
 6. **Les notes d'avant sont retirées** : la note d'attaque reçue et la note d'un raid rentré
    faisaient double emploi avec la carte. Les accélérateurs gagnés sur un ennemi nouveau se
@@ -106,3 +111,8 @@ lui : les questions et leurs choix ont été écrits pour lui. Les captures sont
 - Une chasse gagnée sans perte ne suffit pas à ouvrir le bilan.
 - Si la page est fermée sans passer par « cachée » (téléphone éteint d'un coup), le cliché reste
   celui du dernier ordre : le bilan suivant couvre aussi la fin de la partie jouée.
+- Chaque fois que la page se cache puis revient, le jeu fait deux visites au serveur (une au
+  départ, une au retour), sans durée minimale. La limite de 120 requêtes par minute borne un
+  joueur seul ; à grande échelle, ce trafic de visites grandit avec le nombre de joueurs.
+- Si le serveur ne répond pas à la première visite (hors ligne, panne), aucune carte ne
+  s'ouvre et le reste du jeu n'attend pas.

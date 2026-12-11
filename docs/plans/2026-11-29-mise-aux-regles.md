@@ -1353,7 +1353,9 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Fichiers :** `client/game/api.ts`, `client/game/store.ts`, tests
 - **Constat :** `fetch` sans délai : une requête muette bloque tous les ordres (`api.ts:97-111`).
   Une réponse ancienne peut remplacer un état plus récent (`store.ts:143-150`). Rien ne relit
-  l'état au retour de l'onglet (`store.ts:228-250`).
+  l'état au retour de l'onglet (`store.ts:228-250`). Le 11/12/2026, l'ADR 0094 fait relire
+  l'état au retour de la page (`client/game/pageVisibility.ts`, testé dans
+  `store-return.test.ts`) : ce point est fait ; le délai maximal et l'ordre des réponses restent.
 - **Terminé quand :** tests « requête muette abandonnée », « réponse lente puis rapide »,
   « `visibilitychange` relit l'état ». Suite de R-01 : le verrou entre onglets de
   `client/game/session.ts` a lui aussi une durée maximale, avec son test. Suites de R-02 :
