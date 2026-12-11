@@ -14,6 +14,7 @@ import {
   counterPercent,
   createPlayer,
   DAY_MS,
+  evolutionPercent,
   defensePower,
   forkBranches,
   forkDay,
@@ -24,6 +25,7 @@ import {
   modifierPercent,
   NO_PATHS,
   nearRivals,
+  nucleusPercent,
   oceanRivals,
   organismPaths,
   partyOf,
@@ -38,6 +40,7 @@ import {
   withCrowd,
 } from "./index";
 import type { Battle, OrderErrorCode, PlayerState, Rival } from "./index";
+import { compoundPercent } from "./stats";
 
 const SEASON = 1_800_000_000_000;
 /** Jour 18, une heure après minuit : les trois fourches (jours 4, 9 et 17) sont passées. */
@@ -162,17 +165,31 @@ describe("ce que change chaque branche du corps, et rien d'autre (ADR 0069, aucu
     expect(defensePower(shell)).toBeGreaterThan(defensePower(plain));
   });
 
+  // La règle de l'entretien déjà réduit (ADR 0093) : les réductions d'entretien se multiplient.
+  // Ces deux tests figeaient l'addition (« le pourcentage d'avant, plus celui de la Colonie ») ;
+  // ils disent maintenant que la Colonie retire son pourcentage de l'entretien déjà réduit.
   it("la Colonie nourrit toutes ses cellules filles moins cher, de son pourcentage", () => {
     const plain = armed(null);
     const colony = armed("colony");
     const [effect] = BALANCE.paths.branches.colony.effects;
     expect(effect?.stat).toBe("upkeep");
     expect(effect?.percent).toBeLessThan(0);
-    expect(modifierPercent(colony, "upkeep")).toBe(
-      Math.max(
-        BALANCE.modifierFloorPercent,
-        modifierPercent(plain, "upkeep") + (effect?.percent ?? 0),
-      ),
+    // Seule, elle retire son chiffre, comme avec l'addition.
+    expect(modifierPercent(plain, "upkeep")).toBe(0);
+    expect(modifierPercent(colony, "upkeep")).toBe(effect?.percent);
+    // Avec le Noyau et Sobriété, elle se retire de ce qu'ils ont laissé.
+    const stacked = (state: PlayerState): PlayerState => ({
+      ...state,
+      organelles: { ...state.organelles, nucleus: 16 },
+      evolutions: { ...state.evolutions, frugal: 10 },
+    });
+    const others = [
+      nucleusPercent(stacked(plain), "upkeep"),
+      evolutionPercent(stacked(plain), "upkeep"),
+    ];
+    expect(modifierPercent(stacked(plain), "upkeep")).toBe(compoundPercent(others));
+    expect(modifierPercent(stacked(colony), "upkeep")).toBe(
+      compoundPercent([...others, effect?.percent ?? 0]),
     );
     expect(upkeepRate(colony)).toBeLessThan(upkeepRate(plain));
     // Toutes les cellules filles : un rang de plus, la même baisse.
@@ -183,24 +200,25 @@ describe("ce que change chaque branche du corps, et rien d'autre (ADR 0069, aucu
     expect(upkeepRate(more(colony))).toBeLessThan(upkeepRate(more(plain)));
   });
 
-  // ADR 0079 : la Colonie, sans risque, ne doit plus être la branche qui fait tout. Les bonus
-  // d'entretien s'additionnent : avec le tirage de saison, les robots en avaient −54 % au jour 17,
-  // −61 % au jour 27 (journal d'équilibrage, RJ-09). Ses points se retirent alors d'un entretien
-  // déjà réduit, et l'allègent bien plus que leur chiffre : −10 points y valaient −22 à −26 %
-  // d'entretien réel. Sans le tirage, la pile touche le plancher de −75 % vers le jour 15
-  // (journal, 10/12/2026) ; ce test garde le cas d'une pile encore sous le plancher.
-  it("au plus fort des autres bonus de la saison, la Colonie n'allège l'entretien que de 6 % au plus", () => {
-    // Un Noyau au niveau 28 à 31 : −54 à −60 % d'entretien sans la Colonie.
-    for (const nucleus of [28, 29, 30, 31]) {
+  // ADR 0079 : la Colonie, sans risque, ne doit plus être la branche qui fait tout. Quand les
+  // bonus d'entretien s'additionnaient, ses points se retiraient d'un entretien déjà réduit et
+  // l'allégeaient bien plus que leur chiffre (−10 points y valaient −22 à −26 % d'entretien réel,
+  // journal d'équilibrage, RJ-09), puis plus du tout une fois la pile au plancher de −75 %
+  // (journal, 10/12/2026). Avec la règle de l'entretien déjà réduit (ADR 0093), son chiffre dit
+  // ce qu'elle fait, quelle que soit la pile : −2 % d'entretien réel, à l'arrondi près.
+  it("quelle que soit la pile des autres réductions, la Colonie allège l'entretien de son chiffre", () => {
+    const percent = BALANCE.paths.branches.colony.effects[0]?.percent ?? 0;
+    // Un Noyau du niveau 1 au niveau 31 : de 0 à −60 % d'entretien sans la Colonie.
+    for (const nucleus of [1, 10, 20, 28, 31]) {
       const grown = (body: PathId | null) => {
         const state = armed(body);
         return { ...state, organelles: { ...state.organelles, nucleus } };
       };
       const plain = grown(null);
-      expect(modifierPercent(plain, "upkeep")).toBeLessThanOrEqual(-54);
+      expect(modifierPercent(plain, "upkeep")).toBeGreaterThan(BALANCE.modifierFloorPercent);
       const kept = upkeepRate(grown("colony")) / upkeepRate(plain);
-      expect(kept).toBeLessThan(1);
-      expect(kept).toBeGreaterThanOrEqual(0.94);
+      // Le pourcentage d'entretien est arrondi au point : un demi-point sur 40 % au moins.
+      expect(Math.abs(kept - (100 + percent) / 100)).toBeLessThanOrEqual(0.0125);
     }
   });
 

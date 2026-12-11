@@ -45,29 +45,62 @@ export function nucleusCap(state: PlayerState, organelle: OrganelleId): number {
 }
 
 /**
- * Somme des pourcentages apportés à une statistique : mutations, lignées, évolutions
- * exprimées, le Noyau, les branches des 27 chemins, et organites qui donnent un bonus par niveau.
+ * Les pourcentages apportés à une statistique, un par source : le Noyau, les lignées, les
+ * évolutions exprimées, le compagnon, l'alliance, les pouvoirs militaires, les branches des 27
+ * chemins, chaque organite qui donne un bonus par niveau, chaque mutation.
  */
-export function modifierPercent(state: PlayerState, stat: StatId): number {
-  let total =
-    nucleusPercent(state, stat) +
-    lineagePercent(state, stat) +
-    evolutionPercent(state, stat) +
-    companionPercent(state, stat) +
-    alliancePercent(state, stat) +
-    drillPercent(state, stat) +
-    pathPercent(state, stat);
+function modifierParts(state: PlayerState, stat: StatId): number[] {
+  const parts = [
+    nucleusPercent(state, stat),
+    lineagePercent(state, stat),
+    evolutionPercent(state, stat),
+    companionPercent(state, stat),
+    alliancePercent(state, stat),
+    drillPercent(state, stat),
+    pathPercent(state, stat),
+  ];
   for (const id of BONUS_ORGANELLES) {
     const effect = BALANCE.organelles[id].effect;
     if (effect.kind === "bonus" && effect.stat === stat) {
-      total += effect.percentPerLevel * state.organelles[id];
+      parts.push(effect.percentPerLevel * state.organelles[id]);
     }
   }
   for (const id of state.mutations) {
     const mutation = BALANCE.mutations[id];
-    if (mutation.stat === stat) total += mutation.percent;
+    if (mutation.stat === stat) parts.push(mutation.percent);
   }
-  // Les bonus s'additionnent, mais une durée ou un coût ne tombe jamais sous le quart.
+  return parts;
+}
+
+/**
+ * Des pourcentages qui se multiplient : chacun s'applique à ce que les autres ont laissé.
+ * −20 % puis −10 % laissent 80 % × 90 % = 72 %, soit −28 %. Arrondi au point le plus proche.
+ * Un pourcentage seul reste le même ; un pourcentage sous −100 compte pour −100. Les facteurs
+ * sont rangés avant d'être multipliés : l'ordre des sources ne change rien. Le calcul est fait
+ * en entiers : exact pour sept réductions à la fois, et il n'y en a que cinq aujourd'hui.
+ */
+export function compoundPercent(parts: readonly number[]): number {
+  const factors = parts
+    .filter((percent) => percent !== 0)
+    .map((percent) => Math.max(0, 100 + percent))
+    .sort((a, b) => a - b);
+  let product = 1;
+  for (const factor of factors) product *= factor;
+  const scale = 100 ** Math.max(0, factors.length - 1);
+  return factors.length === 0 ? 0 : Math.round(product / scale) - 100;
+}
+
+/**
+ * Le pourcentage apporté à une statistique, toutes sources comptées. Les sources
+ * s'additionnent ; pour l'entretien seulement, elles se multiplient : chaque réduction se
+ * retire de l'entretien déjà réduit par les autres, et son chiffre dit ce qu'elle fait
+ * (ADR 0093). Une durée, un coût ou un entretien ne tombe jamais sous le quart : le plancher
+ * vient après, comme un filet.
+ */
+export function modifierPercent(state: PlayerState, stat: StatId): number {
+  const parts = modifierParts(state, stat);
+  const total =
+    stat === "upkeep" ? compoundPercent(parts) : parts.reduce((sum, percent) => sum + percent, 0);
   return Math.max(BALANCE.modifierFloorPercent, total);
 }
 

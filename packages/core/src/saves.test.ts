@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import { BALANCE, PIGMENT_HUES } from "@o27/data";
 import {
   advance,
+  alliancePercent,
   applyOrder,
   describeCreature,
   deserializeState,
   evolutionPercent,
   humanCard,
+  modifierPercent,
   playerCell,
   serializeState,
 } from "./index";
@@ -22,6 +24,7 @@ import {
   SAVE_V19,
   SAVE_V20,
 } from "./saves.fixture";
+import { compoundPercent } from "./stats";
 
 describe("les sauvegardes figées se relisent toujours (B-20)", () => {
   it("une partie de la version 11 se relit sans case propre ni trajet, et rien d'autre ne change", () => {
@@ -168,6 +171,28 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
       paid: { sugar: 320_000_000, bricks: 150_000_000, proteins: 0 },
     });
     expect(serializeState(state)).toBe(SAVE_V20);
+  });
+
+  it("une partie d'avant la règle de l'entretien déjà réduit se relit telle quelle (ADR 0093)", () => {
+    // La règle ne change pas la forme de l'état : ni champ, ni version. Une partie avec Sobriété,
+    // la Dormance et l'entretien partagé de l'alliance se relit et se réécrit sans rien perdre ;
+    // son entretien suit la règle dès le prochain calcul : les réductions se multiplient.
+    const old = SAVE_V20.replace('"frugal":0', '"frugal":6').replace(
+      '"mutations":[]',
+      '"mutations":["dormancy"]',
+    );
+    const state = deserializeState(old);
+    expect(state.version).toBe(20);
+    expect(serializeState(state)).toBe(old);
+    const parts = [
+      evolutionPercent(state, "upkeep"),
+      alliancePercent(state, "upkeep"),
+      BALANCE.mutations.dormancy.percent,
+    ];
+    expect(parts.every((percent) => percent < 0)).toBe(true);
+    expect(modifierPercent(state, "upkeep")).toBe(
+      Math.max(BALANCE.modifierFloorPercent, compoundPercent(parts)),
+    );
   });
 
   it("une liste d'ennemis pillés abîmée, mal rangée ou trop tôt venue est refusée", () => {
