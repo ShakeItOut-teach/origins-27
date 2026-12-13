@@ -32,7 +32,6 @@ export const enTroops = {
   "action.trainGo": "Spawn",
   "action.trainCountOf": "Number of {name} to spawn",
   "action.trainOne": "+1",
-  "troops.doubleHit": "×2",
   "action.trainSome": "Grow {n} × {name}",
   "action.hunt": "Hunt",
   "action.strike": "Tap the prey!",

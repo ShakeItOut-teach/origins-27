@@ -18,6 +18,7 @@ import {
 } from "@o27/data";
 import type { PigmentId, TroopId, TutorialId, UndoTarget } from "@o27/data";
 import { PATH_TROOPS } from "./paths";
+import { readTrainingQueue, writeTrainingQueue } from "./save-births";
 import type { CellMove, OceanCell, PlayerState, Presence, RewardChest, UndoWindow } from "./types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -70,11 +71,11 @@ function readChests(value: unknown): RewardChest[] {
 
 /**
  * Les champs facultatifs venus après coup : les coffres, les tutos récompensés, le pigment, les
- * ennemis déjà pillés, le lancement encore annulable.
+ * ennemis déjà pillés, le lancement encore annulable, la file des naissances.
  */
 type Extras = Pick<
   PlayerState,
-  "chests" | "tutorialRewards" | "pigment" | "beatenRivals" | "undo" | "presence"
+  "chests" | "tutorialRewards" | "pigment" | "beatenRivals" | "undo" | "presence" | "trainingQueue"
 >;
 
 /**
@@ -92,6 +93,7 @@ export function writeExtras(state: PlayerState): Partial<Extras> {
     ...(state.beatenRivals.length === 0 ? {} : { beatenRivals: [...state.beatenRivals] }),
     ...(state.undo === null ? {} : { undo: { ...state.undo, paid: { ...state.undo.paid } } }),
     ...(state.presence === null ? {} : { presence: writePresence(state.presence) }),
+    ...writeTrainingQueue(state),
   };
 }
 
@@ -118,6 +120,7 @@ export function readExtras(raw: Readonly<Record<string, unknown>>): Extras {
     beatenRivals: readBeaten(raw),
     undo: readUndo(raw),
     presence: readPresence(raw),
+    trainingQueue: readTrainingQueue(raw),
   };
 }
 

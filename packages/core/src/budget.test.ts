@@ -1,7 +1,7 @@
 // Contrôle de la règle B-22 (docs/regles/backend.md) : rattraper une longue absence coûte un
 // nombre borné de tours de la boucle d'`advance`, quelle que soit la file de naissances et
 // même longtemps après la fin de la saison. On compte des tours, pas des millisecondes (C-12).
-import { OrderSchema, SEASON_DAYS } from "@o27/data";
+import { BALANCE, OrderSchema, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { advanceTurn } from "./advance";
 import { DAY_MS, MICRO, advance, applyOrder, createPlayer, partyOf, trainMs } from "./index";
@@ -79,6 +79,25 @@ describe("B-22 : le temps avance d'un bond, à coût borné", () => {
     );
     expect(born).toBe(Math.floor((end - state.now) / trainMs(state, "hunter")));
     expect(caught.events.some((event) => event.type === "troopsStarved")).toBe(false);
+  });
+
+  it("27 jours d'absence et la file des naissances pleine de petits lots : dans le budget", () => {
+    // Derrière le lot en cours, la file pleine (ADR 0096) : des lots de sortes alternées, que
+    // rien ne fusionne. Chacun ajoute au plus quelques tours, jamais un par naissance.
+    const state = army(1, 3000);
+    const paid = { sugar: 0, bricks: 0, proteins: 0 };
+    const sorts = ["swift", "hunter"] as const;
+    const full: PlayerState = {
+      ...state,
+      trainingQueue: Array.from({ length: BALANCE.training.queueSize }, (_, index) => ({
+        troop: sorts[index % 2] ?? "swift",
+        count: 3000,
+        paid,
+      })),
+    };
+    const now = state.now + SEASON_DAYS * DAY_MS;
+    expect(turns(full, now)).toBeLessThanOrEqual(TURN_BUDGET);
+    expect(advance(full, now).state.trainingQueue).toEqual([]);
   });
 
   it("une absence d'un an après la fin de la saison : dans le même budget", () => {

@@ -4,6 +4,7 @@
  */
 import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
+import { birthQueueAccepts, enqueueBirths, nextBatch } from "./birth-queue";
 import { crisisPercent, crisisRate } from "./crisis";
 import { troopUnlocked } from "./genes";
 import { canTrain, partySize, trainMs, trainingCost, upkeepRate, upkeepSeries } from "./hunt";
@@ -77,23 +78,29 @@ export function starve(state: PlayerState, at: number): Step {
   };
 }
 
-/** Une cellule fille vient de naître ; la suivante, s'il y en a, commence aussitôt. */
+/**
+ * Une cellule fille vient de naître ; la suivante, s'il y en a, commence aussitôt. Le lot fini,
+ * le suivant de la file commence (ADR 0096).
+ */
 export function born(state: PlayerState): Step {
   const training = state.training;
   if (training === null) return { state, events: [] };
+  const grown: PlayerState = {
+    ...state,
+    troops: { ...state.troops, [training.troop]: state.troops[training.troop] + 1 },
+  };
   return {
-    state: {
-      ...state,
-      troops: { ...state.troops, [training.troop]: state.troops[training.troop] + 1 },
-      training:
-        training.remaining <= 1
-          ? null
-          : {
+    state:
+      training.remaining <= 1
+        ? nextBatch(grown, training.nextAt)
+        : {
+            ...grown,
+            training: {
               ...training,
               remaining: training.remaining - 1,
               nextAt: training.nextAt + trainMs(state, training.troop),
             },
-    },
+          },
     events: [{ type: "troopBorn", at: training.nextAt, troop: training.troop, count: 1 }],
   };
 }
@@ -243,47 +250,51 @@ export function bornBatch(current: PlayerState, limits: BirthLimits): Step {
   const flat = produce(current, last);
   const troops = { ...current.troops, [training.troop]: current.troops[training.troop] + count };
   const left = training.remaining - count;
+  const after: PlayerState = {
+    ...flat,
+    resources: { ...flat.resources, sugar: sugarAt(nursery, count) },
+    troops,
+  };
   return {
-    state: {
-      ...flat,
-      resources: { ...flat.resources, sugar: sugarAt(nursery, count) },
-      troops,
-      training: left <= 0 ? null : { ...training, remaining: left, nextAt: last + interval },
-    },
+    state:
+      left <= 0
+        ? nextBatch(after, last)
+        : { ...after, training: { ...training, remaining: left, nextAt: last + interval } },
     events: [{ type: "troopBorn", at: last, troop: training.troop, count }],
   };
 }
 
 /**
- * L'ordre de faire naître des cellules filles : payées d'avance, elles naissent une à une à la
- * Pouponnière. Une troupe des 27 chemins demande sa branche (`troopRefusal`).
+ * Pourquoi `count` cellules `troop` ne peuvent pas naître maintenant, ou `null`. Une troupe des
+ * 27 chemins demande sa branche (`troopRefusal`) ; une file pleine refuse un lot de plus.
+ */
+export function trainingRefusal(
+  state: PlayerState,
+  troop: TroopId,
+  count: number,
+): OrderErrorCode | null {
+  if (!canTrain(state)) return "notBuilt";
+  if (!troopUnlocked(state, troop)) return troopRefusal(state, troop);
+  if (!birthQueueAccepts(state, troop, count)) return "busy";
+  const cost = trainingCost(troop, count);
+  return RESOURCE_IDS.some((id) => state.resources[id] < cost[id]) ? "insufficient" : null;
+}
+
+/**
+ * L'ordre de faire naître des cellules filles : payées d'avance, elles naissent une à une au
+ * Centrosome. Si d'autres naissent déjà, elles attendent leur tour dans la file (ADR 0096).
  */
 export function trainTroop(
   state: PlayerState,
   troop: TroopId,
   count: number,
 ): Step | { readonly error: OrderErrorCode } {
-  if (!canTrain(state)) return { error: "notBuilt" };
-  if (!troopUnlocked(state, troop)) return { error: troopRefusal(state, troop) };
-  if (state.training !== null) return { error: "busy" };
-  const { sugar, bricks, proteins } = trainingCost(troop, count);
-  if (
-    state.resources.sugar < sugar ||
-    state.resources.bricks < bricks ||
-    state.resources.proteins < proteins
-  ) {
-    return { error: "insufficient" };
-  }
-  const started: PlayerState = {
-    ...state,
-    resources: {
-      ...state.resources,
-      sugar: state.resources.sugar - sugar,
-      bricks: state.resources.bricks - bricks,
-      proteins: state.resources.proteins - proteins,
-    },
-    training: { troop, remaining: count, nextAt: state.now + trainMs(state, troop) },
-  };
+  const refusal = trainingRefusal(state, troop, count);
+  if (refusal !== null) return { error: refusal };
+  const paid = trainingCost(troop, count);
+  const resources = { ...state.resources };
+  for (const id of RESOURCE_IDS) resources[id] -= paid[id];
+  const queued = enqueueBirths({ ...state, resources }, troop, count, paid);
   const launched = { target: "training", what: troop, level: count } as const;
-  return { state: openUndo(started, launched, { sugar, bricks, proteins }), events: [] };
+  return { state: openUndo(queued, launched, paid), events: [] };
 }

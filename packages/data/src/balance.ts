@@ -261,7 +261,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   energy: { max: 10, regenSeconds: 1200 },
   troops: TROOPS,
   paths: PATHS,
-  training: { maxSpendPercent: 90 },
+  training: { maxSpendPercent: 90, queueSize: 5 },
   troopUpkeep: { milliPerSecond: 9, famineSeconds: 60, faminePercent: 10 },
   hunt: {
     strongMultiplier: 2,
