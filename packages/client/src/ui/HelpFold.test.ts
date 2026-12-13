@@ -32,6 +32,12 @@ function firstButton(node: ReactNode): { onClick: () => void } | null {
 }
 
 describe("une aide repliée derrière un « ? »", () => {
+  it("le signe « ? » est écrit dans le bouton, en français comme en anglais (2e relecture)", () => {
+    for (const lang of ["fr", "en"] as const) {
+      expect(html(false, lang)).toMatch(/<span class="help-fold-mark"[^>]*>\?<\/span>/);
+    }
+  });
+
   it("fermée : un bouton « ? » qui dit ce qu'il ouvre, et la phrase cachée", () => {
     const markup = html(false);
     expect(markup).toMatch(/<button[^>]*aria-expanded="false"/);
