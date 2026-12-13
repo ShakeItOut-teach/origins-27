@@ -159,6 +159,9 @@
   /* La barre des compteurs, épinglée en haut, et la colonne des repères à gauche
      (ui/Counters.css, ui/InfoRail.css, ADR 0085) : sous les repères du haut, derrière les fiches. */
   --layer-counters: 4;
+  /* La rangée des rubriques en tête d'une page, épinglée sous la barre des compteurs quand la
+     page défile (ui/RubricBar.css, retour du 13/12/2026) : juste derrière cette barre. */
+  --layer-rubrics: 3;
   /* La même barre dans l’océan (ui/Counters.css, ADR 0091) : devant la carte, qui prend tout
      l’écran (6), au rang de la barre des onglets. Seuls ses compteurs se touchent (ils ouvrent
      la fiche de leur ressource, ADR 0098) ; ailleurs, le doigt passe jusqu’à la carte. */
