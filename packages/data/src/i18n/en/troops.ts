@@ -176,7 +176,7 @@ export const enTroops = {
   "autoHarvest.stateOn": "On",
   "autoHarvest.stateOff": "Off",
   "autoHarvest.on":
-    "After each harvest, your cells set off again on their own to the nearest place, while energy and room remain.",
+    "After each harvest, your cells set off again on their own for the resource your cell lacks most, as close as they can find it, while energy and room remain.",
   "autoHarvest.off": "After a harvest, your cells stay at home.",
 
   "troop.eurypterid.name": "Scorpion",

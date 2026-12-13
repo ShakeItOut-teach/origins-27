@@ -40,7 +40,7 @@ describe("la récolte automatique dit ce qu'elle fait (demande du propriétaire,
     expect(seen(markup)).toContain("Récolte automatique");
     expect(seen(markup)).toContain("Activée");
     expect(seen(markup)).toContain(
-      "Après chaque récolte, vos cellules repartent seules vers le lieu le plus proche, tant qu’il reste énergie et place.",
+      "Après chaque récolte, vos cellules repartent seules chercher la ressource qui manque le plus à votre cellule, au plus près, tant qu’il reste énergie et place.",
     );
   });
 

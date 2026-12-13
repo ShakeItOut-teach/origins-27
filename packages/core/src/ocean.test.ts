@@ -8,6 +8,7 @@ import {
   advance,
   applyOrder,
   cellDistance,
+  capacity,
   cellIn,
   createPlayer,
   depositLeft,
@@ -37,6 +38,7 @@ import {
   zoneInner,
   zoneOpenDay,
   partyOf,
+  playerDeposit,
 } from "./index";
 import type { Deposit, OrderErrorCode, PlayerState } from "./index";
 import { worthFirst } from "./expeditions";
@@ -453,5 +455,32 @@ describe("la récolte auto plus futée (QV-13)", () => {
     // Garni, il aurait été repris.
     const again = advance(sent, trip.returnsAt).state;
     expect(again.expedition?.place).toBe(deposit.id);
+  });
+
+  it("dans l'océan aussi, elle repart vers la ressource qui manque le plus (ADR 0099)", () => {
+    const state = atTier6(3);
+    const deposit = nearestDeposit(state, 0);
+    const sent = ok(
+      { ...state, autoHarvest: true },
+      { type: "gather", deposit: deposit.id },
+      state.now,
+    );
+    const trip = sent.expedition;
+    if (trip === null) throw new Error("expédition attendue");
+    const here = gatherOffer(state, deposit, state.now).resource;
+    // La ressource du gisement repris est presque pleine, les autres sont vides.
+    const resources = {
+      sugar: 0,
+      bricks: 0,
+      proteins: 0,
+      [here]: Math.floor(capacity(state, here) * 0.9),
+    };
+    const back = advance({ ...sent, resources }, trip.returnsAt).state;
+    const next = back.expedition;
+    if (next === null) throw new Error("nouvelle expédition attendue");
+    expect(next.place).not.toBe(deposit.id);
+    const target = playerDeposit(back, next.place, trip.returnsAt);
+    if (target === null) throw new Error("gisement attendu");
+    expect(gatherOffer(back, target, trip.returnsAt).resource).not.toBe(here);
   });
 });
