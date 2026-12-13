@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { lootLaunches, onLootHome, sendLootHome } from "./lootFlight";
+import { lootLaunches, lootLines, onLootHome, sendLootHome } from "./lootFlight";
+import { fillText } from "./researchTree";
+import { translate } from "./text";
 
 const UNIT = 1_000_000;
 const loot = { sugar: 500 * UNIT, bricks: 0, proteins: 3 * UNIT, energy: 2, boosts: 1 };
@@ -26,5 +28,32 @@ describe("le butin d'un coffre qui vole vers les compteurs", () => {
     stop();
     sendLootHome([{ kind: "sugar", x: 0, y: 0, grains: 3 }]);
     expect(heard).toEqual([1]);
+  });
+});
+
+describe("le butin d'un coffre se lit dans les deux langues (2e relecture du gardien)", () => {
+  const chest = { sugar: 2_000_000, bricks: 0, proteins: 0, energy: 3, boosts: 1 };
+
+  it("chaque ligne vient d'une phrase à trou, pas d'un « + » collé au nombre", () => {
+    expect(lootLines(chest, "fr")).toEqual([
+      { kind: "sugar", text: fillText(translate("fr", "chest.gain"), { n: "2" }), flies: true },
+      {
+        kind: "energy",
+        text: fillText(translate("fr", "chest.gainEnergy"), { n: "3" }),
+        flies: true,
+      },
+      {
+        kind: "boosts",
+        text: fillText(translate("fr", "chest.gainBoost"), { n: "1" }),
+        flies: false,
+      },
+    ]);
+    expect(lootLines(chest, "en")[2]?.text).toBe(
+      fillText(translate("en", "chest.gainBoost"), { n: "1" }),
+    );
+  });
+
+  it("ce qui n'est pas dans le coffre n'a pas de ligne", () => {
+    expect(lootLines({ sugar: 0, bricks: 0, proteins: 0, energy: 0, boosts: 0 }, "fr")).toEqual([]);
   });
 });

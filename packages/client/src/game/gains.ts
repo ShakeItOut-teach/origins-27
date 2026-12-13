@@ -30,3 +30,22 @@ export function grainCount(gain: number, unit: number): number {
   if (gain < unit) return 1;
   return Math.min(9, 3 + Math.floor(Math.log10(gain / unit) * 2));
 }
+
+/** L'angle d'or, en radians : des grains posés à ce pas ne s'alignent jamais. */
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+/** Le rayon de la poignée de grains au départ, en pixels. */
+const SPREAD = 18;
+
+/**
+ * Où part le grain n° `index` d'une poignée de `count`, autour du point de départ : en
+ * tournesol, à l'angle d'or, du centre vers le bord. Le même rang donne toujours la même place :
+ * pas de hasard (règle F-18).
+ */
+export function grainOffset(
+  index: number,
+  count: number,
+): { readonly x: number; readonly y: number } {
+  const radius = SPREAD * Math.sqrt((index + 0.5) / Math.max(1, count));
+  const angle = index * GOLDEN_ANGLE;
+  return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
+}

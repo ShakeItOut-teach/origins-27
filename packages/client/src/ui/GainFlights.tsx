@@ -3,7 +3,7 @@ import { RESOURCE_IDS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { grainCount, suddenGain } from "../game/gains";
+import { grainCount, grainOffset, suddenGain } from "../game/gains";
 import { onLootHome } from "../game/lootFlight";
 import type { FlightKind } from "../game/lootFlight";
 import "./GainFlights.css";
@@ -53,8 +53,9 @@ function grainsTo(
 ): Grain[] {
   const made: Grain[] = [];
   for (let index = 0; index < count; index++) {
-    const x = from.x + (Math.random() - 0.5) * 36;
-    const y = from.y + (Math.random() - 0.5) * 36;
+    const offset = grainOffset(index, count);
+    const x = from.x + offset.x;
+    const y = from.y + offset.y;
     made.push({
       key: `${id}-${String(next())}`,
       id,

@@ -1,10 +1,10 @@
 import type { TextKey } from "@o27/data";
 import { useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import type { ChestLoot } from "../game/chestLoot";
-import { lootLaunches, sendLootHome } from "../game/lootFlight";
-import { fillText } from "../game/researchTree";
-import { formatAmount, translate } from "../game/text";
+import { lootLaunches, lootLines, sendLootHome } from "../game/lootFlight";
+import type { LootLine } from "../game/lootFlight";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon } from "./icons";
 import { SporeChest } from "./SporeChest";
@@ -27,51 +27,10 @@ interface Props {
   readonly onClose: () => void;
 }
 
-/** Une ligne du butin ; `flies` : elle part vers son compteur quand le coffre se referme. */
-interface LootItem {
-  readonly key: string;
-  readonly node: ReactNode;
-  readonly flies: boolean;
-}
-
-/** Les lignes du butin : chaque ressource, l'énergie, puis les accélérateurs (qui vont au stock). */
-export function lootItems(loot: ChestLoot, lang: Lang): LootItem[] {
-  const gain = (key: TextKey, n: string): string => fillText(translate(lang, key), { n });
-  const items: LootItem[] = [];
-  for (const id of ["sugar", "bricks", "proteins"] as const) {
-    if (loot[id] > 0) {
-      items.push({
-        key: id,
-        flies: true,
-        node: (
-          <>
-            <ResourceIcon id={id} />
-            {gain("chest.gain", formatAmount(loot[id], lang))}
-          </>
-        ),
-      });
-    }
-  }
-  if (loot.energy > 0) {
-    items.push({
-      key: "energy",
-      flies: true,
-      node: (
-        <>
-          <EnergyIcon />
-          {gain("chest.gainEnergy", String(loot.energy))}
-        </>
-      ),
-    });
-  }
-  if (loot.boosts > 0) {
-    items.push({
-      key: "boosts",
-      flies: false,
-      node: gain("chest.gainBoost", String(loot.boosts)),
-    });
-  }
-  return items;
+/** L'icône d'une ligne du butin ; les accélérateurs n'en ont pas. */
+function LootIcon({ kind }: { readonly kind: LootLine["kind"] }) {
+  if (kind === "boosts") return null;
+  return kind === "energy" ? <EnergyIcon /> : <ResourceIcon id={kind} />;
 }
 
 /**
@@ -112,7 +71,7 @@ export function ChestOverlay(props: Props) {
       setAll(count);
     }
   };
-  const items = loot === null ? [] : lootItems(loot, lang);
+  const items = loot === null ? [] : lootLines(loot, lang);
   return (
     <div
       className="veil chest-veil"
@@ -169,11 +128,12 @@ export function ChestOverlay(props: Props) {
             <ul className="chest-items" data-testid="chest-items" ref={list}>
               {items.map((item, index) => (
                 <li
-                  key={item.key}
-                  data-flight={item.flies ? item.key : undefined}
+                  key={item.kind}
+                  data-flight={item.flies ? item.kind : undefined}
                   style={{ "--chest-order": index } as CSSProperties}
                 >
-                  {item.node}
+                  <LootIcon kind={item.kind} />
+                  {item.text}
                 </li>
               ))}
             </ul>

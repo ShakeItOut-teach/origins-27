@@ -6,8 +6,11 @@
  * de l'affichage : le moteur a déjà tout compté à l'ouverture.
  */
 import { MICRO } from "@o27/core";
-import type { ResourceId } from "@o27/data";
+import type { ResourceId, TextKey } from "@o27/data";
 import type { ChestLoot } from "./chestLoot";
+import { fillText } from "./researchTree";
+import { formatAmount, translate } from "./text";
+import type { Lang } from "./text";
 import { grainCount } from "./gains";
 
 /** Ce qui vole : une ressource, ou l'énergie. */
@@ -59,4 +62,35 @@ export function onLootHome(listener: Listener): () => void {
 export function sendLootHome(launches: readonly LootLaunch[]): void {
   if (launches.length === 0) return;
   for (const listener of listeners) listener(launches);
+}
+
+/** Une ligne du butin : sa sorte, son texte, et si elle vole vers son compteur. */
+export interface LootLine {
+  readonly kind: FlightKind | "boosts";
+  readonly text: string;
+  /** Elle part vers son compteur quand le coffre se referme ; les accélérateurs vont au stock. */
+  readonly flies: boolean;
+}
+
+/** Les lignes du butin : chaque ressource, l'énergie, puis les accélérateurs. */
+export function lootLines(loot: ChestLoot, lang: Lang): LootLine[] {
+  const gain = (key: TextKey, n: string): string => fillText(translate(lang, key), { n });
+  const lines: LootLine[] = [];
+  for (const kind of FLYING) {
+    const amount = loot[kind];
+    if (amount <= 0) continue;
+    const text =
+      kind === "energy"
+        ? gain("chest.gainEnergy", String(amount))
+        : gain("chest.gain", formatAmount(amount, lang));
+    lines.push({ kind, text, flies: true });
+  }
+  if (loot.boosts > 0) {
+    lines.push({
+      kind: "boosts",
+      text: gain("chest.gainBoost", String(loot.boosts)),
+      flies: false,
+    });
+  }
+  return lines;
 }
