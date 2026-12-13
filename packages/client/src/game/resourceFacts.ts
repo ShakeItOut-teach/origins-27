@@ -1,0 +1,65 @@
+/**
+ * Ce que dit la fiche d'une ressource, quand on touche son compteur (retour du propriétaire du
+ * 13/12/2026 : « Cliquer sur la ressource indique ce qui permet de l'augmenter et où la trouver.
+ * Ça indique le stock total aussi »). Combien on en a, ce que la réserve peut garder, les
+ * organites qui en donnent plus, ceux qui agrandissent la réserve, et où en trouver. Rien de ce
+ * qui n'est pas encore débloqué n'y paraît. Aucune règle de jeu ici : on lit le moteur et les
+ * données.
+ */
+import { capacity, netRate } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { BALANCE, ORGANELLE_IDS } from "@o27/data";
+import type { OrganelleId, ResourceId, TextKey, UiElementId } from "@o27/data";
+import { isVisible } from "./unlock";
+
+export interface ResourceFacts {
+  /** Ce qu'on a, en millionièmes. */
+  readonly amount: number;
+  /** Ce que la réserve peut garder, en millionièmes. */
+  readonly cap: number;
+  /** Le gain net, par milliseconde (négatif quand les cellules filles mangent plus). */
+  readonly rate: number;
+  /** Les organites qui en donnent plus, à leur prochain niveau. */
+  readonly makers: readonly OrganelleId[];
+  /** Les organites qui agrandissent la réserve. */
+  readonly keepers: readonly OrganelleId[];
+  /** Où en trouver : une phrase par chemin ouvert. */
+  readonly ways: readonly TextKey[];
+}
+
+/** Ce qu'un organite fait pour une ressource : en produire, ou mieux la récolter. */
+function helps(id: OrganelleId, resource: ResourceId): boolean {
+  const effect = BALANCE.organelles[id].effect;
+  if (effect.kind === "production") return effect.resource === resource;
+  if (effect.kind !== "bonus") return false;
+  return resource === "proteins" ? effect.stat === "huntProteins" : effect.stat === "gather";
+}
+
+/** Les chemins vers une ressource, chacun avec ce qui l'ouvre. */
+const WAYS: readonly {
+  readonly key: TextKey;
+  readonly opens: UiElementId;
+  readonly gives: readonly ResourceId[];
+}[] = [
+  { key: "resource.way.tap", opens: "cell", gives: ["sugar"] },
+  { key: "resource.way.deposit", opens: "map", gives: ["sugar", "bricks"] },
+  { key: "resource.way.hunt", opens: "hunt", gives: ["proteins"] },
+  { key: "resource.way.raid", opens: "raid", gives: ["sugar", "bricks"] },
+  { key: "resource.way.chest", opens: "dailyQuests", gives: ["sugar", "bricks", "proteins"] },
+];
+
+export function resourceFacts(state: PlayerState, id: ResourceId): ResourceFacts {
+  const open = ORGANELLE_IDS.filter(
+    (organelle) => BALANCE.organelles[organelle].tier <= state.tier,
+  );
+  return {
+    amount: state.resources[id],
+    cap: capacity(state, id),
+    rate: netRate(state, id),
+    makers: open.filter((organelle) => helps(organelle, id)),
+    keepers: open.filter((organelle) => BALANCE.organelles[organelle].effect.kind === "storage"),
+    ways: WAYS.filter((way) => way.gives.includes(id) && isVisible(way.opens, state.tier)).map(
+      (way) => way.key,
+    ),
+  };
+}
