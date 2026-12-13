@@ -21,7 +21,7 @@
  */
 .rubrics:not(.is-docked) {
   position: sticky;
-  top: calc(var(--counters-room) + var(--space-2));
+  top: var(--counters-room);
   z-index: var(--layer-rubrics);
 }
 

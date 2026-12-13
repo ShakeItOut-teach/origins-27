@@ -105,6 +105,18 @@ describe("la place laissée par l'en-tête et la barre des onglets (ADR 0092)", 
     expect(row.scrolls).toEqual([{ block: "center" }]);
   });
 
+  it("la rangée des rubriques, épinglée en haut, compte parmi les barres qui ne défilent pas (ADR 0098)", () => {
+    expect(FIXED_BARS.split(",").map((part) => part.trim())).toContain(".rubrics");
+    // Page défilée : les compteurs en haut (0-90), la rangée épinglée dessous (98-150).
+    const row = element(120, "page");
+    const bars = [
+      { top: 0, bottom: 90, ...WIDE },
+      { top: 98, bottom: 150, ...WIDE },
+    ];
+    expect(revealTarget(row, new WeakSet(), (box) => screenRoom(812, bars, box))).toBe(true);
+    expect(row.scrolls).toEqual([{ block: "center" }]);
+  });
+
   it("un onglet rangé dans la barre des onglets n'est jamais caché par elle : rien ne défile", () => {
     const tab = element(751, "bar");
     const bars = [{ top: 748, bottom: 812, ...WIDE }];

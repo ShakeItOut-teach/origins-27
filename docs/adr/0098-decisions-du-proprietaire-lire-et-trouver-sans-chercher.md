@@ -67,6 +67,9 @@ Ses mots, pour ce qui est tranché ici :
   compteurs de ressource eux-mêmes, qui ouvrent leur fiche. Dans l'océan aussi : un toucher sur
   un compteur ouvre sa fiche au lieu d'atteindre la case dessous.
 - **Charte, § 4.** Graisse 500 pour le texte, échelle de 12 à 40 px.
+- **ADR 0092, point 4.** La rangée des rubriques compte désormais parmi les barres qui ne
+  défilent pas, épinglée en haut comme posée en bas : un élément caché sous elle n'est pas
+  visible, et le tuto fait défiler l'écran jusqu'à lui (`client/src/game/tutorialReveal.ts`).
 
 ## Lectures de notre part (proposition, pas de lui)
 

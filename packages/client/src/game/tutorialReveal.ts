@@ -8,8 +8,11 @@
 /** Une fiche ou une fenêtre, reconnue à son rôle et non à son style. */
 export const SHEET = '[role="dialog"]';
 
-/** Les barres qui ne défilent pas : les compteurs, la rangée des rubriques posée en bas, les onglets. */
-export const FIXED_BARS = ".counters, .rubrics.is-docked, .tabbar";
+/**
+ * Les barres qui ne défilent pas : les compteurs, la rangée des rubriques (épinglée en haut, ou
+ * posée en bas sur la carte, ADR 0098), les onglets.
+ */
+export const FIXED_BARS = ".counters, .rubrics, .tabbar";
 
 /** Le haut et le bas d'une boîte à l'écran. */
 interface Box {
