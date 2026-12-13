@@ -12,6 +12,7 @@ import { createRng } from "@o27/core";
 import type { Creature } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import type { Graphics } from "pixi.js";
+import { traceArc } from "./arc";
 import { CORE, drawNucleus, grainShown, vacuoleScale } from "./core";
 import type { CoreView } from "./core";
 import { BONE, LIGHT, SHADOW, WASH, castShadow, roundVolume } from "./engrave";
@@ -535,13 +536,12 @@ export function drawScene(
     g.circle(x, y, r).fill({ color: WASH.prussian, alpha: 0.32 });
     roundVolume(g, x, y, r, 0.8);
     // Un reflet sur la paroi, et quelques réserves qui flottent dedans.
-    g.moveTo(x + Math.cos(Math.PI * 1.05) * r * 0.72, y + Math.sin(Math.PI * 1.05) * r * 0.72)
-      .arc(x, y, r * 0.72, Math.PI * 1.05, Math.PI * 1.5)
-      .stroke({
-        width: 1,
-        color: cool,
-        alpha: 0.55,
-      });
+    traceArc(g, x, y, r * 0.72, Math.PI * 1.05, Math.PI * 1.5);
+    g.stroke({
+      width: 1,
+      color: cool,
+      alpha: 0.55,
+    });
     for (let i = 0; i < 4; i++) {
       const a = t * 0.4 + i * 1.7;
       g.circle(x + Math.cos(a) * r * 0.4, y + Math.sin(a * 1.3) * r * 0.4, r * 0.09).fill({
@@ -561,13 +561,12 @@ export function drawScene(
       const r = base * (0.1 + sheet * 0.045) * k;
       const from = Math.PI * 0.95 + 0.06 * Math.sin(t * 0.8 + sheet);
       const to = Math.PI * 1.75;
-      g.moveTo(x + base * 0.1 + Math.cos(from) * r, y + base * 0.12 + Math.sin(from) * r)
-        .arc(x + base * 0.1, y + base * 0.12, r, from, to)
-        .stroke({
-          width: 1.3,
-          color: green,
-          alpha: 0.9,
-        });
+      traceArc(g, x + base * 0.1, y + base * 0.12, r, from, to);
+      g.stroke({
+        width: 1.3,
+        color: green,
+        alpha: 0.9,
+      });
       for (let dot = 0; dot <= 4; dot++) {
         const a = from + ((to - from) * dot) / 4;
         g.circle(
