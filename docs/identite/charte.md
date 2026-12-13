@@ -85,16 +85,18 @@ Règles :
 
 ## 4. Typographie
 
-| Usage              | Police                              | Réglage                                                    |
-| ------------------ | ----------------------------------- | ---------------------------------------------------------- |
-| Titres             | **Bodoni Moda** (`--font-title`)    | Capitales, graisse 700, interlettrage 0,06 em.             |
-| Texte, boutons     | **Spectral** (`--font-text`)        | 17 px, interligne 1,35 ; 600 pour les boutons.             |
-| Légendes de figure | Spectral italique                   | 14 à 15 px, encre pâle. « Fig. 1. — Votre cellule. »       |
-| Chiffres           | **IBM Plex Mono** (`--font-number`) | Graisse 500, chiffres alignés. Toujours pour une quantité. |
-| Étiquettes         | Spectral, capitales                 | 11 à 13 px, interlettrage 0,12 em.                         |
+| Usage              | Police                              | Réglage                                                      |
+| ------------------ | ----------------------------------- | ------------------------------------------------------------ |
+| Titres             | **Bodoni Moda** (`--font-title`)    | Capitales, graisse 700, interlettrage 0,06 em.               |
+| Texte, boutons     | **Spectral** (`--font-text`)        | 17 px, graisse 500, interligne 1,35 ; 600 pour les boutons.  |
+| Légendes de figure | Spectral italique                   | 15 px, graisse 500, encre pâle. « Fig. 1. — Votre cellule. » |
+| Chiffres           | **IBM Plex Mono** (`--font-number`) | Graisse 500, chiffres alignés. Toujours pour une quantité.   |
+| Étiquettes         | Spectral, capitales                 | 12 à 13 px, interlettrage 0,12 em.                           |
 
-Échelle des tailles : 11 · 13 · 15 · 17 · 19 · 23 · 34 · 40 px. Pas de taille entre deux.
+Échelle des tailles : 12 · 13 · 15 · 17 · 19 · 23 · 34 · 40 px. Pas de taille entre deux.
 
+- Jamais de Spectral en graisse 400 : trop fine sur un téléphone (décision du propriétaire,
+  13/12/2026). Le texte courant est en 500, les boutons et les mots forts en 600.
 - Le Bodoni ne descend pas sous 17 px : ses déliés deviennent trop fins sur un téléphone.
 - Jamais de Bodoni en italique pour une phrase entière ; l'italique est le rôle de Spectral.
 - Les polices sont embarquées dans le jeu (`@fontsource`), jamais chargées depuis un autre site.

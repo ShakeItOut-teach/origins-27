@@ -15,6 +15,8 @@ body {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-text);
+  /* Spectral demi-gras : le 400 était trop fin à lire sur un téléphone (retour du 13/12/2026). */
+  font-weight: 500;
   font-size: 17px;
   line-height: 1.35;
   /* Le papier de l'atlas, patiné : un grain fin, sans quadrillage (ADR 0064). */
@@ -130,7 +132,7 @@ p {
 .alliance-stats dt {
   color: var(--ink-soft);
   font-family: var(--font-number);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -210,7 +212,7 @@ p {
 .companion-effects li span {
   min-width: 76px;
   font-family: var(--font-number);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1434,7 +1436,7 @@ p {
   padding: 0 4px;
   border: 1px solid var(--ink);
   font-family: var(--font-number);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   line-height: 1.5;
@@ -1745,7 +1747,7 @@ a.button {
   margin: 0;
   color: var(--ink-soft);
   font-family: var(--font-number);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1767,8 +1769,8 @@ a.button {
   margin: 0 0 var(--space-1);
   color: var(--ink-soft);
   font-family: var(--font-number);
-  font-size: 11px;
-  font-weight: 400;
+  font-size: 12px;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -2059,7 +2061,7 @@ p.season-next {
 .battle-table small {
   display: block;
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .battle-table td.is-lost {
@@ -2562,7 +2564,7 @@ body.trial {
   background: var(--iodine);
   color: var(--on-dark);
   font-family: var(--font-number);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 18px;
 }
 
@@ -2888,7 +2890,7 @@ body.trial {
 
 .stat-feedback small {
   font-family: var(--font-number);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-soft);
 }
 
