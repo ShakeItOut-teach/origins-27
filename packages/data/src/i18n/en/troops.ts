@@ -45,7 +45,6 @@ export const enTroops = {
   "hunt.lost": "Hunt lost",
   "hunt.losses": "Cells lost",
 
-  "action.lexicon": "The words of the game",
   "lexicon.title": "The words of the game",
   "lexicon.intro":
     "The game uses the real words of biology. Each one is explained below. You can switch back to plain words whenever you like.",

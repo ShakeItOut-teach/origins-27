@@ -1433,10 +1433,6 @@ p {
   cursor: pointer;
 }
 
-.lexicon-open {
-  right: calc(var(--space-2) + var(--touch));
-}
-
 .rank-tabs {
   display: flex;
   flex-wrap: wrap;
