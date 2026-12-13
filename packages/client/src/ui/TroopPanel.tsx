@@ -1,14 +1,18 @@
-import { productionRate, troopShown, troopUnlocked, troopsOwned, upkeepRate } from "@o27/core";
+import { troopShown, troopUnlocked } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { useState } from "react";
 import { BALANCE, TROOP_IDS } from "@o27/data";
-import type { Order, TextKey, TroopId } from "@o27/data";
-import { formatRate, translate } from "../game/text";
+import type { Order, TroopId } from "@o27/data";
+import { splitTroops } from "../game/centrosome";
+import { noteGesture } from "../game/gestures";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { pickedTroop } from "../game/troopPick";
-import { ResourceIcon } from "./icons";
+import { BirthQueue } from "./BirthQueue";
+import { ClosedTroops } from "./ClosedTroops";
 import { TroopBar } from "./TroopBar";
 import { TroopLine } from "./TroopLine";
+import { TroopSummary } from "./TroopSummary";
 import "./TroopPanel.css";
 
 interface Props {
@@ -22,49 +26,47 @@ interface Props {
 }
 
 /**
- * Dans le Centrosome : les cellules filles qu'on a, ce qu'elles coûtent à nourrir, et de quoi
- * en faire naître. Leur nombre n'a pas de plafond : c'est l'entretien qui le limite.
- * Les cellules de rang 2 n'apparaissent qu'à leur palier ; chacune demande ses gènes.
- * Leurs pouvoirs se cherchent dans l'onglet Évoluer : un lien y mène.
- * Une cellule fille pas encore ouverte dit ce qui manque, comment l'obtenir, et y mène.
- * Une ligne par cellule fille, pour en voir beaucoup d'un coup ; on touche celle qu'on veut,
- * et ses boutons attendent dans la barre collée en bas (ADR 0087).
+ * Le Centrosome (ADR 0087, repensé par l'ADR 0096), de haut en bas : ce qu'on a et ce que cela
+ * mange par heure ; ce qui naît, la file avec le temps qui reste et l'heure de fin ; les cellules
+ * filles qu'on peut faire naître, une ligne chacune avec « +1 » ; enfin, repliées, celles qui
+ * attendent encore leurs gènes. Toucher une ligne ouvre sa fiche (attaque, défense, ce qu'elle
+ * porte, ce qu'elle mange, le temps de naître) ; ses autres boutons sont dans la barre du bas.
  */
 export function TroopPanel({ state, lang, onOrder, onResearch, onGenes }: Props) {
-  const t = (key: TextKey): string => translate(lang, key);
-  const owned = troopsOwned(state);
-  const upkeep = upkeepRate(state);
-  const starving = upkeep > productionRate(state, "sugar");
   // À son palier ; une troupe des 27 chemins, seulement avec sa branche (RJ-04).
   const shown = TROOP_IDS.filter((id) => troopShown(state, id));
-  // La cellule fille que le joueur a touchée ; la barre du bas montre ses boutons.
+  const isOpen = (id: TroopId): boolean => troopUnlocked(state, id);
+  const { open, closed } = splitTroops(shown, isOpen);
+  // La cellule fille que le joueur a touchée ; sa fiche s'ouvre, la barre du bas montre ses boutons.
   const [chosen, setChosen] = useState<TroopId | null>(null);
-  const picked = pickedTroop(shown, (id) => troopUnlocked(state, id), chosen);
+  const picked = pickedTroop(shown, isOpen, chosen);
+  const line = (id: TroopId) => (
+    <TroopLine
+      key={id}
+      {...{ state, lang, onOrder }}
+      troop={id}
+      picked={id === picked}
+      onPick={() => {
+        setChosen(id);
+        noteGesture("troopSheet");
+      }}
+    />
+  );
 
   return (
     <div className="troops" data-testid="troops">
-      <p className="troops-head">
-        {t("label.troops")} <strong data-testid="troops-count">{owned}</strong>
-      </p>
-      <p className={`upkeep${starving ? " is-starving" : ""}`} data-testid="upkeep">
-        {t("label.upkeep")} : <ResourceIcon id="sugar" />
-        <strong>−{formatRate(upkeep, lang)}/s</strong>
-        {starving && <small>{t("state.starving")}</small>}
-      </p>
-      <ul className="troop-list">
-        {shown.map((id) => (
-          <TroopLine
-            key={id}
-            {...{ state, lang, onOrder }}
-            troop={id}
-            picked={id === picked}
-            onPick={() => {
-              setChosen(id);
-            }}
-          />
-        ))}
-      </ul>
-      <p className="troops-note">{t("label.upkeepText")}</p>
+      <TroopSummary state={state} lang={lang} />
+      <BirthQueue state={state} lang={lang} onOrder={onOrder} />
+      {open.length > 0 && (
+        <>
+          <h3 className="troops-title">{translate(lang, "centro.make.title")}</h3>
+          <ul className="troop-list">{open.map(line)}</ul>
+        </>
+      )}
+      <ClosedTroops count={closed.length} lang={lang}>
+        {closed.map(line)}
+      </ClosedTroops>
+      <p className="troops-note">{translate(lang, "label.upkeepText")}</p>
       {state.tier >= BALANCE.drills.tier && (
         <button
           type="button"
@@ -72,7 +74,7 @@ export function TroopPanel({ state, lang, onOrder, onResearch, onGenes }: Props)
           data-testid="troops-research"
           onClick={onResearch}
         >
-          {t("research.seeDrills")} →
+          {translate(lang, "research.seeDrills")} →
         </button>
       )}
       {picked !== null && (

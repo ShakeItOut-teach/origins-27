@@ -1,7 +1,7 @@
-import { MICRO, createPlayer, troopShown, troopUnlocked } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, troopShown, troopUnlocked } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { TROOP_IDS } from "@o27/data";
-import type { TroopId } from "@o27/data";
+import { BALANCE, TROOP_IDS } from "@o27/data";
+import type { Order, TroopId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -9,8 +9,8 @@ import { TroopBar } from "./TroopBar";
 import { TroopPanel } from "./TroopPanel";
 
 /**
- * Le Centrosome plein écran (décision du propriétaire du 09/12/2026, ADR 0087) : une ligne par
- * cellule fille, on en choisit une, ses boutons sont dans la barre du bas.
+ * Le Centrosome plein écran (ADR 0087), repensé (ADR 0096) : ce qu'on a, ce qui naît, ce qu'on
+ * peut faire naître ; les cellules fermées repliées ; la fiche de celle qu'on touche.
  */
 const T0 = 1_800_000_000_000;
 const nothing = (): void => undefined;
@@ -43,36 +43,101 @@ const bar = (state: PlayerState, troop: TroopId): string =>
   );
 const count = (html: string, pattern: RegExp): number => html.match(pattern)?.length ?? 0;
 
-describe("le Centrosome : une ligne par cellule fille", () => {
+/** Les ordres donnés l'un après l'autre, au même instant. */
+function ordered(state: PlayerState, orders: readonly Order[]): PlayerState {
+  return orders.reduce((current, order) => {
+    const result = applyOrder(current, order, current.now);
+    if (!result.ok) throw new Error(result.error);
+    return result.state;
+  }, state);
+}
+
+const hunters = (count: number): Order => ({ type: "trainTroop", troop: "hunter", count });
+
+describe("le Centrosome : ce qu'on peut faire naître d'abord, les cellules fermées repliées", () => {
   const state = player(true);
   const shown = TROOP_IDS.filter((id) => troopShown(state, id));
-  const locked = shown.find((id) => !troopUnlocked(state, id));
+  const open = shown.filter((id) => troopUnlocked(state, id));
+  const locked = shown.filter((id) => !troopUnlocked(state, id));
 
-  it("chaque cellule fille montrée a sa ligne, qu'on touche pour la choisir", () => {
-    expect(shown.length).toBeGreaterThan(4);
+  it("une ligne et un « +1 » par cellule fille ouverte ; les fermées ne sont pas dépliées", () => {
+    expect(open.length).toBeGreaterThan(2);
+    expect(locked.length).toBeGreaterThan(2);
     const html = panel(state);
-    expect(count(html, /data-testid="troop-pick-/g)).toBe(shown.length);
-    // Sans choix, la première qu'on peut faire naître est choisie, et elle seule.
+    expect(count(html, /data-testid="troop-pick-/g)).toBe(open.length);
+    expect(count(html, /data-testid="train-[a-z]+"/g)).toBe(open.length);
+    for (const id of locked) expect(html).not.toContain(`data-testid="troop-row-${id}"`);
+    expect(html).toMatch(/aria-expanded="false"[^>]*data-testid="troops-closed"/);
+    expect(html).toContain(`Fermées · ${String(locked.length)}`);
+  });
+
+  it("la cellule choisie ouvre sa fiche : attaque, défense, ce qu'elle porte, ce qu'elle mange, sa naissance", () => {
+    const html = panel(state);
     expect(count(html, /aria-pressed="true"/g)).toBe(1);
     expect(html).toMatch(/aria-pressed="true"[^>]*data-testid="troop-pick-hunter"/);
+    expect(count(html, /data-testid="troop-stats-/g)).toBe(1);
+    const sheet = /data-testid="troop-stats-hunter".*?<\/div><\/dl>/.exec(html)?.[0] ?? "";
+    for (const word of ["Attaque", "Défense", "Porte", "Mange", "Naît en"]) {
+      expect(sheet).toContain(word);
+    }
+    expect(sheet).toContain(" / h");
+    expect(html).toContain("Vitesse : la même pour toutes");
   });
 
-  it("une seule barre, celle de la cellule choisie ; « +1 » sur chaque ligne ouverte", () => {
+  it("le « ×2 » se dit en mots : contre quelle proie la cellule frappe double", () => {
     const html = panel(state);
-    expect(count(html, /data-testid="troop-bar"/g)).toBe(1);
-    expect(count(html, /data-testid="train-[a-z]+-max"/g)).toBe(1);
-    expect(html).toContain('data-testid="train-hunter-max"');
-    const open = shown.filter((id) => troopUnlocked(state, id));
-    expect(count(html, /data-testid="train-[a-z]+"/g)).toBe(open.length);
+    expect(html).toMatch(
+      /data-testid="troop-strong-hunter"[^]*?×2 contre les (amibes|proies molles)/,
+    );
+    expect(html).not.toContain('data-testid="troop-strong-carrier"');
   });
 
-  it("une cellule fermée : pas de « +1 », sa ligne dit ce qui manque", () => {
-    expect(locked).toBeDefined();
-    const id = locked ?? "toxic";
+  it("l'entretien se lit par heure, plus par seconde", () => {
+    const html = panel(ordered(state, [hunters(3)]));
+    const upkeep = /data-testid="upkeep".*?<\/p>/.exec(html)?.[0] ?? "";
+    expect(upkeep).toContain(" / h");
+    expect(upkeep).not.toMatch(/\/s</);
+  });
+});
+
+describe("la file des naissances (ADR 0096)", () => {
+  it("une naissance en cours n'éteint rien : « +1 », « Naître » et « Max » restent allumés", () => {
+    const busy = ordered(player(true), [hunters(3)]);
+    const html = panel(busy);
+    expect(html).not.toMatch(/disabled=""[^>]*data-testid="train-hunter"/);
+    expect(html).not.toMatch(/disabled=""[^>]*data-testid="train-hunter-max"/);
+    expect(html).toContain('data-testid="training"');
+    expect(html).toContain("en cours");
+  });
+
+  it("chaque lot a sa ligne, dans l'ordre, avec le temps qui reste et l'heure de fin", () => {
+    const queued = ordered(player(true), [
+      hunters(2),
+      { type: "trainTroop", troop: "swift", count: 1 },
+      hunters(4),
+    ]);
+    const html = panel(queued);
+    expect(count(html, /data-testid="birth-\d"/g)).toBe(3);
+    expect(html).toMatch(
+      /data-testid="birth-0"[^]*?× 2[^]*?data-testid="birth-1"[^]*?× 1[^]*?data-testid="birth-2"[^]*?× 4/,
+    );
+    expect(count(html, /fin \d{2}:\d{2}/g)).toBe(3);
+  });
+
+  it("une file pleine le dit ; seul le dernier lot peut encore grossir", () => {
+    let state = ordered(player(true), [hunters(1)]);
+    const sorts = ["swift", "armored"] as const;
+    for (let index = 0; index < BALANCE.training.queueSize; index++) {
+      state = ordered(state, [
+        { type: "trainTroop", troop: sorts[index % 2] ?? "swift", count: 1 },
+      ]);
+    }
+    const last = state.trainingQueue.at(-1)?.troop ?? "swift";
     const html = panel(state);
-    expect(html).not.toContain(`data-testid="train-${id}"`);
-    const line = new RegExp(`data-testid="troop-row-${id}".*?</li>`).exec(html)?.[0] ?? "";
-    expect(line).toContain("Il manque");
+    expect(html).toContain('data-testid="births-full"');
+    expect(html).toMatch(/disabled=""[^>]*data-testid="train-hunter"/);
+    expect(html).not.toMatch(new RegExp(`disabled=""[^>]*data-testid="train-${last}"`));
+    expect(bar(state, "hunter")).toContain('data-testid="troop-bar-full"');
   });
 });
 
@@ -91,17 +156,5 @@ describe("la barre de la cellule choisie", () => {
     expect(html).toMatch(/disabled=""[^>]*data-testid="train-hunter-max"/);
     expect(html).toContain('data-testid="missing-brief"');
     expect(html).toContain('data-testid="troop-cost-sugar"');
-  });
-
-  it("une naissance en cours : les boutons s'éteignent, la barre dit pourquoi", () => {
-    const rich = player(true);
-    const busy = {
-      ...rich,
-      training: { troop: "hunter" as const, remaining: 3, nextAt: T0 + 60_000 },
-    };
-    const html = bar(busy, "hunter");
-    expect(html).toMatch(/disabled=""[^>]*data-testid="train-hunter-max"/);
-    expect(html).toContain('data-testid="training"');
-    expect(bar(rich, "hunter")).not.toMatch(/disabled=""[^>]*data-testid="train-hunter-max"/);
   });
 });
