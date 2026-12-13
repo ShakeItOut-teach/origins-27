@@ -160,7 +160,7 @@ export function MapView(props: Props) {
         />
       )}
       <section
-        className="lens"
+        className="lens lens-drop"
         data-testid="map"
         aria-label={t("label.map")}
         hidden={hidden || world}

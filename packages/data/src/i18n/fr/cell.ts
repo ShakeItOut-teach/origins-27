@@ -107,6 +107,7 @@ export const frCell = {
   "counter.energyNext": "+1 · {t}",
   "label.cell": "Votre cellule",
   "label.cellFigure": "Fig. 1. — Votre cellule, vue au microscope.",
+  "label.dropFigure": "Fig. 2. — Vue dans une goutte de notre environnement proche.",
 
   "unit.hours": "h",
   "unit.days": "j",
