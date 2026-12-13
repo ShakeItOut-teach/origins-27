@@ -1433,10 +1433,6 @@ p {
   cursor: pointer;
 }
 
-.lexicon-open {
-  right: calc(var(--space-2) + var(--touch));
-}
-
 .league {
   display: flex;
   flex-direction: column;
@@ -2885,6 +2881,18 @@ body.trial {
   font-size: 16px;
   text-align: left;
   cursor: pointer;
+}
+
+/* Une entrée qui dit aussi ce qu'elle fera : la langue et, dessous, l'autre langue. */
+.menu-entry-text {
+  display: grid;
+  padding: var(--space-1) 0;
+}
+
+.menu-entry-text small {
+  color: var(--ink-soft);
+  font-weight: 500;
+  font-size: var(--font-size-2);
 }
 
 .menu-install {

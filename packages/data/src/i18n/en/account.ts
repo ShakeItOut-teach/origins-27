@@ -31,6 +31,8 @@ export const enAccount = {
   "menu.stats": "Statistics",
   "menu.cheat": "Cheating",
   "menu.delete": "Delete my account",
+  "menu.language": "Language: English",
+  "menu.words": "The words of the game: real words or plain words",
   "menu.back": "Back",
   "feedback.title": "Your opinion",
   "feedback.text": "What do you like? What bothers you? We read everything.",

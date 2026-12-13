@@ -422,23 +422,7 @@ export function App({
 
   return (
     <main className="page" data-tier={state.tier}>
-      <GlyphButton
-        glyph="lang"
-        name={t("action.switchLanguage")}
-        className="lang"
-        testId="lang"
-        onClick={onSwitchLang}
-      />
       <SeasonDay state={state} lang={lang} />
-      <GlyphButton
-        glyph="words"
-        name={t("action.lexicon")}
-        className="lang lexicon-open"
-        testId="lexicon-open"
-        onClick={() => {
-          setLexiconOpen(true);
-        }}
-      />
       {show("buildSlots") && (
         <HelpButton
           lang={lang}
@@ -497,6 +481,11 @@ export function App({
           lang={lang}
           tier={state.tier}
           onDeleted={onAccountDeleted}
+          onSwitchLang={onSwitchLang}
+          onWords={() => {
+            setAccountOpen(false);
+            setLexiconOpen(true);
+          }}
           onClose={() => {
             setAccountOpen(false);
           }}
