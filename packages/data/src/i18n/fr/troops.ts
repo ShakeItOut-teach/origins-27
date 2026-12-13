@@ -42,7 +42,6 @@ export const frTroops = {
   "hunt.lost": "Chasse perdue",
   "hunt.losses": "Cellules perdues",
 
-  "action.lexicon": "Les mots du jeu",
   "lexicon.title": "Les mots du jeu",
   "lexicon.intro":
     "Le jeu emploie les vrais mots de la biologie. Chacun est expliqué ci-dessous. Vous pouvez revenir aux mots simples quand vous voulez.",

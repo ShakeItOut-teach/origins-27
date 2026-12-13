@@ -149,12 +149,12 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
-  border-top: 1px solid var(--grid);
+  border-top: 1px solid var(--rule);
 }
 
 /* Les cellules de rang 2 commencent sous un double filet. */
 .troop-line:not(.is-rank2) + .troop-line.is-rank2 {
-  border-top: 3px double var(--grid);
+  border-top: 3px double var(--rule);
 }
 
 .troop-pick {
@@ -206,6 +206,12 @@
   font-size: var(--font-size-2);
 }
 
+/* Sur le papier foncé de la ligne choisie, le texte reste à l'encre (charte, § 3). */
+.troop-line.is-picked .troop-line-strong,
+.troop-line.is-picked .troop-line-lack {
+  color: var(--ink);
+}
+
 .troop-line-strong svg,
 .troop-line .cost svg {
   width: 14px;
@@ -255,7 +261,7 @@
 }
 
 .troop-stats-grid dt {
-  color: var(--ink-soft);
+  color: var(--ink);
   font-size: var(--font-size-1);
   font-variant-caps: all-small-caps;
   letter-spacing: 0.12em;
@@ -280,7 +286,7 @@
 
 .troop-stats-note {
   margin: 0;
-  color: var(--ink-soft);
+  color: var(--ink);
   font-size: var(--font-size-2);
   font-style: italic;
 }
@@ -288,7 +294,7 @@
 /* Les cellules fermées, repliées sous un double filet : un toucher les déplie. */
 .troops-closed {
   display: grid;
-  border-top: 3px double var(--grid);
+  border-top: 3px double var(--rule);
 }
 
 .troops-closed-toggle {

@@ -100,6 +100,8 @@ export const frCell = {
   "counter.rate.loss": "−{n} par minute",
   "counter.rateShort.gain": "+{n}/min",
   "counter.rateShort.loss": "−{n}/min",
+  "amount.thousands": "{n}k",
+  "amount.millions": "{n}M",
   "counter.cap": "max {n}",
   "counter.of": "/{n}",
   "counter.energyNext": "+1 · {t}",
@@ -169,7 +171,6 @@ export const frCell = {
   "resource.sheet.cap": "Votre réserve en garde au plus {n}.",
   "resource.sheet.full":
     "Réserve pleine : la cellule n’en produit plus tant que vous n’en dépensez pas.",
-  "resource.sheet.rate": "{n} par minute",
   "resource.sheet.more": "Pour en avoir plus",
   "resource.sheet.keep": "Pour en garder plus",
   "resource.sheet.where": "Où en trouver",
