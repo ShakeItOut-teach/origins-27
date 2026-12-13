@@ -1,0 +1,10 @@
+/*
+ * L'en-tête d'une rubrique de l'onglet Évoluer : le titre de la planche, et en haut à droite le
+ * « ? » qui déplie l'aide de la rubrique (HelpFold.tsx). La phrase, une fois ouverte, se lit
+ * sous le double filet.
+ */
+.research-head {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+}

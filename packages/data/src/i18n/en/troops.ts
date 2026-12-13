@@ -173,11 +173,12 @@ export const enTroops = {
   "stat.losses": "Losses in combat",
   "action.drill": "Research",
   "drills.done": "Power acquired",
-  "label.autoHarvest": "Auto harvest",
-  "autoHarvest.text":
-    "When your cells come back from a harvest, they set off again on their own to the nearest place, as long as energy and room in the store remain.",
-  "state.on": "on",
-  "state.off": "off",
+  "autoHarvest.name": "Automatic harvest",
+  "autoHarvest.stateOn": "On",
+  "autoHarvest.stateOff": "Off",
+  "autoHarvest.on":
+    "After each harvest, your cells set off again on their own to the nearest place, while energy and room remain.",
+  "autoHarvest.off": "After a harvest, your cells stay at home.",
 
   "troop.eurypterid.name": "Scorpion",
   "troop.eurypterid.role": "Rank 5. Hits forty-five times harder than a rank 1 cell.",

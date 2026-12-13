@@ -1,30 +1,65 @@
 import type { PlayerState } from "@o27/core";
+import { queueLines } from "../game/buildQueue";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { OrganelleIcon } from "./icons";
+import { OrganelleIcon, ResourceIcon } from "./icons";
 import "./BuildQueue.css";
 
 interface Props {
-  readonly queue: PlayerState["buildQueue"];
+  readonly state: PlayerState;
   readonly lang: Lang;
   readonly onUnqueue: () => void;
 }
 
-/** La file des constructions qui attendent leur tour, sous la cellule. Rien si elle est vide. */
-export function BuildQueue({ queue, lang, onUnqueue }: Props) {
-  if (queue.length === 0) return null;
+/**
+ * La file des constructions, sous la cellule : chaque chantier qui attend son tour, dans
+ * l'ordre, comme les lignes d'un sommaire. L'organite et le niveau visé, ce qu'il a coûté, sa
+ * durée et l'heure de fin prévue. Le dernier porte le bouton qui le retire. Rien si elle est vide.
+ */
+export function BuildQueue({ state, lang, onUnqueue }: Props) {
+  const lines = queueLines(state, lang);
+  if (lines.length === 0) return null;
   return (
-    <div className="build-queue" data-testid="build-queue">
-      <span className="build-queue-label">{translate(lang, "queue.label")}</span>
-      {queue.map((entry, index) => (
-        <span key={index} className="build-queue-item">
-          <OrganelleIcon id={entry.organelle} />
-          {entry.toLevel}
-        </span>
-      ))}
-      <button type="button" className="link-button" data-testid="unqueue" onClick={onUnqueue}>
-        {translate(lang, "queue.remove")}
-      </button>
-    </div>
+    <section className="build-queue" data-testid="build-queue" aria-labelledby="build-queue-title">
+      <h3 className="build-queue-title" id="build-queue-title">
+        {translate(lang, "queue.label")}
+      </h3>
+      <ol className="build-queue-list">
+        {lines.map((line) => (
+          <li key={line.key} className="build-queue-line" data-testid="build-queue-line">
+            <span className="build-queue-rank" aria-hidden="true">
+              {line.rank}
+            </span>
+            <OrganelleIcon id={line.organelle} />
+            <span className="build-queue-what">
+              <span className="build-queue-name">
+                {line.name} <span className="build-queue-level">{line.level}</span>
+              </span>
+              <span className="build-queue-facts">
+                {line.costs.map((cost) => (
+                  <span key={cost.id} className="build-queue-cost">
+                    <ResourceIcon id={cost.id} />
+                    {cost.amount}
+                  </span>
+                ))}
+                <span className="build-queue-when">{line.when}</span>
+              </span>
+            </span>
+            {line.removeLabel !== null && (
+              <button
+                type="button"
+                className="build-queue-remove"
+                aria-label={line.removeLabel}
+                data-testid="unqueue"
+                onClick={onUnqueue}
+              >
+                {translate(lang, "queue.remove")}
+              </button>
+            )}
+          </li>
+        ))}
+      </ol>
+      <p className="build-queue-note">{translate(lang, "queue.note")}</p>
+    </section>
   );
 }

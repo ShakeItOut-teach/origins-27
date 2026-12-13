@@ -58,8 +58,6 @@ export const frComfort = {
   "map.filterCount": "Calques · {n}/{m}",
   "map.filterMark": "{n}/{m}",
   "map.eventsCount": "Événements · {n}",
-  "map.autoHarvestState": "Récolte auto : {state}",
-  "map.onMark": "✓",
   "map.layer.marches": "Mes marches",
   "map.layer.allies": "Alliés",
   "map.layer.rivals": "Rivaux",

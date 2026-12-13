@@ -263,6 +263,7 @@ export {
   isHigherLevel,
   plannedLevel,
   queueHasRoom,
+  queueSchedule,
   modifierPercent,
   productionRate,
   tapYield,
@@ -299,6 +300,7 @@ export {
 } from "./spy";
 export type { SpyReveal } from "./spy";
 export { nucleusCap, nucleusPercent } from "./stats";
+export type { QueuedPlan } from "./stats";
 // Les combats entre humains : garde-fous, espionnage, renforts, et le combat joué par le serveur.
 export {
   attacksToday,

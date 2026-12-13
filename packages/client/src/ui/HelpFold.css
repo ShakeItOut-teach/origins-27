@@ -1,0 +1,56 @@
+/*
+ * L'aide repliée d'une page (HelpFold.tsx) : un « ? » sur un petit carré de papier cerclé d'un
+ * filet, posé en haut à droite, à hauteur du numéro de planche. La zone que l'on touche fait
+ * 44 px ; le carré dessiné, moins. Ouverte, la phrase se lit sous le titre, en italique pâle,
+ * comme une note de bas de planche.
+ */
+.help-fold {
+  position: absolute;
+  top: calc(-1 * var(--space-4));
+  right: calc(-1 * var(--space-2));
+  z-index: var(--layer-plate-legend);
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.help-fold-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper) var(--paper-grain);
+  font-family: var(--font-title);
+  font-size: var(--font-size-4);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.help-fold.is-open .help-fold-mark {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.help-fold:focus-visible {
+  outline: 3px solid var(--prussian);
+  outline-offset: -4px;
+}
+
+.help-fold-text {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--font-size-3);
+  font-style: italic;
+}
+
+.help-fold-text[hidden] {
+  display: none;
+}
