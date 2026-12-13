@@ -144,6 +144,39 @@ export function plannedLevel(state: PlayerState, organelle: OrganelleId): number
   return level;
 }
 
+/** Un chantier de la file, et ce qu'on en prévoit : sa durée, son début et sa fin. */
+export interface QueuedPlan {
+  readonly organelle: OrganelleId;
+  readonly toLevel: number;
+  /** Ce qu'il a coûté, payé d'avance : ce que rendrait son retrait. */
+  readonly paid: PlayerState["buildQueue"][number]["paid"];
+  readonly durationMs: number;
+  readonly startsAt: number;
+  readonly endsAt: number;
+}
+
+/**
+ * Ce que l'on prévoit de la file, dans l'ordre : chaque chantier démarre quand le précédent
+ * s'achève, avec la durée qu'il aura alors, les chantiers d'avant faits (un Noyau monté rend la
+ * suite plus rapide). Si rien d'autre ne change d'ici là (une évolution, une aide de
+ * l'alliance), c'est exactement ce que fera le moteur.
+ */
+export function queueSchedule(state: PlayerState): QueuedPlan[] {
+  const current = state.construction;
+  let at = current?.endsAt ?? state.now;
+  let organelles =
+    current === null
+      ? state.organelles
+      : { ...state.organelles, [current.organelle]: current.toLevel };
+  return state.buildQueue.map((entry) => {
+    const durationMs = levelDuration({ ...state, organelles }, entry.organelle, entry.toLevel);
+    const startsAt = at;
+    at += durationMs;
+    organelles = { ...organelles, [entry.organelle]: entry.toLevel };
+    return { ...entry, durationMs, startsAt, endsAt: at };
+  });
+}
+
 /** Vrai si un chantier de plus peut attendre dans la file. */
 export function queueHasRoom(state: PlayerState): boolean {
   return state.tier >= BALANCE.buildQueue.tier && state.buildQueue.length < BALANCE.buildQueue.size;
