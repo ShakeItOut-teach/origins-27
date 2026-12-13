@@ -68,7 +68,7 @@ function RateLine(props: {
  * Un compteur de ressource : l'icône, le nombre, ce que la réserve garde au plus, son nom, le
  * gain par minute. Il se touche : sa fiche dit d'où vient la ressource (retour du 13/12/2026).
  */
-function Counter(p: {
+export function ResourceCounter(p: {
   readonly id: ResourceId;
   readonly props: Props;
   readonly onOpen: (id: ResourceId) => void;
@@ -145,7 +145,7 @@ export function Counters(props: Props) {
     <>
       <header className="counters" ref={bar}>
         {props.ids.map((id) => (
-          <Counter
+          <ResourceCounter
             key={id === "sugar" ? `${id}-${String(props.fullFlash)}` : id}
             id={id}
             props={props}

@@ -46,6 +46,11 @@
   pointer-events: auto;
 }
 
+.counter-button:focus-visible {
+  outline: 3px solid var(--iodine);
+  outline-offset: 2px;
+}
+
 .counter {
   display: grid;
   grid-template-columns: auto auto;

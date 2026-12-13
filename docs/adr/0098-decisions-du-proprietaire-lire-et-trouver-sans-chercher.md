@@ -42,7 +42,10 @@ Ses mots, pour ce qui est tranché ici :
 4. **Toucher une ressource ouvre sa fiche** : ce qu'on a sur ce que la réserve garde, le gain par
    minute, les organites qui en donnent plus (production ou récolte) et leur niveau, ceux qui
    agrandissent la réserve, et où en trouver. N'y paraît que ce qui est débloqué
-   (`client/src/game/resourceFacts.ts`). « Le stock total » : la quantité qu'on a et le plafond
+   (`client/src/game/resourceFacts.ts`). Les chemins et les organites viennent des données et du
+   moteur, et un test les y compare : les lieux de la goutte (sucre, briques), les gisements de
+   l'océan (les trois, carcasses comprises), le butin d'un pillage (les trois). Chaque compteur
+   est un bouton haut d'un doigt, dans l'océan aussi. « Le stock total » : la quantité qu'on a et le plafond
    de la réserve (lecture confirmée par le propriétaire le 13/12/2026 : « Oui c'est bien ça le
    stock total »).
 
