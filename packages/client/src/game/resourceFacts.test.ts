@@ -1,6 +1,7 @@
 import {
   capacity,
   createPlayer,
+  gatherOffer,
   loadLoot,
   oceanDeposits,
   placeOffer,
@@ -10,6 +11,7 @@ import { PLACE_RESOURCE, RESOURCE_IDS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { resourceFacts } from "./resourceFacts";
+import { translate } from "./text";
 import { isVisible } from "./unlock";
 
 const at = (tier: number) => ({ ...createPlayer(1, 0, 1000), tier });
@@ -83,11 +85,33 @@ describe("la fiche d'une ressource dit ce que fait le moteur (2e relecture du ga
 
   it("l'organite qui récolte mieux aide toutes les ressources des gisements, protéines comprises", () => {
     const top = at(29);
+    // Ce que le moteur charge sur un gisement de chaque sorte, sans puis avec l'appareil de Golgi.
+    const boosted = new Set<ResourceId>();
+    for (const deposit of oceanDeposits(7, 0, 0)) {
+      const plain = gatherOffer(top, deposit, 0).loot;
+      const golgi = gatherOffer(
+        { ...top, organelles: { ...top.organelles, golgi: 5 } },
+        deposit,
+        0,
+      ).loot;
+      if (golgi > plain) boosted.add(PLACE_RESOURCE[deposit.kind]);
+    }
+    expect(boosted.has("proteins")).toBe(true);
     for (const resource of RESOURCE_IDS) {
-      const gathered = Object.values(PLACE_RESOURCE).includes(resource);
-      expect(resourceFacts(top, resource).makers.includes("golgi")).toBe(gathered);
+      expect(resourceFacts(top, resource).makers.includes("golgi")).toBe(boosted.has(resource));
     }
     expect(resourceFacts(top, "proteins").makers).toContain("lysosome");
     expect(resourceFacts(top, "sugar").makers).not.toContain("lysosome");
+  });
+
+  it("ne nomme pas une mécanique avant son palier : pas de ligue quand les coffres s'ouvrent", () => {
+    const tier = opening("dailyQuests");
+    expect(isVisible("leagues", tier)).toBe(false);
+    for (const lang of ["fr", "en"] as const) {
+      const said = resourceFacts(at(tier), "sugar")
+        .ways.map((key) => translate(lang, key))
+        .join(" ");
+      expect(said.toLowerCase()).not.toMatch(/ligue|league/);
+    }
   });
 });

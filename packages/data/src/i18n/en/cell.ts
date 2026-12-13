@@ -172,5 +172,5 @@ export const enCell = {
   "resource.way.ocean": "In the ocean: harvest the deposits; carcasses give proteins.",
   "resource.way.hunt": "With your troops: hunt the prey.",
   "resource.way.raid": "At your rivals: a successful raid brings some back.",
-  "resource.way.chest": "Chests (daily quests, challenges, leagues) hold some.",
+  "resource.way.chest": "Chests hold some.",
 } as const satisfies Record<keyof typeof frCell, string>;

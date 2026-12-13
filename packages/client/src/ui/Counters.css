@@ -46,8 +46,9 @@
   pointer-events: auto;
 }
 
+/* L'anneau du clavier : le bleu de Prusse, bien visible sur le papier de la barre (règle F-11). */
 .counter-button:focus-visible {
-  outline: 3px solid var(--iodine);
+  outline: 3px solid var(--prussian);
   outline-offset: 2px;
 }
 

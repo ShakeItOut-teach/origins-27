@@ -174,5 +174,5 @@ export const frCell = {
     "Dans l’océan : récoltez les gisements ; les carcasses donnent des protéines.",
   "resource.way.hunt": "Avec vos troupes : chassez les proies.",
   "resource.way.raid": "Chez les rivaux : un pillage réussi en rapporte.",
-  "resource.way.chest": "Les coffres (quêtes du jour, défis, ligues) en contiennent.",
+  "resource.way.chest": "Les coffres en contiennent.",
 } as const;
