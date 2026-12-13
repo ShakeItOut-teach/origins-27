@@ -5,8 +5,9 @@ l'ancien jeu (`js/05-troupes.js`, `js/27-saison.js`), adaptées au nouveau.
 
 ## Récolte automatique (palier 4)
 
-Un bouton « Récolte auto » sur la goutte, avec une phrase d'explication dessous (depuis
-l'ADR 0090 : une icône gravée, une coche au coin quand elle est en marche). Enclenchée,
+Un interrupteur écrit sous la goutte, « Récolte automatique » avec son état (« Activée » ou
+« Désactivée »), et dessous une phrase qui dit ce que font les cellules (ADR 0097 ; avant, une
+icône gravée avec une coche au coin, ADR 0090). Enclenchée,
 les cellules qui rentrent d'une récolte repartent aussitôt : dans la goutte, vers le lieu
 disponible le plus proche ; dans l'océan, vers le même gisement s'il en reste, sinon vers le
 plus proche. Elles s'arrêtent quand l'énergie manque ou que la réserve est pleine. Le moteur

@@ -57,8 +57,6 @@ export const enComfort = {
   "map.filterCount": "Layers · {n}/{m}",
   "map.filterMark": "{n}/{m}",
   "map.eventsCount": "Events · {n}",
-  "map.autoHarvestState": "Auto harvest: {state}",
-  "map.onMark": "✓",
   "map.layer.marches": "My marches",
   "map.layer.allies": "Allies",
   "map.layer.rivals": "Rivals",

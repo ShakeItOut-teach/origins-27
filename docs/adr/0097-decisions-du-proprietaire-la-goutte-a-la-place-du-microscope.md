@@ -1,4 +1,4 @@
-# ADR 0097 — Les décisions du propriétaire : la goutte à la place du microscope
+# ADR 0097 — Les décisions du propriétaire : la goutte à la place du microscope, et ce que disent ses boutons
 
 Date : 2026-12-13 · État : acceptée (retours du propriétaire du 13/12/2026, après avoir joué)
 
@@ -18,6 +18,18 @@ sautait. Deux causes : chaque page centrait sa planche selon ce qu'il y avait de
 légende et la file des chantiers d'un côté, le texte de la récolte auto de l'autre), et la
 goutte laissait à gauche la place de la colonne des repères (ADR 0090, point 4), ce qui la
 rétrécissait.
+
+Sur la récolte automatique (le bouton gravé en haut à droite de la goutte, avec sa coche,
+ADR 0090), mot pour mot :
+
+> « Pour la récolte automatique il faut préciser ce que le bouton fait, trop difficile à
+> comprendre autrement, quand on l'active ou la désactive. »
+
+Ce que fait vraiment la récolte auto, dans le moteur (`autoHarvest`, `core/src/expeditions.ts`) :
+quand des cellules rentrent d'une récolte qui n'a pas été rappelée, elles repartent aussitôt,
+dans la goutte vers le lieu disponible le plus proche, dans l'océan vers le même gisement s'il
+en reste, sinon vers le plus proche ; elles ne partent pas si la réserve de cette ressource est
+pleine, ni sans énergie. L'activer n'envoie personne tout de suite : cela joue au prochain retour.
 
 Ce qui n'est pas entre guillemets n'est pas de lui.
 
@@ -39,6 +51,20 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
 3. **La goutte a sa légende**, dans le même style que celle de la cellule (charte, § 6,
    « Planche noire ») : « Fig. 2. — Vue dans une goutte de notre environnement proche. »
    (en anglais : « Fig. 2. — Seen in a drop of our nearby waters. »).
+4. **La récolte automatique s'écrit en mots, sous la légende de la goutte.** Elle quitte les
+   boutons gravés sans texte de l'ADR 0090 (point 1, la dernière ligne du tableau ; la coche du
+   point 2) et devient un interrupteur de papier (`ui/AutoHarvestSwitch.tsx`) : son icône
+   gravée, son nom « Récolte automatique », et son état sur une étiquette, « Activée » (à
+   l'encre) ou « Désactivée » (en pointillé) : l'état se lit au mot et à la forme. Dessous, une
+   ligne dit ce que font les cellules dans cet état :
+   - activée : « Après chaque récolte, vos cellules repartent seules vers le lieu le plus
+     proche, tant qu'il reste énergie et place. » ;
+   - désactivée : « Après une récolte, vos cellules restent à la maison. »
+5. **Le retour du toucher** : après un toucher, l'étiquette change de mot et la ligne du dessous
+   se pose de nouveau (8 px, `--dur-appear`, rien si le joueur a demandé moins d'animations) ;
+   elle est annoncée aux lecteurs d'écran. L'interrupteur est un vrai interrupteur pour eux
+   (`role="switch"`, `aria-checked`). La ligne remplace le long paragraphe qui était toujours
+   écrit sous la goutte, quel que soit l'état.
 
 ## Ce que cela coûte
 
@@ -48,8 +74,12 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
   de ce qui est sous la goutte passe sous la rangée des rubriques tant qu'on ne défile pas.
 - Si la colonne des repères porte quatre icônes à la fois, la dernière peut passer devant le
   bord du disque, sur la goutte comme sur la cellule (c'était déjà le cas sur la cellule).
+- Sous la goutte, l'interrupteur et sa ligne prennent la place du paragraphe d'avant ; c'est cette
+  ligne qui passe sous la rangée des rubriques tant qu'on ne défile pas (voir plus haut). La
+  légende de la planche se tient à 12 px d'elle au lieu de 24, sur les deux onglets.
 
 ## La mesure (C-17)
 
 Aucune mécanique nouvelle : la goutte garde ses mesures (ordres envoyés depuis elle, noms lus
-par un appui long, `glyphName`).
+par un appui long, `glyphName`), et la récolte auto la sienne, l'ordre `setAutoHarvest` compté
+dans `usage_ordres`.
