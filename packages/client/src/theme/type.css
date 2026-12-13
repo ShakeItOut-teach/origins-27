@@ -1,0 +1,8 @@
+/*
+ * Les tailles de texte qu'aucune feuille n'écrit (ADR 0098, charte § 4). Un <small> prend par
+ * défaut « smaller », environ 0,83 fois son parent : sous un parent de 13 px, il tomberait sous
+ * 12 px. Il garde cette proportion, sans jamais descendre sous la plus petite taille de l'échelle.
+ */
+small {
+  font-size: max(var(--font-size-1), 0.83em);
+}

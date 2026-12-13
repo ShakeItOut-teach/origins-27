@@ -27,7 +27,10 @@ Ses mots, pour ce qui est tranché ici :
    tout `.arc(` dans les planches.
 2. **Le texte est plus épais et jamais sous 12 px.** Spectral passe de la graisse 400 à 500
    pour le texte et les légendes (le 500 n'était pas chargé : ce qui le demandait retombait sur
-   le 400) ; l'échelle des tailles commence à 12 px au lieu de 11. La charte (§ 4) le dit.
+   le 400) ; l'échelle des tailles commence à 12 px au lieu de 11. Aucune taille relative ne
+   descend sous celle du parent (le « /10 » de l'énergie, à 0,5 em, tombait à 9,5 px), et un
+   `<small>` sans taille écrite garde au moins 12 px (`client/src/theme/type.css`). La charte
+   (§ 4) le dit.
 
 ## Ce que cela change dans les décisions d'avant
 

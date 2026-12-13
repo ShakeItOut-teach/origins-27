@@ -32,6 +32,25 @@ describe("un texte qui se lit sur un téléphone (ADR 0098, charte § 4)", () =>
     expect(tiny).toEqual([]);
   });
 
+  it("aucune taille relative ne descend sous la taille du parent : elle tomberait sous 12 px", () => {
+    // 0,5 em d'un chiffre de 19 px donnait 9,5 px (relecture du gardien) : une petite taille
+    // s'écrit avec l'échelle (var(--font-size-1)), jamais en fraction du parent.
+    const shrinking = sheets.flatMap(({ path, text }) =>
+      [...text.matchAll(/font-size:\s*(?:(\d*\.?\d+)(r?em|%)|(smaller|x-small|xx-small|small)\b)/g)]
+        .filter(
+          (found) => found[3] !== undefined || Number(found[1]) < (found[2] === "%" ? 100 : 1),
+        )
+        .map((found) => `${path} : ${found[0]}`),
+    );
+    expect(shrinking).toEqual([]);
+  });
+
+  it("un <small> sans taille écrite ne descend jamais sous 12 px", () => {
+    const rule = /\nsmall\s*\{([^}]*)\}/.exec(read("theme/type.css"))?.[1] ?? "";
+    expect(rule).toMatch(/font-size:\s*max\(var\(--font-size-1\),/);
+    expect(read("main.tsx")).toContain('import "./theme/type.css";');
+  });
+
   it("Spectral est chargé en 500 (droit et italique), jamais en 400", () => {
     const main = read("main.tsx");
     expect(main).toContain('"@fontsource/spectral/500.css"');

@@ -5,6 +5,7 @@ import "@fontsource/spectral/500-italic.css";
 import "@fontsource/spectral/600.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "./theme/tokens.css";
+import "./theme/type.css";
 import "./theme/app.css";
 import "./ui/OrganelleSheet.css";
 import "./theme/plate.css";

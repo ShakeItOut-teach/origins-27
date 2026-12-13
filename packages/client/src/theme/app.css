@@ -1892,7 +1892,7 @@ a.button {
 
 .banner-tag {
   font-family: var(--font-number);
-  font-size: 0.7em;
+  font-size: var(--font-size-1);
   color: var(--ink-soft);
 }
 
