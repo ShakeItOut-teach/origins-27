@@ -18,6 +18,9 @@ Ses mots, pour ce qui est tranché ici :
 
 > « On ne voit pas la quantité max de stockage. »
 
+> « Quand on ouvre un coffre l'énergie et les ressources glissent dans. Ltre stock, comme pour
+> les clics vers l'ATP. »
+
 > « Clicker sur la ressource indique ce qui permet de l'augmenter et ou la trouver. Ça indiqué
 > le stock total aussi »
 
@@ -48,6 +51,11 @@ Ses mots, pour ce qui est tranché ici :
    est un bouton haut d'un doigt, dans l'océan aussi. « Le stock total » : la quantité qu'on a et le plafond
    de la réserve (lecture confirmée par le propriétaire le 13/12/2026 : « Oui c'est bien ça le
    stock total »).
+5. **Le butin d'un coffre vole jusqu'aux compteurs.** Il volait déjà, mais sous le voile sombre
+   du coffre : rien ne se voyait, et l'énergie ne volait pas. Quand le joueur referme le coffre ou
+   passe au suivant, chaque ressource et l'énergie partent de l'endroit où elles étaient écrites
+   (`client/src/game/lootFlight.ts`). Les accélérateurs vont au stock, sans vol. Rien ne vole
+   avec « réduire les animations ».
 
 ## Ce que cela change dans les décisions d'avant
 
