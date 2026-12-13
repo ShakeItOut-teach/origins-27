@@ -1435,21 +1435,6 @@ p {
   right: calc(var(--space-2) + var(--touch));
 }
 
-.league {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border: var(--line);
-  border-radius: var(--radius);
-  background: var(--paper-deep);
-}
-
-.league-name strong {
-  font-family: var(--font-title);
-  font-size: 22px;
-}
-
 .rank-tabs {
   display: flex;
   flex-wrap: wrap;
