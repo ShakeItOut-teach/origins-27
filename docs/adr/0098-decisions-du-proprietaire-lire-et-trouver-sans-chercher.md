@@ -21,6 +21,8 @@ Ses mots, pour ce qui est tranché ici :
 > « Quand on ouvre un coffre l'énergie et les ressources glissent dans. Ltre stock, comme pour
 > les clics vers l'ATP. »
 
+> « Quêtes et stock doivent rester en haut, epinglées. »
+
 > « Clicker sur la ressource indique ce qui permet de l'augmenter et ou la trouver. Ça indiqué
 > le stock total aussi »
 
@@ -56,6 +58,8 @@ Ses mots, pour ce qui est tranché ici :
    passe au suivant, chaque ressource et l'énergie partent de l'endroit où elles étaient écrites
    (`client/src/game/lootFlight.ts`). Les accélérateurs vont au stock, sans vol. Rien ne vole
    avec « réduire les animations ».
+6. **La rangée des rubriques reste épinglée en haut** de la page quand elle défile, sous la barre
+   des compteurs (nouvelle couche `--layer-rubrics`). Sur la carte, elle reste posée en bas.
 
 ## Ce que cela change dans les décisions d'avant
 
@@ -63,6 +67,11 @@ Ses mots, pour ce qui est tranché ici :
   compteurs de ressource eux-mêmes, qui ouvrent leur fiche. Dans l'océan aussi : un toucher sur
   un compteur ouvre sa fiche au lieu d'atteindre la case dessous.
 - **Charte, § 4.** Graisse 500 pour le texte, échelle de 12 à 40 px.
+
+## Lectures de notre part (proposition, pas de lui)
+
+- « Quêtes et stock doivent rester en haut » : nous l'appliquons à la rangée des rubriques de
+  tous les onglets, pour que le jeu se comporte partout de la même façon.
 
 ## Mesure (règle C-17)
 
