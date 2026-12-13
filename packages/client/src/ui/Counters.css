@@ -32,6 +32,20 @@
   padding-top: calc(var(--counters-room) + var(--space-4));
 }
 
+/* Un compteur de ressource se touche, lui (retour du 13/12/2026) : il ouvre sa fiche. Le reste de
+   la barre laisse passer le doigt. */
+.counter-button {
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
 .counter {
   display: grid;
   grid-template-columns: auto auto;
@@ -85,8 +99,20 @@
   --counter-label-tone: var(--eosin);
 }
 
-.counter-rate {
+/* Sous le nombre : le gain par minute, puis ce que la réserve garde au plus (retour du 13/12/2026). */
+.counter-sub {
   grid-column: 1 / -1;
+  display: grid;
+  white-space: nowrap;
+}
+
+.counter-cap {
+  font-family: var(--font-number);
+  font-size: var(--font-size-1);
+  color: var(--ink-soft);
+}
+
+.counter-rate {
   white-space: nowrap;
   font-family: var(--font-number);
   font-size: var(--font-size-1);
@@ -147,7 +173,7 @@
 /* Quatre compteurs sur un téléphone : on resserre, pour qu'ils tiennent d'ordinaire sur une ligne. */
 @media (max-width: 420px) {
   .counters {
-    column-gap: var(--space-3);
+    column-gap: var(--space-2);
   }
 
   .counters:has(.counter-energy) .counter-value {
@@ -179,7 +205,7 @@
   height: var(--counters-ocean-line);
 }
 
-.page:has(.lens-world) .counter-rate {
+.page:has(.lens-world) .counter-sub {
   display: none;
 }
 
