@@ -2304,6 +2304,9 @@ ADR 0054, 0055, 0057 et 0058).
   minute du joueur, ni le programme de mise en réserve ne sont joués en vrai.
 - **Terminé quand :** « Naître → toucher → construire la Centrale » à 375 px sur le site
   construit ; livre le contrôle **F-22 « parcours de bout en bout (Playwright) en CI »**.
+  Le parcours mesure aussi la place de la planche (ADR 0097, en remplacement d'un test qui
+  lisait la feuille de style) : à 375 × 812 et à 1280 × 800, avec et sans le bandeau du tuto,
+  la boîte de la cellule (onglet Cellule) et celle de la goutte (onglet Carte) sont égales.
 - **Attend :** R-102
 - **Écarts couverts :** données n° 6 ; socle n° 29
 
