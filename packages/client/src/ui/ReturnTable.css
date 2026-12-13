@@ -19,7 +19,7 @@
 .return-table thead th {
   color: var(--ink-soft);
   font-size: var(--font-size-1);
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   vertical-align: bottom;
@@ -31,7 +31,7 @@
 }
 
 .return-table tbody th {
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .return-table tbody th svg {
