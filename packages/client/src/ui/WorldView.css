@@ -22,7 +22,8 @@
 /*
  * La grande carte : l'océan, ses boutons de coin, les noms et les isobathes. Ces règles vivaient
  * dans theme/app.css, chargé au premier écran ; elles ne servent qu'à la carte, chargée à la
- * demande (règle F-09 : une feuille par écran).
+ * demande (règle F-09 : une feuille par écran). Ses classes à elle portent le nom de la carte,
+ * `world-…`.
  */
 /* La grande carte */
 
@@ -53,15 +54,15 @@
   right: var(--space-3);
 }
 
-.lens-world .lens-corner {
+.lens-world .world-corner {
   bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
 }
 
-.lens-world .lens-corner-left {
+.lens-world .world-corner-left {
   left: var(--space-3);
 }
 
-.lens-world .lens-corner-right {
+.lens-world .world-corner-right {
   right: var(--space-3);
 }
 
@@ -105,7 +106,7 @@
 }
 
 /* Le nom d'un rival ou d'un prédateur, au-dessus de lui sur la carte. */
-.organism-name {
+.world-organism-name {
   position: absolute;
   bottom: 100%;
   left: 50%;
@@ -122,16 +123,16 @@
   pointer-events: none;
 }
 
-.organism-name.is-predator {
+.world-organism-name.is-predator {
   color: var(--gamboge);
   font-weight: 600;
 }
 
-.organism.is-closed .organism-name {
+.organism.is-closed .world-organism-name {
   opacity: 0.6;
 }
 
-.isobath {
+.world-isobath {
   position: absolute;
   transform: translate(-50%, -50%);
   padding: 1px 6px;
@@ -147,12 +148,12 @@
   pointer-events: none;
 }
 
-.isobath-day {
+.world-isobath-day {
   display: block;
   opacity: 0.75;
 }
 
-.lens-corner {
+.world-corner {
   position: absolute;
   bottom: -6px;
   width: 44px;
@@ -169,20 +170,20 @@
   cursor: pointer;
 }
 
-.lens-corner:disabled {
+.world-corner:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-.lens-corner-left {
+.world-corner-left {
   left: -6px;
 }
 
-.lens-corner-right {
+.world-corner-right {
   right: -6px;
 }
 
-.lens-corner:focus-visible {
+.world-corner:focus-visible {
   outline: 3px solid var(--gamboge);
   outline-offset: 2px;
 }

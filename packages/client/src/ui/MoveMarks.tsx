@@ -73,7 +73,7 @@ export function MoveMarks(props: {
           return (
             <span
               key={`${String(water.x)}:${String(water.y)}`}
-              className="isobath move-water"
+              className="world-isobath move-water"
               style={at(point)}
               data-testid="rich-water"
             >

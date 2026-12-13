@@ -32,7 +32,7 @@
 }
 
 /* Le nom des eaux riches, écrit sur l'eau comme une profondeur. */
-.isobath.move-water {
+.world-isobath.move-water {
   background: color-mix(in srgb, var(--prussian) 70%, transparent);
 }
 

@@ -262,7 +262,7 @@ export function WorldView(props: Props) {
             return (
               <span
                 key={border.zone}
-                className="isobath"
+                className="world-isobath"
                 style={{
                   left: `${String(Math.max(0.34, Math.min(0.66, spot.x)) * 100)}%`,
                   top: `${String(spot.y * 100)}%`,
@@ -272,7 +272,7 @@ export function WorldView(props: Props) {
                 {t("label.depth").replace("{n}", formatDepth(border.depth, lang))} ·{" "}
                 {t(zoneNameKey(border.zone))}
                 {border.openDay !== null && camera.span <= 150 && (
-                  <span className="isobath-day">
+                  <span className="world-isobath-day">
                     {t("label.opensDay").replace("{n}", String(border.openDay))}
                   </span>
                 )}
@@ -354,7 +354,7 @@ export function WorldView(props: Props) {
                   }}
                 >
                   {named && (
-                    <span className="organism-name is-predator" aria-hidden="true">
+                    <span className="world-organism-name is-predator" aria-hidden="true">
                       {t(`predator.${String(predator.level)}.name` as TextKey)}
                     </span>
                   )}
@@ -386,7 +386,7 @@ export function WorldView(props: Props) {
                   }}
                 >
                   {named && (
-                    <span className="organism-name" aria-hidden="true">
+                    <span className="world-organism-name" aria-hidden="true">
                       {rival.name}
                     </span>
                   )}
@@ -442,7 +442,7 @@ export function WorldView(props: Props) {
         </p>
         <button
           type="button"
-          className="lens-corner lens-corner-left"
+          className="world-corner world-corner-left"
           aria-label={t("action.zoomOut")}
           data-testid="zoom-out"
           disabled={camera.span >= SPAN.max}
@@ -454,7 +454,7 @@ export function WorldView(props: Props) {
         </button>
         <button
           type="button"
-          className="lens-corner lens-corner-right"
+          className="world-corner world-corner-right"
           aria-label={t("action.zoomIn")}
           data-testid="zoom-in"
           disabled={camera.span <= SPAN.min}
