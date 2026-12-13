@@ -17,12 +17,26 @@
 
 /*
  * La rangée reste en haut quand la page défile, épinglée sous la barre des compteurs (retour du
- * propriétaire du 13/12/2026 : « Quêtes et stock doivent rester en haut, épinglées »).
+ * propriétaire du 13/12/2026 : « Quêtes et stock doivent rester en haut, épinglées »). Elle
+ * s'arrête un peu plus bas que la barre, de ce que la pastille d'attente dépasse au-dessus d'elle
+ * (ui/WaitBadge.css) : le chiffre et le double filet restent visibles. Cette bande est de
+ * papier : la page qui défile ne se voit pas au travers.
  */
 .rubrics:not(.is-docked) {
   position: sticky;
-  top: var(--counters-room);
+  top: calc(var(--counters-room) + var(--space-3));
   z-index: var(--layer-rubrics);
+}
+
+.rubrics:not(.is-docked)::before {
+  content: "";
+  position: absolute;
+  right: calc(-1 * var(--space-3));
+  /* Au-dessus du filet de la rangée (1,5 px, celui de --line), sans le couvrir. */
+  bottom: calc(100% + 1.5px);
+  left: calc(-1 * var(--space-3));
+  height: var(--space-3);
+  background: var(--paper) var(--paper-grain);
 }
 
 /* Au-dessus d'une page plus étroite (la recherche, les rivaux), la rangée prend sa largeur. */
