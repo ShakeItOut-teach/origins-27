@@ -218,7 +218,11 @@ function upkeepParts(state: PlayerState): number {
  * millionièmes de sucre par milliseconde. C'est l'entretien qui limite la taille d'une armée.
  */
 export function upkeepRate(state: PlayerState): number {
-  const raw = upkeepParts(state) * BALANCE.troopUpkeep.milliPerSecond;
+  return lessUpkeep(state, upkeepParts(state) * BALANCE.troopUpkeep.milliPerSecond);
+}
+
+/** Un entretien, une fois les réductions du joueur comptées (gènes, évolutions, Noyau…). */
+function lessUpkeep(state: PlayerState, raw: number): number {
   return Math.max(0, Math.floor((raw * (100 + modifierPercent(state, "upkeep"))) / 100));
 }
 
@@ -227,8 +231,10 @@ export function upkeepRate(state: PlayerState): number {
  * sa part de l'entretien, réductions comprises (la même règle que `upkeepRate`).
  */
 export function troopUpkeepPerHour(state: PlayerState, troop: TroopId): number {
-  const raw = BALANCE.troops[troop].upkeep * BALANCE.troopUpkeep.milliPerSecond * 3_600_000;
-  return Math.max(0, Math.floor((raw * (100 + modifierPercent(state, "upkeep"))) / 100));
+  return lessUpkeep(
+    state,
+    BALANCE.troops[troop].upkeep * BALANCE.troopUpkeep.milliPerSecond * 3_600_000,
+  );
 }
 
 /**
