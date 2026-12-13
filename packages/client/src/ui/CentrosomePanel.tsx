@@ -1,13 +1,14 @@
 import { troopShown, troopUnlocked } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { useState } from "react";
-import { BALANCE, TROOP_IDS } from "@o27/data";
+import { TROOP_IDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
 import { splitTroops } from "../game/centrosome";
 import { noteGesture } from "../game/gestures";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { pickedTroop } from "../game/troopPick";
+import { isVisible } from "../game/unlock";
 import { BirthQueue } from "./BirthQueue";
 import { ClosedTroops } from "./ClosedTroops";
 import { TroopBar } from "./TroopBar";
@@ -67,7 +68,7 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch, onGenes }: P
         {closed.map(line)}
       </ClosedTroops>
       <p className="troops-note">{translate(lang, "label.upkeepText")}</p>
-      {state.tier >= BALANCE.drills.tier && (
+      {isVisible("militaryResearch", state.tier) && (
         <button
           type="button"
           className="link-button"
