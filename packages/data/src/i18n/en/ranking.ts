@@ -26,7 +26,9 @@ export const enRanking = {
   "action.openChest": "Open the chest",
   "state.chestOpened": "Chest opened",
   "chest.title": "In the chest",
-  "chest.energy": "Energy",
+  "chest.gain": "+{n}",
+  "chest.gainEnergy": "+{n} Energy",
+  "chest.gainBoost": "+{n} Booster",
 
   "label.ranking": "Ranking",
   "label.league": "League",
@@ -54,7 +56,6 @@ export const enRanking = {
   "quest.challengeRaid": "Win an attack against a rival",
   "quest.challengeRaids": "Win {n} attacks against rivals",
 
-  "label.boost": "Booster",
   "action.boost": "Speed up by {t}",
   "boost.left": "{n} in stock",
   "boost.gained": "Booster won",

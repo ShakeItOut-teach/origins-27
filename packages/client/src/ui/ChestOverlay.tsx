@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { ChestLoot } from "../game/chestLoot";
 import { lootLaunches, sendLootHome } from "../game/lootFlight";
+import { fillText } from "../game/researchTree";
 import { formatAmount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon } from "./icons";
@@ -34,7 +35,8 @@ interface LootItem {
 }
 
 /** Les lignes du butin : chaque ressource, l'énergie, puis les accélérateurs (qui vont au stock). */
-function lootItems(loot: ChestLoot, lang: Lang): LootItem[] {
+export function lootItems(loot: ChestLoot, lang: Lang): LootItem[] {
+  const gain = (key: TextKey, n: string): string => fillText(translate(lang, key), { n });
   const items: LootItem[] = [];
   for (const id of ["sugar", "bricks", "proteins"] as const) {
     if (loot[id] > 0) {
@@ -43,7 +45,8 @@ function lootItems(loot: ChestLoot, lang: Lang): LootItem[] {
         flies: true,
         node: (
           <>
-            <ResourceIcon id={id} />+{formatAmount(loot[id], lang)}
+            <ResourceIcon id={id} />
+            {gain("chest.gain", formatAmount(loot[id], lang))}
           </>
         ),
       });
@@ -55,7 +58,8 @@ function lootItems(loot: ChestLoot, lang: Lang): LootItem[] {
       flies: true,
       node: (
         <>
-          <EnergyIcon />+{loot.energy} {translate(lang, "chest.energy")}
+          <EnergyIcon />
+          {gain("chest.gainEnergy", String(loot.energy))}
         </>
       ),
     });
@@ -64,11 +68,7 @@ function lootItems(loot: ChestLoot, lang: Lang): LootItem[] {
     items.push({
       key: "boosts",
       flies: false,
-      node: (
-        <>
-          +{loot.boosts} {translate(lang, "label.boost")}
-        </>
-      ),
+      node: gain("chest.gainBoost", String(loot.boosts)),
     });
   }
   return items;

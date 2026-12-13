@@ -303,10 +303,13 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
   Pas de halo, pas de clignotement.
 - Jamais de flash, jamais de tremblement de tout l'écran.
 - **Tout geste a une réponse** (demande du propriétaire, 27/11/2026 : « la vie et les retours »).
-  Quand une ressource monte d'un coup (un toucher, un coffre, une récolte, un butin), des grains
-  partent de l'endroit touché et volent jusqu'au compteur, qui sursaute. Le grain a le signe de
-  la ressource : hexagone, brique, grain rond. Un grain pour une miette, neuf au plus. La
-  production, elle, monte sans bruit (`packages/client/src/ui/GainFlights.tsx`).
+  Quand une ressource monte d'un coup (un toucher, une récolte, un butin), des grains partent de
+  l'endroit touché et volent jusqu'au compteur, qui sursaute. Le grain a le signe de la
+  ressource : hexagone, brique, grain rond ; l'énergie vole en éclair, comme son compteur. Un
+  grain pour une miette, neuf au plus. Le butin d'un coffre part quand on referme le coffre (son
+  voile cache les compteurs), chaque gain depuis la ligne où il était écrit ; les accélérateurs,
+  eux, vont au stock sans voler (retour du 13/12/2026). La production monte sans bruit
+  (`packages/client/src/ui/GainFlights.tsx`, `packages/client/src/game/lootFlight.ts`).
 - Un niveau qui change fait sursauter son étiquette, une fois.
 - **Le premier écran** d'une partie neuve est la page de titre de l'atlas : la planche noire,
   le titre, la promesse en une phrase, la cellule à naître, puis le nuancier « Votre teinte » :
