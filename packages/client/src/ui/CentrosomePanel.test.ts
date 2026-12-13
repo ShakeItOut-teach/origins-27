@@ -6,6 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { TroopBar } from "./TroopBar";
+import { TroopLine } from "./TroopLine";
 import { CentrosomePanel } from "./CentrosomePanel";
 
 /**
@@ -160,5 +161,25 @@ describe("la barre de la cellule choisie", () => {
     expect(html).toMatch(/disabled=""[^>]*data-testid="train-hunter-max"/);
     expect(html).toContain('data-testid="missing-brief"');
     expect(html).toContain('data-testid="troop-cost-sugar"');
+  });
+});
+
+describe("une cellule fermée, une fois les fermées dépliées (3e relecture)", () => {
+  it("pas de « +1 » : sa ligne dit ce qui lui manque", () => {
+    const state = player(true);
+    const locked = TROOP_IDS.find((id) => troopShown(state, id) && !troopUnlocked(state, id));
+    expect(locked).toBeDefined();
+    const line = renderToStaticMarkup(
+      createElement(TroopLine, {
+        state,
+        lang: "fr",
+        troop: locked ?? "hunter",
+        picked: false,
+        onPick: nothing,
+        onOrder: nothing,
+      }),
+    );
+    expect(line).not.toContain("+1");
+    expect(line).toContain("Il manque");
   });
 });

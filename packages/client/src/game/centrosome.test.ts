@@ -6,11 +6,13 @@ import { describe, expect, it } from "vitest";
 import {
   birthLines,
   birthsWaiting,
+  sendBirths,
   splitTroops,
   troopSheet,
   troopsAlive,
   upkeepPerHour,
 } from "./centrosome";
+import { countGesturesOn, pendingGestures } from "./gestures";
 import { formatDuration, formatPerHour } from "./text";
 
 const ZONE = "Europe/Paris";
@@ -106,5 +108,40 @@ describe("la fiche d'une cellule fille", () => {
       open: ["hunter", "swift"],
       closed: ["toxic", "scout"],
     });
+  });
+});
+
+/** Un appareil en mémoire, pour compter les gestes. */
+function memory() {
+  const items = new Map<string, string>();
+  return {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      items.set(key, value);
+    },
+  };
+}
+
+describe("faire naître depuis le Centrosome (mesure de la file, C-17)", () => {
+  it("transmet l'ordre ; rien n'est compté quand rien ne naît", () => {
+    const shelf = memory();
+    countGesturesOn(shelf);
+    const sent: Order[] = [];
+    sendBirths(player(), "hunter", 2, (order) => sent.push(order));
+    expect(sent).toEqual([{ type: "trainTroop", troop: "hunter", count: 2 }]);
+    expect(pendingGestures(shelf).birthQueued).toBeUndefined();
+    countGesturesOn(null);
+  });
+
+  it("derrière une naissance en cours, le geste « mis en file » est compté", () => {
+    const shelf = memory();
+    countGesturesOn(shelf);
+    const busy = ordered(player(), [{ type: "trainTroop", troop: "hunter", count: 1 }]);
+    expect(busy.training).not.toBeNull();
+    const sent: Order[] = [];
+    sendBirths(busy, "swift", 1, (order) => sent.push(order));
+    expect(sent).toEqual([{ type: "trainTroop", troop: "swift", count: 1 }]);
+    expect(pendingGestures(shelf).birthQueued).toBe(1);
+    countGesturesOn(null);
   });
 });
