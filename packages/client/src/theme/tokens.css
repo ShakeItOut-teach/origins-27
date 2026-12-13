@@ -168,7 +168,8 @@
   --counters-room: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + 44px);
   /* Dans l’océan, la barre des compteurs (ui/Counters.css, ADR 0091) : la hauteur d’une ligne de
      compteurs, celle d’un doigt puisque chaque compteur est un bouton (ADR 0098), puis celle de
-     la barre sur une seule ligne. L’océan descend de ce qu’elle a de plus. */
+     la barre sur une seule ligne. Les boutons et la règle de l’océan se placent dessous
+     (theme/app.css, ui/WorldRuler.css) ; l’océan descend de ce qu’elle a de plus. */
   --counters-ocean-line: var(--touch);
   --counters-ocean-room: calc(
     max(var(--space-2), env(safe-area-inset-top)) + var(--counters-ocean-line) + var(--space-2) +

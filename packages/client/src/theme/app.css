@@ -1318,7 +1318,7 @@ p {
 }
 
 .lens-world .lens-pill {
-  top: calc(52px + env(safe-area-inset-top));
+  top: calc(var(--counters-ocean-room) + var(--space-3));
   left: calc(var(--space-3) + var(--tabs-side));
 }
 
@@ -1638,7 +1638,7 @@ p {
 }
 
 .lens-world .lens-pill-events {
-  top: calc(112px + env(safe-area-inset-top));
+  top: calc(var(--counters-ocean-room) + var(--space-3) + 60px);
 }
 
 .organism-event {

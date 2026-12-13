@@ -35,9 +35,9 @@
   white-space: nowrap;
 }
 
-/* En haut, sous les compteurs ; à gauche, contre le bord. */
+/* En haut, juste sous la barre des compteurs (sa hauteur, tokens.css) ; à gauche, contre le bord. */
 .world-ruler-column .world-ruler-label {
-  top: calc(40px + env(safe-area-inset-top));
+  top: var(--counters-ocean-room);
   left: 2px;
 }
 
