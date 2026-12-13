@@ -4,6 +4,8 @@ import type { ResourceId } from "@o27/data";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { grainCount, suddenGain } from "../game/gains";
+import { onLootHome } from "../game/lootFlight";
+import type { FlightKind } from "../game/lootFlight";
 
 interface Props {
   readonly resources: Readonly<Record<ResourceId, number>>;
@@ -15,7 +17,7 @@ interface Props {
 
 interface Grain {
   readonly key: string;
-  readonly id: ResourceId;
+  readonly id: FlightKind;
   readonly x: number;
   readonly y: number;
   readonly dx: number;
@@ -29,10 +31,47 @@ const SMALLEST = MICRO / 20;
 const TOUCH_MS = 1500;
 const FLIGHT_MS = 1100;
 
+/** Le compteur d'une ressource ou de l'énergie, s'il est à l'écran ; il sursaute. */
+function bump(id: FlightKind): HTMLElement | null {
+  const counter = document.querySelector<HTMLElement>(`[data-testid="counter-${id}"]`);
+  if (counter === null || counter.offsetParent === null) return null;
+  // Le compteur sursaute : on relance son animation, même s'il sursautait déjà.
+  counter.classList.remove("is-gaining");
+  counter.getBoundingClientRect();
+  counter.classList.add("is-gaining");
+  return counter;
+}
+
+/** Les grains qui partent de `from` vers le compteur `target`. */
+function grainsTo(
+  id: FlightKind,
+  from: { readonly x: number; readonly y: number },
+  target: DOMRect,
+  count: number,
+  next: () => number,
+): Grain[] {
+  const made: Grain[] = [];
+  for (let index = 0; index < count; index++) {
+    const x = from.x + (Math.random() - 0.5) * 36;
+    const y = from.y + (Math.random() - 0.5) * 36;
+    made.push({
+      key: `${id}-${String(next())}`,
+      id,
+      x,
+      y,
+      dx: target.x + 12 - x,
+      dy: target.y + target.height * 0.3 - y,
+      delay: index * 45,
+    });
+  }
+  return made;
+}
+
 /**
  * La vie de l'écran : quand une ressource monte d'un coup, des grains partent de l'endroit que
  * le joueur vient de toucher (ou du milieu de la cellule) et volent jusqu'au compteur, qui
  * sursaute. Le signe de chaque grain est celui du compteur : hexagone, brique, grain rond.
+ * Le butin d'un coffre part de l'endroit où il était écrit, quand le coffre se referme.
  * Avec « réduire les animations », rien ne vole : le compteur change, c'est tout.
  */
 export function GainFlights({ resources, now, rateOf }: Props) {
@@ -53,9 +92,43 @@ export function GainFlights({ resources, now, rateOf }: Props) {
     };
   }, []);
 
+  const next = (): number => {
+    serial.current += 1;
+    return serial.current;
+  };
+  const launch = (made: readonly Grain[]): void => {
+    if (made.length === 0) return;
+    setGrains((list) => [...list, ...made]);
+    window.setTimeout(() => {
+      setGrains((list) => list.filter((grain) => !made.includes(grain)));
+    }, FLIGHT_MS);
+  };
+  const launchRef = useRef(launch);
+  launchRef.current = launch;
+
+  // Le butin d'un coffre, quand le joueur le referme : il part d'où il était écrit.
+  useEffect(
+    () =>
+      onLootHome((launches) => {
+        const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const made: Grain[] = [];
+        for (const item of launches) {
+          const counter = bump(item.kind);
+          if (counter === null || still) continue;
+          made.push(
+            ...grainsTo(item.kind, item, counter.getBoundingClientRect(), item.grains, next),
+          );
+        }
+        launchRef.current(made);
+      }),
+    [],
+  );
+
   useEffect(() => {
     const previous = before.current;
     before.current = { resources, now };
+    // Un coffre ouvert cache les compteurs : son butin partira quand il se refermera.
+    if (document.querySelector(".chest-veil") !== null) return;
     const elapsed = now - previous.now;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const made: Grain[] = [];
@@ -68,14 +141,8 @@ export function GainFlights({ resources, now, rateOf }: Props) {
         SMALLEST,
       );
       if (gain <= 0) continue;
-      const counter = document.querySelector<HTMLElement>(`[data-testid="counter-${id}"]`);
-      if (counter === null || counter.offsetParent === null) continue;
-      // Le compteur sursaute : on relance son animation, même s'il sursautait déjà.
-      counter.classList.remove("is-gaining");
-      counter.getBoundingClientRect();
-      counter.classList.add("is-gaining");
-      if (still) continue;
-      const target = counter.getBoundingClientRect();
+      const counter = bump(id);
+      if (counter === null || still) continue;
       const lens = document.querySelector<HTMLElement>(".lens:not([hidden])");
       const box = lens?.getBoundingClientRect();
       const touched = performance.now() - touch.current.at < TOUCH_MS;
@@ -84,27 +151,11 @@ export function GainFlights({ resources, now, rateOf }: Props) {
         : box !== undefined
           ? { x: box.x + box.width / 2, y: box.y + box.height / 2 }
           : { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-      const count = grainCount(gain, MICRO);
-      for (let index = 0; index < count; index++) {
-        const x = from.x + (Math.random() - 0.5) * 36;
-        const y = from.y + (Math.random() - 0.5) * 36;
-        serial.current += 1;
-        made.push({
-          key: `${id}-${String(serial.current)}`,
-          id,
-          x,
-          y,
-          dx: target.x + 12 - x,
-          dy: target.y + target.height * 0.3 - y,
-          delay: index * 45,
-        });
-      }
+      made.push(
+        ...grainsTo(id, from, counter.getBoundingClientRect(), grainCount(gain, MICRO), next),
+      );
     }
-    if (made.length === 0) return;
-    setGrains((list) => [...list, ...made]);
-    window.setTimeout(() => {
-      setGrains((list) => list.filter((grain) => !made.includes(grain)));
-    }, FLIGHT_MS);
+    launchRef.current(made);
   }, [resources, now]);
 
   return (
