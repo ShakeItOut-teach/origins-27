@@ -8,9 +8,10 @@ import {
   MICRO,
   oceanDeposits,
   placeOffer,
+  tutorialLoot,
   visiblePlaces,
 } from "@o27/core";
-import { PLACE_RESOURCE, RESOURCE_IDS } from "@o27/data";
+import { PLACE_RESOURCE, RESOURCE_IDS, TUTORIAL_IDS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { resourceFacts } from "./resourceFacts";
@@ -143,5 +144,18 @@ describe("la réserve pleine, telle que le moteur la traite (4e relecture du gar
     expect(opened.state.resources.sugar).toBe(capacity(state, "sugar") + gift);
     expect(translate("fr", "resource.sheet.full")).toMatch(/coffre/);
     expect(translate("en", "resource.sheet.full")).toMatch(/chest/);
+  });
+  it("une récompense de tuto entre aussi en entier ; la fiche nomme tout ce qu'on reçoit", () => {
+    const top = at(29);
+    const state = { ...top, resources: { ...top.resources, sugar: capacity(top, "sugar") } };
+    const id = TUTORIAL_IDS.find((tutorial) => tutorialLoot(tutorial).sugar > 0);
+    expect(id).toBeDefined();
+    if (id === undefined) return;
+    const claimed = applyOrder(state, { type: "claimTutorial", tutorial: id }, state.now);
+    expect(claimed.ok).toBe(true);
+    if (!claimed.ok) return;
+    expect(claimed.state.resources.sugar).toBeGreaterThan(capacity(state, "sugar"));
+    expect(translate("fr", "resource.sheet.full")).toMatch(/coffre.*récompense.*cadeau.*achat/);
+    expect(translate("en", "resource.sheet.full")).toMatch(/chest.*reward.*gift.*purchase/);
   });
 });
