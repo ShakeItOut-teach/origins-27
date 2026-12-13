@@ -20,7 +20,7 @@
   height: 40px;
 }
 
-/* La marque du coin : un nombre ou un état, comme ce qui attend sur un onglet (charte, § 6). */
+/* La marque du coin : un nombre, comme ce qui attend sur un onglet (charte, § 6). */
 .lens-glyph-mark {
   position: absolute;
   top: calc(-1 * var(--space-2));
