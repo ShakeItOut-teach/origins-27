@@ -1297,71 +1297,6 @@ p {
   flex-basis: 100%;
 }
 
-/* La grande carte */
-/* L'océan occupe tout l'écran : pas d'oculaire, la carte va d'un bord à l'autre. */
-.lens.lens-world {
-  position: fixed;
-  inset: 0 0 calc(var(--tabs-room) + var(--dock-room));
-  z-index: 6;
-  width: auto;
-  aspect-ratio: auto;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: var(--lens-edge);
-}
-
-.lens-world .lens-canvas {
-  border-radius: 0;
-}
-
-.lens-world .lens-pill {
-  top: calc(52px + env(safe-area-inset-top));
-  left: calc(var(--space-3) + var(--tabs-side));
-}
-
-.lens-world .lens-pill-right {
-  left: auto;
-  right: var(--space-3);
-}
-
-.lens-world .lens-corner {
-  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
-}
-
-.lens-world .lens-corner-left {
-  left: var(--space-3);
-}
-
-.lens-world .lens-corner-right {
-  right: var(--space-3);
-}
-
-.lens-world .world-place {
-  bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
-}
-
-/* Les notes de résultat restent lisibles par-dessus l'océan. */
-.page:has(.lens-world) .loss {
-  position: fixed;
-  left: var(--space-3);
-  right: var(--space-3);
-  bottom: calc(84px + env(safe-area-inset-bottom) + var(--tabs-room) + var(--dock-room));
-  z-index: 8;
-  width: auto;
-  max-width: 420px;
-  margin: 0 auto;
-}
-
-.world-clip {
-  position: absolute;
-  inset: 0;
-  border-radius: 0;
-  overflow: hidden;
-  touch-action: none;
-  cursor: grab;
-}
-
 .world-clip .lens-canvas {
   cursor: inherit;
   touch-action: none;
@@ -1398,20 +1333,6 @@ p {
 .organism:focus-visible {
   outline: 3px solid var(--iodine);
   outline-offset: 2px;
-}
-
-.world-hint {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 12%;
-  margin: 0;
-  text-align: center;
-  font-family: var(--font-text);
-  font-style: italic;
-  font-size: 18px;
-  color: var(--on-dark);
-  pointer-events: none;
 }
 
 .lens-pill {
@@ -1556,86 +1477,7 @@ p {
   border-color: var(--iodine);
 }
 
-/* Le nom d'un rival ou d'un prédateur, au-dessus de lui sur la carte. */
-.organism-name {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  margin-bottom: 2px;
-  padding: 0 5px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--lens-edge) 70%, transparent);
-  color: var(--on-dark);
-  font-family: var(--font-text);
-  font-size: 11px;
-  line-height: 16px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.organism-name.is-predator {
-  color: var(--iodine);
-  font-weight: 600;
-}
-
-.organism.is-closed .organism-name {
-  opacity: 0.6;
-}
-
-.isobath {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--lens-edge) 70%, transparent);
-  color: var(--on-dark);
-  font-family: var(--font-number);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  text-align: center;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-.isobath-day {
-  display: block;
-  opacity: 0.75;
-}
-
-.lens-corner {
-  position: absolute;
-  bottom: -6px;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: var(--line);
-  border-radius: 50%;
-  box-shadow: var(--shadow);
-  background: var(--paper) var(--paper-grain);
-  color: var(--ink);
-  font-family: var(--font-number);
-  font-size: 24px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.lens-corner:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.lens-corner-left {
-  left: -6px;
-}
-
-.lens-corner-right {
-  right: -6px;
-}
-
-.lens-pill:focus-visible,
-.lens-corner:focus-visible {
+.lens-pill:focus-visible {
   outline: 3px solid var(--iodine);
   outline-offset: 2px;
 }
@@ -1648,10 +1490,6 @@ p {
 
 .season-next.is-danger strong {
   color: var(--eosin);
-}
-
-.lens-world .lens-pill-events {
-  top: calc(112px + env(safe-area-inset-top));
 }
 
 .organism-event {
