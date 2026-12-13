@@ -25,7 +25,6 @@
  * demande (règle F-09 : une feuille par écran). Ses classes à elle portent le nom de la carte,
  * `world-…`.
  */
-/* La grande carte */
 
 /* L'océan occupe tout l'écran : pas d'oculaire, la carte va d'un bord à l'autre. */
 .lens.lens-world {

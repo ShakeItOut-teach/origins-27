@@ -138,7 +138,7 @@
      page qui défile dessous. */
   --layer-top-bar: 5;
   /* La barre des onglets et la rangée des rubriques : devant l'océan, qui prend tout l'écran
-     (6, theme/app.css), pour qu'on change d'onglet de partout (ADR 0062). */
+     (6, ui/WorldView.css), pour qu'on change d'onglet de partout (ADR 0062). */
   --layer-tabs: 7;
   /* L'alerte : le double filet garance au bord de l'écran, devant la page et ses bandeaux,
      derrière la page de titre (ADR 0064). */
@@ -172,7 +172,8 @@
   /* Dans l’océan, la barre des compteurs (ui/Counters.css, ADR 0091) : la hauteur d’une ligne de
      compteurs, celle d’un doigt puisque chaque compteur est un bouton (ADR 0098), puis celle de
      la barre sur une seule ligne. Les boutons et la règle de l’océan se placent dessous
-     (theme/app.css, ui/WorldRuler.css) ; l’océan descend de ce qu’elle a de plus. */
+     (ui/WorldView.css, ui/CoordsGo.css, ui/Filters.css, ui/WorldRuler.css) ; l’océan descend
+     de ce qu’elle a de plus. */
   --counters-ocean-line: var(--touch);
   --counters-ocean-room: calc(
     max(var(--space-2), env(safe-area-inset-top)) + var(--counters-ocean-line) + var(--space-2) +
