@@ -37,9 +37,9 @@ la biologie, et un dessin de la carte inspiré du réel.
 
 Le jeu emploie par défaut les vrais mots de la biologie : ATP (sucre), lipides (briques),
 mitochondrie (centrale), vacuole (réserve), réticulum (fabrique), centrosome (pouponnière),
-phagocyte, dinoflagellé cuirassé, flagellé, amibe, Didinium, euglène. Le lexique (le bouton
-du livre, « Aa » avant l’ADR 0089) les explique un par un et laisse choisir **Mots simples**. Il s'ouvre une fois de
-lui-même, dès que le premier organite peut être construit.
+phagocyte, dinoflagellé cuirassé, flagellé, amibe, Didinium, euglène. Le lexique, « Les mots du jeu », les
+explique un par un et laisse choisir **Mots simples**. Il s'ouvre depuis la fiche « Ma partie »
+(ADR 0098) ; il ne s'ouvre plus de lui-même (ADR 0068).
 
 ## Le dessin de la carte
 
