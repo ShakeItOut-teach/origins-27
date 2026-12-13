@@ -1,7 +1,15 @@
 import { LEXICON, en, enScience, fr, frScience } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import { MICRO } from "@o27/core";
-import { formatSigned, isScience, saveScience, savedScience, setScience, translate } from "./text";
+import {
+  formatShort,
+  formatSigned,
+  isScience,
+  saveScience,
+  savedScience,
+  setScience,
+  translate,
+} from "./text";
 
 describe("vrais termes ou mots simples", () => {
   afterEach(() => {
@@ -57,5 +65,17 @@ describe("une quantité signée", () => {
     expect(formatSigned(MICRO - 1, "fr")).toBe("0");
     expect(formatSigned(-(MICRO - 1), "fr")).toBe("0");
     expect(formatSigned(0, "fr")).toBe("0");
+  });
+});
+
+describe("une quantité en bref, pour le plafond d'un compteur", () => {
+  const M = 1_000_000;
+  it("reste entière jusqu'à 9 999, puis passe aux milliers et aux millions", () => {
+    expect(formatShort(9_999 * M, "fr")).toBe((9999).toLocaleString("fr-FR"));
+    expect(formatShort(30_000 * M, "fr")).toBe("30k");
+    expect(formatShort(12_560 * M, "fr")).toBe("12,5k");
+    expect(formatShort(12_560 * M, "en")).toBe("12.5k");
+    expect(formatShort(106_058 * M, "fr")).toBe("106k");
+    expect(formatShort(1_290_000 * M, "fr")).toBe("1,2M");
   });
 });

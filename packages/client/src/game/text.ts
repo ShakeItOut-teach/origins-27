@@ -42,6 +42,24 @@ export function formatAmount(micro: number, lang: Lang): string {
   return Math.floor(micro / MICRO).toLocaleString(lang === "fr" ? "fr-FR" : "en-GB");
 }
 
+/**
+ * Une quantité en bref, pour un plafond écrit à côté d'un compteur : entière jusqu'à 9 999,
+ * puis en milliers (« 30k ») et en millions (« 1,2M »), arrondie vers le bas. Une décimale
+ * seulement sous 100 : la barre du haut doit tenir sur une ligne de téléphone.
+ */
+export function formatShort(micro: number, lang: Lang): string {
+  const whole = Math.floor(micro / MICRO);
+  const locale = lang === "fr" ? "fr-FR" : "en-GB";
+  const cut = (value: number): string =>
+    (value < 100 ? Math.floor(value * 10) / 10 : Math.floor(value)).toLocaleString(locale, {
+      maximumFractionDigits: 1,
+    });
+  if (whole < 10_000) return whole.toLocaleString(locale);
+  if (whole < 1_000_000)
+    return translate(lang, "amount.thousands").replace("{n}", cut(whole / 1000));
+  return translate(lang, "amount.millions").replace("{n}", cut(whole / 1_000_000));
+}
+
 /** Une quantité signée : « +12 » gagné, « −3 » perdu ; moins d'une unité, « 0 », sans signe. */
 export function formatSigned(micro: number, lang: Lang): string {
   const whole = formatAmount(Math.abs(micro), lang);
