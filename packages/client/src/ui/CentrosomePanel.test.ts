@@ -6,7 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { TroopBar } from "./TroopBar";
-import { TroopPanel } from "./TroopPanel";
+import { CentrosomePanel } from "./CentrosomePanel";
 
 /**
  * Le Centrosome plein écran (ADR 0087), repensé (ADR 0096) : ce qu'on a, ce qui naît, ce qu'on
@@ -29,7 +29,7 @@ function player(rich: boolean): PlayerState {
 
 const panel = (state: PlayerState): string =>
   renderToStaticMarkup(
-    createElement(TroopPanel, {
+    createElement(CentrosomePanel, {
       state,
       lang: "fr",
       onOrder: nothing,
