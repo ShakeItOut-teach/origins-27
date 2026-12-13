@@ -150,6 +150,8 @@ export const frCell = {
   "research.title.genes": "Vos gènes",
   "research.title.companion": "Votre compagnon",
   "research.open": "Ouvrir",
+  "help.fold": "Comment ça marche ?",
+  "help.foldMark": "?",
   "research.notBuilt": "pas encore construit",
   "research.cell.text":
     "Le niveau du Noyau fixe jusqu’où chaque évolution peut aller. Une seule évolution s’exprime à la fois.",

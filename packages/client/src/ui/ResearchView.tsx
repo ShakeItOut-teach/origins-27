@@ -1,5 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import type { Order, OrganelleId, TextKey } from "@o27/data";
+import { useId, useState } from "react";
+import { researchHelp } from "../game/research";
 import type { ResearchPart } from "../game/research";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -7,8 +9,10 @@ import { CompanionPanel } from "./CompanionPanel";
 import { DrillPanel } from "./DrillPanel";
 import { EvolutionPanel } from "./EvolutionPanel";
 import { GenesPanel } from "./GenesPanel";
+import { HelpFold } from "./HelpFold";
 import { OrganelleIcon } from "./icons";
 import { PageHead } from "./PageHead";
+import "./ResearchView.css";
 
 interface Props {
   readonly state: PlayerState;
@@ -39,11 +43,28 @@ export function ResearchView({
 }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const nucleus = state.organelles.nucleus;
+  // L'aide repliée de la rubrique : fermée à chaque nouvelle rubrique.
+  const [helpOpen, setHelpOpen] = useState<ResearchPart | null>(null);
+  const helpId = useId();
+  const help = researchHelp(part, state, families);
 
   return (
     <section className="research" data-testid="research-view">
       <div className="research-body" data-testid={`research-${part}`}>
-        <PageHead title={t(`research.title.${part}`)} />
+        <div className="research-head">
+          <PageHead title={t(`research.title.${part}`)} />
+          {help !== null && (
+            <HelpFold
+              lang={lang}
+              text={t(help)}
+              open={helpOpen === part}
+              onToggle={() => {
+                setHelpOpen(helpOpen === part ? null : part);
+              }}
+              id={helpId}
+            />
+          )}
+        </div>
         {part === "cell" && (
           <>
             <button
@@ -65,7 +86,6 @@ export function ResearchView({
             </button>
             {nucleus === 0 && <p className="sheet-role">{t("research.cell.needsNucleus")}</p>}
             <EvolutionPanel state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
-            {nucleus > 0 && <p className="sheet-role">{t("research.cell.text")}</p>}
           </>
         )}
         {part === "troops" && (
