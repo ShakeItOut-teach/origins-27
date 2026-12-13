@@ -40,13 +40,15 @@ export function AutoHarvestSwitch(props: {
           {t(on ? "autoHarvest.stateOn" : "autoHarvest.stateOff")}
         </span>
       </button>
-      <p
-        key={on ? "on" : "off"}
-        className={`auto-harvest-says${props.news ? " is-news" : ""}`}
-        aria-live="polite"
-        data-testid="auto-harvest-says"
-      >
-        {t(on ? "autoHarvest.on" : "autoHarvest.off")}
+      {/* La zone annoncée reste la même : seule la phrase dedans est remplacée, et c'est ce
+          changement que le lecteur d'écran lit. */}
+      <p className="auto-harvest-says" aria-live="polite" data-testid="auto-harvest-says">
+        <span
+          key={on ? "on" : "off"}
+          className={`auto-harvest-line${props.news ? " is-news" : ""}`}
+        >
+          {t(on ? "autoHarvest.on" : "autoHarvest.off")}
+        </span>
       </p>
     </div>
   );

@@ -71,8 +71,12 @@
   text-align: center;
 }
 
+.auto-harvest-line {
+  display: inline-block;
+}
+
 /* Après un toucher, la phrase se pose de 8 px en paraissant : c'est le retour du geste. */
-.auto-harvest-says.is-news {
+.auto-harvest-line.is-news {
   color: var(--ink);
   animation: drop var(--dur-appear) var(--ease-enter);
 }
@@ -82,7 +86,7 @@
     transform: none;
   }
 
-  .auto-harvest-says.is-news {
+  .auto-harvest-line.is-news {
     animation: none;
   }
 }

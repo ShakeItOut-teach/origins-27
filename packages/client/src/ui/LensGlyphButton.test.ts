@@ -27,11 +27,15 @@ describe("un bouton de la goutte ou de l'océan, sans texte (ADR 0090)", () => {
     expect(seen(markup)).toBe("");
   });
 
-  it("le nombre ou l'état se lit dans la marque du coin, et en entier pour les lecteurs", () => {
-    const markup = html({ pressed: true, mark: "✓", voice: "Récolte auto : oui" });
-    expect(markup).toContain('aria-label="Récolte auto : oui"');
-    expect(markup).toContain('aria-pressed="true"');
+  it("le nombre se lit dans la marque du coin, et en entier pour les lecteurs", () => {
+    const markup = html({ mark: "4/4", voice: "Cellules : 4 sur 4" });
+    expect(markup).toContain('aria-label="Cellules : 4 sur 4"');
     expect(markup).toContain('data-testid="auto-harvest-mark"');
-    expect(seen(markup)).toBe("✓");
+    expect(seen(markup)).toBe("4/4");
+  });
+
+  it("n'est jamais un bouton à deux états : la récolte automatique est un interrupteur écrit (ADR 0097)", () => {
+    expect(html()).not.toContain("aria-pressed");
+    expect(html()).not.toContain("is-on");
   });
 });

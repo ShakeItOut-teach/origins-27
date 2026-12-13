@@ -1,8 +1,6 @@
 /*
  * Les boutons de la goutte et de l'océan, sans texte (ADR 0090) : une case de papier carrée au
- * filet double, l'icône gravée presque aussi grande qu'elle. Allumé (la récolte auto en marche,
- * un calque éteint), le bouton passe à l'encre : la gravure se pose alors sur la planche noire
- * (charte, § 7).
+ * filet double, l'icône gravée presque aussi grande qu'elle (charte, § 7).
  */
 .lens-pill.lens-glyph {
   display: grid;
@@ -14,13 +12,6 @@
   color: var(--ink);
   -webkit-touch-callout: none;
   user-select: none;
-}
-
-.lens-pill.lens-glyph.is-on {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
-  box-shadow: var(--shadow);
 }
 
 .lens-glyph-art {
@@ -44,8 +35,4 @@
   font-weight: 600;
   line-height: 18px;
   text-align: center;
-}
-
-.lens-pill.lens-glyph.is-on .lens-glyph-mark {
-  background: var(--verdigris);
 }

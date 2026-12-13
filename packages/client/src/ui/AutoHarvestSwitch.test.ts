@@ -32,6 +32,18 @@ function firstButton(node: ReactNode): { onClick: () => void } | null {
   return null;
 }
 
+/** La zone que le lecteur d'écran annonce, cherchée dans l'arbre du composant. */
+function liveZone(node: ReactNode): { key: string | null; props: { children?: ReactNode } } | null {
+  if (!isValidElement<{ children?: ReactNode; "aria-live"?: string }>(node)) return null;
+  if (node.props["aria-live"] !== undefined) return { key: node.key, props: node.props };
+  const children = node.props.children;
+  for (const child of Array.isArray(children) ? (children as ReactNode[]) : [children]) {
+    const found = liveZone(child);
+    if (found) return found;
+  }
+  return null;
+}
+
 describe("la récolte automatique dit ce qu'elle fait (demande du propriétaire, 13/12/2026)", () => {
   it("activée : son nom et son état sont écrits, et ce que font les cellules", () => {
     const markup = html(true);
@@ -59,7 +71,18 @@ describe("la récolte automatique dit ce qu'elle fait (demande du propriétaire,
   });
 
   it("la phrase dessous est annoncée quand l'état change", () => {
-    expect(html(true)).toMatch(/<p[^>]*aria-live="polite"[^>]*>Après chaque récolte/);
+    expect(html(true)).toMatch(/<p[^>]*aria-live="polite"[^>]*><span[^>]*>Après chaque récolte/);
+  });
+
+  it("la zone annoncée reste la même ; seule la phrase dedans change (2e relecture)", () => {
+    const zones = [true, false].map((on) => liveZone(AutoHarvestSwitch(props(on))));
+    const [on, off] = zones;
+    expect(on?.key).toBeNull();
+    expect(off?.key).toBeNull();
+    const line = (zone: ReturnType<typeof liveZone> | undefined) =>
+      isValidElement(zone?.props.children) ? zone.props.children.key : undefined;
+    expect(line(on)).toBe("on");
+    expect(line(off)).toBe("off");
   });
 
   it("un toucher demande l'état contraire", () => {
