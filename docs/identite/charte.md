@@ -223,6 +223,9 @@ montré par un appui long, dans une étiquette de papier au filet double, au-des
 (dessous pour les boutons du haut de l'écran). Sur la goutte et l'océan, un bouton est une
 case carrée de 48 px (`--touch`), l'icône de 40 px ; un nombre ou un état (« 17 », « 4/4 », une coche) se
 lit dans une marque au coin, comme sur un onglet, et un bouton allumé passe à l'encre (ADR 0090).
+La récolte automatique fait exception : elle s'écrit en mots, sous la légende de la goutte, son
+état sur une étiquette (« Activée » à l'encre, « Désactivée » en pointillé), et une ligne
+dessous dit ce que font les cellules (ADR 0097).
 
 **Les figures gravées des pages** (ADR 0064). La page « Votre espèce » montre deux figures sur
 de petites planches noires : l'ancêtre (une bactérie) et la lignée (une cellule à noyau), avec
