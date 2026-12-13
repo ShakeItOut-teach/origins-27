@@ -16,6 +16,11 @@ Ses mots, pour ce qui est tranché ici :
 
 > « Ya un bug d'affichage avec la goutte d'après le screen, d'où ça vient ? »
 
+> « On ne voit pas la quantité max de stockage. »
+
+> « Clicker sur la ressource indique ce qui permet de l'augmenter et ou la trouver. Ça indiqué
+> le stock total aussi »
+
 ## Décision
 
 1. **Les longs traits sur la cellule étaient un défaut de dessin, pas de la goutte.** Dans
@@ -31,7 +36,24 @@ Ses mots, pour ce qui est tranché ici :
    descend sous celle du parent (le « /10 » de l'énergie, à 0,5 em, tombait à 9,5 px), et un
    `<small>` sans taille écrite garde au moins 12 px (`client/src/theme/type.css`). La charte
    (§ 4) le dit.
+3. **Sous chaque compteur de ressource, « max … »** dit ce que la réserve peut garder, en bref
+   (« max 105k »), sur sa propre petite ligne, pour que la barre tienne sur une rangée de
+   téléphone. Dans l'océan, la ligne ne s'affiche pas (la barre y tient sur une ligne, ADR 0091).
+4. **Toucher une ressource ouvre sa fiche** : ce qu'on a sur ce que la réserve garde, le gain par
+   minute, les organites qui en donnent plus (production ou récolte) et leur niveau, ceux qui
+   agrandissent la réserve, et où en trouver. N'y paraît que ce qui est débloqué
+   (`client/src/game/resourceFacts.ts`). « Le stock total » : la quantité qu'on a et le plafond
+   de la réserve (lecture confirmée par le propriétaire le 13/12/2026 : « Oui c'est bien ça le
+   stock total »).
 
 ## Ce que cela change dans les décisions d'avant
 
+- **ADR 0091, point 1.** La barre des ressources laisse toujours passer le doigt, sauf sur les
+  compteurs de ressource eux-mêmes, qui ouvrent leur fiche. Dans l'océan aussi : un toucher sur
+  un compteur ouvre sa fiche au lieu d'atteindre la case dessous.
 - **Charte, § 4.** Graisse 500 pour le texte, échelle de 12 à 40 px.
+
+## Mesure (règle C-17)
+
+Aucun geste nouveau n'est compté : le compte des touchers qui traversent la barre (`barThrough`)
+continue ; un toucher sur un compteur n'en fait plus partie.
