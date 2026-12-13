@@ -2986,6 +2986,12 @@ body.trial {
   background: var(--verdigris);
 }
 
+/* L'énergie d'un coffre : le même éclair que son compteur. */
+.flight-energy {
+  background: var(--algae);
+  clip-path: polygon(54% 0, 17% 58%, 42% 58%, 38% 100%, 79% 42%, 54% 42%);
+}
+
 @keyframes flight {
   0% {
     opacity: 0;
