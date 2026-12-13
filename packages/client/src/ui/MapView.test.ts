@@ -2,14 +2,15 @@ import { createPlayer } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { isOrderOpen } from "../game/unlock";
 import { MapView } from "./MapView";
 
 /** La goutte d'un joueur, au palier demandé. */
-const drop = (options: { hidden?: boolean; lang?: "fr" | "en" } = {}): string =>
+const drop = (options: { hidden?: boolean; lang?: "fr" | "en"; tier?: number } = {}): string =>
   renderToStaticMarkup(
     createElement(MapView, {
       hidden: options.hidden ?? false,
-      state: { ...createPlayer(7, 0, 1000), tier: 2 },
+      state: { ...createPlayer(7, 0, 1000), tier: options.tier ?? 2 },
       hue: 0,
       lang: options.lang ?? "fr",
       showPrey: false,
@@ -59,5 +60,15 @@ describe("la goutte, à la place du microscope (demande du propriétaire, 13/12/
     expect(placed).toContain(".lens-cell:not(.is-aside)");
     expect(placed).toContain(".lens-drop");
     expect(drop()).toMatch(/<section class="lens lens-drop"/);
+  });
+});
+
+describe("la récolte automatique dans la goutte suit la table de déblocage (2e relecture)", () => {
+  it("son bouton paraît au palier où son ordre s'ouvre, pas avant", () => {
+    const opens = [...Array(30).keys()].find((tier) => isOrderOpen("setAutoHarvest", tier));
+    expect(opens).toBeGreaterThan(0);
+    const name = 'data-testid="auto-harvest"';
+    expect(drop({ tier: (opens ?? 0) - 1 })).not.toContain(name);
+    expect(drop({ tier: opens ?? 0 })).toContain(name);
   });
 });

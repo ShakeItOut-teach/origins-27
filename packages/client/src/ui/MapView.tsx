@@ -1,6 +1,6 @@
 import { capacity, placeOffer, preyOffer, visiblePlaces, visiblePrey } from "@o27/core";
 import type { Place, PlayerState, Prey } from "@o27/core";
-import { BALANCE, PLACE_RESOURCE, UNLOCKS } from "@o27/data";
+import { BALANCE, PLACE_RESOURCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useMemo, useState } from "react";
 import { MapCanvas } from "../cell/MapCanvas";
@@ -9,6 +9,7 @@ import { placeBlocked } from "../game/blocked";
 import { filamentReach, layoutSpots } from "../game/mapLayout";
 import { formatAmount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { isOrderOpen } from "../game/unlock";
 import { EnergyIcon, PreyIcon, ResourceIcon } from "./icons";
 import { DropButtons } from "./DropButtons";
 import { DropLegend } from "./DropLegend";
@@ -46,9 +47,6 @@ type Spot =
 function idOf(spot: Spot): string {
   return spot.type === "place" ? spot.place.id : spot.prey.id;
 }
-
-/** Palier où la récolte automatique s'ouvre : celui de son ordre dans la table de déblocage. */
-const AUTO_TIER = UNLOCKS.find((unlock) => unlock.orders.includes("setAutoHarvest"))?.tier ?? 4;
 
 /** La goutte : la cellule au centre, les lieux et les proies autour. */
 export function MapView(props: Props) {
@@ -141,7 +139,8 @@ export function MapView(props: Props) {
     return true;
   };
   const act = (order: Order): boolean => onOrder(order) && close();
-  const autoHarvest = state.tier >= AUTO_TIER ? state.autoHarvest : null;
+  // La récolte automatique, une fois son ordre ouvert par la table de déblocage.
+  const autoHarvest = isOrderOpen("setAutoHarvest", state.tier) ? state.autoHarvest : null;
 
   return (
     <>
