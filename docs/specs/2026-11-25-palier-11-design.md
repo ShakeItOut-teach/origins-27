@@ -8,9 +8,11 @@ l'ancien jeu (`js/05-troupes.js`, `js/27-saison.js`), adaptées au nouveau.
 Un interrupteur « Récolte automatique » sous la goutte, qui dit son état en mots
 (« Activée » ou « Désactivée ») avec, dessous, une phrase sur ce que font les cellules
 (ADR 0097 ; il n'y a plus de coche au coin). Enclenchée,
-les cellules qui rentrent d'une récolte repartent aussitôt : dans la goutte, vers le lieu
-disponible le plus proche ; dans l'océan, vers le même gisement s'il en reste, sinon vers le
-plus proche. Elles s'arrêtent quand l'énergie manque ou que la réserve est pleine. Le moteur
+les cellules qui rentrent d'une récolte repartent aussitôt, vers le besoin le plus fort de la
+cellule (ADR 0099) : la ressource la moins remplie par rapport à sa réserve d'abord, puis, à
+besoin égal, le lieu disponible le plus proche dans la goutte ; dans l'océan, le gisement de la
+dernière récolte puis les six plus proches, les garnis avant les presque vides. Une réserve
+pleine n'est jamais visée. Elles s'arrêtent quand l'énergie manque. Le moteur
 la fait tourner pendant l'absence du joueur.
 
 ## Recherche militaire (jour 5, dans le Centrosome)
