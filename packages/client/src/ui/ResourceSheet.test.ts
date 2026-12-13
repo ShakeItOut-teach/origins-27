@@ -1,4 +1,4 @@
-import { createPlayer } from "@o27/core";
+import { capacity, createPlayer } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -24,5 +24,34 @@ describe("la fiche d'une ressource, touchée dans la barre du haut", () => {
     const proteins = html("proteins");
     expect(proteins).toContain("chassez les proies");
     expect(proteins).not.toContain("gisements");
+  });
+});
+
+describe("la fiche d'une réserve pleine (5e relecture du gardien)", () => {
+  it("ne promet plus de gain par minute, comme la barre des compteurs", () => {
+    const making = { ...state, organelles: { ...state.organelles, mitochondrion: 3 } };
+    const empty = renderToStaticMarkup(
+      createElement(ResourceSheet, {
+        state: making,
+        lang: "fr",
+        id: "sugar",
+        onClose: () => undefined,
+      }),
+    );
+    expect(empty).toContain('data-testid="resource-rate"');
+    const full = {
+      ...making,
+      resources: { ...making.resources, sugar: capacity(making, "sugar") },
+    };
+    const sheet = renderToStaticMarkup(
+      createElement(ResourceSheet, {
+        state: full,
+        lang: "fr",
+        id: "sugar",
+        onClose: () => undefined,
+      }),
+    );
+    expect(sheet).toContain('data-testid="resource-full"');
+    expect(sheet).not.toContain('data-testid="resource-rate"');
   });
 });

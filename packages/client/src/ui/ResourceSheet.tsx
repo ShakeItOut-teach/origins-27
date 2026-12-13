@@ -67,7 +67,9 @@ export function ResourceSheet({ state, lang, id, onClose }: Props) {
       <p className="sheet-role">
         {fillText(t("resource.sheet.cap"), { n: formatAmount(facts.cap, lang) })}
       </p>
-      {facts.rate !== 0 && (
+      {/* Pleine, la réserve ne gagne plus rien : la fiche ne dit plus que la perte, s'il y en a une
+          (la barre, elle, n'écrit que « Plein »). */}
+      {facts.rate !== 0 && !(full && facts.rate > 0) && (
         <p className="sheet-role" data-testid="resource-rate">
           {fillText(t(facts.rate > 0 ? "counter.rate.gain" : "counter.rate.loss"), {
             n: formatPerMinute(Math.abs(facts.rate) * 60_000, lang),
