@@ -263,6 +263,7 @@ export function upkeepSeries(state: PlayerState, troop: TroopId): UpkeepSeries {
 /** Toutes les cellules filles du joueur : à la maison, en chasse, et celles qui vont naître. */
 export function troopsOwned(state: PlayerState): number {
   let total = partySize(state.troops) + (state.training?.remaining ?? 0);
+  for (const lot of state.trainingQueue) total += lot.count;
   if (state.hunt !== null) {
     total += partySize(state.hunt.party);
     if (state.hunt.outcome !== null) total -= partySize(state.hunt.outcome.losses);

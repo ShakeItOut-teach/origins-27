@@ -151,7 +151,7 @@ describe("le cliché de présence", () => {
       );
     }
     // Avant la version 21, le cliché n'existait pas : il est ignoré.
-    const old = deserializeState(text.replace('"version":21', '"version":20'));
+    const old = deserializeState(text.replace('"version":22', '"version":20'));
     expect(old.presence).toBeNull();
   });
 });

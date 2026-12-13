@@ -233,14 +233,21 @@ describe("la Pouponnière", () => {
     expect(trainingCost("swift", 0)).toEqual({ sugar: 0, bricks: 0, proteins: 0 });
   });
 
-  it("refuse : sans Pouponnière, pendant une naissance, sans ressources", () => {
+  it("refuse : sans Pouponnière, quand la file des naissances est pleine, sans ressources", () => {
     const start = atTier4();
     const noNursery = { ...start, organelles: { ...start.organelles, nursery: 0 } };
     expect(refusal(noNursery, { type: "trainTroop", troop: "hunter", count: 1 }, T0)).toBe(
       "notBuilt",
     );
+    // Une naissance en cours ne refuse plus rien : l'ordre attend son tour (ADR 0096).
     const busy = ok(start, { type: "trainTroop", troop: "hunter", count: 1 }, T0);
-    expect(refusal(busy, { type: "trainTroop", troop: "hunter", count: 1 }, T0)).toBe("busy");
+    expect(refusal(busy, { type: "trainTroop", troop: "swift", count: 1 }, T0)).toBeNull();
+    const lot = { troop: "swift" as const, count: 1, paid: { sugar: 0, bricks: 0, proteins: 0 } };
+    const full = {
+      ...busy,
+      trainingQueue: Array.from({ length: BALANCE.training.queueSize }, () => lot),
+    };
+    expect(refusal(full, { type: "trainTroop", troop: "armored", count: 1 }, T0)).toBe("busy");
     const poor = { ...start, resources: { sugar: MICRO, bricks: 0, proteins: 0 } };
     expect(refusal(poor, { type: "trainTroop", troop: "hunter", count: 1 }, T0)).toBe(
       "insufficient",
@@ -660,7 +667,7 @@ describe("garanties du moteur avec la chasse", () => {
       ),
     });
     const back = deserializeState(text);
-    expect(back.version).toBe(21);
+    expect(back.version).toBe(22);
     expect(back.resources).toEqual({ sugar: 500 * MICRO, bricks: 300 * MICRO, proteins: 0 });
     expect(back.organelles.nursery).toBe(0);
     expect(back.troops).toEqual(NONE);

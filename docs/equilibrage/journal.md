@@ -2816,3 +2816,21 @@ d'entretien fait ce que dit son chiffre. Aucune saison réelle n'est ouverte auj
 
 **Reste signalé, rien changé** : les durées de chantier, de naissance et de trajet passent toujours
 le plancher chez les robots (entrée précédente) ; c'est un autre sujet.
+
+## 2026-12-13 — La file des naissances : cinq lots en attente (ADR 0096)
+
+**Intention :** le propriétaire veut remplir le Centrosome par des « +1 » successifs, même quand
+une cellule fille naît déjà. Il faut une borne à la file, pour que la sauvegarde et le rattrapage
+d'une absence restent bornés (règle B-22).
+
+**Changement :** un chiffre nouveau, `BALANCE.training.queueSize` = 5 : derrière le lot qui naît,
+au plus cinq lots attendent. Un ordre pour la même cellule fille que le dernier lot grossit ce
+lot sans prendre de place. Aucun autre chiffre ne change : les prix, les durées de naissance et
+l'entretien restent les mêmes.
+
+**Mesure avant :** une seule naissance à la fois ; les robots n'en lancent jamais deux.
+
+**Mesure après :** les robots ne se servent pas de la file (ils attendent toujours la fin d'un
+lot) : leurs mesures ne bougent pas. Le budget de B-22 tient avec la file pleine
+(`packages/core/src/budget.test.ts`). Ce que la file change pour un vrai joueur : il paie plus tôt
+ce qu'il aurait payé plus tard ; il n'a ni cellule de plus, ni naissance plus rapide.

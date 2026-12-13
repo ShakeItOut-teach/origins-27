@@ -30,7 +30,7 @@
       "packages/core/src/player.ts › readAlliance": 1,
       "packages/core/src/player.ts › readHunt": 4,
       "packages/core/src/player.ts › readRaid": 9,
-      "packages/core/src/player.ts › serializeState": 5,
+      "packages/core/src/player.ts › serializeState": 4,
       "packages/core/src/quests.ts › gain": 73,
       "packages/core/src/reports.ts › reportOf": 1,
       "packages/server/src/war.ts › afterCommit": 3
@@ -43,7 +43,7 @@
       "packages/client/src/ui/RivalsView.tsx": 107,
       "packages/client/src/ui/WorldView.tsx": 264,
       "packages/core/src/apply.ts": 190,
-      "packages/core/src/player.ts": 445,
+      "packages/core/src/player.ts": 424,
       "packages/core/src/versus.ts": 63,
       "packages/data/src/balance.ts": 97
     },
@@ -66,8 +66,8 @@
       "packages/client/src/ui/RivalsView.tsx › RivalSheet": 150,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 45,
       "packages/client/src/ui/WorldView.tsx › WorldView": 344,
-      "packages/core/src/player.ts › deserializeState": 17,
-      "packages/core/src/player.ts › serializeState": 151,
+      "packages/core/src/player.ts › deserializeState": 13,
+      "packages/core/src/player.ts › serializeState": 144,
       "packages/core/src/quests.ts › gain": 12,
       "packages/core/src/reports.ts › reportOf": 20,
       "packages/core/src/versus.ts › resolveDuel": 129

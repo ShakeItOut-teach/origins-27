@@ -46,7 +46,8 @@ export type {
   Step,
 } from "./types";
 export { advance } from "./advance";
-export { undoClosesAt, undoWindow } from "./undo-window";
+export { undoClosesAt } from "./undo";
+export { undoWindow } from "./undo-window";
 export {
   CROWD_MAX_TAKEN,
   benchOf,
@@ -78,6 +79,9 @@ export {
   upkeepRate,
   winChance,
 } from "./hunt";
+export { birthQueueHasRoom, birthSchedule } from "./birth-queue";
+export { trainingRefusal } from "./births";
+export type { BirthBatch } from "./birth-queue";
 export type { Party } from "./hunt";
 export { drawQuests, questIsAmount, questsRenewAt } from "./quests";
 export { tutorialLoot } from "./tutorials";
