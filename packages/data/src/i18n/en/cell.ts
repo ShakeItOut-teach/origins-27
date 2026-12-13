@@ -162,7 +162,8 @@ export const enCell = {
   "research.seeEvolutions": "See the evolutions",
   "research.seeDrills": "Military research",
   "resource.sheet.cap": "Your store holds at most {n}.",
-  "resource.sheet.full": "Store full: anything more that comes in is lost until you spend some.",
+  "resource.sheet.full":
+    "Store full: production stops and anything more that comes in is lost, except a chest or a gift, which comes in whole.",
   "resource.sheet.more": "To get more",
   "resource.sheet.keep": "To keep more",
   "resource.sheet.where": "Where to find it",

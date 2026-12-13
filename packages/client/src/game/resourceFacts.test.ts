@@ -1,8 +1,11 @@
 import {
+  advance,
+  applyOrder,
   capacity,
   createPlayer,
   gatherOffer,
   loadLoot,
+  MICRO,
   oceanDeposits,
   placeOffer,
   visiblePlaces,
@@ -113,5 +116,32 @@ describe("la fiche d'une ressource dit ce que fait le moteur (2e relecture du ga
         .join(" ");
       expect(said.toLowerCase()).not.toMatch(/ligue|league/);
     }
+  });
+});
+
+describe("la réserve pleine, telle que le moteur la traite (4e relecture du gardien)", () => {
+  const tier = opening("dailyQuests");
+  const full = (): ReturnType<typeof at> => {
+    const state = at(tier);
+    return { ...state, resources: { ...state.resources, sugar: capacity(state, "sugar") } };
+  };
+
+  it("la production s'arrête au plafond", () => {
+    const state = full();
+    const later = advance(state, state.now + 3_600_000).state;
+    expect(later.resources.sugar).toBe(capacity(later, "sugar"));
+  });
+
+  it("un coffre entre en entier, au-delà du plafond : la fiche le dit", () => {
+    const state = full();
+    const gift = 50 * MICRO;
+    const chest = { kind: "quest" as const, at: 0, level: 0, sugar: gift, bricks: 0, proteins: 0 };
+    const withChest = { ...state, chests: [{ ...chest, energy: 0, boosts: 0 }] };
+    const opened = applyOrder(withChest, { type: "openReward", index: 0 }, state.now);
+    expect(opened.ok).toBe(true);
+    if (!opened.ok) return;
+    expect(opened.state.resources.sugar).toBe(capacity(state, "sugar") + gift);
+    expect(translate("fr", "resource.sheet.full")).toMatch(/coffre/);
+    expect(translate("en", "resource.sheet.full")).toMatch(/chest/);
   });
 });

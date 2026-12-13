@@ -163,7 +163,7 @@ export const frCell = {
   "research.seeDrills": "Recherche militaire",
   "resource.sheet.cap": "Votre réserve en garde au plus {n}.",
   "resource.sheet.full":
-    "Réserve pleine : ce qui arrive en plus est perdu tant que vous n’en dépensez pas.",
+    "Réserve pleine : la production s’arrête et ce qui arrive en plus est perdu, sauf un coffre ou un cadeau, qui entre en entier.",
   "resource.sheet.more": "Pour en avoir plus",
   "resource.sheet.keep": "Pour en garder plus",
   "resource.sheet.where": "Où en trouver",
