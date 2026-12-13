@@ -1,3 +1,4 @@
+import { MICRO, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { createElement, isValidElement } from "react";
 import type { ReactNode } from "react";
@@ -6,64 +7,94 @@ import { describe, expect, it } from "vitest";
 import { BuildQueue } from "./BuildQueue";
 
 /**
- * La file des constructions, sous la cellule : chaque chantier qui attend, avec son organite et
- * le niveau qu'il vise, et un geste pour retirer le dernier. Rien quand la file est vide.
+ * La file des constructions, sous la cellule (demande du propriétaire, 13/12/2026 : « voir le
+ * détail de ce qu'il y a dans ma file des bâtiments ») : chaque chantier qui attend, dans
+ * l'ordre, avec l'organite, le niveau visé, son coût, sa durée et l'heure de fin prévue ; un
+ * bouton retire le dernier, le seul que le moteur sait retirer. Rien quand la file est vide.
  */
-type Queue = PlayerState["buildQueue"];
-const paid = { sugar: 0, bricks: 0 };
-const queue: Queue = [
-  { organelle: "mitochondrion", toLevel: 4, paid },
-  { organelle: "vacuole", toLevel: 7, paid },
-];
+const NOW = Date.UTC(2026, 11, 7, 9, 0);
 
-const shown = (items: Queue, lang: "fr" | "en" = "fr") =>
-  renderToStaticMarkup(
-    createElement(BuildQueue, { queue: items, lang, onUnqueue: () => undefined }),
-  );
+function queued(): PlayerState {
+  const base = createPlayer(7, NOW - 86_400_000, NOW);
+  return {
+    ...base,
+    tier: 4,
+    organelles: { ...base.organelles, mitochondrion: 3, vacuole: 6, nucleus: 4 },
+    construction: {
+      organelle: "mitochondrion",
+      toLevel: 4,
+      endsAt: NOW + 1_800_000,
+      helped: false,
+    },
+    buildQueue: [
+      { organelle: "vacuole", toLevel: 7, paid: { sugar: 1200 * MICRO, bricks: 300 * MICRO } },
+      { organelle: "mitochondrion", toLevel: 5, paid: { sugar: 2500 * MICRO, bricks: 0 } },
+    ],
+  };
+}
 
-/** Le bouton « Retirer le dernier », cherché dans ce que rend le composant. */
-function unqueueButton(node: ReactNode): { onClick: () => void } | null {
-  if (!isValidElement<{ children?: ReactNode; onClick?: () => void }>(node)) return null;
-  if (node.type === "button" && node.props.onClick) return { onClick: node.props.onClick };
+const shown = (state: PlayerState, lang: "fr" | "en" = "fr") =>
+  renderToStaticMarkup(createElement(BuildQueue, { state, lang, onUnqueue: () => undefined }));
+
+/** Le texte que l'on voit : tout ce qui n'est ni balise ni attribut. */
+const seen = (markup: string): string => markup.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+
+/** Les boutons rendus par le composant, cherchés dans son arbre. */
+function buttons(node: ReactNode): { onClick: () => void }[] {
+  if (Array.isArray(node)) return (node as ReactNode[]).flatMap(buttons);
+  if (!isValidElement<{ children?: ReactNode; onClick?: () => void }>(node)) return [];
+  const own = node.type === "button" && node.props.onClick ? [{ onClick: node.props.onClick }] : [];
   const children = node.props.children;
-  for (const child of Array.isArray(children) ? (children as ReactNode[]) : [children]) {
-    const found = unqueueButton(child);
-    if (found) return found;
-  }
-  return null;
+  const list = Array.isArray(children) ? (children as ReactNode[]) : [children];
+  return [...own, ...list.flatMap(buttons)];
 }
 
 describe("la file des constructions", () => {
   it("n'existe pas quand rien n'attend", () => {
-    expect(shown([])).toBe("");
+    expect(shown(createPlayer(7, 0, 1000))).toBe("");
   });
 
-  it("montre chaque chantier qui attend, avec le niveau visé", () => {
-    const html = shown(queue);
-    expect(html).toContain("En file");
-    expect(html.split("<svg").length - 1).toBe(2);
-    expect(html).toContain("4</span>");
-    expect(html).toContain("7</span>");
+  it("montre chaque chantier dans l'ordre, avec son organite, son niveau, sa durée et sa fin", () => {
+    const html = shown(queued());
+    expect(html).toContain("<ol");
+    const text = seen(html);
+    expect(text).toContain("En file");
+    expect(text.indexOf("Vacuole")).toBeLessThan(text.indexOf("Mitochondrie"));
+    expect(text).toContain("→ niv. 7");
+    expect(text).toContain("→ niv. 5");
+    expect(text.match(/fin vers/g)).toHaveLength(2);
+    // Le coût payé d'avance : sucre et briques, avec le signe de chaque ressource.
+    expect(html.split("<svg").length - 1).toBeGreaterThanOrEqual(2 + 3);
+  });
+
+  it("un seul bouton, sur le dernier : il dit que son prix est rendu", () => {
+    const html = shown(queued());
+    expect(html.match(/<button/g)).toHaveLength(1);
+    expect(html).toContain(
+      'aria-label="Retirer Mitochondrie niv. 5 de la file : son prix vous est rendu."',
+    );
+    expect(seen(html)).toContain("Seul le dernier chantier se retire ; son prix vous est rendu.");
   });
 
   it("se lit en anglais", () => {
-    const html = shown(queue, "en");
-    expect(html).toContain("Queued");
-    expect(html).toContain("Remove the last");
+    const text = seen(shown(queued(), "en"));
+    expect(text).toContain("Queued");
+    expect(text).toContain("Remove");
+    expect(text).toContain("done around");
   });
 
   it("retire le dernier chantier quand on touche le bouton", () => {
     let removed = 0;
     const tree = BuildQueue({
-      queue,
+      state: queued(),
       lang: "fr",
       onUnqueue: () => {
         removed += 1;
       },
     });
-    const button = unqueueButton(tree);
-    expect(button).not.toBeNull();
-    button?.onClick();
+    const found = buttons(tree);
+    expect(found).toHaveLength(1);
+    found[0]?.onClick();
     expect(removed).toBe(1);
   });
 });

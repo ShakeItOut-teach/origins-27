@@ -7,7 +7,9 @@ import {
   applyOrder,
   createPlayer,
   deserializeState,
+  levelDuration,
   plannedLevel,
+  queueSchedule,
   serializeState,
 } from "./index";
 import type { PlayerState } from "./index";
@@ -110,5 +112,39 @@ describe("la file de chantiers", () => {
       ok: false,
       error: "locked",
     });
+  });
+
+  it("prévoit la durée et la fin de chaque chantier en file, comme le moteur les fera", () => {
+    const rich: PlayerState = {
+      ...player(RULES.tier),
+      resources: { sugar: 100_000 * MICRO, bricks: 100_000 * MICRO, proteins: 0 },
+    };
+    let state = ok(rich, { type: "upgrade", organelle: "mitochondrion" });
+    // Le Noyau en file : les chantiers d'après iront plus vite, une fois qu'il sera monté.
+    state = ok(state, { type: "upgrade", organelle: "nucleus" });
+    state = ok(state, { type: "upgrade", organelle: "vacuole" });
+    const plan = queueSchedule(state);
+    expect(plan.map((entry) => [entry.organelle, entry.toLevel])).toEqual([
+      ["nucleus", 5],
+      ["vacuole", 3],
+    ]);
+    expect(plan[0]?.startsAt).toBe(state.construction?.endsAt);
+    expect(plan[1]?.startsAt).toBe(plan[0]?.endsAt);
+    expect(plan[1]?.durationMs).toBeLessThan(levelDuration(state, "vacuole", 3));
+    for (const entry of plan) {
+      expect(entry.endsAt - entry.startsAt).toBe(entry.durationMs);
+      expect(entry.paid).toEqual(state.buildQueue[plan.indexOf(entry)]?.paid);
+      // Le moteur, arrivé au début du chantier, lui donne exactement cette fin.
+      const started = advance(state, entry.startsAt).state;
+      expect(started.construction).toMatchObject({
+        organelle: entry.organelle,
+        toLevel: entry.toLevel,
+        endsAt: entry.endsAt,
+      });
+    }
+  });
+
+  it("une file vide ne prévoit rien", () => {
+    expect(queueSchedule(player(RULES.tier))).toEqual([]);
   });
 });

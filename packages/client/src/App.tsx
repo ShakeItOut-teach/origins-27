@@ -704,7 +704,7 @@ export function App({
             {t("label.cellFigure")}
           </p>
           <BuildQueue
-            queue={state.buildQueue}
+            state={state}
             lang={lang}
             onUnqueue={() => {
               store.send({ type: "unqueue" });
