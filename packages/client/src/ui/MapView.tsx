@@ -11,6 +11,7 @@ import { formatAmount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, PreyIcon, ResourceIcon } from "./icons";
 import { DropButtons } from "./DropButtons";
+import { DropLegend } from "./DropLegend";
 import { PreySheet } from "./PreySheet";
 import { SheetFrame } from "./SheetFrame";
 import { useFarOnFocus } from "../game/mapFocus";
@@ -140,6 +141,7 @@ export function MapView(props: Props) {
     return true;
   };
   const act = (order: Order): boolean => onOrder(order) && close();
+  const autoHarvest = state.tier >= AUTO_TIER ? state.autoHarvest : null;
 
   return (
     <>
@@ -210,7 +212,7 @@ export function MapView(props: Props) {
         })}
         <DropButtons
           lang={lang}
-          autoHarvest={state.tier >= AUTO_TIER ? state.autoHarvest : null}
+          autoHarvest={autoHarvest}
           showWorld={showWorld}
           onAutoHarvest={(on) => {
             onOrder({ type: "setAutoHarvest", on });
@@ -220,11 +222,7 @@ export function MapView(props: Props) {
           }}
         />
       </section>
-      {state.tier >= AUTO_TIER && !hidden && !world && (
-        <p className="auto-hint" data-testid="auto-hint">
-          {t("autoHarvest.text")}
-        </p>
-      )}
+      {!hidden && !world && <DropLegend lang={lang} autoHarvest={autoHarvest} />}
 
       {open !== null && !hidden && !world && open.type === "place" && (
         <PlaceSheet state={state} place={open.place} lang={lang} onClose={close} onOrder={act} />
