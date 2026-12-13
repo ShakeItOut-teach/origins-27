@@ -112,3 +112,14 @@ describe("les questions fréquentes", () => {
     expect(new Set(GESTURES).size).toBe(GESTURES.length);
   });
 });
+
+describe("la question sur les mots (retour du 13/12/2026, 4e relecture du gardien)", () => {
+  it("mène à « Ma partie », où les mots du jeu sont rangés, et plus au bouton du livre retiré", () => {
+    for (const lang of texts) {
+      const answer = lang["faq.Words.a"] ?? "";
+      expect(answer).toContain(lang["account.open"] ?? "?");
+      expect(answer).toContain(lang["lexicon.title"] ?? "?");
+      expect(answer.toLowerCase()).not.toMatch(/livre|book/);
+    }
+  });
+});

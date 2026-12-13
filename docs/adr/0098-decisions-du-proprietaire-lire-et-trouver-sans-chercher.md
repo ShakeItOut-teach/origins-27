@@ -67,8 +67,9 @@ Ses mots, pour ce qui est tranché ici :
    des compteurs (nouvelle couche `--layer-rubrics`). Sur la carte, elle reste posée en bas.
 7. **La langue et les mots du jeu quittent l'écran de jeu** pour la fiche « Ma partie », ouverte
    par le bouton du profil : « Langue : français » (avec, dessous, « Switch to English ») et
-   « Les mots du jeu ». La bouée d'aide reste en haut à droite. L'écran de fin de saison garde son
-   bouton de langue : il n'a pas d'autre accès au compte.
+   « Les mots du jeu ». La bouée d'aide reste en haut à droite. L'écran de fin de saison, qui n'a
+   pas la barre de jeu, garde son bouton de langue à côté de « Ma partie », qui offre aussi
+   l'entrée « Langue ». La question « Un mot m'échappe » de l'aide mène à « Ma partie ».
 
 ## Ce que cela change dans les décisions d'avant
 
