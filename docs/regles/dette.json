@@ -94,8 +94,7 @@
       "packages/client/src/ui/TitlePage.tsx › « Origins · XXVII »": 1,
       "packages/client/src/ui/TitlePage.tsx › « Origins »": 1,
       "packages/client/src/ui/TitlePage.tsx › « Pl. I »": 1,
-      "packages/client/src/ui/TitlePage.tsx › « XXVII »": 1,
-      "packages/client/src/ui/TroopPanel.tsx › « /s »": 1
+      "packages/client/src/ui/TitlePage.tsx › « XXVII »": 1
     },
     "F-08/couleur": {
       "packages/client/src/theme/app.css › background: #6fb34a;": 1,
@@ -111,7 +110,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 2595
+      "packages/client/src/theme/app.css": 2574
     }
   },
   "controles_a_construire": [

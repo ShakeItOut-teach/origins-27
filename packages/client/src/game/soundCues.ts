@@ -5,6 +5,7 @@
 import { MICRO, attackWarning, leviathanThreat, nightEnd, seasonDay } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
 import { BALANCE, SEASON_DAYS } from "@o27/data";
+import { birthsWaiting } from "./centrosome";
 import type { SoundSettings } from "./soundSettings";
 import type { Tab } from "./tabs";
 import { isVisible } from "./unlock";
@@ -97,8 +98,8 @@ export function cuesOf(found: readonly (Cue | null)[]): Cue[] {
 
 /** Ce que le son surveille dans l'état, d'un instant à l'autre. */
 export interface Watch {
-  /** Des cellules filles sont en production. */
-  readonly training: boolean;
+  /** Les cellules filles qui vont naître : le lot en cours et la file (ADR 0096). */
+  readonly births: number;
   /** Une attaque ou le Léviathan approche. */
   readonly danger: boolean;
   /** Le jour de la saison, de 1 à 27. */
@@ -123,7 +124,7 @@ function inDanger(state: PlayerState): boolean {
 
 export function watchOf(state: PlayerState): Watch {
   return {
-    training: state.training !== null,
+    births: birthsWaiting(state),
     danger: inDanger(state),
     day: dayOf(state),
     asleep: nightEnd(state, state.now) > state.now,
@@ -138,7 +139,8 @@ export function watchCues(before: Watch, after: Watch): Cue[] {
   const cues: Cue[] = [];
   if (after.danger && !before.danger) cues.push("incoming");
   if (after.day >= SEASON_WARNING_DAY && before.day < SEASON_WARNING_DAY) cues.push("season");
-  if (after.training && !before.training) cues.push("recruit");
+  // Chaque lot commandé s'entend, même derrière une naissance en cours.
+  if (after.births > before.births) cues.push("recruit");
   return cues;
 }
 

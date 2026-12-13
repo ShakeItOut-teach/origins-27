@@ -54,23 +54,23 @@ export function formatCount(value: number, lang: Lang): string {
   return Math.round(value).toLocaleString(lang === "fr" ? "fr-FR" : "en-GB");
 }
 
-/** Une production par seconde, avec une décimale. */
-export function formatRate(microPerMs: number, lang: Lang): string {
-  const perSecond = (microPerMs * 1000) / MICRO;
-  return perSecond.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
-}
-
 /**
  * Une quantité gagnée par minute, en millionièmes d'unité : entière dès 10, avec une décimale
  * en dessous. Un petit chiffre qui bouge se voit mieux à la minute qu'à la seconde.
  */
 export function formatPerMinute(microPerMinute: number, lang: Lang): string {
-  const perMinute = microPerMinute / MICRO;
-  const digits = perMinute >= 10 ? 0 : 1;
-  return perMinute.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", {
+  return formatSmall(microPerMinute, lang);
+}
+
+/** Une quantité consommée par heure, en millionièmes d'unité : entière dès 10, une décimale en dessous. */
+export function formatPerHour(microPerHour: number, lang: Lang): string {
+  return formatSmall(microPerHour, lang);
+}
+
+function formatSmall(micro: number, lang: Lang): string {
+  const units = micro / MICRO;
+  const digits = units >= 10 ? 0 : 1;
+  return units.toLocaleString(lang === "fr" ? "fr-FR" : "en-GB", {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });

@@ -28,7 +28,9 @@ import { TUTORIAL_GESTURES, TUTORIAL_TIMING_GESTURES } from "./tutorials";
  * traverse la barre des compteurs pour atteindre la cellule, la goutte ou l'océan (ADR 0091).
  * `combatCard` : la carte d'un combat montrée d'elle-même ; `combatDetail` : « Voir le détail »
  * touché sur cette carte ; `returnSummary` : le bilan du retour montré (demande du propriétaire
- * du 11/12/2026).
+ * du 11/12/2026). `troopSheet` : la fiche d'une cellule fille ouverte d'un toucher au Centrosome ;
+ * `lockedTroops` : les cellules fermées dépliées ; `birthQueued` : une naissance mise en file
+ * derrière une autre (ADR 0096).
  */
 export const GESTURES = [
   "goTo",
@@ -80,6 +82,9 @@ export const GESTURES = [
   "combatCard",
   "combatDetail",
   "returnSummary",
+  "troopSheet",
+  "lockedTroops",
+  "birthQueued",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,

@@ -22,6 +22,7 @@ import { enPigments } from "./en/pigments";
 import { enPaths } from "./en/paths";
 import { enComfort } from "./en/comfort";
 import { enReturns } from "./en/returns";
+import { enCentrosome } from "./en/centrosome";
 
 export const en = {
   ...enCell,
@@ -43,4 +44,5 @@ export const en = {
   ...enPaths,
   ...enComfort,
   ...enReturns,
+  ...enCentrosome,
 } as const satisfies Record<TextKey, string>;

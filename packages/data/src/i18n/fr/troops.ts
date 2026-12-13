@@ -30,7 +30,6 @@ export const frTroops = {
   "action.trainGo": "Naître",
   "action.trainCountOf": "Nombre de {name} à faire naître",
   "action.trainOne": "+1",
-  "troops.doubleHit": "×2",
   "action.trainSome": "Faire naître {n} × {name}",
   "action.hunt": "Chasser",
   "action.strike": "Touchez la proie !",
