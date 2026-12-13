@@ -223,6 +223,15 @@ export function upkeepRate(state: PlayerState): number {
 }
 
 /**
+ * Ce que mange une seule cellule fille de cette sorte, en millionièmes de sucre par heure :
+ * sa part de l'entretien, réductions comprises (la même règle que `upkeepRate`).
+ */
+export function troopUpkeepPerHour(state: PlayerState, troop: TroopId): number {
+  const raw = BALANCE.troops[troop].upkeep * BALANCE.troopUpkeep.milliPerSecond * 3_600_000;
+  return Math.max(0, Math.floor((raw * (100 + modifierPercent(state, "upkeep"))) / 100));
+}
+
+/**
  * Somme, pour i de 0 à count - 1, de floor((start + i × step) / divisor) : entiers positifs,
  * calcul direct en quelques tours, quel que soit `count`.
  */

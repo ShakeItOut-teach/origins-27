@@ -76,6 +76,7 @@ export {
   partyOf,
   trainMs,
   troopsOwned,
+  troopUpkeepPerHour,
   upkeepRate,
   winChance,
 } from "./hunt";

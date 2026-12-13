@@ -47,7 +47,8 @@ export function TroopLine({ state, lang, troop, picked, onPick, onOrder }: Props
           <span className="troop-line-name">{name}</span>
           {strong !== null && (
             <small className="troop-line-strong" data-testid={`troop-strong-${troop}`}>
-              <PreyIcon kind={strong} /> {t(`centro.strong.${strong}`)}
+              <PreyIcon kind={strong} />{" "}
+              {t(`centro.strong.${strong}`).replace("{n}", String(BALANCE.hunt.strongMultiplier))}
             </small>
           )}
           {locked && data.family !== null ? (
