@@ -536,7 +536,7 @@ export function drawScene(
     g.circle(x, y, r).fill({ color: WASH.prussian, alpha: 0.32 });
     roundVolume(g, x, y, r, 0.8);
     // Un reflet sur la paroi, et quelques réserves qui flottent dedans.
-    traceArc(g, x, y, r * 0.72, Math.PI * 1.05, Math.PI * 1.5);
+    traceArc(g, { x, y, radius: r * 0.72, from: Math.PI * 1.05, to: Math.PI * 1.5 });
     g.stroke({
       width: 1,
       color: cool,
@@ -561,7 +561,7 @@ export function drawScene(
       const r = base * (0.1 + sheet * 0.045) * k;
       const from = Math.PI * 0.95 + 0.06 * Math.sin(t * 0.8 + sheet);
       const to = Math.PI * 1.75;
-      traceArc(g, x + base * 0.1, y + base * 0.12, r, from, to);
+      traceArc(g, { x: x + base * 0.1, y: y + base * 0.12, radius: r, from, to });
       g.stroke({
         width: 1.3,
         color: green,

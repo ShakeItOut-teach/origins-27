@@ -1,6 +1,7 @@
 import type { TextKey } from "@o27/data";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import "./SettingsEntries.css";
 
 interface Props {
   readonly lang: Lang;

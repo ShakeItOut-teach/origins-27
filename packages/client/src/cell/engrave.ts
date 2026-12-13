@@ -34,6 +34,6 @@ export function roundVolume(g: Graphics, x: number, y: number, r: number, alpha 
     );
   }
   g.stroke({ width: 0.9, color: BONE, alpha: alpha * 0.45 });
-  traceArc(g, x, y, r * 0.8, LIGHT - 0.55, LIGHT + 0.55);
+  traceArc(g, { x, y, radius: r * 0.8, from: LIGHT - 0.55, to: LIGHT + 0.55 });
   g.stroke({ width: Math.max(1.4, r * 0.09), color: BONE, alpha: alpha * 0.7, cap: "round" });
 }

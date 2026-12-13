@@ -2883,18 +2883,6 @@ body.trial {
   cursor: pointer;
 }
 
-/* Une entrée qui dit aussi ce qu'elle fera : la langue et, dessous, l'autre langue. */
-.menu-entry-text {
-  display: grid;
-  padding: var(--space-1) 0;
-}
-
-.menu-entry-text small {
-  color: var(--ink-soft);
-  font-weight: 500;
-  font-size: var(--font-size-2);
-}
-
 .menu-install {
   display: grid;
   gap: var(--space-1);
@@ -3160,12 +3148,6 @@ body.trial {
 .flight-proteins {
   border-radius: 50%;
   background: var(--verdigris);
-}
-
-/* L'énergie d'un coffre : le même éclair que son compteur. */
-.flight-energy {
-  background: var(--algae);
-  clip-path: polygon(54% 0, 17% 58%, 42% 58%, 38% 100%, 79% 42%, 54% 42%);
 }
 
 @keyframes flight {

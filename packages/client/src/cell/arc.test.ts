@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { traceArc } from "./arc";
-import type { arcPoints } from "./arc";
 
 /** Les planches telles qu'elles sont écrites (le client n'a pas les types de Node). */
 const disk = (
@@ -15,7 +14,13 @@ const disk = (
 ).process.getBuiltinModule("node:fs");
 
 /** Les points reçus par le chemin, dans l'ordre : le `moveTo` puis chaque `lineTo`. */
-function traced(...args: Parameters<typeof arcPoints>): Array<readonly [number, number]> {
+function traced(
+  x: number,
+  y: number,
+  radius: number,
+  from: number,
+  to: number,
+): Array<readonly [number, number]> {
   const points: Array<readonly [number, number]> = [];
   const path = {
     moveTo(x: number, y: number) {
@@ -27,7 +32,7 @@ function traced(...args: Parameters<typeof arcPoints>): Array<readonly [number, 
       return path;
     },
   };
-  traceArc(path as never, ...args);
+  traceArc(path as never, { x, y, radius, from, to });
   return points;
 }
 
