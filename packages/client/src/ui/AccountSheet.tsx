@@ -6,7 +6,7 @@ import type { CheatOutcome, CheatRequest, CheatWaiting } from "../game/cheat";
 import type { Community, GameStats } from "../game/community";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import type { Installer } from "../game/visit";
+import type { InstallMode, Installer } from "../game/visit";
 import { AccountLink } from "./AccountLink";
 import { CountDot } from "./CountDot";
 import { DeletePanel } from "./DeletePanel";
@@ -51,6 +51,41 @@ function PlainPanel({ panel, lang }: { readonly panel: Panel; readonly lang: Lan
   if (panel === "zoom") return <ZoomPanel lang={lang} />;
   if (panel === "legal") return <LegalPanel lang={lang} />;
   return null;
+}
+
+/** Installer le jeu sur l'écran d'accueil : un bouton quand le navigateur le permet, sinon le chemin. */
+function InstallEntry(props: {
+  readonly install: InstallMode;
+  readonly installer: Installer;
+  readonly lang: Lang;
+}) {
+  const { install, installer, lang } = props;
+  const t = (key: TextKey): string => translate(lang, key);
+  if (install === "done") {
+    return (
+      <p className="account-note" data-testid="install-done">
+        {t("install.done")}
+      </p>
+    );
+  }
+  return (
+    <div className="menu-install" data-testid="menu-install">
+      <strong>{t("menu.install")}</strong>
+      <span>{t("install.text")}</span>
+      {install === "button" && (
+        <button
+          type="button"
+          className="button button-small"
+          data-testid="install-button"
+          onClick={installer.install}
+        >
+          {t("install.button")}
+        </button>
+      )}
+      {install === "ios" && <span data-testid="install-ios">{t("install.ios")}</span>}
+      {install === "menu" && <span data-testid="install-menu">{t("install.menu")}</span>}
+    </div>
+  );
 }
 
 /**
@@ -158,29 +193,7 @@ export function AccountSheet(props: Props) {
             <ZoomEntry lang={lang} onOpen={setPanel} />
             <NotifyEntry lang={lang} tier={tier} community={community} onOpen={setPanel} />
             {community !== null && entry("feedback", "menu.feedback")}
-            {install !== "done" && (
-              <div className="menu-install" data-testid="menu-install">
-                <strong>{t("menu.install")}</strong>
-                <span>{t("install.text")}</span>
-                {install === "button" && (
-                  <button
-                    type="button"
-                    className="button button-small"
-                    data-testid="install-button"
-                    onClick={installer.install}
-                  >
-                    {t("install.button")}
-                  </button>
-                )}
-                {install === "ios" && <span data-testid="install-ios">{t("install.ios")}</span>}
-                {install === "menu" && <span data-testid="install-menu">{t("install.menu")}</span>}
-              </div>
-            )}
-            {install === "done" && (
-              <p className="account-note" data-testid="install-done">
-                {t("install.done")}
-              </p>
-            )}
+            <InstallEntry install={install} installer={installer} lang={lang} />
             {entry("legal", "menu.legal")}
             {stats !== null && stats !== undefined && entry("stats", "menu.stats")}
             {cheat !== null && entry("cheat", "menu.cheat", cheatWaiting(cheat, lang))}
