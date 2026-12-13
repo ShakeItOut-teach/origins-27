@@ -26,6 +26,11 @@ Ses mots, pour ce qui est tranché ici :
 > « Clicker sur la ressource indique ce qui permet de l'augmenter et ou la trouver. Ça indiqué
 > le stock total aussi »
 
+> « En haut à droite il y a le changement de langue, les vrais mots, et les quêtes. On passe les
+> changements de langue et les vrais mots dans le menus "profil" ou on peut gérer les paramètre
+> du compte. Ça doit plus être sur l'écran principal du jeu et doit être spécifiquement
+> recherché. »
+
 ## Décision
 
 1. **Les longs traits sur la cellule étaient un défaut de dessin, pas de la goutte.** Dans
@@ -60,6 +65,10 @@ Ses mots, pour ce qui est tranché ici :
    avec « réduire les animations ».
 6. **La rangée des rubriques reste épinglée en haut** de la page quand elle défile, sous la barre
    des compteurs (nouvelle couche `--layer-rubrics`). Sur la carte, elle reste posée en bas.
+7. **La langue et les mots du jeu quittent l'écran de jeu** pour la fiche « Ma partie », ouverte
+   par le bouton du profil : « Langue : français » (avec, dessous, « Switch to English ») et
+   « Les mots du jeu ». La bouée d'aide reste en haut à droite. L'écran de fin de saison garde son
+   bouton de langue : il n'a pas d'autre accès au compte.
 
 ## Ce que cela change dans les décisions d'avant
 
@@ -70,9 +79,17 @@ Ses mots, pour ce qui est tranché ici :
 - **ADR 0092, point 4.** La rangée des rubriques compte désormais parmi les barres qui ne
   défilent pas, épinglée en haut comme posée en bas : un élément caché sous elle n'est pas
   visible, et le tuto fait défiler l'écran jusqu'à lui (`client/src/game/tutorialReveal.ts`).
+- **ADR 0089, point 1.** Les boutons du haut ne sont plus que deux : « ma partie » et l'aide.
+  Les mots du jeu et la langue ne sont plus des boutons gravés : ce sont deux lignes de la fiche
+  « Ma partie ».
+- **ADR 0068, point 2.** « Les mots du jeu » ne sont plus sous « Aa » : on les ouvre depuis la
+  fiche « Ma partie ». Ils ne s'ouvrent toujours pas tout seuls.
 
 ## Lectures de notre part (proposition, pas de lui)
 
+- « les quêtes » en haut à droite : la bouée d'aide (les tutos), lecture confirmée par le
+  propriétaire le 13/12/2026 (« Oui c'est la bouée »). Elle reste à sa place, puisqu'il n'a
+  demandé de déplacer que la langue et les vrais mots.
 - « Quêtes et stock doivent rester en haut » : nous l'appliquons à la rangée des rubriques de
   tous les onglets, pour que le jeu se comporte partout de la même façon.
 
