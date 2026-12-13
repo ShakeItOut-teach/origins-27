@@ -1,10 +1,12 @@
 /**
  * La fenêtre d'annulation (QV-12, ADR 0082) : ce qu'on vient de lancer reste annulable pendant
- * une minute, tant qu'il n'a pas avancé. Sans dépendance au reste du moteur : les lancements
- * (chantier, évolution, naissances) l'ouvrent eux-mêmes.
+ * une minute, tant qu'il n'a pas avancé. Sans dépendance aux ordres : les lancements
+ * (chantier, évolution, naissances) l'ouvrent eux-mêmes. Pour des naissances, ce sont les
+ * dernières cellules ajoutées à la file (ADR 0096).
  */
 import { UNDO } from "@o27/data";
 import type { ResourceId } from "@o27/data";
+import { lastBirthsWaiting } from "./birth-tail";
 import type { PlayerState, UndoWindow } from "./types";
 
 /** Ouvre la fenêtre d'annulation de ce qui vient d'être lancé, payé `paid`. */
@@ -31,7 +33,8 @@ function untouched(state: PlayerState, undo: UndoWindow): boolean {
     case "research":
       return state.research?.evolution === undo.what && state.research.toLevel === undo.level;
     case "training":
-      return state.training?.troop === undo.what && state.training.remaining === undo.level;
+      // Aucune des cellules ajoutées n'est née : le dernier lot en garde encore autant.
+      return lastBirthsWaiting(state, undo.what, undo.level);
   }
 }
 
@@ -45,18 +48,4 @@ export function undoWindow(state: PlayerState): UndoWindow | null {
 /** Une fenêtre passée ou dont le lancement a avancé s'efface : la sauvegarde n'en garde pas trace. */
 export function closeStaleUndo(state: PlayerState): PlayerState {
   return state.undo !== null && undoWindow(state) === null ? { ...state, undo: null } : state;
-}
-
-/**
- * L'instant où la fenêtre se ferme : la fin de la minute, ou plus tôt si ce qui a été lancé
- * avance avant (la première naissance, la fin du chantier ou de l'évolution).
- */
-export function undoClosesAt(state: PlayerState, undo: UndoWindow): number {
-  const moves =
-    undo.target === "construction"
-      ? state.construction?.endsAt
-      : undo.target === "research"
-        ? state.research?.endsAt
-        : state.training?.nextAt;
-  return Math.min(undo.until, moves ?? undo.until);
 }
