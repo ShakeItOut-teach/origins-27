@@ -36,7 +36,6 @@ export function CompanionPanel({ state, lang, onOrder }: Props) {
         <p className="sheet-role" data-testid="companion-none">
           {t("state.noCompanion")}
         </p>
-        <p className="sheet-role">{t("companion.text")}</p>
       </div>
     );
   }
@@ -48,7 +47,6 @@ export function CompanionPanel({ state, lang, onOrder }: Props) {
       <h3 className="research-title" data-testid="companion-name">
         {companionName(lang, companion)}
       </h3>
-      <p className="sheet-role">{t("companion.text")}</p>
       <p className="sheet-level" data-testid="companion-points">
         {t("label.genesShared")
           .replace("{n}", String(points))

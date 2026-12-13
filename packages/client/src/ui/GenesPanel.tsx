@@ -70,9 +70,6 @@ export function GenesPanel({ state, lang, families, onOrder }: Props) {
           </div>
         )
       )}
-      <p className="sheet-role">
-        {families ? t("research.genes.families") : t("research.genes.text")}
-      </p>
     </div>
   );
 }
