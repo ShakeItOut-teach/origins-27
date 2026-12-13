@@ -7,6 +7,7 @@ import { gatherOffer, playerDeposit, playerDeposits } from "./gather";
 import { cellDistance, playerCell } from "./ocean";
 import type { Deposit } from "./ocean";
 import { capacity } from "./stats";
+import type { ResourceId } from "@o27/data";
 import type { Expedition, GameEvent, OrderErrorCode, PlayerState, Step } from "./types";
 import { placeOffer, visiblePlaces } from "./world";
 
@@ -89,9 +90,30 @@ export function worthFirst(state: PlayerState, deposits: readonly Deposit[]): De
 }
 
 /**
- * Récolte automatique : les cellules qui rentrent repartent aussitôt. Dans l'océan, vers le
- * même gisement s'il en reste, sinon vers le plus proche ; dans la goutte, vers le lieu
- * disponible le plus proche. Elles ne partent pas si la réserve est pleine, ni sans énergie.
+ * Le besoin le plus fort d'abord (ADR 0099) : la ressource la moins remplie par rapport à sa
+ * réserve passe devant. À besoin égal, l'ordre reçu est gardé : le plus proche d'abord dans la
+ * goutte ; dans l'océan, le gisement de la dernière récolte, puis le plus proche.
+ */
+export function byNeed<T>(
+  state: PlayerState,
+  items: readonly T[],
+  resourceOf: (item: T) => ResourceId,
+): T[] {
+  const filled = (item: T): number => {
+    const resource = resourceOf(item);
+    return state.resources[resource] / Math.max(1, capacity(state, resource));
+  };
+  return items
+    .map((item, index) => ({ item, index, filled: filled(item) }))
+    .sort((one, other) => one.filled - other.filled || one.index - other.index)
+    .map((entry) => entry.item);
+}
+
+/**
+ * Récolte automatique : les cellules qui rentrent repartent aussitôt, vers ce dont la cellule
+ * manque le plus (ADR 0099). Dans l'océan, parmi le gisement de la dernière récolte et les six
+ * plus proches, les garnis d'abord ; dans la goutte, parmi les lieux disponibles, le plus proche
+ * à besoin égal. Elles ne partent pas si la réserve est pleine, ni sans énergie.
  */
 export function autoHarvest(state: PlayerState, last: Expedition): Step {
   const nothing: Step = { state, events: [] };
@@ -107,7 +129,13 @@ export function autoHarvest(state: PlayerState, last: Expedition): Step {
       )
       .slice(0, 6);
     const same = playerDeposit(state, last.place, state.now);
-    for (const deposit of worthFirst(state, same === null ? near : [same, ...near])) {
+    const choices = same === null ? near : [same, ...near];
+    const needed = byNeed(
+      state,
+      choices,
+      (deposit) => gatherOffer(state, deposit, state.now).resource,
+    );
+    for (const deposit of worthFirst(state, needed)) {
       const offer = gatherOffer(state, deposit, state.now);
       if (capacity(state, offer.resource) - state.resources[offer.resource] <= 0) continue;
       const started = tryStart(gather(state, deposit.id));
@@ -115,7 +143,8 @@ export function autoHarvest(state: PlayerState, last: Expedition): Step {
     }
     return nothing;
   }
-  for (const place of visiblePlaces(state.worldSeed, state.slot)) {
+  const places = visiblePlaces(state.worldSeed, state.slot);
+  for (const place of byNeed(state, places, (entry) => placeOffer(entry).resource)) {
     const offer = placeOffer(place);
     if (capacity(state, offer.resource) - state.resources[offer.resource] <= 0) continue;
     const started = tryStart(sendExpedition(state, place.id));

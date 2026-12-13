@@ -1,5 +1,5 @@
 import { BALANCE } from "@o27/data";
-import type { Order } from "@o27/data";
+import type { Order, ResourceId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   DAY_MS,
@@ -8,6 +8,7 @@ import {
   advance,
   applyOrder,
   cellDistance,
+  capacity,
   cellIn,
   createPlayer,
   depositLeft,
@@ -37,6 +38,8 @@ import {
   zoneInner,
   zoneOpenDay,
   partyOf,
+  playerDeposit,
+  playerDeposits,
 } from "./index";
 import type { Deposit, OrderErrorCode, PlayerState } from "./index";
 import { worthFirst } from "./expeditions";
@@ -453,5 +456,77 @@ describe("la récolte auto plus futée (QV-13)", () => {
     // Garni, il aurait été repris.
     const again = advance(sent, trip.returnsAt).state;
     expect(again.expedition?.place).toBe(deposit.id);
+  });
+
+  it("dans l'océan aussi, elle repart vers la ressource qui manque le plus (ADR 0099)", () => {
+    const state = atTier6(3);
+    const deposit = nearestDeposit(state, 0);
+    const sent = ok(
+      { ...state, autoHarvest: true },
+      { type: "gather", deposit: deposit.id },
+      state.now,
+    );
+    const trip = sent.expedition;
+    if (trip === null) throw new Error("expédition attendue");
+    const here = gatherOffer(state, deposit, state.now).resource;
+    // La ressource du gisement repris est presque pleine, les autres sont vides.
+    const resources = {
+      sugar: 0,
+      bricks: 0,
+      proteins: 0,
+      [here]: Math.floor(capacity(state, here) * 0.9),
+    };
+    const back = advance({ ...sent, resources }, trip.returnsAt).state;
+    const next = back.expedition;
+    if (next === null) throw new Error("nouvelle expédition attendue");
+    expect(next.place).not.toBe(deposit.id);
+    const target = playerDeposit(back, next.place, trip.returnsAt);
+    if (target === null) throw new Error("gisement attendu");
+    expect(gatherOffer(back, target, trip.returnsAt).resource).not.toBe(here);
+  });
+
+  it("dans l'océan, un gisement garni passe avant le besoin le plus fort (QV-13, ADR 0099)", () => {
+    const state = atTier6(3);
+    const deposit = nearestDeposit(state, 0);
+    const sent = ok(
+      { ...state, autoHarvest: true },
+      { type: "gather", deposit: deposit.id },
+      state.now,
+    );
+    const trip = sent.expedition;
+    if (trip === null) throw new Error("expédition attendue");
+    const at = trip.returnsAt;
+    const home = playerCell(sent);
+    const near = playerDeposits(sent, at)
+      .filter((one) => one.zone <= sent.zone && one.id !== deposit.id)
+      .sort((one, other) => cellDistance(home, one) - cellDistance(home, other))
+      .slice(0, 6);
+    const choices = [deposit, ...near];
+    const resourceOf = (one: Deposit) => gatherOffer(sent, one, at).resource;
+    const want = choices
+      .map(resourceOf)
+      .find((resource) => choices.some((one) => resourceOf(one) !== resource));
+    if (want === undefined) throw new Error("deux ressources attendues parmi les gisements");
+    // La ressource voulue est vide, les autres à moitié pleines.
+    const half = (resource: ResourceId) => Math.floor(capacity(sent, resource) / 2);
+    const resources = { sugar: half("sugar"), bricks: half("bricks"), proteins: half("proteins") };
+    resources[want] = 0;
+    // Sans autre changement, le besoin l'emporte : elle part vers la ressource voulue.
+    const needed = advance({ ...sent, resources }, at).state.expedition;
+    if (needed === null) throw new Error("nouvelle expédition attendue");
+    const neededTarget = playerDeposit(sent, needed.place, at);
+    if (neededTarget === null) throw new Error("gisement attendu");
+    expect(resourceOf(neededTarget)).toBe(want);
+    // Les gisements de la ressource voulue presque vides : elle part vers un garni d'une autre.
+    const taken = { ...sent.taken };
+    for (const one of choices.filter((entry) => resourceOf(entry) === want)) {
+      taken[one.id] =
+        (taken[one.id] ?? 0) + depositLeft(one, sent.taken, at) - Math.floor(one.load / 10);
+    }
+    const next = advance({ ...sent, resources, taken }, at).state.expedition;
+    if (next === null) throw new Error("nouvelle expédition attendue");
+    const target = playerDeposit(sent, next.place, at);
+    if (target === null) throw new Error("gisement attendu");
+    expect(resourceOf(target)).not.toBe(want);
   });
 });

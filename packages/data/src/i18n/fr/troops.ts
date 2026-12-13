@@ -175,7 +175,7 @@ export const frTroops = {
   "autoHarvest.stateOn": "Activée",
   "autoHarvest.stateOff": "Désactivée",
   "autoHarvest.on":
-    "Après chaque récolte, vos cellules repartent seules vers le lieu le plus proche, tant qu’il reste énergie et place.",
+    "Après chaque récolte, vos cellules repartent seules chercher la ressource qui manque le plus à votre cellule, au plus près, tant qu’il reste énergie et place.",
   "autoHarvest.off": "Après une récolte, vos cellules restent à la maison.",
 
   "troop.eurypterid.name": "Scorpion",
