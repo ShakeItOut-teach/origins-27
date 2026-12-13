@@ -1,9 +1,13 @@
 import { createPlayer } from "@o27/core";
+import { UNLOCKS } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { isOrderOpen } from "../game/unlock";
 import { MapView } from "./MapView";
+
+/** Le palier où la récolte automatique s'ouvre : celui de son ordre dans la table de déblocage. */
+const AUTO_TIER = UNLOCKS.find((unlock) => unlock.orders.includes("setAutoHarvest"))?.tier ?? 0;
 
 /** La goutte d'un joueur, au palier demandé. */
 const drop = (options: { hidden?: boolean; lang?: "fr" | "en"; tier?: number } = {}): string =>
@@ -60,6 +64,13 @@ describe("la goutte, à la place du microscope (demande du propriétaire, 13/12/
     expect(placed).toContain(".lens-cell:not(.is-aside)");
     expect(placed).toContain(".lens-drop");
     expect(drop()).toMatch(/<section class="lens lens-drop"/);
+  });
+
+  it("la récolte automatique s'écrit sous la goutte à son palier, pas avant (règle F-03)", () => {
+    expect(AUTO_TIER).toBeGreaterThan(1);
+    expect(drop({ tier: AUTO_TIER })).toMatch(/role="switch"[^>]*data-testid="auto-harvest"/);
+    expect(drop({ tier: AUTO_TIER - 1 })).not.toContain('data-testid="auto-harvest"');
+    expect(drop({ tier: AUTO_TIER, hidden: true })).not.toContain('data-testid="auto-harvest"');
   });
 });
 
