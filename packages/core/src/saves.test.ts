@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BALANCE, PIGMENT_HUES } from "@o27/data";
+import { BALANCE, PIGMENT_HUES, TRAIN_COUNT_MAX } from "@o27/data";
 import {
   advance,
   alliancePercent,
@@ -202,6 +202,18 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     expect(later.trainingQueue).toEqual([]);
     expect(later.troops.metopus).toBe(state.troops.metopus + 7);
     expect(later.troops.erythropsidinium).toBe(state.troops.erythropsidinium + 2);
+  });
+
+  it("une file de naissances abîmée est refusée : trop de lots, ou un lot trop grand (règle B-20)", () => {
+    const lot = '{"troop":"metopus","count":3,"paid":{"sugar":1,"bricks":1,"proteins":1}}';
+    const queue = (lots: string): string =>
+      SAVE_V22.replace(/"trainingQueue":\[[^\]]*\]/, `"trainingQueue":[${lots}]`);
+    const tooMany = Array.from({ length: BALANCE.training.queueSize + 1 }, () => lot).join(",");
+    expect(() => deserializeState(queue(tooMany))).toThrow("sauvegarde invalide : file");
+    const huge = lot.replace('"count":3', `"count":${String(TRAIN_COUNT_MAX + 1)}`);
+    expect(() => deserializeState(queue(huge))).toThrow("sauvegarde invalide : file");
+    const full = Array.from({ length: BALANCE.training.queueSize }, () => lot).join(",");
+    expect(deserializeState(queue(full)).trainingQueue).toHaveLength(BALANCE.training.queueSize);
   });
 
   it("une partie d'avant la règle de l'entretien déjà réduit se relit telle quelle (ADR 0093)", () => {
