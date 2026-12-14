@@ -73,7 +73,9 @@ export function evaluateTier(state: PlayerState, at: number): Step {
     if (next === undefined || next.tier > MAX_RELEASED_TIER) break;
     if (!conditionMet(current, next, at)) break;
     // Un nouveau palier remplit la jauge : le joueur peut essayer tout de suite la nouveauté.
-    current = { ...current, tier: next.tier, energy: BALANCE.energy.max, energyAt: at };
+    // Il ne la vide jamais : l'énergie gagnée au-delà du plein (un coffre) reste.
+    const energy = Math.max(current.energy, BALANCE.energy.max);
+    current = { ...current, tier: next.tier, energy, energyAt: at };
     events.push({ type: "tierReached", at, tier: next.tier });
     if (next.tier === BALANCE.mutationOffer.tier) {
       const offer = drawMutationOffer(current, at);

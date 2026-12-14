@@ -402,6 +402,14 @@ describe("attaquer un rival", () => {
     expect(home.counters.rivalFights).toBe(0);
   });
 
+  it("rappel au-delà du plein (un coffre) : l'énergie ne baisse pas", () => {
+    const start = { ...atTier5({ [strong]: 6 }), energy: BALANCE.energy.max + 5 };
+    const sent = ok(start, raid(target, party({ [strong]: 6 })), T0);
+    expect(sent.energy).toBeGreaterThan(BALANCE.energy.max);
+    const called = ok(sent, { type: "cancelRaid" }, T0 + 20_000);
+    expect(called.energy).toBeGreaterThanOrEqual(sent.energy);
+  });
+
   it("victoire : le butin dépend des survivantes, le rival se referme, le combat compte", () => {
     let checked = 0;
     for (let seed = 1; seed <= 60 && checked < 5; seed++) {
