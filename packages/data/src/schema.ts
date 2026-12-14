@@ -1,6 +1,6 @@
 /** Schémas de validation : une donnée invalide fait échouer le chargement et les tests. */
 import { z } from "zod";
-import type { ALLIANCE_SHOP_IDS, MUTATION_IDS, ORGANELLE_IDS } from "./ids";
+import type { ALLIANCE_SHOP_IDS, MUTATION_IDS } from "./ids";
 import {
   ALLIANCE_BRANCHES,
   ALLIANCE_TECH_IDS,
@@ -10,7 +10,6 @@ import {
   GENE_FAMILIES,
   QUEST_IDS,
   RANKING_IDS,
-  RESOURCE_IDS,
   STAT_IDS,
   TRAIT_IDS,
 } from "./ids";
@@ -20,52 +19,16 @@ import { OceanSchema } from "./ocean";
 import { RivalsSchema } from "./rivals";
 import { CostSchema, TroopsSchema } from "./troops";
 import { PathsSchema } from "./paths";
+import { OrganellesSchema } from "./organelle-schema";
+import type { OrganelleSchema } from "./organelle-schema";
+
+export { OrganelleEffectSchema, OrganelleSchema } from "./organelle-schema";
 
 const positiveInt = z.number().int().positive();
 const nonNegativeInt = z.number().int().nonnegative();
 const percent = z.number().int().min(1).max(100);
 
 const curve = CurveSchema;
-
-/** Un coût, en unités entières de chaque ressource. */
-export const OrganelleEffectSchema = z.discriminatedUnion("kind", [
-  z.strictObject({
-    kind: z.literal("production"),
-    resource: z.enum(RESOURCE_IDS),
-    /** Millièmes d'unité produits par seconde, par niveau (500 = 0,5 par seconde). */
-    milliPerSecondPerLevel: positiveInt,
-  }),
-  z.strictObject({ kind: z.literal("storage"), addPerLevel: positiveInt }),
-  z.strictObject({ kind: z.literal("tapYield"), addPercentPerLevel: positiveInt }),
-  /**
-   * Fait naître les cellules filles, sans limite de nombre. Chaque niveau au-delà du premier
-   * accélère les naissances de ce pourcentage.
-   */
-  z.strictObject({ kind: z.literal("trainingSpeed"), percentPerLevel: positiveInt }),
-  /** Points de défense ajoutés par niveau, contre les attaques des rivaux. */
-  z.strictObject({ kind: z.literal("defense"), perLevel: positiveInt }),
-  /** Un pourcentage ajouté à une statistique, par niveau (récolte, chasse…). */
-  z.strictObject({
-    kind: z.literal("bonus"),
-    stat: z.enum(STAT_IDS),
-    percentPerLevel: z.number().int(),
-  }),
-  /** Exprime les évolutions ; chaque niveau au-delà du premier accélère la recherche. */
-  z.strictObject({ kind: z.literal("research"), percentPerLevel: positiveInt }),
-  /** Loge et forme les sondes d'espionnage ; son niveau fixe ce qu'un espionnage révèle. */
-  z.strictObject({ kind: z.literal("spy"), spiesPerLevel: positiveInt }),
-]);
-
-export const OrganelleSchema = z.strictObject({
-  /** Palier à partir duquel l'organite peut être construit. */
-  tier: nonNegativeInt,
-  buildCost: CostSchema,
-  buildSeconds: positiveInt,
-  /** Briques demandées pour passer au niveau 2 ; grandit ensuite comme le reste. */
-  upgradeBricks: nonNegativeInt,
-  maxLevel: positiveInt,
-  effect: OrganelleEffectSchema,
-});
 
 export const MutationSchema = z.strictObject({
   stat: z.enum(STAT_IDS),
@@ -111,18 +74,7 @@ const BalanceFields = z.strictObject({
     costGrowthPercent: z.number().int().min(101),
     timeGrowthPercent: z.number().int().min(100),
   }),
-  organelles: z.strictObject({
-    mitochondrion: OrganelleSchema,
-    vacuole: OrganelleSchema,
-    cilia: OrganelleSchema,
-    ribosome: OrganelleSchema,
-    nursery: OrganelleSchema,
-    wall: OrganelleSchema,
-    golgi: OrganelleSchema,
-    nucleus: OrganelleSchema,
-    lysosome: OrganelleSchema,
-    receptor: OrganelleSchema,
-  } satisfies Record<(typeof ORGANELLE_IDS)[number], unknown>),
+  organelles: OrganellesSchema,
   mutations: z.strictObject({
     swiftCilia: MutationSchema,
     thickWall: MutationSchema,
