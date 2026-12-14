@@ -13,6 +13,7 @@ import { DeletePanel } from "./DeletePanel";
 import { FeedbackPanel } from "./FeedbackPanel";
 import { LegalPanel } from "./LegalPanel";
 import { NotifyEntry, NotifyPanel } from "./NotifyPanel";
+import { SettingsEntries } from "./SettingsEntries";
 import { SoundPanel } from "./SoundPanel";
 import { ZoomEntry, ZoomPanel } from "./ZoomPanel";
 import { CheatPanel, StatsPanel } from "./OnDemandViews";
@@ -26,6 +27,10 @@ interface Props {
   /** Le palier du joueur : il dit quelles notifications existent déjà (QV-20). */
   readonly tier: number;
   readonly onClose: () => void;
+  /** Passe le jeu dans l'autre langue. */
+  readonly onSwitchLang: () => void;
+  /** Ferme la fiche et ouvre « Les mots du jeu » ; absent quand la saison est close. */
+  readonly onWords?: () => void;
   /** Le compte vient d'être supprimé : l'appareil doit tout oublier et repartir de zéro. */
   readonly onDeleted: () => void;
 }
@@ -89,14 +94,16 @@ function InstallEntry(props: {
 }
 
 /**
- * La fiche « Ma partie » : retrouver sa partie par e-mail, puis tout ce qui entoure le jeu.
+ * La fiche « Ma partie » : retrouver sa partie par e-mail, la langue et les mots du jeu, puis
+ * tout ce qui entoure le jeu.
  * Donner son avis, installer le jeu, lire les règles, supprimer son compte ; et pour un
  * gardien, les statistiques et la triche. Une chose à la fois : chaque entrée ouvre son propre
  * écran. Le lien par e-mail et la suppression restent montés hors de leur écran : ce qu'on y a
  * tapé ou appris survit à un aller-retour.
  */
 export function AccountSheet(props: Props) {
-  const { account, community, installer, lang, tier, onClose, onDeleted } = props;
+  const { account, community, installer, lang, tier, onClose, onDeleted, onSwitchLang, onWords } =
+    props;
   const t = (key: TextKey): string => translate(lang, key);
   const [panel, setPanel] = useState<Panel>("home");
   const [busy, setBusy] = useState(false);
@@ -189,6 +196,11 @@ export function AccountSheet(props: Props) {
 
         {panel === "home" && (
           <nav className="menu" data-testid="menu">
+            <SettingsEntries
+              lang={lang}
+              onSwitchLang={onSwitchLang}
+              {...(onWords === undefined ? {} : { onWords })}
+            />
             {entry("sound", "menu.sound")}
             <ZoomEntry lang={lang} onOpen={setPanel} />
             <NotifyEntry lang={lang} tier={tier} community={community} onOpen={setPanel} />
