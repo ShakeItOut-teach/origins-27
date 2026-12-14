@@ -145,30 +145,26 @@ describe("ce que l'interface lit de l'attaque annoncée (ADR 0105)", () => {
     expect(incomingRaid({ ...announced, incoming: null })).toBeNull();
   });
 
-  it("qui vient, d'où, quand, et où en est son groupe", () => {
+  it("dans la goutte : qui vient et quand ; pas de case de l'océan, donc pas de trajet", () => {
     const view = incomingRaid(announced);
     const plan = announced.incoming;
     if (view === null || plan === null) throw new Error("annonce attendue");
-    const to = playerCell(announced);
+    expect(plan.rival.startsWith("r:")).toBe(true);
     expect(view).toMatchObject({
       rival: plan.rival,
       name: rivalName(announced, plan.rival),
-      from: plan.from,
-      to,
+      from: null,
+      at: null,
+      to: playerCell(announced),
       departsAt: arrives - WARNING,
       arrivesAt: arrives,
       progress: 0,
-      at: plan.from,
     });
     expect(view.name).not.toBe("");
-    const half = incomingRaid(announced, arrives - WARNING / 2);
-    expect(half?.progress).toBe(0.5);
-    expect(half?.at).toEqual({ x: (plan.from.x + to.x) / 2, y: (plan.from.y + to.y) / 2 });
-    expect(incomingRaid(announced, arrives + MINUTE)?.at).toEqual(to);
-    expect(incomingRaid(announced, 0)?.progress).toBe(0);
+    expect(incomingRaid(announced, arrives - WARNING / 2)?.progress).toBe(0.5);
   });
 
-  it("dans l'océan, le groupe part de la case de l'organisme", () => {
+  it("dans l'océan, le groupe part de la case de l'organisme et va en ligne droite vers la cellule", () => {
     const now = SEASON + 9 * DAY_MS;
     const born = createPlayer(7, SEASON, now, { worldSeed: 27, slot: 4 });
     const ocean = advance(
@@ -180,7 +176,16 @@ describe("ce que l'interface lit de l'attaque annoncée (ADR 0105)", () => {
     if (view === null) throw new Error("annonce attendue");
     expect(view.rival.startsWith("o:")).toBe(true);
     const organism = oceanRivals(state).find((rival) => rival.id === view.rival);
-    expect(view.from).toEqual({ x: organism?.x, y: organism?.y });
+    if (organism === undefined) throw new Error("organisme attendu");
+    const from = { x: organism.x, y: organism.y };
+    const to = playerCell(state);
+    expect(view.from).toEqual(from);
+    expect(view.at).toEqual(from);
+    const half = incomingRaid(state, now + HOUR - WARNING / 2);
+    expect(half?.progress).toBe(0.5);
+    expect(half?.at).toEqual({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 });
+    expect(incomingRaid(state, now + HOUR + MINUTE)?.at).toEqual(to);
+    expect(incomingRaid(state, 0)?.progress).toBe(0);
   });
 });
 

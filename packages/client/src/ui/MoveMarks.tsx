@@ -60,13 +60,13 @@ function AttackMark(props: {
 }) {
   const { state, lang } = props;
   const coming = incomingRaid(state);
-  if (coming?.rival.startsWith("o:") !== true) return null;
+  if (coming === null || coming.at === null) return null;
   const point = visibleSpot(props.camera, coming.at.x, coming.at.y, props.aspect);
   if (point === null) return null;
   return (
     <span className="move-mark is-foe" style={at(point)} data-testid="attack-mark">
-      <span className={`slot-timer attack-timer${leanClass[leaning(point.x) ?? "none"]}`}>
-        <span className="attack-timer-name">{coming.name}</span>{" "}
+      <span className={`slot-timer${leanClass[leaning(point.x) ?? "none"]}`}>
+        <span className="move-mark-foe-name">{coming.name}</span>{" "}
         {attackLeft(coming.arrivesAt, state.now, lang)}
       </span>
     </span>

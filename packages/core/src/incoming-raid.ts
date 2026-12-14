@@ -8,6 +8,8 @@ import { attackWarning } from "./protection";
 import { rivalName } from "./rivals";
 import type { IncomingRaid, OceanCell, PlayerState } from "./types";
 
+const OCEAN_RIVAL = /^o:\d+$/;
+
 /** Vrai si l'annonce gardée est celle de l'attaque prévue. */
 function current(state: PlayerState): IncomingRaid | null {
   const plan = state.incoming;
@@ -30,13 +32,16 @@ export interface IncomingView {
   /** L'identifiant du rival, et son nom. */
   readonly rival: string;
   readonly name: string;
-  /** La case d'où son groupe est parti, et celle où il va : la cellule du joueur. */
-  readonly from: OceanCell;
+  /**
+   * La case de l'océan d'où son groupe est parti, et celle où il va : la cellule du joueur.
+   * `null` pour un voisin de la goutte, avant l'océan : sa case n'est pas une case de l'océan.
+   */
+  readonly from: OceanCell | null;
   readonly to: OceanCell;
   readonly departsAt: number;
   readonly arrivesAt: number;
-  /** Où en est son groupe à l'instant demandé, sur le trajet en ligne droite. */
-  readonly at: { readonly x: number; readonly y: number };
+  /** Où en est son groupe sur l'océan à l'instant demandé, en ligne droite ; `null` sans `from`. */
+  readonly at: { readonly x: number; readonly y: number } | null;
   /** La part du trajet faite, de 0 (au départ) à 1 (arrivé). */
   readonly progress: number;
 }
@@ -52,17 +57,19 @@ export function incomingRaid(state: PlayerState, at: number = state.now): Incomi
   const to = playerCell(state);
   const span = plan.arrivesAt - plan.departsAt;
   const progress = span <= 0 ? 1 : Math.min(1, Math.max(0, (at - plan.departsAt) / span));
+  // Un organisme de l'océan (« o:12 ») part d'une case de l'océan ; un voisin de la goutte, non.
+  const from = OCEAN_RIVAL.test(plan.rival) ? plan.from : null;
   return {
     rival: plan.rival,
     name: rivalName(state, plan.rival),
-    from: plan.from,
+    from,
     to,
     departsAt: plan.departsAt,
     arrivesAt: plan.arrivesAt,
-    at: {
-      x: plan.from.x + (to.x - plan.from.x) * progress,
-      y: plan.from.y + (to.y - plan.from.y) * progress,
-    },
+    at:
+      from === null
+        ? null
+        : { x: from.x + (to.x - from.x) * progress, y: from.y + (to.y - from.y) * progress },
     progress,
   };
 }

@@ -50,7 +50,9 @@ ne gardait qu'une heure, et le groupe attaquant ne faisait aucun trajet. La fich
    la nouvelle heure.
 5. **Une lecture pour l'interface : `incomingRaid(state, at)`.** Elle rend le rival et son nom,
    sa case de départ, la cellule du joueur, l'heure du départ et de l'arrivée, et la position du
-   groupe à l'instant demandé, en ligne droite. Elle ne rend rien tant que le joueur n'est pas
+   groupe à l'instant demandé, en ligne droite. Pour un voisin de la goutte, avant l'océan, la case de
+   départ et la position sont vides : sa case n'est pas une case de l'océan, et l'écran n'a pas à
+   lire les identifiants pour le savoir. Elle ne rend rien tant que le joueur n'est pas
    prévenu (la bande n'est pas là) : rien n'est montré d'avance, rien pendant sa nuit.
 6. **L'écran.**
    - La fiche « Une attaque approche » dit « Qui : » et le nom du rival. Le texte « connu au

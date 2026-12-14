@@ -40,7 +40,7 @@
   border-color: var(--plate-enemy);
 }
 
-.attack-timer-name {
+.move-mark-foe-name {
   font-family: var(--font-text);
 }
 

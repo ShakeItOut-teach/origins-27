@@ -99,7 +99,7 @@ export function sceneTrails(
     });
   }
   const coming = incomingRaid(state);
-  if (coming?.rival.startsWith("o:") === true) {
+  if (coming !== null && coming.from !== null) {
     trails.push({ x: coming.to.x, y: coming.to.y, reach: coming.progress, from: coming.from });
   }
   return trails;

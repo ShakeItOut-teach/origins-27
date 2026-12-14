@@ -43,7 +43,7 @@ describe("le groupe qui vient attaquer, sur la carte (ADR 0105)", () => {
     expect(html).toContain('class="move-mark is-foe"');
     expect(html).toContain('data-testid="attack-mark"');
     expect(html).toContain(
-      `<span class="attack-timer-name">${rivalName(base, rival.id)}</span> 5 min 12`,
+      `<span class="move-mark-foe-name">${rivalName(base, rival.id)}</span> 5 min 12`,
     );
   });
 
