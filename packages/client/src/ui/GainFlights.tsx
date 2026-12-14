@@ -6,6 +6,7 @@ import type { CSSProperties } from "react";
 import { grainCount, suddenGain } from "../game/gains";
 import { onLootHome } from "../game/lootFlight";
 import type { FlightKind } from "../game/lootFlight";
+import "./GainFlights.css";
 
 interface Props {
   readonly resources: Readonly<Record<ResourceId, number>>;
