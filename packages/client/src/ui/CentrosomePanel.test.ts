@@ -86,6 +86,10 @@ describe("le Centrosome : ce qu'on peut faire naître d'abord, les cellules ferm
     const carry = formatAmount(troopCarry(state, "hunter"), "fr");
     expect(sheet).toContain(`<dt>Porte</dt><dd>${carry}</dd>`);
     expect(html).toContain("Vitesse : la même pour toutes");
+    // Un trajet ne dépend pas que des gènes : Noyau, Cils, Flagelle, évolutions, lignée,
+    // alliance, branches… La phrase les dit tous sans nommer ce qui n'est pas débloqué.
+    expect(html).toContain("tout ce qui accélère ou ralentit votre organisme");
+    expect(html).not.toContain("de vos gènes");
   });
 
   it("le multiplicateur se dit en mots, tiré de l'équilibrage : contre quelle proie la cellule frappe plus fort", () => {

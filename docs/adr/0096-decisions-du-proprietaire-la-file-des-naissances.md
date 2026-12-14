@@ -64,8 +64,14 @@ lui : les choix et leur description ont été écrits pour lui.
    naître. Ce qu'elle porte est la charge réelle du pillage, bonus de charge compris, dans
    l'unité des ressources (`troopCarry`, la même règle que `partyCarry` pour un pillage ou un
    duel). **Il n'y a pas de vitesse propre à chaque cellule fille dans le moteur** : la durée
-   d'un trajet dépend de la distance et des gènes du joueur, pas de la sorte de cellule. La fiche
-   le dit en une phrase au lieu d'inventer un chiffre.
+   d'un trajet dépend de la distance et de tout ce qui change la durée des trajets du joueur
+   (`travelMs`, statistique `travelTime`) : le Noyau, les Cils, le Flagelle (mutation), la Nage
+   rapide (évolution `pursuit`), la lignée Mobilité, la technique d'alliance « Courants rapides »,
+   la Boussole (les Magnétosomes, une branche des 27 chemins) et la faiblesse de la lignée
+   Résilience ; pas de la sorte de cellule. La fiche le dit en une phrase au lieu d'inventer un
+   chiffre : « Vitesse : la même pour toutes. Un trajet dépend de la distance et de tout ce qui
+   accélère ou ralentit votre organisme. » Elle ne nomme pas ces sources : la plupart ne sont pas
+   encore débloquées quand le Centrosome s'ouvre (règle n° 1).
 5. **Le « ×2 » se dit en mots** : « ×2 contre les amibes » (vrais termes) ou « ×2 contre les
    proies molles » (mots simples), en français et en anglais, à côté du dessin de la proie. Le
    chiffre n'est pas écrit dans le texte : il y entre par un trou `{n}`, rempli depuis

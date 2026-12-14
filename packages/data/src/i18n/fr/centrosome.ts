@@ -21,7 +21,7 @@ export const frCentrosome = {
   "centro.stat.birth": "Naît en",
   "centro.stat.eatsValue": "{n} / h",
   "centro.stat.speed":
-    "Vitesse : la même pour toutes. Un trajet dépend de la distance et de vos gènes.",
+    "Vitesse : la même pour toutes. Un trajet dépend de la distance et de tout ce qui accélère ou ralentit votre organisme.",
   "centro.stat.title": "Fiche : {name}",
   "gesture.troopSheet": "Fiche d’une cellule fille ouverte au Centrosome",
   "gesture.lockedTroops": "Cellules filles fermées dépliées au Centrosome",

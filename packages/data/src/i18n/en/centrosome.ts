@@ -20,7 +20,8 @@ export const enCentrosome = {
   "centro.stat.eats": "Eats",
   "centro.stat.birth": "Born in",
   "centro.stat.eatsValue": "{n} / h",
-  "centro.stat.speed": "Speed: the same for all. A trip depends on the distance and your genes.",
+  "centro.stat.speed":
+    "Speed: the same for all. A trip depends on the distance and on everything that speeds up or slows down your organism.",
   "centro.stat.title": "Sheet: {name}",
   "gesture.troopSheet": "Daughter cell sheet opened in the Centrosome",
   "gesture.lockedTroops": "Locked daughter cells unfolded in the Centrosome",
