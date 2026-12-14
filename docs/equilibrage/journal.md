@@ -2834,3 +2834,236 @@ l'entretien restent les mêmes.
 lot) : leurs mesures ne bougent pas. Le budget de B-22 tient avec la file pleine
 (`packages/core/src/budget.test.ts`). Ce que la file change pour un vrai joueur : il paie plus tôt
 ce qu'il aurait payé plus tard ; il n'a ni cellule de plus, ni naissance plus rapide.
+
+## 2026-12-14 — Quatorze bâtiments : le Plasmide, le Réticulum, le Symbiosome, les Jonctions (ADR 0104, lot 2)
+
+**Intention :** décision du propriétaire du 14/12/2026 (ADR 0104, 3A et 5A). Quatre bâtiments
+accueillent ce qui n'avait pas de maison ; chacun est nécessaire, au niveau 1, à la mécanique
+qu'il abrite, en plus du palier. Le Noyau commande les autres et n'exprime plus les évolutions.
+
+**Chiffres nouveaux** (`packages/data/src/organelles.ts`), dans la lignée des Récepteurs et de
+l'Estomac : niveau d'origine 5, puis les rangs supérieurs comme les autres (jusqu'au rang 20,
+plafonnés par le Noyau).
+
+| Bâtiment   | Palier | Coût (sucre, briques) | Durée | Briques du niveau 2 | Effet par niveau au-delà du premier   |
+| ---------- | ------ | --------------------- | ----- | ------------------- | ------------------------------------- |
+| Plasmide   | 4      | 40, 20                | 90 s  | 240                 | mutation −3 % (plancher commun −75 %) |
+| Réticulum  | 8      | 180, 480              | 150 s | 480                 | recherches +20 % plus vite            |
+| Symbiosome | 8      | 160, 480              | 150 s | 480                 | attaque +2 %, avec un compagnon       |
+| Jonctions  | 9      | 200, 480              | 180 s | 480                 | +1 don par jour, aide +1 point        |
+
+- Le **+20 % du Réticulum** est le chiffre qu'avait le Noyau (`effect: research`), déplacé, pas
+  changé. Il accélère la seule recherche qui dure aujourd'hui : les évolutions. La recherche
+  militaire (`drill`) se paie et vaut tout de suite : elle n'a pas de durée à raccourcir.
+- L'aide des Jonctions part des 20 % de l'alliance : 39 % au rang 20. Le schéma refuse une aide
+  qui atteindrait le chantier entier au rang le plus haut.
+- Les dons partent des 20 par jour de l'alliance : 39 par jour au rang 20.
+
+**Mesure avant / après (robots, `packages/bots`, profil « appliqué », graines 1 à 8) :** délai
+entre l'ouverture du palier 4 et la première chasse, en secondes. Le Plasmide est le seul des
+quatre à s'ouvrir tôt ; les robots le bâtissent dès qu'il s'ouvre.
+
+| Graine                       | 1   | 2   | 3   | 4   | 5   | 6   | 7   | 8   |
+| ---------------------------- | --- | --- | --- | --- | --- | --- | --- | --- |
+| sans Plasmide                | 150 | 132 | 132 | 150 | 132 | 218 | 218 | 150 |
+| Plasmide à 120 et 80         | —   | —   | —   | —   | —   | 368 | —   | —   |
+| Plasmide à 60 et 40          | 150 | 132 | 132 | 150 | 132 | 293 | 293 | 150 |
+| Plasmide à 40 et 20 (retenu) | 150 | 148 | 132 | 150 | 132 | 268 | 268 | 150 |
+
+À 120 sucre et 80 briques, la cible du palier 4 (première chasse moins de 5 minutes après
+l'ouverture, `cibles.test.ts`) tombait. À 40 et 20, elle tient (268 s au plus) ; la deuxième
+mutation arrive entre 828 et 1 686 s (cible : 2 heures).
+
+**Ce qu'un joueur en ligne verra.** À sa prochaine visite, sa partie passe en version 23 : il
+reçoit chaque bâtiment nouveau au niveau 1 si son palier est déjà atteint, au niveau 0 sinon. Il
+garde son compagnon, sa bannière et son évolution en cours. Ses évolutions vont moins vite tant
+qu'il n'a pas monté le Réticulum (l'accélération du Noyau est partie), et ne vont pas plus haut
+que son Plasmide.
+
+## 2026-12-14 — Quatorze bâtiments : la saison mesurée, chiffre par chiffre (ADR 0104, lot 2)
+
+**Intention :** chaque chiffre du lot 2 a sa mesure avant / après, sur des saisons entières :
+le prix du Plasmide, le Réticulum (et le retrait des +20 % de vitesse des recherches du Noyau),
+le Symbiosome, les Jonctions. Aucun chiffre n'est « à valider » : ceux qui sont gardés le sont
+après la mesure ci-dessous ; un seul changement est proposé (le palier du Réticulum, plus bas).
+
+**Méthode.** `simulateHuman`, 27 jours, graines 1 à 10, avec les dates des paliers et des zones
+(le jeu en ligne). Profils : **pilleur** (10 connexions de 5 min par jour, 6 pillages), **présent**
+(10/j, 2 pillages), **de passage** (3/j, 1 pillage), **paisible** (2 de 10 min/j, aucun pillage),
+**arrivé au jour 18** (comme le présent). « Avant » : `main` (da85fa5b, dix organites).
+« Après » : le lot 2 (4d3fd498). Pour isoler un chiffre, une variante change une seule chose en
+mémoire, le temps de la mesure : la vitesse des recherches tirée du Noyau comme avant ; un
+bâtiment laissé au niveau 1 (ni le prix de ses niveaux, ni leur effet) ; un bâtiment monté mais
+sans effet (son prix seul). Médianes (min–max) ; rien n'est écrit dans le dépôt.
+
+### Le Plasmide : 40 sucre, 20 briques, 90 s (gardé)
+
+Robots de la première session (`cibles.test.ts`), graines 1 à 8 ; le palier 4 s'ouvre à 417 s
+pour toutes.
+
+| Graine                                       | 1    | 2    | 3   | 4    | 5    | 6   | 7    | 8   |
+| -------------------------------------------- | ---- | ---- | --- | ---- | ---- | --- | ---- | --- |
+| 1re chasse − ouverture, main (sans Plasmide) | 150  | 132  | 132 | 150  | 132  | 218 | 218  | 150 |
+| 1re chasse − ouverture, Plasmide 40/20       | 150  | 148  | 132 | 150  | 132  | 268 | 268  | 150 |
+| 2e mutation (appliqué), main                 | 1072 | 1114 | 828 | 1132 | 1054 | 914 | 1686 | 846 |
+| 2e mutation (appliqué), Plasmide 40/20       | 1072 | 1130 | 828 | 1132 | 1097 | 964 | 1686 | 846 |
+
+- Cibles : première chasse moins de 300 s après l'ouverture (pire graine 218 → 268 s) ; première
+  chasse gagnée moins de 480 s (286 → 336 s) ; deuxième mutation de l'appliqué moins de 2 h
+  (1 686 → 1 686 s) ; du débutant moins de 4 h (4 152 → 4 152 s, identique graine par graine).
+- Les autres prix, même mesure (pire graine, première chasse) : 30/10 → 255 s ; **40/20 → 268 s** ;
+  60/40 → 293 s (7 s de marge) ; 80/40 → 318 s et 120/80 → 368 s (cible manquée). La durée (90 ou
+  45 s) ne change rien : le chantier part en file.
+- Ce qui coûte 50 s aux graines 6 et 7 : le robot bâtit le Plasmide avant la Pouponnière, et la
+  chasse attend la Pouponnière. Sur la saison, le Plasmide est bâti le jour 1 par tous les profils.
+
+### Les évolutions et le retrait des +20 % du Noyau
+
+Niveaux d'évolution exprimés (12 évolutions × 10 niveaux = 120). La première s'exprime le jour 4
+(palier 7) dans toutes les règles. « Noyau » : le lot 2, mais la vitesse tirée du Noyau comme sur
+`main` (le seul retrait, isolé). « Réticulum au palier 7 » : la proposition plus bas.
+
+| Profil     | Règle                   | J9   | J13  | J20          | J27            | les 120 (jour) | vitesse J4 / J9 / J13 |
+| ---------- | ----------------------- | ---- | ---- | ------------ | -------------- | -------------- | --------------------- |
+| pilleur    | main                    | 70,5 | 96   | 118          | 120            | 21 (21–22)     | +160 / +220 / +280 %  |
+|            | lot 2                   | 63,5 | 90   | 114          | 120            | 23 (22–24)     | 0 / +180 / +240 %     |
+|            | lot 2, vitesse du Noyau | 72   | 95   | 117          | 120            | 22 (21–22)     | +140 / +200 / +280 %  |
+|            | Réticulum au palier 7   | 70   | 94   | 115          | 120            | 23 (22–23)     | +120 / +180 / +240 %  |
+| présent    | main                    | 68,5 | 95   | 116          | 120            | 22 (21–22)     | +160 / +220 / +280 %  |
+|            | lot 2                   | 62   | 88   | 112          | 120            | 24 (23–24)     | 0 / +180 / +240 %     |
+|            | lot 2, vitesse du Noyau | 69   | 93   | 114,5        | 120            | 23 (22–24)     | +140 / +200 / +260 %  |
+|            | Réticulum au palier 7   | 67,5 | 91   | 113          | 120            | 23             | +120 / +180 / +240 %  |
+| de passage | main                    | 21   | 33   | 55           | 91             | jamais         | +100 / +180 / +260 %  |
+|            | lot 2                   | 19   | 31   | 52           | 89,5           | jamais         | 0 / +140 / +180 %     |
+|            | lot 2, vitesse du Noyau | 20   | 32   | 52,5         | 90             | jamais         | +100 / +160 / +220 %  |
+|            | Réticulum au palier 7   | 19   | 31   | 52           | 86,5           | jamais         | +80 / +140 / +180 %   |
+| paisible   | main                    | 20   | 30   | 46           | 66             | jamais         | +60 / +140 / +220 %   |
+|            | lot 2                   | 17   | 27   | 41           | 55             | jamais         | 0 / +100 / +140 %     |
+|            | lot 2, vitesse du Noyau | 17,5 | 27,5 | 44           | 58             | jamais         | +70 / +120 / +180 %   |
+|            | Réticulum au palier 7   | 16   | 27   | 41           | 55             | jamais         | +40 / +100 / +140 %   |
+| arrivé J18 | main / lot 2 / Noyau    | 0    | 0    | 27 / 24 / 24 | 85,5 / 75 / 81 | jamais         | —                     |
+
+**De combien le retrait ralentit un joueur au palier 7 et plus** (lot 2 contre « vitesse du
+Noyau ») : tout se joue le jour 4. Les évolutions s'ouvrent au palier 7 (jour 4), le Réticulum
+au palier 8 (jour 5) : ce jour-là, une évolution dure 2,4 à 2,6 fois plus longtemps qu'avec le
+Noyau (+0 % au lieu de +140 à +160 %). Dès le jour 5, les robots montent le Réticulum au niveau du
+Noyau (8 le jour même) : il reste un niveau derrière le Noyau, soit des évolutions 7 à 8 % plus
+longues. Niveaux perdus : pilleur −8,5 (J9), −5 (J13), −3 (J20) ; présent −7, −5, −2,5 ; les
+120 un jour plus tard (J22 → J23, J23 → J24). De passage : −1, −1, −0,5 ; paisible −0,5, −0,5,
+−3, et −3 au J27 ; arrivé au jour 18 : −6 au J27. Le reste de l'écart avec `main` (présent : −7
+au J9, les 120 deux jours plus tard) vient des quatre bâtiments à payer, pas de la vitesse.
+
+**Une partie en cours, migrée** (jouée sous `main` jusqu'au soir du jour N, puis relue par le
+lot 2 : Plasmide et Réticulum au niveau 1 si le palier est atteint) ; niveaux d'évolution,
+`main` → migrée :
+
+| Profil     | Migrée le soir du | Niveaux à la migration (Noyau) | J+1      | J+3           | J20       | J27       | vitesse J+1   | les 120 (jour) |
+| ---------- | ----------------- | ------------------------------ | -------- | ------------- | --------- | --------- | ------------- | -------------- |
+| pilleur    | J4                | 16 (Noyau 9)                   | 26 → 24  | 47 → 44       | 118 → 115 | 120 → 120 | +160 → +120 % | 21 → 23        |
+|            | J9                | 70,5 (12)                      | 79 → 75  | 92 → 87       | 118 → 115 | 120 → 120 | +240 → +180 % | 21 → 23        |
+|            | J13               | 96 (15)                        | 100 → 97 | 108,5 → 102   | 118 → 114 | 120 → 120 | +280 → +100 % | 21 → 23        |
+| présent    | J4                | 16 (9)                         | 26 → 23  | 47 → 43       | 116 → 113 | 120 → 120 | +160 → +120 % | 22 → 23        |
+|            | J9                | 68,5 (12)                      | 77 → 74  | 90 → 85       | 116 → 113 | 120 → 120 | +240 → +160 % | 22 → 23        |
+|            | J13               | 95 (15)                        | 99 → 96  | 106,5 → 102,5 | 116 → 113 | 120 → 120 | +280 → +160 % | 22 → 23        |
+| de passage | J9                | 21 (10)                        | 24 → 24  | 30 → 30       | 55 → 56   | 91 → 91   | +200 → +100 % | jamais         |
+|            | J13               | 33 (14)                        | 36 → 33  | 42 → 41       | 55 → 53   | 91 → 90   | +280 → +20 %  | jamais         |
+| paisible   | J9                | 20 (8)                         | 24 → 22  | 28 → 27       | 46 → 41,5 | 66 → 56   | +160 → +80 %  | jamais         |
+|            | J13               | 30 (12)                        | 32 → 30  | 38 → 32       | 46 → 40   | 66 → 54   | +260 → 0 %    | jamais         |
+
+Le robot remonte Plasmide et Réticulum en un à trois jours (au soir du jour 13 : Plasmide 1, puis
+14 trois jours plus tard chez le présent). Rien n'est perdu de ce qui est exprimé ; le joueur actif
+a ses 120 niveaux un à deux jours plus tard. Le paisible perd 10 à 12 niveaux au J27, autant qu'une
+saison entière jouée au lot 2 (55) : c'est le prix des quatre bâtiments, pas la migration.
+
+### Le Réticulum (180 sucre, 480 briques, palier 8, +20 % de vitesse par niveau au-delà du premier)
+
+Bâti le jour 5 (ouverture du palier 8) par les quatre profils, le jour 18 par l'arrivé tardif.
+
+| Profil     | Évolutions J27 : sans effet → lot 2 | Puissance J27 : sans effet → lot 2 | 10 anciens organites, somme J13 / J27 : laissé au niveau 1 → lot 2 | Puissance J27 : niveau 1 → lot 2 |
+| ---------- | ----------------------------------- | ---------------------------------- | ------------------------------------------------------------------ | -------------------------------- |
+| pilleur    | 102 → 120                           | 95 500 → 101 200 (+6 %)            | 137 / 170 → 133 / 169,5                                            | 96 500 → 101 200                 |
+| présent    | 101 → 120                           | 70 500 → 79 500 (+13 %)            | 134 / 170 → 133 / 169                                              | 73 700 → 79 500                  |
+| de passage | 76 → 89,5                           | 43 300 → 42 000 (−3 %)             | 109,5 / 161 → 105 / 161                                            | 49 200 → 42 000                  |
+| paisible   | 56 → 55                             | 37 200 → 41 300 (+11 %)            | 93 / 151 → 85 / 146                                                | 41 500 → 41 300                  |
+
+Le Réticulum rapporte 13 à 19 niveaux d'évolution au joueur actif, pour 1 à 8 niveaux
+d'organites de moins au J13 (rattrapés au J27, sauf le paisible : −5). Le joueur de passage y perd
+en puissance (−15 % au J27 contre un Réticulum laissé au niveau 1) : ses ressources partent dans
+les niveaux du Réticulum plutôt que dans l'armée. **Gardé : 180/480 et +20 %.**
+
+**Proposé : le Réticulum s'ouvre au palier 7 (au lieu de 8), avec les évolutions.** Mesure (même
+tableau des évolutions, ligne « Réticulum au palier 7 ») : le pilleur retrouve 6,5 niveaux au J9
+(63,5 → 70) et 4 au J13 (90 → 94) ; le présent 5,5 et 3, ses 120 niveaux au jour 23 au lieu de
+24 ; bâti le jour 4 ; aucun coût visible ailleurs (10 anciens organites : 135 / 170 au lieu de
+133 / 169,5 chez le pilleur, identique chez les autres ; Noyau 15 au même jour ; puissance J27
+102 800, 77 000, 45 300, 41 200). Le joueur de passage et le paisible ne bougent pas (−3 niveaux
+au J27 chez le premier, dans le bruit des graines). Les robots de la première session ne sont pas
+touchés (le palier 7 tombe le jour 4). Donnée seule (`organelles.reticulum.tier`) ; une partie
+migrée au palier 7 recevrait alors le Réticulum au niveau 1. À trancher avec le propriétaire :
+palier 7 ouvre déjà les évolutions, le Réticulum en est l'accélérateur, pas une mécanique de plus.
+
+### Le Symbiosome (160 sucre, 480 briques, palier 8, +2 % d'attaque par niveau au-delà du premier, avec un compagnon)
+
+Bâti le jour 5 par les quatre profils ; le compagnon est apprivoisé le même jour (le Symbiosome
+le demande).
+
+| Profil     | Attaque J27 : sans effet → lot 2 | Chasses gagnées / pillages gagnés | Puissance J27 : sans effet → lot 2 | 10 anciens, somme J13 / J27 : niveau 1 → lot 2 | Puissance J20 : niveau 1 → lot 2 |
+| ---------- | -------------------------------- | --------------------------------- | ---------------------------------- | ---------------------------------------------- | -------------------------------- |
+| pilleur    | +97 → +127 %                     | 340 / 156 → 340,5 / 156           | 101 400 → 101 200                  | 138 / 170 → 133 / 169,5                        | 63 600 → 62 400                  |
+| présent    | +94 → +124 %                     | 434 / 52 → 434 / 52               | 79 600 → 79 500                    | 137 / 171 → 133 / 169                          | 51 600 → 51 200                  |
+| de passage | +83,5 → +112 %                   | 172 / 26 → 172 / 26               | 40 300 → 42 000                    | 110 / 161 → 105 / 161                          | 35 000 → 33 700                  |
+| paisible   | +70 → +97 %                      | 185,5 / 0 → 185,5 / 0             | 41 300 → 41 300                    | 93 / 155 → 85 / 146                            | 25 700 → 22 900                  |
+
+L'armée frappe 15 % plus fort au J27 ((100 + 127) / (100 + 97)) ; les robots n'en tirent aucune
+victoire de plus, parce qu'ils n'attaquent que ce qu'ils sont sûrs de battre. Le prix : 4 à 8
+niveaux d'organites au J13, 0 à 2 au J27 chez les actifs, 9 chez le paisible. **Gardé :
+160/480 et +2 %** ; un joueur qui vient peu peut le laisser au niveau 1 (puissance J20 : +4 % de
+passage, +12 % paisible), rien ne l'y oblige.
+
+### Les Jonctions (200 sucre, 480 briques, palier 9, +1 don par jour et +1 point d'aide par niveau au-delà du premier)
+
+Bâties le jour 9 (ouverture du palier 9) par les quatre profils ; l'alliance vient avec le palier,
+pas avec les Jonctions.
+
+| Profil     | Aide reçue J27 | 10 anciens J27 : sans effet → lot 2 | Les 10 au rang 15 (jour) : sans effet → lot 2 | 10 anciens J13 / J27 : niveau 1 → lot 2 | Dons faits sur la saison : lot 2 → robot qui use des dons en plus |
+| ---------- | -------------- | ----------------------------------- | --------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------- |
+| pilleur    | 20 → 35 %      | 164 → 169,5                         | 18 → 17                                       | 134 / 166 → 133 / 169,5                 | 240 → 373 (puissance J27 +3,5 %)                                  |
+| présent    | 20 → 35 %      | 164 → 169                           | 18 → 17                                       | 133,5 / 166 → 133 / 169                 | 59 → 72                                                           |
+| de passage | 20 → 34 %      | 156,5 → 161                         | 23,5 → 23                                     | 108 / 160 → 105 / 161                   | 54,5 → 68,5                                                       |
+| paisible   | 20 → 33 %      | 145,5 → 146                         | jamais → 27 (3/10)                            | 90 / 151 → 85 / 146                     | 109,5 → 151                                                       |
+
+L'aide plus forte rapporte 4,5 à 5,5 niveaux d'organites au J27 aux joueurs actifs et avance d'un
+jour « tous au rang 15 » ; elle rembourse ce que coûtent les niveaux des Jonctions dès le jour 20
+chez le pilleur et le présent (+3,5 niveaux au J27), à peine chez le joueur de passage (+1), pas
+chez le paisible (−5). Les dons en plus ne servent pas aux robots tels qu'ils sont : ils s'arrêtent
+à 20 dons par jour, le chiffre de l'alliance. Un robot qui fait aussi ceux des Jonctions (à
+apprendre, `packages/bots`, `human.ts` : `donationsPerDay(state)` au lieu de
+`BALANCE.alliance.donation.perDay`) en fait 13 à 133 de plus sur la saison. **Gardé : 200/480,
++1 don et +1 point.**
+
+### La saison entière : `main` → lot 2
+
+| Profil     | Puissance J13 / J20 / J27                                    | Troupes J20   | Sucre/s J20 | Noyau 15 (jour) | APEX (jour)            | Chasses / pillages gagnés / attaques subies | Plus bas des 10 au J27 | Les 10 au rang 15 (jour) | Rang à la fermeture |
+| ---------- | ------------------------------------------------------------ | ------------- | ----------- | --------------- | ---------------------- | ------------------------------------------- | ---------------------- | ------------------------ | ------------------- |
+| pilleur    | 33,3 k / 68,8 k / 111,8 k → 29,2 k / 62,4 k / 101,2 k (−9 %) | 2 170 → 1 981 | 21,5 → 19,7 | 12,5 → 13       | 22 → 22                | 339,5 / 156 / 1 → 340,5 / 156 / 1           | 17 → 16,5              | 14 → 17                  | 3 → 4               |
+| présent    | 29,7 k / 53,9 k / 82,3 k → 24,8 k / 51,2 k / 79,5 k (−3 %)   | 1 920 → 1 748 | 21,1 → 19,7 | 13 → 13         | 22 → 22                | 433 / 52 / 1 → 434 / 52 / 1                 | 17 → 16                | 15 → 17                  | 10,5 → 12,5         |
+| de passage | 16,8 k / 38,9 k / 59,4 k → 14,8 k / 33,7 k / 42,0 k (−29 %)  | 1 146 → 969   | 17,7 → 15,3 | 14 → 15         | 22 → 22                | 172,5 / 26 / 0,5 → 172 / 26 / 1             | 16 → 16                | 19 → 23                  | 29 → 57             |
+| paisible   | 12,8 k / 30,9 k / 47,0 k → 10,3 k / 22,9 k / 41,3 k (−12 %)  | 861 → 615     | 16,4 → 11,8 | 15 → 17         | 22 → 22                | 185 / 0 / 0 → 185,5 / 0 / 3,5               | 16 → 14                | 22 → 27 (3/10)           | 46 → 58             |
+| arrivé J18 | — / 2,3 k / 22,3 k → — / 2,5 k / 20,9 k (−6 %)               | 3 → 3,5       | 6,3 → 5,1   | 24 → 25         | 26 (9/10) → 26 (10/10) | 177,5 / 10 / 14,5 → 171,5 / 9 / 15          | 12 → 10                | jamais                   | 161,5 → 173         |
+
+L'APEX d'aujourd'hui (Noyau 15, date du jour 22) ne bouge pas : la date décide. **Cible manquée,
+signalée :** le joueur de passage finit 29 % moins puissant (21 % au J24 : 58 800 → 46 600 ; la
+fin de saison creuse l'écart : ses troupes passent de 969 au J20 à 779 au J27, contre 1 146 et
+1 054 sur `main`, sans mort de faim ni attaque de plus ; la cause n'est pas isolée) et passe du 29ᵉ au
+57ᵉ rang face aux organismes simulés, qui n'ont pas changé ; le paisible perd 12 % et deux rangs
+sur son plus bas organite. Les robots montent les quatorze bâtiments de façon égale : quatre
+bâtiments de plus diluent ce qui va à la production (sucre −14 % et −28 % au J20) et à l'armée.
+Aucun des quatre prix ne suffit à l'expliquer seul (chaque bâtiment laissé au niveau 1 rend 1 à 9
+niveaux d'organites, tableaux ci-dessus). C'est la courbe des rangs supérieurs et la garde des
+organismes du lot 3 qui doivent le corriger, à remesurer avec ces mêmes profils.
+
+**Ce qu'un joueur en ligne verra.** Au palier 7 ou plus, à sa prochaine visite : ses évolutions
+déjà exprimées restent ; les suivantes demandent son Plasmide au niveau voulu et vont moins vite
+tant que son Réticulum n'est pas monté (au soir du jour 9 : +160 à +180 % au lieu de +240 % ; au
+soir du jour 13 : +100 à +160 % au lieu de +280 %). Un joueur actif rattrape en un à trois jours
+et a ses 120 niveaux un à deux jours plus tard. Aucune saison réelle n'est ouverte aujourd'hui.

@@ -1,0 +1,62 @@
+# Plan — quatorze organites, une progression qui se tient, l'APEX et son tournoi
+
+Date : 2026-12-14 · Décision : ADR 0104
+
+Le propriétaire veut que chaque organite ait un rôle clair et abrite sa part du jeu. Il veut aussi
+que les niveaux se tiennent : le Noyau monte par rotation, les rangs de troupes s'ouvrent par
+combinaison de la base et de l'armée. L'APEX demande tout au rang 20 puis la sortie des eaux, et
+un tournoi des APEX aux jours 26 et 27 fait gagner le serveur à une alliance (ADR 0104).
+
+Chaque lot est une branche courte depuis `main`. Chaque lot est mesuré par les robots avant et
+après (C-17, B-24), ses chiffres sont notés au journal d'équilibrage, et ce qui se voit est
+montré au propriétaire, téléphone et ordinateur, avant la mise en ligne.
+
+### BP-01 — Mesurer l'APEX sans la barrière des jours
+
+- **Fait :** le 14/12/2026 (branche `mesures-apex`) : `docs/audits/2026-12-14-apex-sans-barriere.md`.
+
+### BP-02 — Quatorze organites
+
+- **Quoi :** décisions 3A, 4A et 5A. Le Plasmide, le Réticulum, le Symbiosome et les Jonctions
+  rejoignent la cellule. Chaque mécanique demande son organite au niveau 1. Le refus nomme ce qui
+  manque et y mène. La fiche d'un organite dit ce qu'on y trouve. Sauvegarde version 23.
+- **Branche :** `batiments-quatorze`.
+
+### BP-03 — Le Noyau par rotation, les rangs de troupes par combinaison
+
+- **Quoi :** décisions 1A et 6B, et les mots du propriétaire cités dans l'ADR 0104.
+  - Pour monter le Noyau d'un rang : environ six organites (cinq à sept) au bon niveau. Ce ne
+    sont pas les mêmes d'un rang à l'autre.
+  - Rangs de troupes 2, 3, 4 et 5 aux niveaux 4, 8, 12 et 16. Chaque seuil demande l'armée
+    (Centrosome, Réticulum) et des organites de la base. Ensuite, la recherche du rang au
+    Réticulum : c'est la seule recherche qui reste.
+  - Plus de dates pour les troupes de rang 3 à 5. Les organismes simulés sont renforcés en
+    conséquence.
+  - Les rangs 13 à 20 sont réglés pour que les meilleurs aient tout au rang 20 vers le jour 22
+    à 24.
+  - Le refus dit le chemin : « Il vous manque : Paroi 8, Estomac 7 ».
+- **Mesure préparée :** hors dépôt, `research_notes/apex-sans-barriere/equilibrage/lot3.md`.
+- **Question au propriétaire avant de coder :** les joueurs qui viennent deux fois par jour, ou
+  qui arrivent tard, n'auraient pas l'APEX cette saison. La sortie des eaux dure-t-elle 24 h ou
+  12 h ?
+
+### BP-04 — Le nouvel APEX
+
+- **Quoi :** décision 2A et cahier du 14/12. L'APEX demande tous les organites au rang 20, puis
+  la sortie des eaux, sans date. Les récompenses des premiers arrivés restent. Chaque APEX est
+  inscrit à la Gazette.
+
+### BP-05 — Le tournoi des APEX, jours 26 et 27
+
+- **Quoi :** toute l'armée de chaque APEX, et l'APEX lui-même comme unité, en combats
+  automatiques sans hasard (ADR 0018). L'alliance aux meilleurs scores gagne le serveur. Un APEX
+  sans alliance joue pour lui seul : il peut entrer au Hall of Fame, sans faire gagner
+  d'alliance. Le Hall of Fame est inscrit au journal du serveur et du serveur suivant.
+- **Questions au propriétaire avant de coder :** la forme du tournoi, ses horaires, le score
+  d'une alliance, une armée figée ou non. Le dessin de l'APEX en unité se fait avec la session de
+  la charte.
+
+### BP-06 — L'interface par les organites
+
+- **Quoi :** la cellule devient l'entrée par les organites ; les onglets restent (ADR 0062). La
+  charte stricte s'applique (ADR 0100).

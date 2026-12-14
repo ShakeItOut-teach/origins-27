@@ -144,7 +144,7 @@ Les aperçus sont dans l'artefact « Design System ». Les règles :
 | Bandeaux latéraux    | Sur un écran large (1100 px et plus), deux bandeaux verticaux qui ne défilent pas : à gauche la colonne des onglets, à droite la cellule en petit (la toucher y ramène) puis les accès du moment. Sur la carte, l'océan prend tout l'écran et passe sous la colonne ; ses boutons se rangent à côté. Au téléphone ils n'existent pas : la barre des onglets est en bas. Changer d'onglet rouvre chaque page là où on l'avait laissée ; la cellule, toujours en haut (ADR 0067).                                                                                                                                                                                                                                                                                                                                                                                |
 | Fiche                | Feuille de papier patiné qui monte du bas, filet double en haut, titre en capitales de Bodoni. Jamais d'ombre dessous.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Planche noire        | Disque noir, double filet, cercle gradué ; trait couleur d'os ; échelle « 10 µm ». Autour, sur le papier, une couronne graduée à l'encre : un trait fin tous les 2°, un trait long tous les 10° (`--plate-ring-fine`, `--plate-ring-long`). Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. » ; sous la goutte, « Fig. 2. — Vue dans une goutte de notre environnement proche. ». La goutte et le microscope ont la même taille et la même place à l'écran : changer d'onglet ne fait pas sauter la cellule (ADR 0097).                                                                                                                                                                                                                                                                                                                    |
-| Médaillon d'organite | Rond de 48 px sur la planche, filet couleur d'os, pictogramme au trait. **Son niveau se lit d'un coup d'œil** : une petite étiquette de papier accrochée en bas. Le Noyau, au centre, est un double cercle transparent : on voit le noyau gravé à travers.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Médaillon d'organite | Rond de 48 px sur la planche, filet couleur d’os, pictogramme gravé de 40 px (§ 7). **Son niveau se lit d'un coup d'œil** : une petite étiquette de papier accrochée en bas. Le Noyau, au centre, est un double cercle transparent : on voit le noyau gravé à travers.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 ## 7. Illustration
 
@@ -191,23 +191,34 @@ d'os cernés d'encre) s'échappe des lamelles. Sans animation si le joueur l'a d
 (`packages/client/src/ui/SporeChest.tsx`).
 
 **Un pictogramme dit ce que fait la chose**, pour qu'on le retienne (demande du propriétaire,
-26/11/2026). Il ne montre pas l'organite tel qu'il est, mais son rôle :
+26/11/2026). Il ne montre pas l'organite tel qu'il est, mais son rôle. Les quatorze organites
+(ADR 0104), avec leur nom en mots simples ; le mode science change certains noms (Centrosome,
+Réticulum lisse, Réticulum rugueux, Jonctions communicantes…), jamais le dessin :
 
-| Organite    | Ce qu'il fait                   | Son pictogramme                                      |
-| ----------- | ------------------------------- | ---------------------------------------------------- |
-| Centrale    | fabrique du sucre               | une mitochondrie, l'hexagone du sucre au milieu      |
-| Réserve     | garde le sucre et les briques   | un bocal, son niveau, deux briques au fond           |
-| Cils        | font nager plus vite            | une cellule lancée, ses cils en arrière, son sillage |
-| Fabrique    | fabrique des briques            | un atelier au toit en dents de scie, ses briques     |
-| Pouponnière | fait naître des cellules filles | une cellule, et sa fille qui s'en détache            |
-| Paroi       | défend                          | un bouclier                                          |
-| Emballeur   | emballe ce qu'on récolte        | un colis ficelé                                      |
-| Noyau       | exprime les évolutions          | la double hélice                                     |
-| Estomac     | digère les proies en protéines  | une cellule qui avale une proie, trois grains dedans |
+| Organite    | Ce qu'il fait                              | Son pictogramme                                             |
+| ----------- | ------------------------------------------ | ----------------------------------------------------------- |
+| Noyau       | commande la cellule, aucun ne le dépasse   | le noyau et son nucléole, couronnés                         |
+| Centrale    | fabrique du sucre                          | une mitochondrie, ses crêtes, l'hexagone du sucre au milieu |
+| Réserve     | garde le sucre et les briques              | un bocal, son niveau, deux briques au fond                  |
+| Cils        | font nager plus vite                       | une cellule lancée, ses cils en arrière, son sillage        |
+| Fabrique    | fabrique des briques                       | un atelier au toit en dents de scie, ses briques            |
+| Pouponnière | fait naître des cellules filles            | une cellule, et sa fille qui s'en détache                   |
+| Paroi       | défend                                     | un bouclier écartelé                                        |
+| Emballeur   | rapporte plus des récoltes                 | un colis ficelé                                             |
+| Estomac     | digère les proies en protéines             | une cellule qui avale une proie, trois grains dedans        |
+| Récepteurs  | donnent des espions                        | une antenne plantée dans la membrane, qui capte             |
+| Plasmide    | vend les mutations, exprime les évolutions | un anneau d'ADN, ses barreaux, et le gène qui mute          |
+| Réticulum   | mène la recherche militaire, l'accélère    | la loupe sur ses replis                                     |
+| Symbiosome  | loge le compagnon                          | la poche où il loge, et l'hôte qui y nage                   |
+| Jonctions   | changent de bannière, renforcent les dons  | deux cellules voisines, les canaux où passent leurs dons    |
 
-Règles : un trait de 1,6 à l'encre du texte ; les petits signes des ressources (hexagone,
-briques, grains) sont pleins et sont **les mêmes** que ceux des compteurs ; jamais plus de
-deux idées dans un pictogramme (`packages/client/src/ui/icons.tsx`).
+Règles : ces pictogrammes sont gravés comme les icônes des boutons (ci-dessous), sur la même
+grille de 48 points (`packages/client/src/game/glyphsOrganelles.ts`) ; l’hexagone du sucre y est
+**le même** signe que celui du compteur (G-09) ; jamais plus de deux idées dans un
+pictogramme. Un organite a le même dessin partout : médaillon sur la cellule, tête de sa fiche,
+file des chantiers, arbre, refus « Il vous manque » (G-04). Les petits signes des ressources,
+des cellules filles et des proies restent dessinés d'un trait à l'encre du texte
+(`packages/client/src/ui/icons.tsx`).
 
 **Les icônes des boutons sont gravées, sans texte** (ADR 0089 et 0090, demandes du propriétaire du
 10/12/2026) : les onglets, les rubriques, les boutons du haut, les repères de gauche et les
@@ -350,26 +361,27 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 
 ## 11. Où sont les choses
 
-| Quoi                                 | Où                                                                                               |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| Jetons (couleurs, polices, filets)   | `packages/client/src/theme/tokens.css`                                                           |
-| Les mêmes, pour les outils           | `docs/identite/jetons.json`                                                                      |
-| Styles des écrans                    | `packages/client/src/theme/app.css`                                                              |
-| Couronne et légende de la planche    | `packages/client/src/theme/plate.css`                                                            |
-| Effets et leurs durées               | `packages/client/src/theme/motion.css`                                                           |
-| Figures gravées des pages            | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)        |
-| Dessin de la cellule dans le jeu     | `packages/client/src/cell/draw.ts`                                                               |
-| Dessin des cartes dans le jeu        | `packages/client/src/cell/MapCanvas.tsx`, `OceanCanvas.tsx`, `oceanLife.ts`                      |
-| Teintes de la planche noire (PixiJS) | `packages/client/src/cell/plate.ts`                                                              |
-| Pictogrammes                         | `packages/client/src/ui/icons.tsx`                                                               |
-| Outils de gravure                    | `scripts/identite/`                                                                              |
-| Figures des lignées d'APEX (jeu)     | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)        |
-| Gravures des lignées (présentation)  | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                        |
-| Icônes                               | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`)                            |
-| Page de présentation                 | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`) |
-| Vidéo de présentation                | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)           |
-| Pourquoi cette direction             | `docs/adr/0014-identite-atlas.md`                                                                |
-| Les trois directions comparées       | <https://claude.ai/artifact/WMAvYRoCHWkF6YzwC67mUr>                                              |
+| Quoi                                   | Où                                                                                               |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Jetons (couleurs, polices, filets)     | `packages/client/src/theme/tokens.css`                                                           |
+| Les mêmes, pour les outils             | `docs/identite/jetons.json`                                                                      |
+| Styles des écrans                      | `packages/client/src/theme/app.css`                                                              |
+| Couronne et légende de la planche      | `packages/client/src/theme/plate.css`                                                            |
+| Effets et leurs durées                 | `packages/client/src/theme/motion.css`                                                           |
+| Figures gravées des pages              | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)        |
+| Dessin de la cellule dans le jeu       | `packages/client/src/cell/draw.ts`                                                               |
+| Dessin des cartes dans le jeu          | `packages/client/src/cell/MapCanvas.tsx`, `OceanCanvas.tsx`, `oceanLife.ts`                      |
+| Teintes de la planche noire (PixiJS)   | `packages/client/src/cell/plate.ts`                                                              |
+| Pictogrammes des organites             | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                    |
+| Signes des ressources, troupes, proies | `packages/client/src/ui/icons.tsx`                                                               |
+| Outils de gravure                      | `scripts/identite/`                                                                              |
+| Figures des lignées d'APEX (jeu)       | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)        |
+| Gravures des lignées (présentation)    | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                        |
+| Icônes                                 | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`)                            |
+| Page de présentation                   | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`) |
+| Vidéo de présentation                  | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)           |
+| Pourquoi cette direction               | `docs/adr/0014-identite-atlas.md`                                                                |
+| Les trois directions comparées         | <https://claude.ai/artifact/WMAvYRoCHWkF6YzwC67mUr>                                              |
 
 ## 12. Présenter le jeu
 
