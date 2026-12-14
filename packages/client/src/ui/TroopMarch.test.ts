@@ -87,9 +87,18 @@ describe("le groupe en route sur la carte", () => {
     expect(html).toContain('data-testid="march-loot"');
     // Le sucre garde le signe et la teinte de son compteur (G-09) ; l'effacement se cale.
     expect(html).toContain('class="icon-sugar"');
-    expect(html).toContain("--loss-since:-500ms");
     // Les silhouettes ont toujours la tête à droite (charte § 7) : rien ne les retourne.
     expect(html).not.toContain("is-west");
+  });
+
+  it("l'effacement d'une perte ne se recale pas quand l'écran se redessine", () => {
+    const outcome = { won: true, struck: false, losses: { ...none, armored: 9 } };
+    const lost = (now: number): string =>
+      /<span class="troop-march-lost"[^>]*>/.exec(drawn(hunting(now, { outcome })))?.[0] ?? "";
+    expect(lost(T0 + 2100)).not.toBe("");
+    // Un passage plus tard, la perte est écrite à l'identique : rien ne change son effacement.
+    expect(lost(T0 + 2600)).toBe(lost(T0 + 2100));
+    expect(lost(T0 + 2100)).not.toContain("style");
   });
 
   it("rien sans groupe en route", () => {

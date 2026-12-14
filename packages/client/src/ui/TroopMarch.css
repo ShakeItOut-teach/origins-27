@@ -74,11 +74,11 @@
 }
 
 /*
- * Une sorte perdue au combat s'efface, puis disparaît. L'effacement se cale sur la fin du combat
- * (`--loss-since`, négatif) : ouverte en retard, la carte le montre où il en est.
+ * Une sorte perdue au combat s'efface, puis disparaît : l'effacement part quand elle apparaît, et
+ * rien ne le recale ensuite (l'écran se redessine quatre fois par seconde).
  */
 .troop-march-lost {
-  animation: troop-march-loss var(--dur-loss) var(--ease-natural) var(--loss-since) forwards;
+  animation: troop-march-loss var(--dur-loss) var(--ease-natural) forwards;
 }
 
 @keyframes troop-march-loss {

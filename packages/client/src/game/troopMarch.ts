@@ -52,8 +52,6 @@ export interface March {
    * `LOSS_FADE_MS` : avec les survivantes, jamais plus de `MARCH_MAX` silhouettes.
    */
   readonly lost: readonly TroopId[];
-  /** Depuis combien de temps le combat est fini, en millisecondes : l'effacement s'y cale. */
-  readonly since: number;
   /** Le butin rapporté : le groupe rentre avec l'hexagone du sucre. */
   readonly loot: boolean;
 }
@@ -84,7 +82,7 @@ function marchOf(kind: March["kind"], trip: Trip, to: Cell, now: number): March 
   const outcome = trip.outcome;
   if (phase !== "back" || outcome === null) {
     const reach = tripReach(trip, now);
-    return { kind, to, reach, phase, troops: sent, lost: [], since: 0, loot: false };
+    return { kind, to, reach, phase, troops: sent, lost: [], loot: false };
   }
   // Les survivantes et les pertes se prennent parmi les sortes montrées à l'aller.
   const alive = (id: TroopId): boolean => trip.party[id] > outcome.losses[id];
@@ -97,7 +95,6 @@ function marchOf(kind: March["kind"], trip: Trip, to: Cell, now: number): March 
     phase,
     troops: survivors,
     lost: since < LOSS_FADE_MS ? sent.filter((id) => !alive(id)) : [],
-    since,
     loot: outcome.won && survivors.length > 0,
   };
 }

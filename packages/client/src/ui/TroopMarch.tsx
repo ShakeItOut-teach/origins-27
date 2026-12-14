@@ -30,7 +30,6 @@ function MarchGroup(props: {
     top: `${String(point.y * 100)}%`,
     "--march-ux": String(props.heading.ux),
     "--march-uy": String(props.heading.uy),
-    "--loss-since": `${String(-march.since)}ms`,
   } as CSSProperties;
   return (
     <span
