@@ -3210,3 +3210,84 @@ la fin de saison (lot du tournoi, BP-05) qui doit les occuper.
 **Ce qu'un joueur en ligne verra.** Les rangs 13 à 20 coûtent plus et durent un peu plus
 qu'annoncé hier ; ce qu'il a bâti reste, ses chantiers en cours aussi. Se déplacer dans la zone
 éclairée coûte plus de sucre. Aucune saison réelle n'est ouverte aujourd'hui.
+
+## 2026-12-14 — Trois jours de plus pour les très actifs : ce que la mesure permet (ADR 0108)
+
+**Intention :** les deux robots qui viennent dix fois par jour (le pilleur, six pillages ; le
+présent, deux) ont tous leurs organites au rang 20 vers le jour 25 ; le pilleur devant le
+présent ou à égalité ; le présent au plus vers le jour 26, pour garder l'APEX au jour 27 ; les
+quatre cibles des robots tenues sans baisser un seuil ; et mesurer ce que perdent ceux qui
+viennent moins (le propriétaire : « si je ralenti les très actifs, ça ralenti de fait les moins
+actifs d'autant plus »).
+
+**Ce qui freine qui** (mesuré sur la graine des tests et les graines 1 à 3, outil de l'atelier
+`research_notes\apex-sans-barriere\equilibrage\lot3b\`) :
+
+- le pilleur est freiné par la **durée** des chantiers (sa réserve est souvent pleine), le
+  présent par ses **ressources** (réserve presque jamais pleine). Allonger les chantiers des
+  rangs 13 à 20 freine d'abord le pilleur ; les rendre plus chers freine d'abord le présent ;
+- les deux ne se séparent pas : chaque jour gagné sur le pilleur en coûte un au présent un peu
+  plus tard. Durées +25 % par rang : pilleur au jour 25, présent au jour 27 (plus d'APEX pour
+  lui) et la cible du pilleur tombe sur la graine des tests (+20 % au lieu de +25 %). Durées
+  +26 % : pilleur 26, présent 27 ;
+- **l'entretien des cellules filles** (9 → 11 millièmes, essayé) ne ralentit personne : les
+  robots règlent leur armée sur leur production. Il réduit les armées de 16 % chez tous et
+  avance même le présent d'un demi-jour (moins de naissances à payer). Écarté : il ne freine
+  pas, il change le chiffre choisi par le propriétaire dans l'ADR 0093 (version B) et les
+  empreintes figées du rattrapage des naissances ;
+- prix des rangs 13+ un peu plus bas (+25 % ou +26 % par rang, avec des durées à +25 %) : le
+  présent revient au jour 26 mais sa réserve est pleine 19 à 21 fois sur 180 (cible : 18 au
+  plus). Écarté ;
+- **file de six chantiers** (au lieu de cinq) : le joueur de passage gagne un rang sur son plus
+  bas organite dans deux saisons sur quatre, mais le présent finit au jour 27 et sa réserve est
+  pleine 19 fois sur 180. Écarté ;
+- le prix des trajets ne joue pas : les robots ne se déplacent pas dans leur zone.
+
+**Changement retenu :** rangs 13 à 20, durées **+24 % par rang** au lieu de +21 % (le Noyau 20 :
+un peu moins de 2 jours et demi bruts). Et la cible « sans rien à bâtir » se compte désormais
+tant que tout n'est pas au rang 20 (ADR 0109) : avec le présent qui finit au jour 26, les
+dernières connexions de la saison n'ont plus rien à bâtir par définition.
+
+**Mesure** — onze saisons (graine du dépôt, graines 1 à 10), médiane (min–max). Trois états :
+367f9bcd (avant le lot 3), 16eb034d (lot 3 réglé hier), après.
+
+| Profil                              | Tout = 20 : 367f9bcd → 16eb034d → après | Tout ≥ 18 : 16eb034d → après | Tout ≥ 15 : 367f9bcd → après | Plus bas organite au jour 27 : 367f9bcd → 16eb034d → après | Somme des 14 niveaux au jour 27 : 16eb034d → après |
+| ----------------------------------- | --------------------------------------- | ---------------------------- | ---------------------------- | ---------------------------------------------------------- | -------------------------------------------------- |
+| pilleur (10 connexions, 6 pillages) | jamais → 23 (22–24) → 24 (24–25)        | 19 → 19                      | 18 → 14                      | 16 → 20 → 20                                               | 280 → 280                                          |
+| présent (10 connexions, 2 pillages) | jamais → 26 (25–26) → 26 (26–27)        | 21 → 21                      | 18 → 15                      | 16 → 20 → 20                                               | 280 → 280                                          |
+| récolteur (10 connexions, aucun)    | jamais → jamais → jamais                | 25 → 25                      | 21 → 16                      | 16 → 18 → 18                                               | 265 → 265                                          |
+| de passage (3 connexions)           | jamais → jamais → jamais                | 25 → 25                      | 24 → 19                      | 15 → 18 (18–19) → 18 (18–19)                               | 266 → 265                                          |
+| paisible (2 connexions)             | jamais → jamais → jamais                | jamais → jamais              | 27 (1/11) → 24               | 14 → 16 → 16                                               | 231 → 231                                          |
+| arrivé au jour 18                   | jamais → jamais → jamais                | jamais → jamais              | jamais → jamais              | 9 → 13 → 13                                                | 189 → 189                                          |
+
+Ce que perdent les moins actifs par rapport à hier (16eb034d) : rien de mesurable. Le joueur de
+passage perd un niveau en tout sur ses quatorze organites (265 au lieu de 266), le récolteur, le
+paisible et l'arrivé tardif rien. Par rapport à 367f9bcd, tous gagnent : 2 à 4 rangs sur leur
+plus bas organite au jour 27, et 3 à 5 jours pour avoir tout au rang 15.
+
+Les cibles, graine des tests du dépôt :
+
+| Cible                                              | Seuil   | 16eb034d | Après                 |
+| -------------------------------------------------- | ------- | -------- | --------------------- |
+| Sans rien à bâtir, tant que tout n'est pas au 20   | ≤ 25    | 5        | 6                     |
+| Sans rien à bâtir, toute la saison (ancien compte) | —       | 25       | 26                    |
+| Trop pauvre pour rien lancer                       | ≤ 3     | 1        | 0                     |
+| Réserve pleine à l'ouverture, dès le jour 10       | ≤ 10 %  | 9 / 180  | 17 / 180              |
+| Six pillages contre aucun : puissance au jour 27   | ≥ +25 % | +35 %    | +40 % (4ᵉ contre 13ᵉ) |
+| Traverser la zone 3 : heures de sucre              | 4 à 8 h | 6,0 h    | 6,0 h                 |
+| Tout au rang 20 : présent (nouvelle cible)         | 25 à 27 | 26       | 26                    |
+| Tout au rang 20 : pilleur (nouvelle cible)         | 24 à 26 | 23       | 24                    |
+
+Sur les dix autres saisons : réserve pleine 7 à 14 fois sur 180 ; pilleur +28 % à +55 % devant
+le récolteur ; « trop pauvre » 0 à 2.
+
+**Cible manquée, signalée :** le pilleur gagne un jour (23 → 24), pas trois ; le présent reste au
+jour 26. Aller plus loin pour le pilleur met le présent au jour 27 (plus d'APEX pour lui) et fait
+tomber la cible du pilleur sur la graine des tests. La question est posée au propriétaire. Les
+deux autres freins de l'ADR 0108 (le héros qui grandit par les combats, la carte agrandie de
+30 %) viennent dans leurs lots ; ils ralentissent surtout ceux qui pillent.
+
+**Marge faible :** la réserve pleine passe à 17 sur 180 sur la graine des tests (seuil 18).
+
+**Ce qu'un joueur en ligne verra.** Les chantiers des rangs 13 à 20 durent un peu plus ; ce qu'il
+a bâti et ses chantiers en cours restent. Aucune saison réelle n'est ouverte aujourd'hui.
