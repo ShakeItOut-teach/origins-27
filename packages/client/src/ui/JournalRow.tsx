@@ -112,7 +112,7 @@ function ReportNotes({ report, lang, missing, again }: NotesProps) {
   return (
     <>
       {why !== null && (
-        <p className="journal-detail" data-testid="journal-turnback">
+        <p className="journal-turnback" data-testid="journal-turnback">
           {why}
         </p>
       )}

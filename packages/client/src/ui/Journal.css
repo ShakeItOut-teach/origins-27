@@ -24,6 +24,13 @@
   font-size: 13px;
 }
 
+/* Pourquoi le rival annoncé a fait demi-tour (ADR 0105) : une phrase, en police du texte (G-39). */
+.journal-turnback {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
 .journal-foe {
   display: flex;
   flex-wrap: wrap;
