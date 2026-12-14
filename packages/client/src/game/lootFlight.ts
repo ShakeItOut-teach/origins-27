@@ -1,9 +1,9 @@
 /**
- * Le butin d'un coffre qui part vers les compteurs (retour du propriétaire du 13/12/2026 :
- * « Quand on ouvre un coffre l'énergie et les ressources glissent dans notre stock, comme pour
- * les clics vers l'ATP »). Le coffre s'ouvre sous un voile sombre qui cache les compteurs : le
- * butin part donc quand le joueur referme le coffre, de l'endroit où il était écrit. Ce n'est que
- * de l'affichage : le moteur a déjà tout compté à l'ouverture.
+ * Le butin d'un coffre qui part vers les compteurs (retour du propriétaire du 13/12/2026, tel
+ * qu'il l'a écrit : « Quand on ouvre un coffre l'énergie et les ressources glissent dans. Ltre
+ * stock, comme pour les clics vers l'ATP. »). Le coffre s'ouvre sous un voile sombre qui cache
+ * les compteurs : le butin part donc quand le joueur referme le coffre, de l'endroit où il était
+ * écrit. Ce n'est que de l'affichage : le moteur a déjà tout compté à l'ouverture.
  */
 import { MICRO } from "@o27/core";
 import type { ResourceId } from "@o27/data";

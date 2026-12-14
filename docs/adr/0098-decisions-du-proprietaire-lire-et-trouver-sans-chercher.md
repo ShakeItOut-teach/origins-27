@@ -22,6 +22,9 @@ Ses mots, pour ce qui est tranché ici :
 
 > « Quêtes et stock doivent rester en haut, epinglées. »
 
+> « Quand on ouvre un coffre l'énergie et les ressources glissent dans. Ltre stock, comme pour
+> les clics vers l'ATP. »
+
 > « Clicker sur la ressource indique ce qui permet de l'augmenter et ou la trouver. Ça indiqué
 > le stock total aussi »
 
@@ -48,6 +51,11 @@ Ses mots, pour ce qui est tranché ici :
    (`client/src/game/resourceFacts.ts`).
 5. **La rangée des rubriques reste épinglée en haut** de la page quand elle défile, sous la barre
    des compteurs (nouvelle couche `--layer-rubrics`). Sur la carte, elle reste posée en bas.
+6. **Le butin d'un coffre vole jusqu'aux compteurs.** Il volait déjà, mais sous le voile sombre
+   du coffre : rien ne se voyait, et l'énergie ne volait pas. Quand le joueur referme le coffre ou
+   passe au suivant, chaque ressource et l'énergie partent de l'endroit où elles étaient écrites
+   (`client/src/game/lootFlight.ts`). Les accélérateurs vont au stock, sans vol. Rien ne vole
+   avec « réduire les animations ».
 
 ## Ce que cela change dans les décisions d'avant
 
@@ -59,6 +67,7 @@ Ses mots, pour ce qui est tranché ici :
 
 ## Lectures de notre part (proposition, pas de lui)
 
+- « glissent dans. Ltre stock » : nous lisons « glissent dans notre stock ».
 - « le stock total » : nous le lisons comme la quantité qu'on a et le plafond de la réserve. À
   confirmer par le propriétaire.
 - « Quêtes et stock doivent rester en haut » : nous l'appliquons à la rangée des rubriques de
@@ -66,7 +75,7 @@ Ses mots, pour ce qui est tranché ici :
 
 ## Mesure (règle C-17)
 
-Un correctif de dessin et une police plus épaisse ne sont pas des mécaniques nouvelles : rien de
-nouveau n'est compté pour eux. La fiche d'une ressource compte chaque ouverture (geste
-`resourceSheet`). Le compte des touchers qui traversent la barre (`barThrough`) continue ; un
-toucher sur un compteur n'en fait plus partie.
+Un correctif de dessin, une police plus épaisse et le vol du butin ne sont pas des mécaniques
+nouvelles : rien de nouveau n'est compté pour eux. La fiche d'une ressource compte chaque
+ouverture (geste `resourceSheet`). Le compte des touchers qui traversent la barre (`barThrough`)
+continue ; un toucher sur un compteur n'en fait plus partie.
