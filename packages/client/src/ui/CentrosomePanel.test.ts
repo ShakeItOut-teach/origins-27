@@ -84,11 +84,15 @@ describe("le Centrosome : ce qu'on peut faire naître d'abord, les cellules ferm
     expect(html).toContain("Vitesse : la même pour toutes");
   });
 
-  it("le « ×2 » se dit en mots : contre quelle proie la cellule frappe double", () => {
+  it("le multiplicateur se dit en mots, tiré de l'équilibrage : contre quelle proie la cellule frappe plus fort", () => {
     const html = panel(state);
+    const times = String(BALANCE.hunt.strongMultiplier);
     expect(html).toMatch(
-      /data-testid="troop-strong-hunter"[^]*?×2 contre les (amibes|proies molles)/,
+      new RegExp(
+        `data-testid="troop-strong-hunter"[^]*?×${times} contre les (amibes|proies molles)`,
+      ),
     );
+    expect(html).not.toContain("{n}");
     expect(html).not.toContain('data-testid="troop-strong-carrier"');
   });
 

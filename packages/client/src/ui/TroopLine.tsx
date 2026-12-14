@@ -2,7 +2,7 @@ import { genesMissing, trainingCost, trainingRefusal, troopUnlocked } from "@o27
 import type { PlayerState } from "@o27/core";
 import { BALANCE, STRONG_AGAINST } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
-import { sendBirths } from "../game/centrosome";
+import { sendBirths, strongLabel } from "../game/centrosome";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
@@ -47,7 +47,7 @@ export function TroopLine({ state, lang, troop, picked, onPick, onOrder }: Props
           <span className="troop-line-name">{name}</span>
           {strong !== null && (
             <small className="troop-line-strong" data-testid={`troop-strong-${troop}`}>
-              <PreyIcon kind={strong} /> {t(`centro.strong.${strong}`)}
+              <PreyIcon kind={strong} /> {strongLabel(strong, lang)}
             </small>
           )}
           {locked && data.family !== null ? (

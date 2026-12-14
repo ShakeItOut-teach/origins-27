@@ -16,8 +16,9 @@ import { BALANCE, STRONG_AGAINST } from "@o27/data";
 import type { Order, PreyKind, TroopId } from "@o27/data";
 import { leftHoles } from "./doneAt";
 import { noteGesture } from "./gestures";
+import { fillText } from "./researchTree";
 import type { Lang } from "./text";
-import { formatCountdown, formatDuration } from "./text";
+import { formatCount, formatCountdown, formatDuration, translate } from "./text";
 
 const HOUR_MS = 3_600_000;
 
@@ -84,6 +85,16 @@ export function birthLines(state: PlayerState, lang: Lang, timeZone?: string): B
       running: index === 0,
       holes: { ...holes, d: leftText(batch.endsAt - state.now, lang) },
     };
+  });
+}
+
+/**
+ * Contre quelle proie une cellule fille frappe plus fort, en mots : « ×2 contre les amibes ». Le
+ * multiplicateur vient de l'équilibrage (`BALANCE.hunt.strongMultiplier`, règle B-24).
+ */
+export function strongLabel(kind: PreyKind, lang: Lang): string {
+  return fillText(translate(lang, `centro.strong.${kind}`), {
+    n: formatCount(BALANCE.hunt.strongMultiplier, lang),
   });
 }
 

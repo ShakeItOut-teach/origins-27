@@ -1,6 +1,6 @@
 import { MICRO, applyOrder, createPlayer, partyOf, trainMs, upkeepRate } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE } from "@o27/data";
+import { BALANCE, PREY_KINDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -9,6 +9,7 @@ import {
   pickTroop,
   sendBirths,
   splitTroops,
+  strongLabel,
   troopSheet,
   troopsAlive,
   unfoldClosed,
@@ -170,5 +171,18 @@ describe("les gestes du Centrosome sont comptés (règle C-17)", () => {
     pickTroop("swift", (troop) => chosen.push(troop));
     expect(chosen).toEqual(["swift"]);
     expect(pendingGestures(shelf)).toEqual({ troopSheet: 1 });
+  });
+});
+
+describe("contre quelle proie une cellule fille frappe plus fort", () => {
+  it("le multiplicateur vient de l'équilibrage, dans les deux langues (règle B-24)", () => {
+    const times = String(BALANCE.hunt.strongMultiplier);
+    for (const lang of ["fr", "en"] as const) {
+      for (const kind of PREY_KINDS) {
+        const label = strongLabel(kind, lang);
+        expect(label.startsWith(`×${times} `)).toBe(true);
+        expect(label).not.toContain("{n}");
+      }
+    }
   });
 });

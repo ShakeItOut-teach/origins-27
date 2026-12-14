@@ -65,7 +65,9 @@ lui : les choix et leur description ont été écrits pour lui.
    d'un trajet dépend de la distance et des gènes du joueur, pas de la sorte de cellule. La fiche
    le dit en une phrase au lieu d'inventer un chiffre.
 5. **Le « ×2 » se dit en mots** : « ×2 contre les amibes » (vrais termes) ou « ×2 contre les
-   proies molles » (mots simples), en français et en anglais, à côté du dessin de la proie.
+   proies molles » (mots simples), en français et en anglais, à côté du dessin de la proie. Le
+   chiffre n'est pas écrit dans le texte : il y entre par un trou `{n}`, rempli depuis
+   `BALANCE.hunt.strongMultiplier` (règle B-24).
 6. **L'entretien se lit par heure** : en tête de la fiche, ce que mangent toutes les cellules
    filles vivantes (« −1 001 / h ») ; dans la fiche d'une cellule, ce qu'elle mange seule.
 7. **Un Centrosome qu'on lit d'un coup**, de haut en bas : deux compteurs (les cellules filles
