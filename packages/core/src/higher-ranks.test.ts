@@ -29,11 +29,11 @@ function floorMinutes(level: number): number {
 }
 
 describe("les rangs supérieurs en deux temps (lot 3)", () => {
-  it("les chiffres mesurés : plancher 70 min, puis dès le rang 13 : +14 %, +15 %, 20 min", () => {
+  it("les chiffres mesurés : plancher 70 min, puis dès le rang 13 : +27 %, +15 %, 20 min", () => {
     expect(RULES.minMinutesPerLevel).toBe(70);
     expect(late()).toEqual({
       fromLevel: 13,
-      costGrowthPercent: 114,
+      costGrowthPercent: 127,
       timeGrowthPercent: 115,
       minMinutesPerLevel: 20,
     });
@@ -57,7 +57,7 @@ describe("les rangs supérieurs en deux temps (lot 3)", () => {
     }
   });
 
-  it("le Noyau coûte ce que l'équilibrage a mesuré : 50 k de sucre au rang 13, 124 k au rang 20", () => {
+  it("le Noyau coûte ce que l'équilibrage a mesuré : 55 k de sucre au rang 13, 295 k au rang 20", () => {
     const state = bare();
     const units = (level: number) => {
       const cost = levelCost(state, "nucleus", level);
@@ -66,12 +66,12 @@ describe("les rangs supérieurs en deux temps (lot 3)", () => {
     // Jusqu'au rang 12, rien ne change.
     expect(units(12).sugar).toBeGreaterThan(43_000);
     expect(units(12).sugar).toBeLessThan(45_000);
-    expect(units(13).sugar).toBeGreaterThan(49_000);
-    expect(units(13).sugar).toBeLessThan(51_000);
-    expect(units(20).sugar).toBeGreaterThan(123_000);
-    expect(units(20).sugar).toBeLessThan(125_000);
-    expect(units(20).bricks).toBeGreaterThan(232_000);
-    expect(units(20).bricks).toBeLessThan(234_000);
+    expect(units(13).sugar).toBeGreaterThan(54_000);
+    expect(units(13).sugar).toBeLessThan(56_000);
+    expect(units(20).sugar).toBeGreaterThan(294_000);
+    expect(units(20).sugar).toBeLessThan(296_000);
+    expect(units(20).bricks).toBeGreaterThan(553_000);
+    expect(units(20).bricks).toBeLessThan(555_000);
     // Le rang 20 dure un peu plus d'une journée brute (au lieu de trente jours).
     expect(levelDuration(state, "nucleus", 20)).toBeGreaterThan(DAY_MS);
     expect(levelDuration(state, "nucleus", 20)).toBeLessThan(1.5 * DAY_MS);
@@ -99,9 +99,9 @@ describe("les rangs supérieurs en deux temps (lot 3)", () => {
       capacity({ ...state, organelles: { ...state.organelles, vacuole: level } }, "sugar");
     // La réserve se compte en unités entières : chaque rang arrondit à l'unité.
     expect(at(12) / MICRO).toBe(Math.floor(((at(11) / MICRO) * RULES.costGrowthPercent) / 100));
-    const ratio = at(13) / at(12);
-    expect(ratio).toBeGreaterThan(1.13);
-    expect(ratio).toBeLessThan(1.15);
+    const ratio = (at(13) * 100) / at(12);
+    expect(ratio).toBeGreaterThan(late().costGrowthPercent - 1);
+    expect(ratio).toBeLessThan(late().costGrowthPercent + 1);
     // De quoi payer le Noyau 20 avec une Réserve 20.
     const top = { ...state, organelles: { ...state.organelles, vacuole: RULES.maxLevel } };
     expect(levelCost(top, "nucleus", RULES.maxLevel).sugar).toBeLessThanOrEqual(
