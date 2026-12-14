@@ -8,7 +8,6 @@ import { HELP_GESTURES } from "./faq";
 import { PIGMENT_GESTURES } from "./pigments";
 import { SOUND_GESTURES } from "./sound";
 import { TUTORIAL_GESTURES, TUTORIAL_TIMING_GESTURES } from "./tutorials";
-import { UPDATE_GESTURES } from "./updates";
 
 /**
  * `goTo` : le champ « Aller à » de la carte ; `stockOpen` : le stock ouvert ; `stockNewSeen` :
@@ -36,8 +35,7 @@ import { UPDATE_GESTURES } from "./updates";
  * touché sur cette carte ; `returnSummary` : le bilan du retour montré (demande du propriétaire
  * du 11/12/2026). `troopSheet` : la fiche d'une cellule fille ouverte d'un toucher au Centrosome ;
  * `lockedTroops` : les cellules fermées dépliées ; `birthQueued` : une naissance mise en file
- * derrière une autre (ADR 0096). `updatesOpen` : la page des notes de mise à jour ouverte
- * (ADR 0100, point 8).
+ * derrière une autre (ADR 0096).
  */
 export const GESTURES = [
   "goTo",
@@ -103,7 +101,6 @@ export const GESTURES = [
   ...SOUND_GESTURES,
   ...PIGMENT_GESTURES,
   ...COMFORT_GESTURES,
-  ...UPDATE_GESTURES,
 ] as const;
 export type Gesture = (typeof GESTURES)[number];
 /**

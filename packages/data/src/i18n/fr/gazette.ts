@@ -131,7 +131,8 @@ export const frGazette = {
   "crisis.adapted": "Vous êtes préparé : vos gènes de {family} divisent le malus par deux.",
   "crisis.unprepared": "Deux gènes de {family} diviseraient le malus par deux.",
   "label.species": "Votre espèce",
-  "species.text": "Votre nom change avec vos gènes, votre zone et votre bannière.",
+  "species.text":
+    "Le nom de votre espèce vient de ce que vous avez fait de votre cellule : ses gènes, la zone où elle vit, sa bannière.",
   "species.cousin": "Cousin fossile",
   "species.figAncestor": "Fig. 1. — L’ancêtre : une bactérie, sans noyau.",
   "species.figNow": "Fig. 2. — Votre lignée : une cellule à noyau.",
@@ -175,7 +176,7 @@ export const frGazette = {
   "lineage.earlyBird.text": "Le dinosaure qui a appris à voler : la lignée qui survivra.",
   "label.museum": "Muséum",
   "museum.text":
-    "À la fin de la saison, votre espèce entre au Muséum, telle qu’elle est ce jour-là.",
+    "À la fin de la saison, votre espèce entre au Muséum, telle qu’elle est ce jour-là. Les planches sont gardées avec votre partie.",
   "museum.now": "Votre planche, si la saison finissait maintenant",
   "museum.kept": "Planches des saisons passées",
   "museum.none": "Aucune saison terminée pour l’instant.",

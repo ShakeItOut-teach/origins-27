@@ -59,6 +59,7 @@ export const enComfort = {
   "map.layer.allies": "Allies",
   "map.layer.rivals": "Rivals",
   "map.layer.deposits": "Deposits",
+  "map.filterHome": "Your cell always stays visible.",
   "gesture.mutationShare": "Species share per mutation read",
   "mutation.share": "{n}% of species chose it this season",
   "gesture.notifyOpen": "Game opened from a notification",

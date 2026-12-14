@@ -44,8 +44,6 @@ export type { PigmentId } from "./pigments";
 export { GESTURE_KEEP_DAYS, GESTURE_MAX, GESTURES, GestureCountSchema } from "./gestures";
 export type { Gesture, Gestures } from "./gestures";
 export { SOUND_DEFAULTS, SOUND_EARLY_CUT_MS, SOUND_GESTURES } from "./sound";
-export { UPDATE_GESTURES, UPDATES } from "./updates";
-export type { UpdateId } from "./updates";
 export type { SoundGesture } from "./sound";
 export { CHAT_COMFORT, COMFORT_GESTURES, MUTATION_SHARE, UNDO } from "./comfort";
 export type { ComfortGesture } from "./comfort";

@@ -61,6 +61,7 @@ export function MapFilterBar(props: {
               {t(`map.layer.${layer}`)}
             </button>
           ))}
+          <p className="map-filter-note">{t("map.filterHome")}</p>
         </div>
       )}
     </div>

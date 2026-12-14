@@ -35,7 +35,7 @@ export const enAccount = {
   "menu.words": "The words of the game: real words or plain words",
   "menu.back": "Back",
   "feedback.title": "Your opinion",
-  "feedback.text": "What do you like? What bothers you?",
+  "feedback.text": "What do you like? What bothers you? We read everything.",
   "feedback.rating": "Your rating",
   "feedback.star": "{n} out of 5",
   "feedback.placeholder": "A few words (optional)",
@@ -53,7 +53,7 @@ export const enAccount = {
   "zoom.on": "On",
   "zoom.off": "Off",
   "zoom.note":
-    "In the app, two-finger zoom starts off. Turn it back on here if you need it. The choice stays on this device.",
+    "In the app, two-finger zoom starts off: it got in the way of the game. Turn it back on here if you need it. The choice stays on this device.",
   "gesture.zoomOn": "Two-finger zoom turned back on, in the app",
   "gesture.zoomOff": "Two-finger zoom turned off again, in the app",
   "legal.game.title": "The game",

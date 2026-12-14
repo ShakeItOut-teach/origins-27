@@ -22,7 +22,6 @@ import { frPaths } from "./fr/paths";
 import { frComfort } from "./fr/comfort";
 import { frReturns } from "./fr/returns";
 import { frCentrosome } from "./fr/centrosome";
-import { frUpdates } from "./fr/updates";
 
 export const fr = {
   ...frCell,
@@ -45,7 +44,6 @@ export const fr = {
   ...frComfort,
   ...frReturns,
   ...frCentrosome,
-  ...frUpdates,
 } as const;
 
 export type TextKey = keyof typeof fr;

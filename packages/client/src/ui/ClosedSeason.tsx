@@ -273,6 +273,7 @@ export function ClosedSeason({ state, lang, scene, top, loadPodium, chat }: Prop
       </section>
       <section className="closing">
         <h2 className="closing-title">{t("closing.title")}</h2>
+        <p className="sheet-role">{t("closing.text")}</p>
         <h3 className="sheet-title">{t("closing.plate")}</h3>
         <PlateCard plate={museumPlate(state)} lang={lang} />
         <h3 className="sheet-title">{t("closing.podium")}</h3>

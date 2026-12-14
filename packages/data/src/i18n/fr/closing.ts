@@ -5,6 +5,8 @@
 export const frClosing = {
   "closing.countdown": "Fermeture à {at}, dans {left}",
   "closing.title": "La saison est close",
+  "closing.text":
+    "Plus rien ne bouge : votre espèce reste telle qu’elle était à la fermeture. Le podium et les rangs sont comptés sans tirage au sort.",
   "closing.plate": "Votre planche",
   "closing.levelTag": "Niv. {n}",
   "closing.organelleLevel": "{organelle}, niveau {n}",
