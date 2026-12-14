@@ -230,10 +230,10 @@ export const BALANCE: Balance = BalanceSchema.parse({
   troopRanks: TROOP_RANKS,
   /**
    * Les rangs 6 à 12 : chaque rang coûte 65 % de plus que le précédent ; dès le rang 13, 27 % de
-   * plus (la réserve grandit au même rythme) et dure 21 % de plus : le chantier en cours couvre
+   * plus (la réserve grandit au même rythme) et dure 24 % de plus : le chantier en cours couvre
    * le temps d'amasser le prix du suivant. Assez cher pour qu'un joueur présent dépense ce
    * qu'il produit, et pille pour lancer son prochain chantier (ADR 0080, décision 3) ; assez lent
-   * pour que les plus assidus aient tout au rang 20 vers le jour 22 (ADR 0104, 1A). Mesures :
+   * pour que les plus assidus aient tout au rang 20 vers le jour 25 (ADR 0108). Mesures :
    * journal d'équilibrage.
    */
   higherRanks: {
@@ -241,7 +241,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     costGrowthPercent: 165,
     timeGrowthPercent: 170,
     minMinutesPerLevel: 70,
-    late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 121, minMinutesPerLevel: 20 },
+    late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 124, minMinutesPerLevel: 20 },
   },
   apex: {
     tier: 12,
