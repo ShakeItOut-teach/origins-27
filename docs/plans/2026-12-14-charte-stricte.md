@@ -55,6 +55,10 @@ ligne.
 
 ### CS-07 — Les cellules filles sur la carte
 
+- **Fait :** le 14/12/2026 (branche `cellules-carte`, ADR 0107, point 5). Reste, si le
+  propriétaire le veut : faire s'avancer aussi l'organisme visé, au choc (il est dessiné sur la
+  planche).
+
 - **Quoi :** ADR 0107, point 5 (choix 10A, 11A, 13A). Le groupe en route montre au plus trois
   silhouettes, qui avancent chacune à la façon de son modèle ; à l'arrivée, le choc (deux pas en
   avant), puis les pertes s'effacent ; le retour avec le butin ; le camp lu au cerne. Ce n'est

@@ -155,7 +155,6 @@ export function WorldView(props: Props) {
 
   const reachable = new Map(rivals.map((rival) => [rival.id, rival]));
   const organisms = sceneOrganisms(state, day, home, reachable);
-  const trails = sceneTrails(state, reachable);
 
   const scene: OceanScene = {
     camera,
@@ -191,7 +190,7 @@ export function WorldView(props: Props) {
       beaten: event.kind === "leviathan" && leviathanBeaten(state, event),
     })),
     home: { x: home.x, y: home.y, hue },
-    trails,
+    trails: sceneTrails(state, reachable),
     richWaters: waters,
     move: state.move,
   };
@@ -254,6 +253,7 @@ export function WorldView(props: Props) {
             lang={lang}
             picked={picked}
             waters={waters}
+            reachable={reachable}
             named={named}
           />
           {borders.map((border) => {

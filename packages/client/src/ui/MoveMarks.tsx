@@ -1,5 +1,5 @@
 import { incomingRaid } from "@o27/core";
-import type { OceanCell, PlayerState, RichWater } from "@o27/core";
+import type { OceanCell, PlayerState, RichWater, Rival } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import type { MouseEvent as ReactMouseEvent, RefObject } from "react";
 import { attackLeft } from "../game/attack";
@@ -9,7 +9,11 @@ import type { Lang } from "../game/text";
 import { cellAtPoint, visibleSpot } from "../game/worldView";
 import type { WorldCamera } from "../game/worldView";
 import { FoeMark } from "./FoeMark";
+import { TroopMarches } from "./TroopMarch";
 import "./MoveMarks.css";
+
+/** Aucun rival en vue. */
+const NO_RIVALS: ReadonlyMap<string, Rival> = new Map();
 
 /** La classe de l'étiquette selon le côté vers lequel elle penche. */
 const leanClass = { west: " is-west", east: " is-east", none: "" } as const;
@@ -75,7 +79,7 @@ function AttackMark(props: {
 
 /**
  * Ce que la carte montre des déplacements : la case choisie, le bout du trajet en cours avec
- * l'heure d'arrivée, le groupe d'un rival qui vient attaquer, et le nom des eaux riches, comme
+ * l'heure d'arrivée, les cellules filles du joueur en route, le groupe d'un rival qui vient attaquer, et le nom des eaux riches, comme
  * sur la légende d'une carte marine.
  */
 export function MoveMarks(props: {
@@ -85,6 +89,8 @@ export function MoveMarks(props: {
   readonly lang: Lang;
   readonly picked: OceanCell | null;
   readonly waters: readonly RichWater[];
+  /** Les rivaux visibles : le groupe qui en attaque un s'avance vers lui. */
+  readonly reachable?: ReadonlyMap<string, Rival>;
   /** De près seulement : de loin, les noms se chevaucheraient. */
   readonly named: boolean;
 }) {
@@ -120,6 +126,12 @@ export function MoveMarks(props: {
           </span>
         </span>
       )}
+      <TroopMarches
+        state={state}
+        camera={camera}
+        aspect={aspect}
+        reachable={props.reachable ?? NO_RIVALS}
+      />
       <AttackMark state={state} camera={camera} aspect={aspect} lang={lang} />
       {/* La case d'un rapport de combat, s'il en a demandé une (ADR 0063). */}
       <FoeMark camera={camera} aspect={aspect} />

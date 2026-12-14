@@ -2,6 +2,8 @@
 export const frUpdates = {
   "menu.updates": "Nouveautés",
   "gesture.updatesOpen": "Nouveautés ouvertes",
+  "update.troopMarch":
+    "Sur l’océan, les cellules filles parties chasser ou attaquer nagent jusqu’à leur cible, poussent pendant le combat, puis rentrent avec ce qu’elles ont gagné.",
   "update.troopLook":
     "Chaque cellule fille a son dessin, gravé d’après son modèle vivant, et son niveau dans un chiffre de couleur. Là où elles naissent, elles battent de leurs cils, de leur fouet ou de leurs pattes.",
   "update.stillMotion":

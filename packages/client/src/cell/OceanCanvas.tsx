@@ -80,6 +80,8 @@ export interface OceanScene {
     readonly reach: number;
     /** Le départ, en cases ; sans lui, la cellule du joueur. */
     readonly from?: { readonly x: number; readonly y: number };
+    /** Des cellules filles du joueur : l'écran les dessine en silhouettes, pas en grains (ADR 0107). */
+    readonly marching?: boolean;
   }[];
   /** Les eaux riches de la semaine (R-141), en cases. */
   readonly richWaters: readonly {

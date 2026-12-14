@@ -1,0 +1,96 @@
+/*
+ * Les cellules filles en route sur l'océan (ADR 0107, choix 10A, 11A, 13A). Au plus trois
+ * silhouettes sur un médaillon de papier, dans le cerne simple du camp du joueur ; le groupe ennemi, lui, a un cerne double
+ * (`MoveMarks.css`). Rond : c'est un médaillon sur la carte (charte G-45).
+ */
+.troop-march {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.troop-march-push {
+  display: block;
+}
+
+.troop-march-face {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: var(--space-1);
+  /*
+   * Une gravure posée sur la planche : le papier, et le cerne du camp autour. Pas d'ombre
+   * portée : elle est floue, et le médaillon bouge au choc (G-54).
+   */
+  background: var(--paper);
+  border-radius: 50%;
+  outline: var(--line);
+  outline-color: var(--plate-ally);
+  outline-offset: var(--space-1);
+}
+
+.troop-march-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+  max-width: calc(2 * 24px + var(--space-1));
+}
+
+/* Tout le groupe bouge sur la carte : aucun lavis n'y garde son flou (charte G-54). */
+.troop-march .glyph-wash {
+  filter: none;
+}
+
+/*
+ * Le choc : le groupe pousse deux fois vers sa cible, dans le sens du trajet (`--march-ux`,
+ * `--march-uy`), puis reprend son souffle (choix 11A).
+ */
+.troop-march.is-fight .troop-march-push {
+  animation: troop-march-clash var(--dur-clash) var(--ease-precise) infinite;
+}
+
+@keyframes troop-march-clash {
+  0%,
+  50%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  15%,
+  35% {
+    transform: translate(
+      calc(var(--march-ux) * var(--space-2)),
+      calc(var(--march-uy) * var(--space-2))
+    );
+  }
+
+  25% {
+    transform: translate(
+      calc(var(--march-ux) * var(--space-1)),
+      calc(var(--march-uy) * var(--space-1))
+    );
+  }
+}
+
+/*
+ * Une sorte perdue au combat s'efface, puis disparaît : l'effacement part quand elle apparaît, et
+ * rien ne le recale ensuite (l'écran se redessine quatre fois par seconde).
+ */
+.troop-march-lost {
+  animation: troop-march-loss var(--dur-loss) var(--ease-natural) forwards;
+}
+
+@keyframes troop-march-loss {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Le butin rapporté : l'hexagone du sucre, à la teinte du compteur, à côté des survivantes. */
+.troop-march-loot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}

@@ -2,6 +2,8 @@
 export const enUpdates = {
   "menu.updates": "What’s new",
   "gesture.updatesOpen": "What’s new opened",
+  "update.troopMarch":
+    "On the ocean, daughter cells sent hunting or attacking swim to their target, push during the fight, then come home with what they won.",
   "update.troopLook":
     "Each daughter cell has its own engraving, drawn from its living model, and its level in a coloured number. Where they are born, they beat their cilia, whip or legs.",
   "update.stillMotion":

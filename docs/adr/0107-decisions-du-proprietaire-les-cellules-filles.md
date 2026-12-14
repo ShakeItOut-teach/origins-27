@@ -79,16 +79,43 @@ couleurs et les deux tailles avant qu'il choisisse.
      ce flou fait un demi-point. **Lecture de Claude, pas du propriétaire.**
    - Chaque mouvement a son jeton de durée (G-50, charte § 8) : `--dur-beat`, `--dur-stroke`,
      `--dur-sway`, `--dur-drift`, `--dur-spin`, et la courbe `--ease-steady` pour ce qui tourne.
-5. **Le mouvement dans l'océan (10A, 11A, 13A)** arrive dans un second lot, sur sa propre
-   branche : le trajet de chaque cellule fille à la façon de son modèle, le choc, le retour avec le
-   butin, le camp lu au cerne. Ce n'est qu'une image : l'issue reste calculée par les forces en
-   présence, jamais tirée au sort (ADR 0018).
+5. **Le mouvement dans l'océan (10A, 11A, 13A)**, second lot, sur sa propre branche. Ce n'est
+   qu'une image : l'issue reste calculée par les forces en présence, jamais tirée au sort
+   (ADR 0018).
+   - Le groupe d'une attaque ou d'une chasse montre au plus trois silhouettes, les sortes les
+     plus nombreuses, chacune avec son rang ; chacune nage à la façon de son modèle (10A). Au
+     retour, survivantes et pertes se prennent parmi ces trois-là : jamais plus de trois. Une
+     récolte n'emmène pas de cellules filles : elle garde ses trois grains dorés.
+   - Le camp se lit au cerne (13A) : simple, bleu de Prusse, autour du groupe du joueur ; double,
+     garance, autour du groupe d'un rival qui vient attaquer.
+   - Le choc (11A) : arrivé, le groupe pousse deux fois vers sa cible, puis reprend son souffle,
+     tant que dure le combat ; ensuite les sortes perdues s'effacent, et les survivantes rentrent,
+     avec l'hexagone du sucre si le combat est gagné.
+   - **Lecture de Claude, pas du propriétaire :**
+     - En face, c'est l'organisme lui-même, dessiné sur la planche : il ne s'avance pas. Seul le
+       groupe du joueur pousse. Le choix 11A disait « les deux groupes s'avancent l'un vers
+       l'autre » ; faire bouger l'organisme visé demande de toucher au dessin de la planche, et
+       reste à faire si le propriétaire le veut.
+     - Le groupe ennemi garde son cercle, sans silhouettes : le moteur ne dit pas au défenseur de
+       quoi il est fait.
+     - Les silhouettes sont posées sur un médaillon de papier, sans ombre portée (une ombre est
+       floue, et le médaillon bouge au choc : G-54) : à l'encre, sur la planche noire, elles ne se
+       voyaient pas. Elles gardent la tête à droite, quel que soit le sens du trajet : retournées,
+       leur lumière passerait à droite (G-28).
+     - Le médaillon ne cache ni la cellule du joueur (il ne se dessine pas tout près d'elle) ni
+       la proie, qu'il faut pouvoir toucher pendant le combat (il se tient toujours un peu avant
+       sa cible, à l'aller, au choc et au retour). Sur une carte très dézoomée, un trajet court ne
+       montre donc pas son groupe.
+     - Sur la carte, tout le groupe bouge : aucun lavis n'y garde son flou (G-54). Au plus
+       12 choses qui bougent : au-delà, une silhouette bat seulement, puis se tient.
 
 ## Mesure (règle C-17)
 
 Ce lot n'ajoute aucune mécanique : il change l'allure. Le geste `troopSheet`, qui compte déjà
 chaque fiche de cellule fille ouverte d'un toucher au Centrosome, se compare avant et après le
-14/12.
+14/12. Pour la carte, chaque rapport de chasse et d'attaque garde déjà si le joueur a touché sa
+cible pendant le combat (`outcome.struck`) : la part des combats touchés se compare avant et
+après la sortie du second lot.
 
 ## Conséquences
 
@@ -99,9 +126,14 @@ chaque fiche de cellule fille ouverte d'un toucher au Centrosome, se compare ava
 - **Écran :** `ui/TroopGlyph.tsx` (`TroopIcon`) remplace les signes plats de `ui/icons.tsx`.
   `ui/Glyph.tsx` sait ranger ses couches en morceaux qui bougent. `game/livingTroops.ts` dit qui
   vit au Centrosome.
+- **Carte :** `game/troopMarch.ts` dit où en est chaque groupe (aller, choc, retour), ce qu'il
+  montre et où il se tient ; `ui/TroopMarch.tsx` le dessine, par-dessus la planche ;
+  `cell/oceanTrails.ts` ne dessine plus de grains au bout du trajet d'un groupe.
 - **Jetons :** `--rank-1` à `--rank-5`, `--font-size-tag`, et pour la vie des cellules filles
-  `--dur-beat`, `--dur-stroke`, `--dur-sway`, `--dur-drift`, `--dur-spin`, `--ease-steady`.
+  `--dur-beat`, `--dur-stroke`, `--dur-sway`, `--dur-drift`, `--dur-spin`, `--ease-steady` ;
+  sur la carte, `--dur-clash` et `--dur-loss`.
 - **Charte :** G-05 (tailles des cellules filles), G-06 (l'étiquette du rang), G-40 (la seule
   exception), § 7 (le dessin, le lavis sans flou de ce qui bouge), § 8 (les durées), § 11.
 - **Plan :** CS-06 (ce lot) et CS-07 (la carte), dans `docs/plans/2026-12-14-charte-stricte.md`.
-- **Note de mise à jour** (ADR 0100, point 8) : `troopLook`, montrée avec le Centrosome.
+- **Notes de mise à jour** (ADR 0100, point 8) : `troopLook`, montrée avec le Centrosome ;
+  `troopMarch`, montrée avec la carte.
