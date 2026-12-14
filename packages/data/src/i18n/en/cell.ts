@@ -128,7 +128,7 @@ export const enCell = {
   "advanced.title": "Go further",
   "advanced.intro":
     "Your organelles have reached the end of the ordinary path. Here is what is left to raise.",
-  "advanced.levels.title": "Higher ranks",
+  "advanced.levels.title": "Higher levels",
   "advanced.levels.text":
     "Each organelle can rise up to level {n}. These are long, ever more expensive worksites: enlarge your {o} first.",
   "advanced.count": "Beyond level 5: {n} / {m}",

@@ -41,7 +41,7 @@ export const enTutorials = {
   "chapter.7.name": "Rankings",
   "chapter.8.name": "The lineage",
   "chapter.9.name": "The ocean organises",
-  "chapter.10.name": "Higher ranks",
+  "chapter.10.name": "Higher levels",
   "chapter.11.name": "The crisis",
   "chapter.12.name": "Dry land",
 

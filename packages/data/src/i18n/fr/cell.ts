@@ -127,7 +127,7 @@ export const frCell = {
   "sheet.goFurther": "Aller plus loin",
   "advanced.title": "Aller plus loin",
   "advanced.intro": "Vos organites sont au bout du chemin ordinaire. Voici ce qui reste à monter.",
-  "advanced.levels.title": "Rangs supérieurs",
+  "advanced.levels.title": "Niveaux supérieurs",
   "advanced.levels.text":
     "Chaque organite peut monter jusqu’au niveau {n}. Ce sont de longs chantiers, de plus en plus chers : agrandissez d’abord votre {o}.",
   "advanced.count": "Au-delà du niveau 5 : {n} / {m}",

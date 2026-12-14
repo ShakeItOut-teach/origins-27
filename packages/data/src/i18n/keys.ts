@@ -104,7 +104,7 @@ export const STAT_NAME_KEYS = {
   losses: "stat.losses",
 } as const satisfies Record<StatId, TextKey>;
 
-/** Le rôle de chaque cellule fille, en une phrase ; celles de rang 1 n'en ont pas. */
+/** Le rôle de chaque cellule fille, en une phrase ; celles de niveau 1 n'en ont pas. */
 export const TROOP_ROLE_KEYS = {
   hunter: null,
   armored: null,

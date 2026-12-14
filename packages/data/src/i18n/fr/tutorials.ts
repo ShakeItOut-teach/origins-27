@@ -43,7 +43,7 @@ export const frTutorials = {
   "chapter.7.name": "Le classement",
   "chapter.8.name": "La lignée",
   "chapter.9.name": "L’océan s’organise",
-  "chapter.10.name": "Les rangs supérieurs",
+  "chapter.10.name": "Les niveaux supérieurs",
   "chapter.11.name": "La crise",
   "chapter.12.name": "La terre ferme",
 

@@ -150,4 +150,24 @@ describe("la voix de la charte", () => {
   it("G-35 : jamais de texte abîmé par un double encodage (« Ã© », « â€“ »)", () => {
     expect(offenders(damaged)).toEqual([]);
   });
+
+  it("G-34 : une cellule fille a un niveau, jamais un rang (ADR 0107), et un organite aussi", () => {
+    // Les cellules filles, leur recherche au Réticulum, et la hauteur des organites (« rang » est
+    // un doublon de « niveau », charte § 13). Le rang d'un classement reste un rang.
+    // Un mot entier : « rangées » n'est pas un rang.
+    const RANG = /(?<!\p{L})(rangs?|ranks?)(?!\p{L})/iu;
+    const height = (text: string): boolean =>
+      /cellules? filles?|daughter cells?|organites?|organelles?/i.test(text) && RANG.test(text);
+    const keys = /^(troop\.\w+\.role|ranks\.|chapter\.10\.|advanced\.levels\.)/;
+    const found: string[] = [];
+    for (const [set, texts] of ALL) {
+      for (const [key, text] of Object.entries(texts)) {
+        if (text === undefined) continue;
+        if (height(text) || (keys.test(key) && RANG.test(text))) {
+          found.push(`${set}:${key}`);
+        }
+      }
+    }
+    expect(found).toEqual([]);
+  });
 });
