@@ -16,7 +16,7 @@ export function valueOrNone(value: string | null, lang: Lang): string {
 
 /** Le temps joué un jour, ou « rien » s'il est nul. */
 export function playedText(seconds: number, lang: Lang): string {
-  return valueOrNone(seconds > 0 ? formatDuration(seconds * 1000) : null, lang);
+  return valueOrNone(seconds > 0 ? formatDuration(seconds * 1000, lang) : null, lang);
 }
 
 /** Une part en pour cent, ou « pas de valeur » quand il n'y a rien à diviser. */

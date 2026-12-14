@@ -76,7 +76,7 @@ export function troopsAlive(state: PlayerState): number {
 
 /** Un temps qui reste : « 45 s », « 12 min 30 » sous l'heure, « 5 h 12 », « 2 j 3 h » au-delà. */
 function leftText(ms: number, lang: Lang): string {
-  return ms < HOUR_MS ? formatDuration(ms) : formatCountdown(ms, lang);
+  return ms < HOUR_MS ? formatDuration(ms, lang) : formatCountdown(ms, lang);
 }
 
 /** Une ligne de la file : le lot, le temps qui reste avant sa dernière naissance, et l'heure. */

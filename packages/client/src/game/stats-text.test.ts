@@ -23,8 +23,9 @@ describe("les textes du panneau des statistiques viennent de @o27/data (F-07)", 
 });
 
 describe("le temps joué un jour", () => {
-  it("s'écrit en durée, ou « rien » s'il est nul", () => {
+  it("s'écrit en durée, en heures au-delà d'une heure, ou « rien » s'il est nul", () => {
     expect(playedText(90, "fr")).toBe("1 min 30");
+    expect(playedText(2 * 3600, "en")).toBe(`2 ${translate("en", "unit.hours")}`);
     expect(playedText(0, "fr")).toBe(translate("fr", "stats.noValue"));
   });
 });

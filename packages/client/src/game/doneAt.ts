@@ -47,5 +47,5 @@ export function leftHoles(
   lang: Lang,
   timeZone?: string,
 ): { readonly d: string; readonly at: string } {
-  return { d: formatDuration(at - now), at: doneAtText(at, now, lang, timeZone) };
+  return { d: formatDuration(at - now, lang), at: doneAtText(at, now, lang, timeZone) };
 }

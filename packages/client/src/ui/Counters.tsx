@@ -113,7 +113,15 @@ export function Counter(p: {
 }
 
 /** L'énergie, et le temps avant la suivante. */
-function EnergyCounter({ state, t }: { readonly state: PlayerState; readonly t: Translate }) {
+function EnergyCounter({
+  state,
+  lang,
+  t,
+}: {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly t: Translate;
+}) {
   const next = nextEnergyIn(state);
   return (
     <div className="counter counter-energy" data-testid="counter-energy">
@@ -125,7 +133,7 @@ function EnergyCounter({ state, t }: { readonly state: PlayerState; readonly t: 
       <span className="counter-label">{t("label.energy")}</span>
       {state.energy < BALANCE.energy.max && (
         <span className="counter-rate" data-testid="energy-next">
-          {fillText(t("counter.energyNext"), { t: formatDuration(next) })}
+          {fillText(t("counter.energyNext"), { t: formatDuration(next, lang) })}
         </span>
       )}
     </div>
@@ -154,7 +162,7 @@ export function Counters(props: Props) {
             onOpen={setOpen}
           />
         ))}
-        {props.energy && <EnergyCounter state={props.state} t={props.t} />}
+        {props.energy && <EnergyCounter state={props.state} lang={props.lang} t={props.t} />}
       </header>
       {open !== null && (
         <ResourceSheet

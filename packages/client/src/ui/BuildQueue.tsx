@@ -66,6 +66,6 @@ export function BuildQueue({ state, lang, onUnqueue }: Props) {
 }
 
 /** Le minuteur du chantier en cours, sous son emplacement : « 45 s », « 1 min 30 », « 20 h 12 ». */
-export function SlotTimer({ ms }: { readonly ms: number }) {
-  return <span className="slot-timer">{formatDuration(ms)}</span>;
+export function SlotTimer({ ms, lang }: { readonly ms: number; readonly lang: Lang }) {
+  return <span className="slot-timer">{formatDuration(ms, lang)}</span>;
 }

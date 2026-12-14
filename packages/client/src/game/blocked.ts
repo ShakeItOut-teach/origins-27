@@ -70,7 +70,10 @@ export function placeBlocked(
   if (waitsForMove(state, "sendExpedition")) return translate(lang, "state.moving");
   if (state.expedition !== null && !trip.mine) return translate(lang, "state.oneAtATime");
   if (trip.restingFor > 0) {
-    return translate(lang, "state.restingFor").replace("{t}", formatDuration(trip.restingFor));
+    return translate(lang, "state.restingFor").replace(
+      "{t}",
+      formatDuration(trip.restingFor, lang),
+    );
   }
   if (state.energy < trip.energy) return translate(lang, "state.noEnergy");
   return null;
@@ -109,7 +112,7 @@ export function preyBlocked(state: PlayerState, hunt: HuntSituation, lang: Lang)
   }
   const restingFor = (state.placeReadyAt[hunt.target.id] ?? 0) - state.now;
   if (restingFor > 0) {
-    return translate(lang, "state.restingFor").replace("{t}", formatDuration(restingFor));
+    return translate(lang, "state.restingFor").replace("{t}", formatDuration(restingFor, lang));
   }
   if (partySize(state.troops) === 0) return translate(lang, "state.noTroops");
   if (state.energy < hunt.offer.energy) return translate(lang, "state.noEnergy");

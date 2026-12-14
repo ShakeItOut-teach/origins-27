@@ -301,7 +301,7 @@ export function WorldView(props: Props) {
                   <span className="slot-timer event-tag">
                     {t(`event.${event.kind}.name`)} ·{" "}
                     {target !== null
-                      ? formatDuration(target.returnsAt - state.now)
+                      ? formatDuration(target.returnsAt - state.now, lang)
                       : formatCountdown(event.endsAt - state.now, lang)}
                   </span>
                 </button>
@@ -327,7 +327,7 @@ export function WorldView(props: Props) {
                 >
                   {target !== null && (
                     <span className="slot-timer">
-                      {formatDuration(target.returnsAt - state.now)}
+                      {formatDuration(target.returnsAt - state.now, lang)}
                     </span>
                   )}
                 </button>
@@ -360,7 +360,7 @@ export function WorldView(props: Props) {
                   )}
                   {target !== null && (
                     <span className="slot-timer">
-                      {formatDuration(target.returnsAt - state.now)}
+                      {formatDuration(target.returnsAt - state.now, lang)}
                     </span>
                   )}
                 </button>
@@ -392,7 +392,7 @@ export function WorldView(props: Props) {
                   )}
                   {target !== null && (
                     <span className="slot-timer">
-                      {formatDuration(target.returnsAt - state.now)}
+                      {formatDuration(target.returnsAt - state.now, lang)}
                     </span>
                   )}
                   {target === null && closedFor > 0 && (
@@ -624,7 +624,7 @@ function DepositSheet(props: {
         <span className="cost cost-gain">
           <ResourceIcon id={offer.resource} />+{formatAmount(offer.loot, lang)}
         </span>
-        <span className="cost cost-time">{formatDuration(offer.durationMs)}</span>
+        <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
         <span className={`cost${state.energy < offer.energy ? " is-missing" : ""}`}>
           <EnergyIcon />
           {offer.energy}
@@ -647,7 +647,7 @@ function DepositSheet(props: {
         <>
           <p className="sheet-building" data-testid="deposit-status">
             {mine.cancelled ? t("state.returning") : t("state.away")} ·{" "}
-            {formatDuration(mine.returnsAt - state.now)}
+            {formatDuration(mine.returnsAt - state.now, lang)}
           </p>
           {!mine.cancelled && (
             <button

@@ -25,7 +25,7 @@ export function TroopStats({ state, lang, troop }: Props) {
     ["centro.stat.attack", formatCount(sheet.attack, lang)],
     ["centro.stat.defense", formatCount(sheet.defense, lang)],
     ["centro.stat.carry", formatAmount(sheet.carry, lang)],
-    ["centro.stat.birth", formatDuration(sheet.birthMs)],
+    ["centro.stat.birth", formatDuration(sheet.birthMs, lang)],
   ];
   return (
     <div

@@ -69,7 +69,7 @@ export function PreySheet(props: Props) {
         <span className="cost cost-gain">
           <ResourceIcon id="proteins" />+{formatAmount(offer.proteins, lang)}
         </span>
-        <span className="cost cost-time">{formatDuration(offer.durationMs)}</span>
+        <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
         <span className={`cost${state.energy < offer.energy ? " is-missing" : ""}`}>
           <EnergyIcon />
           {offer.energy}
@@ -84,7 +84,7 @@ export function PreySheet(props: Props) {
         <>
           <p className="sheet-building" data-testid="prey-status">
             {face ? t("state.fighting") : undecided ? t("state.away") : t("state.returning")} ·{" "}
-            {formatDuration(mine.returnsAt - state.now)}
+            {formatDuration(mine.returnsAt - state.now, lang)}
           </p>
           {face && (
             <button
@@ -125,7 +125,7 @@ export function PreySheet(props: Props) {
                 </p>
                 <small className="chance-sure">
                   {t("label.chanceWhen")
-                    .replace("{t}", formatDuration((offer.durationMs - WINDOW_MS) / 2))
+                    .replace("{t}", formatDuration((offer.durationMs - WINDOW_MS) / 2, lang))
                     .replace("{s}", String(BALANCE.hunt.strikeWindowSeconds))}
                 </small>
               </div>

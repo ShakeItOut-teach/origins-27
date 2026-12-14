@@ -29,6 +29,6 @@ describe("l'heure de fin (QV-01)", () => {
   it("les trous d'une phrase : le temps qui reste et l'heure de fin", () => {
     const holes = leftHoles(NOW + 2 * HOUR, NOW, "fr", ZONE);
     expect(holes.at).toBe("12:00");
-    expect(holes.d).toBe("120 min");
+    expect(holes.d).toBe("2 h");
   });
 });

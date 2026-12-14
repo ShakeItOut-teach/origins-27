@@ -94,15 +94,20 @@ function formatSmall(micro: number, lang: Lang): string {
   });
 }
 
-/** Une durée courte : « 45 s », « 1 min 30 ». */
 /** Une profondeur en mètres, avec l'espace des milliers de la langue. */
 export function formatDepth(metres: number, lang: Lang): string {
   return new Intl.NumberFormat(lang === "fr" ? "fr-FR" : "en-US").format(metres);
 }
 
-export function formatDuration(ms: number): string {
+/**
+ * Une durée de minuteur : « 45 s », « 1 min 30 », puis « 20 h 12 » dès une heure
+ * (minutes arrondies au-dessus, comme le compte à rebours).
+ */
+export function formatDuration(ms: number, lang: Lang): string {
   const seconds = Math.max(0, Math.ceil(ms / 1000));
   if (seconds < 60) return `${String(seconds)} s`;
+  if (seconds >= 3600)
+    return formatHours(Math.ceil(seconds / 60) / 60, translate(lang, "unit.hours"));
   const minutes = Math.floor(seconds / 60);
   const rest = seconds % 60;
   return rest === 0

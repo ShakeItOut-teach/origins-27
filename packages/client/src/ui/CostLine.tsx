@@ -37,7 +37,7 @@ export function CostLine({ state, cost, lang, durationMs, paidOnly, testId }: Pr
           className="cost cost-time"
           data-testid={testId === undefined ? undefined : `${testId}-time`}
         >
-          {formatDuration(durationMs)}
+          {formatDuration(durationMs, lang)}
         </span>
       )}
     </span>
