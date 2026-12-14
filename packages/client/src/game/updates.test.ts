@@ -67,4 +67,14 @@ describe("la page « Nouveautés »", () => {
     expect(shown).toContain("Plasmide");
     expect(shown).not.toMatch(/Réticulum|Symbiosome|Jonctions/);
   });
+
+  it("lot 3 : la rotation du Noyau à qui peut le monter, les rangs à qui a leur palier, pas avant", () => {
+    const ids = (tier: number) => updateDays("fr", tier).flatMap((day) => day.ids);
+    expect(ids(1)).not.toContain("nucleusRotation");
+    expect(ids(2)).toContain("nucleusRotation");
+    expect(ids(7)).not.toContain("rankResearch");
+    expect(ids(8)).toContain("rankResearch");
+    expect(updateText("fr", "nucleusRotation", false)).toMatch(/^Noyau\u00A0: /);
+    expect(updateText("fr", "rankResearch", false)).toContain("au Réticulum,");
+  });
 });

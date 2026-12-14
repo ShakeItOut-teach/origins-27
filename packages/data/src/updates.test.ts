@@ -56,7 +56,7 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
   });
 
   it("les quatre organites de l'ADR 0104 ont chacun leur note, à leur palier", () => {
-    const named = UPDATES.filter((note) => note.organelle !== undefined).map((note) => [
+    const named = UPDATES.filter((note) => note.id.endsWith("Arrives")).map((note) => [
       note.organelle,
       note.shows,
     ]);
@@ -66,5 +66,11 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
       ["symbiosome", "companion"],
       ["junctions", "alliances"],
     ]);
+  });
+
+  it("le lot 3 : la rotation du Noyau dès qu'on le monte, les rangs au palier des rangs", () => {
+    const shown = Object.fromEntries(UPDATES.map((note) => [note.id, note.shows]));
+    expect(shown.nucleusRotation).toBe("upgradeButton");
+    expect(shown.rankResearch).toBe("rank2Troops");
   });
 });
