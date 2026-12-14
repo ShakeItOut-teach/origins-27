@@ -3,7 +3,7 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE, STRONG_AGAINST } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
 import { sendBirths, strongLabel } from "../game/centrosome";
-import { translate } from "../game/text";
+import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
 import { PreyIcon, TroopIcon } from "./icons";
@@ -61,7 +61,7 @@ export function TroopLine({ state, lang, troop, picked, onPick, onOrder }: Props
           )}
         </span>
         <span className="troop-count" data-testid={`troop-${troop}`}>
-          {state.troops[troop]}
+          {formatCount(state.troops[troop], lang)}
         </span>
       </button>
       {!locked && (

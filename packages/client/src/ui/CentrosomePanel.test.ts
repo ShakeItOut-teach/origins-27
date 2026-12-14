@@ -5,7 +5,7 @@ import type { Order, TroopId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { formatAmount } from "../game/text";
+import { formatAmount, formatCount } from "../game/text";
 import { TroopBar } from "./TroopBar";
 import { CentrosomePanel } from "./CentrosomePanel";
 
@@ -102,6 +102,12 @@ describe("le Centrosome : ce qu'on peut faire naître d'abord, les cellules ferm
     );
     expect(html).not.toContain("{n}");
     expect(html).not.toContain('data-testid="troop-strong-carrier"');
+  });
+
+  it("le nombre de cellules d'une ligne s'écrit à la façon de la langue (« 1 200 »)", () => {
+    const many = { ...state, troops: { ...state.troops, hunter: 1200 } };
+    const html = panel(many);
+    expect(html).toContain(`data-testid="troop-hunter">${formatCount(1200, "fr")}<`);
   });
 
   it("l'entretien se lit par heure, plus par seconde", () => {
