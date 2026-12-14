@@ -28,6 +28,11 @@ Ses mots, pour ce qui est tranché ici :
 > « Clicker sur la ressource indique ce qui permet de l'augmenter et ou la trouver. Ça indiqué
 > le stock total aussi »
 
+> « En haut à droite il y a le changement de langue, les vrais mots, et les quêtes. On passe les
+> changements de langue et les vrais mots dans le menus "profil" ou on peut gérer les paramètre
+> du compte. Ça doit plus être sur l'écran principal du jeu et doit être spécifiquement
+> recherché. »
+
 ## Décision
 
 1. **Les longs traits sur la cellule étaient un défaut de dessin, pas de la goutte.** Dans
@@ -58,6 +63,11 @@ Ses mots, pour ce qui est tranché ici :
    nouveau coffre (couche `--layer-flights`), vers les compteurs qu'il assombrit. Tant qu'un coffre
    est ouvert, aucun autre gain ne vole : son butin part quand il se referme. Les accélérateurs
    vont au stock, sans vol. Rien ne vole avec « réduire les animations ».
+7. **La langue et les mots du jeu quittent l'écran de jeu** pour la fiche « Ma partie », ouverte
+   par le bouton du profil : « Langue : français » (avec, dessous, « Switch to English ») et
+   « Les mots du jeu ». La bouée d'aide reste en haut à droite. L'écran de fin de saison garde
+   son bouton de langue ; sa fiche « Ma partie », ouverte par son bouton du compte, montre aussi
+   la langue (`client/src/ui/SeasonGate.tsx`).
 
 ## Ce que cela change dans les décisions d'avant
 
@@ -66,9 +76,14 @@ Ses mots, pour ce qui est tranché ici :
 - **ADR 0091, point 1.** La barre des ressources laisse toujours passer le doigt, sauf sur les
   compteurs de ressource eux-mêmes, qui ouvrent leur fiche. Dans l'océan aussi : un toucher sur
   un compteur ouvre sa fiche au lieu d'atteindre la case dessous. La charte (§ 6, Compteur) le dit.
+- **ADR 0089, point 1.** Les boutons du haut ne sont plus que deux (ma partie, l'aide) : la
+  langue et les mots du jeu sont des entrées écrites de « Ma partie » (point 7), et leurs deux
+  icônes gravées sont retirées.
 
 ## Lectures de notre part (proposition, pas de lui)
 
+- « les quêtes » en haut à droite : nous lisons la bouée d'aide (les tutos). Elle reste à sa
+  place, puisqu'il n'a demandé de déplacer que la langue et les vrais mots.
 - « glissent dans. Ltre stock » : nous lisons « glissent dans notre stock ».
 - « le stock total » : nous le lisons comme la quantité qu'on a et le plafond de la réserve. À
   confirmer par le propriétaire.
@@ -77,7 +92,7 @@ Ses mots, pour ce qui est tranché ici :
 
 ## Mesure (règle C-17)
 
-Un correctif de dessin, une police plus épaisse et le vol du butin ne sont pas des mécaniques
-nouvelles : rien de nouveau n'est compté pour eux. La fiche d'une ressource compte chaque
+Un correctif de dessin, une police plus épaisse, le vol du butin et la langue rangée dans « Ma
+partie » ne sont pas des mécaniques nouvelles : rien de nouveau n'est compté pour eux. La fiche d'une ressource compte chaque
 ouverture (geste `resourceSheet`). Le compte des touchers qui traversent la barre (`barThrough`)
 continue ; un toucher sur un compteur n'en fait plus partie.

@@ -61,11 +61,11 @@ passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) ra
   Un carré garance sur la bouée compte les tutos pas encore faits.
 
 - **Disparaissent :** l'annonce de palier, les fiches « Nouveau », « Le guide » et l'ouverture
-  d'office de « Les mots du jeu », qui reste sous le livre (les mots du jeu, ADR 0089) (ADR 0068).
+  d'office de « Les mots du jeu », qui reste dans « Ma partie », entrée « Les mots du jeu » (ADR 0068 ; ADR 0098, point 7).
 - **Le vocabulaire ne change pas.** Sans l'ouverture d'office, le joueur n'est plus invité à
   choisir : il garde les vrais termes, comme le jeu le fait déjà quand rien n'est choisi
   (`docs/CONCEPT.md`, « Le ton », décision du propriétaire du 24/11/2026). Les mots simples se
-  choisissent sous le livre (les mots du jeu, ADR 0089). Mais la section « Ce qui a bien marché dans le brouillon (à garder
+  choisissent dans « Ma partie », entrée « Les mots du jeu » (ADR 0098, point 7). Mais la section « Ce qui a bien marché dans le brouillon (à garder
   comme intention) » du même document dit : « Le vocabulaire « mots simples » par défaut,
   termes scientifiques en option. » Cette contradiction est au propriétaire de la trancher ; ce
   chantier ne la tranche pas.
