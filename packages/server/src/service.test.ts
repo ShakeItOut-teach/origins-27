@@ -363,7 +363,14 @@ describe("océan et alliances", () => {
         huntsWon: 1,
       },
       mutations: ["thrift"],
-      organelles: { ...start.state.organelles, mitochondrion: 3, vacuole: 5, ribosome: 2 },
+      // Les Cils au rang 1 : le Noyau 2 les demande (rotation du lot 3).
+      organelles: {
+        ...start.state.organelles,
+        mitochondrion: 3,
+        vacuole: 5,
+        ribosome: 2,
+        cilia: 1,
+      },
       resources: { sugar: 400 * MICRO, bricks: 400 * MICRO, proteins: 50 * MICRO },
       nextRaidAt: START + 30 * DAY_MS,
     };

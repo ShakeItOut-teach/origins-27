@@ -20,6 +20,7 @@ import { RivalsSchema } from "./rivals";
 import { CostSchema, TroopsSchema } from "./troops";
 import { PathsSchema } from "./paths";
 import { OrganellesSchema } from "./organelle-schema";
+import { NucleusRotationSchema } from "./progression";
 import type { OrganelleSchema } from "./organelle-schema";
 
 export { OrganelleEffectSchema, OrganelleSchema } from "./organelle-schema";
@@ -328,6 +329,8 @@ const BalanceFields = z.strictObject({
     statPercentPerLevel: z.number().int().min(0).max(20),
     storageAhead: z.number().int().min(0).max(5),
   }),
+  /** Ce que le Noyau demande pour monter d'un rang (lot 3, ADR 0104). */
+  nucleusRotation: NucleusRotationSchema,
   higherRanks: z.strictObject({
     /**
      * Le niveau le plus haut des organites, ouvert dès le premier jour : on ne bloque jamais un

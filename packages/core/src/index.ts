@@ -74,6 +74,7 @@ export {
   researchSpeedPercent,
   symbiosomePercent,
 } from "./buildings";
+export { nucleusNeeds, orderMissing, rotationRow } from "./rotation";
 export {
   combatLossPercent,
   lossesFor,

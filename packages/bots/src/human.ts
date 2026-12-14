@@ -44,7 +44,7 @@ import {
   visiblePrey,
   winChance,
 } from "@o27/core";
-import type { GameEvent, OrderResult, PlayerState } from "@o27/core";
+import type { GameEvent, OrderResult, OrganelleNeed, PlayerState } from "@o27/core";
 import {
   ALLIANCE_TECH_IDS,
   BALANCE,
@@ -54,7 +54,7 @@ import {
   TROOP_IDS,
 } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
-import { affordable, buildPriority, canTame, noMilestones, payable } from "./habits";
+import { affordable, buildPriority, canTame, noMilestones, nucleusLack, payable } from "./habits";
 import { closingAt, discoveryDay, sessionsOn } from "./profiles";
 import { dayReport } from "./day-report";
 import type { DayReport } from "./day-report";
@@ -140,8 +140,11 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     state = step.state;
     absorb(step.events);
   };
+  /** Ce que le dernier refus du Noyau a nommé : il le bâtit d'abord (rotation du lot 3). */
+  let lacking: readonly OrganelleNeed[] = [];
   const send = (order: Order, now: number): boolean => {
     const result = applyOrder(state, order, now, { preview: previews(options.paths) });
+    if (order.type === "upgrade" && order.organelle === "nucleus") lacking = nucleusLack(result);
     options.observe?.order?.(order, result, state);
     if (!result.ok) return false;
     state = result.state;
@@ -161,7 +164,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
   const build = (now: number): "started" | "nothing" | "poor" | "busy" => {
     // Un chantier en cours : on remplit la file, s'il y a de la place.
     if (state.construction !== null && !queueHasRoom(state)) return "busy";
-    const { first, open } = buildPriority(state);
+    const { first, open } = buildPriority(state, lacking);
     let wanted = false;
     for (const id of open) {
       const level = plannedLevel(state, id);

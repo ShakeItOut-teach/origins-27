@@ -42,7 +42,7 @@ import { spyOn } from "./spy";
 import { countAttack, humanTarget, reinforceAlly, spyHuman, versusBlock } from "./versus";
 import type { VersusContext } from "./versus";
 import { orderTier, seasonDay } from "./unlock";
-import { orderNeeds } from "./buildings";
+import { orderMissing } from "./rotation";
 import { unqueue } from "./build-queue";
 import { buyMutation, chooseMutation } from "./mutation-shop";
 import { migrate, startMove, waitsForMove } from "./moves";
@@ -581,8 +581,9 @@ export function applyOrder(
   const before = advance(state, now);
   const opened = orderTier(order.type) <= before.state.tier || previewed(order.type, context);
   if (!opened) return { ok: false, error: "locked" };
-  // Passé le palier, la mécanique demande encore son bâtiment (ADR 0104) : le refus dit lequel.
-  const missing = orderNeeds(before.state, order.type);
+  // Passé le palier, la mécanique demande encore son bâtiment, le Noyau sa rotation (ADR 0104) :
+  // le refus dit ce qui manque.
+  const missing = orderMissing(before.state, order);
   if (missing.length > 0) return { ok: false, error: "needsOrganelle", missing };
   // Pendant un trajet, aucune cellule ne sort, et on ne remonte pas.
   if (waitsForMove(before.state, order.type)) return { ok: false, error: "moving" };

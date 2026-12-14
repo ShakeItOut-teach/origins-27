@@ -1,8 +1,8 @@
-import { createPlayer } from "@o27/core";
+import { applyOrder, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { BUILD_ORDER, canTame, racing } from "./habits";
+import { BUILD_ORDER, buildPriority, canTame, nucleusLack, racing } from "./habits";
 
 const START = 1_800_000_000_000;
 
@@ -42,5 +42,35 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(canTame({ ...home, tier: BALANCE.companion.tier - 1 })).toBe(false);
     const pet = { species: 0, genes: { metabolism: 0, predation: 0, mobility: 0, resilience: 0 } };
     expect(canTame({ ...home, companion: pet })).toBe(false);
+  });
+});
+
+describe("la rotation du Noyau (lot 3)", () => {
+  it("le robot bâtit d'abord ce que le refus du Noyau nomme, le moins avancé d'abord", () => {
+    const base = at(9, 0);
+    const state: PlayerState = {
+      ...base,
+      counters: { ...base.counters, harvests: 10, organellesBuilt: 4, mutationsChosen: 1 },
+      organelles: { ...base.organelles, nucleus: 8, mitochondrion: 7, ribosome: 5, nursery: 8 },
+    };
+    const refused = applyOrder(state, { type: "upgrade", organelle: "nucleus" }, state.now);
+    const lacking = nucleusLack(refused);
+    expect(lacking.map((need) => need.organelle)).toContain("mitochondrion");
+    const { first, open } = buildPriority(state, lacking);
+    // Le moins avancé d'abord ; ce qui est déjà au niveau demandé n'y est pas.
+    expect(first[0]).not.toBe("nursery");
+    expect(first).not.toContain("nursery");
+    expect(first.indexOf("ribosome")).toBeLessThan(first.indexOf("mitochondrion"));
+    expect(open.slice(0, first.length)).toEqual(first);
+    // Un autre refus du Noyau ne nomme rien : ici, de quoi payer manque.
+    const young = at(2, 0);
+    const lined = {
+      ...young,
+      organelles: { ...young.organelles, mitochondrion: 1, vacuole: 1, cilia: 1 },
+    };
+    const ready = applyOrder(lined, { type: "upgrade", organelle: "nucleus" }, START);
+    expect(ready).toMatchObject({ ok: false, error: "insufficient" });
+    expect(nucleusLack(ready)).toEqual([]);
+    expect(buildPriority(state, []).first).toEqual([]);
   });
 });

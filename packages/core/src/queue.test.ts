@@ -115,8 +115,11 @@ describe("la file de chantiers", () => {
   });
 
   it("prévoit la durée et la fin de chaque chantier en file, comme le moteur les fera", () => {
+    const base = player(RULES.tier);
     const rich: PlayerState = {
-      ...player(RULES.tier),
+      ...base,
+      // Ce que le Noyau 5 demande, au rang 4 (rotation du lot 3).
+      organelles: { ...base.organelles, vacuole: 4, cilia: 4, ribosome: 4 },
       resources: { sugar: 100_000 * MICRO, bricks: 100_000 * MICRO, proteins: 0 },
     };
     let state = ok(rich, { type: "upgrade", organelle: "mitochondrion" });
@@ -126,11 +129,11 @@ describe("la file de chantiers", () => {
     const plan = queueSchedule(state);
     expect(plan.map((entry) => [entry.organelle, entry.toLevel])).toEqual([
       ["nucleus", 5],
-      ["vacuole", 3],
+      ["vacuole", 5],
     ]);
     expect(plan[0]?.startsAt).toBe(state.construction?.endsAt);
     expect(plan[1]?.startsAt).toBe(plan[0]?.endsAt);
-    expect(plan[1]?.durationMs).toBeLessThan(levelDuration(state, "vacuole", 3));
+    expect(plan[1]?.durationMs).toBeLessThan(levelDuration(state, "vacuole", 5));
     for (const entry of plan) {
       expect(entry.endsAt - entry.startsAt).toBe(entry.durationMs);
       expect(entry.paid).toEqual(state.buildQueue[plan.indexOf(entry)]?.paid);

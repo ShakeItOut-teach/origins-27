@@ -3,7 +3,7 @@
  * peut payer (organites, cellules filles), et les étapes de la saison dont il note le jour.
  */
 import { ZONE_COUNT, capacity, plannedLevel } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { OrderResult, OrganelleNeed, PlayerState } from "@o27/core";
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, TroopId } from "@o27/data";
 
@@ -37,12 +37,21 @@ export function racing(state: PlayerState): boolean {
   return state.tier >= BALANCE.apex.tier - 2 && state.zone >= ZONE_COUNT - 2 && state.apex === null;
 }
 
+/** Ce que le refus du Noyau a nommé (rotation du lot 3) ; rien s'il a été accepté. */
+export function nucleusLack(result: OrderResult): readonly OrganelleNeed[] {
+  return !result.ok && result.error === "needsOrganelle" ? (result.missing ?? []) : [];
+}
+
 /**
  * Ce qu'il bâtit, dans l'ordre : comme un joueur avisé, le moins avancé d'abord, l'ordre de
- * préférence départage ; pendant la course, ce qui compte pour sortir des eaux passe devant
- * (`first`, pour quoi il économise).
+ * préférence départage. Passent devant, et il économise pour eux (`first`) : ce que le
+ * dernier refus du Noyau a nommé (`lacking`, le moins avancé d'abord), puis, pendant la
+ * course, ce qui compte pour sortir des eaux.
  */
-export function buildPriority(state: PlayerState): {
+export function buildPriority(
+  state: PlayerState,
+  lacking: readonly OrganelleNeed[],
+): {
   readonly first: readonly OrganelleId[];
   readonly open: readonly OrganelleId[];
 } {
@@ -51,7 +60,10 @@ export function buildPriority(state: PlayerState): {
   );
   // Pour sortir des eaux, il faut un Noyau évolué et une Vacuole assez grande pour son prix.
   const race = racing(state);
-  const first: OrganelleId[] = [];
+  const first: OrganelleId[] = lacking
+    .filter((need) => plannedLevel(state, need.organelle) < need.level)
+    .map((need) => need.organelle)
+    .sort((one, other) => plannedLevel(state, one) - plannedLevel(state, other));
   if (race && plannedLevel(state, "nucleus") < BALANCE.apex.nucleusLevel) first.push("nucleus");
   if (race && capacity(state, "sugar") < BALANCE.apex.cost.sugar * MICRO) first.push("vacuole");
   return { first, open: [...first, ...even.filter((id) => !first.includes(id))] };

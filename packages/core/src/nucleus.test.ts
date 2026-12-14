@@ -44,7 +44,8 @@ describe("le Noyau, hôtel de ville de la cellule", () => {
   });
 
   it("aucun organite ne le dépasse ; la Vacuole peut avoir un niveau d'avance", () => {
-    const state = player({ nucleus: 2, mitochondrion: 2, vacuole: 2 });
+    // La Fabrique au rang 2 : le Noyau 3 la demande (rotation du lot 3).
+    const state = player({ nucleus: 2, mitochondrion: 2, vacuole: 2, ribosome: 2 });
     expect(refusal(state, "mitochondrion")).toBe("needsNucleus");
     expect(refusal(state, "vacuole")).toBeNull();
     expect(refusal({ ...state, organelles: { ...state.organelles, vacuole: 3 } }, "vacuole")).toBe(
@@ -56,7 +57,8 @@ describe("le Noyau, hôtel de ville de la cellule", () => {
 
   it("un Noyau en chantier ouvre déjà le niveau suivant (file comprise)", () => {
     // Au palier 4, la file de chantiers est ouverte.
-    const state = { ...player({ nucleus: 2, mitochondrion: 2 }), tier: 4 };
+    // Ce que le Noyau 3 demande est au rang 2 (rotation du lot 3).
+    const state = { ...player({ nucleus: 2, mitochondrion: 2, vacuole: 2, ribosome: 2 }), tier: 4 };
     const started = applyOrder(state, { type: "upgrade", organelle: "nucleus" }, state.now);
     expect(started.ok).toBe(true);
     if (!started.ok) return;
