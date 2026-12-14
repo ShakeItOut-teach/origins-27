@@ -24,8 +24,11 @@ const SEASON = 1_800_000_000_000;
 const RULES = BALANCE.research;
 const WORLD = { worldSeed: 27, slot: 4 };
 
-/** Un joueur riche du palier 7 (quatrième jour), avec un Noyau du niveau demandé. */
-function player(nucleus = 1, tier = 7): PlayerState {
+/**
+ * Un joueur riche du palier 7 (quatrième jour), avec un Plasmide (qui exprime les évolutions,
+ * ADR 0104) et un Noyau du niveau demandé.
+ */
+function player(plasmid = 1, tier = 7): PlayerState {
   const now = SEASON + 3 * DAY_MS + HOUR;
   const base = createPlayer(7, SEASON, now, WORLD);
   return advance(
@@ -41,7 +44,7 @@ function player(nucleus = 1, tier = 7): PlayerState {
         huntsWon: 1,
       },
       mutations: ["thrift"],
-      organelles: { ...base.organelles, mitochondrion: 2, vacuole: 5, nucleus },
+      organelles: { ...base.organelles, mitochondrion: 2, vacuole: 5, nucleus: plasmid, plasmid },
       resources: { sugar: 650 * MICRO, bricks: 650 * MICRO, proteins: 400 * MICRO },
       shieldUntil: now + 20 * DAY_MS,
       nextRaidAt: now + 25 * DAY_MS,
@@ -62,8 +65,8 @@ function ok(state: PlayerState, order: Order, now: number): PlayerState {
 }
 
 /** Un joueur du même palier dans un autre monde : sa graine de monde change, rien d'autre. */
-function inWorld(worldSeed: number, nucleus = 1): PlayerState {
-  return { ...player(nucleus), worldSeed };
+function inWorld(worldSeed: number, plasmid = 1): PlayerState {
+  return { ...player(plasmid), worldSeed };
 }
 
 describe("sans tirage de saison (RJ-03, ADR 0069)", () => {
@@ -91,7 +94,7 @@ describe("sans tirage de saison (RJ-03, ADR 0069)", () => {
 });
 
 describe("exprimer une évolution", () => {
-  it("demande le palier 7, un Noyau et de quoi payer", () => {
+  it("demande le palier 7, un Plasmide et de quoi payer", () => {
     const id: EvolutionId = "pursuit";
     const order: Order = { type: "research", evolution: id };
     const state = player();
@@ -99,14 +102,14 @@ describe("exprimer une évolution", () => {
       refusal({ ...state, tier: 6, seasonStart: state.now - 2 * DAY_MS }, order, state.now),
     ).toBe("locked");
     expect(
-      refusal({ ...state, organelles: { ...state.organelles, nucleus: 0 } }, order, state.now),
-    ).toBe("notBuilt");
+      refusal({ ...state, organelles: { ...state.organelles, plasmid: 0 } }, order, state.now),
+    ).toBe("needsOrganelle");
     expect(
       refusal({ ...state, resources: { sugar: 0, bricks: 0, proteins: 0 } }, order, state.now),
     ).toBe("insufficient");
   });
 
-  it("coûte, dure, puis s'exprime ; le Noyau n'en mène qu'une à la fois", () => {
+  it("coûte, dure, puis s'exprime ; le Plasmide n'en mène qu'une à la fois", () => {
     const id: EvolutionId = "shell";
     const state = player();
     const offer = researchOffer(state, id);
@@ -135,23 +138,31 @@ describe("exprimer une évolution", () => {
     expect(deserializeState(serializeState(started))).toEqual(started);
   });
 
-  it("chaque niveau coûte plus et dure plus ; le Noyau doit suivre, et accélère", () => {
+  it("chaque niveau coûte plus et dure plus ; le Plasmide doit suivre, le Réticulum accélère", () => {
     const id: EvolutionId = "shell";
     const one = { ...player(1), evolutions: { ...player(1).evolutions, [id]: 1 } };
-    expect(researchOffer(one, id).blocked).toBe("needsNucleus");
+    expect(researchOffer(one, id).blocked).toBe("needsOrganelle");
     const three = { ...player(3), evolutions: { ...player(3).evolutions, [id]: 1 } };
     const first = researchOffer(player(3), id);
     const second = researchOffer(three, id);
     expect(second.blocked).toBeNull();
     expect(second.cost.sugar).toBeGreaterThan(first.cost.sugar);
     expect(second.durationMs).toBeGreaterThan(first.durationMs);
-    expect(first.durationMs).toBeLessThan(researchOffer(player(1), id).durationMs);
+    // Le Plasmide ne fait pas aller plus vite : c'est le Réticulum qui accélère.
+    expect(first.durationMs).toBe(researchOffer(player(1), id).durationMs);
+    const lab = { ...player(3), organelles: { ...player(3).organelles, reticulum: 3 } };
+    expect(researchOffer(lab, id).durationMs).toBeLessThan(first.durationMs);
     const top = { ...player(5), evolutions: { ...player(5).evolutions, [id]: RULES.maxLevel } };
     expect(researchOffer(top, id).blocked).toBe("maxLevel");
-    // Même le dernier niveau reste payable, avec une Réserve du niveau du Noyau qu'il demande.
+    // Même le dernier niveau reste payable, avec une Réserve du niveau du Plasmide qu'il demande.
     const last = {
       ...player(5),
-      organelles: { ...player(5).organelles, vacuole: RULES.maxLevel, nucleus: RULES.maxLevel },
+      organelles: {
+        ...player(5).organelles,
+        vacuole: RULES.maxLevel,
+        nucleus: RULES.maxLevel,
+        plasmid: RULES.maxLevel,
+      },
       evolutions: { ...player(5).evolutions, [id]: RULES.maxLevel - 1 },
     };
     expect(researchOffer(last, id).blocked).toBeNull();
@@ -189,7 +200,7 @@ describe("exprimer une évolution", () => {
       ),
     };
     const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(22);
+    expect(back.version).toBe(23);
     expect(back.research).toBeNull();
     expect(EVOLUTION_IDS.every((id) => back.evolutions[id] === 0)).toBe(true);
     // Le Noyau, lui, est là dès le départ : une vieille partie le reçoit au niveau 1.

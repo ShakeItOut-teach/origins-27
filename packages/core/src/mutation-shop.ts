@@ -1,9 +1,11 @@
 /**
- * Les mutations : celle que le palier 2 offre, et celles que l'on achète (sorties de apply.ts,
- * au-dessus du plafond de lignes).
+ * Les mutations : celle que le palier 2 offre, et celles que l'on achète au Plasmide (sorties de
+ * apply.ts, au-dessus du plafond de lignes). Chaque niveau du Plasmide au-delà du premier fait
+ * baisser le prix (ADR 0104).
  */
 import { BALANCE } from "@o27/data";
 import type { MutationId } from "@o27/data";
+import { mutationCostPercent } from "./buildings";
 import { MICRO } from "./types";
 import type { GameEvent, OrderErrorCode, PlayerState } from "./types";
 import { drawMutationOffer, mutationPool } from "./unlock";
@@ -12,7 +14,7 @@ type Outcome =
   | { readonly state: PlayerState; readonly events: readonly GameEvent[] }
   | { readonly error: OrderErrorCode };
 
-/** Prendre une des mutations offertes. */
+/** Prendre une des mutations offertes : elle ne demande aucun bâtiment (tutoriel du palier 2). */
 export function chooseMutation(state: PlayerState, mutation: MutationId): Outcome {
   if (state.mutationOffer === null) return { error: "noOffer" };
   if (!state.mutationOffer.includes(mutation)) return { error: "notInOffer" };
@@ -31,7 +33,8 @@ export function chooseMutation(state: PlayerState, mutation: MutationId): Outcom
 export function nextMutationPrice(state: PlayerState): number {
   const prices = BALANCE.mutationPrices;
   const bought = Math.max(0, state.counters.mutationsChosen - 1);
-  return (prices[Math.min(bought, prices.length - 1)] ?? 0) * MICRO;
+  const base = (prices[Math.min(bought, prices.length - 1)] ?? 0) * MICRO;
+  return Math.floor((base * (100 + mutationCostPercent(state))) / 100);
 }
 
 export function buyMutation(state: PlayerState): Outcome {

@@ -201,7 +201,8 @@ export interface CellMove {
 }
 
 export interface PlayerState {
-  readonly version: 22;
+  /** 23 : les quatre bâtiments de l’ADR 0104 (Plasmide, Réticulum, Symbiosome, Jonctions). */
+  readonly version: 23;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes

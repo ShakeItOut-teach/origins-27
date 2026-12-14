@@ -14,4 +14,10 @@ export const SLOT_POSITION: Readonly<Record<OrganelleId, { left: string; top: st
   // Le Noyau est au cœur de la cellule : son repère se pose sur lui.
   nucleus: { left: "50%", top: "50%" },
   mitochondrion: { left: "23.6%", top: "18.6%" },
+  // Provisoire (ADR 0104) : le repère d’un voisin, en attendant que l’interface place les quatre
+  // bâtiments nouveaux.
+  plasmid: { left: "23.6%", top: "18.6%" },
+  reticulum: { left: "85.5%", top: "70.5%" },
+  symbiosome: { left: "64%", top: "88.5%" },
+  junctions: { left: "36%", top: "88.5%" },
 };

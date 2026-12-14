@@ -5,7 +5,7 @@
  * réponse qui n'a pas la forme attendue est une panne (500), jamais une partie faussée.
  */
 import { DAY_MS } from "@o27/core";
-import { BALANCE, CHEAT } from "@o27/data";
+import { BALANCE, CHEAT, ORGANELLE_IDS } from "@o27/data";
 import type { ChatMessage, ChatRepository, HiddenPlayer } from "./chat";
 import { CHAT_LIMITS } from "./chat";
 import type { CommunityRepository } from "./community";
@@ -23,9 +23,32 @@ export interface SupabaseRepositories {
   readonly chat: ChatRepository;
 }
 
+const ORGANELLES: readonly string[] = ORGANELLE_IDS;
+
+/** Un bâtiment qui manque, tel que le moteur l'a dit : un bâtiment du jeu, un niveau entier ≥ 1. */
+function isNeed(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    typeof value.organelle === "string" &&
+    ORGANELLES.includes(value.organelle) &&
+    typeof value.level === "number" &&
+    Number.isSafeInteger(value.level) &&
+    value.level >= 1
+  );
+}
+
+/** Ce qui manque à un refus (ADR 0104) : absent, ou une liste d'au plus un mot par bâtiment. */
+function isMissing(value: unknown): boolean {
+  return (
+    value === undefined ||
+    (Array.isArray(value) && value.length <= ORGANELLES.length && value.every(isNeed))
+  );
+}
+
 /**
  * Le résultat d'un ordre, tel que ce serveur l'a écrit. Le motif d'un refus n'est pas comparé
- * à la liste du jour : un ordre refusé hier pour un motif retiré depuis doit rester lisible.
+ * à la liste du jour : un ordre refusé hier pour un motif retiré depuis doit rester lisible. Ce
+ * qui manque à un refus, renvoyé tel quel à l'écran au rejeu, est vérifié bâtiment par bâtiment.
  */
 function isOutcome(value: unknown): value is Outcome {
   if (!isRecord(value)) return false;
@@ -35,7 +58,7 @@ function isOutcome(value: unknown): value is Outcome {
       value.events.every((event) => isRecord(event) && typeof event.type === "string")
     );
   }
-  return value.ok === false && typeof value.error === "string";
+  return value.ok === false && typeof value.error === "string" && isMissing(value.missing);
 }
 
 function isChatMessage(value: unknown): value is ChatMessage {

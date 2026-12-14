@@ -19,6 +19,11 @@ export const BUILD_ORDER: readonly OrganelleId[] = [
   "lysosome",
   "cilia",
   "receptor",
+  // Les quatre bâtiments de l’ADR 0104 : ce qu’ils abritent attend qu’ils soient bâtis.
+  "plasmid",
+  "reticulum",
+  "symbiosome",
+  "junctions",
 ];
 
 /**
@@ -28,6 +33,15 @@ export const BUILD_ORDER: readonly OrganelleId[] = [
  */
 export function racing(state: PlayerState): boolean {
   return state.tier >= BALANCE.apex.tier - 2 && state.zone >= ZONE_COUNT - 2 && state.apex === null;
+}
+
+/** Apprivoiser : au palier du compagnon, sans compagnon, une fois le Symbiosome bâti (ADR 0104). */
+export function canTame(state: PlayerState): boolean {
+  return (
+    state.tier >= BALANCE.companion.tier &&
+    state.companion === null &&
+    state.organelles.symbiosome > 0
+  );
 }
 
 export function affordable(state: PlayerState, cost: Readonly<Record<string, number>>): boolean {

@@ -53,7 +53,8 @@ function atTier4(troops: Partial<Record<TroopId, number>> = {}, seed = 7): Playe
       mapHarvests: 5,
     },
     mutations: ["thrift"],
-    organelles: { ...base.organelles, vacuole: 5, nursery: 1 },
+    // Le Plasmide vend les mutations (ADR 0104).
+    organelles: { ...base.organelles, vacuole: 5, nursery: 1, plasmid: 1 },
     resources: { sugar: 500 * MICRO, bricks: 300 * MICRO, proteins: 0 },
     troops: party(troops),
   };
@@ -668,7 +669,7 @@ describe("garanties du moteur avec la chasse", () => {
       ),
     });
     const back = deserializeState(text);
-    expect(back.version).toBe(22);
+    expect(back.version).toBe(23);
     expect(back.resources).toEqual({ sugar: 500 * MICRO, bricks: 300 * MICRO, proteins: 0 });
     expect(back.organelles.nursery).toBe(0);
     expect(back.troops).toEqual(NONE);

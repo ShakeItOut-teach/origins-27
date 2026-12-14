@@ -71,6 +71,9 @@ function player(patch: Partial<PlayerState> = {}, now = NOW, slot = 4): PlayerSt
         vacuole: 5,
         nursery: 1,
         nucleus: 6,
+        // Le Plasmide exprime les évolutions ; le Réticulum les accélère comme le Noyau d’avant.
+        plasmid: 6,
+        reticulum: 6,
       },
       resources: { sugar: 600 * MICRO, bricks: 600 * MICRO, proteins: 300 * MICRO },
       troops: partyOf({ hunter: 20 }),

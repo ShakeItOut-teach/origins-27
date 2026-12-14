@@ -41,7 +41,7 @@ describe("« rien ne tourne » (QV-02)", () => {
     const lab = {
       ...base,
       tier: MAX_RELEASED_TIER,
-      organelles: { ...base.organelles, nucleus: 5 },
+      organelles: { ...base.organelles, nucleus: 5, plasmid: 5 },
     };
     expect(researchIdle(lab)).toBe(true);
     expect(researchIdle({ ...lab, tier: 0 })).toBe(false);
@@ -95,7 +95,7 @@ describe("la mesure de la pastille « rien ne tourne » (QV-02)", () => {
     const lab = {
       ...base,
       tier: MAX_RELEASED_TIER,
-      organelles: { ...base.organelles, nucleus: 5 },
+      organelles: { ...base.organelles, nucleus: 5, plasmid: 5 },
     };
     const calm = {
       mutationReady: false,
@@ -126,7 +126,7 @@ describe("« rien ne tourne », demandé moins souvent (QV-02 bis)", () => {
     const lab = {
       ...rich,
       tier: MAX_RELEASED_TIER,
-      organelles: { ...rich.organelles, nucleus: 5 },
+      organelles: { ...rich.organelles, nucleus: 5, plasmid: 5 },
     };
     expect(researchIdleKept(lab)).toBe(researchIdle(lab));
     expect(researchIdleKept({ ...lab, resources: poor.resources })).toBe(false);

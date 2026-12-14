@@ -17,6 +17,11 @@ export const ORGANELLE_IDS = [
   "nucleus",
   "lysosome",
   "receptor",
+  // ADR 0104 : les quatre bâtiments qui accueillent ce qui n’avait pas de maison.
+  "plasmid",
+  "reticulum",
+  "symbiosome",
+  "junctions",
 ] as const;
 export type OrganelleId = (typeof ORGANELLE_IDS)[number];
 

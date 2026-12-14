@@ -110,7 +110,6 @@ export const frTroops = {
   "organelle.receptor.name": "Récepteurs",
   "organelle.receptor.role":
     "Ils sentent les voisines et logent vos sondes. Plus ils sont hauts, plus un espionnage en apprend, et mieux ils déjouent les espions.",
-  "lexicon.receptor": "Des protéines plantées dans la membrane, qui captent les signaux du dehors.",
   "label.companion": "Compagnon",
   "action.tame": "Apprivoiser",
   "action.shareGene": "Partager",

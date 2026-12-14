@@ -16,6 +16,7 @@ import {
   techOrder,
   techThreshold,
 } from "./banners";
+import { allianceHelpPercent, donationsPerDay } from "./buildings";
 import { humansPerBanner } from "./crowd";
 import { cellDistance, playerCell, seenOrganisms } from "./ocean";
 import { organismScore, totalPower } from "./power";
@@ -211,7 +212,8 @@ export function donationPoints(state: PlayerState, tech: AllianceTechId): number
 function donate(state: PlayerState, tech: AllianceTechId): Outcome {
   const alliance = current(state);
   if (alliance === null) return { error: "noAlliance" };
-  if (alliance.donations >= RULES.donation.perDay) return { error: "donationsDone" };
+  // Les Jonctions ajoutent des dons au jour (ADR 0104).
+  if (alliance.donations >= donationsPerDay(state)) return { error: "donationsDone" };
   // Avec les dons des autres humains, la technologie est peut-être déjà au maximum.
   const shared = allianceView(state)?.tech[tech] ?? alliance.tech[tech];
   if (techLevel(Math.max(shared, alliance.tech[tech])) >= RULES.tech.maxLevel) {
@@ -310,7 +312,8 @@ export function autoHelp(state: PlayerState, at: number): Step {
     return { state, events: [] };
   }
   const left = Math.max(0, construction.endsAt - at);
-  const savedMs = Math.floor((left * RULES.help.buildPercent) / 100);
+  // Les Jonctions renforcent l’aide (ADR 0104).
+  const savedMs = Math.floor((left * allianceHelpPercent(state)) / 100);
   return {
     state: {
       ...state,

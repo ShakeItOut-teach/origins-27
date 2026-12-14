@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import { BALANCE, BalanceSchema, LEXICON, ORDER_HOMES, ORGANELLE_IDS, UNLOCKS, en, fr } from ".";
+import type { OrderType } from ".";
+
+/** Le palier où un ordre s'ouvre, d'après la table de déblocage. */
+function tierOf(order: OrderType): number {
+  return UNLOCKS.find((unlock) => unlock.orders.includes(order))?.tier ?? Number.NaN;
+}
+
+describe("les quatorze bâtiments (ADR 0104)", () => {
+  it("quatre bâtiments s'ajoutent aux dix organites, à leur palier d'ouverture", () => {
+    expect(ORGANELLE_IDS).toHaveLength(14);
+    expect(BALANCE.organelles.plasmid.tier).toBe(4);
+    expect(BALANCE.organelles.reticulum.tier).toBe(8);
+    expect(BALANCE.organelles.symbiosome.tier).toBe(8);
+    expect(BALANCE.organelles.junctions.tier).toBe(9);
+  });
+
+  it("chacun monte comme les autres : niveau d'origine 5, puis les rangs supérieurs", () => {
+    for (const id of ["plasmid", "reticulum", "symbiosome", "junctions"] as const) {
+      expect(BALANCE.organelles[id].maxLevel).toBe(5);
+      expect(BALANCE.organelles[id].buildCost.bricks).toBeGreaterThan(0);
+    }
+    expect(BALANCE.higherRanks.maxLevel).toBeGreaterThan(5);
+  });
+
+  it("le Noyau commande sans statistique ; le Réticulum accélère les recherches", () => {
+    expect(BALANCE.organelles.nucleus.effect).toEqual({ kind: "command" });
+    expect(BALANCE.organelles.reticulum.effect.kind).toBe("research");
+    // Un seul bâtiment exprime les évolutions, un seul accélère la recherche.
+    const kinds = ORGANELLE_IDS.map((id) => BALANCE.organelles[id].effect.kind);
+    expect(kinds.filter((kind) => kind === "research")).toHaveLength(1);
+    expect(kinds.filter((kind) => kind === "genome")).toHaveLength(1);
+    expect(kinds.filter((kind) => kind === "companion")).toHaveLength(1);
+    expect(kinds.filter((kind) => kind === "embassy")).toHaveLength(1);
+  });
+
+  it("ce que chaque bâtiment abrite : six ordres, et jamais avant le palier du bâtiment", () => {
+    expect(ORDER_HOMES).toEqual({
+      buyMutation: "plasmid",
+      research: "plasmid",
+      tamePredator: "symbiosome",
+      shareGene: "symbiosome",
+      joinAlliance: "junctions",
+      drill: "reticulum",
+    });
+    for (const [order, organelle] of Object.entries(ORDER_HOMES)) {
+      const type = order as OrderType;
+      // Le bâtiment se construit au plus tard au palier qui ouvre l'ordre : l'ordre reste jouable.
+      expect(BALANCE.organelles[organelle].tier, order).toBeLessThanOrEqual(tierOf(type));
+    }
+    // La mutation offerte mène le tutoriel au palier 3 : elle ne demande rien.
+    expect(ORDER_HOMES.chooseMutation).toBeUndefined();
+    expect(ORDER_HOMES.releaseCompanion).toBeUndefined();
+  });
+
+  it("l'aide des Jonctions reste sous le temps entier d'un chantier, même au plus haut rang", () => {
+    const effect = BALANCE.organelles.junctions.effect;
+    if (effect.kind !== "embassy") throw new Error("Jonctions : effet attendu « embassy »");
+    const top = BALANCE.alliance.help.buildPercent;
+    expect(top + effect.helpPercentPerLevel * (BALANCE.higherRanks.maxLevel - 1)).toBeLessThan(100);
+    const junctions = {
+      ...BALANCE.organelles.junctions,
+      effect: { ...effect, helpPercentPerLevel: 10 },
+    };
+    const broken = { ...BALANCE, organelles: { ...BALANCE.organelles, junctions } };
+    expect(BalanceSchema.safeParse(broken).success).toBe(false);
+    // Le même équilibrage, aide raisonnable : accepté.
+    expect(BalanceSchema.safeParse(BALANCE).success).toBe(true);
+  });
+
+  it("chaque bâtiment a son nom et son rôle ; ceux dont le nom savant change, leur mot du lexique", () => {
+    for (const id of ["plasmid", "reticulum", "symbiosome", "junctions"] as const) {
+      expect(fr[`organelle.${id}.name`].length).toBeGreaterThan(0);
+      expect(en[`organelle.${id}.role`].length).toBeGreaterThan(0);
+    }
+    // Le lexique met un vrai terme à côté du mot simple : le Réticulum et les Jonctions en ont un.
+    for (const id of ["reticulum", "junctions"] as const) {
+      expect(LEXICON.some(([name]) => name === `organelle.${id}.name`)).toBe(true);
+    }
+    // Le Plasmide et le Symbiosome gardent le même nom dans les deux vocabulaires : pas de mot.
+    for (const id of ["plasmid", "symbiosome"] as const) {
+      expect(LEXICON.some(([name]) => name === `organelle.${id}.name`)).toBe(false);
+    }
+    expect(fr["organelle.reticulum.name"]).toBe("Réticulum");
+    expect(fr["organelle.plasmid.name"]).toBe("Plasmide");
+    expect(fr["organelle.symbiosome.name"]).toBe("Symbiosome");
+    expect(fr["organelle.junctions.name"]).toBe("Jonctions");
+    expect(fr["refusal.missing"]).toContain("{list}");
+    expect(en["refusal.missingItem"]).toContain("{o}");
+  });
+
+  it("chaque explication du lexique est montrée par le lexique : aucun texte mort (règle C-04)", () => {
+    const sheet = new Set(["lexicon.title", "lexicon.intro", "lexicon.science", "lexicon.simple"]);
+    const shown = new Set<string>(LEXICON.map(([, meaning]) => meaning));
+    for (const texts of [fr, en]) {
+      const unshown = Object.keys(texts).filter(
+        (key) => key.startsWith("lexicon.") && !sheet.has(key) && !shown.has(key),
+      );
+      expect(unshown).toEqual([]);
+    }
+  });
+});

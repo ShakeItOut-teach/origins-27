@@ -1,0 +1,29 @@
+/**
+ * English texts for the four buildings that came with ADR 0104 (Plasmid, Reticulum, Symbiosome,
+ * Junctions), for the refusal that says what is missing to play a mechanic, and for the gestures
+ * counted on their links (rule C-17).
+ */
+export const enBuildings = {
+  "organelle.plasmid.name": "Plasmid",
+  "organelle.plasmid.role":
+    "The gene notebook: it sells mutations and expresses evolutions. The higher it is, the cheaper a mutation, and the further an evolution can go.",
+  "organelle.reticulum.name": "Reticulum",
+  "organelle.reticulum.role":
+    "The laboratory: it runs military research. Every level makes research faster.",
+  "lexicon.reticulum":
+    "A folded network of membranes near the nucleus, where the cell puts its proteins together.",
+  "organelle.symbiosome.name": "Symbiosome",
+  "organelle.symbiosome.role":
+    "The companion’s home: it lets you tame one and share your genes with it. Every level makes the daughter cells it leads stronger.",
+  "organelle.junctions.name": "Junctions",
+  "organelle.junctions.role":
+    "The embassy: it lets you change banners. Every level adds donations per day and makes your allies’ help stronger.",
+  "lexicon.junctions":
+    "Tiny channels that link two neighbouring cells, so they can share what they have.",
+  "refusal.missing": "You are missing: {list}",
+  "refusal.missingItem": "{o} {n}",
+  "refusal.missingJoin": ", ",
+  "building.houses": "Found here",
+  "gesture.buildingHomeLink": "Organelle sheet: “Found here” tapped",
+  "gesture.missingBuildingLink": "Refusal: missing organelle tapped",
+} as const;

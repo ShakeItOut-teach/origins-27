@@ -40,6 +40,7 @@ export type {
   Hunt,
   Training,
   OrderErrorCode,
+  OrganelleNeed,
   OrderResult,
   PlayerState,
   Presence,
@@ -63,6 +64,15 @@ export {
 export { humanCard, humanFamilies, topFamily } from "./vitrine";
 export { applyOrder } from "./apply";
 export { nextMutationPrice } from "./mutation-shop";
+export {
+  allianceHelpPercent,
+  donationsPerDay,
+  genomeLevel,
+  mutationCostPercent,
+  orderNeeds,
+  researchSpeedPercent,
+  symbiosomePercent,
+} from "./buildings";
 export {
   combatLossPercent,
   lossesFor,

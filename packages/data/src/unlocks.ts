@@ -5,7 +5,7 @@
  */
 import { z } from "zod";
 import { COUNTER_IDS, ORDER_TYPES, UI_ELEMENT_IDS } from "./ids";
-import type { OrderType } from "./ids";
+import type { OrderType, OrganelleId } from "./ids";
 
 const positiveInt = z.number().int().positive();
 
@@ -155,6 +155,22 @@ export const MAX_RELEASED_TIER = 12;
  * l'ouvre quand les trois fourches sont prêtes (ADR 0069).
  */
 export const UNOPENED_ORDERS: readonly OrderType[] = ["choosePath"];
+
+/**
+ * Ce que chaque bâtiment abrite (ADR 0104, décision 3A) : passé le palier, l’ordre demande
+ * encore ce bâtiment au niveau 1. Le moteur, le serveur et l’interface lisent cette table ;
+ * un refus nomme ce qui manque. La mutation offerte (`chooseMutation`) ne demande rien : elle
+ * mène le tutoriel au palier 3 ; relâcher son compagnon reste toujours possible ; les autres
+ * ordres d’alliance suivent l’appartenance à une bannière.
+ */
+export const ORDER_HOMES: Readonly<Partial<Record<OrderType, OrganelleId>>> = {
+  buyMutation: "plasmid",
+  research: "plasmid",
+  tamePredator: "symbiosome",
+  shareGene: "symbiosome",
+  joinAlliance: "junctions",
+  drill: "reticulum",
+};
 
 /** Premier palier où un joueur peut être attaqué. */
 export const FIRST_ATTACKABLE_TIER = 5;

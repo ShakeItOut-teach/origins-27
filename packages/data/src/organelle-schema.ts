@@ -33,8 +33,29 @@ export const OrganelleEffectSchema = z.discriminatedUnion("kind", [
     stat: z.enum(STAT_IDS),
     percentPerLevel: z.number().int(),
   }),
-  /** Exprime les évolutions ; chaque niveau au-delà du premier accélère la recherche. */
+  /** Le laboratoire : chaque niveau au-delà du premier accélère les recherches qui durent. */
   z.strictObject({ kind: z.literal("research"), percentPerLevel: positiveInt }),
+  /** Le Noyau : il commande les autres bâtiments, sans statistique à lui (ADR 0104). */
+  z.strictObject({ kind: z.literal("command") }),
+  /**
+   * Exprime les évolutions et vend les mutations ; chaque niveau au-delà du premier change le
+   * prix d’une mutation de ce pourcentage (négatif : moins cher).
+   */
+  z.strictObject({
+    kind: z.literal("genome"),
+    mutationCostPercentPerLevel: z.number().int().min(-20).max(-1),
+  }),
+  /** Loge le compagnon ; chaque niveau au-delà du premier ajoute ce pourcentage d’attaque. */
+  z.strictObject({ kind: z.literal("companion"), attackPercentPerLevel: positiveInt }),
+  /**
+   * Ouvre l’alliance ; chaque niveau au-delà du premier ajoute des dons par jour, et ce
+   * pourcentage à l’aide reçue sur un chantier.
+   */
+  z.strictObject({
+    kind: z.literal("embassy"),
+    donationsPerLevel: positiveInt,
+    helpPercentPerLevel: positiveInt,
+  }),
   /** Loge et forme les sondes d'espionnage ; son niveau fixe ce qu'un espionnage révèle. */
   z.strictObject({ kind: z.literal("spy"), spiesPerLevel: positiveInt }),
 ]);
@@ -50,7 +71,7 @@ export const OrganelleSchema = z.strictObject({
   effect: OrganelleEffectSchema,
 });
 
-/** Les bâtiments, chacun décrit une fois. */
+/** Les quatorze bâtiments, chacun décrit une fois. */
 export const OrganellesSchema = z.strictObject({
   mitochondrion: OrganelleSchema,
   vacuole: OrganelleSchema,
@@ -62,4 +83,8 @@ export const OrganellesSchema = z.strictObject({
   nucleus: OrganelleSchema,
   lysosome: OrganelleSchema,
   receptor: OrganelleSchema,
+  plasmid: OrganelleSchema,
+  reticulum: OrganelleSchema,
+  symbiosome: OrganelleSchema,
+  junctions: OrganelleSchema,
 } satisfies Record<(typeof ORGANELLE_IDS)[number], unknown>);

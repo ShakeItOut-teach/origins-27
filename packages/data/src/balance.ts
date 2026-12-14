@@ -46,7 +46,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   mutationOffer: { tier: 2, choices: 3 },
   research: {
     tier: 7,
-    // Les niveaux 6 à 10 sont les apprentissages poussés : il faut un Noyau du même niveau.
+    // Les niveaux 6 à 10 sont les apprentissages poussés : il faut un Plasmide du même niveau.
     maxLevel: 10,
     costGrowthPercent: 150,
     timeGrowthPercent: 180,

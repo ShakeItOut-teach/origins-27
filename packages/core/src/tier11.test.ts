@@ -48,7 +48,15 @@ function player(day: number, patch: Partial<PlayerState> = {}, tier = 9): Player
         huntsWon: 1,
       },
       mutations: ["thrift"],
-      organelles: { ...base.organelles, mitochondrion: 5, vacuole: 5, ribosome: 3, nursery: 1 },
+      // Le Réticulum abrite la recherche militaire (ADR 0104).
+      organelles: {
+        ...base.organelles,
+        mitochondrion: 5,
+        vacuole: 5,
+        ribosome: 3,
+        nursery: 1,
+        reticulum: 1,
+      },
       resources: { sugar: 100_000 * MICRO, bricks: 100_000 * MICRO, proteins: 100_000 * MICRO },
       troops: partyOf({ hunter: 20 }),
       shieldUntil: now + 40 * DAY_MS,

@@ -60,7 +60,7 @@ import {
   TROOP_IDS,
 } from "@o27/data";
 import type { Order, OrganelleId, TroopId } from "@o27/data";
-import { BUILD_ORDER, affordable, noMilestones, payable, racing } from "./habits";
+import { BUILD_ORDER, affordable, canTame, noMilestones, payable, racing } from "./habits";
 import { closingAt, discoveryDay, sessionsOn } from "./profiles";
 import { pathOrder, previews, withPathTroop, type PathPreview } from "./paths";
 import { raidTarget, upkeepBudget } from "./raider";
@@ -244,7 +244,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
 
   /** Exprime une évolution : la moins avancée d'abord (plus de tirage de saison, RJ-03). */
   const research = (now: number): "started" | "nothing" | "poor" | "busy" => {
-    if (state.organelles.nucleus === 0) return "nothing";
+    if (state.organelles.plasmid === 0) return "nothing";
     if (state.research !== null) return "busy";
     const ordered = [...EVOLUTION_IDS].sort(
       (one, other) => state.evolutions[one] - state.evolutions[other],
@@ -318,7 +318,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       for (const predator of predators) {
         const power = foePower(state, predatorOffer(state, predator, now).power);
         if (winChance(party, predator.kind, power) <= 50) continue;
-        const tame = state.tier >= BALANCE.companion.tier && state.companion === null;
+        const tame = canTame(state);
         const order: Order = tame
           ? { type: "tamePredator", predator: predator.id, party }
           : { type: "huntPredator", predator: predator.id, party };

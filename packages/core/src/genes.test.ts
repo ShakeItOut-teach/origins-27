@@ -52,7 +52,15 @@ function player(tier: number, mutations: readonly MutationId[] = []): PlayerStat
         rivalFights: tier >= 7 ? 3 : 1,
         leagueEntered: tier >= 8 ? 1 : 0,
       },
-      organelles: { ...base.organelles, mitochondrion: 3, vacuole: 5, nursery: 1, wall: 2 },
+      // Le Plasmide vend les mutations (ADR 0104).
+      organelles: {
+        ...base.organelles,
+        mitochondrion: 3,
+        vacuole: 5,
+        nursery: 1,
+        wall: 2,
+        plasmid: 1,
+      },
       resources: { sugar: 600 * MICRO, bricks: 600 * MICRO, proteins: 300 * MICRO },
       shieldUntil: now + 20 * DAY_MS,
       nextRaidAt: now + 25 * DAY_MS,
@@ -223,7 +231,7 @@ describe("les cellules filles de rang 2", () => {
     old.version = 7;
     old.troops = { hunter: 4, armored: 0, swift: 0 };
     const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(22);
+    expect(back.version).toBe(23);
     expect(back.troops).toEqual(partyOf({ hunter: 4 }));
     const full = { ...player(8, two), troops: partyOf({ toxic: 3, hunter: 2 }) };
     expect(deserializeState(serializeState(full))).toEqual(full);

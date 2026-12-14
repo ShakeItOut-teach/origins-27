@@ -52,7 +52,8 @@ function player(companion: Companion | null = null, tier = 8): PlayerState {
         mapHarvests: 5,
         huntsWon: 1,
       },
-      organelles: { ...base.organelles, mitochondrion: 3, vacuole: 5, nursery: 1 },
+      // Le Symbiosome abrite le compagnon (ADR 0104).
+      organelles: { ...base.organelles, mitochondrion: 3, vacuole: 5, nursery: 1, symbiosome: 1 },
       resources: { sugar: 600 * MICRO, bricks: 600 * MICRO, proteins: 700 * MICRO },
       troops: partyOf({ hunter: 30, armored: 30, swift: 30 }),
       shieldUntil: now + 20 * DAY_MS,
@@ -229,7 +230,7 @@ describe("l'arbre d'évolution du compagnon", () => {
       version: 9,
     };
     const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(22);
+    expect(back.version).toBe(23);
     expect(back.companion).toBeNull();
     expect(back.taming).toBeNull();
   });

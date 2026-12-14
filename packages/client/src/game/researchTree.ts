@@ -23,6 +23,7 @@ import {
   STAT_NAME_KEYS,
 } from "@o27/data";
 import type { DrillId, EvolutionBranch, EvolutionId, MutationId, StatId, TextKey } from "@o27/data";
+import { missingText } from "./organelle-needs";
 import { translate } from "./text";
 import type { Lang } from "./text";
 
@@ -130,10 +131,10 @@ function evolutionNode(state: PlayerState, lang: Lang, id: EvolutionId): TreeNod
   };
 }
 
-/** Les évolutions de la cellule : le Noyau en tronc, une branche par famille. */
+/** Les évolutions de la cellule : le Plasmide en tronc, une branche par famille. */
 export function evolutionTree(state: PlayerState, lang: Lang): Tree<EvolutionId> {
   return {
-    trunk: translate(lang, "organelle.nucleus.name"),
+    trunk: translate(lang, "organelle.plasmid.name"),
     branches: EVOLUTION_BRANCHES.map((branch) => ({
       id: branch,
       name: translate(lang, `branch.${branch}`),
@@ -174,9 +175,9 @@ function drillNode(state: PlayerState, lang: Lang, id: DrillId): TreeNode<DrillI
   };
 }
 
-/** La recherche militaire : la Pouponnière en tronc, une seule branche. */
+/** La recherche militaire : le Réticulum en tronc, une seule branche. */
 export function drillTree(state: PlayerState, lang: Lang): Tree<DrillId> {
-  const trunk = translate(lang, "organelle.nursery.name");
+  const trunk = translate(lang, "organelle.reticulum.name");
   const nodes = DRILL_IDS.map((id) => drillNode(state, lang, id));
   const branch = { id: "drills", name: translate(lang, "rub.troops"), nodes };
   return {
@@ -306,9 +307,7 @@ export function drillEffect(state: PlayerState, lang: Lang, id: DrillId): string
 export function evolutionBlockReason(state: PlayerState, lang: Lang, id: EvolutionId) {
   const offer = researchOffer(state, id);
   if (offer.blocked === "maxLevel") return translate(lang, "tree.state.maxed");
-  if (offer.blocked === "notBuilt") return translate(lang, "tree.state.notBuilt");
-  if (offer.blocked === "needsNucleus") {
-    return fillText(translate(lang, "state.needsNucleus"), { n: offer.toLevel });
-  }
+  // Le Plasmide n'est pas au niveau voulu : le refus commun le nomme (ADR 0104).
+  if (offer.blocked === "needsOrganelle") return missingText(lang, offer.missing);
   return null;
 }

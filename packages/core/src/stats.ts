@@ -2,6 +2,7 @@
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId, StatId } from "@o27/data";
 import { alliancePercent } from "./banners";
+import { symbiosomePercent } from "./buildings";
 import { companionPercent } from "./companion";
 import { playerAnoxia } from "./events";
 import { drillPercent } from "./drills";
@@ -46,7 +47,7 @@ export function nucleusCap(state: PlayerState, organelle: OrganelleId): number {
 
 /**
  * Les pourcentages apportés à une statistique, un par source : le Noyau, les lignées, les
- * évolutions exprimées, le compagnon, l'alliance, les pouvoirs militaires, les branches des 27
+ * évolutions exprimées, le compagnon (et le Symbiosome qui l'accueille), l'alliance, les pouvoirs militaires, les branches des 27
  * chemins, chaque organite qui donne un bonus par niveau, chaque mutation.
  */
 function modifierParts(state: PlayerState, stat: StatId): number[] {
@@ -55,6 +56,7 @@ function modifierParts(state: PlayerState, stat: StatId): number[] {
     lineagePercent(state, stat),
     evolutionPercent(state, stat),
     companionPercent(state, stat),
+    symbiosomePercent(state, stat),
     alliancePercent(state, stat),
     drillPercent(state, stat),
     pathPercent(state, stat),

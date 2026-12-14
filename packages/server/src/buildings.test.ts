@@ -1,0 +1,96 @@
+import { DAY_MS, MICRO } from "@o27/core";
+import { describe, expect, it } from "vitest";
+import { createMemoryRepository } from "./memory";
+import { handleOrder, handleState } from "./service";
+import type { ServerDeps } from "./service";
+
+const ALICE = "joueur-alice";
+const START = 1_000_000;
+
+function id(n: number): string {
+  return `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+}
+
+/** Une partie du dixième jour, au palier 9, riche, posée en base sans rejouer toute la saison. */
+async function ready() {
+  const repo = createMemoryRepository();
+  const deps: ServerDeps = {
+    repo,
+    clock: () => START + 9 * DAY_MS + 60_000,
+    newSeed: () => 42,
+    seasonStart: START,
+    worldSeed: 27,
+  };
+  const start = await handleState(deps, ALICE);
+  if (start.status !== "done") throw new Error("état attendu");
+  const stored = await repo.load(ALICE);
+  if (stored === null) throw new Error("partie attendue");
+  const state = {
+    ...start.state,
+    tier: 9,
+    counters: { ...start.state.counters, harvests: 10, organellesBuilt: 4, mutationsChosen: 1 },
+    organelles: { ...start.state.organelles, mitochondrion: 4, vacuole: 5, nucleus: 5 },
+    resources: { sugar: 50_000 * MICRO, bricks: 50_000 * MICRO, proteins: 5_000 * MICRO },
+  };
+  await repo.commit({
+    playerId: ALICE,
+    expectedVersion: stored.version,
+    state: JSON.stringify(state),
+    order: null,
+  });
+  return { deps, repo };
+}
+
+describe("les quatre bâtiments de l'ADR 0104 passent par le serveur", () => {
+  it("chacun se construit par un ordre du serveur, que son schéma accepte", async () => {
+    for (const organelle of ["plasmid", "reticulum", "symbiosome", "junctions"] as const) {
+      const { deps } = await ready();
+      const reply = await handleOrder(deps, ALICE, {
+        orderId: id(1),
+        order: { type: "build", organelle },
+      });
+      expect(reply, organelle).toMatchObject({ status: "done", outcome: { ok: true } });
+      if (reply.status !== "done") throw new Error("réponse attendue");
+      expect(reply.state.construction).toMatchObject({ organelle, toLevel: 1 });
+    }
+    const { deps } = await ready();
+    const unknown = await handleOrder(deps, ALICE, {
+      orderId: id(2),
+      order: { type: "build", organelle: "embassy" },
+    });
+    expect(unknown.status).toBe("invalid");
+  });
+
+  it("sans son bâtiment, l'ordre est refusé avec ce qui manque, et le refus se rejoue tel quel", async () => {
+    const { deps } = await ready();
+    const body = { orderId: id(3), order: { type: "buyMutation" } };
+    const refused = await handleOrder(deps, ALICE, body);
+    const outcome = {
+      ok: false,
+      error: "needsOrganelle",
+      missing: [{ organelle: "plasmid", level: 1 }],
+    };
+    expect(refused).toMatchObject({ status: "done", outcome });
+    const again = await handleOrder(deps, ALICE, body);
+    expect(again).toMatchObject({ status: "done", outcome, replayed: true });
+    // Les autres refus restent comme avant : sans liste.
+    const other = await handleOrder(deps, ALICE, { orderId: id(4), order: { type: "strikeHunt" } });
+    if (other.status !== "done") throw new Error("réponse attendue");
+    expect(other.outcome).toEqual({ ok: false, error: "noHunt" });
+  });
+
+  it("une partie écrite par le serveur se relit en version 23, bâtiments compris", async () => {
+    const { deps, repo } = await ready();
+    await handleOrder(deps, ALICE, {
+      orderId: id(5),
+      order: { type: "build", organelle: "plasmid" },
+    });
+    const saved = await repo.load(ALICE);
+    if (saved === null) throw new Error("partie attendue");
+    expect(JSON.parse(saved.state)).toMatchObject({
+      version: 23,
+      organelles: { plasmid: 0, reticulum: 0, symbiosome: 0, junctions: 0 },
+      construction: { organelle: "plasmid", toLevel: 1 },
+    });
+  });
+});

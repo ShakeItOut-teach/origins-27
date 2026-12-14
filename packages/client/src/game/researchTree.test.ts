@@ -26,7 +26,8 @@ function player(): PlayerState {
   return {
     ...base,
     tier: 8,
-    organelles: { ...base.organelles, nucleus: 3 },
+    // Le Plasmide exprime les évolutions (ADR 0104).
+    organelles: { ...base.organelles, nucleus: 3, plasmid: 3 },
   };
 }
 
@@ -50,9 +51,9 @@ describe("textes de l'arbre", () => {
 });
 
 describe("les évolutions de la cellule en arbre", () => {
-  it("le Noyau en tronc, une branche par famille, chaque évolution une seule fois", () => {
+  it("le Plasmide en tronc, une branche par famille, chaque évolution une seule fois", () => {
     const tree = evolutionTree(player(), "fr");
-    expect(tree.trunk).toBe("Noyau");
+    expect(tree.trunk).toBe("Plasmide");
     expect(tree.branches.map((branch) => branch.id)).toEqual([...EVOLUTION_BRANCHES]);
     expect(
       nodes(tree)
@@ -79,13 +80,13 @@ describe("les évolutions de la cellule en arbre", () => {
     expect(node?.caption).toBe("S’exprime");
   });
 
-  it("au-delà du niveau du Noyau, le médaillon est éteint et dit pourquoi", () => {
+  it("au-delà du niveau du Plasmide, le médaillon est éteint et dit pourquoi", () => {
     const state = player();
     const id: EvolutionId = "pursuit";
     const high = { ...state, evolutions: { ...state.evolutions, [id]: 3 } };
     const node = nodes(evolutionTree(high, "fr")).find((n) => n.id === id);
     expect(node?.look).toBe("blocked");
-    expect(node?.label).toContain("Noyau de niveau 4 requis");
+    expect(node?.label).toContain("Il vous manque : Plasmide 4");
   });
 
   it("au niveau 0, l'effet dit ce que donnera le premier niveau", () => {
@@ -141,9 +142,10 @@ describe("le médaillon choisi au départ", () => {
 });
 
 describe("la recherche militaire en arbre", () => {
-  it("la Pouponnière en tronc, une seule branche, les niveaux lisibles", () => {
+  it("le Réticulum en tronc, une seule branche, les niveaux lisibles", () => {
     const state = { ...player(), drills: { fury: 2, guard: 0, survival: 0, haste: 0 } };
     const tree = drillTree(state, "fr");
+    expect(tree.trunk).toMatch(/^Réticulum/);
     expect(tree.branches).toHaveLength(1);
     const fury = nodes(tree).find((n) => n.id === "fury");
     expect(fury?.tag).toBe(`2/${String(BALANCE.drills.maxLevel)}`);
@@ -183,15 +185,15 @@ describe("les gènes en arbre", () => {
 });
 
 describe("ce qui empêche d'exprimer une évolution", () => {
-  it("sous le Noyau, aucune ne dit rien : la saison n'en endort plus (RJ-03)", () => {
+  it("sous le Plasmide, aucune ne dit rien : la saison n'en endort plus (RJ-03)", () => {
     const state = player();
     for (const id of EVOLUTION_IDS) expect(evolutionBlockReason(state, "fr", id)).toBeNull();
   });
 
-  it("au-delà du Noyau : le niveau de Noyau qu'il faut", () => {
+  it("au-delà du Plasmide : le refus dit le niveau de Plasmide qu'il faut (ADR 0104)", () => {
     const state = player();
     const awake: EvolutionId = "pursuit";
     const high = { ...state, evolutions: { ...state.evolutions, [awake]: 3 } };
-    expect(evolutionBlockReason(high, "fr", awake)).toBe("Noyau de niveau 4 requis");
+    expect(evolutionBlockReason(high, "fr", awake)).toBe("Il vous manque : Plasmide 4");
   });
 });

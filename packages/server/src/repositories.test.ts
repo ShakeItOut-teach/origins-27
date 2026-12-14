@@ -1,7 +1,7 @@
 // Les adaptateurs vers la base : les mêmes appels SQL qu'avant, et ce qui revient de la base
 // vérifié avant d'entrer dans le jeu (règle C-01).
 import { DAY_MS, partyOf } from "@o27/core";
-import { BALANCE, CHEAT } from "@o27/data";
+import { BALANCE, CHEAT, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { DbFailure, journalOf } from "./db";
 import { createFakeDb } from "./fake-db";
@@ -182,6 +182,45 @@ describe("les parties", () => {
     }
     t.db.table("ordres", () => ({ data: null, error: { message: "panne" } }));
     await expect(t.repo.findOutcome("a", "o")).rejects.toBeInstanceOf(DbFailure);
+  });
+
+  it("un refus rejoué : ce qui manque est relu bâtiment par bâtiment (ADR 0104, règle C-01)", async () => {
+    const t = setup();
+    const need = (organelle: unknown, level: unknown) => ({ organelle, level });
+    const refused = (missing: unknown) => ({ ok: false, error: "needsOrganelle", missing });
+    const fine: unknown[] = [
+      refused([need("plasmid", 1)]),
+      refused([need("wall", 8), need("lysosome", 7)]),
+      refused([]),
+      refused(ORGANELLE_IDS.map((id) => need(id, 1))),
+    ];
+    for (const resultat of fine) {
+      t.db.table("ordres", () => ({ data: { resultat }, error: null }));
+      expect(await t.repo.findOutcome("a", "o")).toEqual(resultat);
+    }
+    const broken: unknown[] = [
+      refused("plasmid"),
+      refused({ plasmid: 1 }),
+      refused([null]),
+      refused(["plasmid"]),
+      refused([need("castle", 1)]),
+      refused([need("toString", 1)]),
+      refused([need(3, 1)]),
+      refused([need("plasmid", 0)]),
+      refused([need("plasmid", -2)]),
+      refused([need("plasmid", 1.5)]),
+      refused([need("plasmid", "2")]),
+      refused([need("plasmid", Number.MAX_SAFE_INTEGER + 1)]),
+      refused([need("plasmid", null)]),
+      // Plus de bâtiments qu'il n'en existe : une liste abîmée ou inventée.
+      refused([...ORGANELLE_IDS, "plasmid"].map((id) => need(id, 1))),
+    ];
+    for (const resultat of broken) {
+      t.db.table("ordres", () => ({ data: { resultat }, error: null }));
+      await expect(t.repo.findOutcome("a", "o"), JSON.stringify(resultat)).rejects.toThrow(
+        "ordres",
+      );
+    }
   });
 
   it("une partie lue : son état réécrit en texte, sa version vérifiée", async () => {

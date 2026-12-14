@@ -112,7 +112,6 @@ export const enTroops = {
   "organelle.receptor.name": "Receptors",
   "organelle.receptor.role":
     "They sense your neighbours and house your probes. The higher they are, the more spying reveals, and the better they foil spies.",
-  "lexicon.receptor": "Proteins set in the membrane that pick up signals from outside.",
   "label.companion": "Companion",
   "action.tame": "Tame",
   "action.shareGene": "Share",

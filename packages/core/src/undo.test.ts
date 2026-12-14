@@ -31,6 +31,9 @@ function player(tier: number): PlayerState {
       ribosome: 1,
       nucleus: 14,
       nursery: 2,
+      // Le Plasmide exprime les évolutions ; le Réticulum les accélère comme le Noyau d’avant.
+      plasmid: 14,
+      reticulum: 14,
     },
     resources: { sugar: 900_000 * MICRO, bricks: 900_000 * MICRO, proteins: 9000 * MICRO },
     shieldUntil: now + 40 * DAY_MS,
@@ -187,7 +190,7 @@ describe("annuler pendant une minute (QV-12)", () => {
     expect(text).toMatch(paid);
     expect(() => deserializeState(text.replace(paid, '"paid":7'))).toThrow(TypeError);
     expect(() => deserializeState(text.replace(paid, '"paid":{"sugar":-1}'))).toThrow(TypeError);
-    const old = deserializeState(text.replace('"version":22', '"version":19'));
+    const old = deserializeState(text.replace('"version":23', '"version":19'));
     expect(old.undo).toBeNull();
   });
 

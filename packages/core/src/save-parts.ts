@@ -19,6 +19,7 @@ import {
 import type { PigmentId, TroopId, TutorialId, UndoTarget } from "@o27/data";
 import { PATH_TROOPS } from "./paths";
 import { readTrainingQueue, writeTrainingQueue } from "./save-births";
+import { readPresenceOrganelles } from "./save-organelles";
 import type { CellMove, OceanCell, PlayerState, Presence, RewardChest, UndoWindow } from "./types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -264,7 +265,8 @@ function readCountsOf<K extends string>(keys: readonly K[], value: unknown): Rec
 
 /** Avant la version 21 de l'état, le joueur n'a jamais été vu : aucun cliché. */
 function readPresence(raw: Readonly<Record<string, unknown>>): Presence | null {
-  const known = typeof raw.version === "number" && raw.version >= 21;
+  const version = typeof raw.version === "number" ? raw.version : 0;
+  const known = version >= 21;
   if (!known || raw.presence === undefined || raw.presence === null) return null;
   const value: unknown = raw.presence;
   if (!isRecord(value) || !isCount(value.at) || !isCount(value.tier)) {
@@ -273,7 +275,7 @@ function readPresence(raw: Readonly<Record<string, unknown>>): Presence | null {
   return {
     at: value.at,
     resources: readCountsOf(RESOURCE_IDS, value.resources),
-    organelles: readCountsOf(ORGANELLE_IDS, value.organelles),
+    organelles: readPresenceOrganelles(value.organelles, version, isCount(raw.tier) ? raw.tier : 0),
     tier: value.tier,
   };
 }

@@ -39,6 +39,8 @@ export function OrganelleIcon({ id }: { readonly id: OrganelleId }) {
           <path d="M8 15h3.400v2.400H8zM12.600 15H16v2.400h-3.400z" {...full} />
         </svg>
       );
+    // Provisoire (ADR 0104) : les Jonctions prennent le pictogramme des Récepteurs.
+    case "junctions":
     case "receptor":
       // Les Récepteurs sentent les voisines : deux protéines en Y sur la membrane, et un signal.
       return (
@@ -57,6 +59,8 @@ export function OrganelleIcon({ id }: { readonly id: OrganelleId }) {
           <path d="M1.500 8h2M1 16h2.500" />
         </svg>
       );
+    // Provisoire (ADR 0104) : le Réticulum prend le pictogramme de la Fabrique.
+    case "reticulum":
     case "ribosome":
       // La Fabrique fabrique des briques : un atelier au toit en dents de scie, et ses briques.
       return (
@@ -74,6 +78,8 @@ export function OrganelleIcon({ id }: { readonly id: OrganelleId }) {
           <path d="M8 6.300l8 3.500v3" />
         </svg>
       );
+    // Provisoire (ADR 0104) : le Plasmide prend la double hélice du Noyau.
+    case "plasmid":
     case "nucleus":
       // Le Noyau exprime les évolutions : la double hélice.
       return (
@@ -102,6 +108,8 @@ export function OrganelleIcon({ id }: { readonly id: OrganelleId }) {
           <path d="M12 6.300v11.500M8 8.200v5M16 8.200v5" />
         </svg>
       );
+    // Provisoire (ADR 0104) : le Symbiosome prend le pictogramme du Centrosome.
+    case "symbiosome":
     case "nursery":
       // La Pouponnière fait naître des cellules filles : une cellule, et sa fille qui s'en détache.
       return (

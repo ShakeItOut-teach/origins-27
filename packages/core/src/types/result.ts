@@ -1,4 +1,5 @@
 // Ce que rend un ordre : un nouvel état et ses événements, ou une erreur typée.
+import type { OrganelleId } from "@o27/data";
 import type { GameEvent } from "./events";
 import type { PlayerState } from "./state";
 
@@ -54,6 +55,11 @@ export type OrderErrorCode =
    */
   | "dormant"
   | "needsNucleus"
+  /**
+   * Il manque un bâtiment, ou un niveau de bâtiment : le refus porte la liste de ce qui manque
+   * (`missing`), pour que l’écran dise le chemin (ADR 0104).
+   */
+  | "needsOrganelle"
   | "researching"
   | "hasCompanion"
   | "noCompanion"
@@ -111,9 +117,20 @@ export type OrderErrorCode =
   /** Cette troupe est celle d'une branche que le joueur n'a pas prise : elle est fermée. */
   | "pathClosed";
 
+/** Un bâtiment qui manque, et le niveau qu’il lui faudrait : « Symbiosome 1 ». */
+export interface OrganelleNeed {
+  readonly organelle: OrganelleId;
+  readonly level: number;
+}
+
 export type OrderResult =
   | { readonly ok: true; readonly state: PlayerState; readonly events: readonly GameEvent[] }
-  | { readonly ok: false; readonly error: OrderErrorCode };
+  | {
+      readonly ok: false;
+      readonly error: OrderErrorCode;
+      /** Avec `needsOrganelle` seulement : ce qui manque, dans l’ordre où le bâtir. */
+      readonly missing?: readonly OrganelleNeed[];
+    };
 
 export interface Step {
   readonly state: PlayerState;

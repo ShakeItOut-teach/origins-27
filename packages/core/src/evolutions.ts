@@ -1,14 +1,15 @@
 /**
- * Les évolutions : des caractères que le Noyau exprime, niveau après niveau, contre des
+ * Les évolutions : des caractères que le Plasmide exprime (ADR 0104, décision 5A), niveau après niveau, contre des
  * ressources et du temps. Trois branches : combat, défense, récolte. Les douze s'expriment dans
  * toutes les saisons, avec le même effet partout : le tirage de saison « dormante / favorisée »
  * a été retiré (RJ-03, ADR 0069, décision 9) ; ce sont les fourches des 27 chemins qui font
  * qu'une saison ne se joue pas comme la précédente.
  */
-import { BALANCE, EVOLUTION_IDS, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
+import { BALANCE, EVOLUTION_IDS, RESOURCE_IDS } from "@o27/data";
 import type { EvolutionId, ResourceId, StatId } from "@o27/data";
+import { genomeLevel, genomeNeed, researchSpeedPercent } from "./buildings";
 import { MICRO } from "./types";
-import type { OrderErrorCode, PlayerState, Step } from "./types";
+import type { OrderErrorCode, OrganelleNeed, PlayerState, Step } from "./types";
 import { openUndo } from "./undo-window";
 
 /**
@@ -42,26 +43,14 @@ export function evolutionPercent(state: PlayerState, stat: StatId): number {
   return totals[stat] ?? 0;
 }
 
-/** Niveau de l'organite qui exprime les évolutions (0 : pas construit), et son accélération. */
-function researchLab(state: PlayerState): { readonly level: number; readonly bonus: number } {
-  let level = 0;
-  let bonus = 0;
-  for (const id of ORGANELLE_IDS) {
-    const effect = BALANCE.organelles[id].effect;
-    if (effect.kind === "research" && state.organelles[id] > 0) {
-      level = Math.max(level, state.organelles[id]);
-      bonus += effect.percentPerLevel * (state.organelles[id] - 1);
-    }
-  }
-  return { level, bonus };
-}
-
 export interface ResearchOffer {
   readonly toLevel: number;
   readonly cost: Readonly<Record<ResourceId, number>>;
   readonly durationMs: number;
   /** Ce qui empêche de lancer la recherche, s'il y a quelque chose. */
-  readonly blocked: "maxLevel" | "notBuilt" | "needsNucleus" | null;
+  readonly blocked: "maxLevel" | "needsOrganelle" | null;
+  /** Avec `needsOrganelle` : le Plasmide, au niveau que l'on veut exprimer. Vide sinon. */
+  readonly missing: readonly OrganelleNeed[];
 }
 
 function grow(base: number, percent: number, times: number): number {
@@ -76,15 +65,14 @@ export function researchOffer(state: PlayerState, evolution: EvolutionId): Resea
   const data = BALANCE.evolutions[evolution];
   const level = state.evolutions[evolution];
   const toLevel = level + 1;
-  const lab = researchLab(state);
   const price = (amount: number): number =>
     grow(amount * MICRO, rules.costGrowthPercent, toLevel - 1);
   const raw = grow(data.seconds * 1000, rules.timeGrowthPercent, toLevel - 1);
+  // Le Plasmide doit avoir au moins le niveau que l'on veut exprimer.
+  const missing = level < rules.maxLevel && genomeLevel(state) < toLevel ? genomeNeed(toLevel) : [];
   let blocked: ResearchOffer["blocked"] = null;
   if (level >= rules.maxLevel) blocked = "maxLevel";
-  else if (lab.level === 0) blocked = "notBuilt";
-  // Le Noyau doit avoir au moins le niveau que l'on veut exprimer.
-  else if (lab.level < toLevel) blocked = "needsNucleus";
+  else if (missing.length > 0) blocked = "needsOrganelle";
   return {
     toLevel,
     cost: {
@@ -92,8 +80,10 @@ export function researchOffer(state: PlayerState, evolution: EvolutionId): Resea
       bricks: price(data.cost.bricks),
       proteins: price(data.cost.proteins),
     },
-    durationMs: Math.max(1000, Math.floor((raw * 100) / (100 + lab.bonus))),
+    // Le Réticulum accélère la recherche.
+    durationMs: Math.max(1000, Math.floor((raw * 100) / (100 + researchSpeedPercent(state)))),
     blocked,
+    missing,
   };
 }
 
@@ -104,13 +94,14 @@ export function evolutionLevels(state: PlayerState): number {
   return total;
 }
 
-/** Exprimer le niveau suivant d'une évolution : le Noyau n'en mène qu'une à la fois. */
+/** Exprimer le niveau suivant d'une évolution : le Plasmide n'en mène qu'une à la fois. */
 export function research(
   state: PlayerState,
   evolution: EvolutionId,
-): Step | { readonly error: OrderErrorCode } {
+): Step | { readonly error: OrderErrorCode; readonly missing?: readonly OrganelleNeed[] } {
   if (state.research !== null) return { error: "researching" };
   const offer = researchOffer(state, evolution);
+  if (offer.blocked === "needsOrganelle") return { error: offer.blocked, missing: offer.missing };
   if (offer.blocked !== null) return { error: offer.blocked };
   if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) {
     return { error: "insufficient" };

@@ -5,7 +5,7 @@
       "packages/bots/src/human.ts › build": 7,
       "packages/bots/src/human.ts › harvest": 3,
       "packages/bots/src/human.ts › simulateHuman": 10,
-      "packages/bots/src/human.ts › sortie": 8,
+      "packages/bots/src/human.ts › sortie": 7,
       "packages/bots/src/simulate.ts › simulate": 91,
       "packages/client/src/App.tsx › (sans nom)": 1,
       "packages/client/src/App.tsx › App": 81,
@@ -43,7 +43,7 @@
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 107,
       "packages/client/src/ui/WorldView.tsx": 264,
-      "packages/core/src/apply.ts": 159,
+      "packages/core/src/apply.ts": 162,
       "packages/core/src/player.ts": 414,
       "packages/core/src/versus.ts": 58,
       "packages/data/src/balance.ts": 17

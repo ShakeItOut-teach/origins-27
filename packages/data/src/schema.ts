@@ -115,7 +115,7 @@ const BalanceFields = z.strictObject({
   /** Les cellules filles : ce que chacune coûte et le temps qu'elle met à naître. */
   troops: TroopsSchema,
   paths: PathsSchema,
-  /** Les évolutions : ce que le Noyau peut exprimer. */
+  /** Les évolutions : ce que le Plasmide peut exprimer (ADR 0104). */
   research: z.strictObject({
     tier: positiveInt,
     maxLevel: positiveInt,
@@ -504,13 +504,27 @@ const BalanceFields = z.strictObject({
   }),
 });
 
-// Une évolution à son plus haut niveau ne retire jamais tout : les réductions d'entretien se
-// multiplient (ADR 0093), et une seule qui retirerait tout rendrait les autres sans effet.
-export const BalanceSchema = BalanceFields.refine((balance) =>
-  Object.values(balance.evolutions).every(
+/** L’aide que les Jonctions allongent : au plus haut rang, elle reste sous le chantier entier. */
+function helpStaysShort(balance: z.infer<typeof BalanceFields>): boolean {
+  const top = balance.higherRanks.maxLevel - 1;
+  return Object.values(balance.organelles).every(
+    ({ effect }) =>
+      effect.kind !== "embassy" ||
+      balance.alliance.help.buildPercent + effect.helpPercentPerLevel * top < 100,
+  );
+}
+
+/**
+ * Une évolution à son plus haut niveau ne retire jamais tout : les réductions d'entretien se
+ * multiplient (ADR 0093), et une seule qui retirerait tout rendrait les autres sans effet.
+ */
+function evolutionsKeepSome(balance: z.infer<typeof BalanceFields>): boolean {
+  return Object.values(balance.evolutions).every(
     (evolution) => evolution.percentPerLevel * balance.research.maxLevel > -100,
-  ),
-);
+  );
+}
+
+export const BalanceSchema = BalanceFields.refine(evolutionsKeepSome).refine(helpStaysShort);
 export type Balance = z.infer<typeof BalanceSchema>;
 export type OrganelleData = z.infer<typeof OrganelleSchema>;
 export type MutationData = z.infer<typeof MutationSchema>;

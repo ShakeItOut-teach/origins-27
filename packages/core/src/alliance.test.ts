@@ -69,6 +69,8 @@ function player(patch: Partial<PlayerState> = {}, now = NOW, slot = 4): PlayerSt
         nursery: 1,
         receptor: 3,
         nucleus: 6,
+        // Les Jonctions abritent le changement de bannière (ADR 0104).
+        junctions: 1,
       },
       spies: 6,
       resources: { sugar: 100_000 * MICRO, bricks: 100_000 * MICRO, proteins: 100 * MICRO },
@@ -489,7 +491,7 @@ describe("alliés et ennemis", () => {
       version: 10,
     };
     const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(22);
+    expect(back.version).toBe(23);
     expect(back.alliance).toBeNull();
     expect(back.daily).toEqual({ day: 0, wins: 0, losses: 0 });
     expect(back.construction?.helped).toBe(false);

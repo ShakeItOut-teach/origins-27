@@ -30,7 +30,7 @@ import {
   queueHasRoom,
   tapYield,
 } from "./stats";
-import type { GameEvent, OrderErrorCode, OrderResult, PlayerState } from "./types";
+import type { GameEvent, OrderErrorCode, OrderResult, OrganelleNeed, PlayerState } from "./types";
 import { partyOf, partySize, resolveHunt } from "./hunt";
 import { openChest, trackQuests } from "./quests";
 import { trackReports } from "./reports";
@@ -42,6 +42,7 @@ import { spyOn } from "./spy";
 import { countAttack, humanTarget, reinforceAlly, spyHuman, versusBlock } from "./versus";
 import type { VersusContext } from "./versus";
 import { orderTier, seasonDay } from "./unlock";
+import { orderNeeds } from "./buildings";
 import { buyMutation, chooseMutation } from "./mutation-shop";
 import { migrate, startMove, waitsForMove } from "./moves";
 import type { MoveContext } from "./moves";
@@ -52,7 +53,7 @@ import { cancelReturnMs, preyOffer, visiblePrey } from "./world";
 
 type Outcome =
   | { readonly state: PlayerState; readonly events: readonly GameEvent[] }
-  | { readonly error: OrderErrorCode };
+  | { readonly error: OrderErrorCode; readonly missing?: readonly OrganelleNeed[] };
 
 function harvest(state: PlayerState, taps: number): Outcome {
   const interval = BALANCE.tap.minIntervalMs;
@@ -604,10 +605,13 @@ export function applyOrder(
   const before = advance(state, now);
   const opened = orderTier(order.type) <= before.state.tier || previewed(order.type, context);
   if (!opened) return { ok: false, error: "locked" };
+  // Passé le palier, la mécanique demande encore son bâtiment (ADR 0104) : le refus dit lequel.
+  const missing = orderNeeds(before.state, order.type);
+  if (missing.length > 0) return { ok: false, error: "needsOrganelle", missing };
   // Pendant un trajet, aucune cellule ne sort, et on ne remonte pas.
   if (waitsForMove(before.state, order.type)) return { ok: false, error: "moving" };
   const executed = dispatch(before.state, order, context);
-  if ("error" in executed) return { ok: false, error: executed.error };
+  if ("error" in executed) return { ok: false, ...executed };
   // Un chantier lancé dans une alliance : l'aide part toute seule.
   const helped = autoHelp(executed.state, now);
   const outcome = { state: helped.state, events: [...executed.events, ...helped.events] };

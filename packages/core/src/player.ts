@@ -70,7 +70,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 22,
+    version: 23,
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
@@ -792,7 +792,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     throw new TypeError("sauvegarde invalide : carte");
   }
   return {
-    version: 22,
+    version: 23,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance),
@@ -855,7 +855,8 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     seasonStart,
     now,
     resources: readCounts<ResourceId>(RESOURCE_IDS, raw.resources, beforeHunt ? ["proteins"] : []),
-    organelles: readOrganelles(raw.organelles, version),
+    // Les bâtiments : ceux venus depuis, et les quatre de la version 23 (ADR 0104).
+    organelles: readOrganelles(raw.organelles, version, tier),
     construction: readConstruction(raw.construction),
     mutations: readMutations(raw.mutations),
     mutationOffer: raw.mutationOffer === null ? null : readMutations(raw.mutationOffer),

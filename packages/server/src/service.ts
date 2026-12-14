@@ -16,7 +16,14 @@ import {
   summarizeAbsence,
   withCrowd,
 } from "@o27/core";
-import type { AbsenceSummary, Crowd, GameEvent, OrderErrorCode, PlayerState } from "@o27/core";
+import type {
+  AbsenceSummary,
+  Crowd,
+  GameEvent,
+  OrderErrorCode,
+  OrganelleNeed,
+  PlayerState,
+} from "@o27/core";
 import { OrderRequestSchema } from "@o27/data";
 import { afterCommit, contextFor, settleDue } from "./war";
 import type { WarRepository } from "./war";
@@ -26,7 +33,12 @@ import type { PoliticsRepository } from "./politics";
 /** Ce qu'un ordre a donné. Enregistré tel quel : le rejouer renvoie la même chose. */
 export type Outcome =
   | { readonly ok: true; readonly events: readonly GameEvent[] }
-  | { readonly ok: false; readonly error: OrderErrorCode };
+  | {
+      readonly ok: false;
+      readonly error: OrderErrorCode;
+      /** Le bâtiment et le niveau qui manquent, pour que l’écran dise le chemin (ADR 0104). */
+      readonly missing?: readonly OrganelleNeed[];
+    };
 
 export interface StoredPlayer {
   /** État sérialisé par `core`. */
@@ -204,7 +216,7 @@ export async function handleOrder(
     const state = stampPresence(kept, kept.now);
     const outcome: Outcome = result.ok
       ? { ok: true, events: [...step.events, ...result.events] }
-      : { ok: false, error: result.error };
+      : { ok: false, error: result.error, ...(result.missing ? { missing: result.missing } : {}) };
 
     const written = await deps.repo.commit({
       playerId,

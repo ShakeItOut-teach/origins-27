@@ -168,7 +168,8 @@ function withoutFoeAt(value: unknown): string {
  * 18, les branches des 27 chemins, absentes ici aussi ; la version 19, les ennemis déjà pillés,
  * absents ici (ADR 0080) ; la version 20, la minute pour annuler un lancement (QV-12), retirée
  * de l'empreinte ; la version 21, le cliché de présence, absent ici (rien ne le pose dans le moteur) ;
- * la version 22, la file des naissances, vide ici et donc pas écrite (ADR 0096).
+ * la version 22, la file des naissances, vide ici et donc pas écrite (ADR 0096) ; la version 23,
+ * les quatre bâtiments de l’ADR 0104, jamais bâtis ici et retirés de l’empreinte.
  * L'empreinte reste ainsi comparable à celle d'avant.
  */
 function asVersion11(state: PlayerState): string {
@@ -176,12 +177,26 @@ function asVersion11(state: PlayerState): string {
     string,
     unknown
   >;
-  if (version !== 22) throw new Error("une autre version");
+  const organelles = rest.organelles;
+  if (version !== 23) throw new Error("une autre version");
+  if (typeof organelles !== "object" || organelles === null) throw new Error("sans organites");
+  const { plasmid, reticulum, symbiosome, junctions, ...older } = organelles as Record<
+    string,
+    unknown
+  >;
+  if ([plasmid, reticulum, symbiosome, junctions].some((level) => level !== 0)) {
+    throw new Error("un bâtiment de l’ADR 0104 bâti");
+  }
   if (place !== null || move !== null) throw new Error("une absence sans déplacement");
   if (undo !== undefined && (typeof undo !== "object" || undo === null)) {
     throw new Error("une minute pour annuler mal écrite");
   }
-  return withoutFoeAt({ version: 11, ...rest });
+  // Les organites gardent leur place dans la sauvegarde : l’empreinte dépend de l’ordre des clés.
+  const kept = Object.entries(rest).map(([key, entry]) => [
+    key,
+    key === "organelles" ? older : entry,
+  ]);
+  return withoutFoeAt({ version: 11, ...Object.fromEntries(kept) });
 }
 
 /**

@@ -13,4 +13,10 @@ export const ORGANELLE_ANGLE: Readonly<Record<OrganelleId, number>> = {
   nucleus: 0,
   lysosome: (168 * Math.PI) / 180,
   receptor: (118 * Math.PI) / 180,
+  // Provisoire (ADR 0104) : les quatre bâtiments nouveaux prennent la place d’un voisin, en
+  // attendant que l’interface leur en donne une.
+  plasmid: (-145 * Math.PI) / 180,
+  reticulum: (35 * Math.PI) / 180,
+  symbiosome: (90 * Math.PI) / 180,
+  junctions: (118 * Math.PI) / 180,
 };
