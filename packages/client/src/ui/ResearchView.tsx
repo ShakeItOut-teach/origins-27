@@ -1,14 +1,18 @@
 import type { PlayerState } from "@o27/core";
 import type { Order, OrganelleId, TextKey } from "@o27/data";
-import type { ResearchPart } from "../game/research";
+import { useId, useState } from "react";
+import { helpOnVisit, researchHelp, toggleHelp } from "../game/research";
+import type { OpenHelp, ResearchPart } from "../game/research";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CompanionPanel } from "./CompanionPanel";
 import { DrillPanel } from "./DrillPanel";
 import { EvolutionPanel } from "./EvolutionPanel";
 import { GenesPanel } from "./GenesPanel";
+import { HelpFold } from "./HelpFold";
 import { OrganelleIcon } from "./icons";
 import { PageHead } from "./PageHead";
+import "./ResearchView.css";
 
 interface Props {
   readonly state: PlayerState;
@@ -39,11 +43,31 @@ export function ResearchView({
 }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const nucleus = state.organelles.nucleus;
+  // L'aide repliée de la rubrique se referme quand on change de rubrique : l'état est remis à
+  // jour pendant le rendu, sans attendre un effet (`helpOnVisit`).
+  const [helpOpen, setHelpOpen] = useState<OpenHelp>(null);
+  const shownHelp = helpOnVisit(helpOpen, part);
+  if (shownHelp !== helpOpen) setHelpOpen(shownHelp);
+  const helpId = useId();
+  const help = researchHelp(part, state, families);
 
   return (
     <section className="research" data-testid="research-view">
       <div className="research-body" data-testid={`research-${part}`}>
-        <PageHead title={t(`research.title.${part}`)} />
+        <div className="research-head">
+          <PageHead title={t(`research.title.${part}`)} />
+          {help !== null && (
+            <HelpFold
+              lang={lang}
+              text={t(help.text)}
+              open={shownHelp === part}
+              onToggle={() => {
+                setHelpOpen(toggleHelp(shownHelp, part));
+              }}
+              id={helpId}
+            />
+          )}
+        </div>
         {part === "cell" && (
           <>
             <button
@@ -65,7 +89,6 @@ export function ResearchView({
             </button>
             {nucleus === 0 && <p className="sheet-role">{t("research.cell.needsNucleus")}</p>}
             <EvolutionPanel state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
-            {nucleus > 0 && <p className="sheet-role">{t("research.cell.text")}</p>}
           </>
         )}
         {part === "troops" && (

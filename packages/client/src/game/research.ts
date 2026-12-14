@@ -2,6 +2,8 @@
  * L'onglet Évoluer (ADR 0062) : tout ce qui fait évoluer l'organisme, rangé au même endroit.
  * Chaque rubrique suit la table de déblocage : elle n'existe qu'à partir de son palier.
  */
+import type { PlayerState } from "@o27/core";
+import type { TextKey } from "@o27/data";
 import { isVisible } from "./unlock";
 
 /** Les évolutions du Noyau, la recherche militaire, les gènes, le compagnon. */
@@ -16,4 +18,47 @@ export function researchParts(tier: number): ResearchPart[] {
   if (isVisible("hunt", tier)) parts.push("genes");
   if (isVisible("companion", tier)) parts.push("companion");
   return parts;
+}
+
+/** L'aide d'une rubrique : la phrase repliée derrière son « ? ». */
+export interface ResearchHelp {
+  readonly text: TextKey;
+}
+
+/**
+ * La phrase d'aide d'une rubrique, repliée derrière un « ? » en tête de page (demande du
+ * propriétaire, 13/12/2026) : la règle qui s'explique une fois, pas à chaque visite. Ce qui
+ * manque pour agir (construire le Noyau) n'est pas une aide : il reste écrit dans la page.
+ */
+export function researchHelp(
+  part: ResearchPart,
+  state: PlayerState,
+  families: boolean,
+): ResearchHelp | null {
+  switch (part) {
+    case "cell":
+      return state.organelles.nucleus > 0 ? { text: "research.cell.text" } : null;
+    case "genes":
+      return { text: families ? "research.genes.families" : "research.genes.text" };
+    case "companion":
+      return { text: "companion.text" };
+    case "troops":
+      return null;
+  }
+}
+
+/** La rubrique dont l'aide est ouverte ; `null` : aucune. */
+export type OpenHelp = ResearchPart | null;
+
+/** Un toucher sur le « ? » de la rubrique : il ouvre son aide, ou la referme si elle l'était. */
+export function toggleHelp(open: OpenHelp, part: ResearchPart): OpenHelp {
+  return open === part ? null : part;
+}
+
+/**
+ * L'aide quand la rubrique montrée est `part` : elle reste ouverte sur la rubrique où on l'a
+ * ouverte, et se referme dès qu'on change de rubrique. Revenir ensuite ne la rouvre pas.
+ */
+export function helpOnVisit(open: OpenHelp, part: ResearchPart): OpenHelp {
+  return open === part ? open : null;
 }
