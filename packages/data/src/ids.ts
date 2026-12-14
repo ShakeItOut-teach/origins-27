@@ -211,25 +211,9 @@ export const REWARD_CHEST_KINDS = [
 ] as const;
 export type RewardChestKind = (typeof REWARD_CHEST_KINDS)[number];
 
-/** Les sortes de rapports du journal. */
-export const REPORT_KINDS = [
-  "raid",
-  "defense",
-  "hunt",
-  "harvest",
-  "leviathan",
-  "famine",
-  "escort",
-  "turnback",
-] as const;
-export type ReportKind = (typeof REPORT_KINDS)[number];
-
-/**
- * Pourquoi le rival annoncé a fait demi-tour sans combat (ADR 0105) : devenu allié, remplacé par
- * un vrai joueur, la cellule plus parmi ses voisins, ou protégée par sa nuit.
- */
-export const TURNBACK_REASONS = ["ally", "human", "away", "night"] as const;
-export type TurnbackReason = (typeof TURNBACK_REASONS)[number];
+/** Les sortes de rapports et les raisons d'un demi-tour, dans `report-ids.ts`. */
+export { REPORT_KINDS, TURNBACK_REASONS } from "./report-ids";
+export type { ReportKind, TurnbackReason } from "./report-ids";
 
 /** Les quatre familles de gènes. Trois gènes d'une même famille ouvrent une lignée. */
 export const GENE_FAMILIES = ["metabolism", "predation", "mobility", "resilience"] as const;
