@@ -1,0 +1,35 @@
+/* La croix gravée qui ferme une fenêtre (charte, G-17) : la gravure seule, dans la zone du doigt. */
+.glyph-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.glyph-close:active {
+  transform: translateY(1px);
+  transition: transform var(--dur-press) var(--ease-precise);
+}
+
+.glyph-close:focus-visible {
+  outline: 3px solid var(--prussian);
+  outline-offset: 2px;
+}
+
+.glyph-close-art {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glyph-close:active {
+    transform: none;
+  }
+}

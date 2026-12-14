@@ -7,7 +7,7 @@ import "./DropButtons.css";
 
 /**
  * Les boutons gravés de la goutte, sans texte (ADR 0090) : l'océan, et dessous la récolte auto,
- * une coche au coin quand elle est en marche (ADR 0101). Tous deux à droite : à gauche, la
+ * à l'encre quand elle est en marche (ADR 0101). Tous deux à droite : à gauche, la
  * colonne des repères les cachait.
  */
 export function DropButtons(props: {
@@ -27,7 +27,7 @@ export function DropButtons(props: {
           lang={props.lang}
           on={props.autoHarvest}
           below={props.showWorld}
-          onToggle={(on) => props.onOrder({ type: "setAutoHarvest", on })}
+          onOrder={props.onOrder}
         />
       )}
       {props.showWorld && (

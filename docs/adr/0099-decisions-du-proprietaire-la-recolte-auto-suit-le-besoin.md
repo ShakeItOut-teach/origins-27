@@ -46,7 +46,7 @@ chercher du sucre, jusqu'à remplir la réserve de sucre.
      besoin ne fait pas partir les cellules au bout de l'océan.
 4. **La phrase sous le bouton** le disait, jusqu'à l'ADR 0101, qui l'a retirée avec l'interrupteur écrit : « Après chaque récolte, vos cellules repartent seules
    chercher la ressource qui manque le plus à votre cellule, au plus près, tant qu'il reste
-   énergie et place. » Elle simplifie le cas de l'océan, où un gisement garni passe avant le
+   énergie et place. » Elle simplifiait le cas de l'océan, où un gisement garni passe avant le
    besoin (point 2).
 
 ## Conséquences

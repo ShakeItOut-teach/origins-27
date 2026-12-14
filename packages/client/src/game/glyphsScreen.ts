@@ -6,7 +6,7 @@
 import type { Layer } from "./engrave";
 import { beads, blot, body, circle, dot, ellipse, spokes, star, stroke } from "./engrave";
 
-export type ScreenGlyph = "account" | "day" | "help" | "alert" | "tuto" | "events";
+export type ScreenGlyph = "account" | "day" | "help" | "alert" | "tuto" | "events" | "close";
 
 const BUOY_BANDS = [45, 135, 225, 315];
 const DEG = Math.PI / 180;
@@ -122,5 +122,13 @@ export const SCREEN_GLYPHS: Readonly<Record<ScreenGlyph, readonly Layer[]>> = {
     stroke("M15 5.4v8.4M33 5.4v8.4", 2.6),
     stroke(CALENDAR_DOTS, 2),
     body(star([24, 29.4], 7.6, 3.2), { wash: "gamboge", line: 1.6 }),
+  ],
+
+  // Fermer une fenêtre (charte, G-17) : la croix gravée, deux barres croisées.
+  close: [
+    body(
+      "M24 19.76L34.88 8.88L39.12 13.12L28.24 24L39.12 34.88L34.88 39.12L24 28.24L13.12 39.12L8.88 34.88L19.76 24L8.88 13.12L13.12 8.88z",
+      { wash: "soft", hatch: { from: 52, cross: 64 } },
+    ),
   ],
 };

@@ -2,7 +2,7 @@
 
 Date : 2026-12-10 · État : acceptée (demande du propriétaire du 10/12/2026) ; changée en partie
 par l'ADR 0097 (le point 4, la goutte à la place du microscope). La récolte auto, écrite en mots
-sous la goutte par l'ADR 0097, est revenue en bouton gravé avec sa coche (ADR 0101)
+sous la goutte par l'ADR 0097, est revenue en bouton gravé, sans coche (ADR 0101)
 
 ## Contexte
 

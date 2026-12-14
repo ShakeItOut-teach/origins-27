@@ -4,10 +4,17 @@
  * s'ouvre plus jamais sur cet appareil. Un stockage absent, bloqué, plein ou abîmé ne casse
  * rien : la fenêtre s'ouvre de nouveau, ou on oublie simplement d'écrire.
  */
+import type { Gesture, Order } from "@o27/data";
 
 type Shelf = Pick<Storage, "getItem" | "setItem">;
 
-export const AUTO_HARVEST_UNDERSTOOD_KEY = "o27.recolte-auto.comprise";
+export const AUTO_HARVEST_UNDERSTOOD_KEY = "o27.recolte-auto.comprise.v1";
+
+/** Ce dont les décisions ont besoin : le stockage de l'appareil et le compte des gestes. */
+export interface NoticeDevice {
+  readonly storage: Shelf | null;
+  readonly note: (gesture: Gesture) => void;
+}
 
 /** Vrai si le joueur a déjà coché « J'ai compris » sur cet appareil. */
 export function readUnderstood(storage: Shelf | null): boolean {
@@ -40,6 +47,30 @@ export function showsNotice(toggle: {
   readonly understood: boolean;
 }): boolean {
   return toggle.on && toggle.accepted && !toggle.understood;
+}
+
+/**
+ * Un toucher sur le bouton : l'ordre demande l'état contraire. Renvoie vrai si la fenêtre
+ * s'ouvre, et compte alors `autoHarvestNotice`.
+ */
+export function toggleAutoHarvest(
+  on: boolean,
+  send: (order: Order) => boolean,
+  device: NoticeDevice,
+): boolean {
+  const next = !on;
+  const accepted = send({ type: "setAutoHarvest", on: next });
+  const opens = showsNotice({ on: next, accepted, understood: readUnderstood(device.storage) });
+  if (opens) device.note("autoHarvestNotice");
+  return opens;
+}
+
+/**
+ * La fenêtre se ferme. « J'ai compris » coché : l'appareil le retient et `autoHarvestUnderstood`
+ * est compté (seulement s'il a pu l'écrire). Non coché : rien.
+ */
+export function closeNotice(understood: boolean, device: NoticeDevice): void {
+  if (understood && saveUnderstood(device.storage)) device.note("autoHarvestUnderstood");
 }
 
 /** Le stockage de l'appareil, ou `null` s'il n'y en a pas (rendu hors navigateur, accès refusé). */

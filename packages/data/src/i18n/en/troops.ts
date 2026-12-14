@@ -174,9 +174,6 @@ export const enTroops = {
   "action.drill": "Research",
   "drills.done": "Power acquired",
   "autoHarvest.name": "Automatic harvest",
-  "autoHarvest.voiceOn": "Automatic harvest: on",
-  "autoHarvest.voiceOff": "Automatic harvest: off",
-  "autoHarvest.mark": "✓",
   "autoHarvest.notice": "Harvests automatically for you. Careful: it uses energy.",
   "autoHarvest.understood": "I understand",
 

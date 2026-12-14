@@ -30,17 +30,18 @@ const disk = (
 const appCss = disk.readFileSync(new URL("../theme/app.css", import.meta.url), "utf8");
 
 describe("les boutons gravés de la goutte (ADR 0090, ADR 0101)", () => {
-  it("la récolte auto en marche : bouton allumé, coche au coin, son état dit en entier", () => {
+  it("la récolte auto en marche : bouton à l'encre, son état dit par aria-pressed (G-07)", () => {
     const on = html(true);
-    expect(on).toContain('aria-label="Récolte automatique : activée"');
+    expect(on).toContain('aria-label="Récolte automatique"');
     expect(on).toContain('aria-pressed="true"');
-    expect(on).toMatch(/data-testid="auto-harvest-mark">✓</);
-    expect(html(true, "en")).toContain('aria-label="Automatic harvest: on"');
+    expect(on).toMatch(/class="lens-pill lens-glyph is-on/);
+    expect(on).not.toContain("auto-harvest-mark");
+    expect(html(true, "en")).toContain('aria-label="Automatic harvest"');
   });
 
   it("à l'arrêt : ni allumé ni coche ; avant son palier, pas de bouton du tout", () => {
     const off = html(false);
-    expect(off).toContain('aria-label="Récolte automatique : désactivée"');
+    expect(off).toContain('aria-label="Récolte automatique"');
     expect(off).not.toContain("auto-harvest-mark");
     expect(off).toContain('aria-pressed="false"');
     expect(html(null)).not.toContain('data-testid="auto-harvest"');
@@ -48,10 +49,10 @@ describe("les boutons gravés de la goutte (ADR 0090, ADR 0101)", () => {
     expect(html(null, "fr", false)).toBe("");
   });
 
-  it("les deux boutons sont des icônes gravées, sans rien d'écrit hors de la coche", () => {
+  it("les deux boutons sont des icônes gravées, sans rien d'écrit, sans coche (G-03)", () => {
     const markup = html(true);
     expect(markup.match(/<svg/g)).toHaveLength(2);
-    expect(markup.replace(/<[^>]*>/g, "")).toBe("✓");
+    expect(markup.replace(/<[^>]*>/g, "")).toBe("");
   });
 
   it("la récolte auto se range sous l'océan ; sans océan, elle prend sa place en haut", () => {

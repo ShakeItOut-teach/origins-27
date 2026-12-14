@@ -136,6 +136,7 @@ function useTaps(
       if (!(target instanceof Element)) return;
       const tap = {
         inKnow: target.closest("[data-tuto-know]") !== null,
+        veilOpen: veilOpen(),
         hits: (mark: TutorialMark) => target.closest(MARK_SELECTORS[mark]) !== null,
       };
       apply(tapped(current.current, tap, sceneOf(latest.current)));

@@ -173,9 +173,6 @@ export const frTroops = {
   "action.drill": "Rechercher",
   "drills.done": "Pouvoir acquis",
   "autoHarvest.name": "Récolte automatique",
-  "autoHarvest.voiceOn": "Récolte automatique : activée",
-  "autoHarvest.voiceOff": "Récolte automatique : désactivée",
-  "autoHarvest.mark": "✓",
   "autoHarvest.notice": "Récolte automatiquement pour vous. Attention, consomme l’énergie.",
   "autoHarvest.understood": "J’ai compris",
 
