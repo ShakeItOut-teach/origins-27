@@ -36,8 +36,8 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
   });
 
   it("les textes du Réticulum disent ce que fait son effet : il accélère les évolutions (C-15)", () => {
-    // L'effet « research » ne raccourcit que les évolutions ; la recherche militaire est
-    // immédiate, il l'ouvre seulement.
+    // L'effet « research » raccourcit les évolutions et la recherche des rangs (lot 3) ; la
+    // recherche militaire est immédiate, il l'ouvre seulement.
     expect(BALANCE.organelles.reticulum.effect.kind).toBe("research");
     for (const text of [fr["organelle.reticulum.role"], fr["update.reticulumArrives"]]) {
       expect(text).toMatch(/accélère les évolutions/);
@@ -45,6 +45,11 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     for (const text of [en["organelle.reticulum.role"], en["update.reticulumArrives"]]) {
       expect(text).toMatch(/evolutions faster|speeds up evolutions/);
     }
+  });
+
+  it("sa fiche dit qu'il abrite aussi la recherche des rangs des cellules filles (lot 3, C-15)", () => {
+    expect(fr["organelle.reticulum.role"]).toMatch(/rangs des cellules filles/);
+    expect(en["organelle.reticulum.role"]).toMatch(/rank research/);
   });
 
   it("ce que chaque bâtiment abrite : sept ordres, et jamais avant le palier du bâtiment", () => {

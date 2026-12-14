@@ -9,7 +9,7 @@ export const enBuildings = {
     "The gene notebook: it sells mutations and expresses evolutions. The higher it is, the cheaper a mutation, and the further an evolution can go.",
   "organelle.reticulum.name": "Reticulum",
   "organelle.reticulum.role":
-    "The laboratory: it opens military research. Every level makes evolutions faster.",
+    "The laboratory: it opens military research and daughter cell rank research. Every level makes evolutions faster, and rank research too.",
   "lexicon.reticulum":
     "A folded network of membranes near the nucleus, where the cell puts its proteins together.",
   "organelle.symbiosome.name": "Symbiosome",
