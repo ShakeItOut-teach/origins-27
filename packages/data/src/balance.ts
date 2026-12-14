@@ -10,6 +10,7 @@ import { RIVALS } from "./rivals";
 import { TROOPS } from "./troops";
 import { PATHS } from "./paths";
 import { ORGANELLES } from "./organelles";
+import { EVOLUTIONS } from "./evolutions";
 
 export const BALANCE: Balance = BalanceSchema.parse({
   tap: { yieldMilli: 100, minIntervalMs: 100, burst: 30 },
@@ -51,92 +52,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     costGrowthPercent: 150,
     timeGrowthPercent: 180,
   },
-  evolutions: {
-    venom: {
-      branch: "combat",
-      stat: "attack",
-      percentPerLevel: 4,
-      cost: { sugar: 150, bricks: 320, proteins: 25 },
-      seconds: 600,
-    },
-    frenzy: {
-      branch: "combat",
-      stat: "trainTime",
-      percentPerLevel: -5,
-      cost: { sugar: 150, bricks: 320, proteins: 25 },
-      seconds: 600,
-    },
-    plunder: {
-      branch: "combat",
-      stat: "carry",
-      percentPerLevel: 8,
-      cost: { sugar: 150, bricks: 320, proteins: 25 },
-      seconds: 600,
-    },
-    pursuit: {
-      branch: "combat",
-      stat: "travelTime",
-      percentPerLevel: -4,
-      cost: { sugar: 150, bricks: 320, proteins: 25 },
-      seconds: 600,
-    },
-    shell: {
-      branch: "defense",
-      stat: "defense",
-      percentPerLevel: 6,
-      cost: { sugar: 120, bricks: 480, proteins: 15 },
-      seconds: 600,
-    },
-    frugal: {
-      branch: "defense",
-      stat: "upkeep",
-      percentPerLevel: -2,
-      cost: { sugar: 120, bricks: 480, proteins: 15 },
-      seconds: 600,
-    },
-    reserve: {
-      branch: "defense",
-      stat: "storage",
-      percentPerLevel: 10,
-      cost: { sugar: 120, bricks: 480, proteins: 15 },
-      seconds: 600,
-    },
-    repair: {
-      branch: "defense",
-      stat: "buildTime",
-      percentPerLevel: -5,
-      cost: { sugar: 120, bricks: 480, proteins: 15 },
-      seconds: 600,
-    },
-    enzymes: {
-      branch: "harvest",
-      stat: "sugarProduction",
-      percentPerLevel: 5,
-      cost: { sugar: 140, bricks: 400, proteins: 15 },
-      seconds: 600,
-    },
-    synthesis: {
-      branch: "harvest",
-      stat: "bricksProduction",
-      percentPerLevel: 5,
-      cost: { sugar: 140, bricks: 400, proteins: 15 },
-      seconds: 600,
-    },
-    foraging: {
-      branch: "harvest",
-      stat: "gather",
-      percentPerLevel: 8,
-      cost: { sugar: 140, bricks: 400, proteins: 15 },
-      seconds: 600,
-    },
-    digestion: {
-      branch: "harvest",
-      stat: "huntProteins",
-      percentPerLevel: 6,
-      cost: { sugar: 140, bricks: 400, proteins: 15 },
-      seconds: 600,
-    },
-  },
+  evolutions: EVOLUTIONS,
   companion: {
     tier: 8,
     sharePrices: [30, 60, 100, 150, 220],
