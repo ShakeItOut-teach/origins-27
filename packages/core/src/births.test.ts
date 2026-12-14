@@ -167,7 +167,8 @@ function withoutFoeAt(value: unknown): string {
  * (ADR 0070) ; la version 15, le pigment de la cellule, absent ici (ADR 0075) ; les versions 16 à
  * 18, les branches des 27 chemins, absentes ici aussi ; la version 19, les ennemis déjà pillés,
  * absents ici (ADR 0080) ; la version 20, la minute pour annuler un lancement (QV-12), retirée
- * de l'empreinte ; la version 21, le cliché de présence, absent ici (rien ne le pose dans le moteur).
+ * de l'empreinte ; la version 21, le cliché de présence, absent ici (rien ne le pose dans le moteur) ;
+ * la version 22, la file des naissances, vide ici et donc pas écrite (ADR 0096).
  * L'empreinte reste ainsi comparable à celle d'avant.
  */
 function asVersion11(state: PlayerState): string {
@@ -175,7 +176,7 @@ function asVersion11(state: PlayerState): string {
     string,
     unknown
   >;
-  if (version !== 21) throw new Error("une autre version");
+  if (version !== 22) throw new Error("une autre version");
   if (place !== null || move !== null) throw new Error("une absence sans déplacement");
   if (undo !== undefined && (typeof undo !== "object" || undo === null)) {
     throw new Error("une minute pour annuler mal écrite");

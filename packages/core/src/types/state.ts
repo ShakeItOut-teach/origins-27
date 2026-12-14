@@ -154,6 +154,17 @@ export interface Training {
   readonly nextAt: number;
 }
 
+/**
+ * Un lot de naissances en file, payé d'avance : il commence quand le lot d'avant s'achève
+ * (ADR 0096). Depuis la version 22 de l'état.
+ */
+export interface QueuedTraining {
+  readonly troop: TroopId;
+  readonly count: number;
+  /** Ce qui a été payé pour tout le lot, en millionièmes. */
+  readonly paid: Readonly<Record<ResourceId, number>>;
+}
+
 export interface Quest {
   readonly id: QuestId;
   /** Objectif et avancement : un nombre de fois, ou une quantité en millionièmes d'unité. */
@@ -190,7 +201,7 @@ export interface CellMove {
 }
 
 export interface PlayerState {
-  readonly version: 21;
+  readonly version: 22;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -273,6 +284,8 @@ export interface PlayerState {
   /** Cellules filles à la maison, par type. */
   readonly troops: Readonly<Record<TroopId, number>>;
   readonly training: Training | null;
+  /** Les lots de naissances qui attendent derrière celui en cours, dans l'ordre (ADR 0096). */
+  readonly trainingQueue: readonly QueuedTraining[];
   readonly hunt: Hunt | null;
   /** Quêtes du jour ; `null` tant que le joueur n'y a pas droit. */
   readonly quests: DailyQuests | null;

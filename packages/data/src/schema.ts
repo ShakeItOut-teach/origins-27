@@ -23,6 +23,7 @@ import { PathsSchema } from "./paths";
 
 const positiveInt = z.number().int().positive();
 const nonNegativeInt = z.number().int().nonnegative();
+const percent = z.number().int().min(1).max(100);
 
 const curve = CurveSchema;
 
@@ -218,8 +219,11 @@ const BalanceFields = z.strictObject({
    * L'entretien : chaque cellule fille vivante consomme du sucre, en millièmes d'unité par
    * seconde. C'est ce qui limite la taille d'une armée, et non plus un plafond.
    */
-  /** Le bouton « Max » des naissances dépense au plus ce pourcentage de chaque ressource. */
-  training: z.strictObject({ maxSpendPercent: z.number().int().min(1).max(100) }),
+  /**
+   * Le bouton « Max » des naissances dépense au plus ce pourcentage de chaque ressource ; derrière
+   * le lot qui naît, au plus `queueSize` lots attendent leur tour (ADR 0096).
+   */
+  training: z.strictObject({ maxSpendPercent: percent, queueSize: positiveInt }),
   troopUpkeep: z.strictObject({
     milliPerSecond: positiveInt,
     /**
