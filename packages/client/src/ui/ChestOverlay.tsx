@@ -2,7 +2,7 @@ import type { TextKey } from "@o27/data";
 import { useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { ChestLoot } from "../game/chestLoot";
-import { lootLaunches, sendLootHome } from "../game/lootFlight";
+import { FLYING, lootLaunches, sendLootHome } from "../game/lootFlight";
 import { formatAmount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon } from "./icons";
@@ -40,7 +40,7 @@ function lootItems(loot: ChestLoot, lang: Lang): LootItem[] {
     if (loot[id] > 0) {
       items.push({
         key: id,
-        flies: true,
+        flies: FLYING.includes(id),
         node: (
           <>
             <ResourceIcon id={id} />+{formatAmount(loot[id], lang)}
@@ -52,7 +52,7 @@ function lootItems(loot: ChestLoot, lang: Lang): LootItem[] {
   if (loot.energy > 0) {
     items.push({
       key: "energy",
-      flies: true,
+      flies: FLYING.includes("energy"),
       node: (
         <>
           <EnergyIcon />+{loot.energy} {translate(lang, "chest.energy")}
