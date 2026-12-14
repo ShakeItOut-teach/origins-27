@@ -81,6 +81,24 @@ et presque aucun écart refusé par `pnpm check`.
    « Alertes » et ne s'ouvre sur rien. Ces deux demandes passent par une planche, puis par un
    lot qui écrit leurs règles dans la charte.
 
+8. **Les textes des coulisses, et des notes de mise à jour.** Le même jour, il a écrit, mot pour
+   mot :
+
+   > « Je n'aime pas que tu ajoutes à la fin des planches graphiques une texte d'explication que
+   > j'ai donné moi. Tu verbalises tout ce que tu as fait avec mes mots dans les planches, comme
+   > pour celle de fin avec : "Plus rien ne bouge : votre espèce ..." Faisons des patchs notes
+   > qui donnent des traces écrites de ce qui arrive, il y a déjà le planning avec les
+   > échéanciers, pas besoin de l'expliquer ok ? Et c'est un peu partout, en bas des pages ya
+   > quelque chose qui énoncait ma règle, voit pour corriger cela au mieux. Essaie de voir quand
+   > c'est des mots essentiels à la compréhension du jeu et quand c'est plutot ce que tu as
+   > utilisé pour créer la page et qui ne sert pas à l'utilisateur du jeu »
+
+   Notre lecture (de nous, pas de lui) : une phrase du jeu qui reprend une règle de conception,
+   une décision ou une promesse de l'équipe, ou qui annonce ce qui viendra, est retirée ou
+   réécrite ; une règle dont le joueur a besoin pour décider reste. Ce qui arrive dans le jeu
+   s'écrit dans des notes de mise à jour datées. Un inventaire (hors dépôt,
+   `reports/2026-12-14-textes-coulisses.md`) trie les phrases ; un lot les corrige.
+
 ## Conséquences
 
 - Un écart à une règle « Machine » fait échouer `pnpm check` dès que son lot est passé ; un écart à

@@ -5,6 +5,7 @@ import { StillPlate } from "../ui/StillPlate";
 import { drawScene, makeDecor } from "./draw";
 import type { Ripple, Scene } from "./draw";
 import { drawPredator } from "./oceanLife";
+import { reducedMotion, touchRipples } from "../game/motion";
 import { mountPixi } from "./pixiHost";
 
 interface Props {
@@ -36,12 +37,14 @@ export function CellCanvas({ scene, label, onTap, lang }: Props) {
     const onPointer = (event: PointerEvent): void => {
       if (tapRef.current === undefined) return;
       const box = element.getBoundingClientRect();
-      ripples.push({
-        x: event.clientX - box.left,
-        y: event.clientY - box.top,
-        born: performance.now(),
-      });
-      pulse = 1;
+      const still = reducedMotion();
+      const born = performance.now();
+      ripples = touchRipples(
+        ripples,
+        { x: event.clientX - box.left, y: event.clientY - box.top, born },
+        still,
+      );
+      pulse = still ? 0 : 1;
       tapRef.current();
     };
     element.addEventListener("pointerdown", onPointer);

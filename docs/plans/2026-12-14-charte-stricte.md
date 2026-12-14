@@ -13,20 +13,21 @@ ligne.
 
 ### CS-02 — « Réduire les animations » fige les planches
 
+- **Fait :** le 14/12/2026 (branche `charte-stricte`).
 - **Quoi :** G-53. Les trois planches PixiJS s'arrêtent au lieu de ralentir, et ne sont
   redessinées et repeintes que si ce qu'elles montrent change.
 
 ### CS-03 — Les textes des coulisses
 
-- **Quoi :** demande du propriétaire du 14/12 (ADR 0100, à compléter par ses mots). Retirer ou
+- **Quoi :** demande du propriétaire du 14/12 (ADR 0100, point 8, ses mots exacts). Retirer ou
   réécrire les phrases qui énoncent une règle de conception au lieu d'aider à jouer (« aucun
   hasard », pieds de page qui expliquent la page, annonces de « plus tard »). Inventaire :
   `reports/2026-12-14-textes-coulisses.md` (hors dépôt). Une règle nouvelle dans la charte.
 
 ### CS-04 — Les notes de mise à jour
 
-- **Quoi :** même demande. Une trace écrite de ce qui arrive dans le jeu, datée, en français et
-  en anglais ; les annonces de « plus tard » y vont, plus dans les pages.
+- **Quoi :** même demande (ADR 0100, point 8). Une trace écrite de ce qui arrive dans le jeu,
+  datée, en français et en anglais ; les annonces de « plus tard » y vont, plus dans les pages.
 
 ### CS-05 — L'alerte d'attaque
 

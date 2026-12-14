@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { FrameClock, onReducedMotionChange, reducedMotion, runFrame, sameShown } from "./motion";
+import {
+  FrameClock,
+  RIPPLES_MAX,
+  onReducedMotionChange,
+  reducedMotion,
+  runFrame,
+  sameShown,
+  touchRipples,
+} from "./motion";
 
 /** Les sources du jeu telles qu'elles sont écrites (le client n'a pas les types de Node). */
 const disk = (
@@ -111,6 +119,22 @@ describe("réduire les animations : une planche PixiJS immobile (charte G-53)", 
     expect(sameShown([1, 2], [1, 2, 3])).toBe(false);
     expect(sameShown(null, {})).toBe(false);
     expect(sameShown(Number.NaN, Number.NaN)).toBe(true);
+  });
+});
+
+describe("les ronds d'un toucher dans l'eau", () => {
+  it("vivante : chaque toucher en laisse un, au plus RIPPLES_MAX à la fois", () => {
+    let ripples: number[] = [];
+    for (let tap = 1; tap <= RIPPLES_MAX + 5; tap += 1) ripples = touchRipples(ripples, tap, false);
+    expect(ripples).toHaveLength(RIPPLES_MAX);
+    expect(ripples.at(-1)).toBe(RIPPLES_MAX + 5);
+  });
+
+  it("figée : un toucher ne laisse aucun rond, et vide ceux d'avant", () => {
+    let ripples: number[] = [];
+    for (let tap = 1; tap <= 50; tap += 1) ripples = touchRipples(ripples, tap, true);
+    expect(ripples).toEqual([]);
+    expect(touchRipples([1, 2], 3, true)).toEqual([]);
   });
 });
 

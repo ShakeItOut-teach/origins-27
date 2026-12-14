@@ -82,11 +82,14 @@ export class FrameClock {
   plan(moment: FrameMoment): number | null {
     const { now, still, inputs, width, height } = moment;
     const wasStill = this.still;
+    // Vivante, elle redessine de toute façon : on ne compare que figée.
     const changed =
-      this.stale ||
-      width !== this.width ||
-      height !== this.height ||
-      (inputs !== this.shown && !sameShown(inputs, this.shown));
+      still &&
+      wasStill &&
+      (this.stale ||
+        width !== this.width ||
+        height !== this.height ||
+        (inputs !== this.shown && !sameShown(inputs, this.shown)));
     this.still = still;
     this.shown = inputs;
     this.width = width;
@@ -115,4 +118,16 @@ export function runFrame(
   if (time === null) return;
   paint(time);
   present();
+}
+
+/** Au plus, les ronds qu'une suite de touchers laisse dans l'eau en même temps. */
+export const RIPPLES_MAX = 8;
+
+/**
+ * Un toucher laisse un rond dans l'eau : jamais quand la planche est figée, qui ne le
+ * montrerait pas, et au plus `RIPPLES_MAX` à la fois. La liste ne grandit jamais sans fin.
+ */
+export function touchRipples<T>(ripples: readonly T[], ripple: T, still: boolean): T[] {
+  if (still) return [];
+  return [...ripples, ripple].slice(-RIPPLES_MAX);
 }
