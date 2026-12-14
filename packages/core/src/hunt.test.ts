@@ -22,6 +22,7 @@ import {
   canTrain,
   trainMs,
   troopsOwned,
+  troopUpkeepPerHour,
   upkeepRate,
   visiblePrey,
   winChance,
@@ -683,5 +684,36 @@ describe("garanties du moteur avec la chasse", () => {
     expect(() => deserializeState(text.replace(/"prey":"h:[^"]+"/, '"prey":"ailleurs"'))).toThrow(
       TypeError,
     );
+  });
+});
+
+describe("ce que mange une seule cellule fille (troopUpkeepPerHour)", () => {
+  const HOUR_MS = 3_600_000;
+
+  it("sans réduction : sa part d'entretien, à l'heure, en millionièmes de sucre", () => {
+    const state = atTier4();
+    for (const id of TROOP_IDS) {
+      expect(troopUpkeepPerHour(state, id)).toBe(
+        BALANCE.troops[id].upkeep * BALANCE.troopUpkeep.milliPerSecond * HOUR_MS,
+      );
+    }
+  });
+
+  it("la même règle que l'entretien de toute l'armée : n cellules mangent n fois une seule", () => {
+    for (const count of [1, 3, 40]) {
+      const state = atTier4({ hunter: count, guardian: count });
+      const one = troopUpkeepPerHour(state, "hunter") + troopUpkeepPerHour(state, "guardian");
+      expect(upkeepRate(state) * HOUR_MS).toBe(count * one);
+    }
+  });
+
+  it("une réduction d'entretien (la Dormance) la baisse, jamais sous zéro", () => {
+    const plain = atTier4();
+    const dormant: PlayerState = { ...plain, mutations: [...plain.mutations, "dormancy"] };
+    const raw = BALANCE.troops.hunter.upkeep * BALANCE.troopUpkeep.milliPerSecond * HOUR_MS;
+    const percent = BALANCE.mutations.dormancy.percent;
+    expect(troopUpkeepPerHour(dormant, "hunter")).toBe(Math.floor((raw * (100 + percent)) / 100));
+    expect(troopUpkeepPerHour(dormant, "hunter")).toBeLessThan(troopUpkeepPerHour(plain, "hunter"));
+    expect(troopUpkeepPerHour(dormant, "hunter")).toBeGreaterThan(0);
   });
 });
