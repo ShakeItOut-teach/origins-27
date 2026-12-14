@@ -3,7 +3,7 @@
  * et sa Paroi le défendent. Aucun hasard dans l'issue : la plus forte des deux forces l'emporte.
  */
 import { BALANCE, TROOP_IDS } from "@o27/data";
-import type { TroopId } from "@o27/data";
+import type { TroopId, TurnbackReason } from "@o27/data";
 import { defenseTroops, line, side, withFoeAt } from "./battle";
 import { combatLossPercent, partySize, spared, takeLosses } from "./hunt";
 import { nextDelay, nightEnd } from "./protection";
@@ -206,18 +206,35 @@ function plan(state: PlayerState, arrivesAt: number, at: number): PlayerState {
   return { ...state, incoming };
 }
 
+/** Le rapport d'un demi-tour : le rival annoncé, et pourquoi il n'est pas venu (ADR 0105). */
+function turnedBack(rival: string, at: number, reason: TurnbackReason): GameEvent {
+  return { type: "attackTurnedBack", at, rival, reason };
+}
+
+/**
+ * Pourquoi ce rival ne peut plus attaquer : un vrai joueur tient sa case, il porte la bannière du
+ * joueur, ou il n'est plus parmi ses voisins proches.
+ */
+function whyNot(state: PlayerState, rival: string): TurnbackReason {
+  const near = nearRivals(state).find((one) => one.id === rival);
+  if (near === undefined) return "away";
+  return near.human ? "human" : "ally";
+}
+
 /**
  * L'attaque prévue arrive. Personne n'attaque un joueur dans sa nuit : le rival revient après.
  * Sinon, le rival annoncé attaque. S'il ne le peut plus (devenu allié, tenu par un vrai joueur,
  * plus parmi les voisins), son groupe fait demi-tour sans combat, et la prochaine attaque est
- * programmée comme quand personne n'est autour (ADR 0105).
+ * programmée comme quand personne n'est autour (ADR 0105). Un demi-tour après une annonce se
+ * raconte dans les rapports, avec sa raison, pour que le joueur comprenne pourquoi.
  */
 export function resolveIncoming(state: PlayerState, at: number): Step {
   const night = nightEnd(state, at);
   if (night > at) {
+    const announced = state.incoming?.arrivesAt === at ? state.incoming : null;
     return {
       state: { ...state, incoming: null, nextRaidAt: night + nextDelay(state, at) },
-      events: [],
+      events: announced === null ? [] : [turnedBack(announced.rival, at, "night")],
     };
   }
   // Annoncée d'avance dans `advance` ; sinon (un appel direct), annoncée à l'instant même.
@@ -228,7 +245,10 @@ export function resolveIncoming(state: PlayerState, at: number): Step {
   const cleared: PlayerState = { ...ready, incoming: null };
   const attacker = attackers(cleared).find((rival) => rival.id === fixed.rival);
   if (attacker === undefined) {
-    return { state: { ...cleared, nextRaidAt: at + nextDelay(cleared, at) }, events: [] };
+    return {
+      state: { ...cleared, nextRaidAt: at + nextDelay(cleared, at) },
+      events: [turnedBack(fixed.rival, at, whyNot(cleared, fixed.rival))],
+    };
   }
   return attackBy(cleared, attacker, at);
 }

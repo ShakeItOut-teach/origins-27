@@ -9,6 +9,8 @@ import { JournalSheet } from "./JournalSheet";
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 9 * DAY_MS;
 const noop = (): void => undefined;
+/** L’espace insécable avant « : » (charte G-35). */
+const NBSP = String.fromCharCode(0xa0);
 
 const lost: Battle = {
   mine: "attacker",
@@ -93,5 +95,26 @@ describe("les rapports, lot 2 du confort de jeu", () => {
     expect(html).not.toContain('data-testid="journal-loss-fix"');
     expect(html).not.toContain('data-testid="journal-again-refusal"');
     expect(html).toContain("Il manquait 121 de force.");
+  });
+});
+
+describe("le demi-tour du rival annoncé (ADR 0105)", () => {
+  it("le titre dit cible changée, disparue ou protégée, et la ligne suivante dit pourquoi", () => {
+    const cases = [
+      ["ally", "cible changée", "Il est devenu votre allié"],
+      ["human", "cible changée", "Un vrai joueur a pris sa place"],
+      ["away", "cible disparue", "plus parmi ses voisins proches"],
+      ["night", "cible protégée", "Votre nuit protégeait votre cellule"],
+    ] as const;
+    for (const [reason, title, why] of cases) {
+      const html = render([report("turnback", { who: "o:12", reason })]);
+      expect(html).toContain(`a fait demi-tour${NBSP}: ${title}`);
+      expect(html).toContain('data-testid="journal-turnback"');
+      expect(html).toContain(why);
+      expect(html).toContain("Aucun combat, rien n’a été pris.");
+      // Aucun combat : pas de rapport de combat à ouvrir, rien de gagné ni de perdu.
+      expect(html).not.toContain('data-testid="journal-battle"');
+      expect(html).not.toContain("cellules perdues");
+    }
   });
 });

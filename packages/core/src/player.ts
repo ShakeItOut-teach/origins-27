@@ -10,7 +10,6 @@ import {
   PLACE_KINDS,
   PREY_KINDS,
   QUEST_IDS,
-  REPORT_KINDS,
   EVOLUTION_IDS,
   GENE_FAMILIES,
   RESOURCE_IDS,
@@ -21,6 +20,7 @@ import { readBattle, writeBattle } from "./save-battle";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
 import { readOrganelles } from "./save-organelles";
+import { PLACE_ID, readReports, writeReports } from "./save-reports";
 import { noChoices } from "./paths";
 import {
   LATER_TROOPS,
@@ -39,7 +39,6 @@ import type {
   Duels,
   Escort,
   HumanIntel,
-  Report,
   Companion,
   Research,
   Construction,
@@ -70,7 +69,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 24,
+    version: 25,
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
@@ -166,18 +165,7 @@ export function serializeState(state: PlayerState): string {
     apex: state.apex === null ? null : { endsAt: state.apex.endsAt, place: state.apex.place },
     contest: state.contest === null ? null : { week: state.contest.week, base: state.contest.base },
     ...writeExtras(state),
-    reports: state.reports.map((report) => ({
-      at: report.at,
-      kind: report.kind,
-      won: report.won,
-      who: report.who,
-      sugar: report.sugar,
-      bricks: report.bricks,
-      proteins: report.proteins,
-      lost: report.lost,
-      troops: report.troops,
-      ...(report.battle === undefined ? {} : { battle: writeBattle(report.battle) }),
-    })),
+    reports: writeReports(state.reports),
     seed: state.seed,
     rngState: state.rngState,
     seasonStart: state.seasonStart,
@@ -482,34 +470,6 @@ function readDaily(value: unknown): DailyRecord {
   return { day: value.day, wins: value.wins, losses: value.losses };
 }
 
-const PLACE_ID =
-  /^((h:|r:)?-?\d{1,6}:-?\d{1,6}|o:\d{1,4}|[dpe]:-?\d{1,4}:-?\d{1,4}:\d{1,9}|v:-?\d{1,4}:-?\d{1,4}:\d{1,9}:\d)$/;
-
-function readReports(value: unknown): Report[] {
-  if (!Array.isArray(value)) throw new TypeError("sauvegarde invalide : rapports");
-  return value.map((entry: unknown) => {
-    if (!isRecord(entry)) throw new TypeError("sauvegarde invalide : rapport");
-    const kind = REPORT_KINDS.find((id) => id === entry.kind);
-    const { at, won, who, sugar, bricks, proteins, lost, troops } = entry;
-    if (
-      kind === undefined ||
-      !isCount(at) ||
-      typeof won !== "boolean" ||
-      typeof who !== "string" ||
-      (who !== "" && !PLACE_ID.test(who)) ||
-      !isCount(sugar) ||
-      !isCount(bricks) ||
-      !isCount(proteins) ||
-      !isCount(lost) ||
-      !isCount(troops)
-    ) {
-      throw new TypeError("sauvegarde invalide : rapport");
-    }
-    const report: Report = { at, kind, won, who, sugar, bricks, proteins, lost, troops };
-    return entry.battle === undefined ? report : { ...report, battle: readBattle(entry.battle) };
-  });
-}
-
 function readExpedition(value: unknown): Expedition | null {
   if (value === null) return null;
   if (!isRecord(value)) throw new TypeError("sauvegarde invalide : expédition");
@@ -792,7 +752,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     throw new TypeError("sauvegarde invalide : carte");
   }
   return {
-    version: 24,
+    version: 25,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance),

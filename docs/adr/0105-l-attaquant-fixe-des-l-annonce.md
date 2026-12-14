@@ -1,6 +1,7 @@
 # ADR 0105 — L'attaquant fixé dès l'annonce, et son groupe en route sur la carte
 
-Date : 2026-12-14 · État : accepté ; suite de l'ADR 0102 (« Ce qui attend »)
+Date : 2026-12-14 · État : accepté ; suite de l'ADR 0102 (« Ce qui attend ») ; complété le
+même jour par le rapport du demi-tour (point 7)
 
 ## Contexte
 
@@ -11,6 +12,16 @@ Le 14/12/2026, le propriétaire a demandé, mot pour mot (ADR 0100, point 7) :
 Il a choisi l'option 16A de la planche de l'alerte d'attaque (« 15A 14A 16 A ») : la carte de
 l'océan s'ouvre avec une fiche qui dit qui attaque et l'arrivée. Ce qui n'est pas entre
 guillemets n'est pas de lui.
+
+Après la première mise en ligne, le même jour, il a répondu sur le demi-tour, mot pour mot :
+
+> « Pas besoin, l'écran redevient normal alors qu'il avait les bords rouges à cause de
+> l'attaque. »
+
+(à propos d'un mot dans le journal quand le groupe fait demi-tour), puis :
+
+> « Il faut écrire un message dans les rapports : cible changés, disparue, protégée. Que l'on
+> comprenne pourquoi. »
 
 Avant ce changement, le moteur ne choisissait le rival qui attaque qu'à l'instant du combat
 (`chooseAttacker`, `core/src/incoming.ts`), selon l'état à cet instant. `PlayerState.nextRaidAt`
@@ -41,9 +52,10 @@ ne gardait qu'une heure, et le groupe attaquant ne faisait aucun trajet. La fich
      est programmée comme après une attaque sans voisin : à l'heure prévue plus un délai tiré
      d'après la graine du joueur (`nextDelay`).
    - On ne choisit pas un autre rival à sa place : la fiche aurait annoncé quelqu'un d'autre que
-     celui qui vient. La bande disparaît sans rapport de combat.
+     celui qui vient. La bande disparaît sans rapport de combat ; un rapport de demi-tour dit
+     pourquoi (point 7).
    - La nuit du joueur garde sa règle : personne n'attaque pendant sa nuit, le rival revient
-     après. L'annonce tombe.
+     après. L'annonce tombe, et le rapport de demi-tour le dit (point 7).
 4. **Une attaque déplacée est annoncée de nouveau.** L'annonce ne vaut que pour l'heure prévue
    (`incoming.arrivesAt === nextRaidAt`). Un bouclier, le mode absent ou une attaque du joueur
    peuvent déplacer cette heure : l'ancienne annonce ne compte plus, une nouvelle sera faite à
@@ -65,6 +77,20 @@ ne gardait qu'une heure, et le groupe attaquant ne faisait aucun trajet. La fich
      du rival et le temps avant l'arrivée : un mot double la couleur (charte G-57).
    - Avant l'océan, un voisin de la goutte n'a pas de case sur la carte : la fiche seule le nomme.
    - L'océan s'ouvre toujours centré sur la cellule du joueur, sans marque sur elle (ADR 0102).
+7. **Le demi-tour s'écrit dans les rapports, avec sa raison.** Le journal ne dit rien de plus :
+   la bande rouge qui s'en va suffit à l'instant même. Les rapports, eux, gardent la trace.
+   - Le moteur renvoie l'événement `attackTurnedBack` (le rival, l'heure, la raison), et le
+     journal en fait un rapport de la sorte `turnback`. Rien n'y est gagné ni perdu ; il n'a pas
+     de rapport de combat à ouvrir. Il range avec les combats (onglet « Combats »).
+   - Le titre suit les trois mots du propriétaire, vus depuis le groupe qui venait :
+     « {nom} a fait demi-tour : cible changée » (il est devenu un allié, ou un vrai joueur a pris
+     sa place), « … : cible disparue » (la cellule du joueur n'est plus parmi ses voisins
+     proches), « … : cible protégée » (la nuit du joueur).
+   - Une ligne dessous dit la raison en clair, puis « Aucun combat, rien n'a été pris. »
+   - Les raisons sont `ally`, `human`, `away` et `night` (`TURNBACK_REASONS`, `data/src/ids.ts`).
+     Un vrai joueur qui porte la bannière du joueur compte comme `human`.
+   - Seule une attaque annoncée fait un rapport : sans annonce (un appel direct du moteur), rien
+     n'était montré, rien n'est raconté.
 
 ## La sauvegarde
 
@@ -72,6 +98,13 @@ L'état passe à la version 23. Le champ `incoming` n'est écrit que quand une a
 annoncée : une partie sans annonce s'écrit comme avant. Une partie de la version 22 se relit sans
 annonce ; si son attaque est proche, elle est annoncée au prochain passage du temps. Un exemple
 figé de la version 23 est gardé (`SAVE_V23`, règle B-20). Une annonce abîmée est refusée.
+
+Le rapport de demi-tour fait passer l'état à la version 25 (la version 24 est celle des quatre
+bâtiments, ADR 0104). Un rapport `turnback` porte sa raison (`reason`) ; aucun autre rapport
+n'en porte. Un demi-tour sans raison, une raison inconnue ou une raison sur un autre rapport
+sont refusés. Les rapports sont lus et écrits dans `core/src/save-reports.ts`, sortis de
+`player.ts`. Un exemple figé de la version 25 est gardé (`SAVE_V25`) ; une partie de la version
+24 se relit telle quelle, elle n'a aucun demi-tour.
 
 Le serveur fait passer le temps avec le moteur : l'annonce s'y fait de la même façon, sans
 changement de la base ni de la fonction du serveur. Elle n'entre pas dans la vitrine (B-18) :
@@ -83,8 +116,8 @@ les autres joueurs ne la voient pas.
   (`announceDue`, `incomingRaid`), `core/src/advance.ts` (l'événement `announce`),
   `core/src/save-incoming.ts` ; côté client `game/attack.ts`, `ui/AttackBand.tsx`,
   `ui/Counters.tsx`, `game/oceanScene.ts`, `cell/oceanTrails.ts`, `ui/MoveMarks.tsx` et `.css`.
+  Pour le rapport de demi-tour : `core/src/reports.ts`, `core/src/save-reports.ts`,
+  `data/src/ids.ts`, les textes `reports.turnback.*` et `reports.turnbackWhy.*` (FR/EN), côté
+  client `game/reportText.ts` et `ui/JournalRow.tsx`.
 - **Mesure (C-17) :** aucun geste nouveau. Le toucher sur la bande reste compté (`attackBand`,
-  ADR 0102).
-- **À surveiller :** un groupe qui fait demi-tour ne laisse pas de trace pour le joueur. Si le
-  propriétaire veut le savoir, un mot dans le journal pourra le dire ; ce serait une demande à lui
-  poser.
+  ADR 0102). Le rapport de demi-tour se lit, il n'ajoute aucun bouton.

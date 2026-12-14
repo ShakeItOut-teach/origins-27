@@ -8,7 +8,7 @@ import type { AgainChoice } from "../game/journal";
 import { formatAmount, formatAway, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
-import { hasBattle, reportTitle } from "../game/reportText";
+import { hasBattle, reportTitle, turnbackWhy } from "../game/reportText";
 import type { BattleReport } from "../game/reportText";
 
 /** Ce rapport raconte-t-il une perte de réserves plutôt qu'un gain ? */
@@ -108,8 +108,14 @@ interface NotesProps {
 /** Ce que le rapport dit en plus : d'où venait le rival, la force qui manquait, un refus. */
 function ReportNotes({ report, lang, missing, again }: NotesProps) {
   const t = (key: TextKey): string => translate(lang, key);
+  const why = turnbackWhy(lang, report);
   return (
     <>
+      {why !== null && (
+        <p className="journal-detail" data-testid="journal-turnback">
+          {why}
+        </p>
+      )}
       {(report.kind === "raid" || report.kind === "defense") &&
         report.battle?.foeAt !== undefined && (
           <p className="journal-detail" data-testid="journal-foe-at">
