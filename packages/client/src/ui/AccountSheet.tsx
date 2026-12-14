@@ -15,7 +15,7 @@ import { LegalPanel } from "./LegalPanel";
 import { NotifyEntry, NotifyPanel } from "./NotifyPanel";
 import { SettingsEntries } from "./SettingsEntries";
 import { SoundPanel } from "./SoundPanel";
-import { UpdatesEntry, UpdatesPanel } from "./UpdatesPanel";
+import { UpdatesPanel, openUpdates } from "./UpdatesPanel";
 import { ZoomEntry, ZoomPanel } from "./ZoomPanel";
 import { CheatPanel, StatsPanel } from "./OnDemandViews";
 
@@ -150,15 +150,19 @@ export function AccountSheet(props: Props) {
     return cheatOutcome(found);
   };
 
-  /** Une entrée du menu ; `waiting` y met un point rouge qui compte, et le dit dans son nom. */
-  const entry = (target: Panel, label: TextKey, waiting?: CheatWaiting) => (
+  /**
+   * Une entrée du menu ; `waiting` y met un point rouge qui compte, et le dit dans son nom ;
+   * `open` remplace l'ouverture ordinaire (pour compter un geste, par exemple).
+   */
+  const entry = (target: Panel, label: TextKey, waiting?: CheatWaiting, open?: () => void) => (
     <button
       type="button"
       className="menu-entry"
       data-testid={`menu-${target}`}
       aria-label={waiting?.name}
       onClick={() => {
-        setPanel(target);
+        if (open === undefined) setPanel(target);
+        else open();
       }}
     >
       {t(label)} <CountDot count={waiting?.count} lang={lang} testId={`menu-${target}-count`} />
@@ -214,7 +218,9 @@ export function AccountSheet(props: Props) {
               onSwitchLang={onSwitchLang}
               {...(onWords === undefined ? {} : { onWords })}
             />
-            <UpdatesEntry lang={lang} onOpen={setPanel} />
+            {entry("updates", "menu.updates", undefined, () => {
+              openUpdates(setPanel);
+            })}
             {entry("sound", "menu.sound")}
             <ZoomEntry lang={lang} onOpen={setPanel} />
             <NotifyEntry lang={lang} tier={tier} community={community} onOpen={setPanel} />

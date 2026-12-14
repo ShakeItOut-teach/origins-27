@@ -4,27 +4,10 @@ import type { Lang } from "../game/text";
 import { updateDays } from "../game/updates";
 import "./UpdatesPanel.css";
 
-/** L'entrée « Nouveautés » du menu de « Ma partie » : son ouverture est comptée (règle C-17). */
-export function UpdatesEntry({
-  lang,
-  onOpen,
-}: {
-  readonly lang: Lang;
-  readonly onOpen: (panel: "updates") => void;
-}) {
-  return (
-    <button
-      type="button"
-      className="menu-entry"
-      data-testid="menu-updates"
-      onClick={() => {
-        noteGesture("updatesOpen");
-        onOpen("updates");
-      }}
-    >
-      {translate(lang, "menu.updates")} <span aria-hidden="true">→</span>
-    </button>
-  );
+/** Ouvre la page « Nouveautés » depuis le menu, et compte l'ouverture (règle C-17). */
+export function openUpdates(open: (panel: "updates") => void): void {
+  noteGesture("updatesOpen");
+  open("updates");
 }
 
 /**

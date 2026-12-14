@@ -1,9 +1,9 @@
 import { MAX_RELEASED_TIER } from "@o27/data";
-import { createElement, isValidElement } from "react";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
-import { UpdatesEntry, UpdatesPanel } from "./UpdatesPanel";
+import { UpdatesPanel, openUpdates } from "./UpdatesPanel";
 
 function memory() {
   const items = new Map<string, string>();
@@ -47,10 +47,7 @@ describe("la page « Nouveautés » (ADR 0100, point 8)", () => {
     const shelf = memory();
     countGesturesOn(shelf);
     const opened: string[] = [];
-    const entry = UpdatesEntry({ lang: "fr", onOpen: (panel) => opened.push(panel) });
-    if (!isValidElement<{ onClick: () => void }>(entry))
-      throw new Error("l'entrée n'est pas un bouton");
-    entry.props.onClick();
+    openUpdates((panel) => opened.push(panel));
     expect(opened).toEqual(["updates"]);
     expect(pendingGestures(shelf)).toEqual({ updatesOpen: 1 });
   });
