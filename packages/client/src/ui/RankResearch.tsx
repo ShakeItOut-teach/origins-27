@@ -71,9 +71,13 @@ function RankOffer({ state, lang, step, onOrder, onOpenStore }: Props & { readon
       {free && <MissingHint state={state} cost={offer.cost} lang={lang} />}
       <div className="rank-research-act">
         <CostLine state={state} cost={offer.cost} lang={lang} durationMs={offer.durationMs} />
+        {/*
+         * Discret (G-10) : le bouton principal de la page est celui de la fiche du pouvoir, collée
+         * en bas, au-dessus (ADR 0085) ; un niveau se recherche quatre fois par saison au plus.
+         */}
         <button
           type="button"
-          className="button button-small"
+          className="button button-small button-quiet"
           disabled={!canResearch(step)}
           data-testid="rank-research-go"
           onClick={() => {
