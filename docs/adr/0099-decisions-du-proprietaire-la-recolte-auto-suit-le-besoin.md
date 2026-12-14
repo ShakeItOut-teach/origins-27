@@ -1,7 +1,8 @@
 # ADR 0099 — Les décisions du propriétaire : la récolte automatique suit le besoin le plus fort
 
-Date : 2026-12-13 · État : demande du propriétaire du 13/12/2026 ; notre lecture du besoin attend
-sa confirmation
+Date : 2026-12-13 · État : acceptée (demande du propriétaire du 13/12/2026 ; notre lecture du
+besoin confirmée par lui le 14/12/2026 : « oui c'est bien ça ») · changée en partie par
+l'ADR 0101 (la phrase sous le bouton, point 4)
 
 ## Contexte
 
@@ -25,9 +26,9 @@ chercher du sucre, jusqu'à remplir la réserve de sucre.
 1. **Le besoin le plus fort d'abord.** Au retour, la récolte automatique range les lieux possibles
    par ressource, de la moins remplie à la plus remplie. C'est la fonction `byNeed` du moteur.
    Lire « le besoin le plus fort » comme la ressource la moins remplie par rapport à sa réserve
-   (stock ÷ capacité), pour comparer le sucre, les briques et les protéines à égalité, est une
-   proposition de notre part, pas de lui : à confirmer par le propriétaire. Une autre lecture
-   (ce qui manque pour le prochain chantier, par exemple) changerait seulement `byNeed`.
+   (stock ÷ capacité), pour comparer le sucre, les briques et les protéines à égalité, était une
+   proposition de notre part ; le propriétaire l'a confirmée le 14/12/2026 (ADR 0101). Une autre
+   lecture (ce qui manque pour le prochain chantier, par exemple) changerait seulement `byNeed`.
 2. **Le plus proche ensuite.** À besoin égal, l'ordre d'avant est gardé : le lieu le plus proche
    dans la goutte ; dans l'océan, le gisement de la dernière récolte puis les six plus proches.
    - **L'ordre complet dans l'océan** : parmi le gisement de la dernière récolte et les six plus
@@ -43,7 +44,7 @@ chercher du sucre, jusqu'à remplir la réserve de sucre.
    - Sans énergie, personne ne part.
    - Le choix reste limité au gisement de la dernière récolte et aux six plus proches : le
      besoin ne fait pas partir les cellules au bout de l'océan.
-4. **La phrase sous le bouton** le dit : « Après chaque récolte, vos cellules repartent seules
+4. **La phrase sous le bouton** le disait, jusqu'à l'ADR 0101, qui l'a retirée avec l'interrupteur écrit : « Après chaque récolte, vos cellules repartent seules
    chercher la ressource qui manque le plus à votre cellule, au plus près, tant qu'il reste
    énergie et place. » Elle simplifie le cas de l'océan, où un gisement garni passe avant le
    besoin (point 2).

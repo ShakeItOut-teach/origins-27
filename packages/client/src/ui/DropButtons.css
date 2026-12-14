@@ -1,0 +1,7 @@
+/*
+ * Dans la goutte : les deux boutons rangés à droite, l'un sous l'autre. À gauche, la colonne
+ * des repères (alertes, tuto, calendrier) les cachait (demande du propriétaire, 10/12/2026).
+ */
+.lens-pill.drop-buttons-auto {
+  top: calc(var(--touch) + var(--space-3) - 6px);
+}

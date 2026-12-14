@@ -5,9 +5,10 @@ l'ancien jeu (`js/05-troupes.js`, `js/27-saison.js`), adaptées au nouveau.
 
 ## Récolte automatique (palier 4)
 
-Un interrupteur écrit sous la goutte, « Récolte automatique » avec son état (« Activée » ou
-« Désactivée »), et dessous une phrase qui dit ce que font les cellules (ADR 0097 ; avant, une
-icône gravée avec une coche au coin, ADR 0090). Enclenchée, les cellules qui rentrent d'une
+Un bouton gravé sur la goutte, une coche au coin quand elle est en marche (ADR 0090, revenu par
+l'ADR 0101 après un interrupteur écrit, ADR 0097). L'activer ouvre une fenêtre : « Récolte
+automatiquement pour vous. Attention, consomme l'énergie. », avec une case « J'ai compris »
+qui la fait taire pour toujours sur l'appareil. Enclenchée, les cellules qui rentrent d'une
 récolte repartent aussitôt, vers le besoin le plus fort de la cellule (ADR 0099) :
 
 - dans la goutte, vers la ressource la moins remplie par rapport à sa réserve, et à besoin égal

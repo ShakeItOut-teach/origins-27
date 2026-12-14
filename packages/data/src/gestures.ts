@@ -35,7 +35,9 @@ import { TUTORIAL_GESTURES, TUTORIAL_TIMING_GESTURES } from "./tutorials";
  * touché sur cette carte ; `returnSummary` : le bilan du retour montré (demande du propriétaire
  * du 11/12/2026). `troopSheet` : la fiche d'une cellule fille ouverte d'un toucher au Centrosome ;
  * `lockedTroops` : les cellules fermées dépliées ; `birthQueued` : une naissance mise en file
- * derrière une autre (ADR 0096).
+ * derrière une autre (ADR 0096). `autoHarvestNotice` : la fenêtre de la récolte automatique
+ * ouverte en l’activant ; `autoHarvestUnderstood` : « J’ai compris » coché, elle ne s’ouvrira plus
+ * sur cet appareil (ADR 0101).
  */
 export const GESTURES = [
   "goTo",
@@ -95,6 +97,8 @@ export const GESTURES = [
   "troopSheet",
   "lockedTroops",
   "birthQueued",
+  "autoHarvestNotice",
+  "autoHarvestUnderstood",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,

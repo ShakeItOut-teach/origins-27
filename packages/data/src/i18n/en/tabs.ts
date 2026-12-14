@@ -69,6 +69,8 @@ export const enTabs = {
   "gesture.foldHelpGenes": "“?” help opened: genes, before families",
   "gesture.foldHelpFamilies": "“?” help opened: gene families",
   "gesture.foldHelpCompanion": "“?” help opened: companion",
+  "gesture.autoHarvestNotice": "Auto harvest: notice opened",
+  "gesture.autoHarvestUnderstood": "Auto harvest: “I understand” ticked",
   "gesture.glyphName": "Icon name read by holding a finger on it",
   "gesture.railTuto": "Current tutorial opened, on the left",
   "gesture.railEvents": "Events opened, on the left",

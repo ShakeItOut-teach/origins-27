@@ -49,7 +49,7 @@
  * La place de la planche (demande du propriétaire, 13/12/2026 ; ADR 0097) : la cellule au
  * microscope et la goutte se posent au même endroit, de la même taille. Passer d'un onglet à
  * l'autre ne fait plus sauter la cellule. La planche ne se centre plus selon ce qu'il y a
- * dessous (sa légende, la file des chantiers, la récolte auto) : elle part du haut, à une
+ * * dessous (sa légende, la file des chantiers) : elle part du haut, à une
  * distance qui ne dépend que de l'écran : la moitié de la place qui reste, une fois comptées la
  * planche, sa légende et la rangée des rubriques de la carte (56 px, la même que `--dock-room`),
  * sur les deux onglets. Le bandeau du tuto, posé dans la colonne des repères, ne la déplace pas.
