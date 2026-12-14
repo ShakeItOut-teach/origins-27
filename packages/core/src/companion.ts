@@ -13,7 +13,7 @@ import { BALANCE, GENE_FAMILIES } from "@o27/data";
 import type { GeneFamily, StatId } from "@o27/data";
 import { familyGenes } from "./genes";
 import { MICRO } from "./types";
-import type { Companion, PlayerState } from "./types";
+import type { Companion, OrderErrorCode, PlayerState, Step } from "./types";
 
 const RULES = BALANCE.companion;
 
@@ -110,4 +110,34 @@ export function shareOffer(state: PlayerState, family: GeneFamily): ShareOffer {
   // On ne partage que ce que l'on a : il faut posséder un gène de la famille.
   if (familyGenes(state, family) === 0) return { price, blocked: "geneMissing" };
   return { price, blocked: null };
+}
+
+/** Partager un gène avec son compagnon : il grandit, et sa forme peut changer. */
+export function shareGene(
+  state: PlayerState,
+  family: GeneFamily,
+): Step | { readonly error: OrderErrorCode } {
+  const companion = state.companion;
+  const offer = shareOffer(state, family);
+  if (companion === null || offer.blocked === "noCompanion") return { error: "noCompanion" };
+  if (offer.blocked !== null) return { error: offer.blocked };
+  if (state.resources.proteins < offer.price) return { error: "insufficient" };
+  return {
+    state: {
+      ...state,
+      resources: { ...state.resources, proteins: state.resources.proteins - offer.price },
+      companion: {
+        ...companion,
+        genes: { ...companion.genes, [family]: companion.genes[family] + 1 },
+      },
+    },
+    events: [{ type: "geneShared", at: state.now, family }],
+  };
+}
+
+/** Relâcher son compagnon : il repart, avec tout ce qu'on lui avait donné. */
+export function releaseCompanion(state: PlayerState): Step | { readonly error: OrderErrorCode } {
+  if (state.companion === null) return { error: "noCompanion" };
+  // Un groupe parti en apprivoiser un autre ne revient pas les mains vides pour autant.
+  return { state: { ...state, companion: null }, events: [] };
 }

@@ -1,6 +1,6 @@
 /** Point d'entrée du moteur : appliquer un ordre du joueur à un instant donné. */
 import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
-import type { GeneFamily, Order, OrganelleId, PreyKind, TroopId } from "@o27/data";
+import type { Order, OrganelleId, PreyKind, TroopId } from "@o27/data";
 import { advance } from "./advance";
 import { allianceOrder, autoHelp } from "./alliance";
 import { declareWar, makePeace, voteLeader } from "./politics";
@@ -11,7 +11,7 @@ import { trackDaily } from "./daily";
 import { eventCovers, findEvent } from "./events";
 import { gather, sendExpedition } from "./expeditions";
 import { leviathanBeaten, leviathanKind, leviathanOffer } from "./leviathan";
-import { shareOffer } from "./companion";
+import { releaseCompanion, shareGene } from "./companion";
 import { research } from "./evolutions";
 import { undoStart } from "./undo";
 import { useBoost } from "./boost";
@@ -215,33 +215,6 @@ function tamePredator(
     },
     events: sent.events,
   };
-}
-
-/** Partager un gène avec son compagnon : il grandit, et sa forme peut changer. */
-function shareGene(state: PlayerState, family: GeneFamily): Outcome {
-  const companion = state.companion;
-  const offer = shareOffer(state, family);
-  if (companion === null || offer.blocked === "noCompanion") return { error: "noCompanion" };
-  if (offer.blocked !== null) return { error: offer.blocked };
-  if (state.resources.proteins < offer.price) return { error: "insufficient" };
-  return {
-    state: {
-      ...state,
-      resources: { ...state.resources, proteins: state.resources.proteins - offer.price },
-      companion: {
-        ...companion,
-        genes: { ...companion.genes, [family]: companion.genes[family] + 1 },
-      },
-    },
-    events: [{ type: "geneShared", at: state.now, family }],
-  };
-}
-
-/** Relâcher son compagnon : il repart, avec tout ce qu'on lui avait donné. */
-function releaseCompanion(state: PlayerState): Outcome {
-  if (state.companion === null) return { error: "noCompanion" };
-  // Un groupe parti en apprivoiser un autre ne revient pas les mains vides pour autant.
-  return { state: { ...state, companion: null }, events: [] };
 }
 
 /** Un groupe part affronter un animal de l'océan : prédateur ou Léviathan. */
