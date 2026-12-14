@@ -95,8 +95,9 @@ Règles :
 
 Échelle des tailles : 12 · 13 · 15 · 17 · 19 · 23 · 34 · 40 px. Pas de taille entre deux.
 
-- Jamais de Spectral en graisse 400 : trop fine sur un téléphone (décision du propriétaire,
-  13/12/2026). Le texte courant est en 500, les boutons et les mots forts en 600.
+- Jamais de Spectral en graisse 400 : trop fine sur un téléphone (retour du propriétaire ; choix
+  de notre part, 13/12/2026 : il a écrit « lisibilité des écritures trop fine »). Le texte courant
+  est en 500, les boutons et les mots forts en 600.
 - Le Bodoni ne descend pas sous 17 px : ses déliés deviennent trop fins sur un téléphone.
 - Jamais de Bodoni en italique pour une phrase entière ; l'italique est le rôle de Spectral.
 - Les polices sont embarquées dans le jeu (`@fontsource`), jamais chargées depuis un autre site.

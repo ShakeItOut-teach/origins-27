@@ -14,6 +14,8 @@ ajouté avec le changement qui le met en œuvre, et seulement à ce moment-là.
 
 Ses mots, pour ce qui est tranché ici :
 
+> « Remarques : lisibilité des écritures trop fine. »
+
 > « Ya un bug d'affichage avec la goutte d'après le screen, d'où ça vient ? »
 
 ## Décision
@@ -25,7 +27,17 @@ Ses mots, pour ce qui est tranché ici :
    ce morceau ; beaucoup de téléphones le tirent jusqu'au coin en haut à gauche de la planche.
    Les arcs se tracent désormais point par point (`client/src/cell/arc.ts`), et un test refuse
    tout `.arc(` dans les planches.
+2. **Le texte est plus épais et jamais sous 12 px** (choix de notre part, pour répondre à sa
+   remarque). Spectral passe de la graisse 400 à 500 pour le texte et les légendes (le 500
+   n'était pas chargé : ce qui le demandait retombait sur le 400) ; l'échelle des tailles
+   commence à 12 px au lieu de 11. La charte (§ 4) le dit, et un test le vérifie
+   (`client/src/theme/typography.test.ts`).
+
+## Ce que cela change dans les décisions d'avant
+
+- **Charte, § 4.** Graisse 500 pour le texte, échelle de 12 à 40 px.
 
 ## Mesure (règle C-17)
 
-Un correctif de dessin n'est pas une mécanique nouvelle : rien de nouveau n'est compté.
+Un correctif de dessin et une police plus épaisse ne sont pas des mécaniques nouvelles : rien de
+nouveau n'est compté.
