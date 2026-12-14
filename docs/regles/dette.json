@@ -2,7 +2,7 @@
   "ecarts": {
     "C-03/chemins": {
       "packages/bots/src/human.ts › act": 41,
-      "packages/bots/src/human.ts › build": 8,
+      "packages/bots/src/human.ts › build": 7,
       "packages/bots/src/human.ts › harvest": 3,
       "packages/bots/src/human.ts › simulateHuman": 10,
       "packages/bots/src/human.ts › sortie": 8,
@@ -39,7 +39,7 @@
     "C-03/fichier": {
       "packages/bots/src/human.ts": 110,
       "packages/client/src/App.tsx": 654,
-      "packages/client/src/cell/draw.ts": 237,
+      "packages/client/src/cell/draw.ts": 236,
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 107,
       "packages/client/src/ui/WorldView.tsx": 264,
@@ -53,9 +53,9 @@
       "packages/bots/src/human.ts › simulateHuman": 323,
       "packages/bots/src/simulate.ts › simulate": 183,
       "packages/client/src/App.tsx › App": 680,
-      "packages/client/src/cell/draw.ts › drawScene": 393,
+      "packages/client/src/cell/draw.ts › drawScene": 391,
       "packages/client/src/cell/land.ts › drawLand": 69,
-      "packages/client/src/cell/MapCanvas.tsx › (sans nom)": 49,
+      "packages/client/src/cell/MapCanvas.tsx › (sans nom)": 45,
       "packages/client/src/cell/OceanCanvas.tsx › (sans nom)": 220,
       "packages/client/src/cell/OceanCanvas.tsx › OceanCanvas": 56,
       "packages/client/src/cell/oceanLife.ts › drawOrganism": 43,
@@ -111,7 +111,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 2595
+      "packages/client/src/theme/app.css": 2453
     }
   },
   "controles_a_construire": [

@@ -8,6 +8,7 @@
  * lavis, et rien ne brille : pas de halo autour des êtres vivants.
  */
 import type { Graphics } from "pixi.js";
+import { traceArc } from "./arc";
 import { hsl } from "./draw";
 import { PLATE } from "./plate";
 
@@ -537,9 +538,8 @@ export function drawEventZone(
     for (let index = 0; index < dashes; index += 2) {
       const from = (index / dashes) * Math.PI * 2 + t * 0.05;
       const to = ((index + 1) / dashes) * Math.PI * 2 + t * 0.05;
-      g.moveTo(spot.x + Math.cos(from) * radius * 0.86, spot.y + Math.sin(from) * radius * 0.86)
-        .arc(spot.x, spot.y, radius * 0.86, from, to)
-        .stroke({ color: blood, alpha: alpha * 0.35, width: ring * 0.8 });
+      traceArc(g, { x: spot.x, y: spot.y, radius: radius * 0.86, from, to });
+      g.stroke({ color: blood, alpha: alpha * 0.35, width: ring * 0.8 });
     }
     return;
   }

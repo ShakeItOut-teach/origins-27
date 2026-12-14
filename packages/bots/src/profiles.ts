@@ -20,6 +20,11 @@ export interface HumanProfile {
    * jusqu'à la fermeture (le profil « absent », R-139). Par défaut, le dernier jour simulé.
    */
   readonly lastDay?: number;
+  /**
+   * Le premier jour où il se connecte : avant, sa partie attend sans lui (le joueur arrivé en
+   * retard, comme le propriétaire, qui a joué cinq jours sur vingt-deux). Par défaut, le jour 1.
+   */
+  readonly firstDay?: number;
 }
 
 /** La partie figée à la fermeture : sa puissance et son rang. */
@@ -42,9 +47,21 @@ export const HUMAN_ABSENT: HumanProfile = {
   lastDay: HUMAN_TEN_A_DAY.days - 3,
 };
 
-/** Les connexions d'un jour : aucune après son dernier jour. */
+/** Le joueur arrivé en retard : il vient comme l'assidu, à partir du jour 18 et jusqu'à la fin de la saison. */
+export const HUMAN_LATE: HumanProfile = {
+  ...HUMAN_TEN_A_DAY,
+  firstDay: 18,
+};
+
+/** Les connexions d'un jour : aucune avant son premier jour ni après son dernier. */
 export function sessionsOn(profile: HumanProfile, day: number): number {
-  return day <= (profile.lastDay ?? profile.days) ? profile.sessionsPerDay : 0;
+  const playing = day >= (profile.firstDay ?? 1) && day <= (profile.lastDay ?? profile.days);
+  return playing ? profile.sessionsPerDay : 0;
+}
+
+/** Le jour où il découvre le jeu : ses connexions y sont trois fois plus longues. */
+export function discoveryDay(profile: HumanProfile): number {
+  return profile.firstDay ?? 1;
 }
 
 /** La partie avancée seule jusqu'à la fermeture, où elle ne bouge plus : sa puissance, son rang. */

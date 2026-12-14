@@ -60,8 +60,8 @@ import {
   TROOP_IDS,
 } from "@o27/data";
 import type { Order, OrganelleId, TroopId } from "@o27/data";
-import { BUILD_ORDER, affordable, noMilestones, payable } from "./habits";
-import { closingAt, sessionsOn } from "./profiles";
+import { BUILD_ORDER, affordable, noMilestones, payable, racing } from "./habits";
+import { closingAt, discoveryDay, sessionsOn } from "./profiles";
 import { pathOrder, previews, withPathTroop, type PathPreview } from "./paths";
 import { raidTarget, upkeepBudget } from "./raider";
 import type { Closing, HumanProfile } from "./profiles";
@@ -201,9 +201,8 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     const even = BUILD_ORDER.filter((id) => BALANCE.organelles[id].tier <= state.tier).sort(
       (one, other) => plannedLevel(state, one) - plannedLevel(state, other),
     );
-    // Pour sortir des eaux, il faut un Noyau évolué : à l'approche de la course, il passe devant.
-    // Et une Vacuole assez grande pour en contenir le prix.
-    const race = state.tier >= BALANCE.apex.tier - 2 && state.apex === null;
+    // Pour sortir des eaux, il faut un Noyau évolué et une Vacuole assez grande pour son prix.
+    const race = racing(state);
     const first: OrganelleId[] = [];
     if (race && plannedLevel(state, "nucleus") < BALANCE.apex.nucleusLevel) first.push("nucleus");
     if (race && capacity(state, "sugar") < BALANCE.apex.cost.sugar * MICRO) first.push("vacuole");
@@ -486,8 +485,8 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     for (let session = 0; session < sessions; session++) {
       const start =
         seasonStart + (day - 1) * DAY_MS + 7 * HOUR_MS + Math.floor((session * awake) / sessions);
-      // Le premier jour, on découvre : les connexions sont trois fois plus longues.
-      const length = options.sessionMinutes * 60_000 * (day === 1 ? 3 : 1);
+      // Le premier jour joué, on découvre : les connexions sont trois fois plus longues.
+      const length = options.sessionMinutes * 60_000 * (day === discoveryDay(options) ? 3 : 1);
       let lastBuild = "";
       let lastResearch = "";
       let started = false;

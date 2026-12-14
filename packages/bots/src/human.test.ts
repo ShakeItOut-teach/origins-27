@@ -3,12 +3,14 @@ import type { PlayerState } from "@o27/core";
 import { EVOLUTION_IDS, OrderSchema } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
 import { simulateHuman } from "./human";
-import { HUMAN_ABSENT, HUMAN_TEN_A_DAY } from "./profiles";
+import { HUMAN_ABSENT, HUMAN_LATE, HUMAN_TEN_A_DAY, discoveryDay, sessionsOn } from "./profiles";
 
 vi.setConfig({ testTimeout: 60_000 });
 
 const SEASON_START = 1_800_000_000_000;
 const DAY = 86_400_000;
+const HOUR = 3_600_000;
+const MINUTE = 60_000;
 
 /** La réserve est pleine : le sucre ou les briques à 95 % ou plus. */
 function storeFull(state: PlayerState): boolean {
@@ -157,5 +159,49 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
     expect(raider.closing.rank).toBeLessThan(farmer.closing.rank);
     // Avant RA-03 : 8 % de puissance de plus que le récolteur ; après : 36 %.
     expect(raider.closing.power * 100).toBeGreaterThan(farmer.closing.power * 125);
+  });
+});
+
+describe("le joueur arrivé en retard (cinq jours joués sur vingt-deux)", () => {
+  const orderDays: number[] = [];
+  const orderTimes: number[] = [];
+  const late = simulateHuman({
+    ...HUMAN_LATE,
+    days: 19,
+    seed: 7,
+    worldSeed: 27,
+    slot: 4,
+    observe: {
+      order(_order, _result, before) {
+        orderDays.push(Math.floor((before.now - SEASON_START) / DAY) + 1);
+        orderTimes.push(before.now);
+      },
+    },
+  });
+
+  it("il ne vient pas avant le jour 18, puis autant que le joueur assidu", () => {
+    expect(HUMAN_LATE.firstDay).toBe(18);
+    expect(sessionsOn(HUMAN_LATE, 17)).toBe(0);
+    expect(sessionsOn(HUMAN_LATE, 18)).toBe(HUMAN_TEN_A_DAY.sessionsPerDay);
+    expect(Math.min(...orderDays)).toBe(18);
+  });
+
+  it("sa partie attend sans lui, puis les ouvertures datées déjà passées s'enchaînent", () => {
+    expect(late.days[16]?.tier).toBe(0);
+    expect(late.days[18]?.tier ?? 0).toBeGreaterThanOrEqual(5);
+  });
+
+  it("le jour où il découvre le jeu est le jour 18 : sa première connexion dure trois fois plus", () => {
+    expect(discoveryDay(HUMAN_LATE)).toBe(18);
+    expect(discoveryDay(HUMAN_TEN_A_DAY)).toBe(1);
+    // La première connexion d'un jour commence à 7 h ; la suivante, plus d'une heure et demie après.
+    const firstSession = (day: number): number => {
+      const opens = SEASON_START + (day - 1) * DAY + 7 * HOUR;
+      const times = orderTimes.filter((at) => at >= opens && at < opens + HOUR);
+      return Math.max(...times) - Math.min(...times);
+    };
+    expect(firstSession(18)).toBeGreaterThan(10 * MINUTE);
+    expect(firstSession(18)).toBeLessThanOrEqual(15 * MINUTE);
+    expect(firstSession(19)).toBeLessThanOrEqual(5 * MINUTE);
   });
 });
