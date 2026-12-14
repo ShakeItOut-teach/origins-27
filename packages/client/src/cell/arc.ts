@@ -10,14 +10,17 @@
  */
 import type { Graphics } from "pixi.js";
 
-/** Les points d'un arc, de l'angle `from` à l'angle `to` (en radians, sens des aiguilles). */
-export function arcPoints(
-  x: number,
-  y: number,
-  radius: number,
-  from: number,
-  to: number,
-): number[] {
+/** Un arc : son centre, son rayon, et les angles où il commence et finit (en radians). */
+export interface Arc {
+  readonly x: number;
+  readonly y: number;
+  readonly radius: number;
+  readonly from: number;
+  readonly to: number;
+}
+
+/** Les points d'un arc, de l'angle `from` à l'angle `to` (sens des aiguilles d'une montre). */
+export function arcPoints({ x, y, radius, from, to }: Arc): number[] {
   const sweep = to - from;
   // Assez de points pour qu'on ne voie pas les facettes, comme PixiJS le fait lui-même.
   const steps = Math.max(
@@ -33,17 +36,10 @@ export function arcPoints(
 }
 
 /** Trace un arc dans le chemin en cours : un `moveTo` sur son premier point, puis des `lineTo`. */
-export function traceArc(
-  g: Pick<Graphics, "moveTo" | "lineTo">,
-  x: number,
-  y: number,
-  radius: number,
-  from: number,
-  to: number,
-): void {
-  const points = arcPoints(x, y, radius, from, to);
-  g.moveTo(points[0] ?? x, points[1] ?? y);
+export function traceArc(g: Pick<Graphics, "moveTo" | "lineTo">, arc: Arc): void {
+  const points = arcPoints(arc);
+  g.moveTo(points[0] ?? arc.x, points[1] ?? arc.y);
   for (let index = 2; index < points.length; index += 2) {
-    g.lineTo(points[index] ?? x, points[index + 1] ?? y);
+    g.lineTo(points[index] ?? arc.x, points[index + 1] ?? arc.y);
   }
 }

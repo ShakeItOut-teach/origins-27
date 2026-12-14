@@ -538,7 +538,7 @@ export function drawEventZone(
     for (let index = 0; index < dashes; index += 2) {
       const from = (index / dashes) * Math.PI * 2 + t * 0.05;
       const to = ((index + 1) / dashes) * Math.PI * 2 + t * 0.05;
-      traceArc(g, spot.x, spot.y, radius * 0.86, from, to);
+      traceArc(g, { x: spot.x, y: spot.y, radius: radius * 0.86, from, to });
       g.stroke({ color: blood, alpha: alpha * 0.35, width: ring * 0.8 });
     }
     return;

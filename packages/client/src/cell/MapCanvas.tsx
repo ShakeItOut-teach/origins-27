@@ -96,7 +96,7 @@ export function MapCanvas({ scene, lang }: { readonly scene: MapScene; readonly 
           .fill({ color, alpha: 0.2 * strength })
           .stroke({ color: light, alpha: 0.7 * strength, width: 1.2 });
         // Le reflet, du côté de la lumière.
-        traceArc(graphics, px, py, r * 0.86, -2.9, -1.8);
+        traceArc(graphics, { x: px, y: py, radius: r * 0.86, from: -2.9, to: -1.8 });
         graphics.stroke({ color: light, alpha: 0.5 * strength, width: 2.2, cap: "round" });
         for (let index = 0; index < 16; index++) {
           const angle = (index * Math.PI) / 8 + place.x * 7;
