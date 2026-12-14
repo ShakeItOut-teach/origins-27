@@ -25,6 +25,7 @@ const props = {
   taps: [],
   wall: 1000,
   fullFlash: 0,
+  attack: null,
 };
 
 afterEach(() => {

@@ -2,15 +2,14 @@ import { describe, expect, it } from "vitest";
 import { screenAlerts } from "./screenAlerts";
 
 describe("les alertes du repère « Alertes »", () => {
-  const calm = { warning: null, crisis: null, anoxia: null, threat: null };
+  const calm = { crisis: null, anoxia: null, threat: null };
 
   it("rien ne menace : aucune alerte", () => {
     expect(screenAlerts(calm)).toEqual([]);
   });
 
   it("toutes à la fois, dans l'ordre de lecture", () => {
-    expect(screenAlerts({ warning: 1, crisis: { phase: "on" }, anoxia: {}, threat: {} })).toEqual([
-      "attack",
+    expect(screenAlerts({ crisis: { phase: "on" }, anoxia: {}, threat: {} })).toEqual([
       "crisis",
       "anoxia",
       "leviathan",

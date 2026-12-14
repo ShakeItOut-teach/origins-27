@@ -133,6 +133,9 @@ export const enRivals = {
   "battle.rules.defense":
     "A defence at least equal to the attack repels it. On equal strength, the defence loses {d}% of its cells, the attacker {a}%; the more one side dominates, the less it loses (from {min} to {max}%). A successful attack takes what its survivors can carry.",
   "alarm.attack": "An attack is coming",
+  "attack.who": "Who",
+  "attack.whoAtFight": "known at the fight",
+  "attack.arrival": "Arrival",
 
   "ranking.duel": "Duels",
   "ranking.duel.text": "Enemy cells destroyed while fighting other human species.",

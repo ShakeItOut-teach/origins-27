@@ -1,19 +1,18 @@
 /**
  * Les alertes de l'écran, rangées dans le repère « Alertes » de la colonne de gauche
  * (ADR 0085) : ce qui menace la cellule en ce moment, dans l'ordre où le joueur les lit.
+ * L'attaque qui approche n'y est plus : elle a sa bande, sous les compteurs (ADR 0101).
  */
 
-export type ScreenAlert = "attack" | "crisis" | "anoxia" | "leviathan";
+export type ScreenAlert = "crisis" | "anoxia" | "leviathan";
 
 /** Les alertes en cours. Une crise finie n'en est plus une. */
 export function screenAlerts(now: {
-  readonly warning: number | null;
   readonly crisis: { readonly phase: "warning" | "on" | "done" } | null;
   readonly anoxia: object | null;
   readonly threat: object | null;
 }): ScreenAlert[] {
   const alerts: ScreenAlert[] = [];
-  if (now.warning !== null) alerts.push("attack");
   if (now.crisis !== null && now.crisis.phase !== "done") alerts.push("crisis");
   if (now.anoxia !== null) alerts.push("anoxia");
   if (now.threat !== null) alerts.push("leviathan");

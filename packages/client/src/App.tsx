@@ -373,7 +373,8 @@ export function App({
     threat.strikesAt - state.now <= BALANCE.rivals.incoming.warningMinutes * 60_000;
   // Une attaque vient d'être subie : la planche le marque une fois (charte, § 8).
   const hit = state.now - hitAt < ALARM_FLASH_MS;
-  const alarm = warning !== null || strikeSoon || hit;
+  // Une attaque annoncée a son filet épais, posé avec sa bande (Counters, ADR 0101).
+  const alarm = strikeSoon || hit;
   // Les rapports affichés sont lus : l'appareil s'en souvient.
   const newReports = useNewReports(state.reports, {
     reading: readsReports(here),
@@ -507,13 +508,13 @@ export function App({
         taps={taps}
         wall={Date.now()}
         fullFlash={fullFlash}
+        attack={warning}
       />
       <ScreenNotes
         t={t}
         lang={lang}
         now={state.now}
         upcoming={show("calendar") ? upcoming : null}
-        warning={warning}
         crisis={crisis}
         anoxia={anoxia}
         threat={threat}

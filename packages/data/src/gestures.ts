@@ -82,6 +82,7 @@ export const GESTURES = [
   "railAlerts",
   "railTuto",
   "railEvents",
+  "attackBand",
   "zoomOn",
   "zoomOff",
   "glyphName",

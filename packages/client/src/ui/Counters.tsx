@@ -2,6 +2,7 @@ import { capacity, isFull, netRate, nextEnergyIn } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { ResourceId, TextKey } from "@o27/data";
+import { openAttack } from "../game/attack";
 import { fillText } from "../game/researchTree";
 import { perMinute, recentTaps } from "../game/taps";
 import { useBarThrough } from "../game/barThrough";
@@ -12,6 +13,7 @@ import { formatAmount, formatDuration, formatPerMinute, formatShort } from "../g
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon } from "./icons";
 import { ResourceSheet } from "./ResourceSheet";
+import { AttackBand, AttackSheet } from "./AttackBand";
 import { useRef, useState } from "react";
 import "./Counters.css";
 
@@ -29,6 +31,8 @@ interface Props {
   readonly wall: number;
   /** Change à chaque toucher sur une réserve pleine : le compteur d'ATP tremble. */
   readonly fullFlash: number;
+  /** L'heure de l'attaque annoncée (ADR 0101) : la bande se pose sous les ressources. */
+  readonly attack: number | null;
 }
 
 /** La phrase du gain par minute : gagnée ou perdue, longue ou courte. */
@@ -149,6 +153,9 @@ function EnergyCounter({
 export function Counters(props: Props) {
   const bar = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<ResourceId | null>(null);
+  // La fiche de l'attaque ouverte : celle de cette heure-là seulement, pas de la suivante.
+  const [opened, setOpened] = useState<number | null>(null);
+  const attack = props.attack;
   useRoom(bar, "--counters-room");
   useBarThrough(bar);
   return (
@@ -163,7 +170,34 @@ export function Counters(props: Props) {
           />
         ))}
         {props.energy && <EnergyCounter state={props.state} lang={props.lang} t={props.t} />}
+        {attack !== null && (
+          <AttackBand
+            at={attack}
+            now={props.state.now}
+            lang={props.lang}
+            t={props.t}
+            onOpen={() => {
+              openAttack(props.state, () => {
+                setOpened(attack);
+              });
+            }}
+          />
+        )}
       </header>
+      {attack !== null && (
+        <div className="alarm is-attack" data-testid="alarm" aria-hidden="true" />
+      )}
+      {attack !== null && opened === attack && (
+        <AttackSheet
+          at={attack}
+          now={props.state.now}
+          lang={props.lang}
+          t={props.t}
+          onClose={() => {
+            setOpened(null);
+          }}
+        />
+      )}
       {open !== null && (
         <ResourceSheet
           state={props.state}

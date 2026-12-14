@@ -61,6 +61,7 @@ export const frTabs = {
   "rail.left.endsIn": "Fin dans {t}",
   "rail.left.nextStrike": "Prochaine frappe dans {t}",
   "gesture.railAlerts": "Alertes ouvertes, à gauche",
+  "gesture.attackBand": "Bande de l’attaque touchée",
   "gesture.barThrough": "Toucher passé à travers la barre des ressources",
   "gesture.resourceSheet": "Fiche d’une ressource ouverte depuis la barre",
   "gesture.foldHelpCell": "Aide « ? » ouverte : évolutions de la cellule",

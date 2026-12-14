@@ -27,7 +27,6 @@ const base: Props = {
   lang: "fr",
   now: 0,
   upcoming: null,
-  warning: null,
   crisis: null,
   anoxia: null,
   threat: null,
@@ -35,6 +34,17 @@ const base: Props = {
   onCalendar: () => undefined,
   onCrisis: () => undefined,
   onEvents: () => undefined,
+};
+const anoxia = {
+  id: "e:0:0:0",
+  kind: "anoxia" as const,
+  x: 0,
+  y: 0,
+  zone: 0,
+  radius: 1,
+  startsAt: 0,
+  endsAt: 600_000,
+  roll: 0,
 };
 const render = (over: Partial<Props>): string =>
   renderToStaticMarkup(createElement(ScreenNotes, { ...base, ...over }));
@@ -46,15 +56,15 @@ describe("la colonne des repères, à gauche sous les compteurs", () => {
     expect(html).toMatch(/data-testid="alerts-voice"><\/div>/);
   });
 
-  it("une attaque qui vient : le repère des alertes dit leur nombre, à l'œil et à voix haute", () => {
-    const html = render({ warning: 600_000 });
+  it("une zone anoxique : le repère des alertes dit leur nombre, à l'œil et à voix haute", () => {
+    const html = render({ anoxia });
     expect(html).toContain('data-testid="rail-alerts"');
     expect(html).toContain(`aria-label="${fillText(t("rail.alertsVoice"), { n: 1 })}"`);
     expect(html).toMatch(/data-testid="badge-alerts"[^>]*>1</);
-    // Fermé tant qu'on ne le touche pas : le bandeau d'attaque n'est pas à l'écran…
-    expect(html).not.toContain('data-testid="attack-strip"');
+    // Fermé tant qu'on ne le touche pas : la ligne de l'alerte n'est pas à l'écran…
+    expect(html).not.toContain('data-testid="anoxia-strip"');
     // … mais l'alerte est annoncée au lecteur d'écran.
-    expect(html).toMatch(new RegExp(`alerts-voice"><p>${t("alarm.attack")}</p>`));
+    expect(html).toMatch(new RegExp(`alerts-voice"><p>${t("state.anoxic")}</p>`));
   });
 
   it("une crise finie n'est plus une alerte", () => {
@@ -79,7 +89,7 @@ describe("la colonne des repères, à gauche sous les compteurs", () => {
   it("la prochaine ouverture : le repère des événements, sous les autres", () => {
     const upcoming = nextOpening(createPlayer(7, 0, 1000));
     expect(upcoming).not.toBeNull();
-    const html = render({ upcoming, warning: 600_000 });
+    const html = render({ upcoming, anoxia });
     expect(html).toContain(`aria-label="${t("rail.label")}"`);
     expect(html.indexOf('data-testid="rail-alerts"')).toBeLessThan(
       html.indexOf('data-testid="rail-events"'),

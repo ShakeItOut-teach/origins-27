@@ -44,6 +44,7 @@ describe("l'océan ne montre pas ses propres compteurs (ADR 0091)", () => {
         taps: [],
         wall: 0,
         fullFlash: 0,
+        attack: null,
       }),
     );
     expect(PROTEINS.length).toBeGreaterThan(0);

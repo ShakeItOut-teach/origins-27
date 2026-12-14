@@ -1,0 +1,91 @@
+/*
+ * La bande de l'attaque (ADR 0101, choix 14A) : une rangée de la barre des compteurs, sous les
+ * ressources, sur chaque écran. Papier, double filet de garance, le temps en Plex Mono à droite.
+ * Elle grandit la barre, donc la page et l'océan descendent d'autant : rien n'est caché.
+ */
+/* Sa rangée à elle ; sur un écran large, à droite de la colonne des onglets. */
+.attack-row {
+  flex: 1 0 100%;
+  box-sizing: border-box;
+  padding-left: var(--tabs-side, 0px);
+}
+
+.attack-band {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: min(100%, 640px);
+  min-height: var(--touch);
+  margin: var(--space-1) auto 0;
+  padding: 0 var(--space-3);
+  border: 3px double var(--madder);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--madder);
+  font: 600 var(--font-size-4) / 1.2 var(--font-text);
+  text-align: left;
+  cursor: pointer;
+  /* La barre laisse passer le doigt ; la bande, elle, se touche. */
+  pointer-events: auto;
+}
+
+.attack-band .glyph {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.attack-band-left {
+  margin-left: auto;
+  font: 500 var(--font-size-5) / 1 var(--font-number);
+  white-space: nowrap;
+}
+
+.attack-band:hover {
+  background: var(--paper-deep);
+}
+
+.attack-band:active {
+  transform: translateY(1px);
+}
+
+.attack-band:focus-visible {
+  outline: 3px solid var(--prussian);
+  outline-offset: 2px;
+}
+
+/* Ce que le lecteur d'écran entend quand la bande paraît : rien à l'œil. */
+.attack-band-voice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* La fiche : une ligne par chose sue, séparées d'un filet fin (charte G-49). */
+.attack-facts {
+  margin: 0;
+}
+
+.attack-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.attack-facts dt,
+.attack-facts dd {
+  margin: 0;
+  font-size: var(--font-size-4);
+}
+
+.attack-facts .attack-number {
+  font-family: var(--font-number);
+  font-weight: 500;
+}

@@ -40,6 +40,7 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   spotBack: "gesture.spotBack",
   newFoeBoost: "gesture.newFoeBoost",
   railAlerts: "gesture.railAlerts",
+  attackBand: "gesture.attackBand",
   railTuto: "gesture.railTuto",
   railEvents: "gesture.railEvents",
   zoomOn: "gesture.zoomOn",

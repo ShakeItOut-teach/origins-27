@@ -63,6 +63,7 @@ export const enTabs = {
   "rail.left.endsIn": "Ends in {t}",
   "rail.left.nextStrike": "Next strike in {t}",
   "gesture.railAlerts": "Alerts opened, on the left",
+  "gesture.attackBand": "Attack band touched",
   "gesture.barThrough": "Touch passed through the resource bar",
   "gesture.resourceSheet": "Resource sheet opened from the bar",
   "gesture.foldHelpCell": "“?” help opened: cell evolutions",

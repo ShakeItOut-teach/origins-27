@@ -22,7 +22,6 @@ interface Props {
   readonly lang: Lang;
   readonly now: number;
   readonly upcoming: ReturnType<typeof nextOpening> | null;
-  readonly warning: number | null;
   readonly crisis: ReturnType<typeof crisisOf> | null;
   readonly anoxia: ReturnType<typeof playerAnoxia> | null;
   readonly threat: ReturnType<typeof leviathanThreat> | null;
@@ -45,12 +44,6 @@ function StripText({ name, left }: { readonly name: string; readonly left: strin
 /** Une alerte dans le repère « Alertes » : un bouton quand elle ouvre quelque chose. */
 function AlertStrip({ alert, props }: { readonly alert: ScreenAlert; readonly props: Props }) {
   const text = <StripText name={alertName(alert, props)} left={alertLeft(alert, props)} />;
-  if (alert === "attack")
-    return (
-      <p className="season-next is-danger" data-testid="attack-strip">
-        {text}
-      </p>
-    );
   if (alert === "crisis")
     return (
       <button
@@ -77,7 +70,6 @@ function AlertStrip({ alert, props }: { readonly alert: ScreenAlert; readonly pr
 /** Le nom d'une alerte, tel que le lecteur d'écran l'annonce. */
 function alertName(alert: ScreenAlert, props: Props): string {
   const { t, crisis } = props;
-  if (alert === "attack") return t("alarm.attack");
   if (alert === "crisis" && crisis !== null) return t(`crisis.${crisis.kind}.name`);
   if (alert === "anoxia") return t("state.anoxic");
   return t("state.leviathanNear");
@@ -96,8 +88,7 @@ function crisisLeft(crisis: Crisis, props: Props): string {
 
 /** Le temps qui reste avant (ou pendant) une alerte. */
 function alertLeft(alert: ScreenAlert, props: Props): string {
-  const { now, warning, crisis, anoxia, threat } = props;
-  if (alert === "attack" && warning !== null) return leftText("rail.left.in", warning - now, props);
+  const { now, crisis, anoxia, threat } = props;
   if (alert === "crisis" && crisis !== null) return crisisLeft(crisis, props);
   if (alert === "anoxia" && anoxia !== null)
     return leftText("rail.left.endsIn", anoxia.endsAt - now, props);
@@ -168,7 +159,7 @@ function eventsItem(props: Props): RailItem | null {
 
 /**
  * Ce qui était en bandeaux sous les compteurs, rangé en trois repères à gauche (ADR 0085) : les
- * alertes (attaque, crise, zone anoxique, Léviathan), le tuto en cours, et les événements (la
+ * alertes (crise, zone anoxique, Léviathan ; l'attaque a sa bande, ADR 0101), le tuto en cours, et les événements (la
  * prochaine ouverture). Chaque repère n'existe que s'il a quelque chose à dire ; leur contenu est
  * celui des anciens bandeaux, avec les mêmes boutons. Une alerte qui arrive est annoncée au
  * lecteur d'écran, repère ouvert ou non.

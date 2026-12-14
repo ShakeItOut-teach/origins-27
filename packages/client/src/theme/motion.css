@@ -22,6 +22,17 @@
 }
 
 /*
+ * Une attaque annoncée (ADR 0101, choix 15A) : le même double filet, épais, de l'annonce jusqu'au
+ * combat. Le Léviathan et le coup reçu gardent le filet fin.
+ */
+.alarm.is-attack {
+  box-shadow:
+    inset 0 0 0 6px var(--madder),
+    inset 0 0 0 9px var(--paper),
+    inset 0 0 0 11px var(--madder);
+}
+
+/*
  * Une attaque reçue (0,42 s) : la planche se cerne de garance un instant et recule de 3 px,
  * une seule fois. Pas de tremblement répété, pas d'éclair.
  */
