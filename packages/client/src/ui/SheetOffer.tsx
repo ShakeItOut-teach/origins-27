@@ -1,6 +1,6 @@
 import { BALANCE } from "@o27/data";
 import type { OrganelleId, TextKey } from "@o27/data";
-import { isHigherLevel, levelCost, levelDuration } from "@o27/core";
+import { isHigherLevel, levelCost, levelDuration, orderMissing } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -31,7 +31,8 @@ interface Props {
 
 /**
  * Le bas de la fiche d'un organite qu'on peut bâtir ou monter : « aller plus loin », le Noyau
- * qui commande, ce qui manque, et le bouton avec son prix. Sorti tel quel d'App.tsx.
+ * qui commande, ce qui manque (ressources, et pour le Noyau les organites de sa rotation), et le
+ * bouton avec son prix.
  */
 export function SheetOffer(props: Props) {
   const { state, lang, id, level, planned, busy, capped, affordable, onGoFurther, onOpen, onAct } =
@@ -39,6 +40,7 @@ export function SheetOffer(props: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const toLevel = planned + 1;
   const cost = levelCost(state, id, toLevel);
+  const order = { type: planned === 0 ? "build" : "upgrade", organelle: id } as const;
   const openStore = (): void => {
     onOpen("vacuole");
   };
@@ -93,9 +95,10 @@ export function SheetOffer(props: Props) {
               busy ? t("action.queue") : planned === 0 ? t("action.build") : t("action.upgrade")
             }
             disabled={!affordable}
+            missing={orderMissing(state, order)}
             pinned={props.pinned}
             onAct={() => {
-              onAct({ type: planned === 0 ? "build" : "upgrade", organelle: id });
+              onAct(order);
             }}
           />
         </>
