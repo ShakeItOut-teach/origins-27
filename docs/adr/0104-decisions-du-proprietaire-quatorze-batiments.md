@@ -51,8 +51,8 @@ Il a répondu, mot pour mot :
 > « 1A 1A 3A 4A 5A 6B »
 
 La deuxième réponse est écrite « 1A » à la place de la question 2. Claude la lit comme **2A**,
-la réponse attendue à cette place. C'est une lecture de Claude, à confirmer par le propriétaire.
-Elle se défait sans perte : la date se remet dans les données.
+la réponse attendue à cette place. Le propriétaire l'a confirmée le 14/12/2026 (« Oui, 2A »,
+ADR 0106).
 
 ## Décision
 
