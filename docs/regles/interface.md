@@ -158,7 +158,7 @@ la charte avant d'écrire.
 - **Contrôle :** Machine, pour ce que la charte nomme après chaque règle : la voix des textes
   (`charte.test.ts` de `data` et du client : G-31 pour les pronoms de la deuxième personne, G-32,
   G-33, G-35 pour le pluriel entre parenthèses et le texte abîmé), et des contrôles qui existaient
-  déjà (G-23, G-24, G-26, G-37, G-39, G-40, G-59, en partie). Une règle marquée « Machine, à
+  déjà, chacun pour la part que la charte nomme (G-23, G-24, G-26, G-37, G-39, G-40, G-59). Une règle marquée « Machine, à
   construire » reçoit son contrôle avec le lot qui corrige ses écarts, sans dette nouvelle ;
   d'ici là, le gardien la tient. Gardien pour les règles marquées « Gardien » : il refuse en citant
   le numéro de la règle (« G-49 : des boîtes empilées »).

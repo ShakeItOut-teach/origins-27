@@ -125,6 +125,7 @@ export const enAccount = {
   "stats.feedback.rated": "{r} · {row}",
   "stats.feedback.withLang": "{row} · {lang}",
   "stats.noValue": "–",
+  "stats.percent": "{n}%",
 
   "stats.alliances.title": "Alliances: chat, leaders, wars",
   "stats.alliances.messages": "Messages (7 days)",

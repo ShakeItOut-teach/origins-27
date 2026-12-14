@@ -3,7 +3,8 @@ import { feedbackRowText, percentText, valueOrNone } from "./stats-text";
 
 describe("les textes du panneau des statistiques viennent de @o27/data (F-07)", () => {
   it("une part en pour cent, ou le signe « pas de valeur » quand il n'y a rien à diviser", () => {
-    expect(percentText(1, 4, "fr")).toBe("25 %");
+    expect(percentText(1, 4, "fr")).toBe("25 %");
+    expect(percentText(1, 4, "en")).toBe("25%");
     expect(percentText(1, 0, "fr")).toBe("–");
   });
 

@@ -126,6 +126,7 @@ export const frAccount = {
   "stats.feedback.rated": "{r} · {row}",
   "stats.feedback.withLang": "{row} · {lang}",
   "stats.noValue": "–",
+  "stats.percent": "{n}\u00A0%",
 
   "stats.alliances.title": "Alliances : discussion, chefs, guerres",
   "stats.alliances.messages": "Messages (7 jours)",

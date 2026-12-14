@@ -422,8 +422,10 @@ répondu, c'est l'option recommandée qui s'applique au code neuf.
   côté. ⏳ Question 1 : la même gravure en petit ; ⏳ question 2 : les médaillons des organites. — _Machine, à construire._
 - **G-02 — Jamais de dessin écrit dans un écran.** Aucun `<svg>`, `<path>`, `<circle>`… dans un
   composant de `src/ui/` ou dans `App.tsx`, hors des fichiers de la famille : `ui/Glyph.tsx`
-  (l'icône gravée), `ui/icons.tsx` (les signes des ressources et des troupes) et les figures
-  nommées dans `docs/regles/interface.md`. — _Machine, à construire._
+  (l'icône gravée), `ui/icons.tsx` (les signes des ressources et des troupes) et trois figures : `ui/SporeChest.tsx`
+  (le coffre, § 7), `ui/RivalVignette.tsx` (le portrait du rival) et `ui/ResearchTree.tsx` (les
+  traits de l'arbre). `ui/TreeGlyph.tsx` reste toléré tant que G-01 n'est pas soldée. La silhouette
+  faite main de `ui/SeasonGate.tsx` est un écart. — _Machine, à construire._
 - **G-03 — Jamais d'émoji ni de caractère-dessin pour dire une chose.** Ni dans un texte du jeu, ni
   dans un écran : pas de flèche (→ ← ↑ ↓), de croix (× ✕), de coche (✓), d'étoile (★), de rond
   (● ○), de losange (◆), de symbole (⚔ ⚠ ♥). Une flèche, une croix, une coche sont des icônes
@@ -528,9 +530,9 @@ répondu, c'est l'option recommandée qui s'applique au code neuf.
   cette table et dans `CUES`, jamais ailleurs. — _Machine, à construire (la table couvre tous les événements du moteur ; chaque son de la liste est dans la table, et inversement)._
 
 - **G-23 — Toujours les mêmes volumes** : au départ, musique à 15 %, effets à 60 % (ADR 0072). Au
-  plus deux sons à la fois ; un même son jamais deux fois en 0,15 s. — _Machine (tests du son : `game/soundCues.test.ts`, `sound/useSound.test.ts`)._
+  plus deux sons à la fois ; un même son jamais deux fois en 0,15 s. — _Machine pour « au plus deux sons » (`game/soundCues.test.ts`) ; à construire : les volumes de départ (15 % et 60 %) et l'écart de 0,15 s._
 - **G-24 — Toujours un son qu'on peut couper.** « Ma partie › Son » : le son, la musique, les
-  effets. Aucun son avant le premier geste du joueur ; silence quand le jeu est caché. — _Machine (tests du son : `sound/useSound.test.ts`, `ui/SoundPanel.test.ts`)._
+  effets. Aucun son avant le premier geste du joueur ; silence quand le jeu est caché. — _Machine pour « aucun son avant le premier geste » et « silence quand le jeu est caché » (`sound/useSound.test.ts`) ; à construire : les trois réglages de « Son »._
 - **G-25 — Jamais de grave continu ni de vent** (ADR 0071, 0076) : rien sous 120 Hz qui dure, pas
   de souffle. Un bruit d'eau, très faible, au plus. — _Gardien._
 - **G-26 — Toujours le crédit de la musique.** « Underwater Exploration » (tcarisland, licence CC

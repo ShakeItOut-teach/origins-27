@@ -1,6 +1,6 @@
 /**
  * Les textes du panneau des statistiques du gardien : chaque signe qui porte un sens (« – » pour
- * « pas de valeur », la note, les séparateurs) vient de `@o27/data` (règle F-07, charte G-03).
+ * « pas de valeur », le « % », la note, les séparateurs) vient de `@o27/data` (règle F-07, charte G-03).
  */
 import type { GameStats } from "./community";
 import { fillText } from "./researchTree";
@@ -16,7 +16,8 @@ export function valueOrNone(value: string | null, lang: Lang): string {
 
 /** Une part en pour cent, ou « pas de valeur » quand il n'y a rien à diviser. */
 export function percentText(part: number, whole: number, lang: Lang): string {
-  return valueOrNone(whole > 0 ? `${String(Math.round((part * 100) / whole))} %` : null, lang);
+  if (whole <= 0) return valueOrNone(null, lang);
+  return fillText(translate(lang, "stats.percent"), { n: Math.round((part * 100) / whole) });
 }
 
 /** Une ligne d'avis : « 4 sur 5 · Jour 3 · palier 2 · en ». */
