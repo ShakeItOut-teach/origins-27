@@ -9,12 +9,6 @@ import type { WorldCamera } from "../game/worldView";
 import { ResourceIcon, TroopIcon } from "./icons";
 import "./TroopMarch.css";
 
-/** Le groupe va vers l'ouest de l'écran : les silhouettes, tête à droite, se retournent. */
-function facesWest(march: March, home: { readonly x: number }): boolean {
-  const ahead = march.to.x < home.x;
-  return march.phase === "back" ? !ahead : ahead;
-}
-
 /**
  * Un groupe de cellules filles en route (ADR 0107, choix 10A, 11A, 13A) : au plus trois
  * silhouettes, chacune avec son rang, chacune qui avance à la façon de son modèle, dans le cerne simple du camp du
@@ -28,7 +22,6 @@ function MarchGroup(props: {
   readonly point: { readonly x: number; readonly y: number };
   /** Vers sa cible, sur l'écran : le sens de la poussée au choc. */
   readonly heading: { readonly ux: number; readonly uy: number };
-  readonly west: boolean;
   readonly motion: ReadonlyMap<string, Alive>;
 }) {
   const { march, point } = props;
@@ -37,10 +30,11 @@ function MarchGroup(props: {
     top: `${String(point.y * 100)}%`,
     "--march-ux": String(props.heading.ux),
     "--march-uy": String(props.heading.uy),
+    "--loss-since": `${String(-march.since)}ms`,
   } as CSSProperties;
   return (
     <span
-      className={`troop-march is-${march.phase}${props.west ? " is-west" : ""}`}
+      className={`troop-march is-${march.phase}`}
       style={place}
       aria-hidden="true"
       data-testid={`march-${march.kind}`}
@@ -96,7 +90,6 @@ export function TroopMarches(props: {
             march={march}
             point={point}
             heading={spot ?? { ux: 0, uy: 0 }}
-            west={facesWest(march, home)}
             motion={motion}
           />
         );

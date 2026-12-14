@@ -81,8 +81,11 @@ describe("le groupe en route", () => {
   it("après le combat : les sortes perdues s'effacent, les survivantes rentrent avec le butin", () => {
     const outcome = fought(true, { armored: 9, hunter: 2 });
     const back = only(hunting(T0 + 2500, { outcome }));
-    expect(back.troops).toEqual(["hunter", "swift", "toxic"]);
+    // Parmi les trois sortes montrées à l'aller : jamais une quatrième au retour.
+    expect(back.troops).toEqual(["hunter", "swift"]);
     expect(back.lost).toEqual(["armored"]);
+    expect(back.troops.length + back.lost.length).toBeLessThanOrEqual(MARCH_MAX);
+    expect(back.since).toBe(500);
     expect(back.loot).toBe(true);
     // Passé le temps de l'effacement, les pertes ne sont plus montrées.
     expect(only(hunting(T0 + 2000 + LOSS_FADE_MS, { outcome })).lost).toEqual([]);
@@ -117,6 +120,7 @@ describe("le budget du téléphone (charte G-54)", () => {
     phase,
     troops,
     lost: [],
+    since: 0,
     loot: false,
   });
 
@@ -148,6 +152,7 @@ describe("la cellule n'est jamais cachée", () => {
     phase: "out",
     troops: ["hunter"],
     lost: [],
+    since: 0,
     loot: false,
   });
 

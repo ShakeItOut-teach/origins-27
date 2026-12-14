@@ -5,6 +5,7 @@ import type { TroopId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { LOSS_FADE_MS } from "../game/troopMarch";
 import { TroopMarches } from "./TroopMarch";
 
 /** Les cellules filles en route, dessinées sur la carte (ADR 0107, choix 10A, 11A, 13A). */
@@ -84,6 +85,11 @@ describe("le groupe en route sur la carte", () => {
     expect(html).toContain("troop-march is-back");
     expect(html).toContain('data-testid="march-lost"');
     expect(html).toContain('data-testid="march-loot"');
+    // Le sucre garde le signe et la teinte de son compteur (G-09) ; l'effacement se cale.
+    expect(html).toContain('class="icon-sugar"');
+    expect(html).toContain("--loss-since:-500ms");
+    // Les silhouettes ont toujours la tête à droite (charte § 7) : rien ne les retourne.
+    expect(html).not.toContain("is-west");
   });
 
   it("rien sans groupe en route", () => {
@@ -103,10 +109,18 @@ describe("le dessin du groupe (charte)", () => {
 
   it("aucun lavis flouté ne bouge, seules transform et opacity sont animées (G-54)", () => {
     expect(css).toMatch(/\.troop-march \.glyph-wash \{\s*filter: none;/);
+    // Ni ombre floue, ni retournement, ni teinte de la planche sur le papier du médaillon.
+    expect(css).not.toMatch(/box-shadow|scaleX|--plate-gamboge|--relief/);
     const animated = [...css.matchAll(/@keyframes[^{]+\{([\s\S]*?)\n\}/g)].flatMap((block) =>
       [...(block[1] ?? "").matchAll(/^\s+([a-z-]+):/gm)].map((property) => property[1]),
     );
     expect(new Set(animated)).toEqual(new Set(["transform", "opacity"]));
+  });
+
+  it("l'effacement des pertes dure ce que dit son jeton", () => {
+    const tokens = disk.readFileSync(new URL("../theme/tokens.css", import.meta.url), "utf8");
+    const loss = /--dur-loss: ([\d.]+)s;/.exec(tokens)?.[1];
+    expect(Number(loss) * 1000).toBe(LOSS_FADE_MS);
   });
 
   it("des durées et des courbes des jetons seulement (G-50)", () => {

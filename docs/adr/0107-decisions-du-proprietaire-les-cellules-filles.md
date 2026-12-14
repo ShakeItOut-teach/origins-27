@@ -83,7 +83,8 @@ couleurs et les deux tailles avant qu'il choisisse.
    qu'une image : l'issue reste calculée par les forces en présence, jamais tirée au sort
    (ADR 0018).
    - Le groupe d'une attaque ou d'une chasse montre au plus trois silhouettes, les sortes les
-     plus nombreuses, chacune avec son rang ; chacune nage à la façon de son modèle (10A). Une
+     plus nombreuses, chacune avec son rang ; chacune nage à la façon de son modèle (10A). Au
+     retour, survivantes et pertes se prennent parmi ces trois-là : jamais plus de trois. Une
      récolte n'emmène pas de cellules filles : elle garde ses trois grains dorés.
    - Le camp se lit au cerne (13A) : simple, bleu de Prusse, autour du groupe du joueur ; double,
      garance, autour du groupe d'un rival qui vient attaquer.
@@ -97,8 +98,10 @@ couleurs et les deux tailles avant qu'il choisisse.
        reste à faire si le propriétaire le veut.
      - Le groupe ennemi garde son cercle, sans silhouettes : le moteur ne dit pas au défenseur de
        quoi il est fait.
-     - Les silhouettes sont posées sur un médaillon de papier : à l'encre, sur la planche noire,
-       elles ne se voyaient pas.
+     - Les silhouettes sont posées sur un médaillon de papier, sans ombre portée (une ombre est
+       floue, et le médaillon bouge au choc : G-54) : à l'encre, sur la planche noire, elles ne se
+       voyaient pas. Elles gardent la tête à droite, quel que soit le sens du trajet : retournées,
+       leur lumière passerait à droite (G-28).
      - Le médaillon ne cache ni la cellule du joueur (il ne se dessine pas tout près d'elle) ni
        la proie, qu'il faut pouvoir toucher pendant le combat (il se tient toujours un peu avant
        sa cible, à l'aller, au choc et au retour). Sur une carte très dézoomée, un trajet court ne

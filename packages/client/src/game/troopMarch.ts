@@ -13,8 +13,8 @@ import { filamentReach } from "./mapLayout";
 
 /** Au plus trois silhouettes par groupe, une par sorte de cellule fille (charte G-54). */
 export const MARCH_MAX = 3;
-/** Le temps où les sortes perdues s'effacent, juste après le combat. */
-export const LOSS_FADE_MS = 4000;
+/** Le temps où les sortes perdues s'effacent, juste après le combat : le jeton `--dur-loss`. */
+export const LOSS_FADE_MS = 900;
 
 /** À l'aller ; au choc, sur place ; au retour. */
 export type MarchPhase = "out" | "fight" | "back";
@@ -45,10 +45,15 @@ export interface March {
   /** 0 dans la cellule, 1 sur la cible. */
   readonly reach: number;
   readonly phase: MarchPhase;
-  /** Les sortes montrées, les plus nombreuses d'abord ; au retour, les survivantes. */
+  /** Les sortes montrées, les plus nombreuses d'abord ; au retour, celles qui ont survécu. */
   readonly troops: readonly TroopId[];
-  /** Les sortes perdues au combat, qui s'effacent pendant `LOSS_FADE_MS`. */
+  /**
+   * Parmi les sortes montrées à l'aller, celles perdues au combat, qui s'effacent pendant
+   * `LOSS_FADE_MS` : avec les survivantes, jamais plus de `MARCH_MAX` silhouettes.
+   */
   readonly lost: readonly TroopId[];
+  /** Depuis combien de temps le combat est fini, en millisecondes : l'effacement s'y cale. */
+  readonly since: number;
   /** Le butin rapporté : le groupe rentre avec l'hexagone du sucre. */
   readonly loot: boolean;
 }
@@ -78,23 +83,21 @@ function marchOf(kind: March["kind"], trip: Trip, to: Cell, now: number): March 
   const phase = phaseOf(trip, now);
   const outcome = trip.outcome;
   if (phase !== "back" || outcome === null) {
-    return { kind, to, reach: tripReach(trip, now), phase, troops: sent, lost: [], loot: false };
+    const reach = tripReach(trip, now);
+    return { kind, to, reach, phase, troops: sent, lost: [], since: 0, loot: false };
   }
-  const left = (id: TroopId): number => trip.party[id] - outcome.losses[id];
-  const survivors = marchTroops(
-    Object.fromEntries(TROOP_IDS.map((id) => [id, Math.max(0, left(id))])) as Record<
-      TroopId,
-      number
-    >,
-  ).slice(0, MARCH_MAX);
-  const fading = now - trip.resolveAt < LOSS_FADE_MS;
+  // Les survivantes et les pertes se prennent parmi les sortes montrées à l'aller.
+  const alive = (id: TroopId): boolean => trip.party[id] > outcome.losses[id];
+  const survivors = sent.filter(alive);
+  const since = Math.max(0, now - trip.resolveAt);
   return {
     kind,
     to,
     reach: tripReach(trip, now),
     phase,
     troops: survivors,
-    lost: fading ? sent.filter((id) => left(id) <= 0) : [],
+    lost: since < LOSS_FADE_MS ? sent.filter((id) => !alive(id)) : [],
+    since,
     loot: outcome.won && survivors.length > 0,
   };
 }

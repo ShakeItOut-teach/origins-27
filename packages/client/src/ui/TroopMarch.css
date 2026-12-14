@@ -18,19 +18,15 @@
   place-items: center;
   aspect-ratio: 1;
   padding: var(--space-1);
-  /* Une gravure posée sur la planche : le papier, son ombre, et le cerne du camp autour. */
+  /*
+   * Une gravure posée sur la planche : le papier, et le cerne du camp autour. Pas d'ombre
+   * portée : elle est floue, et le médaillon bouge au choc (G-54).
+   */
   background: var(--paper);
   border-radius: 50%;
-  box-shadow: var(--relief);
   outline: var(--line);
   outline-color: var(--plate-ally);
   outline-offset: var(--space-1);
-}
-
-/* Vers l'ouest de l'écran, les silhouettes se retournent ; le chiffre, lui, reste à l'endroit. */
-.troop-march.is-west .troop-march-face,
-.troop-march.is-west .troop-march-face .troop-rank {
-  transform: scaleX(-1);
 }
 
 .troop-march-group {
@@ -77,9 +73,12 @@
   }
 }
 
-/* Une sorte perdue au combat s'efface, puis disparaît. */
+/*
+ * Une sorte perdue au combat s'efface, puis disparaît. L'effacement se cale sur la fin du combat
+ * (`--loss-since`, négatif) : ouverte en retard, la carte le montre où il en est.
+ */
 .troop-march-lost {
-  animation: troop-march-loss var(--dur-loss) var(--ease-natural) forwards;
+  animation: troop-march-loss var(--dur-loss) var(--ease-natural) var(--loss-since) forwards;
 }
 
 @keyframes troop-march-loss {
@@ -88,11 +87,10 @@
   }
 }
 
-/* Le butin rapporté : l'hexagone du sucre, à côté des survivantes. */
+/* Le butin rapporté : l'hexagone du sucre, à la teinte du compteur, à côté des survivantes. */
 .troop-march-loot {
   display: grid;
   place-items: center;
   width: 24px;
   height: 24px;
-  color: var(--plate-gamboge);
 }
