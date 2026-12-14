@@ -43,7 +43,10 @@ Vacuole donnent.
   (1 − place) puissance 1,5) et les trois derniers dixièmes du classement gagnent 10 %. Deux
   gènes de la bonne famille (Résilience, Métabolisme ou Mobilité) divisent le malus par deux.
 - **Niveaux 11 à 15** pour les organites, sur les mêmes règles que les niveaux 6 à 10.
-- **Cellules filles de rang 4**, une par famille, avec la lignée : Chétognathe (attaque × 20),
+- **Cellules filles de rang 4**, une par famille, avec la lignée (depuis le lot 3, ADR 0104,
+  décision 6B ; ADR 0106, 0108 : palier 8, et le niveau 4 des cellules filles recherché au
+  Réticulum, la Pouponnière (`nursery`), le Réticulum, les Récepteurs et l'Emballeur au niveau 12 ; plus de
+  date) : Chétognathe (attaque × 20),
   Ostracode (défense × 26), Krill (attaque × 15, butin × 11), Appendiculaire (butin × 30).
 - **Fiche d'espèce.** Un nom latin bâti sur la famille de gènes dominante, la zone atteinte et
   la bannière (par exemple _Lycomonas krakenii_), un cousin fossile réel, le rang. La planche
@@ -55,6 +58,7 @@ Vacuole donnent.
   au Muséum, prévu au palier 12).
 - La récolte automatique se règle depuis la goutte seulement, même si elle vaut aussi dans
   l'océan.
-- L'ancien jeu liait les rangs de troupes à la recherche militaire ; ici les rangs s'ouvrent
-  par les gènes et la date, et la recherche donne des pouvoirs.
+- L'ancien jeu liait les rangs de troupes à la recherche militaire ; ici les rangs s'ouvraient
+  par les gènes et la date. Depuis le lot 3, ils s'ouvrent par les organites et une recherche au
+  Réticulum (`researchRank`), puis par les gènes ; la recherche militaire donne des pouvoirs.
 - Chiffres jamais joués par de vrais joueurs.

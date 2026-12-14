@@ -25,7 +25,10 @@ fin de l'ancien jeu (`js/03-regles.js` : « Sortie des eaux » ; `js/16-apex.js`
   travaillée donne la branche, la seconde la nuance : Prédation donne le Tyrannosaure (ou le
   Dromaéosaure avec de la Mobilité), Résilience l'Ankylosaure (Tricératops, Stégosaure),
   Mobilité le Ptérosaure (Oiseau primitif), Métabolisme le Brachiosaure (Parasaurolophe).
-- **Niveaux 16 à 20** pour les organites, et **cellules filles de rang 5** avec la lignée :
+- **Niveaux 16 à 20** pour les organites, et **cellules filles de rang 5** avec la lignée
+  (depuis le lot 3, ADR 0104, décision 6B ; ADR 0106, 0108 : palier 8, et le niveau 5 des
+  cellules filles recherché au Réticulum, la Pouponnière (`nursery`), le Réticulum, le Symbiosome et la
+  Centrale au niveau 16 ; plus de date) :
   Euryptéride (attaque × 45), Trilobite (défense × 55), Conodonte (attaque × 32, butin × 25),
   Nautiloïde (butin × 70).
 - **Le Muséum.** La planche de l'espèce : nom latin, rang, ligue, cousin fossile, lignée

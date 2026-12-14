@@ -240,9 +240,12 @@ Elles s'ouvrent au jour 4, un jour avant les troupes de rang 2 à gènes (palier
 | Copépode `copepod`                          | 7    | 2    | 5      | 3     | 200 / 90 / 12  | 120 s | `fleeing`    |
 | Salpe `salp`                                | 2    | 5    | 14     | 3     | 180 / 140 / 8  | 150 s | personne     |
 
-Elles s'ouvrent au jour 9, **quatre jours avant** les troupes de rang 3 à gènes (palier 10,
-jour 13, `packages/data/src/troops.ts`). C'est voulu : le creux du jour 9 reçoit une dépense utile. Le
-risque est une puissance un peu plus haute entre les jours 9 et 13 (partie 15).
+Elles s'ouvrent au jour 9, avec la branche. Les troupes de rang 3 à gènes ne s'ouvrent plus au
+jour 13 (palier 10) : depuis le lot 3 (ADR 0104, décision 6B ; ADR 0106, 0108), elles sont du
+palier 8 et viennent avec le niveau 3 des cellules filles, recherché au Réticulum
+(`TROOP_RANKS`, `packages/data/src/progression.ts`). Selon ses organites, un joueur peut l'avoir
+avant le jour 9 ; la troupe de la perception n'est alors plus la seule de rang 3. Le risque d'une
+puissance un peu plus haute entre les jours 9 et 13 (partie 15) ne dépend plus de la date.
 
 ### Rang 4 — fourche 3 (palier 11, jour 17)
 
@@ -424,9 +427,11 @@ Les combos sont à vérifier sur les 27 espèces par la mesure de RJ-04 (partie 
   fourche (aujourd'hui ils prennent la troupe à gènes du plus haut rang,
   `train`, `packages/bots/src/human.ts`). C'est cette moitié que le modèle de la partie 15
   suppose. À la perception, la troupe de branche (rang 3) remplace aussi une naissance de rang 2
-  sur deux : du jour 9 au jour 13, elle est la seule troupe de rang 3 (`withPathTroop`,
-  `packages/bots/src/paths.ts`). Au corps, de même, la troupe de branche (rang 4) remplace aussi
-  une naissance de rang 3 sur deux.
+  sur deux (`withPathTroop`, `packages/bots/src/paths.ts`). Au corps, de même, la troupe de
+  branche (rang 4) remplace aussi une naissance de rang 3 sur deux. Depuis le lot 3, les rangs 3
+  à 5 se recherchent au Réticulum, souvent avant la branche : la plus haute branche prise
+  remplace aussi, une fois sur deux, une naissance d'un rang plus haut que le sien. Sans cela, le
+  robot qui a déjà un rang plus haut ne ferait jamais naître sa troupe de branche.
 - Avec la fin du tirage (RJ-03), ils n'expriment plus « la favorisée d'abord »
   (`human.ts`) mais la moins avancée.
 
