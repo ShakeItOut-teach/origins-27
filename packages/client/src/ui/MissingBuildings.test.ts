@@ -37,6 +37,20 @@ describe("le refus qui dit le chemin, avant de toucher (ADR 0104, G-38)", () => 
     expect(html).toContain('data-testid="need-lysosome"');
   });
 
+  it("plusieurs bâtiments passent sous la phrase, chacun collé à sa virgule (pas de virgule seule)", () => {
+    const several = render([
+      { organelle: "reticulum", level: 4 },
+      { organelle: "lysosome", level: 4 },
+    ]);
+    expect(several).toContain('class="missing-buildings is-several"');
+    expect(several).toMatch(
+      /<span class="missing-buildings-item"><button[^>]*need-reticulum.*?<\/button>, <\/span>/,
+    );
+    expect(several).toMatch(/need-lysosome.*?<\/button><\/span><\/p>$/);
+    // Un seul bâtiment reste sur la ligne de la phrase.
+    expect(render([{ organelle: "plasmid", level: 1 }])).toContain('class="missing-buildings"');
+  });
+
   it("ne montre rien quand rien ne manque", () => {
     expect(render([])).toBe("");
   });

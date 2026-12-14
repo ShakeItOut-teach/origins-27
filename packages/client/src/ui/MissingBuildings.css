@@ -1,12 +1,30 @@
 /*
  * Le refus qui dit le chemin (ADR 0104) : la phrase en garance (ce qui manque, charte § 3), et
  * chaque bâtiment nommé, un lien souligné à l'encre, avec son pictogramme gravé de 20 px. La
- * phrase reste une phrase : ses espaces et sa virgule restent où la traduction les met.
+ * phrase reste une phrase : ses espaces et sa virgule restent où la traduction les met. Les liens
+ * ont la hauteur d'une zone à toucher (48 px) : plusieurs bâtiments passent sous « Il vous
+ * manque : » sur une même rangée, chacun collé à sa virgule, sans virgule seule ni interligne creusé.
  */
 .missing-buildings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
   margin: 0;
   color: var(--madder);
   font-size: var(--font-size-3);
+}
+
+/* Plusieurs bâtiments : la phrase sur sa ligne, les bâtiments en dessous. */
+.missing-buildings.is-several .missing-buildings-lead {
+  flex-basis: 100%;
+}
+
+/* Un bâtiment et la virgule qui le suit ne se séparent jamais. */
+.missing-buildings-item {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
 }
 
 .missing-buildings-link {

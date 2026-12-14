@@ -1,5 +1,4 @@
 import type { OrganelleNeed } from "@o27/core";
-import { Fragment } from "react";
 import { followNeed, missingParts } from "../game/organelle-needs";
 import { useOpenOrganelle } from "../game/organelleOpener";
 import type { Lang } from "../game/text";
@@ -17,18 +16,22 @@ interface Props {
 /**
  * Le refus qui dit le chemin (ADR 0104, G-38) : « Il vous manque : Plasmide 1 », montré avant
  * que le joueur touche le bouton. Chaque bâtiment nommé est un lien qui ouvre sa fiche, sur la
- * page même. Plusieurs bâtiments se suivent : « Paroi 8, Estomac 7 ». Rien ne manque : rien.
+ * page même. Plusieurs bâtiments se suivent : « Paroi 8, Estomac 7 » ; ils passent alors sous
+ * « Il vous manque : », sur une ligne à eux, chacun gardant sa virgule quand la ligne se coupe.
+ * Rien ne manque : rien.
  */
 export function MissingBuildings({ lang, missing, onLeave }: Props) {
   const open = useOpenOrganelle();
   const parts = missingParts(lang, missing);
   if (parts === null) return null;
   return (
-    <p className="missing-buildings" data-testid="missing-buildings">
-      {parts.before}
+    <p
+      className={`missing-buildings${parts.items.length > 1 ? " is-several" : ""}`}
+      data-testid="missing-buildings"
+    >
+      <span className="missing-buildings-lead">{parts.before}</span>
       {parts.items.map((item, index) => (
-        <Fragment key={item.organelle}>
-          {index > 0 && parts.join}
+        <span key={item.organelle} className="missing-buildings-item">
           <button
             type="button"
             className="link-button missing-buildings-link"
@@ -40,7 +43,8 @@ export function MissingBuildings({ lang, missing, onLeave }: Props) {
             <OrganelleGlyph id={item.organelle} />
             {item.text}
           </button>
-        </Fragment>
+          {index < parts.items.length - 1 && parts.join}
+        </span>
       ))}
       {parts.after}
     </p>
