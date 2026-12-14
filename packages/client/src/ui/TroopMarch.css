@@ -1,11 +1,13 @@
 /*
  * Les cellules filles en route sur l'océan (ADR 0107, choix 10A, 11A, 13A). Au plus trois
- * silhouettes sur un médaillon de papier, dans le cerne simple du camp du joueur ; le groupe ennemi, lui, a un cerne double
+ * silhouettes gravées pour la planche noire (trait couleur d'os, `Glyph.css`), sans papier
+ * dessous, dans le cerne simple du camp du joueur ; le groupe ennemi, lui, a un cerne double
  * (`MoveMarks.css`). Rond : c'est un médaillon sur la carte (charte G-45).
  */
 .troop-march {
   position: absolute;
   transform: translate(-50%, -50%);
+  color: var(--bone);
   pointer-events: none;
 }
 
@@ -19,10 +21,10 @@
   aspect-ratio: 1;
   padding: var(--space-1);
   /*
-   * Une gravure posée sur la planche : le papier, et le cerne du camp autour. Pas d'ombre
-   * portée : elle est floue, et le médaillon bouge au choc (G-54).
+   * Pas de rond de papier sous les silhouettes : le propriétaire n'en veut pas (ADR 0107). Seul
+   * le cerne du camp les entoure. Pas d'ombre portée : elle est floue, et le groupe bouge au
+   * choc (G-54).
    */
-  background: var(--paper);
   border-radius: 50%;
   outline: var(--line);
   outline-color: var(--plate-ally);

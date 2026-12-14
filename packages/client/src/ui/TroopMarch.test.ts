@@ -85,7 +85,7 @@ describe("le groupe en route sur la carte", () => {
     expect(html).toContain("troop-march is-back");
     expect(html).toContain('data-testid="march-lost"');
     expect(html).toContain('data-testid="march-loot"');
-    // Le sucre garde le signe et la teinte de son compteur (G-09) ; l'effacement se cale.
+    // Le sucre garde le signe et la teinte de son compteur (G-09).
     expect(html).toContain('class="icon-sugar"');
     // Les silhouettes ont toujours la tête à droite (charte § 7) : rien ne les retourne.
     expect(html).not.toContain("is-west");
@@ -118,8 +118,8 @@ describe("le dessin du groupe (charte)", () => {
 
   it("aucun lavis flouté ne bouge, seules transform et opacity sont animées (G-54)", () => {
     expect(css).toMatch(/\.troop-march \.glyph-wash \{\s*filter: none;/);
-    // Ni ombre floue, ni retournement, ni teinte de la planche sur le papier du médaillon.
-    expect(css).not.toMatch(/box-shadow|scaleX|--plate-gamboge|--relief/);
+    // Ni ombre floue, ni retournement, ni rond de papier sous les silhouettes (ADR 0107).
+    expect(css).not.toMatch(/box-shadow|scaleX|--plate-gamboge|--relief|background/);
     const animated = [...css.matchAll(/@keyframes[^{]+\{([\s\S]*?)\n\}/g)].flatMap((block) =>
       [...(block[1] ?? "").matchAll(/^\s+([a-z-]+):/gm)].map((property) => property[1]),
     );
@@ -130,6 +130,12 @@ describe("le dessin du groupe (charte)", () => {
     const tokens = disk.readFileSync(new URL("../theme/tokens.css", import.meta.url), "utf8");
     const loss = /--dur-loss: ([\d.]+)s;/.exec(tokens)?.[1];
     expect(Number(loss) * 1000).toBe(LOSS_FADE_MS);
+  });
+
+  it("sur l'océan, les silhouettes sont gravées pour la planche noire : trait couleur d'os", () => {
+    const glyph = disk.readFileSync(new URL("./Glyph.css", import.meta.url), "utf8");
+    expect(glyph).toMatch(/\.troop-march \.glyph \{\s*--glyph-paper: var\(--plate\);/);
+    expect(css).toMatch(/\.troop-march \{[^}]*color: var\(--bone\);/);
   });
 
   it("des durées et des courbes des jetons seulement (G-50)", () => {

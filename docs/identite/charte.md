@@ -172,10 +172,10 @@ son lavis, mais pas son flou, et la cellule fille qui nage aussi : jamais une fo
 bouge (G-54). À 24 px, ce flou fait un demi-point.
 
 Sur la carte, un groupe en route montre au plus trois silhouettes, pertes comprises, avec leur rang,
-tête toujours à droite, posées sur un médaillon de papier sans ombre (il bouge au choc, G-54) : à
-l'encre, sur la planche noire, elles ne se verraient pas. L'hexagone du butin garde la teinte du
+tête toujours à droite, gravées pour la planche noire (trait couleur d'os, lavis éclaircis), sans
+rond de papier dessous ni ombre (le groupe bouge au choc, G-54). L'hexagone du butin garde la teinte du
 compteur de sucre. Le camp se
-lit au cerne : simple, bleu de Prusse, pour le joueur ; double, garance, pour l'ennemi. Le médaillon
+lit au cerne : simple, bleu de Prusse, pour le joueur ; double, garance, pour l'ennemi. Le groupe
 ne cache jamais la cellule du joueur, ni la proie qu'il faut toucher pendant le combat (ADR 0107).
 
 Sur la planche noire, on inverse : trait couleur d'os, pas de hachures pleines, du pointillé,

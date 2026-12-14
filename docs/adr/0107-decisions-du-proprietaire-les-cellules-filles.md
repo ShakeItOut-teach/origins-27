@@ -43,6 +43,12 @@ Il a répondu, mot pour mot, en trois messages :
 
 > « 17 A 18 A »
 
+Le 14/12, après la sortie du second lot, à la question « Faut-il que l'organisme attaqué s'avance
+lui aussi au choc ? » (question de Claude), et après avoir vu le rond de papier sous les
+silhouettes sur la carte :
+
+> « Non il ne doit pas s'avancer. Et ne met pas le cercle blanc autour des filles dans l'océan »
+
 Les questions 17 et 18 sont nées de son premier message : la planche XV lui a montré les cinq
 couleurs et les deux tailles avant qu'il choisisse.
 
@@ -91,18 +97,18 @@ couleurs et les deux tailles avant qu'il choisisse.
    - Le choc (11A) : arrivé, le groupe pousse deux fois vers sa cible, puis reprend son souffle,
      tant que dure le combat ; ensuite les sortes perdues s'effacent, et les survivantes rentrent,
      avec l'hexagone du sucre si le combat est gagné.
+   - **Décision du propriétaire, le 14/12 :** en face, l'organisme visé ne s'avance pas ; seul
+     le groupe du joueur pousse. Pas de rond de papier (« le cercle blanc ») sous les cellules
+     filles dans l'océan : elles sont gravées pour la planche noire, en trait couleur d'os, comme
+     les icônes d'un bouton ouvert, dans le seul cerne de leur camp.
    - **Lecture de Claude, pas du propriétaire :**
-     - En face, c'est l'organisme lui-même, dessiné sur la planche : il ne s'avance pas. Seul le
-       groupe du joueur pousse. Le choix 11A disait « les deux groupes s'avancent l'un vers
-       l'autre » ; faire bouger l'organisme visé demande de toucher au dessin de la planche, et
-       reste à faire si le propriétaire le veut.
      - Le groupe ennemi garde son cercle, sans silhouettes : le moteur ne dit pas au défenseur de
        quoi il est fait.
-     - Les silhouettes sont posées sur un médaillon de papier, sans ombre portée (une ombre est
-       floue, et le médaillon bouge au choc : G-54) : à l'encre, sur la planche noire, elles ne se
-       voyaient pas. Elles gardent la tête à droite, quel que soit le sens du trajet : retournées,
+     - Le cerne bleu du camp (13A) reste : seul le rond de papier est retiré. Pas d'ombre
+       portée (une ombre est floue, et le groupe bouge au choc : G-54). Les silhouettes gardent la
+       tête à droite, quel que soit le sens du trajet : retournées,
        leur lumière passerait à droite (G-28).
-     - Le médaillon ne cache ni la cellule du joueur (il ne se dessine pas tout près d'elle) ni
+     - Le groupe ne cache ni la cellule du joueur (il ne se dessine pas tout près d'elle) ni
        la proie, qu'il faut pouvoir toucher pendant le combat (il se tient toujours un peu avant
        sa cible, à l'aller, au choc et au retour). Sur une carte très dézoomée, un trajet court ne
        montre donc pas son groupe.
