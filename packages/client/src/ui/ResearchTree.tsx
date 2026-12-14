@@ -79,7 +79,7 @@ function TreeBranchColumn(props: {
   return (
     <section className="research-tree-branch" data-testid={branch.testId} aria-labelledby={nameId}>
       <h3 className="research-tree-branch-name" id={nameId}>
-        <span>{branch.name}</span>
+        <span className="research-tree-branch-label">{branch.name}</span>
         {branch.count !== null && (
           <span className="research-tree-count" aria-label={branch.countLabel ?? undefined}>
             {branch.count}

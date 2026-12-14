@@ -2636,7 +2636,7 @@ body.trial {
 
 .research-body {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding: var(--space-4);
   border: var(--line);
   border-radius: var(--radius);

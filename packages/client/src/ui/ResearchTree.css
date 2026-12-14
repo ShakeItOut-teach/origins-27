@@ -16,7 +16,8 @@
   display: grid;
   grid-template-columns: repeat(var(--research-tree-branches, 1), minmax(0, 1fr));
   grid-template-rows: repeat(var(--research-tree-rows, 1), auto) auto;
-  row-gap: var(--space-2);
+  /* Des rangs serrés, sur tous les écrans : l'arbre entier se lit avec moins de défilement. */
+  row-gap: var(--space-1);
   width: 100%;
 }
 
@@ -67,7 +68,7 @@
   display: grid;
   grid-row: 1 / span var(--research-tree-rows, 1);
   grid-template-rows: subgrid;
-  row-gap: var(--space-2);
+  row-gap: var(--space-1);
   width: 100%;
   margin: 0;
   padding: 0;
@@ -190,6 +191,14 @@
 .research-tree-caption:not(:empty) {
   padding: 0 3px;
   background: var(--paper);
+}
+
+/*
+ * Sans mot à dire, la légende ne prend aucune place : l'arbre reste compact. Une évolution qui
+ * commence à s'exprimer (« S’exprime ») fait grandir sa rangée d'une ligne.
+ */
+.research-tree-caption:empty {
+  display: none;
 }
 
 /* Un gène pas encore porté : pâle et en pointillé. */
@@ -336,6 +345,29 @@
   font-size: var(--font-size-1);
 }
 
+/*
+ * Le nom d'une famille ne se coupe plus au milieu d'un mot (« MÉTABOLISM / E ») : au
+ * téléphone, plus petit et moins espacé, il tient dans sa colonne ; s'il le faut, il se coupe à
+ * une syllabe, avec un tiret. Couper n'importe où ne reste qu'un dernier recours, pour un mot
+ * plus long que la colonne qui n'a pas de syllabe où se couper. Le titre (case de la grille)
+ * et le nom (élément du titre en ligne souple) ont une largeur minimale nulle : sans elle, ils
+ * refuseraient de rétrécir sous leur mot le plus long et le nom déborderait sur la colonne voisine.
+ */
 .is-crowded .research-tree-branch-name {
+  min-width: 0;
   letter-spacing: 0.04em;
+  overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+
+.is-crowded .research-tree-branch-label {
+  min-width: 0;
+}
+
+@media (max-width: 599px) {
+  .is-crowded .research-tree-branch-name {
+    font-size: var(--font-size-1);
+    letter-spacing: 0.02em;
+  }
 }
