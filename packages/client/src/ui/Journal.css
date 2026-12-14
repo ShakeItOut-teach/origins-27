@@ -28,7 +28,7 @@
 .journal-turnback {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: var(--font-size-2);
 }
 
 .journal-foe {
