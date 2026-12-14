@@ -13,6 +13,7 @@ import { z } from "zod";
 import { ORGANELLE_IDS, UI_ELEMENT_IDS } from "./ids";
 
 const UPDATE_IDS = [
+  "troopLook",
   "nucleusRotation",
   "rankResearch",
   "plasmidArrives",
@@ -63,6 +64,7 @@ export const UpdatesSchema = z
 export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
+  { id: "troopLook", date: "2026-12-14", shows: "troops" },
   // Le lot 3 (ADR 0104) : chacune attend le palier où elle concerne le joueur — monter le Noyau
   // (palier 2), puis les rangs des cellules filles (palier 8).
   { id: "nucleusRotation", date: "2026-12-14", shows: "upgradeButton", organelle: "nucleus" },

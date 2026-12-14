@@ -33,7 +33,6 @@
       "packages/core/src/player.ts › readRaid": 9,
       "packages/core/src/player.ts › serializeState": 4,
       "packages/core/src/quests.ts › gain": 73,
-      "packages/core/src/reports.ts › reportOf": 1,
       "packages/server/src/war.ts › afterCommit": 3
     },
     "C-03/fichier": {
@@ -44,7 +43,7 @@
       "packages/client/src/ui/RivalsView.tsx": 107,
       "packages/client/src/ui/WorldView.tsx": 264,
       "packages/core/src/apply.ts": 123,
-      "packages/core/src/player.ts": 414,
+      "packages/core/src/player.ts": 376,
       "packages/core/src/versus.ts": 58
     },
     "C-03/fonction": {
@@ -67,9 +66,8 @@
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
       "packages/client/src/ui/WorldView.tsx › WorldView": 344,
       "packages/core/src/player.ts › deserializeState": 7,
-      "packages/core/src/player.ts › serializeState": 144,
+      "packages/core/src/player.ts › serializeState": 133,
       "packages/core/src/quests.ts › gain": 12,
-      "packages/core/src/reports.ts › reportOf": 20,
       "packages/core/src/versus.ts › resolveDuel": 123
     },
     "C-03/parametres": {
@@ -107,7 +105,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 2426
+      "packages/client/src/theme/app.css": 2425
     }
   },
   "controles_a_construire": [

@@ -54,6 +54,8 @@ const BY_EVENT: Partial<Record<GameEvent["type"], Cue>> = {
   rivalSpied: "report",
   rivalSpyFailed: "report",
   raidBounced: "report",
+  // Le rival annoncé a fait demi-tour : un rapport arrive (ADR 0105).
+  attackTurnedBack: "report",
   attackRepelled: "win",
   leviathanRepelled: "win",
   apexReached: "win",

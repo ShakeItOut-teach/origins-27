@@ -72,7 +72,7 @@ function FamilyTroop(props: {
   const role = TROOP_ROLE_KEYS[troop];
   return (
     <p className={open ? "family-line is-on" : "family-line"}>
-      <TroopIcon id={troop} />
+      <TroopIcon id={troop} size={32} />
       <span className="tree-detail-troop">
         <span>
           {fillText(translate(lang, "tree.family.troop"), {

@@ -158,3 +158,11 @@ describe("un effet peut-il jouer ?", () => {
     expect(mayPlay(on, true, SAME_CUE_GAP_S)).toBe(true);
   });
 });
+
+describe("le demi-tour du rival annoncé (ADR 0105, charte G-22)", () => {
+  it("sonne comme un rapport qui revient", () => {
+    expect(eventCue({ type: "attackTurnedBack", at: 0, rival: "o:12", reason: "night" })).toBe(
+      "report",
+    );
+  });
+});

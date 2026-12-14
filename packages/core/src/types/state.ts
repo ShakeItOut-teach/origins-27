@@ -222,10 +222,11 @@ export interface IncomingRaid {
 export interface PlayerState {
   /**
    * 23 : l’attaque annoncée (ADR 0105, champ `incoming`). 24 : les quatre bâtiments de l’ADR 0104
-   * (Plasmide, Réticulum, Symbiosome, Jonctions). 25 : les rangs des cellules filles et leur
+   * (Plasmide, Réticulum, Symbiosome, Jonctions). 25 : la raison d’un demi-tour dans les rapports
+   * (ADR 0105, champ `reason` d’un rapport `turnback`). 26 : les rangs des cellules filles et leur
    * recherche au Réticulum (lot 3, champs `troopRank` et `rankResearch`).
    */
-  readonly version: 25;
+  readonly version: 26;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -347,7 +348,7 @@ export interface PlayerState {
   readonly evolutions: Readonly<Record<EvolutionId, number>>;
   readonly research: Research | null;
   /**
-   * Le dernier rang de cellules filles acquis (1 : toujours). Depuis la version 25 de l'état ; une
+   * Le dernier rang de cellules filles acquis (1 : toujours). Depuis la version 26 de l'état ; une
    * partie d'avant garde les rangs que son palier lui avait ouverts.
    */
   readonly troopRank: number;

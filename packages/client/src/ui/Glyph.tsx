@@ -1,5 +1,7 @@
 import { useId } from "react";
+import type { CSSProperties, ReactElement } from "react";
 import type { Engraved, EngravedBody, Layer, Stroke } from "../game/engrave";
+import type { GlyphPart } from "../game/glyphsTroops";
 import { engrave } from "../game/engrave";
 import "./Glyph.css";
 
@@ -74,21 +76,77 @@ function GlyphStroke({ layer }: { readonly layer: Stroke }) {
   );
 }
 
+function GlyphLayer({
+  layer,
+  index,
+  id,
+}: {
+  readonly layer: Engraved;
+  readonly index: number;
+  readonly id: string;
+}) {
+  if (layer.kind === "body")
+    return <GlyphBody layer={layer} clip={`${id}k${String(index)}`} wash={`${id}w`} />;
+  if (layer.kind === "stroke") return <GlyphStroke layer={layer} />;
+  return (
+    <path
+      d={layer.d}
+      className="glyph-wash"
+      fill={`var(--glyph-${layer.wash})`}
+      filter={`url(#${id}w)`}
+      stroke="none"
+    />
+  );
+}
+
+/**
+ * Les couches rangées en morceaux (ADR 0107) : un morceau qui bouge (cils, flagelle, pattes)
+ * est un groupe qui tourne autour de son point d'attache ; un morceau fixe reste tel quel.
+ */
+function groupParts(drawn: readonly ReactElement[], parts: readonly GlyphPart[]): ReactElement[] {
+  const out: ReactElement[] = [];
+  let at = 0;
+  parts.forEach((part, index) => {
+    const slice = drawn.slice(at, at + part.count);
+    at += part.count;
+    if (part.motion === undefined || part.origin === undefined) {
+      out.push(...slice);
+      return;
+    }
+    const origin = { "--origin": `${String(part.origin[0])}px ${String(part.origin[1])}px` };
+    out.push(
+      <g
+        key={`p${String(index)}`}
+        className={`glyph-part is-${part.motion}`}
+        style={origin as CSSProperties}
+      >
+        {slice}
+      </g>,
+    );
+  });
+  return out;
+}
+
 /**
  * Une icône gravée (charte Atlas, § 7 ; ADR 0089) : sans texte, elle se comprend d'un coup
  * d'œil. Elle ne dit rien aux lecteurs d'écran : c'est le bouton qui la porte qui a un nom.
  * Sur le papier, trait d'encre et lavis des pigments ; dans un bouton ouvert (`.is-on`, la
- * planche noire), trait couleur d'os et lavis pâles.
+ * planche noire), trait couleur d'os et lavis pâles. Une silhouette de cellule fille donne ses
+ * `parts` : ses morceaux qui bougent quand elle est vivante (ADR 0107).
  */
 export function Glyph({
   name,
   layers,
+  parts,
 }: {
   readonly name: string;
   readonly layers: readonly Layer[];
+  readonly parts?: readonly GlyphPart[];
 }) {
   const id = useId();
-  const wash = `${id}w`;
+  const drawn = engravedOf(name, layers).map((layer, index) => (
+    <GlyphLayer key={String(index)} layer={layer} index={index} id={id} />
+  ));
   return (
     <svg
       className="glyph"
@@ -97,25 +155,10 @@ export function Glyph({
       focusable="false"
       data-glyph={name}
     >
-      <filter id={wash} x="-20%" y="-20%" width="140%" height="140%">
+      <filter id={`${id}w`} x="-20%" y="-20%" width="140%" height="140%">
         <feGaussianBlur stdDeviation="1.1" />
       </filter>
-      {engravedOf(name, layers).map((layer, index) => {
-        const key = String(index);
-        if (layer.kind === "body")
-          return <GlyphBody key={key} layer={layer} clip={`${id}k${key}`} wash={wash} />;
-        if (layer.kind === "stroke") return <GlyphStroke key={key} layer={layer} />;
-        return (
-          <path
-            key={key}
-            d={layer.d}
-            className="glyph-wash"
-            fill={`var(--glyph-${layer.wash})`}
-            filter={`url(#${wash})`}
-            stroke="none"
-          />
-        );
-      })}
+      {parts === undefined ? drawn : groupParts(drawn, parts)}
     </svg>
   );
 }

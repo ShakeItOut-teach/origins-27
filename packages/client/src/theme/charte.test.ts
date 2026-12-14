@@ -40,4 +40,11 @@ describe("la charte dans le code du client (docs/identite/charte.md, partie 13)"
     const broken = files.filter(({ text }) => DAMAGED.test(text)).map(({ path }) => path);
     expect(broken).toEqual([]);
   });
+
+  it("G-53 : aucun fichier du client, hors game/motion.ts, ne lit prefers-reduced-motion", () => {
+    const found = files
+      .filter(({ path, text }) => /\.tsx?$/.test(path) && text.includes("prefers-reduced-motion"))
+      .map(({ path }) => path.replaceAll("\\", "/"));
+    expect(found).toEqual(["game/motion.ts"]);
+  });
 });

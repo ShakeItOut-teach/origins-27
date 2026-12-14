@@ -15,7 +15,6 @@ const disk = (
     process: {
       getBuiltinModule: (name: "node:fs") => {
         readFileSync: (path: URL, encoding: "utf8") => string;
-        readdirSync: (path: URL, options: { recursive: true }) => string[];
       };
     };
   }
@@ -194,18 +193,9 @@ describe("le réglage du système, lu à un seul endroit", () => {
   });
 });
 
-describe("le réglage « réduire les animations » se lit à un seul endroit (charte G-53)", () => {
-  it("aucun fichier du client, hors game/motion.ts, ne lit prefers-reduced-motion", () => {
-    const found = disk
-      .readdirSync(src, { recursive: true })
-      .map((file) => file.replaceAll("\\", "/"))
-      .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
-      .filter((file) =>
-        disk.readFileSync(new URL(file, src), "utf8").includes("prefers-reduced-motion"),
-      );
-    expect(found).toEqual(["game/motion.ts"]);
-  });
-
+// Qu'aucun autre fichier du client ne lise le réglage : `theme/charte.test.ts` (G-53), qui lit
+// déjà chaque source du client une fois pour toutes ses règles.
+describe("le réglage « réduire les animations » dans les feuilles de style (charte G-53)", () => {
   it("les feuilles de style : un bloc coupe toute animation et toute transition", () => {
     const sheet = disk.readFileSync(new URL("theme/app.css", src), "utf8");
     const block =

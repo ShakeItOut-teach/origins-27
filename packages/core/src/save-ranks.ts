@@ -1,5 +1,5 @@
 /**
- * Les rangs des cellules filles dans la sauvegarde (version 25 de l'état, lot 3, ADR 0104) : le
+ * Les rangs des cellules filles dans la sauvegarde (version 26 de l’état, lot 3, ADR 0104) : le
  * dernier rang acquis, toujours écrit, et la recherche du rang suivant, écrite seulement quand elle
  * est en cours. Une forme inattendue est refusée (règle B-20).
  */
@@ -30,7 +30,7 @@ export function writeRanks(state: PlayerState): { troopRank: number; rankResearc
 }
 
 /**
- * Avant la version 25, un rang s'ouvrait avec un palier : une partie qui avait atteint ce palier
+ * Avant la version 26, un rang s'ouvrait avec un palier : une partie qui avait atteint ce palier
  * garde ses rangs (règle « ne jamais retirer », B-20), et aucune recherche n'est en cours.
  */
 function formerRank(raw: Readonly<Record<string, unknown>>): number {
@@ -51,7 +51,7 @@ function readResearch(value: unknown, troopRank: number): RankResearch | null {
 }
 
 export function readRanks(raw: Readonly<Record<string, unknown>>): Ranks {
-  if (typeof raw.version !== "number" || raw.version < 25) {
+  if (typeof raw.version !== "number" || raw.version < 26) {
     return { troopRank: formerRank(raw), rankResearch: null };
   }
   const rank = raw.troopRank;
