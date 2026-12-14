@@ -1,8 +1,7 @@
 import { netRate } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { troopsAlive, upkeepPerHour } from "../game/centrosome";
-import { fillText } from "../game/researchTree";
-import { formatCount, formatPerHour, translate } from "../game/text";
+import { troopsAlive, upkeepLabel } from "../game/centrosome";
+import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
 
@@ -19,9 +18,7 @@ interface Props {
 export function TroopSummary({ state, lang }: Props) {
   // Le moteur compte la crise de saison dans le gain net : on lit sa réponse (règle F-01).
   const starving = netRate(state, "sugar") < 0;
-  const perHour = fillText(translate(lang, "centro.perHour"), {
-    n: formatPerHour(upkeepPerHour(state), lang),
-  });
+  const perHour = upkeepLabel(state, lang);
   return (
     <>
       <div className="troops-summary">

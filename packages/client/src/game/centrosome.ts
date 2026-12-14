@@ -19,7 +19,7 @@ import { leftHoles } from "./doneAt";
 import { noteGesture } from "./gestures";
 import { fillText } from "./researchTree";
 import type { Lang } from "./text";
-import { formatCount, formatCountdown, formatDuration, translate } from "./text";
+import { formatCount, formatCountdown, formatDuration, formatPerHour, translate } from "./text";
 
 const HOUR_MS = 3_600_000;
 
@@ -51,6 +51,17 @@ export function troopSheet(state: PlayerState, troop: TroopId): TroopSheet {
 /** Ce que mangent toutes les cellules filles vivantes, en millionièmes de sucre par heure. */
 export function upkeepPerHour(state: PlayerState): number {
   return upkeepRate(state) * HOUR_MS;
+}
+
+/**
+ * L'entretien écrit en tête du Centrosome : « −1 001 / h » ; « 0 / h », sans signe moins, quand
+ * aucune cellule fille ne mange.
+ */
+export function upkeepLabel(state: PlayerState, lang: Lang): string {
+  const perHour = upkeepPerHour(state);
+  if (perHour === 0)
+    return fillText(translate(lang, "centro.stat.eatsValue"), { n: formatCount(0, lang) });
+  return fillText(translate(lang, "centro.perHour"), { n: formatPerHour(perHour, lang) });
 }
 
 /** Les cellules filles qui vont naître : le lot en cours et la file. */
