@@ -4,6 +4,8 @@
  */
 export const frCentrosome = {
   "centro.perHour": "−{n} / h",
+  "centro.upkeepAdds": "+{n} / h",
+  "centro.upkeepOutruns": "La production ne suivra plus : la famine en tuera.",
   "centro.born.title": "Naissances",
   "centro.born.lot": "{troop} × {n}",
   "centro.born.now": "en cours",
@@ -26,4 +28,5 @@ export const frCentrosome = {
   "gesture.troopSheet": "Fiche d’une cellule fille ouverte au Centrosome",
   "gesture.lockedTroops": "Cellules filles fermées dépliées au Centrosome",
   "gesture.birthQueued": "Naissance mise en file derrière une autre",
+  "gesture.birthsOutrun": "Naissance lancée au-delà de la production",
 } as const;

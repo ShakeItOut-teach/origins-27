@@ -3,13 +3,13 @@ import type { PlayerState } from "@o27/core";
 import { useState } from "react";
 import { BALANCE, TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
-import { sendBirths } from "../game/centrosome";
+import { birthUpkeepLine, sendBirths } from "../game/centrosome";
 import { fillText } from "../game/researchTree";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
 import { MissingHint } from "./MissingHint";
-import { TroopIcon } from "./icons";
+import { ResourceIcon, TroopIcon } from "./icons";
 
 interface Props {
   readonly state: PlayerState;
@@ -22,6 +22,7 @@ interface Props {
 
 /**
  * En bas du Centrosome, collée : la cellule fille choisie. Le nombre qu'on écrit et son prix,
+ * ce qu'elles ajoutent à l'entretien (et la famine, si la production ne suit plus, ADR 0103),
  * ce qui manque, « Naître » et « Max ». Une naissance en cours ne les éteint pas : le lot
  * s'ajoute à la file (ADR 0096) ; une file pleine le dit à côté. Fermée, elle dit comment
  * l'ouvrir et y mène.
@@ -34,6 +35,7 @@ export function TroopBar({ state, lang, troop, onOrder, onGenes }: Props) {
   const role = TROOP_ROLE_KEYS[troop];
   const chosen = /^\d{1,7}$/.test(typed) ? Number(typed) : 0;
   const cost = trainingCost(troop, Math.max(1, chosen));
+  const upkeep = birthUpkeepLine(state, troop, Math.max(1, chosen), lang);
   const most = maxTrainable(state, troop);
   const unlocked = troopUnlocked(state, troop);
   const full = trainingRefusal(state, troop, 1) === "busy";
@@ -64,6 +66,18 @@ export function TroopBar({ state, lang, troop, onOrder, onGenes }: Props) {
         </p>
       ) : (
         <>
+          <p className="troop-bar-upkeep" data-testid="troop-upkeep">
+            {t("label.upkeep")}
+            <strong>
+              <ResourceIcon id="sugar" />
+              {upkeep.text}
+            </strong>
+          </p>
+          {upkeep.outruns && (
+            <p className="troop-bar-outruns" data-testid="troop-outruns">
+              {t("centro.upkeepOutruns")}
+            </p>
+          )}
           <MissingHint state={state} cost={cost} lang={lang} brief />
           {full && (
             <p className="troop-bar-full" data-testid="troop-bar-full">

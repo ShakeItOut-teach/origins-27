@@ -5,6 +5,7 @@
  */
 import {
   birthSchedule,
+  birthUpkeep,
   troopCarry,
   troopDefense,
   trainMs,
@@ -139,7 +140,31 @@ export function sendBirths(
   onOrder: (order: Order) => void,
 ): void {
   if (state.training !== null) noteGesture("birthQueued");
+  if (birthUpkeep(state, troop, count).outruns) noteGesture("birthsOutrun");
   onOrder({ type: "trainTroop", troop, count });
+}
+
+/** Ce qu'ajoutent des naissances à l'entretien, écrit, et si la production ne suivrait plus. */
+export interface BirthUpkeepLine {
+  readonly text: string;
+  readonly outruns: boolean;
+}
+
+/**
+ * Sous le prix d'une naissance, après « Entretien » : « +32 / h », pris au moteur (`birthUpkeep`, ADR 0103),
+ * et la famine qui viendrait si la production ne suivait plus.
+ */
+export function birthUpkeepLine(
+  state: PlayerState,
+  troop: TroopId,
+  count: number,
+  lang: Lang,
+): BirthUpkeepLine {
+  const upkeep = birthUpkeep(state, troop, count);
+  const text = fillText(translate(lang, "centro.upkeepAdds"), {
+    n: formatPerHour(upkeep.addedPerHour, lang),
+  });
+  return { text, outruns: upkeep.outruns };
 }
 
 /** Un toucher sur une cellule fille : sa fiche s’ouvre, compté (geste `troopSheet`, C-17). */

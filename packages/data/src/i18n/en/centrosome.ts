@@ -4,6 +4,8 @@
  */
 export const enCentrosome = {
   "centro.perHour": "−{n} / h",
+  "centro.upkeepAdds": "+{n} / h",
+  "centro.upkeepOutruns": "Production will fall short: famine will kill some.",
   "centro.born.title": "Births",
   "centro.born.lot": "{troop} × {n}",
   "centro.born.now": "growing",
@@ -26,4 +28,5 @@ export const enCentrosome = {
   "gesture.troopSheet": "Daughter cell sheet opened in the Centrosome",
   "gesture.lockedTroops": "Locked daughter cells unfolded in the Centrosome",
   "gesture.birthQueued": "Birth queued behind another",
+  "gesture.birthsOutrun": "Birth launched past production",
 } as const;

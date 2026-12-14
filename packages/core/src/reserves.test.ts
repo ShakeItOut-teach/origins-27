@@ -2,6 +2,7 @@ import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   DAY_MS,
+  birthUpkeep,
   capacity,
   createPlayer,
   crisisPercent,
@@ -50,5 +51,36 @@ describe("ce que les compteurs montrent d'une réserve", () => {
     const regen = BALANCE.energy.regenSeconds * 1000;
     expect(nextEnergyIn({ ...state, energyAt: T0, now: T0 })).toBe(regen);
     expect(nextEnergyIn({ ...state, energyAt: T0, now: T0 + 1000 })).toBe(regen - 1000);
+  });
+});
+
+describe("ce que des naissances coûtent à nourrir, vu avant de les lancer (ADR 0103)", () => {
+  // Une cellule qui produit du sucre : la mitochondrie au niveau 3.
+  const born = createPlayer(7, T0, T0);
+  const state = { ...born, organelles: { ...born.organelles, mitochondrion: 3 } };
+  const made = crisisRate(state, productionRate(state, "sugar"));
+
+  it("l'entretien ajouté, par heure : 32,4 sucre pour un chasseur, 64,8 pour deux", () => {
+    expect(birthUpkeep(state, "hunter", 1).addedPerHour).toBe(32_400_000);
+    expect(birthUpkeep(state, "hunter", 2).addedPerHour).toBe(64_800_000);
+  });
+
+  it("une naissance que la production nourrit encore ne déborde pas ; trop, si", () => {
+    expect(birthUpkeep(state, "hunter", 1).outruns).toBe(false);
+    const tooMany = Math.floor(made / BALANCE.troopUpkeep.milliPerSecond) + 1;
+    expect(birthUpkeep(state, "hunter", tooMany).outruns).toBe(true);
+  });
+
+  it("le lot en cours et la file comptent : la même naissance déborde quand elles attendent", () => {
+    const fit = Math.floor(made / BALANCE.troopUpkeep.milliPerSecond);
+    expect(birthUpkeep(state, "hunter", 1).outruns).toBe(false);
+    const waiting = {
+      ...state,
+      training: { troop: "hunter" as const, remaining: fit - 1, nextAt: T0 + 1000 },
+      trainingQueue: [{ troop: "hunter" as const, count: 1, paid: state.resources }],
+    };
+    expect(birthUpkeep(waiting, "hunter", 1).outruns).toBe(true);
+    // L'ajout, lui, ne dépend que des naissances qu'on lance.
+    expect(birthUpkeep(waiting, "hunter", 1).addedPerHour).toBe(32_400_000);
   });
 });

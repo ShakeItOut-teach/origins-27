@@ -5,6 +5,7 @@ import {
   partyOf,
   trainMs,
   troopCarry,
+  troopUpkeepPerHour,
   upkeepRate,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
@@ -13,6 +14,7 @@ import type { Order, TroopId } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   birthLines,
+  birthUpkeepLine,
   geneMissingText,
   birthsWaiting,
   pickTroop,
@@ -167,6 +169,29 @@ describe("faire naître depuis le Centrosome (sendBirths)", () => {
     sendBirths(state, "hunter", 1, (order) => sent.push(order));
     expect(sent).toEqual([hunters(1)]);
     expect(pendingGestures(shelf)).toEqual({ birthQueued: 1 });
+  });
+
+  it("des naissances que la production ne nourrirait plus comptent `birthsOutrun` (ADR 0103)", () => {
+    const shelf = memory();
+    countGesturesOn(shelf);
+    sendBirths(player(), "hunter", 5000, () => undefined);
+    expect(pendingGestures(shelf)).toEqual({ birthsOutrun: 1 });
+  });
+});
+
+describe("ce qu'ajoute une naissance à l'entretien, vu avant de la lancer (ADR 0103)", () => {
+  it("« +… / h » : ce qu'un chasseur mange, réductions comprises, dans les deux langues", () => {
+    const state = player();
+    const one = formatPerHour(troopUpkeepPerHour(state, "hunter"), "fr");
+    expect(birthUpkeepLine(state, "hunter", 1, "fr")).toEqual({
+      text: `+${one} / h`,
+      outruns: false,
+    });
+    expect(birthUpkeepLine(state, "hunter", 2, "en").text).toMatch(/^\+\d+ \/ h$/);
+  });
+
+  it("trop de naissances pour la production : il le dit", () => {
+    expect(birthUpkeepLine(player(), "hunter", 5000, "fr").outruns).toBe(true);
   });
 });
 

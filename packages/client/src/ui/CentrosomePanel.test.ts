@@ -176,3 +176,23 @@ describe("la barre de la cellule choisie", () => {
     expect(html).toContain('data-testid="troop-cost-sugar"');
   });
 });
+
+describe("ce qu'une naissance ajoute à l'entretien, dans la barre (ADR 0103)", () => {
+  it("l'entretien ajouté, avec l'icône du sucre ; sans famine quand la production suit", () => {
+    const fed = player(true);
+    const state = { ...fed, organelles: { ...fed.organelles, mitochondrion: 5 } };
+    const html = bar(state, "hunter");
+    expect(html).toMatch(
+      /data-testid="troop-upkeep">Entretien<strong><svg[\s\S]*?<\/svg>\+\d+ \/ h<\/strong><\/p>/,
+    );
+    expect(html).not.toContain("troop-outruns");
+  });
+
+  it("sans production de sucre, la barre dit que la famine en tuera", () => {
+    const html = bar(player(true), "hunter");
+    expect(html).toContain('data-testid="troop-upkeep"');
+    expect(html).toContain(
+      '<p class="troop-bar-outruns" data-testid="troop-outruns">La production ne suivra plus : la famine en tuera.</p>',
+    );
+  });
+});

@@ -48,7 +48,8 @@
 
 .troops-starving,
 .births-full,
-.troop-bar-full {
+.troop-bar-full,
+.troop-bar-outruns {
   margin: 0;
   color: var(--madder);
   font-size: var(--font-size-2);
@@ -373,6 +374,24 @@
   flex-basis: 100%;
   color: var(--ink-soft);
   font-size: var(--font-size-2);
+}
+
+/* Ce que la naissance ajoute à l'entretien, sous son prix (ADR 0103). */
+.troop-bar-upkeep {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+}
+
+.troop-bar-upkeep strong {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-number);
+  font-weight: 500;
 }
 
 .troop-bar-buttons {
