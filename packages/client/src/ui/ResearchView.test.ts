@@ -76,7 +76,7 @@ describe("l'onglet Évoluer, ses aides repliées", () => {
     expect(html).not.toContain('data-testid="help-fold"');
     // Une seule fois : dans le détail de l'évolution, sous le bouton qui l'exprimerait.
     const refusals = html.match(
-      /data-testid="missing-buildings">Il vous manque : <button[^>]*data-testid="need-plasmid"/g,
+      /data-testid="missing-buildings">Il vous manque\u00A0: <button[^>]*data-testid="need-plasmid"/g,
     );
     expect(refusals).toHaveLength(1);
     // Le chemin vers le Plasmide, et plus vers le Noyau.

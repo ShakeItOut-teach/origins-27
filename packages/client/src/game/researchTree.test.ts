@@ -86,7 +86,7 @@ describe("les évolutions de la cellule en arbre", () => {
     const high = { ...state, evolutions: { ...state.evolutions, [id]: 3 } };
     const node = nodes(evolutionTree(high, "fr")).find((n) => n.id === id);
     expect(node?.look).toBe("blocked");
-    expect(node?.label).toContain("Il vous manque : Plasmide 4");
+    expect(node?.label).toContain("Il vous manque\u00A0: Plasmide 4");
   });
 
   it("au niveau 0, l'effet dit ce que donnera le premier niveau", () => {
@@ -194,6 +194,6 @@ describe("ce qui empêche d'exprimer une évolution", () => {
     const state = player();
     const awake: EvolutionId = "pursuit";
     const high = { ...state, evolutions: { ...state.evolutions, [awake]: 3 } };
-    expect(evolutionBlockReason(high, "fr", awake)).toBe("Il vous manque : Plasmide 4");
+    expect(evolutionBlockReason(high, "fr", awake)).toBe("Il vous manque\u00A0: Plasmide 4");
   });
 });
