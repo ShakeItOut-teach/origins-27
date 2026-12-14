@@ -29,6 +29,10 @@ function newsText(lang: Lang, news: GazetteNews): string {
         "{name}",
         bannerLabel(lang, news.banner),
       );
+    case "apexLanded":
+      return news.me
+        ? translate(lang, "news.apexLandedMe")
+        : translate(lang, "news.apexLanded").replace("{name}", news.name);
   }
 }
 

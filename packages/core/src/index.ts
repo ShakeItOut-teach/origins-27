@@ -20,6 +20,7 @@ export type {
   Companion,
   Construction,
   Crowd,
+  HumanApex,
   HumanCard,
   HumanIntel,
   Politics,
@@ -238,7 +239,7 @@ export {
 } from "./contest";
 export type { ContestBoard, ContestReward, ContestRow } from "./contest";
 export { fossilOfDay, gazette } from "./gazette";
-export type { Gazette, GazetteNews } from "./gazette";
+export type { ApexEntry, Gazette, GazetteNews } from "./gazette";
 export { findPredator, oceanPredators, predatorOffer } from "./predators";
 export type { Predator } from "./predators";
 export {

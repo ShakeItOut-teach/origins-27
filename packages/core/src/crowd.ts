@@ -3,7 +3,7 @@
  * l'organisme simulé qui occupait la sienne (monde partagé, étape 1).
  * La foule est une entrée du calcul, donnée par le serveur : le moteur reste pur.
  */
-import { BALANCE, BANNER_IDS, GENE_FAMILIES, RANKING_IDS } from "@o27/data";
+import { APEX_LINEAGES, BALANCE, BANNER_IDS, GENE_FAMILIES, RANKING_IDS } from "@o27/data";
 import type { BannerId, RankingId } from "@o27/data";
 import type { Crowd, HumanCard, PlayerState, Politics } from "./types";
 
@@ -90,6 +90,15 @@ function readCell(raw: Readonly<Record<string, unknown>>): Pick<HumanCard, "x" |
   return isCoord(raw.x) && isCoord(raw.y) ? { x: raw.x, y: raw.y } : {};
 }
 
+/** La sortie des eaux d'une vitrine (BP-04) ; abîmée, la vitrine reste, sans APEX. */
+function readApex(raw: unknown): Pick<HumanCard, "apex"> {
+  if (!isRecord(raw)) return {};
+  const lineage = APEX_LINEAGES.find((entry) => entry === raw.lineage);
+  const { at, place } = raw;
+  if (lineage === undefined || !isCount(at) || !isCount(place) || place === 0) return {};
+  return { apex: { lineage, at, place } };
+}
+
 function readCard(raw: unknown): HumanCard | null {
   if (!isRecord(raw)) return null;
   const { slot, name, hue, tier, zone, scores, week, contest, seenAt } = raw;
@@ -138,6 +147,7 @@ function readCard(raw: unknown): HumanCard | null {
     given,
     shield,
     ...readCell(raw),
+    ...readApex(raw.apex),
   };
 }
 

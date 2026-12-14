@@ -30,6 +30,8 @@ export const frGazette = {
   "news.lastDays": "Plus que {n} j avant la fin de la saison",
   "news.leader": "{name} domine l’océan",
   "news.allianceLeads": "{name} mène les six bannières",
+  "news.apexLanded": "Nouvel APEX\u00A0: {name} prend pied sur la terre ferme",
+  "news.apexLandedMe": "Nouvel APEX\u00A0: votre lignée prend pied sur la terre ferme",
   "fossil.stromatolite.name": "Stromatolithes",
   "fossil.stromatolite.fact":
     "Des tapis de bactéries ont bâti ces roches couche après couche. Ce sont les plus vieilles traces de vie visibles à l’œil nu.",

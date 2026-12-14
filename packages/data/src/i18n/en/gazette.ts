@@ -32,6 +32,8 @@ export const enGazette = {
   "news.lastDays": "Only {n} d before the season ends",
   "news.leader": "{name} rules the ocean",
   "news.allianceLeads": "{name} leads the six banners",
+  "news.apexLanded": "New APEX: {name} sets foot on dry land",
+  "news.apexLandedMe": "New APEX: your lineage sets foot on dry land",
   "fossil.stromatolite.name": "Stromatolites",
   "fossil.stromatolite.fact":
     "Mats of bacteria built these rocks layer after layer. They are the oldest traces of life visible to the naked eye.",
