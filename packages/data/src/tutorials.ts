@@ -54,6 +54,7 @@ export const TUTORIAL_MARKS = [
   "autoHarvest",
   "train",
   "rankResearch",
+  "rankMissing",
   "questClaim",
   "rival",
   "raidSend",
@@ -187,9 +188,10 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   {
     id: "RankTwo",
     ui: ["rank2Troops"],
-    // Le rang se recherche au Réticulum (lot 3) : sans ses organites, le refus les nomme, chacun
-    // en lien vers sa fiche, qui le monte ; puis le bouton de la recherche s'allume.
-    steps: [at("researchTroops"), touch("rankResearch", "sheetAction", "missingOrganelle")],
+    // Le niveau se recherche au Réticulum (lot 3) : sans ses organites, le refus du bloc des
+    // niveaux les nomme, chacun en lien vers sa fiche, qui le monte ; puis le bouton s'allume.
+    // Pas le refus de la fiche d'un pouvoir, juste au-dessus : son propre repère.
+    steps: [at("researchTroops"), touch("rankResearch", "sheetAction", "rankMissing")],
   },
   { id: "Companion", ui: ["companion"], steps: [at("researchCompanion")] },
   {

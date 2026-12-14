@@ -32,6 +32,8 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   // Le bouton de la recherche d'un rang, seulement allumé : éteint, l'anneau passe au refus qui
   // nomme l'organite à monter (lot 3).
   rankResearch: `button${id("rank-research-go")}:not(:disabled)`,
+  // Le refus du bloc des niveaux, et pas celui de la fiche d'un pouvoir, juste au-dessus.
+  rankMissing: `button${startsWith("need-")}:is(.rank-research *)`,
   questClaim: startsWith("claim-"),
   // Jamais un rival qu’on ne peut pas attaquer : un allié, une espèce trop jeune… (`outOfReach`).
   rival: `button.rival:not(.is-out)${startsWith("rival-")}`,

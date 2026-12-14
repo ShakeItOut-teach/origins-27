@@ -9,6 +9,17 @@ import { translate } from "../game/text";
 import { tutorialText } from "../game/tutorial";
 import { ResearchView } from "./ResearchView";
 
+const disk = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+const treeDetailCss = disk.readFileSync(new URL("./TreeDetail.css", import.meta.url), "utf8");
+
 /**
  * L'onglet Évoluer replie ses explications derrière un « ? » (demande du propriétaire du
  * 13/12/2026 : « L'arbre des recherches est floodé par des phrases en bas ») : la règle se lit
@@ -83,6 +94,21 @@ describe("l'onglet Évoluer, ses aides repliées", () => {
     expect(html).toContain('data-testid="research-plasmid"');
     expect(html).not.toContain('data-testid="research-nucleus"');
     expect(copies(html, "research.cell.text")).toBe(0);
+  });
+
+  it("troupes : l'arbre et sa fiche collée d'abord, les niveaux des cellules filles ensuite (ADR 0085)", () => {
+    const html = page("troops", player(2));
+    const tree = html.indexOf('data-testid="drills"');
+    const detail = html.indexOf('data-testid="drill-detail"');
+    const ranks = html.indexOf('data-testid="rank-research"');
+    // Dans cet ordre : rien ne repousse l'arbre sous la fiche, qui se voit sans défiler.
+    expect(tree).toBeGreaterThan(-1);
+    expect(detail).toBeGreaterThan(tree);
+    expect(ranks).toBeGreaterThan(detail);
+    // La fiche reste collée en bas de l'écran, au-dessus des onglets, le bouton et son coût visibles.
+    const rule = /\.tree-detail\s*\{([^}]*)\}/.exec(treeDetailCss)?.[1] ?? "";
+    expect(rule).toContain("position: sticky");
+    expect(rule).toContain("bottom:");
   });
 
   it("troupes : rien à replier, pas de « ? »", () => {

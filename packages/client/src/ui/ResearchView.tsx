@@ -98,8 +98,14 @@ export function ResearchView({
         )}
         {part === "troops" && (
           <>
-            <RankResearch state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
+            {/*
+             * L'arbre d'abord, et sa fiche collée en bas avec le bouton et le coût, sans défiler
+             * (ADR 0085). Les niveaux des cellules filles suivent : placés au-dessus, ils
+             * repousseraient l'arbre sous la fiche. Elle ne colle que dans son arbre : rien
+             * de ce qui suit ne passe dessous.
+             */}
             <DrillPanel state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
+            <RankResearch state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
           </>
         )}
         {part === "genes" && (

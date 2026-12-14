@@ -67,12 +67,16 @@ describe("les rangs des cellules filles, au Réticulum (lot 3)", () => {
     );
   });
 
-  it("le rang 2 passe par la recherche, puis par le refus qui nomme l'organite à monter", () => {
+  it("le niveau 2 passe par la recherche, puis par le refus qui nomme l'organite à monter", () => {
     const rankTwo = TUTORIALS.find((tutorial) => tutorial.id === "RankTwo");
     expect(rankTwo?.steps).toEqual([
       { at: "researchTroops" },
-      { touch: "rankResearch", via: ["sheetAction", "missingOrganelle"] },
+      { touch: "rankResearch", via: ["sheetAction", "rankMissing"] },
     ]);
+  });
+
+  it("le refus visé est celui du bloc des niveaux, pas celui de la fiche d'un pouvoir au-dessus", () => {
+    expect(MARK_SELECTORS.rankMissing).toBe('button[data-testid^="need-"]:is(.rank-research *)');
   });
 });
 
