@@ -35,7 +35,8 @@ Ses mots, pour ce qui est tranché ici :
 
 ## Ce que cela change dans les décisions d'avant
 
-- **Charte, § 4.** Graisse 500 pour le texte, échelle de 12 à 40 px.
+- **Charte, § 4.** Graisse 500 pour le texte et les légendes ; échelle de 12 à 40 px, donc les
+  étiquettes passent de « 11 à 13 px » à « 12 à 13 px ».
 
 ## Mesure (règle C-17)
 
