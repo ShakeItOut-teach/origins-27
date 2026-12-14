@@ -26,13 +26,13 @@
   position: absolute;
   right: -6px;
   bottom: -5px;
-  padding: 0 2px 1px;
+  padding: 0 var(--space-1);
   font-family: var(--font-number);
   font-size: var(--font-size-tag);
   font-weight: 500;
   line-height: 1;
   color: var(--ink);
-  border: 1px solid var(--ink);
+  border: var(--line);
   border-radius: var(--radius);
 }
 
@@ -69,6 +69,16 @@
 }
 
 /*
+ * Jamais une forme floutée qui bouge (charte G-54) : le lavis d'un morceau qui bouge garde sa
+ * teinte mais perd son flou, et celui de la cellule fille qui nage aussi, tout le temps qu'elle
+ * nage. À 24 px, le flou du lavis fait un demi-point : il ne se voit pas.
+ */
+.troop-glyph .glyph-part .glyph-wash,
+.troop-glyph.is-swim .glyph-wash {
+  filter: none;
+}
+
+/*
  * Vivante (choix 12A). Au repos (`is-calm`), un seul morceau bat ; choisie (`is-swim`), tous ses
  * morceaux battent et le corps nage à la façon de son modèle. Chaque icône part à son heure
  * (`--troop-delay`) : deux voisines ne battent jamais ensemble. Rien ne grossit (G-52), seul
@@ -84,37 +94,37 @@
   animation: none;
 }
 
-:is(.is-calm, .is-swim) .glyph-part.is-beat {
+.troop-glyph:is(.is-calm, .is-swim) .glyph-part.is-beat {
   animation-name: troop-beat;
-  animation-duration: var(--dur-hit);
+  animation-duration: var(--dur-beat);
   animation-timing-function: var(--ease-natural);
 }
 
-:is(.is-calm, .is-swim) .glyph-part:is(.is-whip, .is-tail, .is-legA, .is-legB) {
+.troop-glyph:is(.is-calm, .is-swim) .glyph-part:is(.is-whip, .is-tail, .is-legA, .is-legB) {
   animation-name: troop-whip;
-  animation-duration: var(--dur-level);
+  animation-duration: var(--dur-stroke);
   animation-timing-function: var(--ease-precise);
 }
 
-:is(.is-calm, .is-swim) .glyph-part.is-ripple {
+.troop-glyph:is(.is-calm, .is-swim) .glyph-part.is-ripple {
   animation-name: troop-ripple;
-  animation-duration: var(--dur-level);
+  animation-duration: var(--dur-stroke);
   animation-timing-function: var(--ease-precise);
 }
 
-:is(.is-calm, .is-swim) .glyph-part.is-sway {
+.troop-glyph:is(.is-calm, .is-swim) .glyph-part.is-sway {
   animation-name: troop-sway;
-  animation-duration: var(--dur-tuto-breath);
+  animation-duration: var(--dur-sway);
   animation-timing-function: var(--ease-precise);
 }
 
-:is(.is-calm, .is-swim) .glyph-part.is-kick {
+.troop-glyph:is(.is-calm, .is-swim) .glyph-part.is-kick {
   animation-name: troop-kick;
-  animation-duration: var(--dur-tuto-breath);
+  animation-duration: var(--dur-sway);
   animation-timing-function: var(--ease-precise);
 }
 
-:is(.is-calm, .is-swim) .glyph-part.is-spin {
+.troop-glyph:is(.is-calm, .is-swim) .glyph-part.is-spin {
   animation-name: troop-spin;
   animation-duration: var(--dur-spin);
   animation-timing-function: var(--ease-steady);
@@ -133,14 +143,14 @@
 
 .troop-glyph.is-swim:is(.moves-fouet, .moves-ondule) .glyph {
   animation-name: troop-yaw;
-  animation-duration: var(--dur-level);
+  animation-duration: var(--dur-stroke);
   animation-timing-function: var(--ease-precise);
 }
 
 .troop-glyph.is-swim.moves-rampe .glyph {
   transform-origin: 20% 70%;
   animation-name: troop-creep;
-  animation-duration: var(--dur-tuto-breath);
+  animation-duration: var(--dur-sway);
   animation-timing-function: var(--ease-natural);
 }
 
@@ -152,13 +162,13 @@
 
 .troop-glyph.is-swim.moves-marche .glyph {
   animation-name: troop-step;
-  animation-duration: var(--dur-level);
+  animation-duration: var(--dur-stroke);
   animation-timing-function: var(--ease-precise);
 }
 
 .troop-glyph.is-swim:is(.moves-cils, .moves-bonds) .glyph {
   animation-name: troop-glide;
-  animation-duration: var(--dur-tuto-breath);
+  animation-duration: var(--dur-sway);
   animation-timing-function: var(--ease-natural);
 }
 

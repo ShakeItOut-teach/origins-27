@@ -167,7 +167,9 @@ Les parties à l'arrière-plan (membres du fond) sont entièrement hachurées et
 vivant, tête vers la droite. Son lavis dit son rôle : garance pour qui frappe, bleu de Prusse pour
 qui défend, vert-de-gris pour qui file, gomme-gutte pour qui porte, encre pâle pour qui fait les
 deux. Ses cils, son fouet, ses pattes ou sa queue sont des morceaux à part, qui battent quand elle
-est vivante (au Centrosome, au plus 12 choses à la fois).
+est vivante (au Centrosome, au plus 12 choses à la fois). Un morceau qui bouge garde la teinte de
+son lavis, mais pas son flou, et la cellule fille qui nage aussi : jamais une forme floutée qui
+bouge (G-54). À 24 px, ce flou fait un demi-point.
 
 Sur la planche noire, on inverse : trait couleur d'os, pas de hachures pleines, du pointillé,
 et un lavis très léger par organite (gomme-gutte pour la mitochondrie, bleu de Prusse pour la
@@ -222,9 +224,9 @@ Règles : ces pictogrammes sont gravés comme les icônes des boutons (ci-dessou
 grille de 48 points (`packages/client/src/game/glyphsOrganelles.ts`) ; l’hexagone du sucre y est
 **le même** signe que celui du compteur (G-09) ; jamais plus de deux idées dans un
 pictogramme. Un organite a le même dessin partout : médaillon sur la cellule, tête de sa fiche,
-file des chantiers, arbre, refus « Il vous manque » (G-04). Les petits signes des ressources,
-des cellules filles et des proies restent dessinés d'un trait à l'encre du texte
-(`packages/client/src/ui/icons.tsx`).
+file des chantiers, arbre, refus « Il vous manque » (G-04). Les petits signes des ressources
+et des proies restent dessinés d'un trait à l'encre du texte
+(`packages/client/src/ui/icons.tsx`). Les cellules filles sont gravées (ADR 0107, plus bas).
 
 **Les icônes des boutons sont gravées, sans texte** (ADR 0089 et 0090, demandes du propriétaire du
 10/12/2026) : les onglets, les rubriques, les boutons du haut, les repères de gauche et les
@@ -318,9 +320,14 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
   | Un coffre qui s'ouvre            | 0,85 s | `--dur-chest`       | le chapeau se soulève, puis les gains montent un par un                                           |
   | Une victoire                     | 1,2 s  | `--dur-victory`     | un liseré vert-de-gris se trace, puis le texte paraît                                             |
   | Le cadre d'un tuto qui respire   | 1,6 s  | `--dur-tuto-breath` | le double filet bleu de Prusse pâlit puis revient, sans fin, sans grossir (ADR 0092)              |
+  | Des cils qui battent             | 0,42 s | `--dur-beat`        | une couronne de cils d'une cellule fille bascule de 9°, et revient (ADR 0107)                     |
+  | Un coup de fouet ou de patte     | 0,9 s  | `--dur-stroke`      | un flagelle, une queue, une patte bat de 12° d'un côté puis de l'autre                            |
+  | Un balancement lent              | 1,6 s  | `--dur-sway`        | un bras, une proie tenue, une rame se balance de 7°                                               |
+  | Une dérive                       | 3,2 s  | `--dur-drift`       | la cellule fille qui flotte monte d'un point et demi, puis redescend                              |
+  | Un tour complet                  | 16 s   | `--dur-spin`        | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                   |
 
-  Trois courbes : `--ease-enter` (ce qui arrive), `--ease-natural` (ce qui vit),
-  `--ease-precise` (ce qui frappe). Les effets sont rangés dans
+  Quatre courbes : `--ease-enter` (ce qui arrive), `--ease-natural` (ce qui vit),
+  `--ease-precise` (ce qui frappe), `--ease-steady` (ce qui tourne sans fin, à vitesse égale). Les effets sont rangés dans
   `packages/client/src/theme/motion.css`.
 
 - **Une alerte** (attaque en route, crise) : un double filet garance fixe au bord de l'écran.
@@ -367,27 +374,28 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 
 ## 11. Où sont les choses
 
-| Quoi                                   | Où                                                                                               |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Jetons (couleurs, polices, filets)     | `packages/client/src/theme/tokens.css`                                                           |
-| Les mêmes, pour les outils             | `docs/identite/jetons.json`                                                                      |
-| Styles des écrans                      | `packages/client/src/theme/app.css`                                                              |
-| Couronne et légende de la planche      | `packages/client/src/theme/plate.css`                                                            |
-| Effets et leurs durées                 | `packages/client/src/theme/motion.css`                                                           |
-| Figures gravées des pages              | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)        |
-| Dessin de la cellule dans le jeu       | `packages/client/src/cell/draw.ts`                                                               |
-| Dessin des cartes dans le jeu          | `packages/client/src/cell/MapCanvas.tsx`, `OceanCanvas.tsx`, `oceanLife.ts`                      |
-| Teintes de la planche noire (PixiJS)   | `packages/client/src/cell/plate.ts`                                                              |
-| Pictogrammes des organites             | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                    |
-| Signes des ressources, troupes, proies | `packages/client/src/ui/icons.tsx`                                                               |
-| Outils de gravure                      | `scripts/identite/`                                                                              |
-| Figures des lignées d'APEX (jeu)       | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)        |
-| Gravures des lignées (présentation)    | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                        |
-| Icônes                                 | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`)                            |
-| Page de présentation                   | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`) |
-| Vidéo de présentation                  | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)           |
-| Pourquoi cette direction               | `docs/adr/0014-identite-atlas.md`                                                                |
-| Les trois directions comparées         | <https://claude.ai/artifact/WMAvYRoCHWkF6YzwC67mUr>                                              |
+| Quoi                                 | Où                                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Jetons (couleurs, polices, filets)   | `packages/client/src/theme/tokens.css`                                                           |
+| Les mêmes, pour les outils           | `docs/identite/jetons.json`                                                                      |
+| Styles des écrans                    | `packages/client/src/theme/app.css`                                                              |
+| Couronne et légende de la planche    | `packages/client/src/theme/plate.css`                                                            |
+| Effets et leurs durées               | `packages/client/src/theme/motion.css`                                                           |
+| Figures gravées des pages            | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)        |
+| Dessin de la cellule dans le jeu     | `packages/client/src/cell/draw.ts`                                                               |
+| Dessin des cartes dans le jeu        | `packages/client/src/cell/MapCanvas.tsx`, `OceanCanvas.tsx`, `oceanLife.ts`                      |
+| Teintes de la planche noire (PixiJS) | `packages/client/src/cell/plate.ts`                                                              |
+| Pictogrammes des organites           | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                    |
+| Signes des ressources et des proies  | `packages/client/src/ui/icons.tsx`                                                               |
+| Silhouettes des cellules filles      | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)         |
+| Outils de gravure                    | `scripts/identite/`                                                                              |
+| Figures des lignées d'APEX (jeu)     | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)        |
+| Gravures des lignées (présentation)  | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                        |
+| Icônes                               | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`)                            |
+| Page de présentation                 | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`) |
+| Vidéo de présentation                | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)           |
+| Pourquoi cette direction             | `docs/adr/0014-identite-atlas.md`                                                                |
+| Les trois directions comparées       | <https://claude.ai/artifact/WMAvYRoCHWkF6YzwC67mUr>                                              |
 
 ## 12. Présenter le jeu
 

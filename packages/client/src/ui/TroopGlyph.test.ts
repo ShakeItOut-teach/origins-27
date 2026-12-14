@@ -50,6 +50,25 @@ describe("une cellule fille gravée (ADR 0107)", () => {
     expect(rule(".troop-rank")).toContain("font-size: var(--font-size-tag);");
   });
 
+  it("l'étiquette : le filet de la charte et un pas de l'échelle (G-46, G-44)", () => {
+    expect(rule(".troop-rank")).toContain("border: var(--line);");
+    expect(rule(".troop-rank")).toContain("padding: 0 var(--space-1);");
+  });
+
+  it("jamais une forme floutée qui bouge (G-54) : le lavis de ce qui bouge perd son flou", () => {
+    expect(css).toMatch(
+      /\.troop-glyph \.glyph-part \.glyph-wash,\s*\.troop-glyph\.is-swim \.glyph-wash \{\s*filter: none;/,
+    );
+  });
+
+  it("chaque mouvement a son jeton de durée (G-50)", () => {
+    const durations = [...css.matchAll(/animation-duration:\s*([^;]+);/g)].map((found) => found[1]);
+    expect(durations.length).toBeGreaterThan(0);
+    expect(
+      durations.every((value) => /^var\(--dur-(beat|stroke|sway|drift|spin)\)$/.test(value ?? "")),
+    ).toBe(true);
+  });
+
   it("une teinte claire par rang, l'encre au rang 5 avec un chiffre couleur d'os (choix 17A)", () => {
     for (const rank of [1, 2, 3, 4]) {
       expect(rule(`.troop-rank.is-rank-${String(rank)}`)).toContain(

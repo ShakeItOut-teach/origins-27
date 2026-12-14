@@ -142,8 +142,11 @@
   --ease-enter: cubic-bezier(0, 0, 0.2, 1);
   --ease-natural: cubic-bezier(0.2, 0.6, 0.3, 1);
   --ease-precise: cubic-bezier(0.4, 0, 0.2, 1);
-  /* La vie des cellules filles (ADR 0107) : la dérive lente, le tour complet de la Sphère, sans
-     à-coup. */
+  /* La vie des cellules filles (ADR 0107) : le battement des cils, le coup de fouet ou de patte,
+     le balancement lent, la dérive, le tour complet de la Sphère, sans à-coup. */
+  --dur-beat: 0.42s;
+  --dur-stroke: 0.9s;
+  --dur-sway: 1.6s;
   --dur-drift: 3.2s;
   --dur-spin: 16s;
   --ease-steady: linear;

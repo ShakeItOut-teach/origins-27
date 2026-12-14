@@ -54,7 +54,8 @@ couleurs et les deux tailles avant qu'il choisisse.
    bleu de Prusse pour qui défend, vert-de-gris pour qui file, gomme-gutte pour qui porte, encre
    pâle pour qui fait les deux. La silhouette et le nom disent aussi le rôle (G-57).
 2. **Le rang (9A, 17A, 18A).** Le rang est dans une étiquette serrée au coin, le chiffre en Plex
-   Mono à 10 px, cerclée d'un filet d'encre. Sa couleur est celle de son rang : vert tendre (1),
+   Mono à 10 px, cerclée du filet d'encre de la charte (1,5 px, G-46), son bord d'un pas de
+   l'échelle (4 px, G-44). Sa couleur est celle de son rang : vert tendre (1),
    bleu clair (2), violet clair (3), ocre clair (4), l'encre au rang 5, chiffre couleur d'os. La
    même étiquette se retrouve partout, Centrosome compris. Le chiffre double la couleur (G-57).
    - **Lecture de Claude, pas du propriétaire :** dans un texte (20 px, la faiblesse d'une proie
@@ -72,7 +73,12 @@ couleurs et les deux tailles avant qu'il choisisse.
    - celles qui attendent leurs gènes restent immobiles ;
    - deux voisines ne battent jamais ensemble : chacune part à son heure ;
    - au plus 12 choses bougent à la fois (G-54) ; au-delà, les suivantes restent immobiles ;
-   - « réduire les animations » arrête tout (G-53, par le bloc universel de `theme/app.css`).
+   - « réduire les animations » arrête tout (G-53, par le bloc universel de `theme/app.css`) ;
+   - jamais une forme floutée qui bouge (G-54) : un morceau qui bouge garde la teinte de son
+     lavis, sans son flou, et la cellule fille qui nage aussi, tout le temps qu'elle nage. À 24 px,
+     ce flou fait un demi-point. **Lecture de Claude, pas du propriétaire.**
+   - Chaque mouvement a son jeton de durée (G-50, charte § 8) : `--dur-beat`, `--dur-stroke`,
+     `--dur-sway`, `--dur-drift`, `--dur-spin`, et la courbe `--ease-steady` pour ce qui tourne.
 5. **Le mouvement dans l'océan (10A, 11A, 13A)** arrive dans un second lot, sur sa propre
    branche : le trajet de chaque cellule fille à la façon de son modèle, le choc, le retour avec le
    butin, le camp lu au cerne. Ce n'est qu'une image : l'issue reste calculée par les forces en
@@ -94,7 +100,8 @@ chaque fiche de cellule fille ouverte d'un toucher au Centrosome, se compare ava
   `ui/Glyph.tsx` sait ranger ses couches en morceaux qui bougent. `game/livingTroops.ts` dit qui
   vit au Centrosome.
 - **Jetons :** `--rank-1` à `--rank-5`, `--font-size-tag`, et pour la vie des cellules filles
-  `--dur-drift`, `--dur-spin`, `--ease-steady`.
+  `--dur-beat`, `--dur-stroke`, `--dur-sway`, `--dur-drift`, `--dur-spin`, `--ease-steady`.
 - **Charte :** G-05 (tailles des cellules filles), G-06 (l'étiquette du rang), G-40 (la seule
-  exception) et § 7.
+  exception), § 7 (le dessin, le lavis sans flou de ce qui bouge), § 8 (les durées), § 11.
+- **Plan :** CS-06 (ce lot) et CS-07 (la carte), dans `docs/plans/2026-12-14-charte-stricte.md`.
 - **Note de mise à jour** (ADR 0100, point 8) : `troopLook`, montrée avec le Centrosome.
