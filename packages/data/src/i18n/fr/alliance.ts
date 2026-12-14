@@ -62,8 +62,7 @@ export const frAlliance = {
   "label.ally": "Allié",
   "label.human": "humain",
   "bench.title": "Votre banc",
-  "bench.alone":
-    "Aucune autre espèce humaine sous votre bannière pour l’instant. Les prochaines vous rejoindront ici.",
+  "bench.alone": "Aucune autre espèce humaine sous votre bannière pour l’instant.",
   "bench.text":
     "Autres espèces humaines sous votre bannière : {n}. Leurs dons comptent pour tous ({points} points versés).",
   "bench.given": "{n} pts",
@@ -104,7 +103,7 @@ export const frAlliance = {
   "chat.title": "Discussion du banc",
   "chat.text":
     "Entre espèces humaines de votre banc seulement. Messages courts, gardés une semaine ; les grossièretés sont masquées. Restez courtois.",
-  "chat.offline": "La discussion viendra avec le serveur.",
+  "chat.offline": "La discussion se fait en ligne.",
   "chat.closed": "La discussion s’ouvre quand vous avez un banc.",
   "chat.empty": "Personne n’a encore écrit.",
   "chat.you": "Vous",

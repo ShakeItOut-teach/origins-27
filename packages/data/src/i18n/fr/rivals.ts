@@ -15,7 +15,7 @@ export const frRivals = {
   "label.guardSpan": "{a}–{b}",
   "label.guardUnknown": "?",
   "label.strikeBonus":
-    "Aucun hasard : la plus forte l’emporte. Attrapez la bulle pendant le combat : votre attaque frappe un quart plus fort.",
+    "La plus forte l’emporte. Attrapez la bulle pendant le combat : votre attaque frappe un quart plus fort.",
   "label.blind": "Vous attaquez sans avoir espionné.",
   "label.raidChance": "Si vous n’êtes pas là au combat",
   "label.raidChanceThere": "Si vous êtes là et attrapez la bulle",
@@ -93,8 +93,7 @@ export const frRivals = {
   "battle.won": "Victoire",
   "battle.lost": "Défaite",
   "battle.keyTitle": "La clé du combat",
-  "battle.key.raidWon":
-    "Votre attaque ({a}) dépassait sa garde ({d}) de {m}, soit {p} %. Pour gagner, il suffit d’être plus fort que la garde : aucun hasard.",
+  "battle.key.raidWon": "Votre attaque ({a}) dépassait sa garde ({d}) de {m}, soit {p} %.",
   "battle.key.raidLost":
     "Sa garde ({d}) tenait face à votre attaque ({a}). Il vous manquait {m} de force : à égalité, la garde tient.",
   "battle.key.defenseWon":
@@ -125,16 +124,16 @@ export const frRivals = {
   "battle.noTroops":
     "Aucune cellule fille à la maison : seules la membrane et la Paroi défendaient.",
   "battle.simulated":
-    "Un organisme simulé n’a pas de cellules détaillées : sa force est un seul nombre, qui grandit chaque jour de la saison, et davantage près de la surface.",
+    "Sa force est un seul nombre : elle grandit chaque jour de la saison, et davantage près de la surface.",
   "battle.losses": "Pertes : {p} % des cellules, soit {n}.",
   "battle.spared": "Vos pouvoirs en ont épargné {k}.",
   "battle.loot.gained": "Butin rapporté",
   "battle.loot.taken": "Pris dans vos réserves",
   "battle.rulesTitle": "Les règles du combat",
   "battle.rules.raid":
-    "Aucun hasard : l’attaque gagne si elle est plus forte que la garde. À force égale, l’attaquant perd {a} % de ses cellules ; plus il domine, moins il perd (de {min} à {max} %). Ses survivantes rapportent ce qu’elles peuvent porter.",
+    "L’attaque gagne si elle est plus forte que la garde. À force égale, l’attaquant perd {a} % de ses cellules ; plus il domine, moins il perd (de {min} à {max} %). Ses survivantes rapportent ce qu’elles peuvent porter.",
   "battle.rules.defense":
-    "Aucun hasard : une défense au moins égale à l’attaque la repousse. À force égale, la défense perd {d} % de ses cellules, l’attaquant {a} % ; plus un camp domine, moins il perd (de {min} à {max} %). Une attaque réussie emporte ce que ses survivantes peuvent porter.",
+    "Une défense au moins égale à l’attaque la repousse. À force égale, la défense perd {d} % de ses cellules, l’attaquant {a} % ; plus un camp domine, moins il perd (de {min} à {max} %). Une attaque réussie emporte ce que ses survivantes peuvent porter.",
   "alarm.attack": "Une attaque approche",
 
   "ranking.duel": "Duels",
@@ -145,12 +144,11 @@ export const frRivals = {
   "battle.line.ally": "Renforts de {name}",
   "battle.line.attackBonusOwn": "Bonus d’attaque (+{p} %)",
   "versus.newcomer": "Une espèce encore jeune : on ne l’attaque pas avant le palier 6.",
-  "versus.tooWeak":
-    "Moins de la moitié de votre puissance : on ne s’en prend pas aux plus faibles.",
+  "versus.tooWeak": "Moins de la moitié de votre puissance : vous ne pouvez pas l’attaquer.",
   "versus.tooOften": "Déjà {n} attaques aujourd’hui contre elle : revenez demain.",
   "versus.shielded": "À l’abri encore {t} (bouclier, absence ou nuit).",
   "versus.rules":
-    "Une espèce humaine : le combat se joue à l’arrivée, contre sa vraie défense et les renforts de son banc. Aucun hasard : la plus forte gagne.",
+    "Une espèce humaine : le combat se joue à l’arrivée, contre sa vraie défense et les renforts de son banc. La plus forte gagne.",
   "versus.waiting": "Combat à l’arrivée : le résultat arrive dans un instant.",
   "versus.today": "Attaques aujourd’hui contre elle : {n} sur {max}.",
   "versus.incoming": "{name} arrive : combat dans {t}.",
@@ -159,10 +157,10 @@ export const frRivals = {
   "versus.open": "Sans protection.",
   "feed.attacks": "Fil des attaques",
   "feed.spies": "Fil des espionnages",
-  "feed.text": "Tenus par le jeu : ce qui arrive à votre banc ces trois derniers jours.",
+  "feed.text": "Ce qui arrive à votre banc ces trois derniers jours.",
   "feed.empty": "Rien ces trois derniers jours.",
   "feed.loading": "Lecture des fils…",
-  "feed.offline": "Les fils viendront avec le serveur.",
+  "feed.offline": "Les fils se lisent en ligne.",
   "feed.pending": "{a} attaque {d} · combat dans {t}",
   "feed.landing": "{a} attaque {d} · combat en cours",
   "feed.won": "{a} a pillé {d}",

@@ -32,7 +32,7 @@ export const frCell = {
     "Emballe ce que vos cellules récoltent dans l’océan : un dixième de plus par niveau.",
   "organelle.nucleus.name": "Noyau",
   "organelle.nucleus.role":
-    "Le cœur de la cellule, qui la commande : aucun organite ne monte plus haut que lui (sauf la réserve, qui peut avoir un niveau d’avance). Chaque niveau ajoute un peu à tout. Il coûte cher. Plus tard, il exprime les évolutions : chaque niveau en ouvre un de plus, et accélère la recherche.",
+    "Le cœur de la cellule, qui la commande : aucun organite ne monte plus haut que lui (sauf la réserve, qui peut avoir un niveau d’avance). Chaque niveau ajoute un peu à tout. Il coûte cher.",
   "nucleus.bonus":
     "Le Noyau donne +{n} % à tout : production, réserve, attaque, défense… et retire autant aux durées et aux coûts.",
   "nucleus.needed": "Le Noyau commande la cellule : montez-le d’abord au niveau {n}.",
@@ -124,11 +124,10 @@ export const frCell = {
   "queue.when": "{d} · fin vers {at}",
   "queue.removeLabel": "Retirer {o} niv. {n} de la file : son prix vous est rendu.",
   "queue.note": "Seul le dernier chantier se retire ; son prix vous est rendu.",
-  "sheet.higher": "Rang supérieur : un long chantier, pour les plus assidus.",
+  "sheet.higher": "Au-delà du niveau 5 : un long chantier.",
   "sheet.goFurther": "Aller plus loin",
   "advanced.title": "Aller plus loin",
-  "advanced.intro":
-    "Vos organites ont atteint le niveau 5 : le chemin ordinaire s’arrête là. Rien ne vous empêche de continuer : tant que vous avez de quoi payer, vous évoluez.",
+  "advanced.intro": "Vos organites ont atteint le niveau 5. Voici ce qui reste à monter.",
   "advanced.levels.title": "Rangs supérieurs",
   "advanced.levels.text":
     "Chaque organite peut monter jusqu’au niveau {n}. Ce sont de longs chantiers, de plus en plus chers : agrandissez d’abord votre {o}.",

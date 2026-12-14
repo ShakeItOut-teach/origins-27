@@ -33,7 +33,7 @@ export const enCell = {
   "organelle.golgi.role": "Packs what your cells gather in the ocean: a tenth more per level.",
   "organelle.nucleus.name": "Nucleus",
   "organelle.nucleus.role":
-    "The heart of the cell, which rules it: no organelle rises above it (except the store, which may be one level ahead). Each level adds a little to everything. It is costly. Later, it expresses evolutions: each level opens one more, and speeds up research.",
+    "The heart of the cell, which rules it: no organelle rises above it (except the store, which may be one level ahead). Each level adds a little to everything. It is costly.",
   "nucleus.bonus":
     "The Nucleus gives +{n}% to everything: production, storage, attack, defence… and takes as much off times and costs.",
   "nucleus.needed": "The Nucleus rules the cell: raise it to level {n} first.",
@@ -124,11 +124,10 @@ export const enCell = {
   "queue.when": "{d} · done around {at}",
   "queue.removeLabel": "Remove {o} lvl {n} from the queue: its price is given back.",
   "queue.note": "Only the last one can be removed; its price is given back.",
-  "sheet.higher": "Higher rank: a long worksite, for the most dedicated.",
+  "sheet.higher": "Beyond level 5: a long worksite.",
   "sheet.goFurther": "Go further",
   "advanced.title": "Go further",
-  "advanced.intro":
-    "Your organelles have reached level 5: the ordinary path ends here. Nothing stops you from going on: as long as you can pay, you evolve.",
+  "advanced.intro": "Your organelles have reached level 5. Here is what is left to raise.",
   "advanced.levels.title": "Higher ranks",
   "advanced.levels.text":
     "Each organelle can rise up to level {n}. These are long, ever more expensive worksites: enlarge your {o} first.",

@@ -130,8 +130,7 @@ export const enGazette = {
   "crisis.adapted": "You are prepared: your {family} genes halve the penalty.",
   "crisis.unprepared": "Two {family} genes would halve the penalty.",
   "label.species": "Your species",
-  "species.text":
-    "Your species’ name comes from what you made of your cell: its genes, the zone it lives in, its banner.",
+  "species.text": "Your name changes with your genes, your zone and your banner.",
   "species.cousin": "Fossil cousin",
   "species.figAncestor": "Fig. 1. — The ancestor: a bacterium, with no nucleus.",
   "species.figNow": "Fig. 2. — Your lineage: a cell with a nucleus.",
@@ -173,8 +172,7 @@ export const enGazette = {
   "lineage.earlyBird.name": "Early bird",
   "lineage.earlyBird.text": "The dinosaur that learned to fly: the lineage that will survive.",
   "label.museum": "Museum",
-  "museum.text":
-    "At the end of the season, your species enters the Museum, as it is on that day. Plates are kept with your game.",
+  "museum.text": "At the end of the season, your species enters the Museum, as it is on that day.",
   "museum.now": "Your plate, if the season ended now",
   "museum.kept": "Plates from past seasons",
   "museum.none": "No finished season yet.",
