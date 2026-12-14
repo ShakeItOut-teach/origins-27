@@ -24,21 +24,21 @@ describe("le refus qui dit le chemin (ADR 0104)", () => {
   it("nomme chaque bâtiment qui manque, avec son niveau, dans les mots du joueur", () => {
     setScience(false);
     expect(missingText("fr", [{ organelle: "symbiosome", level: 1 }])).toBe(
-      "Il vous manque : Symbiosome 1",
+      "Il vous manque\u00A0: Symbiosome 1",
     );
     const two = [
       { organelle: "wall", level: 8 },
       { organelle: "lysosome", level: 7 },
     ] as const;
-    expect(missingText("fr", two)).toBe("Il vous manque : Paroi 8, Estomac 7");
+    expect(missingText("fr", two)).toBe("Il vous manque\u00A0: Paroi 8, Estomac 7");
     expect(missingText("en", [{ organelle: "plasmid", level: 2 }])).toBe(
       "You are missing: Plasmid 2",
     );
     // Avec les vrais termes de la biologie.
     setScience(true);
-    expect(missingText("fr", two)).toBe("Il vous manque : Paroi 8, Lysosome 7");
+    expect(missingText("fr", two)).toBe("Il vous manque\u00A0: Paroi 8, Lysosome 7");
     expect(missingText("fr", [{ organelle: "reticulum", level: 1 }])).toBe(
-      "Il vous manque : Réticulum rugueux 1",
+      "Il vous manque\u00A0: Réticulum rugueux 1",
     );
   });
 
@@ -55,7 +55,7 @@ describe("le refus en morceaux, chaque bâtiment un lien (ADR 0104)", () => {
       { organelle: "lysosome", level: 7 },
     ]);
     expect(parts).toEqual({
-      before: "Il vous manque : ",
+      before: "Il vous manque\u00A0: ",
       items: [
         { organelle: "wall", text: "Paroi 8" },
         { organelle: "lysosome", text: "Estomac 7" },

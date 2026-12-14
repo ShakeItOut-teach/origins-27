@@ -6,24 +6,24 @@
 export const frBuildings = {
   "organelle.plasmid.name": "Plasmide",
   "organelle.plasmid.role":
-    "Le carnet des gènes : il vend les mutations et exprime les évolutions. Plus il est haut, moins une mutation coûte, et plus loin une évolution peut aller.",
+    "Le carnet des gènes\u00A0: il vend les mutations et exprime les évolutions. Plus il est haut, moins une mutation coûte, et plus loin une évolution peut aller.",
   "organelle.reticulum.name": "Réticulum",
   "organelle.reticulum.role":
-    "Le laboratoire : il mène la recherche militaire. Chaque niveau accélère les recherches.",
+    "Le laboratoire\u00A0: il ouvre la recherche militaire. Chaque niveau accélère les évolutions.",
   "lexicon.reticulum":
     "Un réseau de membranes replié près du noyau, où la cellule assemble ses protéines.",
   "organelle.symbiosome.name": "Symbiosome",
   "organelle.symbiosome.role":
-    "La maison du compagnon : il permet d’en apprivoiser un et de lui partager vos gènes. Chaque niveau rend plus fortes les cellules filles qu’il mène.",
+    "La maison du compagnon\u00A0: il permet d’en apprivoiser un et de lui partager vos gènes. Chaque niveau rend plus fortes les cellules filles qu’il mène.",
   "organelle.junctions.name": "Jonctions",
   "organelle.junctions.role":
-    "L’ambassade : elle permet de changer de bannière. Chaque niveau ajoute des dons par jour et renforce l’aide de vos alliés.",
+    "L’ambassade\u00A0: elle permet de changer de bannière. Chaque niveau ajoute des dons par jour et renforce l’aide de vos alliés.",
   "lexicon.junctions":
     "De tout petits canaux qui relient deux cellules voisines, pour qu’elles partagent ce qu’elles ont.",
-  "refusal.missing": "Il vous manque : {list}",
+  "refusal.missing": "Il vous manque\u00A0: {list}",
   "refusal.missingItem": "{o} {n}",
   "refusal.missingJoin": ", ",
   "building.houses": "On y trouve",
-  "gesture.buildingHomeLink": "Fiche d’un organite : « On y trouve » touché",
-  "gesture.missingBuildingLink": "Refus : organite manquant touché",
+  "gesture.buildingHomeLink": "Fiche d’un organite\u00A0: «\u00A0On y trouve\u00A0» touché",
+  "gesture.missingBuildingLink": "Refus\u00A0: organite manquant touché",
 } as const;

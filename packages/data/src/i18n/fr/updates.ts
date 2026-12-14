@@ -9,7 +9,7 @@ export const frUpdates = {
   "update.plasmidArrives":
     "Nouvel organite\u00A0: {organelle}. Plus son niveau est haut, moins une mutation coûte.",
   "update.reticulumArrives":
-    "Nouvel organite\u00A0: {organelle}. Il mène la recherche militaire, et chaque niveau l’accélère.",
+    "Nouvel organite\u00A0: {organelle}. Il ouvre la recherche militaire, et chaque niveau accélère les évolutions.",
   "update.symbiosomeArrives": "Nouvel organite\u00A0: {organelle}. Il loge votre compagnon.",
   "update.junctionsArrives":
     "Nouvel organite\u00A0: {organelle}, pour changer de bannière et recevoir plus d’aide de vos alliés.",

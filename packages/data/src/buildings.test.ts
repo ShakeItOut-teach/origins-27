@@ -35,6 +35,18 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(kinds.filter((kind) => kind === "embassy")).toHaveLength(1);
   });
 
+  it("les textes du Réticulum disent ce que fait son effet : il accélère les évolutions (C-15)", () => {
+    // L'effet « research » ne raccourcit que les évolutions ; la recherche militaire est
+    // immédiate, il l'ouvre seulement.
+    expect(BALANCE.organelles.reticulum.effect.kind).toBe("research");
+    for (const text of [fr["organelle.reticulum.role"], fr["update.reticulumArrives"]]) {
+      expect(text).toMatch(/accélère les évolutions/);
+    }
+    for (const text of [en["organelle.reticulum.role"], en["update.reticulumArrives"]]) {
+      expect(text).toMatch(/evolutions faster|speeds up evolutions/);
+    }
+  });
+
   it("ce que chaque bâtiment abrite : six ordres, et jamais avant le palier du bâtiment", () => {
     expect(ORDER_HOMES).toEqual({
       buyMutation: "plasmid",

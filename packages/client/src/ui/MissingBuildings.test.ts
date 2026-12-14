@@ -18,7 +18,7 @@ describe("le refus qui dit le chemin, avant de toucher (ADR 0104, G-38)", () => 
   it("nomme le bâtiment qui manque, son niveau, et en fait un lien vers sa fiche", () => {
     setScience(false);
     const html = render([{ organelle: "plasmid", level: 1 }]);
-    expect(words(html)).toBe("Il vous manque : Plasmide 1");
+    expect(words(html)).toBe("Il vous manque\u00A0: Plasmide 1");
     expect(html).toMatch(
       /<button type="button" class="link-button[^"]*" data-testid="need-plasmid"/,
     );
@@ -32,7 +32,7 @@ describe("le refus qui dit le chemin, avant de toucher (ADR 0104, G-38)", () => 
       { organelle: "wall", level: 8 },
       { organelle: "lysosome", level: 7 },
     ]);
-    expect(words(html)).toBe("Il vous manque : Paroi 8, Estomac 7");
+    expect(words(html)).toBe("Il vous manque\u00A0: Paroi 8, Estomac 7");
     expect(html).toContain('data-testid="need-wall"');
     expect(html).toContain('data-testid="need-lysosome"');
   });
