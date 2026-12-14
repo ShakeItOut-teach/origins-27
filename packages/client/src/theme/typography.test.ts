@@ -32,6 +32,22 @@ describe("un texte qui se lit sur un téléphone (ADR 0098, charte § 4)", () =>
     expect(tiny).toEqual([]);
   });
 
+  it("une seule taille sous 12 px : l'étiquette du rang d'une cellule fille, à 10 px (ADR 0107)", () => {
+    const tokens = read("theme/tokens.css");
+    const small = [...tokens.matchAll(/--font-size-([a-z0-9-]+):\s*(\d+)px;/g)]
+      .filter((found) => Number(found[2]) < 12)
+      .map((found) => `${found[1] ?? ""}=${found[2] ?? ""}`);
+    expect(small).toEqual(["tag=10"]);
+    // Le jeton ne sert qu'au chiffre de l'étiquette, jamais à un texte.
+    const users = sheets
+      .filter(({ text }) => text.includes("var(--font-size-tag)"))
+      .map(({ path }) => path.replaceAll("\\", "/"));
+    expect(users).toEqual(["ui/TroopGlyph.css"]);
+    const sheet = read("ui/TroopGlyph.css");
+    expect(sheet.match(/var\(--font-size-tag\)/g)).toHaveLength(1);
+    expect(sheet).toMatch(/\.troop-rank \{[^}]*var\(--font-size-tag\)/);
+  });
+
   it("aucune feuille n'écrit une taille relative plus petite que son parent (em, rem, %)", () => {
     // Sa vraie taille dépend du parent : on ne peut pas vérifier qu'elle reste à 12 px ou plus.
     const shrunk = sheets.flatMap(({ path, text }) =>

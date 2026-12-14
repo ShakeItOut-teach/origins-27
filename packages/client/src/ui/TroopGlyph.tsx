@@ -1,0 +1,41 @@
+import type { TroopId } from "@o27/data";
+import type { CSSProperties } from "react";
+import { troopLook } from "../game/glyphsTroops";
+import { troopDelay } from "../game/livingTroops";
+import type { Alive } from "../game/livingTroops";
+import { Glyph } from "./Glyph";
+import "./TroopGlyph.css";
+
+/**
+ * Une cellule fille gravée (ADR 0107) : sa silhouette, et son rang dans une étiquette de couleur au
+ * coin (choix 9A, 17A, 18A). Dans un texte (20 px), l'étiquette se tait : le nom est à côté.
+ * Vivante (choix 12A), elle bat doucement de ses cils, de son fouet ou de ses pattes (`calm`) ;
+ * celle qu'on a choisie nage pour de bon (`swim`). « Réduire les animations » l'arrête.
+ */
+export function TroopIcon({
+  id,
+  size = 20,
+  alive = "still",
+}: {
+  readonly id: TroopId;
+  readonly size?: 20 | 24 | 32;
+  readonly alive?: Alive;
+}) {
+  const look = troopLook(id);
+  const delay = { "--troop-delay": `${String(troopDelay(id))}s` } as CSSProperties;
+  return (
+    <span
+      className={`troop-glyph is-${String(size)} is-${alive} moves-${look.loco}`}
+      style={delay}
+      aria-hidden="true"
+      data-troop-glyph={id}
+    >
+      <Glyph name={look.name} layers={look.layers} parts={look.parts} />
+      {size !== 20 && (
+        <span className={`troop-rank is-rank-${String(look.rank)}`} data-testid="troop-rank">
+          {look.rank}
+        </span>
+      )}
+    </span>
+  );
+}

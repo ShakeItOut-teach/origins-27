@@ -45,7 +45,7 @@ export function TroopBar({ state, lang, troop, onOrder, onGenes }: Props) {
   return (
     <div className="troop-bar" data-testid="troop-bar">
       <p className="troop-bar-name">
-        <TroopIcon id={troop} />
+        <TroopIcon id={troop} size={32} />
         <strong>{name}</strong>
         {unlocked && (
           <CostLine state={state} cost={cost} lang={lang} paidOnly testId="troop-cost" />

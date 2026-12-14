@@ -30,6 +30,15 @@
   --plate-verdigris: #8dbfaf;
   --plate-moss: #b9c48a;
 
+  /* L’étiquette du rang d’une cellule fille (ADR 0107, choix 17A) : vert tendre, bleu clair,
+     violet clair, ocre clair, puis l’encre au rang 5. Les teintes de quatre pigments (ADR 0075),
+     très claires : le chiffre à l’encre s’y lit (contraste de 9 au moins). */
+  --rank-1: hsl(85 40% 80%);
+  --rank-2: hsl(220 40% 80%);
+  --rank-3: hsl(280 40% 80%);
+  --rank-4: hsl(35 40% 80%);
+  --rank-5: var(--ink);
+
   /* Le nuancier de la cellule (ADR 0075) : la teinte que le joueur donne à sa cellule. Pour chaque
      pigment, la pastille mate sur le papier, son bord plus foncé, et son lavis sur la planche
      noire. Leur teinte est celle de PIGMENT_HUES (packages/data/src/pigments.ts). */
@@ -88,6 +97,9 @@
   --font-size-6: 23px;
   --font-size-7: 34px;
   --font-size-8: 40px;
+  /* La seule taille sous 12 px : le chiffre de l’étiquette du rang d’une cellule fille, posé
+     au coin de sa silhouette (choix 18A du propriétaire, ADR 0107). Jamais pour un texte. */
+  --font-size-tag: 10px;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -130,6 +142,11 @@
   --ease-enter: cubic-bezier(0, 0, 0.2, 1);
   --ease-natural: cubic-bezier(0.2, 0.6, 0.3, 1);
   --ease-precise: cubic-bezier(0.4, 0, 0.2, 1);
+  /* La vie des cellules filles (ADR 0107) : la dérive lente, le tour complet de la Sphère, sans
+     à-coup. */
+  --dur-drift: 3.2s;
+  --dur-spin: 16s;
+  --ease-steady: linear;
 
   /* Les couches. La plus haute : ce que le joueur doit voir quoi qu'il arrive, devant tout
      le reste, page de titre comprise. */

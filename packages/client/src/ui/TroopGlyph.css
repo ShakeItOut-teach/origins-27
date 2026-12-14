@@ -1,0 +1,290 @@
+/*
+ * Une cellule fille gravée (ADR 0107). Sa taille : 20 px dans un texte, 24 px dans une liste,
+ * 32 px dans une fiche (charte G-05). Son rang : une étiquette serrée au coin, le chiffre en
+ * Plex Mono à 10 px sur la teinte claire de son rang, l'encre au rang 5 (choix 17A, 18A).
+ */
+.troop-glyph {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  width: 20px;
+  height: 20px;
+}
+
+.troop-glyph.is-24 {
+  width: 24px;
+  height: 24px;
+}
+
+.troop-glyph.is-32 {
+  width: 32px;
+  height: 32px;
+}
+
+.troop-rank {
+  position: absolute;
+  right: -6px;
+  bottom: -5px;
+  padding: 0 2px 1px;
+  font-family: var(--font-number);
+  font-size: var(--font-size-tag);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.troop-glyph.is-32 .troop-rank {
+  right: -4px;
+  bottom: -3px;
+}
+
+.troop-rank.is-rank-1 {
+  background: var(--rank-1);
+}
+
+.troop-rank.is-rank-2 {
+  background: var(--rank-2);
+}
+
+.troop-rank.is-rank-3 {
+  background: var(--rank-3);
+}
+
+.troop-rank.is-rank-4 {
+  background: var(--rank-4);
+}
+
+.troop-rank.is-rank-5 {
+  color: var(--bone);
+  background: var(--rank-5);
+}
+
+/* Les morceaux qui bougent tournent autour de leur point d'attache, sur la grille de 48. */
+.troop-glyph .glyph-part {
+  transform-box: view-box;
+  transform-origin: var(--origin);
+}
+
+/*
+ * Vivante (choix 12A). Au repos (`is-calm`), un seul morceau bat ; choisie (`is-swim`), tous ses
+ * morceaux battent et le corps nage à la façon de son modèle. Chaque icône part à son heure
+ * (`--troop-delay`) : deux voisines ne battent jamais ensemble. Rien ne grossit (G-52), seul
+ * `transform` bouge (G-54), et le bloc universel de `theme/app.css` arrête tout quand le joueur
+ * demande de réduire les animations (G-53).
+ */
+:is(.troop-glyph.is-calm, .troop-glyph.is-swim) .glyph-part {
+  animation-delay: var(--troop-delay);
+  animation-iteration-count: infinite;
+}
+
+.troop-glyph.is-calm g.glyph-part ~ g.glyph-part {
+  animation: none;
+}
+
+:is(.is-calm, .is-swim) .glyph-part.is-beat {
+  animation-name: troop-beat;
+  animation-duration: var(--dur-hit);
+  animation-timing-function: var(--ease-natural);
+}
+
+:is(.is-calm, .is-swim) .glyph-part:is(.is-whip, .is-tail, .is-legA, .is-legB) {
+  animation-name: troop-whip;
+  animation-duration: var(--dur-level);
+  animation-timing-function: var(--ease-precise);
+}
+
+:is(.is-calm, .is-swim) .glyph-part.is-ripple {
+  animation-name: troop-ripple;
+  animation-duration: var(--dur-level);
+  animation-timing-function: var(--ease-precise);
+}
+
+:is(.is-calm, .is-swim) .glyph-part.is-sway {
+  animation-name: troop-sway;
+  animation-duration: var(--dur-tuto-breath);
+  animation-timing-function: var(--ease-precise);
+}
+
+:is(.is-calm, .is-swim) .glyph-part.is-kick {
+  animation-name: troop-kick;
+  animation-duration: var(--dur-tuto-breath);
+  animation-timing-function: var(--ease-precise);
+}
+
+:is(.is-calm, .is-swim) .glyph-part.is-spin {
+  animation-name: troop-spin;
+  animation-duration: var(--dur-spin);
+  animation-timing-function: var(--ease-steady);
+}
+
+/* La seconde rangée de pattes bat en décalé : une patte se pose, l'autre se lève. */
+.troop-glyph.is-swim .glyph-part.is-legB {
+  animation-direction: reverse;
+}
+
+/* Choisie : tout le corps avance à sa façon (choix 10A et 12A). */
+.troop-glyph.is-swim .glyph {
+  animation-delay: var(--troop-delay);
+  animation-iteration-count: infinite;
+}
+
+.troop-glyph.is-swim:is(.moves-fouet, .moves-ondule) .glyph {
+  animation-name: troop-yaw;
+  animation-duration: var(--dur-level);
+  animation-timing-function: var(--ease-precise);
+}
+
+.troop-glyph.is-swim.moves-rampe .glyph {
+  transform-origin: 20% 70%;
+  animation-name: troop-creep;
+  animation-duration: var(--dur-tuto-breath);
+  animation-timing-function: var(--ease-natural);
+}
+
+.troop-glyph.is-swim.moves-derive .glyph {
+  animation-name: troop-bob;
+  animation-duration: var(--dur-drift);
+  animation-timing-function: var(--ease-precise);
+}
+
+.troop-glyph.is-swim.moves-marche .glyph {
+  animation-name: troop-step;
+  animation-duration: var(--dur-level);
+  animation-timing-function: var(--ease-precise);
+}
+
+.troop-glyph.is-swim:is(.moves-cils, .moves-bonds) .glyph {
+  animation-name: troop-glide;
+  animation-duration: var(--dur-tuto-breath);
+  animation-timing-function: var(--ease-natural);
+}
+
+@keyframes troop-beat {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes troop-whip {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  25% {
+    transform: rotate(12deg);
+  }
+
+  75% {
+    transform: rotate(-12deg);
+  }
+}
+
+@keyframes troop-ripple {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: translateX(1.6px);
+  }
+}
+
+@keyframes troop-sway {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes troop-kick {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+
+  68% {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes troop-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes troop-yaw {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  25% {
+    transform: rotate(3deg);
+  }
+
+  75% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes troop-creep {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: scaleX(0.93);
+  }
+}
+
+@keyframes troop-bob {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes troop-step {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+
+  25%,
+  75% {
+    transform: translateY(-0.8px);
+  }
+}
+
+@keyframes troop-glide {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  50% {
+    transform: translateX(1.2px);
+  }
+}

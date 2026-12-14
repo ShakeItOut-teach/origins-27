@@ -163,6 +163,12 @@ sont redevenues des gravures au choix du propriétaire (ADR 0065, plus bas). Les
 
 Les parties à l'arrière-plan (membres du fond) sont entièrement hachurées et lavées de vert-de-gris.
 
+**Les cellules filles** (ADR 0107) : une silhouette gravée par cellule fille, fidèle à son modèle
+vivant, tête vers la droite. Son lavis dit son rôle : garance pour qui frappe, bleu de Prusse pour
+qui défend, vert-de-gris pour qui file, gomme-gutte pour qui porte, encre pâle pour qui fait les
+deux. Ses cils, son fouet, ses pattes ou sa queue sont des morceaux à part, qui battent quand elle
+est vivante (au Centrosome, au plus 12 choses à la fois).
+
 Sur la planche noire, on inverse : trait couleur d'os, pas de hachures pleines, du pointillé,
 et un lavis très léger par organite (gomme-gutte pour la mitochondrie, bleu de Prusse pour la
 vacuole, garance pour le noyau, vert-de-gris pour le réticulum).
@@ -436,7 +442,7 @@ s'applique au code neuf.
   médaillons des organites sur la cellule, gravés comme les onglets, en couleur d'os (choix 2A). — _Machine, à construire._
 - **G-02 — Jamais de dessin écrit dans un écran.** Aucun `<svg>`, `<path>`, `<circle>`… dans un
   composant de `src/ui/` ou dans `App.tsx`, hors des fichiers de la famille : `ui/Glyph.tsx`
-  (l'icône gravée), `ui/icons.tsx` (les signes des ressources et des troupes) et trois figures : `ui/SporeChest.tsx`
+  (l'icône gravée), `ui/icons.tsx` (les signes des ressources et des proies) et trois figures : `ui/SporeChest.tsx`
   (le coffre, § 7), `ui/RivalVignette.tsx` (le portrait du rival) et `ui/ResearchTree.tsx` (les
   traits de l'arbre). `ui/TreeGlyph.tsx` reste toléré tant que G-01 n'est pas soldée. La silhouette
   faite main de `ui/SeasonGate.tsx` est un écart. — _Machine, à construire._
@@ -453,9 +459,14 @@ s'applique au code neuf.
 - **G-05 — Toujours une taille permise.** Une icône mesure 40 px (dans une case de 48 : onglet,
   bouton de la goutte et de l'océan, médaillon), 32 px (repères et boutons du haut), 24 px (titre de
   fiche, ligne de liste) ou 20 px (signe dans un texte : ressource, troupe, proie). Jamais entre
-  deux. — _Machine, à construire._
+  deux. Une cellule fille : 32 px dans une fiche, 24 px dans une liste, 20 px dans un texte
+  (ADR 0107). — _Machine, à construire._
 - **G-06 — Toujours un niveau visible.** Ce qui a un niveau le porte sur son icône : une étiquette
-  de papier cerclée d'un filet, le chiffre en Plex Mono (« 10 », « Niv. 2 »). — _Gardien._
+  de papier cerclée d'un filet, le chiffre en Plex Mono (« 10 », « Niv. 2 »). Le rang d'une
+  cellule fille est une étiquette serrée au coin de sa silhouette, le chiffre à 10 px sur la
+  couleur de son rang : vert tendre, bleu clair, violet clair, ocre clair, l'encre au rang 5
+  (`--rank-1` à `--rank-5` ; choix 9A, 17A, 18A, ADR 0107). La même étiquette partout ; dans un
+  texte, à 20 px, elle se tait. — _Machine (`ui/TroopGlyph.test.ts`) ; Gardien._
 - **G-07 — Toujours les mêmes états, dits de la même façon.** Actif ou choisi : le fond passe à
   l'encre (sur le papier) ou le filet à l'os (sur la planche). Verrouillé : le cadenas gravé et un
   filet en pointillé. En cours : le minuteur en Plex Mono sous l'icône. Prêt : la marque « + » au
@@ -626,7 +637,9 @@ s'applique au code neuf.
   jamais la police du navigateur. — _Machine (une police écrite dans une feuille de style passe par un jeton : `pnpm regles`, règle F-08) ; Gardien (la police du navigateur)._
 - **G-40 — Toujours une taille de l'échelle** : 12 · 13 · 15 · 17 · 19 · 23 · 34 · 40 px
   (`--font-size-1` à `--font-size-8`, ADR 0098). Jamais une taille écrite en chiffres, jamais sous
-  12 px. Le Bodoni ne descend pas sous 17 px. — _Machine (`theme/typography.test.ts` : rien sous 12 px) ; à construire : seulement les tailles de l'échelle, le Bodoni à 17 px ou plus._
+  12 px. Une seule exception : le chiffre de l'étiquette du rang d'une cellule fille, à 10 px
+  (`--font-size-tag`, choix 18A, ADR 0107), jamais un texte. Le Bodoni ne descend pas sous 17 px.
+  — _Machine (`theme/typography.test.ts` : rien sous 12 px, hors de l'étiquette du rang, seule à employer `--font-size-tag`) ; à construire : seulement les tailles de l'échelle, le Bodoni à 17 px ou plus._
 - **G-41 — Toujours une graisse permise** : Bodoni 700 ; Spectral 500 pour le texte, 600 pour les
   boutons et les intitulés, 700 pour un mot appuyé ; Plex Mono 500. — _Machine, à construire._
 - **G-42 — Toujours un interligne permis** : 1,35 pour le texte, 1,1 pour les titres, 1 pour une
