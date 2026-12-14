@@ -15,6 +15,7 @@ import { LegalPanel } from "./LegalPanel";
 import { NotifyEntry, NotifyPanel } from "./NotifyPanel";
 import { SettingsEntries } from "./SettingsEntries";
 import { SoundPanel } from "./SoundPanel";
+import { UpdatesEntry, UpdatesPanel } from "./UpdatesPanel";
 import { ZoomEntry, ZoomPanel } from "./ZoomPanel";
 import { CheatPanel, StatsPanel } from "./OnDemandViews";
 
@@ -36,10 +37,20 @@ interface Props {
 }
 
 type Panel =
-  "home" | "sound" | "zoom" | "notify" | "feedback" | "legal" | "stats" | "cheat" | "delete";
+  | "home"
+  | "updates"
+  | "sound"
+  | "zoom"
+  | "notify"
+  | "feedback"
+  | "legal"
+  | "stats"
+  | "cheat"
+  | "delete";
 
 const PANEL_TITLE: Readonly<Record<Panel, TextKey>> = {
   home: "account.title",
+  updates: "menu.updates",
   sound: "menu.sound",
   zoom: "menu.zoom",
   notify: "menu.notify",
@@ -50,8 +61,10 @@ const PANEL_TITLE: Readonly<Record<Panel, TextKey>> = {
   delete: "menu.delete",
 };
 
-/** Les écrans qui n'ont besoin que de la langue : le son, le zoom, les règles. */
-function PlainPanel({ panel, lang }: { readonly panel: Panel; readonly lang: Lang }) {
+/** Les écrans qui n'ont besoin que de la langue et du palier : les nouveautés, le son, le zoom, les règles. */
+function PlainPanel(props: { readonly panel: Panel; readonly lang: Lang; readonly tier: number }) {
+  const { panel, lang, tier } = props;
+  if (panel === "updates") return <UpdatesPanel lang={lang} tier={tier} />;
   if (panel === "sound") return <SoundPanel lang={lang} />;
   if (panel === "zoom") return <ZoomPanel lang={lang} />;
   if (panel === "legal") return <LegalPanel lang={lang} />;
@@ -201,6 +214,7 @@ export function AccountSheet(props: Props) {
               onSwitchLang={onSwitchLang}
               {...(onWords === undefined ? {} : { onWords })}
             />
+            <UpdatesEntry lang={lang} onOpen={setPanel} />
             {entry("sound", "menu.sound")}
             <ZoomEntry lang={lang} onOpen={setPanel} />
             <NotifyEntry lang={lang} tier={tier} community={community} onOpen={setPanel} />
@@ -216,7 +230,7 @@ export function AccountSheet(props: Props) {
         {panel === "feedback" && community !== null && (
           <FeedbackPanel community={community} lang={lang} />
         )}
-        <PlainPanel panel={panel} lang={lang} />
+        <PlainPanel panel={panel} lang={lang} tier={tier} />
         <NotifyPanel shown={panel === "notify"} lang={lang} tier={tier} community={community} />
         {panel === "stats" && stats !== null && stats !== undefined && (
           <StatsPanel stats={stats} lang={lang} />

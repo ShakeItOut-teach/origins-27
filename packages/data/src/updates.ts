@@ -1,0 +1,71 @@
+/**
+ * Les notes de mise à jour (ADR 0100, point 8) : la trace écrite de ce qui arrive dans le jeu,
+ * datée, de la plus récente à la plus ancienne. Le texte de chacune est la clé `update.<id>`, en
+ * français et en anglais. Une note dit ce que le joueur voit changer, jamais comment il a été fait.
+ * `shows` est l'élément de la table de déblocage dont elle parle : tant qu'il est fermé, la note
+ * n'existe pas pour le joueur (règle n° 1, règle F-03).
+ */
+import { z } from "zod";
+import { UI_ELEMENT_IDS } from "./ids";
+
+const UPDATE_IDS = [
+  "stillMotion",
+  "shorterTexts",
+  "birthQueue",
+  "hoursTimer",
+  "foldHelp",
+  "settingsHome",
+  "harvestNeed",
+  "storeCap",
+  "chestFlight",
+  "returnFights",
+  "vesicles",
+  "pinchZoom",
+  "undoLaunch",
+  "mapLayers",
+  "notifications",
+] as const;
+export type UpdateId = (typeof UPDATE_IDS)[number];
+
+/** Un jour réel, écrit `AAAA-MM-JJ`. */
+const DaySchema = z.iso.date();
+
+export const UpdatesSchema = z
+  .array(
+    z.strictObject({
+      id: z.enum(UPDATE_IDS),
+      date: DaySchema,
+      shows: z.enum(UI_ELEMENT_IDS),
+    }),
+  )
+  .refine((notes) => new Set(notes.map((note) => note.id)).size === notes.length, {
+    message: "deux notes ont le même nom",
+  })
+  .refine(
+    (notes) => notes.every((note, index) => note.date <= (notes[index - 1]?.date ?? note.date)),
+    {
+      message: "les notes vont de la plus récente à la plus ancienne",
+    },
+  );
+export type Update = z.infer<typeof UpdatesSchema>[number];
+
+export const UPDATES: readonly Update[] = UpdatesSchema.parse([
+  { id: "stillMotion", date: "2026-12-14", shows: "cell" },
+  { id: "shorterTexts", date: "2026-12-14", shows: "cell" },
+  { id: "birthQueue", date: "2026-12-14", shows: "troops" },
+  { id: "hoursTimer", date: "2026-12-14", shows: "constructionTimer" },
+  { id: "foldHelp", date: "2026-12-14", shows: "evolutions" },
+  { id: "settingsHome", date: "2026-12-14", shows: "cell" },
+  { id: "harvestNeed", date: "2026-12-13", shows: "autoHarvest" },
+  { id: "storeCap", date: "2026-12-13", shows: "sugarCounter" },
+  { id: "chestFlight", date: "2026-12-13", shows: "dailyQuests" },
+  { id: "returnFights", date: "2026-12-11", shows: "hunt" },
+  { id: "vesicles", date: "2026-12-11", shows: "cell" },
+  { id: "pinchZoom", date: "2026-12-09", shows: "cell" },
+  { id: "undoLaunch", date: "2026-12-08", shows: "buildSlots" },
+  { id: "mapLayers", date: "2026-12-08", shows: "worldMap" },
+  { id: "notifications", date: "2026-12-08", shows: "constructionTimer" },
+]);
+
+/** La mesure (règle C-17) : la page des notes ouverte. */
+export const UPDATE_GESTURES = ["updatesOpen"] as const;
