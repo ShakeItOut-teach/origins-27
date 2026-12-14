@@ -3,7 +3,7 @@ export const enUpdates = {
   "menu.updates": "What’s new",
   "gesture.updatesOpen": "What’s new opened",
   "update.troopLook":
-    "Each daughter cell has its own engraving, drawn from its living model, and its level in a coloured number. In the Centrosome, they beat their cilia, whip or legs.",
+    "Each daughter cell has its own engraving, drawn from its living model, and its level in a coloured number. Where they are born, they beat their cilia, whip or legs.",
   "update.stillMotion":
     "When your device asks for less motion, the cell, the drop and the ocean stay still.",
   "update.shorterTexts": "Shorter texts: sentences that did not help you play are gone.",
