@@ -18,13 +18,12 @@ import {
   netRate,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, ORGANELLE_IDS } from "@o27/data";
+import { BALANCE } from "@o27/data";
 import type { BannerId, EvolutionId, Order, OrganelleId, ResourceId, TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { GainFlights } from "./ui/GainFlights";
 import { MutationChoice } from "./ui/MutationChoice";
 import { cellScene } from "./cell/scene";
-import { SLOT_POSITION } from "./cell/slots";
 import { TitlePage } from "./ui/TitlePage";
 import { LossNote } from "./ui/LossNote";
 import type { Account } from "./game/api";
@@ -63,7 +62,8 @@ import { AccountSheet } from "./ui/AccountSheet";
 import { bannerLabel } from "./game/banner";
 import { BattleSheet } from "./ui/BattleSheet";
 import type { BattleReport } from "./game/reportText";
-import { BuildQueue, SlotTimer } from "./ui/BuildQueue";
+import { BuildQueue } from "./ui/BuildQueue";
+import { CellSlots } from "./ui/CellSlots";
 import { BuildingNote } from "./ui/BuildingNote";
 import { OrganelleIcon, ResourceIcon } from "./ui/icons";
 import { CellCanvas, MapView } from "./ui/OnDemandViews";
@@ -299,7 +299,6 @@ export function App({
     state.mutationOffer === null &&
     mutationPool(state).length > 0 &&
     state.resources.proteins >= nextMutationPrice(state);
-  const slots = ORGANELLE_IDS.filter((id) => BALANCE.organelles[id].tier <= state.tier);
   const choosing = !news.shown && state.mutationOffer !== null && show("mutationChoice");
 
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
@@ -631,52 +630,7 @@ export function App({
           10 µm
         </span>
         {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
-        {show("buildSlots") &&
-          slots.map((id) => {
-            const level = state.organelles[id];
-            const building = state.construction?.organelle === id ? state.construction : null;
-            const queued = state.buildQueue.filter((entry) => entry.organelle === id).length;
-            const ready =
-              level === 0 && state.construction === null && canAfford(state, id, 1) && !building;
-            return (
-              <button
-                key={id}
-                type="button"
-                className={`slot${id === "nucleus" ? " is-core" : ""}${level > 0 ? " is-built" : ""}${building ? " is-building" : ""}${ready ? " is-ready" : ""}`}
-                style={SLOT_POSITION[id]}
-                aria-label={t(`organelle.${id}.name`)}
-                data-testid={`slot-${id}`}
-                onClick={() => {
-                  setSelected(id);
-                }}
-              >
-                {level > 0 || building ? (
-                  <OrganelleIcon id={id} />
-                ) : (
-                  <span className="plus">+</span>
-                )}
-                {building && show("constructionTimer") && (
-                  <SlotTimer ms={building.endsAt - state.now} lang={lang} />
-                )}
-                {/* Le niveau se lit d'un coup d'œil, sur chaque organite. */}
-                {level > 0 && !building && (
-                  <span
-                    // Un niveau qui change remonte l'étiquette : elle sursaute.
-                    key={level}
-                    className="slot-level"
-                    data-testid={id === "nucleus" ? "nucleus-level" : `slot-level-${id}`}
-                  >
-                    {id === "nucleus" ? `${t("label.levelShort")} ${String(level)}` : level}
-                  </span>
-                )}
-                {queued > 0 && (
-                  <span className="slot-queue" data-testid={`slot-queue-${id}`}>
-                    +{queued}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        <CellSlots state={state} lang={lang} onPick={setSelected} />
       </section>
       {here.tab === "cell" && (
         <>
