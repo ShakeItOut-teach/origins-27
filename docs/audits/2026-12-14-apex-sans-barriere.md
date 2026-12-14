@@ -14,14 +14,14 @@ plus bas.
 ## En bref
 
 - **Avec les règles d'aujourd'hui, c'est le calendrier seul qui fait attendre le jour 22.** Sans
-  les dates d'ouverture, le joueur présent sort des eaux vers le **jour 11** (médiane), celui qui
+  les dates d'ouverture, le joueur présent sort des eaux vers le **jour 11 ou 12** (médiane 11,5), celui qui
   pille beaucoup vers le jour 10 ou 11, celui qui vient trois fois par jour vers le jour 13.
 - **Avec la règle voulue par le propriétaire (tous les bâtiments au rang 20), personne n'aurait
   l'APEX en 27 jours.** Aucune des 100 saisons n'a tous ses organites au rang 20, même sans
   calendrier : les meilleurs finissent avec tout au rang 17 (environ 175 niveaux sur 200).
 - **L'arrivé en retard ne rattrape pas tout.** Venu au jour 18, dix fois par jour, il lui faut 8 à
   9 jours pour sortir des eaux : 4 saisons sur 10 y arrivent avant la fermeture (7 sur 10 sans les
-  dates), avec une puissance dix fois plus faible que le joueur présent.
+  dates), avec une puissance huit à neuf fois plus faible que le joueur présent.
 
 ## Comment on a mesuré
 
@@ -60,8 +60,9 @@ Limite : les robots jouent seuls contre les organismes simulés.
    un Noyau trop cher, sans bâtir de quoi produire, et restait bloqué plusieurs jours. Il attend
    désormais aussi la zone crépusculaire, comme un joueur avisé (`racing`, dans
    `packages/bots/src/habits.ts`). Avec les dates, rien ne change :
-   la zone crépusculaire s'ouvre au jour 12 et le palier 10 au jour 13. Les 50 saisons avec dates
-   sortent toutes des eaux au jour 22, comme dans l'audit du 7 décembre.
+   la zone crépusculaire s'ouvre au jour 12 et le palier 10 au jour 13. Avec les dates, les 40
+   saisons des quatre profils présents dès le jour 1 sortent toutes des eaux au jour 22, comme
+   dans l'audit du 7 décembre.
 
 ## Les chiffres
 
@@ -99,7 +100,7 @@ au rang 16.
   bâtiments), l'écart grandit encore. Les prix et les durées des rangs 16 à 20 devront être
   réglés pour que les meilleurs arrivent au jour que le propriétaire choisira.
 - **Le rattrapage :** l'arrivé en retard monte vite les premiers rangs (tout s'ouvre d'un coup),
-  mais les rangs élevés le freinent. Il finit avec ses organites au rang 11 à 14.
+  mais les rangs élevés le freinent. Il finit avec son organite le plus bas au rang 11 à 13 (11 à 14 avec les dates).
 
 ## Ce que le propriétaire décide
 

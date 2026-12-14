@@ -47,7 +47,7 @@ export const HUMAN_ABSENT: HumanProfile = {
   lastDay: HUMAN_TEN_A_DAY.days - 3,
 };
 
-/** Le joueur arrivé en retard : il vient comme l'assidu, mais seulement les cinq derniers jours avant la sortie des eaux. */
+/** Le joueur arrivé en retard : il vient comme l'assidu, à partir du jour 18 et jusqu'à la fin de la saison. */
 export const HUMAN_LATE: HumanProfile = {
   ...HUMAN_TEN_A_DAY,
   firstDay: 18,
