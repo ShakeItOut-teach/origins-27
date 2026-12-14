@@ -5,20 +5,23 @@
  */
 
 /* En tête : ce qu'on a, ce que cela mange par heure. Le chiffre, son nom dessous (charte, compteur). */
+/* Un entretien très long (« −45 130 / h ») ne se coupe pas : son compteur passe dessous. */
 .troops-summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3);
 }
 
 .troops-counter {
   display: grid;
+  flex: 1 1 auto;
   gap: var(--space-1);
   margin: 0;
 }
 
 .troops-counter strong {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: var(--space-1);
   font-family: var(--font-number);
