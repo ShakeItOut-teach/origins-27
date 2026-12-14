@@ -27,7 +27,19 @@ export function reportTitle(lang: Lang, state: PlayerState, report: Report): str
       return t("reports.harvest");
     case "famine":
       return t("reports.famine");
+    case "turnback":
+      // Le demi-tour du rival annoncé : cible changée, disparue ou protégée (ADR 0105).
+      return t(`reports.turnback.${report.reason ?? "away"}`).replace(
+        "{name}",
+        rivalName(state, report.who) || t("reports.someone"),
+      );
   }
+}
+
+/** Pourquoi le rival annoncé a fait demi-tour ; `null` pour tout autre rapport. */
+export function turnbackWhy(lang: Lang, report: Report): string | null {
+  if (report.kind !== "turnback") return null;
+  return translate(lang, `reports.turnbackWhy.${report.reason ?? "away"}`);
 }
 
 /** Un rapport qui porte le détail de son combat : il s'ouvre en page entière. */

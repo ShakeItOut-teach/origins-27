@@ -13,7 +13,10 @@ const FAMINE_MERGE_MS = 3_600_000;
 
 const EMPTY = { sugar: 0, bricks: 0, proteins: 0, lost: 0, troops: 0 };
 
-/** Le rapport d'une attaque subie, repoussée ou réussie ; `null` pour tout autre événement. */
+/**
+ * Le rapport d'une attaque subie : repoussée, réussie, ou le demi-tour du rival annoncé (ADR
+ * 0105) ; `null` pour tout autre événement.
+ */
 function defenseReport(event: GameEvent): Report | null {
   if (event.type === "attackRepelled") {
     return {
@@ -40,7 +43,16 @@ function defenseReport(event: GameEvent): Report | null {
       battle: event.battle,
     };
   }
-  return null;
+  if (event.type !== "attackTurnedBack") return null;
+  // Rien de pris ni de perdu : le rapport dit seulement qui n'est pas venu, et pourquoi.
+  return {
+    ...EMPTY,
+    at: event.at,
+    kind: "turnback",
+    won: true,
+    who: event.rival,
+    reason: event.reason,
+  };
 }
 
 /** Le rapport que mérite un événement ; `null` pour tout ce qui ne se raconte pas. */

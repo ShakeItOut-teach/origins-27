@@ -1,8 +1,9 @@
 /**
- * Les rapports dans la sauvegarde, sortis de `player.ts` pour lui faire de la place (règle C-03).
+ * Les rapports dans la sauvegarde. Depuis la version 25 de l'état, un rapport de demi-tour dit
+ * pourquoi le rival annoncé n'est pas venu (ADR 0105) ; aucun autre rapport ne porte de raison.
  * Une forme inattendue est refusée (règle B-20).
  */
-import { REPORT_KINDS } from "@o27/data";
+import { REPORT_KINDS, TURNBACK_REASONS } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
 import type { Report } from "./types";
 
@@ -29,8 +30,20 @@ export function writeReports(reports: readonly Report[]): readonly Record<string
     proteins: report.proteins,
     lost: report.lost,
     troops: report.troops,
+    ...(report.reason === undefined ? {} : { reason: report.reason }),
     ...(report.battle === undefined ? {} : { battle: writeBattle(report.battle) }),
   }));
+}
+
+/** La raison d'un demi-tour : obligatoire pour lui, interdite aux autres rapports. */
+function withReason(report: Report, raw: unknown): Report {
+  if (report.kind !== "turnback") {
+    if (raw !== undefined) throw new TypeError("sauvegarde invalide : rapport");
+    return report;
+  }
+  const reason = TURNBACK_REASONS.find((id) => id === raw);
+  if (reason === undefined) throw new TypeError("sauvegarde invalide : rapport");
+  return { ...report, reason };
 }
 
 function readReport(entry: unknown): Report {
@@ -51,7 +64,10 @@ function readReport(entry: unknown): Report {
   ) {
     throw new TypeError("sauvegarde invalide : rapport");
   }
-  const report: Report = { at, kind, won, who, sugar, bricks, proteins, lost, troops };
+  const report = withReason(
+    { at, kind, won, who, sugar, bricks, proteins, lost, troops },
+    entry.reason,
+  );
   return entry.battle === undefined ? report : { ...report, battle: readBattle(entry.battle) };
 }
 

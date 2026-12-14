@@ -170,7 +170,8 @@ function withoutFoeAt(value: unknown): string {
  * de l'empreinte ; la version 21, le cliché de présence, absent ici (rien ne le pose dans le moteur) ;
  * la version 22, la file des naissances, vide ici et donc pas écrite (ADR 0096) ; la version 23,
  * l'attaque annoncée (ADR 0105), retirée ici ; la version 24, les quatre bâtiments de
- * l’ADR 0104, jamais bâtis ici et retirés de l’empreinte.
+ * l’ADR 0104, jamais bâtis ici et retirés de l’empreinte ; la version 25, la raison d’un
+ * demi-tour (ADR 0105), sans demi-tour ici.
  * L'empreinte reste ainsi comparable à celle d'avant.
  */
 function asVersion11(state: PlayerState): string {
@@ -179,7 +180,7 @@ function asVersion11(state: PlayerState): string {
   delete parsed.incoming;
   const { version, place, move, undo, ...rest } = parsed;
   const organelles = rest.organelles;
-  if (version !== 24) throw new Error("une autre version");
+  if (version !== 25) throw new Error("une autre version");
   if (typeof organelles !== "object" || organelles === null) throw new Error("sans organites");
   const { plasmid, reticulum, symbiosome, junctions, ...older } = organelles as Record<
     string,

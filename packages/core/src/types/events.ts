@@ -18,6 +18,7 @@ import type {
   RewardChestKind,
   TroopId,
   TutorialId,
+  TurnbackReason,
 } from "@o27/data";
 import type { Battle } from "./combat";
 
@@ -308,6 +309,13 @@ export type GameEvent =
       /** Cellules filles perdues en défendant. */
       readonly troopsLost: number;
       readonly battle: Battle;
+    }
+  /** Le rival annoncé n’est pas venu : son groupe a fait demi-tour, sans combat (ADR 0105). */
+  | {
+      readonly type: "attackTurnedBack";
+      readonly at: number;
+      readonly rival: string;
+      readonly reason: TurnbackReason;
     }
   /** Un rival a attaqué le joueur et a pris une part de ses réserves. */
   | {

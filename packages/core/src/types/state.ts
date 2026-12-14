@@ -215,9 +215,10 @@ export interface IncomingRaid {
 export interface PlayerState {
   /**
    * 23 : l’attaque annoncée (ADR 0105, champ `incoming`). 24 : les quatre bâtiments de l’ADR 0104
-   * (Plasmide, Réticulum, Symbiosome, Jonctions).
+   * (Plasmide, Réticulum, Symbiosome, Jonctions). 25 : la raison d’un demi-tour dans les rapports
+   * (ADR 0105, champ `reason` d’un rapport `turnback`).
    */
-  readonly version: 24;
+  readonly version: 25;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes

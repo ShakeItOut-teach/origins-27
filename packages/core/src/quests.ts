@@ -96,9 +96,9 @@ function bornIn(event: { readonly count?: number }): number {
 
 /**
  * Ce qui ne fait avancer aucune quête : se déplacer (R-141), recevoir la récompense d'un tuto,
- * prendre une branche des 27 chemins.
+ * prendre une branche des 27 chemins, voir le rival annoncé faire demi-tour (ADR 0105).
  */
-type Idle = "moveStarted" | "cellMoved" | "tutorialRewarded" | "pathChosen";
+type Idle = "moveStarted" | "cellMoved" | "tutorialRewarded" | "pathChosen" | "attackTurnedBack";
 type QuestEvent = Exclude<GameEvent, { readonly type: Idle }>;
 
 function forQuests(event: GameEvent): event is QuestEvent {
@@ -107,6 +107,7 @@ function forQuests(event: GameEvent): event is QuestEvent {
     "cellMoved",
     "tutorialRewarded",
     "pathChosen",
+    "attackTurnedBack",
   ] satisfies Idle[];
   return !idle.includes(event.type);
 }
