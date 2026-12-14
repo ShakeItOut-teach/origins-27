@@ -47,7 +47,7 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     }
   });
 
-  it("ce que chaque bâtiment abrite : six ordres, et jamais avant le palier du bâtiment", () => {
+  it("ce que chaque bâtiment abrite : sept ordres, et jamais avant le palier du bâtiment", () => {
     expect(ORDER_HOMES).toEqual({
       buyMutation: "plasmid",
       research: "plasmid",
@@ -55,6 +55,8 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
       shareGene: "symbiosome",
       joinAlliance: "junctions",
       drill: "reticulum",
+      // La recherche des rangs de cellules filles (lot 3).
+      researchRank: "reticulum",
     });
     for (const [order, organelle] of Object.entries(ORDER_HOMES)) {
       const type = order as OrderType;

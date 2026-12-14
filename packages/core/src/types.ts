@@ -32,6 +32,7 @@ export type {
   Quest,
   QueuedBuild,
   QueuedTraining,
+  RankResearch,
   Research,
   RewardChest,
   Training,

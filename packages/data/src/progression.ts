@@ -61,3 +61,88 @@ export const NUCLEUS_ROTATION = {
   ],
   cycle: [EVEN, ODD],
 } satisfies z.input<typeof NucleusRotationSchema>;
+
+/**
+ * Un rang de cellules filles (décision 6B : plus de date pour les rangs 3, 4 et 5) : les organites
+ * qu'il demande au même niveau — toujours l'armée (Centrosome, Réticulum), plus deux qui changent
+ * d'un rang à l'autre —, puis une recherche au Réticulum, que son effet `research` accélère.
+ */
+export const TroopRankSchema = z.strictObject({
+  rank: z.number().int().min(2),
+  level: z.number().int().positive(),
+  organelles: Demanded,
+  cost: z.strictObject({
+    sugar: z.number().int().nonnegative(),
+    bricks: z.number().int().nonnegative(),
+    proteins: z.number().int().nonnegative(),
+  }),
+  /** La durée de la recherche, avant l'accélération du Réticulum. */
+  hours: z.number().int().positive(),
+  /**
+   * Le palier qui ouvrait ce rang avant la recherche : une partie d'avant qui l'avait atteint
+   * garde le rang (règle « ne jamais retirer », B-20).
+   */
+  formerTier: z.number().int().positive(),
+});
+export const TroopRanksSchema = z.array(TroopRankSchema).min(1);
+export type TroopRank = z.infer<typeof TroopRankSchema>;
+
+/** La table mesurée (lot 3, § 1.5) : niveaux 4, 8, 12, 16 ; 1 h, puis 24, 36 et 48 h de base. */
+export const TROOP_RANKS = [
+  {
+    rank: 2,
+    level: 4,
+    organelles: ["nursery", "reticulum", "lysosome", "ribosome"],
+    cost: { sugar: 200, bricks: 200, proteins: 50 },
+    hours: 1,
+    formerTier: 8,
+  },
+  {
+    rank: 3,
+    level: 8,
+    organelles: ["nursery", "reticulum", "wall", "vacuole"],
+    cost: { sugar: 2000, bricks: 2000, proteins: 500 },
+    hours: 24,
+    formerTier: 10,
+  },
+  {
+    rank: 4,
+    level: 12,
+    organelles: ["nursery", "reticulum", "receptor", "golgi"],
+    cost: { sugar: 20000, bricks: 20000, proteins: 2000 },
+    hours: 36,
+    formerTier: 11,
+  },
+  {
+    rank: 5,
+    level: 16,
+    organelles: ["nursery", "reticulum", "symbiosome", "mitochondrion"],
+    cost: { sugar: 100000, bricks: 100000, proteins: 4000 },
+    hours: 48,
+    formerTier: 12,
+  },
+] satisfies z.input<typeof TroopRanksSchema>;
+
+/** Ce que la cohérence des rangs regarde dans l'équilibrage. */
+interface RankedBalance {
+  readonly troopRanks: readonly TroopRank[];
+  readonly troops: Readonly<Record<string, { readonly rank: number }>>;
+}
+
+/**
+ * Les rangs se suivent à partir de 2, de plus en plus haut (niveau, palier d'avant) ; aucune
+ * cellule fille ne demande un rang que la table n'ouvre pas.
+ */
+export function troopRanksHold(balance: RankedBalance): boolean {
+  const ranks = balance.troopRanks;
+  const ordered = ranks.every((entry, index) => {
+    const previous = ranks[index - 1];
+    return (
+      entry.rank === index + 2 &&
+      (previous === undefined ||
+        (entry.level > previous.level && entry.formerTier >= previous.formerTier))
+    );
+  });
+  const top = ranks.length + 1;
+  return ordered && Object.values(balance.troops).every((troop) => troop.rank <= top);
+}

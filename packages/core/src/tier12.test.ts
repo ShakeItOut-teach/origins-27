@@ -70,8 +70,9 @@ describe("palier 12 : la course à l'APEX", () => {
     const open = player(21, { mutations: predation });
     expect(open.tier).toBe(12);
     expect(maxLevelOf(open, "vacuole")).toBe(20);
-    expect(troopUnlocked(open, "eurypterid")).toBe(true);
-    expect(troopUnlocked(before, "eurypterid")).toBe(false);
+    // Le rang 5 vient de la recherche au Réticulum (lot 3), plus du jour 21.
+    expect(troopUnlocked(open, "eurypterid")).toBe(false);
+    expect(troopUnlocked({ ...before, troopRank: 5 }, "eurypterid")).toBe(true);
     expect(apexOffer(open).blocked).toBeNull();
   });
 

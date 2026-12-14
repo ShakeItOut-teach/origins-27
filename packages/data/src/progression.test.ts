@@ -67,3 +67,35 @@ describe("la rotation des prérequis du Noyau (lot 3, ADR 0104)", () => {
     expect(parse([[]])).toBe(false);
   });
 });
+
+describe("les rangs des cellules filles (lot 3, ADR 0104, décision 6B)", () => {
+  const RANKS = BALANCE.troopRanks;
+  const parses = (troopRanks: unknown, troops: unknown = BALANCE.troops): boolean =>
+    BalanceSchema.safeParse({ ...BALANCE, troopRanks, troops }).success;
+
+  it("les rangs 2 à 5, niveaux 4, 8, 12, 16 ; chaque cellule fille a son rang", () => {
+    expect(RANKS.map((entry) => entry.rank)).toEqual([2, 3, 4, 5]);
+    expect(RANKS.map((entry) => entry.level)).toEqual([4, 8, 12, 16]);
+    expect(RANKS.map((entry) => entry.formerTier)).toEqual([8, 10, 11, 12]);
+    expect(BALANCE.troops.hunter.rank).toBe(1);
+    expect(BALANCE.troops.toxic.rank).toBe(2);
+    expect(BALANCE.troops.rotifer.rank).toBe(3);
+    expect(BALANCE.troops.chaetognath.rank).toBe(4);
+    expect(BALANCE.troops.eurypterid.rank).toBe(5);
+    // Les troupes des 27 chemins viennent avec leur branche, sans recherche.
+    expect(BALANCE.troops.diatom.rank).toBe(1);
+  });
+
+  it("le schéma refuse des rangs qui ne se suivent pas, et une cellule d'un rang que rien n'ouvre", () => {
+    expect(parses(RANKS)).toBe(true);
+    expect(parses(RANKS.slice(1))).toBe(false);
+    expect(parses([RANKS[1], RANKS[0], RANKS[2], RANKS[3]])).toBe(false);
+    expect(parses(RANKS.slice(0, 3))).toBe(false);
+    const lower = RANKS.map((entry) => (entry.rank === 3 ? { ...entry, level: 4 } : entry));
+    expect(parses(lower)).toBe(false);
+    expect(parses(RANKS.map((entry) => ({ ...entry, hours: 0 })))).toBe(false);
+    expect(parses(RANKS.map((entry) => ({ ...entry, organelles: ["nucleus"] })))).toBe(false);
+    const troops = { ...BALANCE.troops, toxic: { ...BALANCE.troops.toxic, rank: 0 } };
+    expect(parses(RANKS, troops)).toBe(false);
+  });
+});

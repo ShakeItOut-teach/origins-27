@@ -2,7 +2,7 @@
  * Les habitudes du joueur au rythme humain (`human.ts`) : ce qu'il bâtit d'abord, ce qu'il
  * peut payer (organites, cellules filles), et les étapes de la saison dont il note le jour.
  */
-import { ZONE_COUNT, capacity, plannedLevel } from "@o27/core";
+import { ZONE_COUNT, capacity, orderTier, plannedLevel, rankResearchOffer } from "@o27/core";
 import type { OrderResult, OrganelleNeed, PlayerState } from "@o27/core";
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, TroopId } from "@o27/data";
@@ -76,6 +76,16 @@ export function canTame(state: PlayerState): boolean {
     state.companion === null &&
     state.organelles.symbiosome > 0
   );
+}
+
+/**
+ * La recherche du rang suivant des cellules filles peut-elle partir (lot 3) ? L'ordre ouvert, le
+ * Réticulum bâti, aucune recherche de rang en cours, ses organites au niveau, de quoi la payer.
+ */
+export function rankResearchReady(state: PlayerState): boolean {
+  if (state.tier < orderTier("researchRank") || state.organelles.reticulum === 0) return false;
+  const offer = rankResearchOffer(state);
+  return state.rankResearch === null && offer.blocked === null && affordable(state, offer.cost);
 }
 
 export function affordable(state: PlayerState, cost: Readonly<Record<string, number>>): boolean {

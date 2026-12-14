@@ -72,18 +72,19 @@ function replacedRanks(fork: PathFork): readonly number[] {
  * chemins, partie 9). Le corps passe avant la perception, qui passe avant le souffle : chaque
  * cellule est d'un rang plus haut que la précédente.
  * Au souffle, seulement à la place d'une cellule du même rang, comme RJ-04 l'a mesuré.
+ * Depuis le lot 3, les rangs 3 à 5 s'ouvrent par la recherche, souvent avant la branche : la plus
+ * haute branche prise prend aussi la place d'une naissance de rang plus haut que le sien.
  */
 export function withPathTroop(state: PlayerState, troop: TroopId): TroopId {
   const upkeep = BALANCE.troops[troop].upkeep;
+  let highest = true;
   for (const fork of [...PATH_FORKS].reverse()) {
     const mine = state.paths[fork];
     if (mine === null) continue;
     const own = BALANCE.paths.branches[mine.path].troop;
-    if (
-      replacedRanks(fork).includes(upkeep) &&
-      troopUnlocked(state, own) &&
-      state.troops[own] < state.troops[troop]
-    ) {
+    const replaces = replacedRanks(fork).includes(upkeep) || (highest && upkeep > forkRank(fork));
+    highest = false;
+    if (replaces && troopUnlocked(state, own) && state.troops[own] < state.troops[troop]) {
       return own;
     }
   }

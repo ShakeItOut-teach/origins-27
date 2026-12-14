@@ -7,6 +7,7 @@ import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { GeneFamily, StatId, TroopId } from "@o27/data";
 import type { PlayerState } from "./types";
 import { pathAllows } from "./paths";
+import { rankAcquired } from "./troop-ranks";
 
 /** Nombre de gènes que le joueur possède dans une famille. */
 export function familyGenes(state: PlayerState, family: GeneFamily): number {
@@ -53,10 +54,14 @@ export function genesMissing(state: PlayerState, troop: TroopId): number {
   return Math.max(0, data.genes - familyGenes(state, data.family));
 }
 
-/** Le joueur peut-il faire naître cette sorte de cellule fille ? */
+/**
+ * Le joueur peut-il faire naître cette sorte de cellule fille ? Son palier, ses gènes, sa branche
+ * pour une troupe des 27 chemins, et son rang, acquis par la recherche au Réticulum (lot 3).
+ */
 export function troopUnlocked(state: PlayerState, troop: TroopId): boolean {
   return (
     state.tier >= BALANCE.troops[troop].tier &&
+    rankAcquired(state, troop) &&
     genesMissing(state, troop) === 0 &&
     pathAllows(state, troop)
   );

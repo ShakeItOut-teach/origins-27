@@ -16,7 +16,7 @@ import { CentrosomePanel } from "./CentrosomePanel";
 const T0 = 1_800_000_000_000;
 const nothing = (): void => undefined;
 
-/** Un joueur du palier 8, Centrosome bâti, riche ou pauvre. */
+/** Un joueur du palier 8, Centrosome bâti, le rang 2 recherché (lot 3), riche ou pauvre. */
 function player(rich: boolean): PlayerState {
   const base = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
   const amount = (rich ? 100_000 : 0) * MICRO;
@@ -25,6 +25,7 @@ function player(rich: boolean): PlayerState {
     tier: 8,
     organelles: { ...base.organelles, nursery: 3 },
     resources: { sugar: amount, bricks: amount, proteins: amount },
+    troopRank: 2,
   };
 }
 

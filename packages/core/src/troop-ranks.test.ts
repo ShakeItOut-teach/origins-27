@@ -1,0 +1,177 @@
+// Les rangs des cellules filles (lot 3, ADR 0104, décision 6B) : chaque rang demande des organites
+// au bon niveau, puis une recherche au Réticulum, une à la fois, dans l'ordre. Plus de date.
+import { BALANCE, ORGANELLE_IDS } from "@o27/data";
+import type { OrganelleId } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import {
+  DAY_MS,
+  MICRO,
+  advance,
+  applyOrder,
+  createPlayer,
+  rankNeeds,
+  rankResearchOffer,
+  troopUnlocked,
+} from "./index";
+import type { PlayerState } from "./index";
+import { researchMs } from "./buildings";
+
+const SEASON = 1_800_000_000_000;
+const HOUR_MS = 3_600_000;
+const RESEARCH = { type: "researchRank" } as const;
+
+/**
+ * Un joueur riche au palier 8 (au jour 5), tous ses organites ouverts au niveau donné. Au palier
+ * 7, il vit au jour 4 : le palier 8 s'ouvre au jour 5.
+ */
+function player(level: number, tier = 8): PlayerState {
+  const day = tier >= 8 ? 5 : 4;
+  const base = createPlayer(7, SEASON, SEASON + (day - 1) * DAY_MS + HOUR_MS, {
+    worldSeed: 27,
+    slot: 4,
+  });
+  const levels = Object.fromEntries(
+    ORGANELLE_IDS.map((id) => [id, BALANCE.organelles[id].tier <= tier ? level : 0]),
+  ) as Record<OrganelleId, number>;
+  return {
+    ...base,
+    tier,
+    counters: { ...base.counters, harvests: 10, organellesBuilt: 4, mutationsChosen: 1 },
+    organelles: { ...levels, nucleus: 1 },
+    resources: { sugar: 10 ** 6 * MICRO, bricks: 10 ** 6 * MICRO, proteins: 10 ** 5 * MICRO },
+    shieldUntil: SEASON + 20 * DAY_MS,
+    nextRaidAt: SEASON + 25 * DAY_MS,
+  };
+}
+
+function sent(state: PlayerState): PlayerState {
+  const result = applyOrder(state, RESEARCH, state.now);
+  if (!result.ok) throw new Error(`ordre refusé : ${result.error}`);
+  return result.state;
+}
+
+describe("les rangs des cellules filles (lot 3)", () => {
+  it("la table : les rangs 2 à 5, l'armée toujours demandée, les prix et durées du lot 3", () => {
+    expect(BALANCE.troopRanks.map((entry) => [entry.rank, entry.level, entry.hours])).toEqual([
+      [2, 4, 1],
+      [3, 8, 24],
+      [4, 12, 36],
+      [5, 16, 48],
+    ]);
+    for (const entry of BALANCE.troopRanks) {
+      expect(entry.organelles).toEqual(expect.arrayContaining(["nursery", "reticulum"]));
+    }
+    // Toutes les cellules filles de rang 2 à 5 s'ouvrent au palier 8 : le rang fait le reste.
+    for (const troop of Object.values(BALANCE.troops)) {
+      if (troop.rank >= 2) expect(troop.tier).toBe(8);
+    }
+  });
+
+  it("le rang 1 est toujours acquis ; une partie neuve n'a rien recherché", () => {
+    const state = player(1);
+    expect(state.troopRank).toBe(1);
+    expect(state.rankResearch).toBeNull();
+    expect(troopUnlocked(state, "hunter")).toBe(true);
+    expect(troopUnlocked({ ...state, mutations: ["voracity", "harpoon"] }, "toxic")).toBe(false);
+  });
+
+  it("le refus nomme les organites du rang suivant qui ne sont pas au niveau", () => {
+    const state = {
+      ...player(4),
+      organelles: { ...player(4).organelles, lysosome: 3, nursery: 2 },
+    };
+    expect(applyOrder(state, RESEARCH, state.now)).toEqual({
+      ok: false,
+      error: "needsOrganelle",
+      missing: [
+        { organelle: "nursery", level: 4 },
+        { organelle: "lysosome", level: 4 },
+      ],
+    });
+    // Sans Réticulum, c'est lui qu'il faut d'abord bâtir ; avant le palier 8, l'ordre n'existe pas.
+    const bare = { ...state, organelles: { ...state.organelles, reticulum: 0 } };
+    expect(applyOrder(bare, RESEARCH, bare.now)).toEqual({
+      ok: false,
+      error: "needsOrganelle",
+      missing: [{ organelle: "reticulum", level: 1 }],
+    });
+    const early = player(4, 7);
+    expect(applyOrder(early, RESEARCH, early.now)).toEqual({ ok: false, error: "locked" });
+  });
+
+  it("lancée, elle est payée d'avance ; une seule à la fois ; elle s'achève à son heure, une fois", () => {
+    const state = player(4);
+    const offer = rankResearchOffer(state);
+    expect(offer).toMatchObject({ rank: 2, blocked: null, missing: [] });
+    expect(offer.cost).toEqual({ sugar: 200 * MICRO, bricks: 200 * MICRO, proteins: 50 * MICRO });
+    const going = sent(state);
+    expect(going.resources.sugar).toBe(state.resources.sugar - 200 * MICRO);
+    expect(going.resources.proteins).toBe(state.resources.proteins - 50 * MICRO);
+    expect(going.rankResearch).toEqual({ rank: 2, endsAt: state.now + offer.durationMs });
+    expect(applyOrder(going, RESEARCH, going.now)).toEqual({ ok: false, error: "researching" });
+    // À part des évolutions : le Plasmide reste libre.
+    expect(going.research).toBeNull();
+    const before = advance(going, going.now + offer.durationMs - 1).state;
+    expect(before.troopRank).toBe(1);
+    const done = advance(going, going.now + offer.durationMs);
+    expect(done.state.troopRank).toBe(2);
+    expect(done.state.rankResearch).toBeNull();
+    expect(done.events.filter((event) => event.type === "troopRankDone")).toEqual([
+      { type: "troopRankDone", at: going.now + offer.durationMs, rank: 2 },
+    ]);
+    const later = advance(done.state, done.state.now + DAY_MS);
+    expect(later.events.some((event) => event.type === "troopRankDone")).toBe(false);
+    expect(troopUnlocked({ ...done.state, mutations: ["voracity", "harpoon"] }, "toxic")).toBe(
+      true,
+    );
+  });
+
+  it("en une fois ou par étapes, la même partie : le temps ne recule jamais", () => {
+    const going = sent(player(4));
+    const end = going.now + 2 * HOUR_MS;
+    const once = advance(going, end).state;
+    const steps = advance(advance(going, going.now + HOUR_MS / 3).state, end).state;
+    expect(steps).toEqual(once);
+  });
+
+  it("le Réticulum accélère la recherche ; les rangs suivent leur ordre jusqu'au rang 5", () => {
+    const four = rankResearchOffer(player(4));
+    expect(four.durationMs).toBe(researchMs(player(4), HOUR_MS));
+    expect(four.durationMs).toBeLessThan(HOUR_MS);
+    const rich = player(16);
+    expect(rankResearchOffer(rich).durationMs).toBeLessThan(four.durationMs);
+    expect(rankResearchOffer({ ...rich, troopRank: 2 })).toMatchObject({ rank: 3, blocked: null });
+    expect(rankResearchOffer({ ...rich, troopRank: 4 }).cost.sugar).toBe(100_000 * MICRO);
+    const top = { ...rich, troopRank: 5 };
+    expect(rankResearchOffer(top).blocked).toBe("maxLevel");
+    expect(applyOrder(top, RESEARCH, top.now)).toEqual({ ok: false, error: "maxLevel" });
+  });
+
+  it("sans de quoi payer, rien n'est pris", () => {
+    const state = { ...player(4), resources: { sugar: 10 ** 6 * MICRO, bricks: 0, proteins: 0 } };
+    expect(applyOrder(state, RESEARCH, state.now)).toEqual({ ok: false, error: "insufficient" });
+  });
+
+  it("faire naître une cellule d'un rang pas acquis : le refus dit le chemin", () => {
+    const state = { ...player(4), mutations: ["voracity", "harpoon", "swarming"] as const };
+    const order = { type: "trainTroop", troop: "rotifer", count: 1 } as const;
+    // Rang 3 : les organites du rang 2 sont au niveau 4, ceux du rang 3 demandent le niveau 8.
+    expect(rankNeeds(state, 3)).toEqual([
+      { organelle: "nursery", level: 8 },
+      { organelle: "reticulum", level: 8 },
+      { organelle: "wall", level: 8 },
+      { organelle: "vacuole", level: 8 },
+    ]);
+    expect(applyOrder(state, order, state.now)).toEqual({
+      ok: false,
+      error: "needsOrganelle",
+      missing: rankNeeds(state, 3),
+    });
+    // Les organites au niveau, il ne reste que les recherches : la cellule n'est pas encore ouverte.
+    const built = { ...player(8), mutations: state.mutations };
+    expect(rankNeeds(built, 3)).toEqual([]);
+    expect(applyOrder(built, order, built.now)).toEqual({ ok: false, error: "locked" });
+    const ranked = { ...built, troopRank: 3 };
+    expect(applyOrder(ranked, order, ranked.now).ok).toBe(true);
+  });
+});

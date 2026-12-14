@@ -190,13 +190,13 @@ describe("la récolte automatique", () => {
 describe("palier 11 : la crise de saison, l'espèce, le rang 4", () => {
   const rules = BALANCE.crisis;
 
-  it("au jour 17 : cellules filles de rang 4", () => {
+  it("les cellules filles de rang 4 : par la recherche au Réticulum, plus par le jour 17 (lot 3)", () => {
     const predation: MutationId[] = ["voracity", "harpoon", "swarming"];
-    const before = player(16, { mutations: predation });
-    expect(before.tier).toBe(10);
+    const before = player(17, { mutations: predation, troopRank: 3 });
+    expect(before.tier).toBe(11);
     expect(troopUnlocked(before, "chaetognath")).toBe(false);
-    const open = player(17, { mutations: predation });
-    expect(open.tier).toBe(11);
+    const open = player(16, { mutations: predation, troopRank: 4 });
+    expect(open.tier).toBe(10);
     expect(troopUnlocked(open, "chaetognath")).toBe(true);
     expect(troopUnlocked(open, "rotifer")).toBe(true);
     expect(BALANCE.troops.chaetognath.power).toBeGreaterThan(BALANCE.troops.rotifer.power * 2);

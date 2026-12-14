@@ -139,6 +139,13 @@ export interface Research {
   readonly endsAt: number;
 }
 
+/** La recherche d'un rang de cellules filles, au Réticulum (lot 3, ADR 0104). */
+export interface RankResearch {
+  /** Le rang qu'elle ouvrira : celui qui suit le dernier acquis. */
+  readonly rank: number;
+  readonly endsAt: number;
+}
+
 /** Le prédateur apprivoisé par le joueur, et les gènes qu'il a reçus. */
 export interface Companion {
   /** Son espèce : le niveau du prédateur d'origine (0 = le plus faible). */
@@ -215,9 +222,10 @@ export interface IncomingRaid {
 export interface PlayerState {
   /**
    * 23 : l’attaque annoncée (ADR 0105, champ `incoming`). 24 : les quatre bâtiments de l’ADR 0104
-   * (Plasmide, Réticulum, Symbiosome, Jonctions).
+   * (Plasmide, Réticulum, Symbiosome, Jonctions). 25 : les rangs des cellules filles et leur
+   * recherche au Réticulum (lot 3, champs `troopRank` et `rankResearch`).
    */
-  readonly version: 24;
+  readonly version: 25;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -338,6 +346,13 @@ export interface PlayerState {
   /** Niveau exprimé de chaque évolution (0 : jamais exprimée). */
   readonly evolutions: Readonly<Record<EvolutionId, number>>;
   readonly research: Research | null;
+  /**
+   * Le dernier rang de cellules filles acquis (1 : toujours). Depuis la version 25 de l'état ; une
+   * partie d'avant garde les rangs que son palier lui avait ouverts.
+   */
+  readonly troopRank: number;
+  /** La recherche du rang suivant, au Réticulum, si elle est en cours ; à part des évolutions. */
+  readonly rankResearch: RankResearch | null;
   /** Zone de l'océan où vit le joueur : 0 = les abysses, puis de plus en plus près de la surface. */
   readonly zone: number;
   /**

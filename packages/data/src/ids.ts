@@ -282,6 +282,7 @@ export const ORDER_TYPES = [
   "useBoost",
   "openReward",
   "drill",
+  "researchRank",
   "setAutoHarvest",
   "leaveWater",
   "unqueue",

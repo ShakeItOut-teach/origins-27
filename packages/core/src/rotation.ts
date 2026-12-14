@@ -6,6 +6,7 @@ import { BALANCE } from "@o27/data";
 import type { Order, OrganelleId } from "@o27/data";
 import { orderNeeds } from "./buildings";
 import { maxLevelOf, plannedLevel } from "./stats";
+import { rankNeeds } from "./troop-ranks";
 import type { OrganelleNeed, PlayerState } from "./types";
 
 /** Les organites que demande le rang `rank` du Noyau : sa ligne, puis le cycle qui tourne. */
@@ -34,10 +35,12 @@ export function nucleusNeeds(state: PlayerState): OrganelleNeed[] {
 
 /**
  * Ce qui manque pour jouer cet ordre : le bâtiment qui l'abrite (ADR 0104) ; pour monter le Noyau,
- * sa rotation. Vide si rien ne manque.
+ * sa rotation ; pour faire naître une cellule fille d'un rang pas encore acquis, les organites que
+ * ses recherches demandent (lot 3). Vide si rien ne manque.
  */
 export function orderMissing(state: PlayerState, order: Order): OrganelleNeed[] {
   const home = orderNeeds(state, order.type);
-  if (home.length > 0 || order.type !== "upgrade" || order.organelle !== "nucleus") return home;
-  return nucleusNeeds(state);
+  if (home.length > 0) return home;
+  if (order.type === "trainTroop") return rankNeeds(state, BALANCE.troops[order.troop].rank);
+  return order.type === "upgrade" && order.organelle === "nucleus" ? nucleusNeeds(state) : [];
 }

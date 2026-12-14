@@ -8,6 +8,7 @@ export const PATH_TROOP_STATS = {
   // non par des gènes. Elles n'existent que pour qui a pris leur branche (`data/paths.ts`).
   diatom: {
     tier: 7,
+    rank: 1,
     family: null,
     genes: 0,
     cost: { sugar: 60, bricks: 50 },
@@ -20,6 +21,7 @@ export const PATH_TROOP_STATS = {
   },
   beggiatoa: {
     tier: 7,
+    rank: 1,
     family: null,
     genes: 0,
     cost: { sugar: 90, bricks: 30 },
@@ -32,6 +34,7 @@ export const PATH_TROOP_STATS = {
   },
   metopus: {
     tier: 7,
+    rank: 1,
     family: null,
     genes: 0,
     cost: { sugar: 70, bricks: 40 },
@@ -46,6 +49,7 @@ export const PATH_TROOP_STATS = {
   // jour 9), quatre jours avant les troupes de rang 3 à gènes (palier 10).
   nauplius: {
     tier: 9,
+    rank: 1,
     family: null,
     genes: 0,
     cost: { sugar: 200, bricks: 90 },
@@ -58,6 +62,7 @@ export const PATH_TROOP_STATS = {
   },
   erythropsidinium: {
     tier: 9,
+    rank: 1,
     family: null,
     genes: 0,
     cost: { sugar: 160, bricks: 160 },
@@ -70,6 +75,7 @@ export const PATH_TROOP_STATS = {
   },
   foraminifer: {
     tier: 9,
+    rank: 1,
     family: null,
     genes: 0,
     cost: { sugar: 190, bricks: 120 },
@@ -84,6 +90,7 @@ export const PATH_TROOP_STATS = {
   // le même que les troupes de rang 4 à gènes.
   coccolithophore: {
     tier: 11,
+    rank: 1,
     family: null,
     genes: 0,
     cost: { sugar: 380, bricks: 380 },
@@ -96,6 +103,7 @@ export const PATH_TROOP_STATS = {
   },
   volvox: {
     tier: 11,
+    rank: 1,
     family: null,
     genes: 0,
     cost: { sugar: 450, bricks: 300 },
@@ -108,6 +116,7 @@ export const PATH_TROOP_STATS = {
   },
   ctenophore: {
     tier: 11,
+    rank: 1,
     family: null,
     genes: 0,
     cost: { sugar: 540, bricks: 220 },

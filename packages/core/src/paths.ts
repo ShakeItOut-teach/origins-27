@@ -16,6 +16,7 @@ import type { OrderType, PathFork, PathId, StatId, TroopId } from "@o27/data";
 import { humansBySlot } from "./crowd";
 import { cellRng } from "./rival-draws";
 import { seasonDay } from "./unlock";
+import { rankAcquired } from "./troop-ranks";
 import type { OrderErrorCode, PathChoices, PlayerState, Step } from "./types";
 
 const RULES = BALANCE.paths;
@@ -110,6 +111,8 @@ export function pathAllows(state: PlayerState, troop: TroopId): boolean {
 
 /** Ce qu'il faut répondre à qui demande une cellule fille qu'il ne peut pas faire naître. */
 export function troopRefusal(state: PlayerState, troop: TroopId): OrderErrorCode {
+  // Un rang que la recherche au Réticulum n'a pas encore ouvert : il n'existe pas encore.
+  if (!rankAcquired(state, troop)) return "locked";
   const path = pathOf(troop);
   if (path === null) return "geneMissing";
   // Une autre branche prise à cette fourche : celle-ci est fermée pour la saison.
@@ -117,11 +120,16 @@ export function troopRefusal(state: PlayerState, troop: TroopId): OrderErrorCode
 }
 
 /**
- * Une cellule fille apparaît-elle dans le Centrosome ? À son palier ; et, pour une troupe de
- * branche, seulement si le joueur a pris sa branche : une branche fermée n'existe plus à l'écran.
+ * Une cellule fille apparaît-elle dans le Centrosome ? À son palier, une fois son rang acquis au
+ * Réticulum (lot 3) ; et, pour une troupe de branche, seulement si le joueur a pris sa branche :
+ * une branche fermée n'existe plus à l'écran.
  */
 export function troopShown(state: PlayerState, troop: TroopId): boolean {
-  return BALANCE.troops[troop].tier <= state.tier && pathAllows(state, troop);
+  return (
+    BALANCE.troops[troop].tier <= state.tier &&
+    rankAcquired(state, troop) &&
+    pathAllows(state, troop)
+  );
 }
 
 /** Ce que les branches prises ajoutent à une statistique, en pourcentage, selon la zone du joueur. */

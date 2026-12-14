@@ -12,11 +12,19 @@ import type { Place, TabsContext } from "./tabs";
 const id = (testId: string): string => `[data-testid="${testId}"]`;
 const startsWith = (prefix: string): string => `[data-testid^="${prefix}"]`;
 
-/** Les cellules filles qui arrivent avec cet élément de la table de déblocage (un rang). */
+/**
+ * Les cellules filles qui arrivent avec cet élément de la table de déblocage (un rang). Depuis le
+ * lot 3, un rang au-delà du premier vient de sa recherche au Réticulum : l'élément désigne le rang
+ * que son palier ouvrait (`formerTier`).
+ */
 export function troopsOf(element: UiElementId): string[] {
   const tier = UNLOCKS.find((unlock) => unlock.ui.includes(element))?.tier;
+  const rank = BALANCE.troopRanks.find((entry) => entry.formerTier === tier)?.rank ?? 1;
   // Les troupes des 27 chemins ne viennent pas avec un palier : avec une branche choisie.
-  return TROOP_IDS.filter((troop) => BALANCE.troops[troop].tier === tier && pathOf(troop) === null);
+  return TROOP_IDS.filter((troop) => {
+    const data = BALANCE.troops[troop];
+    return data.rank === rank && (rank > 1 || data.tier === tier) && pathOf(troop) === null;
+  });
 }
 
 /** Les boutons « +1 » des seules cellules de ce rang. */

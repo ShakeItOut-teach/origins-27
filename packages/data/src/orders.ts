@@ -121,6 +121,8 @@ export const OrderSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("choosePigment"), pigment: z.enum(PIGMENT_IDS) }),
   /** Recherche militaire : prendre le niveau suivant d'un pouvoir. */
   z.strictObject({ type: z.literal("drill"), power: z.enum(DRILL_IDS) }),
+  /** Rechercher au Réticulum le rang suivant des cellules filles (lot 3, ADR 0104). */
+  z.strictObject({ type: z.literal("researchRank") }),
   /** Lancer la sortie des eaux : la course à l'APEX. */
   z.strictObject({ type: z.literal("leaveWater") }),
   /** Prendre une branche des 27 chemins, pour toute la saison : sa fourche s'en déduit. */

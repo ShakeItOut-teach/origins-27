@@ -1,8 +1,15 @@
-import { applyOrder, createPlayer } from "@o27/core";
+import { MICRO, applyOrder, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { BUILD_ORDER, buildPriority, canTame, nucleusLack, racing } from "./habits";
+import {
+  BUILD_ORDER,
+  buildPriority,
+  canTame,
+  nucleusLack,
+  racing,
+  rankResearchReady,
+} from "./habits";
 
 const START = 1_800_000_000_000;
 
@@ -72,5 +79,30 @@ describe("la rotation du Noyau (lot 3)", () => {
     expect(ready).toMatchObject({ ok: false, error: "insufficient" });
     expect(nucleusLack(ready)).toEqual([]);
     expect(buildPriority(state, []).first).toEqual([]);
+  });
+});
+
+describe("la recherche des rangs (lot 3)", () => {
+  it("le robot la lance dès que ses organites sont au niveau et qu'il peut la payer", () => {
+    const base = at(8, 0);
+    const armed: PlayerState = {
+      ...base,
+      organelles: { ...base.organelles, nursery: 4, reticulum: 4, lysosome: 4, ribosome: 4 },
+      resources: { sugar: 1000 * MICRO, bricks: 1000 * MICRO, proteins: 100 * MICRO },
+    };
+    expect(rankResearchReady(armed)).toBe(true);
+    // Avant le palier 8, sans Réticulum, un organite en retard, trop pauvre ou déjà en recherche.
+    expect(rankResearchReady({ ...armed, tier: 7 })).toBe(false);
+    expect(rankResearchReady({ ...armed, organelles: { ...armed.organelles, reticulum: 0 } })).toBe(
+      false,
+    );
+    expect(rankResearchReady({ ...armed, organelles: { ...armed.organelles, lysosome: 3 } })).toBe(
+      false,
+    );
+    expect(rankResearchReady({ ...armed, resources: { ...armed.resources, proteins: 0 } })).toBe(
+      false,
+    );
+    expect(rankResearchReady({ ...armed, rankResearch: { rank: 2, endsAt: START } })).toBe(false);
+    expect(rankResearchReady({ ...armed, troopRank: 5 })).toBe(false);
   });
 });

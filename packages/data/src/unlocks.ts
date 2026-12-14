@@ -97,7 +97,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     condition: null,
     minDay: 5,
     ui: ["genome", "rank2Troops", "companion", "militaryResearch"],
-    orders: ["tamePredator", "shareGene", "releaseCompanion", "drill"],
+    orders: ["tamePredator", "shareGene", "releaseCompanion", "drill", "researchRank"],
   },
   {
     tier: 9,
@@ -170,6 +170,7 @@ export const ORDER_HOMES: Readonly<Partial<Record<OrderType, OrganelleId>>> = {
   shareGene: "symbiosome",
   joinAlliance: "junctions",
   drill: "reticulum",
+  researchRank: "reticulum",
 };
 
 /** Premier palier où un joueur peut être attaqué. */

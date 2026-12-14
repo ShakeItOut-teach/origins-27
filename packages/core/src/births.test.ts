@@ -170,16 +170,20 @@ function withoutFoeAt(value: unknown): string {
  * de l'empreinte ; la version 21, le cliché de présence, absent ici (rien ne le pose dans le moteur) ;
  * la version 22, la file des naissances, vide ici et donc pas écrite (ADR 0096) ; la version 23,
  * l'attaque annoncée (ADR 0105), retirée ici ; la version 24, les quatre bâtiments de
- * l’ADR 0104, jamais bâtis ici et retirés de l’empreinte.
+ * l’ADR 0104, jamais bâtis ici et retirés de l’empreinte ; la version 25, le rang des cellules
+ * filles (lot 3), retiré lui aussi.
  * L'empreinte reste ainsi comparable à celle d'avant.
  */
 function asVersion11(state: PlayerState): string {
   const parsed = JSON.parse(serializeState(state)) as Record<string, unknown>;
   // L'attaque annoncée (version 23) n'existait pas dans la version 11.
   delete parsed.incoming;
+  // Le rang des cellules filles (version 25) non plus.
+  delete parsed.troopRank;
+  delete parsed.rankResearch;
   const { version, place, move, undo, ...rest } = parsed;
   const organelles = rest.organelles;
-  if (version !== 24) throw new Error("une autre version");
+  if (version !== 25) throw new Error("une autre version");
   if (typeof organelles !== "object" || organelles === null) throw new Error("sans organites");
   const { plasmid, reticulum, symbiosome, junctions, ...older } = organelles as Record<
     string,

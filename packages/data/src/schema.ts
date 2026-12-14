@@ -20,7 +20,7 @@ import { RivalsSchema } from "./rivals";
 import { CostSchema, TroopsSchema } from "./troops";
 import { PathsSchema } from "./paths";
 import { OrganellesSchema } from "./organelle-schema";
-import { NucleusRotationSchema } from "./progression";
+import { NucleusRotationSchema, TroopRanksSchema, troopRanksHold } from "./progression";
 import type { OrganelleSchema } from "./organelle-schema";
 
 export { OrganelleEffectSchema, OrganelleSchema } from "./organelle-schema";
@@ -331,6 +331,8 @@ const BalanceFields = z.strictObject({
   }),
   /** Ce que le Noyau demande pour monter d'un rang (lot 3, ADR 0104). */
   nucleusRotation: NucleusRotationSchema,
+  /** Les rangs des cellules filles et leur recherche au Réticulum (lot 3, ADR 0104). */
+  troopRanks: TroopRanksSchema,
   higherRanks: z.strictObject({
     /**
      * Le niveau le plus haut des organites, ouvert dès le premier jour : on ne bloque jamais un
@@ -553,7 +555,8 @@ function lateRanksFit(balance: z.infer<typeof BalanceFields>): boolean {
 
 export const BalanceSchema = BalanceFields.refine(evolutionsKeepSome)
   .refine(helpStaysShort)
-  .refine(lateRanksFit);
+  .refine(lateRanksFit)
+  .refine(troopRanksHold);
 export type Balance = z.infer<typeof BalanceSchema>;
 export type OrganelleData = z.infer<typeof OrganelleSchema>;
 export type MutationData = z.infer<typeof MutationSchema>;

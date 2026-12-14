@@ -16,6 +16,11 @@ export const CostSchema = z.strictObject({ sugar: nonNegativeInt, bricks: nonNeg
 export const TroopSchema = z.strictObject({
   /** Palier à partir duquel on peut la faire naître. */
   tier: nonNegativeInt,
+  /**
+   * Le rang que la recherche au Réticulum doit avoir ouvert (lot 3, ADR 0104, décision 6B). 1 :
+   * aucune recherche — le rang 1, et les troupes des 27 chemins, que leur branche ouvre.
+   */
+  rank: positiveInt,
   /** Famille de gènes demandée, et combien de ses gènes il faut. `null` : aucune. */
   family: z.enum(GENE_FAMILIES).nullable(),
   genes: nonNegativeInt,
@@ -66,6 +71,7 @@ export const TroopsSchema = z.strictObject({
 export const TROOPS = {
   hunter: {
     tier: 4,
+    rank: 1,
     family: null,
     genes: 0,
     cost: { sugar: 30, bricks: 0 },
@@ -78,6 +84,7 @@ export const TROOPS = {
   },
   armored: {
     tier: 4,
+    rank: 1,
     family: null,
     genes: 0,
     cost: { sugar: 20, bricks: 10 },
@@ -90,6 +97,7 @@ export const TROOPS = {
   },
   swift: {
     tier: 4,
+    rank: 1,
     family: null,
     genes: 0,
     cost: { sugar: 25, bricks: 5 },
@@ -102,6 +110,7 @@ export const TROOPS = {
   },
   toxic: {
     tier: 8,
+    rank: 2,
     family: "predation",
     genes: 2,
     cost: { sugar: 90, bricks: 30 },
@@ -114,6 +123,7 @@ export const TROOPS = {
   },
   guardian: {
     tier: 8,
+    rank: 2,
     family: "resilience",
     genes: 2,
     cost: { sugar: 60, bricks: 60 },
@@ -126,6 +136,7 @@ export const TROOPS = {
   },
   scout: {
     tier: 8,
+    rank: 2,
     family: "mobility",
     genes: 2,
     cost: { sugar: 80, bricks: 30 },
@@ -138,6 +149,7 @@ export const TROOPS = {
   },
   carrier: {
     tier: 8,
+    rank: 2,
     family: "metabolism",
     genes: 2,
     cost: { sugar: 70, bricks: 50 },
@@ -149,7 +161,8 @@ export const TROOPS = {
     upkeep: 2,
   },
   rotifer: {
-    tier: 10,
+    tier: 8,
+    rank: 3,
     family: "predation",
     genes: 3,
     cost: { sugar: 220, bricks: 90 },
@@ -161,7 +174,8 @@ export const TROOPS = {
     upkeep: 3,
   },
   tardigrade: {
-    tier: 10,
+    tier: 8,
+    rank: 3,
     family: "resilience",
     genes: 3,
     cost: { sugar: 160, bricks: 160 },
@@ -173,7 +187,8 @@ export const TROOPS = {
     upkeep: 3,
   },
   copepod: {
-    tier: 10,
+    tier: 8,
+    rank: 3,
     family: "mobility",
     genes: 3,
     cost: { sugar: 200, bricks: 90 },
@@ -185,7 +200,8 @@ export const TROOPS = {
     upkeep: 3,
   },
   salp: {
-    tier: 10,
+    tier: 8,
+    rank: 3,
     family: "metabolism",
     genes: 3,
     cost: { sugar: 180, bricks: 140 },
@@ -197,7 +213,8 @@ export const TROOPS = {
     upkeep: 3,
   },
   chaetognath: {
-    tier: 11,
+    tier: 8,
+    rank: 4,
     family: "predation",
     genes: 3,
     cost: { sugar: 520, bricks: 220 },
@@ -209,7 +226,8 @@ export const TROOPS = {
     upkeep: 5,
   },
   ostracod: {
-    tier: 11,
+    tier: 8,
+    rank: 4,
     family: "resilience",
     genes: 3,
     cost: { sugar: 380, bricks: 380 },
@@ -221,7 +239,8 @@ export const TROOPS = {
     upkeep: 5,
   },
   krill: {
-    tier: 11,
+    tier: 8,
+    rank: 4,
     family: "mobility",
     genes: 3,
     cost: { sugar: 480, bricks: 220 },
@@ -233,7 +252,8 @@ export const TROOPS = {
     upkeep: 5,
   },
   larvacean: {
-    tier: 11,
+    tier: 8,
+    rank: 4,
     family: "metabolism",
     genes: 3,
     cost: { sugar: 420, bricks: 320 },
@@ -245,7 +265,8 @@ export const TROOPS = {
     upkeep: 5,
   },
   eurypterid: {
-    tier: 12,
+    tier: 8,
+    rank: 5,
     family: "predation",
     genes: 3,
     cost: { sugar: 1200, bricks: 500 },
@@ -257,7 +278,8 @@ export const TROOPS = {
     upkeep: 8,
   },
   trilobite: {
-    tier: 12,
+    tier: 8,
+    rank: 5,
     family: "resilience",
     genes: 3,
     cost: { sugar: 900, bricks: 900 },
@@ -269,7 +291,8 @@ export const TROOPS = {
     upkeep: 8,
   },
   conodont: {
-    tier: 12,
+    tier: 8,
+    rank: 5,
     family: "mobility",
     genes: 3,
     cost: { sugar: 1100, bricks: 500 },
@@ -281,7 +304,8 @@ export const TROOPS = {
     upkeep: 8,
   },
   nautiloid: {
-    tier: 12,
+    tier: 8,
+    rank: 5,
     family: "metabolism",
     genes: 3,
     cost: { sugar: 1000, bricks: 750 },

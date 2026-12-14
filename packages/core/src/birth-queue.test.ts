@@ -218,7 +218,7 @@ describe("la file dans la sauvegarde (B-20)", () => {
     const busy = ok(player(), train("hunter"));
     expect(serializeState(busy)).not.toContain("trainingQueue");
     const queued = ok(busy, train("armored"));
-    const old = serializeState(queued).replace('"version":24', '"version":21');
+    const old = serializeState(queued).replace('"version":25', '"version":21');
     expect(deserializeState(old).trainingQueue).toEqual([]);
   });
 

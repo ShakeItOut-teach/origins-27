@@ -62,6 +62,8 @@ function player(tier: number, mutations: readonly MutationId[] = []): PlayerStat
         plasmid: 1,
       },
       resources: { sugar: 600 * MICRO, bricks: 600 * MICRO, proteins: 300 * MICRO },
+      // Au palier 8, le rang 2 des cellules filles, recherché au Réticulum (lot 3).
+      troopRank: tier >= 8 ? 2 : 1,
       shieldUntil: now + 20 * DAY_MS,
       nextRaidAt: now + 25 * DAY_MS,
     },
@@ -178,8 +180,10 @@ describe("les lignées", () => {
 describe("les cellules filles de rang 2", () => {
   const two: MutationId[] = ["voracity", "harpoon"];
 
-  it("il faut le palier 8 et deux gènes de la famille", () => {
+  it("il faut le palier 8, le rang 2 recherché et deux gènes de la famille", () => {
     expect(troopUnlocked(player(8), "hunter")).toBe(true);
+    // Sans la recherche du rang 2 au Réticulum (lot 3), rien ne s'ouvre.
+    expect(troopUnlocked({ ...player(8, two), troopRank: 1 }, "toxic")).toBe(false);
     expect(genesMissing(player(8), "toxic")).toBe(2);
     expect(genesMissing(player(8, ["voracity"]), "toxic")).toBe(1);
     expect(troopUnlocked(player(8, two), "toxic")).toBe(true);
@@ -187,8 +191,9 @@ describe("les cellules filles de rang 2", () => {
     expect(troopUnlocked(player(8, two), "guardian")).toBe(false);
     const order: Order = { type: "trainTroop", troop: "toxic", count: 1 };
     expect(refusal(player(8), order, NOW)).toBe("geneMissing");
+    // Au palier 7, sans le rang 2 : le refus nomme les organites que sa recherche demande.
     const seven = player(7, two);
-    expect(refusal(seven, order, seven.now)).toBe("geneMissing");
+    expect(refusal(seven, order, seven.now)).toBe("needsOrganelle");
   });
 
   it("elles coûtent des protéines, naissent plus lentement, mangent double", () => {
@@ -231,7 +236,7 @@ describe("les cellules filles de rang 2", () => {
     old.version = 7;
     old.troops = { hunter: 4, armored: 0, swift: 0 };
     const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(24);
+    expect(back.version).toBe(25);
     expect(back.troops).toEqual(partyOf({ hunter: 4 }));
     const full = { ...player(8, two), troops: partyOf({ toxic: 3, hunter: 2 }) };
     expect(deserializeState(serializeState(full))).toEqual(full);

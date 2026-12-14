@@ -44,6 +44,7 @@ import type { VersusContext } from "./versus";
 import { orderTier, seasonDay } from "./unlock";
 import { orderMissing } from "./rotation";
 import { unqueue } from "./build-queue";
+import { researchRank } from "./troop-ranks";
 import { buyMutation, chooseMutation } from "./mutation-shop";
 import { migrate, startMove, waitsForMove } from "./moves";
 import type { MoveContext } from "./moves";
@@ -442,10 +443,16 @@ function claimQuest(state: PlayerState, index: number): Outcome {
   return openChest(state, index, state.now);
 }
 
-/** Les ordres que `execute` reçoit : le déplacement passe par `moves.ts`, la fourche par `paths.ts`. */
-type CellOrder = Exclude<Order, { readonly type: "moveCell" | "choosePath" | "undoStart" }>;
+/**
+ * Les ordres que `execute` reçoit : le déplacement passe par `moves.ts`, la fourche par `paths.ts`,
+ * la recherche d'un rang par `troop-ranks.ts`.
+ */
+type CellOrder = Exclude<
+  Order,
+  { readonly type: "moveCell" | "choosePath" | "undoStart" | "researchRank" }
+>;
 
-/** Où va un ordre : se déplacer, prendre une branche, ou tout le reste. */
+/** Où va un ordre : se déplacer, prendre une branche, annuler, rechercher un rang, ou le reste. */
 function dispatch(
   state: PlayerState,
   order: Order,
@@ -454,6 +461,7 @@ function dispatch(
   if (order.type === "moveCell") return startMove(state, order, context?.underAttack === true);
   if (order.type === "choosePath") return choosePath(state, order.path);
   if (order.type === "undoStart") return undoStart(state, order.target);
+  if (order.type === "researchRank") return researchRank(state);
   return execute(state, order, context);
 }
 

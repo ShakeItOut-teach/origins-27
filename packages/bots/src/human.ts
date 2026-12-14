@@ -54,7 +54,15 @@ import {
   TROOP_IDS,
 } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
-import { affordable, buildPriority, canTame, noMilestones, nucleusLack, payable } from "./habits";
+import {
+  affordable,
+  buildPriority,
+  canTame,
+  noMilestones,
+  nucleusLack,
+  payable,
+  rankResearchReady,
+} from "./habits";
 import { closingAt, discoveryDay, sessionsOn } from "./profiles";
 import { dayReport } from "./day-report";
 import type { DayReport } from "./day-report";
@@ -160,8 +168,15 @@ export function simulateHuman(options: HumanOptions): HumanReport {
   /** Faute de quoi payer : bloqué si rien ne se construit, sinon il attend seulement la suite. */
   const waiting = (): "poor" | "busy" => (state.construction === null ? "poor" : "busy");
 
+  /** Lance la recherche du rang suivant au Réticulum dès qu'elle peut partir (lot 3). */
+  const researchRank = (now: number): void => {
+    if (rankResearchReady(state)) send({ type: "researchRank" }, now);
+  };
+
   /** Lance un chantier : ce qui manque d'abord, puis l'amélioration la plus utile. */
   const build = (now: number): "started" | "nothing" | "poor" | "busy" => {
+    // Le rang suivant des cellules filles passe avant le reste des dépenses (lot 3).
+    researchRank(now);
     // Un chantier en cours : on remplit la file, s'il y a de la place.
     if (state.construction !== null && !queueHasRoom(state)) return "busy";
     const { first, open } = buildPriority(state, lacking);
@@ -228,7 +243,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     // La cellule de plus haut rang que ses gènes lui ouvrent.
     const rank2 = TROOP_IDS.filter(
       (id) => BALANCE.troops[id].family !== null && troopUnlocked(state, id),
-    ).sort((one, other) => BALANCE.troops[other].tier - BALANCE.troops[one].tier);
+    ).sort((one, other) => BALANCE.troops[other].rank - BALANCE.troops[one].rank);
     // Rang 2 dès qu'il est ouvert ; sinon les trois sortes de rang 1, à parts égales.
     const rank1: TroopId = (["hunter", "armored", "swift"] as const).reduce((least, id) =>
       state.troops[id] < state.troops[least] ? id : least,

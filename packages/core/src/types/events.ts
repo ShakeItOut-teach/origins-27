@@ -195,6 +195,8 @@ export type GameEvent =
       readonly evolution: EvolutionId;
       readonly level: number;
     }
+  /** La recherche au Réticulum s'achève : ce rang de cellules filles est acquis (lot 3). */
+  | { readonly type: "troopRankDone"; readonly at: number; readonly rank: number }
   /** Des cellules filles sont mortes de faim : la réserve de sucre était vide. */
   | { readonly type: "troopsStarved"; readonly at: number; readonly count: number }
   | {

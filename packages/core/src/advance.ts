@@ -29,6 +29,7 @@ import { evaluateTier, seasonDay, seasonEndsAt } from "./unlock";
 import { spiesAt } from "./spy";
 import { energyAt } from "./world";
 import { closeStaleUndo } from "./undo-window";
+import { rankResearchDone } from "./troop-ranks";
 
 /** Le chantier achevé, le suivant de la file démarre à l'instant même. */
 function startNext(state: PlayerState, at: number, done: GameEvent): Step {
@@ -202,15 +203,16 @@ function settle(state: PlayerState, now: number): PlayerState {
 
 /**
  * Ce qui peut arriver pendant l'absence. À la même milliseconde, l'ordre est fixe : minuit,
- * chantier, recherche, naissance, expédition, chasse, attaque envoyée, renforts, arrivée d'un
- * déplacement, attaque subie, APEX, Léviathan, famine. Minuit passe avant tout le reste : ce qui
- * arrive à minuit pile compte pour le nouveau jour. Le chantier d'abord ensuite : la réserve
- * agrandie accueille le butin.
+ * chantier, recherche, recherche d'un rang, naissance, expédition, chasse, attaque envoyée,
+ * renforts, arrivée d'un déplacement, attaque subie, APEX, Léviathan, famine. Minuit passe avant
+ * tout le reste : ce qui arrive à minuit pile compte pour le nouveau jour. Le chantier d'abord
+ * ensuite : la réserve agrandie accueille le butin.
  */
 const KINDS = [
   "midnight",
   "build",
   "research",
+  "rank",
   "birth",
   "trip",
   "hunt",
@@ -249,6 +251,7 @@ function dueTimes(current: PlayerState): Due {
     midnight: inSeason(current, current.seasonStart + seasonDay(current, current.now) * DAY_MS),
     build: current.construction?.endsAt ?? never,
     research: current.research?.endsAt ?? never,
+    rank: current.rankResearch?.endsAt ?? never,
     birth: current.training?.nextAt ?? never,
     trip: current.expedition?.returnsAt ?? never,
     hunt: sortieDue(current.hunt),
@@ -343,6 +346,7 @@ const HANDLERS: Readonly<Record<Kind, (ready: PlayerState, at: number) => Step>>
   midnight: atMidnight,
   build: buildDone,
   research: researchDone,
+  rank: rankResearchDone,
   birth: born,
   trip: tripBack,
   hunt: huntStep,
@@ -416,7 +420,7 @@ function births(current: PlayerState, due: Due, now: number): Step | null {
   if (training === null || training.remaining < 2) return null;
   const { trip, hunt, raid, escort, move, announce, attack, apex, leviathan } = due;
   const until = Math.min(now, trip, hunt, raid, escort, move, announce, attack, apex, leviathan);
-  const before = Math.min(due.midnight, due.build, due.research, due.edge);
+  const before = Math.min(due.midnight, due.build, due.research, due.rank, due.edge);
   const second = training.nextAt + trainMs(current, training.troop);
   if (second > until || second >= before || !settled(current, training.nextAt)) return null;
   const step = bornBatch(current, { until, before });

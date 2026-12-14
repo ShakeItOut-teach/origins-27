@@ -1,7 +1,8 @@
-// Le lot 3 (ADR 0104, 0106) passe par le serveur : la rotation du Noyau, rejouée par le moteur
-// partagé, et son refus qui dit le chemin, rejoué tel quel.
-import { DAY_MS, MICRO, rotationRow } from "@o27/core";
+// Le lot 3 (ADR 0104, 0106) passe par le serveur : la rotation du Noyau et la recherche des rangs
+// de cellules filles, rejouées par le moteur partagé, et leurs refus qui disent le chemin.
+import { DAY_MS, MICRO, deserializeState, rankResearchOffer, rotationRow } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository } from "./memory";
 import { handleOrder, handleState } from "./service";
@@ -79,5 +80,58 @@ describe("la rotation du Noyau passe par le serveur (lot 3)", () => {
     expect(reply).toMatchObject({ status: "done", outcome: { ok: true } });
     if (reply.status !== "done") throw new Error("réponse attendue");
     expect(reply.state.construction).toMatchObject({ organelle: "nucleus", toLevel: 9 });
+  });
+});
+
+/** Les organites du rang 2 au niveau 4 (le Réticulum compris) : la recherche peut partir. */
+function armed(state: PlayerState): PlayerState {
+  const organelles = { ...state.organelles };
+  for (const organelle of BALANCE.troopRanks[0]?.organelles ?? []) organelles[organelle] = 4;
+  return { ...state, organelles };
+}
+
+describe("la recherche des rangs passe par le serveur (lot 3)", () => {
+  it("l'ordre n'a pas de paramètre : un champ en plus est refusé par le schéma", async () => {
+    const { deps } = await ready(armed);
+    const extra = { orderId: id(3), order: { type: "researchRank", rank: 5 } };
+    expect(await handleOrder(deps, ALICE, extra)).toEqual({ status: "invalid" });
+  });
+
+  it("sans les organites du rang, refusée avec ce qui manque ; rejouée telle quelle", async () => {
+    const { deps } = await ready((state) => {
+      const organelles = { ...armed(state).organelles, lysosome: 2 };
+      return { ...state, organelles };
+    });
+    const body = { orderId: id(4), order: { type: "researchRank" } };
+    const outcome = {
+      ok: false,
+      error: "needsOrganelle",
+      missing: [{ organelle: "lysosome", level: 4 }],
+    };
+    expect(await handleOrder(deps, ALICE, body)).toMatchObject({ status: "done", outcome });
+    expect(await handleOrder(deps, ALICE, body)).toMatchObject({ status: "done", replayed: true });
+  });
+
+  it("acceptée, payée par le serveur ; la même relancée ne paie pas deux fois ; une autre attend", async () => {
+    const { deps, repo } = await ready(armed);
+    const before = await repo.load(ALICE);
+    if (before === null) throw new Error("partie attendue");
+    const stored = deserializeState(before.state);
+    const offer = rankResearchOffer(stored);
+    const body = { orderId: id(5), order: { type: "researchRank" } };
+    const first = await handleOrder(deps, ALICE, body);
+    if (first.status !== "done") throw new Error("réponse attendue");
+    expect(first.outcome).toMatchObject({ ok: true });
+    expect(first.state.rankResearch).toMatchObject({ rank: 2 });
+    expect(first.state.resources.proteins).toBe(stored.resources.proteins - offer.cost.proteins);
+    const again = await handleOrder(deps, ALICE, body);
+    expect(again).toMatchObject({ status: "done", replayed: true });
+    if (again.status !== "done") throw new Error("réponse attendue");
+    expect(again.state.resources).toEqual(first.state.resources);
+    const other = await handleOrder(deps, ALICE, {
+      orderId: id(6),
+      order: { type: "researchRank" },
+    });
+    expect(other).toMatchObject({ status: "done", outcome: { ok: false, error: "researching" } });
   });
 });

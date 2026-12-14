@@ -11,7 +11,7 @@ import { TROOPS } from "./troops";
 import { PATHS } from "./paths";
 import { ORGANELLES } from "./organelles";
 import { EVOLUTIONS } from "./evolutions";
-import { NUCLEUS_ROTATION } from "./progression";
+import { NUCLEUS_ROTATION, TROOP_RANKS } from "./progression";
 
 export const BALANCE: Balance = BalanceSchema.parse({
   tap: { yieldMilli: 100, minIntervalMs: 100, burst: 30 },
@@ -227,6 +227,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
    */
   nucleusRule: { statPercentPerLevel: 2, storageAhead: 1 },
   nucleusRotation: NUCLEUS_ROTATION,
+  troopRanks: TROOP_RANKS,
   /**
    * Les rangs 6 à 20 : chaque rang coûte 65 % de plus que le précédent (la réserve grandit au
    * même rythme). Assez cher pour qu'un joueur présent dépense ce qu'il produit, et pille pour

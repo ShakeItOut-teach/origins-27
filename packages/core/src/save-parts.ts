@@ -2,7 +2,7 @@
  * Des morceaux de la sauvegarde, écrits et relus à part de `player.ts` : la case propre et le
  * déplacement en cours (R-141, version 12 de l'état), les coffres et les tutos récompensés, le
  * bouclier de nuit, le pigment de la cellule, la sortie des eaux, les cellules filles venues après
- * les premières, le cliché de la dernière présence.
+ * les premières, le cliché de la dernière présence, les rangs des cellules filles.
  * Comme pour tout le reste, une forme inattendue est refusée (règle B-20).
  */
 import {
@@ -21,6 +21,7 @@ import { PATH_TROOPS } from "./paths";
 import { readTrainingQueue, writeTrainingQueue } from "./save-births";
 import { readIncoming, writeIncoming } from "./save-incoming";
 import { readPresenceOrganelles } from "./save-organelles";
+import { readRanks, writeRanks } from "./save-ranks";
 import type { CellMove, OceanCell, PlayerState, Presence, RewardChest, UndoWindow } from "./types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -85,6 +86,8 @@ type Extras = Pick<
   | "presence"
   | "trainingQueue"
   | "incoming"
+  | "troopRank"
+  | "rankResearch"
 >;
 
 /**
@@ -104,6 +107,7 @@ export function writeExtras(state: PlayerState): Partial<Extras> {
     ...(state.presence === null ? {} : { presence: writePresence(state.presence) }),
     ...writeTrainingQueue(state),
     ...writeIncoming(state),
+    ...writeRanks(state),
   };
 }
 
@@ -132,6 +136,7 @@ export function readExtras(raw: Readonly<Record<string, unknown>>): Extras {
     presence: readPresence(raw),
     trainingQueue: readTrainingQueue(raw),
     incoming: readIncoming(raw),
+    ...readRanks(raw),
   };
 }
 

@@ -75,6 +75,8 @@ export {
   symbiosomePercent,
 } from "./buildings";
 export { nucleusNeeds, orderMissing, rotationRow } from "./rotation";
+export { rankAcquired, rankNeeds, rankResearchOffer } from "./troop-ranks";
+export type { RankResearchOffer } from "./troop-ranks";
 export {
   combatLossPercent,
   lossesFor,
