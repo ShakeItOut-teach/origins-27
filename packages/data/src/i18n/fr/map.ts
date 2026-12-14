@@ -41,7 +41,8 @@ export const frMap = {
   "state.zoneClosed": "Trop haut pour vous : remontez d’abord.",
   "state.migrateBusy": "Rappelez d’abord vos cellules.",
   "state.missing": "Il vous manque des ressources.",
-  "state.surface": "Vous êtes sous la surface. La terre ferme s’ouvrira plus tard.",
+  "state.surface":
+    "Vous êtes dans la zone éclairée, la plus haute des eaux. La terre ferme, au-dessus, se gagne en sortant des eaux\u00A0: Classement, rubrique APEX.",
   "zone.0.name": "Abysses",
   "zone.0.science": "zone abyssale",
   "zone.1.name": "Zone de minuit",
@@ -70,8 +71,6 @@ export const frMap = {
   "label.in": "dans",
   "state.open": "Ouvert",
   "calendar.end": "Fin de la saison",
-  "calendar.text":
-    "Tout s’ouvre à date fixe, pour tous les organismes en même temps. Le compte à rebours est toujours affiché.",
 
   "label.events": "Événements",
   "label.endsIn": "Fin dans",

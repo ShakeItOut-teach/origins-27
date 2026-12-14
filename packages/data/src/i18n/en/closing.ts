@@ -5,8 +5,6 @@
 export const enClosing = {
   "closing.countdown": "Closes at {at}, in {left}",
   "closing.title": "The season is closed",
-  "closing.text":
-    "Nothing moves any more: your species stays as it was at the close. The podium and the ranks are counted with no draw.",
   "closing.plate": "Your plate",
   "closing.levelTag": "Lv. {n}",
   "closing.organelleLevel": "{organelle}, level {n}",

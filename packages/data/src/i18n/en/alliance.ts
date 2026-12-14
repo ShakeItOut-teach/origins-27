@@ -63,7 +63,7 @@ export const enAlliance = {
   "label.ally": "Ally",
   "label.human": "human",
   "bench.title": "Your bench",
-  "bench.alone": "No other human species under your banner yet. The next ones will join you here.",
+  "bench.alone": "No other human species under your banner yet.",
   "bench.text":
     "Other human species under your banner: {n}. Their donations count for everyone ({points} points given).",
   "bench.given": "{n} pts",
@@ -103,7 +103,7 @@ export const enAlliance = {
   "chat.title": "Bench chat",
   "chat.text":
     "Only between human species of your bench. Short messages, kept for a week; swear words are hidden. Stay polite.",
-  "chat.offline": "The chat comes with the server.",
+  "chat.offline": "The chat only works online.",
   "chat.closed": "The chat opens once you have a bench.",
   "chat.empty": "Nobody has written yet.",
   "chat.you": "You",

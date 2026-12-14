@@ -31,7 +31,6 @@ export function CalendarSheet({ state, lang, onClose }: Props) {
       closeLabel={t("action.close")}
       onClose={onClose}
     >
-      <p className="sheet-role">{t("calendar.text")}</p>
       <ol className="calendar" data-testid="calendar-list">
         {seasonCalendar(state).map((entry) => {
           const left = entry.at - state.now;

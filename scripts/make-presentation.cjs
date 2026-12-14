@@ -21,12 +21,13 @@ const FONTS = {
   "plex-500.woff2": "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2",
 };
 
-/** Lit un texte du jeu dans packages/data, sans le recopier ici. */
+/** Lit un texte du jeu dans packages/data (rangés par thème dans i18n/fr/ et i18n/en/), sans le recopier ici. */
 function gameTexts(lang) {
-  const source = fs.readFileSync(
-    path.join(ROOT, "packages", "data", "src", "i18n", `${lang}.ts`),
-    "utf8",
-  );
+  const folder = path.join(ROOT, "packages", "data", "src", "i18n", lang);
+  const source = fs
+    .readdirSync(folder)
+    .map((file) => fs.readFileSync(path.join(folder, file), "utf8"))
+    .join("\n");
   return (key) => {
     const found = new RegExp(`"${key.replaceAll(".", "\\.")}":\\s*"([^"]*)"`).exec(source);
     if (found === null) throw new Error(`texte introuvable : ${key} (${lang})`);
@@ -66,7 +67,7 @@ const COPY = {
       [
         "S'affronter",
         "capture-rivaux",
-        "Des troupes, des pillages, des défenses. Et des protections : personne n'est puni de dormir.",
+        "Des cellules filles, des attaques, des défenses. Et chaque jour, des heures sans attaque.",
       ],
       [
         "Évoluer",
@@ -119,7 +120,7 @@ const COPY = {
       [
         "Fight",
         "capture-rivaux",
-        "Troops, raids, defences. And protections: nobody is punished for sleeping.",
+        "Daughter cells, attacks, defences. And every day, hours with no attack.",
       ],
       [
         "Evolve",

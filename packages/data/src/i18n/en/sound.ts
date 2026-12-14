@@ -9,8 +9,7 @@ export const enSound = {
   "sound.music": "Music",
   "sound.effects": "Effects",
   "sound.volume": "{n}%",
-  "sound.note":
-    "The game stays silent until your first touch. The choice stays on this device. Every alert also shows on screen.",
+  "sound.note": "The game stays silent until your first touch. The choice stays on this device.",
   "sound.credit":
     "Music: “Underwater Exploration” by tcarisland, licensed under CC BY 4.0. Reworked for the game: low end removed, three passages looped, darker in the abyss and brighter at the APEX, danger notes, sonar and water drops added.",
   "sound.creditSource": "The original track",
