@@ -73,7 +73,7 @@ export function PartyRows({ state, lang, kept, setKept, party, remembered }: Pro
       )}
       {TROOP_IDS.filter((id) => state.troops[id] > 0).map((id) => (
         <div key={id} className="party-row">
-          <TroopIcon id={id} />
+          <TroopIcon id={id} size={24} />
           <span className="party-name">{name(id)}</span>
           <button
             type="button"

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TROOP_IDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
 import { pickTroop, splitTroops } from "../game/centrosome";
+import { livingTroops } from "../game/livingTroops";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { pickedTroop } from "../game/troopPick";
@@ -40,12 +41,15 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch, onGenes }: P
   // La cellule fille que le joueur a touchée ; sa fiche s'ouvre, la barre du bas montre ses boutons.
   const [chosen, setChosen] = useState<TroopId | null>(null);
   const picked = pickedTroop(shown, isOpen, chosen);
+  // Celle qu'on a choisie nage ; les autres qu'on peut faire naître battent (ADR 0107, choix 12A).
+  const living = livingTroops(open, picked);
   const line = (id: TroopId) => (
     <TroopLine
       key={id}
       {...{ state, lang, onOrder }}
       troop={id}
       picked={id === picked}
+      alive={living.get(id) ?? "still"}
       onPick={() => {
         pickTroop(id, setChosen);
       }}

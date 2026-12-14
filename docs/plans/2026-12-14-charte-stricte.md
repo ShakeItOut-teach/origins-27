@@ -47,7 +47,23 @@ ligne.
 - **À savoir :** si le rival annoncé ne peut plus attaquer à l'heure dite, son groupe fait
   demi-tour sans combat (ADR 0105).
 
-### CS-06 et suivants — Les autres lots de la charte
+### CS-06 — Les cellules filles : l'allure et le Centrosome vivant
+
+- **Fait :** le 14/12/2026 (branche `cellules-filles`, ADR 0107) : choix « 8A 9A », « 10A 11A
+  12A 13A », « 17 A 18 A ». Les 28 silhouettes gravées, le rang dans une étiquette de couleur à
+  10 px, les icônes qui battent au Centrosome.
+
+### CS-07 — Les cellules filles sur la carte
+
+- **Quoi :** ADR 0107, point 5 (choix 10A, 11A, 13A). Le groupe en route montre au plus trois
+  silhouettes, qui avancent chacune à la façon de son modèle ; à l'arrivée, le choc (deux pas en
+  avant), puis les pertes s'effacent ; le retour avec le butin ; le camp lu au cerne. Ce n'est
+  qu'une image : l'issue est calculée (ADR 0018).
+- **À savoir :** une attaque et une chasse emmènent un groupe (`party`) ; une récolte, non.
+  Le combat se joue entre `arrivesAt` et `resolveAt`, les pertes sont connues ensuite
+  (`outcome.losses`).
+
+### CS-08 et suivants — Les autres lots de la charte
 
 - Icônes (choix 1A, 2A, 3A, 4A), listes en lignes (6A), un seul mot par chose (7A), boutons,
   fenêtres par `ui/Dialog.tsx` (G-17), tailles de texte, couleurs, son (question 5 en attente).

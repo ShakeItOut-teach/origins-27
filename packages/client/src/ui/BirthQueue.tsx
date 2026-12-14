@@ -32,7 +32,7 @@ export function BirthQueue({ state, lang, onOrder }: Props) {
             className={`birth-line${line.running ? " is-running" : ""}`}
             data-testid={`birth-${String(index)}`}
           >
-            <TroopIcon id={line.troop} />
+            <TroopIcon id={line.troop} size={24} />
             <span className="birth-text">
               <span className="birth-name">
                 {fillText(translate(lang, "centro.born.lot"), {

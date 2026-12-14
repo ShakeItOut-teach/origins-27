@@ -2,6 +2,8 @@
 export const frUpdates = {
   "menu.updates": "Nouveautés",
   "gesture.updatesOpen": "Nouveautés ouvertes",
+  "update.troopLook":
+    "Chaque cellule fille a son dessin, gravé d’après son modèle vivant, et son niveau dans un chiffre de couleur. Là où elles naissent, elles battent de leurs cils, de leur fouet ou de leurs pattes.",
   "update.stillMotion":
     "Quand votre appareil demande moins d’animations, la cellule, la goutte et l’océan restent immobiles.",
   "update.shorterTexts":

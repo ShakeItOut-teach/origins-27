@@ -3,6 +3,7 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE, STRONG_AGAINST } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
 import { geneMissingText, sendBirths, strongLabel } from "../game/centrosome";
+import type { Alive } from "../game/livingTroops";
 import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
@@ -14,6 +15,8 @@ interface Props {
   readonly lang: Lang;
   readonly troop: TroopId;
   readonly picked: boolean;
+  /** Sa vie à l'écran (ADR 0107) : immobile, un battement, ou la nage de celle qu'on a choisie. */
+  readonly alive: Alive;
   readonly onPick: () => void;
   readonly onOrder: (order: Order) => void;
 }
@@ -24,7 +27,7 @@ interface Props {
  * déjà (ADR 0096). Toucher la ligne la choisit : sa fiche s'ouvre dessous, ses autres boutons
  * sont dans la barre du bas.
  */
-export function TroopLine({ state, lang, troop, picked, onPick, onOrder }: Props) {
+export function TroopLine({ state, lang, troop, picked, alive, onPick, onOrder }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const data = BALANCE.troops[troop];
   const strong = STRONG_AGAINST[troop];
@@ -42,7 +45,7 @@ export function TroopLine({ state, lang, troop, picked, onPick, onOrder }: Props
         data-testid={`troop-pick-${troop}`}
         onClick={onPick}
       >
-        <TroopIcon id={troop} />
+        <TroopIcon id={troop} size={24} alive={alive} />
         <span className="troop-line-text">
           <span className="troop-line-name">{name}</span>
           {strong !== null && (

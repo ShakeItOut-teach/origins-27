@@ -13,6 +13,7 @@ import { z } from "zod";
 import { ORGANELLE_IDS, UI_ELEMENT_IDS } from "./ids";
 
 const UPDATE_IDS = [
+  "troopLook",
   "plasmidArrives",
   "reticulumArrives",
   "symbiosomeArrives",
@@ -61,6 +62,7 @@ export const UpdatesSchema = z
 export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
+  { id: "troopLook", date: "2026-12-14", shows: "troops" },
   { id: "plasmidArrives", date: "2026-12-14", shows: "buildQueue", organelle: "plasmid" },
   {
     id: "reticulumArrives",
