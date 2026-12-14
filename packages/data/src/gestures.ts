@@ -26,6 +26,7 @@ import { TUTORIAL_GESTURES, TUTORIAL_TIMING_GESTURES } from "./tutorials";
  * deux doigts rallumé ou recoupé dans l'application installée (ADR 0088). `glyphName` : le nom
  * d'une icône sans texte lu en gardant le doigt dessus (ADR 0089). `barThrough` : un toucher qui
  * traverse la barre des compteurs pour atteindre la cellule, la goutte ou l'océan (ADR 0091).
+ * `resourceSheet` : la fiche d'une ressource ouverte en touchant son compteur (ADR 0098).
  * `combatCard` : la carte d'un combat montrée d'elle-même ; `combatDetail` : « Voir le détail »
  * touché sur cette carte ; `returnSummary` : le bilan du retour montré (demande du propriétaire
  * du 11/12/2026).
@@ -77,6 +78,7 @@ export const GESTURES = [
   "zoomOff",
   "glyphName",
   "barThrough",
+  "resourceSheet",
   "combatCard",
   "combatDetail",
   "returnSummary",

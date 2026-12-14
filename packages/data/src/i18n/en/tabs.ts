@@ -64,6 +64,7 @@ export const enTabs = {
   "rail.left.nextStrike": "Next strike in {t}",
   "gesture.railAlerts": "Alerts opened, on the left",
   "gesture.barThrough": "Touch passed through the resource bar",
+  "gesture.resourceSheet": "Resource sheet opened from the bar",
   "gesture.glyphName": "Icon name read by holding a finger on it",
   "gesture.railTuto": "Current tutorial opened, on the left",
   "gesture.railEvents": "Events opened, on the left",

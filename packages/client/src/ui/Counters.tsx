@@ -5,6 +5,7 @@ import type { ResourceId, TextKey } from "@o27/data";
 import { fillText } from "../game/researchTree";
 import { perMinute, recentTaps } from "../game/taps";
 import { useBarThrough } from "../game/barThrough";
+import { noteGesture } from "../game/gestures";
 import { useRoom } from "../game/useRoom";
 import type { Tap } from "../game/taps";
 import { formatAmount, formatDuration, formatPerMinute, formatShort } from "../game/text";
@@ -68,7 +69,7 @@ function RateLine(props: {
  * Un compteur de ressource : l'icône, le nombre, ce que la réserve garde au plus, son nom, le
  * gain par minute. Il se touche : sa fiche dit d'où vient la ressource (retour du 13/12/2026).
  */
-function Counter(p: {
+export function Counter(p: {
   readonly id: ResourceId;
   readonly props: Props;
   readonly onOpen: (id: ResourceId) => void;
@@ -85,6 +86,7 @@ function Counter(p: {
       className={`counter counter-button${full ? " is-full" : ""}${shake ? " shake" : ""}`}
       data-testid={`counter-${id}`}
       onClick={() => {
+        noteGesture("resourceSheet");
         p.onOpen(id);
       }}
     >

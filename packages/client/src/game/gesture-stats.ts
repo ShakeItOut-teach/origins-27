@@ -46,6 +46,7 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   zoomOff: "gesture.zoomOff",
   glyphName: "gesture.glyphName",
   barThrough: "gesture.barThrough",
+  resourceSheet: "gesture.resourceSheet",
   combatCard: "gesture.combatCard",
   combatDetail: "gesture.combatDetail",
   returnSummary: "gesture.returnSummary",
