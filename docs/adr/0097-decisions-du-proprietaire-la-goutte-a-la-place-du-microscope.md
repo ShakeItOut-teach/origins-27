@@ -1,4 +1,4 @@
-# ADR 0097 — Les décisions du propriétaire : la goutte à la place du microscope, et ce que disent ses boutons
+# ADR 0097 — Les décisions du propriétaire : la goutte à la place du microscope, ce que disent ses boutons, et moins de texte à défiler
 
 Date : 2026-12-13 · État : acceptée (retours du propriétaire du 13/12/2026, après avoir joué)
 
@@ -30,6 +30,14 @@ quand des cellules rentrent d'une récolte qui n'a pas été rappelée, elles re
 dans la goutte vers le lieu disponible le plus proche, dans l'océan vers le même gisement s'il
 en reste, sinon vers le plus proche ; elles ne partent pas si la réserve de cette ressource est
 pleine, ni sans énergie. L'activer n'envoie personne tout de suite : cela joue au prochain retour.
+
+Sur l'onglet Évoluer, mot pour mot :
+
+> « L'arbre des recherches est floodé par des phrases en bas qui prennent trop de place. On a
+> trop à défiler. Faut trouver un moyen de le rendre un peu plus clair aussi. »
+
+Sous l'arbre des évolutions, sous celui des gènes, et en tête du compagnon, un paragraphe
+d'explication s'écrivait à chaque visite, en grand.
 
 Ce qui n'est pas entre guillemets n'est pas de lui.
 
@@ -67,6 +75,29 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
    elle est annoncée aux lecteurs d'écran. L'interrupteur est un vrai interrupteur pour eux
    (`role="switch"`, `aria-checked`). La ligne remplace le long paragraphe qui était toujours
    écrit sous la goutte, quel que soit l'état.
+6. **Les explications de l'onglet Évoluer se replient derrière un « ? »**, en haut à droite de
+   la page (`ui/HelpFold.tsx`, choisies par `researchHelp`, `game/research.ts`) : la règle du
+   Noyau (évolutions), les familles de gènes (ou la mutation, avant leur palier), la croissance
+   du compagnon. Fermée, l'aide ne prend aucune place ; ouverte, sa phrase se lit sous le titre.
+   Le bouton dit ce qu'il ouvre aux lecteurs d'écran (« Comment ça marche ? »). Ce qui manque
+   pour agir n'est pas une aide et reste écrit en clair (« Construisez d'abord le Noyau… »,
+   « Vous n'avez pas de compagnon… »). La recherche militaire n'avait pas de paragraphe : pas
+   de « ? ». L'aide se referme quand on change de rubrique ; y revenir ne la rouvre pas
+   (`toggleHelp`, `helpOnVisit`). Ce point remplace une de nos lectures de l'ADR 0062 (« les
+   phrases d'explication passent dessous », sous l'arbre) : elles ne s'écrivent plus en clair,
+   ni dessous ni ailleurs.
+7. **L'arbre est plus serré**, sans rien perdre :
+   - sur tous les écrans, au téléphone comme sur un ordinateur, les rangs de médaillons sont
+     plus proches (4 px au lieu de 8, `ui/ResearchTree.css`) et la page aussi (12 px au lieu
+     de 16 entre ses blocs, `.research-body`, `theme/app.css`) ;
+   - la légende sous un médaillon ne prend plus de place quand elle est vide : seule une
+     évolution qui s'exprime en porte une (« S'exprime »), et sa rangée grandit alors d'une
+     ligne ;
+   - au téléphone seulement (moins de 600 px), dans un arbre à quatre branches ou plus, le nom
+     d'une famille est plus petit et moins espacé ; il ne se coupe plus au milieu d'un mot
+     (« MÉTABOLISM / E ») mais à une syllabe, avec un tiret, s'il le faut, là où le navigateur
+     connaît les syllabes de la langue. Couper n'importe où ne reste qu'un dernier recours, pour un
+     mot plus long que sa colonne : il ne déborde jamais sur la colonne voisine.
 
 ## Ce que cela coûte
 
@@ -83,9 +114,18 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
 - Sous la goutte, l'interrupteur et sa ligne prennent la place du paragraphe d'avant ; c'est cette
   ligne qui passe sous la rangée des rubriques tant qu'on ne défile pas (voir plus haut). La
   légende de la planche se tient à 12 px d'elle au lieu de 24, sur les deux onglets.
+- L'aide repliée ajoutait des styles au premier chargement, qui dépassait alors son plafond
+  (règle F-15, 20,1 Ko pour 20). L'onglet Évoluer se charge donc à la demande, comme la carte
+  et les rivaux (`ui/OnDemandViews.tsx`) : styles du premier chargement à 18,9 Ko. À sa première
+  ouverture, l'écran dit qu'il arrive, le temps de le charger ; en panne, il propose de réessayer.
 
 ## La mesure (C-17)
 
 Aucune mécanique nouvelle : la goutte garde ses mesures (ordres envoyés depuis elle, noms lus
 par un appui long, `glyphName`), et la récolte auto la sienne, l'ordre `setAutoHarvest` compté
-dans `usage_ordres`.
+dans `usage_ordres`. L'aide repliée de l'onglet Évoluer n'est pas une mécanique, mais
+chaque ouverture d'un « ? » est comptée, avec un geste par aide, pour savoir quelles règles
+restent obscures : `foldHelpCell` (la règle du Noyau), `foldHelpGenes` (la mutation, avant les
+familles), `foldHelpFamilies` (les familles de gènes), `foldHelpCompanion` (la croissance du
+compagnon). La fermeture n'est pas comptée. Ils sont comptés par jour et par palier dans
+`usage_gestes` ; l'écran du gardien en montre le total sur 30 jours, avec les autres gestes.
