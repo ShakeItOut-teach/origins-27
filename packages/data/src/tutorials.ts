@@ -222,10 +222,14 @@ export function tutorialChapter(tutorial: Tutorial): number {
   return Math.min(...tiers);
 }
 
-/** Le jour où un chapitre s'ouvre, s'il s'ouvre à date fixe ; `null` s'il s'ouvre en jouant. */
+/**
+ * Le jour où un chapitre s'ouvre, s'il s'ouvre à date fixe ; `null` s'il s'ouvre en jouant. Un
+ * palier sans date ni condition vient avec celui d'avant (la terre ferme, ADR 0104, décision 2A).
+ */
 export function chapterDay(chapter: number): number | null {
   const unlock = UNLOCKS.find((entry) => entry.tier === chapter);
-  return unlock?.condition === null ? unlock.minDay : null;
+  if (unlock === undefined || unlock.condition !== null) return null;
+  return unlock.minDay ?? (chapter > 0 ? chapterDay(chapter - 1) : null);
 }
 
 /** Les chiffres que citent les textes des tutos, `{harvests}` par exemple : jamais écrits en dur. */

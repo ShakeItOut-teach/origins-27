@@ -134,9 +134,11 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     orders: [],
   },
   {
+    // Plus de date pour la terre ferme (ADR 0104, décision 2A ; ADR 0106) : ce sont les
+    // organites au niveau 20 qui ouvrent la sortie des eaux. Le palier vient avec le 11.
     tier: 12,
     condition: null,
-    minDay: 21,
+    minDay: null,
     ui: ["apexRace", "museum"],
     orders: ["leaveWater"],
   },

@@ -1,4 +1,4 @@
-import { APEX_LINEAGES, BALANCE, ORGANELLE_IDS } from "@o27/data";
+import { APEX_LINEAGES, BALANCE, ORGANELLE_IDS, UNLOCKS } from "@o27/data";
 import type { MutationId, OrganelleId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -60,19 +60,20 @@ function player(day: number, patch: Partial<PlayerState> = {}): PlayerState {
 }
 
 describe("palier 12 : la course à l'APEX", () => {
-  it("s'ouvre au jour 21 : niveaux jusqu'à 20, cellules filles de rang 5, sortie des eaux", () => {
+  it("s'ouvre avec le palier 11, sans date à lui (2A) : niveaux jusqu'à 20, sortie des eaux", () => {
     const predation: MutationId[] = ["voracity", "harpoon", "swarming"];
-    const before = player(20, { mutations: predation });
-    expect(before.tier).toBe(11);
+    expect(UNLOCKS.find((unlock) => unlock.tier === RULES.tier)?.minDay).toBeNull();
+    const before = player(16, { mutations: predation });
+    expect(before.tier).toBe(10);
     expect(apexOffer(before).blocked).toBe("locked");
     expect(applyOrder(before, { type: "leaveWater" }, before.now)).toEqual({
       ok: false,
       error: "locked",
     });
-    const open = player(21, { mutations: predation });
+    const open = player(17, { mutations: predation });
     expect(open.tier).toBe(12);
     expect(maxLevelOf(open, "vacuole")).toBe(20);
-    // Le rang 5 vient de la recherche au Réticulum (lot 3), plus du jour 21.
+    // Le rang 5 vient de la recherche au Réticulum (lot 3), plus d'une date.
     expect(troopUnlocked(open, "eurypterid")).toBe(false);
     expect(troopUnlocked({ ...before, troopRank: 5 }, "eurypterid")).toBe(true);
     expect(apexOffer(open).blocked).toBeNull();

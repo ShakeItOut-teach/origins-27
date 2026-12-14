@@ -193,7 +193,8 @@ describe("palier 11 : la crise de saison, l'espèce, le rang 4", () => {
   it("les cellules filles de rang 4 : par la recherche au Réticulum, plus par le jour 17 (lot 3)", () => {
     const predation: MutationId[] = ["voracity", "harpoon", "swarming"];
     const before = player(17, { mutations: predation, troopRank: 3 });
-    expect(before.tier).toBe(11);
+    // Le palier 12 n'a plus de date à lui (2A) : il vient avec le 11, le jour 17.
+    expect(before.tier).toBe(12);
     expect(troopUnlocked(before, "chaetognath")).toBe(false);
     const open = player(16, { mutations: predation, troopRank: 4 });
     expect(open.tier).toBe(10);

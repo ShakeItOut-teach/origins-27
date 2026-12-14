@@ -239,9 +239,11 @@ describe("le calendrier de la saison", () => {
     expect(calendar.map((entry) => entry.at)).toEqual(
       [...calendar.map((entry) => entry.at)].sort((a, b) => a - b),
     );
+    // La terre ferme n'a plus de date à elle (2A) : le palier 12 s'ouvre avec le 11.
     expect(calendar.filter((entry) => entry.kind === "tier").map((entry) => entry.day)).toEqual([
-      3, 4, 5, 9, 13, 17, 21,
+      3, 4, 5, 9, 13, 17, 17,
     ]);
+    expect(calendar.filter((entry) => entry.kind === "tier").at(-1)?.index).toBe(12);
     expect(calendar.filter((entry) => entry.kind === "zone").map((entry) => entry.day)).toEqual(
       BALANCE.ocean.zones.slice(1).map((zone) => zone.openDay),
     );

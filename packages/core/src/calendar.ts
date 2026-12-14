@@ -2,7 +2,7 @@
  * Le calendrier de la saison : tout ce qui s'ouvre à date fixe, pour que le joueur voie
  * toujours le compte à rebours. À partir du palier 6, le jeu parle en jours, pas en paliers.
  */
-import { BALANCE, MAX_RELEASED_TIER, SEASON_DAYS, UNLOCKS } from "@o27/data";
+import { BALANCE, MAX_RELEASED_TIER, SEASON_DAYS, UNLOCKS, chapterDay } from "@o27/data";
 import { DAY_MS } from "./types";
 import type { PlayerState } from "./types";
 import { seasonDay } from "./unlock";
@@ -26,14 +26,15 @@ export function seasonCalendar(state: PlayerState): readonly CalendarEntry[] {
   const startOf = (day: number): number => state.seasonStart + (day - 1) * DAY_MS;
   const entries: CalendarEntry[] = [];
   for (const unlock of UNLOCKS) {
-    // Seuls les paliers qui ne demandent qu'une date entrent au calendrier.
-    if (unlock.minDay === null || unlock.condition !== null) continue;
-    if (unlock.tier > MAX_RELEASED_TIER) continue;
+    // Seuls les paliers qui ne demandent qu'une date entrent au calendrier ; un palier sans date
+    // ni condition y entre au jour de celui qu'il suit (la terre ferme, décision 2A).
+    const day = chapterDay(unlock.tier);
+    if (day === null || unlock.tier > MAX_RELEASED_TIER) continue;
     entries.push({
       kind: "tier",
       index: unlock.tier,
-      day: unlock.minDay,
-      at: startOf(unlock.minDay),
+      day,
+      at: startOf(day),
       open: state.tier >= unlock.tier,
     });
   }
