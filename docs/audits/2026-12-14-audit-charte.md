@@ -101,11 +101,13 @@ Relevé fichier par fichier, ligne par ligne, dans l'annexe
 | Textes                                | 4 « ! » (et 4 en anglais) ; aucun tutoiement, aucun cri ; « e-mail » (13), « tuto » (13) ; un même objet a plusieurs noms : cellules filles / troupes / armée, niveau / rang / palier, rivaux / voisins / ennemis, alliance / bannière / banc              | `fr/troops.ts:36`, `fr/rivals.ts:38`, `fr/alliance.ts:85`, `fr/account.ts:40`         | G-32, G-34              |
 | Fenêtres                              | 6 fenêtres faites à la main hors de `Dialog` : ni Échap, ni focus gardé ; plusieurs peuvent s'empiler                                                                                                                                                      | `App.tsx:1066` (fiche d'organite), `ui/ChestOverlay.tsx:86`, `ui/RivalsView.tsx:199`  | G-17, G-18              |
 
-**Deux trous dans les contrôles d'aujourd'hui.**
+**Ce que les contrôles d'aujourd'hui voient.**
 
-1. La règle F-11 (« ce qui se clique est un bouton ») ne signale pas, en pratique, les cinq voiles
-   `<div onClick>` : lancée sur le fichier, ESLint se tait ; le même contenu passé autrement donne
-   bien les erreurs. À comprendre et à verrouiller par un test.
+1. Les cinq voiles `<div onClick>` sont bien vus par la règle F-11 : ils sont comptés comme dette
+   d'avant les règles dans `eslint-suppressions.json` (deux par fichier : `App.tsx`,
+   `AccountSheet.tsx`, `ChestOverlay.tsx`, `FeedsPanel.tsx`, `RivalsView.tsx`). ESLint se tait
+   sur ces fichiers parce que la dette les couvre ; elle disparaîtra quand ces fenêtres passeront
+   par `Dialog` (G-17).
 2. `docs/regles/dette.json` ne compte, pour la charte, que 8 couleurs CSS, 2 `!important` et la
    taille d'`app.css` : presque tout ce relevé échappe aujourd'hui à `pnpm check`.
 

@@ -1546,6 +1546,8 @@ Emplois directs de `Dialog` : `CombatCard.tsx`, `LinkArrivalSheet.tsx`, `OnDeman
 
 Les 5 voiles `<div onClick={onClose}>` (1, 2, 3, 4 et 6) et les 5 panneaux intérieurs `<div onClick={stopPropagation}>` devraient être refusés par la règle ESLint F-11 (« ce qui se clique est un `<button>` »). **Constat** : lancé sur les fichiers (`eslint packages/client/src/ui/AccountSheet.tsx`), ESLint ne signale rien ; le même contenu passé par l'entrée standard (`--stdin --stdin-filename` au même chemin) produit bien les 2 erreurs F-11. La configuration calculée (`--print-config`) contient pourtant la règle. Le contrôle F-11 ne mord donc pas en pratique sur ces fichiers. **À éclaircir**, probablement un problème de résolution de fichiers ou de cache de l'analyse TypeScript, et à vérifier en CI.
 
+> Éclairci après coup (14/12) : ces écarts sont la dette comptée de `eslint-suppressions.json` (`no-restricted-syntax`, 2 par fichier). ESLint les tait sur disque parce que la dette les couvre ; par l'entrée standard, la dette ne s'applique pas. Ce n'est pas un angle mort.
+
 **Fenêtres non modales, ou surfaces flottantes** (hors champ de F-12, à classer) :
 
 - les notes avec une croix « × » dans `App.tsx` (`role="status"`, l. 855 et 943 ; croix l. 745, 764, 783, 831, 848, 881, 897, 966), et `LossNote.tsx` ;
