@@ -1,6 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import { queueLines } from "../game/buildQueue";
-import { translate } from "../game/text";
+import { formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { OrganelleIcon, ResourceIcon } from "./icons";
 import "./BuildQueue.css";
@@ -63,4 +63,9 @@ export function BuildQueue({ state, lang, onUnqueue }: Props) {
       <p className="build-queue-note">{translate(lang, "queue.note")}</p>
     </section>
   );
+}
+
+/** Le minuteur du chantier en cours, sous son emplacement : « 45 s », « 1 min 30 », « 20 h 12 ». */
+export function SlotTimer({ ms }: { readonly ms: number }) {
+  return <span className="slot-timer">{formatDuration(ms)}</span>;
 }

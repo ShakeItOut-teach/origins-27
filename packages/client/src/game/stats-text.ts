@@ -4,7 +4,7 @@
  */
 import type { GameStats } from "./community";
 import { fillText } from "./researchTree";
-import { translate } from "./text";
+import { formatDuration, translate } from "./text";
 import type { Lang } from "./text";
 
 type FeedbackEntry = GameStats["feedback"]["latest"][number];
@@ -12,6 +12,11 @@ type FeedbackEntry = GameStats["feedback"]["latest"][number];
 /** Une valeur déjà mise en forme, ou le signe « pas de valeur ». */
 export function valueOrNone(value: string | null, lang: Lang): string {
   return value ?? translate(lang, "stats.noValue");
+}
+
+/** Le temps joué un jour, ou « rien » s'il est nul. */
+export function playedText(seconds: number, lang: Lang): string {
+  return valueOrNone(seconds > 0 ? formatDuration(seconds * 1000) : null, lang);
 }
 
 /** Une part en pour cent, ou « pas de valeur » quand il n'y a rien à diviser. */

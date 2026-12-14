@@ -65,7 +65,7 @@
       "packages/client/src/ui/BattleSheet.tsx › BattleSheet": 44,
       "packages/client/src/ui/MapView.tsx › MapView": 28,
       "packages/client/src/ui/RivalsView.tsx › RivalSheet": 150,
-      "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 44,
+      "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
       "packages/client/src/ui/WorldView.tsx › WorldView": 344,
       "packages/core/src/player.ts › deserializeState": 13,
       "packages/core/src/player.ts › serializeState": 144,

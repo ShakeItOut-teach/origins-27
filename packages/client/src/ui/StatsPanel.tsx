@@ -1,7 +1,7 @@
 import type { TextKey } from "@o27/data";
 import type { GameStats, Share, FightStats, OceanStats } from "../game/community";
-import { formatAmount, formatDuration, translate } from "../game/text";
-import { feedbackRowText, percentText, valueOrNone } from "../game/stats-text";
+import { formatAmount, translate } from "../game/text";
+import { feedbackRowText, percentText, playedText, valueOrNone } from "../game/stats-text";
 import { SeasonStatsLists } from "./ClosingStats";
 import type { Lang } from "../game/text";
 
@@ -105,9 +105,7 @@ export function StatsPanel({ stats, lang }: Props) {
                   <td>{day.active}</td>
                   <td>{day.visits}</td>
                   <td>{day.orders}</td>
-                  <td>
-                    {valueOrNone(day.seconds > 0 ? formatDuration(day.seconds * 1000) : null, lang)}
-                  </td>
+                  <td>{playedText(day.seconds, lang)}</td>
                 </tr>
               ))}
             </tbody>
