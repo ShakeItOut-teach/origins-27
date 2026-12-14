@@ -410,16 +410,18 @@ elle se vérifie :
 - **Gardien** : le gardien (`chef-de-projet`) la vérifie sur les captures, au téléphone et à
   l'ordinateur, et refuse en citant son numéro.
 
-Une règle marquée ⏳ attend un choix du propriétaire : sept questions, sur six règles (planches de la
-charte, <https://claude.ai/artifact/SdFpi16pdg7pCHPnzEcAgT>) : tant qu'il n'a pas
-répondu, c'est l'option recommandée qui s'applique au code neuf.
+Le propriétaire a tranché six des sept questions des planches de la charte
+(<https://claude.ai/artifact/SdFpi16pdg7pCHPnzEcAgT>) le 14/12 (ADR 0100) : chaque règle concernée
+dit son choix. Une règle encore marquée ⏳ attend sa réponse ; d'ici là, l'option recommandée
+s'applique au code neuf.
 
 ### Icônes
 
 - **G-01 — Toujours une seule famille d'icônes : la gravure Atlas.** Une icône est faite de formes
   simples sur une grille de 48 points (`game/glyphs*.ts`), puis gravée par `game/engrave.ts` : trait
   d'ombre, papier, lavis, hachures, contour (§ 7). Jamais une autre façon de dessiner une icône à
-  côté. ⏳ Question 1 : la même gravure en petit ; ⏳ question 2 : les médaillons des organites. — _Machine, à construire._
+  côté : ni pour les petites icônes de 20 et 24 px, gravées comme les grandes (choix 1A), ni pour les
+  médaillons des organites sur la cellule, gravés comme les onglets, en couleur d'os (choix 2A). — _Machine, à construire._
 - **G-02 — Jamais de dessin écrit dans un écran.** Aucun `<svg>`, `<path>`, `<circle>`… dans un
   composant de `src/ui/` ou dans `App.tsx`, hors des fichiers de la famille : `ui/Glyph.tsx`
   (l'icône gravée), `ui/icons.tsx` (les signes des ressources et des troupes) et trois figures : `ui/SporeChest.tsx`
@@ -430,11 +432,12 @@ répondu, c'est l'option recommandée qui s'applique au code neuf.
   dans un écran : pas de flèche (→ ← ↑ ↓), de croix (× ✕), de coche (✓), d'étoile (★), de rond
   (● ○), de losange (◆), de symbole (⚔ ⚠ ♥). Une flèche, une croix, une coche sont des icônes
   gravées. Les signes d'imprimerie du texte restent permis : « », —, …, ·, ×2 dans un nombre
-  (⏳ question 4). — _Machine, à construire._
+  (choix 4A). — _Machine, à construire._
 - **G-04 — Toujours un pictogramme par rôle, et un rôle par pictogramme.** Deux choses qui font des
   choses différentes n'ont jamais le même dessin ; une même chose a le même dessin partout (le
   Centrosome dans la cellule, dans sa fiche, dans l'arbre). Le pictogramme montre ce que fait la
-  chose, pas ce qu'elle est (§ 7). ⏳ Question 3 : l'arbre des évolutions. — _Machine, à construire (deux noms ne partagent pas le même dessin) ; Gardien (le dessin dit le rôle)._
+  chose, pas ce qu'elle est (§ 7). Dans l'arbre des évolutions, chaque évolution a son propre dessin
+  (choix 3A). — _Machine, à construire (deux noms ne partagent pas le même dessin) ; Gardien (le dessin dit le rôle)._
 - **G-05 — Toujours une taille permise.** Une icône mesure 40 px (dans une case de 48 : onglet,
   bouton de la goutte et de l'océan, médaillon), 32 px (repères et boutons du haut), 24 px (titre de
   fiche, ligne de liste) ou 20 px (signe dans un texte : ressource, troupe, proie). Jamais entre
@@ -563,8 +566,9 @@ répondu, c'est l'option recommandée qui s'applique au code neuf.
 - **G-33 — Jamais de capitales écrites dans un texte pour crier.** Les capitales des titres
   viennent du style, jamais du texte. Seuls les sigles s'écrivent en capitales : ATP, ADN, APEX. —
   _Machine (`packages/data/src/charte.test.ts`)._
-- **G-34 — Toujours les mots du jeu, jamais leurs doublons.** ⏳ Question 7. Un objet du jeu a un
-  seul nom par mode (mots simples / science) :
+- **G-34 — Toujours les mots du jeu, jamais leurs doublons** (choix 7A). Un objet du jeu a un seul
+  nom par mode (mots simples / science). Les mots de la dernière colonne ne paraissent jamais dans
+  le jeu ; le propriétaire peut les employer en écrivant à l'équipe, qui les comprend :
 
   | Objet            | Mots simples                                                          | Science         | Ne jamais dire                      |
   | ---------------- | --------------------------------------------------------------------- | --------------- | ----------------------------------- |
@@ -574,14 +578,14 @@ répondu, c'est l'option recommandée qui s'applique au code neuf.
   | ressource 4      | énergie                                                               | énergie         | ATP (c'est la ressource 1)          |
   | vos unités       | cellules filles                                                       | cellules filles | soldats, unités, troupes, armée     |
   | ce qu'on bâtit   | organite (son nom : `{o:…}`) ; chantier pour sa construction en cours | organite        | bâtiment, construction              |
-  | sa hauteur       | niveau                                                                | niveau          | rang, palier (⏳ Q7)                |
-  | une autre espèce | rival ; ennemi seulement en guerre                                    | rival           | joueur, voisin (⏳ Q7)              |
+  | sa hauteur       | niveau                                                                | niveau          | rang, palier                        |
+  | une autre espèce | rival ; ennemi seulement en guerre                                    | rival           | joueur, voisin                      |
   | vers une proie   | chasse                                                                | chasse          | farm, farmer                        |
-  | vers un rival    | attaque                                                               | attaque         | raid (⏳ Q7)                        |
-  | vers un lieu     | récolte                                                               | récolte         | expédition, sortie (⏳ Q7)          |
+  | vers un rival    | attaque                                                               | attaque         | raid                                |
+  | vers un lieu     | récolte                                                               | récolte         | expédition, sortie                  |
   | la récompense    | coffre ; butin pour ce qu'il contient                                 | coffre          | loot, caisse                        |
   | progresser       | évolution, gène, mutation                                             | idem            | amélioration, upgrade, level        |
-  | une adresse      | courriel (⏳ Q7)                                                      | courriel        | e-mail, mail                        |
+  | une adresse      | courriel                                                              | courriel        | e-mail, mail                        |
 
   Les noms des organites passent toujours par `{o:…}` (Centrale / Mitochondrie, Réserve / Vacuole…).
   — _Machine, à construire (mots interdits dans les textes français, liste dans `@o27/data`)._
@@ -624,7 +628,7 @@ répondu, c'est l'option recommandée qui s'applique au code neuf.
   `--plate-shade`) ; sur le papier, le double filet suffit. — _Machine, à construire._
 - **G-48 — Toujours une zone de toucher de 48 px** (`--touch`), jamais moins de 44. — _Machine, à construire ; Gardien._
 - **G-49 — Jamais de boîtes empilées dans une page** : des lignes séparées par un filet fin, comme un
-  sommaire. ⏳ Question 6. — _Gardien._
+  sommaire (choix 6A). — _Gardien._
 
 ### Mouvement
 
@@ -639,7 +643,7 @@ répondu, c'est l'option recommandée qui s'applique au code neuf.
 - **G-53 — Toujours « réduire les animations ».** Chaque animation des feuilles de style a sa règle
   qui la coupe ; une vue PixiJS est alors dessinée une fois, immobile (ni ralentie, ni « presque
   arrêtée »), et le réglage se relit s'il change en cours de partie. Le réglage se lit à un seul
-  endroit du code. — _Machine, à construire._
+  endroit du code (`game/motion.ts`). — _Machine (`game/motion.test.ts` : un seul endroit lit le réglage ; la planche figée ne se redessine que si ce qu'elle montre ou sa taille changent ; le bloc universel de `theme/app.css` coupe animations et transitions)._
 - **G-54 — Toujours le budget du téléphone** : une animation ne fait bouger que `transform` et
   `opacity` ; jamais une animation sur une forme floutée ou mélangée ; au plus 12 choses qui bougent
   à la fois hors de la planche ; une vue cachée arrête sa boucle (règle F-16). — _Machine, à construire (propriétés animées) ; Gardien._

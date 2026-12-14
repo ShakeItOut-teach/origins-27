@@ -1,7 +1,7 @@
 # ADR 0100 — Les décisions du propriétaire : une charte stricte, vérifiée par la machine
 
-Date : 2026-12-14 · État : demande du propriétaire du 13/12/2026 ; sept questions des planches
-attendent sa réponse
+Date : 2026-12-14 · État : demande du propriétaire du 13/12/2026 ; six questions sur sept
+tranchées le 14/12, la question 5 attend sa réponse
 
 ## Contexte
 
@@ -51,6 +51,35 @@ et presque aucun écart refusé par `pnpm check`.
    et 2 ; G-03 la 4 ; G-04 la 3 ; G-22 la 5 ; G-49 la 6 ; G-34 la 7), attendent la réponse du
    propriétaire aux planches (https://claude.ai/artifact/SdFpi16pdg7pCHPnzEcAgT). D'ici là,
    l'option conseillée s'applique au code neuf ; sa réponse sera écrite ici, avec ses mots.
+6. **Ses réponses, le 14/12.** Le propriétaire a écrit, mot pour mot :
+
+   > « 1A 2A 3A 4A 7A(garde ces mots que quand je t'écris, jamais apparents sur le jeu, que tu
+   > comprennes) 6A »
+
+   Soit, d'après les planches (les intitulés sont de nous, pas de lui) :
+   - **1A** : les petites icônes (20 et 24 px) ont la même gravure que les grandes (G-01) ;
+   - **2A** : les médaillons des organites sont gravés comme les onglets, en couleur d'os (G-01) ;
+   - **3A** : chaque évolution de l'arbre a son propre dessin (G-04) ;
+   - **4A** : les flèches, croix et coches sont des icônes gravées, plus des signes (G-03) ;
+   - **6A** : les listes sont des lignes séparées par un filet, plus des boîtes (G-49) ;
+   - **7A** : un seul mot par chose dans le jeu (G-34). Notre lecture de sa parenthèse : les mots
+     retirés (troupes, armée, rang, palier, voisin, raid, expédition, sortie, e-mail) ne paraissent
+     jamais dans le jeu, mais il peut continuer à les employer en nous écrivant, et nous devons
+     les comprendre.
+
+   La question 5 (un son pour un ordre refusé) reste ouverte.
+
+7. **Deux demandes du même message.** Il a ajouté, mot pour mot :
+
+   > « Il manque le contour de notre écran qui devient rouge lorsqu'on est attaqué.
+   > La vision sur le temps avant l'attaque où que l'on soit dans les écrans, avec une charte
+   > graphique pour cela (toujours au meme endroit, si on clic dessus on voit qui attaque et ou en
+   > est la troupe sur la map) »
+
+   Aujourd'hui, le double filet de garance (ADR 0064) ne paraît que dans les dernières minutes
+   avant une attaque et juste après un coup reçu ; le compte à rebours est rangé dans le repère
+   « Alertes » et ne s'ouvre sur rien. Ces deux demandes passent par une planche, puis par un
+   lot qui écrit leurs règles dans la charte.
 
 ## Conséquences
 
