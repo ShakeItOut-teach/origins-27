@@ -51,7 +51,8 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
    tous ses organites au rang 20 vers le jour 25, au lieu du jour 22. **Lecture de Claude :**
    « les très actifs » sont les deux robots qui viennent dix fois par jour (le pilleur et le
    présent), et « 3 jours » se compte depuis le jour 22. Cela remplace la décision 1A (jour 22
-   à 24).
+   à 24). Après la mesure, sa réponse 12A fixe le grand pilleur au jour 24 et le présent au
+   jour 26 (décision 5).
 2. **Le frein, ce sont les ressources.** Les organites coûtent plus cher et les cellules filles
    consomment davantage, pour que la réserve ne se remplisse pas seule. Les chiffres sont réglés
    par les robots, une variable à la fois, notés au journal d'équilibrage.
@@ -66,14 +67,35 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
 4. **La carte grandit de 30 %**, pour allonger les trajets, leurs coûts, et ralentir les pillages
    trop rapides. Elle forme un lot à elle seule, mesuré par les robots sur l'équilibrage du lot 3.
 
-## Ce qui reste à décider avec lui
+## La mesure, puis sa réponse
 
-- Le joueur qui vient trois fois par jour n'a plus l'APEX avec ces réglages. La question lui est
-  posée avec les chiffres mesurés.
+Mesuré par les robots (journal d'équilibrage), le levier qui freine les très actifs sans
+toucher les autres est la durée des chantiers des rangs 13 à 20 : les moins actifs ne les
+atteignent presque pas. Avec lui, le grand pilleur a tout au rang 20 au jour 24 et le présent au
+jour 26 ; les moins actifs perdent au plus un niveau sur l'ensemble de leurs organites. Aller
+plus loin retire l'APEX au présent. Une question lui a été posée ; la question et les options
+sont écrites par Claude :
+
+12. Le grand pilleur finit au jour 24, le présent au jour 26. A : on garde ça, le héros qui
+    grandit par les combats et la carte agrandie, prévus juste après, ralentiront surtout les
+    pilleurs (recommandé) ; B : on ralentit encore d'un jour, le grand pilleur au jour 25, mais le
+    présent qui pille peu n'aura plus l'APEX ; C : sortie des eaux en 12 h, pour que le présent
+    sorte quand même au jour 27 avec le grand pilleur au jour 25 (revient sur 8A, pas mesuré).
+
+Il a répondu, mot pour mot :
+
+> « 12A »
+
+5. **12A — le réglage mesuré est gardé** : le grand pilleur au jour 24, le présent au jour 26
+   (APEX au jour 27). Les lots du héros et de la carte agrandie freineront ensuite surtout les
+   pilleurs. **Lecture de Claude :** la même page lui montrait que le joueur de passage, le
+   récolteur, le paisible et l'arrivé tardif n'ont pas tout au rang 20 ; 12A l'accepte, dans la
+   ligne de 7A (l'APEX récompense les joueurs assidus).
 
 ## Conséquences
 
-- L'équilibrage du lot 3 vise le jour 25 pour les très actifs, avec les quatre cibles des robots
-  tenues sans en baisser une.
+- L'équilibrage du lot 3 met le grand pilleur au jour 24 et le présent au jour 26, avec les
+  quatre cibles des robots tenues sans en baisser une (la façon de compter l'une d'elles change :
+  ADR 0109).
 - Le plan (`docs/plans/2026-12-14-batiments-et-progression.md`) reçoit deux lots : le héros qui
   grandit par les combats, et la carte agrandie.
