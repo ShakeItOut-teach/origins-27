@@ -1,5 +1,5 @@
 /**
- * L'attaque qui approche, telle que la montrent la bande du haut et sa fiche (ADR 0101) : le
+ * L'attaque qui approche, telle que la montrent la bande du haut et sa fiche (ADR 0102) : le
  * temps qui reste, et ce que le joueur en sait. Le moteur ne fixe l'attaquant qu'au combat :
  * d'ici là, la fiche le dit.
  */

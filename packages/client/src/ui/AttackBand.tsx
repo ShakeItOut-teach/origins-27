@@ -9,7 +9,7 @@ import "./AttackBand.css";
 type Translate = (key: TextKey) => string;
 
 /**
- * La bande de l'attaque (ADR 0101, choix 14A) : sous les compteurs, sur chaque écran, le temps
+ * La bande de l'attaque (ADR 0102, choix 14A) : sous les compteurs, sur chaque écran, le temps
  * qui reste avant l'attaque. Toujours au même endroit ; un toucher ouvre la carte et la fiche.
  * Le lecteur d'écran l'entend une fois, quand elle paraît.
  */
@@ -41,7 +41,7 @@ export function AttackBand(props: {
 }
 
 /**
- * La fiche de l'attaque, posée sur la carte de l'océan (ADR 0101, choix 16A) : qui attaque et
+ * La fiche de l'attaque, posée sur la carte de l'océan (ADR 0102, choix 16A) : qui attaque et
  * quand il arrive, en lignes séparées d'un filet (charte G-49).
  */
 export function AttackSheet(props: {

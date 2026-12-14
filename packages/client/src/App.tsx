@@ -373,7 +373,7 @@ export function App({
     threat.strikesAt - state.now <= BALANCE.rivals.incoming.warningMinutes * 60_000;
   // Une attaque vient d'être subie : la planche le marque une fois (charte, § 8).
   const hit = state.now - hitAt < ALARM_FLASH_MS;
-  // Une attaque annoncée a son filet épais, posé avec sa bande (Counters, ADR 0101).
+  // Une attaque annoncée a son filet épais, posé avec sa bande (Counters, ADR 0102).
   const alarm = strikeSoon || hit;
   // Les rapports affichés sont lus : l'appareil s'en souvient.
   const newReports = useNewReports(state.reports, {

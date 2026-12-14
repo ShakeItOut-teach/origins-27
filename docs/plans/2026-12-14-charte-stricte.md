@@ -37,9 +37,9 @@ ligne.
 
 ### CS-05 — L'alerte d'attaque
 
-- **Fait :** le 14/12/2026 (branche `alerte-attaque`, ADR 0101) : choix « 15A 14A 16 A ».
+- **Fait :** le 14/12/2026 (branche `alerte-attaque`, ADR 0102) : choix « 15A 14A 16 A ».
   La bande sous les compteurs, le contour épais, la carte et sa fiche. Le nom de l'attaquant et
-  le trajet de son groupe attendent le changement du moteur (ADR 0101, « Ce qui attend »).
+  le trajet de son groupe attendent le changement du moteur (ADR 0102, « Ce qui attend »).
 - **Quoi :** ADR 0100, point 7. Le temps avant l'attaque toujours au même endroit, sur chaque
   écran ; un contour rouge ; un toucher montre qui attaque et où en sont ses cellules filles sur
   la carte. Planche : questions 14 à 16, en attente.

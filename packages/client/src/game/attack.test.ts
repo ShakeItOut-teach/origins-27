@@ -19,7 +19,7 @@ afterEach(() => {
   countGesturesOn(null);
 });
 
-describe("l'attaque qui approche (ADR 0101)", () => {
+describe("l'attaque qui approche (ADR 0102)", () => {
   it("le temps qui reste, à la seconde, jamais négatif", () => {
     expect(attackLeft(312_000, 0, "fr")).toBe("5 min 12");
     expect(attackLeft(0, 5_000, "fr")).toBe("0 s");

@@ -159,7 +159,7 @@ function eventsItem(props: Props): RailItem | null {
 
 /**
  * Ce qui était en bandeaux sous les compteurs, rangé en trois repères à gauche (ADR 0085) : les
- * alertes (crise, zone anoxique, Léviathan ; l'attaque a sa bande, ADR 0101), le tuto en cours, et les événements (la
+ * alertes (crise, zone anoxique, Léviathan ; l'attaque a sa bande, ADR 0102), le tuto en cours, et les événements (la
  * prochaine ouverture). Chaque repère n'existe que s'il a quelque chose à dire ; leur contenu est
  * celui des anciens bandeaux, avec les mêmes boutons. Une alerte qui arrive est annoncée au
  * lecteur d'écran, repère ouvert ou non.

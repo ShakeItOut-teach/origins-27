@@ -11,7 +11,7 @@ const band = (lang: Lang) =>
     createElement(AttackBand, { at: 312_000, now: 0, lang, t: t(lang), onOpen: () => undefined }),
   );
 
-describe("la bande de l'attaque (ADR 0101, choix 14A)", () => {
+describe("la bande de l'attaque (ADR 0102, choix 14A)", () => {
   it("un bouton : le pictogramme d'alerte, la phrase, le temps qui reste", () => {
     const html = band("fr");
     expect(html).toMatch(/<button type="button" class="attack-band" data-testid="attack-band">/);
@@ -26,7 +26,7 @@ describe("la bande de l'attaque (ADR 0101, choix 14A)", () => {
   });
 });
 
-describe("la fiche de l'attaque (ADR 0101, choix 16A)", () => {
+describe("la fiche de l'attaque (ADR 0102, choix 16A)", () => {
   it("une ligne par chose sue, le temps en chiffres", () => {
     const html = renderToStaticMarkup(
       createElement(AttackSheet, {

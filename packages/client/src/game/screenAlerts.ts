@@ -1,7 +1,7 @@
 /**
  * Les alertes de l'écran, rangées dans le repère « Alertes » de la colonne de gauche
  * (ADR 0085) : ce qui menace la cellule en ce moment, dans l'ordre où le joueur les lit.
- * L'attaque qui approche n'y est plus : elle a sa bande, sous les compteurs (ADR 0101).
+ * L'attaque qui approche n'y est plus : elle a sa bande, sous les compteurs (ADR 0102).
  */
 
 export type ScreenAlert = "crisis" | "anoxia" | "leviathan";

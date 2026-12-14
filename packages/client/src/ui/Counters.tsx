@@ -31,7 +31,7 @@ interface Props {
   readonly wall: number;
   /** Change à chaque toucher sur une réserve pleine : le compteur d'ATP tremble. */
   readonly fullFlash: number;
-  /** L'heure de l'attaque annoncée (ADR 0101) : la bande se pose sous les ressources. */
+  /** L'heure de l'attaque annoncée (ADR 0102) : la bande se pose sous les ressources. */
   readonly attack: number | null;
 }
 

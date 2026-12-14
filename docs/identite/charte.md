@@ -309,7 +309,7 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 
 - **Une alerte** (attaque en route, crise) : un double filet garance fixe au bord de l'écran.
   Pas de halo, pas de clignotement. Une attaque annoncée l'épaissit (6, 3 et 2 px) jusqu'au combat,
-  et pose sa bande sous les compteurs : le temps qui reste, sur chaque écran (ADR 0101).
+  et pose sa bande sous les compteurs : le temps qui reste, sur chaque écran (ADR 0102).
 - Jamais de flash, jamais de tremblement de tout l'écran.
 - **Tout geste a une réponse** (demande du propriétaire, 27/11/2026 : « la vie et les retours »).
   Quand une ressource monte d'un coup (un toucher, un coffre, une récolte, un butin), des grains
