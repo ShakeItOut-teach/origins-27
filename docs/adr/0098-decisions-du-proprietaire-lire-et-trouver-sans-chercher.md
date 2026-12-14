@@ -28,6 +28,8 @@ Ses mots, pour ce qui est tranché ici :
 > « Clicker sur la ressource indique ce qui permet de l'augmenter et ou la trouver. Ça indiqué
 > le stock total aussi »
 
+> « Voir le détail de ce qu'il y a dans ma file des bâtiments. »
+
 > « En haut à droite il y a le changement de langue, les vrais mots, et les quêtes. On passe les
 > changements de langue et les vrais mots dans le menus "profil" ou on peut gérer les paramètre
 > du compte. Ça doit plus être sur l'écran principal du jeu et doit être spécifiquement
@@ -68,6 +70,13 @@ Ses mots, pour ce qui est tranché ici :
    « Les mots du jeu ». La bouée d'aide reste en haut à droite. L'écran de fin de saison garde
    son bouton de langue ; sa fiche « Ma partie », ouverte par son bouton du compte, montre aussi
    la langue (`client/src/ui/SeasonGate.tsx`).
+8. **La file des chantiers se lit en détail, sous la cellule** : une ligne par chantier qui
+   attend, dans l'ordre, avec son rang, l'organite et le niveau visé, ce qu'il a coûté (payé
+   d'avance), sa durée et l'heure de fin prévue (la forme des lignes est un choix de notre
+   part). La durée et la fin viennent du moteur (`queueSchedule`, dans `core`), qui enchaîne les
+   chantiers comme le fera la partie si rien ne change d'ici là (une évolution, une aide de
+   l'alliance) ; un test compare la prévision à ce que fait le moteur. Le moteur ne retire que le dernier chantier :
+   seul lui porte « Retirer », et une ligne sous la file le rappelle.
 
 ## Ce que cela change dans les décisions d'avant
 
@@ -87,12 +96,15 @@ Ses mots, pour ce qui est tranché ici :
 - « glissent dans. Ltre stock » : nous lisons « glissent dans notre stock ».
 - « le stock total » : nous le lisons comme la quantité qu'on a et le plafond de la réserve. À
   confirmer par le propriétaire.
+- « ma file des bâtiments » : nous lisons la file des constructions d'organites, sous la
+  cellule.
 - « Quêtes et stock doivent rester en haut » : nous l'appliquons à la rangée des rubriques de
   tous les onglets, pour que le jeu se comporte partout de la même façon.
 
 ## Mesure (règle C-17)
 
-Un correctif de dessin, une police plus épaisse, le vol du butin et la langue rangée dans « Ma
-partie » ne sont pas des mécaniques nouvelles : rien de nouveau n'est compté pour eux. La fiche d'une ressource compte chaque
-ouverture (geste `resourceSheet`). Le compte des touchers qui traversent la barre (`barThrough`)
-continue ; un toucher sur un compteur n'en fait plus partie.
+Un correctif de dessin, une police plus épaisse, le vol du butin, la langue rangée dans « Ma
+partie » et le détail de la file des chantiers ne sont pas des mécaniques nouvelles : rien de
+nouveau n'est compté pour eux. La fiche d'une ressource compte chaque ouverture (geste
+`resourceSheet`). Le compte des touchers qui traversent la barre (`barThrough`) continue ; un
+toucher sur un compteur n'en fait plus partie.
