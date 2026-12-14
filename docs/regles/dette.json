@@ -2,7 +2,7 @@
   "ecarts": {
     "C-03/chemins": {
       "packages/bots/src/human.ts › act": 41,
-      "packages/bots/src/human.ts › build": 8,
+      "packages/bots/src/human.ts › build": 7,
       "packages/bots/src/human.ts › harvest": 3,
       "packages/bots/src/human.ts › simulateHuman": 10,
       "packages/bots/src/human.ts › sortie": 8,
