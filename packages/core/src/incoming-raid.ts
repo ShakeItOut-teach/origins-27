@@ -1,5 +1,5 @@
 /**
- * L'attaque annoncée, vue de l'extérieur (ADR 0104) : quand le moteur l'annonce, et ce que
+ * L'attaque annoncée, vue de l'extérieur (ADR 0105) : quand le moteur l'annonce, et ce que
  * l'interface en montre (qui vient, d'où, quand il arrive, où en est son groupe).
  */
 import { playerCell } from "./ocean";

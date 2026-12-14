@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { MoveMarks } from "./MoveMarks";
 
-/** Le groupe d'un rival qui vient attaquer, sur la carte de l'océan (ADR 0104). */
+/** Le groupe d'un rival qui vient attaquer, sur la carte de l'océan (ADR 0105). */
 const T0 = 1_800_000_000_000;
 const DAY = 86_400_000;
 const base = createPlayer(7, T0, T0 + 20 * DAY);
@@ -36,7 +36,7 @@ const marks = (state: PlayerState): string =>
     }),
   );
 
-describe("le groupe qui vient attaquer, sur la carte (ADR 0104)", () => {
+describe("le groupe qui vient attaquer, sur la carte (ADR 0105)", () => {
   it("un cercle couleur de l'ennemi, avec le nom du rival et le temps avant l'arrivée", () => {
     if (rival === undefined) throw new Error("aucun rival");
     const html = marks(coming(rival.id));

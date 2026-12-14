@@ -48,7 +48,7 @@ export function MovePick(props: {
 }
 
 /**
- * Le groupe du rival qui vient attaquer (ADR 0104) : là où il en est sur son trajet, un cercle
+ * Le groupe du rival qui vient attaquer (ADR 0105) : là où il en est sur son trajet, un cercle
  * couleur de l'ennemi, avec son nom et le temps avant l'arrivée. Ses grains, eux, sont dessinés
  * sur la planche avec les autres cellules en route.
  */

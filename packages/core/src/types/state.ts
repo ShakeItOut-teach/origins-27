@@ -201,7 +201,7 @@ export interface CellMove {
 }
 
 /**
- * L'attaque annoncée (ADR 0104) : le rival qui vient, fixé à l'instant de l'annonce, la case d'où
+ * L'attaque annoncée (ADR 0105) : le rival qui vient, fixé à l'instant de l'annonce, la case d'où
  * part son groupe, l'heure du départ et celle de l'arrivée. Elle ne vaut que pour l'attaque prévue
  * à `arrivesAt` : si `nextRaidAt` change (bouclier, mode absent), une nouvelle annonce la remplace.
  */

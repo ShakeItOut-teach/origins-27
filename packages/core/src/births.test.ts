@@ -169,7 +169,7 @@ function withoutFoeAt(value: unknown): string {
  * absents ici (ADR 0080) ; la version 20, la minute pour annuler un lancement (QV-12), retirée
  * de l'empreinte ; la version 21, le cliché de présence, absent ici (rien ne le pose dans le moteur) ;
  * la version 22, la file des naissances, vide ici et donc pas écrite (ADR 0096) ; la version 23,
- * l'attaque annoncée (ADR 0104), retirée ici.
+ * l'attaque annoncée (ADR 0105), retirée ici.
  * L'empreinte reste ainsi comparable à celle d'avant.
  */
 function asVersion11(state: PlayerState): string {

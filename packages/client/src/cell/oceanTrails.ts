@@ -12,7 +12,7 @@ interface TrailView {
   readonly home: Point;
   /**
    * Les cibles, en cases ; `reach` vaut 0 au départ, 1 sur la cible. Le départ est la cellule du
-   * joueur, ou `from` pour le groupe d'un rival qui vient l'attaquer (ADR 0104).
+   * joueur, ou `from` pour le groupe d'un rival qui vient l'attaquer (ADR 0105).
    */
   readonly trails: readonly (Point & { readonly reach: number; readonly from?: Point })[];
   /** Met une case à l'écran. */

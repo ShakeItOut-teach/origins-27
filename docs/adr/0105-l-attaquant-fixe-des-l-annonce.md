@@ -1,4 +1,4 @@
-# ADR 0104 — L'attaquant fixé dès l'annonce, et son groupe en route sur la carte
+# ADR 0105 — L'attaquant fixé dès l'annonce, et son groupe en route sur la carte
 
 Date : 2026-12-14 · État : accepté ; suite de l'ADR 0102 (« Ce qui attend »)
 

@@ -1,6 +1,6 @@
 /**
  * L'attaque qui approche, telle que la montrent la bande du haut et sa fiche (ADR 0102) : le
- * temps qui reste, et qui attaque. Le moteur fixe l'attaquant dès l'annonce (ADR 0104).
+ * temps qui reste, et qui attaque. Le moteur fixe l'attaquant dès l'annonce (ADR 0105).
  */
 import { playerCell } from "@o27/core";
 import type { PlayerState } from "@o27/core";

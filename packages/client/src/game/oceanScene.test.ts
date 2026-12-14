@@ -140,7 +140,7 @@ describe("les trajets en cours", () => {
     expect(sceneTrails({ ...trip(base.now), expedition: null }, nothing)).toEqual([]);
   });
 
-  it("le groupe d'un rival qui vient attaquer part de sa case vers la cellule (ADR 0104)", () => {
+  it("le groupe d'un rival qui vient attaquer part de sa case vers la cellule (ADR 0105)", () => {
     const [rival] = rivals;
     if (rival === undefined) throw new Error("aucun rival");
     const coming = (id: string): PlayerState => {

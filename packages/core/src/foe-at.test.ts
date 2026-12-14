@@ -58,7 +58,7 @@ describe("la case de l'autre camp dans le rapport", () => {
   });
 
   it("dans la goutte, avant l'océan, il n'y a pas de carte : pas de case", () => {
-    // Le deuxième jour : l'océan ne s'ouvre pas pendant l'annonce de l'attaque (ADR 0104).
+    // Le deuxième jour : l'océan ne s'ouvre pas pendant l'annonce de l'attaque (ADR 0105).
     const state = {
       ...inTheOcean(0),
       tier: BALANCE.ocean.tier - 1,

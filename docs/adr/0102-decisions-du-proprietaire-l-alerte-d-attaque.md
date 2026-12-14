@@ -1,7 +1,7 @@
 # ADR 0102 — Les décisions du propriétaire : l'alerte d'attaque
 
 Date : 2026-12-14 · État : choix du propriétaire du 14/12/2026 ; le nom de l'attaquant et le
-trajet de son groupe sont venus avec l'ADR 0104
+trajet de son groupe sont venus avec l'ADR 0105
 
 ## Contexte
 
@@ -61,13 +61,13 @@ au § 3 (« la garance ne sert pas à un bouton »). Ses états suivent G-12 : a
 foncé, et le texte passe à l'encre (la garance n'y est plus lisible) ; appuyée, elle descend
 d'un point et son filet se resserre.
 
-## Ce qui attendait (fait le 14/12/2026, ADR 0104)
+## Ce qui attendait (fait le 14/12/2026, ADR 0105)
 
 Le moteur ne choisissait le rival qui attaque qu'à l'instant du combat (`chooseAttacker`,
 `core/src/incoming.ts`), et son groupe ne faisait aucun trajet sur la carte. En attendant, la
 fiche écrivait « Qui : connu au combat ».
 
-Depuis l'ADR 0104, le moteur fixe l'attaquant et son départ au moment de l'annonce. La fiche
+Depuis l'ADR 0105, le moteur fixe l'attaquant et son départ au moment de l'annonce. La fiche
 nomme le rival ; sur la carte de l'océan, ses cellules filles sont en route, de sa case vers la
 cellule du joueur. La bande et le contour n'ont pas changé.
 
@@ -81,5 +81,5 @@ cellule du joueur. La bande et le contour n'ont pas changé.
   - la bande dans `Counters.tsx`, le contour épais dans `theme/motion.css` (`.alarm.is-attack`) ;
   - `screenAlerts` n'a plus l'attaque.
 - **Textes :** `attack.who`, `attack.arrival` et `gesture.attackBand`, en français et en
-  anglais (`attack.whoAtFight` retiré par l'ADR 0104).
+  anglais (`attack.whoAtFight` retiré par l'ADR 0105).
 - **Mesure :** le geste `attackBand` compte les touchers sur la bande.

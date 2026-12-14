@@ -1,5 +1,5 @@
 /**
- * L'attaque annoncée (ADR 0104) : l'attaquant est fixé à l'instant de l'annonce, son groupe part
+ * L'attaque annoncée (ADR 0105) : l'attaquant est fixé à l'instant de l'annonce, son groupe part
  * de sa case et arrive à l'heure prévue, et le combat se fait contre lui.
  */
 import { BALANCE } from "@o27/data";
@@ -47,7 +47,7 @@ function atTier5(): PlayerState {
 const fights = (events: readonly GameEvent[]) =>
   events.filter((event) => event.type === "attackRepelled" || event.type === "attackSuffered");
 
-describe("l'annonce fixe l'attaquant (ADR 0104)", () => {
+describe("l'annonce fixe l'attaquant (ADR 0105)", () => {
   const home = atTier5();
   const arrives = T0 + HOUR;
 
@@ -135,7 +135,7 @@ describe("l'annonce fixe l'attaquant (ADR 0104)", () => {
   });
 });
 
-describe("ce que l'interface lit de l'attaque annoncée (ADR 0104)", () => {
+describe("ce que l'interface lit de l'attaque annoncée (ADR 0105)", () => {
   const home = atTier5();
   const arrives = T0 + HOUR;
   const announced = advance(home, arrives - WARNING).state;

@@ -116,7 +116,7 @@ export function attackEnvy(state: PlayerState, rival: Rival, at: number): number
 }
 
 /**
- * Qui vient : un tirage pondéré par l'envie de chacun, fait à l'annonce (ADR 0104), avec l'heure
+ * Qui vient : un tirage pondéré par l'envie de chacun, fait à l'annonce (ADR 0105), avec l'heure
  * d'arrivée pour graine. Le tirage ne choisit que l'attaquant.
  */
 function chooseAttacker(
@@ -178,7 +178,7 @@ function attackers(state: PlayerState): readonly Rival[] {
 }
 
 /**
- * L'annonce de l'attaque prévue (ADR 0104) : le rival qui viendra est choisi à cet instant, selon
+ * L'annonce de l'attaque prévue (ADR 0105) : le rival qui viendra est choisi à cet instant, selon
  * l'état du joueur à cet instant (un groupe dehors, la rancune), et son groupe part de sa case.
  * Le combat se fera contre lui. Personne autour : l'attaque est remise à plus tard, comme avant.
  */
@@ -210,7 +210,7 @@ function plan(state: PlayerState, arrivesAt: number, at: number): PlayerState {
  * L'attaque prévue arrive. Personne n'attaque un joueur dans sa nuit : le rival revient après.
  * Sinon, le rival annoncé attaque. S'il ne le peut plus (devenu allié, tenu par un vrai joueur,
  * plus parmi les voisins), son groupe fait demi-tour sans combat, et la prochaine attaque est
- * programmée comme quand personne n'est autour (ADR 0104).
+ * programmée comme quand personne n'est autour (ADR 0105).
  */
 export function resolveIncoming(state: PlayerState, at: number): Step {
   const night = nightEnd(state, at);

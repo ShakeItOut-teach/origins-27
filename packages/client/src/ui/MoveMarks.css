@@ -32,7 +32,7 @@
 }
 
 /*
- * Le groupe d'un rival qui vient attaquer (ADR 0104) : le même cercle, plein, couleur de
+ * Le groupe d'un rival qui vient attaquer (ADR 0105) : le même cercle, plein, couleur de
  * l'ennemi. Son nom en Spectral, le temps en Plex Mono (charte G-39).
  */
 .move-mark.is-foe {

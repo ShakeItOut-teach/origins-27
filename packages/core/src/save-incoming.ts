@@ -1,5 +1,5 @@
 /**
- * L'attaque annoncée dans la sauvegarde (version 23 de l'état, ADR 0104) : le rival, la case
+ * L'attaque annoncée dans la sauvegarde (version 23 de l'état, ADR 0105) : le rival, la case
  * d'où part son groupe, l'heure du départ et celle de l'arrivée. Écrite seulement quand une
  * attaque est annoncée : une partie sans annonce s'écrit comme avant. Une forme inattendue est
  * refusée (règle B-20).

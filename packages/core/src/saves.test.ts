@@ -205,7 +205,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     expect(later.troops.erythropsidinium).toBe(state.troops.erythropsidinium + 2);
   });
 
-  it("une partie de la version 23 garde l'attaque annoncée, et le combat se fait contre ce rival (ADR 0104)", () => {
+  it("une partie de la version 23 garde l'attaque annoncée, et le combat se fait contre ce rival (ADR 0105)", () => {
     const state = deserializeState(SAVE_V23);
     expect(state.incoming).toEqual({
       rival: "o:462",

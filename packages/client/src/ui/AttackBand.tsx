@@ -42,7 +42,7 @@ export function AttackBand(props: {
 
 /**
  * La fiche de l'attaque, posée sur la carte de l'océan (ADR 0102, choix 16A) : qui attaque (le
- * rival annoncé, ADR 0104) et quand il arrive, en lignes séparées d'un filet (charte G-49).
+ * rival annoncé, ADR 0105) et quand il arrive, en lignes séparées d'un filet (charte G-49).
  */
 export function AttackSheet(props: {
   readonly at: number;

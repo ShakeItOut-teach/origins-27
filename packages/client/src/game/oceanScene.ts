@@ -46,7 +46,7 @@ export function sceneOrganisms(
 
 /**
  * Les trajets en cours : l'attaque, la chasse, la récolte d'un gisement ; et le groupe d'un
- * organisme de l'océan qui vient attaquer le joueur, de sa case vers la cellule (ADR 0104).
+ * organisme de l'océan qui vient attaquer le joueur, de sa case vers la cellule (ADR 0105).
  */
 export function sceneTrails(
   state: PlayerState,

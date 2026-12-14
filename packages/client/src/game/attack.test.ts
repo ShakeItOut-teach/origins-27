@@ -26,7 +26,7 @@ describe("l'attaque qui approche (ADR 0102)", () => {
     expect(attackLeft(0, 5_000, "fr")).toBe("0 s");
   });
 
-  it("la fiche : qui (le rival annoncé, ADR 0104), puis l'arrivée", () => {
+  it("la fiche : qui (le rival annoncé, ADR 0105), puis l'arrivée", () => {
     const facts = attackFacts(312_000, 0, "fr", "Vorticelle");
     expect(facts.map((fact) => fact.label)).toEqual([
       translate("fr", "attack.who"),

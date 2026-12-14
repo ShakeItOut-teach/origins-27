@@ -256,7 +256,7 @@ function dueTimes(current: PlayerState): Due {
     raid: raid !== null && awaitsDuel(raid) ? raid.returnsAt + holdMs() : sortieDue(raid),
     escort: escortDue(current.escort),
     move: current.move?.arrivesAt ?? never,
-    // L'attaque est annoncée un peu avant : son attaquant est fixé à cet instant (ADR 0104).
+    // L'attaque est annoncée un peu avant : son attaquant est fixé à cet instant (ADR 0105).
     announce:
       inSeason(current, current.nextRaidAt ?? never) === never ? never : announceDue(current),
     // Après la saison, plus aucune attaque : rien ne grossit avec la durée de l'absence (B-22).
