@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { grainCount, suddenGain } from "./gains";
+import { grainCount, grainOffset, suddenGain } from "./gains";
 
 const UNIT = 1_000_000;
 
@@ -36,5 +36,16 @@ describe("le nombre de grains", () => {
     expect(grainCount(UNIT, UNIT)).toBe(3);
     expect(grainCount(100 * UNIT, UNIT)).toBeGreaterThan(grainCount(5 * UNIT, UNIT));
     expect(grainCount(1e15, UNIT)).toBe(9);
+  });
+});
+
+describe("la place de départ d'un grain", () => {
+  it("reste dans le rayon, sans hasard, et change d'un grain au suivant", () => {
+    const places = Array.from({ length: 40 }, (_, serial) => grainOffset(serial + 1, 18));
+    for (const place of places) expect(Math.hypot(place.x, place.y)).toBeLessThanOrEqual(18);
+    expect(grainOffset(7, 18)).toEqual(grainOffset(7, 18));
+    for (let index = 1; index < places.length; index++) {
+      expect(places[index]).not.toEqual(places[index - 1]);
+    }
   });
 });

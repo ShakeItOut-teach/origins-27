@@ -3,7 +3,7 @@ import { RESOURCE_IDS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { grainCount, suddenGain } from "../game/gains";
+import { grainCount, grainOffset, suddenGain } from "../game/gains";
 import { onLootHome } from "../game/lootFlight";
 import type { FlightKind } from "../game/lootFlight";
 import "./GainFlights.css";
@@ -31,6 +31,8 @@ const SMALLEST = MICRO / 20;
 /** Un toucher compte comme l'origine d'un gain s'il date de moins que cela. */
 const TOUCH_MS = 1500;
 const FLIGHT_MS = 1100;
+/** Les grains partent d'un peu autour du point de départ, jusqu'à cette distance (px). */
+const SPREAD = 18;
 
 /** Le compteur d'une ressource ou de l'énergie, s'il est à l'écran ; il sursaute. */
 function bump(id: FlightKind): HTMLElement | null {
@@ -53,10 +55,12 @@ function grainsTo(
 ): Grain[] {
   const made: Grain[] = [];
   for (let index = 0; index < count; index++) {
-    const x = from.x + (Math.random() - 0.5) * 36;
-    const y = from.y + (Math.random() - 0.5) * 36;
+    const serial = next();
+    const offset = grainOffset(serial, SPREAD);
+    const x = from.x + offset.x;
+    const y = from.y + offset.y;
     made.push({
-      key: `${id}-${String(next())}`,
+      key: `${id}-${String(serial)}`,
       id,
       x,
       y,

@@ -30,3 +30,18 @@ export function grainCount(gain: number, unit: number): number {
   if (gain < unit) return 1;
   return Math.min(9, 3 + Math.floor(Math.log10(gain / unit) * 2));
 }
+
+/** L'angle d'or, en radians : deux grains qui se suivent ne partent jamais du même côté. */
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+/**
+ * D'où part un grain, autour du point de départ, à `radius` pixels au plus. Sans hasard : la
+ * place suit le numéro du grain, tournant de l'angle d'or à chaque fois.
+ */
+export function grainOffset(serial: number, radius: number): { x: number; y: number } {
+  const distance = radius * (((serial * 0.618_034) % 1) * 0.8 + 0.2);
+  return {
+    x: Math.cos(serial * GOLDEN_ANGLE) * distance,
+    y: Math.sin(serial * GOLDEN_ANGLE) * distance,
+  };
+}
