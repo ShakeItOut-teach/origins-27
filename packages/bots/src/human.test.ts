@@ -1,6 +1,6 @@
 import { capacity } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { EVOLUTION_IDS, OrderSchema } from "@o27/data";
+import { EVOLUTION_IDS, ORGANELLE_IDS, OrderSchema } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
 import { simulateHuman } from "./human";
 import { HUMAN_ABSENT, HUMAN_LATE, HUMAN_TEN_A_DAY, discoveryDay, sessionsOn } from "./profiles";
@@ -75,9 +75,17 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
   it("il n'est presque jamais à court au point de ne rien pouvoir lancer, ni sans rien à bâtir", () => {
     const poor = report.days.reduce((sum, day) => sum + day.sessionsTooPoor, 0);
     expect(poor).toBeLessThanOrEqual(3);
-    // Dix connexions par jour : il reste presque toujours un chantier à lancer.
-    const idle = report.days.reduce((sum, day) => sum + day.sessionsWithNothingToBuild, 0);
+    // Dix connexions par jour : il reste presque toujours un chantier à lancer, tant que tout
+    // n'est pas au rang 20. Une fois tout bâti, la fin de saison prend le relais (ADR 0109).
+    const building = report.days.filter((day) => day.organellesMaxed < ORGANELLE_IDS.length);
+    const idle = building.reduce((sum, day) => sum + day.sessionsWithNothingToBuild, 0);
     expect(idle).toBeLessThanOrEqual(25);
+  });
+
+  it("il a tous ses organites au rang 20 vers le jour 26, pas avant le jour 25 (ADR 0108)", () => {
+    const done = report.days.find((day) => day.organellesMaxed === ORGANELLE_IDS.length);
+    expect(done?.day).toBeGreaterThanOrEqual(25);
+    expect(done?.day).toBeLessThanOrEqual(27);
   });
 
   it("il n'est pas premier d'office : il tient le haut du classement, et rarement la tête", () => {
@@ -159,6 +167,14 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
     expect(raider.closing.rank).toBeLessThan(farmer.closing.rank);
     // Avant RA-03 : 8 % de puissance de plus que le récolteur ; après : 36 %.
     expect(raider.closing.power * 100).toBeGreaterThan(farmer.closing.power * 125);
+  });
+
+  it("le pilleur a tout au rang 20 vers le jour 25 (ADR 0108), le récolteur pas avant la fin", () => {
+    const done = (days: typeof raider.days) =>
+      days.find((day) => day.organellesMaxed === ORGANELLE_IDS.length)?.day;
+    expect(done(raider.days)).toBeGreaterThanOrEqual(24);
+    expect(done(raider.days)).toBeLessThanOrEqual(26);
+    expect(done(farmer.days)).toBeUndefined();
   });
 });
 

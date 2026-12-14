@@ -174,12 +174,13 @@ export const OCEAN = {
   move: {
     crossHours: 6,
     // Six heures de production nette d’un robot qui vient dix fois par jour, divisées par le
-    // diamètre de la zone (journal, 03/12/2026 ; remesurées avec les coûts de RA-03, 08/12/2026).
+    // diamètre de la zone (journal, 03/12/2026 ; remesurées avec les coûts de RA-03, 08/12/2026 ;
+    // zone 3, sucre : remesuré après le lot 3, 14/12/2026).
     perCell: [
       { sugar: 80, bricks: 180 },
       { sugar: 165, bricks: 420 },
       { sugar: 255, bricks: 795 },
-      { sugar: 205, bricks: 1405 },
+      { sugar: 480, bricks: 1405 },
     ],
     clearance: 2,
     searchCells: 10,
