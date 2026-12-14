@@ -160,8 +160,8 @@ export function App({
     proteins: number;
     troopsLost: number;
   } | null>(null);
-  /** Dernière évolution exprimée : on le dit, une fois. */
-  const [evolved, setEvolved] = useState<Done | null>(null);
+  /** La dernière recherche achevée (évolution, niveau de cellules filles) : dite une fois. */
+  const [doneNote, setDoneNote] = useState<Done | null>(null);
   /** Cellules filles mortes de faim depuis la dernière note. */
   const [starved, setStarved] = useState(0);
   /** Dernière récompense de ligue reçue. */
@@ -222,7 +222,7 @@ export function App({
             });
           }
           const done = doneNoteOf(event);
-          if (done !== null) setEvolved(done);
+          if (done !== null) setDoneNote(done);
           if (event.type === "troopsStarved") {
             const dead = event.count;
             setStarved((count) => count + dead);
@@ -345,7 +345,7 @@ export function App({
     tamed ||
     landed !== null ||
     enlisted !== null ||
-    evolved !== null;
+    doneNote !== null;
   const tutorial = useTutorial({
     state,
     store,
@@ -670,12 +670,12 @@ export function App({
 
         {/* Les nouvelles du moment : sous la cellule au téléphone, en bandeau à droite sur ordinateur. */}
         <div className="hub">
-          {evolved !== null && (
+          {doneNote !== null && (
             <DoneNote
-              note={evolved}
+              note={doneNote}
               lang={lang}
               onClose={() => {
-                setEvolved(null);
+                setDoneNote(null);
               }}
             />
           )}
