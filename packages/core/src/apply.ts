@@ -43,6 +43,7 @@ import { countAttack, humanTarget, reinforceAlly, spyHuman, versusBlock } from "
 import type { VersusContext } from "./versus";
 import { orderTier, seasonDay } from "./unlock";
 import { orderNeeds } from "./buildings";
+import { unqueue } from "./build-queue";
 import { buyMutation, chooseMutation } from "./mutation-shop";
 import { migrate, startMove, waitsForMove } from "./moves";
 import type { MoveContext } from "./moves";
@@ -130,31 +131,6 @@ function upgrade(state: PlayerState, organelle: OrganelleId): Outcome {
   // Le Noyau commande la cellule : on ne monte un organite qu'à son niveau.
   if (level + 1 > nucleusCap(state, organelle)) return { error: "needsNucleus" };
   return startConstruction(state, organelle, level + 1);
-}
-
-/** Retirer le dernier chantier de la file : ce qu'il avait coûté est rendu. */
-function unqueue(state: PlayerState): Outcome {
-  const last = state.buildQueue.at(-1);
-  if (last === undefined) return { error: "queueEmpty" };
-  return {
-    state: {
-      ...state,
-      resources: {
-        ...state.resources,
-        sugar: state.resources.sugar + last.paid.sugar,
-        bricks: state.resources.bricks + last.paid.bricks,
-      },
-      buildQueue: state.buildQueue.slice(0, -1),
-    },
-    events: [
-      {
-        type: "constructionUnqueued",
-        at: state.now,
-        organelle: last.organelle,
-        toLevel: last.toLevel,
-      },
-    ],
-  };
 }
 
 function cancelExpedition(state: PlayerState): Outcome {
