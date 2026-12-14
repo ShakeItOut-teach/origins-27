@@ -26,6 +26,12 @@ interface Props {
   readonly onGenes: () => void;
 }
 
+/** Un toucher sur une cellule fille : sa fiche s’ouvre, compté (geste `troopSheet`, C-17). */
+export function pickTroop(troop: TroopId, choose: (troop: TroopId) => void): void {
+  choose(troop);
+  noteGesture("troopSheet");
+}
+
 /**
  * Le Centrosome (ADR 0087, repensé par l'ADR 0096), de haut en bas : ce qu'on a et ce que cela
  * mange par heure ; ce qui naît, la file avec le temps qui reste et l'heure de fin ; les cellules
@@ -48,8 +54,7 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch, onGenes }: P
       troop={id}
       picked={id === picked}
       onPick={() => {
-        setChosen(id);
-        noteGesture("troopSheet");
+        pickTroop(id, setChosen);
       }}
     />
   );

@@ -12,6 +12,12 @@ interface Props {
   readonly children: ReactNode;
 }
 
+/** Un toucher sur « Fermées » : déplier est compté (geste `lockedTroops`, règle C-17), replier non. */
+export function unfoldClosed(open: boolean): boolean {
+  if (!open) noteGesture("lockedTroops");
+  return !open;
+}
+
 /**
  * Les cellules filles qui attendent encore leurs gènes, repliées sous celles qu'on peut faire
  * naître (ADR 0096) : elles ne noient pas la liste. Un toucher les déplie. Rien s'il n'y en a pas.
@@ -27,8 +33,7 @@ export function ClosedTroops({ count, lang, children }: Props) {
         aria-expanded={open}
         data-testid="troops-closed"
         onClick={() => {
-          if (!open) noteGesture("lockedTroops");
-          setOpen(!open);
+          setOpen(unfoldClosed(open));
         }}
       >
         {fillText(translate(lang, "centro.closed.title"), { n: count })}
