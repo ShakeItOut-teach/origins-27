@@ -275,25 +275,6 @@ p {
   color: var(--ink);
 }
 
-.upkeep {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
-  margin: 0;
-  font-size: 14px;
-}
-
-.upkeep small {
-  flex-basis: 100%;
-  color: var(--ink-soft);
-}
-
-.upkeep.is-starving strong,
-.upkeep.is-starving small {
-  color: var(--eosin);
-}
-
 .icon-sugar {
   color: var(--iodine);
 }
@@ -867,12 +848,6 @@ p {
 .party {
   display: grid;
   gap: var(--space-2);
-}
-
-.troops-head {
-  font-family: var(--font-text);
-  font-style: italic;
-  font-size: 18px;
 }
 
 .party-row {

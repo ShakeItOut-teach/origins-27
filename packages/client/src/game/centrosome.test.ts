@@ -1,0 +1,110 @@
+import { MICRO, applyOrder, createPlayer, partyOf, trainMs, upkeepRate } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { BALANCE } from "@o27/data";
+import type { Order } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import {
+  birthLines,
+  birthsWaiting,
+  splitTroops,
+  troopSheet,
+  troopsAlive,
+  upkeepPerHour,
+} from "./centrosome";
+import { formatDuration, formatPerHour } from "./text";
+
+const ZONE = "Europe/Paris";
+// Le lundi 7 décembre 2026, 10 h 00 à Paris.
+const NOW = Date.UTC(2026, 11, 7, 9, 0);
+const SEASON = NOW - 5 * 86_400_000;
+
+function player(): PlayerState {
+  const base = createPlayer(7, SEASON, NOW, { worldSeed: 27, slot: 4 });
+  return {
+    ...base,
+    tier: 4,
+    counters: { ...base.counters, harvests: 10, organellesBuilt: 3, mutationsChosen: 1 },
+    organelles: { ...base.organelles, mitochondrion: 4, nursery: 2, nucleus: 3 },
+    resources: { sugar: 50_000 * MICRO, bricks: 50_000 * MICRO, proteins: 0 },
+    troops: partyOf({ hunter: 10, swift: 2 }),
+  };
+}
+
+function ordered(state: PlayerState, orders: readonly Order[]): PlayerState {
+  return orders.reduce((current, order) => {
+    const result = applyOrder(current, order, current.now);
+    if (!result.ok) throw new Error(result.error);
+    return result.state;
+  }, state);
+}
+
+describe("le Centrosome : ce qu'on a, ce qui naît", () => {
+  it("l'entretien se lit par heure : le même que celui du moteur", () => {
+    const state = player();
+    expect(upkeepPerHour(state)).toBe(upkeepRate(state) * 3_600_000);
+    expect(upkeepPerHour(state)).toBeGreaterThan(0);
+    expect(formatPerHour(upkeepPerHour(state), "fr")).toMatch(/^\d/);
+  });
+
+  it("les cellules vivantes et celles qui vont naître se comptent à part", () => {
+    const state = ordered(player(), [
+      { type: "trainTroop", troop: "hunter", count: 3 },
+      { type: "trainTroop", troop: "armored", count: 2 },
+    ]);
+    expect(birthsWaiting(state)).toBe(5);
+    expect(troopsAlive(state)).toBe(12);
+  });
+
+  it("chaque lot dit le temps qui reste et son heure de fin ; le premier naît", () => {
+    const state = ordered(player(), [
+      { type: "trainTroop", troop: "hunter", count: 2 },
+      { type: "trainTroop", troop: "swift", count: 1 },
+    ]);
+    const lines = birthLines(state, "fr", ZONE);
+    expect(lines.map((line) => [line.troop, line.count, line.running])).toEqual([
+      ["hunter", 2, true],
+      ["swift", 1, false],
+    ]);
+    const hunter = trainMs(state, "hunter");
+    const swift = trainMs(state, "swift");
+    expect(lines[0]?.holes.d).toBe(formatDuration(2 * hunter));
+    expect(lines[1]?.holes.d).toBe(formatDuration(2 * hunter + swift));
+    expect(lines[0]?.holes.at).toBe("10:00");
+    expect(birthLines(player(), "fr")).toEqual([]);
+  });
+
+  it("au-delà d'une heure, le temps qui reste se lit en heures", () => {
+    const state = ordered(player(), [{ type: "trainTroop", troop: "hunter", count: 400 }]);
+    expect(birthLines(state, "fr", ZONE)[0]?.holes.d).toMatch(/^\d+ h \d{2}$/);
+  });
+});
+
+describe("la fiche d'une cellule fille", () => {
+  it("attaque, défense, ce qu'elle porte, ce qu'elle mange seule par heure, le temps de naître", () => {
+    const state = player();
+    const sheet = troopSheet(state, "carrier");
+    const data = BALANCE.troops.carrier;
+    expect(sheet).toMatchObject({
+      attack: data.power,
+      defense: data.defense,
+      carry: data.carry,
+      birthMs: trainMs(state, "carrier"),
+      strong: null,
+    });
+    expect(troopSheet(state, "hunter").strong).toBe("soft");
+    // Une seule cellule de rang 1 mange l'entretien d'une part, à l'heure, sans l'arrondi à la
+    // milliseconde que le moteur fait sur le total.
+    const alone = upkeepRate({ ...state, troops: partyOf({ hunter: 1 }) }) * 3_600_000;
+    expect(troopSheet(state, "hunter").eatsPerHour).toBeGreaterThanOrEqual(alone);
+    expect(troopSheet(state, "hunter").eatsPerHour).toBeLessThan(alone + 3_600_000);
+    expect(sheet.eatsPerHour).toBe(data.upkeep * troopSheet(state, "hunter").eatsPerHour);
+  });
+
+  it("les cellules fermées vont à part, dans l'ordre de la liste", () => {
+    const open = new Set(["hunter", "swift"]);
+    expect(splitTroops(["hunter", "toxic", "swift", "scout"], (troop) => open.has(troop))).toEqual({
+      open: ["hunter", "swift"],
+      closed: ["toxic", "scout"],
+    });
+  });
+});

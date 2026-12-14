@@ -1,7 +1,142 @@
 /*
- * Le Centrosome, plein écran (ADR 0087) : une ligne par cellule fille, pour en voir beaucoup
- * d'un coup. On touche une ligne pour la choisir ; ses boutons sont dans la barre collée en bas.
+ * Le Centrosome, plein écran (ADR 0087), repensé (ADR 0096) : deux compteurs en tête, la file des
+ * naissances, les cellules filles qu'on peut faire naître (une ligne chacune), puis les fermées,
+ * repliées. On touche une ligne : sa fiche s'ouvre dessous, ses boutons sont dans la barre du bas.
  */
+
+/* En tête : ce qu'on a, ce que cela mange par heure. Le chiffre, son nom dessous (charte, compteur). */
+.troops-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.troops-counter {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.troops-counter strong {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-number);
+  font-size: var(--font-size-6);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.troops-counter strong svg {
+  width: 20px;
+  height: 20px;
+}
+
+.troops-counter small {
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.12em;
+}
+
+.troops-counter.is-starving strong {
+  color: var(--madder);
+}
+
+.troops-starving,
+.births-full,
+.troop-bar-full {
+  margin: 0;
+  color: var(--madder);
+  font-size: var(--font-size-2);
+}
+
+/* Un intertitre : petites capitales entre deux filets fins (charte, page). */
+.troops-title {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-1) 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-family: var(--font-text);
+  font-size: var(--font-size-2);
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.12em;
+}
+
+/* Sous un intertitre, la première ligne n'ajoute pas un troisième filet. */
+.troops-title + .troop-list > .troop-line:first-child {
+  border-top: 0;
+}
+
+/* La file des naissances : un lot par ligne, le temps qui reste et l'heure de fin à droite. */
+.births {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.birth-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.birth-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-left: 3px solid transparent;
+}
+
+.birth-line svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Le lot qui naît : un filet à gauche et le mot « en cours », pas seulement une teinte. */
+.birth-line.is-running {
+  border-left-color: var(--prussian);
+  font-weight: 600;
+}
+
+.birth-text {
+  display: grid;
+  min-width: 0;
+}
+
+.birth-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  min-width: 0;
+}
+
+.birth-name small {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  font-size: var(--font-size-1);
+  font-weight: 400;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.12em;
+}
+
+.birth-left {
+  color: var(--ink-soft);
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+  font-weight: 400;
+}
+
+.births .button {
+  justify-self: start;
+}
 .troop-list {
   display: grid;
   margin: 0;
@@ -62,7 +197,7 @@
   font-size: var(--font-size-4);
 }
 
-.troop-line-name small,
+.troop-line-strong,
 .troop-line-lack {
   display: inline-flex;
   align-items: center;
@@ -71,7 +206,7 @@
   font-size: var(--font-size-2);
 }
 
-.troop-line-name small svg,
+.troop-line-strong svg,
 .troop-line .cost svg {
   width: 14px;
   height: 14px;
@@ -84,6 +219,8 @@
 
 /* Une ligne fermée n'a pas de « +1 » : une place vide garde les nombres alignés. */
 .troop-line.is-locked::after {
+  grid-row: 1;
+  grid-column: 2;
   width: var(--touch);
   content: "";
 }
@@ -98,6 +235,96 @@
   min-width: var(--touch);
   padding: 0 var(--space-3);
   font-size: var(--font-size-4);
+}
+
+/* La fiche de la cellule choisie, sous sa ligne : ses chiffres, leur nom au-dessus. */
+.troop-stats {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  border-left: 3px solid var(--ink);
+  background: var(--paper-deep);
+}
+
+.troop-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.troop-stats-grid dt {
+  color: var(--ink-soft);
+  font-size: var(--font-size-1);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.12em;
+}
+
+.troop-stats-grid dd {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  font-family: var(--font-number);
+  font-size: var(--font-size-3);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.troop-stats-grid dd svg {
+  width: 14px;
+  height: 14px;
+}
+
+.troop-stats-note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+  font-style: italic;
+}
+
+/* Les cellules fermées, repliées sous un double filet : un toucher les déplie. */
+.troops-closed {
+  display: grid;
+  border-top: 3px double var(--grid);
+}
+
+.troops-closed-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: var(--font-size-2);
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.12em;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Le petit triangle d'encre : vers la droite replié, vers le bas déplié. */
+.troops-closed-toggle::before {
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid var(--ink);
+  content: "";
+}
+
+.troops-closed-toggle[aria-expanded="true"]::before {
+  border-top: 7px solid var(--ink);
+  border-right: 5px solid transparent;
+  border-bottom: 0;
+  border-left: 5px solid transparent;
 }
 
 /* Ce que coûte l'entretien, en clair : après la liste, pour qu'elle commence plus haut. */

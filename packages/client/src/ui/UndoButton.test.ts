@@ -3,7 +3,7 @@ import type { PlayerState } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { TrainingNote } from "./TrainingNote";
+import { BirthQueue } from "./BirthQueue";
 import { UndoButton } from "./UndoButton";
 
 const SEASON = 1_800_000_000_000;
@@ -44,16 +44,16 @@ describe("le bouton « Annuler » (QV-12)", () => {
     expect(html({ ...state, now: (state.undo?.until ?? 0) + 1 })).toBe("");
   });
 
-  it("sous les cellules filles : les naissances en cours, puis le bouton", () => {
+  it("dans la file des naissances : les lots, puis le bouton", () => {
     const state = launch(player());
     const note = renderToStaticMarkup(
-      createElement(TrainingNote, { state, lang: "fr", onOrder: () => undefined }),
+      createElement(BirthQueue, { state, lang: "fr", onOrder: () => undefined }),
     );
     expect(note).toContain('data-testid="training"');
     expect(note).toContain('data-testid="undo-training"');
     expect(
       renderToStaticMarkup(
-        createElement(TrainingNote, { state: player(), lang: "fr", onOrder: () => undefined }),
+        createElement(BirthQueue, { state: player(), lang: "fr", onOrder: () => undefined }),
       ),
     ).toBe("");
   });

@@ -1,15 +1,15 @@
-import { maxTrainable, trainingCost, troopUnlocked } from "@o27/core";
+import { maxTrainable, trainingCost, trainingRefusal, troopUnlocked } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { useState } from "react";
 import { BALANCE, TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
-import { shortfalls } from "../game/missing";
+import { sendBirths } from "../game/centrosome";
+import { fillText } from "../game/researchTree";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
 import { MissingHint } from "./MissingHint";
 import { TroopIcon } from "./icons";
-import { TrainingNote } from "./TrainingNote";
 
 interface Props {
   readonly state: PlayerState;
@@ -22,7 +22,9 @@ interface Props {
 
 /**
  * En bas du Centrosome, collée : la cellule fille choisie. Le nombre qu'on écrit et son prix,
- * ce qui manque, « Naître » et « Max ». Fermée, elle dit comment l'ouvrir et y mène.
+ * ce qui manque, « Naître » et « Max ». Une naissance en cours ne les éteint pas : le lot
+ * s'ajoute à la file (ADR 0096) ; une file pleine le dit à côté. Fermée, elle dit comment
+ * l'ouvrir et y mène.
  */
 export function TroopBar({ state, lang, troop, onOrder, onGenes }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
@@ -33,10 +35,10 @@ export function TroopBar({ state, lang, troop, onOrder, onGenes }: Props) {
   const chosen = /^\d{1,7}$/.test(typed) ? Number(typed) : 0;
   const cost = trainingCost(troop, Math.max(1, chosen));
   const most = maxTrainable(state, troop);
-  const off = state.training !== null;
   const unlocked = troopUnlocked(state, troop);
+  const full = trainingRefusal(state, troop, 1) === "busy";
   const train = (count: number): void => {
-    onOrder({ type: "trainTroop", troop, count });
+    sendBirths(state, troop, count, onOrder);
   };
   return (
     <div className="troop-bar" data-testid="troop-bar">
@@ -48,7 +50,6 @@ export function TroopBar({ state, lang, troop, onOrder, onGenes }: Props) {
         )}
         {role !== null && <small>{t(role)}</small>}
       </p>
-      <TrainingNote state={state} lang={lang} onOrder={onOrder} />
       {!unlocked && data.family !== null ? (
         <p className="troop-how" data-testid="troop-how">
           {t("state.geneHow").replace("{family}", t(`family.${data.family}.name`))}
@@ -64,6 +65,11 @@ export function TroopBar({ state, lang, troop, onOrder, onGenes }: Props) {
       ) : (
         <>
           <MissingHint state={state} cost={cost} lang={lang} brief />
+          {full && (
+            <p className="troop-bar-full" data-testid="troop-bar-full">
+              {fillText(t("centro.born.full"), { n: state.trainingQueue.length })}
+            </p>
+          )}
           <span className="troop-bar-buttons">
             <span className="train-count">
               <input
@@ -75,7 +81,6 @@ export function TroopBar({ state, lang, troop, onOrder, onGenes }: Props) {
                 aria-label={t("action.trainCountOf").replace("{name}", name)}
                 placeholder={t("action.trainCountShort")}
                 value={typed}
-                disabled={off}
                 data-testid={`train-${troop}-count`}
                 onChange={(event) => {
                   setTyped(event.target.value.replace(/\D/g, "").slice(0, 7));
@@ -88,10 +93,9 @@ export function TroopBar({ state, lang, troop, onOrder, onGenes }: Props) {
                   .replace("{n}", String(chosen))
                   .replace("{name}", name)}
                 disabled={
-                  off ||
                   chosen < 1 ||
                   chosen > TRAIN_COUNT_MAX ||
-                  shortfalls(state, cost).length > 0
+                  trainingRefusal(state, troop, chosen) !== null
                 }
                 data-testid={`train-${troop}-chosen`}
                 onClick={() => {
@@ -108,7 +112,7 @@ export function TroopBar({ state, lang, troop, onOrder, onGenes }: Props) {
               aria-label={t("action.trainSome")
                 .replace("{n}", String(most))
                 .replace("{name}", name)}
-              disabled={off || most < 1}
+              disabled={most < 1 || trainingRefusal(state, troop, most) !== null}
               data-testid={`train-${troop}-max`}
               onClick={() => {
                 train(most);

@@ -25,7 +25,7 @@ function player(day = 1): PlayerState {
   });
 }
 
-const quiet: Watch = { training: false, danger: false, day: 3, asleep: false };
+const quiet: Watch = { births: 0, danger: false, day: 3, asleep: false };
 
 describe("le son d'un événement (ADR 0071)", () => {
   const troops = player().troops;
@@ -81,7 +81,7 @@ describe("une salve d'événements", () => {
 
 describe("ce que le son surveille dans l'état", () => {
   it("un joueur neuf : ni production, ni danger, ni nuit, au jour 1", () => {
-    expect(watchOf(player())).toEqual({ training: false, danger: false, day: 1, asleep: false });
+    expect(watchOf(player())).toEqual({ births: 0, danger: false, day: 1, asleep: false });
   });
 
   it("le jour reste dans la saison", () => {
@@ -100,7 +100,7 @@ describe("ce que le son surveille dans l'état", () => {
   it("des cellules en production", () => {
     const base = player();
     const training = { troop: "hunter", remaining: 2, nextAt: base.now + 1000 } as const;
-    expect(watchOf({ ...base, training }).training).toBe(true);
+    expect(watchOf({ ...base, training }).births).toBe(2);
   });
 
   it("la nuit protégée endort la musique", () => {
@@ -127,8 +127,10 @@ describe("les sons qui viennent d'un changement de l'état", () => {
   });
 
   it("une production qui commence", () => {
-    expect(watchCues(quiet, { ...quiet, training: true })).toEqual(["recruit"]);
-    expect(watchCues({ ...quiet, training: true }, quiet)).toEqual([]);
+    expect(watchCues(quiet, { ...quiet, births: 1 })).toEqual(["recruit"]);
+    // Un lot de plus derrière celui qui naît s'entend aussi ; une naissance, non.
+    expect(watchCues({ ...quiet, births: 3 }, { ...quiet, births: 5 })).toEqual(["recruit"]);
+    expect(watchCues({ ...quiet, births: 1 }, quiet)).toEqual([]);
   });
 });
 
