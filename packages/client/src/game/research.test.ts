@@ -36,13 +36,18 @@ describe("l'onglet Évoluer : une rubrique par façon de faire évoluer l'organi
  */
 describe("l'aide repliée des rubriques de l'onglet Évoluer", () => {
   const base = createPlayer(7, 0, 1000);
-  const withNucleus = { ...base, organelles: { ...base.organelles, nucleus: 2 } };
+  // Les évolutions s'expriment au Plasmide (ADR 0104) : un Noyau haut n'y change rien.
+  const withPlasmid = { ...base, organelles: { ...base.organelles, nucleus: 0, plasmid: 2 } };
 
-  it("les évolutions : la règle du Noyau, une fois le Noyau bâti", () => {
-    expect(researchHelp("cell", withNucleus, false)?.text).toBe("research.cell.text");
-    // Sans Noyau, ce qui manque est écrit en clair : pas d'aide repliée par-dessus.
+  it("les évolutions : la règle du Plasmide, une fois le Plasmide bâti", () => {
+    expect(researchHelp("cell", withPlasmid, false)?.text).toBe("research.cell.text");
+    // Sans Plasmide, ce qui manque est écrit en clair : pas d'aide repliée par-dessus.
     expect(
-      researchHelp("cell", { ...base, organelles: { ...base.organelles, nucleus: 0 } }, false),
+      researchHelp(
+        "cell",
+        { ...base, organelles: { ...base.organelles, nucleus: 5, plasmid: 0 } },
+        false,
+      ),
     ).toBeNull();
   });
 
@@ -58,7 +63,7 @@ describe("l'aide repliée des rubriques de l'onglet Évoluer", () => {
 
   it("chaque aide a son geste à compter : on saura quelle règle reste obscure (C-17)", () => {
     const gestures = [
-      researchHelp("cell", withNucleus, false)?.gesture,
+      researchHelp("cell", withPlasmid, false)?.gesture,
       researchHelp("genes", base, false)?.gesture,
       researchHelp("genes", base, true)?.gesture,
       researchHelp("companion", base, false)?.gesture,

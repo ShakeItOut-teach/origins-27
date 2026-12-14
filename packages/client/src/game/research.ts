@@ -2,11 +2,12 @@
  * L'onglet Évoluer (ADR 0062) : tout ce qui fait évoluer l'organisme, rangé au même endroit.
  * Chaque rubrique suit la table de déblocage : elle n'existe qu'à partir de son palier.
  */
+import { genomeLevel } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Gesture, TextKey } from "@o27/data";
 import { isVisible } from "./unlock";
 
-/** Les évolutions du Noyau, la recherche militaire, les gènes, le compagnon. */
+/** Les évolutions du Plasmide, la recherche militaire, les gènes, le compagnon. */
 export type ResearchPart = "cell" | "troops" | "genes" | "companion";
 
 /** Les rubriques ouvertes à ce palier, dans l'ordre où on les montre. Aucune : pas d'onglet. */
@@ -35,7 +36,7 @@ export interface ResearchHelp {
 /**
  * La phrase d'aide d'une rubrique, repliée derrière un « ? » en tête de page (demande du
  * propriétaire, 13/12/2026) : la règle qui s'explique une fois, pas à chaque visite. Ce qui
- * manque pour agir (construire le Noyau) n'est pas une aide : il reste écrit dans la page.
+ * manque pour agir (bâtir le Plasmide) n'est pas une aide : il reste écrit dans la page.
  */
 export function researchHelp(
   part: ResearchPart,
@@ -44,7 +45,7 @@ export function researchHelp(
 ): ResearchHelp | null {
   switch (part) {
     case "cell":
-      return state.organelles.nucleus > 0
+      return genomeLevel(state) > 0
         ? { text: "research.cell.text", gesture: "foldHelpCell" }
         : null;
     case "genes":

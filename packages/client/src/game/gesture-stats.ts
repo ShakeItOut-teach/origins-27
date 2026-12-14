@@ -62,6 +62,8 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   updatesOpen: "gesture.updatesOpen",
   autoHarvestNotice: "gesture.autoHarvestNotice",
   autoHarvestUnderstood: "gesture.autoHarvestUnderstood",
+  buildingHomeLink: "gesture.buildingHomeLink",
+  missingBuildingLink: "gesture.missingBuildingLink",
   ...SOUND_GESTURE_NAMES,
   ...PIGMENT_GESTURE_NAMES,
   ...COMFORT_GESTURE_NAMES,

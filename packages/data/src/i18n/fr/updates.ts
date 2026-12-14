@@ -6,6 +6,15 @@ export const frUpdates = {
     "Quand votre appareil demande moins d’animations, la cellule, la goutte et l’océan restent immobiles.",
   "update.shorterTexts":
     "Des textes plus courts\u00A0: les phrases qui n’aidaient pas à jouer sont retirées.",
+  "update.plasmidArrives":
+    "Nouvel organite\u00A0: {organelle}. Plus son niveau est haut, moins une mutation coûte.",
+  "update.reticulumArrives":
+    "Nouvel organite\u00A0: {organelle}. Il mène la recherche militaire, et chaque niveau l’accélère.",
+  "update.symbiosomeArrives": "Nouvel organite\u00A0: {organelle}. Il loge votre compagnon.",
+  "update.junctionsArrives":
+    "Nouvel organite\u00A0: {organelle}, pour changer de bannière et recevoir plus d’aide de vos alliés.",
+  "update.missingPath":
+    "Quand un organite vous manque, l’écran dit lequel\u00A0; touchez son nom pour y aller.",
   "update.birthUpkeep":
     "Avant de faire naître, la barre dit ce que les cellules filles mangeront par heure.",
   "update.birthQueue": "Les naissances se mettent en file, et chaque cellule fille a sa fiche.",

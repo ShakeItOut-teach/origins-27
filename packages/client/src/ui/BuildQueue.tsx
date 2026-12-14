@@ -2,7 +2,8 @@ import type { PlayerState } from "@o27/core";
 import { queueLines } from "../game/buildQueue";
 import { formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { OrganelleIcon, ResourceIcon } from "./icons";
+import { ResourceIcon } from "./icons";
+import { OrganelleGlyph } from "./OrganelleGlyph";
 import "./BuildQueue.css";
 
 interface Props {
@@ -31,7 +32,7 @@ export function BuildQueue({ state, lang, onUnqueue }: Props) {
             <span className="build-queue-rank" aria-hidden="true">
               {line.rank}
             </span>
-            <OrganelleIcon id={line.organelle} />
+            <OrganelleGlyph id={line.organelle} />
             <span className="build-queue-what">
               <span className="build-queue-name">
                 {line.name} <span className="build-queue-level">{line.level}</span>

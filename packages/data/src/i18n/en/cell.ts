@@ -42,8 +42,7 @@ export const enCell = {
   "organelle.lysosome.role": "Digests prey: a tenth more proteins per level, on every hunt.",
   "label.evolutions": "Evolutions",
   "action.express": "Express",
-  "state.needsNucleus": "Nucleus level {n} required",
-  "state.researching": "The Nucleus is already expressing an evolution",
+  "state.researching": "The {o:plasmid} is already expressing an evolution",
   "evolution.done": "Evolution expressed",
   "branch.combat": "Combat",
   "branch.defense": "Defence",
@@ -157,16 +156,13 @@ export const enCell = {
   "research.helpFoldMark": "?",
   "research.notBuilt": "not built yet",
   "research.cell.text":
-    "The level of the Nucleus sets how far each evolution can go. Only one evolution is expressed at a time.",
-  "research.cell.needsNucleus":
-    "Build the Nucleus first, at the centre of the cell: it is the one that expresses evolutions.",
+    "The level of the {o:plasmid} sets how far each evolution can go. Only one evolution is expressed at a time.",
   "research.genes.text":
     "A mutation adds a gene to your organism. It is paid in proteins, which you win by hunting.",
   "research.genes.families":
     "Every mutation belongs to a family. Two genes of one family: a rank 2 daughter cell. Three genes: a lineage, and its advantage.",
   "research.genes.all": "You carry every gene of this season.",
   "research.genes.none": "No gene yet.",
-  "research.seeEvolutions": "See the evolutions",
   "research.seeDrills": "Military research",
   "resource.sheet.cap": "Your store holds at most {n}.",
   "resource.sheet.full": "Store full: anything more is lost until you spend some.",

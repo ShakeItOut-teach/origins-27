@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { en, fr } from "./index";
+import { ORGANELLES } from "./organelles";
+import { UNLOCKS } from "./unlocks";
 import { UPDATES, UpdatesSchema } from "./updates";
 
 describe("les notes de mise à jour (ADR 0100, point 8)", () => {
@@ -34,5 +36,35 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     const texts = UPDATES.flatMap((note) => [fr[`update.${note.id}`], en[`update.${note.id}`]]);
     for (const text of texts)
       expect(text).not.toMatch(/\d|Centrosome|Pouponnière|Nursery|Noyau|Nucleus|réserve|store/i);
+  });
+
+  it("une note qui présente un organite le nomme par sa clé, jamais en dur (G-34)", () => {
+    for (const note of UPDATES) {
+      for (const text of [fr[`update.${note.id}`], en[`update.${note.id}`]]) {
+        expect(text.includes("{organelle}"), note.id).toBe(note.organelle !== undefined);
+      }
+    }
+  });
+
+  it("une note ne présente pas un organite avant son palier (règle n° 1, F-03)", () => {
+    const tierOf = (element: string) =>
+      UNLOCKS.find((unlock) => (unlock.ui as readonly string[]).includes(element))?.tier ?? -1;
+    for (const note of UPDATES) {
+      if (note.organelle === undefined) continue;
+      expect(ORGANELLES[note.organelle].tier, note.id).toBeLessThanOrEqual(tierOf(note.shows));
+    }
+  });
+
+  it("les quatre organites de l'ADR 0104 ont chacun leur note, à leur palier", () => {
+    const named = UPDATES.filter((note) => note.organelle !== undefined).map((note) => [
+      note.organelle,
+      note.shows,
+    ]);
+    expect(named).toEqual([
+      ["plasmid", "buildQueue"],
+      ["reticulum", "militaryResearch"],
+      ["symbiosome", "companion"],
+      ["junctions", "alliances"],
+    ]);
   });
 });

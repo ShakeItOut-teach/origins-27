@@ -5,8 +5,10 @@ import type { EvolutionId, Order } from "@o27/data";
 import { shortfalls } from "../game/missing";
 import { evolutionBlockReason, evolutionEffect, fillText } from "../game/researchTree";
 import { translate } from "../game/text";
+import { tutorialText } from "../game/tutorial";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
+import { MissingBuildings } from "./MissingBuildings";
 import { MissingHint } from "./MissingHint";
 import { StorageHint } from "./StorageHint";
 import { TreeDetail } from "./TreeDetail";
@@ -35,10 +37,18 @@ export function EvolutionDetail({ state, lang, id, onOrder, onOpenStore }: Props
   return (
     <TreeDetail title={translate(lang, `evolution.${id}.name`)} tag={tag} testId="evolution-detail">
       <p className="tree-detail-effect">{evolutionEffect(state, lang, id)}</p>
-      {blocked !== null && <p className="tree-detail-note">{blocked}</p>}
+      {/* Le Plasmide manque, ou n'est pas assez haut : le refus nomme l'organite, en lien (ADR 0104). */}
+      {offer.blocked === "needsOrganelle" ? (
+        <MissingBuildings lang={lang} missing={offer.missing} />
+      ) : (
+        blocked !== null && <p className="tree-detail-note">{blocked}</p>
+      )}
       {blocked === null && running !== null && (
         <p className="tree-detail-note">
-          {translate(lang, running.evolution === id ? "tree.state.running" : "state.researching")}
+          {tutorialText(
+            translate(lang, running.evolution === id ? "tree.state.running" : "state.researching"),
+            (key) => translate(lang, key),
+          )}
         </p>
       )}
       {blocked === null && (

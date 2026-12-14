@@ -48,12 +48,6 @@
   text-align: right;
 }
 
-.build-queue-line > svg {
-  flex: none;
-  width: 28px;
-  height: 28px;
-}
-
 .build-queue-what {
   display: grid;
   flex: 1;

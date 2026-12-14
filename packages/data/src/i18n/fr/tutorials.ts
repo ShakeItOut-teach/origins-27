@@ -124,7 +124,7 @@ export const frTutorials = {
   "tuto.Predator.know": "Durs à battre, ils rapportent gros.",
   "tuto.Evolve.title": "Les évolutions",
   "tuto.Evolve.goal": "Exprimez une évolution.",
-  "tuto.Evolve.know": "Le {o:nucleus} exprime des bonus durables pour votre cellule.",
+  "tuto.Evolve.know": "Le {o:plasmid} exprime des bonus durables pour votre cellule.",
   "tuto.Genes.title": "Vos gènes",
   "tuto.Genes.goal": "Ouvrez vos gènes.",
   "tuto.Genes.know":

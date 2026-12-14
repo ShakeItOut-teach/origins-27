@@ -2,7 +2,7 @@ import { MAX_RELEASED_TIER, UPDATES } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import { countGesturesOn, pendingGestures } from "./gestures";
 import { isVisible } from "./unlock";
-import { openUpdates, updateDayLabel, updateDays } from "./updates";
+import { openUpdates, updateDayLabel, updateDays, updateText } from "./updates";
 
 function memory() {
   const items = new Map<string, string>();
@@ -46,5 +46,25 @@ describe("la page « Nouveautés »", () => {
     openUpdates((panel) => opened.push(panel));
     expect(opened).toEqual(["updates"]);
     expect(pendingGestures(shelf)).toEqual({ updatesOpen: 1 });
+  });
+
+  it("une note qui présente un organite le nomme par sa clé, dans le mode de mots du joueur (G-34)", () => {
+    expect(updateText("fr", "reticulumArrives", true)).toContain("Réticulum rugueux");
+    expect(updateText("fr", "reticulumArrives", false)).toContain("Réticulum.");
+    expect(updateText("en", "junctionsArrives", true)).toContain("Gap junctions");
+    expect(updateText("fr", "plasmidArrives", false)).toContain("Plasmide");
+    for (const note of UPDATES) {
+      expect(updateText("fr", note.id, true), note.id).not.toContain("{");
+      expect(updateText("en", note.id, false), note.id).not.toContain("{");
+    }
+  });
+
+  it("au palier du Plasmide, aucune note ne nomme un organite plus haut (règle n° 1)", () => {
+    const shown = updateDays("fr", 4)
+      .flatMap((day) => day.ids)
+      .map((id) => updateText("fr", id, false))
+      .join(" ");
+    expect(shown).toContain("Plasmide");
+    expect(shown).not.toMatch(/Réticulum|Symbiosome|Jonctions/);
   });
 });

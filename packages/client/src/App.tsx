@@ -55,7 +55,6 @@ import { TabBar } from "./ui/TabBar";
 import { TabPages } from "./ui/TabPages";
 import type { ResearchPart } from "./game/research";
 import { isVisible } from "./game/unlock";
-import { canAfford } from "./game/afford";
 import { NucleusPart } from "./ui/NucleusPart";
 import { nearestPigment, takePigment } from "./game/pigment";
 import { AccountSheet } from "./ui/AccountSheet";
@@ -64,8 +63,12 @@ import { BattleSheet } from "./ui/BattleSheet";
 import type { BattleReport } from "./game/reportText";
 import { BuildQueue } from "./ui/BuildQueue";
 import { CellSlots } from "./ui/CellSlots";
+import { BuildingHomes } from "./ui/BuildingHomes";
+import { canAfford } from "./game/afford";
+import { OrganelleOpener } from "./game/organelleOpener";
 import { BuildingNote } from "./ui/BuildingNote";
-import { OrganelleIcon, ResourceIcon } from "./ui/icons";
+import { ResourceIcon } from "./ui/icons";
+import { OrganelleGlyph } from "./ui/OrganelleGlyph";
 import { CellCanvas, MapView } from "./ui/OnDemandViews";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
@@ -318,6 +321,11 @@ export function App({
     community,
     here.tab === "alliance" || (here.tab === "rivals" && state.tier >= BALANCE.ocean.tier),
   );
+  /** La fiche d'un bâtiment, sur la cellule, depuis une page. */
+  const openOrganelle = (id: OrganelleId): void => {
+    go("cell");
+    setSelected(id);
+  };
   const openResearch = (next: ResearchPart): void => {
     setSelected(null);
     setAdvancedOpen(false);
@@ -412,268 +420,487 @@ export function App({
   }
 
   return (
-    <main className="page" data-tier={state.tier}>
-      <SeasonDay state={state} lang={lang} />
-      {show("buildSlots") && (
-        <HelpButton
-          lang={lang}
-          waiting={helpWaiting(state.tier, tutorial.session)}
-          onOpen={() => {
-            setHelpOpen(true);
-            tutorial.helpOpened();
+    <OrganelleOpener.Provider value={setSelected}>
+      <main className="page" data-tier={state.tier}>
+        <SeasonDay state={state} lang={lang} />
+        {show("buildSlots") && (
+          <HelpButton
+            lang={lang}
+            waiting={helpWaiting(state.tier, tutorial.session)}
+            onOpen={() => {
+              setHelpOpen(true);
+              tutorial.helpOpened();
+            }}
+          />
+        )}
+        {helpOpen && (
+          <HelpSheet
+            t={t}
+            tier={state.tier}
+            memory={tutorial.session.memory}
+            onStart={(id) => {
+              setHelpOpen(false);
+              tutorial.start(id);
+            }}
+            onLexicon={() => {
+              setHelpOpen(false);
+              setLexiconOpen(true);
+            }}
+            onClose={() => {
+              setHelpOpen(false);
+            }}
+          />
+        )}
+        {lexiconOpen && (
+          <LexiconSheet
+            lang={lang}
+            onClose={() => {
+              saveScience(window.localStorage, science);
+              setLexiconOpen(false);
+            }}
+            onChoose={(value) => {
+              saveScience(window.localStorage, value);
+              setScienceChoice(value);
+            }}
+          />
+        )}
+        <GlyphButton
+          glyph="account"
+          name={t("account.open")}
+          className="account-open"
+          testId="account-open"
+          onClick={() => {
+            setAccountOpen(true);
           }}
         />
-      )}
-      {helpOpen && (
-        <HelpSheet
+        {accountOpen && (
+          <AccountSheet
+            account={account}
+            community={community}
+            installer={installer}
+            lang={lang}
+            tier={state.tier}
+            onDeleted={onAccountDeleted}
+            onSwitchLang={onSwitchLang}
+            onWords={() => {
+              setAccountOpen(false);
+              setLexiconOpen(true);
+            }}
+            onClose={() => {
+              setAccountOpen(false);
+            }}
+          />
+        )}
+        {/* La vie de l'écran : un gain soudain envoie des grains jusqu'à son compteur. */}
+        <GainFlights
+          resources={state.resources}
+          now={state.now}
+          rateOf={(id) => netRate(state, id)}
+          chestOpen={opening !== null}
+        />
+        <TutorialLayer t={t} view={tutorial} />
+        <Counters
+          state={state}
+          lang={lang}
           t={t}
-          tier={state.tier}
-          memory={tutorial.session.memory}
-          onStart={(id) => {
-            setHelpOpen(false);
-            tutorial.start(id);
-          }}
-          onLexicon={() => {
-            setHelpOpen(false);
-            setLexiconOpen(true);
-          }}
-          onClose={() => {
-            setHelpOpen(false);
-          }}
+          ids={counters}
+          rates={show("productionRate")}
+          energy={show("energy")}
+          taps={taps}
+          wall={Date.now()}
+          fullFlash={fullFlash}
+          attack={warning}
         />
-      )}
-      {lexiconOpen && (
-        <LexiconSheet
+        <ScreenNotes
+          t={t}
           lang={lang}
-          onClose={() => {
-            saveScience(window.localStorage, science);
-            setLexiconOpen(false);
+          now={state.now}
+          upcoming={show("calendar") ? upcoming : null}
+          crisis={crisis}
+          anoxia={anoxia}
+          threat={threat}
+          tutorial={tutorial}
+          onCalendar={() => {
+            go("map", "calendar");
           }}
-          onChoose={(value) => {
-            saveScience(window.localStorage, value);
-            setScienceChoice(value);
+          onCrisis={() => {
+            setCrisisOpen(true);
           }}
-        />
-      )}
-      <GlyphButton
-        glyph="account"
-        name={t("account.open")}
-        className="account-open"
-        testId="account-open"
-        onClick={() => {
-          setAccountOpen(true);
-        }}
-      />
-      {accountOpen && (
-        <AccountSheet
-          account={account}
-          community={community}
-          installer={installer}
-          lang={lang}
-          tier={state.tier}
-          onDeleted={onAccountDeleted}
-          onSwitchLang={onSwitchLang}
-          onWords={() => {
-            setAccountOpen(false);
-            setLexiconOpen(true);
-          }}
-          onClose={() => {
-            setAccountOpen(false);
+          onEvents={() => {
+            go("map", "events");
           }}
         />
-      )}
-      {/* La vie de l'écran : un gain soudain envoie des grains jusqu'à son compteur. */}
-      <GainFlights
-        resources={state.resources}
-        now={state.now}
-        rateOf={(id) => netRate(state, id)}
-        chestOpen={opening !== null}
-      />
-      <TutorialLayer t={t} view={tutorial} />
-      <Counters
-        state={state}
-        lang={lang}
-        t={t}
-        ids={counters}
-        rates={show("productionRate")}
-        energy={show("energy")}
-        taps={taps}
-        wall={Date.now()}
-        fullFlash={fullFlash}
-        attack={warning}
-      />
-      <ScreenNotes
-        t={t}
-        lang={lang}
-        now={state.now}
-        upcoming={show("calendar") ? upcoming : null}
-        crisis={crisis}
-        anoxia={anoxia}
-        threat={threat}
-        tutorial={tutorial}
-        onCalendar={() => {
-          go("map", "calendar");
-        }}
-        onCrisis={() => {
-          setCrisisOpen(true);
-        }}
-        onEvents={() => {
-          go("map", "events");
-        }}
-      />
-      {alarm && <div className="alarm" data-testid="alarm" aria-hidden="true" />}
-      {show("crisis") && crisisOpen && (
-        <CrisisSheet
-          state={state}
-          lang={lang}
-          onClose={() => {
-            setCrisisOpen(false);
-          }}
-        />
-      )}
-      {show("map") && (
-        <MapView
-          hidden={!onMap}
-          state={state}
-          hue={creature.hue}
-          lang={lang}
-          showPrey={show("hunt")}
-          showWorld={show("worldMap")}
-          showPredators={show("predators")}
-          showEvents={show("zoneEvents")}
-          onOrder={(order) => store.send(order).ok}
-          onOpenStore={openStore}
-          onHome={() => {
-            go("cell");
-          }}
-        />
-      )}
+        {alarm && <div className="alarm" data-testid="alarm" aria-hidden="true" />}
+        {show("crisis") && crisisOpen && (
+          <CrisisSheet
+            state={state}
+            lang={lang}
+            onClose={() => {
+              setCrisisOpen(false);
+            }}
+          />
+        )}
+        {show("map") && (
+          <MapView
+            hidden={!onMap}
+            state={state}
+            hue={creature.hue}
+            lang={lang}
+            showPrey={show("hunt")}
+            showWorld={show("worldMap")}
+            showPredators={show("predators")}
+            showEvents={show("zoneEvents")}
+            onOrder={(order) => store.send(order).ok}
+            onOpenStore={openStore}
+            onHome={() => {
+              go("cell");
+            }}
+          />
+        )}
 
-      <TabPages
-        state={state}
-        lang={lang}
-        place={here}
-        rubrics={here.tab === "cell" ? [] : rubricsHere}
-        waiting={rubricWaiting}
-        onRubric={(rubric) => {
-          go(here.tab, rubric);
-        }}
-        community={community}
-        feeds={{
-          news: (
-            <FeedsPanel
+        <TabPages
+          state={state}
+          lang={lang}
+          place={here}
+          rubrics={here.tab === "cell" ? [] : rubricsHere}
+          waiting={rubricWaiting}
+          onRubric={(rubric) => {
+            go(here.tab, rubric);
+          }}
+          community={community}
+          feeds={{
+            news: (
+              <FeedsPanel
+                state={state}
+                lang={lang}
+                feeds={feeds}
+                onRefresh={refreshFeeds}
+                onOrder={(order) => store.send(order).ok}
+                onOpenBattle={(opened) => {
+                  setBattle(opened.report);
+                  setBattleNames(opened.names);
+                }}
+              />
+            ),
+            politics: (
+              <PoliticsPanel state={state} lang={lang} onOrder={(order) => store.send(order).ok} />
+            ),
+            chat: <ChatPanel lang={lang} community={community} now={state.now} />,
+          }}
+          incoming={<IncomingAttacks state={state} lang={lang} feeds={feeds} />}
+          onOrder={(order) => {
+            // Un coffre ne s'ouvre pas d'un simple bouton : le joueur le touche lui-même.
+            if (order.type === "claimQuest") present({ kind: "quest", index: order.index });
+            else if (order.type === "claimGift") present({ kind: "gift" });
+            else return store.send(order).ok;
+            return true;
+          }}
+          onOpenBattle={setBattle}
+          onOpenStore={openStore}
+          onOpenOrganelle={openOrganelle}
+          stock={stock(true)}
+        />
+        {here.rubric !== "stock" && show("stock") && stock(false)}
+
+        {titlePage && state.counters.harvests === 0 && (
+          <TitlePage
+            lang={lang}
+            suggested={nearestPigment(creature.hue)}
+            onStart={(pigment) => {
+              takePigment(store.send, pigment, {
+                birth: true,
+                suggested: nearestPigment(creature.hue),
+              });
+              setTitlePage(false);
+              setNewborn(true);
+            }}
+          />
+        )}
+
+        <section
+          className={`lens lens-cell${newborn ? " is-newborn" : ""}${here.tab === "cell" ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
+        >
+          {here.tab !== "cell" && (
+            <button
+              type="button"
+              className="lens-back"
+              aria-label={t("tabs.backToCell")}
+              data-testid="lens-back"
+              onClick={() => {
+                go("cell");
+              }}
+            />
+          )}
+          <CellCanvas scene={scene} label={t("label.cell")} onTap={tap} lang={lang} />
+          <span className="scale-bar" aria-hidden="true">
+            10 µm
+          </span>
+          {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
+          <CellSlots state={state} lang={lang} onPick={setSelected} />
+        </section>
+        {here.tab === "cell" && (
+          <>
+            <p className="lens-caption" data-testid="cell-caption">
+              {t("label.cellFigure")}
+            </p>
+            <BuildQueue
               state={state}
               lang={lang}
-              feeds={feeds}
-              onRefresh={refreshFeeds}
-              onOrder={(order) => store.send(order).ok}
-              onOpenBattle={(opened) => {
-                setBattle(opened.report);
-                setBattleNames(opened.names);
+              onUnqueue={() => {
+                store.send({ type: "unqueue" });
               }}
             />
-          ),
-          politics: (
-            <PoliticsPanel state={state} lang={lang} onOrder={(order) => store.send(order).ok} />
-          ),
-          chat: <ChatPanel lang={lang} community={community} now={state.now} />,
-        }}
-        incoming={<IncomingAttacks state={state} lang={lang} feeds={feeds} />}
-        onOrder={(order) => {
-          // Un coffre ne s'ouvre pas d'un simple bouton : le joueur le touche lui-même.
-          if (order.type === "claimQuest") present({ kind: "quest", index: order.index });
-          else if (order.type === "claimGift") present({ kind: "gift" });
-          else return store.send(order).ok;
-          return true;
-        }}
-        onOpenBattle={setBattle}
-        onOpenStore={openStore}
-        onOpenOrganelle={(id) => {
-          go("cell");
-          setSelected(id);
-        }}
-        stock={stock(true)}
-      />
-      {here.rubric !== "stock" && show("stock") && stock(false)}
+          </>
+        )}
 
-      {titlePage && state.counters.harvests === 0 && (
-        <TitlePage
-          lang={lang}
-          suggested={nearestPigment(creature.hue)}
-          onStart={(pigment) => {
-            takePigment(store.send, pigment, {
-              birth: true,
-              suggested: nearestPigment(creature.hue),
-            });
-            setTitlePage(false);
-            setNewborn(true);
-          }}
-        />
-      )}
+        {tabs.length > 1 && (
+          <TabBar
+            lang={lang}
+            tabs={tabs}
+            current={here.tab}
+            waiting={tabsWaiting(rubricWaiting, tabsContext, state)}
+            onPick={(tab) => {
+              go(tab);
+            }}
+            questsRef={questsTab}
+          />
+        )}
 
-      <section
-        className={`lens lens-cell${newborn ? " is-newborn" : ""}${here.tab === "cell" ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
-      >
-        {here.tab !== "cell" && (
+        {/* Les nouvelles du moment : sous la cellule au téléphone, en bandeau à droite sur ordinateur. */}
+        <div className="hub">
+          {evolved !== null && (
+            <div className="loss is-good" role="status" data-testid="evolution-note">
+              <strong>{t("evolution.done")}</strong>
+              <span>
+                {t(`evolution.${evolved.evolution}.name`)} · {t("label.level")} {evolved.level}
+              </span>
+              <button
+                type="button"
+                className="close"
+                aria-label={t("action.close")}
+                onClick={() => {
+                  setEvolved(null);
+                }}
+              >
+                ×
+              </button>
+            </div>
+          )}
+
+          {starved > 0 && (
+            <div className="loss" role="status" data-testid="starve-note">
+              <strong>{t("starve.title")}</strong>
+              <span>
+                {t("starve.text")} : {starved}
+              </span>
+              <button
+                type="button"
+                className="close"
+                aria-label={t("action.close")}
+                onClick={() => {
+                  setStarved(0);
+                }}
+              >
+                ×
+              </button>
+            </div>
+          )}
+
+          {chestOverlay}
+
+          {contestRank !== null && (
+            <div className="loss is-good" role="status" data-testid="contest-note">
+              <strong>{t("contest.ended")}</strong>
+              <span>{t("contest.endedRank").replace("{n}", String(contestRank))}</span>
+              <button
+                type="button"
+                className="close"
+                aria-label={t("action.close")}
+                onClick={() => {
+                  setContestRank(null);
+                }}
+              >
+                ×
+              </button>
+            </div>
+          )}
+
+          {battle !== null && (
+            <BattleSheet
+              state={state}
+              lang={lang}
+              report={battle}
+              {...(battleNames === undefined ? {} : { names: battleNames })}
+              onClose={() => {
+                setBattle(null);
+                setBattleNames(undefined);
+              }}
+            />
+          )}
+
+          {advancedOpen && (
+            <AdvancedSheet
+              state={state}
+              lang={lang}
+              showEvolutions={show("evolutions")}
+              showDrills={show("militaryResearch")}
+              onClose={() => {
+                setAdvancedOpen(false);
+              }}
+              onOpen={(id) => {
+                setAdvancedOpen(false);
+                go("cell");
+                setSelected(id);
+              }}
+              onResearch={openResearch}
+            />
+          )}
+
+          {landed !== null && (
+            <div className="loss is-good" role="status" data-testid="apex-note">
+              <strong>{t("apex.done")}</strong>
+              <span>{t("apex.place").replace("{n}", String(landed))}</span>
+              <button
+                type="button"
+                className="close"
+                aria-label={t("action.close")}
+                onClick={() => {
+                  setLanded(null);
+                }}
+              >
+                ×
+              </button>
+            </div>
+          )}
+        </div>
+        {enlisted !== null && (
+          <div className="loss is-good" role="status" data-testid="alliance-note">
+            <strong>{enlisted.auto ? t("alliance.recruited") : t("alliance.joined")}</strong>
+            <span>{bannerLabel(lang, enlisted.banner)}</span>
+            <button
+              type="button"
+              className="close"
+              aria-label={t("action.close")}
+              onClick={() => {
+                setEnlisted(null);
+              }}
+            >
+              ×
+            </button>
+          </div>
+        )}
+        {beastNote !== null && (
+          <div
+            className={`loss${beastNote.repelled ? " is-good" : ""}`}
+            role="status"
+            data-testid="leviathan-note"
+          >
+            <strong>
+              {beastNote.repelled ? t("event.leviathan.repelled") : t("event.leviathan.struck")}
+            </strong>
+            {!beastNote.repelled && (
+              <span className="chest-loot">
+                {(["sugar", "bricks", "proteins"] as const).map((id) => (
+                  <span key={id}>
+                    <ResourceIcon id={id} />−{formatAmount(beastNote[id], lang)}
+                  </span>
+                ))}
+                <span>
+                  {t("hunt.losses")} : {beastNote.troopsLost}
+                </span>
+              </span>
+            )}
+            <button
+              type="button"
+              className="close"
+              aria-label={t("action.close")}
+              onClick={() => {
+                setBeastNote(null);
+              }}
+            >
+              ×
+            </button>
+          </div>
+        )}
+        {tamed && state.companion !== null && (
+          <div className="loss is-good" role="status" data-testid="companion-note">
+            <strong>{t("companion.tamed")}</strong>
+            <span>{companionName(lang, state.companion)}</span>
+            <button
+              type="button"
+              className="close"
+              aria-label={t("action.close")}
+              onClick={() => {
+                setTamed(false);
+              }}
+            >
+              ×
+            </button>
+          </div>
+        )}
+        {strikeLeft !== null && (
           <button
             type="button"
-            className="lens-back"
-            aria-label={t("tabs.backToCell")}
-            data-testid="lens-back"
+            className="strike"
+            data-testid="strike"
             onClick={() => {
-              go("cell");
+              store.send({ type: "strikeHunt" });
             }}
-          />
-        )}
-        <CellCanvas scene={scene} label={t("label.cell")} onTap={tap} lang={lang} />
-        <span className="scale-bar" aria-hidden="true">
-          10 µm
-        </span>
-        {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
-        <CellSlots state={state} lang={lang} onPick={setSelected} />
-      </section>
-      {here.tab === "cell" && (
-        <>
-          <p className="lens-caption" data-testid="cell-caption">
-            {t("label.cellFigure")}
-          </p>
-          <BuildQueue
-            state={state}
-            lang={lang}
-            onUnqueue={() => {
-              store.send({ type: "unqueue" });
-            }}
-          />
-        </>
-      )}
-
-      {tabs.length > 1 && (
-        <TabBar
-          lang={lang}
-          tabs={tabs}
-          current={here.tab}
-          waiting={tabsWaiting(rubricWaiting, tabsContext, state)}
-          onPick={(tab) => {
-            go(tab);
-          }}
-          questsRef={questsTab}
-        />
-      )}
-
-      {/* Les nouvelles du moment : sous la cellule au téléphone, en bandeau à droite sur ordinateur. */}
-      <div className="hub">
-        {evolved !== null && (
-          <div className="loss is-good" role="status" data-testid="evolution-note">
-            <strong>{t("evolution.done")}</strong>
+          >
+            <strong>{t("action.strike")}</strong>
             <span>
-              {t(`evolution.${evolved.evolution}.name`)} · {t("label.level")} {evolved.level}
+              {t("hunt.strikeHint")} · {formatDuration(strikeLeft, lang)}
+            </span>
+          </button>
+        )}
+
+        {raidStrikeLeft !== null && (
+          <>
+            <div className="strike is-hint" role="status" data-testid="strike-raid">
+              <strong>{t("action.strikeRaid")}</strong>
+              <span>
+                {t("raid.strikeHint")} {raid === null ? "" : rivalName(raid.rival)} ·{" "}
+                {formatDuration(raidStrikeLeft, lang)}
+              </span>
+            </div>
+            {raid !== null && (
+              <RaidBubble
+                key={raid.arrivesAt}
+                fightStart={raid.arrivesAt}
+                elapsedMs={state.now - raid.arrivesAt}
+                label={t("label.bubble")}
+                onCatch={() => {
+                  store.send({ type: "strikeRaid" });
+                }}
+              />
+            )}
+          </>
+        )}
+
+        {huntNote !== null && (
+          <div
+            className={`loss${huntNote.won ? " is-good" : ""}`}
+            role="status"
+            data-testid="hunt-note"
+          >
+            <strong>
+              {huntNote.won ? t("hunt.won") : t("hunt.lost")}
+              {huntNote.won && huntNote.gained > 0 && (
+                <>
+                  {" · "}
+                  <ResourceIcon id="proteins" />+{formatAmount(huntNote.gained, lang)}
+                </>
+              )}
+            </strong>
+            <span>
+              {t("hunt.losses")} : {huntNote.losses}
             </span>
             <button
               type="button"
               className="close"
               aria-label={t("action.close")}
               onClick={() => {
-                setEvolved(null);
+                setHuntNote(null);
               }}
             >
               ×
@@ -681,273 +908,57 @@ export function App({
           </div>
         )}
 
-        {starved > 0 && (
-          <div className="loss" role="status" data-testid="starve-note">
-            <strong>{t("starve.title")}</strong>
-            <span>
-              {t("starve.text")} : {starved}
-            </span>
-            <button
-              type="button"
-              className="close"
-              aria-label={t("action.close")}
-              onClick={() => {
-                setStarved(0);
-              }}
-            >
-              ×
-            </button>
-          </div>
-        )}
-
-        {chestOverlay}
-
-        {contestRank !== null && (
-          <div className="loss is-good" role="status" data-testid="contest-note">
-            <strong>{t("contest.ended")}</strong>
-            <span>{t("contest.endedRank").replace("{n}", String(contestRank))}</span>
-            <button
-              type="button"
-              className="close"
-              aria-label={t("action.close")}
-              onClick={() => {
-                setContestRank(null);
-              }}
-            >
-              ×
-            </button>
-          </div>
-        )}
-
-        {battle !== null && (
-          <BattleSheet
-            state={state}
+        {loss !== null && (
+          <LossNote
+            loss={loss}
             lang={lang}
-            report={battle}
-            {...(battleNames === undefined ? {} : { names: battleNames })}
             onClose={() => {
-              setBattle(null);
-              setBattleNames(undefined);
+              setLoss(null);
             }}
           />
         )}
 
-        {advancedOpen && (
-          <AdvancedSheet
+        {selected !== null && (
+          <OrganelleSheet
             state={state}
+            id={selected}
             lang={lang}
-            showEvolutions={show("evolutions")}
-            showDrills={show("militaryResearch")}
+            canUpgrade={show("upgradeButton")}
             onClose={() => {
-              setAdvancedOpen(false);
+              setSelected(null);
             }}
-            onOpen={(id) => {
-              setAdvancedOpen(false);
-              go("cell");
-              setSelected(id);
+            onOpen={setSelected}
+            onGoFurther={() => {
+              setSelected(null);
+              setAdvancedOpen(true);
             }}
             onResearch={openResearch}
+            onGo={(to) => {
+              setSelected(null);
+              go(to.tab, to.rubric ?? undefined);
+            }}
+            onAct={(order) => {
+              if (store.send(order).ok) setSelected(null);
+            }}
+            onOrder={(order) => {
+              store.send(order);
+            }}
           />
         )}
 
-        {landed !== null && (
-          <div className="loss is-good" role="status" data-testid="apex-note">
-            <strong>{t("apex.done")}</strong>
-            <span>{t("apex.place").replace("{n}", String(landed))}</span>
-            <button
-              type="button"
-              className="close"
-              aria-label={t("action.close")}
-              onClick={() => {
-                setLanded(null);
-              }}
-            >
-              ×
-            </button>
-          </div>
+        <ReturnWindows news={news} state={state} lang={lang} onBattle={setBattle} />
+
+        {choosing && (
+          <MutationChoice
+            options={state.mutationOffer}
+            families={show("genome")}
+            lang={lang}
+            community={community}
+            onChoose={(mutation) => store.send({ type: "chooseMutation", mutation })}
+          />
         )}
-      </div>
-      {enlisted !== null && (
-        <div className="loss is-good" role="status" data-testid="alliance-note">
-          <strong>{enlisted.auto ? t("alliance.recruited") : t("alliance.joined")}</strong>
-          <span>{bannerLabel(lang, enlisted.banner)}</span>
-          <button
-            type="button"
-            className="close"
-            aria-label={t("action.close")}
-            onClick={() => {
-              setEnlisted(null);
-            }}
-          >
-            ×
-          </button>
-        </div>
-      )}
-      {beastNote !== null && (
-        <div
-          className={`loss${beastNote.repelled ? " is-good" : ""}`}
-          role="status"
-          data-testid="leviathan-note"
-        >
-          <strong>
-            {beastNote.repelled ? t("event.leviathan.repelled") : t("event.leviathan.struck")}
-          </strong>
-          {!beastNote.repelled && (
-            <span className="chest-loot">
-              {(["sugar", "bricks", "proteins"] as const).map((id) => (
-                <span key={id}>
-                  <ResourceIcon id={id} />−{formatAmount(beastNote[id], lang)}
-                </span>
-              ))}
-              <span>
-                {t("hunt.losses")} : {beastNote.troopsLost}
-              </span>
-            </span>
-          )}
-          <button
-            type="button"
-            className="close"
-            aria-label={t("action.close")}
-            onClick={() => {
-              setBeastNote(null);
-            }}
-          >
-            ×
-          </button>
-        </div>
-      )}
-      {tamed && state.companion !== null && (
-        <div className="loss is-good" role="status" data-testid="companion-note">
-          <strong>{t("companion.tamed")}</strong>
-          <span>{companionName(lang, state.companion)}</span>
-          <button
-            type="button"
-            className="close"
-            aria-label={t("action.close")}
-            onClick={() => {
-              setTamed(false);
-            }}
-          >
-            ×
-          </button>
-        </div>
-      )}
-      {strikeLeft !== null && (
-        <button
-          type="button"
-          className="strike"
-          data-testid="strike"
-          onClick={() => {
-            store.send({ type: "strikeHunt" });
-          }}
-        >
-          <strong>{t("action.strike")}</strong>
-          <span>
-            {t("hunt.strikeHint")} · {formatDuration(strikeLeft, lang)}
-          </span>
-        </button>
-      )}
-
-      {raidStrikeLeft !== null && (
-        <>
-          <div className="strike is-hint" role="status" data-testid="strike-raid">
-            <strong>{t("action.strikeRaid")}</strong>
-            <span>
-              {t("raid.strikeHint")} {raid === null ? "" : rivalName(raid.rival)} ·{" "}
-              {formatDuration(raidStrikeLeft, lang)}
-            </span>
-          </div>
-          {raid !== null && (
-            <RaidBubble
-              key={raid.arrivesAt}
-              fightStart={raid.arrivesAt}
-              elapsedMs={state.now - raid.arrivesAt}
-              label={t("label.bubble")}
-              onCatch={() => {
-                store.send({ type: "strikeRaid" });
-              }}
-            />
-          )}
-        </>
-      )}
-
-      {huntNote !== null && (
-        <div
-          className={`loss${huntNote.won ? " is-good" : ""}`}
-          role="status"
-          data-testid="hunt-note"
-        >
-          <strong>
-            {huntNote.won ? t("hunt.won") : t("hunt.lost")}
-            {huntNote.won && huntNote.gained > 0 && (
-              <>
-                {" · "}
-                <ResourceIcon id="proteins" />+{formatAmount(huntNote.gained, lang)}
-              </>
-            )}
-          </strong>
-          <span>
-            {t("hunt.losses")} : {huntNote.losses}
-          </span>
-          <button
-            type="button"
-            className="close"
-            aria-label={t("action.close")}
-            onClick={() => {
-              setHuntNote(null);
-            }}
-          >
-            ×
-          </button>
-        </div>
-      )}
-
-      {loss !== null && (
-        <LossNote
-          loss={loss}
-          lang={lang}
-          onClose={() => {
-            setLoss(null);
-          }}
-        />
-      )}
-
-      {selected !== null && (
-        <OrganelleSheet
-          state={state}
-          id={selected}
-          lang={lang}
-          canUpgrade={show("upgradeButton")}
-          onClose={() => {
-            setSelected(null);
-          }}
-          onOpen={setSelected}
-          onGoFurther={() => {
-            setSelected(null);
-            setAdvancedOpen(true);
-          }}
-          onResearch={openResearch}
-          onAct={(order) => {
-            if (store.send(order).ok) setSelected(null);
-          }}
-          onOrder={(order) => {
-            store.send(order);
-          }}
-        />
-      )}
-
-      <ReturnWindows news={news} state={state} lang={lang} onBattle={setBattle} />
-
-      {choosing && (
-        <MutationChoice
-          options={state.mutationOffer}
-          families={show("genome")}
-          lang={lang}
-          community={community}
-          onChoose={(mutation) => store.send({ type: "chooseMutation", mutation })}
-        />
-      )}
-    </main>
+      </main>
+    </OrganelleOpener.Provider>
   );
 }
 
@@ -965,6 +976,8 @@ interface SheetProps {
   readonly onGoFurther: () => void;
   /** Ouvre l'onglet Évoluer à la bonne rubrique. */
   readonly onResearch: (part: ResearchPart) => void;
+  /** Ferme la fiche et ouvre l'onglet qui accueille ce que le bâtiment abrite (ADR 0104). */
+  readonly onGo: (place: Place) => void;
   readonly onAct: (
     order: { type: "build"; organelle: OrganelleId } | { type: "upgrade"; organelle: OrganelleId },
   ) => void;
@@ -979,6 +992,7 @@ function OrganelleSheet({
   onOpen,
   onGoFurther,
   onResearch,
+  onGo,
   onAct,
   onOrder,
 }: SheetProps) {
@@ -1010,7 +1024,7 @@ function OrganelleSheet({
       >
         <div className="sheet-head">
           <span className="sheet-icon">
-            <OrganelleIcon id={id} />
+            <OrganelleGlyph id={id} />
           </span>
           <div>
             <h2>{t(`organelle.${id}.name`)}</h2>
@@ -1025,6 +1039,12 @@ function OrganelleSheet({
           </button>
         </div>
         {shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
+        <BuildingHomes
+          id={id}
+          lang={lang}
+          context={{ tier: state.tier, inAlliance: state.alliance !== null }}
+          onGo={onGo}
+        />
         {shape.full && (
           <TroopPanel
             state={state}
@@ -1038,7 +1058,7 @@ function OrganelleSheet({
             }}
           />
         )}
-        {id === "nucleus" && <NucleusPart {...{ state, lang, canUpgrade, onResearch, onOrder }} />}
+        {id === "nucleus" && <NucleusPart {...{ state, lang, canUpgrade, onOrder }} />}
 
         {building && <BuildingNote {...{ state, lang, building, onOrder }} />}
 

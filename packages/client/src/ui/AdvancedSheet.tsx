@@ -108,7 +108,7 @@ export function AdvancedSheet({
           <p>
             {t("advanced.evolutions.text")
               .replace("{n}", String(BALANCE.research.maxLevel))
-              .replace("{o}", name("nucleus"))}
+              .replace("{o}", name("plasmid"))}
           </p>
           <p className="sheet-level">
             {t("advanced.count")

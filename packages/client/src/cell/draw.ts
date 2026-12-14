@@ -12,7 +12,7 @@ import { createRng } from "@o27/core";
 import type { Creature } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import type { Graphics } from "pixi.js";
-import { ORGANELLE_ANGLE } from "./angles";
+import { ORGANELLE_ANGLE, type DrawnOrganelle } from "./angles";
 import { traceArc } from "./arc";
 import { CORE, drawNucleus, grainShown, vacuoleScale } from "./core";
 import type { CoreView } from "./core";
@@ -488,7 +488,7 @@ export function drawScene(
   }
 
   // Organites.
-  const place = (id: OrganelleId): { x: number; y: number } => ({
+  const place = (id: DrawnOrganelle): { x: number; y: number } => ({
     x: cx + Math.cos(ORGANELLE_ANGLE[id]) * base * CORE.spread.x + base * 0.02 * Math.sin(t * 0.9),
     y: cy + Math.sin(ORGANELLE_ANGLE[id]) * base * CORE.spread.y + base * 0.02 * Math.cos(t * 1.1),
   });

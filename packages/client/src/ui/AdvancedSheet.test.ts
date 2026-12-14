@@ -54,3 +54,22 @@ describe("« Aller plus loin » compte les douze évolutions (RJ-03)", () => {
     expect(evolutionCount(player(27), "en")).toBe("Beyond level 5: 3 / 12");
   });
 });
+
+describe("« Aller plus loin » nomme le Plasmide, qui exprime les évolutions (ADR 0104)", () => {
+  it("le texte des évolutions poussées parle du Plasmide, plus du Noyau", () => {
+    const html = renderToStaticMarkup(
+      createElement(AdvancedSheet, {
+        state: player(27),
+        lang: "fr",
+        showEvolutions: true,
+        showDrills: false,
+        onClose: () => undefined,
+        onOpen: () => undefined,
+        onResearch: () => undefined,
+      }),
+    );
+    const part = html.slice(html.indexOf('data-testid="advanced-evolutions"'));
+    expect(part).toMatch(/Le (Plasmide|plasmide) exprime ses évolutions/);
+    expect(part).not.toMatch(/Le Noyau exprime/);
+  });
+});

@@ -1,0 +1,21 @@
+/*
+ * Le pictogramme gravé d'un organite (G-05) : 24 px dans une ligne de liste, 40 px dans une case
+ * de 48 px. Le rond de 48 px en tête de sa fiche est un médaillon (seuls les médaillons sont
+ * ronds, G-45) : le pictogramme y a la même taille que dans le médaillon posé sur la cellule.
+ */
+.organelle-glyph {
+  display: inline-block;
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+
+.sheet-icon .organelle-glyph {
+  width: 40px;
+  height: 40px;
+}
+
+.slot .organelle-glyph {
+  width: 40px;
+  height: 40px;
+}

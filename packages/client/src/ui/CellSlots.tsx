@@ -7,7 +7,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { SlotTimer } from "./BuildQueue";
-import { OrganelleIcon } from "./icons";
+import { OrganelleGlyph } from "./OrganelleGlyph";
 
 interface Props {
   readonly state: PlayerState;
@@ -27,9 +27,9 @@ function SlotLevel({ slot, lang }: { readonly slot: SlotLook; readonly lang: Lan
 }
 
 /**
- * Les médaillons des bâtiments, posés sur la cellule : le Noyau au centre, les autres
+ * Les médaillons des bâtiments, posés sur la cellule (ADR 0104) : le Noyau au centre, les autres
  * autour, chacun à sa place. Un bâtiment que le palier n'a pas encore ouvert n'existe pas à
- * l'écran. Une case libre porte « + » ; un bâtiment bâti, son pictogramme et son niveau.
+ * l'écran. Une case libre porte « + » ; un bâtiment bâti, son pictogramme gravé et son niveau.
  */
 export function CellSlots({ state, lang, onPick }: Props) {
   if (!isVisible("buildSlots", state.tier)) return null;
@@ -47,7 +47,7 @@ export function CellSlots({ state, lang, onPick }: Props) {
       }}
     >
       {slot.level > 0 || slot.endsAt !== null ? (
-        <OrganelleIcon id={slot.id} />
+        <OrganelleGlyph id={slot.id} />
       ) : (
         <span className="plus">+</span>
       )}

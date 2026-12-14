@@ -1,6 +1,6 @@
 /**
- * Les médaillons des bâtiments sur la cellule (sortis de App.tsx) : lesquels existent à ce
- * palier, et ce que chacun montre. Le dessin est dans `ui/CellSlots.tsx`.
+ * Les médaillons des bâtiments sur la cellule (ADR 0104) : lesquels existent à ce palier, et ce
+ * que chacun montre. Le dessin est dans `ui/CellSlots.tsx`.
  */
 import type { PlayerState } from "@o27/core";
 import { ORGANELLE_IDS } from "@o27/data";

@@ -1,0 +1,23 @@
+/*
+ * Le refus qui dit le chemin (ADR 0104) : la phrase en garance (ce qui manque, charte § 3), et
+ * chaque bâtiment nommé, un lien souligné à l'encre, avec son pictogramme gravé de 20 px. La
+ * phrase reste une phrase : ses espaces et sa virgule restent où la traduction les met.
+ */
+.missing-buildings {
+  margin: 0;
+  color: var(--madder);
+  font-size: var(--font-size-3);
+}
+
+.missing-buildings-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  vertical-align: middle;
+}
+
+.missing-buildings-link .organelle-glyph {
+  width: 20px;
+  height: 20px;
+}

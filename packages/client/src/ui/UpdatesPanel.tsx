@@ -1,6 +1,5 @@
-import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { updateDays } from "../game/updates";
+import { updateDays, updateText } from "../game/updates";
 import "./UpdatesPanel.css";
 
 /**
@@ -18,7 +17,7 @@ export function UpdatesPanel({ lang, tier }: { readonly lang: Lang; readonly tie
           </h3>
           <ul className="updates-list">
             {day.ids.map((id) => (
-              <li key={id}>{translate(lang, `update.${id}`)}</li>
+              <li key={id}>{updateText(lang, id)}</li>
             ))}
           </ul>
         </section>

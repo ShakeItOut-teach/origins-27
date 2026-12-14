@@ -4,11 +4,20 @@
  * français et en anglais. Une note dit ce que le joueur voit changer, jamais comment il a été fait.
  * `shows` est l'élément de la table de déblocage dont elle parle : tant qu'il est fermé, la note
  * n'existe pas pour le joueur (règle n° 1, règle F-03).
+ *
+ * Une note qui présente un organite porte `organelle` : son texte dit `{organelle}`, que l'écran
+ * remplace par le nom de l'organite dans le mode de mots du joueur (G-34). Son `shows` est un
+ * élément du palier où l'organite s'ouvre, jamais d'avant.
  */
 import { z } from "zod";
-import { UI_ELEMENT_IDS } from "./ids";
+import { ORGANELLE_IDS, UI_ELEMENT_IDS } from "./ids";
 
 const UPDATE_IDS = [
+  "plasmidArrives",
+  "reticulumArrives",
+  "symbiosomeArrives",
+  "junctionsArrives",
+  "missingPath",
   "birthUpkeep",
   "stillMotion",
   "shorterTexts",
@@ -37,6 +46,7 @@ export const UpdatesSchema = z
       id: z.enum(UPDATE_IDS),
       date: DaySchema,
       shows: z.enum(UI_ELEMENT_IDS),
+      organelle: z.enum(ORGANELLE_IDS).optional(),
     }),
   )
   .refine((notes) => new Set(notes.map((note) => note.id)).size === notes.length, {
@@ -51,6 +61,16 @@ export const UpdatesSchema = z
 export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
+  { id: "plasmidArrives", date: "2026-12-14", shows: "buildQueue", organelle: "plasmid" },
+  {
+    id: "reticulumArrives",
+    date: "2026-12-14",
+    shows: "militaryResearch",
+    organelle: "reticulum",
+  },
+  { id: "symbiosomeArrives", date: "2026-12-14", shows: "companion", organelle: "symbiosome" },
+  { id: "junctionsArrives", date: "2026-12-14", shows: "alliances", organelle: "junctions" },
+  { id: "missingPath", date: "2026-12-14", shows: "evolutions" },
   { id: "birthUpkeep", date: "2026-12-14", shows: "troops" },
   { id: "stillMotion", date: "2026-12-14", shows: "cell" },
   { id: "shorterTexts", date: "2026-12-14", shows: "cell" },

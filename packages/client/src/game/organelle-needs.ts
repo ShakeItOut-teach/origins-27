@@ -3,6 +3,8 @@
  * liste de ce qui manque ; ce fichier la dit avec les noms du joueur (mots simples ou savants).
  */
 import type { OrganelleNeed } from "@o27/core";
+import type { OrganelleId } from "@o27/data";
+import { noteGesture } from "./gestures";
 import { translate } from "./text";
 import type { Lang } from "./text";
 
@@ -21,4 +23,40 @@ export function missingText(lang: Lang, missing: readonly OrganelleNeed[]): stri
     "{list}",
     items.join(translate(lang, "refusal.missingJoin")),
   );
+}
+
+/**
+ * La même phrase, en morceaux, pour l'écran : chaque bâtiment y devient un lien vers sa fiche.
+ * Le texte d'avant et d'après la liste vient de la même phrase traduite (règle F-07).
+ */
+export interface MissingParts {
+  readonly before: string;
+  readonly items: readonly { readonly organelle: OrganelleId; readonly text: string }[];
+  readonly join: string;
+  readonly after: string;
+}
+
+export function missingParts(lang: Lang, missing: readonly OrganelleNeed[]): MissingParts | null {
+  if (missing.length === 0) return null;
+  const [before = "", after = ""] = translate(lang, "refusal.missing").split("{list}");
+  return {
+    before,
+    items: missing.map((need) => ({ organelle: need.organelle, text: itemText(lang, need) })),
+    join: translate(lang, "refusal.missingJoin"),
+    after,
+  };
+}
+
+/**
+ * Un bâtiment du refus touché : ce qui est ouvert se ferme (G-18 : une fiche à la fois), le
+ * geste est compté (règle C-17), puis la fiche du bâtiment s’ouvre.
+ */
+export function followNeed(
+  organelle: OrganelleId,
+  open: (id: OrganelleId) => void,
+  onLeave?: () => void,
+): void {
+  onLeave?.();
+  noteGesture("missingBuildingLink");
+  open(organelle);
 }

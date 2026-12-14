@@ -120,7 +120,7 @@ export const enTutorials = {
   "tuto.Predator.know": "Hard to beat, they pay well.",
   "tuto.Evolve.title": "Evolutions",
   "tuto.Evolve.goal": "Express an evolution.",
-  "tuto.Evolve.know": "The {o:nucleus} expresses lasting bonuses for your cell.",
+  "tuto.Evolve.know": "The {o:plasmid} expresses lasting bonuses for your cell.",
   "tuto.Genes.title": "Your genes",
   "tuto.Genes.goal": "Open your genes.",
   "tuto.Genes.know":

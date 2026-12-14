@@ -3,7 +3,7 @@ import type { Order } from "@o27/data";
 import { chosenNode, drillTree } from "../game/researchTree";
 import type { Lang } from "../game/text";
 import { DrillDetail } from "./DrillDetail";
-import { OrganelleIcon } from "./icons";
+import { OrganelleGlyph } from "./OrganelleGlyph";
 import { useTreeChoice } from "../game/treeChoice";
 import { ResearchTree } from "./ResearchTree";
 
@@ -29,7 +29,7 @@ export function DrillPanel({ state, lang, onOrder, onOpenStore }: Props) {
         tree={tree}
         chosen={chosen?.id ?? null}
         onChoose={setTouched}
-        trunkIcon={<OrganelleIcon id="nursery" />}
+        trunkIcon={<OrganelleGlyph id="reticulum" />}
       />
       {chosen !== null && (
         <DrillDetail

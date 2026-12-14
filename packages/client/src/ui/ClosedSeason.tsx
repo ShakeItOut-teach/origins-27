@@ -35,7 +35,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { SLOT_POSITION } from "../cell/slots";
 import { CellCanvas } from "./OnDemandViews";
-import { OrganelleIcon } from "./icons";
+import { OrganelleGlyph } from "./OrganelleGlyph";
 import { PlateCard } from "./PlateCard";
 import "./ClosedSeason.css";
 
@@ -70,7 +70,7 @@ function FrozenLevels({ state, lang }: { readonly state: PlayerState; readonly l
       aria-label={organelleLevel(id, state.organelles[id], lang)}
       data-testid={`closed-level-${id}`}
     >
-      <OrganelleIcon id={id} />
+      <OrganelleGlyph id={id} />
       <span className="slot-level" aria-hidden="true">
         {levelTag(id, state.organelles[id], lang)}
       </span>

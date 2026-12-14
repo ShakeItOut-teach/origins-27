@@ -34,6 +34,8 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   slotNursery: id("slot-nursery"),
   slotWall: id("slot-wall"),
   sheetAction: id("sheet-action"),
+  // Le lien du refus « Il vous manque : Plasmide 1 », qui ouvre la fiche de l'organite (ADR 0104).
+  missingOrganelle: `button${startsWith("need-")}`,
   mutation: `button.mutation${startsWith("mutation-")}`,
   mutationConfirm: id("mutation-confirm"),
   place: `button.place:not(.place-prey)${startsWith("place-")}`,

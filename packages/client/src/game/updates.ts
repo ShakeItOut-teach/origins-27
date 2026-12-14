@@ -6,6 +6,7 @@
 import { UPDATES } from "@o27/data";
 import type { UpdateId } from "@o27/data";
 import { noteGesture } from "./gestures";
+import { isScience, translate } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
@@ -39,6 +40,19 @@ export function updateDays(lang: Lang, tier: number): UpdateDay[] {
     }
   }
   return days;
+}
+
+const NOTES = new Map(UPDATES.map((note) => [note.id, note] as const));
+
+/**
+ * Le texte d'une note. Celle qui présente un organite le nomme par sa clé `organelle.<id>.name`,
+ * dans le mode de mots du joueur : « Réticulum » ou « Réticulum rugueux » (G-34).
+ */
+export function updateText(lang: Lang, id: UpdateId, real: boolean = isScience()): string {
+  const text = translate(lang, `update.${id}`, real);
+  const organelle = NOTES.get(id)?.organelle;
+  if (organelle === undefined) return text;
+  return text.replace("{organelle}", translate(lang, `organelle.${organelle}.name`, real));
 }
 
 /** Ouvre la page « Nouveautés » depuis le menu, et compte l'ouverture (règle C-17). */

@@ -1,10 +1,24 @@
+import type { OrganelleId } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
-import { missingText } from "./organelle-needs";
+import { countGesturesOn, pendingGestures } from "./gestures";
+import { followNeed, missingParts, missingText } from "./organelle-needs";
 import { setScience } from "./text";
 
 afterEach(() => {
   setScience(true);
+  countGesturesOn(null);
 });
+
+/** Un rangement en mémoire, pour lire les gestes comptés. */
+function memory() {
+  const items = new Map<string, string>();
+  return {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      items.set(key, value);
+    },
+  };
+}
 
 describe("le refus qui dit le chemin (ADR 0104)", () => {
   it("nomme chaque bâtiment qui manque, avec son niveau, dans les mots du joueur", () => {
@@ -30,5 +44,44 @@ describe("le refus qui dit le chemin (ADR 0104)", () => {
 
   it("ne dit rien quand rien ne manque", () => {
     expect(missingText("fr", [])).toBeNull();
+  });
+});
+
+describe("le refus en morceaux, chaque bâtiment un lien (ADR 0104)", () => {
+  it("garde la phrase entière : le début, les bâtiments, la virgule, la fin", () => {
+    setScience(false);
+    const parts = missingParts("fr", [
+      { organelle: "wall", level: 8 },
+      { organelle: "lysosome", level: 7 },
+    ]);
+    expect(parts).toEqual({
+      before: "Il vous manque : ",
+      items: [
+        { organelle: "wall", text: "Paroi 8" },
+        { organelle: "lysosome", text: "Estomac 7" },
+      ],
+      join: ", ",
+      after: "",
+    });
+    const english = missingParts("en", [{ organelle: "junctions", level: 1 }]);
+    expect(english?.before).toBe("You are missing: ");
+    expect(english?.items[0]?.text).toBe("Junctions 1");
+  });
+
+  it("ne dit rien quand rien ne manque", () => {
+    expect(missingParts("fr", [])).toBeNull();
+  });
+});
+
+describe("un bâtiment du refus touché est compté (règle C-17)", () => {
+  it("ferme ce qui est ouvert, puis ouvre la fiche, et compte `missingBuildingLink`", () => {
+    const shelf = memory();
+    countGesturesOn(shelf);
+    const steps: string[] = [];
+    const open = (id: OrganelleId) => steps.push(`open:${id}`);
+    followNeed("plasmid", open, () => steps.push("leave"));
+    followNeed("wall", open);
+    expect(steps).toEqual(["leave", "open:plasmid", "open:wall"]);
+    expect(pendingGestures(shelf)).toEqual({ missingBuildingLink: 2 });
   });
 });

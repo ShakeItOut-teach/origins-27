@@ -1,10 +1,17 @@
-import { companionEffects, companionForm, companionPoints, shareOffer } from "@o27/core";
+import {
+  companionEffects,
+  companionForm,
+  companionPoints,
+  orderNeeds,
+  shareOffer,
+} from "@o27/core";
 import type { Companion, PlayerState } from "@o27/core";
 import { BALANCE, GENE_FAMILIES } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { formatAmount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
+import { MissingBuildings } from "./MissingBuildings";
 
 interface Props {
   readonly state: PlayerState;
@@ -36,11 +43,15 @@ export function CompanionPanel({ state, lang, onOrder }: Props) {
         <p className="sheet-role" data-testid="companion-none">
           {t("state.noCompanion")}
         </p>
+        {/* On l'apprivoise sur la carte, s'il a une maison : le Symbiosome (ADR 0104). */}
+        <MissingBuildings lang={lang} missing={orderNeeds(state, "tamePredator")} />
       </div>
     );
   }
 
   const points = companionPoints(companion);
+  // Partager un gène se fait au Symbiosome : sans lui, les boutons sont éteints (ADR 0104).
+  const needs = orderNeeds(state, "shareGene");
   const affinity = rules.species[companion.species]?.affinity;
   return (
     <div className="companion" data-testid="companion">
@@ -70,6 +81,7 @@ export function CompanionPanel({ state, lang, onOrder }: Props) {
           </li>
         ))}
       </ul>
+      {points < rules.adultAt && <MissingBuildings lang={lang} missing={needs} />}
       {points >= rules.adultAt ? (
         <p className="sheet-building">{t("state.grown")}</p>
       ) : (
@@ -88,7 +100,7 @@ export function CompanionPanel({ state, lang, onOrder }: Props) {
               <button
                 type="button"
                 className="button button-small"
-                disabled={offer.blocked !== null || poor}
+                disabled={offer.blocked !== null || poor || needs.length > 0}
                 data-testid={`share-${family}`}
                 onClick={() => {
                   onOrder({ type: "shareGene", family });

@@ -2,7 +2,8 @@
  * Les icônes gravées (charte Atlas, § 7 ; ADR 0089). Sur le papier : trait d'encre, ombre à
  * l'encre, lavis des quatre couleurs de la charte (§ 3) ou du brun de l'encre pâle. Sur la
  * planche noire d'un bouton ouvert : trait couleur d'os, ombre plus noire que la planche, lavis
- * des mêmes couleurs éclaircies pour la planche.
+ * des mêmes couleurs éclaircies pour la planche. Le médaillon d'un bâtiment, posé sur la
+ * cellule, est lui aussi une planche noire.
  */
 .glyph {
   --glyph-paper: var(--paper);
@@ -28,7 +29,8 @@
 }
 
 .is-on .glyph,
-.is-open .glyph {
+.is-open .glyph,
+.slot .glyph {
   --glyph-paper: var(--plate);
   --glyph-shade: var(--plate-shadow);
   --glyph-wash-opacity: 0.6;

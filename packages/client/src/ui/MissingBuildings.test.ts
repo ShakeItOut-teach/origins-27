@@ -1,0 +1,43 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, describe, expect, it } from "vitest";
+import { setScience } from "../game/text";
+import { MissingBuildings } from "./MissingBuildings";
+
+afterEach(() => {
+  setScience(true);
+});
+
+const render = (missing: Parameters<typeof MissingBuildings>[0]["missing"]): string =>
+  renderToStaticMarkup(createElement(MissingBuildings, { lang: "fr", missing }));
+
+/** Le texte lu, sans les balises. */
+const words = (html: string): string => html.replace(/<[^>]*>/g, "");
+
+describe("le refus qui dit le chemin, avant de toucher (ADR 0104, G-38)", () => {
+  it("nomme le bâtiment qui manque, son niveau, et en fait un lien vers sa fiche", () => {
+    setScience(false);
+    const html = render([{ organelle: "plasmid", level: 1 }]);
+    expect(words(html)).toBe("Il vous manque : Plasmide 1");
+    expect(html).toMatch(
+      /<button type="button" class="link-button[^"]*" data-testid="need-plasmid"/,
+    );
+    // Le pictogramme du bâtiment, gravé : le même que sur la cellule (G-04).
+    expect(html).toContain('data-glyph="organelle-plasmid"');
+  });
+
+  it("dit une liste de plusieurs bâtiments, chacun son lien", () => {
+    setScience(false);
+    const html = render([
+      { organelle: "wall", level: 8 },
+      { organelle: "lysosome", level: 7 },
+    ]);
+    expect(words(html)).toBe("Il vous manque : Paroi 8, Estomac 7");
+    expect(html).toContain('data-testid="need-wall"');
+    expect(html).toContain('data-testid="need-lysosome"');
+  });
+
+  it("ne montre rien quand rien ne manque", () => {
+    expect(render([])).toBe("");
+  });
+});

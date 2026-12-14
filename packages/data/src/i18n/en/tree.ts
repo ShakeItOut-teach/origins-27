@@ -7,7 +7,6 @@ export const enTree = {
   "tree.node.state": "{name}, level {n} of {m}. {state}.",
   "tree.caption.running": "Expressing",
   "tree.state.running": "Being expressed now",
-  "tree.state.notBuilt": "You need a Nucleus first",
   "tree.state.maxed": "Highest level reached",
   "tree.boost": "Speed up by {t} · {n} in stock",
   "tree.percent.up": "+{n}%",

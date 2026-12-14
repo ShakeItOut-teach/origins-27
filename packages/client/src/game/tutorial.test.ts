@@ -193,6 +193,33 @@ describe("les étapes d'un tuto", () => {
     });
     expect(ringTarget(step, () => false)).toBeNull();
   });
+
+  it("« Évoluer » et « Recherche militaire » mènent d'abord à bâtir l'organite qui manque (ADR 0104)", () => {
+    for (const [id, act, node] of [
+      ["Evolve", "express", "evolution"],
+      ["Drill", "drillBuy", "drill"],
+    ] as const) {
+      const step = tutorialOf(id).steps.find((one) => "touch" in one);
+      if (step === undefined) throw new Error(id);
+      // L'organite bâti : le bouton qui agit.
+      expect(ringTarget(step, (mark) => mark === act || mark === node)).toEqual({
+        kind: "mark",
+        mark: act,
+      });
+      // Il manque : le lien du refus, qui ouvre la fiche de l'organite…
+      expect(ringTarget(step, (mark) => mark === "missingOrganelle" || mark === node)).toEqual({
+        kind: "mark",
+        mark: "missingOrganelle",
+      });
+      // … puis, sa fiche ouverte, le bouton qui le bâtit.
+      expect(ringTarget(step, (mark) => mark === "sheetAction")).toEqual({
+        kind: "mark",
+        mark: "sheetAction",
+      });
+      // Sinon, l'arbre : la case qui ouvre le détail.
+      expect(ringTarget(step, (mark) => mark === node)).toEqual({ kind: "mark", mark: node });
+    }
+  });
 });
 
 describe("les mesures et les textes", () => {

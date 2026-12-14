@@ -44,6 +44,7 @@ export const TUTORIAL_MARKS = [
   "slotNursery",
   "slotWall",
   "sheetAction",
+  "missingOrganelle",
   "mutation",
   "mutationConfirm",
   "place",
@@ -180,7 +181,8 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   {
     id: "Evolve",
     ui: ["evolutions"],
-    steps: [at("researchCell"), touch("express", "evolution")],
+    // Sans Plasmide, le refus le nomme : son lien ouvre la fiche, qui le bâtit (ADR 0104).
+    steps: [at("researchCell"), touch("express", "sheetAction", "missingOrganelle", "evolution")],
   },
   { id: "Genes", ui: ["genome"], steps: [at("researchGenes")] },
   { id: "RankTwo", ui: ["rank2Troops"], steps: [at("cell"), touch("trainRankTwo", "slotNursery")] },
@@ -188,7 +190,8 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   {
     id: "Drill",
     ui: ["militaryResearch"],
-    steps: [at("researchTroops"), touch("drillBuy", "drill")],
+    // Sans Réticulum, même chemin : le refus, la fiche, le chantier (ADR 0104).
+    steps: [at("researchTroops"), touch("drillBuy", "sheetAction", "missingOrganelle", "drill")],
   },
   { id: "Events", ui: ["zoneEvents"], steps: [at("events")] },
   { id: "Banner", ui: ["alliances"], steps: [at("allianceTechs"), touch("donate")] },

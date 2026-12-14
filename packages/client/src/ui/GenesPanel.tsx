@@ -1,10 +1,11 @@
-import { mutationPool, nextMutationPrice } from "@o27/core";
+import { mutationPool, nextMutationPrice, orderNeeds } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { chosenNode, geneTree } from "../game/researchTree";
 import { formatAmount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { GeneDetail } from "./GeneDetail";
+import { MissingBuildings } from "./MissingBuildings";
 import { MissingHint } from "./MissingHint";
 import { useTreeChoice } from "../game/treeChoice";
 import { ResearchTree } from "./ResearchTree";
@@ -29,6 +30,8 @@ export function GenesPanel({ state, lang, families, onOrder }: Props) {
   const price = nextMutationPrice(state);
   const left = mutationPool(state).length;
   const poor = state.resources.proteins < price;
+  // Les mutations se vendent au Plasmide : sans lui, le bouton est éteint et dit pourquoi (ADR 0104).
+  const needs = orderNeeds(state, "buyMutation");
   const tree = geneTree(state, lang, families);
   const chosen = chosenNode(tree, touched);
 
@@ -49,6 +52,7 @@ export function GenesPanel({ state, lang, families, onOrder }: Props) {
       ) : (
         state.mutationOffer === null && (
           <div className="genes-buy">
+            <MissingBuildings lang={lang} missing={needs} />
             <MissingHint
               state={state}
               cost={{ sugar: 0, bricks: 0, proteins: price }}
@@ -57,7 +61,7 @@ export function GenesPanel({ state, lang, families, onOrder }: Props) {
             <button
               type="button"
               className="mutate"
-              disabled={poor}
+              disabled={poor || needs.length > 0}
               data-testid="mutate"
               onClick={() => {
                 onOrder({ type: "buyMutation" });

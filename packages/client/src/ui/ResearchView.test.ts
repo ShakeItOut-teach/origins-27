@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { ResearchPart } from "../game/research";
 import { translate } from "../game/text";
+import { tutorialText } from "../game/tutorial";
 import { ResearchView } from "./ResearchView";
 
 /**
@@ -16,10 +17,10 @@ import { ResearchView } from "./ResearchView";
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 12 * DAY_MS;
 
-/** Un joueur du palier 8, son Noyau au niveau donné. */
-function player(nucleus: number): PlayerState {
+/** Un joueur du palier 8, son Plasmide (qui exprime les évolutions, ADR 0104) au niveau donné. */
+function player(plasmid: number): PlayerState {
   const base = createPlayer(7, SEASON, NOW, { worldSeed: 3, slot: 4 });
-  return { ...base, tier: 8, organelles: { ...base.organelles, nucleus } };
+  return { ...base, tier: 8, organelles: { ...base.organelles, nucleus: 3, plasmid } };
 }
 
 function page(part: ResearchPart, state: PlayerState, families = false): string {
@@ -36,9 +37,9 @@ function page(part: ResearchPart, state: PlayerState, families = false): string 
   );
 }
 
-/** Une phrase telle que React l'écrit dans la page. */
+/** Une phrase telle que React l'écrit dans la page, le nom des organites mis (`{o:…}`). */
 function written(key: TextKey): string {
-  return translate("fr", key)
+  return tutorialText(translate("fr", key), (inner) => translate("fr", inner))
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -62,14 +63,25 @@ function expectFolded(html: string, key: TextKey): void {
 }
 
 describe("l'onglet Évoluer, ses aides repliées", () => {
-  it("cellule, Noyau bâti : la règle du Noyau est derrière le « ? », pas en clair dessous", () => {
-    expectFolded(page("cell", player(2)), "research.cell.text");
+  it("cellule, Plasmide bâti : sa règle est derrière le « ? », pas en clair dessous", () => {
+    const html = page("cell", player(2));
+    expectFolded(html, "research.cell.text");
+    // Le nom vient de la clé de l'organite, jamais écrit en dur (G-34).
+    expect(html).toContain("Le niveau du Plasmide fixe");
+    expect(html).not.toContain("{o:");
   });
 
-  it("cellule sans Noyau : pas de « ? », ce qui manque est écrit en clair", () => {
+  it("cellule sans Plasmide : pas de « ? », le refus nomme le Plasmide, en lien", () => {
     const html = page("cell", player(0));
     expect(html).not.toContain('data-testid="help-fold"');
-    expect(copies(html, "research.cell.needsNucleus")).toBe(1);
+    // Une seule fois : dans le détail de l'évolution, sous le bouton qui l'exprimerait.
+    const refusals = html.match(
+      /data-testid="missing-buildings">Il vous manque : <button[^>]*data-testid="need-plasmid"/g,
+    );
+    expect(refusals).toHaveLength(1);
+    // Le chemin vers le Plasmide, et plus vers le Noyau.
+    expect(html).toContain('data-testid="research-plasmid"');
+    expect(html).not.toContain('data-testid="research-nucleus"');
     expect(copies(html, "research.cell.text")).toBe(0);
   });
 

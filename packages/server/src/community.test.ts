@@ -89,6 +89,12 @@ describe("ce que le serveur note d'une visite", () => {
     );
   });
 
+  it("les liens vers les bâtiments sont comptés : « On y trouve » et « Il vous manque » (ADR 0104)", () => {
+    const state = player(3);
+    const gestures = { buildingHomeLink: 2, missingBuildingLink: 1 };
+    expect(describeVisit(ALICE, state, state.now, { info, gestures }).gestures).toEqual(gestures);
+  });
+
   it("une source qui n'est pas un mot court de notre choix est refusée", () => {
     const state = player(3);
     for (const source of ["Discord", "a b", "x".repeat(25), "<script>"]) {

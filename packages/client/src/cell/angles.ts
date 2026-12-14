@@ -1,7 +1,16 @@
 import type { OrganelleId } from "@o27/data";
 
-/** Où chaque organite se loge dans la cellule (angle en radians). */
-export const ORGANELLE_ANGLE: Readonly<Record<OrganelleId, number>> = {
+/**
+ * Les organites dessinés dans le cytoplasme. Les quatre bâtiments de l'ADR 0104 (Plasmide,
+ * Réticulum, Symbiosome, Jonctions) ne s'y dessinent pas encore : leur médaillon les montre.
+ */
+export type DrawnOrganelle = Exclude<
+  OrganelleId,
+  "plasmid" | "reticulum" | "symbiosome" | "junctions"
+>;
+
+/** Où chaque organite dessiné se loge dans la cellule (angle en radians). */
+export const ORGANELLE_ANGLE: Readonly<Record<DrawnOrganelle, number>> = {
   mitochondrion: (-145 * Math.PI) / 180,
   vacuole: (-35 * Math.PI) / 180,
   cilia: (145 * Math.PI) / 180,
@@ -13,10 +22,4 @@ export const ORGANELLE_ANGLE: Readonly<Record<OrganelleId, number>> = {
   nucleus: 0,
   lysosome: (168 * Math.PI) / 180,
   receptor: (118 * Math.PI) / 180,
-  // Provisoire (ADR 0104) : les quatre bâtiments nouveaux prennent la place d’un voisin, en
-  // attendant que l’interface leur en donne une.
-  plasmid: (-145 * Math.PI) / 180,
-  reticulum: (35 * Math.PI) / 180,
-  symbiosome: (90 * Math.PI) / 180,
-  junctions: (118 * Math.PI) / 180,
 };

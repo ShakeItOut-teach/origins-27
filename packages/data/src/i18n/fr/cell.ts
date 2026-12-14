@@ -42,8 +42,7 @@ export const frCell = {
     "Digère les proies : un dixième de protéines en plus par niveau, à chaque chasse.",
   "label.evolutions": "Évolutions",
   "action.express": "Exprimer",
-  "state.needsNucleus": "Noyau de niveau {n} requis",
-  "state.researching": "Le Noyau exprime déjà une évolution",
+  "state.researching": "Le {o:plasmid} exprime déjà une évolution",
   "evolution.done": "Évolution exprimée",
   "branch.combat": "Combat",
   "branch.defense": "Défense",
@@ -156,16 +155,13 @@ export const frCell = {
   "research.helpFoldMark": "?",
   "research.notBuilt": "pas encore construit",
   "research.cell.text":
-    "Le niveau du Noyau fixe jusqu’où chaque évolution peut aller. Une seule évolution s’exprime à la fois.",
-  "research.cell.needsNucleus":
-    "Construisez d’abord le Noyau, au centre de la cellule : c’est lui qui exprime les évolutions.",
+    "Le niveau du {o:plasmid} fixe jusqu’où chaque évolution peut aller. Une seule évolution s’exprime à la fois.",
   "research.genes.text":
     "Une mutation ajoute un gène à votre organisme. Elle se paie en protéines, que l’on gagne en chassant.",
   "research.genes.families":
     "Chaque mutation appartient à une famille. Deux gènes d’une même famille : une cellule fille de rang 2. Trois gènes : une lignée, et son avantage.",
   "research.genes.all": "Vous portez tous les gènes de cette saison.",
   "research.genes.none": "Aucun gène pour l’instant.",
-  "research.seeEvolutions": "Voir les évolutions",
   "research.seeDrills": "Recherche militaire",
   "resource.sheet.cap": "Votre réserve en garde au plus {n}.",
   "resource.sheet.full":

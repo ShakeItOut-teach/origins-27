@@ -5,7 +5,6 @@ export const frTree = {
   "tree.node.state": "{name}, niveau {n} sur {m}. {state}.",
   "tree.caption.running": "S’exprime",
   "tree.state.running": "S’exprime en ce moment",
-  "tree.state.notBuilt": "Il faut d’abord un Noyau",
   "tree.state.maxed": "Niveau le plus haut atteint",
   "tree.boost": "Accélérer de {t} · {n} en réserve",
   "tree.percent.up": "+{n} %",

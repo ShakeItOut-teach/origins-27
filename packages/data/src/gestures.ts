@@ -40,7 +40,9 @@ import { UPDATE_GESTURES } from "./updates";
  * production ne les nourrirait plus (ADR 0103). `updatesOpen` : la page des notes de mise à
  * jour ouverte (ADR 0100, point 8). `autoHarvestNotice` : la fenêtre de la récolte automatique ouverte en
  * l’activant ; `autoHarvestUnderstood` : « J’ai compris » coché, elle ne s’ouvrira plus sur cet
- * appareil (ADR 0101).
+ * appareil (ADR 0101). `buildingHomeLink` : un lien « On y trouve » de la fiche d’un bâtiment touché,
+ * qui mène à l’onglet qui l’accueille ; `missingBuildingLink` : un bâtiment nommé par le refus
+ * « Il vous manque » touché, qui ouvre sa fiche (ADR 0104).
  */
 export const GESTURES = [
   "goTo",
@@ -104,6 +106,8 @@ export const GESTURES = [
   "birthsOutrun",
   "autoHarvestNotice",
   "autoHarvestUnderstood",
+  "buildingHomeLink",
+  "missingBuildingLink",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,

@@ -6,7 +6,7 @@ import { leftHoles } from "../game/doneAt";
 import { formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EvolutionDetail } from "./EvolutionDetail";
-import { OrganelleIcon } from "./icons";
+import { OrganelleGlyph } from "./OrganelleGlyph";
 import { useTreeChoice } from "../game/treeChoice";
 import { ResearchTree } from "./ResearchTree";
 import { UndoButton } from "./UndoButton";
@@ -61,7 +61,7 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore }: Props) {
         tree={tree}
         chosen={chosen?.id ?? null}
         onChoose={setTouched}
-        trunkIcon={<OrganelleIcon id="nucleus" />}
+        trunkIcon={<OrganelleGlyph id="plasmid" />}
       />
       {chosen !== null && (
         <EvolutionDetail

@@ -6,7 +6,8 @@ import { returnView } from "../game/returnSummary";
 import { formatAway, formatCount, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { Dialog } from "./Dialog";
-import { OrganelleIcon, ResourceIcon } from "./icons";
+import { ResourceIcon } from "./icons";
+import { OrganelleGlyph } from "./OrganelleGlyph";
 import { ReturnTable } from "./ReturnTable";
 import type { ReturnCell } from "./ReturnTable";
 import "./ReturnSummary.css";
@@ -85,7 +86,7 @@ export function ReturnSummary({ summary, tier, lang, onContinue }: Props) {
             ))}
             {view.built.map((done) => (
               <li key={done.organelle} data-testid={`return-built-${done.organelle}`}>
-                <OrganelleIcon id={done.organelle} />
+                <OrganelleGlyph id={done.organelle} />
                 {t("return.built")
                   .replace("{name}", t(`organelle.${done.organelle}.name`))
                   .replace("{n}", String(done.level))}

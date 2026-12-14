@@ -1,4 +1,4 @@
-import { drillMaxLevel, drillOffer } from "@o27/core";
+import { drillMaxLevel, drillOffer, orderNeeds } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { DrillId, Order } from "@o27/data";
 import { shortfalls } from "../game/missing";
@@ -6,6 +6,7 @@ import { drillEffect, fillText } from "../game/researchTree";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
+import { MissingBuildings } from "./MissingBuildings";
 import { MissingHint } from "./MissingHint";
 import { StorageHint } from "./StorageHint";
 import { TreeDetail } from "./TreeDetail";
@@ -25,6 +26,9 @@ interface Props {
 export function DrillDetail({ state, lang, id, onOrder, onOpenStore }: Props) {
   const offer = drillOffer(state, id);
   const poor = shortfalls(state, offer.cost).length > 0;
+  // Les entraînements se font au Réticulum : sans lui, le refus le nomme, en lien (ADR 0104).
+  const needs = orderNeeds(state, "drill");
+  const open = offer.blocked === null && needs.length === 0;
   const tag = fillText(translate(lang, "tree.level"), { n: state.drills[id], m: drillMaxLevel() });
   return (
     <TreeDetail title={translate(lang, `drill.${id}.name`)} tag={tag} testId="drill-detail">
@@ -35,11 +39,12 @@ export function DrillDetail({ state, lang, id, onOrder, onOpenStore }: Props) {
       {offer.blocked === "maxLevel" && (
         <p className="tree-detail-note">{translate(lang, "sheet.maxed")}</p>
       )}
-      {offer.blocked === null && (
+      {offer.blocked === null && <MissingBuildings lang={lang} missing={needs} />}
+      {open && (
         <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
       )}
-      {offer.blocked === null && <MissingHint state={state} cost={offer.cost} lang={lang} />}
-      {offer.blocked === null && (
+      {open && <MissingHint state={state} cost={offer.cost} lang={lang} />}
+      {open && (
         <div className="tree-detail-act">
           <CostLine state={state} cost={offer.cost} lang={lang} />
           <button
