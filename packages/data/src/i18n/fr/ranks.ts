@@ -1,19 +1,21 @@
 /**
- * Textes français des rangs des cellules filles (lot 3, ADR 0104, décision 6B) : chaque rang
- * s'ouvre par une recherche au Réticulum, une fois ses organites au bon niveau. Les noms des
- * organites passent par leur clé (`{o}`), jamais écrits ici (G-34).
+ * Textes français des niveaux des cellules filles (lot 3, ADR 0104, décision 6B) : chaque niveau
+ * s'ouvre par une recherche au Réticulum, une fois ses organites assez hauts. Le jeu dit « niveau »,
+ * jamais « rang » (G-34, ADR 0107) ; hors du bloc qui les titre, la phrase nomme les cellules
+ * filles, pour ne pas confondre avec le niveau d'un organite. Les noms des organites passent par
+ * leur clé (`{o}`), jamais écrits ici.
  */
 export const frRanks = {
-  "ranks.title": "Rangs des cellules filles",
-  "ranks.acquired": "Rang acquis : {n}",
-  "ranks.next": "Rang {n}",
+  "ranks.title": "Niveaux des cellules filles",
+  "ranks.acquired": "Niveau acquis : {n}",
+  "ranks.next": "Niveau {n}",
   "ranks.opens": "Ouvre : {list}",
-  "ranks.action": "Rechercher le rang {n}",
-  "ranks.running": "Recherche du rang {n} en cours",
-  "ranks.all": "Tous les rangs sont acquis.",
-  "ranks.path": "Rang {n} : recherche au {o}",
-  "ranks.pathRunning": "Rang {n} : recherche en cours, {d}",
-  "ranks.done": "Rang {n} acquis",
+  "ranks.action": "Rechercher le niveau {n}",
+  "ranks.running": "Recherche du niveau {n} en cours",
+  "ranks.all": "Tous les niveaux sont acquis.",
+  "ranks.path": "Cellules filles de niveau {n} : recherche au {o}",
+  "ranks.pathRunning": "Cellules filles de niveau {n} : recherche en cours, {d}",
+  "ranks.done": "Niveau {n} des cellules filles acquis",
   "ranks.doneText": "Ses cellules filles rejoignent la liste des naissances.",
-  "gesture.rankPathLink": "Cellules filles : chemin du rang suivant touché",
+  "gesture.rankPathLink": "Cellules filles : chemin du niveau suivant touché",
 } as const;

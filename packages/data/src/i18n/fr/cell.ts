@@ -159,7 +159,7 @@ export const frCell = {
   "research.genes.text":
     "Une mutation ajoute un gène à votre organisme. Elle se paie en protéines, que l’on gagne en chassant.",
   "research.genes.families":
-    "Chaque mutation appartient à une famille. Deux gènes d’une même famille\u00A0: une cellule fille de rang 2, ce rang une fois recherché. Trois gènes\u00A0: une lignée, et son avantage.",
+    "Chaque mutation appartient à une famille. Deux gènes d’une même famille\u00A0: une cellule fille de niveau 2, ce niveau une fois recherché. Trois gènes\u00A0: une lignée, et son avantage.",
   "research.genes.all": "Vous portez tous les gènes de cette saison.",
   "research.genes.none": "Aucun gène pour l’instant.",
   "research.seeDrills": "Recherche militaire",

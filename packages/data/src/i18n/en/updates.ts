@@ -10,7 +10,7 @@ export const enUpdates = {
   "update.nucleusRotation":
     "{organelle}: to go up a level, it asks for other organelles at the right level, never quite the same ones. Its sheet says which are missing.",
   "update.rankResearch":
-    "Stronger daughter cells open rank by rank, through a research at the {organelle}, as soon as your organelles reach the level asked, without waiting for a date.",
+    "Stronger daughter cells open level by level, through a research at the {organelle}, as soon as your organelles are high enough, without waiting for a date.",
   "update.plasmidArrives":
     "New organelle: {organelle}. The higher its level, the cheaper a mutation.",
   "update.reticulumArrives":

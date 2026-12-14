@@ -124,11 +124,11 @@ export const enTutorials = {
   "tuto.Genes.title": "Your genes",
   "tuto.Genes.goal": "Open your genes.",
   "tuto.Genes.know":
-    "Genes of one family open a rank 2 cell, once that rank is researched. At {lineageGenes}: a lineage, and its advantage.",
-  "tuto.RankTwo.title": "Rank 2",
-  "tuto.RankTwo.goal": "Start the rank 2 research at the {o:reticulum}.",
+    "Genes of one family open a level 2 daughter cell, once that level is researched. At {lineageGenes}: a lineage, and its advantage.",
+  "tuto.RankTwo.title": "Daughter cells, level 2",
+  "tuto.RankTwo.goal": "Research daughter cell level 2.",
   "tuto.RankTwo.know":
-    "Each rank asks for organelles at the right level, then its research. Its stronger daughter cells then open with your genes.",
+    "Each daughter cell level asks for organelles high enough, then its research. Its stronger daughter cells then open with your genes.",
   "tuto.Companion.title": "The companion",
   "tuto.Companion.goal": "Open the companion page.",
   "tuto.Companion.know":
@@ -148,10 +148,10 @@ export const enTutorials = {
   "tuto.Gazette.title": "The Gazette",
   "tuto.Gazette.goal": "Open today’s Gazette.",
   "tuto.Gazette.know": "Every day, what happened in the ocean. Copy it to share it.",
-  "tuto.RankThree.title": "Higher ranks",
+  "tuto.RankThree.title": "Stronger daughter cells",
   "tuto.RankThree.goal": "Open military research.",
   "tuto.RankThree.know":
-    "Each rank asks for higher organelles than the last, then its research at the {o:reticulum}, one at a time.",
+    "Each daughter cell level asks for higher organelles than the last, then its research at the {o:reticulum}, one at a time.",
   "tuto.Species.title": "Your species",
   "tuto.Species.goal": "Open your species page.",
   "tuto.Species.know": "Its name comes from what you did: genes, zone, banner.",

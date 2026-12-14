@@ -4,16 +4,16 @@
  * key (`{o}`), never written here (G-34).
  */
 export const enRanks = {
-  "ranks.title": "Daughter cell ranks",
-  "ranks.acquired": "Rank reached: {n}",
-  "ranks.next": "Rank {n}",
+  "ranks.title": "Daughter cell levels",
+  "ranks.acquired": "Level reached: {n}",
+  "ranks.next": "Level {n}",
   "ranks.opens": "Opens: {list}",
-  "ranks.action": "Research rank {n}",
-  "ranks.running": "Researching rank {n}",
-  "ranks.all": "Every rank is reached.",
-  "ranks.path": "Rank {n}: research at the {o}",
-  "ranks.pathRunning": "Rank {n}: research under way, {d}",
-  "ranks.done": "Rank {n} reached",
+  "ranks.action": "Research level {n}",
+  "ranks.running": "Researching level {n}",
+  "ranks.all": "Every level is reached.",
+  "ranks.path": "Level {n} daughter cells: research at the {o}",
+  "ranks.pathRunning": "Level {n} daughter cells: research under way, {d}",
+  "ranks.done": "Daughter cell level {n} reached",
   "ranks.doneText": "Its daughter cells join the list of births.",
-  "gesture.rankPathLink": "Daughter cells: next rank path tapped",
+  "gesture.rankPathLink": "Daughter cells: next level path tapped",
 } as const;

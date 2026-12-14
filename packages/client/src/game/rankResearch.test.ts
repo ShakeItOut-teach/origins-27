@@ -109,13 +109,19 @@ describe("où en est le joueur", () => {
 describe("au Centrosome, le repère du rang suivant (F-03)", () => {
   it("dit le chemin : la recherche, au Réticulum nommé dans les mots du joueur", () => {
     setScience(false);
-    expect(rankPathText(player(1), "fr")).toBe("Rang 2\u00A0: recherche au Réticulum");
+    expect(rankPathText(player(1), "fr")).toBe(
+      "Cellules filles de niveau 2\u00A0: recherche au Réticulum",
+    );
     setScience(true);
-    expect(rankPathText(player(1), "en")).toBe("Rank 2: research at the Rough reticulum");
+    expect(rankPathText(player(1), "en")).toBe(
+      "Level 2 daughter cells: research at the Rough reticulum",
+    );
   });
 
   it("une recherche en cours : le temps qui reste", () => {
-    expect(rankPathText(researched(player(4)), "fr")).toMatch(/^Rang 2\s: recherche en cours, /);
+    expect(rankPathText(researched(player(4)), "fr")).toMatch(
+      /^Cellules filles de niveau 2\s: recherche en cours, /,
+    );
   });
 
   it("rien avant le palier des rangs, rien quand tout est acquis", () => {

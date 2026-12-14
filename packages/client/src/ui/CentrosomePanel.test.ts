@@ -202,7 +202,7 @@ describe("le chemin du rang suivant, sous les cellules filles (lot 3, F-03)", ()
   it("le rang 2 acquis : le rang 3 se recherche au Réticulum, et ses cellules n'ont pas de ligne", () => {
     const html = panel(player(true));
     expect(html).toMatch(
-      /<button type="button" class="link-button rank-path" data-testid="rank-path">.*Rang 3\s: recherche au Réticulum rugueux<\/button>/,
+      /<button type="button" class="link-button rank-path" data-testid="rank-path">.*Cellules filles de niveau 3\s: recherche au Réticulum rugueux<\/button>/,
     );
     expect(html).toContain('data-glyph="organelle-reticulum"');
     expect(html).not.toContain('data-testid="train-rotifer"');

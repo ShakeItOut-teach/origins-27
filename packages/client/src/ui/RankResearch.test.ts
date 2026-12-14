@@ -46,9 +46,11 @@ describe("les rangs des cellules filles, au Réticulum", () => {
   it("dit le rang acquis, sur une étiquette, et le rang suivant avec ses cellules filles", () => {
     setScience(false);
     const html = render(player(1));
-    expect(words(html)).toContain("Rang acquis\u00A0: 1");
-    expect(html).toContain('class="rank-research-tag">1<');
-    expect(words(html)).toContain("Rang 2");
+    expect(words(html)).toContain("Niveau acquis\u00A0: 1");
+    expect(html).toContain('class="rank-research-tag is-rank-1">1<');
+    expect(words(html)).toContain("Niveau 2");
+    // Le niveau suivant porte l'étiquette à sa couleur (ADR 0107).
+    expect(html).toContain('class="rank-research-tag is-rank-2">2<');
     expect(words(html)).toContain("Venimeuse");
   });
 
@@ -59,7 +61,7 @@ describe("les rangs des cellules filles, au Réticulum", () => {
     expect(html).toContain('data-testid="need-reticulum"');
     expect(html).toContain('data-testid="need-nursery"');
     expect(goButton(html)).toContain('disabled=""');
-    expect(words(html)).toContain("Rechercher le rang 2");
+    expect(words(html)).toContain("Rechercher le niveau 2");
   });
 
   it("tout au bon niveau : le prix, la durée, et le bouton qui envoie la recherche", () => {
@@ -80,14 +82,14 @@ describe("les rangs des cellules filles, au Réticulum", () => {
     const result = applyOrder(start, { type: "researchRank" }, start.now);
     if (!result.ok) throw new Error(result.error);
     const html = render(result.state);
-    expect(words(html)).toContain("Recherche du rang 2 en cours");
+    expect(words(html)).toContain("Recherche du niveau 2 en cours");
     expect(html).toContain('class="rank-research-timer"');
     expect(html).not.toContain('data-testid="rank-research-go"');
   });
 
   it("tous les rangs acquis : il le dit, sans rien à rechercher", () => {
     const html = render({ ...player(20), troopRank: 5 });
-    expect(words(html)).toContain("Tous les rangs sont acquis.");
+    expect(words(html)).toContain("Tous les niveaux sont acquis.");
     expect(html).not.toContain('data-testid="rank-next"');
   });
 });

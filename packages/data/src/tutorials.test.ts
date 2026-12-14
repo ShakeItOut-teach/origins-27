@@ -127,7 +127,10 @@ describe("les tutos", () => {
         const text = `${lang[`tuto.${id}.goal`] ?? ""} ${lang[`tuto.${id}.know`] ?? ""}`;
         const bare = text
           .replace(/\{[^}]*\}/g, "")
-          .replace(/rang \d|rank \d|1 toutes|1 every/g, "");
+          .replace(
+            /de niveau \d|niveau \d des cellules|level \d daughter|daughter cell level \d|1 toutes|1 every/g,
+            "",
+          );
         expect(bare, id).not.toMatch(/\d/);
         // Écrit en lettres, un réglage deviendrait faux au premier rééquilibrage (règle B-24).
         expect(bare, id).not.toMatch(

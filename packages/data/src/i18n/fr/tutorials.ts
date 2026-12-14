@@ -128,11 +128,11 @@ export const frTutorials = {
   "tuto.Genes.title": "Vos gènes",
   "tuto.Genes.goal": "Ouvrez vos gènes.",
   "tuto.Genes.know":
-    "Des gènes d’une même famille ouvrent une cellule de rang 2, ce rang une fois recherché. À {lineageGenes}\u00A0: une lignée, et son avantage.",
-  "tuto.RankTwo.title": "Le rang 2",
-  "tuto.RankTwo.goal": "Lancez la recherche du rang 2 au {o:reticulum}.",
+    "Des gènes d’une même famille ouvrent une cellule fille de niveau 2, ce niveau une fois recherché. À {lineageGenes}\u00A0: une lignée, et son avantage.",
+  "tuto.RankTwo.title": "Cellules filles, niveau 2",
+  "tuto.RankTwo.goal": "Recherchez le niveau 2 des cellules filles.",
   "tuto.RankTwo.know":
-    "Chaque rang demande des organites au bon niveau, puis sa recherche. Ses cellules filles, plus fortes, s’ouvrent ensuite avec vos gènes.",
+    "Chaque niveau de cellules filles demande des organites assez hauts, puis sa recherche. Ses cellules filles, plus fortes, s’ouvrent ensuite avec vos gènes.",
   "tuto.Companion.title": "Le compagnon",
   "tuto.Companion.goal": "Ouvrez la page du compagnon.",
   "tuto.Companion.know":
@@ -155,10 +155,10 @@ export const frTutorials = {
   "tuto.Gazette.title": "La Gazette",
   "tuto.Gazette.goal": "Ouvrez la Gazette du jour.",
   "tuto.Gazette.know": "Chaque jour, ce qui s’est passé dans l’océan. Copiez-la pour la partager.",
-  "tuto.RankThree.title": "Les rangs supérieurs",
+  "tuto.RankThree.title": "Des cellules filles plus fortes",
   "tuto.RankThree.goal": "Ouvrez la recherche militaire.",
   "tuto.RankThree.know":
-    "Chaque rang demande des organites plus hauts que le précédent, puis sa recherche au {o:reticulum}, une à la fois.",
+    "Chaque niveau de cellules filles demande des organites plus hauts que le précédent, puis sa recherche au {o:reticulum}, une à la fois.",
   "tuto.Species.title": "Votre espèce",
   "tuto.Species.goal": "Ouvrez la fiche de votre espèce.",
   "tuto.Species.know": "Son nom vient de ce que vous avez fait : gènes, zone, bannière.",

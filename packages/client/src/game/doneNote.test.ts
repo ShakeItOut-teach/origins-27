@@ -28,7 +28,7 @@ describe("la note d'une recherche achevée", () => {
       }),
     );
     expect(html).toContain('data-testid="rank-note"');
-    expect(html).toContain("Rang 3 acquis");
+    expect(html).toContain("Niveau 3 des cellules filles acquis");
     expect(html).toContain("Ses cellules filles rejoignent la liste des naissances.");
   });
 

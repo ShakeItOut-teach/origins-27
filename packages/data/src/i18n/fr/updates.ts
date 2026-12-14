@@ -11,7 +11,7 @@ export const frUpdates = {
   "update.nucleusRotation":
     "{organelle}\u00A0: pour monter d’un niveau, il demande d’autres organites au bon niveau, jamais tout à fait les mêmes. Sa fiche dit lesquels manquent.",
   "update.rankResearch":
-    "Les cellules filles plus fortes s’ouvrent rang par rang, par une recherche au {organelle}, dès que vos organites ont le niveau demandé, sans attendre une date.",
+    "Les cellules filles plus fortes s’ouvrent niveau par niveau, par une recherche au {organelle}, dès que vos organites sont assez hauts, sans attendre une date.",
   "update.plasmidArrives":
     "Nouvel organite\u00A0: {organelle}. Plus son niveau est haut, moins une mutation coûte.",
   "update.reticulumArrives":

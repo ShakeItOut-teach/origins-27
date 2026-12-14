@@ -22,6 +22,27 @@ interface Props {
 
 type Offer = Extract<RankStep, { readonly kind: "offer" }>;
 
+/**
+ * Le niveau des cellules filles sur son étiquette, à la couleur de ce niveau, comme au coin de
+ * chaque cellule fille (ADR 0107) : vert tendre, bleu clair, violet clair, ocre clair, l'encre au
+ * niveau 5. Le chiffre double la couleur (G-57).
+ */
+function LevelTag({ level }: { readonly level: number }) {
+  return <span className={`rank-research-tag is-rank-${String(level)}`}>{level}</span>;
+}
+
+/** Un texte à trou `{n}` dont le trou devient l'étiquette du niveau. */
+function withTag(text: string, level: number) {
+  const [before = "", after = ""] = text.split("{n}");
+  return (
+    <>
+      {before}
+      <LevelTag level={level} />
+      {after}
+    </>
+  );
+}
+
 /** Le rang suivant : les cellules qu'il ouvre, ce qui manque, son prix, sa durée et le bouton. */
 function RankOffer({ state, lang, step, onOrder, onOpenStore }: Props & { readonly step: Offer }) {
   const t = (key: TextKey): string => translate(lang, key);
@@ -30,7 +51,7 @@ function RankOffer({ state, lang, step, onOrder, onOpenStore }: Props & { readon
   const free = offer.blocked === null;
   return (
     <div className="rank-research-next" data-testid="rank-next">
-      <h4 className="rank-research-name">{fillText(t("ranks.next"), { n: offer.rank })}</h4>
+      <h4 className="rank-research-name">{withTag(t("ranks.next"), offer.rank)}</h4>
       <div className="rank-research-opens">
         {before}
         <ul className="rank-research-troops" role="list">
@@ -76,16 +97,13 @@ export function RankResearch(props: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const titleId = useId();
   const step = rankStep(state);
-  const [acquired = "", rest = ""] = t("ranks.acquired").split("{n}");
   return (
     <section className="rank-research" data-testid="rank-research" aria-labelledby={titleId}>
       <h3 className="rank-research-title" id={titleId}>
         {t("ranks.title")}
       </h3>
       <p className="rank-research-line" data-testid="rank-acquired">
-        {acquired}
-        <span className="rank-research-tag">{state.troopRank}</span>
-        {rest}
+        {withTag(t("ranks.acquired"), state.troopRank)}
       </p>
       {step.kind === "all" && (
         <p className="rank-research-line" data-testid="rank-all">

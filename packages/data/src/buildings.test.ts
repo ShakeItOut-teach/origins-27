@@ -60,9 +60,9 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(en["organelle.nucleus.role"]).toMatch(/adds a little to everything/);
   });
 
-  it("sa fiche dit qu'il abrite aussi la recherche des rangs des cellules filles (lot 3, C-15)", () => {
-    expect(fr["organelle.reticulum.role"]).toMatch(/rangs des cellules filles/);
-    expect(en["organelle.reticulum.role"]).toMatch(/rank research/);
+  it("sa fiche dit qu'il abrite aussi la recherche des niveaux des cellules filles (lot 3, C-15)", () => {
+    expect(fr["organelle.reticulum.role"]).toMatch(/niveaux des cellules filles/);
+    expect(en["organelle.reticulum.role"]).toMatch(/daughter cell level research/);
   });
 
   it("ce que chaque bâtiment abrite : sept ordres, et jamais avant le palier du bâtiment", () => {
