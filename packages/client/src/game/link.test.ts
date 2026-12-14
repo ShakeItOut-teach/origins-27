@@ -53,6 +53,10 @@ function fakeAuth() {
   let issued = 0;
   let emailTaken = false;
   let expired = false;
+  /** Aucun compte n'a cet e-mail : Supabase refuse d'envoyer un lien d'ouverture. */
+  let noAccount = false;
+  /** Une autre réponse 422 de Supabase, qui ne parle pas d'un compte absent. */
+  let otpRefused = false;
   /** L'e-mail confirmé du compte, tel que le serveur le rend (`GET /auth/v1/user`). */
   let accountEmail = "";
 
@@ -97,6 +101,15 @@ function fakeAuth() {
     }
     if (path === "/auth/v1/user") return reply(200, { email: accountEmail });
     if (path.startsWith("/auth/v1/otp")) {
+      // La vraie réponse de Supabase Auth, relevée sur le serveur en ligne le 14/12/2026.
+      if (otpRefused) return reply(422, { code: 422, error_code: "validation_failed" });
+      if (noAccount) {
+        return reply(422, {
+          code: 422,
+          error_code: "otp_disabled",
+          msg: "Signups not allowed for otp",
+        });
+      }
       return remember(body) === null ? reply(400, {}) : reply(200, {});
     }
     if (path === "/auth/v1/token?grant_type=pkce") return exchange(body);
@@ -123,6 +136,14 @@ function fakeAuth() {
     },
     expire: () => {
       expired = true;
+    },
+    /** Plus aucun compte ne porte l'e-mail demandé. */
+    forgetAccounts: () => {
+      noAccount = true;
+    },
+    /** Supabase refuse la demande pour une autre raison. */
+    refuseOtp: () => {
+      otpRefused = true;
     },
     /** L'e-mail est confirmé : le compte le porte désormais. */
     confirmEmail: (email: string) => {
@@ -513,5 +534,27 @@ describe("le secret et son empreinte", () => {
     const api = openPage(server, storage, { search: "?code=CODE-1" });
     expect(await api.link).toBe("notHere");
     expect(server.exchanges()).toEqual([]);
+  });
+});
+
+describe("retrouver sa partie avec un e-mail lié à aucune partie", () => {
+  it("le joueur apprend qu'aucune partie n'est liée à cette adresse, pas « réessayez plus tard »", async () => {
+    const server = fakeAuth();
+    server.forgetAccounts();
+    const api = openPage(server, memory({ "o27.session.v1": ANON }));
+    expect(await api.account.recover("ada@exemple.test", "https://jeu.test")).toBe("unlinked");
+  });
+
+  it("un autre refus du service reste une panne, pas « aucune partie liée »", async () => {
+    const server = fakeAuth();
+    server.refuseOtp();
+    const api = openPage(server, memory({ "o27.session.v1": ANON }));
+    expect(await api.account.recover("ada@exemple.test", "https://jeu.test")).toBe("failed");
+  });
+
+  it("quand l'adresse a une partie, le lien part comme avant", async () => {
+    const server = fakeAuth();
+    const api = openPage(server, memory({ "o27.session.v1": ANON }));
+    expect(await api.account.recover("ada@exemple.test", "https://jeu.test")).toBe("sent");
   });
 });

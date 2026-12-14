@@ -21,6 +21,7 @@ interface Props {
 const RESULT_TEXT: Readonly<Record<LinkResult, TextKey>> = {
   sent: "account.sent",
   invalid: "account.invalid",
+  unlinked: "account.unlinked",
   tooMany: "account.tooMany",
   failed: "account.failed",
 };
