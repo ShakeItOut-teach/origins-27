@@ -1,6 +1,6 @@
 /** Point d'entrée du moteur : appliquer un ordre du joueur à un instant donné. */
 import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
-import type { GeneFamily, MutationId, Order, OrganelleId, PreyKind, TroopId } from "@o27/data";
+import type { GeneFamily, Order, OrganelleId, PreyKind, TroopId } from "@o27/data";
 import { advance } from "./advance";
 import { allianceOrder, autoHelp } from "./alliance";
 import { declareWar, makePeace, voteLeader } from "./politics";
@@ -41,7 +41,8 @@ import { MICRO } from "./types";
 import { spyOn } from "./spy";
 import { countAttack, humanTarget, reinforceAlly, spyHuman, versusBlock } from "./versus";
 import type { VersusContext } from "./versus";
-import { drawMutationOffer, mutationPool, orderTier, seasonDay } from "./unlock";
+import { orderTier, seasonDay } from "./unlock";
+import { buyMutation, chooseMutation } from "./mutation-shop";
 import { migrate, startMove, waitsForMove } from "./moves";
 import type { MoveContext } from "./moves";
 import { playerCell } from "./ocean";
@@ -152,20 +153,6 @@ function unqueue(state: PlayerState): Outcome {
         toLevel: last.toLevel,
       },
     ],
-  };
-}
-
-function chooseMutation(state: PlayerState, mutation: MutationId): Outcome {
-  if (state.mutationOffer === null) return { error: "noOffer" };
-  if (!state.mutationOffer.includes(mutation)) return { error: "notInOffer" };
-  return {
-    state: {
-      ...state,
-      mutationOffer: null,
-      mutations: [...state.mutations, mutation],
-      counters: { ...state.counters, mutationsChosen: state.counters.mutationsChosen + 1 },
-    },
-    events: [{ type: "mutationChosen", at: state.now, mutation }],
   };
 }
 
@@ -394,28 +381,6 @@ function cancelHunt(state: PlayerState): Outcome {
       hunt: { ...hunt, returnsAt, cancelled: true },
     },
     events: [{ type: "huntCancelled", at: state.now, returnsAt }],
-  };
-}
-
-/** Prix en protéines de la prochaine mutation, en millionièmes d'unité. */
-export function nextMutationPrice(state: PlayerState): number {
-  const prices = BALANCE.mutationPrices;
-  const bought = Math.max(0, state.counters.mutationsChosen - 1);
-  return (prices[Math.min(bought, prices.length - 1)] ?? 0) * MICRO;
-}
-
-function buyMutation(state: PlayerState): Outcome {
-  if (state.mutationOffer !== null) return { error: "offerPending" };
-  if (mutationPool(state).length === 0) return { error: "noMoreMutations" };
-  const price = nextMutationPrice(state);
-  if (state.resources.proteins < price) return { error: "insufficient" };
-  const offer = drawMutationOffer(
-    { ...state, resources: { ...state.resources, proteins: state.resources.proteins - price } },
-    state.now,
-  );
-  return {
-    state: offer.state,
-    events: [{ type: "mutationBought", at: state.now, price }, ...offer.events],
   };
 }
 

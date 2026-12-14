@@ -61,7 +61,8 @@ export {
   withCrowd,
 } from "./crowd";
 export { humanCard, humanFamilies, topFamily } from "./vitrine";
-export { applyOrder, nextMutationPrice } from "./apply";
+export { applyOrder } from "./apply";
+export { nextMutationPrice } from "./mutation-shop";
 export {
   combatLossPercent,
   lossesFor,
