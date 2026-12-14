@@ -1,12 +1,13 @@
-import { genesMissing, trainingCost, troopUnlocked } from "@o27/core";
+import { genesMissing, trainingCost, trainingRefusal, troopUnlocked } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, STRONG_AGAINST } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
-import { shortfalls } from "../game/missing";
-import { translate } from "../game/text";
+import { sendBirths, strongLabel } from "../game/centrosome";
+import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
 import { PreyIcon, TroopIcon } from "./icons";
+import { TroopStats } from "./TroopStats";
 
 interface Props {
   readonly state: PlayerState;
@@ -18,8 +19,10 @@ interface Props {
 }
 
 /**
- * Une ligne du Centrosome : qui est la cellule fille, ce qu'elle coûte, combien on en a, et
- * « +1 ». Toucher la ligne la choisit : ses autres boutons sont dans la barre du bas.
+ * Une ligne du Centrosome : qui est la cellule fille, contre quoi elle frappe double (en mots),
+ * ce qu'elle coûte, combien on en a, et « +1 », qui s'ajoute à la file même si une autre naît
+ * déjà (ADR 0096). Toucher la ligne la choisit : sa fiche s'ouvre dessous, ses autres boutons
+ * sont dans la barre du bas.
  */
 export function TroopLine({ state, lang, troop, picked, onPick, onOrder }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
@@ -27,7 +30,6 @@ export function TroopLine({ state, lang, troop, picked, onPick, onOrder }: Props
   const strong = STRONG_AGAINST[troop];
   const locked = !troopUnlocked(state, troop);
   const name = t(`troop.${troop}.name`);
-  const one = trainingCost(troop, 1);
   return (
     <li
       className={`troop-line${data.family !== null ? " is-rank2" : ""}${locked ? " is-locked" : ""}${picked ? " is-picked" : ""}`}
@@ -42,14 +44,12 @@ export function TroopLine({ state, lang, troop, picked, onPick, onOrder }: Props
       >
         <TroopIcon id={troop} />
         <span className="troop-line-text">
-          <span className="troop-line-name">
-            {name}
-            {strong !== null && (
-              <small>
-                <PreyIcon kind={strong} /> {t("troops.doubleHit")}
-              </small>
-            )}
-          </span>
+          <span className="troop-line-name">{name}</span>
+          {strong !== null && (
+            <small className="troop-line-strong" data-testid={`troop-strong-${troop}`}>
+              <PreyIcon kind={strong} /> {strongLabel(strong, lang)}
+            </small>
+          )}
           {locked && data.family !== null ? (
             <small className="troop-line-lack">
               {t("state.geneMissing")
@@ -57,11 +57,11 @@ export function TroopLine({ state, lang, troop, picked, onPick, onOrder }: Props
                 .replace("{family}", t(`family.${data.family}.name`))}
             </small>
           ) : (
-            <CostLine state={state} cost={one} lang={lang} paidOnly />
+            <CostLine state={state} cost={trainingCost(troop, 1)} lang={lang} paidOnly />
           )}
         </span>
         <span className="troop-count" data-testid={`troop-${troop}`}>
-          {state.troops[troop]}
+          {formatCount(state.troops[troop], lang)}
         </span>
       </button>
       {!locked && (
@@ -69,15 +69,16 @@ export function TroopLine({ state, lang, troop, picked, onPick, onOrder }: Props
           type="button"
           className="step"
           aria-label={t("action.trainSome").replace("{n}", "1").replace("{name}", name)}
-          disabled={state.training !== null || shortfalls(state, one).length > 0}
+          disabled={trainingRefusal(state, troop, 1) !== null}
           data-testid={`train-${troop}`}
           onClick={() => {
-            onOrder({ type: "trainTroop", troop, count: 1 });
+            sendBirths(state, troop, 1, onOrder);
           }}
         >
           {t("action.trainOne")}
         </button>
       )}
+      {picked && <TroopStats state={state} lang={lang} troop={troop} />}
     </li>
   );
 }

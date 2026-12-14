@@ -46,7 +46,8 @@ export type {
   Step,
 } from "./types";
 export { advance } from "./advance";
-export { undoClosesAt, undoWindow } from "./undo-window";
+export { undoClosesAt } from "./undo";
+export { undoWindow } from "./undo-window";
 export {
   CROWD_MAX_TAKEN,
   benchOf,
@@ -75,16 +76,20 @@ export {
   partyOf,
   trainMs,
   troopsOwned,
+  troopUpkeepPerHour,
   upkeepRate,
   winChance,
 } from "./hunt";
+export { birthQueueHasRoom, birthSchedule } from "./birth-queue";
+export { trainingRefusal } from "./births";
+export type { BirthBatch } from "./birth-queue";
 export type { Party } from "./hunt";
 export { drawQuests, questIsAmount, questsRenewAt } from "./quests";
 export { tutorialLoot } from "./tutorials";
 export { attackWarning, isNewcomer, nightEnd, protectedUntil } from "./protection";
 export { notifyKindOpen, notifyMoments } from "./notify";
 export type { NotifyMoment } from "./notify";
-export { loadLoot } from "./loot";
+export { loadLoot, partyCarry, troopCarry } from "./loot";
 export {
   defensePower,
   isAlly,
@@ -258,6 +263,7 @@ export {
   isHigherLevel,
   plannedLevel,
   queueHasRoom,
+  queueSchedule,
   modifierPercent,
   productionRate,
   tapYield,
@@ -294,6 +300,7 @@ export {
 } from "./spy";
 export type { SpyReveal } from "./spy";
 export { nucleusCap, nucleusPercent } from "./stats";
+export type { QueuedPlan } from "./stats";
 // Les combats entre humains : garde-fous, espionnage, renforts, et le combat joué par le serveur.
 export {
   attacksToday,

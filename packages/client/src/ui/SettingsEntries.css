@@ -1,0 +1,11 @@
+/* Une entrée qui dit aussi ce qu'elle fera : la langue et, dessous, l'autre langue. */
+.settings-entry-text {
+  display: grid;
+  padding: var(--space-1) 0;
+}
+
+.settings-entry-text small {
+  color: var(--ink-soft);
+  font-weight: 500;
+  font-size: var(--font-size-2);
+}

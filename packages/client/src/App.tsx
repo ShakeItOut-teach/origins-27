@@ -1,7 +1,6 @@
 import {
   MICRO,
   crisisOf,
-  crisisRate,
   maxLevelOf,
   nucleusCap,
   plannedLevel,
@@ -15,10 +14,9 @@ import {
   mutationPool,
   nextOpening,
   rivalName as nameOfRival,
-  upkeepRate,
   describeCreature,
   levelCost,
-  productionRate,
+  netRate,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
@@ -422,23 +420,7 @@ export function App({
 
   return (
     <main className="page" data-tier={state.tier}>
-      <GlyphButton
-        glyph="lang"
-        name={t("action.switchLanguage")}
-        className="lang"
-        testId="lang"
-        onClick={onSwitchLang}
-      />
       <SeasonDay state={state} lang={lang} />
-      <GlyphButton
-        glyph="words"
-        name={t("action.lexicon")}
-        className="lang lexicon-open"
-        testId="lexicon-open"
-        onClick={() => {
-          setLexiconOpen(true);
-        }}
-      />
       {show("buildSlots") && (
         <HelpButton
           lang={lang}
@@ -497,6 +479,11 @@ export function App({
           lang={lang}
           tier={state.tier}
           onDeleted={onAccountDeleted}
+          onSwitchLang={onSwitchLang}
+          onWords={() => {
+            setAccountOpen(false);
+            setLexiconOpen(true);
+          }}
           onClose={() => {
             setAccountOpen(false);
           }}
@@ -506,9 +493,8 @@ export function App({
       <GainFlights
         resources={state.resources}
         now={state.now}
-        rateOf={(id) =>
-          crisisRate(state, productionRate(state, id)) - (id === "sugar" ? upkeepRate(state) : 0)
-        }
+        rateOf={(id) => netRate(state, id)}
+        chestOpen={opening !== null}
       />
       <TutorialLayer t={t} view={tutorial} />
       <Counters
@@ -704,7 +690,7 @@ export function App({
             {t("label.cellFigure")}
           </p>
           <BuildQueue
-            queue={state.buildQueue}
+            state={state}
             lang={lang}
             onUnqueue={() => {
               store.send({ type: "unqueue" });

@@ -21,6 +21,7 @@ import { frPigments } from "./fr/pigments";
 import { frPaths } from "./fr/paths";
 import { frComfort } from "./fr/comfort";
 import { frReturns } from "./fr/returns";
+import { frCentrosome } from "./fr/centrosome";
 
 export const fr = {
   ...frCell,
@@ -42,6 +43,7 @@ export const fr = {
   ...frPaths,
   ...frComfort,
   ...frReturns,
+  ...frCentrosome,
 } as const;
 
 export type TextKey = keyof typeof fr;

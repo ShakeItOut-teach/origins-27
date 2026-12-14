@@ -22,6 +22,7 @@ import {
   canTrain,
   trainMs,
   troopsOwned,
+  troopUpkeepPerHour,
   upkeepRate,
   visiblePrey,
   winChance,
@@ -233,14 +234,21 @@ describe("la Pouponnière", () => {
     expect(trainingCost("swift", 0)).toEqual({ sugar: 0, bricks: 0, proteins: 0 });
   });
 
-  it("refuse : sans Pouponnière, pendant une naissance, sans ressources", () => {
+  it("refuse : sans Pouponnière, quand la file des naissances est pleine, sans ressources", () => {
     const start = atTier4();
     const noNursery = { ...start, organelles: { ...start.organelles, nursery: 0 } };
     expect(refusal(noNursery, { type: "trainTroop", troop: "hunter", count: 1 }, T0)).toBe(
       "notBuilt",
     );
+    // Une naissance en cours ne refuse plus rien : l'ordre attend son tour (ADR 0096).
     const busy = ok(start, { type: "trainTroop", troop: "hunter", count: 1 }, T0);
-    expect(refusal(busy, { type: "trainTroop", troop: "hunter", count: 1 }, T0)).toBe("busy");
+    expect(refusal(busy, { type: "trainTroop", troop: "swift", count: 1 }, T0)).toBeNull();
+    const lot = { troop: "swift" as const, count: 1, paid: { sugar: 0, bricks: 0, proteins: 0 } };
+    const full = {
+      ...busy,
+      trainingQueue: Array.from({ length: BALANCE.training.queueSize }, () => lot),
+    };
+    expect(refusal(full, { type: "trainTroop", troop: "armored", count: 1 }, T0)).toBe("busy");
     const poor = { ...start, resources: { sugar: MICRO, bricks: 0, proteins: 0 } };
     expect(refusal(poor, { type: "trainTroop", troop: "hunter", count: 1 }, T0)).toBe(
       "insufficient",
@@ -660,7 +668,7 @@ describe("garanties du moteur avec la chasse", () => {
       ),
     });
     const back = deserializeState(text);
-    expect(back.version).toBe(21);
+    expect(back.version).toBe(22);
     expect(back.resources).toEqual({ sugar: 500 * MICRO, bricks: 300 * MICRO, proteins: 0 });
     expect(back.organelles.nursery).toBe(0);
     expect(back.troops).toEqual(NONE);
@@ -676,5 +684,36 @@ describe("garanties du moteur avec la chasse", () => {
     expect(() => deserializeState(text.replace(/"prey":"h:[^"]+"/, '"prey":"ailleurs"'))).toThrow(
       TypeError,
     );
+  });
+});
+
+describe("ce que mange une seule cellule fille (troopUpkeepPerHour)", () => {
+  const HOUR_MS = 3_600_000;
+
+  it("sans réduction : sa part d'entretien, à l'heure, en millionièmes de sucre", () => {
+    const state = atTier4();
+    for (const id of TROOP_IDS) {
+      expect(troopUpkeepPerHour(state, id)).toBe(
+        BALANCE.troops[id].upkeep * BALANCE.troopUpkeep.milliPerSecond * HOUR_MS,
+      );
+    }
+  });
+
+  it("la même règle que l'entretien de toute l'armée : n cellules mangent n fois une seule", () => {
+    for (const count of [1, 3, 40]) {
+      const state = atTier4({ hunter: count, guardian: count });
+      const one = troopUpkeepPerHour(state, "hunter") + troopUpkeepPerHour(state, "guardian");
+      expect(upkeepRate(state) * HOUR_MS).toBe(count * one);
+    }
+  });
+
+  it("une réduction d'entretien (la Dormance) la baisse, jamais sous zéro", () => {
+    const plain = atTier4();
+    const dormant: PlayerState = { ...plain, mutations: [...plain.mutations, "dormancy"] };
+    const raw = BALANCE.troops.hunter.upkeep * BALANCE.troopUpkeep.milliPerSecond * HOUR_MS;
+    const percent = BALANCE.mutations.dormancy.percent;
+    expect(troopUpkeepPerHour(dormant, "hunter")).toBe(Math.floor((raw * (100 + percent)) / 100));
+    expect(troopUpkeepPerHour(dormant, "hunter")).toBeLessThan(troopUpkeepPerHour(plain, "hunter"));
+    expect(troopUpkeepPerHour(dormant, "hunter")).toBeGreaterThan(0);
   });
 });

@@ -2,6 +2,7 @@ import {
   DAY_MS,
   MICRO,
   cellDistance,
+  deserializeState,
   oceanDeposits,
   oceanRivals,
   placeOffer,
@@ -233,7 +234,7 @@ describe("place dans la goutte", () => {
 
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
-    expect(back.state.version).toBe(21);
+    expect(back.state.version).toBe(22);
     expect(back.state.counters.harvests).toBe(3);
     expect(back.state.worldSeed).toBe(27);
     expect(back.state.slot).toBeGreaterThan(first.state.slot);
@@ -281,6 +282,64 @@ describe("place dans la goutte", () => {
     expect(back.state.expedition).toBeNull();
     expect(back.state.counters.mapHarvests).toBe(1);
     expect(back.state.resources[placeOffer(nearest).resource]).toBe(placeOffer(nearest).loot);
+  });
+});
+
+describe("la file des naissances (ADR 0096)", () => {
+  it("pendant une naissance, d'autres ordres passent par le serveur, et la file se relit", async () => {
+    const { deps, repo } = setup();
+    const start = await handleState(deps, ALICE);
+    if (start.status !== "done") throw new Error("état attendu");
+    const stored = await repo.load(ALICE);
+    if (stored === null) throw new Error("partie attendue");
+    // On place le joueur au palier 4, Centrosome bâti, sans rejouer toute la partie.
+    const ready = {
+      ...start.state,
+      tier: 4,
+      counters: { ...start.state.counters, harvests: 10, organellesBuilt: 3, mutationsChosen: 1 },
+      organelles: { ...start.state.organelles, mitochondrion: 4, nursery: 2, nucleus: 3 },
+      resources: { sugar: 50_000 * MICRO, bricks: 50_000 * MICRO, proteins: 0 },
+    };
+    await repo.commit({
+      playerId: ALICE,
+      expectedVersion: stored.version,
+      state: JSON.stringify(ready),
+      order: null,
+    });
+
+    const first = await handleOrder(deps, ALICE, {
+      orderId: id(90),
+      order: { type: "trainTroop", troop: "hunter", count: 2 },
+    });
+    expect(first).toMatchObject({ status: "done", outcome: { ok: true } });
+    const second = await handleOrder(deps, ALICE, {
+      orderId: id(91),
+      order: { type: "trainTroop", troop: "hunter", count: 1 },
+    });
+    expect(second).toMatchObject({ status: "done", outcome: { ok: true } });
+    if (second.status !== "done") throw new Error("réponse attendue");
+    // Même sorte : le lot qui naît grossit ; une autre sorte attend dans la file.
+    expect(second.state.training).toMatchObject({ troop: "hunter", remaining: 3 });
+    const third = await handleOrder(deps, ALICE, {
+      orderId: id(92),
+      order: { type: "trainTroop", troop: "swift", count: 1 },
+    });
+    expect(third).toMatchObject({ status: "done", outcome: { ok: true } });
+    if (third.status !== "done") throw new Error("réponse attendue");
+    expect(third.state.training).toEqual(second.state.training);
+    expect(third.state.trainingQueue).toEqual([
+      expect.objectContaining({ troop: "swift", count: 1 }),
+    ]);
+
+    // La partie gardée en base se relit telle quelle, file comprise.
+    const saved = await repo.load(ALICE);
+    if (saved === null) throw new Error("partie attendue");
+    const reread = deserializeState(saved.state);
+    expect(reread.training).toEqual(third.state.training);
+    expect(reread.trainingQueue).toEqual(third.state.trainingQueue);
+    const visit = await handleState(deps, ALICE);
+    if (visit.status !== "done") throw new Error("état attendu");
+    expect(visit.state.trainingQueue).toEqual(third.state.trainingQueue);
   });
 });
 

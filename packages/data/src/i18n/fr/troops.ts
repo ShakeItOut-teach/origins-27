@@ -30,7 +30,6 @@ export const frTroops = {
   "action.trainGo": "Naître",
   "action.trainCountOf": "Nombre de {name} à faire naître",
   "action.trainOne": "+1",
-  "troops.doubleHit": "×2",
   "action.trainSome": "Faire naître {n} × {name}",
   "action.hunt": "Chasser",
   "action.strike": "Touchez la proie !",
@@ -43,7 +42,6 @@ export const frTroops = {
   "hunt.lost": "Chasse perdue",
   "hunt.losses": "Cellules perdues",
 
-  "action.lexicon": "Les mots du jeu",
   "lexicon.title": "Les mots du jeu",
   "lexicon.intro":
     "Le jeu emploie les vrais mots de la biologie. Chacun est expliqué ci-dessous. Vous pouvez revenir aux mots simples quand vous voulez.",
@@ -173,11 +171,12 @@ export const frTroops = {
   "stat.losses": "Pertes au combat",
   "action.drill": "Rechercher",
   "drills.done": "Pouvoir acquis",
-  "label.autoHarvest": "Récolte auto",
-  "autoHarvest.text":
-    "Quand vos cellules rentrent d’une récolte, elles repartent toutes seules vers le lieu le plus proche, tant qu’il reste de l’énergie et de la place en réserve.",
-  "state.on": "oui",
-  "state.off": "non",
+  "autoHarvest.name": "Récolte automatique",
+  "autoHarvest.stateOn": "Activée",
+  "autoHarvest.stateOff": "Désactivée",
+  "autoHarvest.on":
+    "Après chaque récolte, vos cellules repartent seules chercher la ressource qui manque le plus à votre cellule, au plus près, tant qu’il reste énergie et place.",
+  "autoHarvest.off": "Après une récolte, vos cellules restent à la maison.",
 
   "troop.eurypterid.name": "Scorpion",
   "troop.eurypterid.role": "Rang 5. Frappe quarante-cinq fois plus fort qu’une cellule de rang 1.",

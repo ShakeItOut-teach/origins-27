@@ -30,6 +30,7 @@ export type {
   Presence,
   Quest,
   QueuedBuild,
+  QueuedTraining,
   Research,
   RewardChest,
   Training,

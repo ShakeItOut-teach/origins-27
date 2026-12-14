@@ -15,10 +15,10 @@
       "packages/client/src/cell/OceanCanvas.tsx › (sans nom)": 24,
       "packages/client/src/cell/oceanLife.ts › drawOrganism": 2,
       "packages/client/src/cell/oceanLife.ts › drawPredator": 4,
-      "packages/client/src/ui/AccountSheet.tsx › AccountSheet": 5,
+      "packages/client/src/ui/AccountSheet.tsx › AccountSheet": 1,
       "packages/client/src/ui/BattleSheet.tsx › BattleSheet": 4,
       "packages/client/src/ui/MapView.tsx › (sans nom)": 1,
-      "packages/client/src/ui/MapView.tsx › MapView": 13,
+      "packages/client/src/ui/MapView.tsx › MapView": 12,
       "packages/client/src/ui/PreySheet.tsx › PreySheet": 5,
       "packages/client/src/ui/RivalsView.tsx › RivalSheet": 51,
       "packages/client/src/ui/WorldView.tsx › WorldView": 12,
@@ -31,28 +31,28 @@
       "packages/core/src/player.ts › readAlliance": 1,
       "packages/core/src/player.ts › readHunt": 4,
       "packages/core/src/player.ts › readRaid": 9,
-      "packages/core/src/player.ts › serializeState": 5,
+      "packages/core/src/player.ts › serializeState": 4,
       "packages/core/src/quests.ts › gain": 73,
       "packages/core/src/reports.ts › reportOf": 1,
       "packages/server/src/war.ts › afterCommit": 3
     },
     "C-03/fichier": {
       "packages/bots/src/human.ts": 110,
-      "packages/client/src/App.tsx": 654,
+      "packages/client/src/App.tsx": 640,
       "packages/client/src/cell/draw.ts": 236,
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 107,
       "packages/client/src/ui/WorldView.tsx": 264,
       "packages/core/src/apply.ts": 190,
-      "packages/core/src/player.ts": 445,
-      "packages/core/src/versus.ts": 63,
+      "packages/core/src/player.ts": 424,
+      "packages/core/src/versus.ts": 58,
       "packages/data/src/balance.ts": 97
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › act": 13,
       "packages/bots/src/human.ts › simulateHuman": 323,
       "packages/bots/src/simulate.ts › simulate": 183,
-      "packages/client/src/App.tsx › App": 680,
+      "packages/client/src/App.tsx › App": 668,
       "packages/client/src/cell/draw.ts › drawScene": 391,
       "packages/client/src/cell/land.ts › drawLand": 69,
       "packages/client/src/cell/MapCanvas.tsx › (sans nom)": 45,
@@ -63,15 +63,15 @@
       "packages/client/src/game/store.ts › createStore": 49,
       "packages/client/src/ui/BattleSheet.tsx › (sans nom)": 11,
       "packages/client/src/ui/BattleSheet.tsx › BattleSheet": 44,
-      "packages/client/src/ui/MapView.tsx › MapView": 35,
+      "packages/client/src/ui/MapView.tsx › MapView": 28,
       "packages/client/src/ui/RivalsView.tsx › RivalSheet": 150,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 45,
       "packages/client/src/ui/WorldView.tsx › WorldView": 344,
-      "packages/core/src/player.ts › deserializeState": 17,
-      "packages/core/src/player.ts › serializeState": 151,
+      "packages/core/src/player.ts › deserializeState": 13,
+      "packages/core/src/player.ts › serializeState": 144,
       "packages/core/src/quests.ts › gain": 12,
       "packages/core/src/reports.ts › reportOf": 20,
-      "packages/core/src/versus.ts › resolveDuel": 129
+      "packages/core/src/versus.ts › resolveDuel": 123
     },
     "C-03/parametres": {
       "packages/client/src/cell/draw.ts › drawScene": 4,
@@ -94,8 +94,7 @@
       "packages/client/src/ui/TitlePage.tsx › « Origins · XXVII »": 1,
       "packages/client/src/ui/TitlePage.tsx › « Origins »": 1,
       "packages/client/src/ui/TitlePage.tsx › « Pl. I »": 1,
-      "packages/client/src/ui/TitlePage.tsx › « XXVII »": 1,
-      "packages/client/src/ui/TroopPanel.tsx › « /s »": 1
+      "packages/client/src/ui/TitlePage.tsx › « XXVII »": 1
     },
     "F-08/couleur": {
       "packages/client/src/theme/app.css › background: #6fb34a;": 1,
@@ -111,7 +110,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 2453
+      "packages/client/src/theme/app.css": 2426
     }
   },
   "controles_a_construire": [

@@ -1,7 +1,8 @@
 import type { TextKey } from "@o27/data";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { ChestLoot } from "../game/chestLoot";
+import { FLYING, lootLaunches, sendLootHome } from "../game/lootFlight";
 import { formatAmount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon } from "./icons";
@@ -25,9 +26,58 @@ interface Props {
   readonly onClose: () => void;
 }
 
+/** Une ligne du butin ; `flies` : elle part vers son compteur quand le coffre se referme. */
+interface LootItem {
+  readonly key: string;
+  readonly node: ReactNode;
+  readonly flies: boolean;
+}
+
+/** Les lignes du butin : chaque ressource, l'énergie, puis les accélérateurs (qui vont au stock). */
+function lootItems(loot: ChestLoot, lang: Lang): LootItem[] {
+  const items: LootItem[] = [];
+  for (const id of ["sugar", "bricks", "proteins"] as const) {
+    if (loot[id] > 0) {
+      items.push({
+        key: id,
+        flies: FLYING.includes(id),
+        node: (
+          <>
+            <ResourceIcon id={id} />+{formatAmount(loot[id], lang)}
+          </>
+        ),
+      });
+    }
+  }
+  if (loot.energy > 0) {
+    items.push({
+      key: "energy",
+      flies: FLYING.includes("energy"),
+      node: (
+        <>
+          <EnergyIcon />+{loot.energy} {translate(lang, "chest.energy")}
+        </>
+      ),
+    });
+  }
+  if (loot.boosts > 0) {
+    items.push({
+      key: "boosts",
+      flies: false,
+      node: (
+        <>
+          +{loot.boosts} {translate(lang, "label.boost")}
+        </>
+      ),
+    });
+  }
+  return items;
+}
+
 /**
  * Un coffre à ouvrir : un champignon, son voile fermé. Le joueur le touche, le chapeau se
- * soulève, les spores s'échappent, et ce qu'il contenait en sort. Ce n'est que de l'affichage : le contenu est fixé par
+ * soulève, les spores s'échappent, et ce qu'il contenait en sort. Refermé, son butin vole
+ * jusqu'aux compteurs (retour du 13/12/2026). Ce n'est que de l'affichage : le contenu est fixé par
  * le moteur avant l'ouverture.
  */
 export function ChestOverlay(props: Props) {
@@ -38,6 +88,21 @@ export function ChestOverlay(props: Props) {
   const [loot, setLoot] = useState<ChestLoot | null>(null);
   // Combien de coffres ont été ouverts d'un geste ; `null` pour un seul coffre.
   const [all, setAll] = useState<number | null>(null);
+  const list = useRef<HTMLUListElement>(null);
+  /** Le butin part vers ses compteurs, d'où il est écrit, puis la scène fait ce qu'on lui demande. */
+  const leave = (then: () => void): void => {
+    if (loot !== null) {
+      sendLootHome(
+        lootLaunches(loot, (kind) => {
+          const item = list.current?.querySelector(`[data-flight="${kind}"]`);
+          if (item === null || item === undefined) return null;
+          const box = item.getBoundingClientRect();
+          return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+        }),
+      );
+    }
+    then();
+  };
   const open = (opener: () => ChestLoot | null, count: number | null): void => {
     if (loot !== null) return;
     const found = opener();
@@ -47,43 +112,14 @@ export function ChestOverlay(props: Props) {
       setAll(count);
     }
   };
-  const items: { key: string; node: ReactNode }[] = [];
-  if (loot !== null) {
-    for (const id of ["sugar", "bricks", "proteins"] as const) {
-      if (loot[id] > 0) {
-        items.push({
-          key: id,
-          node: (
-            <>
-              <ResourceIcon id={id} />+{formatAmount(loot[id], lang)}
-            </>
-          ),
-        });
-      }
-    }
-    if (loot.energy > 0) {
-      items.push({
-        key: "energy",
-        node: (
-          <>
-            <EnergyIcon />+{loot.energy} {t("chest.energy")}
-          </>
-        ),
-      });
-    }
-    if (loot.boosts > 0) {
-      items.push({
-        key: "boosts",
-        node: (
-          <>
-            +{loot.boosts} {t("label.boost")}
-          </>
-        ),
-      });
-    }
-  }
+  const items = loot === null ? [] : lootItems(loot, lang);
   return (
-    <div className="veil chest-veil" onClick={onClose}>
+    <div
+      className="veil chest-veil"
+      onClick={() => {
+        leave(onClose);
+      }}
+    >
       <div
         className={`chest-stage is-${shown.tone}${loot !== null ? " is-open" : ""}`}
         role="dialog"
@@ -130,16 +166,27 @@ export function ChestOverlay(props: Props) {
           </>
         ) : (
           <>
-            <ul className="chest-items" data-testid="chest-items">
+            <ul className="chest-items" data-testid="chest-items" ref={list}>
               {items.map((item, index) => (
-                <li key={item.key} style={{ "--chest-order": index } as CSSProperties}>
+                <li
+                  key={item.key}
+                  data-flight={item.flies ? item.key : undefined}
+                  style={{ "--chest-order": index } as CSSProperties}
+                >
                   {item.node}
                 </li>
               ))}
             </ul>
             <div className="chest-acts">
               {waiting > 0 && (
-                <button type="button" className="button" data-testid="chest-next" onClick={onNext}>
+                <button
+                  type="button"
+                  className="button"
+                  data-testid="chest-next"
+                  onClick={() => {
+                    leave(onNext);
+                  }}
+                >
                   {t("action.nextChest").replace("{n}", String(waiting))}
                 </button>
               )}
@@ -147,7 +194,9 @@ export function ChestOverlay(props: Props) {
                 type="button"
                 className={`button${waiting > 0 ? " button-quiet" : ""}`}
                 data-testid="chest-close"
-                onClick={onClose}
+                onClick={() => {
+                  leave(onClose);
+                }}
               >
                 {t("action.continue")}
               </button>

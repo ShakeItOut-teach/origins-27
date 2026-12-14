@@ -1,13 +1,10 @@
 /**
- * L'heure de fin d'un chantier, d'une évolution ou d'une naissance (QV-01, ADR 0082) : le joueur
+ * L'heure de fin d'un chantier, d'une évolution ou d'un lot de naissances (QV-01, ADR 0082) : le joueur
  * sait quand revenir. L'heure vient du navigateur, à l'heure de l'appareil : « 14:32 »,
  * « demain 07:40 », « ven. 07:40 ». Chaque écran la met dans sa propre phrase à trous
  * (`{d}` le temps qui reste, `{at}` l'heure de fin). `timeZone` ne sert qu'aux tests.
  */
-import { trainMs } from "@o27/core";
-import type { PlayerState } from "@o27/core";
-import { fillText } from "./researchTree";
-import { formatDuration, translate } from "./text";
+import { formatDuration } from "./text";
 import type { Lang } from "./text";
 
 const DAY_MS = 86_400_000;
@@ -51,27 +48,4 @@ export function leftHoles(
   timeZone?: string,
 ): { readonly d: string; readonly at: string } {
   return { d: formatDuration(at - now), at: doneAtText(at, now, lang, timeZone) };
-}
-
-/** L'instant où la dernière cellule de la naissance en cours sera née. */
-export function trainingEndsAt(
-  state: PlayerState,
-  training: NonNullable<PlayerState["training"]>,
-): number {
-  return training.nextAt + (training.remaining - 1) * trainMs(state, training.troop);
-}
-
-/** La phrase d'une naissance en cours : quoi, combien, le temps qui reste et l'heure de fin. */
-export function bornText(
-  state: PlayerState,
-  training: NonNullable<PlayerState["training"]>,
-  lang: Lang,
-  timeZone?: string,
-): string {
-  const key = training.remaining > 1 ? "left.born" : "left.bornOne";
-  return fillText(translate(lang, key), {
-    troop: translate(lang, `troop.${training.troop}.name`),
-    n: String(training.remaining),
-    ...leftHoles(trainingEndsAt(state, training), state.now, lang, timeZone),
-  });
 }

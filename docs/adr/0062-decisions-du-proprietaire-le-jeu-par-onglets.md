@@ -109,8 +109,10 @@ lui.
 - Le tronc de chaque arbre porte le nom de ce qui fait pousser ses branches : le Noyau pour
   les évolutions de la cellule, la Pouponnière pour les troupes, et un nom nouveau,
   « Génome », pour les gènes. Le compagnon reste une page simple : il n'a pas de branches.
-- Dans l'arbre, l'arbre vient d'abord ; les phrases d'explication passent dessous, pour que
-  l'arbre se voie sans défiler.
+- Dans l'arbre, l'arbre vient d'abord ; les phrases d'explication ne s'écrivent plus en clair :
+  elles se replient derrière un « ? », en haut à droite de la page, et se lisent sous le titre
+  une fois ouvertes. Ce qui manque pour agir reste écrit en clair. (Au début, ces phrases
+  passaient sous l'arbre ; remplacé le 13/12/2026 par l'ADR 0097, point 6.)
 
 ## Livraison en deux temps
 

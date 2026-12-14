@@ -39,7 +39,8 @@ describe("les icônes gravées des boutons (ADR 0089)", () => {
       rubricGlyph("chart", true).layers,
       ...Object.values(SCREEN_GLYPHS),
     ];
-    expect(all).toHaveLength(7 + 24 + 1 + 8);
+    // La langue et les vrais mots sont partis dans le menu du compte (ADR 0098) : six boutons du haut.
+    expect(all).toHaveLength(7 + 24 + 1 + 6);
     for (const layers of all) {
       // Au moins une forme gravée (ombre, papier, contour), pas seulement des traits.
       expect(layers.some((layer) => layer.kind === "body")).toBe(true);

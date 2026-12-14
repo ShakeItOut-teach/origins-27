@@ -35,11 +35,6 @@
       "count": 2
     }
   },
-  "packages/client/src/ui/GainFlights.tsx": {
-    "no-restricted-properties": {
-      "count": 2
-    }
-  },
   "packages/client/src/ui/RivalsView.tsx": {
     "no-restricted-syntax": {
       "count": 2

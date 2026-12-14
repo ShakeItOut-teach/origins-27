@@ -32,7 +32,6 @@ export const enTroops = {
   "action.trainGo": "Spawn",
   "action.trainCountOf": "Number of {name} to spawn",
   "action.trainOne": "+1",
-  "troops.doubleHit": "×2",
   "action.trainSome": "Grow {n} × {name}",
   "action.hunt": "Hunt",
   "action.strike": "Tap the prey!",
@@ -45,7 +44,6 @@ export const enTroops = {
   "hunt.lost": "Hunt lost",
   "hunt.losses": "Cells lost",
 
-  "action.lexicon": "The words of the game",
   "lexicon.title": "The words of the game",
   "lexicon.intro":
     "The game uses the real words of biology. Each one is explained below. You can switch back to plain words whenever you like.",
@@ -174,11 +172,12 @@ export const enTroops = {
   "stat.losses": "Losses in combat",
   "action.drill": "Research",
   "drills.done": "Power acquired",
-  "label.autoHarvest": "Auto harvest",
-  "autoHarvest.text":
-    "When your cells come back from a harvest, they set off again on their own to the nearest place, as long as energy and room in the store remain.",
-  "state.on": "on",
-  "state.off": "off",
+  "autoHarvest.name": "Automatic harvest",
+  "autoHarvest.stateOn": "On",
+  "autoHarvest.stateOff": "Off",
+  "autoHarvest.on":
+    "After each harvest, your cells set off again on their own for the resource your cell lacks most, as close as they can find it, while energy and room remain.",
+  "autoHarvest.off": "After a harvest, your cells stay at home.",
 
   "troop.eurypterid.name": "Scorpion",
   "troop.eurypterid.role": "Rank 5. Hits forty-five times harder than a rank 1 cell.",

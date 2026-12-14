@@ -11,6 +11,17 @@ body,
   height: 100%;
 }
 
+/*
+ * Sur les deux pages de la planche, la cellule et la goutte, la place de la barre de défilement
+ * est gardée (ADR 0097) : sur un ordinateur, la goutte et ce qu'il y a dessous dépassent un peu
+ * l'écran, et la barre qui paraissait décalait la planche de 8 px vers la gauche en passant de
+ * la cellule à la goutte. Pas ailleurs : l'océan, plein écran, irait sinon s'arrêter avant elle.
+ */
+html:has(.lens-cell:not(.is-aside)),
+html:has(.lens-drop:not([hidden])) {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   color: var(--ink);
@@ -262,25 +273,6 @@ p {
 
 .family-line.is-on {
   color: var(--ink);
-}
-
-.upkeep {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
-  margin: 0;
-  font-size: 14px;
-}
-
-.upkeep small {
-  flex-basis: 100%;
-  color: var(--ink-soft);
-}
-
-.upkeep.is-starving strong,
-.upkeep.is-starving small {
-  color: var(--eosin);
 }
 
 .icon-sugar {
@@ -858,12 +850,6 @@ p {
   gap: var(--space-2);
 }
 
-.troops-head {
-  font-family: var(--font-text);
-  font-style: italic;
-  font-size: 18px;
-}
-
 .party-row {
   display: grid;
   grid-template-columns: auto 1fr auto auto auto;
@@ -1354,10 +1340,6 @@ p {
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
-}
-
-.lexicon-open {
-  right: calc(var(--space-2) + var(--touch));
 }
 
 .league {
@@ -2413,15 +2395,7 @@ p.season-next {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Récolte automatique, recherche militaire, espèce */
-.auto-hint {
-  max-width: 420px;
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 13px;
-  text-align: center;
-}
-
+/* Recherche militaire, espèce */
 .lens-pill.is-on {
   border-color: var(--algae);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--algae) 35%, transparent);
@@ -2637,7 +2611,7 @@ body.trial {
 
 .research-body {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   padding: var(--space-4);
   border: var(--line);
   border-radius: var(--radius);
@@ -2955,7 +2929,7 @@ body.trial {
 .flights {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: var(--layer-flights);
   overflow: hidden;
   pointer-events: none;
 }

@@ -5,12 +5,19 @@ l'ancien jeu (`js/05-troupes.js`, `js/27-saison.js`), adaptées au nouveau.
 
 ## Récolte automatique (palier 4)
 
-Un bouton « Récolte auto » sur la goutte, avec une phrase d'explication dessous (depuis
-l'ADR 0090 : une icône gravée, une coche au coin quand elle est en marche). Enclenchée,
-les cellules qui rentrent d'une récolte repartent aussitôt : dans la goutte, vers le lieu
-disponible le plus proche ; dans l'océan, vers le même gisement s'il en reste, sinon vers le
-plus proche. Elles s'arrêtent quand l'énergie manque ou que la réserve est pleine. Le moteur
-la fait tourner pendant l'absence du joueur.
+Un interrupteur écrit sous la goutte, « Récolte automatique » avec son état (« Activée » ou
+« Désactivée »), et dessous une phrase qui dit ce que font les cellules (ADR 0097 ; avant, une
+icône gravée avec une coche au coin, ADR 0090). Enclenchée, les cellules qui rentrent d'une
+récolte repartent aussitôt, vers le besoin le plus fort de la cellule (ADR 0099) :
+
+- dans la goutte, vers la ressource la moins remplie par rapport à sa réserve, et à besoin égal
+  vers le lieu disponible le plus proche ;
+- dans l'océan, parmi le gisement de la dernière récolte et les six plus proches : les gisements
+  garnis d'abord (au moins la moitié d'un chargement, QV-13), puis la ressource la moins
+  remplie ; à besoin égal, le gisement de la dernière récolte, puis le plus proche.
+
+Une réserve pleine n'est jamais visée. Elles s'arrêtent quand l'énergie manque. Le moteur la
+fait tourner pendant l'absence du joueur.
 
 ## Recherche militaire (jour 5, dans le Centrosome)
 

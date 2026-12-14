@@ -100,6 +100,7 @@ function Closed({
           // Saison close : plus d'attaque ni de chantier, aucune notification à proposer.
           tier={0}
           onDeleted={onAccountDeleted}
+          onSwitchLang={onSwitchLang}
           onClose={() => {
             setAccountOpen(false);
           }}

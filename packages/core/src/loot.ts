@@ -3,7 +3,9 @@
  * maison avec ce qu'il a pris.
  */
 import { BALANCE, TROOP_IDS } from "@o27/data";
+import type { TroopId } from "@o27/data";
 import { partyOf, partySize } from "./hunt";
+import type { Party } from "./hunt";
 import { pathWonLoot } from "./paths";
 import { modifierPercent } from "./stats";
 import { MICRO } from "./types";
@@ -37,6 +39,25 @@ export function loadLoot(carry: number, available: Loot): Loot {
 }
 
 /**
+ * Ce que portent les survivantes d'un groupe (`party` moins `losses`), en millionièmes de sucre
+ * (une brique pèse deux sucres) : la charge de chaque sorte, fois la charge d'une cellule, avec
+ * les bonus de charge du joueur. La même règle pour piller un organisme et pour un duel.
+ */
+export function partyCarry(state: PlayerState, party: Party, losses: Party = partyOf()): number {
+  let load = 0;
+  for (const id of TROOP_IDS) load += (party[id] - losses[id]) * BALANCE.troops[id].carry;
+  return Math.floor(
+    (load * BALANCE.rivals.raid.carryPerCell * MICRO * (100 + modifierPercent(state, "carry"))) /
+      100,
+  );
+}
+
+/** Ce que porte une seule cellule fille de cette sorte, en millionièmes : celle de sa fiche. */
+export function troopCarry(state: PlayerState, troop: TroopId): number {
+  return partyCarry(state, partyOf({ [troop]: 1 }));
+}
+
+/**
  * Le premier pillage réussi contre un nouvel ennemi rapporte une accélération (ADR 0080), une
  * fois l'accélérateur ouvert : avant, rien n'est gagné ni noté, l'ennemi reste nouveau.
  */
@@ -61,12 +82,7 @@ export function raidBack(
   for (const id of TROOP_IDS) troops[id] += raid.party[id] - losses[id];
 
   // Chaque survivante porte une charge limitée ; une brique pèse deux sucres.
-  let load = 0;
-  for (const id of TROOP_IDS) load += (raid.party[id] - losses[id]) * BALANCE.troops[id].carry;
-  const carry = Math.floor(
-    (load * BALANCE.rivals.raid.carryPerCell * MICRO * (100 + modifierPercent(state, "carry"))) /
-      100,
-  );
+  const carry = partyCarry(state, raid.party, losses);
   // Gagnée, l'attaque prend à la cible ce qu'elle offrait, plus le bonus des branches (le Grand
   // prédateur) ; la charge des survivantes puis la place en réserve le bornent.
   const grown = (amount: number): number => pathWonLoot(state, amount);

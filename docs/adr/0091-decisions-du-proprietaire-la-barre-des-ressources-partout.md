@@ -1,6 +1,7 @@
 # ADR 0091 — Les décisions du propriétaire : la barre des ressources, partout et sans gêner
 
-Date : 2026-12-10 · État : acceptée (demande du propriétaire du 08/12/2026)
+Date : 2026-12-10 · État : acceptée (demande du propriétaire du 08/12/2026) ; changée en partie
+par l'ADR 0098 (point 1 : les compteurs de ressource se touchent et ouvrent leur fiche)
 
 ## Contexte
 

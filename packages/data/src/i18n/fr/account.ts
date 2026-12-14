@@ -30,6 +30,8 @@ export const frAccount = {
   "menu.stats": "Statistiques",
   "menu.cheat": "Triche",
   "menu.delete": "Supprimer mon compte",
+  "menu.language": "Langue : français",
+  "menu.words": "Les mots du jeu : vrais mots ou mots simples",
   "menu.back": "Retour",
   "feedback.title": "Votre avis",
   "feedback.text": "Qu’est-ce qui vous plaît ? Qu’est-ce qui vous gêne ? Nous lisons tout.",

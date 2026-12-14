@@ -26,9 +26,16 @@ import { TUTORIAL_GESTURES, TUTORIAL_TIMING_GESTURES } from "./tutorials";
  * deux doigts rallumé ou recoupé dans l'application installée (ADR 0088). `glyphName` : le nom
  * d'une icône sans texte lu en gardant le doigt dessus (ADR 0089). `barThrough` : un toucher qui
  * traverse la barre des compteurs pour atteindre la cellule, la goutte ou l'océan (ADR 0091).
+ * `resourceSheet` : la fiche d'une ressource ouverte en touchant son compteur (ADR 0098).
+ * `foldHelp…` : une aide repliée derrière un « ? » ouverte, sur l'onglet Évoluer (ADR 0097),
+ * une par aide, pour savoir quelles règles restent obscures : `foldHelpCell` (la règle du
+ * Noyau, évolutions de la cellule), `foldHelpGenes` (la mutation, gènes avant les familles),
+ * `foldHelpFamilies` (les familles de gènes), `foldHelpCompanion` (comment grandit le compagnon).
  * `combatCard` : la carte d'un combat montrée d'elle-même ; `combatDetail` : « Voir le détail »
  * touché sur cette carte ; `returnSummary` : le bilan du retour montré (demande du propriétaire
- * du 11/12/2026).
+ * du 11/12/2026). `troopSheet` : la fiche d'une cellule fille ouverte d'un toucher au Centrosome ;
+ * `lockedTroops` : les cellules fermées dépliées ; `birthQueued` : une naissance mise en file
+ * derrière une autre (ADR 0096).
  */
 export const GESTURES = [
   "goTo",
@@ -77,9 +84,17 @@ export const GESTURES = [
   "zoomOff",
   "glyphName",
   "barThrough",
+  "resourceSheet",
+  "foldHelpCell",
+  "foldHelpGenes",
+  "foldHelpFamilies",
+  "foldHelpCompanion",
   "combatCard",
   "combatDetail",
   "returnSummary",
+  "troopSheet",
+  "lockedTroops",
+  "birthQueued",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,

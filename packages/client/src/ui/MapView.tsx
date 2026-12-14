@@ -1,6 +1,6 @@
 import { capacity, placeOffer, preyOffer, visiblePlaces, visiblePrey } from "@o27/core";
 import type { Place, PlayerState, Prey } from "@o27/core";
-import { BALANCE, PLACE_RESOURCE, UNLOCKS } from "@o27/data";
+import { BALANCE, PLACE_RESOURCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useMemo, useState } from "react";
 import { MapCanvas } from "../cell/MapCanvas";
@@ -8,9 +8,11 @@ import type { MapScene } from "../cell/MapCanvas";
 import { placeBlocked } from "../game/blocked";
 import { filamentReach, layoutSpots } from "../game/mapLayout";
 import { formatAmount, formatDuration, translate } from "../game/text";
+import { isVisible } from "../game/unlock";
 import type { Lang } from "../game/text";
 import { EnergyIcon, PreyIcon, ResourceIcon } from "./icons";
 import { DropButtons } from "./DropButtons";
+import { DropLegend } from "./DropLegend";
 import { PreySheet } from "./PreySheet";
 import { SheetFrame } from "./SheetFrame";
 import { useFarOnFocus } from "../game/mapFocus";
@@ -45,9 +47,6 @@ type Spot =
 function idOf(spot: Spot): string {
   return spot.type === "place" ? spot.place.id : spot.prey.id;
 }
-
-/** Palier où la récolte automatique s'ouvre : celui de son ordre dans la table de déblocage. */
-const AUTO_TIER = UNLOCKS.find((unlock) => unlock.orders.includes("setAutoHarvest"))?.tier ?? 4;
 
 /** La goutte : la cellule au centre, les lieux et les proies autour. */
 export function MapView(props: Props) {
@@ -140,6 +139,7 @@ export function MapView(props: Props) {
     return true;
   };
   const act = (order: Order): boolean => onOrder(order) && close();
+  const autoHarvest = isVisible("autoHarvest", state.tier) ? state.autoHarvest : null;
 
   return (
     <>
@@ -158,7 +158,7 @@ export function MapView(props: Props) {
         />
       )}
       <section
-        className="lens"
+        className="lens lens-drop"
         data-testid="map"
         aria-label={t("label.map")}
         hidden={hidden || world}
@@ -210,21 +210,13 @@ export function MapView(props: Props) {
         })}
         <DropButtons
           lang={lang}
-          autoHarvest={state.tier >= AUTO_TIER ? state.autoHarvest : null}
           showWorld={showWorld}
-          onAutoHarvest={(on) => {
-            onOrder({ type: "setAutoHarvest", on });
-          }}
           onWorld={() => {
             setFar(true);
           }}
         />
       </section>
-      {state.tier >= AUTO_TIER && !hidden && !world && (
-        <p className="auto-hint" data-testid="auto-hint">
-          {t("autoHarvest.text")}
-        </p>
-      )}
+      {!hidden && !world && <DropLegend lang={lang} autoHarvest={autoHarvest} onOrder={onOrder} />}
 
       {open !== null && !hidden && !world && open.type === "place" && (
         <PlaceSheet state={state} place={open.place} lang={lang} onClose={close} onOrder={act} />

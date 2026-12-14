@@ -44,3 +44,35 @@
   font-style: italic;
   text-align: center;
 }
+
+/*
+ * La place de la planche (demande du propriétaire, 13/12/2026 ; ADR 0097) : la cellule au
+ * microscope et la goutte se posent au même endroit, de la même taille. Passer d'un onglet à
+ * l'autre ne fait plus sauter la cellule. La planche ne se centre plus selon ce qu'il y a
+ * dessous (sa légende, la file des chantiers, la récolte auto) : elle part du haut, à une
+ * distance qui ne dépend que de l'écran : la moitié de la place qui reste, une fois comptées la
+ * planche, sa légende et la rangée des rubriques de la carte (56 px, la même que `--dock-room`),
+ * sur les deux onglets. Le bandeau du tuto, posé dans la colonne des repères, ne la déplace pas.
+ */
+.page:has(> .lens-cell:not(.is-aside)),
+.page:has(> .lens-drop:not([hidden])) {
+  justify-content: flex-start;
+}
+
+.lens-cell:not(.is-aside),
+.lens-drop {
+  --lens-top: max(
+    0px,
+    calc(
+      (
+          100dvh - var(--counters-room) - var(--space-4) - var(--tabs-room) - var(--space-5) -
+            56px - min(89vw, 58vh, 520px, 100%) - 2 * var(--space-5)
+        ) /
+        2
+    )
+  );
+  flex: none;
+  margin-top: var(--lens-top);
+  /* Sa légende se tient plus près d'elle que le reste de la page : 12 px au lieu de 24. */
+  margin-bottom: calc(var(--space-3) - var(--space-5));
+}

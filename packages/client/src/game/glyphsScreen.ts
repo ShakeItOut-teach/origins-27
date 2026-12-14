@@ -1,13 +1,12 @@
 /**
  * Les icônes gravées du haut de l'écran et de la colonne des repères (ADR 0089) : elles
- * remplacent les mots « Jour », « ? », « Aa » et « EN ». Grille de 48 points ; la gravure est
- * ajoutée par `game/engrave`.
+ * remplacent les mots « Jour » et « ? ». La langue et les mots du jeu sont dans « Ma partie »
+ * (ADR 0098). Grille de 48 points ; la gravure est ajoutée par `game/engrave`.
  */
 import type { Layer } from "./engrave";
 import { beads, blot, body, circle, dot, ellipse, spokes, star, stroke } from "./engrave";
 
-export type ScreenGlyph =
-  "account" | "day" | "help" | "words" | "lang" | "alert" | "tuto" | "events";
+export type ScreenGlyph = "account" | "day" | "help" | "alert" | "tuto" | "events";
 
 const BUOY_BANDS = [45, 135, 225, 315];
 const DEG = Math.PI / 180;
@@ -89,44 +88,6 @@ export const SCREEN_GLYPHS: Readonly<Record<ScreenGlyph, readonly Layer[]>> = {
       "M19.4 4.4c3-1.4 6.2-1.4 9.2 0M43.6 19.4c1.4 3 1.4 6.2 0 9.2M28.6 43.6c-3 1.4-6.2 1.4-9.2 0M4.4 28.6c-1.4-3-1.4-6.2 0-9.2",
       1.5,
       { dash: "2.2 1.2" },
-    ),
-  ],
-
-  // Les mots du jeu : le livre ouvert, et la loupe qui les explique.
-  words: [
-    body("M4.6 11.6c6.4-2.4 12.6-1.6 19.4 2.6v27c-6.8-4.2-13-5-19.4-2.6z", {
-      wash: "prussian",
-      hatch: { from: 52, cross: 62 },
-    }),
-    body("M24 14.2c6.8-4.2 13-5 19.4-2.6v27c-6.4-2.4-12.6-1.6-19.4 2.6z", {
-      wash: "soft",
-      hatch: { from: 70 },
-    }),
-    stroke("M4.6 41c6.4-2.2 12.6-1.4 19.4 2.6 6.8-4 13-4.8 19.4-2.6", 1.3),
-    stroke(
-      "M8.6 17.6c3.2-.7 6.4-.3 10.6 1.4M8.6 22.4c3.2-.7 6.4-.3 10.6 1.4M8.6 27.2c3.2-.7 6.4-.3 10.6 1.4M8.6 32c2-.4 4.2-.3 6.6.4",
-      1.1,
-    ),
-    body(circle(33.4, 24, 6), { wash: "prussian", line: 2 }),
-    stroke("M30 21.6c.8-1.6 2.2-2.4 3.8-2.4", 1.1),
-    stroke("M37.8 28.4l5 5", 3.4),
-  ],
-
-  // La langue : une bulle de parole, le globe.
-  lang: [
-    body(
-      "M7 6.6h32a4 4 0 0 1 4 4V30a4 4 0 0 1-4 4H22.4L13 41.6V34H7a4 4 0 0 1-4-4V10.6a4 4 0 0 1 4-4z",
-      { wash: "verdigris", hatch: { from: 60, cross: 72 } },
-    ),
-    body(circle(23, 20.4, 9.4), { wash: "prussian", hatch: { from: 47, cross: 54 } }),
-    stroke(
-      "M13.6 20.4h18.8M23 11c-3.4 2.8-3.4 16 0 18.8M23 11c3.4 2.8 3.4 16 0 18.8M15.2 15.6c4.6 1.1 11 1.1 15.6 0M15.2 25.2c4.6-1.1 11-1.1 15.6 0",
-      1,
-    ),
-    stroke(
-      "M17.2 14.4c1.8-.8 3.6.2 3.4 1.8s-1.8 1.4-2.2 3-2.4 1-2.4-.6 0-3.4 1.2-4.2zM26.4 22.4c1.4-.4 3 .4 2.8 1.8s-1.6 2.2-2.8 1.6-1.2-3 0-3.4z",
-      0,
-      { fill: "ink" },
     ),
   ],
 

@@ -1,16 +1,18 @@
-import { isFull, netRate, nextEnergyIn } from "@o27/core";
+import { capacity, isFull, netRate, nextEnergyIn } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { ResourceId, TextKey } from "@o27/data";
 import { fillText } from "../game/researchTree";
 import { perMinute, recentTaps } from "../game/taps";
 import { useBarThrough } from "../game/barThrough";
+import { noteGesture } from "../game/gestures";
 import { useRoom } from "../game/useRoom";
 import type { Tap } from "../game/taps";
-import { formatAmount, formatDuration, formatPerMinute } from "../game/text";
+import { formatAmount, formatDuration, formatPerMinute, formatShort } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon } from "./icons";
-import { useRef } from "react";
+import { ResourceSheet } from "./ResourceSheet";
+import { useRef, useState } from "react";
 import "./Counters.css";
 
 type Translate = (key: TextKey) => string;
@@ -63,32 +65,50 @@ function RateLine(props: {
   );
 }
 
-/** Un compteur de ressource : l'icône, le nombre, son nom, le gain par minute. */
-function Counter({ id, props }: { readonly id: ResourceId; readonly props: Props }) {
+/**
+ * Un compteur de ressource : l'icône, le nombre, ce que la réserve garde au plus, son nom, le
+ * gain par minute. Il se touche : sa fiche dit d'où vient la ressource (retour du 13/12/2026).
+ */
+export function Counter(p: {
+  readonly id: ResourceId;
+  readonly props: Props;
+  readonly onOpen: (id: ResourceId) => void;
+}) {
+  const { id, props } = p;
   const { state, lang, t } = props;
   const taps = recentTaps(id === "sugar" ? props.taps : [], props.wall);
   const full = isFull(state, id);
   const rate = netRate(state, id);
   const shake = id === "sugar" && props.fullFlash > 0 && full;
   return (
-    <div
-      className={`counter${full ? " is-full" : ""}${shake ? " shake" : ""}`}
+    <button
+      type="button"
+      className={`counter counter-button${full ? " is-full" : ""}${shake ? " shake" : ""}`}
       data-testid={`counter-${id}`}
+      onClick={() => {
+        noteGesture("resourceSheet");
+        p.onOpen(id);
+      }}
     >
       <ResourceIcon id={id} />
       <span className="counter-value">{formatAmount(state.resources[id], lang)}</span>
       <span className="counter-label">{full ? t("state.full") : t(`resource.${id}`)}</span>
-      {((props.rates && rate !== 0) || taps.gained > 0) && (
-        <RateLine
-          perMs={rate}
-          taps={taps}
-          short={props.energy}
-          lang={lang}
-          t={t}
-          testId={`rate-${id}`}
-        />
-      )}
-    </div>
+      <span className="counter-sub">
+        {((props.rates && rate !== 0) || taps.gained > 0) && (
+          <RateLine
+            perMs={rate}
+            taps={taps}
+            short={props.energy}
+            lang={lang}
+            t={t}
+            testId={`rate-${id}`}
+          />
+        )}
+        <span className="counter-cap" data-testid={`cap-${id}`}>
+          {fillText(t("counter.cap"), { n: formatShort(capacity(state, id), lang) })}
+        </span>
+      </span>
+    </button>
   );
 }
 
@@ -116,21 +136,36 @@ function EnergyCounter({ state, t }: { readonly state: PlayerState; readonly t: 
  * Les compteurs, épinglés en haut de l'écran (ADR 0085) : chaque ressource montrée et son gain
  * par minute, puis l'énergie. Leur hauteur écarte la page (`--counters-room`). La barre ne se
  * touche pas : le doigt passe au travers (ADR 0091), et chaque toucher qui la traverse est compté.
+ * Seuls les compteurs de ressource se touchent : ils ouvrent leur fiche (retour du 13/12/2026).
  */
 export function Counters(props: Props) {
   const bar = useRef<HTMLElement>(null);
+  const [open, setOpen] = useState<ResourceId | null>(null);
   useRoom(bar, "--counters-room");
   useBarThrough(bar);
   return (
-    <header className="counters" ref={bar}>
-      {props.ids.map((id) => (
-        <Counter
-          key={id === "sugar" ? `${id}-${String(props.fullFlash)}` : id}
-          id={id}
-          props={props}
+    <>
+      <header className="counters" ref={bar}>
+        {props.ids.map((id) => (
+          <Counter
+            key={id === "sugar" ? `${id}-${String(props.fullFlash)}` : id}
+            id={id}
+            props={props}
+            onOpen={setOpen}
+          />
+        ))}
+        {props.energy && <EnergyCounter state={props.state} t={props.t} />}
+      </header>
+      {open !== null && (
+        <ResourceSheet
+          state={props.state}
+          lang={props.lang}
+          id={open}
+          onClose={() => {
+            setOpen(null);
+          }}
         />
-      ))}
-      {props.energy && <EnergyCounter state={props.state} t={props.t} />}
-    </header>
+      )}
+    </>
   );
 }
