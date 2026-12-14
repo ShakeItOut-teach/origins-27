@@ -1,7 +1,6 @@
 import {
   MICRO,
   crisisOf,
-  crisisRate,
   maxLevelOf,
   nucleusCap,
   plannedLevel,
@@ -15,10 +14,9 @@ import {
   mutationPool,
   nextOpening,
   rivalName as nameOfRival,
-  upkeepRate,
   describeCreature,
   levelCost,
-  productionRate,
+  netRate,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
@@ -506,9 +504,7 @@ export function App({
       <GainFlights
         resources={state.resources}
         now={state.now}
-        rateOf={(id) =>
-          crisisRate(state, productionRate(state, id)) - (id === "sugar" ? upkeepRate(state) : 0)
-        }
+        rateOf={(id) => netRate(state, id)}
       />
       <TutorialLayer t={t} view={tutorial} />
       <Counters
