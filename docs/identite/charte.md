@@ -665,7 +665,7 @@ s'applique au code neuf.
   arrêtée »), puis redessinée et repeinte seulement quand ce qu'elle montre change (un gisement
   qui se vide d'un pas visible, par exemple) ou que sa taille change ; le réglage se relit s'il
   change en cours de partie. Le réglage se lit à un seul
-  endroit du code (`game/motion.ts`). — _Machine (`game/motion.test.ts` : un seul endroit lit le réglage ; la planche figée n'est ni redessinée ni repeinte tant que le contenu de ce qu'elle montre et sa taille ne changent pas, même avec une scène neuve ; le réglage lu, et son changement annoncé ; le bloc universel de `theme/app.css` coupe animations et transitions)._
+  endroit du code (`game/motion.ts`). — _Machine (`theme/charte.test.ts` : un seul endroit lit le réglage ; `game/motion.test.ts` : la planche figée n'est ni redessinée ni repeinte tant que le contenu de ce qu'elle montre et sa taille ne changent pas, même avec une scène neuve ; le réglage lu, et son changement annoncé ; le bloc universel de `theme/app.css` coupe animations et transitions)._
 - **G-54 — Toujours le budget du téléphone** : une animation ne fait bouger que `transform` et
   `opacity` ; jamais une animation sur une forme floutée ou mélangée ; au plus 12 choses qui bougent
   à la fois hors de la planche ; une vue cachée arrête sa boucle (règle F-16). — _Machine, à construire (propriétés animées) ; Gardien._
