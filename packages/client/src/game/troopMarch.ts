@@ -148,13 +148,13 @@ export function marchMotion(marches: readonly March[]): Map<string, Alive> {
 
 /**
  * La part de la carte visible (son petit côté) où le groupe ne se dessine pas autour de la
- * cellule du joueur : son médaillon la cacherait, au départ et au retour (la cellule n'est
- * jamais cachée). Sur un téléphone, c'est le rayon du médaillon et celui de la cellule.
+ * cellule du joueur : son cerne la cacherait, au départ et au retour (la cellule n'est
+ * jamais cachée). Sur un téléphone, c'est le rayon du cerne et celui de la cellule.
  */
 export const HOME_CLEAR = 0.18;
 /**
  * Le groupe se tient toujours à cette part de la carte avant sa cible, à l'aller, au choc et au
- * retour : le joueur doit pouvoir toucher la proie, que le médaillon ne cache donc pas.
+ * retour : le joueur doit pouvoir toucher la proie, que le groupe ne cache donc pas.
  */
 export const CLASH_BACK = 0.18;
 
