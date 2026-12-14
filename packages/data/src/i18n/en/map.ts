@@ -44,6 +44,8 @@ export const enMap = {
   "state.missing": "You are missing resources.",
   "state.surface":
     "You are in the sunlight zone, the highest of the waters. Dry land, above, is reached by leaving the water: Ranking, APEX section.",
+  "state.surfaceSoon":
+    "You are in the sunlight zone, the highest of the waters. The calendar says when dry land opens.",
   "zone.0.name": "Abyss",
   "zone.0.science": "abyssal zone",
   "zone.1.name": "Midnight zone",

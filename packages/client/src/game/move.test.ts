@@ -6,6 +6,7 @@ import {
   formatArrival,
   leaning,
   migrateRefusal,
+  surfaceText,
   moveRefusalKey,
   moveTripText,
   richWatersText,
@@ -136,7 +137,18 @@ describe("remonter vers la zone suivante", () => {
     const poor = { ...late, resources: { sugar: 0, bricks: 0, proteins: 0 } };
     expect(migrateRefusal(poor, "fr")).toBe(translate("fr", "state.missing"));
     const top = { ...late, zone: ZONE_COUNT - 1 };
-    expect(migrateRefusal(top, "fr")).toBe(translate("fr", "state.surface"));
+    expect(migrateRefusal(top, "fr")).toBe(surfaceText(top, "fr"));
+  });
+
+  it("tout en haut : la sortie des eaux n'est nommée qu'une fois la course à l'APEX ouverte (règle F-03)", () => {
+    const top = { ...at(26), zone: ZONE_COUNT - 1 };
+    const before = { ...top, tier: 11 };
+    expect(migrateRefusal(before, "fr")).toBe(translate("fr", "state.surfaceSoon"));
+    expect(surfaceText(before, "en")).toBe(translate("en", "state.surfaceSoon"));
+    expect(surfaceText(before, "fr")).not.toMatch(/APEX|sortant des eaux/);
+    const after = { ...top, tier: 12 };
+    expect(migrateRefusal(after, "fr")).toBe(translate("fr", "state.surface"));
+    expect(surfaceText(after, "fr")).toContain("APEX");
   });
 });
 

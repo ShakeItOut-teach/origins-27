@@ -43,6 +43,8 @@ export const frMap = {
   "state.missing": "Il vous manque des ressources.",
   "state.surface":
     "Vous êtes dans la zone éclairée, la plus haute des eaux. La terre ferme, au-dessus, se gagne en sortant des eaux\u00A0: Classement, rubrique APEX.",
+  "state.surfaceSoon":
+    "Vous êtes dans la zone éclairée, la plus haute des eaux. Le calendrier dit quand s’ouvre la terre ferme.",
   "zone.0.name": "Abysses",
   "zone.0.science": "zone abyssale",
   "zone.1.name": "Zone de minuit",
