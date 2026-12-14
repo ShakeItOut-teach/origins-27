@@ -1,5 +1,6 @@
 /** Les gestes de la gravure sur la planche noire : ombre portée et volume. */
 import type { Graphics } from "pixi.js";
+import { traceArc } from "./arc";
 import { PLATE } from "./plate";
 
 /**
@@ -33,7 +34,6 @@ export function roundVolume(g: Graphics, x: number, y: number, r: number, alpha 
     );
   }
   g.stroke({ width: 0.9, color: BONE, alpha: alpha * 0.45 });
-  g.moveTo(x + Math.cos(LIGHT - 0.55) * r * 0.8, y + Math.sin(LIGHT - 0.55) * r * 0.8)
-    .arc(x, y, r * 0.8, LIGHT - 0.55, LIGHT + 0.55)
-    .stroke({ width: Math.max(1.4, r * 0.09), color: BONE, alpha: alpha * 0.7, cap: "round" });
+  traceArc(g, { x, y, radius: r * 0.8, from: LIGHT - 0.55, to: LIGHT + 0.55 });
+  g.stroke({ width: Math.max(1.4, r * 0.09), color: BONE, alpha: alpha * 0.7, cap: "round" });
 }
