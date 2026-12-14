@@ -35,7 +35,7 @@ export const enRivals = {
   "spy.better": "Higher Receptors will learn more.",
   "spy.needPower": "Its guard is unclear: a level {n} spy report tells whether the attack wins.",
   "action.raid": "Attack",
-  "action.strikeRaid": "Catch the bubble!",
+  "action.strikeRaid": "Catch the bubble.",
   "state.spied": "Spied on for",
   "state.rivalClosed": "On guard for",
   "state.rivalClosedFor": "On guard for {t}",

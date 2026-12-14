@@ -82,7 +82,7 @@ export const enAlliance = {
   "relation.enemy.plural": "enemies",
   "leader.title": "The banner’s leader",
   "leader.opens": "The leader vote opens in {t}.",
-  "leader.none": "No leader yet: vote!",
+  "leader.none": "No leader yet: vote to choose one.",
   "leader.is": "Leader: {name}.",
   "leader.you": "You are the banner’s leader.",
   "leader.youName": "You",

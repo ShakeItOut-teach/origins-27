@@ -34,7 +34,7 @@ export const enTroops = {
   "action.trainOne": "+1",
   "action.trainSome": "Grow {n} × {name}",
   "action.hunt": "Hunt",
-  "action.strike": "Tap the prey!",
+  "action.strike": "Tap the prey.",
   "action.mutate": "Mutate",
   "state.nurseryFull": "Nursery full",
   "state.noTroops": "Grow some daughter cells first.",
@@ -99,7 +99,8 @@ export const enTroops = {
   "label.genome": "Genome",
   "label.lineage": "Lineage",
   "label.rank2": "Rank 2",
-  "state.geneMissing": "{n} gene(s) missing: {family}",
+  "state.geneMissing": "{n} genes missing: {family}",
+  "state.geneMissingOne": "1 gene missing: {family}",
   "state.geneHow":
     "A gene comes from a mutation. In the Evolve tab, Genes section: buy a mutation with proteins (earned by hunting), then pick one from the {family} family.",
   "research.seeGenes": "See the genes",

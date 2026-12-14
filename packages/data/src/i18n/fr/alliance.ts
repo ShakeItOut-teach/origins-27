@@ -82,7 +82,7 @@ export const frAlliance = {
   "relation.enemy.plural": "ennemis",
   "leader.title": "Le chef de la bannière",
   "leader.opens": "Le vote du chef s’ouvre dans {t}.",
-  "leader.none": "Pas encore de chef : votez !",
+  "leader.none": "Pas encore de chef : votez pour en choisir un.",
   "leader.is": "Chef : {name}.",
   "leader.you": "Vous êtes le chef de la bannière.",
   "leader.youName": "Vous",

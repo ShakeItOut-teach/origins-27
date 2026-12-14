@@ -145,14 +145,20 @@ ordres est dans `data`.
 - **Contrôle :** Machine, à construire (chaque ordre de la liste passe par la confirmation) ;
   Gardien.
 
-### F-14 — La charte Atlas
+### F-14 — La charte Atlas, et ses règles numérotées
 
 Un pictogramme dit un rôle. Les niveaux se voient. La cellule n'est jamais cachée. Un refus dit
 ce qui manque et où le trouver. Toute image, tout écran, tout texte suit
-`docs/identite/charte.md`.
+`docs/identite/charte.md`, et d'abord ses **règles numérotées G-01 à G-59** (partie 13) : chacune
+dit « toujours » ou « jamais » et dit qui la vérifie. Une session qui touche à l'interface lit
+la charte avant d'écrire.
 
-- **Pourquoi :** décisions du propriétaire ; l'identité est ce que le joueur retient.
-- **Contrôle :** Gardien (captures).
+- **Pourquoi :** décisions du propriétaire (ADR 0014, 0100) ; l'identité est ce que le joueur
+  retient, et elle doit tenir d'une session à l'autre.
+- **Contrôle :** Machine pour les règles marquées « Machine » dans la charte : la voix des textes,
+  G-31, G-32, G-33 et G-35 (`packages/data/src/charte.test.ts`) ; les autres arrivent chacune
+  avec le lot qui corrige ses écarts, sans dette nouvelle. Gardien pour les règles marquées
+  « Gardien » : il refuse en citant le numéro de la règle (« G-49 : des boîtes empilées »).
 
 ## Rapide et solide
 

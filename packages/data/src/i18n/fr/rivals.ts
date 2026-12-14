@@ -35,7 +35,7 @@ export const frRivals = {
   "spy.needPower":
     "Sa garde reste floue : il faut un espionnage de niveau {n} pour savoir si l’attaque gagne.",
   "action.raid": "Attaquer",
-  "action.strikeRaid": "Attrapez la bulle !",
+  "action.strikeRaid": "Attrapez la bulle.",
   "state.spied": "Espionné encore",
   "state.rivalClosed": "Sur ses gardes encore",
   "state.rivalClosedFor": "Sur ses gardes encore {t}",

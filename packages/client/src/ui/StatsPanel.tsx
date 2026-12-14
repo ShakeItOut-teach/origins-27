@@ -10,12 +10,12 @@ interface Props {
 }
 
 function percent(part: number, whole: number): string {
-  return whole > 0 ? `${String(Math.round((part * 100) / whole))} %` : "â€“";
+  return whole > 0 ? `${String(Math.round((part * 100) / whole))} %` : "–";
 }
 
 /**
- * Les statistiques du jeu, pour un gardien : qui vient, qui revient, oÃ¹ en sont les joueurs,
- * ce qui est jouÃ©, d'oÃ¹ ils arrivent, et leurs avis. Que des totaux.
+ * Les statistiques du jeu, pour un gardien : qui vient, qui revient, où en sont les joueurs,
+ * ce qui est joué, d'où ils arrivent, et leurs avis. Que des totaux.
  */
 export function StatsPanel({ stats, lang }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
@@ -108,7 +108,7 @@ export function StatsPanel({ stats, lang }: Props) {
                   <td>{day.active}</td>
                   <td>{day.visits}</td>
                   <td>{day.orders}</td>
-                  <td>{day.seconds > 0 ? formatDuration(day.seconds * 1000) : "â€“"}</td>
+                  <td>{day.seconds > 0 ? formatDuration(day.seconds * 1000) : "–"}</td>
                 </tr>
               ))}
             </tbody>
@@ -199,7 +199,7 @@ export function StatsPanel({ stats, lang }: Props) {
               .replace("{n}", String(stats.feedback.count))
               .replace(
                 "{m}",
-                stats.feedback.average === null ? "â€“" : String(stats.feedback.average),
+                stats.feedback.average === null ? "–" : String(stats.feedback.average),
               )}
           </p>
         )}
@@ -207,11 +207,11 @@ export function StatsPanel({ stats, lang }: Props) {
           {stats.feedback.latest.map((entry, index) => (
             <li key={`${entry.day}-${String(index)}`}>
               <small>
-                {entry.rating !== null && `${"â˜…".repeat(entry.rating)} Â· `}
+                {entry.rating !== null && `${"★".repeat(entry.rating)} · `}
                 {t("stats.feedback.row")
                   .replace("{d}", String(entry.seasonDay))
                   .replace("{t}", String(entry.tier))}
-                {entry.lang !== "" && ` Â· ${entry.lang}`}
+                {entry.lang !== "" && ` · ${entry.lang}`}
               </small>
               {entry.text !== "" && <span>{entry.text}</span>}
             </li>

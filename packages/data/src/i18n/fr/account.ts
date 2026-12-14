@@ -39,7 +39,7 @@ export const frAccount = {
   "feedback.star": "{n} sur 5",
   "feedback.placeholder": "Quelques mots (facultatif)",
   "feedback.send": "Envoyer",
-  "feedback.done": "Merci ! Votre avis est bien arrivé.",
+  "feedback.done": "Merci. Votre avis est bien arrivé.",
   "feedback.tooMany": "Vous avez déjà donné plusieurs avis aujourd’hui. Revenez demain.",
   "feedback.failed": "Envoi impossible pour l’instant. Réessayez plus tard.",
   "install.text": "Le jeu s’ouvre alors comme une application, depuis votre écran d’accueil.",

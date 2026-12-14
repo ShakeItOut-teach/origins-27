@@ -52,7 +52,7 @@ export function TroopLine({ state, lang, troop, picked, onPick, onOrder }: Props
           )}
           {locked && data.family !== null ? (
             <small className="troop-line-lack">
-              {t("state.geneMissing")
+              {t(genesMissing(state, troop) === 1 ? "state.geneMissingOne" : "state.geneMissing")
                 .replace("{n}", String(genesMissing(state, troop)))
                 .replace("{family}", t(`family.${data.family}.name`))}
             </small>
