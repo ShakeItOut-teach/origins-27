@@ -11,6 +11,17 @@ body,
   height: 100%;
 }
 
+/*
+ * Sur les deux pages de la planche, la cellule et la goutte, la place de la barre de défilement
+ * est gardée (ADR 0097) : sur un ordinateur, la goutte et ce qu'il y a dessous dépassent un peu
+ * l'écran, et la barre qui paraissait décalait la planche de 8 px vers la gauche en passant de
+ * la cellule à la goutte. Pas ailleurs : l'océan, plein écran, irait sinon s'arrêter avant elle.
+ */
+html:has(.lens-cell:not(.is-aside)),
+html:has(.lens-drop:not([hidden])) {
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   color: var(--ink);

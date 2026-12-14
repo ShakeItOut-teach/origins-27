@@ -38,7 +38,9 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
 1. **La goutte et le microscope ont la même taille et la même place**, au téléphone comme sur
    un écran large. La planche ne se centre plus selon ce qu'il y a dessous : elle part du haut,
    à une distance qui ne dépend que de l'écran (`--lens-top`, `theme/plate.css`) : le bandeau du
-   tuto, posé dans la colonne des repères, ne la déplace pas. Elle garde
+   tuto, posé dans la colonne des repères, ne la déplace pas. Sur ces deux pages, la place de
+   la barre de défilement est gardée (`scrollbar-gutter`, `theme/app.css`) : la planche ne se
+   décale pas de côté quand une page dépasse l'écran et l'autre non. Elle garde
    dessous la place de sa légende et de la rangée des rubriques de la carte, sur les deux
    onglets. La cellule du joueur, au centre de la goutte, est donc exactement là où est la
    cellule au centre du microscope.
@@ -72,6 +74,10 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
   la récolte auto sous la goutte) descend au lieu de la faire remonter, et on défile un peu
   pour le lire. Au téléphone (375 × 812, 390 × 844) comme sur un ordinateur (1280 × 800), le bas
   de ce qui est sous la goutte passe sous la rangée des rubriques tant qu'on ne défile pas.
+- Sur un ordinateur, sur les pages de la cellule et de la goutte, une bande de 15 px reste vide
+  à droite, la place de la barre de défilement, même quand la page ne défile pas ; le voile
+  d'une fiche ouverte sur elles s'arrête avant elle, comme devant une vraie barre. L'océan, lui,
+  reste plein écran.
 - Si la colonne des repères porte quatre icônes à la fois, la dernière peut passer devant le
   bord du disque, sur la goutte comme sur la cellule (c'était déjà le cas sur la cellule).
 - Sous la goutte, l'interrupteur et sa ligne prennent la place du paragraphe d'avant ; c'est cette
