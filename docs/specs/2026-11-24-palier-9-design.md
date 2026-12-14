@@ -93,9 +93,10 @@ Demandés par le propriétaire le 2026-11-24, après la première mise en ligne 
   l'évolution en cours (bouton « Accélérer » dans la fiche de l'organite et dans le Noyau).
   Aujourd'hui un chantier dure au plus un quart d'heure : un accélérateur termine donc
   n'importe quel chantier ; il pèse surtout sur les évolutions de haut niveau.
-- **Alerte.** Dix minutes avant qu'un rival n'attaque, le joueur est prévenu : l'icône
-  « Alertes » porte « Une attaque approche » avec le compte à rebours (ADR 0085), le lecteur
-  d'écran l'annonce, et les bords de l'écran rougissent.
+- **Alerte.** Dix minutes avant qu'un rival n'attaque, le joueur est prévenu : une bande
+  « Une attaque approche », avec le compte à rebours, se pose sous les compteurs sur chaque écran
+  (ADR 0102), le lecteur d'écran l'annonce, et les bords de l'écran rougissent d'un filet
+  épais jusqu'au combat.
   Ils rougissent aussi dix minutes avant une frappe du Léviathan, et quelques secondes après
   un coup reçu. Pas d'alerte si l'attaque doit tomber pendant la nuit protégée du joueur.
 - **Rapports.** Un journal tenu par le moteur, dans l'état du joueur : on le retrouve sur un

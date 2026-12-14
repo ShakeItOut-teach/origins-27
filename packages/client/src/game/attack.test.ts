@@ -1,8 +1,8 @@
 import { createPlayer, playerCell } from "@o27/core";
 import { afterEach, describe, expect, it } from "vitest";
-import { attackFacts, attackLeft, openAttack } from "./attack";
+import { attackFacts, attackLeft, openAttack, screenAlarm } from "./attack";
 import { countGesturesOn, pendingGestures } from "./gestures";
-import { clearMapFocus, focusedSpot } from "./mapFocus";
+import { clearMapFocus, focusedSpot, hasFreshFocus, takeFreshFocus } from "./mapFocus";
 import { translate } from "./text";
 
 function memory() {
@@ -17,6 +17,7 @@ function memory() {
 
 afterEach(() => {
   countGesturesOn(null);
+  clearMapFocus();
 });
 
 describe("l'attaque qui approche (ADR 0102)", () => {
@@ -36,17 +37,36 @@ describe("l'attaque qui approche (ADR 0102)", () => {
     expect(attackFacts(312_000, 0, "en")[0]?.label).toBe("Who");
   });
 
-  it("un toucher sur la bande : l'océan sur la cellule, puis la fiche, et le geste compté (règle C-17)", () => {
+  it("un toucher sur la bande, avec l'océan : il se centre sur la cellule, sans marque ; puis la fiche", () => {
     const shelf = memory();
     countGesturesOn(shelf);
-    const state = createPlayer(7, 0, 1000);
+    const state = { ...createPlayer(7, 0, 1000), tier: 6 };
     let sheet = 0;
     openAttack(state, () => {
       sheet += 1;
     });
-    expect(focusedSpot()).toEqual(playerCell(state));
+    expect(hasFreshFocus()).toBe(true);
+    expect(takeFreshFocus()).toEqual(playerCell(state));
+    expect(focusedSpot()).toBeNull();
     expect(sheet).toBe(1);
     expect(pendingGestures(shelf)).toEqual({ attackBand: 1 });
-    clearMapFocus();
+  });
+
+  it("au palier 5, sans océan : la fiche seule, et aucune demande en attente", () => {
+    const state = { ...createPlayer(7, 0, 1000), tier: 5 };
+    let sheet = 0;
+    openAttack(state, () => {
+      sheet += 1;
+    });
+    expect(sheet).toBe(1);
+    expect(hasFreshFocus()).toBe(false);
+  });
+
+  it("le filet de l'écran : épais pour une attaque annoncée, fin pour le Léviathan ou un coup reçu", () => {
+    expect(screenAlarm(true, false, false)).toBe("thick");
+    expect(screenAlarm(true, true, true)).toBe("thick");
+    expect(screenAlarm(false, true, false)).toBe("thin");
+    expect(screenAlarm(false, false, true)).toBe("thin");
+    expect(screenAlarm(false, false, false)).toBeNull();
   });
 });

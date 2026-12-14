@@ -42,7 +42,7 @@ ligne.
   le trajet de son groupe attendent le changement du moteur (ADR 0102, « Ce qui attend »).
 - **Quoi :** ADR 0100, point 7. Le temps avant l'attaque toujours au même endroit, sur chaque
   écran ; un contour rouge ; un toucher montre qui attaque et où en sont ses cellules filles sur
-  la carte. Planche : questions 14 à 16, en attente.
+  la carte. Planche : questions 14 à 16, répondues (« 15A 14A 16 A »).
 - **À savoir :** contre un rival du jeu, l'attaquant n'est choisi qu'au combat. Le nommer plus
   tôt est un changement du moteur, fait par sa session.
 

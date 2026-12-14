@@ -10,6 +10,7 @@ import {
   leaveFar,
   mapTabOnFocus,
   onMapFocusRequest,
+  requestMapCenter,
   requestMapFocus,
   takeFreshFocus,
   useFarOnFocus,
@@ -89,5 +90,20 @@ describe("le relais « Voir sur la carte »", () => {
     set(false);
     expect(focusedSpot()).toBeNull();
     expect(far).toEqual([true, false]);
+  });
+
+  it("un simple cadrage ouvre l'océan et le centre, sans marque, puis s'oublie (ADR 0102)", () => {
+    let asked = 0;
+    const stop = onMapFocusRequest(() => {
+      asked += 1;
+    });
+    requestMapCenter(SPOT);
+    stop();
+    expect(asked).toBe(1);
+    expect(focusedSpot()).toBeNull();
+    expect(hasFreshFocus()).toBe(true);
+    expect(takeFreshFocus()).toEqual(SPOT);
+    expect(hasFreshFocus()).toBe(false);
+    expect(focusedSpot()).toBeNull();
   });
 });

@@ -43,10 +43,23 @@ Il a répondu, mot pour mot :
    - L'annonce reste celle du moteur (`attackWarning`) : quelques minutes avant, plus tôt avec
      l'Œil des 27 chemins.
 3. **16A — un toucher sur la bande ouvre la carte de l'océan et une fiche.**
-   - L'océan s'ouvre centré sur la cellule du joueur, là où l'attaque arrive.
+   - L'océan s'ouvre centré sur la cellule du joueur, là où l'attaque arrive. Il n'y pose
+     aucune marque : le double cercle de l'autre camp (ADR 0063) dirait « ennemi » à la place
+     du joueur.
+   - Avant l'océan (palier 5, les attaques commencent avant lui), le toucher ouvre la fiche
+     seule, là où l'on est.
    - La fiche « Une attaque approche » dit qui attaque et le temps avant l'arrivée, une ligne par
      chose, séparées d'un filet fin (charte G-49).
    - Le toucher est compté (geste `attackBand`, règle C-17).
+
+## La bande, un composant à part
+
+La bande a l'aspect que le propriétaire a choisi sur la maquette (question 14) : papier, texte
+et filet garance, filet double de 3 px. Ce n'est aucune des cinq sortes de bouton. La charte
+l'écrit donc comme une exception, la seule : au § 6 (« Bande de l'attaque »), à G-10, à G-46 et
+au § 3 (« la garance ne sert pas à un bouton »). Ses états suivent G-12 : au survol le papier
+foncé, et le texte passe à l'encre (la garance n'y est plus lisible) ; appuyée, elle descend
+d'un point et son filet se resserre.
 
 ## Ce qui attend
 

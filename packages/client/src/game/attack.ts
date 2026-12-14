@@ -6,14 +6,15 @@
 import { playerCell } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { noteGesture } from "./gestures";
-import { requestMapFocus } from "./mapFocus";
+import { requestMapCenter } from "./mapFocus";
 import { formatDuration, translate } from "./text";
 import type { Lang } from "./text";
+import { isVisible } from "./unlock";
 
 export interface AttackFact {
   readonly label: string;
   readonly value: string;
-  /** Un chiffre : il s'écrit en Plex Mono (charte G-41). */
+  /** Un chiffre : il s'écrit en Plex Mono (charte G-39). */
   readonly number: boolean;
 }
 
@@ -36,10 +37,27 @@ export function attackFacts(at: number, now: number, lang: Lang): readonly Attac
 
 /**
  * Un toucher sur la bande : l'océan s'ouvre, centré sur la cellule du joueur, là où l'attaque
- * arrive ; puis la fiche. Le geste est compté (règle C-17).
+ * arrive, sans marque ; puis la fiche. Avant l'océan (palier 6), la fiche s'ouvre seule, là où
+ * l'on est : aucune demande ne reste en attente. Le geste est compté (règle C-17).
  */
 export function openAttack(state: PlayerState, openSheet: () => void): void {
   noteGesture("attackBand");
-  requestMapFocus(playerCell(state));
+  if (isVisible("worldMap", state.tier)) requestMapCenter(playerCell(state));
   openSheet();
+}
+
+/** Durée du filet fin après un coup reçu. */
+export const ALARM_FLASH_MS = 6000;
+
+/**
+ * Le filet de l'écran : épais pour une attaque annoncée, posé avec sa bande ; fin pour une frappe
+ * du Léviathan qui approche ou un coup reçu ; rien sinon (ADR 0102, choix 15A).
+ */
+export function screenAlarm(
+  attack: boolean,
+  strikeSoon: boolean,
+  hit: boolean,
+): "thick" | "thin" | null {
+  if (attack) return "thick";
+  return strikeSoon || hit ? "thin" : null;
 }

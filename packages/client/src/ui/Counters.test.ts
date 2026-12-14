@@ -1,9 +1,10 @@
 import { createPlayer } from "@o27/core";
-import { isValidElement } from "react";
+import { createElement, isValidElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { translate } from "../game/text";
-import { Counter } from "./Counters";
+import { Counter, Counters } from "./Counters";
 
 function memory() {
   const items = new Map<string, string>();
@@ -42,5 +43,24 @@ describe("un compteur de ressource qu'on touche (ADR 0098)", () => {
     button.props.onClick();
     expect(opened).toEqual(["sugar"]);
     expect(pendingGestures(shelf)).toEqual({ resourceSheet: 1 });
+  });
+});
+
+describe("la bande de l'attaque dans la barre (ADR 0102, choix 14A et 15A)", () => {
+  const bar = (attack: number | null) =>
+    renderToStaticMarkup(createElement(Counters, { ...props, ids: ["sugar"], attack }));
+
+  it("une attaque annoncée : la bande dans la barre, et le filet épais", () => {
+    const html = bar(1000 + 312_000);
+    expect(html).toMatch(
+      /<header class="counters">[\s\S]*data-testid="attack-band"[\s\S]*<\/header>/,
+    );
+    expect(html).toContain('class="alarm is-attack"');
+  });
+
+  it("sans attaque : ni bande ni filet", () => {
+    const html = bar(null);
+    expect(html).not.toContain("attack-band");
+    expect(html).not.toContain("alarm");
   });
 });

@@ -16,8 +16,11 @@ export interface Spot {
 
 type Listener = () => void;
 
-/** La case demandée ; `fresh` tant que la carte ne s'est pas encore centrée dessus. */
-let focus: { readonly spot: Spot; readonly fresh: boolean } | null = null;
+/**
+ * La case demandée ; `fresh` tant que la carte ne s'est pas encore centrée dessus ; `marked` si
+ * elle porte la marque de l'autre camp (un rapport de combat), pas pour un simple cadrage.
+ */
+let focus: { readonly spot: Spot; readonly fresh: boolean; readonly marked: boolean } | null = null;
 /** Ceux qui réagissent à une demande, et ceux qui suivent la case marquée. */
 const requests = new Set<Listener>();
 const changes = new Set<Listener>();
@@ -39,15 +42,24 @@ export function onMapFocusRequest(listener: Listener): () => void {
   return listen(requests, listener);
 }
 
-/** Demande à la carte de l'océan de montrer cette case. */
+/** Demande à la carte de l'océan de montrer cette case, marquée. */
 export function requestMapFocus(spot: Spot): void {
-  setFocus({ spot, fresh: true });
+  setFocus({ spot, fresh: true, marked: true });
   for (const listener of [...requests]) listener();
 }
 
-/** La case marquée sur la carte ; `null` sans demande. */
+/**
+ * Demande à la carte de l'océan de se centrer sur cette case, sans la marquer : la cellule du
+ * joueur, quand une attaque approche (ADR 0102).
+ */
+export function requestMapCenter(spot: Spot): void {
+  setFocus({ spot, fresh: true, marked: false });
+  for (const listener of [...requests]) listener();
+}
+
+/** La case marquée sur la carte ; `null` sans demande, ou pour un simple cadrage. */
 export function focusedSpot(): Spot | null {
-  return focus?.spot ?? null;
+  return focus?.marked === true ? focus.spot : null;
 }
 
 /** Une case attend d'être montrée : la carte n'est pas encore centrée dessus. */
@@ -59,7 +71,8 @@ export function hasFreshFocus(): boolean {
 export function takeFreshFocus(): Spot | null {
   if (focus?.fresh !== true) return null;
   const spot = focus.spot;
-  setFocus({ spot, fresh: false });
+  // Un simple cadrage s'oublie une fois fait ; une case marquée le reste.
+  setFocus(focus.marked ? { ...focus, fresh: false } : null);
   return spot;
 }
 

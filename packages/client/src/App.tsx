@@ -42,6 +42,7 @@ import {
 } from "./game/text";
 import type { Lang } from "./game/text";
 import { noteMove } from "./game/noteMove";
+import { ALARM_FLASH_MS, screenAlarm } from "./game/attack";
 import {
   moveTo,
   readsReports,
@@ -110,8 +111,6 @@ interface Props {
 
 /** Où l'appareil retient que la fenêtre « Aller plus loin » a déjà été montrée. */
 const ADVANCED_SEEN_KEY = "o27.plus-loin.vu";
-/** Durée du rougeoiement après un coup reçu. */
-const ALARM_FLASH_MS = 6000;
 
 function canAfford(state: PlayerState, organelle: OrganelleId, toLevel: number): boolean {
   const cost = levelCost(state, organelle, toLevel);
@@ -373,8 +372,7 @@ export function App({
     threat.strikesAt - state.now <= BALANCE.rivals.incoming.warningMinutes * 60_000;
   // Une attaque vient d'être subie : la planche le marque une fois (charte, § 8).
   const hit = state.now - hitAt < ALARM_FLASH_MS;
-  // Une attaque annoncée a son filet épais, posé avec sa bande (Counters, ADR 0102).
-  const alarm = strikeSoon || hit;
+  const alarm = screenAlarm(warning !== null, strikeSoon, hit) === "thin";
   // Les rapports affichés sont lus : l'appareil s'en souvient.
   const newReports = useNewReports(state.reports, {
     reading: readsReports(here),
