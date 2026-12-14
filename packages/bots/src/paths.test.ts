@@ -194,8 +194,12 @@ describe("les robots et les 27 chemins (RJ-04, RJ-07, RJ-08)", () => {
     expect((last as PlayerState | null)?.paths).toEqual({ breath: null, sense: null, body: null });
   });
 
-  it("au rythme humain, ils prennent aussi la perception au jour 9 et en font naître les cellules", () => {
-    for (const seed of [12, 13, 16]) {
+  // Une saison par graine (12, 13 et 16), chacune dans son propre test, comme pour le corps : trois
+  // saisons de 11 jours dans un seul ont dépassé le délai quand plusieurs vérifications tournaient
+  // en même temps sur le même ordinateur.
+  it.each([12, 13, 16])(
+    "au rythme humain, ils prennent aussi la perception au jour 9 et en font naître les cellules (graine %i)",
+    (seed) => {
       let last: PlayerState | null = null;
       simulateHuman({
         ...HUMAN_TEN_A_DAY,
@@ -217,8 +221,8 @@ describe("les robots et les 27 chemins (RJ-04, RJ-07, RJ-08)", () => {
       expect(chosen?.at).toBeGreaterThanOrEqual(SEASON + 8 * 86_400_000);
       const troop = BALANCE.paths.branches[robotPath(seed, "sense")].troop;
       expect(state.troops[troop]).toBeGreaterThan(0);
-    }
-  });
+    },
+  );
 
   // Une saison par corps (graines 0, 9 et 18 : Coque, Colonie, Grand prédateur), chacune dans
   // son propre test : trois saisons de 19 jours dans un seul dépassent le délai sous couverture.
