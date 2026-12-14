@@ -61,3 +61,16 @@ montré au propriétaire, téléphone et ordinateur, avant la mise en ligne.
 
 - **Quoi :** la cellule devient l'entrée par les organites ; les onglets restent (ADR 0062). La
   charte stricte s'applique (ADR 0100).
+
+### BP-07 — Le héros grandit par les combats
+
+- **Quoi :** décision 3 de l'ADR 0108, qui reprend la décision 8 de l'ADR 0073. Le compagnon
+  devient le héros : il gagne de l'expérience à chaque combat et renforce les troupes qu'il
+  mène. Le joueur qui ne fait que récolter ne rattrape jamais celui qui combat. Son classement
+  vient avec lui (ADR 0080, décision 6). Maquettes montrées au propriétaire avant de coder.
+
+### BP-08 — La carte agrandie de 30 %
+
+- **Quoi :** décision 4 de l'ADR 0108. Les trajets, leurs coûts et le rythme des pillages
+  s'allongent. Mesuré par les robots sur l'équilibrage du lot 3 ; les parties en cours gardent
+  leur place sur la carte.
