@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { noteGesture } from "../game/gestures";
+import { unfoldClosed } from "../game/centrosome";
 import { fillText } from "../game/researchTree";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -10,12 +10,6 @@ interface Props {
   readonly lang: Lang;
   /** Les lignes des cellules filles fermées. */
   readonly children: ReactNode;
-}
-
-/** Un toucher sur « Fermées » : déplier est compté (geste `lockedTroops`, règle C-17), replier non. */
-export function unfoldClosed(open: boolean): boolean {
-  if (!open) noteGesture("lockedTroops");
-  return !open;
 }
 
 /**

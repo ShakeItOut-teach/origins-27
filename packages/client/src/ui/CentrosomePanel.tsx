@@ -3,8 +3,7 @@ import type { PlayerState } from "@o27/core";
 import { useState } from "react";
 import { TROOP_IDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
-import { splitTroops } from "../game/centrosome";
-import { noteGesture } from "../game/gestures";
+import { pickTroop, splitTroops } from "../game/centrosome";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { pickedTroop } from "../game/troopPick";
@@ -24,12 +23,6 @@ interface Props {
   readonly onResearch: () => void;
   /** Ouvre l’onglet Évoluer, à la rubrique des gènes : là où l'on débloque une cellule fille. */
   readonly onGenes: () => void;
-}
-
-/** Un toucher sur une cellule fille : sa fiche s’ouvre, compté (geste `troopSheet`, C-17). */
-export function pickTroop(troop: TroopId, choose: (troop: TroopId) => void): void {
-  choose(troop);
-  noteGesture("troopSheet");
 }
 
 /**

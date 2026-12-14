@@ -105,3 +105,15 @@ export function sendBirths(
   if (state.training !== null) noteGesture("birthQueued");
   onOrder({ type: "trainTroop", troop, count });
 }
+
+/** Un toucher sur une cellule fille : sa fiche s’ouvre, compté (geste `troopSheet`, C-17). */
+export function pickTroop(troop: TroopId, choose: (troop: TroopId) => void): void {
+  choose(troop);
+  noteGesture("troopSheet");
+}
+
+/** Un toucher sur « Fermées » : déplier est compté (geste `lockedTroops`, règle C-17), replier non. */
+export function unfoldClosed(open: boolean): boolean {
+  if (!open) noteGesture("lockedTroops");
+  return !open;
+}

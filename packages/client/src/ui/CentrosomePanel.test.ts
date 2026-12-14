@@ -4,11 +4,9 @@ import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
-import { countGesturesOn, pendingGestures } from "../game/gestures";
+import { describe, expect, it } from "vitest";
 import { TroopBar } from "./TroopBar";
-import { CentrosomePanel, pickTroop } from "./CentrosomePanel";
-import { unfoldClosed } from "./ClosedTroops";
+import { CentrosomePanel } from "./CentrosomePanel";
 
 /**
  * Le Centrosome plein écran (ADR 0087), repensé (ADR 0096) : ce qu'on a, ce qui naît, ce qu'on
@@ -158,38 +156,5 @@ describe("la barre de la cellule choisie", () => {
     expect(html).toMatch(/disabled=""[^>]*data-testid="train-hunter-max"/);
     expect(html).toContain('data-testid="missing-brief"');
     expect(html).toContain('data-testid="troop-cost-sugar"');
-  });
-});
-
-describe("les gestes du Centrosome sont comptés (règle C-17)", () => {
-  function memory() {
-    const items = new Map<string, string>();
-    return {
-      getItem: (key: string) => items.get(key) ?? null,
-      setItem: (key: string, value: string) => {
-        items.set(key, value);
-      },
-    };
-  }
-
-  afterEach(() => {
-    countGesturesOn(null);
-  });
-
-  it("déplier les cellules fermées compte `lockedTroops` ; les replier ne compte rien", () => {
-    const shelf = memory();
-    countGesturesOn(shelf);
-    expect(unfoldClosed(false)).toBe(true);
-    expect(unfoldClosed(true)).toBe(false);
-    expect(pendingGestures(shelf)).toEqual({ lockedTroops: 1 });
-  });
-
-  it("toucher une ligne choisit sa cellule fille et compte `troopSheet`", () => {
-    const shelf = memory();
-    countGesturesOn(shelf);
-    const chosen: TroopId[] = [];
-    pickTroop("swift", (troop) => chosen.push(troop));
-    expect(chosen).toEqual(["swift"]);
-    expect(pendingGestures(shelf)).toEqual({ troopSheet: 1 });
   });
 });

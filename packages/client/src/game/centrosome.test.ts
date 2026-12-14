@@ -1,15 +1,17 @@
 import { MICRO, applyOrder, createPlayer, partyOf, trainMs, upkeepRate } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
-import type { Order } from "@o27/data";
+import type { Order, TroopId } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   birthLines,
   birthsWaiting,
+  pickTroop,
   sendBirths,
   splitTroops,
   troopSheet,
   troopsAlive,
+  unfoldClosed,
   upkeepPerHour,
 } from "./centrosome";
 import { countGesturesOn, pendingGestures } from "./gestures";
@@ -149,5 +151,24 @@ describe("faire naître depuis le Centrosome (sendBirths)", () => {
     sendBirths(state, "hunter", 1, (order) => sent.push(order));
     expect(sent).toEqual([hunters(1)]);
     expect(pendingGestures(shelf)).toEqual({ birthQueued: 1 });
+  });
+});
+
+describe("les gestes du Centrosome sont comptés (règle C-17)", () => {
+  it("déplier les cellules fermées compte `lockedTroops` ; les replier ne compte rien", () => {
+    const shelf = memory();
+    countGesturesOn(shelf);
+    expect(unfoldClosed(false)).toBe(true);
+    expect(unfoldClosed(true)).toBe(false);
+    expect(pendingGestures(shelf)).toEqual({ lockedTroops: 1 });
+  });
+
+  it("toucher une ligne choisit sa cellule fille et compte `troopSheet`", () => {
+    const shelf = memory();
+    countGesturesOn(shelf);
+    const chosen: TroopId[] = [];
+    pickTroop("swift", (troop) => chosen.push(troop));
+    expect(chosen).toEqual(["swift"]);
+    expect(pendingGestures(shelf)).toEqual({ troopSheet: 1 });
   });
 });
