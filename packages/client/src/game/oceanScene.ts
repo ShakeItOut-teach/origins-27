@@ -16,6 +16,7 @@ import type { OceanCell, PlayerState, Rival } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { OceanScene } from "../cell/OceanCanvas";
 import { filamentReach } from "./mapLayout";
+import { tripReach } from "./troopMarch";
 
 type SceneOrganism = OceanScene["organisms"][number];
 type SceneTrail = OceanScene["trails"][number];
@@ -56,15 +57,8 @@ export function sceneTrails(
   const trails: SceneTrail[] = [];
   const raided = raid === null ? undefined : reachable.get(raid.rival);
   if (raid !== null && raided !== undefined) {
-    trails.push({
-      x: raided.x,
-      y: raided.y,
-      reach: filamentReach(
-        { ...raid, leavesAt: raid.resolveAt },
-        BALANCE.expedition.cancelSpeedup,
-        state.now,
-      ),
-    });
+    // Ses cellules filles sont dessinées par-dessus, en silhouettes (ADR 0107).
+    trails.push({ x: raided.x, y: raided.y, reach: tripReach(raid, state.now), marching: true });
   }
   // Le groupe est parti chasser un prédateur, ou affronter le Léviathan d'un événement.
   const hunted =
@@ -73,15 +67,7 @@ export function sceneTrails(
       : (findPredator(state.worldSeed, hunt.prey, hunt.startedAt) ??
         findEvent(state.worldSeed, hunt.prey, hunt.startedAt));
   if (hunt !== null && hunted !== null) {
-    trails.push({
-      x: hunted.x,
-      y: hunted.y,
-      reach: filamentReach(
-        { ...hunt, leavesAt: hunt.resolveAt },
-        BALANCE.expedition.cancelSpeedup,
-        state.now,
-      ),
-    });
+    trails.push({ x: hunted.x, y: hunted.y, reach: tripReach(hunt, state.now), marching: true });
   }
   // Le gisement visé peut s'être vidé depuis le départ : on le retrouve à l'heure du départ.
   const tripTarget = trip === null ? null : playerDeposit(state, trip.place, trip.startedAt);

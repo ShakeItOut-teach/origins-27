@@ -171,6 +171,11 @@ est vivante (au Centrosome, au plus 12 choses à la fois). Un morceau qui bouge 
 son lavis, mais pas son flou, et la cellule fille qui nage aussi : jamais une forme floutée qui
 bouge (G-54). À 24 px, ce flou fait un demi-point.
 
+Sur la carte, un groupe en route montre au plus trois silhouettes, avec leur rang, posées sur un
+médaillon de papier ombré : à l'encre, sur la planche noire, elles ne se verraient pas. Le camp se
+lit au cerne : simple, bleu de Prusse, pour le joueur ; double, garance, pour l'ennemi. Le médaillon
+ne cache jamais la cellule du joueur, ni la proie qu'il faut toucher pendant le combat (ADR 0107).
+
 Sur la planche noire, on inverse : trait couleur d'os, pas de hachures pleines, du pointillé,
 et un lavis très léger par organite (gomme-gutte pour la mitochondrie, bleu de Prusse pour la
 vacuole, garance pour le noyau, vert-de-gris pour le réticulum).
@@ -311,20 +316,22 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 - Une apparition dure 0,2 à 0,35 s. Rien ne rebondit, rien ne clignote, rien ne grossit.
 - **Chaque effet a sa durée et sa courbe** (ADR 0064), en jetons dans `tokens.css` :
 
-  | Effet                            | Durée  | Jeton               | Ce qu'on voit                                                                                     |
-  | -------------------------------- | ------ | ------------------- | ------------------------------------------------------------------------------------------------- |
-  | Toucher un bouton                | 0,1 s  | `--dur-press`       | il descend d'un point                                                                             |
-  | Une fiche, une note qui apparaît | 0,3 s  | `--dur-appear`      | elle monte de 8 points en paraissant                                                              |
-  | Un niveau qui monte              | 0,9 s  | `--dur-level`       | l'étiquette part d'un cran plus haut et se repose, lavée de gomme-gutte ; un anneau d'os s'efface |
-  | Une attaque reçue                | 0,42 s | `--dur-hit`         | la planche bouge de 3 points, une fois, cerclée de garance                                        |
-  | Un coffre qui s'ouvre            | 0,85 s | `--dur-chest`       | le chapeau se soulève, puis les gains montent un par un                                           |
-  | Une victoire                     | 1,2 s  | `--dur-victory`     | un liseré vert-de-gris se trace, puis le texte paraît                                             |
-  | Le cadre d'un tuto qui respire   | 1,6 s  | `--dur-tuto-breath` | le double filet bleu de Prusse pâlit puis revient, sans fin, sans grossir (ADR 0092)              |
-  | Des cils qui battent             | 0,42 s | `--dur-beat`        | une couronne de cils d'une cellule fille bascule de 9°, et revient (ADR 0107)                     |
-  | Un coup de fouet ou de patte     | 0,9 s  | `--dur-stroke`      | un flagelle, une queue, une patte bat de 12° d'un côté puis de l'autre                            |
-  | Un balancement lent              | 1,6 s  | `--dur-sway`        | un bras, une proie tenue, une rame se balance de 7°                                               |
-  | Une dérive                       | 3,2 s  | `--dur-drift`       | la cellule fille qui flotte monte d'un point et demi, puis redescend                              |
-  | Un tour complet                  | 16 s   | `--dur-spin`        | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                   |
+  | Effet                            | Durée  | Jeton               | Ce qu'on voit                                                                                           |
+  | -------------------------------- | ------ | ------------------- | ------------------------------------------------------------------------------------------------------- |
+  | Toucher un bouton                | 0,1 s  | `--dur-press`       | il descend d'un point                                                                                   |
+  | Une fiche, une note qui apparaît | 0,3 s  | `--dur-appear`      | elle monte de 8 points en paraissant                                                                    |
+  | Un niveau qui monte              | 0,9 s  | `--dur-level`       | l'étiquette part d'un cran plus haut et se repose, lavée de gomme-gutte ; un anneau d'os s'efface       |
+  | Une attaque reçue                | 0,42 s | `--dur-hit`         | la planche bouge de 3 points, une fois, cerclée de garance                                              |
+  | Un coffre qui s'ouvre            | 0,85 s | `--dur-chest`       | le chapeau se soulève, puis les gains montent un par un                                                 |
+  | Une victoire                     | 1,2 s  | `--dur-victory`     | un liseré vert-de-gris se trace, puis le texte paraît                                                   |
+  | Le cadre d'un tuto qui respire   | 1,6 s  | `--dur-tuto-breath` | le double filet bleu de Prusse pâlit puis revient, sans fin, sans grossir (ADR 0092)                    |
+  | Des cils qui battent             | 0,42 s | `--dur-beat`        | une couronne de cils d'une cellule fille bascule de 9°, et revient (ADR 0107)                           |
+  | Un coup de fouet ou de patte     | 0,9 s  | `--dur-stroke`      | un flagelle, une queue, une patte bat de 12° d'un côté puis de l'autre                                  |
+  | Un balancement lent              | 1,6 s  | `--dur-sway`        | un bras, une proie tenue, une rame se balance de 7°                                                     |
+  | Une dérive                       | 3,2 s  | `--dur-drift`       | la cellule fille qui flotte monte d'un point et demi, puis redescend                                    |
+  | Un tour complet                  | 16 s   | `--dur-spin`        | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                         |
+  | Le choc, sur la carte            | 1,6 s  | `--dur-clash`       | le groupe pousse deux fois de 8 points vers sa cible, puis reprend son souffle, tant que dure le combat |
+  | Une perte qui s'efface           | 0,9 s  | `--dur-loss`        | la silhouette d'une sorte perdue au combat pâlit jusqu'à disparaître                                    |
 
   Quatre courbes : `--ease-enter` (ce qui arrive), `--ease-natural` (ce qui vit),
   `--ease-precise` (ce qui frappe), `--ease-steady` (ce qui tourne sans fin, à vitesse égale). Les effets sont rangés dans
@@ -374,28 +381,29 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 
 ## 11. Où sont les choses
 
-| Quoi                                 | Où                                                                                               |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| Jetons (couleurs, polices, filets)   | `packages/client/src/theme/tokens.css`                                                           |
-| Les mêmes, pour les outils           | `docs/identite/jetons.json`                                                                      |
-| Styles des écrans                    | `packages/client/src/theme/app.css`                                                              |
-| Couronne et légende de la planche    | `packages/client/src/theme/plate.css`                                                            |
-| Effets et leurs durées               | `packages/client/src/theme/motion.css`                                                           |
-| Figures gravées des pages            | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)        |
-| Dessin de la cellule dans le jeu     | `packages/client/src/cell/draw.ts`                                                               |
-| Dessin des cartes dans le jeu        | `packages/client/src/cell/MapCanvas.tsx`, `OceanCanvas.tsx`, `oceanLife.ts`                      |
-| Teintes de la planche noire (PixiJS) | `packages/client/src/cell/plate.ts`                                                              |
-| Pictogrammes des organites           | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                    |
-| Signes des ressources et des proies  | `packages/client/src/ui/icons.tsx`                                                               |
-| Silhouettes des cellules filles      | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)         |
-| Outils de gravure                    | `scripts/identite/`                                                                              |
-| Figures des lignées d'APEX (jeu)     | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)        |
-| Gravures des lignées (présentation)  | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                        |
-| Icônes                               | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`)                            |
-| Page de présentation                 | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`) |
-| Vidéo de présentation                | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)           |
-| Pourquoi cette direction             | `docs/adr/0014-identite-atlas.md`                                                                |
-| Les trois directions comparées       | <https://claude.ai/artifact/WMAvYRoCHWkF6YzwC67mUr>                                              |
+| Quoi                                  | Où                                                                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Jetons (couleurs, polices, filets)    | `packages/client/src/theme/tokens.css`                                                           |
+| Les mêmes, pour les outils            | `docs/identite/jetons.json`                                                                      |
+| Styles des écrans                     | `packages/client/src/theme/app.css`                                                              |
+| Couronne et légende de la planche     | `packages/client/src/theme/plate.css`                                                            |
+| Effets et leurs durées                | `packages/client/src/theme/motion.css`                                                           |
+| Figures gravées des pages             | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)        |
+| Dessin de la cellule dans le jeu      | `packages/client/src/cell/draw.ts`                                                               |
+| Dessin des cartes dans le jeu         | `packages/client/src/cell/MapCanvas.tsx`, `OceanCanvas.tsx`, `oceanLife.ts`                      |
+| Teintes de la planche noire (PixiJS)  | `packages/client/src/cell/plate.ts`                                                              |
+| Pictogrammes des organites            | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                    |
+| Signes des ressources et des proies   | `packages/client/src/ui/icons.tsx`                                                               |
+| Silhouettes des cellules filles       | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)         |
+| Cellules filles en route sur la carte | `packages/client/src/ui/TroopMarch.tsx`, réglées par `game/troopMarch.ts` (ADR 0107)             |
+| Outils de gravure                     | `scripts/identite/`                                                                              |
+| Figures des lignées d'APEX (jeu)      | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)        |
+| Gravures des lignées (présentation)   | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                        |
+| Icônes                                | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`)                            |
+| Page de présentation                  | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`) |
+| Vidéo de présentation                 | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)           |
+| Pourquoi cette direction              | `docs/adr/0014-identite-atlas.md`                                                                |
+| Les trois directions comparées        | <https://claude.ai/artifact/WMAvYRoCHWkF6YzwC67mUr>                                              |
 
 ## 12. Présenter le jeu
 

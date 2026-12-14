@@ -150,6 +150,10 @@
   --dur-drift: 3.2s;
   --dur-spin: 16s;
   --ease-steady: linear;
+  /* Sur la carte (ADR 0107, choix 11A) : le groupe qui pousse deux fois vers sa cible au choc,
+     et la cellule fille perdue qui s'efface. */
+  --dur-clash: 1.6s;
+  --dur-loss: 0.9s;
 
   /* Les couches. La plus haute : ce que le joueur doit voir quoi qu'il arrive, devant tout
      le reste, page de titre comprise. */

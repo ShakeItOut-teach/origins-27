@@ -90,7 +90,7 @@ describe("les trajets en cours", () => {
     if (rival === undefined) throw new Error("aucun rival");
     const state = raidOn(base, rival.id);
     expect(sceneTrails(state, new Map([[rival.id, rival]]))).toEqual([
-      { x: rival.x, y: rival.y, reach: 0.5 },
+      { x: rival.x, y: rival.y, reach: 0.5, marching: true },
     ]);
     expect(sceneTrails(state, nothing)).toEqual([]);
   });
@@ -99,7 +99,7 @@ describe("les trajets en cours", () => {
     const [predator] = oceanPredators(base.worldSeed, base.now);
     if (predator === undefined) throw new Error("aucun prédateur");
     expect(sceneTrails(huntOn(base, predator.id), nothing)).toEqual([
-      { x: predator.x, y: predator.y, reach: 0.5 },
+      { x: predator.x, y: predator.y, reach: 0.5, marching: true },
     ]);
     const event = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
       .flatMap((days) => {
@@ -110,7 +110,7 @@ describe("les trajets en cours", () => {
     if (event === undefined) throw new Error("aucun événement en deux semaines");
     const later = { ...base, now: event.at };
     expect(sceneTrails(huntOn(later, event.found.id), nothing)).toEqual([
-      { x: event.found.x, y: event.found.y, reach: 0.5 },
+      { x: event.found.x, y: event.found.y, reach: 0.5, marching: true },
     ]);
     expect(sceneTrails(huntOn(base, "h:nulle-part"), nothing)).toEqual([]);
   });

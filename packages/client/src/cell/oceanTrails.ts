@@ -14,7 +14,12 @@ interface TrailView {
    * Les cibles, en cases ; `reach` vaut 0 au départ, 1 sur la cible. Le départ est la cellule du
    * joueur, ou `from` pour le groupe d'un rival qui vient l'attaquer (ADR 0105).
    */
-  readonly trails: readonly (Point & { readonly reach: number; readonly from?: Point })[];
+  readonly trails: readonly (Point & {
+    readonly reach: number;
+    readonly from?: Point;
+    /** Un groupe du joueur : l'écran le dessine en silhouettes (ADR 0107), pas en grains. */
+    readonly marching?: boolean;
+  })[];
   /** Met une case à l'écran. */
   readonly place: (x: number, y: number) => Point;
   readonly radius: number;
@@ -23,8 +28,9 @@ interface TrailView {
 }
 
 /**
- * Les cellules en route : un trait part de la cellule du joueur vers sa cible, et trois grains
- * dorés tournent au bout, là où le groupe est arrivé. Le groupe d'un rival qui vient attaquer
+ * Les cellules en route : un trait part de la cellule du joueur vers sa cible. Au bout, un groupe
+ * de cellules filles est dessiné par l'écran, en silhouettes (ADR 0107) ; une récolte, elle, a
+ * trois grains dorés qui tournent. Le groupe d'un rival qui vient attaquer
  * part de sa case vers la cellule du joueur, et ses grains sont couleur de l'ennemi.
  */
 export function drawTrails(graphics: Graphics, view: TrailView): void {
@@ -39,6 +45,7 @@ export function drawTrails(graphics: Graphics, view: TrailView): void {
       .moveTo(start.x, start.y)
       .lineTo(tipX, tipY)
       .stroke({ color: PLATE.bone, alpha: 0.4, width: 1.4, cap: "round" });
+    if (each.marching === true) continue;
     for (let index = 0; index < 3; index++) {
       const angle = t * 2.4 + (index * Math.PI * 2) / 3;
       graphics

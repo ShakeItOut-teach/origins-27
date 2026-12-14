@@ -32,12 +32,16 @@
 }
 
 /*
- * Le groupe d'un rival qui vient attaquer (ADR 0105) : le même cercle, plein, couleur de
- * l'ennemi. Son nom en Spectral, le temps en Plex Mono (charte G-39).
+ * Le groupe d'un rival qui vient attaquer (ADR 0105) : le même cercle, plein, cerné deux fois,
+ * couleur de l'ennemi. Son nom en Spectral, le temps en Plex Mono (charte G-39).
  */
 .move-mark.is-foe {
   border-style: solid;
   border-color: var(--plate-enemy);
+  /* Le camp se lit au cerne : double pour l'ennemi, simple pour le joueur (ADR 0107, choix 13A). */
+  outline: var(--line);
+  outline-color: var(--plate-enemy);
+  outline-offset: var(--space-1);
 }
 
 .move-mark-foe-name {
