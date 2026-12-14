@@ -200,10 +200,10 @@ export function MapView(props: Props) {
                 <PreyIcon kind={item.prey.kind} />
               )}
               {returnsAt !== null && (
-                <span className="slot-timer">{formatDuration(returnsAt - state.now)}</span>
+                <span className="slot-timer">{formatDuration(returnsAt - state.now, lang)}</span>
               )}
               {returnsAt === null && restingFor > 0 && (
-                <span className="slot-timer">{formatDuration(restingFor)}</span>
+                <span className="slot-timer">{formatDuration(restingFor, lang)}</span>
               )}
             </button>
           );
@@ -270,7 +270,7 @@ function PlaceSheet({ state, place, lang, onClose, onOrder }: SheetProps & { pla
         <span className="cost cost-gain">
           <ResourceIcon id={offer.resource} />+{formatAmount(offer.loot, lang)}
         </span>
-        <span className="cost cost-time">{formatDuration(offer.durationMs)}</span>
+        <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
         <span className={`cost${state.energy < offer.energy ? " is-missing" : ""}`}>
           <EnergyIcon />
           {offer.energy}
@@ -281,7 +281,7 @@ function PlaceSheet({ state, place, lang, onClose, onOrder }: SheetProps & { pla
         <>
           <p className="sheet-building" data-testid="place-status">
             {mine.cancelled ? t("state.returning") : t("state.away")} ·{" "}
-            {formatDuration(mine.returnsAt - state.now)}
+            {formatDuration(mine.returnsAt - state.now, lang)}
           </p>
           {!mine.cancelled && (
             <button

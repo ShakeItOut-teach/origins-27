@@ -68,7 +68,7 @@ export function attackLine(lang: Lang, attack: FeedAttack, now: number): string 
   const values = {
     a: attack.attackerName,
     d: attack.defenderName,
-    t: formatDuration(Math.max(0, attack.resolveAt - now)),
+    t: formatDuration(Math.max(0, attack.resolveAt - now), lang),
   };
   switch (attack.status) {
     case "pending": {
@@ -185,7 +185,7 @@ export function IncomingAttacks({
         <li key={attack.id} className="sheet-building is-warning">
           {fill(translate(lang, "versus.incoming"), {
             name: attack.attackerName,
-            t: formatDuration(attack.resolveAt - state.now),
+            t: formatDuration(attack.resolveAt - state.now, lang),
           })}
         </li>
       ))}
@@ -378,8 +378,8 @@ function DefendSheet({
         {trip !== null && (
           <p className="sheet-building" data-testid="defend-trip">
             {fill(t("feed.trip"), {
-              t: formatDuration(trip),
-              c: formatDuration(Math.max(0, attack.resolveAt - state.now)),
+              t: formatDuration(trip, lang),
+              c: formatDuration(Math.max(0, attack.resolveAt - state.now), lang),
             })}
           </p>
         )}

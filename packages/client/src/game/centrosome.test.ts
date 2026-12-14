@@ -97,8 +97,8 @@ describe("le Centrosome : ce qu'on a, ce qui naît", () => {
     ]);
     const hunter = trainMs(state, "hunter");
     const swift = trainMs(state, "swift");
-    expect(lines[0]?.holes.d).toBe(formatDuration(2 * hunter));
-    expect(lines[1]?.holes.d).toBe(formatDuration(2 * hunter + swift));
+    expect(lines[0]?.holes.d).toBe(formatDuration(2 * hunter, "fr"));
+    expect(lines[1]?.holes.d).toBe(formatDuration(2 * hunter + swift, "fr"));
     expect(lines[0]?.holes.at).toBe("10:00");
     expect(birthLines(player(), "fr")).toEqual([]);
   });

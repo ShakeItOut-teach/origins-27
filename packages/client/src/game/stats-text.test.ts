@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { feedbackRowText, percentText, valueOrNone } from "./stats-text";
+import { feedbackRowText, percentText, playedText, valueOrNone } from "./stats-text";
+import { translate } from "./text";
 
 describe("les textes du panneau des statistiques viennent de @o27/data (F-07)", () => {
   it("une part en pour cent, ou le signe « pas de valeur » quand il n'y a rien à diviser", () => {
@@ -18,5 +19,13 @@ describe("les textes du panneau des statistiques viennent de @o27/data (F-07)", 
     expect(feedbackRowText(entry, "fr")).toBe("4 sur 5 · Jour 3 · palier 2 · en");
     expect(feedbackRowText({ ...entry, rating: null, lang: "" }, "fr")).toBe("Jour 3 · palier 2");
     expect(feedbackRowText({ ...entry, lang: "" }, "en")).toMatch(/^4 .* · Day 3 · tier 2$/);
+  });
+});
+
+describe("le temps joué un jour", () => {
+  it("s'écrit en durée, en heures au-delà d'une heure, ou « rien » s'il est nul", () => {
+    expect(playedText(90, "fr")).toBe("1 min 30");
+    expect(playedText(2 * 3600, "en")).toBe(`2 ${translate("en", "unit.hours")}`);
+    expect(playedText(0, "fr")).toBe(translate("fr", "stats.noValue"));
   });
 });

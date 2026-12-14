@@ -2,6 +2,7 @@ import { LEXICON, en, enScience, fr, frScience } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import { MICRO } from "@o27/core";
 import {
+  formatDuration,
   formatShort,
   formatSigned,
   isScience,
@@ -54,6 +55,31 @@ describe("vrais termes ou mots simples", () => {
       // Le lexique montre les deux mots côte à côte, quel que soit le réglage.
       expect(translate("fr", word, true)).toBe(frScience[word]);
       expect(translate("fr", word, false)).toBe(fr[word]);
+    }
+  });
+});
+
+describe("une durée de minuteur", () => {
+  const MIN = 60_000;
+  it("sous une heure, en minutes et secondes", () => {
+    expect(formatDuration(45_000, "fr")).toBe("45 s");
+    expect(formatDuration(90_000, "fr")).toBe("1 min 30");
+    expect(formatDuration(59 * MIN, "fr")).toBe("59 min");
+  });
+
+  it("au-delà d'une heure, en heures et minutes, jamais « 1211 min 49 »", () => {
+    expect(formatDuration(1211 * MIN + 49_000, "fr")).toBe("20 h 12");
+    expect(formatDuration(60 * MIN, "fr")).toBe("1 h");
+    expect(formatDuration(61 * MIN, "fr")).toBe("1 h 01");
+    expect(formatDuration(60 * MIN - 500, "fr")).toBe("1 h");
+    expect(formatDuration(50 * 60 * MIN, "fr")).toBe("50 h");
+  });
+
+  it("l'unité des heures vient des textes de chaque langue", () => {
+    for (const lang of ["fr", "en"] as const) {
+      expect(formatDuration(1211 * MIN + 49_000, lang)).toBe(
+        `20 ${translate(lang, "unit.hours")} 12`,
+      );
     }
   });
 });

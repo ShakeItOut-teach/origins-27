@@ -57,7 +57,7 @@ export function MissingHint({ state, cost, lang, brief = false }: Props) {
       })}
       {!brief && wait !== null && (
         <small data-testid="missing-wait">
-          {t("missing.wait").replace("{t}", formatDuration(wait))}
+          {t("missing.wait").replace("{t}", formatDuration(wait, lang))}
         </small>
       )}
     </p>

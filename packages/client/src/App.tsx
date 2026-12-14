@@ -62,7 +62,7 @@ import { AccountSheet } from "./ui/AccountSheet";
 import { bannerLabel } from "./game/banner";
 import { BattleSheet } from "./ui/BattleSheet";
 import type { BattleReport } from "./game/reportText";
-import { BuildQueue } from "./ui/BuildQueue";
+import { BuildQueue, SlotTimer } from "./ui/BuildQueue";
 import { BuildingNote } from "./ui/BuildingNote";
 import { OrganelleIcon, ResourceIcon } from "./ui/icons";
 import { CellCanvas, MapView } from "./ui/OnDemandViews";
@@ -662,7 +662,7 @@ export function App({
                   <span className="plus">+</span>
                 )}
                 {building && show("constructionTimer") && (
-                  <span className="slot-timer">{formatDuration(building.endsAt - state.now)}</span>
+                  <SlotTimer ms={building.endsAt - state.now} lang={lang} />
                 )}
                 {/* Le niveau se lit d'un coup d'œil, sur chaque organite. */}
                 {level > 0 && !building && (
@@ -895,7 +895,7 @@ export function App({
         >
           <strong>{t("action.strike")}</strong>
           <span>
-            {t("hunt.strikeHint")} · {formatDuration(strikeLeft)}
+            {t("hunt.strikeHint")} · {formatDuration(strikeLeft, lang)}
           </span>
         </button>
       )}
@@ -906,7 +906,7 @@ export function App({
             <strong>{t("action.strikeRaid")}</strong>
             <span>
               {t("raid.strikeHint")} {raid === null ? "" : rivalName(raid.rival)} ·{" "}
-              {formatDuration(raidStrikeLeft)}
+              {formatDuration(raidStrikeLeft, lang)}
             </span>
           </div>
           {raid !== null && (

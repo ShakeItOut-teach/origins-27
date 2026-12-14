@@ -97,12 +97,12 @@ export function RivalsView({ state, lang, onOrder }: Props) {
                 </span>
                 <span className="rival-state">
                   {mine !== null
-                    ? formatDuration(mine.returnsAt - state.now)
+                    ? formatDuration(mine.returnsAt - state.now, lang)
                     : closedFor > 0
                       ? `${t("state.rivalClosed")} ${formatAway(closedFor, lang)}`
                       : spiedFor > 0
                         ? `${t("state.spied")} ${formatAway(spiedFor, lang)}`
-                        : formatDuration(offer.durationMs)}
+                        : formatDuration(offer.durationMs, lang)}
                 </span>
               </button>
             </li>
@@ -228,7 +228,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
               {spied ? offer.guard : guardRangeText(t("label.range"), offer.guard)}
             </span>
           )}
-          <span className="cost cost-time">{formatDuration(offer.durationMs)}</span>
+          <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
           <span className={`cost${state.energy < offer.energy ? " is-missing" : ""}`}>
             <EnergyIcon />
             {offer.energy}
@@ -351,7 +351,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
             <p className="sheet-building" data-testid="rival-status">
               {waiting
                 ? t("versus.waiting")
-                : `${face ? t("state.fighting") : undecided ? t("state.away") : t("state.returning")} · ${formatDuration(mine.returnsAt - state.now)}`}
+                : `${face ? t("state.fighting") : undecided ? t("state.away") : t("state.returning")} · ${formatDuration(mine.returnsAt - state.now, lang)}`}
             </p>
             {face && (
               <button
