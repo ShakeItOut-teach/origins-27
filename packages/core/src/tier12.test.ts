@@ -123,9 +123,9 @@ describe("palier 12 : la course à l'APEX", () => {
 
   it("les organismes simulés sortent des eaux jour après jour : plus on tarde, plus on est loin", () => {
     const state = player(21);
-    const start = SEASON + (RULES.firstDay - 1) * DAY_MS;
+    const start = SEASON + (RULES.simulated.firstDay - 1) * DAY_MS;
     expect(apexArrivals(state, start - 1)).toBe(0);
-    expect(apexArrivals(state, start + DAY_MS)).toBeGreaterThan(RULES.perDay - 5);
+    expect(apexArrivals(state, start + DAY_MS)).toBeGreaterThan(RULES.simulated.perDay - 5);
     expect(apexArrivals(state, start + 3 * DAY_MS)).toBeGreaterThan(
       apexArrivals(state, start + DAY_MS),
     );

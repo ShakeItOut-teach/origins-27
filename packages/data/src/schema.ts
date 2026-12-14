@@ -365,9 +365,12 @@ const BalanceFields = z.strictObject({
     nucleusLevel: positiveInt,
     cost: z.strictObject({ sugar: positiveInt, bricks: positiveInt, proteins: positiveInt }),
     hours: positiveInt,
-    /** Jour où les premiers organismes simulés sortent des eaux, et combien les suivent par jour. */
-    firstDay: positiveInt,
-    perDay: positiveInt,
+    /**
+     * Les organismes simulés seulement : le jour où les premiers sortent des eaux, et combien les
+     * suivent chaque jour. Ils fixent la place d'un joueur à l'arrivée ; un joueur, lui, n'attend
+     * aucune date pour sortir des eaux (ADR 0104, décision 2A).
+     */
+    simulated: z.strictObject({ firstDay: positiveInt, perDay: positiveInt }),
     rewards: z
       .array(
         z.strictObject({

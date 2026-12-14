@@ -248,8 +248,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     nucleusLevel: 15,
     cost: { sugar: 20000, bricks: 15000, proteins: 1200 },
     hours: 24,
-    firstDay: 22,
-    perDay: 40,
+    simulated: { firstDay: 22, perDay: 40 },
     rewards: [
       { toPlace: 1, boosts: 20, sugar: 20000, bricks: 15000, proteins: 3000 },
       { toPlace: 10, boosts: 12, sugar: 12000, bricks: 9000, proteins: 1800 },

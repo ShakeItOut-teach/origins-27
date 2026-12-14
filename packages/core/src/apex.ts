@@ -13,6 +13,8 @@ import { DAY_MS, MICRO } from "./types";
 import type { GameEvent, OrderErrorCode, PlayerState, Step } from "./types";
 
 const RULES = BALANCE.apex;
+/** Le rythme des organismes simulés qui sortent des eaux : il ne s'applique qu'à eux. */
+const SIMULATED = RULES.simulated;
 const HOUR_MS = 3_600_000;
 
 /** Les lignées de la terre ferme, par famille dominante puis par seconde famille. */
@@ -113,7 +115,9 @@ function arrivalOf(state: PlayerState, slot: number): number {
   const last = BALANCE.ocean.zones[ZONE_COUNT - 1];
   if (last === undefined || rank >= last.entrants) return Number.POSITIVE_INFINITY;
   return (
-    state.seasonStart + (RULES.firstDay - 1) * DAY_MS + Math.floor((rank * DAY_MS) / RULES.perDay)
+    state.seasonStart +
+    (SIMULATED.firstDay - 1) * DAY_MS +
+    Math.floor((rank * DAY_MS) / SIMULATED.perDay)
   );
 }
 
