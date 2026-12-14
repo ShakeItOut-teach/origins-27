@@ -19,4 +19,9 @@ describe("la rangée des rubriques (Quêtes, Stock…)", () => {
     expect(rule).toContain("var(--counters-room)");
     expect(rule).toContain("var(--layer-rubrics)");
   });
+
+  it("ne laisse pas voir la page défiler entre les compteurs et elle", () => {
+    const rule = /\.rubrics:not\(\.is-docked\)\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(rule).toMatch(/0 calc\(-1 \* var\(--space-2\)\) 0 var\(--paper\)/);
+  });
 });

@@ -23,6 +23,10 @@
   position: sticky;
   top: calc(var(--counters-room) + var(--space-2));
   z-index: var(--layer-rubrics);
+  /* Sous la barre des compteurs, l’écart reste couleur papier : la page n’y défile pas en clair. */
+  box-shadow:
+    var(--shadow),
+    0 calc(-1 * var(--space-2)) 0 var(--paper);
 }
 
 /* Au-dessus d'une page plus étroite (la recherche, les rivaux), la rangée prend sa largeur. */
