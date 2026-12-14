@@ -191,9 +191,9 @@ describe("les cellules filles de rang 2", () => {
     expect(troopUnlocked(player(8, two), "guardian")).toBe(false);
     const order: Order = { type: "trainTroop", troop: "toxic", count: 1 };
     expect(refusal(player(8), order, NOW)).toBe("geneMissing");
-    // Au palier 7, sans le rang 2 : le refus nomme les organites que sa recherche demande.
+    // Au palier 7, la cellule n'existe pas encore pour le joueur : fermée, sans chemin à montrer.
     const seven = player(7, two);
-    expect(refusal(seven, order, seven.now)).toBe("needsOrganelle");
+    expect(refusal(seven, order, seven.now)).toBe("locked");
   });
 
   it("elles coûtent des protéines, naissent plus lentement, mangent double", () => {
