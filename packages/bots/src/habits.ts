@@ -2,9 +2,10 @@
  * Les habitudes du joueur au rythme humain (`human.ts`) : ce qu'il bâtit d'abord, ce qu'il
  * peut payer (organites, cellules filles), et les étapes de la saison dont il note le jour.
  */
+import { ZONE_COUNT } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, TroopId } from "@o27/data";
-import type { PlayerState } from "@o27/core";
 
 /** Ordre de préférence pour bâtir et améliorer : produire d'abord, puis l'armée, puis le reste. */
 export const BUILD_ORDER: readonly OrganelleId[] = [
@@ -19,6 +20,15 @@ export const BUILD_ORDER: readonly OrganelleId[] = [
   "cilia",
   "receptor",
 ];
+
+/**
+ * La course à la sortie des eaux : le Noyau et la Vacuole passent devant le reste. Elle commence
+ * à l'approche du palier de l'APEX, une fois près de la surface (zone crépusculaire) : sans date
+ * d'ouverture, on bâtit d'abord de quoi produire au lieu d'économiser pour un Noyau trop cher.
+ */
+export function racing(state: PlayerState): boolean {
+  return state.tier >= BALANCE.apex.tier - 2 && state.zone >= ZONE_COUNT - 2 && state.apex === null;
+}
 
 export function affordable(state: PlayerState, cost: Readonly<Record<string, number>>): boolean {
   return RESOURCE_IDS.every((id) => state.resources[id] >= (cost[id] ?? 0));
