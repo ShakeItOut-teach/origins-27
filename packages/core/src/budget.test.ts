@@ -100,6 +100,35 @@ describe("B-22 : le temps avance d'un bond, à coût borné", () => {
     expect(advance(full, now).state.trainingQueue).toEqual([]);
   });
 
+  it("27 jours d'absence, la file des chantiers pleine (cinq places, lot 3) : dans le budget", () => {
+    // La file des chantiers passe de trois à cinq places (ADR 0106) : derrière le chantier en
+    // cours, cinq rangs supérieurs qui attendent, et la plus grosse file de naissances.
+    expect(BALANCE.buildQueue.size).toBe(5);
+    const state = army(1, BIGGEST_FILE);
+    const paid = { sugar: 0, bricks: 0 };
+    const ids = ["mitochondrion", "ribosome", "cilia", "golgi", "receptor", "wall"] as const;
+    const full: PlayerState = {
+      ...state,
+      organelles: { ...state.organelles, nucleus: 20, vacuole: 18 },
+      construction: {
+        organelle: "vacuole",
+        toLevel: 19,
+        endsAt: state.now + DAY_MS,
+        helped: false,
+      },
+      buildQueue: ids.slice(0, BALANCE.buildQueue.size).map((organelle) => ({
+        organelle,
+        toLevel: 1,
+        paid,
+      })),
+    };
+    const now = state.now + SEASON_DAYS * DAY_MS;
+    expect(turns(full, now)).toBeLessThanOrEqual(TURN_BUDGET);
+    const caught = advance(full, now).state;
+    expect(caught.buildQueue).toEqual([]);
+    expect(caught.construction).toBeNull();
+  });
+
   it("une absence d'un an après la fin de la saison : dans le même budget", () => {
     const state = army(SEASON_DAYS - 1, 2000);
     expect(turns(state, state.now + 365 * DAY_MS)).toBeLessThanOrEqual(TURN_BUDGET);
