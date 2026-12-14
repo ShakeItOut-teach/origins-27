@@ -29,12 +29,12 @@ function floorMinutes(level: number): number {
 }
 
 describe("les rangs supérieurs en deux temps (lot 3)", () => {
-  it("les chiffres mesurés : plancher 70 min, puis dès le rang 13 : +27 %, +15 %, 20 min", () => {
+  it("les chiffres mesurés : plancher 70 min, puis dès le rang 13 : +27 %, +21 %, 20 min", () => {
     expect(RULES.minMinutesPerLevel).toBe(70);
     expect(late()).toEqual({
       fromLevel: 13,
       costGrowthPercent: 127,
-      timeGrowthPercent: 115,
+      timeGrowthPercent: 121,
       minMinutesPerLevel: 20,
     });
   });
@@ -72,9 +72,9 @@ describe("les rangs supérieurs en deux temps (lot 3)", () => {
     expect(units(20).sugar).toBeLessThan(296_000);
     expect(units(20).bricks).toBeGreaterThan(553_000);
     expect(units(20).bricks).toBeLessThan(555_000);
-    // Le rang 20 dure un peu plus d'une journée brute (au lieu de trente jours).
-    expect(levelDuration(state, "nucleus", 20)).toBeGreaterThan(DAY_MS);
-    expect(levelDuration(state, "nucleus", 20)).toBeLessThan(1.5 * DAY_MS);
+    // Le rang 20 dure deux journées brutes (au lieu de trente jours).
+    expect(levelDuration(state, "nucleus", 20)).toBeGreaterThan(1.9 * DAY_MS);
+    expect(levelDuration(state, "nucleus", 20)).toBeLessThan(2.1 * DAY_MS);
   });
 
   it("chaque durée grandit au rythme lent dès le rang 13, jamais sous le plancher", () => {
