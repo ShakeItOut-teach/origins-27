@@ -199,6 +199,31 @@ describe("palier 12 : la course à l'APEX", () => {
     expect(apexRewardFor(0)).toBeNull();
   });
 
+  it("les récompenses des premiers arrivés, sans date : la place compte les organismes simulés déjà sortis", () => {
+    const land = (state: PlayerState): PlayerState => {
+      const sent = applyOrder(state, { type: "leaveWater" }, state.now);
+      if (!sent.ok) throw new Error("sortie refusée");
+      return advance(sent.state, sent.state.apex?.endsAt ?? 0).state;
+    };
+    // Tout au niveau 20 dès le jour 18 : il prend pied avant le premier organisme simulé.
+    const early = land(player(18));
+    expect(early.apex?.place).toBe(1);
+    expect(early.chests.find((entry) => entry.kind === "apex")).toMatchObject({
+      level: 1,
+      ...apexRewardFor(1),
+    });
+    // Au jour 25, le jour visé par l'ADR 0108 : derrière les organismes simulés déjà sortis.
+    const due = player(25);
+    const landed = land(due);
+    const place = apexArrivals(due, due.now + RULES.hours * HOUR) + 1;
+    expect(landed.apex?.place).toBe(place);
+    expect(place).toBeGreaterThan(150);
+    expect(landed.chests.find((entry) => entry.kind === "apex")).toMatchObject({
+      level: place,
+      ...apexRewardFor(place),
+    });
+  });
+
   it("la lignée de la terre ferme suit les gènes du joueur", () => {
     const base = player(21);
     const with_ = (mutations: MutationId[]) => apexLineage({ ...base, mutations });
