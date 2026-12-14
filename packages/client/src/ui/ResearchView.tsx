@@ -65,6 +65,7 @@ export function ResearchView({
                 setHelpOpen(toggleHelp(shownHelp, part));
               }}
               id={helpId}
+              gesture={help.gesture}
             />
           )}
         </div>

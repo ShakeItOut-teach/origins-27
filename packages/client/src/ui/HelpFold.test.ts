@@ -1,7 +1,8 @@
 import { createElement, isValidElement } from "react";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { HelpFold } from "./HelpFold";
 
 /**
@@ -14,6 +15,7 @@ const props = (open: boolean, lang: "fr" | "en" = "fr") => ({
   open,
   onToggle: () => undefined,
   id: "aide",
+  gesture: "foldHelpCell" as const,
 });
 const html = (open: boolean, lang: "fr" | "en" = "fr") =>
   renderToStaticMarkup(createElement(HelpFold, props(open, lang)));
@@ -30,6 +32,20 @@ function firstButton(node: ReactNode): { onClick: () => void } | null {
   if (node.type === "button" && node.props.onClick) return { onClick: node.props.onClick };
   return firstButton(node.props.children);
 }
+
+function memory() {
+  const items = new Map<string, string>();
+  return {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      items.set(key, value);
+    },
+  };
+}
+
+afterEach(() => {
+  countGesturesOn(null);
+});
 
 describe("une aide repliée derrière un « ? »", () => {
   it("fermée : un bouton « ? » qui dit ce qu'il ouvre, et la phrase cachée", () => {
@@ -62,5 +78,14 @@ describe("une aide repliée derrière un « ? »", () => {
       }),
     )?.onClick();
     expect(toggled).toBe(1);
+  });
+
+  it("compte chaque ouverture avec le geste de cette aide (règle C-17), pas la fermeture", () => {
+    const shelf = memory();
+    countGesturesOn(shelf);
+    firstButton(HelpFold(props(false)))?.onClick();
+    firstButton(HelpFold(props(true)))?.onClick();
+    firstButton(HelpFold({ ...props(false), gesture: "foldHelpFamilies" }))?.onClick();
+    expect(pendingGestures(shelf)).toEqual({ foldHelpCell: 1, foldHelpFamilies: 1 });
   });
 });

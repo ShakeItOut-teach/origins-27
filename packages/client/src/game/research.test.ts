@@ -1,5 +1,7 @@
 import { createPlayer } from "@o27/core";
+import { GESTURES } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { gestureLabel } from "./gesture-stats";
 import { helpOnVisit, researchHelp, researchParts, toggleHelp } from "./research";
 
 describe("l'onglet Évoluer : une rubrique par façon de faire évoluer l'organisme", () => {
@@ -52,6 +54,28 @@ describe("l'aide repliée des rubriques de l'onglet Évoluer", () => {
   it("le compagnon : comment il grandit ; la recherche militaire n'a rien à replier", () => {
     expect(researchHelp("companion", base, false)?.text).toBe("companion.text");
     expect(researchHelp("troops", base, false)).toBeNull();
+  });
+
+  it("chaque aide a son geste à compter : on saura quelle règle reste obscure (C-17)", () => {
+    const gestures = [
+      researchHelp("cell", withNucleus, false)?.gesture,
+      researchHelp("genes", base, false)?.gesture,
+      researchHelp("genes", base, true)?.gesture,
+      researchHelp("companion", base, false)?.gesture,
+    ];
+    expect(gestures).toEqual([
+      "foldHelpCell",
+      "foldHelpGenes",
+      "foldHelpFamilies",
+      "foldHelpCompanion",
+    ]);
+    for (const gesture of gestures) {
+      // Compté par le jeu, accepté par la base, et rangé parmi les « autres » gestes.
+      expect(GESTURES).toContain(gesture);
+      expect(gesture).toMatch(/^[a-zA-Z]{1,24}$/);
+      expect(gesture).not.toMatch(/^(tab|rub|tuto|know|help|faq)/);
+      expect(gestureLabel(gesture ?? "")).toBe(`gesture.${gesture ?? ""}`);
+    }
   });
 });
 

@@ -3,7 +3,7 @@
  * Chaque rubrique suit la table de déblocage : elle n'existe qu'à partir de son palier.
  */
 import type { PlayerState } from "@o27/core";
-import type { TextKey } from "@o27/data";
+import type { Gesture, TextKey } from "@o27/data";
 import { isVisible } from "./unlock";
 
 /** Les évolutions du Noyau, la recherche militaire, les gènes, le compagnon. */
@@ -20,9 +20,16 @@ export function researchParts(tier: number): ResearchPart[] {
   return parts;
 }
 
-/** L'aide d'une rubrique : la phrase repliée derrière son « ? ». */
+/** Le geste compté quand on ouvre une aide repliée : un par aide (règle C-17, ADR 0097). */
+export type FoldHelpGesture = Extract<Gesture, `foldHelp${string}`>;
+
+/**
+ * L'aide d'une rubrique : la phrase repliée derrière son « ? », et le geste compté à chaque
+ * ouverture, pour savoir quelle règle reste obscure.
+ */
 export interface ResearchHelp {
   readonly text: TextKey;
+  readonly gesture: FoldHelpGesture;
 }
 
 /**
@@ -37,11 +44,15 @@ export function researchHelp(
 ): ResearchHelp | null {
   switch (part) {
     case "cell":
-      return state.organelles.nucleus > 0 ? { text: "research.cell.text" } : null;
+      return state.organelles.nucleus > 0
+        ? { text: "research.cell.text", gesture: "foldHelpCell" }
+        : null;
     case "genes":
-      return { text: families ? "research.genes.families" : "research.genes.text" };
+      return families
+        ? { text: "research.genes.families", gesture: "foldHelpFamilies" }
+        : { text: "research.genes.text", gesture: "foldHelpGenes" };
     case "companion":
-      return { text: "companion.text" };
+      return { text: "companion.text", gesture: "foldHelpCompanion" };
     case "troops":
       return null;
   }
