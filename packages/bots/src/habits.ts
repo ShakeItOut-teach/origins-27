@@ -2,10 +2,12 @@
  * Les habitudes du joueur au rythme humain (`human.ts`) : ce qu'il bâtit d'abord, ce qu'il
  * peut payer (organites, cellules filles), et les étapes de la saison dont il note le jour.
  */
-import { ZONE_COUNT } from "@o27/core";
+import { ZONE_COUNT, capacity, plannedLevel } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, TroopId } from "@o27/data";
+
+const MICRO = 1_000_000;
 
 /** Ordre de préférence pour bâtir et améliorer : produire d'abord, puis l'armée, puis le reste. */
 export const BUILD_ORDER: readonly OrganelleId[] = [
@@ -35,6 +37,26 @@ export function racing(state: PlayerState): boolean {
   return state.tier >= BALANCE.apex.tier - 2 && state.zone >= ZONE_COUNT - 2 && state.apex === null;
 }
 
+/**
+ * Ce qu'il bâtit, dans l'ordre : comme un joueur avisé, le moins avancé d'abord, l'ordre de
+ * préférence départage ; pendant la course, ce qui compte pour sortir des eaux passe devant
+ * (`first`, pour quoi il économise).
+ */
+export function buildPriority(state: PlayerState): {
+  readonly first: readonly OrganelleId[];
+  readonly open: readonly OrganelleId[];
+} {
+  const even = BUILD_ORDER.filter((id) => BALANCE.organelles[id].tier <= state.tier).sort(
+    (one, other) => plannedLevel(state, one) - plannedLevel(state, other),
+  );
+  // Pour sortir des eaux, il faut un Noyau évolué et une Vacuole assez grande pour son prix.
+  const race = racing(state);
+  const first: OrganelleId[] = [];
+  if (race && plannedLevel(state, "nucleus") < BALANCE.apex.nucleusLevel) first.push("nucleus");
+  if (race && capacity(state, "sugar") < BALANCE.apex.cost.sugar * MICRO) first.push("vacuole");
+  return { first, open: [...first, ...even.filter((id) => !first.includes(id))] };
+}
+
 /** Apprivoiser : au palier du compagnon, sans compagnon, une fois le Symbiosome bâti (ADR 0104). */
 export function canTame(state: PlayerState): boolean {
   return (
@@ -47,8 +69,6 @@ export function canTame(state: PlayerState): boolean {
 export function affordable(state: PlayerState, cost: Readonly<Record<string, number>>): boolean {
   return RESOURCE_IDS.every((id) => state.resources[id] >= (cost[id] ?? 0));
 }
-
-const MICRO = 1_000_000;
 
 /** Combien de cellules filles de cette sorte les réserves paient (99 au plus pour un prix nul). */
 export function payable(state: PlayerState, troop: TroopId): number {

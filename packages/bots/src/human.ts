@@ -59,8 +59,8 @@ import {
   ORGANELLE_IDS,
   TROOP_IDS,
 } from "@o27/data";
-import type { Order, OrganelleId, TroopId } from "@o27/data";
-import { BUILD_ORDER, affordable, canTame, noMilestones, payable, racing } from "./habits";
+import type { Order, TroopId } from "@o27/data";
+import { affordable, buildPriority, canTame, noMilestones, payable } from "./habits";
 import { closingAt, discoveryDay, sessionsOn } from "./profiles";
 import { pathOrder, previews, withPathTroop, type PathPreview } from "./paths";
 import { raidTarget, upkeepBudget } from "./raider";
@@ -197,16 +197,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
   const build = (now: number): "started" | "nothing" | "poor" | "busy" => {
     // Un chantier en cours : on remplit la file, s'il y a de la place.
     if (state.construction !== null && !queueHasRoom(state)) return "busy";
-    // Comme un joueur avisé : on monte d'abord le moins avancé, l'ordre de préférence départage.
-    const even = BUILD_ORDER.filter((id) => BALANCE.organelles[id].tier <= state.tier).sort(
-      (one, other) => plannedLevel(state, one) - plannedLevel(state, other),
-    );
-    // Pour sortir des eaux, il faut un Noyau évolué et une Vacuole assez grande pour son prix.
-    const race = racing(state);
-    const first: OrganelleId[] = [];
-    if (race && plannedLevel(state, "nucleus") < BALANCE.apex.nucleusLevel) first.push("nucleus");
-    if (race && capacity(state, "sugar") < BALANCE.apex.cost.sugar * MICRO) first.push("vacuole");
-    const open: readonly OrganelleId[] = [...first, ...even.filter((id) => !first.includes(id))];
+    const { first, open } = buildPriority(state);
     let wanted = false;
     for (const id of open) {
       const level = plannedLevel(state, id);
