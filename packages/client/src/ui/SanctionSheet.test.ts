@@ -57,22 +57,25 @@ describe("la fenêtre d'une sanction", () => {
 
 /**
  * Les couches des règles d'une feuille : sélecteur et valeur de `z-index`, jetons résolus.
- * `auto` ne crée pas de couche : il est laissé de côté.
+ * `auto` ne crée pas de couche : il est laissé de côté. La feuille est coupée à chaque `}` :
+ * une lecture en une passe, qui reste rapide quand la machine est chargée.
  */
 function layers(css: string): { selector: string; layer: number }[] {
   const token = (name: string): number =>
     Number(new RegExp(`${name}:\\s*(\\d+)`).exec(tokensCss)?.[1] ?? Number.NaN);
-  const rules = [...css.matchAll(/([^{}]+)\{[^{}]*?z-index:\s*([^;]+);/g)];
-  return rules
-    .filter((rule) => rule[2]?.trim() !== "auto")
-    .map((rule) => {
-      const value = (rule[2] ?? "").trim();
-      const name = /var\((--[a-z-]+)\)/.exec(value)?.[1];
-      return {
-        selector: (rule[1] ?? "").trim(),
+  return css.split("}").flatMap((block) => {
+    const open = block.lastIndexOf("{");
+    const value = /z-index:\s*([^;]+);/.exec(block.slice(open + 1))?.[1]?.trim();
+    if (open < 0 || value === undefined || value === "auto") return [];
+    const head = block.slice(0, open);
+    const name = /var\((--[a-z-]+)\)/.exec(value)?.[1];
+    return [
+      {
+        selector: head.slice(head.lastIndexOf("{") + 1).trim(),
         layer: name === undefined ? Number(value) : token(name),
-      };
-    });
+      },
+    ];
+  });
 }
 
 /** Les fiches posées à la racine (main.tsx), devant tout ; l'ordre de la racine les départage. */
@@ -96,13 +99,15 @@ describe("la fenêtre d'une sanction est la fiche du dessus", () => {
 
   it("toute autre couche de toutes les feuilles du site est dessous, sauf les fiches de la racine", () => {
     expect(sheets.length).toBeGreaterThan(20);
-    const onTop = sheets.filter((path) => layers(read(path)).some((rule) => rule.layer >= top));
-    expect(onTop.sort()).toEqual(ROOT_SHEETS);
-    for (const path of sheets) {
-      for (const rule of layers(read(path))) {
-        expect(rule.layer, `${path} ${rule.selector}`).toBeLessThanOrEqual(top);
-      }
-    }
+    const all = sheets.map((path) => ({ path, rules: layers(read(path)) }));
+    const onTop = all.filter((sheet) => sheet.rules.some((rule) => rule.layer >= top));
+    expect(onTop.map((sheet) => sheet.path).sort()).toEqual(ROOT_SHEETS);
+    const above = all.flatMap((sheet) =>
+      sheet.rules
+        .filter((rule) => !(rule.layer <= top))
+        .map((rule) => `${sheet.path} ${rule.selector}`),
+    );
+    expect(above).toEqual([]);
   });
 
   it("à la racine, elle vient après la fiche du lien et avant la session perdue", () => {
