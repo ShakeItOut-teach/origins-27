@@ -54,12 +54,26 @@ export function shownDeposits<T>(deposits: readonly T[], filter: MapFilter): rea
   return filter.deposits ? deposits : [];
 }
 
-/** La scène de l'océan sans les calques éteints. La cellule du joueur n'est jamais retirée. */
+/**
+ * La scène de l'océan telle que la carte la montre : sans les calques éteints, et ce qu'il reste
+ * des gisements au cinquantième. La cellule du joueur n'est jamais retirée.
+ */
 export function filterScene(scene: OceanScene, filter: MapFilter): OceanScene {
   return {
     ...scene,
     organisms: scene.organisms.filter((organism) => filter[relationLayer(organism.relation)]),
-    deposits: filter.deposits ? scene.deposits : [],
+    deposits: filter.deposits
+      ? scene.deposits.map((deposit) => ({ ...deposit, fill: shownFill(deposit.fill) }))
+      : [],
     trails: filter.marches ? scene.trails : [],
   };
+}
+
+/**
+ * Ce qu'il reste d'un gisement, tel que la carte le montre : au cinquantième. Ce qui repousse ne
+ * change la scène qu'à un pas visible, et une planche figée ne se redessine pas pour rien
+ * (charte G-53).
+ */
+export function shownFill(left: number): number {
+  return Math.round(Math.min(Math.max(left, 0), 1) * 50) / 50;
 }

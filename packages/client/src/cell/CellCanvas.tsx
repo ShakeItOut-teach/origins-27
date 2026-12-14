@@ -55,7 +55,7 @@ export function CellCanvas({ scene, label, onTap, lang }: Props) {
         decor = makeDecor(current.seed);
         decorSeed = current.seed;
       }
-      pulse *= 0.9;
+      pulse = still ? 0 : pulse * 0.9;
       // Immobile, la planche ne montre ni ronds dans l'eau ni pulsation (charte G-53).
       ripples = still ? [] : ripples.filter((ripple) => now - ripple.born < 600);
       const seconds = now / 1000;

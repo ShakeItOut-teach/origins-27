@@ -10,6 +10,7 @@ import {
   rivalLayer,
   shownCount,
   shownDeposits,
+  shownFill,
   shownRivals,
   toggleLayer,
 } from "./mapFilter";
@@ -87,5 +88,22 @@ describe("la scène filtrée", () => {
     expect(rivals.every((rival) => rivalLayer(state, rival) === "rivals")).toBe(true);
     expect(shownRivals(state, rivals, SHOW_ALL)).toEqual(rivals);
     expect(shownRivals(state, rivals, { ...SHOW_ALL, rivals: false })).toEqual([]);
+  });
+});
+
+describe("ce qu'il reste d'un gisement, sur la carte", () => {
+  it("la scène montrée arrondit chaque gisement", () => {
+    const deposit = { x: 0, y: 0, kind: "carcass" as const, fill: 0.503, reachable: true };
+    expect(filterScene({ ...scene, deposits: [deposit] }, SHOW_ALL).deposits).toEqual([
+      { ...deposit, fill: 0.5 },
+    ]);
+  });
+
+  it("au cinquantième, entre 0 et 1 : ce qui repousse de peu ne change pas la scène", () => {
+    expect(shownFill(0.501)).toBe(0.5);
+    expect(shownFill(0.509)).toBe(0.5);
+    expect(shownFill(0.511)).toBe(0.52);
+    expect(shownFill(-0.2)).toBe(0);
+    expect(shownFill(1.3)).toBe(1);
   });
 });
