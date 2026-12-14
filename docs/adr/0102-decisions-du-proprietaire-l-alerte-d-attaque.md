@@ -78,7 +78,9 @@ ensuite, sans rien changer à la bande ni au contour.
 ## Conséquences
 
 - **Code :**
-  - `client/src/game/attack.ts` (le temps, les lignes de la fiche, l'ouverture comptée) ;
+  - `client/src/game/attack.ts` (le temps, les lignes de la fiche, l'ouverture comptée, le filet
+    de l'écran `screenAlarm`) ;
+  - `client/src/game/mapFocus.ts` : `requestMapCenter`, un cadrage de l'océan sans marque ;
   - `client/src/ui/AttackBand.tsx` et `AttackBand.css` ;
   - la bande dans `Counters.tsx`, le contour épais dans `theme/motion.css` (`.alarm.is-attack`) ;
   - `screenAlerts` n'a plus l'attaque.

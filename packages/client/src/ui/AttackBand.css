@@ -56,7 +56,7 @@
 }
 
 .attack-band:focus-visible {
-  outline: 3px solid var(--iodine);
+  outline: 3px solid var(--prussian);
   outline-offset: 2px;
 }
 
