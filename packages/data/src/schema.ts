@@ -339,6 +339,19 @@ const BalanceFields = z.strictObject({
     timeGrowthPercent: z.number().int().min(100),
     /** Un niveau supérieur dure au moins cela, multiplié par son rang au-dessus du maximum d'origine. */
     minMinutesPerLevel: positiveInt,
+    /**
+     * Le second temps (lot 3, ADR 0104 et 0106) : dès le rang `fromLevel`, les prix, la réserve
+     * et les durées grandissent à ce rythme, et le plancher de durée ajoute ces minutes par rang.
+     * Sans lui, une seule pente jusqu'au plus haut rang.
+     */
+    late: z
+      .strictObject({
+        fromLevel: positiveInt,
+        costGrowthPercent: z.number().int().min(100),
+        timeGrowthPercent: z.number().int().min(100),
+        minMinutesPerLevel: positiveInt,
+      })
+      .optional(),
   }),
   /** La course à l'APEX : sortir des eaux depuis la dernière zone, et arriver avant les autres. */
   apex: z.strictObject({
@@ -524,7 +537,20 @@ function evolutionsKeepSome(balance: z.infer<typeof BalanceFields>): boolean {
   );
 }
 
-export const BalanceSchema = BalanceFields.refine(evolutionsKeepSome).refine(helpStaysShort);
+/**
+ * Le second temps des rangs supérieurs commence au-delà du niveau maximum d'origine de chaque
+ * organite, et au plus tard au plus haut rang.
+ */
+function lateRanksFit(balance: z.infer<typeof BalanceFields>): boolean {
+  const late = balance.higherRanks.late;
+  if (late === undefined) return true;
+  const origin = Math.max(...Object.values(balance.organelles).map(({ maxLevel }) => maxLevel));
+  return late.fromLevel > origin && late.fromLevel <= balance.higherRanks.maxLevel;
+}
+
+export const BalanceSchema = BalanceFields.refine(evolutionsKeepSome)
+  .refine(helpStaysShort)
+  .refine(lateRanksFit);
 export type Balance = z.infer<typeof BalanceSchema>;
 export type OrganelleData = z.infer<typeof OrganelleSchema>;
 export type MutationData = z.infer<typeof MutationSchema>;

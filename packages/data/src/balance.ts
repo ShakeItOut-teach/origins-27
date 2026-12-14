@@ -234,7 +234,8 @@ export const BALANCE: Balance = BalanceSchema.parse({
     maxLevel: 20,
     costGrowthPercent: 165,
     timeGrowthPercent: 170,
-    minMinutesPerLevel: 90,
+    minMinutesPerLevel: 70,
+    late: { fromLevel: 13, costGrowthPercent: 114, timeGrowthPercent: 115, minMinutesPerLevel: 20 },
   },
   apex: {
     tier: 12,

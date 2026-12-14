@@ -189,19 +189,59 @@ export function isHigherLevel(organelle: OrganelleId, level: number): boolean {
   return level > BALANCE.organelles[organelle].maxLevel;
 }
 
+/** Les rythmes d'une grandeur qui grandit de niveau en niveau : prix et réserve, ou durées. */
+type Rates = Readonly<Record<"origin" | "higher" | "late", number>>;
+
+const NO_LATE = Number.POSITIVE_INFINITY;
+
+/** Le premier rang du second temps des rangs supérieurs (lot 3) ; jamais s'il n'y en a pas. */
+function lateFrom(): number {
+  return BALANCE.higherRanks.late?.fromLevel ?? NO_LATE;
+}
+
 /**
- * Grandit de niveau en niveau jusqu'à `toLevel` : d'abord au rythme d'origine, puis, au-delà
- * du niveau maximum d'origine, au rythme des rangs supérieurs.
+ * Combien des niveaux de `from` (exclu) à `to` (compris) tombent dans chaque temps : jusqu'au
+ * niveau maximum d'origine, puis les rangs supérieurs jusqu'à la veille du second temps, puis
+ * le second temps.
+ */
+function levelsIn(from: number, to: number, maxLevel: number): Rates {
+  const span = (low: number, high: number): number =>
+    Math.max(0, Math.min(to, high) - Math.max(from, low));
+  const late = lateFrom() - 1;
+  return {
+    origin: span(0, maxLevel),
+    higher: span(maxLevel, late),
+    late: span(Math.max(maxLevel, late), NO_LATE),
+  };
+}
+
+/**
+ * Grandit de niveau en niveau, de `from` à `to` : au rythme d'origine jusqu'au niveau maximum
+ * d'origine, puis au rythme des rangs supérieurs, puis à celui de leur second temps.
  */
 function growLevels(
   base: number,
-  earlyPercent: number,
-  latePercent: number,
-  steps: number,
-  earlySteps: number,
+  rates: Rates,
+  from: number,
+  to: number,
+  maxLevel: number,
 ): number {
-  const early = Math.max(0, Math.min(steps, earlySteps));
-  return grow(grow(base, earlyPercent, early), latePercent, Math.max(0, steps - early));
+  const steps = levelsIn(from, to, maxLevel);
+  return grow(
+    grow(grow(base, rates.origin, steps.origin), rates.higher, steps.higher),
+    rates.late,
+    steps.late,
+  );
+}
+
+/** Les rythmes des prix et de la réserve. */
+function costRates(): Rates {
+  const higher = BALANCE.higherRanks;
+  return {
+    origin: BALANCE.upgrade.costGrowthPercent,
+    higher: higher.costGrowthPercent,
+    late: higher.late?.costGrowthPercent ?? higher.costGrowthPercent,
+  };
 }
 
 /** Multiplie `times` fois par `growthPercent` %, en arrondissant vers le bas à chaque pas. */
@@ -239,6 +279,7 @@ export function productionRate(state: PlayerState, resource: ResourceId): number
 export function capacity(state: PlayerState, resource: ResourceId): number {
   let units = BALANCE.baseStorage[resource];
   let higher = 0;
+  let late = 0;
   for (const id of ORGANELLE_IDS) {
     const data = BALANCE.organelles[id];
     const effect = data.effect;
@@ -247,10 +288,13 @@ export function capacity(state: PlayerState, resource: ResourceId): number {
       units += effect.addPerLevel * Math.min(level, data.maxLevel);
       // Au-delà du niveau maximum d'origine, chaque niveau agrandit toute la réserve au même
       // rythme que grandissent les prix : ce qui s'achète tient toujours dans la réserve.
-      higher += Math.max(0, level - data.maxLevel);
+      const steps = levelsIn(0, level, data.maxLevel);
+      higher += steps.higher;
+      late += steps.late;
     }
   }
-  const grown = grow(units, BALANCE.higherRanks.costGrowthPercent, higher);
+  const rates = costRates();
+  const grown = grow(grow(units, rates.higher, higher), rates.late, late);
   return applyPercent(grown * MICRO, modifierPercent(state, "storage"));
 }
 
@@ -267,19 +311,12 @@ export function levelCost(
   toLevel: number,
 ): Readonly<Record<ResourceId, number>> {
   const data = BALANCE.organelles[organelle];
-  const growth = BALANCE.upgrade.costGrowthPercent;
-  const late = BALANCE.higherRanks.costGrowthPercent;
-  const sugar = growLevels(
-    data.buildCost.sugar * MICRO,
-    growth,
-    late,
-    toLevel - 1,
-    data.maxLevel - 1,
-  );
+  const rates = costRates();
+  const sugar = growLevels(data.buildCost.sugar * MICRO, rates, 1, toLevel, data.maxLevel);
   const bricks =
     toLevel <= 1
       ? data.buildCost.bricks * MICRO
-      : growLevels(data.upgradeBricks * MICRO, growth, late, toLevel - 2, data.maxLevel - 2);
+      : growLevels(data.upgradeBricks * MICRO, rates, 2, toLevel, data.maxLevel);
   const percent = modifierPercent(state, "buildCost");
   return {
     sugar: applyPercent(sugar, percent),
@@ -291,15 +328,18 @@ export function levelCost(
 /** Durée du chantier pour amener un organite au niveau `toLevel`, en millisecondes. */
 export function levelDuration(state: PlayerState, organelle: OrganelleId, toLevel: number): number {
   const data = BALANCE.organelles[organelle];
-  const grown = growLevels(
-    data.buildSeconds * 1000,
-    BALANCE.upgrade.timeGrowthPercent,
-    BALANCE.higherRanks.timeGrowthPercent,
-    toLevel - 1,
-    data.maxLevel - 1,
-  );
-  // Un niveau supérieur est un vrai chantier : il dure au moins une demi-heure par rang.
-  const floor =
-    Math.max(0, toLevel - data.maxLevel) * BALANCE.higherRanks.minMinutesPerLevel * 60_000;
+  const higher = BALANCE.higherRanks;
+  const rates = {
+    origin: BALANCE.upgrade.timeGrowthPercent,
+    higher: higher.timeGrowthPercent,
+    late: higher.late?.timeGrowthPercent ?? higher.timeGrowthPercent,
+  };
+  const grown = growLevels(data.buildSeconds * 1000, rates, 1, toLevel, data.maxLevel);
+  // Un niveau supérieur est un vrai chantier : il dure au moins tant de minutes par rang.
+  const ranks = levelsIn(0, toLevel, data.maxLevel);
+  const minutes =
+    ranks.higher * higher.minMinutesPerLevel +
+    ranks.late * (higher.late?.minMinutesPerLevel ?? higher.minMinutesPerLevel);
+  const floor = minutes * 60_000;
   return Math.max(1000, applyPercent(Math.max(grown, floor), modifierPercent(state, "buildTime")));
 }
