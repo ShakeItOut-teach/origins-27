@@ -505,6 +505,7 @@ export function App({
         resources={state.resources}
         now={state.now}
         rateOf={(id) => netRate(state, id)}
+        chestOpen={opening !== null}
       />
       <TutorialLayer t={t} view={tutorial} />
       <Counters

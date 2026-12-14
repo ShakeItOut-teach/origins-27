@@ -31,6 +31,35 @@ export function grainCount(gain: number, unit: number): number {
   return Math.min(9, 3 + Math.floor(Math.log10(gain / unit) * 2));
 }
 
+/** Une ressource qui monte d'un coup, et de combien. */
+export interface SuddenGain<Id extends string> {
+  readonly id: Id;
+  readonly gain: number;
+}
+
+/**
+ * Les gains soudains entre deux images, ressource par ressource. Rien tant qu'un coffre est
+ * ouvert : son voile cache les compteurs, et son butin part quand il se referme
+ * (`lootFlight.ts`).
+ */
+export function suddenGains<Id extends string>(
+  ids: readonly Id[],
+  frame: {
+    readonly before: Readonly<Record<Id, number>>;
+    readonly after: Readonly<Record<Id, number>>;
+    readonly elapsedMs: number;
+    readonly rateOf: (id: Id) => number;
+    readonly unit: number;
+    readonly chestOpen: boolean;
+  },
+): SuddenGain<Id>[] {
+  if (frame.chestOpen) return [];
+  const { before, after, elapsedMs, rateOf, unit } = frame;
+  return ids
+    .map((id) => ({ id, gain: suddenGain(before[id], after[id], elapsedMs, rateOf(id), unit) }))
+    .filter((found) => found.gain > 0);
+}
+
 /** L'angle d'or, en radians : deux grains qui se suivent ne partent jamais du même côté. */
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 

@@ -3,7 +3,9 @@ import { RESOURCE_IDS } from "@o27/data";
 import type { ResourceId } from "@o27/data";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import { grainCount, grainOffset, suddenGain } from "../game/gains";
+import { createFlightTimers } from "../game/flightTimers";
+import type { Clock } from "../game/flightTimers";
+import { grainCount, grainOffset, suddenGains } from "../game/gains";
 import { onLootHome } from "../game/lootFlight";
 import type { FlightKind } from "../game/lootFlight";
 import "./GainFlights.css";
@@ -14,6 +16,8 @@ interface Props {
   readonly now: number;
   /** Ce que la cellule gagne par milliseconde, pour chaque ressource. */
   readonly rateOf: (id: ResourceId) => number;
+  /** Un coffre est ouvert : son voile cache les compteurs, son butin partira à sa fermeture. */
+  readonly chestOpen: boolean;
 }
 
 interface Grain {
@@ -33,6 +37,13 @@ const TOUCH_MS = 1500;
 const FLIGHT_MS = 1100;
 /** Les grains partent d'un peu autour du point de départ, jusqu'à cette distance (px). */
 const SPREAD = 18;
+
+const WINDOW_CLOCK: Clock = {
+  set: (run, ms) => window.setTimeout(run, ms),
+  clear: (timer) => {
+    window.clearTimeout(timer);
+  },
+};
 
 /** Le compteur d'une ressource ou de l'énergie, s'il est à l'écran ; il sursaute. */
 function bump(id: FlightKind): HTMLElement | null {
@@ -79,23 +90,19 @@ function grainsTo(
  * Le butin d'un coffre part de l'endroit où il était écrit, quand le coffre se referme.
  * Avec « réduire les animations », rien ne vole : le compteur change, c'est tout.
  */
-export function GainFlights({ resources, now, rateOf }: Props) {
+export function GainFlights({ resources, now, rateOf, chestOpen }: Props) {
   const [grains, setGrains] = useState<readonly Grain[]>([]);
   const before = useRef({ resources, now });
   const touch = useRef({ x: 0, y: 0, at: -TOUCH_MS });
   const serial = useRef(0);
   const rates = useRef(rateOf);
   rates.current = rateOf;
-  const timers = useRef(new Set<number>());
+  const chestOpenRef = useRef(chestOpen);
+  chestOpenRef.current = chestOpen;
+  const [timers] = useState(() => createFlightTimers(WINDOW_CLOCK));
 
   // Les grains encore en vol quand l'écran se ferme : on oublie leurs minuteries.
-  useEffect(() => {
-    const pending = timers.current;
-    return () => {
-      for (const timer of pending) window.clearTimeout(timer);
-      pending.clear();
-    };
-  }, []);
+  useEffect(() => timers.clearAll, [timers]);
 
   useEffect(() => {
     const remember = (event: PointerEvent): void => {
@@ -114,11 +121,9 @@ export function GainFlights({ resources, now, rateOf }: Props) {
   const launch = (made: readonly Grain[]): void => {
     if (made.length === 0) return;
     setGrains((list) => [...list, ...made]);
-    const timer = window.setTimeout(() => {
-      timers.current.delete(timer);
+    timers.after(FLIGHT_MS, () => {
       setGrains((list) => list.filter((grain) => !made.includes(grain)));
-    }, FLIGHT_MS);
-    timers.current.add(timer);
+    });
   };
   const launchRef = useRef(launch);
   launchRef.current = launch;
@@ -144,20 +149,17 @@ export function GainFlights({ resources, now, rateOf }: Props) {
   useEffect(() => {
     const previous = before.current;
     before.current = { resources, now };
-    // Un coffre ouvert cache les compteurs : son butin partira quand il se refermera.
-    if (document.querySelector(".chest-veil") !== null) return;
-    const elapsed = now - previous.now;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const made: Grain[] = [];
-    for (const id of RESOURCE_IDS) {
-      const gain = suddenGain(
-        previous.resources[id],
-        resources[id],
-        elapsed,
-        rates.current(id),
-        SMALLEST,
-      );
-      if (gain <= 0) continue;
+    const gains = suddenGains(RESOURCE_IDS, {
+      before: previous.resources,
+      after: resources,
+      elapsedMs: now - previous.now,
+      rateOf: rates.current,
+      unit: SMALLEST,
+      chestOpen: chestOpenRef.current,
+    });
+    for (const { id, gain } of gains) {
       const counter = bump(id);
       if (counter === null || still) continue;
       const lens = document.querySelector<HTMLElement>(".lens:not([hidden])");

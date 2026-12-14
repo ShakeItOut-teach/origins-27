@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { grainCount, grainOffset, suddenGain } from "./gains";
+import { grainCount, grainOffset, suddenGain, suddenGains } from "./gains";
 
 const UNIT = 1_000_000;
 
@@ -36,6 +36,38 @@ describe("le nombre de grains", () => {
     expect(grainCount(UNIT, UNIT)).toBe(3);
     expect(grainCount(100 * UNIT, UNIT)).toBeGreaterThan(grainCount(5 * UNIT, UNIT));
     expect(grainCount(1e15, UNIT)).toBe(9);
+  });
+});
+
+describe("les gains soudains de toutes les ressources", () => {
+  const ids = ["sugar", "bricks"] as const;
+  const before = { sugar: 100 * UNIT, bricks: 50 * UNIT };
+  const after = { sugar: 300 * UNIT, bricks: 50 * UNIT };
+
+  it("disent quelle ressource monte d'un coup, et de combien", () => {
+    expect(
+      suddenGains(ids, {
+        before,
+        after,
+        elapsedMs: 16,
+        rateOf: () => 0,
+        unit: UNIT,
+        chestOpen: false,
+      }),
+    ).toEqual([{ id: "sugar", gain: 200 * UNIT }]);
+  });
+
+  it("se taisent tant qu'un coffre est ouvert : son butin partira quand il se refermera", () => {
+    expect(
+      suddenGains(ids, {
+        before,
+        after,
+        elapsedMs: 16,
+        rateOf: () => 0,
+        unit: UNIT,
+        chestOpen: true,
+      }),
+    ).toEqual([]);
   });
 });
 
