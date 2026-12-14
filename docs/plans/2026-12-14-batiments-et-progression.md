@@ -53,6 +53,9 @@ montré au propriétaire, téléphone et ordinateur, avant la mise en ligne.
   automatiques sans hasard (ADR 0018). L'alliance aux meilleurs scores gagne le serveur. Un APEX
   sans alliance joue pour lui seul : il peut entrer au Hall of Fame, sans faire gagner
   d'alliance. Le Hall of Fame est inscrit au journal du serveur et du serveur suivant.
+- **Mesure à reprendre :** le temps mort après que tout est au rang 20. La cible des robots
+  « sans rien à bâtir » ne le compte plus (ADR 0109) : ce lot le mesure à son tour, profil par
+  profil, et dit ce qui occupe ces connexions.
 - **Questions au propriétaire avant de coder :** la forme du tournoi, ses horaires, le score
   d'une alliance, une armée figée ou non. Le dessin de l'APEX en unité se fait avec la session de
   la charte.

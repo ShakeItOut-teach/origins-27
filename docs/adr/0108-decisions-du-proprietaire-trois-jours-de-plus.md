@@ -61,6 +61,12 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
    derniers rangs que seuls eux atteignent) et ce qui aide ceux qui viennent peu (la file des
    chantiers, la réserve qui tient une nuit). La mesure montre, profil par profil, combien de
    jours chacun perd ; le propriétaire voit ces chiffres avant la mise en ligne.
+   **Ce que la mesure a retenu** (journal d'équilibrage, 14/12/2026, « trois jours de plus pour
+   les très actifs ») : l'entretien des cellules filles a été essayé (9 → 11) puis écarté ; il
+   ne ralentit personne, car chacun règle son armée sur sa production. Le prix des trajets n'a
+   pas d'effet sur les robots, et la file de six chantiers fait déborder la réserve du présent.
+   Le frein retenu est la durée des chantiers des rangs 13 à 20 (+24 % par rang), avec leur
+   prix (+27 % par rang).
 3. **Le héros grandit par les combats** et renforce les troupes qu'il mène : le joueur qui ne
    fait que récolter ne rattrape jamais celui qui combat. C'est la décision 8 de l'ADR 0073 (le
    compagnon devient le héros), qui n'est pas encore construite. Elle forme un lot à elle seule.
