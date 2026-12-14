@@ -1,16 +1,13 @@
 import type { TextKey } from "@o27/data";
 import type { GameStats, Share, FightStats, OceanStats } from "../game/community";
 import { formatAmount, formatDuration, translate } from "../game/text";
+import { feedbackRowText, percentText, valueOrNone } from "../game/stats-text";
 import { SeasonStatsLists } from "./ClosingStats";
 import type { Lang } from "../game/text";
 
 interface Props {
   readonly stats: GameStats;
   readonly lang: Lang;
-}
-
-function percent(part: number, whole: number): string {
-  return whole > 0 ? `${String(Math.round((part * 100) / whole))} %` : "–";
 }
 
 /**
@@ -36,7 +33,7 @@ export function StatsPanel({ stats, lang }: Props) {
             <li key={share.name}>
               <span>{share.name}</span>
               <strong>{share.players}</strong>
-              <small>{percent(share.players, stats.players)}</small>
+              <small>{percentText(share.players, stats.players, lang)}</small>
             </li>
           ))}
         </ul>
@@ -64,8 +61,8 @@ export function StatsPanel({ stats, lang }: Props) {
                 {t("stats.retention.row").replace("{n}", String(row.day))}{" "}
                 <small>{t("stats.retention.of").replace("{n}", String(row.arrived))}</small>
               </span>
-              <strong>{percent(row.returned, row.arrived)}</strong>
-              <small>{percent(row.returnedOrLater, row.arrived)}</small>
+              <strong>{percentText(row.returned, row.arrived, lang)}</strong>
+              <small>{percentText(row.returnedOrLater, row.arrived, lang)}</small>
             </li>
           ))}
         </ul>
@@ -108,7 +105,9 @@ export function StatsPanel({ stats, lang }: Props) {
                   <td>{day.active}</td>
                   <td>{day.visits}</td>
                   <td>{day.orders}</td>
-                  <td>{day.seconds > 0 ? formatDuration(day.seconds * 1000) : "–"}</td>
+                  <td>
+                    {valueOrNone(day.seconds > 0 ? formatDuration(day.seconds * 1000) : null, lang)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -160,7 +159,7 @@ export function StatsPanel({ stats, lang }: Props) {
                     : t(`family.${family.name}.name` as TextKey)}
                 </span>
                 <strong>{family.players}</strong>
-                <small>{percent(family.players, stats.ocean?.humans ?? 0)}</small>
+                <small>{percentText(family.players, stats.ocean?.humans ?? 0, lang)}</small>
               </li>
             ))}
           </ul>
@@ -199,20 +198,17 @@ export function StatsPanel({ stats, lang }: Props) {
               .replace("{n}", String(stats.feedback.count))
               .replace(
                 "{m}",
-                stats.feedback.average === null ? "–" : String(stats.feedback.average),
+                valueOrNone(
+                  stats.feedback.average === null ? null : String(stats.feedback.average),
+                  lang,
+                ),
               )}
           </p>
         )}
         <ul className="stat-feedback">
           {stats.feedback.latest.map((entry, index) => (
             <li key={`${entry.day}-${String(index)}`}>
-              <small>
-                {entry.rating !== null && `${"★".repeat(entry.rating)} · `}
-                {t("stats.feedback.row")
-                  .replace("{d}", String(entry.seasonDay))
-                  .replace("{t}", String(entry.tier))}
-                {entry.lang !== "" && ` · ${entry.lang}`}
-              </small>
+              <small>{feedbackRowText(entry, lang)}</small>
               {entry.text !== "" && <span>{entry.text}</span>}
             </li>
           ))}

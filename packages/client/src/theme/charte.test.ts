@@ -17,11 +17,27 @@ const files = disk
   .filter((path) => /\.(tsx?|css)$/.test(path) && !/\.test\.tsx?$/.test(path))
   .map((path) => ({ path, text: disk.readFileSync(new URL(path, src), "utf8") }));
 
+/**
+ * G-35 : un texte en UTF-8 relu comme du Windows-1252 (« é » devient « Ã© », « → » devient
+ * « â†’ »). Le même détecteur que `packages/data/src/charte.test.ts` : l'octet de tête relu
+ * (« Â », « Ã », « Å », « â »…), suivi d'un caractère de 0x80 à 0xBF ou d'un signe de 0x80 à 0x9F
+ * de Windows-1252, que le français n'écrit jamais là.
+ */
+const CP1252_HIGH = "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ";
+const DAMAGED = new RegExp(`[ÂÃÄÅÆËâ][\\u0080-\\u00BF${CP1252_HIGH}]`, "u");
+const damage = (text: string) =>
+  new TextDecoder("windows-1252").decode(new TextEncoder().encode(text));
+
 describe("la charte dans le code du client (docs/identite/charte.md, partie 13)", () => {
-  it("G-35 : aucun texte abîmé par un double encodage (« Ã© », « â€“ », « Â· »)", () => {
-    const broken = files
-      .filter(({ text }) => /Ã[\u0080-¿]|Â[\u0080-¿]|â€|â˜/.test(text))
-      .map(({ path }) => path);
+  it("le détecteur voit chaque signe abîmé, et pas le français bien écrit", () => {
+    for (const sign of ["é", "É", "×", "→", "’", "★", "✓", "●", "–", "·", "œ"]) {
+      expect(DAMAGED.test(damage(`Un ${sign} ici`)), sign).toBe(true);
+    }
+    expect(DAMAGED.test("Un âge, une tâche · Île — œuvre, réglé…")).toBe(false);
+  });
+
+  it("G-35 : aucun texte abîmé par un double encodage dans le code", () => {
+    const broken = files.filter(({ text }) => DAMAGED.test(text)).map(({ path }) => path);
     expect(broken).toEqual([]);
   });
 });

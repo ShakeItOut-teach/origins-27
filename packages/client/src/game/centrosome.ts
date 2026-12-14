@@ -14,7 +14,7 @@ import {
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, STRONG_AGAINST } from "@o27/data";
-import type { Order, PreyKind, TroopId } from "@o27/data";
+import type { GeneFamily, Order, PreyKind, TroopId } from "@o27/data";
 import { leftHoles } from "./doneAt";
 import { noteGesture } from "./gestures";
 import { fillText } from "./researchTree";
@@ -108,6 +108,18 @@ export function birthLines(state: PlayerState, lang: Lang, timeZone?: string): B
 export function strongLabel(kind: PreyKind, lang: Lang): string {
   return fillText(translate(lang, `centro.strong.${kind}`), {
     n: formatCount(BALANCE.hunt.strongMultiplier, lang),
+  });
+}
+
+/**
+ * Ce qui manque pour faire naître une cellule fille fermée : « Il manque 1 gène : Prédation ».
+ * La phrase est écrite pour le nombre, jamais « gène(s) » (charte, G-35).
+ */
+export function geneMissingText(missing: number, family: GeneFamily, lang: Lang): string {
+  const key = missing === 1 ? "state.geneMissingOne" : "state.geneMissing";
+  return fillText(translate(lang, key), {
+    n: String(missing),
+    family: translate(lang, `family.${family}.name`),
   });
 }
 

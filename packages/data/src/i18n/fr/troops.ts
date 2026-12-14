@@ -97,8 +97,8 @@ export const frTroops = {
   "label.genome": "Génome",
   "label.lineage": "Lignée",
   "label.rank2": "Rang 2",
-  "state.geneMissing": "Il manque {n} gènes : {family}",
-  "state.geneMissingOne": "Il manque 1 gène : {family}",
+  "state.geneMissing": "Il manque {n} gènes : {family}",
+  "state.geneMissingOne": "Il manque 1 gène : {family}",
   "state.geneHow":
     "Un gène vient d’une mutation. Dans l’onglet Évoluer, rubrique Gènes : achetez une mutation avec des protéines (on les gagne à la chasse), puis choisissez-en une de la famille {family}.",
   "research.seeGenes": "Voir les gènes",

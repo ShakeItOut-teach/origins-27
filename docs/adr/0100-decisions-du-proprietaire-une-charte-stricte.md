@@ -43,8 +43,12 @@ et presque aucun écart refusé par `pnpm check`.
    capitales écrites pour crier hors des sigles (G-33) et le texte abîmé par un double encodage.
    Un test du client (`packages/client/src/theme/charte.test.ts`) refuse ce texte abîmé dans le
    code. Les quatre « ! » du jeu, « Il manque 2 gène(s) » et le panneau des statistiques abîmé
-   sont corrigés.
-5. **Les questions ouvertes.** Sept règles sont marquées ⏳ : elles attendent la réponse du
+   sont corrigés : la phrase des gènes manquants est écrite pour le nombre (`geneMissingText`,
+   `game/centrosome.ts`), et les signes du panneau (« – », la note, les séparateurs) viennent de
+   `@o27/data` (`game/stats-text.ts`). Les deux tests prouvent aussi qu'ils attrapent des exemples
+   connus.
+5. **Les questions ouvertes.** Sept questions, marquées ⏳ sur six règles (G-01 porte les questions 1
+   et 2 ; G-03 la 4 ; G-04 la 3 ; G-22 la 5 ; G-49 la 6 ; G-34 la 7), attendent la réponse du
    propriétaire aux planches (https://claude.ai/artifact/SdFpi16pdg7pCHPnzEcAgT). D'ici là,
    l'option conseillée s'applique au code neuf ; sa réponse sera écrite ici, avec ses mots.
 

@@ -113,7 +113,7 @@ Relevé fichier par fichier, ligne par ligne, dans l'annexe
 
 ## 5. Ce qui suit
 
-- La charte reçoit ses règles numérotées G-01 à G-59 (`docs/identite/charte.md`, partie 13) ; six
+- La charte reçoit ses règles numérotées G-01 à G-59 (`docs/identite/charte.md`, partie 13) ; sept
   questions sont posées au propriétaire sur les planches de Claude.
 - Chaque règle qu'une machine peut vérifier devient un contrôle de `pnpm check` (cahier F) ; les
   écarts sont corrigés par lots courts (icônes, boutons, typographie, couleurs, mouvement, son,

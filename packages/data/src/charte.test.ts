@@ -5,7 +5,7 @@ import { enScience, frScience } from "./i18n/science";
 /**
  * La voix de la charte (docs/identite/charte.md, partie 13 ; règle F-14 du cahier F) : chaque
  * texte du jeu, en mots simples, en mode science et au retour d'un lien, en français et en
- * anglais. Un texte qui crie, tutoie ou met un pluriel entre parenthèses ne sort pas.
+ * anglais. Un texte qui crie, tutoie, met un pluriel entre parenthèses ou arrive abîmé ne sort pas.
  */
 const ALL: readonly (readonly [string, Readonly<Record<string, string | undefined>>])[] = [
   ["fr", fr],
@@ -31,6 +31,78 @@ function offenders(bad: (text: string) => boolean, only?: (set: string) => boole
 /** Un trou `{n}` n'est pas un mot : on le retire avant de chercher. */
 const withoutHoles = (text: string) => text.replace(/\{[^}]*\}/g, " ");
 
+/** G-31 : un pronom de la deuxième personne du singulier (« le ton » d'une voix n'en est pas un). */
+const TUTOIE =
+  /(?<!\p{L})(?:tu|toi|ta|tes|te)(?!\p{L})|(?<!\p{L})(?<!(?:le|du|un|ce|au) )ton(?!\p{L})|(?<!\p{L})t’(?=\p{L})/iu;
+const tutoie = (text: string) => TUTOIE.test(withoutHoles(text));
+
+/** G-33 : un mot de trois capitales ou plus qui n'est ni un sigle ni un vrai chiffre romain. */
+const SIGLES = new Set(["ATP", "ADN", "ARN", "APEX", "CC", "BY"]);
+const ROMAIN = /^M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})$/;
+const shouts = (text: string) =>
+  (withoutHoles(text).match(/(?<!\p{L})\p{Lu}{3,}(?!\p{L})/gu) ?? []).some(
+    (word) => !SIGLES.has(word) && !ROMAIN.test(word),
+  );
+
+/**
+ * G-35 : un texte en UTF-8 relu comme du Windows-1252 (« é » devient « Ã© », « → » devient
+ * « â†’ »). Chaque signe abîmé commence par l'octet de tête relu (« Â », « Ã », « Å », « â »…), suivi d'un signe que le
+ * français n'écrit jamais là : un caractère de 0x80 à 0xBF ou l'un des signes de 0x80 à 0x9F
+ * de Windows-1252.
+ */
+const CP1252_HIGH = "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ";
+const DAMAGED = new RegExp(`[ÂÃÄÅÆËâ][\\u0080-\\u00BF${CP1252_HIGH}]`, "u");
+const damaged = (text: string) => DAMAGED.test(text);
+
+/** Le décodeur et l'encodeur de la plateforme (`data` n'a pas les types du navigateur). */
+const codecs = globalThis as unknown as {
+  readonly TextDecoder: new (label: string) => { decode: (bytes: Uint8Array) => string };
+  readonly TextEncoder: new () => { encode: (text: string) => Uint8Array };
+};
+
+/** Abîme un texte comme le fait un double encodage, pour prouver que le détecteur le voit. */
+const damage = (text: string): string =>
+  new codecs.TextDecoder("windows-1252").decode(new codecs.TextEncoder().encode(text));
+
+describe("les détecteurs de la voix voient ce qu'ils doivent voir", () => {
+  it("le tutoiement, et pas le ton d'une voix", () => {
+    for (const bad of [
+      "Tu as gagné.",
+      "Il t’attaque.",
+      "T’es là.",
+      "Garde ton sucre.",
+      "Te voilà.",
+    ]) {
+      expect(tutoie(bad), bad).toBe(true);
+    }
+    for (const good of [
+      "Vous avez gagné.",
+      "Le ton du naturaliste.",
+      "Une tête.",
+      "{t} restantes",
+    ]) {
+      expect(tutoie(good), good).toBe(false);
+    }
+  });
+
+  it("les capitales qui crient, et pas les sigles ni les chiffres romains", () => {
+    for (const bad of ["ATTENTION au prédateur.", "CIVIL", "MILD"])
+      expect(shouts(bad), bad).toBe(true);
+    for (const good of ["L'ATP de la cellule.", "Planche XIV", "L'APEX", "CC BY 4.0"]) {
+      expect(shouts(good), good).toBe(false);
+    }
+  });
+
+  it("le texte abîmé, quel que soit le signe", () => {
+    for (const sign of ["é", "É", "×", "→", "’", "★", "✓", "●", "–", "·", "à", "ç", "œ"]) {
+      expect(damaged(damage(`Un ${sign} ici`)), sign).toBe(true);
+    }
+    for (const good of ["Un âge, une tâche, l'âme.", "Ça, c'est réglé.", "Château · Île — œuvre"]) {
+      expect(damaged(good), good).toBe(false);
+    }
+  });
+});
+
 describe("la voix de la charte", () => {
   it("G-32 : jamais de point d'exclamation", () => {
     expect(offenders((text) => text.includes("!"))).toEqual([]);
@@ -41,21 +113,14 @@ describe("la voix de la charte", () => {
   });
 
   it("G-31 : toujours le vouvoiement en français", () => {
-    const tutoie = /(?<!\p{L})(tu|toi|ton|ta|tes|te|t’)(?!\p{L})/iu;
-    const french = (set: string) => set.startsWith("fr");
-    expect(offenders((text) => tutoie.test(withoutHoles(text)), french)).toEqual([]);
+    expect(offenders(tutoie, (set) => set.startsWith("fr"))).toEqual([]);
   });
 
   it("G-33 : jamais de capitales écrites pour crier (seuls les sigles)", () => {
-    const SIGLES = new Set(["ATP", "ADN", "ARN", "APEX", "CC", "BY"]);
-    const shouts = (text: string) =>
-      (withoutHoles(text).match(/(?<!\p{L})\p{Lu}{3,}(?!\p{L})/gu) ?? []).some(
-        (word) => !SIGLES.has(word) && !/^[IVXLCDM]+$/.test(word),
-      );
     expect(offenders(shouts)).toEqual([]);
   });
 
   it("G-35 : jamais de texte abîmé par un double encodage (« Ã© », « â€“ »)", () => {
-    expect(offenders((text) => /Ã[\u0080-¿]|Â[\u0080-¿]|â€|â˜/.test(text))).toEqual([]);
+    expect(offenders(damaged)).toEqual([]);
   });
 });

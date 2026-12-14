@@ -403,13 +403,15 @@ reste et soit utilisés. […] il me faut des règles strictes et bonnes pour no
 c'est la règle numérotée qui tranche. Chaque règle dit « toujours » ou « jamais », et dit comment
 elle se vérifie :
 
-- **Machine** : `pnpm check` échoue à chaque écart (contrôle de `pnpm regles`, section « Charte »
-  du cahier F, `docs/regles/interface.md`). Les écarts d'avant la règle sont comptés dans la dette
-  et ne peuvent que baisser.
+- **Machine** : un contrôle de `pnpm check` refuse l'écart ; son nom est écrit après la règle.
+  « Machine, à construire » : le contrôle arrive avec le lot qui corrige les écarts de cette
+  règle, sans dette nouvelle (ADR 0100) ; d'ici là, le gardien la tient sur les captures et le
+  code.
 - **Gardien** : le gardien (`chef-de-projet`) la vérifie sur les captures, au téléphone et à
   l'ordinateur, et refuse en citant son numéro.
 
-Une règle marquée ⏳ attend un choix du propriétaire (planches de la charte) : tant qu'il n'a pas
+Une règle marquée ⏳ attend un choix du propriétaire : sept questions, sur six règles (planches de la
+charte, <https://claude.ai/artifact/SdFpi16pdg7pCHPnzEcAgT>) : tant qu'il n'a pas
 répondu, c'est l'option recommandée qui s'applique au code neuf.
 
 ### Icônes
@@ -417,25 +419,24 @@ répondu, c'est l'option recommandée qui s'applique au code neuf.
 - **G-01 — Toujours une seule famille d'icônes : la gravure Atlas.** Une icône est faite de formes
   simples sur une grille de 48 points (`game/glyphs*.ts`), puis gravée par `game/engrave.ts` : trait
   d'ombre, papier, lavis, hachures, contour (§ 7). Jamais une autre façon de dessiner une icône à
-  côté. ⏳ Question 1 : la même gravure en petit. — _Machine._
+  côté. ⏳ Question 1 : la même gravure en petit ; ⏳ question 2 : les médaillons des organites. — _Machine, à construire._
 - **G-02 — Jamais de dessin écrit dans un écran.** Aucun `<svg>`, `<path>`, `<circle>`… dans un
   composant de `src/ui/` ou dans `App.tsx`, hors des fichiers de la famille : `ui/Glyph.tsx`
   (l'icône gravée), `ui/icons.tsx` (les signes des ressources et des troupes) et les figures
-  nommées dans `docs/regles/interface.md`. — _Machine._
+  nommées dans `docs/regles/interface.md`. — _Machine, à construire._
 - **G-03 — Jamais d'émoji ni de caractère-dessin pour dire une chose.** Ni dans un texte du jeu, ni
   dans un écran : pas de flèche (→ ← ↑ ↓), de croix (× ✕), de coche (✓), d'étoile (★), de rond
   (● ○), de losange (◆), de symbole (⚔ ⚠ ♥). Une flèche, une croix, une coche sont des icônes
   gravées. Les signes d'imprimerie du texte restent permis : « », —, …, ·, ×2 dans un nombre
-  (⏳ question 4). — _Machine._
+  (⏳ question 4). — _Machine, à construire._
 - **G-04 — Toujours un pictogramme par rôle, et un rôle par pictogramme.** Deux choses qui font des
   choses différentes n'ont jamais le même dessin ; une même chose a le même dessin partout (le
   Centrosome dans la cellule, dans sa fiche, dans l'arbre). Le pictogramme montre ce que fait la
-  chose, pas ce qu'elle est (§ 7). ⏳ Question 3 : l'arbre des évolutions. — _Machine (deux noms ne
-  partagent pas le même dessin) ; Gardien (le dessin dit le rôle)._
+  chose, pas ce qu'elle est (§ 7). ⏳ Question 3 : l'arbre des évolutions. — _Machine, à construire (deux noms ne partagent pas le même dessin) ; Gardien (le dessin dit le rôle)._
 - **G-05 — Toujours une taille permise.** Une icône mesure 40 px (dans une case de 48 : onglet,
   bouton de la goutte et de l'océan, médaillon), 32 px (repères et boutons du haut), 24 px (titre de
   fiche, ligne de liste) ou 20 px (signe dans un texte : ressource, troupe, proie). Jamais entre
-  deux. — _Machine._
+  deux. — _Machine, à construire._
 - **G-06 — Toujours un niveau visible.** Ce qui a un niveau le porte sur son icône : une étiquette
   de papier cerclée d'un filet, le chiffre en Plex Mono (« 10 », « Niv. 2 »). — _Gardien._
 - **G-07 — Toujours les mêmes états, dits de la même façon.** Actif ou choisi : le fond passe à
@@ -444,10 +445,10 @@ répondu, c'est l'option recommandée qui s'applique au code neuf.
   coin. Un état ne se dit jamais par la couleur seule. — _Gardien._
 - **G-08 — Jamais une icône retouchée à la main.** Ses mesures (contour 2,3 ; hachures 0,75 ;
   ombre décalée de 1,3 et 1,4 ; lavis décalé de 2,2 et 2,5) sont calculées par `engrave.ts`. Un
-  lavis prend une des quatre teintes ou l'encre pâle, selon le rôle du bouton (§ 3). — _Machine._
+  lavis prend une des quatre teintes ou l'encre pâle, selon le rôle du bouton (§ 3). — _Machine, à construire._
 - **G-09 — Toujours les mêmes signes de ressource.** L'hexagone de l'ATP, les briques des lipides,
   les grains des protéines et l'éclair de l'énergie sont les mêmes dans le compteur, le coût, le
-  gain, le grain qui vole et la fiche. — _Machine (un seul fichier les dessine)._
+  gain, le grain qui vole et la fiche. — _Machine, à construire (un seul fichier les dessine)._
 
 ### Boutons
 
@@ -459,10 +460,9 @@ répondu, c'est l'option recommandée qui s'applique au code neuf.
   4. **icône** : une case de 48 px, l'icône gravée de 40 px, son nom dit à voix haute ;
   5. **lien** : un mot souligné, qui ouvre une autre fiche ou une autre page.
      Un bouton écrit dans un écran porte la classe de sa sorte (`button`, `button-quiet`,
-     `button-danger`, `glyph-button`, `link-button`) ou passe par le composant de sa sorte. — _Machine._
+     `button-danger`, `glyph-button`, `link-button`) ou passe par le composant de sa sorte. — _Machine, à construire._
 - **G-11 — Toujours deux tailles de bouton seulement** : normal (48 px de haut, texte de 17 px) et
-  petit (44 px de haut, texte de 15 px). Jamais une zone à toucher sous 44 × 44 px. — _Machine (les
-  hauteurs dans les feuilles de style) ; Gardien (captures)._
+  petit (44 px de haut, texte de 15 px). Jamais une zone à toucher sous 44 × 44 px. — _Machine, à construire (les hauteurs dans les feuilles de style) ; Gardien (captures)._
 - **G-12 — Toujours les cinq états du bouton.** Repos. Survol (ordinateur) : le fond passe au papier
   foncé. Appuyé : il descend d'un point et son double filet se resserre (0,1 s). Éteint : papier
   foncé, filet en pointillé, texte encre pâle. En attente : le libellé reste, un minuteur ou « … »
@@ -487,7 +487,7 @@ répondu, c'est l'option recommandée qui s'applique au code neuf.
 - **G-17 — Toujours trois façons de fermer** : la croix gravée en haut à droite, la touche Échap, et
   un toucher sur le voile (sauf une confirmation). Jamais un bouton « Fermer » en texte seul. —
   Toute fenêtre passe par le composant unique `ui/Dialog.tsx` (focus posé et gardé, titre relié) ;
-  jamais une fenêtre faite à la main. — _Machine (le composant de fiche) ; Gardien._
+  jamais une fenêtre faite à la main. — _Machine, à construire (test du composant de dialogue, règle F-12) ; Gardien._
 - **G-18 — Jamais deux fenêtres l'une sur l'autre.** Ce qui arrive pendant qu'une fenêtre est
   ouverte attend son tour (la file des combats, des coffres, des tutos). Une fiche ouverte se ferme
   avant qu'une autre s'ouvre. — _Gardien._
@@ -500,7 +500,7 @@ répondu, c'est l'option recommandée qui s'applique au code neuf.
 
 - **G-21 — Toujours passer par le registre des sons.** Un son se choisit dans `game/soundCues.ts`
   (la liste `CUES` et la table « événement → son ») et se joue par le moteur de `src/sound/`.
-  Jamais `new Audio`, `AudioContext` ou un fichier son ailleurs. — _Machine._
+  Jamais `new Audio`, `AudioContext` ou un fichier son ailleurs. — _Machine, à construire._
 - **G-22 — La table « événement → son » :**
 
   | Ce qui arrive                                            | Son                                                          |
@@ -525,18 +525,16 @@ répondu, c'est l'option recommandée qui s'applique au code neuf.
   **Chaque événement du jeu a sa ligne** : un son, ou un silence écrit (`null`) et relu. Jamais un
   événement oublié, qui se tait sans que personne l'ait choisi (aujourd'hui : 20, dont déclarer la
   guerre, faire la paix, apprivoiser, migrer, envoyer une récolte). Un événement nouveau entre dans
-  cette table et dans `CUES`, jamais ailleurs. — _Machine (la table couvre tous les événements du
-  moteur ; chaque son de la liste est dans la table, et inversement)._
+  cette table et dans `CUES`, jamais ailleurs. — _Machine, à construire (la table couvre tous les événements du moteur ; chaque son de la liste est dans la table, et inversement)._
 
 - **G-23 — Toujours les mêmes volumes** : au départ, musique à 15 %, effets à 60 % (ADR 0072). Au
-  plus deux sons à la fois ; un même son jamais deux fois en 0,15 s. — _Machine (tests du son)._
+  plus deux sons à la fois ; un même son jamais deux fois en 0,15 s. — _Machine (tests du son : `game/soundCues.test.ts`, `sound/useSound.test.ts`)._
 - **G-24 — Toujours un son qu'on peut couper.** « Ma partie › Son » : le son, la musique, les
-  effets. Aucun son avant le premier geste du joueur ; silence quand le jeu est caché. — _Machine
-  (tests du son)._
+  effets. Aucun son avant le premier geste du joueur ; silence quand le jeu est caché. — _Machine (tests du son : `sound/useSound.test.ts`, `ui/SoundPanel.test.ts`)._
 - **G-25 — Jamais de grave continu ni de vent** (ADR 0071, 0076) : rien sous 120 Hz qui dure, pas
   de souffle. Un bruit d'eau, très faible, au plus. — _Gardien._
 - **G-26 — Toujours le crédit de la musique.** « Underwater Exploration » (tcarisland, licence CC
-  BY 4.0) est cité dans « Son » et dans « Règles et confidentialité ». — _Machine (test du crédit)._
+  BY 4.0) est cité dans « Son » et dans « Règles et confidentialité ». — _Machine (crédit dans « Son » : `ui/SoundPanel.test.ts`) ; Gardien (« Règles et confidentialité »)._
 
 ### Ambiance
 
@@ -548,22 +546,21 @@ répondu, c'est l'option recommandée qui s'applique au code neuf.
   au bleu de Prusse par paliers nets, jamais par un dégradé lisse ; chaque zone change sa vie
   (plancton, prédateurs, sources chaudes), jamais ses boutons ni ses polices. La terre ferme est en
   papier. — _Gardien._
-- **G-30 — Jamais de lumière qui brille** : ni halo, ni néon, ni reflet animé. — _Machine (aucun
-  `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._
+- **G-30 — Jamais de lumière qui brille** : ni halo, ni néon, ni reflet animé. — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._
 - **G-59 — Toujours une couleur des jetons.** Une couleur s'écrit `var(--…)` d'un jeton de
   `theme/tokens.css` (CSS) ou vient de `cell/plate.ts` (PixiJS). Jamais un code `#…`, `rgb()`, `hsl()`,
   `0x…` ou un nom de couleur ailleurs ; jamais de `color-mix()` ni de dégradé hors de `tokens.css` ;
   jamais les anciens noms de jetons. Une teinte garde son rôle (§ 3) : la garance pour la menace,
-  le vert-de-gris pour la vie, la gomme-gutte pour ce qui se gagne. — _Machine._
+  le vert-de-gris pour la vie, la gomme-gutte pour ce qui se gagne. — _Machine (couleur écrite dans une feuille de style : `pnpm regles`, règle F-08) ; à construire pour le code TypeScript, les `color-mix()`, les dégradés et les anciens noms de jetons._
 
 ### Écriture
 
-- **G-31 — Toujours vouvoyer le joueur.** Jamais « tu », « ton », « ta », « tes ». — _Machine._
+- **G-31 — Toujours vouvoyer le joueur.** Jamais « tu », « ton », « ta », « tes ». — _Machine (`packages/data/src/charte.test.ts` : les pronoms « tu », « toi », « ton », « ta », « tes », « te », « t’ ») ; Gardien (le reste de la phrase)._
 - **G-32 — Jamais de point d'exclamation.** La voix est celle d'un naturaliste : elle décrit. —
-  _Machine._
+  _Machine (`packages/data/src/charte.test.ts`)._
 - **G-33 — Jamais de capitales écrites dans un texte pour crier.** Les capitales des titres
   viennent du style, jamais du texte. Seuls les sigles s'écrivent en capitales : ATP, ADN, APEX. —
-  _Machine._
+  _Machine (`packages/data/src/charte.test.ts`)._
 - **G-34 — Toujours les mots du jeu, jamais leurs doublons.** ⏳ Question 7. Un objet du jeu a un
   seul nom par mode (mots simples / science) :
 
@@ -585,73 +582,71 @@ répondu, c'est l'option recommandée qui s'applique au code neuf.
   | une adresse      | courriel (⏳ Q7)                                                      | courriel        | e-mail, mail                        |
 
   Les noms des organites passent toujours par `{o:…}` (Centrale / Mitochondrie, Réserve / Vacuole…).
-  — _Machine (mots interdits dans les textes français, liste dans `@o27/data`)._
+  — _Machine, à construire (mots interdits dans les textes français, liste dans `@o27/data`)._
 
 - **G-35 — Toujours la ponctuation française** : guillemets « » avec espaces insécables, tiret —,
   points de suspension en un seul signe (…), espace insécable avant « : ; ? ». Jamais « (s) » pour un
-  pluriel : on écrit la phrase pour le nombre. — _Machine._
+  pluriel : on écrit la phrase pour le nombre. Jamais un texte abîmé par un double encodage
+  (« Ã© » à la place de « é »). — _Machine (`charte.test.ts` de `data` et du client : le pluriel entre parenthèses, le texte abîmé) ; à construire : guillemets, espaces insécables, points de suspension._
 - **G-36 — Toujours une majuscule au début de la phrase et aux noms propres, et nulle part
   ailleurs.** — _Gardien._
 - **G-37 — Toujours le français et l'anglais.** Chaque texte a ses deux langues dans `@o27/data`
-  (règle F-07). — _Machine._
+  (règle F-07). — _Machine (tests de `data` : mêmes clés en français et en anglais, aucun texte vide)._
 - **G-38 — Toujours un refus qui dit ce qui manque et où le trouver.** — _Gardien._
 
 ### Polices
 
 - **G-39 — Jamais une autre police que les trois** : Bodoni Moda (titres), Spectral (texte,
   boutons), IBM Plex Mono (chiffres). Un élément qui ne dit pas sa police hérite de Spectral ;
-  jamais la police du navigateur. — _Machine._
+  jamais la police du navigateur. — _Machine (une police écrite dans une feuille de style passe par un jeton : `pnpm regles`, règle F-08) ; Gardien (la police du navigateur)._
 - **G-40 — Toujours une taille de l'échelle** : 12 · 13 · 15 · 17 · 19 · 23 · 34 · 40 px
   (`--font-size-1` à `--font-size-8`, ADR 0098). Jamais une taille écrite en chiffres, jamais sous
-  12 px. Le Bodoni ne descend pas sous 17 px. — _Machine._
+  12 px. Le Bodoni ne descend pas sous 17 px. — _Machine (`theme/typography.test.ts` : rien sous 12 px) ; à construire : seulement les tailles de l'échelle, le Bodoni à 17 px ou plus._
 - **G-41 — Toujours une graisse permise** : Bodoni 700 ; Spectral 500 pour le texte, 600 pour les
-  boutons et les intitulés, 700 pour un mot appuyé ; Plex Mono 500. — _Machine._
+  boutons et les intitulés, 700 pour un mot appuyé ; Plex Mono 500. — _Machine, à construire._
 - **G-42 — Toujours un interligne permis** : 1,35 pour le texte, 1,1 pour les titres, 1 pour une
-  ligne seule (chiffre, étiquette). — _Machine._
+  ligne seule (chiffre, étiquette). — _Machine, à construire._
 - **G-43 — L'interlettrage n'est que pour les capitales** : 0,06 em pour un titre, 0,12 em pour une
-  étiquette. — _Machine._
+  étiquette. — _Machine, à construire._
 
 ### Tailles et espacements
 
 - **G-44 — Toujours un espacement de l'échelle** : 4 · 8 · 12 · 16 · 24 · 32 px (`--space-1` à
-  `--space-6`). — _Machine._
+  `--space-6`). — _Machine, à construire._
 - **G-45 — Toujours des coins de 2 px** (`--radius`) ; ronds (50 %) seulement pour un médaillon. —
-  _Machine._
+  _Machine, à construire._
 - **G-46 — Toujours un des filets** : le filet de 1,5 px, le double filet (`--shadow`,
   `--shadow-big`), le filet double de 3 px en tête de page et de 4 px en haut d'une fiche, le
-  pointillé de ce qui est éteint. — _Machine._
+  pointillé de ce qui est éteint. — _Machine, à construire._
 - **G-47 — Jamais d'ombre sur le papier.** Une ombre n'existe que sur la planche noire (`--relief`,
-  `--plate-shade`) ; sur le papier, le double filet suffit. — _Machine._
-- **G-48 — Toujours une zone de toucher de 48 px** (`--touch`), jamais moins de 44. — _Machine ;
-  Gardien._
+  `--plate-shade`) ; sur le papier, le double filet suffit. — _Machine, à construire._
+- **G-48 — Toujours une zone de toucher de 48 px** (`--touch`), jamais moins de 44. — _Machine, à construire ; Gardien._
 - **G-49 — Jamais de boîtes empilées dans une page** : des lignes séparées par un filet fin, comme un
   sommaire. ⏳ Question 6. — _Gardien._
 
 ### Mouvement
 
 - **G-50 — Toujours une durée et une courbe des jetons** (`--dur-*`, `--ease-*`, § 8). Jamais une
-  durée écrite en chiffres. — _Machine._
+  durée écrite en chiffres. — _Machine, à construire._
 - **G-51 — Ce qui bouge** : la vie (la cellule respire, les cils ondulent, le cytoplasme tourne, les
   cellules filles nagent), les retours (un bouton, un gain, un niveau, un coffre), un seul appel à la
   fois (le cadre du tuto). **Ce qui ne bouge jamais** : un texte qu'on lit, un chiffre (sauf un
   sursaut quand il change), un bouton au repos, la barre des onglets, l'écran entier. — _Gardien._
 - **G-52 — Jamais de rebond, de clignotement, de zoom (rien ne grossit), de flash, de tremblement
-  de l'écran.** — _Machine (aucun `scale` au-delà de 1 dans une animation) ; Gardien._
+  de l'écran.** — _Machine, à construire (aucun `scale` au-delà de 1 dans une animation) ; Gardien._
 - **G-53 — Toujours « réduire les animations ».** Chaque animation des feuilles de style a sa règle
   qui la coupe ; une vue PixiJS est alors dessinée une fois, immobile (ni ralentie, ni « presque
   arrêtée »), et le réglage se relit s'il change en cours de partie. Le réglage se lit à un seul
-  endroit du code. — _Machine._
+  endroit du code. — _Machine, à construire._
 - **G-54 — Toujours le budget du téléphone** : une animation ne fait bouger que `transform` et
   `opacity` ; jamais une animation sur une forme floutée ou mélangée ; au plus 12 choses qui bougent
-  à la fois hors de la planche ; une vue cachée arrête sa boucle (règle F-16). — _Machine (propriétés
-  animées) ; Gardien._
+  à la fois hors de la planche ; une vue cachée arrête sa boucle (règle F-16). — _Machine, à construire (propriétés animées) ; Gardien._
 - **G-55 — Toujours moins d'une seconde** pour un retour (la victoire seule va à 1,2 s), et il ne
-  bloque jamais le geste suivant. — _Machine (les jetons de durée)._
+  bloque jamais le geste suivant. — _Machine, à construire (les jetons de durée)._
 
 ### Accessibilité
 
-- **G-56 — Toujours un contraste de 4,5** pour un texte (3 à partir de 24 px). — _Machine (test
-  des jetons)._
+- **G-56 — Toujours un contraste de 4,5** pour un texte (3 à partir de 24 px). — _Machine, à construire (test des contrastes des jetons, règle F-11)._
 - **G-57 — Jamais une information par la couleur seule** : une forme ou un mot la double. —
   _Gardien._
-- **G-58 — Toujours un nom dit à voix haute** pour un bouton sans texte. — _Machine (`pnpm lint`)._
+- **G-58 — Toujours un nom dit à voix haute** pour un bouton sans texte. — _Machine, à construire ; Gardien._

@@ -123,6 +123,9 @@ export const frAccount = {
   "stats.feedback.summary": "{n} avis · note moyenne {m}",
   "stats.feedback.none": "Aucun avis pour l’instant.",
   "stats.feedback.row": "Jour {d} · palier {t}",
+  "stats.feedback.rated": "{r} · {row}",
+  "stats.feedback.withLang": "{row} · {lang}",
+  "stats.noValue": "–",
 
   "stats.alliances.title": "Alliances : discussion, chefs, guerres",
   "stats.alliances.messages": "Messages (7 jours)",

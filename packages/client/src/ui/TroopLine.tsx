@@ -2,7 +2,7 @@ import { genesMissing, trainingCost, trainingRefusal, troopUnlocked } from "@o27
 import type { PlayerState } from "@o27/core";
 import { BALANCE, STRONG_AGAINST } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
-import { sendBirths, strongLabel } from "../game/centrosome";
+import { geneMissingText, sendBirths, strongLabel } from "../game/centrosome";
 import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
@@ -52,9 +52,7 @@ export function TroopLine({ state, lang, troop, picked, onPick, onOrder }: Props
           )}
           {locked && data.family !== null ? (
             <small className="troop-line-lack">
-              {t(genesMissing(state, troop) === 1 ? "state.geneMissingOne" : "state.geneMissing")
-                .replace("{n}", String(genesMissing(state, troop)))
-                .replace("{family}", t(`family.${data.family}.name`))}
+              {geneMissingText(genesMissing(state, troop), data.family, lang)}
             </small>
           ) : (
             <CostLine state={state} cost={trainingCost(troop, 1)} lang={lang} paidOnly />

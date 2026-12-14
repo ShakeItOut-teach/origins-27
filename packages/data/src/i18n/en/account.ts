@@ -122,6 +122,9 @@ export const enAccount = {
   "stats.feedback.summary": "{n} opinions · average rating {m}",
   "stats.feedback.none": "No opinion yet.",
   "stats.feedback.row": "Day {d} · tier {t}",
+  "stats.feedback.rated": "{r} · {row}",
+  "stats.feedback.withLang": "{row} · {lang}",
+  "stats.noValue": "–",
 
   "stats.alliances.title": "Alliances: chat, leaders, wars",
   "stats.alliances.messages": "Messages (7 days)",
