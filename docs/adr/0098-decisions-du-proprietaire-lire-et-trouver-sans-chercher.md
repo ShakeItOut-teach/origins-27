@@ -54,8 +54,10 @@ Ses mots, pour ce qui est tranché ici :
 6. **Le butin d'un coffre vole jusqu'aux compteurs.** Il volait déjà, mais sous le voile sombre
    du coffre : rien ne se voyait, et l'énergie ne volait pas. Quand le joueur referme le coffre ou
    passe au suivant, chaque ressource et l'énergie partent de l'endroit où elles étaient écrites
-   (`client/src/game/lootFlight.ts`). Les accélérateurs vont au stock, sans vol. Rien ne vole
-   avec « réduire les animations ».
+   (`client/src/game/lootFlight.ts`). En passant au suivant, les grains volent devant le voile du
+   nouveau coffre (couche `--layer-flights`), vers les compteurs qu'il assombrit. Tant qu'un coffre
+   est ouvert, aucun autre gain ne vole : son butin part quand il se referme. Les accélérateurs
+   vont au stock, sans vol. Rien ne vole avec « réduire les animations ».
 
 ## Ce que cela change dans les décisions d'avant
 
