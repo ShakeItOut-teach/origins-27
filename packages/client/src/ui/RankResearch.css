@@ -37,14 +37,15 @@
 .rank-research-tag {
   display: inline-block;
   min-width: 1.6em;
-  padding: 0 var(--space-1);
+  /* Une ligne seule : interligne 1 (G-42), la hauteur vient du retrait, comme TroopGlyph.css. */
+  padding: var(--space-1);
   border: var(--line);
   border-radius: var(--radius);
   color: var(--ink);
   font-family: var(--font-number);
   font-size: var(--font-size-2);
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1;
   text-align: center;
 }
 
