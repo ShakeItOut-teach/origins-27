@@ -16,10 +16,11 @@ import {
   RESOURCE_IDS,
   TROOP_IDS,
 } from "@o27/data";
-import type { CounterId, MutationId, OrganelleId, ResourceId } from "@o27/data";
+import type { CounterId, MutationId, ResourceId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
+import { readOrganelles } from "./save-organelles";
 import { noChoices } from "./paths";
 import {
   LATER_TROOPS,
@@ -435,13 +436,6 @@ function readQueue(value: unknown): QueuedBuild[] {
     }
     return { organelle, toLevel, paid: { sugar, bricks } };
   });
-}
-
-/** Une partie d'avant le Noyau « hôtel de ville » reçoit son Noyau, au niveau 1. */
-function withNucleus(
-  organelles: Readonly<Record<OrganelleId, number>>,
-): Readonly<Record<OrganelleId, number>> {
-  return organelles.nucleus >= 1 ? organelles : { ...organelles, nucleus: 1 };
 }
 
 function readAlliance(value: unknown): Alliance | null {
@@ -861,14 +855,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     seasonStart,
     now,
     resources: readCounts<ResourceId>(RESOURCE_IDS, raw.resources, beforeHunt ? ["proteins"] : []),
-    organelles: withNucleus(
-      readCounts<OrganelleId>(ORGANELLE_IDS, raw.organelles, [
-        ...(beforeHunt ? (["nursery", "wall"] as const) : version < 5 ? (["wall"] as const) : []),
-        ...(version < 9 ? (["golgi", "nucleus", "lysosome"] as const) : []),
-        // Les Récepteurs sont venus après la version 11 : une sauvegarde peut ne pas les avoir.
-        "receptor",
-      ]),
-    ),
+    organelles: readOrganelles(raw.organelles, version),
     construction: readConstruction(raw.construction),
     mutations: readMutations(raw.mutations),
     mutationOffer: raw.mutationOffer === null ? null : readMutations(raw.mutationOffer),
