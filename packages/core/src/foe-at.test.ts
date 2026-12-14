@@ -58,7 +58,12 @@ describe("la case de l'autre camp dans le rapport", () => {
   });
 
   it("dans la goutte, avant l'océan, il n'y a pas de carte : pas de case", () => {
-    const state = { ...inTheOcean(0), tier: BALANCE.ocean.tier - 1 };
+    // Le deuxième jour : l'océan ne s'ouvre pas pendant l'annonce de l'attaque (ADR 0104).
+    const state = {
+      ...inTheOcean(0),
+      tier: BALANCE.ocean.tier - 1,
+      seasonStart: NOW - DAY_MS - 12 * HOUR,
+    };
     const [fight] = fights(advance(state, NOW + HOUR).events);
     if (fight === undefined) throw new Error("attaque attendue");
     expect(fight.rival.startsWith("o:")).toBe(false);

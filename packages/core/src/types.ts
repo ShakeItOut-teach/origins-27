@@ -23,6 +23,7 @@ export type {
   DailyQuests,
   DailyRecord,
   Expedition,
+  IncomingRaid,
   OceanCell,
   PathChoice,
   PathChoices,

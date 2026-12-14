@@ -38,13 +38,14 @@ ligne.
 ### CS-05 — L'alerte d'attaque
 
 - **Fait :** le 14/12/2026 (branche `alerte-attaque`, ADR 0102) : choix « 15A 14A 16 A ».
-  La bande sous les compteurs, le contour épais, la carte et sa fiche. Le nom de l'attaquant et
-  le trajet de son groupe attendent le changement du moteur (ADR 0102, « Ce qui attend »).
+  La bande sous les compteurs, le contour épais, la carte et sa fiche. Le 14/12/2026 aussi
+  (branche `attaquant-annonce`, ADR 0104) : le moteur fixe l'attaquant dès l'annonce ; la fiche
+  le nomme, et ses cellules filles sont en route sur la carte de l'océan.
 - **Quoi :** ADR 0100, point 7. Le temps avant l'attaque toujours au même endroit, sur chaque
   écran ; un contour rouge ; un toucher montre qui attaque et où en sont ses cellules filles sur
   la carte. Planche : questions 14 à 16, répondues (« 15A 14A 16 A »).
-- **À savoir :** contre un rival du jeu, l'attaquant n'est choisi qu'au combat. Le nommer plus
-  tôt est un changement du moteur, fait par sa session.
+- **À savoir :** si le rival annoncé ne peut plus attaquer à l'heure dite, son groupe fait
+  demi-tour sans combat (ADR 0104).
 
 ### CS-06 et suivants — Les autres lots de la charte
 

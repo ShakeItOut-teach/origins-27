@@ -18,7 +18,8 @@ import type { GeneFamily } from "@o27/data";
 import { capacity, levelDuration, modifierPercent } from "./stats";
 import { partyOf, partySize, resolveHunt, trainMs } from "./hunt";
 import { ensureQuests, renewQuests, trackQuests } from "./quests";
-import { resolveIncoming } from "./incoming";
+import { announceRaid, resolveIncoming } from "./incoming";
+import { announceDue } from "./incoming-raid";
 import { ensureIncoming } from "./protection";
 import { raidBack } from "./loot";
 import { resolveRaid } from "./rivals";
@@ -216,6 +217,7 @@ const KINDS = [
   "raid",
   "escort",
   "move",
+  "announce",
   "attack",
   "apex",
   "leviathan",
@@ -254,6 +256,9 @@ function dueTimes(current: PlayerState): Due {
     raid: raid !== null && awaitsDuel(raid) ? raid.returnsAt + holdMs() : sortieDue(raid),
     escort: escortDue(current.escort),
     move: current.move?.arrivesAt ?? never,
+    // L'attaque est annoncée un peu avant : son attaquant est fixé à cet instant (ADR 0104).
+    announce:
+      inSeason(current, current.nextRaidAt ?? never) === never ? never : announceDue(current),
     // Après la saison, plus aucune attaque : rien ne grossit avec la durée de l'absence (B-22).
     attack: inSeason(current, current.nextRaidAt ?? never),
     apex: apexDue(current),
@@ -344,6 +349,7 @@ const HANDLERS: Readonly<Record<Kind, (ready: PlayerState, at: number) => Step>>
   raid: raidStep,
   escort: escortStep,
   move: moveArrives,
+  announce: announceRaid,
   attack: resolveIncoming,
   apex: apexLand,
   leviathan: leviathanStrike,
@@ -408,8 +414,8 @@ function settled(current: PlayerState, at: number): boolean {
 function births(current: PlayerState, due: Due, now: number): Step | null {
   const training = current.training;
   if (training === null || training.remaining < 2) return null;
-  const { trip, hunt, raid, escort, move, attack, apex, leviathan } = due;
-  const until = Math.min(now, trip, hunt, raid, escort, move, attack, apex, leviathan);
+  const { trip, hunt, raid, escort, move, announce, attack, apex, leviathan } = due;
+  const until = Math.min(now, trip, hunt, raid, escort, move, announce, attack, apex, leviathan);
   const before = Math.min(due.midnight, due.build, due.research, due.edge);
   const second = training.nextAt + trainMs(current, training.troop);
   if (second > until || second >= before || !settled(current, training.nextAt)) return null;

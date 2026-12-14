@@ -8,7 +8,7 @@ import {
   seasonDay,
   seenOrganisms,
 } from "@o27/core";
-import type { Hunt, PlayerState, Raid, Rival } from "@o27/core";
+import type { Hunt, IncomingRaid, PlayerState, Raid, Rival } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { sceneOrganisms, sceneTrails } from "./oceanScene";
 
@@ -138,5 +138,30 @@ describe("les trajets en cours", () => {
     expect(moving?.reach).toBeGreaterThan(0);
     expect(moving?.reach).toBeLessThanOrEqual(1);
     expect(sceneTrails({ ...trip(base.now), expedition: null }, nothing)).toEqual([]);
+  });
+
+  it("le groupe d'un rival qui vient attaquer part de sa case vers la cellule (ADR 0104)", () => {
+    const [rival] = rivals;
+    if (rival === undefined) throw new Error("aucun rival");
+    const coming = (id: string): PlayerState => {
+      const incoming: IncomingRaid = {
+        rival: id,
+        from: { x: rival.x, y: rival.y },
+        departsAt: base.now - 300_000,
+        arrivesAt: base.now + 300_000,
+      };
+      return { ...base, nextRaidAt: incoming.arrivesAt, incoming };
+    };
+    expect(sceneTrails(coming(rival.id), nothing)).toEqual([
+      { x: home.x, y: home.y, reach: 0.5, from: { x: rival.x, y: rival.y } },
+    ]);
+    // Un voisin de la goutte n'a pas de case sur l'océan : rien n'est tracé.
+    expect(sceneTrails(coming("r:1:2"), nothing)).toEqual([]);
+    // Pas encore annoncée au joueur (trop tôt) : rien non plus.
+    const later = base.now + 3_600_000;
+    const plan = coming(rival.id).incoming;
+    if (plan === null) throw new Error("annonce attendue");
+    const early = { ...base, nextRaidAt: later, incoming: { ...plan, arrivesAt: later } };
+    expect(sceneTrails(early, nothing)).toEqual([]);
   });
 });

@@ -168,15 +168,16 @@ function withoutFoeAt(value: unknown): string {
  * 18, les branches des 27 chemins, absentes ici aussi ; la version 19, les ennemis déjà pillés,
  * absents ici (ADR 0080) ; la version 20, la minute pour annuler un lancement (QV-12), retirée
  * de l'empreinte ; la version 21, le cliché de présence, absent ici (rien ne le pose dans le moteur) ;
- * la version 22, la file des naissances, vide ici et donc pas écrite (ADR 0096).
+ * la version 22, la file des naissances, vide ici et donc pas écrite (ADR 0096) ; la version 23,
+ * l'attaque annoncée (ADR 0104), retirée ici.
  * L'empreinte reste ainsi comparable à celle d'avant.
  */
 function asVersion11(state: PlayerState): string {
-  const { version, place, move, undo, ...rest } = JSON.parse(serializeState(state)) as Record<
-    string,
-    unknown
-  >;
-  if (version !== 22) throw new Error("une autre version");
+  const parsed = JSON.parse(serializeState(state)) as Record<string, unknown>;
+  // L'attaque annoncée (version 23) n'existait pas dans la version 11.
+  delete parsed.incoming;
+  const { version, place, move, undo, ...rest } = parsed;
+  if (version !== 23) throw new Error("une autre version");
   if (place !== null || move !== null) throw new Error("une absence sans déplacement");
   if (undo !== undefined && (typeof undo !== "object" || undo === null)) {
     throw new Error("une minute pour annuler mal écrite");

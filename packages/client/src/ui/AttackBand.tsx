@@ -41,12 +41,14 @@ export function AttackBand(props: {
 }
 
 /**
- * La fiche de l'attaque, posée sur la carte de l'océan (ADR 0102, choix 16A) : qui attaque et
- * quand il arrive, en lignes séparées d'un filet (charte G-49).
+ * La fiche de l'attaque, posée sur la carte de l'océan (ADR 0102, choix 16A) : qui attaque (le
+ * rival annoncé, ADR 0104) et quand il arrive, en lignes séparées d'un filet (charte G-49).
  */
 export function AttackSheet(props: {
   readonly at: number;
   readonly now: number;
+  /** Le nom du rival annoncé. */
+  readonly who: string | null;
   readonly lang: Lang;
   readonly t: Translate;
   readonly onClose: () => void;
@@ -60,7 +62,7 @@ export function AttackSheet(props: {
       onClose={props.onClose}
     >
       <dl className="attack-facts">
-        {attackFacts(props.at, props.now, props.lang).map((fact) => (
+        {attackFacts(props.at, props.now, props.lang, props.who).map((fact) => (
           <div key={fact.label}>
             <dt>{fact.label}</dt>
             <dd className={fact.number ? "attack-number" : undefined}>{fact.value}</dd>

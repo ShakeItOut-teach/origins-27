@@ -1,4 +1,4 @@
-import { capacity, isFull, netRate, nextEnergyIn } from "@o27/core";
+import { capacity, incomingRaid, isFull, netRate, nextEnergyIn } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { ResourceId, TextKey } from "@o27/data";
@@ -191,6 +191,7 @@ export function Counters(props: Props) {
         <AttackSheet
           at={attack}
           now={props.state.now}
+          who={incomingRaid(props.state)?.name ?? null}
           lang={props.lang}
           t={props.t}
           onClose={() => {

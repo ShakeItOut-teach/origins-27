@@ -136,7 +136,6 @@ export const frRivals = {
     "Une défense au moins égale à l’attaque la repousse. À force égale, la défense perd {d}\u00A0% de ses cellules, l’attaquant {a}\u00A0%\u00A0; plus un camp domine, moins il perd (de {min} à {max}\u00A0%). Une attaque réussie emporte ce que ses survivantes peuvent porter.",
   "alarm.attack": "Une attaque approche",
   "attack.who": "Qui",
-  "attack.whoAtFight": "connu au combat",
   "attack.arrival": "Arrivée",
 
   "ranking.duel": "Duels",

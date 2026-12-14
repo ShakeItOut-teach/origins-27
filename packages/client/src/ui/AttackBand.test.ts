@@ -32,13 +32,14 @@ describe("la fiche de l'attaque (ADR 0102, choix 16A)", () => {
       createElement(AttackSheet, {
         at: 312_000,
         now: 0,
+        who: "Vorticelle",
         lang: "fr",
         t: t("fr"),
         onClose: () => undefined,
       }),
     );
     expect(html).toContain('data-testid="attack-sheet"');
-    expect(html).toContain("<dt>Qui</dt><dd>connu au combat</dd>");
+    expect(html).toContain("<dt>Qui</dt><dd>Vorticelle</dd>");
     expect(html).toContain('<dt>Arrivée</dt><dd class="attack-number">5 min 12</dd>');
   });
 });
