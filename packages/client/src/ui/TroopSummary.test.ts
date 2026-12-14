@@ -1,0 +1,48 @@
+import { createPlayer, crisisKind, netRate, productionRate, upkeepRate, DAY_MS } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { BALANCE } from "@o27/data";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { TroopSummary } from "./TroopSummary";
+
+const SEASON = 1_790_000_000_000;
+
+/** Un joueur le jour de la glaciation, avec ses organites à ce niveau et ces chétognathes. */
+function inCrisis(level: number, troops: number): PlayerState {
+  let worldSeed = 1;
+  while (crisisKind(worldSeed) !== "glaciation") worldSeed += 1;
+  const at = SEASON + (BALANCE.crisis.day - 1) * DAY_MS + 3_600_000;
+  const base = createPlayer(7, SEASON, at, { worldSeed, slot: 4 });
+  return {
+    ...base,
+    tier: BALANCE.crisis.tier,
+    organelles: {
+      ...base.organelles,
+      mitochondrion: level,
+      nucleus: level,
+      vacuole: level,
+      wall: level,
+    },
+    troops: { ...base.troops, chaetognath: troops },
+  };
+}
+
+const html = (state: PlayerState) =>
+  renderToStaticMarkup(createElement(TroopSummary, { state, lang: "fr" }));
+
+describe("l'en-tête du Centrosome : les cellules filles mangent-elles trop ?", () => {
+  it("pendant la crise, il le dit dès que le gain net de sucre passe sous zéro (règle F-01)", () => {
+    const state = inCrisis(20, 400);
+    // L'entretien reste sous la production : seule la crise fait passer le gain sous zéro.
+    expect(upkeepRate(state)).toBeLessThan(productionRate(state, "sugar"));
+    expect(netRate(state, "sugar")).toBeLessThan(0);
+    expect(html(state)).toContain('data-testid="starving"');
+  });
+
+  it("tant que le gain net reste positif, rien n'est dit", () => {
+    const state = inCrisis(20, 50);
+    expect(netRate(state, "sugar")).toBeGreaterThan(0);
+    expect(html(state)).not.toContain('data-testid="starving"');
+  });
+});
