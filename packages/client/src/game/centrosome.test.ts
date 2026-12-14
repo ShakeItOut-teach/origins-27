@@ -2,16 +2,33 @@ import { MICRO, applyOrder, createPlayer, partyOf, trainMs, upkeepRate } from "@
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order } from "@o27/data";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   birthLines,
   birthsWaiting,
+  sendBirths,
   splitTroops,
   troopSheet,
   troopsAlive,
   upkeepPerHour,
 } from "./centrosome";
+import { countGesturesOn, pendingGestures } from "./gestures";
 import { formatDuration, formatPerHour } from "./text";
+
+/** Un rangement en mémoire, pour lire les gestes comptés. */
+function memory() {
+  const items = new Map<string, string>();
+  return {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      items.set(key, value);
+    },
+  };
+}
+
+afterEach(() => {
+  countGesturesOn(null);
+});
 
 const ZONE = "Europe/Paris";
 // Le lundi 7 décembre 2026, 10 h 00 à Paris.
@@ -106,5 +123,31 @@ describe("la fiche d'une cellule fille", () => {
       open: ["hunter", "swift"],
       closed: ["toxic", "scout"],
     });
+  });
+});
+
+describe("faire naître depuis le Centrosome (sendBirths)", () => {
+  const hunters = (count: number): Order => ({ type: "trainTroop", troop: "hunter", count });
+
+  it("envoie l'ordre de faire naître, sans compter de geste quand rien ne naît", () => {
+    const shelf = memory();
+    countGesturesOn(shelf);
+    const sent: Order[] = [];
+    const state = player();
+    expect(state.training).toBeNull();
+    sendBirths(state, "hunter", 3, (order) => sent.push(order));
+    expect(sent).toEqual([hunters(3)]);
+    expect(pendingGestures(shelf)).toEqual({});
+  });
+
+  it("derrière une naissance en cours, l'ordre part aussi et le geste `birthQueued` est compté (règle C-17)", () => {
+    const shelf = memory();
+    countGesturesOn(shelf);
+    const sent: Order[] = [];
+    const state = ordered(player(), [hunters(2)]);
+    expect(state.training).not.toBeNull();
+    sendBirths(state, "hunter", 1, (order) => sent.push(order));
+    expect(sent).toEqual([hunters(1)]);
+    expect(pendingGestures(shelf)).toEqual({ birthQueued: 1 });
   });
 });
