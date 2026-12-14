@@ -162,7 +162,7 @@ export const enCell = {
   "research.seeEvolutions": "See the evolutions",
   "research.seeDrills": "Military research",
   "resource.sheet.cap": "Your store holds at most {n}.",
-  "resource.sheet.full": "Store full: your cell stops making it until you spend some.",
+  "resource.sheet.full": "Store full: anything more is lost until you spend some.",
   "resource.sheet.more": "To get more",
   "resource.sheet.keep": "To keep more",
   "resource.sheet.where": "Where to find it",
@@ -171,5 +171,5 @@ export const enCell = {
   "resource.way.deposit": "In the drop: send your cells to harvest the deposits.",
   "resource.way.hunt": "In the drop: hunt the prey.",
   "resource.way.raid": "At your rivals: a successful raid brings some back.",
-  "resource.way.chest": "Chests (daily quests, challenges, leagues) hold some.",
+  "resource.way.chest": "The chests you earn hold some.",
 } as const satisfies Record<keyof typeof frCell, string>;

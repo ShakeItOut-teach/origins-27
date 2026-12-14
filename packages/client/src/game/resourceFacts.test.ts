@@ -1,4 +1,5 @@
 import { capacity, createPlayer } from "@o27/core";
+import { PLACE_RESOURCE, RESOURCE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { resourceFacts } from "./resourceFacts";
 
@@ -27,6 +28,21 @@ describe("la fiche d'une ressource (retour du 13/12/2026)", () => {
     expect(resourceFacts(at(3), "proteins").ways).not.toContain("resource.way.hunt");
     expect(resourceFacts(at(4), "proteins").ways).toContain("resource.way.hunt");
     expect(resourceFacts(at(4), "bricks").ways).toContain("resource.way.chest");
-    expect(resourceFacts(at(4), "proteins").ways).not.toContain("resource.way.deposit");
+  });
+
+  it("les gisements et leur bonus de récolte suivent les sortes de gisement des données", () => {
+    for (const id of RESOURCE_IDS) {
+      const fromDeposits = Object.values(PLACE_RESOURCE).includes(id);
+      expect(resourceFacts(at(4), id).ways.includes("resource.way.deposit")).toBe(fromDeposits);
+      expect(resourceFacts(at(8), id).makers.includes("golgi")).toBe(fromDeposits);
+    }
+    expect(resourceFacts(at(4), "proteins").ways).toContain("resource.way.deposit");
+  });
+
+  it("un pillage rapporte les trois ressources, une fois le pillage ouvert", () => {
+    for (const id of RESOURCE_IDS) {
+      expect(resourceFacts(at(3), id).ways).not.toContain("resource.way.raid");
+      expect(resourceFacts(at(9), id).ways).toContain("resource.way.raid");
+    }
   });
 });

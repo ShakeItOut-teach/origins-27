@@ -163,7 +163,7 @@ export const frCell = {
   "research.seeDrills": "Recherche militaire",
   "resource.sheet.cap": "Votre réserve en garde au plus {n}.",
   "resource.sheet.full":
-    "Réserve pleine : la cellule n’en produit plus tant que vous n’en dépensez pas.",
+    "Réserve pleine : ce qui vient en plus est perdu tant que vous n’en dépensez pas.",
   "resource.sheet.more": "Pour en avoir plus",
   "resource.sheet.keep": "Pour en garder plus",
   "resource.sheet.where": "Où en trouver",
@@ -172,5 +172,5 @@ export const frCell = {
   "resource.way.deposit": "Dans la goutte : envoyez vos cellules récolter les gisements.",
   "resource.way.hunt": "Dans la goutte : chassez les proies.",
   "resource.way.raid": "Chez les rivaux : un pillage réussi en rapporte.",
-  "resource.way.chest": "Les coffres (quêtes du jour, défis, ligues) en contiennent.",
+  "resource.way.chest": "Les coffres que vous gagnez en contiennent.",
 } as const;

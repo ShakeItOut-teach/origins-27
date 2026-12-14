@@ -20,9 +20,16 @@ describe("la fiche d'une ressource, touchée dans la barre du haut", () => {
     expect(sugar).toContain("Touchez votre cellule");
   });
 
-  it("ne parle que des chemins ouverts : pas de gisement pour les protéines", () => {
+  it("dit, pour les protéines, la chasse et les gisements (les carcasses)", () => {
     const proteins = html("proteins");
     expect(proteins).toContain("chassez les proies");
-    expect(proteins).not.toContain("gisements");
+    expect(proteins).toContain("gisements");
+  });
+
+  it("ne nomme pas les défis ni les ligues, qui ne sont pas encore ouverts au palier 4", () => {
+    const sugar = html("sugar");
+    expect(sugar).toContain("coffres");
+    expect(sugar).not.toContain("ligue");
+    expect(sugar).not.toContain("défi");
   });
 });

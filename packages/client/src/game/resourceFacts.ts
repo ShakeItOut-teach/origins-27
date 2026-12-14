@@ -8,7 +8,7 @@
  */
 import { capacity, netRate } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, ORGANELLE_IDS } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS, PLACE_RESOURCE, RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId, TextKey, UiElementId } from "@o27/data";
 import { isOrganelleOpen, isVisible } from "./unlock";
 
@@ -27,12 +27,21 @@ export interface ResourceFacts {
   readonly ways: readonly TextKey[];
 }
 
-/** Ce qu'un organite fait pour une ressource : en produire, ou mieux la récolter. */
+/** Ce que donnent les gisements de la goutte : chaque sorte de gisement a sa ressource. */
+const FROM_DEPOSITS: readonly ResourceId[] = RESOURCE_IDS.filter((resource) =>
+  Object.values(PLACE_RESOURCE).includes(resource),
+);
+
+/**
+ * Ce qu'un organite fait pour une ressource : en produire, mieux récolter les gisements (le bonus
+ * vaut pour tout gisement), ou mieux chasser (la chasse ne rapporte que des protéines).
+ */
 function helps(id: OrganelleId, resource: ResourceId): boolean {
   const effect = BALANCE.organelles[id].effect;
   if (effect.kind === "production") return effect.resource === resource;
   if (effect.kind !== "bonus") return false;
-  return resource === "proteins" ? effect.stat === "huntProteins" : effect.stat === "gather";
+  if (effect.stat === "gather") return FROM_DEPOSITS.includes(resource);
+  return effect.stat === "huntProteins" && resource === "proteins";
 }
 
 /** Les chemins vers une ressource, chacun avec ce qui l'ouvre. */
@@ -42,9 +51,11 @@ const WAYS: readonly {
   readonly gives: readonly ResourceId[];
 }[] = [
   { key: "resource.way.tap", opens: "cell", gives: ["sugar"] },
-  { key: "resource.way.deposit", opens: "map", gives: ["sugar", "bricks"] },
+  { key: "resource.way.deposit", opens: "map", gives: FROM_DEPOSITS },
   { key: "resource.way.hunt", opens: "hunt", gives: ["proteins"] },
-  { key: "resource.way.raid", opens: "raid", gives: ["sugar", "bricks"] },
+  // Le butin d'un pillage charge les trois ressources (les protéines en dernier, s'il reste de la
+  // place : `loadLoot` dans le moteur).
+  { key: "resource.way.raid", opens: "raid", gives: RESOURCE_IDS },
   { key: "resource.way.chest", opens: "dailyQuests", gives: ["sugar", "bricks", "proteins"] },
 ];
 
