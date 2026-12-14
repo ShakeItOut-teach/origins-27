@@ -70,4 +70,17 @@ describe("la recherche militaire", () => {
     expect(html).not.toContain("double");
     expect(html).not.toContain("sheet-role");
   });
+
+  it("sa fiche suit l'arbre, sans se coller en bas : les niveaux des cellules filles sont au-dessus", () => {
+    const html = renderToStaticMarkup(
+      createElement(DrillDetail, {
+        state: player(),
+        lang: "fr",
+        id: DRILL_IDS[0],
+        onOrder: noop,
+        onOpenStore: noop,
+      }),
+    );
+    expect(html).toContain('<section class="tree-detail" data-testid="drill-detail"');
+  });
 });

@@ -36,4 +36,8 @@ describe("le détail d'une évolution, une autre déjà en cours", () => {
     expect(detail("en")).toContain("The Plasmid is already expressing an evolution");
     expect(detail("fr")).not.toContain("{o:");
   });
+
+  it("reste collée en bas de l'écran sous son arbre (ADR 0085)", () => {
+    expect(detail("fr")).toContain('class="tree-detail is-pinned"');
+  });
 });

@@ -31,7 +31,12 @@ export function DrillDetail({ state, lang, id, onOrder, onOpenStore }: Props) {
   const open = offer.blocked === null && needs.length === 0;
   const tag = fillText(translate(lang, "tree.level"), { n: state.drills[id], m: drillMaxLevel() });
   return (
-    <TreeDetail title={translate(lang, `drill.${id}.name`)} tag={tag} testId="drill-detail">
+    <TreeDetail
+      title={translate(lang, `drill.${id}.name`)}
+      tag={tag}
+      testId="drill-detail"
+      pinned={false}
+    >
       <p className="tree-detail-effect" data-testid="drill-what">
         {translate(lang, `drill.${id}.text`)}
       </p>
