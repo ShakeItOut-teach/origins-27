@@ -27,7 +27,8 @@ function keepTabInside(panel: HTMLElement, event: KeyboardEvent) {
 /**
  * Le seul dialogue du jeu (règle F-12). Il pose le focus à l'ouverture, le garde dedans et le
  * rend à la fermeture. Avec `close`, Échap et le clic à côté le ferment ; sans, le joueur doit
- * choisir. `children` reçoit l'identifiant à poser sur le titre.
+ * choisir. `children` reçoit l'identifiant à poser sur le titre, et celui de la phrase qui le
+ * décrit : avec `described`, les lecteurs d'écran la lisent après le titre, à l'ouverture.
  */
 export function Dialog(props: {
   readonly role?: "dialog" | "alertdialog";
@@ -36,9 +37,11 @@ export function Dialog(props: {
   readonly testId?: string;
   readonly close?: DialogClose;
   readonly initialFocus?: RefObject<HTMLElement | null>;
-  readonly children: (titleId: string) => ReactNode;
+  readonly described?: boolean;
+  readonly children: (titleId: string, textId: string) => ReactNode;
 }) {
   const titleId = useId();
+  const textId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(props.close?.onClose);
   useEffect(() => {
@@ -85,10 +88,11 @@ export function Dialog(props: {
         role={props.role ?? "dialog"}
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={props.described === true ? textId : undefined}
         tabIndex={-1}
         data-testid={props.testId}
       >
-        {props.children(titleId)}
+        {props.children(titleId, textId)}
       </div>
     </div>
   );

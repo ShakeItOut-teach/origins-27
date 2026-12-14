@@ -37,7 +37,9 @@ import { UPDATE_GESTURES } from "./updates";
  * du 11/12/2026). `troopSheet` : la fiche d'une cellule fille ouverte d'un toucher au Centrosome ;
  * `lockedTroops` : les cellules fermées dépliées ; `birthQueued` : une naissance mise en file
  * derrière une autre (ADR 0096). `updatesOpen` : la page des notes de mise à jour ouverte
- * (ADR 0100, point 8).
+ * (ADR 0100, point 8). `autoHarvestNotice` : la fenêtre de la récolte automatique ouverte en
+ * l’activant ; `autoHarvestUnderstood` : « J’ai compris » coché, elle ne s’ouvrira plus sur cet
+ * appareil (ADR 0101).
  */
 export const GESTURES = [
   "goTo",
@@ -98,6 +100,8 @@ export const GESTURES = [
   "troopSheet",
   "lockedTroops",
   "birthQueued",
+  "autoHarvestNotice",
+  "autoHarvestUnderstood",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,

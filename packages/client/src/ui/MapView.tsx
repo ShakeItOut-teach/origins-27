@@ -210,13 +210,13 @@ export function MapView(props: Props) {
         })}
         <DropButtons
           lang={lang}
+          autoHarvest={autoHarvest}
           showWorld={showWorld}
-          onWorld={() => {
-            setFar(true);
-          }}
+          onOrder={onOrder}
+          setFar={setFar}
         />
       </section>
-      {!hidden && !world && <DropLegend lang={lang} autoHarvest={autoHarvest} onOrder={onOrder} />}
+      {!hidden && !world && <DropLegend lang={lang} />}
 
       {open !== null && !hidden && !world && open.type === "place" && (
         <PlaceSheet state={state} place={open.place} lang={lang} onClose={close} onOrder={act} />

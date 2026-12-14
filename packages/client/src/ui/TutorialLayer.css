@@ -160,6 +160,11 @@
   color: var(--ink);
 }
 
+/* Une fenêtre ouverte : « À savoir » attend qu'elle se ferme (charte, G-18 ; ADR 0101). */
+body:has(.veil) .tuto-know {
+  display: none;
+}
+
 .tuto-know .tuto-kicker {
   grid-column: 1 / -1;
   color: var(--verdigris);

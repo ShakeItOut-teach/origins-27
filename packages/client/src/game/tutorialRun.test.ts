@@ -227,6 +227,34 @@ describe("un toucher", () => {
     expect(inside.session).toBe(knowing);
   });
 
+  it("sous une fenêtre ouverte, « À savoir » attend : il reste, son temps repart du toucher (G-18)", () => {
+    const held = tapped(
+      knowing,
+      { inKnow: false, veilOpen: true, hits: () => false },
+      scene({ now: 5000 }),
+    );
+    expect(held.session.know).toEqual({ id: "Harvest", shownAt: 5000 });
+    expect(held.gestures).toEqual([]);
+    // La fenêtre fermée, le toucher suivant le ferme : le temps compté part du dernier toucher.
+    const after = tapped(held.session, { inKnow: false, hits: () => false }, scene({ now: 7000 }));
+    expect(after.session.know).toBeNull();
+    expect(after.gestures).toEqual([knowGesture(2000)]);
+    const idle = openSession(none, 0);
+    expect(
+      tapped(idle, { inKnow: false, veilOpen: true, hits: () => false }, scene()).session,
+    ).toBe(idle);
+  });
+
+  it("sous une fenêtre ouverte, le tuto avance encore sur le repère attendu", () => {
+    const running = advance(openSession(none, 0), scene()).session;
+    const hit = tapped(
+      running,
+      { inKnow: false, veilOpen: true, hits: (mark) => mark === "cell" },
+      scene(),
+    );
+    expect(hit.session.running?.taps).toBe(1);
+  });
+
   it("sur le repère attendu, le tuto avance ; ailleurs, rien", () => {
     const running = advance(openSession(none, 0), scene()).session;
     const missed = tapped(running, { inKnow: false, hits: () => false }, scene());

@@ -36,10 +36,15 @@ describe("la goutte, à la place du microscope (demande du propriétaire, 13/12/
     expect(drop({ hidden: true })).not.toContain("Fig. 2.");
   });
 
-  it("la récolte automatique s'écrit sous la goutte à son palier, pas avant (règle F-03)", () => {
+  it("la récolte automatique est un bouton gravé de la goutte à son palier, pas avant (règle F-03)", () => {
     expect(AUTO_TIER).toBeGreaterThan(1);
-    expect(drop({ tier: AUTO_TIER })).toMatch(/role="switch"[^>]*data-testid="auto-harvest"/);
+    expect(drop({ tier: AUTO_TIER })).toMatch(
+      /aria-pressed="false"[^>]*data-testid="auto-harvest"/,
+    );
     expect(drop({ tier: AUTO_TIER - 1 })).not.toContain('data-testid="auto-harvest"');
-    expect(drop({ tier: AUTO_TIER, hidden: true })).not.toContain('data-testid="auto-harvest"');
+    // Quand on regarde la cellule, la goutte et son bouton restent en place, cachés.
+    expect(drop({ tier: AUTO_TIER, hidden: true })).toMatch(
+      /<section[^>]*hidden=""[^>]*>.*data-testid="auto-harvest"/s,
+    );
   });
 });

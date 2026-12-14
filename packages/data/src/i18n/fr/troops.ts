@@ -173,11 +173,8 @@ export const frTroops = {
   "action.drill": "Rechercher",
   "drills.done": "Pouvoir acquis",
   "autoHarvest.name": "Récolte automatique",
-  "autoHarvest.stateOn": "Activée",
-  "autoHarvest.stateOff": "Désactivée",
-  "autoHarvest.on":
-    "Après chaque récolte, vos cellules repartent seules chercher la ressource qui manque le plus à votre cellule, au plus près, tant qu’il reste énergie et place.",
-  "autoHarvest.off": "Après une récolte, vos cellules restent à la maison.",
+  "autoHarvest.notice": "Récolte automatiquement pour vous. Attention, consomme l’énergie.",
+  "autoHarvest.understood": "J’ai compris",
 
   "troop.eurypterid.name": "Scorpion",
   "troop.eurypterid.role": "Rang 5. Frappe quarante-cinq fois plus fort qu’une cellule de rang 1.",

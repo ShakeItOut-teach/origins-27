@@ -317,15 +317,34 @@ export const sameRing = (a: Ring | null, b: Ring | null): boolean =>
     a.inRail === b.inRail);
 
 /**
- * Un toucher n'importe où : hors de « À savoir », il le ferme ; sur le repère attendu, le tuto
- * avance. `hits` dit si le toucher est tombé sur un repère.
+ * « À savoir » attend, caché, sous une fenêtre ouverte (charte, G-18 ; ADR 0101) : un toucher
+ * dans la fenêtre ne le ferme pas, et son temps de lecture repart de ce toucher.
+ */
+function holdKnow(session: TutorialSession, now: number): Move {
+  const know = session.know;
+  if (know === null || know.shownAt === now) return still(session);
+  return { session: { ...session, know: { ...know, shownAt: now } }, gestures: [], save: false };
+}
+
+/**
+ * Un toucher n'importe où : hors de « À savoir », il le ferme, sauf sous une fenêtre ouverte
+ * (`veilOpen`), où il attend ; sur le repère attendu, le tuto avance. `hits` dit si le toucher
+ * est tombé sur un repère.
  */
 export function tapped(
   session: TutorialSession,
-  tap: { readonly inKnow: boolean; readonly hits: (mark: TutorialMark) => boolean },
+  tap: {
+    readonly inKnow: boolean;
+    readonly veilOpen?: boolean;
+    readonly hits: (mark: TutorialMark) => boolean;
+  },
   scene: Scene,
 ): Move {
-  const closed = tap.inKnow ? still(session) : closeKnow(session, scene.now);
+  const closed = tap.inKnow
+    ? still(session)
+    : tap.veilOpen === true
+      ? holdKnow(session, scene.now)
+      : closeKnow(session, scene.now);
   const running = closed.session.running;
   const step = running === null ? null : currentStep(running, scene.isAt);
   if (step === null || !("touch" in step.step) || !tap.hits(step.step.touch)) return closed;
