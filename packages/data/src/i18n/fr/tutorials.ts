@@ -128,10 +128,11 @@ export const frTutorials = {
   "tuto.Genes.title": "Vos gènes",
   "tuto.Genes.goal": "Ouvrez vos gènes.",
   "tuto.Genes.know":
-    "Des gènes d’une même famille ouvrent une cellule de rang 2. À {lineageGenes} : une lignée, et son avantage.",
+    "Des gènes d’une même famille ouvrent une cellule de rang 2, ce rang une fois recherché. À {lineageGenes}\u00A0: une lignée, et son avantage.",
   "tuto.RankTwo.title": "Le rang 2",
-  "tuto.RankTwo.goal": "Faites naître une cellule de rang 2.",
-  "tuto.RankTwo.know": "Plus forte que les premières, elle s’ouvre avec vos gènes.",
+  "tuto.RankTwo.goal": "Lancez la recherche du rang 2 au {o:reticulum}.",
+  "tuto.RankTwo.know":
+    "Chaque rang demande des organites au bon niveau, puis sa recherche. Ses cellules filles, plus fortes, s’ouvrent ensuite avec vos gènes.",
   "tuto.Companion.title": "Le compagnon",
   "tuto.Companion.goal": "Ouvrez la page du compagnon.",
   "tuto.Companion.know":
@@ -154,10 +155,10 @@ export const frTutorials = {
   "tuto.Gazette.title": "La Gazette",
   "tuto.Gazette.goal": "Ouvrez la Gazette du jour.",
   "tuto.Gazette.know": "Chaque jour, ce qui s’est passé dans l’océan. Copiez-la pour la partager.",
-  "tuto.RankThree.title": "Le rang 3",
-  "tuto.RankThree.goal": "Faites naître une cellule de rang 3.",
+  "tuto.RankThree.title": "Les rangs supérieurs",
+  "tuto.RankThree.goal": "Ouvrez la recherche militaire.",
   "tuto.RankThree.know":
-    "Encore plus de gènes d’une famille l’ouvrent : bien plus forte qu’au rang 1.",
+    "Chaque rang demande des organites plus hauts que le précédent, puis sa recherche au {o:reticulum}, une à la fois.",
   "tuto.Species.title": "Votre espèce",
   "tuto.Species.goal": "Ouvrez la fiche de votre espèce.",
   "tuto.Species.know": "Son nom vient de ce que vous avez fait : gènes, zone, bannière.",

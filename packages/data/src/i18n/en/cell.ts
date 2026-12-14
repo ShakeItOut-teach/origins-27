@@ -160,7 +160,7 @@ export const enCell = {
   "research.genes.text":
     "A mutation adds a gene to your organism. It is paid in proteins, which you win by hunting.",
   "research.genes.families":
-    "Every mutation belongs to a family. Two genes of one family: a rank 2 daughter cell. Three genes: a lineage, and its advantage.",
+    "Every mutation belongs to a family. Two genes of one family: a rank 2 daughter cell, once that rank is researched. Three genes: a lineage, and its advantage.",
   "research.genes.all": "You carry every gene of this season.",
   "research.genes.none": "No gene yet.",
   "research.seeDrills": "Military research",

@@ -53,8 +53,7 @@ export const TUTORIAL_MARKS = [
   "preySend",
   "autoHarvest",
   "train",
-  "trainRankTwo",
-  "trainRankThree",
+  "rankResearch",
   "questClaim",
   "rival",
   "raidSend",
@@ -185,7 +184,13 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
     steps: [at("researchCell"), touch("express", "sheetAction", "missingOrganelle", "evolution")],
   },
   { id: "Genes", ui: ["genome"], steps: [at("researchGenes")] },
-  { id: "RankTwo", ui: ["rank2Troops"], steps: [at("cell"), touch("trainRankTwo", "slotNursery")] },
+  {
+    id: "RankTwo",
+    ui: ["rank2Troops"],
+    // Le rang se recherche au Réticulum (lot 3) : sans ses organites, le refus les nomme, chacun
+    // en lien vers sa fiche, qui le monte ; puis le bouton de la recherche s'allume.
+    steps: [at("researchTroops"), touch("rankResearch", "sheetAction", "missingOrganelle")],
+  },
   { id: "Companion", ui: ["companion"], steps: [at("researchCompanion")] },
   {
     id: "Drill",
@@ -197,11 +202,8 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   { id: "Banner", ui: ["alliances"], steps: [at("allianceTechs"), touch("donate")] },
   { id: "HelpAlly", ui: [], chapter: 9, steps: [at("allianceHelp"), touch("allianceHelp")] },
   { id: "Gazette", ui: ["gazette"], steps: [at("gazette")] },
-  {
-    id: "RankThree",
-    ui: ["higherRanks"],
-    steps: [at("cell"), touch("trainRankThree", "slotNursery")],
-  },
+  // Les rangs suivants se recherchent au même endroit, un à la fois : le tuto y mène.
+  { id: "RankThree", ui: ["higherRanks"], steps: [at("researchTroops")] },
   { id: "Species", ui: ["speciesSheet"], steps: [at("species")] },
   { id: "Crisis", ui: ["crisis"], steps: [touch("crisis", "alerts")] },
   { id: "Apex", ui: ["apexRace"], steps: [at("apex")] },
