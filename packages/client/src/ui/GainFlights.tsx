@@ -82,6 +82,16 @@ export function GainFlights({ resources, now, rateOf }: Props) {
   const serial = useRef(0);
   const rates = useRef(rateOf);
   rates.current = rateOf;
+  const timers = useRef(new Set<number>());
+
+  // Les grains encore en vol quand l'écran se ferme : on oublie leurs minuteries.
+  useEffect(() => {
+    const pending = timers.current;
+    return () => {
+      for (const timer of pending) window.clearTimeout(timer);
+      pending.clear();
+    };
+  }, []);
 
   useEffect(() => {
     const remember = (event: PointerEvent): void => {
@@ -100,9 +110,11 @@ export function GainFlights({ resources, now, rateOf }: Props) {
   const launch = (made: readonly Grain[]): void => {
     if (made.length === 0) return;
     setGrains((list) => [...list, ...made]);
-    window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
+      timers.current.delete(timer);
       setGrains((list) => list.filter((grain) => !made.includes(grain)));
     }, FLIGHT_MS);
+    timers.current.add(timer);
   };
   const launchRef = useRef(launch);
   launchRef.current = launch;
