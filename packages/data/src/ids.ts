@@ -220,8 +220,16 @@ export const REPORT_KINDS = [
   "leviathan",
   "famine",
   "escort",
+  "turnback",
 ] as const;
 export type ReportKind = (typeof REPORT_KINDS)[number];
+
+/**
+ * Pourquoi le rival annoncé a fait demi-tour sans combat (ADR 0105) : devenu allié, remplacé par
+ * un vrai joueur, la cellule plus parmi ses voisins, ou protégée par sa nuit.
+ */
+export const TURNBACK_REASONS = ["ally", "human", "away", "night"] as const;
+export type TurnbackReason = (typeof TURNBACK_REASONS)[number];
 
 /** Les quatre familles de gènes. Trois gènes d'une même famille ouvrent une lignée. */
 export const GENE_FAMILIES = ["metabolism", "predation", "mobility", "resilience"] as const;

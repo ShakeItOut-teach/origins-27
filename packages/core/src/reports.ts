@@ -13,6 +13,48 @@ const FAMINE_MERGE_MS = 3_600_000;
 
 const EMPTY = { sugar: 0, bricks: 0, proteins: 0, lost: 0, troops: 0 };
 
+/**
+ * Le rapport d'une attaque subie : repoussée, réussie, ou le demi-tour du rival annoncé (ADR
+ * 0105) ; `null` pour tout autre événement.
+ */
+function defenseReport(event: GameEvent): Report | null {
+  if (event.type === "attackRepelled") {
+    return {
+      ...EMPTY,
+      at: event.at,
+      kind: "defense",
+      won: true,
+      who: event.rival,
+      troops: event.troopsLost,
+      battle: event.battle,
+    };
+  }
+  if (event.type === "attackSuffered") {
+    return {
+      ...EMPTY,
+      at: event.at,
+      kind: "defense",
+      won: false,
+      who: event.rival,
+      sugar: event.sugar,
+      bricks: event.bricks,
+      proteins: event.proteins,
+      troops: event.troopsLost,
+      battle: event.battle,
+    };
+  }
+  if (event.type !== "attackTurnedBack") return null;
+  // Rien de pris ni de perdu : le rapport dit seulement qui n'est pas venu, et pourquoi.
+  return {
+    ...EMPTY,
+    at: event.at,
+    kind: "turnback",
+    won: true,
+    who: event.rival,
+    reason: event.reason,
+  };
+}
+
 /** Le rapport que mérite un événement ; `null` pour tout ce qui ne se raconte pas. */
 function reportOf(event: GameEvent): Report | null {
   if (event.type === "expeditionReturned") {
@@ -56,31 +98,8 @@ function reportOf(event: GameEvent): Report | null {
       ...(event.battle === undefined ? {} : { battle: event.battle }),
     };
   }
-  if (event.type === "attackRepelled") {
-    return {
-      ...EMPTY,
-      at: event.at,
-      kind: "defense",
-      won: true,
-      who: event.rival,
-      troops: event.troopsLost,
-      battle: event.battle,
-    };
-  }
-  if (event.type === "attackSuffered") {
-    return {
-      ...EMPTY,
-      at: event.at,
-      kind: "defense",
-      won: false,
-      who: event.rival,
-      sugar: event.sugar,
-      bricks: event.bricks,
-      proteins: event.proteins,
-      troops: event.troopsLost,
-      battle: event.battle,
-    };
-  }
+  const defense = defenseReport(event);
+  if (defense !== null) return defense;
   if (event.type === "escortReturned") {
     if (!event.fought) return null;
     return {

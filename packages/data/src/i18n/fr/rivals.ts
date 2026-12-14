@@ -81,6 +81,18 @@ export const frRivals = {
   "reports.leviathan.lost": "Le Léviathan a frappé votre cellule",
   "reports.harvest": "Récolte rentrée",
   "reports.famine": "Famine : des cellules filles sont mortes de faim",
+  "reports.turnback.ally": "{name} a fait demi-tour : cible changée",
+  "reports.turnback.human": "{name} a fait demi-tour : cible changée",
+  "reports.turnback.away": "{name} a fait demi-tour : cible disparue",
+  "reports.turnback.night": "{name} a fait demi-tour : cible protégée",
+  "reports.turnbackWhy.ally":
+    "Il est devenu votre allié et n’attaque plus votre cellule. Aucun combat, rien n’a été pris.",
+  "reports.turnbackWhy.human":
+    "Une espèce humaine a pris sa place, et l’attaque prévue tombe. Aucun combat, rien n’a été pris.",
+  "reports.turnbackWhy.away":
+    "Votre cellule n’était plus à sa portée, et il ne l’a pas trouvée. Aucun combat, rien n’a été pris.",
+  "reports.turnbackWhy.night":
+    "Votre nuit protégeait votre cellule, et personne n’attaque pendant la nuit. Aucun combat, rien n’a été pris.",
   "reports.cells": "cellules perdues",
   "reports.overflow": "perdu, réserve pleine",
   "battle.title": "Rapport de combat",

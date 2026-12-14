@@ -10,6 +10,7 @@ import {
   createPlayer,
   DAY_MS,
   deserializeState,
+  humanCard,
   incomingRaid,
   MICRO,
   nearRivals,
@@ -18,6 +19,7 @@ import {
   playerCell,
   rivalName,
   serializeState,
+  withCrowd,
 } from "./index";
 import type { GameEvent, PlayerState } from "./index";
 import { nextDelay } from "./protection";
@@ -106,16 +108,46 @@ describe("l'annonce fixe l'attaquant (ADR 0105)", () => {
     expect(step.state.incoming).toBeNull();
     expect(step.state.nextRaidAt).toBe(arrives + nextDelay(gone, arrives));
     expect(step.state.counters.rivalFights).toBe(gone.counters.rivalFights);
+    // Le rapport dit pourquoi : la cible a disparu de ses voisins. Rien de pris ni de perdu.
+    expect(step.events).toContainEqual({
+      type: "attackTurnedBack",
+      at: arrives,
+      rival: "r:900:900",
+      reason: "away",
+    });
+    expect(step.state.reports[0]).toEqual({
+      at: arrives,
+      kind: "turnback",
+      won: true,
+      who: "r:900:900",
+      sugar: 0,
+      bricks: 0,
+      proteins: 0,
+      lost: 0,
+      troops: 0,
+      reason: "away",
+    });
+    // À l'instant de l'arrivée, rien ne bouge dans les réserves ni chez les cellules filles.
+    const turned = resolveIncoming(gone, arrives).state;
+    expect(turned.resources).toEqual(gone.resources);
+    expect(turned.troops).toEqual(gone.troops);
   });
 
   it("dans la nuit du joueur, personne ne vient : l'annonce tombe, le rival reviendra après", () => {
     const announced = advance(home, arrives - WARNING).state;
+    const plan = announced.incoming;
+    if (plan === null) throw new Error("annonce attendue");
     const minute = Math.floor((arrives % DAY_MS) / MINUTE) - 30;
     const night = { ...announced, nightStart: (minute + 24 * 60) % (24 * 60) };
     const step = resolveIncoming(night, arrives);
-    expect(step.events).toEqual([]);
+    // Le rapport dit pourquoi : la cible était protégée par sa nuit.
+    expect(step.events).toEqual([
+      { type: "attackTurnedBack", at: arrives, rival: plan.rival, reason: "night" },
+    ]);
     expect(step.state.incoming).toBeNull();
     expect(step.state.nextRaidAt).toBeGreaterThan(arrives);
+    // Sans annonce (un appel direct), rien à raconter.
+    expect(resolveIncoming({ ...night, incoming: null }, arrives).events).toEqual([]);
   });
 
   it("une attaque déplacée (bouclier) est annoncée de nouveau, à sa nouvelle heure", () => {
@@ -186,6 +218,43 @@ describe("ce que l'interface lit de l'attaque annoncée (ADR 0105)", () => {
     expect(half?.at).toEqual({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 });
     expect(incomingRaid(state, now + HOUR + MINUTE)?.at).toEqual(to);
     expect(incomingRaid(state, 0)?.progress).toBe(0);
+  });
+});
+
+describe("le demi-tour dit pourquoi : cible changée (ADR 0105)", () => {
+  const now = SEASON + 9 * DAY_MS;
+  const born = createPlayer(7, SEASON, now, { worldSeed: 27, slot: 4 });
+  const ocean = advance(
+    { ...born, tier: BALANCE.ocean.tier, shieldUntil: 0, nextRaidAt: now + HOUR },
+    now,
+  ).state;
+  const announced = advance(ocean, now + HOUR - WARNING).state;
+  const plan = announced.incoming;
+  if (plan === null) throw new Error("annonce attendue");
+  const organism = oceanRivals(announced).find((rival) => rival.id === plan.rival);
+  if (organism === undefined) throw new Error("organisme attendu");
+  const reasons = (state: PlayerState) =>
+    advance(state, now + HOUR).events.flatMap((event) =>
+      event.type === "attackTurnedBack" ? [event.reason] : [],
+    );
+
+  it("sans rien changer, il vient : pas de demi-tour", () => {
+    expect(reasons(announced)).toEqual([]);
+  });
+
+  it("devenu un allié (sa bannière est celle du joueur) : cible changée", () => {
+    const alliance = announced.alliance;
+    const banner = organism.banner;
+    if (alliance === null || banner === null) throw new Error("bannières attendues");
+    const allied = { ...announced, alliance: { ...alliance, banner } };
+    expect(reasons(allied)).toEqual(["ally"]);
+  });
+
+  it("un vrai joueur a pris sa place : cible changée", () => {
+    const slot = Number(plan.rival.slice(2));
+    const human = humanCard(createPlayer(9, SEASON, now, { worldSeed: 27, slot }));
+    const taken = withCrowd(announced, { cards: [{ ...human, banner: null }] });
+    expect(reasons(taken)).toEqual(["human"]);
   });
 });
 

@@ -230,7 +230,7 @@ describe("l'arbre d'évolution du compagnon", () => {
       version: 9,
     };
     const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(24);
+    expect(back.version).toBe(25);
     expect(back.companion).toBeNull();
     expect(back.taming).toBeNull();
   });

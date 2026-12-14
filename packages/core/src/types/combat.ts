@@ -1,6 +1,6 @@
 // Les combats et leurs traces : le journal, le détail d'un combat, les sorties armées
 // (chasse, attaque, renfort), les garde-fous entre humains et l'espionnage.
-import type { PreyKind, ReportKind, ResourceId, TroopId } from "@o27/data";
+import type { PreyKind, ReportKind, ResourceId, TroopId, TurnbackReason } from "@o27/data";
 
 /** Une ligne du journal : ce qui est arrivé, à qui, et ce que cela a rapporté ou coûté. */
 export interface Report {
@@ -20,6 +20,8 @@ export interface Report {
   readonly troops: number;
   /** Le détail du combat (attaques et défenses) ; absent des rapports plus anciens. */
   readonly battle?: Battle;
+  /** Un demi-tour seulement : pourquoi le rival annoncé n’est pas venu (ADR 0105). */
+  readonly reason?: TurnbackReason;
 }
 
 /** Une sorte de cellule fille engagée dans un combat. */
