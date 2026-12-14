@@ -185,6 +185,14 @@ export function energyAt(state: PlayerState, now: number): Energy {
   return { energy: state.energy + gained, energyAt: state.energyAt + gained * regenMs };
 }
 
+/**
+ * L'énergie rendue quand on annule une sortie : jamais au-delà du plein, mais jamais en
+ * dessous de ce qu'on a déjà (l'énergie d'un coffre, au-delà du plein, n'est pas reprise).
+ */
+export function refundedEnergy(energy: number, cost: number): number {
+  return Math.max(energy, Math.min(BALANCE.energy.max, energy + cost));
+}
+
 /** Durée du retour si on annule maintenant : le chemin déjà parcouru, en accéléré. */
 export function cancelReturnMs(startedAt: number, returnsAt: number, now: number): number {
   const fromHome = Math.max(0, Math.min(now - startedAt, returnsAt - now));

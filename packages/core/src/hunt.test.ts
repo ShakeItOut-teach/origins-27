@@ -501,6 +501,14 @@ describe("la chasse", () => {
     expect(home.resources.proteins).toBe(0);
   });
 
+  it("rappel au-delà du plein (un coffre) : l'énergie ne baisse pas", () => {
+    const start = { ...atTier4({ swift: 5 }), energy: BALANCE.energy.max + 5 };
+    const sent = ok(start, hunt(target, party({ swift: 5 })), T0);
+    expect(sent.energy).toBeGreaterThan(BALANCE.energy.max);
+    const called = ok(sent, { type: "cancelHunt" }, T0 + 10_000);
+    expect(called.energy).toBeGreaterThanOrEqual(sent.energy);
+  });
+
   it("une fois face à la proie, on ne peut plus rappeler", () => {
     const sent = ok(atTier4({ swift: 5 }), hunt(target, party({ swift: 5 })), T0);
     expect(refusal(sent, { type: "cancelHunt" }, T0 + half)).toBe("tooLate");
