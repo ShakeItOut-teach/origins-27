@@ -33,7 +33,7 @@ export const enCell = {
   "organelle.golgi.role": "Packs what your cells gather in the ocean: a tenth more per level.",
   "organelle.nucleus.name": "Nucleus",
   "organelle.nucleus.role":
-    "The heart of the cell, which rules it: no organelle rises above it (except the store, which may be one level ahead). Each level adds a little to everything. It is costly.",
+    "The heart of the cell, which rules it: no organelle rises above it (except the store, which may be one level ahead). To rise, it asks for other organelles at its level, which change from one level to the next. Each level adds a little to everything. It is costly.",
   "nucleus.bonus":
     "The Nucleus gives +{n}% to everything: production, storage, attack, defence… and takes as much off times and costs.",
   "nucleus.needed": "The Nucleus rules the cell: raise it to level {n} first.",

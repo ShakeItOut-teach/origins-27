@@ -47,6 +47,19 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     }
   });
 
+  it("la fiche du Noyau dit ce qu'il fait vraiment : sa rotation et un peu à tout (lot 3, C-15)", () => {
+    // Chaque niveau au-delà du premier ajoute à toutes les statistiques (nucleusPercent) ; pour
+    // monter au niveau n, la ligne n de la rotation demande ses organites au niveau n − 1.
+    expect(BALANCE.organelles.nucleus.effect.kind).toBe("command");
+    expect(BALANCE.nucleusRule.statPercentPerLevel).toBeGreaterThan(0);
+    expect(BALANCE.nucleusRotation.ranks.length).toBeGreaterThan(1);
+    expect(new Set(BALANCE.nucleusRotation.ranks.map((row) => row.join())).size).toBeGreaterThan(1);
+    expect(fr["organelle.nucleus.role"]).toMatch(/d’autres organites à son niveau, qui changent/);
+    expect(fr["organelle.nucleus.role"]).toMatch(/ajoute un peu à tout/);
+    expect(en["organelle.nucleus.role"]).toMatch(/other organelles at its level, which change/);
+    expect(en["organelle.nucleus.role"]).toMatch(/adds a little to everything/);
+  });
+
   it("sa fiche dit qu'il abrite aussi la recherche des rangs des cellules filles (lot 3, C-15)", () => {
     expect(fr["organelle.reticulum.role"]).toMatch(/rangs des cellules filles/);
     expect(en["organelle.reticulum.role"]).toMatch(/rank research/);

@@ -32,7 +32,7 @@ export const frCell = {
     "Emballe ce que vos cellules récoltent dans l’océan : un dixième de plus par niveau.",
   "organelle.nucleus.name": "Noyau",
   "organelle.nucleus.role":
-    "Le cœur de la cellule, qui la commande\u00A0: aucun organite ne monte plus haut que lui (sauf la réserve, qui peut avoir un niveau d’avance). Chaque niveau ajoute un peu à tout. Il coûte cher.",
+    "Le cœur de la cellule, qui la commande\u00A0: aucun organite ne monte plus haut que lui (sauf la réserve, qui peut avoir un niveau d’avance). Pour monter, il demande d’autres organites à son niveau, qui changent d’un niveau à l’autre. Chaque niveau ajoute un peu à tout. Il coûte cher.",
   "nucleus.bonus":
     "Le Noyau donne +{n} % à tout : production, réserve, attaque, défense… et retire autant aux durées et aux coûts.",
   "nucleus.needed": "Le Noyau commande la cellule : montez-le d’abord au niveau {n}.",
