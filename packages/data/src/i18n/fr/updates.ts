@@ -6,6 +6,8 @@ export const frUpdates = {
     "Quand votre appareil demande moins d’animations, la cellule, la goutte et l’océan restent immobiles.",
   "update.shorterTexts":
     "Des textes plus courts\u00A0: les phrases qui n’aidaient pas à jouer sont retirées.",
+  "update.birthUpkeep":
+    "Avant de faire naître, la barre dit ce que les cellules filles mangeront par heure.",
   "update.birthQueue": "Les naissances se mettent en file, et chaque cellule fille a sa fiche.",
   "update.hoursTimer": "Un minuteur de plus d’une heure s’écrit en heures et minutes.",
   "update.foldHelp":

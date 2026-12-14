@@ -5,7 +5,7 @@
 export const frCentrosome = {
   "centro.perHour": "−{n} / h",
   "centro.upkeepAdds": "+{n} / h",
-  "centro.upkeepOutruns": "La production ne suivra plus : la famine en tuera.",
+  "centro.upkeepOutruns": "La production ne suivra plus\u00A0: sans récolte, la famine en tuera.",
   "centro.born.title": "Naissances",
   "centro.born.lot": "{troop} × {n}",
   "centro.born.now": "en cours",

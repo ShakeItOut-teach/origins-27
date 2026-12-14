@@ -83,4 +83,18 @@ describe("ce que des naissances coûtent à nourrir, vu avant de les lancer (ADR
     // L'ajout, lui, ne dépend que des naissances qu'on lance.
     expect(birthUpkeep(waiting, "hunter", 1).addedPerHour).toBe(32_400_000);
   });
+
+  it("pendant une crise de saison, la production qui compte est celle de la crise", () => {
+    const rules = BALANCE.crisis;
+    const inCrisis = { ...state, tier: rules.tier, now: T0 + (rules.day - 1) * DAY_MS + 1000 };
+    const crisisMade = crisisRate(inCrisis, productionRate(inCrisis, "sugar"));
+    expect(crisisMade).not.toBe(made);
+    // Juste trop pour la plus faible des deux productions, assez pour l'autre : la réponse change.
+    const most = Math.floor(Math.min(made, crisisMade) / BALANCE.troopUpkeep.milliPerSecond) + 1;
+    expect(most * BALANCE.troopUpkeep.milliPerSecond).toBeLessThanOrEqual(
+      Math.max(made, crisisMade),
+    );
+    expect(birthUpkeep(inCrisis, "hunter", most).outruns).toBe(crisisMade < made);
+    expect(birthUpkeep(state, "hunter", most).outruns).toBe(made < crisisMade);
+  });
 });

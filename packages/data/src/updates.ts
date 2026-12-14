@@ -9,6 +9,7 @@ import { z } from "zod";
 import { UI_ELEMENT_IDS } from "./ids";
 
 const UPDATE_IDS = [
+  "birthUpkeep",
   "stillMotion",
   "shorterTexts",
   "birthQueue",
@@ -50,6 +51,7 @@ export const UpdatesSchema = z
 export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
+  { id: "birthUpkeep", date: "2026-12-14", shows: "troops" },
   { id: "stillMotion", date: "2026-12-14", shows: "cell" },
   { id: "shorterTexts", date: "2026-12-14", shows: "cell" },
   { id: "birthQueue", date: "2026-12-14", shows: "troops" },

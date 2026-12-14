@@ -31,10 +31,11 @@ Il a répondu, mot pour mot :
 
 1. **Sous le prix d'une naissance**, dans la barre du Centrosome : « Entretien », puis l'icône
    du sucre et « +32 / h », pour le nombre écrit (un, s'il n'y en a pas). C'est ce que ces naissances
-   ajouteront à l'entretien, réductions comprises. C'est le même chiffre que la ligne « Mange »
-   de la fiche, multiplié par le nombre.
-2. **Si la production ne suivrait plus**, la ligne suivante le dit en garance :
-   - « La production ne suivra plus : la famine en tuera. »
+   ajouteront à l'entretien, réductions comprises. C'est la ligne « Mange »
+   de la fiche, multipliée par le nombre avant l'arrondi (dix à 27,9 font « +279 », pas « +280 »).
+2. **Si la production ne suivait plus**, la ligne suivante le dit en garance :
+   - « La production ne suivra plus : sans récolte, la famine en tuera. » La famine ne frappe
+     qu'une fois la réserve vide : récolter et piller la retardent (spécification de l'entretien).
    - La comparaison se fait avec toutes les cellules filles attendues : celles qui vivent, celles
      qui sont en sortie, le lot en cours, la file, puis ces naissances-ci.
    - La crise de saison compte, comme dans le gain net des compteurs.
@@ -46,8 +47,10 @@ Il a répondu, mot pour mot :
 
 ## Mesure (règle C-17)
 
-Le geste `birthsOutrun` compte les naissances lancées alors que la production ne les nourrirait
-plus. Il dit si l'avertissement est lu, ou passé outre.
+Le geste `birthsOutrun` compte les naissances lancées au-delà de la production, que
+l'avertissement ait été affiché ou non. « Max », sans nombre écrit, lance plus de naissances que
+la ligne n'en montre (une) : le geste le compte quand même. Il dit combien de joueurs font
+naître plus qu'ils ne peuvent nourrir ; il ne dit pas s'ils ont lu l'avertissement.
 
 ## Conséquences
 
@@ -56,5 +59,6 @@ plus. Il dit si l'avertissement est lu, ou passé outre.
   - `birthUpkeepLine` dans `client/src/game/centrosome.ts`, et le geste compté dans
     `sendBirths` ;
   - les deux lignes dans `ui/TroopBar.tsx` et `ui/TroopPanel.css`.
+- **Note de mise à jour** (ADR 0100, point 8) : `birthUpkeep`, montrée avec le Centrosome.
 - **Textes :** `centro.upkeepAdds`, `centro.upkeepOutruns` et `gesture.birthsOutrun`, en français
   et en anglais.

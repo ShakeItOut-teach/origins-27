@@ -5,6 +5,7 @@ export const enUpdates = {
   "update.stillMotion":
     "When your device asks for less motion, the cell, the drop and the ocean stay still.",
   "update.shorterTexts": "Shorter texts: sentences that did not help you play are gone.",
+  "update.birthUpkeep": "Before a birth, the bar shows what the daughter cells will eat per hour.",
   "update.birthQueue": "Births line up in a queue, and each daughter cell has its sheet.",
   "update.hoursTimer": "A timer longer than an hour reads in hours and minutes.",
   "update.foldHelp": "Evolve tab: explanations fold behind a “?”.",

@@ -192,7 +192,7 @@ describe("ce qu'une naissance ajoute à l'entretien, dans la barre (ADR 0103)", 
     const html = bar(player(true), "hunter");
     expect(html).toContain('data-testid="troop-upkeep"');
     expect(html).toContain(
-      '<p class="troop-bar-outruns" data-testid="troop-outruns">La production ne suivra plus : la famine en tuera.</p>',
+      '<p class="troop-bar-outruns" data-testid="troop-outruns">La production ne suivra plus\u00A0: sans récolte, la famine en tuera.</p>',
     );
   });
 });
