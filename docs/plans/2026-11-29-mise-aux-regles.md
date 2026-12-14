@@ -1329,6 +1329,24 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
   maquette montrée au propriétaire avant ; test de l'écran.
 - **Attend :** rien
 
+### R-149 — Des points de vie pour les cellules filles
+
+- **Règles :** B-25, C-15, C-17 ; demande du propriétaire (ADR 0096, décision 8)
+- **Gravité :** moyen
+- **Rôle :** `equilibrage` pour la spécification, puis `backend-senior` et `interface-senior`
+- **Fichiers :** à dire dans la spécification : les combats (`core/battle.ts`, `versus.ts`,
+  `hunt.ts`), les pertes, la fiche d'une cellule fille au Centrosome, les rapports
+- **Constat :** le propriétaire, le 13/12/2026, en jouant au Centrosome : « Il faut des PV à
+  nos troupes » (ADR 0096, qui garde ses mots). Aujourd'hui une cellule fille n'a qu'une
+  attaque et une défense ; les pertes d'un combat se comptent d'un coup. Des points de vie
+  changent la façon dont un combat se résout : l'ADR 0096 l'a laissé hors de la file des
+  naissances.
+- **Terminé quand :** une spécification (`docs/specs/`) dit ce que sont les points de vie,
+  comment ils jouent dans un combat sans hasard (B-25), ce qu'en montre la fiche d'une cellule
+  fille, et comment les mesurer ; elle est montrée au propriétaire et acceptée par un ADR
+  avant toute ligne de code.
+- **Attend :** l'accord du propriétaire sur la spécification
+
 ## Lot 4 — Interface : pannes, accessibilité, justesse
 
 ### R-35 — Une réponse sans résumé d'absence ne bloque plus un nouvel appareil
