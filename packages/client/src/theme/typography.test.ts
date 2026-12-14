@@ -32,6 +32,16 @@ describe("un texte qui se lit sur un téléphone (ADR 0098, charte § 4)", () =>
     expect(tiny).toEqual([]);
   });
 
+  it("aucune feuille n'écrit une taille relative plus petite que son parent (em, rem, %)", () => {
+    // Sa vraie taille dépend du parent : on ne peut pas vérifier qu'elle reste à 12 px ou plus.
+    const shrunk = sheets.flatMap(({ path, text }) =>
+      [...text.matchAll(/font-size:\s*(\d*\.?\d+)(em|rem|%)/g)]
+        .filter((found) => Number(found[1]) < (found[2] === "%" ? 100 : 1))
+        .map((found) => `${path} : ${found[0]}`),
+    );
+    expect(shrunk).toEqual([]);
+  });
+
   it("Spectral est chargé en 500 (droit et italique), jamais en 400", () => {
     const main = read("main.tsx");
     expect(main).toContain('"@fontsource/spectral/500.css"');
