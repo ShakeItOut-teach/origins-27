@@ -7,7 +7,7 @@
  */
 import { BALANCE, EVOLUTION_IDS, RESOURCE_IDS } from "@o27/data";
 import type { EvolutionId, ResourceId, StatId } from "@o27/data";
-import { genomeLevel, genomeNeed, researchSpeedPercent } from "./buildings";
+import { genomeLevel, genomeNeed, researchMs } from "./buildings";
 import { MICRO } from "./types";
 import type { OrderErrorCode, OrganelleNeed, PlayerState, Step } from "./types";
 import { openUndo } from "./undo-window";
@@ -81,7 +81,7 @@ export function researchOffer(state: PlayerState, evolution: EvolutionId): Resea
       proteins: price(data.cost.proteins),
     },
     // Le Réticulum accélère la recherche.
-    durationMs: Math.max(1000, Math.floor((raw * 100) / (100 + researchSpeedPercent(state)))),
+    durationMs: researchMs(state, raw),
     blocked,
     missing,
   };

@@ -58,6 +58,11 @@ export function researchSpeedPercent(state: PlayerState): number {
   return lab?.effect.kind === "research" ? lab.effect.percentPerLevel * beyondFirst(lab.level) : 0;
 }
 
+/** La durée d'une recherche, que le Réticulum accélère : jamais moins d'une seconde. */
+export function researchMs(state: PlayerState, rawMs: number): number {
+  return Math.max(1000, Math.floor((rawMs * 100) / (100 + researchSpeedPercent(state))));
+}
+
 /**
  * Ce que le Plasmide change au prix d'une mutation, en pourcentage (négatif : moins cher),
  * jamais sous le plancher commun des réductions.
