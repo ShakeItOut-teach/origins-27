@@ -36,7 +36,7 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
-  background: var(--lens-edge);
+  background: var(--plate);
 }
 
 .lens-world .lens-canvas {
@@ -100,7 +100,7 @@
   font-family: var(--font-text);
   font-style: italic;
   font-size: 18px;
-  color: var(--on-dark);
+  color: var(--bone);
   pointer-events: none;
 }
 
@@ -113,8 +113,8 @@
   margin-bottom: 2px;
   padding: 0 5px;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--lens-edge) 70%, transparent);
-  color: var(--on-dark);
+  background: color-mix(in srgb, var(--plate) 70%, transparent);
+  color: var(--bone);
   font-family: var(--font-text);
   font-size: 11px;
   line-height: 16px;
@@ -123,7 +123,7 @@
 }
 
 .organism-name.is-predator {
-  color: var(--iodine);
+  color: var(--gamboge);
   font-weight: 600;
 }
 
@@ -136,8 +136,8 @@
   transform: translate(-50%, -50%);
   padding: 1px 6px;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--lens-edge) 70%, transparent);
-  color: var(--on-dark);
+  background: color-mix(in srgb, var(--plate) 70%, transparent);
+  color: var(--bone);
   font-family: var(--font-number);
   font-size: 11px;
   letter-spacing: 0.04em;
@@ -183,7 +183,7 @@
 }
 
 .lens-corner:focus-visible {
-  outline: 3px solid var(--iodine);
+  outline: 3px solid var(--gamboge);
   outline-offset: 2px;
 }
 
