@@ -1,6 +1,6 @@
 /**
  * Les bâtiments dans la sauvegarde (sortis de player.ts, au-dessus du plafond de lignes). La
- * version 23 de l'état ajoute le Plasmide, le Réticulum, le Symbiosome et les Jonctions
+ * version 24 de l'état ajoute le Plasmide, le Réticulum, le Symbiosome et les Jonctions
  * (ADR 0104) : une partie plus ancienne les reçoit au niveau 1 si elle a déjà atteint leur
  * palier, pour ne rien retirer à une partie en cours (compagnon, alliance, évolutions), et au
  * niveau 0 sinon. Une forme inattendue est refusée (règle B-20).
@@ -8,7 +8,7 @@
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
 
-/** Les bâtiments venus avec la version 23 de l'état. */
+/** Les bâtiments venus avec la version 24 de l'état. */
 export const LATER_BUILDINGS: readonly OrganelleId[] = [
   "plasmid",
   "reticulum",
@@ -16,7 +16,7 @@ export const LATER_BUILDINGS: readonly OrganelleId[] = [
   "junctions",
 ];
 
-const FIRST_VERSION_WITH_BUILDINGS = 23;
+const FIRST_VERSION_WITH_BUILDINGS = 24;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -36,7 +36,7 @@ function absentBefore(version: number): readonly OrganelleId[] {
   ];
 }
 
-/** Ce qu'une partie d'avant la version 23 reçoit d'un bâtiment nouveau, d'après son palier. */
+/** Ce qu'une partie d'avant la version 24 reçoit d'un bâtiment nouveau, d'après son palier. */
 export function migratedLevel(organelle: OrganelleId, tier: number): number {
   return tier >= BALANCE.organelles[organelle].tier ? 1 : 0;
 }

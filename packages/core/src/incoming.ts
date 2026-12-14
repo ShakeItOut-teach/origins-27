@@ -115,7 +115,10 @@ export function attackEnvy(state: PlayerState, rival: Rival, at: number): number
   return Math.max(1, Math.floor((character.envy * outPercent * grudgePercent) / 10_000));
 }
 
-/** Qui vient : un tirage pondéré par l'envie de chacun. Le tirage ne choisit que l'attaquant. */
+/**
+ * Qui vient : un tirage pondéré par l'envie de chacun, fait à l'annonce (ADR 0105), avec l'heure
+ * d'arrivée pour graine. Le tirage ne choisit que l'attaquant.
+ */
 function chooseAttacker(
   state: PlayerState,
   rivals: readonly Rival[],
@@ -166,19 +169,66 @@ export function attackBy(state: PlayerState, attacker: Rival, at: number): Step 
   };
 }
 
-/** Un voisin attaque le joueur. Ses cellules à la maison et sa Paroi le défendent. */
-export function resolveIncoming(state: PlayerState, at: number): Step {
-  // Personne n'attaque un joueur dans sa nuit : le rival revient après.
-  const night = nightEnd(state, at);
-  if (night > at)
-    return { state: { ...state, nextRaidAt: night + nextDelay(state, at) }, events: [] };
-  // Les alliés et les vrais joueurs n'attaquent pas : seuls les autres voisins viennent.
-  const rivals = nearRivals(state).filter((rival) => !isAlly(state, rival) && !rival.human);
-  // Personne autour : on regardera de nouveau plus tard.
+/**
+ * Ceux qui peuvent venir attaquer le joueur : ses plus proches voisins, sauf les alliés et les
+ * vrais joueurs.
+ */
+function attackers(state: PlayerState): readonly Rival[] {
+  return nearRivals(state).filter((rival) => !isAlly(state, rival) && !rival.human);
+}
+
+/**
+ * L'annonce de l'attaque prévue (ADR 0105) : le rival qui viendra est choisi à cet instant, selon
+ * l'état du joueur à cet instant (un groupe dehors, la rancune), et son groupe part de sa case.
+ * Le combat se fera contre lui. Personne autour : l'attaque est remise à plus tard, comme avant.
+ */
+export function announceRaid(state: PlayerState, at: number): Step {
+  const arrivesAt = state.nextRaidAt;
+  if (arrivesAt === null) return { state: { ...state, incoming: null }, events: [] };
+  return { state: plan(state, arrivesAt, at), events: [] };
+}
+
+/** Le rival qui arrivera à `arrivesAt`, choisi à l'instant `at`, et son trajet. */
+function plan(state: PlayerState, arrivesAt: number, at: number): PlayerState {
+  const rivals = attackers(state);
   if (rivals.length === 0) {
-    return { state: { ...state, nextRaidAt: at + nextDelay(state, at) }, events: [] };
+    const later = arrivesAt + nextDelay(state, arrivesAt);
+    return { ...state, incoming: null, nextRaidAt: later };
   }
-  const attacker = chooseAttacker(state, rivals, at);
-  if (attacker === undefined) return { state: { ...state, nextRaidAt: null }, events: [] };
-  return attackBy(state, attacker, at);
+  const attacker = chooseAttacker(state, rivals, arrivesAt);
+  if (attacker === undefined) return { ...state, incoming: null, nextRaidAt: null };
+  const incoming = {
+    rival: attacker.id,
+    from: { x: attacker.x, y: attacker.y },
+    departsAt: Math.min(at, arrivesAt),
+    arrivesAt,
+  };
+  return { ...state, incoming };
+}
+
+/**
+ * L'attaque prévue arrive. Personne n'attaque un joueur dans sa nuit : le rival revient après.
+ * Sinon, le rival annoncé attaque. S'il ne le peut plus (devenu allié, tenu par un vrai joueur,
+ * plus parmi les voisins), son groupe fait demi-tour sans combat, et la prochaine attaque est
+ * programmée comme quand personne n'est autour (ADR 0105).
+ */
+export function resolveIncoming(state: PlayerState, at: number): Step {
+  const night = nightEnd(state, at);
+  if (night > at) {
+    return {
+      state: { ...state, incoming: null, nextRaidAt: night + nextDelay(state, at) },
+      events: [],
+    };
+  }
+  // Annoncée d'avance dans `advance` ; sinon (un appel direct), annoncée à l'instant même.
+  const ready = state.incoming?.arrivesAt === at ? state : plan(state, at, at);
+  const fixed = ready.incoming;
+  // Personne autour : l'attaque est déjà remise à plus tard.
+  if (fixed?.arrivesAt !== at) return { state: ready, events: [] };
+  const cleared: PlayerState = { ...ready, incoming: null };
+  const attacker = attackers(cleared).find((rival) => rival.id === fixed.rival);
+  if (attacker === undefined) {
+    return { state: { ...cleared, nextRaidAt: at + nextDelay(cleared, at) }, events: [] };
+  }
+  return attackBy(cleared, attacker, at);
 }

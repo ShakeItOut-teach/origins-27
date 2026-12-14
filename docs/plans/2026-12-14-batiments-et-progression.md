@@ -19,7 +19,8 @@ montré au propriétaire, téléphone et ordinateur, avant la mise en ligne.
 
 - **Quoi :** décisions 3A, 4A et 5A. Le Plasmide, le Réticulum, le Symbiosome et les Jonctions
   rejoignent la cellule. Chaque mécanique demande son organite au niveau 1. Le refus nomme ce qui
-  manque et y mène. La fiche d'un organite dit ce qu'on y trouve. Sauvegarde version 23.
+  manque et y mène. La fiche d'un organite dit ce qu'on y trouve. Sauvegarde version 24 (la 23
+  est l'attaque annoncée, ADR 0105).
 - **Branche :** `batiments-quatorze`.
 
 ### BP-03 — Le Noyau par rotation, les rangs de troupes par combinaison

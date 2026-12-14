@@ -2874,7 +2874,7 @@ quatre à s'ouvrir tôt ; les robots le bâtissent dès qu'il s'ouvre.
 l'ouverture, `cibles.test.ts`) tombait. À 40 et 20, elle tient (268 s au plus) ; la deuxième
 mutation arrive entre 828 et 1 686 s (cible : 2 heures).
 
-**Ce qu'un joueur en ligne verra.** À sa prochaine visite, sa partie passe en version 23 : il
+**Ce qu'un joueur en ligne verra.** À sa prochaine visite, sa partie passe en version 24 : il
 reçoit chaque bâtiment nouveau au niveau 1 si son palier est déjà atteint, au niveau 0 sinon. Il
 garde son compagnon, sa bannière et son évolution en cours. Ses évolutions vont moins vite tant
 qu'il n'a pas monté le Réticulum (l'accélération du Noyau est partie), et ne vont pas plus haut

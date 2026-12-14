@@ -502,6 +502,14 @@ describe("la chasse", () => {
     expect(home.resources.proteins).toBe(0);
   });
 
+  it("rappel au-delà du plein (un coffre) : l'énergie ne baisse pas", () => {
+    const start = { ...atTier4({ swift: 5 }), energy: BALANCE.energy.max + 5 };
+    const sent = ok(start, hunt(target, party({ swift: 5 })), T0);
+    expect(sent.energy).toBeGreaterThan(BALANCE.energy.max);
+    const called = ok(sent, { type: "cancelHunt" }, T0 + 10_000);
+    expect(called.energy).toBeGreaterThanOrEqual(sent.energy);
+  });
+
   it("une fois face à la proie, on ne peut plus rappeler", () => {
     const sent = ok(atTier4({ swift: 5 }), hunt(target, party({ swift: 5 })), T0);
     expect(refusal(sent, { type: "cancelHunt" }, T0 + half)).toBe("tooLate");
@@ -669,7 +677,7 @@ describe("garanties du moteur avec la chasse", () => {
       ),
     });
     const back = deserializeState(text);
-    expect(back.version).toBe(23);
+    expect(back.version).toBe(24);
     expect(back.resources).toEqual({ sugar: 500 * MICRO, bricks: 300 * MICRO, proteins: 0 });
     expect(back.organelles.nursery).toBe(0);
     expect(back.troops).toEqual(NONE);

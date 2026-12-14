@@ -31,6 +31,19 @@
   border-style: solid;
 }
 
+/*
+ * Le groupe d'un rival qui vient attaquer (ADR 0105) : le même cercle, plein, couleur de
+ * l'ennemi. Son nom en Spectral, le temps en Plex Mono (charte G-39).
+ */
+.move-mark.is-foe {
+  border-style: solid;
+  border-color: var(--plate-enemy);
+}
+
+.move-mark-foe-name {
+  font-family: var(--font-text);
+}
+
 /* Le nom des eaux riches, écrit sur l'eau comme une profondeur. */
 .isobath.move-water {
   background: color-mix(in srgb, var(--prussian) 70%, transparent);

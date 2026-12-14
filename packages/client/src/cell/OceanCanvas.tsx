@@ -69,12 +69,17 @@ export interface OceanScene {
     readonly beaten: boolean;
   }[];
   readonly home: { readonly x: number; readonly y: number; readonly hue: number };
-  /** Les cellules en route : vers un gisement, un prédateur ou un rival. */
+  /**
+   * Les cellules en route : vers un gisement, un prédateur ou un rival ; ou celles d'un rival qui
+   * vient attaquer le joueur (`from` : la case d'où elles partent, ADR 0105).
+   */
   readonly trails: readonly {
     readonly x: number;
     readonly y: number;
-    /** 0 = dans la cellule, 1 = sur la cible. */
+    /** 0 = au départ, 1 = sur la cible. */
     readonly reach: number;
+    /** Le départ, en cases ; sans lui, la cellule du joueur. */
+    readonly from?: { readonly x: number; readonly y: number };
   }[];
   /** Les eaux riches de la semaine (R-141), en cases. */
   readonly richWaters: readonly {

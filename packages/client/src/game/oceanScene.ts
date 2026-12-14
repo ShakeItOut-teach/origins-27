@@ -1,12 +1,13 @@
 /**
  * Ce que l'océan dessine autour du joueur : les autres organismes (avec leur ton et leur
- * relation), et les trajets de ses groupes en route. Sorti de `WorldView.tsx`, qui touchait ses
+ * relation), les trajets de ses groupes en route, et celui du groupe qui vient l'attaquer. Sorti de `WorldView.tsx`, qui touchait ses
  * plafonds (C-03).
  */
 import {
   findEvent,
   findPredator,
   gatherOffer,
+  incomingRaid,
   playerDeposit,
   seenOrganisms,
   slotRelation,
@@ -43,7 +44,10 @@ export function sceneOrganisms(
   return organisms;
 }
 
-/** Les trajets en cours : l'attaque, la chasse, la récolte d'un gisement. */
+/**
+ * Les trajets en cours : l'attaque, la chasse, la récolte d'un gisement ; et le groupe d'un
+ * organisme de l'océan qui vient attaquer le joueur, de sa case vers la cellule (ADR 0105).
+ */
 export function sceneTrails(
   state: PlayerState,
   reachable: ReadonlyMap<string, Rival>,
@@ -93,6 +97,10 @@ export function sceneTrails(
         state.now,
       ),
     });
+  }
+  const coming = incomingRaid(state);
+  if (coming !== null && coming.from !== null) {
+    trails.push({ x: coming.to.x, y: coming.to.y, reach: coming.progress, from: coming.from });
   }
   return trails;
 }

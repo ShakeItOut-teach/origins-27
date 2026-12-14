@@ -26,15 +26,20 @@ describe("l'attaque qui approche (ADR 0102)", () => {
     expect(attackLeft(0, 5_000, "fr")).toBe("0 s");
   });
 
-  it("la fiche : qui, puis l'arrivée ; l'attaquant est connu au combat", () => {
-    const facts = attackFacts(312_000, 0, "fr");
+  it("la fiche : qui (le rival annoncé, ADR 0105), puis l'arrivée", () => {
+    const facts = attackFacts(312_000, 0, "fr", "Vorticelle");
     expect(facts.map((fact) => fact.label)).toEqual([
       translate("fr", "attack.who"),
       translate("fr", "attack.arrival"),
     ]);
-    expect(facts[0]?.value).toBe(translate("fr", "attack.whoAtFight"));
+    expect(facts[0]).toEqual({ label: "Qui", value: "Vorticelle", number: false });
     expect(facts[1]).toEqual({ label: "Arrivée", value: "5 min 12", number: true });
-    expect(attackFacts(312_000, 0, "en")[0]?.label).toBe("Who");
+    expect(attackFacts(312_000, 0, "en", "Vorticelle")[0]?.label).toBe("Who");
+  });
+
+  it("sans annonce dans l'état, la ligne « Qui » n'est pas écrite : rien de faux", () => {
+    expect(attackFacts(312_000, 0, "fr", null).map((fact) => fact.label)).toEqual(["Arrivée"]);
+    expect(attackFacts(312_000, 0, "fr", "")).toHaveLength(1);
   });
 
   it("un toucher sur la bande, avec l'océan : il se centre sur la cellule, sans marque ; puis la fiche", () => {

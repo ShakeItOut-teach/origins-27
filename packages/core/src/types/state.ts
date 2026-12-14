@@ -200,9 +200,24 @@ export interface CellMove {
   readonly arrivesAt: number;
 }
 
+/**
+ * L'attaque annoncée (ADR 0105) : le rival qui vient, fixé à l'instant de l'annonce, la case d'où
+ * part son groupe, l'heure du départ et celle de l'arrivée. Elle ne vaut que pour l'attaque prévue
+ * à `arrivesAt` : si `nextRaidAt` change (bouclier, mode absent), une nouvelle annonce la remplace.
+ */
+export interface IncomingRaid {
+  readonly rival: string;
+  readonly from: OceanCell;
+  readonly departsAt: number;
+  readonly arrivesAt: number;
+}
+
 export interface PlayerState {
-  /** 23 : les quatre bâtiments de l’ADR 0104 (Plasmide, Réticulum, Symbiosome, Jonctions). */
-  readonly version: 23;
+  /**
+   * 23 : l’attaque annoncée (ADR 0105, champ `incoming`). 24 : les quatre bâtiments de l’ADR 0104
+   * (Plasmide, Réticulum, Symbiosome, Jonctions).
+   */
+  readonly version: 24;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -307,6 +322,8 @@ export interface PlayerState {
   readonly shieldUntil: number;
   /** Instant de la prochaine attaque subie ; `null` avant le palier des rivaux. */
   readonly nextRaidAt: number | null;
+  /** L'attaque annoncée, son attaquant et son trajet ; `null` tant qu'aucune n'est annoncée. */
+  readonly incoming: IncomingRaid | null;
   /** Instant à partir duquel le mode absent peut être repris. */
   readonly awayReadyAt: number;
   /** Bouclier de nuit : minute du jour (temps universel) où il commence, ou rien s'il n'est pas réglé. */

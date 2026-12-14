@@ -103,6 +103,6 @@ Elle se défait sans perte : la date se remet dans les données.
 - La table de déblocage et l'équilibrage changent par lots, chacun mesuré par les robots avant et
   après (règle C-17), chaque chiffre noté au journal d'équilibrage.
 - Une nouvelle version de sauvegarde ajoute les quatre bâtiments, avec sa migration et sa fixture
-  (règle B-20).
+  (règle B-20) : la version 24 de l'état (la 23 est l'attaque annoncée, ADR 0105).
 - L'APEX d'aujourd'hui (Noyau 15) est remplacé par la nouvelle règle dans le lot de l'APEX. Les
   récompenses des premiers arrivés restent.

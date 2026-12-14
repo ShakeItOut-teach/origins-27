@@ -33,6 +33,7 @@ export type {
   Quest,
   Expedition,
   CellMove,
+  IncomingRaid,
   OceanCell,
   PathChoice,
   PathChoices,
@@ -98,6 +99,8 @@ export type { Party } from "./hunt";
 export { drawQuests, questIsAmount, questsRenewAt } from "./quests";
 export { tutorialLoot } from "./tutorials";
 export { attackWarning, isNewcomer, nightEnd, protectedUntil } from "./protection";
+export { incomingRaid } from "./incoming-raid";
+export type { IncomingView } from "./incoming-raid";
 export { notifyKindOpen, notifyMoments } from "./notify";
 export type { NotifyMoment } from "./notify";
 export { loadLoot, partyCarry, troopCarry } from "./loot";

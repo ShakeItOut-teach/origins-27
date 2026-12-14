@@ -1,7 +1,6 @@
 /**
  * L'attaque qui approche, telle que la montrent la bande du haut et sa fiche (ADR 0102) : le
- * temps qui reste, et ce que le joueur en sait. Le moteur ne fixe l'attaquant qu'au combat :
- * d'ici là, la fiche le dit.
+ * temps qui reste, et qui attaque. Le moteur fixe l'attaquant dès l'annonce (ADR 0105).
  */
 import { playerCell } from "@o27/core";
 import type { PlayerState } from "@o27/core";
@@ -23,16 +22,24 @@ export function attackLeft(at: number, now: number, lang: Lang): string {
   return formatDuration(at - now, lang);
 }
 
-/** Les lignes de la fiche, dans l'ordre de lecture : qui, puis l'arrivée. */
-export function attackFacts(at: number, now: number, lang: Lang): readonly AttackFact[] {
-  return [
-    {
-      label: translate(lang, "attack.who"),
-      value: translate(lang, "attack.whoAtFight"),
-      number: false,
-    },
-    { label: translate(lang, "attack.arrival"), value: attackLeft(at, now, lang), number: true },
-  ];
+/**
+ * Les lignes de la fiche, dans l'ordre de lecture : qui (le rival annoncé), puis l'arrivée. Sans
+ * annonce dans l'état (une partie qui n'a pas encore été rattrapée), la ligne « Qui » n'est pas
+ * écrite plutôt que de dire une chose fausse.
+ */
+export function attackFacts(
+  at: number,
+  now: number,
+  lang: Lang,
+  who: string | null,
+): readonly AttackFact[] {
+  const arrival = {
+    label: translate(lang, "attack.arrival"),
+    value: attackLeft(at, now, lang),
+    number: true,
+  };
+  if (who === null || who === "") return [arrival];
+  return [{ label: translate(lang, "attack.who"), value: who, number: false }, arrival];
 }
 
 /**

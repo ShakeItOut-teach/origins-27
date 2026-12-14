@@ -1,7 +1,7 @@
 # ADR 0102 — Les décisions du propriétaire : l'alerte d'attaque
 
 Date : 2026-12-14 · État : choix du propriétaire du 14/12/2026 ; le nom de l'attaquant et le
-trajet de son groupe attendent un changement du moteur
+trajet de son groupe sont venus avec l'ADR 0105
 
 ## Contexte
 
@@ -61,19 +61,15 @@ au § 3 (« la garance ne sert pas à un bouton »). Ses états suivent G-12 : a
 foncé, et le texte passe à l'encre (la garance n'y est plus lisible) ; appuyée, elle descend
 d'un point et son filet se resserre.
 
-## Ce qui attend
+## Ce qui attendait (fait le 14/12/2026, ADR 0105)
 
-Le moteur ne choisit le rival qui attaque qu'à l'instant du combat (`chooseAttacker`,
-`core/src/incoming.ts`). Son choix dépend de l'état à cet instant : un groupe dehors, la rancune.
-Son groupe ne fait aucun trajet sur la carte.
+Le moteur ne choisissait le rival qui attaque qu'à l'instant du combat (`chooseAttacker`,
+`core/src/incoming.ts`), et son groupe ne faisait aucun trajet sur la carte. En attendant, la
+fiche écrivait « Qui : connu au combat ».
 
-Afficher plus tôt le nom de l'attaquant ou un trajet serait donc dire une chose fausse. D'ici
-là, la fiche écrit « Qui : connu au combat ». C'est vrai, et cela sera remplacé.
-
-Nommer l'attaquant dès l'annonce et dessiner ses cellules filles en route demande que le moteur
-fixe l'attaquant et son départ au moment de l'annonce. C'est un changement du moteur et de la
-sauvegarde (cahier B), à faire dans sa propre branche. La fiche et la carte le brancheront
-ensuite, sans rien changer à la bande ni au contour.
+Depuis l'ADR 0105, le moteur fixe l'attaquant et son départ au moment de l'annonce. La fiche
+nomme le rival ; sur la carte de l'océan, ses cellules filles sont en route, de sa case vers la
+cellule du joueur. La bande et le contour n'ont pas changé.
 
 ## Conséquences
 
@@ -84,6 +80,6 @@ ensuite, sans rien changer à la bande ni au contour.
   - `client/src/ui/AttackBand.tsx` et `AttackBand.css` ;
   - la bande dans `Counters.tsx`, le contour épais dans `theme/motion.css` (`.alarm.is-attack`) ;
   - `screenAlerts` n'a plus l'attaque.
-- **Textes :** `attack.who`, `attack.whoAtFight`, `attack.arrival` et `gesture.attackBand`, en
-  français et en anglais.
+- **Textes :** `attack.who`, `attack.arrival` et `gesture.attackBand`, en français et en
+  anglais (`attack.whoAtFight` retiré par l'ADR 0105).
 - **Mesure :** le geste `attackBand` compte les touchers sur la bande.

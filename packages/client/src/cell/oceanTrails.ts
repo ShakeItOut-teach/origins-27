@@ -10,8 +10,11 @@ interface Point {
 interface TrailView {
   /** La cellule du joueur, à l'écran. */
   readonly home: Point;
-  /** Les cibles, en cases ; `reach` vaut 0 dans la cellule, 1 sur la cible. */
-  readonly trails: readonly (Point & { readonly reach: number })[];
+  /**
+   * Les cibles, en cases ; `reach` vaut 0 au départ, 1 sur la cible. Le départ est la cellule du
+   * joueur, ou `from` pour le groupe d'un rival qui vient l'attaquer (ADR 0105).
+   */
+  readonly trails: readonly (Point & { readonly reach: number; readonly from?: Point })[];
   /** Met une case à l'écran. */
   readonly place: (x: number, y: number) => Point;
   readonly radius: number;
@@ -21,16 +24,19 @@ interface TrailView {
 
 /**
  * Les cellules en route : un trait part de la cellule du joueur vers sa cible, et trois grains
- * dorés tournent au bout, là où le groupe est arrivé.
+ * dorés tournent au bout, là où le groupe est arrivé. Le groupe d'un rival qui vient attaquer
+ * part de sa case vers la cellule du joueur, et ses grains sont couleur de l'ennemi.
  */
 export function drawTrails(graphics: Graphics, view: TrailView): void {
   const { home, radius, t } = view;
   for (const each of view.trails) {
     const target = view.place(each.x, each.y);
-    const tipX = home.x + (target.x - home.x) * each.reach;
-    const tipY = home.y + (target.y - home.y) * each.reach;
+    const start = each.from === undefined ? home : view.place(each.from.x, each.from.y);
+    const grain = each.from === undefined ? PLATE.gamboge : PLATE.enemy;
+    const tipX = start.x + (target.x - start.x) * each.reach;
+    const tipY = start.y + (target.y - start.y) * each.reach;
     graphics
-      .moveTo(home.x, home.y)
+      .moveTo(start.x, start.y)
       .lineTo(tipX, tipY)
       .stroke({ color: PLATE.bone, alpha: 0.4, width: 1.4, cap: "round" });
     for (let index = 0; index < 3; index++) {
@@ -41,7 +47,7 @@ export function drawTrails(graphics: Graphics, view: TrailView): void {
           tipY + Math.sin(angle) * Math.max(3, radius * 0.5),
           Math.max(1.4, radius * 0.22),
         )
-        .fill({ color: PLATE.gamboge, alpha: 0.95 });
+        .fill({ color: grain, alpha: 0.95 });
     }
   }
 }

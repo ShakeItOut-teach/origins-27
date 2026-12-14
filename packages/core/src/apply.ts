@@ -49,7 +49,7 @@ import type { MoveContext } from "./moves";
 import { playerCell } from "./ocean";
 import type { PreyOffer } from "./world";
 import { findPredator, predatorOffer } from "./predators";
-import { cancelReturnMs, preyOffer, visiblePrey } from "./world";
+import { cancelReturnMs, preyOffer, refundedEnergy, visiblePrey } from "./world";
 
 type Outcome =
   | { readonly state: PlayerState; readonly events: readonly GameEvent[] }
@@ -166,7 +166,7 @@ function cancelExpedition(state: PlayerState): Outcome {
     state: {
       ...state,
       // L'énergie est rendue tout de suite ; le filament, lui, met un instant à rentrer.
-      energy: Math.min(BALANCE.energy.max, state.energy + expedition.energy),
+      energy: refundedEnergy(state.energy, expedition.energy),
       expedition: { ...expedition, returnsAt, cancelled: true },
     },
     events: [{ type: "expeditionCancelled", at: state.now, returnsAt }],
@@ -378,7 +378,7 @@ function cancelHunt(state: PlayerState): Outcome {
   return {
     state: {
       ...state,
-      energy: Math.min(BALANCE.energy.max, state.energy + hunt.energy),
+      energy: refundedEnergy(state.energy, hunt.energy),
       hunt: { ...hunt, returnsAt, cancelled: true },
     },
     events: [{ type: "huntCancelled", at: state.now, returnsAt }],
@@ -478,7 +478,7 @@ function cancelRaid(state: PlayerState): Outcome {
   return {
     state: {
       ...state,
-      energy: Math.min(BALANCE.energy.max, state.energy + raid.energy),
+      energy: refundedEnergy(state.energy, raid.energy),
       raid: { ...raid, returnsAt, cancelled: true },
     },
     events: [{ type: "raidCancelled", at: state.now, returnsAt }],
