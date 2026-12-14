@@ -165,9 +165,10 @@
   /* La même barre dans l’océan (ui/Counters.css, ADR 0091) : devant la carte, qui prend tout
      l’écran (6), au rang de la barre des onglets ; elle ne capte aucun toucher. */
   --layer-counters-ocean: 7;
-  /* Les grains qui volent vers un compteur (ui/GainFlights.tsx) : juste devant le voile du coffre
-     (40, theme/app.css), pour que le butin se voie aussi quand on passe au coffre suivant. */
-  --layer-flights: 41;
+  /* Les grains qui volent vers un compteur (ui/GainFlights.tsx) : devant le voile du coffre (40,
+     theme/app.css) et, sur un écran large, devant le bandeau qui le porte (50), pour que le butin
+     se voie aussi quand on passe au coffre suivant ; derrière la page de titre et les tutos. */
+  --layer-flights: 51;
   /* La hauteur de la barre des compteurs, avant qu'elle soit mesurée (game/useRoom.ts) : la
      rangée des repères du haut, puis une ligne de compteurs. */
   --counters-room: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + 44px);
