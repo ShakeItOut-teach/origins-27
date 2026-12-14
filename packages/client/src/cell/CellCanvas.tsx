@@ -28,7 +28,6 @@ export function CellCanvas({ scene, label, onTap, lang }: Props) {
     const element = host.current;
     if (element === null) return;
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let ripples: Ripple[] = [];
     let pulse = 0;
     let decor = makeDecor(sceneRef.current.seed);
@@ -47,16 +46,19 @@ export function CellCanvas({ scene, label, onTap, lang }: Props) {
     };
     element.addEventListener("pointerdown", onPointer);
 
-    const unmount = mountPixi(element, setLook, (app, graphics) => {
-      const now = performance.now();
+    // Ce que la planche montre : immobile, elle ne se redessine que s'il change (charte G-53).
+    const inputs = (): unknown => sceneRef.current;
+
+    const unmount = mountPixi(element, setLook, inputs, (app, graphics, now, still) => {
       const current = sceneRef.current;
       if (current.seed !== decorSeed) {
         decor = makeDecor(current.seed);
         decorSeed = current.seed;
       }
       pulse *= 0.9;
-      ripples = ripples.filter((ripple) => now - ripple.born < 600);
-      const seconds = reducedMotion ? now / 8000 : now / 1000;
+      // Immobile, la planche ne montre ni ronds dans l'eau ni pulsation (charte G-53).
+      ripples = still ? [] : ripples.filter((ripple) => now - ripple.born < 600);
+      const seconds = now / 1000;
       drawScene(
         graphics,
         app.screen.width,
@@ -66,7 +68,7 @@ export function CellCanvas({ scene, label, onTap, lang }: Props) {
         current,
         decor,
         ripples,
-        reducedMotion ? 0 : pulse,
+        still ? 0 : pulse,
       );
       // Le compagnon tourne lentement autour de la cellule ; adulte, il est plus grand.
       const pet = current.companion;

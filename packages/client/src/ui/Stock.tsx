@@ -4,6 +4,7 @@ import type { Order, TextKey } from "@o27/data";
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { noteGesture } from "../game/gestures";
+import { reducedMotion } from "../game/motion";
 import {
   NOTHING_SEEN,
   chestName,
@@ -79,7 +80,7 @@ function useArrivals(count: number, button: RefObject<HTMLButtonElement | null>)
     target.classList.remove("stock-arriving");
     target.getBoundingClientRect();
     target.classList.add("stock-arriving");
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (reducedMotion()) return;
     const box = target.getBoundingClientRect();
     const x = window.innerWidth / 2;
     const y = window.innerHeight / 2;

@@ -7,6 +7,7 @@ import { createFlightTimers } from "../game/flightTimers";
 import type { Clock } from "../game/flightTimers";
 import { grainCount, grainOffset, suddenGains } from "../game/gains";
 import { onLootHome } from "../game/lootFlight";
+import { reducedMotion } from "../game/motion";
 import type { FlightKind } from "../game/lootFlight";
 import "./GainFlights.css";
 
@@ -132,7 +133,7 @@ export function GainFlights({ resources, now, rateOf, chestOpen }: Props) {
   useEffect(
     () =>
       onLootHome((launches) => {
-        const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const still = reducedMotion();
         const made: Grain[] = [];
         for (const item of launches) {
           const counter = bump(item.kind);
@@ -149,7 +150,7 @@ export function GainFlights({ resources, now, rateOf, chestOpen }: Props) {
   useEffect(() => {
     const previous = before.current;
     before.current = { resources, now };
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = reducedMotion();
     const made: Grain[] = [];
     const gains = suddenGains(RESOURCE_IDS, {
       before: previous.resources,

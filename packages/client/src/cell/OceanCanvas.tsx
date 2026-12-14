@@ -116,18 +116,20 @@ export function OceanCanvas({ scene, lang }: { readonly scene: OceanScene; reado
     const element = host.current;
     if (element === null) return;
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const light = PLATE.bone;
     const warm = PLATE.gamboge;
     const dark = PLATE.ground;
 
-    return mountPixi(element, setLook, (app, graphics) => {
+    // Ce que la planche montre : immobile, elle ne se redessine que s'il change (charte G-53).
+    const inputs = (): unknown => sceneRef.current;
+
+    return mountPixi(element, setLook, inputs, (app, graphics, now) => {
       const current = sceneRef.current;
       const wide = app.screen.width;
       const high = app.screen.height;
       const size = Math.min(wide, high);
       const cell = size / current.camera.span;
-      const t = (reducedMotion ? 0.12 : 1) * (performance.now() / 1000);
+      const t = now / 1000;
       const at = (x: number, y: number) => {
         const point = project(current.camera, x, y, high / wide);
         return { x: point.x * wide, y: point.y * high };

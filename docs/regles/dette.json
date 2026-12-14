@@ -12,7 +12,7 @@
       "packages/client/src/App.tsx › OrganelleSheet": 11,
       "packages/client/src/cell/draw.ts › drawScene": 58,
       "packages/client/src/cell/land.ts › drawLand": 7,
-      "packages/client/src/cell/OceanCanvas.tsx › (sans nom)": 24,
+      "packages/client/src/cell/OceanCanvas.tsx › (sans nom)": 23,
       "packages/client/src/cell/oceanLife.ts › drawOrganism": 2,
       "packages/client/src/cell/oceanLife.ts › drawPredator": 4,
       "packages/client/src/ui/AccountSheet.tsx › AccountSheet": 1,

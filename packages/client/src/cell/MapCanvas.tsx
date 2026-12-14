@@ -47,17 +47,19 @@ export function MapCanvas({ scene, lang }: { readonly scene: MapScene; readonly 
     const element = host.current;
     if (element === null) return;
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const tones = { sugar: PLATE.gamboge, bricks: PLATE.madder, prey: PLATE.verdigris };
     const light = PLATE.bone;
     const decor = makeDecor(sceneRef.current.seed ^ 0x51ed);
     // Chaque filament glisse en douceur entre deux mises à jour de l'état.
     let shown: number[] = [];
 
-    return mountPixi(element, setLook, (app, graphics) => {
+    // Ce que la planche montre : immobile, elle ne se redessine que s'il change (charte G-53).
+    const inputs = (): unknown => sceneRef.current;
+
+    return mountPixi(element, setLook, inputs, (app, graphics, now, still) => {
       const current = sceneRef.current;
       const size = Math.min(app.screen.width, app.screen.height);
-      const t = (reducedMotion ? 0.12 : 1) * (performance.now() / 1000);
+      const t = now / 1000;
       graphics.clear();
 
       // Le cercle gradué de l'objectif, comme autour de la cellule.
@@ -117,7 +119,7 @@ export function MapCanvas({ scene, lang }: { readonly scene: MapScene; readonly 
       const centre = size / 2;
       shown = current.filaments.map((filament, index) => {
         const before = shown[index] ?? 0;
-        return before + (filament.reach - before) * (reducedMotion ? 1 : 0.2);
+        return before + (filament.reach - before) * (still ? 1 : 0.2);
       });
       current.filaments.forEach((filament, index) => {
         const reach = shown[index] ?? 0;
