@@ -1,10 +1,11 @@
-import { MICRO, applyOrder, createPlayer, troopShown, troopUnlocked } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, troopCarry, troopShown, troopUnlocked } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { formatAmount } from "../game/text";
 import { TroopBar } from "./TroopBar";
 import { CentrosomePanel } from "./CentrosomePanel";
 
@@ -81,6 +82,9 @@ describe("le Centrosome : ce qu'on peut faire naître d'abord, les cellules ferm
       expect(sheet).toContain(word);
     }
     expect(sheet).toContain(" / h");
+    // « Porte » dit la charge du pillage, dans l'unité des ressources.
+    const carry = formatAmount(troopCarry(state, "hunter"), "fr");
+    expect(sheet).toContain(`<dt>Porte</dt><dd>${carry}</dd>`);
     expect(html).toContain("Vitesse : la même pour toutes");
   });
 

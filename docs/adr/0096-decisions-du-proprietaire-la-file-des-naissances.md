@@ -61,7 +61,9 @@ lui : les choix et leur description ont été écrits pour lui.
    base, ni le schéma de l'ordre.
 4. **La fiche d'une cellule fille.** Toucher sa ligne ouvre, dessous, son attaque, sa défense,
    ce qu'elle porte, le sucre qu'elle mange à elle seule par heure, et le temps qu'elle met à
-   naître. **Il n'y a pas de vitesse propre à chaque cellule fille dans le moteur** : la durée
+   naître. Ce qu'elle porte est la charge réelle du pillage, bonus de charge compris, dans
+   l'unité des ressources (`troopCarry`, la même règle que `partyCarry` pour un pillage ou un
+   duel). **Il n'y a pas de vitesse propre à chaque cellule fille dans le moteur** : la durée
    d'un trajet dépend de la distance et des gènes du joueur, pas de la sorte de cellule. La fiche
    le dit en une phrase au lieu d'inventer un chiffre.
 5. **Le « ×2 » se dit en mots** : « ×2 contre les amibes » (vrais termes) ou « ×2 contre les

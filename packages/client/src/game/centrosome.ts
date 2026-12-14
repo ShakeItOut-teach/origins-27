@@ -5,6 +5,7 @@
  */
 import {
   birthSchedule,
+  troopCarry,
   troopDefense,
   trainMs,
   troopUpkeepPerHour,
@@ -26,6 +27,7 @@ const HOUR_MS = 3_600_000;
 export interface TroopSheet {
   readonly attack: number;
   readonly defense: number;
+  /** Ce qu'elle porte au pillage, en millionièmes de sucre (une brique en pèse deux). */
   readonly carry: number;
   /** Ce qu'elle mange à elle seule, en millionièmes de sucre par heure. */
   readonly eatsPerHour: number;
@@ -39,7 +41,7 @@ export function troopSheet(state: PlayerState, troop: TroopId): TroopSheet {
   return {
     attack: data.power,
     defense: troopDefense(troop),
-    carry: data.carry,
+    carry: troopCarry(state, troop),
     eatsPerHour: troopUpkeepPerHour(state, troop),
     birthMs: trainMs(state, troop),
     strong: STRONG_AGAINST[troop],

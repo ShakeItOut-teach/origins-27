@@ -2,7 +2,7 @@ import type { PlayerState } from "@o27/core";
 import type { TextKey, TroopId } from "@o27/data";
 import { troopSheet } from "../game/centrosome";
 import { fillText } from "../game/researchTree";
-import { formatCount, formatDuration, formatPerHour, translate } from "../game/text";
+import { formatAmount, formatCount, formatDuration, formatPerHour, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
 
@@ -24,7 +24,7 @@ export function TroopStats({ state, lang, troop }: Props) {
   const items: readonly (readonly [TextKey, string])[] = [
     ["centro.stat.attack", formatCount(sheet.attack, lang)],
     ["centro.stat.defense", formatCount(sheet.defense, lang)],
-    ["centro.stat.carry", formatCount(sheet.carry, lang)],
+    ["centro.stat.carry", formatAmount(sheet.carry, lang)],
     ["centro.stat.birth", formatDuration(sheet.birthMs)],
   ];
   return (

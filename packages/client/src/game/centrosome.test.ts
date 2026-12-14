@@ -1,4 +1,12 @@
-import { MICRO, applyOrder, createPlayer, partyOf, trainMs, upkeepRate } from "@o27/core";
+import {
+  MICRO,
+  applyOrder,
+  createPlayer,
+  partyOf,
+  trainMs,
+  troopCarry,
+  upkeepRate,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, PREY_KINDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
@@ -107,11 +115,16 @@ describe("la fiche d'une cellule fille", () => {
     expect(sheet).toMatchObject({
       attack: data.power,
       defense: data.defense,
-      carry: data.carry,
+      carry: troopCarry(state, "carrier"),
       birthMs: trainMs(state, "carrier"),
       strong: null,
     });
     expect(troopSheet(state, "hunter").strong).toBe("soft");
+    // Ce qu'elle porte : la charge du pillage, en millionièmes, bonus de charge compris (ici, le
+    // Noyau), pas le coefficient brut.
+    expect(sheet.carry).toBeGreaterThan(data.carry * BALANCE.rivals.raid.carryPerCell * MICRO);
+    const harpoon = troopSheet({ ...state, mutations: ["harpoon"] }, "carrier");
+    expect(harpoon.carry).toBeGreaterThan(sheet.carry);
     // Une seule cellule de rang 1 mange l'entretien d'une part, à l'heure, sans l'arrondi à la
     // milliseconde que le moteur fait sur le total.
     const alone = upkeepRate({ ...state, troops: partyOf({ hunter: 1 }) }) * 3_600_000;
