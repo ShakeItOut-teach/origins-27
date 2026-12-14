@@ -3128,3 +3128,85 @@ beaucoup moins qu'annoncé ; ce qu'il a bâti reste. Pour monter son Noyau, il d
 niveau les organites que le Noyau nomme. Ses cellules filles de rang 2 à 5 ne dépendent plus du
 calendrier mais d'une recherche au Réticulum : celles que son palier lui avait déjà ouvertes
 restent à lui. Aucune saison réelle n'est ouverte aujourd'hui.
+
+## 2026-12-14 — Le lot 3, suite : les ressources redeviennent le frein (ADR 0080 ; 1A, 7A)
+
+**Intention :** tenir les quatre cibles manquées par le lot 3 sans toucher à leurs seuils. Le
+joueur présent (dix connexions, deux pillages par jour) n'a presque jamais sa réserve pleine
+dès le jour 10 (ADR 0080, décision 3) ; six pillages par jour finissent au moins 25 % devant
+aucun ; il n'est presque jamais à court ni sans rien à bâtir ; traverser sa zone coûte environ
+six heures de production (R-141). Le pilleur garde tout au rang 20 vers le jour 22-24 (1A).
+
+**Diagnostic :** avec le lot 3, au-delà du rang 13 c'est le temps des chantiers qui freinait, pas
+les ressources : la réserve du présent se remplissait dès le jour 19, et le récolteur suivait le
+pilleur à trois jours. Puis, tout étant au rang 20 au jour 21, il ne restait rien à acheter : la
+réserve était pleine à chaque connexion des six derniers jours.
+
+**Changements** (un à la fois, mesurés chacun ; outil de l'atelier
+`research_notes\apex-sans-barriere\equilibrage\lot3b\`, robots au rythme humain, 27 jours, la
+graine des tests du dépôt et les graines 1 à 10) :
+
+1. rangs 13 à 20 : prix et réserve **+27 % par rang** au lieu de +14 % (le Noyau 20 :
+   295 k de sucre et 554 k de briques bruts, au lieu de 124 k et 233 k) ;
+2. rangs 13 à 20 : durées **+21 % par rang** au lieu de +15 % (le Noyau 20 : 48 h brutes au
+   lieu de 32 h) — sans cela, le présent, limité par ses ressources, restait sans chantier
+   (« trop pauvre » 7 fois, cible 3) ;
+3. zone 3 (éclairée) : une case parcourue coûte **480 sucres** au lieu de 205 (briques 1 405,
+   inchangées). La production nette de sucre de la zone, 9 300 par heure, était montée plus
+   vite que le prix.
+
+Essais écartés (mêmes graines) : +22 % (le présent a tout au rang 20 au jour 23, réserve pleine
+22 %), +30 % (le présent n'y arrive qu'au jour 27, « trop pauvre » 9 à 14), +26 % avec des
+durées à +10 % (« trop pauvre » 12 à 14), organismes simulés 25 % plus riches (le pilleur
+nourrit trop de cellules, puis les perd : −55 % de puissance dans deux mondes sur quatre).
+
+**Mesure avant (53df1d3a) / après** — médiane (min–max) sur onze saisons (graine du dépôt, puis
+graines 1 à 10) ; « tout = 20 » : jour où le plus bas des quatorze organites atteint le rang 20.
+L'APEX du code est encore le Noyau 15 au jour 22 ; avec l'APEX du lot BP-04 (tout au rang 20,
+puis 24 h de sortie des eaux), il tombera le lendemain de « tout = 20 ».
+
+| Profil                              | Tout = 20, avant | Tout = 20, après | Étape 1 seule (+27 %) | Plus bas au jour 27, après |
+| ----------------------------------- | ---------------- | ---------------- | --------------------- | -------------------------- |
+| pilleur (10 connexions, 6 pillages) | 21 (20–21)       | 23 (22–24)       | 22                    | 20                         |
+| présent (10 connexions, 2 pillages) | 21 (21–22)       | 26 (25–26)       | 25 (25–26)            | 20                         |
+| récolteur (10 connexions, aucun)    | 24 (24–25)       | jamais           | jamais                | 18                         |
+| de passage (3 connexions)           | 26 (25–27)       | jamais           | jamais                | 18 (18–19)                 |
+| paisible (2 connexions)             | jamais           | jamais           | jamais                | 16 (16–17)                 |
+| arrivé au jour 18                   | jamais           | jamais           | jamais                | 13 (11–13)                 |
+
+Les cibles, graine des tests du dépôt (`human.test.ts`, graine 7, monde 27 ;
+`deplacements.test.ts`, graines 1 à 3) :
+
+| Cible                                            | Seuil   | Avant    | Étape 1 | Après                 |
+| ------------------------------------------------ | ------- | -------- | ------- | --------------------- |
+| Connexions sans rien à bâtir                     | ≤ 25    | 57       | 28      | 25                    |
+| Connexions trop pauvre pour rien lancer          | ≤ 3     | 0        | 7       | 1                     |
+| Réserve pleine à l'ouverture, dès le jour 10     | ≤ 10 %  | 78 / 180 | 9 / 180 | 9 / 180               |
+| Six pillages contre aucun : puissance au jour 27 | ≥ +25 % | +7 %     | +28 %   | +35 % (4ᵉ contre 13ᵉ) |
+| Traverser la zone 3 : heures de sucre            | 4 à 8 h | 2,5 h    | 2,5 h   | 6,0 h                 |
+
+Sur les dix autres saisons : réserve pleine 9 à 15 connexions sur 180 ; pilleur +45 % à +55 %
+devant le récolteur ; « trop pauvre » 0 à 2 ; « sans rien à bâtir » 19 à 29, toutes au jour où
+les derniers chantiers sont en file ou après que tout est au rang 20. Pillages gagnés / perdus
+inchangés (pilleur 156 / 0, présent 52 / 0, de passage 26 / 0).
+
+**Ce que cela change pour les décisions du propriétaire :**
+
+- 1A tient pour le pilleur (tout au rang 20 au jour 23, l'APEX au jour 24 une fois BP-04 codé ;
+  une saison sur onze au jour 25). Il est toujours devant le présent.
+- Le présent qui pille deux fois par jour finit au jour 26 (APEX au jour 27) : piller paie
+  vraiment (ADR 0080). C'est la cible « réserve presque jamais pleine » qui l'impose : une fois
+  tout au rang 20, il n'y a plus rien à acheter et la réserve se remplit en un jour ; elle ne
+  tient que si le présent finit vers le jour 26.
+- Le joueur de passage (trois connexions) n'a plus tout au rang 20 en fin de saison (plus bas
+  organite 18-19) : il perd l'APEX du jour 26-27 que le lot 3 lui donnait neuf fois sur dix. La
+  cible de l'ADR 0080 l'emporte sur ce souhait (7A dit « si possible »). Question posée au
+  propriétaire.
+
+**Marge faible :** la cible « sans rien à bâtir » passe à 25 pour 25 sur la graine des tests.
+Ces connexions tombent toutes en toute fin de chantiers ou après que tout est au rang 20 ; c'est
+la fin de saison (lot du tournoi, BP-05) qui doit les occuper.
+
+**Ce qu'un joueur en ligne verra.** Les rangs 13 à 20 coûtent plus et durent un peu plus
+qu'annoncé hier ; ce qu'il a bâti reste, ses chantiers en cours aussi. Se déplacer dans la zone
+éclairée coûte plus de sucre. Aucune saison réelle n'est ouverte aujourd'hui.
