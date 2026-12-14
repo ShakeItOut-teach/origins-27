@@ -5,6 +5,7 @@ import { createPart } from "../game/lazyPart";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { MapView as MapViewNow } from "./MapView";
 import { OnDemand } from "./OnDemand";
+import type { ResearchView as ResearchViewNow } from "./ResearchView";
 import type { RivalsView as RivalsViewNow } from "./RivalsView";
 import type { SanctionSheet as SanctionSheetNow } from "./SanctionSheet";
 import type { StatsPanel as StatsPanelNow } from "./StatsPanel";
@@ -23,6 +24,9 @@ const linkArrival = createPart(() =>
   import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
 );
 const mapView = createPart(() => import("./MapView").then((module) => module.MapView));
+const researchView = createPart(() =>
+  import("./ResearchView").then((module) => module.ResearchView),
+);
 const rivalsView = createPart(() => import("./RivalsView").then((module) => module.RivalsView));
 const sanctionSheet = createPart(() =>
   import("./SanctionSheet").then((module) => module.SanctionSheet),
@@ -67,6 +71,14 @@ export function LinkArrivalSheet(props: ComponentProps<typeof LinkArrivalNow>) {
 /** La goutte et l'océan : ils n'existent qu'à partir de leur palier. */
 export function MapView(props: ComponentProps<typeof MapViewNow>) {
   return <OnDemand part={mapView} props={props} />;
+}
+
+/**
+ * L'onglet Évoluer, ses arbres et ses aides repliées : il n'existe qu'à partir de son palier
+ * (ADR 0062).
+ */
+export function ResearchView(props: ComponentProps<typeof ResearchViewNow>) {
+  return <OnDemand part={researchView} props={props} />;
 }
 
 /** Les rivaux : ils n'existent qu'à partir de leur palier. */
