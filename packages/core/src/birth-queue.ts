@@ -94,10 +94,11 @@ export function dropLastBirths(state: PlayerState, count: number, paid: Paid): P
   const last = queue.at(-1);
   if (last !== undefined) {
     const left = last.count - count;
-    const refund = Object.fromEntries(
+    // Ce que le lot garde payé une fois les cellules annulées retirées : le reste de son prix.
+    const stillPaid = Object.fromEntries(
       RESOURCE_IDS.map((id) => [id, Math.max(0, last.paid[id] - paid[id])]),
     ) as Record<ResourceId, number>;
-    const kept: QueuedTraining[] = left > 0 ? [{ ...last, count: left, paid: refund }] : [];
+    const kept: QueuedTraining[] = left > 0 ? [{ ...last, count: left, paid: stillPaid }] : [];
     return { ...state, trainingQueue: [...queue.slice(0, -1), ...kept] };
   }
   const training = state.training;
