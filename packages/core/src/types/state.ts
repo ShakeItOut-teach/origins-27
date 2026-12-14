@@ -132,7 +132,6 @@ export interface Expedition {
   readonly cancelled: boolean;
 }
 
-/** Des cellules filles en train de naître, l'une après l'autre. */
 /** L'évolution que le Noyau est en train d'exprimer. */
 export interface Research {
   readonly evolution: EvolutionId;
@@ -147,6 +146,7 @@ export interface Companion {
   readonly genes: Readonly<Record<GeneFamily, number>>;
 }
 
+/** Des cellules filles en train de naître, l'une après l'autre. */
 export interface Training {
   readonly troop: TroopId;
   readonly remaining: number;

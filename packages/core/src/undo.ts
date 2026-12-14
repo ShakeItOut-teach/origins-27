@@ -6,7 +6,7 @@
  */
 import { RESOURCE_IDS } from "@o27/data";
 import type { UndoTarget } from "@o27/data";
-import type { OrderErrorCode, PlayerState, Step } from "./types";
+import type { OrderErrorCode, PlayerState, Step, UndoWindow } from "./types";
 import { undoWindow } from "./undo-window";
 
 /** Ce que l'annulation retire de l'état : le chantier (la file est vide), l'évolution, les naissances. */
@@ -26,4 +26,18 @@ export function undoStart(
   const resources = { ...state.resources };
   for (const id of RESOURCE_IDS) resources[id] += undo.paid[id];
   return withdraw({ ...state, resources, undo: null }, target);
+}
+
+/**
+ * L'instant où la fenêtre se ferme : la fin de la minute, ou plus tôt si ce qui a été lancé
+ * avance avant (la première naissance, la fin du chantier ou de l'évolution).
+ */
+export function undoClosesAt(state: PlayerState, undo: UndoWindow): number {
+  const moves =
+    undo.target === "construction"
+      ? state.construction?.endsAt
+      : undo.target === "research"
+        ? state.research?.endsAt
+        : state.training?.nextAt;
+  return Math.min(undo.until, moves ?? undo.until);
 }

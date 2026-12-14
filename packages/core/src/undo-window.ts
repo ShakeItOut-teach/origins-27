@@ -46,17 +46,3 @@ export function undoWindow(state: PlayerState): UndoWindow | null {
 export function closeStaleUndo(state: PlayerState): PlayerState {
   return state.undo !== null && undoWindow(state) === null ? { ...state, undo: null } : state;
 }
-
-/**
- * L'instant où la fenêtre se ferme : la fin de la minute, ou plus tôt si ce qui a été lancé
- * avance avant (la première naissance, la fin du chantier ou de l'évolution).
- */
-export function undoClosesAt(state: PlayerState, undo: UndoWindow): number {
-  const moves =
-    undo.target === "construction"
-      ? state.construction?.endsAt
-      : undo.target === "research"
-        ? state.research?.endsAt
-        : state.training?.nextAt;
-  return Math.min(undo.until, moves ?? undo.until);
-}

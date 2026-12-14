@@ -19,6 +19,7 @@ import {
 import type { CounterId, MutationId, OrganelleId, ResourceId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
+import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
 import { noChoices } from "./paths";
 import {
   LATER_TROOPS,
@@ -47,7 +48,6 @@ import type {
   Hunt,
   PlayerState,
   Raid,
-  Training,
 } from "./types";
 
 function fill<K extends string>(keys: readonly K[], value: number): Record<K, number> {
@@ -327,14 +327,7 @@ export function serializeState(state: PlayerState): string {
     nightReadyAt: state.nightReadyAt,
     troops: writeTroops(state.troops),
     ...writePaths(state),
-    training:
-      state.training === null
-        ? null
-        : {
-            troop: state.training.troop,
-            remaining: state.training.remaining,
-            nextAt: state.training.nextAt,
-          },
+    training: writeTraining(state.training),
     hunt:
       state.hunt === null
         ? null
@@ -552,17 +545,6 @@ function readPlaceTimes(value: unknown): Record<string, number> {
     result[id] = readyAt;
   }
   return result;
-}
-
-function readTraining(value: unknown): Training | null {
-  if (value === null) return null;
-  if (!isRecord(value)) throw new TypeError("sauvegarde invalide : naissances");
-  const troop = TROOP_IDS.find((id) => id === value.troop);
-  const { remaining, nextAt } = value;
-  if (troop === undefined || !isCount(remaining) || remaining < 1 || !isCount(nextAt)) {
-    throw new TypeError("sauvegarde invalide : naissances");
-  }
-  return { troop, remaining, nextAt };
 }
 
 function readHunt(value: unknown): Hunt | null {
@@ -793,11 +775,7 @@ export function needsWorldPlace(text: string): boolean {
 export function deserializeState(text: string, world?: WorldPlace): PlayerState {
   const raw: unknown = JSON.parse(text);
   const version = raw !== null && isRecord(raw) ? raw.version : undefined;
-  if (
-    !isRecord(raw) ||
-    typeof version !== "number" ||
-    ![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21].includes(version)
-  ) {
+  if (!isRecord(raw) || typeof version !== "number" || !KNOWN_VERSIONS.includes(version)) {
     throw new TypeError("sauvegarde invalide : version");
   }
   const old = version === 1;

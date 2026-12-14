@@ -46,7 +46,8 @@ export type {
   Step,
 } from "./types";
 export { advance } from "./advance";
-export { undoClosesAt, undoWindow } from "./undo-window";
+export { undoClosesAt } from "./undo";
+export { undoWindow } from "./undo-window";
 export {
   CROWD_MAX_TAKEN,
   benchOf,
