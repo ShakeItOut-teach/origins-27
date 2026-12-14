@@ -1,0 +1,99 @@
+/*
+ * Les rangs des cellules filles, en tête de la recherche militaire : une page d'atlas, pas une
+ * boîte (G-49). Un intertitre en petites capitales entre deux filets, puis des lignes séparées
+ * d'un filet fin : le rang acquis (son chiffre sur une étiquette de papier cerclée, G-06), la
+ * recherche en cours ou le rang suivant. Les chiffres sont en Plex Mono.
+ */
+.rank-research {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.rank-research-title {
+  margin: 0;
+  padding: var(--space-1) 0;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--font-size-2);
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+
+.rank-research-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--font-size-3);
+}
+
+.rank-research-tag {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper) var(--paper-grain);
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.rank-research-timer {
+  color: var(--ink-soft);
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+  font-weight: 500;
+}
+
+.rank-research-next {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.rank-research-name {
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: var(--font-size-4);
+  font-weight: 600;
+}
+
+.rank-research-opens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--font-size-3);
+}
+
+.rank-research-troops {
+  display: contents;
+}
+
+.rank-research-troop {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.rank-research-troop svg {
+  width: 20px;
+  height: 20px;
+}
+
+.rank-research-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}

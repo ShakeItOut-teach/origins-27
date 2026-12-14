@@ -12,6 +12,26 @@ describe("la note d'une recherche achevée", () => {
     expect(note).toEqual({ kind: "evolution", evolution: "venom", level: 3 });
   });
 
+  it("un rang de cellules filles acquis donne sa note (lot 3)", () => {
+    expect(doneNoteOf({ type: "troopRankDone", at: AT, rank: 3 })).toEqual({
+      kind: "rank",
+      rank: 3,
+    });
+  });
+
+  it("la note d'un rang le nomme, et dit que ses cellules filles peuvent naître", () => {
+    const html = renderToStaticMarkup(
+      createElement(DoneNote, {
+        note: { kind: "rank", rank: 3 },
+        lang: "fr",
+        onClose: () => undefined,
+      }),
+    );
+    expect(html).toContain('data-testid="rank-note"');
+    expect(html).toContain("Rang 3 acquis");
+    expect(html).toContain("Ses cellules filles rejoignent la liste des naissances.");
+  });
+
   it("un autre événement ne donne aucune note", () => {
     expect(doneNoteOf({ type: "harvested", at: AT, amount: 1 })).toBeNull();
   });

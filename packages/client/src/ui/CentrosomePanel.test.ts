@@ -197,3 +197,18 @@ describe("ce qu'une naissance ajoute à l'entretien, dans la barre (ADR 0103)", 
     );
   });
 });
+
+describe("le chemin du rang suivant, sous les cellules filles (lot 3, F-03)", () => {
+  it("le rang 2 acquis : le rang 3 se recherche au Réticulum, et ses cellules n'ont pas de ligne", () => {
+    const html = panel(player(true));
+    expect(html).toMatch(
+      /<button type="button" class="link-button rank-path" data-testid="rank-path">.*Rang 3\s: recherche au Réticulum rugueux<\/button>/,
+    );
+    expect(html).toContain('data-glyph="organelle-reticulum"');
+    expect(html).not.toContain('data-testid="train-rotifer"');
+  });
+
+  it("tous les rangs acquis : plus de chemin", () => {
+    expect(panel({ ...player(true), troopRank: 5 })).not.toContain('data-testid="rank-path"');
+  });
+});

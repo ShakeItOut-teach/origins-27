@@ -40,6 +40,7 @@ const BY_EVENT: Partial<Record<GameEvent["type"], Cue>> = {
   constructionQueued: "build",
   constructionDone: "buildDone",
   evolutionDone: "buildDone",
+  troopRankDone: "buildDone",
   drillLearned: "buildDone",
   mutationChosen: "buildDone",
   mutationBought: "buildDone",

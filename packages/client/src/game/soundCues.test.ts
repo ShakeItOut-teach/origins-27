@@ -57,6 +57,10 @@ describe("le son d'un événement (ADR 0071)", () => {
     expect(eventCue(opened(true))).toBeNull();
   });
 
+  it("un rang de cellules filles acquis sonne comme une recherche finie (G-22)", () => {
+    expect(eventCue({ type: "troopRankDone", at: 0, rank: 3 })).toBe("buildDone");
+  });
+
   it("un chantier fini a son son ; un départ annulé n'en a pas", () => {
     const organelle = ORGANELLE_IDS[0];
     expect(eventCue({ type: "constructionDone", at: 0, organelle, level: 2 })).toBe("buildDone");

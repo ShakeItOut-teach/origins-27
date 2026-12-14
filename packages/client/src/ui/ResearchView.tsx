@@ -14,6 +14,7 @@ import { GenesPanel } from "./GenesPanel";
 import { HelpFold } from "./HelpFold";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { PageHead } from "./PageHead";
+import { RankResearch } from "./RankResearch";
 import "./ResearchView.css";
 
 interface Props {
@@ -31,7 +32,8 @@ interface Props {
 
 /**
  * L'onglet Évoluer : tout ce qui fait évoluer l'organisme, au même endroit. Les évolutions
- * de la cellule, la recherche militaire, les gènes et le compagnon : une rubrique à la fois,
+ * de la cellule, la recherche militaire (les rangs des cellules filles, puis les pouvoirs), les
+ * gènes et le compagnon : une rubrique à la fois,
  * choisie dans la rangée des rubriques de l'onglet (ADR 0062).
  */
 export function ResearchView({
@@ -95,7 +97,10 @@ export function ResearchView({
           </>
         )}
         {part === "troops" && (
-          <DrillPanel state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
+          <>
+            <RankResearch state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
+            <DrillPanel state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
+          </>
         )}
         {part === "genes" && (
           <GenesPanel state={state} lang={lang} families={families} onOrder={onOrder} />

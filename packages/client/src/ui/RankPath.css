@@ -1,0 +1,18 @@
+/*
+ * Le chemin du rang suivant, au Centrosome : un lien souligné à l'encre, précédé du pictogramme
+ * gravé du Réticulum en 20 px (G-05), là où la recherche se fait.
+ */
+.rank-path {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch);
+  padding: 0;
+  text-align: left;
+}
+
+.rank-path .organelle-glyph {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
