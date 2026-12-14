@@ -96,8 +96,9 @@ passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) ra
    l'organite dont la fiche porte le bouton. Depuis le lot 3 (ADR 0104, décision 6B ; ADR 0107),
    un niveau de cellules filles se recherche au Réticulum : « Cellules filles, niveau 2 » mène à
    Évoluer · Troupes, sur le bouton « Rechercher le niveau 2 » (repère `rankResearch`) ; tant
-   qu'un organite manque, le refus le nomme, et le cadre passe par son lien
-   (`missingOrganelle`), puis par le bouton de sa fiche (`sheetAction`). « Des cellules filles
+   qu'un organite manque, le refus du bloc des niveaux le nomme, et le cadre passe par son lien
+   (`rankMissing` : ce refus-là seulement, pas celui de la fiche du pouvoir militaire juste
+   au-dessus), puis par le bouton de sa fiche (`sheetAction`). « Des cellules filles
    plus fortes » mène au même endroit, où les niveaux suivants se recherchent un à la fois.
    « Attaquer un rival » et « Espionner » n'entourent jamais un rival qu'on ne
    peut pas attaquer : un allié, un organisme encore sur ses gardes, ou une espèce humaine
