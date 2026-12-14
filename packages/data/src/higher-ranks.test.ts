@@ -34,3 +34,17 @@ describe("les rangs supérieurs en deux temps (lot 3, ADR 0104 et 0106)", () => 
     expect(BalanceSchema.safeParse(withHigherRanks(slower)).success).toBe(false);
   });
 });
+
+describe("l'APEX demande tous les organites à un niveau atteignable (ADR 0104, BP-04)", () => {
+  const at = (allBuildingsLevel: number) =>
+    BalanceSchema.safeParse({ ...BALANCE, apex: { ...BALANCE.apex, allBuildingsLevel } }).success;
+
+  it("au plus haut rang : le 20 sur 20 du propriétaire", () => {
+    expect(BALANCE.apex.allBuildingsLevel).toBe(BALANCE.higherRanks.maxLevel);
+    expect(at(BALANCE.higherRanks.maxLevel)).toBe(true);
+  });
+
+  it("jamais au-delà du plus haut rang : personne n'y arriverait", () => {
+    expect(at(BALANCE.higherRanks.maxLevel + 1)).toBe(false);
+  });
+});

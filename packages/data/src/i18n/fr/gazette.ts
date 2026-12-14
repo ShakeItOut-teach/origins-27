@@ -141,7 +141,7 @@ export const frGazette = {
 
   "label.apex": "Course à l’APEX",
   "apex.text":
-    "Aucune forme aquatique ne gagne : pour finir la saison, votre lignée doit sortir des eaux. Elle le peut depuis la zone éclairée, avec un Noyau de niveau {n}.",
+    "Aucune forme aquatique ne gagne\u00A0: pour finir la saison, votre lignée doit sortir des eaux. Elle le peut depuis la zone éclairée, avec tous vos organites au niveau {n}.",
   "apex.lineage": "Vos gènes dessinent",
   "apex.arrived": "déjà sortis des eaux",
   "action.leaveWater": "Sortir des eaux",
@@ -149,7 +149,6 @@ export const frGazette = {
   "apex.done": "Votre lignée a pris pied sur la terre ferme",
   "apex.place": "{n}e à sortir des eaux",
   "apex.needsZone": "Il faut d’abord atteindre la zone éclairée.",
-  "apex.needsNucleus": "Il faut un Noyau de niveau {n}.",
   "apex.rewards": "Récompenses à l’arrivée",
   "apex.band": "Place {a}",
   "apex.bandTo": "Places {a} à {b}",

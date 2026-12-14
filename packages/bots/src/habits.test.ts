@@ -34,6 +34,16 @@ describe("la course à la sortie des eaux", () => {
     expect(racing(out)).toBe(true);
     expect(racing({ ...out, apex: { endsAt: START, place: 1 } })).toBe(false);
   });
+
+  it("pendant la course, le Noyau ne passe pas devant : tout au rang 20, le moins avancé d'abord", () => {
+    const out = at(BALANCE.apex.tier, 3);
+    const organelles = { ...out.organelles };
+    for (const id of ORGANELLE_IDS) organelles[id] = 16;
+    const state = { ...out, organelles: { ...organelles, nucleus: 14, golgi: 12 } };
+    const { first, open } = buildPriority(state, []);
+    expect(first).not.toContain("nucleus");
+    expect(open.slice(0, 2)).toEqual(["golgi", "nucleus"]);
+  });
 });
 
 describe("les quatorze bâtiments (ADR 0104)", () => {

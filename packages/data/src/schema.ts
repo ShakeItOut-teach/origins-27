@@ -361,8 +361,11 @@ const BalanceFields = z.strictObject({
   /** La course à l'APEX : sortir des eaux depuis la dernière zone, et arriver avant les autres. */
   apex: z.strictObject({
     tier: positiveInt,
-    /** Niveau du Noyau qu'il faut pour sortir des eaux. */
-    nucleusLevel: positiveInt,
+    /**
+     * Le niveau qu'il faut à chacun des organites pour sortir des eaux : « l'APEX c'est le 20 sur
+     * 20 » (ADR 0104). Jamais au-delà du plus haut rang.
+     */
+    allBuildingsLevel: positiveInt,
     cost: z.strictObject({ sugar: positiveInt, bricks: positiveInt, proteins: positiveInt }),
     hours: positiveInt,
     /**
@@ -556,10 +559,16 @@ function lateRanksFit(balance: z.infer<typeof BalanceFields>): boolean {
   return late.fromLevel > origin && late.fromLevel <= balance.higherRanks.maxLevel;
 }
 
+/** L'APEX demande un niveau que tous les organites peuvent atteindre. */
+function apexReachable(balance: z.infer<typeof BalanceFields>): boolean {
+  return balance.apex.allBuildingsLevel <= balance.higherRanks.maxLevel;
+}
+
 export const BalanceSchema = BalanceFields.refine(evolutionsKeepSome)
   .refine(helpStaysShort)
   .refine(lateRanksFit)
-  .refine(troopRanksHold);
+  .refine(troopRanksHold)
+  .refine(apexReachable);
 export type Balance = z.infer<typeof BalanceSchema>;
 export type OrganelleData = z.infer<typeof OrganelleSchema>;
 export type MutationData = z.infer<typeof MutationSchema>;

@@ -29,9 +29,9 @@ export const BUILD_ORDER: readonly OrganelleId[] = [
 ];
 
 /**
- * La course à la sortie des eaux : le Noyau et la Vacuole passent devant le reste. Elle commence
- * à l'approche du palier de l'APEX, une fois près de la surface (zone crépusculaire) : sans date
- * d'ouverture, on bâtit d'abord de quoi produire au lieu d'économiser pour un Noyau trop cher.
+ * La course à la sortie des eaux : la Vacuole passe devant le reste. Elle commence à l'approche
+ * du palier de l'APEX, une fois près de la surface (zone crépusculaire) : avant, on bâtit d'abord
+ * de quoi produire au lieu d'économiser pour une réserve à la taille de la sortie.
  */
 export function racing(state: PlayerState): boolean {
   return state.tier >= BALANCE.apex.tier - 2 && state.zone >= ZONE_COUNT - 2 && state.apex === null;
@@ -58,13 +58,13 @@ export function buildPriority(
   const even = BUILD_ORDER.filter((id) => BALANCE.organelles[id].tier <= state.tier).sort(
     (one, other) => plannedLevel(state, one) - plannedLevel(state, other),
   );
-  // Pour sortir des eaux, il faut un Noyau évolué et une Vacuole assez grande pour son prix.
+  // Pour sortir des eaux, il faut tous les organites au rang 20 (ADR 0104) : monter le moins
+  // avancé d'abord est déjà la course. Seule la Vacuole passe devant, assez grande pour le prix.
   const race = racing(state);
   const first: OrganelleId[] = lacking
     .filter((need) => plannedLevel(state, need.organelle) < need.level)
     .map((need) => need.organelle)
     .sort((one, other) => plannedLevel(state, one) - plannedLevel(state, other));
-  if (race && plannedLevel(state, "nucleus") < BALANCE.apex.nucleusLevel) first.push("nucleus");
   if (race && capacity(state, "sugar") < BALANCE.apex.cost.sugar * MICRO) first.push("vacuole");
   return { first, open: [...first, ...even.filter((id) => !first.includes(id))] };
 }

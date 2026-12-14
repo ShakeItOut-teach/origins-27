@@ -245,7 +245,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   },
   apex: {
     tier: 12,
-    nucleusLevel: 15,
+    allBuildingsLevel: 20,
     cost: { sugar: 20000, bricks: 15000, proteins: 1200 },
     hours: 24,
     simulated: { firstDay: 22, perDay: 40 },

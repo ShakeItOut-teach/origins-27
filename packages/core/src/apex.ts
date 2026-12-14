@@ -1,16 +1,17 @@
 /**
  * La course à l'APEX : la fin de la saison se joue sur la terre ferme. Depuis la zone éclairée,
- * avec un Noyau assez évolué, la lignée du joueur peut sortir des eaux. C'est long et très
+ * avec ses quatorze organites au niveau 20 (« l'APEX c'est le 20 sur 20 », ADR 0104), la lignée
+ * du joueur peut sortir des eaux, quel que soit le jour (décision 2A). C'est long et très
  * cher ; les premiers arrivés sont les mieux récompensés. La lignée qui prend pied sur la
  * terre dépend des gènes que le joueur a travaillés : aucune forme aquatique ne gagne.
  */
-import { BALANCE, GENE_FAMILIES, RESOURCE_IDS } from "@o27/data";
+import { BALANCE, GENE_FAMILIES, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
 import type { ApexLineage, GeneFamily, ResourceId } from "@o27/data";
 import { earnChest } from "./chests";
 import { familyGenes } from "./genes";
 import { ZONE_COUNT, rankOf } from "./ocean";
 import { DAY_MS, MICRO } from "./types";
-import type { GameEvent, OrderErrorCode, PlayerState, Step } from "./types";
+import type { GameEvent, OrderErrorCode, OrganelleNeed, PlayerState, Step } from "./types";
 
 const RULES = BALANCE.apex;
 /** Le rythme des organismes simulés qui sortent des eaux : il ne s'applique qu'à eux. */
@@ -64,16 +65,34 @@ export function apexLineage(state: PlayerState): ApexLineage {
 export interface ApexOffer {
   readonly cost: Readonly<Record<ResourceId, number>>;
   readonly durationMs: number;
-  readonly blocked: "locked" | "needsNucleus" | "zoneClosed" | "busy" | null;
+  readonly blocked: "locked" | "needsOrganelle" | "zoneClosed" | "busy" | null;
+  /** Avec `needsOrganelle` : les organites sous le niveau demandé, le moins avancé d'abord. */
+  readonly missing: readonly OrganelleNeed[];
+}
+
+/**
+ * Les organites qui ne sont pas encore au niveau de l'APEX, le moins avancé d'abord (à égalité,
+ * l'ordre de la table). Le niveau bâti compte : un chantier en cours ne suffit pas.
+ */
+function apexNeeds(state: PlayerState): OrganelleNeed[] {
+  const level = RULES.allBuildingsLevel;
+  return ORGANELLE_IDS.filter((id) => state.organelles[id] < level)
+    .sort((one, other) => state.organelles[one] - state.organelles[other])
+    .map((organelle) => ({ organelle, level }));
+}
+
+/** Ce qui empêche de sortir des eaux, dans l'ordre : palier, sortie en cours, zone, organites. */
+function apexBlock(state: PlayerState, missing: readonly OrganelleNeed[]): ApexOffer["blocked"] {
+  if (state.tier < RULES.tier) return "locked";
+  if (state.apex !== null) return "busy";
+  if (state.zone < ZONE_COUNT - 1) return "zoneClosed";
+  return missing.length > 0 ? "needsOrganelle" : null;
 }
 
 /** Ce qu'il faut pour sortir des eaux. */
 export function apexOffer(state: PlayerState): ApexOffer {
-  let blocked: ApexOffer["blocked"] = null;
-  if (state.tier < RULES.tier) blocked = "locked";
-  else if (state.apex !== null) blocked = "busy";
-  else if (state.zone < ZONE_COUNT - 1) blocked = "zoneClosed";
-  else if (state.organelles.nucleus < RULES.nucleusLevel) blocked = "needsNucleus";
+  const needs = apexNeeds(state);
+  const blocked = apexBlock(state, needs);
   return {
     cost: {
       sugar: RULES.cost.sugar * MICRO,
@@ -82,12 +101,16 @@ export function apexOffer(state: PlayerState): ApexOffer {
     },
     durationMs: RULES.hours * HOUR_MS,
     blocked,
+    missing: blocked === "needsOrganelle" ? needs : [],
   };
 }
 
 /** Lancer la sortie des eaux. */
-export function leaveWater(state: PlayerState): Step | { readonly error: OrderErrorCode } {
+export function leaveWater(
+  state: PlayerState,
+): Step | { readonly error: OrderErrorCode; readonly missing?: readonly OrganelleNeed[] } {
   const offer = apexOffer(state);
+  if (offer.blocked === "needsOrganelle") return { error: offer.blocked, missing: offer.missing };
   if (offer.blocked !== null) return { error: offer.blocked };
   if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) {
     return { error: "insufficient" };

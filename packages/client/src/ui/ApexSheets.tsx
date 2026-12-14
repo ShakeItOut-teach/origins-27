@@ -5,6 +5,7 @@ import type { Order, TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
 import { apexFigureSrc } from "../game/apexFigure";
 import { noteGesture } from "../game/gestures";
+import { missingText } from "../game/organelle-needs";
 import { NO_FILTER, filterPlates } from "../game/museumFilter";
 import { formatAmount, formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -43,9 +44,8 @@ export function ApexSheet(
   });
   let blocked: string | null = null;
   if (offer.blocked === "zoneClosed") blocked = t("apex.needsZone");
-  else if (offer.blocked === "needsNucleus") {
-    blocked = t("apex.needsNucleus").replace("{n}", String(RULES.nucleusLevel));
-  } else if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) {
+  else if (offer.blocked === "needsOrganelle") blocked = missingText(lang, offer.missing);
+  else if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) {
     blocked = t("state.missing");
   }
   return (
@@ -55,7 +55,7 @@ export function ApexSheet(
       closeLabel={t("action.close")}
       onClose={onClose}
     >
-      <p className="sheet-role">{t("apex.text").replace("{n}", String(RULES.nucleusLevel))}</p>
+      <p className="sheet-role">{t("apex.text").replace("{n}", String(RULES.allBuildingsLevel))}</p>
       <aside className="fossil" data-testid="apex-lineage" data-lineage={lineage}>
         <p className="gazette-kicker">{t("apex.lineage")}</p>
         {/* L'image de la lignée (ADR 0065). Le nom la décrit déjà. */}

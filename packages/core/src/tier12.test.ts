@@ -1,5 +1,5 @@
-import { APEX_LINEAGES, BALANCE } from "@o27/data";
-import type { MutationId } from "@o27/data";
+import { APEX_LINEAGES, BALANCE, ORGANELLE_IDS } from "@o27/data";
+import type { MutationId, OrganelleId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   DAY_MS,
@@ -22,6 +22,13 @@ import type { PlayerState } from "./index";
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
 const RULES = BALANCE.apex;
+const TOP = RULES.allBuildingsLevel;
+
+/** Les quatorze organites au niveau que l'APEX demande. */
+const ALL_AT_TOP = Object.fromEntries(ORGANELLE_IDS.map((id) => [id, TOP])) as Record<
+  OrganelleId,
+  number
+>;
 
 /** Un joueur prêt à sortir des eaux, à une heure du jour demandé. */
 function player(day: number, patch: Partial<PlayerState> = {}): PlayerState {
@@ -41,12 +48,7 @@ function player(day: number, patch: Partial<PlayerState> = {}): PlayerState {
         huntsWon: 1,
       },
       mutations: ["thrift"],
-      organelles: {
-        ...base.organelles,
-        mitochondrion: 5,
-        vacuole: 5,
-        nucleus: RULES.nucleusLevel,
-      },
+      organelles: ALL_AT_TOP,
       resources: { sugar: 10 ** 12, bricks: 10 ** 12, proteins: 10 ** 12 },
       troops: partyOf({ hunter: 20 }),
       shieldUntil: now + 40 * DAY_MS,
@@ -76,11 +78,68 @@ describe("palier 12 : la course à l'APEX", () => {
     expect(apexOffer(open).blocked).toBeNull();
   });
 
-  it("il faut la zone éclairée, un Noyau évolué et de très grosses réserves", () => {
+  it("il faut la zone éclairée et les quatorze organites au niveau 20", () => {
     const state = player(22);
+    expect(TOP).toBe(20);
+    expect(apexOffer(state)).toMatchObject({ blocked: null, missing: [] });
     expect(apexOffer({ ...state, zone: 2 }).blocked).toBe("zoneClosed");
-    const low = { ...state, organelles: { ...state.organelles, nucleus: RULES.nucleusLevel - 1 } };
-    expect(apexOffer(low).blocked).toBe("needsNucleus");
+  });
+
+  it("un seul organite sous le niveau 20 : refusé, et le refus nomme ce qui manque", () => {
+    const state = player(22);
+    const low = { ...state, organelles: { ...state.organelles, nucleus: TOP - 1 } };
+    const missing = [{ organelle: "nucleus", level: TOP }];
+    expect(apexOffer(low)).toMatchObject({ blocked: "needsOrganelle", missing });
+    expect(applyOrder(low, { type: "leaveWater" }, state.now)).toEqual({
+      ok: false,
+      error: "needsOrganelle",
+      missing,
+    });
+  });
+
+  it("le refus nomme tous ceux qui manquent, le moins avancé d'abord, puis l'ordre de la table", () => {
+    const state = player(22);
+    const organelles = { ...state.organelles, ribosome: 17, plasmid: 12, nucleus: 19, cilia: 17 };
+    expect(apexOffer({ ...state, organelles }).missing).toEqual([
+      { organelle: "plasmid", level: TOP },
+      { organelle: "cilia", level: TOP },
+      { organelle: "ribosome", level: TOP },
+      { organelle: "nucleus", level: TOP },
+    ]);
+  });
+
+  it("le niveau bâti compte : un chantier en cours vers le 20 ne suffit pas", () => {
+    const state = player(22);
+    const organelles = { ...state.organelles, vacuole: TOP - 1 };
+    const building = {
+      ...state,
+      organelles,
+      construction: {
+        organelle: "vacuole" as const,
+        toLevel: TOP,
+        endsAt: state.now + HOUR,
+        helped: false,
+      },
+    };
+    expect(apexOffer(building)).toMatchObject({
+      blocked: "needsOrganelle",
+      missing: [{ organelle: "vacuole", level: TOP }],
+    });
+  });
+
+  it("l'ordre des refus : palier, sortie en cours, zone, puis organites", () => {
+    const state = player(22);
+    const low = { ...state, organelles: { ...state.organelles, nucleus: 1 } };
+    expect(apexOffer({ ...low, tier: 11 })).toMatchObject({ blocked: "locked", missing: [] });
+    expect(apexOffer({ ...low, apex: { endsAt: state.now + HOUR, place: 0 } }).blocked).toBe(
+      "busy",
+    );
+    expect(apexOffer({ ...low, zone: 2 })).toMatchObject({ blocked: "zoneClosed", missing: [] });
+    expect(apexOffer(low).blocked).toBe("needsOrganelle");
+  });
+
+  it("au-delà, de très grosses réserves", () => {
+    const state = player(22);
     const poor = { ...state, resources: { sugar: 0, bricks: 0, proteins: 0 } };
     expect(applyOrder(poor, { type: "leaveWater" }, state.now)).toEqual({
       ok: false,
