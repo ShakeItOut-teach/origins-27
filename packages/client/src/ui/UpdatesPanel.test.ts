@@ -1,26 +1,11 @@
 import { MAX_RELEASED_TIER } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
-import { countGesturesOn, pendingGestures } from "../game/gestures";
-import { UpdatesPanel, openUpdates } from "./UpdatesPanel";
-
-function memory() {
-  const items = new Map<string, string>();
-  return {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => {
-      items.set(key, value);
-    },
-  };
-}
+import { describe, expect, it } from "vitest";
+import { UpdatesPanel } from "./UpdatesPanel";
 
 const page = (lang: "fr" | "en", tier = MAX_RELEASED_TIER) =>
   renderToStaticMarkup(createElement(UpdatesPanel, { lang, tier }));
-
-afterEach(() => {
-  countGesturesOn(null);
-});
 
 describe("la page « Nouveautés » (ADR 0100, point 8)", () => {
   it("un titre par jour, sa date lisible par la machine, une liste de lignes", () => {
@@ -41,14 +26,5 @@ describe("la page « Nouveautés » (ADR 0100, point 8)", () => {
   it("un débutant n'y lit pas ce qu'il n'a pas débloqué (règle F-03)", () => {
     expect(page("fr", 0)).not.toContain("cellule fille");
     expect(page("fr", MAX_RELEASED_TIER)).toContain("cellule fille");
-  });
-
-  it("l'entrée du menu ouvre la page et compte son ouverture (règle C-17)", () => {
-    const shelf = memory();
-    countGesturesOn(shelf);
-    const opened: string[] = [];
-    openUpdates((panel) => opened.push(panel));
-    expect(opened).toEqual(["updates"]);
-    expect(pendingGestures(shelf)).toEqual({ updatesOpen: 1 });
   });
 });

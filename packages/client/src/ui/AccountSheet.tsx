@@ -6,6 +6,7 @@ import type { CheatOutcome, CheatRequest, CheatWaiting } from "../game/cheat";
 import type { Community, GameStats } from "../game/community";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { openUpdates } from "../game/updates";
 import type { InstallMode, Installer } from "../game/visit";
 import { AccountLink } from "./AccountLink";
 import { CountDot } from "./CountDot";
@@ -15,7 +16,7 @@ import { LegalPanel } from "./LegalPanel";
 import { NotifyEntry, NotifyPanel } from "./NotifyPanel";
 import { SettingsEntries } from "./SettingsEntries";
 import { SoundPanel } from "./SoundPanel";
-import { UpdatesPanel, openUpdates } from "./UpdatesPanel";
+import { UpdatesPanel } from "./UpdatesPanel";
 import { ZoomEntry, ZoomPanel } from "./ZoomPanel";
 import { CheatPanel, StatsPanel } from "./OnDemandViews";
 

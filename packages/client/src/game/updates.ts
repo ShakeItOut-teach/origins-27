@@ -5,6 +5,7 @@
  */
 import { UPDATES } from "@o27/data";
 import type { UpdateId } from "@o27/data";
+import { noteGesture } from "./gestures";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
@@ -38,4 +39,10 @@ export function updateDays(lang: Lang, tier: number): UpdateDay[] {
     }
   }
   return days;
+}
+
+/** Ouvre la page « Nouveautés » depuis le menu, et compte l'ouverture (règle C-17). */
+export function openUpdates(open: (panel: "updates") => void): void {
+  noteGesture("updatesOpen");
+  open("updates");
 }

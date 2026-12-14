@@ -1,7 +1,22 @@
 import { MAX_RELEASED_TIER, UPDATES } from "@o27/data";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { countGesturesOn, pendingGestures } from "./gestures";
 import { isVisible } from "./unlock";
-import { updateDayLabel, updateDays } from "./updates";
+import { openUpdates, updateDayLabel, updateDays } from "./updates";
+
+function memory() {
+  const items = new Map<string, string>();
+  return {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      items.set(key, value);
+    },
+  };
+}
+
+afterEach(() => {
+  countGesturesOn(null);
+});
 
 describe("la page « Nouveautés »", () => {
   it("un jour s'écrit en toutes lettres, dans la langue du joueur", () => {
@@ -23,5 +38,13 @@ describe("la page « Nouveautés »", () => {
     }
     expect(updateDays("fr", 0).flatMap((day) => day.ids)).not.toContain("birthQueue");
     expect(updateDays("fr", 0).flatMap((day) => day.ids)).toContain("stillMotion");
+  });
+  it("l'entrée du menu ouvre la page et compte son ouverture (règle C-17)", () => {
+    const shelf = memory();
+    countGesturesOn(shelf);
+    const opened: string[] = [];
+    openUpdates((panel) => opened.push(panel));
+    expect(opened).toEqual(["updates"]);
+    expect(pendingGestures(shelf)).toEqual({ updatesOpen: 1 });
   });
 });
