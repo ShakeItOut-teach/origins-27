@@ -45,7 +45,7 @@
       "packages/client/src/ui/WorldView.tsx": 264,
       "packages/core/src/apply.ts": 190,
       "packages/core/src/player.ts": 424,
-      "packages/core/src/versus.ts": 63,
+      "packages/core/src/versus.ts": 58,
       "packages/data/src/balance.ts": 97
     },
     "C-03/fonction": {
@@ -71,7 +71,7 @@
       "packages/core/src/player.ts › serializeState": 144,
       "packages/core/src/quests.ts › gain": 12,
       "packages/core/src/reports.ts › reportOf": 20,
-      "packages/core/src/versus.ts › resolveDuel": 129
+      "packages/core/src/versus.ts › resolveDuel": 123
     },
     "C-03/parametres": {
       "packages/client/src/cell/draw.ts › drawScene": 4,

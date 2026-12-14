@@ -15,6 +15,7 @@ import { humansBySlot } from "./crowd";
 import { trackDaily } from "./daily";
 import { awaitsDuel, bounceRaid } from "./escort";
 import { combatLossPercent, partyOf, partySize, spared, takeLosses } from "./hunt";
+import { partyCarry } from "./loot";
 import { chosenPaths } from "./paths";
 import { totalPower } from "./power";
 import { trackQuests } from "./quests";
@@ -455,13 +456,7 @@ export function resolveDuel(input: DuelInput): DuelResult {
   const { battle, asDefender, asHelper } = duelViews(fought, a, d);
 
   // Le butin : tout ce que les survivantes peuvent porter, sous le plafond de la semaine.
-  let load = 0;
-  for (const id of TROOP_IDS) {
-    load += (raid.party[id] - attackerLosses[id]) * BALANCE.troops[id].carry;
-  }
-  const carry = Math.floor(
-    (load * BALANCE.rivals.raid.carryPerCell * MICRO * (100 + modifierPercent(a, "carry"))) / 100,
-  );
+  const carry = partyCarry(a, raid.party, attackerLosses);
   const taken: Loot = won
     ? loadLoot(carry, lootable(d, when))
     : { sugar: 0, bricks: 0, proteins: 0 };

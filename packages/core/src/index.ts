@@ -89,7 +89,7 @@ export { tutorialLoot } from "./tutorials";
 export { attackWarning, isNewcomer, nightEnd, protectedUntil } from "./protection";
 export { notifyKindOpen, notifyMoments } from "./notify";
 export type { NotifyMoment } from "./notify";
-export { loadLoot } from "./loot";
+export { loadLoot, partyCarry, troopCarry } from "./loot";
 export {
   defensePower,
   isAlly,
