@@ -17,7 +17,7 @@
 
 /*
  * La rangée reste en haut quand la page défile, épinglée sous la barre des compteurs (retour du
- * propriétaire du 13/12/2026 : « Quêtes et stock doivent rester en haut, épinglées »).
+ * propriétaire du 13/12/2026 : « Quêtes et stock doivent rester en haut, epinglées »).
  */
 .rubrics:not(.is-docked) {
   position: sticky;

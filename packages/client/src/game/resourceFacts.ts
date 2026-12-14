@@ -1,9 +1,9 @@
 /**
  * Ce que dit la fiche d'une ressource, quand on touche son compteur (retour du propriétaire du
- * 13/12/2026 : « Cliquer sur la ressource indique ce qui permet de l'augmenter et où la trouver.
- * Ça indique le stock total aussi »). Combien on en a, ce que la réserve peut garder, les
- * organites qui en donnent plus, ceux qui agrandissent la réserve, et où en trouver. Rien de ce
- * qui n'est pas encore débloqué n'y paraît. Aucune règle de jeu ici : on lit le moteur et les
+ * 13/12/2026, tel qu'il l'a écrit : « Clicker sur la ressource indique ce qui permet de
+ * l'augmenter et ou la trouver. Ça indiqué le stock total aussi »). Combien on en a, ce que la
+ * réserve peut garder, les organites qui en donnent plus, ceux qui agrandissent la réserve, et où
+ * en trouver. Rien de ce qui n'est pas encore débloqué n'y paraît. Aucune règle de jeu ici : on lit le moteur et les
  * données.
  */
 import { capacity, netRate } from "@o27/core";

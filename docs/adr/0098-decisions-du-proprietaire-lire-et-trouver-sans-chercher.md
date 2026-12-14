@@ -18,6 +18,13 @@ Ses mots, pour ce qui est tranché ici :
 
 > « Ya un bug d'affichage avec la goutte d'après le screen, d'où ça vient ? »
 
+> « On ne voit pas la quantité max de stockage. »
+
+> « Quêtes et stock doivent rester en haut, epinglées. »
+
+> « Clicker sur la ressource indique ce qui permet de l'augmenter et ou la trouver. Ça indiqué
+> le stock total aussi »
+
 ## Décision
 
 1. **Les longs traits sur la cellule étaient un défaut de dessin, pas de la goutte.** Dans
@@ -32,13 +39,34 @@ Ses mots, pour ce qui est tranché ici :
    n'était pas chargé : ce qui le demandait retombait sur le 400) ; l'échelle des tailles
    commence à 12 px au lieu de 11. La charte (§ 4) le dit, et un test le vérifie
    (`client/src/theme/typography.test.ts`).
+3. **Sous chaque compteur de ressource, « max … »** dit ce que la réserve peut garder, en bref
+   (« max 105k »), sur sa propre petite ligne, pour que la barre tienne sur une rangée de
+   téléphone. Dans l'océan, la ligne ne s'affiche pas (la barre y tient sur une ligne, ADR 0091).
+4. **Toucher une ressource ouvre sa fiche** : ce qu'on a sur ce que la réserve garde, le gain par
+   minute, les organites qui en donnent plus (production ou récolte) et leur niveau, ceux qui
+   agrandissent la réserve, et où en trouver. N'y paraît que ce qui est débloqué
+   (`client/src/game/resourceFacts.ts`).
+5. **La rangée des rubriques reste épinglée en haut** de la page quand elle défile, sous la barre
+   des compteurs (nouvelle couche `--layer-rubrics`). Sur la carte, elle reste posée en bas.
 
 ## Ce que cela change dans les décisions d'avant
 
 - **Charte, § 4.** Graisse 500 pour le texte et les légendes ; échelle de 12 à 40 px, donc les
   étiquettes passent de « 11 à 13 px » à « 12 à 13 px ».
+- **ADR 0091, point 1.** La barre des ressources laisse toujours passer le doigt, sauf sur les
+  compteurs de ressource eux-mêmes, qui ouvrent leur fiche. Dans l'océan aussi : un toucher sur
+  un compteur ouvre sa fiche au lieu d'atteindre la case dessous. La charte (§ 6, Compteur) le dit.
+
+## Lectures de notre part (proposition, pas de lui)
+
+- « le stock total » : nous le lisons comme la quantité qu'on a et le plafond de la réserve. À
+  confirmer par le propriétaire.
+- « Quêtes et stock doivent rester en haut » : nous l'appliquons à la rangée des rubriques de
+  tous les onglets, pour que le jeu se comporte partout de la même façon.
 
 ## Mesure (règle C-17)
 
 Un correctif de dessin et une police plus épaisse ne sont pas des mécaniques nouvelles : rien de
-nouveau n'est compté.
+nouveau n'est compté pour eux. La fiche d'une ressource compte chaque ouverture (geste
+`resourceSheet`). Le compte des touchers qui traversent la barre (`barThrough`) continue ; un
+toucher sur un compteur n'en fait plus partie.
