@@ -174,4 +174,12 @@ describe("les rangs des cellules filles (lot 3)", () => {
     const ranked = { ...built, troopRank: 3 };
     expect(applyOrder(ranked, order, ranked.now).ok).toBe(true);
   });
+
+  it("sous son palier, une cellule d'un rang plus haut est fermée, sans chemin à montrer", () => {
+    // Palier 7 : les cellules de rang 3 (palier 8) n'existent pas encore pour le joueur.
+    const early = { ...player(4, 7), mutations: ["voracity", "harpoon", "swarming"] as const };
+    const order = { type: "trainTroop", troop: "rotifer", count: 1 } as const;
+    expect(BALANCE.troops.rotifer.tier).toBeGreaterThan(early.tier);
+    expect(applyOrder(early, order, early.now)).toEqual({ ok: false, error: "locked" });
+  });
 });

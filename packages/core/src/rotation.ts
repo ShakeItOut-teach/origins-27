@@ -41,6 +41,10 @@ export function nucleusNeeds(state: PlayerState): OrganelleNeed[] {
 export function orderMissing(state: PlayerState, order: Order): OrganelleNeed[] {
   const home = orderNeeds(state, order.type);
   if (home.length > 0) return home;
-  if (order.type === "trainTroop") return rankNeeds(state, BALANCE.troops[order.troop].rank);
+  // Sous son palier, la cellule fille n'existe pas encore : refusée (« locked »), pas un chemin.
+  if (order.type === "trainTroop") {
+    const troop = BALANCE.troops[order.troop];
+    return troop.tier <= state.tier ? rankNeeds(state, troop.rank) : [];
+  }
   return order.type === "upgrade" && order.organelle === "nucleus" ? nucleusNeeds(state) : [];
 }
