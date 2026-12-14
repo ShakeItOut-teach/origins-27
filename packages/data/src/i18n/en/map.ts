@@ -42,7 +42,10 @@ export const enMap = {
   "state.zoneClosed": "Too high for you: rise first.",
   "state.migrateBusy": "Call your cells back first.",
   "state.missing": "You are missing resources.",
-  "state.surface": "You are just below the surface. Dry land will open later.",
+  "state.surface":
+    "You are in the sunlight zone, the highest of the waters. Dry land, above, is reached by leaving the water: Ranking, APEX section.",
+  "state.surfaceSoon":
+    "You are in the sunlight zone, the highest of the waters. The calendar says when dry land opens.",
   "zone.0.name": "Abyss",
   "zone.0.science": "abyssal zone",
   "zone.1.name": "Midnight zone",
@@ -71,8 +74,6 @@ export const enMap = {
   "label.in": "in",
   "state.open": "Open",
   "calendar.end": "End of the season",
-  "calendar.text":
-    "Everything opens on a fixed date, for every organism at once. The countdown is always on screen.",
 
   "label.events": "Events",
   "label.endsIn": "Ends in",

@@ -66,7 +66,8 @@ Ce que le jeu promet déjà au joueur, et que cette conception doit tenir :
 - `apex.text` : « Aucune forme aquatique ne gagne : pour finir la saison, votre lignée doit
   sortir des eaux. Elle le peut depuis la zone éclairée, avec un Noyau de niveau {n}. »
 - `museum.text` : « À la fin de la saison, votre espèce entre au Muséum, telle qu’elle est ce
-  jour-là. Les planches sont gardées avec votre partie. »
+  jour-là. » (La phrase « Les planches sont gardées avec votre partie » est retirée le 14/12/2026 :
+  elle disait comment c’est rangé, la rubrique des planches le montre ; ADR 0100, point 8.)
 - `tuto.Museum.know` (le tuto « Le Muséum », qui remplace la fiche du guide depuis le
   07/12/2026) : « En fin de saison, votre espèce y entre telle qu’elle est. Vos planches
   restent. »

@@ -57,6 +57,7 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   troopSheet: "gesture.troopSheet",
   lockedTroops: "gesture.lockedTroops",
   birthQueued: "gesture.birthQueued",
+  updatesOpen: "gesture.updatesOpen",
   autoHarvestNotice: "gesture.autoHarvestNotice",
   autoHarvestUnderstood: "gesture.autoHarvestUnderstood",
   ...SOUND_GESTURE_NAMES,

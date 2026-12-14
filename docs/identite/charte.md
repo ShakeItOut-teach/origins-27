@@ -559,8 +559,14 @@ s'applique au code neuf.
 ### Écriture
 
 - **G-31 — Toujours vouvoyer le joueur.** Jamais « tu », « ton », « ta », « tes ». — _Machine (`packages/data/src/charte.test.ts` : les pronoms « tu », « toi », « ton », « ta », « tes », « te », « t’ ») ; Gardien (le reste de la phrase)._
-- **G-32 — Jamais de point d'exclamation.** La voix est celle d'un naturaliste : elle décrit. —
-  _Machine (`packages/data/src/charte.test.ts`)._
+- **G-32 — Jamais de point d'exclamation, jamais les coulisses.** La voix est celle d'un
+  naturaliste : elle décrit ce que le joueur voit et ce qu'il peut faire. Elle n'énonce ni une
+  règle de conception (« aucun hasard »), ni une promesse ou une décision de l'équipe (« pour les
+  plus assidus », « nous lisons tout »), ni l'annonce de ce qui viendra (« plus tard, on les
+  apprivoise ») : ce qui arrive dans le jeu s'écrit dans les notes de mise à jour (ADR 0100,
+  point 8). Une règle dont le joueur a besoin pour décider reste (« à égalité, la garde tient »). —
+  _Machine (`packages/data/src/charte.test.ts` : le point d'exclamation, et une liste de mots des
+  coulisses qui grandit avec chaque phrase retirée) ; Gardien (le reste)._
 - **G-33 — Jamais de capitales écrites dans un texte pour crier.** Les capitales des titres
   viennent du style, jamais du texte. Seuls les sigles s'écrivent en capitales : ATP, ADN, APEX. —
   _Machine (`packages/data/src/charte.test.ts`)._

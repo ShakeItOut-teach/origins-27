@@ -28,6 +28,14 @@ function offenders(bad: (text: string) => boolean, only?: (set: string) => boole
   return found;
 }
 
+/**
+ * Les mots des coulisses (G-32) : une règle de conception, une promesse de l'équipe ou l'annonce
+ * de ce qui viendra, que le joueur n'a pas à lire. La liste grandit avec chaque phrase retirée.
+ */
+const BACKSTAGE =
+  /hasard|tirage au sort|viendra avec|viendront avec|pour les plus assidus|rien ne vous empêche|no luck|with no draw|comes? with the server|for the most dedicated|nothing stops you/i;
+const backstage = (text: string) => BACKSTAGE.test(text);
+
 /** Un trou `{n}` n'est pas un mot : on le retire avant de chercher. */
 const withoutHoles = (text: string) => text.replace(/\{[^}]*\}/g, " ");
 
@@ -93,6 +101,21 @@ describe("les détecteurs de la voix voient ce qu'ils doivent voir", () => {
     }
   });
 
+  it("les coulisses, et pas un simple « plus tard »", () => {
+    for (const bad of [
+      "Aucun hasard : la plus forte gagne.",
+      "Les fils viendront avec le serveur.",
+      "No luck: the stronger side wins.",
+    ])
+      expect(backstage(bad)).toBe(true);
+    for (const good of [
+      "Réessayez plus tard.",
+      "Ce que vous gardez pour plus tard.",
+      "Try again later.",
+    ])
+      expect(backstage(good)).toBe(false);
+  });
+
   it("le texte abîmé, quel que soit le signe", () => {
     for (const sign of ["é", "É", "×", "→", "’", "★", "✓", "●", "–", "·", "à", "ç", "œ"]) {
       expect(damaged(damage(`Un ${sign} ici`)), sign).toBe(true);
@@ -106,6 +129,10 @@ describe("les détecteurs de la voix voient ce qu'ils doivent voir", () => {
 describe("la voix de la charte", () => {
   it("G-32 : jamais de point d'exclamation", () => {
     expect(offenders((text) => text.includes("!"))).toEqual([]);
+  });
+
+  it("G-32 : jamais un texte des coulisses (« aucun hasard », « viendra avec le serveur »…)", () => {
+    expect(offenders(backstage)).toEqual([]);
   });
 
   it("G-35 : jamais de pluriel entre parenthèses, « gène(s) »", () => {

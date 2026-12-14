@@ -34,7 +34,7 @@ export const frAccount = {
   "menu.words": "Les mots du jeu : vrais mots ou mots simples",
   "menu.back": "Retour",
   "feedback.title": "Votre avis",
-  "feedback.text": "Qu’est-ce qui vous plaît ? Qu’est-ce qui vous gêne ? Nous lisons tout.",
+  "feedback.text": "Qu’est-ce qui vous plaît\u00A0? Qu’est-ce qui vous gêne\u00A0?",
   "feedback.rating": "Votre note",
   "feedback.star": "{n} sur 5",
   "feedback.placeholder": "Quelques mots (facultatif)",
@@ -54,7 +54,7 @@ export const frAccount = {
   "zoom.on": "Activé",
   "zoom.off": "Coupé",
   "zoom.note":
-    "Dans l’application, le zoom à deux doigts est coupé au départ : il gênait le jeu. Rallumez-le ici si vous en avez besoin. Le choix reste sur cet appareil.",
+    "Dans l’application, le zoom à deux doigts est coupé au départ. Rallumez-le ici si vous en avez besoin. Le choix reste sur cet appareil.",
   "gesture.zoomOn": "Zoom à deux doigts rallumé, dans l’application",
   "gesture.zoomOff": "Zoom à deux doigts recoupé, dans l’application",
   "legal.game.title": "Le jeu",

@@ -46,7 +46,7 @@ export const enTroops = {
 
   "lexicon.title": "The words of the game",
   "lexicon.intro":
-    "The game uses the real words of biology. Each one is explained below. You can switch back to plain words whenever you like.",
+    "Every word of the game, explained. You can switch back to plain words whenever you like.",
   "lexicon.science": "Real terms",
   "lexicon.simple": "Plain words",
   "lexicon.sugar": "The fuel of every living cell.",

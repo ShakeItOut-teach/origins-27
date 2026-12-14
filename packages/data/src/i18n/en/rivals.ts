@@ -17,7 +17,7 @@ export const enRivals = {
   "label.guardSpan": "{a}–{b}",
   "label.guardUnknown": "?",
   "label.strikeBonus":
-    "No luck involved: the stronger side wins. Catch the bubble during the fight and your attack hits a quarter harder.",
+    "The stronger side wins. Catch the bubble during the fight and your attack hits a quarter harder.",
   "label.blind": "You attack without spying first.",
   "label.raidChance": "If you are away during the fight",
   "label.raidChanceThere": "If you are there and catch the bubble",
@@ -92,8 +92,7 @@ export const enRivals = {
   "battle.won": "Victory",
   "battle.lost": "Defeat",
   "battle.keyTitle": "Why it went this way",
-  "battle.key.raidWon":
-    "Your attack ({a}) beat its guard ({d}) by {m}, that is {p}%. To win, you only need to be stronger than the guard: no luck involved.",
+  "battle.key.raidWon": "Your attack ({a}) beat its guard ({d}) by {m}, that is {p}%.",
   "battle.key.raidLost":
     "Its guard ({d}) held against your attack ({a}). You were {m} short: on a tie, the guard holds.",
   "battle.key.defenseWon":
@@ -123,16 +122,16 @@ export const enRivals = {
   "battle.line.reinforcements": "Reinforcements from nearby allies",
   "battle.noTroops": "No daughter cells at home: only the membrane and the Wall defended.",
   "battle.simulated":
-    "A simulated organism has no detailed cells: its strength is a single number, which grows every day of the season, and more near the surface.",
+    "Its strength is a single number: it grows every day of the season, and more near the surface.",
   "battle.losses": "Losses: {p}% of the cells, that is {n}.",
   "battle.spared": "Your powers spared {k} of them.",
   "battle.loot.gained": "Loot brought back",
   "battle.loot.taken": "Taken from your stores",
   "battle.rulesTitle": "The rules of battle",
   "battle.rules.raid":
-    "No luck: the attack wins if it is stronger than the guard. On equal strength, the attacker loses {a}% of its cells; the more it dominates, the less it loses (from {min} to {max}%). Its survivors bring back what they can carry.",
+    "The attack wins if it is stronger than the guard. On equal strength, the attacker loses {a}% of its cells; the more it dominates, the less it loses (from {min} to {max}%). Its survivors bring back what they can carry.",
   "battle.rules.defense":
-    "No luck: a defence at least equal to the attack repels it. On equal strength, the defence loses {d}% of its cells, the attacker {a}%; the more one side dominates, the less it loses (from {min} to {max}%). A successful attack takes what its survivors can carry.",
+    "A defence at least equal to the attack repels it. On equal strength, the defence loses {d}% of its cells, the attacker {a}%; the more one side dominates, the less it loses (from {min} to {max}%). A successful attack takes what its survivors can carry.",
   "alarm.attack": "An attack is coming",
 
   "ranking.duel": "Duels",
@@ -143,11 +142,11 @@ export const enRivals = {
   "battle.line.ally": "Reinforcements from {name}",
   "battle.line.attackBonusOwn": "Attack bonuses (+{p} %)",
   "versus.newcomer": "A young species: no attacks on it before tier 6.",
-  "versus.tooWeak": "Less than half your power: you don’t pick on the weak.",
+  "versus.tooWeak": "Less than half your power: you cannot attack it.",
   "versus.tooOften": "Already {n} attacks on it today: come back tomorrow.",
   "versus.shielded": "Safe for {t} more (shield, away or night).",
   "versus.rules":
-    "A human species: the fight happens on arrival, against its real defense and its bench’s reinforcements. No luck: the stronger one wins.",
+    "A human species: the fight happens on arrival, against its real defense and its bench’s reinforcements. The stronger one wins.",
   "versus.waiting": "Fight on arrival: the result comes in a moment.",
   "versus.today": "Attacks on it today: {n} of {max}.",
   "versus.incoming": "{name} is coming: fight in {t}.",
@@ -156,10 +155,10 @@ export const enRivals = {
   "versus.open": "Unprotected.",
   "feed.attacks": "Attack feed",
   "feed.spies": "Spying feed",
-  "feed.text": "Kept by the game: what happened to your bench in the last three days.",
+  "feed.text": "What happened to your bench in the last three days.",
   "feed.empty": "Nothing in the last three days.",
   "feed.loading": "Reading the feeds…",
-  "feed.offline": "The feeds come with the server.",
+  "feed.offline": "The feeds can only be read online.",
   "feed.pending": "{a} attacks {d} · fight in {t}",
   "feed.landing": "{a} attacks {d} · fighting now",
   "feed.won": "{a} looted {d}",

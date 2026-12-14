@@ -1,0 +1,25 @@
+/* La page « Nouveautés » (ADR 0100, point 8) : un sommaire, jour par jour (charte G-49). */
+.updates {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.updates-date {
+  margin: 0;
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.updates-list {
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.updates-list li {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--rule);
+  font-size: var(--font-size-3);
+}

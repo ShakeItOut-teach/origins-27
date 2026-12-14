@@ -9,6 +9,7 @@ import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { formatCountdown, translate } from "./text";
 import type { Lang } from "./text";
+import { isVisible } from "./unlock";
 
 /** Ce que le joueur lit quand le moteur refuse un déplacement. */
 const REFUSALS: Readonly<Record<MoveRefusal, TextKey>> = {
@@ -72,12 +73,22 @@ export function weekRichWaters(state: PlayerState): readonly RichWater[] {
 }
 
 /** Ce que le joueur lit quand le moteur refuse de remonter (la zone fermée a sa phrase). */
-const MIGRATE_REFUSALS: Readonly<Record<Exclude<MigrateRefusal, "zoneClosed">, TextKey>> = {
+const MIGRATE_REFUSALS: Readonly<
+  Record<Exclude<MigrateRefusal, "zoneClosed" | "surface">, TextKey>
+> = {
   moving: "state.moving",
-  surface: "state.surface",
   busy: "state.migrateBusy",
   insufficient: "state.missing",
 };
+
+/**
+ * Tout en haut des eaux. La sortie des eaux (la course à l'APEX) n'existe pas encore pour le
+ * joueur avant son palier : la phrase renvoie alors au calendrier, pas à une rubrique fermée
+ * (règle F-03).
+ */
+export function surfaceText(state: PlayerState, lang: Lang): string {
+  return translate(lang, isVisible("apexRace", state.tier) ? "state.surface" : "state.surfaceSoon");
+}
 
 /** Pourquoi on ne peut pas remonter maintenant, dit au joueur ; `null` si on le peut. */
 export function migrateRefusal(state: PlayerState, lang: Lang): string | null {
@@ -87,6 +98,7 @@ export function migrateRefusal(state: PlayerState, lang: Lang): string | null {
     const day = migrateOffer(state, state.now)?.openDay ?? 0;
     return translate(lang, "state.zoneOpensDay").replace("{n}", String(day));
   }
+  if (code === "surface") return surfaceText(state, lang);
   return translate(lang, MIGRATE_REFUSALS[code]);
 }
 

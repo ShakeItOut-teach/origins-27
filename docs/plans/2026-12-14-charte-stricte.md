@@ -19,6 +19,9 @@ ligne.
 
 ### CS-03 — Les textes des coulisses
 
+- **Fait :** le 14/12/2026 (branche `charte-stricte`) : 3 phrases retirées, 27 réécrites, la
+  règle G-32 étendue et contrôlée par une liste de mots ; la page de présentation refaite par son
+  script.
 - **Quoi :** demande du propriétaire du 14/12 (ADR 0100, point 8, ses mots exacts). Retirer ou
   réécrire les phrases qui énoncent une règle de conception au lieu d'aider à jouer (« aucun
   hasard », pieds de page qui expliquent la page, annonces de « plus tard »). Inventaire :
@@ -26,6 +29,9 @@ ligne.
 
 ### CS-04 — Les notes de mise à jour
 
+- **Fait :** le 14/12/2026 (branche `charte-stricte`) : la page « Nouveautés » de « Ma partie »,
+  les notes dans `packages/data/src/updates.ts` (une note ne paraît qu'avec ce qu'elle montre),
+  son ouverture comptée (`updatesOpen`).
 - **Quoi :** même demande (ADR 0100, point 8). Une trace écrite de ce qui arrive dans le jeu,
   datée, en français et en anglais ; les annonces de « plus tard » y vont, plus dans les pages.
 

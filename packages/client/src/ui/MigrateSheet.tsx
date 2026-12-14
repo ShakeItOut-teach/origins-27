@@ -2,7 +2,7 @@ import { migrateArrival, migrateOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { RESOURCE_IDS, zoneNameKey, zoneScienceKey } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
-import { migrateRefusal } from "../game/move";
+import { migrateRefusal, surfaceText } from "../game/move";
 import { formatAmount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
@@ -39,7 +39,7 @@ export function MigrateSheet(props: {
     >
       {offer === null ? (
         <p className="sheet-building" data-testid="migrate-status">
-          {t("state.surface")}
+          {surfaceText(state, lang)}
         </p>
       ) : (
         <>

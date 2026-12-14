@@ -44,7 +44,7 @@ export const frTroops = {
 
   "lexicon.title": "Les mots du jeu",
   "lexicon.intro":
-    "Le jeu emploie les vrais mots de la biologie. Chacun est expliqué ci-dessous. Vous pouvez revenir aux mots simples quand vous voulez.",
+    "Chaque mot du jeu, expliqué. Vous pouvez revenir aux mots simples quand vous voulez.",
   "lexicon.science": "Vrais termes",
   "lexicon.simple": "Mots simples",
   "lexicon.sugar": "Le carburant de toute cellule vivante.",
