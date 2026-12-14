@@ -9,8 +9,11 @@ import type { LinkChallenge } from "./link";
 import { isRecord } from "./session";
 import type { Post, SessionKeeper, SessionStorage } from "./session";
 
-/** Résultat d'une demande de lien : envoyé, adresse refusée, trop de demandes, ou panne. */
-export type LinkResult = "sent" | "invalid" | "tooMany" | "failed";
+/**
+ * Résultat d'une demande de lien : envoyé, adresse refusée, aucune partie liée à cette
+ * adresse, trop de demandes, ou panne.
+ */
+export type LinkResult = "sent" | "invalid" | "unlinked" | "tooMany" | "failed";
 
 export interface Account {
   /** L'e-mail auquel la partie est liée, ou `null` si elle n'est liée à rien. */
@@ -47,7 +50,10 @@ async function sendOpenLink(
   const back = `redirect_to=${encodeURIComponent(returnTo)}`;
   const open = await post(`/auth/v1/otp?${back}`, { email, create_user: false, ...proof }, null);
   if (open.ok) return "sent";
-  return open.status === 429 ? "tooMany" : "failed";
+  if (open.status === 429) return "tooMany";
+  // Sans compte à cette adresse, Supabase refuse d'en créer un (create_user: false).
+  const code = errorCode(await open.json().catch(() => null));
+  return code === "otp_disabled" ? "unlinked" : "failed";
 }
 
 /** L'e-mail confirmé d'une réponse de `GET /auth/v1/user`, ou `null`. */

@@ -14,6 +14,8 @@ export const enAccount = {
     "Open the link on this device, in this browser. If this email already has a game, the link will open it here instead of this one.",
   "account.invalid": "This address does not look right.",
   "account.tooMany": "Too many requests. Try again in a few minutes.",
+  "account.unlinked":
+    "No game is linked to this address. On the device where you play, open “My game” and give this address.",
   "account.failed": "Could not send right now. Try again later.",
   "session.lost.title": "Your game no longer opens here",
   "session.lost.text":

@@ -18,6 +18,7 @@ interface Props {
 
 const RESULT_TEXT: Readonly<Record<Exclude<LinkResult, "sent">, TextKey>> = {
   invalid: "account.invalid",
+  unlinked: "account.unlinked",
   tooMany: "account.tooMany",
   failed: "session.lost.failed",
 };

@@ -12,6 +12,8 @@ export const frAccount = {
     "Ouvrez le lien sur cet appareil, dans ce navigateur. Si cet e-mail a déjà une partie, le lien l’ouvrira ici à la place de celle-ci.",
   "account.invalid": "Cette adresse ne semble pas correcte.",
   "account.tooMany": "Trop de demandes. Réessayez dans quelques minutes.",
+  "account.unlinked":
+    "Aucune partie n’est liée à cette adresse. Sur l’appareil où vous jouez, ouvrez «\u00A0Ma partie\u00A0» et donnez cette adresse.",
   "account.failed": "Envoi impossible pour l’instant. Réessayez plus tard.",
   "session.lost.title": "Votre partie ne s’ouvre plus ici",
   "session.lost.text":
