@@ -1,5 +1,13 @@
+import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { isOrderOpen, isResourceShown, isTierOpen, isVisible, visibleElements } from "./unlock";
+import {
+  isOrderOpen,
+  isOrganelleOpen,
+  isResourceShown,
+  isTierOpen,
+  isVisible,
+  visibleElements,
+} from "./unlock";
 
 describe("les ordres permis à chaque palier", () => {
   it("un ordre est permis à partir de son palier, pas avant", () => {
@@ -88,5 +96,15 @@ describe("les ressources montrées", () => {
     expect(isResourceShown("bricks", 2)).toBe(true);
     expect(isResourceShown("proteins", 3)).toBe(false);
     expect(isResourceShown("proteins", 4)).toBe(true);
+  });
+});
+
+describe("les organites ouverts", () => {
+  it("un organite existe à partir du palier de sa case, jamais avant", () => {
+    for (const id of ORGANELLE_IDS) {
+      const tier = BALANCE.organelles[id].tier;
+      expect(isOrganelleOpen(id, tier)).toBe(true);
+      if (tier > 0) expect(isOrganelleOpen(id, tier - 1)).toBe(false);
+    }
   });
 });

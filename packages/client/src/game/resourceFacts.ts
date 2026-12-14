@@ -10,7 +10,7 @@ import { capacity, netRate } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId, TextKey, UiElementId } from "@o27/data";
-import { isVisible } from "./unlock";
+import { isOrganelleOpen, isVisible } from "./unlock";
 
 export interface ResourceFacts {
   /** Ce qu'on a, en millionièmes. */
@@ -49,9 +49,7 @@ const WAYS: readonly {
 ];
 
 export function resourceFacts(state: PlayerState, id: ResourceId): ResourceFacts {
-  const open = ORGANELLE_IDS.filter(
-    (organelle) => BALANCE.organelles[organelle].tier <= state.tier,
-  );
+  const open = ORGANELLE_IDS.filter((organelle) => isOrganelleOpen(organelle, state.tier));
   return {
     amount: state.resources[id],
     cap: capacity(state, id),

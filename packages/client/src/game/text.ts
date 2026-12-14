@@ -55,8 +55,9 @@ export function formatShort(micro: number, lang: Lang): string {
       maximumFractionDigits: 1,
     });
   if (whole < 10_000) return whole.toLocaleString(locale);
-  if (whole < 1_000_000) return `${cut(whole / 1000)}k`;
-  return `${cut(whole / 1_000_000)}M`;
+  if (whole < 1_000_000)
+    return translate(lang, "amount.thousands").replace("{n}", cut(whole / 1000));
+  return translate(lang, "amount.millions").replace("{n}", cut(whole / 1_000_000));
 }
 
 /** Une quantité signée : « +12 » gagné, « −3 » perdu ; moins d'une unité, « 0 », sans signe. */

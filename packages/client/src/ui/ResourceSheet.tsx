@@ -1,3 +1,4 @@
+import { isFull } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId, ResourceId, TextKey } from "@o27/data";
 import { fillText } from "../game/researchTree";
@@ -50,7 +51,7 @@ function Organelles(props: {
 export function ResourceSheet({ state, lang, id, onClose }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const facts = resourceFacts(state, id);
-  const full = facts.amount >= facts.cap;
+  const full = isFull(state, id);
   return (
     <SheetFrame
       title={t(`resource.${id}`)}
@@ -61,15 +62,15 @@ export function ResourceSheet({ state, lang, id, onClose }: Props) {
       <p className="resource-stock" data-testid="resource-stock">
         <ResourceIcon id={id} />
         <strong>{formatAmount(facts.amount, lang)}</strong>
-        <span>/ {formatAmount(facts.cap, lang)}</span>
+        <span>{fillText(t("counter.of"), { n: formatAmount(facts.cap, lang) })}</span>
       </p>
       <p className="sheet-role">
         {fillText(t("resource.sheet.cap"), { n: formatAmount(facts.cap, lang) })}
       </p>
       {facts.rate !== 0 && (
         <p className="sheet-role" data-testid="resource-rate">
-          {fillText(t("resource.sheet.rate"), {
-            n: `${facts.rate > 0 ? "+" : "−"}${formatPerMinute(Math.abs(facts.rate) * 60_000, lang)}`,
+          {fillText(t(facts.rate > 0 ? "counter.rate.gain" : "counter.rate.loss"), {
+            n: formatPerMinute(Math.abs(facts.rate) * 60_000, lang),
           })}
         </p>
       )}
