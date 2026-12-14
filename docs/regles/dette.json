@@ -46,7 +46,7 @@
       "packages/core/src/apply.ts": 190,
       "packages/core/src/player.ts": 424,
       "packages/core/src/versus.ts": 58,
-      "packages/data/src/balance.ts": 97
+      "packages/data/src/balance.ts": 17
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › act": 13,
