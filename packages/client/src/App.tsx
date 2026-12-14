@@ -15,11 +15,10 @@ import {
   nextOpening,
   rivalName as nameOfRival,
   describeCreature,
-  levelCost,
   netRate,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import type { BannerId, EvolutionId, Order, OrganelleId, ResourceId, TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { GainFlights } from "./ui/GainFlights";
@@ -57,6 +56,7 @@ import { TabBar } from "./ui/TabBar";
 import { TabPages } from "./ui/TabPages";
 import type { ResearchPart } from "./game/research";
 import { isVisible } from "./game/unlock";
+import { canAfford } from "./game/afford";
 import { NucleusPart } from "./ui/NucleusPart";
 import { nearestPigment, takePigment } from "./game/pigment";
 import { AccountSheet } from "./ui/AccountSheet";
@@ -111,11 +111,6 @@ interface Props {
 
 /** Où l'appareil retient que la fenêtre « Aller plus loin » a déjà été montrée. */
 const ADVANCED_SEEN_KEY = "o27.plus-loin.vu";
-
-function canAfford(state: PlayerState, organelle: OrganelleId, toLevel: number): boolean {
-  const cost = levelCost(state, organelle, toLevel);
-  return RESOURCE_IDS.every((id) => state.resources[id] >= cost[id]);
-}
 
 export function App({
   store,
