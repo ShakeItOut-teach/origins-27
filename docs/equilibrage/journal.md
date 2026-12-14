@@ -3067,3 +3067,64 @@ déjà exprimées restent ; les suivantes demandent son Plasmide au niveau voulu
 tant que son Réticulum n'est pas monté (au soir du jour 9 : +160 à +180 % au lieu de +240 % ; au
 soir du jour 13 : +100 à +160 % au lieu de +280 %). Un joueur actif rattrape en un à trois jours
 et a ses 120 niveaux un à deux jours plus tard. Aucune saison réelle n'est ouverte aujourd'hui.
+
+## 2026-12-14 — Le lot 3, sans l'APEX : courbe en deux temps, file de cinq, rotation, rangs par la recherche (ADR 0104, 0106 ; 1A, 2A, 6B)
+
+**Intention :** les meilleurs joueurs ont leurs quatorze organites au rang 20 vers le jour 21-23 ;
+le Noyau monte par une rotation d'organites au bon niveau ; les cellules filles de rang 2 à 5
+s'ouvrent par les organites et une recherche au Réticulum, plus par le calendrier ; les
+organismes simulés suivent. Les chiffres viennent de la mesure de l'agent equilibrage (lot 3,
+essai L6, dix graines, cinq profils), faite en mémoire avant d'être codée.
+
+**Changements** (plan BP-03) :
+
+- rangs supérieurs : plancher 90 → 70 min par rang ; dès le rang 13, prix et réserve +14 % par
+  rang (au lieu de +65 %), durées +15 % (au lieu de +70 %), plancher +20 min par rang ;
+- file des chantiers 3 → 5 ;
+- rotation : 3 à 7 organites au rang r − 1 pour monter le Noyau au rang r (table du lot 3, puis
+  deux lignes qui tournent dès le rang 14) ;
+- cellules filles : rangs 2 à 5 aux niveaux 4, 8, 12, 16 (Centrosome, Réticulum et deux organites
+  qui changent), puis une recherche au Réticulum (1 h, 24 h, 36 h, 48 h de base ; 200/200/50,
+  2 000/2 000/500, 20 000/20 000/2 000, 100 000/100 000/4 000 sucre/briques/protéines) ;
+- organismes simulés : garde 126, 400, 830, 850, 1 100, 1 250, 1 350 → 162, 560, 1 204, 1 207,
+  1 375, 1 500, 1 620 (jours 7 à 27) ; attaque 50, 100, 140, 340, 800, 1 150, 1 650, 2 000 →
+  55, 113, 161, 391, 920, 1 265, 1 815, 2 200 (jours 5 à 27).
+
+**Pas dans ce lot :** l'APEX « tout au rang 20 » et le palier 12 sans date (lot BP-04) ;
+`apex.nucleusLevel` (15) et `UNLOCKS[12].minDay` (21) sont inchangés ; la sortie des eaux reste
+de 24 h.
+
+**Mesure avant (367f9bcd) / après**, le joueur présent du dépôt (`HUMAN_TEN_A_DAY`, graine 7,
+monde 27) :
+
+| Mesure                                         | Avant                           | Après                          |
+| ---------------------------------------------- | ------------------------------- | ------------------------------ |
+| Rangs de cellules filles 2 / 3 / 4 / 5 (jour)  | 5 / 13 / 17 / 21 (dates)        | 5 / 6 / 11 / 15                |
+| Niveaux d'organites au soir du jour 20 (somme) | 219                             | 274 (8 organites au plus haut) |
+| Connexions sans rien à bâtir (saison)          | 0                               | 57, toutes à partir du jour 22 |
+| Connexions trop pauvre pour rien lancer        | 2                               | 0                              |
+| Réserve pleine à l'ouverture, dès le jour 10   | 6 / 180                         | 78 / 180                       |
+| Puissance au jour 27 (rang)                    | 61 157 (30ᵉ)                    | 88 440 (5ᵉ)                    |
+| Pilleur (6 pillages/jour) contre récolteur     | 95 882 (5ᵉ) contre 60 870 (30ᵉ) | 99 825 (4ᵉ) contre 93 187 (5ᵉ) |
+
+Les 40 cibles des robots de la première session (`cibles.test.ts`) passent.
+
+**Cibles manquées, signalées (à trancher, pas assouplies) :**
+
+- `human.test.ts` « presque jamais sans rien à bâtir » (au plus 25 : 57) et « réserve presque
+  jamais pleine dès le jour 10 » (ADR 0080, au plus 10 % : 43 %) : tout est au rang 20 vers le
+  jour 22 ; il ne reste rien à bâtir et la réserve se remplit. La mesure du lot 3 l'annonçait
+  (« rien à faire » 59 chez le pilleur et le présent, après le jour 21-22) : c'est la fin de
+  saison qui doit les occuper.
+- `human.test.ts` « six pillages par jour finissent devant aucun » (ADR 0080, +25 % de puissance
+  demandés : +7 %) : au-delà du rang 13, c'est le temps des chantiers qui freine, pas les
+  ressources ; piller plus n'avance plus (lot 3, § 9).
+- `deplacements.test.ts` « traverser sa zone coûte environ six heures de production » : dans la
+  zone 3, 2,8 h de sucre au lieu de 4 à 8 h ; la production monte plus vite que le prix des
+  déplacements.
+
+**Ce qu'un joueur en ligne verra.** Les rangs au-delà du 12 coûtent beaucoup moins et durent
+beaucoup moins qu'annoncé ; ce qu'il a bâti reste. Pour monter son Noyau, il doit mettre au
+niveau les organites que le Noyau nomme. Ses cellules filles de rang 2 à 5 ne dépendent plus du
+calendrier mais d'une recherche au Réticulum : celles que son palier lui avait déjà ouvertes
+restent à lui. Aucune saison réelle n'est ouverte aujourd'hui.
