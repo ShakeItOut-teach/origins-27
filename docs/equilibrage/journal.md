@@ -3495,3 +3495,72 @@ protéines n'est mesuré que par les tests du moteur et du serveur.
 récompenses par place ; l'arrivée ne donne plus de coffre (un coffre déjà gagné reste). Sur la
 terre ferme, les événements portent un nom de terre dans la fiche des événements et rapportent
 deux fois plus. Aucune saison réelle n'est ouverte aujourd'hui.
+
+## 2026-12-15 — Sur la terre ferme, un rang de plus, où la réserve double (ADR 0115, décision 6)
+
+**Intention** (décision du propriétaire, ADR 0115, question 36) : « tous les bâtiments peuvent
+être améliorés oui de +1. Toujours sous les même régles d'augmentation, sauf pour le stockage
+qui double ». Lecture tenue dans le code : le plafond d'un organite est son plus haut rang,
+`higherRanks.maxLevel` = 20 (le `maxLevel` de chaque organite, 5, n'est que le niveau
+d'origine) ; un APEX (`onLand`) monte chaque organite au rang 21. Ce rang coûte 27 % et dure
+22 % de plus que le rang 20 (la suite du second temps), et agit comme un rang de plus ; à ce
+rang, la Vacuole double la réserve au lieu de l'agrandir de 27 %. Le Noyau commande toujours.
+Sous la mer, le rang 21 est refusé (`needsLand`, « sortir des eaux »).
+
+**Changement** — une variable nouvelle, aucun chiffre existant ne bouge :
+
+| Variable         | Avant                                | Après                                          |
+| ---------------- | ------------------------------------ | ---------------------------------------------- |
+| `apex.landRanks` | (n'existait pas : rang 20 pour tous) | **`{ levels: 1, storageGrowthPercent: 200 }`** |
+
+**Mesure** — robot au rythme humain (`simulateHuman`, dix connexions par jour), graines 1 à 10,
+monde 27, place 4, comme l'entrée précédente ; médiane (min–max). Avant : le moteur de cette
+branche avec `apex.landRanks.levels` posé à 0 en mémoire, qui redonne exactement l'ancien
+plafond (il retrouve les chiffres de l'entrée précédente : APEX au jour 25, place 5, réserves
+3,42 M). Après : cette branche. Outil de l'atelier :
+`research_notes/apex-sans-barriere/equilibrage/terre-rang21` (il enveloppe `advance` pour lire
+chaque retour de récolte : ce qui entre en réserve, ce qui déborde). « Événements de terre » :
+les récoltes dans un gisement d'événement revenues après l'arrivée.
+
+| Profil                    | Mesure                                             | Avant                           | Après                    |
+| ------------------------- | -------------------------------------------------- | ------------------------------- | ------------------------ |
+| pilleur (6 pillages/jour) | APEX : jour · place                                | 25 (24–25) · 5 (1–5)            | inchangé                 |
+|                           | Réserve à l'arrivée : sucre · lipides (plafond)    | 1,71 M · 1,72 M (pleine, 10/10) | inchangé                 |
+|                           | Rangs 21 lancés · finis au soir du jour 27         | —                               | **14 · 12 (12–13)**      |
+|                           | Premier rang 21 lancé                              | —                               | jour 25 (24–25)          |
+|                           | Coût des rangs 21 lancés : sucre · lipides         | —                               | **1,64 M · 2,57 M**      |
+|                           | Plafond de la réserve au jour 27 (sucre · lipides) | 1,71 M · 1,72 M                 | **3,44 M · 3,47 M**      |
+|                           | Réserve au soir du jour 27 : sucre · lipides       | 1,70 M · 1,72 M                 | 3,44 M (pleine) · 2,12 M |
+|                           | Réserves au soir du jour 27 (3 sortes)             | 3,42 M (3,24–3,43 M)            | **5,56 M (5,52–5,95 M)** |
+|                           | Événements de terre : récoltes                     | 32 (28–34)                      | 32 (31–34)               |
+|                           | Événements de terre : entré en réserve             | 264 k (231–312 k)               | **366 k (324–437 k)**    |
+|                           | Événements de terre : débordé                      | 114 k (88–134 k), 30 %          | **41 k (0–92 k), 10 %**  |
+| présent (2 pillages/jour) | APEX : jour · place                                | 27 · 32 (29–35)                 | inchangé                 |
+|                           | Réserve à l'arrivée : sucre · lipides              | 1,01 M · 1,68 M                 | inchangé                 |
+|                           | Rangs 21 lancés · finis au soir du jour 27         | —                               | 6 (5–9) · 1 (0–4)        |
+|                           | Coût des rangs 21 lancés : sucre · lipides         | —                               | 664 k · 859 k            |
+|                           | Réserves au soir du jour 27 (3 sortes)             | 2,86 M (1,99–3,43 M)            | 1,61 M (1,13–2,07 M)     |
+|                           | Événements de terre : entré · débordé              | 77 k · 0                        | 77 k · 0                 |
+
+Somme des quatorze organites au jour 27 : pilleur 280 → 292, présent 280 → 281. Les cibles des
+robots (`packages/bots`, 98 tests, dont « réserve pleine à l'ouverture dès le jour 10 » du
+présent) passent sans changement : le rang 21 ne vient qu'après le jour 24.
+
+**Ce que dit la mesure, signalé à `equilibrage` :**
+
+- **Le débordement des événements de terre baisse de 30 % à 10 %** chez le pilleur, et ce qu'il
+  garde grandit d'un tiers (264 k → 366 k). « Ultra abondantes » se voit maintenant dans les
+  réserves : 3,4 M → 5,6 M au soir du jour 27.
+- **Le sucre du pilleur déborde encore** : sa réserve de sucre doublée est pleine au soir du jour
+  27, dans les dix saisons ; les lipides, eux, ont de la place (2,1 M sur 3,5 M). Le rang 21
+  coûte plus de lipides que de sucre (2,57 M contre 1,64 M).
+- **Le rang 21 occupe le pilleur deux jours** : il lance les quatorze rangs 21 dès son arrivée
+  (jour 24 ou 25) et en finit douze ; c'est le seul grand achat de la fin de saison. Le temps
+  mort après tout au rang 20 (BP-05) en est d'autant réduit.
+- **Le présent n'en profite presque pas** : il arrive au jour 27, lance six rangs 21 et n'en finit
+  qu'un ; ses réserves du soir baissent (2,9 M → 1,6 M), parce qu'il les dépense.
+
+**Ce qu'un joueur en ligne verra.** Une fois sa lignée sur la terre ferme, chaque organite peut
+monter au rang 21 ; la Vacuole 21 double sa réserve. Sous la mer, rien ne change (l'écran du
+rang 21 et du refus « sortir des eaux » reste à faire). Aucune saison réelle n'est ouverte
+aujourd'hui.

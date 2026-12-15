@@ -26,6 +26,18 @@ la sortie des eaux, pas le jour.
   c'est pas utile ») ; jusqu'au 15/12/2026, un coffre l'attendait, de 20 accélérateurs et 20 000
   ATP pour la 1ʳᵉ place à 1 accélérateur et 1 000 ATP au-delà de la 150ᵉ. Un coffre déjà gagné
   reste au joueur.
+- **Sur la terre ferme, un rang de plus** (ADR 0115, décision 6 : « tous les bâtiments peuvent
+  être améliorés oui de +1. Toujours sous les même régles d'augmentation, sauf pour le stockage
+  qui double »). Sous la mer, le plus haut rang de chaque organite est le 20
+  (`BALANCE.higherRanks.maxLevel`). Une fois la lignée sur la terre ferme (`onLand`), chacun peut
+  monter au rang 21 (`BALANCE.apex.landRanks.levels` = 1). Ce rang coûte et dure ce que donne la
+  suite des rangs (+27 % de prix, +22 % de durée, comme du 13 au 20), et son effet est celui d'un
+  rang de plus (production, bonus, défense… tous linéaires). Les règles d'augmentation restent :
+  le Noyau commande, la Vacuole peut le devancer d'un rang. Seule la réserve change : au rang 21,
+  la Vacuole la double (`landRanks.storageGrowthPercent` = 200) au lieu de la faire grandir de
+  27 %. Sous la mer, demander le rang 21 est refusé avec `needsLand` (« sortir des eaux »),
+  pendant la sortie des eaux comprise ; au rang 21, le refus redevient `maxLevel`. Les robots le
+  prennent d'eux-mêmes (ils lisent `maxLevelOf`). Mesure : journal d'équilibrage, 15/12/2026.
 
 - **Neuf lignées de la terre ferme**, celles de l'ancien jeu. La famille de gènes la plus
   travaillée donne la branche, la seconde la nuance : Prédation donne le Tyrannosaure (ou le
@@ -67,7 +79,8 @@ jour) : sans cela, un bon joueur redevenait premier du serveur dès le jour 15.
 ## Limites connues
 
 - Les lignées n'ont pas de dessin : seulement un nom et une phrase.
-- Sortir des eaux ne change rien d'autre : pas de jeu sur la terre ferme, pas de lignée
-  d'alliance qui « règne » comme l'annonçait l'ancien jeu.
+- Sortir des eaux change peu de chose : les événements rapportent deux fois plus (ADR 0115,
+  décision 5) et chaque organite gagne un rang (décision 6) ; pas d'autre jeu sur la terre
+  ferme, pas de lignée d'alliance qui « règne » comme l'annonçait l'ancien jeu.
 - Le Muséum est gardé sur l'appareil, pas sur le serveur.
 - Chiffres jamais joués par de vrais joueurs.

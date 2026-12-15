@@ -73,7 +73,10 @@ montré au propriétaire, téléphone et ordinateur, avant la mise en ligne.
   10 premiers sortis des eaux de chaque serveur ont leur coin au Hall of Fame, avec un
   classement mondial.
 - **Branche :** `apex-recompenses`. Fait : le coffre retiré, les événements doublés et leurs
-  noms de terre partout où un APEX les voit (décisions 1 et 5). Reste à faire, après le tournoi
+  noms de terre partout où un APEX les voit (décisions 1 et 5) ; sur la terre ferme, le rang 21
+  de chaque organite, où la réserve double (décision 6), dans le moteur, le serveur et les
+  robots. Reste à faire pour la décision 6 : l'écran (le rang 21 proposé à un APEX, le refus
+  « sortir des eaux » sous la mer, la réserve doublée dite avant l'achat). Reste à faire, après le tournoi
   des APEX (BP-05) dont il reprend le Hall of Fame : le contour, l'icône de profil et le coin
   des 10 premiers (décisions 2 à 4).
 
