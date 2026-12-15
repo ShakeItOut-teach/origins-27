@@ -57,3 +57,13 @@ pour « tyrannosaur » au lieu de « Tyrannosaurus » (G-34). La charte marquait
 - Les autres réglages acceptés par « Oui, les quatre » sont décrits ailleurs : le verdict gardé
   quand un changement est identique (ADR à part), et deux règles de travail de l'atelier (au plus
   quatre chantiers en même temps, un modèle moins cher pour les tâches mécaniques), hors du dépôt.
+
+## Ce qui change dans le dépôt
+
+- `packages/data/src/charte.test.ts` : les contrôles G-35 et G-34 (lignées), et la page de
+  présentation.
+- `scripts/make-presentation.cjs` : ses textes français à la française ; il n'écrit plus rien quand
+  un test le charge.
+- Les textes français de `packages/data/src/i18n/`, et les deux pages refaites par le script.
+- `docs/identite/charte.md` (G-34, G-35, § 12) et `docs/regles/interface.md` (règle F-14) disent
+  ce que la machine contrôle désormais.
