@@ -180,6 +180,9 @@
   /* La fiche d'une recherche, collée en bas de l'écran, devant l'arbre qui défile dessous
      (ui/TreeDetail.css, ADR 0085). */
   --layer-tree-detail: 2;
+  /* Le bouton d'une page et son prix, collés en bas de l'écran, devant la page qui défile dessous
+     (la course à l'APEX, ui/ApexRace.css, ADR 0085). */
+  --layer-page-action: 2;
   /* La barre des compteurs, épinglée en haut, et la colonne des repères à gauche
      (ui/Counters.css, ui/InfoRail.css, ADR 0085) : sous les repères du haut, derrière les fiches. */
   --layer-counters: 4;

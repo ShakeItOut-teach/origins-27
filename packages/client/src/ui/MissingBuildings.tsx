@@ -11,6 +11,11 @@ interface Props {
   readonly missing: readonly OrganelleNeed[];
   /** Ferme ce qui est ouvert avant de montrer la fiche du bâtiment (G-18 : une fiche à la fois). */
   readonly onLeave?: () => void;
+  /**
+   * Une longue liste (les quatorze organites de l'APEX) : les organites se rangent en colonnes
+   * sous la phrase, pour se lire d'un coup d'œil au téléphone.
+   */
+  readonly columns?: boolean;
 }
 
 /**
@@ -20,13 +25,13 @@ interface Props {
  * « Il vous manque : », sur une ligne à eux, chacun gardant sa virgule quand la ligne se coupe.
  * Rien ne manque : rien.
  */
-export function MissingBuildings({ lang, missing, onLeave }: Props) {
+export function MissingBuildings({ lang, missing, onLeave, columns = false }: Props) {
   const open = useOpenOrganelle();
   const parts = missingParts(lang, missing);
   if (parts === null) return null;
   return (
     <p
-      className={`missing-buildings${parts.items.length > 1 ? " is-several" : ""}`}
+      className={`missing-buildings${parts.items.length > 1 ? " is-several" : ""}${columns ? " is-columns" : ""}`}
       data-testid="missing-buildings"
     >
       <span className="missing-buildings-lead">{parts.before}</span>

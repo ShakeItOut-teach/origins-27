@@ -39,3 +39,25 @@
   width: 20px;
   height: 20px;
 }
+
+/*
+ * Une longue liste (l'APEX, jusqu'à quatorze organites) : la phrase sur sa ligne, puis les
+ * organites en colonnes, deux au téléphone, plus sur un écran large. Un nom long passe à la ligne
+ * dans sa colonne plutôt que de déborder.
+ */
+.missing-buildings.is-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+}
+
+.missing-buildings.is-columns .missing-buildings-lead {
+  grid-column: 1 / -1;
+}
+
+.missing-buildings.is-columns .missing-buildings-item {
+  white-space: normal;
+}
+
+.missing-buildings.is-columns .missing-buildings-link {
+  text-align: start;
+}

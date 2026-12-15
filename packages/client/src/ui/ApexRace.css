@@ -1,0 +1,78 @@
+/*
+ * La course à l'APEX (ApexRace.tsx). La jauge gravée de quatorze marques, une par
+ * organite ; une marque pleine, vert-de-gris (ce qui pousse, charte § 3), pour chaque organite au
+ * niveau ; le compte en chiffres à côté, pour ne jamais dire par la couleur seule (G-57).
+ */
+.apex-gauge {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.apex-gauge-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.apex-gauge-name {
+  font-size: var(--font-size-3);
+  font-weight: 600;
+}
+
+.apex-gauge-count {
+  font-family: var(--font-number);
+  font-size: var(--font-size-3);
+  font-weight: 500;
+}
+
+.apex-gauge-marks {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--space-1);
+}
+
+.apex-gauge-mark {
+  height: var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.apex-gauge-mark.is-done {
+  background: var(--verdigris);
+}
+
+/*
+ * Le départ : la raison, le prix et le bouton, collés en bas de l'écran au-dessus des onglets,
+ * comme la fiche d'une recherche sous un arbre (ADR 0085). La page défile dessous.
+ */
+.apex-departure {
+  position: sticky;
+  bottom: calc(var(--tabs-room, 0px) + var(--dock-room, 0px));
+  z-index: var(--layer-page-action);
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-top: 3px double var(--ink);
+  background: var(--paper) var(--paper-grain);
+}
+
+.apex-departure-refusal {
+  margin: 0;
+  color: var(--madder);
+  font-size: var(--font-size-3);
+}
+
+/* Sur la terre ferme : la place, puis l'inscription au journal de la Gazette. */
+.apex-landed {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.apex-landed p {
+  margin: 0;
+}

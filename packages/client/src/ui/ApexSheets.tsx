@@ -1,19 +1,20 @@
-import { MICRO, apexArrivals, apexLineage, apexOffer, museumPlate, seasonOver } from "@o27/core";
+import { MICRO, apexArrivals, apexLineage, museumPlate, seasonOver } from "@o27/core";
 import type { MuseumPlate, PlayerState } from "@o27/core";
-import { BALANCE, RESOURCE_IDS } from "@o27/data";
+import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
 import { apexFigureSrc } from "../game/apexFigure";
+import { apexPath } from "../game/apexRace";
 import { noteGesture } from "../game/gestures";
-import { missingText } from "../game/organelle-needs";
 import { NO_FILTER, filterPlates } from "../game/museumFilter";
 import { formatAmount, formatCountdown, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { ApexDeparture } from "./ApexRace";
 import { ResourceIcon } from "./icons";
+import { MissingBuildings } from "./MissingBuildings";
 import { MuseumFilterBar } from "./MuseumFilterBar";
 import { PlateCard } from "./PlateCard";
 import { SheetFrame } from "./SheetFrame";
-import { StorageHint } from "./StorageHint";
 
 const RULES = BALANCE.apex;
 
@@ -23,7 +24,11 @@ interface Props {
   readonly onClose: () => void;
 }
 
-/** La course à l'APEX : la lignée que les gènes dessinent, ce qu'il faut pour sortir des eaux, les récompenses. */
+/**
+ * La course à l'APEX : les organites encore sous le niveau demandé, la lignée que les gènes
+ * dessinent, les récompenses, puis la jauge et la sortie des eaux, collées en bas de l'écran
+ * (ADR 0085).
+ */
 export function ApexSheet(
   props: Props & {
     readonly onOrder: (order: Order) => boolean;
@@ -33,7 +38,6 @@ export function ApexSheet(
 ) {
   const { state, lang, onClose, onOrder, onOpenStore } = props;
   const t = (key: TextKey): string => translate(lang, key);
-  const offer = apexOffer(state);
   const lineage = apexLineage(state);
   const apex = state.apex;
   let from = 1;
@@ -42,12 +46,6 @@ export function ApexSheet(
     from = band.toPlace + 1;
     return { ...band, first };
   });
-  let blocked: string | null = null;
-  if (offer.blocked === "zoneClosed") blocked = t("apex.needsZone");
-  else if (offer.blocked === "needsOrganelle") blocked = missingText(lang, offer.missing);
-  else if (RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id])) {
-    blocked = t("state.missing");
-  }
   return (
     <SheetFrame
       title={t("label.apex")}
@@ -56,6 +54,8 @@ export function ApexSheet(
       onClose={onClose}
     >
       <p className="sheet-role">{t("apex.text").replace("{n}", String(RULES.allBuildingsLevel))}</p>
+      {/* Le chemin (G-38) : chaque organite sous le niveau de l'APEX, un lien vers sa fiche. */}
+      {apex === null && <MissingBuildings lang={lang} missing={apexPath(state).missing} columns />}
       <aside className="fossil" data-testid="apex-lineage" data-lineage={lineage}>
         <p className="gazette-kicker">{t("apex.lineage")}</p>
         {/* L'image de la lignée (ADR 0065). Le nom la décrit déjà. */}
@@ -68,47 +68,19 @@ export function ApexSheet(
       <p className="sheet-level" data-testid="apex-arrived">
         {apexArrivals(state, state.now)} {t("apex.arrived")}
       </p>
-      {apex === null ? (
-        <>
-          <div className="costs">
-            {RESOURCE_IDS.map((id) => (
-              <span
-                key={id}
-                className={`cost${state.resources[id] < offer.cost[id] ? " is-missing" : ""}`}
-              >
-                <ResourceIcon id={id} />
-                {formatAmount(offer.cost[id], lang)}
-              </span>
-            ))}
-            <span className="cost cost-time">{formatCountdown(offer.durationMs, lang)}</span>
-          </div>
-          <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
-          {blocked !== null && (
-            <p className="sheet-building" data-testid="apex-status">
-              {blocked}
+      {apex !== null &&
+        (apex.place === 0 ? (
+          <p className="sheet-building" data-testid="apex-status">
+            {t("apex.going")} · {formatCountdown(apex.endsAt - state.now, lang)}
+          </p>
+        ) : (
+          <div className="apex-landed" data-testid="apex-status">
+            <p className="gazette-headline">
+              {t("apex.done")} · {t("apex.place").replace("{n}", String(apex.place))}
             </p>
-          )}
-          <button
-            type="button"
-            className="button"
-            disabled={blocked !== null}
-            data-testid="apex-go"
-            onClick={() => {
-              onOrder({ type: "leaveWater" });
-            }}
-          >
-            {t("action.leaveWater")}
-          </button>
-        </>
-      ) : apex.place === 0 ? (
-        <p className="sheet-building" data-testid="apex-status">
-          {t("apex.going")} · {formatCountdown(apex.endsAt - state.now, lang)}
-        </p>
-      ) : (
-        <p className="gazette-headline" data-testid="apex-status">
-          {t("apex.done")} · {t("apex.place").replace("{n}", String(apex.place))}
-        </p>
-      )}
+            <p className="sheet-level">{t("apex.inscribed")}</p>
+          </div>
+        ))}
 
       <h3 className="sheet-title">{t("apex.rewards")}</h3>
       <ul className="contest-bands" data-testid="apex-rewards">
@@ -133,6 +105,9 @@ export function ApexSheet(
           </li>
         ))}
       </ul>
+      {apex === null && (
+        <ApexDeparture state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
+      )}
     </SheetFrame>
   );
 }

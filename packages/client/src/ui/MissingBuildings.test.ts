@@ -51,6 +51,21 @@ describe("le refus qui dit le chemin, avant de toucher (ADR 0104, G-38)", () => 
     expect(render([{ organelle: "plasmid", level: 1 }])).toContain('class="missing-buildings"');
   });
 
+  it("une longue liste se range en colonnes, sur demande, sans changer la phrase", () => {
+    const missing = [
+      { organelle: "wall", level: 20 },
+      { organelle: "golgi", level: 20 },
+      { organelle: "cilia", level: 20 },
+    ] as const;
+    setScience(false);
+    const html = renderToStaticMarkup(
+      createElement(MissingBuildings, { lang: "fr", missing, columns: true }),
+    );
+    expect(html).toContain('class="missing-buildings is-several is-columns"');
+    expect(words(html)).toBe("Il vous manque\u00A0: Paroi 20, Emballeur 20, Cils 20");
+    expect(render([...missing])).not.toContain("is-columns");
+  });
+
   it("ne montre rien quand rien ne manque", () => {
     expect(render([])).toBe("");
   });
