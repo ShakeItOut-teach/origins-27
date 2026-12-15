@@ -169,15 +169,25 @@ export const frCell = {
   "research.genes.none": "Aucun gène pour l’instant.",
   "research.seeDrills": "Recherche militaire",
   "resource.sheet.cap": "Votre réserve en garde au plus {n}.",
-  "resource.sheet.full":
-    "Réserve pleine : ce qui vient en plus est perdu tant que vous n’en dépensez pas.",
+  "resource.sheet.full.start":
+    "Réserve pleine\u00A0: ce que vous ramassez en plus est perdu. Une récompense entre quand même en entier.",
+  "resource.sheet.full.reward":
+    "Réserve pleine\u00A0: la production s’arrête et ce que vous ramassez en plus est perdu. Une récompense entre quand même en entier.",
+  "resource.sheet.full.chest":
+    "Réserve pleine\u00A0: la production s’arrête et ce que vous ramassez en plus est perdu. Une récompense ou un coffre entre quand même en entier.",
+  "resource.sheet.full.gift":
+    "Réserve pleine\u00A0: la production s’arrête et ce que vous ramassez en plus est perdu. Une récompense, un coffre ou un cadeau entre quand même en entier.",
+  "resource.sheet.full.alliance":
+    "Réserve pleine\u00A0: la production s’arrête et ce que vous ramassez en plus est perdu. Une récompense, un coffre, un cadeau ou un achat entre quand même en entier.",
   "resource.sheet.more": "Pour en avoir plus",
   "resource.sheet.keep": "Pour en garder plus",
   "resource.sheet.where": "Où en trouver",
   "resource.sheet.level": "{o} · niveau {n}",
   "resource.way.tap": "Touchez votre cellule : chaque toucher en donne un peu.",
   "resource.way.deposit": "Dans la goutte : envoyez vos cellules récolter les gisements.",
-  "resource.way.hunt": "Dans la goutte : chassez les proies.",
+  "resource.way.ocean":
+    "Dans l’océan\u00A0: récoltez les gisements\u00A0; les carcasses donnent des protéines.",
+  "resource.way.hunt": "Avec vos cellules filles\u00A0: chassez les proies.",
   "resource.way.raid": "Chez les rivaux : un pillage réussi en rapporte.",
   "resource.way.chest": "Les coffres que vous gagnez en contiennent.",
 } as const;
