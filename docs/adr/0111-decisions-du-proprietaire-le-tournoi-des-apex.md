@@ -140,7 +140,13 @@ Ce qui en découle :
 12. **Le tournoi ne coûte rien à la partie** (24). **Les armées figées sont effacées avec les
     autres données de la saison** ; le Hall of Fame reste (28).
 
-La question 27 (le podium de la saison) attend sa réponse.
+> 27. Le podium de la saison change-t-il ? B. Le podium garde la puissance, et le Hall of Fame
+>     s'ajoute à côté.
+
+> « oui »
+
+13. **Le podium de la saison ne change pas** (27) : il classe toujours les alliances par la
+    puissance de leurs membres. Le Hall of Fame du tournoi s'ajoute à côté.
 
 ## Conséquences
 
