@@ -1,6 +1,6 @@
-import { ZONE_COUNT, createPlayer } from "@o27/core";
+import { ZONE_COUNT, apexOffer, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, GESTURES, MAX_RELEASED_TIER, ORGANELLE_IDS } from "@o27/data";
+import { BALANCE, EVOLUTION_IDS, GESTURES, MAX_RELEASED_TIER, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   BADGE_MAX,
@@ -192,7 +192,10 @@ describe("passer d'un onglet à l'autre", () => {
   });
 });
 
-/** Tout en haut des eaux, chaque organite au niveau de l'APEX, la course ouverte : prêt à sortir. */
+/**
+ * Tout en haut des eaux, chaque organite au niveau de l'APEX, le prix de la sortie en réserve, la
+ * course ouverte : prêt à sortir.
+ */
 function readyToLeave(patch: Partial<PlayerState> = {}): PlayerState {
   const base = createPlayer(1, 0, 1000);
   const level = BALANCE.apex.allBuildingsLevel;
@@ -202,6 +205,8 @@ function readyToLeave(patch: Partial<PlayerState> = {}): PlayerState {
     tier: MAX_RELEASED_TIER,
     zone: ZONE_COUNT - 1,
     organelles: { ...base.organelles, ...organelles },
+    // Juste de quoi payer la sortie : rien d'autre ne s'allume pour autant.
+    resources: apexOffer(base).cost,
     ...patch,
   };
 }
@@ -230,8 +235,12 @@ describe("d'où viennent les pastilles", () => {
         attacked: true,
         newReports: 4,
         allianceToDo: 1,
-        // La sortie des eaux est possible maintenant : rien ne la retient.
-        state: readyToLeave(),
+        // La sortie des eaux est possible maintenant : rien ne la retient. Chantier et évolution
+        // occupés : la cellule n'a rien à réclamer ici.
+        state: readyToLeave({
+          construction: { organelle: "reticulum", toLevel: 20, endsAt: 5000, helped: false },
+          research: { evolution: EVOLUTION_IDS[0], toLevel: 1, endsAt: 5000 },
+        }),
       }),
     ).toEqual({
       genes: { count: 1, tone: "reward" },
@@ -244,7 +253,7 @@ describe("d'où viennent les pastilles", () => {
     });
   });
 
-  it("la course à l'APEX ne s'allume que quand la sortie des eaux est possible", () => {
+  it("la course à l'APEX ne s'allume que quand le joueur peut partir maintenant", () => {
     const apex = (state: PlayerState) => rubricsWaiting({ ...calm, state }).apex;
     expect(apex(readyToLeave())).toEqual({ count: 1, tone: "reward" });
     // Ouverte du jour 17 à la fin, elle ne réclame rien tant qu'il manque quelque chose.
@@ -252,6 +261,9 @@ describe("d'où viennent les pastilles", () => {
     const ready = readyToLeave();
     const short = { ...ready.organelles, wall: BALANCE.apex.allBuildingsLevel - 1 };
     expect(apex({ ...ready, organelles: short })).toBeUndefined();
+    const cost = apexOffer(ready).cost;
+    // Une pastille, c'est une action possible : sans de quoi payer, la fiche dit ce qui manque.
+    expect(apex(readyToLeave({ resources: { ...cost, sugar: cost.sugar - 1 } }))).toBe(undefined);
     // En route, ou déjà sur la terre ferme : plus rien à faire ici.
     expect(apex(readyToLeave({ apex: { endsAt: 5000, place: 0 } }))).toBeUndefined();
     expect(apex(readyToLeave({ apex: { endsAt: 500, place: 3 } }))).toBeUndefined();

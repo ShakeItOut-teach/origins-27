@@ -1,8 +1,8 @@
-import { ZONE_COUNT, createPlayer } from "@o27/core";
+import { ZONE_COUNT, applyOrder, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { apexPath } from "./apexRace";
+import { apexPath, apexReady } from "./apexRace";
 
 const LEVEL = BALANCE.apex.allBuildingsLevel;
 
@@ -39,5 +39,25 @@ describe("le chemin de l'APEX : « le 20 sur 20 » (BP-04)", () => {
   it("garde le chemin quand la zone retient encore le joueur", () => {
     const low = racer({ zone: ZONE_COUNT - 2 }, { wall: 9 });
     expect(apexPath(low).missing).toEqual([{ organelle: "wall", level: LEVEL }]);
+  });
+});
+
+describe("prêt à partir : la pastille et le bouton (une pastille, une action possible)", () => {
+  const RICH = { sugar: 1e15, bricks: 1e15, proteins: 1e15 };
+  const cases: readonly [string, PlayerState][] = [
+    ["tout est prêt", racer({ resources: RICH })],
+    ["sans de quoi payer", racer({ resources: { sugar: 0, bricks: 1e15, proteins: 1e15 } })],
+    ["un organite sous le niveau", racer({ resources: RICH }, { wall: 9 })],
+    ["la zone d'en dessous", racer({ resources: RICH, zone: ZONE_COUNT - 2 })],
+    ["déjà en route", racer({ resources: RICH, apex: { endsAt: 9000, place: 0 } })],
+  ];
+
+  it("dit exactement ce que le moteur ferait de l'ordre « sortir des eaux »", () => {
+    for (const [name, state] of cases) {
+      const engine = applyOrder(state, { type: "leaveWater" }, state.now).ok;
+      expect(apexReady(state), name).toBe(engine);
+    }
+    // Et le cas prêt l'est vraiment : le test ne compare pas que des refus.
+    expect(apexReady(racer({ resources: RICH }))).toBe(true);
   });
 });
