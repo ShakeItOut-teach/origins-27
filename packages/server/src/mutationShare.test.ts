@@ -10,15 +10,15 @@ const [FIRST, SECOND, THIRD] = MUTATION_IDS;
 /** Le palier où la grille s'ouvre, lu dans la table de déblocage. */
 const GENES_TIER = UNLOCKS.find((unlock) => unlock.orders.includes("chooseGenes"))?.tier ?? 0;
 /** La partie gardée en base, la grille ouverte : la base la rend lue, comme `enregistrer` l'a reçue. */
-const atGrid = (mutations: readonly MutationId[] = []): unknown => {
+const atGrid = (mutations: readonly MutationId[] = [], tier = GENES_TIER): unknown => {
   const base = createPlayer(42, START, NOW);
   return JSON.parse(
     serializeState({
       ...base,
-      tier: GENES_TIER,
+      tier,
       mutations: [...mutations],
       resources: { ...base.resources, sugar: 1_000 * MICRO },
-      organelles: { ...base.organelles, vacuole: 20 },
+      organelles: { ...base.organelles, vacuole: 20, plasmid: 1 },
     }),
   );
 };
@@ -80,14 +80,32 @@ describe("l'ordre chooseGenes passe par le serveur (ADR 0112)", () => {
     expect(reply.body).toMatchObject({ status: "done", outcome: { ok: false, error: "noOffer" } });
   });
 
-  it("la deuxième ligne : comptée, sans entrer de nouveau au total", async () => {
+  it("la deuxième ligne, à son palier : comptée, sans entrer de nouveau au total", async () => {
     const t = setup();
     const done: MutationId[] = ["thickWall", "swiftCilia"];
-    t.states.set("joueur-1", { etat: atGrid(done), version: 1 });
-    // La deuxième ligne attend son palier : un refus, rien n'est compté.
-    await t.post("ordre", {
+    t.states.set("joueur-1", { etat: atGrid(done, BALANCE.geneGrid.rowTiers[1]), version: 1 });
+    const reply = await t.post("ordre", {
       orderId: ORDER_ID,
       order: { type: "chooseGenes", genes: ["thrift", "harpoon"] },
+    });
+    expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });
+    await t.settle();
+    expect(t.db.argsOf("noter_mutation")).toEqual([
+      { p_saison: 1, p_mutation: "thrift", p_premiere: false },
+      { p_saison: 1, p_mutation: "harpoon", p_premiere: false },
+    ]);
+  });
+
+  it("la deuxième ligne avant son palier : refusée, rien n'est compté", async () => {
+    const t = setup();
+    t.states.set("joueur-1", { etat: atGrid(["thickWall", "swiftCilia"]), version: 1 });
+    const reply = await t.post("ordre", {
+      orderId: ORDER_ID,
+      order: { type: "chooseGenes", genes: ["thrift", "harpoon"] },
+    });
+    expect(reply.body).toMatchObject({
+      status: "done",
+      outcome: { ok: false, error: "locked" },
     });
     await t.settle();
     expect(t.db.argsOf("noter_mutation")).toEqual([]);
