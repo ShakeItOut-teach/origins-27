@@ -8,6 +8,7 @@
  * autre (règle B-18), jamais un identifiant de compte (règle C-09).
  */
 import {
+  apexArmy,
   apexMeetings,
   readTournamentFame,
   seasonEndOf,
@@ -16,10 +17,12 @@ import {
   worldTournament,
 } from "@o27/core";
 import type {
+  ApexArmy,
   BannerStanding,
   ThirdPointReason,
   TournamentFame,
   TournamentMeasure,
+  TournamentEntry,
   TournamentMeeting,
   WorldTournamentInput,
 } from "@o27/core";
@@ -83,6 +86,11 @@ export type TournamentView =
       readonly hallOfFame: TournamentFame | null;
       /** La ligne du joueur ; `null` s'il n'est pas APEX. */
       readonly me: StandingView | null;
+      /**
+       * Son armée figée, à dessiner (ADR 0116) : la sienne seulement, jamais celle d'un autre
+       * (règle B-18) ; `null` s'il n'est pas APEX ou si son entrée est illisible.
+       */
+      readonly army: ApexArmy | null;
       readonly meetings: readonly MeetingView[];
     };
 
@@ -143,6 +151,12 @@ function worldFame(deps: TournamentDeps, value: unknown): TournamentFame | null 
   return fame;
 }
 
+/** L'armée du joueur, depuis sa propre entrée seulement. */
+function armyOf(entries: readonly TournamentEntry[], place: number): ApexArmy | null {
+  const mine = entries.find((entry) => entry.slot === place && entry.human);
+  return mine === undefined ? null : apexArmy(mine);
+}
+
 function tournamentView(deps: TournamentDeps, data: unknown): TournamentView {
   if (!isRecord(data)) throw unreadable("lire_tournoi");
   const { monde: world, place } = data;
@@ -164,6 +178,7 @@ function tournamentView(deps: TournamentDeps, data: unknown): TournamentView {
     banners: kept.banners,
     hallOfFame: worldFame(deps, data.palmares),
     me: kept.standings.find((row) => row.slot === place && row.human) ?? null,
+    army: armyOf(input.entries, place),
     meetings: input.entries.length === 0 ? [] : apexMeetings(input, place).map(meetingView),
   };
 }
