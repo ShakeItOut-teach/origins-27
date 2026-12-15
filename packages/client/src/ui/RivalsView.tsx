@@ -32,12 +32,12 @@ import { outOfReach, raidBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
 import { guardLine, guardRangeText } from "../game/rivalGuard";
 import { romanRank } from "../game/roman";
-import { formatAmount, formatAway, formatDuration, translate } from "../game/text";
-import type { Lang } from "../game/text";
+import { formatAmount, formatAway, formatDuration, translate, type Lang } from "../game/text";
 import { bannerTag } from "../game/banner";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
 import { PageHead } from "./PageHead";
 import { RelationMark } from "./RelationMark";
+import "./RivalsView.css";
 import { RivalVignette } from "./RivalVignette";
 import { PartyRows, useParty } from "./PartyPicker";
 

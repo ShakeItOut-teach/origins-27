@@ -1,0 +1,38 @@
+/*
+ * Alliés, neutres, ennemis : une pastille devant le nom. La couleur ne suffit pas (charte,
+ * « deux états diffèrent aussi par la forme ») : rond plein pour l'allié, rond vide pour le
+ * neutre, losange pour l'ennemi.
+ */
+.relation {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--space-1);
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--neutral);
+  vertical-align: 0;
+}
+.relation.is-ally {
+  border-color: var(--ally);
+  background: var(--ally);
+}
+.relation.is-enemy {
+  border-color: var(--enemy);
+  border-radius: 0;
+  background: var(--enemy);
+  transform: rotate(45deg) scale(0.85);
+}
+.relation-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-1) 0 var(--space-2);
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.relation-legend > span {
+  display: inline-flex;
+  align-items: center;
+}

@@ -5,6 +5,7 @@
 import type { Relation } from "@o27/core";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import "./RelationMark.css";
 
 export function RelationMark({
   relation,
