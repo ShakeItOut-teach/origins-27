@@ -240,7 +240,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     if (choice !== null) send(choice, now);
     if (!canTrain(state) || state.training !== null) return;
     const budget = upkeepBudget(state);
-    // La cellule de plus haut rang que ses gènes lui ouvrent.
+    // La cellule de plus haut rang que son palier et sa recherche lui ouvrent (ADR 0112).
     const rank2 = TROOP_IDS.filter(
       (id) => BALANCE.troops[id].family !== null && troopShown(state, id),
     ).sort((one, other) => BALANCE.troops[other].rank - BALANCE.troops[one].rank);
