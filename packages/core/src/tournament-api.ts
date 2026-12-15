@@ -11,6 +11,8 @@ export {
 } from "./hall-of-fame";
 export { tournamentMeeting } from "./tournament";
 export { apexUnit, heroUnit, tournamentEntry } from "./tournament-entry";
+export { apexArmy } from "./tournament-army";
+export type { ApexArmy, ArmyTroop } from "./tournament-army";
 export { simulatedEntries, simulatedPlay } from "./tournament-simulated";
 export { apexMeetings, worldTournament } from "./tournament-world";
 export { readTournamentFame, tournamentFame, tournamentMeasure } from "./tournament-fame";

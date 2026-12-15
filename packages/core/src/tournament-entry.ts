@@ -100,5 +100,6 @@ export function tournamentEntry(state: PlayerState): TournamentEntry | null {
     wall: defenseParts(state).wall,
     apex: apexUnit(state),
     hero: heroUnit(state),
+    ...(state.companion === null ? {} : { heroForm: companionForm(state.companion) }),
   };
 }

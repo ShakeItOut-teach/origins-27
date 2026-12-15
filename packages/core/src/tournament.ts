@@ -13,6 +13,7 @@ import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { ApexLineage, BannerId, TroopId } from "@o27/data";
 import { troopDefense, troopStrike } from "./battle";
 import { combatLossPercent, spareLosses, takeLosses } from "./hunt";
+import type { CompanionForm } from "./companion";
 import type { FoePaths } from "./paths";
 import { raidWins } from "./rivals";
 
@@ -49,6 +50,11 @@ export interface TournamentEntry {
   readonly apex: TournamentUnit;
   /** Son héros (le compagnon) ; `null` sans compagnon. */
   readonly hero: TournamentUnit | null;
+  /**
+   * La forme de son héros à la fermeture, pour le dessiner (ADR 0116) ; elle ne compte pas dans
+   * les combats. Absente sans compagnon, ou dans une entrée écrite avant qu'on la garde.
+   */
+  readonly heroForm?: CompanionForm;
 }
 
 /** Un combat d'une rencontre, du point de vue de celui qui attaque. */
