@@ -77,6 +77,7 @@ export function Dialog(props: {
         <button
           type="button"
           className="dialog-backdrop"
+          data-testid="dialog-backdrop"
           tabIndex={-1}
           aria-label={props.close.label}
           onClick={props.close.onClose}
