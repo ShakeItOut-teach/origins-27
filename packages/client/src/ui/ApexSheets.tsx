@@ -1,4 +1,4 @@
-import { MICRO, apexArrivals, apexLineage, museumPlate, seasonOver } from "@o27/core";
+import { apexArrivals, apexLineage, museumPlate, seasonOver } from "@o27/core";
 import type { MuseumPlate, PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
@@ -8,10 +8,9 @@ import { apexPath } from "../game/apexRace";
 import { noteGesture } from "../game/gestures";
 import { reducedMotion } from "../game/motion";
 import { NO_FILTER, filterPlates } from "../game/museumFilter";
-import { formatAmount, formatCountdown, formatOrdinal, translate } from "../game/text";
+import { formatCountdown, formatOrdinal, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ApexDeparture } from "./ApexRace";
-import { ResourceIcon } from "./icons";
 import { MissingBuildings } from "./MissingBuildings";
 import { MuseumFilterBar } from "./MuseumFilterBar";
 import { PlateCard } from "./PlateCard";
@@ -27,8 +26,8 @@ interface Props {
 
 /**
  * La course à l'APEX : la lignée que les gènes dessinent, le rôle de la page, les organites encore
- * sous le niveau demandé, les récompenses, puis la jauge et la sortie des eaux, collées en bas de
- * l'écran (ADR 0085).
+ * sous le niveau demandé, puis la jauge et la sortie des eaux, collées en bas de l'écran
+ * (ADR 0085). Plus de coffre à l'arrivée, ni de tableau des places (ADR 0115).
  */
 export function ApexSheet(
   props: Props & {
@@ -42,12 +41,6 @@ export function ApexSheet(
   const lineage = apexLineage(state);
   const apex = state.apex;
   const listId = useId();
-  let from = 1;
-  const bands = RULES.rewards.map((band) => {
-    const first = from;
-    from = band.toPlace + 1;
-    return { ...band, first };
-  });
   return (
     <SheetFrame
       title={t("label.apex")}
@@ -93,29 +86,6 @@ export function ApexSheet(
           </div>
         ))}
 
-      <h3 className="sheet-title">{t("apex.rewards")}</h3>
-      <ul className="contest-bands" data-testid="apex-rewards">
-        {bands.map((band) => (
-          <li key={band.toPlace}>
-            <strong>
-              {band.first === band.toPlace
-                ? t("apex.band").replace("{a}", String(band.first))
-                : t("apex.bandTo")
-                    .replace("{a}", String(band.first))
-                    .replace("{b}", String(band.toPlace))}
-            </strong>
-            <span className="contest-loot">
-              <span>{t("contest.boosts").replace("{n}", String(band.boosts))}</span>
-              {(["sugar", "bricks", "proteins"] as const).map((id) => (
-                <span key={id}>
-                  <ResourceIcon id={id} />
-                  {formatAmount(band[id] * MICRO, lang)}
-                </span>
-              ))}
-            </span>
-          </li>
-        ))}
-      </ul>
       {apex === null && (
         <ApexDeparture
           state={state}

@@ -168,8 +168,7 @@ export const frTutorials = {
     "Les mieux classés y perdent le plus. {adaptedGenes} gènes de la bonne famille réduisent l’effet.",
   "tuto.Apex.title": "La course à l’APEX",
   "tuto.Apex.goal": "Ouvrez la course à l’APEX.",
-  "tuto.Apex.know":
-    "Depuis la zone éclairée, avec tous vos organites au niveau {apexLevel}. Les premiers sortis des eaux gagnent le plus.",
+  "tuto.Apex.know": "Depuis la zone éclairée, avec tous vos organites au niveau {apexLevel}.",
   "tuto.Museum.title": "Le Muséum",
   "tuto.Museum.goal": "Ouvrez le Muséum.",
   "tuto.Museum.know":

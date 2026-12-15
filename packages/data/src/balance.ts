@@ -261,13 +261,6 @@ export const BALANCE: Balance = BalanceSchema.parse({
      * (jour 27) dans les cinquante premiers. Mesures : journal d'équilibrage (15/12/2026).
      */
     simulated: { firstDay: 25, perDay: 12 },
-    rewards: [
-      { toPlace: 1, boosts: 20, sugar: 20000, bricks: 15000, proteins: 3000 },
-      { toPlace: 10, boosts: 12, sugar: 12000, bricks: 9000, proteins: 1800 },
-      { toPlace: 50, boosts: 6, sugar: 6000, bricks: 4500, proteins: 900 },
-      { toPlace: 150, boosts: 3, sugar: 3000, bricks: 2000, proteins: 400 },
-      { toPlace: 500, boosts: 1, sugar: 1000, bricks: 700, proteins: 150 },
-    ],
   },
   drills: {
     tier: 8,

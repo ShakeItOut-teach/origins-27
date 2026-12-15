@@ -8,7 +8,6 @@ import {
   apexArrivals,
   apexLineage,
   apexOffer,
-  apexRewardFor,
   applyOrder,
   createPlayer,
   deserializeState,
@@ -18,6 +17,7 @@ import {
   troopUnlocked,
 } from "./index";
 import type { PlayerState } from "./index";
+import { SAVE_V26 } from "./saves.fixture";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -149,7 +149,7 @@ describe("palier 12 : la course à l'APEX", () => {
     expect(apexOffer(state).cost.sugar).toBe(RULES.cost.sugar * MICRO);
   });
 
-  it("sortir des eaux prend un jour ; à l'arrivée, la place est fixée et un coffre attend", () => {
+  it("sortir des eaux prend un jour ; à l'arrivée, la place est fixée, sans coffre (ADR 0115)", () => {
     const state = player(21);
     const sent = applyOrder(state, { type: "leaveWater" }, state.now);
     if (!sent.ok) throw new Error("sortie refusée");
@@ -173,8 +173,13 @@ describe("palier 12 : la course à l'APEX", () => {
       place,
       lineage: apexLineage(state),
     });
-    const chest = landed.state.chests.find((entry) => entry.kind === "apex");
-    expect(chest).toMatchObject({ level: place, ...apexRewardFor(place) });
+    // Le coffre de l'APEX a disparu (ADR 0115, décision 1) : ni coffre, ni boost. Le jour passé,
+    // la ligue peut en donner un ; celui de l'APEX n'existe plus.
+    expect(landed.state.chests.some((chest) => chest.kind === "apex")).toBe(false);
+    expect(
+      landed.events.some((event) => event.type === "chestEarned" && event.kind === "apex"),
+    ).toBe(false);
+    expect(landed.state.boosts).toBe(sent.state.boosts);
     expect(deserializeState(serializeState(landed.state))).toEqual(landed.state);
     // Une seule fois : le temps qui passe ne le fait pas arriver de nouveau.
     const later = advance(landed.state, endsAt + DAY_MS);
@@ -195,12 +200,9 @@ describe("palier 12 : la course à l'APEX", () => {
     const landed = advance(sent.state, sent.state.apex?.endsAt ?? 0).state;
     // Parti au jour 26, il arrive derrière tous ceux du jour 25 : hors des dix premiers.
     expect(landed.apex?.place).toBeGreaterThan(RULES.simulated.perDay);
-    // Les récompenses décroissent avec la place.
-    expect(apexRewardFor(1)?.boosts).toBeGreaterThan(apexRewardFor(200)?.boosts ?? 0);
-    expect(apexRewardFor(0)).toBeNull();
   });
 
-  it("les récompenses des premiers arrivés, sans date : la place compte les organismes simulés déjà sortis", () => {
+  it("la place des premiers arrivés, sans date : elle compte les organismes simulés déjà sortis", () => {
     const land = (state: PlayerState): PlayerState => {
       const sent = applyOrder(state, { type: "leaveWater" }, state.now);
       if (!sent.ok) throw new Error("sortie refusée");
@@ -209,10 +211,7 @@ describe("palier 12 : la course à l'APEX", () => {
     // Tout au niveau 20 dès le jour 18 : il prend pied avant le premier organisme simulé.
     const early = land(player(18));
     expect(early.apex?.place).toBe(1);
-    expect(early.chests.find((entry) => entry.kind === "apex")).toMatchObject({
-      level: 1,
-      ...apexRewardFor(1),
-    });
+    expect(early.chests.some((entry) => entry.kind === "apex")).toBe(false);
     // Tout au rang 20 au jour 24, le jour du grand pilleur (ADR 0108, 12A) : il prend pied au
     // jour 25, avec les premiers organismes simulés, et garde une place parmi les dix premiers.
     const due = player(24);
@@ -225,10 +224,34 @@ describe("palier 12 : la course à l'APEX", () => {
     const present = land(player(26)).apex?.place ?? 0;
     expect(present).toBeGreaterThan(10);
     expect(present).toBeLessThanOrEqual(50);
-    expect(landed.chests.find((entry) => entry.kind === "apex")).toMatchObject({
-      level: place,
-      ...apexRewardFor(place),
+  });
+
+  it("un coffre de l'APEX gagné avant l'ADR 0115 reste au joueur : la partie se relit, il s'ouvre", () => {
+    // Une partie de la version 26, sortie des eaux à la 3e place, son coffre encore fermé.
+    const chest = {
+      kind: "apex",
+      at: SEASON + 25 * DAY_MS,
+      level: 3,
+      sugar: 12_000 * MICRO,
+      bricks: 9_000 * MICRO,
+      proteins: 1_800 * MICRO,
+      energy: 0,
+      boosts: 12,
+    };
+    const raw = JSON.parse(SAVE_V26) as Record<string, unknown>;
+    const save = JSON.stringify({
+      ...raw,
+      apex: { endsAt: chest.at, place: 3 },
+      chests: [chest],
     });
+    const state = deserializeState(save);
+    expect(state.apex).toEqual({ endsAt: chest.at, place: 3 });
+    expect(state.chests).toEqual([chest]);
+    const opened = applyOrder(state, { type: "openReward", index: 0 }, state.now);
+    if (!opened.ok) throw new Error("coffre refusé");
+    expect(opened.state.chests).toEqual([]);
+    expect(opened.state.resources.sugar).toBe(state.resources.sugar + chest.sugar);
+    expect(opened.state.boosts).toBe(state.boosts + chest.boosts);
   });
 
   it("la lignée de la terre ferme suit les gènes du joueur", () => {

@@ -22,15 +22,10 @@ la sortie des eaux, pas le jour.
   les plus ambitieux d'abord (`BALANCE.apex.simulated` : leur rythme, pas une date pour le
   joueur). Ils imitent des joueurs : aucun ne sort avant le premier jour où le meilleur joueur le
   peut (jusqu'au 15/12/2026 : à partir du jour 22, quarante par jour). À l'arrivée, la place du
-  joueur est fixée, et un coffre l'attend :
-
-  | Place    | Accélérateurs | ATP    | Lipides | Protéines |
-  | -------- | ------------- | ------ | ------- | --------- |
-  | 1        | 20            | 20 000 | 15 000  | 3 000     |
-  | 2 à 10   | 12            | 12 000 | 9 000   | 1 800     |
-  | 11 à 50  | 6             | 6 000  | 4 500   | 900       |
-  | 51 à 150 | 3             | 3 000  | 2 000   | 400       |
-  | au-delà  | 1             | 1 000  | 700     | 150       |
+  joueur est fixée. Elle ne donne plus de coffre (ADR 0115, décision 1 : « donner des ressources
+  c'est pas utile ») ; jusqu'au 15/12/2026, un coffre l'attendait, de 20 accélérateurs et 20 000
+  ATP pour la 1ʳᵉ place à 1 accélérateur et 1 000 ATP au-delà de la 150ᵉ. Un coffre déjà gagné
+  reste au joueur.
 
 - **Neuf lignées de la terre ferme**, celles de l'ancien jeu. La famille de gènes la plus
   travaillée donne la branche, la seconde la nuance : Prédation donne le Tyrannosaure (ou le

@@ -161,8 +161,7 @@ export const enTutorials = {
     "The best ranked lose the most. {adaptedGenes} genes of the right family soften the effect.",
   "tuto.Apex.title": "The race to APEX",
   "tuto.Apex.goal": "Open the race to APEX.",
-  "tuto.Apex.know":
-    "From the sunlight zone, with all your organelles at level {apexLevel}. The first out of the water win the most.",
+  "tuto.Apex.know": "From the sunlight zone, with all your organelles at level {apexLevel}.",
   "tuto.Museum.title": "The Museum",
   "tuto.Museum.goal": "Open the Museum.",
   "tuto.Museum.know": "At season’s end, your species enters it as it is. Your plates remain.",

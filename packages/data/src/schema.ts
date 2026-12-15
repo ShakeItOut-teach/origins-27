@@ -374,17 +374,6 @@ const BalanceFields = z.strictObject({
      * aucune date pour sortir des eaux (ADR 0104, décision 2A).
      */
     simulated: z.strictObject({ firstDay: positiveInt, perDay: positiveInt }),
-    rewards: z
-      .array(
-        z.strictObject({
-          toPlace: positiveInt,
-          boosts: nonNegativeInt,
-          sugar: nonNegativeInt,
-          bricks: nonNegativeInt,
-          proteins: nonNegativeInt,
-        }),
-      )
-      .min(1),
   }),
   /**
    * La recherche militaire : chaque pouvoir se prend niveau après niveau, et chaque niveau coûte

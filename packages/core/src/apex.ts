@@ -2,12 +2,12 @@
  * La course à l'APEX : la fin de la saison se joue sur la terre ferme. Depuis la zone éclairée,
  * avec ses quatorze organites au niveau 20 (« l'APEX c'est le 20 sur 20 », ADR 0104), la lignée
  * du joueur peut sortir des eaux, quel que soit le jour (décision 2A). C'est long et très
- * cher ; les premiers arrivés sont les mieux récompensés. La lignée qui prend pied sur la
- * terre dépend des gènes que le joueur a travaillés : aucune forme aquatique ne gagne.
+ * cher. Prendre pied sur la terre ferme fixe sa place, sans coffre (ADR 0115). La lignée qui
+ * prend pied sur la terre dépend des gènes que le joueur a travaillés : aucune forme aquatique
+ * ne gagne.
  */
 import { BALANCE, GENE_FAMILIES, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
 import type { ApexLineage, GeneFamily, ResourceId } from "@o27/data";
-import { earnChest } from "./chests";
 import { familyGenes } from "./genes";
 import { ZONE_COUNT, rankOf } from "./ocean";
 import { DAY_MS, MICRO } from "./types";
@@ -154,23 +154,6 @@ export function apexArrivals(state: PlayerState, at: number): number {
   return count;
 }
 
-/** Ce que rapporte une place à l'arrivée ; `null` au-delà des places récompensées. */
-export function apexRewardFor(place: number): {
-  readonly boosts: number;
-  readonly sugar: number;
-  readonly bricks: number;
-  readonly proteins: number;
-} | null {
-  const band = RULES.rewards.find((entry) => place <= entry.toPlace);
-  if (place < 1 || band === undefined) return null;
-  return {
-    boosts: band.boosts,
-    sugar: band.sugar * MICRO,
-    bricks: band.bricks * MICRO,
-    proteins: band.proteins * MICRO,
-  };
-}
-
 /** Instant où la sortie des eaux en cours s'achève ; l'infini s'il n'y en a pas. */
 export function apexDue(state: PlayerState): number {
   return state.apex !== null && state.apex.place === 0
@@ -178,18 +161,13 @@ export function apexDue(state: PlayerState): number {
     : Number.POSITIVE_INFINITY;
 }
 
-/** La lignée prend pied sur la terre ferme : sa place est fixée, et son coffre l'attend. */
+/**
+ * La lignée prend pied sur la terre ferme : sa place est fixée. Elle ne gagne plus de coffre
+ * (ADR 0115, décision 1) ; un coffre de l'APEX gagné avant reste dans la liste du joueur.
+ */
 export function apexLand(state: PlayerState, at: number): Step {
   if (state.apex === null || state.apex.place !== 0) return { state, events: [] };
   const place = apexArrivals(state, at) + 1;
-  const lineage = apexLineage(state);
-  const events: GameEvent[] = [{ type: "apexReached", at, place, lineage }];
-  let current: PlayerState = { ...state, apex: { ...state.apex, place } };
-  const reward = apexRewardFor(place);
-  if (reward !== null) {
-    const chest = earnChest(current, { kind: "apex", at, level: place, energy: 0, ...reward });
-    current = chest.state;
-    events.push(...chest.events);
-  }
-  return { state: current, events };
+  const events: GameEvent[] = [{ type: "apexReached", at, place, lineage: apexLineage(state) }];
+  return { state: { ...state, apex: { ...state.apex, place } }, events };
 }

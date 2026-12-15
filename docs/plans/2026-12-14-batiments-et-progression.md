@@ -45,7 +45,8 @@ montré au propriétaire, téléphone et ordinateur, avant la mise en ligne.
 
 - **Quoi :** décision 2A et cahier du 14/12. L'APEX demande tous les organites au rang 20, puis
   la sortie des eaux, sans date. Les récompenses des premiers arrivés restent. Chaque APEX est
-  inscrit à la Gazette.
+  inscrit à la Gazette. Depuis l'ADR 0115 (15/12/2026), l'arrivée ne donne plus de coffre ; ce
+  que gagne un APEX est le lot `apex-recompenses`.
 - **Branche :** `apex-tout-au-rang-20`. Mesuré (journal d'équilibrage, 15/12/2026, deux
   entrées) : la nouvelle règle seule faisait manquer d'un jour la cible de l'ADR 0108 (12A) ;
   trois chiffres la tiennent (durées des rangs 13 à 20 +22 % par rang, sortie des eaux à
