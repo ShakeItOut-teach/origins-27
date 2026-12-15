@@ -1,7 +1,7 @@
 # ADR 0097 — Les décisions du propriétaire : la goutte à la place du microscope, ce que disent ses boutons, et moins de texte à défiler
 
 Date : 2026-12-13 · État : acceptée (retours du propriétaire du 13/12/2026, après avoir joué) · changée en partie par l'ADR 0099 (la récolte auto suit le besoin le plus fort) et par
-l'ADR 0101 (la récolte auto redevient un bouton gravé, points 4 et 5)
+l'ADR 0101 (la récolte auto redevient un bouton gravé, points 4 et 5), et par l'ADR 0122 (point 1 : la barre de défilement de la page est cachée, plus aucune place n'est gardée)
 
 ## Contexte
 
