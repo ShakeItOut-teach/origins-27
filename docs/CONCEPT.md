@@ -29,8 +29,8 @@ Gratuit, sans aucun avantage achetable.
 ## 3. Les piliers du jeu
 
 1. **Grandir** — une cellule qui produit des ressources et se construit, organite par organite.
-2. **Évoluer** — des gènes à exprimer et des mutations tirées au sort à choisir : aucune
-   partie ne ressemble à une autre, et les choix se voient sur la créature.
+2. **Évoluer** — une grille de gènes où l'on en prend deux par ligne, pour toujours : aucune
+   partie ne ressemble à une autre, et les choix se voient sur la créature (ADR 0112).
 3. **S'étendre** — une carte du monde à explorer : récolter, chasser, repérer.
 4. **S'affronter** — des troupes (rangs T1 à T5), l'espionnage, le pillage, la défense
    ou l'esquive, la riposte.
