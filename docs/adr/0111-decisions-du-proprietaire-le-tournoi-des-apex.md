@@ -54,14 +54,93 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
 5. **L'armée est figée à l'entrée dans le tournoi.** Ce qu'elle gagne ou perd ensuite dans la
    partie ne change plus le tournoi.
 
-## Ce qui reste à préciser (propositions de Claude, pas du propriétaire)
+## Les précisions du 15/12 (questions 17 à 28)
 
-La spécification du lot BP-05 précise, sans revenir sur les décisions ci-dessus :
+Claude a ensuite posé douze questions, tirées de la spécification
+(`docs/specs/2026-12-15-tournoi-des-apex.md`). Les questions et les options sont de Claude ; seules
+les réponses entre guillemets sont du propriétaire, mot pour mot.
 
-- le moment de l'entrée (début du jour 27 pour qui est déjà APEX, arrivée sur la terre ferme pour
-  qui sort des eaux pendant le jour 27) ;
-- le barème des points, et comment deux scores égaux se départagent, toujours sans hasard ;
-- la place des organismes simulés dans le tournoi.
+> 17. Quand un APEX entre-t-il dans le tournoi ? C. Tous ensemble, à la fermeture.
+
+> « oui »
+
+> 18. Comment se joue un combat, et combien rapporte-t-il ?
+
+> « Alors, on fait le combat 1, attaque sur défense, qui gagne ? 1 point pour le gagnant, puis
+> inversion, remise à 0 des troupes (celle qui étaient lors de l'inscription) défense attaque, 1
+> point pour le victorieux, puis 1 point pour celui qui a le plus de troupes restantes les deux
+> combats effetués. Ce qui veut dire qu'il n'y aura pas d'égalité. Soit c'est 2/1 ou 3/0 etc etc,
+> ca va c'est clair ? »
+
+> 19. Deux APEX ont autant de points : qui passe devant ?
+
+> « Besoin de répondre avec ma réponse 18 ? Je n'y vois pas l'intéret »
+
+> 20. Les organismes simulés du jeu jouent-ils le tournoi ?
+
+> « Dans l'idée oui pour l'instant. S'il y a plus de joueurs (50 mini) alors non. et ça ne compte
+> pour les les alliances. »
+
+> 21. « Le serveur », c'est quoi ? A. Un monde de 500 organismes : chaque monde a son tournoi et
+>     son vainqueur.
+
+> « oui »
+
+> 22. Quelle alliance reçoit les points d'un APEX ? A. Celle qu'il a en entrant dans le tournoi.
+
+> « Oui, celle dont l'APEX est le membre de l'alliance. »
+
+> 23. Que fait le héros dans le tournoi ? B. Il combat aussi comme une unité à lui, à côté de
+>     l'APEX et des troupes.
+
+> « oui, un peu comme le chien de compagnie de l'homme, il ajoute des dégats des stats et des
+> bonus »
+
+> 24. Un combat du tournoi fait-il perdre des cellules ? A. Non : chaque combat repart de l'armée
+>     entière, et la partie ne perd rien.
+
+> « Non rien. »
+
+> 25. Qui entre au Hall of Fame ? A. L'alliance gagnante avec ses APEX, et le meilleur APEX du
+>     tournoi.
+
+> « oui »
+
+> 26. Combien de temps le Hall of Fame reste-t-il dans le journal ? B. Pour toujours, la dernière
+>     saison en tête.
+
+> « oui »
+
+> 28. Les armées figées du tournoi sont-elles effacées 30 jours après la fin de la saison ? A. Oui.
+>     Le Hall of Fame, lui, reste.
+
+> « oui »
+
+Ce qui en découle :
+
+6. **Tous les APEX entrent ensemble, à la fermeture du monde** (17C). L'armée figée est celle de
+   la partie figée à la fermeture.
+7. **Une rencontre, trois points** (18). Premier combat : l'un attaque, l'autre défend ; 1 point
+   au vainqueur. Les deux armées repartent de leur état d'entrée, les rôles s'inversent ; 1 point
+   au vainqueur. Puis 1 point à celui à qui il reste le plus de troupes, les deux combats
+   additionnés. Une rencontre finit donc à 3 points contre 0, ou 2 contre 1.
+8. **Le départage de deux totaux égaux** (19). Le propriétaire n'en voit pas l'intérêt : une
+   rencontre n'a pas d'égalité. Deux APEX peuvent pourtant finir le tournoi avec le même total, et
+   il faut alors un seul « meilleur APEX » (décision 10). Claude retient, sans hasard : celui qui a
+   gagné leur rencontre, puis le premier sorti des eaux, puis la plus petite place dans l'océan.
+   Ce choix est de Claude.
+9. **Les organismes simulés jouent tant que le monde a moins de 50 joueurs** (20). Leurs points ne
+   comptent pour aucune alliance.
+10. **Un serveur est un monde de 500 organismes** (21) ; chaque monde a son tournoi et son
+    vainqueur. **Les points d'un APEX vont à l'alliance dont il est membre en entrant** (22).
+    **Le Hall of Fame reçoit l'alliance gagnante avec ses APEX, et le meilleur APEX du tournoi**
+    (25), **et il y reste pour toujours, la dernière saison en tête** (26).
+11. **Le héros combat comme une unité à lui** (23), à côté de l'APEX et des troupes : il ajoute
+    des dégâts, des statistiques et des bonus.
+12. **Le tournoi ne coûte rien à la partie** (24). **Les armées figées sont effacées avec les
+    autres données de la saison** ; le Hall of Fame reste (28).
+
+La question 27 (le podium de la saison) attend sa réponse.
 
 ## Conséquences
 
