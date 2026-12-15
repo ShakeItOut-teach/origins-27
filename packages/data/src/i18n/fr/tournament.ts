@@ -33,6 +33,11 @@ export const frTournament = {
   "tournament.unknownFoe": "Une autre lignée",
   "tournament.showAll": "Voir les {n} APEX",
   "tournament.mine": "Votre APEX",
+  "tournament.army": "Ce qui est entré au tournoi",
+  "tournament.armyFrozen": "Tel que c’était à la fermeture.",
+  "tournament.armyApex": "APEX",
+  "tournament.armyCompanion": "Votre compagnon",
+  "tournament.armyForm": "Forme : {form}",
   "tournament.mineLine": "{place} sur {total} · {points} · {won}",
   "tournament.notApex":
     "Votre lignée n’a pas pris pied sur la terre ferme : elle n’a pas joué le tournoi.",

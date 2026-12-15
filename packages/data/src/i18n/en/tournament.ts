@@ -28,6 +28,11 @@ export const enTournament = {
   "tournament.unknownFoe": "Another lineage",
   "tournament.showAll": "See all {n} APEX",
   "tournament.mine": "Your APEX",
+  "tournament.army": "What went into the tournament",
+  "tournament.armyFrozen": "As it was at the close.",
+  "tournament.armyApex": "APEX",
+  "tournament.armyCompanion": "Your companion",
+  "tournament.armyForm": "Form: {form}",
   "tournament.mineLine": "{place} of {total} · {points} · {won}",
   "tournament.notApex":
     "Your lineage did not set foot on dry land: it did not play the tournament.",
