@@ -2,6 +2,8 @@
 export const frUpdates = {
   "menu.updates": "Nouveautés",
   "gesture.updatesOpen": "Nouveautés ouvertes",
+  "update.apexAllLevels":
+    "Sortir des eaux demande désormais tous vos organites à leur plus haut niveau, sans attendre une date. Chaque lignée qui prend pied sur la terre ferme est inscrite au journal de la Gazette.",
   "update.troopMarch":
     "Sur l’océan, les cellules filles parties chasser ou attaquer nagent jusqu’à leur cible, poussent pendant le combat, puis rentrent avec ce qu’elles ont gagné.",
   "update.troopLook":

@@ -13,6 +13,7 @@ import { z } from "zod";
 import { ORGANELLE_IDS, UI_ELEMENT_IDS } from "./ids";
 
 const UPDATE_IDS = [
+  "apexAllLevels",
   "troopMarch",
   "troopLook",
   "nucleusRotation",
@@ -65,6 +66,8 @@ export const UpdatesSchema = z
 export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
+  // Le nouvel APEX (BP-04) : seulement pour qui a la course, au palier où elle existe.
+  { id: "apexAllLevels", date: "2026-12-15", shows: "apexRace" },
   { id: "troopMarch", date: "2026-12-14", shows: "worldMap" },
   { id: "troopLook", date: "2026-12-14", shows: "troops" },
   // Le lot 3 (ADR 0104) : chacune attend le palier où elle concerne le joueur — monter le Noyau

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { en, fr } from "./index";
+import { BALANCE } from "./balance";
 import { ORGANELLES } from "./organelles";
 import { UNLOCKS } from "./unlocks";
 import { UPDATES, UpdatesSchema } from "./updates";
@@ -36,6 +37,13 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
     const texts = UPDATES.flatMap((note) => [fr[`update.${note.id}`], en[`update.${note.id}`]]);
     for (const text of texts)
       expect(text).not.toMatch(/\d|Centrosome|Pouponnière|Nursery|Noyau|Nucleus|réserve|store/i);
+  });
+
+  it("le nouvel APEX n'est annoncé qu'à qui a la course (BP-04, F-03)", () => {
+    const note = UPDATES.find((entry) => entry.id === "apexAllLevels");
+    expect(note?.shows).toBe("apexRace");
+    const tier = UNLOCKS.find((unlock) => (unlock.ui as readonly string[]).includes("apexRace"));
+    expect(tier?.tier).toBe(BALANCE.apex.tier);
   });
 
   it("une note qui présente un organite le nomme par sa clé, jamais en dur (G-34)", () => {

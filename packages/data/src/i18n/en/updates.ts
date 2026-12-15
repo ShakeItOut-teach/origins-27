@@ -2,6 +2,8 @@
 export const enUpdates = {
   "menu.updates": "What’s new",
   "gesture.updatesOpen": "What’s new opened",
+  "update.apexAllLevels":
+    "Leaving the water now takes all your organelles at their highest level, with no date to wait for. Each lineage that sets foot on dry land is entered in the Gazette’s journal.",
   "update.troopMarch":
     "On the ocean, daughter cells sent hunting or attacking swim to their target, push during the fight, then come home with what they won.",
   "update.troopLook":
