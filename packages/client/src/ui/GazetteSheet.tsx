@@ -9,6 +9,7 @@ import { formatAmount, translate } from "../game/text";
 import { isVisible } from "../game/unlock";
 import type { Lang } from "../game/text";
 import { bannerLabel } from "../game/banner";
+import { ApexJournal, GazetteHeadline } from "./GazetteApexes";
 import { SheetFrame } from "./SheetFrame";
 
 interface Props {
@@ -21,9 +22,11 @@ interface Props {
 export function GazetteSheet({ state, lang, onClose }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const paper = gazette(state);
+  // Le journal des APEX n'existe qu'avec la course (règle F-03).
+  const apexes = isVisible("apexRace", state.tier);
   const [copied, setCopied] = useState(false);
   const copy = (): void => {
-    const text = gazetteText(lang, paper);
+    const text = gazetteText(lang, apexes ? paper : { ...paper, apexes: [] });
     // Le presse-papiers n'existe pas partout (vieux navigateurs, pages non sécurisées).
     const clipboard = navigator.clipboard as Clipboard | undefined;
     if (clipboard === undefined) return;
@@ -48,9 +51,7 @@ export function GazetteSheet({ state, lang, onClose }: Props) {
           .replace("{day}", String(Math.min(paper.day, SEASON_DAYS)))
           .replace("{total}", String(SEASON_DAYS))}
       </p>
-      <p className="gazette-headline" data-testid="gazette-headline">
-        {paper.headline === null ? t("gazette.calm") : newsText(lang, paper.headline)}
-      </p>
+      <GazetteHeadline lang={lang} headline={paper.headline} />
       <p className="sheet-role" data-testid="gazette-left">
         {paper.daysLeft > 0
           ? t("gazette.daysLeft").replace("{n}", String(paper.daysLeft))
@@ -96,6 +97,8 @@ export function GazetteSheet({ state, lang, onClose }: Props) {
           )}
         </section>
       </div>
+
+      {apexes && <ApexJournal lang={lang} apexes={paper.apexes} />}
 
       <h3 className="sheet-title">{t("gazette.yourDay")}</h3>
       <p className="sheet-level" data-testid="gazette-mine">
