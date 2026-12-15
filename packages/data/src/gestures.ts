@@ -45,6 +45,8 @@ import { UPDATE_GESTURES } from "./updates";
  * « Il vous manque » touché, qui ouvre sa fiche (ADR 0104) ; `missingMoreLink` : son « et n autres »
  * touché, qui mène à la liste complète (course à l’APEX). `rankPathLink` : au Centrosome, le
  * chemin du rang suivant des cellules filles touché, qui mène à sa recherche au Réticulum (lot 3).
+ * `tournamentSeen` : le tournoi des APEX montré à l’écran de fermeture, une fois par ouverture ;
+ * `tournamentMeeting` : une rencontre du joueur ouverte, combat par combat (ADR 0111).
  */
 export const GESTURES = [
   "goTo",
@@ -112,6 +114,8 @@ export const GESTURES = [
   "missingBuildingLink",
   "missingMoreLink",
   "rankPathLink",
+  "tournamentSeen",
+  "tournamentMeeting",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,

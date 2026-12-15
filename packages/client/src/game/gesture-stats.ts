@@ -66,6 +66,8 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   missingBuildingLink: "gesture.missingBuildingLink",
   missingMoreLink: "gesture.missingMoreLink",
   rankPathLink: "gesture.rankPathLink",
+  tournamentSeen: "gesture.tournamentSeen",
+  tournamentMeeting: "gesture.tournamentMeeting",
   ...SOUND_GESTURE_NAMES,
   ...PIGMENT_GESTURE_NAMES,
   ...COMFORT_GESTURE_NAMES,
