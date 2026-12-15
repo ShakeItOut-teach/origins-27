@@ -1,24 +1,16 @@
 /*
- * L'APEX en unité de combat (ADR 0116) : sa gravure dans une case carrée de cellule fille
- * (20, 24 ou 32 px, G-05), recadrée sur l'animal par `game/apexUnit.ts`, tête à droite.
+ * L'APEX en unité de combat (ADR 0116) : sa vignette (`public/apex/icon/`, 64 px, déjà recadrée
+ * sur l'animal et tournée tête à droite) dans une case carrée de cellule fille (20, 24 ou 32 px,
+ * G-05).
  */
 .apex-unit .glyph {
-  position: relative;
   display: block;
 }
 
 .apex-unit-figure {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  transform: scaleX(-1);
-}
-
-.apex-unit-figure img {
-  position: absolute;
   display: block;
-  max-width: none;
-  height: auto;
+  width: 100%;
+  height: 100%;
 }
 
 /*
@@ -26,6 +18,6 @@
  * fond (choix du propriétaire du 15/12/2026 : « 2, cerne couleur d'os »). Mêmes lieux que les
  * icônes gravées qui passent en couleur d'os (`Glyph.css`).
  */
-:is(.is-on, .is-open, .slot, .troop-march) .apex-unit-figure img {
+:is(.is-on, .is-open, .slot, .troop-march) .apex-unit-figure {
   filter: var(--bone-ring);
 }
