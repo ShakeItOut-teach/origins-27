@@ -1,6 +1,6 @@
 # ADR 0116 — Les décisions du propriétaire : l'APEX en unité, sa gravure
 
-Date : 2026-12-15 · État : choix du propriétaire du 15/12/2026 ; le traitement sur la planche
+Date : 2026-12-15 · État : choix du propriétaire du 15/12/2026 ; sort avec l'écran du tournoi (BP-05) ; le traitement sur la planche
 noire attend sa réponse
 
 ## Contexte
@@ -63,7 +63,7 @@ autre agent applique la même chose.
 - **« 2x plus petites »** : deux fois moins large et deux fois moins haute.
 - **Tête à droite.** Ses gravures regardent à gauche (charte § 7, planches d'APEX). L'icône
   d'unité est retournée, tête à droite, comme les cellules filles : c'est le sens de la marche.
-- **Elle bouge comme elles** (choix 12A de l'ADR 0107) : le corps entier, selon la posture de sa
+- **Elle bouge comme elles** (choix 12A de l'ADR 0107) quand elle nage (`swim`) : le corps entier, selon la posture de sa
   planche (le prédateur et le géant marchent, le cuirassé rampe, le volant plane) ; « Réduire
   les animations » l'arrête.
 
