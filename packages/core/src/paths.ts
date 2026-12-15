@@ -114,7 +114,8 @@ export function troopRefusal(state: PlayerState, troop: TroopId): OrderErrorCode
   // Un rang que la recherche au Réticulum n'a pas encore ouvert : il n'existe pas encore.
   if (!rankAcquired(state, troop)) return "locked";
   const path = pathOf(troop);
-  if (path === null) return "geneMissing";
+  // Son palier pas encore atteint : elle n'existe pas encore non plus.
+  if (path === null) return "locked";
   // Une autre branche prise à cette fourche : celle-ci est fermée pour la saison.
   return state.paths[forkOf(path)] === null ? "locked" : "pathClosed";
 }

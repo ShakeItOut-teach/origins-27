@@ -166,6 +166,13 @@ describe("les cellules filles de rang 2", () => {
     expect(refusal(seven, order, seven.now)).toBe("locked");
   });
 
+  it("un rang déjà recherché avant le palier : fermée, sans parler de gène (ADR 0112)", () => {
+    const early = { ...player(7), troopRank: 3 };
+    const order: Order = { type: "trainTroop", troop: "toxic", count: 1 };
+    expect(troopShown(early, "toxic")).toBe(false);
+    expect(refusal(early, order, early.now)).toBe("locked");
+  });
+
   it("elles coûtent des protéines, naissent plus lentement, mangent double", () => {
     const state = player(8, two);
     const data = BALANCE.troops.toxic;
