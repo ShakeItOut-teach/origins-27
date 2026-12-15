@@ -46,9 +46,23 @@ montré au propriétaire, téléphone et ordinateur, avant la mise en ligne.
 - **Quoi :** décision 2A et cahier du 14/12. L'APEX demande tous les organites au rang 20, puis
   la sortie des eaux, sans date. Les récompenses des premiers arrivés restent. Chaque APEX est
   inscrit à la Gazette.
-- **Branche :** `apex-tout-au-rang-20`. Mesuré (journal d'équilibrage, 15/12/2026) : le pilleur
-  prend pied au jour 26, le présent au jour 27 dans 4 saisons sur 10 ; la cible de l'ADR 0108
-  (12A) est manquée d'un jour, signalée sans chiffre changé.
+- **Branche :** `apex-tout-au-rang-20`. Mesuré (journal d'équilibrage, 15/12/2026, deux
+  entrées) : la nouvelle règle seule faisait manquer d'un jour la cible de l'ADR 0108 (12A) ;
+  trois chiffres la tiennent (durées des rangs 13 à 20 +22 % par rang, sortie des eaux à
+  200 000 de sucre, organismes simulés sortis à partir du jour 25, 12 par jour) : le grand
+  pilleur prend pied au jour 25, vers la 5ᵉ place ; le présent au jour 27, vers la 32ᵉ.
+
+### BP-04b — La place de l'APEX comptée aussi entre humains
+
+- **Quoi :** deux humains d'un même monde arrivés le même matin ont aujourd'hui la même place,
+  car elle ne compte que les organismes simulés. La place comptera aussi les humains arrivés
+  avant soi, gardés par le serveur avec la partie (« Et les récompenses des premiers
+  arrivés à l'avoir », cahier du 14/12).
+- **Branche :** `apex-place-humains` (préparée, refusée par le gardien le 15/12 avec le lot
+  BP-04, puis sortie de ce lot pour être relue à part). À corriger avant sa relecture : le test
+  SQL (délimiteurs `$$` de ses blocs), prouvé sur une vraie base ; l'écran n'annonce plus une
+  place que le serveur n'a pas confirmée ; le compte des « déjà sortis des eaux » ne compte pas
+  deux fois une place tenue par un humain.
 
 ### BP-05 — Le tournoi des APEX, jours 26 et 27
 

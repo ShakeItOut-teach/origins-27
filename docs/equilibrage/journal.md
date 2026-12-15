@@ -3419,8 +3419,8 @@ des tests. Les quarante cibles de
   chantier finit la nuit) : deux grands pilleurs du même monde qui sortent le même matin auraient
   tous deux la place 5. Douze par jour laisse deux heures entre deux organismes simulés. Le
   départager demande une règle nouvelle : la place comptée aussi entre humains, par le serveur
-  (les humains déjà arrivés, plus les organismes simulés). Elle n'est pas codée ici : elle revient
-  à `backend-senior`.
+  (les humains déjà arrivés, plus les organismes simulés). Elle n'est pas dans ce lot : elle a
+  son lot à part (plan, BP-04b). Les robots, joués seuls dans leur monde, ne la verront pas.
 - **Marge** : la réserve pleine du présent sur la graine des tests est à 15 sur 180 (seuil 18).
   Elle compte les jours 26 et 27, où il n'a plus rien à bâtir ; la fin de saison (BP-05) devra
   occuper ces jours-là.
