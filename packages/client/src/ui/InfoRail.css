@@ -1,19 +1,20 @@
 /*
- * La colonne des repères (ADR 0085) : à gauche, sous les compteurs, une petite icône par
- * information — les alertes, le tuto, les événements. Des carrés de papier cerclés d'encre, aux
- * coins de 2 px (charte, § 5) ; une alerte est garance. Ce qu'ouvre une icône se pose à sa
- * droite, comme une étiquette, sans voile.
+ * Les repères (ADR 0085) : une petite icône par information — les alertes, le tuto, les
+ * événements. Des carrés de papier cerclés d'encre, aux coins de 2 px (charte, § 5) ; une alerte
+ * est garance. Ils sont dans la barre du haut, en ligne, juste à gauche de la bouée, au téléphone
+ * comme à l'ordinateur (demandes du propriétaire, 15/12/2026 : « mets le calendrier à côté de la
+ * bouée, on va gagner de l'espace ») : ils ne couvrent plus le titre ni les rubriques des pages.
  */
 .info-rail {
   position: fixed;
-  top: calc(var(--counters-room) + var(--space-3));
-  left: calc(var(--tabs-side, 0px) + var(--space-2));
+  top: max(var(--space-2), env(safe-area-inset-top));
+  right: calc(2 * var(--space-2) + var(--touch));
   z-index: var(--layer-counters);
 }
 
 .info-rail-list {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: var(--space-2);
   margin: 0;
   padding: 0;
@@ -74,11 +75,12 @@
   background: var(--eosin);
 }
 
+/* Ce qu'ouvre un repère se pose sous la barre, à droite, sans cacher les compteurs. */
 .info-rail-pop {
-  position: absolute;
-  top: 0;
-  left: calc(100% + var(--space-2));
-  width: min(340px, calc(100vw - var(--tabs-side, 0px) - var(--touch) - 4 * var(--space-2)));
+  position: fixed;
+  top: calc(var(--counters-room) + var(--space-2));
+  right: var(--space-2);
+  width: min(340px, calc(100vw - 2 * var(--space-2)));
   display: grid;
   gap: var(--space-2);
   padding: var(--space-2);
@@ -88,41 +90,11 @@
   box-shadow: var(--shadow);
 }
 
-/*
- * Au téléphone, les repères montent dans la barre du haut, en ligne, juste à gauche de la bouée
- * (demande du propriétaire, 15/12/2026 : gagner de la place) : les pages reprennent toute la
- * largeur. Ce qu'ouvre un repère se pose sous la barre, à droite, sans cacher les compteurs.
- */
+/* Au téléphone, une bulle ouverte fait descendre la page d'onglet de sa hauteur (`--rail-pop-room`). */
 @media (max-width: 1099px) {
-  .info-rail {
-    top: max(var(--space-2), env(safe-area-inset-top));
-    right: calc(2 * var(--space-2) + var(--touch));
-    left: auto;
-  }
-
-  .info-rail-list {
-    flex-direction: row;
-  }
-
-  /* Une bulle ouverte : la page d'onglet descend de sa hauteur (`--rail-pop-room`, mesurée). */
   .page:has(.info-rail-pop):has(.rubrics) {
     padding-top: calc(
       var(--counters-room) + var(--rail-pop-room, 0px) + var(--space-2) + var(--space-4)
     );
-  }
-
-  .info-rail-pop {
-    position: fixed;
-    top: calc(var(--counters-room) + var(--space-2));
-    right: var(--space-2);
-    left: auto;
-    width: min(340px, calc(100vw - 2 * var(--space-2)));
-  }
-}
-
-/* Sur un écran large, la colonne se pose à droite de celle des onglets, sans la toucher. */
-@media (min-width: 1100px) {
-  .info-rail {
-    left: calc(var(--tabs-side) + var(--space-5));
   }
 }
