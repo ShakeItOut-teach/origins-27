@@ -3751,6 +3751,8 @@ begin
     '[{"kind":"cafe","at":5000}]',
     '[{"kind":"build","at":5000},{"kind":"build","at":6000}]',
     '[{"kind":"build","at":1},{"kind":"shield","at":2},{"kind":"attack","at":3},{"kind":"build","at":4}]',
+    '[{"kind":"attack","at":1},{"kind":"attack","at":2},{"kind":"attack","at":3},{"kind":"attack","at":4}]',
+    '[{"kind":"shield","at":5000},{"kind":"shield","at":6000}]',
     '["build"]'
   ] loop
     begin
@@ -3762,6 +3764,16 @@ begin
       end if;
     end;
   end loop;
+
+  -- Le joueur absent est prévenu de chaque attaque : jusqu'à 3, plus le bouclier et le chantier.
+  perform public.prevoir_notifications(alice, '[{"kind":"attack","at":2000},'
+    '{"kind":"attack","at":3000},{"kind":"attack","at":4000},{"kind":"shield","at":5000},'
+    '{"kind":"build","at":6000}]', 1000, false, le_jour, heure);
+  if (select count(*) from public.notifications_prevues n
+      where n.joueur = alice and n.sorte = 'attack' and n.a in (2000, 3000, 4000)) <> 3
+    or (select count(*) from public.notifications_prevues n where n.joueur = alice) <> 5 then
+    raise exception 'ECHEC : les attaques suivantes ne sont pas prévues';
+  end if;
 
   -- Les instants du moteur : seuls ceux à venir, remplacés à chaque fois.
   perform public.prevoir_notifications(alice,

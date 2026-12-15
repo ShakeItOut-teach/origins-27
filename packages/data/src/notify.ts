@@ -27,6 +27,12 @@ export const NOTIFY = z
       .int()
       .min(1)
       .max(24 * 60),
+    /**
+     * Les attaques de rivaux simulés annoncées d'avance, au plus : la prochaine et celles qui
+     * suivront si le joueur ne revient pas. La base n'en accepte pas plus de 3
+     * (`prevoir_notifications`).
+     */
+    attacksAhead: z.number().int().min(1).max(3),
     /** Au plus ce nombre de notifications par lot de la fonction `pousser`. */
     batch: z.number().int().min(1).max(500),
     /**
@@ -67,6 +73,7 @@ export const NOTIFY = z
   })
   .parse({
     shieldLeadMinutes: 60,
+    attacksAhead: 3,
     batch: 100,
     rounds: 10,
     roundsBudgetMs: 30_000,

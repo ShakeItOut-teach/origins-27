@@ -196,6 +196,29 @@ describe("après une visite ou un ordre", () => {
       p_fenetre_ms: NOTIFY.visitWindowMinutes * 60_000,
     });
   });
+
+  it("le joueur absent est prévenu des attaques suivantes, dans la limite de la base", () => {
+    const start = Date.UTC(2027, 0, 1);
+    const now = start + DAY_MS;
+    const state = {
+      ...createPlayer(7, start, now, { worldSeed: 27, slot: 3 }),
+      tier: 5,
+      construction: null,
+      shieldUntil: 0,
+      nightStart: null,
+      nextRaidAt: now + 2 * 3_600_000,
+    };
+    const moments = plannedNotifications("joueur-1", state, false).p_moments as {
+      kind: string;
+      at: number;
+    }[];
+    const attacks = moments.filter((moment) => moment.kind === "attack");
+    // `prevoir_notifications` refuse plus de 3 attaques et plus de 5 instants.
+    expect(NOTIFY.attacksAhead).toBeLessThanOrEqual(3);
+    expect(attacks).toHaveLength(NOTIFY.attacksAhead);
+    expect(moments.length).toBeLessThanOrEqual(5);
+    expect(attacks.every((attack) => attack.at > now)).toBe(true);
+  });
 });
 
 /** La clé de la tâche, telle que la base la tire : 64 signes hexadécimaux. */

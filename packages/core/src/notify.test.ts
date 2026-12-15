@@ -1,6 +1,13 @@
 import { BALANCE, NOTIFY } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { createPlayer, DAY_MS, notifyKindOpen, notifyMoments, warningMinutes } from "./index";
+import {
+  advance,
+  createPlayer,
+  DAY_MS,
+  notifyKindOpen,
+  notifyMoments,
+  warningMinutes,
+} from "./index";
 import type { PlayerState } from "./index";
 
 const MINUTE = 60_000;
@@ -48,8 +55,12 @@ describe("les instants où prévenir le joueur (QV-20)", () => {
       shieldUntil: T0 + 5 * HOUR,
       nextRaidAt: T0 + 6 * HOUR,
     });
-    expect(notifyMoments(state)).toEqual([
-      { kind: "attack", at: T0 + 6 * HOUR - warningMinutes(state) * MINUTE },
+    const moments = notifyMoments(state);
+    expect(moments[0]).toEqual({
+      kind: "attack",
+      at: T0 + 6 * HOUR - warningMinutes(state) * MINUTE,
+    });
+    expect(moments.slice(-2)).toEqual([
       { kind: "shield", at: T0 + 5 * HOUR - NOTIFY.shieldLeadMinutes * MINUTE },
       { kind: "build", at: building.endsAt },
     ]);
@@ -63,7 +74,11 @@ describe("les instants où prévenir le joueur (QV-20)", () => {
       nextRaidAt: T0 + MINUTE,
       construction: { ...building, organelle: "vacuole", endsAt: T0 },
     });
-    expect(notifyMoments(state)).toEqual([]);
+    // Restent les attaques suivantes, plus tard : jamais celle qui est déjà à l'écran.
+    const moments = notifyMoments(state);
+    expect(moments.every((moment) => moment.kind === "attack" && moment.at > T0 + MINUTE)).toBe(
+      true,
+    );
   });
 
   it("rien pour une attaque qui tombera pendant la nuit protégée", () => {
@@ -72,11 +87,38 @@ describe("les instants où prévenir le joueur (QV-20)", () => {
     const start = ((T0 + HOUR) % DAY_MS) / MINUTE;
     const raid = T0 + HOUR + length / 2;
     const state = at(5, { nightStart: start, nextRaidAt: raid });
-    expect(notifyMoments(state)).toEqual([]);
+    const seen = raid - warningMinutes(state) * MINUTE;
+    // La suivante, remise après la nuit, est annoncée ; celle de la nuit, non.
+    const moments = notifyMoments(state);
+    expect(moments.length).toBeGreaterThan(0);
+    expect(moments.every((moment) => moment.at >= T0 + HOUR + length)).toBe(true);
     // Sans nuit réglée, la même attaque est annoncée.
-    expect(notifyMoments({ ...state, nightStart: null })).toEqual([
-      { kind: "attack", at: raid - warningMinutes(state) * MINUTE },
-    ]);
+    expect(notifyMoments({ ...state, nightStart: null })[0]).toEqual({ kind: "attack", at: seen });
+  });
+
+  it("le joueur absent est prévenu de chaque attaque, pas seulement de la prochaine", () => {
+    const state = at(5, { nextRaidAt: T0 + 2 * HOUR });
+    const attacks = notifyMoments(state).filter((moment) => moment.kind === "attack");
+    expect(attacks).toHaveLength(NOTIFY.attacksAhead);
+    // Chacune est l'instant où l'écran l'aurait montrée, la partie avancée sans le joueur.
+    let current = state;
+    for (const attack of attacks) {
+      const raid = current.nextRaidAt ?? 0;
+      expect(attack.at).toBe(raid - warningMinutes(current) * MINUTE);
+      current = advance(current, raid).state;
+    }
+    // De la plus proche à la plus lointaine, chacune après la précédente.
+    const times = attacks.map((attack) => attack.at);
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+    expect(new Set(times).size).toBe(times.length);
+  });
+
+  it("aucune attaque annoncée après la fin de la saison", () => {
+    const last = SEASON + 27 * DAY_MS;
+    const state = at(5, { now: last - 3 * HOUR, nextRaidAt: last - 2 * HOUR });
+    const attacks = notifyMoments(state).filter((moment) => moment.kind === "attack");
+    expect(attacks.every((attack) => attack.at < last)).toBe(true);
+    expect(attacks.length).toBeLessThanOrEqual(1);
   });
 
   it("ne touche pas à l'état reçu et rend toujours la même chose", () => {
