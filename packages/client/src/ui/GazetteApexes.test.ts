@@ -32,6 +32,17 @@ describe("le journal des APEX à la Gazette (BP-04)", () => {
   });
 });
 
+describe("le tournoi des APEX annoncé au journal (ADR 0111)", () => {
+  it("sous le journal des APEX, qu'il y ait déjà des APEX ou non", () => {
+    for (const apexes of [APEXES, []]) {
+      const html = renderToStaticMarkup(createElement(ApexJournal, { lang: "fr", apexes }));
+      expect(words(html)).toContain(
+        "À la fermeture, les APEX du monde s’affrontent au tournoi des APEX, chacun contre tous les autres.",
+      );
+    }
+  });
+});
+
 describe("la une de la Gazette", () => {
   it("un APEX du jour fait la une, avec la gravure de sa lignée", () => {
     const html = renderToStaticMarkup(
