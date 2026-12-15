@@ -23,6 +23,7 @@ import {
   seasonRankKey,
   seasonResult,
   serializeState,
+  tournamentEntry,
   withCrowd,
 } from "@o27/core";
 import type { Crowd } from "@o27/core";
@@ -75,7 +76,11 @@ function readBatch(data: unknown): { world: number; taken: Taken[] } | null {
   return { world: data.monde, taken: taken.filter((entry) => entry !== null) };
 }
 
-/** Une partie figée à la fin, prête à écrire : la partie, son résultat, sa vitrine, sa planche. */
+/**
+ * Une partie figée à la fin, prête à écrire : la partie, son résultat, sa vitrine, sa planche, et
+ * son entrée au tournoi des APEX (ADR 0111 ; nulle si elle n'a pas pris pied sur la terre ferme),
+ * écrite dans le même appel (règle B-06).
+ */
 export function frozenRow(taken: Taken, world: number, crowd: Crowd, end: number) {
   const stored = deserializeState(JSON.stringify(taken.state));
   const state = withCrowd(stored, crowd);
@@ -89,6 +94,7 @@ export function frozenRow(taken: Taken, world: number, crowd: Crowd, end: number
     cle: seasonRankKey(result, { world, slot: taken.slot, takenAt: taken.takenAt }),
     carte: humanCard(frozen),
     planche: museumPlate(frozen),
+    tournoi: tournamentEntry(frozen),
   };
 }
 
