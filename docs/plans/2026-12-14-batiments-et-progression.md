@@ -75,8 +75,16 @@ montré au propriétaire, téléphone et ordinateur, avant la mise en ligne.
 - **Mesure à reprendre :** le temps mort après que tout est au rang 20. La cible des robots
   « sans rien à bâtir » ne le compte plus (ADR 0109) : ce lot le mesure à son tour, profil par
   profil, et dit ce qui occupe ces connexions.
-- **Branche :** `tournoi-des-apex`. Le dessin de l'APEX en unité se fait avec la session de la
-  charte.
+- **Branche :** `tournoi-des-apex`. L'APEX en unité est sa gravure réduite (choix du
+  propriétaire, ADR 0116, `ApexUnitIcon`) ; ses cellules filles sont deux fois plus petites à côté
+  de lui (`TroopIcon`, `small`). La page du tournoi le montre ainsi dans le classement, les
+  rencontres et le Hall of Fame ; sa planche en grand (`ApexEngraving`) reste pour les grandes
+  vues.
+- **Reste à faire :** la une du journal la semaine de la fermeture et, avant le palier 9, le Hall
+  of Fame à côté du podium de la saison passée (spécification du tournoi, partie 11) ; l'armée
+  figée de l'APEX, quand le serveur la donnera ; le traitement de sa gravure sur la planche noire
+  (ADR 0116, en attente du propriétaire) ; des icônes plus légères (une gravure pèse de 50 à
+  126 Ko pour une icône de 24 px).
 
 ### BP-06 — L'interface par les organites
 

@@ -374,7 +374,19 @@ counted: true, simulated, standings, banners, hallOfFame, me, meetings }`. Chaqu
   L'écran ne le recalcule pas (règles `F-01`, `B-03`). `hallOfFame` est le Hall of Fame du
   monde, `{ winner: { banner, points, members } | null, champion, apexes: { humans, simulated } }`,
   relu par `readTournamentFame` au serveur comme sur l'appareil ; nul s'il est illisible.
-- **Pas encore fait** : la rubrique du Hall of Fame dans la Gazette (l'interface, PR 4).
+- **Fait à l'écran (PR 4)** : la page du tournoi sur l'écran de fermeture, avec le Hall of Fame
+  du monde à côté du podium ; la rubrique « Hall of Fame » de la Gazette, la dernière saison en
+  tête ; l'annonce du tournoi sur la fiche de l'APEX et au journal des APEX. Chaque APEX se
+  montre par sa planche en grand et par son icône d'unité dans une liste (ADR 0116).
+- **Pas encore fait** :
+  - la une du journal la semaine de la fermeture (point 3 de la partie 3) : pendant la fermeture,
+    le jeu montre l'écran de fermeture et la Gazette ne s'ouvre pas ; c'est cet écran qui
+    montre le vainqueur, à côté du podium ;
+  - avant le palier 9, le Hall of Fame à côté du podium de la saison passée (point 4) : aucun
+    écran ne montre encore ce podium pendant la saison suivante. Il faudra le faire avec lui ;
+  - l'armée figée de l'APEX, cellules filles réduites (ADR 0116) : le chemin `tournoi` ne rend
+    que des valeurs (force, garde, ce qui reste), pas les cellules de chaque camp ; l'écran
+    n'a donc aucune armée à dessiner.
 
 ## 12. Les mesures (règles `C-17`, `B-24`)
 
