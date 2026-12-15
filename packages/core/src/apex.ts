@@ -72,9 +72,10 @@ export interface ApexOffer {
 
 /**
  * Les organites qui ne sont pas encore au niveau de l'APEX, le moins avancé d'abord (à égalité,
- * l'ordre de la table). Le niveau bâti compte : un chantier en cours ne suffit pas.
+ * l'ordre de la table). Le niveau bâti compte : un chantier en cours ne suffit pas. L'écran les
+ * montre en chemin, même quand la zone retient encore le joueur.
  */
-function apexNeeds(state: PlayerState): OrganelleNeed[] {
+export function apexNeeds(state: PlayerState): OrganelleNeed[] {
   const level = RULES.allBuildingsLevel;
   return ORGANELLE_IDS.filter((id) => state.organelles[id] < level)
     .sort((one, other) => state.organelles[one] - state.organelles[other])
