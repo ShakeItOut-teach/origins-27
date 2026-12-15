@@ -71,3 +71,30 @@ describe("un texte qui se lit sur un téléphone (ADR 0098, charte § 4)", () =>
     expect(body).toContain("font-weight: 500");
   });
 });
+
+describe("les titres en Spectral gras, sans capitales (ADR 0117)", () => {
+  it("la police des titres est Spectral", () => {
+    expect(read("theme/tokens.css")).toMatch(/--font-title:\s*"Spectral"/);
+  });
+
+  it("chaque règle en police de titre est en 600, sans capitales forcées ni interlettrage", () => {
+    const wrong = sheets.flatMap(({ path, text }) =>
+      [...text.matchAll(/([^{}]*)\{([^{}]*)\}/g)]
+        .filter((found) => /font-family:\s*var\(--font-title\)/.test(found[2] ?? ""))
+        .filter((found) => {
+          const body = found[2] ?? "";
+          return (
+            !/font-weight:\s*600;/.test(body) ||
+            /text-transform:\s*uppercase/.test(body) ||
+            /letter-spacing:/.test(body)
+          );
+        })
+        .map((found) => `${path} : ${(found[1] ?? "").trim()}`),
+    );
+    expect(wrong).toEqual([]);
+  });
+
+  it("le jeu ne charge plus le Bodoni", () => {
+    expect(read("main.tsx")).not.toMatch(/bodoni/i);
+  });
+});

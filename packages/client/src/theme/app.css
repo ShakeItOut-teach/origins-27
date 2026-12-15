@@ -40,13 +40,11 @@ body {
 
 h2 {
   margin: 0;
-  /* Les titres de planche : capitales de Bodoni, espacées. */
+  /* Les titres de planche : Spectral gras, sans capitales (ADR 0117). */
   font-family: var(--font-title);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 23px;
   line-height: 1.15;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 p {
@@ -194,7 +192,7 @@ p {
 .branch h3 {
   margin: var(--space-2) 0 0;
   font-family: var(--font-title);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 22px;
 }
 
@@ -373,6 +371,7 @@ p {
 
 .slot .plus {
   font-family: var(--font-title);
+  font-weight: 600;
   font-size: 30px;
   line-height: 1;
 }
@@ -633,7 +632,7 @@ p {
 
 .mutation strong {
   font-family: var(--font-title);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 22px;
 }
 
@@ -1157,6 +1156,7 @@ p {
 
 .rival-name {
   font-family: var(--font-title);
+  font-weight: 600;
   font-size: 22px;
 }
 
@@ -1332,6 +1332,7 @@ p {
 
 .league-name strong {
   font-family: var(--font-title);
+  font-weight: 600;
   font-size: 22px;
 }
 
@@ -1557,7 +1558,7 @@ p {
 .sheet-title {
   margin: var(--space-3) 0 0;
   font-family: var(--font-title);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 20px;
 }
 
@@ -1715,6 +1716,7 @@ a.button {
 .gazette-headline {
   margin: 0;
   font-family: var(--font-title);
+  font-weight: 600;
   font-size: 26px;
   line-height: 1.15;
 }
@@ -2099,7 +2101,7 @@ p.season-next {
 .chest-title {
   margin: 0;
   font-family: var(--font-title);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 26px;
 }
 
@@ -2604,7 +2606,7 @@ body.trial {
 .research-title {
   margin: 0;
   font-family: var(--font-title);
-  font-weight: 400;
+  font-weight: 600;
   font-size: 26px;
 }
 
@@ -2975,7 +2977,7 @@ body.trial {
 
 /*
  * Les écrans de papier : les rivaux, la recherche et les rapports sont des pages d'atlas.
- * Un numéro de planche, un titre en capitales, un double filet ; puis des lignes de sommaire
+ * Un numéro de planche, un titre en Spectral gras, un double filet ; puis des lignes de sommaire
  * séparées par un filet fin, jamais des boîtes empilées (docs/identite/charte.md, « Page »).
  */
 .page-head {
@@ -2997,11 +2999,9 @@ body.trial {
 .page-title {
   margin: 0;
   font-family: var(--font-title);
-  font-weight: 700;
+  font-weight: 600;
   font-size: clamp(22px, 6vw, 34px);
   line-height: 1.05;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .page-note,
@@ -3033,8 +3033,6 @@ body.trial {
   font-family: var(--font-title);
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
 .defense .defense-figure strong {

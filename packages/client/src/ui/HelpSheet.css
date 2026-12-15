@@ -91,6 +91,7 @@
 .help-chapter-name {
   flex: 1;
   font-family: var(--font-title);
+  font-weight: 600;
   font-size: var(--font-size-5);
 }
 

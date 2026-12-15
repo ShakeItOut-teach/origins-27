@@ -25,6 +25,7 @@
 
 .apex-announce .apex-announce-name {
   font-family: var(--font-title);
+  font-weight: 600;
   font-size: var(--font-size-6);
   line-height: 1.1;
 }

@@ -37,7 +37,6 @@
   font-family: var(--font-title);
   font-weight: 600;
   font-size: 17px;
-  letter-spacing: 0.04em;
 }
 
 .opening-cell {
@@ -80,9 +79,8 @@
   gap: var(--space-1);
   margin: var(--space-2) 0 0;
   font-family: var(--font-title);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
-  text-transform: uppercase;
 }
 
 .opening-title span:first-child {

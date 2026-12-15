@@ -2,7 +2,7 @@ import { useContext } from "react";
 import { PageFrame } from "../game/pageFrame";
 
 /**
- * L'en-tête d'une page d'atlas : le numéro de planche, le titre en capitales, un double filet.
+ * L'en-tête d'une page d'atlas : le numéro de planche, le titre en Spectral gras, un double filet.
  * Les écrans de papier (rivaux, recherche) commencent tous ainsi (docs/identite/charte.md).
  */
 export function PageHead(props: {
