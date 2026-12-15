@@ -178,6 +178,15 @@ compteur de sucre. Le camp se
 lit au cerne : simple, bleu de Prusse, pour le joueur ; double, garance, pour l'ennemi. Le groupe
 ne cache jamais la cellule du joueur, ni la proie qu'il faut toucher pendant le combat (ADR 0107).
 
+**L'APEX en unité de combat** (ADR 0116, choix du propriétaire du 15/12/2026 : « Proposition C ») :
+au tournoi, l'APEX qui combat parmi ses cellules filles se montre par **sa gravure**, la même que
+sa planche, recadrée sur l'animal et réduite à la taille d'une cellule fille (32, 24 ou 20 px),
+tête à droite comme elles (`ui/ApexUnitIcon.tsx`). Elle bouge comme elles, selon sa posture. Les
+cellules filles de son armée se montrent alors **deux fois plus petites** : 16, 12 ou 10 px, leur
+rang à côté d'elles, jamais dessus. C'est la seule icône qui n'est pas gravée par `engrave.ts`
+(écart voulu à G-01, G-04 et G-05). Son traitement sur la planche noire attend le choix du
+propriétaire.
+
 Sur la planche noire, on inverse : trait couleur d'os, pas de hachures pleines, du pointillé,
 et un lavis très léger par organite (gomme-gutte pour la mitochondrie, bleu de Prusse pour la
 vacuole, garance pour le noyau, vert-de-gris pour le réticulum).
@@ -458,7 +467,9 @@ s'applique au code neuf.
   simples sur une grille de 48 points (`game/glyphs*.ts`), puis gravée par `game/engrave.ts` : trait
   d'ombre, papier, lavis, hachures, contour (§ 7). Jamais une autre façon de dessiner une icône à
   côté : ni pour les petites icônes de 20 et 24 px, gravées comme les grandes (choix 1A), ni pour les
-  médaillons des organites sur la cellule, gravés comme les onglets, en couleur d'os (choix 2A). — _Machine, à construire._
+  médaillons des organites sur la cellule, gravés comme les onglets, en couleur d'os (choix 2A). Seule
+  exception, voulue par le propriétaire : l'APEX en unité de combat, qui est sa gravure réduite
+  (ADR 0116). — _Machine, à construire._
 - **G-02 — Jamais de dessin écrit dans un écran.** Aucun `<svg>`, `<path>`, `<circle>`… dans un
   composant de `src/ui/` ou dans `App.tsx`, hors des fichiers de la famille : `ui/Glyph.tsx`
   (l'icône gravée), `ui/icons.tsx` (les signes des ressources et des proies) et trois figures : `ui/SporeChest.tsx`
@@ -474,12 +485,13 @@ s'applique au code neuf.
   choses différentes n'ont jamais le même dessin ; une même chose a le même dessin partout (le
   Centrosome dans la cellule, dans sa fiche, dans l'arbre). Le pictogramme montre ce que fait la
   chose, pas ce qu'elle est (§ 7). Dans l'arbre des évolutions, chaque évolution a son propre dessin
-  (choix 3A). — _Machine, à construire (deux noms ne partagent pas le même dessin) ; Gardien (le dessin dit le rôle)._
+  (choix 3A). Un APEX a sa planche et son icône d'unité : la même gravure, recadrée (ADR 0116). — _Machine, à construire (deux noms ne partagent pas le même dessin) ; Gardien (le dessin dit le rôle)._
 - **G-05 — Toujours une taille permise.** Une icône mesure 40 px (dans une case de 48 : onglet,
   bouton de la goutte et de l'océan, médaillon), 32 px (repères et boutons du haut), 24 px (titre de
   fiche, ligne de liste) ou 20 px (signe dans un texte : ressource, troupe, proie). Jamais entre
   deux. Une cellule fille : 32 px dans une fiche, 24 px dans une liste, 20 px dans un texte
-  (ADR 0107). — _Machine, à construire._
+  (ADR 0107) ; dans une armée où combat un APEX, deux fois moins : 16, 12 et 10 px (ADR 0116). L'APEX
+  en unité prend les tailles d'une cellule fille. — _Machine, à construire._
 - **G-06 — Toujours un niveau visible.** Ce qui a un niveau le porte sur son icône : une étiquette
   de papier cerclée d'un filet, le chiffre en Plex Mono (« 10 », « Niv. 2 »). Le rang d'une
   cellule fille est une étiquette serrée au coin de sa silhouette, le chiffre à 10 px sur la
