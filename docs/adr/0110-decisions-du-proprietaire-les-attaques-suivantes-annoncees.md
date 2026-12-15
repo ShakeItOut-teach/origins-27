@@ -30,6 +30,11 @@ Le second constat de Claude était faux. Depuis l'ADR 0083, la base prévient el
 dès qu'une attaque d'un autre humain part (le déclencheur `attaques_prevenir`, testé dans
 `supabase/tests/acces.sql`). Rien n'est à changer pour ce cas. Claude l'a dit au propriétaire.
 
+Plus tard le même jour, le propriétaire a précisé, mot pour mot :
+
+> « Ca doit annoncer lorsqu'elle sont lancées, pas lorsqu'elles sont programmées, et pareil que
+> ce soit un humain ou un bot qui attaque notre cellule »
+
 ## Décision
 
 1. **Le joueur absent est prévenu des prochaines attaques d'un rival simulé, pas seulement de la
@@ -47,7 +52,16 @@ dès qu'une attaque d'un autre humain part (le déclencheur `attaques_prevenir`,
    jour et demi d'absence. Au-delà, le joueur absent n'est plus prévenu jusqu'à son retour, qui
    refait le calcul. Ce plafond lui est soumis ; la base n'en accepte pas plus de 3 sans une
    nouvelle migration.
-4. **La base accepte ces instants** : `prevoir_notifications` (migration
+4. **L'alerte part quand l'attaque est lancée, pas quand elle est prévue, que l'attaquant
+   soit un humain ou un rival simulé.** C'était déjà le cas ; c'est maintenant écrit et testé.
+   Le moteur prévoit la prochaine attaque d'un rival simulé des heures à l'avance, mais son
+   groupe ne part de sa case qu'au moment où l'écran l'annonce (10 minutes avant
+   l'arrivée, 30 avec l'Œil) : l'alerte part à cet instant (test « chaque alerte part au
+   lancement de l'attaque », `packages/core/src/notify.test.ts`). L'attaque d'un humain
+   prévient à son départ (`attaques_prevenir`, testé dans `supabase/tests/acces.sql`). Le texte
+   est le même dans les deux cas : « Une attaque arrive ». La tâche qui envoie passe chaque
+   minute : l'alerte arrive au plus une minute après le lancement.
+5. **La base accepte ces instants** : `prevoir_notifications` (migration
    `20261215000001_notifications_attaques_suivantes.sql`) prend jusqu'à 3 attaques, un bouclier
    et un chantier. Ses paramètres ne changent pas (règle B-11).
 
