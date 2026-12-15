@@ -64,3 +64,17 @@ describe("la fiche de la course à l'APEX (BP-04)", () => {
     expect(html).not.toContain("apex-departure");
   });
 });
+
+describe("le tournoi des APEX sur la fiche, avant la fermeture (ADR 0111)", () => {
+  it("avant la sortie des eaux : le tournoi de la fermeture, sans promesse sur ce qui y entrera", () => {
+    expect(sheet(racer())).toContain(
+      "À la fermeture, chaque lignée sortie des eaux affronte toutes les autres au tournoi des APEX.",
+    );
+  });
+
+  it("sortie des eaux : ses cellules filles et son APEX y entreront tels qu'ils seront", () => {
+    const html = sheet(racer({ apex: { endsAt: 0, place: 3 } }));
+    expect(html).toContain("Vos cellules filles et votre APEX y entreront");
+    expect(html).not.toContain("compagnon");
+  });
+});
