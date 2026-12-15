@@ -193,7 +193,8 @@ describe("palier 12 : la course à l'APEX", () => {
     const sent = applyOrder(late, { type: "leaveWater" }, late.now);
     if (!sent.ok) throw new Error("sortie refusée");
     const landed = advance(sent.state, sent.state.apex?.endsAt ?? 0).state;
-    expect(landed.apex?.place).toBeGreaterThan(100);
+    // Parti au jour 26, il arrive derrière tous ceux du jour 25 : hors des dix premiers.
+    expect(landed.apex?.place).toBeGreaterThan(RULES.simulated.perDay);
     // Les récompenses décroissent avec la place.
     expect(apexRewardFor(1)?.boosts).toBeGreaterThan(apexRewardFor(200)?.boosts ?? 0);
     expect(apexRewardFor(0)).toBeNull();
@@ -212,12 +213,18 @@ describe("palier 12 : la course à l'APEX", () => {
       level: 1,
       ...apexRewardFor(1),
     });
-    // Au jour 25, le jour visé par l'ADR 0108 : derrière les organismes simulés déjà sortis.
-    const due = player(25);
+    // Tout au rang 20 au jour 24, le jour du grand pilleur (ADR 0108, 12A) : il prend pied au
+    // jour 25, avec les premiers organismes simulés, et garde une place parmi les dix premiers.
+    const due = player(24);
     const landed = land(due);
     const place = apexArrivals(due, due.now + RULES.hours * HOUR) + 1;
     expect(landed.apex?.place).toBe(place);
-    expect(place).toBeGreaterThan(150);
+    expect(place).toBeGreaterThan(1);
+    expect(place).toBeLessThanOrEqual(10);
+    // Au jour 26, le jour du joueur présent : il prend pied au jour 27, dans les cinquante premiers.
+    const present = land(player(26)).apex?.place ?? 0;
+    expect(present).toBeGreaterThan(10);
+    expect(present).toBeLessThanOrEqual(50);
     expect(landed.chests.find((entry) => entry.kind === "apex")).toMatchObject({
       level: place,
       ...apexRewardFor(place),

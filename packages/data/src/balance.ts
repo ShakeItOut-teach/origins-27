@@ -230,25 +230,37 @@ export const BALANCE: Balance = BalanceSchema.parse({
   troopRanks: TROOP_RANKS,
   /**
    * Les rangs 6 à 12 : chaque rang coûte 65 % de plus que le précédent ; dès le rang 13, 27 % de
-   * plus (la réserve grandit au même rythme) et dure 24 % de plus : le chantier en cours couvre
+   * plus (la réserve grandit au même rythme) et dure 22 % de plus : le chantier en cours couvre
    * le temps d'amasser le prix du suivant. Assez cher pour qu'un joueur présent dépense ce
    * qu'il produit, et pille pour lancer son prochain chantier (ADR 0080, décision 3) ; assez lent
-   * pour que les plus assidus aient tout au rang 20 vers le jour 25 (ADR 0108). Mesures :
-   * journal d'équilibrage.
+   * pour que le grand pilleur ait tout au rang 20 au jour 24 et le joueur présent au jour 26,
+   * l'APEX aux jours 25 et 27 (ADR 0108, 12A). Mesures : journal d'équilibrage.
    */
   higherRanks: {
     maxLevel: 20,
     costGrowthPercent: 165,
     timeGrowthPercent: 170,
     minMinutesPerLevel: 70,
-    late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 124, minMinutesPerLevel: 20 },
+    late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 122, minMinutesPerLevel: 20 },
   },
   apex: {
     tier: 12,
     allBuildingsLevel: 20,
-    cost: { sugar: 20000, bricks: 15000, proteins: 1200 },
+    /**
+     * Le dernier grand achat de la saison : avec tout au rang 20, le sucre n'a plus d'autre
+     * emploi, et 20 000 ne pesaient plus rien (un quart d'heure de production). 200 000, c'est
+     * deux heures : la réserve du joueur présent ne déborde pas dès sa sortie (ADR 0080). Mesures :
+     * journal d'équilibrage (15/12/2026).
+     */
+    cost: { sugar: 200000, bricks: 15000, proteins: 1200 },
     hours: 24,
-    simulated: { firstDay: 22, perDay: 40 },
+    /**
+     * Les organismes simulés imitent des joueurs : le premier prend pied au début du jour 25, le
+     * premier jour où le meilleur joueur le peut (tout au rang 20 au jour 24, puis 24 heures).
+     * Douze par jour ensuite : le grand pilleur arrive parmi les dix premiers, le joueur présent
+     * (jour 27) dans les cinquante premiers. Mesures : journal d'équilibrage (15/12/2026).
+     */
+    simulated: { firstDay: 25, perDay: 12 },
     rewards: [
       { toPlace: 1, boosts: 20, sugar: 20000, bricks: 15000, proteins: 3000 },
       { toPlace: 10, boosts: 12, sugar: 12000, bricks: 9000, proteins: 1800 },

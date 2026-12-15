@@ -12,16 +12,17 @@ la sortie des eaux, pas le jour.
 
 - **La sortie des eaux.** Depuis la zone éclairée, avec ses quatorze organites bâtis au niveau 20
   (« l'APEX c'est le 20 sur 20 », ADR 0104 ; jusqu'à BP-04 : un Noyau de niveau 15), la lignée
-  du joueur peut quitter l'océan : 20 000 ATP, 15 000 lipides, 1 200 protéines, et un jour
-  entier. Le refus nomme les organites qui manquent. Aucune forme aquatique ne gagne : c'est le
+  du joueur peut quitter l'océan : 200 000 ATP (20 000 jusqu'au 15/12/2026), 15 000 lipides,
+  1 200 protéines, et un jour entier. Le refus nomme les organites qui manquent. Aucune forme aquatique ne gagne : c'est le
   but de la saison.
 - **Le journal du serveur.** Chaque APEX est inscrit à la Gazette : la une du jour où il prend
   pied sur la terre ferme, puis la liste des APEX de la saison (BP-04). Un joueur le montre aux
   autres par sa vitrine, à sa visite suivante.
-- **Une course.** Les organismes simulés sortent des eaux à partir du jour 22, quarante par
-  jour, les plus ambitieux d'abord (`BALANCE.apex.simulated` : leur rythme, pas une date pour
-  le joueur). À l'arrivée, la place du joueur est fixée, et un coffre
-  l'attend :
+- **Une course.** Les organismes simulés sortent des eaux à partir du jour 25, douze par jour,
+  les plus ambitieux d'abord (`BALANCE.apex.simulated` : leur rythme, pas une date pour le
+  joueur). Ils imitent des joueurs : aucun ne sort avant le premier jour où le meilleur joueur le
+  peut (jusqu'au 15/12/2026 : à partir du jour 22, quarante par jour). À l'arrivée, la place du
+  joueur est fixée, et un coffre l'attend :
 
   | Place    | Accélérateurs | ATP    | Lipides | Protéines |
   | -------- | ------------- | ------ | ------- | --------- |
