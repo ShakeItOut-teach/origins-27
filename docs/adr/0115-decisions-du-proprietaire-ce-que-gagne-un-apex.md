@@ -54,6 +54,17 @@ sucre jusqu'à la 500ᵉ).
 
 > « oui »
 
+Après les mesures des robots (journal d'équilibrage, 15/12 : les réserves des meilleurs sont
+presque pleines à l'arrivée, le doublement déborde), Claude a demandé :
+
+> 36. La réserve s'agrandit-elle sur la terre ferme ? A. Une fois APEX, la réserve (la Vacuole)
+>     devient deux fois plus grande (recommandé). B. On laisse la réserve telle quelle.
+
+Il a répondu, mot pour mot :
+
+> « tous les bâtiments peuvent être améliorés oui de +1. Toujours sous les même régles
+> d'augmentation, sauf pour le stockage qui double »
+
 Ce qui n'est pas entre guillemets n'est pas de lui.
 
 ## Décision
@@ -74,6 +85,12 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
 5. **Sur la terre ferme, les ressources sont très abondantes.** Une fois APEX, le joueur reste
    sur la même carte ; les événements qui le touchent rapportent deux fois plus et portent un
    nom de terre (par exemple : éruption volcanique, prairie en fleur, grand prédateur).
+
+6. **Sur la terre ferme, chaque organite gagne un niveau de plus** (36). Une fois APEX, tout
+   organite peut monter d'un niveau au-delà de son plafond, au même coût et au même effet que
+   la suite de ses niveaux ; seul le stockage, à ce niveau de plus, double sa réserve. Lecture de
+   Claude, à confirmer en jouant : « +1 » est un niveau au-dessus du plafond actuel de chaque
+   organite, et « le stockage qui double » est la réserve doublée par ce niveau.
 
 ## Ce qui reste à préciser (propositions de Claude, pas du propriétaire)
 
