@@ -46,8 +46,27 @@ export const MESSAGE = {
   reported: false,
 };
 
+/** Une sortie des eaux, comme la base l'écrit avec la partie qui la lance, et son monde. */
+interface Sortie {
+  readonly slot: number;
+  readonly at: number;
+  readonly world: number;
+}
+
+/** Les sorties des eaux d'un monde, dans l'ordre de leur arrivée, comme la base les rend. */
+function landingsOf(sorties: ReadonlyMap<string, Sortie>, world: number) {
+  return [...sorties.values()]
+    .filter((sortie) => sortie.world === world)
+    .sort((one, other) => one.at - other.at || one.slot - other.slot)
+    .map(({ slot, at }) => ({ slot, at }));
+}
+
 /** Les fonctions de la base qui ne font que noter, et celles du monde, des combats et de la clôture. */
-function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
+function answerTheRest(
+  db: FakeDb,
+  worlds: ReadonlyMap<string, number>,
+  sorties: ReadonlyMap<string, Sortie>,
+): void {
   for (const name of [
     "noter_visite",
     "noter_gestes",
@@ -69,8 +88,8 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   db.answer("monde_de", (a) => worlds.get(String(a.p_joueur)) ?? 1);
   db.answer("lire_foule_du_monde", (a) =>
     a.p_monde === 1
-      ? { cards: [BOB], taken: { "d:1:1:5": "2000" } }
-      : { cards: [CARL], taken: { "d:1:1:5": "7" } },
+      ? { cards: [BOB], taken: { "d:1:1:5": "2000" }, landings: landingsOf(sorties, 1) }
+      : { cards: [CARL], taken: { "d:1:1:5": "7" }, landings: landingsOf(sorties, 2) },
   );
   db.answer("attaques_dues", () => []);
   db.answer("effacer_saisons_finies", () => 0);
@@ -86,14 +105,16 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   db.answer("regler_attaque", () => true);
 }
 
-/** Ce que la fausse base garde : parties et ordres traités. */
+/** Ce que la fausse base garde : parties, ordres traités, mondes, sorties des eaux. */
 interface Kept {
   readonly states: Map<string, { etat: unknown; version: number }>;
   readonly outcomes: Map<string, unknown>;
+  readonly worlds: ReadonlyMap<string, number>;
+  readonly sorties: Map<string, Sortie>;
 }
 
 /** `enregistrer` : la version vérifiée, l'ordre noté une fois, la partie écrite d'un coup. */
-function answerSave(db: FakeDb, { states, outcomes }: Kept): void {
+function answerSave(db: FakeDb, { states, outcomes, worlds, sorties }: Kept): void {
   db.answer("enregistrer", (a) => {
     const player = String(a.p_joueur);
     const current = states.get(player)?.version ?? 0;
@@ -104,6 +125,12 @@ function answerSave(db: FakeDb, { states, outcomes }: Kept): void {
       outcomes.set(key, a.p_resultat);
     }
     states.set(player, { etat: a.p_etat, version: current + 1 });
+    // Comme le déclencheur de la base : une sortie des eaux lancée est écrite avec la partie.
+    const etat = a.p_etat as { slot?: number; apex?: { endsAt?: number } | null };
+    const endsAt = etat.apex?.endsAt;
+    if (typeof endsAt === "number" && typeof etat.slot === "number") {
+      sorties.set(player, { slot: etat.slot, at: endsAt, world: worlds.get(player) ?? 1 });
+    }
     return true;
   });
 }
@@ -120,6 +147,8 @@ export function setup() {
   let season: unknown = SEASON;
   /** Le monde de chaque joueur, tel que la base le dit ; le monde 1 par défaut. */
   const worlds = new Map<string, number>();
+  /** Les sorties des eaux écrites par la base, par joueur. */
+  const sorties = new Map<string, Sortie>();
 
   db.table("saisons", () => ({ data: season, error: null }));
   db.table("etats_joueur", (f) => ({ data: states.get(String(f.joueur)) ?? null, error: null }));
@@ -128,8 +157,8 @@ export function setup() {
     return { data: found === undefined ? null : { resultat: found }, error: null };
   });
   db.answer("prendre_place", () => slots++);
-  answerSave(db, { states, outcomes });
-  answerTheRest(db, worlds);
+  answerSave(db, { states, outcomes, worlds, sorties });
+  answerTheRest(db, worlds, sorties);
 
   const auth = createFakeAuth(db.calls, {
     JETON: { id: "joueur-1", is_anonymous: true },
@@ -169,5 +198,21 @@ export function setup() {
   const noSeason = () => {
     season = null;
   };
-  return { db, auth, time, logs, waiting, states, worlds, post, send, settle, names, noSeason };
+  /** Les sorties des eaux d'un monde, telles que la base les rend. */
+  const landings = (world: number) => landingsOf(sorties, world);
+  return {
+    db,
+    auth,
+    time,
+    logs,
+    waiting,
+    states,
+    worlds,
+    post,
+    send,
+    settle,
+    names,
+    noSeason,
+    landings,
+  };
 }

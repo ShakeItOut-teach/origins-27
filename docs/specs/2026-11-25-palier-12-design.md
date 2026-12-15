@@ -22,7 +22,13 @@ la sortie des eaux, pas le jour.
   les plus ambitieux d'abord (`BALANCE.apex.simulated` : leur rythme, pas une date pour le
   joueur). Ils imitent des joueurs : aucun ne sort avant le premier jour où le meilleur joueur le
   peut (jusqu'au 15/12/2026 : à partir du jour 22, quarante par jour). À l'arrivée, la place du
-  joueur est fixée, et un coffre l'attend :
+  joueur est fixée, et un coffre l'attend. Elle compte les organismes simulés déjà sortis (les
+  500 places du monde, les mêmes pour tous) et les humains du monde arrivés avant lui : deux
+  humains n'ont jamais la même place ; arrivés à la même milliseconde, le plus petit numéro de
+  place dans l'océan passe d'abord. Chaque sortie lancée est écrite en base avec la partie
+  (`sorties_apex`), et la foule du monde la rend au moteur ; le joueur ne voit que celles déjà
+  arrivées. Si le serveur ne les connaît pas (lecture en panne), l'arrivée attend la visite qui
+  les apporte, et se compte à son heure :
 
   | Place    | Accélérateurs | ATP    | Lipides | Protéines |
   | -------- | ------------- | ------ | ------- | --------- |

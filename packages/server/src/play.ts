@@ -3,7 +3,7 @@
  * (ce que les autres humains de la saison voient de lui) et de quoi mesurer l'audience. Une
  * visite porte aussi la sanction que le joueur n'a pas encore vue (`sanction`, R-142d).
  */
-import { humanCard } from "@o27/core";
+import { crowdSeen, humanCard } from "@o27/core";
 import { CHEAT, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
 import type { PlayerState } from "@o27/core";
 import { dayOf, describeOrder, describeTake, describeVisit } from "./community";
@@ -44,6 +44,16 @@ function later(deps: PlayDeps, name: string, args: Readonly<Record<string, unkno
     },
   );
   deps.waitUntil(safe);
+}
+
+/**
+ * La partie telle que le joueur la reçoit : de la foule, il ne voit que ce que les vitrines
+ * montrent (règle B-18), sans les sorties des eaux encore en route des autres.
+ */
+function seen<Reply extends { readonly status: string; readonly state?: PlayerState }>(
+  reply: Reply,
+): Reply {
+  return reply.state === undefined ? reply : { ...reply, state: crowdSeen(reply.state) };
 }
 
 /** Met à jour la vitrine du joueur, après la réponse. La base la range dans le monde du joueur. */
@@ -134,9 +144,9 @@ export async function playState(
         p_garder_jours: GESTURE_KEEP_DAYS,
       });
     }
-    if (sanction !== null) return json(STATUS[reply.status], { ...reply, sanction });
+    if (sanction !== null) return json(STATUS[reply.status], { ...seen(reply), sanction });
   }
-  return json(STATUS[reply.status], reply);
+  return json(STATUS[reply.status], seen(reply));
 }
 
 export async function playOrder(
@@ -185,5 +195,5 @@ export async function playOrder(
       p_accepte: record.ok,
     });
   }
-  return json(STATUS[reply.status], reply);
+  return json(STATUS[reply.status], seen(reply));
 }

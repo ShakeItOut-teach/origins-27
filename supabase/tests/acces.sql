@@ -4049,6 +4049,143 @@ set local enable_seqscan = on;
 delete from public.notifications_prevues;
 delete from public.abonnements_push;
 
+-- 8 terdecies. Les sorties des eaux (BP-04) : écrites avec la partie qui les lance, par le
+-- déclencheur de `etats_joueur`, jamais par une écriture refusée ou rejouée ; une arrivée ou un
+-- instant mal formé n'écrit rien (et la partie s'écrit quand même) ; la foule du monde les rend,
+-- dans l'ordre d'arrivée, sans compte ; elles suivent `transferer` et partent avec le compte ;
+-- aucun joueur ne lit la table ; la lecture du monde passe par son index (B-12).
+reset role;
+insert into auth.users (id, is_anonymous) values
+  ('00000000-0000-4000-8000-0000000000d1', false),
+  ('00000000-0000-4000-8000-0000000000d2', false),
+  ('00000000-0000-4000-8000-0000000000d3', true),
+  ('00000000-0000-4000-8000-0000000000d4', false);
+
+do $
+declare
+  dana constant uuid := '00000000-0000-4000-8000-0000000000d1';
+  emil constant uuid := '00000000-0000-4000-8000-0000000000d2';
+  anna constant uuid := '00000000-0000-4000-8000-0000000000d3';
+  fred constant uuid := '00000000-0000-4000-8000-0000000000d4';
+  ordre constant uuid := '00000000-0000-4000-8000-0000000000e1';
+  s bigint;
+  m integer;
+  pd integer;
+  pe integer;
+  foule jsonb;
+begin
+  select id into strict s from public.saisons order by debut desc limit 1;
+  pd := public.prendre_place(s, dana, 500);
+  pe := public.prendre_place(s, emil, 500);
+  perform public.prendre_place(s, anna, 500);
+  select p.monde into strict m from public.places p where p.joueur = dana;
+  perform public.enregistrer(dana, s, 0, '{"apex":null}', null, null);
+  perform public.enregistrer(emil, s, 0, '{"apex":null}', null, null);
+  perform public.enregistrer(anna, s, 0, '{"apex":null}', null, null);
+
+  -- La sortie lancée s'écrit avec la partie, à la place et dans le monde du joueur.
+  if not public.enregistrer(dana, s, 1, '{"apex":{"endsAt":5000,"place":0}}', ordre, '{"ok":true}')
+  then
+    raise exception 'ECHEC : la partie qui lance la sortie des eaux n''est pas écrite';
+  end if;
+  if not exists (
+    select 1 from public.sorties_apex a
+    where a.joueur = dana and a.saison = s and a.monde = m and a.place = pd and a.arrivee = 5000
+  ) then
+    raise exception 'ECHEC : la sortie des eaux n''est pas écrite avec la partie';
+  end if;
+
+  -- Un ordre rejoué, une version périmée : rien n'est écrit, la sortie non plus.
+  if public.enregistrer(dana, s, 2, '{"apex":{"endsAt":9999,"place":0}}', ordre, '{"ok":true}') then
+    raise exception 'ECHEC : un ordre rejoué a été écrit';
+  end if;
+  if (select a.arrivee from public.sorties_apex a where a.joueur = dana) <> 5000 then
+    raise exception 'ECHEC : un ordre rejoué a changé la sortie des eaux';
+  end if;
+  if public.enregistrer(emil, s, 7, '{"apex":{"endsAt":4000,"place":0}}', null, null) then
+    raise exception 'ECHEC : une version périmée a été écrite';
+  end if;
+  if exists (select 1 from public.sorties_apex a where a.joueur = emil) then
+    raise exception 'ECHEC : une écriture refusée a écrit une sortie des eaux';
+  end if;
+
+  -- L'arrivée (la place fixée, le même instant) ne change rien.
+  perform public.enregistrer(dana, s, 2, '{"apex":{"endsAt":5000,"place":3}}', null, null);
+  if (select a.arrivee from public.sorties_apex a where a.joueur = dana) <> 5000 then
+    raise exception 'ECHEC : l''arrivée a changé la sortie des eaux';
+  end if;
+
+  -- Un instant mal formé : la partie s'écrit, la sortie non.
+  if not public.enregistrer(emil, s, 1, '{"apex":{"endsAt":"bientôt","place":0}}', null, null) then
+    raise exception 'ECHEC : un instant mal formé fait échouer l''écriture de la partie';
+  end if;
+  if exists (select 1 from public.sorties_apex a where a.joueur = emil) then
+    raise exception 'ECHEC : un instant mal formé a écrit une sortie des eaux';
+  end if;
+
+  -- Emil part à la même milliseconde : la foule rend les deux, par instant puis par place.
+  perform public.enregistrer(emil, s, 2, '{"apex":{"endsAt":5000,"place":0}}', null, null);
+  foule := public.lire_foule_du_monde(s, m, 500, 5000);
+  if not (foule -> 'landings' @> jsonb_build_array(jsonb_build_object('slot', pd, 'at', 5000))) then
+    raise exception 'ECHEC : la foule du monde ne rend pas la sortie des eaux : %', foule -> 'landings';
+  end if;
+  if (select p.monde from public.places p where p.joueur = emil) = m
+    and (
+      select array_agg((e.v ->> 'slot')::integer order by e.n)
+      from jsonb_array_elements(foule -> 'landings') with ordinality e (v, n)
+      where (e.v ->> 'at')::bigint = 5000
+    ) <> array[least(pd, pe), greatest(pd, pe)] then
+    raise exception 'ECHEC : les sorties ne sont pas dans l''ordre d''arrivée : %', foule -> 'landings';
+  end if;
+  if (foule -> 'landings')::text like '%00000000-0000-4000-8000%' then
+    raise exception 'ECHEC : une sortie des eaux dit à quel compte elle appartient';
+  end if;
+  if public.lire_foule_du_monde(s + 1000, m, 500, 5000) -> 'landings' <> '[]'::jsonb then
+    raise exception 'ECHEC : une autre saison voit ces sorties des eaux';
+  end if;
+
+  -- Un anonyme qui se connecte à un compte : sa sortie le suit.
+  perform public.enregistrer(anna, s, 1, '{"apex":{"endsAt":6000,"place":0}}', null, null);
+  if not public.transferer(anna, fred) then
+    raise exception 'ECHEC : le transfert de la partie lancée est refusé';
+  end if;
+  if exists (select 1 from public.sorties_apex a where a.joueur = anna)
+    or not exists (select 1 from public.sorties_apex a where a.joueur = fred and a.arrivee = 6000)
+  then
+    raise exception 'ECHEC : la sortie des eaux n''a pas suivi le transfert';
+  end if;
+
+  -- Le compte supprimé : sa sortie part avec lui (C-09).
+  delete from auth.users where id = dana;
+  if exists (select 1 from public.sorties_apex a where a.joueur = dana) then
+    raise exception 'ECHEC : la sortie des eaux reste après la suppression du compte';
+  end if;
+end;
+$;
+
+set local role authenticated;
+do $
+begin
+  begin
+    perform 1 from public.sorties_apex;
+    raise exception 'ECHEC : un joueur lit les sorties des eaux sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$;
+
+reset role;
+set local enable_seqscan = off;
+do $
+begin
+  perform pg_temp.plan_par_index(
+    'select s.place, s.arrivee from public.sorties_apex s where s.saison = 1 and s.monde = 1 '
+      || 'order by s.arrivee, s.place limit 500',
+    'sorties_apex', 'sorties_apex_monde');
+end;
+$;
+set local enable_seqscan = on;
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$
@@ -4064,6 +4201,10 @@ begin
   values ('https://fcm.googleapis.com/fcm/send/alice-fin', alice, repeat('B', 87),
     repeat('s', 22), array['build'], 'fr', 1, 1);
   insert into public.notifications_prevues (joueur, sorte, a) values (alice, 'build', 1);
+  -- Sa sortie des eaux (BP-04), si elle a une place dans un monde.
+  insert into public.sorties_apex (joueur, saison, monde, place, arrivee)
+  select p.joueur, p.saison, p.monde, p.place, 1 from public.places p where p.joueur = alice
+  on conflict (joueur) do nothing;
   delete from auth.users where id = alice;
   if exists (select 1 from public.etats_joueur e where e.joueur = alice)
     or exists (select 1 from public.presences p where p.joueur = alice)
@@ -4084,7 +4225,8 @@ begin
     or exists (select 1 from public.signalements_comptes c where c.joueur = alice)
     or exists (select 1 from public.sanctions sa where sa.joueur = alice)
     or exists (select 1 from public.abonnements_push a where a.joueur = alice)
-    or exists (select 1 from public.notifications_prevues n where n.joueur = alice) then
+    or exists (select 1 from public.notifications_prevues n where n.joueur = alice)
+    or exists (select 1 from public.sorties_apex a where a.joueur = alice) then
     raise exception 'ECHEC : il reste des données du joueur après la suppression de son compte';
   end if;
   if (select count(*) from public.avis a where a.joueur is null) <> 2 then
