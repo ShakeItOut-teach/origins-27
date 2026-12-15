@@ -183,10 +183,6 @@
   background: var(--paper-deep);
 }
 
-.troop-line.is-locked .troop-pick {
-  color: var(--ink-soft);
-}
-
 .troop-line-text {
   display: grid;
   gap: var(--space-1);
@@ -225,14 +221,6 @@
 .troop-line .costs {
   gap: var(--space-1) var(--space-2);
   font-size: var(--font-size-2);
-}
-
-/* Une ligne fermée n'a pas de « +1 » : une place vide garde les nombres alignés. */
-.troop-line.is-locked::after {
-  grid-row: 1;
-  grid-column: 2;
-  width: var(--touch);
-  content: "";
 }
 
 .troop-line > .step {
@@ -293,48 +281,6 @@
   color: var(--ink);
   font-size: var(--font-size-2);
   font-style: italic;
-}
-
-/* Les cellules fermées, repliées sous un double filet : un toucher les déplie. */
-.troops-closed {
-  display: grid;
-  border-top: 3px double var(--rule);
-}
-
-.troops-closed-toggle {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: 100%;
-  min-height: var(--touch);
-  padding: 0 var(--space-2);
-  border: 0;
-  background: none;
-  color: var(--ink-soft);
-  font: inherit;
-  font-size: var(--font-size-2);
-  font-weight: 600;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.12em;
-  text-align: left;
-  cursor: pointer;
-}
-
-/* Le petit triangle d'encre : vers la droite replié, vers le bas déplié. */
-.troops-closed-toggle::before {
-  width: 0;
-  height: 0;
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
-  border-left: 7px solid var(--ink);
-  content: "";
-}
-
-.troops-closed-toggle[aria-expanded="true"]::before {
-  border-top: 7px solid var(--ink);
-  border-right: 5px solid transparent;
-  border-bottom: 0;
-  border-left: 5px solid transparent;
 }
 
 /* Ce que coûte l'entretien, en clair : après la liste, pour qu'elle commence plus haut. */

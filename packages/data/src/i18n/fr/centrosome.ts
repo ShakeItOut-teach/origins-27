@@ -12,7 +12,6 @@ export const frCentrosome = {
   "centro.born.left": "{d} · fin {at}",
   "centro.born.full": "File pleine : {n} lots attendent. Ajoutez au dernier, ou attendez.",
   "centro.make.title": "Faire naître",
-  "centro.closed.title": "Fermées · {n}",
   "centro.strong.soft": "×{n} contre les proies molles",
   "centro.strong.aggressive": "×{n} contre les proies agressives",
   "centro.strong.fleeing": "×{n} contre les proies fuyantes",
@@ -26,7 +25,6 @@ export const frCentrosome = {
     "Vitesse : la même pour toutes. Un trajet dépend de la distance et de tout ce qui accélère ou ralentit votre organisme.",
   "centro.stat.title": "Fiche : {name}",
   "gesture.troopSheet": "Fiche d’une cellule fille ouverte au Centrosome",
-  "gesture.lockedTroops": "Cellules filles fermées dépliées au Centrosome",
   "gesture.birthQueued": "Naissance mise en file derrière une autre",
   "gesture.birthsOutrun": "Naissance lancée au-delà de la production",
 } as const;

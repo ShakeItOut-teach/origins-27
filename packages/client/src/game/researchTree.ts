@@ -13,10 +13,10 @@ import { translate } from "./text";
 import type { Lang } from "./text";
 
 /** Le pictogramme dans le médaillon : il dit le rôle de la branche (charte, § 7). */
-export type TreeGlyph = "attack" | "shield" | "harvest" | "speed" | "heart" | "gene";
+export type TreeGlyph = "attack" | "shield" | "harvest" | "speed" | "heart";
 
 /** La forme d'un médaillon. Deux états se distinguent par la forme, jamais par la teinte seule. */
-export type TreeLook = "open" | "blocked" | "running" | "maxed" | "owned" | "missing";
+export type TreeLook = "open" | "blocked" | "running" | "maxed";
 
 export interface TreeNode<Id extends string = string> {
   readonly id: Id;
@@ -187,7 +187,6 @@ export function chosenNode<Id extends string>(
     pick((node) => node.id === touched) ??
     pick((node) => node.look === "running") ??
     pick((node) => node.look === "open") ??
-    pick((node) => node.look === "owned") ??
     nodes[0] ??
     null
   );

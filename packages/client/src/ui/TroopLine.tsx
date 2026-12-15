@@ -1,4 +1,4 @@
-import { trainingCost, trainingRefusal, troopShown } from "@o27/core";
+import { trainingCost, trainingRefusal } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, STRONG_AGAINST } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
@@ -31,11 +31,10 @@ export function TroopLine({ state, lang, troop, picked, alive, onPick, onOrder }
   const t = (key: TextKey): string => translate(lang, key);
   const data = BALANCE.troops[troop];
   const strong = STRONG_AGAINST[troop];
-  const locked = !troopShown(state, troop);
   const name = t(`troop.${troop}.name`);
   return (
     <li
-      className={`troop-line${data.family !== null ? " is-rank2" : ""}${locked ? " is-locked" : ""}${picked ? " is-picked" : ""}`}
+      className={`troop-line${data.family !== null ? " is-rank2" : ""}${picked ? " is-picked" : ""}`}
       data-testid={`troop-row-${troop}`}
     >
       <button
@@ -59,20 +58,18 @@ export function TroopLine({ state, lang, troop, picked, alive, onPick, onOrder }
           {formatCount(state.troops[troop], lang)}
         </span>
       </button>
-      {!locked && (
-        <button
-          type="button"
-          className="step"
-          aria-label={t("action.trainSome").replace("{n}", "1").replace("{name}", name)}
-          disabled={trainingRefusal(state, troop, 1) !== null}
-          data-testid={`train-${troop}`}
-          onClick={() => {
-            sendBirths(state, troop, 1, onOrder);
-          }}
-        >
-          {t("action.trainOne")}
-        </button>
-      )}
+      <button
+        type="button"
+        className="step"
+        aria-label={t("action.trainSome").replace("{n}", "1").replace("{name}", name)}
+        disabled={trainingRefusal(state, troop, 1) !== null}
+        data-testid={`train-${troop}`}
+        onClick={() => {
+          sendBirths(state, troop, 1, onOrder);
+        }}
+      >
+        {t("action.trainOne")}
+      </button>
       {picked && <TroopStats state={state} lang={lang} troop={troop} />}
     </li>
   );

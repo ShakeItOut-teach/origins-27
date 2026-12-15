@@ -56,7 +56,6 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   combatDetail: "gesture.combatDetail",
   returnSummary: "gesture.returnSummary",
   troopSheet: "gesture.troopSheet",
-  lockedTroops: "gesture.lockedTroops",
   birthQueued: "gesture.birthQueued",
   birthsOutrun: "gesture.birthsOutrun",
   updatesOpen: "gesture.updatesOpen",
