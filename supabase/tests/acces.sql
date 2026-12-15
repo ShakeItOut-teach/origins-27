@@ -2857,6 +2857,111 @@ begin
 end;
 $$;
 
+-- 8 septies ter. Le Hall of Fame des saisons passées (ADR 0111, 26B) : la dernière saison en
+-- tête, puis les mondes dans l'ordre ; borné en lignes et en APEX par ligne ; le nombre d'APEX de
+-- la bannière gagnante reste entier ; une ligne sans bannière gagnante ni meilleur APEX se lit ;
+-- aucun identifiant de joueur ; lu par son index ; personne ne le lit sans le serveur.
+reset role;
+do $$
+declare
+  membres constant jsonb := '[
+    {"name": "Velum", "lineage": "tyrannosaur", "banner": "aby", "points": 61, "won": 20, "rank": 1},
+    {"name": "Corail", "lineage": "pterosaur", "banner": "aby", "points": 40, "won": 13, "rank": 4},
+    {"name": "Brume", "lineage": "earlyBird", "banner": "aby", "points": 22, "won": 7, "rank": 9}]';
+  apexes constant jsonb := '{"humans": 3, "simulated": 0}';
+  s1 bigint;
+  s2 bigint;
+  debut2 bigint;
+  lu jsonb;
+begin
+  insert into public.saisons (debut, graine) values ('2004-01-01', 1) returning id into s1;
+  insert into public.saisons (debut, graine) values ('2004-02-01', 2) returning id into s2;
+  select (extract(epoch from s.debut) * 1000)::bigint into debut2
+  from public.saisons s where s.id = s2;
+  insert into public.palmares (saison, monde, entree, mesure) values
+    (s1, 1, jsonb_build_object('winner', jsonb_build_object('banner', 'krk', 'points', 50,
+      'members', membres), 'champion', membres -> 0, 'apexes', apexes), '{}'),
+    (s2, 2, jsonb_build_object('winner', null, 'champion', null, 'apexes', apexes), '{}'),
+    (s2, 1, jsonb_build_object('winner', jsonb_build_object('banner', 'aby', 'points', 123,
+      'members', membres), 'champion', membres -> 1, 'apexes', apexes), '{}');
+
+  -- Trois lignes, deux APEX par ligne : la saison 2 d'abord (monde 1, puis monde 2), puis la 1.
+  lu := public.lire_palmares(3, 2);
+  if jsonb_array_length(lu) <> 3
+    or (lu #>> '{0,seasonStart}')::bigint <> debut2
+    or lu #>> '{0,world}' <> '1'
+    or lu #>> '{0,winner,banner}' <> 'aby'
+    or lu #>> '{0,winner,points}' <> '123'
+    or lu #>> '{0,winner,apexes}' <> '3'
+    or lu #> '{0,winner,members}' <> jsonb_build_array(membres -> 0, membres -> 1)
+    or lu #> '{0,champion}' <> membres -> 1
+    or lu #>> '{1,world}' <> '2'
+    or lu #> '{1,winner}' <> 'null'::jsonb
+    or lu #> '{1,champion}' <> 'null'::jsonb
+    or lu #>> '{2,winner,banner}' <> 'krk' then
+    raise exception 'ECHEC : lire_palmares ne rend pas le Hall of Fame attendu : %', lu;
+  end if;
+
+  -- Borné : une seule ligne demandée, une seule rendue ; les saisons plus anciennes suivent.
+  if jsonb_array_length(public.lire_palmares(1, 5)) <> 1
+    or jsonb_array_length(public.lire_palmares(100, 5)) < 4 then
+    raise exception 'ECHEC : lire_palmares ne tient pas sa borne';
+  end if;
+  begin
+    perform public.lire_palmares(101, 5);
+    raise exception 'ECHEC : lire_palmares accepte 101 lignes';
+  exception when raise_exception then
+    if sqlerrm like 'ECHEC%' then raise; end if;
+  end;
+  begin
+    perform public.lire_palmares(5, 0);
+    raise exception 'ECHEC : lire_palmares accepte zéro APEX par ligne';
+  exception when raise_exception then
+    if sqlerrm like 'ECHEC%' then raise; end if;
+  end;
+
+  -- Aucun identifiant de joueur, même pour les mondes écrits par le compte (section 8 septies bis).
+  if public.lire_palmares(100, 50)::text ~ '0000000007b' then
+    raise exception 'ECHEC : le Hall of Fame porte un identifiant de joueur';
+  end if;
+end;
+$$;
+
+-- Le plan (règle B-12) : le Hall of Fame grandit pour toujours, il se lit par son index.
+set local enable_seqscan = off;
+do $$
+begin
+  perform pg_temp.plan_par_index(
+    'select x.saison, x.monde, x.entree from public.palmares x '
+    'order by x.saison desc, x.monde limit 20',
+    'palmares', 'palmares_recents');
+end;
+$$;
+set local enable_seqscan = on;
+
+-- Ni un joueur ni un visiteur ne lit le Hall of Fame sans le serveur.
+set local role authenticated;
+do $$
+begin
+  begin
+    perform public.lire_palmares(20, 5);
+    raise exception 'ECHEC : un joueur lit le Hall of Fame sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+set local role anon;
+do $$
+begin
+  begin
+    perform public.lire_palmares(20, 5);
+    raise exception 'ECHEC : un visiteur lit le Hall of Fame sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
 -- 8 octies. Les signalements de triche (R-142c ; ADR 0054, ADR 0055) : la même IP seule, puis la
 -- même IP avec des pillages où un seul profite ; lus et écartés par un gardien seulement ; des
 -- faits écartés ne reviennent pas ; jamais la marque elle-même dans ce que lit le gardien.
