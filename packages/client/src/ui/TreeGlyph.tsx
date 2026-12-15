@@ -6,9 +6,6 @@ const PATHS: Readonly<Record<Glyph, string>> = {
   attack: "M5 19 18 6M11.5 6H18v6.5M5 19l2.5-.5L6 17",
   // Défendre : un bouclier.
   shield: "M12 3l7 3v5c0 5-3.500 8.500-7 10-3.500-1.500-7-5-7-10V6z",
-  // Récolter : une tige et deux feuilles.
-  harvest:
-    "M12 21V10M12 10c0-4 3-6.500 6.500-6.500 0 4-3 6.500-6.500 6.500zM12 14c0-3-2.500-5-5.500-5 0 3 2.500 5 5.500 5z",
   // Aller vite : deux chevrons.
   speed: "M5 6l6 6-6 6M12 6l6 6-6 6",
   // Survivre : un cœur.

@@ -57,6 +57,35 @@
   overflow-wrap: anywhere;
 }
 
+/*
+ * La teinte d'une branche (ADR 0120) : la teinte de rôle de son icône (charte, § 3), sur ses
+ * traits et sur sa courbe jusqu'au tronc. L'icône la double toujours : la couleur ne dit rien
+ * seule (G-57). Une branche sans icône (la recherche militaire) reste à l'encre.
+ */
+.research-tree [data-tone="madder"] {
+  --branch-ink: var(--madder);
+}
+
+.research-tree [data-tone="prussian"] {
+  --branch-ink: var(--prussian);
+}
+
+.research-tree [data-tone="verdigris"] {
+  --branch-ink: var(--verdigris);
+}
+
+/* L'icône gravée d'une branche : 20 px (G-05), près de son nom et au centre de ses cercles. */
+.research-tree-icon {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.research-tree-branch-name .research-tree-icon {
+  align-self: center;
+}
+
 .research-tree-count {
   flex-basis: 100%;
   font-family: var(--font-number);
@@ -89,7 +118,7 @@
   top: calc(var(--space-6) + var(--space-4));
   bottom: calc(-1 * var(--space-1));
   left: 50%;
-  border-left: var(--line);
+  border-left: 1.5px solid var(--branch-ink, var(--ink));
   content: "";
   transform: translateX(-50%);
 }
@@ -134,12 +163,26 @@
   background: var(--paper);
 }
 
-.research-tree-medallion {
+/* Le cercle et ce qui se pose en son centre. */
+.research-tree-face {
+  position: relative;
+  display: block;
   flex: none;
+  margin-top: 2px;
+}
+
+.research-tree-medallion {
+  display: block;
   width: 46px;
   height: 46px;
-  margin-top: 2px;
   overflow: visible;
+}
+
+.research-tree-face .research-tree-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .research-tree-disc {
@@ -255,7 +298,7 @@
 
 .research-tree-fork path {
   fill: none;
-  stroke: var(--ink);
+  stroke: var(--branch-ink, var(--ink));
   stroke-width: 1.5;
 }
 
@@ -276,6 +319,26 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+/*
+ * L'arbre entier sur un écran de téléphone (demande du propriétaire du 15/12/2026, ADR 0120).
+ * Les noms ne s'écrivent pas sur l'arbre : la fiche dessous dit celui qu'on a touché. Les
+ * cercles mesurent 40 px (G-05). La tige de chaque rang part du haut de son rang et descend
+ * jusqu'au rang d'en dessous : son cercle, plein de papier, passe devant. D'un cercle à l'autre,
+ * un seul trait droit ; celle du plus haut part de son centre.
+ */
+.is-compact .research-tree-medallion {
+  width: 40px;
+  height: 40px;
+}
+
+.is-compact .research-tree-nodes li::before {
+  top: 0;
+}
+
+.is-compact .research-tree-nodes li:last-child::before {
+  top: 22px;
 }
 
 /*

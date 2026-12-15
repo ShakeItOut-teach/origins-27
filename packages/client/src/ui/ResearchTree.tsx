@@ -1,8 +1,9 @@
 import { useId } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { treeHeight } from "../game/researchTree";
-import type { Tree, TreeBranch, TreeNode } from "../game/researchTree";
+import type { Tree, TreeBranch, TreeIcon, TreeNode } from "../game/researchTree";
 import { FORK_HEIGHT, MEDALLION, forkPaths, medallionTicks, treeForm } from "../game/treeShape";
+import { Glyph } from "./Glyph";
 import { TreeGlyph, TreeLock } from "./TreeGlyph";
 import "./ResearchTree.css";
 
@@ -16,6 +17,11 @@ interface Props {
   readonly onChoose: (id: string) => void;
   /** Le pictogramme du tronc (le Noyau, la Pouponnière…), s'il en a un. */
   readonly trunkIcon?: ReactNode;
+  /**
+   * L'arbre entier sur un écran (ADR 0120) : les noms ne s'écrivent pas sur l'arbre, la fiche
+   * dessous dit celui qu'on a touché, et les médaillons mesurent 40 px.
+   */
+  readonly compact?: boolean;
 }
 
 /**
@@ -23,7 +29,7 @@ interface Props {
  * médaillon par recherche, son niveau sur une étiquette de papier. Toucher un médaillon le
  * choisit ; le détail se montre ailleurs. Tout ce qui est dit vient déjà mis en forme.
  */
-export function ResearchTree({ tree, chosen, onChoose, trunkIcon }: Props) {
+export function ResearchTree({ tree, chosen, onChoose, trunkIcon, compact = false }: Props) {
   const count = tree.branches.length;
   const rows = treeHeight(tree);
   const style: TreeStyle = {
@@ -31,7 +37,10 @@ export function ResearchTree({ tree, chosen, onChoose, trunkIcon }: Props) {
     "--research-tree-rows": rows,
   };
   return (
-    <div className={`research-tree is-${treeForm(count)}`} style={style}>
+    <div
+      className={`research-tree is-${treeForm(count)}${compact ? " is-compact" : ""}`}
+      style={style}
+    >
       <div className="research-tree-crown">
         {tree.branches.map((branch) => (
           <TreeBranchColumn
@@ -40,6 +49,7 @@ export function ResearchTree({ tree, chosen, onChoose, trunkIcon }: Props) {
             rows={rows}
             chosen={chosen}
             onChoose={onChoose}
+            showNames={!compact}
           />
         ))}
       </div>
@@ -49,8 +59,13 @@ export function ResearchTree({ tree, chosen, onChoose, trunkIcon }: Props) {
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        {forkPaths(count).map((path) => (
-          <path key={path} d={path} vectorEffect="non-scaling-stroke" />
+        {forkPaths(count).map((path, index) => (
+          <path
+            key={path}
+            d={path}
+            data-tone={tree.branches[index]?.glyph?.tone}
+            vectorEffect="non-scaling-stroke"
+          />
         ))}
       </svg>
       <p className="research-tree-trunk">
@@ -73,12 +88,19 @@ function TreeBranchColumn(props: {
   readonly rows: number;
   readonly chosen: string | null;
   readonly onChoose: (id: string) => void;
+  readonly showNames: boolean;
 }) {
-  const { branch, rows, chosen, onChoose } = props;
+  const { branch, rows, chosen, onChoose, showNames } = props;
   const nameId = useId();
   return (
-    <section className="research-tree-branch" data-testid={branch.testId} aria-labelledby={nameId}>
+    <section
+      className="research-tree-branch"
+      data-testid={branch.testId}
+      data-tone={branch.glyph?.tone}
+      aria-labelledby={nameId}
+    >
       <h3 className="research-tree-branch-name" id={nameId}>
+        {branch.glyph !== undefined && <BranchIcon icon={branch.glyph} />}
         <span className="research-tree-branch-label">{branch.name}</span>
         {branch.count !== null && (
           <span className="research-tree-count" aria-label={branch.countLabel ?? undefined}>
@@ -89,7 +111,13 @@ function TreeBranchColumn(props: {
       <ol className="research-tree-nodes">
         {branch.nodes.map((node, index) => (
           <li key={node.id} style={rowStyle(rows - index)}>
-            <TreeNodeButton node={node} chosen={node.id === chosen} onChoose={onChoose} />
+            <TreeNodeButton
+              node={node}
+              icon={branch.glyph}
+              showName={showNames}
+              chosen={node.id === chosen}
+              onChoose={onChoose}
+            />
           </li>
         ))}
       </ol>
@@ -97,13 +125,28 @@ function TreeBranchColumn(props: {
   );
 }
 
-/** Un médaillon : le nom au-dessus, le cercle gradué, l'étiquette du niveau, un mot si besoin. */
+/** L'icône gravée d'une branche, à 20 px : près de son nom, et au centre de ses médaillons. */
+function BranchIcon({ icon }: { readonly icon: TreeIcon }) {
+  return (
+    <span className="research-tree-icon">
+      <Glyph name={icon.name} layers={icon.layers} />
+    </span>
+  );
+}
+
+/**
+ * Un médaillon : le nom au-dessus (sauf dans l'arbre compact), le cercle gradué, l'icône de sa
+ * branche ou son dessin à lui, l'étiquette du niveau, un mot si besoin.
+ */
 function TreeNodeButton(props: {
   readonly node: TreeNode;
+  /** L'icône de la branche, rappelée au centre du cercle. */
+  readonly icon: TreeIcon | undefined;
+  readonly showName: boolean;
   readonly chosen: boolean;
   readonly onChoose: (id: string) => void;
 }) {
-  const { node, chosen, onChoose } = props;
+  const { node, icon, showName, chosen, onChoose } = props;
   const { size, center, radius } = MEDALLION;
   return (
     <button
@@ -117,27 +160,32 @@ function TreeNodeButton(props: {
         onChoose(node.id);
       }}
     >
-      <span className="research-tree-name">
-        <span>{node.name}</span>
+      {showName && (
+        <span className="research-tree-name">
+          <span>{node.name}</span>
+        </span>
+      )}
+      <span className="research-tree-face">
+        <svg className="research-tree-medallion" viewBox={`0 0 ${String(size)} ${String(size)}`}>
+          {node.look === "running" && (
+            <circle className="research-tree-outer" cx={center} cy={center} r={radius + 3.2} />
+          )}
+          <circle className="research-tree-disc" cx={center} cy={center} r={radius} />
+          {medallionTicks(node.level, node.max).map((tick) => (
+            <line
+              key={`${String(tick.x1)}-${String(tick.y1)}`}
+              className={tick.done ? "research-tree-tick is-done" : "research-tree-tick"}
+              x1={tick.x1}
+              y1={tick.y1}
+              x2={tick.x2}
+              y2={tick.y2}
+            />
+          ))}
+          {node.glyph !== null && <TreeGlyph glyph={node.glyph} />}
+          {node.look === "blocked" && <TreeLock />}
+        </svg>
+        {icon !== undefined && <BranchIcon icon={icon} />}
       </span>
-      <svg className="research-tree-medallion" viewBox={`0 0 ${String(size)} ${String(size)}`}>
-        {node.look === "running" && (
-          <circle className="research-tree-outer" cx={center} cy={center} r={radius + 3.2} />
-        )}
-        <circle className="research-tree-disc" cx={center} cy={center} r={radius} />
-        {medallionTicks(node.level, node.max).map((tick) => (
-          <line
-            key={`${String(tick.x1)}-${String(tick.y1)}`}
-            className={tick.done ? "research-tree-tick is-done" : "research-tree-tick"}
-            x1={tick.x1}
-            y1={tick.y1}
-            x2={tick.x2}
-            y2={tick.y2}
-          />
-        ))}
-        <TreeGlyph glyph={node.glyph} />
-        {node.look === "blocked" && <TreeLock />}
-      </svg>
       {node.tag !== null && <span className="research-tree-tag">{node.tag}</span>}
       <span className="research-tree-caption">{node.caption}</span>
     </button>

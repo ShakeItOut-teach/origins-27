@@ -3,6 +3,7 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE, EVOLUTION_BRANCHES, EVOLUTION_IDS } from "@o27/data";
 import type { EvolutionId } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { BRANCH_GLYPHS, BRANCH_TONES } from "./glyphsBranches";
 import {
   chosenNode,
   drillEffect,
@@ -60,6 +61,20 @@ describe("les évolutions de la cellule en arbre", () => {
         .sort(),
     ).toEqual([...EVOLUTION_IDS].sort());
     expect(treeHeight(tree)).toBe(4);
+  });
+
+  it("chaque branche a son icône gravée et sa teinte, reprises dans ses médaillons (ADR 0120)", () => {
+    const tree = evolutionTree(player(), "fr");
+    for (const id of EVOLUTION_BRANCHES) {
+      const branch = tree.branches.find((b) => b.id === id);
+      expect(branch?.glyph).toEqual({
+        name: `branch-${id}`,
+        layers: BRANCH_GLYPHS[id],
+        tone: BRANCH_TONES[id],
+      });
+      // Le médaillon ne porte plus de dessin à lui : il reprend l’icône de sa branche.
+      for (const node of branch?.nodes ?? []) expect(node.glyph).toBeNull();
+    }
   });
 
   it("dans tous les mondes, aucune n'est dormante ni favorisée : chacune dit son niveau (RJ-03)", () => {
@@ -152,6 +167,12 @@ describe("la recherche militaire en arbre", () => {
     expect(drillEffect(state, "fr", "fury")).toBe("Attaque : +4 % → +6 %");
     expect(drillEffect(state, "fr", "guard")).toBe("Défense : +3 %");
     expect(drillEffect(state, "fr", "survival")).toBe("Pertes au combat : −5 %");
+  });
+
+  it("garde un dessin par pouvoir, sans icône ni teinte de branche (ADR 0120 : l’arbre des évolutions seul)", () => {
+    const tree = drillTree(player(), "fr");
+    expect(tree.branches[0]?.glyph).toBeUndefined();
+    expect(nodes(tree).map((node) => node.glyph)).toEqual(["attack", "shield", "heart", "speed"]);
   });
 
   it("au plus haut niveau, on ne promet plus de suite", () => {

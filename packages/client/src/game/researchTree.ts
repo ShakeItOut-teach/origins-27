@@ -8,12 +8,15 @@ import { drillBonus, drillMaxLevel, drillOffer, evolutionBonus, researchOffer } 
 import type { PlayerState } from "@o27/core";
 import { BALANCE, DRILL_IDS, EVOLUTION_BRANCHES, EVOLUTION_IDS, STAT_NAME_KEYS } from "@o27/data";
 import type { DrillId, EvolutionBranch, EvolutionId, StatId, TextKey } from "@o27/data";
+import type { Layer } from "./engrave";
+import { BRANCH_GLYPHS, BRANCH_TONES } from "./glyphsBranches";
+import type { BranchTone } from "./glyphsBranches";
 import { missingText } from "./organelle-needs";
 import { translate } from "./text";
 import type { Lang } from "./text";
 
-/** Le pictogramme dans le médaillon : il dit le rôle de la branche (charte, § 7). */
-export type TreeGlyph = "attack" | "shield" | "harvest" | "speed" | "heart";
+/** Le pictogramme dans le médaillon d’un pouvoir militaire : il dit son rôle (charte, § 7). */
+export type TreeGlyph = "attack" | "shield" | "speed" | "heart";
 
 /** La forme d'un médaillon. Deux états se distinguent par la forme, jamais par la teinte seule. */
 export type TreeLook = "open" | "blocked" | "running" | "maxed";
@@ -24,7 +27,8 @@ export interface TreeNode<Id extends string = string> {
   readonly level: number;
   readonly max: number;
   readonly look: TreeLook;
-  readonly glyph: TreeGlyph;
+  /** Son dessin à lui, ou rien : le médaillon reprend alors l’icône de sa branche. */
+  readonly glyph: TreeGlyph | null;
   /** L'étiquette de papier accrochée sous le médaillon (« 2/10 », « Porté »), ou rien. */
   readonly tag: string | null;
   /** Le mot sous l'étiquette (« S’exprime »), ou rien. */
@@ -34,6 +38,16 @@ export interface TreeNode<Id extends string = string> {
   readonly testId: string;
 }
 
+/**
+ * L’icône gravée d’une branche (ADR 0120) : son nom et ses formes, pour `Glyph`, et la
+ * teinte de rôle qui colore ses traits.
+ */
+export interface TreeIcon {
+  readonly name: string;
+  readonly layers: readonly Layer[];
+  readonly tone: BranchTone;
+}
+
 export interface TreeBranch<Id extends string = string> {
   readonly id: string;
   readonly name: string;
@@ -41,6 +55,8 @@ export interface TreeBranch<Id extends string = string> {
   /** Un compte à côté du nom de la branche (« 2/3 » gènes), ou rien. */
   readonly count: string | null;
   readonly countLabel: string | null;
+  /** L’icône de la branche, près de son nom et au centre de ses médaillons, ou rien. */
+  readonly glyph?: TreeIcon;
   readonly nodes: readonly TreeNode<Id>[];
 }
 
@@ -71,11 +87,10 @@ function levelLabel(lang: Lang, name: string, level: number, max: number, state:
     : fillText(translate(lang, "tree.node.state"), { ...holes, state });
 }
 
-const BRANCH_GLYPHS: Readonly<Record<EvolutionBranch, TreeGlyph>> = {
-  combat: "attack",
-  defense: "shield",
-  harvest: "harvest",
-};
+/** L’icône gravée d’une branche d’évolution, et sa teinte. */
+function branchIcon(branch: EvolutionBranch): TreeIcon {
+  return { name: `branch-${branch}`, layers: BRANCH_GLYPHS[branch], tone: BRANCH_TONES[branch] };
+}
 
 function evolutionLook(state: PlayerState, id: EvolutionId): TreeLook {
   if (state.research?.evolution === id) return "running";
@@ -108,7 +123,7 @@ function evolutionNode(state: PlayerState, lang: Lang, id: EvolutionId): TreeNod
     level,
     max,
     look,
-    glyph: BRANCH_GLYPHS[BALANCE.evolutions[id].branch],
+    glyph: null,
     tag: fillText(translate(lang, "tree.level"), { n: level, m: max }),
     caption: captionOf(lang, look),
     label: levelLabel(lang, name, level, max, evolutionState(state, lang, id)),
@@ -126,6 +141,7 @@ export function evolutionTree(state: PlayerState, lang: Lang): Tree<EvolutionId>
       testId: `branch-${branch}`,
       count: null,
       countLabel: null,
+      glyph: branchIcon(branch),
       nodes: EVOLUTION_IDS.filter((id) => BALANCE.evolutions[id].branch === branch).map((id) =>
         evolutionNode(state, lang, id),
       ),
