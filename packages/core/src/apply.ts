@@ -24,11 +24,10 @@ import {
   foePower,
   levelCost,
   levelDuration,
-  maxLevelOf,
-  nucleusCap,
   plannedLevel,
   queueHasRoom,
   tapYield,
+  upgradeBlock,
 } from "./stats";
 import type { GameEvent, OrderErrorCode, OrderResult, OrganelleNeed, PlayerState } from "./types";
 import { partyOf, partySize, resolveHunt } from "./hunt";
@@ -128,9 +127,9 @@ function upgrade(state: PlayerState, organelle: OrganelleId): Outcome {
   // On améliore à partir du niveau prévu : chantier en cours et file compris.
   const level = plannedLevel(state, organelle);
   if (level === 0) return { error: "notBuilt" };
-  if (level >= maxLevelOf(state, organelle)) return { error: "maxLevel" };
-  // Le Noyau commande la cellule : on ne monte un organite qu'à son niveau.
-  if (level + 1 > nucleusCap(state, organelle)) return { error: "needsNucleus" };
+  // Plus haut rang (la mer, puis la terre ferme), puis le Noyau qui commande la cellule.
+  const blocked = upgradeBlock(state, organelle, level);
+  if (blocked !== null) return { error: blocked };
   return startConstruction(state, organelle, level + 1);
 }
 

@@ -91,13 +91,14 @@ describe("la rotation des prérequis du Noyau (lot 3)", () => {
     );
   });
 
-  it("au-delà du rang 13, les deux lignes tournent ; au plus haut rang, le refus reste « maxLevel »", () => {
+  it("au-delà du rang 13, les deux lignes tournent ; au plus haut rang de la mer, le refus dit « sortir des eaux »", () => {
     expect(rotationRow(14)).toEqual(rotationRow(20));
     expect(rotationRow(15)).toEqual(rotationRow(17));
     expect(rotationRow(1)).toEqual([]);
     const top = player(BALANCE.higherRanks.maxLevel, 1, 12);
     expect(nucleusNeeds(top)).toEqual([]);
-    expect(applyOrder(top, UP, top.now)).toEqual({ ok: false, error: "maxLevel" });
+    // ADR 0115, décision 6 : le rang de plus attend la terre ferme.
+    expect(applyOrder(top, UP, top.now)).toEqual({ ok: false, error: "needsLand" });
   });
 
   it("les autres organites ne demandent rien de plus que le Noyau", () => {
