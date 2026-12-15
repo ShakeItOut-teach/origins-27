@@ -13,6 +13,7 @@ import { z } from "zod";
 import { ORGANELLE_IDS, UI_ELEMENT_IDS } from "./ids";
 
 const UPDATE_IDS = [
+  "apexLand",
   "apexAllLevels",
   "troopMarch",
   "troopLook",
@@ -66,6 +67,8 @@ export const UpdatesSchema = z
 export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
+  // Ce que gagne un APEX (ADR 0115) : plus de coffre, des événements de terre plus riches.
+  { id: "apexLand", date: "2026-12-15", shows: "apexRace" },
   // Le nouvel APEX (BP-04) : seulement pour qui a la course, au palier où elle existe.
   { id: "apexAllLevels", date: "2026-12-15", shows: "apexRace" },
   { id: "troopMarch", date: "2026-12-14", shows: "worldMap" },

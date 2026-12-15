@@ -2,6 +2,8 @@
 export const frUpdates = {
   "menu.updates": "Nouveautés",
   "gesture.updatesOpen": "Nouveautés ouvertes",
+  "update.apexLand":
+    "Prendre pied sur la terre ferme ne donne plus de coffre. Sur la terre ferme, les événements qui vous touchent rapportent bien plus, sous un nom de terre : éruption volcanique, prairie en fleur, grand prédateur, nuée de cendres.",
   "update.apexAllLevels":
     "Sortir des eaux demande désormais tous vos organites à leur plus haut niveau, sans attendre une date. Chaque lignée qui prend pied sur la terre ferme est inscrite au journal de la Gazette.",
   "update.troopMarch":

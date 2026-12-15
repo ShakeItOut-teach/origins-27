@@ -2,6 +2,8 @@
 export const enUpdates = {
   "menu.updates": "What’s new",
   "gesture.updatesOpen": "What’s new opened",
+  "update.apexLand":
+    "Setting foot on dry land no longer gives a chest. On dry land, the events that touch you bring far more, under a land name: volcanic eruption, meadow in bloom, great predator, ash cloud.",
   "update.apexAllLevels":
     "Leaving the water now takes all your organelles at their highest level, with no date to wait for. Each lineage that sets foot on dry land is entered in the Gazette’s journal.",
   "update.troopMarch":
