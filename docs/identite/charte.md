@@ -285,9 +285,10 @@ dessinée en direct : une image ne la remplace jamais.
   éruptions), la vie qui pousse en vert-de-gris (plancton).
 
 **Une planche d'APEX** porte toujours : un numéro (« Pl. I »), le nom en capitales de Bodoni, le
-nom latin en italique, la figure principale, une barre d'échelle en mètres, et les faits réels
-(époque, âge, longueur). L'animal est montré de profil, tête à gauche, **dans une posture qui
-dit son rôle** : le prédateur attaque, le cuirassé fait front, le géant domine.
+nom latin en italique, la figure principale, et les faits réels (époque, âge, longueur). La
+barre d'échelle n'est plus exigée : la longueur est écrite dans les faits (ADR 0113). L'animal
+est montré de profil, tête à gauche, **dans une posture qui dit son rôle** : le prédateur
+attaque, le cuirassé fait front, le géant domine.
 
 **Comment produire un dessin :**
 
