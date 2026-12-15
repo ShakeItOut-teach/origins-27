@@ -81,7 +81,9 @@ un médaillon de papier dessous. Il a répondu, mot pour mot, le 15/12/2026 :
 Sur la planche noire (la marche sur l'océan, un bouton ouvert, un médaillon : là où les icônes
 gravées passent en couleur d'os, `ui/Glyph.css`), la gravure de l'APEX est cernée d'un trait net
 couleur d'os, sans flou : quatre ombres décalées d'un demi-point, sans rayon, dans le jeton
-`--bone-ring`. Ce n'est pas un halo (G-30) : le cerne a la netteté d'un trait. Sur le papier, rien ne change.
+`--bone-ring`, posé sur `.apex-unit` dans `ui/ApexUnitIcon.css` plutôt que dans `tokens.css` : seuls
+les écrans de l'APEX en unité le lisent, et il reste hors du premier chargement (F-15). Ce n'est
+pas un halo (G-30) : le cerne a la netteté d'un trait. Sur le papier, rien ne change.
 
 ## Conséquences
 

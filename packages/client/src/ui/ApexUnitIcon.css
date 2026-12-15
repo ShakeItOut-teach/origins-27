@@ -3,6 +3,16 @@
  * sur l'animal et tournée tête à droite) dans une case carrée de cellule fille (20, 24 ou 32 px,
  * G-05).
  */
+/*
+ * Le cerne d'os : un trait net, sans flou, autour d'une gravure posée sur la planche noire. Quatre
+ * ombres sans rayon, ce n'est pas un halo (G-30). Gardé ici plutôt que dans `tokens.css` : seuls
+ * les écrans de l'APEX en unité le lisent, et il ne pèse pas sur le premier chargement (F-15).
+ */
+.apex-unit {
+  --bone-ring: drop-shadow(0.6px 0 0 var(--bone)) drop-shadow(-0.6px 0 0 var(--bone))
+    drop-shadow(0 0.6px 0 var(--bone)) drop-shadow(0 -0.6px 0 var(--bone));
+}
+
 .apex-unit .glyph {
   display: block;
 }

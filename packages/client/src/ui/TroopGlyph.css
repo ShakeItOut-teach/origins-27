@@ -22,30 +22,6 @@
   height: 32px;
 }
 
-/*
- * Dans une armée où marche un APEX, la cellule fille est deux fois plus petite : 10, 12 ou 16 px
- * (ADR 0116, écart à G-05 voulu par le propriétaire). Son rang garde son étiquette à 10 px.
- */
-.troop-glyph.is-small {
-  width: 10px;
-  height: 10px;
-}
-
-.troop-glyph.is-24.is-small {
-  width: 12px;
-  height: 12px;
-}
-
-.troop-glyph.is-32.is-small {
-  width: 16px;
-  height: 16px;
-}
-
-/* Plus large que la cellule réduite, l'étiquette du rang se pose à côté d'elle, jamais dessus. */
-.troop-glyph.is-small:has(.troop-rank) {
-  margin-right: var(--space-4);
-}
-
 .troop-rank {
   position: absolute;
   right: -6px;
@@ -63,12 +39,6 @@
 .troop-glyph.is-32 .troop-rank {
   right: -4px;
   bottom: -3px;
-}
-
-.troop-glyph.is-small .troop-rank {
-  right: auto;
-  bottom: -3px;
-  left: 100%;
 }
 
 .troop-rank.is-rank-1 {

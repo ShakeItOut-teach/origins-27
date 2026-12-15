@@ -6,7 +6,10 @@ import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ApexUnitIcon } from "./ApexUnitIcon";
 import { Glyph } from "./Glyph";
-import { TroopIcon } from "./TroopGlyph";
+// Par `icons` et non `TroopGlyph` : sinon la feuille des troupes devient un morceau à part, chargé
+// d’emblée et compressé seul, et les styles du premier chargement dépassent leur plafond (F-15).
+import { TroopIcon } from "./icons";
+import "./TroopGlyphSmall.css";
 
 const COMPANION = rubricGlyph("companion", false);
 

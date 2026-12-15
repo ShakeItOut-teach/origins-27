@@ -14,7 +14,7 @@ const disk = (
     };
   }
 ).process.getBuiltinModule("node:fs");
-const troopCss = disk.readFileSync(new URL("./TroopGlyph.css", import.meta.url), "utf8");
+const troopCss = disk.readFileSync(new URL("./TroopGlyphSmall.css", import.meta.url), "utf8");
 const unitCss = disk.readFileSync(new URL("./ApexUnitIcon.css", import.meta.url), "utf8");
 const rule = (css: string, selector: string): string => {
   const start = css.indexOf(`${selector} {`);
@@ -51,15 +51,13 @@ describe("l'APEX en unité de combat (ADR 0116, « Proposition C »)", () => {
     expect(unitCss).not.toContain("scaleX");
   });
 
-  it("sur la planche noire, un cerne couleur d'os, net, tiré des jetons (G-30)", () => {
+  it("sur la planche noire, un cerne couleur d'os, net (G-30), hors du premier chargement (F-15)", () => {
     expect(rule(unitCss, ":is(.is-on, .is-open, .slot, .troop-march) .apex-unit-figure")).toContain(
       "filter: var(--bone-ring);",
     );
+    const ring = rule(unitCss, ".apex-unit");
     const tokens = disk.readFileSync(new URL("../theme/tokens.css", import.meta.url), "utf8");
-    const ring = tokens.slice(
-      tokens.indexOf("--bone-ring:"),
-      tokens.indexOf(";", tokens.indexOf("--bone-ring:")),
-    );
+    expect(tokens).not.toContain("--bone-ring");
     expect(ring.match(/drop-shadow\([^)]*\)/g)).toHaveLength(4);
     expect(ring).not.toMatch(/drop-shadow\(\S+ \S+ [1-9]/);
   });
@@ -79,6 +77,13 @@ describe("les cellules filles d'une armée où marche un APEX (ADR 0116)", () =>
     expect(rule(troopCss, ".troop-glyph.is-small")).toContain("width: 10px;");
     expect(rule(troopCss, ".troop-glyph.is-24.is-small")).toContain("width: 12px;");
     expect(rule(troopCss, ".troop-glyph.is-32.is-small")).toContain("width: 16px;");
+  });
+
+  it("leurs règles se chargent avec l'écran qui les montre, pas au premier chargement (F-15)", () => {
+    const army = disk.readFileSync(new URL("./TournamentArmy.tsx", import.meta.url), "utf8");
+    expect(army).toContain('import "./TroopGlyphSmall.css";');
+    const sheet = disk.readFileSync(new URL("./TroopGlyph.css", import.meta.url), "utf8");
+    expect(sheet).not.toContain("is-small");
   });
 
   it("sans APEX, rien ne change", () => {
