@@ -1,7 +1,7 @@
 # ADR 0116 — Les décisions du propriétaire : l'APEX en unité, sa gravure
 
-Date : 2026-12-15 · État : choix du propriétaire du 15/12/2026 ; sort avec l'écran du tournoi (BP-05) ; le traitement sur la planche
-noire attend sa réponse
+Date : 2026-12-15 · État : choix du propriétaire du 15/12/2026 ; sort avec l'écran du tournoi (BP-05) ; sur la planche noire, un cerne
+couleur d'os (son choix du 15/12/2026)
 
 ## Contexte
 
@@ -67,12 +67,19 @@ autre agent applique la même chose.
   planche (le prédateur et le géant marchent, le cuirassé rampe, le volant plane) ; « Réduire
   les animations » l'arrête.
 
-## Ce qui attend sa réponse
+## Sur la planche noire : un cerne couleur d'os
 
 Sur la planche noire, ses gravures perdent leur trait d'encre et se détachent mal du fond. Claude
-lui a montré quatre traitements, sans trancher (`capture\apex-unite\cernes\`, hors git) : telle
-quelle, un cerne couleur d'os, la gravure inversée (trait d'os), un médaillon de papier dessous.
-Jusqu'à sa réponse, l'icône reste telle quelle partout.
+lui a montré quatre traitements, numérotés par Claude, sans trancher (`capture\apex-unite\cernes\`,
+hors git) : 1, telle quelle ; 2, un cerne couleur d'os ; 3, la gravure inversée (trait d'os) ; 4,
+un médaillon de papier dessous. Il a répondu, mot pour mot, le 15/12/2026 :
+
+> « 2, cerne couleur d'os »
+
+Sur la planche noire (la marche sur l'océan, un bouton ouvert, un médaillon : là où les icônes
+gravées passent en couleur d'os, `ui/Glyph.css`), la gravure de l'APEX est cernée d'un trait net
+couleur d'os, sans flou : quatre ombres décalées d'un demi-point, sans rayon, dans le jeton
+`--bone-ring`. Ce n'est pas un halo (G-30) : le cerne a la netteté d'un trait. Sur le papier, rien ne change.
 
 ## Conséquences
 

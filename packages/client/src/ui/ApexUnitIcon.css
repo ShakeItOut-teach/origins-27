@@ -20,3 +20,12 @@
   max-width: none;
   height: auto;
 }
+
+/*
+ * Sur la planche noire, la gravure perd son trait d'encre : un cerne couleur d'os la détache du
+ * fond (choix du propriétaire du 15/12/2026 : « 2, cerne couleur d'os »). Mêmes lieux que les
+ * icônes gravées qui passent en couleur d'os (`Glyph.css`).
+ */
+:is(.is-on, .is-open, .slot, .troop-march) .apex-unit-figure img {
+  filter: var(--bone-ring);
+}
