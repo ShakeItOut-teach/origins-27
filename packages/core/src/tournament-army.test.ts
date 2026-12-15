@@ -16,20 +16,30 @@ describe("l'armée figée d'un APEX", () => {
     );
     expect(army).toEqual({
       lineage: "pterosaur",
-      troops: [
+      cells: [
         { troop: "hunter", rank: BALANCE.troops.hunter.rank, count: 120 },
         { troop: "guardian", rank: BALANCE.troops.guardian.rank, count: 7 },
       ],
-      hero: null,
+      companion: null,
     });
     expect(TROOP_IDS.indexOf("hunter")).toBeLessThan(TROOP_IDS.indexOf("guardian"));
   });
 
   it("ne dit rien d'autre que ce qui se dessine", () => {
     const army = apexArmy(entry(4, { hero: { attack: 3, defense: 4 } }));
-    expect(Object.keys(army).sort()).toEqual(["hero", "lineage", "troops"]);
+    expect(Object.keys(army).sort()).toEqual(["cells", "companion", "lineage"]);
     const text = JSON.stringify(army);
-    for (const word of ["attack", "defense", "Percent", "paths", "wall", "slot", "landedAt"]) {
+    for (const word of [
+      "attack",
+      "defense",
+      "Percent",
+      "paths",
+      "wall",
+      "slot",
+      "landedAt",
+      "hero",
+      "troops",
+    ]) {
       expect(text).not.toContain(word);
     }
   });
@@ -44,10 +54,10 @@ describe("l'armée figée d'un APEX", () => {
     const kept = tournamentEntry(state);
     if (kept === null || state.companion === null) throw new Error("pas d'entrée");
     expect(kept.heroForm).toEqual(companionForm(state.companion));
-    expect(apexArmy(kept).hero).toEqual({ form: companionForm(state.companion) });
+    expect(apexArmy(kept).companion).toEqual({ form: companionForm(state.companion) });
     // Une entrée écrite avant que la forme ne soit gardée : le héros est là, sa forme inconnue.
     const older = Object.fromEntries(Object.entries(kept).filter(([key]) => key !== "heroForm"));
-    expect(apexArmy({ ...entry(kept.slot), ...older, hero: kept.hero }).hero).toEqual({
+    expect(apexArmy({ ...entry(kept.slot), ...older, hero: kept.hero }).companion).toEqual({
       form: null,
     });
   });
@@ -58,6 +68,6 @@ describe("l'armée figée d'un APEX", () => {
     if (kept === null) throw new Error("pas d'entrée");
     expect(heroUnit(state)).toBeNull();
     expect("heroForm" in kept).toBe(false);
-    expect(apexArmy(kept).hero).toBeNull();
+    expect(apexArmy(kept).companion).toBeNull();
   });
 });
