@@ -122,6 +122,11 @@ export function combatLossPercent(base: number, own: number, foe: number): numbe
 /**
  * Retire `percent` % d'un groupe, réparti sur les sortes les plus nombreuses. Avec `keepOne`,
  * il reste toujours une survivante (pour rentrer à la maison).
+ *
+ * Comme si l'on retirait une cellule à la fois dans la sorte la plus nombreuse (à égalité, la
+ * première dans l'ordre des sortes) : les sortes au-dessus d'un niveau y descendent, puis les
+ * premières à ce niveau perdent une cellule de plus. Le coût ne dépend pas du nombre de pertes
+ * (règle B-22).
  */
 export function takeLosses(
   party: Party,
@@ -130,16 +135,26 @@ export function takeLosses(
 ): Record<TroopId, number> {
   const size = partySize(party);
   const most = keepOne ? Math.max(0, size - 1) : size;
-  let toLose = Math.min(most, Math.floor((size * percent) / 100));
-  const left: Record<TroopId, number> = { ...party };
+  const toLose = Math.max(0, Math.min(most, Math.floor((size * percent) / 100)));
   const lost = partyOf();
-  while (toLose > 0) {
-    // On retire à tour de rôle dans le type le plus nombreux : les pertes restent réparties.
-    let biggest: TroopId = "hunter";
-    for (const id of TROOP_IDS) if (left[id] > left[biggest]) biggest = id;
-    left[biggest] -= 1;
-    lost[biggest] += 1;
-    toLose -= 1;
+  if (toLose === 0) return lost;
+  const above = (level: number): number =>
+    TROOP_IDS.reduce((sum, id) => sum + Math.max(0, party[id] - level), 0);
+  // Le plus bas niveau où descendre toutes les sortes ne coûte pas plus que les pertes.
+  let low = 0;
+  let high = TROOP_IDS.reduce((top, id) => Math.max(top, party[id]), 0);
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (above(middle) <= toLose) high = middle;
+    else low = middle + 1;
+  }
+  let extra = toLose - above(low);
+  for (const id of TROOP_IDS) {
+    lost[id] = Math.max(0, party[id] - low);
+    if (extra > 0 && party[id] >= low && low > 0) {
+      lost[id] += 1;
+      extra -= 1;
+    }
   }
   return lost;
 }
@@ -289,7 +304,18 @@ export function spared(
   state: PlayerState,
   losses: Readonly<Record<TroopId, number>>,
 ): Record<TroopId, number> {
-  const percent = Math.max(0, 100 + modifierPercent(state, "losses"));
+  return spareLosses(losses, modifierPercent(state, "losses"));
+}
+
+/**
+ * Les pertes une fois retiré ce qu'un pouvoir épargne : `modifier` est le pourcentage de la
+ * statistique « pertes » (négatif : des cellules épargnées), arrondi en dessous sorte par sorte.
+ */
+export function spareLosses(
+  losses: Readonly<Record<TroopId, number>>,
+  modifier: number,
+): Record<TroopId, number> {
+  const percent = Math.max(0, 100 + modifier);
   const kept = { ...losses };
   if (percent === 100) return kept;
   for (const id of TROOP_IDS) kept[id] = Math.floor((losses[id] * percent) / 100);
