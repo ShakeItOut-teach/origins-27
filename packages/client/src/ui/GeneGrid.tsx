@@ -84,13 +84,13 @@ export function GeneGrid({ grid, bands, families, opens, shown, lang, onTouch }:
   );
 }
 
-/** La tige qui descend d'un gène pris vers la ligne suivante : pleine ou double, selon son trait. */
 /** Le trait qui passe par un gène pris : le premier ou le second (lu aussi par les tests). */
 function traitName(cell: GeneCell): "first" | "second" | undefined {
   if (cell.look !== "owned" || cell.trait === null) return undefined;
   return cell.trait === 0 ? "first" : "second";
 }
 
+/** La tige qui descend d'un gène pris vers la ligne suivante : pleine ou double, selon son trait. */
 function traitClass(cell: GeneCell): string | undefined {
   const trait = traitName(cell);
   return trait === undefined ? undefined : `has-trait-${trait}`;
