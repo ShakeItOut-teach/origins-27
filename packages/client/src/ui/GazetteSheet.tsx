@@ -5,7 +5,7 @@ import type { TextKey } from "@o27/data";
 import { useState } from "react";
 import { DISCORD_URL } from "../game/config";
 import { familiesText, gazetteText, newsText, rowName } from "../game/gazetteText";
-import { formatAmount, translate } from "../game/text";
+import { formatAmount, formatCount, translate } from "../game/text";
 import { isVisible } from "../game/unlock";
 import type { Lang } from "../game/text";
 import { bannerLabel } from "../game/banner";
@@ -65,7 +65,7 @@ export function GazetteSheet({ state, lang, onClose }: Props) {
             {paper.top.map((row) => (
               <li key={row.rank} className={row.me ? "is-me" : undefined}>
                 <span>{rowName(lang, row)}</span>
-                <small>{row.score}</small>
+                <small>{formatCount(row.score, lang)}</small>
               </li>
             ))}
           </ol>
