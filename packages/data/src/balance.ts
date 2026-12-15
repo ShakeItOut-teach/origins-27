@@ -261,6 +261,12 @@ export const BALANCE: Balance = BalanceSchema.parse({
      * (jour 27) dans les cinquante premiers. Mesures : journal d'équilibrage (15/12/2026).
      */
     simulated: { firstDay: 25, perDay: 12 },
+    /**
+     * Sur la terre ferme, chaque organite gagne un rang au-delà du plus haut (ADR 0115, décision
+     * 6) : « tous les bâtiments peuvent être améliorés oui de +1 ». Ce rang coûte, dure et agit
+     * comme la suite des rangs, « sauf pour le stockage qui double » : la réserve y double.
+     */
+    landRanks: { levels: 1, storageGrowthPercent: 200 },
   },
   drills: {
     tier: 8,

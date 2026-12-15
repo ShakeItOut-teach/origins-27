@@ -374,6 +374,15 @@ const BalanceFields = z.strictObject({
      * aucune date pour sortir des eaux (ADR 0104, décision 2A).
      */
     simulated: z.strictObject({ firstDay: positiveInt, perDay: positiveInt }),
+    /**
+     * Les rangs de la terre ferme (ADR 0115, décision 6) : combien de rangs un APEX gagne au-delà
+     * du plus haut, et de combien la réserve grandit à chacun (200 : elle double), au lieu du
+     * rythme des prix.
+     */
+    landRanks: z.strictObject({
+      levels: positiveInt,
+      storageGrowthPercent: z.number().int().min(100),
+    }),
   }),
   /**
    * La recherche militaire : chaque pouvoir se prend niveau après niveau, et chaque niveau coûte
@@ -517,9 +526,12 @@ const BalanceFields = z.strictObject({
   }),
 });
 
-/** L’aide que les Jonctions allongent : au plus haut rang, elle reste sous le chantier entier. */
+/**
+ * L’aide que les Jonctions allongent : au plus haut rang, celui de la terre ferme compris, elle
+ * reste sous le chantier entier.
+ */
 function helpStaysShort(balance: z.infer<typeof BalanceFields>): boolean {
-  const top = balance.higherRanks.maxLevel - 1;
+  const top = balance.higherRanks.maxLevel + balance.apex.landRanks.levels - 1;
   return Object.values(balance.organelles).every(
     ({ effect }) =>
       effect.kind !== "embassy" ||
