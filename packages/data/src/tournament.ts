@@ -4,7 +4,7 @@
  * avec les robots (plan, lot BP-05) et note chaque changement dans docs/equilibrage/journal.md.
  */
 import { z } from "zod";
-import type { ApexLineage } from "./ids";
+import type { ApexLineage, GeneFamily } from "./ids";
 
 const percent = z.number().int().min(0).max(100);
 
@@ -36,6 +36,24 @@ export const TournamentSchema = z.strictObject({
       earlyBird: SplitSchema,
     } satisfies Record<ApexLineage, unknown>)
     .refine(sameTotal, { message: "toutes les lignées ont le même total" }),
+  /**
+   * Le héros (le compagnon) comme unité : sa force vient des gènes qu'on lui a partagés et du
+   * Symbiosome qui l'accueille, puis se répartit selon sa forme (jeune, ou la famille qu'il a le
+   * plus reçue). Toutes les formes ont le même total.
+   */
+  hero: z.strictObject({
+    perGene: z.number().int().min(0).max(10_000),
+    perSymbiosomeLevel: z.number().int().min(0).max(10_000),
+    forms: z
+      .strictObject({
+        young: SplitSchema,
+        metabolism: SplitSchema,
+        predation: SplitSchema,
+        mobility: SplitSchema,
+        resilience: SplitSchema,
+      } satisfies Record<GeneFamily | "young", unknown>)
+      .refine(sameTotal, { message: "toutes les formes ont le même total" }),
+  }),
 });
 export type Tournament = z.infer<typeof TournamentSchema>;
 
@@ -50,5 +68,16 @@ export const TOURNAMENT: Tournament = TournamentSchema.parse({
     parasaurolophus: { attackPercent: 18, defensePercent: 22 },
     pterosaur: { attackPercent: 20, defensePercent: 20 },
     earlyBird: { attackPercent: 25, defensePercent: 15 },
+  },
+  hero: {
+    perGene: 60,
+    perSymbiosomeLevel: 10,
+    forms: {
+      young: { attackPercent: 50, defensePercent: 50 },
+      metabolism: { attackPercent: 50, defensePercent: 50 },
+      predation: { attackPercent: 75, defensePercent: 25 },
+      mobility: { attackPercent: 60, defensePercent: 40 },
+      resilience: { attackPercent: 25, defensePercent: 75 },
+    },
   },
 });

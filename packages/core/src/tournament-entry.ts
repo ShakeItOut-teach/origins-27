@@ -1,11 +1,12 @@
 /**
  * L'entrée d'un APEX dans le tournoi (ADR 0111) : sa partie figée à la fermeture du monde
- * (décision 6) devient une armée qui ne bouge plus. L'APEX lui-même y combat comme une unité
- * (décision 2), à côté de ses cellules filles et de son héros.
+ * (décision 6) devient une armée qui ne bouge plus. L'APEX lui-même (décision 2) et son héros
+ * (décision 11) y combattent comme des unités, à côté de ses cellules filles.
  */
-import { TOURNAMENT, TROOP_IDS } from "@o27/data";
+import { BALANCE, TOURNAMENT, TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { apexLineage } from "./apex";
+import { companionForm, companionPoints } from "./companion";
 import { partyOf } from "./hunt";
 import { chosenPaths } from "./paths";
 import { cellPower } from "./power";
@@ -27,6 +28,31 @@ export function apexUnit(state: PlayerState): TournamentUnit {
   return {
     attack: Math.floor((base * split.attackPercent) / 100),
     defense: Math.floor((base * split.defensePercent) / 100),
+  };
+}
+
+/**
+ * Le héros comme unité (décision 11) : « il ajoute des dégats des stats et des bonus ». Ses bonus
+ * sont déjà dans les pourcentages de l'armée ; son unité vient des gènes partagés et du Symbiosome,
+ * renforcée par l'affinité de son espèce comme ses bonus, puis répartie selon sa forme. Choix de
+ * Claude (spécification du tournoi, partie 6). Sans compagnon : `null`.
+ */
+export function heroUnit(state: PlayerState): TournamentUnit | null {
+  const companion = state.companion;
+  if (companion === null) return null;
+  const rules = TOURNAMENT.hero;
+  const form = companionForm(companion);
+  const affinity = BALANCE.companion.species[companion.species]?.affinity;
+  const scale =
+    form.family !== null && affinity === form.family ? BALANCE.companion.affinityPercent : 100;
+  const base =
+    (companionPoints(companion) * rules.perGene +
+      state.organelles.symbiosome * rules.perSymbiosomeLevel) *
+    scale;
+  const split = rules.forms[form.family ?? "young"];
+  return {
+    attack: Math.floor((base * split.attackPercent) / 10_000),
+    defense: Math.floor((base * split.defensePercent) / 10_000),
   };
 }
 
@@ -73,6 +99,6 @@ export function tournamentEntry(state: PlayerState): TournamentEntry | null {
     lossesPercent: modifierPercent(state, "losses"),
     wall: defenseParts(state).wall,
     apex: apexUnit(state),
-    hero: null,
+    hero: heroUnit(state),
   };
 }
