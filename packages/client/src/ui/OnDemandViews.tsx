@@ -1,7 +1,9 @@
 import type { ComponentProps } from "react";
+import type { ApexSheet as ApexSheetNow, MuseumSheet as MuseumSheetNow } from "./ApexSheets";
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
 import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
 import { createPart } from "../game/lazyPart";
+import type { GazetteSheet as GazetteSheetNow } from "./GazetteSheet";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { MapView as MapViewNow } from "./MapView";
 import { OnDemand } from "./OnDemand";
@@ -16,10 +18,15 @@ import { StillPlate } from "./StillPlate";
  * premier chargement reste léger. Chacun garde le nom et les propriétés de l'écran qu'il porte.
  */
 
+const apexSheet = createPart(() => import("./ApexSheets").then((module) => module.ApexSheet));
+const museumSheet = createPart(() => import("./ApexSheets").then((module) => module.MuseumSheet));
 const cellCanvas = createPart(() =>
   import("../cell/CellCanvas").then((module) => module.CellCanvas),
 );
 const cheatPanel = createPart(() => import("./CheatPanel").then((module) => module.CheatPanel));
+const gazetteSheet = createPart(() =>
+  import("./GazetteSheet").then((module) => module.GazetteSheet),
+);
 const linkArrival = createPart(() =>
   import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
 );
@@ -55,9 +62,24 @@ export function CellCanvas(props: ComponentProps<typeof CellCanvasNow>) {
   );
 }
 
+/** La course à l'APEX : elle n'existe qu'à partir de son palier. */
+export function ApexSheet(props: ComponentProps<typeof ApexSheetNow>) {
+  return <OnDemand part={apexSheet} props={props} />;
+}
+
+/** Le Muséum de la lignée : il n'existe qu'à partir du palier de l'APEX. */
+export function MuseumSheet(props: ComponentProps<typeof MuseumSheetNow>) {
+  return <OnDemand part={museumSheet} props={props} />;
+}
+
 /** L'onglet « Triche », ouvert depuis « Ma partie » par un gardien. */
 export function CheatPanel(props: ComponentProps<typeof CheatPanelNow>) {
   return <OnDemand part={cheatPanel} props={props} />;
+}
+
+/** La Gazette, le journal du serveur : elle n'existe qu'à partir de son palier. */
+export function GazetteSheet(props: ComponentProps<typeof GazetteSheetNow>) {
+  return <OnDemand part={gazetteSheet} props={props} />;
 }
 
 /**
