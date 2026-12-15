@@ -70,7 +70,9 @@ Cette commande relance tous les contrôles et inscrit un commit de verdict pour 
 que tu viens de relire. Si elle échoue, le verdict est REFUSÉ. Tu ne crées jamais ce commit à la
 main, et tu ne le crées pour personne d'autre que toi.
 
-Un verdict ne vaut que pour ce qui a été relu : dès qu'un commit s'ajoute, il faut relire.
+Un verdict ne vaut que pour ce qui a été relu : dès qu'un commit s'ajoute, il faut relire. Une
+seule exception, prouvée par la machine (ADR 0119) : la même branche remise à jour sur `main`,
+changement identique et fichiers intouchés par `main`, garde ton verdict par `pnpm gardien reporte`.
 
 ## Quand tu audites le dépôt
 

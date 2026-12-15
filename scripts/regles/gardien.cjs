@@ -2,6 +2,9 @@
 //
 //   pnpm gardien              ce qu'il y a à relire, et si un verdict existe déjà
 //   pnpm gardien bon "…"      relance tous les contrôles puis inscrit le verdict BON À SORTIR
+//   pnpm gardien reporte <v>  garde le verdict <v> pour la même branche remise à jour sur main,
+//                             si son changement est identique et si main n'a touché à aucun de
+//                             ses fichiers (ADR 0119) ; relance tous les contrôles d'abord
 //   pnpm gardien verifie      dit si le commit courant porte un verdict valable (CI)
 //   pnpm gardien avant-push   refuse un push vers main sans verdict (crochet Git)
 //
@@ -142,6 +145,89 @@ function bon(resume) {
   dire(["", `BON À SORTIR — verdict inscrit pour l'arbre ${arbre}.`]);
 }
 
+/**
+ * Le changement tel qu'il se relit, sans ce qui dépend de sa base : les lignes `index` (les
+ * empreintes des fichiers) et les numéros de ligne des morceaux. Tout le reste compte, octet par
+ * octet : le texte ajouté, le texte retiré et les trois lignes autour de chaque morceau.
+ */
+function sansBase(diff) {
+  return diff
+    .split("\n")
+    .filter((ligne) => !ligne.startsWith("index "))
+    .map((ligne) => ligne.replace(/^@@ -\d+(?:,\d+)? \+\d+(?:,\d+)? @@/, "@@"))
+    .join("\n");
+}
+
+/**
+ * Peut-on garder un verdict pour une branche remise à jour sur main ? Oui seulement si le
+ * changement relu et le changement d'aujourd'hui sont identiques (`sansBase`), et si main n'a
+ * touché à aucun des fichiers qu'il change : alors chacun de ces fichiers est, octet pour octet,
+ * celui que le gardien a relu. Renvoie les raisons de refuser ; une liste vide permet de garder.
+ */
+function raisonsDeRelire({ relu, aujourdhui, fichiersDuChangement, fichiersBougesSurMain }) {
+  const raisons = [];
+  if (sansBase(relu) !== sansBase(aujourdhui)) {
+    raisons.push("Le changement n'est plus celui qui a été relu.");
+  }
+  const bouges = new Set(fichiersBougesSurMain);
+  const communs = fichiersDuChangement.filter((fichier) => bouges.has(fichier));
+  if (communs.length > 0) {
+    raisons.push(
+      `Main a changé des fichiers que ce changement touche aussi : ${communs.join(", ")}.`,
+    );
+  }
+  return raisons;
+}
+
+const nomsDes = (de, a) =>
+  git(["diff", "--name-only", "--no-renames", de, a]).split("\n").filter(Boolean);
+const diffDe = (de, a) =>
+  git(["diff", "--no-color", "--no-ext-diff", "--binary", "--no-renames", de, a]);
+
+/** `pnpm gardien reporte <ancien>` : voir l'en-tête et l'ADR 0119. */
+function reporter(ancien) {
+  if (ancien === undefined || demander(["rev-parse", "--verify", `${ancien}^{commit}`]) === null) {
+    refuser(["Nomme le commit du verdict à garder : pnpm gardien reporte <commit>."]);
+  }
+  if (!estUnVerdict(ancien)) {
+    refuser([`${ancien} n'est pas un verdict du gardien : rien à garder.`]);
+  }
+  preparer("verdict reporté d'une relecture précédente");
+  if (aUnVerdict("HEAD")) {
+    dire(["Ce changement porte déjà son verdict."]);
+    return;
+  }
+  const baseRelue = git(["merge-base", ancien, "origin/main"]);
+  const raisons = raisonsDeRelire({
+    relu: diffDe(baseRelue, ancien),
+    aujourdhui: diffDe("origin/main", "HEAD"),
+    fichiersDuChangement: nomsDes(baseRelue, ancien),
+    fichiersBougesSurMain: nomsDes(baseRelue, "origin/main"),
+  });
+  if (raisons.length > 0) {
+    refuser([
+      ...raisons,
+      "Le verdict ne se garde pas : le gardien doit relire (pnpm gardien bon).",
+    ]);
+  }
+  const controles = spawnSync("pnpm", ["check"], { stdio: "inherit", shell: true });
+  if (controles.status !== 0) {
+    refuser(["", "REFUSÉ : `pnpm check` échoue. Aucun verdict n'est inscrit."]);
+  }
+  if (git(["status", "--porcelain"]) !== "") {
+    refuser(["Les contrôles ont modifié des fichiers : rien n'est inscrit. Regarde `git status`."]);
+  }
+  const court = git(["rev-parse", "--short", ancien]);
+  const resume = `Verdict reporté de ${court} (ADR 0119) : le même changement, octet pour octet, sur une base où main n'a touché à aucun de ses fichiers. Relecture d'origine : ${messageDe(ancien).split("\n\n")[1] ?? ""}`;
+  const arbre = arbreDe("HEAD");
+  execFileSync(
+    "git",
+    ["commit", "--allow-empty", "-m", TITRE, "-m", replier(resume), "-m", `Arbre-relu: ${arbre}`],
+    { stdio: "inherit" },
+  );
+  dire(["", `BON À SORTIR — verdict de ${court} gardé pour l'arbre ${arbre}.`]);
+}
+
 function verifier(commit) {
   if (aUnVerdict(commit)) {
     dire([`Verdict du gardien : BON À SORTIR (${arbreDe(commit)}).`]);
@@ -173,6 +259,7 @@ function principal() {
   const [commande, ...reste] = process.argv.slice(2);
   if (commande === undefined) etat();
   else if (commande === "bon") bon(reste.join(" "));
+  else if (commande === "reporte") reporter(reste[0]);
   else if (commande === "verifie") verifier(reste[0] ?? "HEAD");
   else if (commande === "avant-push") avantPush();
   else refuser([`Commande inconnue : ${commande}. Voir l'en-tête de scripts/regles/gardien.cjs.`]);
@@ -180,4 +267,4 @@ function principal() {
 
 if (require.main === module) principal();
 
-module.exports = { TITRE, messageVaut, replier };
+module.exports = { TITRE, messageVaut, raisonsDeRelire, replier, sansBase };

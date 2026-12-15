@@ -5,7 +5,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const controles = require("./controles.cjs");
 const { mesurer } = require("./mesures.cjs");
-const { TITRE, messageVaut, replier } = require("./gardien.cjs");
+const { TITRE, messageVaut, raisonsDeRelire, replier, sansBase } = require("./gardien.cjs");
 
 const lignes = (nombre, ligne = "const a = 1;") => `${Array(nombre).fill(ligne).join("\n")}\n`;
 const regles = (ecarts) => ecarts.map((ecart) => ecart.regle);
@@ -449,4 +449,44 @@ test("gardien : le résumé est plié en lignes courtes", () => {
   const plie = replier("mot ".repeat(60));
   assert.ok(plie.split("\n").every((ligne) => ligne.length <= 96));
   assert.equal(plie.split(/\s+/).length, 60);
+});
+
+// ADR 0119 : un verdict se garde pour la même branche remise à jour sur main, jamais plus loin.
+const diffRelu = [
+  "diff --git a/docs/a.md b/docs/a.md",
+  "index 1111111..2222222 100644",
+  "--- a/docs/a.md",
+  "+++ b/docs/a.md",
+  "@@ -10,3 +10,3 @@ titre",
+  " avant",
+  "-vieux texte",
+  "+nouveau texte",
+  " après",
+].join("\n");
+
+test("gardien : le même changement sur une autre base se relit pareil", () => {
+  const ailleurs = diffRelu
+    .replace("index 1111111..2222222", "index 3333333..4444444")
+    .replace("@@ -10,3 +10,3 @@", "@@ -42,3 +42,3 @@");
+  assert.equal(sansBase(ailleurs), sansBase(diffRelu));
+  assert.notEqual(
+    sansBase(diffRelu.replace("+nouveau texte", "+nouveau  texte")),
+    sansBase(diffRelu),
+  );
+  assert.notEqual(sansBase(diffRelu.replace(" après", " après-coup")), sansBase(diffRelu));
+});
+
+test("gardien : un verdict se garde seulement si rien de ce qui a été relu n'a bougé", () => {
+  const garde = {
+    relu: diffRelu,
+    aujourdhui: diffRelu.replace("@@ -10,3 +10,3 @@", "@@ -12,3 +12,3 @@"),
+    fichiersDuChangement: ["docs/a.md"],
+    fichiersBougesSurMain: ["packages/core/src/b.ts"],
+  };
+  assert.deepEqual(raisonsDeRelire(garde), []);
+  // Un octet de plus dans la branche : le changement n'est plus celui qui a été relu.
+  assert.equal(raisonsDeRelire({ ...garde, aujourdhui: `${diffRelu}\n+une ligne` }).length, 1);
+  // Main a touché un fichier du changement : ce fichier n'est plus celui qui a été relu.
+  const touche = { ...garde, fichiersBougesSurMain: ["docs/a.md", "packages/core/src/b.ts"] };
+  assert.match(raisonsDeRelire(touche)[0] ?? "", /docs\/a\.md/);
 });
