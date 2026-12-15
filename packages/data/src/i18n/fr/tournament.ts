@@ -10,7 +10,7 @@ export const frTournament = {
   "tournament.offline": "Le tournoi se lit en ligne.",
   "tournament.counting": "Le tournoi du monde {world} se compte.",
   "tournament.rule":
-    "Chaque APEX affronte chacun des autres. Une rencontre, deux combats : l’un attaque, puis l’autre. Un point par combat gagné, un point à celui qui garde le plus de cellules filles.",
+    "Chaque APEX affronte chacun des autres. Une rencontre, deux combats : l’un attaque, puis l’autre. Un point par combat gagné, un point à celui dont les cellules filles restantes valent le plus.",
   "tournament.empty":
     "Aucune lignée du monde {world} n’a pris pied sur la terre ferme : pas de tournoi cette saison.",
   "tournament.fame": "Hall of Fame du monde {world}",
@@ -48,10 +48,12 @@ export const frTournament = {
   "tournament.yourGuard": "Votre garde",
   "tournament.pointYou": "1 point pour vous",
   "tournament.pointThem": "1 point pour {name}",
-  "tournament.third": "Le troisième point : ce qui reste des cellules filles",
+  "tournament.third": "Le troisième point : ce que valent les cellules filles restantes",
   "tournament.yourLeft": "Les vôtres",
   "tournament.theirLeft": "Les siennes",
-  "tournament.thirdTie": "À égalité, le point va au premier sorti des eaux.",
+  "tournament.thirdBy.landing": "À valeur égale, le point va au premier sorti des eaux.",
+  "tournament.thirdBy.slot":
+    "À valeur égale et sortis des eaux à la même heure, le point va à la plus petite place dans l’océan.",
   "gesture.tournamentSeen": "Tournoi des APEX lu, après la fermeture",
   "gesture.tournamentMeeting": "Rencontre du tournoi ouverte",
   "apex.tournamentAhead":
@@ -63,5 +65,5 @@ export const frTournament = {
   "gazette.tournament":
     "À la fermeture, les APEX du monde s’affrontent au tournoi des APEX, chacun contre tous les autres.",
   "fame.title": "Hall of Fame",
-  "fame.season": "Saison du {date} · Monde {world}",
+  "fame.season": "Saison du {date} · monde {world}",
 } as const;

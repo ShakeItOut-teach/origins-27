@@ -5,7 +5,7 @@ export const enTournament = {
   "tournament.offline": "The tournament is read online.",
   "tournament.counting": "The tournament of world {world} is being counted.",
   "tournament.rule":
-    "Every APEX meets every other one. One meeting, two fights: one attacks, then the other. One point per fight won, one point to whoever keeps the most daughter cells.",
+    "Every APEX meets every other one. One meeting, two fights: one attacks, then the other. One point per fight won, one point to whoever’s remaining daughter cells are worth the most.",
   "tournament.empty":
     "No lineage of world {world} set foot on dry land: no tournament this season.",
   "tournament.fame": "Hall of Fame of world {world}",
@@ -43,10 +43,12 @@ export const enTournament = {
   "tournament.yourGuard": "Your guard",
   "tournament.pointYou": "1 point for you",
   "tournament.pointThem": "1 point for {name}",
-  "tournament.third": "The third point: what is left of the daughter cells",
+  "tournament.third": "The third point: what the remaining daughter cells are worth",
   "tournament.yourLeft": "Yours",
   "tournament.theirLeft": "Theirs",
-  "tournament.thirdTie": "On a tie, the point goes to the first out of the water.",
+  "tournament.thirdBy.landing": "At equal worth, the point goes to the first out of the water.",
+  "tournament.thirdBy.slot":
+    "At equal worth and out of the water at the same hour, the point goes to the lowest place in the ocean.",
   "gesture.tournamentSeen": "APEX tournament read, after the close",
   "gesture.tournamentMeeting": "Tournament meeting opened",
   "apex.tournamentAhead":
@@ -58,5 +60,5 @@ export const enTournament = {
   "gazette.tournament":
     "At the close, the APEX of the world meet in the APEX tournament, each against all the others.",
   "fame.title": "Hall of Fame",
-  "fame.season": "Season of {date} · World {world}",
+  "fame.season": "Season of {date} · world {world}",
 } as const;
