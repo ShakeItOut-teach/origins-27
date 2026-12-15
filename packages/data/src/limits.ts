@@ -26,6 +26,7 @@ export const SERVER_ROUTES = [
   "podium",
   "mutations",
   "notifications",
+  "tournoi",
 ] as const;
 export type ServerRoute = (typeof SERVER_ROUTES)[number];
 
@@ -59,6 +60,9 @@ const LIMITS = {
   mutations: { max: 30, windowSeconds: MINUTE },
   // Les notifications (QV-20) : lire la clé, s'abonner, changer ses sortes, se désabonner.
   notifications: { max: 30, windowSeconds: MINUTE },
+  // Le tournoi des APEX (ADR 0111) : la page se lit après la fermeture, et se redemande tant que
+  // le monde se compte, comme le podium.
+  tournoi: { max: 30, windowSeconds: MINUTE },
 } satisfies Record<ServerRoute, RateLimit>;
 
 export const RATE_LIMITS: Readonly<Record<ServerRoute, RateLimit>> = z

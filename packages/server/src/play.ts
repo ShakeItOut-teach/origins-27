@@ -16,6 +16,7 @@ import type { GameResponse } from "./http";
 import { chosenMutation } from "./mutationShare";
 import { plannedNotifications } from "./notify";
 import { countFirst, readPodium } from "./podium";
+import { readTournament } from "./tournament";
 import { pendingSanction } from "./sanction";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
@@ -111,6 +112,12 @@ async function closeFirst(deps: PlayDeps, playerId: string): Promise<void> {
 export async function playPodium(deps: PlayDeps, playerId: string): Promise<GameResponse> {
   await closeFirst(deps, playerId);
   return readPodium(deps, playerId);
+}
+
+/** Le tournoi des APEX du monde du joueur, après un pas de la clôture (ADR 0111). */
+export async function playTournament(deps: PlayDeps, playerId: string): Promise<GameResponse> {
+  await closeFirst(deps, playerId);
+  return readTournament(deps, playerId);
 }
 
 export async function playState(

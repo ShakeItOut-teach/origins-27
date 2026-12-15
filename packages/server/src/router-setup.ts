@@ -82,6 +82,7 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   // Le pas de la clôture (R-139, tâche A4) : rien à compter tant que le test ne le dit pas.
   db.answer("monde_a_compter", () => null);
   db.answer("lire_podium", () => ({ podium: null, joueur: null }));
+  db.answer("lire_tournoi", () => null);
   db.answer("renforts_de", () => []);
   db.answer("regler_attaque", () => true);
 }

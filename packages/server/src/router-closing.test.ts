@@ -232,3 +232,32 @@ describe("le classement et le podium (R-139, tâche A4)", () => {
     expect(t.logs).toEqual([failure]);
   });
 });
+
+describe("le tournoi des APEX (ADR 0111)", () => {
+  const END = START + SEASON_DAYS * DAY_MS;
+
+  it("après la fermeture, le chemin tournoi fait un pas de la clôture, puis lit le monde du joueur", async () => {
+    const t = setup();
+    await t.post("etat", { info: INFO });
+    t.time.now = END + 60_000;
+    const reply = await t.post("tournoi", {});
+    expect(reply.status).toBe(200);
+    expect(reply.body).toEqual({ status: "done", tournament: null });
+    const names = t.names();
+    expect(names.indexOf("prendre_lot_a_figer")).toBeLessThan(names.indexOf("monde_a_compter"));
+    expect(names.indexOf("monde_a_compter")).toBeLessThan(names.indexOf("lire_tournoi"));
+    expect(t.db.argsOf("lire_tournoi")).toEqual([
+      { p_saison: 1, p_joueur: "joueur-1", p_taille_monde: BALANCE.world.organisms },
+    ]);
+    expect(t.logs).toEqual([]);
+  });
+
+  it("avant la fermeture, rien n'est demandé à la base pour le tournoi", async () => {
+    const t = setup();
+    await t.post("etat", { info: INFO });
+    const reply = await t.post("tournoi", {});
+    expect(reply.body).toEqual({ status: "done", tournament: null });
+    expect(t.names()).not.toContain("lire_tournoi");
+    expect(t.names()).not.toContain("monde_a_compter");
+  });
+});

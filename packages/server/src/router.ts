@@ -10,6 +10,8 @@
  *                       masquer { masquer }, démasquer { demasquer }, retirer { retirer }
  *   POST …/mutations  → la part des espèces qui ont choisi chaque mutation (QV-18)
  *   POST …/notifications → la clé du serveur, abonner ou désabonner un appareil (QV-20)
+ *   POST …/podium     → le podium de la saison, après la fermeture
+ *   POST …/tournoi    → le tournoi des APEX du monde du joueur, après la fermeture (ADR 0111)
  *   POST …/stats      → les statistiques du jeu, pour un gardien seulement
  *   POST …/triche     → les signalements de triche, pour un gardien seulement { ecarter }
  *   POST …/supprimer  → supprime le compte du joueur et tout ce qui est à lui { confirm }
@@ -30,7 +32,7 @@ import { handleChat } from "./chat";
 import { addressFrom, markOf } from "./mark";
 import type { Signer } from "./mark";
 import { handleFeedback } from "./community";
-import { playOrder, playPodium, playState } from "./play";
+import { playOrder, playPodium, playState, playTournament } from "./play";
 import type { PlayDeps } from "./play";
 import { handleMutationShares } from "./mutationShare";
 import { handleNotifications } from "./notify";
@@ -221,6 +223,7 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   }),
   ordre: playing(async (game, v) => playOrder(game, v.playerId, await v.request.body())),
   podium: playing(async (game, v) => playPodium(game, v.playerId)),
+  tournoi: playing(async (game, v) => playTournament(game, v.playerId)),
   avis: playing(async (game, v) => {
     const reply = await handleFeedback(game, v.playerId, await v.request.body());
     return json(STATUS[reply.status], reply);
