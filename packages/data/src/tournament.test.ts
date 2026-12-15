@@ -42,3 +42,15 @@ describe("le héros du tournoi", () => {
     expect(TournamentSchema.safeParse(stronger).success).toBe(false);
   });
 });
+
+describe("les organismes simulés au tournoi", () => {
+  it("jouent sous 50 humains (ADR 0111, décision 9)", () => {
+    expect(TOURNAMENT.simulated.belowHumans).toBe(50);
+    expect(
+      TournamentSchema.safeParse({
+        ...TOURNAMENT,
+        simulated: { ...TOURNAMENT.simulated, troop: "dragon" },
+      }).success,
+    ).toBe(false);
+  });
+});

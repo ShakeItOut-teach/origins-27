@@ -6,12 +6,18 @@
 import { BANNER_IDS } from "@o27/data";
 import type { ApexLineage, BannerId } from "@o27/data";
 import { fighterMeeting, tournamentFighter } from "./tournament";
+import { simulatedEntries, simulatedPlay } from "./tournament-simulated";
 import type { TournamentEntry } from "./tournament";
 
 /** Ce que le tournoi d'un monde reçoit. */
 export interface WorldTournamentInput {
   /** Les entrées des APEX humains du monde, dans n'importe quel ordre. */
   readonly entries: readonly TournamentEntry[];
+  readonly worldSeed: number;
+  /** Le début de la saison, en millisecondes. */
+  readonly seasonStart: number;
+  /** Les places tenues par des humains du monde, APEX ou non. */
+  readonly humanSlots: readonly number[];
 }
 
 /** Une ligne du classement d'un monde. */
@@ -49,15 +55,26 @@ export interface WorldTournament {
   readonly champion: TournamentStanding | null;
   /** Le nombre de rencontres jouées. */
   readonly meetings: number;
+  /** Les organismes simulés ont joué : le monde avait moins de 50 humains. */
+  readonly simulated: boolean;
 }
 
-/** Les APEX du tournoi, par place croissante ; une place n'entre qu'une fois. */
-function participants(input: WorldTournamentInput): TournamentEntry[] {
+/**
+ * Les APEX du tournoi, par place croissante ; une place n'entre qu'une fois. Les organismes
+ * simulés s'y ajoutent sous le seuil d'humains (décision 9).
+ */
+function participants(input: WorldTournamentInput): {
+  entries: TournamentEntry[];
+  simulated: boolean;
+} {
+  const humans = new Set(input.humanSlots);
+  const simulated = simulatedPlay(humans.size);
+  const extra = simulated ? simulatedEntries(input.worldSeed, input.seasonStart, humans) : [];
   const bySlot = new Map<number, TournamentEntry>();
-  for (const one of [...input.entries].sort((a, b) => a.slot - b.slot)) {
+  for (const one of [...input.entries, ...extra].sort((a, b) => a.slot - b.slot)) {
     if (!bySlot.has(one.slot)) bySlot.set(one.slot, one);
   }
-  return [...bySlot.values()];
+  return { entries: [...bySlot.values()], simulated };
 }
 
 /** Toutes les rencontres : les points de chacun et ses rencontres gagnées. */
@@ -119,7 +136,7 @@ function bannerStandings(standings: readonly TournamentStanding[]): BannerStandi
 
 /** Le tournoi d'un monde, à la fermeture. */
 export function worldTournament(input: WorldTournamentInput): WorldTournament {
-  const entries = participants(input);
+  const { entries, simulated } = participants(input);
   const { points, won, meetings } = playAll(entries);
   const rows = entries.map((one, index): TournamentStanding => ({
     slot: one.slot,
@@ -140,5 +157,6 @@ export function worldTournament(input: WorldTournamentInput): WorldTournament {
     winner: banners[0] ?? null,
     champion: standings.find((row) => row.human) ?? null,
     meetings,
+    simulated,
   };
 }

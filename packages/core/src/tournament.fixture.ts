@@ -8,6 +8,7 @@ import { ZONE_COUNT } from "./ocean";
 import { createPlayer } from "./player";
 import { NO_PATHS } from "./paths";
 import type { TournamentEntry } from "./tournament";
+import type { WorldTournamentInput } from "./tournament-world";
 import type { PlayerState } from "./types";
 
 export function entry(slot: number, more: Partial<TournamentEntry> = {}): TournamentEntry {
@@ -44,5 +45,18 @@ export function apexPlayer(more: Partial<PlayerState> = {}): PlayerState {
     apex: { endsAt: 5_000, place: 3 },
     troops: partyOf({ hunter: 200, guardian: 30 }),
     ...more,
+  };
+}
+
+/**
+ * Le tournoi d'un monde plein d'humains : les organismes simulés n'y jouent pas, seules les
+ * entrées données combattent.
+ */
+export function crowded(entries: readonly TournamentEntry[]): WorldTournamentInput {
+  return {
+    entries,
+    worldSeed: 7,
+    seasonStart: 0,
+    humanSlots: Array.from({ length: BALANCE.world.organisms }, (_, slot) => slot),
   };
 }

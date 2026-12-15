@@ -1,9 +1,11 @@
 /**
  * Le tournoi des APEX (ADR 0111) : ce que valent l'APEX et son héros comme unités, et l'entrée
- * des organismes simulés. Tous ces chiffres sont provisoires : l'agent `equilibrage` les règle
- * avec les robots (plan, lot BP-05) et note chaque changement dans docs/equilibrage/journal.md.
+ * des organismes simulés. Le seuil des 50 humains est du propriétaire (décision 9) ; les autres
+ * chiffres sont provisoires : l'agent `equilibrage` les règle avec les robots (plan, lot BP-05)
+ * et note chaque changement dans docs/equilibrage/journal.md.
  */
 import { z } from "zod";
+import { TROOP_IDS } from "./ids";
 import type { ApexLineage, GeneFamily } from "./ids";
 
 const percent = z.number().int().min(0).max(100);
@@ -54,6 +56,18 @@ export const TournamentSchema = z.strictObject({
       } satisfies Record<GeneFamily | "young", unknown>)
       .refine(sameTotal, { message: "toutes les formes ont le même total" }),
   }),
+  /**
+   * Les organismes simulés sortis des eaux jouent tant que le monde a moins de `belowHumans`
+   * joueurs humains (décision du propriétaire, ADR 0111, décision 9). Leur armée : des cellules
+   * d'une seule sorte, sans branche, autant que leur garde au dernier jour le permet
+   * (`armyPercent` de la garde) ; leur unité APEX : `unitPercent` de leur attaque et de leur garde.
+   */
+  simulated: z.strictObject({
+    belowHumans: z.number().int().min(1).max(500),
+    troop: z.enum(TROOP_IDS),
+    armyPercent: z.number().int().min(1).max(1000),
+    unitPercent: z.number().int().min(0).max(1000),
+  }),
 });
 export type Tournament = z.infer<typeof TournamentSchema>;
 
@@ -80,4 +94,5 @@ export const TOURNAMENT: Tournament = TournamentSchema.parse({
       resilience: { attackPercent: 25, defensePercent: 75 },
     },
   },
+  simulated: { belowHumans: 50, troop: "hunter", armyPercent: 100, unitPercent: 25 },
 });
