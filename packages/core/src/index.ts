@@ -384,6 +384,8 @@ export { readPolitics } from "./crowd";
 // Le tournoi des APEX (ADR 0111) : les rencontres, les unités, le classement d'un monde.
 export { tournamentMeeting } from "./tournament";
 export { apexUnit, heroUnit, tournamentEntry } from "./tournament-entry";
+export { worldTournament } from "./tournament-world";
+export type { TournamentStanding, WorldTournament, WorldTournamentInput } from "./tournament-world";
 export type {
   TournamentCombat,
   TournamentEntry,
