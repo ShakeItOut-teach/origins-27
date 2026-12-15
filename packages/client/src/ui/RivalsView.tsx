@@ -37,7 +37,7 @@ import type { Lang } from "../game/text";
 import { bannerTag } from "../game/banner";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
 import { PageHead } from "./PageHead";
-import { DefenseIcon } from "./StatIcons";
+import { RivalGuard } from "./RivalGuard";
 import { RelationMark } from "./RelationMark";
 import { RivalVignette } from "./RivalVignette";
 import { PartyRows, useParty } from "./PartyPicker";
@@ -92,13 +92,7 @@ export function RivalsView({ state, lang, onOrder }: Props) {
                     </span>
                   )}
                 </span>
-                <span
-                  className="rival-guard"
-                  aria-label={`${t(rival.human ? "label.defense" : "label.guard")} ${guardText}`}
-                >
-                  <DefenseIcon />
-                  <strong aria-hidden="true">{guardText}</strong>
-                </span>
+                <RivalGuard human={rival.human} value={guardText} lang={lang} />
                 <span className="rival-state">
                   {mine !== null
                     ? formatDuration(mine.returnsAt - state.now, lang)

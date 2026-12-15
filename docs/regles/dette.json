@@ -40,7 +40,7 @@
       "packages/client/src/App.tsx": 589,
       "packages/client/src/cell/draw.ts": 225,
       "packages/client/src/cell/oceanLife.ts": 86,
-      "packages/client/src/ui/RivalsView.tsx": 107,
+      "packages/client/src/ui/RivalsView.tsx": 105,
       "packages/client/src/ui/WorldView.tsx": 264,
       "packages/core/src/apply.ts": 121,
       "packages/core/src/player.ts": 376,
@@ -105,7 +105,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 2402
+      "packages/client/src/theme/app.css": 2376
     }
   },
   "controles_a_construire": [
