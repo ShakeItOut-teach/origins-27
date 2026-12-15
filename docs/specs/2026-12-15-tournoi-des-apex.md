@@ -385,16 +385,19 @@ count }], companion: { form } | null }`, faite par le moteur (`apexArmy`) depuis
 - **Fait à l'écran (PR 4)** : la page du tournoi sur l'écran de fermeture, avec le Hall of Fame
   du monde à côté du podium ; la rubrique « Hall of Fame » de la Gazette, la dernière saison en
   tête ; l'annonce du tournoi sur la fiche de l'APEX et au journal des APEX. Chaque APEX se
-  montre par sa planche en grand et par son icône d'unité dans une liste (ADR 0116).
+  montre par sa planche en grand et par son icône d'unité dans une liste (ADR 0116). Sous « Votre
+  APEX », le bloc « Ce qui est entré au tournoi » dessine `army`, figée à la fermeture : l'APEX
+  en unité, le compagnon (pictogramme de la rubrique et sa forme, s'il l'a gardée), puis les
+  cellules filles par sorte, deux fois plus petites (`TroopIcon`, `small`), chacune avec son
+  nombre.
 - **Pas encore fait** :
   - la une du journal la semaine de la fermeture (point 3 de la partie 3) : pendant la fermeture,
     le jeu montre l'écran de fermeture et la Gazette ne s'ouvre pas ; c'est cet écran qui
     montre le vainqueur, à côté du podium ;
   - avant le palier 9, le Hall of Fame à côté du podium de la saison passée (point 4) : aucun
     écran ne montre encore ce podium pendant la saison suivante. Il faudra le faire avec lui ;
-  - l'armée figée de l'APEX, cellules filles réduites (ADR 0116) : le chemin `tournoi` ne rend
-    que des valeurs (force, garde, ce qui reste), pas les cellules de chaque camp ; l'écran
-    n'a donc aucune armée à dessiner.
+  - l'armée de l'adversaire dans une rencontre : le serveur ne la rend jamais (règle `B-18`) ;
+    une rencontre ne montre que des valeurs (force, garde, ce qui reste).
 
 ## 12. Les mesures (règles `C-17`, `B-24`)
 
