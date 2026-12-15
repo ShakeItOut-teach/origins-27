@@ -13,7 +13,7 @@ import { NOTIFY, NOTIFY_KINDS, NOTIFY_UNLOCK, UNLOCKS } from "@o27/data";
 import type { NotifyKind } from "@o27/data";
 import { advance } from "./advance";
 import { warningMinutes } from "./paths";
-import { nightEnd } from "./protection";
+import { incomingRaid } from "./incoming-raid";
 import type { PlayerState } from "./types";
 import { seasonEndsAt } from "./unlock";
 
@@ -30,18 +30,12 @@ export function notifyKindOpen(kind: NotifyKind, tier: number): boolean {
   return UNLOCKS.some((unlock) => unlock.tier <= tier && unlock.ui.includes(element));
 }
 
-/** L'instant où l'attaque prévue s'affiche à l'écran ; rien si elle tombe pendant la nuit. */
-function attackSeenAt(state: PlayerState): number | null {
-  const raid = state.nextRaidAt;
-  if (raid === null || nightEnd(state, raid) > raid) return null;
-  return raid - warningMinutes(state) * MINUTE_MS;
-}
-
 /**
  * Les instants où les prochaines attaques s'affichent si le joueur ne revient pas : la partie
- * avance jusqu'à chaque attaque prévue, qui se joue, puis la suivante est lue. Une attaque
- * remise (nuit, personne autour) ne compte pas, mais le tour non plus : la boucle a son plafond.
- * Après la saison, plus aucune attaque.
+ * avance jusqu'à l'heure où chaque attaque prévue s'annoncerait, puis jusqu'à son arrivée, et
+ * la suivante est lue. Un instant n'est retenu que si, à cette heure-là, l'écran montre vraiment
+ * cette attaque : une attaque remise (nuit, bouclier, personne autour pour attaquer) n'est pas
+ * annoncée. Le tour compte quand même : la boucle a son plafond. Après la saison, plus rien.
  */
 function attackMoments(state: PlayerState): number[] {
   const end = seasonEndsAt(state);
@@ -50,9 +44,11 @@ function attackMoments(state: PlayerState): number[] {
   for (let turn = 0; turn < 2 * NOTIFY.attacksAhead && seen.length < NOTIFY.attacksAhead; turn++) {
     const raid = current.nextRaidAt;
     if (raid === null || raid > end || raid < current.now) break;
-    const at = attackSeenAt(current);
-    if (at !== null && at > state.now) seen.push(at);
-    const next = advance(current, raid).state;
+    const at = Math.max(current.now, raid - warningMinutes(current) * MINUTE_MS);
+    // Avancer en deux fois donne le même résultat qu'en une (`advance`).
+    const announced = advance(current, at).state;
+    if (at > state.now && incomingRaid(announced)?.arrivesAt === raid) seen.push(at);
+    const next = advance(announced, raid).state;
     if (next.nextRaidAt === raid) break;
     current = next;
   }

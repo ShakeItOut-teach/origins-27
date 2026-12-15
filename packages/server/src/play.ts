@@ -46,6 +46,27 @@ function later(deps: PlayDeps, name: string, args: Readonly<Record<string, unkno
   deps.waitUntil(safe);
 }
 
+/**
+ * Les prochains instants à prévenir sur le téléphone (QV-20), écrits après la réponse. Le moteur
+ * fait avancer la partie pour les trouver (ADR 0110) : si ce calcul échouait, l'erreur va au
+ * journal et la visite ou l'ordre, déjà écrits, répondent quand même (règle B-07).
+ */
+function planNotifications(
+  deps: PlayDeps,
+  playerId: string,
+  state: PlayerState,
+  visit: boolean,
+): void {
+  let args: Readonly<Record<string, unknown>>;
+  try {
+    args = plannedNotifications(playerId, state, visit);
+  } catch (error) {
+    deps.log(error);
+    return;
+  }
+  later(deps, "prevoir_notifications", args);
+}
+
 /** Met à jour la vitrine du joueur, après la réponse. La base la range dans le monde du joueur. */
 function showCard(deps: PlayDeps, playerId: string, state: PlayerState): void {
   later(deps, "montrer_vitrine", {
@@ -109,7 +130,7 @@ export async function playState(
     ]);
     showCard(deps, playerId, reply.state);
     // Les prochains instants à prévenir sur le téléphone (QV-20) ; rien sans appareil abonné.
-    later(deps, "prevoir_notifications", plannedNotifications(playerId, reply.state, true));
+    planNotifications(deps, playerId, reply.state, true);
     const visit = describeVisit(playerId, reply.state, reply.state.now, body);
     later(deps, "noter_visite", {
       p_joueur: playerId,
@@ -150,7 +171,7 @@ export async function playOrder(
     reply.status === "done" ? describeOrder(playerId, reply.state.now, body, reply) : null;
   if (reply.status === "done") {
     showCard(deps, playerId, reply.state);
-    later(deps, "prevoir_notifications", plannedNotifications(playerId, reply.state, false));
+    planNotifications(deps, playerId, reply.state, false);
   }
   const take = describeTake(playerId, body, reply);
   if (take !== null) {

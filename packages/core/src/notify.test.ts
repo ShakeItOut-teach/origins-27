@@ -4,14 +4,19 @@ import {
   advance,
   createPlayer,
   DAY_MS,
+  humanCard,
+  incomingRaid,
+  nearRivals,
   notifyKindOpen,
   notifyMoments,
   warningMinutes,
+  withCrowd,
 } from "./index";
 import type { PlayerState } from "./index";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
+const WARNING = BALANCE.rivals.incoming.warningMinutes * MINUTE;
 const SEASON = 1_800_000_000_000;
 const T0 = SEASON + DAY_MS + HOUR;
 
@@ -111,6 +116,40 @@ describe("les instants où prévenir le joueur (QV-20)", () => {
     const times = attacks.map((attack) => attack.at);
     expect(times).toEqual([...times].sort((a, b) => a - b));
     expect(new Set(times).size).toBe(times.length);
+  });
+
+  it("personne autour pour attaquer : pas d'annonce, aucune fausse alerte", () => {
+    const now = SEASON + 9 * DAY_MS;
+    const born = createPlayer(7, SEASON, now, { worldSeed: 27, slot: 4 });
+    const ocean = advance(
+      {
+        ...born,
+        tier: BALANCE.ocean.tier,
+        shieldUntil: 0,
+        nightStart: null,
+        nextRaidAt: now + HOUR,
+      },
+      now,
+    ).state;
+    // Avec des rivaux autour, l'attaque est annoncée.
+    expect(notifyMoments(ocean).some((moment) => moment.kind === "attack")).toBe(true);
+    // Chaque voisin est un vrai joueur : aucun rival simulé ne peut venir.
+    const cards = nearRivals(ocean).map((rival) => ({
+      ...humanCard(
+        createPlayer(9, SEASON, now, { worldSeed: 27, slot: Number(rival.id.slice(2)) }),
+      ),
+      banner: null,
+    }));
+    const alone = withCrowd(ocean, { cards });
+    expect(nearRivals(alone).every((rival) => rival.human)).toBe(true);
+    const attacks = notifyMoments(alone).filter((moment) => moment.kind === "attack");
+    // L'attaque prévue dans une heure ne vient pas : elle n'est pas annoncée.
+    expect(advance(alone, now + HOUR - WARNING).state.incoming).toBeNull();
+    expect(attacks.every((attack) => attack.at > now + HOUR)).toBe(true);
+    // Celles qui sont annoncées plus tard s'affichent vraiment à cette heure-là.
+    for (const attack of attacks) {
+      expect(incomingRaid(advance(alone, attack.at).state)).not.toBeNull();
+    }
   });
 
   it("aucune attaque annoncée après la fin de la saison", () => {
