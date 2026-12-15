@@ -430,6 +430,8 @@ Tout ce qui sert à montrer le jeu est fabriqué par des scripts, jamais retouch
 
 L'ordre compte : les planches, puis la vidéo (elle montre les planches et capture le vrai jeu), puis
 la page (elle montre la vidéo, les captures et les figures d'APEX du jeu, `public/apex/`).
+Un test relance le script de la page et refuse une page qui n'est pas exactement celle qu'il
+fabrique (ADR 0118) : un texte changé dans le jeu demande de relancer le script.
 
 - **La vidéo est tournée dans le vrai jeu** : un navigateur sans fenêtre ouvre le jeu construit, à
   la taille d'un téléphone, et joue le scénario. Aucune image n'est truquée. Elle dure moins de
@@ -652,12 +654,16 @@ s'applique au code neuf.
   | une adresse      | courriel                                                              | courriel        | e-mail, mail                        |
 
   Les noms des organites passent toujours par `{o:…}` (Centrale / Mitochondrie, Réserve / Vacuole…).
-  — _Machine, à construire (mots interdits dans les textes français, liste dans `@o27/data`)._
+  — _Machine (`charte.test.ts` de `data`, ADR 0118) pour le nom des lignées : chaque mot qui commence
+  comme le nom d'une lignée est ce nom, dans les textes du jeu et sur la page de présentation ; à
+  construire : les mots interdits dans les textes français (liste dans `@o27/data`)._
 
 - **G-35 — Toujours la ponctuation française** : guillemets « » avec espaces insécables, tiret —,
   points de suspension en un seul signe (…), espace insécable avant « : ; ? ». Jamais « (s) » pour un
   pluriel : on écrit la phrase pour le nombre. Jamais un texte abîmé par un double encodage
-  (« Ã© » à la place de « é »). — _Machine (`charte.test.ts` de `data` et du client : le pluriel entre parenthèses, le texte abîmé) ; à construire : guillemets, espaces insécables, points de suspension._
+  (« Ã© » à la place de « é »). — _Machine (`charte.test.ts` de `data` et du client : le pluriel entre parenthèses, le texte abîmé ;
+  celui de `data`, ADR 0118 : guillemets, espaces insécables et points de suspension des textes
+  français du jeu et de la page de présentation)._
 - **G-36 — Toujours une majuscule au début de la phrase et aux noms propres, et nulle part
   ailleurs.** — _Gardien._
 - **G-37 — Toujours le français et l'anglais.** Chaque texte a ses deux langues dans `@o27/data`

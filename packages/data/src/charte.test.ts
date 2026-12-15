@@ -62,6 +62,39 @@ const CP1252_HIGH = "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜�
 const DAMAGED = new RegExp(`[ÂÃÄÅÆËâ][\\u0080-\\u00BF${CP1252_HIGH}]`, "u");
 const damaged = (text: string) => DAMAGED.test(text);
 
+/**
+ * G-35 : la ponctuation française. Une espace insécable (fine ou non), jamais une espace ordinaire,
+ * avant « : ; ? ! » et à l'intérieur des guillemets ; des points de suspension en un seul signe.
+ */
+const INSECABLE = "\\u00a0\\u202f";
+const BAD_SPACING = new RegExp(
+  `(?<=\\S) [:;?!»]|« |«(?![${INSECABLE}])|(?<![${INSECABLE}])»|\\.\\.\\.`,
+  "u",
+);
+const badSpacing = (text: string) => BAD_SPACING.test(withoutHoles(text));
+
+/** Ramène un mot à ses lettres de base : « Ptérosaure » devient « pterosaure ». */
+const plain = (word: string) => word.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/**
+ * G-34 : une lignée a un seul nom par langue, celui de `lineage.*.name`. Un mot qui commence
+ * comme ce nom (six lettres) doit être ce nom, au singulier ou au pluriel : « tyrannosaur » n'est
+ * pas « Tyrannosaurus ». Pour un nom de plusieurs mots, le premier compte.
+ */
+function lineageMisnamed(
+  names: Readonly<Record<string, string | undefined>>,
+): (text: string) => string[] {
+  const official = Object.entries(names)
+    .filter(([key]) => /^lineage\.\w+\.name$/.test(key))
+    .map(([, name]) => plain(name ?? "").split(/\s+/)[0] ?? "");
+  return (text) =>
+    (withoutHoles(text).match(/\p{L}+/gu) ?? []).filter((word) => {
+      const mot = plain(word);
+      const name = official.find((n) => mot.startsWith(n.slice(0, 6)));
+      return name !== undefined && ![name, `${name}s`, `${name}x`].includes(mot);
+    });
+}
+
 /** Le décodeur et l'encodeur de la plateforme (`data` n'a pas les types du navigateur). */
 const codecs = globalThis as unknown as {
   readonly TextDecoder: new (label: string) => { decode: (bytes: Uint8Array) => string };
@@ -116,6 +149,35 @@ describe("les détecteurs de la voix voient ce qu'ils doivent voir", () => {
       expect(backstage(good)).toBe(false);
   });
 
+  it("la ponctuation française : espaces insécables, guillemets, points de suspension", () => {
+    for (const bad of [
+      "Voici : un texte.",
+      "Vraiment ?",
+      "« Ma partie »",
+      "«Ma partie»",
+      "Et puis...",
+      "Attendez ;",
+    ]) {
+      expect(badSpacing(bad), bad).toBe(true);
+    }
+    for (const good of [
+      "Voici\u00a0: un texte.",
+      "Vraiment\u202f?",
+      "«\u00a0Ma partie\u00a0»",
+      "Et puis…",
+      "Une heure, 10:30, et {n} %.",
+    ]) {
+      expect(badSpacing(good), good).toBe(false);
+    }
+  });
+
+  it("le nom d'une lignée qui n'est pas le sien", () => {
+    const names = { "lineage.t.name": "Tyrannosaurus", "lineage.p.name": "Ptérosaure" };
+    const misnamed = lineageMisnamed(names);
+    expect(misnamed("A tyrannosaur, two pterosaurs.")).toEqual(["tyrannosaur", "pterosaurs"]);
+    expect(misnamed("Le Tyrannosaurus et deux ptérosaures, un parasite.")).toEqual([]);
+  });
+
   it("le texte abîmé, quel que soit le signe", () => {
     for (const sign of ["é", "É", "×", "→", "’", "★", "✓", "●", "–", "·", "à", "ç", "œ"]) {
       expect(damaged(damage(`Un ${sign} ici`)), sign).toBe(true);
@@ -151,6 +213,23 @@ describe("la voix de la charte", () => {
     expect(offenders(damaged)).toEqual([]);
   });
 
+  it("G-35 : la ponctuation française en français (espaces insécables, « », …)", () => {
+    expect(offenders(badSpacing, (set) => set.startsWith("fr"))).toEqual([]);
+  });
+
+  it("G-34 : une lignée porte toujours son nom du jeu, en français et en anglais", () => {
+    const found: string[] = [];
+    for (const [set, texts] of ALL) {
+      const names = set.startsWith("fr") ? fr : en;
+      const misnamed = lineageMisnamed(names);
+      for (const [key, text] of Object.entries(texts)) {
+        const words = text === undefined ? [] : misnamed(text);
+        if (words.length > 0) found.push(`${set}:${key} (${words.join(", ")})`);
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
   it("G-34 : une cellule fille a un niveau, jamais un rang (ADR 0107), et un organite aussi", () => {
     // Les cellules filles, leur recherche au Réticulum, et la hauteur des organites (« rang » est
     // un doublon de « niveau », charte § 13). Le rang d'un classement reste un rang.
@@ -169,5 +248,76 @@ describe("la voix de la charte", () => {
       }
     }
     expect(found).toEqual([]);
+  });
+});
+
+/**
+ * La page de présentation (/decouvrir/, /discover/) est fabriquée par `scripts/make-presentation.cjs`
+ * à partir des textes du jeu et des siens (charte § 12). On relit ici ce que voit le visiteur.
+ */
+const node = (
+  globalThis as unknown as {
+    readonly process: { readonly getBuiltinModule: (name: string) => unknown };
+  }
+).process;
+const { createRequire } = node.getBuiltinModule("node:module") as {
+  readonly createRequire: (from: string) => (id: string) => unknown;
+};
+const { readFileSync } = node.getBuiltinModule("node:fs") as {
+  readonly readFileSync: (url: object, encoding: "utf8") => string;
+};
+/** `data` n'a ni les types du navigateur ni ceux de Node : on nomme ce qu'on emploie. */
+const here = (import.meta as unknown as { readonly url: string }).url;
+const { URL: Url } = globalThis as unknown as {
+  readonly URL: new (path: string, base: string) => object;
+};
+const presentation = createRequire(here)("../../../scripts/make-presentation.cjs") as {
+  readonly COPY: Readonly<Record<"fr" | "en", { readonly path: string }>>;
+  readonly page: (lang: "fr" | "en") => string;
+};
+const LANGS = ["fr", "en"] as const;
+const published = (lang: "fr" | "en") =>
+  readFileSync(
+    new Url(`../../client/public/${presentation.COPY[lang].path}/index.html`, here),
+    "utf8",
+  );
+
+/** Ce qu'un visiteur lit : le texte hors balises, et le texte des images (`alt`), ligne à ligne. */
+function visibleLines(html: string): string[] {
+  const alts = [...html.matchAll(/\salt="([^"]*)"/g)].map((match) => match[1] ?? "");
+  const text = html
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "\n")
+    .replace(/<[^>]*>/g, "\n");
+  return [...text.split("\n"), ...alts]
+    .map((line) =>
+      line
+        .replaceAll("&lt;", "<")
+        .replaceAll("&gt;", ">")
+        .replaceAll("&quot;", '"')
+        .replaceAll("&#39;", "'")
+        .replaceAll("&amp;", "&")
+        .trim(),
+    )
+    .filter((line) => line !== "");
+}
+
+describe("la page de présentation", () => {
+  it("est exactement celle que fabrique son script (on ne la retouche jamais à la main)", () => {
+    for (const lang of LANGS) {
+      expect(published(lang) === presentation.page(lang), lang).toBe(true);
+    }
+  });
+
+  it("G-35 : la ponctuation française sur la page française", () => {
+    expect(visibleLines(published("fr")).filter(badSpacing)).toEqual([]);
+  });
+
+  it("G-34 : chaque lignée y porte son nom du jeu, en français et en anglais", () => {
+    for (const lang of LANGS) {
+      const misnamed = lineageMisnamed(lang === "fr" ? fr : en);
+      // Le nom savant de chaque planche (« Tyrannosaurus rex ») est du latin, pas un nom du jeu.
+      const html = published(lang).replace(/<div class="latin">[^<]*<\/div>/g, "");
+      expect(visibleLines(html).flatMap(misnamed), lang).toEqual([]);
+    }
   });
 });
