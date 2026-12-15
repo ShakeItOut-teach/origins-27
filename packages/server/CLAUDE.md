@@ -43,8 +43,9 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   (`tournamentRecord`) et l'écrit avec `ecrire_monde_compte` (classement, Hall of Fame `palmares`,
   mesure) ; le chemin `tournoi` (`readTournament`, par `play.ts`) lit le monde du joueur
   (`lire_tournoi`) et refait ses rencontres par le moteur, sans jamais rendre l'entrée d'un autre.
-- `tournament-read.ts` : relit ce que la base garde pour le tournoi (entrée, classement, bannières,
-  Hall of Fame) champ par champ, par des gardes de type et sans `as` : un champ inconnu ne passe pas.
+- `tournament-read.ts` : relit ce que la base garde pour le tournoi (entrée, classement,
+  bannières) champ par champ, par des gardes de type et sans `as` : un champ inconnu ne passe pas.
+  Le Hall of Fame d'un monde est relu par `readTournamentFame` du moteur, appelé par `tournament.ts`.
 - `mark.ts` : la marque brouillée de l'adresse IP d'une visite `/etat` (R-142b, ADR 0054),
   une empreinte HMAC-SHA-256 faite avec la clé secrète `IP_MARK_KEY` (réglages des fonctions de
   Supabase ; sans elle, aucune marque). Le calcul (`crypto.subtle`) est branché par la fonction.
