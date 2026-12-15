@@ -86,6 +86,8 @@ function setup(markKey?: string, signer: Signer = SIGNER) {
   db.answer("prendre_place", () => 0);
   db.answer("monde_de", () => 1);
   db.answer("lire_foule_du_monde", () => ({ cards: [], taken: {} }));
+  // Le Hall of Fame des saisons passées part avec la foule (ADR 0111).
+  db.answer("lire_palmares", () => []);
   db.answer("attaques_dues", () => []);
   db.answer("enregistrer", () => version++ === 0);
   // Une visite lance aussi l'effacement des saisons finies (R-139, tâche A2).
