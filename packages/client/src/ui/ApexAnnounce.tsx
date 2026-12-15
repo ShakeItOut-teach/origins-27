@@ -2,6 +2,8 @@ import { apexLineage } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { useEffect, useState } from "react";
 import { announcesApex } from "../game/geneGrid";
+import { nextPhase, useScreenBusy } from "../game/screenBusy";
+import type { AnnouncePhase } from "../game/screenBusy";
 import type { GameStore } from "../game/store";
 import type { Lang } from "../game/text";
 import { ApexAnnounceSheet } from "./OnDemandViews";
@@ -10,31 +12,34 @@ interface Props {
   readonly store: GameStore;
   readonly state: PlayerState;
   readonly lang: Lang;
-  /** Une autre fenêtre est ouverte : l'annonce attend son tour (G-18). */
-  readonly waiting: boolean;
 }
 
 /**
  * La dernière ligne de gènes prise, une fenêtre annonce l'APEX (ADR 0112) : la lignée qui
- * sortira des eaux. Elle écoute les évènements du jeu et attend qu'aucune autre fenêtre ne soit
- * ouverte (G-18) ; la fenêtre elle-même se charge à la demande (`ApexAnnounceSheet.tsx`).
+ * sortira des eaux. Elle écoute les évènements du jeu, puis attend qu'aucune fenêtre, aucune
+ * fiche ni aucun bandeau ne soit ouvert (G-18, `screenBusy.ts`) ; la fenêtre elle-même se charge
+ * à la demande (`ApexAnnounceSheet.tsx`).
  */
-export function ApexAnnounce({ store, state, lang, waiting }: Props) {
-  const [open, setOpen] = useState(false);
+export function ApexAnnounce({ store, state, lang }: Props) {
+  const [phase, setPhase] = useState<AnnouncePhase>("idle");
   useEffect(
     () =>
       store.onEvents((events) => {
-        if (announcesApex(events)) setOpen(true);
+        if (announcesApex(events)) setPhase("due");
       }),
     [store],
   );
-  if (!open || waiting) return null;
+  const busy = useScreenBusy(phase === "due");
+  useEffect(() => {
+    setPhase((now) => nextPhase(now, busy));
+  }, [busy, phase]);
+  if (phase !== "shown") return null;
   return (
     <ApexAnnounceSheet
       lang={lang}
       lineage={apexLineage(state)}
       onClose={() => {
-        setOpen(false);
+        setPhase("idle");
       }}
     />
   );

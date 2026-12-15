@@ -12,7 +12,8 @@
   justify-self: start;
   margin-top: var(--space-1);
   padding: 0 var(--space-1);
-  border: 1px solid var(--paper);
+  border: var(--line);
+  border-color: var(--paper);
   border-radius: var(--radius);
   font-size: var(--font-size-1);
   font-weight: 600;
@@ -24,4 +25,18 @@
 .mutation.is-picked .mutation-family,
 .mutation.is-picked .mutation-trait {
   color: var(--paper);
+}
+
+/* Le titre et la croix gravée en haut à droite (G-17), comme les autres fenêtres. */
+.mutation-choice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0 0;
+}
+
+.mutation-choice-head h2 {
+  margin: 0;
 }

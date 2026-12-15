@@ -21,7 +21,7 @@ import type { BannerId, Order, OrganelleId, ResourceId, TextKey } from "@o27/dat
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { GainFlights } from "./ui/GainFlights";
 import { ApexAnnounce } from "./ui/ApexAnnounce";
-import { firstRowChoice, geneRowReady } from "./game/geneGrid";
+import { geneRowReady, useFirstRowChoice } from "./game/geneWindow";
 import { cellScene } from "./cell/scene";
 import { TitlePage } from "./ui/TitlePage";
 import { LossNote } from "./ui/LossNote";
@@ -299,11 +299,11 @@ export function App({
     (quest) => !quest.claimed && quest.progress >= quest.target,
   ).length;
   // Une ligne de gènes à prendre : la rubrique Gènes de l'onglet Évoluer le signale (ADR 0112).
-  const mutationReady = show("hunt") && geneRowReady(state);
-  const choosing = !news.shown && firstRowChoice(state, show("mutationChoice"));
+  const mutationReady = show("mutationChoice") && geneRowReady(state);
 
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
   const here = settlePlace(place, tabsContext);
+  const choosing = useFirstRowChoice(state, here, show("mutationChoice")) && !news.shown;
   const onMap = here.tab === "map" && here.rubric === "chart";
   /** Ouvre un onglet, à la rubrique voulue ou à celle qu'on y lisait ; compte le geste (C-17). */
   function go(tab: Tab, rubric?: Rubric): void {
@@ -939,7 +939,7 @@ export function App({
             onOrder={(order) => store.send(order)}
           />
         )}
-        <ApexAnnounce {...{ store, state, lang }} waiting={news.shown || sheetOpen || choosing} />
+        <ApexAnnounce {...{ store, state, lang }} />
       </main>
     </OrganelleOpener.Provider>
   );

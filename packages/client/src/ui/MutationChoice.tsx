@@ -4,6 +4,7 @@ import { BALANCE } from "@o27/data";
 import type { MutationId, Order, TextKey } from "@o27/data";
 import { useEffect, useState } from "react";
 import { chooseOrder, livePicks, togglePick, traitWord } from "../game/geneGrid";
+import { closeFirstRow } from "../game/geneWindow";
 import { noteGesture } from "../game/gestures";
 import { shareText } from "../game/mutationShares";
 import type { MutationShares } from "../game/mutationShares";
@@ -11,11 +12,13 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { Dialog } from "./Dialog";
 import { GeneRowTake } from "./GeneRowTake";
+import { GlyphClose } from "./GlyphClose";
 import "./MutationChoice.css";
 
 /**
  * La fenêtre de la première ligne de gènes (ADR 0112) : quatre gènes, on en touche deux, le
- * premier touché ouvre le premier trait. Sortie d'`App.tsx` (C-03).
+ * premier touché ouvre le premier trait. Elle se ferme par la croix, Échap ou le voile (G-17) :
+ * la ligne se choisit alors dans Évoluer › Gènes (`geneWindow.ts`). Sortie d'`App.tsx` (C-03).
  */
 interface ChoiceProps {
   readonly state: PlayerState;
@@ -107,10 +110,18 @@ export function MutationChoice({ state, families, lang, onOrder, community }: Ch
   if (offer === null) return null;
   const picks = livePicks(offer, touched);
   return (
-    <Dialog veilClassName="veil" className="note note-wide" testId="mutation-choice">
+    <Dialog
+      veilClassName="veil"
+      className="note note-wide"
+      testId="mutation-choice"
+      close={{ label: t("action.close"), onClose: closeFirstRow }}
+    >
       {(titleId) => (
         <>
-          <h2 id={titleId}>{t("mutation.heading")}</h2>
+          <div className="mutation-choice-head">
+            <h2 id={titleId}>{t("mutation.heading")}</h2>
+            <GlyphClose label={t("action.close")} onClose={closeFirstRow} />
+          </div>
           <MutationCards
             options={offer.genes.filter((id) => !state.mutations.includes(id))}
             families={families}

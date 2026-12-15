@@ -19,6 +19,7 @@ import type { MutationId, Order, TextKey } from "@o27/data";
 import { fillText } from "./researchTree";
 import { formatCount, translate } from "./text";
 import type { Lang } from "./text";
+import { isTierOpen } from "./unlock";
 
 /** Une ligne : validée (ses gènes pris), ouverte (on y choisit), ou pas encore ouverte. */
 export type RowState = "done" | "open" | "locked";
@@ -215,7 +216,7 @@ export function takeLabel(take: number, lang: Lang): string {
  */
 export function rowOpensText(state: PlayerState, row: number, lang: Lang): string {
   const tier = rowTier(row);
-  if (tier <= state.tier) return translate(lang, "genes.row.opensAfter");
+  if (isTierOpen(tier, state.tier)) return translate(lang, "genes.row.opensAfter");
   const day = chapterDay(tier);
   if (day !== null && day > seasonDay(state, state.now)) {
     return fillText(translate(lang, "genes.row.opensDay"), { n: formatCount(day, lang) });
