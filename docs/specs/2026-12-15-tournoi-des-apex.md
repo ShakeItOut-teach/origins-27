@@ -343,11 +343,19 @@ placent au milieu des APEX humains mesurés par les robots.
 - **Qui y entre** (25A) : la bannière gagnante de chaque monde, avec ses APEX humains et leurs
   points, et le meilleur APEX du tournoi.
 - **Combien de temps** (26B) : pour toujours. Table `palmares` (partie 4.2).
-- **Comment il arrive au journal** : le serveur lit le Hall of Fame (`lire_palmares`, borné) avec
-  la foule du monde, gardée une minute par monde (`packages/server/src/season.ts`), et le donne au
-  moteur dans un champ facultatif de la foule (`crowd.hallOfFame`) ; un appareil d'avant l'ignore
-  (règle `C-16`). La Gazette le montre dans sa rubrique, la dernière saison en tête, au plus vingt
-  lignes.
+- **Comment il arrive au journal** : le serveur lit le Hall of Fame (`lire_palmares`, migration
+  `20261215000006`, lue par l'index `palmares_recents`) au plus toutes les dix minutes par instance,
+  pour tous les mondes (`HALL_OF_FAME_MS`, `packages/server/src/season.ts`), et le joint à la foule
+  de chaque visite, dans un champ facultatif (`crowd.hallOfFame`) ; un appareil d'avant l'ignore
+  (règle `C-16`). Une panne garde le dernier connu ; il ne part jamais avec une partie qu'on fige.
+  Le moteur le relit (`readHallOfFame`, règle `C-01`) et l'interface le lit par
+  `hallOfFame(state)`. La Gazette le montre dans sa rubrique, la dernière saison en tête, puis les
+  mondes dans l'ordre : au plus vingt lignes (`HALL_OF_FAME_LINES`) et cinq APEX de la bannière
+  gagnante par ligne (`HALL_OF_FAME_MEMBERS`). Une ligne :
+  `{ seasonStart, world, winner: { banner, points, apexes, members } | null, champion }`, où
+  `apexes` compte tous les APEX humains de la bannière et `members` (comme `champion`, nul sans
+  APEX humain) est `{ name, lineage, banner, points, won, rank }`. Ni identifiant, ni place, ni
+  instant d'un joueur (règle `C-09`).
 - **Le podium de la saison ne change pas** (27B, décision 13) : il classe toujours les alliances
   par la puissance de leurs membres (`bannerKey`). Le Hall of Fame s'affiche à côté.
 - **Ce que lit l'appareil** : la page du tournoi est servie après la fermeture, avec le podium.
@@ -360,8 +368,7 @@ placent au milieu des APEX humains mesurés par les robots.
 counted: true, simulated, standings, banners, hallOfFame, me, meetings }`. Chaque rencontre :
   l'adversaire, les points et les troupes restantes des deux camps, et les deux combats (le
   premier, le joueur attaque ; le second, il défend) avec la force, la garde et s'il l'a gagné.
-- **Pas encore fait** : le Hall of Fame des saisons passées dans la foule (`lire_palmares`,
-  `crowd.hallOfFame`) et sa rubrique de la Gazette viendront avec l'interface (PR 4).
+- **Pas encore fait** : la rubrique du Hall of Fame dans la Gazette (l'interface, PR 4).
 
 ## 12. Les mesures (règles `C-17`, `B-24`)
 
