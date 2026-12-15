@@ -1,31 +1,42 @@
 import { APEX_LINEAGES } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { APEX_UNIT, FIGURE_HEIGHT, FIGURE_WIDTH, unitDelay, unitFrame } from "./apexUnit";
+import { UNIT_ICON_SIDE, apexUnitSrc, unitDelay } from "./apexUnit";
 
-describe("l'APEX en unité : sa gravure recadrée (ADR 0116)", () => {
-  it("chaque lignée a son cadre, dans les limites de sa gravure", () => {
+/** Les fichiers tels qu'ils sont écrits (le client n'a pas les types de Node). */
+const disk = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL) => Uint8Array;
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+const publicFile = (src: string): Uint8Array =>
+  disk.readFileSync(new URL(`../../public${src}`, import.meta.url));
+const text = (bytes: Uint8Array, from: number, to: number): string =>
+  String.fromCharCode(...bytes.slice(from, to));
+const uint24 = (bytes: Uint8Array, at: number): number =>
+  (bytes[at] ?? 0) + (bytes[at + 1] ?? 0) * 256 + (bytes[at + 2] ?? 0) * 65_536;
+
+describe("l'APEX en unité : une vignette légère de sa gravure (ADR 0116)", () => {
+  it("chaque lignée a sa vignette, un WebP carré de 64 px", () => {
     for (const lineage of APEX_LINEAGES) {
-      const [x, y, w, h] = APEX_UNIT[lineage].crop;
-      expect(x).toBeGreaterThanOrEqual(0);
-      expect(y).toBeGreaterThanOrEqual(0);
-      expect(x + w).toBeLessThanOrEqual(FIGURE_WIDTH);
-      expect(y + h).toBeLessThanOrEqual(FIGURE_HEIGHT);
+      expect(apexUnitSrc(lineage)).toBe(`/apex/icon/${lineage}.webp`);
+      const bytes = publicFile(apexUnitSrc(lineage));
+      expect(text(bytes, 0, 4)).toBe("RIFF");
+      expect(text(bytes, 8, 12)).toBe("WEBP");
+      // VP8X : l'image garde sa transparence ; largeur et hauteur moins un, sur trois octets.
+      expect(text(bytes, 12, 16)).toBe("VP8X");
+      expect(uint24(bytes, 24) + 1).toBe(UNIT_ICON_SIDE);
+      expect(uint24(bytes, 27) + 1).toBe(UNIT_ICON_SIDE);
     }
   });
 
-  it("l'animal est centré dans sa case, son plus grand côté sur 44 points de 48", () => {
+  it("une vignette pèse moins de 4 Ko : une liste de vingt APEX tient sous 80 Ko", () => {
     for (const lineage of APEX_LINEAGES) {
-      const [x, y, w, h] = APEX_UNIT[lineage].crop;
-      const frame = unitFrame(lineage);
-      const perPoint = frame.width / FIGURE_WIDTH;
-      expect(frame.left + (x + w / 2) * perPoint).toBeCloseTo(50, 1);
-      expect(frame.top + (y + h / 2) * perPoint).toBeCloseTo(50, 1);
-      expect(Math.max(w, h) * perPoint).toBeCloseTo((44 / 48) * 100, 1);
+      expect(publicFile(apexUnitSrc(lineage)).length).toBeLessThan(4 * 1024);
     }
-  });
-
-  it("le tyrannosaure, plus large que haut : sa gravure à la largeur de la case, centrée en hauteur", () => {
-    expect(unitFrame("tyrannosaur")).toEqual({ left: -0.93, top: 17.53, width: 101.85 });
   });
 
   it("deux lignées voisines ne bougent pas ensemble, sans hasard", () => {

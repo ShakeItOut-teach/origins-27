@@ -22,13 +22,13 @@ const rule = (css: string, selector: string): string => {
 };
 
 describe("l'APEX en unité de combat (ADR 0116, « Proposition C »)", () => {
-  it("montre sa gravure, la même que sur sa planche, à la taille d'une cellule fille", () => {
+  it("montre sa gravure, en vignette légère, à la taille d'une cellule fille", () => {
     const html = renderToStaticMarkup(
       createElement(ApexUnitIcon, { lineage: "tyrannosaur", size: 24 }),
     );
-    expect(html).toContain('src="/apex/tyrannosaur.webp"');
+    expect(html).toContain('src="/apex/icon/tyrannosaur.webp"');
+    expect(html).toContain('width="64" height="64"');
     expect(html).toContain("troop-glyph apex-unit is-24 is-still moves-marche");
-    expect(html).toMatch(/left:\s*-0\.93%;\s*top:\s*17\.53%;\s*width:\s*101\.85%/);
   });
 
   it("ne dit rien au lecteur d'écran : son nom est à côté", () => {
@@ -45,15 +45,16 @@ describe("l'APEX en unité de combat (ADR 0116, « Proposition C »)", () => {
     expect(html).toContain('<span class="glyph">');
   });
 
-  it("regarde à droite, comme les cellules filles, dans une case qui ne déborde pas", () => {
-    expect(rule(unitCss, ".apex-unit-figure")).toContain("transform: scaleX(-1);");
-    expect(rule(unitCss, ".apex-unit-figure")).toContain("overflow: hidden;");
+  it("remplit sa case, sans décalage : la vignette est déjà recadrée et tournée", () => {
+    expect(rule(unitCss, ".apex-unit-figure")).toContain("width: 100%;");
+    expect(rule(unitCss, ".apex-unit-figure")).toContain("height: 100%;");
+    expect(unitCss).not.toContain("scaleX");
   });
 
   it("sur la planche noire, un cerne couleur d'os, net, tiré des jetons (G-30)", () => {
-    expect(
-      rule(unitCss, ":is(.is-on, .is-open, .slot, .troop-march) .apex-unit-figure img"),
-    ).toContain("filter: var(--bone-ring);");
+    expect(rule(unitCss, ":is(.is-on, .is-open, .slot, .troop-march) .apex-unit-figure")).toContain(
+      "filter: var(--bone-ring);",
+    );
     const tokens = disk.readFileSync(new URL("../theme/tokens.css", import.meta.url), "utf8");
     const ring = tokens.slice(
       tokens.indexOf("--bone-ring:"),

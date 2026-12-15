@@ -33,8 +33,10 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
 1. **L'icône de l'APEX en unité est sa gravure (C).** La même image que sa planche, recadrée sur
    l'animal (là où l'image n'est pas transparente), son plus grand côté sur 44 points de 48 comme
    une silhouette de cellule fille, aux tailles des cellules filles : 32 px dans une fiche, 24 px
-   dans une liste, 20 px dans un texte (`game/apexUnit.ts`, `ui/ApexUnitIcon.tsx`). Aucune
-   silhouette gravée n'est faite pour lui.
+   dans une liste, 20 px dans un texte (`game/apexUnit.ts`, `ui/ApexUnitIcon.tsx`). Le recadrage,
+   la réduction et le retournement sont faits à l'avance, dans une vignette de 64 px par lignée
+   (`public/apex/icon/`, environ 2 Ko, `scripts/make-apex-icons.cjs`). Aucune silhouette gravée
+   n'est faite pour lui.
 2. **Quand un APEX est dans l'armée, ses cellules filles sont deux fois plus petites** : 16, 12 et
    10 px au lieu de 32, 24 et 20 (`TroopIcon`, `small`). Leur rang garde son étiquette, chiffre à
    10 px ; plus large que la cellule réduite, elle se pose à côté d'elle, jamais dessus. Dans un
@@ -85,7 +87,9 @@ couleur d'os, sans flou : quatre ombres décalées d'un demi-point, sans rayon, 
 
 - La page du tournoi (BP-05, branche `tournoi-des-apex`) montre l'APEX avec `ApexUnitIcon` et ses
   cellules filles avec `TroopIcon` en `small`.
-- L'image de l'APEX n'est chargée que là où il se montre, jamais au premier chargement (F-15) ;
-  c'est celle de sa fiche, déjà en cache s'il l'a ouverte.
+- La vignette de l'APEX n'est chargée que là où il se montre, jamais au premier chargement (F-15).
+  Une liste ne charge pas les grandes gravures (1 200 px, 50 à 126 Ko chacune) : un classement de
+  vingt APEX tient sous 80 Ko. Une gravure qui change se refait en vignette :
+  `node scripts/make-apex-icons.cjs`.
 - Le contrôle de G-01 et G-05, « Machine, à construire », devra laisser passer ces deux
   exceptions et elles seules.
