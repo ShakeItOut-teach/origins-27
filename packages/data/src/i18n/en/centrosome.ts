@@ -12,7 +12,6 @@ export const enCentrosome = {
   "centro.born.left": "{d} · ends {at}",
   "centro.born.full": "Queue full: {n} batches waiting. Add to the last one, or wait.",
   "centro.make.title": "Grow",
-  "centro.closed.title": "Locked · {n}",
   "centro.strong.soft": "×{n} against soft prey",
   "centro.strong.aggressive": "×{n} against aggressive prey",
   "centro.strong.fleeing": "×{n} against fleeing prey",
@@ -26,7 +25,6 @@ export const enCentrosome = {
     "Speed: the same for all. A trip depends on the distance and on everything that speeds up or slows down your organism.",
   "centro.stat.title": "Sheet: {name}",
   "gesture.troopSheet": "Daughter cell sheet opened in the Centrosome",
-  "gesture.lockedTroops": "Locked daughter cells unfolded in the Centrosome",
   "gesture.birthQueued": "Birth queued behind another",
   "gesture.birthsOutrun": "Birth launched past production",
 } as const;

@@ -112,14 +112,6 @@ export function strongLabel(kind: PreyKind, lang: Lang): string {
   });
 }
 
-/** Les cellules filles fermées vont à part, plus bas, pour ne pas noyer celles qu'on peut faire naître. */
-export function splitTroops(
-  shown: readonly TroopId[],
-  isOpen: (troop: TroopId) => boolean,
-): { readonly open: TroopId[]; readonly closed: TroopId[] } {
-  return { open: shown.filter(isOpen), closed: shown.filter((troop) => !isOpen(troop)) };
-}
-
 /** Envoie l'ordre de faire naître ; derrière une naissance en cours, le geste est compté (C-17). */
 export function sendBirths(
   state: PlayerState,
@@ -159,10 +151,4 @@ export function birthUpkeepLine(
 export function pickTroop(troop: TroopId, choose: (troop: TroopId) => void): void {
   choose(troop);
   noteGesture("troopSheet");
-}
-
-/** Un toucher sur « Fermées » : déplier est compté (geste `lockedTroops`, règle C-17), replier non. */
-export function unfoldClosed(open: boolean): boolean {
-  if (!open) noteGesture("lockedTroops");
-  return !open;
 }

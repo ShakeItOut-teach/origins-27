@@ -53,19 +53,15 @@ function ordered(state: PlayerState, orders: readonly Order[]): PlayerState {
 
 const hunters = (count: number): Order => ({ type: "trainTroop", troop: "hunter", count });
 
-describe("le Centrosome : ce qu'on peut faire naître d'abord, les cellules fermées repliées", () => {
+describe("le Centrosome : les cellules filles qu'on peut faire naître", () => {
   const state = player(true);
   const shown = TROOP_IDS.filter((id) => troopShown(state, id));
-  const open = shown.filter((id) => troopShown(state, id));
-  const locked = shown.filter((id) => !troopShown(state, id));
 
-  it("une ligne et un « +1 » par cellule fille ouverte ; sans gènes à attendre, aucune fermée (ADR 0112)", () => {
-    expect(open.length).toBeGreaterThan(2);
-    expect(locked).toEqual([]);
+  it("une ligne et un « +1 » par cellule fille à l'écran (ADR 0112)", () => {
+    expect(shown.length).toBeGreaterThan(2);
     const html = panel(state);
-    expect(count(html, /data-testid="troop-pick-/g)).toBe(open.length);
-    expect(count(html, /data-testid="train-[a-z]+"/g)).toBe(open.length);
-    expect(html).not.toContain('data-testid="troops-closed"');
+    expect(count(html, /data-testid="troop-pick-/g)).toBe(shown.length);
+    expect(count(html, /data-testid="train-[a-z]+"/g)).toBe(shown.length);
   });
 
   it("la cellule choisie ouvre sa fiche : attaque, défense, ce qu'elle porte, ce qu'elle mange, sa naissance", () => {

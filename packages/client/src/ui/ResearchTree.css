@@ -201,20 +201,6 @@
   display: none;
 }
 
-/* Un gène pas encore porté : pâle et en pointillé. */
-.research-tree-node.is-missing {
-  color: var(--ink-soft);
-}
-
-.is-missing .research-tree-disc {
-  stroke-dasharray: 2.4 2.4;
-}
-
-/* Un gène porté : son étiquette dit « Porté », un mot, pas un chiffre. */
-.is-owned .research-tree-tag {
-  font-family: var(--font-text);
-}
-
 /*
  * Pas encore possible (Noyau trop bas) : le médaillon est éteint et porte un cadenas, une forme
  * en plus de la teinte ; la raison est dans la fiche.
