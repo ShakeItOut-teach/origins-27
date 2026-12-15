@@ -79,7 +79,6 @@ export const enCell = {
 
   "action.build": "Build",
   "action.upgrade": "Upgrade",
-  "action.choose": "Choose",
   "mutation.heading": "Choose what it becomes.",
   "action.continue": "Continue",
 
@@ -162,11 +161,9 @@ export const enCell = {
   "research.cell.text":
     "The level of the {o:plasmid} sets how far each evolution can go. Only one evolution is expressed at a time.",
   "research.genes.text":
-    "A mutation adds a gene to your organism. It is paid in proteins, which you win by hunting.",
+    "Your genes are taken row after row, for good: the ones you leave in the row are set aside. Each row costs more than the one before.",
   "research.genes.families":
-    "Every mutation belongs to a family. Two genes of one family: a level 2 daughter cell, once that level is researched. Three genes: a lineage, and its advantage.",
-  "research.genes.all": "You carry every gene of this season.",
-  "research.genes.none": "No gene yet.",
+    "One column per family. {lineageGenes} genes of one family, one per row: a lineage, and its advantage. Your strongest families pick your APEX.",
   "research.seeDrills": "Military research",
   "resource.sheet.cap": "Your store holds at most {n}.",
   "resource.sheet.full": "Store full: anything more is lost until you spend some.",

@@ -46,6 +46,7 @@ export const TUTORIAL_MARKS = [
   "sheetAction",
   "missingOrganelle",
   "mutation",
+  "mutationTake",
   "mutationConfirm",
   "place",
   "prey",
@@ -140,7 +141,12 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   {
     id: "Mutate",
     ui: ["mutationChoice", "creatureTraits"],
-    steps: [touch("mutation"), touch("mutationConfirm")],
+    // Toucher les gènes de la première ligne, les prendre, puis confirmer ce choix définitif (ADR 0111).
+    steps: [
+      { touch: "mutation", times: BALANCE.geneGrid.perRow },
+      touch("mutationTake"),
+      touch("mutationConfirm"),
+    ],
   },
   { id: "Bricks", ui: ["bricksCounter"], steps: organelle("slotRibosome") },
   { id: "Nucleus", ui: ["upgradeButton"], steps: organelle("slotNucleus") },

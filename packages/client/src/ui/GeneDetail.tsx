@@ -1,45 +1,61 @@
-import { familyGenes, familyTroop, genesMissing, hasLineage } from "@o27/core";
+import { familyGenes, hasLineage } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, TROOP_ROLE_KEYS } from "@o27/data";
-import type { MutationId, TextKey, TroopId } from "@o27/data";
+import { BALANCE } from "@o27/data";
+import type { TextKey } from "@o27/data";
+import { traitWord } from "../game/geneGrid";
+import type { GeneCell, GeneLook } from "../game/geneGrid";
 import { fillText } from "../game/researchTree";
-import { translate } from "../game/text";
+import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { TroopIcon } from "./icons";
 import { TreeDetail } from "./TreeDetail";
 
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly id: MutationId;
+  readonly cell: GeneCell;
   /** Les familles de gènes ne se montrent qu'à leur palier. */
   readonly families: boolean;
+  /** Ce qu'attend sa ligne, si elle est fermée. */
+  readonly opens: string | null;
 }
 
+const STATE_TEXTS: Readonly<Record<Exclude<GeneLook, "locked">, TextKey>> = {
+  owned: "genes.detail.owned",
+  picked: "genes.detail.picked",
+  open: "genes.detail.open",
+  discarded: "genes.detail.discarded",
+};
+
 /**
- * Le détail d'un gène, sous l'arbre : ce qu'il fait, s'il est porté ; à partir du palier des
- * familles, ce que sa famille ouvre (une cellule fille à deux gènes, une lignée à trois).
+ * Le détail du gène touché, sous la grille (ADR 0111) : ce qu'il fait, son état (pris, touché,
+ * libre, écarté, ou ce qu'attend sa ligne) ; à partir du palier des familles, sa famille et sa
+ * lignée, que trois gènes de la même colonne ouvrent. Elle est posée dans la page : la grille
+ * reste entière à l'écran.
  */
-export function GeneDetail({ state, lang, id, families }: Props) {
+export function GeneDetail({ state, lang, cell, families, opens }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  const owned = state.mutations.includes(id);
+  const status = cell.look === "locked" ? (opens ?? "") : t(STATE_TEXTS[cell.look]);
   return (
-    <TreeDetail title={t(`mutation.${id}.name`)} tag={null} testId="gene-detail">
-      <p className="tree-detail-effect">{t(`mutation.${id}.effect`)}</p>
-      <p className="tree-detail-note">
-        {owned ? t("tree.gene.ownedText") : t("tree.gene.missingText")}
+    <TreeDetail
+      title={t(`mutation.${cell.id}.name`)}
+      tag={cell.trait === null ? null : traitWord(cell.trait, lang)}
+      testId="gene-detail"
+      still
+    >
+      <p className="tree-detail-effect">{t(`mutation.${cell.id}.effect`)}</p>
+      <p className="tree-detail-note" data-testid="gene-detail-state">
+        {status}
       </p>
-      {families && <FamilyLines state={state} lang={lang} id={id} />}
+      {families && <FamilyLines state={state} lang={lang} cell={cell} />}
     </TreeDetail>
   );
 }
 
-/** Ce que la famille du gène ouvre : la cellule fille de rang 2, puis la lignée. */
-function FamilyLines({ state, lang, id }: Omit<Props, "families">) {
+/** La famille du gène, et la lignée que ses gènes ouvrent, un par ligne. */
+function FamilyLines({ state, lang, cell }: Pick<Props, "state" | "lang" | "cell">) {
   const t = (key: TextKey): string => translate(lang, key);
-  const family = BALANCE.mutations[id].family;
+  const family = BALANCE.mutations[cell.id].family;
   const lineage = hasLineage(state, family);
-  const troop = familyTroop(family);
   return (
     <div
       className="tree-detail-family"
@@ -49,7 +65,6 @@ function FamilyLines({ state, lang, id }: Omit<Props, "families">) {
       <p className="tree-detail-effect">
         {fillText(t("tree.gene.family"), { name: t(`family.${family}.name`) })}
       </p>
-      {troop !== null && <FamilyTroop state={state} lang={lang} troop={troop} />}
       <p className={`family-line${lineage ? " is-on" : ""}`}>
         <span>
           {fillText(t(lineage ? "tree.family.lineageOpen" : "tree.family.lineage"), {
@@ -57,31 +72,13 @@ function FamilyLines({ state, lang, id }: Omit<Props, "families">) {
           })}
         </span>
       </p>
-    </div>
-  );
-}
-
-/** La cellule fille que les premiers gènes de la famille ouvrent : son nom, puis son rôle. */
-function FamilyTroop(props: {
-  readonly state: PlayerState;
-  readonly lang: Lang;
-  readonly troop: TroopId;
-}) {
-  const { state, lang, troop } = props;
-  const open = genesMissing(state, troop) === 0;
-  const role = TROOP_ROLE_KEYS[troop];
-  return (
-    <p className={open ? "family-line is-on" : "family-line"}>
-      <TroopIcon id={troop} size={32} />
-      <span className="tree-detail-troop">
-        <span>
-          {fillText(translate(lang, "tree.family.troop"), {
-            n: BALANCE.troops[troop].genes,
-            troop: translate(lang, `troop.${troop}.name`),
+      {!lineage && (
+        <p className="tree-detail-note">
+          {fillText(t("genes.detail.lineageHow"), {
+            n: formatCount(BALANCE.genes.lineageGenes, lang),
           })}
-        </span>
-        {role !== null && <small>{translate(lang, role)}</small>}
-      </span>
-    </p>
+        </p>
+      )}
+    </div>
   );
 }

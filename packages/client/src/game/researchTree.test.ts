@@ -1,6 +1,6 @@
 import { DAY_MS, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, EVOLUTION_BRANCHES, EVOLUTION_IDS, GENE_FAMILIES } from "@o27/data";
+import { BALANCE, EVOLUTION_BRANCHES, EVOLUTION_IDS } from "@o27/data";
 import type { EvolutionId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -11,7 +11,6 @@ import {
   evolutionEffect,
   evolutionTree,
   fillText,
-  geneTree,
   signedPercent,
   treeHeight,
 } from "./researchTree";
@@ -160,27 +159,6 @@ describe("la recherche militaire en arbre", () => {
     const state = { ...player(), drills: { fury: max, guard: 0, survival: 0, haste: 0 } };
     expect(nodes(drillTree(state, "fr")).find((n) => n.id === "fury")?.look).toBe("maxed");
     expect(drillEffect(state, "fr", "fury")).toBe("Attaque : +16 %");
-  });
-});
-
-describe("les gènes en arbre", () => {
-  it("avant les familles : seulement les gènes portés ; aucun, pas de branche", () => {
-    const state = player();
-    expect(geneTree({ ...state, mutations: [] }, "fr", false).branches).toEqual([]);
-    const tree = geneTree({ ...state, mutations: ["thrift"] }, "fr", false);
-    expect(nodes(tree).map((n) => n.id)).toEqual(["thrift"]);
-    expect(nodes(tree)[0]?.look).toBe("owned");
-  });
-
-  it("avec les familles : une branche par famille, porté ou manquant, et le compte", () => {
-    const mutations: PlayerState["mutations"] = ["thrift", "fastMetabolism"];
-    const state = { ...player(), mutations };
-    const tree = geneTree(state, "fr", true);
-    expect(tree.branches.map((b) => b.id)).toEqual([...GENE_FAMILIES]);
-    const metabolism = tree.branches.find((b) => b.id === "metabolism");
-    expect(metabolism?.count).toBe(`2/${String(BALANCE.genes.lineageGenes)}`);
-    expect(metabolism?.nodes.filter((n) => n.look === "owned")).toHaveLength(2);
-    expect(chosenNode(tree, null)?.look).toBe("owned");
   });
 });
 

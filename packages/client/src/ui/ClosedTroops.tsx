@@ -13,7 +13,7 @@ interface Props {
 }
 
 /**
- * Les cellules filles qui attendent encore leurs gènes, repliées sous celles qu'on peut faire
+ * Les cellules filles encore fermées, repliées sous celles qu'on peut faire
  * naître (ADR 0096) : elles ne noient pas la liste. Un toucher les déplie. Rien s'il n'y en a pas.
  */
 export function ClosedTroops({ count, lang, children }: Props) {

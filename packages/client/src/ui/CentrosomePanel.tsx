@@ -23,19 +23,17 @@ interface Props {
   readonly onOrder: (order: Order) => void;
   /** Ouvre l’onglet Évoluer, à la rubrique des troupes. */
   readonly onResearch: () => void;
-  /** Ouvre l’onglet Évoluer, à la rubrique des gènes : là où l'on débloque une cellule fille. */
-  readonly onGenes: () => void;
 }
 
 /**
  * Le Centrosome (ADR 0087, repensé par l'ADR 0096), de haut en bas : ce qu'on a et ce que cela
  * mange par heure ; ce qui naît, la file avec le temps qui reste et l'heure de fin ; les cellules
  * filles qu'on peut faire naître, une ligne chacune avec « +1 » ; enfin, repliées, celles qui
- * attendent encore leurs gènes, et le chemin du rang suivant, à rechercher au Réticulum (lot 3).
+ * restent fermées, et le chemin du rang suivant, à rechercher au Réticulum (lot 3).
  * Toucher une ligne ouvre sa fiche (attaque, défense, ce qu'elle
  * porte, ce qu'elle mange, le temps de naître) ; ses autres boutons sont dans la barre du bas.
  */
-export function CentrosomePanel({ state, lang, onOrder, onResearch, onGenes }: Props) {
+export function CentrosomePanel({ state, lang, onOrder, onResearch }: Props) {
   // À son palier ; une troupe des 27 chemins, seulement avec sa branche (RJ-04).
   const shown = TROOP_IDS.filter((id) => troopShown(state, id));
   const isOpen = (id: TroopId): boolean => troopUnlocked(state, id);
@@ -83,9 +81,7 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch, onGenes }: P
           {translate(lang, "research.seeDrills")} →
         </button>
       )}
-      {picked !== null && (
-        <TroopBar key={picked} {...{ state, lang, onOrder, onGenes }} troop={picked} />
-      )}
+      {picked !== null && <TroopBar key={picked} {...{ state, lang, onOrder }} troop={picked} />}
     </div>
   );
 }

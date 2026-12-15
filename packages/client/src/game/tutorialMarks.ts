@@ -21,7 +21,9 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   sheetAction: id("sheet-action"),
   // Le lien du refus « Il vous manque : Plasmide 1 », qui ouvre la fiche de l'organite (ADR 0104).
   missingOrganelle: `button${startsWith("need-")}`,
-  mutation: `button.mutation${startsWith("mutation-")}`,
+  // Un gène de la première ligne pas encore touché : un second toucher le reprendrait (ADR 0111).
+  mutation: `button.mutation:not(.is-picked)${startsWith("mutation-")}`,
+  mutationTake: id("mutation-take"),
   mutationConfirm: id("mutation-confirm"),
   place: `button.place:not(.place-prey)${startsWith("place-")}`,
   prey: `button.place-prey${startsWith("prey-")}`,

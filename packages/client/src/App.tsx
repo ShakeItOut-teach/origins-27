@@ -10,8 +10,6 @@ import {
   helpRequests,
   leviathanThreat,
   playerAnoxia,
-  nextMutationPrice,
-  mutationPool,
   nextOpening,
   rivalName as nameOfRival,
   describeCreature,
@@ -22,7 +20,8 @@ import { BALANCE } from "@o27/data";
 import type { BannerId, Order, OrganelleId, ResourceId, TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { GainFlights } from "./ui/GainFlights";
-import { MutationChoice } from "./ui/MutationChoice";
+import { ApexAnnounce } from "./ui/ApexAnnounce";
+import { firstRowChoice, geneRowReady } from "./game/geneGrid";
 import { cellScene } from "./cell/scene";
 import { TitlePage } from "./ui/TitlePage";
 import { LossNote } from "./ui/LossNote";
@@ -73,7 +72,7 @@ import { OrganelleOpener } from "./game/organelleOpener";
 import { BuildingNote } from "./ui/BuildingNote";
 import { ResourceIcon } from "./ui/icons";
 import { OrganelleGlyph } from "./ui/OrganelleGlyph";
-import { CellCanvas, MapView } from "./ui/OnDemandViews";
+import { CellCanvas, MapView, MutationChoice } from "./ui/OnDemandViews";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
 import { sheetShape } from "./game/sheetShape";
@@ -299,13 +298,9 @@ export function App({
   const chestsReady = (quests?.items ?? []).filter(
     (quest) => !quest.claimed && quest.progress >= quest.target,
   ).length;
-  // Une mutation à portée de main : la rubrique Gènes de l'onglet Évoluer le signale.
-  const mutationReady =
-    show("hunt") &&
-    state.mutationOffer === null &&
-    mutationPool(state).length > 0 &&
-    state.resources.proteins >= nextMutationPrice(state);
-  const choosing = !news.shown && state.mutationOffer !== null && show("mutationChoice");
+  // Une ligne de gènes à prendre : la rubrique Gènes de l'onglet Évoluer le signale (ADR 0111).
+  const mutationReady = show("hunt") && geneRowReady(state);
+  const choosing = !news.shown && firstRowChoice(state, show("mutationChoice"));
 
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
   const here = settlePlace(place, tabsContext);
@@ -937,13 +932,14 @@ export function App({
 
         {choosing && (
           <MutationChoice
-            options={state.mutationOffer}
+            state={state}
             families={show("genome")}
             lang={lang}
             community={community}
-            onChoose={(mutation) => store.send({ type: "chooseMutation", mutation })}
+            onOrder={(order) => store.send(order)}
           />
         )}
+        <ApexAnnounce {...{ store, state, lang }} waiting={news.shown || sheetOpen || choosing} />
       </main>
     </OrganelleOpener.Provider>
   );
@@ -1039,9 +1035,6 @@ function OrganelleSheet({
             onOrder={onOrder}
             onResearch={() => {
               onResearch("troops");
-            }}
-            onGenes={() => {
-              onResearch("genes");
             }}
           />
         )}

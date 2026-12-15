@@ -54,9 +54,9 @@ export const frTutorials = {
   "tuto.Build.goal": "Construisez votre premier organite.",
   "tuto.Build.know":
     "Chaque organite a un rôle. Le chiffre vert dit ce que vous gagnez par minute, même absent.",
-  "tuto.Mutate.title": "Choisir une mutation",
-  "tuto.Mutate.goal": "Choisissez votre première mutation.",
-  "tuto.Mutate.know": "Elle vaut pour toute la saison et change l’allure de votre créature.",
+  "tuto.Mutate.title": "Choisir vos gènes",
+  "tuto.Mutate.goal": "Prenez vos premiers gènes.",
+  "tuto.Mutate.know": "Ils valent pour toute la saison et changent l’allure de votre créature.",
   "tuto.Nucleus.title": "Monter le Noyau",
   "tuto.Nucleus.goal": "Montez le {o:nucleus} d’un niveau.",
   "tuto.Nucleus.know": "Aucun organite ne dépasse le niveau du {o:nucleus}. Montez-le d’abord.",
@@ -72,8 +72,7 @@ export const frTutorials = {
   "tuto.Divide.know": "Elles chassent, attaquent et défendent. Chacune mange sur vos réserves.",
   "tuto.Hunt.title": "Chasser une proie",
   "tuto.Hunt.goal": "Chassez une proie de la goutte.",
-  "tuto.Hunt.know":
-    "La chasse rapporte des {r:proteins} : elles paient les mutations. Touchez la bulle pour aider.",
+  "tuto.Hunt.know": "La chasse rapporte des {r:proteins}. Touchez la bulle pour aider.",
   "tuto.Chest.title": "Ouvrir un coffre",
   "tuto.Chest.goal": "Réussissez une quête, ouvrez son coffre.",
   "tuto.Chest.know": "Chaque jour, de nouvelles quêtes. Les coffres attendent dans le Stock.",
@@ -128,11 +127,11 @@ export const frTutorials = {
   "tuto.Genes.title": "Vos gènes",
   "tuto.Genes.goal": "Ouvrez vos gènes.",
   "tuto.Genes.know":
-    "Des gènes d’une même famille ouvrent une cellule fille de niveau 2, ce niveau une fois recherché. À {lineageGenes}\u00A0: une lignée, et son avantage.",
+    "Une colonne par famille. {lineageGenes} gènes d’une même famille, un par ligne\u00A0: une lignée, et son avantage.",
   "tuto.RankTwo.title": "Cellules filles, niveau 2",
   "tuto.RankTwo.goal": "Recherchez le niveau 2 des cellules filles.",
   "tuto.RankTwo.know":
-    "Chaque niveau de cellules filles demande des organites assez hauts, puis sa recherche. Ses cellules filles, plus fortes, s’ouvrent ensuite avec vos gènes.",
+    "Chaque niveau de cellules filles demande des organites assez hauts, puis sa recherche. Ses cellules filles, plus fortes, s’ouvrent alors.",
   "tuto.Companion.title": "Le compagnon",
   "tuto.Companion.goal": "Ouvrez la page du compagnon.",
   "tuto.Companion.know":

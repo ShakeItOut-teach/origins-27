@@ -36,13 +36,10 @@ const panel = (state: PlayerState): string =>
       lang: "fr",
       onOrder: nothing,
       onResearch: nothing,
-      onGenes: nothing,
     }),
   );
 const bar = (state: PlayerState, troop: TroopId): string =>
-  renderToStaticMarkup(
-    createElement(TroopBar, { state, lang: "fr", troop, onOrder: nothing, onGenes: nothing }),
-  );
+  renderToStaticMarkup(createElement(TroopBar, { state, lang: "fr", troop, onOrder: nothing }));
 const count = (html: string, pattern: RegExp): number => html.match(pattern)?.length ?? 0;
 
 /** Les ordres donnés l'un après l'autre, au même instant. */
@@ -62,15 +59,13 @@ describe("le Centrosome : ce qu'on peut faire naître d'abord, les cellules ferm
   const open = shown.filter((id) => troopUnlocked(state, id));
   const locked = shown.filter((id) => !troopUnlocked(state, id));
 
-  it("une ligne et un « +1 » par cellule fille ouverte ; les fermées ne sont pas dépliées", () => {
+  it("une ligne et un « +1 » par cellule fille ouverte ; sans gènes à attendre, aucune fermée (ADR 0111)", () => {
     expect(open.length).toBeGreaterThan(2);
-    expect(locked.length).toBeGreaterThan(2);
+    expect(locked).toEqual([]);
     const html = panel(state);
     expect(count(html, /data-testid="troop-pick-/g)).toBe(open.length);
     expect(count(html, /data-testid="train-[a-z]+"/g)).toBe(open.length);
-    for (const id of locked) expect(html).not.toContain(`data-testid="troop-row-${id}"`);
-    expect(html).toMatch(/aria-expanded="false"[^>]*data-testid="troops-closed"/);
-    expect(html).toContain(`Fermées · ${String(locked.length)}`);
+    expect(html).not.toContain('data-testid="troops-closed"');
   });
 
   it("la cellule choisie ouvre sa fiche : attaque, défense, ce qu'elle porte, ce qu'elle mange, sa naissance", () => {
@@ -161,15 +156,6 @@ describe("la file des naissances (ADR 0096)", () => {
 });
 
 describe("la barre de la cellule choisie", () => {
-  it("fermée : comment l'ouvrir, et le lien vers les gènes ; aucun bouton pour naître", () => {
-    const state = player(true);
-    const id = TROOP_IDS.find((t) => troopShown(state, t) && !troopUnlocked(state, t)) ?? "toxic";
-    const html = bar(state, id);
-    expect(html).toContain('data-testid="troop-how"');
-    expect(html).toContain(`data-testid="troop-genes-${id}"`);
-    expect(html).not.toContain(`train-${id}-max`);
-  });
-
   it("trop pauvre : « Naître » et « Max » éteints, et ce qui manque est dit à côté", () => {
     const html = bar(player(false), "hunter");
     expect(html).toMatch(/disabled=""[^>]*data-testid="train-hunter-max"/);

@@ -52,9 +52,9 @@ export const enTutorials = {
   "tuto.Build.goal": "Build your first organelle.",
   "tuto.Build.know":
     "Each organelle has a role. The green number is what you earn per minute, even away.",
-  "tuto.Mutate.title": "Choosing a mutation",
-  "tuto.Mutate.goal": "Choose your first mutation.",
-  "tuto.Mutate.know": "It lasts the whole season and changes how your creature looks.",
+  "tuto.Mutate.title": "Choosing your genes",
+  "tuto.Mutate.goal": "Take your first genes.",
+  "tuto.Mutate.know": "They last the whole season and change how your creature looks.",
   "tuto.Nucleus.title": "Raising the Nucleus",
   "tuto.Nucleus.goal": "Raise the {o:nucleus} one level.",
   "tuto.Nucleus.know": "No organelle goes above the {o:nucleus}’s level. Raise it first.",
@@ -70,7 +70,7 @@ export const enTutorials = {
   "tuto.Divide.know": "They hunt, attack and defend. Each one eats from your stores.",
   "tuto.Hunt.title": "Hunting prey",
   "tuto.Hunt.goal": "Hunt prey in the droplet.",
-  "tuto.Hunt.know": "Hunting brings {r:proteins}: they pay for mutations. Tap the bubble to help.",
+  "tuto.Hunt.know": "Hunting brings {r:proteins}. Tap the bubble to help.",
   "tuto.Chest.title": "Opening a chest",
   "tuto.Chest.goal": "Complete a quest, open its chest.",
   "tuto.Chest.know": "New quests every day. Chests wait in the Stock.",
@@ -124,11 +124,11 @@ export const enTutorials = {
   "tuto.Genes.title": "Your genes",
   "tuto.Genes.goal": "Open your genes.",
   "tuto.Genes.know":
-    "Genes of one family open a level 2 daughter cell, once that level is researched. At {lineageGenes}: a lineage, and its advantage.",
+    "One column per family. {lineageGenes} genes of one family, one per row: a lineage, and its advantage.",
   "tuto.RankTwo.title": "Daughter cells, level 2",
   "tuto.RankTwo.goal": "Research daughter cell level 2.",
   "tuto.RankTwo.know":
-    "Each daughter cell level asks for organelles high enough, then its research. Its stronger daughter cells then open with your genes.",
+    "Each daughter cell level asks for organelles high enough, then its research. Its stronger daughter cells then open.",
   "tuto.Companion.title": "The companion",
   "tuto.Companion.goal": "Open the companion page.",
   "tuto.Companion.know":
