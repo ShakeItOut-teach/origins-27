@@ -45,7 +45,7 @@ export const frTutorials = {
   "chapter.9.name": "L’océan s’organise",
   "chapter.10.name": "Les niveaux supérieurs",
   "chapter.11.name": "La crise",
-  "chapter.12.name": "La terre ferme",
+  "chapter.12.name": "La course à l’APEX",
 
   "tuto.Harvest.title": "Récolter",
   "tuto.Harvest.goal": "Touchez la cellule : récoltez {harvests} fois.",
@@ -169,7 +169,7 @@ export const frTutorials = {
   "tuto.Apex.title": "La course à l’APEX",
   "tuto.Apex.goal": "Ouvrez la course à l’APEX.",
   "tuto.Apex.know":
-    "Depuis la zone éclairée, avec un {o:nucleus} assez haut. Les premiers sortis des eaux gagnent le plus.",
+    "Depuis la zone éclairée, avec tous vos organites au niveau {apexLevel}. Les premiers sortis des eaux gagnent le plus.",
   "tuto.Museum.title": "Le Muséum",
   "tuto.Museum.goal": "Ouvrez le Muséum.",
   "tuto.Museum.know":

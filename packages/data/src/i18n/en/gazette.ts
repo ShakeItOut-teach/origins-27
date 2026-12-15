@@ -142,14 +142,14 @@ export const enGazette = {
 
   "label.apex": "APEX race",
   "apex.text":
-    "No aquatic form wins: to finish the season, your lineage must leave the water. It can from the sunlit zone, with all your organelles at level {n}.",
+    "No aquatic form wins: to finish the season, your lineage must leave the water. It can from the sunlight zone, with all your organelles at level {n}.",
   "apex.lineage": "Your genes are shaping",
   "apex.arrived": "already out of the water",
   "action.leaveWater": "Leave the water",
   "apex.going": "Your lineage is leaving the water",
   "apex.done": "Your lineage has set foot on dry land",
   "apex.place": "No. {n} out of the water",
-  "apex.needsZone": "You must first reach the sunlit zone.",
+  "apex.needsZone": "You must first reach the sunlight zone.",
   "apex.rewards": "Rewards on arrival",
   "apex.band": "Place {a}",
   "apex.bandTo": "Places {a} to {b}",

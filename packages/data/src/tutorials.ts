@@ -241,6 +241,7 @@ export const TUTORIAL_VALUES: Readonly<Record<string, number>> = {
   lineageGenes: BALANCE.genes.lineageGenes,
   adaptedGenes: BALANCE.crisis.adaptedGenes,
   seasonDays: SEASON_DAYS,
+  apexLevel: BALANCE.apex.allBuildingsLevel,
 };
 
 /** Les gestes comptés pour chaque tuto (règle C-17) : commencé, fini, passé. */

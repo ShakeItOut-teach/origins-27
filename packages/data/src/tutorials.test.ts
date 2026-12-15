@@ -118,6 +118,14 @@ describe("les tutos", () => {
     }
   });
 
+  it("la course à l'APEX demande tous les organites au niveau de l'APEX, plus le Noyau seul (BP-04)", () => {
+    expect(TUTORIAL_VALUES.apexLevel).toBe(BALANCE.apex.allBuildingsLevel);
+    for (const lang of texts) {
+      expect(lang["tuto.Apex.know"]).toContain("{apexLevel}");
+      expect(lang["tuto.Apex.know"]).not.toContain("{o:nucleus}");
+    }
+  });
+
   it("les minutes d'énergie tombent juste : un arrondi rendrait le texte faux", () => {
     expect(BALANCE.energy.regenSeconds % 60).toBe(0);
     expect(TUTORIAL_VALUES.energyMinutes).toBe(BALANCE.energy.regenSeconds / 60);

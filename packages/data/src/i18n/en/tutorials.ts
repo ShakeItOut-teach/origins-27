@@ -43,7 +43,7 @@ export const enTutorials = {
   "chapter.9.name": "The ocean organises",
   "chapter.10.name": "Higher levels",
   "chapter.11.name": "The crisis",
-  "chapter.12.name": "Dry land",
+  "chapter.12.name": "The race to APEX",
 
   "tuto.Harvest.title": "Harvesting",
   "tuto.Harvest.goal": "Tap the cell: harvest {harvests} times.",
@@ -162,7 +162,7 @@ export const enTutorials = {
   "tuto.Apex.title": "The race to APEX",
   "tuto.Apex.goal": "Open the race to APEX.",
   "tuto.Apex.know":
-    "From the sunlit zone, with a high enough {o:nucleus}. The first out of the water win the most.",
+    "From the sunlight zone, with all your organelles at level {apexLevel}. The first out of the water win the most.",
   "tuto.Museum.title": "The Museum",
   "tuto.Museum.goal": "Open the Museum.",
   "tuto.Museum.know": "At season’s end, your species enters it as it is. Your plates remain.",
