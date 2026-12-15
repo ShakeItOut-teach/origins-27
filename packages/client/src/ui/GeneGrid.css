@@ -82,7 +82,7 @@
 }
 
 .gene-grid-cell:focus-visible {
-  outline: 3px solid var(--iodine);
+  outline: 3px solid var(--gamboge);
   outline-offset: 2px;
 }
 
@@ -176,11 +176,6 @@
   color: var(--ink-soft);
 }
 
-.gene-grid-cell.look-discarded .glyph,
-.gene-grid-cell.look-locked .glyph {
-  --glyph-wash-opacity: 0.2;
-}
-
 /* « Écarté » : le mot en italique, dans une étiquette en pointillé. */
 .gene-grid-cell.look-discarded .gene-grid-word {
   border-style: dashed;
@@ -247,14 +242,4 @@
 .gene-grid-sample {
   width: 32px;
   height: 12px;
-}
-
-/*
- * Au palier 2, Évoluer n'a que la rubrique Gènes : pas de rangée de rubriques, et la colonne des
- * repères (`InfoRail.css`) flotte sur le titre. Au téléphone, le titre lui laisse sa place.
- */
-@media (max-width: 1099px) {
-  .page:has(.info-rail):not(:has(.rubrics)) .research-body:has(.genes) .research-head {
-    padding-left: calc(var(--touch) + var(--space-2));
-  }
 }
