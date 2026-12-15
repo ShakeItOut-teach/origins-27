@@ -63,12 +63,21 @@ export interface TournamentCombat {
   readonly defenderLeft: number;
 }
 
+/**
+ * Pourquoi le troisième point va à un camp : ses troupes restantes valent plus (`left`) ; à
+ * égalité, il est sorti des eaux le premier (`landedAt`) ; à la même heure, sa place est la plus
+ * petite (`slot`). Choix de Claude, spécification du tournoi, partie 7.
+ */
+export type ThirdPointReason = "left" | "landedAt" | "slot";
+
 /** Une rencontre : les deux combats, les troupes restantes et les points, dans l'ordre (A, B). */
 export interface TournamentMeeting {
   readonly slots: readonly [number, number];
   readonly combats: readonly [TournamentCombat, TournamentCombat];
   readonly left: readonly [number, number];
   readonly points: readonly [number, number];
+  /** Le troisième point : le camp qui le prend (0 : A, 1 : B) et pourquoi. */
+  readonly third: { readonly to: 0 | 1; readonly by: ThirdPointReason };
 }
 
 /** Ce que valent des troupes : chaque cellule, sa puissance plus sa défense (le classement « Troupes »). */
@@ -165,11 +174,19 @@ function combat(attacker: TournamentFighter, defender: TournamentFighter): Tourn
 }
 
 /**
- * Qui prend le dernier point quand les troupes restantes sont égales : le premier sorti des
- * eaux, puis la plus petite place (choix de Claude, spécification du tournoi, partie 7).
+ * Qui prend le dernier point : les troupes restantes qui valent le plus ; à égalité, le premier
+ * sorti des eaux, puis la plus petite place (choix de Claude, spécification du tournoi, partie 7).
  */
-function earlier(one: TournamentEntry, other: TournamentEntry): boolean {
-  return one.landedAt !== other.landedAt ? one.landedAt < other.landedAt : one.slot < other.slot;
+function thirdPoint(
+  left: readonly [number, number],
+  one: TournamentEntry,
+  other: TournamentEntry,
+): TournamentMeeting["third"] {
+  if (left[0] !== left[1]) return { to: left[0] > left[1] ? 0 : 1, by: "left" };
+  if (one.landedAt !== other.landedAt) {
+    return { to: one.landedAt < other.landedAt ? 0 : 1, by: "landedAt" };
+  }
+  return { to: one.slot < other.slot ? 0 : 1, by: "slot" };
 }
 
 /** Une rencontre entre deux APEX déjà préparés. */
@@ -183,13 +200,15 @@ export function fighterMeeting(
     first.attackerLeft + second.defenderLeft,
     first.defenderLeft + second.attackerLeft,
   ];
-  const lastToOne = left[0] !== left[1] ? left[0] > left[1] : earlier(one.entry, other.entry);
-  const toOne = (first.attackerWon ? 1 : 0) + (second.attackerWon ? 0 : 1) + (lastToOne ? 1 : 0);
+  const third = thirdPoint(left, one.entry, other.entry);
+  const toOne =
+    (first.attackerWon ? 1 : 0) + (second.attackerWon ? 0 : 1) + (third.to === 0 ? 1 : 0);
   return {
     slots: [one.entry.slot, other.entry.slot],
     combats: [first, second],
     left,
     points: [toOne, 3 - toOne],
+    third,
   };
 }
 

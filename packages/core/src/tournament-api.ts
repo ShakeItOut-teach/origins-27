@@ -25,5 +25,6 @@ export type {
   TournamentCombat,
   TournamentEntry,
   TournamentMeeting,
+  ThirdPointReason,
   TournamentUnit,
 } from "./tournament";

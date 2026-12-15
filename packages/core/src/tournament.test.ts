@@ -46,6 +46,20 @@ describe("une rencontre du tournoi", () => {
     );
   });
 
+  it("le troisième point va toujours à un camp, avec sa raison, et compte dans les points", () => {
+    fc.assert(
+      fc.property(someEntry(1), someEntry(2), (one, other) => {
+        const meeting = tournamentMeeting(one, other);
+        const [attack, defence] = meeting.combats;
+        const combats = (attack.attackerWon ? 1 : 0) + (defence.attackerWon ? 0 : 1);
+        expect(meeting.points[0]).toBe(combats + (meeting.third.to === 0 ? 1 : 0));
+        const tied = meeting.left[0] === meeting.left[1];
+        expect(meeting.third.by === "left").toBe(!tied);
+        if (meeting.third.by === "slot") expect(one.landedAt).toBe(other.landedAt);
+      }),
+    );
+  });
+
   it("A contre B est le miroir de B contre A", () => {
     fc.assert(
       fc.property(someEntry(1), someEntry(2), (one, other) => {
@@ -54,6 +68,7 @@ describe("une rencontre du tournoi", () => {
         expect(back.points).toEqual([there.points[1], there.points[0]]);
         expect(back.left).toEqual([there.left[1], there.left[0]]);
         expect(back.combats).toEqual([there.combats[1], there.combats[0]]);
+        expect(back.third).toEqual({ to: 1 - there.third.to, by: there.third.by });
       }),
       { numRuns: 300 },
     );
@@ -87,6 +102,8 @@ describe("une rencontre du tournoi", () => {
     // Les mêmes troupes de part et d'autre : le troisième point au premier sorti des eaux.
     expect(meeting.left[0]).toBe(meeting.left[1]);
     expect(meeting.points).toEqual([2, 1]);
+    // Le gabarit fait sortir la place 1 des eaux avant la place 2.
+    expect(meeting.third).toEqual({ to: 0, by: "landedAt" });
   });
 
   it("troupes restantes égales : le premier sorti des eaux, puis la plus petite place", () => {
@@ -94,9 +111,13 @@ describe("une rencontre du tournoi", () => {
     const late = entry(1, { ...bare, landedAt: 500 });
     const early = entry(2, { ...bare, landedAt: 100 });
     expect(tournamentMeeting(late, early).points).toEqual([1, 2]);
+    expect(tournamentMeeting(late, early).third).toEqual({ to: 1, by: "landedAt" });
+    expect(tournamentMeeting(early, late).third).toEqual({ to: 0, by: "landedAt" });
     const twin = entry(9, { ...bare, landedAt: 500 });
     expect(tournamentMeeting(late, twin).points).toEqual([2, 1]);
+    expect(tournamentMeeting(late, twin).third).toEqual({ to: 0, by: "slot" });
     expect(tournamentMeeting(twin, late).points).toEqual([1, 2]);
+    expect(tournamentMeeting(twin, late).third).toEqual({ to: 1, by: "slot" });
   });
 
   it("les troupes restantes se comptent en valeur, pas une à une", () => {
@@ -106,6 +127,8 @@ describe("une rencontre du tournoi", () => {
     const each = BALANCE.troops.guardian.power + BALANCE.troops.guardian.defense;
     const kept = 100 - Math.floor((100 * BALANCE.rivals.combat.minLossPercent) / 100);
     expect(tournamentMeeting(guardians, empty).left).toEqual([2 * kept * each, 0]);
+    expect(tournamentMeeting(guardians, empty).third).toEqual({ to: 0, by: "left" });
+    expect(tournamentMeeting(empty, guardians).third).toEqual({ to: 1, by: "left" });
     // Moins de cellules, mais plus fortes : c'est la valeur qui prend le dernier point.
     const few = entry(3, { troops: partyOf({ guardian: 40 }), wall: 0 });
     const many = entry(4, { troops: partyOf({ hunter: 120 }), wall: 0 });
