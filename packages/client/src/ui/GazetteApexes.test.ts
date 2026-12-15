@@ -38,6 +38,7 @@ describe("la une de la Gazette", () => {
       createElement(GazetteHeadline, {
         lang: "fr",
         headline: { kind: "apexLanded", name: "Humanus 9", lineage: "pterosaur", me: false },
+        land: false,
       }),
     );
     expect(html).toContain('src="/apex/pterosaur.webp"');
@@ -49,11 +50,12 @@ describe("la une de la Gazette", () => {
       createElement(GazetteHeadline, {
         lang: "en",
         headline: { kind: "apexLanded", name: "X", lineage: "ankylosaur", me: true },
+        land: false,
       }),
     );
     expect(words(mine)).toContain("New APEX: your lineage sets foot on dry land");
     const calm = renderToStaticMarkup(
-      createElement(GazetteHeadline, { lang: "fr", headline: null }),
+      createElement(GazetteHeadline, { lang: "fr", headline: null, land: false }),
     );
     expect(calm).not.toContain("<img");
   });

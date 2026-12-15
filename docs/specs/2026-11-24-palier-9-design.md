@@ -56,6 +56,15 @@ sous la mer (200 : deux fois plus), et elle les lit sous un nom de terre.
 Le moteur décide (`onLand`, `landGainPercent`, `gatherOffer`, `leviathanOffer`) ; l'écran choisit
 le nom par `zoneEventKeys` (`packages/client/src/game/eventNames.ts`).
 
+Tout ce qui parle d'un événement à l'APEX suit le nom de terre : le repère et la fiche sur la
+carte, la liste des événements, la fiche d'un gisement en fleur (« Prairie en fleur : récolte
++100 % »), les alertes (nuée de cendres, grand prédateur à portée), la note d'une frappe, les
+rapports, le coffre gagné contre lui (« Coffre du grand prédateur »), la garde affaiblie d'un
+rival et la ligne du détail d'un combat (« par les cendres »), et les nouvelles de la Gazette.
+Les formes de terre sont dans `LAND_WORD_KEYS` (`packages/data/src/i18n/keys.ts`), l'écran les
+choisit par `landWordKey`. Le texte de la Gazette copié pour Discord garde le nom de mer : ceux
+qui le lisent là sont surtout sous la mer, et c'est ce nom qu'ils voient sur leur carte.
+
 ## Les alliances
 
 - **Six bannières** : [ABY] Les Abyssaux, [KRK] Le Kraken, [MER] La Mer, [TOX] Les Toxiques,

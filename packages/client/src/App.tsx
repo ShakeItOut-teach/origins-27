@@ -43,6 +43,7 @@ import {
 } from "./game/text";
 import type { Lang } from "./game/text";
 import { noteMove } from "./game/noteMove";
+import { strikeNoteKey } from "./game/eventNames";
 import { ALARM_FLASH_MS, screenAlarm } from "./game/attack";
 import {
   moveTo,
@@ -517,7 +518,7 @@ export function App({
         <ScreenNotes
           t={t}
           lang={lang}
-          now={state.now}
+          state={state}
           upcoming={show("calendar") ? upcoming : null}
           crisis={crisis}
           anoxia={anoxia}
@@ -782,9 +783,7 @@ export function App({
             role="status"
             data-testid="leviathan-note"
           >
-            <strong>
-              {beastNote.repelled ? t("event.leviathan.repelled") : t("event.leviathan.struck")}
-            </strong>
+            <strong>{t(strikeNoteKey(state, beastNote.repelled))}</strong>
             {!beastNote.repelled && (
               <span className="chest-loot">
                 {(["sugar", "bricks", "proteins"] as const).map((id) => (

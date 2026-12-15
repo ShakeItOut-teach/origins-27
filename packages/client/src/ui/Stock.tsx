@@ -1,3 +1,4 @@
+import { onLand } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
@@ -219,7 +220,7 @@ function StockSheet(props: {
               const id = items.chests[index] ?? String(index);
               return (
                 <li key={id}>
-                  {chestName(chest, t)}
+                  {chestName(chest, t, onLand(state))}
                   {fresh.chests.includes(id) && dot}
                 </li>
               );

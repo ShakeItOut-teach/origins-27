@@ -1,4 +1,4 @@
-import { MICRO, gazette } from "@o27/core";
+import { MICRO, gazette, onLand } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { FOSSIL_AGES, SEASON_DAYS } from "@o27/data";
 import type { TextKey } from "@o27/data";
@@ -51,7 +51,7 @@ export function GazetteSheet({ state, lang, onClose }: Props) {
           .replace("{day}", String(Math.min(paper.day, SEASON_DAYS)))
           .replace("{total}", String(SEASON_DAYS))}
       </p>
-      <GazetteHeadline lang={lang} headline={paper.headline} />
+      <GazetteHeadline lang={lang} headline={paper.headline} land={onLand(state)} />
       <p className="sheet-role" data-testid="gazette-left">
         {paper.daysLeft > 0
           ? t("gazette.daysLeft").replace("{n}", String(paper.daysLeft))
@@ -112,7 +112,7 @@ export function GazetteSheet({ state, lang, onClose }: Props) {
           <h3 className="sheet-title">{t("gazette.briefs")}</h3>
           <ul className="gazette-briefs" data-testid="gazette-briefs">
             {paper.briefs.map((news, index) => (
-              <li key={`${news.kind}-${String(index)}`}>{newsText(lang, news)}</li>
+              <li key={`${news.kind}-${String(index)}`}>{newsText(lang, news, onLand(state))}</li>
             ))}
           </ul>
         </>

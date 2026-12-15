@@ -18,11 +18,14 @@ function LineageFigure({ lineage, className }: { lineage: ApexLineage; className
 export function GazetteHeadline({
   lang,
   headline,
+  land,
 }: {
   readonly lang: Lang;
   readonly headline: GazetteNews | null;
+  /** Un APEX lit sa Gazette depuis la terre ferme (ADR 0115). */
+  readonly land: boolean;
 }) {
-  const text = headline === null ? translate(lang, "gazette.calm") : newsText(lang, headline);
+  const text = headline === null ? translate(lang, "gazette.calm") : newsText(lang, headline, land);
   if (headline?.kind !== "apexLanded") {
     return (
       <p className="gazette-headline" data-testid="gazette-headline">

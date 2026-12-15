@@ -1,8 +1,9 @@
-import { capacity, depositLeft, gatherOffer, othersTaken } from "@o27/core";
+import { capacity, depositLeft, gatherOffer, onLand, othersTaken } from "@o27/core";
 import type { Deposit, PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { depositBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
+import { landWordKey } from "../game/eventNames";
 import { formatAmount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon } from "./icons";
@@ -59,7 +60,7 @@ export function DepositSheet(props: {
         <p className="sheet-level" data-testid="deposit-event">
           {deposit.id.startsWith("v:") && <span className="badge">{t("label.eventDeposit")}</span>}
           {offer.bloomPercent > 0 &&
-            ` ${t("label.blooming").replace("{n}", String(offer.bloomPercent))}`}
+            ` ${t(landWordKey(onLand(state), "label.blooming")).replace("{n}", String(offer.bloomPercent))}`}
         </p>
       )}
 

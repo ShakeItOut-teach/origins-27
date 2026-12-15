@@ -1,12 +1,14 @@
-import { rivalName } from "@o27/core";
+import { onLand, rivalName } from "@o27/core";
 import type { Battle, PlayerState, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
+import { landWordKey } from "./eventNames";
 import { translate } from "./text";
 import type { Lang } from "./text";
 
 /** Le titre d'un rapport : ce qui s'est passé, et avec qui. */
 export function reportTitle(lang: Lang, state: PlayerState, report: Report): string {
-  const t = (key: TextKey): string => translate(lang, key);
+  // Un APEX lit les frappes et la chasse du grand prédateur sous leur nom de terre (ADR 0115).
+  const t = (key: TextKey): string => translate(lang, landWordKey(onLand(state), key));
   const outcome = report.won ? "won" : "lost";
   switch (report.kind) {
     case "raid":

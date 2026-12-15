@@ -3,9 +3,11 @@
  * la fourchette du moteur. Une espèce humaine : sa défense espionnée, sinon le signe « inconnue ».
  * Les mots et les signes viennent des textes (`t`).
  */
-import { guardEstimate } from "@o27/core";
+import { guardEstimate, onLand } from "@o27/core";
 import type { PlayerState, Rival } from "@o27/core";
 import type { TextKey } from "@o27/data";
+
+import { landWordKey } from "./eventNames";
 
 type Translate = (key: TextKey) => string;
 
@@ -27,4 +29,9 @@ export function guardLine(
   if (intel !== undefined && intel.defense > 0) return String(intel.defense);
   if (rival.human) return t("label.guardUnknown");
   return knowsGuard ? String(guard) : guardRangeText(t("label.guardSpan"), guard);
+}
+
+/** Une garde affaiblie par la zone sans oxygène ; par les cendres, pour un APEX (ADR 0115). */
+export function weakenedKey(state: PlayerState): TextKey {
+  return landWordKey(onLand(state), "state.weakened");
 }
