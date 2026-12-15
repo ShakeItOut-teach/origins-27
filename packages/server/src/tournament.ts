@@ -9,8 +9,7 @@
  */
 import {
   apexMeetings,
-  NO_PATHS,
-  partyOf,
+  readTournamentFame,
   seasonEndOf,
   tournamentFame,
   tournamentMeasure,
@@ -18,20 +17,22 @@ import {
 } from "@o27/core";
 import type {
   BannerStanding,
-  FoePaths,
-  TournamentEntry,
+  ThirdPointReason,
   TournamentFame,
   TournamentMeasure,
   TournamentMeeting,
-  TournamentUnit,
   WorldTournamentInput,
 } from "@o27/core";
-import { APEX_LINEAGES, BALANCE, BANNER_IDS, PATH_FORKS, PATH_IDS, TROOP_IDS } from "@o27/data";
-import type { ApexLineage, BannerId } from "@o27/data";
+import { BALANCE } from "@o27/data";
 import { isRecord, unreadable } from "./db";
 import type { DbClient } from "./db";
 import { json, serverError } from "./http";
 import type { GameResponse } from "./http";
+import { readEntries, readStandings } from "./tournament-read";
+import type { StandingView, TournamentStandings } from "./tournament-read";
+
+export { readEntries, readEntry } from "./tournament-read";
+export type { StandingView, TournamentStandings } from "./tournament-read";
 
 export interface TournamentDeps {
   readonly db: DbClient;
@@ -42,28 +43,6 @@ export interface TournamentDeps {
   /** La graine du monde : les organismes simulés en viennent (règle B-26). */
   readonly worldSeed: number;
   readonly log: (error: unknown) => void;
-}
-
-/** Une ligne du classement, telle qu'elle est gardée et lue : ni instant ni entrée. */
-export interface StandingView {
-  readonly slot: number;
-  readonly name: string;
-  readonly lineage: ApexLineage;
-  readonly banner: BannerId | null;
-  readonly human: boolean;
-  readonly points: number;
-  readonly won: number;
-  readonly rank: number;
-}
-
-/** Le classement d'un monde, gardé sur sa ligne de `clotures_monde`. */
-export interface TournamentStandings {
-  /** Les organismes simulés ont joué (moins de 50 humains). */
-  readonly simulated: boolean;
-  /** Les places des humains du monde : de quoi refaire les mêmes participants à la lecture. */
-  readonly humains: readonly number[];
-  readonly standings: readonly StandingView[];
-  readonly banners: readonly BannerStanding[];
 }
 
 /** Un combat d'une rencontre, du point de vue du joueur ; `won` : il l'a gagné. */
@@ -80,6 +59,12 @@ export interface MeetingView {
   readonly points: readonly [number, number];
   readonly left: readonly [number, number];
   readonly combats: readonly [CombatView, CombatView];
+  /**
+   * Le troisième point, tel que le moteur l'a donné : `mine`, il va au joueur ; `by`, pourquoi
+   * (`left` : les troupes restantes qui valent le plus ; à égalité, `landing` : le premier sorti
+   * des eaux ; à la même heure, `slot` : la plus petite place). L'écran ne le recalcule pas.
+   */
+  readonly third: { readonly mine: boolean; readonly by: ThirdPointReason };
 }
 
 /** Ce que lit le chemin `tournoi` (`null` : avant la fermeture, ou sans partie dans la clôture). */
@@ -91,112 +76,15 @@ export type TournamentView =
       readonly simulated: boolean;
       readonly standings: readonly StandingView[];
       readonly banners: readonly BannerStanding[];
-      /** Le Hall of Fame du monde ; `null` si le monde a été compté sans tournoi. */
-      readonly hallOfFame: Readonly<Record<string, unknown>> | null;
+      /**
+       * Le Hall of Fame du monde, relu par `readTournamentFame` ; `null` si le monde a été compté
+       * sans tournoi, ou s'il est illisible (au journal).
+       */
+      readonly hallOfFame: TournamentFame | null;
       /** La ligne du joueur ; `null` s'il n'est pas APEX. */
       readonly me: StandingView | null;
       readonly meetings: readonly MeetingView[];
     };
-
-const isCount = (value: unknown): value is number =>
-  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-
-const isLineage = (value: unknown): value is ApexLineage =>
-  APEX_LINEAGES.some((lineage) => lineage === value);
-
-const isBanner = (value: unknown): value is BannerId =>
-  BANNER_IDS.some((banner) => banner === value);
-
-/**
- * Ses cellules : des sortes connues, chacune un nombre. Une sorte absente compte zéro : une
- * entrée écrite avant l'arrivée d'une sorte nouvelle se relit toujours (règle B-20).
- */
-function readParty(value: unknown): TournamentEntry["troops"] | null {
-  if (!isRecord(value)) return null;
-  const known = Object.entries(value).every(
-    ([id, count]) => TROOP_IDS.some((troop) => troop === id) && isCount(count),
-  );
-  return known ? partyOf(value) : null;
-}
-
-/** Ses branches : des fourches connues, chacune une branche connue ou nulle ; absente, nulle. */
-function readPaths(value: unknown): FoePaths | null {
-  if (!isRecord(value)) return null;
-  const known = Object.entries(value).every(
-    ([fork, path]) =>
-      PATH_FORKS.some((one) => one === fork) &&
-      (path === null || PATH_IDS.some((one) => one === path)),
-  );
-  return known ? { ...NO_PATHS, ...(value as Partial<FoePaths>) } : null;
-}
-
-function readUnit(value: unknown): TournamentUnit | null {
-  return isRecord(value) && isCount(value.attack) && isCount(value.defense)
-    ? { attack: value.attack, defense: value.defense }
-    : null;
-}
-
-/** Son identité : sa place, son espèce, sa lignée, sa bannière, sa sortie des eaux. */
-function hasIdentity(value: Readonly<Record<string, unknown>>): boolean {
-  return (
-    isCount(value.slot) &&
-    typeof value.name === "string" &&
-    value.name.length <= 200 &&
-    isLineage(value.lineage) &&
-    (value.banner === null || isBanner(value.banner)) &&
-    typeof value.human === "boolean" &&
-    isCount(value.landedAt)
-  );
-}
-
-/**
- * Une entrée du tournoi, telle que le serveur l'a écrite (`tournamentEntry`), vérifiée champ par
- * champ avant d'être jouée (règle C-01) ; `null` si elle est abîmée.
- */
-export function readEntry(value: unknown): TournamentEntry | null {
-  if (!isRecord(value) || !hasIdentity(value)) return null;
-  const troops = readParty(value.troops);
-  const paths = readPaths(value.paths);
-  const apex = readUnit(value.apex);
-  const hero = value.hero === null ? null : readUnit(value.hero);
-  const { attackPercent, defensePercent, lossesPercent, wall } = value;
-  if (
-    troops === null ||
-    paths === null ||
-    apex === null ||
-    (value.hero !== null && hero === null) ||
-    typeof attackPercent !== "number" ||
-    typeof defensePercent !== "number" ||
-    typeof lossesPercent !== "number" ||
-    ![attackPercent, defensePercent, lossesPercent].every(Number.isFinite) ||
-    !isCount(wall)
-  ) {
-    return null;
-  }
-  return {
-    ...(value as unknown as TournamentEntry),
-    troops,
-    paths,
-    attackPercent,
-    defensePercent,
-    lossesPercent,
-    wall,
-    apex,
-    hero,
-  };
-}
-
-/** Les entrées relues de la base ; une entrée nulle (pas APEX) ou abîmée (journalisée) part. */
-export function readEntries(rows: readonly unknown[], log: (error: unknown) => void) {
-  const entries: TournamentEntry[] = [];
-  for (const row of rows) {
-    if (row === null || row === undefined) continue;
-    const entry = readEntry(row);
-    if (entry === null) log(unreadable("tournoi"));
-    else entries.push(entry);
-  }
-  return entries;
-}
 
 /**
  * Ce que le compte d'un monde écrit pour le tournoi (`p_tournoi` de `ecrire_monde_compte`) : le
@@ -229,53 +117,6 @@ export function tournamentRecord(input: WorldTournamentInput): {
   };
 }
 
-function isStanding(value: unknown): value is StandingView {
-  return (
-    isRecord(value) &&
-    isCount(value.slot) &&
-    typeof value.name === "string" &&
-    isLineage(value.lineage) &&
-    (value.banner === null || isBanner(value.banner)) &&
-    typeof value.human === "boolean" &&
-    isCount(value.points) &&
-    isCount(value.won) &&
-    isCount(value.rank)
-  );
-}
-
-function isBannerStanding(value: unknown): value is BannerStanding {
-  return (
-    isRecord(value) &&
-    isBanner(value.banner) &&
-    isCount(value.points) &&
-    isCount(value.apexes) &&
-    isCount(value.best) &&
-    isCount(value.rank)
-  );
-}
-
-/** Le classement gardé, relu (règle C-01). */
-function readStandings(value: unknown): TournamentStandings {
-  if (
-    !isRecord(value) ||
-    typeof value.simulated !== "boolean" ||
-    !Array.isArray(value.humains) ||
-    !value.humains.every(isCount) ||
-    !Array.isArray(value.standings) ||
-    !value.standings.every(isStanding) ||
-    !Array.isArray(value.banners) ||
-    !value.banners.every(isBannerStanding)
-  ) {
-    throw unreadable("lire_tournoi");
-  }
-  return {
-    simulated: value.simulated,
-    humains: value.humains,
-    standings: value.standings,
-    banners: value.banners,
-  };
-}
-
 /** Une rencontre, du point de vue du joueur (le premier de la rencontre). */
 function meetingView(meeting: TournamentMeeting): MeetingView {
   const [attack, defence] = meeting.combats;
@@ -287,14 +128,25 @@ function meetingView(meeting: TournamentMeeting): MeetingView {
       { force: attack.force, guard: attack.guard, won: attack.attackerWon },
       { force: defence.force, guard: defence.guard, won: !defence.attackerWon },
     ],
+    third: { mine: meeting.third.to === 0, by: meeting.third.by },
   };
 }
 
+const isPlace = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+
+/** Le Hall of Fame du monde, relu ; nul s'il n'y en a pas, nul et au journal s'il est abîmé. */
+function worldFame(deps: TournamentDeps, value: unknown): TournamentFame | null {
+  if (value === null || value === undefined) return null;
+  const fame = readTournamentFame(value);
+  if (fame === null) deps.log(unreadable("lire_tournoi"));
+  return fame;
+}
+
 function tournamentView(deps: TournamentDeps, data: unknown): TournamentView {
-  if (!isRecord(data) || !isCount(data.monde) || data.monde < 1 || !isCount(data.place)) {
-    throw unreadable("lire_tournoi");
-  }
-  const world = data.monde;
+  if (!isRecord(data)) throw unreadable("lire_tournoi");
+  const { monde: world, place } = data;
+  if (!isPlace(world) || world < 1 || !isPlace(place)) throw unreadable("lire_tournoi");
   if (data.classement === null) return { world, counted: false };
   const kept = readStandings(data.classement);
   if (!Array.isArray(data.entrees)) throw unreadable("lire_tournoi");
@@ -304,14 +156,13 @@ function tournamentView(deps: TournamentDeps, data: unknown): TournamentView {
     seasonStart: deps.seasonStart,
     humanSlots: kept.humains,
   };
-  const place = data.place;
   return {
     world,
     counted: true,
     simulated: kept.simulated,
     standings: kept.standings,
     banners: kept.banners,
-    hallOfFame: isRecord(data.palmares) ? data.palmares : null,
+    hallOfFame: worldFame(deps, data.palmares),
     me: kept.standings.find((row) => row.slot === place && row.human) ?? null,
     meetings: input.entries.length === 0 ? [] : apexMeetings(input, place).map(meetingView),
   };

@@ -6,6 +6,8 @@ import {
   advance,
   createPlayer,
   DAY_MS,
+  partyOf,
+  readTournamentFame,
   tournamentEntry,
   tournamentFame,
   tournamentMeasure,
@@ -96,6 +98,27 @@ describe("une entrée du tournoi, relue de la base", () => {
     expect(TROOP_IDS.every((id) => entry.troops[id] >= 0)).toBe(true);
     const meeting = tournamentMeeting(entry, apexEntry(3));
     expect(meeting.points[0] + meeting.points[1]).toBe(3);
+  });
+
+  it("un champ inconnu ne passe pas : l'entrée est refaite champ par champ (C-01)", () => {
+    const entry = apexEntry(3);
+    const good = stored(entry) as Record<string, unknown>;
+    const read = readEntry({
+      ...good,
+      compte: "compte-secret",
+      apex: { ...(good.apex as object), slot: 9 },
+      troops: { ...(good.troops as object) },
+    });
+    expect(read).toEqual(entry);
+    expect(JSON.stringify(read)).not.toContain("compte");
+    expect(JSON.stringify(read)).not.toContain('"slot":9');
+    // Une fourche inconnue rend l'entrée illisible ; une fourche absente vaut « aucune branche ».
+    expect(readEntry({ ...good, paths: { wings: null } })).toBeNull();
+    expect(readEntry({ ...good, paths: {} })?.paths).toEqual({
+      breath: null,
+      sense: null,
+      body: null,
+    });
   });
 
   it("une entrée abîmée ne l'est pas (C-01)", () => {
@@ -194,7 +217,43 @@ describe("le chemin tournoi", () => {
       world.standings.find((row) => row.slot === 5)?.points,
     );
     expect(view.hallOfFame).toEqual(JSON.parse(JSON.stringify(tournamentFame(world))));
+    // L'appareil le relit comme le serveur : tel quel (F-01).
+    expect(readTournamentFame(view.hallOfFame)).toEqual(view.hallOfFame);
     expect(t.logs).toEqual([]);
+  });
+
+  it("le classement et le Hall of Fame sont refaits champ par champ : un champ inconnu part", async () => {
+    const t = setup();
+    t.db.answer("lire_tournoi", () => {
+      const row = counted(5);
+      const kept = row.classement as { standings: object[]; banners: object[] };
+      const fame = row.palmares as { champion: object };
+      return {
+        ...row,
+        classement: {
+          ...kept,
+          compte: "compte-secret",
+          standings: kept.standings.map((one) => ({ ...one, landedAt: 1 })),
+          banners: kept.banners.map((one) => ({ ...one, compte: "compte-secret" })),
+        },
+        palmares: { ...fame, compte: "compte-secret", champion: { ...fame.champion, slot: 5 } },
+      };
+    });
+    const reply = await readTournament(t.deps, "joueur-1");
+    expect(reply.status).toBe(200);
+    expect(reply.body).not.toContain("compte-secret");
+    expect(reply.body).not.toContain("landedAt");
+    expect(t.logs).toEqual([]);
+  });
+
+  it("un Hall of Fame abîmé va au journal ; le reste se lit, sans lui", async () => {
+    const t = setup();
+    t.db.answer("lire_tournoi", () => ({ ...counted(5), palmares: { winner: "aby" } }));
+    const view = (await read(t)).body.tournament;
+    if (view === null || !view.counted) throw new Error("tournoi non compté");
+    expect(view.hallOfFame).toBeNull();
+    expect(view.meetings).toHaveLength(2);
+    expect(t.logs).toHaveLength(1);
   });
 
   it("une rencontre se lit du point de vue du joueur : il attaque, puis il défend", async () => {
@@ -214,7 +273,32 @@ describe("le chemin tournoi", () => {
         { force: first.force, guard: first.guard, won: first.attackerWon },
         { force: second.force, guard: second.guard, won: !second.attackerWon },
       ],
+      third: { mine: meeting.third.to === 0, by: meeting.third.by },
     });
+  });
+
+  it("le troisième point est dit par le serveur, avec sa raison (F-01, B-03)", async () => {
+    // Deux APEX nus, sortis des eaux au même instant : les troupes sont égales, la place décide.
+    const bare = (slot: number) =>
+      apexEntry(slot, {
+        troops: partyOf(),
+        wall: 0,
+        apex: { attack: 0, defense: 0 },
+        hero: null,
+        landedAt: 7,
+      });
+    const t = setup();
+    t.db.answer("lire_tournoi", () => counted(4, [bare(4), bare(6)]));
+    const view = (await read(t)).body.tournament;
+    if (view === null || !view.counted) throw new Error("tournoi non compté");
+    expect(view.meetings[0]?.third).toEqual({ mine: true, by: "slot" });
+    const other = setup();
+    other.db.answer("lire_tournoi", () => counted(6, [bare(4), bare(6)]));
+    const seen = (await read(other)).body.tournament;
+    if (seen === null || !seen.counted) throw new Error("tournoi non compté");
+    expect(seen.meetings[0]?.third).toEqual({ mine: false, by: "slot" });
+    // Les points disent la même chose : deux combats gagnés en défense, et le troisième point.
+    expect(view.meetings[0]?.points).toEqual([2, 1]);
   });
 
   it("ne rend jamais l'entrée d'un autre, ni un identifiant de compte (B-18, C-09)", async () => {
