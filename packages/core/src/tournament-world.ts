@@ -7,7 +7,7 @@ import { BANNER_IDS } from "@o27/data";
 import type { ApexLineage, BannerId } from "@o27/data";
 import { fighterMeeting, tournamentFighter } from "./tournament";
 import { simulatedEntries, simulatedPlay } from "./tournament-simulated";
-import type { TournamentEntry } from "./tournament";
+import type { TournamentEntry, TournamentMeeting } from "./tournament";
 
 /** Ce que le tournoi d'un monde reçoit. */
 export interface WorldTournamentInput {
@@ -166,6 +166,22 @@ function bannerStandings(standings: readonly TournamentStanding[]): BannerStandi
   return rows
     .sort((one, other) => other.points - one.points || one.best - other.best)
     .map((row, index) => ({ ...row, rank: index + 1 }));
+}
+
+/**
+ * Les rencontres d'un APEX contre chacun des autres, de son point de vue, par place croissante :
+ * ce que la page du tournoi lui montre. Les mêmes participants que `worldTournament`, donc
+ * exactement ses points du classement ; vide si sa place n'est pas au tournoi. Une rencontre
+ * par adversaire : le coût d'un seul APEX, jamais celui du monde (règle B-22).
+ */
+export function apexMeetings(input: WorldTournamentInput, slot: number): TournamentMeeting[] {
+  const { entries } = participants(input);
+  const mine = entries.find((one) => one.slot === slot);
+  if (mine === undefined) return [];
+  const me = tournamentFighter(mine);
+  return entries
+    .filter((other) => other.slot !== slot)
+    .map((other) => fighterMeeting(me, tournamentFighter(other)));
 }
 
 /** Le tournoi d'un monde, à la fermeture. */

@@ -385,7 +385,7 @@ export { readPolitics } from "./crowd";
 export { tournamentMeeting } from "./tournament";
 export { apexUnit, heroUnit, tournamentEntry } from "./tournament-entry";
 export { simulatedEntries, simulatedPlay } from "./tournament-simulated";
-export { worldTournament } from "./tournament-world";
+export { apexMeetings, worldTournament } from "./tournament-world";
 export type {
   BannerStanding,
   TournamentStanding,
