@@ -1,10 +1,14 @@
 /**
- * Une entrée du tournoi des APEX pour les tests : cent cellules de rang 1, une membrane, aucune
+ * Pour les tests du tournoi des APEX. Une entrée : cent cellules de rang 1, une membrane, aucune
  * unité ni bonus. Chaque test n'écrit que ce qui le distingue.
  */
+import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import { partyOf } from "./hunt";
+import { ZONE_COUNT } from "./ocean";
+import { createPlayer } from "./player";
 import { NO_PATHS } from "./paths";
 import type { TournamentEntry } from "./tournament";
+import type { PlayerState } from "./types";
 
 export function entry(slot: number, more: Partial<TournamentEntry> = {}): TournamentEntry {
   return {
@@ -22,6 +26,23 @@ export function entry(slot: number, more: Partial<TournamentEntry> = {}): Tourna
     wall: 1,
     apex: { attack: 0, defense: 0 },
     hero: null,
+    ...more,
+  };
+}
+
+const LEVEL = BALANCE.apex.allBuildingsLevel;
+
+/** Un APEX : tout au niveau 20, la dernière zone, sorti des eaux à la troisième place. */
+export function apexPlayer(more: Partial<PlayerState> = {}): PlayerState {
+  const base = createPlayer(7, 0, 1000);
+  const all = Object.fromEntries(ORGANELLE_IDS.map((id) => [id, LEVEL]));
+  return {
+    ...base,
+    tier: BALANCE.apex.tier,
+    zone: ZONE_COUNT - 1,
+    organelles: { ...base.organelles, ...all },
+    apex: { endsAt: 5_000, place: 3 },
+    troops: partyOf({ hunter: 200, guardian: 30 }),
     ...more,
   };
 }
