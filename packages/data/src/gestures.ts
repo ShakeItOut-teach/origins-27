@@ -42,7 +42,8 @@ import { UPDATE_GESTURES } from "./updates";
  * l’activant ; `autoHarvestUnderstood` : « J’ai compris » coché, elle ne s’ouvrira plus sur cet
  * appareil (ADR 0101). `buildingHomeLink` : un lien « On y trouve » de la fiche d’un bâtiment touché,
  * qui mène à l’onglet qui l’accueille ; `missingBuildingLink` : un bâtiment nommé par le refus
- * « Il vous manque » touché, qui ouvre sa fiche (ADR 0104). `rankPathLink` : au Centrosome, le
+ * « Il vous manque » touché, qui ouvre sa fiche (ADR 0104) ; `missingMoreLink` : son « et n autres »
+ * touché, qui mène à la liste complète (course à l’APEX). `rankPathLink` : au Centrosome, le
  * chemin du rang suivant des cellules filles touché, qui mène à sa recherche au Réticulum (lot 3).
  */
 export const GESTURES = [
@@ -109,6 +110,7 @@ export const GESTURES = [
   "autoHarvestUnderstood",
   "buildingHomeLink",
   "missingBuildingLink",
+  "missingMoreLink",
   "rankPathLink",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,

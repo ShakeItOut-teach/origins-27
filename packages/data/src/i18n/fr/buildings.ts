@@ -23,7 +23,10 @@ export const frBuildings = {
   "refusal.missing": "Il vous manque\u00A0: {list}",
   "refusal.missingItem": "{o} {n}",
   "refusal.missingJoin": ", ",
+  "refusal.missingMoreOne": "et un autre",
+  "refusal.missingMore": "et {n} autres",
   "building.houses": "On y trouve",
   "gesture.buildingHomeLink": "Fiche d’un organite\u00A0: «\u00A0On y trouve\u00A0» touché",
   "gesture.missingBuildingLink": "Refus\u00A0: organite manquant touché",
+  "gesture.missingMoreLink": "Refus\u00A0: «\u00A0et n autres\u00A0» touché",
 } as const;

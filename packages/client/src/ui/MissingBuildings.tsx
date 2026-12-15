@@ -16,6 +16,12 @@ interface Props {
    * sous la phrase, pour se lire d'un coup d'œil au téléphone.
    */
   readonly columns?: boolean;
+  /** Peu de place (un bloc collé) : les `limit` premiers nommés, puis « et n autres ». */
+  readonly limit?: number;
+  /** « et n autres » devient un lien qui mène à la liste complète, ailleurs sur la page. */
+  readonly onMore?: () => void;
+  /** Pour qu'un « et n autres » puisse mener ici. */
+  readonly id?: string;
 }
 
 /**
@@ -23,15 +29,20 @@ interface Props {
  * que le joueur touche le bouton. Chaque bâtiment nommé est un lien qui ouvre sa fiche, sur la
  * page même. Plusieurs bâtiments se suivent : « Paroi 8, Estomac 7 » ; ils passent alors sous
  * « Il vous manque : », sur une ligne à eux, chacun gardant sa virgule quand la ligne se coupe.
- * Rien ne manque : rien.
+ * Une longue liste dans peu de place : les premiers, puis « et 12 autres », un lien vers la liste
+ * complète quand la page en a une. Rien ne manque : rien.
  */
-export function MissingBuildings({ lang, missing, onLeave, columns = false }: Props) {
+export function MissingBuildings(props: Props) {
+  const { lang, missing, onLeave, columns = false, onMore } = props;
   const open = useOpenOrganelle();
-  const parts = missingParts(lang, missing);
+  const parts = missingParts(lang, missing, props.limit);
   if (parts === null) return null;
+  // Dans peu de place (`limit`), la phrase reste sur la ligne des bâtiments : une rangée de moins.
+  const several = props.limit === undefined && parts.items.length > 1;
   return (
     <p
-      className={`missing-buildings${parts.items.length > 1 ? " is-several" : ""}${columns ? " is-columns" : ""}`}
+      id={props.id}
+      className={`missing-buildings${several ? " is-several" : ""}${columns ? " is-columns" : ""}`}
       data-testid="missing-buildings"
     >
       <span className="missing-buildings-lead">{parts.before}</span>
@@ -51,6 +62,21 @@ export function MissingBuildings({ lang, missing, onLeave, columns = false }: Pr
           {index < parts.items.length - 1 && parts.join}
         </span>
       ))}
+      {/* L'espace d'avant se lit à voix haute ; à l'écran, l'écart de la rangée le donne. */}
+      {parts.more !== null &&
+        (onMore === undefined ? (
+          <span className="missing-buildings-more"> {parts.more}</span>
+        ) : (
+          <button
+            type="button"
+            className="link-button missing-buildings-more"
+            data-testid="missing-more"
+            onClick={onMore}
+          >
+            {" "}
+            {parts.more}
+          </button>
+        ))}
       {parts.after}
     </p>
   );

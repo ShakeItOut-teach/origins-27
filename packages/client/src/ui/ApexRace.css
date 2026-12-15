@@ -97,3 +97,11 @@
 .apex-lineage .fossil-figure {
   max-width: 22rem;
 }
+
+/*
+ * La liste complète des organites qui manquent, où mène « et n autres » du bloc collé : elle
+ * s'arrête sous la barre des compteurs et la rangée des rubriques, épinglées en haut.
+ */
+.apex-lineage ~ .missing-buildings {
+  scroll-margin-top: calc(var(--counters-room) + var(--space-2) + var(--touch) + var(--space-4));
+}

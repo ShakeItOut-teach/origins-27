@@ -73,6 +73,24 @@ describe("la sortie des eaux, collée en bas (ADR 0085, G-13, G-20)", () => {
     expect(html).not.toContain('data-testid="missing-brief"');
   });
 
+  it("au téléphone, sans défiler : le bloc collé nomme les premiers organites qui manquent", () => {
+    setScience(false);
+    const html = departure(racer({}, { wall: 9, golgi: 3, cilia: LEVEL - 1 }));
+    // Le moins avancé d'abord, en liens vers leur fiche ; les autres comptés.
+    expect(words(html)).toContain("Il vous manque\u00A0: Emballeur 20, Paroi 20 et un autre");
+    expect(html).toContain('data-testid="need-golgi"');
+    expect(html).toContain('data-testid="need-wall"');
+    expect(html).not.toContain('data-testid="need-cilia"');
+    // Le refus se lit avant le bouton (G-13).
+    expect(html.indexOf("missing-buildings")).toBeLessThan(html.indexOf("apex-go"));
+    // Deux manquent : les deux nommés, rien de compté.
+    const two = words(departure(racer({}, { wall: 9, golgi: 3 })));
+    expect(two).toContain("Il vous manque\u00A0: Emballeur 20, Paroi 20");
+    expect(two).not.toContain("autre");
+    // Tout au niveau : rien à nommer.
+    expect(departure(racer())).not.toContain("missing-buildings");
+  });
+
   it("la zone retient : elle est dite d'abord", () => {
     const html = departure(racer({ zone: ZONE_COUNT - 2 }, { wall: 9 }));
     expect(words(html)).toContain("Il faut d’abord atteindre la zone éclairée.");

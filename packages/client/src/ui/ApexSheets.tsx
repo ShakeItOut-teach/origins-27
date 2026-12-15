@@ -2,10 +2,11 @@ import { MICRO, apexArrivals, apexLineage, museumPlate, seasonOver } from "@o27/
 import type { MuseumPlate, PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { apexFigureSrc } from "../game/apexFigure";
 import { apexPath } from "../game/apexRace";
 import { noteGesture } from "../game/gestures";
+import { reducedMotion } from "../game/motion";
 import { NO_FILTER, filterPlates } from "../game/museumFilter";
 import { formatAmount, formatCountdown, formatOrdinal, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -25,9 +26,9 @@ interface Props {
 }
 
 /**
- * La course à l'APEX : la lignée que les gènes dessinent, les organites encore sous le niveau
- * demandé, les récompenses, puis la jauge et la sortie des eaux, collées en bas de l'écran
- * (ADR 0085).
+ * La course à l'APEX : la lignée que les gènes dessinent, le rôle de la page, les organites encore
+ * sous le niveau demandé, les récompenses, puis la jauge et la sortie des eaux, collées en bas de
+ * l'écran (ADR 0085).
  */
 export function ApexSheet(
   props: Props & {
@@ -40,6 +41,7 @@ export function ApexSheet(
   const t = (key: TextKey): string => translate(lang, key);
   const lineage = apexLineage(state);
   const apex = state.apex;
+  const listId = useId();
   let from = 1;
   const bands = RULES.rewards.map((band) => {
     const first = from;
@@ -53,7 +55,6 @@ export function ApexSheet(
       closeLabel={t("action.close")}
       onClose={onClose}
     >
-      <p className="sheet-role">{t("apex.text").replace("{n}", String(RULES.allBuildingsLevel))}</p>
       <aside className="fossil apex-lineage" data-testid="apex-lineage" data-lineage={lineage}>
         <p className="gazette-kicker">{t("apex.lineage")}</p>
         {/* L'image de la lignée (ADR 0065). Le nom la décrit déjà. */}
@@ -64,10 +65,17 @@ export function ApexSheet(
         <p>{t(`lineage.${lineage}.text`)}</p>
       </aside>
       {/*
+       * La gravure d'abord, puis le rôle de la page : au téléphone, elle reste visible à l'ouverture
+       * au-dessus du départ collé, même quand il nomme la zone et les organites qui manquent.
+       */}
+      <p className="sheet-role">{t("apex.text").replace("{n}", String(RULES.allBuildingsLevel))}</p>
+      {/*
        * Le chemin (G-38) : chaque organite sous le niveau de l'APEX, un lien vers sa fiche. Sous
        * la gravure, que le téléphone montre ainsi dès l'ouverture, au-dessus du départ collé.
        */}
-      {apex === null && <MissingBuildings lang={lang} missing={apexPath(state).missing} columns />}
+      {apex === null && (
+        <MissingBuildings lang={lang} missing={apexPath(state).missing} columns id={listId} />
+      )}
       <p className="sheet-level" data-testid="apex-arrived">
         {apexArrivals(state, state.now)} {t("apex.arrived")}
       </p>
@@ -109,10 +117,30 @@ export function ApexSheet(
         ))}
       </ul>
       {apex === null && (
-        <ApexDeparture state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
+        <ApexDeparture
+          state={state}
+          lang={lang}
+          onOrder={onOrder}
+          onOpenStore={onOpenStore}
+          onMoreMissing={() => {
+            showList(listId);
+          }}
+        />
       )}
     </SheetFrame>
   );
+}
+
+/**
+ * « et n autres », touché dans le bloc collé : le geste est compté (règle C-17), la liste complète
+ * monte juste sous la rangée des rubriques (ApexRace.css), et le clavier passe à son premier lien.
+ */
+function showList(id: string): void {
+  noteGesture("missingMoreLink");
+  const list = document.getElementById(id);
+  if (list === null) return;
+  list.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+  list.querySelector("button")?.focus({ preventScroll: true });
 }
 
 const MUSEUM_KEY = "o27.museum";

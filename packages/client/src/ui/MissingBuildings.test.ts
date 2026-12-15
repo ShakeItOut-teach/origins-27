@@ -70,3 +70,44 @@ describe("le refus qui dit le chemin, avant de toucher (ADR 0104, G-38)", () => 
     expect(render([])).toBe("");
   });
 });
+
+describe("une longue liste en peu de place : les premiers, puis « et n autres » (G-13, G-38)", () => {
+  const all = [
+    { organelle: "wall", level: 20 },
+    { organelle: "lysosome", level: 20 },
+    { organelle: "golgi", level: 20 },
+    { organelle: "cilia", level: 20 },
+  ] as const;
+
+  it("nomme les premiers en liens, et dit combien d'autres manquent", () => {
+    setScience(false);
+    const html = renderToStaticMarkup(
+      createElement(MissingBuildings, { lang: "fr", missing: all, limit: 2 }),
+    );
+    expect(words(html)).toBe("Il vous manque\u00A0: Paroi 20, Estomac 20 et 2 autres");
+    expect(html).toContain('data-testid="need-wall"');
+    expect(html).not.toContain('data-testid="need-golgi"');
+    // Peu de place : la phrase reste sur la ligne des bâtiments.
+    expect(html).toContain('class="missing-buildings"');
+    // Sans liste complète où mener, « et 2 autres » reste un texte.
+    expect(html).not.toContain('data-testid="missing-more"');
+  });
+
+  it("« et n autres » mène à la liste complète quand la page en a une", () => {
+    setScience(false);
+    const html = renderToStaticMarkup(
+      createElement(MissingBuildings, {
+        lang: "fr",
+        missing: all,
+        limit: 3,
+        onMore: () => undefined,
+      }),
+    );
+    expect(html).toMatch(
+      /<button type="button" class="link-button[^"]*" data-testid="missing-more"/,
+    );
+    expect(words(html)).toBe(
+      "Il vous manque\u00A0: Paroi 20, Estomac 20, Emballeur 20 et un autre",
+    );
+  });
+});

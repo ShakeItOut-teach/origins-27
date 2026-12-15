@@ -42,6 +42,8 @@ describe("la fiche de la course à l'APEX (BP-04)", () => {
     expect(html).toContain('data-testid="need-golgi"');
     expect(html).toContain('data-testid="need-wall"');
     expect(html).toContain("is-columns");
+    // La gravure avant le rôle : visible à l'ouverture, au-dessus du départ collé.
+    expect(html.indexOf('data-testid="apex-lineage"')).toBeLessThan(html.indexOf("sheet-role"));
     // Le départ est le dernier morceau de la fiche : collé en bas, il ne cache rien après lui.
     expect(html.indexOf('data-testid="apex-rewards"')).toBeLessThan(
       html.indexOf('data-testid="apex-departure"'),

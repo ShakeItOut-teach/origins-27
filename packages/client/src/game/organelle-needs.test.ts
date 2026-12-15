@@ -62,6 +62,7 @@ describe("le refus en morceaux, chaque bâtiment un lien (ADR 0104)", () => {
       ],
       join: ", ",
       after: "",
+      more: null,
     });
     const english = missingParts("en", [{ organelle: "junctions", level: 1 }]);
     expect(english?.before).toBe("You are missing: ");
@@ -70,6 +71,25 @@ describe("le refus en morceaux, chaque bâtiment un lien (ADR 0104)", () => {
 
   it("ne dit rien quand rien ne manque", () => {
     expect(missingParts("fr", [])).toBeNull();
+  });
+
+  it("une liste trop longue pour la place : les premiers, puis combien d'autres", () => {
+    setScience(false);
+    const four = [
+      { organelle: "wall", level: 20 },
+      { organelle: "lysosome", level: 20 },
+      { organelle: "golgi", level: 20 },
+      { organelle: "cilia", level: 20 },
+    ] as const;
+    const parts = missingParts("fr", four, 2);
+    expect(parts?.items.map((item) => item.organelle)).toEqual(["wall", "lysosome"]);
+    expect(parts?.more).toBe("et 2 autres");
+    expect(missingParts("fr", four, 3)?.more).toBe("et un autre");
+    expect(missingParts("en", four, 2)?.more).toBe("and 2 more");
+    expect(missingParts("en", four, 3)?.more).toBe("and one more");
+    // Tout tient : personne de caché, rien à ajouter.
+    expect(missingParts("fr", four, 4)?.more).toBeNull();
+    expect(missingParts("fr", four)?.more).toBeNull();
   });
 });
 

@@ -8,6 +8,7 @@ import { fillText } from "../game/researchTree";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CostLine } from "./CostLine";
+import { MissingBuildings } from "./MissingBuildings";
 import { MissingHint } from "./MissingHint";
 import { StorageHint } from "./StorageHint";
 import "./ApexRace.css";
@@ -19,8 +20,7 @@ interface Props {
 
 /**
  * La jauge de l'APEX, « le 20 sur 20 » (BP-04) : une marque par organite, pleine pour chacun au
- * niveau, et le compte en toutes lettres à côté (G-57). Au-dessus du bouton, elle dit aussi
- * pourquoi il reste éteint ; les organites qui manquent sont nommés dans la page, en liens.
+ * niveau, et le compte en toutes lettres à côté (G-57).
  */
 function ApexGauge({ state, lang }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
@@ -54,20 +54,27 @@ function ApexGauge({ state, lang }: Props) {
   );
 }
 
+/** Au plus autant d'organites nommés dans le bloc collé : il garde la gravure visible au téléphone. */
+const NAMED = 2;
+
 /**
  * Sortir des eaux, collé en bas de l'écran (ADR 0085) : la jauge, ce qui retient encore, le prix
  * et le bouton se voient sans défiler. Un bouton éteint dit juste au-dessus pourquoi (G-13) : la
- * jauge pour les organites, la zone d'abord ; les ressources qui manquent, une fois le reste prêt.
+ * zone d'abord, puis les premiers organites qui manquent, en liens (G-38), « et n autres » menant
+ * à la liste complète ; les ressources qui manquent, une fois le reste prêt.
  */
 export function ApexDeparture(
   props: Props & {
     readonly onOrder: (order: Order) => boolean;
     /** Ouvre la fiche de la Réserve, quand elle est trop petite pour le prix. */
     readonly onOpenStore: () => void;
+    /** Mène à la liste complète des organites qui manquent, plus haut dans la page. */
+    readonly onMoreMissing?: () => void;
   },
 ) {
   const { state, lang, onOpenStore } = props;
   const offer = apexOffer(state);
+  const missing = apexPath(state).missing;
   const short = RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id]);
   return (
     <div className="apex-departure" data-testid="apex-departure">
@@ -77,6 +84,12 @@ export function ApexDeparture(
           {translate(lang, "apex.needsZone")}
         </p>
       )}
+      <MissingBuildings
+        lang={lang}
+        missing={missing}
+        limit={NAMED}
+        {...(props.onMoreMissing === undefined ? {} : { onMore: props.onMoreMissing })}
+      />
       <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
       {offer.blocked === null && <MissingHint state={state} cost={offer.cost} lang={lang} brief />}
       <CostLine
