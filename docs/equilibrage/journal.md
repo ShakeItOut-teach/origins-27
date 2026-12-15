@@ -3431,3 +3431,67 @@ des tests. Les quarante cibles de
 des eaux coûte 200 000 de sucre au lieu de 20 000 ; les organismes simulés sortent à partir du
 jour 25, douze par jour. Ce qu'il a bâti, ses chantiers en cours et une place déjà obtenue
 restent. Aucune saison réelle n'est ouverte aujourd'hui.
+
+## 2026-12-15 — Ce que gagne un APEX : plus de coffre, des événements de terre deux fois plus riches (ADR 0115)
+
+**Intentions** (décisions du propriétaire, ADR 0115) :
+
+1. « donner des ressources c'est pas utile » : prendre pied sur la terre ferme ne donne plus de
+   coffre (décision 1). `apex.rewards` est retiré de `BALANCE` et de son schéma.
+2. « on peut faire un x2 sur les évènements sur la terre ferme » (décision 5, option 35A) : un
+   APEX reste sur la même carte ; les événements qui le touchent lui rapportent
+   `events.land.gainPercent` = **200** % de ce qu'ils rapportent sous la mer. Ce qui double :
+   la récolte dans un gisement d'éruption ou d'efflorescence (le gisement ne perd que ce qu'il
+   aurait perdu sous la mer), le supplément d'une efflorescence sur un gisement ordinaire (+50 %
+   devient +100 %), les protéines du coffre du Léviathan. Ce qui reste : force et frappes du
+   Léviathan, énergie et accélérateur rendus, zone anoxique (une gêne). Détail : spécification
+   du palier 9, « Sur la terre ferme ».
+
+**Changements**, un à la fois :
+
+| Variable                  | Avant                                                                   | Après      |
+| ------------------------- | ----------------------------------------------------------------------- | ---------- |
+| `apex.rewards`            | 1ʳᵉ place : 20 accél., 20 000 ATP… ; 151ᵉ à 500ᵉ : 1 accél., 1 000 ATP… | **retiré** |
+| `events.land.gainPercent` | (n'existait pas : 100 pour tous)                                        | **200**    |
+
+**Mesure** — robot au rythme humain (`simulateHuman`, dix connexions par jour), graines 1 à 10,
+monde 27, place 4 ; médiane (min–max). Trois passages : avant (le coffre), après la décision 1,
+après la décision 5. « Après l'arrivée » compte les récoltes lancées une fois la lignée sur la
+terre ferme ; « butin » est ce que les cellules rapportent (en unités), avant le débordement de
+la réserve.
+
+| Profil                    | Mesure                                 | Avant (coffre)       | Sans coffre          | Sans coffre, terre ×2   |
+| ------------------------- | -------------------------------------- | -------------------- | -------------------- | ----------------------- |
+| pilleur (6 pillages/jour) | APEX : jour · place                    | 25 (24–25) · 5 (1–5) | inchangé             | inchangé                |
+|                           | Accélérateurs au soir du jour 27       | 14 (12–22)           | 1,5 (0–2)            | 1,5 (0–2)               |
+|                           | Récoltes d'événement après l'arrivée   | 27,5 (25–29)         | 28 (26–29)           | 29 (28–31)              |
+|                           | Butin d'événement après l'arrivée      | 186 000 (163–199 k)  | 188 000 (157–199 k)  | **386 000 (358–394 k)** |
+|                           | Réserves au soir du jour 27 (3 sortes) | 3 388 000            | 3 399 000            | 3 422 000               |
+|                           | Réserve pleine à l'ouverture, dès J10  | 49 à 64 sur 180      | inchangé             | inchangé                |
+| présent (2 pillages/jour) | APEX : jour · place                    | 27 · 32 (29–35)      | inchangé             | inchangé                |
+|                           | Accélérateurs au soir du jour 27       | 6 (6–7)              | 0 (0–1)              | 0 (0–1)                 |
+|                           | Récoltes d'événement après l'arrivée   | 4 (2–9)              | 4 (2–9)              | 5 (3–9)                 |
+|                           | Butin d'événement après l'arrivée      | 28 900 (10,9–71,9 k) | 28 900 (10,9–71,9 k) | **67 300 (31,4–137 k)** |
+|                           | Réserve pleine à l'ouverture, dès J10  | 6 à 15 sur 180       | inchangé             | inchangé                |
+
+Le présent sur la graine des tests (graine 7) : réserve pleine 15 sur 180 avant comme après
+(seuil 18). Les cibles des robots (`packages/bots`, 98 tests) passent sans changement. Aucun
+robot ne vainc de Léviathan après son arrivée sur ces dix saisons : le doublement de ses
+protéines n'est mesuré que par les tests du moteur et du serveur.
+
+**Ce qui reste, signalé à `equilibrage` :**
+
+- **La réserve plafonne le doublement.** Le pilleur arrive avec des réserves presque pleines
+  (3,4 millions sur les trois sortes au soir du jour 27, avant comme après) : le butin double,
+  mais ce qui entre en réserve ne grandit presque pas ; le reste déborde. « Ultra abondantes »
+  se voit dans ce que les cellules rapportent, pas encore dans ce que le joueur garde. Si le
+  propriétaire veut le sentir, la piste est la réserve sur la terre ferme, pas le pourcentage.
+- **Peu de jours sur la terre ferme.** Les APEX arrivent au jour 24 à 27 : le doublement ne joue
+  que deux à trois jours pour le pilleur, quelques heures pour le présent.
+- **Le coffre retiré** n'emportait presque que des accélérateurs (12 à 20 pour le pilleur) :
+  rien d'autre à bâtir après tout au rang 20, ses ressources débordaient déjà.
+
+**Ce qu'un joueur en ligne verra.** La fiche de la course à l'APEX ne montre plus les
+récompenses par place ; l'arrivée ne donne plus de coffre (un coffre déjà gagné reste). Sur la
+terre ferme, les événements portent un nom de terre dans la fiche des événements et rapportent
+deux fois plus. Aucune saison réelle n'est ouverte aujourd'hui.

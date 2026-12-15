@@ -40,6 +40,22 @@ l'heure : tous les joueurs voient les mêmes événements, et rien n'est stocké
   joueur des abysses subit en moyenne une zone anoxique sur deux saisons, et un Léviathan deux
   saisons sur trois.
 
+### Sur la terre ferme (ADR 0115, décision 5)
+
+Une lignée sortie des eaux (un APEX : `apex.place > 0`) reste sur la même carte. Les mêmes
+événements la touchent, mais lui rapportent `events.land.gainPercent` % de ce qu'ils rapportent
+sous la mer (200 : deux fois plus), et elle les lit sous un nom de terre.
+
+| Événement     | Nom de terre (FR · EN)                  | Ce qui double pour l'APEX                                                                                                     | Ce qui reste tel quel                                      |
+| ------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Éruption      | Éruption volcanique · Volcanic eruption | Chaque récolte dans un de ses gisements rapporte le double ; le gisement ne perd que ce qu'il aurait perdu sous la mer.       | Le nombre et la place des gisements ; ce qu'ils perdent.   |
+| Efflorescence | Prairie en fleur · Meadow in bloom      | Ses gisements rapportent le double ; sur un gisement ordinaire de sa zone, son supplément de récolte double (+50 % → +100 %). | Ses gisements ne se vident toujours pas.                   |
+| Léviathan     | Grand prédateur · Great predator        | Les protéines de son coffre, quand on le vainc.                                                                               | Sa force, ses frappes, l'énergie et l'accélérateur rendus. |
+| Zone anoxique | Nuée de cendres · Ash cloud             | Rien : c'est une gêne.                                                                                                        | La production perdue, la garde affaiblie des organismes.   |
+
+Le moteur décide (`onLand`, `landGainPercent`, `gatherOffer`, `leviathanOffer`) ; l'écran choisit
+le nom par `zoneEventKeys` (`packages/client/src/game/eventNames.ts`).
+
 ## Les alliances
 
 - **Six bannières** : [ABY] Les Abyssaux, [KRK] Le Kraken, [MER] La Mer, [TOX] Les Toxiques,
