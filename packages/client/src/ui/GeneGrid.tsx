@@ -56,7 +56,11 @@ export function GeneGrid({ grid, bands, families, opens, shown, lang, onTouch }:
           >
             <ol className="gene-grid-cells">
               {row.cells.map((cell) => (
-                <li key={cell.id} className={cell.trait === null ? undefined : traitClass(cell)}>
+                <li
+                  key={cell.id}
+                  className={cell.trait === null ? undefined : traitClass(cell)}
+                  data-trait={traitName(cell)}
+                >
                   <GeneMedallion
                     cell={cell}
                     shown={cell.id === shown}
@@ -81,9 +85,15 @@ export function GeneGrid({ grid, bands, families, opens, shown, lang, onTouch }:
 }
 
 /** La tige qui descend d'un gène pris vers la ligne suivante : pleine ou double, selon son trait. */
+/** Le trait qui passe par un gène pris : le premier ou le second (lu aussi par les tests). */
+function traitName(cell: GeneCell): "first" | "second" | undefined {
+  if (cell.look !== "owned" || cell.trait === null) return undefined;
+  return cell.trait === 0 ? "first" : "second";
+}
+
 function traitClass(cell: GeneCell): string | undefined {
-  if (cell.look !== "owned") return undefined;
-  return cell.trait === 0 ? "has-trait-first" : "has-trait-second";
+  const trait = traitName(cell);
+  return trait === undefined ? undefined : `has-trait-${trait}`;
 }
 
 /** Un médaillon de la grille : l'icône gravée du gène dans son cercle, puis son nom et son mot. */
@@ -106,6 +116,7 @@ function GeneMedallion(props: {
       aria-current={shown ? "true" : undefined}
       aria-label={cellLabel(cell, lang)}
       data-testid={`gene-${cell.id}`}
+      data-look={cell.look}
       onClick={() => {
         onTouch(cell);
       }}
@@ -169,7 +180,7 @@ function TraitBand({ segments }: { readonly segments: readonly TraitSegment[] })
 function TraitLegend({ lang }: { readonly lang: Lang }) {
   const sample = { x1: 0, y1: 6, x2: 32, y2: 6 };
   return (
-    <p className="gene-grid-legend">
+    <p className="gene-grid-legend" data-testid="gene-grid-legend">
       <span>
         <svg className="gene-grid-sample" viewBox="0 0 32 12" aria-hidden="true">
           <line className="gene-grid-trait" {...sample} />

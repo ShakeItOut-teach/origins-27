@@ -55,12 +55,12 @@ describe("la rubrique Gènes : la grille", () => {
   it("trois lignes de quatre médaillons ; la ligne ouverte en haut, les autres au cadenas", () => {
     const html = panel(player());
     expect(html.match(/data-testid="gene-row-\d"/g)).toHaveLength(3);
-    expect(html.match(/class="gene-grid-cell /g)).toHaveLength(12);
+    expect(html.match(/data-look="/g)).toHaveLength(12);
     // Chaque gène a son icône gravée ; un gène fermé porte le cadenas gravé (G-01, G-07).
     expect(html.match(/data-glyph="gene-[a-zA-Z]+"/g)).toHaveLength(12);
     expect(html.match(/data-glyph="screen-lock"/g)).toHaveLength(8);
-    expect(html.match(/gene-grid-cell look-open/g)).toHaveLength(4);
-    expect(html.match(/gene-grid-cell look-locked/g)).toHaveLength(8);
+    expect(html.match(/data-look="open"/g)).toHaveLength(4);
+    expect(html.match(/data-look="locked"/g)).toHaveLength(8);
     expect(html).toContain('data-testid="gene-row-opens-2"');
     expect(html).toContain("S’ouvre au jour");
     expect(html).toContain('data-testid="mutation-take"');
@@ -69,14 +69,14 @@ describe("la rubrique Gènes : la grille", () => {
 
   it("une ligne prise : deux gènes pris et leur trait, deux écartés, la légende des traits", () => {
     const html = panel(player({ mutations: ["swiftCilia", "thickWall"] }));
-    expect(html.match(/gene-grid-cell look-owned/g)).toHaveLength(2);
-    expect(html.match(/gene-grid-cell look-discarded/g)).toHaveLength(2);
+    expect(html.match(/data-look="owned"/g)).toHaveLength(2);
+    expect(html.match(/data-look="discarded"/g)).toHaveLength(2);
     expect(html.match(/>Écarté</g)).toHaveLength(2);
     expect(html).toContain(">1er trait<");
     expect(html).toContain(">2e trait<");
-    expect(html).toContain("has-trait-first");
-    expect(html).toContain("has-trait-second");
-    expect(html).toContain("gene-grid-legend");
+    expect(html).toContain('data-trait="first"');
+    expect(html).toContain('data-trait="second"');
+    expect(html).toContain('data-testid="gene-grid-legend"');
     // Rien à prendre avant la ligne suivante.
     expect(html).not.toContain('data-testid="mutation-take"');
   });
@@ -117,7 +117,7 @@ describe("prendre une ligne", () => {
   it("trop pauvre : le prix en garance et ce qui manque, le bouton éteint", () => {
     const poor = player({ resources: { sugar: 0, bricks: 0, proteins: 0 } });
     const html = take(poor, ["swiftCilia", "thickWall"]);
-    expect(html).toContain("cost is-missing");
+    expect(html).toMatch(/data-testid="genes-price-sugar" data-missing=""/);
     expect(html).toContain('data-testid="missing-brief"');
     expect(html).toMatch(/disabled=""[^>]*data-testid="mutation-take"/);
   });
@@ -148,7 +148,7 @@ describe("la fenêtre de la première ligne", () => {
     ]);
     expect(html).toContain('data-testid="glyph-close"');
     // Le voile ferme aussi : le fond touchable du dialogue est là.
-    expect(html).toContain("dialog-backdrop");
+    expect(html).toContain('data-testid="dialog-backdrop"');
   });
 
   it("une ancienne partie avec un gène déjà porté : il n'est plus proposé", () => {
