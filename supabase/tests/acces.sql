@@ -2524,9 +2524,11 @@ begin
   perform pg_temp.plan_par_index(format(
     'select c.tournoi from public.clotures_monde c where c.saison = %s and c.monde = 2', s),
     'clotures_monde', 'clotures_monde_pkey');
+  -- Sa clé (saison, monde) ou `palmares_recents` (saison desc, monde) : les deux index répondent
+  -- à l'égalité sur les deux colonnes sans parcourir la table ; la base choisit l'un ou l'autre.
   perform pg_temp.plan_par_index(format(
     'select p.entree from public.palmares p where p.saison = %s and p.monde = 2', s),
-    'palmares', 'palmares_pkey');
+    'palmares', 'palmares_pkey|palmares_recents');
 end;
 $$;
 
