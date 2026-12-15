@@ -20,6 +20,7 @@ export type {
   Companion,
   Construction,
   Crowd,
+  HallOfFameLine,
   HumanApex,
   HumanCard,
   HumanIntel,
@@ -381,6 +382,13 @@ export {
 export type { Relation } from "./politics";
 export { autoHelp } from "./alliance";
 export { readPolitics } from "./crowd";
+// Le Hall of Fame des saisons passées (ADR 0111), donné avec la foule.
+export {
+  HALL_OF_FAME_LINES,
+  HALL_OF_FAME_MEMBERS,
+  hallOfFame,
+  readHallOfFame,
+} from "./hall-of-fame";
 // Le tournoi des APEX (ADR 0111) : les rencontres, les unités, le classement d'un monde.
 export { tournamentMeeting } from "./tournament";
 export { apexUnit, heroUnit, tournamentEntry } from "./tournament-entry";

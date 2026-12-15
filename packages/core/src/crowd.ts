@@ -5,6 +5,7 @@
  */
 import { APEX_LINEAGES, BALANCE, BANNER_IDS, GENE_FAMILIES, RANKING_IDS } from "@o27/data";
 import type { BannerId, RankingId } from "@o27/data";
+import { readHallOfFame } from "./hall-of-fame";
 import type { Crowd, HumanCard, PlayerState, Politics } from "./types";
 
 /**
@@ -225,10 +226,13 @@ export function readCrowd(raw: unknown): Crowd {
   const taken = isRecord(raw) ? readTaken(raw.taken) : null;
   // La politique des bannières : chefs, guerres, voix.
   const politics = isRecord(raw) ? readPolitics(raw.politics) : null;
+  // Le Hall of Fame des saisons passées (ADR 0111).
+  const hallOfFame = isRecord(raw) ? readHallOfFame(raw.hallOfFame) : null;
   return {
     cards,
     ...(taken === null ? {} : { taken }),
     ...(politics === null ? {} : { politics }),
+    ...(hallOfFame === null ? {} : { hallOfFame }),
   };
 }
 
