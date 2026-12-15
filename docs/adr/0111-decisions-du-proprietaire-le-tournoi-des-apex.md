@@ -148,6 +148,19 @@ Ce qui en découle :
 13. **Le podium de la saison ne change pas** (27) : il classe toujours les alliances par la
     puissance de leurs membres. Le Hall of Fame du tournoi s'ajoute à côté.
 
+Après le réglage par les robots (journal d'équilibrage, 15/12), Claude a signalé qu'à armées
+égales une lignée perd toujours toutes ses rencontres, et a demandé :
+
+> 30. Ajoute-t-on un contre en cercle entre les lignées ? A. On laisse ainsi : l'armée compte bien
+>     plus que la lignée. B. On ajoute un contre en cercle entre les lignées.
+
+Il a répondu, mot pour mot :
+
+> « 30A : pas de contre »
+
+14. **Pas de contre entre les lignées** (30). Une lignée donne seulement sa part d'attaque et de
+    défense à l'APEX ; l'armée décide bien plus que la lignée.
+
 ## Conséquences
 
 - Le plan (BP-05) dit « jour 27 » au lieu de « jours 26 et 27 ».
