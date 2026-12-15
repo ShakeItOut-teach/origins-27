@@ -1,63 +1,128 @@
-import { createPlayer, serializeState } from "@o27/core";
-import { MUTATION_IDS, MUTATION_SHARE, UNLOCKS } from "@o27/data";
+import { MICRO, createPlayer, deserializeState, serializeState } from "@o27/core";
+import { BALANCE, MUTATION_IDS, MUTATION_SHARE, UNLOCKS } from "@o27/data";
 import type { MutationId } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { chosenMutation, sharesOf } from "./mutationShare";
+import { chosenGenes, sharesOf } from "./mutationShare";
 import { JSON_HEADERS, NOW, ORDER_ID, setup, START } from "./router-setup";
 
-/** La part des espèces par mutation (QV-18) : compter les choix, montrer les parts. */
+/** La part des espèces par gène (QV-18) : compter les choix de la grille, montrer les parts. */
 const [FIRST, SECOND, THIRD] = MUTATION_IDS;
-/** Le palier où les mutations s'ouvrent, lu dans la table de déblocage. */
-const MUTATION_TIER = UNLOCKS.find((unlock) => unlock.orders.includes("chooseMutation"))?.tier ?? 0;
-/** La partie gardée en base, une mutation proposée : la base la rend lue, comme `enregistrer` l'a reçue. */
-const offered = (mutations: readonly MutationId[] = []): unknown =>
-  JSON.parse(
+/** Le palier où la grille s'ouvre, lu dans la table de déblocage. */
+const GENES_TIER = UNLOCKS.find((unlock) => unlock.orders.includes("chooseGenes"))?.tier ?? 0;
+/** La partie gardée en base, la grille ouverte : la base la rend lue, comme `enregistrer` l'a reçue. */
+const atGrid = (mutations: readonly MutationId[] = [], tier = GENES_TIER): unknown => {
+  const base = createPlayer(42, START, NOW);
+  return JSON.parse(
     serializeState({
-      ...createPlayer(42, START, NOW),
-      tier: MUTATION_TIER,
-      mutationOffer: [FIRST, SECOND, THIRD],
+      ...base,
+      tier,
       mutations: [...mutations],
+      resources: { ...base.resources, sugar: 1_000 * MICRO },
+      organelles: { ...base.organelles, vacuole: 20, plasmid: 1 },
     }),
   );
+};
 
-const choose = { orderId: ORDER_ID, order: { type: "chooseMutation", mutation: FIRST } };
+const choose = {
+  orderId: ORDER_ID,
+  order: { type: "chooseGenes", genes: ["thickWall", "swiftCilia"] },
+};
 
-describe("compter une mutation choisie", () => {
-  it("un choix accepté : noté après la réponse, la première de la saison entre au total", async () => {
+describe("l'ordre chooseGenes passe par le serveur (ADR 0112)", () => {
+  it("deux gènes acceptés : la partie les garde, la ligne est payée, chacun est compté", async () => {
     const t = setup();
-    t.states.set("joueur-1", { etat: offered(), version: 1 });
+    t.states.set("joueur-1", { etat: atGrid(), version: 1 });
     const reply = await t.post("ordre", choose);
     expect(t.logs).toEqual([]);
     expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });
+    const saved = t.states.get("joueur-1");
+    const state = deserializeState(JSON.stringify(saved?.etat));
+    expect(state.mutations).toEqual(["thickWall", "swiftCilia"]);
+    expect(state.resources.sugar).toBe((1_000 - BALANCE.geneGrid.price.base) * MICRO);
     await t.settle();
+    // Le premier gène de la saison fait entrer le joueur au total, une seule fois.
     expect(t.db.argsOf("noter_mutation")).toEqual([
-      { p_saison: 1, p_mutation: FIRST, p_premiere: true },
+      { p_saison: 1, p_mutation: "thickWall", p_premiere: true },
+      { p_saison: 1, p_mutation: "swiftCilia", p_premiere: false },
     ]);
   });
 
-  it("une deuxième mutation : comptée, sans entrer de nouveau au total", async () => {
+  it("un gène hors de la ligne ouverte : refusé, rien n'est compté", async () => {
     const t = setup();
-    t.states.set("joueur-1", { etat: offered([THIRD]), version: 1 });
-    await t.post("ordre", choose);
+    t.states.set("joueur-1", { etat: atGrid(), version: 1 });
+    const wrong = {
+      orderId: ORDER_ID,
+      order: { type: "chooseGenes", genes: ["thrift", "thickWall"] },
+    };
+    const reply = await t.post("ordre", wrong);
+    expect(reply.body).toMatchObject({
+      status: "done",
+      outcome: { ok: false, error: "notInOffer" },
+    });
+    await t.settle();
+    expect(t.db.argsOf("noter_mutation")).toEqual([]);
+  });
+
+  it("un ordre mal formé (trop de gènes, gène inconnu) : refusé avant le moteur", async () => {
+    const t = setup();
+    t.states.set("joueur-1", { etat: atGrid(), version: 1 });
+    const many = { orderId: ORDER_ID, order: { type: "chooseGenes", genes: [...MUTATION_IDS] } };
+    expect((await t.post("ordre", many)).body).toMatchObject({ status: "invalid" });
+    const unknown = { orderId: ORDER_ID, order: { type: "chooseGenes", genes: ["wings"] } };
+    expect((await t.post("ordre", unknown)).body).toMatchObject({ status: "invalid" });
+  });
+
+  it("l'ancien ordre d'un site resté ouvert : refusé par un code qu'il connaît", async () => {
+    const t = setup();
+    t.states.set("joueur-1", { etat: atGrid(), version: 1 });
+    const old = { orderId: ORDER_ID, order: { type: "chooseMutation", mutation: FIRST } };
+    const reply = await t.post("ordre", old);
+    expect(reply.body).toMatchObject({ status: "done", outcome: { ok: false, error: "noOffer" } });
+  });
+
+  it("la deuxième ligne, à son palier : comptée, sans entrer de nouveau au total", async () => {
+    const t = setup();
+    const done: MutationId[] = ["thickWall", "swiftCilia"];
+    t.states.set("joueur-1", { etat: atGrid(done, BALANCE.geneGrid.rowTiers[1]), version: 1 });
+    const reply = await t.post("ordre", {
+      orderId: ORDER_ID,
+      order: { type: "chooseGenes", genes: ["thrift", "harpoon"] },
+    });
+    expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });
     await t.settle();
     expect(t.db.argsOf("noter_mutation")).toEqual([
-      { p_saison: 1, p_mutation: FIRST, p_premiere: false },
+      { p_saison: 1, p_mutation: "thrift", p_premiere: false },
+      { p_saison: 1, p_mutation: "harpoon", p_premiere: false },
     ]);
   });
 
-  it("rien pour un refus, ni pour un ordre rejoué, ni pour un autre ordre", async () => {
+  it("la deuxième ligne avant son palier : refusée, rien n'est compté", async () => {
     const t = setup();
-    t.states.set("joueur-1", { etat: offered(), version: 1 });
+    t.states.set("joueur-1", { etat: atGrid(["thickWall", "swiftCilia"]), version: 1 });
+    const reply = await t.post("ordre", {
+      orderId: ORDER_ID,
+      order: { type: "chooseGenes", genes: ["thrift", "harpoon"] },
+    });
+    expect(reply.body).toMatchObject({
+      status: "done",
+      outcome: { ok: false, error: "locked" },
+    });
+    await t.settle();
+    expect(t.db.argsOf("noter_mutation")).toEqual([]);
+    expect(chosenGenes({ status: "busy" })).toEqual([]);
+  });
+
+  it("rien pour un ordre rejoué, ni pour un autre ordre", async () => {
+    const t = setup();
+    t.states.set("joueur-1", { etat: atGrid(), version: 1 });
     await t.post("ordre", choose);
     await t.post("ordre", choose);
-    await t.post("ordre", { orderId: "00000000-0000-4000-8000-000000000002", order: choose.order });
     await t.post("ordre", {
       orderId: "00000000-0000-4000-8000-000000000003",
       order: { type: "harvest", taps: 1 },
     });
     await t.settle();
-    expect(t.db.argsOf("noter_mutation")).toHaveLength(1);
-    expect(chosenMutation({ status: "busy" })).toBeNull();
+    expect(t.db.argsOf("noter_mutation")).toHaveLength(2);
   });
 });
 

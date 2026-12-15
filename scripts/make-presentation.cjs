@@ -1,8 +1,8 @@
 // Fabrique la page de présentation du jeu, dans le style « Atlas » (docs/identite/charte.md) :
 //   /decouvrir/  en français,  /discover/  en anglais.
 // Ce sont des pages simples, sans programme à charger : elles s'ouvrent vite et se partagent.
-// Les noms et les textes des lignées viennent de packages/data (i18n) ; les figures de
-// scripts/make-plates.cjs ; les captures et le film de scripts/make-video.cjs.
+// Les noms et les textes des lignées viennent de packages/data (i18n) ; leurs figures sont celles
+// du jeu (public/apex/, ADR 0065) ; les captures et le film viennent de scripts/make-video.cjs.
 // À relancer après un changement de texte ou d'image : `node scripts/make-presentation.cjs`.
 const fs = require("node:fs");
 const path = require("node:path");
@@ -301,7 +301,7 @@ ${plates
     const facts = plate.facts[lang];
     return `    <article class="plate"><div>
       <div class="pl"><span>APEX</span><b>${c.plate} ${plate.plate}</b></div>
-      <img src="/planches/${plate.id}.svg" width="1200" height="760" loading="lazy" alt="${escape(name)}, ${escape(c.plateAlt)}">
+      <img src="/apex/${plate.id}.webp" width="1200" height="760" loading="lazy" alt="${escape(name)}, ${escape(c.plateAlt)}">
       <h3>${escape(name)}</h3>
       <div class="latin">${escape(plate.latin)}</div>
       <p>${escape(t(`lineage.${plate.id}.text`))}</p>

@@ -36,15 +36,18 @@ import { UPDATE_GESTURES } from "./updates";
  * `combatCard` : la carte d'un combat montrée d'elle-même ; `combatDetail` : « Voir le détail »
  * touché sur cette carte ; `returnSummary` : le bilan du retour montré (demande du propriétaire
  * du 11/12/2026). `troopSheet` : la fiche d'une cellule fille ouverte d'un toucher au Centrosome ;
- * `lockedTroops` : les cellules fermées dépliées ; `birthQueued` : une naissance mise en file
+ * `lockedTroops` : le « ? » d’une cellule fille sous cadenas ouvert ; `birthQueued` : une naissance mise en file
  * derrière une autre (ADR 0096) ; `birthsOutrun` : des naissances lancées alors que la
  * production ne les nourrirait plus (ADR 0103). `updatesOpen` : la page des notes de mise à
  * jour ouverte (ADR 0100, point 8). `autoHarvestNotice` : la fenêtre de la récolte automatique ouverte en
  * l’activant ; `autoHarvestUnderstood` : « J’ai compris » coché, elle ne s’ouvrira plus sur cet
  * appareil (ADR 0101). `buildingHomeLink` : un lien « On y trouve » de la fiche d’un bâtiment touché,
  * qui mène à l’onglet qui l’accueille ; `missingBuildingLink` : un bâtiment nommé par le refus
- * « Il vous manque » touché, qui ouvre sa fiche (ADR 0104). `rankPathLink` : au Centrosome, le
+ * « Il vous manque » touché, qui ouvre sa fiche (ADR 0104) ; `missingMoreLink` : son « et n autres »
+ * touché, qui mène à la liste complète (course à l’APEX). `rankPathLink` : au Centrosome, le
  * chemin du rang suivant des cellules filles touché, qui mène à sa recherche au Réticulum (lot 3).
+ * `geneGrid` : la grille des gènes ouverte ; `geneRowConfirm` : la confirmation d’une ligne de gènes
+ * montrée ; `geneTraitsSwap` : les deux traits croisés avant de prendre ses gènes (ADR 0112).
  */
 export const GESTURES = [
   "goTo",
@@ -111,7 +114,11 @@ export const GESTURES = [
   "autoHarvestUnderstood",
   "buildingHomeLink",
   "missingBuildingLink",
+  "missingMoreLink",
   "rankPathLink",
+  "geneGrid",
+  "geneRowConfirm",
+  "geneTraitsSwap",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,

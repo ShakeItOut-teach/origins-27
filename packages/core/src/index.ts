@@ -20,6 +20,7 @@ export type {
   Companion,
   Construction,
   Crowd,
+  HumanApex,
   HumanCard,
   HumanIntel,
   Politics,
@@ -64,7 +65,19 @@ export {
 } from "./crowd";
 export { humanCard, humanFamilies, topFamily } from "./vitrine";
 export { applyOrder } from "./apply";
-export { nextMutationPrice } from "./mutation-shop";
+export {
+  canChooseGenes,
+  geneDiscarded,
+  geneRowOffer,
+  geneTraits,
+  openRow,
+  ownedInRow,
+  rowDone,
+  rowGenes,
+  rowPrice,
+  rowTier,
+} from "./gene-grid";
+export type { GeneRowOffer } from "./gene-grid";
 export {
   allianceHelpPercent,
   donationsPerDay,
@@ -226,7 +239,7 @@ export type {
   WorldTally,
 } from "./season-podium";
 export type { MuseumPlate } from "./museum";
-export { apexArrivals, apexLineage, apexOffer, apexRewardFor } from "./apex";
+export { apexArrivals, apexLineage, apexNeeds, apexOffer, apexRewardFor } from "./apex";
 export type { ApexOffer } from "./apex";
 export type { Species } from "./species";
 export {
@@ -238,7 +251,7 @@ export {
 } from "./contest";
 export type { ContestBoard, ContestReward, ContestRow } from "./contest";
 export { fossilOfDay, gazette } from "./gazette";
-export type { Gazette, GazetteNews } from "./gazette";
+export type { ApexEntry, Gazette, GazetteNews } from "./gazette";
 export { findPredator, oceanPredators, predatorOffer } from "./predators";
 export type { Predator } from "./predators";
 export {
@@ -251,15 +264,8 @@ export {
   troopPower,
 } from "./power";
 export type { RankRow, Ranking } from "./power";
-export {
-  evaluateTier,
-  mutationPool,
-  orderTier,
-  seasonDay,
-  seasonEndOf,
-  seasonEndsAt,
-} from "./unlock";
-export { familyGenes, familyTroop, genesMissing, hasLineage, troopUnlocked } from "./genes";
+export { evaluateTier, orderTier, seasonDay, seasonEndOf, seasonEndsAt } from "./unlock";
+export { familyGenes, hasLineage } from "./genes";
 export { evolutionBonus, evolutionLevels, evolutionPercent, researchOffer } from "./evolutions";
 export type { ResearchOffer } from "./evolutions";
 export { nextOpening, seasonCalendar } from "./calendar";

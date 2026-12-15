@@ -4,6 +4,7 @@
  */
 import { GENE_FAMILIES, PIGMENT_HUES, RANKING_IDS } from "@o27/data";
 import type { GeneFamily, RankingId } from "@o27/data";
+import { apexLineage } from "./apex";
 import { contestProgress } from "./contest";
 import { humansBySlot } from "./crowd";
 import { familyGenes } from "./genes";
@@ -25,6 +26,13 @@ export function topFamily(state: PlayerState): HumanCard["family"] {
     }
   }
   return best;
+}
+
+/** Sa sortie des eaux, une fois sur la terre ferme ; rien en chemin ni avant. */
+export function apexShown(state: PlayerState): Pick<HumanCard, "apex"> {
+  const apex = state.apex;
+  if (apex === null || apex.place === 0) return {};
+  return { apex: { lineage: apexLineage(state), at: apex.endsAt, place: apex.place } };
 }
 
 export function humanCard(state: PlayerState): HumanCard {
@@ -50,6 +58,8 @@ export function humanCard(state: PlayerState): HumanCard {
     shield: protectedUntil(state, state.now),
     // Déplacé dans sa zone : les autres le voient à sa case propre (R-141).
     ...(state.place === null ? {} : { x: state.place.x, y: state.place.y }),
+    // Chaque APEX est inscrit au journal du serveur, la Gazette (BP-04).
+    ...apexShown(state),
   };
 }
 

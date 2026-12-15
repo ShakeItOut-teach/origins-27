@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { MICRO } from "@o27/core";
 import {
   formatDuration,
+  formatOrdinal,
   formatShort,
   formatSigned,
   isScience,
@@ -81,6 +82,40 @@ describe("une durée de minuteur", () => {
         `20 ${translate(lang, "unit.hours")} 12`,
       );
     }
+  });
+});
+
+describe("un rang d'arrivée, à la façon de la langue", () => {
+  const places = [1, 2, 3, 11, 12, 13, 21, 22, 31, 101];
+
+  it("en français : « 1ʳᵉ » (la place, la lignée), puis « 2ᵉ », « 31ᵉ », en lettres supérieures", () => {
+    expect(places.map((place) => formatOrdinal(place, "fr"))).toEqual([
+      "1\u02B3\u1D49",
+      "2\u1D49",
+      "3\u1D49",
+      "11\u1D49",
+      "12\u1D49",
+      "13\u1D49",
+      "21\u1D49",
+      "22\u1D49",
+      "31\u1D49",
+      "101\u1D49",
+    ]);
+  });
+
+  it("en anglais : 1st, 2nd, 3rd, puis 11th, 12th, 13th, et de nouveau 21st, 22nd", () => {
+    expect(places.map((place) => formatOrdinal(place, "en"))).toEqual([
+      "1st",
+      "2nd",
+      "3rd",
+      "11th",
+      "12th",
+      "13th",
+      "21st",
+      "22nd",
+      "31st",
+      "101st",
+    ]);
   });
 });
 

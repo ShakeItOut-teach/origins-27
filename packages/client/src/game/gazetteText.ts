@@ -1,0 +1,104 @@
+/**
+ * La Gazette en mots : ses nouvelles, ses familles de gènes, et le texte à coller sur Discord.
+ * La page (`ui/GazetteSheet.tsx`) ne fait que les montrer (règle F-02).
+ */
+import type { ApexEntry, Gazette, GazetteNews, RankRow } from "@o27/core";
+import { FOSSIL_AGES, GENE_FAMILIES, SEASON_DAYS } from "@o27/data";
+import type { TextKey } from "@o27/data";
+import { bannerLabel } from "./banner";
+import { fillText } from "./researchTree";
+import { formatOrdinal, translate } from "./text";
+import type { Lang } from "./text";
+
+/** Une nouvelle, en une phrase. */
+export function newsText(lang: Lang, news: GazetteNews): string {
+  const zone = (index: number): string => translate(lang, `zone.${String(index)}.name` as TextKey);
+  switch (news.kind) {
+    case "zoneOpens":
+      return translate(lang, "news.zoneOpens").replace("{zone}", zone(news.zone));
+    case "event":
+      return translate(lang, `news.event.${news.event}`).replace("{zone}", zone(news.zone));
+    case "lastDays":
+      return translate(lang, "news.lastDays").replace("{n}", String(news.days));
+    case "leader":
+      return news.me
+        ? translate(lang, "news.leaderMe")
+        : translate(lang, "news.leader").replace("{name}", news.name);
+    case "allianceLeads":
+      return translate(lang, "news.allianceLeads").replace(
+        "{name}",
+        bannerLabel(lang, news.banner),
+      );
+    case "apexLanded":
+      return news.me
+        ? translate(lang, "news.apexLandedMe")
+        : translate(lang, "news.apexLanded").replace("{name}", news.name);
+  }
+}
+
+/** « Prédation 40 % · Mobilité 30 % · … », de la plus répandue à la plus rare. */
+export function familiesText(lang: Lang, shares: NonNullable<Gazette["families"]>): string {
+  return [...GENE_FAMILIES]
+    .sort((one, other) => shares[other] - shares[one])
+    .map((family) => `${translate(lang, `family.${family}.name`)} ${String(shares[family])} %`)
+    .join(" · ");
+}
+
+export function rowName(lang: Lang, row: RankRow): string {
+  return row.me ? translate(lang, "gazette.you") : row.name;
+}
+
+/** Au-delà, le texte copié pour Discord compte les APEX suivants sans les nommer. */
+export const DISCORD_APEXES = 10;
+
+/** Le nom d'un APEX au journal : « Vous » pour le joueur. */
+export function apexName(lang: Lang, entry: ApexEntry): string {
+  return entry.me ? translate(lang, "gazette.you") : entry.name;
+}
+
+/**
+ * Le journal des APEX en une ligne, pour Discord : les premiers arrivés, nommés avec leur lignée
+ * et leur jour, puis le compte des suivants. `null` quand personne n'est sorti des eaux.
+ */
+export function apexJournalText(lang: Lang, apexes: readonly ApexEntry[]): string | null {
+  if (apexes.length === 0) return null;
+  const t = (key: TextKey): string => translate(lang, key);
+  const named = apexes.slice(0, DISCORD_APEXES).map((entry) =>
+    fillText(t("gazette.apexEntry"), {
+      place: formatOrdinal(entry.place, lang),
+      name: apexName(lang, entry),
+      lineage: t(`lineage.${entry.lineage}.name`),
+      day: entry.day,
+    }),
+  );
+  const rest = apexes.length - named.length;
+  if (rest === 1) named.push(t("gazette.apexesMoreOne"));
+  if (rest > 1) named.push(fillText(t("gazette.apexesMore"), { n: rest }));
+  return fillText(t("gazette.apexesLine"), { list: named.join(" · ") });
+}
+
+/** La Gazette en quelques lignes de texte, à coller sur Discord. */
+export function gazetteText(lang: Lang, paper: Gazette): string {
+  const t = (key: TextKey): string => translate(lang, key);
+  const lines = [
+    `**${t("gazette.kicker")
+      .replace("{day}", String(Math.min(paper.day, SEASON_DAYS)))
+      .replace("{total}", String(SEASON_DAYS))}**`,
+    `> ${paper.headline === null ? t("gazette.calm") : newsText(lang, paper.headline)}`,
+    `${t("gazette.top")} : ${paper.top.map((row, index) => `${String(index + 1)}. ${rowName(lang, row)}`).join(" · ")}`,
+  ];
+  // Le journal des APEX : la récompense de l'APEX est d'y être inscrit (BP-04).
+  const journal = apexJournalText(lang, paper.apexes);
+  if (journal !== null) lines.push(journal);
+  if (paper.leading !== null) {
+    lines.push(`${t("gazette.leading")} : ${bannerLabel(lang, paper.leading.banner)}`);
+  }
+  if (paper.families !== null) {
+    lines.push(`${t("gazette.families")} : ${familiesText(lang, paper.families)}`);
+  }
+  lines.push(
+    `${t("gazette.fossil")} : ${t(`fossil.${paper.fossil}.name`)} (${t("gazette.ago").replace("{n}", String(FOSSIL_AGES[paper.fossil]))}). ${t(`fossil.${paper.fossil}.fact`)}`,
+    `${t("gazette.myRank")} : ${String(paper.rank)} · ${t(`league.${String(paper.league)}.name` as TextKey)}`,
+  );
+  return lines.join("\n");
+}

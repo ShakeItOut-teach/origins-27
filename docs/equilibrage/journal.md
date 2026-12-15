@@ -3291,3 +3291,176 @@ deux autres freins de l'ADR 0108 (le héros qui grandit par les combats, la cart
 
 **Ce qu'un joueur en ligne verra.** Les chantiers des rangs 13 à 20 durent un peu plus ; ce qu'il
 a bâti et ses chantiers en cours restent. Aucune saison réelle n'est ouverte aujourd'hui.
+
+## 2026-12-15 — Le nouvel APEX : tout au rang 20, sans date pour la terre ferme (ADR 0104 2A, 0106, 0108 ; plan BP-04)
+
+**Changements :** `BALANCE.apex.nucleusLevel` (15) est remplacé par
+`BALANCE.apex.allBuildingsLevel` (**20**) : la sortie des eaux demande les quatorze organites
+bâtis au niveau 20, au lieu d'un Noyau 15. `UNLOCKS[12].minDay` : 21 → **null** (décision 2A) ; le
+palier 12 vient avec le 11, au jour 17. `apex.firstDay` et `apex.perDay` (22 et 40) ne bougent
+pas : rangés sous `apex.simulated`, ils ne règlent que l'arrivée des organismes simulés. Les
+récompenses par place ne changent pas. Les robots ne font plus passer le Noyau devant pendant la
+course (lot 3, § 7, point 2).
+
+**Mesure** — outil de l'atelier `lot3b` (`mesure.test.ts`, `resume.mjs`), graines 1 à 10,
+médiane (min–max) ; « APEX » : jour où la lignée a pris pied sur la terre ferme ; « x/10 » :
+saisons qui y arrivent, si ce n'est pas toutes. Avant : 6e847b40 (en ligne). Après : cette
+branche.
+
+| Profil                              | Tout = 20 : avant → après | APEX : avant → après    | Plus bas organite au jour 27 |
+| ----------------------------------- | ------------------------- | ----------------------- | ---------------------------- |
+| pilleur (10 connexions, 6 pillages) | 24 (24–25) → 25 (24–25)   | 22 (22–22) → 26 (25–26) | 20 → 20                      |
+| présent (10 connexions, 2 pillages) | 26 (26–27) → 27 (26–27)   | 22 (22–22) → 27, 4/10   | 20 → 20                      |
+| récolteur (10 connexions, aucun)    | jamais → jamais           | 22 (22–22) → jamais     | 18 → 18                      |
+| de passage (3 connexions)           | jamais → jamais           | 22 (22–22) → jamais     | 18 → 18                      |
+| paisible (2 connexions)             | jamais → jamais           | 23,5 (22–24) → jamais   | 16 → 16                      |
+| arrivé au jour 18                   | jamais → jamais           | jamais → jamais         | 13 → 13                      |
+
+Les autres mesures ne bougent pas : rien à bâtir avant tout au rang 20 (pilleur 7,5 → 10, présent
+9 → 9,5), trop pauvre 0, réserve pleine dès le jour 10 avant tout au rang 20 (pilleur 18 % →
+22,5 %, présent 0 % → 0 %), pilleur +49,5 % → +50 % devant le récolteur. Les cibles des robots
+du dépôt (`cibles.test.ts`, `human.test.ts`) passent toutes, sans en baisser une.
+
+**Pourquoi tout au rang 20 recule d'un demi-jour à un jour.** Avec l'ancien APEX, le pilleur et le
+présent sortaient des eaux au jour 21 et touchaient au jour 22 le coffre des premières places
+(12 à 20 accélérateurs, 12 000 à 20 000 de sucre) : il hâtait leurs derniers chantiers. Deux
+essais l'isolent : l'ancien code sans ce coffre donne tout au rang 20 au jour 25 (pilleur) et
+26,5 (présent), comme après ; les robots de cette branche avec l'ancienne course au Noyau
+donnent les mêmes jours qu'après (la course au Noyau n'y est pour rien).
+
+**Cible manquée, signalée (aucun chiffre changé) :** l'ADR 0108 (12A) attendait le pilleur au
+jour 24 et le présent au jour 26 (APEX au jour 27). Avec le nouvel APEX, le pilleur prend pied au
+jour 26 (25–26) et le présent seulement dans 4 saisons sur 10, au jour 27. Les leviers sont à
+l'agent `equilibrage` et au propriétaire : prix et durées des rangs 13 à 20, ou durée de la
+sortie des eaux (8A : 24 h ; 12 h ferait sortir le présent au jour 27 à coup sûr, non mesuré ici).
+
+**Les récompenses des premiers arrivés.** La place compte les organismes simulés déjà sortis,
+plus un ; ils sortent à partir du jour 22, quarante par jour. Prendre pied le jour 22 à midi donne
+la place 22, le jour 24 la 102, le jour 25 la 142, le jour 26 la 182, le jour 27 la 222. Le pilleur
+(jour 26) touche donc le coffre des places 151 à 500 (1 accélérateur), au lieu de celui des
+places 2 à 10 (12 accélérateurs) qu'il touchait au jour 22 avec l'ancien APEX. Les places ne comptent pas les autres humains : deux humains qui prennent pied
+le même jour ne se départagent pas entre eux. À régler avec le propriétaire (le rythme des
+organismes simulés, ou une place comptée entre humains par le serveur).
+
+**Ce qu'un joueur en ligne verra.** La course à l'APEX et le Muséum s'ouvrent au jour 17 au lieu
+du jour 21 ; la fiche de l'APEX dit les organites qui manquent. Une partie déjà sortie des eaux
+garde sa place et son coffre. Aucune saison réelle n'est ouverte aujourd'hui.
+
+## 2026-12-15 — Le nouvel APEX tenu : 12A, et les premières places aux premiers arrivés (ADR 0108 ; plan BP-04)
+
+**Intentions** (écrites d'abord comme tests des robots, `packages/bots/src/human.test.ts`, et du
+moteur, `packages/core/src/tier12.test.ts`) :
+
+1. **12A** (ADR 0108, décision 5) : le grand pilleur a tout au rang 20 au jour 24 et prend pied au
+   jour 25 ; le présent a tout au rang 20 au jour 26 et prend pied au jour 27, à coup sûr.
+2. **Les récompenses des premiers arrivés** (ses mots : « Et les récompenses des premiers arrivés
+   à l'avoir. ») : les organismes simulés imitent des joueurs, ils ne sortent pas des eaux avant
+   le premier jour où le meilleur joueur le peut. Le grand pilleur prend une place parmi les dix
+   premiers dans la plupart des saisons, le présent une place haute (les cinquante premiers).
+3. Les cibles des robots tenues sans baisser un seuil.
+
+**Changements**, une variable à la fois, chacun mesuré seul (outil de l'atelier `lot3b`, réglage
+posé en mémoire, onze saisons : graines 1 à 10 et la graine des tests) :
+
+| Variable                             | Avant  | Après       | Ce que la mesure seule a montré                                                                                                                                                     |
+| ------------------------------------ | ------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `higherRanks.late.timeGrowthPercent` | 124    | **122**     | 123 : pilleur au jour 25 partout, mais le présent prend pied dans 7 saisons sur 11. 122 : pilleur 25 (une saison 26), présent 27 dans 11 sur 11.                                    |
+| `apex.simulated` (firstDay, perDay)  | 22, 40 | **25, 12**  | Ne change aucun jour (la place se fixe à l'arrivée) ; seulement les places. Douze par jour : le pilleur garde les places 1 à 10 dans 9 saisons sur 10 ; quinze : 8 sur 10, au bord. |
+| `apex.cost.sugar`                    | 20 000 | **200 000** | Aucun jour, aucune place ne bouge ; la réserve pleine du présent sur la graine des tests passe de 19 à 15 sur 180 (100 000 : 17).                                                   |
+
+Pourquoi le prix de la sortie : avec 122, la cible « réserve presque jamais pleine dès le jour 10 »
+du présent tombait sur la graine des tests (19 sur 180, seuil 18). Ces connexions pleines sont
+toutes aux jours 26 et 27, **après** tout au rang 20 (0 avant, dans les onze saisons) : plus rien
+à bâtir, le sucre déborde. 20 000 de sucre pesaient un quart d'heure de production d'une cellule
+au rang 20 ; 200 000 en pèsent deux heures, et c'est le seul grand achat qui reste. Rendre les
+rangs 13 à 20 plus chers ou plus lents règle aussi la réserve, mais retire l'APEX au présent :
+prix +28 % par rang, réserve 9 sur 180 mais le présent prend pied dans 8 saisons sur 11 ; prix
++26 %, le présent finit au jour 25 dans 4 saisons et sa réserve déborde (19 à 20 sur 180).
+
+**Mesure** — graines 1 à 10, médiane (min–max). Avant : la dernière entrée (`bp04-apres`). Après :
+cette branche (`bp04b-final`).
+
+| Profil                              | Tout = 20 : avant → après | APEX : avant → après                     | Place à l'arrivée : avant → après  | Coffre de l'APEX : avant → après                      | Plus bas organite J27 · somme des 14 |
+| ----------------------------------- | ------------------------- | ---------------------------------------- | ---------------------------------- | ----------------------------------------------------- | ------------------------------------ |
+| pilleur (10 connexions, 6 pillages) | 25 (24–25) → 24 (23–25)   | 26 (25–26) → **25 (25–26)**              | 173 (147–186) → **5 (4–17)**       | 1 accélérateur (une saison 3) → **12** (une saison 6) | 20 · 280 → 20 · 280                  |
+| présent (10 connexions, 2 pillages) | 27 (26–27) → 26 (26–26)   | 27 dans 4 sur 10 → **27 dans 10 sur 10** | 232,5 (229–236) → **32,5 (29–35)** | 1 accélérateur (4 saisons) → **6** (toutes)           | 20 · 280 → 20 · 280                  |
+| récolteur (10 connexions, aucun)    | jamais → jamais           | jamais → jamais                          | —                                  | —                                                     | 18 · 265 → 18 · 265                  |
+| de passage (3 connexions)           | jamais → jamais           | jamais → jamais                          | —                                  | —                                                     | 18 · 266 → 18,5 · 266,5              |
+| paisible (2 connexions)             | jamais → jamais           | jamais → jamais                          | —                                  | —                                                     | 16 · 238 → 17 · 240                  |
+| arrivé au jour 18                   | jamais → jamais           | jamais → jamais                          | —                                  | —                                                     | 13 · 195 → 13 · 194                  |
+
+Le pilleur de la graine 8 a tout au rang 20 au jour 25 et prend pied au jour 26, place 17 (6
+accélérateurs). Tout ≥ 15 : paisible 23 → 22,5 ; les autres ne bougent pas. Les moins actifs ne
+perdent rien : les durées plus courtes les aident un peu.
+
+Les cibles, graine des tests du dépôt (avant : les chiffres d'avant posés en mémoire) :
+
+| Cible                                                      | Seuil        | Avant          | Après         |
+| ---------------------------------------------------------- | ------------ | -------------- | ------------- |
+| Sans rien à bâtir, tant que tout n'est pas au 20 (présent) | ≤ 25         | 7              | 8             |
+| Trop pauvre pour rien lancer (présent)                     | ≤ 3          | 0              | 0             |
+| Réserve pleine à l'ouverture, dès le jour 10 (présent)     | ≤ 10 %       | 17 / 180       | 15 / 180      |
+| Six pillages contre aucun : puissance au jour 27           | ≥ +25 %      | +43 %          | +43 %         |
+| Tout au rang 20 : présent (ADR 0109)                       | 25 à 27      | 26             | 26            |
+| Tout au rang 20 : pilleur (ADR 0109)                       | 24 à 26      | 25             | 24            |
+| APEX du présent, place (nouvelle cible, 12A)               | ≤ J27, ≤ 50  | pas d'APEX     | J27, place 29 |
+| APEX du pilleur, place (nouvelle cible, 12A)               | J25–26, ≤ 10 | J26, place 173 | J25, place 5  |
+
+Sur les dix autres saisons : réserve pleine du présent 6 à 16 sur 180 ; pilleur +20 % à +53 %
+devant le récolteur (avant : −31 % à +53 %). Une saison sur dix reste sous +25 %, avant comme
+après, mais pas la même (la graine 7 avant, la graine 9 après) ; la cible se lit sur la graine
+des tests. Les quarante cibles de
+`cibles.test.ts` et la traversée de zone (`deplacements.test.ts`) passent sans changement.
+
+**Ce qui reste, signalé :**
+
+- **Deux humains, une même place.** La place compte les organismes simulés déjà sortis, pas les
+  autres humains. Les robots prennent pied surtout à la première connexion du matin (le dernier
+  chantier finit la nuit) : deux grands pilleurs du même monde qui sortent le même matin auraient
+  tous deux la place 5. Douze par jour laisse deux heures entre deux organismes simulés. Le
+  départager demande une règle nouvelle : la place comptée aussi entre humains, par le serveur
+  (les humains déjà arrivés, plus les organismes simulés). Elle n'est pas dans ce lot : elle a
+  son lot à part (plan, BP-04b). Les robots, joués seuls dans leur monde, ne la verront pas.
+- **Marge** : la réserve pleine du présent sur la graine des tests est à 15 sur 180 (seuil 18).
+  Elle compte les jours 26 et 27, où il n'a plus rien à bâtir ; la fin de saison (BP-05) devra
+  occuper ces jours-là.
+- Seuls 36 organismes simulés prennent pied d'ici la fin de la saison (au lieu de 240) : la
+  course à l'APEX en affiche moins, ce qui va avec 7A (l'APEX récompense les assidus).
+
+**Ce qu'un joueur en ligne verra.** Les chantiers des rangs 13 à 20 durent un peu moins ; la sortie
+des eaux coûte 200 000 de sucre au lieu de 20 000 ; les organismes simulés sortent à partir du
+jour 25, douze par jour. Ce qu'il a bâti, ses chantiers en cours et une place déjà obtenue
+restent. Aucune saison réelle n'est ouverte aujourd'hui.
+
+## 2026-12-15 — Les gènes en grille : le sucre au carré, la ligne 3 relevée (ADR 0112)
+
+**Intentions.** La ligne 1 se paie dans la première minute du palier 2 ; la ligne 3 est un vrai
+achat au jour 17, qui tient dans la réserve de tous. Les cibles de l'ADR 0108 (12A) et des petits
+déplacements tiennent sans baisser un seuil.
+
+**Changements.**
+
+- `geneGrid.price` = sucre, base 20 (20 / 400 / 160 000, moins le Plasmide).
+- `voracity` +25 → +35 ; `swarming` −25 → −40 ; `dormancy` −15 → −25 ; `flagellum` −20, inchangé.
+- `higherRanks.late.timeGrowthPercent` 122 → 120 ; `apex.simulated.firstDay` 25 → 26.
+- `ocean.move.perCell[0].sugar` 80 → 76 ; `ocean.move.perCell[2].sugar` 255 → 330.
+- Robots (`bots/src/genes.ts`) : gènes d'économie aux lignes 1 et 2 ; le grand pilleur (six
+  attaques par jour ou plus) prend Division rapide + Harpons à la ligne 2.
+
+**Mesure.** Outil de l'atelier `research_notes/genes-en-grille` ; 10 graines ; avant = ada27662.
+Prix payé en production nette : ligne 1, 40 s ; ligne 2, 3 à 5 min ; ligne 3, 7 à 8,5 h (88 000 à
+112 000 de sucre).
+
+| Profil     | Mesure                 | Avant                 | Après                          |
+| ---------- | ---------------------- | --------------------- | ------------------------------ |
+| pilleur    | tout au rang 20 · APEX | J24 · J25, place 5    | J25 · J26 (7 sur 10), place 5  |
+| présent    | tout au rang 20 · APEX | J26 · J27, place 32,5 | J26 · J27 (9 sur 10), place 19 |
+| de passage | rang final             | 50                    | 143,5                          |
+| paisible   | rang final             | 51,5                  | 105                            |
+
+Graine des tests : `human.test.ts` et `deplacements.test.ts` 20 sur 20, `cibles.test.ts` 38 sur 38.
+
+**Restent ouverts.** Les gènes d'économie décident de l'APEX (stratégie dominante). Le classement
+des moins actifs et l'armée du pilleur reculent face aux organismes simulés (lot à suivre). Le
+Flagelle et la lignée de la Mobilité ne valent rien tant que le trajet est au plancher (décision
+du propriétaire).

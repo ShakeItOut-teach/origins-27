@@ -137,15 +137,16 @@ describe("palier 3 : expéditions", () => {
     expect(refusal(state, { type: "cancelExpedition" }, T0)).toBe("locked");
   });
 
-  it("le palier 3 s'ouvre au choix de la première mutation", () => {
+  it("le palier 3 s'ouvre au choix de la première ligne de gènes", () => {
     const base = createPlayer(7, T0, T0, WORLD);
     const state: PlayerState = {
       ...base,
       tier: 2,
       counters: { ...base.counters, harvests: 10, organellesBuilt: 3 },
-      mutationOffer: ["thrift", "thickWall", "swiftCilia"],
+      resources: { ...base.resources, sugar: 100 * MICRO },
     };
-    const result = applyOrder(state, { type: "chooseMutation", mutation: "thrift" }, T0);
+    const genes: Order = { type: "chooseGenes", genes: ["thickWall", "swiftCilia"] };
+    const result = applyOrder(state, genes, T0);
     if (!result.ok) throw new Error("ordre attendu");
     expect(result.state.tier).toBe(3);
     expect(result.state.energy).toBe(BALANCE.energy.max);

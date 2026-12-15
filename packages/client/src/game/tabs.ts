@@ -5,6 +5,7 @@
  */
 import type { PlayerState } from "@o27/core";
 import type { Gesture, TextKey } from "@o27/data";
+import { apexReady } from "./apexRace";
 import { constructionIdleKept, researchIdleKept } from "./idle";
 import { researchParts } from "./research";
 import type { ResearchPart } from "./research";
@@ -223,7 +224,7 @@ export interface WaitingFacts {
   /** Le cadeau du jour et l'aide aux alliés qui restent à faire. */
   readonly allianceToDo: number;
   /**
-   * Le joueur : la course à l'APEX ouverte sans voie choisie, et l'évolution à l'arrêt
+   * Le joueur : la sortie des eaux possible maintenant, prix compris, et l'évolution à l'arrêt
    * (« rien ne tourne », QV-02).
    */
   readonly state: PlayerState;
@@ -242,7 +243,9 @@ export function rubricsWaiting(facts: WaitingFacts): Partial<Record<Rubric, Wait
   if (facts.newReports > 0) found.reports = { count: facts.newReports, tone: "alert" };
   if (facts.allianceToDo > 0) found.help = { count: facts.allianceToDo, tone: "alert" };
   const { state } = facts;
-  if (isVisible("apexRace", state.tier) && state.apex === null) {
+  // La course à l'APEX ne réclame le joueur que quand il peut partir maintenant : ni la zone, ni
+  // un organite sous le niveau, ni une sortie lancée, ni le prix ne le retiennent (BP-04).
+  if (isVisible("apexRace", state.tier) && apexReady(state)) {
     found.apex = { count: 1, tone: "reward" };
   }
   if (researchIdleKept(state)) found.cell = IDLE;

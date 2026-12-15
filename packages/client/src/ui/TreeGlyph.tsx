@@ -13,8 +13,6 @@ const PATHS: Readonly<Record<Glyph, string>> = {
   // Survivre : un cœur.
   heart:
     "M12 20c-6.500-4.500-8.500-8.500-6.500-11.500 1.500-2.200 4.800-2.200 6.500.5 1.700-2.700 5-2.700 6.500-.5 2 3 0 7-6.500 11.500z",
-  // Un gène : la double hélice, ses barreaux.
-  gene: "M8 3c0 6 8 6 8 9s-8 3-8 9M16 3c0 6-8 6-8 9s8 3 8 9M9 6h6M9 18h6",
 };
 
 /**

@@ -3,24 +3,42 @@
  * joueur : tout le reste se lit dans les classements, les bannières et les événements.
  */
 import { BALANCE, FOSSIL_IDS, SEASON_DAYS } from "@o27/data";
-import type { BannerId, FossilId, GeneFamily, ZoneEventKind } from "@o27/data";
+import type { ApexLineage, BannerId, FossilId, GeneFamily, ZoneEventKind } from "@o27/data";
 import { bannerList } from "./alliance";
+import { humansBySlot } from "./crowd";
 import type { BannerRow } from "./alliance";
 import { oceanEvents } from "./events";
 import { leagueOf, ranking } from "./power";
 import type { RankRow } from "./power";
 import { createRng } from "./rng";
+import { speciesOf } from "./species";
 import { DAY_MS } from "./types";
-import type { PlayerState } from "./types";
+import type { HumanApex, PlayerState } from "./types";
 import { seasonDay } from "./unlock";
-import { humanFamilies } from "./vitrine";
+import { apexShown, humanFamilies } from "./vitrine";
 
 export type GazetteNews =
   | { readonly kind: "zoneOpens"; readonly zone: number }
   | { readonly kind: "event"; readonly event: ZoneEventKind; readonly zone: number }
   | { readonly kind: "lastDays"; readonly days: number }
   | { readonly kind: "leader"; readonly name: string; readonly me: boolean }
-  | { readonly kind: "allianceLeads"; readonly banner: BannerId };
+  | { readonly kind: "allianceLeads"; readonly banner: BannerId }
+  /** Une espèce humaine a pris pied sur la terre ferme aujourd'hui (BP-04). */
+  | {
+      readonly kind: "apexLanded";
+      readonly name: string;
+      readonly lineage: ApexLineage;
+      readonly me: boolean;
+    };
+
+/** Un APEX inscrit au journal du serveur : qui, quelle lignée, quel jour, à quelle place. */
+export interface ApexEntry {
+  readonly name: string;
+  readonly lineage: ApexLineage;
+  readonly day: number;
+  readonly place: number;
+  readonly me: boolean;
+}
 
 export interface Gazette {
   readonly day: number;
@@ -40,6 +58,38 @@ export interface Gazette {
   readonly fossil: FossilId;
   /** La part de chaque famille de gènes chez les espèces humaines ; `null` s'il y en a trop peu. */
   readonly families: Readonly<Record<GeneFamily, number>> | null;
+  /** Les APEX humains de la saison, le premier arrivé d'abord (BP-04). */
+  readonly apexes: readonly ApexEntry[];
+}
+
+/**
+ * Le journal des APEX : le joueur et les humains de son monde qui ont pris pied sur la terre
+ * ferme, tels que leurs vitrines le disent, le premier arrivé d'abord ; à égalité, la place
+ * puis le nom départagent.
+ */
+function apexJournal(state: PlayerState): ApexEntry[] {
+  const entry = (name: string, apex: HumanApex, me: boolean): ApexEntry => ({
+    name,
+    lineage: apex.lineage,
+    day: seasonDay(state, apex.at),
+    place: apex.place,
+    me,
+  });
+  const mine = apexShown(state).apex;
+  const entries =
+    mine === undefined ? [] : [{ at: mine.at, entry: entry(speciesOf(state).name, mine, true) }];
+  for (const card of humansBySlot(state).values()) {
+    if (card.apex !== undefined)
+      entries.push({ at: card.apex.at, entry: entry(card.name, card.apex, false) });
+  }
+  return entries
+    .sort(
+      (one, other) =>
+        one.at - other.at ||
+        one.entry.place - other.entry.place ||
+        (one.entry.name < other.entry.name ? -1 : 1),
+    )
+    .map(({ entry: line }) => line);
 }
 
 let fossilSeed = -1;
@@ -76,7 +126,11 @@ export function gazette(state: PlayerState): Gazette {
   const loot = ranking(state, "loot");
   const banners = bannerList(state);
 
-  const news: GazetteNews[] = [];
+  const apexes = apexJournal(state);
+  // Les APEX du jour font la une : c'est l'inscription au journal du serveur (BP-04).
+  const news: GazetteNews[] = apexes
+    .filter((entry) => entry.day === day)
+    .map(({ name, lineage, me }) => ({ kind: "apexLanded", name, lineage, me }));
   BALANCE.ocean.zones.forEach((zone, index) => {
     if (zone.openDay === day && index > 0) news.push({ kind: "zoneOpens", zone: index });
   });
@@ -115,5 +169,6 @@ export function gazette(state: PlayerState): Gazette {
     losses: mine.losses,
     fossil: fossilOfDay(state.worldSeed, day),
     families: humanFamilies(state),
+    apexes,
   };
 }

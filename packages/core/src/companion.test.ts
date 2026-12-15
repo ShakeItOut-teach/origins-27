@@ -27,7 +27,7 @@ const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 6 * DAY_MS + HOUR;
 const RULES = BALANCE.companion;
-const ALL_GENES: MutationId[] = ["fastMetabolism", "voracity", "flagellum", "armorPlates"];
+const ALL_GENES: MutationId[] = ["fastMetabolism", "harpoon", "flagellum", "armorPlates"];
 
 /** Un compagnon de l'espèce demandée, avec les gènes demandés. */
 function pet(species: number, genes: Partial<Record<GeneFamily, number>> = {}): Companion {
@@ -146,7 +146,7 @@ describe("partager ses gènes", () => {
     expect(shareOffer(fed, "predation").price).toBeGreaterThan(
       shareOffer(state, "predation").price,
     );
-    const without = { ...state, mutations: ALL_GENES.filter((id) => id !== "voracity") };
+    const without = { ...state, mutations: ALL_GENES.filter((id) => id !== "harpoon") };
     expect(refusal(without, { type: "shareGene", family: "predation" }, NOW)).toBe("geneMissing");
     expect(refusal(player(), { type: "shareGene", family: "predation" }, NOW)).toBe("noCompanion");
     const poor = { ...state, resources: { ...state.resources, proteins: 0 } };

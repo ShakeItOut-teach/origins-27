@@ -1,11 +1,42 @@
-/* La part des espèces qui ont choisi une mutation (QV-18) : discrète, sous son effet. */
+/* La part des espèces qui ont choisi un gène (QV-18) : discrète, sous son effet. */
 .mutation-share {
   color: var(--ink-soft);
   font-size: var(--font-size-2);
 }
 
-/* Sur la carte choisie (fond bleu), la part et la famille passent dans la couleur du papier. */
+/*
+ * Le trait que prendra un gène touché : « 1er trait », « 2e trait ». Une étiquette de papier
+ * cerclée, un mot en plus du fond bleu (G-57 : jamais l'état par la couleur seule).
+ */
+.mutation-trait {
+  justify-self: start;
+  margin-top: var(--space-1);
+  padding: 0 var(--space-1);
+  border: var(--line);
+  border-color: var(--paper);
+  border-radius: var(--radius);
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Sur la carte choisie (fond bleu), la part, la famille et le trait passent au papier. */
 .mutation.is-picked .mutation-share,
-.mutation.is-picked .mutation-family {
+.mutation.is-picked .mutation-family,
+.mutation.is-picked .mutation-trait {
   color: var(--paper);
+}
+
+/* Le titre et la croix gravée en haut à droite (G-17), comme les autres fenêtres. */
+.mutation-choice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0 0;
+}
+
+.mutation-choice-head h2 {
+  margin: 0;
 }

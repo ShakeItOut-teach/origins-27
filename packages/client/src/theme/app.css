@@ -928,27 +928,6 @@ p {
   background: var(--algae);
 }
 
-.mutate {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: var(--touch);
-  padding: 0 var(--space-4);
-  border: var(--line);
-  border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
-  color: var(--ink);
-  font-family: var(--font-text);
-  font-weight: 600;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.mutate:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
 /* Le moment du combat : un grand bouton impossible à manquer */
 .strike {
   position: fixed;
@@ -2643,14 +2622,9 @@ body.trial {
 .research .evolutions,
 .research .drills,
 .genes,
-.genes-buy,
 .companion {
   display: grid;
   gap: var(--space-3);
-}
-
-.genes-buy {
-  justify-items: start;
 }
 
 /* Les compteurs ne passent pas sous le bandeau du haut (jour, langue, compte). */

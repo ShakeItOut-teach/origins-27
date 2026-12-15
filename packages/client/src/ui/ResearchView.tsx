@@ -2,7 +2,7 @@ import { genomeLevel } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order, OrganelleId, TextKey } from "@o27/data";
 import { useId, useState } from "react";
-import { helpOnVisit, researchHelp, toggleHelp } from "../game/research";
+import { helpOnVisit, researchHelp, researchParts, toggleHelp } from "../game/research";
 import type { OpenHelp, ResearchPart } from "../game/research";
 import { translate } from "../game/text";
 import { tutorialText } from "../game/tutorial";
@@ -59,7 +59,11 @@ export function ResearchView({
   return (
     <section className="research" data-testid="research-view">
       <div className="research-body" data-testid={`research-${part}`}>
-        <div className="research-head">
+        <div
+          className={
+            researchParts(state.tier).length > 1 ? "research-head" : "research-head is-alone"
+          }
+        >
           <PageHead title={t(`research.title.${part}`)} />
           {help !== null && (
             <HelpFold

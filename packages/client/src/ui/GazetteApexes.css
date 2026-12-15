@@ -1,0 +1,70 @@
+/*
+ * Le journal des APEX à la Gazette (GazetteApexes.tsx) : un sommaire, pas des boîtes (G-49). Une
+ * ligne par lignée sortie des eaux, séparée par un filet fin : la place en chiffres, la gravure de
+ * la lignée, le nom et la lignée, le jour à droite. La ligne du joueur est appuyée.
+ */
+.apex-journal {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.apex-journal-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.apex-journal-row {
+  display: grid;
+  grid-template-columns: 2.5rem 4rem 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--grid);
+}
+
+.apex-journal-place,
+.apex-journal-day {
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+  font-weight: 500;
+}
+
+.apex-journal-day {
+  color: var(--ink-soft);
+}
+
+/* La gravure, petite, encadrée d'un filet comme dans la fiche de la lignée. */
+.apex-journal-figure,
+.gazette-landed-figure {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1200 / 760;
+  border: 1px solid var(--ink);
+  background: var(--paper) var(--paper-grain);
+}
+
+.apex-journal-who {
+  display: grid;
+  min-width: 0;
+  font-size: var(--font-size-3);
+}
+
+.apex-journal-who small {
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+}
+
+.apex-journal-row.is-me .apex-journal-name {
+  font-weight: 700;
+}
+
+/* La une d'un APEX du jour : sa gravure, puis la nouvelle. */
+.gazette-landed {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}

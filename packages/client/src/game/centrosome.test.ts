@@ -15,7 +15,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   birthLines,
   birthUpkeepLine,
-  geneMissingText,
   birthsWaiting,
   pickTroop,
   sendBirths,
@@ -215,17 +214,5 @@ describe("l'entretien en tête du Centrosome (upkeepLabel)", () => {
     const state = player();
     const perHour = formatPerHour(upkeepPerHour(state), "fr");
     expect(upkeepLabel(state, "fr")).toBe(`−${perHour} / h`);
-  });
-});
-
-describe("ce qui manque pour faire naître une cellule fille fermée (G-35 : jamais « gène(s) »)", () => {
-  it("dit « 1 gène » au singulier et « 2 gènes » au pluriel, en français", () => {
-    expect(geneMissingText(1, "predation", "fr")).toBe("Il manque 1 gène\u00A0: Prédation");
-    expect(geneMissingText(2, "predation", "fr")).toBe("Il manque 2 gènes\u00A0: Prédation");
-  });
-
-  it("et en anglais", () => {
-    expect(geneMissingText(1, "predation", "en")).toMatch(/^1 gene missing: /);
-    expect(geneMissingText(3, "predation", "en")).toMatch(/^3 genes missing: /);
   });
 });

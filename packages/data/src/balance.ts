@@ -19,33 +19,42 @@ export const BALANCE: Balance = BalanceSchema.parse({
   modifierFloorPercent: -75,
   upgrade: { costGrowthPercent: 160, timeGrowthPercent: 150 },
   organelles: ORGANELLES,
+  /**
+   * Les douze gènes, rangés dans la grille (ADR 0112) : une colonne par famille, une ligne par
+   * rang. La ligne 1 ne parle que de ce qui existe au palier 2 ; la ligne 3 donne les gros
+   * avantages. La Poche digestive est de la Prédation, la Voracité du Métabolisme.
+   */
   mutations: {
-    swiftCilia: { stat: "gather", percent: 15, trait: "longCilia", family: "mobility", tier: 2 },
-    thickWall: { stat: "storage", percent: 25, trait: "thickWall", family: "resilience", tier: 2 },
     fastMetabolism: {
       stat: "sugarProduction",
       percent: 20,
       trait: "glow",
       family: "metabolism",
-      tier: 2,
+      row: 1,
     },
     digestivePouch: {
       stat: "bricksProduction",
       percent: 25,
       trait: "pouch",
-      family: "metabolism",
-      tier: 2,
+      family: "predation",
+      row: 1,
     },
-    quickDivision: { stat: "buildTime", percent: -20, trait: "buds", family: "mobility", tier: 2 },
-    thrift: { stat: "buildCost", percent: -10, trait: "spots", family: "metabolism", tier: 2 },
-    armorPlates: { stat: "defense", percent: 25, trait: "plates", family: "resilience", tier: 8 },
-    dormancy: { stat: "upkeep", percent: -15, trait: "cyst", family: "resilience", tier: 8 },
-    flagellum: { stat: "travelTime", percent: -20, trait: "whip", family: "mobility", tier: 8 },
-    voracity: { stat: "huntProteins", percent: 25, trait: "mouth", family: "predation", tier: 8 },
-    harpoon: { stat: "carry", percent: 30, trait: "darts", family: "predation", tier: 8 },
-    swarming: { stat: "trainTime", percent: -25, trait: "swarm", family: "predation", tier: 8 },
+    swiftCilia: { stat: "gather", percent: 15, trait: "longCilia", family: "mobility", row: 1 },
+    thickWall: { stat: "storage", percent: 25, trait: "thickWall", family: "resilience", row: 1 },
+    thrift: { stat: "buildCost", percent: -10, trait: "spots", family: "metabolism", row: 2 },
+    harpoon: { stat: "carry", percent: 30, trait: "darts", family: "predation", row: 2 },
+    quickDivision: { stat: "buildTime", percent: -20, trait: "buds", family: "mobility", row: 2 },
+    armorPlates: { stat: "defense", percent: 25, trait: "plates", family: "resilience", row: 2 },
+    voracity: { stat: "huntProteins", percent: 35, trait: "mouth", family: "metabolism", row: 3 },
+    swarming: { stat: "trainTime", percent: -40, trait: "swarm", family: "predation", row: 3 },
+    flagellum: { stat: "travelTime", percent: -20, trait: "whip", family: "mobility", row: 3 },
+    dormancy: { stat: "upkeep", percent: -25, trait: "cyst", family: "resilience", row: 3 },
   },
-  mutationOffer: { tier: 2, choices: 3 },
+  /**
+   * La grille des gènes (ADR 0112) : les paliers où s'ouvrent ses lignes, les gènes pris par
+   * ligne, et le prix d'une ligne, le carré de celui de la ligne d'avant (base, base², base⁴).
+   */
+  geneGrid: { rowTiers: [2, 8, 11], perRow: 2, price: { resource: "sugar", base: 20 } },
   research: {
     tier: 7,
     // Les niveaux 6 à 10 sont les apprentissages poussés : il faut un Plasmide du même niveau.
@@ -230,26 +239,38 @@ export const BALANCE: Balance = BalanceSchema.parse({
   troopRanks: TROOP_RANKS,
   /**
    * Les rangs 6 à 12 : chaque rang coûte 65 % de plus que le précédent ; dès le rang 13, 27 % de
-   * plus (la réserve grandit au même rythme) et dure 24 % de plus : le chantier en cours couvre
+   * plus (la réserve grandit au même rythme) et dure 22 % de plus : le chantier en cours couvre
    * le temps d'amasser le prix du suivant. Assez cher pour qu'un joueur présent dépense ce
    * qu'il produit, et pille pour lancer son prochain chantier (ADR 0080, décision 3) ; assez lent
-   * pour que les plus assidus aient tout au rang 20 vers le jour 25 (ADR 0108). Mesures :
-   * journal d'équilibrage.
+   * pour que le grand pilleur ait tout au rang 20 au jour 24 et le joueur présent au jour 26,
+   * l'APEX aux jours 25 et 27 (ADR 0108, 12A). Mesures : journal d'équilibrage.
    */
   higherRanks: {
     maxLevel: 20,
     costGrowthPercent: 165,
     timeGrowthPercent: 170,
     minMinutesPerLevel: 70,
-    late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 124, minMinutesPerLevel: 20 },
+    late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 120, minMinutesPerLevel: 20 },
   },
   apex: {
     tier: 12,
-    nucleusLevel: 15,
-    cost: { sugar: 20000, bricks: 15000, proteins: 1200 },
+    allBuildingsLevel: 20,
+    /**
+     * Le dernier grand achat de la saison : avec tout au rang 20, le sucre n'a plus d'autre
+     * emploi, et 20 000 ne pesaient plus rien (un quart d'heure de production). 200 000, c'est
+     * deux heures : la réserve du joueur présent ne déborde pas dès sa sortie (ADR 0080). Mesures :
+     * journal d'équilibrage (15/12/2026).
+     */
+    cost: { sugar: 200000, bricks: 15000, proteins: 1200 },
     hours: 24,
-    firstDay: 22,
-    perDay: 40,
+    /**
+     * Les organismes simulés imitent des joueurs : le premier prend pied au début du jour 26, le
+     * premier jour où le meilleur joueur le peut avec six gènes (tout au rang 20 au jour 25, puis
+     * 24 heures ; ADR 0112).
+     * Douze par jour ensuite : le grand pilleur arrive parmi les dix premiers, le joueur présent
+     * (jour 27) dans les cinquante premiers. Mesures : journal d'équilibrage (15/12/2026).
+     */
+    simulated: { firstDay: 26, perDay: 12 },
     rewards: [
       { toPlace: 1, boosts: 20, sugar: 20000, bricks: 15000, proteins: 3000 },
       { toPlace: 10, boosts: 12, sugar: 12000, bricks: 9000, proteins: 1800 },
@@ -344,7 +365,6 @@ export const BALANCE: Balance = BalanceSchema.parse({
       instant: { price: 1600 },
     },
   },
-  mutationPrices: [20, 50, 100],
   expedition: {
     cancelSpeedup: 10,
     placesPerBand: 2,

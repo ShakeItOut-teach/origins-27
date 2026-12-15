@@ -3,7 +3,7 @@
  * rang acquis, la recherche en cours au Réticulum, ou le rang suivant avec ce qu'il demande. Le
  * moteur décide de tout (`rankResearchOffer`) ; ce fichier ne fait que le mettre en mots.
  */
-import { pathOf, rankResearchOffer } from "@o27/core";
+import { pathOf, rankAcquired, rankResearchOffer } from "@o27/core";
 import type { PlayerState, RankResearchOffer } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
@@ -21,6 +21,21 @@ import { isVisible } from "./unlock";
  */
 export function troopsOfRank(rank: number): TroopId[] {
   return TROOP_IDS.filter((troop) => BALANCE.troops[troop].rank === rank && pathOf(troop) === null);
+}
+
+/**
+ * Une cellule fille sous cadenas au Centrosome (demande du propriétaire, 15/12/2026 : « pas
+ * possibles à ouvrir si l'on n'a pas atteint le niveau requis […], cela donne du mystère ») : à
+ * son palier, hors des 27 chemins, son niveau pas encore recherché. Rien avant que les niveaux
+ * ne s'ouvrent (F-03) : la mécanique qui l'ouvrirait n'existe pas encore à l'écran.
+ */
+export function troopLocked(state: PlayerState, troop: TroopId): boolean {
+  return (
+    isVisible("rank2Troops", state.tier) &&
+    BALANCE.troops[troop].tier <= state.tier &&
+    pathOf(troop) === null &&
+    !rankAcquired(state, troop)
+  );
 }
 
 /** Où en est le joueur : tout acquis, une recherche en cours, ou le rang suivant à rechercher. */

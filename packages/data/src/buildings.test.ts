@@ -81,8 +81,9 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
       // Le bâtiment se construit au plus tard au palier qui ouvre l'ordre : l'ordre reste jouable.
       expect(BALANCE.organelles[organelle].tier, order).toBeLessThanOrEqual(tierOf(type));
     }
-    // La mutation offerte mène le tutoriel au palier 3 : elle ne demande rien.
-    expect(ORDER_HOMES.chooseMutation).toBeUndefined();
+    // La première ligne des gènes mène le tutoriel au palier 3 : l'ordre ne demande rien ; le
+    // moteur demande le Plasmide aux lignes suivantes (ADR 0112).
+    expect(ORDER_HOMES.chooseGenes).toBeUndefined();
     expect(ORDER_HOMES.releaseCompanion).toBeUndefined();
   });
 

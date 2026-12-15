@@ -22,6 +22,8 @@ function storeFull(state: PlayerState): boolean {
 describe("une saison au rythme humain (dix connexions par jour)", () => {
   const refusedBySchema: string[] = [];
   let finalLevels: number[] = [];
+  /** Sa place sur la terre ferme ; 0 tant qu'il n'y a pas pris pied. */
+  let apexPlace = 0;
   /** À l'ouverture de chaque connexion à partir du jour 10 : la réserve était-elle pleine ? */
   const openedFull: boolean[] = [];
   let lastOrderAt = 0;
@@ -40,6 +42,7 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
       },
       dayEnd(state) {
         finalLevels = EVOLUTION_IDS.map((id) => state.evolutions[id]);
+        apexPlace = state.apex?.place ?? 0;
       },
     },
   });
@@ -86,6 +89,14 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     const done = report.days.find((day) => day.organellesMaxed === ORGANELLE_IDS.length);
     expect(done?.day).toBeGreaterThanOrEqual(25);
     expect(done?.day).toBeLessThanOrEqual(27);
+  });
+
+  it("il prend pied sur la terre ferme avant la fin, dans les places hautes (ADR 0108, 12A)", () => {
+    // Tout au rang 20 vers le jour 26, sortie des eaux en 24 heures : l'APEX au jour 27.
+    expect(report.milestones["sortie des eaux"]).toBeLessThanOrEqual(27);
+    // Les organismes simulés ne sortent pas avant les meilleurs joueurs : il garde un vrai coffre.
+    expect(apexPlace).toBeGreaterThanOrEqual(1);
+    expect(apexPlace).toBeLessThanOrEqual(50);
   });
 
   it("il n'est pas premier d'office : il tient le haut du classement, et rarement la tête", () => {
@@ -160,7 +171,17 @@ describe("un joueur qui ne vient plus les trois derniers jours (le profil « abs
 
 describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080)", () => {
   const world = { seed: 7, worldSeed: 27, slot: 4 };
-  const raider = simulateHuman({ ...HUMAN_TEN_A_DAY, ...world, raidsPerDay: 6 });
+  let raiderPlace = 0;
+  const raider = simulateHuman({
+    ...HUMAN_TEN_A_DAY,
+    ...world,
+    raidsPerDay: 6,
+    observe: {
+      dayEnd(state) {
+        raiderPlace = state.apex?.place ?? 0;
+      },
+    },
+  });
   const farmer = simulateHuman({ ...HUMAN_TEN_A_DAY, ...world, raidsPerDay: 0 });
 
   it("à présence égale, six pillages par jour finissent devant aucun", () => {
@@ -175,6 +196,14 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
     expect(done(raider.days)).toBeGreaterThanOrEqual(24);
     expect(done(raider.days)).toBeLessThanOrEqual(26);
     expect(done(farmer.days)).toBeUndefined();
+  });
+
+  it("le grand pilleur prend pied vers le jour 25, parmi les dix premiers arrivés (12A)", () => {
+    // Ses mots : « Et les récompenses des premiers arrivés à l'avoir. »
+    expect(raider.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(25);
+    expect(raider.milestones["sortie des eaux"]).toBeLessThanOrEqual(26);
+    expect(raiderPlace).toBeGreaterThanOrEqual(1);
+    expect(raiderPlace).toBeLessThanOrEqual(10);
   });
 });
 

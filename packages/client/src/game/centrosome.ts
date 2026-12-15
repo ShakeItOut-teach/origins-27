@@ -15,7 +15,7 @@ import {
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
-import type { GeneFamily, Order, PreyKind, TroopId } from "@o27/data";
+import type { Order, PreyKind, TroopId } from "@o27/data";
 import { leftHoles } from "./doneAt";
 import { noteGesture } from "./gestures";
 import { fillText } from "./researchTree";
@@ -136,18 +136,6 @@ export function birthLines(state: PlayerState, lang: Lang, timeZone?: string): B
   });
 }
 
-/**
- * Ce qui manque pour faire naître une cellule fille fermée : « Il manque 1 gène : Prédation ».
- * La phrase est écrite pour le nombre, jamais « gène(s) » (charte, G-35).
- */
-export function geneMissingText(missing: number, family: GeneFamily, lang: Lang): string {
-  const key = missing === 1 ? "state.geneMissingOne" : "state.geneMissing";
-  return fillText(translate(lang, key), {
-    n: String(missing),
-    family: translate(lang, `family.${family}.name`),
-  });
-}
-
 /** Envoie l'ordre de faire naître ; derrière une naissance en cours, le geste est compté (C-17). */
 export function sendBirths(
   state: PlayerState,
@@ -189,7 +177,7 @@ export function pickTroop(troop: TroopId, choose: (troop: TroopId) => void): voi
   noteGesture("troopSheet");
 }
 
-/** Un toucher sur « Fermées » : déplier est compté (geste `lockedTroops`, règle C-17), replier non. */
+/** Le « ? » d'une cellule fille sous cadenas : l'ouvrir est compté (geste `lockedTroops`, C-17), le refermer non. */
 export function unfoldClosed(open: boolean): boolean {
   if (!open) noteGesture("lockedTroops");
   return !open;

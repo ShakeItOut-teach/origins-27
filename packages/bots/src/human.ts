@@ -26,7 +26,6 @@ import {
   leviathanOffer,
   leviathanThreat,
   migrateOffer,
-  nextMutationPrice,
   oceanPredators,
   partySize,
   placeOffer,
@@ -37,7 +36,7 @@ import {
   researchOffer,
   shareOffer,
   techLevel,
-  troopUnlocked,
+  troopShown,
   upkeepRate,
   cellDistance,
   visiblePlaces,
@@ -64,6 +63,7 @@ import {
   rankResearchReady,
 } from "./habits";
 import { closingAt, discoveryDay, sessionsOn } from "./profiles";
+import { genesToChoose, planFor } from "./genes";
 import { dayReport } from "./day-report";
 import type { DayReport } from "./day-report";
 
@@ -240,9 +240,9 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     if (choice !== null) send(choice, now);
     if (!canTrain(state) || state.training !== null) return;
     const budget = upkeepBudget(state);
-    // La cellule de plus haut rang que ses gènes lui ouvrent.
+    // La cellule de plus haut rang que son palier et sa recherche lui ouvrent (ADR 0112).
     const rank2 = TROOP_IDS.filter(
-      (id) => BALANCE.troops[id].family !== null && troopUnlocked(state, id),
+      (id) => BALANCE.troops[id].family !== null && troopShown(state, id),
     ).sort((one, other) => BALANCE.troops[other].rank - BALANCE.troops[one].rank);
     // Rang 2 dès qu'il est ouvert ; sinon les trois sortes de rang 1, à parts égales.
     const rank1: TroopId = (["hunter", "armored", "swift"] as const).reduce((least, id) =>
@@ -362,15 +362,8 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       if (!quest.claimed && quest.progress >= quest.target)
         send({ type: "claimQuest", index }, now);
     });
-    const [choice] = state.mutationOffer ?? [];
-    if (choice !== undefined) send({ type: "chooseMutation", mutation: choice }, now);
-    if (
-      state.tier >= 4 &&
-      state.mutationOffer === null &&
-      state.resources.proteins >= nextMutationPrice(state)
-    ) {
-      send({ type: "buyMutation" }, now);
-    }
+    const genes = genesToChoose(state, planFor(options.raidsPerDay));
+    if (genes !== null) send(genes, now);
     if (state.tier >= 5 && !nightSet && send({ type: "setNight", minute: 23 * 60 }, now)) {
       nightSet = true;
     }

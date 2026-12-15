@@ -11,7 +11,7 @@ export const frRanking = {
   "quest.winHunts": "Chasses à gagner : {n}",
   "quest.strikeWin": "Gagnez une chasse en touchant la proie",
   "quest.cleanHunt": "Gagnez une chasse sans perdre de cellule",
-  "quest.mutate": "Choisissez une nouvelle mutation",
+  "quest.mutate": "Prenez de nouveaux gènes",
   "quest.challengeFarHunt": "Gagnez une chasse contre la proie lointaine",
   "quest.challengeHunts": "Gagnez {n} chasses",
   "quest.challengeExpeditions": "Ramenez {n} expéditions",

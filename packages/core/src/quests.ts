@@ -4,9 +4,10 @@
  * facultatif. Le tirage dépend de la graine du joueur et du jour : il est différent pour
  * chacun, ne suit aucune rotation, et le serveur comme l'appareil trouvent le même.
  */
-import { BALANCE, CHEST_REWARDS, MUTATION_IDS, QUEST_IDS } from "@o27/data";
+import { BALANCE, CHEST_REWARDS, QUEST_IDS } from "@o27/data";
 import type { ChestReward, QuestId } from "@o27/data";
 import { earnChest } from "./chests";
+import { canChooseGenes } from "./gene-grid";
 import { maxLevelOf } from "./stats";
 import { createRng } from "./rng";
 import type { Rng } from "./rng";
@@ -34,7 +35,8 @@ function seeded(seed: number, day: number, salt: number): Rng {
 /** Une quête n'est proposée que si le joueur peut vraiment la faire aujourd'hui. */
 function feasible(state: PlayerState, id: QuestId): boolean {
   if (BALANCE.quests.pool[id].tier > state.tier) return false;
-  if (id === "mutate") return state.mutations.length < MUTATION_IDS.length;
+  // Muter : une ligne de la grille des gènes est ouverte aujourd'hui (ADR 0112).
+  if (id === "mutate") return canChooseGenes(state);
   if (id === "upgradeStore") return state.organelles.vacuole < maxLevelOf(state, "vacuole");
   return true;
 }
@@ -185,12 +187,10 @@ function gain(state: PlayerState, id: QuestId, event: QuestEvent): number {
       }
       return 0;
     }
-    case "mutationChosen":
-      return id === "mutate" ? 1 : 0;
+    case "genesChosen":
+      return id === "mutate" ? event.genes.length : 0;
     case "constructionStarted":
     case "tierReached":
-    case "mutationOffered":
-    case "mutationBought":
     case "expeditionSent":
     case "expeditionCancelled":
     case "huntSent":

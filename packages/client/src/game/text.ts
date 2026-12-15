@@ -67,6 +67,24 @@ export function formatSigned(micro: number, lang: Lang): string {
   return translate(lang, micro > 0 ? "amount.plus" : "amount.minus").replace("{n}", whole);
 }
 
+/** Les formes d'un rang, selon la règle des ordinaux de la langue (Intl.PluralRules). */
+const ORDINALS: Readonly<Record<string, TextKey>> = {
+  one: "ordinal.one",
+  two: "ordinal.two",
+  few: "ordinal.few",
+  other: "ordinal.other",
+};
+
+/**
+ * Un rang d'arrivée, écrit à la façon de la langue : « 1ʳᵉ », « 2ᵉ », « 31ᵉ » (au féminin : la
+ * place, la lignée) ; « 1st », « 2nd », « 3rd », « 11th », « 21st ».
+ */
+export function formatOrdinal(place: number, lang: Lang): string {
+  const rule = new Intl.PluralRules(lang === "fr" ? "fr-FR" : "en-GB", { type: "ordinal" });
+  const key = ORDINALS[rule.select(place)] ?? "ordinal.other";
+  return translate(lang, key).replace("{n}", String(place));
+}
+
 /** Un nombre entier (une force, un nombre de cellules), écrit à la façon de la langue. */
 export function formatCount(value: number, lang: Lang): string {
   return Math.round(value).toLocaleString(lang === "fr" ? "fr-FR" : "en-GB");

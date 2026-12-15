@@ -46,7 +46,10 @@ export const TUTORIAL_MARKS = [
   "sheetAction",
   "missingOrganelle",
   "mutation",
+  "mutationTake",
   "mutationConfirm",
+  "genesRubric",
+  "evolveTab",
   "place",
   "prey",
   "placeSend",
@@ -102,6 +105,8 @@ const at = (place: TutorialPlace): TutorialStep => ({ at: place });
 const touch = (mark: TutorialMark, ...via: TutorialMark[]): TutorialStep =>
   via.length > 0 ? { touch: mark, via } : { touch: mark };
 const firstHarvests = UNLOCKS[1]?.condition?.atLeast ?? 1;
+/** Le chemin de la grille des gènes : la rubrique Gènes, sinon l'onglet Évoluer. */
+const TO_GENES: readonly TutorialMark[] = ["genesRubric", "evolveTab"];
 const organelle = (slot: TutorialMark): TutorialStep[] => [
   at("cell"),
   touch(slot),
@@ -140,7 +145,13 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   {
     id: "Mutate",
     ui: ["mutationChoice", "creatureTraits"],
-    steps: [touch("mutation"), touch("mutationConfirm")],
+    // Toucher les gènes de la première ligne, les prendre, puis confirmer ce choix définitif
+    // (ADR 0112) : dans la fenêtre, ou, fermée, dans Évoluer › Gènes, où mènent l'onglet et la rubrique.
+    steps: [
+      { touch: "mutation", times: BALANCE.geneGrid.perRow, via: [...TO_GENES] },
+      touch("mutationTake", ...TO_GENES),
+      touch("mutationConfirm", ...TO_GENES),
+    ],
   },
   { id: "Bricks", ui: ["bricksCounter"], steps: organelle("slotRibosome") },
   { id: "Nucleus", ui: ["upgradeButton"], steps: organelle("slotNucleus") },
@@ -222,10 +233,14 @@ export function tutorialChapter(tutorial: Tutorial): number {
   return Math.min(...tiers);
 }
 
-/** Le jour où un chapitre s'ouvre, s'il s'ouvre à date fixe ; `null` s'il s'ouvre en jouant. */
+/**
+ * Le jour où un chapitre s'ouvre, s'il s'ouvre à date fixe ; `null` s'il s'ouvre en jouant. Un
+ * palier sans date ni condition vient avec celui d'avant (la terre ferme, ADR 0104, décision 2A).
+ */
 export function chapterDay(chapter: number): number | null {
   const unlock = UNLOCKS.find((entry) => entry.tier === chapter);
-  return unlock?.condition === null ? unlock.minDay : null;
+  if (unlock === undefined || unlock.condition !== null) return null;
+  return unlock.minDay ?? (chapter > 0 ? chapterDay(chapter - 1) : null);
 }
 
 /** Les chiffres que citent les textes des tutos, `{harvests}` par exemple : jamais écrits en dur. */
@@ -237,6 +252,7 @@ export const TUTORIAL_VALUES: Readonly<Record<string, number>> = {
   lineageGenes: BALANCE.genes.lineageGenes,
   adaptedGenes: BALANCE.crisis.adaptedGenes,
   seasonDays: SEASON_DAYS,
+  apexLevel: BALANCE.apex.allBuildingsLevel,
 };
 
 /** Les gestes comptés pour chaque tuto (règle C-17) : commencé, fini, passé. */

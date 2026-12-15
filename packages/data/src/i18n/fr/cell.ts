@@ -79,7 +79,6 @@ export const frCell = {
 
   "action.build": "Construire",
   "action.upgrade": "Améliorer",
-  "action.choose": "Choisir",
   "mutation.heading": "Choisissez ce qu’elle devient.",
   "action.continue": "Continuer",
 
@@ -101,6 +100,11 @@ export const frCell = {
   "counter.rateShort.loss": "−{n}/min",
   "amount.thousands": "{n}k",
   "amount.millions": "{n}M",
+  // Les rangs d'arrivée sont au féminin (la place, la lignée) : « 1ʳᵉ », puis « 2ᵉ », « 31ᵉ ».
+  "ordinal.one": "{n}\u02B3\u1D49",
+  "ordinal.two": "{n}\u1D49",
+  "ordinal.few": "{n}\u1D49",
+  "ordinal.other": "{n}\u1D49",
   "counter.cap": "max {n}",
   "counter.of": "/{n}",
   "counter.energyNext": "+1 · {t}",
@@ -157,11 +161,9 @@ export const frCell = {
   "research.cell.text":
     "Le niveau du {o:plasmid} fixe jusqu’où chaque évolution peut aller. Une seule évolution s’exprime à la fois.",
   "research.genes.text":
-    "Une mutation ajoute un gène à votre organisme. Elle se paie en protéines, que l’on gagne en chassant.",
+    "Vos gènes se prennent ligne après ligne, pour toujours\u00A0: ceux que vous laissez dans la ligne sont écartés. Chaque ligne coûte plus cher que la précédente.",
   "research.genes.families":
-    "Chaque mutation appartient à une famille. Deux gènes d’une même famille\u00A0: une cellule fille de niveau 2, ce niveau une fois recherché. Trois gènes\u00A0: une lignée, et son avantage.",
-  "research.genes.all": "Vous portez tous les gènes de cette saison.",
-  "research.genes.none": "Aucun gène pour l’instant.",
+    "Une colonne par famille. {lineageGenes} gènes d’une même famille, un par ligne\u00A0: une lignée, et son avantage. Vos familles les plus fortes désignent votre APEX.",
   "research.seeDrills": "Recherche militaire",
   "resource.sheet.cap": "Votre réserve en garde au plus {n}.",
   "resource.sheet.full":

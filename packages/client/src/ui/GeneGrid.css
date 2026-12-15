@@ -1,0 +1,245 @@
+/*
+ * La grille des gènes (GeneGrid.tsx) : une gravure à l'encre sur le papier. Quatre colonnes, une
+ * par famille, la première ligne en haut ; entre les lignes, la bande où passent les deux traits.
+ * Au téléphone (375 px), les quatre colonnes tiennent sans défiler de côté (règle F-10).
+ */
+.gene-grid {
+  display: grid;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  color: var(--ink);
+}
+
+.gene-grid-heads,
+.gene-grid-cells {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--space-1);
+}
+
+/* Le nom de la famille en tête de colonne : en italique, pour tenir dans un quart d'écran. */
+.gene-grid-head {
+  padding-bottom: var(--space-1);
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.gene-grid-cells {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gene-grid-cells li {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+/*
+ * La tige d'un gène pris : du bas de son médaillon (48 px) jusqu'à la bande des traits, derrière
+ * son nom (qui porte le papier). Le filet de 1,5 px pour le premier trait, le filet double de 3 px
+ * pour le second (G-46, G-57).
+ */
+.gene-grid-cells li.has-trait-first::before,
+.gene-grid-cells li.has-trait-second::before {
+  position: absolute;
+  top: var(--touch);
+  bottom: 0;
+  left: 50%;
+  content: "";
+  transform: translateX(-50%);
+}
+
+.gene-grid-cells li.has-trait-first::before {
+  border-left: var(--line);
+}
+
+.gene-grid-cells li.has-trait-second::before {
+  border-left: 3px double var(--ink);
+}
+
+.gene-grid-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-text);
+  cursor: pointer;
+}
+
+.gene-grid-cell:focus-visible {
+  outline: 3px solid var(--gamboge);
+  outline-offset: 2px;
+}
+
+/*
+ * Le médaillon : une case de 48 px, ronde (G-45), cerclée du filet ; l'icône gravée du gène y
+ * mesure 40 px (G-05). Au survol, le fond passe au papier foncé (G-12).
+ */
+.gene-grid-medallion {
+  position: relative;
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+  padding: var(--space-1);
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.gene-grid-cell:hover .gene-grid-medallion:not(.is-on) {
+  background: var(--paper-deep);
+}
+
+/* Le cadenas gravé d'un gène fermé, à 20 px (G-05), posé au coin du médaillon (G-07). */
+.gene-grid-lock {
+  position: absolute;
+  top: calc(-1 * var(--space-1));
+  left: calc(-1 * var(--space-1));
+  width: 20px;
+  height: 20px;
+  color: var(--ink);
+}
+
+.gene-grid-name {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-2);
+  line-height: 1.35;
+  text-align: center;
+  /* Un mot long se coupe à sa syllabe (« Métabo-lisme »), jamais au milieu d'une lettre. */
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.gene-grid-name span {
+  position: relative;
+  background: var(--paper);
+}
+
+/* Le mot sous le nom : le trait d'un gène pris ou touché, ou « Écarté ». */
+.gene-grid-word {
+  position: relative;
+  margin-top: var(--space-1);
+  padding: 0 var(--space-1);
+  border: var(--line);
+  border-color: currentColor;
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-size: var(--font-size-1);
+  line-height: 1.35;
+}
+
+/* Pris ou touché : le fond du médaillon passe à l'encre (G-07) ; touché, il est cerclé de pointillés. */
+.gene-grid-medallion.is-on {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.gene-grid-cell.look-picked .gene-grid-medallion {
+  outline: var(--line);
+  outline-style: dashed;
+  outline-offset: var(--space-1);
+}
+
+.gene-grid-cell.look-picked .gene-grid-word {
+  border-style: dashed;
+}
+
+/* Écarté ou fermé : pâle, sur le papier foncé, cerclé de pointillés (G-07, G-57). */
+.gene-grid-cell.look-discarded,
+.gene-grid-cell.look-locked {
+  color: var(--ink-soft);
+}
+
+.gene-grid-cell.look-discarded .gene-grid-medallion,
+.gene-grid-cell.look-locked .gene-grid-medallion {
+  border-style: dashed;
+  border-color: var(--ink-soft);
+  background: var(--paper-deep);
+  color: var(--ink-soft);
+}
+
+/* « Écarté » : le mot en italique, dans une étiquette en pointillé. */
+.gene-grid-cell.look-discarded .gene-grid-word {
+  border-style: dashed;
+  font-style: italic;
+}
+
+/* Le gène montré en détail sous la grille : son nom souligné d'un filet. */
+.gene-grid-cell.is-shown .gene-grid-name span {
+  border-bottom: var(--line);
+}
+
+.gene-grid-opens {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+  font-style: italic;
+  text-align: center;
+}
+
+/* La bande entre deux lignes : les traits y vont d'une colonne à l'autre. */
+.gene-grid-band {
+  display: block;
+  width: 100%;
+  height: var(--space-5);
+  overflow: visible;
+}
+
+.gene-grid-trait {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+/* Le filet double de 3 px (G-46) : un trait de 3 à l'encre, puis un trait de papier de 1 dedans. */
+.gene-grid-trait.is-double {
+  stroke-width: 3;
+}
+
+.gene-grid-trait.is-gap {
+  stroke: var(--paper);
+  stroke-width: 1;
+}
+
+.gene-grid-trait.is-pending {
+  stroke-dasharray: 3 3;
+}
+
+.gene-grid-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0 0;
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+}
+
+.gene-grid-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.gene-grid-sample {
+  width: 32px;
+  height: 12px;
+}

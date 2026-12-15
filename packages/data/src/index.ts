@@ -61,6 +61,7 @@ export {
 } from "./unlocks";
 export type { Unlock } from "./unlocks";
 export { PATHS, PathsSchema } from "./paths";
+export { GENE_ROWS } from "./gene-grid";
 export type { Paths } from "./paths";
 export { FAQS, FAQ_IDS, HELP_GESTURES, faqTier } from "./faq";
 export type { Faq, FaqId } from "./faq";

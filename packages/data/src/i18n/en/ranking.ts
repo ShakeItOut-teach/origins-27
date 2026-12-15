@@ -13,7 +13,7 @@ export const enRanking = {
   "quest.winHunts": "Hunts to win: {n}",
   "quest.strikeWin": "Win a hunt by tapping the prey",
   "quest.cleanHunt": "Win a hunt without losing a cell",
-  "quest.mutate": "Choose a new mutation",
+  "quest.mutate": "Take new genes",
   "quest.challengeFarHunt": "Win a hunt against the far prey",
   "quest.challengeHunts": "Win {n} hunts",
   "quest.challengeExpeditions": "Bring back {n} expeditions",

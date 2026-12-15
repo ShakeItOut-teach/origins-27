@@ -13,7 +13,7 @@ import { freezeFirst } from "./freeze";
 import type { FreezeDeps } from "./freeze";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
-import { chosenMutation } from "./mutationShare";
+import { chosenGenes } from "./mutationShare";
 import { plannedNotifications } from "./notify";
 import { countFirst, readPodium } from "./podium";
 import { pendingSanction } from "./sanction";
@@ -44,6 +44,27 @@ function later(deps: PlayDeps, name: string, args: Readonly<Record<string, unkno
     },
   );
   deps.waitUntil(safe);
+}
+
+/**
+ * Les prochains instants à prévenir sur le téléphone (QV-20), écrits après la réponse. Le moteur
+ * fait avancer la partie pour les trouver (ADR 0110) : si ce calcul échouait, l'erreur va au
+ * journal et la visite ou l'ordre, déjà écrits, répondent quand même (règle B-07).
+ */
+function planNotifications(
+  deps: PlayDeps,
+  playerId: string,
+  state: PlayerState,
+  visit: boolean,
+): void {
+  let args: Readonly<Record<string, unknown>>;
+  try {
+    args = plannedNotifications(playerId, state, visit);
+  } catch (error) {
+    deps.log(error);
+    return;
+  }
+  later(deps, "prevoir_notifications", args);
 }
 
 /** Met à jour la vitrine du joueur, après la réponse. La base la range dans le monde du joueur. */
@@ -109,7 +130,7 @@ export async function playState(
     ]);
     showCard(deps, playerId, reply.state);
     // Les prochains instants à prévenir sur le téléphone (QV-20) ; rien sans appareil abonné.
-    later(deps, "prevoir_notifications", plannedNotifications(playerId, reply.state, true));
+    planNotifications(deps, playerId, reply.state, true);
     const visit = describeVisit(playerId, reply.state, reply.state.now, body);
     later(deps, "noter_visite", {
       p_joueur: playerId,
@@ -150,7 +171,7 @@ export async function playOrder(
     reply.status === "done" ? describeOrder(playerId, reply.state.now, body, reply) : null;
   if (reply.status === "done") {
     showCard(deps, playerId, reply.state);
-    later(deps, "prevoir_notifications", plannedNotifications(playerId, reply.state, false));
+    planNotifications(deps, playerId, reply.state, false);
   }
   const take = describeTake(playerId, body, reply);
   if (take !== null) {
@@ -161,9 +182,9 @@ export async function playOrder(
       p_joueur: take.player,
     });
   }
-  // Une mutation choisie compte dans la part des espèces de la saison (QV-18).
-  const picked = chosenMutation(reply);
-  if (picked !== null) {
+  // Les gènes pris comptent dans la part des espèces de la saison (QV-18) : deux au plus, une
+  // ligne de la grille (ADR 0112), donc deux appels au plus.
+  for (const picked of chosenGenes(reply)) {
     later(deps, "noter_mutation", {
       p_saison: deps.seasonId,
       p_mutation: picked.mutation,

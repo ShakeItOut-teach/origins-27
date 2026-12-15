@@ -20,7 +20,7 @@ describe("les lignes d'une planche du Muséum", () => {
       figure: "dromaeosaur",
       rank: "Rang 3 sur 500 · Prédateur",
       cousin: "Cousin fossile : Trilobite",
-      lineage: "Dromaéosaure · 12e à sortir des eaux",
+      lineage: "Dromaéosaure · 12\u1D49 à sortir des eaux",
       survivor: "Survivant : Impact de météorite",
     });
     expect(plateLines(PLATE, "en").cousin).toBe("Fossil cousin: Trilobite");

@@ -6,7 +6,7 @@
 export const frBuildings = {
   "organelle.plasmid.name": "Plasmide",
   "organelle.plasmid.role":
-    "Le carnet des gènes\u00A0: il vend les mutations et exprime les évolutions. Plus il est haut, moins une mutation coûte, et plus loin une évolution peut aller.",
+    "Le carnet des gènes\u00A0: il ouvre vos lignes de gènes suivantes et exprime les évolutions. Plus il est haut, moins une ligne de gènes coûte, et plus loin une évolution peut aller.",
   "organelle.reticulum.name": "Réticulum",
   "organelle.reticulum.role":
     "Le laboratoire\u00A0: il ouvre la recherche militaire et celle des niveaux des cellules filles. Chaque niveau accélère les évolutions et cette recherche.",
@@ -23,7 +23,10 @@ export const frBuildings = {
   "refusal.missing": "Il vous manque\u00A0: {list}",
   "refusal.missingItem": "{o} {n}",
   "refusal.missingJoin": ", ",
+  "refusal.missingMoreOne": "et un autre",
+  "refusal.missingMore": "et {n} autres",
   "building.houses": "On y trouve",
   "gesture.buildingHomeLink": "Fiche d’un organite\u00A0: «\u00A0On y trouve\u00A0» touché",
   "gesture.missingBuildingLink": "Refus\u00A0: organite manquant touché",
+  "gesture.missingMoreLink": "Refus\u00A0: «\u00A0et n autres\u00A0» touché",
 } as const;

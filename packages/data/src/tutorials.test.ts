@@ -68,7 +68,9 @@ describe("les tutos", () => {
   it("un chapitre à date fixe dit son jour ; un chapitre qui s'ouvre en jouant n'en a pas", () => {
     expect(chapterDay(1)).toBeNull();
     expect(chapterDay(6)).toBe(3);
-    expect(chapterDay(12)).toBe(21);
+    // La terre ferme n'a plus de date à elle (2A) : son chapitre vient avec le palier 11.
+    expect(chapterDay(12)).toBe(chapterDay(11));
+    expect(chapterDay(11)).toBe(17);
   });
 
   it("chaque tuto a son nom, son objectif et « À savoir », courts, en français et en anglais", () => {
@@ -113,6 +115,14 @@ describe("les tutos", () => {
         const key = `tuto.${id}.${part}`;
         expect(holes(english[key]), key).toEqual(holes(french[key]));
       }
+    }
+  });
+
+  it("la course à l'APEX demande tous les organites au niveau de l'APEX, plus le Noyau seul (BP-04)", () => {
+    expect(TUTORIAL_VALUES.apexLevel).toBe(BALANCE.apex.allBuildingsLevel);
+    for (const lang of texts) {
+      expect(lang["tuto.Apex.know"]).toContain("{apexLevel}");
+      expect(lang["tuto.Apex.know"]).not.toContain("{o:nucleus}");
     }
   });
 

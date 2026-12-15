@@ -1,4 +1,4 @@
-import { MICRO, applyOrder, createPlayer, troopShown, troopUnlocked } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, troopShown } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
@@ -6,6 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { formatCount } from "../game/text";
+import { troopLocked } from "../game/rankResearch";
 import { TroopBar } from "./TroopBar";
 import { CentrosomePanel } from "./CentrosomePanel";
 
@@ -37,7 +38,6 @@ const panel = (state: PlayerState): string =>
       lang: "fr",
       onOrder: nothing,
       onResearch: nothing,
-      onGenes: nothing,
     }),
   );
 const bar = (state: PlayerState, troop: TroopId): string =>
@@ -57,9 +57,9 @@ const hunters = (count: number): Order => ({ type: "trainTroop", troop: "hunter"
 
 describe("le Centrosome : toutes les cellules filles dans l'ordre, une ligne chacune", () => {
   const state = player(true);
-  const shown = TROOP_IDS.filter((id) => troopShown(state, id));
-  const open = shown.filter((id) => troopUnlocked(state, id));
-  const locked = shown.filter((id) => !troopUnlocked(state, id));
+  const open = TROOP_IDS.filter((id) => troopShown(state, id));
+  const locked = TROOP_IDS.filter((id) => troopLocked(state, id));
+  const shown = TROOP_IDS.filter((id) => open.includes(id) || locked.includes(id));
 
   it("ouvertes et fermées mêlées dans l'ordre du niveau ; « +1 » pour les ouvertes seulement", () => {
     expect(open.length).toBeGreaterThan(2);
@@ -85,7 +85,7 @@ describe("le Centrosome : toutes les cellules filles dans l'ordre, une ligne cha
     expect(html).not.toContain("même vitesse");
   });
 
-  it("une fermée : silhouette sous cadenas, qui sonne sourd ; son « ? » dit ce qui manque et mène aux gènes", () => {
+  it("une fermée : silhouette sous cadenas, qui sonne sourd ; son « ? » dit son niveau et mène à sa recherche", () => {
     const html = panel(state);
     for (const id of locked) {
       const row = new RegExp(`data-testid="troop-row-${id}".*?</li>`).exec(html)?.[0] ?? "";
@@ -96,8 +96,12 @@ describe("le Centrosome : toutes les cellules filles dans l'ordre, une ligne cha
       expect(row).toMatch(
         new RegExp(`aria-expanded="false"[^>]*data-testid="troop-lock-help-${id}"`),
       );
-      expect(row).toMatch(new RegExp(`hidden=""[^>]*data-testid="troop-how-${id}">Il manque`));
-      expect(row).toContain(`data-testid="troop-genes-${id}"`);
+      expect(row).toMatch(new RegExp(`hidden=""[^>]*data-testid="troop-how-${id}"`));
+      expect(row).toMatch(
+        new RegExp(
+          `data-testid="troop-research-${id}">.*Cellules filles de niveau \\d\\s: recherche au Réticulum`,
+        ),
+      );
       expect(row).not.toMatch(/Attaque \d/);
     }
   });

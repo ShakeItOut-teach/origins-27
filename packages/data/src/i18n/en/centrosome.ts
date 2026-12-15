@@ -43,7 +43,7 @@ export const enCentrosome = {
   "centro.help.time": "How long it takes to be born.",
   "centro.help.level": "Its level, in colour: the higher, the stronger.",
   "centro.help.closed":
-    "Under a padlock, the ones still waiting for their genes: their “?” tells how to open them.",
+    "Under a padlock, the ones whose level is still to research: their “?” tells how to open them.",
   "centro.help.make": "“+1” grows one. Touch a card to grow more at once.",
   "centro.locked.label": "{name}, locked",
   "centro.locked.why": "How to open {name}?",

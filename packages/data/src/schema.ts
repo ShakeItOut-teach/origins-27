@@ -14,6 +14,7 @@ import {
   TRAIT_IDS,
 } from "./ids";
 import { CurveSchema } from "./curve";
+import { GeneGridSchema, GeneRowSchema, gridIsFull } from "./gene-grid";
 import { CrisisSchema, EventsSchema } from "./events";
 import { OceanSchema } from "./ocean";
 import { RivalsSchema } from "./rivals";
@@ -36,10 +37,10 @@ export const MutationSchema = z.strictObject({
   /** Pourcentage ajouté (négatif pour une réduction de coût ou de durée). */
   percent: z.number().int().min(-90).max(500),
   trait: z.enum(TRAIT_IDS),
-  /** Sa famille : trois gènes d'une même famille ouvrent une lignée. */
+  /** Sa famille, sa colonne de la grille : trois gènes d'une même famille ouvrent une lignée. */
   family: z.enum(GENE_FAMILIES),
-  /** Palier à partir duquel la mutation peut être proposée. */
-  tier: nonNegativeInt,
+  /** Sa ligne dans la grille des gènes (ADR 0112) : la ligne s'ouvre à son palier. */
+  row: GeneRowSchema,
 });
 
 /** Ce qu'une famille de gènes fait d'un compagnon : une force, et sa contrepartie. */
@@ -90,8 +91,7 @@ const BalanceFields = z.strictObject({
     harpoon: MutationSchema,
     swarming: MutationSchema,
   } satisfies Record<(typeof MUTATION_IDS)[number], unknown>),
-  /** Palier dont l'arrivée propose une mutation, et nombre de mutations proposées. */
-  mutationOffer: z.strictObject({ tier: positiveInt, choices: positiveInt }),
+  geneGrid: GeneGridSchema,
   /** L'énergie limite les expéditions. Elle se regagne toute seule, un point à la fois. */
   energy: z.strictObject({ max: positiveInt, regenSeconds: positiveInt }),
   expedition: z.strictObject({
@@ -361,13 +361,19 @@ const BalanceFields = z.strictObject({
   /** La course à l'APEX : sortir des eaux depuis la dernière zone, et arriver avant les autres. */
   apex: z.strictObject({
     tier: positiveInt,
-    /** Niveau du Noyau qu'il faut pour sortir des eaux. */
-    nucleusLevel: positiveInt,
+    /**
+     * Le niveau qu'il faut à chacun des organites pour sortir des eaux : « l'APEX c'est le 20 sur
+     * 20 » (ADR 0104). Jamais au-delà du plus haut rang.
+     */
+    allBuildingsLevel: positiveInt,
     cost: z.strictObject({ sugar: positiveInt, bricks: positiveInt, proteins: positiveInt }),
     hours: positiveInt,
-    /** Jour où les premiers organismes simulés sortent des eaux, et combien les suivent par jour. */
-    firstDay: positiveInt,
-    perDay: positiveInt,
+    /**
+     * Les organismes simulés seulement : le jour où les premiers sortent des eaux, et combien les
+     * suivent chaque jour. Ils fixent la place d'un joueur à l'arrivée ; un joueur, lui, n'attend
+     * aucune date pour sortir des eaux (ADR 0104, décision 2A).
+     */
+    simulated: z.strictObject({ firstDay: positiveInt, perDay: positiveInt }),
     rewards: z
       .array(
         z.strictObject({
@@ -503,8 +509,6 @@ const BalanceFields = z.strictObject({
       instant: z.strictObject({ price: positiveInt }),
     } satisfies Record<(typeof ALLIANCE_SHOP_IDS)[number], unknown>),
   }),
-  /** Prix en protéines de chaque nouvelle mutation ; le dernier prix vaut pour toutes les suivantes. */
-  mutationPrices: z.array(positiveInt).min(1),
   /** Géométrie de la goutte, en unités de carte. Entiers uniquement. */
   world: z.strictObject({
     /** Nombre d'organismes dans une goutte. */
@@ -553,10 +557,17 @@ function lateRanksFit(balance: z.infer<typeof BalanceFields>): boolean {
   return late.fromLevel > origin && late.fromLevel <= balance.higherRanks.maxLevel;
 }
 
+/** L'APEX demande un niveau que tous les organites peuvent atteindre. */
+function apexReachable(balance: z.infer<typeof BalanceFields>): boolean {
+  return balance.apex.allBuildingsLevel <= balance.higherRanks.maxLevel;
+}
+
 export const BalanceSchema = BalanceFields.refine(evolutionsKeepSome)
   .refine(helpStaysShort)
   .refine(lateRanksFit)
-  .refine(troopRanksHold);
+  .refine(troopRanksHold)
+  .refine(apexReachable)
+  .refine((balance) => gridIsFull(balance.mutations));
 export type Balance = z.infer<typeof BalanceSchema>;
 export type OrganelleData = z.infer<typeof OrganelleSchema>;
 export type MutationData = z.infer<typeof MutationSchema>;

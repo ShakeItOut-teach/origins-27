@@ -1,0 +1,115 @@
+import { apexOffer } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { RESOURCE_IDS } from "@o27/data";
+import type { Order, TextKey } from "@o27/data";
+import { useId } from "react";
+import { apexPath } from "../game/apexRace";
+import { fillText } from "../game/researchTree";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { CostLine } from "./CostLine";
+import { MissingBuildings } from "./MissingBuildings";
+import { MissingHint } from "./MissingHint";
+import { StorageHint } from "./StorageHint";
+import "./ApexRace.css";
+
+interface Props {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+}
+
+/**
+ * La jauge de l'APEX, « le 20 sur 20 » (BP-04) : une marque par organite, pleine pour chacun au
+ * niveau, et le compte en toutes lettres à côté (G-57).
+ */
+function ApexGauge({ state, lang }: Props) {
+  const t = (key: TextKey): string => translate(lang, key);
+  const path = apexPath(state);
+  const nameId = useId();
+  const count = fillText(t("apex.pathCount"), { done: path.done, total: path.total });
+  return (
+    <div className="apex-gauge" data-testid="apex-gauge">
+      <p className="apex-gauge-head">
+        <span id={nameId} className="apex-gauge-name">
+          {fillText(t("apex.path"), { level: path.level })}
+        </span>
+        <span className="apex-gauge-count" data-testid="apex-gauge-count">
+          {count}
+        </span>
+      </p>
+      <div
+        className="apex-gauge-marks"
+        role="progressbar"
+        aria-labelledby={nameId}
+        aria-valuemin={0}
+        aria-valuemax={path.total}
+        aria-valuenow={path.done}
+        aria-valuetext={count}
+      >
+        {Array.from({ length: path.total }, (_, index) => (
+          <span key={index} className={`apex-gauge-mark${index < path.done ? " is-done" : ""}`} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Au plus autant d'organites nommés dans le bloc collé : il garde la gravure visible au téléphone. */
+const NAMED = 2;
+
+/**
+ * Sortir des eaux, collé en bas de l'écran (ADR 0085) : la jauge, ce qui retient encore, le prix
+ * et le bouton se voient sans défiler. Un bouton éteint dit juste au-dessus pourquoi (G-13) : la
+ * zone d'abord, puis les premiers organites qui manquent, en liens (G-38), « et n autres » menant
+ * à la liste complète ; les ressources qui manquent, une fois le reste prêt.
+ */
+export function ApexDeparture(
+  props: Props & {
+    readonly onOrder: (order: Order) => boolean;
+    /** Ouvre la fiche de la Réserve, quand elle est trop petite pour le prix. */
+    readonly onOpenStore: () => void;
+    /** Mène à la liste complète des organites qui manquent, plus haut dans la page. */
+    readonly onMoreMissing?: () => void;
+  },
+) {
+  const { state, lang, onOpenStore } = props;
+  const offer = apexOffer(state);
+  const missing = apexPath(state).missing;
+  const short = RESOURCE_IDS.some((id) => state.resources[id] < offer.cost[id]);
+  return (
+    <div className="apex-departure" data-testid="apex-departure">
+      <ApexGauge state={state} lang={lang} />
+      {offer.blocked === "zoneClosed" && (
+        <p className="apex-departure-refusal" data-testid="apex-status">
+          {translate(lang, "apex.needsZone")}
+        </p>
+      )}
+      <MissingBuildings
+        lang={lang}
+        missing={missing}
+        limit={NAMED}
+        {...(props.onMoreMissing === undefined ? {} : { onMore: props.onMoreMissing })}
+      />
+      <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
+      {offer.blocked === null && <MissingHint state={state} cost={offer.cost} lang={lang} brief />}
+      <CostLine
+        state={state}
+        cost={offer.cost}
+        lang={lang}
+        durationMs={offer.durationMs}
+        testId="apex-cost"
+      />
+      <button
+        type="button"
+        className="button"
+        disabled={offer.blocked !== null || short}
+        data-testid="apex-go"
+        onClick={() => {
+          props.onOrder({ type: "leaveWater" });
+        }}
+      >
+        {translate(lang, "action.leaveWater")}
+      </button>
+    </div>
+  );
+}

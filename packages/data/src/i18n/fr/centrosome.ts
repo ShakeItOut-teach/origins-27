@@ -44,7 +44,7 @@ export const frCentrosome = {
   "centro.help.time": "Le temps qu’elle met à naître.",
   "centro.help.level": "Son niveau, en couleur : plus il est haut, plus elle est forte.",
   "centro.help.closed":
-    "Sous un cadenas, celles qui attendent leurs gènes\u00A0: leur «\u00A0?\u00A0» dit comment les ouvrir.",
+    "Sous un cadenas, celles dont le niveau reste à rechercher\u00A0: leur «\u00A0?\u00A0» dit comment les ouvrir.",
   "centro.help.make":
     "« +1 » en fait naître une. Touchez une carte pour en faire naître plus d’un coup.",
   "centro.locked.label": "{name}, fermée",

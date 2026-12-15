@@ -1,4 +1,4 @@
-import { troopShown, troopUnlocked } from "@o27/core";
+import { troopShown } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { useState } from "react";
 import { TROOP_IDS } from "@o27/data";
@@ -7,6 +7,7 @@ import { pickTroop } from "../game/centrosome";
 import { livingTroops } from "../game/livingTroops";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { troopLocked } from "../game/rankResearch";
 import { pickedTroop } from "../game/troopPick";
 import { isVisible } from "../game/unlock";
 import { BirthQueue } from "./BirthQueue";
@@ -23,8 +24,6 @@ interface Props {
   readonly onOrder: (order: Order) => void;
   /** Ouvre l’onglet Évoluer, à la rubrique des troupes. */
   readonly onResearch: () => void;
-  /** Ouvre l’onglet Évoluer, à la rubrique des gènes : là où l'on débloque une cellule fille. */
-  readonly onGenes: () => void;
 }
 
 /**
@@ -35,10 +34,11 @@ interface Props {
  * « ? » ; le chemin du niveau suivant. Toucher une ouverte la choisit : la barre du bas fait
  * naître par lots.
  */
-export function CentrosomePanel({ state, lang, onOrder, onResearch, onGenes }: Props) {
-  // À son palier ; une troupe des 27 chemins, seulement avec sa branche (RJ-04).
-  const shown = TROOP_IDS.filter((id) => troopShown(state, id));
-  const isOpen = (id: TroopId): boolean => troopUnlocked(state, id);
+export function CentrosomePanel({ state, lang, onOrder, onResearch }: Props) {
+  // Ouverte : à son palier, son niveau acquis ; une troupe des 27 chemins, seulement avec sa
+  // branche (RJ-04). Sous cadenas : à son palier, son niveau encore à rechercher.
+  const isOpen = (id: TroopId): boolean => troopShown(state, id);
+  const shown = TROOP_IDS.filter((id) => isOpen(id) || troopLocked(state, id));
   const open = shown.filter(isOpen);
   // La cellule fille que le joueur a touchée : la barre du bas montre ses boutons.
   const [chosen, setChosen] = useState<TroopId | null>(null);
@@ -47,7 +47,7 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch, onGenes }: P
   const living = livingTroops(open, picked);
   const line = (id: TroopId) =>
     !isOpen(id) ? (
-      <LockedTroop key={id} state={state} lang={lang} troop={id} onGenes={onGenes} />
+      <LockedTroop key={id} state={state} lang={lang} troop={id} onResearch={onResearch} />
     ) : (
       <TroopLine
         key={id}
