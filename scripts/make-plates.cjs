@@ -1,7 +1,8 @@
 // Fabrique les figures des lignées d'APEX, gravées dans le style « Atlas » (docs/identite/charte.md).
 // Aucune bibliothèque : chaque animal est décrit par des points dans scripts/identite/lignees/,
 // et dessiné ici en SVG. À relancer après toute retouche : `node scripts/make-plates.cjs`.
-// Les figures servent au jeu et à la page de présentation (packages/client/public/planches/).
+// Les figures servent au film de présentation (packages/client/public/planches/). Le jeu et la
+// page de présentation montrent les gravures de packages/client/public/apex/ (ADR 0065).
 const fs = require("node:fs");
 const path = require("node:path");
 const { COLORS, f } = require("./identite/gravure.cjs");
