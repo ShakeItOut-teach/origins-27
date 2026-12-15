@@ -106,8 +106,8 @@ export const TOURNAMENT: Tournament = TournamentSchema.parse({
   defenseWeightPercent: 350,
   // Valeur de chacune : attaque + 3,5 × défense = 230.
   lineages: {
-    tyrannosaur: { attackPercent: 160, defensePercent: 20 },
-    dromaeosaur: { attackPercent: 125, defensePercent: 30 },
+    tyrannosaur: { attackPercent: 167, defensePercent: 18 },
+    dromaeosaur: { attackPercent: 132, defensePercent: 28 },
     brachiosaur: { attackPercent: 55, defensePercent: 50 },
     triceratops: { attackPercent: 104, defensePercent: 36 },
     ankylosaur: { attackPercent: 20, defensePercent: 60 },

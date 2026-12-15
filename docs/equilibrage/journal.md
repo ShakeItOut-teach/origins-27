@@ -3571,3 +3571,68 @@ Graine des tests : `human.test.ts` et `deplacements.test.ts` 20 sur 20, `cibles.
 des moins actifs et l'armée du pilleur reculent face aux organismes simulés (lot à suivre). Le
 Flagelle et la lignée de la Mobilité ne valent rien tant que le trajet est au plancher (décision
 du propriétaire).
+
+## 2026-12-15 — Les lignées du tournoi après les gènes en grille (ADR 0111, décision 14 = 30A ; ADR 0112)
+
+**Intention** (cible des robots, `packages/bots/src/tournoi.test.ts`, inchangée) : à armée égale,
+aucune lignée ne gagne ses huit rencontres ; pas de contre entre lignées (30A) ; chaque lignée
+garde la même valeur, attaque + 3,5 × défense = 230.
+
+**Cause de l'échec.** Pas le moteur : le calcul du troisième point (`thirdPoint`, 7ef8a7f4) rend
+exactement ce que rendait l'ancien code (même ordre : troupes restantes, sortie des eaux, place).
+C'est la fusion des gènes en grille (96483add) : l'armée figée des robots a changé. Le paisible de
+la graine des tests a perdu ses bonus (attaque +109 → +87 %, défense +129 → +68 %) et frappe
+désormais environ quatre fois plus fort qu'il ne tient (avant : 3,5). Son meilleur partage
+attaque/défense glisse vers 22 % de défense, tout près du Tyrannosaure (20 %) : il gagnait ses
+huit rencontres, dans 4 paisibles sur 11.
+
+**Changement** (`packages/data/src/tournament.ts`), chacun essayé seul puis ensemble :
+
+| Lignée       | Avant    | Après        | Seul : lignées à 8 sur 8 (44 armées) |
+| ------------ | -------- | ------------ | ------------------------------------ |
+| Tyrannosaure | 160 / 20 | **167 / 18** | 3                                    |
+| Dromaeosaure | 125 / 30 | **132 / 28** | 2                                    |
+
+La valeur de chacune reste 230. Le Tyrannosaure frappe toujours le plus. Le Dromaeosaure et
+l'Oiseau primitif ne sont plus jumeaux (132/28 et 125/30). Autres essais (T seul de 167/18 à
+230/0 ; grille T 12 à 20 × D 22 à 32) : seuls T 188/12 et au-delà, T 20 + D 22 ou 26, T 16 + D 28
+ou 32 tiennent aussi ; tous laissent plus de « presque tout gagné » (voir plus bas).
+
+**Mesure** : onze saisons par profil (graines 1 à 10 et celle des tests ; pilleur, présent,
+récolteur, paisible), parties figées à la fermeture, tous les profils après la fusion.
+
+| Mesure (44 armées)                                       | Avant                                   | Après                                   |
+| -------------------------------------------------------- | --------------------------------------- | --------------------------------------- |
+| Une lignée gagne ses 8 rencontres                        | **4** (le Tyrannosaure, 4 paisibles)    | **0**                                   |
+| Une lignée à 7,5 ou plus (tout, sauf une rencontre à ½)  | 6                                       | 8                                       |
+| Une lignée à 0 sur 8                                     | 39                                      | 38                                      |
+| Lignées « meilleures » selon l'armée                     | 6 (T 18, D 22, OP 22, Tr 13, Pt 7, P 4) | 6 (T 14, D 18, OP 22, Tr 13, Pt 5, P 3) |
+| Rencontres gagnées sur 8 (médianes) T / D / OP / Tr / Pt | 5,5 / 6,5 / 6,5 / 5,5 / 5               | 4 / 6,5 / 6,5 / 5,5 / 5                 |
+
+Les cinq autres cibles passent toujours sur la graine des tests (6 sur 6). Sur les onze saisons,
+le changement ne bouge rien d'autre : le pilleur joue le Tyrannosaure, le présent le Brachiosaure ;
+pilleur contre présent 44/121 avant comme après ; héros 24,0 % / 19,8 % (médianes) avant comme
+après (23,9 %) ; simulés battus par le présent 75 % (54–88).
+
+**Cibles qui ne tiennent plus que sur la graine des tests, signalées (cause : la fusion, pas ce
+réglage).** Mesuré au réglage du tournoi (avant la fusion) : pilleur contre présent 85 % des
+paires, héros 16,5 % / 17,5 %. Après la fusion :
+
+- **Le combattant passe devant le fermier** : le pilleur ne bat le présent que dans **44 paires
+  sur 121 (36 %)** et dans 4 mondes sur 11 ; il ne bat le récolteur que dans 4 mondes sur 11. Ses
+  bonus d'attaque et de défense ne dépassent plus ceux du présent (défense +110 % pour les deux ;
+  avant +165 %). C'est la saison qui le règle (gènes du pilleur à la ligne 2), pas un chiffre du
+  tournoi.
+- **Le héros pèse sans tout écraser (10 à 25 %)** : chez le pilleur, **plus de 25 % dans 4 mondes
+  sur 11** (jusqu'à 27,5 %).
+- **Les simulés honnêtes (60 à 90 %)** : le présent n'en bat que 54 % dans un monde (graine 7).
+
+À reprendre avec la saison des gènes en grille ; rien n'est changé ici pour elles.
+
+**Ce que la mesure confirme.** Sans contre entre lignées (30A), l'issue à armée égale suit une seule
+grandeur : dans chaque armée, une lignée (ou deux voisines) est la meilleure. Qu'elle ne gagne pas
+ses huit rencontres tient aux arrondis des pertes et aux lignées voisines, pas à une règle :
+la cible peut retomber à chaque changement de l'armée des robots.
+
+**Ce qu'un joueur en ligne verra.** Rien : le tournoi n'a lieu qu'à la première fermeture de monde,
+et aucune saison réelle n'est ouverte. Aucune partie ne perd rien (décision 12).
