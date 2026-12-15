@@ -64,18 +64,19 @@ montré au propriétaire, téléphone et ordinateur, avant la mise en ligne.
   place que le serveur n'a pas confirmée ; le compte des « déjà sortis des eaux » ne compte pas
   deux fois une place tenue par un humain.
 
-### BP-05 — Le tournoi des APEX, jours 26 et 27
+### BP-05 — Le tournoi des APEX, jour 27
 
-- **Quoi :** toute l'armée de chaque APEX, et l'APEX lui-même comme unité, en combats
-  automatiques sans hasard (ADR 0018). L'alliance aux meilleurs scores gagne le serveur. Un APEX
+- **Quoi :** ADR 0111. Tous contre tous, le jour 27 seulement : chaque APEX affronte chaque
+  autre APEX avec lui-même comme unité, ses troupes et son héros, son armée figée à l'entrée, en
+  combats automatiques sans hasard (ADR 0018). Le score d'une alliance est la somme des points de
+  tous ses APEX ; la plus forte gagne le serveur. Un APEX
   sans alliance joue pour lui seul : il peut entrer au Hall of Fame, sans faire gagner
   d'alliance. Le Hall of Fame est inscrit au journal du serveur et du serveur suivant.
 - **Mesure à reprendre :** le temps mort après que tout est au rang 20. La cible des robots
   « sans rien à bâtir » ne le compte plus (ADR 0109) : ce lot le mesure à son tour, profil par
   profil, et dit ce qui occupe ces connexions.
-- **Questions au propriétaire avant de coder :** la forme du tournoi, ses horaires, le score
-  d'une alliance, une armée figée ou non. Le dessin de l'APEX en unité se fait avec la session de
-  la charte.
+- **Branche :** `tournoi-des-apex`. Le dessin de l'APEX en unité se fait avec la session de la
+  charte.
 
 ### BP-06 — L'interface par les organites
 
