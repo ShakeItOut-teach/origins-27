@@ -1,4 +1,4 @@
-import { BALANCE, GENE_FAMILIES, MUTATION_IDS, TROOP_IDS } from "@o27/data";
+import { BALANCE, GENE_FAMILIES, MUTATION_IDS } from "@o27/data";
 import type { MutationId, Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -10,11 +10,8 @@ import {
   defensePower,
   deserializeState,
   familyGenes,
-  familyTroop,
   foePower,
-  genesMissing,
   hasLineage,
-  mutationPool,
   partyOf,
   partyPower,
   productionRate,
@@ -83,62 +80,35 @@ function ok(state: PlayerState, order: Order, now: number): PlayerState {
 }
 
 describe("les familles de gènes", () => {
-  it("chaque famille compte trois gènes, une cellule de rang 2, puis une par rang jusqu'au rang 5", () => {
+  it("chaque famille compte trois gènes, un par ligne de la grille", () => {
     for (const family of GENE_FAMILIES) {
       const genes = MUTATION_IDS.filter((id) => BALANCE.mutations[id].family === family);
       expect(genes).toHaveLength(GENES.lineageGenes);
-      const troops = TROOP_IDS.filter((id) => BALANCE.troops[id].family === family);
-      // Rang 2 avec deux gènes ; rangs 3 et 4 avec la lignée.
-      expect(troops.map((id) => BALANCE.troops[id].genes)).toEqual([2, 3, 3, 3]);
+      expect(genes.map((id) => BALANCE.mutations[id].row).sort()).toEqual([1, 2, 3]);
     }
   });
 
-  it("les nouvelles mutations n'entrent dans le tirage qu'au palier 8", () => {
-    const early = mutationPool(player(7));
-    expect(early).toHaveLength(6);
-    expect(early.every((id) => BALANCE.mutations[id].tier < GENES.tier)).toBe(true);
-    expect(mutationPool(player(8))).toHaveLength(MUTATION_IDS.length);
-    expect(mutationPool(player(8, ["thrift", "voracity"]))).toHaveLength(MUTATION_IDS.length - 2);
-    // Au palier 7, celui qui a les six premières ne peut plus muter ; au palier 8, si.
-    const six: MutationId[] = MUTATION_IDS.filter((id) => BALANCE.mutations[id].tier < GENES.tier);
-    const seven = player(7, six);
-    expect(refusal(seven, { type: "buyMutation" }, seven.now)).toBe("noMoreMutations");
-    const bought = ok(player(8, six), { type: "buyMutation" }, NOW);
-    expect(bought.mutationOffer?.every((id) => BALANCE.mutations[id].tier === GENES.tier)).toBe(
-      true,
-    );
-  });
-
   it("on compte les gènes par famille ; trois ouvrent la lignée, au palier 8 seulement", () => {
-    const state = player(8, ["fastMetabolism", "digestivePouch", "voracity"]);
+    const state = player(8, ["fastMetabolism", "digestivePouch", "thrift"]);
     expect(familyGenes(state, "metabolism")).toBe(2);
     expect(familyGenes(state, "predation")).toBe(1);
     expect(hasLineage(state, "metabolism")).toBe(false);
-    const full = player(8, ["fastMetabolism", "digestivePouch", "thrift"]);
+    const full = player(8, ["fastMetabolism", "voracity", "thrift"]);
     expect(hasLineage(full, "metabolism")).toBe(true);
     expect(hasLineage({ ...full, tier: 7 }, "metabolism")).toBe(false);
   });
 });
 
-describe("la cellule fille qu'une famille ouvre en premier", () => {
-  it("c'est la cellule de rang 2 de la famille", () => {
-    expect(familyTroop("predation")).toBe("toxic");
-    expect(familyTroop("resilience")).toBe("guardian");
-    expect(familyTroop("mobility")).toBe("scout");
-    expect(familyTroop("metabolism")).toBe("carrier");
-  });
-});
-
 describe("les lignées", () => {
   it("Métabolisme : la cellule produit plus de sucre, donc nourrit plus de troupes", () => {
-    const two = player(8, ["fastMetabolism", "digestivePouch"]);
-    const three = player(8, ["fastMetabolism", "digestivePouch", "thrift"]);
+    const two = player(8, ["fastMetabolism", "thrift"]);
+    const three = player(8, ["fastMetabolism", "thrift", "voracity"]);
     expect(productionRate(three, "sugar")).toBeGreaterThan(productionRate(two, "sugar"));
     expect(productionRate({ ...three, tier: 7 }, "sugar")).toBe(productionRate(two, "sugar"));
   });
 
   it("Prédation : les adversaires pèsent moins lourd", () => {
-    const lineage = player(8, ["voracity", "harpoon", "swarming"]);
+    const lineage = player(8, ["digestivePouch", "harpoon", "swarming"]);
     expect(foePower(player(8), 120)).toBe(120);
     expect(foePower(lineage, 120)).toBe(100);
     expect(foePower(lineage, 1)).toBe(1);
@@ -180,17 +150,17 @@ describe("les lignées", () => {
 describe("les cellules filles de rang 2", () => {
   const two: MutationId[] = ["voracity", "harpoon"];
 
-  it("il faut le palier 8, le rang 2 recherché et deux gènes de la famille", () => {
+  it("il faut le palier 8 et le rang 2 recherché, aucun gène (ADR 0111)", () => {
     expect(troopUnlocked(player(8), "hunter")).toBe(true);
     // Sans la recherche du rang 2 au Réticulum (lot 3), rien ne s'ouvre.
     expect(troopUnlocked({ ...player(8, two), troopRank: 1 }, "toxic")).toBe(false);
-    expect(genesMissing(player(8), "toxic")).toBe(2);
-    expect(genesMissing(player(8, ["voracity"]), "toxic")).toBe(1);
-    expect(troopUnlocked(player(8, two), "toxic")).toBe(true);
+    // Sans aucun gène, toutes les cellules filles de rang 2 s'ouvrent.
+    for (const troop of ["toxic", "guardian", "scout", "carrier"] as const) {
+      expect(troopUnlocked(player(8), troop)).toBe(true);
+    }
     expect(troopUnlocked(player(7, two), "toxic")).toBe(false);
-    expect(troopUnlocked(player(8, two), "guardian")).toBe(false);
     const order: Order = { type: "trainTroop", troop: "toxic", count: 1 };
-    expect(refusal(player(8), order, NOW)).toBe("geneMissing");
+    expect(refusal(player(8), order, NOW)).toBeNull();
     // Au palier 7, la cellule n'existe pas encore pour le joueur : fermée, sans chemin à montrer.
     const seven = player(7, two);
     expect(refusal(seven, order, seven.now)).toBe("locked");

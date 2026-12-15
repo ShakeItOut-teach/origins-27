@@ -140,13 +140,14 @@ describe("cibles d'équilibrage du palier 3 (la carte)", () => {
 });
 
 describe("cibles d'équilibrage du palier 4 (troupes et chasse)", () => {
-  const SECOND_MUTATION = "secondMutation" as const;
+  // Le palier 4 s'achève sur la première chasse gagnée : elle ouvre le palier 5.
+  const HUNT_WON = { huntsWon: 1 } as const;
   const opened = (report: { tierSeconds: readonly (number | null)[] }): number =>
     report.tierSeconds[4] ?? Number.POSITIVE_INFINITY;
 
   it("un joueur appliqué envoie sa première chasse moins de 5 minutes après l'ouverture", () => {
     for (const seed of SEEDS) {
-      const report = played(PROFILES.applique, seed, 6 * HOUR, SECOND_MUTATION);
+      const report = played(PROFILES.applique, seed, 6 * HOUR, HUNT_WON);
       expect((report.firstHuntSeconds ?? Number.POSITIVE_INFINITY) - opened(report)).toBeLessThan(
         5 * 60,
       );
@@ -155,7 +156,7 @@ describe("cibles d'équilibrage du palier 4 (troupes et chasse)", () => {
 
   it("il gagne sa première chasse dans la foulée, dans la première session", () => {
     for (const seed of SEEDS) {
-      const report = played(PROFILES.applique, seed, 6 * HOUR, SECOND_MUTATION);
+      const report = played(PROFILES.applique, seed, 6 * HOUR, HUNT_WON);
       expect(
         (report.firstHuntWonSeconds ?? Number.POSITIVE_INFINITY) - opened(report),
       ).toBeLessThan(8 * 60);
@@ -163,26 +164,20 @@ describe("cibles d'équilibrage du palier 4 (troupes et chasse)", () => {
     }
   });
 
-  it("il obtient sa deuxième mutation en moins de deux heures de jeu", () => {
-    for (const seed of SEEDS) {
-      const report = played(PROFILES.applique, seed, 6 * HOUR, SECOND_MUTATION);
-      expect(report.secondMutationSeconds).not.toBeNull();
-      expect(report.secondMutationSeconds).toBeLessThanOrEqual(2 * HOUR);
-    }
-  });
-
   it("un joueur qui ne touche jamais la proie progresse quand même, plus lentement", () => {
+    // La deuxième ligne de gènes attend le palier 8 (ADR 0111) : la progression du palier 4 se
+    // mesure à la première chasse gagnée.
     for (const seed of SEEDS) {
-      const report = played(PROFILES.debutant, seed, 12 * HOUR, SECOND_MUTATION);
-      expect(report.secondMutationSeconds).not.toBeNull();
-      expect(report.secondMutationSeconds).toBeLessThanOrEqual(4 * HOUR);
+      const report = played(PROFILES.debutant, seed, 12 * HOUR, HUNT_WON);
+      expect(report.firstHuntWonSeconds).not.toBeNull();
+      expect(report.firstHuntWonSeconds).toBeLessThanOrEqual(4 * HOUR);
     }
   });
 
   it("aucune chasse, même perdue, ne laisse un joueur sans cellule fille", () => {
     for (const profile of [PROFILES.applique, PROFILES.debutant]) {
       for (const seed of SEEDS) {
-        const report = played(profile, seed, 12 * HOUR, SECOND_MUTATION);
+        const report = played(profile, seed, 12 * HOUR, HUNT_WON);
         expect(report.fewestTroopsAfterHunt).toBeGreaterThanOrEqual(1);
       }
     }

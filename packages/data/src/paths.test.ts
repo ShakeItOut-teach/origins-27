@@ -164,13 +164,12 @@ describe("les 27 chemins : les fourches du souffle, de la perception et du corps
     }
   });
 
-  it("une troupe de branche est du palier de sa fourche, sans gène ni famille", () => {
+  it("une troupe de branche est du palier de sa fourche, sans famille", () => {
     for (const id of PATH_IDS) {
       const branch = BALANCE.paths.branches[id];
       const troop = BALANCE.troops[branch.troop];
       expect(troop.tier).toBe(BALANCE.paths.forks[branch.fork].tier);
       expect(troop.family).toBeNull();
-      expect(troop.genes).toBe(0);
       // Elle compte double contre une sorte de proie, comme les troupes de son rang ; celles du
       // corps contre aucune : leur force, c'est le contre du corps (spécification, partie 5).
       expect(STRONG_AGAINST[branch.troop] === null).toBe(branch.fork === "body");

@@ -4,7 +4,6 @@ import {
   applyOrder,
   capacity,
   createPlayer,
-  nextMutationPrice,
   partySize,
   placeOffer,
   preyOffer,
@@ -25,6 +24,7 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order } from "@o27/data";
 import { countEvents, emptyTally } from "./tally";
+import { genesToChoose } from "./genes";
 
 export interface Profile {
   readonly name: string;
@@ -73,18 +73,14 @@ export const PROFILES = {
 /** Jusqu'où le robot joue : sa première mutation, ou un nombre d'expéditions revenues. */
 export type Goal =
   /** "time" : jouer jusqu'au bout du temps donné. */
-  | "time"
-  | "mutation"
-  | { readonly expeditions: number }
-  | { readonly huntsWon: number }
-  | "secondMutation";
+  "time" | "mutation" | { readonly expeditions: number } | { readonly huntsWon: number };
 
 export interface Report {
   readonly profile: string;
   readonly seed: number;
   /** Secondes de jeu avant d'atteindre chaque palier (index = palier). `null` : jamais atteint. */
   readonly tierSeconds: readonly (number | null)[];
-  /** Secondes avant le choix de la première mutation. */
+  /** Secondes avant le choix de la première ligne de gènes (ADR 0111). */
   readonly mutationSeconds: number | null;
   /** Secondes avant l'envoi de la première expédition. */
   readonly firstExpeditionSeconds: number | null;
@@ -93,8 +89,6 @@ export interface Report {
   /** Secondes avant l'envoi de la première chasse, et avant la première chasse gagnée. */
   readonly firstHuntSeconds: number | null;
   readonly firstHuntWonSeconds: number | null;
-  /** Secondes avant le choix de la deuxième mutation (payée en protéines). */
-  readonly secondMutationSeconds: number | null;
   readonly huntsWon: number;
   readonly huntsLost: number;
   /** Secondes avant la première attaque envoyée contre un rival. */
@@ -142,7 +136,6 @@ export function simulate(
   let firstRaidSeconds: number | null = null;
   const tally = emptyTally();
   let firstHuntSeconds: number | null = null;
-  let secondMutationSeconds: number | null = null;
   let fewestTroops: number | null = null;
   let clock = 0;
   let mutationSeconds: number | null = null;
@@ -165,7 +158,6 @@ export function simulate(
   const done = (): boolean => {
     if (goal === "time") return false;
     if (goal === "mutation") return mutationSeconds !== null;
-    if (goal === "secondMutation") return secondMutationSeconds !== null;
     if (typeof goal === "object" && "huntsWon" in goal)
       return state.counters.huntsWon >= goal.huntsWon;
     return expeditionsGoalSeconds !== null;
@@ -220,18 +212,9 @@ export function simulate(
       });
       // Et les coffres de récompense qui l'attendent (ligue, quête de la veille), un par décision.
       if (state.chests.length > 0 && send({ type: "openReward", index: 0 }, now)) acted = true;
-      const [choice] = state.mutationOffer ?? [];
-      if (choice !== undefined && send({ type: "chooseMutation", mutation: choice }, now)) {
-        if (mutationSeconds !== null) secondMutationSeconds ??= second;
+      const genes = genesToChoose(state);
+      if (genes !== null && send(genes, now)) {
         mutationSeconds ??= second;
-        acted = true;
-      }
-      if (
-        state.tier >= 4 &&
-        state.mutationOffer === null &&
-        state.resources.proteins >= nextMutationPrice(state) &&
-        send({ type: "buyMutation" }, now)
-      ) {
         acted = true;
       }
       for (const organelle of ORGANELLE_IDS) {
@@ -412,7 +395,6 @@ export function simulate(
     firstExpeditionSeconds,
     expeditionsGoalSeconds,
     firstHuntSeconds,
-    secondMutationSeconds,
     huntsWon: state.counters.huntsWon,
     firstRaidSeconds,
     fewestTroopsAfterHunt: fewestTroops,

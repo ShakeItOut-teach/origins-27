@@ -129,18 +129,18 @@ describe("palier 10 : les rangs supérieurs", () => {
     }
   });
 
-  it("trois gènes d'une famille ouvrent sa cellule fille de rang 3, une fois le rang recherché", () => {
+  it("le rang 3 recherché ouvre les cellules filles de rang 3, sans gène (ADR 0111)", () => {
     // Lot 3 (ADR 0104, décision 6B) : plus de date ; le rang 3 vient de la recherche au Réticulum.
-    const predation: MutationId[] = ["voracity", "harpoon", "swarming"];
+    const predation: MutationId[] = ["digestivePouch", "harpoon", "swarming"];
     const early = { ...player(13, predation), troopRank: 2 };
     expect(troopUnlocked(early, "toxic")).toBe(true);
     expect(troopUnlocked(early, "rotifer")).toBe(false);
     const open = { ...early, troopRank: 3 };
     expect(troopUnlocked(open, "rotifer")).toBe(true);
-    expect(troopUnlocked(open, "tardigrade")).toBe(false);
-    expect(troopUnlocked({ ...player(13, ["voracity", "harpoon"]), troopRank: 3 }, "rotifer")).toBe(
-      false,
-    );
+    // Sans gène de Résilience, son rang 3 s'ouvre aussi : seul le rang compte.
+    expect(troopUnlocked(open, "tardigrade")).toBe(true);
+    // Les gènes ne comptent plus : sans aucun, le rang acquis suffit.
+    expect(troopUnlocked({ ...player(13, []), troopRank: 3 }, "rotifer")).toBe(true);
     // Le rang acquis, la date n'y fait rien : dès le jour 5 (palier 8).
     expect(troopUnlocked({ ...player(5, predation), troopRank: 3 }, "rotifer")).toBe(true);
     const born = applyOrder(open, { type: "trainTroop", troop: "rotifer", count: 2 }, open.now);

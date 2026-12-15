@@ -191,7 +191,7 @@ describe("palier 11 : la crise de saison, l'espèce, le rang 4", () => {
   const rules = BALANCE.crisis;
 
   it("les cellules filles de rang 4 : par la recherche au Réticulum, plus par le jour 17 (lot 3)", () => {
-    const predation: MutationId[] = ["voracity", "harpoon", "swarming"];
+    const predation: MutationId[] = ["digestivePouch", "harpoon", "swarming"];
     const before = player(17, { mutations: predation, troopRank: 3 });
     // Le palier 12 n'a plus de date à lui (2A) : il vient avec le 11, le jour 17.
     expect(before.tier).toBe(12);
@@ -264,7 +264,7 @@ describe("palier 11 : la crise de saison, l'espèce, le rang 4", () => {
     const species = speciesOf(plain);
     expect(species.name).toMatch(/^[A-Z][a-z]+ [a-z]+$/);
     expect(speciesOf(plain)).toEqual(species);
-    const hunter = speciesOf(player(17, { mutations: ["voracity", "harpoon", "swarming"] }));
+    const hunter = speciesOf(player(17, { mutations: ["digestivePouch", "harpoon", "swarming"] }));
     expect(hunter.family).toBe("predation");
     expect(["Lyco", "Phago", "Toxo", "Dino"].some((root) => hunter.name.startsWith(root))).toBe(
       true,

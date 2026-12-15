@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   advance,
   applyOrder,
+  geneRowOffer,
   capacity,
   createPlayer,
   DAY_MS,
@@ -80,6 +81,9 @@ function atTier1(seed = 7): PlayerState {
 }
 
 /** Un joueur qui vient d'atteindre le palier 2, avec ses trois organites du palier 1. */
+/** Deux gènes de la première ligne de la grille (ADR 0111). */
+const FIRST_GENES: Order = { type: "chooseGenes", genes: ["swiftCilia", "thickWall"] };
+
 function atTier2(seed = 7): PlayerState {
   let state = atTier1(seed);
   let now = T0;
@@ -104,7 +108,7 @@ describe("palier 0 : une cellule, un geste", () => {
     const state = give(fresh(), 1000, 1000);
     expect(refusal(state, { type: "build", organelle: "mitochondrion" }, T0)).toBe("locked");
     expect(refusal(state, { type: "upgrade", organelle: "mitochondrion" }, T0)).toBe("locked");
-    expect(refusal(state, { type: "chooseMutation", mutation: "thrift" }, T0)).toBe("locked");
+    expect(refusal(state, FIRST_GENES, T0)).toBe("locked");
     expect(refusal(fresh(), { type: "harvest", taps: 1 }, T0)).toBeNull();
   });
 
@@ -153,7 +157,7 @@ describe("palier 1 : construire", () => {
     expect(refusal(state, { type: "build", organelle: "mitochondrion" }, T0)).toBeNull();
     expect(refusal(state, { type: "build", organelle: "ribosome" }, T0)).toBe("locked");
     expect(refusal(state, { type: "upgrade", organelle: "mitochondrion" }, T0)).toBe("locked");
-    expect(refusal(state, { type: "chooseMutation", mutation: "thrift" }, T0)).toBe("locked");
+    expect(refusal(state, FIRST_GENES, T0)).toBe("locked");
   });
 
   it("la construction coûte, dure, puis produit", () => {
@@ -197,36 +201,33 @@ describe("palier 1 : construire", () => {
 });
 
 describe("palier 2 : muter", () => {
-  it("le troisième organite ouvre le palier 2 et propose des mutations", () => {
+  it("le troisième organite ouvre le palier 2 et la première ligne des gènes, sans tirage", () => {
     const state = atTier2();
     expect(state.tier).toBe(2);
     expect(state.counters.organellesBuilt).toBe(3);
-    expect(state.mutationOffer).toHaveLength(BALANCE.mutationOffer.choices);
-    expect(new Set(state.mutationOffer).size).toBe(BALANCE.mutationOffer.choices);
+    expect(state.mutationOffer).toBeNull();
+    expect(geneRowOffer(state)).toMatchObject({ row: 1, take: 2, blocked: null });
   });
 
-  it("le choix d'une mutation change la créature, une seule fois", () => {
-    const state = atTier2();
-    const offer = state.mutationOffer ?? [];
-    const outside = MUTATION_IDS.find((id) => !offer.includes(id));
-    const [first] = offer;
-    if (outside === undefined || first === undefined) throw new Error("offre inattendue");
+  it("le choix de deux gènes change la créature, une seule fois", () => {
+    const state = give(atTier2(), 50);
     const now = state.now;
-    expect(refusal(state, { type: "chooseMutation", mutation: outside }, now)).toBe("notInOffer");
-
-    const mutated = ok(state, { type: "chooseMutation", mutation: first }, now);
-    expect(mutated.mutations).toEqual([first]);
-    expect(mutated.mutationOffer).toBeNull();
-    expect(describeCreature(mutated).traits).toEqual([BALANCE.mutations[first].trait]);
-    expect(refusal(mutated, { type: "chooseMutation", mutation: first }, now)).toBe("noOffer");
+    expect(refusal(state, { type: "chooseGenes", genes: ["thrift", "thickWall"] }, now)).toBe(
+      "notInOffer",
+    );
+    const mutated = ok(state, FIRST_GENES, now);
+    expect(mutated.mutations).toEqual(["swiftCilia", "thickWall"]);
+    expect(describeCreature(mutated).traits).toEqual([
+      BALANCE.mutations.swiftCilia.trait,
+      BALANCE.mutations.thickWall.trait,
+    ]);
+    expect(refusal(mutated, FIRST_GENES, now)).toBe("locked");
   });
 
   it("ne dépasse pas le dernier palier livré", () => {
-    const state = atTier2();
-    const [first] = state.mutationOffer ?? [];
-    if (first === undefined) throw new Error("offre inattendue");
-    const mutated = ok(state, { type: "chooseMutation", mutation: first }, state.now);
-    expect(mutated.counters.mutationsChosen).toBe(1);
+    const state = give(atTier2(), 50);
+    const mutated = ok(state, FIRST_GENES, state.now);
+    expect(mutated.counters.mutationsChosen).toBe(2);
     expect(mutated.tier).toBe(3);
   });
 
@@ -256,8 +257,7 @@ describe("palier 2 : muter", () => {
     );
   });
 
-  it("une même graine donne la même offre, deux graines des créatures différentes", () => {
-    expect(atTier2(11).mutationOffer).toEqual(atTier2(11).mutationOffer);
+  it("une même graine donne la même créature, deux graines des créatures différentes", () => {
     expect(describeCreature(atTier2(11))).toEqual(describeCreature(atTier2(11)));
     const hues = new Set([1, 2, 3, 4, 5, 6].map((seed) => describeCreature(fresh(seed)).hue));
     expect(hues.size).toBeGreaterThan(1);

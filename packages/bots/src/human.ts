@@ -26,7 +26,6 @@ import {
   leviathanOffer,
   leviathanThreat,
   migrateOffer,
-  nextMutationPrice,
   oceanPredators,
   partySize,
   placeOffer,
@@ -64,6 +63,7 @@ import {
   rankResearchReady,
 } from "./habits";
 import { closingAt, discoveryDay, sessionsOn } from "./profiles";
+import { genesToChoose } from "./genes";
 import { dayReport } from "./day-report";
 import type { DayReport } from "./day-report";
 
@@ -362,15 +362,8 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       if (!quest.claimed && quest.progress >= quest.target)
         send({ type: "claimQuest", index }, now);
     });
-    const [choice] = state.mutationOffer ?? [];
-    if (choice !== undefined) send({ type: "chooseMutation", mutation: choice }, now);
-    if (
-      state.tier >= 4 &&
-      state.mutationOffer === null &&
-      state.resources.proteins >= nextMutationPrice(state)
-    ) {
-      send({ type: "buyMutation" }, now);
-    }
+    const genes = genesToChoose(state);
+    if (genes !== null) send(genes, now);
     if (state.tier >= 5 && !nightSet && send({ type: "setNight", minute: 23 * 60 }, now)) {
       nightSet = true;
     }

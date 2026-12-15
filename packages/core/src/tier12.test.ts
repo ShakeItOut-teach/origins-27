@@ -234,12 +234,12 @@ describe("palier 12 : la course à l'APEX", () => {
   it("la lignée de la terre ferme suit les gènes du joueur", () => {
     const base = player(21);
     const with_ = (mutations: MutationId[]) => apexLineage({ ...base, mutations });
-    expect(with_(["voracity", "harpoon", "swarming"])).toBe("tyrannosaur");
-    expect(with_(["voracity", "harpoon", "flagellum"])).toBe("dromaeosaur");
+    expect(with_(["digestivePouch", "harpoon", "swarming"])).toBe("tyrannosaur");
+    expect(with_(["digestivePouch", "harpoon", "flagellum"])).toBe("dromaeosaur");
     expect(with_(["thickWall", "armorPlates", "dormancy"])).toBe("ankylosaur");
-    expect(with_(["thickWall", "armorPlates", "voracity"])).toBe("triceratops");
+    expect(with_(["thickWall", "armorPlates", "digestivePouch"])).toBe("triceratops");
     expect(with_(["swiftCilia", "quickDivision", "flagellum"])).toBe("pterosaur");
-    expect(with_(["fastMetabolism", "digestivePouch", "thrift"])).toBe("brachiosaur");
+    expect(with_(["fastMetabolism", "voracity", "thrift"])).toBe("brachiosaur");
     for (const lineage of [with_([]), with_(["thrift"])]) expect(APEX_LINEAGES).toContain(lineage);
   });
 });

@@ -19,33 +19,42 @@ export const BALANCE: Balance = BalanceSchema.parse({
   modifierFloorPercent: -75,
   upgrade: { costGrowthPercent: 160, timeGrowthPercent: 150 },
   organelles: ORGANELLES,
+  /**
+   * Les douze gènes, rangés dans la grille (ADR 0111) : une colonne par famille, une ligne par
+   * rang. La ligne 1 ne parle que de ce qui existe au palier 2 ; la ligne 3 donne les gros
+   * avantages. La Poche digestive est de la Prédation, la Voracité du Métabolisme.
+   */
   mutations: {
-    swiftCilia: { stat: "gather", percent: 15, trait: "longCilia", family: "mobility", tier: 2 },
-    thickWall: { stat: "storage", percent: 25, trait: "thickWall", family: "resilience", tier: 2 },
     fastMetabolism: {
       stat: "sugarProduction",
       percent: 20,
       trait: "glow",
       family: "metabolism",
-      tier: 2,
+      row: 1,
     },
     digestivePouch: {
       stat: "bricksProduction",
       percent: 25,
       trait: "pouch",
-      family: "metabolism",
-      tier: 2,
+      family: "predation",
+      row: 1,
     },
-    quickDivision: { stat: "buildTime", percent: -20, trait: "buds", family: "mobility", tier: 2 },
-    thrift: { stat: "buildCost", percent: -10, trait: "spots", family: "metabolism", tier: 2 },
-    armorPlates: { stat: "defense", percent: 25, trait: "plates", family: "resilience", tier: 8 },
-    dormancy: { stat: "upkeep", percent: -15, trait: "cyst", family: "resilience", tier: 8 },
-    flagellum: { stat: "travelTime", percent: -20, trait: "whip", family: "mobility", tier: 8 },
-    voracity: { stat: "huntProteins", percent: 25, trait: "mouth", family: "predation", tier: 8 },
-    harpoon: { stat: "carry", percent: 30, trait: "darts", family: "predation", tier: 8 },
-    swarming: { stat: "trainTime", percent: -25, trait: "swarm", family: "predation", tier: 8 },
+    swiftCilia: { stat: "gather", percent: 15, trait: "longCilia", family: "mobility", row: 1 },
+    thickWall: { stat: "storage", percent: 25, trait: "thickWall", family: "resilience", row: 1 },
+    thrift: { stat: "buildCost", percent: -10, trait: "spots", family: "metabolism", row: 2 },
+    harpoon: { stat: "carry", percent: 30, trait: "darts", family: "predation", row: 2 },
+    quickDivision: { stat: "buildTime", percent: -20, trait: "buds", family: "mobility", row: 2 },
+    armorPlates: { stat: "defense", percent: 25, trait: "plates", family: "resilience", row: 2 },
+    voracity: { stat: "huntProteins", percent: 25, trait: "mouth", family: "metabolism", row: 3 },
+    swarming: { stat: "trainTime", percent: -25, trait: "swarm", family: "predation", row: 3 },
+    flagellum: { stat: "travelTime", percent: -20, trait: "whip", family: "mobility", row: 3 },
+    dormancy: { stat: "upkeep", percent: -15, trait: "cyst", family: "resilience", row: 3 },
   },
-  mutationOffer: { tier: 2, choices: 3 },
+  /**
+   * La grille des gènes (ADR 0111) : les paliers où s'ouvrent ses lignes, les gènes pris par
+   * ligne, et le prix d'une ligne, le carré de celui de la ligne d'avant (base, base², base⁴).
+   */
+  geneGrid: { rowTiers: [2, 8, 11], perRow: 2, price: { resource: "sugar", base: 20 } },
   research: {
     tier: 7,
     // Les niveaux 6 à 10 sont les apprentissages poussés : il faut un Plasmide du même niveau.
@@ -355,7 +364,6 @@ export const BALANCE: Balance = BalanceSchema.parse({
       instant: { price: 1600 },
     },
   },
-  mutationPrices: [20, 50, 100],
   expedition: {
     cancelSpeedup: 10,
     placesPerBand: 2,
