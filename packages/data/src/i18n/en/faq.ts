@@ -26,7 +26,7 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
     "Its organelles keep producing until the store is full. When you return, a summary tells you what happened.",
   "faq.Words.q": "I don’t know a word.",
   "faq.Words.a":
-    "Under the book, at the top of the screen, every word of the game is explained, and simpler words are offered.",
+    "In “My game”, at the top left, “The words of the game” explains every word and offers simpler ones.",
   "faq.Season.q": "How long is a season?",
   "faq.Season.a":
     "{seasonDays} days, for every player at the same time. Chapters open as the days go by.",
