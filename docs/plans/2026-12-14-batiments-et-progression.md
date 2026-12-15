@@ -65,6 +65,18 @@ montré au propriétaire, téléphone et ordinateur, avant la mise en ligne.
   place que le serveur n'a pas confirmée ; le compte des « déjà sortis des eaux » ne compte pas
   deux fois une place tenue par un humain.
 
+### BP-04c — Ce que gagne un APEX
+
+- **Quoi :** ADR 0115. Plus de coffre à l'arrivée ; sur la terre ferme, les événements
+  rapportent deux fois plus et portent un nom de terre ; tout APEX gagne un contour et l'icône
+  de son APEX pour la saison suivante ; le bouton « Ma partie » devient l'icône de profil ; les
+  10 premiers sortis des eaux de chaque serveur ont leur coin au Hall of Fame, avec un
+  classement mondial.
+- **Branche :** `apex-recompenses`. Fait : le coffre retiré, les événements doublés et leurs
+  noms de terre partout où un APEX les voit (décisions 1 et 5). Reste à faire, après le tournoi
+  des APEX (BP-05) dont il reprend le Hall of Fame : le contour, l'icône de profil et le coin
+  des 10 premiers (décisions 2 à 4).
+
 ### BP-05 — Le tournoi des APEX, jours 26 et 27
 
 - **Quoi :** toute l'armée de chaque APEX, et l'APEX lui-même comme unité, en combats
