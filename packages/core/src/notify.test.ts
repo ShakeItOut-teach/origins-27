@@ -118,6 +118,22 @@ describe("les instants où prévenir le joueur (QV-20)", () => {
     expect(new Set(times).size).toBe(times.length);
   });
 
+  it("chaque alerte part au lancement de l'attaque, quand le groupe du rival quitte sa case", () => {
+    const state = at(5, { nextRaidAt: T0 + 2 * HOUR });
+    const attacks = notifyMoments(state).filter((moment) => moment.kind === "attack");
+    expect(attacks).toHaveLength(NOTIFY.attacksAhead);
+    let current = state;
+    for (const attack of attacks) {
+      const raid = current.nextRaidAt ?? 0;
+      // Juste avant l'alerte, l'attaque n'est pas encore lancée ; à l'alerte, elle l'est.
+      expect(incomingRaid(advance(current, attack.at - MINUTE).state)).toBeNull();
+      const launched = incomingRaid(advance(current, attack.at).state);
+      expect(launched?.departsAt).toBe(attack.at);
+      expect(launched?.arrivesAt).toBe(raid);
+      current = advance(current, raid).state;
+    }
+  });
+
   it("personne autour pour attaquer : pas d'annonce, aucune fausse alerte", () => {
     const now = SEASON + 9 * DAY_MS;
     const born = createPlayer(7, SEASON, now, { worldSeed: 27, slot: 4 });
