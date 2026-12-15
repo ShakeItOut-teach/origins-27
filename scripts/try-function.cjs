@@ -149,6 +149,8 @@ async function main() {
       return "ok";
     },
     signaler_message: () => true,
+    // Le Hall of Fame des saisons passées, lu avec la foule (ADR 0111) : aucun ici.
+    lire_palmares: () => [],
     // Masquer, ne plus masquer, retirer (QV-14, QV-15).
     lire_masques: () => hidden.map((slot) => ({ slot, name: "Vorticella" })),
     masquer_joueur() {
