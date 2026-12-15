@@ -81,6 +81,10 @@ Règles :
   (son bord, plus foncé) et `--pigment-<id>-wash` (son lavis sur la planche noire), de la teinte
   de `PIGMENT_HUES` (`packages/data/src/pigments.ts`). Ils ne servent qu'au nuancier et à la
   page de naissance. La pastille prise porte le double filet.
+- **Les branches de l'arbre des évolutions** (ADR 0120) prennent les teintes de rôle : garance pour
+  le combat, bleu de Prusse pour la défense, vert-de-gris pour la récolte, comme les familles de la
+  grille des gènes. La teinte va au lavis de l'icône de la branche, à sa tige entre les cercles et à
+  sa courbe jusqu'au tronc, jamais aux textes ; l'icône la double toujours (G-57).
 - Deux états qu'on doit distinguer diffèrent aussi par la forme ou par un mot, pas seulement
   par la teinte.
 - Les anciens noms (`--eosin`, `--algae`, `--iodine`, `--slide`, `--lens-*`, `--on-dark`,
@@ -485,8 +489,10 @@ s'applique au code neuf.
 - **G-04 — Toujours un pictogramme par rôle, et un rôle par pictogramme.** Deux choses qui font des
   choses différentes n'ont jamais le même dessin ; une même chose a le même dessin partout (le
   Centrosome dans la cellule, dans sa fiche, dans l'arbre). Le pictogramme montre ce que fait la
-  chose, pas ce qu'elle est (§ 7). Dans l'arbre des évolutions, chaque évolution a son propre dessin
-  (choix 3A). Un APEX a sa planche et son icône d'unité : la même gravure, recadrée (ADR 0116). — _Machine, à construire (deux noms ne partagent pas le même dessin) ; Gardien (le dessin dit le rôle)._
+  chose, pas ce qu'elle est (§ 7). Dans l'arbre des évolutions, chaque branche a son icône gravée,
+  écrite près de son nom et rappelée au centre de chacun de ses cercles, à 20 px : elle remplace, pour
+  cet arbre, un dessin par évolution (le choix 3A, revu à la demande du propriétaire du 15/12, ADR 0120).
+  Un APEX a sa planche et son icône d'unité : la même gravure, recadrée (ADR 0116). — _Machine, à construire (deux noms ne partagent pas le même dessin) ; Gardien (le dessin dit le rôle)._
 - **G-05 — Toujours une taille permise.** Une icône mesure 40 px (dans une case de 48 : onglet,
   bouton de la goutte et de l'océan, médaillon), 32 px (repères et boutons du haut), 24 px (titre de
   fiche, ligne de liste) ou 20 px (signe dans un texte : ressource, troupe, proie). Jamais entre
