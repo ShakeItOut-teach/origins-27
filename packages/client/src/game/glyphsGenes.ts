@@ -43,7 +43,7 @@ export const GENE_GLYPHS: Readonly<Record<MutationId, readonly Layer[]>> = {
     stroke(spokes([24, 19], 9.5, 15.5, 30, 15), 1.2),
     body(circle(24, 19, 9), {
       box: [15, 10, 33, 28],
-      wash: "prussian",
+      wash: "verdigris",
       hatch: { from: 46, cross: 56 },
       stipple: 1.6,
     }),
@@ -57,7 +57,7 @@ export const GENE_GLYPHS: Readonly<Record<MutationId, readonly Layer[]>> = {
     body("M9 9h30v29c0 2.5-2 4.5-4.5 4.5h-21C11 42.5 9 40.5 9 38zM15 15v22h18V15z", {
       holed: true,
       box: [9, 9, 39, 43],
-      wash: "verdigris",
+      wash: "prussian",
       hatch: { from: 52, cross: 64 },
     }),
     stroke("M15 23h18", 1.2, { dash: "1.6 1.6" }),
@@ -93,7 +93,7 @@ export const GENE_GLYPHS: Readonly<Record<MutationId, readonly Layer[]>> = {
     stroke(WAKE, 1.2, { dash: "2 2" }),
     body("M16 6h22v3c0 6-6 10-9 15 3 5 9 9 9 15v3H16v-3c0-6 6-10 9-15-3-5-9-9-9-15z", {
       box: [16, 6, 38, 42],
-      wash: "prussian",
+      wash: "verdigris",
       hatch: { from: 60, cross: 72 },
     }),
     stroke("M19 40c1-4 4-6 8-7 4 1 7 3 8 7zM22 12h10", 1.4),
@@ -104,7 +104,7 @@ export const GENE_GLYPHS: Readonly<Record<MutationId, readonly Layer[]>> = {
   armorPlates: [
     body(circle(24, 24, 18), {
       box: [6, 6, 42, 42],
-      wash: "verdigris",
+      wash: "prussian",
       hatch: { from: 56, cross: 68 },
     }),
     stroke(
@@ -147,7 +147,7 @@ export const GENE_GLYPHS: Readonly<Record<MutationId, readonly Layer[]>> = {
     stroke("M24 24c-3-5-6 5-9 0s-6 5-9 0-4 4-5 2", 1.8),
     body(ellipse(33, 24, 10, 7.5), {
       box: [23, 16, 43, 32],
-      wash: "prussian",
+      wash: "verdigris",
       hatch: { from: 56, cross: 66 },
       stipple: 1.6,
     }),
@@ -159,7 +159,7 @@ export const GENE_GLYPHS: Readonly<Record<MutationId, readonly Layer[]>> = {
     body(`${circle(24, 24, 18)}${circle(24, 24, 12)}`, {
       holed: true,
       box: [6, 6, 42, 42],
-      wash: "verdigris",
+      wash: "prussian",
       hatch: { from: 54, cross: 66 },
       stipple: 1.2,
     }),
