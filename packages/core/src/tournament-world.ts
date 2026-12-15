@@ -57,6 +57,10 @@ export interface WorldTournament {
   readonly meetings: number;
   /** Les organismes simulés ont joué : le monde avait moins de 50 humains. */
   readonly simulated: boolean;
+  /** Les rencontres gagnées 3–0 ; les autres l'ont été 2–1. */
+  readonly sweeps: number;
+  /** Les rencontres où le dernier point s'est départagé à troupes restantes égales. */
+  readonly tiedLast: number;
 }
 
 /**
@@ -82,6 +86,8 @@ interface Played {
   readonly points: number[];
   readonly won: number[];
   readonly meetings: number;
+  readonly sweeps: number;
+  readonly tiedLast: number;
   /** `beat[i * n + j]` vaut 1 si le i-ème a gagné sa rencontre contre le j-ème. */
   readonly beat: Uint8Array;
 }
@@ -94,12 +100,16 @@ function playAll(entries: readonly TournamentEntry[]): Played {
   const n = entries.length;
   const beat = new Uint8Array(n * n);
   let meetings = 0;
+  let sweeps = 0;
+  let tiedLast = 0;
   fighters.forEach((one, i) => {
     for (let j = i + 1; j < fighters.length; j++) {
       const other = fighters[j];
       if (other === undefined) continue;
       const meeting = fighterMeeting(one, other);
       meetings += 1;
+      if (meeting.points[0] === 3 || meeting.points[1] === 3) sweeps += 1;
+      if (meeting.left[0] === meeting.left[1]) tiedLast += 1;
       points[i] = (points[i] ?? 0) + meeting.points[0];
       points[j] = (points[j] ?? 0) + meeting.points[1];
       const [winner, loser] = meeting.points[0] >= 2 ? [i, j] : [j, i];
@@ -107,7 +117,7 @@ function playAll(entries: readonly TournamentEntry[]): Played {
       beat[winner * n + loser] = 1;
     }
   });
-  return { points, won, meetings, beat };
+  return { points, won, meetings, sweeps, tiedLast, beat };
 }
 
 /**
@@ -188,7 +198,7 @@ export function apexMeetings(input: WorldTournamentInput, slot: number): Tournam
 export function worldTournament(input: WorldTournamentInput): WorldTournament {
   const { entries, simulated } = participants(input);
   const played = playAll(entries);
-  const { points, won, meetings } = played;
+  const { points, won, meetings, sweeps, tiedLast } = played;
   const tied = winsAmongTied(played);
   const rows = entries.map((one, index): TournamentStanding => ({
     slot: one.slot,
@@ -213,5 +223,7 @@ export function worldTournament(input: WorldTournamentInput): WorldTournament {
     champion: standings.find((row) => row.human) ?? null,
     meetings,
     simulated,
+    sweeps,
+    tiedLast,
   };
 }
