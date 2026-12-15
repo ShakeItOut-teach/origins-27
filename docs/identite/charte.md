@@ -184,7 +184,7 @@ sa planche, recadrée sur l'animal et réduite à la taille d'une cellule fille 
 tête à droite comme elles (`ui/ApexUnitIcon.tsx`). Elle bouge comme elles, selon sa posture. Les
 cellules filles de son armée se montrent alors **deux fois plus petites** : 16, 12 ou 10 px, leur
 rang à côté d'elles, jamais dessus. C'est la seule icône qui n'est pas gravée par `engrave.ts`
-(écart voulu à G-01, G-04 et G-05). Sur la planche noire, sa gravure est cernée d'un trait net
+(écart voulu à G-01, G-04, G-05 et G-06). Sur la planche noire, sa gravure est cernée d'un trait net
 couleur d'os, sans flou (choix du propriétaire : « 2, cerne couleur d'os »).
 
 Sur la planche noire, on inverse : trait couleur d'os, pas de hachures pleines, du pointillé,
@@ -498,7 +498,9 @@ s'applique au code neuf.
   cellule fille est une étiquette serrée au coin de sa silhouette, le chiffre à 10 px sur la
   couleur de son rang : vert tendre, bleu clair, violet clair, ocre clair, l'encre au rang 5
   (`--rank-1` à `--rank-5` ; choix 9A, 17A, 18A, ADR 0107). La même étiquette partout ; dans un
-  texte, à 20 px, elle se tait. — _Machine (`ui/TroopGlyph.test.ts`) ; Gardien._
+  texte, à 20 px, elle se tait. Seule exception : à côté d'une cellule fille réduite (une armée
+  où marche un APEX, ADR 0116), l'étiquette se pose à côté d'elle, pas au coin, pour ne pas la
+  couvrir (accord du propriétaire : « Oui, à côté »). — _Machine (`ui/TroopGlyph.test.ts`) ; Gardien._
 - **G-07 — Toujours les mêmes états, dits de la même façon.** Actif ou choisi : le fond passe à
   l'encre (sur le papier) ou le filet à l'os (sur la planche). Verrouillé : le cadenas gravé et un
   filet en pointillé. En cours : le minuteur en Plex Mono sous l'icône. Prêt : la marque « + » au
