@@ -39,10 +39,12 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
    n'est faite pour lui.
 2. **Quand un APEX est dans l'armée, ses cellules filles sont deux fois plus petites** : 16, 12 et
    10 px au lieu de 32, 24 et 20 (`TroopIcon`, `small`). Leur rang garde son étiquette, chiffre à
-   10 px ; plus large que la cellule réduite, elle se pose à côté d'elle, jamais dessus. Dans un
-   texte (10 px), elle se tait, comme à 20 px.
+   10 px ; plus large que la cellule réduite, elle se pose à côté d'elle, jamais dessus (proposé
+   par Claude, accepté par le propriétaire le 15/12/2026 : « Oui, à côté »). Dans un texte (10 px),
+   elle se tait, comme à 20 px.
 3. **Écart consigné à la charte.** C'est voulu par le propriétaire et limité à ces deux choses :
    - G-01 : l'APEX en unité est la seule icône qui n'est pas une forme gravée par `engrave.ts`.
+   - G-06 : à côté d'une cellule fille réduite, l'étiquette du rang n'est plus serrée au coin.
    - G-04 : un même APEX a désormais deux dessins, sa planche (grande) et son icône d'unité ; c'est
      la même image, recadrée.
    - G-05 : 10, 12 et 16 px s'ajoutent aux tailles permises, pour les seules cellules filles d'une
