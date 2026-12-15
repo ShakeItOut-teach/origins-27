@@ -3291,3 +3291,57 @@ deux autres freins de l'ADR 0108 (le héros qui grandit par les combats, la cart
 
 **Ce qu'un joueur en ligne verra.** Les chantiers des rangs 13 à 20 durent un peu plus ; ce qu'il
 a bâti et ses chantiers en cours restent. Aucune saison réelle n'est ouverte aujourd'hui.
+
+## 2026-12-15 — Le nouvel APEX : tout au rang 20, sans date pour la terre ferme (ADR 0104 2A, 0106, 0108 ; plan BP-04)
+
+**Changements :** `BALANCE.apex.nucleusLevel` (15) est remplacé par
+`BALANCE.apex.allBuildingsLevel` (**20**) : la sortie des eaux demande les quatorze organites
+bâtis au niveau 20, au lieu d'un Noyau 15. `UNLOCKS[12].minDay` : 21 → **null** (décision 2A) ; le
+palier 12 vient avec le 11, au jour 17. `apex.firstDay` et `apex.perDay` (22 et 40) ne bougent
+pas : rangés sous `apex.simulated`, ils ne règlent que l'arrivée des organismes simulés. Les
+récompenses par place ne changent pas. Les robots ne font plus passer le Noyau devant pendant la
+course (lot 3, § 7, point 2).
+
+**Mesure** — outil de l'atelier `lot3b` (`mesure.test.ts`, `resume.mjs`), graines 1 à 10,
+médiane (min–max) ; « APEX » : jour où la lignée a pris pied sur la terre ferme ; « x/10 » :
+saisons qui y arrivent, si ce n'est pas toutes. Avant : 6e847b40 (en ligne). Après : cette
+branche.
+
+| Profil                              | Tout = 20 : avant → après | APEX : avant → après    | Plus bas organite au jour 27 |
+| ----------------------------------- | ------------------------- | ----------------------- | ---------------------------- |
+| pilleur (10 connexions, 6 pillages) | 24 (24–25) → 25 (24–25)   | 22 (22–22) → 26 (25–26) | 20 → 20                      |
+| présent (10 connexions, 2 pillages) | 26 (26–27) → 27 (26–27)   | 22 (22–22) → 27, 4/10   | 20 → 20                      |
+| récolteur (10 connexions, aucun)    | jamais → jamais           | 22 (22–22) → jamais     | 18 → 18                      |
+| de passage (3 connexions)           | jamais → jamais           | 22 (22–22) → jamais     | 18 → 18                      |
+| paisible (2 connexions)             | jamais → jamais           | 23,5 (22–24) → jamais   | 16 → 16                      |
+| arrivé au jour 18                   | jamais → jamais           | jamais → jamais         | 13 → 13                      |
+
+Les autres mesures ne bougent pas : rien à bâtir avant tout au rang 20 (pilleur 7,5 → 10, présent
+9 → 9,5), trop pauvre 0, réserve pleine dès le jour 10 avant tout au rang 20 (pilleur 18 % →
+22,5 %, présent 0 % → 0 %), pilleur +49,5 % → +50 % devant le récolteur. Les cibles des robots
+du dépôt (`cibles.test.ts`, `human.test.ts`) passent toutes, sans en baisser une.
+
+**Pourquoi tout au rang 20 recule d'un demi-jour à un jour.** Avec l'ancien APEX, le pilleur et le
+présent sortaient des eaux au jour 21 et touchaient au jour 22 le coffre des premières places
+(12 à 20 accélérateurs, 12 000 à 20 000 de sucre) : il hâtait leurs derniers chantiers. Deux
+essais l'isolent : l'ancien code sans ce coffre donne tout au rang 20 au jour 25 (pilleur) et
+26,5 (présent), comme après ; les robots de cette branche avec l'ancienne course au Noyau
+donnent les mêmes jours qu'après (la course au Noyau n'y est pour rien).
+
+**Cible manquée, signalée (aucun chiffre changé) :** l'ADR 0108 (12A) attendait le pilleur au
+jour 24 et le présent au jour 26 (APEX au jour 27). Avec le nouvel APEX, le pilleur prend pied au
+jour 26 (25–26) et le présent seulement dans 4 saisons sur 10, au jour 27. Les leviers sont à
+l'agent `equilibrage` et au propriétaire : prix et durées des rangs 13 à 20, ou durée de la
+sortie des eaux (8A : 24 h ; 12 h ferait sortir le présent au jour 27 à coup sûr, non mesuré ici).
+
+**Les récompenses des premiers arrivés.** La place compte les organismes simulés déjà sortis,
+plus un ; ils sortent à partir du jour 22, quarante par jour. Prendre pied le jour 22 à midi donne
+la place 22, le jour 24 la 102, le jour 25 la 142, le jour 26 la 182, le jour 27 la 222. Le pilleur
+(jour 26) touche donc le coffre des places 151 à 500 (1 accélérateur), au lieu de celui des
+places 2 à 10 (12 accélérateurs) qu'il touchait au jour 22 avec l'ancien APEX. Les places ne comptent pas les autres humains : deux humains qui prennent pied
+le même jour ne se départagent pas entre eux. À régler avec le propriétaire (le rythme des
+organismes simulés, ou une place comptée entre humains par le serveur).
+
+**Ce qu'un joueur en ligne verra.** La course à l'APEX et le Muséum s'ouvrent au jour 17 au lieu
+du jour 21 ; la fiche de l'APEX dit les organites qui manquent. Une partie déjà sortie des eaux
+garde sa place et son coffre. Aucune saison réelle n'est ouverte aujourd'hui.
