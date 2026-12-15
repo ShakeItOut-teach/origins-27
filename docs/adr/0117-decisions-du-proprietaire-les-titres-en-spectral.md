@@ -35,5 +35,11 @@ titres ? A (Spectral en gras) ou B (Bodoni en minuscules) », il a répondu :
 - Le Bodoni reste une dépendance du dépôt : la page de présentation
   (`scripts/make-presentation.cjs`) et le film (`scripts/make-video.cjs`) l'emploient encore. Les
   passer en Spectral est un autre chantier, avec le film à refaire.
-- Un test (`theme/typography.test.ts`) vérifie que chaque règle en police de titre est en 600,
-  sans capitales forcées ni interlettrage.
+- Un test (`theme/typography.test.ts`) vérifie que chaque titre est en 600, sans capitales forcées
+  ni interlettrage, en comptant ce qu'il reçoit de ses parents et des autres règles qui le visent,
+  et que ce qui est écrit dans un titre (« Origins » et « XXVII » sur la page d'ouverture) n'en a
+  pas non plus.
+- « Votre défense » redevient une vraie étiquette (Spectral en capitales, 0,12 em) : c'était une
+  étiquette écrite dans la police des titres.
+- La page de présentation et le film gardent le Bodoni jusqu'à la tâche CS-09 du plan de la
+  charte ; l'écart est écrit dans G-39.

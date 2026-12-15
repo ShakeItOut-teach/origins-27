@@ -670,7 +670,10 @@ s'applique au code neuf.
 
 - **G-39 — Jamais une autre police que les deux** : Spectral (titres, texte, boutons), IBM Plex
   Mono (chiffres) (ADR 0117). Un élément qui ne dit pas sa police hérite de Spectral ;
-  jamais la police du navigateur. — _Machine (une police écrite dans une feuille de style passe par un jeton : `pnpm regles`, règle F-08) ; Gardien (la police du navigateur)._
+  jamais la police du navigateur. Écart toléré, jusqu'à la tâche CS-09 du plan de la charte : la
+  page de présentation (`public/decouvrir`, `public/discover`) et le film
+  (`scripts/video/montage.html`, `scripts/make-presentation.cjs`, `scripts/make-video.cjs`)
+  gardent leurs titres en Bodoni. — _Machine (une police écrite dans une feuille de style passe par un jeton : `pnpm regles`, règle F-08) ; Gardien (la police du navigateur)._
 - **G-40 — Toujours une taille de l'échelle** : 12 · 13 · 15 · 17 · 19 · 23 · 34 · 40 px
   (`--font-size-1` à `--font-size-8`, ADR 0098). Jamais une taille écrite en chiffres, jamais sous
   12 px. Une seule exception : le chiffre de l'étiquette du rang d'une cellule fille, à 10 px

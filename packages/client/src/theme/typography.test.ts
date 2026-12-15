@@ -77,20 +77,69 @@ describe("les titres en Spectral gras, sans capitales (ADR 0117)", () => {
     expect(read("theme/tokens.css")).toMatch(/--font-title:\s*"Spectral"/);
   });
 
-  it("chaque règle en police de titre est en 600, sans capitales forcées ni interlettrage", () => {
-    const wrong = sheets.flatMap(({ path, text }) =>
-      [...text.matchAll(/([^{}]*)\{([^{}]*)\}/g)]
-        .filter((found) => /font-family:\s*var\(--font-title\)/.test(found[2] ?? ""))
-        .filter((found) => {
-          const body = found[2] ?? "";
-          return (
-            !/font-weight:\s*600;/.test(body) ||
-            /text-transform:\s*uppercase/.test(body) ||
-            /letter-spacing:/.test(body)
-          );
-        })
-        .map((found) => `${path} : ${(found[1] ?? "").trim()}`),
-    );
+  // Toutes les règles de toutes les feuilles, sélecteur par sélecteur, commentaires retirés.
+  const rules = sheets.flatMap(({ path, text }) =>
+    [...text.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]*)\{([^{}]*)\}/g)].flatMap((found) =>
+      (found[1] ?? "")
+        .split(",")
+        .map((selector) => selector.trim())
+        .filter((selector) => selector !== "" && !selector.startsWith("@"))
+        .map((selector) => ({ path, selector, body: found[2] ?? "" })),
+    ),
+  );
+  const isTitle = (body: string): boolean => /font-family:\s*var\(--font-title\)/.test(body);
+  const titles = [
+    ...new Set(rules.filter((rule) => isTitle(rule.body)).map((rule) => rule.selector)),
+  ];
+  const last = (body: string, property: string): string | null => {
+    const values = [...body.matchAll(new RegExp(`(?:^|[;\\s])${property}:\\s*([^;]+);`, "g"))];
+    return values.at(-1)?.[1]?.trim() ?? null;
+  };
+  // Ce que le titre reçoit vraiment : de ses parents (héritage), puis de chaque règle qui le vise.
+  const seen = (selector: string, property: string): string | null => {
+    const parts = selector.split(/\s*[\s>+~]\s*/);
+    const parents = parts.slice(0, -1).map((_, index) => parts.slice(0, index + 1).join(" "));
+    let value: string | null = null;
+    for (const from of [...parents, selector]) {
+      for (const rule of rules.filter((candidate) => candidate.selector === from)) {
+        value = last(rule.body, property) ?? value;
+      }
+    }
+    return value;
+  };
+  const plain = (spacing: string | null): boolean =>
+    spacing === null || /^(0|0em|normal)$/.test(spacing);
+
+  it("chaque titre est en 600, sans capitales ni interlettrage, même reçus d'une autre règle", () => {
+    const wrong = titles
+      .filter(
+        (selector) =>
+          seen(selector, "font-weight") !== "600" ||
+          seen(selector, "text-transform") === "uppercase" ||
+          !plain(seen(selector, "letter-spacing")),
+      )
+      .map((selector) => selector);
+    expect(wrong).toEqual([]);
+  });
+
+  it("ce qui est dans un titre, sans changer de police, n'a ni capitales ni interlettrage", () => {
+    const wrong = rules
+      .filter((rule) =>
+        titles.some(
+          (title) =>
+            rule.selector !== title &&
+            new RegExp(`^${title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\s:>+~]`).test(
+              rule.selector,
+            ),
+        ),
+      )
+      .filter((rule) => last(rule.body, "font-family") === null)
+      .filter(
+        (rule) =>
+          last(rule.body, "text-transform") === "uppercase" ||
+          !plain(last(rule.body, "letter-spacing")),
+      )
+      .map((rule) => `${rule.path} : ${rule.selector}`);
     expect(wrong).toEqual([]);
   });
 

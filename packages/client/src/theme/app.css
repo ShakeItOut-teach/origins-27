@@ -3025,14 +3025,16 @@ body.trial {
   background: none;
 }
 
+/* « Votre défense » est une étiquette (charte, partie 4) : Spectral en capitales, interlettrage 0,12 em. */
 .defense-figure {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   margin: 0;
-  font-family: var(--font-title);
   font-size: 13px;
   font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .defense .defense-figure strong {
@@ -3092,7 +3094,6 @@ body.trial {
   gap: var(--space-2);
   min-width: 0;
   font-weight: 600;
-  letter-spacing: 0.02em;
 }
 
 /* Les points de conduite mènent l'œil du nom au chiffre. */
