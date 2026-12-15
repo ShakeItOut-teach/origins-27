@@ -77,15 +77,22 @@ function participants(input: WorldTournamentInput): {
   return { entries: [...bySlot.values()], simulated };
 }
 
-/** Toutes les rencontres : les points de chacun et ses rencontres gagnées. */
-function playAll(entries: readonly TournamentEntry[]): {
-  points: number[];
-  won: number[];
-  meetings: number;
-} {
+/** Ce que donnent toutes les rencontres d'un monde. */
+interface Played {
+  readonly points: number[];
+  readonly won: number[];
+  readonly meetings: number;
+  /** `beat[i * n + j]` vaut 1 si le i-ème a gagné sa rencontre contre le j-ème. */
+  readonly beat: Uint8Array;
+}
+
+/** Toutes les rencontres : les points de chacun, ses rencontres gagnées, et contre qui. */
+function playAll(entries: readonly TournamentEntry[]): Played {
   const fighters = entries.map(tournamentFighter);
   const points = entries.map(() => 0);
   const won = entries.map(() => 0);
+  const n = entries.length;
+  const beat = new Uint8Array(n * n);
   let meetings = 0;
   fighters.forEach((one, i) => {
     for (let j = i + 1; j < fighters.length; j++) {
@@ -95,19 +102,46 @@ function playAll(entries: readonly TournamentEntry[]): {
       meetings += 1;
       points[i] = (points[i] ?? 0) + meeting.points[0];
       points[j] = (points[j] ?? 0) + meeting.points[1];
-      const winner = meeting.points[0] >= 2 ? i : j;
+      const [winner, loser] = meeting.points[0] >= 2 ? [i, j] : [j, i];
       won[winner] = (won[winner] ?? 0) + 1;
+      beat[winner * n + loser] = 1;
     }
   });
-  return { points, won, meetings };
+  return { points, won, meetings, beat };
 }
 
 /**
- * Le rang d'un APEX : le plus de points, puis le premier sorti des eaux, puis la plus petite
- * place (ADR 0111, décision 8).
+ * Les rencontres que chacun a gagnées contre ceux qui ont autant de points que lui. À deux
+ * ex aequo, c'est exactement « celui qui a gagné leur rencontre » (ADR 0111, décision 8) ; à
+ * trois ou plus, qui peuvent se battre en rond, on les compte (choix de Claude, spécification
+ * du tournoi, partie 8).
  */
-function byRank(one: TournamentStanding, other: TournamentStanding): number {
-  return other.points - one.points || one.landedAt - other.landedAt || one.slot - other.slot;
+function winsAmongTied(played: Played): number[] {
+  const n = played.points.length;
+  return played.points.map((mine, i) => {
+    let count = 0;
+    for (let j = 0; j < n; j++) {
+      if (j !== i && played.points[j] === mine) count += played.beat[i * n + j] ?? 0;
+    }
+    return count;
+  });
+}
+
+/**
+ * Le rang d'un APEX : le plus de points ; à égalité, les rencontres gagnées entre ex aequo,
+ * puis le premier sorti des eaux, puis la plus petite place (ADR 0111, décision 8). Deux APEX
+ * n'ont jamais le même rang.
+ */
+function byRank(
+  one: { readonly row: TournamentStanding; readonly tied: number },
+  other: { readonly row: TournamentStanding; readonly tied: number },
+): number {
+  return (
+    other.row.points - one.row.points ||
+    other.tied - one.tied ||
+    one.row.landedAt - other.row.landedAt ||
+    one.row.slot - other.row.slot
+  );
 }
 
 /**
@@ -137,7 +171,9 @@ function bannerStandings(standings: readonly TournamentStanding[]): BannerStandi
 /** Le tournoi d'un monde, à la fermeture. */
 export function worldTournament(input: WorldTournamentInput): WorldTournament {
   const { entries, simulated } = participants(input);
-  const { points, won, meetings } = playAll(entries);
+  const played = playAll(entries);
+  const { points, won, meetings } = played;
+  const tied = winsAmongTied(played);
   const rows = entries.map((one, index): TournamentStanding => ({
     slot: one.slot,
     name: one.name,
@@ -149,7 +185,10 @@ export function worldTournament(input: WorldTournamentInput): WorldTournament {
     won: won[index] ?? 0,
     rank: 0,
   }));
-  const standings = rows.sort(byRank).map((row, index) => ({ ...row, rank: index + 1 }));
+  const standings = rows
+    .map((row, index) => ({ row, tied: tied[index] ?? 0 }))
+    .sort(byRank)
+    .map(({ row }, index) => ({ ...row, rank: index + 1 }));
   const banners = bannerStandings(standings);
   return {
     standings,
