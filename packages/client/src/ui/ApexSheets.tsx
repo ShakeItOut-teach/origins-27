@@ -25,8 +25,8 @@ interface Props {
 }
 
 /**
- * La course à l'APEX : les organites encore sous le niveau demandé, la lignée que les gènes
- * dessinent, les récompenses, puis la jauge et la sortie des eaux, collées en bas de l'écran
+ * La course à l'APEX : la lignée que les gènes dessinent, les organites encore sous le niveau
+ * demandé, les récompenses, puis la jauge et la sortie des eaux, collées en bas de l'écran
  * (ADR 0085).
  */
 export function ApexSheet(
@@ -54,9 +54,7 @@ export function ApexSheet(
       onClose={onClose}
     >
       <p className="sheet-role">{t("apex.text").replace("{n}", String(RULES.allBuildingsLevel))}</p>
-      {/* Le chemin (G-38) : chaque organite sous le niveau de l'APEX, un lien vers sa fiche. */}
-      {apex === null && <MissingBuildings lang={lang} missing={apexPath(state).missing} columns />}
-      <aside className="fossil" data-testid="apex-lineage" data-lineage={lineage}>
+      <aside className="fossil apex-lineage" data-testid="apex-lineage" data-lineage={lineage}>
         <p className="gazette-kicker">{t("apex.lineage")}</p>
         {/* L'image de la lignée (ADR 0065). Le nom la décrit déjà. */}
         <img className="fossil-figure" src={apexFigureSrc(lineage)} alt="" loading="lazy" />
@@ -65,6 +63,11 @@ export function ApexSheet(
         </p>
         <p>{t(`lineage.${lineage}.text`)}</p>
       </aside>
+      {/*
+       * Le chemin (G-38) : chaque organite sous le niveau de l'APEX, un lien vers sa fiche. Sous
+       * la gravure, que le téléphone montre ainsi dès l'ouverture, au-dessus du départ collé.
+       */}
+      {apex === null && <MissingBuildings lang={lang} missing={apexPath(state).missing} columns />}
       <p className="sheet-level" data-testid="apex-arrived">
         {apexArrivals(state, state.now)} {t("apex.arrived")}
       </p>
