@@ -1,5 +1,6 @@
-import { createPlayer } from "@o27/core";
-import { GESTURES, MAX_RELEASED_TIER } from "@o27/data";
+import { ZONE_COUNT, createPlayer } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { BALANCE, GESTURES, MAX_RELEASED_TIER, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   BADGE_MAX,
@@ -191,6 +192,20 @@ describe("passer d'un onglet à l'autre", () => {
   });
 });
 
+/** Tout en haut des eaux, chaque organite au niveau de l'APEX, la course ouverte : prêt à sortir. */
+function readyToLeave(patch: Partial<PlayerState> = {}): PlayerState {
+  const base = createPlayer(1, 0, 1000);
+  const level = BALANCE.apex.allBuildingsLevel;
+  const organelles = Object.fromEntries(ORGANELLE_IDS.map((id) => [id, level]));
+  return {
+    ...base,
+    tier: MAX_RELEASED_TIER,
+    zone: ZONE_COUNT - 1,
+    organelles: { ...base.organelles, ...organelles },
+    ...patch,
+  };
+}
+
 describe("d'où viennent les pastilles", () => {
   const calm = {
     mutationReady: false,
@@ -215,8 +230,8 @@ describe("d'où viennent les pastilles", () => {
         attacked: true,
         newReports: 4,
         allianceToDo: 1,
-        // La course à l'APEX est ouverte, et aucune voie n'est choisie.
-        state: { ...createPlayer(1, 0, 1000), tier: MAX_RELEASED_TIER },
+        // La sortie des eaux est possible maintenant : rien ne la retient.
+        state: readyToLeave(),
       }),
     ).toEqual({
       genes: { count: 1, tone: "reward" },
@@ -227,6 +242,21 @@ describe("d'où viennent les pastilles", () => {
       help: { count: 1, tone: "alert" },
       apex: { count: 1, tone: "reward" },
     });
+  });
+
+  it("la course à l'APEX ne s'allume que quand la sortie des eaux est possible", () => {
+    const apex = (state: PlayerState) => rubricsWaiting({ ...calm, state }).apex;
+    expect(apex(readyToLeave())).toEqual({ count: 1, tone: "reward" });
+    // Ouverte du jour 17 à la fin, elle ne réclame rien tant qu'il manque quelque chose.
+    expect(apex(readyToLeave({ zone: ZONE_COUNT - 2 }))).toBeUndefined();
+    const ready = readyToLeave();
+    const short = { ...ready.organelles, wall: BALANCE.apex.allBuildingsLevel - 1 };
+    expect(apex({ ...ready, organelles: short })).toBeUndefined();
+    // En route, ou déjà sur la terre ferme : plus rien à faire ici.
+    expect(apex(readyToLeave({ apex: { endsAt: 5000, place: 0 } }))).toBeUndefined();
+    expect(apex(readyToLeave({ apex: { endsAt: 500, place: 3 } }))).toBeUndefined();
+    // Avant son palier, la course n'existe pas.
+    expect(apex(readyToLeave({ tier: BALANCE.apex.tier - 1 }))).toBeUndefined();
   });
 
   it("le nom lu à voix haute dit ce qui attend, et rien de plus quand rien n'attend", () => {
