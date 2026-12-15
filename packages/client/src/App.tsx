@@ -99,6 +99,7 @@ import { Counters } from "./ui/Counters";
 import { TAP_IDLE_MS } from "./game/taps";
 import type { Tap } from "./game/taps";
 import { ScreenNotes } from "./ui/ScreenNotes";
+import { TopRankNote } from "./ui/TopRankNote";
 import { useTutorial } from "./game/useTutorial";
 import { useNewReports } from "./game/reports-seen";
 import { useReturnGate, useReturnNews } from "./game/useReturnNews";
@@ -1062,9 +1063,7 @@ function OrganelleSheet({
           </p>
         )}
         {level > 0 && canUpgrade && maxed && !building && queuedHere.length === 0 && (
-          <p className="sheet-note" data-testid="sheet-maxed">
-            {t("sheet.maxed")}
-          </p>
+          <TopRankNote state={state} id={id} lang={lang} onGo={onGo} />
         )}
         {offersAction && (
           <SheetOffer

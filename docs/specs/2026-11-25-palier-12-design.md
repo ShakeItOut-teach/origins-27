@@ -38,6 +38,13 @@ la sortie des eaux, pas le jour.
   27 %. Sous la mer, demander le rang 21 est refusé avec `needsLand` (« sortir des eaux »),
   pendant la sortie des eaux comprise ; au rang 21, le refus redevient `maxLevel`. Les robots le
   prennent d'eux-mêmes (ils lisent `maxLevelOf`). Mesure : journal d'équilibrage, 15/12/2026.
+  À l'écran (`game/landRank.ts`) : un APEX au rang 20 voit le rang 21 comme un niveau de plus,
+  avec son prix et sa durée (« Sur la terre ferme, chaque organite gagne un niveau de plus : le
+  niveau 21. ») ; à la Vacuole, la fiche dit avant l'achat que la réserve double et ce qu'elle
+  deviendra, ressource par ressource. Sous la mer, au rang 20, le refus dit le chemin : « Le
+  niveau 21 s'ouvre sur la terre ferme : sortez des eaux pour y monter », avec un lien vers la
+  course à l'APEX ; avant le palier de la course, la fiche dit seulement « Niveau le plus haut
+  atteint », car la terre ferme n'existe pas encore à l'écran.
 
 - **Neuf lignées de la terre ferme**, celles de l'ancien jeu. La famille de gènes la plus
   travaillée donne la branche, la seconde la nuance : Prédation donne le Tyrannosaure (ou le

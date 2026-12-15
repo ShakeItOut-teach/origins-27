@@ -1,6 +1,7 @@
 /**
  * Textes français : ce qu'une lignée sortie des eaux lit sur la terre ferme, à la place des mots de
- * la mer (ADR 0115, décision 5). Les noms et les textes des événements sont dans `map.ts`.
+ * la mer (ADR 0115, décision 5), et le niveau de plus de chaque organite (décision 6). Les noms
+ * et les textes des événements sont dans `map.ts`.
  */
 export const frLand = {
   "land.state.anoxic": "Nuée de cendres\u00A0: votre production baisse",
@@ -19,4 +20,10 @@ export const frLand = {
   "land.news.event.bloom": "La prairie fleurit\u00A0: {zone}",
   "land.news.event.leviathan": "Un grand prédateur rôde\u00A0: {zone}",
   "land.news.event.anoxia": "Des cendres couvrent la zone\u00A0: {zone}",
+  "landRank.offer":
+    "Sur la terre ferme, chaque organite gagne un niveau de plus\u00A0: le niveau {n}.",
+  "landRank.storage": "Au niveau {n}, votre réserve double\u00A0:",
+  "landRank.needsLand":
+    "Le niveau {n} s’ouvre sur la terre ferme\u00A0: sortez des eaux pour y monter.",
+  "landRank.goApex": "Voir la course à l’APEX",
 } as const;

@@ -75,9 +75,9 @@ montré au propriétaire, téléphone et ordinateur, avant la mise en ligne.
 - **Branche :** `apex-recompenses`. Fait : le coffre retiré, les événements doublés et leurs
   noms de terre partout où un APEX les voit (décisions 1 et 5) ; sur la terre ferme, le rang 21
   de chaque organite, où la réserve double (décision 6), dans le moteur, le serveur et les
-  robots. Reste à faire pour la décision 6 : l'écran (le rang 21 proposé à un APEX, le refus
-  « sortir des eaux » sous la mer, la réserve doublée dite avant l'achat). Reste à faire, après le tournoi
-  des APEX (BP-05) dont il reprend le Hall of Fame : le contour, l'icône de profil et le coin
+  robots, et à l'écran : le rang 21 proposé à un APEX, le refus « sortir des eaux » sous la mer
+  avec la course à l'APEX en lien, la réserve doublée dite avant l'achat. Reste à faire, après le
+  tournoi des APEX (BP-05) dont il reprend le Hall of Fame : le contour, l'icône de profil et le coin
   des 10 premiers (décisions 2 à 4).
 
 ### BP-05 — Le tournoi des APEX, jours 26 et 27
