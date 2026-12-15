@@ -365,7 +365,7 @@ placent au milieu des APEX humains mesurés par les robots.
   (règle `B-18`), et aucun identifiant de compte (règle `C-09`). Sa réponse :
   `{ status: "done", tournament }`, où `tournament` est nul avant la fermeture ou sans partie
   dans la clôture ; `{ world, counted: false }` tant que le monde se compte ; sinon `{ world,
-counted: true, simulated, standings, banners, hallOfFame, me, meetings }`. Chaque rencontre :
+counted: true, simulated, standings, banners, hallOfFame, me, army, meetings }`. Chaque rencontre :
   l'adversaire, les points et les troupes restantes des deux camps, et les deux combats (le
   premier, le joueur attaque ; le second, il défend) avec la force, la garde et s'il l'a gagné ;
   enfin le troisième point, dit par le serveur et pris du moteur : `third: { mine, by }`, où
@@ -374,6 +374,14 @@ counted: true, simulated, standings, banners, hallOfFame, me, meetings }`. Chaqu
   L'écran ne le recalcule pas (règles `F-01`, `B-03`). `hallOfFame` est le Hall of Fame du
   monde, `{ winner: { banner, points, members } | null, champion, apexes: { humans, simulated } }`,
   relu par `readTournamentFame` au serveur comme sur l'appareil ; nul s'il est illisible.
+  `army` est l'armée figée **du joueur seul**, à dessiner (ADR 0116 : « quand un APEX est dans
+  l'armée, les cellules filles deviennent 2x plus petites ») : `{ lineage, cells: [{ troop, rank,
+count }], companion: { form } | null }`, faite par le moteur (`apexArmy`) depuis sa propre entrée.
+  Les sortes présentes seulement, dans l'ordre des sortes ; `rank` est celui de la sorte dans
+  `data`. `form` est la forme du héros à la fermeture (`{ stage, family, second, pure }`, gardée
+  dans l'entrée, champ `heroForm`, sans effet sur les combats), nulle dans une entrée écrite avant
+  (règle `B-20`). `army` est nulle si le joueur n'est pas APEX ou si son entrée est illisible.
+  Jamais l'armée d'un autre (règle `B-18`) ; rien d'autre que ce qui se dessine.
 - **Fait à l'écran (PR 4)** : la page du tournoi sur l'écran de fermeture, avec le Hall of Fame
   du monde à côté du podium ; la rubrique « Hall of Fame » de la Gazette, la dernière saison en
   tête ; l'annonce du tournoi sur la fiche de l'APEX et au journal des APEX. Chaque APEX se
