@@ -161,18 +161,21 @@ Il a répondu, mot pour mot :
 14. **Pas de contre entre les lignées** (30). Une lignée donne seulement sa part d'attaque et de
     défense à l'APEX ; l'armée décide bien plus que la lignée.
 
-Pour le pictogramme de l'APEX en unité, la session de la charte a montré au propriétaire une
-planche de maquettes (`capture\apex-unite\`) : C, sa gravure de la lignée réduite ; D, une
-silhouette tirée de cette gravure. Il a répondu, mot pour mot :
+Pour le pictogramme de l'APEX en unité, Claude a montré au propriétaire une planche de quatre
+façons, A à D (le détail est dans l'ADR 0116 ; les lettres et leurs textes sont de Claude), dont C,
+sa gravure de la lignée simplement réduite. Il a répondu, mot pour mot :
 
 > « Proposition C. Mais quand un APEX est dans l'armée, les cellules filles deviennent 2x plus
 > petites. »
 
-15. **L'APEX se montre par la gravure de sa lignée** (`public/apex/*.webp`), réduite dans les
-    listes. L'écran du tournoi l'affiche par un seul composant, `ApexEngraving`. La seconde
-    moitié de la réponse (les cellules filles deux fois plus petites dans une armée avec un APEX)
-    touche le rendu des armées : elle revient au lot de la planche de l'APEX en unité, avec son
-    propre ADR et la charte.
+15. **L'APEX se montre par la gravure de sa lignée** (ADR 0116). Dans les listes du tournoi
+    (classement, rencontres, membres du Hall of Fame, ce qui est entré au tournoi), il est son icône
+    d'unité, `ApexUnitIcon` : une vignette de 64 px tirée de sa gravure (`public/apex/icon/`),
+    à la taille d'une cellule fille. Dans les grandes vues (son APEX, le meilleur du monde), il est
+    sa planche, `ApexEngraving` (`public/apex/*.webp`). La seconde moitié de la réponse est faite
+    dans ce même lot, par l'ADR 0116 et la charte : dans une armée où marche un APEX, les cellules
+    filles se montrent deux fois plus petites (`TroopIcon` `small`), comme dans le bloc « Ce qui
+    est entré au tournoi ».
 
 ## Conséquences
 
