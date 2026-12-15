@@ -15,8 +15,8 @@ Comment la lire :
   `packages/data/src/tournament.ts` ; l'agent `equilibrage` les a réglés avec les robots (règle
   `B-24`, PR 3 : journal d'équilibrage du 15/12/2026, cibles dans
   `packages/bots/src/tournoi.test.ts`).
-- Les tests annoncés pour le moteur sont écrits dans la PR 1 ; ceux du serveur et de la base
-  sont **à construire** (PR 2).
+- Les tests annoncés pour le moteur, le serveur et la base sont écrits (partie 13). Ceux de la
+  base (`supabase/tests/acces.sql`) tournent dans la CI, sur une base vide.
 
 ## 0. En bref
 
@@ -367,20 +367,34 @@ placent au milieu des APEX humains mesurés par les robots.
   dans la clôture ; `{ world, counted: false }` tant que le monde se compte ; sinon `{ world,
 counted: true, simulated, standings, banners, hallOfFame, me, meetings }`. Chaque rencontre :
   l'adversaire, les points et les troupes restantes des deux camps, et les deux combats (le
-  premier, le joueur attaque ; le second, il défend) avec la force, la garde et s'il l'a gagné.
+  premier, le joueur attaque ; le second, il défend) avec la force, la garde et s'il l'a gagné ;
+  enfin le troisième point, dit par le serveur et pris du moteur : `third: { mine, by }`, où
+  `mine` dit s'il va au joueur et `by` pourquoi (`left` : ses troupes restantes valent plus ;
+  `landing` : égalité, sorti des eaux le premier ; `slot` : même heure, plus petite place).
+  L'écran ne le recalcule pas (règles `F-01`, `B-03`). `hallOfFame` est le Hall of Fame du
+  monde, `{ winner: { banner, points, members } | null, champion, apexes: { humans, simulated } }`,
+  relu par `readTournamentFame` au serveur comme sur l'appareil ; nul s'il est illisible.
 - **Pas encore fait** : la rubrique du Hall of Fame dans la Gazette (l'interface, PR 4).
 
 ## 12. Les mesures (règles `C-17`, `B-24`)
 
-Sans donnée personnelle, écrites avec le Hall of Fame (champ `mesure` de `palmares`) et dans les
-chiffres de la saison du chemin `stats` :
+Sans donnée personnelle, écrites avec le Hall of Fame (champ `mesure` de `palmares`, faite par
+`tournamentMeasure`, une ligne par monde et pour toujours).
+
+**Faites** :
 
 - par monde : APEX humains et simulés, si les simulés ont joué, rencontres jouées, points du
   vainqueur et écart avec le deuxième, bannières qui ont marqué, APEX sans alliance ;
-- par APEX humain : lignée, points, rang, part de l'unité APEX et du héros dans sa force, héros
-  adulte ou non ;
-- par lignée : points moyens, pour voir si une lignée écrase les autres ;
+- par lignée : APEX et points, pour voir si une lignée écrase les autres ;
 - les rencontres à 3–0 et à 2–1, et combien de troisièmes points se sont départagés à égalité.
+
+**Reste à faire** (une PR à part, avec son test) :
+
+- la part de l'unité APEX et du héros dans la force, et le héros adulte ou non. L'entrée gardée
+  ne dit pas si le héros est adulte : il faut l'y ajouter, avec un exemple figé nouveau (règle
+  `B-20`). Une ligne par APEX humain ne tient pas dans la borne de `mesure` (16 Ko pour 500
+  APEX) : la mesure sera faite par monde (part moyenne, nombre de héros adultes) ;
+- ces chiffres dans ceux de la saison du chemin `stats`, qui ne lit pas encore `palmares`.
 
 Avec les robots (`packages/bots`, PR 3), notés au journal d'équilibrage : les points de chaque
 profil quand il est APEX, la part de l'unité et du héros dans la force, la place des simulés, et
@@ -408,14 +422,19 @@ Le test d'abord (règle `C-10`).
 - `takeLosses` en temps borné donne exactement le résultat d'avant (test de propriété) ;
 - le budget : un monde plein sous un plafond mesuré (règle `B-22`).
 
-**Serveur et base (PR 2, à construire)**
+**Serveur et base (écrits : `packages/server/src/tournament.test.ts`, `freeze.test.ts`,
+`podium.test.ts`, `hall-of-fame.test.ts`, `router-closing.test.ts`, et
+`supabase/tests/acces.sql`, sections 8 septies bis et ter)**
 
 - l'entrée est écrite avec la partie figée, dans le même appel ; écrite deux fois, elle ne change
   pas (règles `B-05`, `B-06`) ; un lot rejoué ne double rien ;
 - le compte du monde écrit le Hall of Fame une fois ; il survit à l'effacement de la saison ; la
   saison suivante le lit ; les entrées partent 30 jours après la fin (règle `B-13`) ;
 - la lecture du tournoi : schéma (règle `B-02`), limite de débit (règle `B-08`), un seul monde
-  (règle `B-14`), aucune entrée d'un autre humain ni identifiant (règle `B-18`) ;
+  (règle `B-14`), aucune entrée d'un autre humain ni identifiant (règle `B-18`) ; tout ce qui
+  vient de la base est refait champ par champ, un champ inconnu ne passe pas (règle `C-01`) ;
+- le Hall of Fame des saisons passées : la dernière saison en tête, borné, lu par son index,
+  gardé dix minutes ; une panne ne coûte pas la visite ;
 - `acces.sql` : RLS et droits des tables, droits d'appel des fonctions (règles `B-09`, `B-10`) ;
   la migration se rejoue sur une base vide (règle `B-11`).
 
@@ -423,7 +442,11 @@ Le tournoi n'a **aucun ordre nouveau** : aucune ouverture dans la table de débl
 
 ## 14. Le découpage
 
-Chaque PR fait une chose et passe par le gardien (`chef-de-projet`).
+**Ce qui s'est passé** : le tournoi a d'abord été prévu en quatre PR, ci-dessous. Après un refus
+du gardien, Claude a décidé de le garder d'un seul tenant : les quatre parties arrivent sur
+`main` en **un seul lot**, relu en entier par le gardien (`chef-de-projet`), pour que le moteur,
+la base, les chiffres et l'écran ne soient jamais en ligne les uns sans les autres. Les numéros
+de PR cités dans ce document désignent ces parties.
 
 1. **Données et moteur** — `backend-senior`. `packages/data/src/tournament.ts` (chiffres
    provisoires et leur schéma) ; `packages/core/src/tournament*.ts` : la rencontre, l'unité APEX,
@@ -437,7 +460,7 @@ Chaque PR fait une chose et passe par le gardien (`chef-de-projet`).
    du héros en unités. La page du tournoi, la rencontre, la une et la rubrique du journal, le Hall
    of Fame à côté du podium ; maquettes montrées au propriétaire avant de coder.
 
-Les PR 1 et 2 doivent être en ligne avant la fermeture de la première vraie saison, qui commence
+Le lot doit être en ligne avant la fermeture de la première vraie saison, qui commence
 début janvier 2027. Le podium ne change pas (27B) : aucune PR ne le touche.
 
 ## 15. Les choix de Claude, à montrer au propriétaire
