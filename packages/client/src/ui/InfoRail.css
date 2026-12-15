@@ -89,13 +89,34 @@
 }
 
 /*
- * Au téléphone, les pages d'onglet laissent la place de la colonne : rien n'est caché dessous.
- * Sauf la goutte : elle se pose à la place exacte du microscope (ADR 0097), et son disque passe
- * sous la colonne sans la toucher, comme celui de la cellule.
+ * Au téléphone, les repères montent dans la barre du haut, en ligne, juste à gauche de la bouée
+ * (demande du propriétaire, 15/12/2026 : gagner de la place) : les pages reprennent toute la
+ * largeur. Ce qu'ouvre un repère se pose sous la barre, à droite, sans cacher les compteurs.
  */
 @media (max-width: 1099px) {
-  .page:has(.info-rail):has(.rubrics):not(:has(> .lens-drop:not([hidden]))) {
-    padding-left: calc(2 * var(--space-2) + var(--touch));
+  .info-rail {
+    top: max(var(--space-2), env(safe-area-inset-top));
+    right: calc(2 * var(--space-2) + var(--touch));
+    left: auto;
+  }
+
+  .info-rail-list {
+    flex-direction: row;
+  }
+
+  /* Une bulle ouverte : la page d'onglet descend de sa hauteur (`--rail-pop-room`, mesurée). */
+  .page:has(.info-rail-pop):has(.rubrics) {
+    padding-top: calc(
+      var(--counters-room) + var(--rail-pop-room, 0px) + var(--space-2) + var(--space-4)
+    );
+  }
+
+  .info-rail-pop {
+    position: fixed;
+    top: calc(var(--counters-room) + var(--space-2));
+    right: var(--space-2);
+    left: auto;
+    width: min(340px, calc(100vw - 2 * var(--space-2)));
   }
 }
 

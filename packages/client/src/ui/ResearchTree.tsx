@@ -49,8 +49,13 @@ export function ResearchTree({ tree, chosen, onChoose, trunkIcon }: Props) {
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        {forkPaths(count).map((path) => (
-          <path key={path} d={path} vectorEffect="non-scaling-stroke" />
+        {forkPaths(count).map((path, index) => (
+          <path
+            key={path}
+            d={path}
+            data-glyph={tree.branches[index]?.glyph}
+            vectorEffect="non-scaling-stroke"
+          />
         ))}
       </svg>
       <p className="research-tree-trunk">
@@ -77,8 +82,22 @@ function TreeBranchColumn(props: {
   const { branch, rows, chosen, onChoose } = props;
   const nameId = useId();
   return (
-    <section className="research-tree-branch" data-testid={branch.testId} aria-labelledby={nameId}>
+    <section
+      className="research-tree-branch"
+      data-testid={branch.testId}
+      data-glyph={branch.glyph}
+      aria-labelledby={nameId}
+    >
       <h3 className="research-tree-branch-name" id={nameId}>
+        {branch.glyph !== undefined && (
+          <svg
+            className="research-tree-branch-glyph"
+            viewBox="13.2 13.2 21.6 21.6"
+            aria-hidden="true"
+          >
+            <TreeGlyph glyph={branch.glyph} />
+          </svg>
+        )}
         <span className="research-tree-branch-label">{branch.name}</span>
         {branch.count !== null && (
           <span className="research-tree-count" aria-label={branch.countLabel ?? undefined}>

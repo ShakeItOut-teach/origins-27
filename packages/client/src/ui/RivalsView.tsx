@@ -37,6 +37,7 @@ import type { Lang } from "../game/text";
 import { bannerTag } from "../game/banner";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
 import { PageHead } from "./PageHead";
+import { DefenseIcon } from "./StatIcons";
 import { RelationMark } from "./RelationMark";
 import { RivalVignette } from "./RivalVignette";
 import { PartyRows, useParty } from "./PartyPicker";
@@ -59,7 +60,6 @@ export function RivalsView({ state, lang, onOrder }: Props) {
   return (
     <section className="rivals" data-testid="rivals">
       <PageHead title={t("view.rivals")} />
-      <p className="page-note">{t("rivals.list")}</p>
       <ul className="rival-list">
         {rivals.map((rival, index) => {
           const offer = raidOffer(state, rival, state.now);
@@ -85,15 +85,19 @@ export function RivalsView({ state, lang, onOrder }: Props) {
                   <span className="rival-number" aria-hidden="true">
                     {romanRank(index)}
                   </span>
-                  {rival.name}
+                  <span className="rival-title">{rival.name}</span>
                   {rival.human && (
                     <span className="human-tag" data-testid="human-tag">
                       {t("label.human")}
                     </span>
                   )}
                 </span>
-                <span className="rival-guard">
-                  {t(rival.human ? "label.defense" : "label.guard")} <strong>{guardText}</strong>
+                <span
+                  className="rival-guard"
+                  aria-label={`${t(rival.human ? "label.defense" : "label.guard")} ${guardText}`}
+                >
+                  <DefenseIcon />
+                  <strong aria-hidden="true">{guardText}</strong>
                 </span>
                 <span className="rival-state">
                   {mine !== null

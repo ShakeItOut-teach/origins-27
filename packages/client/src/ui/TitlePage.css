@@ -29,8 +29,6 @@
   padding-bottom: var(--space-2);
   border-bottom: 3px double var(--ink);
   font-size: 13px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
 }
 
 .opening-head span + span {
@@ -82,7 +80,6 @@
   font-family: var(--font-title);
   font-weight: 700;
   line-height: 1;
-  text-transform: uppercase;
 }
 
 .opening-title span:first-child {

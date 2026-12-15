@@ -72,6 +72,29 @@ function useClose(
 }
 
 /**
+ * La hauteur de ce qu'ouvre un repère, écrite dans `--rail-pop-room` : au téléphone, la bulle se
+ * pose sous la barre du haut et la page descend d'autant, pour que rien ne soit caché dessous
+ * (15/12/2026). Rien d'ouvert : la variable disparaît.
+ */
+function usePopRoom(popRef: { readonly current: HTMLElement | null }, open: string | null): void {
+  useLayoutEffect(() => {
+    const node = popRef.current;
+    const root = document.documentElement;
+    if (open === null || node === null) return;
+    const write = () => {
+      root.style.setProperty("--rail-pop-room", `${String(node.offsetHeight)}px`);
+    };
+    write();
+    const watch = new ResizeObserver(write);
+    watch.observe(node);
+    return () => {
+      watch.disconnect();
+      root.style.removeProperty("--rail-pop-room");
+    };
+  }, [popRef, open]);
+}
+
+/**
  * La colonne des repères, à gauche sous les compteurs (ADR 0085) : une petite icône par
  * information, gravée et sans texte (ADR 0089 : un appui long montre son nom). Toucher une
  * icône ouvre son contenu à côté, sans voile : le reste de l'écran
@@ -90,6 +113,7 @@ export function InfoRail(props: {
   const baseId = useId();
   useWake(items, opened, setOpened);
   useClose(opened, setOpened, rootRef);
+  usePopRoom(popRef, opened?.id ?? null);
   const { bind, bubble } = useNameBubble();
   useLayoutEffect(() => {
     const pop = popRef.current;

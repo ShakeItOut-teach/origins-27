@@ -31,7 +31,8 @@ import { UPDATE_GESTURES } from "./updates";
  * `foldHelp…` : une aide repliée derrière un « ? » ouverte, sur l'onglet Évoluer (ADR 0097),
  * une par aide, pour savoir quelles règles restent obscures : `foldHelpCell` (la règle du
  * Noyau, évolutions de la cellule), `foldHelpGenes` (la mutation, gènes avant les familles),
- * `foldHelpFamilies` (les familles de gènes), `foldHelpCompanion` (comment grandit le compagnon).
+ * `foldHelpFamilies` (les familles de gènes), `foldHelpCompanion` (comment grandit le compagnon) ;
+ * `foldHelpCentrosome`, au Centrosome : ce que disent ses pictogrammes (demande du 15/12/2026).
  * `combatCard` : la carte d'un combat montrée d'elle-même ; `combatDetail` : « Voir le détail »
  * touché sur cette carte ; `returnSummary` : le bilan du retour montré (demande du propriétaire
  * du 11/12/2026). `troopSheet` : la fiche d'une cellule fille ouverte d'un toucher au Centrosome ;
@@ -98,6 +99,7 @@ export const GESTURES = [
   "foldHelpGenes",
   "foldHelpFamilies",
   "foldHelpCompanion",
+  "foldHelpCentrosome",
   "combatCard",
   "combatDetail",
   "returnSummary",

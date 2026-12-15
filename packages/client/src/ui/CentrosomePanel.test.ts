@@ -1,17 +1,18 @@
-import { MICRO, applyOrder, createPlayer, troopCarry, troopShown, troopUnlocked } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, troopShown, troopUnlocked } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { formatAmount, formatCount } from "../game/text";
+import { formatCount } from "../game/text";
 import { TroopBar } from "./TroopBar";
 import { CentrosomePanel } from "./CentrosomePanel";
 
 /**
  * Le Centrosome plein écran (ADR 0087), repensé (ADR 0096) : ce qu'on a, ce qui naît, ce qu'on
- * peut faire naître ; les cellules fermées repliées ; la fiche de celle qu'on touche.
+ * peut faire naître ; puis sans texte (15/12/2026) : une ligne par cellule fille, cadenas et « ? »
+ * pour les fermées, la barre du bas pour faire naître par lots.
  */
 const T0 = 1_800_000_000_000;
 const nothing = (): void => undefined;
@@ -40,9 +41,7 @@ const panel = (state: PlayerState): string =>
     }),
   );
 const bar = (state: PlayerState, troop: TroopId): string =>
-  renderToStaticMarkup(
-    createElement(TroopBar, { state, lang: "fr", troop, onOrder: nothing, onGenes: nothing }),
-  );
+  renderToStaticMarkup(createElement(TroopBar, { state, lang: "fr", troop, onOrder: nothing }));
 const count = (html: string, pattern: RegExp): number => html.match(pattern)?.length ?? 0;
 
 /** Les ordres donnés l'un après l'autre, au même instant. */
@@ -56,53 +55,51 @@ function ordered(state: PlayerState, orders: readonly Order[]): PlayerState {
 
 const hunters = (count: number): Order => ({ type: "trainTroop", troop: "hunter", count });
 
-describe("le Centrosome : ce qu'on peut faire naître d'abord, les cellules fermées repliées", () => {
+describe("le Centrosome : toutes les cellules filles dans l'ordre, une ligne chacune", () => {
   const state = player(true);
   const shown = TROOP_IDS.filter((id) => troopShown(state, id));
   const open = shown.filter((id) => troopUnlocked(state, id));
   const locked = shown.filter((id) => !troopUnlocked(state, id));
 
-  it("une ligne et un « +1 » par cellule fille ouverte ; les fermées ne sont pas dépliées", () => {
+  it("ouvertes et fermées mêlées dans l'ordre du niveau ; « +1 » pour les ouvertes seulement", () => {
     expect(open.length).toBeGreaterThan(2);
     expect(locked.length).toBeGreaterThan(2);
     const html = panel(state);
-    expect(count(html, /data-testid="troop-pick-/g)).toBe(open.length);
+    const rows = [...html.matchAll(/data-testid="troop-row-([a-z]+)"/g)].map((m) => m[1]);
+    expect(rows).toEqual(shown);
     expect(count(html, /data-testid="train-[a-z]+"/g)).toBe(open.length);
-    for (const id of locked) expect(html).not.toContain(`data-testid="troop-row-${id}"`);
-    expect(html).toMatch(/aria-expanded="false"[^>]*data-testid="troops-closed"/);
-    expect(html).toContain(`Fermées · ${String(locked.length)}`);
+    for (const id of locked) expect(html).not.toContain(`data-testid="train-${id}"`);
   });
 
-  it("la cellule choisie ouvre sa fiche : attaque, défense, ce qu'elle porte, ce qu'elle mange, sa naissance", () => {
+  it("une ouverte tient en deux lignes : nombre, attaque, défense, temps de naître, prix ; rien ne se déplie", () => {
     const html = panel(state);
     expect(count(html, /aria-pressed="true"/g)).toBe(1);
     expect(html).toMatch(/aria-pressed="true"[^>]*data-testid="troop-pick-hunter"/);
-    expect(count(html, /data-testid="troop-stats-/g)).toBe(1);
-    const sheet = /data-testid="troop-stats-hunter".*?<\/div><\/dl>/.exec(html)?.[0] ?? "";
-    for (const word of ["Attaque", "Défense", "Porte", "Mange", "Naît en"]) {
-      expect(sheet).toContain(word);
-    }
-    expect(sheet).toContain(" / h");
-    // « Porte » dit la charge du pillage, dans l'unité des ressources.
-    const carry = formatAmount(troopCarry(state, "hunter"), "fr");
-    expect(sheet).toContain(`<dt>Porte</dt><dd>${carry}</dd>`);
-    expect(html).toContain("Vitesse : la même pour toutes");
-    // Un trajet ne dépend pas que des gènes : Noyau, Cils, Flagelle, évolutions, lignée,
-    // alliance, branches… La phrase les dit tous sans nommer ce qui n'est pas débloqué.
-    expect(html).toContain("tout ce qui accélère ou ralentit votre organisme");
-    expect(html).not.toContain("de vos gènes");
+    const row = /data-testid="troop-row-hunter".*?<\/li>/.exec(html)?.[0] ?? "";
+    expect(row).toMatch(/aria-label="Attaque \d+, défense \d+, naît en [^"]+"/);
+    expect(row).toContain('class="costs');
+    expect(row).not.toContain("aria-expanded");
+    expect(html).not.toContain("troop-stats-");
+    // La vitesse, la même pour toutes, n'est plus dite (demande du propriétaire, 15/12/2026).
+    expect(html).not.toContain("Vitesse");
+    expect(html).not.toContain("même vitesse");
   });
 
-  it("le multiplicateur se dit en mots, tiré de l'équilibrage : contre quelle proie la cellule frappe plus fort", () => {
+  it("une fermée : silhouette sous cadenas, qui sonne sourd ; son « ? » dit ce qui manque et mène aux gènes", () => {
     const html = panel(state);
-    const times = String(BALANCE.hunt.strongMultiplier);
-    expect(html).toMatch(
-      new RegExp(
-        `data-testid="troop-strong-hunter"[^]*?×${times} contre les (amibes|proies molles)`,
-      ),
-    );
-    expect(html).not.toContain("{n}");
-    expect(html).not.toContain('data-testid="troop-strong-carrier"');
+    for (const id of locked) {
+      const row = new RegExp(`data-testid="troop-row-${id}".*?</li>`).exec(html)?.[0] ?? "";
+      expect(row).toMatch(
+        new RegExp(`aria-disabled="true"[^>]*data-locked=""[^>]*data-testid="troop-pick-${id}"`),
+      );
+      expect(row).toContain("icon-lock");
+      expect(row).toMatch(
+        new RegExp(`aria-expanded="false"[^>]*data-testid="troop-lock-help-${id}"`),
+      );
+      expect(row).toMatch(new RegExp(`hidden=""[^>]*data-testid="troop-how-${id}">Il manque`));
+      expect(row).toContain(`data-testid="troop-genes-${id}"`);
+      expect(row).not.toMatch(/Attaque \d/);
+    }
   });
 
   it("le nombre de cellules d'une ligne s'écrit à la façon de la langue (« 1 200 »)", () => {
@@ -161,13 +158,11 @@ describe("la file des naissances (ADR 0096)", () => {
 });
 
 describe("la barre de la cellule choisie", () => {
-  it("fermée : comment l'ouvrir, et le lien vers les gènes ; aucun bouton pour naître", () => {
-    const state = player(true);
-    const id = TROOP_IDS.find((t) => troopShown(state, t) && !troopUnlocked(state, t)) ?? "toxic";
-    const html = bar(state, id);
-    expect(html).toContain('data-testid="troop-how"');
-    expect(html).toContain(`data-testid="troop-genes-${id}"`);
-    expect(html).not.toContain(`train-${id}-max`);
+  it("ouverte : « +10 », « +100 » et « Max », sans nombre à taper", () => {
+    const html = bar(player(true), "hunter");
+    for (const lot of ["10", "100", "max"])
+      expect(html).toContain(`data-testid="train-hunter-${lot}"`);
+    expect(html).not.toContain("train-hunter-count");
   });
 
   it("trop pauvre : « Naître » et « Max » éteints, et ce qui manque est dit à côté", () => {
@@ -184,7 +179,7 @@ describe("ce qu'une naissance ajoute à l'entretien, dans la barre (ADR 0103)", 
     const state = { ...fed, organelles: { ...fed.organelles, mitochondrion: 5 } };
     const html = bar(state, "hunter");
     expect(html).toMatch(
-      /data-testid="troop-upkeep">Entretien<strong><svg[\s\S]*?<\/svg>\+\d+ \/ h<\/strong><\/p>/,
+      /data-testid="troop-upkeep"><span aria-label="Mange [^"]+ par heure"><svg/,
     );
     expect(html).not.toContain("troop-outruns");
   });

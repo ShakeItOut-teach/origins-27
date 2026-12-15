@@ -1,0 +1,90 @@
+/*
+ * Le « ? » du Centrosome (CentrosomeHelp.tsx, demande du propriétaire, 15/12/2026) : le carré de
+ * l'aide repliée (HelpFold.css) au bout de la ligne de force ; ouverte, une légende sur toute la
+ * largeur, chaque pictogramme à gauche de sa phrase.
+ */
+
+/* Le « ? » : le carré de l'aide repliée (HelpFold.css), poussé à droite de la ligne. */
+.centro-help-open {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.centro-help-open.is-open .help-fold-mark {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.centro-help-open:focus-visible {
+  outline: 3px solid var(--prussian);
+  outline-offset: -4px;
+}
+
+/* L'aide ouverte : sur toute la largeur, chaque pictogramme à gauche de sa phrase. */
+.centro-help {
+  display: grid;
+  flex-basis: 100%;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-deep);
+  font-size: var(--font-size-2);
+}
+
+.centro-help[hidden] {
+  display: none;
+}
+
+.centro-help p {
+  margin: 0;
+}
+
+.centro-help dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.centro-help dl > div {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.centro-help dt {
+  display: grid;
+  justify-items: center;
+}
+
+.centro-help dt svg {
+  width: 20px;
+  height: 20px;
+}
+
+.centro-help dd {
+  margin: 0;
+}
+
+/* Une fermée : la silhouette en gris pâle ; l’étiquette de son niveau garde sa couleur. */
+.centro-help-closed .glyph,
+.troop-locked .glyph {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.centro-help-plus {
+  padding: 0 var(--space-1);
+  border: var(--line);
+  border-radius: var(--radius);
+  font-family: var(--font-number);
+}

@@ -45,8 +45,6 @@ h2 {
   font-weight: 700;
   font-size: 23px;
   line-height: 1.15;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 p {
@@ -71,6 +69,11 @@ p {
 
 .page:has(.tabbar) {
   --tabs-room: calc(64px + env(safe-area-inset-bottom));
+}
+
+/* Une page d'onglet commence en haut, sous la barre : pas de grand vide au-dessus (15/12/2026). */
+.page:has(.rubrics) {
+  justify-content: flex-start;
 }
 
 .page:has(.rubrics.is-docked) {
@@ -114,8 +117,6 @@ p {
   color: var(--ink-soft);
   font-family: var(--font-number);
   font-size: 13px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 /* Un bandeau de la saison : le prochain rendez-vous, ou une alerte (garance), rangés dans les
@@ -144,8 +145,6 @@ p {
   color: var(--ink-soft);
   font-family: var(--font-number);
   font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .season-next-left {
@@ -224,8 +223,6 @@ p {
   min-width: 76px;
   font-family: var(--font-number);
   font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .companion-effects .is-strength span {
@@ -257,8 +254,6 @@ p {
 .mutation-family {
   font-family: var(--font-number);
   font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--slide);
 }
 
@@ -1419,9 +1414,7 @@ p {
   font-family: var(--font-number);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.08em;
   line-height: 1.5;
-  text-transform: uppercase;
   vertical-align: 1px;
 }
 
@@ -1729,8 +1722,6 @@ a.button {
   color: var(--ink-soft);
   font-family: var(--font-number);
   font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .gazette-headline {
@@ -1752,8 +1743,6 @@ a.button {
   font-family: var(--font-number);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .gazette-columns p {
@@ -3004,41 +2993,18 @@ body.trial {
  * Un numéro de planche, un titre en capitales, un double filet ; puis des lignes de sommaire
  * séparées par un filet fin, jamais des boîtes empilées (docs/identite/charte.md, « Page »).
  */
+/* L'en-tête d'une page d'onglet : invisible, lu à voix haute seulement (15/12/2026). */
 .page-head {
-  display: grid;
-  gap: 2px;
-  padding-bottom: var(--space-2);
-  border-bottom: 3px double var(--ink);
-}
-
-.page-plate {
-  margin: 0;
-  color: var(--ink-soft);
-  font-family: var(--font-number);
-  font-size: 12px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .page-title {
   margin: 0;
-  font-family: var(--font-title);
-  font-weight: 700;
-  font-size: clamp(22px, 6vw, 34px);
-  line-height: 1.05;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.page-note,
-.research-body p.page-plate {
-  margin: 0;
-}
-
-.page-note {
-  color: var(--ink-soft);
-  font-style: italic;
-  font-size: 15px;
 }
 
 /* Les rivaux — la défense en tête de page, comme une cote sur une planche. */
@@ -3059,8 +3025,6 @@ body.trial {
   font-family: var(--font-title);
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
 .defense .defense-figure strong {
@@ -3119,8 +3083,22 @@ body.trial {
   align-items: baseline;
   gap: var(--space-2);
   min-width: 0;
+  font-size: 19px;
   font-weight: 600;
-  letter-spacing: 0.02em;
+}
+
+/* Un nom trop long se coupe proprement : il ne passe jamais sous la garde (15/12/2026). */
+.rival-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* La garde : le bouclier de la défense et ses chiffres, sans mot. */
+.rival-guard {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
 }
 
 /* Les points de conduite mènent l'œil du nom au chiffre. */

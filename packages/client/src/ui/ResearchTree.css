@@ -50,11 +50,34 @@
   font-family: var(--font-text);
   font-size: var(--font-size-2);
   font-weight: 600;
-  font-variant-caps: all-small-caps;
   line-height: 1.3;
-  letter-spacing: 0.12em;
   text-align: center;
   overflow-wrap: anywhere;
+}
+
+/*
+ * La couleur d'une branche (demande du propriétaire, 15/12/2026) : un pigment du nuancier, en
+ * bord foncé, pour la tige, le pictogramme et les crans gagnés. Le pictogramme la double
+ * toujours : elle ne dit rien seule (G-57).
+ */
+[data-glyph="attack"] {
+  --branch-ink: var(--pigment-madder-edge);
+}
+
+[data-glyph="shield"] {
+  --branch-ink: var(--pigment-cobalt-edge);
+}
+
+[data-glyph="harvest"] {
+  --branch-ink: var(--pigment-verdigris-edge);
+}
+
+.research-tree-branch-glyph {
+  flex: none;
+  align-self: center;
+  width: 20px;
+  height: 20px;
+  color: var(--branch-ink);
 }
 
 .research-tree-count {
@@ -83,13 +106,17 @@
   justify-content: center;
 }
 
-/* La tige : de ce médaillon jusqu'à celui d'en dessous, ou jusqu'au nom de la branche. */
+/*
+ * La tige : du centre de ce médaillon jusque dans celui d'en dessous, ou jusqu'au nom de la
+ * branche. Les médaillons, pleins de papier, passent devant : d'un cercle à l'autre, un seul
+ * trait droit, à la couleur de la branche.
+ */
 .research-tree-nodes li::before {
   position: absolute;
-  top: calc(var(--space-6) + var(--space-4));
-  bottom: calc(-1 * var(--space-1));
+  top: 22px;
+  bottom: calc(-1 * var(--space-1) - var(--space-1));
   left: 50%;
-  border-left: var(--line);
+  border-left: 1.5px solid var(--branch-ink, var(--ink));
   content: "";
   transform: translateX(-50%);
 }
@@ -116,17 +143,18 @@
   outline-offset: 2px;
 }
 
-/* Le nom : deux lignes au plus, posées sur le médaillon, pour que les rangs s'alignent. */
+/*
+ * Le nom ne s'écrit plus sur l'arbre (demande du propriétaire, 15/12/2026 : « voir tout l'arbre
+ * sans avoir à défiler ») : il est lu à voix haute, et la fiche dessous l'écrit pour celui qu'on
+ * a touché. L'arbre entier tient ainsi sur un écran de téléphone.
+ */
 .research-tree-name {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  min-height: 2.4em;
-  font-size: var(--font-size-2);
-  line-height: 1.2;
-  text-align: center;
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .research-tree-name span {
@@ -136,8 +164,8 @@
 
 .research-tree-medallion {
   flex: none;
-  width: 46px;
-  height: 46px;
+  width: 40px;
+  height: 40px;
   margin-top: 2px;
   overflow: visible;
 }
@@ -162,6 +190,7 @@
 }
 
 .research-tree-tick.is-done {
+  stroke: var(--branch-ink, currentColor);
   stroke-width: 2.4;
   stroke-linecap: round;
   opacity: 1;
@@ -240,6 +269,16 @@
   background: var(--gamboge);
 }
 
+.research-tree-glyph {
+  color: var(--branch-ink, currentColor);
+}
+
+.is-chosen .research-tree-glyph,
+.is-chosen .research-tree-tick.is-done {
+  color: var(--paper);
+  stroke: currentColor;
+}
+
 .research-tree-node:hover .research-tree-disc {
   stroke-width: 2.2;
 }
@@ -269,7 +308,7 @@
 
 .research-tree-fork path {
   fill: none;
-  stroke: var(--ink);
+  stroke: var(--branch-ink, var(--ink));
   stroke-width: 1.5;
 }
 
@@ -288,8 +327,6 @@
   font-family: var(--font-title);
   font-size: var(--font-size-4);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 /*

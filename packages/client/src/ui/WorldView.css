@@ -140,8 +140,6 @@
   color: var(--bone);
   font-family: var(--font-number);
   font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   text-align: center;
   white-space: nowrap;
   pointer-events: none;

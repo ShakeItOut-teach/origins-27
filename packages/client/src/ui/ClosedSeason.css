@@ -21,8 +21,6 @@
   font-family: var(--font-title);
   font-size: var(--font-size-6);
   font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .closing-list {
@@ -47,8 +45,6 @@
 .closing-line .closing-place {
   font-family: var(--font-title);
   font-size: var(--font-size-4);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 /* La cellule figée et ses niveaux : des images, pas des boutons ; rien ne sursaute. */

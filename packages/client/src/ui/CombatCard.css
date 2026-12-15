@@ -10,8 +10,6 @@
 .combat-card .combat-card-label {
   color: var(--ink-soft);
   font-size: var(--font-size-2);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .combat-card-outcome {
@@ -58,8 +56,6 @@
   color: var(--ink-soft);
   font-size: var(--font-size-2);
   font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 /* Des lignes de sommaire : le mot, les points de conduite, le chiffre. */

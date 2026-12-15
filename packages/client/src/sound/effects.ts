@@ -24,9 +24,17 @@ function arpeggio(
   });
 }
 
-const GESTURES: Readonly<Record<"click" | "build" | "recruit" | "harvest" | "attack", Play>> = {
+const GESTURES: Readonly<
+  Record<"click" | "locked" | "build" | "recruit" | "harvest" | "attack", Play>
+> = {
   click: (kit, at, out) => {
     hiss(kit, { at, len: 0.02, gain: 0.12, out, f: 3200, q: 3 });
+  },
+  // Le cadenas qui ne cède pas (demande du propriétaire, 15/12/2026) : deux chocs sourds.
+  locked: (kit, at, out) => {
+    hiss(kit, { at, len: 0.04, gain: 0.1, out, f: 700, filter: "lowpass" });
+    thump(kit, at, 0.14, out);
+    thump(kit, at + 0.09, 0.09, out);
   },
   build: (kit, at, out) => {
     [0, 0.11, 0.2].forEach((delay, i) => {
@@ -118,6 +126,6 @@ export const EFFECTS: Readonly<Record<Cue, Play>> = { ...GESTURES, ...SUCCESSES,
 /** Les sons qui font baisser la musique un instant, et de combien (1 : pas du tout). */
 export function duckingOf(cue: Cue): number {
   if (cue === "incoming" || cue === "season") return 0.3;
-  if (cue === "click" || cue === "harvest") return 1;
+  if (cue === "click" || cue === "locked" || cue === "harvest") return 1;
   return 0.55;
 }

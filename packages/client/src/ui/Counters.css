@@ -89,8 +89,6 @@
   grid-column: 1 / -1;
   font-family: var(--font-number);
   font-size: var(--font-size-1);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--counter-label-tone, var(--ink-soft));
 }
 

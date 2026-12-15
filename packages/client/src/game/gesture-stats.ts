@@ -52,6 +52,7 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   foldHelpGenes: "gesture.foldHelpGenes",
   foldHelpFamilies: "gesture.foldHelpFamilies",
   foldHelpCompanion: "gesture.foldHelpCompanion",
+  foldHelpCentrosome: "gesture.foldHelpCentrosome",
   combatCard: "gesture.combatCard",
   combatDetail: "gesture.combatDetail",
   returnSummary: "gesture.returnSummary",

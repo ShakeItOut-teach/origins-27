@@ -27,8 +27,6 @@
   margin: 0;
   font-family: var(--font-number);
   font-size: var(--font-size-1);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--ink-soft);
 }
 
@@ -200,8 +198,6 @@ body:has(.veil) .tuto-know {
 }
 
 .tuto-reward-label {
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--ink-soft);
 }
 

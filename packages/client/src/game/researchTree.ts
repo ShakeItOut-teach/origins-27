@@ -56,6 +56,8 @@ export interface TreeBranch<Id extends string = string> {
   /** Un compte à côté du nom de la branche (« 2/3 » gènes), ou rien. */
   readonly count: string | null;
   readonly countLabel: string | null;
+  /** Le pictogramme de la branche, posé près de son nom et repris dans ses médaillons. */
+  readonly glyph?: TreeGlyph;
   readonly nodes: readonly TreeNode<Id>[];
 }
 
@@ -141,6 +143,7 @@ export function evolutionTree(state: PlayerState, lang: Lang): Tree<EvolutionId>
       testId: `branch-${branch}`,
       count: null,
       countLabel: null,
+      glyph: BRANCH_GLYPHS[branch],
       nodes: EVOLUTION_IDS.filter((id) => BALANCE.evolutions[id].branch === branch).map((id) =>
         evolutionNode(state, lang, id),
       ),

@@ -9,7 +9,7 @@ import {
   upkeepRate,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, PREY_KINDS } from "@o27/data";
+import { BALANCE } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -19,8 +19,6 @@ import {
   birthsWaiting,
   pickTroop,
   sendBirths,
-  splitTroops,
-  strongLabel,
   troopSheet,
   troopsAlive,
   unfoldClosed,
@@ -136,14 +134,6 @@ describe("la fiche d'une cellule fille", () => {
     expect(troopSheet(state, "hunter").eatsPerHour).toBeLessThan(alone + 3_600_000);
     expect(sheet.eatsPerHour).toBe(data.upkeep * troopSheet(state, "hunter").eatsPerHour);
   });
-
-  it("les cellules fermées vont à part, dans l'ordre de la liste", () => {
-    const open = new Set(["hunter", "swift"]);
-    expect(splitTroops(["hunter", "toxic", "swift", "scout"], (troop) => open.has(troop))).toEqual({
-      open: ["hunter", "swift"],
-      closed: ["toxic", "scout"],
-    });
-  });
 });
 
 describe("faire naître depuis le Centrosome (sendBirths)", () => {
@@ -211,19 +201,6 @@ describe("les gestes du Centrosome sont comptés (règle C-17)", () => {
     pickTroop("swift", (troop) => chosen.push(troop));
     expect(chosen).toEqual(["swift"]);
     expect(pendingGestures(shelf)).toEqual({ troopSheet: 1 });
-  });
-});
-
-describe("contre quelle proie une cellule fille frappe plus fort", () => {
-  it("le multiplicateur vient de l'équilibrage, dans les deux langues (règle B-24)", () => {
-    const times = String(BALANCE.hunt.strongMultiplier);
-    for (const lang of ["fr", "en"] as const) {
-      for (const kind of PREY_KINDS) {
-        const label = strongLabel(kind, lang);
-        expect(label.startsWith(`×${times} `)).toBe(true);
-        expect(label).not.toContain("{n}");
-      }
-    }
   });
 });
 

@@ -2,13 +2,12 @@ import type { TreeGlyph as Glyph } from "../game/researchTree";
 
 /** Les traits de chaque pictogramme, dans un carré de 24 : un rôle, une idée (charte, § 7). */
 const PATHS: Readonly<Record<Glyph, string>> = {
-  // Attaquer : un dard lancé vers le haut.
-  attack: "M5 19 18 6M11.5 6H18v6.5M5 19l2.5-.5L6 17",
-  // Défendre : un bouclier.
+  // Attaquer : une pointe et sa garde (la pointe pleine est dans FILLS).
+  attack: "M15 9L4 20M3 15.500l5.500 5.500",
+  // Défendre : l'écu, tout plein (FILLS).
   shield: "M12 3l7 3v5c0 5-3.500 8.500-7 10-3.500-1.500-7-5-7-10V6z",
-  // Récolter : une tige et deux feuilles.
-  harvest:
-    "M12 21V10M12 10c0-4 3-6.500 6.500-6.500 0 4-3 6.500-6.500 6.500zM12 14c0-3-2.500-5-5.500-5 0 3 2.500 5 5.500 5z",
+  // Récolter : une tige (ses deux feuilles pleines sont dans FILLS).
+  harvest: "M12 21V10",
   // Aller vite : deux chevrons.
   speed: "M5 6l6 6-6 6M12 6l6 6-6 6",
   // Survivre : un cœur.
@@ -39,17 +38,33 @@ export function TreeLock() {
   );
 }
 
+/**
+ * Les pleins d'un pictogramme : la pointe de l'attaque et l'écu de la défense sont ceux des
+ * chiffres du Centrosome (StatIcons), les feuilles de la récolte sont pleines comme eux. Une
+ * même chose, un même dessin (G-04) : la branche, ses médaillons et la cellule fille.
+ */
+const FILLS: Readonly<Partial<Record<Glyph, string>>> = {
+  attack: "M21.500 2.500L12 5.500l6.500 6.500z",
+  shield:
+    "M12 2l8.500 3.200v6.300c0 5.300-3.600 9-8.500 10.500C7.100 20.500 3.500 16.800 3.500 11.500V5.200z",
+  harvest:
+    "M12 10c0-4 3-6.500 6.500-6.500 0 4-3 6.500-6.500 6.500zM12 14.500c0-3-2.500-5-5.500-5 0 3 2.500 5 5.500 5z",
+};
+
 export function TreeGlyph({ glyph }: { readonly glyph: Glyph }) {
+  const fill = FILLS[glyph];
   return (
     <g
-      transform="translate(14.4 14.4) scale(0.8)"
+      className="research-tree-glyph"
+      transform="translate(13.2 13.2) scale(0.9)"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d={PATHS[glyph]} />
+      {fill !== undefined && <path d={fill} fill="currentColor" stroke="none" />}
+      {glyph !== "shield" && <path d={PATHS[glyph]} />}
     </g>
   );
 }

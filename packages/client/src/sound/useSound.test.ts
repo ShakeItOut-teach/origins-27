@@ -9,7 +9,7 @@ import type { Cue } from "../game/soundCues";
 import { createSoundSettings } from "../game/soundSettings";
 import type { SoundEngine } from "./engine";
 import type { Scene } from "./music";
-import { HICCUP_CHECK_MS, PRELOAD_MS, conduct } from "./useSound";
+import { HICCUP_CHECK_MS, PRELOAD_MS, buttonCue, conduct } from "./useSound";
 import type { EngineCode, Page } from "./useSound";
 
 const SEASON = 1_800_000_000_000;
@@ -268,5 +268,27 @@ describe("le son qui hache (ADR 0084)", () => {
     vi.advanceTimersByTime(HICCUP_CHECK_MS * 4);
     expect(pendingGestures(shelf).sndHiccupPhone).toBeUndefined();
     stop();
+  });
+});
+
+describe("le son d'un bouton touché (buttonCue)", () => {
+  class FakeElement {
+    constructor(private readonly button: { hasAttribute: (name: string) => boolean } | null) {}
+    closest() {
+      return this.button;
+    }
+  }
+  const tap = (target: unknown): Event => ({ target }) as unknown as Event;
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("une cellule fille fermée sonne sourd ; un autre bouton clique ; hors d'un bouton, rien", () => {
+    vi.stubGlobal("Element", FakeElement);
+    const locked = { hasAttribute: (name: string) => name === "data-locked" };
+    expect(buttonCue(tap(new FakeElement(locked)))).toBe("locked");
+    expect(buttonCue(tap(new FakeElement({ hasAttribute: () => false })))).toBe("click");
+    expect(buttonCue(tap(new FakeElement(null)))).toBeNull();
+    expect(buttonCue(tap("du texte"))).toBeNull();
   });
 });

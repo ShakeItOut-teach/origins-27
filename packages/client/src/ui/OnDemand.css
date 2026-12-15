@@ -28,8 +28,6 @@ section.on-demand-failed {
   font-family: var(--font-title);
   font-weight: 700;
   font-size: var(--font-size-5);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .on-demand-text {

@@ -43,11 +43,16 @@ interface Stage extends SoundDeps {
 }
 
 /** Un geste du joueur sur un bouton : le clic de la matière. */
-function onButton(event: Event): boolean {
+/**
+ * Le son d'un clic sur un bouton : le cadenas sourd sur ce qui est encore fermé
+ * (`data-locked`), le clic sinon ; rien hors d'un bouton.
+ */
+export function buttonCue(event: Event): "click" | "locked" | null {
   const target = event.target;
-  return (
-    typeof Element !== "undefined" && target instanceof Element && target.closest("button") !== null
-  );
+  if (typeof Element === "undefined" || !(target instanceof Element)) return null;
+  const button = target.closest("button");
+  if (button === null) return null;
+  return button.hasAttribute("data-locked") ? "locked" : "click";
 }
 
 /**
@@ -136,7 +141,13 @@ export function conduct({ store, settings, device, page, code }: Stage): () => v
     listen(page, [
       ["pointerdown", onGesture],
       ["keydown", onGesture],
-      ["click", (event) => (onButton(event) ? engine?.play("click") : undefined)],
+      [
+        "click",
+        (event) => {
+          const cue = buttonCue(event);
+          if (cue !== null) engine?.play(cue);
+        },
+      ],
       [
         "visibilitychange",
         () => {

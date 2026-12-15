@@ -14,7 +14,7 @@ import {
   upkeepRate,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, STRONG_AGAINST } from "@o27/data";
+import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { GeneFamily, Order, PreyKind, TroopId } from "@o27/data";
 import { leftHoles } from "./doneAt";
 import { noteGesture } from "./gestures";
@@ -47,6 +47,40 @@ export function troopSheet(state: PlayerState, troop: TroopId): TroopSheet {
     birthMs: trainMs(state, troop),
     strong: STRONG_AGAINST[troop],
   };
+}
+
+/** La force de toutes les cellules filles vivantes, d'un coup d'œil, en tête du Centrosome. */
+export interface TroopForce {
+  readonly attack: number;
+  readonly defense: number;
+  /** Ce qu'elles portent ensemble, en millionièmes de sucre. */
+  readonly carry: number;
+}
+
+/** Les vivantes d'une sorte : à la maison, et en sortie moins celles que le combat a tuées. */
+function aliveOf(state: PlayerState, troop: TroopId): number {
+  let count = state.troops[troop];
+  for (const trip of [state.hunt, state.raid]) {
+    if (trip === null) continue;
+    count += trip.party[troop] - (trip.outcome?.losses[troop] ?? 0);
+  }
+  return count;
+}
+
+/** Attaque, défense et port de toutes les vivantes, chacune comptée avec sa fiche. */
+export function troopForce(state: PlayerState): TroopForce {
+  let attack = 0;
+  let defense = 0;
+  let carry = 0;
+  for (const troop of TROOP_IDS) {
+    const count = aliveOf(state, troop);
+    if (count <= 0) continue;
+    const sheet = troopSheet(state, troop);
+    attack += count * sheet.attack;
+    defense += count * sheet.defense;
+    carry += count * sheet.carry;
+  }
+  return { attack, defense, carry };
 }
 
 /** Ce que mangent toutes les cellules filles vivantes, en millionièmes de sucre par heure. */
@@ -103,16 +137,6 @@ export function birthLines(state: PlayerState, lang: Lang, timeZone?: string): B
 }
 
 /**
- * Contre quelle proie une cellule fille frappe plus fort, en mots : « ×2 contre les amibes ». Le
- * multiplicateur vient de l'équilibrage (`BALANCE.hunt.strongMultiplier`, règle B-24).
- */
-export function strongLabel(kind: PreyKind, lang: Lang): string {
-  return fillText(translate(lang, `centro.strong.${kind}`), {
-    n: formatCount(BALANCE.hunt.strongMultiplier, lang),
-  });
-}
-
-/**
  * Ce qui manque pour faire naître une cellule fille fermée : « Il manque 1 gène : Prédation ».
  * La phrase est écrite pour le nombre, jamais « gène(s) » (charte, G-35).
  */
@@ -122,14 +146,6 @@ export function geneMissingText(missing: number, family: GeneFamily, lang: Lang)
     n: String(missing),
     family: translate(lang, `family.${family}.name`),
   });
-}
-
-/** Les cellules filles fermées vont à part, plus bas, pour ne pas noyer celles qu'on peut faire naître. */
-export function splitTroops(
-  shown: readonly TroopId[],
-  isOpen: (troop: TroopId) => boolean,
-): { readonly open: TroopId[]; readonly closed: TroopId[] } {
-  return { open: shown.filter(isOpen), closed: shown.filter((troop) => !isOpen(troop)) };
 }
 
 /** Envoie l'ordre de faire naître ; derrière une naissance en cours, le geste est compté (C-17). */

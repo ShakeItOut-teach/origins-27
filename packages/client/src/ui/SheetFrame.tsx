@@ -22,7 +22,7 @@ export function SheetFrame(props: {
   if (plate !== null) {
     return (
       <section className="tab-page" data-testid={props.testId} aria-labelledby={pageTitle}>
-        <PageHead plate={plate} title={props.title} titleId={pageTitle} />
+        <PageHead title={props.title} titleId={pageTitle} />
         {props.children}
       </section>
     );

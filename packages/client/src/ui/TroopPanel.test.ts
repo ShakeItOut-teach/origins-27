@@ -20,14 +20,14 @@ function rule(selector: string): string {
 }
 
 describe("le Centrosome sur le papier foncé (charte, § 3 : texte à l'encre seulement)", () => {
-  it("la ligne choisie garde ses mots à l'encre, pas à l'encre pâle", () => {
-    expect(rule(".troop-line.is-picked .troop-line-lack")).toContain("color: var(--ink);");
-    expect(css).toContain(".troop-line.is-picked .troop-line-strong,");
+  it("la ligne choisie garde l'encre sur le papier foncé", () => {
+    expect(rule(".troop-card.is-picked")).toContain("border-color: var(--ink);");
+    expect(rule(".troop-pick")).toContain("color: var(--ink);");
   });
 
-  it("la fiche d'une cellule fille écrit ses titres et sa note à l'encre", () => {
-    expect(rule(".troop-stats")).toContain("background: var(--paper-deep);");
-    expect(rule(".troop-stats-grid dt")).toContain("color: var(--ink);");
-    expect(rule(".troop-stats-note")).toContain("color: var(--ink);");
+  it("une ligne tient en deux rangées : la silhouette et « +1 » sur les deux, chiffres puis prix au milieu", () => {
+    expect(rule(".troop-card")).toContain("grid-template-columns: auto 1fr auto;");
+    expect(rule(".troop-pick")).toContain("grid-row: 1 / 3;");
+    expect(rule(".troop-card > .step")).toContain("grid-row: 1 / 3;");
   });
 });

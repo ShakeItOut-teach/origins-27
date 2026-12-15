@@ -26,6 +26,8 @@ export const CUES = [
   "build",
   "recruit",
   "harvest",
+  // Toucher ce qui est encore fermé (cadenas) : un bruit sourd à la place du clic.
+  "locked",
   "click",
 ] as const;
 export type Cue = (typeof CUES)[number];
