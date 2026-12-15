@@ -1,8 +1,8 @@
-import { genesMissing, trainingCost, trainingRefusal, troopUnlocked } from "@o27/core";
+import { trainingCost, trainingRefusal } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, STRONG_AGAINST } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
-import { geneMissingText, sendBirths, strongLabel } from "../game/centrosome";
+import { sendBirths, strongLabel } from "../game/centrosome";
 import type { Alive } from "../game/livingTroops";
 import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -31,11 +31,10 @@ export function TroopLine({ state, lang, troop, picked, alive, onPick, onOrder }
   const t = (key: TextKey): string => translate(lang, key);
   const data = BALANCE.troops[troop];
   const strong = STRONG_AGAINST[troop];
-  const locked = !troopUnlocked(state, troop);
   const name = t(`troop.${troop}.name`);
   return (
     <li
-      className={`troop-line${data.family !== null ? " is-rank2" : ""}${locked ? " is-locked" : ""}${picked ? " is-picked" : ""}`}
+      className={`troop-line${data.family !== null ? " is-rank2" : ""}${picked ? " is-picked" : ""}`}
       data-testid={`troop-row-${troop}`}
     >
       <button
@@ -53,32 +52,24 @@ export function TroopLine({ state, lang, troop, picked, alive, onPick, onOrder }
               <PreyIcon kind={strong} /> {strongLabel(strong, lang)}
             </small>
           )}
-          {locked && data.family !== null ? (
-            <small className="troop-line-lack">
-              {geneMissingText(genesMissing(state, troop), data.family, lang)}
-            </small>
-          ) : (
-            <CostLine state={state} cost={trainingCost(troop, 1)} lang={lang} paidOnly />
-          )}
+          <CostLine state={state} cost={trainingCost(troop, 1)} lang={lang} paidOnly />
         </span>
         <span className="troop-count" data-testid={`troop-${troop}`}>
           {formatCount(state.troops[troop], lang)}
         </span>
       </button>
-      {!locked && (
-        <button
-          type="button"
-          className="step"
-          aria-label={t("action.trainSome").replace("{n}", "1").replace("{name}", name)}
-          disabled={trainingRefusal(state, troop, 1) !== null}
-          data-testid={`train-${troop}`}
-          onClick={() => {
-            sendBirths(state, troop, 1, onOrder);
-          }}
-        >
-          {t("action.trainOne")}
-        </button>
-      )}
+      <button
+        type="button"
+        className="step"
+        aria-label={t("action.trainSome").replace("{n}", "1").replace("{name}", name)}
+        disabled={trainingRefusal(state, troop, 1) !== null}
+        data-testid={`train-${troop}`}
+        onClick={() => {
+          sendBirths(state, troop, 1, onOrder);
+        }}
+      >
+        {t("action.trainOne")}
+      </button>
       {picked && <TroopStats state={state} lang={lang} troop={troop} />}
     </li>
   );

@@ -1,7 +1,6 @@
 /** Déblocage progressif : quel palier le joueur a atteint, et ce que cela ouvre. */
-import { BALANCE, MAX_RELEASED_TIER, MUTATION_IDS, SEASON_DAYS, UNLOCKS } from "@o27/data";
-import type { MutationId, OrderType, Unlock } from "@o27/data";
-import { createRng } from "./rng";
+import { BALANCE, MAX_RELEASED_TIER, SEASON_DAYS, UNLOCKS } from "@o27/data";
+import type { OrderType, Unlock } from "@o27/data";
 import { DAY_MS } from "./types";
 import type { GameEvent, PlayerState, Step } from "./types";
 
@@ -38,29 +37,6 @@ function conditionMet(state: PlayerState, unlock: Unlock, at: number): boolean {
   return state.counters[unlock.condition.counter] >= unlock.condition.atLeast;
 }
 
-/** Les mutations que le joueur n'a pas encore et que son palier permet de proposer. */
-export function mutationPool(state: PlayerState): MutationId[] {
-  return MUTATION_IDS.filter(
-    (id) => !state.mutations.includes(id) && BALANCE.mutations[id].tier <= state.tier,
-  );
-}
-
-export function drawMutationOffer(state: PlayerState, at: number): Step {
-  const pool = mutationPool(state);
-  const count = Math.min(BALANCE.mutationOffer.choices, pool.length);
-  if (count === 0) return { state, events: [] };
-  const rng = createRng(state.rngState);
-  const options: MutationId[] = [];
-  for (let i = 0; i < count; i++) {
-    const [picked] = pool.splice(rng.int(pool.length), 1);
-    if (picked !== undefined) options.push(picked);
-  }
-  return {
-    state: { ...state, rngState: rng.state, mutationOffer: options },
-    events: [{ type: "mutationOffered", at, options }],
-  };
-}
-
 /**
  * Fait monter le joueur de palier tant que les conditions sont remplies,
  * sans jamais dépasser le dernier palier livré.
@@ -77,11 +53,6 @@ export function evaluateTier(state: PlayerState, at: number): Step {
     const energy = Math.max(current.energy, BALANCE.energy.max);
     current = { ...current, tier: next.tier, energy, energyAt: at };
     events.push({ type: "tierReached", at, tier: next.tier });
-    if (next.tier === BALANCE.mutationOffer.tier) {
-      const offer = drawMutationOffer(current, at);
-      current = offer.state;
-      events.push(...offer.events);
-    }
   }
   return { state: current, events };
 }

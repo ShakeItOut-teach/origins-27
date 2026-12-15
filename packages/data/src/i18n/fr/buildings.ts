@@ -6,7 +6,7 @@
 export const frBuildings = {
   "organelle.plasmid.name": "Plasmide",
   "organelle.plasmid.role":
-    "Le carnet des gènes\u00A0: il vend les mutations et exprime les évolutions. Plus il est haut, moins une mutation coûte, et plus loin une évolution peut aller.",
+    "Le carnet des gènes\u00A0: il ouvre vos lignes de gènes suivantes et exprime les évolutions. Plus il est haut, moins une ligne de gènes coûte, et plus loin une évolution peut aller.",
   "organelle.reticulum.name": "Réticulum",
   "organelle.reticulum.role":
     "Le laboratoire\u00A0: il ouvre la recherche militaire et celle des niveaux des cellules filles. Chaque niveau accélère les évolutions et cette recherche.",

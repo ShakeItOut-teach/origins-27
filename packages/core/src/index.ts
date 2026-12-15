@@ -66,7 +66,19 @@ export {
 } from "./crowd";
 export { humanCard, humanFamilies, topFamily } from "./vitrine";
 export { applyOrder } from "./apply";
-export { nextMutationPrice } from "./mutation-shop";
+export {
+  canChooseGenes,
+  geneDiscarded,
+  geneRowOffer,
+  geneTraits,
+  openRow,
+  ownedInRow,
+  rowDone,
+  rowGenes,
+  rowPrice,
+  rowTier,
+} from "./gene-grid";
+export type { GeneRowOffer } from "./gene-grid";
 export {
   allianceHelpPercent,
   donationsPerDay,
@@ -253,15 +265,8 @@ export {
   troopPower,
 } from "./power";
 export type { RankRow, Ranking } from "./power";
-export {
-  evaluateTier,
-  mutationPool,
-  orderTier,
-  seasonDay,
-  seasonEndOf,
-  seasonEndsAt,
-} from "./unlock";
-export { familyGenes, familyTroop, genesMissing, hasLineage, troopUnlocked } from "./genes";
+export { evaluateTier, orderTier, seasonDay, seasonEndOf, seasonEndsAt } from "./unlock";
+export { familyGenes, hasLineage } from "./genes";
 export { evolutionBonus, evolutionLevels, evolutionPercent, researchOffer } from "./evolutions";
 export type { ResearchOffer } from "./evolutions";
 export { nextOpening, seasonCalendar } from "./calendar";

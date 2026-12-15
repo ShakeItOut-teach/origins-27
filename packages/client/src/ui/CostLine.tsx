@@ -27,6 +27,7 @@ export function CostLine({ state, cost, lang, durationMs, paidOnly, testId }: Pr
           key={key}
           className={`cost${state.resources[key] < cost[key] ? " is-missing" : ""}`}
           data-testid={testId === undefined ? undefined : `${testId}-${key}`}
+          data-missing={state.resources[key] < cost[key] ? "" : undefined}
         >
           <ResourceIcon id={key} />
           {formatAmount(cost[key], lang)}

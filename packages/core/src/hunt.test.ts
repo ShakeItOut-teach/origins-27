@@ -1,4 +1,4 @@
-import { BALANCE, MUTATION_IDS, PREY_KINDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
+import { BALANCE, PREY_KINDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -12,7 +12,6 @@ import {
   MICRO,
   maxTrainable,
   trainingCost,
-  nextMutationPrice,
   partyPower,
   partySize,
   preyOffer,
@@ -523,37 +522,7 @@ describe("la chasse", () => {
   });
 });
 
-describe("les protéines paient l'évolution", () => {
-  it("acheter une mutation coûte des protéines et propose un nouveau choix", () => {
-    const start = atTier4();
-    const price = nextMutationPrice(start);
-    expect(price).toBe((BALANCE.mutationPrices[0] ?? 0) * MICRO);
-    expect(refusal(start, { type: "buyMutation" }, T0)).toBe("insufficient");
-
-    const rich = { ...start, resources: { ...start.resources, proteins: price + MICRO } };
-    const bought = ok(rich, { type: "buyMutation" }, T0);
-    expect(bought.resources.proteins).toBe(MICRO);
-    expect(bought.mutationOffer).toHaveLength(3);
-    expect(bought.mutationOffer).not.toContain("thrift");
-    expect(refusal(bought, { type: "buyMutation" }, T0)).toBe("offerPending");
-
-    const [choice] = bought.mutationOffer ?? [];
-    if (choice === undefined) throw new Error("choix attendu");
-    const mutated = ok(bought, { type: "chooseMutation", mutation: choice }, T0);
-    expect(mutated.mutations).toEqual(["thrift", choice]);
-    expect(nextMutationPrice(mutated)).toBe((BALANCE.mutationPrices[1] ?? 0) * MICRO);
-  });
-
-  it("plus rien à acheter quand toutes les mutations sont prises", () => {
-    const start = atTier4();
-    const all = {
-      ...start,
-      mutations: [...MUTATION_IDS],
-      resources: { ...start.resources, proteins: capacity(start, "proteins") },
-    };
-    expect(refusal(all, { type: "buyMutation" }, T0)).toBe("noMoreMutations");
-  });
-
+describe("la chasse gagnée ouvre le palier 5", () => {
   it("une chasse gagnée ouvre le palier 5 au deuxième jour de la saison, à minuit pile", () => {
     const target = prey(0);
     const strong = strongType(target);

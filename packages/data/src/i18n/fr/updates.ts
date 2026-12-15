@@ -2,6 +2,8 @@
 export const frUpdates = {
   "menu.updates": "Nouveautés",
   "gesture.updatesOpen": "Nouveautés ouvertes",
+  "update.genesGrid":
+    "Vos gènes se choisissent dans une grille, ligne après ligne, pour toujours : ceux que vous laissez sont écartés. Des traits relient vos choix d’une ligne à l’autre, et la dernière ligne annonce votre APEX.",
   "update.apexAllLevels":
     "Sortir des eaux demande désormais tous vos organites à leur plus haut niveau, sans attendre une date. Chaque lignée qui prend pied sur la terre ferme est inscrite au journal de la Gazette.",
   "update.troopMarch":

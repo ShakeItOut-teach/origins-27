@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import type { ApexAnnounceSheet as ApexAnnounceNow } from "./ApexAnnounceSheet";
 import type { ApexSheet as ApexSheetNow, MuseumSheet as MuseumSheetNow } from "./ApexSheets";
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
 import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
@@ -6,6 +7,7 @@ import { createPart } from "../game/lazyPart";
 import type { GazetteSheet as GazetteSheetNow } from "./GazetteSheet";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { MapView as MapViewNow } from "./MapView";
+import type { MutationChoice as MutationChoiceNow } from "./MutationChoice";
 import { OnDemand } from "./OnDemand";
 import type { ResearchView as ResearchViewNow } from "./ResearchView";
 import type { RivalsView as RivalsViewNow } from "./RivalsView";
@@ -19,6 +21,9 @@ import { StillPlate } from "./StillPlate";
  * premier chargement reste léger. Chacun garde le nom et les propriétés de l'écran qu'il porte.
  */
 
+const apexAnnounce = createPart(() =>
+  import("./ApexAnnounceSheet").then((module) => module.ApexAnnounceSheet),
+);
 const apexSheet = createPart(() => import("./ApexSheets").then((module) => module.ApexSheet));
 const museumSheet = createPart(() => import("./ApexSheets").then((module) => module.MuseumSheet));
 const cellCanvas = createPart(() =>
@@ -32,6 +37,9 @@ const linkArrival = createPart(() =>
   import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
 );
 const mapView = createPart(() => import("./MapView").then((module) => module.MapView));
+const mutationChoice = createPart(() =>
+  import("./MutationChoice").then((module) => module.MutationChoice),
+);
 const researchView = createPart(() =>
   import("./ResearchView").then((module) => module.ResearchView),
 );
@@ -66,6 +74,11 @@ export function CellCanvas(props: ComponentProps<typeof CellCanvasNow>) {
   );
 }
 
+/** La fenêtre qui annonce l'APEX, la dernière ligne de gènes prise (ADR 0112). */
+export function ApexAnnounceSheet(props: ComponentProps<typeof ApexAnnounceNow>) {
+  return <OnDemand part={apexAnnounce} props={props} sheet />;
+}
+
 /** La course à l'APEX : elle n'existe qu'à partir de son palier. */
 export function ApexSheet(props: ComponentProps<typeof ApexSheetNow>) {
   return <OnDemand part={apexSheet} props={props} />;
@@ -97,6 +110,11 @@ export function LinkArrivalSheet(props: ComponentProps<typeof LinkArrivalNow>) {
 /** La goutte et l'océan : ils n'existent qu'à partir de leur palier. */
 export function MapView(props: ComponentProps<typeof MapViewNow>) {
   return <OnDemand part={mapView} props={props} />;
+}
+
+/** La fenêtre des premiers gènes : elle n'existe qu'à partir de son palier (ADR 0112). */
+export function MutationChoice(props: ComponentProps<typeof MutationChoiceNow>) {
+  return <OnDemand part={mutationChoice} props={props} sheet />;
 }
 
 /**

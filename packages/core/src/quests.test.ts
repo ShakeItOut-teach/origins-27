@@ -278,15 +278,13 @@ describe("progression des quêtes", () => {
     expect(quest(batch).progress).toBe(4);
   });
 
-  it("choisir une mutation compte", () => {
+  it("choisir des gènes compte", () => {
     const start = withQuests(
-      { ...atTier4(), resources: { sugar: 0, bricks: 0, proteins: 50 * MICRO } },
+      { ...atTier4(), resources: { sugar: 50 * MICRO, bricks: 0, proteins: 0 } },
       ["mutate", 1],
     );
-    const offered = ok(start, { type: "buyMutation" }, T0);
-    const [choice] = offered.mutationOffer ?? [];
-    if (choice === undefined) throw new Error("choix attendu");
-    expect(quest(ok(offered, { type: "chooseMutation", mutation: choice }, T0)).progress).toBe(1);
+    const order: Order = { type: "chooseGenes", genes: ["fastMetabolism", "thickWall"] };
+    expect(quest(ok(start, order, T0)).progress).toBe(1);
   });
 });
 
@@ -399,7 +397,7 @@ describe("garanties du moteur avec les quêtes", () => {
       { type: "upgrade", organelle: "vacuole" },
       { type: "trainTroop", troop: "swift", count: 2 },
       { type: "strikeHunt" },
-      { type: "buyMutation" },
+      { type: "chooseGenes", genes: ["fastMetabolism", "swiftCilia"] },
     ),
     fc.integer({ min: 0, max: 4 }).map((index): Order => ({ type: "claimQuest", index })),
     fc

@@ -6,6 +6,8 @@ interface Props {
   /** L'étiquette du niveau (« 2/10 »), à côté du titre, ou rien. */
   readonly tag: string | null;
   readonly testId: string;
+  /** Posée dans la page au lieu d'être collée en bas (la grille des gènes, ADR 0112). */
+  readonly still?: boolean;
   readonly children: ReactNode;
 }
 
@@ -14,9 +16,9 @@ interface Props {
  * Elle change quand on touche un autre médaillon : le lecteur d'écran annonce son titre et son
  * niveau, pas le reste, où des chiffres bougent avec le temps (ce qui manque, l'attente).
  */
-export function TreeDetail({ title, tag, testId, children }: Props) {
+export function TreeDetail({ title, tag, testId, still = false, children }: Props) {
   return (
-    <section className="tree-detail" data-testid={testId}>
+    <section className={still ? "tree-detail is-still" : "tree-detail"} data-testid={testId}>
       <header className="tree-detail-head" aria-live="polite" aria-atomic="true">
         <h3 className="tree-detail-title">{title}</h3>
         {tag !== null && <span className="tree-detail-tag">{tag}</span>}

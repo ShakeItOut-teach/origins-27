@@ -15,7 +15,7 @@ import {
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, STRONG_AGAINST } from "@o27/data";
-import type { GeneFamily, Order, PreyKind, TroopId } from "@o27/data";
+import type { Order, PreyKind, TroopId } from "@o27/data";
 import { leftHoles } from "./doneAt";
 import { noteGesture } from "./gestures";
 import { fillText } from "./researchTree";
@@ -112,26 +112,6 @@ export function strongLabel(kind: PreyKind, lang: Lang): string {
   });
 }
 
-/**
- * Ce qui manque pour faire naître une cellule fille fermée : « Il manque 1 gène : Prédation ».
- * La phrase est écrite pour le nombre, jamais « gène(s) » (charte, G-35).
- */
-export function geneMissingText(missing: number, family: GeneFamily, lang: Lang): string {
-  const key = missing === 1 ? "state.geneMissingOne" : "state.geneMissing";
-  return fillText(translate(lang, key), {
-    n: String(missing),
-    family: translate(lang, `family.${family}.name`),
-  });
-}
-
-/** Les cellules filles fermées vont à part, plus bas, pour ne pas noyer celles qu'on peut faire naître. */
-export function splitTroops(
-  shown: readonly TroopId[],
-  isOpen: (troop: TroopId) => boolean,
-): { readonly open: TroopId[]; readonly closed: TroopId[] } {
-  return { open: shown.filter(isOpen), closed: shown.filter((troop) => !isOpen(troop)) };
-}
-
 /** Envoie l'ordre de faire naître ; derrière une naissance en cours, le geste est compté (C-17). */
 export function sendBirths(
   state: PlayerState,
@@ -171,10 +151,4 @@ export function birthUpkeepLine(
 export function pickTroop(troop: TroopId, choose: (troop: TroopId) => void): void {
   choose(troop);
   noteGesture("troopSheet");
-}
-
-/** Un toucher sur « Fermées » : déplier est compté (geste `lockedTroops`, règle C-17), replier non. */
-export function unfoldClosed(open: boolean): boolean {
-  if (!open) noteGesture("lockedTroops");
-  return !open;
 }

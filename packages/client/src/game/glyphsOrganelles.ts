@@ -10,7 +10,7 @@ import type { Layer } from "./engrave";
 import { body, circle, dot, ellipse, spokes, stroke } from "./engrave";
 
 /** L'hexagone du sucre, le même signe que celui du compteur (G-09). */
-function hexagon(cx: number, cy: number, r: number): string {
+export function hexagon(cx: number, cy: number, r: number): string {
   const corners = [0, 1, 2, 3, 4, 5].map((i) => {
     const a = (Math.PI / 3) * i - Math.PI / 2;
     return `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;

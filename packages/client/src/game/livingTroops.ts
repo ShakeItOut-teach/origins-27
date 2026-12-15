@@ -1,7 +1,7 @@
 /**
  * Les icônes vivantes du Centrosome (ADR 0107, choix 12A) : chacune bat doucement de ses cils, de
  * son fouet ou de ses pattes, sans se suivre ; celle qu'on a choisie nage pour de bon. Celles qui
- * attendent leurs gènes restent immobiles.
+ * restent fermées ne bougent pas.
  */
 import { TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";

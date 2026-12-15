@@ -3538,3 +3538,36 @@ héros qui grandit par les combats (BP-07).
 **Ce qu'un joueur en ligne verra.** Rien avant la première fermeture de monde : le tournoi n'a lieu
 qu'au jour 27. Aucune partie ne perd rien (le tournoi ne touche pas la partie, décision 12).
 Aucune saison réelle n'est ouverte aujourd'hui.
+
+## 2026-12-15 — Les gènes en grille : le sucre au carré, la ligne 3 relevée (ADR 0112)
+
+**Intentions.** La ligne 1 se paie dans la première minute du palier 2 ; la ligne 3 est un vrai
+achat au jour 17, qui tient dans la réserve de tous. Les cibles de l'ADR 0108 (12A) et des petits
+déplacements tiennent sans baisser un seuil.
+
+**Changements.**
+
+- `geneGrid.price` = sucre, base 20 (20 / 400 / 160 000, moins le Plasmide).
+- `voracity` +25 → +35 ; `swarming` −25 → −40 ; `dormancy` −15 → −25 ; `flagellum` −20, inchangé.
+- `higherRanks.late.timeGrowthPercent` 122 → 120 ; `apex.simulated.firstDay` 25 → 26.
+- `ocean.move.perCell[0].sugar` 80 → 76 ; `ocean.move.perCell[2].sugar` 255 → 330.
+- Robots (`bots/src/genes.ts`) : gènes d'économie aux lignes 1 et 2 ; le grand pilleur (six
+  attaques par jour ou plus) prend Division rapide + Harpons à la ligne 2.
+
+**Mesure.** Outil de l'atelier `research_notes/genes-en-grille` ; 10 graines ; avant = ada27662.
+Prix payé en production nette : ligne 1, 40 s ; ligne 2, 3 à 5 min ; ligne 3, 7 à 8,5 h (88 000 à
+112 000 de sucre).
+
+| Profil     | Mesure                 | Avant                 | Après                          |
+| ---------- | ---------------------- | --------------------- | ------------------------------ |
+| pilleur    | tout au rang 20 · APEX | J24 · J25, place 5    | J25 · J26 (7 sur 10), place 5  |
+| présent    | tout au rang 20 · APEX | J26 · J27, place 32,5 | J26 · J27 (9 sur 10), place 19 |
+| de passage | rang final             | 50                    | 143,5                          |
+| paisible   | rang final             | 51,5                  | 105                            |
+
+Graine des tests : `human.test.ts` et `deplacements.test.ts` 20 sur 20, `cibles.test.ts` 38 sur 38.
+
+**Restent ouverts.** Les gènes d'économie décident de l'APEX (stratégie dominante). Le classement
+des moins actifs et l'armée du pilleur reculent face aux organismes simulés (lot à suivre). Le
+Flagelle et la lignée de la Mobilité ne valent rien tant que le trajet est au plancher (décision
+du propriétaire).

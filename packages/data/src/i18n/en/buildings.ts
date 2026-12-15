@@ -6,7 +6,7 @@
 export const enBuildings = {
   "organelle.plasmid.name": "Plasmid",
   "organelle.plasmid.role":
-    "The gene notebook: it sells mutations and expresses evolutions. The higher it is, the cheaper a mutation, and the further an evolution can go.",
+    "The gene notebook: it opens your next rows of genes and expresses evolutions. The higher it is, the cheaper a row of genes, and the further an evolution can go.",
   "organelle.reticulum.name": "Reticulum",
   "organelle.reticulum.role":
     "The laboratory: it opens military research and daughter cell level research. Every level makes evolutions faster, and that research too.",

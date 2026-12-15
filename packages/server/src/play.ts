@@ -13,7 +13,7 @@ import { freezeFirst } from "./freeze";
 import type { FreezeDeps } from "./freeze";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
-import { chosenMutation } from "./mutationShare";
+import { chosenGenes } from "./mutationShare";
 import { plannedNotifications } from "./notify";
 import { countFirst, readPodium } from "./podium";
 import { readTournament } from "./tournament";
@@ -189,9 +189,9 @@ export async function playOrder(
       p_joueur: take.player,
     });
   }
-  // Une mutation choisie compte dans la part des espèces de la saison (QV-18).
-  const picked = chosenMutation(reply);
-  if (picked !== null) {
+  // Les gènes pris comptent dans la part des espèces de la saison (QV-18) : deux au plus, une
+  // ligne de la grille (ADR 0112), donc deux appels au plus.
+  for (const picked of chosenGenes(reply)) {
     later(deps, "noter_mutation", {
       p_saison: deps.seasonId,
       p_mutation: picked.mutation,

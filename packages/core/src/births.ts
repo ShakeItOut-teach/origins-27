@@ -6,9 +6,8 @@ import { BALANCE, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { birthQueueAccepts, enqueueBirths, nextBatch } from "./birth-queue";
 import { crisisPercent, crisisRate } from "./crisis";
-import { troopUnlocked } from "./genes";
 import { canTrain, partySize, trainMs, trainingCost, upkeepRate, upkeepSeries } from "./hunt";
-import { troopRefusal } from "./paths";
+import { troopRefusal, troopShown } from "./paths";
 import type { UpkeepSeries } from "./hunt";
 import { capacity, productionRate } from "./stats";
 import type { OrderErrorCode, PlayerState, Step, Training } from "./types";
@@ -274,7 +273,7 @@ export function trainingRefusal(
   count: number,
 ): OrderErrorCode | null {
   if (!canTrain(state)) return "notBuilt";
-  if (!troopUnlocked(state, troop)) return troopRefusal(state, troop);
+  if (!troopShown(state, troop)) return troopRefusal(state, troop);
   if (!birthQueueAccepts(state, troop, count)) return "busy";
   const cost = trainingCost(troop, count);
   return RESOURCE_IDS.some((id) => state.resources[id] < cost[id]) ? "insufficient" : null;

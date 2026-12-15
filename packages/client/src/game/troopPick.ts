@@ -2,14 +2,10 @@ import type { TroopId } from "@o27/data";
 
 /**
  * La cellule fille dont la barre du Centrosome montre les boutons : celle que le joueur a
- * touchée, tant qu'elle est à l'écran ; sinon la première qu'il peut faire naître ; sinon la
- * première de la liste (sa barre dit alors comment l'ouvrir).
+ * touchée, tant qu'elle est à l'écran ; sinon la première de la liste. Toute cellule fille à
+ * l'écran peut naître (ADR 0112).
  */
-export function pickedTroop(
-  shown: readonly TroopId[],
-  isOpen: (troop: TroopId) => boolean,
-  chosen: TroopId | null,
-): TroopId | null {
+export function pickedTroop(shown: readonly TroopId[], chosen: TroopId | null): TroopId | null {
   if (chosen !== null && shown.includes(chosen)) return chosen;
-  return shown.find(isOpen) ?? shown[0] ?? null;
+  return shown[0] ?? null;
 }

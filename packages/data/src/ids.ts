@@ -248,6 +248,7 @@ export const ORDER_TYPES = [
   "strikeHunt",
   "cancelHunt",
   "buyMutation",
+  "chooseGenes",
   "claimQuest",
   "spyRival",
   "sendRaid",

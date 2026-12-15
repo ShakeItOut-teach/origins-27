@@ -8,3 +8,13 @@
   display: grid;
   gap: var(--space-2);
 }
+
+/*
+ * Une seule rubrique (au palier 2, les gènes seuls) : pas de rangée de rubriques, et au téléphone
+ * la colonne des repères flotte sur le titre. Le titre lui laisse sa place.
+ */
+@media (max-width: 1099px) {
+  .research-head.is-alone {
+    padding-left: calc(var(--touch) + var(--space-2));
+  }
+}

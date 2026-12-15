@@ -2,6 +2,7 @@ import {
   BALANCE,
   DRILL_IDS,
   EVOLUTION_IDS,
+  GENE_ROWS,
   MAX_RELEASED_TIER,
   ORGANELLE_IDS,
   RESOURCE_IDS,
@@ -22,7 +23,8 @@ import {
   drillOffer,
   levelCost,
   maxLevelOf,
-  nextMutationPrice,
+  rowPrice,
+  rowTier,
   researchOffer,
 } from "./index";
 import type { PlayerState } from "./index";
@@ -106,14 +108,9 @@ describe("tout ce qui s'achète tient dans la réserve", () => {
         });
       });
     }
-    if (UNLOCKS.some((entry) => entry.tier <= tier && entry.orders.includes("buyMutation"))) {
-      for (let chosen = 1; chosen <= BALANCE.mutationPrices.length + 1; chosen++) {
-        const price = nextMutationPrice({
-          ...state,
-          counters: { ...state.counters, mutationsChosen: chosen },
-        });
-        fits(`mutation ${String(chosen)}`, { sugar: 0, bricks: 0, proteins: price });
-      }
+    // Chaque ligne de la grille des gènes ouverte à ce palier tient dans la réserve (ADR 0112).
+    for (let row = 1; row <= GENE_ROWS; row++) {
+      if (rowTier(row) <= tier) fits(`gènes, ligne ${String(row)}`, rowPrice(state, row));
     }
     if (UNLOCKS.some((entry) => entry.tier <= tier && entry.orders.includes("donate"))) {
       fits("don à l'alliance", donationCost());
