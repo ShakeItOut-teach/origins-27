@@ -36,6 +36,7 @@ import type { GameStore } from "./game/store";
 import {
   formatAmount,
   formatDuration,
+  formatOrdinal,
   saveScience,
   savedScience,
   setScience,
@@ -752,7 +753,7 @@ export function App({
           {landed !== null && (
             <div className="loss is-good" role="status" data-testid="apex-note">
               <strong>{t("apex.done")}</strong>
-              <span>{t("apex.place").replace("{n}", String(landed))}</span>
+              <span>{t("apex.place").replace("{n}", formatOrdinal(landed, lang))}</span>
               <button
                 type="button"
                 className="close"

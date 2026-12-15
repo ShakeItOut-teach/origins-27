@@ -7,7 +7,7 @@ import { apexFigureSrc } from "../game/apexFigure";
 import { apexPath } from "../game/apexRace";
 import { noteGesture } from "../game/gestures";
 import { NO_FILTER, filterPlates } from "../game/museumFilter";
-import { formatAmount, formatCountdown, translate } from "../game/text";
+import { formatAmount, formatCountdown, formatOrdinal, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ApexDeparture } from "./ApexRace";
 import { ResourceIcon } from "./icons";
@@ -76,7 +76,7 @@ export function ApexSheet(
         ) : (
           <div className="apex-landed" data-testid="apex-status">
             <p className="gazette-headline">
-              {t("apex.done")} · {t("apex.place").replace("{n}", String(apex.place))}
+              {t("apex.done")} · {t("apex.place").replace("{n}", formatOrdinal(apex.place, lang))}
             </p>
             <p className="sheet-level">{t("apex.inscribed")}</p>
           </div>

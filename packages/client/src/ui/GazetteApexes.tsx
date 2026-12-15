@@ -1,8 +1,8 @@
 import type { ApexEntry, GazetteNews } from "@o27/core";
 import type { ApexLineage, TextKey } from "@o27/data";
 import { apexFigureSrc } from "../game/apexFigure";
-import { apexName, apexPlaceText, newsText } from "../game/gazetteText";
-import { translate } from "../game/text";
+import { apexName, newsText } from "../game/gazetteText";
+import { formatOrdinal, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import "./GazetteApexes.css";
 
@@ -68,7 +68,7 @@ export function ApexJournal({
               className={`apex-journal-row${entry.me ? " is-me" : ""}`}
               data-testid="gazette-apex"
             >
-              <span className="apex-journal-place">{apexPlaceText(lang, entry.place)}</span>
+              <span className="apex-journal-place">{formatOrdinal(entry.place, lang)}</span>
               <LineageFigure lineage={entry.lineage} className="apex-journal-figure" />
               <span className="apex-journal-who">
                 <span className="apex-journal-name">{apexName(lang, entry)}</span>

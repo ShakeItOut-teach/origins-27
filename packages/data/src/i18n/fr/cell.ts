@@ -101,6 +101,11 @@ export const frCell = {
   "counter.rateShort.loss": "−{n}/min",
   "amount.thousands": "{n}k",
   "amount.millions": "{n}M",
+  // Les rangs d'arrivée sont au féminin (la place, la lignée) : « 1ʳᵉ », puis « 2ᵉ », « 31ᵉ ».
+  "ordinal.one": "{n}\u02B3\u1D49",
+  "ordinal.two": "{n}\u1D49",
+  "ordinal.few": "{n}\u1D49",
+  "ordinal.other": "{n}\u1D49",
   "counter.cap": "max {n}",
   "counter.of": "/{n}",
   "counter.energyNext": "+1 · {t}",

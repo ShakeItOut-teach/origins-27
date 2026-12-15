@@ -1,7 +1,7 @@
 import { createPlayer, gazette } from "@o27/core";
 import type { ApexEntry, Gazette } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { DISCORD_APEXES, apexJournalText, apexPlaceText, gazetteText } from "./gazetteText";
+import { DISCORD_APEXES, apexJournalText, gazetteText } from "./gazetteText";
 
 const SEASON = 1_800_000_000_000;
 
@@ -13,19 +13,12 @@ const PTERO: ApexEntry = { name: "Humanus 9", lineage: "pterosaur", day: 24, pla
 const MINE: ApexEntry = { name: "Ma lignée", lineage: "ankylosaur", day: 25, place: 30, me: true };
 
 describe("le journal des APEX, copié pour Discord (BP-04)", () => {
-  it("la place à l'arrivée, dans la langue du joueur", () => {
-    expect(apexPlaceText("fr", 1)).toBe("1er");
-    expect(apexPlaceText("fr", 30)).toBe("30e");
-    expect(apexPlaceText("en", 1)).toBe("No. 1");
-    expect(apexPlaceText("en", 30)).toBe("No. 30");
-  });
-
   it("chaque APEX, du premier au dernier, avec sa lignée et son jour ; le joueur dit « Vous »", () => {
     expect(apexJournalText("fr", [PTERO, MINE])).toBe(
-      "Le journal des APEX : 1er Humanus 9 (Ptérosaure, jour 24) · 30e Vous (Ankylosaure, jour 25)",
+      "Le journal des APEX\u00A0: 1\u02B3\u1D49 Humanus 9 (Ptérosaure, jour 24) · 30\u1D49 Vous (Ankylosaure, jour 25)",
     );
     expect(apexJournalText("en", [PTERO, MINE])).toBe(
-      "The APEX journal: No. 1 Humanus 9 (Pterosaur, day 24) · No. 30 You (Ankylosaurus, day 25)",
+      "The APEX journal: 1st Humanus 9 (Pterosaur, day 24) · 30th You (Ankylosaurus, day 25)",
     );
   });
 

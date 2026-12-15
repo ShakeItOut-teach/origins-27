@@ -6,7 +6,7 @@
 import type { MuseumPlate } from "@o27/core";
 import { APEX_LINEAGES, CRISIS_KINDS, FOSSIL_IDS, leagueNameKey } from "@o27/data";
 import type { ApexLineage } from "@o27/data";
-import { translate } from "./text";
+import { formatOrdinal, translate } from "./text";
 import type { Lang } from "./text";
 
 export interface PlateLines {
@@ -43,7 +43,7 @@ export function plateLines(plate: MuseumPlate, lang: Lang): PlateLines {
           ? null
           : translate(lang, "museum.lineageLine")
               .replace("{lineage}", translate(lang, `lineage.${lineage}.name`))
-              .replace("{n}", String(plate.place)),
+              .replace("{n}", formatOrdinal(plate.place, lang)),
     survivor:
       crisis === undefined
         ? null

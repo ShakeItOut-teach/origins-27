@@ -57,7 +57,7 @@ describe("la fiche de la course à l'APEX (BP-04)", () => {
 
   it("arrivée : la place, et l'inscription au journal de la Gazette", () => {
     const html = sheet(racer({ apex: { endsAt: 500, place: 3 } }));
-    expect(html).toContain("3e à sortir des eaux");
+    expect(html).toContain("3\u1D49 à sortir des eaux");
     expect(html).toContain("Inscrite au journal de la Gazette");
     expect(html).not.toContain("apex-departure");
   });

@@ -7,7 +7,7 @@ import { FOSSIL_AGES, GENE_FAMILIES, SEASON_DAYS } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { bannerLabel } from "./banner";
 import { fillText } from "./researchTree";
-import { translate } from "./text";
+import { formatOrdinal, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Une nouvelle, en une phrase. */
@@ -51,13 +51,6 @@ export function rowName(lang: Lang, row: RankRow): string {
 /** Au-delà, le texte copié pour Discord compte les APEX suivants sans les nommer. */
 export const DISCORD_APEXES = 10;
 
-/** La place d'un APEX à l'arrivée : « 1er », « 3e » ; « No. 3 » en anglais. */
-export function apexPlaceText(lang: Lang, place: number): string {
-  return place === 1
-    ? translate(lang, "gazette.apexFirst")
-    : fillText(translate(lang, "gazette.apexPlace"), { n: place });
-}
-
 /** Le nom d'un APEX au journal : « Vous » pour le joueur. */
 export function apexName(lang: Lang, entry: ApexEntry): string {
   return entry.me ? translate(lang, "gazette.you") : entry.name;
@@ -72,7 +65,7 @@ export function apexJournalText(lang: Lang, apexes: readonly ApexEntry[]): strin
   const t = (key: TextKey): string => translate(lang, key);
   const named = apexes.slice(0, DISCORD_APEXES).map((entry) =>
     fillText(t("gazette.apexEntry"), {
-      place: apexPlaceText(lang, entry.place),
+      place: formatOrdinal(entry.place, lang),
       name: apexName(lang, entry),
       lineage: t(`lineage.${entry.lineage}.name`),
       day: entry.day,

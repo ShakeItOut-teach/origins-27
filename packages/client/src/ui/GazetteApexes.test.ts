@@ -18,8 +18,8 @@ describe("le journal des APEX à la Gazette (BP-04)", () => {
     expect(html).toContain('src="/apex/pterosaur.webp"');
     expect(html).toContain('src="/apex/ankylosaur.webp"');
     const text = words(html);
-    expect(text).toContain("1er Humanus 9 Ptérosaure Jour 24");
-    expect(text).toContain("30e Vous Ankylosaure Jour 25");
+    expect(text).toContain("1\u02B3\u1D49 Humanus 9 Ptérosaure Jour 24");
+    expect(text).toContain("30\u1D49 Vous Ankylosaure Jour 25");
     expect(text.indexOf("Humanus 9")).toBeLessThan(text.indexOf("Vous"));
     // La ligne du joueur est appuyée, et ne le dit pas par la couleur seule : « Vous » (G-57).
     expect(html).toContain("apex-journal-row is-me");
