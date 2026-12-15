@@ -101,6 +101,30 @@ export const ZONE_EVENT_KEYS = {
   Record<"sea" | "land", { readonly name: TextKey; readonly text: TextKey }>
 >;
 
+/**
+ * Les mots de la mer qu'une lignée sortie des eaux lit sous leur forme de terre (ADR 0115,
+ * décision 5) : tout ce qui parle d'un événement de zone, hors de son nom et de son texte
+ * (`ZONE_EVENT_KEYS`). Une clé absente se lit pareil sur la terre ferme.
+ */
+export const LAND_WORD_KEYS = {
+  "state.anoxic": "land.state.anoxic",
+  "state.weakened": "land.state.weakened",
+  "state.leviathanNear": "land.state.leviathanNear",
+  "event.leviathan.struck": "land.event.leviathan.struck",
+  "event.leviathan.repelled": "land.event.leviathan.repelled",
+  "reports.leviathan.won": "land.reports.leviathan.won",
+  "reports.leviathan.lost": "land.reports.leviathan.lost",
+  "reports.beast.won": "land.reports.beast.won",
+  "reports.beast.lost": "land.reports.beast.lost",
+  "chest.kind.leviathan": "land.chest.kind.leviathan",
+  "label.blooming": "land.label.blooming",
+  "battle.line.weakened": "land.battle.line.weakened",
+  "news.event.eruption": "land.news.event.eruption",
+  "news.event.bloom": "land.news.event.bloom",
+  "news.event.leviathan": "land.news.event.leviathan",
+  "news.event.anoxia": "land.news.event.anoxia",
+} as const satisfies Partial<Record<TextKey, TextKey>>;
+
 /** Le nom de chaque sorte de coffre. */
 export const CHEST_KIND_KEYS = {
   quest: "chest.kind.quest",
