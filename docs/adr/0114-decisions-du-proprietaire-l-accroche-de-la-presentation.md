@@ -37,7 +37,7 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
    - « … » remplace « ou » à la fin de la liste des lignées, pour « laisser le doute » ;
    - « server » est écrit « serveur » ;
    - la version anglaise est de Claude : « You are born a bacterium in a primeval ocean. Every
-     gene you choose decides what you will become: tyrannosaur, triceratops, pterosaur… 27 days
+     gene you choose decides what you will become: tyrannosaurus, triceratops, pterosaur… 27 days
      to rule the server. »
 3. Le texte est dans `scripts/make-presentation.cjs` (`lead`), et les deux pages sont refaites par
    ce script.
