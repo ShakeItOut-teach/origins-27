@@ -162,9 +162,9 @@ relu. La branche rejoint `main` sans que ses commits soient écrasés. `pnpm che
 au vert avant toute mise en ligne.
 
 Une branche seulement remise à jour sur `main` garde son verdict (`pnpm gardien reporte`,
-ADR 0119) si son changement est identique à celui qui a été relu, octet pour octet, et si `main`
-n'a touché à aucun des fichiers qu'il change ; la machine le prouve et relance `pnpm check`.
-Sinon, le gardien relit.
+ADR 0119) si elle change les mêmes fichiers, chacun avec le contenu relu octet pour octet, et si
+`main` n'a touché à aucun d'eux depuis la base nommée dans le verdict ; la machine le prouve et
+relance `pnpm check`. Sinon, le gardien relit.
 
 - **Pourquoi :** tout le code est écrit par des agents ; il faut un regard qui n'est pas celui
   de l'auteur.

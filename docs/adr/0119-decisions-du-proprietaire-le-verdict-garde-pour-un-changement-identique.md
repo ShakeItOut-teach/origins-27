@@ -30,19 +30,30 @@ relue une troisième fois en entier, environ 184 000 tokens, pour conclure que r
 
 ## Décision
 
-1. **`pnpm gardien reporte <verdict>` garde un verdict** pour la même branche remise à jour sur
-   `main`, à deux conditions que la machine vérifie (`scripts/regles/gardien.cjs`) :
-   - le changement d'aujourd'hui (`origin/main..HEAD`) est identique à celui qui a été relu, octet
-     pour octet, y compris les trois lignes autour de chaque morceau. Seuls les numéros de ligne
-     et les empreintes `index` peuvent différer, parce qu'ils dépendent de la base ;
-   - `main` n'a touché à aucun des fichiers que le changement modifie, depuis la base relue.
-     Chacun de ces fichiers est donc celui que le gardien a lu.
-2. **Les contrôles tournent toujours** : la commande relance `pnpm check` avant d'inscrire quoi
+1. **Un verdict nomme sa base.** `pnpm gardien bon` inscrit, en plus de l'arbre relu
+   (`Arbre-relu`), le commit de `main` sur lequel la branche reposait (`Base-relue`). La base dit
+   ce qui n'était pas à relire.
+2. **`pnpm gardien reporte <verdict>` garde un verdict** pour la même branche remise à jour sur
+   `main`, à des conditions que la machine vérifie (`scripts/regles/gardien.cjs`). Elle compare les
+   fichiers eux-mêmes, jamais des diffs :
+   - le verdict nomme sa base, et cette base est encore un ancêtre de `main` et du verdict ;
+   - la branche change aujourd'hui exactement les mêmes fichiers que la branche relue ;
+   - chacun de ces fichiers a, octet pour octet, le contenu que le gardien a relu ;
+   - `main` n'a touché à aucun d'eux depuis la base relue.
+
+   Un morceau relu à un endroit et reposé à un autre endroit du même fichier change le fichier :
+   il est refusé. Un essai le prouve.
+
+3. **Les contrôles tournent toujours** : la commande relance `pnpm check` avant d'inscrire quoi
    que ce soit, comme `pnpm gardien bon`. Le crochet avant le push et la CI restent les mêmes.
-3. **Le nouveau verdict dit d'où il vient** : il nomme le verdict gardé, l'ADR 0119, et reprend le
+4. **Le nouveau verdict dit d'où il vient** : il nomme le verdict gardé, l'ADR 0119, et reprend le
    résumé de la relecture d'origine.
-4. **Sinon, le gardien relit.** Un octet de plus dans la branche, ou un seul fichier du changement
-   touché par `main`, et la commande refuse en disant pourquoi.
+5. **Sinon, le gardien relit.** Un octet de plus dans un fichier, un fichier de plus, un seul
+   fichier touché par `main` ou une base inconnue, et la commande refuse en disant pourquoi.
+6. **N'importe qui peut lancer `reporte`, l'auteur compris.** La règle « celui qui écrit n'est
+   jamais celui qui déclare bon » tient : `reporte` ne déclare rien de nouveau. La machine prouve
+   que ce qui sort est ce que le gardien a déjà déclaré bon, et refuse sinon.
+7. **Les verdicts d'avant cette décision n'ont pas de base inscrite** : ils ne se gardent pas.
 
 ## Ce que l'on accepte de perdre
 
@@ -55,14 +66,16 @@ relecture (`pnpm gardien bon`).
 
 ## Ce qui change dans le dépôt
 
-- `scripts/regles/gardien.cjs` : la commande `reporte`, et les fonctions pures `sansBase` et
-  `raisonsDeRelire`, essayées dans `scripts/regles/regles.test.cjs`.
-- `docs/regles/communes.md` (règle C-14), `CLAUDE.md` et `.claude/agents/chef-de-projet.md` disent
-  quand un verdict se garde.
+- `scripts/regles/gardien.cjs` : la base inscrite dans chaque verdict, la commande `reporte`, la
+  fonction pure `raisonsDeRelire` et la comparaison des fichiers `differents`, essayées dans
+  `scripts/regles/regles.test.cjs` (dont le morceau déplacé, dans un dépôt d'essai).
+- `docs/regles/communes.md` (règle C-14), `docs/regles/README.md` (le chemin d'un changement),
+  `CLAUDE.md` et `.claude/agents/chef-de-projet.md` disent quand un verdict se garde.
 
 ## Vérifié sur un cas réel
 
 Pour l'accroche, entre le verdict `e5fe53c5` (base `0e00f7bb`) et la branche remise à jour
-`49812ae3` (base `958c854d`), `raisonsDeRelire` ne trouve aucune raison de relire : la troisième
-relecture aurait été évitée. Comparés l'un à l'autre, deux changements différents (les APEX de la
-page et l'accroche) donnent deux raisons de relire.
+`49812ae3` (base `958c854d`), les fichiers sont les mêmes, avec le même contenu, et `main` n'en a
+touché aucun : `raisonsDeRelire` ne trouve aucune raison de relire. Avec cette décision, la
+troisième relecture aurait été évitée. Ce verdict-là, d'avant la décision, n'avait pas de base
+inscrite : l'essai lui donne la sienne à la main.

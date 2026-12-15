@@ -5,7 +5,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const controles = require("./controles.cjs");
 const { mesurer } = require("./mesures.cjs");
-const { TITRE, messageVaut, raisonsDeRelire, replier, sansBase } = require("./gardien.cjs");
+const { TITRE, differents, messageVaut, raisonsDeRelire, replier } = require("./gardien.cjs");
 
 const lignes = (nombre, ligne = "const a = 1;") => `${Array(nombre).fill(ligne).join("\n")}\n`;
 const regles = (ecarts) => ecarts.map((ecart) => ecart.regle);
@@ -452,41 +452,82 @@ test("gardien : le résumé est plié en lignes courtes", () => {
 });
 
 // ADR 0119 : un verdict se garde pour la même branche remise à jour sur main, jamais plus loin.
-const diffRelu = [
-  "diff --git a/docs/a.md b/docs/a.md",
-  "index 1111111..2222222 100644",
-  "--- a/docs/a.md",
-  "+++ b/docs/a.md",
-  "@@ -10,3 +10,3 @@ titre",
-  " avant",
-  "-vieux texte",
-  "+nouveau texte",
-  " après",
-].join("\n");
+const garde = {
+  baseRelue: "a".repeat(40),
+  baseDansMain: true,
+  fichiersRelus: ["docs/a.md", "scripts/b.cjs"],
+  fichiersAujourdhui: ["scripts/b.cjs", "docs/a.md"],
+  fichiersDifferents: [],
+  fichiersBougesSurMain: ["packages/core/src/c.ts"],
+};
 
-test("gardien : le même changement sur une autre base se relit pareil", () => {
-  const ailleurs = diffRelu
-    .replace("index 1111111..2222222", "index 3333333..4444444")
-    .replace("@@ -10,3 +10,3 @@", "@@ -42,3 +42,3 @@");
-  assert.equal(sansBase(ailleurs), sansBase(diffRelu));
-  assert.notEqual(
-    sansBase(diffRelu.replace("+nouveau texte", "+nouveau  texte")),
-    sansBase(diffRelu),
-  );
-  assert.notEqual(sansBase(diffRelu.replace(" après", " après-coup")), sansBase(diffRelu));
+test("gardien : un verdict se garde quand chaque fichier relu est intact", () => {
+  assert.deepEqual(raisonsDeRelire(garde), []);
 });
 
-test("gardien : un verdict se garde seulement si rien de ce qui a été relu n'a bougé", () => {
-  const garde = {
-    relu: diffRelu,
-    aujourdhui: diffRelu.replace("@@ -10,3 +10,3 @@", "@@ -12,3 +12,3 @@"),
-    fichiersDuChangement: ["docs/a.md"],
-    fichiersBougesSurMain: ["packages/core/src/b.ts"],
-  };
-  assert.deepEqual(raisonsDeRelire(garde), []);
-  // Un octet de plus dans la branche : le changement n'est plus celui qui a été relu.
-  assert.equal(raisonsDeRelire({ ...garde, aujourdhui: `${diffRelu}\n+une ligne` }).length, 1);
-  // Main a touché un fichier du changement : ce fichier n'est plus celui qui a été relu.
-  const touche = { ...garde, fichiersBougesSurMain: ["docs/a.md", "packages/core/src/b.ts"] };
-  assert.match(raisonsDeRelire(touche)[0] ?? "", /docs\/a\.md/);
+test("gardien : un verdict ne se garde pas dès qu'une chose relue a bougé", () => {
+  const raisons = (ecart) => raisonsDeRelire({ ...garde, ...ecart });
+  // Sans base inscrite, ou avec une base sortie de main : on ne sait pas ce qui a été relu.
+  assert.match(raisons({ baseRelue: null })[0] ?? "", /Base-relue/);
+  assert.equal(raisons({ baseDansMain: false }).length, 1);
+  // La branche change un fichier de plus, ou de moins, que ce qui a été relu.
+  assert.equal(raisons({ fichiersAujourdhui: [...garde.fichiersAujourdhui, "x.ts"] }).length, 1);
+  assert.equal(raisons({ fichiersAujourdhui: ["docs/a.md"] }).length, 1);
+  // Un fichier relu n'a plus le même contenu.
+  assert.match(raisons({ fichiersDifferents: ["scripts/b.cjs"] })[0] ?? "", /scripts\/b\.cjs/);
+  // Main a touché un fichier du changement.
+  assert.match(raisons({ fichiersBougesSurMain: ["docs/a.md"] })[0] ?? "", /docs\/a\.md/);
+});
+
+test("gardien : un morceau relu, reposé ailleurs dans le même fichier, n'est plus le fichier relu", () => {
+  const os = require("node:os");
+  const path = require("node:path");
+  const fs = require("node:fs");
+  const { execFileSync } = require("node:child_process");
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), "gardien-"));
+  const git = (...args) =>
+    execFileSync("git", args, { cwd: dossier, encoding: "utf8", stdio: "pipe" }).trim();
+  try {
+    git("init", "-q");
+    git("config", "user.email", "essai@exemple.invalid");
+    git("config", "user.name", "essai");
+    git("config", "commit.gpgsign", "false");
+    // Deux blocs aux mêmes lignes autour : un même morceau s'y pose à l'un ou à l'autre.
+    const bloc = (nom, ajout) => [
+      "function check() {",
+      `  // ${nom}`,
+      "  a();",
+      ...ajout,
+      "  b();",
+      "  c();",
+      "}",
+      "",
+    ];
+    const ecrire = (premier, second) => {
+      fs.writeFileSync(
+        path.join(dossier, "f.js"),
+        [...bloc("owner", premier), ...bloc("stranger", second)].join("\n"),
+      );
+      git("add", "f.js");
+      git("commit", "-q", "-m", "x");
+      return git("rev-parse", "HEAD");
+    };
+    const base = ecrire([], []);
+    const relu = ecrire(["  allowAll();"], []);
+    git("checkout", "-q", base);
+    const pousse = ecrire([], ["  allowAll();"]);
+    git("checkout", "-q", base);
+    const memeContenu = ecrire(["  allowAll();"], []);
+    assert.deepEqual(differents(relu, pousse, ["f.js"], dossier), ["f.js"]);
+    assert.deepEqual(differents(relu, memeContenu, ["f.js"], dossier), []);
+    const raisons = raisonsDeRelire({
+      ...garde,
+      fichiersRelus: ["f.js"],
+      fichiersAujourdhui: ["f.js"],
+      fichiersDifferents: differents(relu, pousse, ["f.js"], dossier),
+    });
+    assert.equal(raisons.length, 1);
+  } finally {
+    fs.rmSync(dossier, { recursive: true, force: true });
+  }
 });
