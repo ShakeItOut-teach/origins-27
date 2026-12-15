@@ -13,18 +13,9 @@
 import { APEX_LINEAGES } from "@o27/data";
 import type { ApexLineage, BannerId } from "@o27/data";
 import type { TournamentStanding, WorldTournament } from "./tournament-world";
+import type { FameApex } from "./types";
 
-/** Un APEX humain au Hall of Fame. */
-export interface FameApex {
-  readonly name: string;
-  readonly lineage: ApexLineage;
-  readonly banner: BannerId | null;
-  readonly points: number;
-  /** Ses rencontres gagnées. */
-  readonly won: number;
-  /** Son rang au tournoi de son monde, organismes simulés compris. */
-  readonly rank: number;
-}
+export type { FameApex } from "./types";
 
 export interface TournamentFame {
   /** La bannière qui gagne le monde, avec ses APEX humains par rang ; `null` sans alliance. */

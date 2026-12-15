@@ -382,29 +382,5 @@ export {
 export type { Relation } from "./politics";
 export { autoHelp } from "./alliance";
 export { readPolitics } from "./crowd";
-// Le Hall of Fame des saisons passées (ADR 0111), donné avec la foule.
-export {
-  HALL_OF_FAME_LINES,
-  HALL_OF_FAME_MEMBERS,
-  hallOfFame,
-  readHallOfFame,
-} from "./hall-of-fame";
-// Le tournoi des APEX (ADR 0111) : les rencontres, les unités, le classement d'un monde.
-export { tournamentMeeting } from "./tournament";
-export { apexUnit, heroUnit, tournamentEntry } from "./tournament-entry";
-export { simulatedEntries, simulatedPlay } from "./tournament-simulated";
-export { apexMeetings, worldTournament } from "./tournament-world";
-export { tournamentFame, tournamentMeasure } from "./tournament-fame";
-export type { FameApex, TournamentFame, TournamentMeasure } from "./tournament-fame";
-export type {
-  BannerStanding,
-  TournamentStanding,
-  WorldTournament,
-  WorldTournamentInput,
-} from "./tournament-world";
-export type {
-  TournamentCombat,
-  TournamentEntry,
-  TournamentMeeting,
-  TournamentUnit,
-} from "./tournament";
+// Le tournoi des APEX et le Hall of Fame (ADR 0111).
+export * from "./tournament-api";

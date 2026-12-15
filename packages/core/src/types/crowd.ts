@@ -1,6 +1,5 @@
 // Les autres humains de la saison, tels que le serveur les donne au moteur.
 import type { ApexLineage, BannerId, GeneFamily, RankingId } from "@o27/data";
-import type { FameApex } from "../tournament-fame";
 
 /**
  * La vitrine d'un humain : ce que les autres joueurs de la saison voient de lui. Rien de plus :
@@ -94,4 +93,16 @@ export interface Politics {
   readonly wars: readonly (readonly [BannerId, BannerId])[];
   /** Les voix reçues par chaque candidat (sa place), bannière par bannière. */
   readonly votes: Readonly<Partial<Record<BannerId, Readonly<Record<string, number>>>>>;
+}
+
+/** Un APEX humain au Hall of Fame. */
+export interface FameApex {
+  readonly name: string;
+  readonly lineage: ApexLineage;
+  readonly banner: BannerId | null;
+  readonly points: number;
+  /** Ses rencontres gagnées. */
+  readonly won: number;
+  /** Son rang au tournoi de son monde, organismes simulés compris. */
+  readonly rank: number;
 }

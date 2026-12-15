@@ -9,8 +9,7 @@
  */
 import { APEX_LINEAGES, BANNER_IDS } from "@o27/data";
 import type { BannerId } from "@o27/data";
-import type { FameApex } from "./tournament-fame";
-import type { HallOfFameLine, PlayerState } from "./types";
+import type { FameApex, HallOfFameLine, PlayerState } from "./types";
 
 /** Au plus autant de lignes (une par saison et par monde) : le serveur n'en lit pas plus. */
 export const HALL_OF_FAME_LINES = 20;

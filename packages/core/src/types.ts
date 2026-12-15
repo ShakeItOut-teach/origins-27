@@ -14,7 +14,14 @@ export type {
   Raid,
   Report,
 } from "./types/combat";
-export type { Crowd, HallOfFameLine, HumanApex, HumanCard, Politics } from "./types/crowd";
+export type {
+  Crowd,
+  FameApex,
+  HallOfFameLine,
+  HumanApex,
+  HumanCard,
+  Politics,
+} from "./types/crowd";
 export type {
   Alliance,
   CellMove,
