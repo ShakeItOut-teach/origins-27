@@ -29,7 +29,7 @@ describe("la réponse du chemin tournoi", () => {
       left: [2_000, 2_000],
       combats: [
         { force: 12_000, guard: 6_400, won: true },
-        { force: 7_100, guard: 11_000, won: false },
+        { force: 12_100, guard: 11_000, won: false },
       ],
     });
   });

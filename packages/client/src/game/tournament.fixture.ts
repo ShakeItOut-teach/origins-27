@@ -35,7 +35,7 @@ export const MEETINGS = [
     opponent: 9,
     points: [2, 1],
     left: [2_000, 2_000],
-    combats: [combat(12_000, 6_400, true), combat(7_100, 11_000, false)],
+    combats: [combat(12_000, 6_400, true), combat(12_100, 11_000, false)],
   },
   {
     opponent: 41,
