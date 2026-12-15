@@ -218,28 +218,29 @@ function raisonsDeRelire({
   return raisons;
 }
 
-const noms = (sortie) => sortie.split("\n").filter(Boolean);
-const nomsDes = (de, a) => noms(git(["diff", "--name-only", "--no-renames", de, a]));
+/**
+ * Les fichiers qui diffèrent entre deux commits, sur tout l'arbre. Lus avec `-z` : un nom arrive
+ * tel quel, sans guillemets ni encodage, même avec un accent ou un `*`. Aucun chemin n'est passé
+ * à Git en filtre : un nom ne peut pas être lu comme un motif.
+ */
+function nomsDes(de, a, dossier = undefined) {
+  const sortie = execFileSync(
+    "git",
+    ["diff", "--name-only", "-z", "--no-renames", "--no-textconv", "--no-ext-diff", de, a],
+    {
+      cwd: dossier,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
+  return sortie.split("\0").filter((nom) => nom !== "");
+}
 
 /** Ceux de `fichiers` dont le contenu diffère entre deux commits, sans filtre ni conversion. */
 function differents(de, a, fichiers, dossier = undefined) {
-  if (fichiers.length === 0) return [];
-  return noms(
-    git(
-      [
-        "diff",
-        "--name-only",
-        "--no-renames",
-        "--no-textconv",
-        "--no-ext-diff",
-        de,
-        a,
-        "--",
-        ...fichiers,
-      ],
-      dossier,
-    ),
-  );
+  const changes = new Set(nomsDes(de, a, dossier));
+  return fichiers.filter((fichier) => changes.has(fichier));
 }
 
 /** `pnpm gardien reporte <ancien>` : voir l'en-tête et l'ADR 0119. */

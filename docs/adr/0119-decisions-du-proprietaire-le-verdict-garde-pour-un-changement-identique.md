@@ -42,7 +42,9 @@ relue une troisième fois en entier, environ 184 000 tokens, pour conclure que r
    - `main` n'a touché à aucun d'eux depuis la base relue.
 
    Un morceau relu à un endroit et reposé à un autre endroit du même fichier change le fichier :
-   il est refusé. Un essai le prouve.
+   il est refusé. Un essai le prouve. Les noms de fichiers sont lus tels quels (`git diff -z`), et aucun
+   chemin n'est passé à Git en filtre : un nom avec un accent, ou qui ressemble à un motif
+   (« [a].js »), ne peut pas échapper à la comparaison. Un essai le prouve aussi.
 
 3. **Les contrôles tournent toujours** : la commande relance `pnpm check` avant d'inscrire quoi
    que ce soit, comme `pnpm gardien bon`. Le crochet avant le push et la CI restent les mêmes.

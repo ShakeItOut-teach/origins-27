@@ -519,6 +519,20 @@ test("gardien : un morceau relu, reposé ailleurs dans le même fichier, n'est p
     git("checkout", "-q", base);
     const memeContenu = ecrire(["  allowAll();"], []);
     assert.deepEqual(differents(relu, pousse, ["f.js"], dossier), ["f.js"]);
+    // Un nom avec un accent, ou qui se lirait comme un motif (« [a].js » désigne aussi « a.js »),
+    // est lu tel quel, jamais comme un filtre. Windows refuse « * » et « : » dans un nom de fichier.
+    for (const nom of ["é.js", "[a].js"]) {
+      git("checkout", "-q", base);
+      fs.writeFileSync(path.join(dossier, nom), "ok\n");
+      git("add", "--", nom);
+      git("commit", "-q", "-m", "relu");
+      const avecOk = git("rev-parse", "HEAD");
+      git("checkout", "-q", base);
+      fs.writeFileSync(path.join(dossier, nom), "evil\n");
+      git("add", "--", nom);
+      git("commit", "-q", "-m", "pousse");
+      assert.deepEqual(differents(avecOk, git("rev-parse", "HEAD"), [nom], dossier), [nom], nom);
+    }
     assert.deepEqual(differents(relu, memeContenu, ["f.js"], dossier), []);
     const raisons = raisonsDeRelire({
       ...garde,
