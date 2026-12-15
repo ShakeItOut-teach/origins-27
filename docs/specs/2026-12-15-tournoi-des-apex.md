@@ -11,9 +11,10 @@ Comment la lire :
   lui, mot pour mot (ADR 0111). Tout le reste est de Claude.
 - Ce que le propriétaire n'a pas tranché et que Claude a dû choisir est marqué **Choix de
   Claude**. Ces choix sont repris ensemble à la partie 15 : le propriétaire peut les changer.
-- Les fichiers cités ont été relus au commit `fc3f43da`. Les chiffres donnés ici sont
-  **provisoires** : ils sont dans `packages/data/src/tournament.ts`, et l'agent `equilibrage`
-  les règle avec les robots (règle `B-24`, PR 3).
+- Les fichiers cités ont été relus au commit `fc3f43da`. Les chiffres sont dans
+  `packages/data/src/tournament.ts` ; l'agent `equilibrage` les a réglés avec les robots (règle
+  `B-24`, PR 3 : journal d'équilibrage du 15/12/2026, cibles dans
+  `packages/bots/src/tournoi.test.ts`).
 - Les tests annoncés pour le moteur sont écrits dans la PR 1 ; ceux du serveur et de la base
   sont **à construire** (PR 2).
 
@@ -207,8 +208,11 @@ apex.defense = floor(base × lignée.defensePercent / 100)
   au niveau 20 et la dernière zone ; ce qui les distingue, ce sont les mutations et les
   évolutions.
 - **Choix de Claude :** chaque lignée a sa part d'attaque et de défense (`TOURNAMENT.lineages`) ;
-  le schéma impose **la même somme pour toutes**. Aucune lignée n'est meilleure : le Tyrannosaure
-  frappe, l'Ankylosaure tient, le Ptérosaure est entre les deux.
+  le schéma impose **la même valeur pour toutes**, un point de défense comptant 3,5 points
+  d'attaque (`defenseWeightPercent`) : à l'APEX, une armée frappe environ trois fois et demie plus
+  fort qu'elle ne tient, la défense est rare. Aucune lignée n'est meilleure : le Tyrannosaure
+  frappe, l'Ankylosaure tient, le Ptérosaure est entre les deux, et la meilleure change d'une
+  armée à l'autre (journal d'équilibrage, BP-05).
 - L'unité s'ajoute à l'armée avant les pourcentages : les bonus la renforcent comme les cellules.
   Elle n'a pas de branche : le contre des 27 chemins ne la touche pas. Elle ne meurt pas et ne
   compte pas dans les troupes restantes.
@@ -384,9 +388,9 @@ Le test d'abord (règle `C-10`).
 - une rencontre : même résultat sur dix appels et pour toute graine du monde (règle `B-25`) ;
   `meeting(b, a)` est le miroir de `meeting(a, b)` (test de propriété) ; toujours 3–0 ou 2–1 ; à
   égalité de force et de garde, la garde tient ; les troupes restantes départagées sans hasard ;
-- les unités : la même somme pour toutes les lignées et pour toutes les formes du héros (tests de
-  `data`) ; l'unité APEX grandit avec les mutations et les évolutions ; le héros avec ses gènes,
-  le Symbiosome et l'affinité ; pas de compagnon, pas d'unité ;
+- les unités : la même valeur pour toutes les lignées et la même somme pour toutes les formes
+  du héros (tests de `data`) ; l'unité APEX grandit avec les mutations et les évolutions ; le
+  héros avec ses gènes, le Symbiosome et l'affinité ; pas de compagnon, pas d'unité ;
 - l'entrée : nulle sans APEX ; elle compte les cellules en route ; elle ne modifie pas la partie ;
 - le classement : ne dépend pas de l'ordre des entrées (test de propriété) ; la somme des points
   vaut trois fois le nombre de rencontres ; deux APEX n'ont jamais le même rang ; le départage à
@@ -432,7 +436,7 @@ début janvier 2027. Le podium ne change pas (27B) : aucune PR ne le touche.
 ## 15. Les choix de Claude, à montrer au propriétaire
 
 1. L'unité APEX vient de la puissance de la cellule ; chaque lignée a sa part d'attaque et de
-   défense, même total pour toutes (partie 5).
+   défense, même valeur pour toutes, la défense comptant plus que l'attaque (partie 5).
 2. L'unité du héros vient de ses gènes, du Symbiosome et de son affinité ; sa forme règle le
    partage (partie 6).
 3. Les troupes restantes se comptent en valeur, pas une à une (partie 7).

@@ -3431,3 +3431,110 @@ des tests. Les quarante cibles de
 des eaux coûte 200 000 de sucre au lieu de 20 000 ; les organismes simulés sortent à partir du
 jour 25, douze par jour. Ce qu'il a bâti, ses chantiers en cours et une place déjà obtenue
 restent. Aucune saison réelle n'est ouverte aujourd'hui.
+
+## 2026-12-15 — Le tournoi des APEX réglé avec les robots (ADR 0111 ; plan BP-05, PR 3)
+
+**Intentions**, écrites d'abord comme cibles des robots (`packages/bots/src/tournoi.test.ts`, graine
+des tests ; avant : 3 sur 6 échouent, après : 6 sur 6) :
+
+1. **Le combattant passe devant le fermier.** Ses mots (ADR 0108) : « le fermier ne gagnera jamais
+   le combattant grace à ses troupes plus boostées par le héros, plus fort aussi que celui des
+   autres. » Le grand pilleur gagne sa rencontre contre le présent, le récolteur et le paisible
+   (ces deux derniers ne sortent pas des eaux : on les fait entrer « comme s'ils étaient APEX »).
+2. **Aucune lignée ne domine.** À armée égale, aucune lignée ne gagne ses huit rencontres.
+3. **Le héros pèse sans tout écraser** (« un peu comme le chien de compagnie de l'homme, il
+   ajoute des dégats des stats et des bonus ») : unité et bonus, 10 à 25 % de la force et de la
+   garde d'un APEX actif ; son unité seule au moins 5 % ; elle reste plus petite que l'APEX.
+4. **Les simulés sont des adversaires honnêtes** : le présent en bat 60 à 90 %.
+5. **BP-05** : après tout au rang 20, chaque connexion d'un APEX a encore un ordre utile.
+
+**Changements** (`packages/data/src/tournament.ts`), chacun essayé seul puis ensemble :
+
+| Variable                                   | Avant                       | Après                                                                                      |
+| ------------------------------------------ | --------------------------- | ------------------------------------------------------------------------------------------ |
+| `defenseWeightPercent` (nouveau)           | —                           | **350**                                                                                    |
+| Règle des lignées (schéma)                 | même total att + déf (40)   | **même valeur** att + 3,5 × déf (230)                                                      |
+| `lineages` (att/déf)                       | T 30/10 … A 10/30, Pt 20/20 | **T 160/20, D 125/30, Tr 104/36, Pt 90/40, P 76/44, B 55/50, S 55/50, A 20/60, OP 125/30** |
+| `hero.perGene` / `hero.perSymbiosomeLevel` | 60 / 10                     | **600 / 100** (le rapport jeune/adulte ne change pas)                                      |
+| `simulated.armyPercent`                    | 100                         | **400**                                                                                    |
+
+`belowHumans` (50, du propriétaire), `unitPercent` (25), les formes du héros et `troop` ne
+bougent pas. Le moteur ne change pas.
+
+**Mesure** — outil de l'atelier (`research_notes/.../equilibrage/tournoi` : `saisons.test.ts` joue
+la saison et fige la partie à la fermeture, `tournoi.test.ts` fait les entrées et joue les
+rencontres). Onze saisons par profil (graines 1 à 10 et celle des tests), médiane (min–max) ;
+« toutes les paires » : chaque saison d'un profil contre chaque saison de l'autre (121).
+
+| Mesure                                                   | Avant                               | Après                                                |
+| -------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------- |
+| Pilleur contre présent, toutes les paires : gagnées      | 86 % (104/121)                      | 85 % (103/121)                                       |
+| Pilleur contre présent, même monde                       | 10 sur 11 (2–1 chaque fois)         | 10 sur 11 (2–1)                                      |
+| Pilleur contre récolteur, paisible (s'ils étaient APEX)  | 100 %, 100 %                        | 100 %, 100 %                                         |
+| … dont 3–0 contre le paisible (il ne prend aucun combat) | 39 %                                | 55 % (7 mondes sur 11)                               |
+| Part du héros, unité + bonus : pilleur / présent         | 10,2 % / 10,2 %                     | 16,5 % (16,2–17,9) / 17,5 % (17–20,9)                |
+| Part de l'unité du héros seule : pilleur / présent       | 0,9 % / 1,1 %                       | 7,9 % / 9,1 %                                        |
+| Part de l'unité APEX : pilleur / présent                 | 6 % / 7,1 %                         | 13,4 % / 15,4 %                                      |
+| Lignées à armée égale (44 armées) : une lignée à 8 sur 8 | 44 armées (l'Ankylosaure, toujours) | **0**                                                |
+| … une lignée à 0 sur 8                                   | 44 (le Tyrannosaure, toujours)      | 23 (Ankylosaure 31 fois le dernier, Tyrannosaure 14) |
+| … lignées « meilleures » selon l'armée                   | 1 (Ankylosaure)                     | 8 sur 9                                              |
+| … points sur 24 par lignée (médianes)                    | 8 à 16                              | 8,5 à 13                                             |
+| Rencontres réelles qu'un autre choix de lignées renverse | 5 %                                 | 2 %                                                  |
+| Présent contre les simulés de son monde : gagnées, rang  | 100 %, 1er sur 37                   | 77,8 % (63,9–86,1), 7e (5–11)                        |
+| Pilleur contre les simulés : gagnées, rang               | 100 %, 1er                          | 80,6 % (69,4–88,9), 6e (5–10)                        |
+| Paisible (s'il était APEX) contre les simulés            | 83,3 %                              | 72,2 %                                               |
+
+Graine des tests : le pilleur bat le présent 2–1 ; le héros pèse 17,7 % (pilleur) et 20,9 %
+(présent) ; le présent bat 69,4 % des simulés (avant : 100 %).
+
+**Ce que la mesure a appris.**
+
+- **Entre APEX actifs, l'attaquant gagne toujours.** Une armée d'APEX frappe environ 3,5 fois plus
+  fort qu'elle ne tient (pilleur : force 115 000, garde 39 000). Chaque combat va à l'attaquant :
+  une rencontre entre deux APEX actifs finit 2–1, et c'est le troisième point (les troupes
+  restantes) qui décide. Les 3–0 n'arrivent que contre une armée trois fois plus faible.
+- **Le pilleur ne perd que contre aussi fort que lui.** Ses 18 défaites contre le présent viennent
+  de deux saisons du pilleur (graine 9 et graine des tests) qui finissent à 105 000 et 106 000 de
+  puissance : 16 fois face à un présent plus puissant (108 000 à 117 000), 2 fois face à un
+  présent à moins de 3 % (102 900 et 104 200) mais aux troupes de plus grande valeur. Le tournoi
+  classe fidèlement par la force ; aucun chiffre du tournoi ne change ce taux (essayés : héros
+  ×10 et ×33, lignées ×3, simulés). C'est la saison qui le règle : dans 1 saison sur 11 (graine
+  9), le pilleur finit moins puissant que le présent du même monde.
+- **Pourquoi la défense compte plus.** À armée égale, le troisième point va à qui a le plus grand
+  produit force × garde. Avec des parts de même total, la lignée la plus défensive gagnait donc
+  tout dans chaque armée de robot (toutes très offensives). Pondérer la défense par 3,5 (le
+  rapport mesuré) met les lignées à égalité au premier ordre ; ce qui reste dépend de l'armée.
+- **Le héros est le même pour tous les robots** (5 gènes, Symbiosome 20) : il ne peut pas encore
+  être « plus fort que celui des autres ». Il ne change pas l'issue entre pilleur et présent
+  (85 % avec, 86 % sans). Sa part grandit chez les plus faibles (paisible 24,6 %) : un
+  rattrapage, pas un écrasement.
+
+**Temps mort après tout au rang 20 (la mesure confiée à BP-05, ADR 0109).** Onze saisons :
+
+| Profil                                                 | Tout au rang 20 | Connexions après | Sans aucun ordre utile | APEX : jour, place    |
+| ------------------------------------------------------ | --------------- | ---------------- | ---------------------- | --------------------- |
+| pilleur                                                | J24 (23–25)     | 40 (30–41)       | 0                      | J25 (25–26), 5 (4–17) |
+| présent                                                | J26 (26–26)     | 16 (12–20)       | 0                      | J27, 32 (29–35)       |
+| récolteur, de passage, paisible, arrivé au J18, absent | jamais          | —                | —                      | jamais                |
+
+Rien à bâtir, mais rien de vide : les connexions du pilleur font (sur 40) récolte des gisements 40,
+naissances 37, chasse aux grands prédateurs 28 à 32, aide à l'alliance 20, pillages 13, quêtes 8 ;
+celles du présent (sur 16) récolte 16, chasse 16, naissances 10, aide 6. Ce qui reste à
+construire pour ces jours-là : les buts du tournoi (l'armée figée à la fermeture compte), et le
+héros qui grandit par les combats (BP-07).
+
+**Cibles manquées ou à reformuler, signalées :**
+
+- « Aucune lignée ne **perd** toutes ses rencontres à armée égale » : **non tenue** (23 armées sur
+  44). Ce n'est pas un chiffre : avec une seule part attaque/défense par lignée, l'issue à armée
+  égale suit une seule grandeur (force × garde), et dans chaque armée une lignée est la plus loin
+  du bon équilibre. Seule une **règle nouvelle** le tiendrait : un contre entre lignées (chacune
+  plus forte contre deux ou trois autres, en cercle, comme les 27 chemins). À décrire au moteur et
+  au propriétaire ; rien n'est changé ici.
+- « Le combattant ne perd jamais » : 85 % en toutes paires, 10 sur 11 dans le même monde. Les
+  défaites viennent de la saison (voir plus haut), pas du tournoi.
+- « Un héros plus fort que celui des autres » : demande le héros qui grandit (BP-07).
+
+**Ce qu'un joueur en ligne verra.** Rien avant la première fermeture de monde : le tournoi n'a lieu
+qu'au jour 27. Aucune partie ne perd rien (le tournoi ne touche pas la partie, décision 12).
+Aucune saison réelle n'est ouverte aujourd'hui.
