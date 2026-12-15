@@ -131,17 +131,16 @@ export function leaveWater(
 }
 
 /**
- * Instant où un organisme simulé prend pied sur la terre ferme ; l'infini s'il n'y arrive pas
- * cette saison. Les plus ambitieux sortent les premiers, quelques dizaines par jour.
+ * Instant où l'organisme simulé de cette place prend pied sur la terre ferme ; l'infini s'il n'y
+ * arrive pas cette saison. Les plus ambitieux sortent les premiers, quelques dizaines par jour.
+ * Il ne dépend que du monde et du début de la saison.
  */
-function arrivalOf(state: PlayerState, slot: number): number {
-  const rank = rankOf(state.worldSeed, slot);
+export function simulatedLandingAt(worldSeed: number, seasonStart: number, slot: number): number {
+  const rank = rankOf(worldSeed, slot);
   const last = BALANCE.ocean.zones[ZONE_COUNT - 1];
   if (last === undefined || rank >= last.entrants) return Number.POSITIVE_INFINITY;
   return (
-    state.seasonStart +
-    (SIMULATED.firstDay - 1) * DAY_MS +
-    Math.floor((rank * DAY_MS) / SIMULATED.perDay)
+    seasonStart + (SIMULATED.firstDay - 1) * DAY_MS + Math.floor((rank * DAY_MS) / SIMULATED.perDay)
   );
 }
 
@@ -149,7 +148,9 @@ function arrivalOf(state: PlayerState, slot: number): number {
 export function apexArrivals(state: PlayerState, at: number): number {
   let count = 0;
   for (let slot = 0; slot < BALANCE.world.organisms; slot++) {
-    if (slot !== state.slot && arrivalOf(state, slot) <= at) count += 1;
+    if (slot !== state.slot && simulatedLandingAt(state.worldSeed, state.seasonStart, slot) <= at) {
+      count += 1;
+    }
   }
   return count;
 }
