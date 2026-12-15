@@ -60,7 +60,10 @@ Plus tard le même jour, le propriétaire a précisé, mot pour mot :
    lancement de l'attaque », `packages/core/src/notify.test.ts`). L'attaque d'un humain
    prévient à son départ (`attaques_prevenir`, testé dans `supabase/tests/acces.sql`). Le texte
    est le même dans les deux cas : « Une attaque arrive ». La tâche qui envoie passe chaque
-   minute : l'alerte arrive au plus une minute après le lancement.
+   minute : en temps normal, l'alerte part dans la minute qui suit le lancement. Si la file
+   déborde (plus de `NOTIFY.batch × NOTIFY.rounds` envois par passage) ou en cas de panne, elle
+   part plus tard ; au-delà de `NOTIFY.lateMinutes` de retard, elle ne part plus et elle est
+   comptée en retard. Le service d'envoi du téléphone la livre ensuite, sans délai garanti.
 5. **La base accepte ces instants** : `prevoir_notifications` (migration
    `20261215000001_notifications_attaques_suivantes.sql`) prend jusqu'à 3 attaques, un bouclier
    et un chantier. Ses paramètres ne changent pas (règle B-11).
