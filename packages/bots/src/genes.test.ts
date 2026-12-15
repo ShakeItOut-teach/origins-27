@@ -2,7 +2,7 @@ import { DAY_MS, MICRO, advance, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { MutationId } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { genesToChoose } from "./genes";
+import { ECONOMY_PLAN, RAIDER_PLAN, genesToChoose, planFor } from "./genes";
 
 const SEASON = 1_800_000_000_000;
 
@@ -32,10 +32,25 @@ describe("le robot choisit ses gènes dans la grille", () => {
     });
   });
 
-  it("ensuite, il prolonge chaque trait dans sa famille", () => {
-    expect(genesToChoose(player(8, ["thickWall", "swiftCilia"]))).toEqual({
+  it("ensuite, il suit son plan : les gènes d'économie, ou ceux du grand pilleur", () => {
+    const first: MutationId[] = ["fastMetabolism", "digestivePouch"];
+    expect(genesToChoose(player(8, first))).toEqual({
       type: "chooseGenes",
-      genes: ["armorPlates", "quickDivision"],
+      genes: ["thrift", "quickDivision"],
+    });
+    expect(genesToChoose(player(8, first), planFor(6))).toEqual({
+      type: "chooseGenes",
+      genes: ["quickDivision", "harpoon"],
+    });
+    expect(planFor(2)).toBe(ECONOMY_PLAN);
+    expect(planFor(6)).toBe(RAIDER_PLAN);
+  });
+
+  it("une paire entamée se complète par le premier gène libre", () => {
+    // Une ancienne partie : la Paroi épaisse déjà prise, il ne reste qu'un gène à prendre.
+    expect(genesToChoose(player(2, ["thickWall"]))).toEqual({
+      type: "chooseGenes",
+      genes: ["fastMetabolism"],
     });
   });
 

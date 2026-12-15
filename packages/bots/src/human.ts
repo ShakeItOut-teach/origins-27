@@ -63,7 +63,7 @@ import {
   rankResearchReady,
 } from "./habits";
 import { closingAt, discoveryDay, sessionsOn } from "./profiles";
-import { genesToChoose } from "./genes";
+import { genesToChoose, planFor } from "./genes";
 import { dayReport } from "./day-report";
 import type { DayReport } from "./day-report";
 
@@ -362,7 +362,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       if (!quest.claimed && quest.progress >= quest.target)
         send({ type: "claimQuest", index }, now);
     });
-    const genes = genesToChoose(state);
+    const genes = genesToChoose(state, planFor(options.raidsPerDay));
     if (genes !== null) send(genes, now);
     if (state.tier >= 5 && !nightSet && send({ type: "setNight", minute: 23 * 60 }, now)) {
       nightSet = true;

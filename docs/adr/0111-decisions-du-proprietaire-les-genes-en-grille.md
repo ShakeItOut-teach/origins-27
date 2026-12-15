@@ -95,7 +95,34 @@ sont de Claude, pas de lui. Ce qui n'est pas entre guillemets n'est pas de lui.
 
 ## Avis de l'agent `equilibrage`
 
-À venir dans ce même changement.
+L'agent a mesuré la grille avec les robots (10 graines, avant = ada27662) ; le détail est
+au journal d'équilibrage du 15/12/2026.
+
+- **Le prix est en sucre, base 20** : 20, puis 400, puis 160 000, moins la baisse du Plasmide.
+  La ligne 1 se paie en 40 secondes de production, la ligne 2 en 3 à 5 minutes, la ligne 3 en
+  7 à 8 heures et demie. Au-delà d'une base de 23, la ligne 3 ne tient plus dans la réserve
+  (règle « ne jamais bloquer qui a les ressources »).
+- **La ligne 3 donne de gros avantages** (réponse 2 du propriétaire) : Voracité +35 % (au lieu
+  de +25), Essaimage −40 % (au lieu de −25), Dormance −25 % (au lieu de −15).
+- **Recalages qui suivent** : la croissance des chantiers tardifs passe de 122 % à 120 %, les
+  organismes simulés sortent des eaux à partir du jour 26 (au lieu de 25), le premier pas en
+  mer coûte 76 de sucre (au lieu de 80) et le troisième 330 (au lieu de 255). Les cibles de
+  l'ADR 0108 tiennent sans baisser un seuil.
+- **Le placement dans la grille est bon** : les 9 lignées d'APEX restent atteignables. Les
+  cellules filles sans gènes ne demandent aucune compensation.
+- **Les robots** prennent les gènes d'économie aux lignes 1 et 2 ; le grand pilleur prend
+  Division rapide et Harpons à la ligne 2. Le but « deuxième mutation en moins de 2 heures »
+  n'a plus de sens (la ligne 1 en donne deux d'un coup) : il est remplacé par « une chasse
+  gagnée en moins de 4 heures ».
+
+**Ce qui reste ouvert, à trancher par le propriétaire :**
+
+- **Le Flagelle et la lignée de la Mobilité ne valent rien** : au jour 17, les trajets sont
+  déjà au plancher de −75 %. L'agent propose de les faire porter sur les pertes au combat
+  (Flagelle −25 %, lignée −20 %). Ce n'est pas dans ce changement.
+- **Les gènes d'économie décident de l'APEX** : c'est une stratégie dominante.
+- **Les joueurs moins assidus reculent au classement** face aux organismes simulés (le joueur
+  de passage finit au rang 143,5 au lieu de 50) ; le pilleur ne sort des eaux que 7 saisons sur 10. Les organismes simulés sont à recaler dans un lot à part.
 
 ## Mesure (règle C-17)
 
@@ -113,7 +140,9 @@ L'événement `genesChosen` (ligne, gènes) et le compteur `mutationsChosen` ; l
   toujours vide, jusqu'au retrait des anciens ordres.
 - `server` : l'ordre `chooseGenes` passe par le serveur, avec son test.
 - `client` : la grille, le gris, le cadenas, les deux traits, la confirmation, la fenêtre de
-  l'APEX ; la fenêtre du palier 2 choisit la ligne 1.
+  l'APEX ; la fenêtre du palier 2 choisit la ligne 1. La grille est une figure dessinée : la
+  règle G-02 de la charte ajoute `ui/GeneGrid.tsx` à la liste des fichiers où un `<svg>` est
+  permis (ses médaillons et ses deux traits, gravés comme ceux de l'arbre).
 - `bots` : les robots choisissent leurs gènes par `chooseGenes`.
 - Le dessin de l'arbre repris par la branche `centrosome-lisible` (pictogrammes et couleurs par
   branche) sera repris dans la grille une fois cette branche fusionnée.

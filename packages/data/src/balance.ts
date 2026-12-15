@@ -45,10 +45,10 @@ export const BALANCE: Balance = BalanceSchema.parse({
     harpoon: { stat: "carry", percent: 30, trait: "darts", family: "predation", row: 2 },
     quickDivision: { stat: "buildTime", percent: -20, trait: "buds", family: "mobility", row: 2 },
     armorPlates: { stat: "defense", percent: 25, trait: "plates", family: "resilience", row: 2 },
-    voracity: { stat: "huntProteins", percent: 25, trait: "mouth", family: "metabolism", row: 3 },
-    swarming: { stat: "trainTime", percent: -25, trait: "swarm", family: "predation", row: 3 },
+    voracity: { stat: "huntProteins", percent: 35, trait: "mouth", family: "metabolism", row: 3 },
+    swarming: { stat: "trainTime", percent: -40, trait: "swarm", family: "predation", row: 3 },
     flagellum: { stat: "travelTime", percent: -20, trait: "whip", family: "mobility", row: 3 },
-    dormancy: { stat: "upkeep", percent: -15, trait: "cyst", family: "resilience", row: 3 },
+    dormancy: { stat: "upkeep", percent: -25, trait: "cyst", family: "resilience", row: 3 },
   },
   /**
    * La grille des gènes (ADR 0111) : les paliers où s'ouvrent ses lignes, les gènes pris par
@@ -250,7 +250,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     costGrowthPercent: 165,
     timeGrowthPercent: 170,
     minMinutesPerLevel: 70,
-    late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 122, minMinutesPerLevel: 20 },
+    late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 120, minMinutesPerLevel: 20 },
   },
   apex: {
     tier: 12,
@@ -264,12 +264,13 @@ export const BALANCE: Balance = BalanceSchema.parse({
     cost: { sugar: 200000, bricks: 15000, proteins: 1200 },
     hours: 24,
     /**
-     * Les organismes simulés imitent des joueurs : le premier prend pied au début du jour 25, le
-     * premier jour où le meilleur joueur le peut (tout au rang 20 au jour 24, puis 24 heures).
+     * Les organismes simulés imitent des joueurs : le premier prend pied au début du jour 26, le
+     * premier jour où le meilleur joueur le peut avec six gènes (tout au rang 20 au jour 25, puis
+     * 24 heures ; ADR 0111).
      * Douze par jour ensuite : le grand pilleur arrive parmi les dix premiers, le joueur présent
      * (jour 27) dans les cinquante premiers. Mesures : journal d'équilibrage (15/12/2026).
      */
-    simulated: { firstDay: 25, perDay: 12 },
+    simulated: { firstDay: 26, perDay: 12 },
     rewards: [
       { toPlace: 1, boosts: 20, sugar: 20000, bricks: 15000, proteins: 3000 },
       { toPlace: 10, boosts: 12, sugar: 12000, bricks: 9000, proteins: 1800 },

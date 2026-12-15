@@ -142,7 +142,7 @@ describe("les lignées", () => {
       upkeepRate({ ...player(8), troops }),
     );
     expect(trainMs(player(8, ["swarming"]), "hunter")).toBe(
-      Math.floor((trainMs(player(8), "hunter") * 75) / 100),
+      Math.floor((trainMs(player(8), "hunter") * (100 + BALANCE.mutations.swarming.percent)) / 100),
     );
   });
 });

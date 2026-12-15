@@ -100,7 +100,9 @@ mise en ligne suivante, avec le champ `mutationOffer`.
 
 ## 6. Les chiffres (agent `equilibrage`)
 
-Voir l'avis de l'agent dans l'ADR 0111 et le journal d'équilibrage du 15/12/2026.
+Prix en sucre, base 20 : 20, 400, 160 000, moins la baisse du Plasmide. Ligne 3 : Voracité
++35 %, Essaimage −40 %, Dormance −25 %. L'avis complet et ce qui reste à trancher sont dans
+l'ADR 0111 ; les mesures avant et après dans le journal d'équilibrage du 15/12/2026.
 
 ## 7. La mesure (règle C-17)
 
