@@ -101,25 +101,36 @@ function readUnit(value: unknown): TournamentUnit | null {
   return isCount(attack) && isCount(defense) ? { attack, defense } : null;
 }
 
-/**
- * Une entrée du tournoi, telle que le serveur l'a écrite (`tournamentEntry`), vérifiée champ par
- * champ puis refaite avant d'être jouée (règle C-01) ; `null` si elle est abîmée.
- */
-export function readEntry(value: unknown): TournamentEntry | null {
-  if (!isRecord(value)) return null;
+type Identity = Pick<
+  TournamentEntry,
+  "slot" | "name" | "lineage" | "banner" | "human" | "landedAt"
+>;
+type Army = Omit<TournamentEntry, keyof Identity>;
+
+/** Son identité : sa place, son espèce, sa lignée, sa bannière, sa sortie des eaux. */
+function readIdentity(value: Readonly<Record<string, unknown>>): Identity | null {
   const { slot, name, lineage, banner, human, landedAt } = value;
-  const { attackPercent, defensePercent, lossesPercent, wall } = value;
-  const troops = readParty(value.troops);
-  const paths = readPaths(value.paths);
-  const apex = readUnit(value.apex);
-  const hero = value.hero === null ? null : readUnit(value.hero);
   if (
     !isCount(slot) ||
     !isName(name) ||
     !isLineage(lineage) ||
     !(banner === null || isBanner(banner)) ||
     typeof human !== "boolean" ||
-    !isCount(landedAt) ||
+    !isCount(landedAt)
+  ) {
+    return null;
+  }
+  return { slot, name, lineage, banner, human, landedAt };
+}
+
+/** Son armée : ses cellules, ses branches, ses bonus, sa membrane, son unité APEX et son héros. */
+function readArmy(value: Readonly<Record<string, unknown>>): Army | null {
+  const { attackPercent, defensePercent, lossesPercent, wall } = value;
+  const troops = readParty(value.troops);
+  const paths = readPaths(value.paths);
+  const apex = readUnit(value.apex);
+  const hero = value.hero === null ? null : readUnit(value.hero);
+  if (
     troops === null ||
     paths === null ||
     apex === null ||
@@ -131,22 +142,18 @@ export function readEntry(value: unknown): TournamentEntry | null {
   ) {
     return null;
   }
-  return {
-    slot,
-    name,
-    lineage,
-    banner,
-    human,
-    landedAt,
-    troops,
-    paths,
-    attackPercent,
-    defensePercent,
-    lossesPercent,
-    wall,
-    apex,
-    hero,
-  };
+  return { troops, paths, attackPercent, defensePercent, lossesPercent, wall, apex, hero };
+}
+
+/**
+ * Une entrée du tournoi, telle que le serveur l'a écrite (`tournamentEntry`), vérifiée champ par
+ * champ puis refaite avant d'être jouée (règle C-01) ; `null` si elle est abîmée.
+ */
+export function readEntry(value: unknown): TournamentEntry | null {
+  if (!isRecord(value)) return null;
+  const identity = readIdentity(value);
+  const army = readArmy(value);
+  return identity === null || army === null ? null : { ...identity, ...army };
 }
 
 /** Les entrées relues de la base ; une entrée nulle (pas APEX) ou abîmée (journalisée) part. */
