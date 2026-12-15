@@ -34,7 +34,8 @@ import {
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { SLOT_POSITION } from "../cell/slots";
-import { CellCanvas } from "./OnDemandViews";
+import type { TournamentReply } from "../game/tournament";
+import { CellCanvas, TournamentSection } from "./OnDemandViews";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { PlateCard } from "./PlateCard";
 import "./ClosedSeason.css";
@@ -246,11 +247,13 @@ interface Props {
   readonly top: ReactNode;
   /** Lit le podium ; absent quand le jeu tourne sans serveur. */
   readonly loadPodium: PodiumPoll["load"] | null;
+  /** Lit le tournoi des APEX ; absent quand le jeu tourne sans serveur. */
+  readonly loadTournament: (() => Promise<TournamentReply | null>) | null;
   /** La discussion de l'alliance, ouverte la semaine qui suit la fermeture ; absente sans alliance. */
   readonly chat: ReactNode;
 }
 
-export function ClosedSeason({ state, lang, scene, top, loadPodium, chat }: Props) {
+export function ClosedSeason({ state, lang, scene, top, loadPodium, loadTournament, chat }: Props) {
   const t: Text = (key) => translate(lang, key);
   const view = usePodium(loadPodium, state.seed);
   const offline = loadPodium === null;
@@ -280,6 +283,9 @@ export function ClosedSeason({ state, lang, scene, top, loadPodium, chat }: Prop
         {view.reply !== null && view.reply.podium !== null && (
           <Podium t={t} lang={lang} podium={view.reply.podium} />
         )}
+        {/* Le Hall of Fame du tournoi s'ajoute à côté du podium, qui ne change pas (27B). */}
+        <h3 className="sheet-title">{t("tournament.title")}</h3>
+        <TournamentSection lang={lang} seed={state.seed} load={loadTournament} />
         <h3 className="sheet-title">{t("closing.mine")}</h3>
         {mineWord !== null && note(mineWord)}
         {view.reply !== null && view.reply.mine !== null && (

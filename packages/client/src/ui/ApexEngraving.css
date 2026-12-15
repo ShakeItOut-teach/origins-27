@@ -1,0 +1,19 @@
+/*
+ * La gravure d'une lignée d'APEX (ApexEngraving.tsx) : encadrée d'un filet sur le papier, comme
+ * dans la fiche de la lignée. Réduite, elle tient dans la case d'une icône de 40 px (G-05).
+ */
+.apex-engraving {
+  display: block;
+  aspect-ratio: 1200 / 760;
+  border: 1px solid var(--ink);
+  background: var(--paper) var(--paper-grain);
+}
+
+.apex-engraving.is-large {
+  width: 100%;
+}
+
+.apex-engraving.is-small {
+  flex: none;
+  width: 40px;
+}

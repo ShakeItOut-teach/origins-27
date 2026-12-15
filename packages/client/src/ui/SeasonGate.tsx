@@ -115,6 +115,7 @@ function Closed({
       scene={scene}
       top={top}
       loadPodium={community?.podium ?? null}
+      loadTournament={community?.tournament ?? null}
       chat={
         state.alliance === null ? null : <ChatPanel lang={lang} community={community} now={now} />
       }

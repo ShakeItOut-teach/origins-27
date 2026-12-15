@@ -11,6 +11,7 @@ import type { ResearchView as ResearchViewNow } from "./ResearchView";
 import type { RivalsView as RivalsViewNow } from "./RivalsView";
 import type { SanctionSheet as SanctionSheetNow } from "./SanctionSheet";
 import type { StatsPanel as StatsPanelNow } from "./StatsPanel";
+import type { TournamentSection as TournamentSectionNow } from "./TournamentSection";
 import { StillPlate } from "./StillPlate";
 
 /**
@@ -39,6 +40,9 @@ const sanctionSheet = createPart(() =>
   import("./SanctionSheet").then((module) => module.SanctionSheet),
 );
 const statsPanel = createPart(() => import("./StatsPanel").then((module) => module.StatsPanel));
+const tournamentSection = createPart(() =>
+  import("./TournamentSection").then((module) => module.TournamentSection),
+);
 
 /**
  * La planche vivante de la cellule : PixiJS est lourd. Pendant qu'il arrive, le champ du
@@ -116,4 +120,9 @@ export function StatsPanel(props: ComponentProps<typeof StatsPanelNow>) {
 /** La fenêtre d'une sanction : elle ne sert qu'au joueur sanctionné (R-142d2). */
 export function SanctionSheet(props: ComponentProps<typeof SanctionSheetNow>) {
   return <OnDemand part={sanctionSheet} props={props} sheet />;
+}
+
+/** Le tournoi des APEX, sur l'écran de fermeture : il ne sert qu'après la fermeture (ADR 0111). */
+export function TournamentSection(props: ComponentProps<typeof TournamentSectionNow>) {
+  return <OnDemand part={tournamentSection} props={props} />;
 }

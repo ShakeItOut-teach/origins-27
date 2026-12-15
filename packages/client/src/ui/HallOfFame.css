@@ -1,0 +1,99 @@
+/*
+ * Le Hall of Fame (HallOfFame.tsx) : un sommaire de papier, pas des boîtes (G-49). L'alliance
+ * gagnante et ses APEX, puis le meilleur APEX avec la gravure de sa lignée, séparés par un filet
+ * fin. Chargé avec l'écran du tournoi ou la Gazette, jamais au premier chargement (règle F-15).
+ */
+.fame {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.fame-list,
+.fame-members {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fame-line {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.fame-world {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.fame-world p,
+.fame-line p {
+  margin: 0;
+}
+
+/* Les intitulés : petites capitales espacées, à l'encre pâle (charte, partie 6). */
+.fame-label,
+.fame-season {
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Le nom de l'alliance : le Bodoni ne descend pas sous 17 px (G-40). */
+.fame-banner {
+  font-family: var(--font-title);
+  font-size: var(--font-size-6);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.fame-score,
+.fame-who small {
+  color: var(--ink-soft);
+  font-size: var(--font-size-3);
+  font-style: italic;
+}
+
+.fame-member {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.fame-name {
+  font-size: var(--font-size-4);
+  font-weight: 600;
+}
+
+.fame-none {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+/* Le meilleur APEX : sa gravure entière à gauche ; chaque APEX de l'alliance, sa gravure réduite. */
+.fame-champion {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.fame-who {
+  display: grid;
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .fame-world {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-5);
+    align-items: start;
+  }
+}
