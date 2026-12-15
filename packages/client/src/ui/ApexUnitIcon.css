@@ -1,0 +1,22 @@
+/*
+ * L'APEX en unité de combat (ADR 0116) : sa gravure dans une case carrée de cellule fille
+ * (20, 24 ou 32 px, G-05), recadrée sur l'animal par `game/apexUnit.ts`, tête à droite.
+ */
+.apex-unit .glyph {
+  position: relative;
+  display: block;
+}
+
+.apex-unit-figure {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: scaleX(-1);
+}
+
+.apex-unit-figure img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  height: auto;
+}
