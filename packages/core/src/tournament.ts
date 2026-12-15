@@ -65,10 +65,10 @@ export interface TournamentCombat {
 
 /**
  * Pourquoi le troisième point va à un camp : ses troupes restantes valent plus (`left`) ; à
- * égalité, il est sorti des eaux le premier (`landedAt`) ; à la même heure, sa place est la plus
+ * égalité, il est sorti des eaux le premier (`landing`) ; à la même heure, sa place est la plus
  * petite (`slot`). Choix de Claude, spécification du tournoi, partie 7.
  */
-export type ThirdPointReason = "left" | "landedAt" | "slot";
+export type ThirdPointReason = "left" | "landing" | "slot";
 
 /** Une rencontre : les deux combats, les troupes restantes et les points, dans l'ordre (A, B). */
 export interface TournamentMeeting {
@@ -184,7 +184,7 @@ function thirdPoint(
 ): TournamentMeeting["third"] {
   if (left[0] !== left[1]) return { to: left[0] > left[1] ? 0 : 1, by: "left" };
   if (one.landedAt !== other.landedAt) {
-    return { to: one.landedAt < other.landedAt ? 0 : 1, by: "landedAt" };
+    return { to: one.landedAt < other.landedAt ? 0 : 1, by: "landing" };
   }
   return { to: one.slot < other.slot ? 0 : 1, by: "slot" };
 }

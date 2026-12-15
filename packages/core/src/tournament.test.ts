@@ -103,7 +103,7 @@ describe("une rencontre du tournoi", () => {
     expect(meeting.left[0]).toBe(meeting.left[1]);
     expect(meeting.points).toEqual([2, 1]);
     // Le gabarit fait sortir la place 1 des eaux avant la place 2.
-    expect(meeting.third).toEqual({ to: 0, by: "landedAt" });
+    expect(meeting.third).toEqual({ to: 0, by: "landing" });
   });
 
   it("troupes restantes égales : le premier sorti des eaux, puis la plus petite place", () => {
@@ -111,8 +111,8 @@ describe("une rencontre du tournoi", () => {
     const late = entry(1, { ...bare, landedAt: 500 });
     const early = entry(2, { ...bare, landedAt: 100 });
     expect(tournamentMeeting(late, early).points).toEqual([1, 2]);
-    expect(tournamentMeeting(late, early).third).toEqual({ to: 1, by: "landedAt" });
-    expect(tournamentMeeting(early, late).third).toEqual({ to: 0, by: "landedAt" });
+    expect(tournamentMeeting(late, early).third).toEqual({ to: 1, by: "landing" });
+    expect(tournamentMeeting(early, late).third).toEqual({ to: 0, by: "landing" });
     const twin = entry(9, { ...bare, landedAt: 500 });
     expect(tournamentMeeting(late, twin).points).toEqual([2, 1]);
     expect(tournamentMeeting(late, twin).third).toEqual({ to: 0, by: "slot" });
