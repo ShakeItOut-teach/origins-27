@@ -49,6 +49,19 @@ describe("l'APEX en unité de combat (ADR 0116, « Proposition C »)", () => {
     expect(rule(unitCss, ".apex-unit-figure")).toContain("transform: scaleX(-1);");
     expect(rule(unitCss, ".apex-unit-figure")).toContain("overflow: hidden;");
   });
+
+  it("sur la planche noire, un cerne couleur d'os, net, tiré des jetons (G-30)", () => {
+    expect(
+      rule(unitCss, ":is(.is-on, .is-open, .slot, .troop-march) .apex-unit-figure img"),
+    ).toContain("filter: var(--bone-ring);");
+    const tokens = disk.readFileSync(new URL("../theme/tokens.css", import.meta.url), "utf8");
+    const ring = tokens.slice(
+      tokens.indexOf("--bone-ring:"),
+      tokens.indexOf(";", tokens.indexOf("--bone-ring:")),
+    );
+    expect(ring.match(/drop-shadow\([^)]*\)/g)).toHaveLength(4);
+    expect(ring).not.toMatch(/drop-shadow\(\S+ \S+ [1-9]/);
+  });
 });
 
 describe("les cellules filles d'une armée où marche un APEX (ADR 0116)", () => {

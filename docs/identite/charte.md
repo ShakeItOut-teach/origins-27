@@ -184,8 +184,8 @@ sa planche, recadrée sur l'animal et réduite à la taille d'une cellule fille 
 tête à droite comme elles (`ui/ApexUnitIcon.tsx`). Elle bouge comme elles, selon sa posture. Les
 cellules filles de son armée se montrent alors **deux fois plus petites** : 16, 12 ou 10 px, leur
 rang à côté d'elles, jamais dessus. C'est la seule icône qui n'est pas gravée par `engrave.ts`
-(écart voulu à G-01, G-04 et G-05). Son traitement sur la planche noire attend le choix du
-propriétaire.
+(écart voulu à G-01, G-04 et G-05). Sur la planche noire, sa gravure est cernée d'un trait net
+couleur d'os, sans flou (choix du propriétaire : « 2, cerne couleur d'os »).
 
 Sur la planche noire, on inverse : trait couleur d'os, pas de hachures pleines, du pointillé,
 et un lavis très léger par organite (gomme-gutte pour la mitochondrie, bleu de Prusse pour la
