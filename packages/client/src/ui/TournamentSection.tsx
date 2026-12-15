@@ -12,7 +12,7 @@ import { pollOffsetSeconds, pollServer } from "../game/serverPoll";
 import type { ServerView } from "../game/serverPoll";
 import { tournamentPending } from "../game/tournament";
 import type { TournamentReply } from "../game/tournament";
-import { meetingLines, mineLine, worldFame } from "../game/tournament-text";
+import { meetingLines, mineLine } from "../game/tournament-text";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ApexEngraving } from "./ApexEngraving";
@@ -80,7 +80,7 @@ function Mine({ lang, reply }: { readonly lang: Lang; readonly reply: Counted })
   return (
     <>
       <div className="tournament-mine" data-testid="tournament-mine">
-        <ApexEngraving lineage={me.lineage} size="large" />
+        <ApexEngraving lineage={me.lineage} />
         <div>
           <p className="fame-label">{t("tournament.mine")}</p>
           <p className="fame-name">{me.name}</p>
@@ -107,8 +107,12 @@ export function TournamentWorld({ lang, reply }: { readonly lang: Lang; readonly
   }
   return (
     <div className="tournament" data-testid="tournament">
-      <h3 className="sheet-title">{fillText(t("tournament.fame"), { world: reply.world })}</h3>
-      <FameWorldView lang={lang} fame={worldFame(reply)} />
+      {reply.fame !== null && (
+        <>
+          <h3 className="sheet-title">{fillText(t("tournament.fame"), { world: reply.world })}</h3>
+          <FameWorldView lang={lang} fame={{ world: reply.world, ...reply.fame }} />
+        </>
+      )}
       <Mine lang={lang} reply={reply} />
       <TournamentBanners lang={lang} banners={reply.banners} />
       <TournamentStandings

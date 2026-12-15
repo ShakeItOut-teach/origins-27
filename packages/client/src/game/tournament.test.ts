@@ -31,7 +31,28 @@ describe("la réponse du chemin tournoi", () => {
         { force: 12_000, guard: 6_400, won: true },
         { force: 12_100, guard: 11_000, won: false },
       ],
+      third: { mine: true, by: "landing" },
     });
+  });
+
+  it("le Hall of Fame du monde, tel que le serveur l'a gardé, relu par le moteur", () => {
+    const fame = counted(COUNTED_PAYLOAD).fame;
+    expect(fame?.winner?.banner).toBe("aby");
+    expect(fame?.winner?.members.map((apex) => apex.name)).toEqual([
+      "Velum gigas",
+      "Lepto viridis",
+    ]);
+    expect(fame?.champion?.name).toBe("Velum gigas");
+    expect(fame?.apexes).toEqual({ humans: 4, simulated: 1 });
+    const tournament = COUNTED_PAYLOAD.tournament;
+    // Compté sans tournoi, ou abîmé : pas de Hall of Fame, le reste se lit.
+    const without = counted({ status: "done", tournament: { ...tournament, hallOfFame: null } });
+    expect(without.fame).toBeNull();
+    expect(without.standings).toHaveLength(5);
+    const broken = { ...tournament.hallOfFame, champion: { name: "X", lineage: "dragon" } };
+    expect(
+      counted({ status: "done", tournament: { ...tournament, hallOfFame: broken } }).fame,
+    ).toBe(null);
   });
 
   it("un joueur qui n'est pas APEX voit le tournoi, sans ligne ni rencontre à lui", () => {
@@ -70,6 +91,8 @@ describe("la réponse du chemin tournoi", () => {
         meetings: [
           ...tournament.meetings,
           { ...tournament.meetings[0], points: [3] },
+          { ...tournament.meetings[0], third: { mine: true, by: "hasard" } },
+          { ...tournament.meetings[0], third: { by: "left" } },
           { ...tournament.meetings[0], combats: [tournament.meetings[0].combats[0]] },
           {
             ...tournament.meetings[0],

@@ -33,12 +33,14 @@ describe("la rubrique Hall of Fame de la Gazette", () => {
     const html = renderToStaticMarkup(createElement(HallOfFame, { lang: "fr", lines: LINES }));
     const text = words(html);
     expect(text).toContain("Hall of Fame");
-    expect(text).toContain("Saison du 1 février 2027 · Monde 1");
+    expect(text).toContain("Saison du 1 février 2027 · monde 1");
     expect(text).toContain("Alliance gagnante Les Abyssaux 214 points · 9 APEX");
     expect(text).toContain("Lepto viridis Tyrannosaure · 40 points");
     expect(text).toContain("Meilleur APEX Velum gigas Tyrannosaure · 61 points Les Abyssaux");
-    expect(html).toContain('src="/apex/tyrannosaur.webp"');
-    expect(text.indexOf("Monde 1")).toBeLessThan(text.indexOf("Monde 2"));
+    // Le meilleur APEX du monde 1 en grand ; chaque APEX de l'alliance en unité (ADR 0116).
+    expect(html.match(/class="apex-engraving"/g)).toHaveLength(1);
+    expect(html.match(/apex-unit is-24/g)).toHaveLength(2);
+    expect(text.indexOf("monde 1")).toBeLessThan(text.indexOf("monde 2"));
     expect(text).toContain("Aucune alliance n’a gagné le monde 2 cette saison.");
   });
 
@@ -56,6 +58,6 @@ describe("la rubrique Hall of Fame de la Gazette", () => {
     expect(gazette(base)).not.toContain('data-testid="gazette-fame"');
     const html = gazette({ ...base, crowd: { cards: base.crowd?.cards ?? [], hallOfFame: LINES } });
     expect(html).toContain('data-testid="gazette-fame"');
-    expect(words(html)).toContain("Season of 1 February 2027 · World 1");
+    expect(words(html)).toContain("Season of 1 February 2027 · world 1");
   });
 });

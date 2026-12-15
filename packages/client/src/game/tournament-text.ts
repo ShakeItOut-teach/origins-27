@@ -4,8 +4,7 @@
  * par le moteur ; ici, on les range et on les écrit. Chaque phrase est une clé de `data` à trous
  * (règle F-07) ; les nombres passent par `formatCount`, les rangs par `formatOrdinal`.
  */
-import { HALL_OF_FAME_MEMBERS } from "@o27/core";
-import type { FameApex, HallOfFameLine } from "@o27/core";
+import type { FameApex } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { fillText } from "./researchTree";
 import { formatCount, formatOrdinal, translate } from "./text";
@@ -51,41 +50,6 @@ export function mineLine(lang: Lang, me: StandingRow, total: number): string {
   });
 }
 
-const asFame = (row: StandingRow): FameApex => ({
-  name: row.name,
-  lineage: row.lineage,
-  banner: row.banner,
-  points: row.points,
-  won: row.won,
-  rank: row.rank,
-});
-
-/**
- * Le Hall of Fame du monde, tel qu'il est gardé (ADR 0111, 25A) : l'alliance première, ses APEX
- * humains les mieux classés, et le meilleur APEX humain. Le même dessin qu'à la Gazette.
- */
-export function worldFame(reply: Counted): Omit<HallOfFameLine, "seasonStart"> {
-  const humans = reply.standings.filter((row) => row.human);
-  const first = reply.banners[0];
-  const champion = humans[0];
-  return {
-    world: reply.world,
-    winner:
-      first === undefined
-        ? null
-        : {
-            banner: first.banner,
-            points: first.points,
-            apexes: first.apexes,
-            members: humans
-              .filter((row) => row.banner === first.banner)
-              .slice(0, HALL_OF_FAME_MEMBERS)
-              .map(asFame),
-          },
-    champion: champion === undefined ? null : asFame(champion),
-  };
-}
-
 /** Les premiers du classement, et le joueur s'il est plus loin : il se retrouve toujours. */
 export function firstStandings(
   standings: readonly StandingRow[],
@@ -96,33 +60,23 @@ export function firstStandings(
   return mine === undefined || first.includes(mine) ? first : [...first, mine];
 }
 
-/** Une rencontre prête à montrer : l'adversaire, l'issue, et à qui va le troisième point. */
+/** Une rencontre prête à montrer : l'adversaire et l'issue (le plus de points sur trois). */
 export interface MeetingLine {
   readonly meeting: MeetingRow;
   /** L'adversaire, `null` s'il manque au classement (ligne abîmée). */
   readonly foe: StandingRow | null;
   readonly won: boolean;
-  /** Le troisième point est au joueur : ses points moins ses combats gagnés. */
-  readonly thirdMine: boolean;
-  /** Ce qui reste des cellules filles est égal des deux côtés. */
-  readonly tie: boolean;
 }
 
 /** Les rencontres du joueur, de l'adversaire le mieux classé au dernier. */
 export function meetingLines(reply: Counted): readonly MeetingLine[] {
   const bySlot = new Map(reply.standings.map((row) => [row.slot, row]));
   return reply.meetings
-    .map((meeting) => {
-      const [mine, theirs] = meeting.points;
-      const combatsWon = meeting.combats.filter((combat) => combat.won).length;
-      return {
-        meeting,
-        foe: bySlot.get(meeting.opponent) ?? null,
-        won: mine > theirs,
-        thirdMine: mine - combatsWon === 1,
-        tie: meeting.left[0] === meeting.left[1],
-      };
-    })
+    .map((meeting) => ({
+      meeting,
+      foe: bySlot.get(meeting.opponent) ?? null,
+      won: meeting.points[0] > meeting.points[1],
+    }))
     .sort(
       (one, other) =>
         (one.foe?.rank ?? Number.MAX_SAFE_INTEGER) - (other.foe?.rank ?? Number.MAX_SAFE_INTEGER),

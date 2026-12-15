@@ -1,19 +1,34 @@
+import { HALL_OF_FAME_MEMBERS } from "@o27/core";
 import type { FameApex, HallOfFameLine } from "@o27/core";
-import type { TextKey } from "@o27/data";
+import type { BannerId, TextKey } from "@o27/data";
 import { apexLine, pointsText, seasonDate } from "../game/tournament-text";
 import { fillText } from "../game/researchTree";
 import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ApexEngraving } from "./ApexEngraving";
+import { ApexUnitIcon } from "./ApexUnitIcon";
 import "./HallOfFame.css";
 
-type FameWorld = Omit<HallOfFameLine, "seasonStart">;
+/**
+ * Un monde au Hall of Fame : celui de la Gazette (`hallOfFame`, avec le nombre d'APEX de
+ * l'alliance) ou celui que le serveur envoie avec le tournoi (`TournamentFame`, tous ses APEX).
+ */
+interface FameWorld {
+  readonly world: number;
+  readonly winner: {
+    readonly banner: BannerId;
+    readonly points: number;
+    readonly apexes?: number;
+    readonly members: readonly FameApex[];
+  } | null;
+  readonly champion: FameApex | null;
+}
 
 /** Un APEX du Hall of Fame : son espèce, sa lignée et ses points. */
 function FameMember({ lang, apex }: { readonly lang: Lang; readonly apex: FameApex }) {
   return (
     <li className="fame-member">
-      <ApexEngraving lineage={apex.lineage} size="small" />
+      <ApexUnitIcon lineage={apex.lineage} size={24} />
       <span className="fame-who">
         <span className="fame-name">{apex.name}</span>
         <small>{apexLine(lang, apex)}</small>
@@ -43,11 +58,11 @@ export function FameWorldView({ lang, fame }: { readonly lang: Lang; readonly fa
           <p className="fame-score">
             {fillText(t("tournament.winnerScore"), {
               points: pointsText(lang, winner.points),
-              apexes: formatCount(winner.apexes, lang),
+              apexes: formatCount(winner.apexes ?? winner.members.length, lang),
             })}
           </p>
           <ol className="fame-members">
-            {winner.members.map((apex) => (
+            {winner.members.slice(0, HALL_OF_FAME_MEMBERS).map((apex) => (
               <FameMember key={`${String(apex.rank)}-${apex.name}`} lang={lang} apex={apex} />
             ))}
           </ol>
@@ -55,7 +70,7 @@ export function FameWorldView({ lang, fame }: { readonly lang: Lang; readonly fa
       )}
       {champion !== null && (
         <div className="fame-champion" data-testid="fame-champion">
-          <ApexEngraving lineage={champion.lineage} size="large" />
+          <ApexEngraving lineage={champion.lineage} />
           <div>
             <p className="fame-label">{t("tournament.champion")}</p>
             <p className="fame-name">{champion.name}</p>

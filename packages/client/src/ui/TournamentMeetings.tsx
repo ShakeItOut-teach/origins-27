@@ -7,6 +7,7 @@ import type { MeetingLine } from "../game/tournament-text";
 import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ApexEngraving } from "./ApexEngraving";
+import { ApexUnitIcon } from "./ApexUnitIcon";
 
 type Text = (key: TextKey) => string;
 
@@ -39,7 +40,7 @@ function Point({ won, text }: { readonly won: boolean; readonly text: string }) 
 function Side({ lineage, name }: { readonly lineage: ApexLineage; readonly name: string }) {
   return (
     <figure className="tournament-side">
-      <ApexEngraving lineage={lineage} size="large" />
+      <ApexEngraving lineage={lineage} />
       <figcaption>{name}</figcaption>
     </figure>
   );
@@ -64,6 +65,7 @@ export function MeetingDetail({
 }) {
   const name = foeName(lang, line);
   const [attack, defence] = line.meeting.combats;
+  const third = line.meeting.third;
   return (
     <div className="tournament-detail" id={id} data-testid="tournament-detail">
       <div className="tournament-sides">
@@ -96,8 +98,10 @@ export function MeetingDetail({
           [t("tournament.theirLeft"), line.meeting.left[1]],
         ]}
       />
-      <Point won={line.thirdMine} text={pointFor(lang, line.thirdMine, name)} />
-      {line.tie && <p className="tournament-note">{t("tournament.thirdTie")}</p>}
+      <Point won={third.mine} text={pointFor(lang, third.mine, name)} />
+      {third.by !== "left" && (
+        <p className="tournament-note">{t(`tournament.thirdBy.${third.by}`)}</p>
+      )}
     </div>
   );
 }
@@ -144,7 +148,7 @@ export function TournamentMeetings({
                   setOpen(isOpen ? null : slot);
                 }}
               >
-                {line.foe !== null && <ApexEngraving lineage={line.foe.lineage} size="small" />}
+                {line.foe !== null && <ApexUnitIcon lineage={line.foe.lineage} size={24} />}
                 <span className="tournament-who">
                   <span className="tournament-name">{foeName(lang, line)}</span>
                   {line.foe !== null && <small>{t(`lineage.${line.foe.lineage}.name`)}</small>}

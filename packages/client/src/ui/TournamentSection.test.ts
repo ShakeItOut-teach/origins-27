@@ -7,6 +7,7 @@ import { readTournamentReply } from "../game/tournament";
 import type { TournamentReply } from "../game/tournament";
 import { COUNTED_PAYLOAD, NOT_APEX_PAYLOAD } from "../game/tournament.fixture";
 import { meetingLines } from "../game/tournament-text";
+import { translate } from "../game/text";
 import { MeetingDetail } from "./TournamentMeetings";
 import { TournamentSection, TournamentWaiting, TournamentWorld } from "./TournamentSection";
 
@@ -45,12 +46,14 @@ describe("le tournoi du monde, compté", () => {
     expect(text).toContain("leurs points ne comptent pour aucune alliance");
   });
 
-  it("chaque APEX a la gravure de sa lignée : entière en grand, réduite à côté d'un nom", () => {
+  it("chaque APEX : sa planche en grand, son icône d'unité dans une liste (ADR 0116)", () => {
     const html = world(COUNTED_PAYLOAD);
     // Le meilleur APEX et le joueur, en grand.
-    expect(html.match(/apex-engraving is-large/g)).toHaveLength(2);
-    // Les deux APEX de l'alliance gagnante, les quatre rencontres, les cinq lignes du classement.
-    expect(html.match(/apex-engraving is-small/g)).toHaveLength(2 + 4 + 5);
+    expect(html.match(/class="apex-engraving"/g)).toHaveLength(2);
+    // Les deux APEX de l'alliance gagnante, les quatre rencontres, les cinq lignes du classement :
+    // l'APEX en unité, à la taille d'une cellule fille dans une liste (24 px, G-05).
+    expect(html.match(/apex-unit is-24/g)).toHaveLength(2 + 4 + 5);
+    expect(html).toContain('data-apex-unit="stegosaur"');
     expect(html).toContain('src="/apex/stegosaur.webp"');
     // L'image se tait : le nom de la lignée est écrit à côté.
     expect(html).not.toMatch(/<img(?![^>]*alt="")/);
@@ -72,6 +75,14 @@ describe("le tournoi du monde, compté", () => {
     expect(text).toContain("Won 2–1");
   });
 
+  it("le Hall of Fame vient du serveur : sans lui, pas de rubrique, le reste se lit", () => {
+    const tournament = COUNTED_PAYLOAD.tournament;
+    const html = world({ status: "done", tournament: { ...tournament, hallOfFame: null } });
+    expect(html).not.toContain('data-testid="fame-world"');
+    expect(words(html)).not.toContain("Hall of Fame");
+    expect(html.match(/data-testid="tournament-standing"/g)).toHaveLength(5);
+  });
+
   it("un monde sans APEX : pas de tournoi, une phrase le dit", () => {
     const tournament = COUNTED_PAYLOAD.tournament;
     const html = world({
@@ -83,19 +94,22 @@ describe("le tournoi du monde, compté", () => {
 });
 
 describe("une rencontre ouverte, combat par combat", () => {
-  it("les deux combats, ce qui reste des cellules filles, et à qui va chaque point", () => {
-    const lines = meetingLines(counted(COUNTED_PAYLOAD));
-    const line = lines.find((one) => one.meeting.opponent === 9);
-    if (line === undefined) throw new Error("une rencontre contre la place 9");
-    const html = renderToStaticMarkup(
+  const detail = (opponent: number, payload: unknown = COUNTED_PAYLOAD): string => {
+    const line = meetingLines(counted(payload)).find((one) => one.meeting.opponent === opponent);
+    if (line === undefined) throw new Error("une rencontre attendue");
+    return renderToStaticMarkup(
       createElement(MeetingDetail, {
-        t: (key) => key,
+        t: (key) => translate("fr", key),
         lang: "fr",
         line,
         mine: "ankylosaur",
         id: "d",
       }),
     );
+  };
+
+  it("les deux combats, ce que valent les cellules filles restantes, et à qui va chaque point", () => {
+    const html = detail(9);
     expect(html).toContain('src="/apex/ankylosaur.webp"');
     expect(html).toContain('src="/apex/stegosaur.webp"');
     expect(html.match(/tournament-point is-won/g)).toHaveLength(2);
@@ -103,7 +117,24 @@ describe("une rencontre ouverte, combat par combat", () => {
     // Les nombres s'écrivent comme partout dans le jeu, l'espace des milliers compris.
     expect(html).toContain("12 000");
     expect(html).toContain("6 400");
-    expect(html).toContain("tournament.thirdTie");
+    // Le troisième point est celui que le serveur a donné, avec sa raison.
+    expect(words(html)).toContain(
+      "1 point pour vous À valeur égale, le point va au premier sorti des eaux.",
+    );
+  });
+
+  it("la raison du troisième point : rien de plus quand ce qui reste vaut plus, sinon elle se dit", () => {
+    expect(words(detail(41))).not.toContain("À valeur égale");
+    const tournament = COUNTED_PAYLOAD.tournament;
+    const bySlot = {
+      ...tournament,
+      meetings: tournament.meetings.map((meeting) =>
+        meeting.opponent === 9 ? { ...meeting, third: { mine: false, by: "slot" } } : meeting,
+      ),
+    };
+    const text = words(detail(9, { status: "done", tournament: bySlot }));
+    expect(text).toContain("1 point pour Pinna solitaria");
+    expect(text).toContain("la plus petite place dans l’océan");
   });
 });
 

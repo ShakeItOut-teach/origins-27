@@ -15,7 +15,6 @@ import {
   pointsText,
   seasonDate,
   wonText,
-  worldFame,
 } from "./tournament-text";
 import type { StandingRow } from "./tournament";
 
@@ -51,35 +50,6 @@ describe("les mots du tournoi", () => {
   });
 });
 
-describe("le Hall of Fame du monde", () => {
-  it("l'alliance première, ses APEX humains par rang, et le meilleur APEX humain", () => {
-    const fame = worldFame(counted());
-    expect(fame.world).toBe(2);
-    expect(fame.winner?.banner).toBe("aby");
-    expect(fame.winner?.points).toBe(16);
-    expect(fame.winner?.members.map((apex) => apex.name)).toEqual(["Velum gigas", "Lepto viridis"]);
-    expect(fame.champion?.name).toBe("Velum gigas");
-  });
-
-  it("aucune alliance, aucun APEX humain : personne n'y entre", () => {
-    const tournament = COUNTED_PAYLOAD.tournament;
-    const fame = worldFame(
-      counted({
-        status: "done",
-        tournament: {
-          ...tournament,
-          banners: [],
-          standings: [tournament.standings[3]],
-          me: null,
-          meetings: [],
-        },
-      }),
-    );
-    expect(fame.winner).toBeNull();
-    expect(fame.champion).toBeNull();
-  });
-});
-
 describe("le classement montré", () => {
   const row = (rank: number): StandingRow => ({
     slot: 100 + rank,
@@ -111,14 +81,10 @@ describe("les rencontres du joueur", () => {
     if (best === undefined || second === undefined || ocean === undefined || last === undefined)
       throw new Error("quatre rencontres");
     expect(meetingResult("fr", best)).toBe("Perdue 0–3");
-    expect(best.thirdMine).toBe(false);
     expect(meetingResult("fr", second)).toBe("Perdue 1–2");
     expect(meetingResult("en", ocean)).toBe("Won 2–1");
-    expect(ocean.thirdMine).toBe(true);
     expect(ocean.foe?.human).toBe(false);
-    // Le troisième point à égalité : il va au premier sorti des eaux.
-    expect(last.tie).toBe(true);
-    expect(last.thirdMine).toBe(true);
+    expect(last.won).toBe(true);
     expect(foeName("fr", last)).toBe("Pinna solitaria");
   });
 

@@ -27,7 +27,7 @@ export function GazetteHeadline({
   }
   return (
     <div className="gazette-landed" data-lineage={headline.lineage}>
-      <ApexEngraving lineage={headline.lineage} size="large" />
+      <ApexEngraving lineage={headline.lineage} />
       <p className="gazette-headline" data-testid="gazette-headline">
         {text}
       </p>
@@ -65,7 +65,7 @@ export function ApexJournal({
               data-testid="gazette-apex"
             >
               <span className="apex-journal-place">{formatOrdinal(entry.place, lang)}</span>
-              <ApexEngraving lineage={entry.lineage} size="large" />
+              <ApexEngraving lineage={entry.lineage} />
               <span className="apex-journal-who">
                 <span className="apex-journal-name">{apexName(lang, entry)}</span>
                 <small>{t(`lineage.${entry.lineage}.name`)}</small>

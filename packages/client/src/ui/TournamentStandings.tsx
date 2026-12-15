@@ -5,7 +5,7 @@ import { firstStandings, pointsText, standingCaption, wonText } from "../game/to
 import type { BannerRow, StandingRow } from "../game/tournament";
 import { formatCount, formatOrdinal, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { ApexEngraving } from "./ApexEngraving";
+import { ApexUnitIcon } from "./ApexUnitIcon";
 
 type Text = (key: TextKey) => string;
 
@@ -74,7 +74,7 @@ export function TournamentStandings({
               data-testid="tournament-standing"
             >
               <span className="tournament-place">{formatOrdinal(row.rank, lang)}</span>
-              <ApexEngraving lineage={row.lineage} size="small" />
+              <ApexUnitIcon lineage={row.lineage} size={24} />
               <span className="tournament-who">
                 <span className="tournament-name">{isMe ? t("gazette.you") : row.name}</span>
                 <small>{standingCaption(lang, row)}</small>

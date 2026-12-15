@@ -92,9 +92,9 @@
   border-bottom: 1px solid var(--rule);
 }
 
-/* Une ligne d'APEX : la place, sa gravure réduite, le nom, les points. */
+/* Une ligne d'APEX : la place, l'APEX en unité (ADR 0116), le nom, les points. */
 .tournament-row.is-apex {
-  grid-template-columns: 2.25rem 40px minmax(0, 1fr) auto;
+  grid-template-columns: 2.25rem 24px minmax(0, 1fr) auto;
 }
 
 /* Une rencontre : toute la ligne se touche ; seul le nom est souligné, comme un lien. */
@@ -114,7 +114,7 @@
 }
 
 .tournament-meeting-head.has-figure {
-  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
 }
 
 .tournament-meeting-head .tournament-name {
@@ -234,5 +234,17 @@
 
   .tournament-mine {
     grid-template-columns: 10rem minmax(0, 1fr);
+  }
+}
+
+/*
+ * Sur l'écran de fermeture, large à l'ordinateur : l'alliance gagnante et le meilleur APEX côte à
+ * côte. Pas dans la Gazette, dont la feuille reste étroite à toutes les largeurs.
+ */
+@media (min-width: 900px) {
+  .tournament .fame-world {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-5);
+    align-items: start;
   }
 }

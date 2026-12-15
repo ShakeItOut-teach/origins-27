@@ -2,9 +2,11 @@
  * Le tournoi des APEX, tel que le chemin `tournoi` l'envoie (ADR 0111 ; spécification du tournoi,
  * partie 11) : `{ status: "done", tournament }`, où `tournament` est nul tant que la partie du
  * joueur n'est pas figée, `{ world, counted: false }` tant que le monde se compte, puis le
- * classement du monde, ses alliances et les rencontres du joueur. Relu champ par champ (règle
+ * classement du monde, ses alliances, son Hall of Fame et les rencontres du joueur. Relu champ par champ (règle
  * C-01) : une lignée ou une bannière inconnue, un nombre abîmé, et la ligne est écartée.
  */
+import { readTournamentFame } from "@o27/core";
+import type { ThirdPointReason, TournamentFame } from "@o27/core";
 import { APEX_LINEAGES, BANNER_IDS } from "@o27/data";
 import type { ApexLineage, BannerId } from "@o27/data";
 import { isRecord, rows, text } from "./read";
@@ -45,6 +47,12 @@ export interface MeetingRow {
   /** Ce qui reste de ses cellules filles, puis de celles d'en face, les deux combats additionnés. */
   readonly left: readonly [number, number];
   readonly combats: readonly [CombatRow, CombatRow];
+  /**
+   * Le troisième point, tel que le moteur l'a donné : `mine`, il va au joueur ; `by`, pourquoi
+   * (`left`, ce qui reste vaut plus ; `landing`, à égalité, le premier sorti des eaux ; `slot`,
+   * sortis à la même heure, la plus petite place). L'écran ne le recalcule pas (règle F-01).
+   */
+  readonly third: { readonly mine: boolean; readonly by: ThirdPointReason };
 }
 
 export type TournamentReply =
@@ -58,6 +66,8 @@ export type TournamentReply =
       readonly simulated: boolean;
       readonly standings: readonly StandingRow[];
       readonly banners: readonly BannerRow[];
+      /** Le Hall of Fame du monde, tel que le serveur l'a gardé ; `null` s'il manque ou est abîmé. */
+      readonly fame: TournamentFame | null;
       /** La ligne du joueur ; `null` s'il n'est pas APEX. */
       readonly me: StandingRow | null;
       readonly meetings: readonly MeetingRow[];
@@ -112,8 +122,17 @@ function readCombat(value: unknown): CombatRow | null {
   return isCount(force) && isCount(guard) ? { force, guard, won: value.won } : null;
 }
 
+const THIRD_REASONS: readonly ThirdPointReason[] = ["left", "landing", "slot"];
+
+function readThird(value: unknown): MeetingRow["third"] | null {
+  if (!isRecord(value) || typeof value.mine !== "boolean") return null;
+  const by = oneOf(THIRD_REASONS, value.by);
+  return by === null ? null : { mine: value.mine, by };
+}
+
 function readMeeting(row: Record<string, unknown>): MeetingRow | null {
   const points = pair(row.points);
+  const third = readThird(row.third);
   const left = pair(row.left);
   const combats = Array.isArray(row.combats) ? row.combats.map(readCombat) : [];
   const [attack, defence] = combats;
@@ -121,6 +140,7 @@ function readMeeting(row: Record<string, unknown>): MeetingRow | null {
     !isCount(row.opponent) ||
     points === null ||
     left === null ||
+    third === null ||
     combats.length !== 2 ||
     attack === undefined ||
     attack === null ||
@@ -129,7 +149,7 @@ function readMeeting(row: Record<string, unknown>): MeetingRow | null {
   ) {
     return null;
   }
-  return { opponent: row.opponent, points, left, combats: [attack, defence] };
+  return { opponent: row.opponent, points, left, combats: [attack, defence], third };
 }
 
 function kept<T>(
@@ -155,6 +175,7 @@ function readView(value: Record<string, unknown>): TournamentReply | null {
     simulated: value.simulated === true,
     standings,
     banners: kept(rows(value.banners), readBanner).sort((a, b) => a.rank - b.rank),
+    fame: readTournamentFame(value.hallOfFame),
     me,
     meetings: kept(rows(value.meetings), readMeeting),
   };
