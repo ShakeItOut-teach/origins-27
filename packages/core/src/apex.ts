@@ -154,6 +154,14 @@ export function apexArrivals(state: PlayerState, at: number): number {
   return count;
 }
 
+/**
+ * La lignée a pris pied sur la terre ferme : le joueur est un APEX. Il reste sur la même carte,
+ * mais les événements qui le touchent lui rapportent plus (ADR 0115, décision 5).
+ */
+export function onLand(state: PlayerState): boolean {
+  return state.apex !== null && state.apex.place > 0;
+}
+
 /** Instant où la sortie des eaux en cours s'achève ; l'infini s'il n'y en a pas. */
 export function apexDue(state: PlayerState): number {
   return state.apex !== null && state.apex.place === 0

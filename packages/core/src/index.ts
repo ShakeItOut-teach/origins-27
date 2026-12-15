@@ -169,6 +169,7 @@ export {
   eventCovers,
   eventDeposits,
   findEvent,
+  landGainPercent,
   oceanEvents,
   playerAnoxia,
   playerTroubles,
@@ -227,7 +228,7 @@ export type {
   WorldTally,
 } from "./season-podium";
 export type { MuseumPlate } from "./museum";
-export { apexArrivals, apexLineage, apexNeeds, apexOffer } from "./apex";
+export { apexArrivals, apexLineage, apexNeeds, apexOffer, onLand } from "./apex";
 export type { ApexOffer } from "./apex";
 export type { Species } from "./species";
 export {

@@ -7,6 +7,7 @@
  */
 import { BALANCE, ZONE_EVENT_KINDS } from "@o27/data";
 import type { PlaceKind, ZoneEventKind } from "@o27/data";
+import { onLand } from "./apex";
 import { ZONE_COUNT, depositLoad, oceanRadius, playerCell, zoneAt } from "./ocean";
 import type { Deposit } from "./ocean";
 import { createRng } from "./rng";
@@ -246,6 +247,14 @@ export function bloomPercent(worldSeed: number, point: Point, at: number): numbe
     if (event.kind === "bloom" && eventCovers(event, point)) return DATA.bloom.gatherPercent;
   }
   return 0;
+}
+
+/**
+ * Ce que rapporte un événement à ce joueur, en pourcentage de ce qu'il rapporte sous la mer :
+ * plus pour un APEX, sur la terre ferme (ADR 0115, décision 5) ; 100 pour tous les autres.
+ */
+export function landGainPercent(state: PlayerState): number {
+  return onLand(state) ? DATA.land.gainPercent : 100;
 }
 
 /** Vrai si cette case manque d'oxygène à cet instant. */

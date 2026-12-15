@@ -63,6 +63,13 @@ export const EventsSchema = z.strictObject({
     productionPercent: z.number().int().min(-90).max(-1),
     guardPercent: z.number().int().min(-90).max(-1),
   }),
+  /**
+   * La terre ferme (ADR 0115, décision 5) : pour une lignée sortie des eaux, ce que rapporte un
+   * événement qui la touche, en pourcentage de ce qu'il rapporte sous la mer. Il double les
+   * gisements nés d'un événement, le supplément d'une efflorescence et les protéines du
+   * Léviathan ; jamais les gênes (frappes, zone anoxique), ni l'énergie ou le boost rendus.
+   */
+  land: z.strictObject({ gainPercent: z.number().int().min(101).max(400) }),
 });
 
 /** La crise de saison : annoncée, puis subie par tout l'océan pendant quelques jours. */
@@ -103,6 +110,8 @@ export const EVENTS = {
     boosts: 1,
   },
   anoxia: { weight: 20, hours: 16, radius: 9, productionPercent: -30, guardPercent: -30 },
+  /** « on peut faire un x2 sur les évènements sur la terre ferme » (le propriétaire, ADR 0115). */
+  land: { gainPercent: 200 },
 } satisfies z.input<typeof EventsSchema>;
 
 export const CRISIS = {

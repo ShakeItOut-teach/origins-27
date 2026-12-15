@@ -4,7 +4,13 @@
  */
 import { BALANCE, PLACE_RESOURCE } from "@o27/data";
 import type { ResourceId } from "@o27/data";
-import { bloomPercent, eventDeposits, findEventDeposit, oceanEvents } from "./events";
+import {
+  bloomPercent,
+  eventDeposits,
+  findEventDeposit,
+  landGainPercent,
+  oceanEvents,
+} from "./events";
 import { othersTaken } from "./crowd";
 import { cellDistance, depositLeft, findDeposit, oceanDeposits, playerCell } from "./ocean";
 import type { Deposit } from "./ocean";
@@ -28,8 +34,13 @@ export function playerDeposit(state: PlayerState, id: string, at: number): Depos
 
 export interface GatherOffer {
   readonly resource: ResourceId;
-  /** Butin, en millionièmes d'unité. */
+  /** Butin rapporté à la maison, en millionièmes d'unité. */
   readonly loot: number;
+  /**
+   * Ce que la récolte retire du gisement. Sous la mer, c'est le butin ; sur la terre ferme, un
+   * gisement né d'un événement rapporte plus qu'il ne perd (ADR 0115, décision 5).
+   */
+  readonly drawn: number;
   readonly energy: number;
   /** Durée de l'aller-retour. */
   readonly durationMs: number;
@@ -37,18 +48,28 @@ export interface GatherOffer {
   readonly bloomPercent: number;
 }
 
-/** Ce qu'une récolte dans ce gisement rapporte et coûte, pour ce joueur, à cet instant. */
+/**
+ * Ce qu'une récolte dans ce gisement rapporte et coûte, pour ce joueur, à cet instant. Sur la
+ * terre ferme, ce qu'un événement apporte compte plus (ADR 0115, décision 5) : un gisement né
+ * d'un événement rapporte le multiple de ce qu'il perd ; sur un gisement ordinaire, c'est le
+ * supplément de l'efflorescence qui grandit.
+ */
 export function gatherOffer(state: PlayerState, deposit: Deposit, at: number): GatherOffer {
   const data = BALANCE.ocean.deposit;
   const distance = cellDistance(playerCell(state), deposit);
-  const bloom = state.tier < BALANCE.events.tier ? 0 : bloomPercent(state.worldSeed, deposit, at);
+  const land = landGainPercent(state);
+  const born = deposit.id.startsWith("v:");
+  const sea = state.tier < BALANCE.events.tier ? 0 : bloomPercent(state.worldSeed, deposit, at);
+  const bloom = born ? sea : Math.floor((sea * land) / 100);
+  // Appareil de Golgi, évolutions de récolte et efflorescence grossissent le chargement.
+  const drawn = Math.min(
+    Math.floor((deposit.load * (100 + modifierPercent(state, "gather") + bloom)) / 100),
+    depositLeft(deposit, state.taken, at, othersTaken(state, deposit.id)),
+  );
   return {
     resource: PLACE_RESOURCE[deposit.kind],
-    // Appareil de Golgi, évolutions de récolte et efflorescence grossissent le chargement.
-    loot: Math.min(
-      Math.floor((deposit.load * (100 + modifierPercent(state, "gather") + bloom)) / 100),
-      depositLeft(deposit, state.taken, at, othersTaken(state, deposit.id)),
-    ),
+    loot: born ? Math.floor((drawn * land) / 100) : drawn,
+    drawn,
     energy: data.energy,
     durationMs: travelMs(
       state,
