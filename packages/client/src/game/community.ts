@@ -20,6 +20,7 @@ import type { NotifyServer } from "./notify";
 import { readNotifyStats } from "./notify-stats";
 import { askPodium } from "./podium";
 import type { PodiumReply } from "./podium";
+import type { TournamentReply } from "./tournament";
 import { isRecord, num, rows, text } from "./read";
 
 /** Ce qu'il advient d'un avis : gardé, refusé par le serveur, trop pour aujourd'hui, ou panne. */
@@ -294,6 +295,11 @@ export interface Community {
   readonly chat: (request: ChatRequest) => Promise<ChatResult>;
   /** Le podium de la saison close et la ligne du joueur ; `null` si le serveur ne répond pas. */
   readonly podium: () => Promise<PodiumReply | null>;
+  /**
+   * Le tournoi des APEX du monde du joueur (ADR 0111) ; `null` si le serveur ne répond pas. Son
+   * lecteur vient avec l'écran du tournoi, chargé à la demande (règle F-15).
+   */
+  readonly tournament: () => Promise<TournamentReply | null>;
   /** La triche, pour un gardien : lire, écarter ou juger ; `null` sinon (ou sans réponse). */
   readonly cheat: (request: CheatRequest) => Promise<CheatAnswer>;
   /** La part des espèces par mutation (QV-18) ; aucune si le serveur ne répond pas. */
@@ -422,6 +428,11 @@ export function createCommunity(
     },
     chat: (request) => askChat(call, request),
     podium: () => askPodium(call),
+    tournament: () =>
+      import("./tournament").then(
+        (module) => module.askTournament(call),
+        () => null,
+      ),
     cheat: (request) => askCheat(call, request),
     mutationShares: () => fetchShares(call),
     notify: notifyServer(call),

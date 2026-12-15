@@ -142,6 +142,21 @@ describe("le podium de la saison close", () => {
   });
 });
 
+describe("le tournoi des APEX après la fermeture", () => {
+  it("part vers le chemin tournoi avec la session du joueur, et relit la réponse", async () => {
+    const counting = { status: "done", tournament: { world: 3, counted: false } };
+    const { api, calls } = setup(() => [200, counting]);
+    expect(await api.community.tournament()).toEqual({ kind: "counting", world: 3 });
+    expect(calls[0]?.path).toBe("/functions/v1/jeu/tournoi");
+    expect(calls[0]?.token).toBe("Bearer A");
+  });
+
+  it("une panne ou un refus : rien", async () => {
+    expect(await setup(() => [500, {}]).api.community.tournament()).toBeNull();
+    expect(await setup(() => [429, {}]).api.community.tournament()).toBeNull();
+  });
+});
+
 describe("la triche, pour un gardien", () => {
   it("part vers le chemin triche avec la session du joueur", async () => {
     const view = { signalements: [], marquesDuJour: 1 };
