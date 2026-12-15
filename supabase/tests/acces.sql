@@ -2902,9 +2902,11 @@ begin
     raise exception 'ECHEC : lire_palmares ne rend pas le Hall of Fame attendu : %', lu;
   end if;
 
-  -- Borné : une seule ligne demandée, une seule rendue ; les saisons plus anciennes suivent.
+  -- Borné : une seule ligne demandée, une seule rendue ; avec une borne large, toutes les lignes
+  -- dont la saison existe (celles des sections d'avant comprises), et pas une de plus.
   if jsonb_array_length(public.lire_palmares(1, 5)) <> 1
-    or jsonb_array_length(public.lire_palmares(100, 5)) < 4 then
+    or jsonb_array_length(public.lire_palmares(100, 5)) <> least(100, (
+      select count(*) from public.palmares x join public.saisons s on s.id = x.saison)) then
     raise exception 'ECHEC : lire_palmares ne tient pas sa borne';
   end if;
   begin
