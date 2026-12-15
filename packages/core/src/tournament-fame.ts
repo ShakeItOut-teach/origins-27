@@ -10,8 +10,9 @@
  * La mesure (règle C-17) : de quoi voir, monde par monde, si le tournoi est serré et si une
  * lignée écrase les autres.
  */
-import { APEX_LINEAGES } from "@o27/data";
+import { APEX_LINEAGES, BALANCE, BANNER_IDS } from "@o27/data";
 import type { ApexLineage, BannerId } from "@o27/data";
+import { readFameApex } from "./hall-of-fame";
 import type { TournamentStanding, WorldTournament } from "./tournament-world";
 import type { FameApex } from "./types";
 
@@ -106,4 +107,51 @@ export function tournamentMeasure(world: WorldTournament): TournamentMeasure {
     unaligned: humans.filter((row) => row.banner === null).length,
     lineages,
   };
+}
+
+const isCount = (value: unknown): value is number =>
+  typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+
+const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const isBanner = (value: unknown): value is BannerId =>
+  BANNER_IDS.some((banner) => banner === value);
+
+/** La bannière gagnante relue ; `undefined` si elle est abîmée. */
+function readFameWinner(raw: unknown): TournamentFame["winner"] | undefined {
+  if (raw === null) return null;
+  if (
+    !isRecord(raw) ||
+    !isBanner(raw.banner) ||
+    !isCount(raw.points) ||
+    !Array.isArray(raw.members) ||
+    raw.members.length > BALANCE.world.organisms
+  ) {
+    return undefined;
+  }
+  const members = raw.members.map(readFameApex).filter((one) => one !== null);
+  if (members.length !== raw.members.length) return undefined;
+  return { banner: raw.banner, points: raw.points, members };
+}
+
+/**
+ * Le Hall of Fame d'un monde, tel que la base le garde et que le chemin `tournoi` l'envoie,
+ * relu champ par champ (règle C-01) : un champ inconnu ne passe pas, une valeur abîmée le rend
+ * illisible (`null`). Le serveur et l'appareil le relisent de la même façon.
+ */
+export function readTournamentFame(raw: unknown): TournamentFame | null {
+  if (!isRecord(raw) || !isRecord(raw.apexes)) return null;
+  const { humans, simulated } = raw.apexes;
+  const winner = readFameWinner(raw.winner);
+  const champion = raw.champion === null ? null : readFameApex(raw.champion);
+  if (
+    !isCount(humans) ||
+    !isCount(simulated) ||
+    winner === undefined ||
+    (raw.champion !== null && champion === null)
+  ) {
+    return null;
+  }
+  return { winner, champion, apexes: { humans, simulated } };
 }

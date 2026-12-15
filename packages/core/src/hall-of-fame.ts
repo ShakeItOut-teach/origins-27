@@ -26,7 +26,8 @@ const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
 const isBanner = (value: unknown): value is BannerId =>
   BANNER_IDS.some((banner) => banner === value);
 
-function readApex(raw: unknown): FameApex | null {
+/** Un APEX du Hall of Fame, relu champ par champ ; un champ inconnu ne passe pas. */
+export function readFameApex(raw: unknown): FameApex | null {
   if (!isRecord(raw)) return null;
   const { name, lineage, banner, points, won, rank } = raw;
   const known = APEX_LINEAGES.find((one) => one === lineage);
@@ -52,7 +53,7 @@ function readWinner(raw: unknown): HallOfFameLine["winner"] | undefined {
     return undefined;
   }
   if (!Array.isArray(raw.members)) return undefined;
-  const members = raw.members.slice(0, HALL_OF_FAME_MEMBERS).map(readApex);
+  const members = raw.members.slice(0, HALL_OF_FAME_MEMBERS).map(readFameApex);
   if (members.some((one) => one === null)) return undefined;
   return {
     banner: raw.banner,
@@ -67,7 +68,7 @@ function readLine(raw: unknown): HallOfFameLine | null {
     return null;
   }
   const winner = readWinner(raw.winner);
-  const champion = raw.champion === null ? null : readApex(raw.champion);
+  const champion = raw.champion === null ? null : readFameApex(raw.champion);
   if (winner === undefined || (raw.champion !== null && champion === null)) return null;
   return { seasonStart: raw.seasonStart, world: raw.world, winner, champion };
 }

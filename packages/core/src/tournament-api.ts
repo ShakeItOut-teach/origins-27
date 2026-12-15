@@ -13,7 +13,7 @@ export { tournamentMeeting } from "./tournament";
 export { apexUnit, heroUnit, tournamentEntry } from "./tournament-entry";
 export { simulatedEntries, simulatedPlay } from "./tournament-simulated";
 export { apexMeetings, worldTournament } from "./tournament-world";
-export { tournamentFame, tournamentMeasure } from "./tournament-fame";
+export { readTournamentFame, tournamentFame, tournamentMeasure } from "./tournament-fame";
 export type { FameApex, TournamentFame, TournamentMeasure } from "./tournament-fame";
 export type {
   BannerStanding,

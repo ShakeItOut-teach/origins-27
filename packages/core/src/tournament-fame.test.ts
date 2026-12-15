@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { partyOf } from "./hunt";
 import { crowded, entry } from "./tournament.fixture";
-import { tournamentFame, tournamentMeasure } from "./tournament-fame";
+import { readTournamentFame, tournamentFame, tournamentMeasure } from "./tournament-fame";
 import { worldTournament } from "./tournament-world";
 
 const strong = (slot: number, more = {}) =>
@@ -112,3 +112,37 @@ function sumOf(world: ReturnType<typeof worldTournament>, lineage: string): numb
     .filter((row) => row.human && row.lineage === lineage)
     .reduce((sum, row) => sum + row.points, 0);
 }
+
+describe("le Hall of Fame d'un monde, relu (règle C-01)", () => {
+  const fame = () =>
+    tournamentFame(
+      worldTournament(
+        crowded([
+          strong(1, { banner: "aby", name: "Velum" }),
+          strong(2, { banner: "aby", name: "Corail" }),
+        ]),
+      ),
+    );
+
+  it("celui que le moteur a fait se relit tel quel, après un aller-retour en JSON", () => {
+    const made = fame();
+    expect(readTournamentFame(JSON.parse(JSON.stringify(made)))).toEqual(made);
+    const empty = { winner: null, champion: null, apexes: { humans: 0, simulated: 3 } };
+    expect(readTournamentFame(empty)).toEqual(empty);
+  });
+
+  it("un champ inconnu ne passe pas ; une valeur abîmée le rend illisible", () => {
+    const made = fame();
+    const extra = {
+      ...made,
+      compte: "x",
+      champion: { ...made.champion, slot: 3 },
+      winner: made.winner === null ? null : { ...made.winner, landedAt: 5 },
+    };
+    expect(readTournamentFame(extra)).toEqual(made);
+    expect(readTournamentFame({ ...made, champion: { ...made.champion, rank: -1 } })).toBeNull();
+    expect(readTournamentFame({ ...made, winner: { banner: "aby", points: 3 } })).toBeNull();
+    expect(readTournamentFame({ ...made, apexes: { humans: "deux", simulated: 0 } })).toBeNull();
+    expect(readTournamentFame([made])).toBeNull();
+  });
+});
