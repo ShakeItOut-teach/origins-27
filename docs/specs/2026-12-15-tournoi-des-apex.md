@@ -287,19 +287,23 @@ pas un joueur.
 
 **Le coût.** Au plus 536 APEX (500 humains et 36 simulés), soit 143 380 rencontres. Le moteur
 prépare chaque APEX une fois (sa valeur contre chaque jeu de branches, ses troupes restantes pour
-chaque pourcentage de pertes) : une rencontre coûte alors quelques comparaisons. `takeLosses`
+chaque pourcentage de pertes) : une rencontre coûte alors quelques comparaisons. Ces mémoires
+sont propres à chaque APEX, bornées (au plus 64 jeux de branches et 202 pourcentages) et donnent le
+même résultat qu'une rencontre calculée à neuf (un test le vérifie, règle `B-30`). `takeLosses`
 passe en temps borné (il retirait les cellules une à une) avec le même résultat, prouvé par un
-test (règle `B-22`). Un test de budget borne le monde plein.
+test de propriété (règle `B-22`). Mesuré dans les tests (PR 1) : un monde de 500 APEX humains,
+124 750 rencontres, se compte en environ 0,65 seconde ; un test le joue à chaque passage.
 
 ## 9. Les organismes simulés
 
 Décision 9 de l'ADR 0111 : ils jouent **tant que le monde a moins de 50 joueurs humains**
-(`TOURNAMENT.simulatedBelowHumans`), tous les humains du monde comptés, APEX ou non. Leurs points
+(`TOURNAMENT.simulated.belowHumans`), tous les humains du monde comptés, APEX ou non. Leurs points
 ne comptent pour aucune alliance.
 
 Leur entrée vient des courbes de `data`, sans état (règle `B-26`) :
 
-- ceux qui ont pris pied avant la fermeture (`arrivalOf`), sur une place qu'aucun humain ne tient ;
+- ceux qui ont pris pied avant la fermeture (`simulatedLandingAt`), sur une place qu'aucun humain
+  ne tient : 36 dans un monde sans humain (douze par jour, des jours 25 à 27) ;
 - leur armée : des cellules d'une seule sorte (`TOURNAMENT.simulated.troop`, sans branche),
   autant que leur garde au jour 27 (`rivalStats`, dans la dernière zone) le permet, multipliée par
   `armyPercent` ;
@@ -316,7 +320,7 @@ placent au milieu des APEX humains mesurés par les robots.
 - Le score d'une bannière est la somme des points de ses APEX humains (décision 4). Ce sont les
   APEX dont elle était l'alliance à la fermeture (22A).
 - **Choix de Claude, le départage de deux bannières** : la somme des points, puis la bannière qui
-  a l'APEX le mieux classé, puis l'ordre des bannières (`BANNER_IDS`).
+  a l'APEX le mieux classé. Deux APEX n'ont jamais le même rang : il n'en faut pas davantage.
 - Une bannière sans APEX humain n'est pas classée. Si aucune ne l'est, personne ne gagne le monde
   et le Hall of Fame le dit : « Aucune alliance n'a gagné le monde 2 cette saison ».
 - Un APEX sans alliance a ses points, son rang et ses rencontres ; il ne fait gagner personne et
@@ -422,5 +426,4 @@ début janvier 2027. Le podium ne change pas (27B) : aucune PR ne le touche.
 7. Un organisme simulé n'entre jamais au Hall of Fame (partie 8).
 8. L'entrée des simulés : une seule sorte de cellule, une part de leurs courbes pour l'unité, pas
    de héros ni de branche (partie 9).
-9. Le départage de deux bannières : l'APEX le mieux classé, puis l'ordre des bannières
-   (partie 10).
+9. Le départage de deux bannières : l'APEX le mieux classé (partie 10).
