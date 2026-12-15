@@ -14,7 +14,7 @@ export type {
   Raid,
   Report,
 } from "./types/combat";
-export type { Crowd, HumanApex, HumanCard, Politics } from "./types/crowd";
+export type { ApexLanding, Crowd, HumanApex, HumanCard, Politics } from "./types/crowd";
 export type {
   Alliance,
   CellMove,

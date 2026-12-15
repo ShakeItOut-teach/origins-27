@@ -145,13 +145,27 @@ function arrivalOf(state: PlayerState, slot: number): number {
   );
 }
 
-/** Nombre d'organismes simulés déjà sortis des eaux à cet instant. */
-export function apexArrivals(state: PlayerState, at: number): number {
+/**
+ * Combien ont pris pied avant l'instant `at` : les organismes simulés du monde, ses 500 places
+ * toutes comptées (les mêmes pour tout le monde), et les humains dont la sortie est connue du
+ * serveur, le joueur à part. Au même instant, un humain passe avant un autre si sa place dans
+ * l'océan est plus petite que `slot`.
+ */
+function landedBefore(state: PlayerState, at: number, slot: number): number {
   let count = 0;
-  for (let slot = 0; slot < BALANCE.world.organisms; slot++) {
-    if (slot !== state.slot && arrivalOf(state, slot) <= at) count += 1;
+  for (let other = 0; other < BALANCE.world.organisms; other++) {
+    if (arrivalOf(state, other) <= at) count += 1;
+  }
+  for (const landing of state.crowd?.landings ?? []) {
+    if (landing.slot === state.slot) continue;
+    if (landing.at < at || (landing.at === at && landing.slot < slot)) count += 1;
   }
   return count;
+}
+
+/** Nombre d'organismes, simulés ou humains, déjà sortis des eaux à cet instant. */
+export function apexArrivals(state: PlayerState, at: number): number {
+  return landedBefore(state, at, Number.POSITIVE_INFINITY);
 }
 
 /** Ce que rapporte une place à l'arrivée ; `null` au-delà des places récompensées. */
@@ -171,17 +185,28 @@ export function apexRewardFor(place: number): {
   };
 }
 
-/** Instant où la sortie des eaux en cours s'achève ; l'infini s'il n'y en a pas. */
+/**
+ * Instant où la sortie des eaux en cours s'achève ; l'infini s'il n'y en a pas. Quand le serveur
+ * donne la foule sans les sorties des autres, l'arrivée attend de les connaître : elle se fait
+ * à la visite qui les apporte, à sa place, comptée à l'instant de l'arrivée.
+ */
 export function apexDue(state: PlayerState): number {
-  return state.apex !== null && state.apex.place === 0
-    ? state.apex.endsAt
-    : Number.POSITIVE_INFINITY;
+  if (state.apex === null || state.apex.place !== 0) return Number.POSITIVE_INFINITY;
+  if (state.crowd !== undefined && state.crowd.landings === undefined) {
+    return Number.POSITIVE_INFINITY;
+  }
+  return Math.max(state.apex.endsAt, state.now);
 }
 
-/** La lignée prend pied sur la terre ferme : sa place est fixée, et son coffre l'attend. */
+/**
+ * La lignée prend pied sur la terre ferme : sa place est fixée, et son coffre l'attend. La place
+ * se compte à l'instant de l'arrivée (`endsAt`), quel que soit le moment du calcul : tout humain
+ * arrivé avant est parti au moins une sortie plus tôt, sa sortie est donc déjà écrite en base.
+ * Deux humains n'ont jamais la même place : celui qui arrive après compte l'autre en plus.
+ */
 export function apexLand(state: PlayerState, at: number): Step {
   if (state.apex === null || state.apex.place !== 0) return { state, events: [] };
-  const place = apexArrivals(state, at) + 1;
+  const place = landedBefore(state, state.apex.endsAt, state.slot) + 1;
   const lineage = apexLineage(state);
   const events: GameEvent[] = [{ type: "apexReached", at, place, lineage }];
   let current: PlayerState = { ...state, apex: { ...state.apex, place } };

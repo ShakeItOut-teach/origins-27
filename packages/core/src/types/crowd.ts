@@ -58,6 +58,19 @@ export interface Crowd {
   readonly taken?: Readonly<Record<string, number>>;
   /** Chefs, guerres et voix des bannières ; absente : aucun chef, aucune guerre. */
   readonly politics?: Politics;
+  /**
+   * Les sorties des eaux des humains du monde (BP-04), écrites par la base avec la partie qui les
+   * lance : leur place dans l'océan et l'instant où elles prennent pied, en route comprises. La
+   * place à l'arrivée en dépend. Absente : le serveur ne les connaît pas (base d'avant, lecture
+   * en panne) ; une arrivée attend alors de les connaître.
+   */
+  readonly landings?: readonly ApexLanding[];
+}
+
+/** Une sortie des eaux d'un humain : sa place dans l'océan, et l'instant où il prend pied. */
+export interface ApexLanding {
+  readonly slot: number;
+  readonly at: number;
 }
 
 /** La politique des bannières, telle que le serveur la connaît. */

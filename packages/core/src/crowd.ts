@@ -5,7 +5,7 @@
  */
 import { APEX_LINEAGES, BALANCE, BANNER_IDS, GENE_FAMILIES, RANKING_IDS } from "@o27/data";
 import type { BannerId, RankingId } from "@o27/data";
-import type { Crowd, HumanCard, PlayerState, Politics } from "./types";
+import type { ApexLanding, Crowd, HumanCard, PlayerState, Politics } from "./types";
 
 /**
  * Un monde a autant de places que d'organismes : une vitrine par place, jamais plus. Une vitrine
@@ -207,6 +207,30 @@ export function readPolitics(raw: unknown): Politics | null {
   return { leaders, wars, votes };
 }
 
+/** Un nombre venu de la base peut arriver en texte (bigint). */
+function countOf(value: unknown): number | null {
+  const number = typeof value === "string" ? Number(value) : value;
+  return isCount(number) ? number : null;
+}
+
+/**
+ * Relit les sorties des eaux venues du serveur : une par place du monde, la plus tôt si une place
+ * revient. `null` si le serveur ne les a pas données.
+ */
+function readLandings(raw: unknown): ApexLanding[] | null {
+  if (!Array.isArray(raw)) return null;
+  const bySlot = new Map<number, number>();
+  for (const entry of raw.slice(0, WORLD_PLACES)) {
+    if (!isRecord(entry) || typeof entry.slot !== "number" || entry.slot >= WORLD_PLACES) continue;
+    const slot = countOf(entry.slot);
+    const at = countOf(entry.at);
+    if (slot === null || at === null) continue;
+    const known = bySlot.get(slot);
+    if (known === undefined || at < known) bySlot.set(slot, at);
+  }
+  return [...bySlot].map(([slot, at]) => ({ slot, at }));
+}
+
 /**
  * Relit une foule venue du réseau ou de la base. Une vitrine mal formée est ignorée, sans faire
  * échouer les autres ; une place en double garde la vitrine la plus récente.
@@ -225,11 +249,24 @@ export function readCrowd(raw: unknown): Crowd {
   const taken = isRecord(raw) ? readTaken(raw.taken) : null;
   // La politique des bannières : chefs, guerres, voix.
   const politics = isRecord(raw) ? readPolitics(raw.politics) : null;
+  const landings = isRecord(raw) ? readLandings(raw.landings) : null;
   return {
     cards,
     ...(taken === null ? {} : { taken }),
     ...(politics === null ? {} : { politics }),
+    ...(landings === null ? {} : { landings }),
   };
+}
+
+/**
+ * La foule telle que le joueur la voit (règle B-18) : des sorties des eaux des autres, seulement
+ * celles déjà arrivées, que leur vitrine montre aussi. Celles encore en route restent au serveur.
+ */
+export function crowdSeen(state: PlayerState): PlayerState {
+  const crowd = state.crowd;
+  if (crowd?.landings === undefined) return state;
+  const landings = crowd.landings.filter((landing) => landing.at <= state.now);
+  return { ...state, crowd: { ...crowd, landings } };
 }
 
 /**
