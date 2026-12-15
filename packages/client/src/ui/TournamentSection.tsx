@@ -17,6 +17,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ApexEngraving } from "./ApexEngraving";
 import { FameWorldView } from "./HallOfFame";
+import { TournamentArmy } from "./TournamentArmy";
 import { TournamentMeetings } from "./TournamentMeetings";
 import { TournamentBanners, TournamentStandings } from "./TournamentStandings";
 import "./Tournament.css";
@@ -87,6 +88,7 @@ function Mine({ lang, reply }: { readonly lang: Lang; readonly reply: Counted })
           <p className="fame-score">{mineLine(lang, me, reply.standings.length)}</p>
         </div>
       </div>
+      {reply.army !== null && <TournamentArmy lang={lang} army={reply.army} />}
       <TournamentMeetings lang={lang} lines={lines} mine={me.lineage} />
     </>
   );

@@ -7,7 +7,7 @@ import { readTournamentReply } from "../game/tournament";
 import type { TournamentReply } from "../game/tournament";
 import { COUNTED_PAYLOAD, NOT_APEX_PAYLOAD } from "../game/tournament.fixture";
 import { meetingLines } from "../game/tournament-text";
-import { translate } from "../game/text";
+import { formatCount, translate } from "../game/text";
 import { MeetingDetail } from "./TournamentMeetings";
 import { TournamentSection, TournamentWaiting, TournamentWorld } from "./TournamentSection";
 
@@ -50,13 +50,46 @@ describe("le tournoi du monde, compté", () => {
     const html = world(COUNTED_PAYLOAD);
     // Le meilleur APEX et le joueur, en grand.
     expect(html.match(/class="apex-engraving"/g)).toHaveLength(2);
-    // Les deux APEX de l'alliance gagnante, les quatre rencontres, les cinq lignes du classement :
-    // l'APEX en unité, à la taille d'une cellule fille dans une liste (24 px, G-05).
-    expect(html.match(/apex-unit is-24/g)).toHaveLength(2 + 4 + 5);
+    // Les deux APEX de l'alliance gagnante, les quatre rencontres, les cinq lignes du classement,
+    // et l'APEX du joueur entré au tournoi : en unité, à la taille d'une cellule fille dans une
+    // liste (24 px, G-05).
+    expect(html.match(/apex-unit is-24/g)).toHaveLength(2 + 4 + 5 + 1);
     expect(html).toContain('data-apex-unit="stegosaur"');
-    expect(html).toContain('src="/apex/stegosaur.webp"');
+    expect(html).toContain('src="/apex/icon/stegosaur.webp"');
     // L'image se tait : le nom de la lignée est écrit à côté.
     expect(html).not.toMatch(/<img(?![^>]*alt="")/);
+  });
+
+  it("ce qui est entré au tournoi, figé : l'APEX en unité, le compagnon, les cellules filles réduites", () => {
+    const html = world(COUNTED_PAYLOAD);
+    const block = html.slice(html.indexOf('data-testid="tournament-army"'));
+    const text = words(block.slice(0, block.indexOf("</section>")));
+    expect(text).toContain("Ce qui est entré au tournoi");
+    expect(text).toContain("Tel que c’était à la fermeture.");
+    expect(text).toContain("Ankylosaure APEX");
+    expect(text).toContain("Votre compagnon Forme : traqueur");
+    expect(text).toContain(`${translate("fr", "troop.hunter.name")} ${formatCount(1_200, "fr")}`);
+    expect(text).toContain(`${translate("fr", "troop.rotifer.name")} 120`);
+    // ADR 0116 : à côté d'un APEX, les cellules filles deux fois plus petites ; lui, en unité.
+    expect(block).toContain('data-apex-unit="ankylosaur"');
+    expect(block.match(/troop-glyph is-24 is-still [^"]*is-small/g)).toHaveLength(4);
+    expect(block).toContain('data-glyph="rubric-companion"');
+  });
+
+  it("sans compagnon, sa ligne n'existe pas ; sans forme gardée, il n'a pas de légende", () => {
+    const tournament = COUNTED_PAYLOAD.tournament;
+    const alone = world({
+      status: "done",
+      tournament: { ...tournament, army: { ...tournament.army, companion: null } },
+    });
+    expect(alone).toContain('data-testid="tournament-army"');
+    expect(alone).not.toContain("Votre compagnon");
+    const old = world({
+      status: "done",
+      tournament: { ...tournament, army: { ...tournament.army, companion: { form: null } } },
+    });
+    expect(words(old)).toContain("Votre compagnon");
+    expect(words(old)).not.toContain("Forme");
   });
 
   it("un joueur qui n'est pas APEX voit le tournoi, sans rencontre à lui", () => {
@@ -64,6 +97,7 @@ describe("le tournoi du monde, compté", () => {
     const text = words(html);
     expect(text).toContain("Votre lignée n’a pas pris pied sur la terre ferme");
     expect(html).not.toContain('data-testid="tournament-meeting"');
+    expect(html).not.toContain('data-testid="tournament-army"');
     expect(html).not.toContain("is-me");
     expect(html.match(/data-testid="tournament-standing"/g)).toHaveLength(5);
   });

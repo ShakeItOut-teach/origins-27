@@ -92,6 +92,30 @@
   border-bottom: 1px solid var(--rule);
 }
 
+/*
+ * Ce qui est entré au tournoi (TournamentArmy.tsx) : une case d'icône de 40 px, où la cellule
+ * fille réduite (12 px, ADR 0116) garde à côté d'elle l'étiquette de son rang.
+ */
+.tournament-army {
+  padding-top: var(--space-3);
+}
+
+.tournament-row.is-unit {
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+}
+
+.tournament-unit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tournament-unit-glyph {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+}
+
 /* Une ligne d'APEX : la place, l'APEX en unité (ADR 0116), le nom, les points. */
 .tournament-row.is-apex {
   grid-template-columns: 2.25rem 24px minmax(0, 1fr) auto;

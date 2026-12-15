@@ -6,10 +6,11 @@
  * C-01) : une lignée ou une bannière inconnue, un nombre abîmé, et la ligne est écartée.
  */
 import { readTournamentFame } from "@o27/core";
-import type { ThirdPointReason, TournamentFame } from "@o27/core";
+import type { ApexArmy, ThirdPointReason, TournamentFame } from "@o27/core";
 import { APEX_LINEAGES, BANNER_IDS } from "@o27/data";
 import type { ApexLineage, BannerId } from "@o27/data";
 import { isRecord, rows, text } from "./read";
+import { readApexArmy } from "./tournament-army";
 
 /** Une ligne du classement des APEX du monde. */
 export interface StandingRow {
@@ -70,6 +71,8 @@ export type TournamentReply =
       readonly fame: TournamentFame | null;
       /** La ligne du joueur ; `null` s'il n'est pas APEX. */
       readonly me: StandingRow | null;
+      /** Ce qui est entré au tournoi avec son APEX, figé à la fermeture ; `null` s'il n'est pas APEX. */
+      readonly army: ApexArmy | null;
       readonly meetings: readonly MeetingRow[];
     };
 
@@ -177,6 +180,7 @@ function readView(value: Record<string, unknown>): TournamentReply | null {
     banners: kept(rows(value.banners), readBanner).sort((a, b) => a.rank - b.rank),
     fame: readTournamentFame(value.hallOfFame),
     me,
+    army: readApexArmy(value.army),
     meetings: kept(rows(value.meetings), readMeeting),
   };
 }

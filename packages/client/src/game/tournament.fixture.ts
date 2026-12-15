@@ -78,6 +78,18 @@ export const HALL_OF_FAME = {
   apexes: { humans: 4, simulated: 1 },
 } as const;
 
+/** Ce qui est entré au tournoi avec le joueur de la place 7, figé à la fermeture. */
+export const ARMY = {
+  lineage: "ankylosaur",
+  cells: [
+    { troop: "hunter", rank: 1, count: 1_200 },
+    { troop: "armored", rank: 1, count: 800 },
+    { troop: "toxic", rank: 2, count: 300 },
+    { troop: "rotifer", rank: 3, count: 120 },
+  ],
+  companion: { form: { stage: 2, family: "predation", second: null, pure: false } },
+} as const;
+
 /** Le monde compté, vu par le joueur de la place 7. */
 export const COUNTED_PAYLOAD = {
   status: "done",
@@ -89,6 +101,7 @@ export const COUNTED_PAYLOAD = {
     banners: BANNERS,
     hallOfFame: HALL_OF_FAME,
     me: STANDINGS[2],
+    army: ARMY,
     meetings: MEETINGS,
   },
 } as const;
@@ -96,7 +109,7 @@ export const COUNTED_PAYLOAD = {
 /** Le même monde, vu par un joueur qui n'est pas sorti des eaux. */
 export const NOT_APEX_PAYLOAD = {
   status: "done",
-  tournament: { ...COUNTED_PAYLOAD.tournament, me: null, meetings: [] },
+  tournament: { ...COUNTED_PAYLOAD.tournament, me: null, army: null, meetings: [] },
 } as const;
 
 export const COUNTING_PAYLOAD = {

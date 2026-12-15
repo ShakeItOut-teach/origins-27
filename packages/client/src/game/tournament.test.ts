@@ -22,6 +22,7 @@ describe("la réponse du chemin tournoi", () => {
     expect(reply.standings[3]?.human).toBe(false);
     expect(reply.banners.map((row) => row.banner)).toEqual(["aby", "krk"]);
     expect(reply.me?.slot).toBe(7);
+    expect(reply.army?.cells).toHaveLength(4);
     expect(reply.meetings).toHaveLength(4);
     expect(reply.meetings[1]).toEqual({
       opponent: 9,
@@ -58,6 +59,7 @@ describe("la réponse du chemin tournoi", () => {
   it("un joueur qui n'est pas APEX voit le tournoi, sans ligne ni rencontre à lui", () => {
     const reply = counted(NOT_APEX_PAYLOAD);
     expect(reply.me).toBeNull();
+    expect(reply.army).toBeNull();
     expect(reply.meetings).toEqual([]);
     expect(reply.standings).toHaveLength(5);
   });
