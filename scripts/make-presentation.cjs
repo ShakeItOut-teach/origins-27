@@ -354,5 +354,5 @@ function main() {
 
 if (require.main === module) main();
 
-// Les tests relisent les pages telles que ce script les fabrique (packages/data/src/charte.test.ts).
+// Les tests relisent les pages telles que ce script les fabrique (packages/client/src/theme/presentation.test.ts).
 module.exports = { COPY, page };

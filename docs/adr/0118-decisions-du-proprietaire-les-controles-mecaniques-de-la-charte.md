@@ -30,10 +30,11 @@ pour « tyrannosaur » au lieu de « Tyrannosaurus » (G-34). La charte marquait
 ## Décision
 
 1. **G-35, la ponctuation française, est contrôlée par la machine** dans les textes français du
-   jeu (`fr`, `frLink`, `frScience`) et sur la page française de présentation : une espace
-   insécable (fine ou non), jamais une espace ordinaire, avant « : ; ? ! » et à l'intérieur des
-   guillemets « » ; les points de suspension en un seul signe. Le test est dans
-   `packages/data/src/charte.test.ts`.
+   jeu (`fr`, `frLink`, `frScience`) et sur la page française de présentation (son texte, celui
+   de ses images et de ses balises `meta`) : une espace insécable (fine ou non), jamais une espace
+   ordinaire ni un signe collé au mot, avant « : ; ? ! » et à l'intérieur des guillemets « » ;
+   les points de suspension en un seul signe. Une heure (« 10:30 ») et une adresse (« https:// »)
+   ne sont pas de la ponctuation. Le tiret « — » reste au gardien.
 2. **Les écarts sont corrigés dans le même changement, sans dette** (règle de la charte, § 13) :
    236 textes français avaient une espace ordinaire avant la ponctuation ou après « ; cinq lignes des
    textes propres à la page de présentation en avaient aussi. Le texte anglais d'une capture, qui avait
@@ -60,8 +61,12 @@ pour « tyrannosaur » au lieu de « Tyrannosaurus » (G-34). La charte marquait
 
 ## Ce qui change dans le dépôt
 
-- `packages/data/src/charte.test.ts` : les contrôles G-35 et G-34 (lignées), et la page de
-  présentation.
+- `packages/data/src/charte.test.ts` : les contrôles G-35 et G-34 (lignées) des textes du jeu.
+- `packages/client/src/theme/presentation.test.ts` : la page de présentation (mêmes détecteurs,
+  recopiés : `data` ne lit rien du client, règle C-06).
+- `packages/client/src/game/chat.ts` : une citation de la discussion se reconnaît avec des espaces
+  ordinaires comme avec des insécables. Les messages gardés en base, écrits avant ce changement,
+  ne sont donc pas recités dans une réponse (test dans `chat.test.ts`).
 - `scripts/make-presentation.cjs` : ses textes français à la française ; il n'écrit plus rien quand
   un test le charge.
 - Les textes français de `packages/data/src/i18n/`, et les deux pages refaites par le script.

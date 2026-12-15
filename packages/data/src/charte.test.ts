@@ -63,15 +63,26 @@ const DAMAGED = new RegExp(`[ÂÃÄÅÆËâ][\\u0080-\\u00BF${CP1252_HIGH}]`, "u
 const damaged = (text: string) => DAMAGED.test(text);
 
 /**
- * G-35 : la ponctuation française. Une espace insécable (fine ou non), jamais une espace ordinaire,
- * avant « : ; ? ! » et à l'intérieur des guillemets ; des points de suspension en un seul signe.
+ * G-35 : la ponctuation française. Une espace insécable (fine ou non), jamais une espace ordinaire
+ * ni rien, avant « : ; ? ! » et à l'intérieur des guillemets ; des points de suspension en un seul
+ * signe. Un deux-points entre deux chiffres (une heure, « 10:30 ») ou dans une adresse (« https:// »)
+ * n'est pas de la ponctuation. Un trou `{n}` compte comme un mot : « {n} : » se lit « mot : ».
  */
 const INSECABLE = "\\u00a0\\u202f";
 const BAD_SPACING = new RegExp(
-  `(?<=\\S) [:;?!»]|« |«(?![${INSECABLE}])|(?<![${INSECABLE}])»|\\.\\.\\.`,
+  [
+    "(?<=\\S) [:;?!»]",
+    "(?<=[\\p{L}\\p{N})»%])[;?!]",
+    "(?<=[\\p{L})»%])[:](?!//)",
+    "(?<=\\p{N}):(?!\\p{N})",
+    "« ",
+    `«(?![${INSECABLE}])`,
+    `(?<![${INSECABLE}])»`,
+    "\\.\\.\\.",
+  ].join("|"),
   "u",
 );
-const badSpacing = (text: string) => BAD_SPACING.test(withoutHoles(text));
+const badSpacing = (text: string) => BAD_SPACING.test(text.replace(/\{[^}]*\}/g, "x"));
 
 /** Ramène un mot à ses lettres de base : « Ptérosaure » devient « pterosaure ». */
 const plain = (word: string) => word.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -157,6 +168,12 @@ describe("les détecteurs de la voix voient ce qu'ils doivent voir", () => {
       "«Ma partie»",
       "Et puis...",
       "Attendez ;",
+      "Vraiment?",
+      "Attention!",
+      "Voici; puis",
+      "Note: ceci",
+      "{n}: le reste",
+      "« Ma partie »!",
     ]) {
       expect(badSpacing(bad), bad).toBe(true);
     }
@@ -166,6 +183,8 @@ describe("les détecteurs de la voix voient ce qu'ils doivent voir", () => {
       "«\u00a0Ma partie\u00a0»",
       "Et puis…",
       "Une heure, 10:30, et {n} %.",
+      "Le site https://origins-27.pages.dev est ouvert.",
+      "{n}\u00a0: le reste",
     ]) {
       expect(badSpacing(good), good).toBe(false);
     }
@@ -248,76 +267,5 @@ describe("la voix de la charte", () => {
       }
     }
     expect(found).toEqual([]);
-  });
-});
-
-/**
- * La page de présentation (/decouvrir/, /discover/) est fabriquée par `scripts/make-presentation.cjs`
- * à partir des textes du jeu et des siens (charte § 12). On relit ici ce que voit le visiteur.
- */
-const node = (
-  globalThis as unknown as {
-    readonly process: { readonly getBuiltinModule: (name: string) => unknown };
-  }
-).process;
-const { createRequire } = node.getBuiltinModule("node:module") as {
-  readonly createRequire: (from: string) => (id: string) => unknown;
-};
-const { readFileSync } = node.getBuiltinModule("node:fs") as {
-  readonly readFileSync: (url: object, encoding: "utf8") => string;
-};
-/** `data` n'a ni les types du navigateur ni ceux de Node : on nomme ce qu'on emploie. */
-const here = (import.meta as unknown as { readonly url: string }).url;
-const { URL: Url } = globalThis as unknown as {
-  readonly URL: new (path: string, base: string) => object;
-};
-const presentation = createRequire(here)("../../../scripts/make-presentation.cjs") as {
-  readonly COPY: Readonly<Record<"fr" | "en", { readonly path: string }>>;
-  readonly page: (lang: "fr" | "en") => string;
-};
-const LANGS = ["fr", "en"] as const;
-const published = (lang: "fr" | "en") =>
-  readFileSync(
-    new Url(`../../client/public/${presentation.COPY[lang].path}/index.html`, here),
-    "utf8",
-  );
-
-/** Ce qu'un visiteur lit : le texte hors balises, et le texte des images (`alt`), ligne à ligne. */
-function visibleLines(html: string): string[] {
-  const alts = [...html.matchAll(/\salt="([^"]*)"/g)].map((match) => match[1] ?? "");
-  const text = html
-    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, "\n")
-    .replace(/<[^>]*>/g, "\n");
-  return [...text.split("\n"), ...alts]
-    .map((line) =>
-      line
-        .replaceAll("&lt;", "<")
-        .replaceAll("&gt;", ">")
-        .replaceAll("&quot;", '"')
-        .replaceAll("&#39;", "'")
-        .replaceAll("&amp;", "&")
-        .trim(),
-    )
-    .filter((line) => line !== "");
-}
-
-describe("la page de présentation", () => {
-  it("est exactement celle que fabrique son script (on ne la retouche jamais à la main)", () => {
-    for (const lang of LANGS) {
-      expect(published(lang) === presentation.page(lang), lang).toBe(true);
-    }
-  });
-
-  it("G-35 : la ponctuation française sur la page française", () => {
-    expect(visibleLines(published("fr")).filter(badSpacing)).toEqual([]);
-  });
-
-  it("G-34 : chaque lignée y porte son nom du jeu, en français et en anglais", () => {
-    for (const lang of LANGS) {
-      const misnamed = lineageMisnamed(lang === "fr" ? fr : en);
-      // Le nom savant de chaque planche (« Tyrannosaurus rex ») est du latin, pas un nom du jeu.
-      const html = published(lang).replace(/<div class="latin">[^<]*<\/div>/g, "");
-      expect(visibleLines(html).flatMap(misnamed), lang).toEqual([]);
-    }
   });
 });

@@ -654,16 +654,19 @@ s'applique au code neuf.
   | une adresse      | courriel                                                              | courriel        | e-mail, mail                        |
 
   Les noms des organites passent toujours par `{o:…}` (Centrale / Mitochondrie, Réserve / Vacuole…).
-  — _Machine (`charte.test.ts` de `data`, ADR 0118) pour le nom des lignées : chaque mot qui commence
-  comme le nom d'une lignée est ce nom, dans les textes du jeu et sur la page de présentation ; à
+  — _Machine (ADR 0118) pour le nom des lignées : chaque mot qui commence comme le nom d'une
+  lignée est ce nom, dans les textes du jeu (`charte.test.ts` de `data`) et sur la page de
+  présentation (`theme/presentation.test.ts` du client) ; à
   construire : les mots interdits dans les textes français (liste dans `@o27/data`)._
 
 - **G-35 — Toujours la ponctuation française** : guillemets « » avec espaces insécables, tiret —,
   points de suspension en un seul signe (…), espace insécable avant « : ; ? ». Jamais « (s) » pour un
   pluriel : on écrit la phrase pour le nombre. Jamais un texte abîmé par un double encodage
   (« Ã© » à la place de « é »). — _Machine (`charte.test.ts` de `data` et du client : le pluriel entre parenthèses, le texte abîmé ;
-  celui de `data`, ADR 0118 : guillemets, espaces insécables et points de suspension des textes
-  français du jeu et de la page de présentation)._
+  ADR 0118 : espaces insécables avant « : ; ? ! » et dans les guillemets, ni espace ordinaire ni
+  signe collé, et points de suspension, dans les textes français du jeu (`charte.test.ts` de
+  `data`) et sur la page de présentation, texte, images et balises `meta` compris
+  (`theme/presentation.test.ts` du client) ; le tiret reste au gardien)._
 - **G-36 — Toujours une majuscule au début de la phrase et aux noms propres, et nulle part
   ailleurs.** — _Gardien._
 - **G-37 — Toujours le français et l'anglais.** Chaque texte a ses deux langues dans `@o27/data`

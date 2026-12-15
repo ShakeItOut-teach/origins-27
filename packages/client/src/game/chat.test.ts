@@ -19,6 +19,13 @@ describe("la discussion vue du client (QV-14, QV-15)", () => {
     );
   });
 
+  it("une citation écrite avant les espaces insécables (ADR 0118) n'est pas recitée", () => {
+    // Les messages gardés en base, et ceux des sites restés ouverts, ont des espaces ordinaires.
+    expect(quoteOf({ name: "Clé", text: "« Ana : On attaque » Je viens" }, "fr")).toBe(
+      "«\u00a0Clé\u00a0: Je viens\u00a0» ",
+    );
+  });
+
   it("en anglais, les guillemets de l'anglais ; une citation de l'autre langue n'est pas recitée", () => {
     expect(quoteOf({ name: "Ana", text: "Attack at midnight" }, "en")).toBe(
       '"Ana: Attack at midnight" ',
