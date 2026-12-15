@@ -173,11 +173,18 @@ gardés nulle part : leur entrée vient des courbes de `data` (partie 9, règle 
   avec la ligne, 30 jours après la fin de la saison (28A), et avec le compte du joueur (règle
   `C-09`). `ecrire_lot_fige` garde ses paramètres ; le champ nouveau est facultatif dans chaque
   ligne, pour le serveur déjà en ligne (règle `C-16`).
-- **`monde_a_compter`** rend aussi l'entrée de chaque partie figée du monde (au plus la taille
-  d'un monde, règles `B-12`, `B-14`).
+- **`monde_a_compter`** rend aussi l'entrée de chaque partie figée du monde et les places de tous
+  ses humains, figés ou mis de côté (au plus la taille d'un monde, règles `B-12`, `B-14`). Sans
+  ces places, le serveur ne compte pas le monde : il attend la requête suivante.
+- **`clotures_monde`** reçoit une colonne `tournoi jsonb` : le classement du monde (APEX et
+  alliances, sans instant ni entrée, et les places des humains pour refaire les mêmes
+  participants), écrit par `ecrire_monde_compte` dans la même instruction que son compte. Il part
+  avec la ligne du monde, 30 jours après la fin de la saison. `ecrire_monde_compte` reçoit le
+  tournoi dans un paramètre de plus, nul par défaut (règle `C-16`).
 - **`palmares`** : une ligne par saison et par monde, écrite par `ecrire_monde_compte` dans le
   même appel que le compte du monde. Elle garde la bannière gagnante, ses points, ses APEX humains
-  (nom d'espèce, lignée, points), le meilleur APEX et les nombres d'APEX humains et simulés.
+  (nom d'espèce, lignée, points, rencontres gagnées, rang), le meilleur APEX, les nombres d'APEX
+  humains et simulés (`tournamentFame`), et la mesure (`tournamentMeasure`, partie 12).
   **Aucun identifiant de joueur** (règle `C-09`). Comme `podiums`, elle ne part pas avec la saison
   (26B) ; sa règle de garde est écrite dans la migration (règle `B-13`) : une ligne par monde et
   par saison, jamais plus.
@@ -340,9 +347,17 @@ placent au milieu des APEX humains mesurés par les robots.
 - **Le podium de la saison ne change pas** (27B, décision 13) : il classe toujours les alliances
   par la puissance de leurs membres (`bannerKey`). Le Hall of Fame s'affiche à côté.
 - **Ce que lit l'appareil** : la page du tournoi est servie après la fermeture, avec le podium.
-  Le chemin `podium` (ou un chemin `tournoi` en lecture, à fixer dans la PR 2) rend le classement
-  du monde du joueur et ses rencontres. Il ne rend jamais l'entrée d'un autre humain, seulement les
-  chiffres des combats (règle `B-18`), et aucun identifiant de compte (règle `C-09`).
+  Le chemin `tournoi` (PR 2, limite de débit du podium) rend le classement du monde du joueur et
+  ses rencontres, refaites par le moteur depuis les entrées gardées (`apexMeetings`, le coût d'un
+  seul APEX). Il ne rend jamais l'entrée d'un autre humain, seulement les chiffres des combats
+  (règle `B-18`), et aucun identifiant de compte (règle `C-09`). Sa réponse :
+  `{ status: "done", tournament }`, où `tournament` est nul avant la fermeture ou sans partie
+  dans la clôture ; `{ world, counted: false }` tant que le monde se compte ; sinon `{ world,
+counted: true, simulated, standings, banners, hallOfFame, me, meetings }`. Chaque rencontre :
+  l'adversaire, les points et les troupes restantes des deux camps, et les deux combats (le
+  premier, le joueur attaque ; le second, il défend) avec la force, la garde et s'il l'a gagné.
+- **Pas encore fait** : le Hall of Fame des saisons passées dans la foule (`lire_palmares`,
+  `crowd.hallOfFame`) et sa rubrique de la Gazette viendront avec l'interface (PR 4).
 
 ## 12. Les mesures (règles `C-17`, `B-24`)
 
