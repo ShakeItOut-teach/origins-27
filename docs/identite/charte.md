@@ -285,9 +285,10 @@ dessinée en direct : une image ne la remplace jamais.
   éruptions), la vie qui pousse en vert-de-gris (plancton).
 
 **Une planche d'APEX** porte toujours : un numéro (« Pl. I »), le nom en capitales de Bodoni, le
-nom latin en italique, la figure principale, une barre d'échelle en mètres, et les faits réels
-(époque, âge, longueur). L'animal est montré de profil, tête à gauche, **dans une posture qui
-dit son rôle** : le prédateur attaque, le cuirassé fait front, le géant domine.
+nom latin en italique, la figure principale, et les faits réels (époque, âge, longueur). La
+barre d'échelle n'est plus exigée : la longueur est écrite dans les faits (ADR 0113). L'animal
+est montré de profil, tête à gauche, **dans une posture qui dit son rôle** : le prédateur
+attaque, le cuirassé fait front, le géant domine.
 
 **Comment produire un dessin :**
 
@@ -400,7 +401,7 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 | Cellules filles en route sur la carte | `packages/client/src/ui/TroopMarch.tsx`, réglées par `game/troopMarch.ts` (ADR 0107)             |
 | Outils de gravure                     | `scripts/identite/`                                                                              |
 | Figures des lignées d'APEX (jeu)      | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)        |
-| Gravures des lignées (présentation)   | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                        |
+| Gravures des lignées (film)           | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                        |
 | Icônes                                | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`)                            |
 | Page de présentation                  | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`) |
 | Vidéo de présentation                 | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)           |
@@ -419,7 +420,7 @@ Tout ce qui sert à montrer le jeu est fabriqué par des scripts, jamais retouch
 | La page de présentation  | `node scripts/make-presentation.cjs`            | Les textes en tête du script                             |
 
 L'ordre compte : les planches, puis la vidéo (elle montre les planches et capture le vrai jeu), puis
-la page (elle montre la vidéo et les captures).
+la page (elle montre la vidéo, les captures et les figures d'APEX du jeu, `public/apex/`).
 
 - **La vidéo est tournée dans le vrai jeu** : un navigateur sans fenêtre ouvre le jeu construit, à
   la taille d'un téléphone, et joue le scénario. Aucune image n'est truquée. Elle dure moins de
