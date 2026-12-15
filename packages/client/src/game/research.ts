@@ -15,8 +15,9 @@ export function researchParts(tier: number): ResearchPart[] {
   const parts: ResearchPart[] = [];
   if (isVisible("evolutions", tier)) parts.push("cell");
   if (isVisible("militaryResearch", tier)) parts.push("troops");
-  // On achète des mutations dès que l'on chasse : les protéines les paient.
-  if (isVisible("hunt", tier)) parts.push("genes");
+  // La grille des gènes s'ouvre avec le premier choix de gènes (ADR 0112) : la fenêtre de la
+  // première ligne fermée, c'est là qu'on la retrouve.
+  if (isVisible("mutationChoice", tier)) parts.push("genes");
   if (isVisible("companion", tier)) parts.push("companion");
   return parts;
 }

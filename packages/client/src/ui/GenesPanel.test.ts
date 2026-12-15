@@ -56,8 +56,11 @@ describe("la rubrique Gènes : la grille", () => {
     const html = panel(player());
     expect(html.match(/data-testid="gene-row-\d"/g)).toHaveLength(3);
     expect(html.match(/class="gene-grid-cell /g)).toHaveLength(12);
-    expect(html.match(/gene-grid-cell is-open/g)).toHaveLength(4);
-    expect(html.match(/gene-grid-cell is-locked/g)).toHaveLength(8);
+    // Chaque gène a son icône gravée ; un gène fermé porte le cadenas gravé (G-01, G-07).
+    expect(html.match(/data-glyph="gene-[a-zA-Z]+"/g)).toHaveLength(12);
+    expect(html.match(/data-glyph="screen-lock"/g)).toHaveLength(8);
+    expect(html.match(/gene-grid-cell look-open/g)).toHaveLength(4);
+    expect(html.match(/gene-grid-cell look-locked/g)).toHaveLength(8);
     expect(html).toContain('data-testid="gene-row-opens-2"');
     expect(html).toContain("S’ouvre au jour");
     expect(html).toContain('data-testid="mutation-take"');
@@ -66,8 +69,8 @@ describe("la rubrique Gènes : la grille", () => {
 
   it("une ligne prise : deux gènes pris et leur trait, deux écartés, la légende des traits", () => {
     const html = panel(player({ mutations: ["swiftCilia", "thickWall"] }));
-    expect(html.match(/gene-grid-cell is-owned/g)).toHaveLength(2);
-    expect(html.match(/gene-grid-cell is-discarded/g)).toHaveLength(2);
+    expect(html.match(/gene-grid-cell look-owned/g)).toHaveLength(2);
+    expect(html.match(/gene-grid-cell look-discarded/g)).toHaveLength(2);
     expect(html.match(/>Écarté</g)).toHaveLength(2);
     expect(html).toContain(">1er trait<");
     expect(html).toContain(">2e trait<");
@@ -132,7 +135,7 @@ describe("la fenêtre de la première ligne", () => {
       }),
     );
 
-  it("les quatre gènes de la première ligne, sans croix : le choix se fait", () => {
+  it("les quatre gènes de la première ligne, et la croix gravée qui ferme (G-17)", () => {
     const html = choice(player({ tier: 2 }));
     expect(html).toContain('data-testid="mutation-choice"');
     expect(html.match(/data-testid="mutation-[a-zA-Z]+"/g)).toEqual([
@@ -143,7 +146,9 @@ describe("la fenêtre de la première ligne", () => {
       'data-testid="mutation-thickWall"',
       'data-testid="mutation-take"',
     ]);
-    expect(html).not.toContain("glyph-close");
+    expect(html).toContain('data-testid="glyph-close"');
+    // Le voile ferme aussi : le fond touchable du dialogue est là.
+    expect(html).toContain("dialog-backdrop");
   });
 
   it("une ancienne partie avec un gène déjà porté : il n'est plus proposé", () => {
@@ -157,7 +162,7 @@ describe("la fenêtre de l'APEX", () => {
   it("rien tant que la dernière ligne n'est pas prise", () => {
     const store = { onEvents: () => nothing } as unknown as GameStore;
     const html = renderToStaticMarkup(
-      createElement(ApexAnnounce, { store, state: player(), lang: "fr", waiting: false }),
+      createElement(ApexAnnounce, { store, state: player(), lang: "fr" }),
     );
     expect(html).toBe("");
   });

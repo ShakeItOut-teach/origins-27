@@ -3,11 +3,12 @@ import type { TextKey } from "@o27/data";
 import { Fragment } from "react";
 import { BAND_HEIGHT, cellLabel, segmentLine, traitWord } from "../game/geneGrid";
 import type { GeneCell, GeneRow, TraitSegment } from "../game/geneGrid";
+import { SCREEN_GLYPHS } from "../game/glyphs";
+import { GENE_GLYPHS } from "../game/glyphsGenes";
 import { fillText } from "../game/researchTree";
-import { MEDALLION } from "../game/treeShape";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { TreeGlyph, TreeLock } from "./TreeGlyph";
+import { Glyph } from "./Glyph";
 import "./GeneGrid.css";
 
 interface Props {
@@ -26,10 +27,10 @@ interface Props {
 
 /**
  * La grille des gènes, gravée (ADR 0112) : une colonne par famille, la première ligne en haut.
- * Chaque gène est un médaillon ; son état se lit à sa forme et à un mot, jamais à la seule
- * couleur (G-07, G-57) : pris (fond encre, son trait), touché (fond bleu, cerclé de pointillés),
- * écarté (pointillé, « Écarté »), fermé (cadenas, pointillé, et la phrase qui dit quand la ligne
- * s'ouvre). Entre les lignes, les deux traits : le premier en filet plein, le second en double
+ * Chaque gène est un médaillon qui porte son icône gravée (G-01, G-04) ; son état se lit à sa
+ * forme et à un mot, jamais à la seule couleur (G-07, G-57) : pris (fond encre, son trait), touché
+ * (fond encre, cerclé de pointillés, son trait à venir), écarté (pointillé, « Écarté »), fermé
+ * (le cadenas gravé, pointillé, et la phrase qui dit quand la ligne s'ouvre). Entre les lignes, les deux traits : le premier en filet plein, le second en double
  * filet ; vers un gène touché, en pointillé.
  */
 export function GeneGrid({ grid, bands, families, opens, shown, lang, onTouch }: Props) {
@@ -49,7 +50,7 @@ export function GeneGrid({ grid, bands, families, opens, shown, lang, onTouch }:
       {grid.map((row, index) => (
         <Fragment key={row.row}>
           <section
-            className={`gene-grid-row is-${row.state}`}
+            className={`gene-grid-row row-${row.state}`}
             data-testid={`gene-row-${String(row.row)}`}
             aria-label={fillText(t("genes.row.label"), { n: row.row })}
           >
@@ -85,7 +86,7 @@ function traitClass(cell: GeneCell): string | undefined {
   return cell.trait === 0 ? "has-trait-first" : "has-trait-second";
 }
 
-/** Un médaillon de la grille : le disque gravé, le pictogramme du gène, puis son nom et son mot. */
+/** Un médaillon de la grille : l'icône gravée du gène dans son cercle, puis son nom et son mot. */
 function GeneMedallion(props: {
   readonly cell: GeneCell;
   readonly shown: boolean;
@@ -93,14 +94,14 @@ function GeneMedallion(props: {
   readonly onTouch: (cell: GeneCell) => void;
 }) {
   const { cell, shown, lang, onTouch } = props;
-  const { size, center, radius } = MEDALLION;
   let word: string | null = null;
   if (cell.trait !== null) word = traitWord(cell.trait, lang);
   else if (cell.look === "discarded") word = translate(lang, "genes.discarded");
+  const on = cell.look === "owned" || cell.look === "picked";
   return (
     <button
       type="button"
-      className={`gene-grid-cell is-${cell.look}${shown ? " is-shown" : ""}`}
+      className={`gene-grid-cell look-${cell.look}${shown ? " is-shown" : ""}`}
       aria-pressed={cell.look === "picked"}
       aria-current={shown ? "true" : undefined}
       aria-label={cellLabel(cell, lang)}
@@ -109,18 +110,14 @@ function GeneMedallion(props: {
         onTouch(cell);
       }}
     >
-      <svg
-        className="gene-grid-medallion"
-        viewBox={`0 0 ${String(size)} ${String(size)}`}
-        aria-hidden="true"
-      >
-        {cell.look === "picked" && (
-          <circle className="gene-grid-pending" cx={center} cy={center} r={radius + 3.2} />
+      <span className={`gene-grid-medallion${on ? " is-on" : ""}`} aria-hidden="true">
+        <Glyph name={`gene-${cell.id}`} layers={GENE_GLYPHS[cell.id]} />
+        {cell.look === "locked" && (
+          <span className="gene-grid-lock">
+            <Glyph name="screen-lock" layers={SCREEN_GLYPHS.lock} />
+          </span>
         )}
-        <circle className="gene-grid-disc" cx={center} cy={center} r={radius} />
-        <TreeGlyph glyph="gene" />
-        {cell.look === "locked" && <TreeLock />}
-      </svg>
+      </span>
       <span className="gene-grid-name">
         <span>{translate(lang, `mutation.${cell.id}.name`)}</span>
       </span>

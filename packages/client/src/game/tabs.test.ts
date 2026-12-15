@@ -25,11 +25,16 @@ const at = (tier: number, inAlliance = true) => ({ tier, inAlliance });
 describe("le jeu par onglets (ADR 0062) : chaque onglet arrive avec sa mécanique", () => {
   it("au tout début, la cellule seule : pas de barre d'onglets", () => {
     expect(tabsOf(at(0))).toEqual(["cell"]);
-    expect(tabsOf(at(2))).toEqual(["cell"]);
+    expect(tabsOf(at(1))).toEqual(["cell"]);
   });
 
-  it("la première mutation ouvre la carte : deux onglets", () => {
-    expect(tabsOf(at(3))).toEqual(["cell", "map"]);
+  it("le premier choix de gènes ouvre Évoluer, sa grille (ADR 0112)", () => {
+    expect(tabsOf(at(2))).toEqual(["cell", "evolve"]);
+    expect(rubricsOf("evolve", at(2))).toEqual(["genes"]);
+  });
+
+  it("la première mutation ouvre la carte", () => {
+    expect(tabsOf(at(3))).toEqual(["cell", "map", "evolve"]);
     expect(rubricsOf("map", at(3))).toEqual(["chart"]);
   });
 

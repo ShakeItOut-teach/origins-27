@@ -58,7 +58,8 @@ sont de Claude, pas de lui. Ce qui n'est pas entre guillemets n'est pas de lui.
 2. **Les lignes s'ouvrent aux paliers 2, 8 et 11** (réponse 6), une à la fois, dans l'ordre.
 3. **Plus de tirage** (réponse 3) : le joueur voit toujours les quatre gènes de la ligne et prend
    ceux qu'il veut. Les ordres `chooseMutation` et `buyMutation` sont refusés (`noOffer`,
-   `noMoreMutations`, des codes que l'ancien site connaît) ; ils restent lisibles un temps pour un site resté ouvert sur l'ancienne version (C-16).
+   `noMoreMutations`, des codes que l'ancien site connaît) ; ils restent lisibles un temps pour
+   un site resté ouvert sur l'ancienne version (C-16).
 4. **Le prix d'une ligne est le carré du prix de la ligne d'avant** (réponses 2 et 5), pour les
    deux gènes ensemble. Le Plasmide garde sa baisse de prix (réponse 3).
 5. **La dernière ligne donne de gros avantages, et sa validation annonce l'APEX dans une
@@ -90,8 +91,13 @@ sont de Claude, pas de lui. Ce qui n'est pas entre guillemets n'est pas de lui.
   la ligne ouverte est la première qui en a moins de deux (conception, § 5). Rien n'est effacé.
 - **La lignée n'arrive qu'avec la ligne 3** (palier 11) : il faut la même colonne aux trois
   lignes.
+- **La fenêtre du palier 2 se ferme** comme toutes les autres (G-17) : le choix reste à faire
+  dans Évoluer › Gènes. L'onglet Évoluer, avec sa seule rubrique Gènes, arrive donc au palier 2
+  au lieu du palier 4, sinon un joueur qui ferme la fenêtre ne pourrait plus atteindre le
+  palier 3. La table de déblocage ne change pas : la rubrique suit `mutationChoice` (palier 2).
 - **L'annonce de l'APEX** passe par une fenêtre (G-16 : ce qui arrive au joueur et qu'il doit
-  voir), avec la gravure de sa lignée (ADR 0065).
+  voir), avec la gravure de sa lignée (ADR 0065). Elle attend qu'aucune autre fenêtre ne soit
+  ouverte (G-18).
 
 ## Avis de l'agent `equilibrage`
 
@@ -122,7 +128,8 @@ au journal d'équilibrage du 15/12/2026.
   (Flagelle −25 %, lignée −20 %). Ce n'est pas dans ce changement.
 - **Les gènes d'économie décident de l'APEX** : c'est une stratégie dominante.
 - **Les joueurs moins assidus reculent au classement** face aux organismes simulés (le joueur
-  de passage finit au rang 143,5 au lieu de 50) ; le pilleur ne sort des eaux que 7 saisons sur 10. Les organismes simulés sont à recaler dans un lot à part.
+  de passage finit au rang 143,5 au lieu de 50) ; le pilleur ne sort des eaux que sept saisons
+  sur dix. Les organismes simulés sont à recaler dans un lot à part.
 
 ## Mesure (règle C-17)
 
@@ -139,10 +146,10 @@ L'événement `genesChosen` (ligne, gènes) et le compteur `mutationsChosen` ; l
   `familyTroop` retirés ; la sauvegarde garde sa forme (version 26) : `mutationOffer` reste,
   toujours vide, jusqu'au retrait des anciens ordres.
 - `server` : l'ordre `chooseGenes` passe par le serveur, avec son test.
-- `client` : la grille, le gris, le cadenas, les deux traits, la confirmation, la fenêtre de
-  l'APEX ; la fenêtre du palier 2 choisit la ligne 1. La grille est une figure dessinée : la
-  règle G-02 de la charte ajoute `ui/GeneGrid.tsx` à la liste des fichiers où un `<svg>` est
-  permis (ses médaillons et ses deux traits, gravés comme ceux de l'arbre).
+- `client` : la grille (une icône gravée par gène, le cadenas gravé), le gris, les deux
+  traits, la confirmation, la fenêtre de l'APEX ; la fenêtre du palier 2 choisit la ligne 1.
+  La grille est une figure dessinée : la règle G-02 de la charte ajoute `ui/GeneGrid.tsx` à la
+  liste des fichiers où un `<svg>` est permis (ses médaillons et ses deux traits).
 - `bots` : les robots choisissent leurs gènes par `chooseGenes`.
-- Le dessin de l'arbre repris par la branche `centrosome-lisible` (pictogrammes et couleurs par
-  branche) sera repris dans la grille une fois cette branche fusionnée.
+- La grille a ses propres icônes gravées (`game/glyphsGenes.ts`) ; l'arbre des évolutions n'a plus
+  de gènes. La branche `centrosome-lisible`, qui redessine cet arbre, passe après celle-ci.

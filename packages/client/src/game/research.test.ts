@@ -5,11 +5,12 @@ import { gestureLabel } from "./gesture-stats";
 import { helpOnVisit, researchHelp, researchParts, toggleHelp } from "./research";
 
 describe("l'onglet Évoluer : une rubrique par façon de faire évoluer l'organisme", () => {
-  it("avant la première mutation à acheter, l'onglet n'existe pas", () => {
-    expect(researchParts(3)).toEqual([]);
+  it("avant le premier choix de gènes, l'onglet n'existe pas", () => {
+    expect(researchParts(1)).toEqual([]);
   });
 
-  it("palier 4 : les gènes, puisque l'on peut muter", () => {
+  it("palier 2 : la grille des gènes, avec le premier choix (ADR 0112)", () => {
+    expect(researchParts(2)).toEqual(["genes"]);
     expect(researchParts(4)).toEqual(["genes"]);
   });
 

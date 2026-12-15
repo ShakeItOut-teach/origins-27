@@ -6,7 +6,8 @@
 import type { Layer } from "./engrave";
 import { beads, blot, body, circle, dot, ellipse, spokes, star, stroke } from "./engrave";
 
-export type ScreenGlyph = "account" | "day" | "help" | "alert" | "tuto" | "events" | "close";
+export type ScreenGlyph =
+  "account" | "day" | "help" | "alert" | "tuto" | "events" | "close" | "lock";
 
 const BUOY_BANDS = [45, 135, 225, 315];
 const DEG = Math.PI / 180;
@@ -122,6 +123,14 @@ export const SCREEN_GLYPHS: Readonly<Record<ScreenGlyph, readonly Layer[]>> = {
     stroke("M15 5.4v8.4M33 5.4v8.4", 2.6),
     stroke(CALENDAR_DOTS, 2),
     body(star([24, 29.4], 7.6, 3.2), { wash: "gamboge", line: 1.6 }),
+  ],
+
+  // Fermé, pas encore ouvert (charte, G-07) : le cadenas gravé, son anse et sa serrure.
+  lock: [
+    stroke("M15 22v-6a9 9 0 0 1 18 0v6", 3.4),
+    body("M9 21h30v22H9z", { wash: "soft", hatch: { from: 56, cross: 70 } }),
+    dot(24, 30, 2.8),
+    stroke("M24 31v6", 2.6),
   ],
 
   // Fermer une fenêtre (charte, G-17) : la croix gravée, deux barres croisées.

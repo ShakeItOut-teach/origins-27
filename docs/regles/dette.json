@@ -8,7 +8,7 @@
       "packages/bots/src/human.ts › sortie": 7,
       "packages/bots/src/simulate.ts › simulate": 84,
       "packages/client/src/App.tsx › (sans nom)": 1,
-      "packages/client/src/App.tsx › App": 80,
+      "packages/client/src/App.tsx › App": 78,
       "packages/client/src/App.tsx › OrganelleSheet": 11,
       "packages/client/src/cell/draw.ts › drawScene": 58,
       "packages/client/src/cell/land.ts › drawLand": 7,
