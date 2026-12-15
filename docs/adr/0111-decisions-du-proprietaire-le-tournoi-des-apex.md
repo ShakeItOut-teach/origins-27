@@ -161,6 +161,19 @@ Il a répondu, mot pour mot :
 14. **Pas de contre entre les lignées** (30). Une lignée donne seulement sa part d'attaque et de
     défense à l'APEX ; l'armée décide bien plus que la lignée.
 
+Pour le pictogramme de l'APEX en unité, la session de la charte a montré au propriétaire une
+planche de maquettes (`capture\apex-unite\`) : C, sa gravure de la lignée réduite ; D, une
+silhouette tirée de cette gravure. Il a répondu, mot pour mot :
+
+> « Proposition C. Mais quand un APEX est dans l'armée, les cellules filles deviennent 2x plus
+> petites. »
+
+15. **L'APEX se montre par la gravure de sa lignée** (`public/apex/*.webp`), réduite dans les
+    listes. L'écran du tournoi l'affiche par un seul composant, `ApexEngraving`. La seconde
+    moitié de la réponse (les cellules filles deux fois plus petites dans une armée avec un APEX)
+    touche le rendu des armées : elle revient au lot de la planche de l'APEX en unité, avec son
+    propre ADR et la charte.
+
 ## Conséquences
 
 - Le plan (BP-05) dit « jour 27 » au lieu de « jours 26 et 27 ».
