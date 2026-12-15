@@ -288,7 +288,8 @@ pas un joueur.
 **Le coût.** Au plus 536 APEX (500 humains et 36 simulés), soit 143 380 rencontres. Le moteur
 prépare chaque APEX une fois (sa valeur contre chaque jeu de branches, ses troupes restantes pour
 chaque pourcentage de pertes) : une rencontre coûte alors quelques comparaisons. Ces mémoires
-sont propres à chaque APEX, bornées (au plus 64 jeux de branches et 202 pourcentages) et donnent le
+sont propres à chaque APEX, ne vivent que le temps du calcul d'un monde, gardent au plus quatre
+valeurs par adversaire (sa force, sa garde, ses restes en attaque et en défense) et donnent le
 même résultat qu'une rencontre calculée à neuf (un test le vérifie, règle `B-30`). `takeLosses`
 passe en temps borné (il retirait les cellules une à une) avec le même résultat, prouvé par un
 test de propriété (règle `B-22`). Mesuré dans les tests (PR 1) : un monde de 500 APEX humains,
