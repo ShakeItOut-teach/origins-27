@@ -70,7 +70,7 @@ export function CellCanvas(props: ComponentProps<typeof CellCanvasNow>) {
   );
 }
 
-/** La fenêtre qui annonce l'APEX, la dernière ligne de gènes prise (ADR 0111). */
+/** La fenêtre qui annonce l'APEX, la dernière ligne de gènes prise (ADR 0112). */
 export function ApexAnnounceSheet(props: ComponentProps<typeof ApexAnnounceNow>) {
   return <OnDemand part={apexAnnounce} props={props} sheet />;
 }
@@ -108,7 +108,7 @@ export function MapView(props: ComponentProps<typeof MapViewNow>) {
   return <OnDemand part={mapView} props={props} />;
 }
 
-/** La fenêtre des premiers gènes : elle n'existe qu'à partir de son palier (ADR 0111). */
+/** La fenêtre des premiers gènes : elle n'existe qu'à partir de son palier (ADR 0112). */
 export function MutationChoice(props: ComponentProps<typeof MutationChoiceNow>) {
   return <OnDemand part={mutationChoice} props={props} sheet />;
 }

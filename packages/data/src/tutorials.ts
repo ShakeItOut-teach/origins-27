@@ -141,7 +141,7 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   {
     id: "Mutate",
     ui: ["mutationChoice", "creatureTraits"],
-    // Toucher les gènes de la première ligne, les prendre, puis confirmer ce choix définitif (ADR 0111).
+    // Toucher les gènes de la première ligne, les prendre, puis confirmer ce choix définitif (ADR 0112).
     steps: [
       { touch: "mutation", times: BALANCE.geneGrid.perRow },
       touch("mutationTake"),

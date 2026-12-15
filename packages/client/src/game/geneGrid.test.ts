@@ -28,7 +28,7 @@ import {
   traitWord,
 } from "./geneGrid";
 
-/** La grille des gènes à l'écran (ADR 0111) : états, gènes touchés, traits, lignes fermées. */
+/** La grille des gènes à l'écran (ADR 0112) : états, gènes touchés, traits, lignes fermées. */
 const T0 = 1_800_000_000_000;
 const DAY = 86_400_000;
 

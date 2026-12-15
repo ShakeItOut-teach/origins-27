@@ -15,7 +15,7 @@ interface Props {
 }
 
 /**
- * La dernière ligne de gènes prise, une fenêtre annonce l'APEX (ADR 0111) : la lignée qui
+ * La dernière ligne de gènes prise, une fenêtre annonce l'APEX (ADR 0112) : la lignée qui
  * sortira des eaux. Elle écoute les évènements du jeu et attend qu'aucune autre fenêtre ne soit
  * ouverte (G-18) ; la fenêtre elle-même se charge à la demande (`ApexAnnounceSheet.tsx`).
  */

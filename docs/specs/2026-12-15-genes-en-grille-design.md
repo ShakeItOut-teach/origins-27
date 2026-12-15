@@ -1,6 +1,6 @@
 # Les gènes en grille : conception
 
-Date : 2026-12-15 · État : **demandé et tranché par le propriétaire** (ADR 0111). Les chiffres
+Date : 2026-12-15 · État : **demandé et tranché par le propriétaire** (ADR 0112). Les chiffres
 sont ceux de l'agent `equilibrage` (§ 6). Remplace, pour la façon de choisir les gènes, la
 conception du palier 8 (`2026-11-24-palier-8-genes-et-lignees-design.md`) : le tirage de trois
 mutations et l'achat d'un tirage au Plasmide disparaissent, et les cellules filles ne demandent
@@ -102,7 +102,7 @@ mise en ligne suivante, avec le champ `mutationOffer`.
 
 Prix en sucre, base 20 : 20, 400, 160 000, moins la baisse du Plasmide. Ligne 3 : Voracité
 +35 %, Essaimage −40 %, Dormance −25 %. L'avis complet et ce qui reste à trancher sont dans
-l'ADR 0111 ; les mesures avant et après dans le journal d'équilibrage du 15/12/2026.
+l'ADR 0112 ; les mesures avant et après dans le journal d'équilibrage du 15/12/2026.
 
 ## 7. La mesure (règle C-17)
 

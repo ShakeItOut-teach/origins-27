@@ -28,7 +28,7 @@ const choose = {
   order: { type: "chooseGenes", genes: ["thickWall", "swiftCilia"] },
 };
 
-describe("l'ordre chooseGenes passe par le serveur (ADR 0111)", () => {
+describe("l'ordre chooseGenes passe par le serveur (ADR 0112)", () => {
   it("deux gènes acceptés : la partie les garde, la ligne est payée, chacun est compté", async () => {
     const t = setup();
     t.states.set("joueur-1", { etat: atGrid(), version: 1 });

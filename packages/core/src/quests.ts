@@ -35,7 +35,7 @@ function seeded(seed: number, day: number, salt: number): Rng {
 /** Une quête n'est proposée que si le joueur peut vraiment la faire aujourd'hui. */
 function feasible(state: PlayerState, id: QuestId): boolean {
   if (BALANCE.quests.pool[id].tier > state.tier) return false;
-  // Muter : une ligne de la grille des gènes est ouverte aujourd'hui (ADR 0111).
+  // Muter : une ligne de la grille des gènes est ouverte aujourd'hui (ADR 0112).
   if (id === "mutate") return canChooseGenes(state);
   if (id === "upgradeStore") return state.organelles.vacuole < maxLevelOf(state, "vacuole");
   return true;

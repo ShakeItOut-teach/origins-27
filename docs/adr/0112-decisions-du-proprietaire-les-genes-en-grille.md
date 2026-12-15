@@ -1,4 +1,4 @@
-# ADR 0111 — Les décisions du propriétaire : les gènes en grille
+# ADR 0112 — Les décisions du propriétaire : les gènes en grille
 
 Date : 2026-12-15 · État : acceptée (demande et réponses du propriétaire du 15/12/2026).
 Remplace, pour la façon de choisir les gènes, la conception du palier 8

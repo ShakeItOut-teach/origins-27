@@ -19,7 +19,7 @@
 
 /*
  * Posée dans la page : la grille des gènes reste entière à l'écran, et seul le bouton qui prend
- * la ligne reste collé en bas (ADR 0111).
+ * la ligne reste collé en bas (ADR 0112).
  */
 .tree-detail.is-still {
   position: static;

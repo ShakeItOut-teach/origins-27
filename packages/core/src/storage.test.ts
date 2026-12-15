@@ -108,7 +108,7 @@ describe("tout ce qui s'achète tient dans la réserve", () => {
         });
       });
     }
-    // Chaque ligne de la grille des gènes ouverte à ce palier tient dans la réserve (ADR 0111).
+    // Chaque ligne de la grille des gènes ouverte à ce palier tient dans la réserve (ADR 0112).
     for (let row = 1; row <= GENE_ROWS; row++) {
       if (rowTier(row) <= tier) fits(`gènes, ligne ${String(row)}`, rowPrice(state, row));
     }

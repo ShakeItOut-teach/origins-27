@@ -36,7 +36,7 @@ describe("MutationCards", () => {
     expect(html({})).not.toContain("mutation-share");
   });
 
-  it("un gène touché dit le trait qu'il ouvrira, dans l'ordre du toucher (ADR 0111)", () => {
+  it("un gène touché dit le trait qu'il ouvrira, dans l'ordre du toucher (ADR 0112)", () => {
     const out = html({}, "fr", ["thrift", "thickWall"]);
     expect(out).toMatch(/data-testid="mutation-trait-thrift">1er trait</);
     expect(out).toMatch(/data-testid="mutation-trait-thickWall">2e trait</);

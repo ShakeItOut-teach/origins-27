@@ -67,7 +67,7 @@ export const UpdatesSchema = z
 export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
-  // La grille des gènes (ADR 0111) : avec la rubrique Gènes de l’onglet Évoluer.
+  // La grille des gènes (ADR 0112) : avec la rubrique Gènes de l’onglet Évoluer.
   { id: "genesGrid", date: "2026-12-15", shows: "hunt" },
   // Le nouvel APEX (BP-04) : seulement pour qui a la course, au palier où elle existe.
   { id: "apexAllLevels", date: "2026-12-15", shows: "apexRace" },

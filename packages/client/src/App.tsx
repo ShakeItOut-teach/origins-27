@@ -298,7 +298,7 @@ export function App({
   const chestsReady = (quests?.items ?? []).filter(
     (quest) => !quest.claimed && quest.progress >= quest.target,
   ).length;
-  // Une ligne de gènes à prendre : la rubrique Gènes de l'onglet Évoluer le signale (ADR 0111).
+  // Une ligne de gènes à prendre : la rubrique Gènes de l'onglet Évoluer le signale (ADR 0112).
   const mutationReady = show("hunt") && geneRowReady(state);
   const choosing = !news.shown && firstRowChoice(state, show("mutationChoice"));
 

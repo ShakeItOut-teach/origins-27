@@ -51,7 +51,7 @@ export type GameEvent =
     }
   | { readonly type: "tierReached"; readonly at: number; readonly tier: number }
   /**
-   * Les gènes pris dans une ligne de la grille (ADR 0111), dans l'ordre du joueur, et ce que la
+   * Les gènes pris dans une ligne de la grille (ADR 0112), dans l'ordre du joueur, et ce que la
    * ligne a coûté, en millionièmes de sa ressource. La dernière ligne annonce l'APEX.
    */
   | {

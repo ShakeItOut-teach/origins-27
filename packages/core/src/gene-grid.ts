@@ -1,5 +1,5 @@
 /**
- * La grille des gènes (ADR 0111) : trois lignes de quatre gènes, une colonne par famille. Le
+ * La grille des gènes (ADR 0112) : trois lignes de quatre gènes, une colonne par famille. Le
  * joueur prend deux gènes par ligne, pour toujours ; les deux autres sont écartés. Les lignes
  * s'ouvrent une à une, à leur palier. Le prix d'une ligne est le carré de celui de la ligne
  * d'avant. Aucun tirage : les quatre gènes de la ligne sont toujours là (ADR 0018).

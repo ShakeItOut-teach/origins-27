@@ -59,7 +59,7 @@ describe("le Centrosome : ce qu'on peut faire naître d'abord, les cellules ferm
   const open = shown.filter((id) => troopUnlocked(state, id));
   const locked = shown.filter((id) => !troopUnlocked(state, id));
 
-  it("une ligne et un « +1 » par cellule fille ouverte ; sans gènes à attendre, aucune fermée (ADR 0111)", () => {
+  it("une ligne et un « +1 » par cellule fille ouverte ; sans gènes à attendre, aucune fermée (ADR 0112)", () => {
     expect(open.length).toBeGreaterThan(2);
     expect(locked).toEqual([]);
     const html = panel(state);

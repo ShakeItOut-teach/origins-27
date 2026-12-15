@@ -1,5 +1,5 @@
 /*
- * La fenêtre qui annonce l'APEX (ApexAnnounce.tsx, ADR 0111) : le titre et la croix gravée en
+ * La fenêtre qui annonce l'APEX (ApexAnnounce.tsx, ADR 0112) : le titre et la croix gravée en
  * haut, la phrase, la gravure de la lignée, puis son nom et ce qu'elle est.
  */
 .apex-announce {

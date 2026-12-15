@@ -214,7 +214,7 @@ describe("palier 12 : la course à l'APEX", () => {
       ...apexRewardFor(1),
     });
     // Tout au rang 20 au jour 25, le jour du grand pilleur avec six gènes (ADR 0108 12A, ADR
-    // 0111) : il prend pied au jour 26, avec les premiers organismes simulés, parmi les dix premiers.
+    // 0112) : il prend pied au jour 26, avec les premiers organismes simulés, parmi les dix premiers.
     const due = player(25);
     const landed = land(due);
     const place = apexArrivals(due, due.now + RULES.hours * HOUR) + 1;

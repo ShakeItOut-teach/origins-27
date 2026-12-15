@@ -1,5 +1,5 @@
 /**
- * La part des espèces par mutation (QV-18, ADR 0082) : sous un gène de la grille (ADR 0111),
+ * La part des espèces par mutation (QV-18, ADR 0082) : sous un gène de la grille (ADR 0112),
  * « 38 % des espèces l'ont choisi cette saison ». Ne comptent que les joueurs, par leurs ordres acceptés
  * (les rivaux simulés n'ont pas de mutation, règle B-26). Personne n'est nommé, et rien ne se
  * montre sous `MUTATION_SHARE.minPlayers` joueurs ayant choisi.

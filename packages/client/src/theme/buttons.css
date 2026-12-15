@@ -1,7 +1,7 @@
 /*
  * Les sortes de bouton qui n'ont pas encore leur place dans app.css (charte, G-10). La sorte
  * « danger » : fond papier, texte et filet garance, seulement dans une confirmation en deux
- * temps (règle F-13), comme « Prendre pour toujours » dans le choix des gènes (ADR 0111).
+ * temps (règle F-13), comme « Prendre pour toujours » dans le choix des gènes (ADR 0112).
  */
 .button.button-danger {
   border-color: var(--madder);

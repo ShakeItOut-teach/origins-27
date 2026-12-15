@@ -1,5 +1,5 @@
 /**
- * Textes français : la grille des gènes (ADR 0111). Trois lignes de gènes, une colonne par
+ * Textes français : la grille des gènes (ADR 0112). Trois lignes de gènes, une colonne par
  * famille ; on prend des gènes ligne après ligne, pour toujours ; deux traits relient les choix ;
  * la dernière ligne annonce l'APEX. Aucun chiffre d'équilibrage n'est écrit ici : il entre par
  * un paramètre (règle B-24).

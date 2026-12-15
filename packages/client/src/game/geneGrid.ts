@@ -1,5 +1,5 @@
 /**
- * La grille des gènes vue de l'écran (ADR 0111) : trois lignes de quatre gènes, une colonne par
+ * La grille des gènes vue de l'écran (ADR 0112) : trois lignes de quatre gènes, une colonne par
  * famille. Ce module met l'état du moteur en forme pour le dessin : l'état de chaque ligne et de
  * chaque gène, les gènes que le joueur touche avant de les prendre, les deux traits qui relient
  * ses choix d'une ligne à l'autre, et ce qu'une ligne fermée attend. Aucune règle de jeu ici :

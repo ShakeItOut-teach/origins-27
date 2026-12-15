@@ -32,7 +32,7 @@ export const OrderSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("harvest"), taps: z.number().int().min(1).max(100) }),
   z.strictObject({ type: z.literal("build"), organelle: z.enum(ORGANELLE_IDS) }),
   z.strictObject({ type: z.literal("upgrade"), organelle: z.enum(ORGANELLE_IDS) }),
-  /** Ancien choix d'une mutation tirée : refusé depuis la grille (ADR 0111), lu pour un vieux site. */
+  /** Ancien choix d'une mutation tirée : refusé depuis la grille (ADR 0112), lu pour un vieux site. */
   z.strictObject({ type: z.literal("chooseMutation"), mutation: z.enum(MUTATION_IDS) }),
   /** Un lieu est désigné par sa case : « colonne:ligne ». */
   z.strictObject({
@@ -54,11 +54,11 @@ export const OrderSchema = z.discriminatedUnion("type", [
   }),
   z.strictObject({ type: z.literal("strikeHunt") }),
   z.strictObject({ type: z.literal("cancelHunt") }),
-  /** Ancien achat d'un tirage : refusé depuis la grille (ADR 0111), lu pour un vieux site. */
+  /** Ancien achat d'un tirage : refusé depuis la grille (ADR 0112), lu pour un vieux site. */
   z.strictObject({ type: z.literal("buyMutation") }),
   /**
    * Prendre les gènes de la ligne ouverte de la grille, dans l'ordre du joueur : le premier
-   * prolonge son premier trait, le second son second (ADR 0111).
+   * prolonge son premier trait, le second son second (ADR 0112).
    */
   z.strictObject({
     type: z.literal("chooseGenes"),

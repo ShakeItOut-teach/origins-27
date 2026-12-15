@@ -463,7 +463,7 @@ s'applique au code neuf.
   (l'icône gravée), `ui/icons.tsx` (les signes des ressources et des proies) et quatre figures : `ui/SporeChest.tsx`
   (le coffre, § 7), `ui/RivalVignette.tsx` (le portrait du rival), `ui/ResearchTree.tsx` (les
   traits de l'arbre) et `ui/GeneGrid.tsx` (les médaillons et les deux traits de la grille des
-  gènes, ADR 0111). `ui/TreeGlyph.tsx` reste toléré tant que G-01 n'est pas soldée. La silhouette
+  gènes, ADR 0112). `ui/TreeGlyph.tsx` reste toléré tant que G-01 n'est pas soldée. La silhouette
   faite main de `ui/SeasonGate.tsx` est un écart. — _Machine, à construire._
 - **G-03 — Jamais d'émoji ni de caractère-dessin pour dire une chose.** Ni dans un texte du jeu, ni
   dans un écran : pas de flèche (→ ← ↑ ↓), de croix (× ✕), de coche (✓), d'étoile (★), de rond

@@ -1,5 +1,5 @@
 /**
- * Comment un robot choisit ses gènes dans la grille (ADR 0111), toujours de la même façon. Il suit
+ * Comment un robot choisit ses gènes dans la grille (ADR 0112), toujours de la même façon. Il suit
  * un plan, une paire par ligne : les gènes d'économie pour la plupart des joueurs ; le grand
  * pilleur prend la Division rapide et les Harpons à la deuxième ligne (journal d'équilibrage,
  * 15/12/2026). Une paire déjà entamée (une ancienne partie) se complète par les premiers gènes

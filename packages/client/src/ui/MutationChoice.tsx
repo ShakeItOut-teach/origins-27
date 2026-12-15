@@ -14,7 +14,7 @@ import { GeneRowTake } from "./GeneRowTake";
 import "./MutationChoice.css";
 
 /**
- * La fenêtre de la première ligne de gènes (ADR 0111) : quatre gènes, on en touche deux, le
+ * La fenêtre de la première ligne de gènes (ADR 0112) : quatre gènes, on en touche deux, le
  * premier touché ouvre le premier trait. Sortie d'`App.tsx` (C-03).
  */
 interface ChoiceProps {

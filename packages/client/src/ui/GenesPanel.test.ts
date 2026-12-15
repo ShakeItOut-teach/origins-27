@@ -12,7 +12,7 @@ import { MutationChoice } from "./MutationChoice";
 import type { GameStore } from "../game/store";
 
 /**
- * La grille des gènes à l'écran (ADR 0111) : la rubrique Gènes, le bloc qui prend une ligne, la
+ * La grille des gènes à l'écran (ADR 0112) : la rubrique Gènes, le bloc qui prend une ligne, la
  * fenêtre de la première ligne et celle de l'APEX.
  */
 const T0 = 1_800_000_000_000;

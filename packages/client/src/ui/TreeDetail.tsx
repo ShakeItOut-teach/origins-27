@@ -6,7 +6,7 @@ interface Props {
   /** L'étiquette du niveau (« 2/10 »), à côté du titre, ou rien. */
   readonly tag: string | null;
   readonly testId: string;
-  /** Posée dans la page au lieu d'être collée en bas (la grille des gènes, ADR 0111). */
+  /** Posée dans la page au lieu d'être collée en bas (la grille des gènes, ADR 0112). */
   readonly still?: boolean;
   readonly children: ReactNode;
 }

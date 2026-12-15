@@ -83,7 +83,7 @@ const ROW_1: MutationId[] = ["fastMetabolism", "digestivePouch", "swiftCilia", "
 const ROW_2: MutationId[] = ["thrift", "harpoon", "quickDivision", "armorPlates"];
 const ROW_3: MutationId[] = ["voracity", "swarming", "flagellum", "dormancy"];
 
-describe("la grille des gènes (ADR 0111)", () => {
+describe("la grille des gènes (ADR 0112)", () => {
   it("trois lignes de quatre gènes, une colonne par famille, aux paliers 2, 8 et 11", () => {
     expect([1, 2, 3].map(rowGenes)).toEqual([ROW_1, ROW_2, ROW_3]);
     for (let row = 1; row <= GENE_ROWS; row += 1) {

@@ -129,7 +129,7 @@ describe("palier 10 : les rangs supérieurs", () => {
     }
   });
 
-  it("le rang 3 recherché ouvre les cellules filles de rang 3, sans gène (ADR 0111)", () => {
+  it("le rang 3 recherché ouvre les cellules filles de rang 3, sans gène (ADR 0112)", () => {
     // Lot 3 (ADR 0104, décision 6B) : plus de date ; le rang 3 vient de la recherche au Réticulum.
     const predation: MutationId[] = ["digestivePouch", "harpoon", "swarming"];
     const early = { ...player(13, predation), troopRank: 2 };

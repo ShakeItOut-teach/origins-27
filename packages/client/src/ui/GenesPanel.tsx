@@ -27,7 +27,7 @@ interface Props {
 }
 
 /**
- * Les gènes (ADR 0111) : la grille entière, trois lignes de quatre gènes, une colonne par
+ * Les gènes (ADR 0112) : la grille entière, trois lignes de quatre gènes, une colonne par
  * famille. Dans la ligne ouverte, toucher un gène le choisit (le premier touché ouvre le premier
  * trait) ; « Prendre » demande la confirmation. Le détail du gène touché suit la grille ; le
  * bouton qui prend la ligne reste collé en bas de l'écran (ADR 0085).

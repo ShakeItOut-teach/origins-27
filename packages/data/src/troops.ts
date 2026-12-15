@@ -23,7 +23,7 @@ export const TroopSchema = z.strictObject({
   rank: positiveInt,
   /**
    * Sa famille, qui dit son rôle et sa teinte. Elle ne demande plus de gènes : une cellule fille
-   * s'ouvre par son palier, son rang et sa branche (ADR 0111). `null` : aucune.
+   * s'ouvre par son palier, son rang et sa branche (ADR 0112). `null` : aucune.
    */
   family: z.enum(GENE_FAMILIES).nullable(),
   cost: CostSchema,

@@ -1,6 +1,6 @@
 import type { frGenes } from "../fr/genes";
 
-/** English texts: the gene grid (ADR 0111). */
+/** English texts: the gene grid (ADR 0112). */
 export const enGenes = {
   "genes.take": "Take these {n} genes",
   "genes.takeOne": "Take this gene",

@@ -39,7 +39,7 @@ export const MutationSchema = z.strictObject({
   trait: z.enum(TRAIT_IDS),
   /** Sa famille, sa colonne de la grille : trois gènes d'une même famille ouvrent une lignée. */
   family: z.enum(GENE_FAMILIES),
-  /** Sa ligne dans la grille des gènes (ADR 0111) : la ligne s'ouvre à son palier. */
+  /** Sa ligne dans la grille des gènes (ADR 0112) : la ligne s'ouvre à son palier. */
   row: GeneRowSchema,
 });
 

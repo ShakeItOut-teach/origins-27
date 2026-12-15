@@ -73,7 +73,7 @@ describe("les rangs supérieurs en deux temps (lot 3)", () => {
     expect(units(20).bricks).toBeGreaterThan(553_000);
     expect(units(20).bricks).toBeLessThan(555_000);
     // Le rang 20 dure un peu moins de deux journées brutes (au lieu de trente jours ; +20 % par
-    // rang depuis la grille des gènes, ADR 0111).
+    // rang depuis la grille des gènes, ADR 0112).
     expect(levelDuration(state, "nucleus", 20)).toBeGreaterThan(1.8 * DAY_MS);
     expect(levelDuration(state, "nucleus", 20)).toBeLessThan(1.95 * DAY_MS);
   });

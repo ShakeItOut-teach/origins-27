@@ -183,7 +183,7 @@ export async function playOrder(
     });
   }
   // Les gènes pris comptent dans la part des espèces de la saison (QV-18) : deux au plus, une
-  // ligne de la grille (ADR 0111), donc deux appels au plus.
+  // ligne de la grille (ADR 0112), donc deux appels au plus.
   for (const picked of chosenGenes(reply)) {
     later(deps, "noter_mutation", {
       p_saison: deps.seasonId,

@@ -25,7 +25,7 @@ interface Props {
 }
 
 /**
- * La grille des gènes, gravée (ADR 0111) : une colonne par famille, la première ligne en haut.
+ * La grille des gènes, gravée (ADR 0112) : une colonne par famille, la première ligne en haut.
  * Chaque gène est un médaillon ; son état se lit à sa forme et à un mot, jamais à la seule
  * couleur (G-07, G-57) : pris (fond encre, son trait), touché (fond bleu, cerclé de pointillés),
  * écarté (pointillé, « Écarté »), fermé (cadenas, pointillé, et la phrase qui dit quand la ligne

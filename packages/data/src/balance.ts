@@ -20,7 +20,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   upgrade: { costGrowthPercent: 160, timeGrowthPercent: 150 },
   organelles: ORGANELLES,
   /**
-   * Les douze gènes, rangés dans la grille (ADR 0111) : une colonne par famille, une ligne par
+   * Les douze gènes, rangés dans la grille (ADR 0112) : une colonne par famille, une ligne par
    * rang. La ligne 1 ne parle que de ce qui existe au palier 2 ; la ligne 3 donne les gros
    * avantages. La Poche digestive est de la Prédation, la Voracité du Métabolisme.
    */
@@ -51,7 +51,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     dormancy: { stat: "upkeep", percent: -25, trait: "cyst", family: "resilience", row: 3 },
   },
   /**
-   * La grille des gènes (ADR 0111) : les paliers où s'ouvrent ses lignes, les gènes pris par
+   * La grille des gènes (ADR 0112) : les paliers où s'ouvrent ses lignes, les gènes pris par
    * ligne, et le prix d'une ligne, le carré de celui de la ligne d'avant (base, base², base⁴).
    */
   geneGrid: { rowTiers: [2, 8, 11], perRow: 2, price: { resource: "sugar", base: 20 } },
@@ -266,7 +266,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     /**
      * Les organismes simulés imitent des joueurs : le premier prend pied au début du jour 26, le
      * premier jour où le meilleur joueur le peut avec six gènes (tout au rang 20 au jour 25, puis
-     * 24 heures ; ADR 0111).
+     * 24 heures ; ADR 0112).
      * Douze par jour ensuite : le grand pilleur arrive parmi les dix premiers, le joueur présent
      * (jour 27) dans les cinquante premiers. Mesures : journal d'équilibrage (15/12/2026).
      */

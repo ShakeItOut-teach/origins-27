@@ -3432,7 +3432,7 @@ des eaux coûte 200 000 de sucre au lieu de 20 000 ; les organismes simulés sor
 jour 25, douze par jour. Ce qu'il a bâti, ses chantiers en cours et une place déjà obtenue
 restent. Aucune saison réelle n'est ouverte aujourd'hui.
 
-## 2026-12-15 — Les gènes en grille : le sucre au carré, la ligne 3 relevée (ADR 0111)
+## 2026-12-15 — Les gènes en grille : le sucre au carré, la ligne 3 relevée (ADR 0112)
 
 **Intentions.** La ligne 1 se paie dans la première minute du palier 2 ; la ligne 3 est un vrai
 achat au jour 17, qui tient dans la réserve de tous. Les cibles de l'ADR 0108 (12A) et des petits

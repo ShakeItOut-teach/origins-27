@@ -27,7 +27,7 @@ const STATE_TEXTS: Readonly<Record<Exclude<GeneLook, "locked">, TextKey>> = {
 };
 
 /**
- * Le détail du gène touché, sous la grille (ADR 0111) : ce qu'il fait, son état (pris, touché,
+ * Le détail du gène touché, sous la grille (ADR 0112) : ce qu'il fait, son état (pris, touché,
  * libre, écarté, ou ce qu'attend sa ligne) ; à partir du palier des familles, sa famille et sa
  * lignée, que trois gènes de la même colonne ouvrent. Elle est posée dans la page : la grille
  * reste entière à l'écran.

@@ -150,7 +150,7 @@ describe("les lignées", () => {
 describe("les cellules filles de rang 2", () => {
   const two: MutationId[] = ["voracity", "harpoon"];
 
-  it("il faut le palier 8 et le rang 2 recherché, aucun gène (ADR 0111)", () => {
+  it("il faut le palier 8 et le rang 2 recherché, aucun gène (ADR 0112)", () => {
     expect(troopUnlocked(player(8), "hunter")).toBe(true);
     // Sans la recherche du rang 2 au Réticulum (lot 3), rien ne s'ouvre.
     expect(troopUnlocked({ ...player(8, two), troopRank: 1 }, "toxic")).toBe(false);

@@ -14,7 +14,7 @@ interface Props {
 }
 
 /**
- * La fenêtre qui annonce l'APEX (ADR 0111) : la lignée, sa gravure (ADR 0065) et son nom. Elle
+ * La fenêtre qui annonce l'APEX (ADR 0112) : la lignée, sa gravure (ADR 0065) et son nom. Elle
  * se ferme par la croix gravée, Échap ou un toucher sur le voile (G-17). Chargée à la demande
  * (règle F-15) : elle ne sert qu'une fois par saison.
  */

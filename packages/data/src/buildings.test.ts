@@ -82,7 +82,7 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
       expect(BALANCE.organelles[organelle].tier, order).toBeLessThanOrEqual(tierOf(type));
     }
     // La première ligne des gènes mène le tutoriel au palier 3 : l'ordre ne demande rien ; le
-    // moteur demande le Plasmide aux lignes suivantes (ADR 0111).
+    // moteur demande le Plasmide aux lignes suivantes (ADR 0112).
     expect(ORDER_HOMES.chooseGenes).toBeUndefined();
     expect(ORDER_HOMES.releaseCompanion).toBeUndefined();
   });

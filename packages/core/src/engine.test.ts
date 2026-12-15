@@ -81,7 +81,7 @@ function atTier1(seed = 7): PlayerState {
 }
 
 /** Un joueur qui vient d'atteindre le palier 2, avec ses trois organites du palier 1. */
-/** Deux gènes de la première ligne de la grille (ADR 0111). */
+/** Deux gènes de la première ligne de la grille (ADR 0112). */
 const FIRST_GENES: Order = { type: "chooseGenes", genes: ["swiftCilia", "thickWall"] };
 
 function atTier2(seed = 7): PlayerState {

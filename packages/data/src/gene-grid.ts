@@ -1,5 +1,5 @@
 /**
- * La grille des gènes (ADR 0111) : trois lignes de quatre gènes, une colonne par famille. Le
+ * La grille des gènes (ADR 0112) : trois lignes de quatre gènes, une colonne par famille. Le
  * schéma de ses réglages, et la règle qui la tient pleine : à chaque ligne, un gène par famille.
  */
 import { z } from "zod";

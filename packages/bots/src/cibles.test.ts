@@ -165,7 +165,7 @@ describe("cibles d'équilibrage du palier 4 (troupes et chasse)", () => {
   });
 
   it("un joueur qui ne touche jamais la proie progresse quand même, plus lentement", () => {
-    // La deuxième ligne de gènes attend le palier 8 (ADR 0111) : la progression du palier 4 se
+    // La deuxième ligne de gènes attend le palier 8 (ADR 0112) : la progression du palier 4 se
     // mesure à la première chasse gagnée.
     for (const seed of SEEDS) {
       const report = played(PROFILES.debutant, seed, 12 * HOUR, HUNT_WON);

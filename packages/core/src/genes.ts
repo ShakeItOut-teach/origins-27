@@ -1,5 +1,5 @@
 /**
- * Les gènes : chaque mutation appartient à une famille, une colonne de la grille (ADR 0111).
+ * Les gènes : chaque mutation appartient à une famille, une colonne de la grille (ADR 0112).
  * Trois gènes d'une famille ouvrent sa lignée, qui apporte un avantage durable ; les familles
  * désignent aussi la lignée de l'APEX. Les cellules filles ne demandent plus de gènes.
  */
@@ -37,7 +37,7 @@ export function lineagePercent(state: PlayerState, stat: StatId): number {
 /**
  * Le joueur peut-il faire naître cette sorte de cellule fille ? Son palier, sa branche pour une
  * troupe des 27 chemins, et son rang, acquis par la recherche au Réticulum (lot 3). Les gènes
- * ne comptent plus : ils désignent l'APEX (ADR 0111).
+ * ne comptent plus : ils désignent l'APEX (ADR 0112).
  */
 export function troopUnlocked(state: PlayerState, troop: TroopId): boolean {
   return (

@@ -80,7 +80,7 @@ export interface Report {
   readonly seed: number;
   /** Secondes de jeu avant d'atteindre chaque palier (index = palier). `null` : jamais atteint. */
   readonly tierSeconds: readonly (number | null)[];
-  /** Secondes avant le choix de la première ligne de gènes (ADR 0111). */
+  /** Secondes avant le choix de la première ligne de gènes (ADR 0112). */
   readonly mutationSeconds: number | null;
   /** Secondes avant l'envoi de la première expédition. */
   readonly firstExpeditionSeconds: number | null;
