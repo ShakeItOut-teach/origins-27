@@ -3,6 +3,7 @@
  * chacun rencontre chaque autre une fois (décision 1), et le classement se déduit des entrées. Le
  * serveur ne garde que les entrées ; le moteur refait le même classement partout (règle B-03).
  */
+import { BANNER_IDS } from "@o27/data";
 import type { ApexLineage, BannerId } from "@o27/data";
 import { fighterMeeting, tournamentFighter } from "./tournament";
 import type { TournamentEntry } from "./tournament";
@@ -27,8 +28,23 @@ export interface TournamentStanding {
   readonly rank: number;
 }
 
+/** Une alliance au tournoi : la somme des points de ses APEX humains (décision 4). */
+export interface BannerStanding {
+  readonly banner: BannerId;
+  readonly points: number;
+  /** Ses APEX humains. */
+  readonly apexes: number;
+  /** Le rang de son meilleur APEX. */
+  readonly best: number;
+  readonly rank: number;
+}
+
 export interface WorldTournament {
   readonly standings: readonly TournamentStanding[];
+  /** Les alliances qui ont au moins un APEX humain, la gagnante d'abord. */
+  readonly banners: readonly BannerStanding[];
+  /** L'alliance qui gagne le monde ; `null` si aucune n'a d'APEX humain. */
+  readonly winner: BannerStanding | null;
   /** Le meilleur APEX humain : celui du Hall of Fame. */
   readonly champion: TournamentStanding | null;
   /** Le nombre de rencontres jouées. */
@@ -77,6 +93,30 @@ function byRank(one: TournamentStanding, other: TournamentStanding): number {
   return other.points - one.points || one.landedAt - other.landedAt || one.slot - other.slot;
 }
 
+/**
+ * Le score des alliances : leurs APEX humains seulement (un organisme simulé ne compte jamais,
+ * décision 9 ; un APEX sans alliance joue pour lui seul, décision 4). À égalité, la bannière
+ * qui a l'APEX le mieux classé (choix de Claude, spécification du tournoi, partie 10) : deux APEX
+ * n'ont jamais le même rang, deux bannières jamais la même place.
+ */
+function bannerStandings(standings: readonly TournamentStanding[]): BannerStanding[] {
+  const rows: Omit<BannerStanding, "rank">[] = [];
+  for (const banner of BANNER_IDS) {
+    const members = standings.filter((row) => row.human && row.banner === banner);
+    const first = members[0];
+    if (first === undefined) continue;
+    rows.push({
+      banner,
+      points: members.reduce((sum, row) => sum + row.points, 0),
+      apexes: members.length,
+      best: first.rank,
+    });
+  }
+  return rows
+    .sort((one, other) => other.points - one.points || one.best - other.best)
+    .map((row, index) => ({ ...row, rank: index + 1 }));
+}
+
 /** Le tournoi d'un monde, à la fermeture. */
 export function worldTournament(input: WorldTournamentInput): WorldTournament {
   const entries = participants(input);
@@ -93,8 +133,11 @@ export function worldTournament(input: WorldTournamentInput): WorldTournament {
     rank: 0,
   }));
   const standings = rows.sort(byRank).map((row, index) => ({ ...row, rank: index + 1 }));
+  const banners = bannerStandings(standings);
   return {
     standings,
+    banners,
+    winner: banners[0] ?? null,
     champion: standings.find((row) => row.human) ?? null,
     meetings,
   };
