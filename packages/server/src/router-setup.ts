@@ -86,6 +86,28 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   db.answer("regler_attaque", () => true);
 }
 
+/** Ce que la fausse base garde : parties et ordres traités. */
+interface Kept {
+  readonly states: Map<string, { etat: unknown; version: number }>;
+  readonly outcomes: Map<string, unknown>;
+}
+
+/** `enregistrer` : la version vérifiée, l'ordre noté une fois, la partie écrite d'un coup. */
+function answerSave(db: FakeDb, { states, outcomes }: Kept): void {
+  db.answer("enregistrer", (a) => {
+    const player = String(a.p_joueur);
+    const current = states.get(player)?.version ?? 0;
+    if (current !== a.p_version_attendue) return false;
+    if (a.p_ordre !== null) {
+      const key = `${player}/${typeof a.p_ordre === "string" ? a.p_ordre : ""}`;
+      if (outcomes.has(key)) return false;
+      outcomes.set(key, a.p_resultat);
+    }
+    states.set(player, { etat: a.p_etat, version: current + 1 });
+    return true;
+  });
+}
+
 /** Une fausse base qui se comporte comme la vraie pour une partie : versions, ordres, places. */
 export function setup() {
   const db = createFakeDb();
@@ -106,18 +128,7 @@ export function setup() {
     return { data: found === undefined ? null : { resultat: found }, error: null };
   });
   db.answer("prendre_place", () => slots++);
-  db.answer("enregistrer", (a) => {
-    const player = String(a.p_joueur);
-    const current = states.get(player)?.version ?? 0;
-    if (current !== a.p_version_attendue) return false;
-    if (a.p_ordre !== null) {
-      const key = `${player}/${typeof a.p_ordre === "string" ? a.p_ordre : ""}`;
-      if (outcomes.has(key)) return false;
-      outcomes.set(key, a.p_resultat);
-    }
-    states.set(player, { etat: a.p_etat, version: current + 1 });
-    return true;
-  });
+  answerSave(db, { states, outcomes });
   answerTheRest(db, worlds);
 
   const auth = createFakeAuth(db.calls, {
