@@ -1,4 +1,4 @@
-import { troopShown, troopUnlocked } from "@o27/core";
+import { troopShown } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { useState } from "react";
 import { TROOP_IDS } from "@o27/data";
@@ -36,7 +36,7 @@ interface Props {
 export function CentrosomePanel({ state, lang, onOrder, onResearch }: Props) {
   // À son palier ; une troupe des 27 chemins, seulement avec sa branche (RJ-04).
   const shown = TROOP_IDS.filter((id) => troopShown(state, id));
-  const isOpen = (id: TroopId): boolean => troopUnlocked(state, id);
+  const isOpen = (id: TroopId): boolean => troopShown(state, id);
   const { open, closed } = splitTroops(shown, isOpen);
   // La cellule fille que le joueur a touchée ; sa fiche s'ouvre, la barre du bas montre ses boutons.
   const [chosen, setChosen] = useState<TroopId | null>(null);

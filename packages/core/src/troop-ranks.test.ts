@@ -11,7 +11,7 @@ import {
   createPlayer,
   rankNeeds,
   rankResearchOffer,
-  troopUnlocked,
+  troopShown,
 } from "./index";
 import type { PlayerState } from "./index";
 import { researchMs } from "./buildings";
@@ -71,10 +71,8 @@ describe("les rangs des cellules filles (lot 3)", () => {
     const state = player(1);
     expect(state.troopRank).toBe(1);
     expect(state.rankResearch).toBeNull();
-    expect(troopUnlocked(state, "hunter")).toBe(true);
-    expect(troopUnlocked({ ...state, mutations: ["digestivePouch", "harpoon"] }, "toxic")).toBe(
-      false,
-    );
+    expect(troopShown(state, "hunter")).toBe(true);
+    expect(troopShown({ ...state, mutations: ["digestivePouch", "harpoon"] }, "toxic")).toBe(false);
   });
 
   it("le refus nomme les organites du rang suivant qui ne sont pas au niveau", () => {
@@ -123,9 +121,9 @@ describe("les rangs des cellules filles (lot 3)", () => {
     ]);
     const later = advance(done.state, done.state.now + DAY_MS);
     expect(later.events.some((event) => event.type === "troopRankDone")).toBe(false);
-    expect(
-      troopUnlocked({ ...done.state, mutations: ["digestivePouch", "harpoon"] }, "toxic"),
-    ).toBe(true);
+    expect(troopShown({ ...done.state, mutations: ["digestivePouch", "harpoon"] }, "toxic")).toBe(
+      true,
+    );
   });
 
   it("en une fois ou par étapes, la même partie : le temps ne recule jamais", () => {

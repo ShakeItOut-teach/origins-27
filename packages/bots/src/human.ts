@@ -36,7 +36,7 @@ import {
   researchOffer,
   shareOffer,
   techLevel,
-  troopUnlocked,
+  troopShown,
   upkeepRate,
   cellDistance,
   visiblePlaces,
@@ -242,7 +242,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     const budget = upkeepBudget(state);
     // La cellule de plus haut rang que ses gènes lui ouvrent.
     const rank2 = TROOP_IDS.filter(
-      (id) => BALANCE.troops[id].family !== null && troopUnlocked(state, id),
+      (id) => BALANCE.troops[id].family !== null && troopShown(state, id),
     ).sort((one, other) => BALANCE.troops[other].rank - BALANCE.troops[one].rank);
     // Rang 2 dès qu'il est ouvert ; sinon les trois sortes de rang 1, à parts égales.
     const rank1: TroopId = (["hunter", "armored", "swift"] as const).reduce((least, id) =>

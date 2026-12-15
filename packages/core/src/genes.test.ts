@@ -19,7 +19,7 @@ import {
   totalPower,
   trainMs,
   travelMs,
-  troopUnlocked,
+  troopShown,
   upkeepRate,
 } from "./index";
 import type { OrderErrorCode, PlayerState } from "./index";
@@ -151,14 +151,14 @@ describe("les cellules filles de rang 2", () => {
   const two: MutationId[] = ["voracity", "harpoon"];
 
   it("il faut le palier 8 et le rang 2 recherché, aucun gène (ADR 0112)", () => {
-    expect(troopUnlocked(player(8), "hunter")).toBe(true);
+    expect(troopShown(player(8), "hunter")).toBe(true);
     // Sans la recherche du rang 2 au Réticulum (lot 3), rien ne s'ouvre.
-    expect(troopUnlocked({ ...player(8, two), troopRank: 1 }, "toxic")).toBe(false);
+    expect(troopShown({ ...player(8, two), troopRank: 1 }, "toxic")).toBe(false);
     // Sans aucun gène, toutes les cellules filles de rang 2 s'ouvrent.
     for (const troop of ["toxic", "guardian", "scout", "carrier"] as const) {
-      expect(troopUnlocked(player(8), troop)).toBe(true);
+      expect(troopShown(player(8), troop)).toBe(true);
     }
-    expect(troopUnlocked(player(7, two), "toxic")).toBe(false);
+    expect(troopShown(player(7, two), "toxic")).toBe(false);
     const order: Order = { type: "trainTroop", troop: "toxic", count: 1 };
     expect(refusal(player(8), order, NOW)).toBeNull();
     // Au palier 7, la cellule n'existe pas encore pour le joueur : fermée, sans chemin à montrer.

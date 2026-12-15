@@ -265,7 +265,7 @@ export {
 } from "./power";
 export type { RankRow, Ranking } from "./power";
 export { evaluateTier, orderTier, seasonDay, seasonEndOf, seasonEndsAt } from "./unlock";
-export { familyGenes, hasLineage, troopUnlocked } from "./genes";
+export { familyGenes, hasLineage } from "./genes";
 export { evolutionBonus, evolutionLevels, evolutionPercent, researchOffer } from "./evolutions";
 export type { ResearchOffer } from "./evolutions";
 export { nextOpening, seasonCalendar } from "./calendar";

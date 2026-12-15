@@ -22,7 +22,7 @@ import {
   productionRate,
   serializeState,
   speciesOf,
-  troopUnlocked,
+  troopShown,
   visiblePlaces,
 } from "./index";
 import type { PlayerState } from "./index";
@@ -195,11 +195,11 @@ describe("palier 11 : la crise de saison, l'espèce, le rang 4", () => {
     const before = player(17, { mutations: predation, troopRank: 3 });
     // Le palier 12 n'a plus de date à lui (2A) : il vient avec le 11, le jour 17.
     expect(before.tier).toBe(12);
-    expect(troopUnlocked(before, "chaetognath")).toBe(false);
+    expect(troopShown(before, "chaetognath")).toBe(false);
     const open = player(16, { mutations: predation, troopRank: 4 });
     expect(open.tier).toBe(10);
-    expect(troopUnlocked(open, "chaetognath")).toBe(true);
-    expect(troopUnlocked(open, "rotifer")).toBe(true);
+    expect(troopShown(open, "chaetognath")).toBe(true);
+    expect(troopShown(open, "rotifer")).toBe(true);
     expect(BALANCE.troops.chaetognath.power).toBeGreaterThan(BALANCE.troops.rotifer.power * 2);
   });
 

@@ -6,7 +6,7 @@
  */
 import { BALANCE, PATH_FORKS } from "@o27/data";
 import type { Order, PathFork, PathId, TroopId } from "@o27/data";
-import { forkBranches, troopUnlocked } from "@o27/core";
+import { forkBranches, troopShown } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 
 /**
@@ -84,7 +84,7 @@ export function withPathTroop(state: PlayerState, troop: TroopId): TroopId {
     const own = BALANCE.paths.branches[mine.path].troop;
     const replaces = replacedRanks(fork).includes(upkeep) || (highest && upkeep > forkRank(fork));
     highest = false;
-    if (replaces && troopUnlocked(state, own) && state.troops[own] < state.troops[troop]) {
+    if (replaces && troopShown(state, own) && state.troops[own] < state.troops[troop]) {
       return own;
     }
   }

@@ -1,4 +1,4 @@
-import { maxTrainable, trainingCost, trainingRefusal, troopUnlocked } from "@o27/core";
+import { maxTrainable, trainingCost, trainingRefusal, troopShown } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { useState } from "react";
 import { TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
@@ -33,7 +33,7 @@ export function TroopBar({ state, lang, troop, onOrder }: Props) {
   const cost = trainingCost(troop, Math.max(1, chosen));
   const upkeep = birthUpkeepLine(state, troop, Math.max(1, chosen), lang);
   const most = maxTrainable(state, troop);
-  const unlocked = troopUnlocked(state, troop);
+  const unlocked = troopShown(state, troop);
   const full = trainingRefusal(state, troop, 1) === "busy";
   const train = (count: number): void => {
     sendBirths(state, troop, count, onOrder);

@@ -120,7 +120,7 @@ export function troopRefusal(state: PlayerState, troop: TroopId): OrderErrorCode
 }
 
 /**
- * Une cellule fille apparaît-elle dans le Centrosome ? À son palier, une fois son rang acquis au
+ * Une cellule fille apparaît-elle dans le Centrosome, et peut-elle naître ? À son palier, une fois son rang acquis au
  * Réticulum (lot 3) ; et, pour une troupe de branche, seulement si le joueur a pris sa branche :
  * une branche fermée n'existe plus à l'écran.
  */

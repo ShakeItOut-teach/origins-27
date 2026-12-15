@@ -1,4 +1,4 @@
-import { trainingCost, trainingRefusal, troopUnlocked } from "@o27/core";
+import { trainingCost, trainingRefusal, troopShown } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, STRONG_AGAINST } from "@o27/data";
 import type { Order, TextKey, TroopId } from "@o27/data";
@@ -31,7 +31,7 @@ export function TroopLine({ state, lang, troop, picked, alive, onPick, onOrder }
   const t = (key: TextKey): string => translate(lang, key);
   const data = BALANCE.troops[troop];
   const strong = STRONG_AGAINST[troop];
-  const locked = !troopUnlocked(state, troop);
+  const locked = !troopShown(state, troop);
   const name = t(`troop.${troop}.name`);
   return (
     <li

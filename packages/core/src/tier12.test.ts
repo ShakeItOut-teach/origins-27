@@ -15,7 +15,7 @@ import {
   maxLevelOf,
   partyOf,
   serializeState,
-  troopUnlocked,
+  troopShown,
 } from "./index";
 import type { PlayerState } from "./index";
 
@@ -74,8 +74,8 @@ describe("palier 12 : la course à l'APEX", () => {
     expect(open.tier).toBe(12);
     expect(maxLevelOf(open, "vacuole")).toBe(20);
     // Le rang 5 vient de la recherche au Réticulum (lot 3), plus d'une date.
-    expect(troopUnlocked(open, "eurypterid")).toBe(false);
-    expect(troopUnlocked({ ...before, troopRank: 5 }, "eurypterid")).toBe(true);
+    expect(troopShown(open, "eurypterid")).toBe(false);
+    expect(troopShown({ ...before, troopRank: 5 }, "eurypterid")).toBe(true);
     expect(apexOffer(open).blocked).toBeNull();
   });
 

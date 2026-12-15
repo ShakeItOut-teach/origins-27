@@ -1,4 +1,4 @@
-import { MICRO, applyOrder, createPlayer, troopCarry, troopShown, troopUnlocked } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, troopCarry, troopShown } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
@@ -56,8 +56,8 @@ const hunters = (count: number): Order => ({ type: "trainTroop", troop: "hunter"
 describe("le Centrosome : ce qu'on peut faire naître d'abord, les cellules fermées repliées", () => {
   const state = player(true);
   const shown = TROOP_IDS.filter((id) => troopShown(state, id));
-  const open = shown.filter((id) => troopUnlocked(state, id));
-  const locked = shown.filter((id) => !troopUnlocked(state, id));
+  const open = shown.filter((id) => troopShown(state, id));
+  const locked = shown.filter((id) => !troopShown(state, id));
 
   it("une ligne et un « +1 » par cellule fille ouverte ; sans gènes à attendre, aucune fermée (ADR 0112)", () => {
     expect(open.length).toBeGreaterThan(2);
