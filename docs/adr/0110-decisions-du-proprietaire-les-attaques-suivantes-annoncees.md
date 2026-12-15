@@ -61,7 +61,8 @@ Plus tard le même jour, le propriétaire a précisé, mot pour mot :
    prévient à son départ (`attaques_prevenir`, testé dans `supabase/tests/acces.sql`). Le texte
    est le même dans les deux cas : « Une attaque arrive ». La tâche qui envoie passe chaque
    minute : en temps normal, l'alerte part dans la minute qui suit le lancement. Si la file
-   déborde (plus de `NOTIFY.batch × NOTIFY.rounds` envois par passage) ou en cas de panne, elle
+   déborde (plus de `NOTIFY.batch × NOTIFY.rounds` notifications par passage, ou un passage qui
+   dépasse `NOTIFY.roundsBudgetMs`) ou en cas de panne, elle
    part plus tard ; au-delà de `NOTIFY.lateMinutes` de retard, elle ne part plus et elle est
    comptée en retard. Le service d'envoi du téléphone la livre ensuite, sans délai garanti.
 5. **La base accepte ces instants** : `prevoir_notifications` (migration
