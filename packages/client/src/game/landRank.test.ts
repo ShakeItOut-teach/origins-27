@@ -7,7 +7,9 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { isLandRank, landStorage, topRankNote } from "./landRank";
+import { countGesturesOn, pendingGestures } from "./gestures";
+import { APEX_RACE_PLACE, followApexRace, isLandRank, landStorage, topRankNote } from "./landRank";
+import type { Place } from "./tabs";
 
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 25 * DAY_MS;
@@ -72,5 +74,22 @@ describe("le rang de la terre ferme", () => {
     // Un autre organite, ou un rang de la mer : rien à dire de la réserve.
     expect(landStorage(land, "ribosome", TOP + 1)).toEqual([]);
     expect(landStorage(at(land, "vacuole", TOP - 1), "vacuole", TOP)).toEqual([]);
+  });
+});
+
+describe("le lien vers la course à l'APEX est compté (règle C-17)", () => {
+  it("compte `landRankLink`, puis mène à la course à l'APEX", () => {
+    const items = new Map<string, string>();
+    const shelf = {
+      getItem: (key: string) => items.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        items.set(key, value);
+      },
+    };
+    countGesturesOn(shelf);
+    const went: Place[] = [];
+    followApexRace((place) => went.push(place));
+    expect(went).toEqual([APEX_RACE_PLACE]);
+    expect(pendingGestures(shelf)).toEqual({ landRankLink: 1 });
   });
 });

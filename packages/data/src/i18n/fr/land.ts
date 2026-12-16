@@ -26,4 +26,5 @@ export const frLand = {
   "landRank.needsLand":
     "Le niveau {n} s’ouvre sur la terre ferme\u00A0: sortez des eaux pour y monter.",
   "landRank.goApex": "Voir la course à l’APEX",
+  "gesture.landRankLink": "Plus haut niveau sous la mer\u00A0: course à l’APEX touchée",
 } as const;

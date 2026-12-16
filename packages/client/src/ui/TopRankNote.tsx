@@ -1,6 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
-import { APEX_RACE_PLACE, topRankNote } from "../game/landRank";
+import { followApexRace, topRankNote } from "../game/landRank";
 import { fillText } from "../game/researchTree";
 import type { Place } from "../game/tabs";
 import { translate } from "../game/text";
@@ -34,7 +34,7 @@ export function TopRankNote(props: {
         className="link-button"
         data-testid="land-rank-go"
         onClick={() => {
-          onGo(APEX_RACE_PLACE);
+          followApexRace(onGo);
         }}
       >
         {translate(lang, "landRank.goApex")}

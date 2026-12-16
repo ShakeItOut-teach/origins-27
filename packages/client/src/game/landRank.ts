@@ -7,6 +7,7 @@ import { capacity, onLand, plannedLevel, upgradeBlock } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId } from "@o27/data";
+import { noteGesture } from "./gestures";
 import type { Place } from "./tabs";
 import { isVisible } from "./unlock";
 
@@ -55,3 +56,9 @@ export function landStorage(state: PlayerState, id: OrganelleId, level: number):
 
 /** La course à l'APEX : là où mène le refus « sortez des eaux ». */
 export const APEX_RACE_PLACE: Place = { tab: "ranking", rubric: "apex" };
+
+/** « Voir la course à l’APEX » touché : le geste est compté (règle C-17), puis la course s’ouvre. */
+export function followApexRace(onGo: (place: Place) => void): void {
+  noteGesture("landRankLink");
+  onGo(APEX_RACE_PLACE);
+}
