@@ -1,0 +1,85 @@
+/* Un niveau de cellules filles encore fermé, au Centrosome (ADR 0131 ; ui/ClosedLevel.tsx). */
+
+/*
+ * Un niveau fermé : ses silhouettes grises, chacune sous un petit cadenas, sans chiffre ; dessous,
+ * ce qui manque. Gris par les couleurs de la gravure, pas par un filtre : le trait reste net.
+ */
+.troop-closed {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-left: 3px solid transparent;
+}
+
+.troop-closed.is-asked {
+  border-left-color: var(--madder);
+}
+
+.troop-closed-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.troop-closed-sign {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+
+.troop-closed-sign .glyph {
+  --glyph-ink: var(--ink-soft);
+  --glyph-shade: var(--rule);
+  --glyph-prussian: var(--rule);
+  --glyph-madder: var(--rule);
+  --glyph-gamboge: var(--rule);
+  --glyph-verdigris: var(--rule);
+  --glyph-soft: var(--rule);
+}
+
+/* Le cadenas, au coin haut droit de la silhouette, à l'encre. */
+.troop-closed-sign .stat-glyph {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: var(--ink);
+}
+
+.troop-closed-sign .stat-glyph .glyph {
+  --glyph-ink: var(--ink);
+  --glyph-shade: var(--ink);
+}
+
+.troop-closed-why {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+}
+
+.troop-closed.is-asked .troop-closed-why {
+  color: var(--ink);
+}
+
+.troop-closed-path {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch);
+  padding: 0;
+  text-align: left;
+}
+
+.troop-closed-path .organelle-glyph {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}

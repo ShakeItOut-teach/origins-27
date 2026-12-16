@@ -42,12 +42,17 @@ interface Stage extends SoundDeps {
   readonly code: Part<EngineCode>;
 }
 
-/** Un geste du joueur sur un bouton : le clic de la matière. */
-function onButton(event: Event): boolean {
+/**
+ * Le son d'un geste du joueur sur un bouton (charte G-22) : le clic de la matière ; un bouton
+ * éteint qu'on touche quand même (`aria-disabled`, une cellule fille sous cadenas) sonne
+ * `refuse`, court et sourd. Rien hors d'un bouton.
+ */
+export function buttonCue(event: Event): "click" | "refuse" | null {
   const target = event.target;
-  return (
-    typeof Element !== "undefined" && target instanceof Element && target.closest("button") !== null
-  );
+  if (typeof Element === "undefined" || !(target instanceof Element)) return null;
+  const button = target.closest("button");
+  if (button === null) return null;
+  return button.getAttribute("aria-disabled") === "true" ? "refuse" : "click";
 }
 
 /**
@@ -136,7 +141,13 @@ export function conduct({ store, settings, device, page, code }: Stage): () => v
     listen(page, [
       ["pointerdown", onGesture],
       ["keydown", onGesture],
-      ["click", (event) => (onButton(event) ? engine?.play("click") : undefined)],
+      [
+        "click",
+        (event) => {
+          const cue = buttonCue(event);
+          if (cue !== null) engine?.play(cue);
+        },
+      ],
       [
         "visibilitychange",
         () => {

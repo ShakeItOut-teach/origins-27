@@ -4,7 +4,7 @@
  * moteur décide de tout (`rankResearchOffer`) ; ce fichier ne fait que le mettre en mots.
  */
 import { pathOf, rankResearchOffer } from "@o27/core";
-import type { PlayerState, RankResearchOffer } from "@o27/core";
+import type { ClosedRank, PlayerState, RankResearchOffer } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
 import { leftHoles } from "./doneAt";
@@ -13,7 +13,6 @@ import { shortfalls } from "./missing";
 import { fillText } from "./researchTree";
 import { formatCountdown, translate } from "./text";
 import type { Lang } from "./text";
-import { isVisible } from "./unlock";
 
 /**
  * Les cellules filles qu'un rang ouvre. Celles des 27 chemins n'en sont pas : leur branche les
@@ -56,22 +55,20 @@ export function runningWhen(endsAt: number, now: number, lang: Lang, timeZone?: 
 }
 
 /**
- * Au Centrosome, le repère du rang suivant (F-03 : la mécanique est ouverte, ses cellules
- * filles pas encore) : « Rang 3 : recherche au Réticulum ». `null` avant le palier des rangs, et
- * quand tous sont acquis.
+ * Au Centrosome, sous un niveau fermé (F-03 : la mécanique est ouverte, ses cellules filles pas
+ * encore ; un refus dit le chemin, ADR 0131) : « Cellules filles de niveau 3 : recherche au
+ * Réticulum », ou le temps qui reste quand sa recherche est lancée. Le niveau vient du moteur
+ * (`closedRanks`), qui ne le donne qu'au palier des rangs.
  */
-export function rankPathText(state: PlayerState, lang: Lang): string | null {
-  if (!isVisible("rank2Troops", state.tier)) return null;
-  const step = rankStep(state);
-  if (step.kind === "all") return null;
-  if (step.kind === "running") {
+export function levelPathText(level: ClosedRank, now: number, lang: Lang): string {
+  if (level.endsAt !== null) {
     return fillText(translate(lang, "ranks.pathRunning"), {
-      n: step.rank,
-      d: formatCountdown(step.endsAt - state.now, lang),
+      n: level.rank,
+      d: formatCountdown(level.endsAt - now, lang),
     });
   }
   return fillText(translate(lang, "ranks.path"), {
-    n: step.offer.rank,
+    n: level.rank,
     o: translate(lang, "organelle.reticulum.name"),
   });
 }

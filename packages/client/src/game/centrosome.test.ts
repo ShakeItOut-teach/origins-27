@@ -3,8 +3,8 @@ import {
   applyOrder,
   createPlayer,
   partyOf,
+  troopDefense,
   trainMs,
-  troopCarry,
   troopUpkeepPerHour,
   upkeepRate,
 } from "@o27/core";
@@ -20,7 +20,6 @@ import {
   sendBirths,
   strongLabel,
   troopSheet,
-  troopsAlive,
   upkeepLabel,
   upkeepPerHour,
 } from "./centrosome";
@@ -75,13 +74,12 @@ describe("le Centrosome : ce qu'on a, ce qui naît", () => {
     expect(formatPerHour(upkeepPerHour(state), "fr")).toMatch(/^\d/);
   });
 
-  it("les cellules vivantes et celles qui vont naître se comptent à part", () => {
+  it("les cellules qui vont naître se comptent : le lot en cours et la file", () => {
     const state = ordered(player(), [
       { type: "trainTroop", troop: "hunter", count: 3 },
       { type: "trainTroop", troop: "armored", count: 2 },
     ]);
     expect(birthsWaiting(state)).toBe(5);
-    expect(troopsAlive(state)).toBe(12);
   });
 
   it("chaque lot dit le temps qui reste et son heure de fin ; le premier naît", () => {
@@ -108,30 +106,17 @@ describe("le Centrosome : ce qu'on a, ce qui naît", () => {
   });
 });
 
-describe("la fiche d'une cellule fille", () => {
-  it("attaque, défense, ce qu'elle porte, ce qu'elle mange seule par heure, le temps de naître", () => {
+describe("ce que vaut une cellule fille, sur sa ligne (ADR 0131)", () => {
+  it("attaque, défense, le temps de naître, et la proie qu'elle frappe plus fort", () => {
     const state = player();
-    const sheet = troopSheet(state, "carrier");
     const data = BALANCE.troops.carrier;
-    expect(sheet).toMatchObject({
+    expect(troopSheet(state, "carrier")).toEqual({
       attack: data.power,
-      defense: data.defense,
-      carry: troopCarry(state, "carrier"),
+      defense: troopDefense("carrier"),
       birthMs: trainMs(state, "carrier"),
       strong: null,
     });
     expect(troopSheet(state, "hunter").strong).toBe("soft");
-    // Ce qu'elle porte : la charge du pillage, en millionièmes, bonus de charge compris (ici, le
-    // Noyau), pas le coefficient brut.
-    expect(sheet.carry).toBeGreaterThan(data.carry * BALANCE.rivals.raid.carryPerCell * MICRO);
-    const harpoon = troopSheet({ ...state, mutations: ["harpoon"] }, "carrier");
-    expect(harpoon.carry).toBeGreaterThan(sheet.carry);
-    // Une seule cellule de rang 1 mange l'entretien d'une part, à l'heure, sans l'arrondi à la
-    // milliseconde que le moteur fait sur le total.
-    const alone = upkeepRate({ ...state, troops: partyOf({ hunter: 1 }) }) * 3_600_000;
-    expect(troopSheet(state, "hunter").eatsPerHour).toBeGreaterThanOrEqual(alone);
-    expect(troopSheet(state, "hunter").eatsPerHour).toBeLessThan(alone + 3_600_000);
-    expect(sheet.eatsPerHour).toBe(data.upkeep * troopSheet(state, "hunter").eatsPerHour);
   });
 });
 
@@ -185,7 +170,7 @@ describe("ce qu'ajoute une naissance à l'entretien, vu avant de la lancer (ADR 
 });
 
 describe("les gestes du Centrosome sont comptés (règle C-17)", () => {
-  it("toucher une ligne choisit sa cellule fille et compte `troopSheet`", () => {
+  it("toucher une ligne choisit sa cellule fille, sans déplier de fiche, et compte `troopSheet`", () => {
     const shelf = memory();
     countGesturesOn(shelf);
     const chosen: TroopId[] = [];

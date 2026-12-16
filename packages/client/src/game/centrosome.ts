@@ -1,18 +1,9 @@
 /**
- * Le Centrosome (ADR 0096) : ce que sa fiche montre, tiré du moteur. Ce qu'on a et ce que cela
- * mange par heure, les lots qui naissent avec le temps qui reste et l'heure de fin, la fiche
- * d'une cellule fille. Aucune règle ici : les durées, l'entretien et les forces viennent de `core`.
+ * Le Centrosome (ADR 0096, ADR 0131) : ce qu'il montre, tiré du moteur. Ce que mangent les
+ * cellules filles par heure, les lots qui naissent avec le temps qui reste et l'heure de fin, ce
+ * que vaut une cellule fille. Aucune règle ici : les durées, l'entretien et les forces viennent de `core`.
  */
-import {
-  birthSchedule,
-  birthUpkeep,
-  troopCarry,
-  troopDefense,
-  trainMs,
-  troopUpkeepPerHour,
-  troopsOwned,
-  upkeepRate,
-} from "@o27/core";
+import { birthSchedule, birthUpkeep, troopDefense, trainMs, upkeepRate } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, STRONG_AGAINST } from "@o27/data";
 import type { Order, PreyKind, TroopId } from "@o27/data";
@@ -24,14 +15,13 @@ import { formatCount, formatCountdown, formatDuration, formatPerHour, translate 
 
 const HOUR_MS = 3_600_000;
 
-/** La fiche d'une cellule fille : ce qu'elle vaut, ce qu'elle mange seule, le temps de naître. */
+/**
+ * Ce qu'une cellule fille vaut, sur sa ligne du Centrosome (ADR 0131) : son attaque, sa défense,
+ * le temps de naître ; et, dans la barre du bas, contre quelle proie elle frappe plus fort.
+ */
 export interface TroopSheet {
   readonly attack: number;
   readonly defense: number;
-  /** Ce qu'elle porte au pillage, en millionièmes de sucre (une brique en pèse deux). */
-  readonly carry: number;
-  /** Ce qu'elle mange à elle seule, en millionièmes de sucre par heure. */
-  readonly eatsPerHour: number;
   readonly birthMs: number;
   /** La sorte de proie qu'elle frappe deux fois plus fort ; `null` : aucune. */
   readonly strong: PreyKind | null;
@@ -42,8 +32,6 @@ export function troopSheet(state: PlayerState, troop: TroopId): TroopSheet {
   return {
     attack: data.power,
     defense: troopDefense(troop),
-    carry: troopCarry(state, troop),
-    eatsPerHour: troopUpkeepPerHour(state, troop),
     birthMs: trainMs(state, troop),
     strong: STRONG_AGAINST[troop],
   };
@@ -68,11 +56,6 @@ export function upkeepLabel(state: PlayerState, lang: Lang): string {
 /** Les cellules filles qui vont naître : le lot en cours et la file. */
 export function birthsWaiting(state: PlayerState): number {
   return birthSchedule(state).reduce((sum, batch) => sum + batch.count, 0);
-}
-
-/** Les cellules filles vivantes, à la maison comme en sortie, sans celles qui vont naître. */
-export function troopsAlive(state: PlayerState): number {
-  return troopsOwned(state) - birthsWaiting(state);
 }
 
 /** Un temps qui reste : « 45 s », « 12 min 30 » sous l'heure, « 5 h 12 », « 2 j 3 h » au-delà. */
@@ -147,7 +130,10 @@ export function birthUpkeepLine(
   return { text, outruns: upkeep.outruns };
 }
 
-/** Un toucher sur une cellule fille : sa fiche s’ouvre, compté (geste `troopSheet`, C-17). */
+/**
+ * Un toucher sur une cellule fille : elle est choisie, sa fiche ne s’ouvre plus (ADR 0131) ; la
+ * barre du bas la fait naître. Compté (geste `troopSheet`, C-17).
+ */
 export function pickTroop(troop: TroopId, choose: (troop: TroopId) => void): void {
   choose(troop);
   noteGesture("troopSheet");

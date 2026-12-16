@@ -9,7 +9,7 @@ import type { Cue } from "../game/soundCues";
 import { createSoundSettings } from "../game/soundSettings";
 import type { SoundEngine } from "./engine";
 import type { Scene } from "./music";
-import { HICCUP_CHECK_MS, PRELOAD_MS, conduct } from "./useSound";
+import { HICCUP_CHECK_MS, PRELOAD_MS, buttonCue, conduct } from "./useSound";
 import type { EngineCode, Page } from "./useSound";
 
 const SEASON = 1_800_000_000_000;
@@ -268,5 +268,30 @@ describe("le son qui hache (ADR 0084)", () => {
     vi.advanceTimersByTime(HICCUP_CHECK_MS * 4);
     expect(pendingGestures(shelf).sndHiccupPhone).toBeUndefined();
     stop();
+  });
+});
+
+describe("le son d'un bouton touché (buttonCue, charte G-22)", () => {
+  class FakeElement {
+    constructor(
+      private readonly button: { getAttribute: (name: string) => string | null } | null,
+    ) {}
+    closest() {
+      return this.button;
+    }
+  }
+  const tap = (target: unknown): Event => ({ target }) as unknown as Event;
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("un bouton éteint touché sonne `refuse` ; un autre bouton clique ; hors d'un bouton, rien", () => {
+    vi.stubGlobal("Element", FakeElement);
+    const off = { getAttribute: (name: string) => (name === "aria-disabled" ? "true" : null) };
+    const on = { getAttribute: () => null };
+    expect(buttonCue(tap(new FakeElement(off)))).toBe("refuse");
+    expect(buttonCue(tap(new FakeElement(on)))).toBe("click");
+    expect(buttonCue(tap(new FakeElement(null)))).toBeNull();
+    expect(buttonCue(tap("du texte"))).toBeNull();
   });
 });

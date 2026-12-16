@@ -1,42 +1,43 @@
-import { trainingCost, trainingRefusal } from "@o27/core";
+import { trainingCost } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, STRONG_AGAINST } from "@o27/data";
-import type { Order, TextKey, TroopId } from "@o27/data";
-import { sendBirths, strongLabel } from "../game/centrosome";
+import type { TroopId } from "@o27/data";
+import { troopSheet } from "../game/centrosome";
+import { showsDefense } from "../game/centrosomeView";
 import type { Alive } from "../game/livingTroops";
-import { formatCount, translate } from "../game/text";
+import { fillText } from "../game/researchTree";
+import { formatCount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { CostLine } from "./CostLine";
-import { PreyIcon, TroopIcon } from "./icons";
-import { TroopStats } from "./TroopStats";
+import { TroopIcon } from "./icons";
+import { TroopCost, TroopFigure } from "./TroopFigure";
 
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly troop: TroopId;
+  /** Combien on en a, à la maison et en sortie (`aliveParty` du moteur). */
+  readonly owned: number;
   readonly picked: boolean;
   /** Sa vie à l'écran (ADR 0107) : immobile, un battement, ou la nage de celle qu'on a choisie. */
   readonly alive: Alive;
   readonly onPick: () => void;
-  readonly onOrder: (order: Order) => void;
 }
 
 /**
- * Une ligne du Centrosome : qui est la cellule fille, contre quoi elle frappe double (en mots),
- * ce qu'elle coûte, combien on en a, et « +1 », qui s'ajoute à la file même si une autre naît
- * déjà (ADR 0096). Toucher la ligne la choisit : sa fiche s'ouvre dessous, ses autres boutons
- * sont dans la barre du bas.
+ * Une cellule fille du Centrosome, sur deux lignes au plus (ADR 0131) : sa silhouette, son nom et
+ * combien on en a ; dessous, en signes et en chiffres, son attaque, sa défense (avec les rivaux),
+ * son temps de naître et son prix. Toucher la ligne la choisit, sa fiche ne s'ouvre plus : la
+ * barre du bas la fait naître.
  */
-export function TroopLine({ state, lang, troop, picked, alive, onPick, onOrder }: Props) {
-  const t = (key: TextKey): string => translate(lang, key);
-  const data = BALANCE.troops[troop];
-  const strong = STRONG_AGAINST[troop];
-  const name = t(`troop.${troop}.name`);
+export function TroopLine({ state, lang, troop, owned: count, picked, alive, onPick }: Props) {
+  const sheet = troopSheet(state, troop);
+  const attack = formatCount(sheet.attack, lang);
+  const defense = formatCount(sheet.defense, lang);
+  const say = (key: Parameters<typeof translate>[1], n: string): string =>
+    fillText(translate(lang, key), { n });
+  const owned = formatCount(count, lang);
+  const birth = formatDuration(sheet.birthMs, lang);
   return (
-    <li
-      className={`troop-line${data.family !== null ? " is-rank2" : ""}${picked ? " is-picked" : ""}`}
-      data-testid={`troop-row-${troop}`}
-    >
+    <li className={`troop-line${picked ? " is-picked" : ""}`} data-testid={`troop-row-${troop}`}>
       <button
         type="button"
         className="troop-pick"
@@ -44,33 +45,38 @@ export function TroopLine({ state, lang, troop, picked, alive, onPick, onOrder }
         data-testid={`troop-pick-${troop}`}
         onClick={onPick}
       >
-        <TroopIcon id={troop} size={24} alive={alive} />
-        <span className="troop-line-text">
-          <span className="troop-line-name">{name}</span>
-          {strong !== null && (
-            <small className="troop-line-strong" data-testid={`troop-strong-${troop}`}>
-              <PreyIcon kind={strong} /> {strongLabel(strong, lang)}
-            </small>
+        <span className="troop-line-head">
+          <TroopIcon id={troop} size={24} alive={alive} />
+          <span className="troop-line-name">{translate(lang, `troop.${troop}.name`)}</span>
+          <TroopFigure
+            glyph="owned"
+            value={owned}
+            voice={say("centro.voice.owned", owned)}
+            testId={`troop-${troop}`}
+          />
+        </span>
+        <span className="troop-line-figures">
+          <TroopFigure glyph="attack" value={attack} voice={say("centro.voice.attack", attack)} />
+          {showsDefense(state) && (
+            <TroopFigure
+              glyph="defense"
+              value={defense}
+              voice={say("centro.voice.defense", defense)}
+            />
           )}
-          <CostLine state={state} cost={trainingCost(troop, 1)} lang={lang} paidOnly />
-        </span>
-        <span className="troop-count" data-testid={`troop-${troop}`}>
-          {formatCount(state.troops[troop], lang)}
+          <TroopFigure
+            glyph="birth"
+            value={birth}
+            voice={fillText(translate(lang, "centro.voice.birth"), { d: birth })}
+          />
+          <TroopCost
+            state={state}
+            cost={trainingCost(troop, 1)}
+            lang={lang}
+            testId={`troop-price-${troop}`}
+          />
         </span>
       </button>
-      <button
-        type="button"
-        className="step"
-        aria-label={t("action.trainSome").replace("{n}", "1").replace("{name}", name)}
-        disabled={trainingRefusal(state, troop, 1) !== null}
-        data-testid={`train-${troop}`}
-        onClick={() => {
-          sendBirths(state, troop, 1, onOrder);
-        }}
-      >
-        {t("action.trainOne")}
-      </button>
-      {picked && <TroopStats state={state} lang={lang} troop={troop} />}
     </li>
   );
 }

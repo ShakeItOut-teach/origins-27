@@ -14,17 +14,20 @@ import "./TroopGlyph.css";
  * Dans une armée où marche un APEX (`small`), elle se montre deux fois plus petite : 10, 12 ou
  * 16 px au lieu de 20, 24 ou 32 (ADR 0116, demande du propriétaire du 15/12/2026). Ses règles
  * sont dans `TroopGlyphSmall.css`, que l’écran qui la montre importe : hors du premier chargement.
+ * Fermée (`locked`, ADR 0131), elle se montre sans son étiquette : sous cadenas, aucun chiffre.
  */
 export function TroopIcon({
   id,
   size = 20,
   alive = "still",
   small = false,
+  locked = false,
 }: {
   readonly id: TroopId;
   readonly size?: 20 | 24 | 32;
   readonly alive?: Alive;
   readonly small?: boolean;
+  readonly locked?: boolean;
 }) {
   const look = troopLook(id);
   const delay = { "--troop-delay": `${String(troopDelay(id))}s` } as CSSProperties;
@@ -36,7 +39,7 @@ export function TroopIcon({
       data-troop-glyph={id}
     >
       <Glyph name={look.name} layers={look.layers} parts={look.parts} />
-      {size !== 20 && (
+      {size !== 20 && !locked && (
         <span className={`troop-rank is-rank-${String(look.rank)}`} data-testid="troop-rank">
           {look.rank}
         </span>

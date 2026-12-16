@@ -31,10 +31,14 @@ import { UPDATE_GESTURES } from "./updates";
  * `foldHelp…` : une aide repliée derrière un « ? » ouverte, sur l'onglet Évoluer (ADR 0097),
  * une par aide, pour savoir quelles règles restent obscures : `foldHelpCell` (la règle du
  * Noyau, évolutions de la cellule), `foldHelpGenes` (la mutation, gènes avant les familles),
- * `foldHelpFamilies` (les familles de gènes), `foldHelpCompanion` (comment grandit le compagnon).
+ * `foldHelpFamilies` (les familles de gènes), `foldHelpCompanion` (comment grandit le compagnon) ;
+ * `foldHelpCentrosome`, au Centrosome : ce que disent ses signes (ADR 0131).
  * `combatCard` : la carte d'un combat montrée d'elle-même ; `combatDetail` : « Voir le détail »
  * touché sur cette carte ; `returnSummary` : le bilan du retour montré (demande du propriétaire
- * du 11/12/2026). `troopSheet` : la fiche d'une cellule fille ouverte d'un toucher au Centrosome ;
+ * du 11/12/2026). `troopSheet` : une cellule fille choisie d'un toucher au Centrosome (sa fiche
+ * dépliée jusqu'à l'ADR 0131) ; `lockedTroops` : une cellule fille fermée, sous cadenas, touchée ;
+ * `birthLotTen`, `birthLotHundred`, `birthLotMax` : des naissances lancées par lot de 10, de 100,
+ * ou avec « Max » (ADR 0131) ;
  * `birthQueued` : une naissance mise en file
  * derrière une autre (ADR 0096) ; `birthsOutrun` : des naissances lancées alors que la
  * production ne les nourrirait plus (ADR 0103). `updatesOpen` : la page des notes de mise à
@@ -109,10 +113,15 @@ export const GESTURES = [
   "foldHelpGenes",
   "foldHelpFamilies",
   "foldHelpCompanion",
+  "foldHelpCentrosome",
   "combatCard",
   "combatDetail",
   "returnSummary",
   "troopSheet",
+  "lockedTroops",
+  "birthLotTen",
+  "birthLotHundred",
+  "birthLotMax",
   "birthQueued",
   "birthsOutrun",
   "autoHarvestNotice",

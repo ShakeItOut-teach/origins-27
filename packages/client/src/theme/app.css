@@ -863,7 +863,6 @@ p {
   gap: var(--space-2);
 }
 
-.troop-count,
 .party-count {
   min-width: 2ch;
   text-align: center;
@@ -2783,39 +2782,6 @@ body.trial {
 
 .place .icon-sugar {
   color: var(--plate-gamboge);
-}
-
-/* Choisir le nombre de cellules filles à faire naître : un champ, et son bouton accolé. */
-.train-count {
-  display: inline-flex;
-}
-
-.train-count-field {
-  width: 76px;
-  min-height: var(--touch);
-  padding: 0 var(--space-2);
-  border: var(--line);
-  border-right: 0;
-  border-radius: var(--radius) 0 0 var(--radius);
-  background: var(--paper) var(--paper-grain);
-  color: var(--ink);
-  font-family: var(--font-number);
-  font-size: 16px;
-  text-align: right;
-}
-
-.train-count-field::placeholder {
-  color: var(--ink-soft);
-  font-family: var(--font-text);
-  font-size: 14px;
-}
-
-.train-count-field:disabled {
-  background: var(--paper-deep);
-}
-
-.train-count .step {
-  border-radius: 0 var(--radius) var(--radius) 0;
 }
 
 /* Les grains qui volent jusqu'au compteur sont dans theme/motion.css. */

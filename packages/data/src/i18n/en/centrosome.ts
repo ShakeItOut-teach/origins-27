@@ -1,6 +1,7 @@
 /**
- * English texts for the redesigned Centrosome (ADR 0096): what you have, what is being born (the
- * queue), what you can grow, a daughter cell's sheet, and the cells still locked.
+ * English texts for the Centrosome (ADR 0096, wordless since ADR 0131): the head and its strength,
+ * what is being born (the queue), the daughter cell lines read aloud, the locked ones, the "?"
+ * help and the batches of the bottom bar.
  */
 export const enCentrosome = {
   "centro.perHour": "−{n} / h",
@@ -11,20 +12,43 @@ export const enCentrosome = {
   "centro.born.now": "growing",
   "centro.born.left": "{d} · ends {at}",
   "centro.born.full": "Queue full: {n} batches waiting. Add to the last one, or wait.",
-  "centro.make.title": "Grow",
   "centro.strong.soft": "×{n} against soft prey",
   "centro.strong.aggressive": "×{n} against aggressive prey",
   "centro.strong.fleeing": "×{n} against fleeing prey",
-  "centro.stat.attack": "Attack",
-  "centro.stat.defense": "Defence",
-  "centro.stat.carry": "Carries",
-  "centro.stat.eats": "Eats",
-  "centro.stat.birth": "Born in",
   "centro.stat.eatsValue": "{n} / h",
-  "centro.stat.speed":
-    "Speed: the same for all. A trip depends on the distance and on everything that speeds up or slows down your organism.",
-  "centro.stat.title": "Sheet: {name}",
-  "gesture.troopSheet": "Daughter cell sheet opened in the Centrosome",
+  "centro.voice.count": "Daughter cells: {n}",
+  "centro.voice.attackAll": "Attack of all: {n}",
+  "centro.voice.defenseAll": "Defence of all: {n}",
+  "centro.voice.upkeep": "Upkeep: {n}",
+  "centro.voice.owned": "You have: {n}",
+  "centro.voice.attack": "Attack: {n}",
+  "centro.voice.defense": "Defence: {n}",
+  "centro.voice.birth": "Born in: {d}",
+  "centro.voice.cost": "{r}: {n}",
+  "centro.closed.voice": "Locked daughter cell, level {n}",
+  "centro.help.open": "What do these signs mean?",
+  "centro.help.head": "At the top: all your daughter cells together.",
+  "centro.help.owned": "How many you have.",
+  "centro.help.attack": "Its attack: how hard it strikes.",
+  "centro.help.defense": "Its defence: what it holds when a rival attacks your cell.",
+  "centro.help.birth": "How long it takes to be born.",
+  "centro.help.cost": "Its price, for a single one.",
+  "centro.help.pick":
+    "Touch a daughter cell to choose it. At the bottom, choose how many to grow, then “Grow”.",
+  "centro.help.closed":
+    "Under a padlock, a locked daughter cell. To open it, raise the organelles named below it, then start the research of its level in the {o}.",
+  "centro.lots": "How many to grow",
+  "centro.lot.add": "+{n}",
+  "centro.lot.max": "Max",
+  "centro.lot.voice": "Batch of {n}",
+  "centro.lot.maxVoice": "As many as possible: {n}",
+  "centro.lot.go": "Grow × {n}",
+  "gesture.troopSheet": "Daughter cell chosen with a touch in the Centrosome",
   "gesture.birthQueued": "Birth queued behind another",
   "gesture.birthsOutrun": "Birth launched past production",
+  "gesture.lockedTroops": "Locked daughter cell touched in the Centrosome",
+  "gesture.foldHelpCentrosome": "Help “?” opened: Centrosome",
+  "gesture.birthLotTen": "Births launched by a batch of 10",
+  "gesture.birthLotHundred": "Births launched by a batch of 100",
+  "gesture.birthLotMax": "Births launched with “Max”",
 } as const;

@@ -26,6 +26,8 @@ export const CUES = [
   "build",
   "recruit",
   "harvest",
+  // Un bouton éteint touché (charte G-22) : court et sourd, jamais le clic d'une réussite.
+  "refuse",
   "click",
 ] as const;
 export type Cue = (typeof CUES)[number];

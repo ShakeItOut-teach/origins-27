@@ -1,0 +1,97 @@
+/* La barre du bas du Centrosome : la cellule fille choisie et ses lots (ADR 0131 ; ui/TroopBar.tsx). */
+
+/* La cellule fille choisie : collée en bas, sous un double filet, au-dessus de la liste. */
+.troop-bar {
+  position: sticky;
+  bottom: calc(-1 * max(var(--space-5), env(safe-area-inset-bottom)));
+  z-index: var(--layer-sheet-head);
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--space-5));
+  padding: var(--space-3) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
+  border-top: 3px double var(--ink);
+  background: var(--paper) var(--paper-grain);
+}
+
+.troop-bar-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-4);
+}
+
+.troop-bar-name small {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+}
+
+/* Les lots : quatre cases accolées ; celle qu'on a choisie est pleine d'encre. */
+.troop-lots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.troop-lot {
+  min-height: var(--touch);
+  border: var(--line);
+  background: var(--paper) var(--paper-grain);
+  color: var(--ink);
+  font-family: var(--font-number);
+  font-size: var(--font-size-4);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.troop-lot + .troop-lot {
+  border-left: 0;
+}
+
+.troop-lot:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.troop-lot:last-child {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.troop-lot[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Le prix du lot à gauche, ce qu'il ajoute à l'entretien à droite (ADR 0103). */
+.troop-bar-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-3);
+}
+
+.troop-bar-upkeep {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+}
+
+.troop-bar-upkeep strong {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--ink);
+  font-family: var(--font-number);
+  font-weight: 500;
+}
+
+.troop-bar-go {
+  width: 100%;
+}

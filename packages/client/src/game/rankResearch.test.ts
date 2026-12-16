@@ -1,4 +1,4 @@
-import { DAY_MS, MICRO, applyOrder, createPlayer } from "@o27/core";
+import { DAY_MS, MICRO, applyOrder, closedRanks, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
@@ -7,7 +7,7 @@ import { countGesturesOn, pendingGestures } from "./gestures";
 import {
   canResearch,
   followRankPath,
-  rankPathText,
+  levelPathText,
   rankStep,
   runningWhen,
   troopsOfRank,
@@ -106,27 +106,34 @@ describe("où en est le joueur", () => {
   });
 });
 
-describe("au Centrosome, le repère du rang suivant (F-03)", () => {
+describe("au Centrosome, sous chaque niveau fermé, le chemin de sa recherche (F-03, ADR 0131)", () => {
+  /** Le premier niveau fermé du joueur, tel que le moteur le donne. */
+  const first = (state: PlayerState) => {
+    const level = closedRanks(state)[0];
+    if (level === undefined) throw new Error("aucun niveau fermé");
+    return level;
+  };
+
   it("dit le chemin : la recherche, au Réticulum nommé dans les mots du joueur", () => {
     setScience(false);
-    expect(rankPathText(player(1), "fr")).toBe(
+    expect(levelPathText(first(player(1)), player(1).now, "fr")).toBe(
       "Cellules filles de niveau 2\u00A0: recherche au Réticulum",
     );
     setScience(true);
-    expect(rankPathText(player(1), "en")).toBe(
+    expect(levelPathText(first(player(1)), player(1).now, "en")).toBe(
       "Level 2 daughter cells: research at the Rough reticulum",
     );
   });
 
-  it("une recherche en cours : le temps qui reste", () => {
-    expect(rankPathText(researched(player(4)), "fr")).toMatch(
+  it("chaque niveau fermé dit le sien ; celui qu'on recherche dit le temps qui reste", () => {
+    const state = researched(player(4));
+    const levels = closedRanks(state);
+    expect(levelPathText(levels[0] ?? first(state), state.now, "fr")).toMatch(
       /^Cellules filles de niveau 2\s: recherche en cours, /,
     );
-  });
-
-  it("rien avant le palier des rangs, rien quand tout est acquis", () => {
-    expect(rankPathText(player(1, { tier: 7 }), "fr")).toBeNull();
-    expect(rankPathText({ ...player(20), troopRank: 5 }, "fr")).toBeNull();
+    expect(levelPathText(levels[1] ?? first(state), state.now, "fr")).toMatch(
+      /^Cellules filles de niveau 3\s: recherche au /,
+    );
   });
 
   it("touché, il est compté (règle C-17), puis mène à la recherche", () => {
