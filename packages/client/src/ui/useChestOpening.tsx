@@ -5,17 +5,14 @@ import type { ReactNode } from "react";
 import { keptQuests, lootOf, openAllChests } from "../game/chestLoot";
 import { noteGesture } from "../game/gestures";
 import type { ChestLoot } from "../game/chestLoot";
+import { chestTitle } from "../game/chestTitle";
+import type { Opening } from "../game/chestTitle";
 import type { GameStore } from "../game/store";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ChestOverlay } from "./ChestOverlay";
-import type { ChestTone } from "./ChestOverlay";
 
-/** Ce que le joueur ouvre : un coffre en attente, le coffre d'une quête finie, le cadeau d'alliance. */
-export type Opening =
-  | { readonly kind: "reward" }
-  | { readonly kind: "quest"; readonly index: number }
-  | { readonly kind: "gift" };
+export type { Opening };
 
 export interface ChestOpening {
   /** Le coffre que le joueur est en train d'ouvrir, s'il y en a un. */
@@ -24,24 +21,6 @@ export interface ChestOpening {
   readonly present: (next: Opening) => void;
   /** La scène du coffre, à poser dans la page : rien quand aucun coffre n'est ouvert. */
   readonly overlay: ReactNode;
-}
-
-/** Le titre et la couleur du coffre montré : ils disent d'où il vient. */
-function chestTitle(
-  state: PlayerState,
-  opening: Opening | null,
-  t: (key: TextKey) => string,
-): { title: string; tone: ChestTone } {
-  if (opening?.kind === "gift") return { title: t("chest.kind.gift"), tone: "gift" };
-  if (opening?.kind === "quest") {
-    const tone = state.quests?.items[opening.index]?.challenge === true ? "challenge" : "quest";
-    return { title: t(`chest.kind.${tone}`), tone };
-  }
-  const first = state.chests[0];
-  if (first === undefined) return { title: t("chest.title"), tone: "quest" };
-  const league =
-    first.kind === "league" ? ` · ${t(`league.${String(first.level)}.name` as TextKey)}` : "";
-  return { title: `${t(`chest.kind.${first.kind}`)}${league}`, tone: first.kind };
 }
 
 /** L'ordre qui ouvre ce coffre. */

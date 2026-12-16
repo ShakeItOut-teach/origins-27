@@ -2,6 +2,7 @@ import type { TextKey } from "@o27/data";
 import { useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { ChestLoot } from "../game/chestLoot";
+import type { ChestTone } from "../game/chestTitle";
 import { FLYING, lootLaunches, sendLootHome } from "../game/lootFlight";
 import { formatAmount, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -9,8 +10,7 @@ import { EnergyIcon, ResourceIcon } from "./icons";
 import { SporeChest } from "./SporeChest";
 
 /** D'où vient le coffre : sa couleur en dépend. */
-export type ChestTone =
-  "quest" | "challenge" | "league" | "leviathan" | "contest" | "apex" | "gift";
+export type { ChestTone };
 
 interface Props {
   readonly lang: Lang;
