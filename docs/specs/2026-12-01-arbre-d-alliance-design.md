@@ -497,10 +497,10 @@ La fiche d'alliance d'aujourd'hui empile une dizaine de rubriques. Proposition :
 
 Un onglet n'existe que si sa mécanique est débloquée.
 
-### La Planche de l'arbre
+### La page de l'arbre
 
-- **En tête**, une page d'atlas (« Planche {n} », `page.plate`, numéro à choisir avec les
-  autres planches) titrée « L'arbre de l'alliance », le niveau de
+- **En tête**, une page d'atlas qui commence par son contenu, sans « Planche » ni titre écrit
+  (ADR 0128 : le titre « L'arbre de l'alliance » n'est que lu à voix haute) : le niveau de
   l'alliance, et trois compteurs : dons aujourd'hui (« 3 / 20 »), la conseillée, vos crédits.
 - **L'arbre**, gravé à l'encre sur le papier : le tronc en bas, les branches qui montent. Au
   téléphone, les quatre branches sont quatre onglets plus petits (un pictogramme qui dit le

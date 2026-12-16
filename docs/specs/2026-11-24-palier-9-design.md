@@ -13,7 +13,8 @@ proposés par l'agent, à régler en jouant.
    liste ; en toucher un centre la carte dessus.
 3. Sur l'écran de la cellule, trois boutons de plus : **Événements**, **Alliance**, **Gazette**.
    Si sa cellule manque d'oxygène ou si un Léviathan la tient à sa portée, l'icône garance
-   « Alertes » de la colonne de gauche le dit, avec le compte à rebours (ADR 0085).
+   « Alertes », dans la barre du haut, à gauche de la bouée (ADR 0085, ADR 0128), le dit, avec le
+   compte à rebours.
 
 ## Les événements de zone
 

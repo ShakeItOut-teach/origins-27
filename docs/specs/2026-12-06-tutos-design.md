@@ -28,8 +28,8 @@ passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) ra
 
 ## 2. Ce que voit le joueur
 
-- **L'objectif.** Il se lit dans l'icône « Tuto en cours » de la colonne de gauche, sous les
-  compteurs (ADR 0085). Elle s'ouvre d'elle-même à chaque nouvel objectif, sauf si elle
+- **L'objectif.** Il se lit dans l'icône « Tuto en cours », dans la barre du haut, à gauche de la
+  bouée (ADR 0085, ADR 0128). Elle s'ouvre d'elle-même à chaque nouvel objectif, sauf si elle
   cacherait l'élément montré, et sans jamais fermer un autre repère que le joueur lit ; ouverte
   d'un toucher, elle reste, et « Passer » avec elle ;
   son icône porte l'étape (« 2 / 3 »). L'objectif porte, en légende, « Chap. II · Objectif »

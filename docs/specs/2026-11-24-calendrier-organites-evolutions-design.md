@@ -19,7 +19,7 @@ Le compagnon à apprivoiser, demandé dans le même message, fera l'objet de sa 
   fixe**, pour tout le monde en même temps : jour 3, l'océan ; jour 4, la puissance, les
   prédateurs et les évolutions ; jour 5, les gènes et les lignées ; jours 6, 12 et 18, les
   zones de l'océan ; jour 28, la fin de la saison.
-- **Prochaine ouverture** se lit dans l'icône « Événements » de la colonne de gauche (ADR 0085) :
+- **Prochaine ouverture** se lit dans l'icône « Événements », dans la barre du haut, à gauche de la bouée (ADR 0085, ADR 0128) :
   ce qui s'ouvre, et dans combien de temps. Il ouvre le calendrier complet de la saison.
 - Un joueur arrivé tard passe d'abord les paliers 0 à 5 à son rythme ; les dates déjà passées
   ne le retiennent pas.

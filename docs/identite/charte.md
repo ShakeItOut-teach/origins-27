@@ -710,9 +710,9 @@ s'applique au code neuf.
 - **G-45 — Toujours des coins de 2 px** (`--radius`) ; ronds (50 %) seulement pour un médaillon. —
   _Machine, à construire._
 - **G-46 — Toujours un des filets** : le filet de 1,5 px, le double filet (`--shadow`,
-  `--shadow-big`), le filet double de 3 px sous la barre du haut de l'écran (plus sous le titre d'une page,
-  ADR 0128) et de 4 px en haut d'une fiche, le
-  pointillé de ce qui est éteint. Le filet double de 3 px garance borde aussi la bande de
+  `--shadow-big`), le filet double de 3 px sous la barre du haut et sous le titre d'un écran qui en a un (fin de
+  saison, panne) — plus sous le titre d'une page d'onglet, qui n'est plus écrit (ADR 0128) —, et de
+  4 px en haut d'une fiche, le pointillé de ce qui est éteint. Le filet double de 3 px garance borde aussi la bande de
   l'attaque (§ 6, ADR 0102). — _Machine, à construire._
 - **G-47 — Jamais d'ombre sur le papier.** Une ombre n'existe que sur la planche noire (`--relief`,
   `--plate-shade`) ; sur le papier, le double filet suffit. — _Machine, à construire._

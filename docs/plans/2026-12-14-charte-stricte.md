@@ -82,3 +82,18 @@ ligne.
   l'écart toléré de G-39 avec elle.
 - À faire avec le nouveau film (demande du propriétaire du 15/12/2026 : refaire le film après les
   chantiers en cours).
+
+### CS-10 — Ce que le gain de place laisse ouvert (ADR 0128)
+
+- **L'arbre des évolutions, au téléphone, en arrivant du Plasmide pendant une évolution en
+  cours** : la fiche collée en bas cache encore 14 px du tronc (22 avant l'ADR 0128). À trancher
+  avec les deux chemins de l'ADR 0120.
+- **Le tronc de la recherche militaire, au téléphone** : il passe encore sous sa fiche collée en
+  bas (tronc de 503 à 539 px, fiche dès 506 ; partie du jour 20, 375 × 812). À l'ordinateur, il se
+  voit. Même décision à prendre (ADR 0120).
+- **Le jour couvert sous 360 px de large** : deux ou trois repères dans la barre du haut peuvent
+  couvrir la fin du jour (« 21 / 27 ») sur les téléphones plus étroits que 360 px. À 375 px et à
+  360 px, tout tient. Chemins possibles : le jour plus serré, ou les repères qui passent sous la
+  barre à ces largeurs.
+- **Mesure :** les mêmes points, par le script de mesure des photos (`capture\gain-de-place\outil`,
+  hors du dépôt), avant et après.

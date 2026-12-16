@@ -8,6 +8,9 @@ d'icônes se pose à droite de la colonne des onglets » ; la fin du point 5 de 
 gauche » ; le point 2 de l'ADR 0097 (« La goutte passe sous la colonne des repères ») et, à son
 point 1, « le bandeau du tuto, posé dans la colonne des repères » ; au point 2 de l'ADR 0125,
 « Il prend la place du titre de la page » et « Il revient dès que le bandeau disparaît ».
+Change aussi, dans la charte, la règle G-46 (« le filet double de 3 px en tête de page ») : ce filet
+est sous la barre du haut et sous le titre d'un écran qui en a un (fin de saison, panne), plus sous
+le titre d'une page d'onglet, qui n'est plus écrit.
 
 ## Contexte
 
@@ -71,7 +74,10 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
 4. **Une ligne serrée** : sur une page d'onglet, le contenu suit la rangée des rubriques à 16 px
    au lieu de 24. Rien d'autre n'est serré : chaque autre écart est celui d'un composant que ce lot
    ne touche pas.
-5. **Le code mort part** (règle C-04) : le numéro de planche (`page.plate`), la phrase des Rivaux
+5. **La règle G-46 de la charte** suit : le filet double de 3 px reste sous la barre du haut et
+   sous le titre d'un écran qui en a un (la fin de saison, `.closing-title` ; la panne,
+   `.crash-title`) ; il n'y a plus de titre de page d'onglet à souligner.
+6. **Le code mort part** (règle C-04) : le numéro de planche (`page.plate`), la phrase des Rivaux
    (`rivals.list`), leurs textes en français et en anglais, le paramètre `plate` et la phrase
    `note` de `PageHead`, les styles de l'en-tête. Le contexte `PageFrame` ne porte plus qu'un oui
    ou un non : la fiche est-elle une page d'onglet.
