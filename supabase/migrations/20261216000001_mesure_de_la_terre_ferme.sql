@@ -13,8 +13,13 @@
 -- Rien d'autre : ni le compte, ni la place, ni le nom (règle B-18). Seuls les joueurs comptent :
 -- le serveur note après la réponse à un ordre accepté (`noter_terre`), jamais pour un ordre rejoué.
 --
--- Une saison n'a jamais plus d'une ligne par mesure (une trentaine) ; ses lignes partent avec
--- elle (suppression en cascade, règle B-13), comme celles des parts des mutations.
+-- Une saison n'a jamais plus d'une ligne par mesure (une trentaine).
+--
+-- Purge (règle B-13) : à chaque mesure notée, les lignes des saisons commencées avant la sienne
+-- partent, par lots de 100 (comme les parts des mutations, `noter_mutation`) : la table ne
+-- garde, au bout du compte, que la saison en cours. Les lignes de la saison notée et des
+-- saisons plus récentes ne sont pas touchées. Si une saison est effacée, ses lignes partent
+-- avec elle (suppression en cascade).
 --
 -- Accès refusé par défaut : seul le serveur (clé de service) y touche.
 
@@ -31,7 +36,8 @@ revoke all on table public.mesures_terre from public, anon, authenticated;
 
 -- Une mesure de plus : un au nombre, `p_quantite` à la quantité. Un nom mal formé ou une
 -- quantité négative sont refusés sans rien écrire. Deux ordres en même temps ne perdent rien :
--- l'ajout se fait dans la ligne, sous son verrou.
+-- l'ajout se fait dans la ligne, sous son verrou. Les lignes des saisons plus anciennes partent
+-- au passage, 100 au plus.
 create function public.noter_terre (
   p_saison bigint,
   p_mesure text,
@@ -48,6 +54,19 @@ begin
   if p_quantite is null or p_quantite < 0 then
     raise exception 'quantite';
   end if;
+  delete from public.mesures_terre m
+  where (m.saison, m.mesure) in (
+    select v.saison, v.mesure
+    from public.mesures_terre v
+    where v.saison in (
+      select z.id from public.saisons z
+      where z.debut < (select c.debut from public.saisons c where c.id = p_saison)
+    )
+    order by v.saison, v.mesure
+    limit 100
+    -- Deux ordres en même temps ne s'attendent pas (règle B-28).
+    for update skip locked
+  );
   insert into public.mesures_terre (saison, mesure, nombre, quantite)
   values (p_saison, p_mesure, 1, p_quantite)
   on conflict (saison, mesure) do update set

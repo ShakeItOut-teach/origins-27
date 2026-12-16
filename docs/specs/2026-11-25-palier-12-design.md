@@ -88,7 +88,9 @@ jour) : sans cela, un bon joueur redevenait premier du serveur dès le jour 15.
 Le serveur note, après chaque ordre accepté d'un APEX (jamais pour un ordre rejoué), des totaux
 par saison, sans le joueur (`packages/server/src/landMeasure.ts`, `noter_terre`, table
 `mesures_terre`, migration `20261216000001`). Un gardien les lit dans les statistiques
-(`statistiques_terre`, champ `terre` : un nombre et une quantité par mesure).
+(`statistiques_terre`, champ `terre` : un nombre et une quantité par mesure). La table ne garde
+que la saison en cours : chaque mesure notée efface au passage, 100 lignes au plus, celles des
+saisons plus anciennes (règle B-13).
 
 | Mesure                    | Ce qu'elle compte                                                        | Quantité               |
 | ------------------------- | ------------------------------------------------------------------------ | ---------------------- |
