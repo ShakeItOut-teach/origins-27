@@ -18,3 +18,22 @@
     padding-left: calc(var(--touch) + var(--space-2));
   }
 }
+
+/*
+ * Le bandeau d'arrivée du Plasmide, du Réticulum ou du Symbiosome tient la place du titre
+ * (ADR 0125) : le « ? » de l'aide se range à sa droite, sur la même ligne, au lieu de flotter
+ * au-dessus de son verbe.
+ */
+.research-head:has(> .arrival-band) {
+  display: flex;
+  align-items: center;
+}
+
+.research-head > .arrival-band {
+  flex: 1;
+}
+
+.research-head > .arrival-band ~ .help-fold {
+  position: static;
+  flex: none;
+}

@@ -1,6 +1,6 @@
 /*
  * Le bandeau d'arrivée (ADR 0125) : un bouton discret de la charte (G-10), aussi large que la
- * page, en haut d'elle. L'icône du bâtiment (32 px, G-05), son nom, son niveau sur une étiquette
+ * page, à la place de son titre (ui/PageHead.tsx). L'icône du bâtiment (32 px, G-05), son nom, son niveau sur une étiquette
  * de papier cerclée (G-06), et le verbe, à droite.
  */
 .arrival-band {
@@ -14,18 +14,24 @@
   text-align: left;
 }
 
-/* Au-dessus d'une page plus étroite (la recherche, les rivaux), il prend sa largeur, comme la
-   rangée des rubriques. */
-.arrival-band:has(+ .research, + .rivals) {
-  width: min(100%, 460px);
-}
-
 .arrival-band .organelle-glyph {
   width: 32px;
   height: 32px;
 }
 
-/* Un nom long (« Appareil de Golgi ») passe sur deux lignes au téléphone, jamais coupé. */
+/*
+ * Trop étroit pour une ligne (au téléphone, le « ? » de l'aide à côté, ou un nom long), le verbe
+ * passe sous le nom, à droite : deux lignes tiennent dans les 48 px du bandeau, jamais coupées.
+ */
+.arrival-band-text {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  min-width: 0;
+}
+
 .arrival-band-name {
   min-width: 0;
   font-weight: 600;
@@ -47,6 +53,7 @@
 .arrival-band-go {
   flex: none;
   margin-left: auto;
+  line-height: 1.1;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -70,4 +77,14 @@
   .arrival-band.is-over-map {
     bottom: calc(var(--tabs-room, 0px) + var(--dock-room, 0px) + var(--space-4) + var(--space-2));
   }
+}
+
+/* Le titre de la page, que le bandeau remplace à l'écran : il reste lu par un lecteur d'écran. */
+.arrival-band-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

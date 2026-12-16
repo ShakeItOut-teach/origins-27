@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { PageFrame } from "../game/pageFrame";
+import { PageArrival, PageFrame } from "../game/pageFrame";
 
 /**
  * L'en-tête d'une page d'atlas : le numéro de planche, le titre en Spectral gras, un double filet.
@@ -15,7 +15,20 @@ export function PageHead(props: {
   readonly titleId?: string;
 }) {
   const framed = useContext(PageFrame);
+  const arrival = useContext(PageArrival);
   const plate = props.plate ?? framed;
+  if (arrival !== null) {
+    // Le bandeau d'arrivée tient la place du titre ; le titre reste lu à voix haute (ADR 0125).
+    return (
+      <>
+        {arrival}
+        <h2 className="arrival-band-heading" id={props.titleId}>
+          {props.title}
+        </h2>
+        {props.note !== undefined && <p className="page-note">{props.note}</p>}
+      </>
+    );
+  }
   return (
     <header className="page-head">
       {plate !== null && <p className="page-plate">{plate}</p>}

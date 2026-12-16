@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ArrivalBand } from "./ArrivalBand";
+import type { Place, Rubric } from "../game/tabs";
 import { TabPages } from "./TabPages";
 
 /** Un joueur du palier 12, son appareil de Golgi au niveau 3. */
@@ -51,15 +52,15 @@ describe("le bandeau d'arrivée : on vient de toucher le bâtiment (ADR 0125)", 
   });
 });
 
-/** La page de la défense, avec ou sans bâtiment touché pour y arriver. */
-function defense(arrival: OrganelleId | null): string {
+/** La page d'un onglet, avec ou sans bâtiment touché pour y arriver. */
+function tabPage(place: Place, rubrics: readonly Rubric[], arrival: OrganelleId | null): string {
   const nothing: ReactNode = null;
   return renderToStaticMarkup(
     createElement(TabPages, {
       state: player(),
       lang: "fr",
-      place: { tab: "rivals", rubric: "defense" },
-      rubrics: ["rivals", "defense", "reports"],
+      place,
+      rubrics,
       waiting: {},
       onRubric: () => undefined,
       community: null,
@@ -75,13 +76,33 @@ function defense(arrival: OrganelleId | null): string {
   );
 }
 
-describe("le bandeau d'arrivée en haut de la page", () => {
-  it("est là quand on arrive en touchant le bâtiment, absent sinon", () => {
+const defense = (arrival: OrganelleId | null): string =>
+  tabPage({ tab: "rivals", rubric: "defense" }, ["rivals", "defense", "reports"], arrival);
+
+/** Combien de fois ce morceau paraît dans la page. */
+const count = (html: string, part: string): number => html.split(part).length - 1;
+
+describe("le bandeau d'arrivée prend la place du titre de la page", () => {
+  it("en arrivant de la Paroi : le bandeau, une fois, et ni « Planche » ni titre à l'écran", () => {
     const arrived = defense("wall");
-    expect(arrived).toContain('data-testid="building-arrival"');
+    expect(count(arrived, 'data-testid="building-arrival"')).toBe(1);
     expect(arrived).toContain("Paroi");
-    // En haut : avant le titre de la page.
-    expect(arrived.indexOf("building-arrival")).toBeLessThan(arrived.indexOf("page-title"));
-    expect(defense(null)).not.toContain('data-testid="building-arrival"');
+    expect(arrived).not.toContain('class="page-head"');
+    expect(arrived).not.toContain("Planche");
+    // Le titre reste lu par un lecteur d'écran : la page garde son nom.
+    expect(arrived).toMatch(/<h2 class="arrival-band-heading"[^>]*>Défense<\/h2>/);
+  });
+
+  it("sans bâtiment touché, le titre revient et le bandeau n'existe pas", () => {
+    const plain = defense(null);
+    expect(plain).not.toContain('data-testid="building-arrival"');
+    expect(plain).toContain('class="page-head"');
+    expect(plain).toContain('class="page-title"');
+  });
+
+  it("sur la carte, sans titre, le bandeau se pose quand même, une fois", () => {
+    const map = tabPage({ tab: "map", rubric: "chart" }, ["chart"], "golgi");
+    expect(count(map, 'data-testid="building-arrival"')).toBe(1);
+    expect(map).toContain("is-over-map");
   });
 });

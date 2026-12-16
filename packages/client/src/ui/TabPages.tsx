@@ -2,7 +2,7 @@ import type { PlayerState } from "@o27/core";
 import type { Order, OrganelleId, TextKey } from "@o27/data";
 import type { ReactNode } from "react";
 import type { Community } from "../game/community";
-import { PageFrame } from "../game/pageFrame";
+import { PageArrival, PageFrame } from "../game/pageFrame";
 import type { ResearchPart } from "../game/research";
 import { romanRank } from "../game/roman";
 import { TABS } from "../game/tabs";
@@ -72,6 +72,17 @@ export function TabPages(props: Props) {
   const names: Partial<Record<Rubric, string>> = ocean
     ? { chart: translate(lang, "rub.chart.ocean") }
     : {};
+  // Le bandeau d'arrivée prend la place du titre de la page ; la carte, sans titre, le pose seule.
+  const arrival =
+    props.arrival === null ? null : (
+      <ArrivalBand
+        state={state}
+        lang={lang}
+        id={props.arrival}
+        onOpen={props.onOpenOrganelle}
+        overMap={place.tab === "map"}
+      />
+    );
   return (
     <PageFrame.Provider value={plate}>
       <RubricBar
@@ -84,16 +95,8 @@ export function TabPages(props: Props) {
         onPick={props.onRubric}
         docked={place.tab === "map"}
       />
-      {props.arrival !== null && (
-        <ArrivalBand
-          state={state}
-          lang={lang}
-          id={props.arrival}
-          onOpen={props.onOpenOrganelle}
-          overMap={place.tab === "map"}
-        />
-      )}
-      {PAGES[rubric](props, rubric)}
+      {rubric === "chart" && arrival}
+      <PageArrival.Provider value={arrival}>{PAGES[rubric](props, rubric)}</PageArrival.Provider>
     </PageFrame.Provider>
   );
 }

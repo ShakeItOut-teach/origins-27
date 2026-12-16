@@ -29,11 +29,8 @@
     0 calc(-1 * var(--space-2)) 0 var(--paper);
 }
 
-/*
- * Au-dessus d'une page plus étroite (la recherche, les rivaux), la rangée prend sa largeur, même
- * quand le bandeau d'arrivée d'un bâtiment est posé entre elles (ADR 0125).
- */
-.rubrics:has(+ .research, + .rivals, + .arrival-band + .research, + .arrival-band + .rivals) {
+/* Au-dessus d'une page plus étroite (la recherche, les rivaux), la rangée prend sa largeur. */
+.rubrics:has(+ .research, + .rivals) {
   width: min(100%, 460px);
 }
 

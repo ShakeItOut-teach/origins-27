@@ -34,11 +34,13 @@ export function ArrivalBand({ state, lang, id, onOpen, overMap }: Props) {
       }}
     >
       <OrganelleGlyph id={id} />
-      <strong className="arrival-band-name">{t(`organelle.${id}.name`)}</strong>
-      <span className="arrival-band-level">
-        {`${t("label.levelShort")} ${String(state.organelles[id])}`}
+      <span className="arrival-band-text">
+        <strong className="arrival-band-name">{t(`organelle.${id}.name`)}</strong>
+        <span className="arrival-band-level">
+          {`${t("label.levelShort")} ${String(state.organelles[id])}`}
+        </span>
+        <span className="arrival-band-go">{t(arrivalVerb(state, id))}</span>
       </span>
-      <span className="arrival-band-go">{t(arrivalVerb(state, id))}</span>
     </button>
   );
 }

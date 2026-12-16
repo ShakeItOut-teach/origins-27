@@ -63,13 +63,21 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
    chemins vers une fiche ne changent pas : le refus « Il vous manque », le journal, la réserve
    trop petite, « Aller plus loin ».
 
-2. **Le bandeau d'arrivée.** En arrivant ainsi, un bandeau en haut de la page, sous la rangée des
-   rubriques et avant le titre, dit le pictogramme du bâtiment, son nom, son niveau sur une
-   étiquette, et « Améliorer » (le verbe du bouton de la fiche ; « Ouvrir » au plus haut niveau,
-   où la fiche ne monte plus rien). Le toucher ouvre la fiche, sur la cellule, comme les autres
-   chemins. Il disparaît dès qu'on change d'onglet ou de rubrique, et ne revient pas tout seul.
-   Sur la carte, il se pose juste au-dessus de la rangée des rubriques, devant l'océan. Un seul
-   composant pour toutes les pages : `ui/ArrivalBand.tsx`.
+2. **Le bandeau d'arrivée.** En arrivant ainsi, un bandeau dit le pictogramme du bâtiment, son
+   nom, son niveau sur une étiquette, et « Améliorer » (le verbe du bouton de la fiche ; « Ouvrir »
+   au plus haut niveau, où la fiche ne monte plus rien). Le toucher ouvre la fiche, sur la
+   cellule, comme les autres chemins. Un seul composant pour toutes les pages :
+   `ui/ArrivalBand.tsx`.
+   - **Il prend la place du titre de la page** (« Planche III », le titre et son filet double),
+     que la rangée des rubriques, juste au-dessus, dit déjà. Le titre reste lu par un lecteur
+     d'écran (un intitulé caché, que la page garde pour nom). Il revient dès que le bandeau
+     disparaît.
+   - **Le « ? » de l'aide** (ADR 0097) se range à droite du bandeau, sur la même ligne. Trop
+     étroit pour une ligne (au téléphone, à côté du « ? », ou un nom long comme « Appareil de
+     Golgi »), le verbe passe sous le nom, à droite : le bandeau garde ses 48 px.
+   - Il disparaît dès qu'on change d'onglet ou de rubrique, et ne revient pas tout seul.
+   - Sur la carte, qui n'a pas de titre, il se pose juste au-dessus de la rangée des rubriques,
+     devant l'océan.
 
 3. **Le bandeau permanent du Plasmide** en tête des évolutions disparaît : le bandeau d'arrivée
    le remplace (choix 3). Sans Plasmide bâti, le refus « Il vous manque : Plasmide 1 » de
@@ -107,13 +115,44 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
   charte interdit le nom « amélioration », pas ce verbe (G-34). La flèche « → » de la question
   n'est pas dessinée : la charte interdit une flèche écrite par un caractère (G-03) ; le verbe
   souligné dit que le bandeau se touche.
+- **Le bandeau à la place du titre.** Le propriétaire a déjà demandé de cacher les titres des
+  pages pour gagner de la place (le chantier « gain de place », pas encore fait ; ses mots ne
+  sont pas recopiés dans le dépôt). Claude lit cette demande comme la permission de retirer le
+  titre là où le bandeau tient le même bloc : la rangée des rubriques dit déjà quelle page est
+  ouverte. Posé en plus du titre, le bandeau repoussait l'arbre des évolutions, dont le tronc
+  repassait sous la fiche collée en bas (l'ADR 0120 ne lui laissait que 3 px).
+
+## Mesures
+
+Mesuré le 16/12/2026 sur la partie du jour 20, sans défiler, en pixels depuis le haut de
+l'écran (`capture/batiments-vers-leur-page/outil/mesures.cjs`, hors dépôt) :
+
+| Écran, page                       | Titre (sans bandeau)      | Bandeau (en arrivant) | Tronc de l'arbre          | Fiche du bas          |
+| --------------------------------- | ------------------------- | --------------------- | ------------------------- | --------------------- |
+| Téléphone, évolutions (Plasmide)  | 213 → 266                 | 213 → 261             | 496 → 524, puis 491 → 519 | dès 536, puis dès 531 |
+| Téléphone, recherche militaire    | 213 → 266                 | 213 → 261             | 575 → 611, puis 571 → 607 | dès 483               |
+| Téléphone, défense (Paroi)        | 254 → 307                 | 257 → 305             | —                         | —                     |
+| Ordinateur, évolutions (Plasmide) | 216 → 297 (« ? » compris) | 241 → 289             | 527 → 555, puis 519 → 547 | dès 567, puis dès 559 |
+| Ordinateur, recherche militaire   | 216 → 281                 | 216 → 264             | 591 → 627, puis 574 → 610 | dès 590               |
+| Ordinateur, défense (Paroi)       | 262 → 327                 | 270 → 318             | —                         | —                     |
+
+- **Au téléphone, en arrivant du Plasmide, tout l'arbre se voit jusqu'au tronc** : 12 px entre le
+  tronc et la fiche, comme sans bandeau ; aucune page ne défile en largeur.
+- **La recherche militaire** est plus haute que l'écran avec ou sans bandeau (elle défile de
+  297 px au téléphone, 205 px à l'ordinateur) : son tronc passe sous la fiche collée en bas avant
+  ce changement déjà. En arrivant du Réticulum, il remonte de 4 px au téléphone et de 17 px à
+  l'ordinateur ; ce changement ne l'aggrave pas, il ne le règle pas non plus (ADR 0120, ses deux
+  chemins restent à trancher).
+- **La défense** n'a pas de fiche collée : le bandeau tient dans la place du titre.
 
 ## Ce que cela coûte
 
 - **Un toucher de plus pour monter un bâtiment qui a sa page** : bâtiment, bandeau, « Améliorer »
   (avant : bâtiment, « Améliorer »). Le Noyau, la Mitochondrie, le Ribosome et le Centrosome ne
   changent pas. Le refus « Il vous manque » mène toujours droit à la fiche.
-- **Le bandeau prend 48 px en haut de la page** en arrivant du bâtiment, seulement à ce moment-là.
+- **Le titre de la page se cache** tant que le bandeau est là : on lit le nom de la page sur la
+  rangée des rubriques. Le bandeau (48 px) est moins haut que le titre qu'il remplace (53 px au
+  téléphone, 65 px à l'ordinateur, « ? » compris) : rien ne descend.
 - **La fiche ne dit plus où le bâtiment travaille** : on l'apprend en touchant le bâtiment.
 - **Le tuto de la défense change de chemin** : un joueur en plein milieu le reprend où il en était
   (la Paroi touchée compte toujours).
