@@ -84,22 +84,21 @@ const defense = (arrival: OrganelleId | null): string =>
 /** Combien de fois ce morceau paraît dans la page. */
 const count = (html: string, part: string): number => html.split(part).length - 1;
 
-describe("le bandeau d'arrivée prend la place du titre de la page", () => {
-  it("en arrivant de la Paroi : le bandeau, une fois, et ni « Planche » ni titre à l'écran", () => {
+describe("le bandeau d'arrivée se pose en haut de la page", () => {
+  it("en arrivant de la Paroi : le bandeau, une fois, avant le titre lu à voix haute", () => {
     const arrived = defense("wall");
     expect(count(arrived, 'data-testid="building-arrival"')).toBe(1);
     expect(arrived).toContain("Paroi");
-    expect(arrived).not.toContain('class="page-head"');
     expect(arrived).not.toContain("Planche");
-    // Le titre reste lu par un lecteur d'écran : la page garde son nom.
-    expect(arrived).toMatch(/<h2 class="arrival-band-heading"[^>]*>Défense<\/h2>/);
+    // Le titre reste lu par un lecteur d'écran : la page garde son nom (ADR 0128).
+    const title = arrived.search(/<h2[^>]*data-testid="page-title"[^>]*>Défense<\/h2>/);
+    expect(title).toBeGreaterThan(arrived.indexOf('data-testid="building-arrival"'));
   });
 
-  it("sans bâtiment touché, le titre revient et le bandeau n'existe pas", () => {
+  it("sans bâtiment touché, pas de bandeau : la page garde son seul titre lu", () => {
     const plain = defense(null);
     expect(plain).not.toContain('data-testid="building-arrival"');
-    expect(plain).toContain('class="page-head"');
-    expect(plain).toContain('class="page-title"');
+    expect(count(plain, 'data-testid="page-title"')).toBe(1);
   });
 
   it("sur la carte, sans titre, le bandeau se pose quand même, une fois", () => {
@@ -156,12 +155,12 @@ describe("le « ? » de l'aide ouvert sous le bandeau d'arrivée (F-10)", () => 
       const head = /<div class="research-head[^"]*">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "";
       const at = head.indexOf('data-testid="building-arrival"');
       expect(at).toBeGreaterThanOrEqual(0);
-      expect(head.indexOf('class="help-fold-text"')).toBeGreaterThan(at);
+      expect(head.indexOf('data-testid="help-fold-text"')).toBeGreaterThan(at);
     },
   );
 
   it("la tête passe à la ligne : la phrase prend toute la largeur, sous le bandeau, sans l'écraser", () => {
-    expect(ruleOf(researchCss, ".research-head:has(> .arrival-band)")).toContain("flex-wrap: wrap");
+    expect(ruleOf(researchCss, ".research-head")).toContain("flex-wrap: wrap");
     expect(ruleOf(researchCss, ".research-head > .help-fold-text")).toContain("flex-basis: 100%");
   });
 });

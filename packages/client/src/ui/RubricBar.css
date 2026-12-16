@@ -48,7 +48,7 @@
   margin: 0 auto var(--space-2);
 }
 
-/* Jamais plus étroite que 44 px (règle F-10) : six cases tiennent à côté de la colonne des repères. */
+/* Jamais plus étroite que 44 px (règle F-10) : six cases tiennent sur la largeur d'un téléphone. */
 .rubric {
   position: relative;
   flex: 1 0 44px;

@@ -1,23 +1,54 @@
 /*
- * La colonne des repères (ADR 0085) : à gauche, sous les compteurs, une petite icône par
- * information — les alertes, le tuto, les événements. Des carrés de papier cerclés d'encre, aux
- * coins de 2 px (charte, § 5) ; une alerte est garance. Ce qu'ouvre une icône se pose à sa
- * droite, comme une étiquette, sans voile.
+ * Les repères (ADR 0085) : une petite icône par information — les alertes, le tuto, les
+ * événements. Des carrés de papier cerclés d'encre, aux coins de 2 px (charte, § 5) ; une alerte
+ * est garance. Ils sont dans la barre du haut, en ligne, juste à gauche de la bouée, au téléphone
+ * comme à l'ordinateur (ADR 0128 ; demande du propriétaire du 15/12/2026 : « mets le calendrier à
+ * coté de la bouée, on va gagner de l'espace ! ») : les pages reprennent toute leur largeur.
  */
 .info-rail {
   position: fixed;
-  top: calc(var(--counters-room) + var(--space-3));
-  left: calc(var(--tabs-side, 0px) + var(--space-2));
-  z-index: var(--layer-counters);
+  top: max(var(--space-2), env(safe-area-inset-top));
+  right: calc(2 * var(--space-2) + var(--touch));
+  z-index: var(--layer-top-bar);
+}
+
+/* Avant la bouée (les premiers paliers), les repères prennent le coin. */
+.page:not(:has(.help-open)) .info-rail {
+  right: var(--space-2);
 }
 
 .info-rail-list {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/*
+ * Trois repères à la fois (une alerte, le tuto, le calendrier) : ils se serrent, pour laisser le
+ * jour lisible à 375 px de large.
+ */
+.page:has(.help-open) .info-rail:has(.info-rail-item:nth-child(3)) {
+  right: calc(var(--space-2) + var(--touch) + var(--space-1));
+}
+
+.info-rail-list:has(> .info-rail-item:nth-child(3)) {
+  gap: var(--space-1);
+}
+
+/* Plus étroit que 375 px, trois repères prennent la petite taille permise (44 px, G-48), l'icône à 32 px (G-05). */
+@media (max-width: 374px) {
+  .info-rail-list:has(> .info-rail-item:nth-child(3)) .info-rail-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .info-rail-list:has(> .info-rail-item:nth-child(3)) .glyph {
+    width: 32px;
+    height: 32px;
+  }
 }
 
 .info-rail-item {
@@ -54,11 +85,12 @@
   color: var(--paper);
 }
 
-/* La marque : un petit carré, comme ce qui attend sur un onglet (charte, § 6), en haut à droite. */
+/* La marque : un petit carré, comme ce qui attend sur un onglet (charte, § 6), en haut à droite,
+   au coin de la case comme celle de la bouée, sans couvrir le repère voisin. */
 .info-rail-badge {
   position: absolute;
   top: calc(-1 * var(--space-1));
-  right: calc(-1 * var(--space-2));
+  right: calc(-1 * var(--space-1));
   min-width: 18px;
   padding: 0 var(--space-1);
   border-radius: var(--radius);
@@ -74,11 +106,17 @@
   background: var(--eosin);
 }
 
+/*
+ * Ce qu'ouvre un repère se pose sous la barre des compteurs, à droite, sans voile. Sur une page
+ * d'onglet, la page descend de sa hauteur (`--rail-pop-room`, mesurée par ui/InfoRail.tsx), et la
+ * rangée des rubriques épinglée aussi : rien n'est caché dessous. La cellule et la carte ne
+ * bougent pas (ADR 0097) : la bulle se pose devant, comme avant.
+ */
 .info-rail-pop {
-  position: absolute;
-  top: 0;
-  left: calc(100% + var(--space-2));
-  width: min(340px, calc(100vw - var(--tabs-side, 0px) - var(--touch) - 4 * var(--space-2)));
+  position: fixed;
+  top: calc(var(--counters-room) + var(--space-2));
+  right: var(--space-2);
+  width: min(340px, calc(100vw - 2 * var(--space-2)));
   display: grid;
   gap: var(--space-2);
   padding: var(--space-2);
@@ -88,20 +126,19 @@
   box-shadow: var(--shadow);
 }
 
-/*
- * Au téléphone, les pages d'onglet laissent la place de la colonne : rien n'est caché dessous.
- * Sauf la goutte : elle se pose à la place exacte du microscope (ADR 0097), et son disque passe
- * sous la colonne sans la toucher, comme celui de la cellule.
- */
-@media (max-width: 1099px) {
-  .page:has(.info-rail):has(.rubrics):not(:has(> .lens-drop:not([hidden]))) {
-    padding-left: calc(2 * var(--space-2) + var(--touch));
+/* Sur un écran large, la bulle se pose au bord droit de la page, jamais sur la cellule en petit. */
+@media (min-width: 1100px) {
+  .info-rail-pop {
+    right: calc(var(--page-side) + var(--space-4));
   }
 }
 
-/* Sur un écran large, la colonne se pose à droite de celle des onglets, sans la toucher. */
-@media (min-width: 1100px) {
-  .info-rail {
-    left: calc(var(--tabs-side) + var(--space-5));
-  }
+.page:has(.info-rail-pop):has(.rubrics:not(.is-docked)) {
+  padding-top: calc(
+    var(--counters-room) + var(--rail-pop-room, 0px) + var(--space-2) + var(--space-4)
+  );
+}
+
+.page:has(.info-rail-pop) .rubrics:not(.is-docked) {
+  top: calc(var(--counters-room) + var(--rail-pop-room, 0px) + 2 * var(--space-2));
 }

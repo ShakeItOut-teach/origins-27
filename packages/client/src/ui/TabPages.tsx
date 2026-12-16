@@ -4,8 +4,6 @@ import type { ReactNode } from "react";
 import type { Community } from "../game/community";
 import { PageArrival, PageFrame } from "../game/pageFrame";
 import type { ResearchPart } from "../game/research";
-import { romanRank } from "../game/roman";
-import { TABS } from "../game/tabs";
 import type { Place, Rubric, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -59,7 +57,7 @@ const stay = (): void => undefined;
 
 /**
  * La page de l'onglet ouvert (ADR 0062) : la rangée de ses rubriques, puis la rubrique ouverte.
- * Les fiches d'avant s'y affichent en pages d'atlas, numérotées comme leur onglet.
+ * Les fiches d'avant s'y affichent en pages d'atlas, sans titre à l'écran (ADR 0128).
  */
 export function TabPages(props: Props) {
   const { state, lang, place } = props;
@@ -67,12 +65,11 @@ export function TabPages(props: Props) {
   useRememberedScroll(place);
   const rubric = place.rubric;
   if (place.tab === "cell" || rubric === null) return null;
-  const plate = translate(lang, "page.plate").replace("{n}", romanRank(TABS.indexOf(place.tab)));
   const ocean = isVisible("worldMap", state.tier);
   const names: Partial<Record<Rubric, string>> = ocean
     ? { chart: translate(lang, "rub.chart.ocean") }
     : {};
-  // Le bandeau d'arrivée prend la place du titre de la page ; la carte, sans titre, le pose seule.
+  // Le bandeau d'arrivée se pose en haut de la page (PageHead) ; sur la carte, sans page, à part.
   const arrival =
     props.arrival === null ? null : (
       <ArrivalBand
@@ -84,7 +81,7 @@ export function TabPages(props: Props) {
       />
     );
   return (
-    <PageFrame.Provider value={plate}>
+    <PageFrame.Provider value={true}>
       <RubricBar
         lang={lang}
         rubrics={props.rubrics}
@@ -143,7 +140,7 @@ const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode
   chat: (props) => <Alliance {...props} part="chat" />,
 };
 
-/** La rubrique Défense : une page à elle, numérotée comme l'onglet Rivaux. */
+/** La rubrique Défense : une page à elle, dans l'onglet Rivaux. */
 function Defense(props: Props) {
   const t = (key: TextKey): string => translate(props.lang, key);
   return (

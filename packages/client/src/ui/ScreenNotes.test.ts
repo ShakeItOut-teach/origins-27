@@ -49,7 +49,7 @@ const anoxia = {
 const render = (over: Partial<Props>): string =>
   renderToStaticMarkup(createElement(ScreenNotes, { ...base, ...over }));
 
-describe("la colonne des repères, à gauche sous les compteurs", () => {
+describe("les repères, dans la barre du haut", () => {
   it("rien à dire : pas de colonne, et rien d'annoncé", () => {
     const html = render({});
     expect(html).not.toContain("rail-");

@@ -278,7 +278,7 @@ export interface Ring {
   readonly left: number;
   readonly width: number;
   readonly height: number;
-  /** L'élément est rangé dans la colonne des repères elle-même (le bouton de la crise). */
+  /** L'élément est rangé dans les repères eux-mêmes (le bouton de la crise). */
   readonly inRail: boolean;
 }
 

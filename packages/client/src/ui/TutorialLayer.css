@@ -1,6 +1,6 @@
 /*
  * Les tutos (ADR 0068, ADR 0085, ADR 0092). L'objectif se lit dans le repère « Tuto en cours » de
- * la colonne de gauche ; ouvert de lui-même, il se referme s'il cacherait l'élément montré, et
+ * la barre du haut (ADR 0128) ; ouvert de lui-même, il se referme s'il cacherait l'élément montré, et
  * « Passer » y reste toujours à un toucher. Le cadre et la petite main sont posés sur l'élément
  * montré lui-même : ils défilent avec lui, sans capter aucun toucher. « À savoir » se pose
  * au-dessus de la barre des onglets. Rien ne clignote ni ne grossit (charte, § 8).

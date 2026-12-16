@@ -1,6 +1,6 @@
 /**
- * Les alertes de l'écran, rangées dans le repère « Alertes » de la colonne de gauche
- * (ADR 0085) : ce qui menace la cellule en ce moment, dans l'ordre où le joueur les lit.
+ * Les alertes de l'écran, rangées dans le repère « Alertes » de la barre du haut (ADR 0085,
+ * ADR 0128) : ce qui menace la cellule en ce moment, dans l'ordre où le joueur les lit.
  * L'attaque qui approche n'y est plus : elle a sa bande, sous les compteurs (ADR 0102).
  */
 

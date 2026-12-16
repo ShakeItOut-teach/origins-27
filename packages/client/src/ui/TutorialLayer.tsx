@@ -13,7 +13,7 @@ type Translate = (key: TextKey) => string;
 
 /**
  * L'objectif du tuto en cours : le chapitre, les gestes, l'objectif, « Passer ». Il se lit dans le
- * repère « Tuto en cours » de la colonne de gauche (ui/ScreenNotes.tsx), qui s'ouvre de lui-même à
+ * repère « Tuto en cours » de la barre du haut (ui/ScreenNotes.tsx), qui s'ouvre de lui-même à
  * chaque nouvel objectif.
  */
 export function TutorialBand({
@@ -85,7 +85,7 @@ function TutorialGains({ t, reward }: { t: Translate; reward: TutorialReward }) 
 }
 
 /**
- * Les tutos à l'écran : « À savoir » quand c'est fait (l'objectif est dans la colonne de gauche).
+ * Les tutos à l'écran : « À savoir » quand c'est fait (l'objectif est dans les repères du haut).
  * Le cadre du geste à faire n'est pas dessiné ici : il est posé sur l'élément lui-même
  * (ADR 0092, `game/tutorialFrame.ts`). Rien ne bloque : « Passer » est toujours là, « À savoir »
  * s'efface au premier toucher.

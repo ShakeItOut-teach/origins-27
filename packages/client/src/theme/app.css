@@ -74,6 +74,15 @@ p {
   --dock-room: 56px;
 }
 
+/*
+ * Une page d'onglet commence en haut, sous sa rangée de rubriques, jamais au milieu, et son
+ * contenu suit la rangée de plus près (ADR 0128).
+ */
+.page:has(.rubrics:not(.is-docked)) {
+  justify-content: flex-start;
+  gap: var(--space-4);
+}
+
 /* Au téléphone, la cellule n'est qu'à un toucher, dans le premier onglet. Cachée sans être
    retirée : retirée, ses médaillons rejouaient leur apparition, pâles, à chaque retour. */
 .lens.is-aside {
@@ -116,7 +125,7 @@ p {
 }
 
 /* Un bandeau de la saison : le prochain rendez-vous, ou une alerte (garance), rangés dans les
-   repères « Événements » et « Alertes » de la colonne de gauche (ui/ScreenNotes.tsx, ADR 0085). */
+   repères « Événements » et « Alertes » de la barre du haut (ui/ScreenNotes.tsx, ADR 0085, 0128). */
 .season-next {
   display: inline-flex;
   flex-wrap: wrap;
@@ -283,7 +292,7 @@ p {
 /* La lame de microscope */
 .lens {
   position: relative;
-  /* Un peu moins que l'écran, jamais plus que la page (la colonne des repères à gauche). */
+  /* Un peu moins que l'écran, jamais plus que la page. */
   width: min(89vw, 58vh, 520px, 100%);
   aspect-ratio: 1;
   border: var(--line);
@@ -2828,43 +2837,18 @@ body.trial {
 }
 
 /*
- * Les écrans de papier : les rivaux, la recherche et les rapports sont des pages d'atlas.
- * Un numéro de planche, un titre en Spectral gras, un double filet ; puis des lignes de sommaire
- * séparées par un filet fin, jamais des boîtes empilées (docs/identite/charte.md, « Page »).
+ * Les écrans de papier (rivaux, recherche, rapports) sont des pages d'atlas : des lignes de
+ * sommaire séparées par un filet fin, jamais des boîtes empilées (docs/identite/charte.md,
+ * « Page »). Une page d'onglet commence par son contenu : son titre n'est que lu à voix haute
+ * (ADR 0128), la rangée des rubriques dit déjà où l'on est.
  */
-.page-head {
-  display: grid;
-  gap: 2px;
-  padding-bottom: var(--space-2);
-  border-bottom: 3px double var(--ink);
-}
-
-.page-plate {
-  margin: 0;
-  color: var(--ink-soft);
-  font-family: var(--font-number);
-  font-size: 12px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
 .page-title {
-  margin: 0;
-  font-family: var(--font-title);
-  font-weight: 600;
-  font-size: clamp(22px, 6vw, 34px);
-  line-height: 1.05;
-}
-
-.page-note,
-.research-body p.page-plate {
-  margin: 0;
-}
-
-.page-note {
-  color: var(--ink-soft);
-  font-style: italic;
-  font-size: 15px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Les rivaux — la défense en tête de page, comme une cote sur une planche. */
@@ -2987,8 +2971,10 @@ body.trial {
  */
 @media (min-width: 1100px) {
   .page {
-    padding-right: 300px;
-    padding-left: 300px;
+    /* La largeur des deux bandeaux : la bulle d'un repère se pose au bord de la page (ui/InfoRail.css). */
+    --page-side: 300px;
+    padding-right: var(--page-side);
+    padding-left: var(--page-side);
   }
 
   /* La barre des onglets est une colonne : rien à laisser en bas. */

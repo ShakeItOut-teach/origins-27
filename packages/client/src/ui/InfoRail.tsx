@@ -2,12 +2,20 @@ import type { Gesture } from "@o27/data";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { noteGesture } from "../game/gestures";
-import { closesRail, hidesTarget, staysOpen, toggleRail, wakeRail } from "../game/infoRail";
+import {
+  POP_ROOM,
+  closesRail,
+  hidesTarget,
+  staysOpen,
+  toggleRail,
+  wakeRail,
+} from "../game/infoRail";
 import type { Box, RailOpening } from "../game/infoRail";
+import { useRoom } from "../game/useRoom";
 import { useNameBubble } from "./NameBubble";
 import "./InfoRail.css";
 
-/** Un repère de la colonne : une icône, et ce qu'elle ouvre. */
+/** Un repère : une icône, et ce qu'elle ouvre. */
 export interface RailItem {
   readonly id: string;
   /** Le nom du repère, montré au survol et donné au contenu ouvert. */
@@ -43,7 +51,7 @@ function useWake(items: readonly RailItem[], opened: Opened, setOpened: SetOpene
   }, [items, opened, setOpened]);
 }
 
-/** Un toucher hors de la colonne la referme ; Échap aussi, et rend le focus à l'icône. */
+/** Un toucher hors des repères referme la bulle ; Échap aussi, et rend le focus à l'icône. */
 function useClose(
   opened: Opened,
   setOpened: SetOpened,
@@ -72,11 +80,12 @@ function useClose(
 }
 
 /**
- * La colonne des repères, à gauche sous les compteurs (ADR 0085) : une petite icône par
- * information, gravée et sans texte (ADR 0089 : un appui long montre son nom). Toucher une
- * icône ouvre son contenu à côté, sans voile : le reste de l'écran
- * reste jouable. Un repère ouvert de lui-même se referme s'il cacherait `avoid` (l'élément que
- * montre un tuto) ; ouvert d'un toucher, il reste, pour que « Passer » soit toujours à portée.
+ * Les repères (ADR 0085), dans la barre du haut, en ligne, juste à gauche de la bouée (ADR 0128) :
+ * une petite icône par information, gravée et sans texte (ADR 0089 : un appui long montre son
+ * nom). Toucher une icône ouvre son contenu sous la barre, sans voile : le reste de l'écran reste
+ * jouable, et une page d'onglet descend de sa hauteur (`POP_ROOM`). Un repère ouvert de lui-même
+ * se referme s'il cacherait `avoid` (l'élément que montre un tuto) ; ouvert d'un toucher, il
+ * reste, pour que « Passer » soit toujours à portée.
  */
 export function InfoRail(props: {
   readonly name: string;
@@ -90,6 +99,7 @@ export function InfoRail(props: {
   const baseId = useId();
   useWake(items, opened, setOpened);
   useClose(opened, setOpened, rootRef);
+  useRoom(popRef, POP_ROOM, opened?.id ?? null);
   const { bind, bubble } = useNameBubble();
   useLayoutEffect(() => {
     const pop = popRef.current;

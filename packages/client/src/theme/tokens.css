@@ -186,8 +186,8 @@
   /* Le bouton d'une page et son prix, collés en bas de l'écran, devant la page qui défile dessous
      (la course à l'APEX, ui/ApexRace.css, ADR 0085). */
   --layer-page-action: 2;
-  /* La barre des compteurs, épinglée en haut, et la colonne des repères à gauche
-     (ui/Counters.css, ui/InfoRail.css, ADR 0085) : sous les repères du haut, derrière les fiches. */
+  /* La barre des compteurs, épinglée en haut (ui/Counters.css, ADR 0085) : sous les boutons et
+     les repères du haut (--layer-top-bar, ui/InfoRail.css), derrière les fiches. */
   --layer-counters: 4;
   /* La rangée des rubriques en tête d'une page, épinglée sous la barre des compteurs quand la
      page défile (ui/RubricBar.css, retour du 13/12/2026) : juste derrière cette barre. */

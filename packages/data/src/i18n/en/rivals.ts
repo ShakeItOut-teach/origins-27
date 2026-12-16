@@ -6,8 +6,6 @@ export const enRivals = {
   "organelle.wall.role": "Defends your cell when a rival attacks.",
 
   "view.rivals": "Rivals",
-  "page.plate": "Plate {n}",
-  "rivals.list": "Your neighbours, nearest first.",
   "label.guard": "Guard",
   "label.loot": "To take",
   "label.yourDefense": "Your defence",

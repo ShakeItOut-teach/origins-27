@@ -1,34 +1,21 @@
 /*
- * L'en-tête d'une rubrique de l'onglet Évoluer : le titre de la planche, et en haut à droite le
- * « ? » qui déplie l'aide de la rubrique (HelpFold.tsx). La phrase, une fois ouverte, se lit
- * sous le double filet.
+ * L'en-tête d'une rubrique de l'onglet Évoluer (ADR 0128) : le titre n'y est que lu à voix haute ;
+ * à l'écran, le « ? » qui déplie l'aide (HelpFold.tsx), à droite, et le bandeau d'arrivée du
+ * Plasmide, du Réticulum ou du Symbiosome à sa gauche, sur la même ligne (ADR 0125). Ouverte, la
+ * phrase de l'aide passe à la ligne, sous eux, sur toute la largeur : elle ne serre jamais le
+ * bandeau.
  */
 .research-head {
-  position: relative;
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
   gap: var(--space-2);
 }
 
-/*
- * Une seule rubrique (au palier 2, les gènes seuls) : pas de rangée de rubriques, et au téléphone
- * la colonne des repères flotte sur le titre. Le titre lui laisse sa place.
- */
-@media (max-width: 1099px) {
-  .research-head.is-alone {
-    padding-left: calc(var(--touch) + var(--space-2));
-  }
-}
-
-/*
- * Le bandeau d'arrivée du Plasmide, du Réticulum ou du Symbiosome tient la place du titre
- * (ADR 0125) : le « ? » de l'aide se range à sa droite, sur la même ligne, au lieu de flotter
- * au-dessus de son verbe. Ouverte, la phrase de l'aide passe à la ligne, sous le bandeau, sur
- * toute la largeur : elle ne le serre jamais.
- */
-.research-head:has(> .arrival-band) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+/* Rien à montrer (la recherche militaire, sans aide) : l'en-tête ne prend aucune place. */
+.research-head:not(:has(.help-fold, .arrival-band)) {
+  display: contents;
 }
 
 .research-head > .help-fold-text {
@@ -37,9 +24,4 @@
 
 .research-head > .arrival-band {
   flex: 1;
-}
-
-.research-head > .arrival-band ~ .help-fold {
-  position: static;
-  flex: none;
 }

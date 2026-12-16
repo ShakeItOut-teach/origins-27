@@ -1,6 +1,6 @@
 /*
  * Le bandeau d'arrivée (ADR 0125) : un bouton discret de la charte (G-10), aussi large que la
- * page, à la place de son titre (ui/PageHead.tsx). L'icône du bâtiment (32 px, G-05), son nom, son niveau sur une étiquette
+ * page, en haut (ui/PageHead.tsx). L'icône du bâtiment (32 px, G-05), son nom, son niveau sur une étiquette
  * de papier cerclée (G-06), et le verbe, à droite.
  */
 .arrival-band {
@@ -77,14 +77,4 @@
   .arrival-band.is-over-map {
     bottom: calc(var(--tabs-room, 0px) + var(--dock-room, 0px) + var(--space-4) + var(--space-2));
   }
-}
-
-/* Le titre de la page, que le bandeau remplace à l'écran : il reste lu par un lecteur d'écran. */
-.arrival-band-heading {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }

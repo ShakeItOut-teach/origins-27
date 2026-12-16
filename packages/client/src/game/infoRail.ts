@@ -1,7 +1,13 @@
 /**
- * La colonne des repères, à gauche sous les compteurs (ADR 0085) : ce qui s'ouvre, ce qui se
- * ferme, ce qui s'efface. Le composant `ui/InfoRail.tsx` ne fait que suivre ces décisions.
+ * Les repères (ADR 0085), dans la barre du haut à gauche de la bouée (ADR 0128) : ce qui s'ouvre,
+ * ce qui se ferme, ce qui s'efface. Le composant `ui/InfoRail.tsx` ne fait que suivre ces décisions.
  */
+
+/**
+ * La variable CSS où s'écrit la hauteur de ce qu'ouvre un repère : la page d'onglet descend
+ * d'autant, au lieu d'être cachée sous la bulle (ui/InfoRail.css, ADR 0128).
+ */
+export const POP_ROOM = "--rail-pop-room";
 
 /** Un rectangle à l'écran, en pixels. */
 export interface Box {

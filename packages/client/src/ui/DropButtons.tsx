@@ -8,7 +8,7 @@ import "./DropButtons.css";
 /**
  * Les boutons gravés de la goutte, sans texte (ADR 0090) : l'océan, et dessous la récolte auto,
  * à l'encre quand elle est en marche (ADR 0101). Tous deux à droite : à gauche, la
- * colonne des repères les cachait.
+ * colonne des repères, aujourd'hui dans la barre du haut (ADR 0128), les cachait.
  */
 export function DropButtons(props: {
   readonly lang: Lang;

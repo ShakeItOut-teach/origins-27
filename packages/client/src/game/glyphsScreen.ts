@@ -1,5 +1,5 @@
 /**
- * Les icônes gravées du haut de l'écran et de la colonne des repères (ADR 0089) : elles
+ * Les icônes gravées du haut de l'écran et des repères (ADR 0089) : elles
  * remplacent les mots « Jour » et « ? ». La langue et les mots du jeu sont dans « Ma partie »
  * (ADR 0098). Grille de 48 points ; la gravure est ajoutée par `game/engrave`.
  */

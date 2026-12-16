@@ -4,8 +4,6 @@ export const frRivals = {
   "organelle.wall.role": "Défend votre cellule quand un rival attaque.",
 
   "view.rivals": "Les rivaux",
-  "page.plate": "Planche {n}",
-  "rivals.list": "Vos voisins, du plus proche au plus lointain.",
   "label.guard": "Garde",
   "label.loot": "À prendre",
   "label.yourDefense": "Votre défense",

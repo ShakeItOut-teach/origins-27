@@ -59,7 +59,6 @@ export function RivalsView({ state, lang, onOrder }: Props) {
   return (
     <section className="rivals" data-testid="rivals">
       <PageHead title={t("view.rivals")} />
-      <p className="page-note">{t("rivals.list")}</p>
       <ul className="rival-list">
         {rivals.map((rival) => {
           const offer = raidOffer(state, rival, state.now);

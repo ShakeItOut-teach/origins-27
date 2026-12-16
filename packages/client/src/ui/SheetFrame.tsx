@@ -7,8 +7,8 @@ import "./SheetFrame.css";
 
 /**
  * Le cadre d'une fiche qui monte du bas de l'écran : un titre, une croix, un contenu. Dans un
- * onglet (ADR 0062), la même fiche devient une page d'atlas : un numéro de planche, le titre,
- * sans croix ni voile.
+ * onglet (ADR 0062), la même fiche devient une page d'atlas, sans croix ni voile : elle commence
+ * par son contenu, son titre lu à voix haute seulement (ADR 0128).
  */
 export function SheetFrame(props: {
   readonly title: string;
@@ -17,12 +17,12 @@ export function SheetFrame(props: {
   readonly onClose: () => void;
   readonly children: ReactNode;
 }) {
-  const plate = useContext(PageFrame);
+  const inTab = useContext(PageFrame);
   const pageTitle = useId();
-  if (plate !== null) {
+  if (inTab) {
     return (
       <section className="tab-page" data-testid={props.testId} aria-labelledby={pageTitle}>
-        <PageHead plate={plate} title={props.title} titleId={pageTitle} />
+        <PageHead title={props.title} titleId={pageTitle} />
         {props.children}
       </section>
     );

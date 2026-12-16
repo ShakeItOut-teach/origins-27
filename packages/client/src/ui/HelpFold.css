@@ -1,14 +1,13 @@
 /*
  * L'aide repliée d'une page (HelpFold.tsx) : un « ? » sur un petit carré de papier cerclé d'un
- * filet, posé en haut à droite, à hauteur du numéro de planche. La zone que l'on touche a la
- * taille d'un doigt (`--touch`, 48 px) ; le carré dessiné, moins. Placé après le titre et
- * positionné, le bouton passe devant lui sans couche à régler. Ouverte, la phrase se lit sous
- * le titre, en italique pâle, comme une note de bas de planche.
+ * filet, en haut à droite de la page (ui/ResearchView.css). La zone que l'on touche a la taille
+ * d'un doigt (`--touch`, 48 px) ; le carré dessiné, moins : seul lui compte dans la hauteur de la
+ * ligne, la zone déborde au-dessus et au-dessous (ADR 0128). Ouverte, la phrase se lit dessous,
+ * en italique pâle, comme une note de bas de planche.
  */
 .help-fold {
-  position: absolute;
-  top: calc(-1 * var(--space-4));
-  right: calc(-1 * var(--space-2));
+  flex: none;
+  margin-block: calc(-1 * var(--space-3));
   display: grid;
   place-items: center;
   width: var(--touch);
