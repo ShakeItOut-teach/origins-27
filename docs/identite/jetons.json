@@ -94,7 +94,7 @@
   "type": {
     "fonts": [],
     "families": {
-      "title": "\"Bodoni Moda\", \"Didot\", \"Bodoni MT\", Georgia, serif",
+      "title": "\"Spectral\", Georgia, \"Times New Roman\", serif",
       "text": "\"Spectral\", Georgia, \"Times New Roman\", serif",
       "number": "\"IBM Plex Mono\", ui-monospace, monospace"
     },
@@ -107,19 +107,17 @@
             "name": "titre-planche",
             "fontSize": "34px",
             "lineHeight": 1.05,
-            "fontWeight": 700,
-            "letterSpacing": "0.06em",
-            "sample": "TYRANNOSAURE",
-            "usage": "Le nom sur une planche, le titre d'une page. Toujours en capitales."
+            "fontWeight": 600,
+            "sample": "Tyrannosaure",
+            "usage": "Le nom sur une planche, le titre d'une page. Sans capitales (ADR 0117)."
           },
           {
             "name": "titre",
             "fontSize": "23px",
             "lineHeight": 1.15,
-            "fontWeight": 700,
-            "letterSpacing": "0.06em",
-            "sample": "LA CRISE APPROCHE",
-            "usage": "Le titre d'une fiche ou d'une section. Toujours en capitales."
+            "fontWeight": 600,
+            "sample": "La crise approche",
+            "usage": "Le titre d'une fiche ou d'une section. Sans capitales (ADR 0117)."
           },
           {
             "name": "sous-titre",
@@ -127,7 +125,7 @@
             "lineHeight": 1.2,
             "fontWeight": 600,
             "sample": "Pl. I",
-            "usage": "Numéros de planche, noms propres courts. Le Bodoni ne descend pas sous 17 px."
+            "usage": "Numéros de planche, noms propres courts."
           }
         ]
       },

@@ -77,7 +77,7 @@ describe("les évolutions de la cellule en arbre", () => {
     }
   });
 
-  it("dans tous les mondes, aucune n'est dormante ni favorisée : chacune dit son niveau (RJ-03)", () => {
+  it("dans tous les mondes, aucune n'est dormante ni favorisée : chacune dit son niveau (RJ-03)", () => {
     for (let worldSeed = 0; worldSeed <= 40; worldSeed++) {
       for (const node of nodes(evolutionTree({ ...player(), worldSeed }, "fr"))) {
         expect(node.look).toBe("open");
@@ -105,29 +105,29 @@ describe("les évolutions de la cellule en arbre", () => {
 
   it("au niveau 0, l'effet dit ce que donnera le premier niveau", () => {
     const state = player();
-    expect(evolutionEffect(state, "fr", "shell")).toBe("Défense : +6 %");
-    expect(evolutionEffect(state, "fr", "frenzy")).toBe("Durée des naissances : −5 %");
+    expect(evolutionEffect(state, "fr", "shell")).toBe("Défense : +6 %");
+    expect(evolutionEffect(state, "fr", "frenzy")).toBe("Durée des naissances : −5 %");
     expect(evolutionEffect(state, "en", "shell")).toBe("Defence: +6%");
   });
 
   it("celles que le monde 27 favorisait avant RJ-03 donnent leur effet ordinaire", () => {
     const state = player();
-    expect(evolutionEffect(state, "fr", "venom")).toBe("Attaque : +4 %");
+    expect(evolutionEffect(state, "fr", "venom")).toBe("Attaque : +4 %");
     const grown = { ...state, evolutions: { ...state.evolutions, venom: 2, repair: 1 } };
-    expect(evolutionEffect(grown, "fr", "venom")).toBe("Attaque : +8 % → +12 %");
-    expect(evolutionEffect(grown, "fr", "repair")).toBe("Durée des chantiers : −5 % → −10 %");
+    expect(evolutionEffect(grown, "fr", "venom")).toBe("Attaque : +8 % → +12 %");
+    expect(evolutionEffect(grown, "fr", "repair")).toBe("Durée des chantiers : −5 % → −10 %");
   });
 
   it("au plus haut niveau, l'effet ne promet plus de suite", () => {
     const state = player();
     const top = { ...state, evolutions: { ...state.evolutions, venom: 10, shell: 10 } };
-    expect(evolutionEffect(top, "fr", "venom")).toBe("Attaque : +40 %");
-    expect(evolutionEffect(top, "fr", "shell")).toBe("Défense : +60 %");
+    expect(evolutionEffect(top, "fr", "venom")).toBe("Attaque : +40 %");
+    expect(evolutionEffect(top, "fr", "shell")).toBe("Défense : +60 %");
   });
 
   it("celle que le monde 27 endormait avant RJ-03 dit ce qu'elle donnera", () => {
     expect(evolutionEffect(player(), "fr", "pursuit")).toBe(
-      "Durée des trajets dans l’océan : −4 %",
+      "Durée des trajets dans l’océan : −4 %",
     );
   });
 });
@@ -143,14 +143,14 @@ describe("le médaillon choisi au départ", () => {
     expect(chosenNode(tree, null)?.look).toBe("open");
   });
 
-  it("celui que le joueur a touché reste choisi ; un inconnu ramène au départ", () => {
+  it("celui que le joueur a touché reste choisi ; un inconnu ramène au départ", () => {
     const tree = evolutionTree(player(), "fr");
     const last = nodes(tree).at(-1);
     expect(chosenNode(tree, last?.id ?? null)).toBe(last);
     expect(chosenNode(tree, "nothing")).toBe(chosenNode(tree, null));
   });
 
-  it("un arbre vide : rien à montrer", () => {
+  it("un arbre vide : rien à montrer", () => {
     expect(chosenNode({ trunk: "", branches: [] }, null)).toBeNull();
   });
 });
@@ -164,9 +164,9 @@ describe("la recherche militaire en arbre", () => {
     const fury = nodes(tree).find((n) => n.id === "fury");
     expect(fury?.tag).toBe(`2/${String(BALANCE.drills.maxLevel)}`);
     expect(fury?.testId).toBe("drill-fury");
-    expect(drillEffect(state, "fr", "fury")).toBe("Attaque : +4 % → +6 %");
-    expect(drillEffect(state, "fr", "guard")).toBe("Défense : +3 %");
-    expect(drillEffect(state, "fr", "survival")).toBe("Pertes au combat : −5 %");
+    expect(drillEffect(state, "fr", "fury")).toBe("Attaque : +4 % → +6 %");
+    expect(drillEffect(state, "fr", "guard")).toBe("Défense : +3 %");
+    expect(drillEffect(state, "fr", "survival")).toBe("Pertes au combat : −5 %");
   });
 
   it("garde un dessin par pouvoir, sans icône ni teinte de branche (ADR 0120 : l’arbre des évolutions seul)", () => {
@@ -179,17 +179,17 @@ describe("la recherche militaire en arbre", () => {
     const max = BALANCE.drills.maxLevel;
     const state = { ...player(), drills: { fury: max, guard: 0, survival: 0, haste: 0 } };
     expect(nodes(drillTree(state, "fr")).find((n) => n.id === "fury")?.look).toBe("maxed");
-    expect(drillEffect(state, "fr", "fury")).toBe("Attaque : +16 %");
+    expect(drillEffect(state, "fr", "fury")).toBe("Attaque : +16 %");
   });
 });
 
 describe("ce qui empêche d'exprimer une évolution", () => {
-  it("sous le Plasmide, aucune ne dit rien : la saison n'en endort plus (RJ-03)", () => {
+  it("sous le Plasmide, aucune ne dit rien : la saison n'en endort plus (RJ-03)", () => {
     const state = player();
     for (const id of EVOLUTION_IDS) expect(evolutionBlockReason(state, "fr", id)).toBeNull();
   });
 
-  it("au-delà du Plasmide : le refus dit le niveau de Plasmide qu'il faut (ADR 0104)", () => {
+  it("au-delà du Plasmide : le refus dit le niveau de Plasmide qu'il faut (ADR 0104)", () => {
     const state = player();
     const awake: EvolutionId = "pursuit";
     const high = { ...state, evolutions: { ...state.evolutions, [awake]: 3 } };

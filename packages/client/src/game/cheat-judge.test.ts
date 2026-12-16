@@ -43,7 +43,7 @@ const REPORT: CheatReportRead = {
 };
 const OLD: CheatReportRead = { ...REPORT, comptes: [account("Ala", undefined, false)] };
 
-describe("« Triche » sur un signalement", () => {
+describe("« Triche » sur un signalement", () => {
   it("se propose seulement quand le serveur donne le numéro de chaque compte", () => {
     expect(canJudge(REPORT)).toBe(true);
     expect(canJudge(OLD)).toBe(false);
@@ -51,7 +51,7 @@ describe("« Triche » sur un signalement", () => {
     expect(judgmentOf(OLD, startChoices(OLD))).toBeNull();
   });
 
-  it("« Tricheur » seulement pour le compte à qui il est possible", () => {
+  it("« Tricheur » seulement pour le compte à qui il est possible", () => {
     expect(verdictsFor(REPORT.comptes[0] as CheatAccountRead)).toEqual([
       "tricheur",
       "nourrissiere",
@@ -84,7 +84,7 @@ describe("« Triche » sur un signalement", () => {
     });
   });
 
-  it("un « Tricheur » devenu impossible ne part pas", () => {
+  it("un « Tricheur » devenu impossible ne part pas", () => {
     const chosen = { 1: "pas_concerne", 2: "tricheur" } as const;
     expect(judgmentOf(REPORT, chosen)).toBeNull();
   });
@@ -93,8 +93,8 @@ describe("« Triche » sur un signalement", () => {
     const ala = REPORT.comptes[0] as CheatAccountRead;
     const lines = judgmentSummary(REPORT, choose(startChoices(REPORT), ala, "tricheur"), "fr");
     expect(lines).toHaveLength(2);
-    expect(lines[0]).toMatch(/^Ala — Tricheur : un avertissement/);
-    expect(lines[1]).toBe("Bo — Pas concerné : rien.");
+    expect(lines[0]).toMatch(/^Ala — Tricheur\u00a0: un avertissement/);
+    expect(lines[1]).toBe("Bo — Pas concerné : rien.");
     const en = judgmentSummary(REPORT, startChoices(REPORT), "en");
     expect(en[0]).toBe("Ala — Not involved: nothing.");
     for (const line of [...lines, ...en]) expect(line).not.toMatch(/[{}]/);
@@ -102,14 +102,14 @@ describe("« Triche » sur un signalement", () => {
 });
 
 describe("le butin, les sanctions et les mesures", () => {
-  it("le butin de la saison entre les comptes ; rien d'un serveur d'avant", () => {
+  it("le butin de la saison entre les comptes ; rien d'un serveur d'avant", () => {
     expect(cheatLoot(REPORT.comptes[0] as CheatAccountRead, "fr")).toBe(
-      "butin pris aux autres : 120 · perdu : 0",
+      "butin pris aux autres : 120 · perdu : 0",
     );
     expect(cheatLoot(OLD.comptes[0] as CheatAccountRead, "fr")).toBeNull();
   });
 
-  it("une sanction : qui, quoi, quand, par qui, l'état ; une sorte inconnue se dit « sanction »", () => {
+  it("une sanction : qui, quoi, quand, par qui, l'état ; une sorte inconnue se dit « sanction »", () => {
     const sanction = {
       id: 3,
       nom: "Ala",
@@ -143,6 +143,6 @@ describe("le butin, les sanctions et les mesures", () => {
       { ecartes: 1, juges: 2, avertissements: 3, parLeJeu: 1, vues: 0 },
       "fr",
     );
-    expect(line).toBe("écartés : 1 · jugés : 2 · avertissements : 3 · par le jeu : 1 · vues : 0");
+    expect(line).toBe("écartés : 1 · jugés : 2 · avertissements : 3 · par le jeu : 1 · vues : 0");
   });
 });

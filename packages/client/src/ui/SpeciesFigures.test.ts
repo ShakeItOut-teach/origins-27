@@ -12,7 +12,7 @@ import { SpeciesFigures } from "./SpeciesFigures";
 const shown = (lang: Lang) => renderToStaticMarkup(createElement(SpeciesFigures, { lang }));
 const count = (html: string, part: string) => html.split(part).length - 1;
 
-describe("les figures de « Votre espèce »", () => {
+describe("les figures de « Votre espèce »", () => {
   it("montrent deux figures, l'ancêtre puis la lignée", () => {
     const html = shown("fr");
     expect(count(html, "<figure")).toBe(2);
@@ -23,8 +23,8 @@ describe("les figures de « Votre espèce »", () => {
 
   it("portent leur légende en français", () => {
     const html = shown("fr");
-    expect(html).toContain("Fig. 1. — L’ancêtre : une bactérie, sans noyau.");
-    expect(html).toContain("Fig. 2. — Votre lignée : une cellule à noyau.");
+    expect(html).toContain("Fig. 1. — L’ancêtre : une bactérie, sans noyau.");
+    expect(html).toContain("Fig. 2. — Votre lignée : une cellule à noyau.");
   });
 
   it("portent leur légende en anglais", () => {
@@ -39,7 +39,7 @@ describe("les figures de « Votre espèce »", () => {
     expect(count(html, 'loading="lazy"')).toBe(2);
   });
 
-  it("laissent la parole à la légende : l'image n'a pas de texte à elle", () => {
+  it("laissent la parole à la légende : l'image n'a pas de texte à elle", () => {
     expect(count(shown("fr"), 'alt=""')).toBe(2);
   });
 });

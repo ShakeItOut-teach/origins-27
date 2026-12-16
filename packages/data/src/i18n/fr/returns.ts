@@ -23,8 +23,8 @@ export const frReturns = {
   "return.fell": "Perdues",
   "return.starved": "Mortes de faim",
   "return.lostOther": "Perdues ailleurs",
-  "return.built": "Chantier fini : {name}, niveau {n}",
-  "return.tier": "Nouveau palier : {name}",
+  "return.built": "Chantier fini : {name}, niveau {n}",
+  "return.tier": "Nouveau palier : {name}",
   "return.harvests": "Récoltes rentrées",
   "return.repelled": "Attaques reçues, repoussées",
   "return.suffered": "Attaques reçues, subies",
@@ -32,6 +32,6 @@ export const frReturns = {
   "return.raidsLost": "Attaques lancées, perdues",
   "return.escorts": "Renforts engagés",
   "gesture.combatCard": "Carte de combat montrée",
-  "gesture.combatDetail": "« Voir le détail » touché sur une carte de combat",
+  "gesture.combatDetail": "« Voir le détail » touché sur une carte de combat",
   "gesture.returnSummary": "Bilan du retour montré",
 } as const;

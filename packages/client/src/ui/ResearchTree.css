@@ -316,9 +316,7 @@
   box-shadow: var(--shadow);
   font-family: var(--font-title);
   font-size: var(--font-size-4);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 
 /*
