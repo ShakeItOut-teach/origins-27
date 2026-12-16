@@ -1,8 +1,9 @@
 /**
  * Le Grand prédateur rapporte plus à qui attaque bien (ADR 0079, décision 3 ; spécification des
- * 27 chemins, partie 16, point 9) : le butin d'une attaque **gagnée** — pillage d'un organisme,
- * duel entre humains — grandit de son pourcentage. Jamais en défense, en récolte, en chasse, ni
- * sur une attaque perdue. La charge des survivantes et la place en réserve restent des limites.
+ * 27 chemins, partie 16, point 9) : le butin d'un pillage **gagné** contre un organisme simulé
+ * grandit de son pourcentage. Jamais dans un duel entre humains (ADR 0129), en défense, en
+ * récolte, en chasse, ni sur une attaque perdue. La charge des survivantes et la place en réserve
+ * restent des limites.
  * Aucun tirage (B-25), aucun malus de branche (ADR 0069, décision 7).
  */
 import { BALANCE, BANNER_IDS } from "@o27/data";

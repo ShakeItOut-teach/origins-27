@@ -35,8 +35,9 @@ const BranchSchema = z
     /** Le préavis d'une attaque qui approche, en minutes ; `null` : celui de tous. */
     warningMinutes: positiveInt.nullable(),
     /**
-     * Le butin d'une attaque gagnée (pillage d'un organisme, duel), plus grand de ce
-     * pourcentage. Jamais en défense, en récolte ni en chasse ; jamais un malus (ADR 0069).
+     * Le butin d'une attaque gagnée (pillage d'un organisme simulé, jamais un duel, ADR 0129),
+     * plus grand de ce pourcentage. Jamais en défense, en récolte ni en chasse ; jamais un malus
+     * (ADR 0069).
      */
     wonLootPercent: z.number().int().min(0).max(100),
   })

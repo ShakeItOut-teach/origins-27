@@ -8,6 +8,7 @@ import {
   humanCard,
   oceanRivals,
   partyOf,
+  pathWonLoot,
   playerCell,
   readCrowd,
   serializeState,
@@ -173,7 +174,9 @@ describe("la file des attaques entre humains", () => {
   });
 
   it("le Grand prédateur ne rapporte que ce qu'il a pris à l'espèce humaine (ADR 0129)", async () => {
-    const { repo, time, deps, bob0 } = await world(SEASON, "greatPredator");
+    const { repo, time, deps, alice0, bob0 } = await world(SEASON, "greatPredator");
+    // Le bonus est bien celui d'Alice : contre un rival simulé, il grandirait son butin.
+    expect(pathWonLoot(alice0, 1_000)).toBeGreaterThan(1_000);
     const sent = await handleOrder(deps, ALICE, {
       orderId: id(1),
       order: { type: "sendRaid", rival: `o:${String(bob0.slot)}`, party: partyOf({ hunter: 60 }) },

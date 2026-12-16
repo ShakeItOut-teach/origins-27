@@ -250,7 +250,8 @@ prêt pour la saison de janvier vient après.
   le moteur la compte avec `preyOffer(proie, state)`, 20 % plus courte avec la Boussole.
 - **À corriger à l'ouverture du corps (F-01, RJ-09) :** `RivalsView.tsx` (`rival-loot`) annonce
   le butin offert par la cible ; le Grand prédateur en range davantage au retour d'une attaque
-  gagnée (`pathWonLoot`, dans la limite de sa charge et de sa réserve).
+  gagnée contre un organisme simulé, jamais d'un duel (`pathWonLoot`, ADR 0129 ; dans la limite
+  de sa charge et de sa réserve).
 - **À poser au propriétaire avec les captures :** « Cuirassée de craie » ressemble au nom de la
   troupe de rang 1 « Cuirassée » ; garder ou renommer (ADR 0081, question ouverte).
 - **Attend :** RJ-02, RJ-04
