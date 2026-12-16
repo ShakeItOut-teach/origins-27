@@ -115,12 +115,14 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
   charte interdit le nom « amélioration », pas ce verbe (G-34). La flèche « → » de la question
   n'est pas dessinée : la charte interdit une flèche écrite par un caractère (G-03) ; le verbe
   souligné dit que le bandeau se touche.
-- **Le bandeau à la place du titre.** Le propriétaire a déjà demandé de cacher les titres des
-  pages pour gagner de la place (le chantier « gain de place », pas encore fait ; ses mots ne
-  sont pas recopiés dans le dépôt). Claude lit cette demande comme la permission de retirer le
-  titre là où le bandeau tient le même bloc : la rangée des rubriques dit déjà quelle page est
-  ouverte. Posé en plus du titre, le bandeau repoussait l'arbre des évolutions, dont le tronc
-  repassait sous la fiche collée en bas (l'ADR 0120 ne lui laissait que 3 px).
+- **Le bandeau à la place du titre.** Le 15/12/2026, en commentaire sur une photo des pages, le
+  propriétaire a écrit « Quelle terrible optimisation des espaces. ». Claude a proposé, entre
+  autres, d'enlever les titres et les phrases d'en-tête des onglets ; il a répondu « Aller on va
+  voir ce que tu arrives à optimiser pour le gain de place ». Ce chantier « gain de place » n'est
+  pas encore sur main. Claude lit cette réponse comme la permission de retirer le titre là où le
+  bandeau tient le même bloc : la rangée des rubriques dit déjà quelle page est ouverte. Posé en
+  plus du titre, le bandeau repoussait l'arbre des évolutions, dont le tronc repassait sous la
+  fiche collée en bas (l'ADR 0120 ne lui laissait que 3 px).
 
 ## Mesures
 
