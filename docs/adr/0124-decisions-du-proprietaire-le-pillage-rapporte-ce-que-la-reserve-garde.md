@@ -59,8 +59,10 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
   ranger ; le plafond de la semaine du défenseur ne change pas.
 - **Un joueur attaqué par un organisme simulé** perd comme avant : l'organisme n'a pas de réserve.
 - **La place se compte au retour** pour un pillage d'organisme (là où le butin entre dans la
-  réserve), au combat pour un duel. Un duel peut donc encore perdre un peu de butin au retour, si
-  la réserve s'est remplie pendant le trajet ; le compteur `lost` du rapport le dit toujours.
+  réserve) : rien n'y est perdu, son `lost` vaut 0. **Pour un duel, elle se compte au combat**,
+  où le butin est pris au défenseur ; au retour, ce butin n'est pas rechargé. Si la réserve s'est
+  remplie pendant le trajet, ce qu'elle ne garde pas est perdu, et compté dans `lost` : le
+  rapport dit « perdu, réserve pleine », comme avant.
 - **Aucune sauvegarde ne change** : ni ordre, ni champ, ni version (C-16). Les ordres d'avant se
   relisent tels quels.
 
@@ -93,8 +95,15 @@ le grand pilleur fait naître les Porteuses qui lui manquent. Aucun chiffre du j
 
 ## Mesure d'usage (règle C-17)
 
-Pas de mécanique nouvelle : le compteur `lootTaken` et l'événement `raidReturned` (`gained`,
-`lost`) disent déjà ce que chaque pillage rapporte, ressource par ressource.
+Pas de mécanique nouvelle. Ce que la règle change se lit dans ce qui existe : le compteur
+`lootTaken` et l'événement `raidReturned` (`gained`, ressource par ressource) disent ce que
+chaque pillage rapporte, donc la part des protéines dans le butin ; `lost` dit ce qu'un duel perd
+au retour faute de place (pour un pillage d'organisme, il vaut désormais 0).
+
+Ce qu'un pillage d'organisme laisse chez la cible faute de place n'est pas mesuré : un organisme
+simulé n'a pas de réserve qui garde ce reste, rien ne disparaît du jeu, et le reste dépend de
+l'ordre de chargement plus que d'un choix du joueur. Dans un duel, ce que le défenseur garde se
+lit déjà dans son `attackSuffered`.
 
 ## Conséquences
 
