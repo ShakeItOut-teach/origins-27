@@ -1,5 +1,5 @@
 /* L'écran de fermeture : une page d'atlas sous la cellule figée (charte, partie 6, « Page »).
-   Titre en capitales de Bodoni, double filet ; dessous, des lignes séparées par un filet fin,
+   Titre en Spectral gras, double filet ; dessous, des lignes séparées par un filet fin,
    jamais de boîtes empilées. Texte à l'encre sur le papier ; légendes en Spectral italique. */
 /* La planche passe sous la barre du haut (langue, compte) : elle commence plus bas. */
 .page-closed > .lens {
@@ -20,9 +20,7 @@
   border-bottom: 3px double var(--ink);
   font-family: var(--font-title);
   font-size: var(--font-size-6);
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 
 .closing-list {
@@ -43,12 +41,11 @@
   margin: 0;
 }
 
-/* Le Bodoni ne descend pas sous 17 px (charte, partie 4). */
+/* Le lieu, dans la police des titres. */
 .closing-line .closing-place {
   font-family: var(--font-title);
+  font-weight: 600;
   font-size: var(--font-size-4);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 /* La cellule figée et ses niveaux : des images, pas des boutons ; rien ne sursaute. */

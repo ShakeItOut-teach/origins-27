@@ -71,3 +71,14 @@ ligne.
 
 - Icônes (choix 1A, 2A, 3A, 4A), listes en lignes (6A), un seul mot par chose (7A), boutons,
   fenêtres par `ui/Dialog.tsx` (G-17), tailles de texte, couleurs, son (question 5 en attente).
+
+### CS-09 — La page de présentation et le film passent aux titres en Spectral
+
+- Les titres de la page de présentation (`packages/client/public/decouvrir/index.html`,
+  `public/discover/index.html`) et du film (`scripts/video/montage.html`,
+  `scripts/make-presentation.cjs`, `scripts/make-video.cjs`) passent en Spectral 600, sans
+  capitales ni interlettrage, comme le jeu (ADR 0117, G-39).
+- Quand plus rien ne l'emploie, la dépendance `@fontsource-variable/bodoni-moda` est retirée, et
+  l'écart toléré de G-39 avec elle.
+- À faire avec le nouveau film (demande du propriétaire du 15/12/2026 : refaire le film après les
+  chantiers en cours).

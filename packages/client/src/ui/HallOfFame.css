@@ -43,11 +43,11 @@
   text-transform: uppercase;
 }
 
-/* Le nom de l'alliance : le Bodoni ne descend pas sous 17 px (G-40). */
+/* Le nom de l'alliance, dans la police des titres. */
 .fame-banner {
   font-family: var(--font-title);
   font-size: var(--font-size-6);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
 }
 
