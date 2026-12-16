@@ -104,8 +104,8 @@ describe("un repère ouvert qui cacherait l'élément montré", () => {
   });
 });
 
-describe("ce qui referme la colonne", () => {
-  it("un toucher hors d'elle, pas dedans", () => {
+describe("ce qui referme la bulle d'un repère", () => {
+  it("un toucher hors des repères, pas dedans", () => {
     expect(closesRail({ kind: "pointer", inside: false })).toBe(true);
     expect(closesRail({ kind: "pointer", inside: true })).toBe(false);
   });

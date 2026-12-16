@@ -50,7 +50,7 @@ const render = (over: Partial<Props>): string =>
   renderToStaticMarkup(createElement(ScreenNotes, { ...base, ...over }));
 
 describe("les repères, dans la barre du haut", () => {
-  it("rien à dire : pas de colonne, et rien d'annoncé", () => {
+  it("rien à dire : aucun repère, et rien d'annoncé", () => {
     const html = render({});
     expect(html).not.toContain("rail-");
     expect(html).toMatch(/data-testid="alerts-voice"><\/div>/);

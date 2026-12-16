@@ -64,7 +64,7 @@ export const RUBRIC_GLYPHS_A: Readonly<Record<Part, readonly Layer[]>> = {
     stroke("M33 20l3-1.6M34.6 25l3.4.4M13 22.6l-3 1", 1.3),
   ],
 
-  // Le calendrier : le même dessin que son repère, à gauche de l'écran.
+  // Le calendrier : le même dessin que son repère, dans la barre du haut (ADR 0128).
   calendar: SCREEN_GLYPHS.events,
 
   // Les évolutions de la cellule : la cellule, et la flèche qui la fait grandir.

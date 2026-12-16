@@ -29,7 +29,7 @@ export function overlaps(a: Box, b: Box): boolean {
 
 /**
  * Le contenu ouvert cache-t-il l'élément que montre un tuto ? Oui s'il le recouvre, sauf quand
- * cet élément est rangé dans la colonne elle-même (`inRail` : le bouton de la crise, dans
+ * cet élément est rangé dans les repères eux-mêmes (`inRail` : le bouton de la crise, dans
  * « Alertes »), qui reste alors à l'écran. On le lit dans la page, et non à sa place : une
  * rubrique sous le contenu, son milieu dedans, est bien cachée (ADR 0092).
  */
@@ -37,7 +37,7 @@ export function hidesTarget(pop: Box, target: Box & { readonly inRail: boolean }
   return overlaps(pop, target) && !target.inRail;
 }
 
-/** Ce que la colonne sait d'un repère pour décider : son nom, et sa marque de réveil. */
+/** Ce que les repères savent de l'un d'eux pour décider : son nom, et sa marque de réveil. */
 export interface RailWake {
   readonly id: string;
   /** Quand cette valeur change, le repère s'ouvre de lui-même (un nouvel objectif de tuto). */
@@ -85,7 +85,7 @@ export function staysOpen(how: RailOpening, hides: boolean): boolean {
   return how === "touch" || !hides;
 }
 
-/** Ce qui referme la colonne : un toucher hors d'elle, ou Échap. */
+/** Ce qui referme la bulle d'un repère : un toucher hors des repères, ou Échap. */
 export type RailEvent =
   | { readonly kind: "pointer"; readonly inside: boolean }
   | { readonly kind: "key"; readonly key: string };
