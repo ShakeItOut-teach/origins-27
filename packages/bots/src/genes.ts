@@ -28,7 +28,7 @@ export const RAIDER_PLAN: GenePlan = [
 ];
 
 /** Le grand pilleur : six attaques par jour ou plus (journal d'équilibrage, 15/12/2026). */
-const RAIDER_RAIDS_PER_DAY = 6;
+export const RAIDER_RAIDS_PER_DAY = 6;
 
 /** Le plan d'un robot, selon le nombre d'attaques qu'il lance par jour. */
 export function planFor(raidsPerDay: number): GenePlan {

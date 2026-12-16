@@ -10,12 +10,17 @@ import {
   productionRate,
   raidOffer,
   reachableRivals,
+  reserveRoom,
+  troopCarry,
+  troopShown,
+  MICRO,
   seasonDay,
   winChance,
 } from "@o27/core";
 import type { Party, PlayerState } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { PreyKind, TroopId } from "@o27/data";
+import { RAIDER_RAIDS_PER_DAY } from "./genes";
 
 /** Chances qu'il exige avant d'attaquer, en pourcentage. */
 export const SURE_PERCENT = 60;
@@ -56,7 +61,9 @@ export function raidParty(state: PlayerState, kind: PreyKind, guard: number, loa
   }
   let room = Math.ceil((load * MARGIN_PERCENT) / 100);
   for (const id of TROOP_IDS) room -= party[id] * carryOf(id);
-  for (const id of [...TROOP_IDS].sort((one, other) => carryOf(other) - carryOf(one))) {
+  // Pour porter, il prend d'abord les cellules qui portent le plus pour ce qu'elles coûtent.
+  const cheapCarry = (id: TroopId): number => carryOf(id) / troopWorth(id);
+  for (const id of [...TROOP_IDS].sort((one, other) => cheapCarry(other) - cheapCarry(one))) {
     if (room <= 0) break;
     const count = Math.min(state.troops[id] - party[id], Math.ceil(room / carryOf(id)));
     party[id] += count;
@@ -145,4 +152,45 @@ export function upkeepBudget(state: PlayerState): number {
   const lootPerDay = (state.counters.lootTaken * 1000) / Math.max(1, seasonDay(state, state.now));
   const reserve = state.resources.sugar / 1000;
   return own + Math.floor(Math.min(lootPerDay, reserve) / DAY_SECONDS);
+}
+
+/** La Porteuse : la cellule fille faite pour rapporter le butin. */
+export const PORTER: TroopId = "carrier";
+
+/**
+ * Combien de Porteuses il lui manque : de quoi rapporter le plus gros butin à sa portée que sa
+ * réserve peut garder, avec sa marge, moins la charge de celles qu'il a déjà (dehors comprises).
+ */
+export function portersMissing(state: PlayerState, now: number): number {
+  const room = reserveRoom(state);
+  const kept = (amount: number, free: number): number => Math.min(amount, Math.floor(free / MICRO));
+  let most = 0;
+  for (const rival of reachableRivals(state).slice(0, 20)) {
+    if (isAlly(state, rival)) continue;
+    const offer = raidOffer(state, { ...rival, character: "opportunist" }, now);
+    const weight =
+      kept(offer.sugar, room.sugar) +
+      2 * kept(offer.bricks, room.bricks) +
+      BALANCE.rivals.raid.proteinWeight * kept(offer.proteins, room.proteins);
+    most = Math.max(most, weight);
+  }
+  const each = Math.max(1, Math.floor(troopCarry(state, PORTER) / MICRO));
+  let have = state.troops[PORTER];
+  for (const sortie of [state.hunt, state.raid]) if (sortie !== null) have += sortie.party[PORTER];
+  return Math.max(0, Math.ceil((most * MARGIN_PERCENT) / 100 / each) - have);
+}
+
+/**
+ * La sorte que le robot fait naître, et combien au plus : les Porteuses qui manquent au grand
+ * pilleur (six attaques par jour) une fois ouvertes ; sinon `usual`, sans autre plafond.
+ */
+export function trainChoice(
+  state: PlayerState,
+  profile: { readonly raidsPerDay: number },
+  now: number,
+  usual: TroopId,
+): { readonly troop: TroopId; readonly most: number } {
+  const raider = profile.raidsPerDay >= RAIDER_RAIDS_PER_DAY && troopShown(state, PORTER);
+  const porters = raider ? portersMissing(state, now) : 0;
+  return porters > 0 ? { troop: PORTER, most: porters } : { troop: usual, most: Infinity };
 }
