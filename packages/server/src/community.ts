@@ -7,6 +7,7 @@
 import {
   DAY_MS,
   deserializeState,
+  gatherDrawn,
   museumPlate,
   seasonDay,
   seasonOver,
@@ -202,7 +203,13 @@ export function describeTake(
   if (!parsed.success || parsed.data.order.type !== "gather") return null;
   const expedition = reply.state.expedition;
   if (expedition === null || expedition.place !== parsed.data.order.deposit) return null;
-  return { player: playerId, deposit: expedition.place, amount: expedition.loot };
+  // Ce que la récolte a retiré du gisement, pas ce qu'elle rapporte : sur la terre ferme, un
+  // gisement né d'un événement rapporte plus qu'il ne perd (ADR 0115, décision 5).
+  return {
+    player: playerId,
+    deposit: expedition.place,
+    amount: gatherDrawn(reply.state, expedition),
+  };
 }
 
 /** Un avis de joueur, tel qu'il est gardé. */

@@ -56,6 +56,12 @@ sous la mer (200 : deux fois plus), et elle les lit sous un nom de terre.
 Le moteur décide (`onLand`, `landGainPercent`, `gatherOffer`, `leviathanOffer`) ; l'écran choisit
 le nom par `zoneEventKeys` (`packages/client/src/game/eventNames.ts`).
 
+Ce qu'un gisement perd est le même pour tous : `gatherOffer` sépare le butin rapporté
+(`loot`) de ce que la récolte retire (`drawn`), seul compté dans `taken`. Le serveur note pour
+les autres humains ce retrait, relu depuis l'expédition par `gatherDrawn` (`describeTake`, puis
+`prendre_gisement`) : un APEX ne vide pas un gisement deux fois plus vite pour les autres, et ne
+voit pas sa propre récolte revenir comme une prise d'un autre.
+
 Tout ce qui parle d'un événement à l'APEX suit le nom de terre : le repère et la fiche sur la
 carte, la liste des événements, la fiche d'un gisement en fleur (« Prairie en fleur : récolte
 +100 % »), les alertes (nuée de cendres, grand prédateur à portée), la note d'une frappe, les

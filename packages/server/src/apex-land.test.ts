@@ -1,11 +1,21 @@
 // Sur la terre ferme, les événements rapportent deux fois plus (ADR 0115, décision 5) : le
 // serveur le tient, ordre par ordre. Deux joueurs du même monde, l'un APEX, l'autre encore sous
 // la mer, récoltent le même gisement d'éruption et affrontent le même Léviathan.
-import { DAY_MS, MICRO, ZONE_COUNT, eventDeposits, oceanEvents, partyOf } from "@o27/core";
+import {
+  DAY_MS,
+  MICRO,
+  ZONE_COUNT,
+  eventDeposits,
+  gatherOffer,
+  oceanEvents,
+  othersTaken,
+  partyOf,
+} from "@o27/core";
 import type { PlayerState, ZoneEvent } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { ZoneEventKind } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { describeTake } from "./community";
 import { createMemoryRepository } from "./memory";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
@@ -84,6 +94,38 @@ describe("la terre ferme passe par le serveur (ADR 0115, décision 5)", () => {
     expect(again).toMatchObject({ status: "done", replayed: true });
     if (again.status !== "done") throw new Error("réponse attendue");
     expect(again.state.taken).toEqual(land.state.taken);
+  });
+
+  it("éruption : la base note ce que la récolte retire, pas ce que l'APEX rapporte (B-06)", async () => {
+    const { event, at } = firstEvent("eruption");
+    const [deposit] = eventDeposits(event);
+    if (deposit === undefined) throw new Error("gisement attendu");
+    const deps = await world(at);
+    const order = { type: "gather", deposit: deposit.id };
+    const landBody = { orderId: id(6), order };
+    const seaBody = { orderId: id(7), order };
+    const land = await handleOrder(deps, ALICE, landBody);
+    const sea = await handleOrder(deps, BOB, seaBody);
+    const landTake = describeTake(ALICE, landBody, land);
+    const seaTake = describeTake(BOB, seaBody, sea);
+    if (landTake === null || seaTake === null) throw new Error("prises attendues");
+    if (land.status !== "done") throw new Error("réponse attendue");
+    // Le gisement perd autant, que la récolte soit faite sur la terre ferme ou sous la mer.
+    expect(landTake.amount).toBe(seaTake.amount);
+    expect(landTake.amount).toBe(land.state.taken[deposit.id]);
+    expect(landTake.amount).toBeLessThan(land.state.expedition?.loot ?? 0);
+    // La foule relue : chacun voit la prise de l'autre dans le gisement, et rien de plus.
+    const taken = { [deposit.id]: landTake.amount + seaTake.amount };
+    const crowded = { ...deps, crowd: () => Promise.resolve({ cards: [], taken }) };
+    const alice = await handleState(crowded, ALICE);
+    const bob = await handleState(crowded, BOB);
+    if (alice.status !== "done" || bob.status !== "done") throw new Error("état attendu");
+    expect(othersTaken(alice.state, deposit.id)).toBe(seaTake.amount);
+    expect(othersTaken(bob.state, deposit.id)).toBe(landTake.amount);
+    // Sa récolte suivante n'est pas plafonnée par une prise fantôme : les deux joueurs voient
+    // le même reste dans le gisement.
+    const next = gatherOffer(alice.state, deposit, at);
+    expect(next.drawn).toBe(gatherOffer(bob.state, deposit, at).drawn);
   });
 
   it("grand prédateur : l'APEX part pour deux fois plus de protéines, au même prix", async () => {

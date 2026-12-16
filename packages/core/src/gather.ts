@@ -15,7 +15,7 @@ import { othersTaken } from "./crowd";
 import { cellDistance, depositLeft, findDeposit, oceanDeposits, playerCell } from "./ocean";
 import type { Deposit } from "./ocean";
 import { modifierPercent, travelMs } from "./stats";
-import type { PlayerState } from "./types";
+import type { Expedition, PlayerState } from "./types";
 
 /** Tous les gisements que ce joueur peut voir à cet instant. */
 export function playerDeposits(state: PlayerState, at: number): readonly Deposit[] {
@@ -77,4 +77,24 @@ export function gatherOffer(state: PlayerState, deposit: Deposit, at: number): G
     ),
     bloomPercent: bloom,
   };
+}
+
+/**
+ * Ce qu'une récolte a retiré de son gisement, relu depuis son butin : le butin vaut
+ * plancher(retiré × pourcentage / 100), et le pourcentage dépasse 100. Deux retraits différents
+ * donnent donc deux butins différents, et le plus petit retrait qui donne ce butin est le bon.
+ */
+export function drawnFromLoot(loot: number, percent: number): number {
+  return percent <= 100 ? loot : Math.ceil((loot * 100) / percent);
+}
+
+/**
+ * Ce que la récolte qui vient de partir a retiré de son gisement : ce que le serveur note pour
+ * les autres humains (ADR 0115, décision 5). Sur la terre ferme, un gisement né d'un événement
+ * rapporte plus qu'il ne perd ; ailleurs, le retiré est le butin. À lire juste après l'ordre de
+ * récolte : le joueur est alors sur la terre ferme ou non, comme au départ des cellules.
+ */
+export function gatherDrawn(state: PlayerState, expedition: Expedition): number {
+  if (!expedition.place.startsWith("v:")) return expedition.loot;
+  return drawnFromLoot(expedition.loot, landGainPercent(state));
 }

@@ -16,6 +16,8 @@ import {
   depositLeft,
   eventCovers,
   eventDeposits,
+  drawnFromLoot,
+  gatherDrawn,
   gatherOffer,
   leviathanOffer,
   modifierPercent,
@@ -103,8 +105,13 @@ describe("sur la terre ferme, les événements rapportent deux fois plus", () =>
     expect(sent.taken[rich.id]).toBe(above.drawn);
     const seaSent = ok(sea, { type: "gather", deposit: rich.id }, at);
     expect(depositLeft(rich, sent.taken, at)).toBe(depositLeft(rich, seaSent.taken, at));
+    // Ce que le serveur note pour les autres humains : ce que la récolte a retiré, pas le double.
+    if (sent.expedition === null || seaSent.expedition === null)
+      throw new Error("récolte attendue");
+    expect(gatherDrawn(sent, sent.expedition)).toBe(above.drawn);
+    expect(gatherDrawn(seaSent, seaSent.expedition)).toBe(below.drawn);
     // Au retour, tout le double entre dans la réserve (ou déborde, comme toute récolte).
-    const back = advance(sent, sent.expedition?.returnsAt ?? 0);
+    const back = advance(sent, sent.expedition.returnsAt);
     const returned = back.events.find((event) => event.type === "expeditionReturned");
     if (returned?.type !== "expeditionReturned") throw new Error("retour attendu");
     expect(returned.gained + returned.lost).toBe(above.loot);
@@ -164,6 +171,18 @@ describe("sur la terre ferme, les événements rapportent deux fois plus", () =>
       energy: DATA.leviathan.energyGain,
       boosts: DATA.leviathan.boosts,
     });
+  });
+});
+
+describe("ce qu'une récolte retire, relu depuis son butin", () => {
+  it("est exact pour tout pourcentage que le schéma permet, et pour tout butin", () => {
+    // Le butin vaut plancher(retiré × pourcentage / 100) : retrouver le retiré ne perd rien.
+    for (let percent = 101; percent <= 400; percent++) {
+      for (const drawn of [0, 1, 2, 3, 7, 99, 100, 101, 12_345, 60 * MICRO, 987_654_321]) {
+        expect(drawnFromLoot(Math.floor((drawn * percent) / 100), percent)).toBe(drawn);
+      }
+    }
+    expect(drawnFromLoot(500, 100)).toBe(500);
   });
 });
 
