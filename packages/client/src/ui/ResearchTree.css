@@ -74,7 +74,10 @@
   --branch-ink: var(--verdigris);
 }
 
-/* L'icône gravée d'une branche : 20 px (G-05), près de son nom et au centre de ses cercles. */
+/*
+ * Une icône gravée de l'arbre des évolutions : 20 px (G-05). Celle de la branche près de son
+ * nom ; celle de l'évolution au centre de son cercle (choix 3A).
+ */
 .research-tree-icon {
   display: block;
   flex: none;
@@ -118,7 +121,8 @@
   top: calc(var(--space-6) + var(--space-4));
   bottom: calc(-1 * var(--space-1));
   left: 50%;
-  border-left: 1.5px solid var(--branch-ink, var(--ink));
+  border-left: var(--line);
+  border-left-color: var(--branch-ink, var(--ink));
   content: "";
   transform: translateX(-50%);
 }
@@ -320,12 +324,27 @@
 }
 
 /*
- * L'arbre entier sur un écran de téléphone (demande du propriétaire du 15/12/2026, ADR 0120).
- * Les noms ne s'écrivent pas sur l'arbre : la fiche dessous dit celui qu'on a touché. Les
- * cercles mesurent 40 px (G-05). La tige de chaque rang part du haut de son rang et descend
- * jusqu'au rang d'en dessous : son cercle, plein de papier, passe devant. D'un cercle à l'autre,
- * un seul trait droit ; celle du plus haut part de son centre.
+ * L'arbre entier sur un écran de téléphone, jusqu'au tronc, au-dessus de la fiche (demande du
+ * propriétaire du 15/12/2026, ADR 0120). Les noms ne s'écrivent pas sur l'arbre : la fiche
+ * dessous dit celui qu'on a touché. Les cercles mesurent 40 px (G-05). Un rang mesure 48 px, la
+ * zone à toucher (G-48), sans écart entre les rangs : le cercle en haut, l'étiquette du niveau à
+ * cheval sur son bord. La tige de chaque rang part du haut de son rang et descend jusqu'au rang
+ * d'en dessous : son cercle, plein de papier, passe devant ; celle du plus haut part de son
+ * centre. Le tronc se pose sur le bas de la fourche : ses courbes entrent par ses côtés.
  */
+.is-compact .research-tree-crown,
+.is-compact .research-tree-nodes {
+  row-gap: 0;
+}
+
+.is-compact .research-tree-node {
+  min-height: var(--touch);
+}
+
+.is-compact .research-tree-face {
+  margin-top: 0;
+}
+
 .is-compact .research-tree-medallion {
   width: 40px;
   height: 40px;
@@ -336,7 +355,16 @@
 }
 
 .is-compact .research-tree-nodes li:last-child::before {
-  top: 22px;
+  top: 20px;
+}
+
+.is-compact .research-tree-fork {
+  height: 16px;
+}
+
+.is-compact .research-tree-trunk {
+  min-height: 28px;
+  margin-top: -10px;
 }
 
 /*
