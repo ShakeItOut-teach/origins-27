@@ -82,7 +82,7 @@ function slice(html: string, from: string, until: string): string {
 
 /**
  * L'arbre entier sur un écran (demande du propriétaire du 15/12/2026, ADR 0120) : une icône
- * gravée par branche, écrite à côté de son nom et rappelée dans chacun de ses cercles ; la
+ * gravée par branche, écrite à côté de son nom ; un dessin à elle par évolution, dans son cercle ; la
  * teinte de la branche sur ses traits ; les noms des évolutions lus dans la fiche du bas.
  */
 describe("l'arbre des évolutions tient sur un écran (ADR 0120)", () => {
@@ -101,11 +101,12 @@ describe("l'arbre des évolutions tient sur un écran (ADR 0120)", () => {
     });
   }
 
-  it("chaque cercle rappelle l'icône de sa branche, et dit son nom à voix haute", () => {
+  it("chaque cercle porte le dessin de son évolution, jamais l'icône de la branche (choix 3A)", () => {
     const html = panel(player(27), "fr");
     for (const id of EVOLUTION_IDS) {
       const button = slice(html, `data-testid="evolution-${id}"`, "</button>");
-      expect(button).toContain(`data-glyph="branch-${BALANCE.evolutions[id].branch}"`);
+      expect(button).toContain(`data-glyph="evolution-${id}"`);
+      expect(button).not.toContain(`data-glyph="branch-`);
       const name = translate("fr", `evolution.${id}.name`);
       expect(html).toContain(`aria-label="${name}, niveau 0 sur`);
     }

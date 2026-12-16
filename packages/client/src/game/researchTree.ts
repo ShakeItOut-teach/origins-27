@@ -11,6 +11,7 @@ import type { DrillId, EvolutionBranch, EvolutionId, StatId, TextKey } from "@o2
 import type { Layer } from "./engrave";
 import { BRANCH_GLYPHS, BRANCH_TONES } from "./glyphsBranches";
 import type { BranchTone } from "./glyphsBranches";
+import { EVOLUTION_GLYPHS } from "./glyphsEvolutions";
 import { missingText } from "./organelle-needs";
 import { translate } from "./text";
 import type { Lang } from "./text";
@@ -27,8 +28,10 @@ export interface TreeNode<Id extends string = string> {
   readonly level: number;
   readonly max: number;
   readonly look: TreeLook;
-  /** Son dessin à lui, ou rien : le médaillon reprend alors l’icône de sa branche. */
+  /** Le pictogramme au trait d’un pouvoir militaire, ou rien. */
   readonly glyph: TreeGlyph | null;
+  /** L’icône gravée d’une évolution, son dessin à elle (choix 3A, ADR 0120), ou rien. */
+  readonly icon: TreeIcon | null;
   /** L'étiquette de papier accrochée sous le médaillon (« 2/10 », « Porté »), ou rien. */
   readonly tag: string | null;
   /** Le mot sous l'étiquette (« S’exprime »), ou rien. */
@@ -39,8 +42,8 @@ export interface TreeNode<Id extends string = string> {
 }
 
 /**
- * L’icône gravée d’une branche (ADR 0120) : son nom et ses formes, pour `Glyph`, et la
- * teinte de rôle qui colore ses traits.
+ * Une icône gravée de l’arbre des évolutions (ADR 0120), celle d’une branche ou d’une
+ * évolution : son nom et ses formes, pour `Glyph`, et la teinte de rôle de sa branche.
  */
 export interface TreeIcon {
   readonly name: string;
@@ -55,7 +58,7 @@ export interface TreeBranch<Id extends string = string> {
   /** Un compte à côté du nom de la branche (« 2/3 » gènes), ou rien. */
   readonly count: string | null;
   readonly countLabel: string | null;
-  /** L’icône de la branche, près de son nom et au centre de ses médaillons, ou rien. */
+  /** L’icône de la branche, près de son nom, ou rien. */
   readonly glyph?: TreeIcon;
   readonly nodes: readonly TreeNode<Id>[];
 }
@@ -124,6 +127,11 @@ function evolutionNode(state: PlayerState, lang: Lang, id: EvolutionId): TreeNod
     max,
     look,
     glyph: null,
+    icon: {
+      name: `evolution-${id}`,
+      layers: EVOLUTION_GLYPHS[id],
+      tone: BRANCH_TONES[BALANCE.evolutions[id].branch],
+    },
     tag: fillText(translate(lang, "tree.level"), { n: level, m: max }),
     caption: captionOf(lang, look),
     label: levelLabel(lang, name, level, max, evolutionState(state, lang, id)),
@@ -169,6 +177,7 @@ function drillNode(state: PlayerState, lang: Lang, id: DrillId): TreeNode<DrillI
     max,
     look,
     glyph: DRILL_GLYPHS[id],
+    icon: null,
     tag: fillText(translate(lang, "tree.level"), { n: level, m: max }),
     caption: null,
     label: levelLabel(lang, name, level, max, maxed ? translate(lang, "tree.state.maxed") : null),

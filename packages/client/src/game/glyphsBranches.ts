@@ -1,14 +1,15 @@
 /**
  * Les icônes gravées des trois branches de l'arbre des évolutions (charte Atlas, § 7 ; G-01,
  * G-04 ; ADR 0120). Chacune dit **ce que font** les évolutions de sa branche : frapper, tenir,
- * récolter. Elle se pose près du nom de la branche et se répète au centre de chacun de ses
- * médaillons. Son lavis est la teinte de rôle de la branche (§ 3), la même que ses traits :
- * garance pour le combat, bleu de Prusse pour la défense, vert-de-gris pour la récolte.
+ * récolter. Elle se pose près du nom de la branche, et seulement là : chaque médaillon porte le
+ * dessin de son évolution (`game/glyphsEvolutions`). Son lavis est la teinte de rôle de la
+ * branche (§ 3), la même que ses traits : garance pour le combat, bleu de Prusse pour la
+ * défense, vert-de-gris pour la récolte.
  * Les formes sont sur une grille de 48 points ; la gravure est ajoutée par `game/engrave`.
  */
 import type { EvolutionBranch } from "@o27/data";
 import type { Layer, Wash } from "./engrave";
-import { body, ellipse, stroke } from "./engrave";
+import { body, circle, ellipse, stroke } from "./engrave";
 
 /** La teinte de rôle de chaque branche : le lavis de son icône et la couleur de ses traits. */
 export const BRANCH_TONES = {
@@ -41,17 +42,17 @@ export const BRANCH_GLYPHS: Readonly<Record<EvolutionBranch, readonly Layer[]>> 
     stroke("M17.4 24.2l6.4 6.4", 3),
   ],
 
-  // La défense : une carapace bombée, ses plaques, posée sur son plastron.
+  // La défense : l’ancre qui tient le fond, quoi qu’il arrive (tenir). La carapace est le dessin
+  // de l’évolution « Carapace » : une forme, une seule chose (G-04).
   defense: [
-    body("M4.6 35C4.6 18 13 7.6 24 7.6S43.4 18 43.4 35z", {
-      box: [4.6, 7.6, 43.4, 35],
+    stroke("M24 10.6V40", 3),
+    stroke("M15 16h18", 2.6),
+    stroke(circle(24, 7, 3.6), 2, { fill: "paper" }),
+    body("M5 26l5 4c1.5 6 7 10 14 10s12.5-4 14-10l5-4c0 10-8 18-19 18S5 36 5 26z", {
+      box: [5, 26, 43, 44],
       wash: "prussian",
-      hatch: { from: 52, cross: 64 },
-      stipple: 1.2,
+      hatch: { from: 60, cross: 70 },
     }),
-    stroke("M11.8 35c0-9 5.4-16 12.2-16s12.2 7 12.2 16", 1.3),
-    stroke("M24 7.6V19M14 13.6l4.2 6.6M34 13.6l-4.2 6.6M17.6 35v-7.6M30.4 35v-7.6", 1.1),
-    body("M3.4 35h41.2l-4 5.4H7.4z", { wash: "soft", line: 1.8 }),
   ],
 
   // La récolte : la faucille, et l'épi mûr dans le creux de sa lame.

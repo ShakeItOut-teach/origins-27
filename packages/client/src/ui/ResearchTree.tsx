@@ -100,7 +100,7 @@ function TreeBranchColumn(props: {
       aria-labelledby={nameId}
     >
       <h3 className="research-tree-branch-name" id={nameId}>
-        {branch.glyph !== undefined && <BranchIcon icon={branch.glyph} />}
+        {branch.glyph !== undefined && <EngravedIcon icon={branch.glyph} />}
         <span className="research-tree-branch-label">{branch.name}</span>
         {branch.count !== null && (
           <span className="research-tree-count" aria-label={branch.countLabel ?? undefined}>
@@ -113,7 +113,6 @@ function TreeBranchColumn(props: {
           <li key={node.id} style={rowStyle(rows - index)}>
             <TreeNodeButton
               node={node}
-              icon={branch.glyph}
               showName={showNames}
               chosen={node.id === chosen}
               onChoose={onChoose}
@@ -125,8 +124,11 @@ function TreeBranchColumn(props: {
   );
 }
 
-/** L'icône gravée d'une branche, à 20 px : près de son nom, et au centre de ses médaillons. */
-function BranchIcon({ icon }: { readonly icon: TreeIcon }) {
+/**
+ * Une icône gravée de l'arbre, à 20 px (G-05) : celle d'une branche, près de son nom ; celle
+ * d'une évolution, au centre de son cercle. Son lavis porte la teinte de sa branche.
+ */
+function EngravedIcon({ icon }: { readonly icon: TreeIcon }) {
   return (
     <span className="research-tree-icon">
       <Glyph name={icon.name} layers={icon.layers} />
@@ -135,18 +137,17 @@ function BranchIcon({ icon }: { readonly icon: TreeIcon }) {
 }
 
 /**
- * Un médaillon : le nom au-dessus (sauf dans l'arbre compact), le cercle gradué, l'icône de sa
- * branche ou son dessin à lui, l'étiquette du niveau, un mot si besoin.
+ * Un médaillon : le nom au-dessus (sauf dans l'arbre compact), le cercle gradué, son dessin à
+ * lui (gravé pour une évolution, au trait pour un pouvoir militaire), l'étiquette du niveau, un
+ * mot si besoin.
  */
 function TreeNodeButton(props: {
   readonly node: TreeNode;
-  /** L'icône de la branche, rappelée au centre du cercle. */
-  readonly icon: TreeIcon | undefined;
   readonly showName: boolean;
   readonly chosen: boolean;
   readonly onChoose: (id: string) => void;
 }) {
-  const { node, icon, showName, chosen, onChoose } = props;
+  const { node, showName, chosen, onChoose } = props;
   const { size, center, radius } = MEDALLION;
   return (
     <button
@@ -184,7 +185,7 @@ function TreeNodeButton(props: {
           {node.glyph !== null && <TreeGlyph glyph={node.glyph} />}
           {node.look === "blocked" && <TreeLock />}
         </svg>
-        {icon !== undefined && <BranchIcon icon={icon} />}
+        {node.icon !== null && <EngravedIcon icon={node.icon} />}
       </span>
       {node.tag !== null && <span className="research-tree-tag">{node.tag}</span>}
       <span className="research-tree-caption">{node.caption}</span>

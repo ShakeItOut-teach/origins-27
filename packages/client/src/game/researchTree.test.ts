@@ -4,6 +4,7 @@ import { BALANCE, EVOLUTION_BRANCHES, EVOLUTION_IDS } from "@o27/data";
 import type { EvolutionId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { BRANCH_GLYPHS, BRANCH_TONES } from "./glyphsBranches";
+import { EVOLUTION_GLYPHS } from "./glyphsEvolutions";
 import {
   chosenNode,
   drillEffect,
@@ -63,7 +64,7 @@ describe("les évolutions de la cellule en arbre", () => {
     expect(treeHeight(tree)).toBe(4);
   });
 
-  it("chaque branche a son icône gravée et sa teinte, reprises dans ses médaillons (ADR 0120)", () => {
+  it("chaque branche a son icône gravée et sa teinte, près de son nom (ADR 0120)", () => {
     const tree = evolutionTree(player(), "fr");
     for (const id of EVOLUTION_BRANCHES) {
       const branch = tree.branches.find((b) => b.id === id);
@@ -72,8 +73,20 @@ describe("les évolutions de la cellule en arbre", () => {
         layers: BRANCH_GLYPHS[id],
         tone: BRANCH_TONES[id],
       });
-      // Le médaillon ne porte plus de dessin à lui : il reprend l’icône de sa branche.
-      for (const node of branch?.nodes ?? []) expect(node.glyph).toBeNull();
+    }
+  });
+
+  it("chaque évolution a son propre dessin gravé, à la teinte de sa branche (choix 3A, ADR 0120)", () => {
+    const tree = evolutionTree(player(), "fr");
+    for (const branch of tree.branches) {
+      for (const node of branch.nodes) {
+        expect(node.glyph).toBeNull();
+        expect(node.icon).toEqual({
+          name: `evolution-${node.id}`,
+          layers: EVOLUTION_GLYPHS[node.id],
+          tone: branch.glyph?.tone,
+        });
+      }
     }
   });
 
@@ -173,6 +186,7 @@ describe("la recherche militaire en arbre", () => {
     const tree = drillTree(player(), "fr");
     expect(tree.branches[0]?.glyph).toBeUndefined();
     expect(nodes(tree).map((node) => node.glyph)).toEqual(["attack", "shield", "heart", "speed"]);
+    for (const node of nodes(tree)) expect(node.icon).toBeNull();
   });
 
   it("au plus haut niveau, on ne promet plus de suite", () => {
