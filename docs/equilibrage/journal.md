@@ -3770,3 +3770,82 @@ la cible peut retomber à chaque changement de l'armée des robots.
 
 **Ce qu'un joueur en ligne verra.** Rien : le tournoi n'a lieu qu'à la première fermeture de monde,
 et aucune saison réelle n'est ouverte. Aucune partie ne perd rien (décision 12).
+
+## 2026-12-16 — Le pillage rapporte ce que la réserve peut garder (ADR 0124)
+
+**Intention** (règle du propriétaire, ADR 0108 : « le fermier ne gagnera jamais le combattant ») :
+au tournoi des APEX, le grand pilleur bat le joueur présent et le récolteur dans la grande
+majorité des paires de saisons (80 % ou plus, comme avant la grille) ; il a tout au rang 20 au
+jour 24 (12A). Désormais gardée par `packages/bots/src/tournoi-mondes.test.ts` (quatre mondes).
+
+**Cause** (outil de l'atelier `research_notes/apex-sans-barriere/equilibrage/tournoi`, onze
+saisons, graines 1 à 10 et celle des tests ; agent `equilibrage`, revérifié). Un pillage gagné
+chargeait le sucre et les briques d'abord, les protéines en dernier, quelle que soit la réserve.
+Dès le jour 13, le sucre et les briques d'un rival pèsent plus que ce que porte l'armée du
+pilleur : ses pillages ne rapportent plus de protéines (graine 1 : 3 300 protéines pillées des
+jours 15 à 27, contre 180 000 avant la grille), alors que sa réserve de sucre est pleine et que ce
+sucre est jeté. Sans protéines, il ne paie plus la recherche du rang 5 (4 000) : 5 saisons sur 11
+finissent au rang 4, sans Euryptéride ; l'armée fond, les chantiers ralentissent, l'APEX manque
+3 fois. Avant la grille, ses douze gènes (quatre lignées dès le palier 8) le gardaient au-dessus
+de ce seuil ; avec six gènes, il passe dessous.
+
+**Essais écartés** (pilleur, 11 saisons, pilleur contre présent) : plan de gènes d'économie 36 % ;
+Économe + Harpons 51 % ; Harpons à 0 % 30 % ; robot qui met de côté le prix du rang suivant 27 %.
+Harpons (charge) +45 / +60 / +75 / +90 / +100 % : 45 / 67 / 82 / 88 / 100 % ; proposé au
+propriétaire (A), non retenu par lui.
+
+**Changement** (choix du propriétaire, B) : `loadLoot` ne charge que ce que la réserve de
+l'attaquant peut garder ; la charge que le sucre et les briques ne prennent pas part aux
+protéines. Pillage d'un organisme et duel entre joueurs. Aucun chiffre ne change.
+
+| Mesure (11 saisons, toutes les paires) | Avant la grille (972a22f8) | `main` (d9a3e581) | **Avec B**         |
+| -------------------------------------- | -------------------------- | ----------------- | ------------------ |
+| Pilleur bat le présent                 | 85 % (103/121)             | 31 % (38/121)     | **86 % (104/121)** |
+| Pilleur bat le récolteur               | 100 %                      | 36 %              | **91 %**           |
+| Pilleur bat le paisible                | 100 %                      | 78 %              | **100 %**          |
+| Présent bat le récolteur               | 91 %                       | 73 %              | 75 %               |
+| APEX réel : pilleur · présent          | 11/11 · 11/11              | 8/11 · 10/11      | **11/11** · 10/11  |
+| Cellules du pilleur, att/déf (médiane) | 41 371 / 8 155             | 8 795 / 1 883     | 37 997 / 7 265     |
+| Cellules du présent, att/déf (médiane) | 34 558 / 7 023             | 29 187 / 5 763    | 26 730 / 5 276     |
+| Part du héros, pilleur (médiane, max)  | 16,5 (17,9) %              | 24,3 (27,5) %     | 16,8 (21,1) %      |
+| Tout au rang 20 : pilleur · présent    | J24 · J26                  | J25 · J26         | **J24 · J26**      |
+| Même monde, pilleur contre présent     | 10/11                      | 4/11              | 10/11              |
+
+Le récolteur et le paisible, qui n'attaquent pas, jouent la même saison qu'avant. Les simulés
+battus par le présent : 75 % (54–87,5), comme avant (le minimum, graine 7, reste sous 60 %, déjà
+signalé le 15/12). Sur les quatre mondes du test : pilleur contre présent 14/16 et contre
+récolteur 16/16 avec B, 8/16 et 8/16 sur `main`.
+
+**La règle seule ne tient pas le monde des tests** (graine 7) : pilleur contre présent 1–2, et
+rang de fermeture 32 contre 22 pour le récolteur (`human.test.ts`, ADR 0080). Trace : il gagne
+toutes ses attaques et pille autant de protéines, mais son armée fond du jour 20 au jour 27
+(armée p+d 26 819 → 19 298 ; sur `main` 23 787 → 33 489). Il envoie toute son armée pour porter,
+choisit ses porteurs par charge brute (l'Euryptéride, 70 protéines, avant la Porteuse) et ne fait
+jamais naître de Porteuses ; avec B, il ouvre le rang 5 au jour 16 (`main` : 21), l'Euryptéride
+devient sa sorte la plus nombreuse et les pertes, qui frappent la plus nombreuse, la lui prennent.
+
+**Changement du robot** (B-26, un vrai pilleur emmène des Porteuses) : `raidParty` choisit ses
+porteurs au meilleur rapport charge sur prix ; le grand pilleur (six attaques par jour) fait
+naître les Porteuses qui lui manquent (`portersMissing` : le plus gros butin à sa portée que sa
+réserve peut garder, marge de 130 %). Étendu au présent, il le faisait mourir de faim (488 cellules
+au jour 27) : réservé au grand pilleur.
+
+| Mesure (11 saisons, toutes les paires)      | Avec B seule       | **B + Porteuses**                   |
+| ------------------------------------------- | ------------------ | ----------------------------------- |
+| Pilleur bat le présent                      | 86 % (104/121)     | **100 % (121/121)**                 |
+| Pilleur bat le récolteur                    | 91 %               | **100 %**                           |
+| Même monde, pilleur contre présent          | 10/11              | **11/11**                           |
+| Présent bat le récolteur                    | 75 %               | 75 %                                |
+| Cellules du pilleur, att/déf (médiane)      | 37 997 / 7 265     | 33 139 / 7 643                      |
+| Cellules du présent (médiane)               | 26 730             | 27 398                              |
+| Part du héros, pilleur (médiane, min–max)   | 16,8 (16,4–21,1) % | 17,2 (16,7–17,6) %                  |
+| Pilleur : tout au rang 20 · sortie des eaux | J24 · J26          | J24 · J25 (J25 · J26 dans un monde) |
+| Présent : tout au rang 20 · sortie          | J26 · J27          | J26 · J27                           |
+| Place d'arrivée du pilleur (médiane)        | 5                  | 1                                   |
+
+Sur les quatre mondes du test : 16/16 contre le présent et le récolteur. Mesures de l'atelier :
+`rg-avant`, `rg-main`, `rg-b`, `rg-bp` (et `q-bq` de l'agent, identique).
+
+**Ce qu'un joueur en ligne verra.** Quand sa réserve de sucre ou de briques est pleine, un pillage
+gagné lui rapporte des protéines au lieu de sucre jeté ; ce qu'il ne peut pas ranger reste chez la
+cible. Dans un duel, le défenseur garde ce que l'attaquant n'avait pas la place de prendre.
