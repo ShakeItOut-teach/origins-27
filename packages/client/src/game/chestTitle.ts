@@ -1,9 +1,12 @@
 /**
  * Le titre et la couleur du coffre montré à l'ouverture : ils disent d'où il vient. Sorti de
- * `ui/useChestOpening.tsx` pour être testé hors de l'écran (règle F-01).
+ * `ui/useChestOpening.tsx` pour être testé hors de l'écran (règle F-01). Le nom vient de
+ * `chestName`, comme dans le stock : sur la terre ferme, le nom de terre.
  */
+import { onLand } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { TextKey } from "@o27/data";
+import { chestName } from "./stock";
 
 /** Ce que le joueur ouvre : un coffre en attente, le coffre d'une quête finie, le cadeau d'alliance. */
 export type Opening =
@@ -28,7 +31,6 @@ export function chestTitle(
   }
   const first = state.chests[0];
   if (first === undefined) return { title: t("chest.title"), tone: "quest" };
-  const league =
-    first.kind === "league" ? ` · ${t(`league.${String(first.level)}.name` as TextKey)}` : "";
-  return { title: `${t(`chest.kind.${first.kind}`)}${league}`, tone: first.kind };
+  // Sur la terre ferme, le coffre porte son nom de terre (ADR 0115, décision 5).
+  return { title: chestName(first, t, onLand(state)), tone: first.kind };
 }
