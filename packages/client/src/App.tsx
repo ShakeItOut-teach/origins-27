@@ -274,8 +274,7 @@ export function App({
 
   /** Un prix dépasse la réserve : on referme ce qui est ouvert et on montre la Vacuole. */
   const openStore = (): void => {
-    go("cell");
-    setSelected("vacuole");
+    openOrganelle("vacuole");
   };
   const show = (element: Parameters<typeof isVisible>[0]): boolean =>
     isVisible(element, state.tier);
@@ -740,8 +739,7 @@ export function App({
               }}
               onOpen={(id) => {
                 setAdvancedOpen(false);
-                go("cell");
-                setSelected(id);
+                openOrganelle(id);
               }}
               onResearch={openResearch}
             />
