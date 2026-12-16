@@ -118,18 +118,22 @@ function preparer(resume) {
   if (demander(["fetch", "--quiet", "origin", "main"]) === null) {
     refuser(["Impossible de joindre le dépôt : on ne peut pas savoir si la branche est à jour."]);
   }
-  if (demander(["merge-base", "--is-ancestor", "origin/main", "HEAD"]) === null) {
+  // La base est notée tout de suite et sert à tout le reste : `origin/main` est partagé par tous
+  // les dossiers du poste, et une autre session peut le déplacer pendant les minutes de `pnpm check`.
+  const base = git(["rev-parse", "origin/main"]);
+  if (demander(["merge-base", "--is-ancestor", base, "HEAD"]) === null) {
     refuser([
       "La branche n'est pas à jour avec main : mets-la à jour, puis relis ce qui a changé.",
     ]);
   }
-  if (arbreDe("HEAD") === arbreDe("origin/main")) {
+  if (arbreDe("HEAD") === arbreDe(base)) {
     refuser(["Rien à relire : la branche a le même contenu que main."]);
   }
+  return base;
 }
 
 function bon(resume) {
-  preparer(resume);
+  const base = preparer(resume);
   if (aUnVerdict("HEAD")) {
     dire(["Ce changement porte déjà son verdict."]);
     return;
@@ -142,18 +146,30 @@ function bon(resume) {
   if (git(["status", "--porcelain"]) !== "") {
     refuser(["Les contrôles ont modifié des fichiers : rien n'est inscrit. Regarde `git status`."]);
   }
-  inscrire(resume);
+  inscrire(resume, base);
   dire(["", `BON À SORTIR — verdict inscrit pour l'arbre ${arbreDe("HEAD")}.`]);
+}
+
+/** Pourquoi `base` ne peut pas être la base de `tete`, ou `null` si elle l'est. */
+function baseFausse(base, tete, dossier = undefined) {
+  const reponse = spawnSync("git", ["merge-base", "--is-ancestor", base, tete], {
+    cwd: dossier,
+    encoding: "utf8",
+  });
+  if (reponse.status === 0) return null;
+  return `${base} n'est pas un ancêtre de ${tete} : ce n'est pas la base de cette branche.`;
 }
 
 /**
  * Le commit de verdict. Il nomme l'arbre relu (`Arbre-relu`) et le commit de main sur lequel la
  * branche repose (`Base-relue`) : la base dit ce qui n'était pas à relire, et `reporte` s'en sert.
- * La branche est à jour avec main (`preparer`) : sa base est `origin/main`.
+ * La base est celle que `preparer` a notée avant les contrôles, et elle doit être un ancêtre de la
+ * branche : un verdict ne ment jamais sur ce qui n'était pas à relire.
  */
-function inscrire(resume) {
+function inscrire(resume, base) {
+  const fausse = baseFausse(base, "HEAD");
+  if (fausse !== null) refuser([fausse, "Rien n'est inscrit."]);
   const arbre = arbreDe("HEAD");
-  const base = git(["rev-parse", "origin/main"]);
   execFileSync(
     "git",
     [
@@ -251,7 +267,7 @@ function reporter(ancien) {
   if (!estUnVerdict(ancien)) {
     refuser([`${ancien} n'est pas un verdict du gardien : rien à garder.`]);
   }
-  preparer("verdict reporté d'une relecture précédente");
+  const base = preparer("verdict reporté d'une relecture précédente");
   if (aUnVerdict("HEAD")) {
     dire(["Ce changement porte déjà son verdict."]);
     return;
@@ -259,16 +275,16 @@ function reporter(ancien) {
   const baseRelue = BASE.exec(messageDe(ancien))?.[1] ?? null;
   const baseDansMain =
     baseRelue !== null &&
-    demander(["merge-base", "--is-ancestor", baseRelue, "origin/main"]) !== null &&
+    demander(["merge-base", "--is-ancestor", baseRelue, base]) !== null &&
     demander(["merge-base", "--is-ancestor", baseRelue, ancien]) !== null;
   const fichiersRelus = baseDansMain ? nomsDes(baseRelue, ancien) : [];
   const raisons = raisonsDeRelire({
     baseRelue,
     baseDansMain,
     fichiersRelus,
-    fichiersAujourdhui: nomsDes("origin/main", "HEAD"),
+    fichiersAujourdhui: nomsDes(base, "HEAD"),
     fichiersDifferents: differents(ancien, "HEAD", fichiersRelus),
-    fichiersBougesSurMain: baseDansMain ? nomsDes(baseRelue, "origin/main") : [],
+    fichiersBougesSurMain: baseDansMain ? nomsDes(baseRelue, base) : [],
   });
   if (raisons.length > 0) {
     refuser([
@@ -285,7 +301,7 @@ function reporter(ancien) {
   }
   const court = git(["rev-parse", "--short", ancien]);
   const resume = `Verdict reporté de ${court} (ADR 0119) : les mêmes fichiers, octet pour octet, sur une base où main n'a touché à aucun d'eux. Relecture d'origine : ${messageDe(ancien).split("\n\n")[1] ?? ""}`;
-  inscrire(resume);
+  inscrire(resume, base);
   dire(["", `BON À SORTIR — verdict de ${court} gardé pour l'arbre ${arbreDe("HEAD")}.`]);
 }
 
@@ -328,4 +344,4 @@ function principal() {
 
 if (require.main === module) principal();
 
-module.exports = { TITRE, differents, messageVaut, raisonsDeRelire, replier };
+module.exports = { TITRE, baseFausse, differents, messageVaut, raisonsDeRelire, replier };

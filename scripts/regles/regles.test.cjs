@@ -5,7 +5,14 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const controles = require("./controles.cjs");
 const { mesurer } = require("./mesures.cjs");
-const { TITRE, differents, messageVaut, raisonsDeRelire, replier } = require("./gardien.cjs");
+const {
+  TITRE,
+  baseFausse,
+  differents,
+  messageVaut,
+  raisonsDeRelire,
+  replier,
+} = require("./gardien.cjs");
 
 const lignes = (nombre, ligne = "const a = 1;") => `${Array(nombre).fill(ligne).join("\n")}\n`;
 const regles = (ecarts) => ecarts.map((ecart) => ecart.regle);
@@ -519,6 +526,10 @@ test("gardien : un morceau relu, reposé ailleurs dans le même fichier, n'est p
     git("checkout", "-q", base);
     const memeContenu = ecrire(["  allowAll();"], []);
     assert.deepEqual(differents(relu, pousse, ["f.js"], dossier), ["f.js"]);
+    // Un verdict ne nomme comme base qu'un ancêtre de la branche : main qui a bougé ailleurs
+    // pendant les contrôles n'est pas la base de ce qui a été relu.
+    assert.equal(baseFausse(base, relu, dossier), null);
+    assert.match(baseFausse(pousse, relu, dossier) ?? "", /pas un ancêtre/);
     // Un nom avec un accent, ou qui se lirait comme un motif (« [a].js » désigne aussi « a.js »),
     // est lu tel quel, jamais comme un filtre. Windows refuse « * » et « : » dans un nom de fichier.
     for (const nom of ["é.js", "[a].js"]) {

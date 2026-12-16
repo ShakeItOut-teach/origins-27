@@ -32,7 +32,10 @@ relue une troisième fois en entier, environ 184 000 tokens, pour conclure que r
 
 1. **Un verdict nomme sa base.** `pnpm gardien bon` inscrit, en plus de l'arbre relu
    (`Arbre-relu`), le commit de `main` sur lequel la branche reposait (`Base-relue`). La base dit
-   ce qui n'était pas à relire.
+   ce qui n'était pas à relire. Elle est notée juste après la récupération de `main`, avant les
+   minutes de `pnpm check` : `origin/main` est partagé par tous les dossiers du poste, et une autre
+   session peut le déplacer entre-temps. Rien n'est inscrit si cette base n'est pas un ancêtre de
+   la branche (un essai le prouve).
 2. **`pnpm gardien reporte <verdict>` garde un verdict** pour la même branche remise à jour sur
    `main`, à des conditions que la machine vérifie (`scripts/regles/gardien.cjs`). Elle compare les
    fichiers eux-mêmes, jamais des diffs :
