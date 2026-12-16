@@ -181,6 +181,23 @@ describe("la mémoire des hauteurs, dans la page", () => {
     expect(state.notes).toBe(0);
   });
 
+  it("un bâtiment touché dans la cellule ouvre sa page en haut, même laissée plus bas (ADR 0125)", () => {
+    const { state, scroll, tap, tapTab, memory } = fakePage();
+    // Les troupes, plus hautes que l'écran, lues 297 px plus bas.
+    memory.open("evolve/troops");
+    scroll(297);
+    tapTab("cell/");
+    // Le Réticulum touché mène aux troupes : son bandeau, en tête de page, est sous les yeux.
+    tap(target(null), "evolve/troops");
+    expect(state.y).toBe(0);
+    expect(state.notes).toBe(0);
+    // Revenir ensuite aux troupes par leur onglet rouvre là où on lisait, comme avant.
+    scroll(150);
+    tapTab("cell/");
+    tapTab("evolve/troops");
+    expect(state.y).toBe(150);
+  });
+
   it("retoucher l'onglet déjà ouvert remonte en haut", () => {
     const { state, scroll, tap, memory } = fakePage();
     memory.open("evolve/genes");
