@@ -40,6 +40,41 @@ l'heure : tous les joueurs voient les mêmes événements, et rien n'est stocké
   joueur des abysses subit en moyenne une zone anoxique sur deux saisons, et un Léviathan deux
   saisons sur trois.
 
+### Sur la terre ferme (ADR 0115, décision 5)
+
+Une lignée sortie des eaux (un APEX : `apex.place > 0`) reste sur la même carte. Les mêmes
+événements la touchent, mais lui rapportent `events.land.gainPercent` % de ce qu'ils rapportent
+sous la mer (200 : deux fois plus), et elle les lit sous un nom de terre.
+
+| Événement     | Nom de terre (FR · EN)                  | Ce qui double pour l'APEX                                                                                                     | Ce qui reste tel quel                                      |
+| ------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Éruption      | Éruption volcanique · Volcanic eruption | Chaque récolte dans un de ses gisements rapporte le double ; le gisement ne perd que ce qu'il aurait perdu sous la mer.       | Le nombre et la place des gisements ; ce qu'ils perdent.   |
+| Efflorescence | Prairie en fleur · Meadow in bloom      | Ses gisements rapportent le double ; sur un gisement ordinaire de sa zone, son supplément de récolte double (+50 % → +100 %). | Ses gisements ne se vident toujours pas.                   |
+| Léviathan     | Grand prédateur · Great predator        | Les protéines de son coffre, quand on le vainc.                                                                               | Sa force, ses frappes, l'énergie et l'accélérateur rendus. |
+| Zone anoxique | Nuée de cendres · Ash cloud             | Rien : c'est une gêne.                                                                                                        | La production perdue, la garde affaiblie des organismes.   |
+
+Le moteur décide (`onLand`, `landGainPercent`, `gatherOffer`, `leviathanOffer`) ; l'écran choisit
+le nom par `zoneEventKeys` (`packages/client/src/game/eventNames.ts`).
+
+Ce qu'un gisement perd est le même pour tous : `gatherOffer` sépare le butin rapporté
+(`loot`) de ce que la récolte retire (`drawn`), seul compté dans `taken`. Le serveur note pour
+les autres humains ce retrait, relu depuis l'expédition par `gatherDrawn` (`describeTake`, puis
+`prendre_gisement`) : un APEX ne vide pas un gisement deux fois plus vite pour les autres, et ne
+voit pas sa propre récolte revenir comme une prise d'un autre.
+
+Ce que ces événements rapportent aux vrais joueurs se mesure (règle C-17) : `gather:<événement>`
+et `gather:<événement>:zone`, nombre de récoltes et butin par saison, sans le joueur ; voir la
+mesure du palier 12 (`2026-11-25-palier-12-design.md`).
+
+Tout ce qui parle d'un événement à l'APEX suit le nom de terre : le repère et la fiche sur la
+carte, la liste des événements, la fiche d'un gisement en fleur (« Prairie en fleur : récolte
++100 % »), les alertes (nuée de cendres, grand prédateur à portée), la note d'une frappe, les
+rapports, le coffre gagné contre lui (« Coffre du grand prédateur »), la garde affaiblie d'un
+rival et la ligne du détail d'un combat (« par les cendres »), et les nouvelles de la Gazette.
+Les formes de terre sont dans `LAND_WORD_KEYS` (`packages/data/src/i18n/keys.ts`), l'écran les
+choisit par `landWordKey`. Le texte de la Gazette copié pour Discord garde le nom de mer : ceux
+qui le lisent là sont surtout sous la mer, et c'est ce nom qu'ils voient sur leur carte.
+
 ## Les alliances
 
 - **Six bannières** : [ABY] Les Abyssaux, [KRK] Le Kraken, [MER] La Mer, [TOX] Les Toxiques,

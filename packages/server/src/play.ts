@@ -13,6 +13,7 @@ import { freezeFirst } from "./freeze";
 import type { FreezeDeps } from "./freeze";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
+import { landMeasures } from "./landMeasure";
 import { chosenGenes } from "./mutationShare";
 import { plannedNotifications } from "./notify";
 import { countFirst, readPodium } from "./podium";
@@ -187,6 +188,14 @@ export async function playOrder(
       p_gisement: take.deposit,
       p_quantite: take.amount,
       p_joueur: take.player,
+    });
+  }
+  // La mesure de la terre ferme (règle C-17, ADR 0115) : deux appels au plus, sans le joueur.
+  for (const added of landMeasures(body, reply)) {
+    later(deps, "noter_terre", {
+      p_saison: deps.seasonId,
+      p_mesure: added.measure,
+      p_quantite: added.amount,
     });
   }
   // Les gènes pris comptent dans la part des espèces de la saison (QV-18) : deux au plus, une

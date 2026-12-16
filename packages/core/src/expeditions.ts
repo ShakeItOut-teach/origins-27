@@ -57,7 +57,7 @@ export function gather(state: PlayerState, depositId: string): Outcome {
   for (const [id, amount] of Object.entries(state.taken)) {
     if (playerDeposit(state, id, state.now) !== null) taken[id] = amount;
   }
-  taken[depositId] = (taken[depositId] ?? 0) + offer.loot;
+  taken[depositId] = (taken[depositId] ?? 0) + offer.drawn;
   return {
     state: {
       ...state,
@@ -85,7 +85,7 @@ export function gather(state: PlayerState, depositId: string): Outcome {
 export function worthFirst(state: PlayerState, deposits: readonly Deposit[]): Deposit[] {
   const percent = BALANCE.ocean.deposit.autoMinPercent;
   const worth = (deposit: Deposit): boolean =>
-    gatherOffer(state, deposit, state.now).loot * 100 >= deposit.load * percent;
+    gatherOffer(state, deposit, state.now).drawn * 100 >= deposit.load * percent;
   return [...deposits.filter(worth), ...deposits.filter((deposit) => !worth(deposit))];
 }
 

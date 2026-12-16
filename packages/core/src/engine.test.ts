@@ -246,6 +246,7 @@ describe("palier 2 : muter", () => {
     expect(done.counters.organellesBuilt).toBe(3);
   });
 
+  // Au plus haut rang de la mer, le refus dit le chemin : sortir des eaux (ADR 0115, décision 6).
   it("refuse d'améliorer au-delà du niveau maximal", () => {
     const base = atTier2();
     const maxed: PlayerState = {
@@ -253,7 +254,7 @@ describe("palier 2 : muter", () => {
       organelles: { ...base.organelles, mitochondrion: BALANCE.higherRanks.maxLevel },
     };
     expect(refusal(maxed, { type: "upgrade", organelle: "mitochondrion" }, maxed.now)).toBe(
-      "maxLevel",
+      "needsLand",
     );
   });
 

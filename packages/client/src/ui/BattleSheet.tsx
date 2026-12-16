@@ -1,7 +1,8 @@
-import { battleAdvice, rivalName } from "@o27/core";
+import { battleAdvice, onLand, rivalName } from "@o27/core";
 import type { Battle, BattleLine, BattleSide, PlayerState, Report } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
+import { landWordKey } from "../game/eventNames";
 import { formatAmount, formatAway, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { BattleFoeAt } from "./BattleFoeAt";
@@ -181,7 +182,7 @@ export function BattleSheet({ state, lang, report, onClose, names }: Props) {
                       key={`${entry.key}-${String(index)}`}
                       data-testid={`battle-line-${entry.key}`}
                     >
-                      <span>{lineLabel(t, entry, id)}</span>
+                      <span>{lineLabel(t, entry, id, onLand(state))}</span>
                       <span>
                         {sign}
                         {n(Math.abs(entry.value))}
@@ -256,6 +257,7 @@ function lineLabel(
   t: (key: TextKey) => string,
   entry: BattleLine,
   side: "attacker" | "defender",
+  land: boolean,
 ): string {
   const percent = String(Math.abs(entry.percent));
   // Les renforts d'un allié humain, à son nom.
@@ -264,5 +266,6 @@ function lineLabel(
   if (entry.key === "attackBonus" && side === "attacker") {
     return t("battle.line.attackBonusOwn").replace("{p}", percent);
   }
-  return t(`battle.line.${entry.key}`).replace("{p}", percent);
+  // Sur la terre ferme, la garde affaiblie l'est par les cendres (ADR 0115).
+  return t(landWordKey(land, `battle.line.${entry.key}`)).replace("{p}", percent);
 }

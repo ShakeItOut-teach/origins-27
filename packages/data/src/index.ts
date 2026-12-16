@@ -92,6 +92,8 @@ export {
   leagueNameKey,
   STAT_NAME_KEYS,
   TROOP_ROLE_KEYS,
+  LAND_WORD_KEYS,
+  ZONE_EVENT_KEYS,
   ZONE_NAME_KEYS,
   ZONE_SCIENCE_KEYS,
   zoneNameKey,

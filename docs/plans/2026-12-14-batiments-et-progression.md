@@ -45,7 +45,8 @@ montré au propriétaire, téléphone et ordinateur, avant la mise en ligne.
 
 - **Quoi :** décision 2A et cahier du 14/12. L'APEX demande tous les organites au rang 20, puis
   la sortie des eaux, sans date. Les récompenses des premiers arrivés restent. Chaque APEX est
-  inscrit à la Gazette.
+  inscrit à la Gazette. Depuis l'ADR 0115 (15/12/2026), l'arrivée ne donne plus de coffre ; ce
+  que gagne un APEX est le lot `apex-recompenses`.
 - **Branche :** `apex-tout-au-rang-20`. Mesuré (journal d'équilibrage, 15/12/2026, deux
   entrées) : la nouvelle règle seule faisait manquer d'un jour la cible de l'ADR 0108 (12A) ;
   trois chiffres la tiennent (durées des rangs 13 à 20 +22 % par rang, sortie des eaux à
@@ -63,6 +64,21 @@ montré au propriétaire, téléphone et ordinateur, avant la mise en ligne.
   SQL (délimiteurs `$$` de ses blocs), prouvé sur une vraie base ; l'écran n'annonce plus une
   place que le serveur n'a pas confirmée ; le compte des « déjà sortis des eaux » ne compte pas
   deux fois une place tenue par un humain.
+
+### BP-04c — Ce que gagne un APEX
+
+- **Quoi :** ADR 0115. Plus de coffre à l'arrivée ; sur la terre ferme, les événements
+  rapportent deux fois plus et portent un nom de terre ; tout APEX gagne un contour et l'icône
+  de son APEX pour la saison suivante ; le bouton « Ma partie » devient l'icône de profil ; les
+  10 premiers sortis des eaux de chaque serveur ont leur coin au Hall of Fame, avec un
+  classement mondial.
+- **Branche :** `apex-recompenses`. Fait : le coffre retiré, les événements doublés et leurs
+  noms de terre partout où un APEX les voit (décisions 1 et 5) ; sur la terre ferme, le rang 21
+  de chaque organite, où la réserve double (décision 6), dans le moteur, le serveur et les
+  robots, et à l'écran : le rang 21 proposé à un APEX, le refus « sortir des eaux » sous la mer
+  avec la course à l'APEX en lien, la réserve doublée dite avant l'achat. Reste à faire, après le
+  tournoi des APEX (BP-05) dont il reprend le Hall of Fame : le contour, l'icône de profil et le coin
+  des 10 premiers (décisions 2 à 4).
 
 ### BP-05 — Le tournoi des APEX, jour 27
 

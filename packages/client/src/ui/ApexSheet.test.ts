@@ -45,9 +45,12 @@ describe("la fiche de la course à l'APEX (BP-04)", () => {
     // La gravure avant le rôle : visible à l'ouverture, au-dessus du départ collé.
     expect(html.indexOf('data-testid="apex-lineage"')).toBeLessThan(html.indexOf("sheet-role"));
     // Le départ est le dernier morceau de la fiche : collé en bas, il ne cache rien après lui.
-    expect(html.indexOf('data-testid="apex-rewards"')).toBeLessThan(
+    expect(html.indexOf('data-testid="apex-arrived"')).toBeLessThan(
       html.indexOf('data-testid="apex-departure"'),
     );
+    // Plus de coffre à l'arrivée (ADR 0115) : la fiche ne promet ni place récompensée ni butin.
+    expect(html).not.toContain("apex-rewards");
+    expect(html).not.toContain("contest-loot");
   });
 
   it("en route : plus de départ ni de liste, le temps qu'il reste", () => {

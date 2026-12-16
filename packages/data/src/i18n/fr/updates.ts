@@ -2,6 +2,8 @@
 export const frUpdates = {
   "menu.updates": "Nouveautés",
   "gesture.updatesOpen": "Nouveautés ouvertes",
+  "update.apexLand":
+    "Prendre pied sur la terre ferme ne donne plus de coffre. Sur la terre ferme, les événements qui vous touchent rapportent bien plus, sous un nom de terre : éruption volcanique, prairie en fleur, grand prédateur, nuée de cendres. Chaque organite y gagne aussi un niveau de plus.",
   "update.genesGrid":
     "Vos gènes se choisissent dans une grille, ligne après ligne, pour toujours : ceux que vous laissez sont écartés. Des traits relient vos choix d’une ligne à l’autre, et la dernière ligne annonce votre APEX.",
   "update.apexAllLevels":

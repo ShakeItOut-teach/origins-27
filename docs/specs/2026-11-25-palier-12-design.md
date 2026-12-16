@@ -22,15 +22,29 @@ la sortie des eaux, pas le jour.
   les plus ambitieux d'abord (`BALANCE.apex.simulated` : leur rythme, pas une date pour le
   joueur). Ils imitent des joueurs : aucun ne sort avant le premier jour où le meilleur joueur le
   peut (jusqu'au 15/12/2026 : à partir du jour 22, quarante par jour). À l'arrivée, la place du
-  joueur est fixée, et un coffre l'attend :
-
-  | Place    | Accélérateurs | ATP    | Lipides | Protéines |
-  | -------- | ------------- | ------ | ------- | --------- |
-  | 1        | 20            | 20 000 | 15 000  | 3 000     |
-  | 2 à 10   | 12            | 12 000 | 9 000   | 1 800     |
-  | 11 à 50  | 6             | 6 000  | 4 500   | 900       |
-  | 51 à 150 | 3             | 3 000  | 2 000   | 400       |
-  | au-delà  | 1             | 1 000  | 700     | 150       |
+  joueur est fixée. Elle ne donne plus de coffre (ADR 0115, décision 1 : « donner des ressources
+  c'est pas utile ») ; jusqu'au 15/12/2026, un coffre l'attendait, de 20 accélérateurs et 20 000
+  ATP pour la 1ʳᵉ place à 1 accélérateur et 1 000 ATP au-delà de la 150ᵉ. Un coffre déjà gagné
+  reste au joueur.
+- **Sur la terre ferme, un rang de plus** (ADR 0115, décision 6 : « tous les bâtiments peuvent
+  être améliorés oui de +1. Toujours sous les même régles d'augmentation, sauf pour le stockage
+  qui double »). Sous la mer, le plus haut rang de chaque organite est le 20
+  (`BALANCE.higherRanks.maxLevel`). Une fois la lignée sur la terre ferme (`onLand`), chacun peut
+  monter au rang 21 (`BALANCE.apex.landRanks.levels` = 1). Ce rang coûte et dure ce que donne la
+  suite des rangs (+27 % de prix, +22 % de durée, comme du 13 au 20), et son effet est celui d'un
+  rang de plus (production, bonus, défense… tous linéaires). Les règles d'augmentation restent :
+  le Noyau commande, la Vacuole peut le devancer d'un rang. Seule la réserve change : au rang 21,
+  la Vacuole la double (`landRanks.storageGrowthPercent` = 200) au lieu de la faire grandir de
+  27 %. Sous la mer, demander le rang 21 est refusé avec `needsLand` (« sortir des eaux »),
+  pendant la sortie des eaux comprise ; au rang 21, le refus redevient `maxLevel`. Les robots le
+  prennent d'eux-mêmes (ils lisent `maxLevelOf`). Mesure : journal d'équilibrage, 15/12/2026.
+  À l'écran (`game/landRank.ts`) : un APEX au rang 20 voit le rang 21 comme un niveau de plus,
+  avec son prix et sa durée (« Sur la terre ferme, chaque organite gagne un niveau de plus : le
+  niveau 21. ») ; à la Vacuole, la fiche dit avant l'achat que la réserve double et ce qu'elle
+  deviendra, ressource par ressource. Sous la mer, au rang 20, le refus dit le chemin : « Le
+  niveau 21 s'ouvre sur la terre ferme : sortez des eaux pour y monter », avec un lien vers la
+  course à l'APEX ; avant le palier de la course, la fiche dit seulement « Niveau le plus haut
+  atteint », car la terre ferme n'existe pas encore à l'écran.
 
 - **Neuf lignées de la terre ferme**, celles de l'ancien jeu. La famille de gènes la plus
   travaillée donne la branche, la seconde la nuance : Prédation donne le Tyrannosaure (ou le
@@ -69,10 +83,34 @@ jour) : sans cela, un bon joueur redevenait premier du serveur dès le jour 15.
 - **Il reste le creux du jour 9** (dix connexions sans pouvoir rien payer) et un joueur encore
   premier au jour 5.
 
+## Mesure chez les vrais joueurs (règle C-17, ADR 0115)
+
+Le serveur note, après chaque ordre accepté d'un APEX (jamais pour un ordre rejoué), des totaux
+par saison, sans le joueur (`packages/server/src/landMeasure.ts`, `noter_terre`, table
+`mesures_terre`, migration `20261216000001`). Un gardien les lit dans les statistiques
+(`statistiques_terre`, champ `terre` : un nombre et une quantité par mesure). La table ne garde
+que la saison en cours : chaque mesure notée efface au passage, 100 lignes au plus, celles des
+saisons plus anciennes (règle B-13).
+
+| Mesure                    | Ce qu'elle compte                                                        | Quantité               |
+| ------------------------- | ------------------------------------------------------------------------ | ---------------------- |
+| `landRank`                | les APEX qui lancent un premier rang 21                                  | —                      |
+| `landRank:<organite>`     | les rangs 21 lancés sur cet organite                                     | —                      |
+| `gather:<événement>`      | les récoltes d'APEX dans un gisement né de l'événement (éruption, fleur) | butin, en millionièmes |
+| `gather:<événement>:zone` | les récoltes d'APEX dans un gisement ordinaire qu'il couvre (fleur)      | butin, en millionièmes |
+
+Le butin est celui chargé au départ (`landEventGather` dit d'où vient le supplément). Un chantier
+de rang 21 annulé puis relancé compte deux fois dans `landRank`. Les chasses au grand prédateur
+ne sont pas encore mesurées.
+
 ## Limites connues
 
 - Les lignées n'ont pas de dessin : seulement un nom et une phrase.
-- Sortir des eaux ne change rien d'autre : pas de jeu sur la terre ferme, pas de lignée
-  d'alliance qui « règne » comme l'annonçait l'ancien jeu.
+- Sortir des eaux change peu de chose : les événements rapportent deux fois plus (ADR 0115,
+  décision 5) et chaque organite gagne un rang (décision 6) ; pas d'autre jeu sur la terre
+  ferme, pas de lignée d'alliance qui « règne » comme l'annonçait l'ancien jeu.
+- Ce que gagne un APEX pour la suite (ADR 0115, décisions 2 à 4) n'est pas encore là : le
+  contour, l'icône de profil et le coin des 10 premiers sortis des eaux viendront dans un lot à
+  part, après le tournoi des APEX (BP-05) dont il reprend le Hall of Fame.
 - Le Muséum est gardé sur l'appareil, pas sur le serveur.
 - Chiffres jamais joués par de vrais joueurs.

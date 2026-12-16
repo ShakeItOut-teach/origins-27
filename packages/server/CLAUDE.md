@@ -70,5 +70,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   fonction `supabase/functions/pousser` qu'une tâche de la base (pg_cron) appelle chaque minute
   avec la clé du coffre `cle_pousser`. `push.ts` : le chiffrement (RFC 8291) et la signature
   VAPID (RFC 8292), écrits à la main sur `crypto.subtle`, branché par la fonction.
+- `landMeasure.ts` : la mesure de la terre ferme (règle C-17, ADR 0115) — après un ordre accepté
+  d'un APEX, les rangs 21 lancés et les récoltes que les événements grossissent, en totaux par
+  saison sans le joueur (`noter_terre`) ; un gardien les lit dans `/stats` (`statistiques_terre`).
 - `service.ts`, `war.ts`, `politics.ts`, `community.ts`, `chat.ts` : la logique, derrière des
   interfaces. `memory.ts` et `fake-db.ts` sont des bases pour les tests.

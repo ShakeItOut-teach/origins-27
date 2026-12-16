@@ -7,6 +7,7 @@
 import type { PlayerState, RewardChest } from "@o27/core";
 import { CHEST_KIND_KEYS, leagueNameKey } from "@o27/data";
 import type { TextKey } from "@o27/data";
+import { landWordKey } from "./eventNames";
 import { isOrderOpen } from "./unlock";
 
 /** Où l'appareil garde ce qui a été vu dans le stock. */
@@ -49,9 +50,12 @@ export function stockItems(state: Pick<PlayerState, "tier" | "chests" | "boosts"
   };
 }
 
-/** Le nom d'un coffre ; celui d'une ligue dit laquelle. */
-export function chestName(chest: RewardChest, t: (key: TextKey) => string): string {
-  if (chest.kind !== "league") return t(CHEST_KIND_KEYS[chest.kind]);
+/**
+ * Le nom d'un coffre ; celui d'une ligue dit laquelle. Sur la terre ferme (`land`), le coffre du
+ * Léviathan est celui du grand prédateur (ADR 0115).
+ */
+export function chestName(chest: RewardChest, t: (key: TextKey) => string, land: boolean): string {
+  if (chest.kind !== "league") return t(landWordKey(land, CHEST_KIND_KEYS[chest.kind]));
   return t("chest.leagueName").replace("{league}", t(leagueNameKey(chest.level)));
 }
 

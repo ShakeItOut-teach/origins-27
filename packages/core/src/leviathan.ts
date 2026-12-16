@@ -5,7 +5,7 @@
  */
 import { BALANCE, PREY_KINDS, TROOP_IDS } from "@o27/data";
 import type { PreyKind, TroopId } from "@o27/data";
-import { playerTroubles } from "./events";
+import { landGainPercent, playerTroubles } from "./events";
 import type { ZoneEvent } from "./events";
 import { partySize } from "./hunt";
 import { cellDistance, playerCell } from "./ocean";
@@ -32,7 +32,10 @@ export function leviathanPower(state: PlayerState, event: ZoneEvent, at: number)
   return Math.round((raw * (zone?.guardPercent ?? 100)) / 100);
 }
 
-/** Ce qu'affronter ce Léviathan demande et rapporte, pour ce joueur, à cet instant. */
+/**
+ * Ce qu'affronter ce Léviathan demande et rapporte, pour ce joueur, à cet instant. Sur la terre
+ * ferme, ses protéines comptent plus (ADR 0115, décision 5) ; sa force et ses frappes, non.
+ */
 export function leviathanOffer(state: PlayerState, event: ZoneEvent, at: number): PreyOffer {
   const zone = BALANCE.ocean.zones[event.zone];
   const steps = Math.max(
@@ -41,7 +44,11 @@ export function leviathanOffer(state: PlayerState, event: ZoneEvent, at: number)
   );
   return {
     power: leviathanPower(state, event, at),
-    proteins: Math.floor((DATA.proteins * (zone?.richPercent ?? 100) * MICRO) / 100),
+    proteins: Math.floor(
+      (Math.floor((DATA.proteins * (zone?.richPercent ?? 100) * MICRO) / 100) *
+        landGainPercent(state)) /
+        100,
+    ),
     energy: DATA.energy,
     durationMs:
       travelMs(state, BALANCE.rivals.raid.stepSeconds * steps * 1000) +

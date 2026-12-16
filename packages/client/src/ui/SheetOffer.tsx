@@ -2,8 +2,10 @@ import { BALANCE } from "@o27/data";
 import type { OrganelleId, TextKey } from "@o27/data";
 import { isHigherLevel, levelCost, levelDuration, orderMissing } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { isLandRank } from "../game/landRank";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { LandRankHint } from "./LandRankHint";
 import { MissingHint } from "./MissingHint";
 import { SheetAction } from "./SheetAction";
 import { StorageHint } from "./StorageHint";
@@ -40,13 +42,16 @@ export function SheetOffer(props: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const toLevel = planned + 1;
   const cost = levelCost(state, id, toLevel);
+  // Le niveau de la terre ferme (ADR 0115) se lit comme les autres, sans « aller plus loin ».
+  const land = isLandRank(state, id, toLevel);
   const order = { type: planned === 0 ? "build" : "upgrade", organelle: id } as const;
   const openStore = (): void => {
     onOpen("vacuole");
   };
   return (
     <>
-      {!capped && level > 0 && isHigherLevel(id, toLevel) && (
+      {land && <LandRankHint state={state} id={id} level={toLevel} lang={lang} />}
+      {!capped && !land && level > 0 && isHigherLevel(id, toLevel) && (
         <p className="storage-hint sheet-higher" data-testid="sheet-higher">
           <span>{t("sheet.higher")}</span>
           <button

@@ -11,6 +11,7 @@ import {
 } from "@o27/core";
 import type { PlayerState, ZoneEvent } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
+import { zoneEventKeys } from "../game/eventNames";
 import { formatCountdown, formatDepth, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { PreySheet } from "./PreySheet";
@@ -71,7 +72,7 @@ export function EventsSheet({ state, lang, onClose, onPick }: ListProps) {
             >
               <span className="event-dot" aria-hidden="true" />
               <span className="event-name">
-                <strong>{t(`event.${event.kind}.name`)}</strong>
+                <strong>{t(zoneEventKeys(state, event.kind).name)}</strong>
                 <small>
                   {placeText(lang, event)} · {whereText(state, lang, event)}
                 </small>
@@ -111,8 +112,8 @@ export function EventSheet({ state, lang, event, onClose, onOrder }: SheetProps)
         lang={lang}
         target={{ id: event.id, kind: leviathanKind(event) }}
         offer={leviathanOffer(state, event, state.now)}
-        title={t("event.leviathan.name")}
-        note={`${t("event.leviathan.text")} ${placeText(lang, event)} · ${ends}.${strike}`}
+        title={t(zoneEventKeys(state, "leviathan").name)}
+        note={`${t(zoneEventKeys(state, "leviathan").text)} ${placeText(lang, event)} · ${ends}.${strike}`}
         closed={
           leviathanBeaten(state, event) && state.hunt?.prey !== event.id
             ? t("event.leviathan.beaten")
@@ -132,13 +133,13 @@ export function EventSheet({ state, lang, event, onClose, onOrder }: SheetProps)
   }
   return (
     <SheetFrame
-      title={t(`event.${event.kind}.name`)}
+      title={t(zoneEventKeys(state, event.kind).name)}
       testId="event-sheet"
       closeLabel={t("action.close")}
       onClose={onClose}
     >
       <p className="sheet-role" data-testid="event-text">
-        {t(`event.${event.kind}.text`)}
+        {t(zoneEventKeys(state, event.kind).text)}
       </p>
       <p className="sheet-level" data-testid="event-place">
         {placeText(lang, event)} · {whereText(state, lang, event)}

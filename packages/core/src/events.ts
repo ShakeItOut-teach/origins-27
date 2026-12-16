@@ -7,6 +7,7 @@
  */
 import { BALANCE, ZONE_EVENT_KINDS } from "@o27/data";
 import type { PlaceKind, ZoneEventKind } from "@o27/data";
+import { onLand } from "./apex";
 import { ZONE_COUNT, depositLoad, oceanRadius, playerCell, zoneAt } from "./ocean";
 import type { Deposit } from "./ocean";
 import { createRng } from "./rng";
@@ -227,15 +228,16 @@ export function eventDeposits(event: ZoneEvent): readonly Deposit[] {
   return found;
 }
 
-/** Retrouve un gisement d'événement par son identifiant ; `null` si l'événement est fini. */
-export function findEventDeposit(worldSeed: number, id: string, at: number): Deposit | null {
+/** L'événement qui a fait naître ce gisement ; `null` s'il est fini ou si l'identifiant est mal formé. */
+export function findDepositEvent(worldSeed: number, id: string, at: number): ZoneEvent | null {
   const match = EVENT_DEPOSIT_ID.exec(id);
   if (match === null) return null;
-  const event = findEvent(
-    worldSeed,
-    `e:${String(match[1])}:${String(match[2])}:${String(match[3])}`,
-    at,
-  );
+  return findEvent(worldSeed, `e:${String(match[1])}:${String(match[2])}:${String(match[3])}`, at);
+}
+
+/** Retrouve un gisement d'événement par son identifiant ; `null` si l'événement est fini. */
+export function findEventDeposit(worldSeed: number, id: string, at: number): Deposit | null {
+  const event = findDepositEvent(worldSeed, id, at);
   if (event === null) return null;
   return eventDeposits(event).find((deposit) => deposit.id === id) ?? null;
 }
@@ -246,6 +248,14 @@ export function bloomPercent(worldSeed: number, point: Point, at: number): numbe
     if (event.kind === "bloom" && eventCovers(event, point)) return DATA.bloom.gatherPercent;
   }
   return 0;
+}
+
+/**
+ * Ce que rapporte un événement à ce joueur, en pourcentage de ce qu'il rapporte sous la mer :
+ * plus pour un APEX, sur la terre ferme (ADR 0115, décision 5) ; 100 pour tous les autres.
+ */
+export function landGainPercent(state: PlayerState): number {
+  return onLand(state) ? DATA.land.gainPercent : 100;
 }
 
 /** Vrai si cette case manque d'oxygène à cet instant. */

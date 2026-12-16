@@ -25,7 +25,7 @@ type Props = Parameters<typeof ScreenNotes>[0];
 const base: Props = {
   t,
   lang: "fr",
-  now: 0,
+  state: createPlayer(3, 0, 0),
   upcoming: null,
   crisis: null,
   anoxia: null,
