@@ -74,7 +74,9 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
      disparaît.
    - **Le « ? » de l'aide** (ADR 0097) se range à droite du bandeau, sur la même ligne. Trop
      étroit pour une ligne (au téléphone, à côté du « ? », ou un nom long comme « Appareil de
-     Golgi »), le verbe passe sous le nom, à droite : le bandeau garde ses 48 px.
+     Golgi »), le verbe passe sous le nom, à droite : le bandeau garde ses 48 px. Ouverte, la
+     phrase de l'aide passe à la ligne, sous le bandeau, sur toute la largeur de la page : le
+     bandeau garde sa largeur et sa hauteur.
    - Il disparaît dès qu'on change d'onglet ou de rubrique, et ne revient pas tout seul.
    - Sur la carte, qui n'a pas de titre, il se pose juste au-dessus de la rangée des rubriques,
      devant l'océan.
@@ -146,6 +148,20 @@ l'écran (`capture/batiments-vers-leur-page/outil/mesures.cjs`, hors dépôt) :
   l'ordinateur ; ce changement ne l'aggrave pas, il ne le règle pas non plus (ADR 0120, ses deux
   chemins restent à trancher).
 - **La défense** n'a pas de fiche collée : le bandeau tient dans la place du titre.
+- **Le « ? » ouvert** (mesuré par `aide.cjs`, le script de relecture du gardien, en arrivant du
+  Plasmide puis du Symbiosome, en pixels : gauche, haut, largeur, hauteur). Avant la correction,
+  la phrase ouverte se rangeait sur la même ligne et serrait le bandeau à 26 px de large (59 de
+  haut). Maintenant :
+
+  | Écran      | Bandeau, « ? » fermé | Bandeau, « ? » ouvert | Phrase ouverte    |
+  | ---------- | -------------------- | --------------------- | ----------------- |
+  | Téléphone  | 64, 213, 239, 48     | 64, 213, 239, 48      | 64, 269, 295, 61  |
+  | Ordinateur | 410, 241, 404, 48    | 410, 216, 404, 48     | 410, 272, 460, 41 |
+
+  Le bandeau ne change ni de largeur ni de hauteur ; la phrase prend toute la largeur de la page,
+  sous lui. Le Réticulum mène aux troupes, qui n'ont pas de « ? ». Aucune page ne défile en
+  largeur. À l'ordinateur, la page centrée en hauteur remonte quand la phrase s'ouvre, avec ou
+  sans bandeau (le titre seul : de 232 à 216).
 
 ## Ce que cela coûte
 

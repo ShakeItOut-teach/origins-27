@@ -5,7 +5,9 @@ import { createElement, isValidElement } from "react";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { PageArrival } from "../game/pageFrame";
 import { ArrivalBand } from "./ArrivalBand";
+import { ResearchView } from "./ResearchView";
 import type { Place, Rubric } from "../game/tabs";
 import { TabPages } from "./TabPages";
 
@@ -104,5 +106,62 @@ describe("le bandeau d'arrivée prend la place du titre de la page", () => {
     const map = tabPage({ tab: "map", rubric: "chart" }, ["chart"], "golgi");
     expect(count(map, 'data-testid="building-arrival"')).toBe(1);
     expect(map).toContain("is-over-map");
+  });
+});
+
+const disk = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+const researchCss = disk.readFileSync(new URL("./ResearchView.css", import.meta.url), "utf8");
+
+/** Le corps de la règle CSS écrite pour ce sélecteur exact, ou "". */
+function ruleOf(css: string, selector: string): string {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?:^|\\}|\\*\\/)\\s*${escaped}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? "";
+}
+
+describe("le « ? » de l'aide ouvert sous le bandeau d'arrivée (F-10)", () => {
+  it.each(["cell", "genes", "companion"] as const)(
+    "%s : la phrase de l'aide suit le bandeau, dans la même tête de page",
+    (part) => {
+      const base = player();
+      const state = { ...base, organelles: { ...base.organelles, plasmid: 1 } };
+      const band = createElement(ArrivalBand, {
+        state,
+        lang: "fr",
+        id: "plasmid",
+        onOpen: () => undefined,
+        overMap: false,
+      });
+      const html = renderToStaticMarkup(
+        createElement(
+          PageArrival.Provider,
+          { value: band },
+          createElement(ResearchView, {
+            state,
+            lang: "fr",
+            part,
+            families: false,
+            onOrder: () => undefined,
+            onOpenStore: () => undefined,
+          }),
+        ),
+      );
+      const head = /<div class="research-head[^"]*">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "";
+      const at = head.indexOf('data-testid="building-arrival"');
+      expect(at).toBeGreaterThanOrEqual(0);
+      expect(head.indexOf('class="help-fold-text"')).toBeGreaterThan(at);
+    },
+  );
+
+  it("la tête passe à la ligne : la phrase prend toute la largeur, sous le bandeau, sans l'écraser", () => {
+    expect(ruleOf(researchCss, ".research-head:has(> .arrival-band)")).toContain("flex-wrap: wrap");
+    expect(ruleOf(researchCss, ".research-head > .help-fold-text")).toContain("flex-basis: 100%");
   });
 });

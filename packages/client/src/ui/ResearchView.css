@@ -22,11 +22,17 @@
 /*
  * Le bandeau d'arrivée du Plasmide, du Réticulum ou du Symbiosome tient la place du titre
  * (ADR 0125) : le « ? » de l'aide se range à sa droite, sur la même ligne, au lieu de flotter
- * au-dessus de son verbe.
+ * au-dessus de son verbe. Ouverte, la phrase de l'aide passe à la ligne, sous le bandeau, sur
+ * toute la largeur : elle ne le serre jamais.
  */
 .research-head:has(> .arrival-band) {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+}
+
+.research-head > .help-fold-text {
+  flex-basis: 100%;
 }
 
 .research-head > .arrival-band {
