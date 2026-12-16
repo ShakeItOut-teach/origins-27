@@ -31,13 +31,13 @@ import { useState } from "react";
 import { outOfReach, raidBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
 import { guardLine, guardRangeText, weakenedKey } from "../game/rivalGuard";
-import { romanRank } from "../game/roman";
-import { formatAmount, formatAway, formatDuration, translate } from "../game/text";
-import type { Lang } from "../game/text";
+import { formatAmount, formatAway, formatDuration, translate, type Lang } from "../game/text";
 import { bannerTag } from "../game/banner";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
 import { PageHead } from "./PageHead";
 import { RelationMark } from "./RelationMark";
+import { RivalGuard } from "./RivalGuard";
+import "./RivalsView.css";
 import { RivalVignette } from "./RivalVignette";
 import { PartyRows, useParty } from "./PartyPicker";
 
@@ -61,7 +61,7 @@ export function RivalsView({ state, lang, onOrder }: Props) {
       <PageHead title={t("view.rivals")} />
       <p className="page-note">{t("rivals.list")}</p>
       <ul className="rival-list">
-        {rivals.map((rival, index) => {
+        {rivals.map((rival) => {
           const offer = raidOffer(state, rival, state.now);
           const spiedFor = (state.spiedUntil[rival.id] ?? 0) - state.now;
           const knowsGuard = spyReveal(spiedLevel(state, rival.id)).power;
@@ -79,22 +79,19 @@ export function RivalsView({ state, lang, onOrder }: Props) {
                   setSelected(rival.id);
                 }}
               >
-                <RivalVignette hue={rival.hue} seed={rival.id} />
-                <span className="rival-name">
+                <span className="rival-portrait">
+                  <RivalVignette hue={rival.hue} seed={rival.id} />
                   <RelationMark relation={relationOf(state, rival.id)} lang={lang} />
-                  <span className="rival-number" aria-hidden="true">
-                    {romanRank(index)}
-                  </span>
-                  {rival.name}
+                </span>
+                <span className="rival-name">
+                  <span className="rival-name-text">{rival.name}</span>
                   {rival.human && (
                     <span className="human-tag" data-testid="human-tag">
                       {t("label.human")}
                     </span>
                   )}
                 </span>
-                <span className="rival-guard">
-                  {t(rival.human ? "label.defense" : "label.guard")} <strong>{guardText}</strong>
-                </span>
+                <RivalGuard human={rival.human} value={guardText} lang={lang} />
                 <span className="rival-state">
                   {mine !== null
                     ? formatDuration(mine.returnsAt - state.now, lang)

@@ -12,14 +12,13 @@ body,
 }
 
 /*
- * Sur les deux pages de la planche, la cellule et la goutte, la place de la barre de défilement
- * est gardée (ADR 0097) : sur un ordinateur, la goutte et ce qu'il y a dessous dépassent un peu
- * l'écran, et la barre qui paraissait décalait la planche de 8 px vers la gauche en passant de
- * la cellule à la goutte. Pas ailleurs : l'océan, plein écran, irait sinon s'arrêter avant elle.
+ * La barre de défilement de la page est cachée (ADR 0122, qui remplace ici l'ADR 0097) : sur un
+ * ordinateur, elle paraissait ou disparaissait d'un onglet à l'autre et décalait la barre du haut
+ * de 7,5 px. Sans elle, rien ne bouge et l'océan va d'un bord à l'autre. La page défile toujours :
+ * molette, pavé tactile, flèches du clavier, doigt.
  */
-html:has(.lens-cell:not(.is-aside)),
-html:has(.lens-drop:not([hidden])) {
-  scrollbar-gutter: stable;
+html {
+  scrollbar-width: none;
 }
 
 body {
@@ -1111,71 +1110,7 @@ p {
   color: var(--eosin);
 }
 
-.rival-list {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rival {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 2px var(--space-3);
-  align-items: center;
-  width: 100%;
-  min-height: 64px;
-  padding: var(--space-2) var(--space-4);
-  border: var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  background: var(--paper) var(--paper-grain);
-  color: var(--ink);
-  font-family: var(--font-text);
-  text-align: left;
-  cursor: pointer;
-}
-
-.rival.is-closed {
-  opacity: 0.55;
-  box-shadow: none;
-}
-
-.rival.is-target {
-  border-color: var(--iodine);
-}
-
-.rival-dot {
-  grid-row: 1 / 3;
-  width: 28px;
-  height: 28px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-}
-
-.rival-name {
-  font-family: var(--font-title);
-  font-weight: 600;
-  font-size: 22px;
-}
-
-.rival-guard {
-  font-size: 14px;
-  color: var(--ink-soft);
-}
-
-.rival-guard strong {
-  font-family: var(--font-number);
-  color: var(--ink);
-}
-
-.rival-state {
-  grid-column: 2 / 4;
-  font-family: var(--font-number);
-  font-size: 13px;
-  color: var(--ink-soft);
-}
+/* La liste des rivaux est dans ui/RivalsView.css, leur marque dans ui/RelationMark.css (ADR 0121). */
 
 /* La bulle à attraper pendant une attaque */
 .strike.is-hint {
@@ -2896,68 +2831,7 @@ body.trial {
   border-radius: 0 var(--radius) var(--radius) 0;
 }
 
-/*
- * La vie et les retours (docs/identite/charte.md, « Mouvement ») : un gain soudain envoie des
- * grains de l'endroit touché jusqu'au compteur, qui sursaute. Rien ne rebondit, rien ne dure
- * plus d'une seconde, et « réduire les animations » coupe tout.
- */
-.flights {
-  position: fixed;
-  inset: 0;
-  z-index: var(--layer-flights);
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.flight {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  margin: -5px 0 0 -5px;
-  opacity: 0;
-  animation: flight 640ms cubic-bezier(0.5, 0, 0.3, 1) forwards;
-}
-
-/* Le même signe que le compteur : l'hexagone du sucre, la brique, le grain de protéine. */
-.flight-sugar {
-  background: var(--gamboge);
-  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
-}
-
-.flight-bricks {
-  height: 7px;
-  border-radius: 1px;
-  background: var(--madder);
-}
-
-.flight-proteins {
-  border-radius: 50%;
-  background: var(--verdigris);
-}
-
-@keyframes flight {
-  0% {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-
-  18% {
-    opacity: 1;
-    transform: translate(calc(var(--dx) * 0.04), calc(var(--dy) * 0.04 - 16px)) scale(1.25);
-  }
-
-  100% {
-    opacity: 0.85;
-    transform: translate(var(--dx), var(--dy)) scale(0.6);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .flights {
-    display: none;
-  }
-}
-
+/* Les grains qui volent jusqu'au compteur sont dans theme/motion.css. */
 /* La page de titre d'une partie neuve est dans ui/TitlePage.css. */
 /* La naissance : la cellule part d'un point et prend sa place. */
 .lens.is-newborn {
@@ -3047,79 +2921,6 @@ body.trial {
 .defense .is-exposed {
   margin: 0 0 var(--space-2);
   font-style: italic;
-}
-
-/* Le sommaire des voisins : vignette gravée, rang, nom, points de conduite, garde. */
-.rival-list {
-  gap: 0;
-  border-top: 1px solid var(--ink);
-}
-
-.rival {
-  grid-template-columns: auto 1fr auto;
-  gap: 0 var(--space-3);
-  min-height: 68px;
-  padding: var(--space-2) 0;
-  border: 0;
-  border-bottom: 1px solid var(--ink);
-  border-radius: 0;
-  box-shadow: none;
-  background: none;
-}
-
-.rival:active {
-  background: var(--paper-deep);
-}
-
-.rival-vignette {
-  grid-row: 1 / 3;
-  width: 48px;
-  height: 48px;
-}
-
-.rival-vignette-plate {
-  fill: var(--plate);
-}
-
-.rival-vignette-ring {
-  fill: none;
-  stroke: var(--bone);
-  stroke-width: 0.6;
-  stroke-dasharray: 0.6 2.2;
-}
-
-.rival-name {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  min-width: 0;
-  font-weight: 600;
-}
-
-/* Les points de conduite mènent l'œil du nom au chiffre. */
-.rival-name::after {
-  flex: 1;
-  min-width: var(--space-3);
-  border-bottom: 2px dotted var(--ink-soft);
-  content: "";
-  transform: translateY(-4px);
-}
-
-.rival-number {
-  flex: none;
-  width: 2.6em;
-  color: var(--ink-soft);
-  font-family: var(--font-number);
-  font-size: 12px;
-  font-weight: 400;
-}
-
-.rival-state {
-  padding-left: calc(2.6em * 12 / 13 + var(--space-2));
-}
-
-.rival.is-target .rival-name {
-  color: var(--iodine);
 }
 
 /* La recherche — plus de cadre autour de la page : le papier suffit. */
@@ -3259,45 +3060,6 @@ body.trial {
     flex: none;
     width: 100%;
   }
-}
-
-/*
- * Alliés, neutres, ennemis : une pastille devant le nom. La couleur ne suffit pas (charte,
- * « deux états diffèrent aussi par la forme ») : rond plein pour l'allié, rond vide pour le
- * neutre, losange pour l'ennemi.
- */
-.relation {
-  display: inline-block;
-  flex: none;
-  width: 10px;
-  height: 10px;
-  margin-right: var(--space-1);
-  border: 1.5px solid var(--ink);
-  border-radius: 50%;
-  background: var(--neutral);
-  vertical-align: 0;
-}
-.relation.is-ally {
-  border-color: var(--ally);
-  background: var(--ally);
-}
-.relation.is-enemy {
-  border-color: var(--enemy);
-  border-radius: 0;
-  background: var(--enemy);
-  transform: rotate(45deg) scale(0.85);
-}
-.relation-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  margin: var(--space-1) 0 var(--space-2);
-  color: var(--ink-soft);
-  font-size: 13px;
-}
-.relation-legend > span {
-  display: inline-flex;
-  align-items: center;
 }
 
 /* Le chef et les guerres. */

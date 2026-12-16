@@ -1,0 +1,26 @@
+/*
+ * Allié ou ennemi : une icône gravée de 20 px devant le nom (ADR 0121, charte G-05). La forme dit
+ * la relation (la bannière, la mire), la couleur ne la porte pas seule.
+ */
+.relation {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-right: var(--space-1);
+  vertical-align: middle;
+}
+
+.relation-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-1) 0 var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+}
+
+.relation-legend > span {
+  display: inline-flex;
+  align-items: center;
+}
