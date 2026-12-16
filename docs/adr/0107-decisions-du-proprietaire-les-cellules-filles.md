@@ -1,6 +1,8 @@
 # ADR 0107 — Les décisions du propriétaire : l'allure des cellules filles
 
-Date : 2026-12-14 · État : choix du propriétaire du 14/12/2026
+Date : 2026-12-14 · État : choix du propriétaire du 14/12/2026 · changée en partie par
+l'ADR 0131 (point 4 : les silhouettes immobiles sont celles des niveaux fermés, grises, sous
+cadenas ; le geste `troopSheet` compte une cellule fille choisie)
 
 ## Contexte
 

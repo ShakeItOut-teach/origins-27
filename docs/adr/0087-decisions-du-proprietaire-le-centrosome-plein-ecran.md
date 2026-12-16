@@ -1,6 +1,8 @@
 # ADR 0087 — Les décisions du propriétaire : le Centrosome plein écran
 
-Date : 2026-12-09 · État : acceptée (demande du propriétaire du 09/12/2026)
+Date : 2026-12-09 · État : acceptée (demande du propriétaire du 09/12/2026) · changée en partie
+par l'ADR 0131 (points 2, 3 et 4 : une ligne sans « +1 » ni mots, la barre aux quatre lots et
+« Naître × n », l'explication de l'entretien dans le « ? »)
 
 ## Contexte
 

@@ -181,6 +181,17 @@ est vivante (au Centrosome, au plus 12 choses à la fois). Un morceau qui bouge 
 son lavis, mais pas son flou, et la cellule fille qui nage aussi : jamais une forme floutée qui
 bouge (G-54). À 24 px, ce flou fait un demi-point.
 
+**Le Centrosome sans texte** (ADR 0131) : chaque cellule fille tient sur deux lignes, séparées
+d'un filet fin. La première : sa silhouette de 24 px, son nom, et combien on en a, à droite. La
+seconde, en signes de 20 px et en chiffres Plex Mono : l'attaque (une pointe qui perce une
+membrane), la défense (l'écu de la rubrique Défense), le temps de naître (une montre de poche), et
+le prix à droite, aux signes des ressources ; le nombre qu'on en a est une couvée de trois
+cellules. Toucher une ligne la choisit, sa fiche ne s'ouvre plus : la barre du bas, collée, la
+fait naître par lot (+1, +10, +100, Max). Les niveaux pas encore recherchés suivent, du plus bas
+au plus haut : leurs silhouettes grises, sans étiquette ni chiffre, chacune sous un petit cadenas
+gravé, et dessous ce qui manque pour les ouvrir. Un « ? » en tête dit ce que veut dire chaque
+signe.
+
 Sur la carte, un groupe en route montre au plus trois silhouettes, pertes comprises, avec leur rang,
 tête toujours à droite, gravées pour la planche noire (trait couleur d'os, lavis éclaircis), sans
 rond de papier dessous ni ombre (le groupe bouge au choc, G-54). L'hexagone du butin garde la teinte du
@@ -417,6 +428,7 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 | Pictogrammes des organites            | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                    |
 | Signes des ressources et des proies   | `packages/client/src/ui/icons.tsx`                                                               |
 | Silhouettes des cellules filles       | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)         |
+| Signes du Centrosome                  | `packages/client/src/game/glyphsTroopStats.ts`, montrés par `ui/TroopFigure.tsx` (ADR 0131)      |
 | Cellules filles en route sur la carte | `packages/client/src/ui/TroopMarch.tsx`, réglées par `game/troopMarch.ts` (ADR 0107)             |
 | Outils de gravure                     | `scripts/identite/`                                                                              |
 | Figures des lignées d'APEX (jeu)      | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)        |
@@ -578,24 +590,24 @@ s'applique au code neuf.
   Jamais `new Audio`, `AudioContext` ou un fichier son ailleurs. — _Machine, à construire._
 - **G-22 — La table « événement → son » :**
 
-  | Ce qui arrive                                            | Son                                                          |
-  | -------------------------------------------------------- | ------------------------------------------------------------ |
-  | Toucher un bouton                                        | `click`                                                      |
-  | Récolter, une expédition qui rentre                      | `harvest`                                                    |
-  | Lancer un chantier                                       | `build`                                                      |
-  | Un chantier, une évolution, une mutation finis           | `buildDone`                                                  |
-  | Une cellule fille née                                    | `ready`                                                      |
-  | Faire naître des cellules filles                         | `recruit`                                                    |
-  | Envoyer une chasse, un pillage, une escorte              | `attack`                                                     |
-  | Un rapport qui revient                                   | `report`                                                     |
-  | Une défense tenue, l'APEX atteint                        | `win`                                                        |
-  | Une attaque subie, des troupes affamées                  | `lose`                                                       |
-  | Un coffre, une récompense de ligue, un palier            | `reward`                                                     |
-  | Un tuto récompensé                                       | `tuto`                                                       |
-  | L'alliance (aide, cadeau, entrée)                        | `alliance`                                                   |
-  | Une attaque en route vers vous                           | `incoming`                                                   |
-  | Un jour de saison qui change                             | `season`                                                     |
-  | ⏳ Question 5 : un ordre refusé, un bouton éteint touché | `refuse` (son court et sourd), jamais le clic d'une réussite |
+  | Ce qui arrive                                                                       | Son                                                          |
+  | ----------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+  | Toucher un bouton                                                                   | `click`                                                      |
+  | Récolter, une expédition qui rentre                                                 | `harvest`                                                    |
+  | Lancer un chantier                                                                  | `build`                                                      |
+  | Un chantier, une évolution, une mutation finis                                      | `buildDone`                                                  |
+  | Une cellule fille née                                                               | `ready`                                                      |
+  | Faire naître des cellules filles                                                    | `recruit`                                                    |
+  | Envoyer une chasse, un pillage, une escorte                                         | `attack`                                                     |
+  | Un rapport qui revient                                                              | `report`                                                     |
+  | Une défense tenue, l'APEX atteint                                                   | `win`                                                        |
+  | Une attaque subie, des troupes affamées                                             | `lose`                                                       |
+  | Un coffre, une récompense de ligue, un palier                                       | `reward`                                                     |
+  | Un tuto récompensé                                                                  | `tuto`                                                       |
+  | L'alliance (aide, cadeau, entrée)                                                   | `alliance`                                                   |
+  | Une attaque en route vers vous                                                      | `incoming`                                                   |
+  | Un jour de saison qui change                                                        | `season`                                                     |
+  | Un ordre refusé, un bouton éteint touché (une cellule fille sous cadenas, ADR 0131) | `refuse` (son court et sourd), jamais le clic d'une réussite |
 
   **Chaque événement du jeu a sa ligne** : un son, ou un silence écrit (`null`) et relu. Jamais un
   événement oublié, qui se tait sans que personne l'ait choisi (aujourd'hui : 20, dont déclarer la

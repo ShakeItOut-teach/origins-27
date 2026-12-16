@@ -1,7 +1,10 @@
 # ADR 0096 — Les décisions du propriétaire : la file des naissances et un Centrosome clair
 
 Date : 2026-12-13 · État : acceptée (demandes du propriétaire après une partie, 13/12/2026) ; la
-taille de la file (cinq lots) est une proposition de notre part
+taille de la file (cinq lots) est une proposition de notre part · changée en partie par l'ADR 0131
+(point 4 : plus de fiche dépliée ni de phrase sur la vitesse ; point 6 : ce qu'une cellule mange
+seule ne se lit plus ; point 7 : la tête montre aussi l'attaque et la défense de toutes, les
+niveaux fermés suivent sous cadenas)
 
 ## Contexte
 
