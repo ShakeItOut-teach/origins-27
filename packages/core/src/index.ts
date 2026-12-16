@@ -174,8 +174,15 @@ export {
   waitsForMove,
 } from "./moves";
 export type { MigrateRefusal, MoveContext, MoveOffer, MoveRefusal } from "./moves";
-export { drawnFromLoot, gatherDrawn, gatherOffer, playerDeposit, playerDeposits } from "./gather";
-export type { GatherOffer } from "./gather";
+export {
+  drawnFromLoot,
+  gatherDrawn,
+  gatherOffer,
+  landEventGather,
+  playerDeposit,
+  playerDeposits,
+} from "./gather";
+export type { GatherOffer, LandEventGather } from "./gather";
 export {
   anoxiaAt,
   bloomPercent,

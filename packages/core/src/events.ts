@@ -228,15 +228,16 @@ export function eventDeposits(event: ZoneEvent): readonly Deposit[] {
   return found;
 }
 
-/** Retrouve un gisement d'événement par son identifiant ; `null` si l'événement est fini. */
-export function findEventDeposit(worldSeed: number, id: string, at: number): Deposit | null {
+/** L'événement qui a fait naître ce gisement ; `null` s'il est fini ou si l'identifiant est mal formé. */
+export function findDepositEvent(worldSeed: number, id: string, at: number): ZoneEvent | null {
   const match = EVENT_DEPOSIT_ID.exec(id);
   if (match === null) return null;
-  const event = findEvent(
-    worldSeed,
-    `e:${String(match[1])}:${String(match[2])}:${String(match[3])}`,
-    at,
-  );
+  return findEvent(worldSeed, `e:${String(match[1])}:${String(match[2])}:${String(match[3])}`, at);
+}
+
+/** Retrouve un gisement d'événement par son identifiant ; `null` si l'événement est fini. */
+export function findEventDeposit(worldSeed: number, id: string, at: number): Deposit | null {
+  const event = findDepositEvent(worldSeed, id, at);
   if (event === null) return null;
   return eventDeposits(event).find((deposit) => deposit.id === id) ?? null;
 }

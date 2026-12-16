@@ -62,6 +62,10 @@ les autres humains ce retrait, relu depuis l'expédition par `gatherDrawn` (`des
 `prendre_gisement`) : un APEX ne vide pas un gisement deux fois plus vite pour les autres, et ne
 voit pas sa propre récolte revenir comme une prise d'un autre.
 
+Ce que ces événements rapportent aux vrais joueurs se mesure (règle C-17) : `gather:<événement>`
+et `gather:<événement>:zone`, nombre de récoltes et butin par saison, sans le joueur ; voir la
+mesure du palier 12 (`2026-11-25-palier-12-design.md`).
+
 Tout ce qui parle d'un événement à l'APEX suit le nom de terre : le repère et la fiche sur la
 carte, la liste des événements, la fiche d'un gisement en fleur (« Prairie en fleur : récolte
 +100 % »), les alertes (nuée de cendres, grand prédateur à portée), la note d'une frappe, les

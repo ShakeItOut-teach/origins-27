@@ -3,10 +3,12 @@
  * Les seconds n'existent pour un joueur qu'à partir du palier des événements.
  */
 import { BALANCE, PLACE_RESOURCE } from "@o27/data";
-import type { ResourceId } from "@o27/data";
+import type { ResourceId, ZoneEventKind } from "@o27/data";
+import { onLand } from "./apex";
 import {
   bloomPercent,
   eventDeposits,
+  findDepositEvent,
   findEventDeposit,
   landGainPercent,
   oceanEvents,
@@ -97,4 +99,32 @@ export function drawnFromLoot(loot: number, percent: number): number {
 export function gatherDrawn(state: PlayerState, expedition: Expedition): number {
   if (!expedition.place.startsWith("v:")) return expedition.loot;
   return drawnFromLoot(expedition.loot, landGainPercent(state));
+}
+
+/** L'événement d'où vient le supplément d'une récolte faite sur la terre ferme. */
+export interface LandEventGather {
+  readonly kind: ZoneEventKind;
+  /** Vrai pour un gisement né de l'événement ; faux pour un gisement ordinaire qu'il couvre. */
+  readonly born: boolean;
+}
+
+/**
+ * D'où vient ce qu'un événement ajoute à une récolte d'APEX, à cet instant : un gisement né
+ * d'un événement, ou un gisement ordinaire dans une efflorescence (ADR 0115, décision 5).
+ * `null` sous la mer, hors de tout événement, ou pour un gisement disparu. Ce que la mesure de la
+ * terre ferme compte (règle C-17) ; aucune règle n'en dépend.
+ */
+export function landEventGather(
+  state: PlayerState,
+  place: string,
+  at: number,
+): LandEventGather | null {
+  if (!onLand(state) || state.tier < BALANCE.events.tier) return null;
+  if (place.startsWith("v:")) {
+    const event = findDepositEvent(state.worldSeed, place, at);
+    return event === null ? null : { kind: event.kind, born: true };
+  }
+  const deposit = playerDeposit(state, place, at);
+  if (deposit === null || bloomPercent(state.worldSeed, deposit, at) === 0) return null;
+  return { kind: "bloom", born: false };
 }

@@ -4545,6 +4545,154 @@ set local enable_seqscan = on;
 delete from public.notifications_prevues;
 delete from public.abonnements_push;
 
+-- 8 terdecies. La mesure de la terre ferme (C-17 ; ADR 0115) : chaque mesure ajoute un au nombre
+-- et sa quantité au total ; un nom mal formé ou une quantité négative sont refusés sans rien
+-- écrire ; un gardien seul lit les totaux, sans identifiant de joueur ; ils partent avec leur
+-- saison ; personne ne les lit ni ne les écrit sans le serveur.
+reset role;
+do $$
+declare
+  alice constant uuid := '00000000-0000-4000-8000-00000000000a';
+  bob constant uuid := '00000000-0000-4000-8000-00000000000b';
+  s_test bigint;
+  s_autre bigint;
+  mesures jsonb;
+  lignes integer;
+begin
+  insert into public.saisons (debut, graine) values ('2002-07-01', 8) returning id into s_test;
+  insert into public.saisons (debut, graine) values ('2002-08-01', 9) returning id into s_autre;
+  insert into public.gardiens (joueur) values (alice) on conflict do nothing;
+  delete from public.gardiens where joueur = bob;
+  mesures := public.statistiques_terre(alice, s_test);
+  if mesures <> '{}'::jsonb then
+    raise exception 'ECHEC : une saison sans mesure ne rend pas un objet vide : %', mesures;
+  end if;
+
+  -- Chaque appel et sa vérification sont deux instructions : dans une seule, la lecture des
+  -- tables verrait l'état d'avant l'appel.
+  perform public.noter_terre(s_test, 'landRank:nucleus', 0);
+  perform public.noter_terre(s_test, 'landRank', 0);
+  perform public.noter_terre(s_test, 'landRank:golgi', 0);
+  perform public.noter_terre(s_test, 'landRank:nucleus', 0);
+  perform public.noter_terre(s_test, 'gather:eruption', 120000000);
+  perform public.noter_terre(s_test, 'gather:eruption', 60000000);
+  perform public.noter_terre(s_test, 'gather:bloom:zone', 7);
+  perform public.noter_terre(s_autre, 'landRank', 0);
+  mesures := public.statistiques_terre(alice, s_test);
+  if mesures <> '{"landRank": {"nombre": 1, "quantite": 0},
+      "landRank:nucleus": {"nombre": 2, "quantite": 0},
+      "landRank:golgi": {"nombre": 1, "quantite": 0},
+      "gather:eruption": {"nombre": 2, "quantite": 180000000},
+      "gather:bloom:zone": {"nombre": 1, "quantite": 7}}'::jsonb then
+    raise exception 'ECHEC : mesures de la terre ferme fausses : %', mesures;
+  end if;
+  if mesures::text like '%00000000-0000-4000-8000%' then
+    raise exception 'ECHEC : les mesures de la terre ferme laissent sortir un identifiant';
+  end if;
+  mesures := public.statistiques_terre(alice, s_autre);
+  if mesures <> '{"landRank": {"nombre": 1, "quantite": 0}}'::jsonb then
+    raise exception 'ECHEC : les mesures d''une saison se mêlent à une autre : %', mesures;
+  end if;
+  mesures := public.statistiques_terre(bob, s_test);
+  if mesures is not null then
+    raise exception 'ECHEC : un compte qui n''est pas gardien lit les mesures de la terre ferme';
+  end if;
+
+  begin
+    perform public.noter_terre(s_test, 'pas une mesure', 0);
+    raise exception 'ECHEC : un nom de mesure mal formé est noté';
+  exception when raise_exception then
+    if sqlerrm <> 'mesure' then
+      raise;
+    end if;
+  end;
+  begin
+    perform public.noter_terre(s_test, 'gather:eruption', -1);
+    raise exception 'ECHEC : une quantité négative est notée';
+  exception when raise_exception then
+    if sqlerrm <> 'quantite' then
+      raise;
+    end if;
+  end;
+  mesures := public.statistiques_terre(alice, s_test);
+  if mesures -> 'gather:eruption' <> '{"nombre": 2, "quantite": 180000000}'::jsonb then
+    raise exception 'ECHEC : un refus écrit quand même : %', mesures;
+  end if;
+
+  delete from public.saisons z where z.id = s_test;
+  select count(*) into lignes from public.mesures_terre m where m.saison = s_test;
+  if lignes <> 0 then
+    raise exception 'ECHEC : les mesures de la terre ferme ne partent pas avec leur saison';
+  end if;
+  select count(*) into lignes from public.mesures_terre m where m.saison = s_autre;
+  if lignes <> 1 then
+    raise exception 'ECHEC : les mesures d''une autre saison sont touchées';
+  end if;
+  delete from public.saisons z where z.id = s_autre;
+end;
+$$;
+
+-- Ni un joueur ni un visiteur ne lit les mesures ou n'appelle ces fonctions sans le serveur.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
+do $$
+begin
+  begin
+    perform count(*) from public.mesures_terre;
+    raise exception 'ECHEC : un joueur lit la table des mesures de la terre ferme';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.noter_terre(1, 'landRank', 0);
+    raise exception 'ECHEC : un joueur note une mesure sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.statistiques_terre('00000000-0000-4000-8000-00000000000a', 1);
+    raise exception 'ECHEC : un joueur lit les mesures sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+do $$
+begin
+  begin
+    perform count(*) from public.mesures_terre;
+    raise exception 'ECHEC : un visiteur lit la table des mesures de la terre ferme';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.noter_terre(1, 'landRank', 0);
+    raise exception 'ECHEC : un visiteur note une mesure de la terre ferme';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+-- Le plan (règle B-12) : les mesures d'une saison se lisent par la clé.
+reset role;
+insert into public.mesures_terre (saison, mesure, nombre, quantite)
+select z.id, m.nom, 1, 0
+from public.saisons z,
+  (values ('landRank'), ('landRank:nucleus'), ('gather:eruption'), ('gather:bloom:zone')) m (nom)
+on conflict do nothing;
+analyze public.mesures_terre;
+set local enable_seqscan = off;
+do $$
+declare
+  s bigint;
+begin
+  select m.saison into strict s from public.mesures_terre m limit 1;
+  perform pg_temp.plan_par_index(format(
+    'select m.mesure, m.nombre, m.quantite from public.mesures_terre m where m.saison = %s', s),
+    'mesures_terre', 'mesures_terre_pkey');
+end;
+$$;
+set local enable_seqscan = on;
+delete from public.mesures_terre;
+
 -- 9. Suppression d'un compte : tout ce qui est au joueur s'en va ; son avis reste, sans lui.
 reset role;
 do $$

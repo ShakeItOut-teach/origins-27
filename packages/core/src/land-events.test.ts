@@ -19,6 +19,7 @@ import {
   drawnFromLoot,
   gatherDrawn,
   gatherOffer,
+  landEventGather,
   leviathanOffer,
   modifierPercent,
   oceanEvents,
@@ -110,6 +111,10 @@ describe("sur la terre ferme, les événements rapportent deux fois plus", () =>
       throw new Error("récolte attendue");
     expect(gatherDrawn(sent, sent.expedition)).toBe(above.drawn);
     expect(gatherDrawn(seaSent, seaSent.expedition)).toBe(below.drawn);
+    // Ce que la mesure de la terre ferme compte (règle C-17) : la récolte d'un APEX seulement.
+    expect(landEventGather(land, rich.id, at)).toEqual({ kind: "eruption", born: true });
+    expect(landEventGather(sea, rich.id, at)).toBeNull();
+    expect(landEventGather(land, rich.id, eruption.endsAt)).toBeNull();
     // Au retour, tout le double entre dans la réserve (ou déborde, comme toute récolte).
     const back = advance(sent, sent.expedition.returnsAt);
     const returned = back.events.find((event) => event.type === "expeditionReturned");
@@ -145,6 +150,10 @@ describe("sur la terre ferme, les événements rapportent deux fois plus", () =>
         loot: Math.floor((below.loot * LAND) / 100),
         bloomPercent: DATA.bloom.gatherPercent,
       });
+      // La mesure distingue les gisements de l'efflorescence et ceux qu'elle couvre.
+      expect(landEventGather(land, own.id, at)).toEqual({ kind: "bloom", born: true });
+      expect(landEventGather(land, ordinary.id, at)).toEqual({ kind: "bloom", born: false });
+      expect(landEventGather(sea, ordinary.id, at)).toBeNull();
       checked += 1;
       break;
     }

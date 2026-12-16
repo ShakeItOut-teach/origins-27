@@ -101,6 +101,9 @@ async function main() {
     lire_podium: () => ({ podium: null, joueur: null }),
     // La part des espèces par mutation (QV-18) : 25 joueurs ont choisi, dont 10 la paroi épaisse.
     noter_mutation: () => null,
+    // La mesure de la terre ferme (C-17, ADR 0115) : des totaux par saison, sans le joueur.
+    noter_terre: () => null,
+    statistiques_terre: () => (guardian ? { landRank: { nombre: 2, quantite: 0 } } : null),
     lire_parts_mutations: () => ({ "": 25, thickWall: 10, nePasLire: 3 }),
     // Les notifications (QV-20) : la clé du serveur gardée au premier besoin, un abonnement.
     prevoir_notifications: () => null,
@@ -630,7 +633,8 @@ async function main() {
       open.body.stats.combats?.attaques === 1 &&
       open.body.stats.alliances?.messages7j === 2 &&
       open.body.stats.gestes?.[0]?.nombre === 4 &&
-      open.body.stats.cloture?.figees === 4,
+      open.body.stats.cloture?.figees === 4 &&
+      open.body.stats.terre?.landRank?.nombre === 2,
     open,
   );
 

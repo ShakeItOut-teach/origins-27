@@ -83,6 +83,24 @@ jour) : sans cela, un bon joueur redevenait premier du serveur dès le jour 15.
 - **Il reste le creux du jour 9** (dix connexions sans pouvoir rien payer) et un joueur encore
   premier au jour 5.
 
+## Mesure chez les vrais joueurs (règle C-17, ADR 0115)
+
+Le serveur note, après chaque ordre accepté d'un APEX (jamais pour un ordre rejoué), des totaux
+par saison, sans le joueur (`packages/server/src/landMeasure.ts`, `noter_terre`, table
+`mesures_terre`, migration `20261216000001`). Un gardien les lit dans les statistiques
+(`statistiques_terre`, champ `terre` : un nombre et une quantité par mesure).
+
+| Mesure                    | Ce qu'elle compte                                                        | Quantité               |
+| ------------------------- | ------------------------------------------------------------------------ | ---------------------- |
+| `landRank`                | les APEX qui lancent un premier rang 21                                  | —                      |
+| `landRank:<organite>`     | les rangs 21 lancés sur cet organite                                     | —                      |
+| `gather:<événement>`      | les récoltes d'APEX dans un gisement né de l'événement (éruption, fleur) | butin, en millionièmes |
+| `gather:<événement>:zone` | les récoltes d'APEX dans un gisement ordinaire qu'il couvre (fleur)      | butin, en millionièmes |
+
+Le butin est celui chargé au départ (`landEventGather` dit d'où vient le supplément). Un chantier
+de rang 21 annulé puis relancé compte deux fois dans `landRank`. Les chasses au grand prédateur
+ne sont pas encore mesurées.
+
 ## Limites connues
 
 - Les lignées n'ont pas de dessin : seulement un nom et une phrase.
