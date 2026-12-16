@@ -3,10 +3,17 @@
  * variable CSS de la racine, pour que la page s'écarte d'autant (les compteurs épinglés,
  * ADR 0085). Elle suit l'élément quand il grandit : des compteurs qui passent à la ligne ne
  * cachent jamais le haut de la page.
+ *
+ * `shown` suit un élément qui paraît et disparaît : la mesure est reprise quand il change, et la
+ * variable s'efface tant que l'élément n'est pas là.
  */
 import { useLayoutEffect } from "react";
 
-export function useRoom(element: { readonly current: HTMLElement | null }, name: string): void {
+export function useRoom(
+  element: { readonly current: HTMLElement | null },
+  name: string,
+  shown: string | null = null,
+): void {
   useLayoutEffect(() => {
     const node = element.current;
     if (node === null) return;
@@ -21,5 +28,5 @@ export function useRoom(element: { readonly current: HTMLElement | null }, name:
       watch.disconnect();
       root.style.removeProperty(name);
     };
-  }, [element, name]);
+  }, [element, name, shown]);
 }
