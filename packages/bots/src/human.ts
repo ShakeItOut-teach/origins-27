@@ -69,7 +69,7 @@ import type { DayReport } from "./day-report";
 
 export type { DayReport } from "./day-report";
 import { pathOrder, previews, withPathTroop, type PathPreview } from "./paths";
-import { raidTarget, upkeepBudget } from "./raider";
+import { raidTarget, trainChoice, upkeepBudget } from "./raider";
 import type { Closing, HumanProfile } from "./profiles";
 
 const DAY_MS = 86_400_000;
@@ -248,12 +248,13 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     const rank1: TroopId = (["hunter", "armored", "swift"] as const).reduce((least, id) =>
       state.troops[id] < state.troops[least] ? id : least,
     );
-    const troop = withPathTroop(state, rank2[0] ?? rank1);
-    const data = BALANCE.troops[troop];
+    // Le grand pilleur fait d'abord naître les Porteuses qui lui manquent pour rapporter son butin.
+    const pick = trainChoice(state, options, now, withPathTroop(state, rank2[0] ?? rank1));
+    const data = BALANCE.troops[pick.troop];
     const each = data.upkeep * BALANCE.troopUpkeep.milliPerSecond;
     const room = Math.floor((budget - upkeepRate(state)) / each);
-    const count = Math.min(room, payable(state, troop));
-    if (count > 0) send({ type: "trainTroop", troop, count }, now);
+    const count = Math.min(room, payable(state, pick.troop), pick.most);
+    if (count > 0) send({ type: "trainTroop", troop: pick.troop, count }, now);
     if (rank2.length > 0)
       reach(
         "première cellule de rang 2",

@@ -383,6 +383,57 @@ describe("aucun échange entre joueurs : le pillage est le seul passage", () => 
     expect(result.helpers[0]?.state.resources).toEqual(before.helper.resources);
   });
 
+  it("l'attaquant ne prend que ce que sa réserve peut garder ; le défenseur garde le reste (ADR 0124)", () => {
+    const { a, d } = pair(40, 10);
+    const sent = send(a, d, 40);
+    if (!sent.ok) throw new Error("envoi attendu");
+    const duel = (attacker: PlayerState) => {
+      const result = resolveDuel({ attack: "x", attacker, defender: d, helpers: [] });
+      expect(result.summary?.attackerWon).toBe(true);
+      const raid = result.attacker.state.raid;
+      if (raid === null) throw new Error("attaque attendue");
+      return { raid, kept: result.defender.state.resources };
+    };
+    const roomy = duel(sent.state);
+    // Le groupe parti, la réserve de sucre et de briques de l'attaquant est pleine : seul ce que
+    // ses cellules mangent pendant le trajet y refait de la place.
+    const full = duel({
+      ...sent.state,
+      resources: {
+        sugar: capacity(sent.state, "sugar"),
+        bricks: capacity(sent.state, "bricks"),
+        proteins: 0,
+      },
+    });
+    expect(full.raid.bricks).toBe(0);
+    expect(full.raid.sugar).toBeLessThan(roomy.raid.sugar);
+    expect(full.raid.proteins).toBeGreaterThan(roomy.raid.proteins);
+    expect(full.kept.sugar).toBeGreaterThan(roomy.kept.sugar);
+    expect(full.kept.bricks).toBeGreaterThan(roomy.kept.bricks);
+  });
+
+  it("réserve remplie pendant le trajet : ce que le duel a pris et que la réserve ne garde pas est perdu, et compté", () => {
+    const { a, d } = pair(40, 10);
+    const sent = send(a, d, 40);
+    if (!sent.ok) throw new Error("envoi attendu");
+    const result = resolveDuel({ attack: "x", attacker: sent.state, defender: d, helpers: [] });
+    expect(result.summary?.attackerWon).toBe(true);
+    const raid = result.attacker.state.raid;
+    if (raid === null) throw new Error("attaque attendue");
+    const st = result.attacker.state;
+    // Le combat fini, la réserve de sucre et de briques de l'attaquant se remplit.
+    const filled: PlayerState = {
+      ...st,
+      resources: { ...st.resources, sugar: capacity(st, "sugar"), bricks: capacity(st, "bricks") },
+    };
+    const back = advance(filled, raid.returnsAt).events.find((e) => e.type === "raidReturned");
+    if (back?.type !== "raidReturned") throw new Error("retour attendu");
+    const taken = raid.sugar + raid.bricks + raid.proteins;
+    expect(raid.sugar + raid.bricks).toBeGreaterThan(0);
+    expect(back.lost).toBeGreaterThan(0);
+    expect(back.gained.sugar + back.gained.bricks + back.gained.proteins + back.lost).toBe(taken);
+  });
+
   it("une attaque repoussée ne fait passer aucune ressource", () => {
     const { result, before } = guarded(20, 60);
     expect(result.summary?.attackerWon).toBe(false);

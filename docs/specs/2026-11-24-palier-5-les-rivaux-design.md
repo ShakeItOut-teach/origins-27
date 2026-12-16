@@ -107,7 +107,9 @@ Ces règles remplacent celles du dessus quand elles se contredisent.
 
 - **Butin** : le vainqueur repart avec tout ce que ses survivantes peuvent porter. Le sucre et
   les briques d'abord ; les protéines en dernier, et jamais plus de 20 % de celles de la victime.
-  La même règle vaut quand le joueur est attaqué.
+  La même règle vaut quand le joueur est attaqué. Depuis l'ADR 0124 (16/12/2026), l'attaquant ne
+  charge que ce que sa réserve peut garder : la charge que le sucre et les briques ne prennent pas
+  part aux protéines.
 - **Protections** : 12 heures à l'arrivée, 1 heure après une attaque subie. **Attaquer fait
   tomber toute protection.**
 - **Mode absent** : 3 jours de protection, à la demande. Attaquer y met fin. Il ne peut être

@@ -7,7 +7,7 @@ import type { TroopId } from "@o27/data";
 import { partyOf, partySize } from "./hunt";
 import type { Party } from "./hunt";
 import { pathWonLoot } from "./paths";
-import { modifierPercent } from "./stats";
+import { capacity, modifierPercent } from "./stats";
 import { MICRO } from "./types";
 import { orderTier } from "./unlock";
 import type { PlayerState, Raid, Step } from "./types";
@@ -18,23 +18,33 @@ export interface Loot {
   readonly proteins: number;
 }
 
+/** La place libre d'une réserve, ressource par ressource : jamais moins que rien. */
+export function reserveRoom(state: PlayerState): Loot {
+  const free = (id: keyof Loot): number => Math.max(0, capacity(state, id) - state.resources[id]);
+  return { sugar: free("sugar"), bricks: free("bricks"), proteins: free("proteins") };
+}
+
 /**
  * Ce qu'un groupe emporte : tout ce qu'il peut porter. Une brique pèse deux sucres. Le sucre
  * et les briques se partagent la charge ; les protéines ne se chargent qu'en dernier, s'il
- * reste de la place.
+ * reste de la place. Avec `room`, le groupe ne charge que ce que sa réserve peut garder : la
+ * charge que le sucre et les briques ne prennent pas part aux protéines (ADR 0124).
  */
-export function loadLoot(carry: number, available: Loot): Loot {
+export function loadLoot(carry: number, available: Loot, room?: Loot): Loot {
   const raid = BALANCE.rivals.raid;
-  const weight = available.sugar + 2 * available.bricks;
+  const fits = (id: keyof Loot): number =>
+    room === undefined ? available[id] : Math.min(available[id], Math.max(0, room[id]));
+  const offered = { sugar: fits("sugar"), bricks: fits("bricks"), proteins: fits("proteins") };
+  const weight = offered.sugar + 2 * offered.bricks;
   const share = (amount: number): number =>
     weight <= carry ? amount : Math.floor((amount * carry) / weight);
-  const sugar = share(available.sugar);
-  const bricks = share(available.bricks);
+  const sugar = share(offered.sugar);
+  const bricks = share(offered.bricks);
   const left = Math.max(0, carry - sugar - 2 * bricks);
   return {
     sugar,
     bricks,
-    proteins: Math.min(available.proteins, Math.floor(left / raid.proteinWeight)),
+    proteins: Math.min(offered.proteins, Math.floor(left / raid.proteinWeight)),
   };
 }
 
@@ -84,14 +94,20 @@ export function raidBack(
   // Chaque survivante porte une charge limitée ; une brique pèse deux sucres.
   const carry = partyCarry(state, raid.party, losses);
   // Gagnée, l'attaque prend à la cible ce qu'elle offrait, plus le bonus des branches (le Grand
-  // prédateur) ; la charge des survivantes puis la place en réserve le bornent.
+  // prédateur) ; la place en réserve puis la charge des survivantes le bornent (ADR 0124). Un
+  // duel a pris son butin au défenseur pendant le combat : il ne le recharge pas au retour, et ce
+  // que la réserve, remplie entre-temps, ne garde pas est perdu et compté.
   const grown = (amount: number): number => pathWonLoot(state, amount);
   const taken = won
-    ? loadLoot(carry, {
-        sugar: grown(raid.sugar),
-        bricks: grown(raid.bricks),
-        proteins: grown(raid.proteins),
-      })
+    ? loadLoot(
+        carry,
+        {
+          sugar: grown(raid.sugar),
+          bricks: grown(raid.bricks),
+          proteins: grown(raid.proteins),
+        },
+        raid.versus === undefined ? room : undefined,
+      )
     : { sugar: 0, bricks: 0, proteins: 0 };
   const gained = {
     sugar: Math.min(Math.max(0, room.sugar), taken.sugar),

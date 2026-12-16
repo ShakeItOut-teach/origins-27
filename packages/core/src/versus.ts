@@ -15,7 +15,7 @@ import { humansBySlot } from "./crowd";
 import { trackDaily } from "./daily";
 import { awaitsDuel, bounceRaid } from "./escort";
 import { combatLossPercent, partyOf, partySize, spared, takeLosses } from "./hunt";
-import { partyCarry } from "./loot";
+import { partyCarry, reserveRoom } from "./loot";
 import { chosenPaths } from "./paths";
 import { totalPower } from "./power";
 import { trackQuests } from "./quests";
@@ -455,10 +455,11 @@ export function resolveDuel(input: DuelInput): DuelResult {
   // Chaque camp garde la case de l'autre à l'instant du combat ; les renforts, non (ADR 0063).
   const { battle, asDefender, asHelper } = duelViews(fought, a, d);
 
-  // Le butin : tout ce que les survivantes peuvent porter, sous le plafond de la semaine.
+  // Le butin : tout ce que les survivantes peuvent porter, sous le plafond de la semaine, et
+  // seulement ce que la réserve de l'attaquant peut garder (ADR 0124).
   const carry = partyCarry(a, raid.party, attackerLosses);
   const taken: Loot = won
-    ? loadLoot(carry, lootable(d, when))
+    ? loadLoot(carry, lootable(d, when), reserveRoom(a))
     : { sugar: 0, bricks: 0, proteins: 0 };
 
   // Le défenseur : ses pertes, ce qu'on lui a pris, et une heure à l'abri s'il a été pillé.

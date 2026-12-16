@@ -190,18 +190,31 @@ describe("piller un organisme : le butin d'une attaque gagnée", () => {
     expect(Math.abs(mine.gained.bricks - plain.gained.bricks)).toBeLessThanOrEqual(1);
   });
 
-  it("la place en réserve reste la limite : le reste est perdu, et compté", () => {
+  it("la place en réserve reste la limite : le reste est laissé à la cible, rien n'est jeté", () => {
+    // ADR 0124 : le groupe ne charge que ce que la réserve peut garder.
     const state = player("greatPredator");
     const raid = decided(sent(state), true);
     const room = { sugar: 1_000 * MICRO, bricks: 500 * MICRO, proteins: 10 * MICRO };
+    expect(grown(raid.sugar)).toBeGreaterThan(room.sugar);
     const back = returned(raidBack(state, raid, room).events);
     expect(back.gained).toEqual(room);
-    expect(back.lost).toBe(
-      grown(raid.sugar) -
-        room.sugar +
-        (grown(raid.bricks) - room.bricks) +
-        (grown(raid.proteins) - room.proteins),
+    expect(back.lost).toBe(0);
+  });
+
+  it("réserve de sucre et de briques pleine : la charge rapporte des protéines (ADR 0124)", () => {
+    // Trois cellules : sans réserve à respecter, le sucre et les briques prennent toute leur charge.
+    const few = { krill: 3 };
+    const state = player(null, few);
+    const raid = decided(sent(state, few), true);
+    expect(raid.proteins).toBeGreaterThan(0);
+    const roomy = returned(raidBack(state, raid, roomOf(state)).events);
+    expect(roomy.gained.proteins).toBe(0);
+    const full = returned(
+      raidBack(state, raid, { sugar: 0, bricks: 0, proteins: 1_000_000 * MICRO }).events,
     );
+    expect(full.gained.sugar + full.gained.bricks).toBe(0);
+    expect(full.gained.proteins).toBeGreaterThan(0);
+    expect(full.lost).toBe(0);
   });
 
   it("même pillage, trois graines : même butin ; l'état reçu n'est jamais modifié", () => {
