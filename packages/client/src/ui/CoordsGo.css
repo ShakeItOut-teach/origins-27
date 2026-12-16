@@ -1,13 +1,13 @@
 /* « Aller à… » : sous « Remonter », à droite ; le champ s'ouvre juste en dessous. */
 .lens-world .lens-pill.coords-go-open {
-  top: calc(112px + env(safe-area-inset-top));
+  top: calc(var(--world-controls) + 60px);
   left: auto;
   right: var(--space-3);
 }
 
 .coords-go-form {
   position: absolute;
-  top: calc(168px + env(safe-area-inset-top));
+  top: calc(var(--world-controls) + 116px);
   right: var(--space-3);
   display: flex;
   flex-wrap: wrap;

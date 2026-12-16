@@ -107,10 +107,8 @@
 }
 
 /*
- * Ce qu'ouvre un repère se pose sous la barre des compteurs, à droite, sans voile. Sur une page
- * d'onglet, la page descend de sa hauteur (`--rail-pop-room`, mesurée par ui/InfoRail.tsx), et la
- * rangée des rubriques épinglée aussi : rien n'est caché dessous. La cellule et la carte ne
- * bougent pas (ADR 0097) : la bulle se pose devant, comme avant.
+ * Ce qu'ouvre un repère se pose sous la barre des compteurs, à droite, sans voile, devant la
+ * rangée des rubriques et la page : rien ne bouge dessous, sur aucune page (ADR 0130).
  */
 .info-rail-pop {
   position: fixed;
@@ -131,14 +129,4 @@
   .info-rail-pop {
     right: calc(var(--page-side) + var(--space-4));
   }
-}
-
-.page:has(.info-rail-pop):has(.rubrics:not(.is-docked)) {
-  padding-top: calc(
-    var(--counters-room) + var(--rail-pop-room, 0px) + var(--space-2) + var(--space-4)
-  );
-}
-
-.page:has(.info-rail-pop) .rubrics:not(.is-docked) {
-  top: calc(var(--counters-room) + var(--rail-pop-room, 0px) + 2 * var(--space-2));
 }

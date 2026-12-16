@@ -49,24 +49,29 @@
  * La place de la planche (demande du propriétaire, 13/12/2026 ; ADR 0097) : la cellule au
  * microscope et la goutte se posent au même endroit, de la même taille. Passer d'un onglet à
  * l'autre ne fait plus sauter la cellule. La planche ne se centre plus selon ce qu'il y a
- * dessous (sa légende, la file des chantiers) : elle part du haut, à une
- * distance qui ne dépend que de l'écran : la moitié de la place qui reste, une fois comptées la
- * planche, sa légende et la rangée des rubriques de la carte (56 px, la même que `--dock-room`),
- * sur les deux onglets. La bulle du tuto, posée devant elle, ne la déplace pas.
+ * dessous (sa légende, la file des chantiers) : elle part du haut, à une distance qui ne dépend
+ * que de l'écran, la moitié de la place qui reste une fois comptées la planche et sa légende.
+ * La rangée des rubriques de la carte est fixe, en haut (ADR 0130) : elle ne pousse pas la goutte,
+ * et la planche commence toujours sous elle, sur les deux onglets (`--lens-clear` : l'écart sous
+ * les compteurs, la rangée et son filet, 56 px au plus). La bulle d'un repère, posée devant
+ * elle, ne la déplace pas.
  */
 .page:has(> .lens-cell:not(.is-aside)),
 .page:has(> .lens-drop:not([hidden])) {
   justify-content: flex-start;
+  gap: var(--space-5);
+  --rubrics-push: 0px;
 }
 
 .lens-cell:not(.is-aside),
 .lens-drop {
+  --lens-clear: calc(var(--space-2) + 56px);
   --lens-top: max(
-    0px,
+    var(--lens-clear),
     calc(
       (
           100dvh - var(--counters-room) - var(--space-4) - var(--tabs-room) - var(--space-5) -
-            56px - min(89vw, 58vh, 520px, 100%) - 2 * var(--space-5)
+            min(89vw, 58vh, 520px, 100%) - 2 * var(--space-5)
         ) /
         2
     )

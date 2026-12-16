@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { POP_ROOM } from "../game/infoRail";
 
 /**
  * Les repères montent dans la barre du haut, en ligne, juste à gauche de la bouée (demande du
  * propriétaire du 15/12/2026 : « mets le calendrier à coté de la bouée, on va gagner de
- * l'espace ! », ADR 0128). Ce qu'ils ouvrent se pose sous la barre, et la page d'onglet descend
- * de sa hauteur au lieu d'être cachée dessous.
+ * l'espace ! », ADR 0128). Ce qu'ils ouvrent se pose sous la barre, devant la rangée des rubriques
+ * et la page, qui ne bougent pas (ADR 0130).
  */
 const disk = (
   globalThis as unknown as {
@@ -56,10 +55,17 @@ describe("les repères, dans la barre du haut", () => {
     expect(valueOf(pop, "top")).toContain("var(--counters-room)");
   });
 
-  it("la page d'onglet descend de la hauteur de la bulle, mesurée dans la même variable", () => {
-    expect(POP_ROOM).toBe("--rail-pop-room");
-    const pushed = ruleOf(railCss, ".page:has(.info-rail-pop):has(.rubrics:not(.is-docked))");
-    expect(valueOf(pushed, "padding-top")).toContain(`var(${POP_ROOM}`);
-    expect(valueOf(pushed, "padding-top")).toContain("var(--counters-room)");
+  it("la bulle se pose devant la rangée et la page : rien ne descend (ADR 0130)", () => {
+    expect(railCss).not.toMatch(/--rail-pop-room/);
+    expect(railCss).not.toMatch(/\.rubrics/);
+    expect(railCss).not.toMatch(/padding-top/);
+  });
+
+  it("devant la rangée des rubriques, qui est dessous", () => {
+    const tokens = disk.readFileSync(new URL("../theme/tokens.css", import.meta.url), "utf8");
+    const layer = (name: string): number =>
+      Number(new RegExp(`--layer-${name}:\\s*(\\d+);`).exec(tokens)?.[1] ?? Number.NaN);
+    expect(valueOf(ruleOf(railCss, ".info-rail"), "z-index")).toBe("var(--layer-top-bar)");
+    expect(layer("top-bar")).toBeGreaterThan(layer("rubrics"));
   });
 });

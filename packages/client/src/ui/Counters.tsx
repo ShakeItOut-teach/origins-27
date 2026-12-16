@@ -7,7 +7,7 @@ import { fillText } from "../game/researchTree";
 import { perMinute, recentTaps } from "../game/taps";
 import { useBarThrough } from "../game/barThrough";
 import { noteGesture } from "../game/gestures";
-import { useRoom } from "../game/useRoom";
+import { onPaper, useRoom } from "../game/useRoom";
 import type { Tap } from "../game/taps";
 import { formatAmount, formatDuration, formatPerMinute, formatShort } from "../game/text";
 import type { Lang } from "../game/text";
@@ -157,6 +157,8 @@ export function Counters(props: Props) {
   const [opened, setOpened] = useState<number | null>(null);
   const attack = props.attack;
   useRoom(bar, "--counters-room");
+  // Sa hauteur sur le papier : la rangée des rubriques la garde devant l'océan (ADR 0130).
+  useRoom(bar, "--counters-paper-room", onPaper);
   useBarThrough(bar);
   return (
     <>

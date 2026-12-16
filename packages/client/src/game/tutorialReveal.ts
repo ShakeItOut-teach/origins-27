@@ -8,8 +8,8 @@
 /** Une fiche ou une fenêtre, reconnue à son rôle et non à son style. */
 export const SHEET = '[role="dialog"]';
 
-/** Les barres qui ne défilent pas : les compteurs, la rangée des rubriques posée en bas, les onglets. */
-export const FIXED_BARS = ".counters, .rubrics.is-docked, .tabbar";
+/** Les barres qui ne défilent pas : les compteurs, la rangée des rubriques (ADR 0130), les onglets. */
+export const FIXED_BARS = ".counters, .rubrics, .tabbar";
 
 /** Le haut et le bas d'une boîte à l'écran. */
 interface Box {
@@ -51,7 +51,7 @@ export interface Revealable {
 /**
  * Vrai si l'élément vient d'être ramené dans la vue de sa fiche, ou de l'écran : `screen` dit la
  * place que les barres laissent autour de lui, et n'est lu qu'à la première fois. Un élément
- * rangé dans une barre qui ne défile pas (un onglet, une rubrique posée en bas) est toujours à
+ * rangé dans une barre qui ne défile pas (un onglet, une rubrique) est toujours à
  * l'écran : rien ne bouge.
  */
 export function revealTarget(

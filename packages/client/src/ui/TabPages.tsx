@@ -90,7 +90,6 @@ export function TabPages(props: Props) {
         names={names}
         ocean={ocean}
         onPick={props.onRubric}
-        docked={place.tab === "map"}
       />
       {rubric === "chart" && arrival}
       <PageArrival.Provider value={arrival}>{PAGES[rubric](props, rubric)}</PageArrival.Provider>

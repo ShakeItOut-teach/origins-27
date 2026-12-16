@@ -1,51 +1,41 @@
 /*
- * Les rubriques d'un onglet (ADR 0062) : une rangée encadrée en tête de sa page, un filet
- * entre deux, l'ouverte à l'encre (charte, § 6, « Onglets »).
+ * Les rubriques d'un onglet (ADR 0062) : une rangée encadrée sous la barre des compteurs, un
+ * filet entre deux, l'ouverte à l'encre (charte, § 6, « Onglets »).
  *
  * Sur une seule ligne (demande du propriétaire, 09/12/2026) : depuis qu'elles n'ont plus de mots
  * mais une icône gravée (ADR 0089), six cases tiennent côte à côte au téléphone.
  */
 .rubrics {
+  /*
+   * Fixe, au même pixel et à la même largeur sur toutes les pages, carte comprise, qu'on ait
+   * défilé ou non (demande du propriétaire du 16/12/2026 : « Ca doit rester fixe et aligné »,
+   * ADR 0130). Juste sous la barre des compteurs telle qu'elle est sur le papier : devant l'océan,
+   * où cette barre est plus basse (ADR 0091), la rangée ne monte pas. La page et l'océan passent
+   * dessous ; la page s'écarte de sa hauteur (`--rubrics-room`, theme/app.css).
+   */
+  position: fixed;
+  top: calc(var(--counters-paper-room, var(--counters-room)) + var(--space-2));
+  right: 0;
+  left: 0;
+  z-index: var(--layer-rubrics);
   display: flex;
   flex-wrap: wrap;
   gap: 1.5px;
-  width: min(100%, 640px);
+  /* Une seule largeur : la page, sans ses bandeaux sur un écran large, et 640 px au plus. */
+  width: min(100% - 2 * var(--page-side, var(--space-4)), 640px);
+  margin: 0 auto;
   border: var(--line);
   background: var(--ink);
-  box-shadow: var(--shadow);
-}
-
-/*
- * La rangée reste en haut quand la page défile, épinglée sous la barre des compteurs (retour du
- * propriétaire du 13/12/2026 : « Quêtes et stock doivent rester en haut, epinglées »).
- */
-.rubrics:not(.is-docked) {
-  position: sticky;
-  top: calc(var(--counters-room) + var(--space-2));
-  z-index: var(--layer-rubrics);
-  /* Sous la barre des compteurs, l’écart reste couleur papier : la page n’y défile pas en clair. */
+  /* Entre les compteurs et elle, l'écart reste couleur papier : la page n'y défile pas en clair. */
   box-shadow:
     var(--shadow),
     0 calc(-1 * var(--space-2)) 0 var(--paper);
 }
 
-/* Au-dessus d'une page plus étroite (la recherche, les rivaux), la rangée prend sa largeur. */
-.rubrics:has(+ .research, + .rivals) {
-  width: min(100%, 460px);
-}
-
-/*
- * Sur la carte, l'océan prend tout l'écran : la rangée se pose en bas, juste au-dessus de la
- * barre des onglets, devant l'océan. La page lui garde sa place (theme/app.css).
- */
-.rubrics.is-docked {
-  position: fixed;
-  right: 0;
-  bottom: var(--tabs-room, 0px);
-  left: 0;
+/* Devant l'océan, qui passe dessous (ADR 0130) : au rang de la barre des onglets, sans bande de papier. */
+.page:has(.lens-world) .rubrics {
   z-index: var(--layer-tabs);
-  width: min(100% - 2 * var(--space-3), 640px);
-  margin: 0 auto var(--space-2);
+  box-shadow: var(--shadow);
 }
 
 /* Jamais plus étroite que 44 px (règle F-10) : six cases tiennent sur la largeur d'un téléphone. */
@@ -81,10 +71,4 @@
 .rubric-glyph {
   width: 38px;
   height: 38px;
-}
-
-@media (min-width: 1100px) {
-  .rubrics.is-docked {
-    margin-bottom: var(--space-4);
-  }
 }

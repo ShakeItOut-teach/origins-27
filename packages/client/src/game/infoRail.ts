@@ -3,12 +3,6 @@
  * ce qui se ferme, ce qui s'efface. Le composant `ui/InfoRail.tsx` ne fait que suivre ces décisions.
  */
 
-/**
- * La variable CSS où s'écrit la hauteur de ce qu'ouvre un repère : la page d'onglet descend
- * d'autant, au lieu d'être cachée sous la bulle (ui/InfoRail.css, ADR 0128).
- */
-export const POP_ROOM = "--rail-pop-room";
-
 /** Un rectangle à l'écran, en pixels. */
 export interface Box {
   readonly top: number;

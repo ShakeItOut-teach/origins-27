@@ -59,7 +59,8 @@ p {
   gap: var(--space-5);
   padding: max(var(--space-5), env(safe-area-inset-top)) var(--space-4)
     calc(max(var(--space-5), env(safe-area-inset-bottom)) + var(--tabs-room) + var(--dock-room));
-  /* La place des barres posées en bas (ADR 0062) : rien de la page n'est caché dessous. */
+  /* La place de ce qui est posé en bas (ADR 0062) : la barre des onglets, et sur la carte le
+     bandeau d'arrivée (ui/ArrivalBand.css). Rien de la page n'est caché dessous. */
   --tabs-room: 0px;
   --dock-room: 0px;
   /* Sur un écran large, la colonne des onglets à gauche : rien de l’océan n’y est caché. */
@@ -70,17 +71,16 @@ p {
   --tabs-room: calc(64px + env(safe-area-inset-bottom));
 }
 
-.page:has(.rubrics.is-docked) {
-  --dock-room: 56px;
-}
-
 /*
  * Une page d'onglet commence en haut, sous sa rangée de rubriques, jamais au milieu, et son
- * contenu suit la rangée de plus près (ADR 0128).
+ * contenu suit la rangée de plus près (ADR 0128). La rangée est fixe (ADR 0130) : la page
+ * s'écarte de sa hauteur mesurée (`--rubrics-room`), sous la barre des compteurs
+ * (ui/Counters.css).
  */
-.page:has(.rubrics:not(.is-docked)) {
+.page:has(.rubrics) {
   justify-content: flex-start;
   gap: var(--space-4);
+  --rubrics-push: calc(var(--space-2) + var(--rubrics-room));
 }
 
 /* Au téléphone, la cellule n'est qu'à un toucher, dans le premier onglet. Cachée sans être

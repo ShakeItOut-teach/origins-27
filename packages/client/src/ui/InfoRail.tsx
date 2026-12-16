@@ -2,16 +2,8 @@ import type { Gesture } from "@o27/data";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { noteGesture } from "../game/gestures";
-import {
-  POP_ROOM,
-  closesRail,
-  hidesTarget,
-  staysOpen,
-  toggleRail,
-  wakeRail,
-} from "../game/infoRail";
+import { closesRail, hidesTarget, staysOpen, toggleRail, wakeRail } from "../game/infoRail";
 import type { Box, RailOpening } from "../game/infoRail";
-import { useRoom } from "../game/useRoom";
 import { useNameBubble } from "./NameBubble";
 import "./InfoRail.css";
 
@@ -83,8 +75,8 @@ function useClose(
  * Les repères (ADR 0085), dans la barre du haut, en ligne, juste à gauche de la bouée (ADR 0128) :
  * une petite icône par information, gravée et sans texte (ADR 0089 : un appui long montre son
  * nom). Toucher une icône ouvre son contenu sous la barre, sans voile : le reste de l'écran reste
- * jouable, et une page d'onglet descend de sa hauteur (`POP_ROOM`). Un repère ouvert de lui-même
- * se referme s'il cacherait `avoid` (l'élément que montre un tuto) ; ouvert d'un toucher, il
+ * jouable. Il se pose devant la rangée des rubriques et la page, qui ne bougent pas (ADR 0130).
+ * Un repère ouvert de lui-même se referme s'il cacherait `avoid` (l'élément que montre un tuto) ; ouvert d'un toucher, il
  * reste, pour que « Passer » soit toujours à portée.
  */
 export function InfoRail(props: {
@@ -99,7 +91,6 @@ export function InfoRail(props: {
   const baseId = useId();
   useWake(items, opened, setOpened);
   useClose(opened, setOpened, rootRef);
-  useRoom(popRef, POP_ROOM, opened?.id ?? null);
   const { bind, bubble } = useNameBubble();
   useLayoutEffect(() => {
     const pop = popRef.current;

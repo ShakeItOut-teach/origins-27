@@ -26,10 +26,13 @@
  */
 /* La grande carte */
 
-/* L'océan occupe tout l'écran : pas d'oculaire, la carte va d'un bord à l'autre. */
+/*
+ * L'océan occupe tout l'écran : pas d'oculaire, la carte va d'un bord à l'autre, jusqu'à la
+ * barre des onglets ; la rangée des rubriques, fixe en haut, passe devant (ADR 0130).
+ */
 .lens.lens-world {
   position: fixed;
-  inset: 0 0 calc(var(--tabs-room) + var(--dock-room));
+  inset: 0 0 var(--tabs-room);
   z-index: 6;
   width: auto;
   aspect-ratio: auto;
@@ -37,6 +40,19 @@
   border-radius: 0;
   box-shadow: none;
   background: var(--plate);
+  /* Le haut des boutons de l'océan, sous la bande du haut (ui/Counters.css). */
+  --world-controls: calc(52px + env(safe-area-inset-top));
+}
+
+/*
+ * Avec la rangée des rubriques, ils commencent 8 px sous elle, comptés depuis le haut de l'océan
+ * (`--world-top`, ui/Counters.css) : rien n'est caché dessous (ADR 0130).
+ */
+.page:has(.rubrics) .lens.lens-world {
+  --world-controls: calc(
+    var(--counters-paper-room, var(--counters-room)) + 2 * var(--space-2) + var(--rubrics-room) -
+      var(--world-top, 0px)
+  );
 }
 
 .lens-world .lens-canvas {
@@ -44,7 +60,7 @@
 }
 
 .lens-world .lens-pill {
-  top: calc(52px + env(safe-area-inset-top));
+  top: var(--world-controls);
   left: calc(var(--space-3) + var(--tabs-side));
 }
 
@@ -53,8 +69,9 @@
   right: var(--space-3);
 }
 
+/* En bas, au-dessus du bandeau d'arrivée quand il est là (`--dock-room`, ui/ArrivalBand.css). */
 .lens-world .lens-corner {
-  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom) + var(--dock-room));
 }
 
 .lens-world .lens-corner-left {
@@ -66,7 +83,7 @@
 }
 
 .lens-world .world-place {
-  bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+  bottom: calc(var(--space-5) + env(safe-area-inset-bottom) + var(--dock-room));
 }
 
 /* Les notes de résultat restent lisibles par-dessus l'océan. */
@@ -188,5 +205,5 @@
 }
 
 .lens-world .lens-pill-events {
-  top: calc(112px + env(safe-area-inset-top));
+  top: calc(var(--world-controls) + 60px);
 }

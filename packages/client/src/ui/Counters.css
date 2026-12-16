@@ -27,9 +27,9 @@
   pointer-events: none;
 }
 
-/* Rien de la page n'est caché sous la barre. */
+/* Rien de la page n'est caché sous la barre, ni sous la rangée des rubriques (theme/app.css). */
 .page:has(.counters) {
-  padding-top: calc(var(--counters-room) + var(--space-4));
+  padding-top: calc(var(--counters-room) + var(--rubrics-push, 0px) + var(--space-4));
 }
 
 /* Un compteur de ressource se touche, lui (retour du 13/12/2026) : il ouvre sa fiche. Le reste de
@@ -194,7 +194,8 @@
 }
 
 .page:has(.counters) .lens.lens-world {
-  top: max(0px, calc(var(--counters-room) - var(--counters-ocean-room)));
+  --world-top: max(0px, calc(var(--counters-room) - var(--counters-ocean-room)));
+  top: var(--world-top);
 }
 
 /* Sur une ligne : l’icône, le nombre, puis « Plein » quand la réserve l’est. */
