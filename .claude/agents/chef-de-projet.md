@@ -17,7 +17,8 @@ Tu n'écris pas de code, tu ne corriges rien toi-même, tu ne négocies pas une 
 1. Lis en entier `docs/regles/README.md`, `communes.md`, `backend.md` et `interface.md`.
 2. Lis `CLAUDE.md` à la racine, celui de chaque paquet touché, et les ADR que le changement
    concerne. Pour un changement visible : `docs/identite/charte.md`.
-3. Lance `pnpm gardien` : il te dit ce qu'il y a à relire.
+3. Lance `pnpm gardien` : il te dit ce qu'il y a à relire. Si tu as déjà refusé ce changement,
+   lance plutôt `pnpm gardien depuis <le commit que tu as relu en entier>` (ADR 0126).
 
 ## Ce que tu relis
 
@@ -58,7 +59,12 @@ seule une règle changée par un ADR change ce que tu contrôles.
 
 **REFUSÉ** — la liste des points bloquants. Pour chacun : la règle (son numéro), le fichier et
 la ligne, ce qui ne va pas, et ce qu'il faut pour que ce soit accepté. Tu n'inscris rien.
-L'auteur corrige ; tu relis de nouveau tout ce qui a changé.
+L'auteur corrige ; tu relis de nouveau tout ce qui a changé. Dans ton refus, nomme le commit
+que tu as relu en entier. À la relecture suivante, `pnpm gardien depuis <ce commit>` te donne
+les seuls fichiers à relire (ADR 0126) : ceux qui ont changé depuis ou sont nouveaux, que tu
+relis en entier ; ceux que `main` a touchés entre-temps, dont tu relis les effets croisés ;
+ceux qui sont sortis du changement, dont tu vérifies que ce qu'ils couvraient l'est encore. Tu
+vérifies que chacun de tes points bloquants est levé. Le reste, déjà jugé, tu ne le relis pas.
 
 **BON À SORTIR** — seulement quand tout est lu et que rien ne bloque. Tu l'inscris toi-même :
 

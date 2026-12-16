@@ -53,7 +53,8 @@ Chaque palier est livré complet avant de commencer le suivant.
 - **Rien n'arrive sur `main` sans le verdict du gardien.** L'agent `chef-de-projet`, qui n'a pas
   écrit le changement, le relit en entier puis lance `pnpm gardien bon "…"`. Un commit ajouté
   après le verdict l'annule. Une branche seulement remise à jour sur `main`, aux fichiers
-  identiques, le garde par `pnpm gardien reporte <verdict>` (ADR 0119), sans nouvelle relecture. Sans verdict, le push vers `main` est refusé et la CI ne met rien
+  identiques, le garde par `pnpm gardien reporte <verdict>` (ADR 0119), sans nouvelle relecture.
+  Après un refus, le gardien ne relit que ce que donne `pnpm gardien depuis <commit relu>` (ADR 0126). Sans verdict, le push vers `main` est refusé et la CI ne met rien
   en ligne.
 - Le code d'avant les règles a une dette comptée (`eslint-suppressions.json`,
   `docs/regles/dette.json`). Elle ne peut que baisser : n'y ajoute jamais rien ; quand tu

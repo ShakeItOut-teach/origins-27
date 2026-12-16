@@ -7,8 +7,10 @@ const controles = require("./controles.cjs");
 const { mesurer } = require("./mesures.cjs");
 const {
   TITRE,
+  aRelireDepuis,
   baseFausse,
   differents,
+  fichiersDepuis,
   messageVaut,
   raisonsDeRelire,
   replier,
@@ -560,6 +562,68 @@ test("gardien : un morceau relu, reposé ailleurs dans le même fichier, n'est p
       fichiersDifferents: differents(relu, pousse, ["f.js"], dossier),
     });
     assert.equal(raisons.length, 1);
+  } finally {
+    fs.rmSync(dossier, { recursive: true, force: true });
+  }
+});
+
+test("gardien depuis : après un refus, seuls les fichiers changés sont à relire (ADR 0126)", () => {
+  const r = aRelireDepuis({
+    alors: ["a.ts", "b.ts", "c.test.ts"],
+    aujourdhui: ["a.ts", "b.ts", "d.ts"],
+    changes: ["b.ts", "c.test.ts", "d.ts", "e.ts"],
+    surMain: ["a.ts", "e.ts"],
+  });
+  // b corrigé, d nouveau ; e a changé mais n'est pas dans le changement.
+  assert.deepEqual(r.aRelire, ["b.ts", "d.ts"]);
+  // a est inchangé dans le changement, mais main l'a touché entre-temps.
+  assert.deepEqual(r.croises, ["a.ts"]);
+  // Le test relu a été rendu à main : ce qu'il couvrait n'est peut-être plus testé.
+  assert.deepEqual(r.sortis, ["c.test.ts"]);
+});
+
+test("gardien depuis : lu dans un vrai dépôt, main ayant bougé entre deux relectures", () => {
+  const os = require("node:os");
+  const path = require("node:path");
+  const fs = require("node:fs");
+  const { execFileSync } = require("node:child_process");
+  // Lancé par le crochet pre-push, Git donne `GIT_DIR` : on le retire (ADR 0123).
+  for (const cle of Object.keys(process.env)) {
+    if (cle.startsWith("GIT_")) delete process.env[cle];
+  }
+  const dossier = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "gardien-depuis-")));
+  const git = (...args) =>
+    execFileSync("git", args, { cwd: dossier, encoding: "utf8", stdio: "pipe" }).trim();
+  const ecrire = (fichiers) => {
+    for (const [nom, contenu] of Object.entries(fichiers)) {
+      const chemin = path.join(dossier, nom);
+      if (contenu === null) fs.rmSync(chemin);
+      else fs.writeFileSync(chemin, contenu);
+    }
+    git("add", "-A");
+    git("commit", "-q", "-m", "x");
+    return git("rev-parse", "HEAD");
+  };
+  try {
+    git("init", "-q", "-b", "main");
+    assert.equal(fs.realpathSync(git("rev-parse", "--show-toplevel")), dossier);
+    git("config", "user.email", "essai@exemple.invalid");
+    git("config", "user.name", "essai");
+    git("config", "commit.gpgsign", "false");
+    ecrire({ "a.ts": "a\n", "b.ts": "b\n", "m.ts": "m\n" });
+    git("checkout", "-q", "-b", "branche");
+    const relu = ecrire({ "a.ts": "a2\n", "b.ts": "b2\n", "t.test.ts": "t\n" });
+    // Main avance : il touche a.ts, que le changement touche aussi, et m.ts, qu'il ne touche pas.
+    git("checkout", "-q", "main");
+    ecrire({ "a.ts": "a-main\n", "m.ts": "m2\n" });
+    git("checkout", "-q", "branche");
+    git("merge", "-q", "-X", "ours", "--no-edit", "main");
+    // Après le refus : b corrigé, un fichier nouveau, et le test retiré.
+    ecrire({ "b.ts": "b3\n", "n.ts": "n\n", "t.test.ts": null });
+    const r = fichiersDepuis(relu, "HEAD", "main", dossier);
+    assert.deepEqual(r.aRelire, ["b.ts", "n.ts"]);
+    assert.deepEqual(r.croises, ["a.ts"]);
+    assert.deepEqual(r.sortis, ["t.test.ts"]);
   } finally {
     fs.rmSync(dossier, { recursive: true, force: true });
   }
