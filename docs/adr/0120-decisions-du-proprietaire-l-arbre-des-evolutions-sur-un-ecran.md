@@ -50,6 +50,17 @@ est écrite une fois, près de son nom ; et « Aussi en petit sur le cercle ». 
 Cette réponse remplace la partie « qui sont rappelé dans le cercle » de sa demande du 15/12 :
 l'icône de la branche ne se pose plus dans les cercles.
 
+Le même jour, on lui a montré la planche des douze dessins et l'arbre au téléphone, où la Défense
+prend une ancre au pied de sa branche, puis posé cette question, mot pour mot :
+
+> « Arbre des évolutions : ces 12 dessins et l'ancre pour la Défense vous conviennent-ils pour la
+> mise en ligne ? »
+
+Deux réponses lui étaient offertes : « Oui, en ligne (Recommandé) » et « Garder la carapace »
+(la Défense garde la carapace, l'évolution « Carapace » change de dessin). Il a répondu :
+
+> « Oui, en ligne (Recommandé) »
+
 ## Décision
 
 1. **L'arbre se voit en entier sans défiler, au téléphone comme à l'ordinateur** (demande 1) :
