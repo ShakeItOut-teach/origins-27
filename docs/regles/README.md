@@ -46,7 +46,10 @@ Celui qui écrit un changement n'est jamais celui qui le déclare bon à sortir.
 4. Le gardien relit tout le changement. S'il n'a rien à refuser, il lance
    `pnpm gardien bon "…"` : la commande rejoue tous les contrôles, puis inscrit le verdict — un
    commit vide, au titre fixé, qui nomme l'empreinte exacte de ce qui a été relu. Un commit
-   ajouté ensuite annule le verdict. Sans verdict, le push vers `main` est refusé.
+   ajouté ensuite annule le verdict. Sans verdict, le push vers `main` est refusé. Une branche
+   seulement remise à jour sur `main`, dont chaque fichier est celui qui a été relu, garde son
+   verdict par `pnpm gardien reporte <verdict>` ; n'importe qui peut la lancer, puisque la
+   machine prouve que rien n'a bougé (ADR 0119).
 5. La branche rejoint `main` par avance rapide ou par un commit de fusion, jamais en écrasant
    ses commits : le verdict doit rester le dernier commit de la branche.
 6. La CI rejoue tous les contrôles et vérifie le verdict. Verte : le changement part en ligne.
