@@ -40,8 +40,8 @@ describe("les icônes gravées des boutons (ADR 0089)", () => {
       ...Object.values(SCREEN_GLYPHS),
     ];
     // La langue et les vrais mots sont partis dans le menu du compte (ADR 0098) : six boutons du
-    // haut, et la croix qui ferme une fenêtre (ADR 0101).
-    expect(all).toHaveLength(7 + 24 + 1 + 7);
+    // haut, la croix qui ferme une fenêtre (ADR 0101) et le cadenas de ce qui est fermé (G-07).
+    expect(all).toHaveLength(7 + 24 + 1 + 8);
     for (const layers of all) {
       // Au moins une forme gravée (ombre, papier, contour), pas seulement des traits.
       expect(layers.some((layer) => layer.kind === "body")).toBe(true);

@@ -1,4 +1,4 @@
-import { MICRO, gazette, onLand } from "@o27/core";
+import { MICRO, gazette, hallOfFame, onLand } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { FOSSIL_AGES, SEASON_DAYS } from "@o27/data";
 import type { TextKey } from "@o27/data";
@@ -10,6 +10,7 @@ import { isVisible } from "../game/unlock";
 import type { Lang } from "../game/text";
 import { bannerLabel } from "../game/banner";
 import { ApexJournal, GazetteHeadline } from "./GazetteApexes";
+import { HallOfFame } from "./HallOfFame";
 import { SheetFrame } from "./SheetFrame";
 
 interface Props {
@@ -99,6 +100,7 @@ export function GazetteSheet({ state, lang, onClose }: Props) {
       </div>
 
       {apexes && <ApexJournal lang={lang} apexes={paper.apexes} />}
+      <HallOfFame lang={lang} lines={hallOfFame(state)} />
 
       <h3 className="sheet-title">{t("gazette.yourDay")}</h3>
       <p className="sheet-level" data-testid="gazette-mine">

@@ -80,18 +80,26 @@ montré au propriétaire, téléphone et ordinateur, avant la mise en ligne.
   tournoi des APEX (BP-05) dont il reprend le Hall of Fame : le contour, l'icône de profil et le coin
   des 10 premiers (décisions 2 à 4).
 
-### BP-05 — Le tournoi des APEX, jours 26 et 27
+### BP-05 — Le tournoi des APEX, jour 27
 
-- **Quoi :** toute l'armée de chaque APEX, et l'APEX lui-même comme unité, en combats
-  automatiques sans hasard (ADR 0018). L'alliance aux meilleurs scores gagne le serveur. Un APEX
+- **Quoi :** ADR 0111. Tous contre tous, le jour 27 seulement : chaque APEX affronte chaque
+  autre APEX avec lui-même comme unité, ses troupes et son héros, son armée figée à l'entrée, en
+  combats automatiques sans hasard (ADR 0018). Le score d'une alliance est la somme des points de
+  tous ses APEX ; la plus forte gagne le serveur. Un APEX
   sans alliance joue pour lui seul : il peut entrer au Hall of Fame, sans faire gagner
   d'alliance. Le Hall of Fame est inscrit au journal du serveur et du serveur suivant.
 - **Mesure à reprendre :** le temps mort après que tout est au rang 20. La cible des robots
   « sans rien à bâtir » ne le compte plus (ADR 0109) : ce lot le mesure à son tour, profil par
   profil, et dit ce qui occupe ces connexions.
-- **Questions au propriétaire avant de coder :** la forme du tournoi, ses horaires, le score
-  d'une alliance, une armée figée ou non. Le dessin de l'APEX en unité se fait avec la session de
-  la charte.
+- **Branche :** `tournoi-des-apex`. L'APEX en unité est sa gravure réduite (choix du
+  propriétaire, ADR 0116, `ApexUnitIcon`) ; ses cellules filles sont deux fois plus petites à côté
+  de lui (`TroopIcon`, `small`). La page du tournoi le montre ainsi dans le classement, les
+  rencontres et le Hall of Fame, en vignette de 64 px ; cerné d'os sur la planche noire ; sa
+  planche en grand (`ApexEngraving`) reste pour les grandes vues. Le bloc « Ce qui est entré au
+  tournoi » dessine l'armée figée du joueur : l'APEX en unité, son compagnon et sa forme, ses
+  cellules filles réduites avec leur nombre.
+- **Reste à faire :** la une du journal la semaine de la fermeture et, avant le palier 9, le Hall
+  of Fame à côté du podium de la saison passée (spécification du tournoi, partie 11).
 
 ### BP-06 — L'interface par les organites
 

@@ -1,0 +1,274 @@
+/*
+ * Le tournoi des APEX sur l'écran de fermeture (TournamentSection.tsx et ses parties) : une page
+ * d'atlas, des lignes de sommaire séparées par un filet fin, jamais de boîtes empilées (G-49).
+ * L'issue d'un combat se lit par son signe de marge (disque plein : gagné ; losange vide : perdu)
+ * puis par ses mots (G-57). Chargé à la demande, jamais au premier chargement (règle F-15).
+ */
+.tournament-section,
+.tournament,
+.tournament-meetings {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.tournament p,
+.tournament-section p {
+  margin: 0;
+}
+
+.tournament-note {
+  color: var(--ink-soft);
+  font-size: var(--font-size-3);
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.tournament-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Une ligne de sommaire : la place, le nom et sa légende, les points à droite. */
+.tournament-row {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tournament-place,
+.tournament-points {
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+  font-weight: 500;
+}
+
+.tournament-points {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+}
+
+.tournament-points small {
+  color: var(--ink-soft);
+  font-family: var(--font-text);
+  font-size: var(--font-size-1);
+}
+
+.tournament-who {
+  display: grid;
+  min-width: 0;
+  font-size: var(--font-size-3);
+  text-align: left;
+}
+
+.tournament-who small {
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+}
+
+.tournament-row.is-me .tournament-name {
+  font-weight: 700;
+}
+
+.tournament-more {
+  justify-self: start;
+  padding: 0;
+}
+
+/* Le joueur : la gravure de sa lignée, sa place, ses points. */
+.tournament-mine {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 3px double var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+/*
+ * Ce qui est entré au tournoi (TournamentArmy.tsx) : une case d'icône de 40 px, où la cellule
+ * fille réduite (12 px, ADR 0116) garde à côté d'elle l'étiquette de son rang.
+ */
+.tournament-army {
+  padding-top: var(--space-3);
+}
+
+.tournament-row.is-unit {
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+}
+
+.tournament-unit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tournament-unit-glyph {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+}
+
+/* Une ligne d'APEX : la place, l'APEX en unité (ADR 0116), le nom, les points. */
+.tournament-row.is-apex {
+  grid-template-columns: 2.25rem 24px minmax(0, 1fr) auto;
+}
+
+/* Une rencontre : toute la ligne se touche ; seul le nom est souligné, comme un lien. */
+.tournament-meeting {
+  border-bottom: 1px solid var(--rule);
+}
+
+.tournament-meeting-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1) 0;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tournament-meeting-head.has-figure {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+}
+
+.tournament-meeting-head .tournament-name {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tournament-result,
+.tournament-point {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-3);
+}
+
+.tournament-result::before,
+.tournament-point::before {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 2px solid currentColor;
+  content: "";
+}
+
+.tournament-result.is-won,
+.tournament-point.is-won {
+  color: var(--verdigris);
+}
+
+.tournament-result.is-won::before,
+.tournament-point.is-won::before {
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.tournament-result.is-lost,
+.tournament-point.is-lost {
+  color: var(--madder);
+}
+
+.tournament-result.is-lost::before,
+.tournament-point.is-lost::before {
+  transform: rotate(45deg);
+}
+
+/* La rencontre ouverte : les deux lignées face à face, puis les trois points, un par un. */
+.tournament-detail {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) 0 var(--space-4);
+}
+
+.tournament-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.tournament-side {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.tournament-side figcaption {
+  font-size: var(--font-size-3);
+  font-style: italic;
+  text-align: center;
+}
+
+/* Un intertitre : petites capitales entre deux filets (charte, partie 6, « Page »). */
+.tournament-step {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-1) 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: var(--font-size-2);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tournament-duel {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+/* Le mot, les points de conduite, le chiffre. */
+.tournament-duel-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--font-size-3);
+}
+
+.tournament-duel-line::after {
+  flex: 1;
+  order: 1;
+  border-bottom: 1px dotted var(--ink-soft);
+  content: "";
+}
+
+.tournament-duel-line dd {
+  order: 2;
+  margin: 0;
+  font-family: var(--font-number);
+  font-weight: 500;
+}
+
+@media (min-width: 900px) {
+  .tournament-sides {
+    grid-template-columns: 12rem 12rem;
+  }
+
+  .tournament-mine {
+    grid-template-columns: 10rem minmax(0, 1fr);
+  }
+}
+
+/*
+ * Sur l'écran de fermeture, large à l'ordinateur : l'alliance gagnante et le meilleur APEX côte à
+ * côte. Pas dans la Gazette, dont la feuille reste étroite à toutes les largeurs.
+ */
+@media (min-width: 900px) {
+  .tournament .fame-world {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-5);
+    align-items: start;
+  }
+}

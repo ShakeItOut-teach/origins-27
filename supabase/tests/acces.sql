@@ -2510,6 +2510,25 @@ begin
     '(select x.id from public.saisons x where x.debut < ''2001-06-01'') '
     'order by l.saison, l.sorte, l.cle limit 100',
     'podium_lignes', 'podium_lignes_pkey');
+  -- Le tournoi des APEX (ADR 0111). monde_a_compter : les places des humains d'un monde.
+  perform pg_temp.plan_par_index(format(
+    'select x.place from public.fins_de_saison x where x.saison = %s and x.monde = 2 '
+    'order by x.place limit 500', s),
+    'fins_de_saison', 'fins_par_monde');
+  -- lire_tournoi : les entrées des APEX d'un monde.
+  perform pg_temp.plan_par_index(format(
+    'select x.place, x.tournoi from public.fins_de_saison x where x.saison = %s and x.monde = 2 '
+    'and x.tournoi is not null order by x.place limit 500', s),
+    'fins_de_saison', 'fins_par_monde');
+  -- lire_tournoi : le classement et le Hall of Fame d'un monde, par leur clé.
+  perform pg_temp.plan_par_index(format(
+    'select c.tournoi from public.clotures_monde c where c.saison = %s and c.monde = 2', s),
+    'clotures_monde', 'clotures_monde_pkey');
+  -- Sa clé (saison, monde) ou `palmares_recents` (saison desc, monde) : les deux index répondent
+  -- à l'égalité sur les deux colonnes sans parcourir la table ; la base choisit l'un ou l'autre.
+  perform pg_temp.plan_par_index(format(
+    'select p.entree from public.palmares p where p.saison = %s and p.monde = 2', s),
+    'palmares', 'palmares_pkey|palmares_recents');
 end;
 $$;
 
@@ -2587,6 +2606,471 @@ begin
   begin
     perform public.monde_a_compter(1, '00000000-0000-4000-8000-00000000000a', 4, 3);
     raise exception 'ECHEC : un visiteur demande un monde à compter';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+-- 8 septies bis. Le tournoi des APEX (ADR 0111) : l'entrée de chaque APEX est écrite avec sa
+-- partie figée, dans le même appel, et un lot rejoué ne la change pas ; le compte du monde rend
+-- les entrées et les places des humains, puis écrit le classement et le Hall of Fame une seule
+-- fois, sans identifiant de joueur ; le serveur d'avant compte encore un monde, sans tournoi ;
+-- la lecture ne rend que le monde du joueur, et les entrées seulement à un APEX ; l'entrée suit
+-- le transfert ; 30 jours après la fin, les entrées et le classement partent, le Hall of Fame
+-- reste ; personne ne lit ni n'écrit rien de tout cela sans le serveur.
+reset role;
+insert into auth.users (id, is_anonymous) values
+  ('00000000-0000-4000-8000-0000000007b1', false),
+  ('00000000-0000-4000-8000-0000000007b2', false),
+  ('00000000-0000-4000-8000-0000000007b3', false),
+  ('00000000-0000-4000-8000-0000000007b4', true),
+  ('00000000-0000-4000-8000-0000000007b5', false),
+  ('00000000-0000-4000-8000-0000000007b6', false);
+
+do $$
+declare
+  -- Deux APEX et une partie restée dans l'eau, au monde 1.
+  a1 constant uuid := '00000000-0000-4000-8000-0000000007b1';
+  a2 constant uuid := '00000000-0000-4000-8000-0000000007b2';
+  eau constant uuid := '00000000-0000-4000-8000-0000000007b3';
+  -- Un APEX visiteur au monde 2, puis le compte qui reprend sa partie.
+  visiteur constant uuid := '00000000-0000-4000-8000-0000000007b4';
+  compte constant uuid := '00000000-0000-4000-8000-0000000007b5';
+  -- Un compte sans partie cette saison.
+  absent constant uuid := '00000000-0000-4000-8000-0000000007b6';
+  vieux constant timestamptz := '2000-01-15';
+  entree1 constant jsonb := '{"name": "Velum", "lineage": "tyrannosaur", "slot": 0}';
+  entree2 constant jsonb := '{"name": "Corail", "lineage": "pterosaur", "slot": 1}';
+  le_tournoi constant jsonb := '{"classement": {"standings": [{"name": "Velum", "points": 3}],
+    "humains": [0, 1, 2]}, "palmares": {"winner": {"banner": "aby", "points": 3}},
+    "mesure": {"meetings": 1}}';
+  la_saison bigint;
+  j uuid;
+  reponse jsonb;
+  le_palmares jsonb;
+  -- Ce que rend une fonction qui écrit est gardé dans une variable, puis vérifié dans une
+  -- instruction à part : une instruction lit la base telle qu'elle était à son début, et ne voit
+  -- pas ce qu'écrivent les fonctions qu'elle appelle elle-même.
+  rendu boolean;
+  n integer;
+  lu jsonb;
+  lu2 jsonb;
+begin
+  insert into public.saisons (debut, graine) values ('2003-03-01', 5) returning id into la_saison;
+  foreach j in array array[a1, a2, eau, visiteur] loop
+    perform public.prendre_place(la_saison, j, 3);
+  end loop;
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  select u.joueur, la_saison, '{}'::jsonb, 1 from unnest(array[a1, a2, eau, visiteur]) as u(joueur);
+  if public.monde_de(la_saison, a1) is distinct from 1 or public.monde_de(la_saison, eau) is distinct from 1
+    or public.monde_de(la_saison, visiteur) is distinct from 2 then
+    raise exception 'ECHEC : les places de la section 8 septies bis ne sont pas dans deux mondes : a1 au monde %, eau au monde %, visiteur au monde %',
+      public.monde_de(la_saison, a1), public.monde_de(la_saison, eau),
+      public.monde_de(la_saison, visiteur);
+  end if;
+
+  -- Le monde 1 est figé : l'entrée de chaque APEX avec sa partie, dans le même appel. Une entrée
+  -- qui n'est pas un objet n'est pas gardée.
+  reponse := public.prendre_lot_a_figer(la_saison, a1, 3, 10, 3, 60, vieux);
+  if reponse ->> 'monde' is distinct from '1' or jsonb_array_length(reponse -> 'lot') is distinct from 3 then
+    raise exception 'ECHEC : le lot du monde 1 n''est pas pris : %', reponse;
+  end if;
+  n := public.ecrire_lot_fige(la_saison, 0, jsonb_build_array(
+    jsonb_build_object('joueur', a1, 'version', 1, 'etat', '{}'::jsonb,
+      'resultat', '{"qui": "a1"}'::jsonb, 'cle', '0500', 'tournoi', entree1),
+    jsonb_build_object('joueur', a2, 'version', 1, 'etat', '{}'::jsonb,
+      'resultat', '{"qui": "a2"}'::jsonb, 'cle', '0400', 'tournoi', entree2),
+    jsonb_build_object('joueur', eau, 'version', 1, 'etat', '{}'::jsonb,
+      'resultat', '{"qui": "eau"}'::jsonb, 'cle', '0300', 'tournoi', '"faux"'::jsonb)));
+  if n is distinct from 3 then
+    raise exception 'ECHEC : % parties figées au monde 1 au lieu de 3', n;
+  end if;
+  lu := (select f.tournoi from public.fins_de_saison f where f.saison = la_saison and f.joueur = a1);
+  if lu is distinct from entree1 then
+    raise exception 'ECHEC : l''entrée du tournoi de a1 n''est pas écrite avec la partie figée : %', lu;
+  end if;
+  lu := (select f.tournoi from public.fins_de_saison f where f.saison = la_saison and f.joueur = eau);
+  if lu is not null then
+    raise exception 'ECHEC : une entrée du tournoi qui n''est pas un objet est gardée : %', lu;
+  end if;
+
+  -- Un lot rejoué ne change rien : la partie a déjà bougé (B-05, B-06).
+  n := public.ecrire_lot_fige(la_saison, 0, jsonb_build_array(
+    jsonb_build_object('joueur', a1, 'version', 1, 'etat', '{}'::jsonb,
+      'resultat', '{"qui": "a1"}'::jsonb, 'cle', '0500', 'tournoi', entree2)));
+  if n is distinct from 0 then
+    raise exception 'ECHEC : un lot rejoué fige encore % parties', n;
+  end if;
+  lu := (select f.tournoi from public.fins_de_saison f where f.saison = la_saison and f.joueur = a1);
+  if lu is distinct from entree1 then
+    raise exception 'ECHEC : un lot rejoué a changé l''entrée du tournoi : %', lu;
+  end if;
+
+  -- Avant le compte du monde : ni classement ni entrées.
+  reponse := public.lire_tournoi(la_saison, a1, 3);
+  if reponse ->> 'monde' is distinct from '1' then
+    raise exception 'ECHEC : avant le compte, lire_tournoi ne rend pas le monde 1 : %', reponse;
+  end if;
+  if reponse -> 'classement' is distinct from 'null'::jsonb then
+    raise exception 'ECHEC : le classement se lit avant le compte du monde : %', reponse;
+  end if;
+  if reponse -> 'palmares' is distinct from 'null'::jsonb then
+    raise exception 'ECHEC : le Hall of Fame se lit avant le compte du monde : %', reponse;
+  end if;
+  if reponse -> 'entrees' is distinct from '[]'::jsonb then
+    raise exception 'ECHEC : les entrées se lisent avant le compte du monde : %', reponse;
+  end if;
+  reponse := public.lire_tournoi(la_saison, absent, 3);
+  if reponse is not null then
+    raise exception 'ECHEC : un compte sans partie lit un tournoi : %', reponse;
+  end if;
+
+  -- Le compte du monde rend la place et l'entrée de chaque partie figée, et les places de ses
+  -- trois humains.
+  reponse := public.monde_a_compter(la_saison, a1, 3, 3);
+  if reponse ->> 'etat' is distinct from 'compter' or reponse ->> 'monde' is distinct from '1' then
+    raise exception 'ECHEC : le monde 1 ne se compte pas : %', reponse;
+  end if;
+  if jsonb_array_length(reponse -> 'lignes') is distinct from 3 then
+    raise exception 'ECHEC : le monde 1 ne rend pas ses trois parties figées : %', reponse;
+  end if;
+  if reponse #> '{lignes,0,tournoi}' is distinct from entree1 then
+    raise exception 'ECHEC : le monde 1 ne rend pas l''entrée de a1 : %', reponse;
+  end if;
+  if reponse #> '{lignes,2,tournoi}' is distinct from 'null'::jsonb then
+    raise exception 'ECHEC : le monde 1 rend une entrée pour la partie restée dans l''eau : %', reponse;
+  end if;
+  if reponse #>> '{lignes,1,place}' is null then
+    raise exception 'ECHEC : le monde 1 ne rend pas la place de ses parties : %', reponse;
+  end if;
+  if jsonb_array_length(reponse -> 'humains') is distinct from 3 then
+    raise exception 'ECHEC : le monde 1 ne rend pas les places de ses trois humains : %', reponse;
+  end if;
+
+  -- Un tournoi illisible est refusé, et rien n'est écrit.
+  begin
+    perform public.ecrire_monde_compte(la_saison, 1, '[]', '[]', '[]', 3, 5, '[]', 3,
+      '{"classement": [], "palmares": {}, "mesure": {}}');
+    raise exception 'ECHEC : ecrire_monde_compte accepte un tournoi illisible';
+  exception when raise_exception then
+    if sqlerrm like 'ECHEC%' then raise; end if;
+  end;
+  if exists (select 1 from public.clotures_monde c
+      where c.saison = la_saison and c.monde = 1 and c.comptee_le is not null) then
+    raise exception 'ECHEC : un tournoi illisible a compté le monde';
+  end if;
+
+  -- Le monde 1 compté : le classement sur la ligne du monde, le Hall of Fame une fois.
+  perform public.ecrire_monde_compte(la_saison, 1,
+    jsonb_build_array(jsonb_build_object('joueur', a1, 'rang', 1)), '[]', '[]', 3, 5, '[]', 3,
+    le_tournoi);
+  lu := (select c.tournoi from public.clotures_monde c where c.saison = la_saison and c.monde = 1);
+  if lu is distinct from le_tournoi -> 'classement' then
+    raise exception 'ECHEC : le classement du monde 1 n''est pas écrit sur sa ligne : %', lu;
+  end if;
+  select p.entree, p.mesure into le_palmares, lu from public.palmares p
+  where p.saison = la_saison and p.monde = 1;
+  if le_palmares is distinct from le_tournoi -> 'palmares' then
+    raise exception 'ECHEC : le Hall of Fame du monde 1 n''est pas écrit : %', le_palmares;
+  end if;
+  if lu is distinct from le_tournoi -> 'mesure' then
+    raise exception 'ECHEC : la mesure du tournoi du monde 1 n''est pas écrite : %', lu;
+  end if;
+
+  -- Compté, le monde ne réécrit ni son classement ni son Hall of Fame.
+  perform public.ecrire_monde_compte(la_saison, 1, '[]', '[]', '[]', 3, 5, '[]', 3,
+    jsonb_set(le_tournoi, '{palmares}', '{"winner": {"banner": "krk"}}'));
+  n := (select count(*) from public.palmares p where p.saison = la_saison);
+  if n is distinct from 1 then
+    raise exception 'ECHEC : % lignes au Hall of Fame de la saison au lieu de 1', n;
+  end if;
+  lu := (select p.entree from public.palmares p where p.saison = la_saison and p.monde = 1);
+  if lu is distinct from le_palmares then
+    raise exception 'ECHEC : le Hall of Fame d''un monde compté est réécrit : %', lu;
+  end if;
+  lu := (select c.tournoi from public.clotures_monde c where c.saison = la_saison and c.monde = 1);
+  if lu is distinct from le_tournoi -> 'classement' then
+    raise exception 'ECHEC : le classement d''un monde compté est réécrit : %', lu;
+  end if;
+
+  -- Ce que le joueur lit : son monde seulement ; les entrées des APEX à un APEX seulement.
+  reponse := public.lire_tournoi(la_saison, a1, 3);
+  if reponse -> 'classement' is distinct from le_tournoi -> 'classement' then
+    raise exception 'ECHEC : lire_tournoi ne rend pas le classement du monde 1 : %', reponse;
+  end if;
+  if reponse -> 'palmares' is distinct from le_palmares then
+    raise exception 'ECHEC : lire_tournoi ne rend pas le Hall of Fame du monde 1 : %', reponse;
+  end if;
+  if reponse -> 'entrees' is distinct from jsonb_build_array(entree1, entree2) then
+    raise exception 'ECHEC : lire_tournoi ne rend pas les entrées des APEX du monde 1 : %', reponse;
+  end if;
+  reponse := public.lire_tournoi(la_saison, eau, 3);
+  if reponse -> 'classement' is distinct from le_tournoi -> 'classement' then
+    raise exception 'ECHEC : une partie restée dans l''eau ne lit pas le classement : %', reponse;
+  end if;
+  if reponse -> 'entrees' is distinct from '[]'::jsonb then
+    raise exception 'ECHEC : une partie restée dans l''eau lit les entrées des APEX : %', reponse;
+  end if;
+  begin
+    perform public.lire_tournoi(la_saison, a1, 0);
+    raise exception 'ECHEC : lire_tournoi accepte un monde vide';
+  exception when raise_exception then
+    if sqlerrm like 'ECHEC%' then raise; end if;
+  end;
+
+  -- Aucun identifiant de joueur dans ce qui est écrit pour le monde (C-09).
+  if (select c.tournoi::text from public.clotures_monde c
+      where c.saison = la_saison and c.monde = 1) ~ '0000000007b' then
+    raise exception 'ECHEC : le classement d''un monde porte un identifiant de joueur';
+  end if;
+  if le_palmares::text ~ '0000000007b' then
+    raise exception 'ECHEC : le Hall of Fame d''un monde porte un identifiant de joueur';
+  end if;
+
+  -- Le monde 2 : l'APEX visiteur est figé, puis sa partie passe à un compte ; son entrée suit.
+  reponse := public.prendre_lot_a_figer(la_saison, visiteur, 3, 10, 3, 60, vieux);
+  if reponse ->> 'monde' is distinct from '2' or jsonb_array_length(reponse -> 'lot') is distinct from 1
+    or reponse #>> '{lot,0,joueur}' is distinct from visiteur::text
+    or reponse #>> '{lot,0,version}' is distinct from '1' then
+    raise exception 'ECHEC : le lot du monde 2 n''est pas la partie du visiteur, version 1 : %', reponse;
+  end if;
+  -- Une entrée sans partie figée est refusée par la base.
+  if not exists (select 1 from public.fins_de_saison f
+      where f.saison = la_saison and f.joueur = visiteur and f.cle is null) then
+    raise exception 'ECHEC : la file du monde 2 n''est pas remplie';
+  end if;
+  begin
+    update public.fins_de_saison set tournoi = entree1
+    where saison = la_saison and joueur = visiteur;
+    raise exception 'ECHEC : une entrée du tournoi est gardée sans partie figée';
+  exception when check_violation then null;
+  end;
+  n := public.ecrire_lot_fige(la_saison, 0, jsonb_build_array(
+    jsonb_build_object('joueur', visiteur, 'version', 1, 'etat', '{}'::jsonb,
+      'resultat', '{"qui": "visiteur"}'::jsonb, 'cle', '0200', 'tournoi', entree2)));
+  if n is distinct from 1 then
+    raise exception 'ECHEC : la partie du visiteur n''est pas figée (% parties figées) ; sa partie : %, sa ligne : %',
+      n,
+      (select to_jsonb(e) - 'etat' from public.etats_joueur e where e.joueur = visiteur),
+      (select to_jsonb(f) - 'etat' - 'resultat' from public.fins_de_saison f
+        where f.saison = la_saison and f.joueur = visiteur);
+  end if;
+  lu := (select f.tournoi from public.fins_de_saison f where f.saison = la_saison and f.joueur = visiteur);
+  if lu is distinct from entree2 then
+    raise exception 'ECHEC : l''entrée du tournoi du visiteur n''est pas écrite : %', lu;
+  end if;
+  -- Le transfert, puis ce qu'il a déplacé : deux instructions (voir `rendu`).
+  rendu := public.transferer(visiteur, compte);
+  if rendu is distinct from true then
+    raise exception 'ECHEC : le transfert du visiteur vers le compte est refusé : %', rendu;
+  end if;
+  lu := (select f.tournoi from public.fins_de_saison f where f.saison = la_saison and f.joueur = compte);
+  if lu is distinct from entree2 then
+    raise exception 'ECHEC : l''entrée du tournoi ne suit pas le transfert : %, ligne du visiteur : %',
+      lu,
+      (select to_jsonb(f) - 'etat' - 'resultat' from public.fins_de_saison f
+        where f.saison = la_saison and f.joueur = visiteur);
+  end if;
+  if exists (select 1 from public.fins_de_saison f where f.saison = la_saison and f.joueur = visiteur) then
+    raise exception 'ECHEC : la partie figée du visiteur reste à son nom après le transfert';
+  end if;
+
+  -- Le serveur d'avant compte le monde 2 comme avant, sans tournoi (C-16).
+  reponse := public.monde_a_compter(la_saison, compte, 3, 3);
+  if reponse ->> 'etat' is distinct from 'compter' or reponse ->> 'monde' is distinct from '2' then
+    raise exception 'ECHEC : le monde 2 ne se compte pas : %', reponse;
+  end if;
+  rendu := public.ecrire_monde_compte(la_saison, 2,
+    jsonb_build_array(jsonb_build_object('joueur', compte, 'rang', 1)), '[]', '[]', 3, 5, '[]', 3);
+  if rendu is distinct from true then
+    raise exception 'ECHEC : le serveur d''avant compte le dernier monde sans finir le podium : %', rendu;
+  end if;
+  lu := (select to_jsonb(c) from public.clotures_monde c where c.saison = la_saison and c.monde = 2);
+  if lu ->> 'comptee_le' is null then
+    raise exception 'ECHEC : le serveur d''avant ne compte plus un monde : %', lu;
+  end if;
+  if lu -> 'tournoi' is distinct from 'null'::jsonb then
+    raise exception 'ECHEC : le serveur d''avant écrit un tournoi : %', lu;
+  end if;
+  if exists (select 1 from public.palmares p where p.saison = la_saison and p.monde = 2) then
+    raise exception 'ECHEC : le serveur d''avant écrit un Hall of Fame';
+  end if;
+  reponse := public.lire_tournoi(la_saison, compte, 3);
+  if reponse -> 'classement' is distinct from 'null'::jsonb then
+    raise exception 'ECHEC : un monde compté sans tournoi rend un classement : %', reponse;
+  end if;
+  if reponse -> 'entrees' is distinct from '[]'::jsonb then
+    raise exception 'ECHEC : un monde compté sans tournoi rend des entrées : %', reponse;
+  end if;
+
+  -- 30 jours après la fin : les entrées et le classement partent, le Hall of Fame reste (28A).
+  n := public.effacer_saisons_finies('2003-06-01', 100);
+  lu := jsonb_build_object(
+    'effacees', n,
+    'parties', (select count(*) from public.fins_de_saison f where f.saison = la_saison),
+    'mondes', (select count(*) from public.clotures_monde c where c.saison = la_saison));
+  if (lu ->> 'parties')::integer <> 0 then
+    raise exception 'ECHEC : des parties figées de la saison du tournoi restent après l''effacement : %', lu;
+  end if;
+  if (lu ->> 'mondes')::integer <> 0 then
+    raise exception 'ECHEC : des mondes de la saison du tournoi restent après l''effacement : %', lu;
+  end if;
+  lu2 := (select p.entree from public.palmares p where p.saison = la_saison and p.monde = 1);
+  if lu2 is distinct from le_palmares then
+    raise exception 'ECHEC : le Hall of Fame part avec l''effacement de la saison : %', lu2;
+  end if;
+  reponse := public.lire_tournoi(la_saison, a1, 3);
+  if reponse is not null then
+    raise exception 'ECHEC : le tournoi se lit encore après l''effacement : %', reponse;
+  end if;
+end;
+$$;
+
+-- Ni un joueur ni un visiteur ne lit le tournoi ou le Hall of Fame sans le serveur.
+set local role authenticated;
+do $$
+begin
+  begin
+    perform 1 from public.palmares;
+    raise exception 'ECHEC : un joueur lit le Hall of Fame sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.lire_tournoi(1, '00000000-0000-4000-8000-00000000000a', 3);
+    raise exception 'ECHEC : un joueur lit le tournoi sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.ecrire_monde_compte(1, 1, '[]', '[]', '[]', 3, 5, '[]', 3, '{}');
+    raise exception 'ECHEC : un joueur écrit le tournoi d''un monde';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+set local role anon;
+do $$
+begin
+  begin
+    perform 1 from public.palmares;
+    raise exception 'ECHEC : un visiteur lit le Hall of Fame';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.lire_tournoi(1, '00000000-0000-4000-8000-00000000000a', 3);
+    raise exception 'ECHEC : un visiteur lit le tournoi sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+-- 8 septies ter. Le Hall of Fame des saisons passées (ADR 0111, 26B) : la dernière saison en
+-- tête, puis les mondes dans l'ordre ; borné en lignes et en APEX par ligne ; le nombre d'APEX de
+-- la bannière gagnante reste entier ; une ligne sans bannière gagnante ni meilleur APEX se lit ;
+-- aucun identifiant de joueur ; lu par son index ; personne ne le lit sans le serveur.
+reset role;
+do $$
+declare
+  membres constant jsonb := '[
+    {"name": "Velum", "lineage": "tyrannosaur", "banner": "aby", "points": 61, "won": 20, "rank": 1},
+    {"name": "Corail", "lineage": "pterosaur", "banner": "aby", "points": 40, "won": 13, "rank": 4},
+    {"name": "Brume", "lineage": "earlyBird", "banner": "aby", "points": 22, "won": 7, "rank": 9}]';
+  apexes constant jsonb := '{"humans": 3, "simulated": 0}';
+  s1 bigint;
+  s2 bigint;
+  debut2 bigint;
+  lu jsonb;
+begin
+  insert into public.saisons (debut, graine) values ('2004-01-01', 1) returning id into s1;
+  insert into public.saisons (debut, graine) values ('2004-02-01', 2) returning id into s2;
+  select (extract(epoch from s.debut) * 1000)::bigint into debut2
+  from public.saisons s where s.id = s2;
+  insert into public.palmares (saison, monde, entree, mesure) values
+    (s1, 1, jsonb_build_object('winner', jsonb_build_object('banner', 'krk', 'points', 50,
+      'members', membres), 'champion', membres -> 0, 'apexes', apexes), '{}'),
+    (s2, 2, jsonb_build_object('winner', null, 'champion', null, 'apexes', apexes), '{}'),
+    (s2, 1, jsonb_build_object('winner', jsonb_build_object('banner', 'aby', 'points', 123,
+      'members', membres), 'champion', membres -> 1, 'apexes', apexes), '{}');
+
+  -- Trois lignes, deux APEX par ligne : la saison 2 d'abord (monde 1, puis monde 2), puis la 1.
+  lu := public.lire_palmares(3, 2);
+  if jsonb_array_length(lu) <> 3
+    or (lu #>> '{0,seasonStart}')::bigint <> debut2
+    or lu #>> '{0,world}' <> '1'
+    or lu #>> '{0,winner,banner}' <> 'aby'
+    or lu #>> '{0,winner,points}' <> '123'
+    or lu #>> '{0,winner,apexes}' <> '3'
+    or lu #> '{0,winner,members}' <> jsonb_build_array(membres -> 0, membres -> 1)
+    or lu #> '{0,champion}' <> membres -> 1
+    or lu #>> '{1,world}' <> '2'
+    or lu #> '{1,winner}' <> 'null'::jsonb
+    or lu #> '{1,champion}' <> 'null'::jsonb
+    or lu #>> '{2,winner,banner}' <> 'krk' then
+    raise exception 'ECHEC : lire_palmares ne rend pas le Hall of Fame attendu : %', lu;
+  end if;
+
+  -- Borné : une seule ligne demandée, une seule rendue ; avec une borne large, toutes les lignes
+  -- dont la saison existe (celles des sections d'avant comprises), et pas une de plus.
+  if jsonb_array_length(public.lire_palmares(1, 5)) is distinct from 1 then
+    raise exception 'ECHEC : lire_palmares rend % lignes pour une demandée',
+      jsonb_array_length(public.lire_palmares(1, 5));
+  end if;
+  if jsonb_array_length(public.lire_palmares(100, 5)) is distinct from least(100, (
+      select count(*) from public.palmares x join public.saisons s on s.id = x.saison)) then
+    raise exception 'ECHEC : lire_palmares rend % lignes avec une borne large, pour % lignes au Hall of Fame',
+      jsonb_array_length(public.lire_palmares(100, 5)),
+      (select count(*) from public.palmares x join public.saisons s on s.id = x.saison);
+  end if;
+  begin
+    perform public.lire_palmares(101, 5);
+    raise exception 'ECHEC : lire_palmares accepte 101 lignes';
+  exception when raise_exception then
+    if sqlerrm like 'ECHEC%' then raise; end if;
+  end;
+  begin
+    perform public.lire_palmares(5, 0);
+    raise exception 'ECHEC : lire_palmares accepte zéro APEX par ligne';
+  exception when raise_exception then
+    if sqlerrm like 'ECHEC%' then raise; end if;
+  end;
+
+  -- Aucun identifiant de joueur, même pour les mondes écrits par le compte (section 8 septies bis).
+  if public.lire_palmares(100, 50)::text ~ '0000000007b' then
+    raise exception 'ECHEC : le Hall of Fame porte un identifiant de joueur';
+  end if;
+end;
+$$;
+
+-- Le plan (règle B-12) : le Hall of Fame grandit pour toujours, il se lit par son index.
+set local enable_seqscan = off;
+do $$
+begin
+  perform pg_temp.plan_par_index(
+    'select x.saison, x.monde, x.entree from public.palmares x '
+    'order by x.saison desc, x.monde limit 20',
+    'palmares', 'palmares_recents');
+end;
+$$;
+set local enable_seqscan = on;
+
+-- Ni un joueur ni un visiteur ne lit le Hall of Fame sans le serveur.
+set local role authenticated;
+do $$
+begin
+  begin
+    perform public.lire_palmares(20, 5);
+    raise exception 'ECHEC : un joueur lit le Hall of Fame sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+set local role anon;
+do $$
+begin
+  begin
+    perform public.lire_palmares(20, 5);
+    raise exception 'ECHEC : un visiteur lit le Hall of Fame sans passer par le serveur';
   exception when insufficient_privilege then null;
   end;
 end;

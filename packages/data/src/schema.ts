@@ -14,6 +14,7 @@ import {
   TRAIT_IDS,
 } from "./ids";
 import { CurveSchema } from "./curve";
+import { GeneGridSchema, GeneRowSchema, gridIsFull } from "./gene-grid";
 import { CrisisSchema, EventsSchema } from "./events";
 import { OceanSchema } from "./ocean";
 import { RivalsSchema } from "./rivals";
@@ -36,10 +37,10 @@ export const MutationSchema = z.strictObject({
   /** Pourcentage ajouté (négatif pour une réduction de coût ou de durée). */
   percent: z.number().int().min(-90).max(500),
   trait: z.enum(TRAIT_IDS),
-  /** Sa famille : trois gènes d'une même famille ouvrent une lignée. */
+  /** Sa famille, sa colonne de la grille : trois gènes d'une même famille ouvrent une lignée. */
   family: z.enum(GENE_FAMILIES),
-  /** Palier à partir duquel la mutation peut être proposée. */
-  tier: nonNegativeInt,
+  /** Sa ligne dans la grille des gènes (ADR 0112) : la ligne s'ouvre à son palier. */
+  row: GeneRowSchema,
 });
 
 /** Ce qu'une famille de gènes fait d'un compagnon : une force, et sa contrepartie. */
@@ -90,8 +91,7 @@ const BalanceFields = z.strictObject({
     harpoon: MutationSchema,
     swarming: MutationSchema,
   } satisfies Record<(typeof MUTATION_IDS)[number], unknown>),
-  /** Palier dont l'arrivée propose une mutation, et nombre de mutations proposées. */
-  mutationOffer: z.strictObject({ tier: positiveInt, choices: positiveInt }),
+  geneGrid: GeneGridSchema,
   /** L'énergie limite les expéditions. Elle se regagne toute seule, un point à la fois. */
   energy: z.strictObject({ max: positiveInt, regenSeconds: positiveInt }),
   expedition: z.strictObject({
@@ -507,8 +507,6 @@ const BalanceFields = z.strictObject({
       instant: z.strictObject({ price: positiveInt }),
     } satisfies Record<(typeof ALLIANCE_SHOP_IDS)[number], unknown>),
   }),
-  /** Prix en protéines de chaque nouvelle mutation ; le dernier prix vaut pour toutes les suivantes. */
-  mutationPrices: z.array(positiveInt).min(1),
   /** Géométrie de la goutte, en unités de carte. Entiers uniquement. */
   world: z.strictObject({
     /** Nombre d'organismes dans une goutte. */
@@ -569,7 +567,8 @@ export const BalanceSchema = BalanceFields.refine(evolutionsKeepSome)
   .refine(helpStaysShort)
   .refine(lateRanksFit)
   .refine(troopRanksHold)
-  .refine(apexReachable);
+  .refine(apexReachable)
+  .refine((balance) => gridIsFull(balance.mutations));
 export type Balance = z.infer<typeof BalanceSchema>;
 export type OrganelleData = z.infer<typeof OrganelleSchema>;
 export type MutationData = z.infer<typeof MutationSchema>;

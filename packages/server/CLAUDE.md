@@ -19,7 +19,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   `supabase-js`. Tout ce qui en revient est `unknown` et se vérifie (règle C-01).
 - `repositories.ts` (`createSupabaseRepositories`) : les adaptateurs vers les fonctions SQL.
 - `season.ts` (saison en cours ; foule du monde du joueur, gardée une minute par monde —
-  un monde a 500 places, ADR 0022), `account.ts` (`/reprendre`,
+  un monde a 500 places, ADR 0022 —, avec le Hall of Fame des saisons passées, `lire_palmares`,
+  relu au plus toutes les dix minutes, ADR 0111), `account.ts` (`/reprendre`,
   `/supprimer`, `/musee`), `stats.ts`, `play.ts` (`/etat`, `/ordre` et les travaux d'après la
   réponse), `http.ts` (CORS, codes).
 - `rate.ts` (`takeToken`) : la limite de débit de chaque chemin (règle B-08), prise dans la base
@@ -37,6 +38,14 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   `avancer_podium` ou `numeroter_rangs`) : le moteur compte un monde (`worldTally`), la base
   trie par les clés. Le chemin `podium` en fait un pas lui aussi, puis lit le podium et la
   ligne du joueur (`lire_podium`), sans identifiant de joueur.
+- `tournament.ts` : le tournoi des APEX (ADR 0111). L'entrée de chaque APEX est faite par
+  `frozenRow` et gardée avec sa partie figée ; le compte d'un monde joue son tournoi
+  (`tournamentRecord`) et l'écrit avec `ecrire_monde_compte` (classement, Hall of Fame `palmares`,
+  mesure) ; le chemin `tournoi` (`readTournament`, par `play.ts`) lit le monde du joueur
+  (`lire_tournoi`) et refait ses rencontres par le moteur, sans jamais rendre l'entrée d'un autre.
+- `tournament-read.ts` : relit ce que la base garde pour le tournoi (entrée, classement,
+  bannières) champ par champ, par des gardes de type et sans `as` : un champ inconnu ne passe pas.
+  Le Hall of Fame d'un monde est relu par `readTournamentFame` du moteur, appelé par `tournament.ts`.
 - `mark.ts` : la marque brouillée de l'adresse IP d'une visite `/etat` (R-142b, ADR 0054),
   une empreinte HMAC-SHA-256 faite avec la clé secrète `IP_MARK_KEY` (réglages des fonctions de
   Supabase ; sans elle, aucune marque). Le calcul (`crypto.subtle`) est branché par la fonction.

@@ -12,6 +12,7 @@ import {
   seasonRankKey,
   seasonResult,
   serializeState,
+  tournamentEntry,
   withCrowd,
 } from "@o27/core";
 import { SEASON_CLOSING, SEASON_DAYS } from "@o27/data";
@@ -91,6 +92,20 @@ describe("figer une partie", () => {
     const once = frozenRow(inner(taken("dort", 4)), 2, CROWD, END);
     const again = frozenRow(inner(taken("dort", 4, once.etat)), 2, CROWD, END);
     expect(again.etat).toEqual(once.etat);
+  });
+
+  it("une partie restée dans l'eau n'entre pas au tournoi des APEX (ADR 0111)", () => {
+    expect(frozenRow(inner(taken("dort", 4)), 2, CROWD, END).tournoi).toBeNull();
+  });
+
+  it("un APEX entre au tournoi avec sa partie figée à la fermeture, dans la même ligne", () => {
+    const born = createPlayer(6, START, START + 2 * DAY_MS, { worldSeed: 27, slot: 6 });
+    const apex = { ...born, apex: { endsAt: START + 3 * DAY_MS, place: 2 } };
+    const row = frozenRow(inner(taken("apex", 6, JSON.parse(serializeState(apex)))), 2, CROWD, END);
+    const expected = advance(withCrowd(apex, CROWD), END).state;
+    expect(row.tournoi).not.toBeNull();
+    expect(row.tournoi).toEqual(tournamentEntry(expected));
+    expect(row.tournoi?.slot).toBe(6);
   });
 
   it("un exemple figé d'une ligne de fins_de_saison se relit toujours (B-20)", () => {

@@ -8,6 +8,8 @@ export { RIVAL_CHARACTERS } from "./rivals";
 export type { RivalCharacter } from "./rivals";
 export { SEASON_CLOSING, SeasonClosingSchema } from "./closing";
 export type { SeasonClosing } from "./closing";
+export { TOURNAMENT, TournamentSchema } from "./tournament";
+export type { Tournament } from "./tournament";
 export { RATE_LIMITS, RateLimitSchema, SERVER_ROUTES } from "./limits";
 export type { RateLimit, ServerRoute } from "./limits";
 export {
@@ -61,6 +63,7 @@ export {
 } from "./unlocks";
 export type { Unlock } from "./unlocks";
 export { PATHS, PathsSchema } from "./paths";
+export { GENE_ROWS } from "./gene-grid";
 export type { Paths } from "./paths";
 export { FAQS, FAQ_IDS, HELP_GESTURES, faqTier } from "./faq";
 export type { Faq, FaqId } from "./faq";

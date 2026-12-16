@@ -6,10 +6,11 @@
  * moteur compte (`worldTally`) ; la base ne fait que garder et trier par les clés (règle B-03).
  *
  * Comme le lot à figer, une panne ici ne fait jamais échouer la requête du joueur : elle est
- * écrite au journal et la requête continue. Deux appels à la base au plus.
+ * écrite au journal et la requête continue. Deux appels à la base au plus. Le compte d'un monde
+ * joue aussi son tournoi des APEX (ADR 0111, `tournament.ts`), écrit dans le même appel.
  */
 import { DAY_MS, PODIUM_KINDS, seasonEndOf, worldTally } from "@o27/core";
-import type { CountedPlayer, SeasonResult } from "@o27/core";
+import type { CountedPlayer, SeasonResult, TournamentEntry } from "@o27/core";
 import {
   APEX_LINEAGES,
   BALANCE,
@@ -24,6 +25,7 @@ import { isRecord, mustCall, unreadable } from "./db";
 import type { DbClient } from "./db";
 import { json, serverError } from "./http";
 import type { GameResponse } from "./http";
+import { readEntries, tournamentRecord } from "./tournament";
 
 export interface PodiumDeps {
   readonly db: DbClient;
@@ -31,12 +33,21 @@ export interface PodiumDeps {
   readonly seasonId: number;
   /** Début de la saison en cours, en millisecondes. */
   readonly seasonStart: number;
+  /** La graine du monde : les organismes simulés du tournoi des APEX en viennent. */
+  readonly worldSeed: number;
   readonly log: (error: unknown) => void;
 }
 
 /** Ce que la base dit qu'une requête peut faire pour la clôture. */
 type Step =
-  | { readonly kind: "count"; readonly world: number; readonly players: CountedPlayer[] }
+  | {
+      readonly kind: "count";
+      readonly world: number;
+      readonly players: CountedPlayer[];
+      /** Les entrées des APEX du monde, et les places de tous ses humains (ADR 0111). */
+      readonly entries: TournamentEntry[];
+      readonly humans: number[];
+    }
   | { readonly kind: "advance" }
   | { readonly kind: "number" }
   | { readonly kind: "none" };
@@ -115,14 +126,20 @@ function readStep(data: unknown, log: (error: unknown) => void): Step {
   if (!isRecord(data)) throw unreadable("monde_a_compter");
   switch (data.etat) {
     case "compter": {
-      if (!isCount(data.monde) || data.monde < 1 || !Array.isArray(data.lignes)) {
+      const { monde, lignes, humains } = data;
+      if (!isCount(monde) || monde < 1 || !Array.isArray(lignes)) {
         throw unreadable("monde_a_compter");
       }
-      const world = data.monde;
-      const players = data.lignes
-        .map((row: unknown) => readCounted(row, world, log))
+      // Sans les places des humains, le tournoi ne se compterait pas juste : le monde attend.
+      if (!Array.isArray(humains) || !humains.every(isCount)) throw unreadable("monde_a_compter");
+      const players = lignes
+        .map((row: unknown) => readCounted(row, monde, log))
         .filter((entry) => entry !== null);
-      return { kind: "count", world, players };
+      const entries = readEntries(
+        lignes.map((row: unknown) => (isRecord(row) ? row.tournoi : null)),
+        log,
+      );
+      return { kind: "count", world: monde, players, entries, humans: humains };
     }
     case "avancer":
       return { kind: "advance" };
@@ -159,6 +176,13 @@ async function take(deps: PodiumDeps, step: Step): Promise<void> {
         p_lignees: tally.lineages.map(({ lineage, count }) => ({ lignee: lineage, nombre: count })),
         p_essais: SEASON_CLOSING.attempts,
         ...PODIUM_ARGS,
+        // Le tournoi des APEX du monde, joué par le moteur, écrit dans le même appel (B-06).
+        p_tournoi: tournamentRecord({
+          entries: step.entries,
+          worldSeed: deps.worldSeed,
+          seasonStart: deps.seasonStart,
+          humanSlots: step.humans,
+        }),
       });
       return;
     }

@@ -4,7 +4,7 @@ import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { useEffect, useId, useState } from "react";
 import { apexFigureSrc } from "../game/apexFigure";
-import { apexPath } from "../game/apexRace";
+import { apexPath, tournamentNote } from "../game/apexRace";
 import { noteGesture } from "../game/gestures";
 import { reducedMotion } from "../game/motion";
 import { NO_FILTER, filterPlates } from "../game/museumFilter";
@@ -85,6 +85,9 @@ export function ApexSheet(
             <p className="sheet-level">{t("apex.inscribed")}</p>
           </div>
         ))}
+      <p className="sheet-role" data-testid="apex-tournament">
+        {t(tournamentNote(state))}
+      </p>
 
       {apex === null && (
         <ApexDeparture

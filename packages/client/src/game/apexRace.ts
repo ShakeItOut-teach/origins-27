@@ -3,9 +3,10 @@
  * organites manquent ; ce fichier en tire la jauge (combien sont au niveau, sur combien) et dit si
  * le joueur peut partir maintenant. Aucune règle ici : tout vient de `core` (règle F-01).
  */
-import { apexNeeds, apexOffer } from "@o27/core";
+import { apexNeeds, apexOffer, heroUnit, tournamentEntry } from "@o27/core";
 import type { OrganelleNeed, PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
+import type { TextKey } from "@o27/data";
 
 export interface ApexPath {
   /** Les organites déjà au niveau de l'APEX. */
@@ -39,4 +40,14 @@ export function apexReady(state: PlayerState): boolean {
   return (
     offer.blocked === null && RESOURCE_IDS.every((id) => state.resources[id] >= offer.cost[id])
   );
+}
+
+/**
+ * Ce que la fiche dit du tournoi des APEX, qui se joue à la fermeture (ADR 0111 ; spécification
+ * du tournoi, partie 3, point 1). Qui y entre, le moteur le dit (`tournamentEntry`) ; la lignée y
+ * entrera telle qu'elle sera alors, le compagnon nommé seulement s'il combattra (`heroUnit`).
+ */
+export function tournamentNote(state: PlayerState): TextKey {
+  if (tournamentEntry(state) === null) return "apex.tournamentAhead";
+  return heroUnit(state) === null ? "apex.tournamentLandedAlone" : "apex.tournamentLanded";
 }

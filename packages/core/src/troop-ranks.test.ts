@@ -11,7 +11,7 @@ import {
   createPlayer,
   rankNeeds,
   rankResearchOffer,
-  troopUnlocked,
+  troopShown,
 } from "./index";
 import type { PlayerState } from "./index";
 import { researchMs } from "./buildings";
@@ -71,8 +71,8 @@ describe("les rangs des cellules filles (lot 3)", () => {
     const state = player(1);
     expect(state.troopRank).toBe(1);
     expect(state.rankResearch).toBeNull();
-    expect(troopUnlocked(state, "hunter")).toBe(true);
-    expect(troopUnlocked({ ...state, mutations: ["voracity", "harpoon"] }, "toxic")).toBe(false);
+    expect(troopShown(state, "hunter")).toBe(true);
+    expect(troopShown({ ...state, mutations: ["digestivePouch", "harpoon"] }, "toxic")).toBe(false);
   });
 
   it("le refus nomme les organites du rang suivant qui ne sont pas au niveau", () => {
@@ -121,7 +121,7 @@ describe("les rangs des cellules filles (lot 3)", () => {
     ]);
     const later = advance(done.state, done.state.now + DAY_MS);
     expect(later.events.some((event) => event.type === "troopRankDone")).toBe(false);
-    expect(troopUnlocked({ ...done.state, mutations: ["voracity", "harpoon"] }, "toxic")).toBe(
+    expect(troopShown({ ...done.state, mutations: ["digestivePouch", "harpoon"] }, "toxic")).toBe(
       true,
     );
   });
@@ -153,7 +153,7 @@ describe("les rangs des cellules filles (lot 3)", () => {
   });
 
   it("faire naître une cellule d'un rang pas acquis : le refus dit le chemin", () => {
-    const state = { ...player(4), mutations: ["voracity", "harpoon", "swarming"] as const };
+    const state = { ...player(4), mutations: ["digestivePouch", "harpoon", "swarming"] as const };
     const order = { type: "trainTroop", troop: "rotifer", count: 1 } as const;
     // Rang 3 : les organites du rang 2 sont au niveau 4, ceux du rang 3 demandent le niveau 8.
     expect(rankNeeds(state, 3)).toEqual([
@@ -177,7 +177,10 @@ describe("les rangs des cellules filles (lot 3)", () => {
 
   it("sous son palier, une cellule d'un rang plus haut est fermée, sans chemin à montrer", () => {
     // Palier 7 : les cellules de rang 3 (palier 8) n'existent pas encore pour le joueur.
-    const early = { ...player(4, 7), mutations: ["voracity", "harpoon", "swarming"] as const };
+    const early = {
+      ...player(4, 7),
+      mutations: ["digestivePouch", "harpoon", "swarming"] as const,
+    };
     const order = { type: "trainTroop", troop: "rotifer", count: 1 } as const;
     expect(BALANCE.troops.rotifer.tier).toBeGreaterThan(early.tier);
     expect(applyOrder(early, order, early.now)).toEqual({ ok: false, error: "locked" });

@@ -44,7 +44,8 @@ import { orderTier, seasonDay } from "./unlock";
 import { orderMissing } from "./rotation";
 import { unqueue } from "./build-queue";
 import { researchRank } from "./troop-ranks";
-import { buyMutation, chooseMutation } from "./mutation-shop";
+import { geneOrder, isGeneOrder } from "./gene-grid";
+import type { GeneOrder } from "./gene-grid";
 import { migrate, startMove, waitsForMove } from "./moves";
 import type { MoveContext } from "./moves";
 import { playerCell } from "./ocean";
@@ -444,14 +445,14 @@ function claimQuest(state: PlayerState, index: number): Outcome {
 
 /**
  * Les ordres que `execute` reçoit : le déplacement passe par `moves.ts`, la fourche par `paths.ts`,
- * la recherche d'un rang par `troop-ranks.ts`.
+ * la recherche d'un rang par `troop-ranks.ts`, les gènes par `gene-grid.ts`.
  */
 type CellOrder = Exclude<
   Order,
-  { readonly type: "moveCell" | "choosePath" | "undoStart" | "researchRank" }
+  GeneOrder | { readonly type: "moveCell" | "choosePath" | "undoStart" | "researchRank" }
 >;
 
-/** Où va un ordre : se déplacer, prendre une branche, annuler, rechercher un rang, ou le reste. */
+/** Où va un ordre : se déplacer, prendre une branche, annuler, un rang, des gènes, ou le reste. */
 function dispatch(
   state: PlayerState,
   order: Order,
@@ -461,6 +462,7 @@ function dispatch(
   if (order.type === "choosePath") return choosePath(state, order.path);
   if (order.type === "undoStart") return undoStart(state, order.target);
   if (order.type === "researchRank") return researchRank(state);
+  if (isGeneOrder(order)) return geneOrder(state, order);
   return execute(state, order, context);
 }
 
@@ -475,8 +477,6 @@ function execute(state: PlayerState, order: CellOrder, context?: VersusContext):
       return upgrade(state, order.organelle);
     case "unqueue":
       return unqueue(state);
-    case "chooseMutation":
-      return chooseMutation(state, order.mutation);
     case "sendExpedition":
       return sendExpedition(state, order.place);
     case "cancelExpedition":
@@ -489,8 +489,6 @@ function execute(state: PlayerState, order: CellOrder, context?: VersusContext):
       return strikeHunt(state);
     case "cancelHunt":
       return cancelHunt(state);
-    case "buyMutation":
-      return buyMutation(state);
     case "claimQuest":
       return claimQuest(state, order.index);
     case "spyRival":

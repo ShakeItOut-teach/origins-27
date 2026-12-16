@@ -1,8 +1,14 @@
 /**
  * La saison en cours, lue dans la base, et la foule de chaque monde gardée une minute en mémoire.
  */
-import { CROWD_MAX_TAKEN, readCrowd } from "@o27/core";
-import type { Crowd } from "@o27/core";
+import {
+  CROWD_MAX_TAKEN,
+  HALL_OF_FAME_LINES,
+  HALL_OF_FAME_MEMBERS,
+  readCrowd,
+  readHallOfFame,
+} from "@o27/core";
+import type { Crowd, HallOfFameLine } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { isRecord, unreadable } from "./db";
 import type { DbClient, DbResult } from "./db";
@@ -64,11 +70,17 @@ export async function currentSeason(db: DbClient, now: number): Promise<SeasonRe
 const CROWD_MS = 60_000;
 /** Une instance garde la foule de quelques mondes au plus : la mémoire reste bornée (règle B-14). */
 const CROWD_WORLDS = 8;
+/**
+ * Le Hall of Fame des saisons passées (ADR 0111) ne change qu'au compte d'un monde, à la fin d'une
+ * saison : une instance le relit au plus toutes les dix minutes, pour tous les mondes à la fois.
+ */
+export const HALL_OF_FAME_MS = 600_000;
 
 export interface CrowdCache {
   /**
    * La foule du monde de ce joueur : vitrines des humains et prises dans les gisements. La base
-   * dit le monde ; deux mondes ne se voient jamais.
+   * dit le monde ; deux mondes ne se voient jamais. Elle porte aussi le Hall of Fame des saisons
+   * passées, le même pour tous.
    */
   readonly read: (season: number, playerId: string) => Promise<Crowd>;
   /**
@@ -105,6 +117,33 @@ async function worldOf(
   return world;
 }
 
+/**
+ * Le Hall of Fame des saisons passées, relu au plus une fois par période. Une panne va au journal
+ * et garde le dernier connu jusqu'à la période suivante : la visite ne l'attend jamais deux fois.
+ */
+function createFameKeeper(
+  db: DbClient,
+  clock: () => number,
+  log: (error: unknown) => void,
+): () => Promise<readonly HallOfFameLine[] | null> {
+  let lines: readonly HallOfFameLine[] | null = null;
+  let readAt: number | null = null;
+  return async () => {
+    const now = clock();
+    if (readAt !== null && now - readAt < HALL_OF_FAME_MS) return lines;
+    readAt = now;
+    const { data, error } = await db.rpc("lire_palmares", {
+      p_limite: HALL_OF_FAME_LINES,
+      p_membres: HALL_OF_FAME_MEMBERS,
+    });
+    const read = error === null ? readHallOfFame(data) : null;
+    if (error !== null) log(error);
+    else if (read === null) log(unreadable("lire_palmares"));
+    else lines = read;
+    return lines;
+  };
+}
+
 /** Si la lecture échoue, on l'écrit au journal et le jeu continue sans la foule. */
 export function createCrowdCache(
   db: DbClient,
@@ -112,6 +151,7 @@ export function createCrowdCache(
   log: (error: unknown) => void,
 ): CrowdCache {
   const kept = new Map<string, Kept>();
+  const fame = createFameKeeper(db, clock, log);
   const keep = (key: string, value: Kept): void => {
     kept.delete(key);
     kept.set(key, value);
@@ -141,7 +181,10 @@ export function createCrowdCache(
   return {
     async read(season, playerId) {
       const world = await worldOf(db, season, playerId, log);
-      return (world === null ? null : await tryWorld(season, world)) ?? readCrowd([]);
+      const crowd = (world === null ? null : await tryWorld(season, world)) ?? readCrowd([]);
+      // Le Hall of Fame ne part qu'avec une visite, jamais avec une partie qu'on fige.
+      const hallOfFame = await fame();
+      return hallOfFame === null ? crowd : { ...crowd, hallOfFame };
     },
     tryWorld,
     forget: () => {

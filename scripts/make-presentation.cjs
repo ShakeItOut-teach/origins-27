@@ -1,8 +1,8 @@
 // Fabrique la page de présentation du jeu, dans le style « Atlas » (docs/identite/charte.md) :
 //   /decouvrir/  en français,  /discover/  en anglais.
 // Ce sont des pages simples, sans programme à charger : elles s'ouvrent vite et se partagent.
-// Les noms et les textes des lignées viennent de packages/data (i18n) ; les figures de
-// scripts/make-plates.cjs ; les captures et le film de scripts/make-video.cjs.
+// Les noms et les textes des lignées viennent de packages/data (i18n) ; leurs figures sont celles
+// du jeu (public/apex/, ADR 0065) ; les captures et le film viennent de scripts/make-video.cjs.
 // À relancer après un changement de texte ou d'image : `node scripts/make-presentation.cjs`.
 const fs = require("node:fs");
 const path = require("node:path");
@@ -44,7 +44,7 @@ const COPY = {
       "Un jeu de stratégie gratuit, dans le navigateur. Vous naissez bactérie ; en 27 jours, vous tenez tête à 500 organismes et vous sortez de l'eau.",
     kicker: "Jeu de stratégie · gratuit · dans le navigateur",
     h1: ["De la bactérie", "à l'APEX,", "en 27 jours"],
-    lead: "Vous naissez bactérie dans un océan primitif. Vous grandissez, vous évoluez, vous tenez tête à cinq cents organismes. Au bout du chemin : sortir de l'eau.",
+    lead: "Vous naissez bactérie dans un océan primitif. Chaque gène que vous choisissez décide de ce que vous deviendrez : tyrannosaure, tricératops, ptérosaure… 27 jours pour dominer le serveur.",
     play: "Jouer gratuitement",
     playNote: "Rien à installer. Quelques minutes par jour.",
     fig1: "Fig. 1. — Vous commencez ici : une cellule.",
@@ -101,7 +101,7 @@ const COPY = {
       "A free strategy game in your browser. You are born a bacterium; in 27 days you stand up to 500 organisms and walk out of the water.",
     kicker: "Strategy game · free · in your browser",
     h1: ["From bacterium", "to APEX,", "in 27 days"],
-    lead: "You are born a bacterium in a primeval ocean. You grow, you evolve, you stand up to five hundred organisms. At the end of the road: walking out of the water.",
+    lead: "You are born a bacterium in a primeval ocean. Every gene you choose decides what you will become: tyrannosaurus, triceratops, pterosaur… 27 days to rule the server.",
     play: "Play for free",
     playNote: "Nothing to install. A few minutes a day.",
     fig1: "Fig. 1. — You start here: one cell.",
@@ -301,7 +301,7 @@ ${plates
     const facts = plate.facts[lang];
     return `    <article class="plate"><div>
       <div class="pl"><span>APEX</span><b>${c.plate} ${plate.plate}</b></div>
-      <img src="/planches/${plate.id}.svg" width="1200" height="760" loading="lazy" alt="${escape(name)}, ${escape(c.plateAlt)}">
+      <img src="/apex/${plate.id}.webp" width="1200" height="760" loading="lazy" alt="${escape(name)}, ${escape(c.plateAlt)}">
       <h3>${escape(name)}</h3>
       <div class="latin">${escape(plate.latin)}</div>
       <p>${escape(t(`lineage.${plate.id}.text`))}</p>

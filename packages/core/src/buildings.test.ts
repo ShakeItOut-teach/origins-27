@@ -10,7 +10,6 @@ import {
   createPlayer,
   donationsPerDay,
   modifierPercent,
-  nextMutationPrice,
   orderNeeds,
   partyOf,
   researchOffer,
@@ -123,14 +122,13 @@ describe("ce que chaque bâtiment abrite (ADR 0104, décision 3A)", () => {
     expect(refusal(building, { type: "buyMutation" })).toEqual(missing("plasmid"));
   });
 
-  it("la mutation offerte ne demande rien ; relâcher son compagnon non plus", () => {
-    const offered = player({}, { mutationOffer: ["swiftCilia", "voracity"] });
-    expect(applyOrder(offered, { type: "chooseMutation", mutation: "voracity" }, NOW).ok).toBe(
-      true,
-    );
+  it("la première ligne des gènes ne demande rien ; relâcher son compagnon non plus", () => {
+    const first = player({}, { mutations: [] });
+    const genes: Order = { type: "chooseGenes", genes: ["swiftCilia", "thickWall"] };
+    expect(applyOrder(first, genes, NOW).ok).toBe(true);
     const withPet = player({}, { companion: YOUNG });
     expect(applyOrder(withPet, { type: "releaseCompanion" }, NOW).ok).toBe(true);
-    const types: readonly OrderType[] = ["chooseMutation", "releaseCompanion", "donate"];
+    const types: readonly OrderType[] = ["chooseGenes", "releaseCompanion", "donate"];
     for (const type of types) expect(ORDER_HOMES[type]).toBeUndefined();
   });
 });
@@ -154,24 +152,6 @@ describe("le Plasmide : le carnet des gènes", () => {
     expect(researchOffer(player({ nucleus: 9 }), "venom").missing).toEqual([
       { organelle: "plasmid", level: 1 },
     ]);
-  });
-
-  it("chaque niveau au-delà du premier fait baisser le prix d'une mutation", () => {
-    const effect = BALANCE.organelles.plasmid.effect;
-    if (effect.kind !== "genome") throw new Error("Plasmide : effet attendu « genome »");
-    const base = (BALANCE.mutationPrices[0] ?? 0) * MICRO;
-    expect(nextMutationPrice(player({ plasmid: 1 }))).toBe(base);
-    const five = Math.floor((base * (100 + 4 * effect.mutationCostPercentPerLevel)) / 100);
-    expect(nextMutationPrice(player({ plasmid: 5 }))).toBe(five);
-    expect(five).toBeLessThan(base);
-    // Le plancher commun des réductions tient : jamais moins du quart du prix.
-    const floor = Math.floor((base * (100 + BALANCE.modifierFloorPercent)) / 100);
-    expect(nextMutationPrice(player({ plasmid: 500 }))).toBe(floor);
-    // Acheter coûte bien ce prix-là.
-    const rich = player({ plasmid: 5 });
-    const bought = applyOrder(rich, { type: "buyMutation" }, NOW);
-    if (!bought.ok) throw new Error(bought.error);
-    expect(rich.resources.proteins - bought.state.resources.proteins).toBe(five);
   });
 });
 

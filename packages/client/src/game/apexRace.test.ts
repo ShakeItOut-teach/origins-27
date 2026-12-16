@@ -2,7 +2,7 @@ import { ZONE_COUNT, applyOrder, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { apexPath, apexReady } from "./apexRace";
+import { apexPath, apexReady, tournamentNote } from "./apexRace";
 
 const LEVEL = BALANCE.apex.allBuildingsLevel;
 
@@ -59,5 +59,22 @@ describe("prêt à partir : la pastille et le bouton (une pastille, une action p
     }
     // Et le cas prêt l'est vraiment : le test ne compare pas que des refus.
     expect(apexReady(racer({ resources: RICH }))).toBe(true);
+  });
+});
+
+describe("le tournoi des APEX annoncé sur la fiche (ADR 0111)", () => {
+  it("avant la sortie des eaux : le tournoi de la fermeture, entre les lignées sorties des eaux", () => {
+    expect(tournamentNote(racer())).toBe("apex.tournamentAhead");
+    expect(tournamentNote(racer({ apex: { endsAt: 5000, place: 0 } }))).toBe(
+      "apex.tournamentAhead",
+    );
+  });
+
+  it("sortie des eaux : ce qui y entrera, le compagnon seulement s'il existe", () => {
+    const landed = racer({ apex: { endsAt: 5000, place: 4 } });
+    expect(tournamentNote(landed)).toBe("apex.tournamentLandedAlone");
+    const genes = { metabolism: 2, predation: 1, mobility: 0, resilience: 0 };
+    const withCompanion = { ...landed, companion: { species: 1, genes } };
+    expect(tournamentNote(withCompanion)).toBe("apex.tournamentLanded");
   });
 });

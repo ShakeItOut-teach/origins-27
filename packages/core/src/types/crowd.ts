@@ -58,6 +58,31 @@ export interface Crowd {
   readonly taken?: Readonly<Record<string, number>>;
   /** Chefs, guerres et voix des bannières ; absente : aucun chef, aucune guerre. */
   readonly politics?: Politics;
+  /**
+   * Le Hall of Fame des saisons passées (ADR 0111), la dernière saison en tête. Absent : le
+   * serveur ne l'a pas lu ; un appareil d'avant l'ignore.
+   */
+  readonly hallOfFame?: readonly HallOfFameLine[];
+}
+
+/**
+ * Une ligne du Hall of Fame : un monde d'une saison passée, sa bannière gagnante avec ses APEX
+ * humains les mieux classés, et son meilleur APEX. Sans identifiant, place ni instant d'un joueur.
+ */
+export interface HallOfFameLine {
+  /** Le début de la saison, en millisecondes. */
+  readonly seasonStart: number;
+  readonly world: number;
+  /** La bannière qui a gagné ce monde ; `null` : aucune alliance n'avait d'APEX. */
+  readonly winner: {
+    readonly banner: BannerId;
+    readonly points: number;
+    /** Tous ses APEX humains ; `members` n'en montre que les mieux classés. */
+    readonly apexes: number;
+    readonly members: readonly FameApex[];
+  } | null;
+  /** Le meilleur APEX humain du monde ; `null` : aucun APEX humain. */
+  readonly champion: FameApex | null;
 }
 
 /** La politique des bannières, telle que le serveur la connaît. */
@@ -68,4 +93,16 @@ export interface Politics {
   readonly wars: readonly (readonly [BannerId, BannerId])[];
   /** Les voix reçues par chaque candidat (sa place), bannière par bannière. */
   readonly votes: Readonly<Partial<Record<BannerId, Readonly<Record<string, number>>>>>;
+}
+
+/** Un APEX humain au Hall of Fame. */
+export interface FameApex {
+  readonly name: string;
+  readonly lineage: ApexLineage;
+  readonly banner: BannerId | null;
+  readonly points: number;
+  /** Ses rencontres gagnées. */
+  readonly won: number;
+  /** Son rang au tournoi de son monde, organismes simulés compris. */
+  readonly rank: number;
 }

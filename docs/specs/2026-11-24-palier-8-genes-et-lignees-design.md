@@ -5,6 +5,12 @@ l'évolution pour avoir une attaque plus diversifiée » ; « Oui, palier 8 »),
 par l'agent et à régler en jouant. Repris de l'ancien jeu : les quatre familles de mutations
 et la règle « trois gènes d'une même famille ouvrent une lignée ».
 
+> **Remplacée en partie par l'ADR 0112** (`docs/specs/2026-12-15-genes-en-grille-design.md`,
+> 15/12/2026) : plus de mutations tirées au sort, une grille de gènes où l'on en prend deux par
+> ligne ; les cellules filles de rang 2 ne demandent plus de gènes, seulement leur palier et
+> leur rang. Les lignées (trois gènes d'une famille) restent. Les points 3 et 4 de « Ce que le
+> joueur vit » et la règle « Mêler ou se spécialiser » ci-dessous ne valent plus.
+
 ## Ce que le joueur vit
 
 1. Après sa première récompense de ligue (jour 5 au plus tôt) : **« Vos gènes dessinent une

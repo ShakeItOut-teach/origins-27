@@ -4,34 +4,19 @@
  * libellés lus au lecteur d'écran) et choisit le médaillon montré en détail. Le composant
  * `ResearchTree` ne fait que dessiner ce qu'il reçoit.
  */
-import {
-  drillBonus,
-  drillMaxLevel,
-  drillOffer,
-  evolutionBonus,
-  familyGenes,
-  researchOffer,
-} from "@o27/core";
+import { drillBonus, drillMaxLevel, drillOffer, evolutionBonus, researchOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import {
-  BALANCE,
-  DRILL_IDS,
-  EVOLUTION_BRANCHES,
-  EVOLUTION_IDS,
-  GENE_FAMILIES,
-  MUTATION_IDS,
-  STAT_NAME_KEYS,
-} from "@o27/data";
-import type { DrillId, EvolutionBranch, EvolutionId, MutationId, StatId, TextKey } from "@o27/data";
+import { BALANCE, DRILL_IDS, EVOLUTION_BRANCHES, EVOLUTION_IDS, STAT_NAME_KEYS } from "@o27/data";
+import type { DrillId, EvolutionBranch, EvolutionId, StatId, TextKey } from "@o27/data";
 import { missingText } from "./organelle-needs";
 import { translate } from "./text";
 import type { Lang } from "./text";
 
 /** Le pictogramme dans le médaillon : il dit le rôle de la branche (charte, § 7). */
-export type TreeGlyph = "attack" | "shield" | "harvest" | "speed" | "heart" | "gene";
+export type TreeGlyph = "attack" | "shield" | "harvest" | "speed" | "heart";
 
 /** La forme d'un médaillon. Deux états se distinguent par la forme, jamais par la teinte seule. */
-export type TreeLook = "open" | "blocked" | "running" | "maxed" | "owned" | "missing";
+export type TreeLook = "open" | "blocked" | "running" | "maxed";
 
 export interface TreeNode<Id extends string = string> {
   readonly id: Id;
@@ -186,59 +171,6 @@ export function drillTree(state: PlayerState, lang: Lang): Tree<DrillId> {
   };
 }
 
-function geneNode(state: PlayerState, lang: Lang, id: MutationId): TreeNode<MutationId> {
-  const owned = state.mutations.includes(id);
-  const name = translate(lang, `mutation.${id}.name`);
-  return {
-    id,
-    name,
-    level: owned ? 1 : 0,
-    max: 1,
-    look: owned ? "owned" : "missing",
-    glyph: "gene",
-    tag: owned ? translate(lang, "tree.gene.tag") : null,
-    caption: null,
-    label: fillText(translate(lang, owned ? "tree.gene.owned" : "tree.gene.missing"), { name }),
-    testId: `gene-${id}`,
-  };
-}
-
-/**
- * Les gènes. Avant le palier des familles : une seule branche, celle des gènes portés (aucun :
- * pas d'arbre). Ensuite : une branche par famille, avec les gènes qui manquent encore.
- */
-export function geneTree(state: PlayerState, lang: Lang, families: boolean): Tree<MutationId> {
-  const trunk = translate(lang, "label.genome");
-  if (!families) {
-    const nodes = state.mutations.map((id) => geneNode(state, lang, id));
-    const name = translate(lang, "rub.genes");
-    const branch = { id: "genes", name, testId: "gene-list", count: null, countLabel: null };
-    return { trunk, branches: nodes.length === 0 ? [] : [{ ...branch, nodes }] };
-  }
-  const total = BALANCE.genes.lineageGenes;
-  return {
-    trunk,
-    branches: GENE_FAMILIES.map((family) => {
-      const owned = familyGenes(state, family);
-      const name = translate(lang, `family.${family}.name`);
-      return {
-        id: family,
-        name,
-        testId: `family-${family}`,
-        count: fillText(translate(lang, "tree.genes.count"), { n: owned, m: total }),
-        countLabel: fillText(translate(lang, "tree.genes.countLabel"), {
-          family: name,
-          n: owned,
-          m: total,
-        }),
-        nodes: MUTATION_IDS.filter((id) => BALANCE.mutations[id].family === family).map((id) =>
-          geneNode(state, lang, id),
-        ),
-      };
-    }),
-  };
-}
-
 /**
  * Le médaillon montré en détail. Celui que le joueur a touché, s'il est encore dans l'arbre ;
  * sinon celui qui s'exprime, sinon le premier que l'on peut lancer, sinon le premier porté,
@@ -255,7 +187,6 @@ export function chosenNode<Id extends string>(
     pick((node) => node.id === touched) ??
     pick((node) => node.look === "running") ??
     pick((node) => node.look === "open") ??
-    pick((node) => node.look === "owned") ??
     nodes[0] ??
     null
   );

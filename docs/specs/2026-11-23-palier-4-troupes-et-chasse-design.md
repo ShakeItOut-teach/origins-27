@@ -6,6 +6,12 @@ Date : 2026-11-23 · État : **validé par le propriétaire**
 > ci-dessous est remplacée : une chasse ne se décide plus par un tirage, mais par la force et les
 > choix du joueur, comme un combat. Les parties « Ce que le joueur vit » et « L'issue » décrivent
 > la règle d'aujourd'hui ; « Trois points discutés » garde l'histoire de l'ancienne.
+>
+> **Mise à jour du 15/12/2026 (ADR 0112).** Les protéines ne paient plus de mutation : les gènes
+> se prennent dans une grille, en sucre, deux par ligne, aux paliers 2, 8 et 11
+> (`docs/specs/2026-12-15-genes-en-grille-design.md`). Le point 6 de « Ce que le joueur vit »,
+> la « nouvelle mutation » payée en protéines, la ligne « Mutation suivante » des chiffres et la
+> cible « deuxième mutation le premier jour » ne valent plus.
 
 Au palier 3, le joueur choisit où envoyer un filament. Au palier 4, il prend son premier
 **risque** : lever des cellules filles et les envoyer chasser. C'est aussi le premier pas vers

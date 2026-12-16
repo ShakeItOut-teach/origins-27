@@ -2,7 +2,7 @@
 // en-têtes, appels à la base (dans l'ordre, avec leurs arguments) et travaux « après la
 // réponse ». Ces tests ont été écrits d'après `supabase/functions/jeu/index.ts` avant que sa
 // logique ne passe ici : ils prouvent que le remaniement n'a rien changé.
-import { CROWD_MAX_TAKEN, DAY_MS } from "@o27/core";
+import { CROWD_MAX_TAKEN, DAY_MS, HALL_OF_FAME_LINES, HALL_OF_FAME_MEMBERS } from "@o27/core";
 import {
   BALANCE,
   CHEAT,
@@ -76,7 +76,12 @@ describe("/etat", () => {
     const reply = await t.post("etat", { info: INFO });
     expect(reply.status).toBe(200);
     expect(reply.headers).toEqual(JSON_HEADERS);
-    expect(reply.body).toMatchObject({ status: "done", created: true, state: { tier: 0 } });
+    expect(reply.body).toMatchObject({
+      status: "done",
+      created: true,
+      // Aucune saison finie : le Hall of Fame part vide, avec la foule (ADR 0111).
+      state: { tier: 0, crowd: { hallOfFame: [] } },
+    });
     expect(t.db.calls[1]).toEqual(TOKEN("etat"));
     expect(t.db.calls[2]).toEqual({
       kind: "from",
@@ -92,6 +97,7 @@ describe("/etat", () => {
       "prendre_place",
       "monde_de",
       "lire_foule_du_monde",
+      "lire_palmares",
       "enregistrer",
       "sanction_a_voir",
       "montrer_vitrine",
@@ -111,6 +117,10 @@ describe("/etat", () => {
     expect(t.db.argsOf("monde_de")).toEqual([{ p_saison: 1, p_joueur: "joueur-1" }]);
     expect(t.db.argsOf("lire_foule_du_monde")).toEqual([
       { p_saison: 1, p_monde: 1, p_taille: BALANCE.world.organisms, p_prises: CROWD_MAX_TAKEN },
+    ]);
+    // Le Hall of Fame des saisons passées part avec la foule, borné par le moteur (ADR 0111).
+    expect(t.db.argsOf("lire_palmares")).toEqual([
+      { p_limite: HALL_OF_FAME_LINES, p_membres: HALL_OF_FAME_MEMBERS },
     ]);
     const written = t.db.argsOf("enregistrer")[0];
     expect(written).toMatchObject({

@@ -7,6 +7,8 @@ import {
   BalanceSchema,
   FOSSIL_AGES,
   FOSSIL_IDS,
+  GENE_FAMILIES,
+  GENE_ROWS,
   GESTURE_KEEP_DAYS,
   GESTURE_MAX,
   GESTURES,
@@ -40,6 +42,7 @@ import {
   PIGMENT_IDS,
   PigmentHuesSchema,
 } from "./index";
+import { gridIsFull } from "./gene-grid";
 
 describe("table de déblocage", () => {
   it("les paliers se suivent à partir de 0", () => {
@@ -167,8 +170,29 @@ describe("équilibrage", () => {
     expect([...traits].sort()).toEqual([...TRAIT_IDS].sort());
   });
 
-  it("il y a plus de mutations que de choix proposés", () => {
-    expect(MUTATION_IDS.length).toBeGreaterThan(BALANCE.mutationOffer.choices);
+  it("la grille des gènes : quatre gènes par ligne, un par famille, et des gènes à écarter", () => {
+    for (let row = 1; row <= GENE_ROWS; row += 1) {
+      const families = MUTATION_IDS.filter((id) => BALANCE.mutations[id].row === row).map(
+        (id) => BALANCE.mutations[id].family,
+      );
+      expect([...families].sort()).toEqual([...GENE_FAMILIES].sort());
+    }
+    expect(BALANCE.geneGrid.perRow).toBeLessThan(GENE_FAMILIES.length);
+    // La première ligne s'ouvre avec l'ordre qui la choisit (B-23) : jamais plus bas.
+    const opens = UNLOCKS.find((unlock) => unlock.orders.includes("chooseGenes"))?.tier;
+    expect(BALANCE.geneGrid.rowTiers[0]).toBe(opens);
+  });
+
+  it("l'exemple du propriétaire suit la grille : métabolisme rapide, division rapide, dormance", () => {
+    expect(BALANCE.mutations.fastMetabolism.row).toBe(1);
+    expect(BALANCE.mutations.quickDivision.row).toBe(2);
+    expect(BALANCE.mutations.dormancy.row).toBe(3);
+  });
+
+  it("la grille refuse une ligne qui manque d'une famille", () => {
+    const broken = { ...BALANCE.mutations, thrift: { ...BALANCE.mutations.thrift, row: 1 } };
+    expect(gridIsFull(broken)).toBe(false);
+    expect(gridIsFull(BALANCE.mutations)).toBe(true);
   });
 });
 

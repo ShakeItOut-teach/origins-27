@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import type { ApexAnnounceSheet as ApexAnnounceNow } from "./ApexAnnounceSheet";
 import type { ApexSheet as ApexSheetNow, MuseumSheet as MuseumSheetNow } from "./ApexSheets";
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
 import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
@@ -6,11 +7,13 @@ import { createPart } from "../game/lazyPart";
 import type { GazetteSheet as GazetteSheetNow } from "./GazetteSheet";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { MapView as MapViewNow } from "./MapView";
+import type { MutationChoice as MutationChoiceNow } from "./MutationChoice";
 import { OnDemand } from "./OnDemand";
 import type { ResearchView as ResearchViewNow } from "./ResearchView";
 import type { RivalsView as RivalsViewNow } from "./RivalsView";
 import type { SanctionSheet as SanctionSheetNow } from "./SanctionSheet";
 import type { StatsPanel as StatsPanelNow } from "./StatsPanel";
+import type { TournamentSection as TournamentSectionNow } from "./TournamentSection";
 import { StillPlate } from "./StillPlate";
 
 /**
@@ -18,6 +21,9 @@ import { StillPlate } from "./StillPlate";
  * premier chargement reste léger. Chacun garde le nom et les propriétés de l'écran qu'il porte.
  */
 
+const apexAnnounce = createPart(() =>
+  import("./ApexAnnounceSheet").then((module) => module.ApexAnnounceSheet),
+);
 const apexSheet = createPart(() => import("./ApexSheets").then((module) => module.ApexSheet));
 const museumSheet = createPart(() => import("./ApexSheets").then((module) => module.MuseumSheet));
 const cellCanvas = createPart(() =>
@@ -31,6 +37,9 @@ const linkArrival = createPart(() =>
   import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
 );
 const mapView = createPart(() => import("./MapView").then((module) => module.MapView));
+const mutationChoice = createPart(() =>
+  import("./MutationChoice").then((module) => module.MutationChoice),
+);
 const researchView = createPart(() =>
   import("./ResearchView").then((module) => module.ResearchView),
 );
@@ -39,6 +48,9 @@ const sanctionSheet = createPart(() =>
   import("./SanctionSheet").then((module) => module.SanctionSheet),
 );
 const statsPanel = createPart(() => import("./StatsPanel").then((module) => module.StatsPanel));
+const tournamentSection = createPart(() =>
+  import("./TournamentSection").then((module) => module.TournamentSection),
+);
 
 /**
  * La planche vivante de la cellule : PixiJS est lourd. Pendant qu'il arrive, le champ du
@@ -60,6 +72,11 @@ export function CellCanvas(props: ComponentProps<typeof CellCanvasNow>) {
       )}
     />
   );
+}
+
+/** La fenêtre qui annonce l'APEX, la dernière ligne de gènes prise (ADR 0112). */
+export function ApexAnnounceSheet(props: ComponentProps<typeof ApexAnnounceNow>) {
+  return <OnDemand part={apexAnnounce} props={props} sheet />;
 }
 
 /** La course à l'APEX : elle n'existe qu'à partir de son palier. */
@@ -95,6 +112,11 @@ export function MapView(props: ComponentProps<typeof MapViewNow>) {
   return <OnDemand part={mapView} props={props} />;
 }
 
+/** La fenêtre des premiers gènes : elle n'existe qu'à partir de son palier (ADR 0112). */
+export function MutationChoice(props: ComponentProps<typeof MutationChoiceNow>) {
+  return <OnDemand part={mutationChoice} props={props} sheet />;
+}
+
 /**
  * L'onglet Évoluer, ses arbres et ses aides repliées : il n'existe qu'à partir de son palier
  * (ADR 0062).
@@ -116,4 +138,9 @@ export function StatsPanel(props: ComponentProps<typeof StatsPanelNow>) {
 /** La fenêtre d'une sanction : elle ne sert qu'au joueur sanctionné (R-142d2). */
 export function SanctionSheet(props: ComponentProps<typeof SanctionSheetNow>) {
   return <OnDemand part={sanctionSheet} props={props} sheet />;
+}
+
+/** Le tournoi des APEX, sur l'écran de fermeture : il ne sert qu'après la fermeture (ADR 0111). */
+export function TournamentSection(props: ComponentProps<typeof TournamentSectionNow>) {
+  return <OnDemand part={tournamentSection} props={props} />;
 }

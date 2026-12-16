@@ -1,0 +1,11 @@
+/*
+ * La planche d'une lignée d'APEX en grand (ApexEngraving.tsx) : encadrée d'un filet sur le
+ * papier, comme dans la fiche de la lignée, sur toute la largeur de sa case.
+ */
+.apex-engraving {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1200 / 760;
+  border: 1px solid var(--ink);
+  background: var(--paper) var(--paper-grain);
+}

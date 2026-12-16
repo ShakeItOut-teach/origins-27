@@ -36,16 +36,6 @@
   color: var(--ink-soft);
 }
 
-/* La gravure, petite, encadrée d'un filet comme dans la fiche de la lignée. */
-.apex-journal-figure,
-.gazette-landed-figure {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1200 / 760;
-  border: 1px solid var(--ink);
-  background: var(--paper) var(--paper-grain);
-}
-
 .apex-journal-who {
   display: grid;
   min-width: 0;

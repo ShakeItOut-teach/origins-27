@@ -114,13 +114,14 @@ export function troopRefusal(state: PlayerState, troop: TroopId): OrderErrorCode
   // Un rang que la recherche au Réticulum n'a pas encore ouvert : il n'existe pas encore.
   if (!rankAcquired(state, troop)) return "locked";
   const path = pathOf(troop);
-  if (path === null) return "geneMissing";
+  // Son palier pas encore atteint : elle n'existe pas encore non plus.
+  if (path === null) return "locked";
   // Une autre branche prise à cette fourche : celle-ci est fermée pour la saison.
   return state.paths[forkOf(path)] === null ? "locked" : "pathClosed";
 }
 
 /**
- * Une cellule fille apparaît-elle dans le Centrosome ? À son palier, une fois son rang acquis au
+ * Une cellule fille apparaît-elle dans le Centrosome, et peut-elle naître ? À son palier, une fois son rang acquis au
  * Réticulum (lot 3) ; et, pour une troupe de branche, seulement si le joueur a pris sa branche :
  * une branche fermée n'existe plus à l'écran.
  */

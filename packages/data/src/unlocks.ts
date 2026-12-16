@@ -43,7 +43,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     condition: { counter: "organellesBuilt", atLeast: 3 },
     minDay: null,
     ui: ["bricksCounter", "upgradeButton", "mutationChoice", "creatureTraits"],
-    orders: ["upgrade", "chooseMutation"],
+    orders: ["upgrade", "chooseMutation", "chooseGenes"],
   },
   {
     tier: 3,
@@ -161,8 +161,8 @@ export const UNOPENED_ORDERS: readonly OrderType[] = ["choosePath"];
 /**
  * Ce que chaque bâtiment abrite (ADR 0104, décision 3A) : passé le palier, l’ordre demande
  * encore ce bâtiment au niveau 1. Le moteur, le serveur et l’interface lisent cette table ;
- * un refus nomme ce qui manque. La mutation offerte (`chooseMutation`) ne demande rien : elle
- * mène le tutoriel au palier 3 ; relâcher son compagnon reste toujours possible ; les autres
+ * un refus nomme ce qui manque. La première ligne de la grille des gènes (`chooseGenes`) ne
+ * demande rien : elle mène le tutoriel au palier 3 ; les suivantes demandent le Plasmide (ADR 0112) ; relâcher son compagnon reste toujours possible ; les autres
  * ordres d’alliance suivent l’appartenance à une bannière.
  */
 export const ORDER_HOMES: Readonly<Partial<Record<OrderType, OrganelleId>>> = {

@@ -38,6 +38,17 @@ export function troopAttack(troop: TroopId, kind: PreyKind, foe: FoePaths = NO_P
     : countered(BALANCE.troops[troop].power, counter);
 }
 
+/**
+ * Ce que vaut une cellule à l'attaque contre un adversaire qui n'est pas une proie (le tournoi des
+ * APEX, ADR 0111) : le contre de branche quand il y en a un, sinon sa puissance, sans bonus de
+ * sorte de proie.
+ */
+export function troopStrike(troop: TroopId, foe: FoePaths): number {
+  const counter = counterPercent(troop, foe);
+  const power = BALANCE.troops[troop].power;
+  return counter === null ? power : countered(power, counter);
+}
+
 /** Ce que vaut une cellule en défense contre un adversaire : le contre de branche, s'il y en a un. */
 export function troopDefense(troop: TroopId, foe: FoePaths = NO_PATHS): number {
   const counter = counterPercent(troop, foe);

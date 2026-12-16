@@ -13,9 +13,10 @@ import { freezeFirst } from "./freeze";
 import type { FreezeDeps } from "./freeze";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
-import { chosenMutation } from "./mutationShare";
+import { chosenGenes } from "./mutationShare";
 import { plannedNotifications } from "./notify";
 import { countFirst, readPodium } from "./podium";
+import { readTournament } from "./tournament";
 import { pendingSanction } from "./sanction";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
@@ -113,6 +114,12 @@ export async function playPodium(deps: PlayDeps, playerId: string): Promise<Game
   return readPodium(deps, playerId);
 }
 
+/** Le tournoi des APEX du monde du joueur, après un pas de la clôture (ADR 0111). */
+export async function playTournament(deps: PlayDeps, playerId: string): Promise<GameResponse> {
+  await closeFirst(deps, playerId);
+  return readTournament(deps, playerId);
+}
+
 export async function playState(
   deps: PlayDeps,
   playerId: string,
@@ -182,9 +189,9 @@ export async function playOrder(
       p_joueur: take.player,
     });
   }
-  // Une mutation choisie compte dans la part des espèces de la saison (QV-18).
-  const picked = chosenMutation(reply);
-  if (picked !== null) {
+  // Les gènes pris comptent dans la part des espèces de la saison (QV-18) : deux au plus, une
+  // ligne de la grille (ADR 0112), donc deux appels au plus.
+  for (const picked of chosenGenes(reply)) {
     later(deps, "noter_mutation", {
       p_saison: deps.seasonId,
       p_mutation: picked.mutation,

@@ -50,12 +50,17 @@ export type GameEvent =
       readonly level: number;
     }
   | { readonly type: "tierReached"; readonly at: number; readonly tier: number }
+  /**
+   * Les gènes pris dans une ligne de la grille (ADR 0112), dans l'ordre du joueur, et ce que la
+   * ligne a coûté, en millionièmes de sa ressource. La dernière ligne annonce l'APEX.
+   */
   | {
-      readonly type: "mutationOffered";
+      readonly type: "genesChosen";
       readonly at: number;
-      readonly options: readonly MutationId[];
+      readonly row: number;
+      readonly genes: readonly MutationId[];
+      readonly price: number;
     }
-  | { readonly type: "mutationChosen"; readonly at: number; readonly mutation: MutationId }
   | {
       readonly type: "expeditionSent";
       readonly at: number;
@@ -109,7 +114,6 @@ export type GameEvent =
       readonly losses: number;
       readonly cancelled: boolean;
     }
-  | { readonly type: "mutationBought"; readonly at: number; readonly price: number }
   | {
       readonly type: "chestOpened";
       readonly at: number;

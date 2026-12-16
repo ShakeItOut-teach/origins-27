@@ -1,0 +1,33 @@
+/*
+ * L'APEX en unité de combat (ADR 0116) : sa vignette (`public/apex/icon/`, 64 px, déjà recadrée
+ * sur l'animal et tournée tête à droite) dans une case carrée de cellule fille (20, 24 ou 32 px,
+ * G-05).
+ */
+/*
+ * Le cerne d'os : un trait net, sans flou, autour d'une gravure posée sur la planche noire. Quatre
+ * ombres sans rayon, ce n'est pas un halo (G-30). Gardé ici plutôt que dans `tokens.css` : seuls
+ * les écrans de l'APEX en unité le lisent, et il ne pèse pas sur le premier chargement (F-15).
+ */
+.apex-unit {
+  --bone-ring: drop-shadow(0.6px 0 0 var(--bone)) drop-shadow(-0.6px 0 0 var(--bone))
+    drop-shadow(0 0.6px 0 var(--bone)) drop-shadow(0 -0.6px 0 var(--bone));
+}
+
+.apex-unit .glyph {
+  display: block;
+}
+
+.apex-unit-figure {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * Sur la planche noire, la gravure perd son trait d'encre : un cerne couleur d'os la détache du
+ * fond (choix du propriétaire du 15/12/2026 : « 2, cerne couleur d'os »). Mêmes lieux que les
+ * icônes gravées qui passent en couleur d'os (`Glyph.css`).
+ */
+:is(.is-on, .is-open, .slot, .troop-march) .apex-unit-figure {
+  filter: var(--bone-ring);
+}

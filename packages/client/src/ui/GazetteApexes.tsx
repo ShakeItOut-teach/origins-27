@@ -1,15 +1,10 @@
 import type { ApexEntry, GazetteNews } from "@o27/core";
-import type { ApexLineage, TextKey } from "@o27/data";
-import { apexFigureSrc } from "../game/apexFigure";
+import type { TextKey } from "@o27/data";
 import { apexName, newsText } from "../game/gazetteText";
 import { formatOrdinal, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { ApexEngraving } from "./ApexEngraving";
 import "./GazetteApexes.css";
-
-/** La gravure d'une lignée (ADR 0065), la même que dans sa fiche ; son nom la dit à côté. */
-function LineageFigure({ lineage, className }: { lineage: ApexLineage; className: string }) {
-  return <img className={className} src={apexFigureSrc(lineage)} alt="" loading="lazy" />;
-}
 
 /**
  * La une de la Gazette. Quand une lignée prend pied sur la terre ferme, c'est elle qui fait la
@@ -35,7 +30,7 @@ export function GazetteHeadline({
   }
   return (
     <div className="gazette-landed" data-lineage={headline.lineage}>
-      <LineageFigure lineage={headline.lineage} className="gazette-landed-figure" />
+      <ApexEngraving lineage={headline.lineage} />
       <p className="gazette-headline" data-testid="gazette-headline">
         {text}
       </p>
@@ -46,7 +41,8 @@ export function GazetteHeadline({
 /**
  * Le journal des APEX : « la récompense est l'inscription dans le journal du server » (cahier du
  * 14/12). Chaque lignée sortie des eaux cette saison, du premier arrivé au dernier : sa place, sa
- * gravure, son nom, sa lignée et son jour. Personne encore : une phrase le dit.
+ * gravure, son nom, sa lignée et son jour. Personne encore : une phrase le dit. Dessous, le
+ * journal annonce le tournoi des APEX de la fermeture (ADR 0111).
  */
 export function ApexJournal({
   lang,
@@ -72,7 +68,7 @@ export function ApexJournal({
               data-testid="gazette-apex"
             >
               <span className="apex-journal-place">{formatOrdinal(entry.place, lang)}</span>
-              <LineageFigure lineage={entry.lineage} className="apex-journal-figure" />
+              <ApexEngraving lineage={entry.lineage} />
               <span className="apex-journal-who">
                 <span className="apex-journal-name">{apexName(lang, entry)}</span>
                 <small>{t(`lineage.${entry.lineage}.name`)}</small>
@@ -84,6 +80,9 @@ export function ApexJournal({
           ))}
         </ol>
       )}
+      <p className="sheet-role" data-testid="gazette-tournament">
+        {t("gazette.tournament")}
+      </p>
     </section>
   );
 }

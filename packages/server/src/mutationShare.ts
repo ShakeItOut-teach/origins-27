@@ -1,6 +1,6 @@
 /**
- * La part des espèces par mutation (QV-18, ADR 0082) : sous une mutation proposée, « 38 % des
- * espèces l'ont choisie cette saison ». Ne comptent que les joueurs, par leurs ordres acceptés
+ * La part des espèces par mutation (QV-18, ADR 0082) : sous un gène de la grille (ADR 0112),
+ * « 38 % des espèces l'ont choisi cette saison ». Ne comptent que les joueurs, par leurs ordres acceptés
  * (les rivaux simulés n'ont pas de mutation, règle B-26). Personne n'est nommé, et rien ne se
  * montre sous `MUTATION_SHARE.minPlayers` joueurs ayant choisi.
  */
@@ -12,21 +12,22 @@ import { json, serverError } from "./http";
 import type { GameResponse } from "./http";
 import type { OrderReply } from "./service";
 
-/** Une mutation que le joueur vient de choisir, et si c'est sa première de la saison. */
+/** Un gène que le joueur vient de prendre, et si c'est le premier de sa saison. */
 export interface MutationPick {
   readonly mutation: MutationId;
   readonly first: boolean;
 }
 
-/** La mutation qu'un ordre vient de faire choisir ; rien pour un refus ni pour un ordre rejoué. */
-export function chosenMutation(reply: OrderReply): MutationPick | null {
-  if (reply.status !== "done" || !reply.outcome.ok || reply.replayed === true) return null;
-  for (const event of reply.outcome.events) {
-    if (event.type === "mutationChosen") {
-      return { mutation: event.mutation, first: reply.state.mutations.length === 1 };
-    }
-  }
-  return null;
+/**
+ * Les gènes qu'un ordre vient de faire prendre, deux au plus (une ligne de la grille) ; aucun pour
+ * un refus ni pour un ordre rejoué. Le premier gène de la saison fait entrer le joueur au total.
+ */
+export function chosenGenes(reply: OrderReply): MutationPick[] {
+  if (reply.status !== "done" || !reply.outcome.ok || reply.replayed === true) return [];
+  const event = reply.outcome.events.find((entry) => entry.type === "genesChosen");
+  if (event?.type !== "genesChosen") return [];
+  const before = reply.state.mutations.length - event.genes.length;
+  return event.genes.map((mutation, index) => ({ mutation, first: before + index === 0 }));
 }
 
 /** Ce que lit l'appareil : la part de chaque mutation, en pour cent, au-delà du seuil seulement. */

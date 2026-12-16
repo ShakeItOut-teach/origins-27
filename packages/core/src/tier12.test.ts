@@ -14,7 +14,7 @@ import {
   maxLevelOf,
   partyOf,
   serializeState,
-  troopUnlocked,
+  troopShown,
 } from "./index";
 import type { PlayerState } from "./index";
 import { SAVE_V26 } from "./saves.fixture";
@@ -74,8 +74,8 @@ describe("palier 12 : la course à l'APEX", () => {
     expect(open.tier).toBe(12);
     expect(maxLevelOf(open, "vacuole")).toBe(20);
     // Le rang 5 vient de la recherche au Réticulum (lot 3), plus d'une date.
-    expect(troopUnlocked(open, "eurypterid")).toBe(false);
-    expect(troopUnlocked({ ...before, troopRank: 5 }, "eurypterid")).toBe(true);
+    expect(troopShown(open, "eurypterid")).toBe(false);
+    expect(troopShown({ ...before, troopRank: 5 }, "eurypterid")).toBe(true);
     expect(apexOffer(open).blocked).toBeNull();
   });
 
@@ -212,9 +212,9 @@ describe("palier 12 : la course à l'APEX", () => {
     const early = land(player(18));
     expect(early.apex?.place).toBe(1);
     expect(early.chests.some((entry) => entry.kind === "apex")).toBe(false);
-    // Tout au rang 20 au jour 24, le jour du grand pilleur (ADR 0108, 12A) : il prend pied au
-    // jour 25, avec les premiers organismes simulés, et garde une place parmi les dix premiers.
-    const due = player(24);
+    // Tout au rang 20 au jour 25, le jour du grand pilleur avec six gènes (ADR 0108 12A, ADR
+    // 0112) : il prend pied au jour 26, avec les premiers organismes simulés, parmi les dix premiers.
+    const due = player(25);
     const landed = land(due);
     const place = apexArrivals(due, due.now + RULES.hours * HOUR) + 1;
     expect(landed.apex?.place).toBe(place);
@@ -257,12 +257,12 @@ describe("palier 12 : la course à l'APEX", () => {
   it("la lignée de la terre ferme suit les gènes du joueur", () => {
     const base = player(21);
     const with_ = (mutations: MutationId[]) => apexLineage({ ...base, mutations });
-    expect(with_(["voracity", "harpoon", "swarming"])).toBe("tyrannosaur");
-    expect(with_(["voracity", "harpoon", "flagellum"])).toBe("dromaeosaur");
+    expect(with_(["digestivePouch", "harpoon", "swarming"])).toBe("tyrannosaur");
+    expect(with_(["digestivePouch", "harpoon", "flagellum"])).toBe("dromaeosaur");
     expect(with_(["thickWall", "armorPlates", "dormancy"])).toBe("ankylosaur");
-    expect(with_(["thickWall", "armorPlates", "voracity"])).toBe("triceratops");
+    expect(with_(["thickWall", "armorPlates", "digestivePouch"])).toBe("triceratops");
     expect(with_(["swiftCilia", "quickDivision", "flagellum"])).toBe("pterosaur");
-    expect(with_(["fastMetabolism", "digestivePouch", "thrift"])).toBe("brachiosaur");
+    expect(with_(["fastMetabolism", "voracity", "thrift"])).toBe("brachiosaur");
     for (const lineage of [with_([]), with_(["thrift"])]) expect(APEX_LINEAGES).toContain(lineage);
   });
 });
