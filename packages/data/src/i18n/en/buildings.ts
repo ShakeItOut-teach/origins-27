@@ -25,8 +25,10 @@ export const enBuildings = {
   "refusal.missingJoin": ", ",
   "refusal.missingMoreOne": "and one more",
   "refusal.missingMore": "and {n} more",
-  "building.houses": "Found here",
+  "building.arrivalOpen": "Open",
   "gesture.buildingHomeLink": "Organelle sheet: “Found here” tapped",
+  "gesture.buildingToHome": "Organelle tapped: its page opened",
+  "gesture.arrivalBand": "Arrival band tapped: the sheet opened",
   "gesture.missingBuildingLink": "Refusal: missing organelle tapped",
   "gesture.missingMoreLink": "Refusal: “and n more” tapped",
 } as const;

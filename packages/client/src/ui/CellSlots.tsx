@@ -12,7 +12,7 @@ import { OrganelleGlyph } from "./OrganelleGlyph";
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
-  /** Ouvre la fiche du bâtiment touché. */
+  /** Le bâtiment touché : il mène à sa page, ou ouvre sa fiche (ADR 0125). */
   readonly onPick: (id: OrganelleId) => void;
 }
 

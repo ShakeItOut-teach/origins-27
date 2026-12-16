@@ -11,6 +11,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { AllianceSheet } from "./AllianceSheet";
+import { ArrivalBand } from "./ArrivalBand";
 import type { AlliancePart } from "./AllianceSheet";
 import { CalendarSheet } from "./CalendarSheet";
 import { ContestSheet } from "./ContestSheet";
@@ -49,6 +50,8 @@ interface Props {
   readonly onOpenOrganelle: (id: OrganelleId) => void;
   /** La rubrique « Stock », montée ailleurs : elle garde la mémoire de ce qui est nouveau. */
   readonly stock: ReactNode;
+  /** Le bâtiment touché dans la cellule pour arriver ici : son bandeau, en haut (ADR 0125). */
+  readonly arrival: OrganelleId | null;
 }
 
 /** Une page d'onglet n'a pas de croix : on la quitte par la barre des onglets. */
@@ -81,6 +84,15 @@ export function TabPages(props: Props) {
         onPick={props.onRubric}
         docked={place.tab === "map"}
       />
+      {props.arrival !== null && (
+        <ArrivalBand
+          state={state}
+          lang={lang}
+          id={props.arrival}
+          onOpen={props.onOpenOrganelle}
+          overMap={place.tab === "map"}
+        />
+      )}
       {PAGES[rubric](props, rubric)}
     </PageFrame.Provider>
   );
@@ -155,7 +167,6 @@ function Research(props: Props & { readonly part: ResearchPart }) {
         props.onOrder(order);
       }}
       onOpenStore={props.onOpenStore}
-      onOpenOrganelle={props.onOpenOrganelle}
     />
   );
 }

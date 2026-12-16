@@ -1,72 +1,112 @@
 /**
- * Ce qu'abrite chaque bâtiment, et l'onglet qui l'accueille (ADR 0104, décision 3A) : toucher
- * un bâtiment dans la cellule devient un autre chemin vers ce que contiennent les onglets. Seuls
- * les onglets et rubriques déjà ouverts sont proposés (complexité progressive).
+ * La page de chaque bâtiment (ADR 0104, décision 3A ; ADR 0125) : toucher un bâtiment bâti dans
+ * la cellule mène tout droit à ce qu'il abrite. En arrivant, un bandeau en haut de la page dit
+ * son nom et son niveau ; le toucher ouvre sa fiche, où on le monte. Seules les pages déjà
+ * ouvertes sont proposées (complexité progressive) : sans page, le toucher ouvre la fiche.
  */
+import { maxLevelOf } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import type { OrganelleId, TextKey } from "@o27/data";
 import { noteGesture } from "./gestures";
 import { settlePlace } from "./tabs";
-import type { ResearchPart } from "./research";
 import type { Place, Rubric, Tab, TabsContext } from "./tabs";
 
-/** Une maison : un onglet, et sa rubrique quand l'onglet en a plusieurs à viser. */
-type Home = readonly [Tab, Rubric | null];
+/** Une page : un onglet, et la rubrique visée. */
+type Home = readonly [Tab, Rubric];
 
-/** La table de l'ADR 0104 : le Noyau, la Centrale, la Fabrique et le Centrosome n'ont que leur fiche. */
+/** La page d'un bâtiment, toujours à une rubrique. */
+export interface HomePlace extends Place {
+  readonly rubric: Rubric;
+}
+
+/**
+ * La table de l'ADR 0104, dans l'ordre où les chercher : le Noyau, la Mitochondrie, le Ribosome
+ * et le Centrosome n'ont que leur fiche. Les Cils, l'appareil de Golgi et le Lysosome mènent à la
+ * carte de l'océan, jamais à ses événements ou à son calendrier (ADR 0125).
+ */
 const HOMES: Readonly<Record<OrganelleId, readonly Home[]>> = {
   nucleus: [],
   mitochondrion: [],
   ribosome: [],
   nursery: [],
   vacuole: [["quests", "stock"]],
-  cilia: [["map", null]],
-  golgi: [["map", null]],
-  lysosome: [["map", null]],
+  cilia: [["map", "chart"]],
+  golgi: [["map", "chart"]],
+  lysosome: [["map", "chart"]],
   wall: [["rivals", "defense"]],
   receptor: [["rivals", "rivals"]],
   reticulum: [["evolve", "troops"]],
+  // Avant les évolutions, ses gènes.
   plasmid: [
     ["evolve", "cell"],
     ["evolve", "genes"],
   ],
   symbiosome: [["evolve", "companion"]],
-  junctions: [["alliance", null]],
+  junctions: [["alliance", "news"]],
 };
 
-const RESEARCH_PARTS: readonly string[] = [
-  "cell",
-  "troops",
-  "genes",
-  "companion",
-] satisfies ResearchPart[];
-const isResearchPart = (rubric: Rubric): rubric is ResearchPart => RESEARCH_PARTS.includes(rubric);
-
-/** Un chemin de la fiche vers un onglet : où il mène, et son nom. */
-export interface HomeLink {
-  readonly place: Place;
-  readonly name: TextKey;
-}
-
-/** Le nom du chemin : la page de l'onglet Évoluer dit son titre, plus clair que sa rubrique. */
-function homeName(tab: Tab, rubric: Rubric | null): TextKey {
-  if (rubric === null) return `tab.${tab}`;
-  if (tab === "evolve" && isResearchPart(rubric)) return `research.title.${rubric}`;
-  return `rub.${rubric}`;
-}
-
-/** Les chemins ouverts depuis la fiche de ce bâtiment, pour ce joueur. */
-export function buildingHomes(id: OrganelleId, context: TabsContext): HomeLink[] {
-  return HOMES[id].flatMap(([tab, rubric]) => {
+/**
+ * La page où mène ce bâtiment à ce niveau : sa première page ouverte. `null` quand il n'en a
+ * pas, qu'aucune n'est ouverte, ou qu'il n'est pas encore bâti (sa fiche le bâtit).
+ */
+export function buildingPage(
+  id: OrganelleId,
+  level: number,
+  context: TabsContext,
+): HomePlace | null {
+  if (level <= 0) return null;
+  for (const [tab, rubric] of HOMES[id]) {
     const shown = settlePlace({ tab, rubric }, context);
-    const reached = shown.tab === tab && (rubric === null || shown.rubric === rubric);
-    if (!reached) return [];
-    const name = homeName(tab, rubric);
-    return [{ place: rubric === null ? { tab, rubric: null } : shown, name }];
-  });
+    if (shown.tab === tab && shown.rubric === rubric) return { tab, rubric };
+  }
+  return null;
 }
 
-/** Un lien « On y trouve » touché : il est compté (règle C-17), puis mène à l’onglet. */
-export function followHome(place: Place, onGo: (place: Place) => void): void {
-  noteGesture("buildingHomeLink");
-  onGo(place);
+/** Une arrivée : le bâtiment touché, et la page où il a mené. */
+export interface Arrival {
+  readonly id: OrganelleId;
+  readonly place: Place;
+}
+
+/** Ce que fait le toucher d'un bâtiment : ouvrir un onglet à sa rubrique, ou une fiche. */
+export interface TouchWays {
+  readonly go: (tab: Tab, rubric: Rubric) => void;
+  readonly open: (id: OrganelleId) => void;
+}
+
+/**
+ * Un bâtiment touché dans la cellule : il mène à sa page, compté (règle C-17), et rend
+ * l'arrivée ; sans page, il ouvre sa fiche, comme avant, et rend `null`.
+ */
+export function touchBuilding(
+  state: PlayerState,
+  id: OrganelleId,
+  ways: TouchWays,
+): Arrival | null {
+  const context = { tier: state.tier, inAlliance: state.alliance !== null };
+  const place = buildingPage(id, state.organelles[id], context);
+  if (place === null) {
+    ways.open(id);
+    return null;
+  }
+  noteGesture("buildingToHome");
+  ways.go(place.tab, place.rubric);
+  return { id, place };
+}
+
+/** L'arrivée encore montrée : seulement sur la page où le bâtiment a mené. */
+export function arrivalHere(arrival: Arrival | null, here: Place): Arrival | null {
+  if (arrival === null) return null;
+  return arrival.place.tab === here.tab && arrival.place.rubric === here.rubric ? arrival : null;
+}
+
+/** Le bandeau d'arrivée touché : il est compté (règle C-17), puis ouvre la fiche du bâtiment. */
+export function followArrival(id: OrganelleId, open: (id: OrganelleId) => void): void {
+  noteGesture("arrivalBand");
+  open(id);
+}
+
+/** Le verbe du bandeau : « Améliorer » ; au plus haut niveau, la fiche ne fait que s'ouvrir. */
+export function arrivalVerb(state: PlayerState, id: OrganelleId): TextKey {
+  return state.organelles[id] >= maxLevelOf(state, id) ? "building.arrivalOpen" : "action.upgrade";
 }

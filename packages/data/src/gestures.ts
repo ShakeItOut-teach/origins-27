@@ -41,7 +41,11 @@ import { UPDATE_GESTURES } from "./updates";
  * jour ouverte (ADR 0100, point 8). `autoHarvestNotice` : la fenêtre de la récolte automatique ouverte en
  * l’activant ; `autoHarvestUnderstood` : « J’ai compris » coché, elle ne s’ouvrira plus sur cet
  * appareil (ADR 0101). `buildingHomeLink` : un lien « On y trouve » de la fiche d’un bâtiment touché,
- * qui mène à l’onglet qui l’accueille ; `missingBuildingLink` : un bâtiment nommé par le refus
+ * qui mène à l’onglet qui l’accueille ; ce lien n’existe plus depuis l’ADR 0125, le nom reste pour
+ * les sites encore ouverts dans leur version d’avant et pour relire les totaux déjà comptés.
+ * `buildingToHome` : un bâtiment touché dans la cellule, qui mène tout droit à sa page ;
+ * `arrivalBand` : le bandeau d’arrivée de cette page touché, qui ouvre la fiche du bâtiment
+ * (ADR 0125) ; `missingBuildingLink` : un bâtiment nommé par le refus
  * « Il vous manque » touché, qui ouvre sa fiche (ADR 0104) ; `missingMoreLink` : son « et n autres »
  * touché, qui mène à la liste complète (course à l’APEX). `rankPathLink` : au Centrosome, le
  * chemin du rang suivant des cellules filles touché, qui mène à sa recherche au Réticulum (lot 3).
@@ -114,6 +118,8 @@ export const GESTURES = [
   "autoHarvestNotice",
   "autoHarvestUnderstood",
   "buildingHomeLink",
+  "buildingToHome",
+  "arrivalBand",
   "missingBuildingLink",
   "missingMoreLink",
   "rankPathLink",

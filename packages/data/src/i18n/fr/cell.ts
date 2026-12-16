@@ -154,10 +154,8 @@ export const frCell = {
   "research.title.troops": "Recherche militaire",
   "research.title.genes": "Vos gènes",
   "research.title.companion": "Votre compagnon",
-  "research.open": "Ouvrir",
   "research.helpFold": "Comment ça marche ?",
   "research.helpFoldMark": "?",
-  "research.notBuilt": "pas encore construit",
   "research.cell.text":
     "Le niveau du {o:plasmid} fixe jusqu’où chaque évolution peut aller. Une seule évolution s’exprime à la fois.",
   "research.genes.text":

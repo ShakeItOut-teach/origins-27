@@ -25,8 +25,10 @@ export const frBuildings = {
   "refusal.missingJoin": ", ",
   "refusal.missingMoreOne": "et un autre",
   "refusal.missingMore": "et {n} autres",
-  "building.houses": "On y trouve",
+  "building.arrivalOpen": "Ouvrir",
   "gesture.buildingHomeLink": "Fiche d’un organite\u00A0: «\u00A0On y trouve\u00A0» touché",
+  "gesture.buildingToHome": "Organite touché\u00A0: sa page ouverte",
+  "gesture.arrivalBand": "Bandeau d’arrivée touché\u00A0: la fiche ouverte",
   "gesture.missingBuildingLink": "Refus\u00A0: organite manquant touché",
   "gesture.missingMoreLink": "Refus\u00A0: «\u00A0et n autres\u00A0» touché",
 } as const;

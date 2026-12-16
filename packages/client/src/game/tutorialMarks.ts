@@ -17,8 +17,13 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   slotNucleus: id("slot-nucleus"),
   slotRibosome: id("slot-ribosome"),
   slotNursery: id("slot-nursery"),
-  slotWall: id("slot-wall"),
+  // La Paroi mène à la défense (ADR 0125) : visée seulement sur la cellule ouverte, jamais cachée
+  // sous un autre onglet, où l'onglet Cellule y ramène.
+  slotWall: `.lens:not(.is-aside) ${id("slot-wall")}`,
   sheetAction: id("sheet-action"),
+  // Le bandeau d'arrivée en haut de la page où un bâtiment a mené : il ouvre sa fiche.
+  arrivalBand: id("building-arrival"),
+  cellTab: id("tab-cell"),
   // Le lien du refus « Il vous manque : Plasmide 1 », qui ouvre la fiche de l'organite (ADR 0104).
   missingOrganelle: `button${startsWith("need-")}`,
   // Un gène de la première ligne pas encore touché, dans la fenêtre ou dans la grille : un second

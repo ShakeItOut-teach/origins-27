@@ -154,10 +154,8 @@ export const enCell = {
   "research.title.troops": "Military research",
   "research.title.genes": "Your genes",
   "research.title.companion": "Your companion",
-  "research.open": "Open",
   "research.helpFold": "How does it work?",
   "research.helpFoldMark": "?",
-  "research.notBuilt": "not built yet",
   "research.cell.text":
     "The level of the {o:plasmid} sets how far each evolution can go. Only one evolution is expressed at a time.",
   "research.genes.text":

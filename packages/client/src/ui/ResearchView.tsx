@@ -1,6 +1,5 @@
-import { genomeLevel } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import type { Order, OrganelleId, TextKey } from "@o27/data";
+import type { Order, TextKey } from "@o27/data";
 import { useId, useState } from "react";
 import { helpOnVisit, researchHelp, researchParts, toggleHelp } from "../game/research";
 import type { OpenHelp, ResearchPart } from "../game/research";
@@ -12,7 +11,6 @@ import { DrillPanel } from "./DrillPanel";
 import { EvolutionPanel } from "./EvolutionPanel";
 import { GenesPanel } from "./GenesPanel";
 import { HelpFold } from "./HelpFold";
-import { OrganelleGlyph } from "./OrganelleGlyph";
 import { PageHead } from "./PageHead";
 import { RankResearch } from "./RankResearch";
 import "./ResearchView.css";
@@ -26,8 +24,6 @@ interface Props {
   readonly families: boolean;
   readonly onOrder: (order: Order) => void;
   readonly onOpenStore: () => void;
-  /** Ouvre la fiche d'un organite, sur la cellule. */
-  readonly onOpenOrganelle: (id: OrganelleId) => void;
 }
 
 /**
@@ -36,18 +32,8 @@ interface Props {
  * gènes et le compagnon : une rubrique à la fois,
  * choisie dans la rangée des rubriques de l'onglet (ADR 0062).
  */
-export function ResearchView({
-  state,
-  lang,
-  part,
-  families,
-  onOrder,
-  onOpenStore,
-  onOpenOrganelle,
-}: Props) {
+export function ResearchView({ state, lang, part, families, onOrder, onOpenStore }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  // Les évolutions s'expriment au Plasmide (ADR 0104, décision 5A).
-  const plasmid = genomeLevel(state);
   // L'aide repliée de la rubrique se referme quand on change de rubrique : l'état est remis à
   // jour pendant le rendu, sans attendre un effet (`helpOnVisit`).
   const [helpOpen, setHelpOpen] = useState<OpenHelp>(null);
@@ -79,26 +65,7 @@ export function ResearchView({
           )}
         </div>
         {part === "cell" && (
-          <>
-            <button
-              type="button"
-              className="research-lab"
-              data-testid="research-plasmid"
-              onClick={() => {
-                onOpenOrganelle("plasmid");
-              }}
-            >
-              <OrganelleGlyph id="plasmid" />
-              <span>
-                <strong>{t("organelle.plasmid.name")}</strong>
-                {plasmid > 0
-                  ? ` · ${t("label.level")} ${String(plasmid)}`
-                  : ` · ${t("research.notBuilt")}`}
-              </span>
-              <span className="research-lab-go">{t("research.open")} →</span>
-            </button>
-            <EvolutionPanel state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
-          </>
+          <EvolutionPanel state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
         )}
         {part === "troops" && (
           <>

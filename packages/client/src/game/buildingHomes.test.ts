@@ -1,6 +1,16 @@
+import { createPlayer, maxLevelOf } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import { ORGANELLE_IDS } from "@o27/data";
+import type { OrganelleId } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
-import { buildingHomes, followHome } from "./buildingHomes";
+import {
+  arrivalHere,
+  arrivalVerb,
+  buildingPage,
+  followArrival,
+  touchBuilding,
+} from "./buildingHomes";
+import type { Arrival } from "./buildingHomes";
 import { countGesturesOn, pendingGestures } from "./gestures";
 import type { Place } from "./tabs";
 
@@ -19,56 +29,108 @@ function memory() {
   };
 }
 
-const all = { tier: 12, inAlliance: true };
+/** Un joueur du palier 12, ce bâtiment au niveau donné (3 par défaut). */
+function player(id: OrganelleId, level = 3): PlayerState {
+  const base = createPlayer(7, 0, 1000, { worldSeed: 3, slot: 4 });
+  return { ...base, tier: 12, organelles: { ...base.organelles, [id]: level } };
+}
 
-describe("ce qu'abrite chaque bâtiment, et le chemin vers son onglet (ADR 0104)", () => {
-  it("mène les quatre nouveaux bâtiments à la rubrique qui les accueille", () => {
-    expect(buildingHomes("plasmid", all)).toEqual([
-      { place: { tab: "evolve", rubric: "cell" }, name: "research.title.cell" },
-      { place: { tab: "evolve", rubric: "genes" }, name: "research.title.genes" },
-    ]);
-    expect(buildingHomes("reticulum", all)).toEqual([
-      { place: { tab: "evolve", rubric: "troops" }, name: "research.title.troops" },
-    ]);
-    expect(buildingHomes("symbiosome", all)).toEqual([
-      { place: { tab: "evolve", rubric: "companion" }, name: "research.title.companion" },
-    ]);
-    expect(buildingHomes("junctions", all)).toEqual([
-      { place: { tab: "alliance", rubric: null }, name: "tab.alliance" },
-    ]);
+const allied = { tier: 12, inAlliance: true };
+const page = (id: OrganelleId, context = allied, level = 3) => buildingPage(id, level, context);
+
+describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
+  it("chaque bâtiment bâti mène à sa première page ouverte", () => {
+    expect(page("plasmid")).toEqual({ tab: "evolve", rubric: "cell" });
+    expect(page("reticulum")).toEqual({ tab: "evolve", rubric: "troops" });
+    expect(page("symbiosome")).toEqual({ tab: "evolve", rubric: "companion" });
+    expect(page("junctions")).toEqual({ tab: "alliance", rubric: "news" });
+    expect(page("wall")).toEqual({ tab: "rivals", rubric: "defense" });
+    expect(page("receptor")).toEqual({ tab: "rivals", rubric: "rivals" });
+    expect(page("vacuole")).toEqual({ tab: "quests", rubric: "stock" });
   });
 
-  it("garde les onglets des dix organites, la Paroi vers la défense, les Récepteurs vers les rivaux", () => {
-    expect(buildingHomes("wall", all)[0]?.place).toEqual({ tab: "rivals", rubric: "defense" });
-    expect(buildingHomes("receptor", all)[0]?.place).toEqual({ tab: "rivals", rubric: "rivals" });
-    expect(buildingHomes("vacuole", all)[0]?.place).toEqual({ tab: "quests", rubric: "stock" });
-    expect(buildingHomes("lysosome", all)[0]?.name).toBe("tab.map");
-    for (const id of ["nucleus", "mitochondrion", "ribosome", "nursery"] as const) {
-      expect(buildingHomes(id, all)).toEqual([]);
+  it("les Cils, l'appareil de Golgi et le Lysosome mènent à la carte, jamais à ses autres rubriques", () => {
+    for (const id of ["cilia", "golgi", "lysosome"] as const) {
+      expect(page(id), id).toEqual({ tab: "map", rubric: "chart" });
     }
   });
 
-  it("ne propose jamais un onglet ou une rubrique que le palier n'a pas ouverts", () => {
-    // Au palier 4, le Plasmide existe, mais pas encore les évolutions : seuls les gènes.
-    expect(buildingHomes("plasmid", { tier: 4, inAlliance: false })).toEqual([
-      { place: { tab: "evolve", rubric: "genes" }, name: "research.title.genes" },
-    ]);
-    // Sans alliance, l'onglet Alliance n'existe pas.
-    expect(buildingHomes("junctions", { tier: 12, inAlliance: false })).toEqual([]);
-    for (const id of ORGANELLE_IDS)
-      expect(buildingHomes(id, { tier: 0, inAlliance: false })).toEqual([]);
+  it("le Noyau, la Mitochondrie, le Ribosome et le Centrosome n'ont que leur fiche", () => {
+    for (const id of ["nucleus", "mitochondrion", "ribosome", "nursery"] as const) {
+      expect(page(id), id).toBeNull();
+    }
   });
-});
 
-describe("un lien « On y trouve » touché est compté (règle C-17)", () => {
-  it("ouvre l'onglet visé et compte `buildingHomeLink` à chaque toucher", () => {
+  it("une page que le palier n'a pas ouverte n'existe pas : la suivante, ou la fiche", () => {
+    // Au palier 4, le Plasmide existe, mais pas encore les évolutions : ses gènes.
+    expect(page("plasmid", { tier: 4, inAlliance: false })).toEqual({
+      tab: "evolve",
+      rubric: "genes",
+    });
+    // Sans alliance, l'onglet Alliance n'existe pas.
+    expect(page("junctions", { tier: 12, inAlliance: false })).toBeNull();
+    for (const id of ORGANELLE_IDS) expect(page(id, { tier: 0, inAlliance: false }), id).toBeNull();
+  });
+
+  it("un bâtiment pas encore bâti ouvre sa fiche, pour qu'on le bâtisse", () => {
+    for (const id of ORGANELLE_IDS) expect(page(id, allied, 0), id).toBeNull();
+  });
+
+  it("mène à la page, n'ouvre pas la fiche, et compte `buildingToHome`", () => {
     const shelf = memory();
     countGesturesOn(shelf);
     const went: Place[] = [];
-    const place: Place = { tab: "evolve", rubric: "genes" };
-    followHome(place, (to) => went.push(to));
-    followHome(place, (to) => went.push(to));
-    expect(went).toEqual([place, place]);
-    expect(pendingGestures(shelf)).toEqual({ buildingHomeLink: 2 });
+    const opened: OrganelleId[] = [];
+    const arrival = touchBuilding(player("wall"), "wall", {
+      go: (tab, rubric) => went.push({ tab, rubric }),
+      open: (id) => opened.push(id),
+    });
+    expect(went).toEqual([{ tab: "rivals", rubric: "defense" }]);
+    expect(opened).toEqual([]);
+    expect(arrival).toEqual({ id: "wall", place: { tab: "rivals", rubric: "defense" } });
+    expect(pendingGestures(shelf)).toEqual({ buildingToHome: 1 });
+  });
+
+  it("un bâtiment sans page ouvre sa fiche, sans rien compter de plus", () => {
+    const shelf = memory();
+    countGesturesOn(shelf);
+    const went: Place[] = [];
+    const opened: OrganelleId[] = [];
+    const ways = {
+      go: (tab: Place["tab"], rubric: NonNullable<Place["rubric"]>) => went.push({ tab, rubric }),
+      open: (id: OrganelleId) => opened.push(id),
+    };
+    expect(touchBuilding(player("mitochondrion"), "mitochondrion", ways)).toBeNull();
+    expect(touchBuilding(player("wall", 0), "wall", ways)).toBeNull();
+    expect(went).toEqual([]);
+    expect(opened).toEqual(["mitochondrion", "wall"]);
+    expect(pendingGestures(shelf)).toEqual({});
+  });
+});
+
+describe("le bandeau d'arrivée (ADR 0125)", () => {
+  const arrival: Arrival = { id: "golgi", place: { tab: "map", rubric: "chart" } };
+
+  it("n'est là que sur la page où le bâtiment a mené", () => {
+    expect(arrivalHere(arrival, { tab: "map", rubric: "chart" })).toBe(arrival);
+    expect(arrivalHere(arrival, { tab: "map", rubric: "events" })).toBeNull();
+    expect(arrivalHere(arrival, { tab: "cell", rubric: null })).toBeNull();
+    expect(arrivalHere(null, { tab: "map", rubric: "chart" })).toBeNull();
+  });
+
+  it("touché, il ouvre la fiche du bâtiment et compte `arrivalBand`", () => {
+    const shelf = memory();
+    countGesturesOn(shelf);
+    const opened: OrganelleId[] = [];
+    followArrival("golgi", (id) => opened.push(id));
+    expect(opened).toEqual(["golgi"]);
+    expect(pendingGestures(shelf)).toEqual({ arrivalBand: 1 });
+  });
+
+  it("dit « Améliorer » ; au plus haut niveau, seulement « Ouvrir »", () => {
+    const golgi = player("golgi");
+    expect(arrivalVerb(golgi, "golgi")).toBe("action.upgrade");
+    const top = player("golgi", maxLevelOf(golgi, "golgi"));
+    expect(arrivalVerb(top, "golgi")).toBe("building.arrivalOpen");
   });
 });

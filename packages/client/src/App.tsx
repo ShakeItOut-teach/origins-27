@@ -67,7 +67,6 @@ import { BattleSheet } from "./ui/BattleSheet";
 import type { BattleReport } from "./game/reportText";
 import { BuildQueue } from "./ui/BuildQueue";
 import { CellSlots } from "./ui/CellSlots";
-import { BuildingHomes } from "./ui/BuildingHomes";
 import { canAfford } from "./game/afford";
 import { OrganelleOpener } from "./game/organelleOpener";
 import { BuildingNote } from "./ui/BuildingNote";
@@ -104,6 +103,7 @@ import { useNewReports } from "./game/reports-seen";
 import { useReturnGate, useReturnNews } from "./game/useReturnNews";
 import { ReturnWindows } from "./ui/ReturnWindows";
 import { useMapTabOnFocus } from "./game/mapFocus";
+import { useBuildingArrival } from "./game/useBuildingArrival";
 
 interface Props {
   readonly store: GameStore;
@@ -320,11 +320,10 @@ export function App({
     community,
     here.tab === "alliance" || (here.tab === "rivals" && state.tier >= BALANCE.ocean.tier),
   );
-  /** La fiche d'un bâtiment, sur la cellule, depuis une page. */
-  const openOrganelle = (id: OrganelleId): void => {
-    go("cell");
-    setSelected(id);
-  };
+  // Les chemins vers un bâtiment (ADR 0125) : le toucher mène à sa page, sous son bandeau
+  // d'arrivée, ou à sa fiche ; la fiche s'ouvre sur la cellule, depuis n'importe quelle page.
+  const arrived = useBuildingArrival(state, here, { go, select: setSelected });
+  const openOrganelle = arrived.open;
   const openResearch = (next: ResearchPart): void => {
     setSelected(null);
     setAdvancedOpen(false);
@@ -598,6 +597,7 @@ export function App({
           onOpenStore={openStore}
           onOpenOrganelle={openOrganelle}
           stock={stock(true)}
+          arrival={arrived.id}
         />
         {here.rubric !== "stock" && show("stock") && stock(false)}
 
@@ -635,7 +635,7 @@ export function App({
             10 µm
           </span>
           {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
-          <CellSlots state={state} lang={lang} onPick={setSelected} />
+          <CellSlots state={state} lang={lang} onPick={arrived.touch} />
         </section>
         {here.tab === "cell" && (
           <>
@@ -957,7 +957,7 @@ interface SheetProps {
   readonly onGoFurther: () => void;
   /** Ouvre l'onglet Évoluer à la bonne rubrique. */
   readonly onResearch: (part: ResearchPart) => void;
-  /** Ferme la fiche et ouvre l'onglet qui accueille ce que le bâtiment abrite (ADR 0104). */
+  /** Ferme la fiche et ouvre l'onglet visé (la course à l'APEX, au plus haut niveau). */
   readonly onGo: (place: Place) => void;
   readonly onAct: (
     order: { type: "build"; organelle: OrganelleId } | { type: "upgrade"; organelle: OrganelleId },
@@ -1020,12 +1020,6 @@ function OrganelleSheet({
           </button>
         </div>
         {shape.roleFirst && <p className="sheet-role">{t(`organelle.${id}.role`)}</p>}
-        <BuildingHomes
-          id={id}
-          lang={lang}
-          context={{ tier: state.tier, inAlliance: state.alliance !== null }}
-          onGo={onGo}
-        />
         {shape.full && (
           <TroopPanel
             state={state}

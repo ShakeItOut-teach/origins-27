@@ -43,7 +43,6 @@ function page(part: ResearchPart, state: PlayerState, families = false): string 
       families,
       onOrder: () => undefined,
       onOpenStore: () => undefined,
-      onOpenOrganelle: () => undefined,
     }),
   );
 }
@@ -90,8 +89,9 @@ describe("l'onglet Évoluer, ses aides repliées", () => {
       /data-testid="missing-buildings"><span class="missing-buildings-lead">Il vous manque\u00A0: <\/span><span class="missing-buildings-item"><button[^>]*data-testid="need-plasmid"/g,
     );
     expect(refusals).toHaveLength(1);
-    // Le chemin vers le Plasmide, et plus vers le Noyau.
-    expect(html).toContain('data-testid="research-plasmid"');
+    // Le chemin vers le Plasmide : ce refus, en lien. Plus de bandeau permanent (ADR 0125), ni de
+    // chemin vers le Noyau.
+    expect(html).not.toContain('data-testid="research-plasmid"');
     expect(html).not.toContain('data-testid="research-nucleus"');
     expect(copies(html, "research.cell.text")).toBe(0);
   });

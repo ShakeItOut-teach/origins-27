@@ -44,6 +44,8 @@ export const TUTORIAL_MARKS = [
   "slotNursery",
   "slotWall",
   "sheetAction",
+  "arrivalBand",
+  "cellTab",
   "missingOrganelle",
   "mutation",
   "mutationTake",
@@ -175,7 +177,16 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
     steps: [at("rivals"), touch("rival"), touch("raidSend", "rival")],
   },
   { id: "Spy", ui: ["spy"], steps: [at("rivals"), touch("rival"), touch("spySend", "rival")] },
-  { id: "Defend", ui: ["defense"], steps: organelle("slotWall") },
+  {
+    id: "Defend",
+    ui: ["defense"],
+    // La Paroi bâtie mène à la défense : son bandeau d'arrivée ouvre la fiche, qui la monte
+    // (ADR 0125). Hors de la cellule, l'onglet Cellule y ramène.
+    steps: [
+      touch("slotWall", "cellTab"),
+      touch("sheetAction", "arrivalBand", "slotWall", "cellTab"),
+    ],
+  },
   { id: "Night", ui: ["protections"], steps: [at("defense"), touch("nightSet")] },
   { id: "Report", ui: [], chapter: 5, steps: [at("reports")] },
   { id: "Ocean", ui: ["worldMap"], steps: [at("map"), touch("worldOpen")] },
