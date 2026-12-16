@@ -50,11 +50,13 @@
  * microscope et la goutte se posent au même endroit, de la même taille. Passer d'un onglet à
  * l'autre ne fait plus sauter la cellule. La planche ne se centre plus selon ce qu'il y a
  * dessous (sa légende, la file des chantiers) : elle part du haut, à une distance qui ne dépend
- * que de l'écran, la moitié de la place qui reste une fois comptées la planche et sa légende.
- * La rangée des rubriques de la carte est fixe, en haut (ADR 0130) : elle ne pousse pas la goutte,
- * et la planche commence toujours sous elle, sur les deux onglets (`--lens-clear` : l'écart sous
- * les compteurs, la rangée et son filet, 56 px au plus). La bulle d'un repère, posée devant
- * elle, ne la déplace pas.
+ * que de l'écran : la moitié de la place qui reste une fois comptées la planche, sa légende et
+ * 56 px (la place de la rangée des rubriques quand elle était en bas, gardée pour que la planche
+ * ne bouge pas là où rien ne la couvre). La rangée est maintenant fixe, en haut (ADR 0130) : elle
+ * ne pousse pas la goutte, et sur un écran trop court pour elle (à l'ordinateur, un téléphone
+ * court), la planche descend juste assez pour commencer sous elle, sur les deux onglets
+ * (`--lens-clear` : l'écart sous les compteurs, la rangée et son filet, 56 px au plus). La bulle
+ * d'un repère, posée devant elle, ne la déplace pas.
  */
 .page:has(> .lens-cell:not(.is-aside)),
 .page:has(> .lens-drop:not([hidden])) {
@@ -71,7 +73,7 @@
     calc(
       (
           100dvh - var(--counters-room) - var(--space-4) - var(--tabs-room) - var(--space-5) -
-            min(89vw, 58vh, 520px, 100%) - 2 * var(--space-5)
+            56px - min(89vw, 58vh, 520px, 100%) - 2 * var(--space-5)
         ) /
         2
     )
