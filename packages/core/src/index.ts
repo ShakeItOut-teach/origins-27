@@ -91,6 +91,10 @@ export {
 export { nucleusNeeds, orderMissing, rotationRow } from "./rotation";
 export { rankAcquired, rankNeeds, rankResearchOffer } from "./troop-ranks";
 export type { RankResearchOffer } from "./troop-ranks";
+export { closedRanks } from "./closed-ranks";
+export type { ClosedRank } from "./closed-ranks";
+export { aliveParty, troopForce } from "./troop-force";
+export type { TroopForce } from "./troop-force";
 export {
   combatLossPercent,
   lossesFor,

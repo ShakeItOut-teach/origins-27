@@ -1,0 +1,116 @@
+// Ce que la tête du Centrosome montre de toutes les cellules filles (ADR 0131) : combien vivent,
+// à la maison comme en sortie, et leur attaque et leur défense mises ensemble. Le moteur fait
+// les sommes (règle F-01), l'écran ne fait que les écrire.
+import { BALANCE } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import {
+  MICRO,
+  applyOrder,
+  createPlayer,
+  partyDefense,
+  partyOf,
+  troopForce,
+  troopsOwned,
+} from "./index";
+import type { PlayerState } from "./index";
+import type { Escort, Hunt, Raid } from "./types";
+
+const T0 = 1_800_000_000_000;
+
+function home(): PlayerState {
+  const base = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
+  return { ...base, tier: 8, troops: partyOf({ hunter: 10, guardian: 2 }) };
+}
+
+const hunt: Hunt = {
+  prey: "h:1:1",
+  kind: "soft",
+  power: 1,
+  proteins: 0,
+  energy: 1,
+  restMs: 0,
+  party: partyOf({ hunter: 4 }),
+  startedAt: T0,
+  arrivesAt: T0 + 1,
+  resolveAt: T0 + 2,
+  returnsAt: T0 + 3,
+  outcome: { won: true, struck: false, losses: partyOf({ hunter: 1 }) },
+  cancelled: false,
+};
+
+const raid: Raid = {
+  rival: "r:1",
+  kind: "soft",
+  power: 1,
+  sugar: 0,
+  bricks: 0,
+  proteins: 0,
+  energy: 1,
+  restMs: 0,
+  party: partyOf({ toxic: 3 }),
+  startedAt: T0,
+  arrivesAt: T0 + 1,
+  resolveAt: T0 + 2,
+  returnsAt: T0 + 3,
+  outcome: null,
+  cancelled: false,
+};
+
+const escort: Escort = {
+  attack: "a1",
+  slot: 9,
+  party: partyOf({ armored: 5 }),
+  startedAt: T0,
+  arrivesAt: T0 + 1,
+  returnsAt: null,
+  losses: partyOf({ armored: 2 }),
+  held: true,
+};
+
+const power = (id: "hunter" | "guardian" | "toxic" | "armored"): number => BALANCE.troops[id].power;
+
+describe("la force de toutes les cellules filles (troopForce, ADR 0131)", () => {
+  it("à la maison : leur nombre, leur attaque et leur défense mises ensemble", () => {
+    const force = troopForce(home());
+    expect(force.count).toBe(12);
+    expect(force.attack).toBe(10 * power("hunter") + 2 * power("guardian"));
+    expect(force.defense).toBe(partyDefense(partyOf({ hunter: 10, guardian: 2 })));
+  });
+
+  it("en chasse, en attaque et en renfort, elles comptent ; les tombées au combat, non", () => {
+    const state = { ...home(), hunt, raid, escort };
+    const force = troopForce(state);
+    // 12 à la maison, 4 − 1 en chasse, 3 en attaque, 5 − 2 en renfort.
+    expect(force.count).toBe(12 + 3 + 3 + 3);
+    expect(force.attack).toBe(
+      13 * power("hunter") + 2 * power("guardian") + 3 * power("toxic") + 3 * power("armored"),
+    );
+    expect(force.defense).toBe(
+      partyDefense(partyOf({ hunter: 13, guardian: 2, toxic: 3, armored: 3 })),
+    );
+  });
+
+  it("celles qui vont naître ne comptent pas encore", () => {
+    const rich = {
+      ...home(),
+      organelles: { ...home().organelles, nursery: 3 },
+      resources: { sugar: 10_000 * MICRO, bricks: 10_000 * MICRO, proteins: 10_000 * MICRO },
+    };
+    const first = applyOrder(rich, { type: "trainTroop", troop: "hunter", count: 6 }, rich.now);
+    if (!first.ok) throw new Error(first.error);
+    const second = applyOrder(
+      first.state,
+      { type: "trainTroop", troop: "swift", count: 2 },
+      rich.now,
+    );
+    if (!second.ok) throw new Error(second.error);
+    expect(troopForce(second.state).count).toBe(12);
+    // `troopsOwned` les compte, elle : c'est toute la différence.
+    expect(troopsOwned(second.state)).toBe(12 + 6 + 2);
+  });
+
+  it("sans cellule fille : rien, et aucune force", () => {
+    const empty = { ...home(), troops: partyOf() };
+    expect(troopForce(empty)).toEqual({ count: 0, attack: 0, defense: 0 });
+  });
+});
