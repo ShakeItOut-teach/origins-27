@@ -9,6 +9,7 @@ import {
   partySize,
   raidOffer,
   reachableRivals,
+  troopShown,
   winChance,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
@@ -22,6 +23,7 @@ import {
   raidParty,
   raidTarget,
   SURE_PERCENT,
+  trainChoice,
 } from "./raider";
 
 const SEASON = 1_800_000_000_000;
@@ -113,6 +115,24 @@ describe("le rival que le robot choisit de piller", () => {
     expect(missing).toBeGreaterThan(0);
     const enough = { ...state, troops: { ...state.troops, carrier: missing } };
     expect(portersMissing(enough, T0)).toBe(0);
+  });
+
+  it("seul le grand pilleur fait naître ses Porteuses, une fois ouvertes ; les autres, leur cellule", () => {
+    // Étendues au présent, les Porteuses le faisaient mourir de faim (journal, 16/12/2026).
+    const open = { ...raider(0), tier: 8, troopRank: 2 };
+    expect(troopShown(open, "carrier")).toBe(true);
+    const usual = { troop: "hunter", most: Infinity };
+    expect(trainChoice(open, { raidsPerDay: 2 }, T0, "hunter")).toEqual(usual);
+    expect(trainChoice(open, { raidsPerDay: 6 }, T0, "hunter")).toEqual({
+      troop: "carrier",
+      most: portersMissing(open, T0),
+    });
+    const closed = raider(0);
+    expect(troopShown(closed, "carrier")).toBe(false);
+    expect(trainChoice(closed, { raidsPerDay: 6 }, T0, "hunter")).toEqual(usual);
+    // Assez de Porteuses : il revient à sa cellule habituelle.
+    const enough = { ...open, troops: { ...open.troops, carrier: portersMissing(open, T0) } };
+    expect(trainChoice(enough, { raidsPerDay: 6 }, T0, "hunter")).toEqual(usual);
   });
 
   it("une armée trop petite part tout entière", () => {

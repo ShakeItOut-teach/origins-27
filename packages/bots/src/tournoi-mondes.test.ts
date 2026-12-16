@@ -2,7 +2,8 @@
 // tournoi (`tournoi.test.ts`) ne joue qu'un monde : une retouche des gènes avait fait tomber le
 // grand pilleur de 85 % à 31 % des rencontres contre le présent sans qu'il échoue, parce que ce
 // monde-là restait gagné. Ici, plusieurs mondes, et toutes leurs paires. Mesuré le 16/12/2026
-// (journal d'équilibrage) : 14 et 16 paires sur 16 avec la règle de l'ADR 0124, 8 et 8 avant.
+// (journal d'équilibrage) : 16 et 16 paires sur 16 avec l'ADR 0124 (14 et 16 avec la seule règle
+// du butin, sans les Porteuses du robot), 8 et 8 avant.
 import { advance, seasonEndsAt, tournamentEntry, tournamentMeeting } from "@o27/core";
 import type { PlayerState, TournamentEntry } from "@o27/core";
 import { describe, expect, it } from "vitest";
