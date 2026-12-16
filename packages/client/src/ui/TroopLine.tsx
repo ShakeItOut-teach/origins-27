@@ -45,7 +45,7 @@ export function TroopLine({ state, lang, troop, owned: count, picked, alive, onP
         data-testid={`troop-pick-${troop}`}
         onClick={onPick}
       >
-        <span className="troop-line-head">
+        <span className="troop-line-head" data-testid={`troop-head-${troop}`}>
           <TroopIcon id={troop} size={24} alive={alive} />
           <span className="troop-line-name">{translate(lang, `troop.${troop}.name`)}</span>
           <TroopFigure
@@ -55,7 +55,7 @@ export function TroopLine({ state, lang, troop, owned: count, picked, alive, onP
             testId={`troop-${troop}`}
           />
         </span>
-        <span className="troop-line-figures">
+        <span className="troop-line-figures" data-testid={`troop-figures-${troop}`}>
           <TroopFigure glyph="attack" value={attack} voice={say("centro.voice.attack", attack)} />
           {showsDefense(state) && (
             <TroopFigure

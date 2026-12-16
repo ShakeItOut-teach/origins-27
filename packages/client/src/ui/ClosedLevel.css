@@ -1,17 +1,19 @@
 /* Un niveau de cellules filles encore fermé, au Centrosome (ADR 0131 ; ui/ClosedLevel.tsx). */
 
 /*
- * Un niveau fermé : ses silhouettes grises, chacune sous un petit cadenas, sans chiffre ; dessous,
- * ce qui manque. Gris par les couleurs de la gravure, pas par un filtre : le trait reste net.
+ * Un niveau fermé, sous un filet fin comme les autres lignes (G-49) : ses silhouettes grises, chacune
+ * sous un petit cadenas, avec son étiquette de niveau (G-06) ; dessous, ce qui manque. Gris par les
+ * couleurs de la gravure, pas par un filtre : le trait reste net.
  */
 .troop-closed {
   display: grid;
   gap: var(--space-1);
   padding: var(--space-2);
+  border-top: 1px solid var(--rule);
   border-left: 3px solid transparent;
 }
 
-.troop-closed.is-asked {
+.troop-closed[data-asked] {
   border-left-color: var(--madder);
 }
 
@@ -21,6 +23,7 @@
   gap: var(--space-1);
 }
 
+/* Fermée : le papier foncé cerclé de pointillés, comme un gène fermé (G-07, G-12). */
 .troop-closed-sign {
   position: relative;
   display: grid;
@@ -28,8 +31,11 @@
   width: var(--touch);
   height: var(--touch);
   padding: 0;
-  border: 0;
-  background: none;
+  border: var(--line);
+  border-style: dashed;
+  border-color: var(--ink-soft);
+  border-radius: var(--radius);
+  background: var(--paper-deep);
   color: var(--ink-soft);
   cursor: not-allowed;
 }
@@ -64,7 +70,7 @@
   font-size: var(--font-size-2);
 }
 
-.troop-closed.is-asked .troop-closed-why {
+.troop-closed[data-asked] .troop-closed-why {
   color: var(--ink);
 }
 
@@ -82,4 +88,9 @@
   flex: none;
   width: 20px;
   height: 20px;
+}
+
+.troop-closed-sign:focus-visible {
+  outline: 3px solid var(--prussian);
+  outline-offset: -3px;
 }

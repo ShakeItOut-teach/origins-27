@@ -1,20 +1,21 @@
 import { netRate, troopForce } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { useState } from "react";
 import { upkeepLabel } from "../game/centrosome";
 import { showsDefense } from "../game/centrosomeView";
-import { noteGesture } from "../game/gestures";
 import { fillText } from "../game/researchTree";
 import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { CentrosomeHelp } from "./CentrosomeHelp";
+import { HelpFoldButton } from "./HelpFold";
 import { ResourceIcon } from "./icons";
 import { TroopFigure } from "./TroopFigure";
-import "./HelpFold.css";
 
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
+  /** L'aide « ? » ouverte ; la page la garde ouverte d'un rendu à l'autre. */
+  readonly helpOpen: boolean;
+  readonly onHelp: () => void;
 }
 
 /**
@@ -23,8 +24,7 @@ interface Props {
  * défense (avec les rivaux), et le sucre qu'elles mangent par heure, en garance si la production
  * ne suit plus, avec des mots. À droite, le « ? » qui dit ce que veulent dire les signes.
  */
-export function TroopSummary({ state, lang }: Props) {
-  const [open, setOpen] = useState(false);
+export function TroopSummary({ state, lang, helpOpen, onHelp }: Props) {
   const force = troopForce(state);
   // Le moteur compte la crise de saison dans le gain net : on lit sa réponse (règle F-01).
   const starving = netRate(state, "sugar") < 0;
@@ -66,24 +66,16 @@ export function TroopSummary({ state, lang }: Props) {
           <ResourceIcon id="sugar" />
           {perHour}
         </span>
-        <button
-          type="button"
-          className={`help-fold${open ? " is-open" : ""}`}
-          aria-label={translate(lang, "centro.help.open")}
-          aria-expanded={open}
-          aria-controls={open ? "centro-help" : undefined}
-          data-testid="centro-help-open"
-          onClick={() => {
-            if (!open) noteGesture("foldHelpCentrosome");
-            setOpen(!open);
-          }}
-        >
-          <span className="help-fold-mark" aria-hidden="true">
-            {translate(lang, "research.helpFoldMark")}
-          </span>
-        </button>
+        <HelpFoldButton
+          lang={lang}
+          open={helpOpen}
+          onToggle={onHelp}
+          id="centro-help"
+          gesture="foldHelpCentrosome"
+          label={translate(lang, "centro.help.open")}
+        />
       </div>
-      {open && <CentrosomeHelp state={state} lang={lang} id="centro-help" />}
+      <CentrosomeHelp state={state} lang={lang} id="centro-help" open={helpOpen} />
       {starving && (
         <p className="troops-starving" data-testid="starving">
           {translate(lang, "state.starving")}

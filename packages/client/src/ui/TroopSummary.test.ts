@@ -29,7 +29,9 @@ function inCrisis(level: number, troops: number): PlayerState {
 }
 
 const html = (state: PlayerState) =>
-  renderToStaticMarkup(createElement(TroopSummary, { state, lang: "fr" }));
+  renderToStaticMarkup(
+    createElement(TroopSummary, { state, lang: "fr", helpOpen: false, onHelp: () => undefined }),
+  );
 
 describe("l'en-tête du Centrosome : les cellules filles mangent-elles trop ?", () => {
   it("pendant la crise, il le dit dès que le gain net de sucre passe sous zéro (règle F-01)", () => {

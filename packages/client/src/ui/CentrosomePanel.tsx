@@ -42,13 +42,23 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch }: Props) {
   // La cellule fille que le joueur a touchée ; la barre du bas montre ses boutons.
   const [chosen, setChosen] = useState<TroopId | null>(null);
   const [lot, setLot] = useState<Lot>(1);
+  const [helpOpen, setHelpOpen] = useState(false);
+  // Le niveau fermé dont une silhouette a été touchée : ce qui lui manque se marque.
+  const [asked, setAsked] = useState<number | null>(null);
   const picked = pickedTroop(shown, chosen);
   // Celle qu'on a choisie nage ; les autres qu'on peut faire naître battent (ADR 0107, choix 12A).
   const living = livingTroops(shown, picked);
 
   return (
     <div className="troops" data-testid="troops">
-      <TroopSummary state={state} lang={lang} />
+      <TroopSummary
+        state={state}
+        lang={lang}
+        helpOpen={helpOpen}
+        onHelp={() => {
+          setHelpOpen(!helpOpen);
+        }}
+      />
       <BirthQueue state={state} lang={lang} onOrder={onOrder} />
       <ul className="troop-list">
         {shown.map((id) => (
@@ -71,6 +81,8 @@ export function CentrosomePanel({ state, lang, onOrder, onResearch }: Props) {
             now={state.now}
             lang={lang}
             onResearch={onResearch}
+            asked={asked === level.rank}
+            onAsk={setAsked}
           />
         ))}
       </ul>

@@ -72,15 +72,11 @@ describe("les lots de la barre du bas (ADR 0131)", () => {
       100,
       maxTrainable(state, "hunter"),
     ]);
-    // Le joueur ne produit presque rien : ses gros lots comptent aussi `birthsOutrun` (ADR 0103).
-    expect(pendingGestures(shelf)).toMatchObject({
-      birthLotTen: 1,
-      birthLotHundred: 1,
-      birthLotMax: 1,
-    });
-    expect(Object.keys(pendingGestures(shelf)).some((key) => key.startsWith("birthLotO"))).toBe(
-      false,
-    );
+    // Ce joueur ne produit pas assez pour nourrir cent cellules de plus : ses gros lots comptent
+    // aussi `birthsOutrun` (ADR 0103), que `sendBirths` compte déjà et que l'on met à part ici.
+    const { birthsOutrun, ...lots } = pendingGestures(shelf);
+    expect(birthsOutrun).toBeGreaterThan(0);
+    expect(lots).toEqual({ birthLotTen: 1, birthLotHundred: 1, birthLotMax: 1 });
   });
 });
 

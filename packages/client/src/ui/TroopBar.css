@@ -59,6 +59,11 @@
   border-radius: 0 var(--radius) var(--radius) 0;
 }
 
+.troop-lot:focus-visible {
+  outline: 3px solid var(--prussian);
+  outline-offset: -3px;
+}
+
 .troop-lot[aria-pressed="true"] {
   background: var(--ink);
   color: var(--paper);

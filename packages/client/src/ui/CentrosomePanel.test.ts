@@ -71,8 +71,8 @@ describe("une cellule fille sur deux lignes, sans mots (ADR 0131)", () => {
 
   it("deux lignes : la tête (silhouette, nom, combien on en a), puis les signes et leurs chiffres", () => {
     const line = row(panel(state), "hunter");
-    expect(count(line, /class="troop-line-head"/g)).toBe(1);
-    expect(count(line, /class="troop-line-figures"/g)).toBe(1);
+    expect(count(line, /data-testid="troop-head-hunter"/g)).toBe(1);
+    expect(count(line, /data-testid="troop-figures-hunter"/g)).toBe(1);
     expect(line).toContain('aria-label="Vous en avez\u00A0: 0"');
     expect(line).toContain(`aria-label="Attaque\u00A0: ${String(BALANCE.troops.hunter.power)}"`);
     expect(line).toMatch(/aria-label="Défense\u00A0: \d+"/);
@@ -160,16 +160,17 @@ describe("la tête : toutes les cellules filles ensemble, comptées par le moteu
 
   it("un « ? » en tête, qui ouvre l'aide des signes", () => {
     const html = panel(player(true));
-    expect(html).toMatch(
-      /aria-label="Que disent ces signes\u00A0\?"[^>]*data-testid="centro-help-open"/,
-    );
+    expect(html).toMatch(/aria-label="Que disent ces signes\u00A0\?"[^>]*data-testid="help-fold"/);
     expect(html).toContain('aria-expanded="false"');
+    expect(html).toMatch(/<dl[^>]*id="centro-help"[^>]*hidden=""/);
   });
 });
 
 describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
   const help = (state: PlayerState): string =>
-    renderToStaticMarkup(createElement(CentrosomeHelp, { state, lang: "fr", id: "aide" }));
+    renderToStaticMarkup(
+      createElement(CentrosomeHelp, { state, lang: "fr", id: "aide", open: true }),
+    );
 
   it("chaque signe, avec sa phrase ; le cadenas seulement quand un niveau est fermé", () => {
     const early = help(player(true, 4));
@@ -180,6 +181,11 @@ describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
     expect(html).toContain('data-testid="centro-help-closed"');
     expect(html).toContain("Réticulum");
     expect(html).toContain('data-glyph="screen-lock"');
+    // Le cadenas de l'aide montre une cellule fille vraiment fermée pour ce joueur.
+    const sign = /data-testid="centro-help-closed"[^]*?<\/dt>/.exec(html)?.[0] ?? "";
+    expect(sign).toMatch(/data-troop-glyph="([a-z]+)"/);
+    const shown = /data-troop-glyph="([a-z]+)"/.exec(sign)?.[1] as TroopId;
+    expect(troopShown(player(true), shown)).toBe(false);
   });
 });
 
@@ -194,13 +200,13 @@ describe("les niveaux fermés, sous cadenas (ADR 0131, F-03, G-13, G-22)", () =>
     expect(html.indexOf("troop-closed-3")).toBeGreaterThan(html.lastIndexOf("troop-row-"));
   });
 
-  it("une silhouette fermée : un bouton éteint, sous un cadenas gravé, sans nom ni chiffre", () => {
+  it("une silhouette fermée : un bouton éteint, sous un cadenas gravé, avec son niveau, sans nom (G-06)", () => {
     const html = panel(player(true));
     const closed = /data-testid="troop-closed-3"[^]*?<\/li>/.exec(html)?.[0] ?? "";
     expect(count(closed, /aria-disabled="true"/g)).toBe(4);
     expect(count(closed, /data-glyph="screen-lock"/g)).toBe(4);
     expect(closed).toContain('aria-label="Cellule fille fermée, niveau 3"');
-    expect(closed).not.toContain('data-testid="troop-rank"');
+    expect(count(closed, /data-testid="troop-rank">3</g)).toBe(4);
     for (const troop of TROOP_IDS.filter((id) => troopLook(id).rank === 3)) {
       expect(closed).not.toContain(`Attaque`);
       expect(html).not.toContain(`data-testid="troop-row-${troop}"`);
@@ -225,7 +231,7 @@ describe("les niveaux fermés, sous cadenas (ADR 0131, F-03, G-13, G-22)", () =>
 describe("la barre du bas : un lot, son prix, « Naître × n » (ADR 0131)", () => {
   it("quatre lots, +1, +10, +100, Max ; celui choisi est pressé, le bouton dit combien", () => {
     const html = bar(player(true), "hunter", 10);
-    expect(count(html, /class="troop-lot"/g)).toBe(4);
+    expect(count(html, /data-testid="lot-(1|10|100|max)"/g)).toBe(4);
     expect(html).toMatch(/aria-pressed="true"[^>]*data-testid="lot-10"/);
     expect(html).toMatch(/data-testid="train-hunter">Naître × 10</);
     expect(html).toMatch(/aria-label="Le plus possible\u00A0: [\d\u202F\u00A0 ]+"/);

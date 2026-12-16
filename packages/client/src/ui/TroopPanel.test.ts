@@ -41,7 +41,8 @@ describe("le Centrosome sans texte : la gravure et la planche (ADR 0131, G-05, G
   });
 
   it("les lignes sont séparées d'un filet fin, pas encadrées", () => {
-    expect(rule(".troop-line,\n.troop-closed")).toContain("border-top: 1px solid var(--rule);");
+    expect(rule(".troop-line")).toContain("border-top: 1px solid var(--rule);");
+    expect(rule(".troop-closed")).toContain("border-top: 1px solid var(--rule);");
     expect(rule(".troop-pick")).toContain("border: 0;");
   });
 

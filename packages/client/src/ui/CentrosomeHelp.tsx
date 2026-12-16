@@ -1,6 +1,7 @@
+import { closedRanks } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { ReactNode } from "react";
-import type { TextKey } from "@o27/data";
+import type { TextKey, TroopId } from "@o27/data";
 import { helpItems } from "../game/centrosomeView";
 import type { HelpItem } from "../game/centrosomeView";
 import { fillText } from "../game/researchTree";
@@ -21,8 +22,11 @@ const KEYS: Readonly<Record<HelpItem, TextKey>> = {
   closed: "centro.help.closed",
 };
 
-/** Le signe que chaque ligne de l'aide explique ; la tête et le choix n'en ont pas. */
-function sign(item: HelpItem): ReactNode {
+/**
+ * Le signe que chaque ligne de l'aide explique ; la tête et le choix n'en ont pas. Le cadenas
+ * montre une cellule fille vraiment fermée pour ce joueur (la première du premier niveau fermé).
+ */
+function sign(item: HelpItem, closed: TroopId | undefined): ReactNode {
   switch (item) {
     case "owned":
     case "attack":
@@ -35,7 +39,7 @@ function sign(item: HelpItem): ReactNode {
     case "closed":
       return (
         <span className="troop-closed-sign">
-          <TroopIcon id="toxic" size={24} locked />
+          {closed !== undefined && <TroopIcon id={closed} size={24} />}
           <StatGlyph name="lock" />
         </span>
       );
@@ -54,13 +58,16 @@ export function CentrosomeHelp(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly id: string;
+  /** Fermée, l'aide reste dans la page, cachée : le « ? » la commande. */
+  readonly open: boolean;
 }) {
   const t = (key: TextKey): string => translate(props.lang, key);
+  const closed = closedRanks(props.state)[0]?.troops[0];
   return (
-    <dl className="centro-help" id={props.id} data-testid="centro-help">
+    <dl className="centro-help" id={props.id} hidden={!props.open} data-testid="centro-help">
       {helpItems(props.state).map((item) => (
         <div key={item} data-testid={`centro-help-${item}`}>
-          <dt>{sign(item)}</dt>
+          <dt>{sign(item, closed)}</dt>
           <dd>
             {item === "closed"
               ? fillText(t(KEYS.closed), { o: t("organelle.reticulum.name") })
