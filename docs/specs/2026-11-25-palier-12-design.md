@@ -89,5 +89,8 @@ jour) : sans cela, un bon joueur redevenait premier du serveur dès le jour 15.
 - Sortir des eaux change peu de chose : les événements rapportent deux fois plus (ADR 0115,
   décision 5) et chaque organite gagne un rang (décision 6) ; pas d'autre jeu sur la terre
   ferme, pas de lignée d'alliance qui « règne » comme l'annonçait l'ancien jeu.
+- Ce que gagne un APEX pour la suite (ADR 0115, décisions 2 à 4) n'est pas encore là : le
+  contour, l'icône de profil et le coin des 10 premiers sortis des eaux viendront dans un lot à
+  part, après le tournoi des APEX (BP-05) dont il reprend le Hall of Fame.
 - Le Muséum est gardé sur l'appareil, pas sur le serveur.
 - Chiffres jamais joués par de vrais joueurs.
