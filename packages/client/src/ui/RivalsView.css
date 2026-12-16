@@ -39,6 +39,10 @@
   opacity: 0.55;
 }
 
+.rival.is-target {
+  border-bottom-color: var(--iodine);
+}
+
 .rival.is-target .rival-name {
   color: var(--iodine);
 }
@@ -64,8 +68,8 @@
   margin: 0;
   box-sizing: content-box;
   padding: 2px;
-  border: 1px solid var(--ink);
-  border-radius: 50%;
+  border: var(--line);
+  border-radius: var(--radius);
   background: var(--paper);
 }
 
@@ -86,7 +90,7 @@
   gap: var(--space-1);
   min-width: 0;
   font-family: var(--font-title);
-  font-size: 23px;
+  font-size: var(--font-size-6);
   font-weight: 600;
 }
 
@@ -111,7 +115,7 @@
   gap: var(--space-1);
   align-items: center;
   color: var(--ink-soft);
-  font-size: 15px;
+  font-size: var(--font-size-3);
 }
 
 .rival-guard-shield {
@@ -140,5 +144,5 @@
   grid-column: 2 / 4;
   color: var(--ink-soft);
   font-family: var(--font-number);
-  font-size: 13px;
+  font-size: var(--font-size-2);
 }

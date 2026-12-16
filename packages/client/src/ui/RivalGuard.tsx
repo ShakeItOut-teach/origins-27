@@ -18,7 +18,7 @@ const SHIELD = rubricGlyph("defense", false);
  */
 export function RivalGuard({ human, value, lang }: Props) {
   return (
-    <span className="rival-guard">
+    <span className="rival-guard" data-testid="rival-guard">
       <span className="rival-guard-shield" aria-hidden="true">
         <Glyph name={SHIELD.name} layers={SHIELD.layers} />
       </span>

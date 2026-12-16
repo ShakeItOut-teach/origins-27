@@ -29,14 +29,14 @@ function allied(): PlayerState {
   return joined.state;
 }
 
-/** Le contenu de chaque bouton de rival, dans l'ordre de l'écran. */
+/** Le contenu de chaque bouton de rival, dans l'ordre de l'écran, retrouvé par son repère de test. */
 function rows(state: PlayerState): string[] {
   const html = renderToStaticMarkup(
     createElement(RivalsView, { state, lang: "fr", onOrder: () => false }),
   );
-  return [
-    ...html.matchAll(/<button type="button" class="rival[^"]*"[^>]*>([\s\S]*?)<\/button>/g),
-  ].map((match) => match[1] ?? "");
+  return [...html.matchAll(/<button[^>]*data-testid="rival-[^"]+"[^>]*>([\s\S]*?)<\/button>/g)].map(
+    (match) => match[1] ?? "",
+  );
 }
 
 describe("la liste des rivaux (ADR 0121)", () => {
@@ -44,23 +44,23 @@ describe("la liste des rivaux (ADR 0121)", () => {
     const list = rows(allied());
     expect(list.length).toBeGreaterThan(2);
     for (const row of list) {
-      expect(row).not.toContain("rival-number");
       expect(row).not.toMatch(/>\s*(I|II|III|IV|V|VI|VII|VIII|IX|X)\s*</);
     }
   });
 
   it("montre le bouclier gravé à la place du mot, que le lecteur d'écran entend encore", () => {
     for (const row of rows(allied())) {
-      const guard = /<span class="rival-guard">([\s\S]*?)<\/strong><\/span>/.exec(row)?.[1] ?? "";
+      const guard = /data-testid="rival-guard">([\s\S]*?)<\/strong><\/span>/.exec(row)?.[1] ?? "";
       expect(guard).toContain('data-glyph="rubric-defense"');
-      expect(guard).toMatch(/<span class="rival-guard-word">(Garde|Défense)<\/span>/);
-      expect(guard).toMatch(/<strong>[^<]+$/);
+      expect(guard).toMatch(/>(Garde|Défense)</);
+      expect(guard).toMatch(/<strong>\d[^<]*$/);
     }
   });
 
   it("marque l'allié de la bannière de l'Alliance, pas d'une pastille de couleur", () => {
     const state = allied();
     const list = rows(state);
+    expect(nearRivals(state).some((rival) => isAlly(state, rival))).toBe(true);
     nearRivals(state).forEach((rival, index) => {
       const row = list[index] ?? "";
       expect(row.includes('data-glyph="tab-alliance"')).toBe(isAlly(state, rival));

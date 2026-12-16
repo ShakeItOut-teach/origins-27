@@ -74,10 +74,8 @@ export const frAlliance = {
   "label.allianceOf": "Alliance",
 
   "relation.ally": "allié",
-  "relation.neutral": "neutre",
   "relation.enemy": "ennemi",
   "relation.ally.plural": "alliés",
-  "relation.neutral.plural": "neutres",
   "relation.enemy.plural": "ennemis",
   "leader.title": "Le chef de la bannière",
   "leader.opens": "Le vote du chef s’ouvre dans {t}.",

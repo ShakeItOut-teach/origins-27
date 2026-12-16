@@ -21,7 +21,8 @@ Le propriétaire a écrit, mot pour mot :
 1. **Plus de chiffre romain** devant le nom d'un rival dans la liste.
 2. **Le nom commence plus près de la vignette** : l'écart entre la vignette et le nom passe de
    12 à 8 px, et rien ne s'intercale plus entre eux. Dans la liste, la marque d'allié ou d'ennemi
-   se pose au coin de la vignette, sur une petite pastille de papier.
+   se pose au coin de la vignette, sur une petite étiquette de papier au filet, comme l'étiquette
+   de niveau d'un médaillon (G-06).
 3. **L'icône de l'ennemi à la place de la pastille de couleur.** La marque devant un nom devient une
    icône gravée de 20 px :
    - un ennemi porte la mire de la rubrique Rivaux ;
@@ -34,8 +35,15 @@ Le propriétaire a écrit, mot pour mot :
 
 4. **Le bouclier à la place du mot « Garde »** : le bouclier gravé de la rubrique Défense, puis le
    nombre. Le mot reste écrit pour le lecteur d'écran, caché à l'œil.
-5. **Le reste ne change pas** : la vignette, la taille du nom, les points de conduite, la durée
-   dessous.
+5. **Le reste ne change pas** : la vignette, les points de conduite, la durée dessous, la ligne
+   d'un rival visé (filet du bas et nom en gomme-gutte).
+
+## Ce qui change aussi, en passant
+
+- Le nom passe de 22 à 23 px, la taille la plus proche dans l'échelle de la charte (G-40).
+- La garde passe de 14 à 15 px, pour la même raison.
+- Le nom perd son interlettrage de 0,02 em : les titres n'en ont plus (ADR 0117).
+- Les textes « neutre » et « neutres » de la marque sont retirés : plus rien ne les dit.
 
 ## Lecture de Claude
 
@@ -52,7 +60,6 @@ Le propriétaire a écrit, mot pour mot :
   vignette, elle reste devant le nom.
 - Un neutre sans marque : c'est le cas de tout rival tant que le joueur n'a pas d'alliance, rien
   ne change donc pour lui.
-- Le nom passe de 22 à 23 px, la taille la plus proche de l'échelle de la charte (G-40).
 - Un nom trop long pour la ligne se coupe d'un « … » au lieu de passer sous la garde.
 - Les règles de la liste quittent `theme/app.css` pour `ui/RivalsView.css`, et celles de la marque
   pour `ui/RelationMark.css` (une feuille par écran, règle F-09) ; les deux blocs qui se
