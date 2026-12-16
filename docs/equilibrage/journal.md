@@ -3561,8 +3561,9 @@ présent) passent sans changement : le rang 21 ne vient qu'après le jour 24.
   qu'un ; ses réserves du soir baissent (2,9 M → 1,6 M), parce qu'il les dépense.
 
 **Ce qu'un joueur en ligne verra.** Une fois sa lignée sur la terre ferme, chaque organite peut
-monter au rang 21 ; la Vacuole 21 double sa réserve. Sous la mer, rien ne change (l'écran du
-rang 21 et du refus « sortir des eaux » reste à faire). Aucune saison réelle n'est ouverte
+monter au rang 21, avec son prix et sa durée ; la Vacuole 21 dit avant l'achat que sa réserve
+double. Sous la mer, au rang 20, la fiche refuse le rang 21 et dit le chemin, « sortir des eaux »,
+avec un lien vers la course à l'APEX (commit 084fd145). Aucune saison réelle n'est ouverte
 aujourd'hui.
 
 ## 2026-12-15 — Le tournoi des APEX réglé avec les robots (ADR 0111 ; plan BP-05, PR 3)
