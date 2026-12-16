@@ -11,7 +11,7 @@ export const frMap = {
   "state.restingFor": "Se regarnit · {t}",
   "state.noEnergy": "Pas assez d’énergie",
   "state.oneAtATime": "Une expédition à la fois",
-  "state.overflow": "Réserve trop pleine : une partie du butin sera perdue. Améliorez la Réserve.",
+  "state.overflow": "Réserve trop pleine : une partie du butin sera perdue. Améliorez la Réserve.",
   "loss.title": "Butin perdu",
   "loss.text": "La réserve était pleine. Améliorez la Réserve pour tout garder.",
 
@@ -23,7 +23,7 @@ export const frMap = {
   "action.migrate": "Remonter",
   "label.world": "L’océan",
   "label.you": "Votre cellule",
-  "label.backToCell": "Votre cellule : y retourner",
+  "label.backToCell": "Votre cellule : y retourner",
   "label.worldHint": "Agrandissez pour toucher un organisme ou un gisement.",
   "label.day": "Jour {n}",
   // Une espace insécable devant : dans une boîte flexible, une espace ordinaire serait mangée.
@@ -31,14 +31,14 @@ export const frMap = {
   "label.depth": "{n} m",
   "label.opensDay": "ouvre au jour {n}",
   "label.left": "Reste",
-  "label.shared": "Gisement commun : tous les organismes s’y servent. Il se vide.",
+  "label.shared": "Gisement commun : tous les organismes s’y servent. Il se vide.",
   "label.migrateToZone": "Remonter vers {zone}",
   "label.migrateAbout": "{science} · {text}",
   "state.zoneOpensDay": "Cette zone n’est pas encore ouverte. (ouvre au jour {n})",
   "label.migrateText":
-    "Plus près de la surface : gisements plus riches, rivaux mieux gardés. On ne redescend pas.",
+    "Plus près de la surface : gisements plus riches, rivaux mieux gardés. On ne redescend pas.",
   "state.depleted": "Épuisé",
-  "state.zoneClosed": "Trop haut pour vous : remontez d’abord.",
+  "state.zoneClosed": "Trop haut pour vous : remontez d’abord.",
   "state.migrateBusy": "Rappelez d’abord vos cellules.",
   "state.missing": "Il vous manque des ressources.",
   "state.surface":
@@ -80,7 +80,7 @@ export const frMap = {
   "label.cellsAway": "à {n} cases",
   "label.inRange": "Votre cellule est à sa portée.",
   "state.noEvents":
-    "Calme plat : aucun événement en cours dans les zones que vous pouvez atteindre.",
+    "Calme plat : aucun événement en cours dans les zones que vous pouvez atteindre.",
   "event.eruption.name": "Éruption sous-marine",
   "event.eruption.text":
     "Une cheminée s’ouvre au fond de l’eau. Autour d’elle, des gisements trois fois plus riches que d’habitude. Envoyez-y vos récoltes avant les autres.",
@@ -89,10 +89,10 @@ export const frMap = {
     "Le plancton explose. Ses gisements ne se vident pas, et toute récolte dans la zone rapporte moitié plus.",
   "event.leviathan.name": "Léviathan",
   "event.leviathan.text":
-    "Un prédateur géant rôde. Toutes les six heures, il frappe les cellules à sa portée : si votre défense cède, il dévore un dixième de vos cellules filles et de vos réserves. Le vaincre rapporte un coffre : énormément de protéines, de l’énergie et un accélérateur d’une heure.",
+    "Un prédateur géant rôde. Toutes les six heures, il frappe les cellules à sa portée : si votre défense cède, il dévore un dixième de vos cellules filles et de vos réserves. Le vaincre rapporte un coffre : énormément de protéines, de l’énergie et un accélérateur d’une heure.",
   "event.anoxia.name": "Zone sans oxygène",
   "event.anoxia.text":
-    "L’oxygène disparaît. Les cellules de la zone produisent 30 % de moins, et leurs gardes faiblissent d’autant : c’est le moment de les attaquer.",
+    "L’oxygène disparaît. Les cellules de la zone produisent 30 % de moins, et leurs gardes faiblissent d’autant : c’est le moment de les attaquer.",
   "event.eruption.landName": "Éruption volcanique",
   "event.eruption.landText":
     "Un volcan s’éveille. Autour de lui, des gisements très riches. Sur la terre ferme, chaque récolte y rapporte bien plus que sous la mer.",
@@ -108,10 +108,10 @@ export const frMap = {
   "event.leviathan.struck": "Le Léviathan a frappé votre cellule",
   "event.leviathan.repelled": "Vos défenses ont tenu face au Léviathan",
   "event.leviathan.won": "Léviathan vaincu",
-  "event.leviathan.beaten": "Vous l’avez vaincu : il ne vous menace plus.",
+  "event.leviathan.beaten": "Vous l’avez vaincu : il ne vous menace plus.",
   "action.faceLeviathan": "Affronter",
   "action.showOnMap": "Voir dans l’océan",
-  "state.anoxic": "Zone sans oxygène : votre production baisse de 30 %",
+  "state.anoxic": "Zone sans oxygène : votre production baisse de 30 %",
   "state.weakened": "Affaibli par le manque d’oxygène",
   "label.eventDeposit": "Né d’un événement",
   "coords.east": "{n} E",
@@ -123,21 +123,21 @@ export const frMap = {
   "action.showCoords": "Montrer",
   "label.goTo": "Des coordonnées, par exemple 12 E 40 N",
   "state.badCoords": "Écrivez deux nombres, par exemple 12 E 40 N.",
-  "state.coordsOutside": "C’est hors de l’océan : chaque nombre va jusqu’à {n}.",
+  "state.coordsOutside": "C’est hors de l’océan : chaque nombre va jusqu’à {n}.",
   "action.moveHere": "Se déplacer ici",
   "label.movePick": "Choisir une case de l’océan",
   "label.moveText":
-    "Un trajet lent, payé au départ : on ne peut pas l’annuler. Votre cellule reste à sa case jusqu’à l’arrivée. Impossible tant qu’une attaque vous vise.",
+    "Un trajet lent, payé au départ : on ne peut pas l’annuler. Votre cellule reste à sa case jusqu’à l’arrivée. Impossible tant qu’une attaque vous vise.",
   "label.moveTrip": "{n} cases · {d} · arrivée à {t}",
   "label.moveTripOne": "1 case · {d} · arrivée à {t}",
   "label.moveArrives": "Arrivée à {t}",
   "label.richWaters": "Eaux riches",
   "label.richWatersText":
-    "Eaux riches : les gisements qui y naissent sont chargés de {n} % en plus. Elles changent de place tous les {d} jours.",
-  "state.moveUnderAttack": "Impossible tant qu’une attaque vous vise : attendez son combat.",
+    "Eaux riches : les gisements qui y naissent sont chargés de {n} % en plus. Elles changent de place tous les {d} jours.",
+  "state.moveUnderAttack": "Impossible tant qu’une attaque vous vise : attendez son combat.",
   "state.moveCellTaken":
-    "Cette case est prise : un organisme est trop près. Touchez une case un peu plus loin.",
+    "Cette case est prise : un organisme est trop près. Touchez une case un peu plus loin.",
   "state.moveOtherZone":
-    "Cette case est dans une autre zone. Pour changer de zone : « Remonter », le bouton à la flèche qui monte, en haut à droite de l’océan.",
-  "state.moving": "Un trajet est déjà en cours : attendez l’arrivée.",
+    "Cette case est dans une autre zone. Pour changer de zone : « Remonter », le bouton à la flèche qui monte, en haut à droite de l’océan.",
+  "state.moving": "Un trajet est déjà en cours : attendez l’arrivée.",
 } as const;

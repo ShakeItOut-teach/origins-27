@@ -41,13 +41,13 @@ const COPY = {
     other: { path: "discover", label: "English" },
     title: "Origins 27 — de la bactérie à l'APEX en 27 jours",
     description:
-      "Un jeu de stratégie gratuit, dans le navigateur. Vous naissez bactérie ; en 27 jours, vous tenez tête à 500 organismes et vous sortez de l'eau.",
+      "Un jeu de stratégie gratuit, dans le navigateur. Vous naissez bactérie ; en 27 jours, vous tenez tête à 500 organismes et vous sortez de l'eau.",
     kicker: "Jeu de stratégie · gratuit · dans le navigateur",
     h1: ["De la bactérie", "à l'APEX,", "en 27 jours"],
     lead: "Vous naissez bactérie dans un océan primitif. Chaque gène que vous choisissez décide de ce que vous deviendrez : tyrannosaure, tricératops, ptérosaure… 27 jours pour dominer le serveur.",
     play: "Jouer gratuitement",
     playNote: "Rien à installer. Quelques minutes par jour.",
-    fig1: "Fig. 1. — Vous commencez ici : une cellule.",
+    fig1: "Fig. 1. — Vous commencez ici : une cellule.",
     film: "Le film",
     filmLegend: "Trente-huit secondes, tournées dans le vrai jeu.",
     filmMissing: "Votre navigateur ne lit pas cette vidéo.",
@@ -57,12 +57,12 @@ const COPY = {
       [
         "Grandir",
         "capture-cellule",
-        "Une cellule qui produit et se construit, organite par organite : mitochondrie, vacuole, noyau.",
+        "Une cellule qui produit et se construit, organite par organite : mitochondrie, vacuole, noyau.",
       ],
       [
         "Explorer",
         "capture-goutte",
-        "Une goutte d'océan à parcourir : récolter, chasser, repérer.",
+        "Une goutte d'océan à parcourir : récolter, chasser, repérer.",
       ],
       [
         "S'affronter",
@@ -72,10 +72,11 @@ const COPY = {
       [
         "Évoluer",
         "capture-recherche",
-        "Des gènes à exprimer, des mutations à choisir : aucune partie ne ressemble à une autre.",
+        "Des gènes à exprimer, des mutations à choisir : aucune partie ne ressemble à une autre.",
       ],
     ],
     captureAlt: "Capture du jeu sur téléphone",
+    colon: " :",
     apex: "Les neuf lignées d'APEX",
     apexLead:
       "Les meilleurs sortent de l'eau. Chaque lignée a sa planche, gravée d'après un cousin fossile bien réel.",
@@ -129,6 +130,7 @@ const COPY = {
       ],
     ],
     captureAlt: "The game on a phone (in French)",
+    colon: ":",
     apex: "The nine APEX lineages",
     apexLead:
       "The best walk out of the water. Each lineage has its plate, engraved after a very real fossil cousin.",
@@ -285,7 +287,7 @@ ${c.steps
     ([name, image, text], index) => `    <div class="step">
       <span class="n">${roman[index]}</span>
       <h3>${escape(name)}</h3>
-      <img src="/decouvrir/${image}.jpg" width="562" height="1218" loading="lazy" alt="${escape(c.captureAlt)} : ${escape(name)}">
+      <img src="/decouvrir/${image}.jpg" width="562" height="1218" loading="lazy" alt="${escape(c.captureAlt)}${c.colon} ${escape(name)}">
       <p>${escape(text)}</p>
     </div>`,
   )
@@ -337,13 +339,20 @@ ${c.factLines.map(([label, value]) => `    <li><span>${escape(label)}</span><spa
 `;
 }
 
-fs.mkdirSync(path.join(SHARED, "polices"), { recursive: true });
-for (const [name, source] of Object.entries(FONTS)) {
-  fs.copyFileSync(path.join(MODULES, source), path.join(SHARED, "polices", name));
+function main() {
+  fs.mkdirSync(path.join(SHARED, "polices"), { recursive: true });
+  for (const [name, source] of Object.entries(FONTS)) {
+    fs.copyFileSync(path.join(MODULES, source), path.join(SHARED, "polices", name));
+  }
+  for (const lang of ["fr", "en"]) {
+    const folder = path.join(PUBLIC, COPY[lang].path);
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, "index.html"), page(lang));
+    process.stdout.write(`/${COPY[lang].path}/index.html\n`);
+  }
 }
-for (const lang of ["fr", "en"]) {
-  const folder = path.join(PUBLIC, COPY[lang].path);
-  fs.mkdirSync(folder, { recursive: true });
-  fs.writeFileSync(path.join(folder, "index.html"), page(lang));
-  process.stdout.write(`/${COPY[lang].path}/index.html\n`);
-}
+
+if (require.main === module) main();
+
+// Les tests relisent les pages telles que ce script les fabrique (packages/client/src/theme/presentation.test.ts).
+module.exports = { COPY, page };

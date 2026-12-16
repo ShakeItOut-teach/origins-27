@@ -43,10 +43,10 @@ function evolutionCount(state: PlayerState, lang: Lang): string {
   return line?.[1] ?? "";
 }
 
-describe("« Aller plus loin » compte les douze évolutions (RJ-03)", () => {
+describe("« Aller plus loin » compte les douze évolutions (RJ-03)", () => {
   it("dans tous les mondes, le compte est sur douze", () => {
     for (const worldSeed of [0, 1, 7, 27, 40]) {
-      expect(evolutionCount(player(worldSeed), "fr")).toBe("Au-delà du niveau 5 : 3 / 12");
+      expect(evolutionCount(player(worldSeed), "fr")).toBe("Au-delà du niveau 5 : 3 / 12");
     }
   });
 
@@ -55,7 +55,7 @@ describe("« Aller plus loin » compte les douze évolutions (RJ-03)", () => {
   });
 });
 
-describe("« Aller plus loin » nomme le Plasmide, qui exprime les évolutions (ADR 0104)", () => {
+describe("« Aller plus loin » nomme le Plasmide, qui exprime les évolutions (ADR 0104)", () => {
   it("le texte des évolutions poussées parle du Plasmide, plus du Noyau", () => {
     const html = renderToStaticMarkup(
       createElement(AdvancedSheet, {

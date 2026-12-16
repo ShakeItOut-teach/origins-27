@@ -10,7 +10,7 @@ import { NotifyStatsList } from "./NotifyStats";
 const community = {} as Community;
 const noop = (): void => undefined;
 
-describe("l'entrée « Notifications » de « Ma partie »", () => {
+describe("l'entrée « Notifications » de « Ma partie »", () => {
   it("se montre dès qu'une sorte est ouverte et que l'appareil sait recevoir", () => {
     const html = renderToStaticMarkup(
       createElement(NotifyEntry, { lang: "fr", tier: 1, community, onOpen: noop, support: "ok" }),
@@ -71,7 +71,7 @@ describe("les lignes de la fiche", () => {
     expect(rows({ chosen: null })).toContain("disabled");
   });
 
-  it("une lecture en panne : la panne seulement, jamais un « tout éteint » faux", () => {
+  it("une lecture en panne : la panne seulement, jamais un « tout éteint » faux", () => {
     const html = rows({ chosen: null, outcome: "failed" });
     expect(html).toContain('role="alert"');
     expect(html).toContain("Réessayez");
@@ -104,7 +104,7 @@ describe("les lignes de la fiche", () => {
 describe("la mesure sur l'écran du gardien", () => {
   const t = (key: Parameters<typeof translate>[1]): string => translate("fr", key);
 
-  it("une ligne par sorte, sans « {…} » resté tel quel", () => {
+  it("une ligne par sorte, sans « {…} » resté tel quel", () => {
     const html = renderToStaticMarkup(
       createElement(NotifyStatsList, {
         t,
@@ -124,8 +124,8 @@ describe("la mesure sur l'écran du gardien", () => {
     );
     expect(html).toContain('data-testid="stats-notify"');
     expect(html).toContain("<strong>4</strong>");
-    expect(html).toContain("Envoyées : 5");
-    expect(html).toContain("jetées en retard : 7");
+    expect(html).toContain("Envoyées : 5");
+    expect(html).toContain("jetées en retard : 7");
     expect(html).toContain(`${String(NOTIFY.shieldLeadMinutes)} min`);
     expect(html).not.toMatch(/\{\w+\}/);
   });

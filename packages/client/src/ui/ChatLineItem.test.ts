@@ -32,7 +32,7 @@ const list = (hidden: readonly HiddenLine[], lang: "fr" | "en" = "fr"): string =
   renderToStaticMarkup(createElement(HiddenList, { hidden, lang, onAsk: () => undefined }));
 
 describe("un message de la discussion (QV-14, QV-15)", () => {
-  it("le message d'un autre : Répondre, Masquer, Signaler ; jamais Retirer", () => {
+  it("le message d'un autre : Répondre, Masquer, Signaler ; jamais Retirer", () => {
     const html = line({});
     expect(html).toContain("Répondre");
     expect(html).toContain('data-testid="chat-hide"');
@@ -41,7 +41,7 @@ describe("un message de la discussion (QV-14, QV-15)", () => {
     expect(line({}, false, "en")).toContain("Reply");
   });
 
-  it("son propre message : Retirer avec les secondes qui restent, puis plus rien", () => {
+  it("son propre message : Retirer avec les secondes qui restent, puis plus rien", () => {
     const left = CHAT_COMFORT.takeBackSeconds - 5;
     const html = line({ mine: true });
     expect(html).toContain(`Retirer · ${String(left)} s`);
@@ -52,16 +52,16 @@ describe("un message de la discussion (QV-14, QV-15)", () => {
     expect(late).not.toContain('data-testid="chat-take-back"');
   });
 
-  it("la liste des masqués pleine : « Masquer » s'éteint et dit pourquoi (F-03)", () => {
+  it("la liste des masqués pleine : « Masquer » s'éteint et dit pourquoi (F-03)", () => {
     const html = line({}, true);
     expect(html).toMatch(/data-testid="chat-hide" disabled=""/);
-    expect(html).toContain(`${String(CHAT_COMFORT.hideMax)} masqués au plus : liste pleine`);
+    expect(html).toContain(`${String(CHAT_COMFORT.hideMax)} masqués au plus\u00a0: liste pleine`);
     expect(line({}, true, "en")).toContain("hidden at most: list full");
     expect(line({})).not.toContain('data-testid="chat-hide-why"');
     expect(line({ mine: true }, true)).not.toContain('data-testid="chat-hide-why"');
   });
 
-  it("les gestes ne sont pas annoncés : le compte à rebours de « Retirer » se tait (F-11)", () => {
+  it("les gestes ne sont pas annoncés : le compte à rebours de « Retirer » se tait (F-11)", () => {
     expect(line({ mine: true })).toMatch(
       /<div[^>]*aria-live="off"[^>]*data-testid="chat-actions"[^>]*>.*chat-take-back/,
     );
@@ -69,7 +69,7 @@ describe("un message de la discussion (QV-14, QV-15)", () => {
 });
 
 describe("la liste des joueurs masqués (QV-14)", () => {
-  it("vide : rien à l'écran ; sinon chaque joueur avec « Ne plus masquer »", () => {
+  it("vide : rien à l'écran ; sinon chaque joueur avec « Ne plus masquer »", () => {
     expect(list([])).toBe("");
     const html = list([
       { slot: 4, name: "Eva" },
