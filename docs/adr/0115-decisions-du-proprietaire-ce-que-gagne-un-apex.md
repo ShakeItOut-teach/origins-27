@@ -65,6 +65,11 @@ Il a répondu, mot pour mot :
 > « tous les bâtiments peuvent être améliorés oui de +1. Toujours sous les même régles
 > d'augmentation, sauf pour le stockage qui double »
 
+Pour la zone anoxique, que l'ADR ne nommait pas sur la terre ferme, Claude a proposé « Nuée de
+cendres ». Il a répondu, mot pour mot, le 16/12/2026 :
+
+> « Oui, ce nom »
+
 Ce qui n'est pas entre guillemets n'est pas de lui.
 
 ## Décision
@@ -84,7 +89,8 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
    ajoute.
 5. **Sur la terre ferme, les ressources sont très abondantes.** Une fois APEX, le joueur reste
    sur la même carte ; les événements qui le touchent rapportent deux fois plus et portent un
-   nom de terre (par exemple : éruption volcanique, prairie en fleur, grand prédateur).
+   nom de terre : éruption volcanique, prairie en fleur, grand prédateur, et nuée de cendres
+   pour la zone anoxique (choisi par le propriétaire, « Oui, ce nom »).
 
 6. **Sur la terre ferme, chaque organite gagne un niveau de plus** (36). Une fois APEX, tout
    organite peut monter d'un niveau au-delà de son plafond, au même coût et au même effet que
