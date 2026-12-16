@@ -1,6 +1,8 @@
 # ADR 0089 — Les décisions du propriétaire : des icônes gravées, sans texte
 
-Date : 2026-12-10 · État : acceptée (demande du propriétaire du 10/12/2026)
+Date : 2026-12-10 · État : acceptée (demande du propriétaire du 10/12/2026) · changée en partie par
+l'ADR 0128 (points 4 et 5 : les repères ne sont plus « de gauche » mais dans la barre du haut ; les
+rubriques n'ont plus de colonne à laisser à côté d'elles)
 
 ## Contexte
 

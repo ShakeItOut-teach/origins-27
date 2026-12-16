@@ -1,6 +1,9 @@
 # ADR 0085 — Les décisions du propriétaire : un écran qui ne fait pas chercher
 
-Date : 2026-12-09 · État : acceptée (demandes du propriétaire du 09/12/2026)
+Date : 2026-12-09 · État : acceptée (demandes du propriétaire du 09/12/2026) · changée en partie par
+l'ADR 0128 (point 4 : les repères sont dans la barre du haut, à gauche de la bouée, et ce qu'ils
+ouvrent se pose sous la barre ; la lecture « Sur ordinateur, la colonne d'icônes se pose à droite
+de la colonne des onglets » ne vaut plus)
 
 ## Contexte
 

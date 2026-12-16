@@ -2,6 +2,8 @@
 
 Date : 2026-12-16 · État : acceptée (demande du propriétaire du 15/12/2026, réponses du 15 et du
 16/12/2026).
+Changée en partie par l'ADR 0128 (point 2 : le titre de la page n'est plus jamais à l'écran ; le
+bandeau se pose en haut de la page, et rien ne revient quand il disparaît).
 Remplace la dernière phrase de la décision 3A de l'ADR 0104 (« Toucher un bâtiment dans la
 cellule devient un autre chemin vers ce qu'il abrite »), réalisée jusqu'ici par les liens « On y
 trouve » de la fiche, et le bandeau permanent du Plasmide en tête des évolutions (ADR 0104,
