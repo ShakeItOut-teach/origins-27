@@ -491,11 +491,19 @@ test("gardien : un morceau relu, reposé ailleurs dans le même fichier, n'est p
   const path = require("node:path");
   const fs = require("node:fs");
   const { execFileSync } = require("node:child_process");
-  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), "gardien-"));
+  // Dans le crochet pre-push, Git donne `GIT_DIR` et ses voisines au contrôle : elles l'emportent
+  // sur le dossier courant et feraient écrire cet essai dans le vrai dépôt, puis partir avec la
+  // poussée. On les retire pour tout ce processus, `gardien.cjs` compris.
+  for (const cle of Object.keys(process.env)) {
+    if (cle.startsWith("GIT_")) delete process.env[cle];
+  }
+  const dossier = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "gardien-")));
   const git = (...args) =>
     execFileSync("git", args, { cwd: dossier, encoding: "utf8", stdio: "pipe" }).trim();
   try {
     git("init", "-q");
+    // Garde-fou : l'essai n'écrit que dans son dépôt jetable.
+    assert.equal(fs.realpathSync(git("rev-parse", "--show-toplevel")), dossier);
     git("config", "user.email", "essai@exemple.invalid");
     git("config", "user.name", "essai");
     git("config", "commit.gpgsign", "false");
