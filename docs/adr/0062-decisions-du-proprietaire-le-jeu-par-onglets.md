@@ -1,6 +1,8 @@
 # ADR 0062 — Les décisions du propriétaire : le jeu par onglets
 
-Date : 2026-12-04 · État : acceptée (accord du propriétaire du 04/12/2026)
+Date : 2026-12-04 · État : acceptée (accord du propriétaire du 04/12/2026) · la place de la rangée
+des rubriques, qu'il ne disait pas, est fixée par l'ADR 0130 : en haut, fixe, au même pixel et à la
+même largeur sur toutes les pages, carte comprise
 
 ## Contexte
 

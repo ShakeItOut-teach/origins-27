@@ -1,6 +1,8 @@
 # ADR 0098 — Les décisions du propriétaire : lire et trouver sans chercher
 
-Date : 2026-12-13 · État : acceptée (retours du propriétaire du 13/12/2026, après une partie)
+Date : 2026-12-13 · État : acceptée (retours du propriétaire du 13/12/2026, après une partie) ·
+changée en partie par l'ADR 0130 (point 5 : la rangée des rubriques est fixe, elle ne défile plus,
+et elle est en haut sur la carte aussi)
 
 ## Contexte
 
