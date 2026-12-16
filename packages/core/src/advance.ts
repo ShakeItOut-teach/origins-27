@@ -21,7 +21,7 @@ import { ensureQuests, renewQuests, trackQuests } from "./quests";
 import { announceRaid, resolveIncoming } from "./incoming";
 import { announceDue } from "./incoming-raid";
 import { ensureIncoming } from "./protection";
-import { raidBack } from "./loot";
+import { raidBack, reserveRoom } from "./loot";
 import { resolveRaid } from "./rivals";
 import type { Construction, Expedition, GameEvent, Hunt, PlayerState, Raid, Step } from "./types";
 import { DAY_MS } from "./types";
@@ -328,11 +328,7 @@ function raidStep(ready: PlayerState, at: number): Step {
   const raid: Raid | null = ready.raid;
   if (raid === null) return idle(ready);
   if (raid.cancelled || raid.outcome !== null) {
-    return raidBack(ready, raid, {
-      sugar: capacity(ready, "sugar") - ready.resources.sugar,
-      bricks: capacity(ready, "bricks") - ready.resources.bricks,
-      proteins: capacity(ready, "proteins") - ready.resources.proteins,
-    });
+    return raidBack(ready, raid, reserveRoom(ready));
   }
   return awaitsDuel(raid) ? bounceRaid(ready, raid, at) : resolveRaid(ready, raid, at, false);
 }
