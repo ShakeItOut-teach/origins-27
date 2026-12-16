@@ -188,9 +188,10 @@ membrane), la défense (l'écu de la rubrique Défense), le temps de naître (un
 le prix à droite, aux signes des ressources ; le nombre qu'on en a est une couvée de trois
 cellules. Toucher une ligne la choisit, sa fiche ne s'ouvre plus : la barre du bas, collée, la
 fait naître par lot (+1, +10, +100, Max). Les niveaux pas encore recherchés suivent, du plus bas
-au plus haut : leurs silhouettes grises, sans étiquette ni chiffre, chacune sous un petit cadenas
-gravé, et dessous ce qui manque pour les ouvrir. Un « ? » en tête dit ce que veut dire chaque
-signe.
+au plus haut : leurs silhouettes grises sur le papier foncé cerclé de pointillés (G-07, G-12),
+avec leur étiquette de niveau (G-06), chacune sous un petit cadenas gravé, sans ce qu'elle vaut ;
+dessous, ce qui manque pour les ouvrir. Un « ? » en tête dit ce qui est requis pour les ouvrir, et
+ce que veut dire chaque signe.
 
 Sur la carte, un groupe en route montre au plus trois silhouettes, pertes comprises, avec leur rang,
 tête toujours à droite, gravées pour la planche noire (trait couleur d'os, lavis éclaircis), sans
@@ -483,7 +484,9 @@ elle se vérifie :
 Le propriétaire a tranché six des sept questions des planches de la charte
 (<https://claude.ai/artifact/SdFpi16pdg7pCHPnzEcAgT>) le 14/12 (ADR 0100) : chaque règle concernée
 dit son choix. Une règle encore marquée ⏳ attend sa réponse ; d'ici là, l'option recommandée
-s'applique au code neuf.
+s'applique au code neuf. La question 5 (un son pour un ordre refusé) reste ouverte ; seul le
+toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du propriétaire
+(ADR 0131).
 
 ### Icônes
 
@@ -590,24 +593,25 @@ s'applique au code neuf.
   Jamais `new Audio`, `AudioContext` ou un fichier son ailleurs. — _Machine, à construire._
 - **G-22 — La table « événement → son » :**
 
-  | Ce qui arrive                                                                       | Son                                                          |
-  | ----------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-  | Toucher un bouton                                                                   | `click`                                                      |
-  | Récolter, une expédition qui rentre                                                 | `harvest`                                                    |
-  | Lancer un chantier                                                                  | `build`                                                      |
-  | Un chantier, une évolution, une mutation finis                                      | `buildDone`                                                  |
-  | Une cellule fille née                                                               | `ready`                                                      |
-  | Faire naître des cellules filles                                                    | `recruit`                                                    |
-  | Envoyer une chasse, un pillage, une escorte                                         | `attack`                                                     |
-  | Un rapport qui revient                                                              | `report`                                                     |
-  | Une défense tenue, l'APEX atteint                                                   | `win`                                                        |
-  | Une attaque subie, des troupes affamées                                             | `lose`                                                       |
-  | Un coffre, une récompense de ligue, un palier                                       | `reward`                                                     |
-  | Un tuto récompensé                                                                  | `tuto`                                                       |
-  | L'alliance (aide, cadeau, entrée)                                                   | `alliance`                                                   |
-  | Une attaque en route vers vous                                                      | `incoming`                                                   |
-  | Un jour de saison qui change                                                        | `season`                                                     |
-  | Un ordre refusé, un bouton éteint touché (une cellule fille sous cadenas, ADR 0131) | `refuse` (son court et sourd), jamais le clic d'une réussite |
+  | Ce qui arrive                                                             | Son                                                          |
+  | ------------------------------------------------------------------------- | ------------------------------------------------------------ |
+  | Toucher un bouton                                                         | `click`                                                      |
+  | Récolter, une expédition qui rentre                                       | `harvest`                                                    |
+  | Lancer un chantier                                                        | `build`                                                      |
+  | Un chantier, une évolution, une mutation finis                            | `buildDone`                                                  |
+  | Une cellule fille née                                                     | `ready`                                                      |
+  | Faire naître des cellules filles                                          | `recruit`                                                    |
+  | Envoyer une chasse, un pillage, une escorte                               | `attack`                                                     |
+  | Un rapport qui revient                                                    | `report`                                                     |
+  | Une défense tenue, l'APEX atteint                                         | `win`                                                        |
+  | Une attaque subie, des troupes affamées                                   | `lose`                                                       |
+  | Un coffre, une récompense de ligue, un palier                             | `reward`                                                     |
+  | Un tuto récompensé                                                        | `tuto`                                                       |
+  | L'alliance (aide, cadeau, entrée)                                         | `alliance`                                                   |
+  | Une attaque en route vers vous                                            | `incoming`                                                   |
+  | Un jour de saison qui change                                              | `season`                                                     |
+  | ⏳ Question 5 : un ordre refusé, un bouton éteint touché                  | `refuse` (son court et sourd), jamais le clic d'une réussite |
+  | Une cellule fille sous cadenas touchée (bouton `aria-disabled`, ADR 0131) | `refuse`                                                     |
 
   **Chaque événement du jeu a sa ligne** : un son, ou un silence écrit (`null`) et relu. Jamais un
   événement oublié, qui se tait sans que personne l'ait choisi (aujourd'hui : 20, dont déclarer la

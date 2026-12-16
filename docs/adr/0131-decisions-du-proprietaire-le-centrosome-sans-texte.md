@@ -40,20 +40,27 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
 4. **Les niveaux encore fermés suivent, sous cadenas** (`ui/ClosedLevel.tsx`), dès que la
    recherche des niveaux existe pour le joueur (palier 8, F-03) ; le moteur dit lesquels
    (`closedRanks`, `core/src/closed-ranks.ts`). Leurs silhouettes sont grises, chacune sous un
-   petit cadenas gravé, sans nom ni chiffre ni étiquette de niveau : le mystère reste. Une
-   silhouette touchée est un bouton éteint (`aria-disabled`) : elle sonne **`refuse`**, le son
-   déjà prévu par la charte pour « un bouton éteint touché » (G-22), et le niveau se marque d'un
-   filet garance.
-5. **Ce qui est requis pour ouvrir se lit sous chaque niveau fermé**, sans rien toucher (F-03,
-   G-13) : « Il vous manque : » et les organites à monter, chacun un lien vers sa fiche
-   (ADR 0104), puis « Cellules filles de niveau 3 : recherche au Réticulum », un lien vers la
-   recherche ; quand elle est lancée, le temps qui reste.
-6. **Un « ? »** en tête (`ui/CentrosomeHelp.tsx`) : chaque signe, à côté de sa phrase ; ce que
-   coûte l'entretien ; comment choisir et faire naître ; et, tant qu'un niveau reste fermé, ce
-   qu'il faut pour l'ouvrir. Il ne parle que de ce qui est ouvert (F-03) : la défense avec les
-   rivaux, le cadenas tant qu'il y en a un.
+   petit cadenas gravé, sur le papier foncé cerclé de pointillés de ce qui est fermé (G-07, G-12),
+   avec leur étiquette de niveau (G-06) ; ni nom ni ce qu'elles valent : le mystère reste. Une
+   silhouette touchée est un bouton éteint (`aria-disabled`) : elle sonne **`refuse`** (G-22).
+   L'ADR tranche ce seul cas : un ordre refusé reste la question 5 de l'ADR 0100, toujours ouverte.
+5. **Ce qui est requis pour ouvrir se lit sous chaque niveau fermé**, sans rien toucher (règles
+   F-03 et G-13 : un bouton éteint dit ce qui manque) : « Il vous manque : » et les organites à
+   monter, chacun un lien vers sa fiche (ADR 0104), puis « Cellules filles de niveau 3 : recherche
+   au Réticulum », un lien vers la recherche ; quand elle est lancée, le temps qui reste.
+6. **Un « ? »** (`ui/CentrosomeHelp.tsx`) qui explique ce qui est requis pour ouvrir un niveau
+   fermé : monter les organites nommés sous lui, puis lancer la recherche de son niveau au
+   Réticulum. Il n'en parle que tant qu'un niveau reste fermé (F-03).
 
 ## Lecture de Claude (proposition, pas de lui)
+
+- **Le « ? » en tête, pour tous les signes.** Il est posé en tête du Centrosome, et il dit aussi
+  ce que veut dire chaque signe, ce que coûte l'entretien, et comment choisir et faire naître :
+  sans mots sur les lignes, c'est là qu'on les apprend. Il ne parle que de ce que l'écran montre
+  (F-03) : la défense avec les rivaux. Le cadenas qu'il montre est celui d'une cellule fille
+  vraiment fermée pour ce joueur.
+- **Le filet garance.** Une silhouette touchée marque son niveau d'un filet garance à gauche, et
+  ce qui lui manque passe à l'encre : on voit tout de suite où lire.
 
 - **« Ordonne pour toutes en onglets ».** Nous l'avons lu comme : une ligne par cellule fille,
   toutes à la suite, les fermées comprises. L'autre lecture serait de vrais onglets, un par

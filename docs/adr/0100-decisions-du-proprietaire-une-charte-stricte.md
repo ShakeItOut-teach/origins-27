@@ -1,7 +1,9 @@
 # ADR 0100 — Les décisions du propriétaire : une charte stricte, vérifiée par la machine
 
 Date : 2026-12-14 · État : demande du propriétaire du 13/12/2026 ; six questions sur sept
-tranchées le 14/12, la question 5 attend sa réponse
+tranchées le 14/12, la question 5 attend sa réponse (l'ADR 0131 fait jouer `refuse` au seul
+toucher d'une cellule fille sous cadenas, à la demande du propriétaire ; un ordre refusé reste
+sans réponse)
 
 ## Contexte
 
@@ -67,7 +69,9 @@ et presque aucun écart refusé par `pnpm check`.
      jamais dans le jeu, mais il peut continuer à les employer en nous écrivant, et nous devons
      les comprendre.
 
-   La question 5 (un son pour un ordre refusé) reste ouverte.
+   La question 5 (un son pour un ordre refusé) reste ouverte. Le 15/12, le propriétaire a demandé
+   « un son bloqué » pour une cellule fille sous cadenas touchée : l'ADR 0131 lui donne `refuse`,
+   pour ce seul cas.
 
 7. **Deux demandes du même message.** Il a ajouté, mot pour mot :
 

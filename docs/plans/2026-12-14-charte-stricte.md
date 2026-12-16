@@ -70,7 +70,8 @@ ligne.
 ### CS-08 et suivants — Les autres lots de la charte
 
 - Icônes (choix 1A, 2A, 3A, 4A), listes en lignes (6A), un seul mot par chose (7A), boutons,
-  fenêtres par `ui/Dialog.tsx` (G-17), tailles de texte, couleurs, son (question 5 en attente).
+  fenêtres par `ui/Dialog.tsx` (G-17), tailles de texte, couleurs, son (question 5 en attente ; seul le toucher d'une cellule fille sous cadenas joue `refuse`,
+  ADR 0131).
 
 ### CS-09 — La page de présentation et le film passent aux titres en Spectral
 
