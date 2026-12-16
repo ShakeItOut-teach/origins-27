@@ -1,6 +1,10 @@
 # ADR 0104 — Les décisions du propriétaire : quatorze bâtiments, et un APEX sans calendrier
 
 Date : 2026-12-14 · État : choix du propriétaire du 14/12/2026. Ce changement écrit la décision.
+La dernière phrase de la décision 3A (« Toucher un bâtiment dans la cellule devient un autre chemin
+vers ce qu'il abrite ») est remplacée par l'ADR 0125 : le toucher mène tout droit à la page du
+bâtiment, les liens « On y trouve » de sa fiche et le bandeau permanent du Plasmide sur les
+évolutions n'existent plus.
 Le code arrive par lots (cahier du 14/12/2026, parties 2 à 5).
 
 ## Contexte
