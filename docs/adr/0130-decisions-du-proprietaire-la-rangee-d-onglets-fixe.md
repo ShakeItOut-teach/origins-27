@@ -3,8 +3,8 @@
 Date : 2026-12-16 · État : acceptée (demande et choix du propriétaire du 16/12/2026).
 Remplace, au point 5 de l'ADR 0098, « épinglée en haut de la page quand elle défile » (elle est
 fixe, elle ne défile plus du tout) et « Sur la carte, elle reste posée en bas » ; au point 1 de
-l'ADR 0097, « Elle garde dessous la place de sa légende et de la rangée des rubriques de la carte,
-sur les deux onglets » ; au point 2 de l'ADR 0128, « Sur une page d'onglet, la page descend de sa
+l'ADR 0097, la raison des 56 px gardés sous la planche, « la rangée des rubriques de la carte »
+(ils restent dans le calcul, pour que la planche ne bouge pas là où rien ne la couvre) ; au point 2 de l'ADR 0128, « Sur une page d'onglet, la page descend de sa
 hauteur au lieu d'être cachée dessous », la mesure `--rail-pop-room` et « la rangée des rubriques
 épinglée descend d'autant quand la page a défilé ». L'ADR 0062, qui a fait les rubriques, ne disait
 pas où poser leur rangée : sa place est dite ici.
@@ -26,6 +26,12 @@ pages ? ». Il a choisi la réponse proposée :
 
 C'est-à-dire : même place, même largeur sur toutes les pages, carte comprise ; l'océan garde tout
 l'écran et passe dessous.
+
+Une fois la rangée fixée, Claude lui a demandé : « quand vous ouvrez le calendrier ou le tutoriel,
+leur bulle se pose maintenant PAR-DESSUS la rangée et la cache presque entière au téléphone, le
+temps qu'elle est ouverte. Ça vous va ? ». Il a répondu, le 16/12/2026 :
+
+> « Oui, par-dessus (Recommandé) »
 
 Ce qui n'est pas entre guillemets n'est pas de lui.
 
@@ -79,16 +85,19 @@ Cinq écarts :
      à droite) commencent 8 px sous la rangée, au lieu d'être cachés dessous
      (`--world-controls`, `ui/WorldView.css`, `ui/CoordsGo.css`, `ui/Filters.css`).
    - La goutte ne bouge pas avec la rangée : elle reste à la même place que la cellule au
-     microscope (ADR 0097). La planche se centre dans la place qui reste et commence toujours sous
-     la rangée (`--lens-clear`, `theme/plate.css`).
+     microscope (ADR 0097), avec le même calcul qu'avant, 56 px compris. Elle ne descend que là
+     où la rangée la couvrirait (`--lens-clear`, `theme/plate.css`) : à l'ordinateur et sur un
+     téléphone court, pas sur un téléphone de 812 px de haut.
    - Le bandeau d'arrivée (ADR 0125) reste en bas sur la carte, juste au-dessus de la barre des
      onglets, à la largeur de la rangée. Il était déjà posé sur les boutons du zoom (− et +) et
      sur la ligne du lieu de l'océan, qui étaient cachés dessous : ils montent maintenant de sa
-     hauteur (`--dock-room`, qui ne sert plus qu'à lui).
+     hauteur et de ses écarts (`--dock-room`, qui ne sert plus qu'à lui : `--touch` et deux
+     fois 8 px).
    - Les pages Événements et Calendrier de la carte commencent en haut, comme les autres pages
      d'onglet.
-4. **Une bulle de repère ouverte se pose devant** la rangée et la page, comme elle le faisait déjà
-   sur la cellule et la carte : plus rien ne descend (voir la lecture de Claude). La mesure de sa
+4. **Une bulle de repère ouverte se pose par-dessus** la rangée et la page, comme elle le faisait
+   déjà sur la cellule et la carte : plus rien ne descend (choix du propriétaire du 16/12/2026,
+   voir le contexte). La mesure de sa
    hauteur (`--rail-pop-room`, `POP_ROOM`) et la règle qui faisait descendre la page et la rangée
    partent (règle C-04).
 5. **Un tuto ne fait plus défiler pour montrer une rubrique** : la rangée est une barre qui ne
@@ -97,25 +106,25 @@ Cinq écarts :
    rangée, elle est fixe, sans variante en bas ; la rangée rendue est la même sur la carte, les
    quêtes et les rivaux, trouvée par son `data-testid`), `ui/InfoRail.test.ts` (la bulle ne fait
    rien descendre, elle est devant la rangée), `game/useRoom.test.ts` (la barre des compteurs ne
-   se mesure que sur le papier), `game/tutorialReveal.test.ts`.
+   se mesure que sur le papier, et l'océan se reconnaît sans `:has`, qu'un vieux navigateur ne
+   connaît pas), `ui/WorldControls.test.ts` (les boutons de l'océan partent de
+   `--world-controls`, qui compte la barre des compteurs sur le papier, la rangée et le haut de
+   l'océan ; le zoom et le lieu montent de `--dock-room`, donné par le bandeau sur la carte),
+   `theme/plate.test.ts` (la planche ne commence jamais au-dessus du bas de la rangée),
+   `game/tutorialReveal.test.ts`.
 
 ## Lecture de Claude
 
-- « fixe » : Claude lit qu'une bulle de repère qui s'ouvre ne doit pas non plus faire bouger la
-  rangée. La bulle se pose donc devant la rangée et la page, comme elle le fait déjà sur la
-  cellule et la carte, au lieu de les faire descendre (ce que décidait l'ADR 0128). C'est
-  réversible : si le propriétaire préfère que la page descende sous la bulle, on remet la mesure
-  de la bulle et la rangée descend avec la page, au prix d'un écart quand la bulle s'ouvre.
 - Claude a choisi la place que la rangée avait quand la page était défilée (8 px sous la barre
   des compteurs) plutôt que celle d'une page en haut (16 px) : c'est celle que le joueur voyait le
   plus, et la bulle d'un repère se pose déjà à cette hauteur. Le contenu des pages d'onglet monte
   donc de 8 px.
 - Devant l'océan, entre la barre des compteurs (plus basse) et la rangée, l'océan se voit sur une
   bande d'environ 60 px au téléphone. C'est le prix de « même place ».
-- La planche de la goutte et du microscope : la rangée en bas lui gardait 56 px dessous ; ils sont
-  rendus, et elle commence au moins 64 px sous le haut de la page pour ne jamais passer sous la
-  rangée. La cellule au microscope descend donc un peu, sur l'onglet Cellule aussi, pour rester à
-  la même place que la goutte.
+- La planche de la goutte et du microscope : Claude garde le calcul d'avant, 56 px compris, pour
+  qu'elle ne bouge pas là où rien ne la couvre ; elle commence au moins 64 px sous le haut de la
+  page pour ne jamais passer sous la rangée. À l'ordinateur, elle descend donc un peu, sur
+  l'onglet Cellule aussi, pour rester à la même place que la goutte.
 - Le bandeau d'arrivée sur la carte : en haut, sous la rangée, il aurait caché le haut de la
   goutte et les boutons de l'océan. Claude l'a laissé en bas.
 
@@ -131,8 +140,9 @@ Mêmes cas, même partie. La rangée est **partout** à :
 Sur les 6 onglets à rubriques et leurs 24 rubriques, en haut et défilées ; dans l'océan ; avec le
 calendrier ouvert (en haut et défilé) ; avec la bulle du tuto ; en arrivant des Cils.
 
-- **La goutte et le microscope** restent à la même place l'une que l'autre : téléphone 238,6 (avant
-  210,6), ordinateur 202 (avant 173). La rangée finit à 181 au téléphone, 184 à l'ordinateur.
+- **La goutte et le microscope** restent à la même place l'une que l'autre : téléphone 210,6
+  (inchangé), ordinateur 202 (avant 173). La rangée finit à 181 au téléphone, 184 à l'ordinateur :
+  la planche commence 29 px sous elle au téléphone, 18 px à l'ordinateur.
 - **L'océan** va jusqu'à la barre des onglets (722 px de haut au téléphone, avant 666 ; 774 à
   l'ordinateur, avant 718). Ses boutons de gauche commencent à 189 au téléphone, sous la rangée ;
   avant, ils étaient de 76 à 247, là où passe maintenant la rangée.
@@ -151,12 +161,18 @@ nouveau à compter.
 ## Ce que cela coûte
 
 - **Une bulle ouverte cache la rangée** dessous, au téléphone presque entière (la bulle fait
-  340 px de large). On la referme d'un toucher ailleurs ou d'Échap, comme avant ; un tuto qui
-  s'ouvre de lui-même se referme s'il cache la rubrique qu'il montre (ADR 0092).
+  340 px de large), le temps qu'elle est ouverte : le propriétaire l'a choisi. On la referme d'un
+  toucher ailleurs ou d'Échap, comme avant ; un tuto qui s'ouvre de lui-même se referme s'il
+  cache la rubrique qu'il montre (ADR 0092).
 - **À l'ordinateur, la rangée au-dessus de la recherche et des rivaux est plus large que la page**
   (640 px pour une page de 460) : c'est le prix d'une seule largeur.
-- **La cellule au microscope descend** de 28 px au téléphone et de 29 à l'ordinateur, sur l'onglet
-  Cellule aussi, pour rester à la place de la goutte.
+- **À l'ordinateur, la cellule au microscope descend** de 29 px, sur l'onglet Cellule aussi, pour
+  rester à la place de la goutte sous la rangée ; de même sur un téléphone plus court que
+  812 px. Au téléphone de 812 px, rien ne bouge.
+- **La place du bandeau d'arrivée est écrite, pas mesurée** (`--dock-room` : `--touch` et deux
+  fois 8 px). Le bandeau fait 48 px (`--touch`) et ses deux lignes au plus y tiennent (ADR 0125) ;
+  s'il grandissait un jour, le zoom de l'océan passerait en partie dessous. Le mesurer demandait
+  de faire du bandeau un composant à état, pour peu de chose.
 - **Devant l'océan**, une bande d'océan reste visible entre les compteurs et la rangée, et les
   boutons de l'océan descendent d'environ 110 px au téléphone.
 - **Une mesure de plus** : la hauteur de la barre des compteurs sur le papier

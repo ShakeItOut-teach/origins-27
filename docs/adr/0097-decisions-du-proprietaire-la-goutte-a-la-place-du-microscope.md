@@ -2,7 +2,7 @@
 
 Date : 2026-12-13 · État : acceptée (retours du propriétaire du 13/12/2026, après avoir joué) · changée en partie par l'ADR 0099 (la récolte auto suit le besoin le plus fort) et par
 l'ADR 0101 (la récolte auto redevient un bouton gravé, points 4 et 5), et par l'ADR 0122 (point 1 : la barre de défilement de la page est cachée, plus aucune place n'est gardée), et par l'ADR 0128 (point 2 et
-« le bandeau du tuto, posé dans la colonne des repères » au point 1 : il n'y a plus de colonne, les repères sont dans la barre du haut), et par l'ADR 0130 (au point 1, la planche ne garde plus dessous la place de la rangée des rubriques de la carte : la rangée est en haut, et la planche commence sous elle)
+« le bandeau du tuto, posé dans la colonne des repères » au point 1 : il n'y a plus de colonne, les repères sont dans la barre du haut), et par l'ADR 0130 (au point 1, la rangée des rubriques de la carte n'est plus en bas : la planche garde son calcul, 56 px compris, et ne descend que là où la rangée, fixe en haut, la couvrirait)
 
 ## Contexte
 
