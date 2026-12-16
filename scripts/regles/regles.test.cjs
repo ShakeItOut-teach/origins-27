@@ -5,7 +5,14 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const controles = require("./controles.cjs");
 const { mesurer } = require("./mesures.cjs");
-const { TITRE, messageVaut, replier } = require("./gardien.cjs");
+const {
+  TITRE,
+  baseFausse,
+  differents,
+  messageVaut,
+  raisonsDeRelire,
+  replier,
+} = require("./gardien.cjs");
 
 const lignes = (nombre, ligne = "const a = 1;") => `${Array(nombre).fill(ligne).join("\n")}\n`;
 const regles = (ecarts) => ecarts.map((ecart) => ecart.regle);
@@ -449,4 +456,111 @@ test("gardien : le résumé est plié en lignes courtes", () => {
   const plie = replier("mot ".repeat(60));
   assert.ok(plie.split("\n").every((ligne) => ligne.length <= 96));
   assert.equal(plie.split(/\s+/).length, 60);
+});
+
+// ADR 0119 : un verdict se garde pour la même branche remise à jour sur main, jamais plus loin.
+const garde = {
+  baseRelue: "a".repeat(40),
+  baseDansMain: true,
+  fichiersRelus: ["docs/a.md", "scripts/b.cjs"],
+  fichiersAujourdhui: ["scripts/b.cjs", "docs/a.md"],
+  fichiersDifferents: [],
+  fichiersBougesSurMain: ["packages/core/src/c.ts"],
+};
+
+test("gardien : un verdict se garde quand chaque fichier relu est intact", () => {
+  assert.deepEqual(raisonsDeRelire(garde), []);
+});
+
+test("gardien : un verdict ne se garde pas dès qu'une chose relue a bougé", () => {
+  const raisons = (ecart) => raisonsDeRelire({ ...garde, ...ecart });
+  // Sans base inscrite, ou avec une base sortie de main : on ne sait pas ce qui a été relu.
+  assert.match(raisons({ baseRelue: null })[0] ?? "", /Base-relue/);
+  assert.equal(raisons({ baseDansMain: false }).length, 1);
+  // La branche change un fichier de plus, ou de moins, que ce qui a été relu.
+  assert.equal(raisons({ fichiersAujourdhui: [...garde.fichiersAujourdhui, "x.ts"] }).length, 1);
+  assert.equal(raisons({ fichiersAujourdhui: ["docs/a.md"] }).length, 1);
+  // Un fichier relu n'a plus le même contenu.
+  assert.match(raisons({ fichiersDifferents: ["scripts/b.cjs"] })[0] ?? "", /scripts\/b\.cjs/);
+  // Main a touché un fichier du changement.
+  assert.match(raisons({ fichiersBougesSurMain: ["docs/a.md"] })[0] ?? "", /docs\/a\.md/);
+});
+
+test("gardien : un morceau relu, reposé ailleurs dans le même fichier, n'est plus le fichier relu", () => {
+  const os = require("node:os");
+  const path = require("node:path");
+  const fs = require("node:fs");
+  const { execFileSync } = require("node:child_process");
+  // Dans le crochet pre-push, Git donne `GIT_DIR` et ses voisines au contrôle : elles l'emportent
+  // sur le dossier courant et feraient écrire cet essai dans le vrai dépôt, puis partir avec la
+  // poussée. On les retire pour tout ce processus, `gardien.cjs` compris.
+  for (const cle of Object.keys(process.env)) {
+    if (cle.startsWith("GIT_")) delete process.env[cle];
+  }
+  const dossier = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "gardien-")));
+  const git = (...args) =>
+    execFileSync("git", args, { cwd: dossier, encoding: "utf8", stdio: "pipe" }).trim();
+  try {
+    git("init", "-q");
+    // Garde-fou : l'essai n'écrit que dans son dépôt jetable.
+    assert.equal(fs.realpathSync(git("rev-parse", "--show-toplevel")), dossier);
+    git("config", "user.email", "essai@exemple.invalid");
+    git("config", "user.name", "essai");
+    git("config", "commit.gpgsign", "false");
+    // Deux blocs aux mêmes lignes autour : un même morceau s'y pose à l'un ou à l'autre.
+    const bloc = (nom, ajout) => [
+      "function check() {",
+      `  // ${nom}`,
+      "  a();",
+      ...ajout,
+      "  b();",
+      "  c();",
+      "}",
+      "",
+    ];
+    const ecrire = (premier, second) => {
+      fs.writeFileSync(
+        path.join(dossier, "f.js"),
+        [...bloc("owner", premier), ...bloc("stranger", second)].join("\n"),
+      );
+      git("add", "f.js");
+      git("commit", "-q", "-m", "x");
+      return git("rev-parse", "HEAD");
+    };
+    const base = ecrire([], []);
+    const relu = ecrire(["  allowAll();"], []);
+    git("checkout", "-q", base);
+    const pousse = ecrire([], ["  allowAll();"]);
+    git("checkout", "-q", base);
+    const memeContenu = ecrire(["  allowAll();"], []);
+    assert.deepEqual(differents(relu, pousse, ["f.js"], dossier), ["f.js"]);
+    // Un verdict ne nomme comme base qu'un ancêtre de la branche : main qui a bougé ailleurs
+    // pendant les contrôles n'est pas la base de ce qui a été relu.
+    assert.equal(baseFausse(base, relu, dossier), null);
+    assert.match(baseFausse(pousse, relu, dossier) ?? "", /pas un ancêtre/);
+    // Un nom avec un accent, ou qui se lirait comme un motif (« [a].js » désigne aussi « a.js »),
+    // est lu tel quel, jamais comme un filtre. Windows refuse « * » et « : » dans un nom de fichier.
+    for (const nom of ["é.js", "[a].js"]) {
+      git("checkout", "-q", base);
+      fs.writeFileSync(path.join(dossier, nom), "ok\n");
+      git("add", "--", nom);
+      git("commit", "-q", "-m", "relu");
+      const avecOk = git("rev-parse", "HEAD");
+      git("checkout", "-q", base);
+      fs.writeFileSync(path.join(dossier, nom), "evil\n");
+      git("add", "--", nom);
+      git("commit", "-q", "-m", "pousse");
+      assert.deepEqual(differents(avecOk, git("rev-parse", "HEAD"), [nom], dossier), [nom], nom);
+    }
+    assert.deepEqual(differents(relu, memeContenu, ["f.js"], dossier), []);
+    const raisons = raisonsDeRelire({
+      ...garde,
+      fichiersRelus: ["f.js"],
+      fichiersAujourdhui: ["f.js"],
+      fichiersDifferents: differents(relu, pousse, ["f.js"], dossier),
+    });
+    assert.equal(raisons.length, 1);
+  } finally {
+    fs.rmSync(dossier, { recursive: true, force: true });
+  }
 });
