@@ -5,6 +5,8 @@
 //   pnpm gardien reporte <v>  garde le verdict <v> pour la même branche remise à jour sur main,
 //                             si chacun de ses fichiers est celui qui a été relu et si main n'a
 //                             touché à aucun d'eux (ADR 0119) ; relance tous les contrôles d'abord
+//   pnpm gardien depuis <c>   après un refus : les seuls fichiers à relire depuis le commit <c>
+//                             relu en entier (ADR 0126)
 //   pnpm gardien verifie      dit si le commit courant porte un verdict valable (CI)
 //   pnpm gardien avant-push   refuse un push vers main sans verdict (crochet Git)
 //
@@ -305,6 +307,58 @@ function reporter(ancien) {
   dire(["", `BON À SORTIR — verdict de ${court} gardé pour l'arbre ${arbreDe("HEAD")}.`]);
 }
 
+/**
+ * Après un refus, ce que le gardien relit (ADR 0126), à partir des fichiers du changement relu
+ * (`alors`), de ceux d'aujourd'hui (`aujourdhui`), de ceux dont le contenu a changé depuis la
+ * relecture (`changes`) et de ceux que main a changés entre-temps (`surMain`) :
+ * - `aRelire` : nouveaux dans le changement, ou au contenu différent de celui relu ;
+ * - `croises` : inchangés, mais main les a changés entre-temps (leurs effets croisés) ;
+ * - `sortis` : relus, mais plus dans le changement (un test retiré, un fichier rendu à main).
+ */
+function aRelireDepuis({ alors, aujourdhui, changes, surMain }) {
+  const avant = new Set(alors);
+  const maintenant = new Set(aujourdhui);
+  const differe = new Set(changes);
+  const bouge = new Set(surMain);
+  const aRelire = aujourdhui.filter((nom) => !avant.has(nom) || differe.has(nom));
+  const croises = aujourdhui.filter((nom) => bouge.has(nom) && !aRelire.includes(nom));
+  const sortis = alors.filter((nom) => !maintenant.has(nom));
+  return { aRelire, croises, sortis };
+}
+
+/** Les listes de fichiers de `aRelireDepuis`, lues dans Git. `main` est la base d'aujourd'hui. */
+function fichiersDepuis(relu, tete, main, dossier = undefined) {
+  const base = git(["merge-base", tete, main], dossier);
+  const baseRelue = git(["merge-base", relu, main], dossier);
+  return aRelireDepuis({
+    alors: nomsDes(baseRelue, relu, dossier),
+    aujourdhui: nomsDes(base, tete, dossier),
+    changes: nomsDes(relu, tete, dossier),
+    surMain: nomsDes(baseRelue, base, dossier),
+  });
+}
+
+/** `pnpm gardien depuis <relu>` : voir l'en-tête et l'ADR 0126. */
+function depuis(relu) {
+  if (relu === undefined || demander(["rev-parse", "--verify", `${relu}^{commit}`]) === null) {
+    refuser(["Nomme le commit relu en entier : pnpm gardien depuis <commit>."]);
+  }
+  const { aRelire, croises, sortis } = fichiersDepuis(relu, "HEAD", "origin/main");
+  const liste = (noms) => (noms.length === 0 ? ["  rien"] : noms.map((nom) => `  ${nom}`));
+  dire([
+    `Relu en entier : ${git(["rev-parse", "--short", relu])}. Le reste du changement est inchangé.`,
+    "",
+    "À relire : nouveaux, ou changés depuis (git diff <relu> HEAD -- <fichier>) :",
+    ...liste(aRelire),
+    "",
+    "Changés sur main entre-temps et touchés par le changement (relire leurs effets croisés) :",
+    ...liste(croises),
+    "",
+    "Sortis du changement depuis ta relecture (ce qu'ils couvraient l'est-il encore ?) :",
+    ...liste(sortis),
+  ]);
+}
+
 function verifier(commit) {
   if (aUnVerdict(commit)) {
     dire([`Verdict du gardien : BON À SORTIR (${arbreDe(commit)}).`]);
@@ -337,6 +391,7 @@ function principal() {
   if (commande === undefined) etat();
   else if (commande === "bon") bon(reste.join(" "));
   else if (commande === "reporte") reporter(reste[0]);
+  else if (commande === "depuis") depuis(reste[0]);
   else if (commande === "verifie") verifier(reste[0] ?? "HEAD");
   else if (commande === "avant-push") avantPush();
   else refuser([`Commande inconnue : ${commande}. Voir l'en-tête de scripts/regles/gardien.cjs.`]);
@@ -344,4 +399,13 @@ function principal() {
 
 if (require.main === module) principal();
 
-module.exports = { TITRE, baseFausse, differents, messageVaut, raisonsDeRelire, replier };
+module.exports = {
+  TITRE,
+  aRelireDepuis,
+  baseFausse,
+  differents,
+  fichiersDepuis,
+  messageVaut,
+  raisonsDeRelire,
+  replier,
+};

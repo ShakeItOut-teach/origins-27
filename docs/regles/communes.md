@@ -166,10 +166,16 @@ ADR 0119) si elle change les mêmes fichiers, chacun avec le contenu relu octet 
 `main` n'a touché à aucun d'eux depuis la base nommée dans le verdict ; la machine le prouve et
 relance `pnpm check`. Sinon, le gardien relit.
 
+Après un refus, le gardien ne relit que ce que donne `pnpm gardien depuis <commit relu>`
+(ADR 0126) : les fichiers nouveaux ou changés depuis sa relecture, ceux que `main` a touchés
+entre-temps alors que le changement les touche, et ceux qui sont sortis du changement. Il vérifie
+que chacun de ses points bloquants est levé.
+
 - **Pourquoi :** tout le code est écrit par des agents ; il faut un regard qui n'est pas celui
   de l'auteur.
 - **Contrôle :** Machine (`pnpm gardien` : crochet avant le push vers `main`, et CI avant la
-  mise en ligne ; `pnpm gardien reporte` pour garder un verdict, essais dans
+  mise en ligne ; `pnpm gardien reporte` pour garder un verdict, `pnpm gardien depuis` après
+  un refus ; essais dans
   `scripts/regles/regles.test.cjs`).
 
 ### C-15 — Une décision d'architecture a son ADR
