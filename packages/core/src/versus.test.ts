@@ -412,6 +412,28 @@ describe("aucun échange entre joueurs : le pillage est le seul passage", () => 
     expect(full.kept.bricks).toBeGreaterThan(roomy.kept.bricks);
   });
 
+  it("réserve remplie pendant le trajet : ce que le duel a pris et que la réserve ne garde pas est perdu, et compté", () => {
+    const { a, d } = pair(40, 10);
+    const sent = send(a, d, 40);
+    if (!sent.ok) throw new Error("envoi attendu");
+    const result = resolveDuel({ attack: "x", attacker: sent.state, defender: d, helpers: [] });
+    expect(result.summary?.attackerWon).toBe(true);
+    const raid = result.attacker.state.raid;
+    if (raid === null) throw new Error("attaque attendue");
+    const st = result.attacker.state;
+    // Le combat fini, la réserve de sucre et de briques de l'attaquant se remplit.
+    const filled: PlayerState = {
+      ...st,
+      resources: { ...st.resources, sugar: capacity(st, "sugar"), bricks: capacity(st, "bricks") },
+    };
+    const back = advance(filled, raid.returnsAt).events.find((e) => e.type === "raidReturned");
+    if (back?.type !== "raidReturned") throw new Error("retour attendu");
+    const taken = raid.sugar + raid.bricks + raid.proteins;
+    expect(raid.sugar + raid.bricks).toBeGreaterThan(0);
+    expect(back.lost).toBeGreaterThan(0);
+    expect(back.gained.sugar + back.gained.bricks + back.gained.proteins + back.lost).toBe(taken);
+  });
+
   it("une attaque repoussée ne fait passer aucune ressource", () => {
     const { result, before } = guarded(20, 60);
     expect(result.summary?.attackerWon).toBe(false);
