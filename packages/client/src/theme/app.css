@@ -1112,7 +1112,7 @@ p {
   color: var(--eosin);
 }
 
-/* La liste des rivaux est dans ui/RivalsView.css, leur marque dans ui/RelationMark.css. */
+/* La liste des rivaux est dans ui/RivalsView.css, leur marque dans ui/RelationMark.css (ADR 0121). */
 
 /* La bulle à attraper pendant une attaque */
 .strike.is-hint {

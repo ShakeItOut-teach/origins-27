@@ -1,78 +1,23 @@
-/* La liste des rivaux, venue telle quelle de theme/app.css (une feuille par écran, F-09). */
+/*
+ * Le sommaire des voisins (ADR 0121) : la vignette gravée, sa marque d'allié ou d'ennemi posée sur
+ * elle, le nom tout près, les points de conduite, le bouclier et la garde ; dessous, la durée.
+ * Le nom trop long se coupe d'un « … » : il ne passe jamais sous la garde.
+ */
 .rival-list {
   display: grid;
-  gap: var(--space-2);
+  gap: 0;
   margin: 0;
   padding: 0;
+  border-top: 1px solid var(--ink);
   list-style: none;
 }
 
 .rival {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 2px var(--space-3);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 var(--space-2);
   align-items: center;
   width: 100%;
-  min-height: 64px;
-  padding: var(--space-2) var(--space-4);
-  border: var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  background: var(--paper) var(--paper-grain);
-  color: var(--ink);
-  font-family: var(--font-text);
-  text-align: left;
-  cursor: pointer;
-}
-
-.rival.is-closed {
-  opacity: 0.55;
-  box-shadow: none;
-}
-
-.rival.is-target {
-  border-color: var(--iodine);
-}
-
-.rival-dot {
-  grid-row: 1 / 3;
-  width: 28px;
-  height: 28px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-}
-
-.rival-name {
-  font-family: var(--font-title);
-  font-size: 22px;
-}
-
-.rival-guard {
-  font-size: 14px;
-  color: var(--ink-soft);
-}
-
-.rival-guard strong {
-  font-family: var(--font-number);
-  color: var(--ink);
-}
-
-.rival-state {
-  grid-column: 2 / 4;
-  font-family: var(--font-number);
-  font-size: 13px;
-  color: var(--ink-soft);
-}
-
-/* Le sommaire des voisins : vignette gravée, rang, nom, points de conduite, garde. */
-.rival-list {
-  gap: 0;
-  border-top: 1px solid var(--ink);
-}
-
-.rival {
-  grid-template-columns: auto 1fr auto;
-  gap: 0 var(--space-3);
   min-height: 68px;
   padding: var(--space-2) 0;
   border: 0;
@@ -80,16 +25,48 @@
   border-radius: 0;
   box-shadow: none;
   background: none;
+  color: var(--ink);
+  font-family: var(--font-text);
+  text-align: left;
+  cursor: pointer;
 }
 
 .rival:active {
   background: var(--paper-deep);
 }
 
-.rival-vignette {
+.rival.is-closed {
+  opacity: 0.55;
+}
+
+.rival.is-target .rival-name {
+  color: var(--iodine);
+}
+
+.rival-portrait {
+  position: relative;
   grid-row: 1 / 3;
   width: 48px;
   height: 48px;
+}
+
+.rival-vignette {
+  display: block;
+  width: 48px;
+  height: 48px;
+}
+
+/* La marque se pose au coin de la vignette, sur une pastille de papier qui la détache du noir. */
+.rival-portrait .relation {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  margin: 0;
+  box-sizing: content-box;
+  padding: 2px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
 }
 
 .rival-vignette-plate {
@@ -105,35 +82,63 @@
 
 .rival-name {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-1);
   min-width: 0;
+  font-family: var(--font-title);
+  font-size: 23px;
   font-weight: 600;
-  letter-spacing: 0.02em;
 }
 
-/* Les points de conduite mènent l'œil du nom au chiffre. */
+.rival-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Les points de conduite mènent l'œil du nom à la garde. */
 .rival-name::after {
   flex: 1;
   min-width: var(--space-3);
   border-bottom: 2px dotted var(--ink-soft);
   content: "";
-  transform: translateY(-4px);
+  transform: translateY(6px);
 }
 
-.rival-number {
-  flex: none;
-  width: 2.6em;
+.rival-guard {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
   color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.rival-guard-shield {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* Le mot « Garde » ou « Défense » : le bouclier le dit à l'œil, il reste dit au lecteur d'écran. */
+.rival-guard-word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.rival-guard strong {
+  color: var(--ink);
   font-family: var(--font-number);
-  font-size: 12px;
-  font-weight: 400;
 }
 
 .rival-state {
-  padding-left: calc(2.6em * 12 / 13 + var(--space-2));
-}
-
-.rival.is-target .rival-name {
-  color: var(--iodine);
+  grid-column: 2 / 4;
+  color: var(--ink-soft);
+  font-family: var(--font-number);
+  font-size: 13px;
 }

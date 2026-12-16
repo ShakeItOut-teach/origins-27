@@ -63,8 +63,9 @@ Règles :
 - **Alliés, neutres, ennemis** (demande du propriétaire, 28/11/2026) : bleu, blanc, rouge. Les
   jetons `--ally` (bleu de Prusse), `--neutral` (os) et `--enemy` (garance) renvoient aux teintes
   ci-dessus ; sur la planche noire, `--plate-ally`, `--plate-neutral`, `--plate-enemy`. Dans les
-  listes, une pastille devant le nom : rond plein (allié), rond d'os cerné d'encre (neutre),
-  losange (ennemi). Sur l'océan, un cerne autour de l'organisme, double pour l'ennemi.
+  listes, une icône gravée de 20 px devant le nom (demande du propriétaire du 15/12/2026,
+  ADR 0121) : la bannière de l'Alliance pour l'allié, la mire des rivaux pour l'ennemi, rien pour
+  le neutre. Sur l'océan, un cerne autour de l'organisme, double pour l'ennemi.
   C'est le seul emploi décoratif permis du bleu et de la garance : ils disent qui est qui.
 - Sur la gomme-gutte, le texte est à l'encre (contraste 7,6). Sur le bleu de Prusse et la
   garance, il est couleur papier (7,0 et 4,9).
