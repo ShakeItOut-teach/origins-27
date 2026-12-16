@@ -71,3 +71,19 @@ describe("la recherche militaire", () => {
     expect(html).not.toContain("sheet-role");
   });
 });
+
+describe("l'arbre de la recherche militaire, hors de l'ADR 0120", () => {
+  it("garde les noms écrits sur l'arbre, sans icône ni teinte de branche", () => {
+    const html = renderToStaticMarkup(
+      createElement(DrillPanel, { state: player(), lang: "fr", onOrder: noop, onOpenStore: noop }),
+    );
+    expect(html).not.toContain("is-compact");
+    expect(html).not.toContain('data-glyph="branch-');
+    expect(html).not.toContain("data-tone=");
+    for (const id of DRILL_IDS) {
+      expect(html).toContain(
+        `class="research-tree-name"><span>${translate("fr", `drill.${id}.name`)}`,
+      );
+    }
+  });
+});

@@ -75,10 +75,8 @@ export const enAlliance = {
   "label.allianceOf": "Alliance",
 
   "relation.ally": "ally",
-  "relation.neutral": "neutral",
   "relation.enemy": "enemy",
   "relation.ally.plural": "allies",
-  "relation.neutral.plural": "neutrals",
   "relation.enemy.plural": "enemies",
   "leader.title": "The banner’s leader",
   "leader.opens": "The leader vote opens in {t}.",

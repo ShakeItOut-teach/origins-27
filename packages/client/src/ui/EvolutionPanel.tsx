@@ -62,6 +62,7 @@ export function EvolutionPanel({ state, lang, onOrder, onOpenStore }: Props) {
         chosen={chosen?.id ?? null}
         onChoose={setTouched}
         trunkIcon={<OrganelleGlyph id="plasmid" />}
+        compact
       />
       {chosen !== null && (
         <EvolutionDetail

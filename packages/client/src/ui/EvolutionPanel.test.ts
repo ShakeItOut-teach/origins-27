@@ -1,9 +1,11 @@
 import { DAY_MS, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, EVOLUTION_IDS } from "@o27/data";
+import { BALANCE, EVOLUTION_BRANCHES, EVOLUTION_IDS } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { BRANCH_TONES } from "../game/glyphsBranches";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EvolutionPanel } from "./EvolutionPanel";
 
@@ -68,5 +70,51 @@ describe("l'arbre des évolutions, sans tirage de saison (RJ-03)", () => {
       const end = html.indexOf("</button>", start);
       expect(html.slice(start, end)).toContain(`>0/${max}</span>`);
     }
+  });
+});
+
+/** Le morceau de la page entre `from` et la première fin `until` qui le suit. */
+function slice(html: string, from: string, until: string): string {
+  const start = html.indexOf(from);
+  expect(start, from).toBeGreaterThan(-1);
+  return html.slice(start, html.indexOf(until, start));
+}
+
+/**
+ * L'arbre entier sur un écran (demande du propriétaire du 15/12/2026, ADR 0120) : une icône
+ * gravée par branche, écrite à côté de son nom ; un dessin à elle par évolution, dans son cercle ; la
+ * teinte de la branche sur ses traits ; les noms des évolutions lus dans la fiche du bas.
+ */
+describe("l'arbre des évolutions tient sur un écran (ADR 0120)", () => {
+  for (const lang of ["fr", "en"] as const) {
+    it(`${lang} : le titre de chaque branche porte son icône gravée, puis son nom`, () => {
+      const html = panel(player(27), lang);
+      for (const branch of EVOLUTION_BRANCHES) {
+        const title = slice(html, `data-testid="branch-${branch}"`, "</h3>");
+        expect(title).toContain(`data-tone="${BRANCH_TONES[branch]}"`);
+        const icon = title.indexOf(`data-glyph="branch-${branch}"`);
+        expect(icon, branch).toBeGreaterThan(-1);
+        expect(title.indexOf(`>${translate(lang, `branch.${branch}`)}</span>`)).toBeGreaterThan(
+          icon,
+        );
+      }
+    });
+  }
+
+  it("chaque cercle porte le dessin de son évolution, jamais l'icône de la branche (choix 3A)", () => {
+    const html = panel(player(27), "fr");
+    for (const id of EVOLUTION_IDS) {
+      const button = slice(html, `data-testid="evolution-${id}"`, "</button>");
+      expect(button).toContain(`data-glyph="evolution-${id}"`);
+      expect(button).not.toContain(`data-glyph="branch-`);
+      const name = translate("fr", `evolution.${id}.name`);
+      expect(html).toContain(`aria-label="${name}, niveau 0 sur`);
+    }
+  });
+
+  it("les noms ne s'écrivent pas sur l'arbre : la fiche du bas dit celui qu'on a touché", () => {
+    const html = panel(player(27), "fr");
+    expect(html).toContain("research-tree is-spread is-compact");
+    expect(html).not.toContain("research-tree-name");
   });
 });
