@@ -8,16 +8,23 @@
  */
 import { useLayoutEffect } from "react";
 
-/** La barre des compteurs telle qu'elle se dessine devant l'océan (ui/Counters.css, ADR 0091). */
-export const OVER_OCEAN = ".page:has(.lens-world) .counters";
+/** L'océan dans la page : la barre des compteurs y change de forme (ui/Counters.css, ADR 0091). */
+export const OCEAN = ".lens-world";
+
+/** Ce qu'il faut d'un élément pour trouver sa page, et ce qu'elle contient. */
+interface InPage {
+  readonly closest: (selector: string) => {
+    readonly querySelector: (selector: string) => unknown;
+  } | null;
+}
 
 /**
  * Vrai si la barre des compteurs est sur le papier, et non devant l'océan, où elle change de
  * forme : la rangée des rubriques garde, devant l'océan, la place qu'elle a sur le papier
- * (ADR 0130).
+ * (ADR 0130). Sans `:has` : un navigateur qui ne le connaît pas lèverait une erreur (règle F-05).
  */
-export function onPaper(bar: { readonly matches: (selector: string) => boolean }): boolean {
-  return !bar.matches(OVER_OCEAN);
+export function onPaper(bar: InPage): boolean {
+  return (bar.closest(".page")?.querySelector(OCEAN) ?? null) === null;
 }
 
 const always = (): boolean => true;
