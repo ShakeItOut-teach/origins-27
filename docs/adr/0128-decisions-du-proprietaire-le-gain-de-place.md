@@ -164,4 +164,4 @@ diront, comparés aux jours d'avant.
 - Dans l'océan, les repères restent sous la barre des compteurs de l'océan, comme la bouée et le
   compte : c'était déjà le cas avant.
 - Le premier chargement ne change presque pas : les styles de l'en-tête partent, ceux des repères
-  dans la barre arrivent.
+  dans la barre arrivent (styles : 18,3 Ko avant, 18,4 Ko après, sur 20 ; code : 324,2 Ko sur 375).
