@@ -1,6 +1,6 @@
 import { createPlayer } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
-import { createElement } from "react";
+import { createElement, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { Place } from "./tabs";
@@ -40,6 +40,32 @@ function arrivedWith(id: OrganelleId): {
   return { shown, here, opened };
 }
 
+/**
+ * Le joueur touche la Paroi, puis va ailleurs, puis revient sur la défense par ses onglets : ce
+ * que montre chaque passage. Chaque passage en demande un autre, comme un nouveau rendu de l'App.
+ */
+function leaveAndComeBack(): (OrganelleId | null)[] {
+  let here: Place = { tab: "cell", rubric: null };
+  const seen: (OrganelleId | null)[] = [];
+  const Probe = () => {
+    const [step, setStep] = useState(0);
+    const arrival = useBuildingArrival(state, here, {
+      go: (tab, rubric) => {
+        here = { tab, rubric: rubric ?? null };
+      },
+      select: () => undefined,
+    });
+    seen[step] = arrival.id;
+    if (step === 0) arrival.touch("wall");
+    if (step === 1) here = { tab: "quests", rubric: "quests" };
+    if (step === 2) here = { tab: "rivals", rubric: "defense" };
+    if (step < 3) setStep(step + 1);
+    return null;
+  };
+  renderToStaticMarkup(createElement(Probe));
+  return seen;
+}
+
 describe("le hook du toucher des bâtiments (ADR 0125)", () => {
   it("la Paroi touchée mène à la défense, et son bandeau s'y montre", () => {
     expect(arrivedWith("wall")).toEqual({
@@ -55,5 +81,9 @@ describe("le hook du toucher des bâtiments (ADR 0125)", () => {
       here: { tab: "cell", rubric: null },
       opened: ["mitochondrion"],
     });
+  });
+
+  it("quitter la page oublie le bandeau : y revenir ne le rallume pas", () => {
+    expect(leaveAndComeBack()).toEqual([null, "wall", null, null]);
   });
 });
