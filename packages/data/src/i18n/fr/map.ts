@@ -101,10 +101,10 @@ export const frMap = {
     "La prairie fleurit. Ses gisements ne se vident pas, et sur la terre ferme, toute récolte dans la zone rapporte bien plus que sous la mer.",
   "event.leviathan.landName": "Grand prédateur",
   "event.leviathan.landText":
-    "Un grand prédateur rôde. À heure fixe, il frappe les cellules à sa portée : si votre défense cède, il dévore une part de vos cellules filles et de vos réserves. Le vaincre rapporte un coffre, bien plus riche en protéines sur la terre ferme.",
+    "Un grand prédateur rôde. À heure fixe, il frappe les cellules à sa portée : si votre défense cède, il dévore une part de vos cellules filles et de vos réserves. Le vaincre rapporte un coffre, bien plus riche en protéines sur la terre ferme.",
   "event.anoxia.landName": "Nuée de cendres",
   "event.anoxia.landText":
-    "Des cendres couvrent la zone. Les cellules qui s’y trouvent produisent moins, et leurs gardes faiblissent : c’est le moment de les attaquer.",
+    "Des cendres couvrent la zone. Les cellules qui s’y trouvent produisent moins, et leurs gardes faiblissent : c’est le moment de les attaquer.",
   "event.leviathan.struck": "Le Léviathan a frappé votre cellule",
   "event.leviathan.repelled": "Vos défenses ont tenu face au Léviathan",
   "event.leviathan.won": "Léviathan vaincu",
