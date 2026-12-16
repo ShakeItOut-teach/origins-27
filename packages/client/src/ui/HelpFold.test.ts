@@ -29,6 +29,10 @@ function firstButton(node: ReactNode): { onClick: () => void } | null {
     return null;
   }
   if (!isValidElement<{ children?: ReactNode; onClick?: () => void }>(node)) return null;
+  // Un composant sans état (le bouton « ? ») : on le dessine pour trouver son bouton.
+  if (typeof node.type === "function") {
+    return firstButton((node.type as (props: unknown) => ReactNode)(node.props));
+  }
   if (node.type === "button" && node.props.onClick) return { onClick: node.props.onClick };
   return firstButton(node.props.children);
 }
