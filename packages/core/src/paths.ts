@@ -154,10 +154,10 @@ export function pathTravelMs(state: PlayerState, ms: number): number {
 }
 
 /**
- * Le butin d'une attaque gagnée, grandi par les branches prises (le Grand prédateur) : ce que le
- * groupe prend à la cible. Seul `raidBack` l'appelle, avant la charge des survivantes et la place
- * en réserve, qui restent des limites. Jamais en défense, en récolte, en chasse, ni sur une
- * attaque perdue.
+ * Le butin d'une attaque gagnée contre un rival simulé, grandi par les branches prises (le Grand
+ * prédateur) : ce que le groupe prend à la cible. Seul `raidBack` l'appelle, avant la charge des
+ * survivantes et la place en réserve, qui restent des limites. Jamais en défense, en récolte, en
+ * chasse, sur une attaque perdue, ni sur le butin pris à une espèce humaine (ADR 0129).
  */
 export function pathWonLoot(state: PlayerState, amount: number): number {
   const percent = chosenBranches(state).reduce(

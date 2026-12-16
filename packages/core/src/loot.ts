@@ -93,11 +93,13 @@ export function raidBack(
 
   // Chaque survivante porte une charge limitée ; une brique pèse deux sucres.
   const carry = partyCarry(state, raid.party, losses);
-  // Gagnée, l'attaque prend à la cible ce qu'elle offrait, plus le bonus des branches (le Grand
-  // prédateur) ; la place en réserve puis la charge des survivantes le bornent (ADR 0124). Un
-  // duel a pris son butin au défenseur pendant le combat : il ne le recharge pas au retour, et ce
-  // que la réserve, remplie entre-temps, ne garde pas est perdu et compté.
-  const grown = (amount: number): number => pathWonLoot(state, amount);
+  // Gagnée, l'attaque prend à un rival simulé ce qu'il offrait, plus le bonus des branches (le
+  // Grand prédateur) ; la place en réserve puis la charge des survivantes le bornent (ADR 0124).
+  // Un duel a pris son butin à l'espèce humaine pendant le combat : sans bonus (ADR 0129), il ne
+  // le recharge pas au retour, et ce que la réserve, remplie entre-temps, ne garde pas est perdu
+  // et compté.
+  const grown = (amount: number): number =>
+    raid.versus === undefined ? pathWonLoot(state, amount) : amount;
   const taken = won
     ? loadLoot(
         carry,

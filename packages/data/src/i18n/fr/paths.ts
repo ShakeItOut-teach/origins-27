@@ -53,7 +53,8 @@ export const frPaths = {
   "path.greatPredator.name": "Grand prédateur",
   "path.shell.effect": "Défense +{percent} %.",
   "path.colony.effect": "Entretien de toutes les cellules filles : {percent} % de moins.",
-  "path.greatPredator.effect": "Attaque +{percent} %. Butin des attaques gagnées +{wonLoot} %.",
+  "path.greatPredator.effect":
+    "Attaque +{percent} %. Butin des attaques gagnées +{wonLoot} %, sauf sur une espèce humaine.",
   "path.shell.beats": "La Coque arrête le Grand prédateur.",
   "path.greatPredator.beats": "Le Grand prédateur dévore la Colonie.",
   "path.colony.beats": "La Colonie submerge la Coque.",
