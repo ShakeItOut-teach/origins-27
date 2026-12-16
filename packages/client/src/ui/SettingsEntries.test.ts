@@ -23,11 +23,11 @@ const disk = (
 ).process.getBuiltinModule("node:fs");
 const read = (path: string): string => disk.readFileSync(new URL(path, import.meta.url), "utf8");
 
-describe("la langue et les mots du jeu, dans « Ma partie » (retour du 13/12/2026)", () => {
+describe("la langue et les mots du jeu, dans « Ma partie » (retour du 13/12/2026)", () => {
   it("la fiche dit la langue du jeu, comment changer, et mène aux mots du jeu", () => {
     const fr = html("fr");
     expect(fr).toContain('data-testid="menu-lang"');
-    expect(fr).toContain("Langue : français");
+    expect(fr).toContain("Langue : français");
     expect(fr).toContain("Switch to English");
     expect(fr).toContain('data-testid="menu-words"');
     expect(html("en")).toContain("Passer en français");

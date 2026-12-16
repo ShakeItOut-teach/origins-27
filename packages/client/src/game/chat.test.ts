@@ -5,40 +5,47 @@ import { askChat, quoteOf, readHidden, takeBackLeft } from "./chat";
 const NOW = 1_800_000_000_000;
 
 describe("la discussion vue du client (QV-14, QV-15)", () => {
-  it("« Répondre » cite le début du message, sans reciter une citation", () => {
+  it("« Répondre » cite le début du message, sans reciter une citation", () => {
     expect(quoteOf({ name: "Ana", text: "On attaque à minuit" }, "fr")).toBe(
-      "« Ana : On attaque à minuit » ",
+      "« Ana : On attaque à minuit » ",
     );
     const long = "a".repeat(CHAT_COMFORT.quoteLength + 20);
     const quoted = quoteOf({ name: "Ben", text: long }, "fr");
-    expect(quoted.endsWith("… » ")).toBe(true);
-    expect(quoted.length).toBeLessThanOrEqual(CHAT_COMFORT.quoteLength + "« Ben :  » ".length);
+    expect(quoted.endsWith("… » ")).toBe(true);
+    expect(quoted.length).toBeLessThanOrEqual(CHAT_COMFORT.quoteLength + "« Ben :  » ".length);
     // Une réponse à une réponse ne garde que ce qui suit la première citation.
-    expect(quoteOf({ name: "Clé", text: "« Ana : On attaque » Je viens" }, "fr")).toBe(
-      "« Clé : Je viens » ",
+    expect(quoteOf({ name: "Clé", text: "« Ana : On attaque » Je viens" }, "fr")).toBe(
+      "« Clé : Je viens » ",
     );
   });
 
-  it("en anglais, les guillemets de l'anglais ; une citation de l'autre langue n'est pas recitée", () => {
+  it("une citation écrite avant les espaces insécables (ADR 0118) n'est pas recitée", () => {
+    // Les messages gardés en base, et ceux des sites restés ouverts, ont des espaces ordinaires.
+    expect(quoteOf({ name: "Clé", text: "« Ana : On attaque » Je viens" }, "fr")).toBe(
+      "«\u00a0Clé\u00a0: Je viens\u00a0» ",
+    );
+  });
+
+  it("en anglais, les guillemets de l'anglais ; une citation de l'autre langue n'est pas recitée", () => {
     expect(quoteOf({ name: "Ana", text: "Attack at midnight" }, "en")).toBe(
       '"Ana: Attack at midnight" ',
     );
-    expect(quoteOf({ name: "Ben", text: "« Ana : On attaque » Je viens" }, "en")).toBe(
+    expect(quoteOf({ name: "Ben", text: "« Ana : On attaque » Je viens" }, "en")).toBe(
       '"Ben: Je viens" ',
     );
-    expect(quoteOf({ name: "Clé", text: '"Ana: Attack" Coming' }, "fr")).toBe("« Clé : Coming » ");
-    expect(quoteOf({ name: "Dan", text: '"Pas fermé' }, "fr")).toBe('« Dan : "Pas fermé » ');
+    expect(quoteOf({ name: "Clé", text: '"Ana: Attack" Coming' }, "fr")).toBe("« Clé : Coming » ");
+    expect(quoteOf({ name: "Dan", text: '"Pas fermé' }, "fr")).toBe('« Dan : "Pas fermé » ');
   });
 
-  it("le message et le nom cités restent tels quels, même avec « $ » ou des accolades", () => {
+  it("le message et le nom cités restent tels quels, même avec « $ » ou des accolades", () => {
     expect(quoteOf({ name: "Ana", text: "10 $$ et $& puis $' et $`" }, "fr")).toBe(
-      "« Ana : 10 $$ et $& puis $' et $` » ",
+      "« Ana : 10 $$ et $& puis $' et $` » ",
     );
-    expect(quoteOf({ name: "{text}", text: "Salut" }, "fr")).toBe("« {text} : Salut » ");
+    expect(quoteOf({ name: "{text}", text: "Salut" }, "fr")).toBe("« {text} : Salut » ");
     expect(quoteOf({ name: "Ben", text: "{name} vient" }, "en")).toBe('"Ben: {name} vient" ');
   });
 
-  it("« Retirer » : son propre message, pendant la durée permise, avec les secondes qui restent", () => {
+  it("« Retirer » : son propre message, pendant la durée permise, avec les secondes qui restent", () => {
     const mine = { mine: true, at: NOW };
     expect(takeBackLeft(mine, NOW)).toBe(CHAT_COMFORT.takeBackSeconds);
     expect(takeBackLeft(mine, NOW + 1500)).toBe(CHAT_COMFORT.takeBackSeconds - 1);
@@ -46,7 +53,7 @@ describe("la discussion vue du client (QV-14, QV-15)", () => {
     expect(takeBackLeft({ mine: false, at: NOW }, NOW)).toBeNull();
   });
 
-  it("la liste des masqués se relit champ par champ ; un serveur d'avant n'en envoie pas", () => {
+  it("la liste des masqués se relit champ par champ ; un serveur d'avant n'en envoie pas", () => {
     expect(
       readHidden({
         hidden: [{ slot: 4, name: "Eva" }, { slot: "x", name: "Mal" }, { name: "Sans place" }],
@@ -56,7 +63,7 @@ describe("la discussion vue du client (QV-14, QV-15)", () => {
     expect(readHidden(null)).toEqual([]);
   });
 
-  it("la demande part au chemin « discussion », la réponse donne messages et masqués", async () => {
+  it("la demande part au chemin « discussion », la réponse donne messages et masqués", async () => {
     const sent: unknown[] = [];
     const call = (path: string, body: unknown): Promise<Response> => {
       sent.push([path, body]);

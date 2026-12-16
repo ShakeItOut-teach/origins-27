@@ -68,11 +68,11 @@ describe("la file des constructions", () => {
     expect(html.split("<svg").length - 1).toBe(2 + 3);
   });
 
-  it("un seul bouton, sur le dernier : il dit que son prix est rendu", () => {
+  it("un seul bouton, sur le dernier : il dit que son prix est rendu", () => {
     const html = shown(queued());
     expect(html.match(/<button/g)).toHaveLength(1);
     expect(html).toContain(
-      'aria-label="Retirer Mitochondrie niv. 5 de la file : son prix vous est rendu."',
+      'aria-label="Retirer Mitochondrie niv. 5 de la file : son prix vous est rendu."',
     );
     expect(seen(html)).toContain("Seul le dernier chantier se retire ; son prix vous est rendu.");
   });

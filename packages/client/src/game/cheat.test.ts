@@ -86,7 +86,7 @@ describe("la vue de la triche relue", () => {
 });
 
 describe("ce que l'onglet dit d'un compte", () => {
-  it("son nom, ou « Sans nom »", () => {
+  it("son nom, ou « Sans nom »", () => {
     expect(cheatName(account("Ala", null), "fr")).toBe("Ala");
     expect(cheatName(account(null, null), "fr")).toBe("Sans nom");
     expect(cheatName(account(null, null), "en")).toBe("No name");
@@ -104,7 +104,7 @@ describe("ce que l'onglet dit d'un compte", () => {
     expect(cheatFacts(bare, "fr")).toBe("lié à un e-mail");
   });
 
-  it("dans un pillage : qui profite, qui est pillé, et combien de fois ; rien sinon", () => {
+  it("dans un pillage : qui profite, qui est pillé, et combien de fois ; rien sinon", () => {
     expect(cheatRole(account("Ala", "profite", 4), "fr")).toBe("profite · 4 pillages");
     expect(cheatRole(account(null, "pille", 3), "fr")).toBe("pillé · 3 pillages");
     expect(cheatRole(account(null, "pille", 3), "en")).toBe("raided · 3 raids");
@@ -112,7 +112,7 @@ describe("ce que l'onglet dit d'un compte", () => {
   });
 
   it("un texte à trou est rempli, jamais laissé tel quel", () => {
-    expect(cheatText("cheat.marks", 2, "fr")).toBe("Vos visites marquées aujourd’hui : 2");
+    expect(cheatText("cheat.marks", 2, "fr")).toBe("Vos visites marquées aujourd’hui : 2");
     expect(cheatText("cheat.entry", 12, "en")).toBe("Cheating, 12 to look at");
   });
 });
@@ -132,20 +132,20 @@ describe("le point rouge de l'entrée", () => {
 });
 
 describe("le chemin triche", () => {
-  it("lire : un corps vide vers le chemin triche", async () => {
+  it("lire : un corps vide vers le chemin triche", async () => {
     const { call, calls } = fakeCall([200, VIEW]);
     expect(await askCheat(call, {})).toEqual(VIEW);
     expect(calls).toEqual([{ path: "triche", body: {} }]);
   });
 
-  it("écarter : l'identifiant du signalement, puis la liste à jour", async () => {
+  it("écarter : l'identifiant du signalement, puis la liste à jour", async () => {
     const after = { signalements: [VIEW.signalements[1]], marquesDuJour: 2 };
     const { call, calls } = fakeCall([200, after]);
     expect(await askCheat(call, { ecarter: 7 })).toEqual(after);
     expect(calls).toEqual([{ path: "triche", body: { ecarter: 7 } }]);
   });
 
-  it("un compte qui n'est pas gardien, une panne ou une réponse tordue : rien", async () => {
+  it("un compte qui n'est pas gardien, une panne ou une réponse tordue : rien", async () => {
     expect(await askCheat(fakeCall([403, { error: "gardien" }]).call, {})).toBeNull();
     expect(await askCheat(fakeCall([500, { error: "server" }]).call, {})).toBeNull();
     expect(await askCheat(fakeCall([429, {}]).call, {})).toBeNull();
@@ -153,7 +153,7 @@ describe("le chemin triche", () => {
     expect(await askCheat(fakeCall(new Error("réseau")).call, {})).toBeNull();
   });
 
-  it("« Triche » : le choix compte par compte, puis la liste à jour (R-142d2)", async () => {
+  it("« Triche » : le choix compte par compte, puis la liste à jour (R-142d2)", async () => {
     const after = { signalements: [VIEW.signalements[1]], marquesDuJour: 2 };
     const juger = { id: 7, comptes: [{ numero: 1, verdict: "tricheur" as const }] };
     const { call, calls } = fakeCall([200, after]);
@@ -161,7 +161,7 @@ describe("le chemin triche", () => {
     expect(calls).toEqual([{ path: "triche", body: { juger } }]);
   });
 
-  it("« Triche » refusé (400) se dit ; un 400 sur un autre bouton reste une panne", async () => {
+  it("« Triche » refusé (400) se dit ; un 400 sur un autre bouton reste une panne", async () => {
     const juger = { id: 7, comptes: [{ numero: 1, verdict: "tricheur" as const }] };
     expect(await askCheat(fakeCall([400, { status: "invalid" }]).call, { juger })).toBe("refused");
     expect(await askCheat(fakeCall([400, { error: "body" }]).call, { ecarter: 7 })).toBeNull();
@@ -169,7 +169,7 @@ describe("le chemin triche", () => {
 });
 
 describe("ce que l'écran fait d'une réponse", () => {
-  it("fait, refusé, ou pas de réponse ; la vue seulement quand il y en a une", () => {
+  it("fait, refusé, ou pas de réponse ; la vue seulement quand il y en a une", () => {
     const shown = readCheat(VIEW);
     expect(shown).toEqual(VIEW);
     expect(cheatOutcome(shown)).toBe("done");

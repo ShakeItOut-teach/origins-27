@@ -54,13 +54,13 @@ describe("lire des coordonnées écrites par le joueur", () => {
     expect(readCoords("0 E 9999 N")).toEqual({ problem: "outside" });
   });
 
-  it("le refus dit ce qui manque : deux nombres, ou des nombres dans l'océan", () => {
+  it("le refus dit ce qui manque : deux nombres, ou des nombres dans l'océan", () => {
     expect(readCoords("abc")).toEqual({ problem: "unreadable" });
     expect(readCoords("400 E 0 N")).toEqual({ problem: "outside" });
     expect(readCoords("12 E 40 N")).toEqual({ spot: { x: 12, y: -40 } });
     expect(coordsRefusal("fr", "unreadable")).toBe("Écrivez deux nombres, par exemple 12 E 40 N.");
     expect(coordsRefusal("fr", "outside")).toBe(
-      `C’est hors de l’océan : chaque nombre va jusqu’à ${String(oceanRadius())}.`,
+      `C’est hors de l’océan\u00a0: chaque nombre va jusqu’à ${String(oceanRadius())}.`,
     );
     expect(coordsRefusal("en", "outside")).toContain(String(oceanRadius()));
   });

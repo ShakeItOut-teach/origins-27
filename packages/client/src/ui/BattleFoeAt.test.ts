@@ -47,7 +47,7 @@ afterEach(() => {
 });
 
 describe("la case de l'autre camp dans le rapport", () => {
-  it("attaqué : le rapport dit où était l'attaquant, et offre de le voir sur la carte", () => {
+  it("attaqué : le rapport dit où était l'attaquant, et offre de le voir sur la carte", () => {
     const html = renderToStaticMarkup(
       createElement(BattleFoeAt, {
         lang: "fr",
@@ -56,12 +56,12 @@ describe("la case de l'autre camp dans le rapport", () => {
         onClose: noop,
       }),
     );
-    expect(html).toContain("Où était l’attaquant au moment du combat : 12 E · 40 N");
+    expect(html).toContain("Où était l’attaquant au moment du combat : 12 E · 40 N");
     expect(html).toContain('data-testid="battle-foe-show"');
     expect(html).toContain("Voir sur la carte");
   });
 
-  it("attaquant : le rapport dit où était la cible", () => {
+  it("attaquant : le rapport dit où était la cible", () => {
     const html = renderToStaticMarkup(
       createElement(BattleFoeAt, {
         lang: "en",

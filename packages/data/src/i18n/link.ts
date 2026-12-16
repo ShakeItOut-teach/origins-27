@@ -15,7 +15,7 @@ export const frLink = {
   "link.failed.title": "Le lien ne s’est pas ouvert",
   "link.failed.text": "Le serveur n’a pas répondu. Vérifiez la connexion, puis réessayez.",
   "link.retry": "Réessayer",
-  "link.again": "Votre partie n’a pas bougé : redemandez le lien ici, depuis « Ma partie ».",
+  "link.again": "Votre partie n’a pas bougé : redemandez le lien ici, depuis « Ma partie ».",
 } as const;
 
 export type LinkTextKey = keyof typeof frLink;
