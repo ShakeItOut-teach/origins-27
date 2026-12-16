@@ -650,6 +650,7 @@ describe("/stats", () => {
     t.db.answer("statistiques_combats", () => ({ attaques: 1 }));
     t.db.answer("statistiques_alliances", () => ({ messages7j: 2 }));
     t.db.answer("statistiques_cloture", () => ({ figees: 4 }));
+    t.db.answer("statistiques_terre", () => ({ landRank: { nombre: 2, quantite: 0 } }));
     t.db.answer("statistiques_gestes", () => [
       { jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 },
     ]);
@@ -680,6 +681,7 @@ describe("/stats", () => {
           combats: { attaques: 1 },
           alliances: { messages7j: 2 },
           cloture: { figees: 4 },
+          terre: { landRank: { nombre: 2, quantite: 0 } },
           gestes: [{ jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 }],
           notifications: NOTIFY_STATS,
         },
@@ -694,6 +696,8 @@ describe("/stats", () => {
     expect(t.db.argsOf("statistiques_cloture")).toEqual([
       { p_joueur: "joueur-1", p_saison: 1, p_essais: SEASON_CLOSING.attempts },
     ]);
+    // La terre ferme (ADR 0115) : les mesures de la saison.
+    expect(t.db.argsOf("statistiques_terre")).toEqual([{ p_joueur: "joueur-1", p_saison: 1 }]);
     // Les gestes ne dépendent pas de la saison : des totaux par jour.
     expect(t.db.argsOf("statistiques_gestes")).toEqual([
       { p_joueur: "joueur-1", p_aujourdhui: "2027-01-04" },
@@ -713,6 +717,7 @@ describe("/stats", () => {
         combats: null,
         alliances: null,
         cloture: null,
+        terre: null,
         gestes: [{ jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 }],
         notifications: NOTIFY_STATS,
       },
@@ -732,6 +737,7 @@ describe("/stats", () => {
     u.db.fail("statistiques_combats", failure);
     u.db.fail("statistiques_alliances", failure);
     u.db.fail("statistiques_cloture", failure);
+    u.db.fail("statistiques_terre", failure);
     u.db.fail("statistiques_gestes", failure);
     u.db.fail("lire_stats_notifications", failure);
     const partial = await u.post("stats");
@@ -743,11 +749,12 @@ describe("/stats", () => {
         combats: null,
         alliances: null,
         cloture: null,
+        terre: null,
         gestes: null,
         notifications: null,
       },
     });
-    expect(u.logs).toEqual([failure, failure, failure, failure, failure, failure]);
+    expect(u.logs).toEqual([failure, failure, failure, failure, failure, failure, failure]);
   });
 
   it("une erreur de la base : 500 { error: server }", async () => {

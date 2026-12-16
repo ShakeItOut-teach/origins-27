@@ -64,9 +64,9 @@ describe("ce que le stock dit", () => {
   const en = (key: Parameters<typeof translate>[1]) => translate("en", key, false);
 
   it("le nom d'un coffre, et celui d'une ligue dit laquelle", () => {
-    expect(chestName(chest("quest", 1), fr)).toBe("Coffre de quête");
-    expect(chestName(chest("league", 1, 2), fr)).toBe("Coffre de ligue · Chasseur");
-    expect(chestName(chest("league", 1, 0), en)).toMatch(/^League chest · /);
+    expect(chestName(chest("quest", 1), fr, false)).toBe("Coffre de quête");
+    expect(chestName(chest("league", 1, 2), fr, false)).toBe("Coffre de ligue · Chasseur");
+    expect(chestName(chest("league", 1, 0), en, false)).toMatch(/^League chest · /);
   });
 });
 

@@ -30,7 +30,7 @@ import type { Order, TextKey } from "@o27/data";
 import { useState } from "react";
 import { outOfReach, raidBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
-import { guardLine, guardRangeText } from "../game/rivalGuard";
+import { guardLine, guardRangeText, weakenedKey } from "../game/rivalGuard";
 import { formatAmount, formatAway, formatDuration, translate, type Lang } from "../game/text";
 import { bannerTag } from "../game/banner";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
@@ -261,7 +261,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
         )}
         {offer.weakened && !peaceful && (
           <p className="sheet-building is-warning" data-testid="rival-weakened">
-            {t("state.weakened")}
+            {t(weakenedKey(state))}
           </p>
         )}
 

@@ -37,7 +37,9 @@
   font-family: var(--font-title);
   font-weight: 600;
   font-size: 17px;
-  letter-spacing: 0.04em;
+  /* Un titre ne garde ni les capitales ni l'interlettrage de l'en-tête (ADR 0117). */
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .opening-cell {
@@ -80,19 +82,16 @@
   gap: var(--space-1);
   margin: var(--space-2) 0 0;
   font-family: var(--font-title);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
-  text-transform: uppercase;
 }
 
 .opening-title span:first-child {
   font-size: clamp(var(--font-size-7), 11vw, 64px);
-  letter-spacing: 0.1em;
 }
 
 .opening-title span + span {
   font-size: clamp(var(--font-size-6), 8vw, 44px);
-  letter-spacing: 0.22em;
 }
 
 .opening-text {

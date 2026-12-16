@@ -25,6 +25,7 @@ import { frCentrosome } from "./fr/centrosome";
 import { frUpdates } from "./fr/updates";
 import { frBuildings } from "./fr/buildings";
 import { frRanks } from "./fr/ranks";
+import { frLand } from "./fr/land";
 import { frTournament } from "./fr/tournament";
 import { frGenes } from "./fr/genes";
 
@@ -52,6 +53,7 @@ export const fr = {
   ...frUpdates,
   ...frBuildings,
   ...frRanks,
+  ...frLand,
   ...frTournament,
   ...frGenes,
 } as const;

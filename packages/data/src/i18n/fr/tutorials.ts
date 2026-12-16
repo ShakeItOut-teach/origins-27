@@ -14,7 +14,7 @@ export const frTutorials = {
   "tuto.markLeft": "○",
 
   "stats.tutorials.title": "Tutos (30 jours)",
-  "stats.tutorials.text": "Chaque tuto : commencé, fini, passé.",
+  "stats.tutorials.text": "Chaque tuto : commencé, fini, passé.",
   "stats.tutorials.row": "Commencés {started} · Finis {done} · Passés {skipped}",
   "stats.tutorials.timing": "Comment les tutos se passent",
   "gesture.tutoNoStepOne": "Passé dès le premier geste",
@@ -25,9 +25,9 @@ export const frTutorials = {
   "gesture.tutoFirstSoon": "Premier geste en 5 à 15 s",
   "gesture.tutoFirstSlow": "Premier geste en 15 à 60 s",
   "gesture.tutoFirstLate": "Premier geste après une minute",
-  "gesture.knowQuick": "« À savoir » lu moins de 3 s",
-  "gesture.knowCalm": "« À savoir » lu 3 à 10 s",
-  "gesture.knowLong": "« À savoir » lu plus de 10 s",
+  "gesture.knowQuick": "« À savoir » lu moins de 3 s",
+  "gesture.knowCalm": "« À savoir » lu 3 à 10 s",
+  "gesture.knowLong": "« À savoir » lu plus de 10 s",
   "gesture.tutoReward": "Récompense de tuto reçue",
   "gesture.tutoScrolled": "Écran défilé jusqu’à l’élément montré",
   "tuto.reward": "Récompense",
@@ -48,8 +48,8 @@ export const frTutorials = {
   "chapter.12.name": "La course à l’APEX",
 
   "tuto.Harvest.title": "Récolter",
-  "tuto.Harvest.goal": "Touchez la cellule : récoltez {harvests} fois.",
-  "tuto.Harvest.know": "{r:sugar} : le carburant de votre cellule. Chaque toucher en récolte.",
+  "tuto.Harvest.goal": "Touchez la cellule : récoltez {harvests} fois.",
+  "tuto.Harvest.know": "{r:sugar} : le carburant de votre cellule. Chaque toucher en récolte.",
   "tuto.Build.title": "Construire un organite",
   "tuto.Build.goal": "Construisez votre premier organite.",
   "tuto.Build.know":
@@ -66,7 +66,7 @@ export const frTutorials = {
   "tuto.Expedition.title": "Envoyer une expédition",
   "tuto.Expedition.goal": "Envoyez une expédition dans la goutte.",
   "tuto.Expedition.know":
-    "Une expédition coûte de l’énergie. Elle revient seule : 1 toutes les {energyMinutes} min, jusqu’à {energyMax}.",
+    "Une expédition coûte de l’énergie. Elle revient seule : 1 toutes les {energyMinutes} min, jusqu’à {energyMax}.",
   "tuto.Divide.title": "Faire naître une cellule fille",
   "tuto.Divide.goal": "Faites naître une cellule fille.",
   "tuto.Divide.know": "Elles chassent, attaquent et défendent. Chacune mange sur vos réserves.",
@@ -105,10 +105,10 @@ export const frTutorials = {
   "tuto.Deposit.title": "Puiser dans un gisement",
   "tuto.Deposit.goal": "Envoyez une récolte vers un gisement.",
   "tuto.Deposit.know":
-    "Les gisements sont à tous : ils se vident, puis se remplissent. Arrivez tôt.",
+    "Les gisements sont à tous : ils se vident, puis se remplissent. Arrivez tôt.",
   "tuto.Migrate.title": "Migrer",
   "tuto.Migrate.goal": "Voyez où votre cellule peut monter.",
-  "tuto.Migrate.know": "Plus haut : plus de richesses, mais des voisins plus forts.",
+  "tuto.Migrate.know": "Plus haut : plus de richesses, mais des voisins plus forts.",
   "tuto.Calendar.title": "Le calendrier",
   "tuto.Calendar.goal": "Ouvrez le calendrier.",
   "tuto.Calendar.know": "Désormais, chaque ouverture a sa date\u00A0: le calendrier la donne.",
@@ -135,7 +135,7 @@ export const frTutorials = {
   "tuto.Companion.title": "Le compagnon",
   "tuto.Companion.goal": "Ouvrez la page du compagnon.",
   "tuto.Companion.know":
-    "Apprivoisez un prédateur, partagez-lui vos gènes : il grandit, et sa forme en dépend.",
+    "Apprivoisez un prédateur, partagez-lui vos gènes : il grandit, et sa forme en dépend.",
   "tuto.Drill.title": "La recherche militaire",
   "tuto.Drill.goal": "Lancez une recherche militaire.",
   "tuto.Drill.know":
@@ -143,7 +143,7 @@ export const frTutorials = {
   "tuto.Events.title": "Les événements",
   "tuto.Events.goal": "Regardez les événements en cours.",
   "tuto.Events.know":
-    "Ils secouent l’océan quelques heures : certains enrichissent, d’autres menacent.",
+    "Ils secouent l’océan quelques heures : certains enrichissent, d’autres menacent.",
   "tuto.Banner.title": "Votre bannière",
   "tuto.Banner.goal": "Versez dans une technologie d’alliance.",
   "tuto.Banner.know":
@@ -160,15 +160,14 @@ export const frTutorials = {
     "Chaque niveau de cellules filles demande des organites plus hauts que le précédent, puis sa recherche au {o:reticulum}, une à la fois.",
   "tuto.Species.title": "Votre espèce",
   "tuto.Species.goal": "Ouvrez la fiche de votre espèce.",
-  "tuto.Species.know": "Son nom vient de ce que vous avez fait : gènes, zone, bannière.",
+  "tuto.Species.know": "Son nom vient de ce que vous avez fait : gènes, zone, bannière.",
   "tuto.Crisis.title": "La crise",
   "tuto.Crisis.goal": "Ouvrez la crise.",
   "tuto.Crisis.know":
     "Les mieux classés y perdent le plus. {adaptedGenes} gènes de la bonne famille réduisent l’effet.",
   "tuto.Apex.title": "La course à l’APEX",
   "tuto.Apex.goal": "Ouvrez la course à l’APEX.",
-  "tuto.Apex.know":
-    "Depuis la zone éclairée, avec tous vos organites au niveau {apexLevel}. Les premiers sortis des eaux gagnent le plus.",
+  "tuto.Apex.know": "Depuis la zone éclairée, avec tous vos organites au niveau {apexLevel}.",
   "tuto.Museum.title": "Le Muséum",
   "tuto.Museum.goal": "Ouvrez le Muséum.",
   "tuto.Museum.know":

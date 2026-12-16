@@ -81,8 +81,11 @@
   --on-dark: var(--bone);
   --action: var(--prussian);
 
-  /* Titres en Bodoni (capitales), texte en Spectral, chiffres en Plex Mono. */
-  --font-title: "Bodoni Moda Variable", "Bodoni Moda", "Didot", "Bodoni MT", Georgia, serif;
+  /*
+   * Titres en Spectral gras, sans capitales (choix A du propriétaire, ADR 0117), texte en
+   * Spectral, chiffres en Plex Mono.
+   */
+  --font-title: "Spectral", Georgia, "Times New Roman", serif;
   --font-text: "Spectral", Georgia, "Times New Roman", serif;
   --font-number: "IBM Plex Mono", ui-monospace, monospace;
 

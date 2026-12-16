@@ -62,6 +62,50 @@ const CP1252_HIGH = "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜�
 const DAMAGED = new RegExp(`[ÂÃÄÅÆËâ][\\u0080-\\u00BF${CP1252_HIGH}]`, "u");
 const damaged = (text: string) => DAMAGED.test(text);
 
+/**
+ * G-35 : la ponctuation française. Une espace insécable (fine ou non), jamais une espace ordinaire
+ * ni rien, avant « : ; ? ! » et à l'intérieur des guillemets ; des points de suspension en un seul
+ * signe. Un deux-points entre deux chiffres (une heure, « 10:30 ») ou dans une adresse (« https:// »)
+ * n'est pas de la ponctuation. Un trou `{n}` compte comme un mot : « {n} : » se lit « mot : ».
+ */
+const INSECABLE = "\\u00a0\\u202f";
+const BAD_SPACING = new RegExp(
+  [
+    "(?<=\\S) [:;?!»]",
+    "(?<=[\\p{L}\\p{N})»%])[;?!]",
+    "(?<=[\\p{L})»%])[:](?!//)",
+    "(?<=\\p{N}):(?!\\p{N})",
+    "« ",
+    `«(?![${INSECABLE}])`,
+    `(?<![${INSECABLE}])»`,
+    "\\.\\.\\.",
+  ].join("|"),
+  "u",
+);
+const badSpacing = (text: string) => BAD_SPACING.test(text.replace(/\{[^}]*\}/g, "x"));
+
+/** Ramène un mot à ses lettres de base : « Ptérosaure » devient « pterosaure ». */
+const plain = (word: string) => word.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/**
+ * G-34 : une lignée a un seul nom par langue, celui de `lineage.*.name`. Un mot qui commence
+ * comme ce nom (six lettres) doit être ce nom, au singulier ou au pluriel : « tyrannosaur » n'est
+ * pas « Tyrannosaurus ». Pour un nom de plusieurs mots, le premier compte.
+ */
+function lineageMisnamed(
+  names: Readonly<Record<string, string | undefined>>,
+): (text: string) => string[] {
+  const official = Object.entries(names)
+    .filter(([key]) => /^lineage\.\w+\.name$/.test(key))
+    .map(([, name]) => plain(name ?? "").split(/\s+/)[0] ?? "");
+  return (text) =>
+    (withoutHoles(text).match(/\p{L}+/gu) ?? []).filter((word) => {
+      const mot = plain(word);
+      const name = official.find((n) => mot.startsWith(n.slice(0, 6)));
+      return name !== undefined && ![name, `${name}s`, `${name}x`].includes(mot);
+    });
+}
+
 /** Le décodeur et l'encodeur de la plateforme (`data` n'a pas les types du navigateur). */
 const codecs = globalThis as unknown as {
   readonly TextDecoder: new (label: string) => { decode: (bytes: Uint8Array) => string };
@@ -116,6 +160,43 @@ describe("les détecteurs de la voix voient ce qu'ils doivent voir", () => {
       expect(backstage(good)).toBe(false);
   });
 
+  it("la ponctuation française : espaces insécables, guillemets, points de suspension", () => {
+    for (const bad of [
+      "Voici : un texte.",
+      "Vraiment ?",
+      "« Ma partie »",
+      "«Ma partie»",
+      "Et puis...",
+      "Attendez ;",
+      "Vraiment?",
+      "Attention!",
+      "Voici; puis",
+      "Note: ceci",
+      "{n}: le reste",
+      "« Ma partie »!",
+    ]) {
+      expect(badSpacing(bad), bad).toBe(true);
+    }
+    for (const good of [
+      "Voici\u00a0: un texte.",
+      "Vraiment\u202f?",
+      "«\u00a0Ma partie\u00a0»",
+      "Et puis…",
+      "Une heure, 10:30, et {n} %.",
+      "Le site https://origins-27.pages.dev est ouvert.",
+      "{n}\u00a0: le reste",
+    ]) {
+      expect(badSpacing(good), good).toBe(false);
+    }
+  });
+
+  it("le nom d'une lignée qui n'est pas le sien", () => {
+    const names = { "lineage.t.name": "Tyrannosaurus", "lineage.p.name": "Ptérosaure" };
+    const misnamed = lineageMisnamed(names);
+    expect(misnamed("A tyrannosaur, two pterosaurs.")).toEqual(["tyrannosaur", "pterosaurs"]);
+    expect(misnamed("Le Tyrannosaurus et deux ptérosaures, un parasite.")).toEqual([]);
+  });
+
   it("le texte abîmé, quel que soit le signe", () => {
     for (const sign of ["é", "É", "×", "→", "’", "★", "✓", "●", "–", "·", "à", "ç", "œ"]) {
       expect(damaged(damage(`Un ${sign} ici`)), sign).toBe(true);
@@ -149,6 +230,23 @@ describe("la voix de la charte", () => {
 
   it("G-35 : jamais de texte abîmé par un double encodage (« Ã© », « â€“ »)", () => {
     expect(offenders(damaged)).toEqual([]);
+  });
+
+  it("G-35 : la ponctuation française en français (espaces insécables, « », …)", () => {
+    expect(offenders(badSpacing, (set) => set.startsWith("fr"))).toEqual([]);
+  });
+
+  it("G-34 : une lignée porte toujours son nom du jeu, en français et en anglais", () => {
+    const found: string[] = [];
+    for (const [set, texts] of ALL) {
+      const names = set.startsWith("fr") ? fr : en;
+      const misnamed = lineageMisnamed(names);
+      for (const [key, text] of Object.entries(texts)) {
+        const words = text === undefined ? [] : misnamed(text);
+        if (words.length > 0) found.push(`${set}:${key} (${words.join(", ")})`);
+      }
+    }
+    expect(found).toEqual([]);
   });
 
   it("G-34 : une cellule fille a un niveau, jamais un rang (ADR 0107), et un organite aussi", () => {

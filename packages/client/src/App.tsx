@@ -42,6 +42,7 @@ import {
 } from "./game/text";
 import type { Lang } from "./game/text";
 import { noteMove } from "./game/noteMove";
+import { strikeNoteKey } from "./game/eventNames";
 import { ALARM_FLASH_MS, screenAlarm } from "./game/attack";
 import {
   moveTo,
@@ -97,6 +98,7 @@ import { Counters } from "./ui/Counters";
 import { TAP_IDLE_MS } from "./game/taps";
 import type { Tap } from "./game/taps";
 import { ScreenNotes } from "./ui/ScreenNotes";
+import { TopRankNote } from "./ui/TopRankNote";
 import { useTutorial } from "./game/useTutorial";
 import { useNewReports } from "./game/reports-seen";
 import { useReturnGate, useReturnNews } from "./game/useReturnNews";
@@ -512,7 +514,7 @@ export function App({
         <ScreenNotes
           t={t}
           lang={lang}
-          now={state.now}
+          state={state}
           upcoming={show("calendar") ? upcoming : null}
           crisis={crisis}
           anoxia={anoxia}
@@ -777,9 +779,7 @@ export function App({
             role="status"
             data-testid="leviathan-note"
           >
-            <strong>
-              {beastNote.repelled ? t("event.leviathan.repelled") : t("event.leviathan.struck")}
-            </strong>
+            <strong>{t(strikeNoteKey(state, beastNote.repelled))}</strong>
             {!beastNote.repelled && (
               <span className="chest-loot">
                 {(["sugar", "bricks", "proteins"] as const).map((id) => (
@@ -1056,9 +1056,7 @@ function OrganelleSheet({
           </p>
         )}
         {level > 0 && canUpgrade && maxed && !building && queuedHere.length === 0 && (
-          <p className="sheet-note" data-testid="sheet-maxed">
-            {t("sheet.maxed")}
-          </p>
+          <TopRankNote state={state} id={id} lang={lang} onGo={onGo} />
         )}
         {offersAction && (
           <SheetOffer

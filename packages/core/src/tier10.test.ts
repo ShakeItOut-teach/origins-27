@@ -64,9 +64,10 @@ describe("palier 10 : les rangs supérieurs", () => {
       (RULES.minMinutesPerLevel * 60_000 * 80) / 100,
     );
     const top = { ...first, organelles: { ...first.organelles, mitochondrion: RULES.maxLevel } };
+    // Au plus haut rang de la mer, le refus dit le chemin : sortir des eaux (ADR 0115, décision 6).
     expect(applyOrder(top, { type: "upgrade", organelle: "mitochondrion" }, top.now)).toEqual({
       ok: false,
-      error: "maxLevel",
+      error: "needsLand",
     });
     // Le palier 10 arrive toujours au jour 13, avec ses cellules filles de rang 3.
     const before = player(12);

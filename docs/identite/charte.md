@@ -24,7 +24,7 @@ Ce qu'on doit reconnaître au premier coup d'œil :
    noir, cerclé d'un double filet et d'un cercle gradué.
 2. **Le trait de gravure.** De l'encre, des hachures pour l'ombre, du pointillé pour la matière.
    La couleur n'est qu'un lavis d'aquarelle, posé un peu à côté du trait.
-3. **La page d'atlas.** Capitales de Bodoni, numéros de planche en chiffres romains, légendes
+3. **La page d'atlas.** Titres en Spectral gras, numéros de planche en chiffres romains, légendes
    « Fig. 1. — », lignes de sommaire à points de conduite.
 
 ## 2. Ce qu'on ne fait plus
@@ -93,7 +93,7 @@ Règles :
 
 | Usage              | Police                              | Réglage                                                           |
 | ------------------ | ----------------------------------- | ----------------------------------------------------------------- |
-| Titres             | **Bodoni Moda** (`--font-title`)    | Capitales, graisse 700, interlettrage 0,06 em.                    |
+| Titres             | **Spectral** gras (`--font-title`)  | Sans capitales, graisse 600, sans interlettrage.                  |
 | Texte, boutons     | **Spectral** (`--font-text`)        | 17 px, graisse 500, interligne 1,35 ; 600 pour les boutons.       |
 | Légendes de figure | Spectral italique                   | 14 à 15 px, graisse 500, encre pâle. « Fig. 1. — Votre cellule. » |
 | Chiffres           | **IBM Plex Mono** (`--font-number`) | Graisse 500, chiffres alignés. Toujours pour une quantité.        |
@@ -104,8 +104,10 @@ Règles :
 - Jamais de Spectral en graisse 400 : trop fine sur un téléphone (retour du propriétaire ; choix
   de notre part, 13/12/2026 : il a écrit « lisibilité des écritures trop fine »). Le texte courant
   est en 500, les boutons et les mots forts en 600.
-- Le Bodoni ne descend pas sous 17 px : ses déliés deviennent trop fins sur un téléphone.
-- Jamais de Bodoni en italique pour une phrase entière ; l'italique est le rôle de Spectral.
+- Les titres sont en Spectral gras, sans capitales (choix A du propriétaire, 15/12/2026 : « A,
+  Spectral », ADR 0117). Un titre s'écrit comme une phrase : une majuscule au début et aux noms
+  propres. Le jeu ne charge plus le Bodoni ; seuls la page de présentation et le film l'emploient
+  encore, jusqu'à leur refonte.
 - Les polices sont embarquées dans le jeu (`@fontsource`), jamais chargées depuis un autre site.
 
 ## 5. Espacements, filets, formes
@@ -140,11 +142,11 @@ Les aperçus sont dans l'artefact « Design System ». Les règles :
 | Repère               | Une icône carrée de papier, coins de 2 px, dans la colonne à gauche sous les compteurs (ADR 0085) : les alertes (garance), le tuto en cours, les événements. Ce qu'elle porte se lit par un petit carré ; son nombre ou son étape est aussi dit à voix haute. Ce qu'elle ouvre se pose à sa droite, sans voile.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Ligne de sommaire    | Mot, points de conduite, chiffre. Toute la ligne se touche (48 px de haut).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Étiquette            | Petit rectangle de papier cerclé d'un filet, chiffres en Plex Mono (« Niv. 2 »).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| Page                 | Un écran de papier (rivaux, recherche, rapports) est une page d'atlas : « Planche III », le titre en capitales de Bodoni, un double filet. Dessous, des lignes séparées par un filet fin — **jamais de boîtes empilées**. Un intertitre : petites capitales entre deux filets.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Page                 | Un écran de papier (rivaux, recherche, rapports) est une page d'atlas : « Planche III », le titre en Spectral gras, un double filet. Dessous, des lignes séparées par un filet fin — **jamais de boîtes empilées**. Un intertitre : petites capitales entre deux filets.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Vignette de rival    | Petite planche noire de 48 px, la cellule du rival gravée dans sa teinte ; sa silhouette vient de son nom et ne change jamais. Un allié ou un ennemi y porte sa marque au coin, sur une étiquette de papier au filet (ADR 0121).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Signe de marge       | Dans un journal, un signe dit l'issue avant les mots, par sa **forme** autant que sa couleur : disque plein (gagné), losange vide (perdu), anneau (récolte).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Bandeaux latéraux    | Sur un écran large (1100 px et plus), deux bandeaux verticaux qui ne défilent pas : à gauche la colonne des onglets, à droite la cellule en petit (la toucher y ramène) puis les accès du moment. Sur la carte, l'océan prend tout l'écran et passe sous la colonne ; ses boutons se rangent à côté. Au téléphone ils n'existent pas : la barre des onglets est en bas. Changer d'onglet rouvre chaque page là où on l'avait laissée ; la cellule, toujours en haut (ADR 0067).                                                                                                                                                                                                                                                                                                                                                                                |
-| Fiche                | Feuille de papier patiné qui monte du bas, filet double en haut, titre en capitales de Bodoni. Jamais d'ombre dessous.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Fiche                | Feuille de papier patiné qui monte du bas, filet double en haut, titre en Spectral gras. Jamais d'ombre dessous.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Planche noire        | Disque noir, double filet, cercle gradué ; trait couleur d'os ; échelle « 10 µm ». Autour, sur le papier, une couronne graduée à l'encre : un trait fin tous les 2°, un trait long tous les 10° (`--plate-ring-fine`, `--plate-ring-long`). Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. » ; sous la goutte, « Fig. 2. — Vue dans une goutte de notre environnement proche. ». La goutte et le microscope ont la même taille et la même place à l'écran : changer d'onglet ne fait pas sauter la cellule (ADR 0097).                                                                                                                                                                                                                                                                                                                    |
 | Médaillon d'organite | Rond de 48 px sur la planche, filet couleur d’os, pictogramme gravé de 40 px (§ 7). **Son niveau se lit d'un coup d'œil** : une petite étiquette de papier accrochée en bas. Le Noyau, au centre, est un double cercle transparent : on voit le noyau gravé à travers.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
@@ -295,7 +297,7 @@ dessinée en direct : une image ne la remplace jamais.
 - Le danger est en garance (prédateurs, Léviathan), la chaleur en gomme-gutte (sources,
   éruptions), la vie qui pousse en vert-de-gris (plancton).
 
-**Une planche d'APEX** porte toujours : un numéro (« Pl. I »), le nom en capitales de Bodoni, le
+**Une planche d'APEX** porte toujours : un numéro (« Pl. I »), le nom en Spectral gras, le
 nom latin en italique, la figure principale, et les faits réels (époque, âge, longueur). La
 barre d'échelle n'est plus exigée : la longueur est écrite dans les faits (ADR 0113). L'animal
 est montré de profil, tête à gauche, **dans une posture qui dit son rôle** : le prédateur
@@ -432,6 +434,8 @@ Tout ce qui sert à montrer le jeu est fabriqué par des scripts, jamais retouch
 
 L'ordre compte : les planches, puis la vidéo (elle montre les planches et capture le vrai jeu), puis
 la page (elle montre la vidéo, les captures et les figures d'APEX du jeu, `public/apex/`).
+Un test relance le script de la page et refuse une page qui n'est pas exactement celle qu'il
+fabrique (ADR 0118) : un texte changé dans le jeu demande de relancer le script.
 
 - **La vidéo est tournée dans le vrai jeu** : un navigateur sans fenêtre ouvre le jeu construit, à
   la taille d'un téléphone, et joue le scénario. Aucune image n'est truquée. Elle dure moins de
@@ -440,7 +444,7 @@ la page (elle montre la vidéo, les captures et les figures d'APEX du jeu, `publ
   bouton mène au jeu avec `?s=presentation` ; un lien partagé peut porter sa propre source
   (`/decouvrir/?s=discord`), qui est transmise au jeu pour les statistiques d'audience.
 - Une image pour un réseau social se compose avec les mêmes pièces : le papier, une planche ou la
-  cellule, un titre en capitales de Bodoni, une légende en italique.
+  cellule, un titre en Spectral gras, une légende en italique.
 
 ## 13. Les règles strictes (G-01 à G-59)
 
@@ -629,8 +633,8 @@ s'applique au code neuf.
   point 8). Une règle dont le joueur a besoin pour décider reste (« à égalité, la garde tient »). —
   _Machine (`packages/data/src/charte.test.ts` : le point d'exclamation, et une liste de mots des
   coulisses qui grandit avec chaque phrase retirée) ; Gardien (le reste)._
-- **G-33 — Jamais de capitales écrites dans un texte pour crier.** Les capitales des titres
-  viennent du style, jamais du texte. Seuls les sigles s'écrivent en capitales : ATP, ADN, APEX. —
+- **G-33 — Jamais de capitales écrites dans un texte pour crier.** Les capitales des
+  étiquettes viennent du style, jamais du texte ; les titres n'en ont pas (ADR 0117). Seuls les sigles s'écrivent en capitales : ATP, ADN, APEX. —
   _Machine (`packages/data/src/charte.test.ts`)._
 - **G-34 — Toujours les mots du jeu, jamais leurs doublons** (choix 7A). Un objet du jeu a un seul
   nom par mode (mots simples / science). Les mots de la dernière colonne ne paraissent jamais dans
@@ -654,12 +658,19 @@ s'applique au code neuf.
   | une adresse      | courriel                                                              | courriel        | e-mail, mail                        |
 
   Les noms des organites passent toujours par `{o:…}` (Centrale / Mitochondrie, Réserve / Vacuole…).
-  — _Machine, à construire (mots interdits dans les textes français, liste dans `@o27/data`)._
+  — _Machine (ADR 0118) pour le nom des lignées : chaque mot qui commence comme le nom d'une
+  lignée est ce nom, dans les textes du jeu (`charte.test.ts` de `data`) et sur la page de
+  présentation (`theme/presentation.test.ts` du client) ; à
+  construire : les mots interdits dans les textes français (liste dans `@o27/data`)._
 
 - **G-35 — Toujours la ponctuation française** : guillemets « » avec espaces insécables, tiret —,
   points de suspension en un seul signe (…), espace insécable avant « : ; ? ». Jamais « (s) » pour un
   pluriel : on écrit la phrase pour le nombre. Jamais un texte abîmé par un double encodage
-  (« Ã© » à la place de « é »). — _Machine (`charte.test.ts` de `data` et du client : le pluriel entre parenthèses, le texte abîmé) ; à construire : guillemets, espaces insécables, points de suspension._
+  (« Ã© » à la place de « é »). — _Machine (`charte.test.ts` de `data` et du client : le pluriel entre parenthèses, le texte abîmé ;
+  ADR 0118 : espaces insécables avant « : ; ? ! » et dans les guillemets, ni espace ordinaire ni
+  signe collé, et points de suspension, dans les textes français du jeu (`charte.test.ts` de
+  `data`) et sur la page de présentation, texte, images et balises `meta` compris
+  (`theme/presentation.test.ts` du client) ; le tiret reste au gardien)._
 - **G-36 — Toujours une majuscule au début de la phrase et aux noms propres, et nulle part
   ailleurs.** — _Gardien._
 - **G-37 — Toujours le français et l'anglais.** Chaque texte a ses deux langues dans `@o27/data`
@@ -668,20 +679,23 @@ s'applique au code neuf.
 
 ### Polices
 
-- **G-39 — Jamais une autre police que les trois** : Bodoni Moda (titres), Spectral (texte,
-  boutons), IBM Plex Mono (chiffres). Un élément qui ne dit pas sa police hérite de Spectral ;
-  jamais la police du navigateur. — _Machine (une police écrite dans une feuille de style passe par un jeton : `pnpm regles`, règle F-08) ; Gardien (la police du navigateur)._
+- **G-39 — Jamais une autre police que les deux** : Spectral (titres, texte, boutons), IBM Plex
+  Mono (chiffres) (ADR 0117). Un élément qui ne dit pas sa police hérite de Spectral ;
+  jamais la police du navigateur. Écart toléré, jusqu'à la tâche CS-09 du plan de la charte : la
+  page de présentation (`public/decouvrir`, `public/discover`) et le film
+  (`scripts/video/montage.html`, `scripts/make-presentation.cjs`, `scripts/make-video.cjs`)
+  gardent leurs titres en Bodoni. — _Machine (une police écrite dans une feuille de style passe par un jeton : `pnpm regles`, règle F-08) ; Gardien (la police du navigateur)._
 - **G-40 — Toujours une taille de l'échelle** : 12 · 13 · 15 · 17 · 19 · 23 · 34 · 40 px
   (`--font-size-1` à `--font-size-8`, ADR 0098). Jamais une taille écrite en chiffres, jamais sous
   12 px. Une seule exception : le chiffre de l'étiquette du rang d'une cellule fille, à 10 px
-  (`--font-size-tag`, choix 18A, ADR 0107), jamais un texte. Le Bodoni ne descend pas sous 17 px.
-  — _Machine (`theme/typography.test.ts` : rien sous 12 px, hors de l'étiquette du rang, seule à employer `--font-size-tag`) ; à construire : seulement les tailles de l'échelle, le Bodoni à 17 px ou plus._
-- **G-41 — Toujours une graisse permise** : Bodoni 700 ; Spectral 500 pour le texte, 600 pour les
-  boutons et les intitulés, 700 pour un mot appuyé ; Plex Mono 500. — _Machine, à construire._
+  (`--font-size-tag`, choix 18A, ADR 0107), jamais un texte.
+  — _Machine (`theme/typography.test.ts` : rien sous 12 px, hors de l'étiquette du rang, seule à employer `--font-size-tag`) ; à construire : seulement les tailles de l'échelle._
+- **G-41 — Toujours une graisse permise** : Spectral 600 pour les titres (ADR 0117) ; Spectral 500
+  pour le texte, 600 pour les boutons et les intitulés, 700 pour un mot appuyé ; Plex Mono 500. — _Machine, à construire._
 - **G-42 — Toujours un interligne permis** : 1,35 pour le texte, 1,1 pour les titres, 1 pour une
   ligne seule (chiffre, étiquette). — _Machine, à construire._
-- **G-43 — L'interlettrage n'est que pour les capitales** : 0,06 em pour un titre, 0,12 em pour une
-  étiquette. — _Machine, à construire._
+- **G-43 — L'interlettrage n'est que pour les capitales** : 0,12 em pour une étiquette ; un titre,
+  sans capitales, n'en a pas (ADR 0117). — _Machine, à construire._
 
 ### Tailles et espacements
 

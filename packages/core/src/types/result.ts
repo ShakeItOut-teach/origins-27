@@ -56,6 +56,11 @@ export type OrderErrorCode =
   | "dormant"
   | "needsNucleus"
   /**
+   * L'organite est au plus haut rang de la mer : le rang de plus ne s'ouvre qu'une fois la lignée
+   * sortie des eaux (ADR 0115, décision 6).
+   */
+  | "needsLand"
+  /**
    * Il manque un bâtiment, ou un niveau de bâtiment : le refus porte la liste de ce qui manque
    * (`missing`), pour que l’écran dise le chemin (ADR 0104).
    */

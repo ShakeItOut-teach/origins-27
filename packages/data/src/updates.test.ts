@@ -42,6 +42,8 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
   it("le nouvel APEX n'est annoncé qu'à qui a la course (BP-04, F-03)", () => {
     const note = UPDATES.find((entry) => entry.id === "apexAllLevels");
     expect(note?.shows).toBe("apexRace");
+    // Ce que gagne un APEX (ADR 0115) : annoncé à qui a la course, comme elle.
+    expect(UPDATES.find((entry) => entry.id === "apexLand")?.shows).toBe("apexRace");
     const tier = UNLOCKS.find((unlock) => (unlock.ui as readonly string[]).includes("apexRace"));
     expect(tier?.tier).toBe(BALANCE.apex.tier);
   });

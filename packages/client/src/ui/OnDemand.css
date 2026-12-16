@@ -26,10 +26,8 @@ section.on-demand-failed {
 .on-demand-title {
   margin: 0;
   font-family: var(--font-title);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--font-size-5);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .on-demand-text {

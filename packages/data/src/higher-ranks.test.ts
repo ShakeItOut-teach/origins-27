@@ -48,3 +48,29 @@ describe("l'APEX demande tous les organites à un niveau atteignable (ADR 0104, 
     expect(at(BALANCE.higherRanks.maxLevel + 1)).toBe(false);
   });
 });
+
+describe("le rang de la terre ferme (ADR 0115, décision 6)", () => {
+  const at = (landRanks: unknown) =>
+    BalanceSchema.safeParse({ ...BALANCE, apex: { ...BALANCE.apex, landRanks } }).success;
+
+  it("« améliorés oui de +1 » : un rang de plus, où « le stockage double »", () => {
+    expect(BALANCE.apex.landRanks).toEqual({ levels: 1, storageGrowthPercent: 200 });
+  });
+
+  it("au moins un rang, et une réserve qui ne rapetisse jamais", () => {
+    expect(at({ levels: 0, storageGrowthPercent: 200 })).toBe(false);
+    expect(at({ levels: 1, storageGrowthPercent: 99 })).toBe(false);
+    expect(at({ levels: 1, storageGrowthPercent: 100 })).toBe(true);
+  });
+
+  it("l'aide des Jonctions reste sous le chantier entier, rang de la terre compris", () => {
+    const junctions = BALANCE.organelles.junctions.effect;
+    if (junctions.kind !== "embassy") throw new Error("les Jonctions portent l'ambassade");
+    const room = 100 - BALANCE.alliance.help.buildPercent;
+    // Au plus haut rang de la mer, l'aide passe encore ; avec assez de rangs de terre, plus.
+    const levels =
+      Math.ceil(room / junctions.helpPercentPerLevel) - BALANCE.higherRanks.maxLevel + 1;
+    expect(at({ levels, storageGrowthPercent: 200 })).toBe(false);
+    expect(at({ levels: levels - 1, storageGrowthPercent: 200 })).toBe(true);
+  });
+});

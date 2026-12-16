@@ -1,5 +1,7 @@
-import type { crisisOf, leviathanThreat, nextOpening, playerAnoxia } from "@o27/core";
+import { onLand } from "@o27/core";
+import type { PlayerState, crisisOf, leviathanThreat, nextOpening, playerAnoxia } from "@o27/core";
 import type { TextKey } from "@o27/data";
+import { landWordKey } from "../game/eventNames";
 import { fillText } from "../game/researchTree";
 import { screenAlerts } from "../game/screenAlerts";
 import type { ScreenAlert } from "../game/screenAlerts";
@@ -20,7 +22,8 @@ type Crisis = NonNullable<ReturnType<typeof crisisOf>>;
 interface Props {
   readonly t: Translate;
   readonly lang: Lang;
-  readonly now: number;
+  /** L'heure, et la terre ferme pour un APEX (ADR 0115). */
+  readonly state: PlayerState;
   readonly upcoming: ReturnType<typeof nextOpening> | null;
   readonly crisis: ReturnType<typeof crisisOf> | null;
   readonly anoxia: ReturnType<typeof playerAnoxia> | null;
@@ -71,8 +74,9 @@ function AlertStrip({ alert, props }: { readonly alert: ScreenAlert; readonly pr
 function alertName(alert: ScreenAlert, props: Props): string {
   const { t, crisis } = props;
   if (alert === "crisis" && crisis !== null) return t(`crisis.${crisis.kind}.name`);
-  if (alert === "anoxia") return t("state.anoxic");
-  return t("state.leviathanNear");
+  const land = onLand(props.state);
+  if (alert === "anoxia") return t(landWordKey(land, "state.anoxic"));
+  return t(landWordKey(land, "state.leviathanNear"));
 }
 
 /** « dans 3 h 00 », « Fin dans 2 h » : une phrase, le compte à rebours à sa place. */
@@ -82,13 +86,14 @@ function leftText(key: TextKey, ms: number, props: Props): string {
 
 function crisisLeft(crisis: Crisis, props: Props): string {
   return crisis.phase === "warning"
-    ? leftText("rail.left.crisisWarning", crisis.startsAt - props.now, props)
-    : leftText("rail.left.crisisOn", crisis.endsAt - props.now, props);
+    ? leftText("rail.left.crisisWarning", crisis.startsAt - props.state.now, props)
+    : leftText("rail.left.crisisOn", crisis.endsAt - props.state.now, props);
 }
 
 /** Le temps qui reste avant (ou pendant) une alerte. */
 function alertLeft(alert: ScreenAlert, props: Props): string {
-  const { now, crisis, anoxia, threat } = props;
+  const { crisis, anoxia, threat } = props;
+  const now = props.state.now;
   if (alert === "crisis" && crisis !== null) return crisisLeft(crisis, props);
   if (alert === "anoxia" && anoxia !== null)
     return leftText("rail.left.endsIn", anoxia.endsAt - now, props);
@@ -132,7 +137,8 @@ function tutoItem(props: Props): RailItem | null {
 }
 
 function eventsItem(props: Props): RailItem | null {
-  const { t, lang, now, upcoming } = props;
+  const { t, lang, upcoming } = props;
+  const now = props.state.now;
   if (upcoming === null) return null;
   return {
     id: "events",

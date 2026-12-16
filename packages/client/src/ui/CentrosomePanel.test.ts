@@ -53,18 +53,18 @@ function ordered(state: PlayerState, orders: readonly Order[]): PlayerState {
 
 const hunters = (count: number): Order => ({ type: "trainTroop", troop: "hunter", count });
 
-describe("le Centrosome : les cellules filles qu'on peut faire naître", () => {
+describe("le Centrosome : les cellules filles qu'on peut faire naître", () => {
   const state = player(true);
   const shown = TROOP_IDS.filter((id) => troopShown(state, id));
 
-  it("une ligne et un « +1 » par cellule fille à l'écran (ADR 0112)", () => {
+  it("une ligne et un « +1 » par cellule fille à l'écran (ADR 0112)", () => {
     expect(shown.length).toBeGreaterThan(2);
     const html = panel(state);
     expect(count(html, /data-testid="troop-pick-/g)).toBe(shown.length);
     expect(count(html, /data-testid="train-[a-z]+"/g)).toBe(shown.length);
   });
 
-  it("la cellule choisie ouvre sa fiche : attaque, défense, ce qu'elle porte, ce qu'elle mange, sa naissance", () => {
+  it("la cellule choisie ouvre sa fiche : attaque, défense, ce qu'elle porte, ce qu'elle mange, sa naissance", () => {
     const html = panel(state);
     expect(count(html, /aria-pressed="true"/g)).toBe(1);
     expect(html).toMatch(/aria-pressed="true"[^>]*data-testid="troop-pick-hunter"/);
@@ -77,14 +77,14 @@ describe("le Centrosome : les cellules filles qu'on peut faire naître", () => {
     // « Porte » dit la charge du pillage, dans l'unité des ressources.
     const carry = formatAmount(troopCarry(state, "hunter"), "fr");
     expect(sheet).toContain(`<dt>Porte</dt><dd>${carry}</dd>`);
-    expect(html).toContain("Vitesse : la même pour toutes");
+    expect(html).toContain("Vitesse : la même pour toutes");
     // Un trajet ne dépend pas que des gènes : Noyau, Cils, Flagelle, évolutions, lignée,
     // alliance, branches… La phrase les dit tous sans nommer ce qui n'est pas débloqué.
     expect(html).toContain("tout ce qui accélère ou ralentit votre organisme");
     expect(html).not.toContain("de vos gènes");
   });
 
-  it("le multiplicateur se dit en mots, tiré de l'équilibrage : contre quelle proie la cellule frappe plus fort", () => {
+  it("le multiplicateur se dit en mots, tiré de l'équilibrage : contre quelle proie la cellule frappe plus fort", () => {
     const html = panel(state);
     const times = String(BALANCE.hunt.strongMultiplier);
     expect(html).toMatch(
@@ -96,7 +96,7 @@ describe("le Centrosome : les cellules filles qu'on peut faire naître", () => {
     expect(html).not.toContain('data-testid="troop-strong-carrier"');
   });
 
-  it("le nombre de cellules d'une ligne s'écrit à la façon de la langue (« 1 200 »)", () => {
+  it("le nombre de cellules d'une ligne s'écrit à la façon de la langue (« 1 200 »)", () => {
     const many = { ...state, troops: { ...state.troops, hunter: 1200 } };
     const html = panel(many);
     expect(html).toContain(`data-testid="troop-hunter">${formatCount(1200, "fr")}<`);
@@ -111,7 +111,7 @@ describe("le Centrosome : les cellules filles qu'on peut faire naître", () => {
 });
 
 describe("la file des naissances (ADR 0096)", () => {
-  it("une naissance en cours n'éteint rien : « +1 », « Naître » et « Max » restent allumés", () => {
+  it("une naissance en cours n'éteint rien : « +1 », « Naître » et « Max » restent allumés", () => {
     const busy = ordered(player(true), [hunters(3)]);
     const html = panel(busy);
     expect(html).not.toMatch(/disabled=""[^>]*data-testid="train-hunter"/);
@@ -134,7 +134,7 @@ describe("la file des naissances (ADR 0096)", () => {
     expect(count(html, /fin \d{2}:\d{2}/g)).toBe(3);
   });
 
-  it("une file pleine le dit ; seul le dernier lot peut encore grossir", () => {
+  it("une file pleine le dit ; seul le dernier lot peut encore grossir", () => {
     let state = ordered(player(true), [hunters(1)]);
     const sorts = ["swift", "armored"] as const;
     for (let index = 0; index < BALANCE.training.queueSize; index++) {
@@ -152,7 +152,7 @@ describe("la file des naissances (ADR 0096)", () => {
 });
 
 describe("la barre de la cellule choisie", () => {
-  it("trop pauvre : « Naître » et « Max » éteints, et ce qui manque est dit à côté", () => {
+  it("trop pauvre : « Naître » et « Max » éteints, et ce qui manque est dit à côté", () => {
     const html = bar(player(false), "hunter");
     expect(html).toMatch(/disabled=""[^>]*data-testid="train-hunter-max"/);
     expect(html).toContain('data-testid="missing-brief"');
@@ -161,7 +161,7 @@ describe("la barre de la cellule choisie", () => {
 });
 
 describe("ce qu'une naissance ajoute à l'entretien, dans la barre (ADR 0103)", () => {
-  it("l'entretien ajouté, avec l'icône du sucre ; sans famine quand la production suit", () => {
+  it("l'entretien ajouté, avec l'icône du sucre ; sans famine quand la production suit", () => {
     const fed = player(true);
     const state = { ...fed, organelles: { ...fed.organelles, mitochondrion: 5 } };
     const html = bar(state, "hunter");
@@ -181,7 +181,7 @@ describe("ce qu'une naissance ajoute à l'entretien, dans la barre (ADR 0103)", 
 });
 
 describe("le chemin du rang suivant, sous les cellules filles (lot 3, F-03)", () => {
-  it("le rang 2 acquis : le rang 3 se recherche au Réticulum, et ses cellules n'ont pas de ligne", () => {
+  it("le rang 2 acquis : le rang 3 se recherche au Réticulum, et ses cellules n'ont pas de ligne", () => {
     const html = panel(player(true));
     expect(html).toMatch(
       /<button type="button" class="link-button rank-path" data-testid="rank-path">.*Cellules filles de niveau 3\s: recherche au Réticulum rugueux<\/button>/,
@@ -190,7 +190,7 @@ describe("le chemin du rang suivant, sous les cellules filles (lot 3, F-03)", ()
     expect(html).not.toContain('data-testid="train-rotifer"');
   });
 
-  it("tous les rangs acquis : plus de chemin", () => {
+  it("tous les rangs acquis : plus de chemin", () => {
     expect(panel({ ...player(true), troopRank: 5 })).not.toContain('data-testid="rank-path"');
   });
 });

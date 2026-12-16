@@ -47,16 +47,16 @@ afterEach(() => {
   countGesturesOn(null);
 });
 
-describe("une aide repliée derrière un « ? »", () => {
-  it("fermée : un bouton « ? » qui dit ce qu'il ouvre, et la phrase cachée", () => {
+describe("une aide repliée derrière un « ? »", () => {
+  it("fermée : un bouton « ? » qui dit ce qu'il ouvre, et la phrase cachée", () => {
     const markup = html(false);
     expect(markup).toMatch(/<button[^>]*aria-expanded="false"/);
-    expect(markup).toContain('aria-label="Comment ça marche ?"');
+    expect(markup).toContain('aria-label="Comment ça marche ?"');
     expect(markup).toContain('aria-controls="aide"');
     expect(markup).toMatch(/<p[^>]*id="aide"[^>]*hidden/);
   });
 
-  it("ouverte : la phrase se lit", () => {
+  it("ouverte : la phrase se lit", () => {
     const markup = html(true);
     expect(markup).toMatch(/aria-expanded="true"/);
     expect(markup).not.toMatch(/<p[^>]*hidden/);
@@ -67,7 +67,7 @@ describe("une aide repliée derrière un « ? »", () => {
     expect(html(false, "en")).toContain('aria-label="How does it work?"');
   });
 
-  it("un toucher sur le « ? » prévient la page, qui ouvre ou referme l'aide (toggleHelp)", () => {
+  it("un toucher sur le « ? » prévient la page, qui ouvre ou referme l'aide (toggleHelp)", () => {
     let toggled = 0;
     firstButton(
       HelpFold({

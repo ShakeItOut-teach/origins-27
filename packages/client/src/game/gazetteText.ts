@@ -6,18 +6,25 @@ import type { ApexEntry, Gazette, GazetteNews, RankRow } from "@o27/core";
 import { FOSSIL_AGES, GENE_FAMILIES, SEASON_DAYS } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { bannerLabel } from "./banner";
+import { landWordKey } from "./eventNames";
 import { fillText } from "./researchTree";
 import { formatOrdinal, translate } from "./text";
 import type { Lang } from "./text";
 
-/** Une nouvelle, en une phrase. */
-export function newsText(lang: Lang, news: GazetteNews): string {
+/**
+ * Une nouvelle, en une phrase. Un APEX lit sa Gazette depuis la terre ferme (`land`) : un
+ * événement y porte son nom de terre, comme sur sa carte (ADR 0115).
+ */
+export function newsText(lang: Lang, news: GazetteNews, land: boolean): string {
   const zone = (index: number): string => translate(lang, `zone.${String(index)}.name` as TextKey);
   switch (news.kind) {
     case "zoneOpens":
       return translate(lang, "news.zoneOpens").replace("{zone}", zone(news.zone));
     case "event":
-      return translate(lang, `news.event.${news.event}`).replace("{zone}", zone(news.zone));
+      return translate(lang, landWordKey(land, `news.event.${news.event}`)).replace(
+        "{zone}",
+        zone(news.zone),
+      );
     case "lastDays":
       return translate(lang, "news.lastDays").replace("{n}", String(news.days));
     case "leader":
@@ -77,14 +84,17 @@ export function apexJournalText(lang: Lang, apexes: readonly ApexEntry[]): strin
   return fillText(t("gazette.apexesLine"), { list: named.join(" · ") });
 }
 
-/** La Gazette en quelques lignes de texte, à coller sur Discord. */
+/**
+ * La Gazette en quelques lignes de texte, à coller sur Discord. Ceux qui la lisent là sont surtout
+ * sous la mer : la nouvelle garde le nom de mer de l'événement, celui de leur carte.
+ */
 export function gazetteText(lang: Lang, paper: Gazette): string {
   const t = (key: TextKey): string => translate(lang, key);
   const lines = [
     `**${t("gazette.kicker")
       .replace("{day}", String(Math.min(paper.day, SEASON_DAYS)))
       .replace("{total}", String(SEASON_DAYS))}**`,
-    `> ${paper.headline === null ? t("gazette.calm") : newsText(lang, paper.headline)}`,
+    `> ${paper.headline === null ? t("gazette.calm") : newsText(lang, paper.headline, false)}`,
     `${t("gazette.top")} : ${paper.top.map((row, index) => `${String(index + 1)}. ${rowName(lang, row)}`).join(" · ")}`,
   ];
   // Le journal des APEX : la récompense de l'APEX est d'y être inscrit (BP-04).

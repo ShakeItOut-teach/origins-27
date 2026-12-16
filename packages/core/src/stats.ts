@@ -1,6 +1,7 @@
 /** Valeurs dérivées de l'état : production, stockage, coûts, durées. Entiers uniquement. */
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId, StatId } from "@o27/data";
+import { onLand } from "./apex";
 import { alliancePercent } from "./banners";
 import { symbiosomePercent } from "./buildings";
 import { companionPercent } from "./companion";
@@ -123,13 +124,35 @@ export function travelMs(state: PlayerState, ms: number): number {
   return Math.max(1000, applyPercent(ms, modifierPercent(state, "travelTime")));
 }
 
-/**
- * Niveau maximum d'un organite pour ce joueur : celui d'origine, puis davantage une fois les
- * rangs supérieurs ouverts.
- */
-export function maxLevelOf(_state: PlayerState, organelle: OrganelleId): number {
-  // Aucun plafond daté : un joueur qui a de quoi payer peut toujours évoluer.
+/** Le plus haut rang d'un organite sous la mer : celui des rangs supérieurs. */
+function seaTop(organelle: OrganelleId): number {
   return Math.max(BALANCE.organelles[organelle].maxLevel, BALANCE.higherRanks.maxLevel);
+}
+
+/**
+ * Niveau maximum d'un organite pour ce joueur : le plus haut rang de la mer, ouvert dès le premier
+ * jour, et sur la terre ferme les rangs de plus de l'APEX (ADR 0115, décision 6).
+ */
+export function maxLevelOf(state: PlayerState, organelle: OrganelleId): number {
+  // Aucun plafond daté : un joueur qui a de quoi payer peut toujours évoluer.
+  return seaTop(organelle) + (onLand(state) ? BALANCE.apex.landRanks.levels : 0);
+}
+
+/**
+ * Ce qui empêche un organite de monter d'un rang au-delà de `level` ; `null` si rien. Au plus
+ * haut rang de la mer, le refus dit le chemin : sortir des eaux. Puis le Noyau commande la
+ * cellule : on ne monte un organite qu'à son niveau.
+ */
+export function upgradeBlock(
+  state: PlayerState,
+  organelle: OrganelleId,
+  level: number,
+): "maxLevel" | "needsLand" | "needsNucleus" | null {
+  if (level >= maxLevelOf(state, organelle)) {
+    const landTop = seaTop(organelle) + BALANCE.apex.landRanks.levels;
+    return onLand(state) || level >= landTop ? "maxLevel" : "needsLand";
+  }
+  return level + 1 > nucleusCap(state, organelle) ? "needsNucleus" : null;
 }
 
 /**
@@ -280,6 +303,7 @@ export function capacity(state: PlayerState, resource: ResourceId): number {
   let units = BALANCE.baseStorage[resource];
   let higher = 0;
   let late = 0;
+  let land = 0;
   for (const id of ORGANELLE_IDS) {
     const data = BALANCE.organelles[id];
     const effect = data.effect;
@@ -288,13 +312,16 @@ export function capacity(state: PlayerState, resource: ResourceId): number {
       units += effect.addPerLevel * Math.min(level, data.maxLevel);
       // Au-delà du niveau maximum d'origine, chaque niveau agrandit toute la réserve au même
       // rythme que grandissent les prix : ce qui s'achète tient toujours dans la réserve.
-      const steps = levelsIn(0, level, data.maxLevel);
+      const steps = levelsIn(0, Math.min(level, seaTop(id)), data.maxLevel);
       higher += steps.higher;
       late += steps.late;
+      // Au rang de la terre ferme, la réserve double (ADR 0115, décision 6).
+      land += Math.max(0, level - seaTop(id));
     }
   }
   const rates = costRates();
-  const grown = grow(grow(units, rates.higher, higher), rates.late, late);
+  const sea = grow(grow(units, rates.higher, higher), rates.late, late);
+  const grown = grow(sea, BALANCE.apex.landRanks.storageGrowthPercent, land);
   return applyPercent(grown * MICRO, modifierPercent(state, "storage"));
 }
 

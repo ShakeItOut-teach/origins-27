@@ -15,7 +15,7 @@ export const frFaq = {
   "help.signOpen": "−",
   "help.signClosed": "+",
   "help.signDone": "✓",
-  "stats.help.title": "Aide : ouverte, tutos rejoués, questions lues",
+  "stats.help.title": "Aide : ouverte, tutos rejoués, questions lues",
   "gesture.helpOpen": "Aide ouverte",
   "gesture.helpInTuto": "Aide ouverte pendant un tuto",
   "gesture.tutoReplay": "Tuto rejoué",
@@ -30,14 +30,14 @@ export const frFaq = {
     "{seasonDays} jours, pour tous les joueurs à la fois. Les chapitres s’ouvrent au fil des jours.",
   "faq.Full.q": "Je ne gagne plus rien. Pourquoi ?",
   "faq.Full.a":
-    "Votre réserve est pleine : ce qui dépasse est perdu. Montez la {o:vacuole} pour garder davantage.",
+    "Votre réserve est pleine : ce qui dépasse est perdu. Montez la {o:vacuole} pour garder davantage.",
   "faq.Off.q": "Un bouton est éteint. Pourquoi ?",
-  "faq.Off.a": "Il manque quelque chose : c’est écrit juste à côté, avec ce qui en produit.",
+  "faq.Off.a": "Il manque quelque chose : c’est écrit juste à côté, avec ce qui en produit.",
   "faq.Faster.q": "Comment aller plus vite ?",
   "faq.Faster.a":
     "Montez les organites qui produisent. Le chiffre vert sous chaque compteur dit ce que vous gagnez par minute.",
   "faq.Energy.q": "Je n’ai plus d’énergie.",
-  "faq.Energy.a": "Elle revient seule : 1 toutes les {energyMinutes} min, jusqu’à {energyMax}.",
+  "faq.Energy.a": "Elle revient seule : 1 toutes les {energyMinutes} min, jusqu’à {energyMax}.",
   "faq.Starve.q": "Mes cellules filles meurent. Pourquoi ?",
   "faq.Starve.a":
     "Chacune mange sur vos réserves. Quand elles se vident, les cellules en trop meurent de faim.",

@@ -52,6 +52,8 @@ export async function handleStats(deps: StatsDeps, playerId: string): Promise<Ga
   // La clôture de la saison (R-139, tâche A4) : parties à figer, figées, mises de côté.
   const closing = { ...shared, p_essais: SEASON_CLOSING.attempts };
   const cloture = season === null ? null : await part(deps, "statistiques_cloture", closing);
+  // La terre ferme (règle C-17, ADR 0115) : rangs de terre lancés, récoltes des événements.
+  const terre = season === null ? null : await part(deps, "statistiques_terre", shared);
   // Les gestes faits à l'écran (règle C-17) : des totaux par jour, hors saison.
   const gestes = await part(deps, "statistiques_gestes", {
     p_joueur: playerId,
@@ -68,6 +70,7 @@ export async function handleStats(deps: StatsDeps, playerId: string): Promise<Ga
       combats,
       alliances,
       cloture,
+      terre,
       gestes,
       notifications,
     },

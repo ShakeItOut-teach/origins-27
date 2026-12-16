@@ -44,7 +44,7 @@ const render = (view: CheatViewRead, lang: "fr" | "en" = "fr"): string =>
     }),
   );
 
-describe("l'onglet « Triche »", () => {
+describe("l'onglet « Triche »", () => {
   it("chaque signalement, ses comptes, leur rôle et le nombre de pillages", () => {
     const html = render(VIEW);
     expect(html).toContain(">Même adresse IP et pillages</h3>");
@@ -66,7 +66,7 @@ describe("l'onglet « Triche »", () => {
   it("la liste vide le dit, et la ligne des marques reste", () => {
     const html = render({ signalements: [], marquesDuJour: 0 });
     expect(html).toContain("Aucun signalement à regarder.");
-    expect(html).toContain("Vos visites marquées aujourd’hui : 0");
+    expect(html).toContain("Vos visites marquées aujourd’hui : 0");
   });
 
   it("aucun trou resté tel quel, aucun e-mail, en français comme en anglais", () => {
@@ -79,7 +79,7 @@ describe("l'onglet « Triche »", () => {
   });
 });
 
-describe("l'onglet « Triche » d'un serveur de R-142d (R-142d2)", () => {
+describe("l'onglet « Triche » d'un serveur de R-142d (R-142d2)", () => {
   const NEW: CheatViewRead = {
     signalements: [
       {
@@ -112,11 +112,11 @@ describe("l'onglet « Triche » d'un serveur de R-142d (R-142d2)", () => {
     marquesDuJour: 2,
   };
 
-  it("« Triche » à côté de « Pas de triche », le butin de chaque compte", () => {
+  it("« Triche » à côté de « Pas de triche », le butin de chaque compte", () => {
     const html = render(NEW);
     expect(html).toContain('data-testid="cheat-judge"');
-    expect(html).toContain("butin pris aux autres : 120 · perdu : 0");
-    expect(html).toContain("butin pris aux autres : 0 · perdu : 120");
+    expect(html).toContain("butin pris aux autres : 120 · perdu : 0");
+    expect(html).toContain("butin pris aux autres : 0 · perdu : 120");
   });
 
   it("les sanctions et les mesures de la saison", () => {
@@ -124,12 +124,12 @@ describe("l'onglet « Triche » d'un serveur de R-142d (R-142d2)", () => {
     expect(html).toContain(">Sanctions de la saison</h3>");
     expect(html).toContain("Amibe · avertissement");
     expect(html).toContain(">Mesures de la saison</h4>");
-    expect(html).toContain("écartés : 1 · jugés : 1");
+    expect(html).toContain("écartés : 1 · jugés : 1");
     const vide = render({ ...NEW, sanctions: [] });
     expect(vide).toContain("Aucune sanction cette saison.");
   });
 
-  it("un serveur d'avant : ni « Triche », ni butin, ni sanctions", () => {
+  it("un serveur d'avant : ni « Triche », ni butin, ni sanctions", () => {
     const html = render(VIEW);
     expect(html).not.toContain('data-testid="cheat-judge"');
     expect(html).not.toContain("butin");
@@ -138,7 +138,7 @@ describe("l'onglet « Triche » d'un serveur de R-142d (R-142d2)", () => {
 });
 
 describe("le point rouge qui compte", () => {
-  it("un nombre, caché au lecteur d'écran ; rien quand il n'y a rien", () => {
+  it("un nombre, caché au lecteur d'écran ; rien quand il n'y a rien", () => {
     const dot = (count: number | undefined) =>
       renderToStaticMarkup(createElement(CountDot, { count, lang: "fr", testId: "x" }));
     expect(dot(3)).toContain('aria-hidden="true"');

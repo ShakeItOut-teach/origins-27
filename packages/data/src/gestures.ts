@@ -45,6 +45,8 @@ import { UPDATE_GESTURES } from "./updates";
  * « Il vous manque » touché, qui ouvre sa fiche (ADR 0104) ; `missingMoreLink` : son « et n autres »
  * touché, qui mène à la liste complète (course à l’APEX). `rankPathLink` : au Centrosome, le
  * chemin du rang suivant des cellules filles touché, qui mène à sa recherche au Réticulum (lot 3).
+ * `landRankLink` : sous la mer, au rang 20, « Voir la course à l’APEX » touché, qui mène à la
+ * course (ADR 0115, décision 6).
  * `tournamentSeen` : le tournoi des APEX montré à l’écran de fermeture, une fois par ouverture ;
  * `tournamentMeeting` : une rencontre du joueur ouverte, combat par combat (ADR 0111).
  * `geneGrid` : la grille des gènes ouverte ; `geneRowConfirm` : la confirmation d’une ligne de gènes
@@ -115,6 +117,7 @@ export const GESTURES = [
   "missingBuildingLink",
   "missingMoreLink",
   "rankPathLink",
+  "landRankLink",
   "tournamentSeen",
   "tournamentMeeting",
   "geneGrid",

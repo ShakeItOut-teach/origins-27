@@ -60,14 +60,21 @@ export function readHidden(payload: unknown): readonly HiddenLine[] {
 const QUOTE_LANGS: readonly Lang[] = ["fr", "en"];
 
 /**
+ * Une espace insécable (fine ou non) lue comme une espace ordinaire, signe pour signe : les
+ * citations écrites avant la ponctuation française (ADR 0118) restent reconnues.
+ */
+const plainSpaces = (text: string): string => text.replace(/[\u00a0\u202f]/g, " ");
+
+/**
  * Ce qui suit une citation déjà là, écrite dans l'une ou l'autre langue (le message vient peut-être
  * d'un joueur qui joue dans l'autre) ; le texte entier s'il n'en commence pas par une.
  */
 function afterQuote(said: string): string {
+  const plain = plainSpaces(said);
   for (const lang of QUOTE_LANGS) {
-    const [open = "", rest = ""] = translate(lang, "chat.quote").split("{name}");
+    const [open = "", rest = ""] = plainSpaces(translate(lang, "chat.quote")).split("{name}");
     const close = rest.split("{text}")[1] ?? "";
-    const at = said.startsWith(open) ? said.indexOf(`${close} `, open.length) : -1;
+    const at = plain.startsWith(open) ? plain.indexOf(`${close} `, open.length) : -1;
     if (open !== "" && close !== "" && at !== -1) return said.slice(at + close.length + 1);
   }
   return said;

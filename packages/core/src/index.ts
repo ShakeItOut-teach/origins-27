@@ -174,14 +174,22 @@ export {
   waitsForMove,
 } from "./moves";
 export type { MigrateRefusal, MoveContext, MoveOffer, MoveRefusal } from "./moves";
-export { gatherOffer, playerDeposit, playerDeposits } from "./gather";
-export type { GatherOffer } from "./gather";
+export {
+  drawnFromLoot,
+  gatherDrawn,
+  gatherOffer,
+  landEventGather,
+  playerDeposit,
+  playerDeposits,
+} from "./gather";
+export type { GatherOffer, LandEventGather } from "./gather";
 export {
   anoxiaAt,
   bloomPercent,
   eventCovers,
   eventDeposits,
   findEvent,
+  landGainPercent,
   oceanEvents,
   playerAnoxia,
   playerTroubles,
@@ -240,7 +248,7 @@ export type {
   WorldTally,
 } from "./season-podium";
 export type { MuseumPlate } from "./museum";
-export { apexArrivals, apexLineage, apexNeeds, apexOffer, apexRewardFor } from "./apex";
+export { apexArrivals, apexLineage, apexNeeds, apexOffer, onLand } from "./apex";
 export type { ApexOffer } from "./apex";
 export type { Species } from "./species";
 export {
@@ -324,7 +332,7 @@ export {
   guardEstimate,
 } from "./spy";
 export type { SpyReveal } from "./spy";
-export { nucleusCap, nucleusPercent } from "./stats";
+export { nucleusCap, nucleusPercent, upgradeBlock } from "./stats";
 export type { QueuedPlan } from "./stats";
 // Les combats entre humains : garde-fous, espionnage, renforts, et le combat joué par le serveur.
 export {

@@ -1,5 +1,6 @@
 // Le nouvel APEX (ADR 0104, 0106, plan BP-04) passe par le serveur : tous les organites au
 // niveau 20, puis la sortie des eaux, sans date. Le refus nomme ce qui manque et se rejoue tel quel.
+// Prendre pied sur la terre ferme ne donne plus de coffre (ADR 0115) ; un coffre déjà gagné reste.
 import { DAY_MS, MICRO, apexOffer, deserializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
@@ -95,5 +96,50 @@ describe("le nouvel APEX passe par le serveur (BP-04)", () => {
     const { deps } = await ready(10, (state) => state);
     const extra = { orderId: id(4), order: { type: "leaveWater", place: 1 } };
     expect(await handleOrder(deps, ALICE, extra)).toEqual({ status: "invalid" });
+  });
+
+  it("à l'arrivée, le serveur fixe la place sans coffre ni boost (ADR 0115)", async () => {
+    const { deps } = await ready(10, (state) => state);
+    const sent = await handleOrder(deps, ALICE, { orderId: id(5), order: { type: "leaveWater" } });
+    if (sent.status !== "done") throw new Error("réponse attendue");
+    const endsAt = sent.state.apex?.endsAt ?? 0;
+    const later = await handleState({ ...deps, clock: () => endsAt + 60_000 }, ALICE);
+    if (later.status !== "done") throw new Error("état attendu");
+    expect(later.state.apex?.place).toBeGreaterThan(0);
+    // Un jour passe : la ligue peut en donner un, celui de l'APEX n'existe plus.
+    expect(later.state.chests.filter((chest) => chest.kind === "apex")).toEqual([]);
+    expect(later.state.boosts).toBe(sent.state.boosts);
+  });
+
+  it("un coffre de l'APEX gagné avant l'ADR 0115 reste au joueur et s'ouvre une seule fois", async () => {
+    const chest = {
+      kind: "apex" as const,
+      at: START + 9 * DAY_MS,
+      level: 3,
+      sugar: 12_000 * MICRO,
+      bricks: 9_000 * MICRO,
+      proteins: 1_800 * MICRO,
+      energy: 0,
+      boosts: 12,
+    };
+    const { deps, repo } = await ready(10, (state) => ({
+      ...state,
+      apex: { endsAt: chest.at, place: 3 },
+      chests: [chest],
+    }));
+    const before = await repo.load(ALICE);
+    if (before === null) throw new Error("partie attendue");
+    const kept = deserializeState(before.state);
+    expect(kept.chests).toEqual([chest]);
+    const body = { orderId: id(6), order: { type: "openReward", index: 0 } };
+    const opened = await handleOrder(deps, ALICE, body);
+    if (opened.status !== "done") throw new Error("réponse attendue");
+    expect(opened.outcome).toMatchObject({ ok: true });
+    expect(opened.state.chests).toEqual([]);
+    expect(opened.state.boosts).toBe(kept.boosts + chest.boosts);
+    const again = await handleOrder(deps, ALICE, body);
+    expect(again).toMatchObject({ status: "done", replayed: true });
+    if (again.status !== "done") throw new Error("réponse attendue");
+    expect(again.state.boosts).toBe(opened.state.boosts);
   });
 });

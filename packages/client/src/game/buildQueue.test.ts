@@ -38,7 +38,7 @@ describe("les lignes de la file des chantiers", () => {
     expect(queueLines(createPlayer(7, 0, 1000), "fr", ZONE)).toEqual([]);
   });
 
-  it("chaque chantier, dans l'ordre : rang, organite, niveau visé, coût", () => {
+  it("chaque chantier, dans l'ordre : rang, organite, niveau visé, coût", () => {
     const lines = queueLines(queued(), "fr", ZONE);
     expect(lines.map((line) => [line.rank, line.organelle, line.name, line.level])).toEqual([
       ["1", "vacuole", "Vacuole", "→ niv. 7"],
@@ -71,7 +71,7 @@ describe("les lignes de la file des chantiers", () => {
     const lines = queueLines(queued(), "fr", ZONE);
     expect(lines.map((line) => line.removeLabel)).toEqual([
       null,
-      "Retirer Mitochondrie niv. 5 de la file : son prix vous est rendu.",
+      "Retirer Mitochondrie niv. 5 de la file : son prix vous est rendu.",
     ]);
   });
 

@@ -19,14 +19,14 @@ describe("les lignes d'une planche du Muséum", () => {
     expect(plateLines(PLATE, "fr")).toEqual({
       figure: "dromaeosaur",
       rank: "Rang 3 sur 500 · Prédateur",
-      cousin: "Cousin fossile : Trilobite",
+      cousin: "Cousin fossile : Trilobite",
       lineage: "Dromaéosaure · 12\u1D49 à sortir des eaux",
-      survivor: "Survivant : Impact de météorite",
+      survivor: "Survivant : Impact de météorite",
     });
     expect(plateLines(PLATE, "en").cousin).toBe("Fossil cousin: Trilobite");
   });
 
-  it("restée dans l'eau, sans crise traversée : ni figure ni survivant", () => {
+  it("restée dans l'eau, sans crise traversée : ni figure ni survivant", () => {
     const lines = plateLines({ ...PLATE, lineage: "", place: 0, crisis: "" }, "fr");
     expect(lines.figure).toBeNull();
     expect(lines.lineage).toBe("restée dans l’eau");

@@ -93,6 +93,18 @@ export const enMap = {
   "event.anoxia.name": "Zone without oxygen",
   "event.anoxia.text":
     "Oxygen disappears. Cells in the zone produce 30% less, and their guards weaken as much: this is the time to attack them.",
+  "event.eruption.landName": "Volcanic eruption",
+  "event.eruption.landText":
+    "A volcano wakes. Around it, very rich deposits. On dry land, every harvest there brings far more than under the sea.",
+  "event.bloom.landName": "Meadow in bloom",
+  "event.bloom.landText":
+    "The meadow blooms. Its deposits do not run out, and on dry land every harvest in the zone brings far more than under the sea.",
+  "event.leviathan.landName": "Great predator",
+  "event.leviathan.landText":
+    "A great predator prowls. At fixed hours it strikes the cells within its reach: if your defence gives way, it devours part of your daughter cells and of your stock. Defeating it brings a chest, far richer in proteins on dry land.",
+  "event.anoxia.landName": "Ash cloud",
+  "event.anoxia.landText":
+    "Ash covers the zone. Cells there produce less, and their guards weaken: this is the time to attack them.",
   "event.leviathan.struck": "The Leviathan struck your cell",
   "event.leviathan.repelled": "Your defences held against the Leviathan",
   "event.leviathan.won": "Leviathan defeated",
