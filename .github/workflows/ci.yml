@@ -82,7 +82,9 @@ jobs:
 
   # Règle C-14 : rien ne sort sans le verdict du gardien. Le verdict est un commit vide qui nomme
   # l'empreinte exacte de ce qui a été relu (`pnpm gardien bon`). Sur une PR, ce contrôle reste
-  # rouge tant que le gardien n'a pas relu la dernière version.
+  # rouge tant que le gardien n'a pas relu la dernière version, sauf si seuls des documents de
+  # `docs/` (hors règles, décisions, identité et consignes d'agents) ont changé depuis le dernier
+  # verdict (ADR 0127).
   gardien:
     name: Verdict du gardien
     runs-on: ubuntu-latest
@@ -90,9 +92,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          # Le commit, ses parents, et les leurs : le verdict peut être porté par la branche
-          # fusionnée, et il faut le commit d'avant pour vérifier qu'il est vide.
-          fetch-depth: 3
+          # Tout l'historique : le verdict peut être porté par la branche fusionnée, il faut le
+          # commit d'avant pour vérifier qu'il est vide, et le dernier verdict pour savoir si
+          # seuls des documents ont changé depuis (ADR 0127).
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc

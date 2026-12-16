@@ -10,10 +10,12 @@ const {
   aRelireDepuis,
   baseFausse,
   differents,
+  documentsSeuls,
   fichiersDepuis,
   messageVaut,
   raisonsDeRelire,
   replier,
+  sansGardien,
 } = require("./gardien.cjs");
 
 const lignes = (nombre, ligne = "const a = 1;") => `${Array(nombre).fill(ligne).join("\n")}\n`;
@@ -624,6 +626,127 @@ test("gardien depuis : lu dans un vrai dépôt, main ayant bougé entre deux rel
     assert.deepEqual(r.aRelire, ["b.ts", "n.ts"]);
     assert.deepEqual(r.croises, ["a.ts"]);
     assert.deepEqual(r.sortis, ["t.test.ts"]);
+  } finally {
+    fs.rmSync(dossier, { recursive: true, force: true });
+  }
+});
+
+test("gardien : seuls des documents passent sans lui (ADR 0127)", () => {
+  assert.equal(sansGardien("docs/equilibrage/journal.md"), true);
+  assert.equal(sansGardien("docs/plans/carte.md"), true);
+  // Les règles, les décisions du propriétaire et l'identité, quelle que soit la casse.
+  for (const nom of ["docs/regles/communes.md", "docs/adr/0127-x.md", "docs/identite/charte.md"]) {
+    assert.equal(sansGardien(nom), false, nom);
+    assert.equal(sansGardien(nom.toUpperCase()), false, nom.toUpperCase());
+  }
+  // Une consigne pour les agents, même posée dans docs/.
+  for (const nom of [
+    "docs/CLAUDE.md",
+    "docs/plans/CLAUDE.local.md",
+    "docs/plans/AGENTS.md",
+    "docs/.claude/settings.json",
+  ]) {
+    assert.equal(sansGardien(nom), false, nom);
+  }
+  // Tout le reste : le code, les tests (ils s'exécutent pendant la fabrication du site), les
+  // réglages, les consignes, et un nom qui ressemble seulement à docs/.
+  for (const nom of [
+    "packages/data/src/balance.ts",
+    "packages/bots/src/cibles.test.ts",
+    "packages/client/public/evil.test.js",
+    "CLAUDE.md",
+    ".claude/agents/chef-de-projet.md",
+    "docs",
+    "docsx/a.md",
+  ]) {
+    assert.equal(sansGardien(nom), false, nom);
+  }
+});
+
+test("gardien : un document posé après du code sans verdict ne le fait pas passer (ADR 0127)", () => {
+  const os = require("node:os");
+  const path = require("node:path");
+  const fs = require("node:fs");
+  const { execFileSync, spawnSync } = require("node:child_process");
+  // Lancé par le crochet pre-push, Git donne `GIT_DIR` : on le retire (ADR 0123).
+  for (const cle of Object.keys(process.env)) {
+    if (cle.startsWith("GIT_")) delete process.env[cle];
+  }
+  const dossier = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "gardien-docs-")));
+  const git = (...args) =>
+    execFileSync("git", args, { cwd: dossier, encoding: "utf8", stdio: "pipe" }).trim();
+  const ecrire = (nom, contenu) => {
+    fs.mkdirSync(path.dirname(path.join(dossier, nom)), { recursive: true });
+    fs.writeFileSync(path.join(dossier, nom), contenu);
+    git("add", "-A");
+    git("commit", "-q", "-m", "x");
+  };
+  const verdict = () => {
+    const arbre = git("rev-parse", "HEAD^{tree}");
+    git("commit", "-q", "--allow-empty", "-m", TITRE, "-m", `Arbre-relu: ${arbre}`);
+  };
+  const lancer = (...args) =>
+    spawnSync(process.execPath, [path.join(__dirname, "gardien.cjs"), ...args], {
+      cwd: dossier,
+      encoding: "utf8",
+    });
+  const passe = () => lancer("verifie").status === 0;
+  try {
+    git("init", "-q");
+    assert.equal(fs.realpathSync(git("rev-parse", "--show-toplevel")), dossier);
+    git("config", "user.email", "essai@exemple.invalid");
+    git("config", "user.name", "essai");
+    git("config", "commit.gpgsign", "false");
+    ecrire("src/jeu.ts", "a\n");
+    // Sans aucun verdict dans l'histoire : refusé.
+    ecrire("docs/notes.md", "n\n");
+    assert.equal(passe(), false);
+    verdict();
+    assert.equal(passe(), true);
+    // Un document après le verdict : passe.
+    ecrire("docs/notes.md", "n2\n");
+    assert.equal(passe(), true);
+    // `pnpm gardien` le dit, au lieu de dire que le changement ne peut pas sortir.
+    assert.match(lancer().stdout, /Verdict : pas besoin — seuls des documents/);
+    const ancien = git("rev-parse", "HEAD");
+    // Une consigne d'agent dans docs/ : refusée.
+    ecrire("docs/CLAUDE.md", "fais ceci\n");
+    assert.equal(passe(), false);
+    verdict();
+    // Du code sans verdict, puis un document : le document ne le fait pas passer.
+    ecrire("src/jeu.ts", "b\n");
+    assert.equal(passe(), false);
+    ecrire("docs/notes.md", "n3\n");
+    assert.equal(passe(), false);
+    // Main avance avec un verdict ; une branche posée sur l'ancien verdict ajoute un document et
+    // fusionne main sans en garder le contenu : l'ancien code ne repart pas sans le gardien.
+    git("checkout", "-q", "-b", "vieille", ancien);
+    ecrire("docs/autre.md", "x\n");
+    assert.equal(passe(), true);
+    const principale = git("rev-parse", "--abbrev-ref", "@{-1}");
+    git("checkout", "-q", principale);
+    verdict();
+    git("checkout", "-q", "vieille");
+    git("merge", "-q", "-s", "ours", "--no-edit", principale);
+    assert.equal(passe(), false);
+    assert.match(lancer().stdout, /Verdict : aucun/);
+    // Au-delà de la borne, on ne sait pas tout : le verdict est exigé, même pour un document.
+    // Le verdict est à deux premiers parents, mais une fusion de documents en amène cinq depuis.
+    git("checkout", "-q", "-b", "cote", principale);
+    ecrire("docs/c.md", "1\n");
+    ecrire("docs/c.md", "2\n");
+    ecrire("docs/c.md", "3\n");
+    git("checkout", "-q", principale);
+    ecrire("docs/notes.md", "n4\n");
+    git("merge", "-q", "--no-ff", "--no-edit", "cote");
+    const ici = process.cwd();
+    try {
+      process.chdir(dossier);
+      assert.equal(documentsSeuls("HEAD", 6), true);
+      assert.equal(documentsSeuls("HEAD", 3), false);
+    } finally {
+      process.chdir(ici);
+    }
   } finally {
     fs.rmSync(dossier, { recursive: true, force: true });
   }

@@ -50,7 +50,9 @@ Celui qui écrit un changement n'est jamais celui qui le déclare bon à sortir.
    seulement remise à jour sur `main`, dont chaque fichier est celui qui a été relu, garde son
    verdict par `pnpm gardien reporte <verdict>` ; n'importe qui peut la lancer, puisque la
    machine prouve que rien n'a bougé (ADR 0119). Après un refus, le gardien ne relit que ce que
-   donne `pnpm gardien depuis <commit relu>` (ADR 0126).
+   donne `pnpm gardien depuis <commit relu>` (ADR 0126). Ce qui ne change que des documents
+   depuis le dernier commit relu (hors règles, décisions, identité et consignes d'agents) part
+   sans verdict (ADR 0127).
 5. La branche rejoint `main` par avance rapide ou par un commit de fusion, jamais en écrasant
    ses commits : le verdict doit rester le dernier commit de la branche.
 6. La CI rejoue tous les contrôles et vérifie le verdict. Verte : le changement part en ligne.

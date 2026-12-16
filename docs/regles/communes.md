@@ -171,11 +171,16 @@ Après un refus, le gardien ne relit que ce que donne `pnpm gardien depuis <comm
 entre-temps alors que le changement les touche, et ceux qui sont sortis du changement. Il vérifie
 que chacun de ses points bloquants est levé.
 
+Ce qui ne change que des documents depuis le dernier commit relu part sans verdict (ADR 0127) :
+des fichiers sous `docs/`, hors de `docs/regles`, `docs/adr` et `docs/identite`, et qui ne
+sont pas des consignes pour les agents (`CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, un
+dossier `.claude`). La machine le prouve au push et dans la CI.
+
 - **Pourquoi :** tout le code est écrit par des agents ; il faut un regard qui n'est pas celui
   de l'auteur.
 - **Contrôle :** Machine (`pnpm gardien` : crochet avant le push vers `main`, et CI avant la
   mise en ligne ; `pnpm gardien reporte` pour garder un verdict, `pnpm gardien depuis` après
-  un refus ; essais dans
+  un refus ; le passage des documents seuls sans verdict ; essais dans
   `scripts/regles/regles.test.cjs`).
 
 ### C-15 — Une décision d'architecture a son ADR

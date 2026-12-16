@@ -79,7 +79,9 @@ main, et tu ne le crées pour personne d'autre que toi.
 Un verdict ne vaut que pour ce qui a été relu : dès qu'un commit s'ajoute, il faut relire. Une
 seule exception, prouvée par la machine (ADR 0119) : la même branche remise à jour sur `main`,
 mêmes fichiers au contenu identique et intouchés par `main`, garde ton verdict par
-`pnpm gardien reporte`.
+`pnpm gardien reporte`. Un changement qui ne touche que des documents de `docs/` (hors
+`docs/regles`, `docs/adr`, `docs/identite` et consignes d'agents) part sans toi (ADR 0127) :
+on ne te le soumet pas.
 
 ## Quand tu audites le dépôt
 

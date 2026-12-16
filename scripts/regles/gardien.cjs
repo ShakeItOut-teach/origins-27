@@ -7,8 +7,10 @@
 //                             touché à aucun d'eux (ADR 0119) ; relance tous les contrôles d'abord
 //   pnpm gardien depuis <c>   après un refus : les seuls fichiers à relire depuis le commit <c>
 //                             relu en entier (ADR 0126)
-//   pnpm gardien verifie      dit si le commit courant porte un verdict valable (CI)
-//   pnpm gardien avant-push   refuse un push vers main sans verdict (crochet Git)
+//   pnpm gardien verifie      dit si le commit courant porte un verdict valable, ou s'il n'a changé
+//                             que des documents depuis le dernier verdict (CI, ADR 0127)
+//   pnpm gardien avant-push   refuse un push vers main sans verdict (crochet Git), sauf pour des
+//                             documents seuls depuis le dernier verdict (ADR 0127)
 //
 // Le verdict est un commit vide, au titre fixé, qui nomme l'arbre relu (`Arbre-relu: <empreinte>`)
 // et la base de main sur laquelle il a été relu (`Base-relue: <commit>`).
@@ -79,13 +81,22 @@ function refuser(lignes) {
   process.exit(1);
 }
 
+/** Ce que `pnpm gardien` dit du verdict d'un commit. */
+function verdictDe(commit) {
+  if (aUnVerdict(commit)) return "BON À SORTIR";
+  if (documentsSeuls(commit)) {
+    return "pas besoin — seuls des documents ont changé depuis le dernier verdict (ADR 0127)";
+  }
+  return "aucun — ce changement ne peut pas sortir";
+}
+
 function etat() {
   const base = demander(["merge-base", "HEAD", "origin/main"]);
   const fichiers = base === null ? "" : git(["diff", "--stat", `${base}..HEAD`]);
   dire([
     `Branche : ${git(["rev-parse", "--abbrev-ref", "HEAD"])}`,
     `Arbre   : ${arbreDe("HEAD")}`,
-    `Verdict : ${aUnVerdict("HEAD") ? "BON À SORTIR" : "aucun — ce changement ne peut pas sortir"}`,
+    `Verdict : ${verdictDe("HEAD")}`,
     "",
     "À relire en entier (git diff origin/main...HEAD) :",
     fichiers === "" ? "  rien de nouveau par rapport à main" : fichiers,
@@ -359,15 +370,68 @@ function depuis(relu) {
   ]);
 }
 
+/**
+ * Un fichier qu'on peut changer sans relecture du gardien (ADR 0127) : un document sous `docs/`,
+ * hors des règles, des décisions et de l'identité, et qui n'est pas une consigne pour les agents
+ * (`CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, un dossier `.claude`). Les noms sont comparés
+ * sans la casse : Windows ne fait pas la différence entre `docs/REGLES` et `docs/regles`.
+ */
+function sansGardien(nom) {
+  const bas = nom.toLowerCase();
+  if (!bas.startsWith("docs/")) return false;
+  if (/^docs\/(?:regles|adr|identite)\//.test(bas)) return false;
+  const parties = bas.split("/");
+  const fichier = parties.at(-1) ?? "";
+  const consignes = ["claude.md", "claude.local.md", "agents.md"];
+  return !parties.includes(".claude") && !consignes.includes(fichier);
+}
+
+/**
+ * Le plus proche commit couvert par un verdict, en remontant les premiers parents, ou `null`.
+ * `null` aussi si un autre verdict est entré par une fusion après lui : une branche posée sur un
+ * ancien verdict, qui fusionne main sans en garder le contenu (`git merge -s ours`), remettrait
+ * sinon en ligne une ancienne version du jeu sans relecture.
+ */
+const PROFONDEUR = 500;
+function dernierVerdict(commit, profondeur = PROFONDEUR) {
+  const lignee = git(["rev-list", "--first-parent", `--max-count=${profondeur}`, commit]);
+  const verdict = lignee.split("\n").find((candidat) => candidat !== "" && aUnVerdict(candidat));
+  if (verdict === undefined) return null;
+  // Un commit de plus que la borne : au-delà, on ne sait pas tout, et l'on exige le verdict.
+  const depuis = git(["rev-list", `--max-count=${profondeur + 1}`, `${verdict}..${commit}`]);
+  const autres = depuis.split("\n").filter((candidat) => candidat !== "");
+  if (autres.length > profondeur) return null;
+  return autres.some((candidat) => aUnVerdict(candidat)) ? null : verdict;
+}
+
+/**
+ * Depuis le dernier verdict, n'a-t-on changé que des documents ? On compare l'arbre entier au
+ * dernier commit relu : un commit sans verdict posé avant, même sur main, est donc compté.
+ */
+function documentsSeuls(commit, profondeur = PROFONDEUR) {
+  const verdict = dernierVerdict(commit, profondeur);
+  if (verdict === null) return false;
+  const changes = nomsDes(verdict, commit);
+  return changes.length > 0 && changes.every(sansGardien);
+}
+
 function verifier(commit) {
   if (aUnVerdict(commit)) {
     dire([`Verdict du gardien : BON À SORTIR (${arbreDe(commit)}).`]);
+    return;
+  }
+  if (documentsSeuls(commit)) {
+    dire([
+      "Pas de gardien : depuis le dernier verdict, seuls des documents ont changé (ADR 0127).",
+    ]);
     return;
   }
   refuser([
     "REFUSÉ : ce changement n'a pas le verdict du gardien (règle C-14).",
     'Le rôle `chef-de-projet` doit le relire en entier, puis lancer `pnpm gardien bon "…"`.',
     "Un verdict ne vaut que pour ce qui a été relu : tout commit ajouté ensuite l'annule.",
+    "Seuls des documents (docs/, hors regles, adr, identite et consignes d'agents) changés depuis",
+    "le dernier verdict passent sans lui (ADR 0127).",
     "Une fusion se fait par avance rapide ou par un commit de fusion, jamais en écrasant les commits.",
   ]);
 }
@@ -404,8 +468,10 @@ module.exports = {
   aRelireDepuis,
   baseFausse,
   differents,
+  documentsSeuls,
   fichiersDepuis,
   messageVaut,
   raisonsDeRelire,
   replier,
+  sansGardien,
 };
