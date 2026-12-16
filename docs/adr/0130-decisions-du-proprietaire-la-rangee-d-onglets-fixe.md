@@ -179,7 +179,7 @@ nouveau à compter.
   (`--counters-paper-room`). Si le jeu s'ouvrait directement sur l'océan, sans être passé par le
   papier, la rangée se poserait sous la barre de l'océan, et les boutons de l'océan avec elle :
   rien ne serait caché. Le jeu s'ouvre toujours sur la cellule.
-- Le premier chargement ne grossit pas : styles 18,4 Ko avant, 18,3 Ko après, sur 20 ; code 324,2 Ko
+- Le premier chargement ne grossit pas : styles 18,4 Ko avant, 18,3 Ko après, sur 20 ; code 324,3 Ko
   sur 375.
 
 ## Ce qui change ailleurs
