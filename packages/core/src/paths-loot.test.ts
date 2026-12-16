@@ -1,8 +1,9 @@
 /**
  * Le Grand prédateur rapporte plus à qui attaque bien (ADR 0079, décision 3 ; spécification des
- * 27 chemins, partie 16, point 9) : le butin d'une attaque **gagnée** — pillage d'un organisme,
- * duel entre humains — grandit de son pourcentage. Jamais en défense, en récolte, en chasse, ni
- * sur une attaque perdue. La charge des survivantes et la place en réserve restent des limites.
+ * 27 chemins, partie 16, point 9) : le butin d'un pillage **gagné** contre un organisme simulé
+ * grandit de son pourcentage. Jamais dans un duel entre humains (ADR 0129), en défense, en
+ * récolte, en chasse, ni sur une attaque perdue. La charge des survivantes et la place en réserve
+ * restent des limites.
  * Aucun tirage (B-25), aucun malus de branche (ADR 0069, décision 7).
  */
 import { BALANCE, BANNER_IDS } from "@o27/data";
@@ -305,16 +306,17 @@ describe("le duel entre humains : le butin d'une attaque gagnée", () => {
     return { raid, defender: fought.defender.state, back: returned(home.events) };
   }
 
-  it("le Grand prédateur range son pourcentage de plus ; la cible ne perd pas davantage", () => {
+  it("le Grand prédateur ne range que ce qu'il a pris à l'espèce humaine (ADR 0129)", () => {
     const mine = duel("greatPredator");
     expect(mine.back.won).toBe(true);
     expect(mine.raid.sugar).toBeGreaterThan(0);
-    // Ce que la cible a perdu, sous son plafond de la semaine…
+    // Ce que la cible a perdu, sous son plafond de la semaine, et pas un pourcentage de plus…
     expect(mine.back.gained).toEqual({
-      sugar: grown(mine.raid.sugar),
-      bricks: grown(mine.raid.bricks),
-      proteins: grown(mine.raid.proteins),
+      sugar: mine.raid.sugar,
+      bricks: mine.raid.bricks,
+      proteins: mine.raid.proteins,
     });
+    expect(mine.back.lost).toBe(0);
     // … est le même que face à un attaquant sans corps : la défense n'y perd rien de plus.
     const plain = duel(null);
     expect(plain.back.won).toBe(true);
@@ -326,14 +328,17 @@ describe("le duel entre humains : le butin d'une attaque gagnée", () => {
     });
   });
 
-  it("même duel, trois graines : même butin pour le Grand prédateur", () => {
-    const outcomes = SEEDS.map((seed) => {
-      const { raid, back } = duel("greatPredator", seed);
-      return { taken: [raid.sugar, raid.bricks, raid.proteins], gained: back.gained };
-    });
-    expect(outcomes[0]?.gained.sugar).toBeGreaterThan(0);
-    for (const outcome of outcomes) {
-      expect(outcome.gained.sugar).toBe(grown(outcome.taken[0] ?? 0));
+  it("même duel, trois graines : le Grand prédateur rapporte ce qu'un attaquant sans corps rapporte", () => {
+    for (const seed of SEEDS) {
+      const mine = duel("greatPredator", seed);
+      const plain = duel(null, seed);
+      expect(mine.back.gained.sugar).toBeGreaterThan(0);
+      expect(mine.back.gained).toEqual({
+        sugar: mine.raid.sugar,
+        bricks: mine.raid.bricks,
+        proteins: mine.raid.proteins,
+      });
+      expect(mine.defender.resources).toEqual(plain.defender.resources);
     }
   });
 });

@@ -3849,3 +3849,33 @@ Sur les quatre mondes du test : 16/16 contre le présent et le récolteur. Mesur
 **Ce qu'un joueur en ligne verra.** Quand sa réserve de sucre ou de briques est pleine, un pillage
 gagné lui rapporte des protéines au lieu de sucre jeté ; ce qu'il ne peut pas ranger reste chez la
 cible. Dans un duel, le défenseur garde ce que l'attaquant n'avait pas la place de prendre.
+
+## 2026-12-16 — Le Grand prédateur sans bonus sur les espèces humaines (ADR 0129)
+
+**L'intention.** Décision du propriétaire, mot pour mot : « non laissons le grand prédateur moins
+punitif ». Le bonus de butin du Grand prédateur (+25 %, `wonLootPercent`) ne grandit plus le butin
+d'un duel, pris à une autre espèce humaine. Il reste contre les rivaux simulés.
+
+**Le changement.** Une seule règle du moteur : `raidBack` n'appelle `pathWonLoot` que si l'attaque
+ne vise pas une espèce humaine. Aucun chiffre de l'équilibrage ne bouge.
+
+**La mesure (Claude, 16/12/2026).** Mêmes 11 saisons par profil que pour l'ADR 0124 (graines 1 à
+10 et « r »), puis toutes les paires au tournoi des APEX. Les robots jouent chacun dans leur monde,
+contre des rivaux simulés, et ne se battent jamais entre espèces humaines : le code changé ne
+s'exécute pas dans leurs saisons. Les saisons figées (`rg-gp`) sont identiques, octet pour octet,
+à celles de `rg-bp` (mesure de l'ADR 0124, même moteur : depuis, seuls des textes et des
+tutoriels ont changé).
+
+| Le pilleur bat… | avant (rg-bp) | après (rg-gp) |
+| --------------- | ------------- | ------------- |
+| le présent      | 121/121       | 121/121       |
+| le récolteur    | 121/121       | 121/121       |
+| le paisible     | 121/121       | 121/121       |
+
+Pilleur APEX 11/11, présent 10/11, récolteur 0/11 dans les deux mesures. Le test des quatre
+mondes (`packages/bots/src/tournoi-mondes.test.ts`) reste à 16/16.
+
+**Ce que les robots ne mesurent pas.** L'effet réel se voit en ligne, dans les duels : un Grand
+prédateur range 25 % de moins par duel gagné, et le défenseur perd autant qu'avant. Les duels
+gardent la branche de chaque camp et le vainqueur (`summary.paths`) ; le butin rangé est dans le
+rapport de l'attaquant. Mesures : `research_notes/…/tournoi/mesures/tournoi-rg-gp.md`.

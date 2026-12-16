@@ -161,11 +161,11 @@ régulière et tient quand l'air manque. Une formule à deux nombres par branche
 
 ### Fourche 3 — Le corps (jour 17, palier 11)
 
-| Branche         | Effet                                                                                                       | Caractère                                   | Troupe          |
-| --------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------- | --------------- |
-| Coque           | défense **+15 %**                                                                                           | thèque de plaques de craie, percée de pores | Coccolithophore |
-| Colonie         | entretien de toutes les cellules filles **−2 %** (`upkeep`)                                                 | cellules sœurs reliées autour de la cellule | Volvox          |
-| Grand prédateur | attaque **+15 %** ; butin des attaques gagnées **+25 %** (règle nouvelle : `wonLootPercent`, `pathWonLoot`) | couronne de peignes et bouche               | Cténophore      |
+| Branche         | Effet                                                                                                                              | Caractère                                   | Troupe          |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | --------------- |
+| Coque           | défense **+15 %**                                                                                                                  | thèque de plaques de craie, percée de pores | Coccolithophore |
+| Colonie         | entretien de toutes les cellules filles **−2 %** (`upkeep`)                                                                        | cellules sœurs reliées autour de la cellule | Volvox          |
+| Grand prédateur | attaque **+15 %** ; butin des attaques gagnées **+25 %**, sauf sur une espèce humaine (ADR 0129) (`wonLootPercent`, `pathWonLoot`) | couronne de peignes et bouche               | Cténophore      |
 
 **Réglé par RJ-09 (ADR 0079, journal d'équilibrage).** La Colonie passe de −10 % à **−2 %**
 d'entretien : les bonus d'entretien s'additionnaient alors (Noyau, Frugalité, entretien partagé de
@@ -637,19 +637,19 @@ Ce que les données ne savent pas dire aujourd'hui, et que le moteur devra appre
 Proposées par RJ-09 (ADR 0079) :
 
 9. **construit le 2026-12-08, fermé en ligne** (branche `rj-09-grand-predateur`) : le butin
-   d'une attaque **gagnée** (pillage d'un organisme, duel) plus grand d'un pourcentage de
-   branche pour le Grand prédateur, +25 % (`wonLootPercent`, une estimation à régler par la
-   mesure). La fonction de branche `pathWonLoot` (`packages/core/src/paths.ts`) n'est lue
-   qu'au retour du groupe (`raidBack`, `packages/core/src/loot.ts`), qui range aussi le
-   butin d'un duel : jamais en défense, en récolte, en chasse, ni sur une attaque perdue. Le
-   bonus grandit ce que le groupe prend à la cible ; la charge des survivantes puis la place en
-   réserve restent des limites. Dans un duel, la cible ne perd pas davantage : elle perd ce que
-   prend le groupe, sous son plafond de la semaine, et le bonus s'ajoute au retour. Le bonus lit
-   la branche **au retour du groupe** : un pillage parti avant le choix du corps et rentré après
-   en profite. Ce qui est rangé compte dans `lootTaken`, donc le classement « Pillards » compte
-   aussi ce bonus, et plus seulement ce qui a été pris aux rivaux. Il ne vaut que si le joueur a
-   la place de ranger ce butin : les robots, réserves pleines dès le jour 17, n'en tirent rien
-   (journal) ;
+   d'une attaque **gagnée** (pillage d'un organisme ; plus un duel depuis l'ADR 0129) plus grand
+   d'un pourcentage de branche pour le Grand prédateur, +25 % (`wonLootPercent`, une estimation
+   à régler par la mesure). La fonction de branche `pathWonLoot` (`packages/core/src/paths.ts`)
+   n'est lue qu'au retour du groupe (`raidBack`, `packages/core/src/loot.ts`), qui range aussi
+   le butin d'un duel, sans bonus depuis l'ADR 0129 : jamais en défense, en récolte, en chasse,
+   ni sur une attaque perdue. Le bonus grandit ce que le groupe prend à la cible ; la charge des
+   survivantes puis la place en réserve restent des limites. Dans un duel, la cible ne perd pas
+   davantage : elle perd ce que prend le groupe, sous son plafond de la semaine, et depuis
+   l'ADR 0129 l'attaquant range ce qu'il a pris, sans bonus. Le bonus lit la branche **au retour
+   du groupe** : un pillage parti avant le choix du corps et rentré après en profite. Ce qui est
+   rangé compte dans `lootTaken`, donc le classement « Pillards » compte aussi ce bonus (pris
+   aux rivaux simulés seulement). Il ne vaut que si le joueur a la place de ranger ce butin :
+   les robots, réserves pleines dès le jour 17, n'en tirent rien (journal) ;
 10. **construit le 2026-12-11, étendu à toutes les réductions d'entretien** (ADR 0093, branche
     `regle-entretien`) : le pourcentage de la Colonie se retire de l'entretien **déjà réduit**
     par les autres, au lieu de s'y additionner ; son chiffre dit ce qu'il fait, plancher compris.

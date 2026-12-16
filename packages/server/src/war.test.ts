@@ -8,13 +8,14 @@ import {
   humanCard,
   oceanRivals,
   partyOf,
+  pathWonLoot,
   playerCell,
   readCrowd,
   serializeState,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, BANNER_IDS, SEASON_DAYS } from "@o27/data";
-import type { BannerId } from "@o27/data";
+import type { BannerId, PathId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository, createMemoryWar } from "./memory";
 import { handleOrder, handleState } from "./service";
@@ -63,12 +64,24 @@ function human(seed: number, slot: number, hunters: number, banner: BannerId, se
   return { ...rich, alliance: { ...rich.alliance, banner } };
 }
 
-/** Trois humains : Alice attaque Bob ; Carol est du banc de Bob. */
-async function world(season = SEASON) {
+/** Trois humains : Alice attaque Bob ; Carol est du banc de Bob. Alice peut avoir pris un corps. */
+async function world(season = SEASON, aliceBody: PathId | null = null) {
   const repo = createMemoryRepository();
   const war = createMemoryWar(repo);
   const time = { now: NOW };
-  const alice0 = human(7, 4, 60, flag(0), season);
+  const born = human(7, 4, 60, flag(0), season);
+  // Les trois fourches se prennent dans l'ordre : le souffle, la perception, puis le corps.
+  const alice0: PlayerState =
+    aliceBody === null
+      ? born
+      : {
+          ...born,
+          paths: {
+            breath: { path: "photosynthesis", at: NOW - 3 * DAY_MS },
+            sense: { path: "ocellus", at: NOW - 2 * DAY_MS },
+            body: { path: aliceBody, at: NOW - DAY_MS },
+          },
+        };
   // Bob n'est pas tout près d'Alice : Carol, sa voisine, arrive avant l'attaque.
   const near = oceanRivals(alice0)[5];
   if (near === undefined) throw new Error("voisin attendu");
@@ -158,6 +171,36 @@ describe("la file des attaques entre humains", () => {
     if (back.status !== "done") throw new Error("état attendu");
     expect(back.state.reports[0]?.kind).toBe("raid");
     expect(back.state.reports[0]?.battle?.defender.troops[0]?.count).toBe(10);
+  });
+
+  it("le Grand prédateur ne rapporte que ce qu'il a pris à l'espèce humaine (ADR 0129)", async () => {
+    const { repo, time, deps, alice0, bob0 } = await world(SEASON, "greatPredator");
+    // Le bonus est bien celui d'Alice : contre un rival simulé, il grandirait son butin.
+    expect(pathWonLoot(alice0, 1_000)).toBeGreaterThan(1_000);
+    const sent = await handleOrder(deps, ALICE, {
+      orderId: id(1),
+      order: { type: "sendRaid", rival: `o:${String(bob0.slot)}`, party: partyOf({ hunter: 60 }) },
+    });
+    expect(sent.status === "done" && sent.outcome).toMatchObject({ ok: true });
+    const queued = (await stateOf(repo, ALICE)).raid;
+    time.now = (queued?.resolveAt ?? 0) + 1000;
+    await handleState(deps, BOB);
+    const fought = (await stateOf(repo, ALICE)).raid;
+    expect(fought?.outcome?.won).toBe(true);
+    expect(fought?.sugar).toBeGreaterThan(0);
+
+    time.now = (fought?.returnsAt ?? 0) + 1000;
+    const back = await handleState(deps, ALICE);
+    if (back.status !== "done") throw new Error("état attendu");
+    const report = back.state.reports.find((entry) => entry.kind === "raid");
+    // Ce que Bob a perdu, sans les 25 % du Grand prédateur : rien n'est créé en plus.
+    expect(report).toMatchObject({
+      won: true,
+      sugar: fought?.sugar,
+      bricks: fought?.bricks,
+      proteins: fought?.proteins,
+      lost: 0,
+    });
   });
 
   it("un combat joué pendant l'absence du défenseur ne touche pas son cliché et figure à son retour", async () => {
