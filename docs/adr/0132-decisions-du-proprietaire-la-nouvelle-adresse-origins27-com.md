@@ -78,8 +78,14 @@ session (rotation des jetons de Supabase).
      (`#demenagement-retour=<code>&demenagement-de=<ancienne adresse>`), qui pose la question
      pour elle, même si elle n'attend plus ce déménagement (après un échec et « Continuer »).
      Sans le secret de l'appareil, le serveur ne donne aucune session et ne laisse prendre aucun
-     code : il dit seulement si le code est fini (pris ; annulé ; périmé, et alors annulé pour de
-     bon). Fini sans avoir été pris, ou inconnu (purgé, donc jamais pris), la nouvelle adresse
+     code. Pris, le code est dit tel. Encore en attente (périmé ou non), il est annulé pour de
+     bon, sous le verrou : plus personne ne le prendra, et la reprise relayée est une décision
+     de la base, comme `reprendre`. Sans cela, une panne de l'authentification dans les
+     5 minutes ferait reprendre la session à l'ancienne adresse pendant que l'appareil attendu
+     peut encore la prendre : un jeton présenté deux fois. Annuler un code demande de le
+     connaître ; il ne vit que dans les fragments et le stockage du joueur. « Inconnu » ne veut
+     plus dire qu'une chose : aucune ligne (purgée, donc jamais prise). Fini sans avoir été
+     pris, ou inconnu, la nouvelle adresse
      rend aussitôt la main à l'ancienne avec le code annulé (`#demenagement-annule=<code>`),
      qui reprend sa session et le dit. Pris, la nouvelle adresse s'ouvre sur la partie, qui y
      est. Jamais un renvoi muet vers un jeu vide (règle F-06). Le secret gardé par la nouvelle

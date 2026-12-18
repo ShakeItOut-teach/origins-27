@@ -47,13 +47,12 @@ const ACCOUNTS = {
 /** Les comptes qui ont déjà récolté : leur partie ne laisse pas sa place. */
 const PLAYED = new Set(["joue-3"]);
 
-/** Sans le secret de l'appareil : seule la fin du code est dite, rien n'est pris. */
+/** Sans le secret de l'appareil : rien n'est pris ; un code en attente est annulé pour de bon. */
 function endOf(row: Row, now: number): unknown {
   if (row.etat === "parti") return { etat: "deja" };
   if (row.etat === "annule") return { etat: "annule" };
-  if (row.expire > now) return { etat: "inconnu" };
   Object.assign(row, { etat: "annule", secret: "" });
-  return { etat: "expire" };
+  return { etat: row.expire > now ? "annule" : "expire" };
 }
 
 function takeRow(rows: Map<string, Row>, a: Readonly<Record<string, unknown>>): unknown {
@@ -343,11 +342,11 @@ describe("/demenagement : l'appareil d'arrivée", () => {
       new Uint8Array(await moveCrypto.subtle.digest("SHA-256", utf8(OTHER_PROOF))),
     );
     const trap = await t.give("ANCIEN", otherDevice);
-    // Le visiteur l'ouvre avec le secret de son propre appareil : rien, et rien ne change.
-    expect(await t.take(trap, "NEUF")).toEqual({ status: 200, body: { status: "unknown" } });
-    expect([...t.rows.values()][0]).toMatchObject({ etat: "attente", prisPar: null });
-    // Seul l'appareil du piégeur le prendrait : le visiteur n'adopte la partie de personne.
-    expect((await t.take(trap, "NEUF", OTHER_PROOF)).body).toMatchObject({ status: "moved" });
+    // Le visiteur l'ouvre avec le secret de son propre appareil : aucune session, et le code
+    // est annulé pour de bon (règle F-06) : plus personne ne le prend.
+    expect(await t.take(trap, "NEUF")).toEqual({ status: 200, body: { status: "cancelled" } });
+    expect([...t.rows.values()][0]).toMatchObject({ etat: "annule", prisPar: null, secret: "" });
+    expect((await t.take(trap, "NEUF", OTHER_PROOF)).body).toEqual({ status: "cancelled" });
   });
 
   it("sans le secret de l'appareil : rien n'est pris, seule la fin du code est dite (F-06)", async () => {
@@ -365,6 +364,12 @@ describe("/demenagement : l'appareil d'arrivée", () => {
     expect((await t.take(late, "NEUF", OTHER_PROOF)).body).toEqual({ status: "expired" });
     expect((await t.take(late, "NEUF", OTHER_PROOF)).body).toEqual({ status: "cancelled" });
     expect((await t.take(late, "NEUF")).body).toEqual({ status: "cancelled" });
+    // En cours : annulé sous le verrou, et l'ancienne adresse le garde ; l'appareil attendu
+    // ne le prend plus (la reprise relayée est une décision de la base, comme reprendre).
+    const fresh = await t.give();
+    expect((await t.take(fresh, "NEUF", OTHER_PROOF)).body).toEqual({ status: "cancelled" });
+    expect((await t.take(fresh, "NEUF")).body).toEqual({ status: "cancelled" });
+    expect((await t.post({ reprendre: fresh }, "ANCIEN")).body).toEqual({ status: "kept" });
   });
 
   it("réponse perdue, puis rechargement, puis 6 minutes : la même réponse (règle B-05)", async () => {

@@ -4755,15 +4755,27 @@ begin
 
   -- Pris par un visiteur neuf, sur l'appareil attendu : la session sort ; un autre appareil,
   -- avec le même code (un lien piégé), n'obtient rien et ne change rien.
+  -- Un autre appareil avec le code (un lien piégé, ou l'ancienne adresse qui relaie sa question,
+  -- son jeton refusé) : rien n'est pris ni donné, et le code en cours est annulé sous le verrou
+  -- (règle F-06). Plus personne ne le prend ; l'ancienne adresse garde sa partie.
+  perform public.donner_demenagement(ancien, repeat('7', 64), ici, 'SECRET-7', t, 300000);
+  if public.prendre_demenagement(repeat('7', 64), ailleurs, neuf, t + 500)
+    <> '{"etat":"annule"}'::jsonb then
+    raise exception 'ECHEC : un code en cours, demandé sans le secret de son appareil, n''est pas annulé';
+  end if;
+  if (select etat <> 'annule' or secret <> '' or pris_par is not null
+      from public.demenagements where empreinte = repeat('7', 64)) then
+    raise exception 'ECHEC : un appareil étranger prend un code, ou le laisse en attente';
+  end if;
+  if public.prendre_demenagement(repeat('7', 64), ici, neuf, t + 600) <> '{"etat":"annule"}'::jsonb then
+    raise exception 'ECHEC : un code annulé sans le secret est encore pris par son appareil';
+  end if;
+  if public.reprendre_demenagement(repeat('7', 64), ancien, t + 700) <> 'garde' then
+    raise exception 'ECHEC : un code annulé sans le secret ne laisse pas sa partie à l''ancienne adresse';
+  end if;
   perform public.donner_demenagement(ancien, a, ici, 'SECRET-A', t, 300000);
   if public.reprendre_demenagement(a, ancien, t + 1) <> 'attente' then
     raise exception 'ECHEC : un déménagement en cours n''est pas dit en attente';
-  end if;
-  if public.prendre_demenagement(a, ailleurs, neuf, t + 500) <> '{"etat":"inconnu"}'::jsonb then
-    raise exception 'ECHEC : un code est pris sans le secret de son appareil';
-  end if;
-  if (select etat from public.demenagements where empreinte = a) <> 'attente' then
-    raise exception 'ECHEC : un appareil étranger change un déménagement';
   end if;
   rendu := public.prendre_demenagement(a, ici, neuf, t + 1000);
   if rendu <> '{"etat":"parti","secret":"SECRET-A"}'::jsonb then
@@ -4785,7 +4797,7 @@ begin
   if public.prendre_demenagement(a, ici, neuf, t + un_jour) <> '{"etat":"deja"}'::jsonb then
     raise exception 'ECHEC : la session se redonne plus d''un jour après';
   end if;
-  if (select jsonb_build_object('donne', 1, 'parti', 1)) <> public.lire_stats_demenagements('2000-01-01') then
+  if (select jsonb_build_object('donne', 2, 'parti', 1)) <> public.lire_stats_demenagements('2000-01-01') then
     raise exception 'ECHEC : la mesure des déménagements est fausse : %',
       public.lire_stats_demenagements('2000-01-01');
   end if;
@@ -4832,7 +4844,7 @@ begin
     raise exception 'ECHEC : un compte lié à un courriel laisse sa place';
   end if;
   if public.lire_stats_demenagements('2000-01-01')
-    <> '{"donne":5,"parti":1,"perime":2,"conflit":2}'::jsonb then
+    <> '{"donne":6,"parti":1,"perime":2,"conflit":2}'::jsonb then
     raise exception 'ECHEC : la mesure des échecs est fausse : %',
       public.lire_stats_demenagements('2000-01-01');
   end if;
@@ -4855,7 +4867,7 @@ begin
     raise exception 'ECHEC : un code périmé, demandé sans le secret, n''est pas annulé pour de bon';
   end if;
   if public.lire_stats_demenagements('2000-01-01')
-    <> '{"donne":6,"parti":1,"perime":3,"conflit":2}'::jsonb then
+    <> '{"donne":7,"parti":1,"perime":3,"conflit":2}'::jsonb then
     raise exception 'ECHEC : un code périmé demandé sans le secret n''est pas compté : %',
       public.lire_stats_demenagements('2000-01-01');
   end if;

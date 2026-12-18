@@ -241,14 +241,15 @@ describe("un lien piégé", () => {
     ).toHaveLength(1);
     expect(loadSession(world.storageOf(NEW), SESSION_KEY)).toEqual(visitor);
 
-    // Un visiteur qui attend son propre déménagement : son secret ne prend pas ce code.
+    // Un visiteur qui attend son propre déménagement : son secret ne prend pas ce code, que la
+    // base annule pour de bon (règle F-06) ; la fenêtre le dit, il garde sa partie.
     await world.visit(`https://${NEW}/#demenagement-depuis=${OLD}`);
-    expect(await world.visit(`https://${NEW}/#demenagement=${code}`)).toEqual({
-      kind: "opened",
-      boot: null,
+    expect(viewOf(await world.visit(`https://${NEW}/#demenagement=${code}`))).toMatchObject({
+      kind: "failed",
+      reason: "expired",
     });
     expect(loadSession(world.storageOf(NEW), SESSION_KEY)).toEqual(visitor);
-    expect(world.server.moves.get(code)?.state).toBe("attente");
+    expect(world.server.moves.get(code)).toMatchObject({ state: "annule", by: null });
   });
 
   it("une empreinte d'appareil glissée dans l'ancienne adresse, sans départ, ne confie rien", async () => {
@@ -518,6 +519,32 @@ describe("un échec, puis l'ancienne adresse rouverte bien plus tard (règle F-0
     expect(world.server.state.reused).toEqual([]);
   });
 
+  it("jeton refusé dans les 5 minutes, arrivée gardée avec un ancien code : jamais deux fois", async () => {
+    // L'essai du gardien : une panne de l'authentification refuse le jeton de l'ancienne adresse
+    // pendant que le code vaut encore, et l'arrivée garde le code d'un essai précédent coupé.
+    const { world, me } = withGame();
+    const { arrival, code } = await departFrom(world);
+    const kept = readArrival(world.storageOf(NEW));
+    writeArrival(world.storageOf(NEW), {
+      device: kept?.device ?? "",
+      from: OLD,
+      code: "K".repeat(43),
+    });
+    expireAccess(world);
+    const { trail, last } = await world.travel(`https://${OLD}/`);
+    // La nouvelle adresse a fait annuler le code par la base : l'ancienne reprend sa partie.
+    expect(trail.at(-1)).toBe(`https://${OLD}/#demenagement-annule=${code}`);
+    expect(viewOf(last)).toEqual({ kind: "stay" });
+    expect(world.server.moves.get(code)?.state).toBe("annule");
+    // L'onglet du code arrive ensuite à la nouvelle adresse : trop tard, rien n'est pris.
+    const late = viewOf(await world.visit(arrival));
+    expect(late).toMatchObject({ kind: "failed", reason: "expired" });
+    const old = loadSession(world.storageOf(OLD), SESSION_KEY);
+    expect(old === null ? null : world.server.userOf(old.access)).toBe(me);
+    expect(await world.server.renews(old?.refresh)).toBe(200);
+    expect(world.server.state.reused).toEqual([]);
+  });
+
   it("le secret gardé pour un autre code n'est jamais présenté pour un code renvoyé", async () => {
     const storage = memory({ [SESSION_KEY]: JSON.stringify({ access: "A1", refresh: "R1" }) });
     const other = { device: "D".repeat(43), from: OLD, code: "K".repeat(43) };
@@ -538,7 +565,7 @@ describe("un échec, puis l'ancienne adresse rouverte bien plus tard (règle F-0
     expect(readArrival(storage)).toEqual(other);
   });
 
-  it("un code renvoyé glissé dans un lien : rien n'est pris, le visiteur garde sa partie", async () => {
+  it("un code renvoyé glissé dans un lien : rien n'est pris (le code est annulé), le visiteur garde sa partie", async () => {
     const world = createWorld();
     const pirate = world.server.player();
     const { digest, secret } = deviceCrypto(globalThis.crypto);
@@ -554,7 +581,7 @@ describe("un échec, puis l'ancienne adresse rouverte bien plus tard (règle F-0
     );
     expect(last).toEqual({ kind: "opened", boot: null });
     expect(loadSession(world.storageOf(NEW), SESSION_KEY)).toEqual(visitor);
-    expect(world.server.moves.get(code)?.state).toBe("attente");
+    expect(world.server.moves.get(code)).toMatchObject({ state: "annule", by: null });
     // Une adresse de retour qui n'est pas celle du jeu : ignorée.
     const elsewhere = await world.visit(
       `https://${NEW}/#demenagement-retour=${code}&demenagement-de=piege.example`,

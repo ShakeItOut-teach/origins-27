@@ -8,9 +8,9 @@
  *     perdue en route ne fait jamais perdre la partie (le serveur rend la même, règle B-05).
  * Un code arrivé sans secret gardé ici n'est pas envoyé : c'est un lien que cet appareil n'a
  * pas demandé.
- *   - `returnHome` : l'ancienne adresse, son jeton expiré, renvoie son code ; on demande au
- *     serveur s'il est fini, même sans le secret (règle F-06). Sans le secret, le serveur ne
- *     donne aucune session et ne laisse prendre aucun code.
+ *   - `returnHome` : l'ancienne adresse, son jeton refusé, renvoie son code ; on le présente
+ *     au serveur, même sans le secret (règle F-06). Sans le secret, le serveur ne donne aucune
+ *     session : il dit le code pris, ou l'annule pour de bon s'il attendait encore.
  */
 import { MOVE_LOCK, backUrl, deviceUrl, readArrival, writeArrival } from "./newAddress";
 import type { Arrival, Returned } from "./newAddress";

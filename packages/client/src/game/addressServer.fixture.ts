@@ -90,12 +90,11 @@ function close(move: Move, to: Move["state"], status: string): Answer {
   return [200, { status }];
 }
 
-/** Sans le secret de l'appareil : rien n'est pris, seule la fin du code est dite (F-06). */
+/** Sans le secret de l'appareil : rien n'est pris ; un code en attente est annulé (F-06). */
 function endOf(db: Db, move: Move): Answer {
   if (move.state === "parti") return [200, { status: "gone" }];
   if (move.state === "annule") return [200, { status: "cancelled" }];
-  if (move.expires > db.clock()) return [200, { status: "unknown" }];
-  return close(move, "annule", "expired");
+  return close(move, "annule", move.expires > db.clock() ? "cancelled" : "expired");
 }
 
 /** `prendre_demenagement` : seul l'appareil attendu prend le code, une seule fois. */
