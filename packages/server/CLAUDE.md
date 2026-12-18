@@ -74,9 +74,11 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   d'un APEX, les rangs 21 lancés et les récoltes que les événements grossissent, en totaux par
   saison sans le joueur (`noter_terre`) ; un gardien les lit dans `/stats` (`statistiques_terre`).
 - `move.ts` : `/demenagement` (ADR 0132), le déménagement d'une partie vers la nouvelle adresse
-  du jeu — l'ancienne adresse confie sa session contre un code à usage unique (`donner`), la
-  nouvelle l'échange (`prendre`), l'ancienne reprend la main s'il n'a jamais été pris
-  (`reprendre`). La base n'a que l'empreinte du code et la session chiffrée par lui ; le calcul
-  (`crypto.subtle`) est branché par la fonction.
+  du jeu — l'ancienne adresse confie sa session, liée à l'empreinte du secret de l'appareil
+  d'arrivée, contre un code à usage unique (`donner`) ; la nouvelle l'échange en présentant ce
+  secret (`prendre`), et redemande une réponse perdue ; l'ancienne reprend la main s'il n'a
+  jamais été pris (`reprendre`). La base n'a que les empreintes du code et du secret, et la
+  session chiffrée par le code ; le calcul (`crypto.subtle`) est branché par la fonction. Les
+  issues sont comptées par jour (`stats_demenagements`), lues dans `/stats` (`stats.ts`).
 - `service.ts`, `war.ts`, `politics.ts`, `community.ts`, `chat.ts` : la logique, derrière des
   interfaces. `memory.ts` et `fake-db.ts` sont des bases pour les tests.

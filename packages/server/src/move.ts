@@ -1,13 +1,19 @@
 /**
  * Le déménagement vers la nouvelle adresse du jeu (ADR 0132) : `POST …/demenagement`.
- *   { donner: <jeton de renouvellement> } l'ancienne adresse confie sa session et reçoit un
- *                                          code à usage unique, valable quelques minutes ;
- *   { prendre: <code> }                    la nouvelle adresse l'échange contre la session ;
- *   { reprendre: <code> }                  l'ancienne adresse, revenue, apprend ce qu'il est
- *                                          devenu, et reprend la main s'il n'a jamais été pris.
- * Le code n'est jamais gardé : la base n'a que son empreinte (SHA-256) et la session chiffrée
- * par lui (AES-GCM). Le calcul est celui de la plateforme (`crypto.subtle`), branché par la
- * fonction Supabase. Ni le code ni la session n'entrent dans le journal (règle B-16).
+ *   { donner: <jeton de renouvellement>, appareil: <empreinte> }
+ *       l'ancienne adresse confie sa session et reçoit un code à usage unique, valable quelques
+ *       minutes, que seul l'appareil dont le secret a cette empreinte pourra prendre ;
+ *   { prendre: <code>, preuve: <secret de l'appareil> }
+ *       la nouvelle adresse l'échange contre la session ; une réponse perdue se redemande ;
+ *   { reprendre: <code> }
+ *       l'ancienne adresse, revenue, apprend ce qu'il est devenu, et reprend la main s'il n'a
+ *       jamais été pris.
+ * Le secret de l'appareil est tiré par la nouvelle adresse, qui le garde : un code fabriqué
+ * avec la session d'un autre et glissé dans un lien ne fait adopter sa partie à personne.
+ * Ni le code ni le secret ne sont gardés : la base n'a que leurs empreintes (SHA-256) et la
+ * session chiffrée par le code (AES-GCM). Le calcul est celui de la plateforme
+ * (`crypto.subtle`), branché par la fonction Supabase. Ni code, ni secret, ni session n'entrent
+ * dans le journal (règle B-16).
  */
 import { isRecord, mustCall, unreadable } from "./db";
 import type { DbClient } from "./db";
@@ -66,22 +72,39 @@ export interface MoveCaller {
 }
 
 export type MoveRequest =
-  | { readonly action: "give"; readonly refresh: string }
-  | { readonly action: "take"; readonly code: string }
+  | { readonly action: "give"; readonly refresh: string; readonly device: string }
+  | { readonly action: "take"; readonly code: string; readonly proof: string }
   | { readonly action: "keep"; readonly code: string };
 
-/** Le corps attendu : un seul champ connu, de la bonne forme ; sinon `null` (règle B-02). */
+/** Les champs du corps, s'ils sont exactement `names` et tous des textes de la bonne forme. */
+function fields(
+  body: Readonly<Record<string, unknown>>,
+  shape: Readonly<Record<string, RegExp>>,
+): Readonly<Record<string, string>> | null {
+  const names = Object.keys(shape);
+  if (Object.keys(body).length !== names.length) return null;
+  const out: Record<string, string> = {};
+  for (const name of names) {
+    const value = body[name];
+    if (typeof value !== "string" || shape[name]?.test(value) !== true) return null;
+    out[name] = value;
+  }
+  return out;
+}
+
+/** Le corps attendu : une des trois formes, champ pour champ ; sinon `null` (règle B-02). */
 export function readMoveRequest(body: unknown): MoveRequest | null {
   if (!isRecord(body)) return null;
-  const keys = Object.keys(body);
-  if (keys.length !== 1) return null;
-  const value = body[keys[0] ?? ""];
-  if (typeof value !== "string") return null;
-  if (keys[0] === "donner" && TOKEN_PATTERN.test(value)) return { action: "give", refresh: value };
-  if (!CODE_PATTERN.test(value)) return null;
-  if (keys[0] === "prendre") return { action: "take", code: value };
-  if (keys[0] === "reprendre") return { action: "keep", code: value };
-  return null;
+  const give = fields(body, { donner: TOKEN_PATTERN, appareil: CODE_PATTERN });
+  if (give?.donner !== undefined && give.appareil !== undefined) {
+    return { action: "give", refresh: give.donner, device: give.appareil };
+  }
+  const take = fields(body, { prendre: CODE_PATTERN, preuve: CODE_PATTERN });
+  if (take?.prendre !== undefined && take.preuve !== undefined) {
+    return { action: "take", code: take.prendre, proof: take.preuve };
+  }
+  const keep = fields(body, { reprendre: CODE_PATTERN });
+  return keep?.reprendre === undefined ? null : { action: "keep", code: keep.reprendre };
 }
 
 function hex(bytes: ArrayBuffer): string {
@@ -91,6 +114,11 @@ function hex(bytes: ArrayBuffer): string {
 /** L'empreinte d'un code : ce que la base garde à sa place. */
 async function printOf(crypto: MoveCrypto, code: string): Promise<string> {
   return hex(await crypto.subtle.digest("SHA-256", utf8(code)));
+}
+
+/** L'empreinte du secret d'un appareil, comme la nouvelle adresse la donne (`newAddress.ts`). */
+async function devicePrintOf(crypto: MoveCrypto, proof: string): Promise<string> {
+  return toB64url(new Uint8Array(await crypto.subtle.digest("SHA-256", utf8(proof))));
 }
 
 function keyOf(crypto: MoveCrypto, code: string, usage: "encrypt" | "decrypt") {
@@ -134,12 +162,16 @@ function readSession(text: string): { readonly access: string; readonly refresh:
   return { access: value.access, refresh: value.refresh };
 }
 
-async function give(deps: MoveDeps, crypto: MoveCrypto, caller: MoveCaller, refresh: string) {
+type Give = Extract<MoveRequest, { action: "give" }>;
+type Take = Extract<MoveRequest, { action: "take" }>;
+
+async function give(deps: MoveDeps, crypto: MoveCrypto, caller: MoveCaller, request: Give) {
   const code = toB64url(crypto.random(CODE_BYTES));
-  const session = JSON.stringify({ access: caller.access, refresh });
+  const session = JSON.stringify({ access: caller.access, refresh: request.refresh });
   await mustCall(deps.db, "donner_demenagement", {
     p_joueur: caller.playerId,
     p_empreinte: await printOf(crypto, code),
+    p_appareil: request.device,
     p_secret: await seal(crypto, code, session),
     p_maintenant: deps.clock(),
     p_duree_ms: MOVE_CODE_MS,
@@ -157,9 +189,11 @@ const TAKE_STATUS: Readonly<Record<string, string>> = {
   conflit: "conflict",
 };
 
-async function take(deps: MoveDeps, crypto: MoveCrypto, caller: MoveCaller, code: string) {
+async function take(deps: MoveDeps, crypto: MoveCrypto, caller: MoveCaller, request: Take) {
+  const { code } = request;
   const reply = await mustCall(deps.db, "prendre_demenagement", {
     p_empreinte: await printOf(crypto, code),
+    p_appareil: await devicePrintOf(crypto, request.proof),
     p_joueur: caller.playerId,
     p_maintenant: deps.clock(),
   });
@@ -203,8 +237,8 @@ export async function handleMove(
   const crypto = deps.move;
   if (crypto === undefined) return serverError();
   try {
-    if (request.action === "give") return await give(deps, crypto, caller, request.refresh);
-    if (request.action === "take") return await take(deps, crypto, caller, request.code);
+    if (request.action === "give") return await give(deps, crypto, caller, request);
+    if (request.action === "take") return await take(deps, crypto, caller, request);
     return await keep(deps, crypto, caller, request.code);
   } catch (error) {
     deps.log(error);

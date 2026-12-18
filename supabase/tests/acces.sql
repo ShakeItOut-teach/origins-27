@@ -4719,7 +4719,8 @@ set local enable_seqscan = on;
 delete from public.mesures_terre;
 
 -- 8 quaterdecies. Le déménagement vers la nouvelle adresse (ADR 0132) : un code est pris OU
--- repris, jamais les deux ; une vraie partie n'est jamais écrasée ; seul le serveur y touche.
+-- repris, jamais les deux ; seul l'appareil attendu le prend ; une vraie partie n'est jamais
+-- écrasée ; une partie partie le reste ; seul le serveur y touche.
 reset role;
 insert into auth.users (id, is_anonymous) values
   ('00000000-0000-4000-8000-0000000e2701', true),
@@ -4728,7 +4729,7 @@ insert into auth.users (id, is_anonymous) values
   ('00000000-0000-4000-8000-0000000e2704', false),
   ('00000000-0000-4000-8000-0000000e2705', true);
 
-do $
+do $$
 declare
   ancien constant uuid := '00000000-0000-4000-8000-0000000e2701';
   neuf constant uuid := '00000000-0000-4000-8000-0000000e2702';
@@ -4736,6 +4737,9 @@ declare
   mail constant uuid := '00000000-0000-4000-8000-0000000e2704';
   vierge constant uuid := '00000000-0000-4000-8000-0000000e2705';
   t constant bigint := 1800000000000;
+  un_jour constant bigint := 86400000;
+  ici constant text := repeat('A', 43);
+  ailleurs constant text := repeat('B', 43);
   a constant text := repeat('a', 64);
   b constant text := repeat('b', 64);
   c constant text := repeat('c', 64);
@@ -4747,38 +4751,54 @@ begin
   select id into strict saison from public.saisons order by debut desc limit 1;
   perform public.enregistrer(joue, saison, 0, '{"counters":{"harvests":3}}', null, null);
   perform public.enregistrer(vierge, saison, 0, '{"counters":{"harvests":0}}', null, null);
+  delete from public.stats_demenagements;
 
-  -- Pris par un visiteur neuf : la session sort une fois ; rejouée par lui seul ; puis plus rien.
-  perform public.donner_demenagement(ancien, a, 'SECRET-A', t, 300000);
+  -- Pris par un visiteur neuf, sur l'appareil attendu : la session sort ; un autre appareil,
+  -- avec le même code (un lien piégé), n'obtient rien et ne change rien.
+  perform public.donner_demenagement(ancien, a, ici, 'SECRET-A', t, 300000);
   if public.reprendre_demenagement(a, ancien, t + 1) <> 'attente' then
     raise exception 'ECHEC : un déménagement en cours n''est pas dit en attente';
   end if;
-  rendu := public.prendre_demenagement(a, neuf, t + 1000);
+  if public.prendre_demenagement(a, ailleurs, neuf, t + 500) <> '{"etat":"inconnu"}'::jsonb then
+    raise exception 'ECHEC : un code est pris sans le secret de son appareil';
+  end if;
+  if (select etat from public.demenagements where empreinte = a) <> 'attente' then
+    raise exception 'ECHEC : un appareil étranger change un déménagement';
+  end if;
+  rendu := public.prendre_demenagement(a, ici, neuf, t + 1000);
   if rendu <> '{"etat":"parti","secret":"SECRET-A"}'::jsonb then
     raise exception 'ECHEC : la nouvelle adresse ne reçoit pas la session : %', rendu;
   end if;
-  if public.prendre_demenagement(a, neuf, t + 2000) <> '{"etat":"parti","secret":"SECRET-A"}'::jsonb then
-    raise exception 'ECHEC : une réponse perdue ne peut pas être redemandée';
+  -- La réponse s'est perdue ; la page est rechargée six minutes plus tard : la même réponse.
+  if public.prendre_demenagement(a, ici, neuf, t + 360000) <> rendu then
+    raise exception 'ECHEC : une réponse perdue ne peut plus être redemandée après le code';
   end if;
-  if public.prendre_demenagement(a, vierge, t + 2000) <> '{"etat":"deja"}'::jsonb then
+  if public.prendre_demenagement(a, ici, vierge, t + 2000) <> '{"etat":"deja"}'::jsonb then
     raise exception 'ECHEC : un code pris sert une deuxième fois';
   end if;
   if public.reprendre_demenagement(a, ancien, t + 3000) <> 'parti' then
     raise exception 'ECHEC : l''ancienne adresse reprend une session déjà partie';
   end if;
-  if public.prendre_demenagement(a, neuf, t + 400000) <> '{"etat":"deja"}'::jsonb then
-    raise exception 'ECHEC : la session se redonne après la fin du code';
+  if public.prendre_demenagement(a, ici, ancien, t + 3000) <> '{"etat":"meme"}'::jsonb then
+    raise exception 'ECHEC : l''appareil qui a déjà la session la reçoit encore';
+  end if;
+  if public.prendre_demenagement(a, ici, neuf, t + un_jour) <> '{"etat":"deja"}'::jsonb then
+    raise exception 'ECHEC : la session se redonne plus d''un jour après';
+  end if;
+  if (select jsonb_build_object('donne', 1, 'parti', 1)) <> public.lire_stats_demenagements('2000-01-01') then
+    raise exception 'ECHEC : la mesure des déménagements est fausse : %',
+      public.lire_stats_demenagements('2000-01-01');
   end if;
 
   -- Périmé : annulé pour de bon, le secret effacé, et l'ancienne adresse garde sa partie.
-  perform public.donner_demenagement(ancien, b, 'SECRET-B', t, 300000);
-  if public.prendre_demenagement(b, neuf, t + 300000) <> '{"etat":"expire"}'::jsonb then
+  perform public.donner_demenagement(ancien, b, ici, 'SECRET-B', t, 300000);
+  if public.prendre_demenagement(b, ici, neuf, t + 300000) <> '{"etat":"expire"}'::jsonb then
     raise exception 'ECHEC : un code périmé est pris';
   end if;
   if (select secret from public.demenagements where empreinte = b) <> '' then
     raise exception 'ECHEC : le secret d''un code périmé est gardé';
   end if;
-  if public.prendre_demenagement(b, neuf, t) <> '{"etat":"annule"}'::jsonb then
+  if public.prendre_demenagement(b, ici, neuf, t) <> '{"etat":"annule"}'::jsonb then
     raise exception 'ECHEC : un code annulé est pris';
   end if;
   if public.reprendre_demenagement(b, ancien, t + 300001) <> 'garde' then
@@ -4786,89 +4806,116 @@ begin
   end if;
 
   -- Repris après sa fin : annulé pour de bon, plus personne ne le prend, même si sa fin bougeait.
-  perform public.donner_demenagement(ancien, c, 'SECRET-C', t, 300000);
+  perform public.donner_demenagement(ancien, c, ici, 'SECRET-C', t, 300000);
   update public.demenagements set expire = t where empreinte = c;
   if public.reprendre_demenagement(c, ancien, t + 1) <> 'garde' then
     raise exception 'ECHEC : un code périmé n''est pas repris';
   end if;
   update public.demenagements set expire = t + 300000 where empreinte = c;
-  if public.prendre_demenagement(c, neuf, t + 2) <> '{"etat":"annule"}'::jsonb then
+  if public.prendre_demenagement(c, ici, neuf, t + 2) <> '{"etat":"annule"}'::jsonb then
     raise exception 'ECHEC : un code repris est encore pris';
   end if;
   if public.reprendre_demenagement(c, neuf, t + 2) <> 'inconnu' then
     raise exception 'ECHEC : un joueur reprend le code d''un autre';
   end if;
 
-  -- Une vraie partie (une récolte, ou un e-mail) n'est jamais écrasée : conflit, code annulé.
-  perform public.donner_demenagement(ancien, d, 'SECRET-D', t, 300000);
-  if public.prendre_demenagement(d, joue, t + 1) <> '{"etat":"conflit"}'::jsonb then
+  -- Une vraie partie (une récolte, ou un courriel) n'est jamais écrasée : conflit, code annulé.
+  perform public.donner_demenagement(ancien, d, ici, 'SECRET-D', t, 300000);
+  if public.prendre_demenagement(d, ici, joue, t + 1) <> '{"etat":"conflit"}'::jsonb then
     raise exception 'ECHEC : une partie déjà jouée laisse sa place';
   end if;
   if public.reprendre_demenagement(d, ancien, t + 2) <> 'garde' then
     raise exception 'ECHEC : après un conflit, l''ancienne adresse ne garde pas sa partie';
   end if;
-  perform public.donner_demenagement(ancien, e, 'SECRET-E', t, 300000);
-  if public.prendre_demenagement(e, mail, t + 1) <> '{"etat":"conflit"}'::jsonb then
-    raise exception 'ECHEC : un compte lié à un e-mail laisse sa place';
+  perform public.donner_demenagement(ancien, e, ici, 'SECRET-E', t, 300000);
+  if public.prendre_demenagement(e, ici, mail, t + 1) <> '{"etat":"conflit"}'::jsonb then
+    raise exception 'ECHEC : un compte lié à un courriel laisse sa place';
+  end if;
+  if public.lire_stats_demenagements('2000-01-01')
+    <> '{"donne":5,"parti":1,"perime":2,"conflit":2}'::jsonb then
+    raise exception 'ECHEC : la mesure des échecs est fausse : %',
+      public.lire_stats_demenagements('2000-01-01');
   end if;
 
   -- Une partie vierge (rien de récolté) laisse sa place ; le même compte n'a rien à faire.
   delete from public.demenagements;
-  perform public.donner_demenagement(ancien, a, 'SECRET-A', t, 300000);
-  if public.prendre_demenagement(a, vierge, t + 1) <> '{"etat":"parti","secret":"SECRET-A"}'::jsonb then
+  perform public.donner_demenagement(ancien, a, ici, 'SECRET-A', t, 300000);
+  if public.prendre_demenagement(a, ici, vierge, t + 1) <> '{"etat":"parti","secret":"SECRET-A"}'::jsonb then
     raise exception 'ECHEC : une partie vierge ne laisse pas sa place';
   end if;
-  perform public.donner_demenagement(ancien, b, 'SECRET-B', t, 300000);
-  if public.prendre_demenagement(b, ancien, t + 1) <> '{"etat":"meme"}'::jsonb then
+  perform public.donner_demenagement(ancien, b, ici, 'SECRET-B', t, 300000);
+  if public.prendre_demenagement(b, ici, ancien, t + 1) <> '{"etat":"meme"}'::jsonb then
     raise exception 'ECHEC : le même compte des deux côtés n''est pas reconnu';
   end if;
-  if public.prendre_demenagement(repeat('f', 64), neuf, t) <> '{"etat":"inconnu"}'::jsonb then
+  if public.prendre_demenagement(repeat('f', 64), ici, neuf, t) <> '{"etat":"inconnu"}'::jsonb then
     raise exception 'ECHEC : un code inconnu n''est pas dit inconnu';
   end if;
 
   -- Un nouveau code annule le précédent encore en attente.
-  perform public.donner_demenagement(ancien, c, 'SECRET-C', t, 300000);
-  perform public.donner_demenagement(ancien, d, 'SECRET-D', t + 1, 300000);
+  perform public.donner_demenagement(ancien, c, ici, 'SECRET-C', t, 300000);
+  perform public.donner_demenagement(ancien, d, ici, 'SECRET-D', t + 1, 300000);
   if (select etat from public.demenagements where empreinte = c) <> 'annule' then
     raise exception 'ECHEC : deux déménagements du même joueur attendent en même temps';
   end if;
 
   -- Des entrées hors des bornes sont refusées sans rien écrire.
   begin
-    perform public.donner_demenagement(ancien, 'pas-une-empreinte', 'S', t, 300000);
+    perform public.donner_demenagement(ancien, 'pas-une-empreinte', ici, 'S', t, 300000);
     raise exception 'ECHEC : une empreinte mal formée est acceptée';
   exception when raise_exception then
     if sqlerrm <> 'empreinte' then raise; end if;
   end;
   begin
-    perform public.donner_demenagement(ancien, e, 'S', t, 3600001);
+    perform public.donner_demenagement(ancien, e, 'court', 'S', t, 300000);
+    raise exception 'ECHEC : une empreinte d''appareil mal formée est acceptée';
+  exception when raise_exception then
+    if sqlerrm <> 'appareil' then raise; end if;
+  end;
+  begin
+    perform public.donner_demenagement(ancien, e, ici, 'S', t, 3600001);
     raise exception 'ECHEC : un code de plus d''une heure est accepté';
   exception when raise_exception then
     if sqlerrm <> 'duree' then raise; end if;
   end;
 
-  -- Purge (règle B-13) : les secrets de plus d'une heure vidés, les lignes de 30 jours parties.
+  -- Purge (règle B-13) : les lignes jamais prises de 30 jours partent, les lignes prises
+  -- restent sans leur secret, les secrets de plus d'un jour sont vidés, la mesure d'un an part.
   delete from public.demenagements;
-  insert into public.demenagements (empreinte, joueur, secret, cree, expire, etat, pris_par)
+  insert into public.demenagements (empreinte, joueur, appareil, secret, cree, expire, etat, pris_par)
   values
-    (a, ancien, 'VIEUX', t - 31::bigint * 86400000, t, 'parti', neuf),
-    (b, ancien, 'TIEDE', t - 3600001, t - 3300001, 'parti', neuf),
-    (c, ancien, 'FRAIS', t - 1000, t + 299000, 'attente', null);
-  perform public.donner_demenagement(neuf, e, 'NEUF', t, 300000);
-  if exists (select 1 from public.demenagements where empreinte = a) then
-    raise exception 'ECHEC : un déménagement de plus de 30 jours est gardé';
+    (a, ancien, ici, 'VIEUX', t - 31 * un_jour, t, 'parti', neuf),
+    (b, ancien, ici, '', t - 31 * un_jour, t, 'annule', null),
+    (c, ancien, ici, 'OUBLIE', t - 31 * un_jour, t - 31 * un_jour + 300000, 'attente', null),
+    (d, ancien, ici, 'TIEDE', t - un_jour - 1, t - un_jour + 299999, 'parti', neuf),
+    (e, ancien, ici, 'FRAIS', t - 1000, t + 299000, 'attente', null);
+  insert into public.stats_demenagements (jour, issue, nombre) values ('2020-01-01', 'donne', 4);
+  perform public.donner_demenagement(neuf, repeat('9', 64), ailleurs, 'NEUF', t, 300000);
+  if (select secret from public.demenagements where empreinte = a) is distinct from '' then
+    raise exception 'ECHEC : une partie partie n''est plus tracée, ou garde son secret';
   end if;
-  if (select secret from public.demenagements where empreinte = b) <> '' then
-    raise exception 'ECHEC : un secret de plus d''une heure est gardé';
+  if exists (select 1 from public.demenagements where empreinte in (b, c)) then
+    raise exception 'ECHEC : un déménagement jamais pris de plus de 30 jours est gardé';
   end if;
-  if (select secret from public.demenagements where empreinte = c) <> 'FRAIS' then
+  if public.reprendre_demenagement(c, ancien, t) <> 'inconnu' then
+    raise exception 'ECHEC : un code jamais pris, effacé, n''est pas dit inconnu';
+  end if;
+  if public.reprendre_demenagement(a, ancien, t) <> 'parti' then
+    raise exception 'ECHEC : une partie partie il y a 30 jours n''est plus dite partie';
+  end if;
+  if (select secret from public.demenagements where empreinte = d) <> '' then
+    raise exception 'ECHEC : un secret de plus d''un jour est gardé';
+  end if;
+  if (select secret from public.demenagements where empreinte = e) <> 'FRAIS' then
     raise exception 'ECHEC : la purge touche un déménagement en cours';
+  end if;
+  if exists (select 1 from public.stats_demenagements where jour = '2020-01-01') then
+    raise exception 'ECHEC : la mesure des déménagements de plus d''un an est gardée';
   end if;
 
   -- Le compte qui a pris un code s'en va : la ligne reste, sans lui ; l'ancien compte emporte
   -- les siennes (C-09).
   delete from auth.users where id = neuf;
-  if (select pris_par from public.demenagements where empreinte = b) is not null then
+  if (select pris_par from public.demenagements where empreinte = d) is not null then
     raise exception 'ECHEC : un compte supprimé reste nommé dans un déménagement';
   end if;
   delete from auth.users where id = ancien;
@@ -4876,13 +4923,14 @@ begin
     raise exception 'ECHEC : les déménagements d''un compte supprimé restent';
   end if;
   delete from public.demenagements;
+  delete from public.stats_demenagements;
 end;
-$;
+$$;
 
--- Ni un joueur ni un visiteur ne lit la table ou n'appelle ces fonctions sans le serveur.
+-- Ni un joueur ni un visiteur ne lit les tables ou n'appelle ces fonctions sans le serveur.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000e2702","role":"authenticated"}';
-do $
+do $$
 begin
   begin
     perform count(*) from public.demenagements;
@@ -4890,7 +4938,13 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    perform public.prendre_demenagement(repeat('a', 64), '00000000-0000-4000-8000-0000000e2702', 1);
+    perform count(*) from public.stats_demenagements;
+    raise exception 'ECHEC : un joueur lit la mesure des déménagements';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.prendre_demenagement(repeat('a', 64), repeat('A', 43),
+      '00000000-0000-4000-8000-0000000e2702', 1);
     raise exception 'ECHEC : un joueur prend un déménagement sans passer par le serveur';
   exception when insufficient_privilege then null;
   end;
@@ -4900,7 +4954,8 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    perform public.donner_demenagement('00000000-0000-4000-8000-0000000e2702', repeat('a', 64), 'S', 1, 1);
+    perform public.donner_demenagement('00000000-0000-4000-8000-0000000e2702', repeat('a', 64),
+      repeat('A', 43), 'S', 1, 1);
     raise exception 'ECHEC : un joueur donne un déménagement sans passer par le serveur';
   exception when insufficient_privilege then null;
   end;
@@ -4909,11 +4964,21 @@ begin
     raise exception 'ECHEC : un joueur purge les déménagements';
   exception when insufficient_privilege then null;
   end;
+  begin
+    perform public.compter_demenagement(1, 'parti');
+    raise exception 'ECHEC : un joueur fausse la mesure des déménagements';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.lire_stats_demenagements('2000-01-01');
+    raise exception 'ECHEC : un joueur lit la mesure des déménagements sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
 end;
-$;
+$$;
 set local role anon;
 set local request.jwt.claims = '{"role":"anon"}';
-do $
+do $$
 begin
   begin
     perform count(*) from public.demenagements;
@@ -4921,35 +4986,58 @@ begin
   exception when insufficient_privilege then null;
   end;
   begin
-    perform public.prendre_demenagement(repeat('a', 64), '00000000-0000-4000-8000-0000000e2702', 1);
+    perform public.prendre_demenagement(repeat('a', 64), repeat('A', 43),
+      '00000000-0000-4000-8000-0000000e2702', 1);
     raise exception 'ECHEC : un visiteur prend un déménagement';
   exception when insufficient_privilege then null;
   end;
 end;
-$;
+$$;
 
--- Le plan (règle B-12) : un code se lit par sa clé, la purge par la date de création.
+-- Le plan (règle B-12) : un code se lit par sa clé ; chaque ménage de la purge lit au plus 100
+-- lignes de son propre index, sans parcourir la table : sa peine ne grandit pas avec elle.
 reset role;
-insert into public.demenagements (empreinte, joueur, secret, cree, expire)
+insert into public.demenagements (empreinte, joueur, appareil, secret, cree, expire, etat)
 select encode(sha256(convert_to(g::text, 'UTF8')), 'hex'), '00000000-0000-4000-8000-0000000e2703',
-  'S', g, g + 1
-from generate_series(1, 200) g;
+  repeat('A', 43), case when g % 2 = 0 then 'S' else '' end, g, g + 1,
+  case when g % 3 = 0 then 'parti' else 'annule' end
+from generate_series(1, 2000) g;
 analyze public.demenagements;
 set local enable_seqscan = off;
-do $
+do $$
+declare
+  v_plan text;
+  v_ligne text;
+  v_menage record;
 begin
   perform pg_temp.plan_par_index(format(
     'select d.etat from public.demenagements d where d.empreinte = %L', repeat('a', 64)),
     'demenagements', 'demenagements_pkey');
-  perform pg_temp.plan_par_index(
-    'select v.empreinte from public.demenagements v where v.cree < 100 order by v.cree limit 100',
-    'demenagements', 'demenagements_cree');
-  perform pg_temp.plan_par_index(
-    'select v.empreinte from public.demenagements v where v.cree < 100 and v.secret <> '''' '
-    'order by v.cree limit 100',
-    'demenagements', 'demenagements_cree');
+  -- Chaque ménage de la purge : par son index, arrêté à 100 lignes même quand plus de 600 sont
+  -- à prendre, sans passer sur les lignes qui ne le concernent pas (les lignes vidées ou prises
+  -- s'accumulent en tête d'un index qui les garderait, et chaque purge les relirait).
+  for v_menage in
+    select * from (values
+      ('demenagements_jamais_pris', 'v.etat <> ''parti'''),
+      ('demenagements_secrets', 'v.secret <> ''''')
+    ) as m (index_attendu, condition)
+  loop
+    v_plan := '';
+    for v_ligne in execute
+      'explain (analyze, costs off, timing off, summary off) select v.empreinte '
+      'from public.demenagements v where ' || v_menage.condition || ' and v.cree < 100000 '
+      'order by v.cree limit 100'
+    loop
+      v_plan := v_plan || v_ligne || chr(10);
+    end loop;
+    if v_plan !~ ('Index Scan using ' || v_menage.index_attendu || '[^\n]*\(actual rows=100(\.0+)? ')
+      or v_plan ~ 'Rows Removed by Filter' then
+      raise exception 'ECHEC : la purge lit plus que sa borne par % (B-12). Plan : %',
+        v_menage.index_attendu, v_plan;
+    end if;
+  end loop;
 end;
-$;
+$$;
 set local enable_seqscan = on;
 delete from public.demenagements;
 
@@ -4969,8 +5057,8 @@ begin
     repeat('s', 22), array['build'], 'fr', 1, 1);
   insert into public.notifications_prevues (joueur, sorte, a) values (alice, 'build', 1);
   -- Un déménagement en cours (ADR 0132) part aussi avec le compte.
-  insert into public.demenagements (empreinte, joueur, secret, cree, expire)
-  values (repeat('9', 64), alice, 'S', 1, 2);
+  insert into public.demenagements (empreinte, joueur, appareil, secret, cree, expire)
+  values (repeat('9', 64), alice, repeat('A', 43), 'S', 1, 2);
   delete from auth.users where id = alice;
   if exists (select 1 from public.etats_joueur e where e.joueur = alice)
     or exists (select 1 from public.presences p where p.joueur = alice)

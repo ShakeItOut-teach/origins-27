@@ -63,6 +63,10 @@ export async function handleStats(deps: StatsDeps, playerId: string): Promise<Ga
   const notifications = await part(deps, "lire_stats_notifications", {
     p_depuis: dayOf(deps.clock() - 7 * DAY_MS),
   });
+  // Le déménagement vers la nouvelle adresse (ADR 0132) : 30 jours de totaux par issue.
+  const demenagements = await part(deps, "lire_stats_demenagements", {
+    p_depuis: dayOf(deps.clock() - 30 * DAY_MS),
+  });
   return json(200, {
     stats: {
       ...(isRecord(data) ? data : {}),
@@ -73,6 +77,7 @@ export async function handleStats(deps: StatsDeps, playerId: string): Promise<Ga
       terre,
       gestes,
       notifications,
+      demenagements,
     },
   });
 }

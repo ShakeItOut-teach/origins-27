@@ -655,6 +655,7 @@ describe("/stats", () => {
       { jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 },
     ]);
     t.db.answer("lire_stats_notifications", () => NOTIFY_STATS);
+    t.db.answer("lire_stats_demenagements", () => ({ donne: 3, parti: 2, conflit: 1 }));
     return t;
   }
 
@@ -684,6 +685,7 @@ describe("/stats", () => {
           terre: { landRank: { nombre: 2, quantite: 0 } },
           gestes: [{ jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 }],
           notifications: NOTIFY_STATS,
+          demenagements: { donne: 3, parti: 2, conflit: 1 },
         },
       },
     });
@@ -704,6 +706,8 @@ describe("/stats", () => {
     ]);
     // Les notifications (QV-20) : les 7 derniers jours.
     expect(t.db.argsOf("lire_stats_notifications")).toEqual([{ p_depuis: "2026-12-28" }]);
+    // Les déménagements vers la nouvelle adresse (ADR 0132) : les 30 derniers jours.
+    expect(t.db.argsOf("lire_stats_demenagements")).toEqual([{ p_depuis: "2026-12-05" }]);
   });
 
   it("sans saison, ou une partie des chiffres en panne : le reste suffit", async () => {
@@ -720,6 +724,7 @@ describe("/stats", () => {
         terre: null,
         gestes: [{ jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 }],
         notifications: NOTIFY_STATS,
+        demenagements: { donne: 3, parti: 2, conflit: 1 },
       },
     });
     expect(t.names()).toEqual([
@@ -729,6 +734,7 @@ describe("/stats", () => {
       "saisons",
       "statistiques_gestes",
       "lire_stats_notifications",
+      "lire_stats_demenagements",
     ]);
 
     const u = stats(true);
@@ -740,6 +746,7 @@ describe("/stats", () => {
     u.db.fail("statistiques_terre", failure);
     u.db.fail("statistiques_gestes", failure);
     u.db.fail("lire_stats_notifications", failure);
+    u.db.fail("lire_stats_demenagements", failure);
     const partial = await u.post("stats");
     expect(partial.status).toBe(200);
     expect(partial.body).toEqual({
@@ -752,9 +759,10 @@ describe("/stats", () => {
         terre: null,
         gestes: null,
         notifications: null,
+        demenagements: null,
       },
     });
-    expect(u.logs).toEqual([failure, failure, failure, failure, failure, failure, failure]);
+    expect(u.logs).toEqual(Array.from({ length: 8 }, () => failure));
   });
 
   it("une erreur de la base : 500 { error: server }", async () => {

@@ -1,5 +1,6 @@
 // Le déménagement vers la nouvelle adresse (ADR 0132), par la porte d'entrée du jeu : l'ancienne
-// adresse confie sa session, la nouvelle la prend avec le code, ou l'ancienne la reprend. La
+// adresse confie sa session, liée à l'appareil d'arrivée ; la nouvelle la prend avec le code et
+// le secret de l'appareil, ou l'ancienne la reprend. La
 // base est simulée ici, ligne par ligne, comme les fonctions de la migration
 // `20261218000001_demenagement_de_l_adresse.sql` (testées pour de bon dans `supabase/tests`) ;
 // le chiffrement est le vrai, celui de la plateforme.
@@ -9,17 +10,26 @@ import { createFakeAuth, createFakeDb } from "./fake-db";
 import { MOVE_CODE_MS, readMoveRequest } from "./move";
 import type { MoveCrypto } from "./move";
 import { platformCrypto, platformSubtle } from "./push.fixture";
+import { toB64url, utf8 } from "./push";
 import { createGame } from "./router";
 
 const NOW = Date.UTC(2027, 0, 3);
+const DAY = 86_400_000;
 const REFRESH = "rafraichir-ancien_1";
+/** Le secret de l'appareil d'arrivée, et l'empreinte que l'ancienne adresse en reçoit. */
+const PROOF = "S3cret-de-l-appareil_0123456789abcdefghijkl";
+/** Le secret d'un autre appareil, celui d'un piégeur. */
+const OTHER_PROOF = "Autre-appareil_0123456789abcdefghijklmnopqr";
 const moveCrypto: MoveCrypto = {
   subtle: platformSubtle as MoveCrypto["subtle"],
   random: platformCrypto.random,
 };
+const DEVICE = toB64url(new Uint8Array(await moveCrypto.subtle.digest("SHA-256", utf8(PROOF))));
 
 interface Row {
   joueur: string;
+  appareil: string;
+  cree: number;
   secret: string;
   expire: number;
   etat: "attente" | "parti" | "annule";
@@ -37,15 +47,16 @@ const ACCOUNTS = {
 /** Les comptes qui ont déjà récolté : leur partie ne laisse pas sa place. */
 const PLAYED = new Set(["joue-3"]);
 
-function take(rows: Map<string, Row>, a: Readonly<Record<string, unknown>>): unknown {
+function takeRow(rows: Map<string, Row>, a: Readonly<Record<string, unknown>>): unknown {
   const row = rows.get(String(a.p_empreinte));
   const now = Number(a.p_maintenant);
   const caller = String(a.p_joueur);
-  if (row === undefined) return { etat: "inconnu" };
+  if (row === undefined || row.appareil !== a.p_appareil) return { etat: "inconnu" };
   if (row.etat === "parti") {
-    return row.prisPar === caller && row.expire > now && row.secret !== ""
-      ? { etat: "parti", secret: row.secret }
-      : { etat: "deja" };
+    if (row.prisPar === caller && row.secret !== "" && row.cree > now - DAY) {
+      return { etat: "parti", secret: row.secret };
+    }
+    return row.joueur === caller ? { etat: "meme" } : { etat: "deja" };
   }
   if (row.etat === "annule") return { etat: "annule" };
   const close = (etat: Row["etat"], prisPar: string | null, secret: string): void => {
@@ -67,7 +78,7 @@ function take(rows: Map<string, Row>, a: Readonly<Record<string, unknown>>): unk
   return { etat: "parti", secret: row.secret };
 }
 
-function keep(rows: Map<string, Row>, a: Readonly<Record<string, unknown>>): unknown {
+function keepRow(rows: Map<string, Row>, a: Readonly<Record<string, unknown>>): unknown {
   const row = rows.get(String(a.p_empreinte));
   if (row === undefined || row.joueur !== a.p_joueur) return "inconnu";
   if (row.etat === "parti") return "parti";
@@ -87,6 +98,8 @@ function setup(withCrypto = true) {
     }
     rows.set(String(a.p_empreinte), {
       joueur: String(a.p_joueur),
+      appareil: String(a.p_appareil),
+      cree: Number(a.p_maintenant),
       secret: String(a.p_secret),
       expire: Number(a.p_maintenant) + Number(a.p_duree_ms),
       etat: "attente",
@@ -94,8 +107,8 @@ function setup(withCrypto = true) {
     });
     return null;
   });
-  db.answer("prendre_demenagement", (a) => take(rows, a));
-  db.answer("reprendre_demenagement", (a) => keep(rows, a));
+  db.answer("prendre_demenagement", (a) => takeRow(rows, a));
+  db.answer("reprendre_demenagement", (a) => keepRow(rows, a));
   const game = createGame({
     db,
     auth: createFakeAuth(db.calls, ACCOUNTS),
@@ -117,39 +130,54 @@ function setup(withCrypto = true) {
       body: reply.body === null ? null : (JSON.parse(reply.body) as unknown),
     };
   }
-  /** L'ancienne adresse confie sa session : le code reçu. */
-  async function give(token = "ANCIEN"): Promise<string> {
-    const reply = await post({ donner: REFRESH }, token);
+  /** L'ancienne adresse confie sa session, pour l'appareil `device` : le code reçu. */
+  async function give(token = "ANCIEN", device = DEVICE): Promise<string> {
+    const reply = await post({ donner: REFRESH, appareil: device }, token);
     const body = reply.body as { code?: unknown };
     if (reply.status !== 200 || typeof body.code !== "string") throw new Error("pas de code");
     return body.code;
   }
-  return { db, rows, time, logs, post, give };
+  /** La nouvelle adresse présente le code, avec le secret de son appareil. */
+  function take(code: string, token: string, proof = PROOF) {
+    return post({ prendre: code, preuve: proof }, token);
+  }
+  return { db, rows, time, logs, post, give, take };
 }
 
 describe("le corps de /demenagement", () => {
-  it("un seul champ connu, de la bonne forme", () => {
+  it("une des trois formes, champ pour champ, de la bonne forme", () => {
     const code = "A".repeat(43);
-    expect(readMoveRequest({ donner: "abc.DEF-1_2" })).toEqual({
+    expect(readMoveRequest({ donner: "abc.DEF-1_2", appareil: code })).toEqual({
       action: "give",
       refresh: "abc.DEF-1_2",
+      device: code,
     });
-    expect(readMoveRequest({ prendre: code })).toEqual({ action: "take", code });
+    expect(readMoveRequest({ prendre: code, preuve: PROOF })).toEqual({
+      action: "take",
+      code,
+      proof: PROOF,
+    });
     expect(readMoveRequest({ reprendre: code })).toEqual({ action: "keep", code });
     for (const wrong of [
       null,
       [],
       "texte",
       {},
-      { donner: "" },
-      { donner: "a b" },
-      { donner: "x".repeat(1001) },
-      { donner: 12 },
-      { prendre: "A".repeat(42) },
-      { prendre: `${"A".repeat(42)}=` },
+      { donner: REFRESH },
+      { donner: "", appareil: code },
+      { donner: "a b", appareil: code },
+      { donner: "x".repeat(1001), appareil: code },
+      { donner: 12, appareil: code },
+      { donner: REFRESH, appareil: "court" },
+      { donner: REFRESH, appareil: code, autre: 1 },
+      { prendre: code },
+      { prendre: "A".repeat(42), preuve: PROOF },
+      { prendre: `${"A".repeat(42)}=`, preuve: PROOF },
+      { prendre: code, preuve: "court" },
+      { prendre: code, preuve: 12 },
       { reprendre: "court" },
       { prendre: code, reprendre: code },
-      { prendre: code, autre: 1 },
+      { reprendre: code, preuve: PROOF },
       { inconnu: code },
     ]) {
       expect(readMoveRequest(wrong)).toBeNull();
@@ -158,7 +186,7 @@ describe("le corps de /demenagement", () => {
 
   it("un corps faux répond 400 { status: invalid }, sans toucher à la base", async () => {
     const t = setup();
-    expect(await t.post({ prendre: "court" }, "NEUF")).toEqual({
+    expect(await t.post({ prendre: "court", preuve: PROOF }, "NEUF")).toEqual({
       status: 400,
       body: { status: "invalid" },
     });
@@ -174,6 +202,7 @@ describe("/demenagement : donner", () => {
     const [args] = t.db.argsOf("donner_demenagement") as Record<string, unknown>[];
     expect(args).toMatchObject({
       p_joueur: "ancien-1",
+      p_appareil: DEVICE,
       p_maintenant: NOW,
       p_duree_ms: MOVE_CODE_MS,
     });
@@ -203,15 +232,15 @@ describe("/demenagement : prendre", () => {
   it("un visiteur neuf prend la session de l'ancienne adresse, une seule fois", async () => {
     const t = setup();
     const code = await t.give();
-    const taken = await t.post({ prendre: code }, "NEUF");
+    const taken = await t.take(code, "NEUF");
     expect(taken).toEqual({
       status: 200,
       body: { status: "moved", session: { access: "ANCIEN", refresh: REFRESH } },
     });
     // Rejoué par le même compte (une réponse perdue en route) : la même session.
-    expect(await t.post({ prendre: code }, "NEUF")).toEqual(taken);
+    expect(await t.take(code, "NEUF")).toEqual(taken);
     // Par un autre : rien.
-    expect(await t.post({ prendre: code }, "NEUF2")).toEqual({
+    expect(await t.take(code, "NEUF2")).toEqual({
       status: 200,
       body: { status: "gone" },
     });
@@ -226,11 +255,11 @@ describe("/demenagement : prendre", () => {
     const t = setup();
     const code = await t.give();
     t.time.now += MOVE_CODE_MS;
-    expect(await t.post({ prendre: code }, "NEUF")).toEqual({
+    expect(await t.take(code, "NEUF")).toEqual({
       status: 200,
       body: { status: "expired" },
     });
-    expect(await t.post({ prendre: code }, "NEUF")).toEqual({
+    expect(await t.take(code, "NEUF")).toEqual({
       status: 200,
       body: { status: "cancelled" },
     });
@@ -244,11 +273,11 @@ describe("/demenagement : prendre", () => {
     for (const token of ["JOUE", "MAIL"]) {
       const t = setup();
       const code = await t.give();
-      expect(await t.post({ prendre: code }, token)).toEqual({
+      expect(await t.take(code, token)).toEqual({
         status: 200,
         body: { status: "conflict" },
       });
-      expect(await t.post({ prendre: code }, "NEUF")).toEqual({
+      expect(await t.take(code, "NEUF")).toEqual({
         status: 200,
         body: { status: "cancelled" },
       });
@@ -262,7 +291,7 @@ describe("/demenagement : prendre", () => {
   it("le même compte des deux côtés : rien à faire", async () => {
     const t = setup();
     const code = await t.give();
-    expect(await t.post({ prendre: code }, "ANCIEN")).toEqual({
+    expect(await t.take(code, "ANCIEN")).toEqual({
       status: 200,
       body: { status: "same" },
     });
@@ -270,7 +299,7 @@ describe("/demenagement : prendre", () => {
 
   it("un code inconnu : rien", async () => {
     const t = setup();
-    const reply = await t.post({ prendre: "B".repeat(43) }, "NEUF");
+    const reply = await t.take("B".repeat(43), "NEUF");
     expect(reply).toEqual({ status: 200, body: { status: "unknown" } });
   });
 
@@ -278,11 +307,50 @@ describe("/demenagement : prendre", () => {
     const t = setup();
     const first = await t.give();
     const second = await t.give();
-    expect(await t.post({ prendre: first }, "NEUF")).toEqual({
+    expect(await t.take(first, "NEUF")).toEqual({
       status: 200,
       body: { status: "cancelled" },
     });
-    expect((await t.post({ prendre: second }, "NEUF")).body).toMatchObject({ status: "moved" });
+    expect((await t.take(second, "NEUF")).body).toMatchObject({ status: "moved" });
+  });
+});
+
+describe("/demenagement : l'appareil d'arrivée", () => {
+  it("la base reçoit l'empreinte du secret de l'appareil, jamais le secret", async () => {
+    const t = setup();
+    const code = await t.give();
+    await t.take(code, "NEUF");
+    const [args] = t.db.argsOf("prendre_demenagement") as Record<string, unknown>[];
+    expect(args).toMatchObject({ p_appareil: DEVICE, p_joueur: "neuf-2", p_maintenant: NOW });
+    expect(JSON.stringify(args)).not.toContain(PROOF);
+    expect(JSON.stringify(args)).not.toContain(code);
+  });
+
+  it("lien piégé : un code fait avec la session d'un autre ne se prend pas sans son appareil", async () => {
+    const t = setup();
+    // Le piégeur confie SA session, pour SON appareil, et glisse le code dans un lien.
+    const otherDevice = toB64url(
+      new Uint8Array(await moveCrypto.subtle.digest("SHA-256", utf8(OTHER_PROOF))),
+    );
+    const trap = await t.give("ANCIEN", otherDevice);
+    // Le visiteur l'ouvre avec le secret de son propre appareil : rien, et rien ne change.
+    expect(await t.take(trap, "NEUF")).toEqual({ status: 200, body: { status: "unknown" } });
+    expect([...t.rows.values()][0]).toMatchObject({ etat: "attente", prisPar: null });
+    // Seul l'appareil du piégeur le prendrait : le visiteur n'adopte la partie de personne.
+    expect((await t.take(trap, "NEUF", OTHER_PROOF)).body).toMatchObject({ status: "moved" });
+  });
+
+  it("réponse perdue, puis rechargement, puis 6 minutes : la même réponse (règle B-05)", async () => {
+    const t = setup();
+    const code = await t.give();
+    const first = await t.take(code, "NEUF");
+    expect(first.body).toMatchObject({ status: "moved" });
+    t.time.now += 6 * 60_000;
+    expect(await t.take(code, "NEUF")).toEqual(first);
+    // Un jour après, la session ne se redonne plus ; l'appareil qui l'a déjà n'a rien à faire.
+    t.time.now = NOW + DAY;
+    expect(await t.take(code, "NEUF")).toEqual({ status: 200, body: { status: "gone" } });
+    expect(await t.take(code, "ANCIEN")).toEqual({ status: 200, body: { status: "same" } });
   });
 });
 
@@ -294,7 +362,7 @@ describe("/demenagement : reprendre", () => {
       status: 200,
       body: { status: "waiting" },
     });
-    expect((await t.post({ prendre: code }, "NEUF")).body).toMatchObject({ status: "moved" });
+    expect((await t.take(code, "NEUF")).body).toMatchObject({ status: "moved" });
   });
 
   it("repris après l'échec : plus personne ne peut le prendre", async () => {
@@ -306,7 +374,7 @@ describe("/demenagement : reprendre", () => {
       body: { status: "kept" },
     });
     t.time.now = NOW;
-    expect(await t.post({ prendre: code }, "NEUF")).toEqual({
+    expect(await t.take(code, "NEUF")).toEqual({
       status: 200,
       body: { status: "cancelled" },
     });
@@ -325,7 +393,7 @@ describe("/demenagement : reprendre", () => {
 describe("/demenagement : pannes", () => {
   it("sans le calcul de la plateforme : 500, rien en base", async () => {
     const t = setup(false);
-    expect(await t.post({ donner: REFRESH }, "ANCIEN")).toEqual({
+    expect(await t.post({ donner: REFRESH, appareil: DEVICE }, "ANCIEN")).toEqual({
       status: 500,
       body: { error: "server" },
     });
@@ -336,12 +404,12 @@ describe("/demenagement : pannes", () => {
     const t = setup();
     const code = await t.give();
     t.db.fail("prendre_demenagement", { message: "panne" });
-    expect(await t.post({ prendre: code }, "NEUF")).toEqual({
+    expect(await t.take(code, "NEUF")).toEqual({
       status: 500,
       body: { error: "server" },
     });
     t.db.fail("donner_demenagement", { message: "panne" });
-    expect(await t.post({ donner: REFRESH }, "ANCIEN")).toEqual({
+    expect(await t.post({ donner: REFRESH, appareil: DEVICE }, "ANCIEN")).toEqual({
       status: 500,
       body: { error: "server" },
     });
@@ -352,9 +420,9 @@ describe("/demenagement : pannes", () => {
     const t = setup();
     const code = await t.give();
     t.db.answer("prendre_demenagement", () => ({ etat: "autre" }));
-    expect((await t.post({ prendre: code }, "NEUF")).status).toBe(500);
+    expect((await t.take(code, "NEUF")).status).toBe(500);
     t.db.answer("prendre_demenagement", () => ({ etat: "parti", secret: "pas-du-chiffre" }));
-    expect((await t.post({ prendre: code }, "NEUF")).status).toBe(500);
+    expect((await t.take(code, "NEUF")).status).toBe(500);
     t.db.answer("reprendre_demenagement", () => 12);
     expect((await t.post({ reprendre: code }, "ANCIEN")).status).toBe(500);
     expect(t.logs).toHaveLength(3);
@@ -366,7 +434,7 @@ describe("/demenagement : pannes", () => {
     const other = await t.give("NEUF");
     const secret = [...t.rows.values()].find((row) => row.joueur === "neuf-2")?.secret;
     t.db.answer("prendre_demenagement", () => ({ etat: "parti", secret }));
-    expect((await t.post({ prendre: code }, "NEUF2")).status).toBe(500);
+    expect((await t.take(code, "NEUF2")).status).toBe(500);
     expect(other).not.toBe(code);
   });
 });
