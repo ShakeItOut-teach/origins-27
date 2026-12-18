@@ -73,5 +73,10 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `landMeasure.ts` : la mesure de la terre ferme (règle C-17, ADR 0115) — après un ordre accepté
   d'un APEX, les rangs 21 lancés et les récoltes que les événements grossissent, en totaux par
   saison sans le joueur (`noter_terre`) ; un gardien les lit dans `/stats` (`statistiques_terre`).
+- `move.ts` : `/demenagement` (ADR 0132), le déménagement d'une partie vers la nouvelle adresse
+  du jeu — l'ancienne adresse confie sa session contre un code à usage unique (`donner`), la
+  nouvelle l'échange (`prendre`), l'ancienne reprend la main s'il n'a jamais été pris
+  (`reprendre`). La base n'a que l'empreinte du code et la session chiffrée par lui ; le calcul
+  (`crypto.subtle`) est branché par la fonction.
 - `service.ts`, `war.ts`, `politics.ts`, `community.ts`, `chat.ts` : la logique, derrière des
   interfaces. `memory.ts` et `fake-db.ts` sont des bases pour les tests.

@@ -35,7 +35,7 @@ import type { PushCrypto, VapidKeys } from "./push";
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 /** Qui envoie, pour les services d'envoi (RFC 8292) : l'adresse du jeu. */
-const SUBJECT = "https://origins-27.pages.dev";
+const SUBJECT = "https://origins27.com";
 /** Un jeton signé vaut 6 heures (12 au plus, RFC 8292). */
 const TOKEN_MS = 6 * 60 * MINUTE_MS;
 

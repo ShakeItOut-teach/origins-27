@@ -91,7 +91,7 @@ describe("Web Push écrit à la main (QV-20, ADR 0083)", () => {
       crypto,
       keys,
       "https://fcm.googleapis.com",
-      "https://origins-27.pages.dev",
+      "https://origins27.com",
       1_800_000_000_000,
     );
     const found = /^vapid t=([\w-]+)\.([\w-]+)\.([\w-]+), k=([\w-]+)$/.exec(header);
@@ -100,7 +100,7 @@ describe("Web Push écrit à la main (QV-20, ADR 0083)", () => {
     expect(JSON.parse(String.fromCharCode(...bytes(claims)))).toEqual({
       aud: "https://fcm.googleapis.com",
       exp: 1_800_000_000,
-      sub: "https://origins-27.pages.dev",
+      sub: "https://origins27.com",
     });
     expect(key).toBe(toB64url(keys.publicRaw));
     const verifier = await crypto.subtle.importKey(

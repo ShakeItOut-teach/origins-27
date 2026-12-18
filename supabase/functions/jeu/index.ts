@@ -41,6 +41,11 @@ const game = createGame({
     subtle: crypto.subtle,
     random: (length: number) => crypto.getRandomValues(new Uint8Array(length)),
   },
+  // Le déménagement vers la nouvelle adresse (ADR 0132) : empreinte et chiffrement du code.
+  move: {
+    subtle: crypto.subtle,
+    random: (length: number) => crypto.getRandomValues(new Uint8Array(length)),
+  },
 });
 
 Deno.serve(async (request) => {

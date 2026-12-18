@@ -15,6 +15,8 @@
  *   POST …/stats      → les statistiques du jeu, pour un gardien seulement
  *   POST …/triche     → les signalements de triche, pour un gardien seulement { ecarter }
  *   POST …/supprimer  → supprime le compte du joueur et tout ce qui est à lui { confirm }
+ *   POST …/demenagement → emporter sa partie vers la nouvelle adresse du jeu (ADR 0132) :
+ *                       { donner }, { prendre }, { reprendre }
  * La fonction Supabase ne fait que brancher la base et traduire la réponse en HTTP.
  *
  * Chaque chemin a sa limite de débit (règle B-08), prise dans la base juste après avoir reconnu
@@ -34,6 +36,8 @@ import type { Signer } from "./mark";
 import { handleFeedback } from "./community";
 import { playOrder, playPodium, playState, playTournament } from "./play";
 import type { PlayDeps } from "./play";
+import { handleMove } from "./move";
+import type { MoveCrypto } from "./move";
 import { handleMutationShares } from "./mutationShare";
 import { handleNotifications } from "./notify";
 import type { PushCrypto } from "./push";
@@ -64,6 +68,8 @@ export interface GameDeps {
   readonly signer?: Signer | undefined;
   /** Le calcul des notifications (`crypto.subtle`, ADR 0083) ; sans lui, aucune clé n'est donnée. */
   readonly push?: PushCrypto | undefined;
+  /** Le calcul du déménagement (`crypto.subtle`, ADR 0132) ; sans lui, aucun déménagement. */
+  readonly move?: MoveCrypto | undefined;
 }
 
 interface Visit {
@@ -73,6 +79,8 @@ interface Visit {
   readonly purge: Purge;
   readonly request: GameRequest;
   readonly playerId: string;
+  /** Le jeton de la requête, déjà reconnu : l'ancienne adresse le confie en déménageant. */
+  readonly access: string;
   /** Un compte de visiteur, sans e-mail. */
   readonly anonymous: boolean;
 }
@@ -207,6 +215,8 @@ const HANDLERS: Readonly<Record<ServerRoute, Handler>> = {
   reprendre: async (v) =>
     handleResume(v.deps, { id: v.playerId, anonymous: v.anonymous }, await v.request.body()),
   supprimer: async (v) => handleDelete(v.deps, v.playerId, await v.request.body()),
+  demenagement: async (v) =>
+    handleMove(v.deps, { playerId: v.playerId, access: v.access }, await v.request.body()),
   musee: (v) => handleMuseum(v.deps, v.playerId),
   mutations: inSeason((v, season) => handleMutationShares(v.deps, season.id)),
   notifications: async (v) => handleNotifications(v.deps, v.playerId, await v.request.body()),
@@ -268,6 +278,7 @@ export function createGame(given: GameDeps): (request: GameRequest) => Promise<G
       purge,
       request,
       playerId: account.id,
+      access: token,
       anonymous: account.anonymous,
     });
   };

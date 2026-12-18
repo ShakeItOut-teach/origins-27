@@ -27,6 +27,7 @@ export const SERVER_ROUTES = [
   "mutations",
   "notifications",
   "tournoi",
+  "demenagement",
 ] as const;
 export type ServerRoute = (typeof SERVER_ROUTES)[number];
 
@@ -63,6 +64,9 @@ const LIMITS = {
   // Le tournoi des APEX (ADR 0111) : la page se lit après la fermeture, et se redemande tant que
   // le monde se compte, comme le podium.
   tournoi: { max: 30, windowSeconds: MINUTE },
+  // Le déménagement vers la nouvelle adresse du jeu (ADR 0132) : une fois par appareil, et un
+  // nouvel essai de temps en temps ; quelques demandes par minute suffisent largement.
+  demenagement: { max: 10, windowSeconds: MINUTE },
 } satisfies Record<ServerRoute, RateLimit>;
 
 export const RATE_LIMITS: Readonly<Record<ServerRoute, RateLimit>> = z
