@@ -11,6 +11,9 @@ const ROOT = path.resolve(__dirname, "..");
 const PUBLIC = path.join(ROOT, "packages", "client", "public");
 const SHARED = path.join(PUBLIC, "decouvrir");
 const MODULES = path.join(ROOT, "packages", "client", "node_modules");
+/** L'adresse du jeu (ADR 0132), et celles d'où l'on part pour elle. */
+const HOME = "https://origins27.com";
+const FORMER_HOSTS = ["origins-27.pages.dev", "www.origins27.com"];
 
 // Les polices du jeu, recopiées pour cette page (licence libre SIL OFL).
 const FONTS = {
@@ -239,6 +242,10 @@ function page(lang) {
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
+<script>
+// Le jeu a changé d'adresse (ADR 0132) : cette page n'a aucune partie à emporter, elle part tout de suite.
+if (${JSON.stringify(FORMER_HOSTS)}.indexOf(location.hostname) >= 0) location.replace("${HOME}" + location.pathname + location.search + location.hash);
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ede6d6">
 <title>${escape(c.title)}</title>
@@ -246,7 +253,9 @@ function page(lang) {
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escape(c.title)}">
 <meta property="og:description" content="${escape(c.description)}">
-<meta property="og:image" content="/decouvrir/affiche.jpg">
+<meta property="og:url" content="${HOME}/${c.path}/">
+<meta property="og:image" content="${HOME}/decouvrir/affiche.jpg">
+<link rel="canonical" href="${HOME}/${c.path}/">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="${lang === "fr" ? "en" : "fr"}" href="/${c.other.path}/">
 <link rel="preload" href="/decouvrir/polices/bodoni.woff2" as="font" type="font/woff2" crossorigin>

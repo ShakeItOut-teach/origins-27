@@ -2,6 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>
+// Le jeu a changé d'adresse (ADR 0132) : cette page n'a aucune partie à emporter, elle part tout de suite.
+if (["origins-27.pages.dev","www.origins27.com"].indexOf(location.hostname) >= 0) location.replace("https://origins27.com" + location.pathname + location.search + location.hash);
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ede6d6">
 <title>Origins 27 — de la bactérie à l'APEX en 27 jours</title>
@@ -9,7 +13,9 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Origins 27 — de la bactérie à l'APEX en 27 jours">
 <meta property="og:description" content="Un jeu de stratégie gratuit, dans le navigateur. Vous naissez bactérie ; en 27 jours, vous tenez tête à 500 organismes et vous sortez de l'eau.">
-<meta property="og:image" content="/decouvrir/affiche.jpg">
+<meta property="og:url" content="https://origins27.com/decouvrir/">
+<meta property="og:image" content="https://origins27.com/decouvrir/affiche.jpg">
+<link rel="canonical" href="https://origins27.com/decouvrir/">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="en" href="/discover/">
 <link rel="preload" href="/decouvrir/polices/bodoni.woff2" as="font" type="font/woff2" crossorigin>

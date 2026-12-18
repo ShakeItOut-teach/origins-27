@@ -102,7 +102,8 @@ jobs:
       - name: Ce changement a-t-il été relu ?
         run: node scripts/regles/gardien.cjs verifie
 
-  # Une seule branche : main. Chaque push sur main met le jeu en ligne sur origins-27.pages.dev.
+  # Une seule branche : main. Chaque push sur main met le jeu en ligne sur origins27.com
+  # (projet Cloudflare Pages origins-27 ; l'ancienne adresse origins-27.pages.dev renvoie vers lui, ADR 0132).
   deploy:
     name: Mise en ligne
     needs: [check, database, gardien]
@@ -139,6 +140,21 @@ jobs:
             sleep 90
           done
           exit 1
+      # Le site répond à son adresse (ADR 0132), et l'ancienne aussi : c'est elle qui fait
+      # déménager les parties. Le nom en www. n'y est pas tant qu'il ne répond pas.
+      - name: Le site répond à ses adresses
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          for site in "https://origins27.com" "https://origins-27.pages.dev"; do
+            ok=false
+            for essai in 1 2 3 4 5 6; do
+              code=$(curl -s -o /dev/null -w "%{http_code}" "$site/")
+              echo "$site : $code"
+              if [ "$code" = "200" ]; then ok=true; break; fi
+              sleep 10
+            done
+            test "$ok" = "true"
+          done
 
   deploy-server:
     name: Mise en ligne du serveur (Supabase)
@@ -208,7 +224,8 @@ jobs:
           api="https://api.supabase.com/v1/projects/$SUPABASE_PROJECT/config/auth"
           list=$(curl -sf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$api" | jq -r '.uri_allow_list // ""')
           wanted="$list"
-          for site in "https://origins-27.pages.dev"; do
+          # La nouvelle adresse et son nom en www. (ADR 0132) ; l'ancienne reste, pour les liens déjà envoyés.
+          for site in "https://origins27.com" "https://www.origins27.com" "https://origins-27.pages.dev"; do
             case ",$wanted," in
               *",$site,"*) ;;
               *) wanted="${wanted:+$wanted,}$site" ;;
