@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { en, enLink, fr, frLink } from "./index";
+import { en, enAddress, enLink, fr, frAddress, frLink } from "./index";
 import { enScience, frScience } from "./i18n/science";
 
 /**
@@ -12,6 +12,8 @@ const ALL: readonly (readonly [string, Readonly<Record<string, string | undefine
   ["en", en],
   ["frLink", frLink],
   ["enLink", enLink],
+  ["frAddress", frAddress],
+  ["enAddress", enAddress],
   ["frScience", frScience],
   ["enScience", enScience],
 ];
@@ -183,7 +185,7 @@ describe("les détecteurs de la voix voient ce qu'ils doivent voir", () => {
       "«\u00a0Ma partie\u00a0»",
       "Et puis…",
       "Une heure, 10:30, et {n} %.",
-      "Le site https://origins-27.pages.dev est ouvert.",
+      "Le site https://origins27.com est ouvert.",
       "{n}\u00a0: le reste",
     ]) {
       expect(badSpacing(good), good).toBe(false);

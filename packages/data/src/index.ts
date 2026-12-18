@@ -103,4 +103,6 @@ export { en } from "./i18n/en";
 export { LEXICON, enScience, frScience } from "./i18n/science";
 export { enLink, frLink } from "./i18n/link";
 export type { LinkTextKey } from "./i18n/link";
+export { enAddress, frAddress } from "./i18n/address";
+export type { AddressTextKey } from "./i18n/address";
 export type { ScienceTexts } from "./i18n/science";

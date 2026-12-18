@@ -16,8 +16,10 @@ import {
   SEASON_DAYS,
   ZONE_EVENT_KINDS,
   en,
+  enAddress,
   enLink,
   fr,
+  frAddress,
   frLink,
   MAX_RELEASED_TIER,
   MUTATION_IDS,
@@ -298,6 +300,17 @@ describe("textes", () => {
       expect(text.trim().length).toBeGreaterThan(0);
     }
     for (const key of Object.keys(frLink)) expect(Object.keys(fr)).not.toContain(key);
+  });
+
+  it("les textes du déménagement (ADR 0132) : mêmes clés, aucun texte vide, aucune clé partagée", () => {
+    expect(Object.keys(enAddress).sort()).toEqual(Object.keys(frAddress).sort());
+    for (const text of [...Object.values(frAddress), ...Object.values(enAddress)]) {
+      expect(text.trim().length).toBeGreaterThan(0);
+    }
+    for (const key of Object.keys(frAddress)) {
+      expect(Object.keys(fr)).not.toContain(key);
+      expect(Object.keys(frLink)).not.toContain(key);
+    }
   });
 
   it("mêmes clés en français et en anglais, aucun texte vide", () => {

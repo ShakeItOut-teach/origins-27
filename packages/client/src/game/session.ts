@@ -121,7 +121,8 @@ export interface KeeperDeps {
 }
 
 const LOCK_NAME = "o27.session";
-const REFRESH_PATH = "/auth/v1/token?grant_type=refresh_token";
+/** Le chemin qui renouvelle une session avec son jeton de renouvellement. */
+export const REFRESH_PATH = "/auth/v1/token?grant_type=refresh_token";
 
 /** Ce qu'un onglet sait de la session. */
 interface Tab {

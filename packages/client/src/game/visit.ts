@@ -33,7 +33,9 @@ export function sourceOf(search: string, referrer: string, ownHost: string): str
   } catch {
     return null;
   }
-  if (host === "" || host === ownHost) return null;
+  // Le jeu lui-même, avec ou sans `www.` devant son nom, n'est pas une source.
+  const bare = (name: string): string => name.replace(/^www\./, "");
+  if (host === "" || bare(host) === bare(ownHost)) return null;
   return shortWord(host.replace(/^www\./, ""));
 }
 

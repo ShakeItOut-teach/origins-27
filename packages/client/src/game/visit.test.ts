@@ -34,6 +34,15 @@ describe("d'où vient le joueur", () => {
     expect(sourceOf("", "pas une adresse", "origins-27.pages.dev")).toBeNull();
   });
 
+  it("le jeu sous son nom précédé de www. reste le jeu ; l'ancienne adresse est une source (ADR 0132)", () => {
+    expect(sourceOf("", "https://www.origins27.com/", "origins27.com")).toBeNull();
+    expect(sourceOf("", "https://origins27.com/", "www.origins27.com")).toBeNull();
+    // Arriver par l'ancienne adresse se compte : on saura combien de joueurs elle amène encore.
+    expect(sourceOf("", "https://origins-27.pages.dev/", "origins27.com")).toBe(
+      "origins-27-pages-dev",
+    );
+  });
+
   it("un mot bizarre dans le lien est nettoyé, ou ignoré s'il n'en reste rien", () => {
     expect(sourceOf("?s=Mon%20Blog!", "", "x")).toBe("mon-blog");
     expect(sourceOf("?s=%3Cscript%3E", "", "x")).toBe("script");

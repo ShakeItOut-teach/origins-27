@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { en, enLink, fr, frLink } from "./index";
+import { en, enAddress, enLink, fr, frAddress, frLink } from "./index";
 import { enScience, frScience } from "./i18n/science";
 
 /**
@@ -15,6 +15,8 @@ const SETS: readonly (readonly [string, Readonly<Record<string, string | undefin
   ["en", en],
   ["frLink", frLink],
   ["enLink", enLink],
+  ["frAddress", frAddress],
+  ["enAddress", enAddress],
   ["frScience", frScience],
   ["enScience", enScience],
 ];

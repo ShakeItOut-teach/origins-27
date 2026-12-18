@@ -10,6 +10,7 @@ import "./theme/motion.css";
 import "./theme/pinch.css";
 import { StrictMode, useEffect, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
+import { moveAgain, settleAddress } from "./addressBoot";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
@@ -28,12 +29,17 @@ import { deviceKind, installMode, rememberSource, sourceOf } from "./game/visit"
 import type { Installer } from "./game/visit";
 import { CrashScreen } from "./ui/CrashScreen";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
-import { LinkArrivalSheet, SanctionSheet } from "./ui/OnDemandViews";
+import { AddressMoveSheet, LinkArrivalSheet, SanctionSheet } from "./ui/OnDemandViews";
+import type { AddressView } from "./ui/AddressMoveSheet";
 import { OutdatedGate } from "./ui/OutdatedGate";
 import { SessionLostSheet } from "./ui/SessionLostSheet";
 import { SoundDirector } from "./ui/SoundDirector";
 import { SeasonGate } from "./ui/SeasonGate";
 import { SpeedBadge } from "./ui/SpeedBadge";
+
+// Le déménagement vers la nouvelle adresse (ADR 0132) passe avant tout : à l'ancienne adresse,
+// la page part pour la nouvelle avant d'avoir rien lu, rien créé ni rien demandé au serveur.
+const addressBoot = await settleAddress(SERVER);
 
 // D'où vient le joueur : on le lit avant de nettoyer l'adresse, et on ne retient que la première fois.
 const source = rememberSource(
@@ -216,12 +222,26 @@ function Root() {
     document.documentElement.lang = lang;
   }, [lang]);
   const sanction = useSyncExternalStore(store.subscribe, store.getSanction);
+  const [addressView, setAddressView] = useState<AddressView | null>(addressBoot?.view ?? null);
+  const addressSheet = addressView !== null && (
+    <AddressMoveSheet
+      view={addressView}
+      lang={lang}
+      onRetry={() => {
+        void addressBoot?.retry().then(setAddressView);
+      }}
+      onMoveAgain={moveAgain}
+    />
+  );
+  // Le serveur n'a pas dit où est la partie : rien d'autre ne s'ouvre, pas même un compte neuf.
+  if (addressView?.kind === "unreachable") return addressSheet;
   // Une erreur de rendu ne laisse jamais une page blanche : la barrière propose de recharger.
   return (
     <ErrorBoundary fallback={<CrashScreen lang={lang} />}>
       {/* Un site devenu trop ancien pour le serveur : le jeu laisse sa place à « Recharger ». */}
       <OutdatedGate outdated={guarded?.outdated ?? null} lang={lang}>
         {speed !== 1 && <SpeedBadge speed={speed} lang={lang} />}
+        {addressSheet}
         {api !== null && linkReturn && (
           <LinkArrivalSheet
             link={api.link}

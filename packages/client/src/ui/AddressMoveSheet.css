@@ -1,0 +1,12 @@
+/* La fenêtre du déménagement passe devant tout : le jeu comme la page de titre. */
+.veil.address-move {
+  z-index: var(--layer-top);
+}
+
+/* Le retour vers l'ancienne adresse est un lien qui a l'allure du bouton principal. */
+.address-move a.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}

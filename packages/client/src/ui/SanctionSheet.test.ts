@@ -80,6 +80,7 @@ function layers(css: string): { selector: string; layer: number }[] {
 
 /** Les fiches posées à la racine (main.tsx), devant tout ; l'ordre de la racine les départage. */
 const ROOT_SHEETS = [
+  "ui/AddressMoveSheet.css",
   "ui/CrashScreen.css",
   "ui/LinkArrivalSheet.css",
   "ui/OnDemand.css",

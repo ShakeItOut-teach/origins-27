@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import type { AddressMoveSheet as AddressMoveNow } from "./AddressMoveSheet";
 import type { ApexAnnounceSheet as ApexAnnounceNow } from "./ApexAnnounceSheet";
 import type { ApexSheet as ApexSheetNow, MuseumSheet as MuseumSheetNow } from "./ApexSheets";
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
@@ -21,6 +22,9 @@ import { StillPlate } from "./StillPlate";
  * premier chargement reste léger. Chacun garde le nom et les propriétés de l'écran qu'il porte.
  */
 
+const addressMove = createPart(() =>
+  import("./AddressMoveSheet").then((module) => module.AddressMoveSheet),
+);
 const apexAnnounce = createPart(() =>
   import("./ApexAnnounceSheet").then((module) => module.ApexAnnounceSheet),
 );
@@ -103,6 +107,11 @@ export function GazetteSheet(props: ComponentProps<typeof GazetteSheetNow>) {
  * La fiche du retour d'un lien : elle ne sert qu'au retour d'un lien. Si elle ne vient pas, une
  * fiche le dit et propose de réessayer.
  */
+/** La fenêtre du déménagement vers la nouvelle adresse (ADR 0132) : rare, chargée à la demande. */
+export function AddressMoveSheet(props: ComponentProps<typeof AddressMoveNow>) {
+  return <OnDemand part={addressMove} props={props} sheet />;
+}
+
 export function LinkArrivalSheet(props: ComponentProps<typeof LinkArrivalNow>) {
   return <OnDemand part={linkArrival} props={props} sheet />;
 }
