@@ -74,3 +74,11 @@ relecture et un envoi de plus (39a3d03f).
 - `pnpm check` prend quelques secondes de plus.
 - L'auteur passe un peu plus de temps avant de rendre la main ; le gardien en passe moins à
   refuser.
+
+## Fichiers de la barrière touchés
+
+- `package.json` : la commande `check` gagne `pnpm server:bundle && pnpm server:try`.
+- `.claude/agents/backend-senior.md`, `.claude/agents/interface-senior.md`,
+  `.claude/agents/tests-qualite.md`, `.claude/agents/equilibrage.md` : lire la page des pièges,
+  attaquer son travail, la section « Ce que j'ai essayé de casser ».
+- `.claude/agents/chef-de-projet.md` : marquer « piège nouveau ».
