@@ -47,6 +47,7 @@ async function main() {
   let slots = 0;
   let pushKey = null;
   let guardian = false;
+  const moves = new Map();
   // La limite de débit : la vraie base compte ; ici elle laisse passer tant que `full` est faux.
   let full = false;
   const rpc = {
@@ -116,6 +117,31 @@ async function main() {
     ecrire_abonnement: () => null,
     retirer_abonnement: () => null,
     lire_stats_notifications: () => (guardian ? { jours: [], abonnes: { build: 2 } } : null),
+    // Le déménagement vers la nouvelle adresse (ADR 0132) : une ligne par empreinte de code,
+    // liée à l'empreinte de l'appareil attendu ; la base seule décide « pris » ou « repris ».
+    donner_demenagement(a) {
+      moves.set(a.p_empreinte, { appareil: a.p_appareil, secret: a.p_secret, etat: "attente" });
+      return null;
+    },
+    prendre_demenagement(a) {
+      const row = moves.get(a.p_empreinte);
+      if (row === undefined) return { etat: "inconnu" };
+      if (row.etat !== "attente") return { etat: row.etat === "parti" ? "deja" : "annule" };
+      if (row.appareil !== a.p_appareil) {
+        row.etat = "annule";
+        return { etat: "annule" };
+      }
+      row.etat = "parti";
+      return { etat: "parti", secret: row.secret };
+    },
+    reprendre_demenagement(a) {
+      const row = moves.get(a.p_empreinte);
+      if (row === undefined) return "inconnu";
+      if (row.etat === "parti") return "parti";
+      row.etat = "annule";
+      return "garde";
+    },
+    lire_stats_demenagements: () => (guardian ? { donne: 2, parti: 1, annule: 1 } : null),
     // La fonction pousser : la clé de la tâche, un lot dû, ce qui est parti.
     verifier_cle_pousser: (a) => (a.p_cle === TASK_KEY ? "ok" : "cle"),
     prendre_notifications: () => ({
@@ -621,6 +647,47 @@ async function main() {
     rpcCall("prevoir_notifications")?.p_joueur === "joueur-1",
     rpcCall("prevoir_notifications"),
   );
+  // Le déménagement (ADR 0132), par la vraie fonction : empreintes et chiffrement de Deno.
+  const { createHash, randomBytes } = require("node:crypto");
+  const proof = randomBytes(32).toString("base64url");
+  const device = createHash("sha256").update(proof).digest("base64url");
+  const given = await post("demenagement", { donner: "RENOUVELLEMENT", appareil: device });
+  check(
+    "déménagement : donner rend un code, la base ne garde que son empreinte et la session chiffrée",
+    given.status === 200 &&
+      /^[A-Za-z0-9_-]{43}$/.test(given.body.code ?? "") &&
+      ![...moves.keys()].includes(given.body.code) &&
+      ![...moves.values()].some((row) => row.secret.includes("RENOUVELLEMENT")),
+    given,
+  );
+  const stolen = await post("demenagement", {
+    prendre: given.body.code,
+    preuve: randomBytes(32).toString("base64url"),
+  });
+  check(
+    "déménagement : sans le secret de l'appareil, rien n'est donné et le code est annulé",
+    stolen.status === 200 &&
+      stolen.body.status === "cancelled" &&
+      stolen.body.session === undefined,
+    stolen,
+  );
+  const again = await post("demenagement", { donner: "RENOUVELLEMENT", appareil: device });
+  const taken = await post("demenagement", { prendre: again.body.code, preuve: proof });
+  check(
+    "déménagement : avec le secret de l'appareil, la session confiée revient déchiffrée",
+    taken.status === 200 &&
+      taken.body.status === "moved" &&
+      taken.body.session?.access === "JETON" &&
+      taken.body.session?.refresh === "RENOUVELLEMENT",
+    taken,
+  );
+  const keptMove = await post("demenagement", { reprendre: again.body.code });
+  const badMove = await post("demenagement", { prendre: "court" });
+  check(
+    "déménagement : un code pris ne se reprend plus, un corps mal formé est refusé",
+    keptMove.status === 200 && keptMove.body.status === "gone" && badMove.status === 400,
+    { keptMove, badMove },
+  );
   const closed = await post("stats", {});
   check("stats pour un compte ordinaire : 403", closed.status === 403, closed);
   guardian = true;
@@ -642,6 +709,11 @@ async function main() {
     "stats pour un gardien : les notifications par sorte",
     open.body.stats?.notifications?.abonnes?.build === 2,
     open.body.stats?.notifications,
+  );
+  check(
+    "stats pour un gardien : les déménagements par issue",
+    open.body.stats?.demenagements?.parti === 1,
+    open.body.stats?.demenagements,
   );
 
   const unsure = await post("supprimer", {});
