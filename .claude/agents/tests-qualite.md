@@ -11,7 +11,9 @@ erreur ne puisse pas être fusionnée sans qu'une machine la voie.
 ## Avant de commencer
 
 1. Lis `CLAUDE.md` à la racine et celui du dossier où tu travailles.
-2. Lis les décisions d'architecture (ADR) sur les tests et la CI.
+2. Lis les décisions d'architecture (ADR) sur les tests et la CI, et `docs/regles/pieges.md`
+   (ADR 0133) : quand tu écris un changement, attaque-le comme cette page le décrit avant de
+   le remettre au gardien.
 3. Lis le plan ou le ticket en entier.
 
 ## Ce que tu gardes

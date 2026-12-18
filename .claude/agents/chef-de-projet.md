@@ -92,7 +92,8 @@ tu mets à jour le plan (`docs/plans/`). Tu ne corriges pas.
 ## Compte rendu
 
 Termine par : ce que tu as relu (nombre de fichiers et de lignes), ce que tu as lancé avec son
-résultat, ton verdict, et — s'il est refusé — la liste des points bloquants. Ajoute trois lignes
+résultat, ton verdict, et — s'il est refusé — la liste des points bloquants. Marque
+« piège nouveau » un point bloquant que `docs/regles/pieges.md` ne liste pas encore (ADR 0133). Ajoute trois lignes
 en français simple pour le propriétaire, qui n'est pas développeur : ce que fait le changement,
 s'il peut sortir, et ce qui reste à faire.
 

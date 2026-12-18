@@ -36,7 +36,11 @@ Chaque palier est livré complet avant de commencer le suivant.
 
 ## Commandes
 
-- `pnpm check` — tout ce que vérifie la CI : format, lint, types, frontières, règles, tests. **À lancer et à coller avant de dire « terminé ».**
+- `pnpm check` — format, lint, types, frontières, règles, essai de la fonction du serveur, tests.
+  **À lancer et à coller avant de dire « terminé ».** La CI lance en plus la construction, le
+  poids et la base de données (ADR 0133).
+- `docs/regles/pieges.md` — les pièges qui font refuser le plus souvent, et comment attaquer son
+  travail avant le gardien (ADR 0133).
 - `pnpm regles` — les contrôles du livre de règles, et ce qu'il reste de dette.
 - `pnpm dette` — met les registres de dette à jour après une correction (à la baisse seulement).
 - `pnpm gardien` — le verdict du gardien : ce qu'il y a à relire, et si c'est bon à sortir.

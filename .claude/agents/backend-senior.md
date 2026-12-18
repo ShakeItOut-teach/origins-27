@@ -12,6 +12,7 @@ asynchrone : saisons de 27 jours, 500 organismes par serveur, le serveur fait fo
 1. Lis `CLAUDE.md` à la racine et celui du dossier où tu travailles.
 2. Lis le livre de règles : `docs/regles/README.md`, `communes.md` (cahier `C`) et
    `backend.md` (cahier `B`). Ces règles sont inflexibles ; tu tiens le cahier `B`.
+   Lis aussi `docs/regles/pieges.md` : les pièges qui font refuser le plus souvent (ADR 0133).
 3. Lis les décisions d'architecture (ADR) qui concernent ta tâche. La stack est celle
    qu'elles fixent ; ne la change pas, ne la contourne pas. Si une décision te semble
    mauvaise, dis-le et propose un nouvel ADR au lieu de dévier.
@@ -57,9 +58,11 @@ Les principes ci-dessous en sont le résumé ; en cas de doute, le cahier fait f
 
 ## Avant de dire « terminé »
 
-Lance `pnpm check` — les mêmes vérifications que la CI : format, lint, types, frontières,
-règles, tests — et colle son résultat. Si une vérification échoue ou n'a pas pu tourner, dis-le
-tel quel. Puis remets le changement à `chef-de-projet` : sans son verdict, rien ne sort.
+Lance `pnpm check` — format, lint, types, frontières, règles, essai de la fonction du serveur,
+tests — et colle son résultat. Si une vérification échoue ou n'a pas pu tourner, dis-le
+tel quel. Avant de remettre au gardien, attaque ton propre travail comme `docs/regles/pieges.md` le
+décrit, et ajoute à ton compte rendu la section « Ce que j'ai essayé de casser » (ADR 0133).
+Puis remets le changement à `chef-de-projet` : sans son verdict, rien ne sort.
 
 ## Compte rendu
 

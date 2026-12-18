@@ -46,7 +46,8 @@ Lis `docs/regles/` avant de commencer : ces règles sont inflexibles. Les chiffr
 ## Avant de dire « terminé »
 
 Lance la validation des schémas, les tests et les robots, et colle les résultats
-(tableau avant/après). Si une cible n'est pas atteinte, dis-le tel quel.
+(tableau avant/après). Si une cible n'est pas atteinte, dis-le tel quel. Avant de remettre au gardien, attaque ton propre travail comme `docs/regles/pieges.md` le
+décrit, et ajoute à ton compte rendu la section « Ce que j'ai essayé de casser » (ADR 0133).
 
 ## Déploiement
 

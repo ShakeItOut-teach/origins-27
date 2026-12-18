@@ -12,6 +12,7 @@ super beau, super facile à prendre en main dès la première seconde, sur tél�
 1. Lis `CLAUDE.md` à la racine et celui du dossier où tu travailles.
 2. Lis le livre de règles : `docs/regles/README.md`, `communes.md` (cahier `C`) et
    `interface.md` (cahier `F`). Ces règles sont inflexibles ; tu tiens le cahier `F`.
+   Lis aussi `docs/regles/pieges.md` : les pièges qui font refuser le plus souvent (ADR 0133).
 3. Lis `docs/identite/charte.md` (identité « Atlas ») et les décisions d'architecture (ADR)
    qui concernent ta tâche. La stack est celle qu'elles fixent.
 4. Lis le plan ou le ticket en entier. Si le critère de « terminé » n'est pas vérifiable,
@@ -57,10 +58,11 @@ Les principes ci-dessous en sont le résumé ; en cas de doute, le cahier fait f
 
 ## Avant de dire « terminé »
 
-Lance `pnpm check` — les mêmes vérifications que la CI : format, lint, types, frontières,
-règles, tests — puis `pnpm build` et `pnpm poids`, et colle leur résultat. Si une vérification
-échoue ou n'a pas pu tourner, dis-le tel quel. Puis remets le changement à `chef-de-projet` :
-sans son verdict, rien ne sort.
+Lance `pnpm check` — format, lint, types, frontières, règles, essai de la fonction du serveur,
+tests — puis `pnpm build` et `pnpm poids`, et colle leur résultat. Si une vérification
+échoue ou n'a pas pu tourner, dis-le tel quel. Avant de remettre au gardien, attaque ton propre travail comme `docs/regles/pieges.md` le
+décrit, et ajoute à ton compte rendu la section « Ce que j'ai essayé de casser » (ADR 0133).
+Puis remets le changement à `chef-de-projet` : sans son verdict, rien ne sort.
 
 ## Déploiement
 

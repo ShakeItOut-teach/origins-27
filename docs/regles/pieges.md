@@ -1,0 +1,65 @@
+# Avant le gardien : les pièges et l'attaque de son propre travail
+
+Ce n'est pas un cahier de règles : aucune règle nouvelle ici, seulement celles des trois cahiers
+(`communes.md`, `backend.md`, `interface.md`) qui font refuser le plus souvent, et la façon de
+les trouver soi-même avant la relecture. Décision du propriétaire : ADR 0133.
+
+Une relecture complète du gardien coûte cher. Le passage à origins27.com (ADR 0132) en a demandé
+quatre, parce que chaque refus faisait découvrir le problème suivant. L'auteur lit cette page
+**avant d'écrire**, puis **attaque son travail** avant de le remettre.
+
+## Les pièges qui font refuser le plus souvent
+
+Relevés dans les refus réels du gardien. Pour chacun : la règle, puis la question à se poser.
+
+1. **Un test qui ne prouve rien** (`C-10`). Enlève ta correction : ton test échoue-t-il ? Sinon,
+   il ne prouve pas ce qu'il dit. Fais au moins une contre-épreuve par comportement nouveau, et
+   dis-la dans ton compte rendu.
+2. **Un test qui n'a jamais tourné** (`C-10`). Un test SQL, un essai de la CI seule, un script :
+   l'as-tu vu passer, puis échouer quand tu casses le code ? Sinon, dis-le tel quel.
+3. **La partie du joueur perdue** (`F-06`, `B-06`). Pour chaque écriture et chaque échange avec
+   le serveur : que se passe-t-il si la réponse se perd, si la page se recharge au milieu, si
+   deux onglets agissent en même temps, si le joueur revient des heures plus tard ? Une même
+   chose ne doit jamais pouvoir être faite deux fois, ni être perdue des deux côtés.
+4. **Un lien ou une entrée piégés** (`B-02`, `F-06`). Qu'obtient quelqu'un qui envoie ce lien,
+   ce corps ou ce fragment à un autre joueur ? Toute entrée est bornée, et ce qui ouvre une
+   session se prouve par l'appareil, jamais par la seule possession d'un lien.
+5. **Une page blanche ou figée** (`B-15`). Chaque appel a sa durée maximale ; chaque panne
+   imprévue montre un écran qui dit quoi faire, avec un moyen de réessayer.
+6. **Une requête ou une table sans borne** (`B-12`, `B-13`). Chaque requête a un index qui
+   correspond à sa condition, et une limite. Chaque table a une purge, et la purge elle-même est
+   bornée.
+7. **Le stockage local mal tenu** (`F-19`). Une clé versionnée (`….v1`), une valeur absente,
+   abîmée ou refusée par le navigateur : chaque cas est géré et testé.
+8. **Un document qui dit autre chose que le code** (`C-15`). Relis ton ADR, tes commentaires
+   et tes textes à l'écran contre ce que fait vraiment le code, chiffres et délais compris.
+9. **Une nouveauté sans mesure** (`C-17`). Que compteras-tu pour savoir si ça marche ? La mesure
+   est lue quelque part (`/stats`).
+10. **Un changement visible sans captures** (`F-10`). Téléphone (375 px) et ordinateur, chaque
+    état : normal, attente, erreur.
+11. **Deux idées dans un changement** (`C-13`). Si ton compte rendu dit « et aussi », c'est
+    peut-être deux changements.
+12. **Les mots du propriétaire** (l'usage des ADR de décision, par exemple l'ADR 0119). Une
+    décision du propriétaire est citée mot pour mot, avec la question qu'on lui a posée. Ce qui
+    n'est pas de lui est marqué comme tel.
+
+## Attaquer son propre travail
+
+Avant de remettre au gardien, l'auteur cherche à casser ce qu'il vient d'écrire, comme le ferait
+le gardien :
+
+- Pour chaque piège ci-dessus qui touche ton changement, écris le scénario qui le déclencherait,
+  puis un test qui le joue. Les cas « réseau coupé », « rechargement », « deux onglets »,
+  « plus tard » et « lien piégé » sont les plus rentables.
+- Lance aussi ce que seule la CI lancerait : `pnpm build` et `pnpm poids` pour l'écran, et le
+  SQL sur une vraie base quand tu en as une.
+- Dans ton compte rendu, ajoute une section **« Ce que j'ai essayé de casser »** : chaque
+  scénario, le test qui le couvre, et ce qui reste non couvert. Le gardien la lit en premier.
+
+Le gardien ne relit pas moins pour autant : il relit tout. Cette page sert à ce qu'il ne trouve
+rien.
+
+## Tenir cette liste à jour
+
+Quand le gardien refuse pour un piège absent de cette liste, il le signale dans son verdict
+(« piège nouveau »). Celui qui coordonne l'ajoute ici, avec la règle concernée.

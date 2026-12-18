@@ -41,8 +41,10 @@ Celui qui écrit un changement n'est jamais celui qui le déclare bon à sortir.
 ## Le chemin d'un changement
 
 1. Une tâche, une branche courte qui part de `main`.
-2. Le test d'abord, puis le code.
-3. `pnpm check` au vert : format, lint, types, frontières, **règles** (`pnpm regles`), tests.
+2. Le test d'abord, puis le code. L'auteur lit [pieges.md](pieges.md) avant d'écrire, et attaque
+   son travail avant de le remettre (ADR 0133).
+3. `pnpm check` au vert : format, lint, types, frontières, **règles** (`pnpm regles`), essai de
+   la fonction du serveur (`pnpm server:try`), tests.
 4. Le gardien relit tout le changement. S'il n'a rien à refuser, il lance
    `pnpm gardien bon "…"` : la commande rejoue tous les contrôles, puis inscrit le verdict — un
    commit vide, au titre fixé, qui nomme l'empreinte exacte de ce qui a été relu. Un commit
