@@ -72,6 +72,8 @@ relecture et un envoi de plus (39a3d03f).
 - Une fonction de base oubliée dans la fausse base de l'essai fait échouer `pnpm check` sur le
   poste, avant tout verdict, au lieu de la CI, après l'envoi.
 - `pnpm check` prend quelques secondes de plus.
+- La tâche R-122 du plan (`docs/plans/2026-11-29-mise-aux-regles.md`) est mise à jour : l'essai
+  de la fonction du serveur est fait ; restent la construction, le poids et le modèle de PR.
 - L'auteur passe un peu plus de temps avant de rendre la main ; le gardien en passe moins à
   refuser.
 
@@ -82,3 +84,8 @@ relecture et un envoi de plus (39a3d03f).
   `.claude/agents/tests-qualite.md`, `.claude/agents/equilibrage.md` : lire la page des pièges,
   attaquer son travail, la section « Ce que j'ai essayé de casser ».
 - `.claude/agents/chef-de-projet.md` : marquer « piège nouveau ».
+- `docs/regles/pieges.md` (nouveau) : la page des pièges.
+- `docs/regles/README.md` : le chemin d'un changement cite la page des pièges et l'essai de la
+  fonction du serveur.
+- `.github/pull_request_template.md` : la liste de contrôle décrit `pnpm check` tel qu'il est.
+- `CLAUDE.md` : la description de `pnpm check` et la page des pièges.

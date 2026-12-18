@@ -2665,9 +2665,10 @@ number` sur des valeurs de la base (`player.ts:908-909`).
 - **Constat :** le crochet ne construit ni le site ni le serveur (`lefthook.yml:14-17`) ; le
   modèle ne demande ni journal d'équilibrage, ni ADR, ni mesure, ni verdict. Le 30/11/2026,
   R-10 a passé `pnpm check`, le verdict et le crochet, puis la CI l'a arrêté à l'étape « Essai
-  de la fonction du serveur » : `pnpm build`, `pnpm poids`, `pnpm server:bundle` et
-  `pnpm server:try` ne tournent qu'en CI. D'ici cette tâche, l'auteur et le gardien les
-  lancent à la main avant le verdict.
+  de la fonction du serveur ». Depuis l'ADR 0133 (18/12/2026), `pnpm check` lance
+  `pnpm server:bundle` et `pnpm server:try`, donc le crochet et le verdict aussi. Restent en CI
+  seule `pnpm build` et `pnpm poids`, que l'auteur et le gardien lancent à la main avant le
+  verdict, et le modèle de PR (journal d'équilibrage, ADR, mesure, verdict).
 - **Terminé quand :** les deux fichiers à jour, ou ce qui ne tourne qu'en CI écrit.
 - **Attend :** rien
 - **Écarts couverts :** données n° 30, 33

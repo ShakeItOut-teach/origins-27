@@ -19,7 +19,7 @@
 ## Liste de contrôle
 
 - [ ] Le test a été écrit avant le code
-- [ ] `pnpm check` passe (format, lint, types, frontières, règles, tests)
+- [ ] `pnpm check` passe (format, lint, types, frontières, règles, essai de la fonction du serveur, tests)
 - [ ] Aucune règle de `docs/regles` enfreinte ; la dette n'a pas augmenté
 - [ ] Si une mécanique est touchée : le test de son palier existe
 - [ ] Textes en français et en anglais

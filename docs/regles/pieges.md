@@ -17,31 +17,35 @@ Relevés dans les refus réels du gardien. Pour chacun : la règle, puis la ques
    dis-la dans ton compte rendu.
 2. **Un test qui n'a jamais tourné** (`C-10`). Un test SQL, un essai de la CI seule, un script :
    l'as-tu vu passer, puis échouer quand tu casses le code ? Sinon, dis-le tel quel.
-3. **La partie du joueur perdue** (`F-06`, `B-06`). Pour chaque écriture et chaque échange avec
+3. **La partie du joueur perdue** (`F-06`, `B-05`, `B-06`). Pour chaque écriture et chaque échange avec
    le serveur : que se passe-t-il si la réponse se perd, si la page se recharge au milieu, si
    deux onglets agissent en même temps, si le joueur revient des heures plus tard ? Une même
    chose ne doit jamais pouvoir être faite deux fois, ni être perdue des deux côtés.
 4. **Un lien ou une entrée piégés** (`B-02`, `F-06`). Qu'obtient quelqu'un qui envoie ce lien,
    ce corps ou ce fragment à un autre joueur ? Toute entrée est bornée, et ce qui ouvre une
    session se prouve par l'appareil, jamais par la seule possession d'un lien.
-5. **Une page blanche ou figée** (`B-15`). Chaque appel a sa durée maximale ; chaque panne
-   imprévue montre un écran qui dit quoi faire, avec un moyen de réessayer.
+5. **Une page blanche ou figée** (`F-04`, `F-05` à l'écran ; `B-15` côté serveur). Chaque appel
+   a sa durée maximale ; chaque panne imprévue montre un écran qui dit quoi faire, avec un
+   moyen de réessayer.
 6. **Une requête ou une table sans borne** (`B-12`, `B-13`). Chaque requête a un index qui
    correspond à sa condition, et une limite. Chaque table a une purge, et la purge elle-même est
    bornée.
 7. **Le stockage local mal tenu** (`F-19`). Une clé versionnée (`….v1`), une valeur absente,
    abîmée ou refusée par le navigateur : chaque cas est géré et testé.
-8. **Un document qui dit autre chose que le code** (`C-15`). Relis ton ADR, tes commentaires
-   et tes textes à l'écran contre ce que fait vraiment le code, chiffres et délais compris.
+8. **Un document qui dit autre chose que le code** (`C-15`). Relis ton ADR, tes commentaires,
+   tes textes à l'écran, les tâches du plan (`docs/plans/`), `CLAUDE.md` et le modèle de PR
+   contre ce que fait vraiment le code, chiffres et délais compris.
 9. **Une nouveauté sans mesure** (`C-17`). Que compteras-tu pour savoir si ça marche ? La mesure
    est lue quelque part (`/stats`).
-10. **Un changement visible sans captures** (`F-10`). Téléphone (375 px) et ordinateur, chaque
-    état : normal, attente, erreur.
+10. **Un changement visible sans captures** (`F-10`, `F-05`). Téléphone (375 px) et ordinateur
+    (`F-10`), et chaque état : attente, réussite, panne (`F-05`).
 11. **Deux idées dans un changement** (`C-13`). Si ton compte rendu dit « et aussi », c'est
     peut-être deux changements.
-12. **Les mots du propriétaire** (l'usage des ADR de décision, par exemple l'ADR 0119). Une
-    décision du propriétaire est citée mot pour mot, avec la question qu'on lui a posée. Ce qui
-    n'est pas de lui est marqué comme tel.
+12. **Les mots du propriétaire** (`C-15`). Une décision du propriétaire est citée mot pour mot,
+    avec la question qu'on lui a posée. Ce qui n'est pas de lui est marqué comme tel.
+13. **Un fichier de la barrière sans son ADR** (`C-02`). L'ADR nomme chaque fichier de la
+    barrière qu'il touche, par son chemin entier, pas seulement son dossier : la machine ne
+    vérifie que le dossier, le gardien vérifie chaque fichier.
 
 ## Attaquer son propre travail
 
@@ -54,7 +58,7 @@ le gardien :
 - Lance aussi ce que seule la CI lancerait : `pnpm build` et `pnpm poids` pour l'écran, et le
   SQL sur une vraie base quand tu en as une.
 - Dans ton compte rendu, ajoute une section **« Ce que j'ai essayé de casser »** : chaque
-  scénario, le test qui le couvre, et ce qui reste non couvert. Le gardien la lit en premier.
+  scénario, le test qui le couvre, et ce qui reste non couvert.
 
 Le gardien ne relit pas moins pour autant : il relit tout. Cette page sert à ce qu'il ne trouve
 rien.
