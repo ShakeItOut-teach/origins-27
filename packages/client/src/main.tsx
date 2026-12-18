@@ -10,7 +10,7 @@ import "./theme/motion.css";
 import "./theme/pinch.css";
 import { StrictMode, useEffect, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
-import { moveAgain, settleAddress } from "./addressBoot";
+import { browserSide, moveAgain, settleAddress } from "./addressBoot";
 import { bringsCode, createApi, isLinkReturn } from "./game/api";
 import type { ApiDeps } from "./game/api";
 import { SERVER } from "./game/config";
@@ -37,9 +37,22 @@ import { SoundDirector } from "./ui/SoundDirector";
 import { SeasonGate } from "./ui/SeasonGate";
 import { SpeedBadge } from "./ui/SpeedBadge";
 
+const rootElement = document.getElementById("root");
+if (rootElement === null) throw new Error("Élément #root introuvable");
+const root = createRoot(rootElement);
+
 // Le déménagement vers la nouvelle adresse (ADR 0132) passe avant tout : à l'ancienne adresse,
 // la page part pour la nouvelle avant d'avoir rien lu, rien créé ni rien demandé au serveur.
-const addressBoot = await settleAddress(SERVER);
+// Pendant le transfert, une attente se voit (chargée à la demande).
+const browser = browserSide(
+  () => {
+    void import("./ui/AddressWait").then(({ AddressWait }) => {
+      root.render(<AddressWait lang={initialLang(window.localStorage, navigator.languages)} />);
+    });
+  },
+  () => Date.now(),
+);
+const addressBoot = await settleAddress(SERVER, browser);
 
 // D'où vient le joueur : on le lit avant de nettoyer l'adresse, et on ne retient que la première fois.
 const source = rememberSource(
@@ -230,7 +243,9 @@ function Root() {
       onRetry={() => {
         void addressBoot?.retry().then(setAddressView);
       }}
-      onMoveAgain={moveAgain}
+      onMoveAgain={() => {
+        moveAgain(browser);
+      }}
     />
   );
   // Le serveur n'a pas dit où est la partie : rien d'autre ne s'ouvre, pas même un compte neuf.
@@ -292,9 +307,7 @@ function Root() {
   );
 }
 
-const root = document.getElementById("root");
-if (root === null) throw new Error("Élément #root introuvable");
-createRoot(root).render(
+root.render(
   <StrictMode>
     <Root />
   </StrictMode>,

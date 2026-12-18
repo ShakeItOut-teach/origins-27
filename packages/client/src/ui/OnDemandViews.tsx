@@ -103,15 +103,15 @@ export function GazetteSheet(props: ComponentProps<typeof GazetteSheetNow>) {
   return <OnDemand part={gazetteSheet} props={props} />;
 }
 
-/**
- * La fiche du retour d'un lien : elle ne sert qu'au retour d'un lien. Si elle ne vient pas, une
- * fiche le dit et propose de réessayer.
- */
 /** La fenêtre du déménagement vers la nouvelle adresse (ADR 0132) : rare, chargée à la demande. */
 export function AddressMoveSheet(props: ComponentProps<typeof AddressMoveNow>) {
   return <OnDemand part={addressMove} props={props} sheet />;
 }
 
+/**
+ * La fiche du retour d'un lien : elle ne sert qu'au retour d'un lien. Si elle ne vient pas, une
+ * fiche le dit et propose de réessayer.
+ */
 export function LinkArrivalSheet(props: ComponentProps<typeof LinkArrivalNow>) {
   return <OnDemand part={linkArrival} props={props} sheet />;
 }

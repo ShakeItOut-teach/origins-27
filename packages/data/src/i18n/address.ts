@@ -1,7 +1,7 @@
 /**
- * Les textes de la fenêtre du déménagement vers la nouvelle adresse du jeu (ADR 0132). Ils sont
- * rangés à part, hors des tables `fr` et `en` : la fenêtre se charge à la demande, et ses textes
- * avec elle (règle F-15). Chaque clé existe dans les deux langues.
+ * Les textes du déménagement vers la nouvelle adresse du jeu (ADR 0132) : l'attente, puis la
+ * fenêtre. Ils sont rangés à part, hors des tables `fr` et `en` : l'une et l'autre se chargent à
+ * la demande, et leurs textes avec elles (règle F-15). Chaque clé existe dans les deux langues.
  */
 export const frAddress = {
   "address.moved.title": "Origins\u00a027 a une nouvelle adresse",
@@ -22,6 +22,8 @@ export const frAddress = {
     "Origins\u00a027 se joue maintenant sur origins27.com. Votre partie n’a pas pu y déménager\u00a0; elle continue ici, sans rien perdre.",
   "address.stay.move": "Emporter ma partie",
   "address.unreachable.title": "Votre partie est en route",
+  "address.wait.title": "Votre partie déménage",
+  "address.wait.text": "Un instant, elle part pour origins27.com.",
   "address.unreachable.text":
     "Le serveur n’a pas répondu. Votre partie est gardée\u00a0: vérifiez la connexion, puis réessayez.",
 } as const;
@@ -47,6 +49,8 @@ export const enAddress = {
     "Origins 27 is now played at origins27.com. Your game could not move there; it carries on here, with nothing lost.",
   "address.stay.move": "Take my game along",
   "address.unreachable.title": "Your game is on its way",
+  "address.wait.title": "Your game is moving",
+  "address.wait.text": "One moment, it is on its way to origins27.com.",
   "address.unreachable.text":
     "The server did not answer. Your game is safe: check the connection, then try again.",
 } as const satisfies Record<AddressTextKey, string>;

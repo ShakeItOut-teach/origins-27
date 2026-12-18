@@ -120,7 +120,8 @@ export interface KeeperDeps {
   readonly watch?: StorageWatch | undefined;
 }
 
-const LOCK_NAME = "o27.session";
+/** Le verrou des onglets autour de la session : un seul onglet à la fois la renouvelle ou la change. */
+export const SESSION_LOCK = "o27.session";
 /** Le chemin qui renouvelle une session avec son jeton de renouvellement. */
 export const REFRESH_PATH = "/auth/v1/token?grant_type=refresh_token";
 
@@ -225,7 +226,7 @@ function usable(tab: Tab): Session | null {
 }
 
 function withLock<T>(locks: SessionLocks | undefined, run: () => Promise<T>): Promise<T> {
-  return locks === undefined ? run() : locks.request(LOCK_NAME, run);
+  return locks === undefined ? run() : locks.request(SESSION_LOCK, run);
 }
 
 function statusOf(tab: Tab, forget: () => void): SessionStatus {

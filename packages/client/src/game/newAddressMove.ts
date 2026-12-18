@@ -1,39 +1,45 @@
 /**
- * Le déménagement d'une partie vers la nouvelle adresse du jeu (ADR 0132), avant que le jeu ne
- * s'ouvre :
- *   - à l'ancienne adresse (`leaveFormer`) : sans partie, on part tout de suite ; avec une
- *     partie, on la confie au serveur contre un code, et on part avec le code dans le fragment ;
- *     revenu après un départ, on demande au serveur ce qu'il est devenu ;
- *   - à la nouvelle adresse (`arriveHome`) : le code est échangé contre la session.
+ * Le déménagement d'une partie vers la nouvelle adresse du jeu (ADR 0132), à l'ancienne adresse,
+ * avant que le jeu ne s'ouvre (`leaveFormer`) :
+ *   - sans partie, on part tout de suite ;
+ *   - avec une partie, on va d'abord chercher l'empreinte de l'appareil d'arrivée, puis on
+ *     confie la session au serveur pour cet appareil et on part avec le code ;
+ *   - revenu après un départ, on demande au serveur ce qu'est devenu le code.
  * Un code est pris OU repris, jamais les deux (le serveur en décide) : la session ne sert
- * jamais aux deux adresses à la fois. Une partie dont le déménagement échoue reste à
- * l'ancienne adresse, intacte.
+ * jamais aux deux adresses à la fois. Une partie dont le déménagement échoue reste ici, intacte.
+ * Tout se passe sous le verrou de la session : un seul onglet à la fois, et chacun relit ce que
+ * l'autre a laissé.
  */
 import {
   ARRIVAL_PARAM,
   CANCELLED_PARAM,
+  DEPART_MS,
+  DEVICE_PARAM,
   MOVE_KEY,
   STAY_KEY,
-  backUrl,
+  askUrl,
   codeIn,
   homeUrl,
+  readDeparture,
   readPending,
+  withFragment,
+  writeDeparture,
   writePending,
 } from "./newAddress";
-import type { PageLocation, PendingMove } from "./newAddress";
+import type { Departure, PageLocation, PendingMove } from "./newAddress";
 import {
   REFRESH_PATH,
   SESSION_KEY,
-  createSessionKeeper,
+  SESSION_LOCK,
   isRecord,
   loadSession,
   readSession,
 } from "./session";
-import type { Post, Session, SessionLocks, SessionStorage } from "./session";
-import { SAVE_KEY } from "./store";
+import type { Post, SessionLocks, SessionStorage } from "./session";
 
-const MOVE_PATH = "/functions/v1/jeu/demenagement";
-const LOCK_NAME = "o27.session";
+export const MOVE_PATH = "/functions/v1/jeu/demenagement";
+/** La valeur de `STAY_KEY` quand la partie reste ici. */
+const STAYING = "1";
 
 /** Ce que l'ancienne adresse décide. */
 export type FormerOutcome =
@@ -46,32 +52,20 @@ export type FormerOutcome =
   /** Le serveur n'a pas répondu : on ne sait pas encore où est la partie, rien ne s'ouvre. */
   | { readonly kind: "unreachable" };
 
-/** Ce que la nouvelle adresse a obtenu. */
-export type HomeOutcome =
-  | { readonly kind: "none" }
-  | { readonly kind: "moved" }
-  | {
-      readonly kind: "failed";
-      readonly reason: "conflict" | "expired" | "network";
-      /** Le retour vers l'ancienne adresse, quand le serveur a annulé le code. */
-      readonly back: string | null;
-    };
-
 export interface FormerDeps {
   readonly storage: SessionStorage;
   readonly post: Post;
   readonly locks?: SessionLocks | undefined;
   readonly at: PageLocation;
   readonly referrer: string;
+  readonly now: () => number;
   /** Juste avant de partir : désabonner les notifications de cet appareil, si possible. */
   readonly beforeLeave?: ((access: string) => Promise<void>) | undefined;
 }
 
-export interface HomeDeps {
-  readonly storage: SessionStorage & Pick<Storage, "removeItem">;
-  readonly post: Post;
-  readonly locks?: SessionLocks | undefined;
-}
+const STAY: FormerOutcome = { kind: "stay" };
+const UNREACHABLE: FormerOutcome = { kind: "unreachable" };
+const go = (url: string): FormerOutcome => ({ kind: "go", url });
 
 async function statusOf(reply: Response): Promise<string | null> {
   const body: unknown = await reply.json();
@@ -82,39 +76,42 @@ async function statusOf(reply: Response): Promise<string | null> {
 function restore(storage: SessionStorage, pending: PendingMove): FormerOutcome {
   storage.setItem(SESSION_KEY, JSON.stringify(pending.session));
   storage.setItem(MOVE_KEY, "");
-  storage.setItem(STAY_KEY, "1");
-  return { kind: "stay" };
+  storage.setItem(STAY_KEY, STAYING);
+  return STAY;
 }
 
-/** Partir : la session d'ici ne doit plus servir, elle est peut-être déjà ailleurs. */
-function leave(storage: SessionStorage, url: string, keepPending: boolean): FormerOutcome {
+/** La partie est partie : la session d'ici ne sert plus, on la suit. */
+function follow(storage: SessionStorage, pending: PendingMove): FormerOutcome {
   storage.setItem(SESSION_KEY, "");
-  if (!keepPending) storage.setItem(MOVE_KEY, "");
-  return { kind: "go", url };
+  storage.setItem(MOVE_KEY, "");
+  return go(pending.target);
 }
 
-/** Revenu à l'ancienne adresse après un départ : le serveur dit où est la partie. */
+/**
+ * Revenu à l'ancienne adresse après un départ : le serveur dit où est la partie. Le
+ * déménagement gardé n'est effacé que sur une issue sûre : partie, ou gardée ici.
+ */
 async function checkPending(deps: FormerDeps, pending: PendingMove): Promise<FormerOutcome> {
-  const { storage, at, referrer } = deps;
-  const arrival = homeUrl(at, referrer, `${ARRIVAL_PARAM}=${pending.code}`);
+  const arrival = withFragment(pending.target, ARRIVAL_PARAM, pending.code);
   let reply: Response;
   try {
     reply = await deps.post(MOVE_PATH, { reprendre: pending.code }, pending.session.access);
   } catch {
     // Pas de réseau : rien n'est décidé, on reposera la question.
-    return { kind: "unreachable" };
+    return UNREACHABLE;
   }
   // Le jeton confié a expiré : seule la nouvelle adresse peut encore demander. Si elle a
   // rapporté ce code annulé par le serveur, la session n'est jamais partie.
   if (reply.status === 401) {
-    const back = codeIn(at.hash, CANCELLED_PARAM);
-    return back === pending.code ? restore(storage, pending) : leave(storage, arrival, true);
+    const back = codeIn(deps.at.hash, CANCELLED_PARAM);
+    return back === pending.code ? restore(deps.storage, pending) : go(arrival);
   }
   const status = reply.ok ? await statusOf(reply).catch(() => null) : null;
-  if (status === null) return { kind: "unreachable" };
-  if (status === "kept") return restore(storage, pending);
-  if (status === "waiting") return leave(storage, arrival, true);
-  return leave(storage, homeUrl(at, referrer), false);
+  // Gardé ici, ou inconnu : un code pris reste connu tant que le compte existe, donc jamais pris.
+  if (status === "kept" || status === "unknown") return restore(deps.storage, pending);
+  if (status === "gone") return follow(deps.storage, pending);
+  if (status === "waiting") return go(arrival);
+  return UNREACHABLE;
 }
 
 /** Le code du serveur, s'il a la bonne forme. */
@@ -125,89 +122,64 @@ async function codeOf(reply: Response): Promise<string | null> {
   return typeof code === "string" && codeIn(`#c=${code}`, "c") !== null ? code : null;
 }
 
-/** Confier la partie au serveur et partir avec le code. Un échec laisse tout en place. */
-async function handOff(deps: FormerDeps): Promise<FormerOutcome> {
+/**
+ * L'empreinte de l'appareil d'arrivée est là : confier la partie au serveur pour cet appareil
+ * et partir avec le code. Un échec laisse la session en place, et on réessaiera.
+ */
+async function handOff(
+  deps: FormerDeps,
+  departure: Departure,
+  device: string,
+): Promise<FormerOutcome> {
   const { storage, post } = deps;
+  writeDeparture(storage, null);
   const stored = loadSession(storage, SESSION_KEY);
-  if (stored === null) return leave(storage, homeUrl(deps.at, deps.referrer), false);
+  if (stored === null) return go(departure.target);
   const renewed = await post(REFRESH_PATH, { refresh_token: stored.refresh }, null);
   // Session refusée : le jeu le dit lui-même et propose de la retrouver.
   if (renewed.status === 400 || renewed.status === 401) return { kind: "play" };
-  const fresh: Session | null = renewed.ok ? readSession(await renewed.json()) : null;
-  if (fresh === null) return { kind: "stay" };
+  const fresh = renewed.ok ? readSession(await renewed.json()) : null;
+  if (fresh === null) return STAY;
   storage.setItem(SESSION_KEY, JSON.stringify(fresh));
-  const code = await codeOf(await post(MOVE_PATH, { donner: fresh.refresh }, fresh.access));
-  if (code === null) return { kind: "stay" };
-  writePending(storage, { code, session: fresh });
-  storage.setItem(STAY_KEY, "");
-  const outcome = leave(storage, homeUrl(deps.at, deps.referrer, `${ARRIVAL_PARAM}=${code}`), true);
+  const reply = await post(MOVE_PATH, { donner: fresh.refresh, appareil: device }, fresh.access);
+  const code = await codeOf(reply);
+  if (code === null) return STAY;
+  // Le déménagement est gardé AVANT que la session ne soit oubliée : rien ne se perd en route.
+  writePending(storage, { code, session: fresh, target: departure.target });
+  storage.setItem(SESSION_KEY, "");
   // Les notifications de cette adresse se taisent : la nouvelle aura les siennes.
   await deps.beforeLeave?.(fresh.access).catch(() => undefined);
-  return outcome;
+  return go(withFragment(departure.target, ARRIVAL_PARAM, code));
 }
 
-/** À l'ancienne adresse, avant que le jeu ne s'ouvre. */
-export async function leaveFormer(deps: FormerDeps): Promise<FormerOutcome> {
-  const pending = readPending(deps.storage);
+/** Sous le verrou : ce que la page doit faire, relu dans le stockage de l'appareil. */
+async function decide(deps: FormerDeps): Promise<FormerOutcome> {
+  const { storage, at } = deps;
+  const pending = readPending(storage);
   if (pending !== null) return checkPending(deps, pending);
-  if (loadSession(deps.storage, SESSION_KEY) === null) {
-    return leave(deps.storage, homeUrl(deps.at, deps.referrer), false);
+  if (loadSession(storage, SESSION_KEY) === null) return go(homeUrl(at, deps.referrer));
+  if (storage.getItem(STAY_KEY) === STAYING) return STAY;
+  const departure = readDeparture(storage);
+  const device = codeIn(at.hash, DEVICE_PARAM);
+  if (departure !== null && device !== null) return handOff(deps, departure, device);
+  if (departure !== null && deps.now() - departure.at > DEPART_MS) {
+    // Parti chercher l'appareil d'arrivée, jamais revenu : on reste, le joueur relancera.
+    writeDeparture(storage, null);
+    storage.setItem(STAY_KEY, STAYING);
+    return STAY;
   }
-  if (deps.storage.getItem(STAY_KEY) === "1") return { kind: "stay" };
-  const run = (): Promise<FormerOutcome> =>
-    handOff(deps).catch((): FormerOutcome => ({ kind: "stay" }));
-  // Un seul onglet à la fois touche à la session (le même verrou que `session.ts`).
-  return deps.locks === undefined ? run() : deps.locks.request(LOCK_NAME, run);
-}
-
-/** La réponse de `prendre`, avec le jeton qui l'a demandée. */
-async function take(
-  deps: HomeDeps,
-  code: string,
-): Promise<{ readonly reply: Response; readonly token: string }> {
-  const keeper = createSessionKeeper({ storage: deps.storage, post: deps.post, locks: deps.locks });
-  const current = keeper.current() ?? (await keeper.renew());
-  const reply = await deps.post(MOVE_PATH, { prendre: code }, current.access);
-  if (reply.status !== 401) return { reply, token: current.access };
-  const renewed = await keeper.renew();
-  return {
-    reply: await deps.post(MOVE_PATH, { prendre: code }, renewed.access),
-    token: renewed.access,
-  };
-}
-
-/** La session reçue devient celle de l'appareil ; le compte d'ici, vide, s'en va. */
-async function settle(deps: HomeDeps, session: unknown, token: string): Promise<HomeOutcome> {
-  const moved = readSession(session);
-  if (moved === null) return { kind: "failed", reason: "network", back: null };
-  deps.storage.setItem(SESSION_KEY, JSON.stringify(moved));
-  // La partie gardée sur l'appareil était celle du compte d'ici : elle attend celle du serveur.
-  deps.storage.removeItem(SAVE_KEY);
-  // Le serveur a vérifié que ce compte n'avait rien (ni courriel, ni récolte). S'il reste, il
-  // garde une place dans un monde : on le supprime, et un échec n'est qu'un compte vide de plus.
-  await deps.post("/functions/v1/jeu/supprimer", { confirm: true }, token).catch(() => undefined);
-  return { kind: "moved" };
-}
-
-/** À la nouvelle adresse, avec le code apporté par le fragment (déjà effacé de l'adresse). */
-export async function arriveHome(deps: HomeDeps, code: string): Promise<HomeOutcome> {
-  const network: HomeOutcome = { kind: "failed", reason: "network", back: null };
-  try {
-    const { reply, token } = await take(deps, code);
-    if (!reply.ok) return network;
-    const body: unknown = await reply.json();
-    const status = isRecord(body) ? body.status : null;
-    if (status === "moved" && isRecord(body)) return await settle(deps, body.session, token);
-    if (status === "same") return { kind: "moved" };
-    if (status === "conflict") return { kind: "failed", reason: "conflict", back: backUrl(code) };
-    if (status === "expired" || status === "cancelled") {
-      return { kind: "failed", reason: "expired", back: backUrl(code) };
-    }
-    return { kind: "none" };
-  } catch {
-    // Pas de réseau, ou une réponse illisible : la fenêtre propose de réessayer.
-    return network;
+  // Un autre onglet est déjà parti : on le suit, la nouvelle adresse rendra la même empreinte.
+  if (departure === null) {
+    writeDeparture(storage, { at: deps.now(), target: homeUrl(at, deps.referrer) });
   }
+  return go(askUrl(at.hostname));
+}
+
+/** À l'ancienne adresse, avant que le jeu ne s'ouvre. Une panne laisse la partie ici. */
+export function leaveFormer(deps: FormerDeps): Promise<FormerOutcome> {
+  const run = (): Promise<FormerOutcome> => decide(deps).catch((): FormerOutcome => STAY);
+  // Un seul onglet à la fois touche à la session (le verrou de `session.ts`).
+  return deps.locks === undefined ? run() : deps.locks.request(SESSION_LOCK, run);
 }
 
 /** L'abonnement aux notifications de cet appareil, tel que le navigateur le donne. */

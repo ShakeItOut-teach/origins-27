@@ -4,18 +4,20 @@ import type { ClosingStats } from "../game/closing-stats";
 import type { GameStats } from "../game/community";
 import { AllianceStatsList } from "./AllianceStats";
 import { GestureStatsList } from "./GestureStats";
+import { MoveStatsList } from "./MoveStats";
 import { NotifyStatsList } from "./NotifyStats";
 
 /**
  * La vie de la saison sur l'écran du gardien : ses alliances, sa clôture, s'il y en a, puis
- * les gestes faits à l'écran, dont les onglets ouverts (ADR 0062), et les notifications (QV-20).
+ * les gestes faits à l'écran, dont les onglets ouverts (ADR 0062), les notifications (QV-20) et
+ * le déménagement vers la nouvelle adresse (ADR 0132).
  */
 export function SeasonStatsLists({
   t,
-  stats: { alliances, closing, gestures, notifications },
+  stats: { alliances, closing, gestures, notifications, moves },
 }: {
   readonly t: (key: TextKey) => string;
-  readonly stats: Pick<GameStats, "alliances" | "closing" | "gestures" | "notifications">;
+  readonly stats: Pick<GameStats, "alliances" | "closing" | "gestures" | "notifications" | "moves">;
 }) {
   return (
     <>
@@ -23,6 +25,7 @@ export function SeasonStatsLists({
       {closing !== null && <ClosingStatsList t={t} closing={closing} />}
       {gestures !== null && <GestureStatsList t={t} gestures={gestures} />}
       <NotifyStatsList t={t} notifications={notifications} />
+      <MoveStatsList t={t} moves={moves} />
     </>
   );
 }

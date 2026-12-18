@@ -1,13 +1,24 @@
 import { describe, expect, it } from "vitest";
 import {
-  FORMER_ORIGIN,
+  ARRIVAL_KEY,
+  DEPART_KEY,
   HOME_ORIGIN,
   MOVE_KEY,
+  askUrl,
+  askingHostIn,
   backUrl,
   codeIn,
+  deviceCrypto,
+  deviceUrl,
   homeUrl,
   isFormerHost,
+  readArrival,
+  readDeparture,
   readPending,
+  toB64url,
+  withFragment,
+  writeArrival,
+  writeDeparture,
   writePending,
 } from "./newAddress";
 
@@ -48,6 +59,14 @@ describe("les adresses du jeu (ADR 0132)", () => {
     expect(codeIn(`#demenagement=${CODE}x`, "demenagement")).toBeNull();
     expect(codeIn("", "demenagement")).toBeNull();
   });
+
+  it("seule une ancienne adresse du jeu peut demander l'empreinte de l'appareil", () => {
+    expect(askingHostIn("#demenagement-depuis=origins-27.pages.dev")).toBe("origins-27.pages.dev");
+    expect(askingHostIn("#demenagement-depuis=www.origins27.com")).toBe("www.origins27.com");
+    expect(askingHostIn("#demenagement-depuis=piege.example")).toBeNull();
+    expect(askingHostIn("#demenagement-depuis=origins27.com")).toBeNull();
+    expect(askingHostIn("")).toBeNull();
+  });
 });
 
 describe("la même page à la nouvelle adresse", () => {
@@ -71,23 +90,38 @@ describe("la même page à la nouvelle adresse", () => {
   });
 
   it("le code va dans le fragment ; un vieux fragment de déménagement ne suit jamais", () => {
-    expect(homeUrl(at("?s=x", "#y"), "", `demenagement=${CODE}`)).toBe(
+    expect(withFragment(homeUrl(at("?s=x", "#y"), ""), "demenagement", CODE)).toBe(
       `https://origins27.com/?s=x#demenagement=${CODE}`,
     );
     expect(homeUrl(at("", `#demenagement-annule=${CODE}`), "")).toBe("https://origins27.com/");
   });
 
-  it("le retour vers l'ancienne adresse rapporte le code annulé", () => {
-    expect(backUrl(CODE)).toBe(`${FORMER_ORIGIN}/#demenagement-annule=${CODE}`);
+  it("les allers et retours entre les deux adresses", () => {
+    expect(askUrl("www.origins27.com")).toBe(
+      "https://origins27.com/#demenagement-depuis=www.origins27.com",
+    );
+    expect(deviceUrl("origins-27.pages.dev", CODE)).toBe(
+      `https://origins-27.pages.dev/#demenagement-appareil=${CODE}`,
+    );
+    expect(backUrl("www.origins27.com", CODE)).toBe(
+      `https://www.origins27.com/#demenagement-annule=${CODE}`,
+    );
   });
 });
 
 describe("le déménagement gardé par l'ancienne adresse", () => {
   it("se relit tel quel", () => {
     const storage = memory();
-    const pending = { code: CODE, session: { access: "A1", refresh: "R1" } };
+    const pending = {
+      code: CODE,
+      session: { access: "A1", refresh: "R1" },
+      target: "https://origins27.com/?s=x",
+    };
     writePending(storage, pending);
     expect(readPending(storage)).toEqual(pending);
+    // Une page d'arrivée qui ne serait pas celle du jeu : la page d'accueil du jeu.
+    storage.setItem(MOVE_KEY, JSON.stringify({ ...pending, target: "https://piege.example/" }));
+    expect(readPending(storage)?.target).toBe("https://origins27.com/");
   });
 
   it("absent, vidé, abîmé ou mal formé : aucun", () => {
@@ -104,5 +138,79 @@ describe("le déménagement gardé par l'ancienne adresse", () => {
       storage.setItem(MOVE_KEY, kept);
       expect(readPending(storage), kept).toBeNull();
     }
+  });
+});
+
+/** Un stockage que le navigateur refuse : chaque accès lève une erreur. */
+const blocked = {
+  getItem: (): string | null => {
+    throw new Error("refusé");
+  },
+  setItem: (): void => {
+    throw new Error("refusé");
+  },
+};
+
+describe("le départ et l'arrivée gardés (règle F-19 : absents, abîmés, refusés)", () => {
+  it("le départ se relit tel quel, et s'efface", () => {
+    const storage = memory();
+    writeDeparture(storage, { at: 12, target: "https://origins27.com/" });
+    expect(readDeparture(storage)).toEqual({ at: 12, target: "https://origins27.com/" });
+    writeDeparture(storage, null);
+    expect(readDeparture(storage)).toBeNull();
+    for (const kept of [
+      "{",
+      "[]",
+      JSON.stringify({ at: "12", target: "https://origins27.com/" }),
+    ]) {
+      storage.setItem(DEPART_KEY, kept);
+      expect(readDeparture(storage), kept).toBeNull();
+    }
+    storage.setItem(DEPART_KEY, JSON.stringify({ at: 1, target: "https://piege.example/" }));
+    expect(readDeparture(storage)).toBeNull();
+  });
+
+  it("l'arrivée se relit telle quelle, avec ou sans code, et s'efface", () => {
+    const storage = memory();
+    expect(readArrival(storage)).toBeNull();
+    const arrival = { device: CODE, from: "origins-27.pages.dev", code: null };
+    writeArrival(storage, arrival);
+    expect(readArrival(storage)).toEqual(arrival);
+    writeArrival(storage, { ...arrival, code: CODE });
+    expect(readArrival(storage)?.code).toBe(CODE);
+    writeArrival(storage, null);
+    expect(readArrival(storage)).toBeNull();
+    for (const kept of [
+      "{",
+      JSON.stringify({ device: "court", from: "origins-27.pages.dev" }),
+      JSON.stringify({ device: CODE, from: "piege.example" }),
+      JSON.stringify({ device: CODE }),
+    ]) {
+      storage.setItem(ARRIVAL_KEY, kept);
+      expect(readArrival(storage), kept).toBeNull();
+    }
+    storage.setItem(ARRIVAL_KEY, JSON.stringify({ ...arrival, code: "abîmé" }));
+    expect(readArrival(storage)).toEqual(arrival);
+  });
+
+  it("un stockage refusé se lit comme vide, sans lever d'erreur", () => {
+    expect(readPending(blocked)).toBeNull();
+    expect(readDeparture(blocked)).toBeNull();
+    expect(readArrival(blocked)).toBeNull();
+  });
+});
+
+describe("le secret de l'appareil et son empreinte", () => {
+  it("base64url sans remplissage", () => {
+    expect(toB64url(new Uint8Array([251, 255, 191]))).toBe("-_-_");
+    expect(toB64url(new Uint8Array([1]))).toBe("AQ");
+  });
+
+  it("l'empreinte est le SHA-256 en base64url, celle que le serveur recalcule", async () => {
+    const { digest, secret } = deviceCrypto(globalThis.crypto);
+    // SHA-256 de « abc » (FIPS 180-2).
+    expect(await digest("abc")).toBe("ungWv48Bz-pBQUDeXa4iI7ADYaOWF3qctBD_YfIAFa0");
+    expect(secret()).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(secret()).not.toBe(secret());
   });
 });

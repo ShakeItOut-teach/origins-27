@@ -1,446 +1,399 @@
-// Le déménagement vers la nouvelle adresse (ADR 0132), de bout en bout : deux stockages (un par
-// adresse, comme dans un vrai navigateur) et un faux serveur qui fait tourner les jetons comme
-// Supabase. Un jeton de renouvellement déjà servi, présenté de nouveau, fait tomber toute la
-// session : chaque essai vérifie que cela n'arrive jamais.
+// Le déménagement vers la nouvelle adresse (ADR 0132), de bout en bout : les pages des deux
+// adresses se chargent l'une l'autre comme dans un vrai navigateur (`addressWorld.fixture.ts`),
+// devant un faux serveur qui fait tourner les jetons comme Supabase. Chaque essai vérifie
+// qu'aucun jeton de renouvellement n'est jamais présenté deux fois.
 import { describe, expect, it } from "vitest";
-import { MOVE_KEY, STAY_KEY, readPending } from "./newAddress";
-import type { PageLocation } from "./newAddress";
-import { arriveHome, leaveFormer, silencePush } from "./newAddressMove";
-import type { FormerDeps, HomeDeps } from "./newAddressMove";
+import { moveAgain } from "../addressBoot";
+import { createWorld, urlOf } from "./addressWorld.fixture";
+import type { Visit } from "./addressWorld.fixture";
+import {
+  ARRIVAL_KEY,
+  DEPART_KEY,
+  MOVE_KEY,
+  STAY_KEY,
+  deviceCrypto,
+  readArrival,
+  readPending,
+} from "./newAddress";
+import { leaveFormer, silencePush } from "./newAddressMove";
 import { SESSION_KEY, loadSession } from "./session";
-import type { SessionLocks } from "./session";
 import { SAVE_KEY } from "./store";
 
-function memory(initial: Record<string, string> = {}) {
-  const items = new Map(Object.entries(initial));
-  return {
-    items,
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => {
-      items.set(key, value);
-    },
-    removeItem: (key: string) => {
-      items.delete(key);
-    },
-  };
+const OLD = "origins-27.pages.dev";
+const NEW = "origins27.com";
+const MINUTE = 60_000;
+
+function viewOf(visit: Visit) {
+  return visit.kind === "opened" ? (visit.boot?.view ?? null) : visit;
 }
 
-interface User {
-  readonly anonymous: boolean;
-  readonly harvests: number;
-  deleted: boolean;
-}
-interface Move {
-  readonly user: string;
-  readonly session: { readonly access: string; readonly refresh: string };
-  state: "attente" | "parti" | "annule";
-  by: string | null;
-  expired: boolean;
+/** Un joueur qui a une partie à l'ancienne adresse. */
+function withGame(world = createWorld()) {
+  const mine = world.server.player();
+  world.storageOf(OLD).setItem(SESSION_KEY, JSON.stringify(mine));
+  return { world, mine, me: world.server.userOf(mine.access) };
 }
 
-/** Le faux serveur : comptes, jetons, déménagements. */
-function server() {
-  let n = 0;
-  const users = new Map<string, User>();
-  const refreshes = new Map<string, { readonly user: string; live: boolean }>();
-  const accesses = new Map<string, { readonly user: string; expired: boolean }>();
-  const moves = new Map<string, Move>();
-  const s = {
-    users,
-    moves,
-    /** Les jetons servis présentés de nouveau : la session entière tomberait. */
-    reused: [] as string[],
-    down: false,
-    /** La prochaine réponse du jeu se perd en route, après avoir été traitée. */
-    loseNextReply: false,
-    calls: [] as string[],
-  };
-  const grant = (user: string) => {
-    n += 1;
-    accesses.set(`A${String(n)}`, { user, expired: false });
-    refreshes.set(`R${String(n)}`, { user, live: true });
-    return { access_token: `A${String(n)}`, refresh_token: `R${String(n)}` };
-  };
-  const addUser = (anonymous: boolean, harvests = 0) => {
-    n += 1;
-    const id = `u${String(n)}`;
-    users.set(id, { anonymous, harvests, deleted: false });
-    return id;
-  };
-  const refresh = (token: unknown): [number, unknown] => {
-    const found = typeof token === "string" ? refreshes.get(token) : undefined;
-    if (found === undefined) return [400, {}];
-    if (!found.live) {
-      s.reused.push(String(token));
-      for (const other of refreshes.values()) if (other.user === found.user) other.live = false;
-      return [400, {}];
-    }
-    found.live = false;
-    return [200, grant(found.user)];
-  };
-  const disposable = (id: string) => {
-    const user = users.get(id);
-    return user !== undefined && user.anonymous && user.harvests === 0;
-  };
-  const take = (move: Move | undefined, caller: string): [number, unknown] => {
-    if (move === undefined) return [200, { status: "unknown" }];
-    if (move.state === "parti") {
-      return move.by === caller && !move.expired
-        ? [200, { status: "moved", session: move.session }]
-        : [200, { status: "gone" }];
-    }
-    if (move.state === "annule") return [200, { status: "cancelled" }];
-    if (move.expired) return ((move.state = "annule"), [200, { status: "expired" }]);
-    if (move.user === caller) return ((move.state = "parti"), [200, { status: "same" }]);
-    if (!disposable(caller)) return ((move.state = "annule"), [200, { status: "conflict" }]);
-    move.state = "parti";
-    move.by = caller;
-    return [200, { status: "moved", session: move.session }];
-  };
-  const keep = (move: Move | undefined, caller: string): [number, unknown] => {
-    if (move === undefined || move.user !== caller) return [200, { status: "unknown" }];
-    if (move.state === "parti") return [200, { status: "gone" }];
-    if (move.state === "attente" && !move.expired) return [200, { status: "waiting" }];
-    move.state = "annule";
-    return [200, { status: "kept" }];
-  };
-  const game = (route: string, body: Record<string, unknown>, caller: string, token: string) => {
-    if (route === "supprimer") {
-      const user = users.get(caller);
-      if (user !== undefined) user.deleted = true;
-      return [200, { deleted: true }] as [number, unknown];
-    }
-    if (route === "notifications") return [200, {}] as [number, unknown];
-    if (typeof body.donner === "string") {
-      for (const move of moves.values())
-        if (move.user === caller && move.state === "attente") move.state = "annule";
-      n += 1;
-      const code = `code${String(n)}`.padEnd(43, "x");
-      moves.set(code, {
-        user: caller,
-        session: { access: token, refresh: body.donner },
-        state: "attente",
-        by: null,
-        expired: false,
-      });
-      return [200, { code }] as [number, unknown];
-    }
-    if (typeof body.prendre === "string") return take(moves.get(body.prendre), caller);
-    return keep(moves.get(String(body.reprendre)), caller);
-  };
-  const answer = (path: string, body: unknown, token: string | null): [number, unknown] => {
-    const fields =
-      typeof body === "object" && body !== null ? (body as Record<string, unknown>) : {};
-    if (path === "/auth/v1/signup") return [200, grant(addUser(true))];
-    if (path.startsWith("/auth/v1/token")) return refresh(fields.refresh_token);
-    const access = token === null ? undefined : accesses.get(token);
-    const user = access === undefined ? undefined : users.get(access.user);
-    if (access === undefined || access.expired || user === undefined || user.deleted) {
-      return [401, { error: "auth" }];
-    }
-    return game(path.replace("/functions/v1/jeu/", ""), fields, access.user, token ?? "");
-  };
-  const post = (path: string, body: unknown, token: string | null): Promise<Response> => {
-    s.calls.push(path);
-    if (s.down) return Promise.reject(new TypeError("réseau"));
-    const [status, reply] = answer(path, body, token);
-    if (s.loseNextReply && path.includes("/jeu/")) {
-      s.loseNextReply = false;
-      return Promise.reject(new TypeError("réponse perdue"));
-    }
-    return Promise.resolve(new Response(JSON.stringify(reply), { status }));
-  };
-  /** Un joueur qui a déjà une session ; `harvests` : ce qu'il a récolté. */
-  const player = (anonymous = true, harvests = 0) => {
-    const granted = grant(addUser(anonymous, harvests));
-    return { access: granted.access_token, refresh: granted.refresh_token };
-  };
-  const expireAccess = (access: string) => {
-    const found = accesses.get(access);
-    if (found !== undefined) found.expired = true;
-  };
-  const userOf = (access: string) => accesses.get(access)?.user;
-  return { ...s, state: s, post, player, expireAccess, userOf };
-}
+/** Le code parti de l'ancienne adresse, lu dans l'adresse d'arrivée. */
+const codeIn = (url: string) => /#demenagement=([A-Za-z0-9_-]{43})$/.exec(url)?.[1] ?? "";
 
-const FORMER: PageLocation = {
-  hostname: "origins-27.pages.dev",
-  pathname: "/",
-  search: "",
-  hash: "",
-};
-
-function former(
-  srv: ReturnType<typeof server>,
-  storage: ReturnType<typeof memory>,
-  extra: Partial<FormerDeps> = {},
-) {
-  return { storage, post: srv.post, at: FORMER, referrer: "", ...extra };
+/** Aller de l'ancienne adresse jusqu'à l'adresse d'arrivée, sans la charger. */
+async function departFrom(world: ReturnType<typeof createWorld>, page = `https://${OLD}/`) {
+  const asked = await world.visit(page);
+  if (asked.kind !== "went") throw new Error("pas de départ");
+  const device = await world.visit(asked.url, page);
+  if (device.kind !== "went") throw new Error("pas d'empreinte");
+  const code = await world.visit(device.url, asked.url);
+  if (code.kind !== "went") throw new Error("pas de code");
+  return { asked: asked.url, device: device.url, arrival: code.url, code: codeIn(code.url) };
 }
-function home(srv: ReturnType<typeof server>, storage: ReturnType<typeof memory>): HomeDeps {
-  return { storage, post: srv.post };
-}
-const codeOf = (url: string) => /#demenagement=(.{43})$/.exec(url)?.[1] ?? "";
 
 describe("à l'ancienne adresse, sans partie", () => {
-  it("le visiteur part tout de suite, sans rien demander au serveur", async () => {
-    const srv = server();
-    const outcome = await leaveFormer({
-      ...former(srv, memory()),
-      at: { ...FORMER, pathname: "/decouvrir/", search: "?s=discord" },
+  it("le visiteur part tout de suite pour la même page, sans rien demander au serveur", async () => {
+    const world = createWorld();
+    expect(await world.visit(`https://${OLD}/decouvrir/?s=discord`)).toEqual({
+      kind: "went",
+      url: "https://origins27.com/decouvrir/?s=discord",
     });
-    expect(outcome).toEqual({ kind: "go", url: "https://origins27.com/decouvrir/?s=discord" });
-    expect(srv.state.calls).toEqual([]);
+    expect(world.server.state.calls).toEqual([]);
+    expect(world.storageOf(OLD).items.size).toBe(0);
+  });
+
+  it("le site qui l'a amené part avec lui, en ?s=", async () => {
+    const world = createWorld();
+    const went = await world.visit(`https://${OLD}/`, "https://www.google.com/search?q=o27");
+    expect(went).toMatchObject({ kind: "went" });
+    expect(went.kind === "went" && new URL(went.url).searchParams.get("s")).toBeTruthy();
   });
 });
 
 describe("le déménagement réussi", () => {
-  it("la partie part avec un code, et la nouvelle adresse la reprend, sans rien perdre", async () => {
-    const srv = server();
-    const mine = srv.player();
-    const me = srv.userOf(mine.access);
-    const old = memory({ [SESSION_KEY]: JSON.stringify(mine) });
-    const silenced: string[] = [];
-    const left = await leaveFormer({
-      ...former(srv, old),
-      beforeLeave: (access) => {
-        silenced.push(access);
-        return Promise.reject(new Error("pas de notifications"));
-      },
+  it("la partie suit, page par page, sans rien perdre ni rien laisser dans les adresses", async () => {
+    const { world, me } = withGame();
+    world.storageOf(NEW).setItem(SAVE_KEY, "{}");
+    world.pushes.set(OLD, {
+      endpoint: "https://push.test/ancien",
+      unsubscribe: () => Promise.resolve(true),
     });
-    expect(left.kind).toBe("go");
-    const url = left.kind === "go" ? left.url : "";
-    expect(url).toMatch(/^https:\/\/origins27\.com\/#demenagement=[A-Za-z0-9_-]{43}$/);
-    // L'ancienne adresse ne se sert plus de la session : elle l'a confiée.
-    expect(old.getItem(SESSION_KEY)).toBe("");
-    expect(readPending(old)?.code).toBe(codeOf(url));
-    expect(silenced).toHaveLength(1);
+    const { trail, last } = await world.travel(`https://${OLD}/?s=discord`);
+    expect(trail).toHaveLength(4);
+    expect(trail[1]).toBe(`https://${NEW}/#demenagement-depuis=${OLD}`);
+    expect(trail[2]).toMatch(
+      /^https:\/\/origins-27\.pages\.dev\/#demenagement-appareil=[\w-]{43}$/,
+    );
+    expect(trail[3]).toMatch(/^https:\/\/origins27\.com\/\?s=discord#demenagement=[\w-]{43}$/);
+    expect(viewOf(last)).toEqual({ kind: "moved" });
 
-    const fresh = memory({ [SAVE_KEY]: "{}" });
-    expect(await arriveHome(home(srv, fresh), codeOf(url))).toEqual({ kind: "moved" });
+    const fresh = world.storageOf(NEW);
     const moved = loadSession(fresh, SESSION_KEY);
-    expect(moved === null ? null : srv.userOf(moved.access)).toBe(me);
+    expect(moved === null ? null : world.server.userOf(moved.access)).toBe(me);
     expect(fresh.getItem(SAVE_KEY)).toBeNull();
+    expect(readArrival(fresh)).toBeNull();
+    // L'ancienne adresse a oublié la session ; ses notifications se sont tues avant le départ.
+    expect(world.storageOf(OLD).getItem(SESSION_KEY)).toBe("");
+    expect(world.server.state.calls.map((call) => call.path)).toContain(
+      "/functions/v1/jeu/notifications",
+    );
     // Le compte vide ouvert pour l'arrivée est supprimé ; le joueur garde le sien.
-    expect(
-      [...srv.users.entries()].filter(([, user]) => user.deleted).map(([id]) => id),
-    ).not.toContain(me);
-    expect([...srv.users.values()].filter((user) => user.deleted)).toHaveLength(1);
-    // La session sert à la nouvelle adresse : elle se renouvelle sans rien faire tomber.
-    expect(
-      (
-        await srv.post(
-          "/auth/v1/token?grant_type=refresh_token",
-          { refresh_token: moved?.refresh },
-          null,
-        )
-      ).status,
-    ).toBe(200);
+    const deleted = [...world.server.users].filter(([, user]) => user.deleted).map(([id]) => id);
+    expect(deleted).toHaveLength(1);
+    expect(deleted).not.toContain(me);
+    expect(await world.server.renews(moved?.refresh)).toBe(200);
 
-    // De retour à l'ancienne adresse : le serveur dit que la partie est partie ; on la suit.
-    expect(await leaveFormer(former(srv, old))).toEqual({
-      kind: "go",
-      url: "https://origins27.com/",
+    // De retour à l'ancienne adresse : la partie est partie, on la suit (même page).
+    expect(await world.visit(`https://${OLD}/`)).toEqual({
+      kind: "went",
+      url: `https://${NEW}/?s=discord`,
     });
-    expect(old.getItem(MOVE_KEY)).toBe("");
-    expect(await leaveFormer(former(srv, old))).toEqual({
-      kind: "go",
-      url: "https://origins27.com/",
-    });
-    expect(srv.state.reused).toEqual([]);
+    expect(world.storageOf(OLD).getItem(MOVE_KEY)).toBe("");
+    // Et la nouvelle adresse, rechargée, s'ouvre sans rien dire.
+    expect(await world.visit(`https://${NEW}/`)).toEqual({ kind: "opened", boot: null });
+    expect(world.server.state.reused).toEqual([]);
   });
 
-  it("une réponse perdue en route se redemande : la même session revient", async () => {
-    const srv = server();
-    const old = memory({ [SESSION_KEY]: JSON.stringify(srv.player()) });
-    const left = await leaveFormer(former(srv, old));
-    const code = codeOf(left.kind === "go" ? left.url : "");
-    const fresh = memory();
-    srv.state.loseNextReply = true;
-    expect(await arriveHome(home(srv, fresh), code)).toEqual({
+  it("réponse perdue, puis rechargement, puis 6 minutes : la partie arrive quand même", async () => {
+    const { world, me } = withGame();
+    const { arrival, code } = await departFrom(world);
+    world.server.state.loseNextReply = true;
+    expect(viewOf(await world.visit(arrival))).toEqual({
       kind: "failed",
       reason: "network",
       back: null,
     });
-    expect(await arriveHome(home(srv, fresh), code)).toEqual({ kind: "moved" });
-    expect(srv.state.reused).toEqual([]);
+    // Le code est gardé sur l'appareil jusqu'à une issue sûre.
+    expect(readArrival(world.storageOf(NEW))?.code).toBe(code);
+    world.advance(6 * MINUTE);
+    expect(viewOf(await world.visit(`https://${NEW}/`))).toEqual({ kind: "moved" });
+    const moved = loadSession(world.storageOf(NEW), SESSION_KEY);
+    expect(moved === null ? null : world.server.userOf(moved.access)).toBe(me);
+    expect(readArrival(world.storageOf(NEW))).toBeNull();
+    expect(await world.server.renews(moved?.refresh)).toBe(200);
+    expect(world.server.state.reused).toEqual([]);
   });
 
   it("déjà sur le même compte des deux côtés : rien à faire, rien de supprimé", async () => {
-    const srv = server();
-    const mine = srv.player(false);
-    const old = memory({ [SESSION_KEY]: JSON.stringify(mine) });
-    const left = await leaveFormer(former(srv, old));
-    const moves = [...srv.moves.values()];
-    const fresh = memory({ [SESSION_KEY]: JSON.stringify(moves[0]?.session) });
-    expect(await arriveHome(home(srv, fresh), codeOf(left.kind === "go" ? left.url : ""))).toEqual({
-      kind: "moved",
-    });
-    expect([...srv.users.values()].some((user) => user.deleted)).toBe(false);
+    const { world, mine } = withGame();
+    const { asked } = await departFrom(world);
+    expect(asked).toContain("demenagement-depuis");
+    // Le même joueur s'était déjà ouvert la nouvelle adresse avec la même session.
+    const pending = readPending(world.storageOf(OLD));
+    world.storageOf(NEW).setItem(SESSION_KEY, JSON.stringify(pending?.session ?? mine));
+    expect(
+      viewOf(await world.visit(`https://${NEW}/#demenagement=${pending?.code ?? ""}`)),
+    ).toEqual({ kind: "moved" });
+    expect([...world.server.users.values()].some((user) => user.deleted)).toBe(false);
+  });
+});
+
+describe("le secret de l'appareil d'arrivée", () => {
+  it("il reste sur l'appareil : seule son empreinte voyage, et il resert au même appareil", async () => {
+    const { world } = withGame();
+    const { device } = await departFrom(world);
+    const secret = readArrival(world.storageOf(NEW))?.device ?? "";
+    expect(secret).toMatch(/^[\w-]{43}$/);
+    expect(device).not.toContain(secret);
+    expect(device).toContain(await deviceCrypto(globalThis.crypto).digest(secret));
+    expect(JSON.stringify(world.storageOf(OLD).items.get(MOVE_KEY))).not.toContain(secret);
+    // Demandé deux fois (deux onglets) : le même secret, donc la même empreinte.
+    const again = await world.visit(`https://${NEW}/#demenagement-depuis=${OLD}`);
+    expect(again).toEqual({ kind: "went", url: device });
+    expect(world.storageOf(NEW).items.get(ARRIVAL_KEY)).toContain(secret);
+  });
+});
+
+describe("deux onglets en même temps", () => {
+  it("deux onglets de l'ancienne adresse, revenus ensemble : un seul code, le même pour les deux", async () => {
+    const { world } = withGame();
+    const asked = await world.visit(`https://${OLD}/`);
+    const device = asked.kind === "went" ? await world.visit(asked.url) : asked;
+    const url = device.kind === "went" ? device.url : "";
+    const [one, two] = await Promise.all([world.visit(url), world.visit(url)]);
+    expect(one).toMatchObject({ kind: "went" });
+    expect(two).toEqual(one);
+    const given = world.server.state.calls.filter(
+      (call) => typeof call.body === "object" && call.body !== null && "donner" in call.body,
+    );
+    expect(given).toHaveLength(1);
+    expect(world.locksOf(OLD).asked).toEqual(["o27.session", "o27.session", "o27.session"]);
+    expect(readPending(world.storageOf(OLD))?.code).toBe(
+      codeIn(one.kind === "went" ? one.url : ""),
+    );
   });
 
-  it("un autre onglet de l'ancienne adresse, pendant le départ, suit le même code", async () => {
-    const srv = server();
-    const old = memory({ [SESSION_KEY]: JSON.stringify(srv.player()) });
-    const left = await leaveFormer(former(srv, old));
-    const again = await leaveFormer(former(srv, old));
-    expect(again).toEqual(left);
-    expect(readPending(old)).not.toBeNull();
-  });
-
-  it("un seul onglet à la fois touche à la session", async () => {
-    const srv = server();
-    const old = memory({ [SESSION_KEY]: JSON.stringify(srv.player()) });
-    const asked: string[] = [];
-    const locks: SessionLocks = {
-      request: (name, run) => {
-        asked.push(name);
-        return run();
-      },
+  it("deux appels simultanés de l'ancienne adresse ne s'effacent pas l'un l'autre", async () => {
+    const { world } = withGame();
+    const { arrival, code } = await departFrom(world);
+    const storage = world.storageOf(OLD);
+    const deps = {
+      storage,
+      post: (path: string, body: unknown, token: string | null) =>
+        world.server.fetch(`https://jeu.test${path}`, {
+          body: JSON.stringify(body),
+          headers: token === null ? {} : { Authorization: `Bearer ${token}` },
+        }),
+      locks: world.locksOf(OLD),
+      at: { hostname: OLD, pathname: "/", search: "", hash: "" },
+      referrer: "",
+      now: () => world.clock.now,
     };
-    expect((await leaveFormer({ ...former(srv, old), locks })).kind).toBe("go");
-    expect(asked).toEqual(["o27.session"]);
+    const both = await Promise.all([leaveFormer(deps), leaveFormer(deps)]);
+    expect(both).toEqual([
+      { kind: "go", url: arrival },
+      { kind: "go", url: arrival },
+    ]);
+    expect(readPending(storage)?.code).toBe(code);
+  });
+
+  it("deux onglets de la nouvelle adresse : la partie n'est prise qu'une fois", async () => {
+    const { world, me } = withGame();
+    const { arrival } = await departFrom(world);
+    const [one, two] = await Promise.all([world.visit(arrival), world.visit(arrival)]);
+    expect([viewOf(one), viewOf(two)]).toContainEqual({ kind: "moved" });
+    const moved = loadSession(world.storageOf(NEW), SESSION_KEY);
+    expect(moved === null ? null : world.server.userOf(moved.access)).toBe(me);
+    expect(world.server.state.reused).toEqual([]);
+  });
+});
+
+describe("un lien piégé", () => {
+  it("un code fait avec la session d'un autre ne fait adopter sa partie à personne", async () => {
+    const world = createWorld();
+    // Le piégeur confie SA session pour SON appareil, et glisse le code dans un lien.
+    const pirate = world.server.player();
+    const { digest, secret } = deviceCrypto(globalThis.crypto);
+    const reply = await world.server.fetch("https://jeu.test/functions/v1/jeu/demenagement", {
+      body: JSON.stringify({ donner: pirate.refresh, appareil: await digest(secret()) }),
+      headers: { Authorization: `Bearer ${pirate.access}` },
+    });
+    const { code } = (await reply.json()) as { code: string };
+
+    // Un visiteur sans déménagement en cours : rien n'est envoyé, il garde sa partie.
+    const visitor = world.server.player();
+    world.storageOf(NEW).setItem(SESSION_KEY, JSON.stringify(visitor));
+    expect(await world.visit(`https://${NEW}/#demenagement=${code}`)).toEqual({
+      kind: "opened",
+      boot: null,
+    });
+    expect(
+      world.server.state.calls.filter((call) => call.path.endsWith("/demenagement")),
+    ).toHaveLength(1);
+    expect(loadSession(world.storageOf(NEW), SESSION_KEY)).toEqual(visitor);
+
+    // Un visiteur qui attend son propre déménagement : son secret ne prend pas ce code.
+    await world.visit(`https://${NEW}/#demenagement-depuis=${OLD}`);
+    expect(await world.visit(`https://${NEW}/#demenagement=${code}`)).toEqual({
+      kind: "opened",
+      boot: null,
+    });
+    expect(loadSession(world.storageOf(NEW), SESSION_KEY)).toEqual(visitor);
+    expect(world.server.moves.get(code)?.state).toBe("attente");
+  });
+
+  it("une empreinte d'appareil glissée dans l'ancienne adresse, sans départ, ne confie rien", async () => {
+    const { world } = withGame();
+    const went = await world.visit(`https://${OLD}/#demenagement-appareil=${"A".repeat(43)}`);
+    expect(went).toEqual({ kind: "went", url: `https://${NEW}/#demenagement-depuis=${OLD}` });
+    expect(world.server.state.calls).toEqual([]);
   });
 });
 
 describe("le déménagement qui échoue : la partie reste à l'ancienne adresse", () => {
-  it("code périmé : la fenêtre ramène à l'ancienne adresse, qui reprend sa partie", async () => {
-    const srv = server();
-    const mine = srv.player();
-    const old = memory({ [SESSION_KEY]: JSON.stringify(mine) });
-    const left = await leaveFormer(former(srv, old));
-    const code = codeOf(left.kind === "go" ? left.url : "");
-    const move = srv.moves.get(code);
-    if (move !== undefined) move.expired = true;
-    const arrived = await arriveHome(home(srv, memory()), code);
-    expect(arrived).toEqual({
-      kind: "failed",
-      reason: "expired",
-      back: `https://origins-27.pages.dev/#demenagement-annule=${code}`,
-    });
-    // Rejouer le code ne sert à rien.
-    expect((await arriveHome(home(srv, memory()), code)).kind).toBe("failed");
+  it("trop tard : la fenêtre ramène à l'ancienne adresse, qui reprend sa partie", async () => {
+    const { world, me } = withGame();
+    const { arrival, code } = await departFrom(world);
+    world.advance(6 * MINUTE);
+    const failed = viewOf(await world.visit(arrival));
+    const back = `https://${OLD}/#demenagement-annule=${code}`;
+    expect(failed).toEqual({ kind: "failed", reason: "expired", back });
+    expect(readArrival(world.storageOf(NEW))).toBeNull();
 
-    const back = await leaveFormer({
-      ...former(srv, old),
-      at: { ...FORMER, hash: `#demenagement-annule=${code}` },
-    });
-    expect(back).toEqual({ kind: "stay" });
-    const kept = loadSession(old, SESSION_KEY);
-    expect(kept === null ? null : srv.userOf(kept.access)).toBe(srv.userOf(mine.access));
-    expect(old.getItem(STAY_KEY)).toBe("1");
-    // La partie reste ici : on ne relance pas le déménagement tout seul.
-    expect(await leaveFormer(former(srv, old))).toEqual({ kind: "stay" });
-    expect(
-      (
-        await srv.post(
-          "/auth/v1/token?grant_type=refresh_token",
-          { refresh_token: kept?.refresh },
-          null,
-        )
-      ).status,
-    ).toBe(200);
-    expect(srv.state.reused).toEqual([]);
+    expect(viewOf(await world.visit(back))).toEqual({ kind: "stay" });
+    const kept = loadSession(world.storageOf(OLD), SESSION_KEY);
+    expect(kept === null ? null : world.server.userOf(kept.access)).toBe(me);
+    expect(world.storageOf(OLD).getItem(MOVE_KEY)).toBe("");
+    // La partie reste ici : pas de relance toute seule…
+    expect(viewOf(await world.visit(`https://${OLD}/`))).toEqual({ kind: "stay" });
+    // … jusqu'à « Emporter ma partie ».
+    const { browser, left } = world.tab(`https://${OLD}/`);
+    moveAgain(browser);
+    expect(await left).toEqual({ kind: "reloaded" });
+    expect(world.storageOf(OLD).getItem(STAY_KEY)).toBe("");
+    expect(await world.visit(`https://${OLD}/`)).toMatchObject({ kind: "went" });
+    expect(await world.server.renews(kept?.refresh)).toBe(200);
+    expect(world.server.state.reused).toEqual([]);
   });
 
   it("une vraie partie déjà ouverte à la nouvelle adresse n'est jamais écrasée", async () => {
-    const srv = server();
-    const old = memory({ [SESSION_KEY]: JSON.stringify(srv.player()) });
-    const left = await leaveFormer(former(srv, old));
-    const code = codeOf(left.kind === "go" ? left.url : "");
-    const there = srv.player(true, 12);
-    const fresh = memory({ [SESSION_KEY]: JSON.stringify(there) });
-    expect(await arriveHome(home(srv, fresh), code)).toMatchObject({
+    const { world } = withGame();
+    const there = world.server.player(true, 12);
+    world.storageOf(NEW).setItem(SESSION_KEY, JSON.stringify(there));
+    const { arrival } = await departFrom(world);
+    expect(viewOf(await world.visit(arrival))).toMatchObject({
       kind: "failed",
       reason: "conflict",
     });
-    expect(loadSession(fresh, SESSION_KEY)).toEqual(there);
+    expect(loadSession(world.storageOf(NEW), SESSION_KEY)).toEqual(there);
     // L'ancienne adresse, revenue avec son jeton encore valable : le serveur dit « gardée ».
-    expect(await leaveFormer(former(srv, old))).toEqual({ kind: "stay" });
-    expect([...srv.users.values()].some((user) => user.deleted)).toBe(false);
-    expect(srv.state.reused).toEqual([]);
+    expect(viewOf(await world.visit(`https://${OLD}/`))).toEqual({ kind: "stay" });
+    expect([...world.server.users.values()].some((user) => user.deleted)).toBe(false);
+    expect(world.server.state.reused).toEqual([]);
+  });
+
+  it("un code jamais pris, purgé au bout de 30 jours : inconnu, donc la partie est ici", async () => {
+    const { world, me } = withGame();
+    await departFrom(world);
+    world.advance(31 * 24 * 60 * MINUTE);
+    world.server.purge();
+    expect(viewOf(await world.visit(`https://${OLD}/`))).toEqual({ kind: "stay" });
+    const kept = loadSession(world.storageOf(OLD), SESSION_KEY);
+    expect(kept === null ? null : world.server.userOf(kept.access)).toBe(me);
   });
 
   it("le jeton confié a expiré : sans le code annulé rapporté, on ne reprend rien ici", async () => {
-    const srv = server();
-    const mine = srv.player();
-    const old = memory({ [SESSION_KEY]: JSON.stringify(mine) });
-    const left = await leaveFormer(former(srv, old));
-    const code = codeOf(left.kind === "go" ? left.url : "");
-    const pending = readPending(old);
-    srv.expireAccess(pending?.session.access ?? "");
-    // Un lien piégé qui porte un autre code ne fait rien reprendre.
-    const tricked = await leaveFormer({
-      ...former(srv, old),
-      at: { ...FORMER, hash: `#demenagement-annule=${"z".repeat(43)}` },
+    const { world } = withGame();
+    const { arrival, code } = await departFrom(world);
+    world.server.expireAccess(readPending(world.storageOf(OLD))?.session.access ?? "");
+    // Un lien qui porte un autre code annulé ne fait rien reprendre.
+    expect(await world.visit(`https://${OLD}/#demenagement-annule=${"z".repeat(43)}`)).toEqual({
+      kind: "went",
+      url: arrival,
     });
-    expect(tricked).toEqual({ kind: "go", url: `https://origins27.com/#demenagement=${code}` });
-    expect(readPending(old)?.code).toBe(code);
+    expect(readPending(world.storageOf(OLD))?.code).toBe(code);
     // La nouvelle adresse pose la question au serveur, avec ce code.
-    expect((await arriveHome(home(srv, memory()), code)).kind).toBe("moved");
-    expect(srv.state.reused).toEqual([]);
+    expect(viewOf(await world.visit(arrival))).toEqual({ kind: "moved" });
+    expect(world.server.state.reused).toEqual([]);
   });
 
   it("le serveur ne donne pas de code : on reste, la session est intacte, on réessaiera", async () => {
-    const srv = server();
-    const mine = srv.player();
-    const old = memory({ [SESSION_KEY]: JSON.stringify(mine) });
-    const post: typeof srv.post = (path, body, token) =>
-      path.includes("demenagement")
+    const { world } = withGame();
+    const asked = await world.visit(`https://${OLD}/`);
+    const device = asked.kind === "went" ? await world.visit(asked.url) : asked;
+    const fetch = world.server.fetch;
+    const failing: typeof fetch = (input, init) =>
+      urlOf(input).endsWith("/demenagement")
         ? Promise.resolve(new Response("{}", { status: 500 }))
-        : srv.post(path, body, token);
-    expect(await leaveFormer({ ...former(srv, old), post })).toEqual({ kind: "stay" });
-    expect(old.getItem(MOVE_KEY)).toBeNull();
-    const kept = loadSession(old, SESSION_KEY);
-    expect(
-      (
-        await srv.post(
-          "/auth/v1/token?grant_type=refresh_token",
-          { refresh_token: kept?.refresh },
-          null,
-        )
-      ).status,
-    ).toBe(200);
+        : fetch(input, init);
+    const stay = await world.visit(device.kind === "went" ? device.url : "", "", {
+      fetch: failing,
+    });
+    expect(viewOf(stay)).toEqual({ kind: "stay" });
+    expect(world.storageOf(OLD).getItem(MOVE_KEY)).toBeNull();
+    const kept = loadSession(world.storageOf(OLD), SESSION_KEY);
+    expect(await world.server.renews(kept?.refresh)).toBe(200);
     // Sans drapeau « reste » : la prochaine visite réessaie toute seule.
-    expect(old.getItem(STAY_KEY)).toBeNull();
+    expect(world.storageOf(OLD).getItem(STAY_KEY)).toBeNull();
+    expect(await world.visit(`https://${OLD}/`)).toMatchObject({ kind: "went" });
+  });
+
+  it("parti chercher l'appareil, jamais revenu : au bout de 2 minutes, on reste ici", async () => {
+    const { world } = withGame();
+    expect(await world.visit(`https://${OLD}/`)).toMatchObject({ kind: "went" });
+    // Revenu tout de suite (un autre onglet, un retour en arrière) : on repart chercher.
+    expect(await world.visit(`https://${OLD}/`)).toMatchObject({ kind: "went" });
+    world.advance(3 * MINUTE);
+    expect(viewOf(await world.visit(`https://${OLD}/`))).toEqual({ kind: "stay" });
+    expect(world.storageOf(OLD).getItem(DEPART_KEY)).toBe("");
   });
 
   it("une session refusée : le jeu s'ouvre ici et le dit lui-même", async () => {
-    const srv = server();
-    const old = memory({ [SESSION_KEY]: JSON.stringify({ access: "X", refresh: "inconnu" }) });
-    expect(await leaveFormer(former(srv, old))).toEqual({ kind: "play" });
+    const world = createWorld();
+    const session = JSON.stringify({ access: "X", refresh: "inconnu" });
+    world.storageOf(OLD).setItem(SESSION_KEY, session);
+    const { device } = await (async () => {
+      const asked = await world.visit(`https://${OLD}/`);
+      const found = asked.kind === "went" ? await world.visit(asked.url) : asked;
+      return { device: found.kind === "went" ? found.url : "" };
+    })();
+    expect(await world.visit(device)).toEqual({ kind: "opened", boot: null });
   });
 
-  it("pas de réseau à l'ancienne adresse : on reste, ou on attend de savoir", async () => {
-    const srv = server();
-    const old = memory({ [SESSION_KEY]: JSON.stringify(srv.player()) });
-    srv.state.down = true;
-    expect(await leaveFormer(former(srv, old))).toEqual({ kind: "stay" });
-    srv.state.down = false;
-    await leaveFormer(former(srv, old));
-    srv.state.down = true;
-    expect(await leaveFormer(former(srv, old))).toEqual({ kind: "unreachable" });
+  it("pas de réseau à l'ancienne adresse, revenue : on ne sait pas, rien ne s'ouvre", async () => {
+    const { world } = withGame();
+    await departFrom(world);
+    world.server.state.down = true;
+    expect(viewOf(await world.visit(`https://${OLD}/`))).toEqual({ kind: "unreachable" });
+    expect(readPending(world.storageOf(OLD))).not.toBeNull();
   });
 
   it("pas de réseau à l'arrivée : on propose de réessayer, puis ça marche", async () => {
-    const srv = server();
-    const old = memory({ [SESSION_KEY]: JSON.stringify(srv.player()) });
-    const left = await leaveFormer(former(srv, old));
-    const code = codeOf(left.kind === "go" ? left.url : "");
-    const fresh = memory();
-    srv.state.down = true;
-    expect(await arriveHome(home(srv, fresh), code)).toEqual({
-      kind: "failed",
-      reason: "network",
-      back: null,
-    });
-    srv.state.down = false;
-    expect(await arriveHome(home(srv, fresh), code)).toEqual({ kind: "moved" });
+    const { world } = withGame();
+    const { arrival } = await departFrom(world);
+    world.server.state.down = true;
+    const failed = await world.visit(arrival);
+    expect(viewOf(failed)).toEqual({ kind: "failed", reason: "network", back: null });
+    world.server.state.down = false;
+    const boot = failed.kind === "opened" ? failed.boot : null;
+    expect(await boot?.retry()).toEqual({ kind: "moved" });
   });
 
-  it("un code inconnu ou déjà pris par un autre : rien, le jeu s'ouvre normalement", async () => {
-    const srv = server();
-    expect(await arriveHome(home(srv, memory()), "q".repeat(43))).toEqual({ kind: "none" });
+  it("un code inconnu du serveur : rien, l'arrivée gardée s'efface, le jeu s'ouvre", async () => {
+    const world = createWorld();
+    await world.visit(`https://${NEW}/#demenagement-depuis=${OLD}`);
+    expect(await world.visit(`https://${NEW}/#demenagement=${"q".repeat(43)}`)).toEqual({
+      kind: "opened",
+      boot: null,
+    });
+    expect(readArrival(world.storageOf(NEW))).toBeNull();
   });
 });
 

@@ -17,6 +17,7 @@ import { readClosing } from "./closing-stats";
 import { readGestures } from "./gesture-stats";
 import { notifyServer } from "./notify";
 import type { NotifyServer } from "./notify";
+import { readMoveStats } from "./move-stats";
 import { readNotifyStats } from "./notify-stats";
 import { askPodium } from "./podium";
 import type { PodiumReply } from "./podium";
@@ -91,6 +92,8 @@ export interface GameStats {
   readonly gestures: ReturnType<typeof readGestures>;
   /** Les notifications sur le téléphone (QV-20) : par sorte ; `null` si le serveur ne les a pas données. */
   readonly notifications: ReturnType<typeof readNotifyStats>;
+  /** Le déménagement vers la nouvelle adresse (ADR 0132) ; `null` si le serveur ne l'a pas donné. */
+  readonly moves: ReturnType<typeof readMoveStats>;
 }
 
 /** Les combats entre humains : jour par jour, sur la dernière semaine. */
@@ -383,6 +386,7 @@ export function readStats(payload: unknown): GameStats | null {
     closing: readClosing(stats.cloture),
     gestures: readGestures(stats.gestes),
     notifications: readNotifyStats(stats.notifications),
+    moves: readMoveStats(stats.demenagements),
   };
 }
 
