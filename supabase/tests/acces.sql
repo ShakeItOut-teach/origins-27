@@ -4837,6 +4837,29 @@ begin
       public.lire_stats_demenagements('2000-01-01');
   end if;
 
+  -- Sans le secret de l'appareil (l'ancienne adresse, son jeton expiré, renvoie son code par la
+  -- nouvelle) : rien n'est pris ni donné, seule la fin du code est dite (règle F-06).
+  if public.prendre_demenagement(a, ailleurs, vierge, t + 4000) <> '{"etat":"deja"}'::jsonb then
+    raise exception 'ECHEC : sans le secret de l''appareil, un code pris n''est pas dit pris';
+  end if;
+  if public.prendre_demenagement(d, ailleurs, vierge, t + 4000) <> '{"etat":"annule"}'::jsonb then
+    raise exception 'ECHEC : sans le secret de l''appareil, un code annulé n''est pas dit annulé';
+  end if;
+  perform public.donner_demenagement(neuf, repeat('6', 64), ici, 'SECRET-F', t, 300000);
+  if public.prendre_demenagement(repeat('6', 64), ailleurs, vierge, t + 300000)
+    <> '{"etat":"expire"}'::jsonb then
+    raise exception 'ECHEC : sans le secret de l''appareil, un code périmé n''est pas dit périmé';
+  end if;
+  if (select etat <> 'annule' or secret <> '' or pris_par is not null
+      from public.demenagements where empreinte = repeat('6', 64)) then
+    raise exception 'ECHEC : un code périmé, demandé sans le secret, n''est pas annulé pour de bon';
+  end if;
+  if public.lire_stats_demenagements('2000-01-01')
+    <> '{"donne":6,"parti":1,"perime":3,"conflit":2}'::jsonb then
+    raise exception 'ECHEC : un code périmé demandé sans le secret n''est pas compté : %',
+      public.lire_stats_demenagements('2000-01-01');
+  end if;
+
   -- Une partie vierge (rien de récolté) laisse sa place ; le même compte n'a rien à faire.
   delete from public.demenagements;
   perform public.donner_demenagement(ancien, a, ici, 'SECRET-A', t, 300000);

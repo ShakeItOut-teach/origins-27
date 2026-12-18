@@ -8,9 +8,12 @@
  *     perdue en route ne fait jamais perdre la partie (le serveur rend la même, règle B-05).
  * Un code arrivé sans secret gardé ici n'est pas envoyé : c'est un lien que cet appareil n'a
  * pas demandé.
+ *   - `returnHome` : l'ancienne adresse, son jeton expiré, renvoie son code ; on demande au
+ *     serveur s'il est fini, même sans le secret (règle F-06). Sans le secret, le serveur ne
+ *     donne aucune session et ne laisse prendre aucun code.
  */
 import { MOVE_LOCK, backUrl, deviceUrl, readArrival, writeArrival } from "./newAddress";
-import type { Arrival } from "./newAddress";
+import type { Arrival, Returned } from "./newAddress";
 import { MOVE_PATH } from "./newAddressMove";
 import { SESSION_KEY, SESSION_LOCK, createSessionKeeper, isRecord, readSession } from "./session";
 import type { Post, SessionLocks, SessionStorage } from "./session";
@@ -92,8 +95,19 @@ async function settle(deps: HomeDeps, session: unknown, token: string): Promise<
   return { kind: "moved" };
 }
 
-/** Un code, avec le secret de l'appareil : son issue, ou une panne de réseau. */
-async function exchange(deps: HomeDeps, arrival: Arrival, code: string): Promise<HomeOutcome> {
+/** Les issues d'un code fini sans avoir été pris : la partie est restée à l'ancienne adresse. */
+const ENDED = new Set<unknown>(["conflict", "expired", "cancelled", "unknown"]);
+
+/**
+ * Un code, avec le secret de l'appareil : son issue, ou une panne de réseau. `returned` : un
+ * code renvoyé par l'ancienne adresse, qui attend qu'on lui dise s'il est fini.
+ */
+async function exchange(
+  deps: HomeDeps,
+  arrival: Arrival,
+  code: string,
+  returned = false,
+): Promise<HomeOutcome> {
   try {
     const { reply, token } = await take(deps, code, arrival.device);
     if (!reply.ok) return NETWORK;
@@ -102,6 +116,9 @@ async function exchange(deps: HomeDeps, arrival: Arrival, code: string): Promise
     if (status === "moved" && isRecord(body)) return await settle(deps, body.session, token);
     if (status === "same") return { kind: "moved" };
     const back = backUrl(arrival.from, code);
+    // Fini sans avoir été pris (ou purgé, donc jamais pris) : l'ancienne adresse reprend sa
+    // partie. Jamais un renvoi muet vers un jeu vide.
+    if (returned && ENDED.has(status)) return { kind: "go", url: back };
     if (status === "conflict") return { kind: "failed", reason: "conflict", back };
     if (status === "expired" || status === "cancelled") {
       return { kind: "failed", reason: "expired", back };
@@ -138,4 +155,25 @@ async function arrive(deps: HomeDeps, fresh: string | null): Promise<HomeOutcome
 /** À la nouvelle adresse, avec le code du fragment s'il y en a un. */
 export function arriveHome(deps: HomeDeps, fresh: string | null): Promise<HomeOutcome> {
   return withLock(deps.locks, MOVE_LOCK, () => arrive(deps, fresh));
+}
+
+/**
+ * À la nouvelle adresse, un code renvoyé par l'ancienne. Le secret gardé ici ne sert que pour ce
+ * code (ou une arrivée qui n'a pas encore reçu le sien) : présenté pour un autre code, il ferait
+ * redonner une session déjà servie. Sinon, un secret jetable, qui ne prend rien.
+ */
+export function returnHome(deps: HomeDeps, returned: Returned): Promise<HomeOutcome> {
+  return withLock(deps.locks, MOVE_LOCK, async () => {
+    const kept = readArrival(deps.storage);
+    const mine = kept !== null && (kept.code === null || kept.code === returned.code);
+    const device = mine ? kept.device : deps.secret();
+    const outcome = await exchange(
+      deps,
+      { device, from: returned.from, code: null },
+      returned.code,
+      true,
+    );
+    if (mine && outcome !== NETWORK) writeArrival(deps.storage, null);
+    return outcome;
+  });
 }

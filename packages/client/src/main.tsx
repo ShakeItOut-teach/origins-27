@@ -43,16 +43,23 @@ const root = createRoot(rootElement);
 
 // Le déménagement vers la nouvelle adresse (ADR 0132) passe avant tout : à l'ancienne adresse,
 // la page part pour la nouvelle avant d'avoir rien lu, rien créé ni rien demandé au serveur.
-// Pendant le transfert, une attente se voit (chargée à la demande).
+// Pendant le transfert, une attente se voit (chargée à la demande). Arrivée après la fin du
+// transfert, elle ne recouvre pas le jeu ; jamais arrivée, le transfert continue sans elle (sa
+// durée est bornée, puis la fenêtre parle).
+let moving = true;
 const browser = browserSide(
   () => {
-    void import("./ui/AddressWait").then(({ AddressWait }) => {
-      root.render(<AddressWait lang={initialLang(window.localStorage, navigator.languages)} />);
-    });
+    void import("./ui/AddressWait")
+      .then(({ AddressWait }) => {
+        if (!moving) return;
+        root.render(<AddressWait lang={initialLang(window.localStorage, navigator.languages)} />);
+      })
+      .catch(() => undefined);
   },
   () => Date.now(),
 );
 const addressBoot = await settleAddress(SERVER, browser);
+moving = false;
 
 // D'où vient le joueur : on le lit avant de nettoyer l'adresse, et on ne retient que la première fois.
 const source = rememberSource(

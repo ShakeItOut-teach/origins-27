@@ -15,6 +15,8 @@ import {
   readArrival,
   readDeparture,
   readPending,
+  returnUrl,
+  returnedIn,
   toB64url,
   withFragment,
   writeArrival,
@@ -103,6 +105,19 @@ describe("la même page à la nouvelle adresse", () => {
     expect(deviceUrl("origins-27.pages.dev", CODE)).toBe(
       `https://origins-27.pages.dev/#demenagement-appareil=${CODE}`,
     );
+    const returned = returnUrl("https://origins27.com/?s=x#y", "origins-27.pages.dev", CODE);
+    expect(returned).toBe(
+      `https://origins27.com/?s=x#demenagement-retour=${CODE}&demenagement-de=origins-27.pages.dev`,
+    );
+    expect(returnedIn(new URL(returned).hash)).toEqual({
+      code: CODE,
+      from: "origins-27.pages.dev",
+    });
+    expect(returnedIn(`#demenagement-retour=${CODE}&demenagement-de=piege.example`)).toBeNull();
+    expect(returnedIn(`#demenagement-retour=${CODE}`)).toBeNull();
+    expect(
+      returnedIn("#demenagement-retour=court&demenagement-de=origins-27.pages.dev"),
+    ).toBeNull();
     expect(backUrl("www.origins27.com", CODE)).toBe(
       `https://www.origins27.com/#demenagement-annule=${CODE}`,
     );

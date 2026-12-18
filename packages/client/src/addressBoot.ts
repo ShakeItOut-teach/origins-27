@@ -19,6 +19,7 @@ import {
   homeUrl,
   isFormerHost,
   readArrival,
+  returnedIn,
 } from "./game/newAddress";
 import type { PageLocation } from "./game/newAddress";
 import type { PushHandle } from "./game/newAddressMove";
@@ -154,9 +155,17 @@ async function atHome(browser: Browser, post: Post, storage: Storage) {
     return never();
   }
   const code = codeIn(browser.location.hash, ARRIVAL_PARAM);
+  const returned = returnedIn(browser.location.hash);
   const once = async (): Promise<AddressView | null> => {
-    const outcome = await arrive.arriveHome(deps, code);
-    return outcome.kind === "none" || outcome.kind === "go" ? null : outcome;
+    const outcome = await (returned === null
+      ? arrive.arriveHome(deps, code)
+      : arrive.returnHome(deps, returned));
+    // Un code renvoyé, fini sans avoir été pris : l'ancienne adresse reprend sa partie.
+    if (outcome.kind === "go") {
+      browser.go(outcome.url);
+      return never();
+    }
+    return outcome.kind === "none" ? null : outcome;
   };
   const view = await once();
   return view === null ? null : { view, retry: async () => (await once()) ?? { kind: "moved" } };

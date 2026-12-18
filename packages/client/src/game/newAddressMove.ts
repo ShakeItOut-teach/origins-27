@@ -22,6 +22,7 @@ import {
   homeUrl,
   readDeparture,
   readPending,
+  returnUrl,
   withFragment,
   writeDeparture,
   writePending,
@@ -100,11 +101,13 @@ async function checkPending(deps: FormerDeps, pending: PendingMove): Promise<For
     // Pas de réseau : rien n'est décidé, on reposera la question.
     return UNREACHABLE;
   }
-  // Le jeton confié a expiré : seule la nouvelle adresse peut encore demander. Si elle a
-  // rapporté ce code annulé par le serveur, la session n'est jamais partie.
+  // Le jeton confié a expiré : seule la nouvelle adresse peut encore demander, même sans le
+  // secret de l'appareil (règle F-06). Si elle a rapporté ce code annulé par le serveur, la
+  // session n'est jamais partie.
   if (reply.status === 401) {
     const back = codeIn(deps.at.hash, CANCELLED_PARAM);
-    return back === pending.code ? restore(deps.storage, pending) : go(arrival);
+    if (back === pending.code) return restore(deps.storage, pending);
+    return go(returnUrl(pending.target, deps.at.hostname, pending.code));
   }
   const status = reply.ok ? await statusOf(reply).catch(() => null) : null;
   // Gardé ici, ou inconnu : un code pris reste connu tant que le compte existe, donc jamais pris.

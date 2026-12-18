@@ -90,11 +90,20 @@ function close(move: Move, to: Move["state"], status: string): Answer {
   return [200, { status }];
 }
 
+/** Sans le secret de l'appareil : rien n'est pris, seule la fin du code est dite (F-06). */
+function endOf(db: Db, move: Move): Answer {
+  if (move.state === "parti") return [200, { status: "gone" }];
+  if (move.state === "annule") return [200, { status: "cancelled" }];
+  if (move.expires > db.clock()) return [200, { status: "unknown" }];
+  return close(move, "annule", "expired");
+}
+
 /** `prendre_demenagement` : seul l'appareil attendu prend le code, une seule fois. */
 async function take(db: Db, body: Fields, caller: string): Promise<Answer> {
   const move = typeof body.prendre === "string" ? db.moves.get(body.prendre) : undefined;
   const device = typeof body.preuve === "string" ? await digest(body.preuve) : "";
-  if (move?.device !== device) return [200, { status: "unknown" }];
+  if (move === undefined) return [200, { status: "unknown" }];
+  if (move.device !== device) return endOf(db, move);
   if (move.state === "parti") {
     if (move.by === caller && move.secret && move.created > db.clock() - DAY) {
       return [200, { status: "moved", session: move.session }];

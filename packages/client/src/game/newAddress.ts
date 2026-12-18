@@ -49,6 +49,12 @@ export const DEVICE_PARAM = "demenagement-appareil";
 export const ARRIVAL_PARAM = "demenagement";
 /** Fragment vers l'ancienne adresse : le code, que le serveur a annulé. */
 export const CANCELLED_PARAM = "demenagement-annule";
+/**
+ * Fragment vers la nouvelle adresse : le code que l'ancienne renvoie quand son jeton a expiré
+ * (elle ne peut plus demander au serveur ce qu'il est devenu), avec l'adresse d'où il revient.
+ */
+export const RETURN_PARAM = "demenagement-retour";
+export const RETURN_FROM_PARAM = "demenagement-de";
 
 /** Combien de temps un départ vers la nouvelle adresse peut durer avant d'être dit manqué. */
 export const DEPART_MS = 2 * 60_000;
@@ -119,6 +125,19 @@ export function askingHostIn(hash: string): string | null {
   return value !== null && isFormerHost(value) ? value : null;
 }
 
+/** Un code renvoyé par l'ancienne adresse, et cette adresse. */
+export interface Returned {
+  readonly code: string;
+  readonly from: string;
+}
+
+/** Le code renvoyé par une ancienne adresse du jeu, s'il y en a un de la bonne forme. */
+export function returnedIn(hash: string): Returned | null {
+  const code = codeIn(hash, RETURN_PARAM);
+  const from = inHash(hash, RETURN_FROM_PARAM);
+  return code !== null && from !== null && isFormerHost(from) ? { code, from } : null;
+}
+
 /** Le fragment de la page, sans ce que le déménagement y met. */
 function ownHash(hash: string): string {
   return hash.includes(ARRIVAL_PARAM) ? "" : hash;
@@ -150,6 +169,11 @@ export function askUrl(from: string): string {
 /** L'empreinte de l'appareil, rapportée à l'ancienne adresse qui l'a demandée. */
 export function deviceUrl(from: string, print: string): string {
   return `https://${from}/#${DEVICE_PARAM}=${print}`;
+}
+
+/** Le code renvoyé à la nouvelle adresse `target` par l'ancienne, `from`. */
+export function returnUrl(target: string, from: string, code: string): string {
+  return `${withFragment(target, RETURN_PARAM, code)}&${RETURN_FROM_PARAM}=${from}`;
 }
 
 /** Le retour vers l'ancienne adresse, quand le serveur a annulé le code (il ne sert plus). */

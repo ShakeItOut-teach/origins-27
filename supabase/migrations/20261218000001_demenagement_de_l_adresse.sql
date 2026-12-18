@@ -161,7 +161,12 @@ $$;
 --                              la sienne ;
 --   { etat: 'expire' }         trop tard : le code est annulé ;
 --   { etat: 'annule' }, { etat: 'deja' } : rien à prendre ;
---   { etat: 'inconnu' }        pas de tel code pour cet appareil : rien ne change.
+--   { etat: 'inconnu' }        pas de tel code, ou un code en cours pour un autre appareil :
+--                              rien ne change.
+-- Sans le secret de l'appareil, aucune session n'est donnée ni aucun code pris ; seule la fin
+-- d'un code est dite (pris : 'deja' ; annulé : 'annule' ; périmé : 'expire', et il est annulé).
+-- C'est ce que demande l'ancienne adresse, par la nouvelle, quand son jeton a expiré : sans
+-- cela, une partie dont le déménagement a échoué resterait bloquée (règle F-06).
 create function public.prendre_demenagement (
   p_empreinte text,
   p_appareil text,
@@ -177,8 +182,22 @@ declare
 begin
   perform public.purger_demenagements(p_maintenant);
   select * into v from public.demenagements d where d.empreinte = p_empreinte for update;
-  -- Le code sans le secret de son appareil ne prouve rien : comme s'il n'existait pas.
-  if not found or v.appareil <> p_appareil then
+  if not found then
+    return jsonb_build_object('etat', 'inconnu');
+  end if;
+  -- Le code sans le secret de son appareil ne prend rien : on ne dit que s'il est fini.
+  if v.appareil <> p_appareil then
+    if v.etat = 'parti' then
+      return jsonb_build_object('etat', 'deja');
+    end if;
+    if v.etat = 'annule' then
+      return jsonb_build_object('etat', 'annule');
+    end if;
+    if v.expire <= p_maintenant then
+      update public.demenagements d set etat = 'annule', secret = '' where d.empreinte = p_empreinte;
+      perform public.compter_demenagement(p_maintenant, 'perime');
+      return jsonb_build_object('etat', 'expire');
+    end if;
     return jsonb_build_object('etat', 'inconnu');
   end if;
   if v.etat = 'parti' then

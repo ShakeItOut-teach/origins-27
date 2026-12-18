@@ -4,7 +4,7 @@
 // qu'aucun jeton de renouvellement n'est jamais présenté deux fois.
 import { describe, expect, it } from "vitest";
 import { moveAgain } from "../addressBoot";
-import { createWorld, urlOf } from "./addressWorld.fixture";
+import { createWorld, memory, urlOf } from "./addressWorld.fixture";
 import type { Visit } from "./addressWorld.fixture";
 import {
   ARRIVAL_KEY,
@@ -14,7 +14,9 @@ import {
   deviceCrypto,
   readArrival,
   readPending,
+  writeArrival,
 } from "./newAddress";
+import { returnHome } from "./newAddressArrive";
 import { leaveFormer, silencePush } from "./newAddressMove";
 import { SESSION_KEY, loadSession } from "./session";
 import { SAVE_KEY } from "./store";
@@ -311,16 +313,17 @@ describe("le déménagement qui échoue : la partie reste à l'ancienne adresse"
 
   it("le jeton confié a expiré : sans le code annulé rapporté, on ne reprend rien ici", async () => {
     const { world } = withGame();
-    const { arrival, code } = await departFrom(world);
+    const { code } = await departFrom(world);
     world.server.expireAccess(readPending(world.storageOf(OLD))?.session.access ?? "");
-    // Un lien qui porte un autre code annulé ne fait rien reprendre.
+    // Un lien qui porte un autre code annulé ne fait rien reprendre : le code est renvoyé.
+    const returned = `https://${NEW}/#demenagement-retour=${code}&demenagement-de=${OLD}`;
     expect(await world.visit(`https://${OLD}/#demenagement-annule=${"z".repeat(43)}`)).toEqual({
       kind: "went",
-      url: arrival,
+      url: returned,
     });
     expect(readPending(world.storageOf(OLD))?.code).toBe(code);
-    // La nouvelle adresse pose la question au serveur, avec ce code.
-    expect(viewOf(await world.visit(arrival))).toEqual({ kind: "moved" });
+    // La nouvelle adresse, qui attend ce déménagement, le prend avec son secret.
+    expect(viewOf(await world.visit(returned))).toEqual({ kind: "moved" });
     expect(world.server.state.reused).toEqual([]);
   });
 
@@ -423,5 +426,139 @@ describe("les notifications de l'ancienne adresse se taisent avant le départ", 
     expect(unsubscribed).toBe(1);
     await silencePush(() => Promise.resolve(null), post, "A1");
     expect(sent).toHaveLength(1);
+  });
+});
+
+describe("un échec, puis l'ancienne adresse rouverte bien plus tard (règle F-06)", () => {
+  const HOURS_2 = 2 * 60 * MINUTE;
+
+  /** Le jeton d'accès confié a expiré (une heure chez Supabase). */
+  function expireAccess(world: ReturnType<typeof createWorld>) {
+    world.server.expireAccess(readPending(world.storageOf(OLD))?.session.access ?? "");
+  }
+
+  it("trop tard, « Continuer », plus d'une heure : la partie est reprise, jamais perdue", async () => {
+    const { world, me } = withGame();
+    const { arrival, code } = await departFrom(world);
+    world.advance(6 * MINUTE);
+    // L'échec, puis « Continuer » : la nouvelle adresse a oublié l'arrivée.
+    expect(viewOf(await world.visit(arrival))).toMatchObject({ kind: "failed", reason: "expired" });
+    expect(readArrival(world.storageOf(NEW))).toBeNull();
+    world.advance(HOURS_2);
+    expireAccess(world);
+    const { trail, last } = await world.travel(`https://${OLD}/`);
+    expect(trail).toEqual([
+      `https://${OLD}/`,
+      `https://${NEW}/#demenagement-retour=${code}&demenagement-de=${OLD}`,
+      `https://${OLD}/#demenagement-annule=${code}`,
+    ]);
+    expect(viewOf(last)).toEqual({ kind: "stay" });
+    const kept = loadSession(world.storageOf(OLD), SESSION_KEY);
+    expect(kept === null ? null : world.server.userOf(kept.access)).toBe(me);
+    expect(await world.server.renews(kept?.refresh)).toBe(200);
+    // Et la fois suivante, la partie s'ouvre ici, sans aller-retour.
+    expect(viewOf(await world.visit(`https://${OLD}/`))).toEqual({ kind: "stay" });
+    expect(world.server.state.reused).toEqual([]);
+  });
+
+  it("un code jamais ouvert à la nouvelle adresse, périmé : annulé pour de bon, partie reprise", async () => {
+    const { world, me } = withGame();
+    await departFrom(world);
+    world.storageOf(NEW).clear();
+    world.advance(HOURS_2);
+    expireAccess(world);
+    const { last } = await world.travel(`https://${OLD}/`);
+    expect(viewOf(last)).toEqual({ kind: "stay" });
+    const kept = loadSession(world.storageOf(OLD), SESSION_KEY);
+    expect(kept === null ? null : world.server.userOf(kept.access)).toBe(me);
+    expect([...world.server.moves.values()].map((move) => move.state)).toEqual(["annule"]);
+    expect(world.server.state.reused).toEqual([]);
+  });
+
+  it("un conflit, « Continuer », plus d'une heure : chacune reste où elle est", async () => {
+    const { world, me } = withGame();
+    const there = world.server.player(true, 12);
+    world.storageOf(NEW).setItem(SESSION_KEY, JSON.stringify(there));
+    const { arrival } = await departFrom(world);
+    expect(viewOf(await world.visit(arrival))).toMatchObject({ reason: "conflict" });
+    world.advance(HOURS_2);
+    expireAccess(world);
+    expect(viewOf((await world.travel(`https://${OLD}/`)).last)).toEqual({ kind: "stay" });
+    const kept = loadSession(world.storageOf(OLD), SESSION_KEY);
+    expect(kept === null ? null : world.server.userOf(kept.access)).toBe(me);
+    expect(loadSession(world.storageOf(NEW), SESSION_KEY)).toEqual(there);
+    expect(world.server.state.reused).toEqual([]);
+  });
+
+  it("purgé au bout de 30 jours : inconnu, donc jamais pris, la partie est reprise", async () => {
+    const { world, me } = withGame();
+    const { arrival } = await departFrom(world);
+    world.advance(6 * MINUTE);
+    await world.visit(arrival);
+    world.advance(31 * 24 * 60 * MINUTE);
+    world.server.purge();
+    expireAccess(world);
+    expect(viewOf((await world.travel(`https://${OLD}/`)).last)).toEqual({ kind: "stay" });
+    const kept = loadSession(world.storageOf(OLD), SESSION_KEY);
+    expect(kept === null ? null : world.server.userOf(kept.access)).toBe(me);
+  });
+
+  it("la partie avait suivi : la nouvelle adresse s'ouvre sur elle, sans rien rendre", async () => {
+    const { world, me } = withGame();
+    const { trail } = await world.travel(`https://${OLD}/`);
+    expect(trail).toHaveLength(4);
+    world.advance(HOURS_2);
+    // L'ancienne adresse avait gardé de côté la session confiée ; son jeton a expiré.
+    world.server.expireAccess(readPending(world.storageOf(OLD))?.session.access ?? "");
+    const { last } = await world.travel(`https://${OLD}/`);
+    expect(last).toEqual({ kind: "opened", boot: null });
+    const moved = loadSession(world.storageOf(NEW), SESSION_KEY);
+    expect(moved === null ? null : world.server.userOf(moved.access)).toBe(me);
+    expect(await world.server.renews(moved?.refresh)).toBe(200);
+    expect(world.server.state.reused).toEqual([]);
+  });
+
+  it("le secret gardé pour un autre code n'est jamais présenté pour un code renvoyé", async () => {
+    const storage = memory({ [SESSION_KEY]: JSON.stringify({ access: "A1", refresh: "R1" }) });
+    const other = { device: "D".repeat(43), from: OLD, code: "K".repeat(43) };
+    writeArrival(storage, other);
+    const sent: unknown[] = [];
+    const post = (_path: string, body: unknown) => {
+      sent.push(body);
+      return Promise.resolve(new Response(JSON.stringify({ status: "gone" })));
+    };
+    const { digest } = deviceCrypto(globalThis.crypto);
+    const returned = { code: "C".repeat(43), from: OLD };
+    const outcome = await returnHome(
+      { storage, post, digest, secret: () => "S".repeat(43) },
+      returned,
+    );
+    expect(outcome).toEqual({ kind: "none" });
+    expect(sent).toEqual([{ prendre: returned.code, preuve: "S".repeat(43) }]);
+    expect(readArrival(storage)).toEqual(other);
+  });
+
+  it("un code renvoyé glissé dans un lien : rien n'est pris, le visiteur garde sa partie", async () => {
+    const world = createWorld();
+    const pirate = world.server.player();
+    const { digest, secret } = deviceCrypto(globalThis.crypto);
+    const reply = await world.server.fetch("https://jeu.test/functions/v1/jeu/demenagement", {
+      body: JSON.stringify({ donner: pirate.refresh, appareil: await digest(secret()) }),
+      headers: { Authorization: `Bearer ${pirate.access}` },
+    });
+    const { code } = (await reply.json()) as { code: string };
+    const visitor = world.server.player();
+    world.storageOf(NEW).setItem(SESSION_KEY, JSON.stringify(visitor));
+    const { last } = await world.travel(
+      `https://${NEW}/#demenagement-retour=${code}&demenagement-de=${OLD}`,
+    );
+    expect(last).toEqual({ kind: "opened", boot: null });
+    expect(loadSession(world.storageOf(NEW), SESSION_KEY)).toEqual(visitor);
+    expect(world.server.moves.get(code)?.state).toBe("attente");
+    // Une adresse de retour qui n'est pas celle du jeu : ignorée.
+    const elsewhere = await world.visit(
+      `https://${NEW}/#demenagement-retour=${code}&demenagement-de=piege.example`,
+    );
+    expect(elsewhere).toEqual({ kind: "opened", boot: null });
   });
 });

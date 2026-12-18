@@ -74,9 +74,17 @@ session (rotation des jetons de Supabase).
      est annulé pour de bon, et l'ancienne adresse reprend sa session. Elle ne relance pas le
      déménagement toute seule : le joueur le relance par « Emporter ma partie ».
    - Si le jeton confié a expiré (au-delà d'une heure), l'ancienne adresse ne peut plus demander :
-     elle ne reprend sa session que si la nouvelle lui rapporte ce même code, annulé par le
-     serveur (`#demenagement-annule=<code>`) ; sinon, elle renvoie le code à la nouvelle adresse,
-     qui pose la question pour elle.
+     elle renvoie le code à la nouvelle adresse
+     (`#demenagement-retour=<code>&demenagement-de=<ancienne adresse>`), qui pose la question
+     pour elle, même si elle n'attend plus ce déménagement (après un échec et « Continuer »).
+     Sans le secret de l'appareil, le serveur ne donne aucune session et ne laisse prendre aucun
+     code : il dit seulement si le code est fini (pris ; annulé ; périmé, et alors annulé pour de
+     bon). Fini sans avoir été pris, ou inconnu (purgé, donc jamais pris), la nouvelle adresse
+     rend aussitôt la main à l'ancienne avec le code annulé (`#demenagement-annule=<code>`),
+     qui reprend sa session et le dit. Pris, la nouvelle adresse s'ouvre sur la partie, qui y
+     est. Jamais un renvoi muet vers un jeu vide (règle F-06). Le secret gardé par la nouvelle
+     adresse n'est présenté que pour le code qu'il attend : pour un autre, il ferait redonner
+     une session déjà servie.
    - L'ancienne adresse n'oublie le déménagement en cours que sur une issue sûre : partie suivie
      (`gone`) ou reprise (`kept`).
    - Pas de réseau : rien n'est décidé. À l'ancienne adresse, la fenêtre bloque le jeu et propose
