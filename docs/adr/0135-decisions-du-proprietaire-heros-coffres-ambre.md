@@ -1,7 +1,8 @@
 # ADR 0135 — Les décisions du propriétaire : les héros, leurs coffres et l'ambre
 
 Date : 2026-12-19 · État : accepté ; l'effacement des niveaux de l'Emballeur et de
-l'Estomac, en attente ici (partie 6), est fait par l'ADR 0136. Décisions du propriétaire du
+l'Estomac, en attente ici (partie 6), est fait par l'ADR 0136 ; le prix des rangs 6 à 12
+(170 % par rang, partie 6) revient à 165 % par l'ADR 0141. Décisions du propriétaire du
 19/12/2026, prises dans la conversation de la session qui coordonne la refonte. Les chiffres
 marqués « à valider » sont des propositions de Claude, pas des décisions du propriétaire.
 

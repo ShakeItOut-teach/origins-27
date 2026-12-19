@@ -4206,3 +4206,99 @@ chantier (83 à 146 s avec la seule règle du prix) : son Noyau 2 finit plus tô
 de quoi payer la suite. Son filament est dehors pendant ce temps (jamais plus de 117 s sans
 chantier ni filament, cible 180). La saison, elle, ne bouge pas : sur la graine 4, la puissance à
 la fermeture reste à 58 825 (58 765 avec la seule règle du prix ; 62 820 avant l'ADR 0140).
+
+## 2026-12-19 — L'essai des cinq saisons : trois réglages (ADR 0141)
+
+**Les intentions.** Décisions du propriétaire sur le rapport de l'essai des cinq saisons (citées
+dans l'ADR 0141).
+
+1. Les rangs 6 à 12 ne retiennent plus la fin de saison : le joueur qui vient quatre fois par
+   jour sort des eaux avant la fermeture.
+2. La réserve tient une nuit (6 à 8 heures de production) pendant les dix premiers jours :
+   moins de retours à réserve pleine, rien de perdu le jour 11.
+3. Deux recherches un peu plus fortes, « pas trop juste pour ré équilibrer » : moins de
+   connexions des jours 11 à 24 où l'on attend l'ATP, sans rendre le pillage inutile.
+
+**Les changements.** `higherRanks.costGrowthPercent` 170 → 165 ; nouvelle règle
+`startReserve = { lastDay: 10, hours: 7 }` (réserve ordinaire + 7 h de production, jusqu'au
+jour 10) ; Enzymes +5 → **+6 %** par niveau ; Sobriété −2 → **−3 %** par niveau.
+
+**Comment c'est mesuré.** Robots `simulateHuman`, les cinq mondes du rapport du matin (graines 1 à
+5 ; mondes 11, 22, 33, 44, 55 ; places 3, 7, 12, 20, 31), saison entière. Assidu : 10 connexions
+de 5 min par jour, 2 pillages ; quatre fois : 4 connexions de 5 min, 1 pillage ; débutant :
+3 connexions de 4 min, aucun pillage. Chaque chiffre est changé en mémoire, seul puis avec les
+autres (script de l'atelier, hors dépôt). « Avant » est `main` 66eddf70 (avec le début fluide de
+l'ADR 0140). « Pleine » : l'ATP ou les lipides à 95 % ou plus à l'ouverture d'une connexion ;
+« depuis » : la moyenne, sur ces connexions-là, du temps passé réserve pleine. « Sans
+chantier » : aucune construction ni recherche lancée pendant la connexion.
+
+| Rythme   | Variante          | Tout au rang 20 (jour, 5 mondes) | APEX         | Pleine au retour J1-10 ; depuis | Sans chantier J11-24 | Morts de faim (saisons) |
+| -------- | ----------------- | -------------------------------- | ------------ | ------------------------------- | -------------------- | ----------------------- |
+| assidu   | avant             | 27, 27, 27, 26, 26               | 2/5 (J27)    | 67 % ; 1 h 43                   | 52 %                 | 752 (5/5)               |
+| assidu   | prix seul         | 24, 25, 24, 24, 24               | 5/5 (J25-26) | 74 % ; 1 h 44                   | 51 %                 | 780 (5/5)               |
+| assidu   | réserve seule     | 27, 26, 27, 26, 25               | 3/5 (J26-27) | 49 % ; 2 h 01                   | 55 %                 | 689 (5/5)               |
+| assidu   | recherches seules | 27, 26, 26, 26, 26               | 4/5 (J27)    | 68 % ; 1 h 43                   | 52 %                 | 1 132 (5/5)             |
+| assidu   | les trois         | 23, 23, 23, 23, 23               | 5/5 (J24-25) | 56 % ; 1 h 56                   | 51 %                 | 1 096 (5/5)             |
+| quatre   | avant             | jamais                           | 0/5          | 83 % ; 4 h 32                   | 0 %                  | 158 (2/5)               |
+| quatre   | prix seul         | 27, 25, 26, 27, 26               | 2/5 (J26-27) | 87 % ; 4 h 36                   | 0 %                  | 306 (3/5)               |
+| quatre   | réserve seule     | jamais                           | 0/5          | 71 % ; 4 h 37                   | 0 %                  | 247 (3/5)               |
+| quatre   | recherches seules | jamais                           | 0/5          | 83 % ; 4 h 32                   | 0 %                  | 0 (0/5)                 |
+| quatre   | les trois         | 26, 25, 26, 26, 25               | 5/5 (J26-27) | 76 % ; 4 h 42                   | 0 %                  | 91 (1/5)                |
+| débutant | avant             | jamais                           | 0/5          | 87 % ; 6 h 04                   | 0 %                  | 168 (2/5)               |
+| débutant | prix seul         | jamais                           | 0/5          | 88 % ; 6 h 10                   | 0 %                  | 86 (1/5)                |
+| débutant | réserve seule     | jamais                           | 0/5          | 81 % ; 5 h 39                   | 0 %                  | 235 (2/5)               |
+| débutant | recherches seules | jamais                           | 0/5          | 87 % ; 6 h 04                   | 0 %                  | 144 (2/5)               |
+| débutant | les trois         | 27 dans 3 mondes                 | 0/5          | 87 % ; 5 h 46                   | 0 %                  | 235 (2/5)               |
+
+Les connexions sans chantier des jours 11 à 24, pour l'assidu, décomposées :
+
+| Connexions des jours 11 à 24 (assidu) | Avant | Les trois |
+| ------------------------------------- | ----- | --------- |
+| sans chantier                         | 52 %  | 51 %      |
+| dont : file des chantiers pleine      | 13 %  | 21 %      |
+| dont : tout est déjà au rang 20       | 0 %   | 6 %       |
+| dont : attente d'ATP ou du Noyau      | 39 %  | 24 %      |
+| refus faute d'ATP pour un chantier    | 33 %  | 9 %       |
+
+Le jour 11, quand la réserve rétrécit : à la première connexion, le stock dépasse le nouveau
+plafond de 4,3 heures de production au plus (quatre fois par jour), 3,8 heures (débutant),
+jamais chez l'assidu. Il est gardé ; la production de cette ressource attend qu'il soit dépensé.
+
+Le monde des tests (`human.test.ts` : graine 7, monde 27, place 4) :
+
+| Robot                   | Avant : rang 20 ; APEX ; puissance | Les trois : rang 20 ; APEX ; puissance |
+| ----------------------- | ---------------------------------- | -------------------------------------- |
+| présent (10/j)          | J26 ; J27 ; 48 725                 | J23 ; J25 (1ᵉʳ) ; 94 855               |
+| grand pilleur (6 pill.) | J24 ; J25 ; 102 515                | J22 ; J24 (1ᵉʳ) ; 124 342              |
+| récolteur (0 pill.)     | jamais ; jamais ; 67 895           | jamais ; jamais ; 96 452               |
+| quatre fois par jour    | —                                  | J25 ; J26 (7ᵉ) ; 51 680                |
+
+**Les formes écartées.**
+
+- Réserve de départ en « au moins 7 heures de production » (le plus grand des deux) au lieu de
+  « 7 heures en plus » : la Vacuole sans effet visible sur l'ATP pendant presque dix jours, et
+  la réserve pleine au retour à 60 % (assidu) au lieu de 49 %. Six et huit heures, mesurées
+  dans cette forme-là : pleine au retour à 61 % et 58 % (assidu), le reste à un ou deux points
+  près ; sept est le milieu de la demande.
+- Enzymes +7 % ou +8 %, Sobriété −4 % : l'assidu passe premier du classement dans les cinq
+  mondes avec +8 % et −4 % ; trop fort pour « pas trop ».
+- Garder les dates de l'ADR 0108 en allongeant les rangs 13 à 20 (126 → 130 %) : présent J25,
+  sortie J26 ; grand pilleur J24, sortie J25 ; mais le joueur qui vient quatre fois par jour ne
+  sort plus (0/5) et la réserve du présent est pleine à 24 connexions sur 180 dès le jour 10
+  (cible 18). C'est l'autre voie de l'arbitrage demandé au propriétaire (ADR 0141).
+
+**Ce qui n'est pas atteint.**
+
+- Les connexions sans chantier des jours 11 à 24 ne baissent pas pour l'assidu (52 % → 51 %) :
+  l'attente d'ATP baisse nettement (39 % → 24 %), mais la file pleine et la cellule finie
+  prennent sa place. Le robot donne 85 % de sa production à son armée : l'ATP gagné fait naître
+  plus de cellules filles.
+- Le retour à réserve pleine des jours 1 à 10 baisse peu chez le débutant (87 % → 87 %) : il
+  n'a rien à acheter entre deux connexions, quelle que soit la taille de la réserve.
+- La cible de `human.test.ts` « sortie au plus tard le jour 27, aucune cellule morte de faim »,
+  essayée sur les cinq mondes : la sortie passe (5/5), pas la faim (l'assidu perd des cellules
+  dans les cinq saisons, autour de la crise du jour 19). Le test reste sur un seul monde.
+
+**À surveiller.** L'écart de puissance entre le grand pilleur et le récolteur se resserre (1,29
+au lieu de 1,51 ; le test demande plus de 1,25). Les dates des tests de l'ADR 0108 sont mises aux
+dates mesurées ; le propriétaire doit trancher (ADR 0141).
