@@ -77,6 +77,7 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   slideMove: "gesture.slideMove",
   slideWash: "gesture.slideWash",
   slideStain: "gesture.slideStain",
+  cellTable: "gesture.cellTable",
   tournamentSeen: "gesture.tournamentSeen",
   tournamentMeeting: "gesture.tournamentMeeting",
   geneGrid: "gesture.geneGrid",

@@ -1,7 +1,8 @@
 /**
  * Ce que le joueur choisit pour sa lame (ADR 0134) : la place de chaque organite, la couleur de
- * son lavis (l'un des six pigments, ou celle d'origine) et le fond de la lame (une coloration).
- * Rien de ce qui compte pour le jeu : c'est gardé sur l'appareil seulement. Une valeur absente, ancienne ou abîmée rend les choix de départ, et un
+ * son lavis (l'un des six pigments, ou celle d'origine), le fond de la lame (une coloration), et
+ * la vue de la Cellule (la lame, ou le tableau). Rien de ce qui compte pour le jeu : c'est gardé
+ * sur l'appareil seulement. Une valeur absente, ancienne ou abîmée rend les choix de départ, et un
  * appareil qui refuse d'écrire garde le choix le temps de l'ouverture (règle F-19).
  */
 import { ORGANELLE_IDS, PIGMENT_IDS } from "@o27/data";
@@ -11,16 +12,23 @@ import type { Layout } from "./slideLayout";
 
 /**
  * Arranger s'ouvre un peu après la lame, avec le bouton Améliorer (palier 2) : il y a alors
- * plusieurs organites à placer. Un élément déjà dans la table de déblocage : une ligne à lui
- * demanderait un tuto, et sa récompense (ADR 0134).
+ * plusieurs organites à placer. La bascule Lame / Tableau vient avec la file des chantiers
+ * (palier 4), quand la lame en porte assez pour qu'une liste aide. Deux éléments déjà dans la
+ * table de déblocage : une ligne à eux demanderait un tuto chacun, et sa récompense (ADR 0134).
  */
 export const ARRANGE_OPENS_WITH: UiElementId = "upgradeButton";
+export const TABLE_OPENS_WITH: UiElementId = "buildQueue";
 
 export const SLIDE_LOOK_KEY = "o27.lame.v1";
+export const CELL_VIEW_KEY = "o27.cellule-vue.v1";
 
 /** Les fonds de la lame : sans coloration, puis trois colorations de laboratoire. */
 export const STAINS = ["plain", "gram", "methylene", "eosin"] as const;
 export type Stain = (typeof STAINS)[number];
+
+/** Les deux vues de la Cellule : la lame (le monde), ou le tableau, en lignes. */
+export const CELL_VIEWS = ["world", "table"] as const;
+export type CellView = (typeof CELL_VIEWS)[number];
 
 export interface SlideLook {
   readonly layout: Layout;
@@ -79,6 +87,41 @@ export function saveSlideLook(storage: Shelf, look: SlideLook): boolean {
   } catch {
     return false;
   }
+}
+
+/** La vue gardée : la lame, sauf si le joueur a choisi le tableau. */
+export function readCellView(storage: Shelf): CellView {
+  try {
+    return storage.getItem(CELL_VIEW_KEY) === "table" ? "table" : "world";
+  } catch {
+    return "world";
+  }
+}
+
+export function saveCellView(storage: Shelf, view: CellView): boolean {
+  try {
+    storage.setItem(CELL_VIEW_KEY, view);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Ce que montre l'onglet Cellule : la bascule et le tableau n'existent qu'une fois débloqués. */
+export interface CellParts {
+  /** La bascule Lame ⇄ Tableau. */
+  readonly switch: boolean;
+  /** Le tableau, à la place de la lame. */
+  readonly table: boolean;
+  /** La lame sous les yeux. */
+  readonly slide: boolean;
+}
+
+/** `shown` : la Cellule ouverte, sur sa lame ; `switchable` : la bascule est débloquée. */
+export function cellParts(shown: boolean, switchable: boolean, view: CellView): CellParts {
+  const withView = shown && switchable;
+  const table = withView && view === "table";
+  return { switch: withView, table, slide: shown && !table };
 }
 
 /** Le fond d'une lame : sa teinte, le jeton de sa coloration, posée sur la lame et sa pastille. */

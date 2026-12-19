@@ -11,8 +11,11 @@ import type { Movable } from "../game/slideLayout";
 import { SLIDE_LOOK_DEFAULT } from "../game/slideLook";
 import { isOrganelleOpen, isVisible } from "../game/unlock";
 import { CellStage } from "./CellStage";
+import { CellViewSwitch } from "./CellViewSwitch";
+import { OrganelleGlyph } from "./OrganelleGlyph";
 import { SlideLayer } from "./SlideLayer";
 import { SlideOrganelle } from "./SlideOrganelle";
+import { SlideTable } from "./SlideTable";
 
 /**
  * La lame de la cellule (ADR 0134) : la cellule vivante au milieu, les organites gravés autour,
@@ -174,5 +177,26 @@ describe("un organite sur la lame", () => {
     expect(drawn(undefined, 0.25)).toContain("--done:0.25");
     expect(drawn(undefined, 0.25)).toContain('class="slide-ink"');
     expect(drawn(undefined, null)).not.toContain("slide-ink");
+  });
+});
+
+describe("le tableau de la Cellule", () => {
+  it("la bascule dit la vue ouverte, à l'encre et à voix haute", () => {
+    const markup = renderToStaticMarkup(
+      createElement(CellViewSwitch, { lang: "fr", view: "table", onView: noop }),
+    );
+    expect(markup).toMatch(/aria-pressed="false"[^>]*data-testid="cell-view-world"/);
+    expect(markup).toMatch(/aria-pressed="true"[^>]*data-testid="cell-view-table"/);
+    expect(markup).toContain("Tableau");
+  });
+
+  it("une ligne de sommaire par organite ouvert, son niveau écrit", () => {
+    const state = player(SLOTS_TIER ?? 1);
+    const markup = renderToStaticMarkup(
+      createElement(SlideTable, { state, lang: "fr", onPick: noop, Glyph: OrganelleGlyph }),
+    );
+    const rows = markup.match(/class="slide-table-row"/g) ?? [];
+    expect(rows).toHaveLength(cellSlots(state).length);
+    expect(markup).toContain("Niv. 4");
   });
 });

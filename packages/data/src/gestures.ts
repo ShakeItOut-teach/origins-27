@@ -61,7 +61,7 @@ import { UPDATE_GESTURES } from "./updates";
  * montrée ; `geneTraitsSwap` : les deux traits croisés avant de prendre ses gènes (ADR 0112).
  * La lame de la Cellule (ADR 0134) : `slideArrange`, le mode Arranger ouvert ; `slideMove`, un
  * organite déplacé (glissé, posé sur une place libre ou aux flèches) ; `slideWash`, le lavis d'un
- * organite changé ; `slideStain`, le fond de la lame changé.
+ * organite changé ; `slideStain`, le fond de la lame changé ; `cellTable`, la vue Tableau ouverte.
  */
 export const GESTURES = [
   "goTo",
@@ -145,6 +145,7 @@ export const GESTURES = [
   "slideMove",
   "slideWash",
   "slideStain",
+  "cellTable",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,
