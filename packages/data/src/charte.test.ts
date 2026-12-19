@@ -271,3 +271,36 @@ describe("la voix de la charte", () => {
     expect(found).toEqual([]);
   });
 });
+
+/**
+ * G-34 : les mots que la charte bannit (dernière colonne du tableau, § 13), et leurs pendants
+ * anglais. Contrôlés dans les textes des tâches : quêtes du jour et tutos. Le reste des textes
+ * en compte encore (machine à construire pour eux, charte G-34).
+ */
+const BANNED_FR =
+  /(?<!\p{L})(expéditions?|sorties?|améliorations?|constructions?|bâtiments?|soldats?|troupes?|armées?|unités?|raids?|matériaux|caisses?|loot|farm(?:er)?|upgrades?|level|e-mail|mail|joueurs?|voisins?|paliers?)(?!\p{L})/iu;
+const BANNED_EN =
+  /(?<!\p{L})(expeditions?|outings?|troops?|soldiers?|army|armies|units?|buildings|raids?|materials|loot|crates?|players?|neighbou?rs?|e-mail)(?!\p{L})/iu;
+const isTask = (key: string): boolean => /^(quest|tuto)\./.test(key);
+
+describe("G-34 : les mots du jeu dans les textes des tâches", () => {
+  it("les quêtes et les tutos n'emploient aucun mot banni, en français et en anglais", () => {
+    const found: string[] = [];
+    for (const [set, texts] of ALL) {
+      const banned = set.startsWith("fr") ? BANNED_FR : BANNED_EN;
+      for (const [key, text] of Object.entries(texts)) {
+        const word = text === undefined || !isTask(key) ? null : banned.exec(withoutHoles(text));
+        if (word !== null) found.push(`${set}:${key} (${word[1] ?? ""})`);
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
+  it("le contrôle reconnaît un mot banni, et laisse passer les mots du jeu", () => {
+    expect(BANNED_FR.test("Ramenez 4 expéditions")).toBe(true);
+    expect(BANNED_FR.test("Constructions ou améliorations à terminer")).toBe(true);
+    expect(BANNED_EN.test("Bring back 4 expeditions")).toBe(true);
+    expect(BANNED_FR.test("Ramenez 4 récoltes. Chantiers à terminer : 2.")).toBe(false);
+    expect(BANNED_EN.test("Bring back 4 harvests. Worksites to finish: 2.")).toBe(false);
+  });
+});
