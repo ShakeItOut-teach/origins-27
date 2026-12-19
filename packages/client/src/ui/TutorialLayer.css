@@ -70,9 +70,9 @@
 [data-tuto-ring] {
   --tuto-ink: var(--prussian);
   --tuto-offset: 2px;
-  --tuto-hand-ink: var(--tuto-ink);
-  --tuto-hand-top: min(42%, calc(100% - 34px));
-  --tuto-hand-left: calc(100% - min(50%, 28px) - 14px);
+  --tuto-guide-ink: var(--tuto-ink);
+  --tuto-guide-top: min(42%, calc(100% - 34px));
+  --tuto-guide-left: calc(100% - min(50%, 28px) - 14px);
 }
 
 /*
@@ -92,9 +92,9 @@
 
 /* La cellule elle-même : le cadre passe hors de la couronne graduée, la main se pose sur elle. */
 .lens-canvas[data-tuto-ring] {
-  --tuto-hand-ink: var(--plate-prussian);
-  --tuto-hand-top: 58%;
-  --tuto-hand-left: calc(50% - 15px);
+  --tuto-guide-ink: var(--plate-prussian);
+  --tuto-guide-top: 58%;
+  --tuto-guide-left: calc(50% - 15px);
   --tuto-offset: 16px;
 }
 
@@ -113,29 +113,29 @@
 [data-tuto-ring][data-tuto-ring]::before {
   content: "";
   position: absolute;
-  z-index: var(--layer-tuto-hand);
-  top: var(--tuto-hand-top);
-  left: var(--tuto-hand-left);
+  z-index: var(--layer-tuto-guide);
+  top: var(--tuto-guide-top);
+  left: var(--tuto-guide-left);
   margin: -2px 0 0 -2px;
   width: 34px;
   height: 34px;
   background: var(--paper);
-  -webkit-mask: var(--tuto-hand) center / contain no-repeat;
-  mask: var(--tuto-hand) center / contain no-repeat;
+  -webkit-mask: var(--tuto-guide) center / contain no-repeat;
+  mask: var(--tuto-guide) center / contain no-repeat;
   pointer-events: none;
 }
 
 [data-tuto-ring][data-tuto-ring]::after {
   content: "";
   position: absolute;
-  z-index: var(--layer-tuto-hand);
-  top: var(--tuto-hand-top);
-  left: var(--tuto-hand-left);
+  z-index: var(--layer-tuto-guide);
+  top: var(--tuto-guide-top);
+  left: var(--tuto-guide-left);
   width: 30px;
   height: 30px;
-  background: var(--tuto-hand-ink);
-  -webkit-mask: var(--tuto-hand) center / contain no-repeat;
-  mask: var(--tuto-hand) center / contain no-repeat;
+  background: var(--tuto-guide-ink);
+  -webkit-mask: var(--tuto-guide) center / contain no-repeat;
+  mask: var(--tuto-guide) center / contain no-repeat;
   pointer-events: none;
 }
 
