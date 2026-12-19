@@ -14,6 +14,7 @@ export {
 export {
   chestChances,
   chestsToGuaranteed,
+  chestsToLegendary,
   earnHeroChests,
   heroCellsNeeded,
   openHeroChests,

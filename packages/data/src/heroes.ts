@@ -99,6 +99,14 @@ const HeroRulesShape = z.strictObject({
   cellsPerChest: positiveInt,
   /** Un héros Peu commun ou mieux garanti, au plus tard à ce coffre-là. */
   guaranteedEvery: positiveInt,
+  /**
+   * Le garanti du Légendaire (ADR 0139, réponse du propriétaire du 19/12/2026 : « Le légendaire
+   * et le mythique sont des héros que l'on peut obtenir grâce au farming intenses des objectifs
+   * quotidiens et des coffres »). Le coffre ordinaire de ce numéro dans la saison (les coffres
+   * d'arrivée ne comptent pas) donne un héros entier Légendaire, ou Mythique pour cette part.
+   * Une seule fois par saison ; le hasard reste dans le coffre.
+   */
+  legendaryGuaranteed: z.strictObject({ chest: positiveInt, mythicPercent: percent }),
   /** Les coffres d'arrivée : un héros Commun garanti, jamais mieux. */
   arrivalChests: positiveInt,
   /**
@@ -143,6 +151,14 @@ export const HeroRulesSchema = HeroRulesShape.refine(
 )
   .refine((rules) => sums(rules, "guaranteedPercent") === 100, "parts du héros garanti")
   .refine((rules) => rules.rarities.common.guaranteedPercent === 0, "garanti : Peu commun au moins")
+  .refine(
+    (rules) => rules.legendaryGuaranteed.chest > rules.guaranteedEvery,
+    "le Légendaire garanti vient après le premier garanti",
+  )
+  .refine(
+    (rules) => rules.legendaryGuaranteed.mythicPercent * 2 < 100,
+    "le Mythique garanti reste plus rare que le Légendaire",
+  )
   .refine((rules) => everyRarityHasHero(rules), "chaque rareté a ses héros")
   .refine((rules) => climbs(rules), "chaque rareté est plus forte et plus rare que la précédente")
   .refine((rules) => rules.amber.simulated.raidWon > rules.amber.huntWon, "plus sur un ennemi")
@@ -299,6 +315,8 @@ export const HEROES = HeroRulesSchema.parse({
   maxStars: 5,
   cellsPerChest: 3,
   guaranteedEvery: 100,
+  // Six coffres par jour quand toutes les tâches sont faites : le soir du jour 23 (6 × 23).
+  legendaryGuaranteed: { chest: 138, mythicPercent: 20 },
   arrivalChests: 10,
   growTier: 4,
   openAtOnce: 10,

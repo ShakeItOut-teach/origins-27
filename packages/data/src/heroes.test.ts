@@ -79,6 +79,17 @@ describe("les héros (ADR 0135)", () => {
     expect(BALANCE.quests.perDay).toBe(5);
   });
 
+  it("le Légendaire garanti : le soir du jour 23 pour qui fait toutes ses tâches (ADR 0139)", () => {
+    const perDay = BALANCE.quests.perDay * HEROES.daily.perQuest + HEROES.daily.allDone;
+    expect(HEROES.legendaryGuaranteed.chest).toBe(perDay * 23);
+    expect(HEROES.legendaryGuaranteed.mythicPercent).toBe(20);
+    const broken = (legendaryGuaranteed: object) =>
+      HeroRulesSchema.safeParse({ ...HEROES, legendaryGuaranteed }).success;
+    // Après le premier garanti (Peu commun ou mieux), et le Mythique plus rare que le Légendaire.
+    expect(broken({ chest: HEROES.guaranteedEvery, mythicPercent: 20 })).toBe(false);
+    expect(broken({ chest: 138, mythicPercent: 50 })).toBe(false);
+  });
+
   it("le schéma refuse des parts qui ne font pas 100, un garanti Commun, une rareté sans héros", () => {
     const rarities = HEROES.rarities;
     expect(HeroRulesSchema.safeParse(HEROES).success).toBe(true);

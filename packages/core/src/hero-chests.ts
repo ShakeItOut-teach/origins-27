@@ -8,6 +8,11 @@
  * - Un coffre ordinaire donne un héros entier avec une petite chance (de 1 % pour le Commun à
  *   0,002 % pour le Mythique), sinon trois cellules d'un héros.
  * - Au centième coffre sans héros Peu commun ou mieux, ce héros est garanti.
+ * - Le Légendaire garanti (réponse du propriétaire du 19/12/2026) : le coffre ordinaire numéro
+ *   `HEROES.legendaryGuaranteed.chest` de la saison (les coffres d'arrivée ne comptent pas) donne
+ *   un héros entier Légendaire, ou Mythique pour sa part, une seule fois. Il passe avant le garanti
+ *   Peu commun. Son hasard se tire après le tirage ordinaire de ce coffre : les autres coffres ne
+ *   changent pas.
  */
 import { HEROES, HERO_IDS, HERO_RARITIES } from "@o27/data";
 import type { HeroId, HeroRarity } from "@o27/data";
@@ -61,6 +66,16 @@ function wholeRarity(rng: Rng): HeroRarity | null {
   return null;
 }
 
+/** Les coffres ordinaires déjà ouverts cette saison : ceux d'arrivée ne comptent pas. */
+function ordinaryOpened(heroes: Heroes): number {
+  return Math.max(0, heroes.opened + heroes.arrival - HEROES.arrivalChests);
+}
+
+/** Le tirage ordinaire donne-t-il déjà un Légendaire ou mieux ? */
+function atLeastLegendary(rarity: HeroRarity | null): boolean {
+  return rarity !== null && HERO_RARITIES.indexOf(rarity) >= HERO_RARITIES.indexOf("legendary");
+}
+
 function drawChest(heroes: Heroes, rng: Rng): Draw {
   if (heroes.arrival > 0) {
     // Jamais mieux que Commun à l'arrivée ; le premier coffre donne forcément un héros.
@@ -68,6 +83,11 @@ function drawChest(heroes: Heroes, rng: Rng): Draw {
     return { hero: heroOf("common", rng), whole: first, guaranteed: false };
   }
   const whole = wholeRarity(rng);
+  const legendary = HEROES.legendaryGuaranteed;
+  if (ordinaryOpened(heroes) + 1 === legendary.chest && !atLeastLegendary(whole)) {
+    const rarity = rng.int(100) < legendary.mythicPercent ? "mythic" : "legendary";
+    return { hero: heroOf(rarity, rng), whole: true, guaranteed: true };
+  }
   const due = heroes.sinceGuaranteed + 1 >= HEROES.guaranteedEvery;
   if (due && (whole === null || whole === "common")) {
     return { hero: heroOf(rarityBy(rng, "guaranteedPercent"), rng), whole: true, guaranteed: true };
@@ -150,6 +170,15 @@ export function chestChances(): readonly ChestChance[] {
 /** Combien de coffres, au plus, avant le héros Peu commun ou mieux garanti. */
 export function chestsToGuaranteed(heroes: Heroes): number {
   return Math.max(1, HEROES.guaranteedEvery - heroes.sinceGuaranteed);
+}
+
+/**
+ * Combien de coffres, au plus, avant le Légendaire garanti (le prochain ouvert compte 1, les
+ * coffres d'arrivée encore fermés aussi) ; `null` : il est déjà passé cette saison.
+ */
+export function chestsToLegendary(heroes: Heroes): number | null {
+  const left = HEROES.legendaryGuaranteed.chest - ordinaryOpened(heroes);
+  return left > 0 ? heroes.arrival + left : null;
 }
 
 /** Les cellules qu'il faut réunir pour former ce héros (ou lui donner une étoile). */

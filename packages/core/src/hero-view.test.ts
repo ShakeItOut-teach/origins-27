@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   chestChances,
   chestsToGuaranteed,
+  chestsToLegendary,
   createPlayer,
   devourGain,
   heroCellsNeeded,
@@ -51,6 +52,21 @@ describe("le garanti et les cellules", () => {
     // Jamais moins d'un : le centième coffre est le garanti lui-même.
     const due = { ...newHeroes(), sinceGuaranteed: HEROES.guaranteedEvery + 5 };
     expect(chestsToGuaranteed(due)).toBe(1);
+  });
+
+  it("le Légendaire garanti : 138 coffres après l’arrivée, 1 juste avant, puis plus rien", () => {
+    const { chest } = HEROES.legendaryGuaranteed;
+    const arrival = HEROES.arrivalChests;
+    // Les coffres d’arrivée ne comptent pas : à la naissance, ils passent d’abord.
+    expect(chestsToLegendary(newHeroes())).toBe(arrival + chest);
+    const ordinary = (opened: number) => ({ ...newHeroes(), arrival: 0, chests: 0, opened });
+    expect(chestsToLegendary(ordinary(arrival))).toBe(chest);
+    expect(chestsToLegendary(ordinary(arrival + chest - 1))).toBe(1);
+    expect(chestsToLegendary(ordinary(arrival + chest))).toBeNull();
+    const state = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
+    const step = openHeroChests(state, 4);
+    if ("error" in step) throw new Error("ouverture attendue");
+    expect(chestsToLegendary(step.state.heroes)).toBe(arrival - 4 + chest);
   });
 
   it("les cellules à réunir : 100 pour un Légendaire, 500 pour le Mythique", () => {
