@@ -105,26 +105,6 @@ p {
   outline-offset: 4px;
 }
 
-/* L'en-tête (ADR 0138) : « ABYSSES · JOUR 21 » à gauche ; à droite, les repères, l'aide et « Ma
-   partie », en icônes au trait de 44 px. La zone se coupe avant de passer sous les boutons. */
-.season-day {
-  position: fixed;
-  top: max(var(--space-2), env(safe-area-inset-top));
-  left: var(--space-3);
-  z-index: 5;
-  max-width: calc(100% - 4 * 44px - 2 * var(--space-3));
-  margin: 0;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  /* Les espaces de la phrase restent : « ABYSSES · JOUR 21 » vient d'une seule clé (F-07). */
-  white-space: pre;
-  color: var(--text-soft);
-  font: 600 var(--font-size-2) / 1 var(--font-caps);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
 /* Un bandeau de la saison : le prochain rendez-vous, ou une alerte (garance), rangés dans les
    repères « Événements » et « Alertes » de la barre du haut (ui/ScreenNotes.tsx, ADR 0085, 0128). */
 .season-next {
