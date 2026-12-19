@@ -1,5 +1,5 @@
 /**
- * Les icônes gravées des douze évolutions de la cellule (charte Atlas, § 7 ; G-01, G-04 ;
+ * Les icônes gravées des quinze évolutions de la cellule (charte Atlas, § 7 ; G-01, G-04 ;
  * choix 3A du propriétaire, ADR 0100 et 0120). Chacune dit **ce que fait** l'évolution, pas ce
  * qu'elle est : le venin qui fait plus mal, la hotte qui rapporte plus, le marteau qui va plus
  * vite… Le lavis de sa forme principale est la teinte de rôle de sa branche (§ 3) : garance pour
@@ -197,5 +197,50 @@ export const EVOLUTION_GLYPHS: Readonly<Record<EvolutionId, readonly Layer[]>> =
     dot(11, 18, 2),
     dot(17, 13, 2),
     dot(9, 9.5, 2),
+  ],
+
+  // Férocité : le héros offensif frappe plus fort. La gueule grande ouverte, crocs dehors, et
+  // l'élan de la morsure.
+  ferocity: [
+    body("M8 10C16 4 32 4 40 10V14L37 21 34 14 30 22 26 14 22 22 18 14 14 22 11 14 8 21z", {
+      box: [8, 5.5, 40, 22],
+      wash: "madder",
+      hatch: { from: 48, cross: 58 },
+      line: 1.8,
+    }),
+    body("M8 38L11 30 14 36 18 29 22 36 26 29 30 36 34 29 37 36 40 30V38C32 44 16 44 8 38z", {
+      box: [8, 29, 40, 42.5],
+      wash: "soft",
+      line: 1.8,
+    }),
+    stroke("M2 22l4 2M2 30l4-2M46 22l-4 2M46 30l-4-2", 1.3),
+  ],
+
+  // Rempart : le héros défensif tient plus longtemps. La muraille crénelée, et la bannière
+  // plantée au sommet.
+  rampart: [
+    body("M5 44V18h6.5v5h4v-5h6.5v5h4v-5h6.5v5h4v-5h6.5V44z", {
+      box: [5, 18, 43, 44],
+      wash: "prussian",
+      hatch: { from: 56, cross: 66 },
+    }),
+    stroke("M5 31h38M5 37.5h38M14 23v8M30 23v8M22 31v6.5M38 31v6.5M14 37.5v6.5M30 37.5v6.5", 0.9),
+    stroke("M24.5 18V4", 1.6),
+    body("M25 4.5l10 3.5-10 3.5z", { wash: "soft", line: 1.4 }),
+    stroke("M3 44h42", 2.3),
+  ],
+
+  // Courant porteur : le héros de mouvement va plus vite. La vague qui porte une cellule sur sa
+  // crête, et la traînée qu'elle laisse.
+  current: [
+    body("M3 33c4-5 9-5 13 0s9 5 13 0 9-5 13 0V44H3z", {
+      box: [3, 29, 42, 44],
+      wash: "verdigris",
+      hatch: { from: 60, cross: 70 },
+    }),
+    stroke("M6 39c4-3 8 3 12 0s8 3 12 0 8 3 12 0", 1),
+    body(circle(34, 23, 6), { box: [28, 17, 40, 29], wash: "soft", stipple: 1.4, line: 1.9 }),
+    dot(35.5, 21.5, 1.7),
+    stroke("M10 15h15M5 21h19M12 27h7", 1.3, { dash: "2 1.6" }),
   ],
 };
