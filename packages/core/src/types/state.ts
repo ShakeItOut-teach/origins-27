@@ -264,9 +264,10 @@ export interface PlayerState {
    * recherche au Réticulum (lot 3, champs `troopRank` et `rankResearch`). 27 : les héros, leurs
    * coffres et l’ambre (ADR 0135, champ `heroes`). 28 : l’Emballeur et l’Estomac effacés (ADR 0136 :
    * même forme, leurs niveaux à 0 et leurs chantiers rendus à la relecture d’une version plus ancienne).
-   * 29 : le coffre de plus des tâches du jour gardé à part (champ `bonus` des héros).
+   * 29 : le coffre de plus des tâches du jour gardé à part (champ `bonus` des héros). 30 : les
+   * trois recherches qui renforcent les héros (`ferocity`, `rampart`, `current` dans `evolutions`).
    */
-  readonly version: 29;
+  readonly version: 30;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes

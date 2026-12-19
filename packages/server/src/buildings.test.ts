@@ -79,7 +79,7 @@ describe("les quatre bâtiments de l'ADR 0104 passent par le serveur", () => {
     expect(other.outcome).toEqual({ ok: false, error: "noHunt" });
   });
 
-  it("une partie écrite par le serveur se relit en version 29, bâtiments compris", async () => {
+  it("une partie écrite par le serveur se relit en version 30, bâtiments compris", async () => {
     const { deps, repo } = await ready();
     await handleOrder(deps, ALICE, {
       orderId: id(5),
@@ -88,7 +88,7 @@ describe("les quatre bâtiments de l'ADR 0104 passent par le serveur", () => {
     const saved = await repo.load(ALICE);
     if (saved === null) throw new Error("partie attendue");
     expect(JSON.parse(saved.state)).toMatchObject({
-      version: 29,
+      version: 30,
       organelles: { plasmid: 0, reticulum: 0, symbiosome: 0, junctions: 0 },
       construction: { organelle: "plasmid", toLevel: 1 },
     });

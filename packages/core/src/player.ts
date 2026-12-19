@@ -25,6 +25,7 @@ import { noChoices } from "./paths";
 import {
   LATER_TROOPS,
   readApex,
+  readEvolutions,
   readExtras,
   readNight,
   readWhere,
@@ -40,7 +41,6 @@ import type {
   Escort,
   HumanIntel,
   Companion,
-  Research,
   Construction,
   QueuedBuild,
   DailyQuests,
@@ -69,7 +69,7 @@ export function createPlayer(
 ): PlayerState {
   if (now < seasonStart) throw new RangeError("createPlayer : la saison n'a pas commencé");
   return {
-    version: 29,
+    version: 30,
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
@@ -376,17 +376,6 @@ function readCompanion(value: unknown): Companion | null {
     throw new TypeError("sauvegarde invalide : compagnon");
   }
   return { species: value.species, genes: readCounts(GENE_FAMILIES, value.genes) };
-}
-
-function readResearch(value: unknown): Research | null {
-  if (value === null) return null;
-  if (!isRecord(value)) throw new TypeError("sauvegarde invalide : recherche");
-  const evolution = EVOLUTION_IDS.find((id) => id === value.evolution);
-  const { toLevel, endsAt } = value;
-  if (evolution === undefined || !isCount(toLevel) || toLevel < 1 || !isCount(endsAt)) {
-    throw new TypeError("sauvegarde invalide : recherche");
-  }
-  return { evolution, toLevel, endsAt };
 }
 
 function readMutations(value: unknown): MutationId[] {
@@ -752,7 +741,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     throw new TypeError("sauvegarde invalide : carte");
   }
   return withoutRetired(version, {
-    version: 29,
+    version: 30,
     ...readPaths(raw),
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance),
@@ -776,8 +765,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     companion: version < 10 ? null : readCompanion(raw.companion),
     taming: version < 10 || !isCount(raw.taming) ? null : raw.taming,
     // Avant les évolutions : rien d'exprimé, et trois organites de moins.
-    evolutions: version < 9 ? fill(EVOLUTION_IDS, 0) : readCounts(EVOLUTION_IDS, raw.evolutions),
-    research: version < 9 ? null : readResearch(raw.research),
+    ...readEvolutions(raw, version),
     // Avant l'océan : le joueur est dans les abysses et n'a touché à aucun gisement.
     zone: readZone(raw, version),
     taken: version < 6 ? {} : readPlaceTimes(raw.taken),

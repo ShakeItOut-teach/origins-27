@@ -16,14 +16,22 @@ import {
   TUTORIAL_IDS,
   UNDO_TARGETS,
 } from "@o27/data";
-import type { PigmentId, TroopId, TutorialId, UndoTarget } from "@o27/data";
+import type { EvolutionId, PigmentId, TroopId, TutorialId, UndoTarget } from "@o27/data";
 import { PATH_TROOPS } from "./paths";
 import { readTrainingQueue, writeTrainingQueue } from "./save-births";
 import { readIncoming, writeIncoming } from "./save-incoming";
 import { readPresenceOrganelles } from "./save-organelles";
 import { readHeroes, writeHeroes } from "./save-heroes";
 import { readRanks, writeRanks } from "./save-ranks";
-import type { CellMove, OceanCell, PlayerState, Presence, RewardChest, UndoWindow } from "./types";
+import type {
+  CellMove,
+  OceanCell,
+  PlayerState,
+  Presence,
+  Research,
+  RewardChest,
+  UndoWindow,
+} from "./types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -317,6 +325,55 @@ function readPigment(raw: Readonly<Record<string, unknown>>): PigmentId | null {
 export const LATER_TROOPS: readonly TroopId[] = TROOP_IDS.filter(
   (id) => BALANCE.troops[id].family !== null || PATH_TROOPS.includes(id),
 );
+
+/**
+ * Les trois recherches qui renforcent les héros (version 30 de l'état, propriétaire, 19/12/2026) :
+ * une sauvegarde plus ancienne ne les a pas, elles y valent 0.
+ */
+const HERO_EVOLUTIONS: readonly EvolutionId[] = ["ferocity", "rampart", "current"];
+
+/** Les niveaux des évolutions ; avant elles (version 9), rien d'exprimé. */
+function readLevels(raw: Record<string, unknown>, version: number): Record<EvolutionId, number> {
+  const levels = Object.fromEntries(EVOLUTION_IDS.map((id) => [id, 0])) as Record<
+    EvolutionId,
+    number
+  >;
+  if (version < 9) return levels;
+  const value = raw.evolutions;
+  if (!isRecord(value)) throw new TypeError("sauvegarde invalide : évolutions");
+  for (const id of EVOLUTION_IDS) {
+    const entry = value[id];
+    if (entry === undefined && version < 30 && HERO_EVOLUTIONS.includes(id)) continue;
+    if (!isCount(entry)) throw new TypeError(`sauvegarde invalide : ${id}`);
+    levels[id] = entry;
+  }
+  return levels;
+}
+
+function readResearch(value: unknown): Research | null {
+  if (value === null) return null;
+  if (!isRecord(value)) throw new TypeError("sauvegarde invalide : recherche");
+  const evolution = EVOLUTION_IDS.find((id) => id === value.evolution);
+  const { toLevel, endsAt } = value;
+  if (evolution === undefined || !isCount(toLevel) || toLevel < 1 || !isCount(endsAt)) {
+    throw new TypeError("sauvegarde invalide : recherche");
+  }
+  return { evolution, toLevel, endsAt };
+}
+
+/**
+ * Les évolutions exprimées et celle en cours ; avant elles (version 9), rien. Avant la version 30,
+ * les trois recherches des héros n'existaient pas : elles valent 0.
+ */
+export function readEvolutions(
+  raw: Record<string, unknown>,
+  version: number,
+): Pick<PlayerState, "evolutions" | "research"> {
+  return {
+    evolutions: readLevels(raw, version),
+    research: version < 9 ? null : readResearch(raw.research),
+  };
+}
 
 /** La zone de l'océan ; avant l'océan (version 6), le joueur est dans les abysses. */
 export function readZone(raw: Readonly<Record<string, unknown>>, version: number): number {
