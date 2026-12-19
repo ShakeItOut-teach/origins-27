@@ -218,10 +218,10 @@
   /* Les repères du haut de l'écran (langue, jour de la saison, compte à rebours), devant la
      page qui défile dessous. */
   --layer-top-bar: 5;
-  /* La barre des onglets et la rangée des rubriques : devant l'océan, qui prend tout l'écran
+  /* La barre des onglets : devant l'océan, qui prend tout l'écran
      (6, theme/app.css), pour qu'on change d'onglet de partout (ADR 0062). */
   --layer-tabs: 7;
-  /* L'alerte : le double filet garance au bord de l'écran, devant la page et ses bandeaux,
+  /* L'alerte : le filet corail au bord de l'écran, devant la page et ses bandeaux,
      derrière la page de titre (ADR 0064). */
   --layer-alarm: 30;
   /* Une légende posée sur une planche, devant ce qui s'y trouve (les lieux de la goutte). */
@@ -243,10 +243,6 @@
   /* La barre des compteurs, épinglée en haut (ui/Counters.css, ADR 0085) : sous les boutons et
      les repères du haut (--layer-top-bar, ui/InfoRail.css), derrière les fiches. */
   --layer-counters: 4;
-  /* La rangée des rubriques, fixe sous la barre des compteurs (ui/RubricBar.css, ADR 0130) :
-     devant la page qui défile, derrière cette barre et derrière la bulle d'un repère
-     (--layer-top-bar), qui se pose devant elle. Devant l'océan, au rang des onglets. */
-  --layer-rubrics: 3;
   /* La même barre dans l’océan (ui/Counters.css, ADR 0091) : devant la carte, qui prend tout
      l’écran (6), au rang de la barre des onglets ; elle ne capte aucun toucher. */
   --layer-counters-ocean: 7;
@@ -254,17 +250,7 @@
      theme/app.css) et, sur un écran large, devant le bandeau qui le porte (50), pour que le butin
      se voie aussi quand on passe au coffre suivant ; derrière la page de titre et les tutos. */
   --layer-flights: 51;
-  /* La hauteur de la barre des compteurs, avant qu'elle soit mesurée (game/useRoom.ts) : la
-     rangée des repères du haut, puis une ligne de compteurs. */
-  --counters-room: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + 44px);
-  /* La hauteur de la rangée des rubriques, avant qu'elle soit mesurée (game/useRoom.ts) : une case
-     de 52 px dans son filet (ui/RubricBar.css, ADR 0130). */
-  --rubrics-room: calc(52px + 3px);
-  /* Dans l’océan, la barre des compteurs (ui/Counters.css, ADR 0091) : la hauteur d’une ligne de
-     compteurs, puis celle de la barre sur une seule ligne. L’océan descend de ce qu’elle a de plus. */
-  --counters-ocean-line: 22px;
-  --counters-ocean-room: calc(
-    max(var(--space-2), env(safe-area-inset-top)) + var(--counters-ocean-line) + var(--space-2) +
-      3px
-  );
+  /* La hauteur de l'en-tête, avant qu'elle soit mesurée (game/useRoom.ts) : la ligne de la zone
+     et des boutons, puis une ligne de pastilles. */
+  --counters-room: calc(max(var(--space-2), env(safe-area-inset-top)) + 44px + 41px);
 }

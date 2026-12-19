@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { PageFrame } from "../game/pageFrame";
-import type { Place, Rubric } from "../game/tabs";
+import type { Place } from "../game/tabs";
 import { translate } from "../game/text";
 import { ResearchView } from "./ResearchView";
 import { RivalsView } from "./RivalsView";
@@ -25,13 +25,12 @@ function player(): PlayerState {
 
 const nothing: ReactNode = null;
 
-function tabPage(place: Place, rubrics: readonly Rubric[]): string {
+function tabPage(place: Place): string {
   return renderToStaticMarkup(
     createElement(TabPages, {
       state: player(),
       lang: "fr",
       place,
-      rubrics,
       waiting: {},
       onRubric: () => undefined,
       community: null,
@@ -68,13 +67,13 @@ const appCss = disk.readFileSync(new URL("../theme/app.css", import.meta.url), "
 
 describe("une page d'onglet commence par son contenu", () => {
   it("la défense : ni « Planche » ni grand titre à l'écran, le titre lu à voix haute", () => {
-    const html = tabPage({ tab: "stories", rubric: "defense" }, ["reports", "defense"]);
+    const html = tabPage({ tab: "stories", rubric: "defense" });
     expect(html).not.toContain("Planche");
     expect(heading(html)?.text).toBe("Défense");
   });
 
   it("une fiche devenue page (le calendrier) : son titre caché lui donne son nom", () => {
-    const html = tabPage({ tab: "map", rubric: "calendar" }, ["chart", "events", "calendar"]);
+    const html = tabPage({ tab: "map", rubric: "calendar" });
     expect(html).not.toContain("Planche");
     const title = heading(html);
     expect(title?.text).toBe(translate("fr", "label.calendar"));

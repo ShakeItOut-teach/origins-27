@@ -11,12 +11,16 @@ interface Props {
 }
 
 /**
- * La pastille qui dit qu'une chose attend dans un onglet ou une rubrique (ADR 0062) : un
- * nombre, jamais la couleur seule. Garance pour une menace ou une tâche, gomme-gutte pour une
- * récompense. Elle ne se lit pas à voix haute : le nom de l'onglet le dit déjà.
+ * La pastille qui dit qu'une chose attend dans un onglet ou une rubrique (ADR 0062, ADR 0138) :
+ * un rond corail avec son nombre pour une menace ou une tâche, un rond or pour une récompense ; sur
+ * un onglet, la récompense est le point or, sans nombre. Jamais la couleur seule : la forme change,
+ * et le nom de l'onglet dit le nombre à voix haute.
  */
 export function WaitBadge({ waiting, on, testId }: Props) {
   if (waiting === undefined || waiting.count <= 0) return null;
+  if (on === "tab" && waiting.tone === "reward") {
+    return <span className="wait-dot" aria-hidden="true" data-testid={testId} />;
+  }
   return (
     <span
       className={`wait-badge is-${waiting.tone} on-${on}`}

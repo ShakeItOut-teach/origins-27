@@ -1,28 +1,16 @@
-/* Le dernier jour : l'heure de la fermeture, sous le jour de la saison, en encre sur papier. */
+/* Le dernier jour : l'heure de la fermeture, sous la ligne de la zone, en texte secondaire. */
 .season-countdown {
   position: fixed;
-  top: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch));
-  left: calc(var(--space-2) + var(--touch) + var(--space-1));
+  top: calc(max(var(--space-2), env(safe-area-inset-top)) + 30px);
+  left: var(--space-3);
   z-index: var(--layer-top-bar);
   margin: 0;
-  padding: 0 var(--space-1);
-  border-radius: var(--radius);
-  background: var(--paper);
-  color: var(--ink);
-  font-size: var(--font-size-2);
+  color: var(--coral);
+  font: 500 var(--font-size-1) / 1 var(--font-number);
 }
 
-/* « / 27 » : plus discret que le jour, au plus petit pas de l'échelle (charte, § 4). */
-.season-day small {
-  font-size: var(--font-size-1);
-}
-
-/* « Jour » : le soleil gravé le dit à l'œil (ADR 0089) ; le mot reste dit au lecteur d'écran. */
-.season-day-said {
-  position: absolute;
-  width: 1px;
-  height: 1px;
+/* La zone : ce qui se coupe d'abord, quand les boutons de droite prennent la place. */
+.season-zone {
   overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  text-overflow: ellipsis;
 }

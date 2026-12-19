@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALLIANCE_GLYPH, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
+import { ALLIANCE_GLYPH, engraved, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
 import { TABS } from "./tabs";
 import type { Rubric } from "./tabs";
 
@@ -36,7 +36,7 @@ describe("les icônes gravées des boutons (ADR 0089)", () => {
   it("dessine chaque onglet, chaque rubrique, l'océan et chaque bouton du haut", () => {
     const all = [
       ...TABS.map((tab) => TAB_GLYPHS[tab]),
-      ...RUBRICS.map((rubric) => rubricGlyph(rubric, false).layers),
+      ...RUBRICS.filter(engraved).map((rubric) => rubricGlyph(rubric, false).layers),
       rubricGlyph("chart", true).layers,
       ...Object.values(SCREEN_GLYPHS),
       ALLIANCE_GLYPH,

@@ -9,7 +9,7 @@
 export const SHEET = '[role="dialog"]';
 
 /** Les barres qui ne défilent pas : les compteurs, la rangée des rubriques (ADR 0130), les onglets. */
-export const FIXED_BARS = ".counters, .rubrics, .tabbar";
+export const FIXED_BARS = ".counters, .tabbar";
 
 /** Le haut et le bas d'une boîte à l'écran. */
 interface Box {

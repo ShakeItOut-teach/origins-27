@@ -6,6 +6,6 @@ React pour l'interface, PixiJS pour la cellule et la carte. Téléphone d'abord 
 - Tout élément lié à une mécanique passe par la table de déblocage. Pas de bouton grisé, pas d'onglet vide.
 - Un écran = une idée. Zones tactiles de 44 px minimum.
 - Couleurs, typographies, espacements : uniquement les jetons de design (`src/theme/tokens.css`).
-  Leur sens et leurs règles sont dans `docs/identite/charte.md` (identité « Atlas »).
+  Leur sens et leurs règles sont dans `docs/identite/charte.md` (charte v3, ADR 0138).
 - Tous les textes viennent de `@o27/data`, en français et en anglais.
 - Respecter « réduire les animations ». Joindre des captures téléphone et ordinateur à chaque PR visible.

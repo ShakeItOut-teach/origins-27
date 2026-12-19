@@ -1,0 +1,9 @@
+/* L'icône au trait (charte v3, ADR 0138) : la couleur du texte qui la porte, sans remplissage. */
+.line-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

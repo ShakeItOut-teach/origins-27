@@ -21,10 +21,8 @@ const props = {
   lang: "fr" as const,
   t: (key: Parameters<typeof translate>[1]) => translate("fr", key),
   ids: ["sugar"] as const,
-  rates: true,
   energy: false,
-  taps: [],
-  wall: 1000,
+  power: false,
   fullFlash: 0,
   attack: null,
 };

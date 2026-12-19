@@ -3,7 +3,6 @@ import type { frTabs } from "../fr/tabs";
 /** Textes anglais : le jeu par onglets. Mêmes clés que `fr/tabs.ts`, vérifiées par le compilateur. */
 export const enTabs = {
   "tabs.label": "Game tabs",
-  "tabs.rubrics": "Sections of this tab",
   "tabs.waiting": "{name}, {n} waiting",
   "tabs.backToCell": "Back to the cell",
   "tab.cell": "Cell",
@@ -11,11 +10,12 @@ export const enTabs = {
   "tab.evolve": "Evolve",
   "tab.alliance": "Alliance",
   "rub.chart": "The drop",
-  "rub.chart.ocean": "The ocean",
   "rub.events": "Events",
   "rub.calendar": "Calendar",
   "rub.cell": "Evolutions",
-  "rub.troops": "Troops",
+  "rub.troops": "Daughter cells",
+  "rub.hub": "More",
+  "doors.season": "The season",
   "rub.genes": "Genes",
   "rub.companion": "Companion",
   "rub.quests": "Today",

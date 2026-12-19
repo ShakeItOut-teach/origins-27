@@ -1,11 +1,11 @@
-/* La bouée de l’en-tête (ADR 0068, gravée depuis l’ADR 0089), seule dans le coin : la langue et
-   les mots du jeu sont partis dans « Ma partie » (retour du 13/12/2026). */
+/* L'aide de l'en-tête (ADR 0068, au trait depuis l'ADR 0138), à gauche de « Ma partie ». */
 .lang.help-open {
-  right: var(--space-2);
+  right: calc(var(--space-1) + 44px);
 }
 
-/* Au coin de la case, sans couvrir la bouée. */
+/* Au coin de l'icône, sans la couvrir. */
 .help-open .wait-badge.on-rubric {
-  top: calc(-1 * var(--space-1));
-  right: calc(-1 * var(--space-1));
+  position: absolute;
+  top: 2px;
+  right: 0;
 }

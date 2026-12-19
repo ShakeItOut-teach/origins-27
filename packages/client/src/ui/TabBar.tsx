@@ -4,9 +4,7 @@ import { waitingLabel } from "../game/tabs";
 import type { Tab, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { Glyph } from "./Glyph";
-import { TAB_GLYPHS } from "../game/glyphs";
-import { useNameBubble } from "./NameBubble";
+import { LineIcon } from "./LineIcon";
 import { useIdleMeasure, useKeyShortcuts } from "./tabBarHooks";
 import { WaitBadge } from "./WaitBadge";
 import "./TabBar.css";
@@ -23,17 +21,15 @@ interface Props {
 }
 
 /**
- * La barre des onglets (ADR 0062) : en bas de l'écran au téléphone, où elle ne défile jamais ;
- * en colonne à gauche sur un écran large. Chaque onglet a son icône gravée, sans texte au
- * téléphone (ADR 0089) : un appui long montre son nom, les lecteurs d'écran le disent toujours.
- * Sur un écran large, le nom est écrit à côté. Quand quelque chose l'attend, une pastille porte
- * un nombre (jamais la couleur seule). Sur ordinateur, les touches 1 à 5 ouvrent les onglets (QV-03).
+ * La barre des onglets (ADR 0062, ADR 0138) : en bas de l'écran au téléphone, où elle ne défile
+ * jamais ; en rail à gauche sur un écran large. Chaque onglet a son icône au trait et son nom écrit
+ * dessous. Ce qui attend : une pastille avec son nombre, ou le point or d'une récompense ; les
+ * lecteurs d'écran disent le nombre. Sur ordinateur, les touches 1 à 5 ouvrent les onglets (QV-03).
  */
 export function TabBar({ lang, tabs, current, waiting, onPick, questsRef }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   useKeyShortcuts(tabs, onPick);
   useIdleMeasure(waiting);
-  const { bind, bubble } = useNameBubble();
   return (
     <nav className="tabbar" aria-label={t("tabs.label")} data-testid="tabbar">
       <div className="tabbar-list" role="tablist">
@@ -54,11 +50,8 @@ export function TabBar({ lang, tabs, current, waiting, onPick, questsRef }: Prop
               onClick={() => {
                 onPick(tab);
               }}
-              {...bind(name)}
             >
-              <span className="tabbar-glyph">
-                <Glyph name={`tab-${tab}`} layers={TAB_GLYPHS[tab]} />
-              </span>
+              <LineIcon name={tab} />
               <span className="tabbar-name" aria-hidden="true">
                 {name}
               </span>
@@ -67,7 +60,6 @@ export function TabBar({ lang, tabs, current, waiting, onPick, questsRef }: Prop
           );
         })}
       </div>
-      {bubble}
     </nav>
   );
 }

@@ -7,7 +7,7 @@ import { body, circle, dot, ellipse, star, stroke } from "./engrave";
 import type { Rubrics } from "./tabs";
 
 /** Les rubriques de Plus, hors du concours : le classement et l'alliance (ADR 0134). */
-type Part = Exclude<Rubrics["more"], "contest">;
+type Part = Exclude<Rubrics["more"], "contest" | "hub">;
 
 export const RUBRIC_GLYPHS_B: Readonly<Record<Part, readonly Layer[]>> = {
   // La puissance : des barres qui montent, et la flèche de la croissance.

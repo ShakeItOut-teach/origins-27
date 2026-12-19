@@ -9,8 +9,7 @@ import { formatCountdown } from "../game/text";
 import type { Lang } from "../game/text";
 import type { TutorialView } from "../game/useTutorial";
 import { openingName } from "./CalendarSheet";
-import { Glyph } from "./Glyph";
-import { SCREEN_GLYPHS } from "../game/glyphs";
+import { LineIcon } from "./LineIcon";
 import { InfoRail } from "./InfoRail";
 import type { RailItem } from "./InfoRail";
 import { TutorialBand } from "./TutorialLayer";
@@ -111,7 +110,7 @@ function alertsItem(alerts: readonly ScreenAlert[], props: Props): RailItem {
     voice: fillText(t("rail.alertsVoice"), { n: count }),
     danger: true,
     badge: count,
-    icon: <Glyph name="screen-alert" layers={SCREEN_GLYPHS.alert} />,
+    icon: <LineIcon name="alert" />,
     body: () => alerts.map((alert) => <AlertStrip key={alert} alert={alert} props={props} />),
   };
 }
@@ -129,7 +128,7 @@ function tutoItem(props: Props): RailItem | null {
     badge: fillText(t("tuto.taps"), step),
     // Chaque nouvel objectif s'ouvre de lui-même : le joueur lit ce qu'il a à faire.
     wake: `${band.id}:${String(band.done)}`,
-    icon: <Glyph name="screen-tuto" layers={SCREEN_GLYPHS.tuto} />,
+    icon: <LineIcon name="tuto" />,
     body: () => (
       <TutorialBand t={t} band={band} onSkip={tutorial.skip} onSkipAll={tutorial.skipAll} />
     ),
@@ -145,7 +144,7 @@ function eventsItem(props: Props): RailItem | null {
     gesture: "railEvents",
     label: t("rail.events"),
     voice: t("rail.events"),
-    icon: <Glyph name="screen-events" layers={SCREEN_GLYPHS.events} />,
+    icon: <LineIcon name="events" />,
     body: () => (
       <button
         type="button"

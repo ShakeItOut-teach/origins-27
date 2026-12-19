@@ -1,8 +1,7 @@
 import type { TextKey } from "@o27/data";
 import { attackFacts, attackLeft } from "../game/attack";
-import { SCREEN_GLYPHS } from "../game/glyphs";
 import type { Lang } from "../game/text";
-import { Glyph } from "./Glyph";
+import { LineIcon } from "./LineIcon";
 import { SheetFrame } from "./SheetFrame";
 import "./AttackBand.css";
 
@@ -29,7 +28,7 @@ export function AttackBand(props: {
         data-testid="attack-band"
         onClick={props.onOpen}
       >
-        <Glyph name="screen-alert" layers={SCREEN_GLYPHS.alert} />
+        <LineIcon name="alert" />
         <strong>{t("alarm.attack")}</strong>
         <span className="attack-band-left">{attackLeft(props.at, props.now, props.lang)}</span>
       </button>

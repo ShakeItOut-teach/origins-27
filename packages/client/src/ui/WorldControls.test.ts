@@ -48,19 +48,10 @@ describe("les boutons de l'océan, sous la rangée des rubriques (ADR 0130)", ()
     expect(valueOf(ruleOf(css, selector), "top")).toContain("var(--world-controls)");
   });
 
-  it("sans rangée, ils restent sous la bande du haut, comme avant", () => {
+  it("l'océan commence sous l'en-tête : ses boutons, juste sous son bord (ADR 0138)", () => {
     const own = valueOf(ruleOf(world, ".lens.lens-world"), "--world-controls");
-    expect(own).toBe("calc(52px + env(safe-area-inset-top))");
-  });
-
-  it("avec la rangée : la barre des compteurs sur le papier, la rangée, moins le haut de l'océan", () => {
-    const under = valueOf(
-      ruleOf(world, ".page:has(.rubrics) .lens.lens-world"),
-      "--world-controls",
-    );
-    expect(under).toContain("var(--counters-paper-room");
-    expect(under).toContain("var(--rubrics-room)");
-    expect(under).toContain("- var(--world-top");
+    expect(own).toBe("var(--space-2)");
+    expect(world).not.toMatch(/\.rubrics/);
   });
 });
 

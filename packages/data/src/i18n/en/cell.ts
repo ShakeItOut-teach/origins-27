@@ -90,6 +90,7 @@ export const enCell = {
   "opening.start": "Be born",
   "opening.note": "Free. A few minutes a day.",
   "state.full": "Store full",
+  "counter.full": "Full",
   "label.level": "Level",
   "label.perSecond": "per second",
   "label.perMinute": "per minute",

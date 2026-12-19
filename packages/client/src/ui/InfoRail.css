@@ -1,54 +1,28 @@
 /*
- * Les repères (ADR 0085) : une petite icône par information — les alertes, le tuto, les
- * événements. Des carrés de papier cerclés d'encre, aux coins de 2 px (charte, § 5) ; une alerte
- * est garance. Ils sont dans la barre du haut, en ligne, juste à gauche de la bouée, au téléphone
+ * Les repères (ADR 0085) : une petite icône au trait par information — les alertes, le tuto, les
+ * événements (ADR 0138). Sans case : l'icône seule dans la zone du doigt ; une alerte est corail. Ils sont dans la barre du haut, en ligne, juste à gauche de la bouée, au téléphone
  * comme à l'ordinateur (ADR 0128 ; demande du propriétaire du 15/12/2026 : « mets le calendrier à
  * coté de la bouée, on va gagner de l'espace ! ») : les pages reprennent toute leur largeur.
  */
 .info-rail {
   position: fixed;
   top: max(var(--space-2), env(safe-area-inset-top));
-  right: calc(2 * var(--space-2) + var(--touch));
+  right: calc(var(--space-1) + 2 * 44px);
   z-index: var(--layer-top-bar);
 }
 
-/* Avant la bouée (les premiers paliers), les repères prennent le coin. */
+/* Avant l'aide (les premiers paliers), les repères se posent juste à gauche de « Ma partie ». */
 .page:not(:has(.help-open)) .info-rail {
-  right: var(--space-2);
+  right: calc(var(--space-1) + 44px);
 }
 
 .info-rail-list {
   display: flex;
   flex-direction: row;
-  gap: var(--space-2);
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-/*
- * Trois repères à la fois (une alerte, le tuto, le calendrier) : ils se serrent, pour laisser le
- * jour lisible à 375 px de large.
- */
-.page:has(.help-open) .info-rail:has(.info-rail-item:nth-child(3)) {
-  right: calc(var(--space-2) + var(--touch) + var(--space-1));
-}
-
-.info-rail-list:has(> .info-rail-item:nth-child(3)) {
-  gap: var(--space-1);
-}
-
-/* Plus étroit que 375 px, trois repères prennent la petite taille permise (44 px, G-48), l'icône à 32 px (G-05). */
-@media (max-width: 374px) {
-  .info-rail-list:has(> .info-rail-item:nth-child(3)) .info-rail-button {
-    width: 44px;
-    height: 44px;
-  }
-
-  .info-rail-list:has(> .info-rail-item:nth-child(3)) .glyph {
-    width: 32px;
-    height: 32px;
-  }
 }
 
 .info-rail-item {
@@ -59,51 +33,42 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: var(--touch);
-  height: var(--touch);
-  border: var(--line);
-  border-radius: var(--radius);
-  background: var(--paper);
-  box-shadow: var(--shadow);
-  color: var(--ink);
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--icon);
   cursor: pointer;
 }
 
-/* L'icône gravée (ADR 0089), presque aussi grande que sa case de 48 px. */
-.info-rail-button .glyph {
-  width: 38px;
-  height: 38px;
-}
-
 .info-rail-button.is-danger {
-  border-color: var(--eosin);
-  color: var(--eosin);
+  color: var(--coral);
 }
 
 .info-rail-button.is-open {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--raised);
 }
 
-/* La marque : un petit carré, comme ce qui attend sur un onglet (charte, § 6), en haut à droite,
-   au coin de la case comme celle de la bouée, sans couvrir le repère voisin. */
+/* La marque : une pastille ronde, comme ce qui attend sur un onglet, au coin de l'icône. */
 .info-rail-badge {
   position: absolute;
-  top: calc(-1 * var(--space-1));
-  right: calc(-1 * var(--space-1));
+  top: 2px;
+  right: 2px;
   min-width: 18px;
   padding: 0 var(--space-1);
-  border-radius: var(--radius);
-  background: var(--prussian);
-  color: var(--paper);
+  border-radius: var(--radius-pill);
+  background: var(--gold);
+  color: var(--on-light);
   font-family: var(--font-number);
   font-size: var(--font-size-1);
+  font-weight: 700;
   line-height: 18px;
   text-align: center;
 }
 
 .info-rail-button.is-danger .info-rail-badge {
-  background: var(--eosin);
+  background: var(--coral);
 }
 
 /*
@@ -120,8 +85,8 @@
   padding: var(--space-2);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper);
-  box-shadow: var(--shadow);
+  background: var(--panel);
+  box-shadow: var(--float);
 }
 
 /* Sur un écran large, la bulle se pose au bord droit de la page, jamais sur la cellule en petit. */
