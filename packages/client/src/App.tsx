@@ -106,6 +106,7 @@ import { useReturnGate, useReturnNews } from "./game/useReturnNews";
 import { ReturnWindows } from "./ui/ReturnWindows";
 import { useMapTabOnFocus } from "./game/mapFocus";
 import { useBuildingArrival } from "./game/useBuildingArrival";
+import { useAdvancedOnce } from "./game/advancedOnce";
 
 interface Props {
   readonly store: GameStore;
@@ -118,9 +119,6 @@ interface Props {
   /** Le compte vient d'être supprimé : l'appareil oublie tout et repart de zéro. */
   readonly onAccountDeleted: () => void;
 }
-
-/** Où l'appareil retient que la fenêtre « Aller plus loin » a déjà été montrée. */
-const ADVANCED_SEEN_KEY = "o27.plus-loin.vu";
 
 export function App({
   store,
@@ -280,14 +278,6 @@ export function App({
   };
   const show = (element: Parameters<typeof isVisible>[0]): boolean =>
     isVisible(element, state.tier);
-  // Au bout du chemin ordinaire, la fenêtre « Aller plus loin » s'ouvre d'elle-même, une fois.
-  const quiet = !news.pending && selected === null;
-  const pathDone = show("upgradeButton") && ordinaryPathDone(state);
-  useEffect(() => {
-    if (!quiet || !pathDone || window.localStorage.getItem(ADVANCED_SEEN_KEY) !== null) return;
-    window.localStorage.setItem(ADVANCED_SEEN_KEY, String(Date.now()));
-    setAdvancedOpen(true);
-  }, [quiet, pathDone]);
   const counters: ResourceId[] = ["sugar"];
   if (show("bricksCounter")) counters.push("bricks");
   if (show("hunt")) counters.push("proteins");
@@ -355,6 +345,15 @@ export function App({
   // Une carte ou le bilan attend la fin du tuto en cours, et que l'écran soit libre.
   const { running, know } = tutorial.session;
   useReturnGate(news, titlePage || running !== null || know !== null, state.now);
+  // Au bout du chemin ordinaire, « Aller plus loin » s'ouvre de lui-même, une fois, quand plus
+  // rien d'autre n'est ouvert (G-18).
+  useAdvancedOnce(setAdvancedOpen, {
+    pathDone: show("upgradeButton") && ordinaryPathDone(state),
+    news: news.pending,
+    sheet: sheetOpen || selected !== null,
+    choosing,
+    tutorial: running !== null,
+  });
   const tabs = tabsOf(tabsContext);
   const raid = state.raid;
   /** Le groupe se bat chez un rival : le joueur peut l'aider. */
