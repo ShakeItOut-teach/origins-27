@@ -23,3 +23,29 @@ describe("la première ligne de l'en-tête (ADR 0138)", () => {
     expect(line(1, "fr")).toBe("Jour 3");
   });
 });
+
+const disk = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+
+describe("l'en-tête sur une seule ligne à 375 px", () => {
+  it("la ligne du jour va jusqu'aux boutons présents, pas jusqu'à quatre boutons supposés", () => {
+    const css = disk.readFileSync(new URL("../theme/app.css", import.meta.url), "utf8");
+    const rule = /\n\.season-day \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(rule).toContain("var(--top-buttons)");
+    expect(rule).not.toContain("4 * 44px");
+  });
+
+  it("les pastilles gardent le pas le plus serré de l'échelle, dedans comme dehors", () => {
+    const css = disk.readFileSync(new URL("./Counters.css", import.meta.url), "utf8");
+    const rule = /\n\.counter \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(rule).toContain("padding: 0 var(--space-1);");
+    expect(rule).toContain("gap: var(--space-1);");
+  });
+});
