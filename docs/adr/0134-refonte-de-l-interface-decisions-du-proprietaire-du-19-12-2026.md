@@ -8,7 +8,9 @@ point 1 sur la Cellule (la planche y est plus petite que la goutte, une fois sur
 Complète l'ADR 0130 (une seconde ligne dans la rangée fixe, pour l'alliance). Touche la charte :
 § 2 (le quadrillage), § 3 (les pigments), § 6 (« Onglets », « Planche noire », « Médaillon
 d'organite »), § 7 et § 11 (les gravures des organites) et les règles G-01, G-04, G-05 et G-32,
-chacune dite plus bas avec sa raison.
+chacune dite plus bas avec sa raison. Modifiée par l'ADR 0137 : Arranger et la bascule Lame ⇄
+Tableau remplacés par l'appui long (organite, noyau), le tableau en grille d'icônes, le
+chantier sans trait de plume, les gravures détourées, l'échelle sous la lame.
 
 ## Contexte
 

@@ -77,10 +77,10 @@ function placed(props: Props): CSSProperties {
 
 /**
  * Un organite posé sur la lame (ADR 0134) : sa gravure détourée, posée dans l'eau de la lame, sans
- * médaillon (ADR 0137), son lavis au
- * choix du joueur, son niveau sur une étiquette (G-06). Pas encore bâti : son esquisse pâle, cerclée
- * de pointillés. En chantier : l'esquisse s'encre de haut en bas au rythme du minuteur, sans trait
- * au bord (« le chantier vivant », ADR 0137) ; rien n'y bouge de lui-même, le dessin suit le temps.
+ * médaillon (ADR 0137), sa couleur au choix du joueur, son niveau sur une étiquette (G-06). Pas
+ * encore bâti : son esquisse pâle, cerclée de pointillés. En chantier : l'esquisse s'encre de haut
+ * en bas au rythme du minuteur, sans trait au bord (« le chantier vivant ») ; rien n'y bouge de
+ * lui-même, le dessin suit le temps.
  */
 export function SlideOrganelle(props: Props) {
   const { lang, slot, progress, wash, drag } = props;
