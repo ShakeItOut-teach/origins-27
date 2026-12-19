@@ -3895,6 +3895,12 @@ combat pour monter les héros.
   Mythique 500 : propriétaire), force (base, par niveau, par étoile), ambre par niveau, ambre des
   combats, garanti au 100ᵉ coffre (Peu commun 70 %, Rare 25 %, Épique 5 % : **à valider**).
 - Bonus propres : ceux de récolte, de butin et de chasse commencent au Rare (mesuré ci-dessous).
+- L'ambre selon l'adversaire (**à valider**) : proie 5 ; organisme simulé 15 par pillage gagné, 10 par
+  défense, 1 par 5 cellules tuées ; autre espèce humaine 30, 20, 1 par 2 cellules tuées (« plus sur
+  les enemies PVP »). Les robots ne se battent qu'entre organismes simulés : leur mesure ne change
+  pas.
+- Les ordres des héros attendent leur écran (`UNOPENED_ORDERS`, ADR 0077) : en ligne, les coffres
+  gagnés s'accumulent ; les robots les ouvrent avec l'aperçu.
 
 **La mesure (Claude, 19/12/2026).** Robot « dix connexions par jour », graine 7 :
 
@@ -3909,4 +3915,4 @@ aucun seuil n'a bougé. Les espérances de tirage sur une saison sont dans l'ADR
 
 **Le retrait de l'Emballeur et de l'Estomac**, mesuré mais pas sorti : tout au rang 20 dès le
 jour 22 (au lieu de 25 à 27), réserve pleine à 105 connexions sur 180, 9 tests des robots hors
-seuil. À rééquilibrer par l'agent `equilibrage` avant de sortir (ADR 0135, partie 6).
+seuil. Il est traité dans un changement à part, avec son rééquilibrage (ADR 0135, partie 6).
