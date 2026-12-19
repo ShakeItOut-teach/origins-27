@@ -1,0 +1,172 @@
+/**
+ * Le récit d'un combat (ADR 0144) : un rapport qui porte son combat, raconté en quatre images,
+ * l'approche, le choc, la clé, le retour (ou « Après », quand on s'est défendu). Rien n'est
+ * inventé : chaque image ne montre que ce que le rapport garde. La clé vient de `battleAdvice`,
+ * le seul juge de l'issue ; l'écran ne refait aucun calcul de combat (règle F-01).
+ */
+import { battleAdvice, humansBySlot, seasonDay, seenOrganisms, visibleRivals } from "@o27/core";
+import type { Battle, BattleTroop, PlayerState, Report } from "@o27/core";
+import type { PreyKind, ReportKind, TroopId } from "@o27/data";
+
+/** De quel côté le joueur a vécu le combat. */
+export type StorySide = "raid" | "hunt" | "defense" | "escort";
+
+export type StoryStep = "approach" | "clash" | "key" | "return" | "after";
+
+/** Le monde (PVE) ou un autre joueur (PVP) en face : le code de la carte (charte, § 3). */
+export type StoryCamp = "pve" | "pvp";
+
+/** Le portrait de l'autre camp : celui du rival (`RivalVignette`), sa graine et sa teinte. */
+export interface StoryFoe {
+  readonly seed: string;
+  readonly hue: number;
+  readonly camp: StoryCamp;
+}
+
+export interface Story {
+  readonly side: StorySide;
+  /** Le joueur l'a emporté : attaque réussie, défense qui tient, allié qui tient. */
+  readonly won: boolean;
+  readonly steps: readonly StoryStep[];
+  /** Les cellules filles du joueur, de la plus nombreuse à la moins nombreuse. */
+  readonly mine: readonly BattleTroop[];
+  /** Celles d'en face, quand le rapport les connaît. */
+  readonly theirs: readonly BattleTroop[];
+  /** La force du camp du joueur et celle d'en face. */
+  readonly ours: number;
+  readonly foes: number;
+  readonly attack: number;
+  readonly defense: number;
+  /** En attaque : la sorte qui a pesé le plus, et si sans elle l'attaque échouait. */
+  readonly decisive: {
+    readonly troop: TroopId;
+    readonly value: number;
+    readonly needed: boolean;
+  } | null;
+  /** En défense : ce que comptaient la membrane et la Paroi, et si sans elles la défense cédait. */
+  readonly wall: { readonly value: number; readonly needed: boolean } | null;
+  /** Cellules filles perdues par le joueur. */
+  readonly lost: number;
+  readonly foe: StoryFoe;
+}
+
+const SIDES: Partial<Record<ReportKind, StorySide>> = {
+  raid: "raid",
+  hunt: "hunt",
+  defense: "defense",
+  leviathan: "defense",
+  escort: "escort",
+};
+
+/** Les images de chaque récit, dans l'ordre. */
+const STEPS: Readonly<Record<StorySide, readonly StoryStep[]>> = {
+  raid: ["approach", "clash", "key", "return"],
+  hunt: ["approach", "clash", "key", "return"],
+  defense: ["approach", "clash", "key", "after"],
+  escort: ["approach", "clash", "key", "after"],
+};
+
+/**
+ * La teinte d'une proie ou d'une bête, qui n'en ont pas sur la carte : un simple décor du
+ * portrait, fixé par son tempérament. Jamais une couleur de l'interface.
+ */
+const PREY_HUES: Readonly<Record<PreyKind, number>> = { soft: 150, aggressive: 12, fleeing: 200 };
+const BEAST_HUE = 222;
+
+/** Le côté du joueur dans ce combat. */
+export function storySide(report: Report, battle: Battle): StorySide {
+  return SIDES[report.kind] ?? (battle.mine === "attacker" ? "raid" : "defense");
+}
+
+/** Les sortes de cellules d'un camp, de la plus nombreuse à la moins nombreuse. */
+export function byCount(troops: readonly BattleTroop[]): BattleTroop[] {
+  return [...troops].sort((a, b) => b.count - a.count || b.each - a.each);
+}
+
+/**
+ * Sans `value` de force, le joueur perdait-il ? On le demande à `battleAdvice`, le juge : le
+ * même combat, le camp du joueur affaibli d'autant et compté perdant ; s'il lui manque alors de
+ * la force, c'est que `value` faisait la différence.
+ */
+export function losesWithout(battle: Battle, value: number): boolean {
+  const side = battle.mine === "attacker" ? "attacker" : "defender";
+  const weaker = { ...battle[side], total: battle[side].total - value };
+  const lost: Battle = { ...battle, [side]: weaker, attackerWon: battle.mine !== "attacker" };
+  return battleAdvice(lost).missing > 0;
+}
+
+/** La sorte de cellule qui a pesé le plus dans l'attaque. */
+function decisiveOf(battle: Battle, won: boolean): Story["decisive"] {
+  if (battle.mine !== "attacker") return null;
+  let best: BattleTroop | null = null;
+  for (const entry of battle.attacker.troops) {
+    if (best === null || entry.count * entry.each > best.count * best.each) best = entry;
+  }
+  if (best === null) return null;
+  const value = best.count * best.each;
+  return { troop: best.troop, value, needed: won && losesWithout(battle, value) };
+}
+
+/** Ce que la membrane et la Paroi ont compté dans la défense du joueur. */
+function wallOf(battle: Battle, won: boolean): Story["wall"] {
+  if (battle.mine !== "defender") return null;
+  const value = battle.defender.lines
+    .filter((line) => line.key === "wall")
+    .reduce((sum, line) => sum + line.value, 0);
+  return value > 0 ? { value, needed: won && losesWithout(battle, value) } : null;
+}
+
+/** Le portrait de l'autre camp : sa teinte sur la carte, et s'il s'agit d'un autre joueur. */
+export function storyFoe(state: PlayerState, report: Report, battle: Battle): StoryFoe {
+  const seed = report.who === "" ? report.kind : report.who;
+  const ocean = /^o:(\d{1,4})$/.exec(report.who);
+  if (ocean !== null) {
+    const slot = Number(ocean[1]);
+    const human = humansBySlot(state).get(slot);
+    if (human !== undefined) return { seed, hue: human.hue, camp: "pvp" };
+    const organism = seenOrganisms(state, seasonDay(state, state.now)).find(
+      (found) => found.slot === slot,
+    );
+    if (organism !== undefined) return { seed, hue: organism.hue, camp: "pve" };
+  }
+  const rival = visibleRivals(state.worldSeed, state.slot).find((found) => found.id === report.who);
+  if (rival !== undefined) return { seed, hue: rival.hue, camp: "pve" };
+  const prey = battle.kind;
+  return { seed, hue: prey === null ? BEAST_HUE : PREY_HUES[prey], camp: "pve" };
+}
+
+/** Le récit d'un rapport qui porte son combat. */
+export function storyOf(state: PlayerState, report: Report, battle: Battle): Story {
+  const side = storySide(report, battle);
+  const advice = battleAdvice(battle);
+  // Des renforts : c'est l'allié qui tient ou qui cède, comme le dit le rapport.
+  const won = side === "escort" ? report.won : advice.won;
+  const mine = battle.mine === "attacker" ? battle.attacker : battle.defender;
+  const theirs = battle.mine === "attacker" ? battle.defender : battle.attacker;
+  return {
+    side,
+    won,
+    steps: STEPS[side],
+    mine: byCount(mine.troops),
+    theirs: byCount(theirs.troops),
+    ours: mine.total,
+    foes: theirs.total,
+    attack: battle.attacker.total,
+    defense: battle.defender.total,
+    decisive: decisiveOf(battle, won),
+    wall: wallOf(battle, won),
+    lost: mine.troops.reduce((sum, entry) => sum + entry.lost, 0),
+    foe: storyFoe(state, report, battle),
+  };
+}
+
+/** « Pl. I » à « Pl. IV » : le numéro de l'image, en chiffres romains, comme une planche. */
+export function plateNumber(index: number): string {
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI"];
+  return ROMAN[index] ?? String(index + 1);
+}
+
+/** L'image suivante ou précédente, sans sortir du récit. */
+export function stepAt(index: number, count: number): number {
+  return Math.max(0, Math.min(count - 1, index));
+}

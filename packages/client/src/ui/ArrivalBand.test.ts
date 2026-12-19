@@ -68,7 +68,6 @@ function tabPage(place: Place, arrival: OrganelleId | null): string {
       feeds: { news: nothing, politics: nothing, chat: nothing },
       incoming: nothing,
       onOrder: () => true,
-      onOpenBattle: () => undefined,
       onOpenStore: () => undefined,
       onOpenOrganelle: () => undefined,
       stock: nothing,

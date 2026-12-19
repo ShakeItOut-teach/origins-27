@@ -37,7 +37,6 @@ function tabPage(place: Place): string {
       feeds: { news: nothing, politics: nothing, chat: nothing },
       incoming: nothing,
       onOrder: () => true,
-      onOpenBattle: () => undefined,
       onOpenStore: () => undefined,
       onOpenOrganelle: () => undefined,
       stock: nothing,

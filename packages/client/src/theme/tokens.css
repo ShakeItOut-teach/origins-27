@@ -191,6 +191,7 @@
      et la cellule fille perdue qui s'efface. */
   --dur-clash: 1.6s;
   --dur-loss: 0.9s;
+  --dur-story: 6s; /* une image d’un récit, le temps de la lire (ADR 0144) */
 
   /* La lame (ADR 0134) : la cellule posée sur une lame de microscope, la planche noire teintée par
      une coloration de laboratoire au choix du joueur (sans coloration, violet de Gram, bleu de

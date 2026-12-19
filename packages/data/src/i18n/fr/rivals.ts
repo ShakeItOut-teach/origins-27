@@ -91,7 +91,8 @@ export const frRivals = {
     "Votre cellule n’était plus à sa portée, et il ne l’a pas trouvée. Aucun combat, rien n’a été pris.",
   "reports.turnbackWhy.night":
     "Votre nuit protégeait votre cellule, et personne n’attaque pendant la nuit. Aucun combat, rien n’a été pris.",
-  "reports.cells": "cellules perdues",
+  "reports.cells.one": "{n} cellule perdue",
+  "reports.cells.other": "{n} cellules perdues",
   "reports.overflow": "perdu, réserve pleine",
   "battle.title": "Rapport de combat",
   "battle.open": "Voir le rapport",

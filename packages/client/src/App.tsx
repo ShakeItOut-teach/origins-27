@@ -67,7 +67,7 @@ import { nearestPigment, takePigment } from "./game/pigment";
 import { AccountSheet } from "./ui/AccountSheet";
 import { ApexNote } from "./ui/ApexNote";
 import { bannerLabel } from "./game/banner";
-import { BattleSheet } from "./ui/BattleSheet";
+import { BattleWindow } from "./ui/BattleWindow";
 import type { BattleReport } from "./game/reportText";
 import { CellStage } from "./ui/CellStage";
 import { CellSlots } from "./ui/CellSlots";
@@ -578,7 +578,6 @@ export function App({
             else return store.send(order).ok;
             return true;
           }}
-          onOpenBattle={setBattle}
           onOpenStore={openStore}
           onOpenOrganelle={openOrganelle}
           stock={stock(true)}
@@ -696,11 +695,11 @@ export function App({
           )}
 
           {battle !== null && (
-            <BattleSheet
-              state={state}
-              lang={lang}
+            <BattleWindow
               report={battle}
-              {...(battleNames === undefined ? {} : { names: battleNames })}
+              names={battleNames}
+              {...{ state, lang, onOpenOrganelle: openOrganelle }}
+              onOrder={(order) => store.send(order).ok}
               onClose={() => {
                 setBattle(null);
                 setBattleNames(undefined);

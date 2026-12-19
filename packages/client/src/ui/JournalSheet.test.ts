@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { JournalSheet } from "./JournalSheet";
+import { StoryNext } from "./StoryNext";
 
 /** Le confort des rapports (lot 2, ADR 0082), vu à l'écran. */
 const SEASON = 1_800_000_000_000;
@@ -48,9 +49,17 @@ function render(reports: readonly Report[], full = true): string {
       state,
       lang: "fr",
       onClose: noop,
-      onOpenBattle: noop,
       ...actions,
     }),
+  );
+}
+
+/** Ce qui suit un récit : les gestes du lot 2 du confort (ADR 0082), sous le récit. */
+function next(shown: Report, full = true): string {
+  const state: PlayerState = { ...createPlayer(7, SEASON, NOW), reports: [shown] };
+  const actions = full ? { onOrder: () => true, onOpenOrganelle: noop } : {};
+  return renderToStaticMarkup(
+    createElement(StoryNext, { state, lang: "fr", report: shown, onClose: noop, ...actions }),
   );
 }
 
@@ -78,20 +87,27 @@ describe("les rapports, lot 2 du confort de jeu", () => {
     expect(html).toContain('data-testid="journal-foe"');
   });
 
-  it("une attaque perdue dit la force qui manquait et mène à la Pouponnière (QV-06)", () => {
+  it("un combat s'ouvre en récit, depuis sa ligne (ADR 0144)", () => {
     const html = render([report("raid", { who: "o:99999", won: false, battle: lost })]);
+    expect(html).toContain('data-testid="journal-battle"');
+    // Le récit dit ce qui suit le combat : la ligne reste épurée.
+    expect(html).not.toContain('data-testid="journal-again"');
+  });
+
+  it("une attaque perdue dit la force qui manquait et mène à la Pouponnière (QV-06)", () => {
+    const html = next(report("raid", { who: "o:99999", won: false, battle: lost }));
     expect(html).toContain("Il manquait 121 de force.");
     expect(html).toContain('data-testid="journal-loss-fix"');
   });
 
   it("« Refaire » refusé dit pourquoi, au lieu d'un bouton mort (QV-08)", () => {
-    const html = render([report("raid", { who: "o:99999", won: false, battle: lost })]);
+    const html = next(report("raid", { who: "o:99999", won: false, battle: lost }));
     expect(html).toContain('data-testid="journal-again-refusal"');
     expect(html).not.toContain('data-testid="journal-again"');
   });
 
   it("sans les gestes branchés, le rapport reste comme avant", () => {
-    const html = render([report("raid", { who: "o:99999", won: false, battle: lost })], false);
+    const html = next(report("raid", { who: "o:99999", won: false, battle: lost }), false);
     expect(html).not.toContain('data-testid="journal-loss-fix"');
     expect(html).not.toContain('data-testid="journal-again-refusal"');
     expect(html).toContain("Il manquait 121 de force.");

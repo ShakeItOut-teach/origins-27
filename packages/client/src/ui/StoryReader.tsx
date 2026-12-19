@@ -1,0 +1,150 @@
+import type { PlayerState } from "@o27/core";
+import type { TextKey } from "@o27/data";
+import { useEffect, useRef, useState } from "react";
+import { noteGesture } from "../game/gestures";
+import { onReducedMotionChange, reducedMotion } from "../game/motion";
+import { reportTitle } from "../game/reportText";
+import type { BattleReport } from "../game/reportText";
+import { stepAt, storyOf } from "../game/story";
+import { storyLines, storyWhen } from "../game/storyText";
+import { formatAway, translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { fillText } from "../game/researchTree";
+import { BattleDetail } from "./BattleDetail";
+import { BattleFoeAt } from "./BattleFoeAt";
+import { Dialog } from "./Dialog";
+import { GlyphClose } from "./GlyphClose";
+import { LineIcon } from "./LineIcon";
+import { StoryNext } from "./StoryNext";
+import type { StoryActions } from "./StoryNext";
+import { StoryPlate } from "./StoryPlate";
+import "./Story.css";
+
+interface Props extends StoryActions {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly report: BattleReport;
+  readonly onClose: () => void;
+}
+
+/**
+ * Un récit (ADR 0144) : le combat d'un rapport en quatre images, jouées comme des histoires.
+ * Une barre par image ; chaque image reste le temps de la lire (`--dur-story`), puis la suivante
+ * vient. Les flèches reviennent ou avancent. Le détail chiffré est replié dessous ; l'ouvrir
+ * arrête le défilement, comme « réduire les animations », qui le coupe tout à fait.
+ */
+export function StoryReader({ state, lang, report, onClose, ...actions }: Props) {
+  const t = (key: TextKey): string => translate(lang, key);
+  // Le récit d'un rapport ne change pas pendant qu'on le lit : calculé une fois.
+  const [story] = useState(() => storyOf(state, report, report.battle));
+  const [index, setIndex] = useState(0);
+  const [reading, setReading] = useState(false);
+  const [still, setStill] = useState(reducedMotion);
+  const ended = useRef(false);
+  const count = story.steps.length;
+  const step = story.steps[index] ?? "approach";
+  const last = index === count - 1;
+  const go = (to: number): void => {
+    setIndex(stepAt(to, count));
+  };
+
+  useEffect(() => onReducedMotionChange(setStill), []);
+  useEffect(() => {
+    noteGesture("storyRead");
+  }, []);
+  useEffect(() => {
+    if (!last || ended.current) return;
+    ended.current = true;
+    noteGesture("storyEnd");
+  }, [last]);
+
+  const playing = !still && !reading && !last;
+  const lines = storyLines(lang, state, report, story, step);
+  return (
+    <Dialog
+      veilClassName="veil story-veil"
+      className="story"
+      testId="story-reader"
+      close={{ label: t("action.close"), onClose }}
+    >
+      {(titleId) => (
+        <>
+          <StoryBars
+            count={count}
+            index={index}
+            playing={playing}
+            onEnd={() => {
+              go(index + 1);
+            }}
+          />
+          <header className="story-head">
+            <div>
+              <h2 id={titleId}>{reportTitle(lang, state, report)}</h2>
+              <p className="story-when">
+                {storyWhen(
+                  lang,
+                  report.kind,
+                  t("reports.ago").replace("{t}", formatAway(state.now - report.at, lang)),
+                )}
+              </p>
+            </div>
+            <GlyphClose label={t("action.close")} onClose={onClose} />
+          </header>
+          <StoryPlate lang={lang} report={report} story={story} index={index} onGo={go} />
+          <div className="story-legend" aria-live="polite" data-testid="story-legend">
+            <p className="story-step">
+              {t(`story.step.${step}`)}
+              <span className="story-position">
+                {fillText(t("story.position"), { i: index + 1, n: count })}
+              </span>
+            </p>
+            {lines.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+          <details
+            className="story-detail"
+            onToggle={(event) => {
+              const open = event.currentTarget.open;
+              setReading(open);
+              if (open) noteGesture("storyDetail");
+            }}
+          >
+            <summary data-testid="story-detail">
+              <LineIcon name="table" size={20} />
+              {t("story.detail")}
+            </summary>
+            <BattleFoeAt lang={lang} battle={report.battle} at={report.at} onClose={onClose} />
+            <BattleDetail state={state} lang={lang} report={report} />
+          </details>
+          <StoryNext state={state} lang={lang} report={report} onClose={onClose} {...actions} />
+        </>
+      )}
+    </Dialog>
+  );
+}
+
+/** Une barre par image : vue, en cours (elle se remplit le temps de la lire), à venir. */
+function StoryBars(props: {
+  readonly count: number;
+  readonly index: number;
+  readonly playing: boolean;
+  readonly onEnd: () => void;
+}) {
+  const { count, index, playing, onEnd } = props;
+  return (
+    <ol className="story-bars" aria-hidden="true">
+      {Array.from({ length: count }, (_, at) => (
+        <li key={at} className={at < index ? "is-seen" : at === index ? "is-now" : ""}>
+          {at === index && (
+            <span
+              key={index}
+              className={playing ? "is-playing" : "is-held"}
+              onAnimationEnd={onEnd}
+            />
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}

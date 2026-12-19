@@ -42,6 +42,11 @@ const PATHS = {
   close: ["M6 6l12 12M18 6L6 18"],
   lock: ["M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3"],
   next: ["M9 5l7 7-7 7"],
+  previous: ["M15 5l-7 7 7 7"],
+  // Le détail chiffré d'un récit : un tableau (ADR 0144).
+  table: ["M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9"],
+  // Refaire le même envoi : la flèche qui revient sur elle-même.
+  again: ["M19 12a7 7 0 1 1-2.05-4.95", "M19 4.5V8h-3.5"],
   power: ["M12 3l2.6 5.8 6.4.6-4.8 4.3 1.4 6.3L12 16.8 6.4 20l1.4-6.3L3 9.4l6.4-.6z"],
   // Les signes des ressources, les mêmes partout (G-09).
   sugar: ["M12 3l7.5 4.3v8.4L12 20l-7.5-4.3V7.3z", "M12 3v8.5l7.5 4.2M12 11.5l-7.5 4.2"],

@@ -376,6 +376,7 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
   | Un tour complet                  | 16 s   | `--dur-spin`        | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                         |
   | Le choc, sur la carte            | 1,6 s  | `--dur-clash`       | le groupe pousse deux fois de 8 points vers sa cible, puis reprend son souffle, tant que dure le combat |
   | Une perte qui s'efface           | 0,9 s  | `--dur-loss`        | la silhouette d'une sorte perdue au combat pâlit jusqu'à disparaître                                    |
+  | Une image d'un récit             | 6 s    | `--dur-story`       | sa barre se remplit le temps de la lire, puis l'image suivante vient (ADR 0144)                         |
 
   Quatre courbes : `--ease-enter` (ce qui arrive), `--ease-natural` (ce qui vit),
   `--ease-precise` (ce qui frappe), `--ease-steady` (ce qui tourne sans fin, à vitesse égale). Les effets sont rangés dans
@@ -428,34 +429,35 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 
 ## 11. Où sont les choses
 
-| Quoi                                  | Où                                                                                                    |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Jetons (couleurs, polices, filets)    | `packages/client/src/theme/tokens.css`                                                                |
-| Les mêmes, pour les outils            | `docs/identite/jetons.json`                                                                           |
-| Styles des écrans                     | `packages/client/src/theme/app.css`, `theme/buttons.css`                                              |
-| Légende de la planche                 | `packages/client/src/theme/plate.css`                                                                 |
-| Effets et leurs durées                | `packages/client/src/theme/motion.css`                                                                |
-| Icônes au trait de l'interface        | `packages/client/src/ui/LineIcon.tsx`                                                                 |
-| En-tête et pastilles                  | `packages/client/src/ui/Counters.tsx`, `ui/SeasonDay.tsx`                                             |
-| Barre des onglets et portes de Plus   | `packages/client/src/ui/TabBar.tsx`, `ui/MoreDoors.tsx`, `game/tabs.ts`                               |
-| Figures gravées des pages             | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)             |
-| Dessin de la cellule dans le jeu      | `packages/client/src/cell/draw.ts`                                                                    |
-| Dessin des cartes dans le jeu         | `packages/client/src/cell/MapCanvas.tsx`, `OceanCanvas.tsx`, `oceanLife.ts`                           |
-| Teintes de la planche noire (PixiJS)  | `packages/client/src/cell/plate.ts`                                                                   |
-| Pictogrammes des organites            | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                         |
-| Signes des ressources et des proies   | `packages/client/src/ui/icons.tsx`                                                                    |
-| Silhouettes des cellules filles       | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)              |
-| Signes du Centrosome                  | `packages/client/src/game/glyphsTroopStats.ts`, montrés par `ui/TroopFigure.tsx` (ADR 0131)           |
-| Cellules filles en route sur la carte | `packages/client/src/ui/TroopMarch.tsx`, réglées par `game/troopMarch.ts` (ADR 0107)                  |
-| Outils de gravure                     | `scripts/identite/`                                                                                   |
-| Figures des lignées d'APEX (jeu)      | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)             |
-| Gravures des organites (la lame)      | `packages/client/public/organites/` (ADR 0134 ; originaux dans `refonte-ux\gravures\`, hors du dépôt) |
-| Gravures des lignées (film)           | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                             |
-| Icônes de l'application               | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`)                                 |
-| Page de présentation                  | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`)      |
-| Vidéo de présentation                 | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)                |
-| Pourquoi cette charte                 | `docs/adr/0138-charte-v3-l-interface-sombre-remplace-l-atlas.md` (l'Atlas d'avant : ADR 0014)         |
-| Le prototype validé                   | `refonte-ux\v3\` (hors du dépôt), son socle `refonte-ux\commun\gravure\`                              |
+| Quoi                                   | Où                                                                                                    |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Jetons (couleurs, polices, filets)     | `packages/client/src/theme/tokens.css`                                                                |
+| Les mêmes, pour les outils             | `docs/identite/jetons.json`                                                                           |
+| Styles des écrans                      | `packages/client/src/theme/app.css`, `theme/buttons.css`                                              |
+| Légende de la planche                  | `packages/client/src/theme/plate.css`                                                                 |
+| Effets et leurs durées                 | `packages/client/src/theme/motion.css`                                                                |
+| Icônes au trait de l'interface         | `packages/client/src/ui/LineIcon.tsx`                                                                 |
+| En-tête et pastilles                   | `packages/client/src/ui/Counters.tsx`, `ui/SeasonDay.tsx`                                             |
+| Barre des onglets et portes de Plus    | `packages/client/src/ui/TabBar.tsx`, `ui/MoreDoors.tsx`, `game/tabs.ts`                               |
+| Figures gravées des pages              | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)             |
+| Dessin de la cellule dans le jeu       | `packages/client/src/cell/draw.ts`                                                                    |
+| Dessin des cartes dans le jeu          | `packages/client/src/cell/MapCanvas.tsx`, `OceanCanvas.tsx`, `oceanLife.ts`                           |
+| Teintes de la planche noire (PixiJS)   | `packages/client/src/cell/plate.ts`                                                                   |
+| Pictogrammes des organites             | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                         |
+| Signes des ressources et des proies    | `packages/client/src/ui/icons.tsx`                                                                    |
+| Silhouettes des cellules filles        | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)              |
+| Signes du Centrosome                   | `packages/client/src/game/glyphsTroopStats.ts`, montrés par `ui/TroopFigure.tsx` (ADR 0131)           |
+| Les récits (rapports en quatre images) | `packages/client/src/ui/StoryReader.tsx`, `ui/StoryScene.tsx`, réglés par `game/story.ts` (ADR 0144)  |
+| Cellules filles en route sur la carte  | `packages/client/src/ui/TroopMarch.tsx`, réglées par `game/troopMarch.ts` (ADR 0107)                  |
+| Outils de gravure                      | `scripts/identite/`                                                                                   |
+| Figures des lignées d'APEX (jeu)       | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)             |
+| Gravures des organites (la lame)       | `packages/client/public/organites/` (ADR 0134 ; originaux dans `refonte-ux\gravures\`, hors du dépôt) |
+| Gravures des lignées (film)            | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                             |
+| Icônes de l'application                | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`)                                 |
+| Page de présentation                   | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`)      |
+| Vidéo de présentation                  | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)                |
+| Pourquoi cette charte                  | `docs/adr/0138-charte-v3-l-interface-sombre-remplace-l-atlas.md` (l'Atlas d'avant : ADR 0014)         |
+| Le prototype validé                    | `refonte-ux\v3\` (hors du dépôt), son socle `refonte-ux\commun\gravure\`                              |
 
 ## 12. Présenter le jeu
 
@@ -544,7 +546,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   20 px (fiche, liste, texte). Jamais entre deux. Une cellule fille : 32 px dans une fiche, 24 px
   dans une liste, 20 px dans un texte (ADR 0107) ; dans une armée où combat un APEX, deux fois
   moins : 16, 12 et 10 px (ADR 0116). L'APEX en unité prend les tailles d'une cellule fille. La
-  gravure d'un organite sur la lame prend la taille de sa case de la grille (ADR 0134). —
+  gravure d'un organite sur la lame prend la taille de sa case de la grille (ADR 0134). Dans l'image
+  d'un récit, sur la planche noire, une cellule fille prend 64 px (80 sur un écran large), le
+  portrait d'en face et la Paroi 96 px, la figure de la clé 128 px (ADR 0144). —
   _Machine, à construire._
 - **G-06 — Toujours un niveau visible.** Ce qui a un niveau le porte sur son icône : une étiquette
   en pilule, le chiffre en Plex Mono (« 10 », « Niv. 2 »). Le rang d'une cellule fille est une

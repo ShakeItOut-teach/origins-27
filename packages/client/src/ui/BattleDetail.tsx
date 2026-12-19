@@ -23,7 +23,8 @@ function fill(text: string, values: Readonly<Record<string, string>>): string {
 
 /**
  * Le détail chiffré d'un combat : les deux camps, cellule par cellule, ce qui s'ajoute à leur
- * force, les pertes, le butin et les règles. Sorti du rapport entier pour servir ailleurs.
+ * force, les pertes, le butin et les règles. Le même dans le rapport entier et dans le récit
+ * (ADR 0144), où il est replié.
  */
 export function BattleDetail({ state, lang, report, names }: Props) {
   const t = (key: TextKey): string => translate(lang, key);

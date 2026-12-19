@@ -90,7 +90,8 @@ export const enRivals = {
     "Your cell was no longer within their reach, and they could not find it. No fight, nothing taken.",
   "reports.turnbackWhy.night":
     "Your night was protecting your cell, and no one attacks at night. No fight, nothing taken.",
-  "reports.cells": "cells lost",
+  "reports.cells.one": "{n} cell lost",
+  "reports.cells.other": "{n} cells lost",
   "reports.overflow": "lost, store full",
   "battle.title": "Battle report",
   "battle.open": "See the report",

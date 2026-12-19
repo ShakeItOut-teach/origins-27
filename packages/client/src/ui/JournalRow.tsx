@@ -1,13 +1,14 @@
 import { rivalName } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
-import type { Order, OrganelleId, TextKey } from "@o27/data";
-import { formatCoords } from "../game/coords";
-import { noteGesture } from "../game/gestures";
-import { againChoiceKept, foeOf, missingForce } from "../game/journal";
-import type { AgainChoice } from "../game/journal";
-import { formatAmount, formatAway, formatCount, translate } from "../game/text";
+import type { TextKey } from "@o27/data";
+import { foeOf } from "../game/journal";
+import { storyFoe } from "../game/story";
+import { lostCells, storyWhen } from "../game/storyText";
+import { formatAmount, formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
+import { LineIcon } from "./LineIcon";
+import { RivalVignette } from "./RivalVignette";
 import { hasBattle, reportTitle, turnbackWhy } from "../game/reportText";
 import type { BattleReport } from "../game/reportText";
 
@@ -17,17 +18,18 @@ function isTaken(report: Report): boolean {
 }
 
 export interface RowActions {
-  readonly onOpenBattle: (report: BattleReport) => void;
+  /** Ouvre le récit d'un combat (ADR 0144). */
+  readonly onRead: (report: BattleReport) => void;
   /** Ne garder que les rapports avec ce rival (QV-05). */
   readonly onFoe?: (foe: string) => void;
-  readonly onOrder?: (order: Order) => boolean;
-  readonly onOpenOrganelle?: (id: OrganelleId) => void;
 }
 
 interface Props extends RowActions {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly report: Report;
+  /** Arrivé depuis la dernière visite des Récits : le point « nouveau ». */
+  readonly fresh?: boolean;
 }
 
 /** Ce qui a été gagné ou pris, et les cellules perdues. */
@@ -35,7 +37,7 @@ export function ReportGains({ report, lang }: { readonly report: Report; readonl
   const t = (key: TextKey): string => translate(lang, key);
   const sign = isTaken(report) ? "−" : "+";
   return (
-    <p className="journal-detail">
+    <span className="story-row-gains">
       {(["sugar", "bricks", "proteins"] as const)
         .filter((id) => report[id] > 0)
         .map((id) => (
@@ -45,153 +47,85 @@ export function ReportGains({ report, lang }: { readonly report: Report; readonl
             {formatAmount(report[id], lang)}
           </span>
         ))}
-      {report.troops > 0 && (
-        <span>
-          {report.troops} {t("reports.cells")}
-        </span>
-      )}
+      {report.troops > 0 && <span>{lostCells(lang, report.troops)}</span>}
       {report.lost > 0 && (
         <span>
           {formatAmount(report.lost, lang)} {t("reports.overflow")}
         </span>
       )}
-    </p>
+    </span>
   );
 }
 
-/** Un rapport : ce qui s'est passé, ce qu'on y a gagné, et ce qu'on peut faire ensuite. */
-export function JournalRow({ state, lang, report, ...actions }: Props) {
+/**
+ * Un rapport, sur une ligne (ADR 0144) : le portrait d'en face, ce qui s'est passé, quand, ce
+ * qu'on y a gagné ou perdu. Un combat se touche : son récit s'ouvre, avec ce qu'on peut faire
+ * ensuite. Un rapport sans combat dit tout sur sa ligne.
+ */
+export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  const missing = missingForce(report);
-  const again = againChoiceKept(state, report, actions.onOrder !== undefined);
-  return (
-    <li
-      className={`journal-row is-${report.kind} ${report.won ? "is-won" : "is-lost"}`}
-      data-testid="journal-row"
-      data-kind={report.kind}
-      data-won={report.won}
-    >
-      <div className="journal-head">
-        <strong>{reportTitle(lang, state, report)}</strong>
-        <span className="journal-time">
-          {t("reports.ago").replace("{t}", formatAway(state.now - report.at, lang))}
-        </span>
-      </div>
+  const ago = t("reports.ago").replace("{t}", formatAway(state.now - report.at, lang));
+  const text = (
+    <span className="story-row-text">
+      <strong className="story-row-title">{reportTitle(lang, state, report)}</strong>
+      <span className="story-row-time">{storyWhen(lang, report.kind, ago)}</span>
       <ReportGains report={report} lang={lang} />
-      <ReportNotes {...{ report, lang, missing, again }} />
-      <div className="journal-actions">
-        {hasBattle(report) && (
-          <button
-            type="button"
-            className="link-button journal-battle"
-            data-testid="journal-battle"
-            onClick={() => {
-              actions.onOpenBattle(report);
-            }}
-          >
-            {t("battle.open")} →
-          </button>
-        )}
-        <NextButtons {...{ state, lang, report, missing, again, actions }} />
-      </div>
-    </li>
+    </span>
   );
-}
-
-interface NotesProps {
-  readonly report: Report;
-  readonly lang: Lang;
-  readonly missing: number | null;
-  readonly again: AgainChoice | null;
-}
-
-/** Ce que le rapport dit en plus : d'où venait le rival, la force qui manquait, un refus. */
-function ReportNotes({ report, lang, missing, again }: NotesProps) {
-  const t = (key: TextKey): string => translate(lang, key);
+  const mark = fresh && (
+    <span className="story-row-new" data-testid="journal-new">
+      <span className="story-row-sr">{t("story.unread")}</span>
+    </span>
+  );
+  const rowClass = `story-row is-${report.kind} ${report.won ? "is-won" : "is-lost"}`;
+  if (hasBattle(report)) {
+    const foe = storyFoe(state, report, report.battle);
+    return (
+      <li className={rowClass} data-testid="journal-row" data-kind={report.kind}>
+        <button
+          type="button"
+          className="story-row-open"
+          data-testid="journal-battle"
+          onClick={() => {
+            onRead(report);
+          }}
+        >
+          <span className={`story-row-face is-${foe.camp}`} aria-hidden="true">
+            <RivalVignette hue={foe.hue} seed={foe.seed} />
+          </span>
+          {text}
+          {mark}
+          <LineIcon name="next" size={20} />
+          <span className="story-row-sr">{t("story.read")}</span>
+        </button>
+      </li>
+    );
+  }
   const why = turnbackWhy(lang, report);
+  const rival = foeOf(report);
   return (
-    <>
+    <li className={rowClass} data-testid="journal-row" data-kind={report.kind}>
+      <div className="story-row-still">
+        {text}
+        {mark}
+      </div>
       {why !== null && (
-        <p className="journal-turnback" data-testid="journal-turnback">
+        <p className="story-row-note" data-testid="journal-turnback">
           {why}
         </p>
       )}
-      {(report.kind === "raid" || report.kind === "defense") &&
-        report.battle?.foeAt !== undefined && (
-          <p className="journal-detail" data-testid="journal-foe-at">
-            {t(`reports.foeAt.${report.kind}`).replace(
-              "{at}",
-              formatCoords(lang, report.battle.foeAt),
-            )}
-          </p>
-        )}
-      {missing !== null && (
-        <p className="journal-missing" data-testid="journal-missing">
-          {t("reports.missing").replace("{n}", formatCount(missing, lang))}
-        </p>
-      )}
-      {again !== null && again.refusal !== null && (
-        <p className="journal-refusal" data-testid="journal-again-refusal">
-          {t(again.refusal)}
-        </p>
-      )}
-    </>
-  );
-}
-
-interface NextProps {
-  readonly state: PlayerState;
-  readonly lang: Lang;
-  readonly report: Report;
-  readonly missing: number | null;
-  readonly again: AgainChoice | null;
-  readonly actions: Omit<RowActions, "onOpenBattle">;
-}
-
-/** Les gestes qui suivent un rapport : refaire, se renforcer, ne voir que ce rival. */
-function NextButtons({ state, lang, report, missing, again, actions }: NextProps) {
-  const t = (key: TextKey): string => translate(lang, key);
-  const foe = foeOf(report);
-  const { onOrder, onOpenOrganelle, onFoe } = actions;
-  return (
-    <>
-      {again !== null && again.order !== null && onOrder !== undefined && (
-        <button
-          type="button"
-          className="link-button"
-          data-testid="journal-again"
-          onClick={() => {
-            if (onOrder(again.order)) noteGesture("again");
-          }}
-        >
-          {t("reports.again")} <span aria-hidden="true">↻</span>
-        </button>
-      )}
-      {missing !== null && onOpenOrganelle !== undefined && (
-        <button
-          type="button"
-          className="link-button"
-          data-testid="journal-loss-fix"
-          onClick={() => {
-            noteGesture("lossFix");
-            onOpenOrganelle("nursery");
-          }}
-        >
-          {t("reports.missingGo")} →
-        </button>
-      )}
-      {foe !== null && onFoe !== undefined && (
+      {rival !== null && onFoe !== undefined && (
         <button
           type="button"
           className="link-button"
           data-testid="journal-foe"
           onClick={() => {
-            onFoe(foe);
+            onFoe(rival);
           }}
         >
-          {t("reports.foeOnly").replace("{name}", rivalName(state, foe) || t("reports.someone"))}
+          {t("reports.foeOnly").replace("{name}", rivalName(state, rival) || t("reports.someone"))}
         </button>
       )}
-    </>
+    </li>
   );
 }
