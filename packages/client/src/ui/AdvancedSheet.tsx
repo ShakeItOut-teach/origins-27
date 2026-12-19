@@ -64,7 +64,7 @@ export function AdvancedSheet({
         onOpen(id);
       }}
     >
-      {label.replace("{o}", name(id))} →
+      {label.replace("{o}", name(id))}
     </button>
   );
 
@@ -77,7 +77,7 @@ export function AdvancedSheet({
         onResearch(part);
       }}
     >
-      {t("advanced.open").replace("{o}", t(`research.title.${part}`))} →
+      {t("advanced.open").replace("{o}", t(`research.title.${part}`))}
     </button>
   );
 

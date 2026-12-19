@@ -87,3 +87,23 @@ describe("le chemin ordinaire sans l'Emballeur ni l'Estomac (ADR 0135)", () => {
     expect(ordinaryPathDone(short)).toBe(false);
   });
 });
+
+describe("« Aller plus loin » sans caractère-dessin (G-03)", () => {
+  it("ses liens sont des mots soulignés, sans flèche écrite en texte", () => {
+    for (const lang of ["fr", "en"] as const) {
+      const html = renderToStaticMarkup(
+        createElement(AdvancedSheet, {
+          state: player(27),
+          lang,
+          showEvolutions: true,
+          showDrills: true,
+          onClose: () => undefined,
+          onOpen: () => undefined,
+          onResearch: () => undefined,
+        }),
+      );
+      expect(html).toContain('class="link-button"');
+      expect(html).not.toMatch(/[→←↑↓]/u);
+    }
+  });
+});
