@@ -90,16 +90,18 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(idle).toBeLessThanOrEqual(25);
   });
 
-  it("il a tous ses organites au rang 20 vers le jour 24, pas avant le jour 23 (ADR 0141)", () => {
-    // Jours 25 à 27 de l'ADR 0108 jusqu'à l'ADR 0141 : les rangs 6 à 12 à +65 % (décision du
-    // propriétaire), la réserve de départ, Enzymes et Sobriété font gagner deux jours.
+  it("il a tous ses organites au rang 20 au jour 23, à un jour près : « Garde le jour 23 » (ADR 0141)", () => {
+    // Le choix du propriétaire, le 19/12/2026 : « Garde le jour 23 ». Jours 26 à 27 avec les
+    // chiffres d'avant l'ADR 0141 : les rangs 6 à 12 à +65 %, la réserve de départ, Enzymes et
+    // Sobriété font gagner trois jours.
     const done = report.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length);
-    expect(done?.day).toBeGreaterThanOrEqual(23);
-    expect(done?.day).toBeLessThanOrEqual(25);
+    expect(done?.day).toBeGreaterThanOrEqual(22);
+    expect(done?.day).toBeLessThanOrEqual(24);
   });
 
   it("il prend pied sur la terre ferme avant la fin, dans les places hautes (ADR 0108, 12A)", () => {
-    // Tout au rang 20 vers le jour 26, sortie des eaux en 24 heures : l'APEX au jour 27.
+    // Tout au rang 20 au jour 23, sortie des eaux en 24 heures : l'APEX vers le jour 25
+    // (ADR 0141), et au plus tard à la fermeture.
     expect(report.milestones["sortie des eaux"]).toBeLessThanOrEqual(27);
     // Les organismes simulés ne sortent pas avant les meilleurs joueurs : il garde un vrai coffre.
     expect(apexPlace).toBeGreaterThanOrEqual(1);
@@ -202,12 +204,13 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
     expect(raider.closing.power * 100).toBeGreaterThan(farmer.closing.power * 125);
   });
 
-  it("le pilleur a tout au rang 20 vers le jour 23 (ADR 0141), le récolteur pas avant la fin", () => {
+  it("le pilleur a tout au rang 20 au jour 22, à un jour près, un jour avant le présent (ADR 0141)", () => {
     const done = (days: typeof raider.days) =>
       days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
-    // Jours 24 à 26 de l'ADR 0108 jusqu'à l'ADR 0141 : deux jours plus tôt, comme le présent.
-    expect(done(raider.days)).toBeGreaterThanOrEqual(22);
-    expect(done(raider.days)).toBeLessThanOrEqual(24);
+    // Le présent au jour 23 (« Garde le jour 23 », décision du propriétaire du 19/12/2026), le
+    // grand pilleur un jour avant. Jours 24 à 26 de l'ADR 0108 jusqu'à l'ADR 0141.
+    expect(done(raider.days)).toBeGreaterThanOrEqual(21);
+    expect(done(raider.days)).toBeLessThanOrEqual(23);
     expect(done(farmer.days)).toBeUndefined();
   });
 

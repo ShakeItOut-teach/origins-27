@@ -4301,4 +4301,11 @@ Le monde des tests (`human.test.ts` : graine 7, monde 27, place 4) :
 
 **À surveiller.** L'écart de puissance entre le grand pilleur et le récolteur se resserre (1,29
 au lieu de 1,51 ; le test demande plus de 1,25). Les dates des tests de l'ADR 0108 sont mises aux
-dates mesurées ; le propriétaire doit trancher (ADR 0141).
+dates mesurées ; le propriétaire devait trancher (ADR 0141).
+
+**Sa réponse, le 19/12/2026 :** « Garde le jour 23 ». Puis : « Je veux que le jeu finisse en 27
+jours et las 23. S'ils finissent plus tôt ils feront juste une plus grosse armée et tant mieux
+pour les super actifs pilleurs. » (« las » se lit « pas » : lecture de la session de coordination.) La voie des rangs 13 à 20 allongés est
+donc écartée. Les tests de `human.test.ts` sont centrés sur ce choix : tout au rang 20 aux jours
+22 à 24 pour le présent, 21 à 23 pour le grand pilleur (avec les chiffres d'avant : jours 26 et
+24, les deux tests échouent). Les organismes simulés gardent leur premier jour de sortie (jour 26) : ils sortent après les meilleurs joueurs.

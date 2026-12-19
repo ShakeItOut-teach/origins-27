@@ -279,11 +279,12 @@ export const BALANCE: Balance = BalanceSchema.parse({
     cost: { sugar: 200000, bricks: 15000, proteins: 1200 },
     hours: 24,
     /**
-     * Les organismes simulés imitent des joueurs : le premier prend pied au début du jour 26, le
-     * premier jour où le meilleur joueur le peut avec six gènes (tout au rang 20 au jour 25, puis
-     * 24 heures ; ADR 0112).
+     * Les organismes simulés imitent des joueurs : le premier prend pied au début du jour 26
+     * (ADR 0112). Depuis l'ADR 0141, le grand pilleur a tout au rang 20 au jour 22 et le joueur
+     * présent au jour 23, puis 24 heures pour sortir des eaux : les simulés sortent après les
+     * meilleurs joueurs, qui gardent les premières places de la terre ferme.
      * Douze par jour ensuite : le grand pilleur arrive parmi les dix premiers, le joueur présent
-     * (jour 27) dans les cinquante premiers. Mesures : journal d'équilibrage (15/12/2026).
+     * dans les cinquante premiers. Mesures : journal d'équilibrage (15/12/2026, 19/12/2026).
      */
     simulated: { firstDay: 26, perDay: 12 },
     /**
