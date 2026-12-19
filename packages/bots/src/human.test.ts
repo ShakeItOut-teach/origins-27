@@ -26,6 +26,9 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
   let apexPlace = 0;
   /** À l'ouverture de chaque connexion à partir du jour 10 : la réserve était-elle pleine ? */
   const openedFull: boolean[] = [];
+  /** Les deux places des héros, et un héros déjà monté, à la fin du dernier jour (ADR 0135). */
+  let heroesAtEnd: readonly (string | null)[] = [null, null];
+  let amberLevels = false;
   let lastOrderAt = 0;
   const report = simulateHuman({
     ...HUMAN_TEN_A_DAY,
@@ -43,6 +46,8 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
       dayEnd(state) {
         finalLevels = EVOLUTION_IDS.map((id) => state.evolutions[id]);
         apexPlace = state.apex?.place ?? 0;
+        heroesAtEnd = [state.heroes.offense, state.heroes.defense];
+        amberLevels = Object.values(state.heroes.owned).some((hero) => hero.level > 1);
       },
     },
   });
@@ -119,6 +124,11 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(openedFull.length).toBeGreaterThan(150);
     const full = openedFull.filter(Boolean).length;
     expect(full * 100).toBeLessThanOrEqual(openedFull.length * 10);
+  });
+
+  it("il finit la saison avec un héros en place, monté par l'ambre (ADR 0135)", () => {
+    expect(heroesAtEnd.some((hero) => hero !== null)).toBe(true);
+    expect(amberLevels).toBe(true);
   });
 
   it("il ne meurt pas de faim et garde une armée", () => {
