@@ -39,22 +39,25 @@ function rarity(hero: HeroId): string {
 
 const OWN = { level: 1, stars: 0, absorbed: 0 };
 
-/** Un ordre des héros, joué avec l'aperçu : ils ne sont pas encore ouverts en ligne (ADR 0077). */
+/** Un ordre des héros, joué comme en ligne : ils sont ouverts avec leur écran (ADR 0139). */
 function play(state: PlayerState, order: Order, at: number): OrderResult {
-  return applyOrder(state, order, at, { preview: true });
+  return applyOrder(state, order, at);
 }
 
 describe("les coffres d'arrivée (ADR 0135)", () => {
-  it("sans l'aperçu, les ordres des héros sont refusés à tous, même riches (ADR 0077)", () => {
-    const rich = { ...withHeroes({ owned: { "heros-limule": OWN }, amber: 10 ** 6 }), tier: 12 };
-    const orders: Order[] = [
-      { type: "openHeroChest", count: 1 },
-      { type: "assignHero", slot: "defense", hero: "heros-limule" },
+  it("ouverts avec leur écran (ADR 0139) : ouvrir et placer dès le palier 0, monter et dévorer au palier 4", () => {
+    const owned = { "heros-limule": OWN, "heros-ammonite": OWN };
+    const young = { ...withHeroes({ owned, amber: 10 ** 6, chests: 1 }), tier: 0 };
+    expect(applyOrder(young, { type: "openHeroChest", count: 1 }, T0 + 1).ok).toBe(true);
+    const place = { type: "assignHero", slot: "offense", hero: "heros-limule" } as const;
+    expect(applyOrder(young, place, T0 + 1).ok).toBe(true);
+    const grow: Order[] = [
       { type: "levelUpHero", hero: "heros-limule" },
       { type: "devourHero", eater: "heros-limule", eaten: "heros-ammonite" },
     ];
-    for (const order of orders) {
-      expect(applyOrder(rich, order, T0 + 1)).toMatchObject({ ok: false, error: "locked" });
+    for (const order of grow) {
+      expect(applyOrder(young, order, T0 + 1)).toMatchObject({ ok: false, error: "locked" });
+      expect(applyOrder({ ...young, tier: 4 }, order, T0 + 1).ok).toBe(true);
     }
   });
 

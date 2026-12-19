@@ -442,6 +442,33 @@ async function main() {
     counted,
   );
 
+  // Les héros s'ouvrent avec leur écran (ADR 0139) : un joueur du palier 0 ouvre un coffre
+  // d'arrivée, et la mesure des héros le compte, sans le joueur.
+  const chest = await post("ordre", {
+    orderId: "00000000-0000-4000-8000-000000000009",
+    order: { type: "openHeroChest", count: 1 },
+  });
+  await Promise.all(waiting);
+  const heroNotes = calls.filter(([n]) => n === "noter_heros").map(([, a]) => a);
+  check(
+    "ordre des héros au palier 0 : accepté, et le coffre ouvert est compté",
+    chest.status === 200 &&
+      chest.body.outcome?.ok === true &&
+      heroNotes.some((a) => a.p_mesure === "chests:opened" && a.p_quantite === 1) &&
+      heroNotes.every((a) => !("p_joueur" in a)),
+    { chest: chest.body.outcome?.ok, heroNotes },
+  );
+  const grow = await post("ordre", {
+    orderId: "00000000-0000-4000-8000-00000000000a",
+    order: { type: "levelUpHero", hero: "heros-limule" },
+  });
+  await Promise.all(waiting);
+  check(
+    "monter un héros attend le palier 4 : refusé au palier 0",
+    grow.status === 200 && grow.body.outcome?.ok === false && grow.body.outcome.error === "locked",
+    grow.body,
+  );
+
   check(
     "les vitrines ne sont lues qu'une fois par minute",
     calls.filter(([n]) => n === "lire_foule_du_monde").length === reads,

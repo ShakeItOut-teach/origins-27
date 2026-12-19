@@ -3,7 +3,7 @@ import type { Heroes, PlayerState } from "@o27/core";
 import { HEROES } from "@o27/data";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { collectRewards, heroPreview, nextHeroOrder } from "./heroes";
+import { collectRewards, nextHeroOrder } from "./heroes";
 
 const T0 = 1_800_000_000_000;
 const OWN = { level: 1, stars: 0, absorbed: 0 };
@@ -74,11 +74,6 @@ describe("ce que le robot fait de ses héros (ADR 0135)", () => {
     });
     // Avant le palier du contenu, il garde son ambre.
     expect(nextHeroOrder(at(HEROES.growTier - 1, { ...placed, amber: cost }))).toBeNull();
-  });
-
-  it("les ordres des héros passent par l'aperçu, les autres non (ADR 0077)", () => {
-    expect(heroPreview({ type: "openHeroChest", count: 1 })).toBe(true);
-    expect(heroPreview({ type: "harvest", taps: 1 })).toBe(false);
   });
 });
 

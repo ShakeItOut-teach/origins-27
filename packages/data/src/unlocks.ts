@@ -29,7 +29,8 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     condition: null,
     minDay: null,
     ui: ["cell", "sugarCounter", "heroes"],
-    orders: ["harvest", "claimTutorial", "choosePigment"],
+    // Ouvrir les coffres d'arrivée et placer ses héros n'attendent rien (ADR 0135, 0139).
+    orders: ["harvest", "claimTutorial", "choosePigment", "openHeroChest", "assignHero"],
   },
   {
     tier: 1,
@@ -67,6 +68,9 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
       "openReward",
       "setAutoHarvest",
       "unqueue",
+      // Monter et dévorer, avec l'ambre des combats (`HEROES.growTier`, ADR 0135, 0139).
+      "levelUpHero",
+      "devourHero",
     ],
   },
   {
@@ -154,17 +158,10 @@ export const MAX_RELEASED_TIER = 12;
  * Les ordres d'une mécanique déjà construite mais pas encore ouverte (ADR 0077) : ils ne sont
  * dans aucun palier, et le moteur les refuse à tous les joueurs (`locked`). La tâche qui ouvre
  * la mécanique les range dans la table et les retire d'ici. `choosePath`, les 27 chemins : RJ-09
- * l'ouvre quand les trois fourches sont prêtes (ADR 0069). Les quatre ordres des héros
- * (ADR 0135) : le lot de l'écran des héros les range, ouvrir et placer au palier 0, monter et
- * dévorer au palier `HEROES.growTier` ; d'ici là, les coffres gagnés s'accumulent.
+ * l'ouvre quand les trois fourches sont prêtes (ADR 0069). Les quatre ordres des héros sont
+ * rangés depuis l'écran des héros (ADR 0139).
  */
-export const UNOPENED_ORDERS: readonly OrderType[] = [
-  "choosePath",
-  "openHeroChest",
-  "assignHero",
-  "levelUpHero",
-  "devourHero",
-];
+export const UNOPENED_ORDERS: readonly OrderType[] = ["choosePath"];
 
 /**
  * Ce que chaque bâtiment abrite (ADR 0104, décision 3A) : passé le palier, l’ordre demande

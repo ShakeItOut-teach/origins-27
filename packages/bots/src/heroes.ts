@@ -5,24 +5,10 @@
  * monter avec son ambre celui qui mène les attaques, puis celui qui garde la cellule. Il ne
  * dévore pas : c'est un choix de joueur, que le robot ne mesure pas encore.
  */
-import { HERO_ORDER_TYPES, heroPower, slotAccepts } from "@o27/core";
+import { heroPower, slotAccepts } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { HeroId, HeroSlot, Order } from "@o27/data";
-import { previews, type PathPreview } from "./paths";
-
-/**
- * Les ordres des héros ne sont pas encore ouverts en ligne (ADR 0077) : le robot les joue avec
- * l'aperçu, que le serveur ne passe jamais.
- */
-export function heroPreview(order: Order): boolean {
-  return HERO_ORDER_TYPES.includes(order.type);
-}
-
-/** L'aperçu d'un ordre du robot : celui des 27 chemins s'il les joue, celui des héros toujours. */
-export function previewFor(paths: PathPreview | undefined, order: Order): boolean {
-  return previews(paths) || heroPreview(order);
-}
 
 /** Le héros le plus fort que le robot possède pour cette place ; `null` s'il n'en a aucun. */
 function strongest(state: PlayerState, slot: HeroSlot): HeroId | null {

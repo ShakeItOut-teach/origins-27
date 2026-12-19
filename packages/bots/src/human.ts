@@ -62,9 +62,9 @@ import { dayReport } from "./day-report";
 import type { DayReport } from "./day-report";
 
 export type { DayReport } from "./day-report";
-import { pathOrder, withPathTroop, type PathPreview } from "./paths";
+import { pathOrder, previews, withPathTroop, type PathPreview } from "./paths";
 import { raidTarget, trainChoice, upkeepBudget } from "./raider";
-import { collectRewards, previewFor } from "./heroes";
+import { collectRewards } from "./heroes";
 import type { Closing, HumanProfile } from "./profiles";
 
 const DAY_MS = 86_400_000;
@@ -146,7 +146,9 @@ export function simulateHuman(options: HumanOptions): HumanReport {
   /** Ce que le dernier refus du Noyau a nommé : il le bâtit d'abord (rotation du lot 3). */
   let lacking: readonly OrganelleNeed[] = [];
   const send = (order: Order, now: number): boolean => {
-    const result = applyOrder(state, order, now, { preview: previewFor(options.paths, order) });
+    // Les ordres des héros sont ouverts avec leur écran (ADR 0139) : seul l'aperçu des 27
+    // chemins reste.
+    const result = applyOrder(state, order, now, { preview: previews(options.paths) });
     if (order.type === "upgrade" && order.organelle === "nucleus") lacking = nucleusLack(result);
     options.observe?.order?.(order, result, state);
     if (!result.ok) return false;

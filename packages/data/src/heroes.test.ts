@@ -108,13 +108,16 @@ describe("les héros (ADR 0135)", () => {
     expect(HERO_RARITIES.map((one) => rarities[one].cells)).toEqual([10, 20, 40, 70, 100, 500]);
   });
 
-  it("construits mais pas encore ouverts tant que l'écran n'existe pas (ADR 0077) ; monter et dévorer avec les troupes", () => {
+  it("ouverts avec leur écran (ADR 0139) : ouvrir et placer au palier 0, monter et dévorer avec les troupes", () => {
     for (const type of ["openHeroChest", "assignHero", "levelUpHero", "devourHero"] as const) {
-      expect(UNOPENED_ORDERS).toContain(type);
-      expect(tierOf(type)).toBeUndefined();
+      expect(UNOPENED_ORDERS).not.toContain(type);
     }
+    expect(tierOf("openHeroChest")).toBe(0);
+    expect(tierOf("assignHero")).toBe(0);
     // Le palier du contenu (ADR 0077, point 5) : monter et dévorer viennent avec les troupes.
     expect(HEROES.growTier).toBe(4);
+    expect(tierOf("levelUpHero")).toBe(HEROES.growTier);
+    expect(tierOf("devourHero")).toBe(HEROES.growTier);
   });
 
   it("les ordres des héros sont bornés par leur schéma", () => {
