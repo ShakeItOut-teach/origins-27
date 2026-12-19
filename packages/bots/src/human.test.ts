@@ -125,7 +125,7 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(ranked.filter((day) => day.rank === 1).length).toBeLessThanOrEqual(3);
   });
 
-  it("il exprime les douze évolutions, la moins avancée d'abord (sans tirage, RJ-03)", () => {
+  it("il exprime les quinze évolutions, la moins avancée d'abord (sans tirage, RJ-03)", () => {
     // Dans le monde 27, le tirage de saison endormait Nage rapide, Sobriété et Enzymes.
     expect(Math.min(...finalLevels)).toBeGreaterThan(0);
     expect(Math.max(...finalLevels) - Math.min(...finalLevels)).toBeLessThanOrEqual(1);

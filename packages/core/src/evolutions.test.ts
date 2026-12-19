@@ -70,7 +70,7 @@ function inWorld(worldSeed: number, plasmid = 1): PlayerState {
 }
 
 describe("sans tirage de saison (RJ-03, ADR 0069)", () => {
-  it("dans tous les mondes, les douze évolutions s'expriment", () => {
+  it("dans tous les mondes, les quinze évolutions s'expriment", () => {
     for (let worldSeed = 0; worldSeed <= 40; worldSeed++) {
       const state = inWorld(worldSeed);
       for (const id of EVOLUTION_IDS) {
@@ -200,7 +200,7 @@ describe("exprimer une évolution", () => {
       ),
     };
     const back = deserializeState(JSON.stringify(old));
-    expect(back.version).toBe(29);
+    expect(back.version).toBe(30);
     expect(back.research).toBeNull();
     expect(EVOLUTION_IDS.every((id) => back.evolutions[id] === 0)).toBe(true);
     // Le Noyau, lui, est là dès le départ : une vieille partie le reçoit au niveau 1.
@@ -211,23 +211,23 @@ describe("exprimer une évolution", () => {
 describe("ce qu'une évolution donne, niveau par niveau", () => {
   it("une évolution ordinaire donne son effet autant de fois que son niveau", () => {
     expect(evolutionBonus("frenzy", 0)).toBe(0);
-    expect(evolutionBonus("frenzy", 1)).toBe(-5);
-    expect(evolutionBonus("frenzy", 2)).toBe(-10);
+    expect(evolutionBonus("frenzy", 1)).toBe(-3);
+    expect(evolutionBonus("frenzy", 2)).toBe(-6);
     expect(evolutionBonus("shell", 3)).toBe(18);
   });
 
   it("celles que le monde 27 favorisait avant RJ-03 donnent leur effet ordinaire", () => {
     expect(evolutionBonus("venom", 1)).toBe(4);
     expect(evolutionBonus("venom", 10)).toBe(40);
-    expect(evolutionBonus("repair", 1)).toBe(-5);
-    expect(evolutionBonus("repair", 2)).toBe(-10);
+    expect(evolutionBonus("repair", 1)).toBe(-3);
+    expect(evolutionBonus("repair", 2)).toBe(-6);
     expect(evolutionBonus("synthesis", 3)).toBe(15);
   });
 
   it("c'est exactement ce que la cellule reçoit", () => {
     const state = player();
     const grown = { ...state, evolutions: { ...state.evolutions, repair: 2, venom: 1 } };
-    expect(evolutionPercent(grown, "buildTime")).toBe(-10);
+    expect(evolutionPercent(grown, "buildTime")).toBe(-6);
     expect(evolutionPercent(grown, "attack")).toBe(4);
   });
 });
