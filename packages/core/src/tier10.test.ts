@@ -23,7 +23,6 @@ const RULES = BALANCE.higherRanks;
 /** Le niveau 10, ouvert au jour 9. */
 const TEN = 10;
 
-/** Un joueur dont tous les organites sont au niveau 5, à une heure du jour demandé. */
 /** La réserve ordinaire, celle qui reste après la réserve de départ (ADR 0141). */
 function ordinary(state: PlayerState, resource: "sugar" | "bricks"): number {
   return capacity(
@@ -32,6 +31,7 @@ function ordinary(state: PlayerState, resource: "sugar" | "bricks"): number {
   );
 }
 
+/** Un joueur dont tous les organites sont au niveau 5, à une heure du jour demandé. */
 function player(day: number, mutations: MutationId[] = ["thrift"]): PlayerState {
   const now = SEASON + (day - 1) * DAY_MS + HOUR;
   const base = createPlayer(7, SEASON, now, { worldSeed: 27, slot: 4 });
