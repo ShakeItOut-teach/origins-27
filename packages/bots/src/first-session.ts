@@ -1,0 +1,192 @@
+/**
+ * Le joueur de la première session (demande du propriétaire du 19/12/2026 : « les 20 mins du
+ * debut doivent etre fluides ») : il fait ce que l'écran lui montre, rien de plus. Il bâtit le
+ * prochain pas, choisit ses gènes dès qu'il le peut, reçoit les récompenses des tutos qu'il vient
+ * de faire et ouvre ses coffres. Il ne chasse pas et ne fait pas naître de cellules : le prochain
+ * pas ne l'y mène pas.
+ *
+ * Il mesure ce que les robots de `simulate.ts` ne voient pas : là-bas, toucher la cellule compte
+ * comme « faire quelque chose », même quand l'ATP ne sert à rien. Ici, on regarde quand le Noyau
+ * monte, et combien de temps la cellule reste sans chantier.
+ */
+import {
+  MICRO,
+  advance,
+  applyOrder,
+  createPlayer,
+  levelCost,
+  placeOffer,
+  plannedLevel,
+  visiblePlaces,
+} from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
+import type { Order, TutorialId } from "@o27/data";
+import { genesToChoose } from "./genes";
+
+const SEASON_START = 1_800_000_000_000;
+
+export interface FirstSessionOptions {
+  readonly seed: number;
+  readonly worldSeed: number;
+  readonly slot: number;
+  /** Durée jouée, en secondes. */
+  readonly seconds: number;
+  /**
+   * Il envoie aussi ses filaments sur la carte, comme l'a fait le propriétaire : les lieux des
+   * deux premières bandes (débris à 30 s, amas à 3 min), du côté de ce qui manque le plus au
+   * prochain rang du Noyau. Faux : la seule production de la cellule.
+   */
+  readonly harvests: boolean;
+  /** Touchers par seconde quand l'ATP manque au prochain rang du Noyau (et avant le palier 1). */
+  readonly tapsWhenShort: number;
+}
+
+export interface FirstSessionReport {
+  /** Seconde où la Fabrique est bâtie (son niveau 1 atteint). */
+  readonly fabriqueSeconds: number | null;
+  /** Sucre et briques en réserve quand la Fabrique est bâtie, en unités entières. */
+  readonly fabriqueStock: { readonly sugar: number; readonly bricks: number } | null;
+  /** Seconde où part le chantier de chaque rang du Noyau : l'index 0 est le rang 2. */
+  readonly nucleusSeconds: readonly number[];
+  /** Plus longue période sans chantier dans la cellule, sur les vingt premières minutes. */
+  readonly longestWithoutWorkSeconds: number;
+  /** Plus longue période sans chantier ni filament dehors, sur les vingt premières minutes. */
+  readonly longestIdleSeconds: number;
+}
+
+/** Les vingt premières minutes, celles que mesure le rapport. */
+export const FIRST_MINUTES_SECONDS = 20 * 60;
+
+/**
+ * Le prochain pas, tel que le montre l'écran (`packages/client/src/game/slideSteps.ts`,
+ * `nextStep`, recopié ici parce qu'un robot ne lit pas l'interface) : parmi les organites que le
+ * moteur accepterait de bâtir ou de monter, le plus bas d'abord ; à égalité, l'ordre de la table.
+ */
+export function nextStepOrder(state: PlayerState): Order | null {
+  let best: Order | null = null;
+  let bestLevel = Number.POSITIVE_INFINITY;
+  for (const id of ORGANELLE_IDS) {
+    if (BALANCE.organelles[id].tier > state.tier || RETIRED_ORGANELLES.includes(id)) continue;
+    const order: Order = { type: state.organelles[id] === 0 ? "build" : "upgrade", organelle: id };
+    if (!applyOrder(state, order, state.now).ok) continue;
+    const planned = plannedLevel(state, id);
+    if (planned < bestLevel) {
+      best = order;
+      bestLevel = planned;
+    }
+  }
+  return best;
+}
+
+/** Ce qui manque au prochain rang du Noyau, en part de son prix : sucre et briques. */
+function nucleusLack(state: PlayerState): { readonly sugar: number; readonly bricks: number } {
+  const price = levelCost(state, "nucleus", plannedLevel(state, "nucleus") + 1);
+  const lack = (have: number, need: number): number => (need <= 0 ? 0 : (need - have) / need);
+  return {
+    sugar: lack(state.resources.sugar, price.sugar),
+    bricks: lack(state.resources.bricks, price.bricks),
+  };
+}
+
+/** Les tutos du chemin, et ce qui les termine : le joueur reçoit sa récompense aussitôt. */
+const TUTORIALS_DONE: readonly [TutorialId, (state: PlayerState) => boolean][] = [
+  ["Harvest", (state) => state.tier >= 1],
+  ["Build", (state) => state.counters.organellesBuilt >= 1],
+  ["Mutate", (state) => state.mutations.length > 0],
+  ["Bricks", (state) => state.organelles.ribosome >= 1],
+  ["Nucleus", (state) => plannedLevel(state, "nucleus") >= 2],
+  ["Expedition", (state) => state.counters.mapHarvests >= 1],
+];
+
+type Send = (order: Order) => boolean;
+
+/** Ce qu'il ramasse sans réfléchir : les récompenses des tutos faits, les coffres, ses gènes. */
+function collect(state: PlayerState, send: Send): void {
+  for (const [tutorial, done] of TUTORIALS_DONE) {
+    if (done(state)) send({ type: "claimTutorial", tutorial });
+  }
+  (state.quests?.items ?? []).forEach((quest, index) => {
+    if (!quest.claimed && quest.progress >= quest.target) send({ type: "claimQuest", index });
+  });
+  if (state.chests.length > 0) send({ type: "openReward", index: 0 });
+  const genes = genesToChoose(state);
+  if (genes !== null) send(genes);
+}
+
+/** Le lieu où il envoie son filament : le plus proche, du côté de ce qui manque au Noyau. */
+function harvestTarget(state: PlayerState, now: number): string | undefined {
+  if (state.tier < 3 || state.expedition !== null) return undefined;
+  const lack = nucleusLack(state);
+  const kind = lack.sugar > lack.bricks ? "sugarCluster" : "debris";
+  return visiblePlaces(state.worldSeed, state.slot).find(
+    (place) =>
+      place.kind === kind &&
+      place.band <= 1 &&
+      (state.placeReadyAt[place.id] ?? 0) <= now &&
+      placeOffer(place).energy <= state.energy,
+  )?.id;
+}
+
+/** Les attentes en cours et les plus longues, sur les vingt premières minutes. */
+interface Waits {
+  withoutWork: number;
+  idle: number;
+  longestWithoutWork: number;
+  longestIdle: number;
+}
+
+function countWaits(waits: Waits, state: PlayerState, second: number): void {
+  waits.withoutWork = state.construction === null ? waits.withoutWork + 1 : 0;
+  waits.idle = state.construction === null && state.expedition === null ? waits.idle + 1 : 0;
+  // Avant le palier 1, aucun chantier n'est encore possible : ces secondes ne comptent pas.
+  if (second > FIRST_MINUTES_SECONDS || state.tier < 1) return;
+  waits.longestWithoutWork = Math.max(waits.longestWithoutWork, waits.withoutWork);
+  waits.longestIdle = Math.max(waits.longestIdle, waits.idle);
+}
+
+/** Fait jouer la première session et dit où le joueur a attendu. */
+export function playFirstSession(options: FirstSessionOptions): FirstSessionReport {
+  let state = createPlayer(options.seed, SEASON_START, SEASON_START, {
+    worldSeed: options.worldSeed,
+    slot: options.slot,
+  });
+  let fabriqueSeconds: number | null = null;
+  let fabriqueStock: FirstSessionReport["fabriqueStock"] = null;
+  const nucleusSeconds: number[] = [];
+  const waits: Waits = { withoutWork: 0, idle: 0, longestWithoutWork: 0, longestIdle: 0 };
+  for (let second = 0; second <= options.seconds; second++) {
+    const now = SEASON_START + second * 1000;
+    const send: Send = (order) => {
+      const result = applyOrder(state, order, now);
+      if (result.ok) state = result.state;
+      return result.ok;
+    };
+    state = advance(state, now).state;
+    if (state.tier < 1 || (options.tapsWhenShort > 0 && nucleusLack(state).sugar > 0)) {
+      send({ type: "harvest", taps: Math.max(1, options.tapsWhenShort) });
+    }
+    collect(state, send);
+    const step = nextStepOrder(state);
+    if (step !== null && send(step) && step.type === "upgrade" && step.organelle === "nucleus") {
+      nucleusSeconds.push(second);
+    }
+    const place = options.harvests ? harvestTarget(state, now) : undefined;
+    if (place !== undefined) send({ type: "sendExpedition", place });
+    if (fabriqueSeconds === null && state.organelles.ribosome >= 1) {
+      fabriqueSeconds = second;
+      fabriqueStock = {
+        sugar: Math.floor(state.resources.sugar / MICRO),
+        bricks: Math.floor(state.resources.bricks / MICRO),
+      };
+    }
+    countWaits(waits, state, second);
+  }
+  return {
+    fabriqueSeconds,
+    fabriqueStock,
+    nucleusSeconds,
+    longestWithoutWorkSeconds: waits.longestWithoutWork,
+    longestIdleSeconds: waits.longestIdle,
+  };
+}

@@ -3987,3 +3987,51 @@ qui affaiblit encore son armée la ferait sortir. Le récolteur (aucun pillage) 
 plus souvent (44 connexions au lieu de 29) : aucun test ne le borne, c'est le prix du choix de
 ne pas piller (ADR 0080). Un joueur qui chasse peu les prédateurs perd plus qu'avant : la
 compensation passe par leurs protéines, pas par un bonus qui grandit avec la cellule.
+
+## 2026-12-19 — Le mur du Noyau 2 dans la première session (mesure, aucun chiffre changé)
+
+**L'intention** (demande du propriétaire : « les 20 mins du debut doivent etre fluides »). Un
+joueur qui fait ce que l'écran lui montre n'attend jamais plus de 2 à 3 minutes sans chantier
+pendant les vingt premières minutes, et voit monter son Noyau. Depuis que les tutos suivent
+l'ordre des chapitres, celui du Noyau vient juste après la Fabrique, avant celui de la carte : le
+Noyau 2 doit donc s'atteindre avec la seule production de la cellule.
+
+**Pourquoi les robots ne le voyaient pas.** Dans `simulate.ts`, toucher la cellule compte comme
+« faire quelque chose », même quand l'ATP ne sert à rien : le joueur appliqué n'est jamais
+« bloqué », il touche. Le nouveau robot `first-session.ts` suit le prochain pas de l'écran
+(recopié de `packages/client/src/game/slideSteps.ts`), reçoit les récompenses des tutos qu'il
+fait, et mesure le temps sans chantier.
+
+**La mesure (Claude, 19/12/2026)**, huit mondes (graines 1 à 8), deux touchers par seconde
+quand l'ATP manque au Noyau :
+
+| Mesure                                                   | Sans récolte | Avec récoltes (lieux proches) |
+| -------------------------------------------------------- | ------------ | ----------------------------- |
+| Fabrique bâtie                                           | 5,3 min      | 5,9 min                       |
+| En réserve à ce moment (ATP ; lipides)                   | 58 ; 10      | 58 à 118 ; 30 à 60            |
+| Chantier du Noyau 2                                      | après 40 min | 21,9 à 33,2 min               |
+| Plus longue période sans chantier (20 premières minutes) | 770 s        | 362 à 595 s                   |
+| Plus longue période sans chantier ni filament dehors     | 770 s        | 90 à 120 s                    |
+
+Le Noyau 2 coûte 320 ATP et 600 lipides ; la Fabrique en produit 15 par minute avec la Poche
+digestive. Tous les autres organites attendent le Noyau.
+
+**Ce qui a été essayé dans les données, sans rien garder.** Les lipides des débris proches
+(×2 à ×6), ceux de tous les lieux (×2 à ×5), l'ATP des amas (×2, ×3), le repos du lieu proche
+(120 → 30 s), les coffres de quête (×3) : au mieux le Noyau 2 vers la 11e à 16e minute, et
+seulement en récoltant ; sans récolte, rien ne change. Baisser le prix de base du Noyau
+(`upgradeBricks`) le rendrait moins cher à tous ses rangs, du 6 au 20 compris : interdit par la
+demande (les prix des rangs 6 à 12 seront traités à part). Grossir les récompenses des tutos va
+contre « doonons de faibles récompenses » (ADR 0070).
+
+**La règle qu'il faudrait (moteur, pas encore écrite)** : le rang 2 du Noyau a son propre prix,
+120 ATP et 40 lipides, et les rangs 3 et 4 rejoignent en progression régulière le prix
+d'aujourd'hui du rang 5 (1 310 ATP, 2 457 lipides). Rien ne change à partir du rang 5. Imitée
+dans le robot (prix posés rang par rang) :
+
+| Mesure (huit mondes)                                     | Sans récolte | Avec récoltes   |
+| -------------------------------------------------------- | ------------ | --------------- |
+| Chantier du Noyau 2                                      | 9,3 min      | 6,0 à 7,1 min   |
+| Chantier du Noyau 3                                      | 22,8 min     | 17,4 à 19,6 min |
+| Plus longue période sans chantier (20 premières minutes) | 137 s        | 83 à 146 s      |
+| Plus longue période sans chantier ni filament dehors     | 137 s        | 32 à 116 s      |
