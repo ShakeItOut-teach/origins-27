@@ -2,7 +2,7 @@ import { devourGain } from "@o27/core";
 import type { Heroes, OrderResult } from "@o27/core";
 import { HEROES, HERO_SLOTS } from "@o27/data";
 import type { HeroId, Order, TextKey } from "@o27/data";
-import { heroName, preyFor, slotBonusText, slotFits } from "../game/heroView";
+import { heroName, preyFor, slotBonusText, slotFits, slotOf } from "../game/heroView";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { HeroMedal } from "./HeroPlate";
@@ -103,6 +103,7 @@ export function DevourPreview(
         <span>
           <span>{t("hero.devourWarn").replace("{name}", heroName(lang, eaten))}</span>
           <span>{t("hero.devourCellsKept")}</span>
+          {slotOf(heroes, eaten) !== null && <span>{t("hero.devourFreesSlot")}</span>}
         </span>
       </p>
       <div className="hero-actions">
