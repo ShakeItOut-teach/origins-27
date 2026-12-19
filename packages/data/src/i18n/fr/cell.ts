@@ -165,6 +165,8 @@ export const frCell = {
     "Une colonne par famille. {lineageGenes} gènes d’une même famille, un par ligne\u00A0: une lignée, et son avantage. Vos familles les plus fortes désignent votre APEX.",
   "research.seeDrills": "Recherche militaire",
   "resource.sheet.cap": "Votre réserve en garde au plus {n}.",
+  "resource.sheet.startReserve": "+{h}\u00A0h de production jusqu’à la fin du jour {d}",
+  "resource.reserveEndsTomorrow": "Demain, votre réserve revient à sa taille ordinaire.",
   "resource.sheet.full":
     "Réserve pleine : ce qui vient en plus est perdu tant que vous n’en dépensez pas.",
   "resource.sheet.more": "Pour en avoir plus",

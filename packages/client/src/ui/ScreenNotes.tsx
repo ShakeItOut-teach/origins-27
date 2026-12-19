@@ -4,6 +4,7 @@ import type { TextKey } from "@o27/data";
 import { landWordKey } from "../game/eventNames";
 import { fillText } from "../game/researchTree";
 import { screenAlerts } from "../game/screenAlerts";
+import { startReserveEndNotice } from "../game/startReserve";
 import type { ScreenAlert } from "../game/screenAlerts";
 import { formatCountdown } from "../game/text";
 import type { Lang } from "../game/text";
@@ -136,29 +137,56 @@ function tutoItem(props: Props): RailItem | null {
   };
 }
 
-function eventsItem(props: Props): RailItem | null {
-  const { t, lang, upcoming } = props;
-  const now = props.state.now;
-  if (upcoming === null) return null;
+/** La prochaine ouverture du calendrier, un bouton qui l'ouvre. */
+function NextOpening({
+  upcoming,
+  props,
+}: {
+  readonly upcoming: NonNullable<Props["upcoming"]>;
+  readonly props: Props;
+}) {
+  const { t, lang } = props;
+  return (
+    <button
+      type="button"
+      className="season-next"
+      data-testid="season-next"
+      onClick={props.onCalendar}
+    >
+      <span className="season-next-label">{t("label.nextOpening")}</span>
+      <strong>{openingName(lang, upcoming)}</strong>
+      <span className="season-next-left">
+        {leftText("rail.left.in", upcoming.at - props.state.now, props)}
+      </span>
+    </button>
+  );
+}
+
+/**
+ * Les événements : la prochaine ouverture, et la veille de la fin de la réserve de départ, son
+ * annonce (ADR 0141, RD-01). Ce jour-là, le repère s'ouvre de lui-même : le joueur lit que le
+ * « max » baissera demain avant de le voir baisser.
+ */
+export function eventsItem(props: Props): RailItem | null {
+  const { t, upcoming } = props;
+  const reserveEnd = startReserveEndNotice(props.state, props.lang);
+  if (upcoming === null && reserveEnd === null) return null;
   return {
     id: "events",
     gesture: "railEvents",
     label: t("rail.events"),
     voice: t("rail.events"),
+    ...(reserveEnd === null ? {} : { wake: "reserveEnd" }),
     icon: <Glyph name="screen-events" layers={SCREEN_GLYPHS.events} />,
     body: () => (
-      <button
-        type="button"
-        className="season-next"
-        data-testid="season-next"
-        onClick={props.onCalendar}
-      >
-        <span className="season-next-label">{t("label.nextOpening")}</span>
-        <strong>{openingName(lang, upcoming)}</strong>
-        <span className="season-next-left">
-          {leftText("rail.left.in", upcoming.at - now, props)}
-        </span>
-      </button>
+      <>
+        {reserveEnd !== null && (
+          <p className="season-next" data-testid="reserve-end-notice">
+            {reserveEnd}
+          </p>
+        )}
+        {upcoming !== null && <NextOpening upcoming={upcoming} props={props} />}
+      </>
     ),
   };
 }
@@ -166,7 +194,7 @@ function eventsItem(props: Props): RailItem | null {
 /**
  * Ce qui était en bandeaux sous les compteurs, rangé en trois repères dans la barre du haut (ADR 0085, 0128) : les
  * alertes (crise, zone anoxique, Léviathan ; l'attaque a sa bande, ADR 0102), le tuto en cours, et les événements (la
- * prochaine ouverture). Chaque repère n'existe que s'il a quelque chose à dire ; leur contenu est
+ * prochaine ouverture, la fin de la réserve de départ). Chaque repère n'existe que s'il a quelque chose à dire ; leur contenu est
  * celui des anciens bandeaux, avec les mêmes boutons. Une alerte qui arrive est annoncée au
  * lecteur d'écran, repère ouvert ou non.
  */

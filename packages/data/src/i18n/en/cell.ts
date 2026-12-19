@@ -165,6 +165,8 @@ export const enCell = {
     "One column per family. {lineageGenes} genes of one family, one per row: a lineage, and its advantage. Your strongest families pick your APEX.",
   "research.seeDrills": "Military research",
   "resource.sheet.cap": "Your store holds at most {n}.",
+  "resource.sheet.startReserve": "+{h}\u00A0h of production until the end of day {d}",
+  "resource.reserveEndsTomorrow": "Tomorrow, your store goes back to its usual size.",
   "resource.sheet.full": "Store full: anything more is lost until you spend some.",
   "resource.sheet.more": "To get more",
   "resource.sheet.keep": "To keep more",
