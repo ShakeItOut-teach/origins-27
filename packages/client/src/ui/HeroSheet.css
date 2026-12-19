@@ -1,0 +1,189 @@
+/*
+ * La fiche d'un héros, qui monte du bas (ADR 0139) : sa planche, ce qu'il donne, placer,
+ * monter, dévorer. Sur ordinateur, la fiche reste une colonne au centre.
+ */
+.sheet.hero-sheet {
+  width: min(100%, 440px);
+  max-height: 92vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.hero-sheet-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.hero-sheet-head h2 {
+  grid-column: 2;
+}
+
+.hero-sheet-head .hero-round:last-child {
+  grid-column: 3;
+}
+
+.hero-round {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.hero-sheet .hero-plate-big {
+  width: min(100%, 220px);
+  justify-self: center;
+}
+
+.hero-title {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  text-align: center;
+}
+
+.hero-title strong {
+  font-size: var(--font-size-6);
+  font-weight: 600;
+}
+
+/* Ce que le héros donne : une ligne par place, puis son bonus propre. */
+.hero-lines {
+  display: grid;
+  margin: 0;
+}
+
+.hero-lines > div {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+  justify-content: space-between;
+  padding: var(--space-3) 0;
+  border-bottom: var(--line);
+}
+
+.hero-lines dt {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.hero-lines dd {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+  text-align: right;
+}
+
+.hero-lines small {
+  color: var(--text-soft);
+  font-family: var(--font-text);
+  font-size: var(--font-size-1);
+}
+
+.button.hero-level-up {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.hero-cost {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  margin-left: var(--space-2);
+  font-family: var(--font-number);
+  font-weight: 400;
+}
+
+/* Ce qui manque, et où le trouver (G-13, G-38). */
+.hero-refusal {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: 0;
+  padding: var(--space-3);
+  border-left: 2px solid var(--coral);
+  color: var(--text);
+  font-size: var(--font-size-2);
+  line-height: 1.35;
+}
+
+.hero-refusal .line-icon {
+  flex: none;
+  color: var(--coral);
+}
+
+.hero-refusal > span {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* Une ligne qui mène plus loin : dévorer, choisir le dévoré. */
+.hero-row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hero-row > span {
+  flex: 1;
+}
+
+/* L'aperçu avant et après : le dévoré qui disparaît, le dévoreur qui se renforce. */
+.hero-devour {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.hero-devour > div {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  text-align: center;
+  font-size: var(--font-size-2);
+}
+
+.hero-devour > div span {
+  color: var(--text-soft);
+}
+
+.hero-devour > div:first-child .hero-medal {
+  opacity: 0.6;
+}
+
+.hero-before-after dt s {
+  color: var(--text-soft);
+}
+
+.hero-before-after dd {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+}

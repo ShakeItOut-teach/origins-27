@@ -146,15 +146,36 @@ export const RUBRIC_GLYPHS_A: Readonly<Record<Part, readonly Layer[]>> = {
     }),
   ],
 
-  // Les quêtes du jour : la liste cochée, son sceau de récompense.
-  quests: [
-    body("M10 6h22l5 5v31H10z", { wash: "gamboge", hatch: { from: 62, cross: 74 } }),
-    stroke("M32 6v5h5", 1.3),
-    stroke("M14 14.6l2.6 2.6 4.2-5M14 23.6l2.6 2.6 4.2-5", 2.2, { tone: "verdigris" }),
-    stroke("M24 15h9M24 24h9M24 33h5", 1.4),
-    stroke("M14.2 30.2h5.2v5.2h-5.2z", 1.4, { fill: "paper" }),
-    body(circle(34.6, 38.4, 5.4), { wash: "madder", line: 1.5 }),
-    stroke("M31.8 42.8l-1.6 4.4 2.6-1.2 1.2 2.4 1-4.8M37.4 43l1 4.4 1.2-2.2 2 1.6-1.6-4.6", 1.1),
+  // L'équipe des héros (ADR 0139) : le bouclier qui garde, la lance qui mène l'attaque.
+  team: [
+    stroke("M9 39L37 9", 1.8),
+    body("M33 7l7-1-1 7-4-2z", { wash: "madder", line: 1.4 }),
+    body("M24 14l13 5v8c0 8-6 13-13 16-7-3-13-8-13-16v-8z", {
+      wash: "prussian",
+      hatch: { from: 56, cross: 70 },
+    }),
+    stroke("M24 19v19M16 26h16", 1.2, { dash: "1.6 1.2" }),
+  ],
+
+  // Les coffres des héros (ADR 0139) : la capsule d'œufs fermée, et ses œufs qu'on devine.
+  chests: [
+    body("M8 22h32v17a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z", {
+      wash: "gamboge",
+      hatch: { from: 60, cross: 72 },
+    }),
+    body("M8 22v-4a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v4z", { wash: "madder", line: 1.5 }),
+    stroke("M8 28h32", 1.3),
+    body("M21 25h6v7h-6z", { wash: "soft", line: 1.3 }),
+    body(ellipse(15, 35.6, 2.4, 3), { wash: "soft", line: 1 }),
+    body(ellipse(33, 35.6, 2.4, 3), { wash: "soft", line: 1 }),
+  ],
+
+  // La collection des héros (ADR 0139) : les médaillons rangés, un encore à découvrir.
+  collection: [
+    body(circle(14, 14, 7), { wash: "verdigris", hatch: { from: 60 } }),
+    body(circle(34, 14, 7), { wash: "madder", hatch: { from: 60 } }),
+    body(circle(14, 34, 7), { wash: "gamboge", hatch: { from: 60 } }),
+    stroke("M34 27a7 7 0 1 1 0 14a7 7 0 1 1 0-14", 1.3, { dash: "1.6 1.4" }),
   ],
 
   // Le stock : la caisse de bois, et ce qu'on y range.

@@ -1,0 +1,158 @@
+/*
+ * L'ouverture des coffres, une capsule d'œufs à la fois (ADR 0139). La capsule s'ouvre, la carte
+ * de ce qui en sort se retourne, avec le cadre et la lueur de sa rareté. Rien ne grossit, rien ne
+ * clignote (G-52) ; « réduire les animations » coupe tout par le bloc universel de app.css.
+ */
+.veil.capsule-veil {
+  background: var(--night);
+}
+
+.capsule-stage {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+  width: min(100%, 420px);
+  color: var(--text);
+}
+
+.capsule-top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+  align-items: center;
+  width: 100%;
+}
+
+.capsule-scene {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: center;
+  width: 100%;
+}
+
+.capsule-egg {
+  display: grid;
+  place-items: center;
+  width: min(70vw, 260px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  animation: capsule-arrive var(--dur-appear) var(--ease-enter);
+}
+
+.capsule-egg:disabled {
+  cursor: default;
+}
+
+.capsule-egg img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Ouverte, la capsule se fait petite et s'efface derrière la carte. */
+.capsule-scene.is-open .capsule-egg {
+  width: min(32vw, 120px);
+  opacity: 0.7;
+  animation: capsule-open var(--dur-chest) var(--ease-natural);
+}
+
+@keyframes capsule-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-4));
+  }
+}
+
+@keyframes capsule-open {
+  from {
+    opacity: 1;
+    transform: translateY(var(--space-6));
+  }
+}
+
+/* La carte retournée : elle tourne d'un quart de tour vers le joueur. */
+.reveal-card {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  width: min(64vw, 240px);
+  text-align: center;
+  animation: reveal-flip var(--dur-chest) var(--ease-enter);
+  transform-origin: center;
+}
+
+/* La lueur de la rareté : un lavis de sa couleur derrière la carte, qui ne bouge pas. */
+.reveal-card::before {
+  position: absolute;
+  inset: calc(var(--space-6) * -1);
+  z-index: -1;
+  background: var(--rarity);
+  content: "";
+  opacity: 0.35;
+  mask-image: radial-gradient(closest-side, var(--white), transparent);
+}
+
+.reveal-card .hero-frame {
+  width: 100%;
+}
+
+.reveal-card strong {
+  font-size: var(--font-size-5);
+  font-weight: 600;
+}
+
+.reveal-card > span {
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.reveal-card.is-new > span:first-of-type,
+.reveal-card.is-formed > span:first-of-type {
+  color: var(--accent);
+}
+
+.reveal-cells {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  font-family: var(--font-number);
+}
+
+.reveal-flag {
+  padding: var(--space-1) var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius-pill);
+}
+
+@keyframes reveal-flip {
+  from {
+    opacity: 0;
+    transform: perspective(600px) rotateY(90deg);
+  }
+}
+
+.capsule-stage .hero-actions {
+  width: 100%;
+}
+
+.capsule-summary {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  width: 100%;
+  text-align: center;
+}
+
+.capsule-summary p {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.capsule-summary .capsule-summary-head {
+  color: var(--text);
+  font-size: var(--font-size-5);
+  font-weight: 600;
+}

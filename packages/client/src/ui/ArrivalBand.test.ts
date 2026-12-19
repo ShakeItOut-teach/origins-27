@@ -69,6 +69,7 @@ function tabPage(place: Place, rubrics: readonly Rubric[], arrival: OrganelleId 
       feeds: { news: nothing, politics: nothing, chat: nothing },
       incoming: nothing,
       onOrder: () => true,
+      send: () => ({ ok: false as const, error: "locked" as const }),
       onOpenBattle: () => undefined,
       onOpenStore: () => undefined,
       onOpenOrganelle: () => undefined,

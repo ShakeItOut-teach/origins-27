@@ -25,7 +25,8 @@ export interface Rubrics {
   /** La lame (la cellule et ses organites), puis ce qui la fait évoluer (ADR 0134). */
   readonly cell: "slide" | Exclude<ResearchPart, "companion">;
   readonly map: "chart" | "rivals" | "events" | "calendar";
-  readonly heroes: "companion" | "quests" | "stock";
+  /** Les héros (ADR 0139) : l'équipe, les coffres et les tâches du jour, la collection. */
+  readonly heroes: "team" | "chests" | "collection" | "companion" | "stock";
   readonly stories: "reports" | "defense";
   readonly more: "power" | "gazette" | "species" | "apex" | "museum" | "contest" | AlliancePart;
 }
@@ -67,8 +68,10 @@ export function rubricsOf(tab: Tab, { tier, inAlliance }: TabsContext): Rubric[]
       ]);
     case "heroes":
       return open([
+        ["team", isVisible("heroes", tier)],
+        ["chests", isVisible("heroes", tier)],
+        ["collection", isVisible("heroes", tier)],
         ["companion", isVisible("companion", tier)],
-        ["quests", isVisible("dailyQuests", tier)],
         ["stock", isVisible("stock", tier)],
       ]);
     case "stories":
@@ -161,10 +164,14 @@ const TAB_GESTURES: Readonly<Record<Tab, Gesture>> = {
   more: "tabRanking",
 };
 
-/** Les gestes des onglets d'avant l'ADR 0134 : leurs totaux déjà comptés gardent un nom. */
+/**
+ * Les gestes des onglets et des rubriques d'avant : leurs totaux déjà comptés gardent un nom. La
+ * rubrique « Du jour » (`rubQuests`) est rangée dans les Coffres de l'onglet Héros (ADR 0139).
+ */
 const FORMER_TABS: ReadonlyMap<string, TextKey> = new Map([
   ["tabEvolve", "tab.evolve"],
   ["tabAlliance", "tab.alliance"],
+  ["rubQuests", "rub.quests"],
 ]);
 
 /**
@@ -180,7 +187,9 @@ const RUBRIC_GESTURES: Readonly<Record<Rubric, Gesture | null>> = {
   troops: "rubTroops",
   genes: "rubGenes",
   companion: "rubCompanion",
-  quests: "rubQuests",
+  team: "rubTeam",
+  chests: "rubChests",
+  collection: "rubCollection",
   stock: "rubStock",
   contest: "rubContest",
   rivals: "rubRivals",
@@ -285,6 +294,7 @@ const IDLE: Waiting = { count: 1, tone: "alert", idle: 1 };
 export interface WaitingFacts {
   /** Une mutation est à portée. */
   readonly mutationReady: boolean;
+  /** Les tâches du jour finies, dont le coffre attend d'être pris. */
   readonly chestsReady: number;
   /** Les objets arrivés au stock depuis la dernière visite. */
   readonly stockFresh: number;
@@ -307,7 +317,11 @@ export interface WaitingFacts {
 export function rubricsWaiting(facts: WaitingFacts): Partial<Record<Rubric, Waiting>> {
   const found: Partial<Record<Rubric, Waiting>> = {};
   if (facts.mutationReady) found.genes = { count: 1, tone: "reward" };
-  if (facts.chestsReady > 0) found.quests = { count: facts.chestsReady, tone: "reward" };
+  // Les coffres de héros à ouvrir et les tâches du jour à prendre (ADR 0139).
+  const chests = facts.chestsReady + facts.state.heroes.chests;
+  if (isVisible("heroes", facts.state.tier) && chests > 0) {
+    found.chests = { count: chests, tone: "reward" };
+  }
   if (facts.stockFresh > 0) found.stock = { count: facts.stockFresh, tone: "alert" };
   if (facts.attacked) found.defense = { count: 1, tone: "alert" };
   if (facts.newReports > 0) found.reports = { count: facts.newReports, tone: "alert" };

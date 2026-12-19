@@ -103,7 +103,7 @@ describe("quel tuto commence", () => {
 
   it("les autres attendent une minute de jeu après le tuto d'avant", () => {
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Build", "Mutate"]),
+      done: new Set(["Harvest", "Heroes", "Build", "Mutate"]),
       skipped: new Set(),
     };
     expect(nextTutorial({ tier: 2, memory, since: 1000, now: 1000 })).toBeNull();
@@ -118,15 +118,18 @@ describe("quel tuto commence", () => {
   });
 
   it("un tuto passé ne revient pas ; rien d'un chapitre pas encore ouvert", () => {
-    const memory: TutorialMemory = { done: new Set(["Harvest"]), skipped: new Set(["Build"]) };
+    const memory: TutorialMemory = {
+      done: new Set(["Harvest", "Heroes"]),
+      skipped: new Set(["Build"]),
+    };
     expect(pendingTutorials(1, memory)).toEqual([]);
     expect(nextTutorial({ tier: 1, memory, since: 0, now: TUTORIAL_GAP_MS })).toBeNull();
-    expect(pendingTutorials(0, none).map((tutorial) => tutorial.id)).toEqual(["Harvest"]);
+    expect(pendingTutorials(0, none).map((tutorial) => tutorial.id)).toEqual(["Harvest", "Heroes"]);
   });
 
   it("un tuto qui ne peut pas commencer laisse passer le suivant", () => {
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Build", "Mutate"]),
+      done: new Set(["Harvest", "Heroes", "Build", "Mutate"]),
       skipped: new Set(),
     };
     const later = { tier: 2, memory, since: 0, now: TUTORIAL_GAP_MS };

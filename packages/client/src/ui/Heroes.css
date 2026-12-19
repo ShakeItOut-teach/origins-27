@@ -1,0 +1,281 @@
+/*
+ * L'onglet Héros (ADR 0139), chargé à la demande avec sa vue : l'équipe, les coffres, la
+ * collection. Interface v3 (ADR 0138) : des lignes sur le fond sombre, pas de boîtes empilées ;
+ * la gravure du héros sur son papier couleur d'os, dans le cadre de sa rareté.
+ */
+.heroes-view {
+  display: grid;
+  gap: var(--space-5);
+  padding-bottom: var(--space-6);
+}
+
+/* Une rareté se dit par sa couleur et toujours aussi par son nom (G-57). */
+.rarity-common {
+  --rarity: var(--rarity-common);
+}
+
+.rarity-uncommon {
+  --rarity: var(--rarity-uncommon);
+}
+
+.rarity-rare {
+  --rarity: var(--rarity-rare);
+}
+
+.rarity-epic {
+  --rarity: var(--rarity-epic);
+}
+
+.rarity-legendary {
+  --rarity: var(--rarity-legendary);
+}
+
+.rarity-mythic {
+  --rarity: var(--rarity-mythic);
+}
+
+/* Les petites capitales d'une étiquette : une place, une partie de la page. */
+.hero-caps {
+  margin: 0;
+  color: var(--text-soft);
+  font-family: var(--font-caps);
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero-section {
+  padding-top: var(--space-4);
+  border-top: var(--line);
+}
+
+.hero-note {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+  line-height: 1.35;
+}
+
+.hero-note .line-icon {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* La planche : le cadre de la rareté, le papier, la gravure. */
+.hero-frame {
+  position: relative;
+  padding: var(--space-1);
+  border-radius: var(--radius);
+  background: var(--rarity);
+}
+
+.hero-paper {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: calc(var(--radius) - var(--space-1));
+  background: var(--bone);
+}
+
+.hero-paper img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hero-plate-card .hero-paper {
+  aspect-ratio: 4 / 5;
+}
+
+.hero-plate-big .hero-paper {
+  aspect-ratio: 1;
+}
+
+.hero-rarity-tag {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--rarity);
+  color: var(--on-light);
+  font-family: var(--font-caps);
+  font-size: var(--font-size-1);
+  font-weight: 600;
+}
+
+/* Un héros pas encore trouvé : sa silhouette, rien de plus. */
+.is-unknown .hero-paper img {
+  filter: brightness(0);
+  opacity: 0.35;
+}
+
+.is-unknown .hero-rarity-tag,
+.hero-medal.is-unknown {
+  opacity: 0.6;
+}
+
+.hero-medal {
+  display: block;
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--rarity);
+}
+
+.hero-medal .hero-paper {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.hero-medal.is-big {
+  width: calc(var(--touch) * 1.5);
+  height: calc(var(--touch) * 1.5);
+}
+
+.hero-stars {
+  display: inline-flex;
+  gap: var(--space-1);
+  color: var(--gold);
+}
+
+.hero-level-tag {
+  color: var(--text-soft);
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+}
+
+/* L'équipe : deux places côte à côte, chacune un bouton qui ouvre la fiche. */
+.hero-places {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.hero-place {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  justify-items: center;
+  padding: var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.hero-place .hero-frame {
+  width: 100%;
+}
+
+.hero-place-name {
+  font-size: var(--font-size-4);
+  font-weight: 600;
+}
+
+.hero-bonus {
+  color: var(--accent);
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+}
+
+.hero-place.is-empty {
+  border-style: dashed;
+  background: transparent;
+}
+
+.hero-place-free {
+  display: grid;
+  gap: var(--space-1);
+  place-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.hero-place-free strong {
+  color: var(--text);
+}
+
+.hero-place.is-empty .button {
+  min-width: 0;
+  width: 100%;
+}
+
+.hero-amber {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.hero-amber-chip {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding: var(--space-1) var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--gold);
+  font-family: var(--font-number);
+}
+
+.hero-tips,
+.hero-tasks ul,
+.hero-prey {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-tip {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3) 0;
+  border-bottom: var(--line);
+}
+
+.hero-tip .line-icon {
+  flex: none;
+  color: var(--icon);
+}
+
+.hero-tip > span,
+.hero-row > span,
+.hero-chest-head > span:last-child {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--font-size-2);
+  color: var(--text-soft);
+  line-height: 1.35;
+}
+
+.hero-tip strong,
+.hero-row strong,
+.hero-chest-head strong {
+  color: var(--text);
+  font-size: var(--font-size-3);
+}
+
+.hero-season {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-1);
+}

@@ -30,22 +30,23 @@ import type { Rubric, Tab } from "./tabs";
 const at = (tier: number, inAlliance = true) => ({ tier, inAlliance });
 
 describe("le jeu par cinq onglets (ADR 0134) : chaque onglet arrive avec sa mécanique", () => {
-  it("au tout début, la lame seule : ni barre d'onglets, ni rangée de rubriques", () => {
-    expect(tabsOf(at(0))).toEqual(["cell"]);
-    expect(tabsOf(at(1))).toEqual(["cell"]);
+  it("au tout début, la lame et les héros des dix coffres d'arrivée (ADR 0139)", () => {
+    expect(tabsOf(at(0))).toEqual(["cell", "heroes"]);
+    expect(rubricsOf("heroes", at(0))).toEqual(["team", "chests", "collection"]);
+    expect(tabsOf(at(1))).toEqual(["cell", "heroes"]);
     expect(rubricsOf("cell", at(1))).toEqual([]);
   });
 
   it("le premier choix de gènes ouvre, sous la lame, la grille des gènes (ADR 0112)", () => {
-    expect(tabsOf(at(2))).toEqual(["cell"]);
+    expect(tabsOf(at(2))).toEqual(["cell", "heroes"]);
     expect(rubricsOf("cell", at(2))).toEqual(["slide", "genes"]);
   });
 
-  it("la carte arrive au palier 3, Héros (quêtes et stock) au palier 4", () => {
-    expect(tabsOf(at(3))).toEqual(["cell", "map"]);
+  it("la carte arrive au palier 3, le stock rejoint les héros au palier 4", () => {
+    expect(tabsOf(at(3))).toEqual(["cell", "map", "heroes"]);
     expect(rubricsOf("map", at(3))).toEqual(["chart"]);
     expect(tabsOf(at(4))).toEqual(["cell", "map", "heroes"]);
-    expect(rubricsOf("heroes", at(4))).toEqual(["quests", "stock"]);
+    expect(rubricsOf("heroes", at(4))).toEqual(["team", "chests", "collection", "stock"]);
   });
 
   it("les rivaux arrivent au palier 5 : leur liste sur la carte, leurs récits et la défense", () => {
@@ -56,7 +57,13 @@ describe("le jeu par cinq onglets (ADR 0134) : chaque onglet arrive avec sa méc
 
   it("les évolutions et les cellules filles se rangent sous la lame ; le compagnon dans Héros", () => {
     expect(rubricsOf("cell", at(8))).toEqual(["slide", "cell", "troops", "genes"]);
-    expect(rubricsOf("heroes", at(8))).toEqual(["companion", "quests", "stock"]);
+    expect(rubricsOf("heroes", at(8))).toEqual([
+      "team",
+      "chests",
+      "collection",
+      "companion",
+      "stock",
+    ]);
   });
 
   it("Plus arrive avec la puissance, puis s'allonge, l'alliance au bout", () => {
@@ -89,7 +96,7 @@ describe("le jeu par cinq onglets (ADR 0134) : chaque onglet arrive avec sa méc
   it("rien n'est perdu : chaque rubrique des sept onglets d'avant a sa place", () => {
     const before: readonly Rubric[] = [
       ...["chart", "events", "calendar", "cell", "troops", "genes", "companion"],
-      ...["quests", "stock", "contest", "rivals", "defense", "reports"],
+      ...["chests", "stock", "contest", "rivals", "defense", "reports"],
       ...["power", "gazette", "species", "apex", "museum", ...ALLIANCE_PARTS],
     ] as Rubric[];
     const now = TABS.flatMap((tab) => rubricsOf(tab, at(MAX_RELEASED_TIER)));
@@ -127,7 +134,7 @@ describe("la place montrée suit ce qui existe", () => {
   it("une rubrique absente laisse place à la première de l'onglet", () => {
     expect(settlePlace({ tab: "heroes", rubric: "companion" }, at(4))).toEqual({
       tab: "heroes",
-      rubric: "quests",
+      rubric: "team",
     });
   });
 
@@ -195,7 +202,7 @@ describe("la pastille d'un onglet", () => {
     expect(
       tabsWaiting(
         {
-          quests: { count: 2, tone: "reward" },
+          chests: { count: 2, tone: "reward" },
           stock: { count: 1, tone: "alert" },
           reports: { count: 3, tone: "alert" },
         },
@@ -295,8 +302,15 @@ function readyToLeave(patch: Partial<PlayerState> = {}): PlayerState {
     organelles: { ...base.organelles, ...organelles },
     // Juste de quoi payer la sortie : rien d'autre ne s'allume pour autant.
     resources: apexOffer(base).cost,
+    // Les coffres d'arrivée déjà ouverts : la pastille des coffres ne compte que ceux du test.
+    heroes: { ...base.heroes, chests: 0, arrival: 0 },
     ...patch,
   };
+}
+
+/** Un joueur qui a ouvert ses coffres d'arrivée. */
+function opened(state: PlayerState): PlayerState {
+  return { ...state, heroes: { ...state.heroes, chests: 0, arrival: 0 } };
 }
 
 describe("d'où viennent les pastilles", () => {
@@ -307,11 +321,22 @@ describe("d'où viennent les pastilles", () => {
     attacked: false,
     newReports: 0,
     allianceToDo: 0,
-    state: createPlayer(1, 0, 1000),
+    state: opened(createPlayer(1, 0, 1000)),
   };
 
   it("rien n'attend : aucune pastille", () => {
     expect(rubricsWaiting(calm)).toEqual({});
+  });
+
+  it("les coffres de héros à ouvrir s'ajoutent aux tâches finies, dès l'arrivée (ADR 0139)", () => {
+    const arrived = createPlayer(1, 0, 1000);
+    expect(rubricsWaiting({ ...calm, state: arrived }).chests).toEqual({
+      count: arrived.heroes.chests,
+      tone: "reward",
+    });
+    expect(rubricsWaiting({ ...calm, chestsReady: 2, state: arrived }).chests?.count).toBe(
+      arrived.heroes.chests + 2,
+    );
   });
 
   it("chaque chose attend dans sa rubrique, avec sa teinte", () => {
@@ -332,7 +357,7 @@ describe("d'où viennent les pastilles", () => {
       }),
     ).toEqual({
       genes: { count: 1, tone: "reward" },
-      quests: { count: 2, tone: "reward" },
+      chests: { count: 2, tone: "reward" },
       stock: { count: 3, tone: "alert" },
       defense: { count: 1, tone: "alert" },
       reports: { count: 4, tone: "alert" },

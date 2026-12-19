@@ -50,6 +50,10 @@ export const frTutorials = {
   "tuto.Harvest.title": "Récolter",
   "tuto.Harvest.goal": "Touchez la cellule : récoltez {harvests} fois.",
   "tuto.Harvest.know": "{r:sugar} : le carburant de votre cellule. Chaque toucher en récolte.",
+  "tuto.Heroes.title": "Vos premiers héros",
+  "tuto.Heroes.goal": "Ouvrez vos coffres d’arrivée, dans Héros.",
+  "tuto.Heroes.know":
+    "Un héros mène l’attaque, un autre garde la cellule. Son bonus est connu d’avance.",
   "tuto.Build.title": "Construire un organite",
   "tuto.Build.goal": "Construisez votre premier organite.",
   "tuto.Build.know":
@@ -76,6 +80,10 @@ export const frTutorials = {
   "tuto.Chest.title": "Ouvrir un coffre",
   "tuto.Chest.goal": "Réussissez une quête, ouvrez son coffre.",
   "tuto.Chest.know": "Chaque jour, de nouvelles quêtes. Les coffres attendent dans le Stock.",
+  "tuto.HeroGrowth.title": "Faire grandir un héros",
+  "tuto.HeroGrowth.goal": "Ouvrez l’équipe de vos héros.",
+  "tuto.HeroGrowth.know":
+    "L’ambre des combats fait monter un héros. Un héros peut aussi en dévorer un autre.",
   "tuto.AutoHarvest.title": "Récolter sans y penser",
   "tuto.AutoHarvest.goal": "Activez la récolte automatique.",
   "tuto.AutoHarvest.know": "Vos récoltes repartent seules tant qu’il reste énergie et place.",

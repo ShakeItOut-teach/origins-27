@@ -48,6 +48,10 @@ export const enTutorials = {
   "tuto.Harvest.title": "Harvesting",
   "tuto.Harvest.goal": "Tap the cell: harvest {harvests} times.",
   "tuto.Harvest.know": "Each tap harvests {r:sugar}, your cell’s fuel.",
+  "tuto.Heroes.title": "Your first heroes",
+  "tuto.Heroes.goal": "Open your arrival chests, in Heroes.",
+  "tuto.Heroes.know":
+    "One hero leads the attack, another guards the cell. Its bonus is known in advance.",
   "tuto.Build.title": "Building an organelle",
   "tuto.Build.goal": "Build your first organelle.",
   "tuto.Build.know":
@@ -74,6 +78,9 @@ export const enTutorials = {
   "tuto.Chest.title": "Opening a chest",
   "tuto.Chest.goal": "Complete a quest, open its chest.",
   "tuto.Chest.know": "New quests every day. Chests wait in the Stock.",
+  "tuto.HeroGrowth.title": "Growing a hero",
+  "tuto.HeroGrowth.goal": "Open your heroes’ team.",
+  "tuto.HeroGrowth.know": "Amber from battles levels a hero up. A hero can also devour another.",
   "tuto.AutoHarvest.title": "Harvesting without thinking",
   "tuto.AutoHarvest.goal": "Turn on auto-harvest.",
   "tuto.AutoHarvest.know": "Your harvests leave again on their own while energy and room last.",

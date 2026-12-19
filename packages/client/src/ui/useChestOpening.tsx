@@ -26,9 +26,7 @@ export interface ChestOpening {
 /** L'ordre qui ouvre ce coffre. */
 function orderOf(opening: Opening): Order {
   if (opening.kind === "reward") return { type: "openReward", index: 0 };
-  return opening.kind === "quest"
-    ? { type: "claimQuest", index: opening.index }
-    : { type: "claimGift" };
+  return { type: "claimGift" };
 }
 
 /**

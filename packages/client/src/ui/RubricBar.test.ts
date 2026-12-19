@@ -104,6 +104,7 @@ function rowTag(place: Place, rubrics: readonly Rubric[]): string {
       feeds: { news: nothing, politics: nothing, chat: nothing },
       incoming: nothing,
       onOrder: () => true,
+      send: () => ({ ok: false as const, error: "locked" as const }),
       onOpenBattle: () => undefined,
       onOpenStore: () => undefined,
       onOpenOrganelle: () => undefined,
@@ -115,11 +116,11 @@ function rowTag(place: Place, rubrics: readonly Rubric[]): string {
 }
 
 describe("la rangée est la même sur chaque page", () => {
-  it("la carte, ses rubriques, les quêtes et les rivaux rendent la même rangée", () => {
+  it("la carte, ses rubriques, les coffres et les rivaux rendent la même rangée", () => {
     const tags = [
       rowTag({ tab: "map", rubric: "chart" }, ["chart", "events", "calendar"]),
       rowTag({ tab: "map", rubric: "calendar" }, ["chart", "events", "calendar"]),
-      rowTag({ tab: "heroes", rubric: "quests" }, ["quests", "stock"]),
+      rowTag({ tab: "heroes", rubric: "chests" }, ["chests", "stock"]),
       rowTag({ tab: "stories", rubric: "defense" }, ["reports", "defense"]),
     ];
     expect(tags[0]).not.toBe("");

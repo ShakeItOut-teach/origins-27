@@ -103,7 +103,7 @@ describe("passer, et « À savoir »", () => {
 
   it("le suivant attend une minute de jeu après « À savoir »", () => {
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Build", "Mutate"]),
+      done: new Set(["Harvest", "Heroes", "Build", "Mutate"]),
       skipped: new Set(),
     };
     const knowing = { ...openSession(memory, 0), know: { id: "Mutate" as const, shownAt: 0 } };

@@ -430,6 +430,9 @@ export const UI_ELEMENT_IDS = [
   "crisis",
   "apexRace",
   "museum",
+  // L'onglet Héros (ADR 0139) : l'équipe, les coffres, la collection ; monter et dévorer.
+  "heroes",
+  "heroGrowth",
 ] as const;
 export type UiElementId = (typeof UI_ELEMENT_IDS)[number];
 
@@ -439,6 +442,7 @@ export type UiElementId = (typeof UI_ELEMENT_IDS)[number];
  */
 export const TUTORIAL_IDS = [
   "Harvest",
+  "Heroes",
   "Build",
   "Mutate",
   "Bricks",
@@ -447,6 +451,7 @@ export const TUTORIAL_IDS = [
   "Divide",
   "Hunt",
   "Chest",
+  "HeroGrowth",
   "AutoHarvest",
   "BuildQueue",
   "Attack",

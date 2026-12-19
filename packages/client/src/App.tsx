@@ -587,11 +587,11 @@ export function App({
           incoming={<IncomingAttacks state={state} lang={lang} feeds={feeds} />}
           onOrder={(order) => {
             // Un coffre ne s'ouvre pas d'un simple bouton : le joueur le touche lui-même.
-            if (order.type === "claimQuest") present({ kind: "quest", index: order.index });
-            else if (order.type === "claimGift") present({ kind: "gift" });
+            if (order.type === "claimGift") present({ kind: "gift" });
             else return store.send(order).ok;
             return true;
           }}
+          send={(order) => store.send(order)}
           onOpenBattle={setBattle}
           onOpenStore={openStore}
           onOpenOrganelle={openOrganelle}
