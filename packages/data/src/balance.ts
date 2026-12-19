@@ -237,9 +237,16 @@ export const BALANCE: Balance = BalanceSchema.parse({
   /**
    * Le Noyau, « hôtel de ville » de la cellule : chaque niveau au-delà du premier ajoute un peu
    * à toutes les statistiques ; aucun organite ne le dépasse, sauf la Vacuole d'un niveau (il
-   * faut bien qu'elle contienne le prix du Noyau suivant).
+   * faut bien qu'elle contienne le prix du Noyau suivant). Son rang 2 coûte peu, pour qu'il monte
+   * dans les dix premières minutes avec la seule production de la cellule ; les rangs 3 et 4
+   * rejoignent en progression régulière le prix ordinaire, qui revient au rang 5 (ADR 0140).
    */
-  nucleusRule: { statPercentPerLevel: 2, storageAhead: 1 },
+  nucleusRule: {
+    statPercentPerLevel: 2,
+    storageAhead: 1,
+    firstRank: { sugar: 120, bricks: 40 },
+    regularFromRank: 5,
+  },
   nucleusRotation: NUCLEUS_ROTATION,
   troopRanks: TROOP_RANKS,
   /**

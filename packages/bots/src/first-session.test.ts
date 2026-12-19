@@ -73,4 +73,20 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
       expect(report.longestIdleSeconds).toBeLessThanOrEqual(180);
     }
   });
+
+  it("sans récolte, jamais plus de 3 minutes sans chantier dans les 20 premières minutes", () => {
+    // Le prix du Noyau 2 vient du moteur (`levelCost`, ADR 0140) : 120 ATP et 40 lipides.
+    for (const [seed, worldSeed, slot] of WORLDS) {
+      const report = playFirstSession({
+        seed,
+        worldSeed,
+        slot,
+        seconds: FIRST_MINUTES_SECONDS,
+        harvests: false,
+        tapsWhenShort: 2,
+      });
+      expect(report.longestWithoutWorkSeconds).toBeLessThanOrEqual(180);
+      expect(report.nucleusSeconds[0]).toBeLessThanOrEqual(10 * 60);
+    }
+  });
 });

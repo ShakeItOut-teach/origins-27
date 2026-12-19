@@ -10,6 +10,8 @@ import { drillPercent } from "./drills";
 import { evolutionPercent } from "./evolutions";
 import { lineagePercent } from "./genes";
 import { heroPercent } from "./heroes";
+import { earlyNucleusPrice, isEarlyNucleusRank } from "./nucleus-price";
+import type { SugarBricks } from "./nucleus-price";
 import { anoxiaProof, pathPercent } from "./paths";
 import { MICRO } from "./types";
 import type { PlayerState } from "./types";
@@ -341,19 +343,30 @@ export function tapYield(): number {
   return BALANCE.tap.yieldMilli * 1000;
 }
 
+/** Le prix ordinaire d'un niveau, sans bonus, en millionièmes : il grandit de rang en rang. */
+function ordinaryPrice(organelle: OrganelleId, toLevel: number): SugarBricks {
+  const data = BALANCE.organelles[organelle];
+  const rates = costRates();
+  return {
+    sugar: growLevels(data.buildCost.sugar * MICRO, rates, 1, toLevel, data.maxLevel),
+    bricks:
+      toLevel <= 1
+        ? data.buildCost.bricks * MICRO
+        : growLevels(data.upgradeBricks * MICRO, rates, 2, toLevel, data.maxLevel),
+  };
+}
+
 /** Coût pour amener un organite au niveau `toLevel` (1 = construction), en millionièmes. */
 export function levelCost(
   state: PlayerState,
   organelle: OrganelleId,
   toLevel: number,
 ): Readonly<Record<ResourceId, number>> {
-  const data = BALANCE.organelles[organelle];
-  const rates = costRates();
-  const sugar = growLevels(data.buildCost.sugar * MICRO, rates, 1, toLevel, data.maxLevel);
-  const bricks =
-    toLevel <= 1
-      ? data.buildCost.bricks * MICRO
-      : growLevels(data.upgradeBricks * MICRO, rates, 2, toLevel, data.maxLevel);
+  // Les premiers rangs du Noyau ont leur propre prix (ADR 0140).
+  const { sugar, bricks } =
+    organelle === "nucleus" && isEarlyNucleusRank(toLevel)
+      ? earlyNucleusPrice(toLevel, ordinaryPrice(organelle, BALANCE.nucleusRule.regularFromRank))
+      : ordinaryPrice(organelle, toLevel);
   const percent = modifierPercent(state, "buildCost");
   return {
     sugar: applyPercent(sugar, percent),

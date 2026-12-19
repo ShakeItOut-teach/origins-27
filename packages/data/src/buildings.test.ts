@@ -102,6 +102,25 @@ describe("les quatorze bâtiments (ADR 0104)", () => {
     expect(BalanceSchema.safeParse(BALANCE).success).toBe(true);
   });
 
+  it("le premier rang du Noyau a son prix, puis le prix ordinaire revient à un rang donné (ADR 0140)", () => {
+    expect(BALANCE.nucleusRule.firstRank).toEqual({ sugar: 120, bricks: 40 });
+    expect(BALANCE.nucleusRule.regularFromRank).toBe(5);
+    const withRule = (rule: object) => ({
+      ...BALANCE,
+      nucleusRule: { ...BALANCE.nucleusRule, ...rule },
+    });
+    // Un prix nul ou fractionnaire, ou un retour au prix ordinaire dès le rang 2 : refusés.
+    expect(BalanceSchema.safeParse(withRule({ firstRank: { sugar: 0, bricks: 40 } })).success).toBe(
+      false,
+    );
+    expect(
+      BalanceSchema.safeParse(withRule({ firstRank: { sugar: 120, bricks: 0.5 } })).success,
+    ).toBe(false);
+    expect(BalanceSchema.safeParse(withRule({ regularFromRank: 2 })).success).toBe(false);
+    expect(BalanceSchema.safeParse(withRule({ regularFromRank: 11 })).success).toBe(false);
+    expect(BalanceSchema.safeParse(withRule({})).success).toBe(true);
+  });
+
   it("chaque bâtiment a son nom et son rôle ; ceux dont le nom savant change, leur mot du lexique", () => {
     for (const id of ["plasmid", "reticulum", "symbiosome", "junctions"] as const) {
       expect(fr[`organelle.${id}.name`].length).toBeGreaterThan(0);

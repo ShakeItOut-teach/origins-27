@@ -4035,3 +4035,77 @@ dans le robot (prix posés rang par rang) :
 | Chantier du Noyau 3                                      | 22,8 min     | 17,4 à 19,6 min |
 | Plus longue période sans chantier (20 premières minutes) | 137 s        | 83 à 146 s      |
 | Plus longue période sans chantier ni filament dehors     | 137 s        | 32 à 116 s      |
+
+## 2026-12-19 — Le premier rang du Noyau a son prix (ADR 0140)
+
+**L'intention** (demande du propriétaire : « les 20 mins du debut doivent etre fluides »). La
+règle relevée dans l'entrée précédente est écrite dans le moteur (`levelCost`,
+`packages/core/src/stats.ts` et `nucleus-price.ts`) : le rang 2 du Noyau coûte
+`nucleusRule.firstRank` (120 ATP, 40 lipides) ; les rangs 3 et 4 rejoignent en progression
+régulière le prix du rang `nucleusRule.regularFromRank` (5), qui ne change pas, pas plus que ceux
+d'après. Dans le dépôt, le robot de la première session lit déjà le prix par `levelCost` :
+l'imitation de la mesure précédente n'y est pas restée.
+
+**Les prix (sans bonus) et les durées des chantiers du Noyau.**
+
+| Rang | Avant (ATP ; lipides) | Après (ATP ; lipides) | Durée du chantier                 |
+| ---- | --------------------- | --------------------- | --------------------------------- |
+| 2    | 320 ; 600             | 120 ; 40              | 4 min 30 s (270 s)                |
+| 3    | 512 ; 960             | 266 ; 157             | 6 min 37 s (405 s, −2 % du Noyau) |
+| 4    | 819 ; 1 536           | 590 ; 622             | 9 min 43 s (607 s, −4 % du Noyau) |
+| 5    | 1 311 ; 2 458         | inchangé              | inchangée                         |
+
+Les durées ne changent pas. Celle du Noyau 2 dépasse les 2 à 3 minutes visées pour une attente :
+la cellule a un chantier, mais sans file (palier 4) le joueur ne peut rien lancer d'autre pendant
+4 min 30 s. Non changée ici, à regarder avec le reste des robots.
+
+**La première session (Claude, 19/12/2026)**, `playFirstSession`, huit mondes (graines 1 à 8),
+deux touchers par seconde quand l'ATP manque au Noyau, 40 minutes jouées :
+
+| Mesure                                                   | Sans récolte, avant | Sans récolte, après | Avec récoltes, avant | Avec récoltes, après |
+| -------------------------------------------------------- | ------------------- | ------------------- | -------------------- | -------------------- |
+| Chantier du Noyau 2                                      | après 40 min        | 9,3 min             | 21,9 à 33,2 min      | 6,0 à 7,1 min        |
+| Chantier du Noyau 3                                      | après 40 min        | 22,8 min            | après 40 min         | 17,4 à 19,6 min      |
+| Plus longue période sans chantier (20 premières minutes) | 770 s               | 137 s               | 362 à 595 s          | 83 à 146 s           |
+| Plus longue période sans chantier ni filament dehors     | 770 s               | 137 s               | 90 à 120 s           | 32 à 116 s           |
+
+Les mesures « après » sont celles qu'annonçait l'imitation de l'entrée précédente. La cible
+nouvelle de `first-session.test.ts` (sans récolte : 180 s au plus sans chantier, Noyau 2 dans
+les dix premières minutes) échouait avant la règle (770 s) et passe après.
+
+**La saison au rythme humain** (`simulateHuman`, l'assidu `HUMAN_TEN_A_DAY`, cinq graines :
+7/27/4, 1/10/4, 2/17/10, 3/24/25, 4/31/60). Le joueur assidu a déjà le Noyau 6 le soir du
+premier jour : les trois rangs moins chers ne pèsent presque rien sur sa saison.
+
+| Mesure                        | Avant                                      | Après                                      |
+| ----------------------------- | ------------------------------------------ | ------------------------------------------ |
+| Tout au rang 20, jour         | 26 ; 27 ; 27 ; 26 ; 26                     | 26 ; 27 ; 27 ; 26 ; 26                     |
+| Sortie des eaux, jour         | 27 ; jamais ; jamais ; jamais ; 27         | 27 ; jamais ; jamais ; jamais ; 27         |
+| Noyau le soir des jours 1 à 5 | 6, 7, 8, 9, 9 (les cinq)                   | 6, 7, 8, 9, 9 (les cinq)                   |
+| Puissance à la fermeture      | 48 725 ; 90 745 ; 96 390 ; 97 180 ; 62 820 | 48 725 ; 90 745 ; 96 390 ; 97 180 ; 58 765 |
+| Rang à la fermeture           | 45 ; 9 ; 5 ; 7 ; 20                        | 45 ; 9 ; 5 ; 7 ; 24                        |
+
+Quatre saisons sur cinq sont identiques. Sur la cinquième (graine 4), les jours ne bougent pas ;
+la puissance de fermeture baisse de 6 % (rang 20 → 24), sans doute parce que quelques
+ressources gardées au premier jour changent l'ordre de ses choix suivants (combats,
+naissances) ; aucune tendance (moyenne des cinq : 79 172 → 78 361, −1 %).
+
+**Deux cibles des robots tombent : à trancher, aucun seuil touché.**
+
+1. `cibles.test.ts`, palier 4 : « un joueur appliqué envoie sa première chasse moins de 5
+   minutes après l'ouverture » (et « il gagne sa première chasse dans la foulée », 8 minutes).
+   Le joueur appliqué de `simulate.ts` ouvre le palier 4 à 417 s. Avant, il chassait 150 s
+   après (graine 1) ; après, 244 à 489 s selon la graine (6 graines sur 8 au-delà de 300 s). La cause :
+   avant, le mur du Noyau 2 lui faisait garder ses lipides, et la Pouponnière (40 lipides)
+   partait dès l'ouverture. Maintenant, il lance le Noyau 2 (40 lipides, 4 min 30 s) une
+   trentaine de secondes avant l'ouverture, puis le niveau 2 ouvert de ses organites prend
+   ses lipides ; la Pouponnière attend. Essayé sans rien garder : chantier du Noyau 2 à 90 s
+   (première chasse 244 à 326 s après l'ouverture), Noyau 2 à 10 ou 20 lipides (244 à
+   476 s), robot qui ne bâtit rien d'autre avant la Pouponnière (199 à 401 s). Aucun ne
+   suffit seul. Un vrai joueur qui suit le prochain pas ferait sans doute de même : la transition vers
+   la chasse est à revoir avec l'équilibrage.
+2. `tournoi.test.ts` : « à armée égale, aucune lignée ne gagne toutes ses rencontres ». Le
+   joueur paisible (deux connexions de dix minutes par jour) finit avec une autre armée
+   (graine 7) : la première lignée gagne 8 rencontres sur 8 au lieu de 7,5 (seuil : moins
+   de 8). La cible était déjà au bord (7,5 avant) ; un petit changement du début de saison
+   suffit à la faire passer.
