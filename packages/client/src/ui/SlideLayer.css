@@ -93,7 +93,7 @@
   bottom: 0;
   left: 50%;
   min-width: 22px;
-  padding: 0 5px;
+  padding: 0 var(--space-1);
   transform: translateX(-50%);
   border: 1px solid var(--ink);
   border-radius: var(--radius);
@@ -102,7 +102,7 @@
   font-family: var(--font-number);
   font-weight: 500;
   font-size: var(--font-size-1);
-  line-height: 16px;
+  line-height: 1.35;
   text-align: center;
   animation: level-pop var(--dur-level) var(--ease-natural);
 }

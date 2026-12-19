@@ -16,7 +16,7 @@
   min-height: var(--touch);
   padding: var(--space-1) var(--space-2);
   border: 0;
-  border-bottom: 1px solid var(--ink-soft);
+  border-bottom: 1px solid var(--rule);
   background: transparent;
   color: var(--ink);
   font-family: var(--font-text);
