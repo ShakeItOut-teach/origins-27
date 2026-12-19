@@ -57,22 +57,21 @@ describe("les rangs supérieurs en deux temps (lot 3)", () => {
     }
   });
 
-  it("le Noyau coûte ce que l'équilibrage a mesuré : 68 k de sucre au rang 13, 364 k au rang 20", () => {
+  it("le Noyau coûte ce que l'équilibrage a mesuré : 55 k de sucre au rang 13, 295 k au rang 20", () => {
     const state = bare();
     const units = (level: number) => {
       const cost = levelCost(state, "nucleus", level);
       return { sugar: Math.round(cost.sugar / MICRO), bricks: Math.round(cost.bricks / MICRO) };
     };
-    // +70 % par rang jusqu'au 12 (165 % avant le retrait de l'Emballeur et de l'Estomac,
-    // ADR 0135) : 44 k au rang 12 avant, 54 k après.
-    expect(units(12).sugar).toBeGreaterThan(53_000);
-    expect(units(12).sugar).toBeLessThan(55_000);
-    expect(units(13).sugar).toBeGreaterThan(67_000);
-    expect(units(13).sugar).toBeLessThan(69_000);
-    expect(units(20).sugar).toBeGreaterThan(363_000);
-    expect(units(20).sugar).toBeLessThan(365_000);
-    expect(units(20).bricks).toBeGreaterThan(682_000);
-    expect(units(20).bricks).toBeLessThan(683_000);
+    // +65 % par rang jusqu'au 12 : 44 k au rang 12 (54 k à +70 %, de l'ADR 0135 à l'ADR 0141).
+    expect(units(12).sugar).toBeGreaterThan(43_000);
+    expect(units(12).sugar).toBeLessThan(44_000);
+    expect(units(13).sugar).toBeGreaterThan(55_000);
+    expect(units(13).sugar).toBeLessThan(56_000);
+    expect(units(20).sugar).toBeGreaterThan(295_000);
+    expect(units(20).sugar).toBeLessThan(296_000);
+    expect(units(20).bricks).toBeGreaterThan(553_000);
+    expect(units(20).bricks).toBeLessThan(554_000);
     // Le rang 20 dure un peu moins de trois journées brutes (au lieu de trente jours ; +20 % par
     // rang depuis la grille des gènes, ADR 0112, puis +26 % depuis le retrait, ADR 0135).
     expect(levelDuration(state, "nucleus", 20)).toBeGreaterThan(2.7 * DAY_MS);

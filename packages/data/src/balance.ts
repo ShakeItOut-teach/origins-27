@@ -251,18 +251,16 @@ export const BALANCE: Balance = BalanceSchema.parse({
   nucleusRotation: NUCLEUS_ROTATION,
   troopRanks: TROOP_RANKS,
   /**
-   * Les rangs 6 à 12 : chaque rang coûte 70 % de plus que le précédent ; dès le rang 13, 27 % de
-   * plus (la réserve grandit au même rythme) et dure 26 % de plus : le chantier en cours couvre
-   * le temps d'amasser le prix du suivant. Douze organites au lieu de quatorze depuis le retrait
-   * de l'Emballeur et de l'Estomac (ADR 0135) : chaque rang coûte et dure un peu plus, pour que
-   * la saison garde son rythme. Assez cher pour qu'un joueur présent dépense ce
-   * qu'il produit, et pille pour lancer son prochain chantier (ADR 0080, décision 3) ; assez lent
-   * pour que le grand pilleur ait tout au rang 20 au jour 24 et le joueur présent au jour 26,
-   * l'APEX aux jours 25 et 27 (ADR 0108, 12A). Mesures : journal d'équilibrage.
+   * Les rangs 6 à 12 : chaque rang coûte 65 % de plus que le précédent (ADR 0141 ; 70 % depuis
+   * l'ADR 0135) ; dès le rang 13, 27 % de plus (la réserve grandit au même rythme) et dure 26 %
+   * de plus : le chantier en cours couvre le temps d'amasser le prix du suivant. Assez cher pour
+   * qu'un joueur présent dépense ce qu'il produit, et pille pour lancer son prochain chantier
+   * (ADR 0080, décision 3) ; assez abordable pour que le joueur qui vient quatre fois par jour
+   * sorte des eaux avant la fin (ADR 0141). Mesures : journal d'équilibrage.
    */
   higherRanks: {
     maxLevel: 20,
-    costGrowthPercent: 170,
+    costGrowthPercent: 165,
     timeGrowthPercent: 170,
     minMinutesPerLevel: 70,
     late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 126, minMinutesPerLevel: 20 },
