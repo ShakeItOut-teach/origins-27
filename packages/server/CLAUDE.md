@@ -77,6 +77,11 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   coffres gagnés et ouverts, les raretés obtenues, les héros mis en place, l'ambre gagnée et payée,
   en totaux par saison sans le joueur (`noter_heros`) ; un gardien les lit dans `/stats`
   (`statistiques_heros`).
+- `reserveMeasure.ts` : la mesure de la réserve de départ (règle C-17, ADR 0141) — après une
+  visite (`/etat`) d'une partie qui existait déjà, les retours des jours 1 à 10 et ceux où un
+  stock dépasse la réserve ordinaire, les retours du jour 11 et ceux où un stock dépasse le
+  plafond, en totaux par saison sans le joueur (`noter_reserve`) ; un gardien les lit dans
+  `/stats` (`statistiques_reserve`).
 - `move.ts` : `/demenagement` (ADR 0132), le déménagement d'une partie vers la nouvelle adresse
   du jeu — l'ancienne adresse confie sa session, liée à l'empreinte du secret de l'appareil
   d'arrivée, contre un code à usage unique (`donner`) ; la nouvelle l'échange en présentant ce

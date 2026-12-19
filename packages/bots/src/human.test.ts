@@ -247,6 +247,25 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
   });
 });
 
+describe("le joueur qui vient quatre fois par jour (ADR 0141)", () => {
+  const four = simulateHuman({
+    days: 27,
+    sessionsPerDay: 4,
+    sessionMinutes: 5,
+    raidsPerDay: 1,
+    seed: 7,
+    worldSeed: 27,
+    slot: 4,
+  });
+
+  it("il a tout au rang 20 et sort des eaux avant la fermeture, après le joueur assidu", () => {
+    const done = four.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
+    expect(done).toBeGreaterThanOrEqual(24);
+    expect(done).toBeLessThanOrEqual(26);
+    expect(four.milestones["sortie des eaux"]).toBeLessThanOrEqual(27);
+  });
+});
+
 describe("le joueur arrivé en retard (cinq jours joués sur vingt-deux)", () => {
   const orderDays: number[] = [];
   const orderTimes: number[] = [];

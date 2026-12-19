@@ -61,6 +61,16 @@ export interface TripSituation {
   readonly energy: number;
 }
 
+/**
+ * Une autre expédition est en route : on dit quand elle rentre, pour que le joueur sache quand
+ * revenir (un refus dit le chemin).
+ */
+function oneAtATime(trip: { readonly returnsAt: number }, now: number, lang: Lang): string {
+  const left = trip.returnsAt - now;
+  if (left <= 0) return translate(lang, "state.oneAtATime");
+  return translate(lang, "state.oneAtATimeBack").replace("{t}", formatDuration(left, lang));
+}
+
 /** Envoyer une expédition vers un lieu de la goutte. */
 export function placeBlocked(
   state: PlayerState,
@@ -68,7 +78,7 @@ export function placeBlocked(
   lang: Lang,
 ): string | null {
   if (waitsForMove(state, "sendExpedition")) return translate(lang, "state.moving");
-  if (state.expedition !== null && !trip.mine) return translate(lang, "state.oneAtATime");
+  if (state.expedition !== null && !trip.mine) return oneAtATime(state.expedition, state.now, lang);
   if (trip.restingFor > 0) {
     return translate(lang, "state.restingFor").replace(
       "{t}",
@@ -87,7 +97,7 @@ export function depositBlocked(
 ): string | null {
   if (waitsForMove(state, "gather")) return translate(lang, "state.moving");
   if (trip.zone > state.zone) return translate(lang, "state.zoneClosed");
-  if (state.expedition !== null && !trip.mine) return translate(lang, "state.oneAtATime");
+  if (state.expedition !== null && !trip.mine) return oneAtATime(state.expedition, state.now, lang);
   if (trip.left <= 0) return translate(lang, "state.depleted");
   if (state.energy < trip.energy) return translate(lang, "state.noEnergy");
   return null;

@@ -176,6 +176,24 @@ describe("les instants où prévenir le joueur (QV-20)", () => {
     expect(attacks.length).toBeLessThanOrEqual(1);
   });
 
+  it("la crise de saison prévient à l'instant où elle commence, une fois débloquée", () => {
+    const crisisAt = SEASON + (BALANCE.crisis.day - 1) * DAY_MS;
+    // La sorte s'ouvre avec la crise elle-même, au palier où la table de déblocage la montre.
+    expect(notifyKindOpen("crisis", BALANCE.crisis.tier - 1)).toBe(false);
+    expect(notifyKindOpen("crisis", BALANCE.crisis.tier)).toBe(true);
+    expect(notifyMoments(at(BALANCE.crisis.tier))).toEqual([{ kind: "crisis", at: crisisAt }]);
+    // Avant le palier, rien, même la veille de la crise.
+    const before = at(BALANCE.crisis.tier - 1, { now: crisisAt - HOUR });
+    expect(notifyMoments(before).some((moment) => moment.kind === "crisis")).toBe(false);
+    // Annoncée mais pas commencée : prévue. Commencée : le joueur qui est là la voit déjà.
+    const warned = at(BALANCE.crisis.tier, { now: crisisAt - HOUR });
+    expect(notifyMoments(warned)).toContainEqual({ kind: "crisis", at: crisisAt });
+    for (const now of [crisisAt, crisisAt + HOUR]) {
+      const late = at(BALANCE.crisis.tier, { now });
+      expect(notifyMoments(late).some((moment) => moment.kind === "crisis")).toBe(false);
+    }
+  });
+
   it("ne touche pas à l'état reçu et rend toujours la même chose", () => {
     const state = at(5, { shieldUntil: T0 + 5 * HOUR });
     const copy: unknown = JSON.parse(JSON.stringify(state));

@@ -21,6 +21,7 @@
     "gardien": "node scripts/regles/gardien.cjs",
     "poids": "node scripts/regles/poids.cjs",
     "test": "vitest run --coverage",
+    "test:mondes": "vitest run --config vitest.mondes.config.ts",
     "check": "pnpm format && pnpm lint && pnpm typecheck && pnpm boundaries && pnpm regles:essais && pnpm regles && pnpm server:bundle && pnpm server:try && pnpm test",
     "hooks": "lefthook install",
     "server:bundle": "node scripts/bundle-server.cjs",

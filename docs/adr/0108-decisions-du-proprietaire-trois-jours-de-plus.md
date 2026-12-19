@@ -2,6 +2,8 @@
 
 Date : 2026-12-14 · État : choix du propriétaire du 14/12/2026. Il révise la décision 1A de
 l'ADR 0104 (les meilleurs ont tout au rang 20, puis l'APEX, vers le jour 22 à 24).
+Ses dates du présent et du grand pilleur sont remplacées par l'ADR 0141 (choix du
+propriétaire du 19/12/2026 : « Garde le jour 23 »).
 
 ## Contexte
 

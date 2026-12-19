@@ -3,6 +3,7 @@ import type { PlayerState } from "@o27/core";
 import type { OrganelleId, ResourceId, TextKey } from "@o27/data";
 import { fillText } from "../game/researchTree";
 import { resourceFacts } from "../game/resourceFacts";
+import { startReserveLine } from "../game/startReserve";
 import { formatAmount, formatPerMinute, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
@@ -52,6 +53,7 @@ export function ResourceSheet({ state, lang, id, onClose }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const facts = resourceFacts(state, id);
   const full = isFull(state, id);
+  const reserve = startReserveLine(state, id, lang);
   return (
     <SheetFrame
       title={t(`resource.${id}`)}
@@ -68,6 +70,11 @@ export function ResourceSheet({ state, lang, id, onClose }: Props) {
       <p className="sheet-role">
         {fillText(t("resource.sheet.cap"), { n: formatAmount(facts.cap, lang) })}
       </p>
+      {reserve !== null && (
+        <p className="sheet-role" data-testid="resource-start-reserve">
+          {reserve}
+        </p>
+      )}
       {facts.rate !== 0 && (
         <p className="sheet-role" data-testid="resource-rate">
           {fillText(t(facts.rate > 0 ? "counter.rate.gain" : "counter.rate.loss"), {

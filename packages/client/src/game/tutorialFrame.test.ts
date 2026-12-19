@@ -17,7 +17,7 @@ function element(): Framable & { readonly marks: Map<string, string> } {
 }
 
 describe("le cadre du tuto posé sur l'élément lui-même (ADR 0092)", () => {
-  it("un élément pas encore placé est rendu relatif, pour que la main s'accroche à lui", () => {
+  it("un élément pas encore placé est rendu relatif, pour que le guide s'accroche à lui", () => {
     expect(frameValue("static")).toBe("anchor");
     expect(frameValue("absolute")).toBe("");
     expect(frameValue("relative")).toBe("");
@@ -43,7 +43,7 @@ describe("le cadre du tuto posé sur l'élément lui-même (ADR 0092)", () => {
     expect(same.marks.get(FRAME)).toBe("");
   });
 
-  it("encadré, un élément devenu relatif garde « anchor » : la main ne saute pas ailleurs", () => {
+  it("encadré, un élément devenu relatif garde « anchor » : le guide ne saute pas ailleurs", () => {
     const same = element();
     moveFrame(null, { element: same, position: "static" });
     // Sa feuille le rend relatif : relu au passage suivant, il ne doit pas perdre la marque.

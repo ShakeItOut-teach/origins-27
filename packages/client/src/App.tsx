@@ -1,10 +1,8 @@
 import {
   MICRO,
   crisisOf,
-  maxLevelOf,
   nucleusCap,
   plannedLevel,
-  queueHasRoom,
   allianceToday,
   attackWarning,
   helpRequests,
@@ -78,6 +76,7 @@ import { CellCanvas, MapView, MutationChoice } from "./ui/OnDemandViews";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
 import { sheetShape } from "./game/sheetShape";
+import { sheetOffer } from "./game/sheetOffer";
 import { SheetOffer } from "./ui/SheetOffer";
 import { companionName } from "./ui/CompanionPanel";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
@@ -93,7 +92,6 @@ import { TroopPanel } from "./ui/TroopPanel";
 import { HelpButton } from "./ui/HelpButton";
 import { HelpSheet } from "./ui/HelpSheet";
 import { GlyphButton } from "./ui/GlyphButton";
-import { helpWaiting } from "./game/help";
 import { TutorialLayer } from "./ui/TutorialLayer";
 import { Counters } from "./ui/Counters";
 import { TAP_IDLE_MS } from "./game/taps";
@@ -423,7 +421,7 @@ export function App({
         {show("buildSlots") && (
           <HelpButton
             lang={lang}
-            waiting={helpWaiting(state.tier, tutorial.session)}
+            help={{ tier: state.tier, session: tutorial.session }}
             onOpen={() => {
               setHelpOpen(true);
               tutorial.helpOpened();
@@ -982,9 +980,9 @@ function OrganelleSheet({
   const planned = plannedLevel(state, id);
   const queuedHere = state.buildQueue.filter((entry) => entry.organelle === id);
   const busy = state.construction !== null;
-  const queueOpen = state.tier >= BALANCE.buildQueue.tier;
-  const maxed = planned >= maxLevelOf(state, id);
-  const offersAction = (planned === 0 || (canUpgrade && !maxed)) && (!busy || queueHasRoom(state));
+  // Un chantier en cours sans place dans la file : le prix et le bouton restent, éteints, et la
+  // fiche dit quand le suivant pourra partir (jamais une fiche muette).
+  const { offers, held, maxed, queueOpen, nextIn } = sheetOffer(state, id, canUpgrade);
   // Le Noyau commande : un organite ne monte pas plus haut que lui.
   const capped = planned > 0 && planned + 1 > nucleusCap(state, id);
 
@@ -1038,7 +1036,7 @@ function OrganelleSheet({
             )}
           </p>
         )}
-        {queueOpen && busy && !queueHasRoom(state) && !maxed && (
+        {queueOpen && held && !maxed && (
           <p className="sheet-note" data-testid="sheet-queue-full">
             {t("queue.full").replace("{n}", String(BALANCE.buildQueue.size))}
           </p>
@@ -1046,9 +1044,10 @@ function OrganelleSheet({
         {level > 0 && canUpgrade && maxed && !building && queuedHere.length === 0 && (
           <TopRankNote state={state} id={id} lang={lang} onGo={onGo} />
         )}
-        {offersAction && (
+        {offers && (
           <SheetOffer
-            {...{ state, lang, id, level, planned, busy, capped, onGoFurther, onOpen, onAct }}
+            {...{ state, lang, id, level, planned, busy, held, nextIn, capped, onGoFurther }}
+            {...{ onOpen, onAct }}
             affordable={canAfford(state, id, planned + 1)}
             pinned={shape.pinned}
           />

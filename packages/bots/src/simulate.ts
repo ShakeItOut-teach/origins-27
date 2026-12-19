@@ -19,10 +19,11 @@ import {
   playerCell,
   cellDistance,
   winChance,
+  plannedLevel,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
-import type { Order } from "@o27/data";
+import type { Order, OrganelleId } from "@o27/data";
 import { countEvents, emptyTally } from "./tally";
 import { genesToChoose } from "./genes";
 
@@ -124,6 +125,19 @@ function isPresent(profile: Profile, second: number): boolean {
   return second % cycle < profile.sessions.activeSeconds;
 }
 
+/**
+ * Les organites que le robot essaie de bâtir, dans l'ordre de la table : ceux de son palier, pas
+ * encore bâtis. Au palier 4, la Pouponnière passe avant tout autre tant qu'elle n'est pas lancée :
+ * c'est elle qui ouvre la chasse (journal d'équilibrage, 19/12/2026).
+ */
+function toBuild(state: PlayerState): OrganelleId[] {
+  const open = ORGANELLE_IDS.filter(
+    (id) => state.organelles[id] === 0 && BALANCE.organelles[id].tier <= state.tier,
+  );
+  const nurseryFirst = state.tier >= 4 && plannedLevel(state, "nursery") === 0;
+  return nurseryFirst ? open.filter((id) => id === "nursery") : open;
+}
+
 /** Fait jouer un robot jusqu'à son but, ou jusqu'à `maxSeconds`. */
 export function simulate(
   profile: Profile,
@@ -217,10 +231,7 @@ export function simulate(
         mutationSeconds ??= second;
         acted = true;
       }
-      for (const organelle of ORGANELLE_IDS) {
-        if (state.organelles[organelle] > 0 || BALANCE.organelles[organelle].tier > state.tier) {
-          continue;
-        }
+      for (const organelle of toBuild(state)) {
         if (send({ type: "build", organelle }, now)) {
           acted = true;
           break;

@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { UiElementId } from "./ids";
 
 /** Les sortes de notification, dans l'ordre où le joueur les voit. */
-export const NOTIFY_KINDS = ["attack", "shield", "build"] as const;
+export const NOTIFY_KINDS = ["attack", "shield", "build", "crisis"] as const;
 export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 
 /**
@@ -17,6 +17,8 @@ export const NOTIFY_UNLOCK: Readonly<Record<NotifyKind, UiElementId>> = {
   attack: "rivals",
   shield: "protections",
   build: "constructionTimer",
+  // La crise de saison, prévenue quand elle commence (RD-02) : avec la crise à l'écran.
+  crisis: "crisis",
 };
 
 export const NOTIFY = z

@@ -1,9 +1,10 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { chapterDay } from "@o27/data";
+import { TUTORIALS, chapterDay, tutorialChapter } from "@o27/data";
 import type { TutorialId } from "@o27/data";
 import { translate } from "../game/text";
+import { openSession } from "../game/tutorialRun";
 import { HelpButton } from "./HelpButton";
 import { HelpSheet } from "./HelpSheet";
 
@@ -53,19 +54,28 @@ describe("la page « Aide »", () => {
 });
 
 describe("le « ? »", () => {
-  it("porte le nombre de tutos à faire, et le dit à voix haute", () => {
-    const html = renderToStaticMarkup(
-      createElement(HelpButton, { lang: "fr", waiting: { count: 3, tone: "alert" }, onOpen: noop }),
+  const bouee = (done: readonly TutorialId[]) =>
+    renderToStaticMarkup(
+      createElement(HelpButton, {
+        lang: "fr",
+        help: {
+          tier: 1,
+          session: openSession({ done: new Set(done), skipped: new Set<TutorialId>() }, 0),
+        },
+        onOpen: noop,
+      }),
     );
+
+  it("porte le nombre de tutos à faire, et le dit à voix haute", () => {
+    const opened = TUTORIALS.filter((tutorial) => tutorialChapter(tutorial) <= 1).length;
+    const html = bouee([]);
     expect(html).toContain('data-testid="help-badge"');
-    expect(html).toContain(">3</span>");
+    expect(html).toContain(`>${String(opened)}</span>`);
     expect(html).toContain("aria-label=");
   });
 
   it("sans tuto à faire, pas de pastille", () => {
-    const html = renderToStaticMarkup(
-      createElement(HelpButton, { lang: "fr", waiting: { count: 0, tone: "alert" }, onOpen: noop }),
-    );
+    const html = bouee(TUTORIALS.map((tutorial) => tutorial.id));
     expect(html).not.toContain('data-testid="help-badge"');
   });
 });

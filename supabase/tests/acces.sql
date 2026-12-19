@@ -4442,6 +4442,88 @@ begin
 end;
 $$;
 
+-- 8 duodecies bis. La notification de la crise de saison (RD-02) : un appareil s'abonne aux
+-- quatre sortes ; la crise est prévue avec les autres, une seule fois, jusqu'à 6 instants ;
+-- elle part dans un lot, se note sur l'appareil, et ses envois se comptent.
+do $$
+declare
+  alice constant uuid := '00000000-0000-4000-8000-00000000000a';
+  fcm constant text := 'https://fcm.googleapis.com/fcm/send/alice-crise';
+  cle constant text := repeat('B', 87);
+  secret constant text := repeat('s', 22);
+  le_jour constant date := '2027-01-05';
+  heure constant bigint := 3600000;
+  envois jsonb;
+  premiere text;
+begin
+  perform public.ecrire_abonnement(alice, fcm, cle, secret,
+    array['crisis', 'build', 'shield', 'attack'], 'fr', 1000, le_jour, 5);
+  if public.lire_abonnement(alice, fcm) is distinct from array['attack', 'build', 'crisis', 'shield']
+    or (select t.abonnements from public.stats_notifications t
+        where t.jour = le_jour and t.sorte = 'crisis') <> 1 then
+    raise exception 'ECHEC : l''abonnement à la crise n''est pas gardé ou pas compté';
+  end if;
+  begin
+    perform public.ecrire_abonnement(alice, fcm, cle, secret,
+      array['crisis', 'build', 'shield', 'attack', 'cafe'], 'fr', 1000, le_jour, 5);
+    raise exception 'ECHEC : une cinquième sorte inconnue est gardée';
+  exception when check_violation then null;
+  end;
+
+  -- Trois attaques, le bouclier, le chantier et la crise : 6 instants, tous prévus.
+  perform public.prevoir_notifications(alice, '[{"kind":"attack","at":2000},'
+    '{"kind":"attack","at":3000},{"kind":"attack","at":4000},{"kind":"shield","at":5000},'
+    '{"kind":"build","at":6000},{"kind":"crisis","at":7000}]', 1000, false, le_jour, heure);
+  if (select count(*) from public.notifications_prevues n where n.joueur = alice) <> 6
+    or not exists (select 1 from public.notifications_prevues n
+      where n.joueur = alice and n.sorte = 'crisis' and n.a = 7000) then
+    raise exception 'ECHEC : la crise n''est pas prévue avec les autres instants';
+  end if;
+  foreach premiere in array array[
+    '[{"kind":"crisis","at":5000},{"kind":"crisis","at":6000}]',
+    '[{"kind":"attack","at":1},{"kind":"attack","at":2},{"kind":"attack","at":3},'
+      '{"kind":"shield","at":4},{"kind":"build","at":5},{"kind":"crisis","at":6},'
+      '{"kind":"cafe","at":7}]'
+  ] loop
+    begin
+      perform public.prevoir_notifications(alice, premiere::jsonb, 1000, false, le_jour, heure);
+      raise exception 'ECHEC : des instants de crise mal formés sont gardés : %', premiere;
+    exception when raise_exception then
+      if sqlerrm <> 'moments' then
+        raise;
+      end if;
+    end;
+  end loop;
+
+  -- Seule la crise est due : elle part, et se note sur l'appareil.
+  perform public.prevoir_notifications(alice, '[{"kind":"crisis","at":7000}]', 1000, false,
+    le_jour, heure);
+  envois := public.prendre_notifications(7000, 10, heure, le_jour);
+  if (envois ->> 'prises')::integer <> 1
+    or jsonb_array_length(envois -> 'envois') <> 1
+    or envois -> 'envois' -> 0 ->> 'kind' <> 'crisis'
+    or envois -> 'envois' -> 0 ->> 'endpoint' <> fcm
+    or (select a.envoye_sorte from public.abonnements_push a where a.adresse = fcm) <> 'crisis' then
+    raise exception 'ECHEC : la crise ne part pas dans le lot : %', envois;
+  end if;
+  perform public.noter_envois(le_jour, '{"crisis": 1}', array[]::text[], 90, 7000, heure * 24);
+  if (select t.envoyees from public.stats_notifications t
+      where t.jour = le_jour and t.sorte = 'crisis') <> 1 then
+    raise exception 'ECHEC : l''envoi de la crise n''est pas compté';
+  end if;
+  -- La visite qui suit compte pour la crise.
+  perform public.prevoir_notifications(alice, '[]', 7500, true, le_jour, heure);
+  if (select t.visites from public.stats_notifications t
+      where t.jour = le_jour and t.sorte = 'crisis') <> 1 then
+    raise exception 'ECHEC : la visite après la crise n''est pas comptée';
+  end if;
+
+  perform public.retirer_abonnement(alice, fcm, le_jour);
+  delete from public.notifications_prevues n where n.joueur = alice;
+  delete from public.stats_notifications t where t.jour = le_jour;
+end;
+$$;
+
 -- Ni un joueur ni un visiteur ne lit ces tables ou n'appelle ces fonctions sans le serveur.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
@@ -4890,6 +4972,177 @@ end;
 $$;
 set local enable_seqscan = on;
 delete from public.mesures_heros;
+
+-- 8 terdecies ter. La mesure de la réserve de départ (C-17 ; ADR 0141) : chaque mesure ajoute
+-- un au nombre et sa quantité au total ; un nom mal formé ou une quantité négative sont refusés
+-- sans rien écrire ; un gardien seul lit les totaux, sans identifiant de joueur ; chaque mesure
+-- notée purge, 100 lignes au plus, les lignes des saisons plus anciennes, sans toucher à la
+-- sienne ni aux plus récentes ; les lignes partent aussi avec leur saison ; personne ne les lit
+-- ni ne les écrit sans le serveur.
+reset role;
+do $$
+declare
+  alice constant uuid := '00000000-0000-4000-8000-00000000000a';
+  bob constant uuid := '00000000-0000-4000-8000-00000000000b';
+  s_ancienne bigint;
+  s_test bigint;
+  s_recente bigint;
+  mesures jsonb;
+  lignes integer;
+begin
+  insert into public.saisons (debut, graine) values ('2002-10-01', 11) returning id into s_ancienne;
+  insert into public.saisons (debut, graine) values ('2002-11-01', 12) returning id into s_test;
+  insert into public.saisons (debut, graine) values ('2002-12-01', 13) returning id into s_recente;
+  insert into public.gardiens (joueur) values (alice) on conflict do nothing;
+  delete from public.gardiens where joueur = bob;
+  mesures := public.statistiques_reserve(alice, s_test);
+  if mesures <> '{}'::jsonb then
+    raise exception 'ECHEC : une saison sans mesure ne rend pas un objet vide : %', mesures;
+  end if;
+  -- 150 lignes d'une saison plus ancienne, 1 d'une saison plus récente.
+  insert into public.mesures_reserve (saison, mesure, nombre, quantite)
+  select s_ancienne, 'm' || translate(i::text, '0123456789', 'abcdefghij'), 1, 0
+  from generate_series(1, 150) i;
+  insert into public.mesures_reserve (saison, mesure, nombre, quantite)
+  values (s_recente, 'early:returns', 9, 0);
+
+  -- Chaque appel et sa vérification sont deux instructions : dans une seule, la lecture des
+  -- tables verrait l'état d'avant l'appel.
+  perform public.noter_reserve(s_test, 'early:returns', 0);
+  select count(*) into lignes from public.mesures_reserve m where m.saison = s_ancienne;
+  if lignes <> 50 then
+    raise exception 'ECHEC : la purge des saisons anciennes n''est pas bornée à 100 lignes : %',
+      lignes;
+  end if;
+  perform public.noter_reserve(s_test, 'early:returns', 0);
+  select count(*) into lignes from public.mesures_reserve m where m.saison = s_ancienne;
+  if lignes <> 0 then
+    raise exception 'ECHEC : les mesures d''une saison ancienne restent : %', lignes;
+  end if;
+  perform public.noter_reserve(s_test, 'early:above', 1);
+  perform public.noter_reserve(s_test, 'early:above', 2);
+  perform public.noter_reserve(s_test, 'dayEleven:returns', 0);
+  perform public.noter_reserve(s_test, 'dayEleven:above', 1);
+  mesures := public.statistiques_reserve(alice, s_test);
+  if mesures <> '{"early:returns": {"nombre": 2, "quantite": 0},
+      "early:above": {"nombre": 2, "quantite": 3},
+      "dayEleven:returns": {"nombre": 1, "quantite": 0},
+      "dayEleven:above": {"nombre": 1, "quantite": 1}}'::jsonb then
+    raise exception 'ECHEC : mesures de la saison en cours fausses ou purgées : %', mesures;
+  end if;
+  if mesures::text like '%00000000-0000-4000-8000%' then
+    raise exception 'ECHEC : les mesures de la réserve laissent sortir un identifiant';
+  end if;
+  mesures := public.statistiques_reserve(alice, s_recente);
+  if mesures <> '{"early:returns": {"nombre": 9, "quantite": 0}}'::jsonb then
+    raise exception 'ECHEC : la purge touche une saison plus récente : %', mesures;
+  end if;
+  mesures := public.statistiques_reserve(bob, s_test);
+  if mesures is not null then
+    raise exception 'ECHEC : un compte qui n''est pas gardien lit les mesures de la réserve';
+  end if;
+
+  begin
+    perform public.noter_reserve(s_test, 'pas une mesure', 0);
+    raise exception 'ECHEC : un nom de mesure mal formé est noté';
+  exception when raise_exception then
+    if sqlerrm <> 'mesure' then
+      raise;
+    end if;
+  end;
+  begin
+    perform public.noter_reserve(s_test, 'early:above', -1);
+    raise exception 'ECHEC : une quantité négative est notée';
+  exception when raise_exception then
+    if sqlerrm <> 'quantite' then
+      raise;
+    end if;
+  end;
+  mesures := public.statistiques_reserve(alice, s_test);
+  if mesures -> 'early:above' <> '{"nombre": 2, "quantite": 3}'::jsonb then
+    raise exception 'ECHEC : un refus écrit quand même : %', mesures;
+  end if;
+
+  delete from public.saisons z where z.id = s_test;
+  select count(*) into lignes from public.mesures_reserve m where m.saison = s_test;
+  if lignes <> 0 then
+    raise exception 'ECHEC : les mesures de la réserve ne partent pas avec leur saison';
+  end if;
+  select count(*) into lignes from public.mesures_reserve m where m.saison = s_recente;
+  if lignes <> 1 then
+    raise exception 'ECHEC : les mesures d''une autre saison sont touchées';
+  end if;
+  delete from public.saisons z where z.id in (s_ancienne, s_recente);
+end;
+$$;
+
+-- Ni un joueur ni un visiteur ne lit les mesures ou n'appelle ces fonctions sans le serveur.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
+do $$
+begin
+  begin
+    perform count(*) from public.mesures_reserve;
+    raise exception 'ECHEC : un joueur lit la table des mesures de la réserve';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.noter_reserve(1, 'early:returns', 0);
+    raise exception 'ECHEC : un joueur note une mesure de la réserve sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.statistiques_reserve('00000000-0000-4000-8000-00000000000a', 1);
+    raise exception 'ECHEC : un joueur lit les mesures de la réserve sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+do $$
+begin
+  begin
+    perform count(*) from public.mesures_reserve;
+    raise exception 'ECHEC : un visiteur lit la table des mesures de la réserve';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.noter_reserve(1, 'early:returns', 0);
+    raise exception 'ECHEC : un visiteur note une mesure de la réserve';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+-- Le plan (règle B-12) : les mesures d'une saison se lisent par la clé.
+reset role;
+insert into public.mesures_reserve (saison, mesure, nombre, quantite)
+select z.id, m.nom, 1, 0
+from public.saisons z,
+  (values ('early:returns'), ('early:above'), ('dayEleven:returns'), ('dayEleven:above')) m (nom)
+on conflict do nothing;
+analyze public.mesures_reserve;
+set local enable_seqscan = off;
+do $$
+declare
+  s bigint;
+begin
+  select m.saison into strict s from public.mesures_reserve m limit 1;
+  perform pg_temp.plan_par_index(format(
+    'select m.mesure, m.nombre, m.quantite from public.mesures_reserve m where m.saison = %s', s),
+    'mesures_reserve', 'mesures_reserve_pkey');
+  -- La purge des saisons plus anciennes, recopiée de `noter_reserve`.
+  perform pg_temp.plan_par_index(format(
+    'select v.saison, v.mesure from public.mesures_reserve v where v.saison in ('
+    'select z.id from public.saisons z where z.debut < '
+    '(select c.debut from public.saisons c where c.id = %s)) '
+    'order by v.saison, v.mesure limit 100', s),
+    'mesures_reserve', 'mesures_reserve_pkey');
+end;
+$$;
+set local enable_seqscan = on;
+delete from public.mesures_reserve;
 
 -- 8 quaterdecies. Le déménagement vers la nouvelle adresse (ADR 0132) : un code est pris OU
 -- repris, jamais les deux ; seul l'appareil attendu le prend ; une vraie partie n'est jamais

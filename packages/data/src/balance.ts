@@ -16,6 +16,8 @@ import { NUCLEUS_ROTATION, TROOP_RANKS } from "./progression";
 export const BALANCE: Balance = BalanceSchema.parse({
   tap: { yieldMilli: 100, minIntervalMs: 100, burst: 30 },
   baseStorage: { sugar: 80, bricks: 100, proteins: 100 },
+  // Une nuit de production gardée pendant les dix premiers jours (ADR 0141).
+  startReserve: { lastDay: 10, hours: 7 },
   modifierFloorPercent: -75,
   upgrade: { costGrowthPercent: 160, timeGrowthPercent: 150 },
   organelles: ORGANELLES,
@@ -238,24 +240,30 @@ export const BALANCE: Balance = BalanceSchema.parse({
   /**
    * Le Noyau, « hôtel de ville » de la cellule : chaque niveau au-delà du premier ajoute un peu
    * à toutes les statistiques ; aucun organite ne le dépasse, sauf la Vacuole d'un niveau (il
-   * faut bien qu'elle contienne le prix du Noyau suivant).
+   * faut bien qu'elle contienne le prix du Noyau suivant). Son rang 2 coûte peu et se bâtit vite,
+   * pour qu'il monte dans les dix premières minutes avec la seule production de la cellule ; les
+   * rangs 3 et 4 rejoignent en progression régulière le prix et la durée ordinaires, qui reviennent
+   * au rang 5 (ADR 0140).
    */
-  nucleusRule: { statPercentPerLevel: 2, storageAhead: 1 },
+  nucleusRule: {
+    statPercentPerLevel: 2,
+    storageAhead: 1,
+    firstRank: { sugar: 120, bricks: 40, seconds: 90 },
+    regularFromRank: 5,
+  },
   nucleusRotation: NUCLEUS_ROTATION,
   troopRanks: TROOP_RANKS,
   /**
-   * Les rangs 6 à 12 : chaque rang coûte 70 % de plus que le précédent ; dès le rang 13, 27 % de
-   * plus (la réserve grandit au même rythme) et dure 26 % de plus : le chantier en cours couvre
-   * le temps d'amasser le prix du suivant. Douze organites au lieu de quatorze depuis le retrait
-   * de l'Emballeur et de l'Estomac (ADR 0135) : chaque rang coûte et dure un peu plus, pour que
-   * la saison garde son rythme. Assez cher pour qu'un joueur présent dépense ce
-   * qu'il produit, et pille pour lancer son prochain chantier (ADR 0080, décision 3) ; assez lent
-   * pour que le grand pilleur ait tout au rang 20 au jour 24 et le joueur présent au jour 26,
-   * l'APEX aux jours 25 et 27 (ADR 0108, 12A). Mesures : journal d'équilibrage.
+   * Les rangs 6 à 12 : chaque rang coûte 65 % de plus que le précédent (ADR 0141 ; 70 % depuis
+   * l'ADR 0135) ; dès le rang 13, 27 % de plus (la réserve grandit au même rythme) et dure 26 %
+   * de plus : le chantier en cours couvre le temps d'amasser le prix du suivant. Assez cher pour
+   * qu'un joueur présent dépense ce qu'il produit, et pille pour lancer son prochain chantier
+   * (ADR 0080, décision 3) ; assez abordable pour que le joueur qui vient quatre fois par jour
+   * sorte des eaux avant la fin (ADR 0141). Mesures : journal d'équilibrage.
    */
   higherRanks: {
     maxLevel: 20,
-    costGrowthPercent: 170,
+    costGrowthPercent: 165,
     timeGrowthPercent: 170,
     minMinutesPerLevel: 70,
     late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 126, minMinutesPerLevel: 20 },
@@ -272,11 +280,12 @@ export const BALANCE: Balance = BalanceSchema.parse({
     cost: { sugar: 200000, bricks: 15000, proteins: 1200 },
     hours: 24,
     /**
-     * Les organismes simulés imitent des joueurs : le premier prend pied au début du jour 26, le
-     * premier jour où le meilleur joueur le peut avec six gènes (tout au rang 20 au jour 25, puis
-     * 24 heures ; ADR 0112).
+     * Les organismes simulés imitent des joueurs : le premier prend pied au début du jour 26
+     * (ADR 0112). Depuis l'ADR 0141, le grand pilleur a tout au rang 20 au jour 22 et le joueur
+     * présent au jour 23, puis 24 heures pour sortir des eaux : les simulés sortent après les
+     * meilleurs joueurs, qui gardent les premières places de la terre ferme.
      * Douze par jour ensuite : le grand pilleur arrive parmi les dix premiers, le joueur présent
-     * (jour 27) dans les cinquante premiers. Mesures : journal d'équilibrage (15/12/2026).
+     * dans les cinquante premiers. Mesures : journal d'équilibrage (15/12/2026, 19/12/2026).
      */
     simulated: { firstDay: 26, perDay: 12 },
     /**

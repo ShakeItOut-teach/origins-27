@@ -56,6 +56,8 @@ export async function handleStats(deps: StatsDeps, playerId: string): Promise<Ga
   const terre = season === null ? null : await part(deps, "statistiques_terre", shared);
   // Les héros (règle C-17, ADR 0135) : coffres, raretés obtenues, places, ambre.
   const heros = season === null ? null : await part(deps, "statistiques_heros", shared);
+  // La réserve de départ (règle C-17, ADR 0141) : les retours des jours 1 à 11 et leurs stocks.
+  const reserve = season === null ? null : await part(deps, "statistiques_reserve", shared);
   // Les gestes faits à l'écran (règle C-17) : des totaux par jour, hors saison.
   const gestes = await part(deps, "statistiques_gestes", {
     p_joueur: playerId,
@@ -78,6 +80,7 @@ export async function handleStats(deps: StatsDeps, playerId: string): Promise<Ga
       cloture,
       terre,
       heros,
+      reserve,
       gestes,
       notifications,
       demenagements,

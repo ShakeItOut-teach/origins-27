@@ -10,7 +10,10 @@ import { drillPercent } from "./drills";
 import { evolutionPercent } from "./evolutions";
 import { lineagePercent } from "./genes";
 import { heroPercent } from "./heroes";
+import { earlyNucleusDuration, earlyNucleusPrice, isEarlyNucleusRank } from "./nucleus-price";
+import type { SugarBricks } from "./nucleus-price";
 import { anoxiaProof, pathPercent } from "./paths";
+import { startReserveMs } from "./start-reserve";
 import { MICRO } from "./types";
 import type { PlayerState } from "./types";
 
@@ -308,8 +311,11 @@ export function productionRate(state: PlayerState, resource: ResourceId): number
     : applyPercent(rate, BALANCE.events.anoxia.productionPercent);
 }
 
-/** Quantité maximale stockable, en millionièmes d'unité. */
-export function capacity(state: PlayerState, resource: ResourceId): number {
+/**
+ * La réserve ordinaire, en millionièmes d'unité : celle des organites et des bonus, sans la
+ * réserve de départ. C'est à elle qu'on mesure ce qui manque le plus (ADR 0099, ADR 0141).
+ */
+export function ordinaryCapacity(state: PlayerState, resource: ResourceId): number {
   let units = BALANCE.baseStorage[resource];
   let higher = 0;
   let late = 0;
@@ -335,10 +341,33 @@ export function capacity(state: PlayerState, resource: ResourceId): number {
   return applyPercent(grown * MICRO, modifierPercent(state, "storage"));
 }
 
+/**
+ * Quantité maximale stockable, en millionièmes d'unité. Les premiers jours de la saison, elle
+ * garde en plus quelques heures de production (la réserve de départ, ADR 0141).
+ */
+export function capacity(state: PlayerState, resource: ResourceId): number {
+  const ordinary = ordinaryCapacity(state, resource);
+  const night = startReserveMs(state);
+  return night === 0 ? ordinary : ordinary + productionRate(state, resource) * night;
+}
+
 /** Gain d'un toucher, en millionièmes d'unité. */
 export function tapYield(): number {
   // Toujours le même : aucun organite, aucune mutation ne le change.
   return BALANCE.tap.yieldMilli * 1000;
+}
+
+/** Le prix ordinaire d'un niveau, sans bonus, en millionièmes : il grandit de rang en rang. */
+function ordinaryPrice(organelle: OrganelleId, toLevel: number): SugarBricks {
+  const data = BALANCE.organelles[organelle];
+  const rates = costRates();
+  return {
+    sugar: growLevels(data.buildCost.sugar * MICRO, rates, 1, toLevel, data.maxLevel),
+    bricks:
+      toLevel <= 1
+        ? data.buildCost.bricks * MICRO
+        : growLevels(data.upgradeBricks * MICRO, rates, 2, toLevel, data.maxLevel),
+  };
 }
 
 /** Coût pour amener un organite au niveau `toLevel` (1 = construction), en millionièmes. */
@@ -347,13 +376,11 @@ export function levelCost(
   organelle: OrganelleId,
   toLevel: number,
 ): Readonly<Record<ResourceId, number>> {
-  const data = BALANCE.organelles[organelle];
-  const rates = costRates();
-  const sugar = growLevels(data.buildCost.sugar * MICRO, rates, 1, toLevel, data.maxLevel);
-  const bricks =
-    toLevel <= 1
-      ? data.buildCost.bricks * MICRO
-      : growLevels(data.upgradeBricks * MICRO, rates, 2, toLevel, data.maxLevel);
+  // Les premiers rangs du Noyau ont leur propre prix (ADR 0140).
+  const { sugar, bricks } =
+    organelle === "nucleus" && isEarlyNucleusRank(toLevel)
+      ? earlyNucleusPrice(toLevel, ordinaryPrice(organelle, BALANCE.nucleusRule.regularFromRank))
+      : ordinaryPrice(organelle, toLevel);
   const percent = modifierPercent(state, "buildCost");
   return {
     sugar: applyPercent(sugar, percent),
@@ -371,7 +398,13 @@ export function levelDuration(state: PlayerState, organelle: OrganelleId, toLeve
     higher: higher.timeGrowthPercent,
     late: higher.late?.timeGrowthPercent ?? higher.timeGrowthPercent,
   };
-  const grown = growLevels(data.buildSeconds * 1000, rates, 1, toLevel, data.maxLevel);
+  const ordinary = (level: number): number =>
+    growLevels(data.buildSeconds * 1000, rates, 1, level, data.maxLevel);
+  // Les premiers rangs du Noyau ont leur propre durée (ADR 0140).
+  const grown =
+    organelle === "nucleus" && isEarlyNucleusRank(toLevel)
+      ? earlyNucleusDuration(toLevel, ordinary(BALANCE.nucleusRule.regularFromRank))
+      : ordinary(toLevel);
   // Un niveau supérieur est un vrai chantier : il dure au moins tant de minutes par rang.
   const ranks = levelsIn(0, toLevel, data.maxLevel);
   const minutes =

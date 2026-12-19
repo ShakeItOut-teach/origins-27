@@ -5,6 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { currentStep, readTutorialMemory, ringTarget, saveTutorialMemory } from "./tutorial";
+import { tutorialGoal } from "./tutorialGoals";
 import { MARK_SELECTORS, isAtPlace, placeSelector } from "./tutorialMarks";
 import { FIXED_BARS, revealTarget, screenRoom } from "./tutorialReveal";
 import type { Span } from "./tutorialReveal";
@@ -89,6 +90,7 @@ function sceneOf(input: TutorialInput): Scene {
     free: screenFree({ free: input.free, choosing: input.choosing, veilOpen: veilOpen() }),
     canStart: (tutorial) =>
       startable(tutorial, { tabs: input.tabs, choosing: input.choosing, shown: markShown }),
+    achieved: (id) => tutorialGoal(id, input.state),
   };
 }
 

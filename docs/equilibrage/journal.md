@@ -4115,3 +4115,325 @@ une heure » est le chiffre du propriétaire.
 **À surveiller.** Le premier Légendaire au jour 1 (les cinq premiers niveaux du Noyau donnent 50
 coffres le premier jour). Les connexions à court entre les jours 15 et 21. La fusion avec `main`
 (ADR 0141) avancera encore la fin : les bornes basses de `human.test.ts` seront à remesurer.
+
+## 2026-12-19 — Le mur du Noyau 2 dans la première session (mesure, aucun chiffre changé)
+
+**L'intention** (demande du propriétaire : « les 20 mins du debut doivent etre fluides »). Un
+joueur qui fait ce que l'écran lui montre n'attend jamais plus de 2 à 3 minutes sans chantier
+pendant les vingt premières minutes, et voit monter son Noyau. Depuis que les tutos suivent
+l'ordre des chapitres, celui du Noyau vient juste après la Fabrique, avant celui de la carte : le
+Noyau 2 doit donc s'atteindre avec la seule production de la cellule.
+
+**Pourquoi les robots ne le voyaient pas.** Dans `simulate.ts`, toucher la cellule compte comme
+« faire quelque chose », même quand l'ATP ne sert à rien : le joueur appliqué n'est jamais
+« bloqué », il touche. Le nouveau robot `first-session.ts` suit le prochain pas de l'écran
+(recopié de `packages/client/src/game/slideSteps.ts`), reçoit les récompenses des tutos qu'il
+fait, et mesure le temps sans chantier.
+
+**La mesure (Claude, 19/12/2026)**, huit mondes (graines 1 à 8), deux touchers par seconde
+quand l'ATP manque au Noyau :
+
+| Mesure                                                   | Sans récolte | Avec récoltes (lieux proches) |
+| -------------------------------------------------------- | ------------ | ----------------------------- |
+| Fabrique bâtie                                           | 5,3 min      | 5,9 min                       |
+| En réserve à ce moment (ATP ; lipides)                   | 58 ; 10      | 58 à 118 ; 30 à 60 (2 mondes) |
+| Chantier du Noyau 2                                      | après 40 min | 21,9 à 33,2 min               |
+| Plus longue période sans chantier (20 premières minutes) | 770 s        | 362 à 595 s                   |
+| Plus longue période sans chantier ni filament dehors     | 770 s        | 90 à 120 s                    |
+
+Le Noyau 2 coûte 320 ATP et 600 lipides ; la Fabrique en produit 15 par minute avec la Poche
+digestive. Tous les autres organites attendent le Noyau.
+
+**Ce qui a été essayé dans les données, sans rien garder.** Les lipides des débris proches
+(×2 à ×6), ceux de tous les lieux (×2 à ×5), l'ATP des amas (×2, ×3), le repos du lieu proche
+(120 → 30 s), les coffres de quête (×3) : au mieux le Noyau 2 vers la 11e à 16e minute, et
+seulement en récoltant ; sans récolte, rien ne change. Baisser le prix de base du Noyau
+(`upgradeBricks`) le rendrait moins cher à tous ses rangs, du 6 au 20 compris : interdit par la
+demande (les prix des rangs 6 à 12 seront traités à part). Grossir les récompenses des tutos va
+contre « doonons de faibles récompenses » (ADR 0070).
+
+**La règle qu'il faudrait (moteur, pas encore écrite)** : le rang 2 du Noyau a son propre prix,
+120 ATP et 40 lipides, et les rangs 3 et 4 rejoignent en progression régulière le prix
+d'aujourd'hui du rang 5 (1 310 ATP, 2 457 lipides). Rien ne change à partir du rang 5. Imitée
+dans le robot (prix posés rang par rang) :
+
+| Mesure (huit mondes)                                     | Sans récolte | Avec récoltes   |
+| -------------------------------------------------------- | ------------ | --------------- |
+| Chantier du Noyau 2                                      | 9,3 min      | 6,0 à 7,1 min   |
+| Chantier du Noyau 3                                      | 22,8 min     | 17,4 à 19,6 min |
+| Plus longue période sans chantier (20 premières minutes) | 137 s        | 83 à 146 s      |
+| Plus longue période sans chantier ni filament dehors     | 137 s        | 32 à 116 s      |
+
+## 2026-12-19 — Le premier rang du Noyau a son prix (ADR 0140)
+
+**L'intention** (demande du propriétaire : « les 20 mins du debut doivent etre fluides »). La
+règle relevée dans l'entrée précédente est écrite dans le moteur (`levelCost`,
+`packages/core/src/stats.ts` et `nucleus-price.ts`) : le rang 2 du Noyau coûte
+`nucleusRule.firstRank` (120 ATP, 40 lipides) ; les rangs 3 et 4 rejoignent en progression
+régulière le prix du rang `nucleusRule.regularFromRank` (5), qui ne change pas, pas plus que ceux
+d'après. Dans le dépôt, le robot de la première session lit déjà le prix par `levelCost` :
+l'imitation de la mesure précédente n'y est pas restée.
+
+**Les prix (sans bonus) et les durées des chantiers du Noyau.**
+
+| Rang | Avant (ATP ; lipides) | Après (ATP ; lipides) | Durée du chantier                 |
+| ---- | --------------------- | --------------------- | --------------------------------- |
+| 2    | 320 ; 600             | 120 ; 40              | 4 min 30 s (270 s)                |
+| 3    | 512 ; 960             | 266 ; 157             | 6 min 37 s (405 s, −2 % du Noyau) |
+| 4    | 819 ; 1 536           | 590 ; 622             | 9 min 43 s (607 s, −4 % du Noyau) |
+| 5    | 1 311 ; 2 458         | inchangé              | inchangée                         |
+
+Les durées ne changent pas. Celle du Noyau 2 dépasse les 2 à 3 minutes visées pour une attente :
+la cellule a un chantier, mais sans file (palier 4) le joueur ne peut rien lancer d'autre pendant
+4 min 30 s. Non changée ici, à regarder avec le reste des robots.
+
+**La première session (Claude, 19/12/2026)**, `playFirstSession`, huit mondes (graines 1 à 8),
+deux touchers par seconde quand l'ATP manque au Noyau, 40 minutes jouées :
+
+| Mesure                                                   | Sans récolte, avant | Sans récolte, après | Avec récoltes, avant | Avec récoltes, après |
+| -------------------------------------------------------- | ------------------- | ------------------- | -------------------- | -------------------- |
+| Chantier du Noyau 2                                      | après 40 min        | 9,3 min             | 21,9 à 33,2 min      | 6,0 à 7,1 min        |
+| Chantier du Noyau 3                                      | après 40 min        | 22,8 min            | après 40 min         | 17,4 à 19,6 min      |
+| Plus longue période sans chantier (20 premières minutes) | 770 s               | 137 s               | 362 à 595 s          | 83 à 146 s           |
+| Plus longue période sans chantier ni filament dehors     | 770 s               | 137 s               | 90 à 120 s           | 32 à 116 s           |
+
+Les mesures « après » sont celles qu'annonçait l'imitation de l'entrée précédente. La cible
+nouvelle de `first-session.test.ts` (sans récolte : 180 s au plus sans chantier, Noyau 2 dans
+les dix premières minutes) échouait avant la règle (770 s) et passe après.
+
+**La saison au rythme humain** (`simulateHuman`, l'assidu `HUMAN_TEN_A_DAY`, cinq graines :
+7/27/4, 1/10/4, 2/17/10, 3/24/25, 4/31/60). Le joueur assidu a déjà le Noyau 6 le soir du
+premier jour : les trois rangs moins chers ne pèsent presque rien sur sa saison.
+
+| Mesure                        | Avant                                      | Après                                      |
+| ----------------------------- | ------------------------------------------ | ------------------------------------------ |
+| Tout au rang 20, jour         | 26 ; 27 ; 27 ; 26 ; 26                     | 26 ; 27 ; 27 ; 26 ; 26                     |
+| Sortie des eaux, jour         | 27 ; jamais ; jamais ; jamais ; 27         | 27 ; jamais ; jamais ; jamais ; 27         |
+| Noyau le soir des jours 1 à 5 | 6, 7, 8, 9, 9 (les cinq)                   | 6, 7, 8, 9, 9 (les cinq)                   |
+| Puissance à la fermeture      | 48 725 ; 90 745 ; 96 390 ; 97 180 ; 62 820 | 48 725 ; 90 745 ; 96 390 ; 97 180 ; 58 765 |
+| Rang à la fermeture           | 45 ; 9 ; 5 ; 7 ; 20                        | 45 ; 9 ; 5 ; 7 ; 24                        |
+
+Quatre saisons sur cinq sont identiques. Sur la cinquième (graine 4), les jours ne bougent pas ;
+la puissance de fermeture baisse de 6 % (rang 20 → 24), sans doute parce que quelques
+ressources gardées au premier jour changent l'ordre de ses choix suivants (combats,
+naissances) ; aucune tendance (moyenne des cinq : 79 172 → 78 361, −1 %).
+
+**Deux cibles des robots tombent : à trancher, aucun seuil touché.**
+
+1. `cibles.test.ts`, palier 4 : « un joueur appliqué envoie sa première chasse moins de 5
+   minutes après l'ouverture » (et « il gagne sa première chasse dans la foulée », 8 minutes).
+   Le joueur appliqué de `simulate.ts` ouvre le palier 4 à 417 s. Avant, il chassait 150 s
+   après (graine 1) ; après, 244 à 489 s selon la graine (6 graines sur 8 au-delà de 300 s). La cause :
+   avant, le mur du Noyau 2 lui faisait garder ses lipides, et la Pouponnière (40 lipides)
+   partait dès l'ouverture. Maintenant, il lance le Noyau 2 (40 lipides, 4 min 30 s) une
+   trentaine de secondes avant l'ouverture, puis le niveau 2 ouvert de ses organites prend
+   ses lipides ; la Pouponnière attend. Essayé sans rien garder : chantier du Noyau 2 à 90 s
+   (première chasse 244 à 326 s après l'ouverture), Noyau 2 à 10 ou 20 lipides (244 à
+   476 s), robot qui ne bâtit rien d'autre avant la Pouponnière (199 à 401 s). Aucun ne
+   suffit seul. Un vrai joueur qui suit le prochain pas ferait sans doute de même : la transition vers
+   la chasse est à revoir avec l'équilibrage.
+2. `tournoi.test.ts` : « à armée égale, aucune lignée ne gagne toutes ses rencontres ». Le
+   joueur paisible (deux connexions de dix minutes par jour) finit avec une autre armée
+   (graine 7) : la première lignée gagne 8 rencontres sur 8 au lieu de 7,5 (seuil : moins
+   de 8). La cible était déjà au bord (7,5 avant) ; un petit changement du début de saison
+   suffit à la faire passer.
+
+## 2026-12-19 — Après le premier rang du Noyau : la première chasse et les lignées du tournoi
+
+Deux cibles des robots tombaient avec l'ADR 0140, sans qu'aucun seuil ait été touché.
+
+**La première chasse du joueur appliqué** (`cibles.test.ts` : envoyée moins de 5 minutes après
+l'ouverture du palier 4, gagnée en moins de 8). La cause, suivie ordre par ordre (graine 1) : le
+Noyau 2, devenu payable, part à 387 s, juste avant le palier 4 (417 s). Son chantier dure 270 s
+et occupe la cellule jusqu'à 657 s. La Pouponnière attend derrière, et le Plasmide, payable
+quand elle ne l'était pas encore, passe devant elle dans la file : Pouponnière bâtie à 834 s,
+première chasse à 893 s.
+
+1. **Le robot bâtit la Pouponnière avant tout autre organite au palier 4**
+   (`packages/bots/src/simulate.ts`). Il gardait déjà de quoi la construire pour ses
+   améliorations ; il ne bâtit plus le Plasmide avant elle. C'est une stratégie du joueur
+   appliqué (`savingForNursery`), pas l'imitation de l'écran : le prochain pas montre
+   l'organite payable le plus bas, puis l'ordre de la table ; quand seul le Plasmide est
+   payable, il montre le Plasmide.
+2. **Ce qui reste : le chantier du Noyau 2.** Tant qu'il dure 270 s, la Pouponnière ne peut pas
+   partir avant sa fin. Imité dans le robot (durée posée à 90 s, comme un organite du début), la
+   cible passe sur les huit graines. C'est une règle du moteur, pas une donnée : la durée de base
+   du Noyau sert aussi à ses rangs 6 à 20. Proposée, pas écrite (voir l'ADR 0140).
+
+| Première chasse, s après l'ouverture du palier 4 (graines 1 à 8) | Envoyée (< 300) | Gagnée (< 480) |
+| ---------------------------------------------------------------- | --------------- | -------------- |
+| Avant l'ADR 0140                                                 | 150 à 244       | 218 à 312      |
+| Avec l'ADR 0140                                                  | 244 à 489       | 312 à 557      |
+| + Pouponnière d'abord (ce changement)                            | 199 à 401       | 267 à 469      |
+| + Noyau 2 en 90 s (imité, pas écrit)                             | 195 à 248       | 263 à 316      |
+
+Une Pouponnière sans lipides (40 → 0) ne change rien tant que le chantier du Noyau 2 la bloque :
+essayée, retirée.
+
+**Les lignées du tournoi** (`tournoi.test.ts` : à armée égale, aucune lignée ne gagne ses
+8 rencontres). Avec le joueur paisible, le Tyrannosaure les gagnait toutes. La cause : toutes les
+lignées ont la même valeur, un point de défense comptant 3,5 points d'attaque, parce qu'une armée
+d'APEX frappait environ 3,5 fois plus fort qu'elle ne tenait. Mesuré aujourd'hui, avec le
+héros, sur les quatre armées des robots : 3,78 (grand pilleur), 2,95 (présent), 3,41
+(récolteur), 2,47 (paisible), en moyenne 3,15. La défense des lignées était surpayée en attaque :
+l'Ankylosaure ne gagnait aucune rencontre, avec aucune armée.
+
+3. **Un point de défense vaut 3 points d'attaque** (`TOURNAMENT.defenseWeightPercent` : 350 →
+   300, `packages/data/src/tournament.ts`). Chaque lignée garde sa défense ; son attaque est
+   recalculée pour que toutes vaillent toujours 230 : Tyrannosaure 167 → 176, Dromaeosaure
+   132 → 146, Brachiosaure et Stégosaure 55 → 80, Tricératops 104 → 122, Ankylosaure 20 → 50,
+   Parasaurolophus 76 → 98, Ptérosaure 90 → 110, Premier oiseau 125 → 140.
+
+| Victoires par lignée (Ty, Dr, Br, Tr, An, St, Pa, Pt, Po) | Défense = 3,5 attaques            | Défense = 3 attaques            |
+| --------------------------------------------------------- | --------------------------------- | ------------------------------- |
+| Grand pilleur                                             | 3,5 6 3 4,5 0 3 5 6 5 (max 6)     | 0 2 5 5 4,5 5 6 5 3,5 (max 6)   |
+| Présent                                                   | 5 7 1,5 6 0 1,5 3 5 7 (max 7)     | 1 5,5 4 6,5 0 4 5 5,5 4,5 (6,5) |
+| Récolteur                                                 | 3 6 2,5 5,5 0 2,5 5 5,5 6 (6)     | 0 2 5,5 5 2,5 5,5 5,5 6 4 (6)   |
+| Paisible                                                  | 8 6,5 1,5 5,5 0 1,5 3,5 3,5 6 (8) | 4 7 1,5 6 0 1,5 4,5 4,5 7 (7)   |
+
+Aussi essayés : 2, 2,5, 4 et 4,5 (une lignée à 8 avec au moins une armée, sauf 2,5 qui frôle
+7,5) ; une valeur de 210 ou 250 au lieu de 230 (max 7). Les six tests du tournoi et les deux du
+tournoi des mondes passent avec 3.
+
+## 2026-12-19 — Le premier rang du Noyau a sa durée (ADR 0140)
+
+**L'intention.** Écrire la durée proposée dans l'entrée précédente : le chantier du Noyau 2 dure
+90 s (`nucleusRule.firstRank.seconds`), comme un organite du début, au lieu de 270 s. Rien ne
+change à partir du rang 5. Lue par `levelDuration` (`packages/core/src/stats.ts`), calculée par
+`earlyNucleusDuration` (`packages/core/src/nucleus-price.ts`).
+
+**Les rangs 3 et 4 : deux formes mesurées (Claude, 19/12/2026).** A : rang 2 à 90 s, rangs 3 et
+4 inchangés. B : rangs 3 et 4 en progression régulière de 90 s jusqu'au rang 5, comme le prix.
+
+| Durée du chantier du Noyau (sans bonus) | Avant       | A          | B (retenue) |
+| --------------------------------------- | ----------- | ---------- | ----------- |
+| Rang 2                                  | 4 min 30 s  | 1 min 30 s | 1 min 30 s  |
+| Rang 3                                  | 6 min 45 s  | 6 min 45 s | 3 min 14 s  |
+| Rang 4                                  | 10 min 7 s  | 10 min 7 s | 7 min 1 s   |
+| Rang 5                                  | 15 min 11 s | inchangée  | inchangée   |
+
+| Mesure (robots)                                                      | A                               | B                  |
+| -------------------------------------------------------------------- | ------------------------------- | ------------------ |
+| Première chasse envoyée, s après l'ouverture du palier 4 (8 graines) | 195 à 248                       | 195 à 248          |
+| Première chasse gagnée, s après l'ouverture                          | 263 à 316                       | 263 à 316          |
+| Première session sans récolte : plus longue attente sans chantier    | 137 s                           | 137 s              |
+| Première session sans récolte : Noyau 2 ; Noyau 3                    | 9,3 min ; 22,7 min              | 9,3 min ; 22,7 min |
+| Avec récoltes : plus longue attente sans chantier                    | 107 à 200 s                     | 107 à 200 s        |
+| Avec récoltes : sans chantier ni filament dehors                     | 32 à 117 s                      | 32 à 117 s         |
+| Avec récoltes : Noyau 2 ; Noyau 3                                    | 6,0 à 7,1 min ; 15,3 à 18,8 min | identique          |
+| Saison assidue, 5 graines : tout au rang 20 ; sortie des eaux        | inchangés                       | inchangés          |
+| Saison assidue : puissance à la fermeture (graine 7 ; graine 4)      | 48 712 ; 58 825                 | 48 725 ; 58 825    |
+
+Les deux formes donnent les mêmes mesures : les rangs 3 et 4 arrivent trop tard pour peser sur
+la première session et sur la première chasse. B est retenue : la même règle que pour le prix,
+sans chiffre de plus, et sans saut (90 s puis 405 s, ×4,5). Le Noyau 3 se bâtit en 3 min 14 s au
+lieu de 6 min 45 s.
+
+**À surveiller.** Avec ses récoltes, le joueur de la première session reste jusqu'à 200 s sans
+chantier (83 à 146 s avec la seule règle du prix) : son Noyau 2 finit plus tôt, puis il attend
+de quoi payer la suite. Son filament est dehors pendant ce temps (jamais plus de 117 s sans
+chantier ni filament, cible 180). La saison, elle, ne bouge pas : sur la graine 4, la puissance à
+la fermeture reste à 58 825 (58 765 avec la seule règle du prix ; 62 820 avant l'ADR 0140).
+
+## 2026-12-19 — L'essai des cinq saisons : trois réglages (ADR 0141)
+
+**Les intentions.** Décisions du propriétaire sur le rapport de l'essai des cinq saisons (citées
+dans l'ADR 0141).
+
+1. Les rangs 6 à 12 ne retiennent plus la fin de saison : le joueur qui vient quatre fois par
+   jour sort des eaux avant la fermeture.
+2. La réserve tient une nuit (6 à 8 heures de production) pendant les dix premiers jours :
+   moins de retours à réserve pleine, rien de perdu le jour 11.
+3. Deux recherches un peu plus fortes, « pas trop juste pour ré équilibrer » : moins de
+   connexions des jours 11 à 24 où l'on attend l'ATP, sans rendre le pillage inutile.
+
+**Les changements.** `higherRanks.costGrowthPercent` 170 → 165 ; nouvelle règle
+`startReserve = { lastDay: 10, hours: 7 }` (réserve ordinaire + 7 h de production, jusqu'au
+jour 10) ; Enzymes +5 → **+6 %** par niveau ; Sobriété −2 → **−3 %** par niveau.
+
+**Comment c'est mesuré.** Robots `simulateHuman`, les cinq mondes du rapport du matin (graines 1 à
+5 ; mondes 11, 22, 33, 44, 55 ; places 3, 7, 12, 20, 31), saison entière. Assidu : 10 connexions
+de 5 min par jour, 2 pillages ; quatre fois : 4 connexions de 5 min, 1 pillage ; débutant :
+3 connexions de 4 min, aucun pillage. Chaque chiffre est changé en mémoire, seul puis avec les
+autres (script de l'atelier, hors dépôt). « Avant » est `main` 66eddf70 (avec le début fluide de
+l'ADR 0140). « Pleine » : l'ATP ou les lipides à 95 % ou plus à l'ouverture d'une connexion ;
+« depuis » : la moyenne, sur ces connexions-là, du temps passé réserve pleine. « Sans
+chantier » : aucune construction ni recherche lancée pendant la connexion.
+
+| Rythme   | Variante          | Tout au rang 20 (jour, 5 mondes) | APEX         | Pleine au retour J1-10 ; depuis | Sans chantier J11-24 | Morts de faim (saisons) |
+| -------- | ----------------- | -------------------------------- | ------------ | ------------------------------- | -------------------- | ----------------------- |
+| assidu   | avant             | 27, 27, 27, 26, 26               | 2/5 (J27)    | 67 % ; 1 h 43                   | 52 %                 | 752 (5/5)               |
+| assidu   | prix seul         | 24, 25, 24, 24, 24               | 5/5 (J25-26) | 74 % ; 1 h 44                   | 51 %                 | 780 (5/5)               |
+| assidu   | réserve seule     | 27, 26, 27, 26, 25               | 3/5 (J26-27) | 49 % ; 2 h 01                   | 55 %                 | 689 (5/5)               |
+| assidu   | recherches seules | 27, 26, 26, 26, 26               | 4/5 (J27)    | 68 % ; 1 h 43                   | 52 %                 | 1 132 (5/5)             |
+| assidu   | les trois         | 23, 23, 23, 23, 23               | 5/5 (J24-25) | 56 % ; 1 h 56                   | 51 %                 | 1 096 (5/5)             |
+| quatre   | avant             | jamais                           | 0/5          | 83 % ; 4 h 32                   | 0 %                  | 158 (2/5)               |
+| quatre   | prix seul         | 27, 25, 26, 27, 26               | 2/5 (J26-27) | 87 % ; 4 h 36                   | 0 %                  | 306 (3/5)               |
+| quatre   | réserve seule     | jamais                           | 0/5          | 71 % ; 4 h 37                   | 0 %                  | 247 (3/5)               |
+| quatre   | recherches seules | jamais                           | 0/5          | 83 % ; 4 h 32                   | 0 %                  | 0 (0/5)                 |
+| quatre   | les trois         | 26, 25, 26, 26, 25               | 5/5 (J26-27) | 76 % ; 4 h 42                   | 0 %                  | 91 (1/5)                |
+| débutant | avant             | jamais                           | 0/5          | 87 % ; 6 h 04                   | 0 %                  | 168 (2/5)               |
+| débutant | prix seul         | jamais                           | 0/5          | 88 % ; 6 h 10                   | 0 %                  | 86 (1/5)                |
+| débutant | réserve seule     | jamais                           | 0/5          | 81 % ; 5 h 39                   | 0 %                  | 235 (2/5)               |
+| débutant | recherches seules | jamais                           | 0/5          | 87 % ; 6 h 04                   | 0 %                  | 144 (2/5)               |
+| débutant | les trois         | 27 dans 3 mondes                 | 0/5          | 87 % ; 5 h 46                   | 0 %                  | 235 (2/5)               |
+
+Les connexions sans chantier des jours 11 à 24, pour l'assidu, décomposées :
+
+| Connexions des jours 11 à 24 (assidu) | Avant | Les trois |
+| ------------------------------------- | ----- | --------- |
+| sans chantier                         | 52 %  | 51 %      |
+| dont : file des chantiers pleine      | 13 %  | 21 %      |
+| dont : tout est déjà au rang 20       | 0 %   | 6 %       |
+| dont : attente d'ATP ou du Noyau      | 39 %  | 24 %      |
+| refus faute d'ATP pour un chantier    | 33 %  | 9 %       |
+
+Le jour 11, quand la réserve rétrécit : à la première connexion, le stock dépasse le nouveau
+plafond de 4,3 heures de production au plus (quatre fois par jour), 3,8 heures (débutant),
+jamais chez l'assidu. Il est gardé ; la production de cette ressource attend qu'il soit dépensé.
+
+Le monde des tests (`human.test.ts` : graine 7, monde 27, place 4) :
+
+| Robot                   | Avant : rang 20 ; APEX ; puissance | Les trois : rang 20 ; APEX ; puissance |
+| ----------------------- | ---------------------------------- | -------------------------------------- |
+| présent (10/j)          | J26 ; J27 ; 48 725                 | J23 ; J25 (1ᵉʳ) ; 94 855               |
+| grand pilleur (6 pill.) | J24 ; J25 ; 102 515                | J22 ; J24 (1ᵉʳ) ; 124 342              |
+| récolteur (0 pill.)     | jamais ; jamais ; 67 895           | jamais ; jamais ; 96 452               |
+| quatre fois par jour    | —                                  | J25 ; J26 (7ᵉ) ; 51 680                |
+
+**Les formes écartées.**
+
+- Réserve de départ en « au moins 7 heures de production » (le plus grand des deux) au lieu de
+  « 7 heures en plus » : la Vacuole sans effet visible sur l'ATP pendant presque dix jours, et
+  la réserve pleine au retour à 60 % (assidu) au lieu de 49 %. Six et huit heures, mesurées
+  dans cette forme-là : pleine au retour à 61 % et 58 % (assidu), le reste à un ou deux points
+  près ; sept est le milieu de la demande.
+- Enzymes +7 % ou +8 %, Sobriété −4 % : l'assidu passe premier du classement dans les cinq
+  mondes avec +8 % et −4 % ; trop fort pour « pas trop ».
+- Garder les dates de l'ADR 0108 en allongeant les rangs 13 à 20 (126 → 130 %) : présent J25,
+  sortie J26 ; grand pilleur J24, sortie J25 ; mais le joueur qui vient quatre fois par jour ne
+  sort plus (0/5) et la réserve du présent est pleine à 24 connexions sur 180 dès le jour 10
+  (cible 18). C'est l'autre voie de l'arbitrage demandé au propriétaire (ADR 0141).
+
+**Ce qui n'est pas atteint.**
+
+- Les connexions sans chantier des jours 11 à 24 ne baissent pas pour l'assidu (52 % → 51 %) :
+  l'attente d'ATP baisse nettement (39 % → 24 %), mais la file pleine et la cellule finie
+  prennent sa place. Le robot donne 85 % de sa production à son armée : l'ATP gagné fait naître
+  plus de cellules filles.
+- Le retour à réserve pleine des jours 1 à 10 baisse peu chez le débutant (87 % → 87 %) : il
+  n'a rien à acheter entre deux connexions, quelle que soit la taille de la réserve.
+- La cible de `human.test.ts` « sortie au plus tard le jour 27, aucune cellule morte de faim »,
+  essayée sur les cinq mondes : la sortie passe (5/5), pas la faim (l'assidu perd des cellules
+  dans les cinq saisons, autour de la crise du jour 19). Le test reste sur un seul monde.
+
+**À surveiller.** L'écart de puissance entre le grand pilleur et le récolteur se resserre (1,29
+au lieu de 1,51 ; le test demande plus de 1,25). Les dates des tests de l'ADR 0108 sont mises aux
+dates mesurées ; le propriétaire devait trancher (ADR 0141).
+
+**Sa réponse, le 19/12/2026 :** « Garde le jour 23 ». Puis : « Je veux que le jeu finisse en 27
+jours et las 23. S'ils finissent plus tôt ils feront juste une plus grosse armée et tant mieux
+pour les super actifs pilleurs. » (« las » se lit « pas » : lecture de la session de coordination.) La voie des rangs 13 à 20 allongés est
+donc écartée. Les tests de `human.test.ts` sont centrés sur ce choix : tout au rang 20 aux jours
+22 à 24 pour le présent, 21 à 23 pour le grand pilleur (avec les chiffres d'avant : jours 26 et
+24, les deux tests échouent). Les organismes simulés gardent leur premier jour de sortie (jour 26) : ils sortent après les meilleurs joueurs.

@@ -48,6 +48,7 @@ const KIND_TEXT: Readonly<Record<NotifyKind, TextKey>> = {
   attack: "notify.kind.attack",
   shield: "notify.kind.shield",
   build: "notify.kind.build",
+  crisis: "notify.kind.crisis",
 };
 
 /** Le nom d'une sorte, son délai rempli depuis `data` (règle B-24), jamais écrit en dur. */
