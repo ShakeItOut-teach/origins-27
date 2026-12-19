@@ -2,8 +2,8 @@
  * Ce que montre l'onglet Héros (ADR 0139) : rien n'y est calculé, tout vient du moteur
  * (`heroSlotBonus`, `levelUpCost`, `chestChances`…) et des données ; ici, on range et on écrit.
  */
-import { heroCellsNeeded, heroSlotBonus, slotAccepts } from "@o27/core";
-import type { Heroes, OwnedHero } from "@o27/core";
+import { heroCellsNeeded, heroSlotBonus, heroSlotBonusIn, slotAccepts } from "@o27/core";
+import type { Heroes, OwnedHero, PlayerState } from "@o27/core";
 import {
   HEROES,
   HERO_IDS,
@@ -60,6 +60,16 @@ export function slotBonusText(
   if (!slotFits(hero, slot)) return null;
   const bonus = heroSlotBonus(hero, owned, slot);
   return bonusText(lang, bonus.stat, bonus.percent);
+}
+
+/**
+ * Ce que le héros en place donne vraiment : sa force renforcée par la recherche de sa place, puis
+ * plafonnée par la part des héros dans l'armée. Le moteur le calcule (`heroSlotBonusIn`) ;
+ * `null` si la place est vide.
+ */
+export function placeBonusText(lang: Lang, state: PlayerState, slot: HeroSlot): string | null {
+  const bonus = heroSlotBonusIn(state, slot);
+  return bonus === null ? null : bonusText(lang, bonus.stat, bonus.counted);
 }
 
 /** Le bonus propre du héros, tant qu'il tient une place. */

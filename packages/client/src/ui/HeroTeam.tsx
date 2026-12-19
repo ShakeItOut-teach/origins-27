@@ -1,7 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import { HEROES, HERO_SLOT_KEYS, HERO_SLOTS, SEASON_DAYS } from "@o27/data";
 import type { HeroId, HeroSlot, TextKey } from "@o27/data";
-import { hasHeroFor, heroName, slotBonusText } from "../game/heroView";
+import { hasHeroFor, heroName, placeBonusText } from "../game/heroView";
 import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
@@ -62,7 +62,7 @@ function Place({
       <strong className="hero-place-name">{heroName(lang, hero)}</strong>
       <span className="hero-level-tag">{t("hero.level").replace("{n}", String(owned.level))}</span>
       <HeroStars stars={owned.stars} lang={lang} />
-      <span className="hero-bonus">{slotBonusText(lang, hero, owned, slot)}</span>
+      <span className="hero-bonus">{placeBonusText(lang, state, slot)}</span>
     </button>
   );
 }

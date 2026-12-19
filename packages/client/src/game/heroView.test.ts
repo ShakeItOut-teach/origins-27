@@ -1,4 +1,5 @@
-import { chestChances, createPlayer } from "@o27/core";
+import { chestChances, createPlayer, heroSlotBonusIn } from "@o27/core";
+import type { PlayerState } from "@o27/core";
 import { HERO_IDS, HERO_RARITIES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -7,6 +8,7 @@ import {
   collectionCount,
   collectionShelves,
   heroImage,
+  placeBonusText,
   preyFor,
   slotBonusText,
 } from "./heroView";
@@ -44,5 +46,32 @@ describe("l'onglet Héros range et écrit, sans calculer (ADR 0139)", () => {
       owned: { "heros-limule": { level: 1, stars: 0, absorbed: 0 } },
     };
     expect(preyFor(heroes, "heros-limule")).toEqual([]);
+  });
+});
+
+describe("une place de l'équipe dit la force réelle de son héros", () => {
+  const owned = { level: 1, stars: 0, absorbed: 0 };
+  /** Le Limule en attaque, la Férocité à ce niveau. */
+  function seated(ferocity: number): PlayerState {
+    const state = createPlayer(7, 0, 1000);
+    return {
+      ...state,
+      evolutions: { ...state.evolutions, ferocity },
+      heroes: { ...state.heroes, owned: { "heros-limule": owned }, offense: "heros-limule" },
+    };
+  }
+
+  it("la recherche de la place renforce le chiffre ; c'est le moteur qui le donne", () => {
+    const strong = seated(4);
+    const real = heroSlotBonusIn(strong, "offense");
+    expect(real).not.toBeNull();
+    expect(placeBonusText("fr", strong, "offense")).toBe(
+      bonusText("fr", "attack", real?.counted ?? 0),
+    );
+    expect(real?.counted ?? 0).toBeGreaterThan(heroSlotBonusIn(seated(0), "offense")?.counted ?? 0);
+  });
+
+  it("une place vide ne dit rien", () => {
+    expect(placeBonusText("fr", seated(0), "defense")).toBeNull();
   });
 });
