@@ -4,7 +4,7 @@
  * pour le stockage qui double ». Sous la mer, le plus haut rang reste le 20, et le refus dit le
  * chemin : sortir des eaux.
  */
-import { BALANCE, ORGANELLE_IDS } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -76,7 +76,8 @@ describe("le plus haut rang dépend de la terre ferme (ADR 0115, décision 6)", 
 
   it("sous la mer, l'ordre au-delà du rang 20 est refusé : il faut sortir des eaux", () => {
     for (const where of ["sea", "leaving"] as const) {
-      for (const id of ORGANELLE_IDS) {
+      // Un organite retiré (ADR 0135) ne s'améliore plus du tout.
+      for (const id of ORGANELLE_IDS.filter((one) => !RETIRED_ORGANELLES.includes(one))) {
         const result = applyOrder(apex(where), { type: "upgrade", organelle: id }, NOW);
         expect(result, `${where} ${id}`).toEqual({ ok: false, error: "needsLand" });
       }
@@ -92,10 +93,10 @@ describe("le plus haut rang dépend de la terre ferme (ADR 0115, décision 6)", 
   });
 
   it("les règles d'augmentation restent : le Noyau commande, puis plus rien au-delà du 21", () => {
-    const capped = applyOrder(apex("land"), { type: "upgrade", organelle: "golgi" }, NOW);
+    const capped = applyOrder(apex("land"), { type: "upgrade", organelle: "receptor" }, NOW);
     expect(capped).toEqual({ ok: false, error: "needsNucleus" });
-    const top = apex("land", { nucleus: LAND_TOP, golgi: LAND_TOP });
-    const result = applyOrder(top, { type: "upgrade", organelle: "golgi" }, NOW);
+    const top = apex("land", { nucleus: LAND_TOP, receptor: LAND_TOP });
+    const result = applyOrder(top, { type: "upgrade", organelle: "receptor" }, NOW);
     expect(result).toEqual({ ok: false, error: "maxLevel" });
     const nucleus = applyOrder(top, { type: "upgrade", organelle: "nucleus" }, NOW);
     expect(nucleus).toEqual({ ok: false, error: "maxLevel" });

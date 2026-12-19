@@ -1,12 +1,15 @@
-import { HEROES } from "@o27/data";
+import { BALANCE, HEROES, RETIRED_ORGANELLES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   advance,
   amberOf,
   applyOrder,
+  apexNeeds,
   createPlayer,
   DAY_MS,
   deserializeState,
+  MICRO,
+  modifierPercent,
   serializeState,
 } from "./index";
 import type { Battle, BattleSide, GameEvent, PlayerState, Quest } from "./index";
@@ -166,6 +169,50 @@ describe("l'ambre se gagne au combat, plus contre un ennemi que contre une proie
     expect(after.heroes.amber).toBe(amberOf(hunt) + amberOf(raid));
     expect(after.daily).toEqual(state.daily);
     expect(trackFights(state, [])).toBe(state);
+  });
+});
+
+describe("l'Emballeur et l'Estomac retirés (ADR 0135)", () => {
+  const rich = (): PlayerState => {
+    const base = createPlayer(7, T0, T0, WORLD);
+    return {
+      ...base,
+      tier: 12,
+      resources: { sugar: 10 ** 6 * MICRO, bricks: 10 ** 6 * MICRO, proteins: 10 ** 6 * MICRO },
+      organelles: { ...base.organelles, nucleus: 10, golgi: 3, lysosome: 2 },
+    };
+  };
+
+  it("ne se bâtissent plus, ne s'améliorent plus, même au plus haut palier", () => {
+    const fresh = { ...rich(), organelles: { ...rich().organelles, golgi: 0, lysosome: 0 } };
+    for (const organelle of RETIRED_ORGANELLES) {
+      expect(applyOrder(fresh, { type: "build", organelle }, T0 + 1)).toMatchObject({
+        error: "locked",
+      });
+      expect(applyOrder(rich(), { type: "upgrade", organelle }, T0 + 1)).toMatchObject({
+        error: "locked",
+      });
+    }
+    expect(applyOrder(rich(), { type: "upgrade", organelle: "wall" }, T0 + 1)).toMatchObject({
+      error: "notBuilt",
+    });
+  });
+
+  it("un niveau déjà bâti reste dans la partie, mais n'agit plus", () => {
+    const state = rich();
+    const none = { ...state, organelles: { ...state.organelles, golgi: 0, lysosome: 0 } };
+    expect(modifierPercent(state, "gather")).toBe(modifierPercent(none, "gather"));
+    expect(modifierPercent(state, "huntProteins")).toBe(modifierPercent(none, "huntProteins"));
+    const again = deserializeState(serializeState(state));
+    expect(again.organelles.golgi).toBe(3);
+    expect(again.organelles.lysosome).toBe(2);
+  });
+
+  it("l'APEX ne les demande pas", () => {
+    const needs = apexNeeds(rich()).map((need) => need.organelle);
+    for (const organelle of RETIRED_ORGANELLES) expect(needs).not.toContain(organelle);
+    expect(needs).toContain("wall");
+    expect(BALANCE.apex.allBuildingsLevel).toBeGreaterThan(0);
   });
 });
 

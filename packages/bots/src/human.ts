@@ -5,6 +5,7 @@
  * est l'armée quand chaque palier s'ouvre.
  */
 import {
+  APEX_ORGANELLES,
   advance,
   allianceToday,
   plannedLevel,
@@ -44,14 +45,7 @@ import {
   winChance,
 } from "@o27/core";
 import type { GameEvent, OrderResult, OrganelleNeed, PlayerState } from "@o27/core";
-import {
-  ALLIANCE_TECH_IDS,
-  BALANCE,
-  EVOLUTION_IDS,
-  GENE_FAMILIES,
-  ORGANELLE_IDS,
-  TROOP_IDS,
-} from "@o27/data";
+import { ALLIANCE_TECH_IDS, BALANCE, EVOLUTION_IDS, GENE_FAMILIES, TROOP_IDS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
 import {
   affordable,
@@ -474,7 +468,8 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     pass(seasonStart + day * DAY_MS - 60_000);
     options.observe?.dayEnd?.(state, day);
 
-    const open = ORGANELLE_IDS.filter((id) => BALANCE.organelles[id].tier <= state.tier);
+    // Les organites retirés (ADR 0135) ne montent plus : « tous », ce sont ceux que l'APEX demande.
+    const open = APEX_ORGANELLES.filter((id) => BALANCE.organelles[id].tier <= state.tier);
     const maxed = open.filter((id) => state.organelles[id] >= maxLevelOf(state, id));
     reach("premier organite au niveau maximum", maxed.length > 0);
     reach("tous les organites au niveau maximum", state.tier >= 7 && maxed.length === open.length);

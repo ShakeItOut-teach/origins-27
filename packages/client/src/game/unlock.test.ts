@@ -1,4 +1,4 @@
-import { BALANCE, ORGANELLE_IDS } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   isOrderOpen,
@@ -100,8 +100,9 @@ describe("les ressources montrées", () => {
 });
 
 describe("les organites ouverts", () => {
-  it("un organite existe à partir du palier de sa case, jamais avant", () => {
-    for (const id of ORGANELLE_IDS) {
+  it("un organite existe à partir du palier de sa case, jamais avant ; un retiré, jamais", () => {
+    for (const id of RETIRED_ORGANELLES) expect(isOrganelleOpen(id, 12)).toBe(false);
+    for (const id of ORGANELLE_IDS.filter((one) => !RETIRED_ORGANELLES.includes(one))) {
       const tier = BALANCE.organelles[id].tier;
       expect(isOrganelleOpen(id, tier)).toBe(true);
       if (tier > 0) expect(isOrganelleOpen(id, tier - 1)).toBe(false);

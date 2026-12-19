@@ -3915,4 +3915,73 @@ aucun seuil n'a bougé. Les espérances de tirage sur une saison sont dans l'ADR
 
 **Le retrait de l'Emballeur et de l'Estomac**, mesuré mais pas sorti : tout au rang 20 dès le
 jour 22 (au lieu de 25 à 27), réserve pleine à 105 connexions sur 180, 9 tests des robots hors
-seuil. Il est traité dans un changement à part, avec son rééquilibrage (ADR 0135, partie 6).
+seuil. À rééquilibrer par l'agent `equilibrage` avant de sortir (ADR 0135, partie 6).
+
+## 2026-12-19 — Rééquilibrer après le retrait de l'Emballeur et de l'Estomac (ADR 0135, partie 6)
+
+**L'intention.** Le retrait ne change pas le rythme de la saison. Ces cibles, déjà écrites dans
+les tests des robots, restent les mêmes, et aucun seuil ne bouge : le joueur présent a tout au
+rang 20 entre les jours 25 et 27 et sort des eaux au plus tard au jour 27 (ADR 0108) ; le grand
+pilleur a tout au rang 20 aux jours 24 à 26 et sort aux jours 25 ou 26, parmi les dix premiers
+(12A) ; la réserve du joueur présent est pleine à 10 % de ses connexions au plus, à partir du
+jour 10 (ADR 0080) ; il est trop pauvre pour lancer quoi que ce soit 3 fois au plus ; le héros
+pèse 10 à 25 % de la force d'un APEX ; une traversée de zone coûte 4 à 8 heures de production.
+
+**Pourquoi tout s'emballait.** Mesuré par source de protéines sur la saison du joueur présent
+(graine 7, monde 27) : les prédateurs lui donnaient 120 036 protéines avec l'Estomac, et
+67 788 sans lui (l'Estomac en ajoutait 10 % par niveau, soit +200 % au rang 20). Sans protéines,
+plus de naissances : l'armée tombe de 1 122 à 355 cellules, les pillages ne rapportent plus
+(46 792 protéines → 5 310), le sucre s'entasse (réserve pleine à 105 connexions sur 180) et la
+puissance s'effondre (rang 34 → 168). En même temps, les deux organites pesaient environ 20 %
+des prix de la cellule (960 des 4 730 briques d'amélioration, 340 des 1 726 sucres de départ) :
+sans eux, le Noyau a un rang d'avance dès le jour 4, et le pilleur finit trois jours plus tôt.
+La récolte des gisements a aussi perdu le bonus de l'Emballeur (sucre récolté : 1 177 659 →
+804 252), mais elle ne pèse que 7 % des recettes. La compenser n'a fait que remplir la réserve
+de sucre (essayée à ×1,45, retirée).
+
+**Les changements, un par un (`packages/data/src/balance.ts`).**
+
+1. Protéines des prédateurs : 30, 90, 220 → **55, 160, 400** (×1,8). Avec ce seul changement,
+   le joueur présent range 121 016 protéines des prédateurs (120 036 avant le retrait), sa
+   réserve n'est pleine qu'à 21 connexions sur 180, et une traversée de zone revient à 5,9 h de
+   production au lieu de 0,75 h.
+2. Prix des rangs 6 à 12 : **165 → 170 %** par rang. Il compense les deux puits de ressources
+   disparus : la réserve grandit au même rythme, donc elle contient toujours le prix. Seul, ce
+   prix rendait le joueur présent trop pauvre (6 connexions) sans ralentir assez le pilleur
+   (jour 23), qui a de quoi payer grâce à ses pillages.
+3. Durée des rangs 13 à 20 : **120 → 126 %** par rang. C'est elle qui retient le pilleur. Des
+   durées plus longues sur les rangs 6 à 12 (173 %) ne changeaient rien pour lui.
+
+**La mesure (Claude, 19/12/2026).** Robots `simulateHuman`, graine 7, monde 27, place 4 ; les
+traversées sur les graines 1 à 3. « Avant » : la branche `heros-coffres` (14 organites).
+« Retrait seul » : le commit 46150b62, sans rien rééquilibrer. « Après » : ce changement.
+
+| Mesure (test)                                                          | Seuil        | Avant                 | Retrait seul           | Après                 |
+| ---------------------------------------------------------------------- | ------------ | --------------------- | ---------------------- | --------------------- |
+| Présent : tout au rang 20, jour (`human.test.ts`)                      | 25 à 27      | 26                    | 22                     | 26                    |
+| Présent : sortie des eaux, jour ; place                                | ≤ 27 ; ≤ 50  | 27 ; 18               | 23 ; 1                 | 27 ; 17               |
+| Présent : connexions trop pauvres                                      | ≤ 3          | 3                     | 25                     | 1                     |
+| Présent : réserve pleine à l'ouverture, dès le jour 10                 | ≤ 18 / 180   | 18                    | 105                    | 13                    |
+| Présent : jours dans les 75 premiers, dès le jour 9                    | ≥ 16 / 19    | 19                    | 9                      | 19                    |
+| Présent : cellules filles, moyenne de la dernière semaine              | > 50         | 1 122                 | 355                    | 1 184                 |
+| Pilleur : tout au rang 20, jour                                        | 24 à 26      | 24                    | 21                     | 24                    |
+| Pilleur : sortie des eaux, jour ; place                                | 25-26 ; ≤ 10 | 25 ; 1                | 22 ; 1                 | 25 ; 1                |
+| Récolteur : tout au rang 20                                            | jamais       | jamais                | jour 26                | jamais                |
+| Pilleur / récolteur : puissance à la fermeture                         | > 1,25       | 1,49                  | 1,70                   | 1,51                  |
+| Héros : part de la force d'un APEX, présent (`tournoi.test.ts`)        | 10 à 25 %    | 23,0                  | 32,8                   | 24,1                  |
+| Héros : part, pilleur                                                  | 10 à 25 %    | 17,3                  | 17,3                   | 16,8                  |
+| Lignées : le plus de victoires (présent, pilleur, récolteur, paisible) | < 8          | 7 ; 6,5 ; 6,5 ; 7,5   | 7,5 ; 6 ; 7 ; 8        | 7 ; 6 ; 6 ; 7,5       |
+| Connexions utiles après tout au rang 20 (présent ; pilleur)            | > 0, toutes  | 19 ; 39               | 0 (*)                  | 20 ; 40               |
+| Traversée de zone, sucre, zones 0 à 3 (h) (`deplacements.test.ts`)     | 4 à 8        | 7,6 ; 7,1 ; 6,1 ; 6,6 | 6,6 ; 7,1 ; 1,6 ; 0,75 | 6,7 ; 7,0 ; 7,6 ; 6,6 |
+| Traversée de zone, briques (h)                                         | 4 à 8        | 6,1 ; 6,5 ; 5,6 ; 5,3 | 5,3 ; 5,9 ; 5,5 ; 5,1  | 5,3 ; 6,0 ; 5,6 ; 5,3 |
+
+(*) Le test comptait encore les deux organites retirés, qui ne montent plus : « tout au rang
+20 » n'arrivait jamais. Les robots et leurs tests comptent maintenant les organites que l'APEX
+demande (`APEX_ORGANELLES`) : c'est la même cible, sur les douze organites qui restent. Même
+correction pour le jour « tout au rang 20 » de `human.test.ts`, qui sinon restait vide.
+
+**À surveiller.** La part du héros du joueur présent monte à 24,1 % (seuil 25) : un réglage
+qui affaiblit encore son armée la ferait sortir. Le récolteur (aucun pillage) est trop pauvre
+plus souvent (44 connexions au lieu de 29) : aucun test ne le borne, c'est le prix du choix de
+ne pas piller (ADR 0080). Un joueur qui chasse peu les prédateurs perd plus qu'avant : la
+compensation passe par leurs protéines, pas par un bonus qui grandit avec la cellule.

@@ -58,6 +58,7 @@ export {
   MAX_RELEASED_TIER,
   FIRST_ATTACKABLE_TIER,
   UNOPENED_ORDERS,
+  RETIRED_ORGANELLES,
   ORDER_HOMES,
   UnlockSchema,
 } from "./unlocks";

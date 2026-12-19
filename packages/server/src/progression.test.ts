@@ -99,14 +99,14 @@ describe("la recherche des rangs passe par le serveur (lot 3)", () => {
 
   it("sans les organites du rang, refusée avec ce qui manque ; rejouée telle quelle", async () => {
     const { deps } = await ready((state) => {
-      const organelles = { ...armed(state).organelles, lysosome: 2 };
+      const organelles = { ...armed(state).organelles, symbiosome: 2 };
       return { ...state, organelles };
     });
     const body = { orderId: id(4), order: { type: "researchRank" } };
     const outcome = {
       ok: false,
       error: "needsOrganelle",
-      missing: [{ organelle: "lysosome", level: 4 }],
+      missing: [{ organelle: "symbiosome", level: 4 }],
     };
     expect(await handleOrder(deps, ALICE, body)).toMatchObject({ status: "done", outcome });
     expect(await handleOrder(deps, ALICE, body)).toMatchObject({ status: "done", replayed: true });

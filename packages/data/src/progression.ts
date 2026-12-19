@@ -27,8 +27,11 @@ export type NucleusRotation = z.infer<typeof NucleusRotationSchema>;
 /** Un organite qu’un rang peut demander. */
 type Demand = Exclude<OrganelleId, "nucleus">;
 
-/** Rangs pairs à partir du 14 : produire, voyager, défendre, chasser, le compagnon, récolter. */
-const EVEN: Demand[] = ["mitochondrion", "cilia", "wall", "lysosome", "symbiosome", "golgi"];
+/**
+ * Rangs pairs à partir du 14 : produire, voyager, défendre, le compagnon. L'Emballeur et
+ * l'Estomac, retirés, n'y sont plus (ADR 0135).
+ */
+const EVEN: Demand[] = ["mitochondrion", "cilia", "wall", "symbiosome"];
 /** Rangs impairs à partir du 15 : garder, bâtir, l'armée, espionner, les gènes, la recherche, l'alliance. */
 const ODD: Demand[] = [
   "vacuole",
@@ -42,7 +45,8 @@ const ODD: Demand[] = [
 
 /**
  * La rotation mesurée (lot 3, § 1.4) : les rangs 2 à 6 ne demandent que les quatre organites du
- * tout début ; 5 à 7 organites dès le rang 9 ; l'ensemble change à chaque rang.
+ * tout début ; 4 à 6 organites dès le rang 9 (deux de moins depuis le retrait de l’Emballeur et
+ * de l’Estomac, ADR 0135) ; l’ensemble change à chaque rang.
  */
 export const NUCLEUS_ROTATION = {
   ranks: [
@@ -54,10 +58,10 @@ export const NUCLEUS_ROTATION = {
     ["mitochondrion", "ribosome", "nursery", "plasmid"],
     ["vacuole", "cilia", "ribosome", "nursery", "plasmid"],
     ["mitochondrion", "ribosome", "nursery", "wall", "receptor", "plasmid"],
-    ["mitochondrion", "vacuole", "cilia", "wall", "golgi", "plasmid"],
-    ["vacuole", "ribosome", "nursery", "receptor", "golgi", "lysosome"],
-    ["mitochondrion", "cilia", "wall", "lysosome", "reticulum", "symbiosome", "plasmid"],
-    ["vacuole", "ribosome", "nursery", "receptor", "golgi", "plasmid", "reticulum"],
+    ["mitochondrion", "vacuole", "cilia", "wall", "plasmid"],
+    ["vacuole", "ribosome", "nursery", "receptor"],
+    ["mitochondrion", "cilia", "wall", "reticulum", "symbiosome", "plasmid"],
+    ["vacuole", "ribosome", "nursery", "receptor", "plasmid", "reticulum"],
   ],
   cycle: [EVEN, ODD],
 } satisfies z.input<typeof NucleusRotationSchema>;
@@ -92,7 +96,7 @@ export const TROOP_RANKS = [
   {
     rank: 2,
     level: 4,
-    organelles: ["nursery", "reticulum", "lysosome", "ribosome"],
+    organelles: ["nursery", "reticulum", "symbiosome", "ribosome"],
     cost: { sugar: 200, bricks: 200, proteins: 50 },
     hours: 1,
     formerTier: 8,
@@ -108,7 +112,7 @@ export const TROOP_RANKS = [
   {
     rank: 4,
     level: 12,
-    organelles: ["nursery", "reticulum", "receptor", "golgi"],
+    organelles: ["nursery", "reticulum", "receptor", "junctions"],
     cost: { sugar: 20000, bricks: 20000, proteins: 2000 },
     hours: 36,
     formerTier: 11,

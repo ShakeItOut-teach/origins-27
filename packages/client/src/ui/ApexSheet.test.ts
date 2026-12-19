@@ -38,8 +38,8 @@ const sheet = (state: PlayerState): string =>
 
 describe("la fiche de la course à l'APEX (BP-04)", () => {
   it("nomme chaque organite sous le niveau, en liens, et finit par le départ collé", () => {
-    const html = sheet(racer({}, { wall: 9, golgi: 3 }));
-    expect(html).toContain('data-testid="need-golgi"');
+    const html = sheet(racer({}, { wall: 9, receptor: 3 }));
+    expect(html).toContain('data-testid="need-receptor"');
     expect(html).toContain('data-testid="need-wall"');
     expect(html).toContain("is-columns");
     // La gravure avant le rôle : visible à l'ouverture, au-dessus du départ collé.

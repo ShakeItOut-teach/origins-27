@@ -1,4 +1,4 @@
-import { ZONE_COUNT, createPlayer } from "@o27/core";
+import { APEX_ORGANELLES, ZONE_COUNT, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import { createElement } from "react";
@@ -42,8 +42,8 @@ const words = (html: string): string => html.replace(/<[^>]*>/g, "");
 describe("la jauge de l'APEX, au-dessus du bouton (BP-04)", () => {
   it("une marque par organite, pleine pour chacun au niveau, et le compte en chiffres", () => {
     setScience(false);
-    const html = departure(racer({}, { wall: 9, golgi: 3 }));
-    const total = ORGANELLE_IDS.length;
+    const html = departure(racer({}, { wall: 9, receptor: 3 }));
+    const total = APEX_ORGANELLES.length;
     expect(html.match(/class="apex-gauge-mark[ "]/g)).toHaveLength(total);
     expect(html.match(/apex-gauge-mark is-done/g)).toHaveLength(total - 2);
     expect(words(html)).toContain(`Organites au niveau ${String(LEVEL)}`);
@@ -52,7 +52,7 @@ describe("la jauge de l'APEX, au-dessus du bouton (BP-04)", () => {
   });
 
   it("tout au niveau : la jauge pleine", () => {
-    const total = ORGANELLE_IDS.length;
+    const total = APEX_ORGANELLES.length;
     expect(departure(racer()).match(/apex-gauge-mark is-done/g)).toHaveLength(total);
   });
 });
@@ -75,17 +75,17 @@ describe("la sortie des eaux, collée en bas (ADR 0085, G-13, G-20)", () => {
 
   it("au téléphone, sans défiler : le bloc collé nomme les premiers organites qui manquent", () => {
     setScience(false);
-    const html = departure(racer({}, { wall: 9, golgi: 3, cilia: LEVEL - 1 }));
+    const html = departure(racer({}, { wall: 9, receptor: 3, cilia: LEVEL - 1 }));
     // Le moins avancé d'abord, en liens vers leur fiche ; les autres comptés.
-    expect(words(html)).toContain("Il vous manque\u00A0: Emballeur 20, Paroi 20 et un autre");
-    expect(html).toContain('data-testid="need-golgi"');
+    expect(words(html)).toContain("Il vous manque\u00A0: Récepteurs 20, Paroi 20 et un autre");
+    expect(html).toContain('data-testid="need-receptor"');
     expect(html).toContain('data-testid="need-wall"');
     expect(html).not.toContain('data-testid="need-cilia"');
     // Le refus se lit avant le bouton (G-13).
     expect(html.indexOf("missing-buildings")).toBeLessThan(html.indexOf("apex-go"));
     // Deux manquent : les deux nommés, rien de compté.
-    const two = words(departure(racer({}, { wall: 9, golgi: 3 })));
-    expect(two).toContain("Il vous manque\u00A0: Emballeur 20, Paroi 20");
+    const two = words(departure(racer({}, { wall: 9, receptor: 3 })));
+    expect(two).toContain("Il vous manque\u00A0: Récepteurs 20, Paroi 20");
     expect(two).not.toContain("autre");
     // Tout au niveau : rien à nommer.
     expect(departure(racer())).not.toContain("missing-buildings");

@@ -53,14 +53,14 @@ describe("le nouvel APEX passe par le serveur (BP-04)", () => {
   it("un organite sous le niveau 20 : refusé avec ce qui manque, et le refus se rejoue tel quel", async () => {
     const { deps, repo } = await ready(10, (state) => ({
       ...state,
-      organelles: { ...state.organelles, golgi: TOP - 2, nucleus: TOP - 1 },
+      organelles: { ...state.organelles, receptor: TOP - 2, nucleus: TOP - 1 },
     }));
     const body = { orderId: id(1), order: { type: "leaveWater" } };
     const outcome = {
       ok: false,
       error: "needsOrganelle",
       missing: [
-        { organelle: "golgi", level: TOP },
+        { organelle: "receptor", level: TOP },
         { organelle: "nucleus", level: TOP },
       ],
     };

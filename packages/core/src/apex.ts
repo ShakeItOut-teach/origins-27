@@ -6,8 +6,8 @@
  * prend pied sur la terre dépend des gènes que le joueur a travaillés : aucune forme aquatique
  * ne gagne.
  */
-import { BALANCE, GENE_FAMILIES, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
-import type { ApexLineage, GeneFamily, ResourceId } from "@o27/data";
+import { BALANCE, GENE_FAMILIES, ORGANELLE_IDS, RESOURCE_IDS, RETIRED_ORGANELLES } from "@o27/data";
+import type { ApexLineage, GeneFamily, OrganelleId, ResourceId } from "@o27/data";
 import { familyGenes } from "./genes";
 import { ZONE_COUNT, rankOf } from "./ocean";
 import { DAY_MS, MICRO } from "./types";
@@ -70,14 +70,20 @@ export interface ApexOffer {
   readonly missing: readonly OrganelleNeed[];
 }
 
+/** Les organites que l'APEX demande au plus haut rang : tous, sauf ceux qui sont retirés (ADR 0135). */
+export const APEX_ORGANELLES: readonly OrganelleId[] = ORGANELLE_IDS.filter(
+  (id) => !RETIRED_ORGANELLES.includes(id),
+);
+
 /**
  * Les organites qui ne sont pas encore au niveau de l'APEX, le moins avancé d'abord (à égalité,
  * l'ordre de la table). Le niveau bâti compte : un chantier en cours ne suffit pas. L'écran les
- * montre en chemin, même quand la zone retient encore le joueur.
+ * montre en chemin, même quand la zone retient encore le joueur. Un organite retiré (ADR 0135)
+ * n'est jamais demandé.
  */
 export function apexNeeds(state: PlayerState): OrganelleNeed[] {
   const level = RULES.allBuildingsLevel;
-  return ORGANELLE_IDS.filter((id) => state.organelles[id] < level)
+  return APEX_ORGANELLES.filter((id) => state.organelles[id] < level)
     .sort((one, other) => state.organelles[one] - state.organelles[other])
     .map((organelle) => ({ organelle, level }));
 }

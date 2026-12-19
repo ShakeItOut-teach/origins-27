@@ -1,5 +1,5 @@
 import { createPlayer } from "@o27/core";
-import { BALANCE, ORGANELLE_IDS } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { cellSlots } from "./cellSlots";
 
@@ -9,11 +9,16 @@ describe("les médaillons de la cellule (ADR 0104, complexité progressive)", ()
   it("à chaque palier, seuls les bâtiments ouverts existent à l'écran", () => {
     for (let tier = 0; tier <= 12; tier += 1) {
       const shown = cellSlots({ ...start, tier }).map((slot) => slot.id);
-      expect(shown).toEqual(ORGANELLE_IDS.filter((id) => BALANCE.organelles[id].tier <= tier));
+      expect(shown).toEqual(
+        ORGANELLE_IDS.filter(
+          (id) => BALANCE.organelles[id].tier <= tier && !RETIRED_ORGANELLES.includes(id),
+        ),
+      );
     }
     expect(cellSlots({ ...start, tier: 3 }).map((slot) => slot.id)).not.toContain("plasmid");
     expect(cellSlots({ ...start, tier: 4 }).map((slot) => slot.id)).toContain("plasmid");
-    expect(cellSlots({ ...start, tier: 9 })).toHaveLength(14);
+    // Quatorze bâtiments, moins l'Emballeur et l'Estomac, retirés (ADR 0135).
+    expect(cellSlots({ ...start, tier: 9 })).toHaveLength(12);
   });
 
   it("dit ce que montre chaque médaillon : bâti, en chantier, en file, prêt à bâtir", () => {

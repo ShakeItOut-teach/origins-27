@@ -78,14 +78,14 @@ describe("les rangs des cellules filles (lot 3)", () => {
   it("le refus nomme les organites du rang suivant qui ne sont pas au niveau", () => {
     const state = {
       ...player(4),
-      organelles: { ...player(4).organelles, lysosome: 3, nursery: 2 },
+      organelles: { ...player(4).organelles, symbiosome: 3, nursery: 2 },
     };
     expect(applyOrder(state, RESEARCH, state.now)).toEqual({
       ok: false,
       error: "needsOrganelle",
       missing: [
         { organelle: "nursery", level: 4 },
-        { organelle: "lysosome", level: 4 },
+        { organelle: "symbiosome", level: 4 },
       ],
     });
     // Sans Réticulum, c'est lui qu'il faut d'abord bâtir ; avant le palier 8, l'ordre n'existe pas.

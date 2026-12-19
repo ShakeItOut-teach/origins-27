@@ -34,7 +34,8 @@ describe("la fiche d'une ressource (retour du 13/12/2026)", () => {
     for (const id of RESOURCE_IDS) {
       const fromDeposits = Object.values(PLACE_RESOURCE).includes(id);
       expect(resourceFacts(at(4), id).ways.includes("resource.way.deposit")).toBe(fromDeposits);
-      expect(resourceFacts(at(8), id).makers.includes("golgi")).toBe(fromDeposits);
+      // L'Emballeur, retiré (ADR 0135), n'est plus un moyen d'en avoir plus.
+      expect(resourceFacts(at(8), id).makers.includes("golgi")).toBe(false);
     }
     expect(resourceFacts(at(4), "proteins").ways).toContain("resource.way.deposit");
   });

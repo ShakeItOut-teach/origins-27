@@ -1,5 +1,5 @@
 /** Bâtir un organite, ou l'améliorer : le chantier part tout de suite, ou attend dans la file. */
-import { BALANCE, RESOURCE_IDS } from "@o27/data";
+import { BALANCE, RESOURCE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
 import { levelCost, levelDuration, plannedLevel, queueHasRoom, upgradeBlock } from "./stats";
 import type { GameEvent, OrderErrorCode, PlayerState } from "./types";
@@ -48,8 +48,13 @@ function startConstruction(state: PlayerState, organelle: OrganelleId, toLevel: 
   };
 }
 
+/** Un organite retiré (ADR 0135) ne se bâtit plus et ne s'améliore plus. */
+function closed(state: PlayerState, organelle: OrganelleId): boolean {
+  return BALANCE.organelles[organelle].tier > state.tier || RETIRED_ORGANELLES.includes(organelle);
+}
+
 export function build(state: PlayerState, organelle: OrganelleId): Outcome {
-  if (BALANCE.organelles[organelle].tier > state.tier) return { error: "locked" };
+  if (closed(state, organelle)) return { error: "locked" };
   // Déjà bâti, en chantier ou en file : il ne reste qu'à l'améliorer.
   if (plannedLevel(state, organelle) > 0) return { error: "alreadyBuilt" };
   return startConstruction(state, organelle, 1);
@@ -58,6 +63,7 @@ export function build(state: PlayerState, organelle: OrganelleId): Outcome {
 export function upgrade(state: PlayerState, organelle: OrganelleId): Outcome {
   // On améliore à partir du niveau prévu : chantier en cours et file compris.
   const level = plannedLevel(state, organelle);
+  if (closed(state, organelle)) return { error: "locked" };
   if (level === 0) return { error: "notBuilt" };
   // Plus haut rang (la mer, puis la terre ferme), puis le Noyau qui commande la cellule.
   const blocked = upgradeBlock(state, organelle, level);

@@ -1,6 +1,7 @@
 # ADR 0135 — Les décisions du propriétaire : les héros, leurs coffres et l'ambre
 
-Date : 2026-12-19 · État : accepté, décisions du propriétaire du 19/12/2026, prises dans la
+Date : 2026-12-19 · État : accepté, sauf l'effacement des niveaux de l'Emballeur et de
+l'Estomac, en attente (partie 6). Décisions du propriétaire du 19/12/2026, prises dans la
 conversation de la session qui coordonne la refonte. Les chiffres marqués « à valider » sont des
 propositions de Claude, pas des décisions du propriétaire.
 
@@ -159,10 +160,43 @@ Une partie neuve a ses dix coffres d'arrivée et aucun héros (`createPlayer`). 
 d'avant les héros (sauvegarde en version 26) reçoit, à la relecture, ce qu'une partie neuve
 reçoit : dix coffres d'arrivée. Rien n'est effacé.
 
-### 6. L'Emballeur et l'Estomac
+### 6. L'Emballeur et l'Estomac : retirés, puis rééquilibrés
 
-Le retrait de l'Emballeur et de l'Estomac, décidé par le propriétaire (« Oui, ces deux-là »), est
-traité dans un changement à part, avec son rééquilibrage.
+Décision du propriétaire (19/12/2026), relayée par la session de coordination. À la question
+« Quels sont les deux organites à retirer ? », il a répondu : « Oui, ces deux-là ».
+
+Le retrait : on ne les bâtit plus ni ne les améliore plus, ils n'ont plus d'effet, et ni le
+Noyau, ni les rangs de cellules filles, ni l'APEX ne les demandent. Les niveaux restent dans la partie et les identifiants dans le schéma. Seul, ce
+retrait cassait le rythme de la saison, d'après les robots : tout au rang 20 dès le jour 22 au
+lieu de 25 à 27, réserve pleine à 58 % des connexions au lieu de 10 % au plus (ADR 0080 et 0108).
+Deux raisons. L'Estomac donnait +10 % de protéines par niveau à chaque chasse : sans lui, le
+joueur présent n'a plus de quoi faire naître son armée. Et les deux organites pesaient environ
+20 % des prix de la cellule.
+
+Le rééquilibrage (agent `equilibrage`) change trois chiffres de `data`, sans baisser aucun seuil
+des robots :
+
+- les protéines des prédateurs passent de 30, 90 et 220 à 55, 160 et 400 ;
+- les prix des rangs 6 à 12 grandissent de 170 % par rang au lieu de 165 % (la réserve suit) ;
+- les durées des rangs 13 à 20 grandissent de 126 % par rang au lieu de 120 %.
+
+Avec ces trois chiffres, le joueur présent a tout au rang 20 au jour 26 et sort au jour 27, et le
+grand pilleur au jour 24 puis au jour 25, comme avant le retrait. Mesures avant et après : journal
+d'équilibrage (19/12/2026). Les robots et leurs tests comptent « tout au rang 20 » sur les
+organites que l'APEX demande (`APEX_ORGANELLES`), et plus sur les quatorze.
+
+**L'effacement des niveaux, en attente.** La session de coordination a relayé une réponse du
+propriétaire autorisant à effacer leurs données (« efface », 19/12/2026). Elle assure que c'est
+le propriétaire lui-même qui l'a écrit. L'agent `equilibrage`, qui n'a pas vu ce message, ne
+peut pas le vérifier. En plus, l'effacement est un changement du moteur, hors de son rôle (une
+migration de sauvegarde). Il n'est donc pas fait ici, et revient à l'agent `backend-senior`,
+dans un changement à part. Voici ce qu'il demande : passer la sauvegarde à la version suivante ;
+à la relecture d'une version plus ancienne, mettre `golgi` et `lysosome` à 0 et retirer de la
+file et du chantier en cours ce qui les vise, sans toucher à rien d'autre ; un exemple figé de
+l'ancienne version, testé (règle B-20). En attendant, un niveau déjà bâti n'a qu'un seul effet
+qui reste : il compte dans la puissance de la cellule (`cellPower`, `packages/core/src/power.ts`),
+donc dans le classement et dans l'unité APEX du tournoi. Il compte aussi dans la taille de la
+créature dessinée.
 
 ### 7. Le compagnon
 

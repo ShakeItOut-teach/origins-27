@@ -1,5 +1,5 @@
 /** Ce que le joueur a le droit de voir, d'après la table de déblocage. */
-import { BALANCE, TUTORIAL_REWARD_COUNTERS, UNLOCKS } from "@o27/data";
+import { BALANCE, RETIRED_ORGANELLES, TUTORIAL_REWARD_COUNTERS, UNLOCKS } from "@o27/data";
 import type { OrderType, OrganelleId, ResourceId, UiElementId } from "@o27/data";
 
 const ELEMENT_TIER = new Map<UiElementId, number>(
@@ -27,7 +27,8 @@ export function isResourceShown(id: ResourceId, tier: number): boolean {
 
 /** Vrai si l'organite existe à ce palier : à partir de celui où sa case s'ouvre dans la cellule. */
 export function isOrganelleOpen(id: OrganelleId, tier: number): boolean {
-  return BALANCE.organelles[id].tier <= tier;
+  // Un organite retiré (ADR 0135) n'apparaît plus, même déjà bâti.
+  return BALANCE.organelles[id].tier <= tier && !RETIRED_ORGANELLES.includes(id);
 }
 
 /** Tous les éléments visibles à un palier donné. */

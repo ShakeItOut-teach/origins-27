@@ -76,11 +76,11 @@ describe("la mesure des rangs 21 lancés par les APEX", () => {
     t.time.now = START + 25 * DAY_MS;
     const ready = racer(t.time.now, true, { nucleus: LAND_TOP });
     t.states.set("joueur-1", { etat: ready, version: 1 });
-    const reply = await t.post("ordre", upgrade("golgi"));
+    const reply = await t.post("ordre", upgrade("receptor"));
     expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });
     await t.settle();
     expect(t.db.argsOf("noter_terre")).toEqual([
-      { p_saison: 1, p_mesure: "landRank:golgi", p_quantite: 0 },
+      { p_saison: 1, p_mesure: "landRank:receptor", p_quantite: 0 },
     ]);
   });
 
@@ -88,8 +88,8 @@ describe("la mesure des rangs 21 lancés par les APEX", () => {
     const t = setup();
     t.time.now = START + 25 * DAY_MS;
     t.states.set("joueur-1", { etat: racer(t.time.now, true), version: 1 });
-    // Le Noyau commande : sans lui au rang 21, l'Appareil de Golgi est refusé.
-    const refused = await t.post("ordre", upgrade("golgi"));
+    // Le Noyau commande : sans lui au rang 21, les Récepteurs sont refusés.
+    const refused = await t.post("ordre", upgrade("receptor"));
     expect(refused.body).toMatchObject({ status: "done", outcome: { ok: false } });
     await t.settle();
     expect(t.db.argsOf("noter_terre")).toEqual([]);

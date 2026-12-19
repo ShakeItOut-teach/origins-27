@@ -1,4 +1,4 @@
-import { ZONE_COUNT, applyOrder, createPlayer } from "@o27/core";
+import { APEX_ORGANELLES, ZONE_COUNT, applyOrder, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -22,13 +22,13 @@ function racer(patch: Partial<PlayerState> = {}, levels: Partial<PlayerState["or
 describe("le chemin de l'APEX : « le 20 sur 20 » (BP-04)", () => {
   it("compte les organites au niveau, sur tous ceux de la cellule", () => {
     expect(apexPath(racer())).toEqual({
-      done: ORGANELLE_IDS.length,
-      total: ORGANELLE_IDS.length,
+      done: APEX_ORGANELLES.length,
+      total: APEX_ORGANELLES.length,
       level: LEVEL,
       missing: [],
     });
     const path = apexPath(racer({}, { wall: 9, cilia: LEVEL - 1 }));
-    expect(path.done).toBe(ORGANELLE_IDS.length - 2);
+    expect(path.done).toBe(APEX_ORGANELLES.length - 2);
     // Le moins avancé d'abord, comme le dit le moteur.
     expect(path.missing).toEqual([
       { organelle: "wall", level: LEVEL },

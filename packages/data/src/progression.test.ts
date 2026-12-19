@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BALANCE, BalanceSchema, ORGANELLE_IDS } from ".";
+import { BALANCE, BalanceSchema, ORGANELLE_IDS, RETIRED_ORGANELLES } from ".";
 import type { OrganelleId } from ".";
 
 const ROTATION = BALANCE.nucleusRotation;
@@ -23,12 +23,12 @@ describe("la rotation des prérequis du Noyau (lot 3, ADR 0104)", () => {
     expect(row(15)).toContain("junctions");
   });
 
-  it("3 à 5 organites aux rangs 2 à 8, 5 à 7 dès le rang 9 ; l'ensemble change à chaque rang", () => {
+  it("3 à 5 organites aux rangs 2 à 8, 4 à 7 dès le rang 9 ; l'ensemble change à chaque rang", () => {
     for (let rank = 2; rank <= BALANCE.higherRanks.maxLevel; rank++) {
       const count = row(rank).length;
       if (rank <= 8) expect(count).toBeGreaterThanOrEqual(3);
       if (rank <= 8) expect(count).toBeLessThanOrEqual(5);
-      else expect([5, 6, 7]).toContain(count);
+      else expect([4, 5, 6, 7]).toContain(count);
       if (rank > 2) expect(row(rank)).not.toEqual(row(rank - 1));
     }
   });
@@ -40,13 +40,16 @@ describe("la rotation des prérequis du Noyau (lot 3, ADR 0104)", () => {
     }
   });
 
-  it("aucun organite oublié, jamais le Noyau ; aucun absent deux rangs de suite dès le rang 10", () => {
+  it("aucun organite oublié, jamais le Noyau ni un retiré ; aucun absent deux rangs de suite dès le rang 10", () => {
+    const demanded = ORGANELLE_IDS.filter(
+      (id) => id !== "nucleus" && !RETIRED_ORGANELLES.includes(id),
+    );
     const asked = new Set<OrganelleId>();
     for (let rank = 2; rank <= BALANCE.higherRanks.maxLevel; rank++) {
       for (const id of row(rank)) asked.add(id);
     }
-    expect([...asked].sort()).toEqual(ORGANELLE_IDS.filter((id) => id !== "nucleus").sort());
-    for (const id of ORGANELLE_IDS.filter((one) => one !== "nucleus")) {
+    expect([...asked].sort()).toEqual([...demanded].sort());
+    for (const id of demanded) {
       for (let rank = 10; rank <= BALANCE.higherRanks.maxLevel; rank++) {
         const seen = row(rank).includes(id) || row(rank - 1).includes(id);
         const before = Array.from({ length: rank - 2 }, (_, at) => row(at + 2)).some((line) =>

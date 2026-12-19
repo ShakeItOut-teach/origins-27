@@ -20,10 +20,10 @@ function player(levels: Partial<PlayerState["organelles"]>, zone: number): Playe
 
 describe("ce qui manque pour l'APEX, avant de toucher le bouton", () => {
   it("nomme les organites sous le niveau, le moins avancé d'abord", () => {
-    const state = player({ wall: 12, cilia: 18, golgi: 12 }, ZONE_COUNT - 1);
+    const state = player({ wall: 12, cilia: 18, receptor: 12 }, ZONE_COUNT - 1);
     expect(apexNeeds(state)).toEqual([
       { organelle: "wall", level: LEVEL },
-      { organelle: "golgi", level: LEVEL },
+      { organelle: "receptor", level: LEVEL },
       { organelle: "cilia", level: LEVEL },
     ]);
     // C'est la liste que le refus du moteur donne.

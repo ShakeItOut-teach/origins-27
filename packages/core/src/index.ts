@@ -252,7 +252,7 @@ export type {
   WorldTally,
 } from "./season-podium";
 export type { MuseumPlate } from "./museum";
-export { apexArrivals, apexLineage, apexNeeds, apexOffer, onLand } from "./apex";
+export { APEX_ORGANELLES, apexArrivals, apexLineage, apexNeeds, apexOffer, onLand } from "./apex";
 export type { ApexOffer } from "./apex";
 export {
   contestBoard,

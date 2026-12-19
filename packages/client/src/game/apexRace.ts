@@ -3,15 +3,15 @@
  * organites manquent ; ce fichier en tire la jauge (combien sont au niveau, sur combien) et dit si
  * le joueur peut partir maintenant. Aucune règle ici : tout vient de `core` (règle F-01).
  */
-import { apexNeeds, apexOffer, heroUnit, tournamentEntry } from "@o27/core";
+import { APEX_ORGANELLES, apexNeeds, apexOffer, heroUnit, tournamentEntry } from "@o27/core";
 import type { OrganelleNeed, PlayerState } from "@o27/core";
-import { BALANCE, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
+import { BALANCE, RESOURCE_IDS } from "@o27/data";
 import type { TextKey } from "@o27/data";
 
 export interface ApexPath {
   /** Les organites déjà au niveau de l'APEX. */
   readonly done: number;
-  /** Tous les organites de la cellule. */
+  /** Tous les organites que l'APEX demande (ni l'Emballeur ni l'Estomac, retirés : ADR 0135). */
   readonly total: number;
   /** Le niveau que l'APEX demande à chacun. */
   readonly level: number;
@@ -23,8 +23,8 @@ export interface ApexPath {
 export function apexPath(state: PlayerState): ApexPath {
   const missing = apexNeeds(state);
   return {
-    done: ORGANELLE_IDS.length - missing.length,
-    total: ORGANELLE_IDS.length,
+    done: APEX_ORGANELLES.length - missing.length,
+    total: APEX_ORGANELLES.length,
     level: BALANCE.apex.allBuildingsLevel,
     missing,
   };

@@ -217,15 +217,20 @@ export const BALANCE: Balance = BalanceSchema.parse({
     { topPercent: 100, rewardPercent: 50 },
   ],
   leagueReward: { sugar: 100, bricks: 50, proteins: 10 },
+  /**
+   * Les protéines des prédateurs : près de deux fois celles d'avant le retrait de l'Estomac (30,
+   * 90 et 220), qui en ajoutait 10 % par niveau à chaque chasse (ADR 0135). Sur la saison, le
+   * joueur présent en range autant qu'avec l'Estomac. Mesures : journal d'équilibrage.
+   */
   predators: {
     sector: 14,
     chancePercent: 55,
     epochHours: 12,
     energy: 2,
     levels: [
-      { power: 30, proteins: 30 },
-      { power: 80, proteins: 90 },
-      { power: 180, proteins: 220 },
+      { power: 30, proteins: 55 },
+      { power: 80, proteins: 160 },
+      { power: 180, proteins: 400 },
     ],
   },
   events: EVENTS,
@@ -238,19 +243,21 @@ export const BALANCE: Balance = BalanceSchema.parse({
   nucleusRotation: NUCLEUS_ROTATION,
   troopRanks: TROOP_RANKS,
   /**
-   * Les rangs 6 à 12 : chaque rang coûte 65 % de plus que le précédent ; dès le rang 13, 27 % de
-   * plus (la réserve grandit au même rythme) et dure 22 % de plus : le chantier en cours couvre
-   * le temps d'amasser le prix du suivant. Assez cher pour qu'un joueur présent dépense ce
+   * Les rangs 6 à 12 : chaque rang coûte 70 % de plus que le précédent ; dès le rang 13, 27 % de
+   * plus (la réserve grandit au même rythme) et dure 26 % de plus : le chantier en cours couvre
+   * le temps d'amasser le prix du suivant. Douze organites au lieu de quatorze depuis le retrait
+   * de l'Emballeur et de l'Estomac (ADR 0135) : chaque rang coûte et dure un peu plus, pour que
+   * la saison garde son rythme. Assez cher pour qu'un joueur présent dépense ce
    * qu'il produit, et pille pour lancer son prochain chantier (ADR 0080, décision 3) ; assez lent
    * pour que le grand pilleur ait tout au rang 20 au jour 24 et le joueur présent au jour 26,
    * l'APEX aux jours 25 et 27 (ADR 0108, 12A). Mesures : journal d'équilibrage.
    */
   higherRanks: {
     maxLevel: 20,
-    costGrowthPercent: 165,
+    costGrowthPercent: 170,
     timeGrowthPercent: 170,
     minMinutesPerLevel: 70,
-    late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 120, minMinutesPerLevel: 20 },
+    late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 126, minMinutesPerLevel: 20 },
   },
   apex: {
     tier: 12,

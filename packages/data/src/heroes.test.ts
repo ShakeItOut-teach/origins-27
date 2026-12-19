@@ -6,6 +6,7 @@ import {
   HERO_RARITIES,
   HeroRulesSchema,
   OrderSchema,
+  RETIRED_ORGANELLES,
   UNLOCKS,
   UNOPENED_ORDERS,
 } from ".";
@@ -125,5 +126,14 @@ describe("les héros (ADR 0135)", () => {
     expect(ok({ type: "levelUpHero", hero: "heros-dragon" })).toBe(false);
     expect(ok({ type: "devourHero", eater: "heros-limule", eaten: "heros-ammonite" })).toBe(true);
     expect(ok({ type: "devourHero", eater: "heros-limule" })).toBe(false);
+  });
+});
+
+describe("l'Emballeur et l'Estomac retirés (ADR 0135)", () => {
+  it("aucun rang de cellules filles ne les demande", () => {
+    for (const rank of BALANCE.troopRanks) {
+      for (const id of rank.organelles) expect(RETIRED_ORGANELLES).not.toContain(id);
+    }
+    expect(RETIRED_ORGANELLES).toEqual(["golgi", "lysosome"]);
   });
 });

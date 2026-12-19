@@ -2,6 +2,7 @@
 // à la fermeture du monde. Les chiffres sont dans `TOURNAMENT` (packages/data) ; chaque réglage
 // est noté au journal d'équilibrage avec ses mesures sur onze saisons.
 import {
+  APEX_ORGANELLES,
   advance,
   cellPower,
   seasonEndsAt,
@@ -10,7 +11,7 @@ import {
   tournamentMeeting,
 } from "@o27/core";
 import type { PlayerState, TournamentEntry } from "@o27/core";
-import { APEX_LINEAGES, BALANCE, ORGANELLE_IDS, TOURNAMENT, TROOP_IDS } from "@o27/data";
+import { APEX_LINEAGES, BALANCE, TOURNAMENT, TROOP_IDS } from "@o27/data";
 import type { ApexLineage } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { simulateHuman } from "./human";
@@ -39,7 +40,8 @@ function season(profile: HumanProfile): { frozen: PlayerState; visitsAfter: Visi
     ...WORLD,
     observe: {
       order(order, result, before) {
-        const done = ORGANELLE_IDS.every(
+        // Tout au rang 20 : tous les organites que l’APEX demande, sans les retirés (ADR 0135).
+        const done = APEX_ORGANELLES.every(
           (id) => before.organelles[id] >= BALANCE.apex.allBuildingsLevel,
         );
         if (allAt20 === null && done) allAt20 = before.now;

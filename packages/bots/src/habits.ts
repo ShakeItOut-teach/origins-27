@@ -17,8 +17,7 @@ export const BUILD_ORDER: readonly OrganelleId[] = [
   "nursery",
   "nucleus",
   "wall",
-  "golgi",
-  "lysosome",
+  // L'Emballeur et l'Estomac ne se bâtissent plus (ADR 0135).
   "cilia",
   "receptor",
   // Les quatre bâtiments de l’ADR 0104 : ce qu’ils abritent attend qu’ils soient bâtis.

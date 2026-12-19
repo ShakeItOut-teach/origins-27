@@ -1,5 +1,5 @@
 /** Valeurs dérivées de l'état : production, stockage, coûts, durées. Entiers uniquement. */
-import { BALANCE, ORGANELLE_IDS } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import type { OrganelleId, ResourceId, StatId } from "@o27/data";
 import { onLand } from "./apex";
 import { alliancePercent } from "./banners";
@@ -14,9 +14,12 @@ import { anoxiaProof, pathPercent } from "./paths";
 import { MICRO } from "./types";
 import type { PlayerState } from "./types";
 
-/** Les organites qui donnent un bonus par niveau : la liste ne change jamais. */
+/**
+ * Les organites qui donnent un bonus par niveau : la liste ne change jamais. Un organite retiré
+ * n'agit plus, même bâti (ADR 0135).
+ */
 const BONUS_ORGANELLES = ORGANELLE_IDS.filter(
-  (id) => BALANCE.organelles[id].effect.kind === "bonus",
+  (id) => BALANCE.organelles[id].effect.kind === "bonus" && !RETIRED_ORGANELLES.includes(id),
 );
 
 /** Les statistiques où moins, c'est mieux : durées, coûts, entretien, pertes. */

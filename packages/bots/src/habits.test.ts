@@ -1,6 +1,6 @@
 import { MICRO, applyOrder, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, ORGANELLE_IDS } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   BUILD_ORDER,
@@ -39,16 +39,17 @@ describe("la course à la sortie des eaux", () => {
     const out = at(BALANCE.apex.tier, 3);
     const organelles = { ...out.organelles };
     for (const id of ORGANELLE_IDS) organelles[id] = 16;
-    const state = { ...out, organelles: { ...organelles, nucleus: 14, golgi: 12 } };
+    const state = { ...out, organelles: { ...organelles, nucleus: 14, receptor: 12 } };
     const { first, open } = buildPriority(state, []);
     expect(first).not.toContain("nucleus");
-    expect(open.slice(0, 2)).toEqual(["golgi", "nucleus"]);
+    expect(open.slice(0, 2)).toEqual(["receptor", "nucleus"]);
   });
 });
 
 describe("les quatorze bâtiments (ADR 0104)", () => {
-  it("le robot bâtit et monte chaque bâtiment, les quatre nouveaux compris", () => {
-    expect([...BUILD_ORDER].sort()).toEqual([...ORGANELLE_IDS].sort());
+  it("le robot bâtit et monte chaque bâtiment, les quatre nouveaux compris, aucun retiré", () => {
+    const built = ORGANELLE_IDS.filter((id) => !RETIRED_ORGANELLES.includes(id));
+    expect([...BUILD_ORDER].sort()).toEqual([...built].sort());
   });
 
   it("il n'apprivoise qu'une fois le Symbiosome bâti, et sans compagnon", () => {
@@ -97,7 +98,7 @@ describe("la recherche des rangs (lot 3)", () => {
     const base = at(8, 0);
     const armed: PlayerState = {
       ...base,
-      organelles: { ...base.organelles, nursery: 4, reticulum: 4, lysosome: 4, ribosome: 4 },
+      organelles: { ...base.organelles, nursery: 4, reticulum: 4, symbiosome: 4, ribosome: 4 },
       resources: { sugar: 1000 * MICRO, bricks: 1000 * MICRO, proteins: 100 * MICRO },
     };
     expect(rankResearchReady(armed)).toBe(true);
@@ -106,9 +107,9 @@ describe("la recherche des rangs (lot 3)", () => {
     expect(rankResearchReady({ ...armed, organelles: { ...armed.organelles, reticulum: 0 } })).toBe(
       false,
     );
-    expect(rankResearchReady({ ...armed, organelles: { ...armed.organelles, lysosome: 3 } })).toBe(
-      false,
-    );
+    expect(
+      rankResearchReady({ ...armed, organelles: { ...armed.organelles, symbiosome: 3 } }),
+    ).toBe(false);
     expect(rankResearchReady({ ...armed, resources: { ...armed.resources, proteins: 0 } })).toBe(
       false,
     );
