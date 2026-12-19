@@ -335,7 +335,7 @@ export {
   guardEstimate,
 } from "./spy";
 export type { SpyReveal } from "./spy";
-export { nucleusCap, nucleusPercent, upgradeBlock } from "./stats";
+export { nucleusCap, nucleusPercent, ordinaryCapacity, upgradeBlock } from "./stats";
 export type { QueuedPlan } from "./stats";
 // Les combats entre humains : garde-fous, espionnage, renforts, et le combat joué par le serveur.
 export {
