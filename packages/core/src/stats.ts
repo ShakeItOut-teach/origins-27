@@ -13,6 +13,7 @@ import { heroPercent } from "./heroes";
 import { earlyNucleusDuration, earlyNucleusPrice, isEarlyNucleusRank } from "./nucleus-price";
 import type { SugarBricks } from "./nucleus-price";
 import { anoxiaProof, pathPercent } from "./paths";
+import { startReserveMs } from "./start-reserve";
 import { MICRO } from "./types";
 import type { PlayerState } from "./types";
 
@@ -310,8 +311,11 @@ export function productionRate(state: PlayerState, resource: ResourceId): number
     : applyPercent(rate, BALANCE.events.anoxia.productionPercent);
 }
 
-/** Quantité maximale stockable, en millionièmes d'unité. */
-export function capacity(state: PlayerState, resource: ResourceId): number {
+/**
+ * La réserve ordinaire, en millionièmes d'unité : celle des organites et des bonus, sans la
+ * réserve de départ. C'est à elle qu'on mesure ce qui manque le plus (ADR 0099, ADR 0141).
+ */
+export function ordinaryCapacity(state: PlayerState, resource: ResourceId): number {
   let units = BALANCE.baseStorage[resource];
   let higher = 0;
   let late = 0;
@@ -335,6 +339,16 @@ export function capacity(state: PlayerState, resource: ResourceId): number {
   const sea = grow(grow(units, rates.higher, higher), rates.late, late);
   const grown = grow(sea, BALANCE.apex.landRanks.storageGrowthPercent, land);
   return applyPercent(grown * MICRO, modifierPercent(state, "storage"));
+}
+
+/**
+ * Quantité maximale stockable, en millionièmes d'unité. Les premiers jours de la saison, elle
+ * garde en plus quelques heures de production (la réserve de départ, ADR 0141).
+ */
+export function capacity(state: PlayerState, resource: ResourceId): number {
+  const ordinary = ordinaryCapacity(state, resource);
+  const night = startReserveMs(state);
+  return night === 0 ? ordinary : ordinary + productionRate(state, resource) * night;
 }
 
 /** Gain d'un toucher, en millionièmes d'unité. */

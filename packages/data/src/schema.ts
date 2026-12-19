@@ -10,6 +10,7 @@ import {
   GENE_FAMILIES,
   QUEST_IDS,
   RANKING_IDS,
+  SEASON_DAYS,
   STAT_IDS,
   TRAIT_IDS,
 } from "./ids";
@@ -65,6 +66,15 @@ const BalanceFields = z.strictObject({
     burst: positiveInt,
   }),
   baseStorage: z.strictObject({ sugar: positiveInt, bricks: positiveInt, proteins: positiveInt }),
+  /**
+   * La réserve de départ (ADR 0141) : jusqu'au jour `lastDay` de la saison compris, la réserve
+   * d'une ressource qui se produit garde en plus `hours` heures de sa production, de quoi tenir
+   * une nuit. Ensuite, seule la réserve ordinaire compte.
+   */
+  startReserve: z.strictObject({
+    lastDay: z.number().int().min(1).max(SEASON_DAYS),
+    hours: z.number().int().min(1).max(24),
+  }),
   /**
    * Les bonus et malus d'une statistique s'additionnent (ceux de l'entretien se multiplient,
    * ADR 0093), mais jamais en dessous de ce pourcentage : une durée, un coût ou un entretien ne

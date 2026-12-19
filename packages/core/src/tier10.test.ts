@@ -24,6 +24,14 @@ const RULES = BALANCE.higherRanks;
 const TEN = 10;
 
 /** Un joueur dont tous les organites sont au niveau 5, à une heure du jour demandé. */
+/** La réserve ordinaire, celle qui reste après la réserve de départ (ADR 0141). */
+function ordinary(state: PlayerState, resource: "sugar" | "bricks"): number {
+  return capacity(
+    { ...state, now: state.seasonStart + BALANCE.startReserve.lastDay * DAY_MS },
+    resource,
+  );
+}
+
 function player(day: number, mutations: MutationId[] = ["thrift"]): PlayerState {
   const now = SEASON + (day - 1) * DAY_MS + HOUR;
   const base = createPlayer(7, SEASON, now, { worldSeed: 27, slot: 4 });
@@ -107,7 +115,7 @@ describe("palier 10 : les rangs supérieurs", () => {
     const day9 = player(9);
     let state = { ...day9, organelles: { ...day9.organelles, nucleus: RULES.maxLevel } };
     const rate = productionRate(state, "sugar");
-    const store = capacity(state, "sugar");
+    const store = ordinary(state, "sugar");
     for (let level = 6; level <= TEN; level++) {
       const sent = applyOrder(state, { type: "upgrade", organelle: "mitochondrion" }, state.now);
       if (!sent.ok) throw new Error(`niveau ${String(level)} refusé : ${sent.error}`);
@@ -122,11 +130,11 @@ describe("palier 10 : les rangs supérieurs", () => {
       true,
     );
     const big = { ...state, organelles: { ...state.organelles, vacuole: 10 } };
-    expect(capacity(big, "sugar")).toBeGreaterThan(store * 3);
+    expect(ordinary(big, "sugar")).toBeGreaterThan(store * 3);
     // De quoi payer le plus cher des niveaux 10.
     for (const id of ORGANELLE_IDS) {
-      expect(levelCost(big, id, 10).sugar).toBeLessThanOrEqual(capacity(big, "sugar"));
-      expect(levelCost(big, id, 10).bricks).toBeLessThanOrEqual(capacity(big, "bricks"));
+      expect(levelCost(big, id, 10).sugar).toBeLessThanOrEqual(ordinary(big, "sugar"));
+      expect(levelCost(big, id, 10).bricks).toBeLessThanOrEqual(ordinary(big, "bricks"));
     }
   });
 

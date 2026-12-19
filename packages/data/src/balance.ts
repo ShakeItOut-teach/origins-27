@@ -16,6 +16,8 @@ import { NUCLEUS_ROTATION, TROOP_RANKS } from "./progression";
 export const BALANCE: Balance = BalanceSchema.parse({
   tap: { yieldMilli: 100, minIntervalMs: 100, burst: 30 },
   baseStorage: { sugar: 80, bricks: 100, proteins: 100 },
+  // Une nuit de production gardée pendant les dix premiers jours (ADR 0141).
+  startReserve: { lastDay: 10, hours: 7 },
   modifierFloorPercent: -75,
   upgrade: { costGrowthPercent: 160, timeGrowthPercent: 150 },
   organelles: ORGANELLES,
