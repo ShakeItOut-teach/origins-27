@@ -97,7 +97,7 @@ describe("ce que l'appareil retient des tutos", () => {
 describe("quel tuto commence", () => {
   it("le premier tuto d'un chapitre neuf commence tout de suite", () => {
     expect(nextTutorial({ tier: 0, memory: none, since: 0, now: 0 })?.id).toBe("Harvest");
-    const memory: TutorialMemory = { done: new Set(["Harvest"]), skipped: new Set() };
+    const memory: TutorialMemory = { done: new Set(["Harvest", "Heroes"]), skipped: new Set() };
     expect(nextTutorial({ tier: 1, memory, since: 0, now: 1 })?.id).toBe("Build");
   });
 
@@ -115,7 +115,7 @@ describe("quel tuto commence", () => {
   it("jamais un chapitre à rebours : le palier suivant ouvert, le chapitre d'avant finit d'abord", () => {
     // La mutation choisie ouvre la carte (chapitre IV) avant « Réticulum » et « Noyau » (III).
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Build", "Mutate"]),
+      done: new Set(["Harvest", "Heroes", "Build", "Mutate"]),
       skipped: new Set(),
     };
     expect(nextTutorial({ tier: 3, memory, since: 1000, now: 1000 })).toBeNull();
@@ -123,7 +123,7 @@ describe("quel tuto commence", () => {
       "Bricks",
     );
     const later: TutorialMemory = {
-      done: new Set(["Harvest", "Build", "Mutate", "Bricks", "Nucleus"]),
+      done: new Set(["Harvest", "Heroes", "Build", "Mutate", "Bricks", "Nucleus"]),
       skipped: new Set(),
     };
     expect(nextTutorial({ tier: 3, memory: later, since: 1000, now: 1000 })?.id).toBe("Expedition");

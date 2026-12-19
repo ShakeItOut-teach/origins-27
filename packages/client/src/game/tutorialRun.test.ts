@@ -362,7 +362,7 @@ describe("un coffre ouvert ailleurs finit « Ouvrir un coffre »", () => {
 
 describe("un but déjà atteint dans la partie (le Réticulum lancé depuis la carte)", () => {
   const memory: TutorialMemory = {
-    done: new Set(["Harvest", "Build", "Mutate"]),
+    done: new Set(["Harvest", "Heroes", "Build", "Mutate"]),
     skipped: new Set(),
   };
   const built = (id: string): boolean | null => (id === "Bricks" ? true : null);
