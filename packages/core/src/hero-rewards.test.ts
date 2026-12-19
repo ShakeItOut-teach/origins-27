@@ -128,7 +128,8 @@ describe("l'ambre se gagne au combat, plus contre un ennemi que contre une proie
     expect(amberOf(hunt)).toBe(rules.huntWon);
     expect(amberOf({ ...hunt, won: false })).toBe(0);
     expect(amberOf({ ...hunt, cancelled: true })).toBe(0);
-    expect(amberOf(raid)).toBe(rules.raidWon + Math.floor(12 / rules.killsPerAmber));
+    const simulated = rules.simulated;
+    expect(amberOf(raid)).toBe(simulated.raidWon + Math.floor(12 / simulated.killsPerAmber));
     expect(amberOf({ ...raid, won: false })).toBe(0);
     expect(amberOf(raid)).toBeGreaterThan(amberOf(hunt));
     const repelled: GameEvent = {
@@ -138,7 +139,25 @@ describe("l'ambre se gagne au combat, plus contre un ennemi que contre une proie
       troopsLost: 0,
       battle: battle(10, 0),
     };
-    expect(amberOf(repelled)).toBe(rules.defenseWon + Math.floor(10 / rules.killsPerAmber));
+    expect(amberOf(repelled)).toBe(simulated.defenseWon + Math.floor(10 / simulated.killsPerAmber));
+  });
+
+  it("un adversaire humain rapporte plus qu'un organisme simulé, en attaque comme en défense", () => {
+    const human = rules.human;
+    const duel: GameEvent = { ...raid, versus: true };
+    expect(amberOf(duel)).toBe(human.raidWon + Math.floor(12 / human.killsPerAmber));
+    expect(amberOf(duel)).toBeGreaterThan(amberOf(raid));
+    expect(amberOf({ ...duel, won: false })).toBe(0);
+    const repelled: GameEvent = {
+      type: "attackRepelled",
+      at: T0,
+      rival: "o:3",
+      troopsLost: 0,
+      battle: battle(10, 0),
+    };
+    const byHuman = { ...repelled, versus: true } as GameEvent;
+    expect(amberOf(byHuman)).toBe(human.defenseWon + Math.floor(10 / human.killsPerAmber));
+    expect(amberOf(byHuman)).toBeGreaterThan(amberOf(repelled));
   });
 
   it("le bilan des combats ajoute l'ambre à la réserve des héros", () => {

@@ -98,7 +98,11 @@ describe("les héros (ADR 0135)", () => {
       "heros-megalodon": { ...HEROES.heroes["heros-megalodon"], rarity: "legendary" },
     };
     expect(broken({ heroes: noMythic })).toBe(false);
-    expect(broken({ amber: { ...HEROES.amber, raidWon: HEROES.amber.huntWon } })).toBe(false);
+    const simulated = { ...HEROES.amber.simulated, raidWon: HEROES.amber.huntWon };
+    expect(broken({ amber: { ...HEROES.amber, simulated } })).toBe(false);
+    // Une espèce humaine rapporte plus qu'un organisme simulé (« plus sur les enemies PVP »).
+    const human = { ...HEROES.amber.human, killsPerAmber: HEROES.amber.simulated.killsPerAmber };
+    expect(broken({ amber: { ...HEROES.amber, human } })).toBe(false);
     expect(HERO_RARITIES.map((one) => rarities[one].cells)).toEqual([10, 20, 40, 70, 100, 500]);
   });
 

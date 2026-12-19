@@ -1,4 +1,4 @@
-import { BALANCE, BANNER_IDS, TROOP_IDS } from "@o27/data";
+import { BALANCE, BANNER_IDS, HEROES, TROOP_IDS } from "@o27/data";
 import type { BannerId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -209,6 +209,32 @@ describe("le combat entre humains, joué par le serveur", () => {
     expect(once.summary?.attackerWon).toBe(false);
     expect(once.summary?.loot).toBe(0);
     expect(once.defender.state.counters.attacksRepelled).toBe(d.counters.attacksRepelled + 1);
+  });
+
+  it("un duel rapporte l'ambre d'une espèce humaine, aux deux camps (ADR 0135)", () => {
+    const human = HEROES.amber.human;
+    const won = pair(40, 10);
+    const sent = send(won.a, won.d, 40);
+    if (!sent.ok) throw new Error("envoi attendu");
+    const fought = resolveDuel({ attack: "x", attacker: sent.state, defender: won.d, helpers: [] });
+    const killed = fought.summary?.defenderLost ?? 0;
+    const home = advance(fought.attacker.state, fought.attacker.state.raid?.returnsAt ?? 0).state;
+    expect(home.heroes.amber - sent.state.heroes.amber).toBe(
+      human.raidWon + Math.floor(killed / human.killsPerAmber),
+    );
+    const held = pair(20, 60);
+    const tried = send(held.a, held.d, 20);
+    if (!tried.ok) throw new Error("envoi attendu");
+    const repelled = resolveDuel({
+      attack: "x",
+      attacker: tried.state,
+      defender: held.d,
+      helpers: [],
+    });
+    const attackers = repelled.summary?.attackerLost ?? 0;
+    expect(repelled.defender.state.heroes.amber - held.d.heroes.amber).toBe(
+      human.defenseWon + Math.floor(attackers / human.killsPerAmber),
+    );
   });
 
   it("attraper la bulle pendant la fenêtre renforce l'attaque", () => {

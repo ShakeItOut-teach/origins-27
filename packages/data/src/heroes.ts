@@ -75,6 +75,14 @@ const RaritySchema = z.strictObject({
   guaranteedPercent: percent,
 });
 
+/** L'ambre d'un genre d'adversaire : une attaque gagnée, une attaque repoussée, les cellules tuées. */
+const AmberFoeSchema = z.strictObject({
+  raidWon: nonNegativeInt,
+  defenseWon: nonNegativeInt,
+  /** Une ambre par tant de cellules ennemies tuées, en attaque comme en défense. */
+  killsPerAmber: positiveInt,
+});
+
 const HeroRulesShape = z.strictObject({
   heroes: z.strictObject(
     Object.fromEntries(HERO_IDS.map((id) => [id, HeroSchema])) as Record<HeroId, typeof HeroSchema>,
@@ -106,17 +114,28 @@ const HeroRulesShape = z.strictObject({
   movementPercent: percent,
   /** Les tâches du jour : un coffre chacune, et un de plus quand toutes sont faites. */
   daily: z.strictObject({ perQuest: nonNegativeInt, allDone: nonNegativeInt }),
-  /** L'ambre gagnée au combat : plus contre les autres organismes que contre les proies. */
+  /**
+   * L'ambre gagnée au combat : un peu sur une proie, plus sur un organisme simulé, plus encore sur
+   * une autre espèce humaine (« grossièrement plus sur les enemies PVP »).
+   */
   amber: z.strictObject({
     huntWon: nonNegativeInt,
-    raidWon: nonNegativeInt,
-    defenseWon: nonNegativeInt,
-    /** Une ambre par tant de cellules ennemies tuées, en attaque comme en défense. */
-    killsPerAmber: positiveInt,
+    simulated: AmberFoeSchema,
+    human: AmberFoeSchema,
   }),
 });
 
 type HeroRules = z.input<typeof HeroRulesShape>;
+
+/** L'adversaire le plus payant : plus d'ambre par victoire, une ambre pour moins de cellules tuées. */
+function humanPaysMore(rules: HeroRules): boolean {
+  const { simulated, human } = rules.amber;
+  return (
+    human.raidWon > simulated.raidWon &&
+    human.defenseWon > simulated.defenseWon &&
+    human.killsPerAmber < simulated.killsPerAmber
+  );
+}
 
 export const HeroRulesSchema = HeroRulesShape.refine(
   (rules) => sums(rules, "cellsPercent") === 100,
@@ -126,7 +145,8 @@ export const HeroRulesSchema = HeroRulesShape.refine(
   .refine((rules) => rules.rarities.common.guaranteedPercent === 0, "garanti : Peu commun au moins")
   .refine((rules) => everyRarityHasHero(rules), "chaque rareté a ses héros")
   .refine((rules) => climbs(rules), "chaque rareté est plus forte et plus rare que la précédente")
-  .refine((rules) => rules.amber.raidWon > rules.amber.huntWon, "plus d'ambre contre un ennemi");
+  .refine((rules) => rules.amber.simulated.raidWon > rules.amber.huntWon, "plus sur un ennemi")
+  .refine((rules) => humanPaysMore(rules), "plus d'ambre contre une espèce humaine");
 
 function sums(rules: HeroRules, key: "cellsPercent" | "guaranteedPercent"): number {
   return HERO_RARITIES.reduce((sum, rarity) => sum + rules.rarities[rarity][key], 0);
@@ -285,5 +305,9 @@ export const HEROES = HeroRulesSchema.parse({
   devourPercent: 25,
   movementPercent: 50,
   daily: { perQuest: 1, allDone: 1 },
-  amber: { huntWon: 5, raidWon: 15, defenseWon: 10, killsPerAmber: 5 },
+  amber: {
+    huntWon: 5,
+    simulated: { raidWon: 15, defenseWon: 10, killsPerAmber: 5 },
+    human: { raidWon: 30, defenseWon: 20, killsPerAmber: 2 },
+  },
 } satisfies HeroRules);

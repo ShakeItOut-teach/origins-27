@@ -216,6 +216,8 @@ export type GameEvent =
       readonly boosts: number;
       readonly cancelled: boolean;
       readonly battle?: Battle;
+      /** Un duel contre une autre espèce humaine (ADR 0135 : il rapporte plus d'ambre). */
+      readonly versus?: true;
     }
   /** Un rival a attaqué le joueur et a été repoussé. */
   | { readonly type: "migrated"; readonly at: number; readonly zone: number }
@@ -352,6 +354,8 @@ export type GameEvent =
       /** Cellules filles perdues en défendant. */
       readonly troopsLost: number;
       readonly battle: Battle;
+      /** Repoussée face à une autre espèce humaine (ADR 0135 : elle rapporte plus d'ambre). */
+      readonly versus?: true;
     }
   /** Le rival annoncé n’est pas venu : son groupe a fait demi-tour, sans combat (ADR 0105). */
   | {
