@@ -243,9 +243,14 @@ function oneByOne(absence: Absence, extra: Extra = NO_EXTRA): Step {
 }
 
 /**
- * Les empreintes ci-dessous ont été refaites une fois, le 19/12/2026, pour les cinq tâches du jour
- * (ADR 0135) : le tirage des quêtes change la sauvegarde. Avec trois tâches, elles redonnaient
- * exactement celles d'avant, ce qui prouve que le rattrapage des naissances n'a pas changé.
+ * Les empreintes ci-dessous ont été refaites deux fois, le 19/12/2026 (ADR 0135).
+ * - Pour les cinq tâches du jour : le tirage des quêtes change la sauvegarde. Avec trois tâches,
+ *   elles redonnaient exactement celles d'avant : le rattrapage des naissances n'avait pas changé.
+ * - Pour le retrait de l'Emballeur et de l'Estomac : 17 des 60 empreintes de `richAbsences`
+ *   changent avec les nouveaux chiffres de `balance.ts` (protéines des prédateurs, prix et durées
+ *   des rangs), qui changent ce que la cellule produit et paie pendant l'absence.
+ * La propriété plus bas tient toujours : rattraper en une fois ou naissance par naissance donne
+ * exactement le même état.
  */
 describe("rattraper les naissances : le résultat d'avant, figé", () => {
   it(

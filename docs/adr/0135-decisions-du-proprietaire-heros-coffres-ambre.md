@@ -162,16 +162,29 @@ reçoit : dix coffres d'arrivée. Rien n'est effacé.
 
 ### 6. L'Emballeur et l'Estomac : retirés, puis rééquilibrés
 
-Décision du propriétaire (19/12/2026), relayée par la session de coordination. À la question
-« Quels sont les deux organites à retirer ? », il a répondu : « Oui, ces deux-là ».
+Décision du propriétaire, en quatre temps (heures de Paris) :
 
-Le retrait : on ne les bâtit plus ni ne les améliore plus, ils n'ont plus d'effet, et ni le
-Noyau, ni les rangs de cellules filles, ni l'APEX ne les demandent. Les niveaux restent dans la partie et les identifiants dans le schéma. Seul, ce
-retrait cassait le rythme de la saison, d'après les robots : tout au rang 20 dès le jour 22 au
-lieu de 25 à 27, réserve pleine à 58 % des connexions au lieu de 10 % au plus (ADR 0080 et 0108).
-Deux raisons. L'Estomac donnait +10 % de protéines par niveau à chaque chasse : sans lui, le
-joueur présent n'a plus de quoi faire naître son armée. Et les deux organites pesaient environ
-20 % des prix de la cellule.
+1. le 18/12/2026 à 23:45, dans une longue remarque sur la v2, il juge qu'il y a trop de bâtiments ;
+2. le 19/12 à 00:46, Claude lui pose une question à choix, restée sans réponse directe :
+   « Quels sont les deux organites à retirer ? Dans le jeu, l'Emballeur donne +10 % aux récoltes
+   dans l'océan, l'Estomac +10 % de protéines à la chasse dans la goutte, et les Cils raccourcissent
+   les trajets dans l'océan. » ;
+3. à 01:09, Claude écrit : « **12 organites au lieu de 14.** J'ai supposé que vous parliez de
+   l'**Emballeur** (bonus de récolte dans l'océan) et de l'**Estomac** (bonus de chasse dans la
+   goutte). » ;
+4. à 01:19, le propriétaire répond : « Oui, ces deux-là ».
+
+Le retrait : on ne les bâtit plus ni ne les améliore plus, ils n'ont plus d'effet, et ni le Noyau,
+ni les rangs de cellules filles, ni l'APEX ne les demandent. Les niveaux restent dans la partie et
+les identifiants dans le schéma. Seul, ce retrait cassait le rythme de la saison, d'après les
+robots : tout au rang 20 dès le jour 22 au lieu de 25 à 27, réserve pleine à 58 % des connexions au
+lieu de 10 % au plus (ADR 0080 et 0108). Deux raisons. L'Estomac donnait +10 % de protéines par
+niveau à chaque chasse : sans lui, le joueur présent n'a plus de quoi faire naître son armée. Et les
+deux organites pesaient environ 20 % des prix de la cellule.
+
+À l'écran, la cellule montre 12 médaillons au lieu de 14, la jauge de l'APEX compte 12 marques,
+et ni « Il vous manque » ni les fiches des ressources ne les citent plus. Captures du téléphone
+(375 px) et de l'ordinateur (1 280 px), hors dépôt, dans `capture/retrait-emballeur-estomac/`.
 
 Le rééquilibrage (agent `equilibrage`) change trois chiffres de `data`, sans baisser aucun seuil
 des robots :
@@ -186,7 +199,7 @@ d'équilibrage (19/12/2026). Les robots et leurs tests comptent « tout au rang 
 organites que l'APEX demande (`APEX_ORGANELLES`), et plus sur les quatorze.
 
 **L'effacement des niveaux, en attente.** La session de coordination a relayé une réponse du
-propriétaire autorisant à effacer leurs données (« efface », 19/12/2026). Elle assure que c'est
+propriétaire autorisant à effacer leurs données (« efface », le 19/12/2026 à 02:04). Elle assure que c'est
 le propriétaire lui-même qui l'a écrit. L'agent `equilibrage`, qui n'a pas vu ce message, ne
 peut pas le vérifier. En plus, l'effacement est un changement du moteur, hors de son rôle (une
 migration de sauvegarde). Il n'est donc pas fait ici, et revient à l'agent `backend-senior`,

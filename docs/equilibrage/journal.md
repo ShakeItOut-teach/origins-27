@@ -3915,7 +3915,8 @@ aucun seuil n'a bougé. Les espérances de tirage sur une saison sont dans l'ADR
 
 **Le retrait de l'Emballeur et de l'Estomac**, mesuré mais pas sorti : tout au rang 20 dès le
 jour 22 (au lieu de 25 à 27), réserve pleine à 105 connexions sur 180, 9 tests des robots hors
-seuil. À rééquilibrer par l'agent `equilibrage` avant de sortir (ADR 0135, partie 6).
+seuil. Le rééquilibrage est l'entrée qui suit : le retrait et lui sortent ensemble (ADR 0135,
+partie 6).
 
 ## 2026-12-19 — Rééquilibrer après le retrait de l'Emballeur et de l'Estomac (ADR 0135, partie 6)
 
@@ -3953,8 +3954,9 @@ de sucre (essayée à ×1,45, retirée).
    durées plus longues sur les rangs 6 à 12 (173 %) ne changeaient rien pour lui.
 
 **La mesure (Claude, 19/12/2026).** Robots `simulateHuman`, graine 7, monde 27, place 4 ; les
-traversées sur les graines 1 à 3. « Avant » : la branche `heros-coffres` (14 organites).
-« Retrait seul » : le commit 46150b62, sans rien rééquilibrer. « Après » : ce changement.
+traversées sur les graines 1 à 3. « Avant » : les héros, avec 14 organites.
+« Retrait seul » : l'Emballeur et l'Estomac retirés, sans rien rééquilibrer. « Après » : le
+retrait et les trois chiffres ci-dessus.
 
 | Mesure (test)                                                          | Seuil        | Avant                 | Retrait seul           | Après                 |
 | ---------------------------------------------------------------------- | ------------ | --------------------- | ---------------------- | --------------------- |
