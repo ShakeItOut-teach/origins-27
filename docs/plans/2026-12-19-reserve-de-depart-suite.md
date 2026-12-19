@@ -9,6 +9,9 @@ hors de ce changement.
 
 ## RD-01 — La réserve de départ se dit à l'écran
 
+**Fait** (ADR 0141) : la ligne de la fiche d'une ressource et l'annonce du jour 10 dans le
+repère des événements (`packages/client/src/game/startReserve.ts`).
+
 - **Rôle :** `interface-senior`
 - **Quoi :** du jour 1 au jour 10, la fiche de la ressource dit, en une ligne, que la réserve
   garde sept heures de production en plus jusqu'à la fin du jour 10 (« +7 h de production

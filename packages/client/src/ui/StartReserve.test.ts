@@ -76,7 +76,8 @@ describe("l'annonce de la veille, dans le repère des événements (ADR 0141, RD
       'data-testid="rail-events"',
     );
     expect(eventsItem(props)?.wake).toBe("reserveEnd");
-    expect(opened(props)).toContain('data-testid="reserve-end-notice"');
+    // Un simple paragraphe, sans le cadre pointillé de ce qui se touche ou s'éteint (G-46).
+    expect(opened(props)).toContain('<p class="sheet-role" data-testid="reserve-end-notice">');
     expect(opened(props)).toContain("Demain, votre réserve revient à sa taille ordinaire.");
   });
 

@@ -181,7 +181,7 @@ export function eventsItem(props: Props): RailItem | null {
     body: () => (
       <>
         {reserveEnd !== null && (
-          <p className="season-next" data-testid="reserve-end-notice">
+          <p className="sheet-role" data-testid="reserve-end-notice">
             {reserveEnd}
           </p>
         )}
