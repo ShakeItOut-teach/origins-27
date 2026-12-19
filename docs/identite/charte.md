@@ -152,8 +152,8 @@ Les aperçus sont dans l'artefact « Design System ». Les règles :
 | Signe de marge       | Dans un journal, un signe dit l'issue avant les mots, par sa **forme** autant que sa couleur : disque plein (gagné), losange vide (perdu), anneau (récolte).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | Bandeaux latéraux    | Sur un écran large (1100 px et plus), deux bandeaux verticaux qui ne défilent pas : à gauche la colonne des onglets, à droite la cellule en petit (la toucher y ramène) puis les accès du moment. Sur la carte, l'océan prend tout l'écran et passe sous la colonne ; ses boutons se rangent à côté. Au téléphone ils n'existent pas : la barre des onglets est en bas. Changer d'onglet rouvre chaque page là où on l'avait laissée ; la cellule, toujours en haut (ADR 0067).                                                                                                                                                                                                                                                                                                                                                                                |
 | Fiche                | Feuille de papier patiné qui monte du bas, filet double en haut, titre en Spectral gras. Jamais d'ombre dessous.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| Planche noire        | Disque noir, double filet, cercle gradué ; trait couleur d'os ; échelle « 10 µm ». Autour, sur le papier, une couronne graduée à l'encre : un trait fin tous les 2°, un trait long tous les 10° (`--plate-ring-fine`, `--plate-ring-long`). Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. » ; sous la goutte, « Fig. 2. — Vue dans une goutte de notre environnement proche. ». La goutte et le microscope ont la même taille et la même place à l'écran : changer d'onglet ne fait pas sauter la cellule (ADR 0097).                                                                                                                                                                                                                                                                                                                    |
-| Médaillon d'organite | Rond de 48 px sur la planche, filet couleur d’os, pictogramme gravé de 40 px (§ 7). **Son niveau se lit d'un coup d'œil** : une petite étiquette de papier accrochée en bas. Le Noyau, au centre, est un double cercle transparent : on voit le noyau gravé à travers. **Le toucher mène à ce que l'organite abrite** (ADR 0125) : sa page (le Plasmide aux évolutions, la Paroi à la défense, les Cils, l'appareil de Golgi et le Lysosome à la carte…), sous son bandeau d'arrivée. Sans page ouverte, ou pas encore bâti, il ouvre sa fiche.                                                                                                                                                                                                                                                                                                                |
+| Planche noire        | Disque noir, double filet, cercle gradué ; trait couleur d'os ; échelle « 10 µm ». Autour, sur le papier, une couronne graduée à l'encre : un trait fin tous les 2°, un trait long tous les 10° (`--plate-ring-fine`, `--plate-ring-long`). Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. » ; sous la goutte, « Fig. 2. — Vue dans une goutte de notre environnement proche. ». La goutte et le microscope ont la même taille et la même place à l'écran : changer d'onglet ne fait pas sauter la cellule (ADR 0097). Une fois les organites ouverts, la planche de la Cellule est posée au milieu de la lame et en prend les 4 cases sur 6 : elle est alors plus petite que la goutte (ADR 0134).                                                                                                                                       |
+| Médaillon d'organite | Sur la lame de la Cellule (ADR 0134), un rond de papier posé sur une case du tour de la grille, à la taille de la case, filet couleur d’os ; dedans, la gravure de l'organite (§ 7), son lavis s'il en a un ; un organite en chantier montre sa gravure pâle qui s'encre au rythme du minuteur. **Son niveau se lit d'un coup d'œil** : une petite étiquette de papier accrochée en bas. Le Noyau reste au centre de la cellule : un double cercle transparent, son pictogramme gravé de 40 px, on voit le noyau gravé à travers. **Le toucher mène à ce que l'organite abrite** (ADR 0125) : sa page (le Plasmide aux évolutions, la Paroi à la défense, les Cils, l'appareil de Golgi et le Lysosome à la carte…), sous son bandeau d'arrivée. Sans page ouverte, ou pas encore bâti, il ouvre sa fiche.                                                     |
 | Bandeau d'arrivée    | En haut de la page où mène un organite touché (ADR 0125, ADR 0128), un bouton discret aussi large que la page, le « ? » de l'aide à sa droite (ouverte, sa phrase passe dessous, sur toute la largeur) : son pictogramme de 32 px, son nom, son niveau sur une étiquette, et « Améliorer » souligné à droite (« Ouvrir » au plus haut niveau). Le toucher ouvre la fiche de l'organite. Il n'est là qu'en arrivant de l'organite : changer d'onglet ou de rubrique le retire, et la page recommence par son contenu. Sur la carte, il se pose en bas, juste au-dessus de la barre des onglets, à la largeur de la rangée des rubriques ; les boutons du bas de l'océan montent d'autant (ADR 0130).                                                                                                                                                            |
 
 ## 7. Illustration
@@ -208,6 +208,15 @@ cellules filles de son armée se montrent alors **deux fois plus petites** : 16,
 rang à côté d'elles, jamais dessus. C'est la seule icône qui n'est pas gravée par `engrave.ts`
 (écart voulu à G-01, G-04, G-05 et G-06). Sur la planche noire, sa gravure est cernée d'un trait net
 couleur d'os, sans flou (choix du propriétaire : « 2, cerne couleur d'os »).
+
+**Les organites sur la lame** (ADR 0134) : une gravure par organite, faite par le propriétaire
+avec Gemini et ChatGPT, dans le style d'atlas de cette section, sur fond blanc. Le fond blanc est
+rendu transparent et l'image est écrite en WebP, réduite à 192 points (de 9 à 16 Ko chacune),
+dans `packages/client/public/organites/organite-<id>.webp` (chemin dans
+`src/game/slideGravure.ts`). Les originaux sont hors du dépôt, dans `refonte-ux\gravures\`, avec
+l'outil de nettoyage (`refonte-ux\gravures\nettoyer-lot.cjs`). Ce sont, avec l'APEX en unité, les
+seules icônes qui ne sont pas gravées par `engrave.ts`, et seulement sur la lame (écart voulu à
+G-01, G-04 et G-05).
 
 Sur la planche noire, on inverse : trait couleur d'os, pas de hachures pleines, du pointillé,
 et un lavis très léger par organite (gomme-gutte pour la mitochondrie, bleu de Prusse pour la
@@ -415,30 +424,31 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 
 ## 11. Où sont les choses
 
-| Quoi                                  | Où                                                                                               |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Jetons (couleurs, polices, filets)    | `packages/client/src/theme/tokens.css`                                                           |
-| Les mêmes, pour les outils            | `docs/identite/jetons.json`                                                                      |
-| Styles des écrans                     | `packages/client/src/theme/app.css`                                                              |
-| Couronne et légende de la planche     | `packages/client/src/theme/plate.css`                                                            |
-| Effets et leurs durées                | `packages/client/src/theme/motion.css`                                                           |
-| Figures gravées des pages             | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)        |
-| Dessin de la cellule dans le jeu      | `packages/client/src/cell/draw.ts`                                                               |
-| Dessin des cartes dans le jeu         | `packages/client/src/cell/MapCanvas.tsx`, `OceanCanvas.tsx`, `oceanLife.ts`                      |
-| Teintes de la planche noire (PixiJS)  | `packages/client/src/cell/plate.ts`                                                              |
-| Pictogrammes des organites            | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                    |
-| Signes des ressources et des proies   | `packages/client/src/ui/icons.tsx`                                                               |
-| Silhouettes des cellules filles       | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)         |
-| Signes du Centrosome                  | `packages/client/src/game/glyphsTroopStats.ts`, montrés par `ui/TroopFigure.tsx` (ADR 0131)      |
-| Cellules filles en route sur la carte | `packages/client/src/ui/TroopMarch.tsx`, réglées par `game/troopMarch.ts` (ADR 0107)             |
-| Outils de gravure                     | `scripts/identite/`                                                                              |
-| Figures des lignées d'APEX (jeu)      | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)        |
-| Gravures des lignées (film)           | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                        |
-| Icônes                                | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`)                            |
-| Page de présentation                  | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`) |
-| Vidéo de présentation                 | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)           |
-| Pourquoi cette direction              | `docs/adr/0014-identite-atlas.md`                                                                |
-| Les trois directions comparées        | <https://claude.ai/artifact/WMAvYRoCHWkF6YzwC67mUr>                                              |
+| Quoi                                  | Où                                                                                                    |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Jetons (couleurs, polices, filets)    | `packages/client/src/theme/tokens.css`                                                                |
+| Les mêmes, pour les outils            | `docs/identite/jetons.json`                                                                           |
+| Styles des écrans                     | `packages/client/src/theme/app.css`                                                                   |
+| Couronne et légende de la planche     | `packages/client/src/theme/plate.css`                                                                 |
+| Effets et leurs durées                | `packages/client/src/theme/motion.css`                                                                |
+| Figures gravées des pages             | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)             |
+| Dessin de la cellule dans le jeu      | `packages/client/src/cell/draw.ts`                                                                    |
+| Dessin des cartes dans le jeu         | `packages/client/src/cell/MapCanvas.tsx`, `OceanCanvas.tsx`, `oceanLife.ts`                           |
+| Teintes de la planche noire (PixiJS)  | `packages/client/src/cell/plate.ts`                                                                   |
+| Pictogrammes des organites            | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                         |
+| Signes des ressources et des proies   | `packages/client/src/ui/icons.tsx`                                                                    |
+| Silhouettes des cellules filles       | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)              |
+| Signes du Centrosome                  | `packages/client/src/game/glyphsTroopStats.ts`, montrés par `ui/TroopFigure.tsx` (ADR 0131)           |
+| Cellules filles en route sur la carte | `packages/client/src/ui/TroopMarch.tsx`, réglées par `game/troopMarch.ts` (ADR 0107)                  |
+| Outils de gravure                     | `scripts/identite/`                                                                                   |
+| Figures des lignées d'APEX (jeu)      | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)             |
+| Gravures des organites (la lame)      | `packages/client/public/organites/` (ADR 0134 ; originaux dans `refonte-ux\gravures\`, hors du dépôt) |
+| Gravures des lignées (film)           | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                             |
+| Icônes                                | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`)                                 |
+| Page de présentation                  | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`)      |
+| Vidéo de présentation                 | `packages/client/public/decouvrir/origins27.webm` (faite par `scripts/make-video.cjs`)                |
+| Pourquoi cette direction              | `docs/adr/0014-identite-atlas.md`                                                                     |
+| Les trois directions comparées        | <https://claude.ai/artifact/WMAvYRoCHWkF6YzwC67mUr>                                                   |
 
 ## 12. Présenter le jeu
 
@@ -496,7 +506,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   côté : ni pour les petites icônes de 20 et 24 px, gravées comme les grandes (choix 1A), ni pour les
   médaillons des organites sur la cellule, gravés comme les onglets, en couleur d'os (choix 2A). Deux
   exceptions, voulues par le propriétaire : l'APEX en unité de combat, qui est sa gravure réduite
-  (ADR 0116), et les organites posés sur la lame de la Cellule, montrés par sa gravure à la taille
+  (ADR 0116), et les organites posés sur la lame de la Cellule, montrés par leur gravure à la taille
   de leur case (ADR 0134 ; partout ailleurs, leur pictogramme). — _Machine, à construire._
 - **G-02 — Jamais de dessin écrit dans un écran.** Aucun `<svg>`, `<path>`, `<circle>`… dans un
   composant de `src/ui/` ou dans `App.tsx`, hors des fichiers de la famille : `ui/Glyph.tsx`

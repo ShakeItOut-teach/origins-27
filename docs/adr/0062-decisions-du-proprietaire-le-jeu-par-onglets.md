@@ -2,7 +2,8 @@
 
 Date : 2026-12-04 · État : acceptée (accord du propriétaire du 04/12/2026) · la place de la rangée
 des rubriques, qu'il ne disait pas, est fixée par l'ADR 0130 : en haut, fixe, au même pixel et à la
-même largeur sur toutes les pages, carte comprise
+même largeur sur toutes les pages, carte comprise · sa décision 1 (« Sept onglets ») est remplacée
+par l'ADR 0134 : cinq onglets (Cellule, Carte, Héros, Récits, Plus)
 
 ## Contexte
 
