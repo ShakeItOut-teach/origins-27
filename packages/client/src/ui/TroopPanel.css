@@ -200,7 +200,7 @@
 }
 
 .troop-pick:focus-visible {
-  outline: 3px solid var(--prussian);
+  outline: 2px solid var(--accent);
   outline-offset: -3px;
 }
 

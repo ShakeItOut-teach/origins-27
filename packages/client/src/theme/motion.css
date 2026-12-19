@@ -1,35 +1,28 @@
 /*
- * Le mouvement de l'atlas (charte, § 8 et ADR 0064) : chaque effet a sa durée et sa courbe,
+ * Le mouvement (charte, § 8 et ADR 0064) : chaque effet a sa durée et sa courbe,
  * prises dans tokens.css. Rien ne rebondit, rien ne clignote ; « Réduire les animations »
  * coupe chacun d'eux.
  */
 
 /*
  * L'alerte : quand la cellule est menacée ou vient d'être frappée, la page s'encadre d'un
- * double filet de garance, comme une planche marquée en marge. Il reste tant que dure la
- * menace, sans clignoter et sans halo (ADR 0064).
+ * filet corail. Il reste tant que dure la menace, sans clignoter et sans halo (ADR 0064, 0138).
  */
 .alarm {
   position: fixed;
   inset: 0;
   z-index: var(--layer-alarm);
   pointer-events: none;
-  box-shadow:
-    inset 0 0 0 3px var(--madder),
-    inset 0 0 0 5px var(--paper),
-    inset 0 0 0 6.5px var(--madder);
+  box-shadow: inset 0 0 0 3px var(--coral);
   animation: fade var(--dur-appear) var(--ease-enter);
 }
 
 /*
- * Une attaque annoncée (ADR 0102, choix 15A) : le même double filet, épais, de l'annonce jusqu'au
+ * Une attaque annoncée (ADR 0102, choix 15A) : le même filet, épais, de l'annonce jusqu'au
  * combat. Le Léviathan et le coup reçu gardent le filet fin.
  */
 .alarm.is-attack {
-  box-shadow:
-    inset 0 0 0 6px var(--madder),
-    inset 0 0 0 9px var(--paper),
-    inset 0 0 0 11px var(--madder);
+  box-shadow: inset 0 0 0 6px var(--coral);
 }
 
 /*
@@ -44,8 +37,7 @@
   0% {
     transform: translateX(0);
     box-shadow:
-      0 0 0 3px var(--paper),
-      0 0 0 6px var(--madder),
+      0 0 0 3px var(--coral),
       var(--plate-shade);
   }
 
