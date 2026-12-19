@@ -264,7 +264,8 @@ describe("monter un héros, en dévorer un", () => {
 
   it("le dévoreur garde le quart de la force du dévoré ; le dévoré disparaît, et sa place se vide", () => {
     const owned = { "heros-limule": OWN, "heros-megalodon": { level: 5, stars: 2, absorbed: 0 } };
-    const state = tier4({ owned, offense: "heros-megalodon", defense: "heros-limule" });
+    const cells = { ...newHeroes().cells, "heros-megalodon": 120 };
+    const state = tier4({ owned, cells, offense: "heros-megalodon", defense: "heros-limule" });
     const eaten = heroPower("heros-megalodon", { level: 5, stars: 2, absorbed: 0 });
     const result = play(
       state,
@@ -277,6 +278,8 @@ describe("monter un héros, en dévorer un", () => {
     expect(result.state.heroes.owned["heros-limule"]?.absorbed).toBe(Math.trunc(eaten / 4));
     expect(result.state.heroes.offense).toBeNull();
     expect(result.state.heroes.defense).toBe("heros-limule");
+    // Ses cellules réunies vers une prochaine copie restent : elles pourront le reformer (à valider).
+    expect(result.state.heroes.cells["heros-megalodon"]).toBe(120);
     const self = { type: "devourHero", eater: "heros-limule", eaten: "heros-limule" } as const;
     expect(play(state, self, T0 + 1)).toMatchObject({ error: "sameHero" });
     const ghost = { type: "devourHero", eater: "heros-limule", eaten: "heros-mosasaure" } as const;

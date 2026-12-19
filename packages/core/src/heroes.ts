@@ -152,7 +152,10 @@ export function levelUpHero(state: PlayerState, hero: HeroId): Outcome {
   };
 }
 
-/** Un héros en dévore un autre : il garde une part de sa force ; l'autre disparaît. */
+/**
+ * Dévorer un héros : le dévoreur garde une part de sa force, le dévoré disparaît avec ses niveaux
+ * et ses étoiles. Ses cellules réunies vers une prochaine copie restent (choix à valider, ADR 0135).
+ */
 export function devourHero(state: PlayerState, eater: HeroId, eaten: HeroId): Outcome {
   const heroes = state.heroes;
   const big = heroes.owned[eater];
