@@ -7,7 +7,7 @@
  * l'Estomac, retirés du jeu (ADR 0136, `withoutRetired`).
  */
 import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
-import type { OrganelleId } from "@o27/data";
+import type { OrganelleId, ResourceId } from "@o27/data";
 import { contestTheme } from "./contest";
 import { playerScore } from "./power";
 import { levelCost, levelDuration, topLevel } from "./stats";
@@ -144,7 +144,11 @@ function refund(state: PlayerState): Price {
   };
 }
 
-/** Sans chantier en cours, le premier de la file démarre : la file ne reste jamais bloquée (B-28). */
+/**
+ * Sans chantier en cours, le premier de la file démarre. Le moteur ne fait démarrer le suivant
+ * qu'à la fin d'un chantier (`startNext`, advance.ts) : une file sans chantier en cours
+ * resterait bloquée.
+ */
 function startQueued(state: PlayerState): PlayerState {
   const [next, ...rest] = state.buildQueue;
   if (state.construction !== null || next === undefined) return state;
@@ -153,6 +157,19 @@ function startQueued(state: PlayerState): PlayerState {
     ...state,
     buildQueue: rest,
     construction: { organelle: next.organelle, toLevel: next.toLevel, endsAt, helped: false },
+  };
+}
+
+/** Une réserve et ce qui y est rendu, sans dépasser un entier sûr (règle B-31). */
+function withRefund(
+  resources: Readonly<Record<ResourceId, number>>,
+  back: Price,
+): Record<ResourceId, number> {
+  const add = (amount: number, more: number) => Math.min(Number.MAX_SAFE_INTEGER, amount + more);
+  return {
+    ...resources,
+    sugar: add(resources.sugar, back.sugar),
+    bricks: add(resources.bricks, back.bricks),
   };
 }
 
@@ -170,13 +187,14 @@ function keptContest(before: PlayerState, after: PlayerState): PlayerState["cont
  * version 28 (ADR 0136, accord du propriétaire : « efface ») : leurs niveaux passent à 0, cliché
  * de présence compris ; ce qui les visait au chantier et dans la file en est retiré et rendu en
  * entier, comme au retrait d'un chantier de la file (`unqueue`), sans dépasser un entier sûr.
+ * Le cliché de présence reçoit le même remboursement : le bilan du retour ne le compte pas comme
+ * gagné pendant l'absence.
  * Rien d'autre ne change. Une partie de la version 28 ou plus récente n'est jamais retouchée :
  * l'effacement ne se fait qu'une fois.
  */
 export function withoutRetired(version: number, state: PlayerState): PlayerState {
   if (version >= FIRST_VERSION_WITHOUT_RETIRED) return state;
   const back = refund(state);
-  const add = (amount: number, more: number) => Math.min(Number.MAX_SAFE_INTEGER, amount + more);
   const current = state.construction;
   const undo = state.undo;
   const cleared: PlayerState = {
@@ -185,12 +203,12 @@ export function withoutRetired(version: number, state: PlayerState): PlayerState
     presence:
       state.presence === null
         ? null
-        : { ...state.presence, organelles: withoutRetiredLevels(state.presence.organelles) },
-    resources: {
-      ...state.resources,
-      sugar: add(state.resources.sugar, back.sugar),
-      bricks: add(state.resources.bricks, back.bricks),
-    },
+        : {
+            ...state.presence,
+            resources: withRefund(state.presence.resources, back),
+            organelles: withoutRetiredLevels(state.presence.organelles),
+          },
+    resources: withRefund(state.resources, back),
     construction: current !== null && isRetired(current.organelle) ? null : current,
     buildQueue: state.buildQueue.filter((entry) => !isRetired(entry.organelle)),
     // Le prix noté pour un chantier retiré vient d'être rendu : plus rien à annuler.

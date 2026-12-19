@@ -5,8 +5,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { BALANCE, RETIRED_ORGANELLES } from "@o27/data";
-import { deserializeState, serializeState } from "./index";
-import { SAVE_V27_RETIRED } from "./saves.fixture";
+import { deserializeState, serializeState, summarizeAbsence } from "./index";
+import { SAVE_V27, SAVE_V27_RETIRED } from "./saves.fixture";
 import { levelCost, levelDuration, topLevel } from "./stats";
 
 type Raw = Record<string, unknown> & {
@@ -74,12 +74,32 @@ describe("l'Emballeur et l'Estomac quittent les sauvegardes (ADR 0136)", () => {
     expect(without(after.organelles)).toEqual(without(before.organelles));
     const presence = (save: Raw) => save.presence as Record<string, unknown>;
     expect(without(presence(after).organelles)).toEqual(without(presence(before).organelles));
-    expect({ ...presence(after), organelles: null }).toEqual({
+    // Le cliché de présence ne change que par ses organites et le remboursement (testé à part).
+    expect({ ...presence(after), organelles: null, resources: null }).toEqual({
       ...presence(before),
       organelles: null,
+      resources: null,
     });
     // Le fond de la réserve ne bouge pas : seules les ressources payées reviennent.
     expect(after.resources.proteins).toBe(before.resources.proteins);
+  });
+
+  it("le bilan du retour ne compte pas le remboursement comme un gain de l'absence", () => {
+    // La même partie sans les deux organites : son bilan ne doit pas changer d'un sou.
+    const plain = deserializeState(SAVE_V27);
+    const erased = deserializeState(SAVE_V27_RETIRED);
+    const flows = (state: typeof plain) => {
+      const { gained, lost } = summarizeAbsence(state, state);
+      return { gained, lost };
+    };
+    expect(flows(erased)).toEqual(flows(plain));
+    // Le cliché de présence reçoit le même remboursement que la réserve.
+    const before = raw();
+    const presence = before.presence as { resources: Raw["resources"] };
+    expect(erased.presence?.resources.sugar).toBe(
+      presence.resources.sugar + erased.resources.sugar - before.resources.sugar,
+    );
+    expect(erased.presence?.resources.proteins).toBe(presence.resources.proteins);
   });
 
   it("relue deux fois, la partie n'est remboursée qu'une fois", () => {
