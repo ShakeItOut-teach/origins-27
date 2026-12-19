@@ -72,19 +72,10 @@
   opacity: 0.3;
 }
 
-/* Le chantier vivant : la gravure s'encre de haut en bas, un trait de plume à son bord. */
+/* Le chantier vivant : la gravure s'encre de haut en bas, sans trait au bord (épuré, ADR 0137). */
 .slide-ink {
   background: var(--gravure) center / contain no-repeat;
   clip-path: inset(0 0 calc((1 - var(--done, 0)) * 100%) 0);
-}
-
-.slide-ink::after {
-  content: "";
-  position: absolute;
-  top: calc(var(--done, 0) * 100%);
-  right: 0;
-  left: 0;
-  border-top: 1.5px solid var(--ink);
 }
 
 /* Le niveau, sur son étiquette de papier (G-06). */

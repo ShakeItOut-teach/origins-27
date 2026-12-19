@@ -117,8 +117,9 @@ réduisant la planche.
   « réduire les animations ») ; elle reste au milieu de la lame, vivante. Les médaillons, eux, ne
   bougent pas : ce sont des repères à lire (G-51).
 - **Le chantier vivant** : un organite en chantier montre sa gravure pâle qui s'encre de haut en
-  bas au rythme de son minuteur, un trait de plume au bord. Rien n'y est animé : le dessin suit le
-  temps à chaque seconde, comme le minuteur.
+  bas au rythme de son minuteur (le trait de plume qui la bordait est retiré par l'ADR 0137, à la
+  demande du propriétaire). Rien n'y est animé : le dessin suit le temps à chaque seconde, comme le
+  minuteur.
 
 ### 3. Arranger : la place, le lavis, le fond
 
