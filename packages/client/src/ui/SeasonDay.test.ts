@@ -36,7 +36,7 @@ const disk = (
 
 describe("l'en-tête sur une seule ligne à 375 px", () => {
   it("la ligne du jour va jusqu'aux boutons présents, pas jusqu'à quatre boutons supposés", () => {
-    const css = disk.readFileSync(new URL("../theme/app.css", import.meta.url), "utf8");
+    const css = disk.readFileSync(new URL("./SeasonDay.css", import.meta.url), "utf8");
     const rule = /\n\.season-day \{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(rule).toContain("var(--top-buttons)");
     expect(rule).not.toContain("4 * 44px");
