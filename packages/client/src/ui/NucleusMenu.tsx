@@ -61,8 +61,12 @@ export function NucleusMenu({ lang, entries, anchor, onChoose, onClose }: Props)
     const screen = { width: window.innerWidth, height: window.innerHeight };
     const size = { width: node.offsetWidth, height: node.offsetHeight };
     setSpot(menuSpot(anchor.getBoundingClientRect(), size, screen));
-    node.querySelector("button")?.focus();
   }, [anchor]);
+  // Posé, il se voit : le focus va à sa première entrée (caché, rien ne le prend).
+  const placed = spot !== null;
+  useEffect(() => {
+    if (placed) menu.current?.querySelector("button")?.focus();
+  }, [placed]);
   useCloseAway(menu, onClose);
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
     const items = [...(menu.current?.querySelectorAll("button") ?? [])];
