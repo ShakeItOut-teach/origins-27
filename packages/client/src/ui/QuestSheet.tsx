@@ -18,8 +18,9 @@ function inUnits(quest: Quest, value: number): number {
 }
 
 /**
- * Les quêtes du jour : trois qui rappellent les bases, et un défi facultatif. Une fiche, ou la
- * page « Du jour » de l'onglet Héros (ADR 0062, ADR 0134).
+ * Les quêtes du jour : cinq tâches qui rappellent les bases (`BALANCE.quests.perDay`, un coffre de
+ * héros chacune, ADR 0135), et un défi facultatif. Une fiche, ou la page « Du jour » de l'onglet
+ * Héros (ADR 0062, ADR 0134).
  */
 export function QuestSheet({ state, lang, onClose, onOrder }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
