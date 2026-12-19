@@ -9,7 +9,7 @@ import { RUBRIC_GLYPHS_B } from "./glyphsRubricsB";
 
 export { SCREEN_GLYPHS } from "./glyphsScreen";
 export type { ScreenGlyph } from "./glyphsScreen";
-export { TAB_GLYPHS } from "./glyphsTabs";
+export { ALLIANCE_GLYPH, TAB_GLYPHS } from "./glyphsTabs";
 
 const RUBRIC_GLYPHS: Readonly<Record<Rubric, readonly Layer[]>> = {
   ...RUBRIC_GLYPHS_A,

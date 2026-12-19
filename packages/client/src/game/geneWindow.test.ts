@@ -13,7 +13,7 @@ function player(): PlayerState {
 }
 
 const onCell = { tab: "cell", rubric: null } as const;
-const onGenes = { tab: "evolve", rubric: "genes" } as const;
+const onGenes = { tab: "cell", rubric: "genes" } as const;
 
 describe("la fenêtre de la première ligne de gènes (ADR 0112, G-17)", () => {
   afterEach(() => {

@@ -2525,7 +2525,7 @@ body.trial {
   background: var(--gamboge);
 }
 
-/* L'onglet Évoluer : tout ce qui fait évoluer l'organisme, une rubrique à la fois. */
+/* Les rubriques d'évolution, sous la lame : une rubrique à la fois (ADR 0134). */
 .research {
   display: grid;
   gap: var(--space-3);

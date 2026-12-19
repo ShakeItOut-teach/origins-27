@@ -1,14 +1,20 @@
-import { ZONE_COUNT, apexOffer, createPlayer } from "@o27/core";
+import { MICRO, ZONE_COUNT, apexOffer, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, EVOLUTION_IDS, GESTURES, MAX_RELEASED_TIER, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
+  ALLIANCE_PARTS,
   BADGE_MAX,
   TABS,
   badgeNumber,
   addWaiting,
+  barEntries,
+  gestureName,
+  isAlliancePart,
   moveTo,
+  onSlide,
   placeIn,
+  readsFeeds,
   readsReports,
   rubricsWaiting,
   waitingLabel,
@@ -19,100 +25,154 @@ import {
   tabsOf,
   tabsWaiting,
 } from "./tabs";
+import type { Rubric, Tab } from "./tabs";
 
 const at = (tier: number, inAlliance = true) => ({ tier, inAlliance });
 
-describe("le jeu par onglets (ADR 0062) : chaque onglet arrive avec sa mécanique", () => {
-  it("au tout début, la cellule seule : pas de barre d'onglets", () => {
+describe("le jeu par cinq onglets (ADR 0134) : chaque onglet arrive avec sa mécanique", () => {
+  it("au tout début, la lame seule : ni barre d'onglets, ni rangée de rubriques", () => {
     expect(tabsOf(at(0))).toEqual(["cell"]);
     expect(tabsOf(at(1))).toEqual(["cell"]);
+    expect(rubricsOf("cell", at(1))).toEqual([]);
   });
 
-  it("le premier choix de gènes ouvre Évoluer, sa grille (ADR 0112)", () => {
-    expect(tabsOf(at(2))).toEqual(["cell", "evolve"]);
-    expect(rubricsOf("evolve", at(2))).toEqual(["genes"]);
+  it("le premier choix de gènes ouvre, sous la lame, la grille des gènes (ADR 0112)", () => {
+    expect(tabsOf(at(2))).toEqual(["cell"]);
+    expect(rubricsOf("cell", at(2))).toEqual(["slide", "genes"]);
   });
 
-  it("la première mutation ouvre la carte", () => {
-    expect(tabsOf(at(3))).toEqual(["cell", "map", "evolve"]);
+  it("la carte arrive au palier 3, Héros (quêtes et stock) au palier 4", () => {
+    expect(tabsOf(at(3))).toEqual(["cell", "map"]);
     expect(rubricsOf("map", at(3))).toEqual(["chart"]);
+    expect(tabsOf(at(4))).toEqual(["cell", "map", "heroes"]);
+    expect(rubricsOf("heroes", at(4))).toEqual(["quests", "stock"]);
   });
 
-  it("la première chasse ouvre Évoluer et Quêtes", () => {
-    expect(tabsOf(at(4))).toEqual(["cell", "map", "evolve", "quests"]);
-    expect(rubricsOf("quests", at(4))).toEqual(["quests", "stock"]);
+  it("les rivaux arrivent au palier 5 : leur liste sur la carte, leurs récits et la défense", () => {
+    expect(rubricsOf("map", at(5))).toEqual(["chart", "rivals"]);
+    expect(rubricsOf("stories", at(5))).toEqual(["reports", "defense"]);
+    expect(rubricsOf("stories", at(4))).toEqual([]);
   });
 
-  it("les rivaux arrivent au palier 5, avec leur défense et leurs rapports", () => {
-    expect(tabsOf(at(5))).toContain("rivals");
-    expect(rubricsOf("rivals", at(5))).toEqual(["rivals", "defense", "reports"]);
-    expect(rubricsOf("rivals", at(4))).toEqual([]);
+  it("les évolutions et les cellules filles se rangent sous la lame ; le compagnon dans Héros", () => {
+    expect(rubricsOf("cell", at(8))).toEqual(["slide", "cell", "troops", "genes"]);
+    expect(rubricsOf("heroes", at(8))).toEqual(["companion", "quests", "stock"]);
   });
 
-  it("le classement arrive avec la puissance, puis s'allonge", () => {
-    expect(tabsOf(at(6))).not.toContain("ranking");
-    expect(rubricsOf("ranking", at(7))).toEqual(["power"]);
-    expect(rubricsOf("ranking", at(12))).toEqual(["power", "gazette", "species", "apex", "museum"]);
-  });
-
-  it("l'alliance n'existe qu'avec une bannière, et à son palier", () => {
-    expect(tabsOf(at(9, false))).not.toContain("alliance");
-    expect(tabsOf(at(8, true))).not.toContain("alliance");
-    expect(rubricsOf("alliance", at(9))).toEqual([
-      "news",
-      "help",
-      "techs",
-      "shop",
-      "politics",
-      "chat",
+  it("Plus arrive avec la puissance, puis s'allonge, l'alliance au bout", () => {
+    expect(tabsOf(at(6))).not.toContain("more");
+    expect(rubricsOf("more", at(7))).toEqual(["power", "contest"]);
+    expect(rubricsOf("more", at(12, false))).toEqual([
+      "power",
+      "gazette",
+      "species",
+      "apex",
+      "museum",
+      "contest",
     ]);
+    expect(rubricsOf("more", at(12, false))).not.toContain("news");
+    expect(rubricsOf("more", at(9))).toEqual(["power", "gazette", "contest", ...ALLIANCE_PARTS]);
   });
 
-  it("au dernier palier, les sept onglets, dans l'ordre de l'atlas", () => {
+  it("au dernier palier, les cinq onglets, dans l'ordre de la barre", () => {
     expect(tabsOf(at(MAX_RELEASED_TIER))).toEqual([...TABS]);
   });
 
-  it("à aucun palier, un onglet n'est vide (sauf la cellule, qui est la page)", () => {
+  it("à aucun palier, un onglet n'est vide (sauf la cellule, dont la lame est la page)", () => {
     for (let tier = 0; tier <= MAX_RELEASED_TIER; tier++) {
       for (const tab of tabsOf(at(tier))) {
         if (tab !== "cell") expect(rubricsOf(tab, at(tier)).length).toBeGreaterThan(0);
       }
     }
   });
+
+  it("rien n'est perdu : chaque rubrique des sept onglets d'avant a sa place", () => {
+    const before: readonly Rubric[] = [
+      ...["chart", "events", "calendar", "cell", "troops", "genes", "companion"],
+      ...["quests", "stock", "contest", "rivals", "defense", "reports"],
+      ...["power", "gazette", "species", "apex", "museum", ...ALLIANCE_PARTS],
+    ] as Rubric[];
+    const now = TABS.flatMap((tab) => rubricsOf(tab, at(MAX_RELEASED_TIER)));
+    for (const rubric of before) expect(now).toContain(rubric);
+    // Une rubrique n'est jamais à deux endroits : une action, un seul endroit.
+    expect(new Set(now).size).toBe(now.length);
+  });
+
+  it("la rangée tient sur un téléphone : sept boutons au plus, l'alliance n'en fait qu'un", () => {
+    for (const tab of TABS) {
+      expect(barEntries(rubricsOf(tab, at(MAX_RELEASED_TIER))).length).toBeLessThanOrEqual(7);
+    }
+    const entries = barEntries(rubricsOf("more", at(MAX_RELEASED_TIER)));
+    expect(entries.filter((entry) => entry.kind === "alliance")).toEqual([
+      { kind: "alliance", parts: [...ALLIANCE_PARTS] },
+    ]);
+    expect(isAlliancePart("chat")).toBe(true);
+    expect(isAlliancePart("power")).toBe(false);
+    expect(isAlliancePart(null)).toBe(false);
+  });
 });
 
 describe("la place montrée suit ce qui existe", () => {
-  it("un onglet pas encore ouvert ramène à la cellule", () => {
-    expect(settlePlace({ tab: "alliance", rubric: "chat" }, at(5))).toEqual({
+  it("un onglet pas encore ouvert ramène à la cellule, sur sa lame", () => {
+    expect(settlePlace({ tab: "more", rubric: "chat" }, at(5))).toEqual({
+      tab: "cell",
+      rubric: "slide",
+    });
+    expect(settlePlace({ tab: "map", rubric: "chart" }, at(1))).toEqual({
       tab: "cell",
       rubric: null,
     });
   });
 
   it("une rubrique absente laisse place à la première de l'onglet", () => {
-    expect(settlePlace({ tab: "quests", rubric: "contest" }, at(4))).toEqual({
-      tab: "quests",
+    expect(settlePlace({ tab: "heroes", rubric: "companion" }, at(4))).toEqual({
+      tab: "heroes",
       rubric: "quests",
     });
   });
 
   it("revenir dans un onglet rouvre la rubrique qu'on y lisait", () => {
-    expect(placeIn("rivals", { rivals: "reports" }, at(9))).toEqual({
-      tab: "rivals",
-      rubric: "reports",
+    expect(placeIn("stories", { stories: "defense" }, at(9))).toEqual({
+      tab: "stories",
+      rubric: "defense",
     });
-    expect(placeIn("rivals", {}, at(9))).toEqual({ tab: "rivals", rubric: "rivals" });
+    expect(placeIn("stories", {}, at(9))).toEqual({ tab: "stories", rubric: "reports" });
+  });
+
+  it("la lame est sous les yeux sur la cellule, et seulement là", () => {
+    expect(onSlide({ tab: "cell", rubric: null })).toBe(true);
+    expect(onSlide({ tab: "cell", rubric: "slide" })).toBe(true);
+    expect(onSlide({ tab: "cell", rubric: "genes" })).toBe(false);
+    expect(onSlide({ tab: "map", rubric: "chart" })).toBe(false);
   });
 });
 
 describe("chaque onglet et chaque rubrique ouverts sont comptés (règle C-17)", () => {
-  it("leurs gestes sont tous dans la liste que le serveur accepte", () => {
+  it("leurs gestes sont tous dans la liste que le serveur accepte ; la lame n'en a pas", () => {
     for (const tab of TABS) {
       expect(GESTURES).toContain(tabGesture(tab));
       for (const rubric of rubricsOf(tab, at(MAX_RELEASED_TIER))) {
-        expect(GESTURES).toContain(rubricGesture(rubric));
+        const gesture = rubricGesture(rubric);
+        if (rubric === "slide") expect(gesture).toBeNull();
+        else expect(GESTURES).toContain(gesture);
       }
     }
+  });
+
+  it("les onglets gardent les gestes de ceux qu'ils prolongent ; les anciens gardent leur nom", () => {
+    const names: Record<Tab, string> = {
+      cell: "tabCell",
+      map: "tabMap",
+      heroes: "tabQuests",
+      stories: "tabRivals",
+      more: "tabRanking",
+    };
+    for (const tab of TABS) {
+      expect(tabGesture(tab)).toBe(names[tab]);
+      expect(gestureName(names[tab])).toBe(`tab.${tab}`);
+    }
+    expect(gestureName("tabEvolve")).toBe("tab.evolve");
+    expect(gestureName("tabAlliance")).toBe("tab.alliance");
   });
 });
 
@@ -141,49 +201,63 @@ describe("la pastille d'un onglet", () => {
         },
         at(4),
       ),
-    ).toEqual({ quests: { count: 3, tone: "alert" } });
+    ).toEqual({ heroes: { count: 3, tone: "alert" } });
+  });
+
+  it("sur la Cellule, le chantier à l'arrêt s'ajoute à ce qui attend sous la lame", () => {
+    const base = createPlayer(1, 0, 1000);
+    const rich = { sugar: 1e6 * MICRO, bricks: 1e6 * MICRO, proteins: 1e6 * MICRO };
+    const idle = { ...base, tier: 8, now: 1e9, resources: { ...base.resources, ...rich } };
+    const waiting = tabsWaiting({ genes: { count: 1, tone: "reward" } }, at(8), idle);
+    expect(waiting.cell?.count).toBe(2);
   });
 });
 
 describe("passer d'un onglet à l'autre", () => {
   const top = at(MAX_RELEASED_TIER);
-  const home = { tab: "cell", rubric: null } as const;
+  const home = { tab: "cell", rubric: "slide" } as const;
 
   it("compte l'onglet puis la rubrique, et retient la rubrique ouverte", () => {
-    const move = moveTo(home, {}, { tab: "rivals", rubric: "reports" }, top);
-    expect(move.place).toEqual({ tab: "rivals", rubric: "reports" });
-    expect(move.gestures).toEqual(["tabRivals", "rubReports"]);
-    expect(move.memory).toEqual({ rivals: "reports" });
+    const move = moveTo(home, {}, { tab: "stories", rubric: "defense" }, top);
+    expect(move.place).toEqual({ tab: "stories", rubric: "defense" });
+    expect(move.gestures).toEqual(["tabRivals", "rubDefense"]);
+    expect(move.memory).toEqual({ stories: "defense" });
   });
 
   it("rouvre, sans rubrique dite, celle qu'on y lisait", () => {
-    const move = moveTo(home, { rivals: "defense" }, { tab: "rivals" }, top);
-    expect(move.place).toEqual({ tab: "rivals", rubric: "defense" });
+    const move = moveTo(home, { stories: "defense" }, { tab: "stories" }, top);
+    expect(move.place).toEqual({ tab: "stories", rubric: "defense" });
   });
 
   it("ne compte rien quand on touche ce qui est déjà ouvert", () => {
-    const here = { tab: "rivals", rubric: "defense" } as const;
-    const move = moveTo(here, { rivals: "defense" }, { tab: "rivals" }, top);
+    const here = { tab: "stories", rubric: "defense" } as const;
+    const move = moveTo(here, { stories: "defense" }, { tab: "stories" }, top);
     expect(move.gestures).toEqual([]);
   });
 
   it("change de rubrique sans recompter l'onglet", () => {
-    const here = { tab: "rivals", rubric: "rivals" } as const;
-    expect(moveTo(here, {}, { tab: "rivals", rubric: "defense" }, top).gestures).toEqual([
+    const here = { tab: "stories", rubric: "reports" } as const;
+    expect(moveTo(here, {}, { tab: "stories", rubric: "defense" }, top).gestures).toEqual([
       "rubDefense",
     ]);
   });
 
-  it("revenir à la cellule compte l'onglet, sans rubrique", () => {
+  it("revenir à la lame compte l'onglet, pas de rubrique", () => {
     const here = { tab: "map", rubric: "chart" } as const;
     const move = moveTo(here, { map: "chart" }, { tab: "cell" }, top);
     expect(move.place).toEqual(home);
     expect(move.gestures).toEqual(["tabCell"]);
-    expect(move.memory).toEqual({ map: "chart" });
+    const back = moveTo(
+      { tab: "cell", rubric: "genes" },
+      {},
+      { tab: "cell", rubric: "slide" },
+      top,
+    );
+    expect(back.gestures).toEqual([]);
   });
 
   it("« Voir sur la carte » mène des rapports à la carte, même si l'on y lisait autre chose", () => {
-    const reports = { tab: "rivals", rubric: "reports" } as const;
+    const reports = { tab: "stories", rubric: "reports" } as const;
     const move = moveTo(reports, { map: "events" }, { tab: "map", rubric: "chart" }, top);
     expect(move.place).toEqual({ tab: "map", rubric: "chart" });
     expect(move.gestures).toEqual(["tabMap", "rubChart"]);
@@ -191,9 +265,18 @@ describe("passer d'un onglet à l'autre", () => {
   });
 
   it("les rapports ne sont lus que dans leur rubrique", () => {
-    expect(readsReports({ tab: "rivals", rubric: "reports" })).toBe(true);
-    expect(readsReports({ tab: "rivals", rubric: "defense" })).toBe(false);
+    expect(readsReports({ tab: "stories", rubric: "reports" })).toBe(true);
+    expect(readsReports({ tab: "stories", rubric: "defense" })).toBe(false);
     expect(readsReports(home)).toBe(false);
+  });
+
+  it("les fils d'alliance : l'alliance toujours ; les rivaux et les récits, l'océan ouvert", () => {
+    expect(readsFeeds({ tab: "more", rubric: "chat" }, false)).toBe(true);
+    expect(readsFeeds({ tab: "map", rubric: "rivals" }, false)).toBe(false);
+    expect(readsFeeds({ tab: "map", rubric: "rivals" }, true)).toBe(true);
+    expect(readsFeeds({ tab: "stories", rubric: "defense" }, true)).toBe(true);
+    expect(readsFeeds({ tab: "more", rubric: "power" }, true)).toBe(false);
+    expect(readsFeeds(home, true)).toBe(false);
   });
 });
 
@@ -290,5 +373,41 @@ describe("d'où viennent les pastilles", () => {
     expect(badgeNumber(7)).toBe(7);
     expect(badgeNumber(99)).toBe(99);
     expect(badgeNumber(250)).toBe(99);
+  });
+});
+
+/** Les sources de l'écran, telles qu'elles sont écrites (le client n'a pas les types de Node). */
+const sources = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+        readdirSync: (path: URL, options: { recursive: true }) => string[];
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+const root = new URL("../", import.meta.url);
+
+describe("revenir à la cellule (ADR 0134)", () => {
+  it("chaque chemin vers la Cellule dit la lame : l'onglet retient une rubrique d'évolution", () => {
+    // Sans rubrique, l'onglet Cellule rouvre celle qu'on y lisait (Évolutions, Troupes, Gènes) :
+    // « Revenir à la cellule », le retour de la carte ou la fiche d'un organite n'y verraient
+    // pas la cellule.
+    const files = sources
+      .readdirSync(root, { recursive: true })
+      .filter((path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path));
+    const bare = files.filter((path) =>
+      /\bgo\(\s*"cell"\s*\)/.test(sources.readFileSync(new URL(path, root), "utf8")),
+    );
+    expect(bare).toEqual([]);
+    expect(
+      moveTo(
+        { tab: "map", rubric: "chart" },
+        { cell: "genes" },
+        { tab: "cell", rubric: "slide" },
+        at(MAX_RELEASED_TIER),
+      ).place,
+    ).toEqual({ tab: "cell", rubric: "slide" });
   });
 });

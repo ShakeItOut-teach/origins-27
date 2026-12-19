@@ -14,7 +14,7 @@ interface Props {
   readonly level: ClosedRank;
   readonly now: number;
   readonly lang: Lang;
-  /** Ouvre l'onglet Évoluer, à la rubrique des troupes : là où se recherchent les niveaux. */
+  /** Ouvre la rubrique Troupes de l'onglet Cellule : là où se recherchent les niveaux. */
   readonly onResearch: () => void;
   /** Une de ses silhouettes a été touchée : ce qui manque se marque. */
   readonly asked: boolean;

@@ -1,13 +1,14 @@
 /**
- * Les icônes gravées des rubriques de la carte, de l'évolution, des quêtes et des rivaux
- * (ADR 0089). Grille de 48 points ; la gravure est ajoutée par `game/engrave`.
+ * Les icônes gravées des rubriques de la carte, de la cellule, des héros, des récits et du
+ * concours (ADR 0089, ADR 0134). Grille de 48 points ; la gravure est ajoutée par `game/engrave`.
  */
 import type { Layer } from "./engrave";
 import { body, circle, dot, ellipse, spokes, star, stroke } from "./engrave";
 import type { Rubrics } from "./tabs";
 import { SCREEN_GLYPHS } from "./glyphsScreen";
 
-type Part = Rubrics["map"] | Rubrics["evolve"] | Rubrics["quests"] | Rubrics["rivals"];
+/** Les rubriques de la carte, de la cellule, des héros, des récits, et le concours. */
+type Part = Rubrics["map"] | Rubrics["cell"] | Rubrics["heroes"] | Rubrics["stories"] | "contest";
 
 /** La carte devenue l'océan : la surface, ses vagues, et l'eau plus sombre par paliers. */
 export const OCEAN_GLYPH: readonly Layer[] = [
@@ -66,6 +67,20 @@ export const RUBRIC_GLYPHS_A: Readonly<Record<Part, readonly Layer[]>> = {
 
   // Le calendrier : le même dessin que son repère, dans la barre du haut (ADR 0128).
   calendar: SCREEN_GLYPHS.events,
+
+  // La lame : le verre, son étiquette à gauche, la lamelle, et la cellule posée dessous.
+  slide: [
+    body("M3 15h42v18H3z", {
+      box: [3, 15, 45, 33],
+      wash: "prussian",
+      hatch: { from: 56, cross: 74 },
+    }),
+    body("M6 18h11v12H6z", { line: 1.4 }),
+    stroke("M8.4 22h6.4M8.4 25.6h4.6", 0.9),
+    stroke("M21 17.4h20v13.2H21z", 1, { dash: "1.4 1.6" }),
+    body(circle(31, 24, 4.6), { wash: "madder", line: 1.6 }),
+    dot(31, 24, 1.4),
+  ],
 
   // Les évolutions de la cellule : la cellule, et la flèche qui la fait grandir.
   cell: [

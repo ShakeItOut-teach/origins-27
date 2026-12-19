@@ -1,5 +1,5 @@
 /**
- * Les raccourcis clavier sur ordinateur (QV-03, ADR 0082) : les touches 1 à 7 ouvrent les
+ * Les raccourcis clavier sur ordinateur (QV-03, ADR 0082) : les touches 1 à 5 ouvrent les
  * onglets, Entrée touche le bouton principal de la fiche ouverte. Jamais pendant qu'on écrit,
  * jamais avec Ctrl, Alt ou Cmd (ce sont les raccourcis du navigateur). Seules les fiches qui
  * marquent leur bouton principal (`data-enter`) répondent à Entrée.
@@ -36,7 +36,7 @@ export function shortcutOf(facts: KeyFacts): Shortcut | null {
   if (facts.ctrlKey || facts.metaKey || facts.altKey) return null;
   if (facts.editable || TYPING.has(facts.tag)) return null;
   // Une fiche ouverte : on ne change pas d'onglet derrière elle.
-  if (/^[1-7]$/.test(facts.key)) {
+  if (/^[1-5]$/.test(facts.key)) {
     return facts.dialogOpen ? null : { kind: "tab", index: Number(facts.key) - 1 };
   }
   if (facts.key !== "Enter" || !facts.dialogOpen) return null;

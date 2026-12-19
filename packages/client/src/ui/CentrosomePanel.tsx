@@ -22,7 +22,7 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly onOrder: (order: Order) => void;
-  /** Ouvre l’onglet Évoluer, à la rubrique des troupes. */
+  /** Ouvre la rubrique Troupes, sous la lame de l’onglet Cellule. */
   readonly onResearch: () => void;
 }
 

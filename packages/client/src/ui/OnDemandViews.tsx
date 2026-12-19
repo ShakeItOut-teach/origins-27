@@ -127,8 +127,8 @@ export function MutationChoice(props: ComponentProps<typeof MutationChoiceNow>) 
 }
 
 /**
- * L'onglet Évoluer, ses arbres et ses aides repliées : il n'existe qu'à partir de son palier
- * (ADR 0062).
+ * Les rubriques d'évolution, leurs arbres et leurs aides repliées : elles n'existent qu'à partir
+ * de leur palier (ADR 0062, ADR 0134).
  */
 export function ResearchView(props: ComponentProps<typeof ResearchViewNow>) {
   return <OnDemand part={researchView} props={props} />;

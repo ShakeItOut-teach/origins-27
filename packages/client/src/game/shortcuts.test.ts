@@ -15,10 +15,10 @@ const plain: KeyFacts = {
 const sheet: KeyFacts = { ...plain, key: "Enter", dialogOpen: true };
 
 describe("les raccourcis clavier (QV-03)", () => {
-  it("1 à 7 ouvrent les onglets, dans l'ordre", () => {
+  it("1 à 5 ouvrent les cinq onglets, dans l'ordre (ADR 0134)", () => {
     expect(shortcutOf(plain)).toEqual({ kind: "tab", index: 0 });
-    expect(shortcutOf({ ...plain, key: "7" })).toEqual({ kind: "tab", index: 6 });
-    expect(shortcutOf({ ...plain, key: "8" })).toBeNull();
+    expect(shortcutOf({ ...plain, key: "5" })).toEqual({ kind: "tab", index: 4 });
+    expect(shortcutOf({ ...plain, key: "6" })).toBeNull();
     expect(shortcutOf({ ...plain, key: "0" })).toBeNull();
   });
 

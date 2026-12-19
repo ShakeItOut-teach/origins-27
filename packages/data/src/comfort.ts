@@ -23,7 +23,7 @@ export const COMFORT_GESTURES = [
   "queueIdleSeen",
   // … puis s'éteint pendant la visite, le plus souvent parce qu'un chantier est lancé.
   "queueIdleFix",
-  // QV-03 : un onglet ouvert avec les touches 1 à 7, sur ordinateur…
+  // QV-03 : un onglet ouvert avec les touches 1 à 5, sur ordinateur…
   "keyTab",
   // … et le bouton principal d'une fiche touché avec Entrée.
   "keyGo",

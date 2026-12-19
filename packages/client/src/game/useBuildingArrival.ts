@@ -11,7 +11,7 @@ export interface BuildingArrival {
   readonly id: OrganelleId | null;
   /** Le toucher d'un bâtiment dans la cellule : sa page, ou sa fiche. */
   readonly touch: (id: OrganelleId) => void;
-  /** La fiche d'un bâtiment, sur la cellule, depuis n'importe quelle page. */
+  /** La fiche d'un bâtiment, sur la lame de la cellule, depuis n'importe quelle page. */
   readonly open: (id: OrganelleId) => void;
 }
 
@@ -36,7 +36,8 @@ export function useBuildingArrival(
   const shown = arrivalHere(arrival, here);
   if (shown !== arrival) setArrival(shown);
   const open = (id: OrganelleId): void => {
-    ways.go("cell");
+    // Sur la lame : sans rubrique, l'onglet Cellule rouvrirait la dernière lue (ADR 0134).
+    ways.go("cell", "slide");
     ways.select(id);
   };
   return {

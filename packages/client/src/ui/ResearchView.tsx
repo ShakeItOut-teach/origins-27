@@ -18,7 +18,7 @@ import "./ResearchView.css";
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
-  /** La rubrique de l'onglet Évoluer qui est ouverte (ADR 0062). */
+  /** La rubrique d'évolution qui est ouverte (ADR 0062, ADR 0134). */
   readonly part: ResearchPart;
   /** Les familles de gènes ne se montrent qu'à leur palier. */
   readonly families: boolean;
@@ -27,10 +27,10 @@ interface Props {
 }
 
 /**
- * L'onglet Évoluer : tout ce qui fait évoluer l'organisme, au même endroit. Les évolutions
- * de la cellule, la recherche militaire (les rangs des cellules filles, puis les pouvoirs), les
- * gènes et le compagnon : une rubrique à la fois,
- * choisie dans la rangée des rubriques de l'onglet (ADR 0062).
+ * Les rubriques d'évolution (ADR 0134 : sous la lame de la Cellule, le Compagnon dans Héros).
+ * Les évolutions de la cellule, la recherche militaire (les rangs des cellules filles, puis les
+ * pouvoirs), les gènes et le compagnon : une rubrique à la fois, choisie dans la rangée des
+ * rubriques de l'onglet (ADR 0062).
  */
 export function ResearchView({ state, lang, part, families, onOrder, onOpenStore }: Props) {
   const t = (key: TextKey): string => translate(lang, key);

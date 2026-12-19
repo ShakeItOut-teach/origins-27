@@ -22,8 +22,8 @@ import { MissingBuildings } from "./MissingBuildings";
 import { RelationMark } from "./RelationMark";
 
 /*
- * Les rubriques de l'onglet Alliance qui ont leur page à elles (ADR 0062) : les technologies
- * communes, la boutique, les six bannières.
+ * Les parties de l'Alliance, dans l'onglet Plus, qui ont leur page à elles (ADR 0062, ADR 0134) :
+ * les technologies communes, la boutique, les six bannières.
  */
 
 const RULES = BALANCE.alliance;

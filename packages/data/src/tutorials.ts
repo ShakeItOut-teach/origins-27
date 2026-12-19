@@ -107,7 +107,7 @@ const at = (place: TutorialPlace): TutorialStep => ({ at: place });
 const touch = (mark: TutorialMark, ...via: TutorialMark[]): TutorialStep =>
   via.length > 0 ? { touch: mark, via } : { touch: mark };
 const firstHarvests = UNLOCKS[1]?.condition?.atLeast ?? 1;
-/** Le chemin de la grille des gènes : la rubrique Gènes, sinon l'onglet Évoluer. */
+/** Le chemin de la grille des gènes : la rubrique Gènes, sinon l'onglet Cellule (ADR 0134). */
 const TO_GENES: readonly TutorialMark[] = ["genesRubric", "evolveTab"];
 const organelle = (slot: TutorialMark): TutorialStep[] => [
   at("cell"),
@@ -148,7 +148,7 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
     id: "Mutate",
     ui: ["mutationChoice", "creatureTraits"],
     // Toucher les gènes de la première ligne, les prendre, puis confirmer ce choix définitif
-    // (ADR 0112) : dans la fenêtre, ou, fermée, dans Évoluer › Gènes, où mènent l'onglet et la rubrique.
+    // (ADR 0112) : dans la fenêtre, ou, fermée, dans Cellule › Gènes, où mènent l'onglet et la rubrique.
     steps: [
       { touch: "mutation", times: BALANCE.geneGrid.perRow, via: [...TO_GENES] },
       touch("mutationTake", ...TO_GENES),

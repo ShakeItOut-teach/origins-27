@@ -46,6 +46,8 @@ import { strikeNoteKey } from "./game/eventNames";
 import { ALARM_FLASH_MS, screenAlarm } from "./game/attack";
 import {
   moveTo,
+  onSlide,
+  readsFeeds,
   readsReports,
   rubricsOf,
   rubricsWaiting,
@@ -133,7 +135,7 @@ export function App({
   /** L'onglet ouvert et sa rubrique (ADR 0062) ; la rubrique lue en dernier dans chaque onglet. */
   const [place, setPlace] = useState<Place>({ tab: "cell", rubric: null });
   const [memory, setMemory] = useState<Memory>({});
-  /** Les objets nouveaux du stock, et l'onglet Quêtes jusqu'où ils volent. */
+  /** Les objets nouveaux du stock, et l'onglet Héros jusqu'où ils volent. */
   const [stockFresh, setStockFresh] = useState(0);
   const questsTab = useRef<HTMLButtonElement>(null);
   /** Butin perdu au dernier retour, faute de place : on le dit, une fois. */
@@ -299,7 +301,7 @@ export function App({
   const chestsReady = (quests?.items ?? []).filter(
     (quest) => !quest.claimed && quest.progress >= quest.target,
   ).length;
-  // Une ligne de gènes à prendre : la rubrique Gènes de l'onglet Évoluer le signale (ADR 0112).
+  // Une ligne de gènes à prendre : la rubrique Gènes de l'onglet Cellule le signale (ADR 0112).
   const mutationReady = show("mutationChoice") && geneRowReady(state);
 
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
@@ -317,7 +319,7 @@ export function App({
   // Les fils d'alliance : lus quand on regarde l'alliance, ou les rivaux depuis l'océan.
   const { feeds, refresh: refreshFeeds } = useFeeds(
     community,
-    here.tab === "alliance" || (here.tab === "rivals" && state.tier >= BALANCE.ocean.tier),
+    readsFeeds(here, state.tier >= BALANCE.ocean.tier),
   );
   // Les chemins vers un bâtiment (ADR 0125) : le toucher mène à sa page, sous son bandeau
   // d'arrivée, ou à sa fiche ; la fiche s'ouvre sur la cellule, depuis n'importe quelle page.
@@ -326,7 +328,8 @@ export function App({
   const openResearch = (next: ResearchPart): void => {
     setSelected(null);
     setAdvancedOpen(false);
-    go("evolve", next);
+    // Le compagnon est dans Héros ; les autres recherches, sous la lame (ADR 0134).
+    go(next === "companion" ? "heroes" : "cell", next);
   };
   // Les tutos (ADR 0068) : un tuto commence quand rien d'autre n'est ouvert.
   const sheetOpen =
@@ -394,7 +397,7 @@ export function App({
     allianceToDo,
     state,
   });
-  /** Le stock : monté partout, pour la pastille et les vols ; sa page s'ouvre dans l'onglet Quêtes. */
+  /** Le stock : monté partout, pour la pastille et les vols ; sa page s'ouvre dans l'onglet Héros. */
   const stock = (open: boolean) => (
     <Stock
       state={state}
@@ -549,7 +552,7 @@ export function App({
             onOrder={(order) => store.send(order).ok}
             onOpenStore={openStore}
             onHome={() => {
-              go("cell");
+              go("cell", "slide");
             }}
           />
         )}
@@ -558,7 +561,7 @@ export function App({
           state={state}
           lang={lang}
           place={here}
-          rubrics={here.tab === "cell" ? [] : rubricsOf(here.tab, tabsContext)}
+          rubrics={rubricsOf(here.tab, tabsContext)}
           waiting={rubricWaiting}
           onRubric={(rubric) => {
             go(here.tab, rubric);
@@ -615,16 +618,16 @@ export function App({
         )}
 
         <section
-          className={`lens lens-cell${newborn ? " is-newborn" : ""}${here.tab === "cell" ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
+          className={`lens lens-cell${newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
         >
-          {here.tab !== "cell" && (
+          {!onSlide(here) && (
             <button
               type="button"
               className="lens-back"
               aria-label={t("tabs.backToCell")}
               data-testid="lens-back"
               onClick={() => {
-                go("cell");
+                go("cell", "slide");
               }}
             />
           )}
@@ -635,7 +638,7 @@ export function App({
           {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
           <CellSlots state={state} lang={lang} onPick={arrived.touch} />
         </section>
-        {here.tab === "cell" && (
+        {onSlide(here) && (
           <>
             <p className="lens-caption" data-testid="cell-caption">
               {t("label.cellFigure")}
@@ -953,7 +956,7 @@ interface SheetProps {
   readonly onOpen: (id: OrganelleId) => void;
   /** Ouvre la fenêtre « Aller plus loin ». */
   readonly onGoFurther: () => void;
-  /** Ouvre l'onglet Évoluer à la bonne rubrique. */
+  /** Ouvre la bonne rubrique d'évolution : sous la lame, ou le Compagnon dans Héros. */
   readonly onResearch: (part: ResearchPart) => void;
   /** Ferme la fiche et ouvre l'onglet visé (la course à l'APEX, au plus haut niveau). */
   readonly onGo: (place: Place) => void;

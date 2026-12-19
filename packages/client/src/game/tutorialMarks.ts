@@ -4,7 +4,7 @@
  * qu'un tuto le montre.
  */
 import type { TutorialMark, TutorialPlace, TutorialStep } from "@o27/data";
-import { settlePlace } from "./tabs";
+import { isAlliancePart, onSlide, settlePlace } from "./tabs";
 import type { Place, TabsContext } from "./tabs";
 
 const id = (testId: string): string => `[data-testid="${testId}"]`;
@@ -33,7 +33,8 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   mutationConfirm: id("mutation-confirm"),
   // La fenêtre fermée, le chemin de la grille des gènes.
   genesRubric: id("rubric-genes"),
-  evolveTab: id("tab-evolve"),
+  // Les évolutions et les gènes se rangent sous la lame, dans l'onglet Cellule (ADR 0134).
+  evolveTab: id("tab-cell"),
   place: `button.place:not(.place-prey)${startsWith("place-")}`,
   prey: `button.place-prey${startsWith("prey-")}`,
   placeSend: id("place-send"),
@@ -69,31 +70,33 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
 
 /** L'onglet et la rubrique de chaque endroit des tutos. */
 export const TUTORIAL_PLACE_OF: Readonly<Record<TutorialPlace, Place>> = {
+  // La cellule : sa lame, la première rubrique de l'onglet quand il en a (ADR 0134).
   cell: { tab: "cell", rubric: null },
   map: { tab: "map", rubric: "chart" },
   events: { tab: "map", rubric: "events" },
   calendar: { tab: "map", rubric: "calendar" },
-  quests: { tab: "quests", rubric: "quests" },
-  contest: { tab: "quests", rubric: "contest" },
-  rivals: { tab: "rivals", rubric: "rivals" },
-  defense: { tab: "rivals", rubric: "defense" },
-  reports: { tab: "rivals", rubric: "reports" },
-  ranking: { tab: "ranking", rubric: "power" },
-  gazette: { tab: "ranking", rubric: "gazette" },
-  species: { tab: "ranking", rubric: "species" },
-  apex: { tab: "ranking", rubric: "apex" },
-  museum: { tab: "ranking", rubric: "museum" },
-  allianceTechs: { tab: "alliance", rubric: "techs" },
-  allianceHelp: { tab: "alliance", rubric: "help" },
-  researchCell: { tab: "evolve", rubric: "cell" },
-  researchTroops: { tab: "evolve", rubric: "troops" },
-  researchGenes: { tab: "evolve", rubric: "genes" },
-  researchCompanion: { tab: "evolve", rubric: "companion" },
+  quests: { tab: "heroes", rubric: "quests" },
+  contest: { tab: "more", rubric: "contest" },
+  rivals: { tab: "map", rubric: "rivals" },
+  defense: { tab: "stories", rubric: "defense" },
+  reports: { tab: "stories", rubric: "reports" },
+  ranking: { tab: "more", rubric: "power" },
+  gazette: { tab: "more", rubric: "gazette" },
+  species: { tab: "more", rubric: "species" },
+  apex: { tab: "more", rubric: "apex" },
+  museum: { tab: "more", rubric: "museum" },
+  allianceTechs: { tab: "more", rubric: "techs" },
+  allianceHelp: { tab: "more", rubric: "help" },
+  researchCell: { tab: "cell", rubric: "cell" },
+  researchTroops: { tab: "cell", rubric: "troops" },
+  researchGenes: { tab: "cell", rubric: "genes" },
+  researchCompanion: { tab: "heroes", rubric: "companion" },
 };
 
-/** Est-on à cet endroit ? */
+/** Est-on à cet endroit ? La cellule, c'est sa lame : une rubrique d'évolution n'en est pas. */
 export function isAtPlace(here: Place, place: TutorialPlace): boolean {
   const wanted = TUTORIAL_PLACE_OF[place];
+  if (wanted.tab === "cell" && wanted.rubric === null) return onSlide(here);
   return here.tab === wanted.tab && (wanted.rubric === null || here.rubric === wanted.rubric);
 }
 
@@ -101,6 +104,7 @@ export function isAtPlace(here: Place, place: TutorialPlace): boolean {
 export function canReach(place: TutorialPlace, context: TabsContext): boolean {
   const wanted = TUTORIAL_PLACE_OF[place];
   const shown = settlePlace(wanted, context);
+  if (wanted.rubric === null) return shown.tab === wanted.tab;
   return shown.tab === wanted.tab && shown.rubric === wanted.rubric;
 }
 
@@ -111,10 +115,13 @@ export function canTeach(steps: readonly TutorialStep[], context: TabsContext): 
 
 /**
  * Ce que le cadre entoure pour mener à un endroit : l'onglet si l'on n'y est pas, sinon la
- * rubrique.
+ * rubrique. La lame, depuis une évolution, se retrouve par sa rubrique ; une rubrique de
+ * l'alliance, depuis une autre page de Plus, par le bouton qui les réunit (ADR 0134).
  */
 export function placeSelector(here: Place, place: TutorialPlace): string {
   const wanted = TUTORIAL_PLACE_OF[place];
-  if (here.tab !== wanted.tab || wanted.rubric === null) return id(`tab-${wanted.tab}`);
+  if (here.tab !== wanted.tab) return id(`tab-${wanted.tab}`);
+  if (wanted.rubric === null) return onSlide(here) ? id(`tab-${wanted.tab}`) : id("rubric-slide");
+  if (isAlliancePart(wanted.rubric) && !isAlliancePart(here.rubric)) return id("rubric-alliance");
   return id(`rubric-${wanted.rubric}`);
 }

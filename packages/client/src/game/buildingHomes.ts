@@ -29,20 +29,20 @@ const HOMES: Readonly<Record<OrganelleId, readonly Home[]>> = {
   mitochondrion: [],
   ribosome: [],
   nursery: [],
-  vacuole: [["quests", "stock"]],
+  vacuole: [["heroes", "stock"]],
   cilia: [["map", "chart"]],
   golgi: [["map", "chart"]],
   lysosome: [["map", "chart"]],
-  wall: [["rivals", "defense"]],
-  receptor: [["rivals", "rivals"]],
-  reticulum: [["evolve", "troops"]],
+  wall: [["stories", "defense"]],
+  receptor: [["map", "rivals"]],
+  reticulum: [["cell", "troops"]],
   // Avant les évolutions, ses gènes.
   plasmid: [
-    ["evolve", "cell"],
-    ["evolve", "genes"],
+    ["cell", "cell"],
+    ["cell", "genes"],
   ],
-  symbiosome: [["evolve", "companion"]],
-  junctions: [["alliance", "news"]],
+  symbiosome: [["heroes", "companion"]],
+  junctions: [["more", "news"]],
 };
 
 /**

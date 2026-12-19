@@ -72,3 +72,13 @@
   width: 38px;
   height: 38px;
 }
+
+/*
+ * Les six rubriques de l'alliance, quand son bouton est ouvert (ADR 0134) : une seconde ligne,
+ * dans le même cadre, sous la première ; un filet les sépare, comme deux cases.
+ */
+.rubrics-parts {
+  display: flex;
+  flex: 1 0 100%;
+  gap: 1.5px;
+}

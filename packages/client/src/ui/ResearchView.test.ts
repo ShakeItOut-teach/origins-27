@@ -21,8 +21,8 @@ const disk = (
 const treeDetailCss = disk.readFileSync(new URL("./TreeDetail.css", import.meta.url), "utf8");
 
 /**
- * L'onglet Évoluer replie ses explications derrière un « ? » (demande du propriétaire du
- * 13/12/2026 : « L'arbre des recherches est floodé par des phrases en bas ») : la règle se lit
+ * Les rubriques d'évolution replient leurs explications derrière un « ? » (demande du
+ * propriétaire du 13/12/2026 : « L'arbre des recherches est floodé par des phrases en bas ») : la règle se lit
  * une fois ouverte, jamais deux fois ; ce qui manque pour agir reste écrit en clair.
  */
 const SEASON = 1_800_000_000_000;
@@ -72,7 +72,7 @@ function expectFolded(html: string, key: TextKey): void {
   expect(tag).toContain('hidden=""');
 }
 
-describe("l'onglet Évoluer, ses aides repliées", () => {
+describe("les rubriques d'évolution, leurs aides repliées", () => {
   it("cellule, Plasmide bâti : sa règle est derrière le « ? », pas en clair dessous", () => {
     const html = page("cell", player(2));
     expectFolded(html, "research.cell.text");

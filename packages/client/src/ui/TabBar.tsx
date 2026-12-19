@@ -18,7 +18,7 @@ interface Props {
   /** Ce qui attend dans chaque onglet : une pastille avec son nombre. */
   readonly waiting: Partial<Record<Tab, Waiting>>;
   readonly onPick: (tab: Tab) => void;
-  /** Le bouton des quêtes : les objets qui arrivent au stock volent jusqu'à lui. */
+  /** Le bouton des héros, où est le stock : les objets qui y arrivent volent jusqu'à lui. */
   readonly questsRef?: Ref<HTMLButtonElement>;
 }
 
@@ -27,7 +27,7 @@ interface Props {
  * en colonne à gauche sur un écran large. Chaque onglet a son icône gravée, sans texte au
  * téléphone (ADR 0089) : un appui long montre son nom, les lecteurs d'écran le disent toujours.
  * Sur un écran large, le nom est écrit à côté. Quand quelque chose l'attend, une pastille porte
- * un nombre (jamais la couleur seule). Sur ordinateur, les touches 1 à 7 ouvrent les onglets (QV-03).
+ * un nombre (jamais la couleur seule). Sur ordinateur, les touches 1 à 5 ouvrent les onglets (QV-03).
  */
 export function TabBar({ lang, tabs, current, waiting, onPick, questsRef }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
@@ -43,7 +43,7 @@ export function TabBar({ lang, tabs, current, waiting, onPick, questsRef }: Prop
           return (
             <button
               key={tab}
-              ref={tab === "quests" ? questsRef : undefined}
+              ref={tab === "heroes" ? questsRef : undefined}
               type="button"
               role="tab"
               aria-selected={tab === current}

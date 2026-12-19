@@ -18,7 +18,7 @@ plus de gènes.
    autres gènes de cette ligne ne pourront plus être pris. » et le prix. Il confirme ou revient.
 3. Les deux gènes sont à lui. Les deux autres de la ligne passent au gris, en pointillé, avec le
    mot « Écarté » : on ne peut plus les prendre.
-4. **Dans l'onglet Évoluer, rubrique Gènes**, ouverte dès le palier 2, la grille entière :
+4. **Dans l'onglet Évoluer, rubrique Gènes** (depuis l'ADR 0134 : onglet Cellule, rubrique Gènes), ouverte dès le palier 2, la grille entière :
    trois lignes de quatre gènes, une colonne par famille, chaque gène avec son icône gravée. Les
    lignes pas encore ouvertes portent le cadenas gravé et disent quand elles s'ouvrent.
 5. **Au palier 8**, la deuxième ligne s'ouvre ; **au palier 11**, la troisième. Le joueur

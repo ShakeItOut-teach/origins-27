@@ -1,5 +1,5 @@
 /*
- * L'en-tête d'une rubrique de l'onglet Évoluer (ADR 0128) : le titre n'y est que lu à voix haute ;
+ * L'en-tête d'une rubrique d'évolution (ADR 0128, ADR 0134) : le titre n'y est que lu à voix haute ;
  * à l'écran, le « ? » qui déplie l'aide (HelpFold.tsx), à droite, et le bandeau d'arrivée du
  * Plasmide, du Réticulum ou du Symbiosome à sa gauche, sur la même ligne (ADR 0125). Ouverte, la
  * phrase de l'aide passe à la ligne, sous eux, sur toute la largeur : elle ne serre jamais le

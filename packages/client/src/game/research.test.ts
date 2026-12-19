@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { gestureLabel } from "./gesture-stats";
 import { helpOnVisit, researchHelp, researchParts, toggleHelp } from "./research";
 
-describe("l'onglet Évoluer : une rubrique par façon de faire évoluer l'organisme", () => {
+describe("les rubriques d'évolution : une rubrique par façon de faire évoluer l'organisme", () => {
   it("avant le premier choix de gènes, l'onglet n'existe pas", () => {
     expect(researchParts(1)).toEqual([]);
   });
@@ -35,7 +35,7 @@ describe("l'onglet Évoluer : une rubrique par façon de faire évoluer l'organi
  * recherches est floodé par des phrases en bas ») : la phrase qui explique la règle se lit
  * derrière un « ? », pas sous l'arbre. Ce qui manque pour agir reste écrit, lui.
  */
-describe("l'aide repliée des rubriques de l'onglet Évoluer", () => {
+describe("l'aide repliée des rubriques d'évolution", () => {
   const base = createPlayer(7, 0, 1000);
   // Les évolutions s'expriment au Plasmide (ADR 0104) : un Noyau haut n'y change rien.
   const withPlasmid = { ...base, organelles: { ...base.organelles, nucleus: 0, plasmid: 2 } };

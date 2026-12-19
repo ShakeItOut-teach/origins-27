@@ -4,7 +4,7 @@ export const frComfort = {
   "left.research": "S’exprime : {name}, niveau {n} · {d} · fin : {at}",
   "gesture.queueIdleSeen": "Pastille « rien ne tourne » vue",
   "gesture.queueIdleFix": "Pastille « rien ne tourne » éteinte pendant la visite",
-  "gesture.keyTab": "Onglet ouvert au clavier (1 à 7)",
+  "gesture.keyTab": "Onglet ouvert au clavier (1 à 5)",
   "gesture.keyGo": "Bouton principal touché avec Entrée",
   "gesture.harvestGroupOpen": "Récoltes regroupées dépliées",
   "gesture.reportsFoe": "Rapports d’un seul rival affichés",

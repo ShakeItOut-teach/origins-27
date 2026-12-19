@@ -119,8 +119,8 @@ describe("la rangée est la même sur chaque page", () => {
     const tags = [
       rowTag({ tab: "map", rubric: "chart" }, ["chart", "events", "calendar"]),
       rowTag({ tab: "map", rubric: "calendar" }, ["chart", "events", "calendar"]),
-      rowTag({ tab: "quests", rubric: "quests" }, ["quests", "stock"]),
-      rowTag({ tab: "rivals", rubric: "defense" }, ["rivals", "defense", "reports"]),
+      rowTag({ tab: "heroes", rubric: "quests" }, ["quests", "stock"]),
+      rowTag({ tab: "stories", rubric: "defense" }, ["reports", "defense"]),
     ];
     expect(tags[0]).not.toBe("");
     expect(new Set(tags).size).toBe(1);

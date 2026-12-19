@@ -1,7 +1,7 @@
 /**
- * Le jeu par onglets (ADR 0062) : sept onglets, chacun rangé en rubriques. Un onglet n'existe
- * qu'à partir du palier de sa première rubrique, une rubrique qu'à partir du sien : tout suit
- * la table de déblocage, rien n'est affiché en avance.
+ * Le jeu par onglets : cinq onglets (ADR 0134, qui remplace les sept de l'ADR 0062), chacun rangé
+ * en rubriques. Un onglet n'existe qu'à partir du palier de sa première rubrique, une rubrique
+ * qu'à partir du sien : tout suit la table de déblocage, rien n'est affiché en avance.
  */
 import type { PlayerState } from "@o27/core";
 import type { Gesture, TextKey } from "@o27/data";
@@ -13,18 +13,21 @@ import { translate } from "./text";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
-export const TABS = ["cell", "map", "evolve", "quests", "rivals", "ranking", "alliance"] as const;
+export const TABS = ["cell", "map", "heroes", "stories", "more"] as const;
 export type Tab = (typeof TABS)[number];
+
+/** Les rubriques de l'alliance : un seul bouton dans la rangée de Plus, qui les déplie. */
+export const ALLIANCE_PARTS = ["news", "help", "techs", "shop", "politics", "chat"] as const;
+export type AlliancePart = (typeof ALLIANCE_PARTS)[number];
 
 /** Les rubriques de chaque onglet, dans l'ordre où on les montre. */
 export interface Rubrics {
-  readonly cell: never;
-  readonly map: "chart" | "events" | "calendar";
-  readonly evolve: ResearchPart;
-  readonly quests: "quests" | "stock" | "contest";
-  readonly rivals: "rivals" | "defense" | "reports";
-  readonly ranking: "power" | "gazette" | "species" | "apex" | "museum";
-  readonly alliance: "news" | "help" | "techs" | "shop" | "politics" | "chat";
+  /** La lame (la cellule et ses organites), puis ce qui la fait évoluer (ADR 0134). */
+  readonly cell: "slide" | Exclude<ResearchPart, "companion">;
+  readonly map: "chart" | "rivals" | "events" | "calendar";
+  readonly heroes: "companion" | "quests" | "stock";
+  readonly stories: "reports" | "defense";
+  readonly more: "power" | "gazette" | "species" | "apex" | "museum" | "contest" | AlliancePart;
 }
 export type Rubric = Rubrics[Tab];
 
@@ -34,42 +37,54 @@ export interface TabsContext {
   readonly inAlliance: boolean;
 }
 
-/** Les rubriques ouvertes d'un onglet. Aucune : l'onglet n'existe pas. */
+type Pairs = readonly (readonly [Rubric, boolean])[];
+const open = (pairs: Pairs): Rubric[] =>
+  pairs.filter(([, shown]) => shown).map(([rubric]) => rubric);
+
+/**
+ * La cellule : la lame seule, sans rangée, tant que rien ne la fait évoluer ; ensuite la lame
+ * d'abord, puis les évolutions, les cellules filles et les gènes (ADR 0134).
+ */
+function cellRubrics(tier: number): Rubric[] {
+  const research = researchParts(tier).filter((part) => part !== "companion");
+  return research.length === 0 ? [] : ["slide", ...research];
+}
+
+/** Les rubriques ouvertes d'un onglet. Aucune : l'onglet n'existe pas (sauf la cellule). */
 export function rubricsOf<T extends Tab>(tab: T, context: TabsContext): Rubrics[T][];
 export function rubricsOf(tab: Tab, { tier, inAlliance }: TabsContext): Rubric[] {
-  const open = (pairs: readonly (readonly [Rubric, boolean])[]): Rubric[] =>
-    pairs.filter(([, shown]) => shown).map(([rubric]) => rubric);
+  const map = isVisible("map", tier);
+  const rivals = isVisible("rivals", tier);
   switch (tab) {
     case "cell":
-      return [];
+      return cellRubrics(tier);
     case "map":
       return open([
-        ["chart", isVisible("map", tier)],
-        ["events", isVisible("map", tier) && isVisible("zoneEvents", tier)],
-        ["calendar", isVisible("map", tier) && isVisible("calendar", tier)],
+        ["chart", map],
+        ["rivals", map && rivals],
+        ["events", map && isVisible("zoneEvents", tier)],
+        ["calendar", map && isVisible("calendar", tier)],
       ]);
-    case "evolve":
-      return researchParts(tier);
-    case "quests":
+    case "heroes":
       return open([
+        ["companion", isVisible("companion", tier)],
         ["quests", isVisible("dailyQuests", tier)],
         ["stock", isVisible("stock", tier)],
-        ["contest", isVisible("contest", tier)],
       ]);
-    case "rivals":
-      return isVisible("rivals", tier) ? ["rivals", "defense", "reports"] : [];
-    case "ranking":
-      return open([
-        ["power", isVisible("ranking", tier)],
-        ["gazette", isVisible("gazette", tier)],
-        ["species", isVisible("speciesSheet", tier)],
-        ["apex", isVisible("apexRace", tier)],
-        ["museum", isVisible("museum", tier)],
-      ]);
-    case "alliance":
-      return isVisible("alliances", tier) && inAlliance
-        ? ["news", "help", "techs", "shop", "politics", "chat"]
-        : [];
+    case "stories":
+      return rivals ? ["reports", "defense"] : [];
+    case "more":
+      return [
+        ...open([
+          ["power", isVisible("ranking", tier)],
+          ["gazette", isVisible("gazette", tier)],
+          ["species", isVisible("speciesSheet", tier)],
+          ["apex", isVisible("apexRace", tier)],
+          ["museum", isVisible("museum", tier)],
+          ["contest", isVisible("contest", tier)],
+        ]),
+        ...(isVisible("alliances", tier) && inAlliance ? ALLIANCE_PARTS : []),
+      ];
   }
 }
 
@@ -78,10 +93,36 @@ export function tabsOf(context: TabsContext): Tab[] {
   return TABS.filter((tab) => tab === "cell" || rubricsOf(tab, context).length > 0);
 }
 
-/** Où l'on est : un onglet, et la rubrique ouverte de cet onglet (aucune pour la cellule). */
+/** Où l'on est : un onglet, et la rubrique ouverte de cet onglet (aucune pour la lame seule). */
 export interface Place {
   readonly tab: Tab;
   readonly rubric: Rubric | null;
+}
+
+/** La lame est-elle sous les yeux ? La cellule ouverte, sur sa lame (ADR 0134). */
+export function onSlide(place: Place): boolean {
+  return place.tab === "cell" && (place.rubric === null || place.rubric === "slide");
+}
+
+/** Une rubrique de l'alliance : elle se range sous un seul bouton de la rangée (ADR 0134). */
+export function isAlliancePart(rubric: Rubric | null): rubric is AlliancePart {
+  return ALLIANCE_PARTS.some((part) => part === rubric);
+}
+
+/** Un bouton de la rangée des rubriques : une rubrique, ou l'alliance, qui en réunit six. */
+export type BarEntry =
+  | { readonly kind: "rubric"; readonly rubric: Rubric }
+  | { readonly kind: "alliance"; readonly parts: readonly AlliancePart[] };
+
+/** Les boutons de la rangée : les rubriques de l'alliance n'en font qu'un, à la place de la première. */
+export function barEntries(rubrics: readonly Rubric[]): BarEntry[] {
+  const parts = rubrics.filter(isAlliancePart);
+  const entries: BarEntry[] = [];
+  for (const rubric of rubrics) {
+    if (!isAlliancePart(rubric)) entries.push({ kind: "rubric", rubric });
+    else if (rubric === parts[0]) entries.push({ kind: "alliance", parts });
+  }
+  return entries;
 }
 
 /**
@@ -89,10 +130,15 @@ export interface Place {
  * rubrique absente de l'onglet laisse place à la première.
  */
 export function settlePlace(wanted: Place, context: TabsContext): Place {
-  if (!tabsOf(context).includes(wanted.tab)) return { tab: "cell", rubric: null };
+  if (!tabsOf(context).includes(wanted.tab))
+    return { tab: "cell", rubric: firstOf("cell", context) };
   const rubrics: readonly Rubric[] = rubricsOf(wanted.tab, context);
   const rubric = rubrics.find((one) => one === wanted.rubric) ?? rubrics[0] ?? null;
   return { tab: wanted.tab, rubric };
+}
+
+function firstOf(tab: Tab, context: TabsContext): Rubric | null {
+  return rubricsOf(tab, context)[0] ?? null;
 }
 
 /** La rubrique gardée par onglet : revenir dans un onglet rouvre celle qu'on y lisait. */
@@ -102,19 +148,31 @@ export function placeIn(tab: Tab, memory: Memory, context: TabsContext): Place {
   return settlePlace({ tab, rubric: memory[tab] ?? null }, context);
 }
 
-/** Le geste compté quand on ouvre un onglet (règle C-17) : un nom de la liste GESTURES. */
+/**
+ * Le geste compté quand on ouvre un onglet (règle C-17) : un nom de la liste GESTURES. Les cinq
+ * onglets gardent les noms de ceux qu'ils prolongent, pour que les totaux se suivent (ADR 0134) :
+ * Héros compte comme Quêtes, Récits comme Rivaux, Plus comme Classement.
+ */
 const TAB_GESTURES: Readonly<Record<Tab, Gesture>> = {
   cell: "tabCell",
   map: "tabMap",
-  evolve: "tabEvolve",
-  quests: "tabQuests",
-  rivals: "tabRivals",
-  ranking: "tabRanking",
-  alliance: "tabAlliance",
+  heroes: "tabQuests",
+  stories: "tabRivals",
+  more: "tabRanking",
 };
 
-/** Le geste compté quand on ouvre une rubrique. */
-const RUBRIC_GESTURES: Readonly<Record<Rubric, Gesture>> = {
+/** Les gestes des onglets d'avant l'ADR 0134 : leurs totaux déjà comptés gardent un nom. */
+const FORMER_TABS: ReadonlyMap<string, TextKey> = new Map([
+  ["tabEvolve", "tab.evolve"],
+  ["tabAlliance", "tab.alliance"],
+]);
+
+/**
+ * Le geste compté quand on ouvre une rubrique. La lame n'en a pas : l'ouvrir, c'est ouvrir la
+ * cellule, déjà comptée par son onglet.
+ */
+const RUBRIC_GESTURES: Readonly<Record<Rubric, Gesture | null>> = {
+  slide: null,
   chart: "rubChart",
   events: "rubEvents",
   calendar: "rubCalendar",
@@ -145,7 +203,7 @@ export function tabGesture(tab: Tab): Gesture {
   return TAB_GESTURES[tab];
 }
 
-export function rubricGesture(rubric: Rubric): Gesture {
+export function rubricGesture(rubric: Rubric): Gesture | null {
   return RUBRIC_GESTURES[rubric];
 }
 
@@ -158,6 +216,8 @@ const ALL_RUBRICS: readonly Rubric[] = TABS.flatMap((tab) =>
 export function gestureName(gesture: string): TextKey | null {
   const tab = TABS.find((one) => TAB_GESTURES[one] === gesture);
   if (tab !== undefined) return `tab.${tab}`;
+  const former = FORMER_TABS.get(gesture);
+  if (former !== undefined) return former;
   const rubric = ALL_RUBRICS.find((one) => RUBRIC_GESTURES[one] === gesture);
   return rubric === undefined ? null : `rub.${rubric}`;
 }
@@ -188,13 +248,23 @@ export function moveTo(
   if (place.rubric === null || (place.tab === from.tab && place.rubric === from.rubric)) {
     return { place, memory, gestures };
   }
-  gestures.push(rubricGesture(place.rubric));
+  const rubricGest = rubricGesture(place.rubric);
+  if (rubricGest !== null) gestures.push(rubricGest);
   return { place, memory: { ...memory, [place.tab]: place.rubric }, gestures };
+}
+
+/**
+ * Les fils d'alliance se lisent quand on regarde l'alliance, ou, une fois l'océan ouvert, les
+ * rivaux et les récits (ADR 0134).
+ */
+export function readsFeeds(place: Place, ocean: boolean): boolean {
+  if (isAlliancePart(place.rubric)) return true;
+  return ocean && (place.rubric === "rivals" || place.tab === "stories");
 }
 
 /** Les rapports se lisent dans leur rubrique : l'ouvrir les marque comme lus. */
 export function readsReports(place: Place): boolean {
-  return place.tab === "rivals" && place.rubric === "reports";
+  return place.tab === "stories" && place.rubric === "reports";
 }
 
 /**
@@ -298,8 +368,8 @@ export function addWaiting(a: Waiting | undefined, b: Waiting | undefined): Wait
 }
 
 /**
- * Ce qui attend dans chaque onglet : la somme de ce qui attend dans ses rubriques. La Cellule n'a
- * pas de rubrique : elle porte le chantier à l'arrêt (« rien ne tourne », QV-02).
+ * Ce qui attend dans chaque onglet : la somme de ce qui attend dans ses rubriques. La Cellule porte
+ * en plus le chantier à l'arrêt (« rien ne tourne », QV-02), qui attend sur sa lame.
  */
 export function tabsWaiting(
   rubrics: Partial<Record<Rubric, Waiting>>,
@@ -309,7 +379,7 @@ export function tabsWaiting(
   const found: Partial<Record<Tab, Waiting>> = {};
   if (state !== undefined && constructionIdleKept(state)) found.cell = IDLE;
   for (const tab of tabsOf(context)) {
-    let sum: Waiting | undefined;
+    let sum: Waiting | undefined = found[tab];
     for (const rubric of rubricsOf(tab, context)) sum = addWaiting(sum, rubrics[rubric]);
     if (sum !== undefined) found[tab] = sum;
   }

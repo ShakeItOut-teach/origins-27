@@ -1,5 +1,6 @@
 /**
- * L'onglet Évoluer (ADR 0062) : tout ce qui fait évoluer l'organisme, rangé au même endroit.
+ * Les rubriques d'évolution (ADR 0062, ADR 0134) : Évolutions, Troupes et Gènes sous la lame de
+ * l'onglet Cellule, le Compagnon dans l'onglet Héros.
  * Chaque rubrique suit la table de déblocage : elle n'existe qu'à partir de son palier.
  */
 import { genomeLevel } from "@o27/core";

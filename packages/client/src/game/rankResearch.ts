@@ -73,7 +73,7 @@ export function levelPathText(level: ClosedRank, now: number, lang: Lang): strin
   });
 }
 
-/** Le repère touché : il est compté (règle C-17), puis mène à la recherche, onglet Évoluer. */
+/** Le repère touché : il est compté (règle C-17), puis mène à la rubrique Troupes, onglet Cellule. */
 export function followRankPath(onResearch: () => void): void {
   noteGesture("rankPathLink");
   onResearch();
