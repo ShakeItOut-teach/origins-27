@@ -6,8 +6,7 @@ propositions de Claude, pas des décisions du propriétaire.
 
 Elle complète l'ADR 0018 (combats sans hasard), l'ADR 0069 (rejouabilité), l'ADR 0077 (un ordre
 construit avant d'être ouvert) et l'ADR 0108 (décision 3, le compagnon devient le héros ; plan
-BP-07). Les cinq onglets de la refonte, dont « Héros », sont l'ADR 0134, en cours sur la branche
-`refonte-jeu`.
+BP-07). Les cinq onglets de la refonte, dont « Héros », sont l'ADR 0134.
 
 ## Contexte : les mots du propriétaire
 
