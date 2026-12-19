@@ -1,101 +1,172 @@
 {
-  "name": "Origins 27 — Atlas",
-  "version": 1,
+  "name": "Origins 27 — charte v3",
+  "version": 2,
   "color": {
     "themes": [
       {
-        "id": "atlas",
-        "name": "Atlas"
+        "id": "v3",
+        "name": "Charte v3 (ADR 0138)"
       }
     ],
     "tokens": [
       {
-        "name": "paper",
-        "value": "#ede6d6",
-        "usage": "Le fond de toutes les pages. Texte à l'encre (13,8)."
+        "name": "night",
+        "value": "#090c14",
+        "usage": "Le fond de toutes les pages."
       },
       {
-        "name": "paper-deep",
-        "value": "#e0d7c3",
-        "usage": "Un bouton éteint, une zone en retrait. Texte à l'encre ou à l'encre pâle seulement."
+        "name": "bar",
+        "value": "#0a0d13",
+        "usage": "L'en-tête et la barre des onglets."
       },
       {
-        "name": "ink",
-        "value": "#1e1b18",
-        "usage": "Texte, traits, filets. Sur le papier : 13,8."
+        "name": "panel",
+        "value": "#141a28",
+        "usage": "Un panneau, une fiche, une pastille. Le texte y est à 14,7."
       },
       {
-        "name": "ink-soft",
-        "value": "#5a5148",
-        "usage": "Légendes, texte secondaire. Sur le papier : 6,2."
+        "name": "raised",
+        "value": "#191f32",
+        "usage": "Ce qui est levé : l'onglet ouvert, un survol, un bouton éteint."
       },
       {
-        "name": "prussian",
-        "value": "#1d4f73",
-        "usage": "Agir : le bouton principal, ce qui est choisi. Texte papier dessus (7,0). Jamais en décor."
+        "name": "empty",
+        "value": "#282f40",
+        "usage": "Une jauge vide, une case vide."
       },
       {
-        "name": "madder",
-        "value": "#a63d60",
-        "usage": "Alerter : ce qui manque, ce qui menace. Sur le papier : 4,9. Pas sur le papier foncé."
+        "name": "edge",
+        "value": "#343a4c",
+        "usage": "Le filet, le bord d'un panneau. Jamais un texte."
       },
       {
-        "name": "verdigris",
-        "value": "#356b5e",
-        "usage": "Gagner : production, vie, ce qui pousse. Sur le papier : 4,9. Pas sur le papier foncé."
+        "name": "text",
+        "value": "#e8ecf5",
+        "usage": "Le texte. Sur un panneau : 14,7."
       },
       {
-        "name": "gamboge",
-        "value": "#d9a520",
-        "usage": "Récompenser : coffres, niveaux. En fond seulement, texte à l'encre dessus (7,6). Jamais en texte sur le papier (1,8)."
+        "name": "text-soft",
+        "value": "#9aa5c0",
+        "usage": "Le texte secondaire, une légende. Sur un panneau : 7,0."
+      },
+      {
+        "name": "icon",
+        "value": "#d9cfb8",
+        "usage": "Le trait des icônes au repos. Sur un panneau : 11,2."
+      },
+      {
+        "name": "accent",
+        "value": "#ffa47d",
+        "usage": "Ce qui est choisi : l'icône de l'onglet ouvert, le contour du focus. 9,0."
+      },
+      {
+        "name": "white",
+        "value": "#eef1f7",
+        "usage": "Le bouton principal, texte sombre dessus (16,8)."
+      },
+      {
+        "name": "on-light",
+        "value": "#0d1018",
+        "usage": "Le texte posé sur le blanc, l'or, le corail ou le vert."
+      },
+      {
+        "name": "coral",
+        "value": "#ff7a6b",
+        "usage": "Alerter : ce qui manque, ce qui menace, ce qui attend. Sur un panneau : 6,8."
+      },
+      {
+        "name": "green",
+        "value": "#5fc9b0",
+        "usage": "Gagner : production, vie, ce qui pousse. Sur un panneau : 8,7."
+      },
+      {
+        "name": "gold",
+        "value": "#f2c14e",
+        "usage": "Récompenser : coffres, niveaux, le point or. Sur un panneau : 10,4."
+      },
+      {
+        "name": "signature",
+        "value": "linear-gradient(135deg, #ffc6a9, #ffa47d 30%, #f57e65 55%, #dc607a 78%, #c3428e)",
+        "usage": "Précieux : votre cellule, le prochain pas, la rareté Mythique. Jamais un fond de page."
+      },
+      {
+        "name": "pve",
+        "value": "#3f8a78",
+        "usage": "La carte : le monde (lieux, proies, gisements)."
+      },
+      {
+        "name": "pve-text",
+        "value": "#7cc7b2",
+        "usage": "La même, pour un texte ou un anneau sur le fond sombre."
+      },
+      {
+        "name": "pvp",
+        "value": "#e0533f",
+        "usage": "La carte : les autres joueurs (rivaux, attaques)."
+      },
+      {
+        "name": "pvp-text",
+        "value": "#ff9a8c",
+        "usage": "La même, pour un texte ou un anneau sur le fond sombre."
+      },
+      {
+        "name": "ally",
+        "value": "#3b6fd4",
+        "usage": "La carte : vos alliés."
+      },
+      {
+        "name": "ally-text",
+        "value": "#9cbcff",
+        "usage": "La même, pour un texte ou un anneau sur le fond sombre."
+      },
+      {
+        "name": "rarity-common",
+        "value": "#a39a88",
+        "usage": "Rareté commune : le cadre d'un héros, d'un coffre."
+      },
+      {
+        "name": "rarity-uncommon",
+        "value": "#5fae98",
+        "usage": "Rareté peu commune."
+      },
+      {
+        "name": "rarity-rare",
+        "value": "#6f9fe0",
+        "usage": "Rareté rare."
+      },
+      {
+        "name": "rarity-epic",
+        "value": "#b384d6",
+        "usage": "Rareté épique."
+      },
+      {
+        "name": "rarity-legendary",
+        "value": "#e3b54a",
+        "usage": "Rareté légendaire."
+      },
+      {
+        "name": "rarity-mythic",
+        "value": "var(--signature)",
+        "usage": "Rareté mythique : le dégradé signature."
       },
       {
         "name": "plate",
         "value": "#14110e",
-        "usage": "La planche noire : le fond des vues vivantes (cellule, carte)."
+        "usage": "Le monde : la planche noire des vues vivantes."
       },
       {
         "name": "bone",
         "value": "#f1ebdd",
-        "usage": "Le trait et le texte sur la planche noire (15,8)."
-      },
-      {
-        "name": "plate-prussian",
-        "value": "#8fb4cf",
-        "usage": "Bleu de Prusse éclairci : l'eau, la vacuole, les zones sans oxygène. Sur la planche noire seulement."
-      },
-      {
-        "name": "plate-madder",
-        "value": "#d98ba6",
-        "usage": "Garance éclaircie : le danger (prédateurs, Léviathan), le noyau. Sur la planche noire seulement."
-      },
-      {
-        "name": "plate-gamboge",
-        "value": "#e6b94a",
-        "usage": "Gomme-gutte éclaircie : la chaleur (sources, éruptions), le sucre, la mitochondrie. Sur la planche noire seulement."
-      },
-      {
-        "name": "plate-verdigris",
-        "value": "#8dbfaf",
-        "usage": "Vert-de-gris éclairci : la vie qui pousse, les proies, le réticulum. Sur la planche noire seulement."
-      },
-      {
-        "name": "plate-moss",
-        "value": "#b9c48a",
-        "usage": "Mousse : le plancton, les lysosomes. Sur la planche noire seulement."
-      },
-      {
-        "name": "plate-shadow",
-        "value": "#000000",
-        "usage": "Le trait d'ombre d'une gravure posée sur la planche noire (une icône d'un bouton ouvert, ADR 0089)."
+        "usage": "Le monde : le trait et le texte sur la planche noire."
       }
     ]
   },
   "type": {
-    "fonts": [],
+    "fonts": ["@fontsource/ibm-plex-mono/500.css"],
     "families": {
-      "title": "\"Spectral\", Georgia, \"Times New Roman\", serif",
-      "text": "\"Spectral\", Georgia, \"Times New Roman\", serif",
+      "title": "\"Segoe UI\", system-ui, -apple-system, Roboto, sans-serif",
+      "text": "\"Segoe UI\", system-ui, -apple-system, Roboto, sans-serif",
+      "caps": "Bahnschrift, \"Segoe UI\", system-ui, sans-serif",
       "number": "\"IBM Plex Mono\", ui-monospace, monospace"
     },
     "groups": [
@@ -104,28 +175,12 @@
         "family": "title",
         "styles": [
           {
-            "name": "titre-planche",
-            "fontSize": "34px",
-            "lineHeight": 1.05,
-            "fontWeight": 600,
-            "sample": "Tyrannosaure",
-            "usage": "Le nom sur une planche, le titre d'une page. Sans capitales (ADR 0117)."
-          },
-          {
             "name": "titre",
             "fontSize": "23px",
             "lineHeight": 1.15,
             "fontWeight": 600,
             "sample": "La crise approche",
             "usage": "Le titre d'une fiche ou d'une section. Sans capitales (ADR 0117)."
-          },
-          {
-            "name": "sous-titre",
-            "fontSize": "19px",
-            "lineHeight": 1.2,
-            "fontWeight": 600,
-            "sample": "Pl. I",
-            "usage": "Numéros de planche, noms propres courts."
           }
         ]
       },
@@ -135,7 +190,7 @@
         "styles": [
           {
             "name": "texte",
-            "fontSize": "17px",
+            "fontSize": "15px",
             "lineHeight": 1.35,
             "fontWeight": 400,
             "sample": "Une mâchoire capable de broyer l'os.",
@@ -143,29 +198,27 @@
           },
           {
             "name": "bouton",
-            "fontSize": "18px",
+            "fontSize": "15px",
             "lineHeight": 1.2,
-            "fontWeight": 600,
+            "fontWeight": 700,
             "sample": "Construire",
             "usage": "Le mot d'un bouton : un verbe."
-          },
-          {
-            "name": "legende",
-            "fontSize": "15px",
-            "lineHeight": 1.3,
-            "fontWeight": 400,
-            "fontStyle": "italic",
-            "sample": "Fig. 1. — Votre cellule au seizième jour.",
-            "usage": "Légendes de figure, noms latins. Encre pâle."
-          },
+          }
+        ]
+      },
+      {
+        "name": "Étiquettes",
+        "family": "caps",
+        "styles": [
           {
             "name": "etiquette",
-            "fontSize": "13px",
-            "lineHeight": 1.2,
-            "fontWeight": 400,
-            "letterSpacing": "0.12em",
-            "sample": "PROTÉINES",
-            "usage": "Petites étiquettes en capitales, au-dessus d'un chiffre ou d'une section."
+            "fontSize": "12px",
+            "lineHeight": 1,
+            "fontWeight": 600,
+            "letterSpacing": "0.08em",
+            "textTransform": "uppercase",
+            "sample": "Abysses · jour 21",
+            "usage": "L'en-tête, un intertitre, le mot « Plein »."
           }
         ]
       },
@@ -174,20 +227,12 @@
         "family": "number",
         "styles": [
           {
-            "name": "grand-chiffre",
-            "fontSize": "40px",
+            "name": "chiffre",
+            "fontSize": "15px",
             "lineHeight": 1,
             "fontWeight": 500,
-            "sample": "9 693",
-            "usage": "Le compteur principal."
-          },
-          {
-            "name": "chiffre",
-            "fontSize": "17px",
-            "lineHeight": 1.2,
-            "fontWeight": 500,
-            "sample": "+6,5/s",
-            "usage": "Toute quantité : prix, gain, durée, niveau."
+            "sample": "1 865",
+            "usage": "Toute quantité."
           }
         ]
       }
@@ -236,28 +281,43 @@
     "tokens": [
       {
         "name": "radius",
-        "value": "2px",
-        "usage": "Boutons, fiches, étiquettes : presque carrés."
+        "value": "12px",
+        "usage": "Un panneau, une étiquette."
+      },
+      {
+        "name": "radius-pill",
+        "value": "999px",
+        "usage": "Un bouton, une pastille."
+      },
+      {
+        "name": "radius-sheet",
+        "value": "26px",
+        "usage": "Le haut d'une fiche qui monte du bas."
       },
       {
         "name": "radius-round",
         "value": "50%",
-        "usage": "Médaillons seulement : boutons ronds des organites, planche noire."
+        "usage": "Un bouton icône, un médaillon."
       }
     ]
   },
   "shadow": {
-    "note": "Pas d'ombre dans Atlas : ces valeurs dessinent un double filet (un trait, un intervalle de papier, un trait).",
+    "note": "Une seule ombre dans l'interface ; le relief n'existe que sur la planche noire.",
     "tokens": [
       {
-        "name": "double-filet",
-        "value": "0 0 0 2px #ede6d6, 0 0 0 3px #1e1b18",
-        "usage": "Autour de ce qui se touche : bouton principal, rangée d'onglets."
+        "name": "float",
+        "value": "0 10px 30px rgba(0, 0, 0, 0.45)",
+        "usage": "Sous ce qui flotte au-dessus de la page : une fiche, une bulle, une note."
       },
       {
-        "name": "double-filet-large",
-        "value": "0 0 0 3px #ede6d6, 0 0 0 4.5px #1e1b18",
-        "usage": "Autour de ce qui compte le plus : la planche noire, une note."
+        "name": "veil",
+        "value": "rgba(6, 8, 13, 0.55)",
+        "usage": "Le voile sous une fiche ou une fenêtre."
+      },
+      {
+        "name": "relief",
+        "value": "3px 5px 7px rgba(0, 0, 0, 0.7)",
+        "usage": "L'ombre portée d'un objet posé sur la planche noire."
       }
     ]
   }
