@@ -33,9 +33,9 @@
 .counter {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: var(--space-1);
   min-height: 32px;
-  padding: 0 6px;
+  padding: 0 var(--space-2);
   border: var(--line);
   border-radius: var(--radius-pill);
   background: var(--panel);
@@ -87,7 +87,7 @@
   height: auto;
   clip-path: none;
   font: 600 var(--font-size-1) / 1 var(--font-caps);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-soft);
 }

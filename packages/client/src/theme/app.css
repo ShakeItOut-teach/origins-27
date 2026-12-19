@@ -117,8 +117,8 @@ p {
   min-height: 44px;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  white-space: nowrap;
+  /* Les espaces de la phrase restent : « ABYSSES · JOUR 21 » vient d'une seule clé (F-07). */
+  white-space: pre;
   color: var(--text-soft);
   font: 600 var(--font-size-2) / 1 var(--font-caps);
   letter-spacing: 0.1em;

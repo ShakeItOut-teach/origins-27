@@ -88,8 +88,8 @@ long ; son nom est toujours écrit à côté.
 **Le monde garde ses teintes de planche** : `--plate` (la planche noire), `--bone` (le trait d'os),
 les teintes éclaircies `--plate-prussian`, `--plate-madder`, `--plate-gamboge`,
 `--plate-verdigris`, `--plate-moss`, lues par PixiJS dans `packages/client/src/cell/plate.ts`, et
-le nuancier de la cellule (`--pigment-*`, ADR 0075). Elles ne servent qu'aux gravures et aux vues
-vivantes, jusqu'au lot qui refait la cellule et la carte.
+le nuancier de la cellule (`--pigment-*`, ADR 0075). Elles ne servent qu'aux dessins que le code
+fait (§ 7), jamais à l'interface.
 
 - Les noms de l'Atlas (`--ink`, `--paper`, `--prussian`, `--madder`, `--verdigris`, `--gamboge`,
   `--eosin`, `--algae`, `--iodine`, `--enemy`, `--plate-ally`…) **renvoient vers la v3** : toute
@@ -142,7 +142,7 @@ vivantes, jusqu'au lot qui refait la cellule et la carte.
 | Étiquette             | Petite pilule au filet, chiffres en Plex Mono (« Niv. 2 »).                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Bande de l'attaque    | Une attaque annoncée (ADR 0102) : une rangée sous les pastilles, sur chaque écran. Panneau bordé d'un filet corail, l'icône d'alerte au trait en corail, « Une attaque approche », le temps qui reste en Plex Mono. Un toucher ouvre l'océan centré sur la cellule et sa fiche.                                                                                                                                                                                                           |
 | Focus                 | Au clavier, un contour de 2 px en accent (`--accent`), décalé de 2 px.                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| Planche noire         | Le disque où vit la cellule, la goutte et l'océan : trait couleur d'os, lavis, relief (§ 7). Sans couronne graduée ni double filet. Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. »                                                                                                                                                                                                                                                                                 |
+| Planche noire         | Un reste de l'Atlas, écart compté jusqu'au lot qui refait sa vue (§ 7) : le disque où vit encore la cellule (jusqu'au lot Cellule), la goutte et l'océan (jusqu'au lot Carte), dessinés par le code. Sans couronne graduée ni double filet. Sous la cellule, sa légende : « Fig. 1. — Votre cellule, vue au microscope. » Aucun écran neuf n'en pose une.                                                                                                                                 |
 
 ## 7. Illustration : le monde gravé
 
@@ -150,7 +150,17 @@ Cette partie dit comment on dessine **le monde** : la cellule, ses organites, la
 les cellules filles, les coffres. L'interface autour (barres, boutons, fiches) suit les parties 3 à 6.
 
 **Tout dessin du monde est une gravure**, les figures des APEX comprises : faites avec Gemini, elles
-sont redevenues des gravures au choix du propriétaire (ADR 0065, plus bas). Les règles, dans l'ordre où on dessine :
+sont redevenues des gravures au choix du propriétaire (ADR 0065, plus bas). **Dans la v3, le monde
+est fait des gravures du propriétaire** : des images au trait d'encre, fond retiré, posées sur la
+nuit ou sur la lame (les organites, les APEX, puis la carte, les héros et les coffres, lot après
+lot). **La cellule, elle, est dessinée par le jeu**, en direct.
+
+**Ce que le code dessine** (la cellule, les icônes gravées par `engrave.ts`, les cellules filles,
+les planches d'APEX du film, et, jusqu'à leur lot, la goutte, l'océan et le coffre champignon)
+suit les règles de dessin qui suivent. Elles ne touchent jamais l'interface (parties 3 à 6), et
+la planche noire autour des dessins est un reste de l'Atlas, écart compté jusqu'au lot qui refait
+chaque vue : Cellule pour la planche de la cellule, Carte pour la goutte, l'océan et les cellules
+filles en route, Héros et coffres pour le coffre. Dans l'ordre où le code dessine :
 
 1. **Le trait d'ombre** : la forme en encre, décalée de 2 px vers le bas à droite.
 2. **Le papier** : la forme remplie couleur papier, qui cache ce qui est derrière.
@@ -165,9 +175,11 @@ sont redevenues des gravures au choix du propriétaire (ADR 0065, plus bas). Les
 Les parties à l'arrière-plan (membres du fond) sont entièrement hachurées et lavées de vert-de-gris.
 
 **Les cellules filles** (ADR 0107) : une silhouette gravée par cellule fille, fidèle à son modèle
-vivant, tête vers la droite. Son lavis dit son rôle : garance pour qui frappe, bleu de Prusse pour
-qui défend, vert-de-gris pour qui file, gomme-gutte pour qui porte, encre pâle pour qui fait les
-deux. Ses cils, son fouet, ses pattes ou sa queue sont des morceaux à part, qui battent quand elle
+vivant, tête vers la droite. Son lavis dit son rôle, une teinte par rôle, prise dans
+`ui/Glyph.css` : `--glyph-madder` pour qui frappe, `--glyph-prussian` pour qui défend,
+`--glyph-verdigris` pour qui file, `--glyph-gamboge` pour qui porte, `--glyph-soft` pour qui fait
+les deux. Sur un panneau, ces teintes renvoient aux couleurs v3 (§ 3) ; sur la planche noire, aux
+teintes éclaircies `--plate-*`. Ses cils, son fouet, ses pattes ou sa queue sont des morceaux à part, qui battent quand elle
 est vivante (au Centrosome, au plus 12 choses à la fois). Un morceau qui bouge garde la teinte de
 son lavis, mais pas son flou, et la cellule fille qui nage aussi : jamais une forme floutée qui
 bouge (G-54). À 24 px, ce flou fait un demi-point.
@@ -188,7 +200,9 @@ Sur la carte, un groupe en route montre au plus trois silhouettes, pertes compri
 tête toujours à droite, gravées pour la planche noire (trait couleur d'os, lavis éclaircis), sans
 rond de papier dessous ni ombre (le groupe bouge au choc, G-54). L'hexagone du butin garde la teinte du
 compteur de sucre. Le camp se
-lit au cerne : simple, bleu de Prusse, pour le joueur ; double, garance, pour l'ennemi. Le groupe
+lit au cerne, aux couleurs de la carte (§ 3) : simple, bleu des alliés (`--plate-ally`), pour le
+joueur ; corail-rouge des autres joueurs (`--plate-enemy`) pour l'ennemi, en cerne double.
+Ce cerne double est un écart compté à G-46, jusqu'au lot Carte, qui le remplace. Le groupe
 ne cache jamais la cellule du joueur, ni la proie qu'il faut toucher pendant le combat (ADR 0107).
 
 **L'APEX en unité de combat** (ADR 0116, choix du propriétaire du 15/12/2026 : « Proposition C ») :
@@ -209,12 +223,11 @@ l'outil de nettoyage (`refonte-ux\gravures\nettoyer-lot.cjs`). Ce sont, avec l'A
 seules icônes qui ne sont pas gravées par `engrave.ts`, et seulement sur la lame (écart voulu à
 G-01, G-04 et G-05).
 
-Sur la planche noire, on inverse : trait couleur d'os, pas de hachures pleines, du pointillé,
-et un lavis très léger par organite (gomme-gutte pour la mitochondrie, bleu de Prusse pour la
-vacuole, garance pour le noyau, vert-de-gris pour le réticulum).
+Un pictogramme gravé posé sur la planche noire s'inverse : trait couleur d'os, pas de hachures
+pleines, du pointillé, et un lavis très léger des teintes éclaircies de la planche (`--plate-*`).
 
-**Le relief** (gardé par le propriétaire le 26/11/2026 : « c'est mieux »). Sur la planche
-noire, tout a du volume, comme une gravure éclairée de côté :
+**Le relief** (gardé par le propriétaire le 26/11/2026 : « c'est mieux »), un reste de l'Atlas qui
+ne vaut que sur la planche noire, jusqu'à son lot. Là, tout a du volume, comme une gravure éclairée de côté :
 
 - **La lumière vient d'en haut à gauche**, partout et toujours.
 - **Une ombre portée** : la même forme, en noir, décalée vers le bas à droite, sous chaque
@@ -228,7 +241,8 @@ noire, tout a du volume, comme une gravure éclairée de côté :
 Le relief ne vaut que sur la planche noire. Dans l'interface, il n'y a qu'une ombre, `--float`,
 sous ce qui flotte (§ 5).
 
-**Le coffre est un champignon** (demande du propriétaire, 26/11/2026), gravé avec le relief de
+**Le coffre est un champignon** (demande du propriétaire, 26/11/2026 ; jusqu'au lot Héros et
+coffres, qui le refait), gravé avec le relief de
 la planche noire : chapeau d'amanite tacheté, lavis de la teinte du coffre (vert-de-gris,
 gomme-gutte, garance), hachures et bord ombré à droite, reflet couleur d'os à gauche, pied
 annelé sur une motte hachurée, ombre portée. Fermé, un voile cache les lamelles et le champignon
@@ -292,7 +306,8 @@ points en WebP, dans `packages/client/public/figures/`. Elle n'est chargée qu'�
 sa page, jamais au premier chargement (règle F-15). La cellule du jeu, elle, reste toujours
 dessinée en direct : une image ne la remplace jamais.
 
-**Les cartes** (la goutte, l'océan) sont des planches noires comme les autres :
+**Les cartes** (la goutte, l'océan) restent des planches noires, avec les règles de l'Atlas
+ci-dessous, jusqu'au lot Carte, qui les refait :
 
 - Rien ne brille : pas de halo autour d'un lieu ou d'un être vivant. Chacun porte son ombre
   (voir « Le relief »). Un lieu est un médaillon
@@ -321,7 +336,8 @@ attaque, le cuirassé fait front, le géant domine.
 - Une lignée d'APEX = un fichier dans `scripts/identite/lignees/`, qui décrit l'animal par des points.
 - `node scripts/make-plates.cjs` écrit les figures dans `packages/client/public/planches/`.
 - `node scripts/make-icons.cjs` écrit les icônes dans `packages/client/public/icons/`.
-- Dans le jeu, la cellule est dessinée par `packages/client/src/cell/draw.ts`, avec les mêmes règles.
+- Dans le jeu, la cellule est dessinée par `packages/client/src/cell/draw.ts`, avec les mêmes
+  règles.
 
 Si une image peinte est voulue (ce que le code ne sait pas faire), on écrit d'abord un cahier
 des charges à partir de cette section, et on demande l'accord du propriétaire : c'est une
@@ -339,7 +355,8 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 
 ## 8. Mouvement
 
-- La cellule respire, les cils ondulent, le cytoplasme tourne lentement : c'est une planche **vivante**.
+- Ce qui vit bouge doucement : la cellule respire, les cils ondulent, le cytoplasme tourne
+  lentement.
 - Une apparition dure 0,2 à 0,35 s. Rien ne rebondit, rien ne clignote, rien ne grossit.
 - **Chaque effet a sa durée et sa courbe** (ADR 0064), en jetons dans `tokens.css` :
 
@@ -347,10 +364,10 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
   | -------------------------------- | ------ | ------------------- | ------------------------------------------------------------------------------------------------------- |
   | Toucher un bouton                | 0,1 s  | `--dur-press`       | il descend d'un point                                                                                   |
   | Une fiche, une note qui apparaît | 0,3 s  | `--dur-appear`      | elle monte de 8 points en paraissant                                                                    |
-  | Un niveau qui monte              | 0,9 s  | `--dur-level`       | l'étiquette part d'un cran plus haut et se repose, lavée d'or ; un anneau d'os s'efface                 |
+  | Un niveau qui monte              | 0,9 s  | `--dur-level`       | l'étiquette part d'un cran plus haut et se repose, sans anneau ni couleur qui passe                     |
   | Une attaque reçue                | 0,42 s | `--dur-hit`         | la planche bouge de 3 points, une fois, cerclée de corail                                               |
-  | Un coffre qui s'ouvre            | 0,85 s | `--dur-chest`       | le chapeau se soulève, puis les gains montent un par un                                                 |
-  | Une victoire                     | 1,2 s  | `--dur-victory`     | un liseré vert-de-gris se trace, puis le texte paraît                                                   |
+  | Un coffre qui s'ouvre            | 0,85 s | `--dur-chest`       | le chapeau se soulève, puis les gains montent un par un (jusqu'au lot Héros et coffres)                 |
+  | Une victoire                     | 1,2 s  | `--dur-victory`     | la note paraît, bordée de son seul filet vert, puis le texte paraît                                     |
   | Le cadre d'un tuto qui respire   | 1,6 s  | `--dur-tuto-breath` | le cadre du tuto pâlit puis revient, sans fin, sans grossir (ADR 0092)                                  |
   | Des cils qui battent             | 0,42 s | `--dur-beat`        | une couronne de cils d'une cellule fille bascule de 9°, et revient (ADR 0107)                           |
   | Un coup de fouet ou de patte     | 0,9 s  | `--dur-stroke`      | un flagelle, une queue, une patte bat de 12° d'un côté puis de l'autre                                  |
@@ -374,7 +391,8 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
   la ressource, au trait : hexagone, briques, grains. Un grain pour une miette, neuf au plus. La
   production, elle, monte sans bruit (`packages/client/src/ui/GainFlights.tsx`).
 - Un niveau qui change fait sursauter son étiquette, une fois.
-- **Le premier écran** d'une partie neuve est la page de titre : la planche noire,
+- **Le premier écran** d'une partie neuve est la page de titre (jusqu'au lot Arrivée, qui la
+  refait) : la planche noire,
   le titre, la promesse en une phrase, la cellule à naître, puis le nuancier « Votre teinte » :
   six pastilles sur une ligne et le nom du pigment pris (ADR 0075). Un pigment est déjà
   proposé d'office : **un seul geste suffit pour entrer**, « Naître ». Toucher une pastille
@@ -645,13 +663,14 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 
 - **G-27 — Toujours la nuit pour l'interface, la planche noire pour ce qui vit.** Pages, fiches,
   fenêtres, barres : la nuit et ses panneaux (`--night`, `--panel`, `--raised`), jamais de papier
-  clair. La cellule, la goutte, l'océan : la planche noire et ses gravures (ADR 0138). — _Gardien._
+  clair. La cellule, la goutte, l'océan : la planche noire et ses gravures (ADR 0138), jusqu'au lot
+  qui refait chacune. — _Gardien._
 - **G-28 — Toujours la lumière d'en haut à gauche** : reflet couleur d'os à gauche, ombre portée en
   bas à droite, hachures du côté de l'ombre. — _Gardien._
 - **G-29 — La profondeur se dit par paliers.** Des Abysses à la Zone éclairée, l'eau passe du noir
   au bleu de Prusse par paliers nets, jamais par un dégradé lisse ; chaque zone change sa vie
   (plancton, prédateurs, sources chaudes), jamais ses boutons ni ses polices. La terre ferme est en
-  papier. — _Gardien._
+  papier. Un reste de l'Atlas, jusqu'au lot Carte, qui réécrit cette règle. — _Gardien._
 - **G-30 — Jamais de lumière qui brille** : ni halo, ni néon, ni reflet animé. — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._
 - **G-59 — Toujours une couleur des jetons.** Une couleur s'écrit `var(--…)` d'un jeton de
   `theme/tokens.css` (CSS) ou vient de `cell/plate.ts` (PixiJS). Jamais un code `#…`, `rgb()`, `hsl()`,
