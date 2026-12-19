@@ -1,6 +1,6 @@
 import { APEX_ORGANELLES, capacity } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { EVOLUTION_IDS, OrderSchema } from "@o27/data";
+import { EVOLUTION_IDS, HEROES, OrderSchema } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
 import { simulateHuman } from "./human";
 import { HUMAN_ABSENT, HUMAN_LATE, HUMAN_TEN_A_DAY, discoveryDay, sessionsOn } from "./profiles";
@@ -29,6 +29,8 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
   /** Les deux places des héros, et un héros déjà monté, à la fin du dernier jour (ADR 0135). */
   let heroesAtEnd: readonly (string | null)[] = [null, null];
   let amberLevels = false;
+  /** Les coffres de héros gagnés sur la saison, d'arrivée compris. */
+  let heroChestsEarned = 0;
   let lastOrderAt = 0;
   const report = simulateHuman({
     ...HUMAN_TEN_A_DAY,
@@ -48,6 +50,7 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
         apexPlace = state.apex?.place ?? 0;
         heroesAtEnd = [state.heroes.offense, state.heroes.defense];
         amberLevels = Object.values(state.heroes.owned).some((hero) => hero.level > 1);
+        heroChestsEarned = state.heroes.opened + state.heroes.chests;
       },
     },
   });
@@ -129,6 +132,12 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
   it("il finit la saison avec un héros en place, monté par l'ambre (ADR 0135)", () => {
     expect(heroesAtEnd.some((hero) => hero !== null)).toBe(true);
     expect(amberLevels).toBe(true);
+  });
+
+  it("il n'atteint pas le Légendaire garanti, gardé à qui fait toutes ses tâches (ADR 0139)", () => {
+    // Mesuré le 19/12/2026 : 109 coffres sur la saison ; le garanti vient au 148e (arrivée comprise).
+    expect(heroChestsEarned).toBeGreaterThan(90);
+    expect(heroChestsEarned).toBeLessThan(HEROES.arrivalChests + HEROES.legendaryGuaranteed.chest);
   });
 
   it("il ne meurt pas de faim et garde une armée", () => {

@@ -2,9 +2,10 @@
 
 Date : 2026-12-19 · État : accepté ; l'effacement des niveaux de l'Emballeur et de
 l'Estomac, en attente ici (partie 6), est fait par l'ADR 0136. L'écran des héros, la Limule
-en attaque et trois points validés le 19/12 sont l'ADR 0139. Décisions du propriétaire du
-19/12/2026, prises dans la conversation de la session qui coordonne la refonte. Les chiffres
-marqués « à valider » sont des propositions de Claude, pas des décisions du propriétaire.
+en attaque, trois points validés le 19/12 et le Légendaire garanti sont l'ADR 0139. Décisions du
+propriétaire du 19/12/2026, prises dans la conversation de la session qui coordonne la
+refonte. Les chiffres marqués « à valider » sont des propositions de Claude, pas des décisions
+du propriétaire.
 
 Elle complète l'ADR 0018 (combats sans hasard), l'ADR 0069 (rejouabilité), l'ADR 0077 (un ordre
 construit avant d'être ouvert) et l'ADR 0108 (décision 3, le compagnon devient le héros ; plan
@@ -256,11 +257,12 @@ du Légendaire et du Mythique.
 | Légendaire | 1 %                                   | 885 (≈ 5 saisons)                  |
 | Mythique   | 0 % (0,3 % attendu par tirage direct) | 3 362 (≈ 19 saisons)               |
 
-Avec la remise à zéro à chaque saison, un Légendaire se voit chez environ 5 joueurs sur 500 et
-un Mythique chez 1 ou 2 par serveur, presque toujours par chance pure. C'est fidèle aux chiffres
-donnés ; si le propriétaire veut qu'un joueur assidu touche un Légendaire dans la saison, il faut
-baisser ses 100 cellules ou monter ses 7 %. Le robot « dix connexions par jour » ouvre environ
-4 coffres par jour (il ne finit pas toutes ses tâches) : 109 coffres sur la saison.
+**Depuis l'ADR 0139** (réponse du propriétaire du 19/12), le 138ᵉ coffre ordinaire donne un
+Légendaire, ou un Mythique une fois sur cinq : les lignes Légendaire et Mythique ci-dessus sont
+celles d'avant ce garanti. Avec la remise à zéro à chaque saison, un Légendaire se voyait chez
+environ 5 joueurs sur 500 et un Mythique chez 1 ou 2 par serveur, presque toujours par chance
+pure. Le robot « dix connexions par jour » ouvre environ 4 coffres par jour (il ne finit pas
+toutes ses tâches) : 109 coffres sur la saison.
 
 Mesuré aussi par les robots : un bonus propre qui grossit la récolte ou le butin, sur un héros
 Peu commun, remplit la réserve trop souvent (22 connexions sur 180 au lieu de 18 au plus,

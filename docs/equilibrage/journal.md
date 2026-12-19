@@ -4013,3 +4013,41 @@ passent (12 fichiers, 121 tests), dont la part du héros dans la force d'un APEX
 
 **À surveiller.** Le robot garde la Limule, montée dès le premier jour, plutôt qu'un Peu commun
 trouvé plus tard : elle est devenue plus forte que lui. Un joueur humain pourra faire de même.
+
+## 2026-12-19 — Le Légendaire garanti pour qui fait toutes ses tâches (ADR 0139)
+
+**L'intention.** Réponse du propriétaire du 19/12/2026, mot pour mot : « Le légendaire et le
+mythique sont des héros que l'on peut obtenir grâce au farming intenses des objectifs quotidiens
+et des coffres ». Écrite comme un test des robots (`hero-chances.test.ts`) : qui fait toutes ses
+tâches chaque jour (172 coffres) a un Légendaire ou un Mythique à chaque saison, au plus tard le
+soir du jour 23 ; qui manque une tâche par jour (118 coffres) en a un dans 3 % des saisons au
+plus ; le robot « dix connexions par jour » n'atteint pas le garanti.
+
+**La mesure avant.** 2 000 joueurs, vrais tirages du moteur : qui fait tout a un Légendaire dans
+1,3 % des saisons, un Mythique dans 0,4 % (une saison sur quatre-vingts environ, et non une sur
+cinq comme le disait la question). Les robots au rythme humain gagnent 104 à 114 coffres sur la
+saison (`simulateHuman`, graines 1, 7, 13 ; dix ou quatre connexions par jour, ou six pillages) :
+environ 3,5 par jour après le premier jour. Aucun chiffre de `data` seul ne suffit : chances,
+cellules et coffres par jour sont ceux du propriétaire, et le garanti du Peu commun se remet à
+zéro au premier héros entier non Commun.
+
+**Le changement.** Une règle et deux chiffres : `HEROES.legendaryGuaranteed = { chest: 138,
+mythicPercent: 20 }`. Le 138ᵉ coffre ordinaire de la saison (6 × 23) donne un héros entier,
+Mythique une fois sur cinq, sinon Légendaire. La règle du moteur est écrite par l'agent
+`backend-senior` (`drawChest`, `chestsToLegendary`).
+
+| Fin de saison (27 jours), 2 000 joueurs   | Avant  | Après   |
+| ----------------------------------------- | ------ | ------- |
+| Toutes les tâches (172) : Légendaire      | 1,3 %  | 81 %    |
+| Toutes les tâches : Mythique              | 0,4 %  | 19,8 %  |
+| Toutes les tâches : l'un ou l'autre       | 1,6 %  | 100 %   |
+| Toutes les tâches : jour où la moitié l'a | jamais | jour 23 |
+| Une tâche manquée par jour (118)          | 1,1 %  | 1,1 %   |
+| Robot « dix connexions » : coffres        | 109    | 109     |
+
+Les robots au rythme humain ne touchent jamais le 138ᵉ coffre ordinaire : leur saison, la part
+du héros dans la force d'un APEX et tous leurs seuils ne changent pas.
+
+**À surveiller.** Un Légendaire au jour 23 pèse sur les quatre derniers jours, au moment de la
+course à l'APEX : à mesurer quand les robots sauront faire toutes leurs tâches. Le jour 23 et le
+cinquième pour le Mythique restent à valider par le propriétaire.

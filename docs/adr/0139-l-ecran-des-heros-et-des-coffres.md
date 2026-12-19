@@ -47,6 +47,74 @@ autres chiffres marqués « à valider » dans l'ADR 0135 le restent.
    capsule d'œufs que le joueur ouvre, puis ce qui en sort se retourne. L'ADR 0135 laissait la
    façon d'ouvrir à cet écran.
 
+5. **Le Légendaire et le Mythique se gagnent par l'effort.** À la question « Avec vos chances,
+   un joueur obtient un Légendaire environ une saison sur cinq, alors que tout repart à zéro à
+   chaque saison. Est-ce voulu ? », il a répondu le 19/12/2026, mot pour mot :
+
+   > « Le légendaire et le mythique sont des héros que l'on peut obtenir grâce au farming intenses
+   > des objectifs quotidiens et des coffres »
+
+   La question surestimait les chances : mesuré, c'est environ une saison sur quatre-vingts (voir
+   « Le Légendaire garanti » plus bas).
+
+## Le Légendaire garanti (réglage de l'agent `equilibrage`, à valider)
+
+**L'intention.** Un joueur qui fait toutes ses tâches chaque jour (six coffres par jour, 172 sur la
+saison) a un Légendaire ou un Mythique à chaque saison, par son seul effort et sans dépendre de la
+chance ; le joueur moyen ne l'a pas couramment. Les héros sortent toujours des coffres gagnés, le
+hasard reste dans le coffre, et tout repart à zéro à chaque saison.
+
+**Pourquoi un réglage de chiffres ne suffit pas.** Les chances, les 100 et 500 cellules, les trois
+cellules par coffre et les six coffres par jour sont les chiffres du propriétaire. Le garanti
+existant (Peu commun ou mieux au 100ᵉ coffre) ne peut pas porter un Légendaire : il se remet à
+zéro au premier héros entier non Commun tiré (environ un joueur sur trois avant le 140ᵉ coffre),
+et il viendrait aussi au joueur moyen. Il faut une petite règle de plus.
+
+**La règle.** Le 138ᵉ coffre ordinaire de la saison (les dix coffres d'arrivée ne comptent pas)
+donne un héros entier : Mythique une fois sur cinq, sinon Légendaire, l'un des héros de la rareté
+au hasard. Une seule fois par saison ; si ce coffre tire déjà un Légendaire ou un Mythique, il le
+garde. Un héros déjà possédé prend une étoile, comme tout doublon. 138 = 6 × 23 : le soir du
+jour 23 pour qui fait tout, quatre jours avant la fin. Il reste 24 coffres de marge : douze jours
+avec une tâche manquée laissent encore le garanti avant la fin de la saison. Les chiffres sont
+dans `HEROES.legendaryGuaranteed` (`chest: 138`, `mythicPercent: 20`), validés par le schéma (après
+le premier garanti ; le Mythique plus rare que le Légendaire). Le tirage de ce coffre se fait après
+son tirage ordinaire : aucun autre coffre ne change, et l'état de la partie n'a pas de champ
+nouveau (pas de nouvelle version de sauvegarde). Le moteur (agent `backend-senior`) l'écrit dans
+`drawChest` et donne `chestsToLegendary` (combien de coffres au plus avant ce garanti).
+
+Le cinquième pour le Mythique reprend le rapport des chances du propriétaire entre un Mythique et
+un Légendaire entiers (0,002 % contre 0,01 %). Il dit « que l'on peut obtenir » : un Mythique est
+possible pour l'assidu, pas promis. **À valider** par le propriétaire, comme le jour 23.
+
+**La mesure** (agent `equilibrage`, 19/12/2026 ; 2 000 joueurs, vrais tirages du moteur,
+`seasonTop` de `packages/bots/src/hero-chances.ts`). « Toutes les tâches » : 10 coffres d'arrivée
+et 6 par jour (172). « Une tâche manquée par jour » : 4 par jour, jamais le coffre de plus (118),
+un peu plus que les robots au rythme humain, qui gagnent 104 à 114 coffres sur la saison
+(`simulateHuman`, graines 1, 7 et 13 ; dix ou quatre connexions par jour, ou six pillages par
+jour).
+
+| Fin de saison (27 jours)                     | Avant  | Après   |
+| -------------------------------------------- | ------ | ------- |
+| Toutes les tâches : a un Légendaire          | 1,3 %  | 81 %    |
+| Toutes les tâches : a un Mythique            | 0,4 %  | 19,8 %  |
+| Toutes les tâches : a l'un ou l'autre        | 1,6 %  | 100 %   |
+| Toutes les tâches : jour où la moitié l'a    | jamais | jour 23 |
+| Une tâche manquée par jour : l'un ou l'autre | 1,1 %  | 1,1 %   |
+| Une tâche manquée par jour : a un Mythique   | 0,1 %  | 0,1 %   |
+| Robot « dix connexions par jour » : coffres  | 109    | 109     |
+
+**Les tests.** `packages/data/src/heroes.test.ts` (138 = six coffres par jour × 23, le schéma
+refuse un garanti trop tôt ou un Mythique aussi courant que le Légendaire) ;
+`packages/core/src/heroes.test.ts` et `hero-view.test.ts` (sur 200 graines, le 138ᵉ coffre
+ordinaire donne toujours un Légendaire ou un Mythique, les autres coffres ne changent pas, la part
+de Mythique, l'arrivée non comptée, `chestsToLegendary`) ; `packages/bots/src/hero-chances.test.ts`
+(toutes les tâches : 100 % au jour 23, Mythique entre 10 et 30 % ; une tâche manquée : 3 % au
+plus) et `human.test.ts` (le robot « dix connexions par jour » n'atteint pas le garanti).
+
+**Ce qui reste à l'écran** (lot de l'interface) : la vue Coffres ne montre que le garanti du
+Peu commun. Elle pourra dire « un Légendaire ou mieux dans N coffres » avec `chestsToLegendary` :
+c'est l'objectif de la saison pour qui fait toutes ses tâches.
+
 ## Ce que l'écran fait
 
 L'onglet Héros a trois vues, qui sont ses rubriques : **Équipe**, **Coffres**, **Collection**.
