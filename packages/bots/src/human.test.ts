@@ -90,10 +90,12 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(idle).toBeLessThanOrEqual(25);
   });
 
-  it("il a tous ses organites au rang 20 vers le jour 26, pas avant le jour 25 (ADR 0108)", () => {
+  it("il a tous ses organites au rang 20 vers le jour 24, pas avant le jour 23 (ADR 0141)", () => {
+    // Jours 25 à 27 de l'ADR 0108 jusqu'à l'ADR 0141 : les rangs 6 à 12 à +65 % (décision du
+    // propriétaire), la réserve de départ, Enzymes et Sobriété font gagner deux jours.
     const done = report.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length);
-    expect(done?.day).toBeGreaterThanOrEqual(25);
-    expect(done?.day).toBeLessThanOrEqual(27);
+    expect(done?.day).toBeGreaterThanOrEqual(23);
+    expect(done?.day).toBeLessThanOrEqual(25);
   });
 
   it("il prend pied sur la terre ferme avant la fin, dans les places hautes (ADR 0108, 12A)", () => {
@@ -200,20 +202,41 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
     expect(raider.closing.power * 100).toBeGreaterThan(farmer.closing.power * 125);
   });
 
-  it("le pilleur a tout au rang 20 vers le jour 25 (ADR 0108), le récolteur pas avant la fin", () => {
+  it("le pilleur a tout au rang 20 vers le jour 23 (ADR 0141), le récolteur pas avant la fin", () => {
     const done = (days: typeof raider.days) =>
       days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
-    expect(done(raider.days)).toBeGreaterThanOrEqual(24);
-    expect(done(raider.days)).toBeLessThanOrEqual(26);
+    // Jours 24 à 26 de l'ADR 0108 jusqu'à l'ADR 0141 : deux jours plus tôt, comme le présent.
+    expect(done(raider.days)).toBeGreaterThanOrEqual(22);
+    expect(done(raider.days)).toBeLessThanOrEqual(24);
     expect(done(farmer.days)).toBeUndefined();
   });
 
-  it("le grand pilleur prend pied vers le jour 25, parmi les dix premiers arrivés (12A)", () => {
-    // Ses mots : « Et les récompenses des premiers arrivés à l'avoir. »
-    expect(raider.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(25);
-    expect(raider.milestones["sortie des eaux"]).toBeLessThanOrEqual(26);
+  it("le grand pilleur prend pied vers le jour 24, parmi les dix premiers arrivés (12A, ADR 0141)", () => {
+    // Ses mots : « Et les récompenses des premiers arrivés à l'avoir. » Jours 25 et 26 avant
+    // l'ADR 0141.
+    expect(raider.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(23);
+    expect(raider.milestones["sortie des eaux"]).toBeLessThanOrEqual(25);
     expect(raiderPlace).toBeGreaterThanOrEqual(1);
     expect(raiderPlace).toBeLessThanOrEqual(10);
+  });
+});
+
+describe("le joueur qui vient quatre fois par jour (ADR 0141)", () => {
+  const four = simulateHuman({
+    days: 27,
+    sessionsPerDay: 4,
+    sessionMinutes: 5,
+    raidsPerDay: 1,
+    seed: 7,
+    worldSeed: 27,
+    slot: 4,
+  });
+
+  it("il a tout au rang 20 et sort des eaux avant la fermeture, après le joueur assidu", () => {
+    const done = four.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
+    expect(done).toBeGreaterThanOrEqual(24);
+    expect(done).toBeLessThanOrEqual(26);
+    expect(four.milestones["sortie des eaux"]).toBeLessThanOrEqual(27);
   });
 });
 
