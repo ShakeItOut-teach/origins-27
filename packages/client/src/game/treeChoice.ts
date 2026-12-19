@@ -5,7 +5,7 @@
  */
 import { useState } from "react";
 
-/** Les trois arbres de l'onglet Évoluer. */
+/** Les trois arbres des rubriques d'évolution, sous la lame (ADR 0134). */
 export type TreeName = "evolutions" | "drills" | "genes";
 
 const chosen = new Map<TreeName, string>();

@@ -75,10 +75,11 @@ describe("le hook du toucher des bâtiments (ADR 0125)", () => {
     });
   });
 
-  it("la Mitochondrie, sans page, ouvre sa fiche : ni onglet changé, ni bandeau", () => {
+  it("la Mitochondrie, sans page, ouvre sa fiche sur la lame, sans bandeau", () => {
+    // Sur la lame, jamais sur une page d'évolution que l'onglet Cellule aurait retenue (ADR 0134).
     expect(arrivedWith("mitochondrion")).toEqual({
       shown: null,
-      here: { tab: "cell", rubric: null },
+      here: { tab: "cell", rubric: "slide" },
       opened: ["mitochondrion"],
     });
   });

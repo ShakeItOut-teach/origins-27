@@ -135,7 +135,7 @@ export function App({
   /** L'onglet ouvert et sa rubrique (ADR 0062) ; la rubrique lue en dernier dans chaque onglet. */
   const [place, setPlace] = useState<Place>({ tab: "cell", rubric: null });
   const [memory, setMemory] = useState<Memory>({});
-  /** Les objets nouveaux du stock, et l'onglet Quêtes jusqu'où ils volent. */
+  /** Les objets nouveaux du stock, et l'onglet Héros jusqu'où ils volent. */
   const [stockFresh, setStockFresh] = useState(0);
   const questsTab = useRef<HTMLButtonElement>(null);
   /** Butin perdu au dernier retour, faute de place : on le dit, une fois. */
@@ -301,7 +301,7 @@ export function App({
   const chestsReady = (quests?.items ?? []).filter(
     (quest) => !quest.claimed && quest.progress >= quest.target,
   ).length;
-  // Une ligne de gènes à prendre : la rubrique Gènes de l'onglet Évoluer le signale (ADR 0112).
+  // Une ligne de gènes à prendre : la rubrique Gènes de l'onglet Cellule le signale (ADR 0112).
   const mutationReady = show("mutationChoice") && geneRowReady(state);
 
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
@@ -401,7 +401,7 @@ export function App({
     state,
   });
   const rubricsHere = rubricsOf(here.tab, tabsContext);
-  /** Le stock : monté partout, pour la pastille et les vols ; sa page s'ouvre dans l'onglet Quêtes. */
+  /** Le stock : monté partout, pour la pastille et les vols ; sa page s'ouvre dans l'onglet Héros. */
   const stock = (open: boolean) => (
     <Stock
       state={state}
@@ -556,7 +556,7 @@ export function App({
             onOrder={(order) => store.send(order).ok}
             onOpenStore={openStore}
             onHome={() => {
-              go("cell");
+              go("cell", "slide");
             }}
           />
         )}
@@ -641,7 +641,7 @@ export function App({
                 aria-label={t("tabs.backToCell")}
                 data-testid="lens-back"
                 onClick={() => {
-                  go("cell");
+                  go("cell", "slide");
                 }}
               />
             )}
@@ -957,7 +957,7 @@ interface SheetProps {
   readonly onOpen: (id: OrganelleId) => void;
   /** Ouvre la fenêtre « Aller plus loin ». */
   readonly onGoFurther: () => void;
-  /** Ouvre l'onglet Évoluer à la bonne rubrique. */
+  /** Ouvre la bonne rubrique d'évolution : sous la lame, ou le Compagnon dans Héros. */
   readonly onResearch: (part: ResearchPart) => void;
   /** Ferme la fiche et ouvre l'onglet visé (la course à l'APEX, au plus haut niveau). */
   readonly onGo: (place: Place) => void;

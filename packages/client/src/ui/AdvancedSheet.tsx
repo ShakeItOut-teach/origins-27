@@ -16,7 +16,7 @@ interface Props {
   readonly onClose: () => void;
   /** Ouvre la fiche d'un organite. */
   readonly onOpen: (id: OrganelleId) => void;
-  /** Ouvre l'onglet Évoluer à la bonne rubrique. */
+  /** Ouvre la bonne rubrique d'évolution (ADR 0134). */
   readonly onResearch: (part: ResearchPart) => void;
 }
 

@@ -18,7 +18,7 @@ import "./MutationChoice.css";
 /**
  * La fenêtre de la première ligne de gènes (ADR 0112) : quatre gènes, on en touche deux, le
  * premier touché ouvre le premier trait. Elle se ferme par la croix, Échap ou le voile (G-17) :
- * la ligne se choisit alors dans Évoluer › Gènes (`geneWindow.ts`). Sortie d'`App.tsx` (C-03).
+ * la ligne se choisit alors dans Cellule › Gènes (`geneWindow.ts`). Sortie d'`App.tsx` (C-03).
  */
 interface ChoiceProps {
   readonly state: PlayerState;

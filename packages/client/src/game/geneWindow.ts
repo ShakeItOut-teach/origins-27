@@ -1,7 +1,7 @@
 /**
  * La fenêtre de la première ligne de gènes (ADR 0112) : quand elle s'ouvre, et sa fermeture.
  * Elle se ferme comme toute fenêtre (G-17) ; fermée, elle ne revient pas de la visite : la ligne
- * se choisit dans Évoluer › Gènes, que la pastille de l'onglet signale (`geneRowReady`). Elle ne
+ * se choisit dans Cellule › Gènes, que la pastille de l'onglet signale (`geneRowReady`). Elle ne
  * s'ouvre pas non plus sur la grille elle-même, qui offre déjà le même choix.
  */
 import type { PlayerState } from "@o27/core";

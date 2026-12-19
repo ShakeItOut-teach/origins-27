@@ -16,12 +16,11 @@ interface Props {
   readonly onPick: (id: OrganelleId) => void;
 }
 
-/** Le niveau, lisible d'un coup d'œil sur chaque bâtiment (G-06) ; « Niv. 5 » pour le Noyau. */
+/** Le niveau du Noyau, lisible d'un coup d'œil (G-06) : « Niv. 5 ». */
 function SlotLevel({ slot, lang }: { readonly slot: SlotLook; readonly lang: Lang }) {
-  const core = slot.id === "nucleus";
   return (
-    <span className="slot-level" data-testid={core ? "nucleus-level" : `slot-level-${slot.id}`}>
-      {core ? `${translate(lang, "label.levelShort")} ${String(slot.level)}` : slot.level}
+    <span className="slot-level" data-testid="nucleus-level">
+      {`${translate(lang, "label.levelShort")} ${String(slot.level)}`}
     </span>
   );
 }

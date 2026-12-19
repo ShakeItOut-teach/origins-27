@@ -19,7 +19,7 @@ function inUnits(quest: Quest, value: number): number {
 
 /**
  * Les quêtes du jour : trois qui rappellent les bases, et un défi facultatif. Une fiche, ou la
- * page « Du jour » de l'onglet Quêtes (ADR 0062).
+ * page « Du jour » de l'onglet Héros (ADR 0062, ADR 0134).
  */
 export function QuestSheet({ state, lang, onClose, onOrder }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
