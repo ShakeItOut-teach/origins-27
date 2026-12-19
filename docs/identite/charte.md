@@ -289,8 +289,27 @@ leur légende « Fig. 1. — », « Fig. 2. — ». Ce sont des gravures faites 
 originaux sont hors du dépôt, dans `media\charte-chatgpt\`. Avant d'entrer dans le jeu, une
 figure est nettoyée : fond retiré, liserés de couleur effacés sur le bord, recadrée, 400 × 400
 points en WebP, dans `packages/client/public/figures/`. Elle n'est chargée qu'à l'ouverture de
-sa page, jamais au premier chargement (règle F-15). La cellule du jeu, elle, reste toujours
-dessinée en direct : une image ne la remplace jamais.
+sa page, jamais au premier chargement (règle F-15).
+
+**La cellule du joueur sur la lame** (ADR 0140, qui défait ici la règle « dessinée en direct »).
+Au centre de la lame, la cellule est la gravure de son stade, faite par le propriétaire : bactérie,
+eucaryote, colonie, pluricellulaire, selon la zone (des Abysses à la terre ferme, comme le
+prototype v3). Fond retiré, 400 points de large en WebP (de 26 à 50 Ko), dans
+`packages/client/public/cellules/` (chemin dans `src/game/cellGravure.ts`), chargée à part du
+premier écran. Le pigment du joueur la lave, sans mélange de couleurs. Elle respire lentement, sans
+jamais grossir, et frissonne quand on la touche. La cellule dessinée en direct (PixiJS) ne reste
+que sur l'écran de la saison finie (`ui/ClosedSeason.tsx`).
+
+**La lame elle-même** (ADR 0140) est un objet du monde, pas un panneau : un verre posé sur la
+lumière du microscope. La lumière prend la teinte de la zone (`--slide-field-0` à
+`--slide-field-4`), plus sombre vers le bord ; le fond choisi par le joueur est une coloration de
+laboratoire posée par-dessus (`--slide-gram`, `--slide-methylene`, `--slide-eosin`). Le verre a son
+biseau (`--slide-bevel`) et son reflet (`--slide-glass`). L'étiquette est dépolie
+(`--slide-label`), le nom latin à l'encre, en italique, dans la police du texte. La grille gravée
+d'une cellule de comptage : trois traits serrés à chaque case, un trait fin au quart (`--slide-grid`) ;
+c'est un dessin de la lame, pas un filet d'interface. Ce qui est posé sur cette lame claire
+(niveau, minuteur, « en file », le nom de l'organite visé) se lit sur une pastille sombre
+(`--slide-pill`).
 
 **Les cartes** (la goutte, l'océan) sont des planches noires comme les autres :
 
@@ -352,6 +371,10 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
   | Un coffre qui s'ouvre            | 0,85 s | `--dur-chest`       | le chapeau se soulève, puis les gains montent un par un                                                 |
   | Une victoire                     | 1,2 s  | `--dur-victory`     | un liseré vert-de-gris se trace, puis le texte paraît                                                   |
   | Le cadre d'un tuto qui respire   | 1,6 s  | `--dur-tuto-breath` | le cadre du tuto pâlit puis revient, sans fin, sans grossir (ADR 0092)                                  |
+  | La cellule qui respire           | 5,5 s  | `--dur-breathe`     | la gravure de la cellule se resserre d'un souffle (97,5 %) puis revient, sans fin (ADR 0140)            |
+  | La cellule touchée qui frissonne | 0,7 s  | `--dur-shiver`      | elle penche de 2° d'un côté, puis de l'autre, et se repose, une fois (ADR 0140)                         |
+  | Un organite qui flotte           | 6,5 s  | `--dur-float`       | sa gravure glisse de 2 points et tourne d'un degré, chacun à son rythme, sans fin (ADR 0140)            |
+  | L'anneau du prochain pas         | 1,8 s  | `--dur-aim`         | l'anneau signature de l'organite visé pâlit puis revient, sans fin (ADR 0140)                           |
   | Des cils qui battent             | 0,42 s | `--dur-beat`        | une couronne de cils d'une cellule fille bascule de 9°, et revient (ADR 0107)                           |
   | Un coup de fouet ou de patte     | 0,9 s  | `--dur-stroke`      | un flagelle, une queue, une patte bat de 12° d'un côté puis de l'autre                                  |
   | Un balancement lent              | 1,6 s  | `--dur-sway`        | un bras, une proie tenue, une rame se balance de 7°                                                     |
@@ -537,7 +560,8 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   ADR 0116), l'étiquette se pose à côté d'elle, pas au coin, pour ne pas la couvrir (accord du
   propriétaire : « Oui, à côté »). — _Machine (`ui/TroopGlyph.test.ts`) ; Gardien._
 - **G-07 — Toujours les mêmes états, dits de la même façon.** Actif ou choisi : le fond se lève
-  (`--raised`) et l'icône passe à l'accent ; sur la planche, le filet passe à l'os. Verrouillé : le
+  (`--raised`) et l'icône passe à l'accent ; sur la planche, le filet passe à l'os ; sur la lame
+  claire, un seul anneau à l'accent (ADR 0140). Verrouillé : le
   cadenas au trait et un filet en pointillé. En cours : le minuteur en Plex Mono. Prêt : le point
   or. Un état ne se dit jamais par la couleur seule. — _Gardien._
 - **G-08 — Jamais une icône retouchée à la main.** Une icône au trait est dessinée une fois, dans
@@ -645,7 +669,9 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 
 - **G-27 — Toujours la nuit pour l'interface, la planche noire pour ce qui vit.** Pages, fiches,
   fenêtres, barres : la nuit et ses panneaux (`--night`, `--panel`, `--raised`), jamais de papier
-  clair. La cellule, la goutte, l'océan : la planche noire et ses gravures (ADR 0138). — _Gardien._
+  clair. La goutte, l'océan : la planche noire et ses gravures (ADR 0138). La cellule : la lame de
+  verre éclairée par la lumière de sa zone (`--slide-field-*`), seul objet clair du jeu ; ce qui s'y
+  lit est posé sur une pastille sombre (ADR 0140). — _Gardien._
 - **G-28 — Toujours la lumière d'en haut à gauche** : reflet couleur d'os à gauche, ombre portée en
   bas à droite, hachures du côté de l'ombre. — _Gardien._
 - **G-29 — La profondeur se dit par paliers.** Des Abysses à la Zone éclairée, l'eau passe du noir

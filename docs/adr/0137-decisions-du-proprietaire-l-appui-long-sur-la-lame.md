@@ -6,6 +6,8 @@ Modifie l'ADR 0134 : le point 2 (le trait de plume du chantier vivant, le médai
 la gravure, l'échelle dans la cellule), le point 3 (Arranger), le point 4 (la bascule Lame ⇄
 Tableau et le tableau en lignes), le point 6 (les paliers, gardés) et le point 8 (les gestes
 comptés). Change la règle G-19 de la charte (plus bas).
+Modifiée par l'ADR 0140 (la Cellule en v3) : le double filet couleur d'os de l'organite soulevé ou
+choisi devient un seul anneau à l'accent (G-46) ; l'encre du chantier monte de bas en haut.
 
 ## Contexte
 
@@ -23,11 +25,12 @@ coordination ; la question, puis sa réponse, mot pour mot) :
 
 | Question                                                                                    | Sa réponse                                                                     |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| « Pour déplacer un organite sur la lame au téléphone, comment voulez-vous que ça marche ? » | « Appui long puis glisser (Recommandé) »                                       |
+| « Pour déplacer un organite sur la lame au téléphone, comment voulez-vous que ça marche ? » | « Appui long puis glisser » (1)                                                |
 | « L'appui long sur le noyau ouvre un petit menu. Qu'y mettre ? »                            | « Vue en tableau, Couleurs des organites, Fond de la lame, Remettre en place » |
 | « Dans le tableau au téléphone, qu'est-ce qui ne va pas surtout ? »                         | voir ci-dessous                                                                |
 
-Les options cochées ont été écrites par la session de coordination, pas par lui ; l'option
+(1) Les options cochées ont été écrites par la session de coordination, pas par lui : la mention
+« (Recommandé) », que portait cette option, n'est pas de lui non plus. l'option
 « Appui long puis glisser » disait : on appuie, l'organite se soulève, on le glisse et il
 s'aimante à la grille, et le bouton « Arranger » disparaît. À la troisième question, il a coché
 « Trop long, il faut défiler » et « Pas dans le style », et écrit :
@@ -155,10 +158,8 @@ lettres, un appui long qui déplace et un appui long qui ouvre un menu. La règl
 > et, sur le noyau, ouvre le menu de la lame (ADR 0137). Là, une ligne sous la lame l'explique tant
 > qu'il n'a pas servi, et le clavier y mène aussi (les flèches, la touche Menu). — _Gardien._
 
-Le texte de la charte (`docs/identite/charte.md`, partie 13) n'est pas réécrit dans ce lot : la
-session de coordination a réservé `docs/identite` au lot qui pose la charte v3
-(`refonte-v3-charte`), qui reprend cette règle telle qu'écrite ici. D'ici là, cet ADR fait foi pour
-G-19 sur la lame.
+La charte v3 (`docs/identite/charte.md`, partie 13, ADR 0138) a repris cette règle telle qu'écrite
+ici ; c'est elle qui fait foi.
 
 Ce qu'on risque : un joueur qui ne lit pas la ligne d'astuce ne trouve ni le tableau ni les
 réglages. Mesuré : `nucleusMenu` et `slideLift`, rapportés au nombre de joueurs qui atteignent le
@@ -170,8 +171,8 @@ Le menu, les réglages et la grille se chargent à la demande, avec leur feuille
 chargement : styles 20 449 octets compressés avant, 20 458 après (plafond 20 480) — la feuille de
 la bascule, chargée à la demande, ne libérait rien au premier écran ; le style du bouton Arranger
 retiré a payé l'astuce, l'appui long du noyau et l'échelle. Code : 349,3 Ko avant, 351,1 Ko après
-(plafond 375). L'ancienne barre d'échelle (`.scale-bar`, `theme/app.css`) n'est plus utilisée ; sa
-règle sera retirée avec la feuille v3, ce lot ne touchant pas `theme/app.css`.
+(plafond 375). L'ancienne barre d'échelle (`.scale-bar`) n'est plus utilisée ; sa règle a été retirée
+de `theme/app.css` avec la charte v3.
 
 ## Conséquences
 
@@ -188,6 +189,6 @@ règle sera retirée avec la feuille v3, ce lot ne touchant pas `theme/app.css`.
   `game/useSlideDrag.test.ts` (soulever, défiler, glisser, s'aimanter), `game/useHold.test.ts` et
   `game/nucleusMenu.test.ts` (le menu, ses paliers, sa place, le clavier), `ui/SlideTable.test.ts`
   (la grille), `ui/Slide.test.ts` (ni Arranger ni bascule, l'astuce, l'échelle).
-- Reste à faire, dans le lot v3 : l'habillage sombre de la lame, du menu, des réglages et de la
-  grille ; les captures au téléphone et à l'ordinateur (F-10) ; la règle G-19 dans la charte ; la
-  règle `.scale-bar` à retirer de `theme/app.css`.
+- Fait depuis : la règle G-19 dans la charte (ADR 0138) ; la règle `.scale-bar` retirée de
+  `theme/app.css`. L'habillage v3 de la lame, du menu, des réglages et de la grille, et leurs
+  captures (F-10), viennent avec l'ADR 0140 (la Cellule en v3).

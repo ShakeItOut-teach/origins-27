@@ -10,7 +10,9 @@ Complète l'ADR 0130 (une seconde ligne dans la rangée fixe, pour l'alliance). 
 d'organite »), § 7 et § 11 (les gravures des organites) et les règles G-01, G-04, G-05 et G-32,
 chacune dite plus bas avec sa raison. Modifiée par l'ADR 0137 : Arranger et la bascule Lame ⇄
 Tableau remplacés par l'appui long (organite, noyau), le tableau en grille d'icônes, le
-chantier sans trait de plume, les gravures détourées, l'échelle sous la lame.
+chantier sans trait de plume, les gravures détourées, l'échelle sous la lame. Modifiée par
+l'ADR 0140 : la cellule du milieu de la lame est la gravure de son stade, plus dessinée en direct
+(§ 7 ci-dessous).
 
 ## Contexte
 
@@ -220,6 +222,7 @@ n'est pas comptée à part (son geste est celui de l'onglet Cellule). Les noms `
 - **G-32** : le plan de la refonte voulait les fonds marqués « thèmes à venir ». Ce serait
   annoncer ce qui viendra : ils ne portent que leur nom.
 - **§ 7, la cellule** : le jeu la dessine toujours en direct ; aucune image ne la remplace.
+  (Défait par l'ADR 0140 : sur la lame, la gravure de son stade.)
 
 Tenues sans écart : pas de `<svg>` dans `ui/` hors des fichiers permis ; couleurs seulement par
 les jetons ; espacements et interlignes de l'échelle (G-42, G-44) ; textes dans `@o27/data` en
