@@ -11,7 +11,14 @@ export {
   newHeroes,
   slotAccepts,
 } from "./heroes";
-export { earnHeroChests, openHeroChests } from "./hero-chests";
+export {
+  chestChances,
+  chestsToGuaranteed,
+  earnHeroChests,
+  heroCellsNeeded,
+  openHeroChests,
+} from "./hero-chests";
+export type { ChestChance } from "./hero-chests";
 export { amberOf } from "./amber";
 export type { Heroes, OwnedHero } from "./types";
 export { HERO_ORDER_TYPES } from "./hero-orders";

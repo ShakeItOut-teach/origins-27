@@ -124,3 +124,35 @@ export function earnHeroChests(state: PlayerState, count: number, at: number): S
     events: [{ type: "heroChestsEarned", at, count }],
   };
 }
+
+/** Les chances d'un coffre ordinaire, pour une rareté, en millionièmes. */
+export interface ChestChance {
+  readonly rarity: HeroRarity;
+  /** Un héros entier de cette rareté. */
+  readonly wholePpm: number;
+  /** Des cellules d'un héros de cette rareté. */
+  readonly cellsPpm: number;
+}
+
+/**
+ * Ce qu'un coffre ordinaire peut donner, de la rareté la plus courante à la plus rare : les
+ * chances que lit le tirage (`wholeRarity`, puis `rarityBy`), sans le garanti.
+ */
+export function chestChances(): readonly ChestChance[] {
+  const whole = HERO_RARITIES.reduce((sum, rarity) => sum + HEROES.rarities[rarity].heroPpm, 0);
+  return HERO_RARITIES.map((rarity) => ({
+    rarity,
+    wholePpm: HEROES.rarities[rarity].heroPpm,
+    cellsPpm: ((MILLION - whole) * HEROES.rarities[rarity].cellsPercent) / 100,
+  }));
+}
+
+/** Combien de coffres, au plus, avant le héros Peu commun ou mieux garanti. */
+export function chestsToGuaranteed(heroes: Heroes): number {
+  return Math.max(1, HEROES.guaranteedEvery - heroes.sinceGuaranteed);
+}
+
+/** Les cellules qu'il faut réunir pour former ce héros (ou lui donner une étoile). */
+export function heroCellsNeeded(hero: HeroId): number {
+  return HEROES.rarities[HEROES.heroes[hero].rarity].cells;
+}
