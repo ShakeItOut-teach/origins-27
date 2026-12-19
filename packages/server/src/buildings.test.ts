@@ -12,7 +12,7 @@ function id(n: number): string {
 }
 
 /** Une partie du dixième jour, au palier 9, riche, posée en base sans rejouer toute la saison. */
-async function ready() {
+async function ready(built: Partial<Record<"golgi" | "lysosome", number>> = {}) {
   const repo = createMemoryRepository();
   const deps: ServerDeps = {
     repo,
@@ -29,7 +29,7 @@ async function ready() {
     ...start.state,
     tier: 9,
     counters: { ...start.state.counters, harvests: 10, organellesBuilt: 4, mutationsChosen: 1 },
-    organelles: { ...start.state.organelles, mitochondrion: 4, vacuole: 5, nucleus: 5 },
+    organelles: { ...start.state.organelles, mitochondrion: 4, vacuole: 5, nucleus: 5, ...built },
     resources: { sugar: 50_000 * MICRO, bricks: 50_000 * MICRO, proteins: 5_000 * MICRO },
   };
   await repo.commit({
@@ -92,5 +92,28 @@ describe("les quatre bâtiments de l'ADR 0104 passent par le serveur", () => {
       organelles: { plasmid: 0, reticulum: 0, symbiosome: 0, junctions: 0 },
       construction: { organelle: "plasmid", toLevel: 1 },
     });
+  });
+});
+
+describe("l'Emballeur et l'Estomac, retirés, sont refusés par le serveur (ADR 0135)", () => {
+  it("ni bâtis ni améliorés, même par une partie riche qui les a déjà, et rien ne bouge", async () => {
+    let n = 10;
+    for (const organelle of ["golgi", "lysosome"] as const) {
+      for (const type of ["build", "upgrade"] as const) {
+        const { deps } = await ready({ golgi: 2, lysosome: 2 });
+        n += 1;
+        const reply = await handleOrder(deps, ALICE, {
+          orderId: id(n),
+          order: { type, organelle },
+        });
+        expect(reply, `${type} ${organelle}`).toMatchObject({
+          status: "done",
+          outcome: { ok: false, error: "locked" },
+        });
+        if (reply.status !== "done") throw new Error("réponse attendue");
+        expect(reply.state.construction).toBeNull();
+        expect(reply.state.organelles[organelle]).toBe(2);
+      }
+    }
   });
 });
