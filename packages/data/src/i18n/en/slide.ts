@@ -4,6 +4,10 @@ import type { frSlide } from "../fr/slide";
 export const enSlide = {
   "slide.label": "Your cell’s slide",
   "slide.scale": "10\u00A0µm",
+  "slide.caption": "Fig. 1. — Your cell, under the microscope. · {s}",
+  "slide.queued": "queued",
+  "slide.readyMark": "+",
+  "slide.queuedMark": "+{n}",
   "slide.organelle": "{o}, level {n}",
   "slide.organelleNew": "{o}, to build",
   "slide.tip":

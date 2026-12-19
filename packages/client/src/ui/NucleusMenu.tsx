@@ -27,9 +27,10 @@ const LABELS: Readonly<Record<MenuEntry, TextKey>> = {
 };
 
 /**
- * Le petit menu du noyau (ADR 0137) : une feuille de papier posée sous le noyau, des entrées en
- * lignes de sommaire. Il se ferme en touchant ailleurs, ou avec Échap ; au clavier, les flèches
- * passent d'une entrée à l'autre (rôle `menu`, règle F-11).
+ * Le petit menu du noyau (ADR 0137, 0140) : un panneau de la nuit posé sous le noyau, des entrées
+ * en lignes séparées d'un filet. Il se ferme en touchant ailleurs, avec Échap ou Tab, et rend
+ * alors le focus au noyau ; au clavier, les flèches passent d'une entrée à l'autre (rôle `menu`,
+ * règle F-11).
  */
 export function NucleusMenu({ lang, entries, anchor, onChoose, onClose }: Props) {
   const menu = useRef<HTMLDivElement>(null);
@@ -53,8 +54,10 @@ export function NucleusMenu({ lang, entries, anchor, onChoose, onClose }: Props)
     const next = menuKey(event.key, at, items.length);
     if (next === null) return;
     if (next === "close") {
+      // Échap comme Tab : le focus revient au bouton qui a ouvert le menu.
+      event.preventDefault();
       onClose();
-      if (event.key === "Escape") anchor.focus();
+      anchor.focus();
       return;
     }
     event.preventDefault();

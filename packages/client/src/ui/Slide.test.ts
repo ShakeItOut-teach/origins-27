@@ -23,9 +23,9 @@ import { SlideOrganelle } from "./SlideOrganelle";
 import { SlideTable } from "./SlideTable";
 
 /**
- * La lame de la cellule (ADR 0134) : la cellule vivante au milieu, les organites gravés autour,
- * leur niveau visible ; la lame n'existe qu'avec les organites ; ailleurs que sur la Cellule,
- * elle est cachée sans être retirée.
+ * La lame de la cellule (ADR 0134, 0140) : la gravure de la cellule au milieu, les organites gravés
+ * autour, leur niveau visible ; la lame est là dès le premier toucher, les organites la rejoignent
+ * à leur palier ; ailleurs que sur la Cellule, elle est cachée sans être retirée.
  */
 const NOW = Date.UTC(2026, 11, 19, 9, 0);
 const RICH = { sugar: 1e7 * MICRO, bricks: 1e7 * MICRO, proteins: 1e7 * MICRO } as const;
@@ -108,11 +108,24 @@ const SLOTS_TIER = Array.from({ length: 30 }, (_, tier) => tier).find((tier) =>
 );
 
 describe("la lame de la cellule (ADR 0134)", () => {
-  it("avant les organites : la cellule seule, sans lame", () => {
+  it("dès le premier toucher, la lame et la cellule au milieu ; les organites attendent leur palier (ADR 0140)", () => {
     const tier = (SLOTS_TIER ?? 1) - 1;
-    const markup = stage(player(tier));
-    expect(markup).toContain('data-testid="the-cell"');
-    expect(markup).not.toContain('data-testid="slide"');
+    const state = player(tier);
+    const markup = stage(state);
+    expect(markup).toMatch(/data-testid="slide"[\s\S]*data-testid="the-cell"/);
+    expect(markup).toContain(speciesOf(state).name);
+    // Les organites, chargés à la demande, ne sont pas même attendus avant leur palier.
+    expect(markup).not.toContain("slide-organelle");
+    expect(markup).not.toContain('role="status"');
+  });
+
+  it("sous le verre, la lumière de la zone ; par-dessus, le fond choisi", () => {
+    const markup = stage({ ...player(SLOTS_TIER ?? 1), zone: 3 });
+    expect(markup).toContain("--slide-field:var(--slide-field-3)");
+    expect(markup).toContain("--slide-stain:var(--slide-plain)");
+    expect(stage({ ...player(SLOTS_TIER ?? 1), zone: 0 })).toContain(
+      "--slide-field:var(--slide-field-0)",
+    );
   });
 
   it("la cellule vivante au milieu de la lame, son étiquette ; ni bouton Arranger, ni bascule (ADR 0137)", () => {
@@ -136,12 +149,12 @@ describe("la lame de la cellule (ADR 0134)", () => {
     expect(stage(player(tierOf(ARRANGE_OPENS_WITH)))).toContain("Gardez le doigt sur un organite");
   });
 
-  it("l'échelle « 10 µm » est dans la légende « Fig. 1 », sous la lame (ADR 0137)", () => {
+  it("l'échelle « 10 µm » est au bout de la légende « Fig. 1 », sous la lame (ADR 0137, 0140)", () => {
     const markup = stage(player(SLOTS_TIER ?? 1));
-    expect(markup).toMatch(
-      /data-testid="cell-caption">Fig\. 1\.[^<]*<span class="lens-scale">10\u00A0µm<\/span>/,
+    expect(markup).toContain(
+      'data-testid="cell-caption">Fig. 1. — Votre cellule, vue au microscope. · <span class="lens-scale">10\u00A0µm</span></p>',
     );
-    // Avant les organites aussi, la cellule seule en grand.
+    // Avant les organites aussi.
     expect(stage(player((SLOTS_TIER ?? 1) - 1))).toContain("lens-scale");
   });
 
@@ -166,7 +179,7 @@ describe("la lame de la cellule (ADR 0134)", () => {
     expect(markup).not.toContain("aria-pressed");
   });
 
-  it("pendant le réglage des couleurs, l'organite choisi le dit, à voix haute et d'un double filet", () => {
+  it("pendant le réglage des couleurs, l'organite choisi le dit, à voix haute et d'un anneau", () => {
     const markup = layer(player(SLOTS_TIER ?? 1), "mitochondrion");
     expect(markup).toMatch(/class="slide-organelle[^"]*is-picked[^"]*"[^>]*aria-pressed="true"/);
   });
@@ -192,18 +205,24 @@ describe("la lame de la cellule (ADR 0134)", () => {
 describe("un organite sur la lame", () => {
   const state = player(SLOTS_TIER ?? 1);
   const slot = cellSlots(state).find((one) => one.id === "mitochondrion");
-  const drawn = (wash: "cobalt" | undefined, progress: number | null): string =>
+  const drawn = (
+    wash: "cobalt" | undefined,
+    progress: number | null,
+    more: { readonly aimed?: boolean; readonly queued?: number; readonly row?: number } = {},
+  ): string =>
     slot === undefined
       ? ""
       : renderToStaticMarkup(
           createElement(SlideOrganelle, {
             lang: "fr",
-            slot,
-            spot: SPOTS[3] ?? { col: 0, row: 0 },
+            slot: { ...slot, queued: more.queued ?? slot.queued },
+            spot: { ...(SPOTS[3] ?? { col: 0, row: 0 }), row: more.row ?? 0 },
             now: NOW,
             progress,
             wash,
             timers: true,
+            aimed: more.aimed ?? false,
+            pace: 0.37,
             picked: false,
             movable: false,
             drag: null,
@@ -218,6 +237,26 @@ describe("un organite sur la lame", () => {
     expect(drawn("cobalt", null)).toContain("--slide-wash:var(--pigment-cobalt)");
     expect(drawn("cobalt", null)).toContain('class="slide-wash"');
     expect(drawn(undefined, null)).not.toContain("slide-wash");
+  });
+
+  it("il flotte à son rythme ; son niveau, sur sa pastille, ne flotte pas avec lui (G-51)", () => {
+    const markup = drawn(undefined, null);
+    expect(markup).toContain("--pace:0.37");
+    expect(markup).toMatch(/class="slide-float"[\s\S]*<\/span><\/span><span class="slide-level"/);
+  });
+
+  it("visé par le prochain pas : l'anneau signature et son nom ; en bas de la lame, le nom passe au-dessus", () => {
+    expect(drawn(undefined, null, { aimed: true })).toMatch(/class="slide-organelle[^"]*is-aimed/);
+    expect(drawn(undefined, null, { aimed: true })).toContain('class="slide-aim"');
+    expect(drawn(undefined, null, { aimed: true })).toContain(">Mitochondrie<");
+    expect(drawn(undefined, null)).not.toContain("is-aimed");
+    expect(drawn(undefined, null)).not.toContain("slide-aim");
+    expect(drawn(undefined, null, { aimed: true, row: 5 })).toMatch(/is-aimed is-low/);
+  });
+
+  it("un chantier qui attend son tour se dit « en file », par une clé de texte", () => {
+    expect(drawn(undefined, null, { queued: 1 })).toMatch(/class="slide-queued"[^>]*>en file</);
+    expect(drawn(undefined, null)).not.toContain("en file");
   });
 
   it("le chantier vivant : la part faite du minuteur encre la gravure", () => {
@@ -237,6 +276,7 @@ describe("le tableau de la Cellule", () => {
         onPick: noop,
         onSlide: noop,
         hold: null,
+        trigger: {},
         Glyph: OrganelleGlyph,
       }),
     );

@@ -4,7 +4,7 @@ import type { SlotLook } from "../game/cellSlots";
 import { SPOTS, arrowSpot, slideTouch } from "../game/slideLayout";
 import type { Movable } from "../game/slideLayout";
 import type { SlideLook } from "../game/slideLook";
-import { buildProgress } from "../game/slideSteps";
+import { buildProgress, nextStep } from "../game/slideSteps";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import type { Drag, DragHandlers } from "../game/useSlideDrag";
@@ -34,14 +34,14 @@ export interface SlideLayerProps {
 }
 
 /**
- * Les organites posés sur la lame (ADR 0134, 0137). Chargés à la demande avec leur feuille de style
- * (règle F-15) : la lame n'existe qu'une fois les organites ouverts, jamais au premier écran d'une
- * partie neuve.
+ * Les organites posés sur la lame (ADR 0134, 0137, 0140). Chargés à la demande avec leur feuille de
+ * style (règle F-15) : ils ne viennent qu'à leur palier, jamais au premier écran d'une partie neuve.
  */
 export function SlideLayer(props: SlideLayerProps) {
   const { state, lang, layout, look, choosing, picked } = props;
   const timers = isVisible("constructionTimer", state.tier);
-  return props.slots.map((slot) => (
+  const aimed = nextStep(state)?.id;
+  return props.slots.map((slot, rank) => (
     <SlideOrganelle
       key={slot.id}
       lang={lang}
@@ -51,6 +51,9 @@ export function SlideLayer(props: SlideLayerProps) {
       progress={buildProgress(state, slot.id)}
       wash={look.wash[slot.id]}
       timers={timers}
+      aimed={aimed === slot.id}
+      // Chacun flotte à son rythme : un pas d'un tiers de souffle d'un organite au suivant.
+      pace={(rank * 0.37) % 1}
       picked={choosing && picked === slot.id}
       movable={props.movable}
       drag={props.drag?.id === slot.id ? props.drag : null}

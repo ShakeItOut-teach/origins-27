@@ -43,6 +43,24 @@ export const MENU_GESTURES: Readonly<Record<MenuEntry, Gesture>> = {
  */
 export type OpenMenu = (trigger: HTMLElement) => void;
 export const NucleusMenuContext = createContext<OpenMenu | null>(null);
+/** Le menu est-il ouvert ? Ses boutons le disent à voix haute (`aria-expanded`, règle F-11). */
+export const NucleusMenuShown = createContext(false);
+
+/** Ce qu'un bouton qui ouvre le menu dit à voix haute : qu'il ouvre un menu, s'il est ouvert, sa touche. */
+export interface MenuTrigger {
+  readonly "aria-haspopup"?: "menu";
+  readonly "aria-expanded"?: boolean;
+  readonly "aria-keyshortcuts"?: string;
+}
+
+/**
+ * Un bouton qui ouvre le menu d'un appui long, du clic droit ou de la touche Menu (Maj + F10) le
+ * dit au lecteur d'écran (règle F-11) ; avant le palier du menu, il ne dit rien.
+ */
+export function menuTrigger(open: OpenMenu | null, shown: boolean): MenuTrigger {
+  if (open === null) return {};
+  return { "aria-haspopup": "menu", "aria-expanded": shown, "aria-keyshortcuts": "Shift+F10" };
+}
 
 interface Rect {
   readonly left: number;

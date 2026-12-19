@@ -4,6 +4,7 @@ import { noteGesture } from "../game/gestures";
 import { nextStep } from "../game/slideSteps";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { LineIcon } from "./LineIcon";
 import type { OrganelleGlyph } from "./OrganelleGlyph";
 import "./NextStep.css";
 
@@ -17,8 +18,8 @@ interface Props {
 }
 
 /**
- * Le prochain pas (ADR 0134) : une seule carte sous la lame, qui nomme l'organite utile à bâtir
- * ou à monter maintenant. Elle ne fait rien elle-même : elle ouvre la fiche, où sont le coût et le
+ * Le prochain pas (ADR 0134, 0140) : une seule carte sous la lame, bordée du dégradé signature, qui
+ * nomme l'organite utile à bâtir ou à monter maintenant. Elle ne fait rien elle-même : elle ouvre la fiche, où sont le coût et le
  * bouton. Rien de possible : elle n'est pas là.
  */
 export function NextStep({ state, lang, onOpen, Glyph }: Props) {
@@ -32,7 +33,7 @@ export function NextStep({ state, lang, onOpen, Glyph }: Props) {
   return (
     <button
       type="button"
-      className="button button-quiet next-step"
+      className="next-step"
       data-testid="next-step"
       onClick={() => {
         noteGesture("nextStep");
@@ -46,6 +47,7 @@ export function NextStep({ state, lang, onOpen, Glyph }: Props) {
         <span className="next-step-kicker">{t("slide.next")}</span>
         <span className="next-step-what">{what}</span>
       </span>
+      <LineIcon name="next" className="next-step-go" />
     </button>
   );
 }

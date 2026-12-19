@@ -10,6 +10,8 @@ import { canStep } from "../game/slideSteps";
 import { TABLE_OPENS_WITH } from "../game/slideLook";
 import { translate } from "../game/text";
 import { isVisible } from "../game/unlock";
+import { menuTrigger } from "../game/nucleusMenu";
+import type { MenuTrigger } from "../game/nucleusMenu";
 import type { HoldHandlers } from "../game/useHold";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { SlideTable } from "./SlideTable";
@@ -41,16 +43,35 @@ const HOLD: HoldHandlers = {
   onClickCapture: noop,
   onContextMenu: noop,
 };
-const props = (state: PlayerState, hold: HoldHandlers | null = null) => ({
+const props = (
+  state: PlayerState,
+  hold: HoldHandlers | null = null,
+  trigger: MenuTrigger = {},
+) => ({
   state,
   lang: "fr" as const,
   onPick: noop,
   onSlide: noop,
   hold,
+  trigger,
   Glyph: OrganelleGlyph,
 });
 const grid = (state: PlayerState): string =>
   renderToStaticMarkup(createElement(SlideTable, props(state)));
+
+/** Un fichier du composant, lu tel quel (le client n'a pas les types de Node). */
+const read = (name: string): string =>
+  (
+    globalThis as unknown as {
+      process: {
+        getBuiltinModule: (module: "node:fs") => {
+          readFileSync: (path: URL, encoding: "utf8") => string;
+        };
+      };
+    }
+  ).process
+    .getBuiltinModule("node:fs")
+    .readFileSync(new URL(name, import.meta.url), "utf8");
 
 /** La case d'un organite, dans le dessin. */
 const tile = (markup: string, id: string): string =>
@@ -107,7 +128,7 @@ describe("le tableau en grille d'icônes (ADR 0137)", () => {
     expect(markup).toContain('class="slide-tile-ink"');
     expect(markup).toMatch(/class="slide-tile-level">[^<]*\d/);
     expect(markup).not.toMatch(/class="slide-tile-level">\d+</);
-    expect(markup).toMatch(/class="slot-queue">\+1</);
+    expect(markup).toMatch(/class="slide-tile-queue">\+1</);
     expect(markup).toContain("1 en file");
   });
 
@@ -123,6 +144,28 @@ describe("le tableau en grille d'icônes (ADR 0137)", () => {
     }
     expect(grid(player(true))).toContain("slide-tile-ready");
     expect(grid(player(false))).not.toContain("slide-tile-ready");
+  });
+
+  it("la marque « + » est sombre sur l'or, et vient d'une clé de texte (G-56, F-07)", () => {
+    const css = read("./SlideTable.css");
+    // La règle propre à la marque, après celle qu'elle partage avec les autres pastilles.
+    const ready = [...css.matchAll(/\.slide-tile-ready \{[^}]*\}/g)].at(-1)?.[0] ?? "";
+    expect(ready).toContain("background: var(--gold)");
+    expect(ready).toContain("color: var(--on-light)");
+    const source = read("./SlideTable.tsx");
+    expect(source).not.toMatch(/>\+</);
+    expect(source).not.toMatch(/>\+\{/);
+  });
+
+  it("la case du noyau dit qu'elle ouvre le menu, s'il est ouvert, et sa touche (règle F-11)", () => {
+    const state = player();
+    const markup = renderToStaticMarkup(
+      createElement(SlideTable, props(state, HOLD, menuTrigger(noop, false))),
+    );
+    expect(tile(markup, "nucleus")).toContain('aria-haspopup="menu"');
+    expect(tile(markup, "nucleus")).toContain('aria-expanded="false"');
+    expect(tile(markup, "nucleus")).toContain('aria-keyshortcuts="Shift+F10"');
+    expect(tile(markup, "mitochondrion")).not.toContain("aria-haspopup");
   });
 
   it("« Voir la lame » en tête ; l'appui long n'est posé que sur la case du noyau", () => {

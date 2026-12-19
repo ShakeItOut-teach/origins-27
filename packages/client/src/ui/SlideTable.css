@@ -1,7 +1,7 @@
 /*
- * Le tableau de la Cellule (ADR 0137) : une grille d'icônes, quatre par rangée, qui tient sur un
- * téléphone sans défiler. Des médaillons comme sur la lame, sans boîte autour (G-49) ni filet de
- * trop : le médaillon, son étiquette de niveau, le nom.
+ * Le tableau de la Cellule (ADR 0137, 0140) : une grille d'icônes, quatre par rangée, qui tient sur
+ * un téléphone sans défiler. Sur la nuit, sans boîte autour (G-49) : le médaillon levé et son
+ * pictogramme, le niveau sur sa pastille, le nom dessous.
  */
 .slide-table {
   display: grid;
@@ -17,7 +17,7 @@
 .slide-table-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  row-gap: var(--space-2);
+  row-gap: var(--space-3);
 }
 
 /* Une case : toute sa surface se touche ; l'appui long du noyau n'y sélectionne rien. */
@@ -25,13 +25,14 @@
   display: grid;
   justify-items: center;
   align-content: start;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-width: 0;
   min-height: var(--touch);
-  padding: var(--space-1) 0 var(--space-2);
+  padding: var(--space-1) 0;
   border: 0;
+  border-radius: var(--radius);
   background: transparent;
-  color: var(--ink);
+  color: var(--text);
   font-family: var(--font-text);
   cursor: pointer;
   touch-action: manipulation;
@@ -41,11 +42,11 @@
 }
 
 .slide-tile:focus-visible {
-  outline: 3px solid var(--prussian);
-  outline-offset: -3px;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
-/* Le médaillon de papier, cerclé d'un filet ; le pictogramme de 40 px au milieu (G-05). */
+/* Le médaillon levé, cerclé du filet ; le pictogramme de 40 px au milieu (G-05). */
 .slide-tile-disc {
   position: relative;
   display: grid;
@@ -54,7 +55,8 @@
   aspect-ratio: 1;
   border: var(--line);
   border-radius: 50%;
-  background: var(--paper) var(--paper-grain);
+  background: var(--raised);
+  color: var(--icon);
 }
 
 .slide-tile .organelle-glyph {
@@ -65,13 +67,12 @@
 /* Pas encore bâti : pâle, cerclé de pointillés (G-07). En chantier : pâle, puis l'encre monte. */
 .slide-tile:not(.is-built, .is-building) .slide-tile-disc {
   border-style: dashed;
-  border-color: var(--ink-soft);
-  background: var(--paper-deep);
+  background: transparent;
 }
 
 .slide-tile:not(.is-built, .is-building) .organelle-glyph,
 .slide-tile.is-building .slide-tile-disc > .organelle-glyph {
-  opacity: 0.3;
+  opacity: 0.35;
 }
 
 .slide-tile-ink {
@@ -79,47 +80,61 @@
   inset: 0;
   display: grid;
   place-items: center;
-  clip-path: inset(0 0 calc((1 - var(--done, 0)) * 100%) 0);
+  clip-path: inset(calc((1 - var(--done, 0)) * 100%) 0 0 0);
 }
 
-/* Le niveau, ou le minuteur d'un chantier : l'étiquette de papier accrochée en bas (G-06). */
-.slide-tile-level {
+/* Le niveau, ou le minuteur d'un chantier : la pastille en bas à droite (G-06, G-07). */
+.slide-tile-level,
+.slide-tile-queue,
+.slide-tile-ready {
   position: absolute;
-  top: calc(100% - var(--space-2));
-  left: 50%;
-  min-width: 22px;
-  padding: 0 var(--space-1);
-  transform: translateX(-50%);
-  border: 1px solid var(--ink);
-  border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  min-width: var(--space-5);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
   font-family: var(--font-number);
   font-weight: 500;
   font-size: var(--font-size-1);
-  line-height: 16px;
+  line-height: 1;
   white-space: nowrap;
   text-align: center;
 }
 
-/* Possible maintenant : la marque « + » au coin (G-07), sur la gomme-gutte des récompenses. */
+.slide-tile-level {
+  right: calc(-1 * var(--space-2));
+  bottom: calc(-1 * var(--space-1));
+  border: var(--line);
+  background: var(--panel);
+  color: var(--text);
+}
+
+/* Le minuteur, plus long qu'un niveau, se centre sous le médaillon. */
+.slide-tile.is-building .slide-tile-level {
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* La file au coin : combien de chantiers attendent (« +2 »). */
+.slide-tile-queue {
+  top: calc(-1 * var(--space-1));
+  right: calc(-1 * var(--space-2));
+  border: var(--line);
+  background: var(--panel);
+  color: var(--text-soft);
+}
+
+/* Possible maintenant : la marque « + » au coin (G-07, ADR 0137), sombre sur l'or. */
 .slide-tile-ready {
-  position: absolute;
   top: calc(-1 * var(--space-1));
   left: calc(-1 * var(--space-1));
-  min-width: 18px;
-  border-radius: var(--radius);
-  background: var(--gamboge);
-  font-family: var(--font-number);
-  font-weight: 500;
-  font-size: var(--font-size-1);
-  line-height: 18px;
-  text-align: center;
+  background: var(--gold);
+  color: var(--on-light);
 }
 
 .slide-tile-name {
   max-width: 100%;
   overflow: hidden;
-  font-weight: 500;
+  color: var(--text-soft);
   font-size: var(--font-size-2);
   line-height: 1.35;
   white-space: nowrap;

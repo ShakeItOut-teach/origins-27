@@ -6,7 +6,13 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { noteGesture } from "../game/gestures";
-import { MENU_GESTURES, NucleusMenuContext, menuEntries } from "../game/nucleusMenu";
+import {
+  MENU_GESTURES,
+  NucleusMenuContext,
+  NucleusMenuShown,
+  menuEntries,
+  menuTrigger,
+} from "../game/nucleusMenu";
 import type { MenuEntry, OpenMenu, SlidePanel } from "../game/nucleusMenu";
 import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH, cellParts, tipPending } from "../game/slideLook";
 import { useHold } from "../game/useHold";
@@ -28,6 +34,18 @@ interface Props {
   readonly onUnqueue: () => void;
   /** La cellule vivante. */
   readonly children: ReactNode;
+}
+
+/** La légende de la figure ; l'échelle, à sa place dans la phrase, garde son trait. */
+function Caption({ text, scale }: { readonly text: string; readonly scale: string }) {
+  const [before = "", after = ""] = text.split("{s}");
+  return (
+    <p className="lens-caption" data-testid="cell-caption">
+      {before}
+      <span className="lens-scale">{scale}</span>
+      {after}
+    </p>
+  );
 }
 
 /**
@@ -65,69 +83,70 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
   const tipShown = isVisible(ARRANGE_OPENS_WITH, state.tier) && tipPending(tip);
   return (
     <NucleusMenuContext value={openMenu}>
-      <Slide
-        state={state}
-        lang={lang}
-        shown={parts.slide}
-        onPick={onPick}
-        look={look}
-        onLook={saveLook}
-        panel={panel}
-        onPanel={setPanel}
-        onLift={() => {
-          markTip("lift");
-        }}
-      >
-        {children}
-      </Slide>
-      {menu !== null && openMenu !== null && (
-        <NucleusMenu
+      <NucleusMenuShown value={menu !== null}>
+        <Slide
+          state={state}
           lang={lang}
-          entries={entries}
-          anchor={menu}
-          onChoose={choose}
-          onClose={() => {
-            setMenu(null);
+          shown={parts.slide}
+          onPick={onPick}
+          look={look}
+          onLook={saveLook}
+          panel={panel}
+          onPanel={setPanel}
+          onLift={() => {
+            markTip("lift");
           }}
-        />
-      )}
-      {shown && (
-        <>
-          {parts.table ? (
-            <SlideTable
+        >
+          {children}
+        </Slide>
+        {menu !== null && openMenu !== null && (
+          <NucleusMenu
+            lang={lang}
+            entries={entries}
+            anchor={menu}
+            onChoose={choose}
+            onClose={() => {
+              setMenu(null);
+            }}
+          />
+        )}
+        {shown && (
+          <>
+            {parts.table ? (
+              <SlideTable
+                state={state}
+                lang={lang}
+                onPick={onPick}
+                onSlide={() => {
+                  noteGesture("slideFromTable");
+                  setView("world");
+                }}
+                hold={tableHold}
+                trigger={menuTrigger(openMenu, menu !== null)}
+                Glyph={OrganelleGlyph}
+              />
+            ) : (
+              <>
+                {tipShown && (
+                  <p className="lens-caption slide-tip" data-testid="slide-tip">
+                    {t("slide.tip")}
+                  </p>
+                )}
+                {/* L'échelle quitte la cellule pour la légende (ADR 0137, 0140). */}
+                <Caption text={t("slide.caption")} scale={t("slide.scale")} />
+              </>
+            )}
+            <NextStep state={state} lang={lang} onOpen={onOpen} Glyph={OrganelleGlyph} />
+            <BuildQueue
               state={state}
               lang={lang}
-              onPick={onPick}
-              onSlide={() => {
-                noteGesture("slideFromTable");
-                setView("world");
-              }}
-              hold={tableHold}
+              onUnqueue={onUnqueue}
               Glyph={OrganelleGlyph}
+              Icon={ResourceIcon}
             />
-          ) : (
-            <>
-              {tipShown && (
-                <p className="lens-caption" data-testid="slide-tip">
-                  {t("slide.tip")}
-                </p>
-              )}
-              {/* L'échelle quitte la cellule pour la légende (ADR 0137). */}
-              <p className="lens-caption" data-testid="cell-caption">
-                {t("label.cellFigure")} <span className="lens-scale">{t("slide.scale")}</span>
-              </p>
-            </>
-          )}
-          <NextStep state={state} lang={lang} onOpen={onOpen} Glyph={OrganelleGlyph} />
-          <BuildQueue
-            state={state}
-            lang={lang}
-            onUnqueue={onUnqueue}
-            Glyph={OrganelleGlyph}
-            Icon={ResourceIcon}
-          />
-        </>
-      )}
+          </>
+        )}
+      </NucleusMenuShown>
     </NucleusMenuContext>
   );
 }

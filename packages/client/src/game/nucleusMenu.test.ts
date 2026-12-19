@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { NucleusMenu } from "../ui/NucleusMenu";
-import { MENU_GESTURES, menuEntries, menuKey, menuSpot } from "./nucleusMenu";
+import { MENU_GESTURES, menuEntries, menuKey, menuSpot, menuTrigger } from "./nucleusMenu";
 import type { MenuEntry } from "./nucleusMenu";
 import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH } from "./slideLook";
 import { isVisible } from "./unlock";
@@ -105,5 +105,21 @@ describe("le menu au clavier (règle F-11)", () => {
       }),
     );
     expect(back).toContain("See the slide");
+  });
+});
+
+describe("le bouton qui ouvre le menu le dit à voix haute (règle F-11)", () => {
+  it("qu'il ouvre un menu, s'il est ouvert, et sa touche", () => {
+    const open = (): void => undefined;
+    expect(menuTrigger(open, false)).toEqual({
+      "aria-haspopup": "menu",
+      "aria-expanded": false,
+      "aria-keyshortcuts": "Shift+F10",
+    });
+    expect(menuTrigger(open, true)["aria-expanded"]).toBe(true);
+  });
+
+  it("avant le palier du menu, il ne dit rien", () => {
+    expect(menuTrigger(null, true)).toEqual({});
   });
 });

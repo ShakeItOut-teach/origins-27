@@ -2,6 +2,10 @@
 export const frSlide = {
   "slide.label": "La lame de votre cellule",
   "slide.scale": "10\u00A0µm",
+  "slide.caption": "Fig. 1. — Votre cellule, vue au microscope. · {s}",
+  "slide.queued": "en file",
+  "slide.readyMark": "+",
+  "slide.queuedMark": "+{n}",
   "slide.organelle": "{o}, niveau {n}",
   "slide.organelleNew": "{o}, à construire",
   "slide.tip":

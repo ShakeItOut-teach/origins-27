@@ -1,0 +1,93 @@
+/*
+ * Votre cellule au centre de la lame (ADR 0140) : sa gravure, détourée, lavée de votre teinte. Elle
+ * respire sans jamais grossir (G-52) et frissonne quand on la touche ; seules la transformation et
+ * l'opacité bougent (G-54), et le lavis n'est pas un mélange de couleurs, seulement une teinte posée.
+ */
+.cell-art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cell-art:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cell-shiver,
+.cell-breath {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 94%;
+  height: 94%;
+}
+
+.cell-breath {
+  width: 100%;
+  height: 100%;
+  animation: cell-breathe var(--dur-breathe) var(--ease-natural) infinite;
+}
+
+.cell-gravure,
+.cell-wash {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+}
+
+.cell-gravure {
+  object-fit: contain;
+}
+
+/* Le lavis : le pigment du joueur, posé sur la forme de la gravure ; son trait reste. */
+.cell-wash {
+  background: var(--cell-wash);
+  opacity: 0.4;
+  mask: var(--cell-gravure) center / contain no-repeat;
+}
+
+.cell-art.is-shivering .cell-shiver {
+  animation: cell-shiver var(--dur-shiver) var(--ease-precise);
+}
+
+/* La cellule en petit, cachée au téléphone, ne respire plus ; à l'ordinateur, on la voit (règle F-16). */
+.lens.is-aside .cell-breath {
+  animation-play-state: paused;
+}
+
+@media (min-width: 1100px) {
+  .lens.is-aside .cell-breath {
+    animation-play-state: running;
+  }
+}
+
+@keyframes cell-breathe {
+  50% {
+    transform: scale(0.975);
+  }
+}
+
+@keyframes cell-shiver {
+  20% {
+    transform: translateX(-2px) rotate(-2deg);
+  }
+
+  45% {
+    transform: translateX(1.5px) rotate(1.5deg);
+  }
+
+  70% {
+    transform: rotate(-0.6deg);
+  }
+}

@@ -15,7 +15,7 @@ import { isVisible } from "../game/unlock";
 import { noteGesture } from "../game/gestures";
 import type { SlideLook } from "../game/slideLook";
 import { useSlideDrag } from "../game/useSlideDrag";
-import { ARRANGE_OPENS_WITH, stainOf } from "../game/slideLook";
+import { ARRANGE_OPENS_WITH, fieldOf, stainOf } from "../game/slideLook";
 import { PigmentPicker } from "./PigmentPicker";
 import { SlideLayer, SlideTools } from "./SlideParts";
 import "./Slide.css";
@@ -35,7 +35,7 @@ interface Props {
   readonly onPanel: (panel: SlidePanel | null) => void;
   /** Un organite vient d'être soulevé par un appui long. */
   readonly onLift: () => void;
-  /** La cellule vivante, posée au milieu de la lame. */
+  /** La cellule, posée au milieu de la lame. */
   readonly children: ReactNode;
 }
 
@@ -44,8 +44,10 @@ const onRing = (slot: SlotLook): slot is SlotLook & { readonly id: Movable } =>
   slot.id !== "nucleus";
 
 /**
- * La lame de microscope (ADR 0134) : la cellule vivante au milieu, ses organites gravés posés
- * autour, sur une grille de comptage ; l'étiquette porte le nom latin de l'espèce. Un appui long
+ * La lame de microscope (ADR 0134, 0140) : un verre posé sur la lumière de la zone, la grille d'une
+ * cellule de comptage, la gravure de la cellule au milieu, ses organites détourés autour, dans
+ * l'eau ; l'étiquette porte le nom latin de l'espèce et la zone. Elle est là dès le premier
+ * toucher ; les organites la rejoignent à leur palier. Un appui long
  * soulève un organite, qu'on glisse (il s'aimante à la grille, jamais par-dessus un autre) ; au
  * clavier, les flèches le déplacent (ADR 0137). Les couleurs et le fond se règlent sous la lame,
  * ouverts depuis le menu du noyau.
@@ -80,13 +82,11 @@ export function Slide(props: Props) {
   });
   const open = arrangeable ? panel : null;
   const choosing = open === "colors";
-  // Avant le premier organite, la cellule seule, en grand : la lame vient avec eux.
-  if (slots.length === 0) return children;
   const zone = translate(lang, zoneNameKey(state.zone));
   return (
     <section
       className={`slide${shown ? "" : " is-away"}`}
-      style={stainOf(look.stain)}
+      style={{ ...fieldOf(state.zone), ...stainOf(look.stain) }}
       aria-label={t("slide.label")}
       data-testid="slide"
     >
@@ -98,22 +98,24 @@ export function Slide(props: Props) {
       </header>
       <div className="slide-field" ref={field}>
         {children}
-        <SlideLayer
-          state={state}
-          lang={lang}
-          slots={slots}
-          layout={layout}
-          look={look}
-          movable={arrangeable}
-          choosing={choosing}
-          picked={choosing ? picked : null}
-          drag={drag}
-          bind={bind}
-          lifting={lifting}
-          onPick={props.onPick}
-          onChoose={setPicked}
-          onMove={move}
-        />
+        {slots.length > 0 && (
+          <SlideLayer
+            state={state}
+            lang={lang}
+            slots={slots}
+            layout={layout}
+            look={look}
+            movable={arrangeable}
+            choosing={choosing}
+            picked={choosing ? picked : null}
+            drag={drag}
+            bind={bind}
+            lifting={lifting}
+            onPick={props.onPick}
+            onChoose={setPicked}
+            onMove={move}
+          />
+        )}
       </div>
       {open !== null && (
         <SlideTools

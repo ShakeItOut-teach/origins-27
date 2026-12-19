@@ -1,0 +1,102 @@
+/*
+ * Le Noyau, au cœur de la gravure (ADR 0104, 0140) : un bouton de 48 px, transparent, qui porte
+ * son niveau sur une pastille sombre, ou le minuteur de son chantier ; « en file » au-dessus quand
+ * un autre attend ; visé par le prochain pas, l'anneau signature et son nom dessous.
+ */
+.cell-core {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  margin: calc(var(--touch) / -2) 0 0 calc(var(--touch) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  /* L'appui long ouvre le menu (ADR 0137) : ni sélection, ni menu du navigateur. */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cell-core:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cell-core-level,
+.cell-core-timer,
+.cell-core-queued,
+.cell-core-aim {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--slide-pill);
+  color: var(--text);
+  font-family: var(--font-number);
+  font-weight: 500;
+  font-size: var(--font-size-1);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Un niveau qui monte : la pastille part d'un cran plus haut et se repose (G-51). */
+.cell-core-level {
+  animation: cell-core-pop var(--dur-level) var(--ease-natural);
+}
+
+.cell-core-queued,
+.cell-core-aim {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-text);
+}
+
+.cell-core-queued {
+  bottom: calc(100% - var(--space-2));
+  color: var(--text-soft);
+  font-weight: 400;
+}
+
+.cell-core-aim {
+  top: calc(100% - var(--space-2));
+  font-weight: 600;
+}
+
+/* Visé par le prochain pas : l'anneau signature autour de sa pastille, qui respire doucement. */
+.cell-core.is-aimed::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--signature);
+  mask:
+    var(--mask-fill) content-box exclude,
+    var(--mask-fill);
+  animation: cell-core-aim var(--dur-aim) var(--ease-natural) infinite;
+  pointer-events: none;
+}
+
+/* La cellule en petit, sur un autre onglet de l'ordinateur : on n'y touche que pour revenir. */
+.lens.is-aside .cell-core {
+  visibility: hidden;
+}
+
+@keyframes cell-core-pop {
+  from {
+    opacity: 0.4;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes cell-core-aim {
+  50% {
+    opacity: 0.45;
+  }
+}

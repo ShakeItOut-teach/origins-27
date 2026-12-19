@@ -362,24 +362,7 @@ p {
   animation: appear 0.5s ease-out;
 }
 
-.slot .plus {
-  font-family: var(--font-title);
-  font-weight: 600;
-  font-size: 30px;
-  line-height: 1;
-}
-
-.slot.is-ready {
-  opacity: 1;
-  border-color: var(--iodine);
-  color: var(--iodine);
-  animation:
-    appear 0.5s ease-out,
-    beckon 1.6s ease-in-out 0.5s infinite;
-}
-
-.slot.is-built,
-.slot.is-building {
+.slot.is-built {
   opacity: 1;
   border-style: solid;
   /* Un médaillon gravé sur la planche : fond noir, filet couleur d'os. */
@@ -388,11 +371,6 @@ p {
   border-color: var(--bone);
   /* Le relief : posé sur la planche, le médaillon y porte son ombre. */
   box-shadow: var(--relief);
-}
-
-.slot.is-building {
-  border-color: var(--iodine);
-  color: var(--iodine);
 }
 
 .slot-timer {
@@ -420,12 +398,6 @@ p {
   from {
     opacity: 0;
     transform: scale(0.4);
-  }
-}
-
-@keyframes beckon {
-  50% {
-    transform: scale(1.12);
   }
 }
 
@@ -2401,21 +2373,6 @@ body.trial {
   color: var(--ink-soft);
 }
 
-/* File de chantiers : une marque sur l'emplacement, et une ligne sous la cellule. */
-.slot-queue {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  min-width: 20px;
-  padding: 0 5px;
-  border-radius: var(--radius);
-  background: var(--gold);
-  color: var(--on-light);
-  font-family: var(--font-number);
-  font-size: 12px;
-  line-height: 18px;
-}
-
 /* Le Noyau, au cœur de la cellule : plus grand que les autres repères, avec son niveau. */
 .slot.is-core {
   width: 60px;
@@ -2901,7 +2858,6 @@ body.trial {
   }
 
   /* Cachés sans être retirés, pour la même raison qu'au téléphone. */
-  .lens.is-aside .slot,
   .lens.is-aside .hint {
     visibility: hidden;
   }

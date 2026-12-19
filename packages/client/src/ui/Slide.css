@@ -1,18 +1,41 @@
 /*
- * La lame de microscope (ADR 0134) : la planche noire, teintée de la coloration choisie, cerclée
- * du double filet ; l'étiquette de papier porte le nom latin ; dessous, le champ quadrillé d'une
- * cellule de comptage (6 × 6 cases), la cellule vivante sur les 4 × 4 du milieu, les organites
- * gravés sur les cases du tour.
+ * La lame de microscope (ADR 0134, 0140) : un verre posé sur la lumière de la zone, teinté du fond
+ * choisi, son biseau plus clair en haut à gauche ; l'étiquette dépolie porte le nom latin et la
+ * zone ; dessous, la grille gravée d'une cellule de comptage (6 × 6 cases), la gravure de la
+ * cellule sur les 4 × 4 du milieu, les organites détourés sur les cases du tour, dans l'eau.
  */
 .slide {
   position: relative;
   width: min(100%, 560px);
   padding: var(--space-2);
-  border: var(--line);
   border-radius: var(--radius);
-  background: var(--slide-ground);
-  box-shadow: var(--shadow-big);
-  color: var(--bone);
+  background: var(--slide-field);
+  box-shadow: var(--slide-field-shade), var(--slide-glass-edge), var(--float);
+  color: var(--slide-label-ink);
+}
+
+/* Le fond choisi et le reflet du verre, sous ce qui est posé sur la lame. */
+.slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--slide-glass), var(--slide-stain, var(--slide-plain));
+  pointer-events: none;
+}
+
+/* Le biseau du verre, sur son bord seulement. */
+.slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: var(--space-1);
+  border-radius: inherit;
+  background: var(--slide-bevel);
+  mask:
+    var(--mask-fill) content-box exclude,
+    var(--mask-fill);
+  pointer-events: none;
 }
 
 /* Ailleurs que sur la lame, elle ne prend aucune place ; la cellule y garde son rang (app.css). */
@@ -23,22 +46,27 @@
   visibility: hidden;
 }
 
+/* Ailleurs, les organites cachés ne flottent plus (règle F-16). */
+.slide.is-away .slide-organelle * {
+  animation-play-state: paused;
+}
+
 .slide-head {
+  position: relative;
   display: flex;
   margin-bottom: var(--space-2);
 }
 
-/* L'étiquette collée sur le verre : papier patiné, filet d'encre, le nom latin à la plume. */
+/* L'étiquette collée sur le verre : dépolie, le nom latin à l'encre, la zone dessous. */
 .slide-tag {
   display: grid;
   min-width: 0;
   margin: 0;
-  padding: var(--space-1) var(--space-2);
-  border: var(--line);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
-  color: var(--ink);
-  line-height: 1.1;
+  background: var(--slide-label);
+  color: var(--slide-label-ink);
+  line-height: 1.15;
 }
 
 .slide-species {
@@ -51,37 +79,52 @@
 }
 
 .slide-zone {
-  color: var(--ink-soft);
+  overflow: hidden;
+  color: var(--slide-label-soft);
+  font-style: italic;
   font-size: var(--font-size-1);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-/* Le champ : le bord de la lamelle, et le quadrillage de comptage. */
+/* Le champ : la grille gravée de la cellule de comptage. */
 .slide-field {
   position: relative;
   aspect-ratio: 1;
-  border: 1.5px solid var(--slide-line);
   background: var(--slide-grid);
 }
 
-/* La cellule vivante, sur les 4 × 4 cases du milieu. Ailleurs, elle garde ses règles (app.css). */
+/* La cellule, sur les 4 × 4 cases du milieu, dans l'eau : ni planche ni bord (ADR 0140). */
 .slide .lens:not(.is-aside) {
   position: absolute;
   top: calc(100% / 6);
   left: calc(100% / 6);
   width: calc(100% * 4 / 6);
   margin: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
 }
 
-/* L'appui long sur le noyau ouvre son menu (ADR 0137) : ni sélection, ni menu du navigateur. */
-.slide .slot {
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
+/* « Touchez votre cellule » : à l'encre de l'étiquette, lisible sur la lumière de la lame. */
+.slide .hint {
+  color: var(--slide-label-ink);
 }
 
-/* L'échelle de la cellule, à côté de sa légende (ADR 0137) : un trait et sa longueur. */
+/* La cellule en petit, sur un autre onglet de l'ordinateur : un rond de la même lumière. */
+.slide .lens.is-aside {
+  border: 0;
+  box-shadow: var(--slide-field-shade), var(--float);
+  background: var(--slide-field);
+}
+
+/* L'astuce de l'appui long, discrète : plus petite que la légende, et sans italique. */
+.slide-tip {
+  font-size: var(--font-size-2);
+  font-style: normal;
+}
+
+/* L'échelle de la cellule, dans sa légende (ADR 0137, 0140) : un trait et sa longueur. */
 .lens-scale {
   border-bottom: 1.5px solid;
   font-family: var(--font-number);

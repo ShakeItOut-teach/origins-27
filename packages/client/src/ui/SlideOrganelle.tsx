@@ -18,6 +18,10 @@ interface Props {
   readonly progress: number | null;
   readonly wash: PigmentId | undefined;
   readonly timers: boolean;
+  /** Visé par le prochain pas : l'anneau signature et son nom (ADR 0140). */
+  readonly aimed: boolean;
+  /** Où il en est de sa flottaison, de 0 à 1 : chacun à son rythme. */
+  readonly pace: number;
   /** Choisi pour changer sa couleur. */
   readonly picked: boolean;
   /** Il se déplace : d'un appui long, ou aux flèches du clavier, qu'il annonce. */
@@ -48,6 +52,7 @@ function placed(props: Props): CSSProperties {
   return {
     "--col": spot.col,
     "--row": spot.row,
+    "--pace": props.pace,
     "--gravure": `url(${gravureUrl(slot.id)})`,
     ...(progress === null ? {} : { "--done": progress }),
     ...(wash === undefined ? {} : { "--slide-wash": swatchColor(wash) }),
@@ -56,11 +61,43 @@ function placed(props: Props): CSSProperties {
 }
 
 /**
- * Un organite posé sur la lame (ADR 0134) : sa gravure détourée, posée dans l'eau de la lame, sans
- * médaillon (ADR 0137), sa couleur au choix du joueur, son niveau sur une étiquette (G-06). Pas
- * encore bâti : son esquisse pâle, cerclée de pointillés. En chantier : l'esquisse s'encre de haut
- * en bas au rythme du minuteur, sans trait au bord (« le chantier vivant ») ; rien n'y bouge de
- * lui-même, le dessin suit le temps.
+ * Ses pastilles, posées sur la lame, qui ne flottent pas avec lui : le minuteur de son chantier ou
+ * son niveau (G-06, G-07), « en file » si un autre chantier attend, son nom s'il est visé.
+ */
+function Marks(props: Props) {
+  const { lang, slot } = props;
+  return (
+    <>
+      {slot.endsAt !== null && props.timers && (
+        <span className="slide-timer">{formatDuration(slot.endsAt - props.now, lang)}</span>
+      )}
+      {slot.level > 0 && slot.endsAt === null && (
+        // Un niveau qui change remonte l'étiquette : elle sursaute.
+        <span key={slot.level} className="slide-level" aria-hidden="true">
+          {slot.level}
+        </span>
+      )}
+      {slot.queued > 0 && (
+        <span className="slide-queued" data-testid={`slot-queue-${slot.id}`}>
+          {translate(lang, "slide.queued")}
+        </span>
+      )}
+      {props.aimed && (
+        <span className="slide-aim" aria-hidden="true">
+          {translate(lang, `organelle.${slot.id}.name`)}
+        </span>
+      )}
+    </>
+  );
+}
+
+/**
+ * Un organite posé sur la lame (ADR 0134, 0140) : sa gravure détourée flotte dans l'eau, à son
+ * rythme, sans médaillon (ADR 0137) ; sa couleur au choix du joueur, son niveau sur une pastille
+ * (G-06), qui ne bouge pas avec lui (G-51). Pas encore bâti : son esquisse pâle, cerclée de
+ * pointillés. En chantier : l'encre monte dans l'esquisse au rythme du minuteur, sans trait au
+ * bord (« le chantier vivant »), le minuteur dessous ; un autre chantier attend : « en file ». Visé
+ * par le prochain pas : l'anneau signature et son nom.
  */
 export function SlideOrganelle(props: Props) {
   const { lang, slot, progress, wash, drag } = props;
@@ -71,6 +108,8 @@ export function SlideOrganelle(props: Props) {
     props.picked ? "is-picked" : "",
     drag === null ? "" : "is-dragged",
     wash === undefined ? "" : "is-washed",
+    props.aimed ? "is-aimed" : "",
+    props.spot.row === 5 ? "is-low" : "",
   ].filter((look) => look !== "");
   return (
     <button
@@ -87,25 +126,13 @@ export function SlideOrganelle(props: Props) {
       {...props.handlers}
     >
       <span className="slide-disc" aria-hidden="true">
-        <img className="slide-gravure" src={gravureUrl(slot.id)} alt="" draggable={false} />
-        {wash !== undefined && <span className="slide-wash" />}
-        {progress !== null && <span className="slide-ink" />}
+        <span className="slide-float">
+          <img className="slide-gravure" src={gravureUrl(slot.id)} alt="" draggable={false} />
+          {wash !== undefined && <span className="slide-wash" />}
+          {progress !== null && <span className="slide-ink" />}
+        </span>
       </span>
-      {slot.endsAt !== null && props.timers && (
-        // Le minuteur du chantier, comme sur la cellule (theme/app.css).
-        <span className="slot-timer">{formatDuration(slot.endsAt - props.now, lang)}</span>
-      )}
-      {slot.level > 0 && slot.endsAt === null && (
-        // Un niveau qui change remonte l'étiquette : elle sursaute.
-        <span key={slot.level} className="slide-level" aria-hidden="true">
-          {slot.level}
-        </span>
-      )}
-      {slot.queued > 0 && (
-        <span className="slot-queue" data-testid={`slot-queue-${slot.id}`}>
-          +{slot.queued}
-        </span>
-      )}
+      <Marks {...props} />
     </button>
   );
 }
