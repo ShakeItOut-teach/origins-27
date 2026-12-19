@@ -1,11 +1,9 @@
 /*
- * Les compteurs, épinglés en haut de l'écran (ADR 0085). Une barre de papier : l'icône dit la
- * ressource, le nombre, puis le gain par minute dessous (charte, § 6). Les repères du haut
- * (compte, jour, aide, langue) se posent dans sa première rangée, sur la marge de papier du haut
- * (`.page::before`), qu'elle prolonge. La page passe dessous en défilant.
- *
- * Aux grands nombres, les compteurs passent à la ligne plutôt que d'être coupés : la barre
- * grandit, et sa hauteur mesurée (`--counters-room`, game/useRoom.ts) écarte la page d'autant.
+ * L'en-tête (ADR 0085, ADR 0138) : sur la barre sombre, un filet dessous. La première ligne porte
+ * la zone et le jour, puis les boutons (posés par-dessus, theme/app.css) ; la seconde, les
+ * pastilles des ressources, sur une seule ligne à 375 px. Aux grands nombres, elles passent à la
+ * ligne plutôt que d'être coupées : la barre grandit, et sa hauteur mesurée (`--counters-room`,
+ * game/useRoom.ts) écarte la page d'autant. La page passe dessous en défilant.
  */
 .counters {
   position: fixed;
@@ -17,61 +15,63 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: flex-start;
-  gap: var(--space-1) var(--space-4);
-  padding: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch)) var(--space-3)
-    var(--space-2);
-  border-bottom: 3px double var(--ink);
-  background: var(--paper) var(--paper-grain);
+  align-items: center;
+  gap: var(--space-1);
+  padding: calc(max(var(--space-2), env(safe-area-inset-top)) + 44px) var(--space-1) var(--space-2);
+  border-bottom: var(--line);
+  background: var(--bar);
   /* Elle ne se touche pas : le doigt passe au travers, jusqu’à ce qui est dessous (ADR 0091). */
   pointer-events: none;
 }
 
-/* Rien de la page n'est caché sous la barre, ni sous la rangée des rubriques (theme/app.css). */
+/* Rien de la page n'est caché sous la barre. */
 .page:has(.counters) {
-  padding-top: calc(var(--counters-room) + var(--rubrics-push, 0px) + var(--space-4));
+  padding-top: calc(var(--counters-room) + var(--space-4));
 }
 
-/* Un compteur de ressource se touche, lui (retour du 13/12/2026) : il ouvre sa fiche. Le reste de
-   la barre laisse passer le doigt. */
+/* Une pastille : une pilule sur un panneau, le signe au trait, le nombre en Plex Mono. */
+.counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 32px;
+  padding: 0 6px;
+  border: var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* Une pastille de ressource se touche (retour du 13/12/2026) : la zone du doigt dépasse la pilule. */
 .counter-button {
-  min-height: var(--touch);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
+  position: relative;
   font: inherit;
-  text-align: left;
   cursor: pointer;
   pointer-events: auto;
 }
 
-.counter {
-  display: grid;
-  grid-template-columns: auto auto;
-  column-gap: var(--space-1);
-  align-items: center;
-  justify-items: start;
+.counter-button::after {
+  content: "";
+  position: absolute;
+  inset: -6px -2px;
 }
 
 .counter-value {
   display: inline-block;
-  transform-origin: left center;
-  font-family: var(--font-number);
-  font-weight: 500;
-  font-size: var(--font-size-6);
-  line-height: 1;
+  font: 500 var(--font-size-3) / 1 var(--font-number);
   font-variant-numeric: tabular-nums;
 }
 
 .counter-value small {
   font-size: var(--font-size-1);
-  color: var(--ink-soft);
+  color: var(--text-soft);
 }
 
-/* Le nom de la ressource : dans la barre, l'icône la dit déjà (ADR 0085). Il reste dit au
-   lecteur d'écran, écrit pour le seul compteur du début, et à la place du gain quand c'est plein. */
-.counter-label {
+/* Le nom de la ressource : le signe le dit déjà. Il reste dit au lecteur d'écran, et n'est écrit
+   que pour le seul compteur du début. Une réserve pleine le dit d'un mot, en corail. */
+.counter-label,
+.counter-next {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -81,77 +81,26 @@
 }
 
 .counter:only-child .counter-label,
-.counter.is-full .counter-label {
+.counter-full {
   position: static;
   width: auto;
   height: auto;
   clip-path: none;
-  grid-column: 1 / -1;
-  font-family: var(--font-number);
-  font-size: var(--font-size-1);
-  letter-spacing: 0.08em;
+  font: 600 var(--font-size-1) / 1 var(--font-caps);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--counter-label-tone, var(--ink-soft));
+  color: var(--text-soft);
 }
 
-/* Plein : le nom se lit en garance. */
 .counter.is-full {
-  --counter-label-tone: var(--eosin);
+  border-color: var(--coral);
 }
 
-/* Sous le nombre : le gain par minute, puis ce que la réserve garde au plus (retour du 13/12/2026). */
-.counter-sub {
-  grid-column: 1 / -1;
-  display: grid;
-  white-space: nowrap;
+.counter-full {
+  color: var(--coral);
 }
 
-.counter-cap {
-  font-family: var(--font-number);
-  font-size: var(--font-size-1);
-  color: var(--ink-soft);
-}
-
-.counter-rate {
-  white-space: nowrap;
-  font-family: var(--font-number);
-  font-size: var(--font-size-1);
-  color: var(--algae);
-}
-
-/* Plein : la ligne dit « Plein » à la place du gain. */
-.counter.is-full .counter-rate {
-  display: none;
-}
-
-.counter-rate.is-negative {
-  color: var(--eosin);
-}
-
-/* On touche la cellule : le chiffre vert s'épaissit, et ce que rapportent les touchers apparaît. */
-.counter-rate.is-tapping {
-  font-weight: 700;
-}
-
-.counter-tap {
-  display: inline-block;
-  margin-left: var(--space-1);
-  font-weight: 700;
-  animation: tap-pop 320ms ease-out;
-}
-
-@keyframes tap-pop {
-  from {
-    transform: translateY(4px);
-    opacity: 0.4;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-/* Un gain soudain : le compteur sursaute (GainFlights.tsx). */
+/* Un gain soudain : la pastille sursaute (GainFlights.tsx). */
 .counter.is-gaining .counter-value,
 .counter.is-gaining svg {
   animation: gain 460ms 420ms ease-out;
@@ -160,73 +109,36 @@
 @keyframes gain {
   35% {
     transform: translateY(-2px);
-    color: var(--verdigris);
+    color: var(--green);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .counter-tap {
-    animation: none;
-  }
-}
-
-/* Quatre compteurs sur un téléphone : on resserre, pour qu'ils tiennent d'ordinaire sur une ligne. */
-@media (max-width: 420px) {
-  .counters {
-    column-gap: var(--space-2);
-  }
-
-  .counters:has(.counter-energy) .counter-value {
-    font-size: var(--font-size-5);
-  }
-}
-
-/*
- * Dans l’océan, la même barre passe devant la carte (ADR 0091), sans le gain par minute : d’ordinaire
- * sur une seule ligne, dans la bande du haut, au-dessus des boutons de l’océan. Aux grands
- * nombres, les compteurs passent à la ligne comme ailleurs, et l’océan descend d’autant : rien
- * n’est coupé, rien n’est caché.
- */
-.page:has(.lens-world) .counters {
-  z-index: var(--layer-counters-ocean);
-  align-items: center;
-  padding: max(var(--space-2), env(safe-area-inset-top)) var(--space-3) var(--space-2);
-}
-
-.page:has(.counters) .lens.lens-world {
-  --world-top: max(0px, calc(var(--counters-room) - var(--counters-ocean-room)));
-  top: var(--world-top);
-}
-
-/* Sur une ligne : l’icône, le nombre, puis « Plein » quand la réserve l’est. */
-.page:has(.lens-world) .counter {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  height: var(--counters-ocean-line);
-}
-
-.page:has(.lens-world) .counter-sub {
+/* La puissance et le temps avant la prochaine énergie : seulement quand il y a la place. */
+.counter-power {
   display: none;
 }
 
-.page:has(.lens-world) .counter-value {
-  font-size: var(--font-size-5);
+@media (min-width: 600px) {
+  .counter-power {
+    display: inline-flex;
+  }
+
+  .counter-next {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    font: 500 var(--font-size-1) / 1 var(--font-number);
+    color: var(--text-soft);
+  }
 }
 
-/* Le nom de la ressource n’y est pas écrit : l’icône le dit, et il reste dit à voix haute. */
-.page:has(.lens-world) .counter-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+/* Dans l’océan, la même barre passe devant la carte (ADR 0091) ; l'océan commence dessous. */
+.page:has(.lens-world) .counters {
+  z-index: var(--layer-counters-ocean);
 }
 
-/* Une réserve pleine : « Plein » écrit à côté du nombre, en garance, comme ailleurs. */
-.page:has(.lens-world) .counter.is-full .counter-label {
-  position: static;
-  width: auto;
-  height: auto;
-  clip-path: none;
+.page:has(.counters) .lens.lens-world {
+  --world-top: var(--counters-room);
+  top: var(--world-top);
 }

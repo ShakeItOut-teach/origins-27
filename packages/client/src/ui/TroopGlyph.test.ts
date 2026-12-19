@@ -69,12 +69,12 @@ describe("une cellule fille gravée (ADR 0107)", () => {
     ).toBe(true);
   });
 
-  it("une teinte claire par rang, l'encre au rang 5 avec un chiffre couleur d'os (choix 17A)", () => {
-    for (const rank of [1, 2, 3, 4]) {
+  it("une teinte claire par rang, le texte clair au rang 5, le chiffre sombre (choix 17A, ADR 0138)", () => {
+    for (const rank of [1, 2, 3, 4, 5]) {
       expect(rule(`.troop-rank.is-rank-${String(rank)}`)).toContain(
         `background: var(--rank-${String(rank)});`,
       );
     }
-    expect(rule(".troop-rank.is-rank-5")).toContain("color: var(--bone);");
+    expect(rule(".troop-rank")).toContain("color: var(--on-light);");
   });
 });

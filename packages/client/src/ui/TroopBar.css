@@ -9,8 +9,8 @@
   gap: var(--space-2);
   margin: 0 calc(-1 * var(--space-5));
   padding: var(--space-3) var(--space-5) max(var(--space-5), env(safe-area-inset-bottom));
-  border-top: 3px double var(--ink);
-  background: var(--paper) var(--paper-grain);
+  border-top: var(--line);
+  background: var(--paper);
 }
 
 .troop-bar-name {
@@ -39,7 +39,7 @@
 .troop-lot {
   min-height: var(--touch);
   border: var(--line);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-number);
   font-size: var(--font-size-4);
@@ -60,7 +60,7 @@
 }
 
 .troop-lot:focus-visible {
-  outline: 3px solid var(--prussian);
+  outline: 2px solid var(--accent);
   outline-offset: -3px;
 }
 

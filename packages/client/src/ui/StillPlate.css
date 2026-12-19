@@ -23,7 +23,7 @@
 }
 
 .still-plate-touch:focus-visible {
-  outline: 3px solid var(--gamboge);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 

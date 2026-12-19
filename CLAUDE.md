@@ -12,7 +12,7 @@ développeur : il valide en jouant et lit des explications en français simple.
 4. `docs/regles/` — **le livre de règles. Elles sont inflexibles** : un changement qui en enfreint
    une ne sort pas. Cahier `C` pour tous, `B` pour le serveur et le moteur, `F` pour l'interface.
 5. Le `CLAUDE.md` du paquet où tu travailles.
-6. `docs/identite/charte.md` — l'identité « Atlas » : couleurs, polices, composants, règles de
+6. `docs/identite/charte.md` — la charte v3 (ADR 0138) : couleurs, polices, composants, règles de
    dessin, ton des textes. À lire avant tout ce qui se voit (écran, image, page, vidéo).
    **Toute session qui touche à l'interface lit d'abord ses règles strictes G-01 à G-59
    (partie 13)** : un changement qui en enfreint une ne sort pas (règle F-14, ADR 0100).

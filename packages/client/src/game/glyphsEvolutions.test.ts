@@ -1,7 +1,7 @@
 import { BALANCE, EVOLUTION_IDS, MUTATION_IDS, ORGANELLE_IDS, TROOP_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import type { Layer } from "./engrave";
-import { rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
+import { engraved, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
 import { BRANCH_GLYPHS, BRANCH_TONES } from "./glyphsBranches";
 import { EVOLUTION_GLYPHS } from "./glyphsEvolutions";
 import { GENE_GLYPHS } from "./glyphsGenes";
@@ -15,9 +15,9 @@ const drawn = (layers: readonly Layer[]): string => layers.map((layer) => layer.
 /** Tous les autres dessins du jeu : chacun fait autre chose qu'une évolution. */
 function otherDrawings(): Set<string> {
   const rubrics = TABS.flatMap((tab) =>
-    rubricsOf(tab, { tier: Number.POSITIVE_INFINITY, inAlliance: true }).map(
-      (rubric) => rubricGlyph(rubric, false).layers,
-    ),
+    rubricsOf(tab, { tier: Number.POSITIVE_INFINITY, inAlliance: true })
+      .filter(engraved)
+      .map((rubric) => rubricGlyph(rubric, false).layers),
   );
   return new Set(
     [

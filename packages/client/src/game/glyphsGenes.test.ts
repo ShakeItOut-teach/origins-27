@@ -1,6 +1,6 @@
 import { MUTATION_IDS, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
+import { engraved, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
 import { GENE_GLYPHS } from "./glyphsGenes";
 import { ORGANELLE_GLYPHS } from "./glyphsOrganelles";
 import { rubricsOf, TABS } from "./tabs";
@@ -33,9 +33,9 @@ describe("les icônes gravées des douze gènes (G-01, G-04, G-08, ADR 0112)", (
     const genes = MUTATION_IDS.map((id) => drawn(GENE_GLYPHS[id]));
     expect(new Set(genes).size).toBe(MUTATION_IDS.length);
     const rubrics = TABS.flatMap((tab) =>
-      rubricsOf(tab, { tier: Number.POSITIVE_INFINITY, inAlliance: true }).map(
-        (rubric) => rubricGlyph(rubric, false).layers,
-      ),
+      rubricsOf(tab, { tier: Number.POSITIVE_INFINITY, inAlliance: true })
+        .filter(engraved)
+        .map((rubric) => rubricGlyph(rubric, false).layers),
     );
     const others = new Set(
       [

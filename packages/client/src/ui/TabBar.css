@@ -1,7 +1,7 @@
 /*
- * La barre des onglets (ADR 0062). Au téléphone, posée en bas de l'écran, elle ne défile
- * jamais ; sur un écran large, elle devient une colonne à gauche. Elle passe devant l'océan,
- * qui prend tout l'écran : on change d'onglet de partout.
+ * La barre des onglets (ADR 0062, ADR 0138). Au téléphone, posée en bas de l'écran, elle ne défile
+ * jamais ; sur un écran large, elle devient un rail à gauche. Elle passe devant l'océan, qui prend
+ * tout l'écran : on change d'onglet de partout. L'onglet ouvert : fond levé, icône en accent.
  */
 
 .tabbar {
@@ -10,13 +10,14 @@
   bottom: 0;
   left: 0;
   z-index: var(--layer-tabs);
-  border-top: 3px double var(--ink);
-  background: var(--paper) var(--paper-grain);
-  padding-bottom: env(safe-area-inset-bottom);
+  border-top: var(--line);
+  background: var(--bar);
+  padding: var(--space-1) var(--space-1) max(var(--space-1), env(safe-area-inset-bottom));
 }
 
 .tabbar-list {
   display: flex;
+  gap: var(--space-1);
   max-width: 640px;
   margin: 0 auto;
 }
@@ -25,7 +26,7 @@
   position: relative;
   flex: 1 1 0;
   min-width: 44px;
-  min-height: 60px;
+  min-height: 56px;
   -webkit-touch-callout: none;
   user-select: none;
   display: flex;
@@ -35,9 +36,9 @@
   gap: 2px;
   padding: var(--space-1) 2px;
   border: 0;
-  border-left: 1px solid var(--rule);
+  border-radius: var(--radius);
   background: transparent;
-  color: var(--ink);
+  color: var(--text-soft);
   font-family: var(--font-text);
   font-size: var(--font-size-1);
   font-weight: 600;
@@ -45,41 +46,31 @@
   cursor: pointer;
 }
 
-.tabbar-tab:first-child {
-  border-left: 0;
+.tabbar-tab .line-icon {
+  color: var(--icon);
 }
 
 .tabbar-tab.is-on {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--raised);
+  color: var(--text);
 }
 
-.tabbar-tab:focus-visible {
-  outline: 3px solid var(--prussian);
-  outline-offset: -3px;
-}
-
-/* Une icône gravée, sans texte au téléphone (ADR 0089) : le nom se lit en gardant le doigt dessus. */
-.tabbar-glyph {
-  width: 42px;
-  height: 42px;
+.tabbar-tab.is-on .line-icon {
+  color: var(--accent);
 }
 
 .tabbar-name {
-  display: none;
   white-space: nowrap;
 }
 
 @media (min-width: 1100px) {
   .tabbar {
-    top: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + var(--space-5));
+    top: var(--counters-room);
     right: auto;
-    bottom: auto;
-    left: var(--space-5);
-    width: 232px;
-    border: var(--line);
-    box-shadow: var(--shadow);
-    padding-bottom: 0;
+    width: 216px;
+    padding: var(--space-4) var(--space-3);
+    border-top: 0;
+    border-right: var(--line);
   }
 
   .tabbar-list {
@@ -91,26 +82,9 @@
     flex-direction: row;
     justify-content: flex-start;
     gap: var(--space-3);
-    min-height: 56px;
-    padding: 0 var(--space-4);
-    border-left: 0;
-    border-top: var(--line);
-    font-size: var(--font-size-4);
+    min-height: var(--touch);
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-3);
     text-align: left;
-  }
-
-  .tabbar-tab:first-child {
-    border-top: 0;
-  }
-
-  .tabbar-glyph {
-    width: 36px;
-    height: 36px;
-    flex: none;
-  }
-
-  /* Sur un écran large, la colonne a la place d'écrire le nom à côté de l'icône. */
-  .tabbar-name {
-    display: inline;
   }
 }

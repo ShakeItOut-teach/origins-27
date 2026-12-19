@@ -49,7 +49,7 @@
 }
 
 .cheat-judge-verdict:focus-visible {
-  outline: 3px solid var(--iodine);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 

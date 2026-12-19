@@ -44,6 +44,6 @@
   bottom: calc(var(--tabs-room, 0px) + var(--dock-room, 0px));
   z-index: var(--layer-tree-detail);
   padding: var(--space-2) 0;
-  border-top: 3px double var(--ink);
-  background: var(--paper) var(--paper-grain);
+  border-top: var(--line);
+  background: var(--paper);
 }

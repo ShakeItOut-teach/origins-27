@@ -4,7 +4,7 @@
  * qu'un tuto le montre.
  */
 import type { TutorialMark, TutorialPlace, TutorialStep } from "@o27/data";
-import { isAlliancePart, onSlide, settlePlace } from "./tabs";
+import { HOMES, isHome, onSlide, settlePlace } from "./tabs";
 import type { Place, TabsContext } from "./tabs";
 
 const id = (testId: string): string => `[data-testid="${testId}"]`;
@@ -32,10 +32,10 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   mutation: `button.mutation:not(.is-picked)${startsWith("mutation-")}, button.gene-grid-cell.look-open`,
   mutationTake: id("mutation-take"),
   mutationConfirm: id("mutation-confirm"),
-  // La fenêtre fermée, le chemin de la grille des gènes.
+  // La fenêtre fermée, le chemin de la grille des gènes : sa porte, dans Plus (ADR 0138).
   genesRubric: id("rubric-genes"),
-  // Les évolutions et les gènes se rangent sous la lame, dans l'onglet Cellule (ADR 0134).
-  evolveTab: id("tab-cell"),
+  // Les évolutions et les gènes ont leur porte dans Plus (ADR 0138).
+  evolveTab: id("tab-more"),
   place: `button.place:not(.place-prey)${startsWith("place-")}`,
   prey: `button.place-prey${startsWith("prey-")}`,
   placeSend: id("place-send"),
@@ -115,14 +115,12 @@ export function canTeach(steps: readonly TutorialStep[], context: TabsContext): 
 }
 
 /**
- * Ce que le cadre entoure pour mener à un endroit : l'onglet si l'on n'y est pas, sinon la
- * rubrique. La lame, depuis une évolution, se retrouve par sa rubrique ; une rubrique de
- * l'alliance, depuis une autre page de Plus, par le bouton qui les réunit (ADR 0134).
+ * Ce que le cadre entoure pour mener à un endroit (ADR 0138). Une page d'arrivée : son onglet, qui
+ * y mène toujours. Une autre rubrique : l'onglet Plus, puis, sur ses portes, la sienne.
  */
 export function placeSelector(here: Place, place: TutorialPlace): string {
   const wanted = TUTORIAL_PLACE_OF[place];
-  if (here.tab !== wanted.tab) return id(`tab-${wanted.tab}`);
-  if (wanted.rubric === null) return onSlide(here) ? id(`tab-${wanted.tab}`) : id("rubric-slide");
-  if (isAlliancePart(wanted.rubric) && !isAlliancePart(here.rubric)) return id("rubric-alliance");
-  return id(`rubric-${wanted.rubric}`);
+  const rubric = wanted.rubric ?? HOMES[wanted.tab];
+  if (isHome(rubric)) return id(`tab-${wanted.tab}`);
+  return id(here.rubric === "hub" ? `rubric-${rubric}` : "tab-more");
 }

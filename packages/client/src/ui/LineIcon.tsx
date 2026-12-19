@@ -1,0 +1,84 @@
+/**
+ * Les icônes d'interface de la charte v3 (ADR 0138) : un trait d'encre de 1,5 sur une grille de 24,
+ * sans remplissage, la couleur du texte qui les porte. Une icône dit un rôle ; elle n'est jamais
+ * posée dans le monde, qui est fait de gravures. Un bouton qui n'en a pas encore garde la sienne
+ * jusqu'au lot qui refait son écran.
+ */
+import "./LineIcon.css";
+
+/** Un cercle en chemin : centre, rayon (rayon horizontal, vertical pour une ellipse). */
+const ring = (x: number, y: number, rx: number, ry = rx): string =>
+  `M${String(x - rx)} ${String(y)}a${String(rx)} ${String(ry)} 0 1 0 ${String(2 * rx)} 0a${String(rx)} ${String(ry)} 0 1 0 ${String(-2 * rx)} 0`;
+
+const PATHS = {
+  // Les cinq onglets.
+  cell: [
+    ring(12, 12, 9, 7.5),
+    ring(12.5, 11.5, 3),
+    "M6 14.5c1.2.8 2.3.8 3.2 0M16.5 16c.8-.4 1.4-1 1.6-1.8",
+  ],
+  map: [
+    "M3 7c3 0 3-2 6-2s3 2 6 2 3-2 6-2M3 12c3 0 3-2 6-2s3 2 6 2 3-2 6-2M3 17c3 0 3-2 6-2s3 2 6 2 3-2 6-2",
+  ],
+  heroes: [
+    "M12 10.5a1.5 1.5 0 0 1 1.5 1.5 3 3 0 0 1-3 3 4.5 4.5 0 0 1-4.5-4.5 6 6 0 0 1 6-6 7.5 7.5 0 0 1 7.5 7.5 9 9 0 0 1-9 9",
+    "M16.3 7.3l1.4-1.5M18.2 15.2l1.9.9",
+  ],
+  stories: [
+    "M4 5.5C6.5 4 9.5 4 12 5.8 14.5 4 17.5 4 20 5.5V19c-2.5-1.4-5.5-1.4-8 .4-2.5-1.8-5.5-1.8-8-.4z",
+    "M12 5.8v13.6",
+  ],
+  more: [ring(6, 12, 1.6), ring(12, 12, 1.6), ring(18, 12, 1.6)],
+  // Les boutons de l'en-tête et les repères.
+  account: [ring(12, 8.5, 3.5), "M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"],
+  help: [ring(12, 12, 9), "M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7v.5M12 17h.01"],
+  day: [
+    ring(12, 12, 4),
+    "M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8",
+  ],
+  alert: ["M12 3l9.5 17h-19z", "M12 10v4.5M12 17.3h.01"],
+  tuto: ["M6 21V4M6 4h11l-2.5 4L17 12H6"],
+  events: ["M4 6h16v14H4zM4 10h16M8 3.5v4M16 3.5v4"],
+  close: ["M6 6l12 12M18 6L6 18"],
+  lock: ["M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3"],
+  next: ["M9 5l7 7-7 7"],
+  power: ["M12 3l2.6 5.8 6.4.6-4.8 4.3 1.4 6.3L12 16.8 6.4 20l1.4-6.3L3 9.4l6.4-.6z"],
+  // Les signes des ressources, les mêmes partout (G-09).
+  sugar: ["M12 3l7.5 4.3v8.4L12 20l-7.5-4.3V7.3z", "M12 3v8.5l7.5 4.2M12 11.5l-7.5 4.2"],
+  bricks: [
+    ring(12, 6, 7, 2.4),
+    "M5 6v4c0 1.3 3.1 2.4 7 2.4s7-1.1 7-2.4V6M5 10v4.5c0 1.3 3.1 2.4 7 2.4s7-1.1 7-2.4V10M8 13v4M12 13.4v4M16 13v4",
+  ],
+  proteins: [
+    ring(6, 16, 2.4),
+    ring(12, 11, 2.4),
+    ring(18, 6, 2.4),
+    "M7.8 14.4l2.4-1.8M13.8 9.4l2.4-1.8",
+  ],
+  energy: ["M13 3L6 13h5l-1 8 7-10h-5z"],
+} as const satisfies Readonly<Record<string, readonly string[]>>;
+
+export type LineIconName = keyof typeof PATHS;
+
+/** Une icône au trait, cachée aux lecteurs d'écran : le bouton qui la porte dit son nom. */
+export function LineIcon(props: {
+  readonly name: LineIconName;
+  readonly size?: 20 | 24;
+  readonly className?: string;
+}) {
+  const size = props.size ?? 24;
+  return (
+    <svg
+      className={`line-icon${props.className === undefined ? "" : ` ${props.className}`}`}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      data-icon={props.name}
+    >
+      {PATHS[props.name].map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
+}

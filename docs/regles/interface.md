@@ -1,7 +1,7 @@
 # Cahier F — l'interface
 
 Tenu par `interface-senior`. Voir [README.md](README.md) pour le mode d'emploi.
-La charte visuelle (`docs/identite/charte.md`, identité « Atlas ») fait foi pour tout ce qui se
+La charte visuelle (`docs/identite/charte.md`, charte v3, ADR 0138) fait foi pour tout ce qui se
 voit ; ce cahier dit comment le code doit être écrit pour la respecter et pour durer.
 
 ## L'architecture
@@ -145,7 +145,7 @@ ordres est dans `data`.
 - **Contrôle :** Machine, à construire (chaque ordre de la liste passe par la confirmation) ;
   Gardien.
 
-### F-14 — La charte Atlas, et ses règles numérotées
+### F-14 — La charte v3, et ses règles numérotées
 
 Un pictogramme dit un rôle. Les niveaux se voient. La cellule n'est jamais cachée. Un refus dit
 ce qui manque et où le trouver. Toute image, tout écran, tout texte suit
@@ -153,7 +153,7 @@ ce qui manque et où le trouver. Toute image, tout écran, tout texte suit
 dit « toujours » ou « jamais » et dit qui la vérifie. Une session qui touche à l'interface lit
 la charte avant d'écrire.
 
-- **Pourquoi :** décisions du propriétaire (ADR 0014, 0100) ; l'identité est ce que le joueur
+- **Pourquoi :** décisions du propriétaire (ADR 0014, 0100, et la charte v3 de l'ADR 0138) ; l'identité est ce que le joueur
   retient, et elle doit tenir d'une session à l'autre.
 - **Contrôle :** Machine, pour ce que la charte nomme après chaque règle : la voix des textes
   (`charte.test.ts` de `data` et du client : G-31 pour les pronoms de la deuxième personne, G-32,

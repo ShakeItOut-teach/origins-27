@@ -17,7 +17,7 @@
 .closing-title {
   margin: 0;
   padding-bottom: var(--space-2);
-  border-bottom: 3px double var(--ink);
+  border-bottom: var(--line);
   font-family: var(--font-title);
   font-size: var(--font-size-6);
   font-weight: 600;

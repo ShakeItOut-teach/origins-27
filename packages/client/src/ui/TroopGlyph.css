@@ -31,7 +31,7 @@
   font-size: var(--font-size-tag);
   font-weight: 500;
   line-height: 1;
-  color: var(--ink);
+  color: var(--on-light);
   border: var(--line);
   border-radius: var(--radius);
 }
@@ -58,7 +58,6 @@
 }
 
 .troop-rank.is-rank-5 {
-  color: var(--bone);
   background: var(--rank-5);
 }
 

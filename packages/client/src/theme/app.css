@@ -23,23 +23,28 @@ html {
 
 body {
   margin: 0;
-  color: var(--ink);
+  color: var(--text);
   font-family: var(--font-text);
-  /* Spectral demi-gras : le 400 était trop fin à lire sur un téléphone (retour du 13/12/2026). */
-  font-weight: 500;
-  font-size: 17px;
+  /* La police du système, en graisse normale : nette sur un téléphone (charte v3, ADR 0138). */
+  font-weight: 400;
+  font-size: var(--font-size-3);
   line-height: 1.35;
-  /* Le papier de l'atlas, patiné : un grain fin, sans quadrillage (ADR 0064). */
-  background-color: var(--paper);
-  background-image: var(--paper-grain);
+  /* La nuit de l'interface : le fond de toutes les pages (ADR 0138). */
+  background-color: var(--night);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
   user-select: none;
 }
 
+/* Au clavier, ce qui a le focus porte un contour de 2 px en accent (charte v3, ADR 0138). */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 h2 {
   margin: 0;
-  /* Les titres de planche : Spectral gras, sans capitales (ADR 0117). */
+  /* Les titres : la police du système, en demi-gras, sans capitales (ADR 0138). */
   font-family: var(--font-title);
   font-weight: 600;
   font-size: 23px;
@@ -71,16 +76,10 @@ p {
   --tabs-room: calc(64px + env(safe-area-inset-bottom));
 }
 
-/*
- * Une page d'onglet commence en haut, sous sa rangée de rubriques, jamais au milieu, et son
- * contenu suit la rangée de plus près (ADR 0128). La rangée est fixe (ADR 0130) : la page
- * s'écarte de sa hauteur mesurée (`--rubrics-room`), sous la barre des compteurs
- * (ui/Counters.css).
- */
-.page:has(.rubrics) {
+/* Une page d'onglet commence en haut, sous l'en-tête, jamais au milieu (ADR 0128, ADR 0138). */
+.page:has(.tabbar) {
   justify-content: flex-start;
   gap: var(--space-4);
-  --rubrics-push: calc(var(--space-2) + var(--rubrics-room));
 }
 
 /* Au téléphone, la cellule n'est qu'à un toucher, dans le premier onglet. Cachée sans être
@@ -102,25 +101,27 @@ p {
 }
 
 .lens-back:focus-visible {
-  outline: 3px solid var(--gamboge);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 
-/* Compteurs */
-/* L'âge du serveur : le jour de la saison, toujours visible. */
+/* L'en-tête (ADR 0138) : « ABYSSES · JOUR 21 » à gauche ; à droite, les repères, l'aide et « Ma
+   partie », en icônes au trait de 44 px. La zone se coupe avant de passer sous les boutons. */
 .season-day {
   position: fixed;
   top: max(var(--space-2), env(safe-area-inset-top));
-  left: calc(var(--space-2) + var(--touch) + var(--space-1));
+  left: var(--space-3);
   z-index: 5;
+  max-width: calc(100% - 4 * 44px - 2 * var(--space-3));
   margin: 0;
-  min-height: var(--touch);
+  min-height: 44px;
   display: flex;
   align-items: center;
-  color: var(--ink-soft);
-  font-family: var(--font-number);
-  font-size: 13px;
-  letter-spacing: 0.08em;
+  gap: var(--space-2);
+  white-space: nowrap;
+  color: var(--text-soft);
+  font: 600 var(--font-size-2) / 1 var(--font-caps);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -281,12 +282,12 @@ p {
   color: var(--ink);
 }
 
-.icon-sugar {
-  color: var(--iodine);
-}
-
-.icon-bricks {
-  color: var(--eosin);
+/* Les signes des ressources, au trait, couleur d'encre comme toute icône (ADR 0138). */
+.icon-sugar,
+.icon-bricks,
+.icon-proteins,
+.icon-energy {
+  color: var(--icon);
 }
 
 /* La lame de microscope */
@@ -298,25 +299,9 @@ p {
   border: var(--line);
   border-width: 2px;
   border-radius: 50%;
-  /* La planche noire, cerclée d'un double filet ; elle s'assombrit vers le bord. */
-  box-shadow: var(--shadow-big), var(--plate-shade);
+  /* La planche noire s'assombrit vers le bord, sans cadre (ADR 0138). */
+  box-shadow: var(--plate-shade);
   background: radial-gradient(circle at 50% 45%, var(--lens-center), var(--lens-edge) 78%);
-}
-
-.scale-bar {
-  position: absolute;
-  /* En bas, au milieu, entre deux médaillons : 40 px, la place qu'il y a au téléphone. */
-  left: calc(50% - 20px);
-  bottom: 3.5%;
-  width: 40px;
-  padding-bottom: 2px;
-  border-bottom: 1.5px solid color-mix(in srgb, var(--on-dark) 80%, transparent);
-  color: color-mix(in srgb, var(--on-dark) 80%, transparent);
-  font-family: var(--font-number);
-  font-size: var(--font-size-1);
-  letter-spacing: 0.06em;
-  text-align: center;
-  pointer-events: none;
 }
 
 .lens-canvas {
@@ -329,7 +314,7 @@ p {
 }
 
 .lens-canvas:focus-visible {
-  outline: 3px solid var(--iodine);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 
@@ -417,7 +402,7 @@ p {
   padding: 1px 6px;
   white-space: nowrap;
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-number);
   font-size: 12px;
@@ -427,7 +412,7 @@ p {
 .button:focus-visible,
 .mutation:focus-visible,
 .close:focus-visible {
-  outline: 3px solid var(--iodine);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -452,14 +437,14 @@ p {
   display: grid;
   place-items: center;
   padding: var(--space-4);
-  background: color-mix(in srgb, var(--ink) 45%, transparent);
+  background: var(--veil);
   animation: fade 0.2s ease-out;
 }
 
 .veil-bottom {
   place-items: end center;
   padding: 0;
-  background: color-mix(in srgb, var(--ink) 20%, transparent);
+  background: var(--veil);
 }
 
 @keyframes fade {
@@ -475,12 +460,12 @@ p {
   width: min(100%, 420px);
   padding: var(--space-5);
   border: var(--line);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
 }
 
 .note {
   border-radius: var(--radius);
-  box-shadow: var(--shadow-big);
+  box-shadow: var(--float);
   text-align: center;
   justify-items: center;
   animation: drop var(--dur-appear) var(--ease-enter);
@@ -504,11 +489,10 @@ p {
   }
 }
 
-/* La fiche monte du bas ; en haut, le filet double d'une page de livre. */
+/* La fiche monte du bas : un panneau aux coins larges, sans filet double (ADR 0138). */
 .sheet {
-  border-top: 4px double var(--ink);
   border-bottom: 0;
-  border-radius: var(--radius) var(--radius) 0 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   padding-bottom: max(var(--space-5), env(safe-area-inset-bottom));
   animation: rise var(--dur-appear) var(--ease-enter);
 }
@@ -583,38 +567,33 @@ p {
   color: var(--ink-soft);
 }
 
+/* Le bouton principal : la pilule blanche, le texte sombre (charte v3, ADR 0138). */
 .button {
   min-height: var(--touch);
   min-width: 160px;
   padding: 0 var(--space-5);
-  border: var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  background: var(--action);
-  color: var(--paper);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--on-light);
   font-family: var(--font-text);
-  font-weight: 600;
-  font-size: 18px;
+  font-weight: 700;
+  font-size: var(--font-size-3);
   cursor: pointer;
-  transition:
-    transform var(--dur-press) var(--ease-precise),
-    box-shadow var(--dur-press) var(--ease-precise);
+  transition: transform var(--dur-press) var(--ease-precise);
 }
 
 .button:active:not(:disabled) {
-  /* Le bouton s'enfonce d'un pixel : le double filet se resserre. */
-  box-shadow: 0 0 0 1px var(--ink);
   transform: translateY(1px);
 }
 
-/* Éteint : papier foncé, filet en pointillé. Il se distingue par sa forme, pas seulement par sa
-   teinte ; ce qui manque est écrit juste dessous (MissingHint, charte § 6). */
+/* Éteint : levé, filet en pointillé. Il se distingue par sa forme, pas seulement par sa teinte ;
+   ce qui manque est écrit juste dessous (MissingHint, charte § 6). */
 .button:disabled {
   border-style: dashed;
-  border-color: var(--ink-soft);
-  background: var(--paper-deep);
-  color: var(--ink-soft);
-  box-shadow: none;
+  border-color: var(--edge);
+  background: var(--raised);
+  color: var(--text-soft);
   cursor: default;
 }
 
@@ -631,7 +610,7 @@ p {
   padding: var(--space-3) var(--space-4);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--ink);
   font: inherit;
   text-align: left;
@@ -668,44 +647,22 @@ p {
   }
 }
 
-/* Bouton de langue : discret, dans le coin */
-.lang {
-  position: fixed;
-  top: max(var(--space-2), env(safe-area-inset-top));
-  right: var(--space-2);
-  z-index: 5;
-  min-width: var(--touch);
-  min-height: var(--touch);
-  border: 0;
-  background: none;
-  color: var(--ink-soft);
-  font-family: var(--font-number);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-}
-
-/* Compte : bouton discret dans le coin, puis fiche */
+/* Les boutons de l'en-tête : un rond de 44 px, l'icône au trait ; « Ma partie » dans le coin. */
+.lang,
 .account-open {
   position: fixed;
   top: max(var(--space-2), env(safe-area-inset-top));
-  left: var(--space-2);
+  right: var(--space-1);
   z-index: 5;
   display: grid;
   place-items: center;
-  width: var(--touch);
-  height: var(--touch);
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 0;
+  border-radius: 50%;
   background: none;
-  color: var(--ink-soft);
   cursor: pointer;
-}
-
-.account-open svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
 }
 
 .account-form {
@@ -718,7 +675,7 @@ p {
   padding: 0 var(--space-3);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-text);
   font-size: 17px;
@@ -742,10 +699,6 @@ p {
 /* Palier 3 : la goutte */
 .lens[hidden] {
   display: none;
-}
-
-.icon-energy {
-  color: var(--algae);
 }
 
 .place {
@@ -789,9 +742,11 @@ p {
   color: var(--algae);
 }
 
+/* Le bouton discret : transparent, son filet fin. */
 .button-quiet {
-  background: var(--paper) var(--paper-grain);
-  color: var(--ink);
+  border-color: var(--edge);
+  background: transparent;
+  color: var(--text);
 }
 
 /* Butin perdu faute de place : une étiquette qu'on ne peut pas manquer */
@@ -804,7 +759,7 @@ p {
   border: var(--line);
   border-color: var(--eosin);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--eosin);
   font-size: 15px;
   animation: drop var(--dur-appear) var(--ease-enter);
@@ -830,10 +785,6 @@ p {
 }
 
 /* Palier 4 : cellules filles, proies, combat */
-.icon-proteins {
-  color: var(--algae);
-}
-
 .icon-prey {
   flex: none;
 }
@@ -875,7 +826,7 @@ p {
   height: var(--touch);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-number);
   font-size: 22px;
@@ -976,8 +927,8 @@ p {
 .badge {
   padding: 2px 8px;
   border-radius: var(--radius);
-  background: var(--iodine);
-  color: var(--ink);
+  background: var(--gold);
+  color: var(--on-light);
   font-size: 12px;
 }
 
@@ -1038,8 +989,8 @@ p {
 
 .quest-claim {
   grid-column: 1 / -1;
-  background: var(--iodine);
-  color: var(--ink);
+  background: var(--gold);
+  color: var(--on-light);
 }
 
 .quest-opened {
@@ -1101,7 +1052,7 @@ p {
   padding: var(--space-3) var(--space-4);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   font-size: 15px;
 }
 
@@ -1140,7 +1091,7 @@ p {
   border: var(--line);
   border-radius: 50%;
   box-shadow: var(--shadow-big);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--eosin);
   cursor: pointer;
   touch-action: none;
@@ -1198,7 +1149,7 @@ p {
   padding: 0 var(--space-3);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-number);
   font-size: 16px;
@@ -1242,7 +1193,7 @@ p {
 }
 
 .organism:focus-visible {
-  outline: 3px solid var(--iodine);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -1255,7 +1206,7 @@ p {
   border: var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-text);
   font-weight: 600;
@@ -1291,7 +1242,7 @@ p {
   padding: 0 var(--space-2);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-text);
   font-size: 13px;
@@ -1386,7 +1337,7 @@ p {
 }
 
 .lens-pill:focus-visible {
-  outline: 3px solid var(--iodine);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -1610,7 +1561,7 @@ a.button {
   padding: var(--space-2);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-text);
   font-size: 14px;
@@ -1743,7 +1694,7 @@ a.button {
   width: 100%;
   aspect-ratio: 1200 / 760;
   border: 1px solid var(--ink);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
 }
 
 .fossil small {
@@ -2018,7 +1969,7 @@ p.season-next {
 /* Le coffre à ouvrir */
 .chest-veil {
   z-index: 40;
-  background: color-mix(in srgb, var(--ink) 90%, transparent);
+  background: color-mix(in srgb, var(--night) 90%, transparent);
 }
 
 .chest-stage {
@@ -2207,7 +2158,7 @@ p.season-next {
   gap: 6px;
   padding: 6px 12px;
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-number);
   font-size: 17px;
@@ -2366,8 +2317,8 @@ body.trial {
   opacity: 0.85;
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--iodine);
-  color: var(--on-dark);
+  background: var(--gold);
+  color: var(--on-light);
   font-family: var(--font-number);
   cursor: pointer;
 }
@@ -2378,7 +2329,7 @@ body.trial {
   padding: var(--space-3);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   box-shadow: var(--shadow-big);
   font-family: var(--font-text);
 }
@@ -2458,21 +2409,11 @@ body.trial {
   min-width: 20px;
   padding: 0 5px;
   border-radius: var(--radius);
-  background: var(--iodine);
-  color: var(--on-dark);
+  background: var(--gold);
+  color: var(--on-light);
   font-family: var(--font-number);
   font-size: 12px;
   line-height: 18px;
-}
-
-/* Le jour et les boutons du haut restent fixes, posés sur le bandeau de papier du haut
-   (.page::before) : ils n’ont pas de fond à eux, le grain du bandeau passe dessous. */
-.season-day,
-.lang,
-.account-open {
-  padding: 0 var(--space-1);
-  border-radius: var(--radius);
-  background: transparent;
 }
 
 /* Le Noyau, au cœur de la cellule : plus grand que les autres repères, avec son niveau. */
@@ -2494,7 +2435,7 @@ body.trial {
   white-space: nowrap;
   border: 1px solid var(--ink);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-number);
   font-weight: 500;
@@ -2522,7 +2463,8 @@ body.trial {
 
 .slot.is-core .slot-level {
   margin-top: 6px;
-  background: var(--gamboge);
+  background: var(--gold);
+  color: var(--on-light);
 }
 
 /* Les rubriques d'évolution, sous la lame : une rubrique à la fois (ADR 0134). */
@@ -2538,7 +2480,7 @@ body.trial {
   padding: var(--space-4);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   box-shadow: var(--shadow);
 }
 
@@ -2580,7 +2522,7 @@ body.trial {
   padding: 0 var(--space-3);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-text);
   font-weight: 600;
@@ -2861,7 +2803,7 @@ body.trial {
 
 /* Les rapports — un journal de bord : un signe dans la marge dit l'issue avant les mots. */
 .journal {
-  border-top: 3px double var(--ink);
+  border-top: var(--line);
 }
 
 .journal-row,
@@ -2906,8 +2848,8 @@ body.trial {
 }
 
 /*
- * Le bandeau du haut (compte, jour, mots, langue) : une marge de papier, fermée par un filet
- * fin. Quand la page défile, elle passe dessous au lieu de se lire à travers les boutons.
+ * La première ligne de l'en-tête (la zone, le jour, les boutons), sur la barre sombre : quand la
+ * page défile, elle passe dessous au lieu de se lire à travers les boutons.
  */
 .page::before {
   position: fixed;
@@ -2915,10 +2857,9 @@ body.trial {
   right: 0;
   left: 0;
   z-index: 4;
-  height: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + var(--space-1));
-  /* En tête de page, le filet double d’un livre (charte, § 5). */
-  border-bottom: 3px double var(--ink);
-  background: var(--paper) var(--paper-grain);
+  height: calc(max(var(--space-2), env(safe-area-inset-top)) + 44px);
+  border-bottom: var(--line);
+  background: var(--bar);
   content: "";
 }
 
@@ -2949,9 +2890,10 @@ body.trial {
     --tabs-side: calc(232px + var(--space-5));
   }
 
-  /* La cellule reste sous les yeux, en petit, en haut à droite ; la toucher y ramène. */
+  /* La cellule reste sous les yeux, en petit, en haut à droite, sous l'en-tête ; la toucher y
+     ramène. */
   .lens.is-aside {
-    top: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + var(--space-5));
+    top: calc(var(--counters-room) + var(--space-5));
     right: var(--space-5);
     visibility: visible;
     z-index: var(--layer-top-bar);
@@ -2960,7 +2902,6 @@ body.trial {
 
   /* Cachés sans être retirés, pour la même raison qu'au téléphone. */
   .lens.is-aside .slot,
-  .lens.is-aside .scale-bar,
   .lens.is-aside .hint {
     visibility: hidden;
   }
@@ -2968,7 +2909,7 @@ body.trial {
   .hub {
     position: fixed;
     /* Sous la cellule en petit, quand un autre onglet est ouvert. */
-    top: calc(max(var(--space-2), env(safe-area-inset-top)) + var(--touch) + 300px);
+    top: calc(var(--counters-room) + 300px);
     right: var(--space-5);
     bottom: var(--space-4);
     z-index: 4;
@@ -3065,7 +3006,7 @@ body.trial {
   padding: var(--space-1) var(--space-2);
   border: 1px solid var(--ink);
   border-radius: 2px;
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--ink);
   font: inherit;
   resize: vertical;

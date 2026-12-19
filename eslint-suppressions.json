@@ -1,8 +1,5 @@
 {
   "packages/client/src/App.tsx": {
-    "no-restricted-properties": {
-      "count": 2
-    },
     "no-restricted-syntax": {
       "count": 2
     },

@@ -58,23 +58,25 @@ describe("un texte qui se lit sur un téléphone (ADR 0098, charte § 4)", () =>
     expect(shrunk).toEqual([]);
   });
 
-  it("Spectral est chargé en 500 (droit et italique), jamais en 400", () => {
-    const main = read("main.tsx");
-    expect(main).toContain('"@fontsource/spectral/500.css"');
-    expect(main).toContain('"@fontsource/spectral/500-italic.css"');
-    expect(main).not.toMatch(/spectral\/400/);
+  it("le jeu ne télécharge qu'une police, Plex Mono pour les chiffres (ADR 0138)", () => {
+    const fonts = [...read("main.tsx").matchAll(/"@fontsource\/([^"]+)"/g)].map(
+      (found) => found[1],
+    );
+    expect(fonts).toEqual(["ibm-plex-mono/500.css"]);
   });
 
-  it("le texte courant est en graisse 500", () => {
+  it("le texte courant est dans la police du système, en graisse normale (ADR 0138)", () => {
     const body = /\nbody\s*\{([^}]*)\}/.exec(read("theme/app.css"))?.[1] ?? "";
     expect(body).toContain("font-family: var(--font-text)");
-    expect(body).toContain("font-weight: 500");
+    expect(body).toContain("font-weight: 400");
   });
 });
 
-describe("les titres en Spectral gras, sans capitales (ADR 0117)", () => {
-  it("la police des titres est Spectral", () => {
-    expect(read("theme/tokens.css")).toMatch(/--font-title:\s*"Spectral"/);
+describe("les titres en demi-gras, sans capitales (ADR 0117, ADR 0138)", () => {
+  it("la police des titres et du texte est celle du système, sans téléchargement", () => {
+    const tokens = read("theme/tokens.css");
+    expect(tokens).toMatch(/--font-title:\s*"Segoe UI", system-ui/);
+    expect(tokens).toMatch(/--font-text:\s*"Segoe UI", system-ui/);
   });
 
   // Toutes les règles de toutes les feuilles, sélecteur par sélecteur, commentaires retirés.

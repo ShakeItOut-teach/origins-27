@@ -1,40 +1,6 @@
 /*
- * La planche noire vue du papier (charte, § 6 et ADR 0064) : la couronne graduée qui l'entoure
- * et la légende de figure posée dessous.
+ * La planche noire : la légende de figure posée dessous, et sa place à l'écran.
  */
-
-/*
- * La couronne graduée (ADR 0064) : autour de la planche noire, côté papier, un limbe d'instrument
- * gravé à l'encre. Un filet, un trait tous les 2°, un trait plus long tous les 10°. Elle ne se
- * touche pas et ne prend aucune place : la planche garde sa taille et ses gestes.
- */
-.lens:not(.lens-world)::before,
-.lens:not(.lens-world)::after {
-  content: "";
-  position: absolute;
-  /* Derrière tout ce que porte la planche : les boutons posés sur son bord restent nets. */
-  z-index: -1;
-  inset: -12px;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.lens:not(.lens-world)::before {
-  border: 1px solid var(--ink);
-  background: var(--plate-ring-fine);
-  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), var(--ink) calc(100% - 3.5px));
-}
-
-.lens:not(.lens-world)::after {
-  background: var(--plate-ring-long);
-  mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - 6.5px),
-    var(--ink) calc(100% - 6px),
-    var(--ink) calc(100% - 1px),
-    transparent calc(100% - 0.5px)
-  );
-}
 
 /* La légende de la figure, sous la planche, comme dans un atlas : « Fig. 1. — … ». */
 .lens-caption {
@@ -51,18 +17,13 @@
  * l'autre ne fait plus sauter la cellule. La planche ne se centre plus selon ce qu'il y a
  * dessous (sa légende, la file des chantiers) : elle part du haut, à une distance qui ne dépend
  * que de l'écran : la moitié de la place qui reste une fois comptées la planche, sa légende et
- * 56 px (la place de la rangée des rubriques quand elle était en bas, gardée pour que la planche
- * ne bouge pas là où rien ne la couvre). La rangée est maintenant fixe, en haut (ADR 0130) : elle
- * ne pousse pas la goutte, et sur un écran trop court pour elle (à l'ordinateur, un téléphone
- * court), la planche descend juste assez pour commencer sous elle, sur les deux onglets
- * (`--lens-clear` : l'écart sous les compteurs, la rangée et son filet, 56 px au plus). La bulle
- * d'un repère, posée devant elle, ne la déplace pas.
+ * 56 px. Sur un écran court, elle commence au moins à `--lens-clear` sous l'en-tête, sur les
+ * deux onglets. La bulle d'un repère, posée devant elle, ne la déplace pas.
  */
 .page:has(> .lens-cell:not(.is-aside)),
 .page:has(> .lens-drop:not([hidden])) {
   justify-content: flex-start;
   gap: var(--space-5);
-  --rubrics-push: 0px;
 }
 
 .lens-cell:not(.is-aside),

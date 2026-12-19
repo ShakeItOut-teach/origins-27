@@ -85,8 +85,8 @@ describe("le groupe en route sur la carte", () => {
     expect(html).toContain("troop-march is-back");
     expect(html).toContain('data-testid="march-lost"');
     expect(html).toContain('data-testid="march-loot"');
-    // Le sucre garde le signe et la teinte de son compteur (G-09).
-    expect(html).toContain('class="icon-sugar"');
+    // Le sucre garde le signe de son compteur, au trait (G-09, ADR 0138).
+    expect(html).toContain('data-icon="sugar"');
     // Les silhouettes ont toujours la tête à droite (charte § 7) : rien ne les retourne.
     expect(html).not.toContain("is-west");
   });

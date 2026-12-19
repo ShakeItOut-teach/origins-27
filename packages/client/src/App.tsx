@@ -49,10 +49,12 @@ import {
   onSlide,
   readsFeeds,
   readsReports,
-  rubricsOf,
+  barTab,
+  HOMES,
   rubricsWaiting,
   settlePlace,
   tabsOf,
+  tabOfRubric,
   tabsWaiting,
 } from "./game/tabs";
 import type { Memory, Place, Rubric, Tab } from "./game/tabs";
@@ -96,8 +98,6 @@ import { GlyphButton } from "./ui/GlyphButton";
 import { helpWaiting } from "./game/help";
 import { TutorialLayer } from "./ui/TutorialLayer";
 import { Counters } from "./ui/Counters";
-import { TAP_IDLE_MS } from "./game/taps";
-import type { Tap } from "./game/taps";
 import { ScreenNotes } from "./ui/ScreenNotes";
 import { TopRankNote } from "./ui/TopRankNote";
 import { useTutorial } from "./game/useTutorial";
@@ -189,7 +189,6 @@ export function App({
   // Une partie neuve s'ouvre sur la page de titre ; « Naître » la lève et fait naître la cellule.
   const [titlePage, setTitlePage] = useState(state.counters.harvests === 0);
   const [newborn, setNewborn] = useState(false);
-  const [taps, setTaps] = useState<readonly Tap[]>([]);
   const [fullFlash, setFullFlash] = useState(0);
 
   // Les cartes de combat, puis le bilan du retour : ils s'ouvrent d'eux-mêmes, un à un.
@@ -260,16 +259,6 @@ export function App({
     setTouched(true);
     const result = store.send({ type: "harvest", taps: 1 });
     if (!result.ok && result.error === "storageFull") setFullFlash((n) => n + 1);
-    if (!result.ok) return;
-    let gained = 0;
-    for (const event of result.events) if (event.type === "harvested") gained += event.amount;
-    if (gained <= 0) return;
-    // Les touchers de la dernière minute s'ajoutent à la production affichée.
-    const at = Date.now();
-    setTaps((list) => {
-      const last = list.at(-1)?.at ?? 0;
-      return [...(at - last > TAP_IDLE_MS ? [] : list), { at, gained }];
-    });
   };
 
   /** Un prix dépasse la réserve : on referme ce qui est ouvert et on montre la Vacuole. */
@@ -501,10 +490,8 @@ export function App({
           lang={lang}
           t={t}
           ids={counters}
-          rates={show("productionRate")}
           energy={show("energy")}
-          taps={taps}
-          wall={Date.now()}
+          power={show("ranking")}
           fullFlash={fullFlash}
           attack={warning}
         />
@@ -559,10 +546,9 @@ export function App({
           state={state}
           lang={lang}
           place={here}
-          rubrics={rubricsOf(here.tab, tabsContext)}
           waiting={rubricWaiting}
           onRubric={(rubric) => {
-            go(here.tab, rubric);
+            go(tabOfRubric(rubric), rubric);
           }}
           community={community}
           feeds={{
@@ -649,10 +635,11 @@ export function App({
           <TabBar
             lang={lang}
             tabs={tabs}
-            current={here.tab}
+            current={barTab(here)}
             waiting={tabsWaiting(rubricWaiting, tabsContext, state)}
             onPick={(tab) => {
-              go(tab);
+              // Un onglet mène toujours à sa page d'arrivée (ADR 0138).
+              go(tab, HOMES[tab]);
             }}
             questsRef={questsTab}
           />
