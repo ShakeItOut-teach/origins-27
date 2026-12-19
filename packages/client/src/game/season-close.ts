@@ -6,7 +6,7 @@
 import { seasonDay, seasonEndsAt, seasonOver } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { SEASON_DAYS, zoneNameKey } from "@o27/data";
-import { ORGANELLE_IDS } from "@o27/data";
+import { ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import type { ApexLineage, BannerId, OrganelleId } from "@o27/data";
 import type { ClosedSpecies, PodiumBanner, PodiumReply } from "./podium";
 import { formatCountdown, translate } from "./text";
@@ -64,7 +64,8 @@ export function choicesLine(species: ClosedSpecies, lang: Lang): string {
  */
 export function frozenLevels(state: PlayerState): readonly OrganelleId[] {
   if (!isVisible("buildSlots", state.tier)) return [];
-  return ORGANELLE_IDS.filter((id) => state.organelles[id] > 0);
+  // Un organite retiré (ADR 0135) ne se montre plus, même déjà bâti.
+  return ORGANELLE_IDS.filter((id) => state.organelles[id] > 0 && !RETIRED_ORGANELLES.includes(id));
 }
 
 /** L'étiquette du niveau d'un organite figé : le chiffre seul, « Niv. 3 » pour le Noyau, comme en jeu. */

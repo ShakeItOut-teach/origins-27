@@ -125,6 +125,12 @@ describe("les niveaux de la cellule figée", () => {
     expect(frozenLevels(state)).toEqual(["mitochondrion", "nucleus"]);
   });
 
+  it("ni l'Emballeur ni l'Estomac, retirés, même déjà bâtis (ADR 0135)", () => {
+    const built = { ...at(END), tier: 9 };
+    const state = { ...built, organelles: { ...built.organelles, golgi: 4, lysosome: 3 } };
+    expect(frozenLevels(state)).toEqual(["nucleus"]);
+  });
+
   it("le chiffre seul sur un organite, « Niv. » sur le Noyau, comme en jeu", () => {
     expect(levelTag("mitochondrion", 3, "fr")).toBe("3");
     expect(levelTag("nucleus", 4, "fr")).toBe("Niv. 4");

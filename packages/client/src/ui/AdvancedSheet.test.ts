@@ -1,10 +1,11 @@
 import { DAY_MS, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { BALANCE } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { Lang } from "../game/text";
-import { AdvancedSheet } from "./AdvancedSheet";
+import { AdvancedSheet, ordinaryPathDone } from "./AdvancedSheet";
 
 /**
  * « Aller plus loin », partie « Évolutions poussées » : sans tirage de saison (RJ-03), les
@@ -71,5 +72,18 @@ describe("« Aller plus loin » nomme le Plasmide, qui exprime les évolutions
     const part = html.slice(html.indexOf('data-testid="advanced-evolutions"'));
     expect(part).toMatch(/Le (Plasmide|plasmide) exprime ses évolutions/);
     expect(part).not.toMatch(/Le Noyau exprime/);
+  });
+});
+
+describe("le chemin ordinaire sans l'Emballeur ni l'Estomac (ADR 0135)", () => {
+  it("fini quand les organites ouverts sont au plus haut, même si les deux retirés ne le sont pas", () => {
+    const base = { ...player(27), tier: 12 };
+    const top = Object.fromEntries(
+      Object.entries(BALANCE.organelles).map(([id, rules]) => [id, rules.maxLevel]),
+    ) as PlayerState["organelles"];
+    const state = { ...base, organelles: { ...top, golgi: 1, lysosome: 0 } };
+    expect(ordinaryPathDone(state)).toBe(true);
+    const short = { ...state, organelles: { ...state.organelles, vacuole: 1 } };
+    expect(ordinaryPathDone(short)).toBe(false);
   });
 });
