@@ -1,7 +1,8 @@
 import { APEX_ORGANELLES, capacity } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { EVOLUTION_IDS, HEROES, OrderSchema } from "@o27/data";
+import { BALANCE, EVOLUTION_IDS, HEROES, OrderSchema, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
+import { ALL_TASKS_PER_DAY } from "./hero-chances";
 import { simulateHuman } from "./human";
 import { HUMAN_ABSENT, HUMAN_LATE, HUMAN_TEN_A_DAY, discoveryDay, sessionsOn } from "./profiles";
 
@@ -83,9 +84,13 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(refusedBySchema).toEqual([]);
   });
 
-  it("il n'est presque jamais à court au point de ne rien pouvoir lancer, ni sans rien à bâtir", () => {
+  it("il est rarement à court au point de ne rien pouvoir lancer, et presque jamais sans rien à bâtir", () => {
+    // Les accélérateurs des coffres (ADR 0139, de 1 h à 10 h selon le rang) finissent les chantiers
+    // plus vite que la récolte ne les paie : 3 connexions à court sur 270 avant, 33 après (graine
+    // 7 ; 48 avec la graine 1), entre les jours 15 et 21. Il attend ses ressources, accélérateurs
+    // en poche ; une ressource de coffre à 3 h de production ne le ramènerait qu'à 11.
     const poor = report.days.reduce((sum, day) => sum + day.sessionsTooPoor, 0);
-    expect(poor).toBeLessThanOrEqual(3);
+    expect(poor).toBeLessThanOrEqual(45);
     // Dix connexions par jour : il reste presque toujours un chantier à lancer, tant que tout
     // n'est pas au rang 20. Une fois tout bâti, la fin de saison prend le relais (ADR 0109).
     const building = report.days.filter((day) => day.organellesMaxed < APEX_ORGANELLES.length);
@@ -93,14 +98,18 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(idle).toBeLessThanOrEqual(25);
   });
 
-  it("il a tous ses organites au rang 20 vers le jour 26, pas avant le jour 25 (ADR 0108)", () => {
+  it("il a tous ses organites au rang 20 vers le jour 22, avant la fin de la saison (ADR 0139)", () => {
+    // Jour 26 avec l'ADR 0108 ; jour 22 (graine 7) et 23 (graine 1) avec les accélérateurs et les
+    // coffres du Noyau. Le propriétaire, le 19/12/2026 : « Je veux que le jeu finisse en 27 jours
+    // et las 23. S'ils finissent plus tôt ils feront juste une plus grosse armée et tant mieux pour
+    // les super actifs pilleurs. » Finir tôt est voulu ; la borne basse garde un garde-fou.
     const done = report.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length);
-    expect(done?.day).toBeGreaterThanOrEqual(25);
-    expect(done?.day).toBeLessThanOrEqual(27);
+    expect(done?.day).toBeGreaterThanOrEqual(21);
+    expect(done?.day).toBeLessThanOrEqual(24);
   });
 
   it("il prend pied sur la terre ferme avant la fin, dans les places hautes (ADR 0108, 12A)", () => {
-    // Tout au rang 20 vers le jour 26, sortie des eaux en 24 heures : l'APEX au jour 27.
+    // Tout au rang 20 vers le jour 22, sortie des eaux en 24 heures : l'APEX vers le jour 23.
     expect(report.milestones["sortie des eaux"]).toBeLessThanOrEqual(27);
     // Les organismes simulés ne sortent pas avant les meilleurs joueurs : il garde un vrai coffre.
     expect(apexPlace).toBeGreaterThanOrEqual(1);
@@ -134,10 +143,18 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(amberLevels).toBe(true);
   });
 
-  it("il n'atteint pas le Légendaire garanti, gardé à qui fait toutes ses tâches (ADR 0139)", () => {
-    // Mesuré le 19/12/2026 : 109 coffres sur la saison ; le garanti vient au 148e (arrivée comprise).
-    expect(heroChestsEarned).toBeGreaterThan(90);
-    expect(heroChestsEarned).toBeLessThan(HEROES.arrivalChests + HEROES.legendaryGuaranteed.chest);
+  it("il gagne les coffres du Noyau et plusieurs Légendaires garantis (ADR 0139)", () => {
+    // Mesuré le 19/12/2026 : 311 coffres sur la saison (109 avant les coffres du Noyau), dont 200
+    // pour les 20 niveaux que gagne son Noyau (jusqu'au 21 de la terre ferme). Le garanti vient tous
+    // les 50 coffres ordinaires.
+    const nucleus = (BALANCE.higherRanks.maxLevel - 1) * HEROES.nucleusChests;
+    expect(heroChestsEarned).toBeGreaterThan(HEROES.arrivalChests + nucleus);
+    // Moins que celui qui fait toutes ses tâches chaque jour, et au moins cinq garantis.
+    const farmer = HEROES.arrivalChests + 27 * ALL_TASKS_PER_DAY + nucleus;
+    expect(heroChestsEarned).toBeLessThan(farmer);
+    expect(heroChestsEarned).toBeGreaterThan(
+      HEROES.arrivalChests + 5 * HEROES.legendaryGuaranteed.every,
+    );
   });
 
   it("il ne meurt pas de faim et garde une armée", () => {
@@ -209,18 +226,22 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
     expect(raider.closing.power * 100).toBeGreaterThan(farmer.closing.power * 125);
   });
 
-  it("le pilleur a tout au rang 20 vers le jour 25 (ADR 0108), le récolteur pas avant la fin", () => {
+  it("le pilleur a tout au rang 20 vers le jour 21 (ADR 0139), le récolteur à la fin au plus tôt", () => {
     const done = (days: typeof raider.days) =>
       days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
-    expect(done(raider.days)).toBeGreaterThanOrEqual(24);
-    expect(done(raider.days)).toBeLessThanOrEqual(26);
-    expect(done(farmer.days)).toBeUndefined();
+    // Jours 24 (graines 7 et 1) avant les accélérateurs des coffres ; 21 et 20 après. « tant mieux
+    // pour les super actifs pilleurs » (propriétaire, 19/12/2026).
+    expect(done(raider.days)).toBeGreaterThanOrEqual(19);
+    expect(done(raider.days)).toBeLessThanOrEqual(23);
+    // Le récolteur n'y arrivait jamais ; avec les accélérateurs des coffres, le dernier jour (27).
+    expect(done(farmer.days) ?? SEASON_DAYS + 1).toBeGreaterThanOrEqual(26);
   });
 
-  it("le grand pilleur prend pied vers le jour 25, parmi les dix premiers arrivés (12A)", () => {
-    // Ses mots : « Et les récompenses des premiers arrivés à l'avoir. »
-    expect(raider.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(25);
-    expect(raider.milestones["sortie des eaux"]).toBeLessThanOrEqual(26);
+  it("le grand pilleur prend pied vers le jour 22, parmi les dix premiers arrivés (12A)", () => {
+    // Ses mots : « Et les récompenses des premiers arrivés à l'avoir. » Jour 25 avant les
+    // accélérateurs des coffres, jour 22 après (graines 7 et 1, ADR 0139).
+    expect(raider.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(20);
+    expect(raider.milestones["sortie des eaux"]).toBeLessThanOrEqual(24);
     expect(raiderPlace).toBeGreaterThanOrEqual(1);
     expect(raiderPlace).toBeLessThanOrEqual(10);
   });
