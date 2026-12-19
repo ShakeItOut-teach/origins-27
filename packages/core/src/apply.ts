@@ -238,7 +238,6 @@ function strikeHunt(state: PlayerState): Outcome {
   return resolveHunt(state, hunt, state.now, true);
 }
 
-/** Rappeler le groupe n'est possible que tant qu'il n'a pas atteint la proie. */
 function spyRival(state: PlayerState, rivalId: string, context?: VersusContext): Outcome {
   const rival = reachableRivals(state).find((entry) => entry.id === rivalId);
   if (rival === undefined) return { error: "unknownRival" };

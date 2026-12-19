@@ -9,6 +9,7 @@ type Outcome =
   | { readonly state: PlayerState; readonly events: readonly GameEvent[] }
   | { readonly error: OrderErrorCode };
 
+/** Rappeler le groupe n'est possible que tant qu'il n'a pas atteint la proie. */
 export function cancelHunt(state: PlayerState): Outcome {
   const hunt = state.hunt;
   if (hunt === null || hunt.cancelled) return { error: "noHunt" };
