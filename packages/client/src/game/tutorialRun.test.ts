@@ -359,3 +359,50 @@ describe("un coffre ouvert ailleurs finit « Ouvrir un coffre »", () => {
     expect(happened(idle, [quest], 5000).session).toBe(idle);
   });
 });
+
+describe("un but déjà atteint dans la partie (le Réticulum lancé depuis la carte)", () => {
+  const memory: TutorialMemory = {
+    done: new Set(["Harvest", "Build", "Mutate"]),
+    skipped: new Set(),
+  };
+  const built = (id: string): boolean | null => (id === "Bricks" ? true : null);
+  const notYet = (id: string): boolean | null => (id === "Bricks" ? false : null);
+  const later = { tier: 3, now: TUTORIAL_GAP_MS };
+
+  it("il commence fait : jamais « construisez » ce qui est déjà bâti ; fini, compté, récompensé", () => {
+    const move = advance(openSession(memory, 0), scene({ ...later, achieved: built }));
+    expect(move.session.running).toBeNull();
+    expect(move.session.memory.done.has("Bricks")).toBe(true);
+    expect(move.session.know).toEqual({ id: "Bricks", shownAt: TUTORIAL_GAP_MS });
+    // Pas de temps jusqu'au premier geste : il n'y en a pas eu.
+    expect(move.gestures).toEqual(["tutoGoBricks", "tutoOkBricks"]);
+    expect(move.save).toBe(true);
+  });
+
+  it("en cours, il finit dès que la partie le montre, sans attendre un autre geste", () => {
+    const running = advance(openSession(memory, 0), scene({ ...later, achieved: notYet })).session;
+    expect(running.running?.id).toBe("Bricks");
+    const move = advance(running, scene({ ...later, now: later.now + 5, achieved: built }));
+    expect(move.session.running).toBeNull();
+    expect(move.session.memory.done.has("Bricks")).toBe(true);
+  });
+
+  it("le bouton d'une autre fiche ne le finit pas : il revient au dernier geste", () => {
+    let session = advance(openSession(memory, 0), scene({ ...later, achieved: notYet })).session;
+    session = touch(session, "slotRibosome", scene({ ...later, achieved: notYet })).session;
+    const move = touch(session, "sheetAction", scene({ ...later, achieved: notYet }));
+    expect(move.session.running?.id).toBe("Bricks");
+    expect(move.session.running?.touched).toBe(1);
+    expect(move.session.memory.done.has("Bricks")).toBe(false);
+    // Sans but lu dans la partie, ses gestes suffisent, comme avant.
+    const free = touch(session, "sheetAction", scene({ ...later }));
+    expect(free.session.memory.done.has("Bricks")).toBe(true);
+  });
+
+  it("rejoué depuis l'aide, il se refait geste par geste, même déjà bâti", () => {
+    const replay = { ...openSession(memory, 0), running: startTutorial("Bricks", 0, true) };
+    expect(advance(replay, scene({ ...later, achieved: built })).session.running?.id).toBe(
+      "Bricks",
+    );
+  });
+});

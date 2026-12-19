@@ -3,7 +3,7 @@ import type { OrganelleId, TextKey } from "@o27/data";
 import { isHigherLevel, levelCost, levelDuration, orderMissing } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { isLandRank } from "../game/landRank";
-import { translate } from "../game/text";
+import { formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LandRankHint } from "./LandRankHint";
 import { MissingHint } from "./MissingHint";
@@ -19,6 +19,11 @@ interface Props {
   readonly planned: number;
   /** Un chantier est en cours : le bouton met en file. */
   readonly busy: boolean;
+  /**
+   * Un chantier est en cours et la file ne peut pas le prendre (pas encore ouverte, ou pleine) :
+   * le prix reste dit, le bouton s'éteint ; avant la file, on dit quand le suivant pourra partir.
+   */
+  readonly held?: boolean;
   /** Le Noyau commande : il faut le monter d'abord. */
   readonly capped: boolean;
   readonly affordable: boolean;
@@ -31,6 +36,26 @@ interface Props {
   ) => void;
 }
 
+/** Le mot du bouton : mettre en file pendant un chantier, sinon construire ou améliorer. */
+function actionLabel(queues: boolean, planned: number): TextKey {
+  if (queues) return "action.queue";
+  return planned === 0 ? "action.build" : "action.upgrade";
+}
+
+/** Avant la file : un chantier à la fois, et quand le suivant pourra partir. */
+function OneBuildNote({ state, lang }: { readonly state: PlayerState; readonly lang: Lang }) {
+  const building = state.construction;
+  if (building === null || state.tier >= BALANCE.buildQueue.tier) return null;
+  return (
+    <p className="sheet-note" data-testid="sheet-one-build">
+      {translate(lang, "queue.one").replace(
+        "{t}",
+        formatDuration(building.endsAt - state.now, lang),
+      )}
+    </p>
+  );
+}
+
 /**
  * Le bas de la fiche d'un organite qu'on peut bâtir ou monter : « aller plus loin », le Noyau
  * qui commande, ce qui manque (ressources, et pour le Noyau les organites de sa rotation), et le
@@ -39,6 +64,7 @@ interface Props {
 export function SheetOffer(props: Props) {
   const { state, lang, id, level, planned, busy, capped, affordable, onGoFurther, onOpen, onAct } =
     props;
+  const held = props.held === true;
   const t = (key: TextKey): string => translate(lang, key);
   const toLevel = planned + 1;
   const cost = levelCost(state, id, toLevel);
@@ -87,6 +113,7 @@ export function SheetOffer(props: Props) {
       )}
       {!capped && (
         <>
+          {held && <OneBuildNote state={state} lang={lang} />}
           {id !== "vacuole" && (
             <StorageHint state={state} cost={cost} lang={lang} onOpenStore={openStore} />
           )}
@@ -96,10 +123,8 @@ export function SheetOffer(props: Props) {
             lang={lang}
             cost={cost}
             durationMs={levelDuration(state, id, toLevel)}
-            label={
-              busy ? t("action.queue") : planned === 0 ? t("action.build") : t("action.upgrade")
-            }
-            disabled={!affordable}
+            label={t(actionLabel(busy && !held, planned))}
+            disabled={!affordable || held}
             missing={orderMissing(state, order)}
             pinned={props.pinned}
             onAct={() => {

@@ -9,7 +9,7 @@
       "packages/bots/src/simulate.ts › simulate": 84,
       "packages/client/src/App.tsx › (sans nom)": 1,
       "packages/client/src/App.tsx › App": 73,
-      "packages/client/src/App.tsx › OrganelleSheet": 11,
+      "packages/client/src/App.tsx › OrganelleSheet": 6,
       "packages/client/src/cell/draw.ts › drawScene": 58,
       "packages/client/src/cell/land.ts › drawLand": 7,
       "packages/client/src/cell/OceanCanvas.tsx › (sans nom)": 23,

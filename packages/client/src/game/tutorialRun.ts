@@ -11,6 +11,7 @@ import {
   nextTutorial,
   notePlaceReached,
   rememberTutorial,
+  rewindLastTouch,
   skipStepGesture,
   startTutorial,
   stepProgress,
@@ -48,6 +49,11 @@ export interface Scene {
   readonly canStart: (tutorial: Tutorial) => boolean;
   /** Rien d'autre ne demande l'attention (page de titre, résumé du retour, fiche ouverte). */
   readonly free: boolean;
+  /**
+   * Le but de ce tuto est-il atteint dans la partie (`tutorialGoals.ts`) ? `null` : son but ne se
+   * lit pas dans la partie, il est fait quand ses gestes le sont.
+   */
+  readonly achieved?: (id: TutorialId) => boolean | null;
 }
 
 /** Un pas : la session qui suit, les gestes à compter, et s'il faut garder la mémoire. */
@@ -67,7 +73,7 @@ export function openSession(memory: TutorialMemory, now: number): TutorialSessio
  * Un tuto fini. Rejoué, il n'est compté que par `tutoReplay`, au départ : ni fini, ni temps,
  * pour que les mesures des premières fois restent propres.
  */
-function finish(session: TutorialSession, running: Running, now: number): Move {
+function finish(session: TutorialSession, running: Running, now: number, timed = true): Move {
   const ok: Gesture = `tutoOk${running.id}`;
   return {
     session: {
@@ -80,19 +86,40 @@ function finish(session: TutorialSession, running: Running, now: number): Move {
     },
     gestures: running.replay
       ? []
-      : [ok, firstGestureGesture((running.firstAt ?? now) - running.startedAt)],
+      : timed
+        ? [ok, firstGestureGesture((running.firstAt ?? now) - running.startedAt)]
+        : [ok],
     save: !running.replay,
   };
 }
 
-/** À chaque changement de l'écran : finit le tuto en cours s'il est fait, ou en commence un. */
+/** Le but du tuto, lu dans la partie ; jamais pour un tuto rejoué, qui se refait geste par geste. */
+function goalOf(running: Running, scene: Scene): boolean | null {
+  return running.replay ? null : (scene.achieved?.(running.id) ?? null);
+}
+
+/**
+ * Le tuto en cours : fini dès que la partie montre son but atteint, où que le joueur l'ait fait ;
+ * sinon quand ses gestes sont faits. Des gestes faits sans que le but le soit (le bouton d'une
+ * autre fiche, un ordre refusé) ne le finissent pas : il revient au dernier geste.
+ */
+function carryOn(session: TutorialSession, running: Running, scene: Scene): Move {
+  const goal = goalOf(running, scene);
+  if (goal === true) return finish(session, running, scene.now);
+  if (currentStep(running, scene.isAt) !== null) return still(session);
+  const back = goal === false ? rewindLastTouch(running) : null;
+  if (back === null) return finish(session, running, scene.now);
+  return { session: { ...session, running: back }, gestures: [], save: false };
+}
+
+/**
+ * À chaque changement de l'écran : finit le tuto en cours s'il est fait, ou en commence un. Un
+ * tuto dont la partie montre déjà le but atteint est fait dès qu'il commence : il ne demande
+ * jamais de bâtir ce qui est déjà bâti.
+ */
 export function advance(session: TutorialSession, scene: Scene): Move {
   const running = session.running;
-  if (running !== null) {
-    return currentStep(running, scene.isAt) === null
-      ? finish(session, running, scene.now)
-      : still(session);
-  }
+  if (running !== null) return carryOn(session, running, scene);
   if (!scene.free || session.know !== null) return still(session);
   const next = nextTutorial({
     tier: scene.tier,
@@ -103,11 +130,13 @@ export function advance(session: TutorialSession, scene: Scene): Move {
   });
   if (next === null) return still(session);
   const go: Gesture = `tutoGo${next.id}`;
-  return {
-    session: { ...session, running: startTutorial(next.id, scene.now) },
-    gestures: [go],
-    save: false,
-  };
+  const started = startTutorial(next.id, scene.now);
+  if (goalOf(started, scene) === true) {
+    // Déjà fait : compté fini, sans temps jusqu'au premier geste (il n'y en a pas eu).
+    const done = finish(session, started, scene.now, false);
+    return { ...done, gestures: [go, ...done.gestures] };
+  }
+  return { session: { ...session, running: started }, gestures: [go], save: false };
 }
 
 /** Le joueur a touché un repère. */

@@ -1,10 +1,8 @@
 import {
   MICRO,
   crisisOf,
-  maxLevelOf,
   nucleusCap,
   plannedLevel,
-  queueHasRoom,
   allianceToday,
   attackWarning,
   helpRequests,
@@ -78,6 +76,7 @@ import { CellCanvas, MapView, MutationChoice } from "./ui/OnDemandViews";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
 import { sheetShape } from "./game/sheetShape";
+import { sheetOffer } from "./game/sheetOffer";
 import { SheetOffer } from "./ui/SheetOffer";
 import { companionName } from "./ui/CompanionPanel";
 import { AdvancedSheet, ordinaryPathDone } from "./ui/AdvancedSheet";
@@ -982,8 +981,9 @@ function OrganelleSheet({
   const queuedHere = state.buildQueue.filter((entry) => entry.organelle === id);
   const busy = state.construction !== null;
   const queueOpen = state.tier >= BALANCE.buildQueue.tier;
-  const maxed = planned >= maxLevelOf(state, id);
-  const offersAction = (planned === 0 || (canUpgrade && !maxed)) && (!busy || queueHasRoom(state));
+  // Un chantier en cours sans place dans la file : le prix et le bouton restent, éteints, et la
+  // fiche dit quand le suivant pourra partir (jamais une fiche muette).
+  const { offers: offersAction, held, maxed } = sheetOffer(state, id, canUpgrade);
   // Le Noyau commande : un organite ne monte pas plus haut que lui.
   const capped = planned > 0 && planned + 1 > nucleusCap(state, id);
 
@@ -1037,7 +1037,7 @@ function OrganelleSheet({
             )}
           </p>
         )}
-        {queueOpen && busy && !queueHasRoom(state) && !maxed && (
+        {queueOpen && held && !maxed && (
           <p className="sheet-note" data-testid="sheet-queue-full">
             {t("queue.full").replace("{n}", String(BALANCE.buildQueue.size))}
           </p>
@@ -1047,7 +1047,7 @@ function OrganelleSheet({
         )}
         {offersAction && (
           <SheetOffer
-            {...{ state, lang, id, level, planned, busy, capped, onGoFurther, onOpen, onAct }}
+            {...{ state, lang, id, level, planned, busy, held, capped, onGoFurther, onOpen, onAct }}
             affordable={canAfford(state, id, planned + 1)}
             pinned={shape.pinned}
           />

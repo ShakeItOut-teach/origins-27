@@ -123,9 +123,23 @@ passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) ra
    autres (`tutoOk<Id>`, le temps du premier geste), « À savoir » s'affiche et la récompense
    de l'ADR 0070 tombe.
 
-3. **Un seul tuto à la fois.** Le premier tuto d'un chapitre qui s'ouvre démarre aussitôt que
-   l'écran est libre (pas de page de titre, de résumé du retour ni de fenêtre). Les autres
-   attendent `TUTORIAL_GAP_MS`, environ une minute de jeu, après la fin du précédent. Il n'y a
+   **D'autres tutos ont un but qui se lit dans la partie** (`packages/client/src/game/tutorialGoals.ts`,
+   observations de jeu du 19/12/2026 : le tuto demandait de bâtir le Réticulum déjà en
+   chantier). Bâtir, bâtir le Réticulum, monter le Noyau, envoyer une récolte, faire naître,
+   chasser, la récolte automatique, la file des chantiers, attaquer, espionner, la nuit : dès
+   que l'état du joueur montre le but atteint (en chantier, en file, bâti, parti…), le tuto est
+   fini, qu'il soit en cours ou qu'il commence. Un tuto qui commence déjà fait est compté fini
+   sans temps du premier geste ; « À savoir » et la récompense viennent comme pour les autres.
+   À l'inverse, ses gestes faits sans que le but le soit (le bouton d'une autre fiche, un ordre
+   refusé) ne le finissent pas : il revient à son dernier geste. Un tuto rejoué depuis l'aide se
+   refait geste par geste.
+
+3. **Un seul tuto à la fois, dans l'ordre des chapitres.** La table est rangée par chapitre, et
+   le prochain tuto est toujours le premier qui reste, même quand le palier suivant s'ouvre
+   avant que les tutos du chapitre d'avant soient faits : jamais un chapitre à rebours. Le
+   premier tuto d'un chapitre qui s'ouvre démarre aussitôt que l'écran est libre (pas de page
+   de titre, de résumé du retour ni de fenêtre). Les autres attendent `TUTORIAL_GAP_MS`,
+   environ une minute de jeu, après la fin du précédent. Il n'y a
    plus de suite de fenêtres. Une seule fenêtre laisse démarrer un tuto : le choix d'une
    mutation, et seulement un tuto qui commence par toucher ce qu'elle montre (« Choisir une
    mutation »). Le cadre ne se pose jamais sur un élément qu'une fenêtre ouverte recouvre.

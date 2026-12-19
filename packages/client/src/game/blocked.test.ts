@@ -22,7 +22,7 @@ import {
   preyBlocked,
   raidBlocked,
 } from "./blocked";
-import { translate } from "./text";
+import { formatDuration, translate } from "./text";
 
 /**
  * Pourquoi une fiche ne peut pas envoyer ses cellules : une raison à la fois, la première qui
@@ -159,7 +159,12 @@ describe("envoyer une expédition vers un lieu", () => {
   it("rien ne l'empêche, ou la raison qui tient", () => {
     const state = player();
     expect(placeBlocked(state, trip, "fr")).toBeNull();
-    expect(placeBlocked(out.expedition(state), trip, "fr")).toBe(fr("state.oneAtATime"));
+    // Une autre expédition en route : le refus dit quand elle rentre.
+    const away = out.expedition(state);
+    const back = away.expedition?.returnsAt ?? 0;
+    expect(placeBlocked(away, trip, "fr")).toBe(
+      fr("state.oneAtATimeBack").replace("{t}", formatDuration(back - away.now, "fr")),
+    );
     expect(placeBlocked(out.expedition(state), { ...trip, mine: true }, "fr")).toBe(null);
     expect(placeBlocked(state, { ...trip, restingFor: 90_000 }, "fr")).toMatch(/^Se regarnit · /);
     expect(placeBlocked({ ...state, energy: 1 }, trip, "fr")).toBe(fr("state.noEnergy"));
@@ -174,7 +179,9 @@ describe("récolter un gisement de l'océan", () => {
     expect(depositBlocked(state, { ...trip, zone: state.zone + 1 }, "fr")).toBe(
       fr("state.zoneClosed"),
     );
-    expect(depositBlocked(out.expedition(state), trip, "fr")).toBe(fr("state.oneAtATime"));
+    expect(depositBlocked(out.expedition(state), trip, "fr")).toMatch(
+      /^Une expédition à la fois\u00A0: la vôtre rentre dans /,
+    );
     expect(depositBlocked(state, { ...trip, left: 0 }, "fr")).toBe(fr("state.depleted"));
     expect(depositBlocked({ ...state, energy: 1 }, trip, "fr")).toBe(fr("state.noEnergy"));
   });

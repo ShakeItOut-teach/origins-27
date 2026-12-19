@@ -121,6 +121,7 @@ export const enCell = {
   "queue.label": "Queued",
   "queue.here": "Queued: level {n}.",
   "queue.full": "The queue is full: {n} worksites are already waiting.",
+  "queue.one": "One build at a time: the next can start in {t}.",
   "queue.remove": "Remove",
   "queue.toLevel": "→ lvl {n}",
   "queue.when": "{d} · done around {at}",

@@ -122,6 +122,7 @@ export const frCell = {
   "queue.label": "En file",
   "queue.here": "En file : niveau {n}.",
   "queue.full": "La file est pleine : {n} chantiers attendent déjà.",
+  "queue.one": "Un chantier à la fois : le suivant peut commencer dans {t}.",
   "queue.remove": "Retirer",
   "queue.toLevel": "→ niv. {n}",
   "queue.when": "{d} · fin vers {at}",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TUTORIALS, TUTORIAL_VALUES, fr } from "@o27/data";
+import { TUTORIALS, TUTORIAL_VALUES, fr, tutorialChapter } from "@o27/data";
 import type { TextKey, TutorialPlace } from "@o27/data";
 import {
   TUTORIALS_KEY,
@@ -110,6 +110,28 @@ describe("quel tuto commence", () => {
     expect(nextTutorial({ tier: 2, memory, since: 1000, now: 1000 + TUTORIAL_GAP_MS })?.id).toBe(
       "Bricks",
     );
+  });
+
+  it("jamais un chapitre à rebours : le palier suivant ouvert, le chapitre d'avant finit d'abord", () => {
+    // La mutation choisie ouvre la carte (chapitre IV) avant « Réticulum » et « Noyau » (III).
+    const memory: TutorialMemory = {
+      done: new Set(["Harvest", "Build", "Mutate"]),
+      skipped: new Set(),
+    };
+    expect(nextTutorial({ tier: 3, memory, since: 1000, now: 1000 })).toBeNull();
+    expect(nextTutorial({ tier: 3, memory, since: 1000, now: 1000 + TUTORIAL_GAP_MS })?.id).toBe(
+      "Bricks",
+    );
+    const later: TutorialMemory = {
+      done: new Set(["Harvest", "Build", "Mutate", "Bricks", "Nucleus"]),
+      skipped: new Set(),
+    };
+    expect(nextTutorial({ tier: 3, memory: later, since: 1000, now: 1000 })?.id).toBe("Expedition");
+  });
+
+  it("la table des tutos est rangée par chapitre", () => {
+    const chapters = TUTORIALS.map((tutorial) => tutorialChapter(tutorial));
+    expect(chapters).toEqual([...chapters].sort((a, b) => a - b));
   });
 
   it("les briques d'abord : monter le Noyau en demande, et rien d'autre n'en fabrique", () => {
