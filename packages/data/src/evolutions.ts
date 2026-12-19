@@ -88,4 +88,26 @@ export const EVOLUTIONS = {
     cost: { sugar: 140, bricks: 400, proteins: 15 },
     seconds: 600,
   },
+  // La force des héros, place par place (propriétaire, 19/12/2026) : +5 % par niveau.
+  ferocity: {
+    branch: "combat",
+    stat: "heroAttack",
+    percentPerLevel: 5,
+    cost: { sugar: 300, bricks: 600, proteins: 3 },
+    seconds: 1800,
+  },
+  rampart: {
+    branch: "defense",
+    stat: "heroDefense",
+    percentPerLevel: 5,
+    cost: { sugar: 300, bricks: 600, proteins: 3 },
+    seconds: 1800,
+  },
+  current: {
+    branch: "harvest",
+    stat: "heroSpeed",
+    percentPerLevel: 5,
+    cost: { sugar: 300, bricks: 600, proteins: 3 },
+    seconds: 1800,
+  },
 } as const;

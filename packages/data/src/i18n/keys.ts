@@ -153,6 +153,9 @@ export const STAT_NAME_KEYS = {
   attack: "stat.attack",
   gather: "stat.gather",
   losses: "stat.losses",
+  heroAttack: "stat.heroAttack",
+  heroDefense: "stat.heroDefense",
+  heroSpeed: "stat.heroSpeed",
 } as const satisfies Record<StatId, TextKey>;
 
 /** Le rôle de chaque cellule fille, en une phrase ; celles de niveau 1 n'en ont pas. */

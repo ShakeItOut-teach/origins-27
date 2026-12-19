@@ -75,33 +75,18 @@ export const STAT_IDS = [
   "attack",
   "gather",
   "losses",
+  // La force des héros, que trois recherches font grandir (propriétaire, 19/12/2026).
+  "heroAttack",
+  "heroDefense",
+  "heroSpeed",
 ] as const;
 export type StatId = (typeof STAT_IDS)[number];
 
 /** Durée d'une saison, en jours : l'âge du serveur va de 1 à ce nombre. */
 export const SEASON_DAYS = 27;
 
-/**
- * Les évolutions : des caractères que le Noyau exprime, niveau après niveau. Trois branches. Les
- * douze s'expriment dans toutes les saisons (le tirage « dormante / favorisée » est retiré, RJ-03).
- */
-export const EVOLUTION_BRANCHES = ["combat", "defense", "harvest"] as const;
-export type EvolutionBranch = (typeof EVOLUTION_BRANCHES)[number];
-export const EVOLUTION_IDS = [
-  "venom",
-  "frenzy",
-  "plunder",
-  "pursuit",
-  "shell",
-  "frugal",
-  "reserve",
-  "repair",
-  "enzymes",
-  "synthesis",
-  "foraging",
-  "digestion",
-] as const;
-export type EvolutionId = (typeof EVOLUTION_IDS)[number];
+export { EVOLUTION_BRANCHES, EVOLUTION_IDS } from "./evolution-ids";
+export type { EvolutionBranch, EvolutionId } from "./evolution-ids";
 
 /**
  * Les événements de zone : ils apparaissent dans l'océan, durent un jour ou deux, et donnent

@@ -156,6 +156,12 @@ const HeroRulesShape = z.strictObject({
   devourPercent: percent,
   /** Un héros de mouvement : part de sa force qui raccourcit les trajets, en %. */
   movementPercent: percent,
+  /**
+   * La plus grande part des héros en place dans la force de l'armée, en attaque comme en défense,
+   * en % (propriétaire, 19/12/2026 : « le héros ne dépasse pas les 25% de la puissance de notre
+   * armée sans l'APEX »). Les recherches qui renforcent les héros n'y changent rien.
+   */
+  maxArmySharePercent: z.number().int().min(1).max(99),
   /** Les tâches du jour : un coffre chacune, et un de plus quand toutes sont faites. */
   daily: z.strictObject({ perQuest: nonNegativeInt, allDone: nonNegativeInt }),
   /**
@@ -403,6 +409,7 @@ export const HEROES = HeroRulesSchema.parse({
   openAtOnce: 10,
   devourPercent: 25,
   movementPercent: 50,
+  maxArmySharePercent: 25,
   daily: { perQuest: 1, allDone: 1 },
   amber: {
     huntWon: 5,
