@@ -139,3 +139,41 @@ export function freeSpots(layout: Readonly<Partial<Record<Movable, number>>>): n
   const taken = new Set(Object.values(layout));
   return SPOTS.map((_, index) => index).filter((index) => !taken.has(index));
 }
+
+/** Les flèches du clavier, en mode Arranger : la case suivante, ou la précédente. */
+const ARROWS: Readonly<Record<string, 1 | -1>> = {
+  ArrowRight: 1,
+  ArrowDown: 1,
+  ArrowLeft: -1,
+  ArrowUp: -1,
+};
+
+/** Ce que fait le toucher d'un organite de la lame. */
+export type SlideTouch =
+  | { readonly kind: "open"; readonly id: Movable }
+  | { readonly kind: "choose"; readonly id: Movable | null };
+
+/**
+ * Hors du mode Arranger, l'organite touché mène à sa page (ou ouvre sa fiche) ; en mode Arranger,
+ * il est choisi, et le toucher de nouveau le lâche.
+ */
+export function slideTouch(editing: boolean, picked: Movable | null, id: Movable): SlideTouch {
+  if (!editing) return { kind: "open", id };
+  return { kind: "choose", id: picked === id ? null : id };
+}
+
+/**
+ * La case où une flèche du clavier pose l'organite choisi ; `null` si la touche ne le déplace pas
+ * (hors du mode Arranger, organite non choisi, autre touche).
+ */
+export function arrowSpot(
+  key: string,
+  editing: boolean,
+  picked: Movable | null,
+  id: Movable,
+  layout: Readonly<Record<Movable, number>>,
+): number | null {
+  const direction = ARROWS[key];
+  if (!editing || picked !== id || direction === undefined) return null;
+  return stepSpot(layout[id], direction);
+}

@@ -5,7 +5,7 @@
  * même chose, et les flèches du clavier aussi.
  */
 import { useRef, useState } from "react";
-import type { PointerEvent, RefObject } from "react";
+import type { RefObject } from "react";
 import { SLIDE_SIZE, nearestSpot } from "./slideLayout";
 import type { Movable } from "./slideLayout";
 
@@ -18,10 +18,19 @@ export interface Drag {
   readonly dy: number;
 }
 
+/** Ce que le glisser lit d'un événement du pointeur. */
+export interface PointerFacts {
+  readonly button: number;
+  readonly pointerId: number;
+  readonly clientX: number;
+  readonly clientY: number;
+  readonly currentTarget: { readonly setPointerCapture: (pointerId: number) => void };
+}
+
 export interface DragHandlers {
-  readonly onPointerDown: (event: PointerEvent<HTMLButtonElement>) => void;
-  readonly onPointerMove: (event: PointerEvent<HTMLButtonElement>) => void;
-  readonly onPointerUp: (event: PointerEvent<HTMLButtonElement>) => void;
+  readonly onPointerDown: (event: PointerFacts) => void;
+  readonly onPointerMove: (event: PointerFacts) => void;
+  readonly onPointerUp: (event: PointerFacts) => void;
   readonly onPointerCancel: () => void;
   readonly onClickCapture: (event: {
     preventDefault: () => void;
@@ -29,14 +38,16 @@ export interface DragHandlers {
   }) => void;
 }
 
+export interface Box {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+}
+
 /** Où tombe un point de l'écran sur la grille de la lame, en cases depuis son coin. */
 export function gridPoint(
-  rect: {
-    readonly left: number;
-    readonly top: number;
-    readonly width: number;
-    readonly height: number;
-  },
+  rect: Box,
   x: number,
   y: number,
 ): { readonly col: number; readonly row: number } {
@@ -46,23 +57,34 @@ export function gridPoint(
   };
 }
 
-export function useSlideDrag(
-  field: RefObject<HTMLElement | null>,
-  enabled: boolean,
-  onDrop: (id: Movable, spot: number) => void,
-): { readonly drag: Drag | null; readonly bind: (id: Movable) => DragHandlers } {
-  const [drag, setDrag] = useState<Drag | null>(null);
-  const start = useRef<{ id: Movable; x: number; y: number; moved: boolean } | null>(null);
-  /** Le clic qui suit un glisser ne choisit rien : le glisser a déjà posé l'organite. */
-  const swallow = useRef(false);
+/** Ce que le glisser fait de l'écran : il le lit et le change, sans le connaître. */
+export interface DragWays {
+  /** Le mode Arranger est ouvert. */
+  readonly enabled: () => boolean;
+  /** Le champ de la lame, à l'écran. */
+  readonly box: () => Box | undefined;
+  /** Montre l'organite sous le doigt, ou le repose (`null`). */
+  readonly show: (drag: Drag | null) => void;
+  /** Pose l'organite sur une case. */
+  readonly drop: (id: Movable, spot: number) => void;
+}
+
+/**
+ * Le glisser, sans React : ce qui se passe entre le doigt posé et le doigt levé. Un doigt qui
+ * glisse de moins de `DRAG_SLOP` pixels reste un toucher ; un glisser lâché pose l'organite sur la
+ * case la plus proche, et le clic qui le suit ne choisit rien.
+ */
+export function slideDragger(ways: DragWays): { readonly bind: (id: Movable) => DragHandlers } {
+  let start: { id: Movable; x: number; y: number; moved: boolean } | null = null;
+  let swallow = false;
   const end = (): void => {
-    start.current = null;
-    setDrag(null);
+    start = null;
+    ways.show(null);
   };
   const bind = (id: Movable): DragHandlers => ({
     onPointerDown: (event) => {
-      if (!enabled || event.button !== 0) return;
-      start.current = { id, x: event.clientX, y: event.clientY, moved: false };
+      if (!ways.enabled() || event.button !== 0) return;
+      start = { id, x: event.clientX, y: event.clientY, moved: false };
       // Le doigt reste à l'organite même hors de lui. Un pointeur que le navigateur ne connaît
       // pas (un essai) ne se capture pas : le glisser marche quand même, sur l'organite.
       try {
@@ -72,31 +94,50 @@ export function useSlideDrag(
       }
     },
     onPointerMove: (event) => {
-      const from = start.current;
-      if (from?.id !== id) return;
-      const dx = event.clientX - from.x;
-      const dy = event.clientY - from.y;
-      if (!from.moved && Math.hypot(dx, dy) < DRAG_SLOP) return;
-      from.moved = true;
-      setDrag({ id, dx, dy });
+      if (start?.id !== id) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      if (!start.moved && Math.hypot(dx, dy) < DRAG_SLOP) return;
+      start.moved = true;
+      ways.show({ id, dx, dy });
     },
     onPointerUp: (event) => {
-      const from = start.current;
-      const box = field.current?.getBoundingClientRect();
-      if (from?.id === id && from.moved && box !== undefined) {
+      const box = ways.box();
+      if (start?.id === id && start.moved && box !== undefined) {
         const point = gridPoint(box, event.clientX, event.clientY);
-        swallow.current = true;
-        onDrop(id, nearestSpot(point.col, point.row));
+        swallow = true;
+        ways.drop(id, nearestSpot(point.col, point.row));
       }
       end();
     },
     onPointerCancel: end,
     onClickCapture: (event) => {
-      if (!swallow.current) return;
-      swallow.current = false;
+      if (!swallow) return;
+      swallow = false;
       event.preventDefault();
       event.stopPropagation();
     },
   });
-  return { drag, bind };
+  return { bind };
+}
+
+export function useSlideDrag(
+  field: RefObject<HTMLElement | null>,
+  enabled: boolean,
+  onDrop: (id: Movable, spot: number) => void,
+): { readonly drag: Drag | null; readonly bind: (id: Movable) => DragHandlers } {
+  const [drag, setDrag] = useState<Drag | null>(null);
+  // Les chemins changent à chaque rendu ; le glisser en cours, lui, reste le même.
+  const latest = useRef({ enabled, onDrop });
+  latest.current = { enabled, onDrop };
+  const dragger = useRef<ReturnType<typeof slideDragger> | null>(null);
+  dragger.current ??= slideDragger({
+    enabled: () => latest.current.enabled,
+    box: () => field.current?.getBoundingClientRect(),
+    show: setDrag,
+    drop: (id, spot) => {
+      latest.current.onDrop(id, spot);
+    },
+  });
+  return { drag, bind: dragger.current.bind };
 }

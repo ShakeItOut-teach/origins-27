@@ -2,7 +2,7 @@ import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import type { CSSProperties } from "react";
 import type { SlotLook } from "../game/cellSlots";
-import { SPOTS, freeSpots, stepSpot } from "../game/slideLayout";
+import { SPOTS, arrowSpot, freeSpots, slideTouch } from "../game/slideLayout";
 import type { Movable } from "../game/slideLayout";
 import type { SlideLook } from "../game/slideLook";
 import { buildProgress } from "../game/slideSteps";
@@ -12,13 +12,6 @@ import { isVisible } from "../game/unlock";
 import type { Drag, DragHandlers } from "../game/useSlideDrag";
 import { SlideOrganelle } from "./SlideOrganelle";
 import "./SlideLayer.css";
-
-const ARROWS: Readonly<Record<string, 1 | -1>> = {
-  ArrowRight: 1,
-  ArrowDown: 1,
-  ArrowLeft: -1,
-  ArrowUp: -1,
-};
 
 export interface SlideLayerProps {
   readonly state: PlayerState;
@@ -64,14 +57,15 @@ export function SlideLayer(props: SlideLayerProps) {
           drag={props.drag?.id === slot.id ? props.drag : null}
           handlers={props.bind(slot.id)}
           onClick={() => {
-            if (!editing) props.onPick(slot.id);
-            else props.onChoose(picked === slot.id ? null : slot.id);
+            const touch = slideTouch(editing, picked, slot.id);
+            if (touch.kind === "open") props.onPick(touch.id);
+            else props.onChoose(touch.id);
           }}
           onKeyDown={(event) => {
-            const direction = ARROWS[event.key];
-            if (!editing || picked !== slot.id || direction === undefined) return;
+            const spot = arrowSpot(event.key, editing, picked, slot.id, layout);
+            if (spot === null) return;
             event.preventDefault();
-            props.onMove(slot.id, stepSpot(layout[slot.id], direction));
+            props.onMove(slot.id, spot);
           }}
         />
       ))}

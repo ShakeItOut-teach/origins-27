@@ -4,10 +4,12 @@ import {
   DEFAULT_LAYOUT,
   SLIDE_SIZE,
   SPOTS,
+  arrowSpot,
   freeSpots,
   nearestSpot,
   placeOn,
   settleLayout,
+  slideTouch,
   stepSpot,
 } from "./slideLayout";
 import type { Movable } from "./slideLayout";
@@ -106,5 +108,28 @@ describe("arranger la lame", () => {
 
   it("les cases libres sont celles qu'aucun organite ne porte", () => {
     expect(freeSpots(DEFAULT_LAYOUT)).toHaveLength(20 - ALL.length);
+  });
+});
+
+describe("toucher et flèches sur la lame (ADR 0134, G-19)", () => {
+  it("hors du mode Arranger, l'organite touché s'ouvre ; en mode Arranger, il est choisi puis lâché", () => {
+    expect(slideTouch(false, null, "cilia")).toEqual({ kind: "open", id: "cilia" });
+    expect(slideTouch(false, "cilia", "cilia")).toEqual({ kind: "open", id: "cilia" });
+    expect(slideTouch(true, null, "cilia")).toEqual({ kind: "choose", id: "cilia" });
+    expect(slideTouch(true, "vacuole", "cilia")).toEqual({ kind: "choose", id: "cilia" });
+    expect(slideTouch(true, "cilia", "cilia")).toEqual({ kind: "choose", id: null });
+  });
+
+  it("les flèches déplacent l'organite choisi d'une case, en mode Arranger seulement", () => {
+    const layout = DEFAULT_LAYOUT;
+    const at = layout.cilia;
+    expect(arrowSpot("ArrowRight", true, "cilia", "cilia", layout)).toBe(stepSpot(at, 1));
+    expect(arrowSpot("ArrowDown", true, "cilia", "cilia", layout)).toBe(stepSpot(at, 1));
+    expect(arrowSpot("ArrowLeft", true, "cilia", "cilia", layout)).toBe(stepSpot(at, -1));
+    expect(arrowSpot("ArrowUp", true, "cilia", "cilia", layout)).toBe(stepSpot(at, -1));
+    expect(arrowSpot("Enter", true, "cilia", "cilia", layout)).toBeNull();
+    expect(arrowSpot("ArrowRight", false, "cilia", "cilia", layout)).toBeNull();
+    expect(arrowSpot("ArrowRight", true, "vacuole", "cilia", layout)).toBeNull();
+    expect(arrowSpot("ArrowRight", true, null, "cilia", layout)).toBeNull();
   });
 });
