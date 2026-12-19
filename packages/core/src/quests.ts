@@ -12,7 +12,7 @@ import { maxLevelOf } from "./stats";
 import { createRng } from "./rng";
 import type { Rng } from "./rng";
 import { DAY_MS, MICRO } from "./types";
-import type { DailyQuests, GameEvent, PlayerState, Quest, Step } from "./types";
+import type { DailyQuests, GameEvent, OrderErrorCode, PlayerState, Quest, Step } from "./types";
 import { seasonDay } from "./unlock";
 import { visiblePlaces, visiblePrey } from "./world";
 
@@ -269,6 +269,18 @@ export function openChest(state: PlayerState, index: number, at: number): Step {
     },
     events: [{ type: "chestOpened", at, index, challenge: quest.challenge, loot }],
   };
+}
+
+/** L'ordre d'ouvrir le coffre d'une quête du jour : elle doit être finie, et pas encore ouverte. */
+export function claimQuest(
+  state: PlayerState,
+  index: number,
+): Step | { readonly error: OrderErrorCode } {
+  const quest = state.quests?.items[index];
+  if (quest === undefined) return { error: "noQuest" };
+  if (quest.claimed) return { error: "alreadyClaimed" };
+  if (quest.progress < quest.target) return { error: "questNotDone" };
+  return openChest(state, index, state.now);
 }
 
 /**

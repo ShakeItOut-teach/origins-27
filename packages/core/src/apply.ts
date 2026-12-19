@@ -31,7 +31,7 @@ import {
 } from "./stats";
 import type { GameEvent, OrderErrorCode, OrderResult, OrganelleNeed, PlayerState } from "./types";
 import { partyOf, partySize, resolveHunt } from "./hunt";
-import { openChest, trackQuests } from "./quests";
+import { claimQuest, trackQuests } from "./quests";
 import { trackReports } from "./reports";
 import { dropShield } from "./protection";
 import { isSettingOrder, settingOrder } from "./settings";
@@ -433,14 +433,6 @@ function cancelRaid(state: PlayerState): Outcome {
     },
     events: [{ type: "raidCancelled", at: state.now, returnsAt }],
   };
-}
-
-function claimQuest(state: PlayerState, index: number): Outcome {
-  const quest = state.quests?.items[index];
-  if (quest === undefined) return { error: "noQuest" };
-  if (quest.claimed) return { error: "alreadyClaimed" };
-  if (quest.progress < quest.target) return { error: "questNotDone" };
-  return openChest(state, index, state.now);
 }
 
 /**
