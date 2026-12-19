@@ -201,7 +201,7 @@
   /* Les tutos (ADR 0068) : « À savoir », devant les fiches et le choix
      d'une mutation qu'ils montrent, derrière la page de titre. */
   --layer-tuto: 70;
-  /* Le guide du tuto, devant le bouton qu'elle montre seulement : elle passe sous l'en-tête
+  /* Le guide du tuto, devant le bouton qu'il montre seulement : il passe sous l'en-tête
      et les onglets quand la page défile (ADR 0092). */
   --layer-tuto-guide: 1;
   /* La fiche d'une recherche, collée en bas de l'écran, devant l'arbre qui défile dessous

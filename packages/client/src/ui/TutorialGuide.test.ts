@@ -68,9 +68,19 @@ describe("le guide du tuto (ADR 0137)", () => {
   });
 
   it("le réglage pris pendant une nage : le guide reparaît aussitôt à sa place (G-53)", () => {
-    expect(sheet("../theme/motion.css")).toMatch(
-      /\[data-tuto-ring\]\[data-tuto-ring\]\[data-tuto-swim\]::after \{\s*opacity: 1;/,
-    );
+    // Même sélecteur, même poids : c'est la règle écrite après qui gagne. Le retour du guide sous
+    // « réduire les animations » doit donc suivre, dans la même feuille, la règle qui le cache
+    // (motion.css est chargée avant TutorialLayer.css et perdrait).
+    const css = sheet("./TutorialLayer.css");
+    const hidden =
+      /\[data-tuto-ring\]\[data-tuto-ring\]\[data-tuto-swim\]::after \{\s*opacity: 0;/.exec(css);
+    const back =
+      /@media \(prefers-reduced-motion: reduce\) \{[^@]*\[data-tuto-ring\]\[data-tuto-ring\]\[data-tuto-swim\]::after \{\s*opacity: 1;/.exec(
+        css,
+      );
+    expect(hidden).not.toBeNull();
+    expect(back).not.toBeNull();
+    expect(back?.index ?? -1).toBeGreaterThan(hidden?.index ?? Number.POSITIVE_INFINITY);
   });
 
   it("« réduire les animations » : il ne file pas (G-53)", () => {

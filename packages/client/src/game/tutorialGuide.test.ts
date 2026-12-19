@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MAX_SWIMS, addSwim, endSwim, guideSpot } from "./tutorialGuide";
+import { MOVING_MAX } from "./livingTroops";
+import { MAX_SWIMS, SWIM_PARTS, addSwim, endSwim, guideSpot, tutoMoving } from "./tutorialGuide";
 import type { Swim } from "./tutorialGuide";
 
 const swim = (id: number, element: string): Swim<string> => ({ id, element, ink: "", x: 0, y: 0 });
@@ -22,15 +23,23 @@ describe("le guide du tuto qui file (ADR 0137)", () => {
     });
   });
 
-  it("au plus trois nages à la fois : la plus ancienne s'en va et rend son guide", () => {
+  it("le tuto, cadre compris, ne fait pas bouger plus que le budget du téléphone (G-54)", () => {
+    expect(tutoMoving(MAX_SWIMS)).toBe(1 + MAX_SWIMS * SWIM_PARTS);
+    expect(tutoMoving(MAX_SWIMS)).toBeLessThanOrEqual(MOVING_MAX);
+  });
+
+  it("au plus deux nages à la fois : la plus ancienne s'en va et rend son guide", () => {
     let swims: Swim<string>[] = [];
     for (let id = 1; id <= MAX_SWIMS; id += 1) {
       const after = addSwim(swims, swim(id, `bouton ${String(id)}`));
       expect(after.free).toBeNull();
       swims = after.swims;
     }
-    const after = addSwim(swims, swim(4, "bouton 4"));
-    expect(after.swims.map((entry) => entry.id)).toEqual([2, 3, 4]);
+    const after = addSwim(swims, swim(MAX_SWIMS + 1, "un autre bouton"));
+    expect(after.swims.map((entry) => entry.id)).toEqual([
+      ...Array.from({ length: MAX_SWIMS - 1 }, (_, index) => index + 2),
+      MAX_SWIMS + 1,
+    ]);
     expect(after.free).toBe("bouton 1");
   });
 

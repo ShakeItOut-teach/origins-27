@@ -8,8 +8,19 @@
 /** La marque posée sur l'élément montré pendant que son guide file : sa place reste vide. */
 export const SWIM = "data-tuto-swim";
 
-/** Au plus trois nages à la fois : quatre choses bougent dans chacune (charte, G-54 : douze). */
-export const MAX_SWIMS = 3;
+/** Ce qui bouge dans une nage : la bactérie et ses trois bulles. */
+export const SWIM_PARTS = 4;
+
+/** Au plus deux nages à la fois : avec le cadre qui respire, neuf choses bougent (`tutoMoving`). */
+export const MAX_SWIMS = 2;
+
+/**
+ * Ce que le tuto fait bouger hors de la planche avec `swims` nages : le cadre qui respire, et
+ * chaque nage. Il reste sous le budget du téléphone (charte, G-54 : `MOVING_MAX`).
+ */
+export function tutoMoving(swims: number): number {
+  return 1 + swims * SWIM_PARTS;
+}
 
 /** Un point de l'écran, en pixels. */
 export interface Spot {
@@ -54,7 +65,7 @@ function leave<E>(left: Swim<E>[], gone: Swim<E> | undefined): SwimsAfter<E> {
   return { swims: left, free: busy ? null : gone.element };
 }
 
-/** Une nage de plus ; la plus ancienne s'en va s'il y en a déjà trois. */
+/** Une nage de plus ; la plus ancienne s'en va s'il y en a déjà deux. */
 export function addSwim<E>(swims: readonly Swim<E>[], next: Swim<E>): SwimsAfter<E> {
   const all = [...swims, next];
   return leave(all.slice(-MAX_SWIMS), all.length > MAX_SWIMS ? all[0] : undefined);

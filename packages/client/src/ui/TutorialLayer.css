@@ -146,6 +146,15 @@
   transition: none;
 }
 
+/* « Réduire les animations » pris pendant une nage : la nage n'arrive jamais à son terme, le
+   guide reparaît aussitôt à sa place. Écrit après la règle qui le cache, de même poids. */
+@media (prefers-reduced-motion: reduce) {
+  [data-tuto-ring][data-tuto-ring][data-tuto-swim]::before,
+  [data-tuto-ring][data-tuto-ring][data-tuto-swim]::after {
+    opacity: 1;
+  }
+}
+
 /*
  * La bactérie qui file, posée à sa place exacte : un coup de flagelle de 12° d'un côté puis de
  * l'autre, elle file tête en avant en pâlissant, et trois bulles montent derrière elle

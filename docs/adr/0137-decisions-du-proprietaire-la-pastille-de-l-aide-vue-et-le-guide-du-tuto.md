@@ -58,11 +58,12 @@ ensuite, dans un second changement (branche `tuto-guide`), qui a complété cet 
   un coup de flagelle de 12° d'un côté puis de l'autre, elle file tête en avant en pâlissant, et
   trois bulles montent derrière elle. Rien ne grossit, seuls `transform` et `opacity` bougent
   (G-52, G-54). Sa place reste vide le temps qu'elle file, puis elle reparaît si l'élément est
-  encore à toucher (une cellule à récolter dix fois). Au plus trois nages à la fois : douze
-  choses qui bougent au plus (G-54). Au repos, elle ne bouge pas : le seul appel du tuto reste
-  le cadre qui respire (G-51). Elle file de l'encre qu'elle avait au repos : le bleu de la
-  planche sur la cellule (`--tuto-swim-ink`). « Réduire les animations » : elle ne part pas, et
-  pris pendant une nage, le réglage la rend aussitôt à sa place (G-53).
+  encore à toucher (une cellule à récolter dix fois). Au plus deux nages à la fois : avec le
+  cadre qui respire, neuf choses qui bougent, sous les douze permises (G-54, `tutoMoving`). Au
+  repos, elle ne bouge pas : le seul appel du tuto reste le cadre qui respire (G-51). Elle file
+  de l'encre qu'elle avait au repos : le bleu de la planche sur la cellule (`--tuto-swim-ink`).
+  « Réduire les animations » : elle ne part pas, et pris pendant une nage, le réglage la rend
+  aussitôt à sa place (G-53).
 - **« Là où elle est »** : elle part quand on touche l'élément qu'elle montre, où que tombe le
   doigt sur lui, de la place où elle était dessinée. Le toucher n'est ni retenu ni retardé : le
   geste du joueur se fait comme avant.

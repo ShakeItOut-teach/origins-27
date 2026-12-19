@@ -212,12 +212,6 @@
   .tuto-swim {
     display: none;
   }
-
-  /* Le réglage pris pendant une nage : le guide reparaît tout de suite à sa place. */
-  [data-tuto-ring][data-tuto-ring][data-tuto-swim]::before,
-  [data-tuto-ring][data-tuto-ring][data-tuto-swim]::after {
-    opacity: 1;
-  }
 }
 
 /*
