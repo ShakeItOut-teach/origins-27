@@ -4008,7 +4008,7 @@ quand l'ATP manque au Noyau :
 | Mesure                                                   | Sans récolte | Avec récoltes (lieux proches) |
 | -------------------------------------------------------- | ------------ | ----------------------------- |
 | Fabrique bâtie                                           | 5,3 min      | 5,9 min                       |
-| En réserve à ce moment (ATP ; lipides)                   | 58 ; 10      | 58 à 118 ; 30 à 60            |
+| En réserve à ce moment (ATP ; lipides)                   | 58 ; 10      | 58 à 118 ; 30 à 60 (2 mondes) |
 | Chantier du Noyau 2                                      | après 40 min | 21,9 à 33,2 min               |
 | Plus longue période sans chantier (20 premières minutes) | 770 s        | 362 à 595 s                   |
 | Plus longue période sans chantier ni filament dehors     | 770 s        | 90 à 120 s                    |
