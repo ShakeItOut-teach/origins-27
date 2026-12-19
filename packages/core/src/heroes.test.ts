@@ -1,5 +1,5 @@
 import { HEROES, HERO_IDS } from "@o27/data";
-import type { HeroId } from "@o27/data";
+import type { HeroId, Order } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -13,7 +13,7 @@ import {
   openHeroChests,
   serializeState,
 } from "./index";
-import type { GameEvent, Heroes, PlayerState } from "./index";
+import type { GameEvent, Heroes, OrderResult, PlayerState } from "./index";
 import { addCells, gainHero } from "./heroes";
 
 const T0 = 1_800_000_000_000;
@@ -39,12 +39,30 @@ function rarity(hero: HeroId): string {
 
 const OWN = { level: 1, stars: 0, absorbed: 0 };
 
+/** Un ordre des héros, joué avec l'aperçu : ils ne sont pas encore ouverts en ligne (ADR 0077). */
+function play(state: PlayerState, order: Order, at: number): OrderResult {
+  return applyOrder(state, order, at, { preview: true });
+}
+
 describe("les coffres d'arrivée (ADR 0135)", () => {
+  it("sans l'aperçu, les ordres des héros sont refusés à tous, même riches (ADR 0077)", () => {
+    const rich = { ...withHeroes({ owned: { "heros-limule": OWN }, amber: 10 ** 6 }), tier: 12 };
+    const orders: Order[] = [
+      { type: "openHeroChest", count: 1 },
+      { type: "assignHero", slot: "defense", hero: "heros-limule" },
+      { type: "levelUpHero", hero: "heros-limule" },
+      { type: "devourHero", eater: "heros-limule", eaten: "heros-ammonite" },
+    ];
+    for (const order of orders) {
+      expect(applyOrder(rich, order, T0 + 1)).toMatchObject({ ok: false, error: "locked" });
+    }
+  });
+
   it("un nouveau joueur a dix coffres, et peut les ouvrir dès le palier 0, par le moteur", () => {
     const state = born();
     expect(state.heroes.chests).toBe(10);
     expect(state.heroes.arrival).toBe(10);
-    const result = applyOrder(state, { type: "openHeroChest", count: 10 }, T0 + 1000);
+    const result = play(state, { type: "openHeroChest", count: 10 }, T0 + 1000);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.state.heroes.chests).toBe(0);
@@ -165,13 +183,13 @@ describe("les places, le bonus connu (ADR 0018)", () => {
   it("un héros de défense ne mène pas l'attaque ; un héros quitte l'autre place s'il y était", () => {
     const state = withHeroes(limule);
     const order = (slot: "offense" | "defense", hero: HeroId | null) =>
-      applyOrder(state, { type: "assignHero", slot, hero }, T0 + 1);
+      play(state, { type: "assignHero", slot, hero }, T0 + 1);
     expect(order("offense", "heros-limule")).toMatchObject({ ok: false, error: "wrongSlot" });
     expect(order("offense", "heros-mosasaure")).toMatchObject({ ok: false, error: "noHero" });
     const placed = order("defense", "heros-limule");
     expect(placed.ok && placed.state.heroes.defense).toBe("heros-limule");
     const mixed = withHeroes({ owned: { "heros-tiktaalik": OWN }, offense: "heros-tiktaalik" });
-    const moved = applyOrder(
+    const moved = play(
       mixed,
       { type: "assignHero", slot: "defense", hero: "heros-tiktaalik" },
       T0 + 1,
@@ -180,7 +198,7 @@ describe("les places, le bonus connu (ADR 0018)", () => {
       null,
       "heros-tiktaalik",
     ]);
-    const emptied = applyOrder(mixed, { type: "assignHero", slot: "offense", hero: null }, T0 + 1);
+    const emptied = play(mixed, { type: "assignHero", slot: "offense", hero: null }, T0 + 1);
     expect(emptied.ok && emptied.state.heroes.offense).toBeNull();
   });
 
@@ -224,31 +242,31 @@ describe("monter un héros, en dévorer un", () => {
   it("monter coûte de l'ambre, de plus en plus ; refusé avant les troupes, sans ambre, au plus haut", () => {
     const owned = { "heros-limule": OWN };
     const order = { type: "levelUpHero", hero: "heros-limule" } as const;
-    expect(applyOrder(withHeroes({ owned, amber: 99 }), order, T0 + 1)).toMatchObject({
+    expect(play(withHeroes({ owned, amber: 99 }), order, T0 + 1)).toMatchObject({
       ok: false,
       error: "locked",
     });
     const cost = HEROES.rarities.common.amberPerLevel;
-    const leveled = applyOrder(tier4({ owned, amber: cost }), order, T0 + 1);
+    const leveled = play(tier4({ owned, amber: cost }), order, T0 + 1);
     expect(leveled.ok && leveled.state.heroes).toMatchObject({
       amber: 0,
       owned: { "heros-limule": { level: 2 } },
     });
-    expect(applyOrder(tier4({ owned, amber: cost - 1 }), order, T0 + 1)).toMatchObject({
+    expect(play(tier4({ owned, amber: cost - 1 }), order, T0 + 1)).toMatchObject({
       error: "insufficient",
     });
     const top = { "heros-limule": { ...OWN, level: HEROES.maxLevel } };
-    expect(applyOrder(tier4({ owned: top, amber: 10 ** 6 }), order, T0 + 1)).toMatchObject({
+    expect(play(tier4({ owned: top, amber: 10 ** 6 }), order, T0 + 1)).toMatchObject({
       error: "maxLevel",
     });
-    expect(applyOrder(tier4({ amber: 99 }), order, T0 + 1)).toMatchObject({ error: "noHero" });
+    expect(play(tier4({ amber: 99 }), order, T0 + 1)).toMatchObject({ error: "noHero" });
   });
 
   it("le dévoreur garde le quart de la force du dévoré ; le dévoré disparaît, et sa place se vide", () => {
     const owned = { "heros-limule": OWN, "heros-megalodon": { level: 5, stars: 2, absorbed: 0 } };
     const state = tier4({ owned, offense: "heros-megalodon", defense: "heros-limule" });
     const eaten = heroPower("heros-megalodon", { level: 5, stars: 2, absorbed: 0 });
-    const result = applyOrder(
+    const result = play(
       state,
       { type: "devourHero", eater: "heros-limule", eaten: "heros-megalodon" },
       T0 + 1,
@@ -260,9 +278,9 @@ describe("monter un héros, en dévorer un", () => {
     expect(result.state.heroes.offense).toBeNull();
     expect(result.state.heroes.defense).toBe("heros-limule");
     const self = { type: "devourHero", eater: "heros-limule", eaten: "heros-limule" } as const;
-    expect(applyOrder(state, self, T0 + 1)).toMatchObject({ error: "sameHero" });
+    expect(play(state, self, T0 + 1)).toMatchObject({ error: "sameHero" });
     const ghost = { type: "devourHero", eater: "heros-limule", eaten: "heros-mosasaure" } as const;
-    expect(applyOrder(state, ghost, T0 + 1)).toMatchObject({ error: "noHero" });
+    expect(play(state, ghost, T0 + 1)).toMatchObject({ error: "noHero" });
   });
 });
 

@@ -93,6 +93,11 @@ const HeroRulesShape = z.strictObject({
   guaranteedEvery: positiveInt,
   /** Les coffres d'arrivée : un héros Commun garanti, jamais mieux. */
   arrivalChests: positiveInt,
+  /**
+   * Le palier du contenu (ADR 0077, point 5) : monter et dévorer un héros viennent avec les
+   * troupes, puisque l'ambre se gagne au combat. Ouvrir et placer n'attendent rien.
+   */
+  growTier: nonNegativeInt,
   /** Le plus de coffres ouverts par un seul ordre. */
   openAtOnce: positiveInt,
   /** Part de la force du héros dévoré que garde celui qui le dévore, en %. */
@@ -275,6 +280,7 @@ export const HEROES = HeroRulesSchema.parse({
   cellsPerChest: 3,
   guaranteedEvery: 100,
   arrivalChests: 10,
+  growTier: 4,
   openAtOnce: 10,
   devourPercent: 25,
   movementPercent: 50,

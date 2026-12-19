@@ -63,8 +63,15 @@ describe("table de déblocage", () => {
   it("un ordre qui attend d'être ouvert n'est dans aucun palier, et il n'y en a pas d'autre", () => {
     const all = new Set(UNLOCKS.flatMap((u) => u.orders));
     for (const order of UNOPENED_ORDERS) expect(all.has(order)).toBe(false);
-    // Les 27 chemins seulement, tant que RJ-09 ne les ouvre pas.
-    expect(UNOPENED_ORDERS).toEqual(["choosePath"]);
+    // Les 27 chemins, tant que RJ-09 ne les ouvre pas ; les héros, tant que leur écran n'existe
+    // pas (ADR 0135, demandé par le gardien).
+    expect(UNOPENED_ORDERS).toEqual([
+      "choosePath",
+      "openHeroChest",
+      "assignHero",
+      "levelUpHero",
+      "devourHero",
+    ]);
   });
 
   it("chaque élément d'interface appartient à exactement un palier", () => {

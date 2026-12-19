@@ -1,6 +1,6 @@
 // Les héros (ADR 0135) passent par le serveur : ouvrir des coffres, placer, faire monter,
-// dévorer. Le schéma du serveur borne chaque ordre ; le moteur partagé décide, le tirage d'un
-// coffre vient de la graine de la partie, jamais du client.
+// dévorer. Le schéma du serveur borne chaque ordre ; le moteur partagé décide. Tant que l'écran
+// n'existe pas, ces ordres attendent dans UNOPENED_ORDERS (ADR 0077) : le serveur les refuse.
 import { HEROES } from "@o27/data";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
@@ -49,34 +49,46 @@ async function heroes(deps: ServerDeps): Promise<PlayerState["heroes"]> {
   return seen.state.heroes;
 }
 
-describe("les coffres de héros passent par le serveur (ADR 0135)", () => {
-  it("dès la naissance, les dix coffres d'arrivée s'ouvrent ; l'ordre rejoué ne rouvre rien", async () => {
-    const { deps } = setup();
-    const body = { orderId: id(1), order: { type: "openHeroChest", count: 10 } };
-    const first = await handleOrder(deps, ALICE, body);
-    expect(first).toMatchObject({ status: "done", outcome: { ok: true } });
-    const opened = await heroes(deps);
-    expect(opened).toMatchObject({ chests: 0, arrival: 0, opened: 10 });
-    expect(Object.keys(opened.owned).length).toBeGreaterThanOrEqual(1);
-    // Rejoué : la même réponse, rien de rouvert.
-    expect(await handleOrder(deps, ALICE, body)).toMatchObject({ status: "done", replayed: true });
-    expect(await heroes(deps)).toEqual(opened);
-    // Plus de coffre : refusé, et le refus est gardé comme un ordre accepté.
-    const again = { orderId: id(2), order: { type: "openHeroChest", count: 1 } };
-    expect(await handleOrder(deps, ALICE, again)).toMatchObject({
-      status: "done",
-      outcome: { ok: false, error: "noChest" },
-    });
+describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
+  const own = { level: 1, stars: 0, absorbed: 0 };
+  const orders = [
+    { type: "openHeroChest", count: 10 },
+    { type: "assignHero", slot: "defense", hero: "heros-limule" },
+    { type: "levelUpHero", hero: "heros-limule" },
+    { type: "devourHero", eater: "heros-limule", eaten: "heros-ammonite" },
+  ];
+
+  it("tant que l'écran n'existe pas, le serveur les refuse à tous, même riches ; le refus se rejoue", async () => {
+    // Un tricheur qui écrit directement au serveur n'en tire rien (ADR 0077) : pas d'aperçu ici.
+    const deps = await stored((state) => ({
+      ...state,
+      tier: 12,
+      heroes: {
+        ...state.heroes,
+        amber: 10 ** 6,
+        owned: { "heros-limule": own, "heros-ammonite": own },
+      },
+    }));
+    const before = await heroes(deps);
+    for (const [index, order] of orders.entries()) {
+      const body = { orderId: id(index + 1), order };
+      const refused = { status: "done", outcome: { ok: false, error: "locked" } };
+      expect(await handleOrder(deps, ALICE, body)).toMatchObject(refused);
+      expect(await handleOrder(deps, ALICE, body)).toMatchObject({
+        status: "done",
+        replayed: true,
+      });
+    }
+    expect(await heroes(deps)).toEqual(before);
   });
 
-  it("deux ouvertures simultanées ouvrent deux coffres, pas un de plus", async () => {
+  it("deux ouvertures simultanées sont refusées toutes les deux, les coffres restent", async () => {
     const { deps } = setup();
-    await handleOrder(deps, ALICE, { orderId: id(1), order: { type: "openHeroChest", count: 1 } });
-    await Promise.all([
-      handleOrder(deps, ALICE, { orderId: id(2), order: { type: "openHeroChest", count: 1 } }),
-      handleOrder(deps, ALICE, { orderId: id(3), order: { type: "openHeroChest", count: 1 } }),
-    ]);
-    expect(await heroes(deps)).toMatchObject({ chests: 7, opened: 3 });
+    const open = (n: number) =>
+      handleOrder(deps, ALICE, { orderId: id(n), order: { type: "openHeroChest", count: 1 } });
+    const replies = await Promise.all([open(1), open(2)]);
+    expect(replies.map((reply) => reply.status)).toEqual(["done", "done"]);
+    expect(await heroes(deps)).toMatchObject({ chests: HEROES.arrivalChests, opened: 0 });
   });
 
   it("le serveur refuse un ordre mal formé : trop de coffres, héros inconnu, champ en plus", async () => {
@@ -96,60 +108,15 @@ describe("les coffres de héros passent par le serveur (ADR 0135)", () => {
       });
     }
   });
-});
 
-describe("placer, monter, dévorer passent par le serveur", () => {
-  const own = { level: 1, stars: 0, absorbed: 0 };
-
-  it("placer un héros : refusé s'il n'est pas au joueur ou pas à sa place", async () => {
-    const deps = await stored((state) => ({
-      ...state,
-      heroes: { ...state.heroes, owned: { "heros-limule": own, "heros-tiktaalik": own } },
-    }));
-    const assign = (n: number, slot: string, hero: string | null) =>
-      handleOrder(deps, ALICE, { orderId: id(n), order: { type: "assignHero", slot, hero } });
-    expect(await assign(1, "offense", "heros-limule")).toMatchObject({
-      outcome: { ok: false, error: "wrongSlot" },
-    });
-    expect(await assign(2, "offense", "heros-mosasaure")).toMatchObject({
-      outcome: { ok: false, error: "noHero" },
-    });
-    expect(await assign(3, "offense", "heros-tiktaalik")).toMatchObject({ outcome: { ok: true } });
-    expect(await assign(4, "defense", "heros-limule")).toMatchObject({ outcome: { ok: true } });
+  it("une partie neuve écrite par le serveur a ses dix coffres d'arrivée, relus tels quels", async () => {
+    const { deps } = setup();
     expect(await heroes(deps)).toMatchObject({
-      offense: "heros-tiktaalik",
-      defense: "heros-limule",
+      chests: HEROES.arrivalChests,
+      arrival: HEROES.arrivalChests,
+      owned: {},
+      offense: null,
+      defense: null,
     });
-  });
-
-  it("monter et dévorer s'ouvrent avec les troupes ; l'ambre se paie, le dévoré disparaît", async () => {
-    const shape = (tier: number) => (state: PlayerState) => ({
-      ...state,
-      tier,
-      heroes: {
-        ...state.heroes,
-        amber: 100,
-        owned: { "heros-limule": own, "heros-ammonite": own },
-        defense: "heros-limule" as const,
-      },
-    });
-    const early = await stored(shape(0));
-    const level = { type: "levelUpHero", hero: "heros-limule" };
-    expect(await handleOrder(early, ALICE, { orderId: id(1), order: level })).toMatchObject({
-      outcome: { ok: false, error: "locked" },
-    });
-    const deps = await stored(shape(4));
-    expect(await handleOrder(deps, ALICE, { orderId: id(1), order: level })).toMatchObject({
-      outcome: { ok: true },
-    });
-    const devour = { type: "devourHero", eater: "heros-limule", eaten: "heros-ammonite" };
-    expect(await handleOrder(deps, ALICE, { orderId: id(2), order: devour })).toMatchObject({
-      outcome: { ok: true },
-    });
-    const after = await heroes(deps);
-    expect(after.amber).toBe(100 - HEROES.rarities.common.amberPerLevel);
-    expect(after.owned["heros-ammonite"]).toBeUndefined();
-    expect(after.owned["heros-limule"]?.level).toBe(2);
-    expect(after.owned["heros-limule"]?.absorbed).toBeGreaterThan(0);
   });
 });

@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { BALANCE, HEROES, HERO_IDS, HERO_RARITIES, HeroRulesSchema, OrderSchema, UNLOCKS } from ".";
+import {
+  BALANCE,
+  HEROES,
+  HERO_IDS,
+  HERO_RARITIES,
+  HeroRulesSchema,
+  OrderSchema,
+  UNLOCKS,
+  UNOPENED_ORDERS,
+} from ".";
 
 function tierOf(order: string): number | undefined {
   return UNLOCKS.find((unlock) => unlock.orders.some((entry) => entry === order))?.tier;
@@ -93,11 +102,13 @@ describe("les héros (ADR 0135)", () => {
     expect(HERO_RARITIES.map((one) => rarities[one].cells)).toEqual([10, 20, 40, 70, 100, 500]);
   });
 
-  it("les coffres de héros dès l'arrivée ; monter et dévorer avec les troupes", () => {
-    expect(tierOf("openHeroChest")).toBe(0);
-    expect(tierOf("assignHero")).toBe(0);
-    expect(tierOf("levelUpHero")).toBe(4);
-    expect(tierOf("devourHero")).toBe(4);
+  it("construits mais pas encore ouverts tant que l'écran n'existe pas (ADR 0077) ; monter et dévorer avec les troupes", () => {
+    for (const type of ["openHeroChest", "assignHero", "levelUpHero", "devourHero"] as const) {
+      expect(UNOPENED_ORDERS).toContain(type);
+      expect(tierOf(type)).toBeUndefined();
+    }
+    // Le palier du contenu (ADR 0077, point 5) : monter et dévorer viennent avec les troupes.
+    expect(HEROES.growTier).toBe(4);
   });
 
   it("les ordres des héros sont bornés par leur schéma", () => {
