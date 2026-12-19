@@ -6,8 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { BattleFoeAt } from "./BattleFoeAt";
 import { BattleSheet } from "./BattleSheet";
 import { JournalSheet } from "./JournalSheet";
-import { clearMapFocus, requestMapFocus } from "../game/mapFocus";
-import { MoveMarks } from "./MoveMarks";
+import { clearMapFocus } from "../game/mapFocus";
 
 /**
  * Le rapport d'un combat dit où était l'autre camp à l'instant du combat (ADR 0063), et offre
@@ -106,24 +105,5 @@ describe("la case de l'autre camp dans le rapport", () => {
     );
     expect(html.match(/data-testid="journal-foe-at"/g)).toHaveLength(1);
     expect(html).toContain("Attaquant en 12 E · 40 N");
-  });
-
-  it("la carte marque la case demandée par le rapport", () => {
-    const state = player([]);
-    const marks = () =>
-      renderToStaticMarkup(
-        createElement(MoveMarks, {
-          state,
-          camera: { x: 12, y: -40, span: 20 },
-          aspect: 1,
-          lang: "fr",
-          picked: null,
-          waters: [],
-          named: false,
-        }),
-      );
-    expect(marks()).not.toContain('data-testid="foe-mark"');
-    requestMapFocus({ x: 12, y: -40 });
-    expect(marks()).toContain('data-testid="foe-mark"');
   });
 });

@@ -1,0 +1,201 @@
+/**
+ * La prévision de la fiche d'une cible (ADR 0141) : ce que l'on sait de la garde à battre, et le
+ * groupe qui suffit. Aucun calcul de combat ici : la force d'un groupe et la garde viennent des
+ * fonctions de `core` (huntForce, raidForce, foePower, guardEstimate), les mêmes que le moteur.
+ * Contre le monde, la garde est exacte (« Juste assez ») ; contre un rival non espionné, une
+ * fourchette (« Assez au pire ») ; contre un autre joueur, rien sans espionnage.
+ */
+import {
+  foePower,
+  guardEstimate,
+  huntForce,
+  modifierPercent,
+  partyOf,
+  predatorOffer,
+  preyOffer,
+  raidForce,
+  raidOffer,
+  spiedLevel,
+  spyReveal,
+} from "@o27/core";
+import type { PlayerState, Rival } from "@o27/core";
+import { TROOP_IDS } from "@o27/data";
+import type { PreyKind, TroopId } from "@o27/data";
+import type { CutTarget } from "./cutTargets";
+
+type Party = Readonly<Record<TroopId, number>>;
+
+/** Ce que l'écran sait de la garde à battre. */
+export type Guard =
+  | { readonly known: "exact"; readonly value: number }
+  | { readonly known: "range"; readonly low: number; readonly high: number }
+  | { readonly known: "none" };
+
+export interface Fight {
+  /** La force d'un groupe contre cette cible, sans la bulle attrapée au combat. */
+  readonly force: (party: Party) => number;
+  readonly guard: Guard;
+}
+
+export type Verdict = "win" | "lose" | "maybe" | "unknown";
+
+/** Une chasse : la force du groupe contre cette sorte, la garde exacte de la bête. */
+export function huntFight(state: PlayerState, kind: PreyKind, power: number): Fight {
+  return { force: (party) => huntForce(party, kind, false), guard: exact(foePower(state, power)) };
+}
+
+/**
+ * Une attaque : contre un autre joueur, sa défense apprise en l'espionnant (rien sinon), les bonus
+ * d'attaque ajoutés à l'attaque ; contre un rival simulé, sa garde exacte s'il est espionné, sa
+ * fourchette sinon.
+ */
+export function rivalFight(state: PlayerState, rival: Rival): Fight {
+  if (rival.human) {
+    const bonus = modifierPercent(state, "attack");
+    const intel = state.intel[rival.id];
+    return {
+      force: (party) => Math.floor((raidForce(party, rival.kind, false) * (100 + bonus)) / 100),
+      guard: intel !== undefined && intel.defense > 0 ? exact(intel.defense) : { known: "none" },
+    };
+  }
+  const guard = raidOffer(state, rival, state.now).guard;
+  const spied = spyReveal(spiedLevel(state, rival.id)).power;
+  const range = guardEstimate(guard);
+  return {
+    force: (party) => raidForce(party, rival.kind, false),
+    guard: spied
+      ? exact(foePower(state, guard))
+      : { known: "range", low: foePower(state, range.low), high: foePower(state, range.high) },
+  };
+}
+
+/** Le combat qu'on prépare contre cette cible ; `null` pour une récolte ou un allié. */
+export function fightOf(state: PlayerState, target: CutTarget): Fight | null {
+  if (target.side === "ally") return null;
+  if (target.kind === "prey") {
+    return huntFight(state, target.prey.kind, preyOffer(target.prey, state).power);
+  }
+  if (target.kind === "predator") {
+    const power = predatorOffer(state, target.predator, state.now).power;
+    return huntFight(state, target.predator.kind, power);
+  }
+  return target.kind === "rival" ? rivalFight(state, target.rival) : null;
+}
+
+const exact = (value: number): Guard => ({ known: "exact", value });
+
+/** La garde à dépasser pour gagner à coup sûr ; `null` si on ne la connaît pas. */
+export function worstGuard(guard: Guard): number | null {
+  if (guard.known === "exact") return guard.value;
+  return guard.known === "range" ? guard.high : null;
+}
+
+/** Il faut être strictement plus fort : à égalité, la garde tient (la règle du moteur). */
+export function verdictOf(fight: Fight, party: Party): Verdict {
+  const force = fight.force(party);
+  const guard = fight.guard;
+  if (guard.known === "none") return "unknown";
+  if (guard.known === "exact") return force > guard.value ? "win" : "lose";
+  if (force > guard.high) return "win";
+  return force <= guard.low ? "lose" : "maybe";
+}
+
+/** La force d'une seule cellule de chaque sorte, mesurée par la fonction du combat. */
+function unitForces(fight: Fight): Map<TroopId, number> {
+  const units = new Map<TroopId, number>();
+  for (const id of TROOP_IDS) units.set(id, fight.force(partyOf({ [id]: 1 })));
+  return units;
+}
+
+/**
+ * Le plus petit groupe qui passe la garde au pire, les cellules les plus fortes d'abord ; `null`
+ * si la garde est inconnue ou si toutes les cellules ne suffisent pas.
+ */
+export function justEnough(fight: Fight, troops: Party): Party | null {
+  const guard = worstGuard(fight.guard);
+  if (guard === null) return null;
+  const units = unitForces(fight);
+  const order = TROOP_IDS.filter((id) => (units.get(id) ?? 0) > 0 && troops[id] > 0).sort(
+    (a, b) => (units.get(b) ?? 0) - (units.get(a) ?? 0),
+  );
+  const party = partyOf();
+  for (const id of order) {
+    if (fight.force(party) > guard) break;
+    party[id] = smallestCount(fight, party, id, troops[id], guard);
+  }
+  if (fight.force(party) <= guard) return null;
+  // On rend ce qui était de trop, en commençant par les dernières prises.
+  for (const id of [...order].reverse()) {
+    party[id] = smallestCount(fight, party, id, party[id], guard);
+  }
+  return party;
+}
+
+/** Le moins de cellules de cette sorte (au plus `max`) pour passer la garde, les autres fixées. */
+function smallestCount(
+  fight: Fight,
+  party: Record<TroopId, number>,
+  id: TroopId,
+  max: number,
+  guard: number,
+): number {
+  const wins = (count: number): boolean => fight.force({ ...party, [id]: count }) > guard;
+  if (!wins(max)) return max;
+  let low = 0;
+  let high = max;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (wins(middle)) high = middle;
+    else low = middle + 1;
+  }
+  return low;
+}
+
+export interface Shortfall {
+  /** L'attaque qui manque pour passer la garde au pire. */
+  readonly need: number;
+  /** La façon la plus courte de l'ajouter : une seule sorte ; `null` si l'armée ne suffit pas. */
+  readonly add: { readonly troop: TroopId; readonly count: number } | null;
+}
+
+/** Ce qui manque au groupe pour gagner à coup sûr ; `null` s'il gagne, ou si la garde est inconnue. */
+export function shortfall(fight: Fight, party: Party, troops: Party): Shortfall | null {
+  const guard = worstGuard(fight.guard);
+  if (guard === null) return null;
+  const force = fight.force(party);
+  if (force > guard) return null;
+  let add: Shortfall["add"] = null;
+  for (const id of TROOP_IDS) {
+    const free = troops[id] - party[id];
+    if (free <= 0) continue;
+    const total = smallestCount(fight, { ...party }, id, party[id] + free, guard);
+    if (fight.force({ ...party, [id]: total }) <= guard) continue;
+    const count = total - party[id];
+    if (add === null || count < add.count) add = { troop: id, count };
+  }
+  return { need: guard - force + 1, add };
+}
+
+/** Ce qu'on garde à la maison pour que parte exactement ce groupe. */
+export function keptToSend(troops: Party, party: Party): Record<TroopId, number> {
+  const kept = partyOf();
+  for (const id of TROOP_IDS) kept[id] = Math.max(0, troops[id] - party[id]);
+  return kept;
+}
+
+/** Le mot court du tableau : ce que donnerait toute l'armée, ou ce qu'est la cible. */
+export type TableVerdict = Verdict | "harvest" | "ally" | "resting";
+
+export function tableVerdict(state: PlayerState, target: CutTarget): TableVerdict {
+  if (target.side === "ally") return "ally";
+  if (target.restingMs > 0) return "resting";
+  const fight = fightOf(state, target);
+  return fight === null ? "harvest" : verdictOf(fight, state.troops);
+}
+
+/** La garde au pire, pour trier le tableau ; une récolte ou une garde inconnue passent après. */
+export function tableGuard(state: PlayerState, target: CutTarget): number {
+  const fight = fightOf(state, target);
+  const guard = fight === null ? null : worstGuard(fight.guard);
+  return guard ?? Number.MAX_SAFE_INTEGER;
+}

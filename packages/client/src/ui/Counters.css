@@ -132,13 +132,3 @@
     color: var(--text-soft);
   }
 }
-
-/* Dans l’océan, la même barre passe devant la carte (ADR 0091) ; l'océan commence dessous. */
-.page:has(.lens-world) .counters {
-  z-index: var(--layer-counters-ocean);
-}
-
-.page:has(.counters) .lens.lens-world {
-  --world-top: var(--counters-room);
-  top: var(--world-top);
-}

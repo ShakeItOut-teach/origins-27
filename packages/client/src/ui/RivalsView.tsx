@@ -3,17 +3,13 @@ import {
   attacksToday,
   awaitsDuel,
   humanTarget,
-  modifierPercent,
   versusBlock,
-  foePower,
   isAlly,
   nearRivals,
   isNewcomer,
   protectedUntil,
   partySize,
-  raidForce,
   raidOffer,
-  raidWins,
   receptorLevel,
   rivalStats,
   seasonDay,
@@ -27,9 +23,11 @@ import {
 import type { HumanIntel, OrderErrorCode, PlayerState, Rival } from "@o27/core";
 import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { outOfReach, raidBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
+import { SheetLead } from "../game/sheetLead";
+import { rivalFight } from "../game/targetForecast";
 import { guardLine, guardRangeText, weakenedKey } from "../game/rivalGuard";
 import { formatAmount, formatAway, formatDuration, translate, type Lang } from "../game/text";
 import { bannerTag } from "../game/banner";
@@ -40,6 +38,7 @@ import { RivalGuard } from "./RivalGuard";
 import "./RivalsView.css";
 import { RivalVignette } from "./RivalVignette";
 import { PartyRows, useParty } from "./PartyPicker";
+import { TargetForecast } from "./TargetForecast";
 
 interface Props {
   readonly state: PlayerState;
@@ -129,6 +128,7 @@ interface SheetProps extends Props {
 /** Fiche d'un rival : ce qu'on sait de lui, espionner, choisir son groupe, attaquer. */
 export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps) {
   const t = (key: TextKey): string => translate(lang, key);
+  const lead = useContext(SheetLead);
   const offer = raidOffer(state, rival, state.now);
   // Ce que l'espionnage a appris dépend du niveau des Récepteurs qui l'ont mené.
   const level = spiedLevel(state, rival.id);
@@ -144,26 +144,12 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
   const weakness = TROOP_IDS.find((id) => STRONG_AGAINST[id] === rival.kind) ?? "hunter";
   const pick = useParty(state, "rival");
   const { party } = pick;
-  // Pas de hasard : la plus forte gagne. Attraper la bulle renforce l'attaque.
-  const foe = foePower(state, offer.guard);
-  const away = raidForce(party, rival.kind, false);
-  const there = raidForce(party, rival.kind, true);
-  const verdict = (force: number): string =>
-    `${t(raidWins(force, foe) ? "label.raidWins" : "label.raidLoses")} (${t("label.forces")
-      .replace("{a}", String(force))
-      .replace("{b}", String(foe))})`;
   const revealAt = BALANCE.rivals.spy.reveal;
-  // Entre humains, les bonus d'attaque s'ajoutent à l'attaque ; la défense ne bouge pas.
-  const attackPercent = modifierPercent(state, "attack");
-  const humanVerdict = (force: number, defense: number): string => {
-    const total = Math.floor((force * (100 + attackPercent)) / 100);
-    return `${t(raidWins(total, defense) ? "label.raidWins" : "label.raidLoses")} (${t(
-      "label.forces",
-    )
-      .replace("{a}", String(total))
-      .replace("{b}", String(defense))})`;
-  };
 
+  const spy = (): void => {
+    setTried(true);
+    onOrder({ type: "spyRival", rival: rival.id });
+  };
   const ally = isAlly(state, rival);
   // Un allié : on ne l'espionne pas et on ne l'attaque pas. Une autre espèce humaine, si, sous
   // les garde-fous que le moteur juge sur sa vitrine (et le serveur sur sa vraie partie).
@@ -216,6 +202,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
             ×
           </button>
         </div>
+        {lead}
 
         <div className="costs">
           {!rival.human && (
@@ -330,10 +317,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
                 className="button button-quiet"
                 disabled={spies <= 0}
                 data-testid="rival-spy"
-                onClick={() => {
-                  setTried(true);
-                  onOrder({ type: "spyRival", rival: rival.id });
-                }}
+                onClick={spy}
               >
                 {t("action.spyProbe")
                   .replace("{n}", String(spies))
@@ -379,39 +363,14 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
             {blocked === null && (
               <>
                 <PartyRows {...pick} state={state} lang={lang} />
-                {rival.human ? (
-                  intel !== undefined && intel.defense > 0 ? (
-                    <div className="chance" data-testid="rival-chance">
-                      <p>
-                        {t("label.raidChance")} :{" "}
-                        <strong>{humanVerdict(away, intel.defense)}</strong>
-                      </p>
-                      <p data-testid="rival-chance-there">
-                        {t("label.raidChanceThere")} :{" "}
-                        <strong>{humanVerdict(there, intel.defense)}</strong>
-                      </p>
-                      <small className="chance-sure">{t("label.strikeBonus")}</small>
-                    </div>
-                  ) : (
-                    <p className="sheet-building" data-testid="rival-blind">
-                      {t("spy.needPower").replace("{n}", String(revealAt.power))}
-                    </p>
-                  )
-                ) : spied ? (
-                  <div className="chance" data-testid="rival-chance">
-                    <p>
-                      {t("label.raidChance")} : <strong>{verdict(away)}</strong>
-                    </p>
-                    <p data-testid="rival-chance-there">
-                      {t("label.raidChanceThere")} : <strong>{verdict(there)}</strong>
-                    </p>
-                    <small className="chance-sure">{t("label.strikeBonus")}</small>
-                  </div>
-                ) : (
-                  <p className="sheet-building" data-testid="rival-blind">
-                    {t("spy.needPower").replace("{n}", String(revealAt.power))}
-                  </p>
-                )}
+                <TargetForecast
+                  state={state}
+                  lang={lang}
+                  fight={rivalFight(state, rival)}
+                  pick={pick}
+                  testId="rival-chance"
+                  onSpy={myLevel > 0 && spies > 0 && level < myLevel ? spy : undefined}
+                />
               </>
             )}
             {blocked !== null && (

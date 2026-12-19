@@ -522,7 +522,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   la cellule et ses organites sur la lame, la carte, les APEX, les cellules filles, les héros, les
   coffres, les figures des pages. Jamais une gravure pour un bouton de l'interface, jamais une
   icône au trait posée dans le monde. Écart compté, qui disparaît avec le lot qui refait chaque
-  écran : les icônes gravées des boutons de la goutte et de l'océan, des signes du Centrosome, de
+  écran : les icônes gravées des signes du Centrosome, de
   la grille des gènes, de l'arbre des évolutions et des marques d'allié et d'ennemi dans les
   listes. — _Machine, à construire._
 - **G-02 — Jamais de dessin écrit dans un écran.** Aucun `<svg>`, `<path>`, `<circle>`… dans un
@@ -669,13 +669,16 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 
 - **G-27 — Toujours la nuit pour l'interface, la planche noire pour ce qui vit.** Pages, fiches,
   fenêtres, barres : la nuit et ses panneaux (`--night`, `--panel`, `--raised`), jamais de papier
-  clair. La goutte, l'océan : la planche noire et ses gravures (ADR 0138). La cellule : la lame de
+  clair. La cellule : la lame de
   verre éclairée par la lumière de sa zone (`--slide-field-*`), seul objet clair du jeu ; ce qui s'y
-  lit est posé sur une pastille sombre (ADR 0140). — _Gardien._
+  lit est posé sur une pastille sombre (ADR 0140). La carte : la coupe de l'océan, chaque zone dans
+  la même lumière que la lame de sa zone, ce qui s'y lit sur une étiquette sombre (ADR 0141).
+  — _Gardien._
 - **G-28 — Toujours la lumière d'en haut à gauche** : reflet couleur d'os à gauche, ombre portée en
   bas à droite, hachures du côté de l'ombre. — _Gardien._
-- **G-29 — La profondeur se dit par paliers.** Des Abysses à la Zone éclairée, l'eau passe du noir
-  au bleu de Prusse par paliers nets, jamais par un dégradé lisse ; chaque zone change sa vie
+- **G-29 — La profondeur se dit par paliers.** Des Abysses à la Zone éclairée, l'eau passe d'une
+  lumière à l'autre (`--slide-field-*`) par paliers nets, une zone après l'autre, jamais par un
+  dégradé lisse (ADR 0141) ; chaque zone change sa vie
   (plancton, prédateurs, sources chaudes), jamais ses boutons ni ses polices. La terre ferme est en
   papier. — _Gardien._
 - **G-30 — Jamais de lumière qui brille** : ni halo, ni néon, ni reflet animé. — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._

@@ -15,7 +15,6 @@ import { translate } from "../game/text";
 import { openSession } from "../game/tutorialRun";
 import { BattleSheet } from "./BattleSheet";
 import { DepositSheet } from "./DepositSheet";
-import { EventMarker } from "./EventMarker";
 import { GazetteHeadline } from "./GazetteApexes";
 import { ScreenNotes } from "./ScreenNotes";
 
@@ -36,34 +35,6 @@ function zoneEvent(kind: ZoneEvent["kind"]): ZoneEvent {
   const at = { x: 0, y: 0, zone: 0, radius: 6, roll: 0 };
   return { ...at, id: "e:0:0:1", kind, startsAt: NOW - DAY_MS, endsAt: NOW + DAY_MS };
 }
-
-const marker = (state: PlayerState, kind: ZoneEvent["kind"]): string =>
-  renderToStaticMarkup(
-    createElement(EventMarker, {
-      state,
-      lang: "fr",
-      event: zoneEvent(kind),
-      home: { x: 0, y: 0 },
-      point: { x: 0.5, y: 0.5 },
-      onPick: noop,
-    }),
-  );
-
-describe("la carte : le repère d'un événement", () => {
-  it("un APEX lit le nom de terre, à l'œil et à voix haute", () => {
-    const html = marker(land, "eruption");
-    expect(html).toContain('aria-label="Éruption volcanique"');
-    expect(html).toMatch(/event-tag">Éruption volcanique · /);
-    expect(html).not.toContain(fr("event.eruption.name"));
-    expect(marker(land, "anoxia")).toContain('aria-label="Nuée de cendres"');
-  });
-
-  it("une lignée sous la mer lit le nom de mer", () => {
-    const html = marker(sea, "leviathan");
-    expect(html).toContain(`aria-label="${fr("event.leviathan.name")}"`);
-    expect(html).not.toContain("Grand prédateur");
-  });
-});
 
 describe("la fiche d'un gisement dans une efflorescence", () => {
   // Le premier gisement en fleur du monde 27 : sa fiche dit le supplément de la récolte.

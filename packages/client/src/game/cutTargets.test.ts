@@ -1,0 +1,126 @@
+import { createPlayer, DAY_MS, partyOf } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { TROOP_IDS } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import {
+  cutShown,
+  cutTargets,
+  CUT_LIMITS,
+  TABLE_LIMITS,
+  targetAct,
+  targetName,
+} from "./cutTargets";
+import { cutScene, targetAt } from "./cutScene";
+import { cutTrips } from "./cutTrips";
+
+const SEASON = 1_800_000_000_000;
+/** Une partie au jour 5, palier 9 : l'océan, ses rivaux, ses gisements et ses prédateurs. */
+const ocean: PlayerState = {
+  ...createPlayer(7, SEASON, SEASON + 5 * DAY_MS, { worldSeed: 27, slot: 4 }),
+  tier: 9,
+};
+const DROP = { prey: true, world: false, predators: false };
+const WORLD = { prey: true, world: true, predators: true };
+
+/**
+ * La coupe de l'océan (ADR 0141) : une seule liste de cibles, moitié moins sur la coupe que dans
+ * le tableau, chacune avec sa couleur, son trajet venu de son offre.
+ */
+describe("les cibles de la coupe", () => {
+  it("avant l'océan, la coupe n'est que la goutte : des lieux et des proies, tous du monde", () => {
+    const targets = cutTargets(ocean, DROP, CUT_LIMITS);
+    expect(targets.length).toBeGreaterThan(0);
+    expect(new Set(targets.map((target) => target.kind))).toEqual(new Set(["place", "prey"]));
+    expect(targets.every((target) => target.side === "pve")).toBe(true);
+    expect(
+      cutTargets(ocean, { ...DROP, prey: false }, CUT_LIMITS).some((t) => t.kind === "prey"),
+    ).toBe(false);
+  });
+
+  it("l'océan ouvert ajoute rivaux, gisements et prédateurs, dans leurs plafonds", () => {
+    const targets = cutTargets(ocean, WORLD, CUT_LIMITS);
+    const count = (kind: string) => targets.filter((target) => target.kind === kind).length;
+    expect(count("rival")).toBeGreaterThan(0);
+    expect(count("rival")).toBeLessThanOrEqual(CUT_LIMITS.rival);
+    expect(count("deposit")).toBeLessThanOrEqual(CUT_LIMITS.deposit);
+    expect(count("predator")).toBeLessThanOrEqual(CUT_LIMITS.predator);
+  });
+
+  it("le tableau en montre au moins autant, les plus proches d'abord", () => {
+    const cut = cutTargets(ocean, WORLD, CUT_LIMITS);
+    const table = cutTargets(ocean, WORLD, TABLE_LIMITS);
+    expect(table.length).toBeGreaterThan(cut.length);
+    const trips = table.map((target) => target.durationMs);
+    expect(trips).toEqual([...trips].sort((a, b) => a - b));
+  });
+
+  it("chaque cible a sa gravure, un nom, et dit ce qu'on y fait", () => {
+    for (const target of cutTargets(ocean, WORLD, TABLE_LIMITS)) {
+      expect(target.art).toMatch(/^\/monde\/[a-zA-Z0-9-]+\.webp$/);
+      expect(targetName(target, "fr").length).toBeGreaterThan(0);
+      expect(["harvest", "hunt", "raid", "ally"]).toContain(targetAct(target));
+    }
+  });
+
+  it("une cible lointaine où une sortie est en route reste sur la coupe", () => {
+    const table = cutTargets(ocean, WORLD, TABLE_LIMITS);
+    const far = table[table.length - 1];
+    if (far === undefined) throw new Error("aucune cible");
+    expect(cutTargets(ocean, WORLD, CUT_LIMITS).some((t) => t.id === far.id)).toBe(false);
+    expect(cutShown(ocean, WORLD, [far.id]).some((t) => t.id === far.id)).toBe(true);
+  });
+
+  it("une case demandée par un rapport retrouve le rival qui s'y trouve, et rien ailleurs", () => {
+    const targets = cutTargets(ocean, WORLD, TABLE_LIMITS);
+    const rival = targets.find((target) => target.kind === "rival");
+    if (rival?.kind !== "rival") throw new Error("aucun rival");
+    expect(targetAt(targets, { x: rival.rival.x, y: rival.rival.y })?.id).toBe(rival.id);
+    expect(targetAt(targets, { x: 9999, y: 9999 })).toBeNull();
+  });
+});
+
+describe("les sorties sur la coupe", () => {
+  it("sans sortie, rien ne marche", () => {
+    expect(cutTrips(ocean)).toEqual([]);
+  });
+
+  it("une chasse avance vers sa proie, combat, puis revient, au plus trois silhouettes", () => {
+    const prey = cutTargets(ocean, DROP, CUT_LIMITS).find((target) => target.kind === "prey");
+    if (prey?.kind !== "prey") throw new Error("aucune proie");
+    const party = partyOf();
+    for (const id of TROOP_IDS) party[id] = 2;
+    const now = ocean.now;
+    const hunt = {
+      prey: prey.id,
+      kind: prey.prey.kind,
+      power: 1,
+      proteins: 0,
+      energy: 0,
+      restMs: 0,
+      party,
+      startedAt: now - 60_000,
+      arrivesAt: now + 60_000,
+      resolveAt: now + 90_000,
+      returnsAt: now + 180_000,
+      outcome: null,
+      cancelled: false,
+    };
+    const at = (time: number) => cutTrips({ ...ocean, now: time, hunt })[0];
+    expect(at(now)).toMatchObject({ kind: "hunt", target: prey.id, phase: "out", leftMs: 60_000 });
+    expect(at(now)?.troops.length).toBeLessThanOrEqual(3);
+    expect(at(now + 70_000)).toMatchObject({ phase: "fight", leftMs: 0 });
+    expect(at(now + 120_000)).toMatchObject({ phase: "back", leftMs: 60_000 });
+    expect(cutTrips({ ...ocean, now: now + 200_000, hunt })).toEqual([]);
+    const reach = [now - 30_000, now, now + 30_000].map((time) => at(time)?.reach ?? -1);
+    expect(reach).toEqual([...reach].sort((a, b) => a - b));
+  });
+
+  it("la scène place votre cellule dans votre zone, et une place par cible", () => {
+    const scene = cutScene(ocean, WORLD, false);
+    expect(scene.spots).toHaveLength(scene.targets.length);
+    const mine = scene.bands.find((band) => band.mine);
+    if (mine === undefined) throw new Error("pas de zone");
+    expect(scene.youY).toBeGreaterThan(mine.top);
+    expect(scene.youY).toBeLessThan(mine.top + mine.height);
+  });
+});

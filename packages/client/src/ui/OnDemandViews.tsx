@@ -7,7 +7,7 @@ import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
 import { createPart } from "../game/lazyPart";
 import type { GazetteSheet as GazetteSheetNow } from "./GazetteSheet";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
-import type { MapView as MapViewNow } from "./MapView";
+import type { OceanCut as MapViewNow } from "./OceanCut";
 import type { MutationChoice as MutationChoiceNow } from "./MutationChoice";
 import { OnDemand } from "./OnDemand";
 import type { ResearchView as ResearchViewNow } from "./ResearchView";
@@ -40,7 +40,7 @@ const gazetteSheet = createPart(() =>
 const linkArrival = createPart(() =>
   import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
 );
-const mapView = createPart(() => import("./MapView").then((module) => module.MapView));
+const mapView = createPart(() => import("./OceanCut").then((module) => module.OceanCut));
 const mutationChoice = createPart(() =>
   import("./MutationChoice").then((module) => module.MutationChoice),
 );

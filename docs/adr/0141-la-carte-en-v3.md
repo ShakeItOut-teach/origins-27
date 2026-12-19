@@ -1,0 +1,106 @@
+# ADR 0141 — La Carte en v3 : la coupe de l'océan
+
+Date : 2026-12-19 · État : proposée (lot Carte de la refonte totale, branche `refonte-v3-carte`,
+partie de `refonte-v3-cellule`). Les choix marqués « choix de Claude » attendent la validation du
+propriétaire. Remplace, pour l'onglet Carte, la goutte (ADR 0090) et la grande carte de l'océan
+(ADR 0091, 0130) ; change, dans la charte v3 (`docs/identite/charte.md`, ADR 0138), les règles
+G-01 (l'écart des boutons gravés de la goutte et de l'océan est soldé), G-27 et G-29.
+
+## Contexte
+
+Le prototype v3 (`refonte-ux\v3\carte.js`, `attaque.js`, hors du dépôt), validé par le
+propriétaire, montre la carte comme une coupe verticale de l'océan : « deux fois plus d'espace,
+moitié moins d'êtres », chaque être cerné de sa couleur (le monde, les autres joueurs, les alliés),
+une fiche qui prévoit le combat, une marche avec son minuteur. Le propriétaire a rappelé, mot pour
+mot : « la goutte devient l'océan quand celui ci s'ouvre au joueur ». Il a aussi demandé de ne pas
+mélanger les styles : rien de l'ancien Atlas sur la carte.
+
+## Décision
+
+1. **Une seule vue, la coupe** (`ui/OceanCut.tsx`, chargée à la demande, règle F-15). Elle est
+   faite d'éléments de page et de gravures (`public/monde/*.webp`, 256 points au plus), plus de
+   PixiJS. Les zones s'empilent, la terre ferme en haut, les Abysses en bas ; la zone du joueur est
+   deux fois plus haute que les autres. Avant le palier de l'océan, la coupe n'a que la zone du
+   joueur, ses lieux et ses proies : c'est la goutte. Quand l'océan s'ouvre, les autres zones
+   apparaissent au-dessus et au-dessous, et une carte le met en scène une fois
+   (« La goutte devient l'océan »).
+2. **Moitié moins d'êtres.** La coupe montre, de chaque sorte, les plus proches : 4 rivaux,
+   2 gisements, 1 prédateur, plus les lieux et les proies (`game/cutTargets.ts`, `CUT_LIMITS`).
+   Une cible où une sortie est en route reste toujours visible. Le reste est dans le tableau.
+3. **Trois couleurs, toujours doublées d'un mot** (G-57) : `--pve` (le monde : lieux, proies,
+   prédateurs, rivaux simulés), `--pvp` (un autre joueur), `--ally` (un allié). L'anneau de la
+   gravure, la pastille de l'étiquette, la légende repliable, le haut de la fiche.
+4. **La fiche d'une cible garde son contenu** (lieu, proie, prédateur, rival, gisement), coiffée de
+   sa gravure et de qui elle est (`ui/TargetHead.tsx`, par le contexte `game/sheetLead.ts`).
+5. **La prévision** (`ui/TargetForecast.tsx`, `game/targetForecast.ts`) remplace les lignes
+   « Chance » des fiches de chasse et d'attaque : le verdict, deux barres (votre attaque, sa garde),
+   « Juste assez » (le plus petit groupe qui gagne, choisi d'un toucher), « Il vous manque N
+   d'attaque, soit +k … » avec « Ajouter ». Toutes les forces viennent de `core` (`huntForce`,
+   `raidForce`, `foePower`, `guardEstimate`), les mêmes que le moteur ; il faut être strictement
+   plus fort. Contre le monde, la garde est exacte. Contre un rival simulé non espionné, on garde
+   la règle d'avant : sa fourchette, et « Assez au pire ». Contre un autre joueur, rien sans
+   espionnage : « Espionner d'abord ». La prévision est donnée sans la bulle attrapée au combat,
+   qui ne fait qu'ajouter.
+6. **La marche** : la sortie en route trace un pointillé de la cellule à sa cible, le groupe avance
+   dessus (au plus trois silhouettes, ADR 0107 ; le signe de la ressource pour une récolte), et un
+   minuteur dit « arrivée 4 min », « au combat », « retour 3 min » (`game/cutTrips.ts`,
+   `ui/CutTrips.tsx`).
+7. **La remontée** : en haut de la zone du joueur, la carte du seuil dit ce qu'il y a au-dessus et
+   ouvre la fiche de la remontée (le seul endroit d'où l'on remonte) ; son refus dit ce qui manque.
+   Après une remontée, la coupe part de l'ancienne zone, monte jusqu'à la nouvelle, et une carte
+   la fête : nom de la zone, richesse, garde (`ui/CutMomentCard.tsx`).
+8. **Le tableau** : un appui long sur sa cellule (ou le clic droit, la touche Menu, Maj+F10)
+   ouvre le menu de la carte : « Voir en tableau », et « Déménager vers les eaux riches » quand il
+   y en a dans sa zone. Le tableau liste toutes les cibles (`TABLE_LIMITS`), triées par trajet ou
+   par garde, avec ce que donnerait toute l'armée. Une ligne d'astuce dit le geste tant qu'il n'a
+   pas servi (G-19). La vue choisie est retenue sur l'appareil (`o27.coupe.v1`, F-19).
+9. **Les zones sont éclairées comme la lame** (`--slide-field-0..4`), par paliers nets (G-29) ;
+   tout ce qui se lit est sur une étiquette sombre (`--slide-pill`). Les boutons de la carte sont
+   au trait (`ui/LineIcon.tsx` : `position`, `legend`, `rise`, `timer`, `route`, `guard`, `add`,
+   `remove`, `cycle`) : l'écart G-01 des boutons gravés de la goutte et de l'océan est soldé.
+10. **« Voir sur la carte » depuis un rapport** (ADR 0063) : l'onglet Carte s'ouvre et la fiche du
+    rival qui est sur cette case s'ouvre ; sinon la coupe se pose sur la cellule.
+
+## Ce qui disparaît (choix de Claude)
+
+La grande carte et ses outils : le zoom et le pincement, la règle des distances, l'aller à des
+coordonnées, les calques, le choix d'une case libre pour se déplacer (le déménagement passe par le
+menu), et les événements de zone posés sur la carte (ils restent dans la rubrique Événements et
+dans les alertes). Fichiers retirés : `ui/MapView.tsx`, `ui/WorldView.tsx`, `cell/MapCanvas.tsx`,
+`cell/OceanCanvas.tsx`, `cell/land.ts`, `cell/oceanHome.ts`, `cell/oceanMove.ts`,
+`cell/oceanTrails.ts`, `game/oceanScene.ts`, `game/mapFilter.ts`, `game/worldView.ts`,
+`game/glyphsMap.ts`, `game/huntVerdict.ts`, `ui/DropButtons.tsx`, `ui/DropLegend.tsx`,
+`ui/CoordsGo.tsx`, `ui/MapFilterBar.tsx`, `ui/MoveMarks.tsx`, `ui/EventMarker.tsx`,
+`ui/WorldButtons.tsx`, `ui/WorldRuler.tsx`, `ui/LensGlyphButton.tsx`, `ui/TroopMarch.tsx`,
+`ui/FoeMark.tsx`, leurs feuilles de style et leurs tests ; les règles mortes de `theme/app.css`
+et de `ui/Filters.css`.
+
+## Aucune règle de jeu ne change
+
+Ni le moteur, ni le serveur, ni la table de déblocage, ni un chiffre d'équilibrage. La coupe ne
+fait que montrer moins d'êtres à la fois ; leur nombre et leur place dans le monde restent ceux du
+moteur. La prévision lit les fonctions du moteur.
+
+## Fichiers
+
+- Logique, testée : `game/cutTargets.ts`, `game/cutLayout.ts`, `game/cutScene.ts`,
+  `game/cutTrips.ts`, `game/cutMemory.ts`, `game/cutMenu.ts`, `game/cutText.ts`,
+  `game/targetForecast.ts`, `game/useCut.ts`, `game/sheetLead.ts`, `game/mapFocus.ts`
+  (`useFocusSpot`), `game/tutorialMarks.ts` (les repères des tutos de la carte).
+- Écrans : `ui/OceanCut.tsx`, `ui/CutBand.tsx`, `ui/CutMine.tsx`, `ui/CutYou.tsx`,
+  `ui/CutSeuil.tsx`, `ui/CutTrips.tsx`, `ui/CutControls.tsx`, `ui/CutLegend.tsx`,
+  `ui/CutDepth.tsx`, `ui/CutMenu.tsx`, `ui/CutTable.tsx`, `ui/CutSheets.tsx`,
+  `ui/CutTargetSheet.tsx`, `ui/CutMomentCard.tsx`, `ui/TargetHead.tsx`, `ui/TargetForecast.tsx`,
+  `ui/PlaceSheet.tsx` (sortie de `MapView.tsx`), `ui/PreySheet.tsx`, `ui/RivalsView.tsx`
+  (`RivalSheet`), `ui/SheetFrame.tsx`, `ui/AutoHarvestButton.tsx`, `ui/LineIcon.tsx`.
+- Styles : `ui/OceanCut.css`, `ui/CutChrome.css`, `ui/CutTable.css`, `ui/TargetForecast.css`,
+  `ui/CutMomentCard.css`.
+- Textes : `packages/data/src/i18n/fr/cut.ts`, `en/cut.ts`.
+- Gravures : `packages/client/public/monde/` (lieux, gisements, proies, prédateurs, rivaux).
+
+## Questions au propriétaire
+
+- Contre un rival simulé non espionné, la fiche donne sa fourchette et « Assez au pire » (règle
+  d'avant). Le prototype disait « Juste assez » contre tout le monde : faut-il rendre la garde des
+  rivaux simulés exacte sans espionnage ? Ce serait une règle de jeu.
+- Les événements de zone ne sont plus posés sur la carte : les y remettre ?

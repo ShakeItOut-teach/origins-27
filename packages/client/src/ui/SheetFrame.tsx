@@ -1,6 +1,7 @@
 import { useContext, useId } from "react";
 import type { ReactNode } from "react";
 import { PageFrame } from "../game/pageFrame";
+import { SheetLead } from "../game/sheetLead";
 import { Dialog } from "./Dialog";
 import { PageHead } from "./PageHead";
 import "./SheetFrame.css";
@@ -20,6 +21,7 @@ export function SheetFrame(props: {
   readonly veilClass?: string;
 }) {
   const inTab = useContext(PageFrame);
+  const lead = useContext(SheetLead);
   const pageTitle = useId();
   if (inTab) {
     return (
@@ -51,6 +53,7 @@ export function SheetFrame(props: {
               ×
             </button>
           </div>
+          {lead}
           {props.children}
         </>
       )}

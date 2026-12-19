@@ -1,0 +1,118 @@
+/*
+ * La fiche d'une cible depuis la carte (ADR 0141) : sa gravure et qui elle est, puis la
+ * prévision du combat, ses deux barres et la façon d'y arriver.
+ */
+.target-head {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.target-head img {
+  width: 132px;
+  height: 132px;
+  object-fit: contain;
+}
+
+.target-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--text-soft);
+  font: 600 var(--font-size-1) var(--font-caps);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.target-head.is-pve .target-kicker {
+  color: var(--pve-text);
+}
+
+.target-head.is-pvp .target-kicker {
+  color: var(--pvp-text);
+}
+
+.target-head.is-ally .target-kicker {
+  color: var(--ally-text);
+}
+
+.forecast {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.forecast p {
+  margin: 0;
+}
+
+.forecast-kicker {
+  color: var(--text-soft);
+  font: 600 var(--font-size-1) var(--font-caps);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.forecast-verdict {
+  font: 700 var(--font-size-5) var(--font-title);
+}
+
+.forecast.is-win .forecast-verdict {
+  color: var(--green);
+}
+
+.forecast.is-lose .forecast-verdict {
+  color: var(--coral);
+}
+
+.forecast-text,
+.forecast-missing {
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.forecast-duel {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--font-size-2);
+}
+
+.forecast-duel b {
+  font: 600 var(--font-size-2) var(--font-number);
+  text-align: right;
+}
+
+.forecast-bar {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transition: transform var(--dur-level) var(--ease-precise);
+}
+
+.forecast-bar.is-guard {
+  background: var(--text-soft);
+}
+
+.forecast-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.forecast-actions .button {
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forecast-bar {
+    transition: none;
+  }
+}

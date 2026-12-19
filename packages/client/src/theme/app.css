@@ -373,19 +373,6 @@ p {
   box-shadow: var(--relief);
 }
 
-.slot-timer {
-  position: absolute;
-  top: 100%;
-  margin-top: 4px;
-  padding: 1px 6px;
-  white-space: nowrap;
-  border-radius: var(--radius);
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-number);
-  font-size: 12px;
-}
-
 .slot:focus-visible,
 .button:focus-visible,
 .mutation:focus-visible,
@@ -673,43 +660,6 @@ p {
   display: none;
 }
 
-.place {
-  position: absolute;
-  width: 48px;
-  height: 48px;
-  margin: -24px 0 0 -24px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  /* Un médaillon gravé sur la planche : fond noir, filet et pictogramme dans la teinte du lieu. */
-  border: 1.5px solid var(--plate-gamboge);
-  border-radius: 50%;
-  background: var(--plate);
-  color: var(--plate-gamboge);
-  cursor: pointer;
-  /* Le relief : posé sur la planche, le médaillon y porte son ombre. */
-  box-shadow: var(--relief);
-  animation: appear 0.5s ease-out;
-}
-
-.place-debris {
-  color: var(--on-dark);
-  border-color: color-mix(in srgb, var(--on-dark) 65%, transparent);
-}
-
-.place.is-resting {
-  opacity: 0.45;
-  border-style: dashed;
-}
-
-.place.is-target {
-  /* Le lieu visé : un double filet, pas un halo. */
-  border-color: var(--plate-gamboge);
-  box-shadow:
-    0 0 0 2px var(--plate),
-    0 0 0 3.5px var(--plate-gamboge);
-}
-
 .cost-gain {
   color: var(--algae);
 }
@@ -761,18 +711,6 @@ p {
   flex: none;
 }
 
-.place-prey {
-  color: var(--plate-verdigris);
-  background: var(--plate);
-  border-color: var(--plate-verdigris);
-  border-radius: 38% 62% 55% 45%;
-}
-
-.place.is-fighting {
-  border-color: var(--on-dark);
-  animation: breathe 0.6s ease-in-out infinite;
-}
-
 .troops,
 .party {
   display: grid;
@@ -814,27 +752,6 @@ p {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-}
-
-.chance {
-  display: grid;
-  gap: 2px;
-  margin: var(--space-2) 0;
-  font-size: 17px;
-}
-
-.chance p {
-  margin: 0;
-}
-
-.chance strong {
-  font-family: var(--font-number);
-  font-size: 20px;
-}
-
-.chance-sure {
-  color: var(--ink-soft);
-  font-size: 14px;
 }
 
 /* Sous un prix qu'on ne peut pas encore payer : ce qui manque, et comment l'avoir. */
@@ -1131,59 +1048,8 @@ p {
   flex-basis: 100%;
 }
 
-.world-clip .lens-canvas {
-  cursor: inherit;
-  touch-action: none;
-}
-
-.organism {
-  position: absolute;
-  width: 40px;
-  height: 40px;
-  margin: -20px 0 0 -20px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 2px solid color-mix(in srgb, var(--on-dark) 55%, transparent);
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  touch-action: none;
-}
-
-.organism.is-closed {
-  border-style: dashed;
-  border-color: color-mix(in srgb, var(--on-dark) 30%, transparent);
-}
-
-.organism.is-target {
-  border-color: var(--iodine);
-}
-
 .organism-home {
   border-color: transparent;
-}
-
-.organism:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.lens-pill {
-  position: absolute;
-  top: -6px;
-  left: -6px;
-  min-height: 44px;
-  padding: 0 var(--space-3);
-  border: var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-text);
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
 }
 
 .league {
@@ -1287,30 +1153,6 @@ p {
 .lexicon-simple {
   color: var(--ink-soft);
   font-style: italic;
-}
-
-.lens-pill-right {
-  left: auto;
-  right: -6px;
-  background: var(--iodine);
-}
-
-.organism-deposit {
-  border-radius: var(--radius);
-  border-color: color-mix(in srgb, var(--iodine) 70%, transparent);
-}
-
-.lens-world .organism {
-  border-color: transparent;
-}
-
-.lens-world .organism.is-target {
-  border-color: var(--iodine);
-}
-
-.lens-pill:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 /* Palier 9 : événements de zone, alliances, Gazette */
@@ -2242,10 +2084,6 @@ p.season-next {
 }
 
 /* Recherche militaire, espèce */
-.lens-pill.is-on {
-  border-color: var(--algae);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--algae) 35%, transparent);
-}
 
 .drills {
   display: grid;
@@ -2675,13 +2513,6 @@ body.trial {
 }
 
 /* Sur la planche noire, les pictogrammes prennent les teintes éclaircies. */
-.place .icon-bricks {
-  color: var(--plate-madder);
-}
-
-.place .icon-sugar {
-  color: var(--plate-gamboge);
-}
 
 /* Les grains qui volent jusqu'au compteur sont dans theme/motion.css. */
 /* La page de titre d'une partie neuve est dans ui/TitlePage.css. */

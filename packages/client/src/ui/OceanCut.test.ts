@@ -1,0 +1,150 @@
+import { createPlayer, DAY_MS, partyOf, preyOffer } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { TROOP_IDS } from "@o27/data";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { cutTargets, CUT_LIMITS } from "../game/cutTargets";
+import { CutTable } from "./CutTable";
+import { OceanCut } from "./OceanCut";
+import { PreySheet } from "./PreySheet";
+import { TargetForecast } from "./TargetForecast";
+
+const SEASON = 1_800_000_000_000;
+const noop = (): void => undefined;
+const state: PlayerState = {
+  ...createPlayer(7, SEASON, SEASON + 5 * DAY_MS, { worldSeed: 27, slot: 4 }),
+  tier: 9,
+};
+const cut = (world: boolean): string =>
+  renderToStaticMarkup(
+    createElement(OceanCut, {
+      hidden: false,
+      state,
+      lang: "fr",
+      showPrey: true,
+      showWorld: world,
+      showPredators: world,
+      onOrder: () => true,
+      onOpenStore: noop,
+      onHome: noop,
+    }),
+  );
+const count = (html: string, pattern: RegExp): number => html.match(pattern)?.length ?? 0;
+
+/**
+ * L'onglet Carte en v3 (ADR 0141) : « la goutte devient l'océan quand celui-ci s'ouvre au
+ * joueur ». Avant, une seule zone et le monde ; après, toutes les zones, les autres joueurs, la
+ * jauge et la carte du seuil.
+ */
+describe("la coupe de l'océan", () => {
+  it("avant l'océan : la goutte, votre seule zone, sans jauge ni autres joueurs", () => {
+    const html = cut(false);
+    expect(count(html, /data-testid="cut-band-/g)).toBe(1);
+    expect(html).toContain('data-testid="map-home"');
+    expect(html).toContain('data-testid="cut-target-place"');
+    expect(html).not.toContain("cut-depth");
+    expect(html).not.toContain('data-testid="cut-target-rival"');
+    expect(html).not.toContain("is-pvp");
+  });
+
+  it("l'océan ouvert : toutes les zones, la terre ferme en haut, et le seuil", () => {
+    const html = cut(true);
+    expect(count(html, /data-testid="cut-band-/g)).toBe(5);
+    expect(html.indexOf('data-testid="cut-band-4"')).toBeLessThan(
+      html.indexOf('data-testid="cut-band-0"'),
+    );
+    expect(html).toContain('data-testid="cut-target-rival"');
+    expect(html).toContain('data-testid="cut-seuil"');
+    expect(html).toContain("cut-depth");
+  });
+
+  it("chaque cible dit à voix haute qui elle est ; la couleur n'est jamais seule", () => {
+    const html = cut(true);
+    expect(html).toMatch(/aria-label="[^"]+, Le monde"/);
+    expect(html).toContain("Légende");
+  });
+
+  it("l'appui long sur votre cellule s'annonce, et l'astuce le dit", () => {
+    const html = cut(true);
+    expect(html).toMatch(
+      /aria-haspopup="menu" aria-keyshortcuts="Shift\+F10" data-testid="map-home"/,
+    );
+    expect(html).toContain("Gardez le doigt sur votre cellule");
+  });
+});
+
+describe("la carte en tableau", () => {
+  it("une ligne par cible, sa couleur doublée d'un mot, et le verdict de toute l'armée", () => {
+    const html = renderToStaticMarkup(
+      createElement(CutTable, {
+        state,
+        lang: "fr",
+        show: { prey: true, world: true, predators: true },
+        onOpen: noop,
+        onMenu: noop,
+      }),
+    );
+    expect(count(html, /class="cut-row /g)).toBeGreaterThan(CUT_LIMITS.rival);
+    expect(html).toContain("Le monde");
+    expect(html).toContain("Trajet");
+    expect(html).toMatch(/récolte|victoire prévue|trop forte|incertain/);
+  });
+});
+
+describe("la prévision dans la fiche d'une proie", () => {
+  it("contre le monde, la garde est exacte : « Juste assez »", () => {
+    const prey = cutTargets(state, { prey: true, world: false, predators: false }, CUT_LIMITS).find(
+      (target) => target.kind === "prey",
+    );
+    if (prey?.kind !== "prey") throw new Error("aucune proie");
+    const troops = partyOf();
+    for (const id of TROOP_IDS) troops[id] = 20;
+    const armed = { ...state, troops };
+    const html = renderToStaticMarkup(
+      createElement(PreySheet, {
+        state: armed,
+        lang: "fr",
+        target: prey.prey,
+        offer: preyOffer(prey.prey, armed),
+        title: "Proie",
+        order: (party) => ({ type: "sendHunt", prey: prey.id, party }),
+        onClose: noop,
+        onOrder: () => true,
+      }),
+    );
+    expect(html).toContain('data-testid="prey-chance"');
+    expect(html).toContain("Prévision");
+    expect(html).toContain("Victoire prévue");
+    expect(html).toContain("Juste assez");
+  });
+});
+
+describe("la prévision contre un autre joueur", () => {
+  it("sans espionnage, sa garde est inconnue : « Espionner d'abord », et rien d'autre", () => {
+    const troops = partyOf();
+    for (const id of TROOP_IDS) troops[id] = 5;
+    const pick = {
+      kept: partyOf(),
+      setKept: noop,
+      party: troops,
+      remembered: false,
+      sent: () => true,
+    };
+    const html = renderToStaticMarkup(
+      createElement(TargetForecast, {
+        state: { ...state, troops },
+        lang: "fr",
+        fight: { force: () => 40, guard: { known: "none" } },
+        pick,
+        testId: "rival-chance",
+        onSpy: noop,
+      }),
+    );
+    expect(html).toContain("Garde inconnue");
+    expect(html).toContain('data-testid="forecast-spy"');
+    expect(html).toContain("Espionner d’abord");
+    expect(html).not.toContain("Juste assez");
+    expect(html).not.toContain("forecast-bar");
+  });
+});

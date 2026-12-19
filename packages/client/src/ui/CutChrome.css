@@ -1,0 +1,185 @@
+/* Ce qui se pose sur la coupe (ADR 0141) : ses cartes, la légende, la jauge des zones, les boutons ronds. */
+/* Les cartes posées dans la coupe : le seuil, la zone fermée, l'objectif. */
+.cut-card {
+  position: absolute;
+  left: 50%;
+  z-index: 5;
+  width: min(310px, calc(100% - 3 * var(--space-5)));
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sheet);
+  background: var(--slide-pill);
+  color: var(--text);
+  transform: translateX(-50%);
+}
+
+.cut-seuil {
+  /* Sous le nom de la zone. */
+  top: calc(2 * var(--touch) + var(--space-5));
+}
+
+.cut-closed,
+.cut-goal {
+  top: 40%;
+  transform: translate(-50%, -50%);
+}
+
+.cut-goal {
+  text-align: center;
+}
+
+.cut-card h3 {
+  margin: var(--space-1) 0;
+  font: 700 var(--font-size-5) / 1.2 var(--font-title);
+}
+
+.cut-card p {
+  margin: 0 0 var(--space-2);
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.cut-card .button {
+  width: 100%;
+}
+
+.cut-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-soft);
+  font: 600 var(--font-size-1) var(--font-caps);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* La légende, repliable, en haut à gauche. */
+.cut-legend {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 8;
+  max-width: 236px;
+  border-radius: var(--radius-sheet);
+  background: var(--slide-pill);
+  color: var(--text);
+}
+
+.cut-legend-button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 var(--font-size-2) var(--font-title);
+  cursor: pointer;
+}
+
+.cut-legend-dots {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.cut-legend ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-3);
+  list-style: none;
+  font-size: var(--font-size-2);
+}
+
+.cut-legend li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.cut-legend small {
+  display: block;
+  color: var(--text-soft);
+  font-size: var(--font-size-1);
+}
+
+/* La jauge des zones, au bord droit : une case par zone, la vôtre marquée. */
+.cut-depth {
+  position: absolute;
+  top: calc(var(--touch) + var(--space-4));
+  right: var(--space-1);
+  bottom: calc(2 * var(--touch) + var(--space-5));
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 24px;
+}
+
+.cut-depth-zone {
+  position: relative;
+  flex-basis: 0;
+  min-height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--cut-field);
+  cursor: pointer;
+}
+
+.cut-depth-zone.is-mine {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* Les boutons ronds du coin : revenir à soi, la récolte automatique. */
+.cut-round {
+  position: absolute;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: var(--float);
+  cursor: pointer;
+}
+
+.cut-you {
+  right: var(--space-5);
+  bottom: calc(var(--space-3) + var(--dock-room, 0px));
+}
+
+.cut-auto {
+  right: calc(var(--space-5) + 52px + var(--space-3));
+  bottom: calc(var(--space-3) + var(--dock-room, 0px));
+  color: var(--text-soft);
+}
+
+.cut-auto.is-on {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.cut-tip {
+  position: absolute;
+  left: var(--space-3);
+  right: calc(2 * 52px + var(--space-5) + 2 * var(--space-3));
+  bottom: calc(var(--space-3) + var(--dock-room, 0px));
+  z-index: 8;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--slide-pill);
+  color: var(--text-soft);
+  font-size: var(--font-size-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cut-scroll {
+    scroll-behavior: auto;
+  }
+}

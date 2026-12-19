@@ -1,13 +1,11 @@
 /**
  * « Voir sur la carte » depuis un rapport de combat (ADR 0063) : le rapport demande une case et
- * se ferme, l'onglet Carte s'ouvre (ADR 0062), l'océan s'ouvre centré dessus et la marque.
+ * se ferme, l'onglet Carte s'ouvre (ADR 0062), et la coupe ouvre la fiche de ce qui s'y trouve
+ * (ADR 0141).
  * Un petit relais entre écrans qui ne se connaissent pas, pour ne pas faire grossir `App`.
  * La logique est en fonctions simples, testées ; les hooks ne font que les brancher.
  */
-import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
-import type { Dispatch, SetStateAction } from "react";
-import { centerCamera } from "./worldView";
-import type { WorldCamera } from "./worldView";
+import { useEffect, useLayoutEffect } from "react";
 
 export interface Spot {
   readonly x: number;
@@ -81,36 +79,11 @@ export function clearMapFocus(): void {
   setFocus(null);
 }
 
-/** Le cadrage de départ de l'océan : sur la case qui attend d'être montrée, sinon tel quel. */
-export function focusCamera(start: WorldCamera): WorldCamera {
-  return focus?.fresh === true ? centerCamera(start, focus.spot) : start;
-}
-
 /** Ce qu'une demande fait aux onglets : l'onglet Carte s'ouvre, sur sa carte (ADR 0062). */
 export function mapTabOnFocus(go: (tab: "map", rubric: "chart") => void): Listener {
   return () => {
     go("map", "chart");
   };
-}
-
-/** Ce qu'une demande fait à la goutte : elle recule jusqu'à l'océan. */
-export function farOnFocus(setFar: (far: boolean) => void): Listener {
-  return () => {
-    setFar(true);
-  };
-}
-
-/** Revenir à la vue proche efface la marque ; s'éloigner la garde. */
-export function leaveFar(setFar: (far: boolean) => void): (far: boolean) => void {
-  return (far) => {
-    if (!far) clearMapFocus();
-    setFar(far);
-  };
-}
-
-/** La case marquée, suivie par l'écran. */
-export function useMapFocusSpot(): Spot | null {
-  return useSyncExternalStore((listener) => listen(changes, listener), focusedSpot, focusedSpot);
 }
 
 /** Une case demandée ouvre l'onglet Carte, d'où que vienne la demande. */
@@ -119,28 +92,17 @@ export function useMapTabOnFocus(go: (tab: "map", rubric: "chart") => void): voi
 }
 
 /**
- * La goutte reculée jusqu'à l'océan : une case demandée l'ouvre, même si la carte se monte
- * après la demande (elle se charge à la demande). Revenir à la vue proche efface la marque.
+ * La coupe reçoit la case demandée (ADR 0141) : une seule fois, même si elle se monte après la
+ * demande (elle se charge à la demande). Elle y ouvre la fiche de l'organisme qui s'y trouve, ou
+ * se pose sur la cellule du joueur.
  */
-export function useFarOnFocus(): [boolean, (far: boolean) => void] {
-  const [far, setFar] = useState(hasFreshFocus);
-  useEffect(() => onMapFocusRequest(farOnFocus(setFar)), []);
-  return [far, leaveFar(setFar)];
-}
-
-/** Le cadrage de l'océan : centré une seule fois sur la case demandée, sinon sur la cellule. */
-export function useFocusCamera(
-  home: Spot,
-  span: number,
-): [WorldCamera, Dispatch<SetStateAction<WorldCamera>>] {
-  const [camera, setCamera] = useState(() => focusCamera({ x: home.x, y: home.y, span }));
+export function useFocusSpot(shown: (spot: Spot) => void): void {
   useLayoutEffect(() => {
-    const shown = (): void => {
+    const take = (): void => {
       const spot = takeFreshFocus();
-      if (spot !== null) setCamera((current) => centerCamera(current, spot));
+      if (spot !== null) shown(spot);
     };
-    shown();
-    return onMapFocusRequest(shown);
-  }, []);
-  return [camera, setCamera];
+    take();
+    return onMapFocusRequest(take);
+  }, [shown]);
 }

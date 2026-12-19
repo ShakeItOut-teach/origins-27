@@ -43,6 +43,24 @@ const PATHS = {
   lock: ["M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3"],
   next: ["M9 5l7 7-7 7"],
   power: ["M12 3l2.6 5.8 6.4.6-4.8 4.3 1.4 6.3L12 16.8 6.4 20l1.4-6.3L3 9.4l6.4-.6z"],
+  // La carte (ADR 0141) : revenir à soi, la légende, remonter, le trajet, la garde, ajouter.
+  position: ["M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z", ring(12, 9.5, 2.5)],
+  legend: [
+    ring(5, 6.5, 1.5),
+    ring(5, 12, 1.5),
+    ring(5, 17.5, 1.5),
+    "M9.5 6.5H20M9.5 12H20M9.5 17.5H20",
+  ],
+  rise: ["M5 4h14M12 20V8M7 13l5-5 5 5"],
+  timer: [ring(12, 13, 8), "M12 9v4l2.5 2.5M10 2.5h4"],
+  route: ["M5 19L19 5M13 5h6v6M5 13v6h6"],
+  guard: ["M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"],
+  add: ["M12 5v14M5 12h14"],
+  remove: ["M5 12h14"],
+  cycle: [
+    "M19.5 10A7.5 7.5 0 0 0 6 6.5L4.5 8M4.5 3.5V8H9",
+    "M4.5 14A7.5 7.5 0 0 0 18 17.5l1.5-1.5M19.5 20.5V16H15",
+  ],
   // Les signes des ressources, les mêmes partout (G-09).
   sugar: ["M12 3l7.5 4.3v8.4L12 20l-7.5-4.3V7.3z", "M12 3v8.5l7.5 4.2M12 11.5l-7.5 4.2"],
   bricks: [

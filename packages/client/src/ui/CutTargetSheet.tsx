@@ -1,0 +1,120 @@
+import { predatorOffer, preyOffer } from "@o27/core";
+import type { PlayerState, Predator } from "@o27/core";
+import { BALANCE } from "@o27/data";
+import type { Order, TextKey } from "@o27/data";
+import { placeLine } from "../game/coords";
+import type { CutTarget } from "../game/cutTargets";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { DepositSheet } from "./DepositSheet";
+import { PlaceSheet } from "./PlaceSheet";
+import { PreySheet } from "./PreySheet";
+import { RivalSheet } from "./RivalsView";
+import type { Tame } from "./TameAction";
+
+interface Props {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly target: CutTarget;
+  readonly onClose: () => void;
+  readonly onOrder: (order: Order) => boolean;
+}
+
+/**
+ * La fiche d'une cible de la coupe, selon sa sorte. Une sortie acceptée vers un lieu ou une proie
+ * ferme la fiche : on voit alors le groupe partir sur la coupe.
+ */
+export function CutTargetSheet({ state, lang, target, onClose, onOrder }: Props) {
+  const t = (key: TextKey): string => translate(lang, key);
+  const leave = (order: Order): boolean => {
+    const sent = onOrder(order);
+    if (sent) onClose();
+    return sent;
+  };
+  switch (target.kind) {
+    case "place":
+      return (
+        <PlaceSheet
+          state={state}
+          lang={lang}
+          place={target.place}
+          onClose={onClose}
+          onOrder={leave}
+        />
+      );
+    case "prey":
+      return (
+        <PreySheet
+          state={state}
+          lang={lang}
+          target={target.prey}
+          offer={preyOffer(target.prey, state)}
+          title={t(`prey.${target.prey.kind}.name`)}
+          order={(party) => ({ type: "sendHunt", prey: target.prey.id, party })}
+          onClose={onClose}
+          onOrder={leave}
+        />
+      );
+    case "predator":
+      return (
+        <PredatorSheet {...{ state, lang, onClose }} predator={target.predator} onOrder={leave} />
+      );
+    case "rival":
+      return (
+        <RivalSheet
+          state={state}
+          rival={target.rival}
+          lang={lang}
+          onClose={onClose}
+          onOrder={onOrder}
+        />
+      );
+    case "deposit":
+      return (
+        <DepositSheet
+          state={state}
+          deposit={target.deposit}
+          lang={lang}
+          onClose={onClose}
+          onOrder={leave}
+        />
+      );
+  }
+}
+
+/** La fiche d'un prédateur : une chasse, ou l'apprivoiser quand le compagnon est ouvert. */
+function PredatorSheet(props: {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly predator: Predator;
+  readonly onClose: () => void;
+  readonly onOrder: (order: Order) => boolean;
+}) {
+  const { state, lang, predator } = props;
+  const t = (key: TextKey): string => translate(lang, key);
+  const name = t(`predator.${String(predator.level)}.name` as TextKey);
+  const resting = (state.placeReadyAt[predator.id] ?? 0) > state.now;
+  const tame: Tame | null =
+    state.tier >= BALANCE.companion.tier && state.companion === null
+      ? {
+          label: t("action.tame"),
+          note: t("companion.tameText"),
+          order: (party) => ({ type: "tamePredator", predator: predator.id, party }),
+        }
+      : null;
+  return (
+    <PreySheet
+      state={state}
+      lang={lang}
+      target={predator}
+      offer={predatorOffer(state, predator, state.now)}
+      title={`${name} · ${t("label.level")} ${String(predator.level + 1)}`}
+      note={`${t(`predator.${String(predator.level)}.text` as TextKey)} ${placeLine(lang, predator, predator.zone)}`}
+      closed={resting && state.hunt?.prey !== predator.id ? t("state.predatorGone") : null}
+      order={(party) => ({ type: "huntPredator", predator: predator.id, party })}
+      {...(tame === null ? {} : { tame })}
+      onClose={props.onClose}
+      onOrder={props.onOrder}
+    />
+  );
+}

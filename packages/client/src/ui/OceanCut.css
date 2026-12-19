@@ -1,0 +1,271 @@
+/*
+ * La carte en v3 (ADR 0141), chargée à la demande (règle F-15) : la coupe verticale de l'océan.
+ * Chaque zone est une eau éclairée de sa lumière, par paliers nets (G-29) ; les êtres sont des
+ * gravures dans l'anneau de leur couleur ; tout ce qui se lit est sur une étiquette sombre.
+ */
+.cut {
+  position: fixed;
+  top: var(--counters-room);
+  right: 0;
+  bottom: var(--tabs-room);
+  left: var(--tabs-side);
+  z-index: 6;
+  background: var(--night);
+}
+
+.cut[hidden] {
+  display: none;
+}
+
+.cut-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.cut-lame {
+  position: relative;
+  width: 100%;
+}
+
+/* Une zone : son eau, sa lumière, son ombre au bord. */
+.cut-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  background: var(--cut-field);
+  box-shadow: var(--slide-field-shade);
+}
+
+.cut-band.is-closed > :not(.cut-card, .cut-band-name) {
+  opacity: 0.45;
+}
+
+.cut-band-name {
+  position: absolute;
+  /* Sous la légende, qui reste en haut à gauche. */
+  top: calc(var(--touch) + var(--space-4));
+  left: var(--space-3);
+  z-index: 3;
+  display: grid;
+  margin: 0;
+  color: var(--slide-label-ink);
+  font: 600 var(--font-size-1) / 1.3 var(--font-caps);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.cut-band-name span {
+  color: var(--slide-label-soft);
+  font: 500 var(--font-size-1) var(--font-number);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cut-surface {
+  position: absolute;
+  bottom: var(--space-2);
+  right: var(--space-5);
+  color: var(--slide-label-soft);
+  font: 600 var(--font-size-1) var(--font-caps);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.cut-decor {
+  position: absolute;
+  top: 55%;
+  left: 62%;
+  width: 96px;
+  transform: translate(-50%, -50%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.cut-note {
+  position: absolute;
+  bottom: var(--space-3);
+  left: var(--space-3);
+  margin: 0;
+  color: var(--slide-label-soft);
+  font-size: var(--font-size-2);
+}
+
+/* Une cible : la gravure dans l'anneau de sa couleur, son étiquette dessous. */
+.cut-target,
+.cut-you-cell {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  transform: translate(-50%, -38px);
+  cursor: pointer;
+}
+
+.cut-target.is-pve {
+  --cut-side: var(--pve);
+}
+
+.cut-target.is-pvp {
+  --cut-side: var(--pvp);
+}
+
+.cut-target.is-ally {
+  --cut-side: var(--ally);
+}
+
+.cut-ring {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 2.5px solid var(--cut-side);
+  border-radius: 50%;
+}
+
+.cut-ring img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.cut-target.is-resting .cut-ring {
+  opacity: 0.55;
+}
+
+.cut-target.is-aimed .cut-ring {
+  border-style: dashed;
+}
+
+.cut-target:focus-visible .cut-ring,
+.cut-you-cell:focus-visible .cut-you-ring {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.cut-label {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  column-gap: var(--space-1);
+  max-width: 156px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  background: var(--slide-pill);
+  font-size: var(--font-size-2);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cut-label small {
+  grid-column: 1 / -1;
+  color: var(--text-soft);
+  font: 500 var(--font-size-1) var(--font-number);
+}
+
+.cut-level {
+  font: 600 var(--font-size-1) var(--font-number);
+  color: var(--text-soft);
+}
+
+/* La pastille : la couleur, toujours à côté d'un mot (G-57). */
+.cut-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pve);
+}
+
+.cut-dot.is-pvp {
+  background: var(--pvp);
+}
+
+.cut-dot.is-ally {
+  background: var(--ally);
+}
+
+.cut-dot.is-you {
+  background: var(--signature);
+}
+
+/* Votre cellule : sa gravure lavée de votre teinte, dans l'anneau signature. */
+.cut-you-cell {
+  z-index: 5;
+  transform: translate(-50%, -52px);
+}
+
+.cut-you-ring {
+  display: grid;
+  width: 104px;
+  height: 104px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--signature);
+}
+
+.cut-you-gravure,
+.cut-you-wash {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--cut-field);
+}
+
+.cut-you-gravure {
+  object-fit: contain;
+}
+
+.cut-you-wash {
+  background: var(--cell-wash);
+  opacity: 0.4;
+  mask: var(--cell-gravure) center / contain no-repeat;
+}
+
+/* Une sortie en route : le chemin en pointillé, le groupe, son minuteur. */
+.cut-trip-line {
+  position: absolute;
+  z-index: 3;
+  height: 0;
+  border-top: 3px dotted var(--coral);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.cut-trip.is-back .cut-trip-line {
+  border-top-color: var(--gold);
+}
+
+.cut-trip-group,
+.cut-trip-time {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+
+.cut-trip-time {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--slide-pill);
+  color: var(--text);
+  font: 600 var(--font-size-1) var(--font-number);
+  white-space: nowrap;
+  transform: translate(-50%, var(--space-2));
+}
