@@ -79,7 +79,7 @@ function tabPage(place: Place, rubrics: readonly Rubric[], arrival: OrganelleId 
 }
 
 const defense = (arrival: OrganelleId | null): string =>
-  tabPage({ tab: "rivals", rubric: "defense" }, ["rivals", "defense", "reports"], arrival);
+  tabPage({ tab: "stories", rubric: "defense" }, ["reports", "defense"], arrival);
 
 /** Combien de fois ce morceau paraît dans la page. */
 const count = (html: string, part: string): number => html.split(part).length - 1;

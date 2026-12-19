@@ -8,9 +8,9 @@ import type { ScrollPage, Spots } from "./placeScroll";
  */
 describe("le nom d'une page", () => {
   it("dit l'onglet et la rubrique ; deux rubriques d'un même onglet sont deux pages", () => {
-    expect(placeKey({ tab: "evolve", rubric: "troops" })).toBe("evolve/troops");
-    expect(placeKey({ tab: "evolve", rubric: "genes" })).not.toBe(
-      placeKey({ tab: "evolve", rubric: "troops" }),
+    expect(placeKey({ tab: "cell", rubric: "troops" })).toBe("cell/troops");
+    expect(placeKey({ tab: "cell", rubric: "genes" })).not.toBe(
+      placeKey({ tab: "cell", rubric: "troops" }),
     );
     expect(placeKey({ tab: "cell", rubric: null })).toBe("cell/");
   });

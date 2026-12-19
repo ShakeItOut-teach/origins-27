@@ -139,7 +139,7 @@ describe("les repères des tutos à l'écran", () => {
       expect(canReach(place, everything), place).toBe(true);
       const { tab, rubric } = TUTORIAL_PLACE_OF[place];
       expect(code, place).toContain("data-testid={`tab-${tab}`}");
-      if (rubric !== null) expect(code, place).toContain("data-testid={`rubric-${rubric}`}");
+      if (rubric !== null) expect(code, place).toContain("data-testid={`rubric-${item.id}`}");
       expect(tab).not.toBe("");
     }
   });
@@ -162,11 +162,25 @@ describe("les repères des tutos à l'écran", () => {
 
   it("l'anneau mène à l'onglet, puis à la rubrique", () => {
     expect(placeSelector({ tab: "cell", rubric: null }, "contest")).toBe(
-      '[data-testid="tab-quests"]',
+      '[data-testid="tab-more"]',
     );
-    expect(placeSelector({ tab: "quests", rubric: "quests" }, "contest")).toBe(
+    expect(placeSelector({ tab: "more", rubric: "power" }, "contest")).toBe(
       '[data-testid="rubric-contest"]',
     );
     expect(placeSelector({ tab: "map", rubric: "chart" }, "cell")).toBe('[data-testid="tab-cell"]');
+  });
+
+  it("la lame se retrouve par sa rubrique, l'alliance par son bouton (ADR 0134)", () => {
+    expect(placeSelector({ tab: "cell", rubric: "genes" }, "cell")).toBe(
+      '[data-testid="rubric-slide"]',
+    );
+    expect(isAtPlace({ tab: "cell", rubric: "genes" }, "cell")).toBe(false);
+    expect(isAtPlace({ tab: "cell", rubric: "slide" }, "cell")).toBe(true);
+    expect(placeSelector({ tab: "more", rubric: "power" }, "allianceHelp")).toBe(
+      '[data-testid="rubric-alliance"]',
+    );
+    expect(placeSelector({ tab: "more", rubric: "news" }, "allianceHelp")).toBe(
+      '[data-testid="rubric-help"]',
+    );
   });
 });

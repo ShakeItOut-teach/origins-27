@@ -28,7 +28,7 @@ import { SpeciesSheet } from "./SeasonSheets";
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
-  /** L'onglet et la rubrique ouverts ; la cellule n'a pas de page ici. */
+  /** L'onglet et la rubrique ouverts ; la lame n'a pas de page ici, elle est dessinée dans App. */
   readonly place: Place;
   readonly rubrics: readonly Rubric[];
   readonly waiting: Partial<Record<Rubric, Waiting>>;
@@ -64,7 +64,8 @@ export function TabPages(props: Props) {
   // Chaque page rouvre où on l'avait laissée ; la cellule, toujours en haut (ADR 0067).
   useRememberedScroll(place);
   const rubric = place.rubric;
-  if (place.tab === "cell" || rubric === null) return null;
+  // La lame seule n'a pas de rangée ; sous la lame, ses rubriques d'évolution (ADR 0134).
+  if (rubric === null) return null;
   const ocean = isVisible("worldMap", state.tier);
   const names: Partial<Record<Rubric, string>> = ocean
     ? { chart: translate(lang, "rub.chart.ocean") }
@@ -99,6 +100,7 @@ export function TabPages(props: Props) {
 
 /** Chaque rubrique et sa page ; la goutte et l'océan sont dessinés par la carte, dans App. */
 const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode>> = {
+  slide: () => null,
   chart: () => null,
   events: ({ state, lang }) => <EventsSheet state={state} lang={lang} onClose={stay} />,
   calendar: ({ state, lang }) => <CalendarSheet state={state} lang={lang} onClose={stay} />,
@@ -139,7 +141,7 @@ const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode
   chat: (props) => <Alliance {...props} part="chat" />,
 };
 
-/** La rubrique Défense : une page à elle, dans l'onglet Rivaux. */
+/** La rubrique Défense : une page à elle, dans l'onglet Récits (ADR 0134). */
 function Defense(props: Props) {
   const t = (key: TextKey): string => translate(props.lang, key);
   return (

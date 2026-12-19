@@ -1,4 +1,4 @@
-/** Textes français : le jeu par onglets (ADR 0062), ses sept onglets et leurs rubriques. */
+/** Textes français : le jeu par onglets (ADR 0062, ADR 0134), ses cinq onglets et leurs rubriques. */
 export const frTabs = {
   "tabs.label": "Les onglets du jeu",
   "tabs.rubrics": "Les rubriques de l’onglet",
@@ -15,7 +15,7 @@ export const frTabs = {
   "rub.chart.ocean": "L’océan",
   "rub.events": "Événements",
   "rub.calendar": "Calendrier",
-  "rub.cell": "Cellule",
+  "rub.cell": "Évolutions",
   "rub.troops": "Troupes",
   "rub.genes": "Gènes",
   "rub.companion": "Compagnon",
@@ -73,4 +73,9 @@ export const frTabs = {
   "gesture.glyphName": "Nom d’une icône lu en gardant le doigt dessus",
   "gesture.railTuto": "Tuto en cours ouvert, à gauche",
   "gesture.railEvents": "Événements ouverts, à gauche",
+  "tab.heroes": "Héros",
+  "tab.stories": "Récits",
+  "tab.more": "Plus",
+  "rub.slide": "La lame",
+  "rub.alliance": "Alliance",
 } as const;

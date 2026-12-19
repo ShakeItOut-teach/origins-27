@@ -1,5 +1,5 @@
 /**
- * Les icônes gravées des sept onglets (ADR 0089). Chacune dit **le rôle** de l'onglet, pas son
+ * Les icônes gravées des cinq onglets (ADR 0089, ADR 0134). Chacune dit **le rôle** de l'onglet, pas son
  * nom : on la comprend sans la lire. Les formes sont sur une grille de 48 points ; la gravure
  * (ombre, lavis, hachures, pointillé) est ajoutée par `game/engrave`.
  */
@@ -68,35 +68,8 @@ export const TAB_GLYPHS: Readonly<Record<Tab, readonly Layer[]>> = {
     stroke("M37 26.4L38.2 31 37 31zM41.6 31l-4.6 1.2V31z", 0, { fill: "ink" }),
   ],
 
-  // Évoluer : la pousse qui monte de sa motte, se ramifie et pointe vers le haut.
-  evolve: [
-    body("M9 42c2-4.6 8-7 15-7s13 2.4 15 7z", {
-      box: [9, 35, 39, 42],
-      wash: "verdigris",
-      hatch: { from: 58, cross: 70 },
-      stipple: 2,
-    }),
-    stroke("M24 37.6V9", 2.5),
-    stroke("M25.6 34l1.4-1.2M25.6 30.6l1.4-1.2M25.6 27.2l1.4-1.2", 0.8),
-    stroke("M24 30.4c-4-1-8-3.2-10-8.4M24 24.6c4-1 8-3.4 10-7.8", 1.9),
-    stroke("M18.6 15l5.4-6.4 5.4 6.4", 2.3),
-    body("M14 22.4c-5.6-.4-8.6-4-8.6-9.2 5.4 0 8.8 3.6 8.6 9.2z", {
-      wash: "verdigris",
-      hatch: { from: 30, cross: 40 },
-      line: 1.7,
-    }),
-    body("M34 16.8c.2-5.6 3.6-8.8 9-8.8 0 5.4-3.4 8.8-9 8.8z", {
-      wash: "verdigris",
-      hatch: { from: 50, cross: 56 },
-      line: 1.7,
-    }),
-    stroke("M13.6 21.8C11 19.6 8.8 16.8 7.4 14.6M34.6 16.2c2.4-2.4 4.8-4.8 6.8-6.6", 0.9),
-    stroke("M12 43.4h24", 1.2),
-    stroke("M15 41.6l-.6-2M19 40.4l-.4-2.2M30 40.4l.6-2.2M34 41.6l.8-2", 0.9),
-  ],
-
-  // Les quêtes : le champignon-coffre qu'elles rapportent, et son étiquette cochée.
-  quests: [
+  // Les héros : le champignon-coffre d'où ils sortent, et son étiquette cochée (ADR 0134).
+  heroes: [
     body("M19 25v12.4c0 2.4 2.2 4 5 4s5-1.6 5-4V25z", {
       wash: "soft",
       hatch: { from: 52, cross: 64 },
@@ -121,8 +94,8 @@ export const TAB_GLYPHS: Readonly<Record<Tab, readonly Layer[]>> = {
     stroke("M34.6 35.8l1.8 2 3-3.8", 2, { tone: "verdigris" }),
   ],
 
-  // Les rivaux : vous (le rond) frappez l'ennemi (le losange, charte § 3).
-  rivals: [
+  // Les récits : vous (le rond) frappez l'ennemi (le losange, charte § 3), ce qu'ils racontent.
+  stories: [
     stroke("M5.4 21.4l-3-1.2M5 27.6H1.8M6.4 33l-2.8 1.8", 1.3),
     body(circle(13.6, 27, 8.6), {
       box: [5, 18.4, 22.2, 35.6],
@@ -142,8 +115,9 @@ export const TAB_GLYPHS: Readonly<Record<Tab, readonly Layer[]>> = {
     body(star([29.6, 10.4], 5.2, 2.2, 7, -80), { wash: "gamboge", line: 1.2 }),
   ],
 
-  // Le classement : le podium, l'étoile du premier entre deux branches de laurier.
-  ranking: [
+  // Plus : le podium, l'étoile du premier entre deux branches de laurier ; la gloire, et les
+  // autres espèces.
+  more: [
     body("M4 26h12v16H4z", { wash: "soft", hatch: { from: 52 } }),
     body("M4 26l4-3h12l-4 3z", { line: 1.4 }),
     body("M33 31h10v11H33z", { wash: "soft", hatch: { from: 66 } }),
@@ -162,33 +136,33 @@ export const TAB_GLYPHS: Readonly<Record<Tab, readonly Layer[]>> = {
     stroke(laurel(24, 14.6, 2.6, 10.2), 0.8, { fill: "paper" }),
     body(star([24, 9], 5.4, 2.3), { wash: "gamboge", line: 1.3 }),
   ],
-
-  // L'alliance : la bannière sur sa hampe, deux cellules qui se tiennent.
-  alliance: [
-    stroke("M8.6 45V5.4", 2.4),
-    dot(8.6, 3.8, 1.8),
-    stroke("M5 45h7.4", 1.8),
-    body("M9.6 7c6-2.4 12 2 18 0s8-1.2 11-.2l-4.4 6.8 4.4 6.8c-3-1-5-.8-11 .2s-12-2.4-18 0z", {
-      wash: "prussian",
-      hatch: { from: 48, cross: 58 },
-    }),
-    stroke("M27.6 7.2c-.6 4.2-.6 9.2 0 13.4", 0.9),
-    body(circle(18.6, 13.4, 3.2), { line: 1.3 }),
-    dot(18.6, 13.4, 1.1),
-    body(circle(23, 36, 6.6), {
-      box: [16.4, 29.4, 29.6, 42.6],
-      wash: "prussian",
-      hatch: { from: 62, cross: 70 },
-      stipple: 3.4,
-    }),
-    body(circle(36, 36, 6.6), {
-      box: [29.4, 29.4, 42.6, 42.6],
-      wash: "prussian",
-      hatch: { from: 75, cross: 82 },
-      stipple: 3.4,
-    }),
-    dot(23, 36, 1.7),
-    dot(36, 36, 1.7),
-    stroke("M28.4 33.8c.9-.7 2.3-.7 3.2 0M28.4 38.2c.9.7 2.3.7 3.2 0", 1.5),
-  ],
 };
+
+/** L'alliance : la bannière sur sa hampe, deux cellules qui se tiennent. Un bouton de Plus. */
+export const ALLIANCE_GLYPH: readonly Layer[] = [
+  stroke("M8.6 45V5.4", 2.4),
+  dot(8.6, 3.8, 1.8),
+  stroke("M5 45h7.4", 1.8),
+  body("M9.6 7c6-2.4 12 2 18 0s8-1.2 11-.2l-4.4 6.8 4.4 6.8c-3-1-5-.8-11 .2s-12-2.4-18 0z", {
+    wash: "prussian",
+    hatch: { from: 48, cross: 58 },
+  }),
+  stroke("M27.6 7.2c-.6 4.2-.6 9.2 0 13.4", 0.9),
+  body(circle(18.6, 13.4, 3.2), { line: 1.3 }),
+  dot(18.6, 13.4, 1.1),
+  body(circle(23, 36, 6.6), {
+    box: [16.4, 29.4, 29.6, 42.6],
+    wash: "prussian",
+    hatch: { from: 62, cross: 70 },
+    stipple: 3.4,
+  }),
+  body(circle(36, 36, 6.6), {
+    box: [29.4, 29.4, 42.6, 42.6],
+    wash: "prussian",
+    hatch: { from: 75, cross: 82 },
+    stipple: 3.4,
+  }),
+  dot(23, 36, 1.7),
+  dot(36, 36, 1.7),
+  stroke("M28.4 33.8c.9-.7 2.3-.7 3.2 0M28.4 38.2c.9.7 2.3.7 3.2 0", 1.5),
+];

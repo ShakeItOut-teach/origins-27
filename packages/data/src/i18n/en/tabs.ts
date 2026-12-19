@@ -17,7 +17,7 @@ export const enTabs = {
   "rub.chart.ocean": "The ocean",
   "rub.events": "Events",
   "rub.calendar": "Calendar",
-  "rub.cell": "Cell",
+  "rub.cell": "Evolutions",
   "rub.troops": "Troops",
   "rub.genes": "Genes",
   "rub.companion": "Companion",
@@ -75,4 +75,9 @@ export const enTabs = {
   "gesture.glyphName": "Icon name read by holding a finger on it",
   "gesture.railTuto": "Current tutorial opened, on the left",
   "gesture.railEvents": "Events opened, on the left",
+  "tab.heroes": "Heroes",
+  "tab.stories": "Stories",
+  "tab.more": "More",
+  "rub.slide": "The slide",
+  "rub.alliance": "Alliance",
 } as const satisfies Record<keyof typeof frTabs, string>;

@@ -45,7 +45,9 @@ import { noteMove } from "./game/noteMove";
 import { strikeNoteKey } from "./game/eventNames";
 import { ALARM_FLASH_MS, screenAlarm } from "./game/attack";
 import {
+  isAlliancePart,
   moveTo,
+  onSlide,
   readsReports,
   rubricsOf,
   rubricsWaiting,
@@ -306,6 +308,8 @@ export function App({
   const here = settlePlace(place, tabsContext);
   const choosing = useFirstRowChoice(state, here, show("mutationChoice")) && !news.shown;
   const onMap = here.tab === "map" && here.rubric === "chart";
+  /** La lame est sous les yeux : la cellule ouverte, hors de ses rubriques d'évolution. */
+  const slideShown = onSlide(here);
   /** Ouvre un onglet, à la rubrique voulue ou à celle qu'on y lisait ; compte le geste (C-17). */
   function go(tab: Tab, rubric?: Rubric): void {
     const move = moveTo(here, memory, { tab, rubric }, tabsContext);
@@ -318,7 +322,8 @@ export function App({
   // Les fils d'alliance : lus quand on regarde l'alliance, ou les rivaux depuis l'océan.
   const { feeds, refresh: refreshFeeds } = useFeeds(
     community,
-    here.tab === "alliance" || (here.tab === "rivals" && state.tier >= BALANCE.ocean.tier),
+    isAlliancePart(here.rubric) ||
+      ((here.rubric === "rivals" || here.tab === "stories") && state.tier >= BALANCE.ocean.tier),
   );
   // Les chemins vers un bâtiment (ADR 0125) : le toucher mène à sa page, sous son bandeau
   // d'arrivée, ou à sa fiche ; la fiche s'ouvre sur la cellule, depuis n'importe quelle page.
@@ -327,7 +332,9 @@ export function App({
   const openResearch = (next: ResearchPart): void => {
     setSelected(null);
     setAdvancedOpen(false);
-    go("evolve", next);
+    // Le compagnon est dans Héros ; les autres recherches, sous la lame (ADR 0134).
+    if (next === "companion") go("heroes", next);
+    else go("cell", next);
   };
   // Les tutos (ADR 0068) : un tuto commence quand rien d'autre n'est ouvert.
   const sheetOpen =
@@ -560,7 +567,7 @@ export function App({
           state={state}
           lang={lang}
           place={here}
-          rubrics={here.tab === "cell" ? [] : rubricsHere}
+          rubrics={rubricsHere}
           waiting={rubricWaiting}
           onRubric={(rubric) => {
             go(here.tab, rubric);
@@ -617,9 +624,9 @@ export function App({
         )}
 
         <section
-          className={`lens lens-cell${newborn ? " is-newborn" : ""}${here.tab === "cell" ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
+          className={`lens lens-cell${newborn ? " is-newborn" : ""}${slideShown ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
         >
-          {here.tab !== "cell" && (
+          {!slideShown && (
             <button
               type="button"
               className="lens-back"
@@ -637,7 +644,7 @@ export function App({
           {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
           <CellSlots state={state} lang={lang} onPick={arrived.touch} />
         </section>
-        {here.tab === "cell" && (
+        {slideShown && (
           <>
             <p className="lens-caption" data-testid="cell-caption">
               {t("label.cellFigure")}

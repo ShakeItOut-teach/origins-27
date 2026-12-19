@@ -57,8 +57,8 @@ function leaveAndComeBack(): (OrganelleId | null)[] {
     });
     seen[step] = arrival.id;
     if (step === 0) arrival.touch("wall");
-    if (step === 1) here = { tab: "quests", rubric: "quests" };
-    if (step === 2) here = { tab: "rivals", rubric: "defense" };
+    if (step === 1) here = { tab: "heroes", rubric: "quests" };
+    if (step === 2) here = { tab: "stories", rubric: "defense" };
     if (step < 3) setStep(step + 1);
     return null;
   };
@@ -70,7 +70,7 @@ describe("le hook du toucher des bâtiments (ADR 0125)", () => {
   it("la Paroi touchée mène à la défense, et son bandeau s'y montre", () => {
     expect(arrivedWith("wall")).toEqual({
       shown: "wall",
-      here: { tab: "rivals", rubric: "defense" },
+      here: { tab: "stories", rubric: "defense" },
       opened: [],
     });
   });

@@ -40,13 +40,14 @@ const page = (id: OrganelleId, context = allied, level = 3) => buildingPage(id, 
 
 describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
   it("chaque bâtiment bâti mène à sa première page ouverte", () => {
-    expect(page("plasmid")).toEqual({ tab: "evolve", rubric: "cell" });
-    expect(page("reticulum")).toEqual({ tab: "evolve", rubric: "troops" });
-    expect(page("symbiosome")).toEqual({ tab: "evolve", rubric: "companion" });
-    expect(page("junctions")).toEqual({ tab: "alliance", rubric: "news" });
-    expect(page("wall")).toEqual({ tab: "rivals", rubric: "defense" });
-    expect(page("receptor")).toEqual({ tab: "rivals", rubric: "rivals" });
-    expect(page("vacuole")).toEqual({ tab: "quests", rubric: "stock" });
+    // Les pages ont changé d'onglet avec les cinq onglets (ADR 0134), pas de bâtiment.
+    expect(page("plasmid")).toEqual({ tab: "cell", rubric: "cell" });
+    expect(page("reticulum")).toEqual({ tab: "cell", rubric: "troops" });
+    expect(page("symbiosome")).toEqual({ tab: "heroes", rubric: "companion" });
+    expect(page("junctions")).toEqual({ tab: "more", rubric: "news" });
+    expect(page("wall")).toEqual({ tab: "stories", rubric: "defense" });
+    expect(page("receptor")).toEqual({ tab: "map", rubric: "rivals" });
+    expect(page("vacuole")).toEqual({ tab: "heroes", rubric: "stock" });
   });
 
   it("les Cils, l'appareil de Golgi et le Lysosome mènent à la carte, jamais à ses autres rubriques", () => {
@@ -64,10 +65,10 @@ describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
   it("une page que le palier n'a pas ouverte n'existe pas : la suivante, ou la fiche", () => {
     // Au palier 4, le Plasmide existe, mais pas encore les évolutions : ses gènes.
     expect(page("plasmid", { tier: 4, inAlliance: false })).toEqual({
-      tab: "evolve",
+      tab: "cell",
       rubric: "genes",
     });
-    // Sans alliance, l'onglet Alliance n'existe pas.
+    // Sans alliance, les rubriques de l'alliance n'existent pas.
     expect(page("junctions", { tier: 12, inAlliance: false })).toBeNull();
     for (const id of ORGANELLE_IDS) expect(page(id, { tier: 0, inAlliance: false }), id).toBeNull();
   });
@@ -85,9 +86,9 @@ describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
       go: (tab, rubric) => went.push({ tab, rubric }),
       open: (id) => opened.push(id),
     });
-    expect(went).toEqual([{ tab: "rivals", rubric: "defense" }]);
+    expect(went).toEqual([{ tab: "stories", rubric: "defense" }]);
     expect(opened).toEqual([]);
-    expect(arrival).toEqual({ id: "wall", place: { tab: "rivals", rubric: "defense" } });
+    expect(arrival).toEqual({ id: "wall", place: { tab: "stories", rubric: "defense" } });
     expect(pendingGestures(shelf)).toEqual({ buildingToHome: 1 });
   });
 

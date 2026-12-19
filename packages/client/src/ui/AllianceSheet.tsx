@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { bannerLabel } from "../game/banner";
-import type { Rubrics } from "../game/tabs";
+import type { AlliancePart as Part } from "../game/tabs";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { PartBanners, PartShop, PartTechs } from "./AllianceParts";
@@ -23,8 +23,8 @@ import { SheetFrame } from "./SheetFrame";
 
 const RULES = BALANCE.alliance;
 
-/** Les rubriques de l'onglet Alliance (ADR 0062). */
-export type AlliancePart = Rubrics["alliance"];
+/** Les rubriques de l'alliance, rangées dans Plus (ADR 0062, ADR 0134). */
+export type AlliancePart = Part;
 
 interface Props {
   readonly state: PlayerState;

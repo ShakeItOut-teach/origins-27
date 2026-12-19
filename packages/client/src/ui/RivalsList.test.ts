@@ -63,7 +63,7 @@ describe("la liste des rivaux (ADR 0121)", () => {
     expect(nearRivals(state).some((rival) => isAlly(state, rival))).toBe(true);
     nearRivals(state).forEach((rival, index) => {
       const row = list[index] ?? "";
-      expect(row.includes('data-glyph="tab-alliance"')).toBe(isAlly(state, rival));
+      expect(row.includes('data-glyph="rubric-alliance"')).toBe(isAlly(state, rival));
     });
   });
 });
@@ -75,14 +75,14 @@ describe("la marque d'un allié ou d'un ennemi (ADR 0121)", () => {
   it("l'ennemi porte la mire des rivaux, l'allié la bannière, le neutre rien", () => {
     expect(mark("enemy")).toContain('data-glyph="rubric-rivals"');
     expect(mark("enemy")).toMatch(/role="img" aria-label="ennemi"/);
-    expect(mark("ally")).toContain('data-glyph="tab-alliance"');
+    expect(mark("ally")).toContain('data-glyph="rubric-alliance"');
     expect(mark("ally")).toMatch(/role="img" aria-label="allié"/);
     expect(mark("neutral")).toBe("");
   });
 
   it("la légende ne montre que les deux marques qui existent", () => {
     const legend = renderToStaticMarkup(createElement(RelationLegend, { lang: "fr" }));
-    expect(legend).toContain('data-glyph="tab-alliance"');
+    expect(legend).toContain('data-glyph="rubric-alliance"');
     expect(legend).toContain('data-glyph="rubric-rivals"');
     expect(legend).not.toMatch(/[Nn]eutre/);
   });

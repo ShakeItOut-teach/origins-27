@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
+import { ALLIANCE_GLYPH, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
 import { TABS } from "./tabs";
 import type { Rubric } from "./tabs";
 
 /** Toutes les rubriques des onglets (game/tabs.ts, `Rubrics`). */
 const RUBRICS: readonly Rubric[] = [
+  "slide",
   "chart",
   "events",
   "calendar",
@@ -38,10 +39,12 @@ describe("les icônes gravées des boutons (ADR 0089)", () => {
       ...RUBRICS.map((rubric) => rubricGlyph(rubric, false).layers),
       rubricGlyph("chart", true).layers,
       ...Object.values(SCREEN_GLYPHS),
+      ALLIANCE_GLYPH,
     ];
     // La langue et les vrais mots sont partis dans le menu du compte (ADR 0098) : six boutons du
     // haut, la croix qui ferme une fenêtre (ADR 0101) et le cadenas de ce qui est fermé (G-07).
-    expect(all).toHaveLength(7 + 24 + 1 + 8);
+    // Cinq onglets et vingt-cinq rubriques, la lame comprise, plus le bouton de l'alliance (ADR 0134).
+    expect(all).toHaveLength(5 + 25 + 1 + 8 + 1);
     for (const layers of all) {
       // Au moins une forme gravée (ombre, papier, contour), pas seulement des traits.
       expect(layers.some((layer) => layer.kind === "body")).toBe(true);
