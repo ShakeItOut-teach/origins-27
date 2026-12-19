@@ -13,6 +13,7 @@ import { freezeFirst } from "./freeze";
 import type { FreezeDeps } from "./freeze";
 import { json, STATUS } from "./http";
 import type { GameResponse } from "./http";
+import { heroMeasures } from "./heroMeasure";
 import { landMeasures } from "./landMeasure";
 import { chosenGenes } from "./mutationShare";
 import { plannedNotifications } from "./notify";
@@ -193,6 +194,14 @@ export async function playOrder(
   // La mesure de la terre ferme (règle C-17, ADR 0115) : deux appels au plus, sans le joueur.
   for (const added of landMeasures(body, reply)) {
     later(deps, "noter_terre", {
+      p_saison: deps.seasonId,
+      p_mesure: added.measure,
+      p_quantite: added.amount,
+    });
+  }
+  // La mesure des héros (règle C-17, ADR 0135) : sept appels au plus, sans le joueur.
+  for (const added of heroMeasures(body, reply)) {
+    later(deps, "noter_heros", {
       p_saison: deps.seasonId,
       p_mesure: added.measure,
       p_quantite: added.amount,

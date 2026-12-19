@@ -4718,6 +4718,179 @@ $$;
 set local enable_seqscan = on;
 delete from public.mesures_terre;
 
+-- 8 terdecies bis. La mesure des héros (C-17 ; ADR 0135) : chaque mesure ajoute un au nombre
+-- et sa quantité au total ; un nom mal formé ou une quantité négative sont refusés sans rien
+-- écrire ; un gardien seul lit les totaux, sans identifiant de joueur ; chaque mesure notée
+-- purge, 100 lignes au plus, les lignes des saisons plus anciennes, sans toucher à la sienne ni
+-- aux plus récentes ; les lignes partent aussi avec leur saison ; personne ne les lit ni ne les
+-- écrit sans le serveur.
+reset role;
+do $$
+declare
+  alice constant uuid := '00000000-0000-4000-8000-00000000000a';
+  bob constant uuid := '00000000-0000-4000-8000-00000000000b';
+  s_ancienne bigint;
+  s_test bigint;
+  s_recente bigint;
+  mesures jsonb;
+  lignes integer;
+begin
+  insert into public.saisons (debut, graine) values ('2002-10-01', 11) returning id into s_ancienne;
+  insert into public.saisons (debut, graine) values ('2002-11-01', 12) returning id into s_test;
+  insert into public.saisons (debut, graine) values ('2002-12-01', 13) returning id into s_recente;
+  insert into public.gardiens (joueur) values (alice) on conflict do nothing;
+  delete from public.gardiens where joueur = bob;
+  mesures := public.statistiques_heros(alice, s_test);
+  if mesures <> '{}'::jsonb then
+    raise exception 'ECHEC : une saison sans mesure ne rend pas un objet vide : %', mesures;
+  end if;
+  -- 150 lignes d'une saison plus ancienne, 1 d'une saison plus récente.
+  insert into public.mesures_heros (saison, mesure, nombre, quantite)
+  select s_ancienne, 'm' || translate(i::text, '0123456789', 'abcdefghij'), 1, 0
+  from generate_series(1, 150) i;
+  insert into public.mesures_heros (saison, mesure, nombre, quantite)
+  values (s_recente, 'hero:placed', 9, 0);
+
+  -- Chaque appel et sa vérification sont deux instructions : dans une seule, la lecture des
+  -- tables verrait l'état d'avant l'appel.
+  perform public.noter_heros(s_test, 'hero:common', 0);
+  select count(*) into lignes from public.mesures_heros m where m.saison = s_ancienne;
+  if lignes <> 50 then
+    raise exception 'ECHEC : la purge des saisons anciennes n''est pas bornée à 100 lignes : %',
+      lignes;
+  end if;
+  perform public.noter_heros(s_test, 'hero:placed', 0);
+  select count(*) into lignes from public.mesures_heros m where m.saison = s_ancienne;
+  if lignes <> 0 then
+    raise exception 'ECHEC : les mesures d''une saison ancienne restent : %', lignes;
+  end if;
+  perform public.noter_heros(s_test, 'hero:mythic', 0);
+  perform public.noter_heros(s_test, 'hero:common', 0);
+  perform public.noter_heros(s_test, 'amber:earned', 120000000);
+  perform public.noter_heros(s_test, 'amber:earned', 60000000);
+  perform public.noter_heros(s_test, 'chests:opened', 7);
+  mesures := public.statistiques_heros(alice, s_test);
+  if mesures <> '{"hero:placed": {"nombre": 1, "quantite": 0},
+      "hero:common": {"nombre": 2, "quantite": 0},
+      "hero:mythic": {"nombre": 1, "quantite": 0},
+      "amber:earned": {"nombre": 2, "quantite": 180000000},
+      "chests:opened": {"nombre": 1, "quantite": 7}}'::jsonb then
+    raise exception 'ECHEC : mesures de la saison en cours fausses ou purgées : %', mesures;
+  end if;
+  if mesures::text like '%00000000-0000-4000-8000%' then
+    raise exception 'ECHEC : les mesures des héros laissent sortir un identifiant';
+  end if;
+  mesures := public.statistiques_heros(alice, s_recente);
+  if mesures <> '{"hero:placed": {"nombre": 9, "quantite": 0}}'::jsonb then
+    raise exception 'ECHEC : la purge touche une saison plus récente : %', mesures;
+  end if;
+  mesures := public.statistiques_heros(bob, s_test);
+  if mesures is not null then
+    raise exception 'ECHEC : un compte qui n''est pas gardien lit les mesures des héros';
+  end if;
+
+  begin
+    perform public.noter_heros(s_test, 'pas une mesure', 0);
+    raise exception 'ECHEC : un nom de mesure mal formé est noté';
+  exception when raise_exception then
+    if sqlerrm <> 'mesure' then
+      raise;
+    end if;
+  end;
+  begin
+    perform public.noter_heros(s_test, 'amber:earned', -1);
+    raise exception 'ECHEC : une quantité négative est notée';
+  exception when raise_exception then
+    if sqlerrm <> 'quantite' then
+      raise;
+    end if;
+  end;
+  mesures := public.statistiques_heros(alice, s_test);
+  if mesures -> 'amber:earned' <> '{"nombre": 2, "quantite": 180000000}'::jsonb then
+    raise exception 'ECHEC : un refus écrit quand même : %', mesures;
+  end if;
+
+  delete from public.saisons z where z.id = s_test;
+  select count(*) into lignes from public.mesures_heros m where m.saison = s_test;
+  if lignes <> 0 then
+    raise exception 'ECHEC : les mesures des héros ne partent pas avec leur saison';
+  end if;
+  select count(*) into lignes from public.mesures_heros m where m.saison = s_recente;
+  if lignes <> 1 then
+    raise exception 'ECHEC : les mesures d''une autre saison sont touchées';
+  end if;
+  delete from public.saisons z where z.id in (s_ancienne, s_recente);
+end;
+$$;
+
+-- Ni un joueur ni un visiteur ne lit les mesures ou n'appelle ces fonctions sans le serveur.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
+do $$
+begin
+  begin
+    perform count(*) from public.mesures_heros;
+    raise exception 'ECHEC : un joueur lit la table des mesures des héros';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.noter_heros(1, 'hero:placed', 0);
+    raise exception 'ECHEC : un joueur note une mesure sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.statistiques_heros('00000000-0000-4000-8000-00000000000a', 1);
+    raise exception 'ECHEC : un joueur lit les mesures sans passer par le serveur';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+set local role anon;
+set local request.jwt.claims = '{"role":"anon"}';
+do $$
+begin
+  begin
+    perform count(*) from public.mesures_heros;
+    raise exception 'ECHEC : un visiteur lit la table des mesures des héros';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.noter_heros(1, 'hero:placed', 0);
+    raise exception 'ECHEC : un visiteur note une mesure des héros';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+-- Le plan (règle B-12) : les mesures d'une saison se lisent par la clé.
+reset role;
+insert into public.mesures_heros (saison, mesure, nombre, quantite)
+select z.id, m.nom, 1, 0
+from public.saisons z,
+  (values ('hero:placed'), ('hero:common'), ('amber:earned'), ('chests:opened')) m (nom)
+on conflict do nothing;
+analyze public.mesures_heros;
+set local enable_seqscan = off;
+do $$
+declare
+  s bigint;
+begin
+  select m.saison into strict s from public.mesures_heros m limit 1;
+  perform pg_temp.plan_par_index(format(
+    'select m.mesure, m.nombre, m.quantite from public.mesures_heros m where m.saison = %s', s),
+    'mesures_heros', 'mesures_heros_pkey');
+  -- La purge des saisons plus anciennes, recopiée de `noter_heros`.
+  perform pg_temp.plan_par_index(format(
+    'select v.saison, v.mesure from public.mesures_heros v where v.saison in ('
+    'select z.id from public.saisons z where z.debut < '
+    '(select c.debut from public.saisons c where c.id = %s)) '
+    'order by v.saison, v.mesure limit 100', s),
+    'mesures_heros', 'mesures_heros_pkey');
+end;
+$$;
+set local enable_seqscan = on;
+delete from public.mesures_heros;
+
 -- 8 quaterdecies. Le déménagement vers la nouvelle adresse (ADR 0132) : un code est pris OU
 -- repris, jamais les deux ; seul l'appareil attendu le prend ; une vraie partie n'est jamais
 -- écrasée ; une partie partie le reste ; seul le serveur y touche.

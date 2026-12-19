@@ -73,6 +73,10 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `landMeasure.ts` : la mesure de la terre ferme (règle C-17, ADR 0115) — après un ordre accepté
   d'un APEX, les rangs 21 lancés et les récoltes que les événements grossissent, en totaux par
   saison sans le joueur (`noter_terre`) ; un gardien les lit dans `/stats` (`statistiques_terre`).
+- `heroMeasure.ts` : la mesure des héros (règle C-17, ADR 0135) — après un ordre accepté, les
+  coffres gagnés et ouverts, les raretés obtenues, les héros mis en place, l'ambre gagnée et payée,
+  en totaux par saison sans le joueur (`noter_heros`) ; un gardien les lit dans `/stats`
+  (`statistiques_heros`).
 - `move.ts` : `/demenagement` (ADR 0132), le déménagement d'une partie vers la nouvelle adresse
   du jeu — l'ancienne adresse confie sa session, liée à l'empreinte du secret de l'appareil
   d'arrivée, contre un code à usage unique (`donner`) ; la nouvelle l'échange en présentant ce

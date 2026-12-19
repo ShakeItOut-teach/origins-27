@@ -1,0 +1,134 @@
+// La mesure des héros (règle C-17, ADR 0135) : ce que les joueurs gagnent et font de leurs héros,
+// sans les nommer. Notée après la réponse par `noter_heros`, jamais pour un ordre refusé ou rejoué.
+import { advance, createPlayer, serializeState } from "@o27/core";
+import type { GameEvent, PlayerState } from "@o27/core";
+import { HERO_RARITIES } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import { heroMeasures, rarityMeasure } from "./heroMeasure";
+import { ORDER_ID, START, setup } from "./router-setup";
+import type { OrderReply } from "./service";
+
+const AT = START + 3 * 86_400_000;
+
+function done(events: GameEvent[], replayed = false): OrderReply {
+  const state = createPlayer(42, START, AT, { worldSeed: 27, slot: 0 });
+  return {
+    status: "done",
+    outcome: { ok: true, events },
+    state,
+    ...(replayed ? { replayed: true as const } : {}),
+  };
+}
+
+const body = (order: object) => ({ orderId: ORDER_ID, order });
+
+describe("la mesure des héros", () => {
+  it("coffres gagnés et ouverts, raretés obtenues, ambre gagnée et payée", () => {
+    const events: GameEvent[] = [
+      { type: "heroChestsEarned", at: AT, count: 2 },
+      {
+        type: "heroChestOpened",
+        at: AT,
+        hero: "heros-limule",
+        cells: 0,
+        arrival: true,
+        guaranteed: false,
+      },
+      { type: "heroGained", at: AT, hero: "heros-limule", stars: 0, amber: 0 },
+      {
+        type: "heroChestOpened",
+        at: AT,
+        hero: "heros-mosasaure",
+        cells: 3,
+        arrival: false,
+        guaranteed: false,
+      },
+      { type: "heroGained", at: AT, hero: "heros-tiktaalik", stars: 0, amber: 0 },
+      { type: "heroLeveled", at: AT, hero: "heros-limule", level: 2, amber: 10 },
+      {
+        type: "huntReturned",
+        at: AT,
+        prey: "h:1:1",
+        won: true,
+        gained: 0,
+        lost: 0,
+        losses: 0,
+        cancelled: false,
+      },
+    ];
+    expect(heroMeasures(body({ type: "harvest", taps: 1 }), done(events))).toEqual([
+      { measure: "chests:earned", amount: 2 },
+      { measure: "chests:opened", amount: 2 },
+      { measure: "hero:common", amount: 1 },
+      { measure: "hero:uncommon", amount: 1 },
+      { measure: "amber:earned", amount: 5 },
+      { measure: "amber:spent", amount: 10 },
+    ]);
+  });
+
+  it("un héros mis à une place compte ; une place vidée, un refus ou un ordre rejoué, non", () => {
+    const placed = body({ type: "assignHero", slot: "defense", hero: "heros-limule" });
+    expect(heroMeasures(placed, done([]))).toEqual([{ measure: "hero:placed", amount: 1 }]);
+    const emptied = body({ type: "assignHero", slot: "defense", hero: null });
+    expect(heroMeasures(emptied, done([]))).toEqual([]);
+    expect(heroMeasures(placed, done([], true))).toEqual([]);
+    const state = createPlayer(42, START, AT, { worldSeed: 27, slot: 0 });
+    const refused: OrderReply = {
+      status: "done",
+      outcome: { ok: false, error: "locked" },
+      state,
+    };
+    expect(heroMeasures(placed, refused)).toEqual([]);
+    expect(heroMeasures(placed, { status: "invalid" })).toEqual([]);
+  });
+
+  it("chaque nom possible passe le contrôle de la base (`noter_heros`)", () => {
+    // La même forme que la contrainte de `mesures_heros` (migration 20261219000001).
+    const shape = /^[a-zA-Z]{1,20}(:[a-zA-Z]{1,20}){0,2}$/;
+    const names = [
+      "chests:earned",
+      "chests:opened",
+      "hero:placed",
+      "amber:earned",
+      "amber:spent",
+      ...HERO_RARITIES.map(rarityMeasure),
+    ];
+    for (const name of names) expect(name, name).toMatch(shape);
+  });
+});
+
+describe("la mesure des héros passe par le serveur", () => {
+  /** Un joueur du palier 4 dont la première tâche du jour est faite, pas encore réclamée. */
+  function ready(now: number): unknown {
+    const base = createPlayer(42, START, START, { worldSeed: 27, slot: 0 });
+    const started = advance({ ...base, tier: 4 }, now).state;
+    const items = started.quests?.items ?? [];
+    const first = items[0];
+    if (first === undefined) throw new Error("quête attendue");
+    const state: PlayerState = {
+      ...started,
+      quests: {
+        day: started.quests?.day ?? 0,
+        items: [{ ...first, progress: first.target }, ...items.slice(1)],
+      },
+    };
+    return JSON.parse(serializeState(state)) as unknown;
+  }
+
+  it("une tâche réclamée note son coffre de héros, une seule fois", async () => {
+    const t = setup();
+    t.time.now = AT;
+    t.states.set("joueur-1", { etat: ready(AT), version: 1 });
+    const claim = body({ type: "claimQuest", index: 0 });
+    const reply = await t.post("ordre", claim);
+    expect(reply.body).toMatchObject({ status: "done", outcome: { ok: true } });
+    await t.settle();
+    expect(t.db.argsOf("noter_heros")).toEqual([
+      { p_saison: 1, p_mesure: "chests:earned", p_quantite: 1 },
+    ]);
+    // Rejoué : rien de plus.
+    await t.post("ordre", claim);
+    await t.settle();
+    expect(t.db.argsOf("noter_heros")).toHaveLength(1);
+  });
+});

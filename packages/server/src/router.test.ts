@@ -651,6 +651,7 @@ describe("/stats", () => {
     t.db.answer("statistiques_alliances", () => ({ messages7j: 2 }));
     t.db.answer("statistiques_cloture", () => ({ figees: 4 }));
     t.db.answer("statistiques_terre", () => ({ landRank: { nombre: 2, quantite: 0 } }));
+    t.db.answer("statistiques_heros", () => ({ "chests:opened": { nombre: 5, quantite: 30 } }));
     t.db.answer("statistiques_gestes", () => [
       { jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 },
     ]);
@@ -683,6 +684,7 @@ describe("/stats", () => {
           alliances: { messages7j: 2 },
           cloture: { figees: 4 },
           terre: { landRank: { nombre: 2, quantite: 0 } },
+          heros: { "chests:opened": { nombre: 5, quantite: 30 } },
           gestes: [{ jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 }],
           notifications: NOTIFY_STATS,
           demenagements: { donne: 3, parti: 2, conflit: 1 },
@@ -700,6 +702,8 @@ describe("/stats", () => {
     ]);
     // La terre ferme (ADR 0115) : les mesures de la saison.
     expect(t.db.argsOf("statistiques_terre")).toEqual([{ p_joueur: "joueur-1", p_saison: 1 }]);
+    // Les héros (ADR 0135) : les mesures de la saison.
+    expect(t.db.argsOf("statistiques_heros")).toEqual([{ p_joueur: "joueur-1", p_saison: 1 }]);
     // Les gestes ne dépendent pas de la saison : des totaux par jour.
     expect(t.db.argsOf("statistiques_gestes")).toEqual([
       { p_joueur: "joueur-1", p_aujourdhui: "2027-01-04" },
@@ -722,6 +726,7 @@ describe("/stats", () => {
         alliances: null,
         cloture: null,
         terre: null,
+        heros: null,
         gestes: [{ jour: "2027-01-04", palier: 0, geste: "goTo", nombre: 4 }],
         notifications: NOTIFY_STATS,
         demenagements: { donne: 3, parti: 2, conflit: 1 },
@@ -744,6 +749,7 @@ describe("/stats", () => {
     u.db.fail("statistiques_alliances", failure);
     u.db.fail("statistiques_cloture", failure);
     u.db.fail("statistiques_terre", failure);
+    u.db.fail("statistiques_heros", failure);
     u.db.fail("statistiques_gestes", failure);
     u.db.fail("lire_stats_notifications", failure);
     u.db.fail("lire_stats_demenagements", failure);
@@ -757,12 +763,13 @@ describe("/stats", () => {
         alliances: null,
         cloture: null,
         terre: null,
+        heros: null,
         gestes: null,
         notifications: null,
         demenagements: null,
       },
     });
-    expect(u.logs).toEqual(Array.from({ length: 8 }, () => failure));
+    expect(u.logs).toEqual(Array.from({ length: 9 }, () => failure));
   });
 
   it("une erreur de la base : 500 { error: server }", async () => {

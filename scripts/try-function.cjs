@@ -104,7 +104,10 @@ async function main() {
     noter_mutation: () => null,
     // La mesure de la terre ferme (C-17, ADR 0115) : des totaux par saison, sans le joueur.
     noter_terre: () => null,
+    noter_heros: () => null,
     statistiques_terre: () => (guardian ? { landRank: { nombre: 2, quantite: 0 } } : null),
+    // La mesure des héros (C-17, ADR 0135) : des totaux par saison, sans le joueur.
+    statistiques_heros: () => (guardian ? { "chests:opened": { nombre: 3, quantite: 12 } } : null),
     lire_parts_mutations: () => ({ "": 25, thickWall: 10, nePasLire: 3 }),
     // Les notifications (QV-20) : la clé du serveur gardée au premier besoin, un abonnement.
     prevoir_notifications: () => null,
@@ -701,7 +704,8 @@ async function main() {
       open.body.stats.alliances?.messages7j === 2 &&
       open.body.stats.gestes?.[0]?.nombre === 4 &&
       open.body.stats.cloture?.figees === 4 &&
-      open.body.stats.terre?.landRank?.nombre === 2,
+      open.body.stats.terre?.landRank?.nombre === 2 &&
+      open.body.stats.heros?.["chests:opened"]?.quantite === 12,
     open,
   );
 
