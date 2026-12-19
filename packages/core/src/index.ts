@@ -238,7 +238,7 @@ export { crisisFamily, crisisKind, crisisOf, crisisPercent, crisisRate } from ".
 export { birthUpkeep, isFull, netRate, nextEnergyIn } from "./reserves";
 export type { BirthUpkeep } from "./reserves";
 export type { Crisis, CrisisPhase } from "./crisis";
-export { speciesOf } from "./species";
+export { speciesOf, type Species } from "./species";
 export { museumPlate, seasonOver } from "./museum";
 export { seasonRankKey, seasonResult } from "./season-result";
 export type { SeasonPlace, SeasonResult } from "./season-result";
@@ -254,7 +254,6 @@ export type {
 export type { MuseumPlate } from "./museum";
 export { apexArrivals, apexLineage, apexNeeds, apexOffer, onLand } from "./apex";
 export type { ApexOffer } from "./apex";
-export type { Species } from "./species";
 export {
   contestBoard,
   contestProgress,
