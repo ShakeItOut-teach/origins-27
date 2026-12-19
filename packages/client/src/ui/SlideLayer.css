@@ -67,7 +67,7 @@
 
 /* Pas encore bâti : l'esquisse pâle, cerclée de pointillés (G-07). */
 .slide-organelle:not(.is-built, .is-building) .slide-disc {
-  outline: 1.5px dashed var(--slide-dash);
+  outline: 1px dashed var(--text-soft);
 }
 
 .slide-organelle:not(.is-built, .is-building) .slide-gravure,
@@ -81,7 +81,8 @@
   clip-path: inset(calc((1 - var(--done, 0)) * 100%) 0 0 0);
 }
 
-/* Les pastilles posées sur la lame claire : sombres, le texte clair ; elles ne flottent pas (G-51). */
+/* Les pastilles posées sur l'eau de la lame : un panneau au filet, le texte clair ; elles ne flottent
+   pas (G-51). */
 .slide-level,
 .slide-timer,
 .slide-queued,
@@ -89,8 +90,9 @@
   position: absolute;
   z-index: 1;
   padding: var(--space-1);
+  border: var(--line);
   border-radius: var(--radius-pill);
-  background: var(--slide-pill);
+  background: var(--panel);
   color: var(--text);
   font-family: var(--font-number);
   font-weight: 500;
@@ -127,11 +129,14 @@
   font-weight: 400;
 }
 
-/* Visé par le prochain pas : l'anneau signature, qui respire doucement, et son nom dessous. */
+/*
+ * Visé par le prochain pas : l'anneau signature, qui respire doucement, et son nom dessous. Il reste
+ * dans la case de l'organite : le minuteur ou la pastille d'un voisin ne le touche pas (F-10).
+ */
 .slide-organelle.is-aimed::before {
   content: "";
   position: absolute;
-  inset: calc(-1 * var(--space-1));
+  inset: 0;
   padding: 2px;
   border-radius: 50%;
   background: var(--signature);

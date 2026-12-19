@@ -76,7 +76,7 @@ import { BuildingNote } from "./ui/BuildingNote";
 import { ResourceIcon } from "./ui/icons";
 import { OrganelleGlyph } from "./ui/OrganelleGlyph";
 import { MapView, MutationChoice } from "./ui/OnDemandViews";
-import { CellGravure } from "./ui/CellGravure";
+import { CellLive } from "./ui/CellLive";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
 import { sheetShape } from "./game/sheetShape";
@@ -610,7 +610,7 @@ export function App({
                 }}
               />
             )}
-            <CellGravure state={state} label={t("label.cell")} onTap={tap} />
+            <CellLive {...{ state, creature, lang }} label={t("label.cell")} onTap={tap} />
             {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
             <CellSlots state={state} lang={lang} onPick={arrived.touch} />
           </section>

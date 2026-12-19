@@ -1,24 +1,21 @@
 /*
- * Le prochain pas (ADR 0134, 0140) : une carte de la nuit sous la lame, bordée d'un fin trait du
- * dégradé signature (l'action précieuse, charte § 3) ; le pictogramme de l'organite dans son rond,
- * l'étiquette « Prochain pas » en capitales, ce qu'il propose, et le chevron qui dit qu'on y va.
+ * Le prochain pas (ADR 0134, 0140) : un bouton discret (G-10) sous la lame, transparent, le texte
+ * clair ; son filet est le dégradé signature, parce que c'est l'action précieuse (charte § 3).
+ * Dedans, le pictogramme de l'organite dans son rond, l'étiquette « Prochain pas » en capitales, ce
+ * qu'il propose, et le chevron qui dit qu'on y va. La pilule, l'appui et l'état éteint viennent de
+ * la sorte (`.button`, `.button-quiet`).
  */
-.next-step {
+.button.next-step {
   position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
   width: min(100%, 560px);
   min-height: 64px;
-  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
   border: 0;
-  border-radius: var(--radius);
-  background: var(--panel);
-  color: var(--text);
-  font-family: var(--font-text);
+  font-weight: 400;
   text-align: left;
-  cursor: pointer;
-  transition: transform var(--dur-press) var(--ease-precise);
 }
 
 /* La bordure signature : le dégradé, évidé en son milieu. */
@@ -33,10 +30,6 @@
     var(--mask-fill) content-box exclude,
     var(--mask-fill);
   pointer-events: none;
-}
-
-.next-step:active {
-  transform: translateY(1px);
 }
 
 .next-step:focus-visible {

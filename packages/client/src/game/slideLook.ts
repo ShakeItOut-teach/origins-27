@@ -157,17 +157,6 @@ export function stainOf(stain: Stain): CSSProperties {
 }
 
 /** Les zones de la carte, des Abysses à la terre ferme : chacune a sa lumière sous la lame. */
-const ZONE_FIELDS = 5;
-
-/**
- * La lumière de la zone sous la lame (ADR 0140) : le champ du microscope prend la teinte de la
- * zone où vit la cellule ; hors de la carte, celle de la zone la plus proche.
- */
-export function fieldOf(zone: number): CSSProperties {
-  const index = Math.min(ZONE_FIELDS - 1, Math.max(0, Math.floor(zone)));
-  return { "--slide-field": `var(--slide-field-${String(index)})` } as CSSProperties;
-}
-
 /** Le lavis d'un organite changé : « d'origine » (`null`) l'efface. */
 export function withWash(look: SlideLook, id: OrganelleId, pigment: PigmentId | null): SlideLook {
   const kept = Object.entries(look.wash).filter(([one]) => one !== id);

@@ -4,7 +4,7 @@ import { useContext } from "react";
 import { SLOT_POSITION } from "../cell/slots";
 import { cellSlots } from "../game/cellSlots";
 import { nextStep } from "../game/slideSteps";
-import { formatDuration, translate } from "../game/text";
+import { formatTimer, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { NucleusMenuContext, NucleusMenuShown, menuTrigger } from "../game/nucleusMenu";
 import { isVisible } from "../game/unlock";
@@ -51,7 +51,7 @@ export function CellSlots({ state, lang, onPick }: Props) {
         }}
       >
         {slot.endsAt !== null && timers ? (
-          <span className="cell-core-timer">{formatDuration(slot.endsAt - state.now, lang)}</span>
+          <span className="cell-core-timer">{formatTimer(slot.endsAt - state.now, lang)}</span>
         ) : (
           // Un niveau qui change remonte l'étiquette : elle sursaute.
           <span key={slot.level} className="cell-core-level" data-testid="nucleus-level">

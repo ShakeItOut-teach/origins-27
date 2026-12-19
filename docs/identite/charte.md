@@ -142,7 +142,8 @@ fait (§ 7), jamais à l'interface.
 | Étiquette             | Petite pilule au filet, chiffres en Plex Mono (« Niv. 2 »).                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Bande de l'attaque    | Une attaque annoncée (ADR 0102) : une rangée sous les pastilles, sur chaque écran. Panneau bordé d'un filet corail, l'icône d'alerte au trait en corail, « Une attaque approche », le temps qui reste en Plex Mono. Un toucher ouvre l'océan centré sur la cellule et sa fiche.                                                                                                                                                                                                           |
 | Focus                 | Au clavier, un contour de 2 px en accent (`--accent`), décalé de 2 px.                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| Planche noire         | Un reste de l'Atlas, écart compté jusqu'au lot qui refait sa vue (§ 7) : le disque où vit encore la cellule (jusqu'au lot Cellule), la goutte et l'océan (jusqu'au lot Carte), dessinés par le code. Sans couronne graduée ni double filet. Sous la cellule, sa légende : « Fig. 1. — Votre cellule, vue au microscope. » Aucun écran neuf n'en pose une.                                                                                                                                 |
+| Lame                  | Là où vit la cellule (ADR 0140) : une eau sombre (`--slide-water`), bordée d'un seul filet, sans verre ni grille. Dessus, le nom latin de l'espèce en italique, la zone en capitales serrées. Au milieu, la cellule dessinée par le jeu ; autour, les organites détourés. Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. · 10 µm ».                                                                                                                                  |
+| Planche noire         | Un reste de l'Atlas, écart compté jusqu'au lot Carte, qui la refait (§ 7) : le disque de la goutte et de l'océan, dessinés par le code. Sans couronne graduée ni double filet. Aucun écran neuf n'en pose une.                                                                                                                                                                                                                                                                            |
 
 ## 7. Illustration : le monde gravé
 
@@ -159,8 +160,8 @@ lot). **La cellule, elle, est dessinée par le jeu**, en direct.
 les planches d'APEX du film, et, jusqu'à leur lot, la goutte, l'océan et le coffre champignon)
 suit les règles de dessin qui suivent. Elles ne touchent jamais l'interface (parties 3 à 6), et
 la planche noire autour des dessins est un reste de l'Atlas, écart compté jusqu'au lot qui refait
-chaque vue : Cellule pour la planche de la cellule, Carte pour la goutte, l'océan et les cellules
-filles en route, Héros et coffres pour le coffre. Dans l'ordre où le code dessine :
+chaque vue : Carte pour la goutte, l'océan et les cellules filles en route, Héros et coffres pour
+le coffre. La cellule, elle, vit sur la lame (§ 6, ADR 0140). Dans l'ordre où le code dessine :
 
 1. **Le trait d'ombre** : la forme en encre, décalée de 2 px vers le bas à droite.
 2. **Le papier** : la forme remplie couleur papier, qui cache ce qui est derrière.
@@ -303,27 +304,22 @@ leur légende « Fig. 1. — », « Fig. 2. — ». Ce sont des gravures faites 
 originaux sont hors du dépôt, dans `media\charte-chatgpt\`. Avant d'entrer dans le jeu, une
 figure est nettoyée : fond retiré, liserés de couleur effacés sur le bord, recadrée, 400 × 400
 points en WebP, dans `packages/client/public/figures/`. Elle n'est chargée qu'à l'ouverture de
-sa page, jamais au premier chargement (règle F-15).
+sa page, jamais au premier chargement (règle F-15). La cellule du jeu, elle, reste toujours
+dessinée en direct : une image ne la remplace jamais (le propriétaire, le 19/12/2026 : « je
+préfère l'ancienne cellule que celle proposée » ; ADR 0140).
 
-**La cellule du joueur sur la lame** (ADR 0140, qui défait ici la règle « dessinée en direct »).
-Au centre de la lame, la cellule est la gravure de son stade, faite par le propriétaire : bactérie,
-eucaryote, colonie, pluricellulaire, selon la zone (des Abysses à la terre ferme, comme le
-prototype v3). Fond retiré, 400 points de large en WebP (de 26 à 50 Ko), dans
-`packages/client/public/cellules/` (chemin dans `src/game/cellGravure.ts`), chargée à part du
-premier écran. Le pigment du joueur la lave, sans mélange de couleurs. Elle respire lentement, sans
-jamais grossir, et frissonne quand on la touche. La cellule dessinée en direct (PixiJS) ne reste
-que sur l'écran de la saison finie (`ui/ClosedSeason.tsx`).
+**La cellule du joueur sur la lame** (ADR 0140). Au centre de la lame, sur les 4 × 4 cases du
+milieu, la cellule dessinée par le jeu (`cell/draw.ts`), à la teinte du joueur, sans cercle
+gradué autour (§ 2). Elle respire, ses cils ondulent ; touchée, elle récolte et frissonne, une fois
+(`ui/CellLive.tsx`).
 
-**La lame elle-même** (ADR 0140) est un objet du monde, pas un panneau : un verre posé sur la
-lumière du microscope. La lumière prend la teinte de la zone (`--slide-field-0` à
-`--slide-field-4`), plus sombre vers le bord ; le fond choisi par le joueur est une coloration de
-laboratoire posée par-dessus (`--slide-gram`, `--slide-methylene`, `--slide-eosin`). Le verre a son
-biseau (`--slide-bevel`) et son reflet (`--slide-glass`). L'étiquette est dépolie
-(`--slide-label`), le nom latin à l'encre, en italique, dans la police du texte. La grille gravée
-d'une cellule de comptage : trois traits serrés à chaque case, un trait fin au quart (`--slide-grid`) ;
-c'est un dessin de la lame, pas un filet d'interface. Ce qui est posé sur cette lame claire
-(niveau, minuteur, « en file », le nom de l'organite visé) se lit sur une pastille sombre
-(`--slide-pill`).
+**La lame elle-même** (ADR 0140) : une eau sombre (`--slide-water`), la nuit de la charte teintée
+de mer, un peu plus claire au milieu ; le propriétaire l'a préférée à la lame claire, et a écarté
+le quadrillage (« le quadrillage n'est qu'une surcouche du fond pas fofolle »). Ni verre, ni
+biseau, ni grille : un seul filet la borde. Le fond choisi par le joueur est une coloration de
+laboratoire posée sur l'eau (`--slide-gram`, `--slide-methylene`, `--slide-eosin`). Ce qui s'y
+lit (niveau, minuteur, « en file », le nom de l'organite visé) est une étiquette : une pilule sur
+`--panel`, au filet.
 
 **Les cartes** (la goutte, l'océan) restent des planches noires, avec les règles de l'Atlas
 ci-dessous, jusqu'au lot Carte, qui les refait :
@@ -388,7 +384,6 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
   | Un coffre qui s'ouvre            | 0,85 s | `--dur-chest`       | le chapeau se soulève, puis les gains montent un par un (jusqu'au lot Héros et coffres)                 |
   | Une victoire                     | 1,2 s  | `--dur-victory`     | la note paraît, bordée de son seul filet vert, puis le texte paraît                                     |
   | Le cadre d'un tuto qui respire   | 1,6 s  | `--dur-tuto-breath` | le cadre du tuto pâlit puis revient, sans fin, sans grossir (ADR 0092)                                  |
-  | La cellule qui respire           | 5,5 s  | `--dur-breathe`     | la gravure de la cellule se resserre d'un souffle (97,5 %) puis revient, sans fin (ADR 0140)            |
   | La cellule touchée qui frissonne | 0,7 s  | `--dur-shiver`      | elle penche de 2° d'un côté, puis de l'autre, et se repose, une fois (ADR 0140)                         |
   | Un organite qui flotte           | 6,5 s  | `--dur-float`       | sa gravure glisse de 2 points et tourne d'un degré, chacun à son rythme, sans fin (ADR 0140)            |
   | L'anneau du prochain pas         | 1,8 s  | `--dur-aim`         | l'anneau signature de l'organite visé pâlit puis revient, sans fin (ADR 0140)                           |
@@ -462,7 +457,7 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 | En-tête et pastilles                  | `packages/client/src/ui/Counters.tsx`, `ui/SeasonDay.tsx`                                             |
 | Barre des onglets et portes de Plus   | `packages/client/src/ui/TabBar.tsx`, `ui/MoreDoors.tsx`, `game/tabs.ts`                               |
 | Figures gravées des pages             | `packages/client/public/figures/` (originaux dans `media\charte-chatgpt\`, hors du dépôt)             |
-| Dessin de la cellule dans le jeu      | `packages/client/src/cell/draw.ts`                                                                    |
+| Dessin de la cellule dans le jeu      | `packages/client/src/cell/draw.ts`, sur la lame par `ui/CellLive.tsx` (ADR 0140)                      |
 | Dessin des cartes dans le jeu         | `packages/client/src/cell/MapCanvas.tsx`, `OceanCanvas.tsx`, `oceanLife.ts`                           |
 | Teintes de la planche noire (PixiJS)  | `packages/client/src/cell/plate.ts`                                                                   |
 | Pictogrammes des organites            | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                         |
@@ -578,10 +573,11 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   ADR 0116), l'étiquette se pose à côté d'elle, pas au coin, pour ne pas la couvrir (accord du
   propriétaire : « Oui, à côté »). — _Machine (`ui/TroopGlyph.test.ts`) ; Gardien._
 - **G-07 — Toujours les mêmes états, dits de la même façon.** Actif ou choisi : le fond se lève
-  (`--raised`) et l'icône passe à l'accent ; sur la planche, le filet passe à l'os ; sur la lame
-  claire, un seul anneau à l'accent (ADR 0140). Verrouillé : le
-  cadenas au trait et un filet en pointillé. En cours : le minuteur en Plex Mono. Prêt : le point
-  or. Un état ne se dit jamais par la couleur seule. — _Gardien._
+  (`--raised`) et l'icône passe à l'accent ; sur la planche, le filet passe à l'os ; sur la lame,
+  un seul anneau à l'accent (ADR 0140). Verrouillé : le cadenas au trait et un filet en pointillé.
+  En cours : le minuteur en Plex Mono ; sur la lame, d'une seule unité (« 12 min »), pour tenir sous
+  son organite. Prêt : le point or sur un onglet ; sur une case du tableau de la lame, le « + »
+  sombre sur l'or (ADR 0140). Un état ne se dit jamais par la couleur seule. — _Gardien._
 - **G-08 — Jamais une icône retouchée à la main.** Une icône au trait est dessinée une fois, dans
   `ui/LineIcon.tsx` : grille de 24, trait de 1,5, bouts et angles ronds, sans remplissage, la
   couleur du texte qui la porte. Une gravure garde ses mesures calculées par `engrave.ts`
@@ -805,7 +801,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-50 — Toujours une durée et une courbe des jetons** (`--dur-*`, `--ease-*`, § 8). Jamais une
   durée écrite en chiffres. — _Machine, à construire._
 - **G-51 — Ce qui bouge** : la vie (la cellule respire, les cils ondulent, le cytoplasme tourne, les
-  cellules filles nagent), les retours (un bouton, un gain, un niveau, un coffre), un seul appel à la
+  organites flottent sur la lame, les cellules filles nagent), les retours (un bouton, un gain, un niveau, un coffre), un seul appel à la
   fois (le cadre du tuto). **Ce qui ne bouge jamais** : un texte qu'on lit, un chiffre (sauf un
   sursaut quand il change), un bouton au repos, la barre des onglets, l'écran entier. — _Gardien._
 - **G-52 — Jamais de rebond, de clignotement, de zoom (rien ne grossit), de flash, de tremblement

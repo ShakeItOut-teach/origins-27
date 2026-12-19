@@ -6,7 +6,7 @@ import { useScrollHold } from "../game/scrollHold";
 import type { DragHandlers } from "../game/useSlideDrag";
 import { gravureUrl } from "../game/slideGravure";
 import type { Spot } from "../game/slideLayout";
-import { formatDuration, translate } from "../game/text";
+import { formatTimer, translate } from "../game/text";
 import type { Lang } from "../game/text";
 
 interface Props {
@@ -69,7 +69,7 @@ function Marks(props: Props) {
   return (
     <>
       {slot.endsAt !== null && props.timers && (
-        <span className="slide-timer">{formatDuration(slot.endsAt - props.now, lang)}</span>
+        <span className="slide-timer">{formatTimer(slot.endsAt - props.now, lang)}</span>
       )}
       {slot.level > 0 && slot.endsAt === null && (
         // Un niveau qui change remonte l'étiquette : elle sursaute.

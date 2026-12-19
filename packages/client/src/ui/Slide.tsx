@@ -15,7 +15,7 @@ import { isVisible } from "../game/unlock";
 import { noteGesture } from "../game/gestures";
 import type { SlideLook } from "../game/slideLook";
 import { useSlideDrag } from "../game/useSlideDrag";
-import { ARRANGE_OPENS_WITH, fieldOf, stainOf } from "../game/slideLook";
+import { ARRANGE_OPENS_WITH, stainOf } from "../game/slideLook";
 import { PigmentPicker } from "./PigmentPicker";
 import { SlideLayer, SlideTools } from "./SlideParts";
 import "./Slide.css";
@@ -44,9 +44,8 @@ const onRing = (slot: SlotLook): slot is SlotLook & { readonly id: Movable } =>
   slot.id !== "nucleus";
 
 /**
- * La lame de microscope (ADR 0134, 0140) : un verre posé sur la lumière de la zone, la grille d'une
- * cellule de comptage, la gravure de la cellule au milieu, ses organites détourés autour, dans
- * l'eau ; l'étiquette porte le nom latin de l'espèce et la zone. Elle est là dès le premier
+ * La lame de microscope (ADR 0134, 0140) : une eau sombre, la cellule dessinée par le jeu au milieu,
+ * ses organites détourés autour ; dessus, le nom latin de l'espèce et la zone. Elle est là dès le premier
  * toucher ; les organites la rejoignent à leur palier. Un appui long
  * soulève un organite, qu'on glisse (il s'aimante à la grille, jamais par-dessus un autre) ; au
  * clavier, les flèches le déplacent (ADR 0137). Les couleurs et le fond se règlent sous la lame,
@@ -86,7 +85,7 @@ export function Slide(props: Props) {
   return (
     <section
       className={`slide${shown ? "" : " is-away"}`}
-      style={{ ...fieldOf(state.zone), ...stainOf(look.stain) }}
+      style={stainOf(look.stain)}
       aria-label={t("slide.label")}
       data-testid="slide"
     >

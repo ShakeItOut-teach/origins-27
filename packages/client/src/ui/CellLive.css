@@ -1,0 +1,27 @@
+/*
+ * Votre cellule au centre de la lame (ADR 0140) : le dessin du jeu, qui respire de lui-même.
+ * Touchée, elle frissonne : elle penche de 2° d'un côté puis de l'autre, une fois ; seule la
+ * transformation bouge (G-54), rien ne grossit (G-52).
+ */
+.cell-live {
+  position: absolute;
+  inset: 0;
+}
+
+.cell-live.is-shivering {
+  animation: cell-shiver var(--dur-shiver) var(--ease-precise);
+}
+
+@keyframes cell-shiver {
+  20% {
+    transform: translateX(-2px) rotate(-2deg);
+  }
+
+  45% {
+    transform: translateX(1.5px) rotate(1.5deg);
+  }
+
+  70% {
+    transform: rotate(-0.6deg);
+  }
+}
