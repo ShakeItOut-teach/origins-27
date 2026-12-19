@@ -32,6 +32,8 @@ export const frStories = {
   "story.approach.defenseUnseen": "{name} vient vers votre cellule.",
   "story.troops": "{troop}\u00A0: {n}",
   "story.and": "{a} et {b}",
+  "story.comma": "{a}, {b}",
+  "story.troopLine": "{list}.",
   "story.clash.attack": "Votre attaque\u00A0: {a}. Sa défense\u00A0: {d}.",
   "story.clash.defense": "Son attaque\u00A0: {a}. Votre défense\u00A0: {d}.",
   "story.clash.escort": "Son attaque\u00A0: {a}. La défense de votre allié\u00A0: {d}.",

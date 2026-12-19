@@ -298,6 +298,18 @@ describe("le récit d'un combat", () => {
   it("au plus trois sortes nommées, et la sorte et l'heure en tête", () => {
     expect(troopList("fr", [])).toBe("");
     expect(troopList("fr", raidWon.defender.troops)).toBe("");
+    // Trois sortes : la virgule, le « et » et le point viennent des textes (F-07).
+    const three = [
+      { troop: "hunter", count: 4, each: 12, strong: false, lost: 0 },
+      { troop: "carrier", count: 2, each: 9, strong: false, lost: 0 },
+      { troop: "armored", count: 1, each: 20, strong: false, lost: 0 },
+    ] as const;
+    expect(troopList("fr", three)).toBe(
+      `Phagocyte${NBSP}: 4, Noctiluque${NBSP}: 2 et Dinoflagellé cuirassé${NBSP}: 1`,
+    );
+    expect(troopList("en", three)).toBe(
+      "Phagocyte: 4, Noctiluca: 2 and Armoured dinoflagellate: 1",
+    );
     expect(storyWhen("fr", "raid", "il y a 2 min")).toBe("Attaque · il y a 2 min");
     expect(storyWhen("en", "defense", "2 min ago")).toBe("Defence · 2 min ago");
   });

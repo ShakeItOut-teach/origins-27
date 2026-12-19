@@ -34,6 +34,8 @@ export const enStories = {
   "story.approach.defenseUnseen": "{name} comes towards your cell.",
   "story.troops": "{troop}: {n}",
   "story.and": "{a} and {b}",
+  "story.comma": "{a}, {b}",
+  "story.troopLine": "{list}.",
   "story.clash.attack": "Your attack: {a}. Its defence: {d}.",
   "story.clash.defense": "Its attack: {a}. Your defence: {d}.",
   "story.clash.escort": "Its attack: {a}. Your ally’s defence: {d}.",

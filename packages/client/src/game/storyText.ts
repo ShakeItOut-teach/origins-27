@@ -37,7 +37,9 @@ export function troopList(lang: Lang, troops: readonly BattleTroop[]): string {
   );
   if (parts.length < 2) return parts[0] ?? "";
   const last = parts.pop() ?? "";
-  return fillText(t("story.and"), { a: parts.join(", "), b: last });
+  // Les virgules, le « et » : tout vient des textes, rien n'est collé dans le code (F-07).
+  const head = parts.reduce((a, b) => fillText(t("story.comma"), { a, b }));
+  return fillText(t("story.and"), { a: head, b: last });
 }
 
 /** Le nom de l'autre camp, comme dans le titre du rapport. */
@@ -61,7 +63,9 @@ function approach(ctx: Ctx): string[] {
       ? fillText(t("story.approach.defenseUnseen"), { name })
       : fillText(t(`story.approach.${story.side}.${form}`), { name }),
   ];
-  if (troops.length > 0) lines.push(`${troopList(ctx.lang, troops)}.`);
+  if (troops.length > 0) {
+    lines.push(fillText(t("story.troopLine"), { list: troopList(ctx.lang, troops) }));
+  }
   const at = ctx.battle.foeAt;
   if (at !== undefined && (ctx.report.kind === "raid" || ctx.report.kind === "defense")) {
     lines.push(t(`reports.foeAt.${ctx.report.kind}`).replace("{at}", formatCoords(ctx.lang, at)));
