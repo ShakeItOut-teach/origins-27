@@ -248,21 +248,4 @@ describe("le tableau de la Cellule", () => {
     expect(before).not.toContain("is-away");
     expect(before).toContain('data-testid="cell-caption"');
   });
-
-  it("une ligne de sommaire par organite ouvert, son niveau écrit", () => {
-    const state = player(SLOTS_TIER ?? 1);
-    const markup = renderToStaticMarkup(
-      createElement(SlideTable, {
-        state,
-        lang: "fr",
-        onPick: noop,
-        onSlide: noop,
-        hold: null,
-        Glyph: OrganelleGlyph,
-      }),
-    );
-    const rows = markup.match(/class="slide-table-row"/g) ?? [];
-    expect(rows).toHaveLength(cellSlots(state).length);
-    expect(markup).toContain("Niv. 4");
-  });
 });

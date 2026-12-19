@@ -24,6 +24,7 @@ export const frSlide = {
   "slide.next.upgrade": "Améliorer\u00A0: {o}, niveau {n}",
   "slide.table": "Vos organites",
   "slide.table.queued": "{n} en file",
+  "slide.readyNow": "possible maintenant",
   "gesture.slideArrange": "Lame\u00A0: Arranger ouvert",
   "gesture.slideMove": "Lame\u00A0: organite déplacé",
   "gesture.slideWash": "Lame\u00A0: lavis changé",

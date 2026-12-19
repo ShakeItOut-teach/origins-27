@@ -26,6 +26,7 @@ export const enSlide = {
   "slide.next.upgrade": "Upgrade: {o}, level {n}",
   "slide.table": "Your organelles",
   "slide.table.queued": "{n} queued",
+  "slide.readyNow": "possible now",
   "gesture.slideArrange": "Slide: Arrange opened",
   "gesture.slideMove": "Slide: organelle moved",
   "gesture.slideWash": "Slide: wash changed",
