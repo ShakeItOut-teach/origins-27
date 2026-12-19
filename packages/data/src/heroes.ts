@@ -173,7 +173,7 @@ export const HEROES = HeroRulesSchema.parse({
       role: "defense",
       unique: { stat: "storage", percent: 5 },
     },
-    "heros-limule": { rarity: "common", role: "defense", unique: { stat: "losses", percent: -5 } },
+    "heros-limule": { rarity: "common", role: "attack", unique: { stat: "losses", percent: -5 } },
     "heros-bothriolepis": {
       rarity: "common",
       role: "defense",

@@ -3987,3 +3987,29 @@ qui affaiblit encore son armée la ferait sortir. Le récolteur (aucun pillage) 
 plus souvent (44 connexions au lieu de 29) : aucun test ne le borne, c'est le prix du choix de
 ne pas piller (ADR 0080). Un joueur qui chasse peu les prédateurs perd plus qu'avant : la
 compensation passe par leurs protéines, pas par un bonus qui grandit avec la cellule.
+
+## 2026-12-19 — La Limule devient un héros d'attaque (ADR 0139)
+
+**La décision.** Les trois héros Communs étaient des héros de défense : un nouveau joueur n'avait
+aucun héros d'attaque avant son premier Peu commun, vers le 70ᵉ coffre (question ouverte de
+l'ADR 0135). À la question « A : la Limule devient un héros d'attaque », le propriétaire a répondu
+« oui » (19/12/2026, réponse relayée mot pour mot par la session de coordination). Un seul
+changement dans `packages/data/src/heroes.ts` : le rôle de la Limule passe de `defense` à
+`attack`. Sa rareté, sa force et son bonus propre (−5 % de pertes) ne changent pas.
+
+**La mesure (Claude, 19/12/2026).** Robots `simulateHuman`, graine 7, monde 27, place 4 ; le
+présent (`HUMAN_TEN_A_DAY`) et le pilleur (six pillages par jour). Tous les tests des robots
+passent (12 fichiers, 121 tests), dont la part du héros dans la force d'un APEX
+(`tournoi.test.ts`, 10 à 25 %).
+
+| Mesure                                        | Avant (Limule en défense) | Après (Limule en attaque) |
+| --------------------------------------------- | ------------------------- | ------------------------- |
+| Présent : premier jour avec un héros offensif | 14 (Tiktaalik)            | 1 (Limule)                |
+| Présent : attaque des héros à la fermeture    | +18 % (Tiktaalik)         | +25 % (Limule)            |
+| Présent : tout au rang 20, jour               | 26                        | 26                        |
+| Pilleur : premier jour avec un héros offensif | 13 (Tiktaalik)            | 1 (Limule)                |
+| Pilleur : attaque des héros à la fermeture    | +20 %                     | +27 %                     |
+| Pilleur : tout au rang 20, jour               | 24                        | 24                        |
+
+**À surveiller.** Le robot garde la Limule, montée dès le premier jour, plutôt qu'un Peu commun
+trouvé plus tard : elle est devenue plus forte que lui. Un joueur humain pourra faire de même.

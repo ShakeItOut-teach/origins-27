@@ -82,8 +82,9 @@ describe("les coffres d'arrivée (ADR 0135)", () => {
             expect(rarity(event.hero)).toBe("common");
           }
         }
-        // Le premier héros prend sa place : un Commun garde la cellule.
-        expect(state.heroes.defense).not.toBeNull();
+        // Le premier héros prend sa place : un Commun garde la cellule, ou la Limule mène l’attaque
+        // (ADR 0139).
+        expect(state.heroes.defense ?? state.heroes.offense).not.toBeNull();
       }),
       { numRuns: 200, seed: 27 },
     );
@@ -178,16 +179,16 @@ describe("cellules, étoiles, doublons", () => {
 });
 
 describe("les places, le bonus connu (ADR 0018)", () => {
-  const limule = { ...newHeroes(), owned: { "heros-limule": OWN, "heros-megalodon": OWN } };
+  const guard = { ...newHeroes(), owned: { "heros-bothriolepis": OWN, "heros-megalodon": OWN } };
 
   it("un héros de défense ne mène pas l'attaque ; un héros quitte l'autre place s'il y était", () => {
-    const state = withHeroes(limule);
+    const state = withHeroes(guard);
     const order = (slot: "offense" | "defense", hero: HeroId | null) =>
       play(state, { type: "assignHero", slot, hero }, T0 + 1);
-    expect(order("offense", "heros-limule")).toMatchObject({ ok: false, error: "wrongSlot" });
+    expect(order("offense", "heros-bothriolepis")).toMatchObject({ ok: false, error: "wrongSlot" });
     expect(order("offense", "heros-mosasaure")).toMatchObject({ ok: false, error: "noHero" });
-    const placed = order("defense", "heros-limule");
-    expect(placed.ok && placed.state.heroes.defense).toBe("heros-limule");
+    const placed = order("defense", "heros-bothriolepis");
+    expect(placed.ok && placed.state.heroes.defense).toBe("heros-bothriolepis");
     const mixed = withHeroes({ owned: { "heros-tiktaalik": OWN }, offense: "heros-tiktaalik" });
     const moved = play(
       mixed,
@@ -203,17 +204,21 @@ describe("les places, le bonus connu (ADR 0018)", () => {
   });
 
   it("le héros en place ajoute sa force, connue d'avance, à la défense ou à l'attaque", () => {
-    const without = withHeroes(limule);
-    const guarded = withHeroes({ ...limule, defense: "heros-limule", offense: "heros-megalodon" });
-    const limulePower = heroPower("heros-limule", OWN);
+    const without = withHeroes(guard);
+    const guarded = withHeroes({
+      ...guard,
+      defense: "heros-bothriolepis",
+      offense: "heros-megalodon",
+    });
+    const guardPower = heroPower("heros-bothriolepis", OWN);
     expect(modifierPercent(guarded, "defense") - modifierPercent(without, "defense")).toBe(
-      Math.trunc(limulePower / 10),
+      Math.trunc(guardPower / 10),
     );
     expect(modifierPercent(guarded, "attack") - modifierPercent(without, "attack")).toBe(
       Math.trunc(heroPower("heros-megalodon", OWN) / 10),
     );
-    // Le bonus propre de la Limule : moins de pertes.
-    expect(heroPercent(guarded, "losses")).toBe(HEROES.heroes["heros-limule"].unique.percent);
+    // Le bonus propre du Bothriolepis : moins d’entretien.
+    expect(heroPercent(guarded, "upkeep")).toBe(HEROES.heroes["heros-bothriolepis"].unique.percent);
     // Le même pour toutes les graines : aucun tirage dans le bonus (règle B-25).
     for (const seed of [1, 2, 3]) {
       const other = { ...guarded, seed, rngState: seed };

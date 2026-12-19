@@ -28,19 +28,20 @@ describe("les héros (ADR 0135)", () => {
     expect(by("mythic")).toEqual(["megalodon"]);
   });
 
-  it("les rôles : défense, mixte, attaque, et deux héros de mouvement", () => {
+  it("les rôles : défense, mixte, attaque, et deux héros de mouvement ; un Commun mène l’attaque", () => {
     const role = (name: string) => {
       const id = HERO_IDS.find((one) => one === `heros-${name}`);
       return id === undefined ? null : HEROES.heroes[id].role;
     };
-    for (const name of ["ammonite", "limule", "bothriolepis", "archelon"]) {
+    for (const name of ["ammonite", "bothriolepis", "archelon"]) {
       expect(role(name)).toBe("defense");
     }
     expect(role("coelacanthe")).toBe("mixed");
     expect(role("tiktaalik")).toBe("mixed");
     expect(role("ichtyosaure")).toBe("movement");
     expect(role("basilosaurus")).toBe("movement");
-    for (const name of ["helicoprion", "plesiosaure", "dunkleosteus", "megalodon"]) {
+    // « A : la Limule devient un héros d’attaque » : « oui » (le propriétaire, 19/12/2026, ADR 0139).
+    for (const name of ["limule", "helicoprion", "plesiosaure", "dunkleosteus", "megalodon"]) {
       expect(role(name)).toBe("attack");
     }
   });
