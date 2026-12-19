@@ -1,7 +1,7 @@
 /*
  * Les tutos (ADR 0068, ADR 0085, ADR 0092). L'objectif se lit dans le repère « Tuto en cours » de
  * la barre du haut (ADR 0128) ; ouvert de lui-même, il se referme s'il cacherait l'élément montré, et
- * « Passer » y reste toujours à un toucher. Le cadre et la petite main sont posés sur l'élément
+ * « Passer » y reste toujours à un toucher. Le cadre et le guide sont posés sur l'élément
  * montré lui-même : ils défilent avec lui, sans capter aucun toucher. « À savoir » se pose
  * au-dessus de la barre des onglets. Rien ne clignote ni ne grossit (charte, § 8).
  */
@@ -71,8 +71,8 @@
   --tuto-ink: var(--prussian);
   --tuto-offset: 2px;
   --tuto-guide-ink: var(--tuto-ink);
-  --tuto-guide-top: min(42%, calc(100% - 34px));
-  --tuto-guide-left: calc(100% - min(50%, 28px) - 14px);
+  --tuto-guide-top: calc(min(42%, calc(100% - 34px)) - 7px);
+  --tuto-guide-left: calc(100% - min(50%, 28px) - 8px);
 }
 
 /*
@@ -90,53 +90,130 @@
   --tuto-ink: var(--plate-prussian);
 }
 
-/* La cellule elle-même : le cadre passe hors de la couronne graduée, la main se pose sur elle. */
+/* La cellule elle-même : le cadre passe hors de la couronne graduée, le guide se pose sur elle. */
 .lens-canvas[data-tuto-ring] {
   --tuto-guide-ink: var(--plate-prussian);
-  --tuto-guide-top: 58%;
-  --tuto-guide-left: calc(50% - 15px);
+  --tuto-guide-top: calc(58% - 7px);
+  --tuto-guide-left: calc(50% - 9px);
   --tuto-offset: 16px;
 }
 
-/* Un élément pas encore placé le devient, pour que la main s'accroche à lui (tutorialFrame.ts). */
+/* Un élément pas encore placé le devient, pour que le guide s'accroche à lui (tutorialFrame.ts). */
 [data-tuto-ring="anchor"] {
   position: relative;
 }
 
 /*
- * La petite main collée au bouton (`::after`) : le bout du doigt un peu au-dessus de son milieu
- * (à 28 points de son bord droit s'il est large), la main dessous, entière même dans un bouton
- * rond. Elle est détourée de papier (`::before`, la même main un peu plus grande) pour se lire
- * sur un bouton bleu comme sur la planche noire. Elle ne capte aucun toucher. L'attribut est
- * écrit deux fois pour passer devant le `::before` et le `::after` qu'un élément aurait déjà.
+ * Le guide (ADR 0137, demande du propriétaire du 19/12/2026 : « quelque chose dans le thème et qui
+ * s'active quand on clic dessus ») : une petite bactérie gravée, la tête là où il faut toucher (un
+ * peu au-dessus du milieu, à 28 points du bord droit d'un élément large), le corps et le flagelle
+ * dessous. Encre au `::after`, détour de papier plein au `::before` pour se lire sur un bouton
+ * bleu comme sur la planche noire. Elle ne capte aucun toucher. L'attribut est écrit deux fois
+ * pour passer devant le `::before` et le `::after` qu'un élément aurait déjà.
  */
-[data-tuto-ring][data-tuto-ring]::before {
-  content: "";
-  position: absolute;
-  z-index: var(--layer-tuto-guide);
-  top: var(--tuto-guide-top);
-  left: var(--tuto-guide-left);
-  margin: -2px 0 0 -2px;
-  width: 34px;
-  height: 34px;
-  background: var(--paper);
-  -webkit-mask: var(--tuto-guide) center / contain no-repeat;
-  mask: var(--tuto-guide) center / contain no-repeat;
-  pointer-events: none;
-}
-
+[data-tuto-ring][data-tuto-ring]::before,
 [data-tuto-ring][data-tuto-ring]::after {
   content: "";
   position: absolute;
   z-index: var(--layer-tuto-guide);
   top: var(--tuto-guide-top);
   left: var(--tuto-guide-left);
-  width: 30px;
-  height: 30px;
-  background: var(--tuto-guide-ink);
-  -webkit-mask: var(--tuto-guide) center / contain no-repeat;
-  mask: var(--tuto-guide) center / contain no-repeat;
+  width: var(--tuto-guide-size);
+  height: var(--tuto-guide-size);
+  -webkit-mask: var(--tuto-guide-shape) center / contain no-repeat;
+  mask: var(--tuto-guide-shape) center / contain no-repeat;
   pointer-events: none;
+  transition: opacity var(--dur-appear) var(--ease-enter);
+}
+
+[data-tuto-ring][data-tuto-ring]::before {
+  --tuto-guide-shape: var(--tuto-guide-halo);
+
+  background: var(--paper);
+}
+
+[data-tuto-ring][data-tuto-ring]::after {
+  --tuto-guide-shape: var(--tuto-guide);
+
+  background: var(--tuto-guide-ink);
+}
+
+/* Touchée, la bactérie part à la nage (`ui/TutorialGuide.tsx`) : sa place reste vide le temps
+   qu'elle file, puis elle reparaît si l'élément est encore à toucher. */
+[data-tuto-ring][data-tuto-ring][data-tuto-swim]::before,
+[data-tuto-ring][data-tuto-ring][data-tuto-swim]::after {
+  opacity: 0;
+  transition: none;
+}
+
+/*
+ * La bactérie qui file, posée à sa place exacte : un coup de flagelle de 12° d'un côté puis de
+ * l'autre, elle file tête en avant en pâlissant, et trois bulles montent derrière elle
+ * (`tuto-swim`, `tuto-bubble`, `theme/motion.css`). Rien ne grossit ; rien ne capte un toucher.
+ */
+.tuto-swim {
+  position: fixed;
+  z-index: var(--layer-tuto);
+  width: var(--tuto-guide-size);
+  height: var(--tuto-guide-size);
+  pointer-events: none;
+}
+
+.tuto-swim-cell {
+  position: absolute;
+  inset: 0;
+  transform-origin: 30% 28%;
+  animation: tuto-swim var(--dur-tuto-swim) var(--ease-natural) forwards;
+}
+
+.tuto-swim-cell::before,
+.tuto-swim-cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--tuto-guide-shape) center / contain no-repeat;
+  mask: var(--tuto-guide-shape) center / contain no-repeat;
+}
+
+.tuto-swim-cell::before {
+  --tuto-guide-shape: var(--tuto-guide-halo);
+
+  background: var(--paper);
+}
+
+.tuto-swim-cell::after {
+  --tuto-guide-shape: var(--tuto-guide);
+
+  background: var(--prussian);
+}
+
+.tuto-swim-bubble {
+  position: absolute;
+  top: 55%;
+  left: 55%;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--prussian);
+  border-radius: 50%;
+  background: var(--paper);
+  opacity: 0;
+  animation: tuto-bubble calc(var(--dur-tuto-swim) * 5 / 7) var(--ease-enter) forwards;
+}
+
+.tuto-swim-bubble:nth-child(3) {
+  top: 66%;
+  left: 46%;
+  width: 4px;
+  height: 4px;
+  animation-delay: calc(var(--dur-tuto-swim) / 7);
+}
+
+.tuto-swim-bubble:nth-child(4) {
+  top: 74%;
+  left: 60%;
+  width: 3px;
+  height: 3px;
+  animation-delay: calc(var(--dur-tuto-swim) * 2 / 7);
 }
 
 .tuto-know {

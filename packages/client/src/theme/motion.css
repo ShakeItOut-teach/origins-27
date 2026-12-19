@@ -177,6 +177,44 @@
 }
 
 /*
+ * Le guide du tuto touché (`--dur-tuto-swim`, ADR 0137) : la petite bactérie bat du flagelle de
+ * 12° d'un côté puis de l'autre, et file tête en avant en pâlissant ; trois bulles montent derrière
+ * elle et s'effacent. Rien ne grossit (ui/TutorialLayer.css).
+ */
+@keyframes tuto-swim {
+  20% {
+    transform: rotate(12deg);
+  }
+
+  45% {
+    opacity: 1;
+    transform: translate(-3px, -4px) rotate(-12deg);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-22px, -26px) rotate(0deg);
+  }
+}
+
+@keyframes tuto-bubble {
+  30% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tuto-swim {
+    display: none;
+  }
+}
+
+/*
  * La vie et les retours (docs/identite/charte.md, « Mouvement ») : un gain soudain envoie des
  * grains de l'endroit touché jusqu'au compteur, qui sursaute. Rien ne rebondit, rien ne dure
  * plus d'une seconde, et « réduire les animations » coupe tout.

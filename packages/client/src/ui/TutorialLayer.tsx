@@ -7,6 +7,7 @@ import { rewardGains } from "../game/tutorialReward";
 import type { TutorialReward } from "../game/tutorialReward";
 import type { TutorialView } from "../game/useTutorial";
 import { ResourceIcon } from "./icons";
+import { TutorialGuide } from "./TutorialGuide";
 import "./TutorialLayer.css";
 
 type Translate = (key: TextKey) => string;
@@ -87,7 +88,7 @@ function TutorialGains({ t, reward }: { t: Translate; reward: TutorialReward }) 
 /**
  * Les tutos à l'écran : « À savoir » quand c'est fait (l'objectif est dans les repères du haut).
  * Le cadre du geste à faire n'est pas dessiné ici : il est posé sur l'élément lui-même
- * (ADR 0092, `game/tutorialFrame.ts`). Rien ne bloque : « Passer » est toujours là, « À savoir »
+ * (ADR 0092, `game/tutorialFrame.ts`) ; sa bactérie, touchée, file à la nage (ADR 0137). Rien ne bloque : « Passer » est toujours là, « À savoir »
  * s'efface au premier toucher.
  */
 export function TutorialLayer({ t, view }: { t: Translate; view: TutorialView }) {
@@ -95,6 +96,7 @@ export function TutorialLayer({ t, view }: { t: Translate; view: TutorialView })
   const text: TextKey | null = know === null ? null : `tuto.${know.id}.know`;
   return (
     <>
+      <TutorialGuide />
       {text !== null && (
         <aside className="tuto-know" data-tuto-know="" data-testid="tuto-know" aria-live="polite">
           <p className="tuto-kicker">{t("tuto.done")}</p>

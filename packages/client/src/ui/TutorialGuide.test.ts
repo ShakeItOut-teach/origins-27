@@ -1,0 +1,69 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
+import { describe, expect, it } from "vitest";
+import { TutorialGuide } from "./TutorialGuide";
+
+/** Les feuilles de style telles qu'elles sont écrites (les tests ne chargent pas le CSS). */
+const disk = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+
+const sheet = (path: string) => disk.readFileSync(new URL(path, import.meta.url), "utf8");
+
+/** Le bloc `:root` des jetons. */
+const root = () => /:root\s*\{([\s\S]*?)\n\}/.exec(sheet("../theme/tokens.css"))?.[1] ?? "";
+
+/** Le corps d'une règle d'animation. */
+const keyframes = (name: string) =>
+  new RegExp(`@keyframes ${name} \\{([\\s\\S]*?)\\n\\}`).exec(sheet("../theme/motion.css"))?.[1] ??
+  "";
+
+describe("le guide du tuto (ADR 0137)", () => {
+  it("rien à l'écran tant que personne ne l'a touché", () => {
+    expect(renderToStaticMarkup(createElement(TutorialGuide))).toBe("");
+  });
+
+  it("sa forme, sa taille et sa durée sont des jetons de :root, lus aussi par la nage hors de l'élément", () => {
+    for (const token of [
+      "--tuto-guide:",
+      "--tuto-guide-halo:",
+      "--tuto-guide-size:",
+      "--dur-tuto-swim:",
+    ])
+      expect(root()).toContain(token);
+    const swim = /\.tuto-swim \{([\s\S]*?)\}/.exec(sheet("./TutorialLayer.css"))?.[1] ?? "";
+    expect(swim).toContain("width: var(--tuto-guide-size)");
+    expect(swim).toContain("position: fixed");
+    expect(swim).toContain("pointer-events: none");
+  });
+
+  it("sa place reste vide pendant qu'il file", () => {
+    expect(sheet("./TutorialLayer.css")).toMatch(
+      /\[data-tuto-ring\]\[data-tuto-ring\]\[data-tuto-swim\]::after \{\s*opacity: 0;/,
+    );
+  });
+
+  it("il ne grossit jamais, ne bouge que par transform et opacity (G-52, G-54)", () => {
+    for (const name of ["tuto-swim", "tuto-bubble"]) {
+      const body = keyframes(name);
+      expect(body).not.toBe("");
+      expect(body).not.toMatch(/scale/);
+      const moved = [...body.matchAll(/^\s+([a-z-]+):/gm)].map((match) => match[1]);
+      expect(moved.every((property) => property === "transform" || property === "opacity")).toBe(
+        true,
+      );
+    }
+  });
+
+  it("« réduire les animations » : il ne file pas (G-53)", () => {
+    expect(sheet("../theme/motion.css")).toMatch(
+      /@media \(prefers-reduced-motion: reduce\) \{\s*\.tuto-swim \{\s*display: none;\s*\}\s*\}/,
+    );
+  });
+});
