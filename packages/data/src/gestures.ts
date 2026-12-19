@@ -62,7 +62,8 @@ import { UPDATE_GESTURES } from "./updates";
  * La lame de la Cellule (ADR 0134) : `slideArrange`, le mode Arranger ouvert ; `slideMove`, un
  * organite déplacé (glissé, posé sur une place libre ou aux flèches) ; `slideWash`, le lavis d'un
  * organite changé ; `slideStain`, le fond de la lame changé ; `cellTable`, la vue Tableau ouverte ;
- * `nextStep`, la carte du prochain pas touchée.
+ * `nextStep`, la carte du prochain pas touchée. L'appui long (ADR 0137) : `slideLift`, un organite
+ * soulevé pour être glissé.
  */
 export const GESTURES = [
   "goTo",
@@ -148,6 +149,7 @@ export const GESTURES = [
   "slideStain",
   "cellTable",
   "nextStep",
+  "slideLift",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,

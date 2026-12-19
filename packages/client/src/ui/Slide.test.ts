@@ -59,6 +59,7 @@ const HANDLERS = {
   onPointerUp: noop,
   onPointerCancel: noop,
   onClickCapture: noop,
+  onContextMenu: noop,
 };
 
 /** Les organites de la lame, chargés à la demande : dessinés ici sans attendre. */
@@ -80,6 +81,7 @@ function layer(state: PlayerState, picked: Movable | null = null): string {
       picked,
       drag: null,
       bind: () => HANDLERS,
+      lifting: () => false,
       onPick: noop,
       onChoose: noop,
       onMove: noop,
@@ -177,6 +179,7 @@ describe("un organite sur la lame", () => {
             onClick: noop,
             onKeyDown: noop,
             handlers: HANDLERS,
+            lifting: () => false,
           }),
         );
 

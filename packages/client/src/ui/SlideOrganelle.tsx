@@ -1,4 +1,5 @@
 import type { PigmentId } from "@o27/data";
+import { useEffect, useRef } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
 import type { SlotLook } from "../game/cellSlots";
 import { swatchColor } from "../game/pigment";
@@ -23,8 +24,30 @@ interface Props {
   readonly drag: { readonly dx: number; readonly dy: number } | null;
   readonly onClick: () => void;
   readonly onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
-  /** Le glisser, en mode Arranger. */
+  /** Soulever et glisser, après un appui long. */
   readonly handlers: DragHandlers;
+  /** Un organite est-il soulevé ? Le doigt ne fait alors plus défiler la page. */
+  readonly lifting: () => boolean;
+}
+
+/**
+ * Le doigt qui glisse un organite soulevé ne fait pas défiler la page ; avant, si. Le navigateur
+ * ne l'accepte que d'un écouteur posé avant le doigt, et déclaré actif (`passive: false`).
+ */
+function useScrollHold(lifting: () => boolean) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (node === null) return;
+    const hold = (event: TouchEvent): void => {
+      if (lifting()) event.preventDefault();
+    };
+    node.addEventListener("touchmove", hold, { passive: false });
+    return () => {
+      node.removeEventListener("touchmove", hold);
+    };
+  }, [lifting]);
+  return ref;
 }
 
 /** Ce que dit l'organite à voix haute : son nom et son niveau, ou qu'il est à construire. */
@@ -55,6 +78,7 @@ function placed(props: Props): CSSProperties {
  */
 export function SlideOrganelle(props: Props) {
   const { lang, slot, progress, wash, drag } = props;
+  const ref = useScrollHold(props.lifting);
   const looks = [
     "slide-organelle",
     slot.looks,
@@ -64,6 +88,7 @@ export function SlideOrganelle(props: Props) {
   ].filter((look) => look !== "");
   return (
     <button
+      ref={ref}
       type="button"
       className={looks.join(" ")}
       style={placed(props)}

@@ -32,4 +32,5 @@ export const frSlide = {
   "gesture.slideStain": "Lame\u00A0: fond changé",
   "gesture.cellTable": "Cellule\u00A0: vue Tableau ouverte",
   "gesture.nextStep": "Prochain pas touché",
+  "gesture.slideLift": "Lame\u00A0: organite soulevé (appui long)",
 } as const;

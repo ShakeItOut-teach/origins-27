@@ -59,11 +59,16 @@ export function Slide({ state, lang, shown, onPick, children }: Props) {
     look.layout,
   );
   const move = (id: Movable, spot: number): void => {
+    // Reposé sur sa case : rien n'a bougé, rien à garder ni à compter.
+    if (layout[id] === spot) return;
     noteGesture("slideMove");
     saveLook({ ...look, layout: placeOn(layout, id, spot) });
   };
-  const { drag, bind } = useSlideDrag(field, arranging, move);
   const arrangeable = isVisible(ARRANGE_OPENS_WITH, state.tier);
+  // Un appui long soulève un organite, dès le palier d'Arranger (ADR 0137) ; il est compté (C-17).
+  const { drag, bind, lifting } = useSlideDrag(field, arrangeable && shown, move, () => {
+    noteGesture("slideLift");
+  });
   const editing = arranging && shown && arrangeable;
   // Avant le premier organite, la cellule seule, en grand : la lame vient avec eux.
   if (slots.length === 0) return children;
@@ -108,6 +113,7 @@ export function Slide({ state, lang, shown, onPick, children }: Props) {
           picked={picked}
           drag={drag}
           bind={bind}
+          lifting={lifting}
           onPick={onPick}
           onChoose={setPicked}
           onMove={move}

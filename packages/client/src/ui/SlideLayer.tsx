@@ -25,6 +25,7 @@ export interface SlideLayerProps {
   readonly picked: Movable | null;
   readonly drag: Drag | null;
   readonly bind: (id: Movable) => DragHandlers;
+  readonly lifting: () => boolean;
   /** Hors du mode Arranger : l'organite touché mène à sa page, ou ouvre sa fiche. */
   readonly onPick: (id: OrganelleId) => void;
   /** En mode Arranger : choisit un organite, ou le lâche. */
@@ -56,6 +57,7 @@ export function SlideLayer(props: SlideLayerProps) {
           picked={editing && picked === slot.id}
           drag={props.drag?.id === slot.id ? props.drag : null}
           handlers={props.bind(slot.id)}
+          lifting={props.lifting}
           onClick={() => {
             const touch = slideTouch(editing, picked, slot.id);
             if (touch.kind === "open") props.onPick(touch.id);

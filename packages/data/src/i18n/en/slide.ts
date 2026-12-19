@@ -34,4 +34,5 @@ export const enSlide = {
   "gesture.slideStain": "Slide: ground changed",
   "gesture.cellTable": "Cell: Table view opened",
   "gesture.nextStep": "Next step touched",
+  "gesture.slideLift": "Slide: organelle lifted (long press)",
 } as const satisfies Record<keyof typeof frSlide, string>;

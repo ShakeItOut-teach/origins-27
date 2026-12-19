@@ -19,6 +19,7 @@
   cursor: pointer;
   touch-action: manipulation;
   -webkit-touch-callout: none;
+  -webkit-user-select: none;
   user-select: none;
   transform: translate(var(--dx, 0px), var(--dy, 0px));
 }
@@ -109,16 +110,19 @@
   cursor: grab;
 }
 
-.slide-organelle.is-picked .slide-disc {
+.slide-organelle.is-picked .slide-disc,
+.slide-organelle.is-dragged .slide-disc {
   box-shadow:
     0 0 0 2px var(--slide-ground),
     0 0 0 3.5px var(--bone),
     var(--relief);
 }
 
+/* Soulevé par l'appui long : au-dessus des autres, cerclé, et le doigt ne fait plus défiler. */
 .slide-organelle.is-dragged {
   z-index: 2;
   cursor: grabbing;
+  touch-action: none;
 }
 
 .slide-spot {
