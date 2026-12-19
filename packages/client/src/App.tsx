@@ -980,10 +980,9 @@ function OrganelleSheet({
   const planned = plannedLevel(state, id);
   const queuedHere = state.buildQueue.filter((entry) => entry.organelle === id);
   const busy = state.construction !== null;
-  const queueOpen = state.tier >= BALANCE.buildQueue.tier;
   // Un chantier en cours sans place dans la file : le prix et le bouton restent, éteints, et la
   // fiche dit quand le suivant pourra partir (jamais une fiche muette).
-  const { offers: offersAction, held, maxed } = sheetOffer(state, id, canUpgrade);
+  const { offers, held, maxed, queueOpen, nextIn } = sheetOffer(state, id, canUpgrade);
   // Le Noyau commande : un organite ne monte pas plus haut que lui.
   const capped = planned > 0 && planned + 1 > nucleusCap(state, id);
 
@@ -1045,9 +1044,10 @@ function OrganelleSheet({
         {level > 0 && canUpgrade && maxed && !building && queuedHere.length === 0 && (
           <TopRankNote state={state} id={id} lang={lang} onGo={onGo} />
         )}
-        {offersAction && (
+        {offers && (
           <SheetOffer
-            {...{ state, lang, id, level, planned, busy, held, capped, onGoFurther, onOpen, onAct }}
+            {...{ state, lang, id, level, planned, busy, held, nextIn, capped, onGoFurther }}
+            {...{ onOpen, onAct }}
             affordable={canAfford(state, id, planned + 1)}
             pinned={shape.pinned}
           />

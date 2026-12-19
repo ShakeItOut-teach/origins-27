@@ -4123,8 +4123,10 @@ première chasse à 893 s.
 
 1. **Le robot bâtit la Pouponnière avant tout autre organite au palier 4**
    (`packages/bots/src/simulate.ts`). Il gardait déjà de quoi la construire pour ses
-   améliorations ; il ne bâtit plus le Plasmide avant elle. C'est aussi ce que montre le prochain
-   pas quand elle est payable (le plus bas d'abord, puis l'ordre de la table).
+   améliorations ; il ne bâtit plus le Plasmide avant elle. C'est une stratégie du joueur
+   appliqué (`savingForNursery`), pas l'imitation de l'écran : le prochain pas montre
+   l'organite payable le plus bas, puis l'ordre de la table ; quand seul le Plasmide est
+   payable, il montre le Plasmide.
 2. **Ce qui reste : le chantier du Noyau 2.** Tant qu'il dure 270 s, la Pouponnière ne peut pas
    partir avant sa fin. Imité dans le robot (durée posée à 90 s, comme un organite du début), la
    cible passe sur les huit graines. C'est une règle du moteur, pas une donnée : la durée de base

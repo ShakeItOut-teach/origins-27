@@ -20,6 +20,10 @@ function reaches(state: PlayerState, id: OrganelleId, level: number): boolean {
 const anyTroop = (state: PlayerState): boolean =>
   Object.values(state.troops).some((count) => count > 0);
 
+/**
+ * « Espionner » n'est pas ici : l'état ne garde que les espionnages réussis, et les oublie à
+ * l'expiration. Une sonde envoyée, même perdue, le finit par son événement (`DONE_BY`).
+ */
 const GOALS: Partial<Readonly<Record<TutorialId, (state: PlayerState) => boolean>>> = {
   Build: (state) =>
     state.counters.organellesBuilt > 0 ||
@@ -33,8 +37,9 @@ const GOALS: Partial<Readonly<Record<TutorialId, (state: PlayerState) => boolean
   Hunt: (state) => state.hunt !== null || state.counters.huntsWon > 0,
   AutoHarvest: (state) => state.autoHarvest,
   BuildQueue: (state) => state.buildQueue.length > 0,
-  Attack: (state) => state.raid !== null || state.counters.rivalFights > 0,
-  Spy: (state) => Object.keys(state.spiedUntil).length > 0,
+  // Son propre pillage en route ; pas `rivalFights`, qui compte aussi les attaques subies. Le
+  // départ lui-même finit le tuto par son événement (`DONE_BY`, `tutorialRun.ts`).
+  Attack: (state) => state.raid !== null,
   Night: (state) => state.nightStart !== null,
 };
 

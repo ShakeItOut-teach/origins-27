@@ -125,10 +125,14 @@ passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) ra
 
    **D'autres tutos ont un but qui se lit dans la partie** (`packages/client/src/game/tutorialGoals.ts`,
    observations de jeu du 19/12/2026 : le tuto demandait de bâtir le Réticulum déjà en
-   chantier). Bâtir, bâtir le Réticulum, monter le Noyau, envoyer une récolte, faire naître,
-   chasser, la récolte automatique, la file des chantiers, attaquer, espionner, la nuit : dès
-   que l'état du joueur montre le but atteint (en chantier, en file, bâti, parti…), le tuto est
-   fini, qu'il soit en cours ou qu'il commence. Un tuto qui commence déjà fait est compté fini
+   chantier). Bâtir, muter, bâtir le Réticulum, monter le Noyau, envoyer une récolte, faire
+   naître, chasser, la récolte automatique, la file des chantiers, attaquer (son propre pillage
+   en route, jamais une attaque subie), la nuit : dès que l'état du joueur montre le but atteint
+   (en chantier, en file, bâti, parti…), le tuto est fini, qu'il soit en cours ou qu'il
+   commence. Deux tutos finissent aussi par un événement de `DONE_BY`, comme le coffre :
+   « Espionner » à l'envoi d'une sonde (`rivalSpied`, ou `rivalSpyFailed` quand elle est
+   perdue : l'état ne garde que les espionnages réussis, et les oublie à l'expiration) ;
+   « Attaquer » au départ d'un pillage (`raidSent`). Un tuto qui commence déjà fait est compté fini
    sans temps du premier geste ; « À savoir » et la récompense viennent comme pour les autres.
    À l'inverse, ses gestes faits sans que le but le soit (le bouton d'une autre fiche, un ordre
    refusé) ne le finissent pas : il revient à son dernier geste. Un tuto rejoué depuis l'aide se

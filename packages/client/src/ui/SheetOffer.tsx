@@ -24,6 +24,8 @@ interface Props {
    * le prix reste dit, le bouton s'éteint ; avant la file, on dit quand le suivant pourra partir.
    */
   readonly held?: boolean;
+  /** Avant la file : le temps avant que le chantier suivant puisse partir (`sheetOffer`). */
+  readonly nextIn?: number | null;
   /** Le Noyau commande : il faut le monter d'abord. */
   readonly capped: boolean;
   readonly affordable: boolean;
@@ -43,15 +45,10 @@ function actionLabel(queues: boolean, planned: number): TextKey {
 }
 
 /** Avant la file : un chantier à la fois, et quand le suivant pourra partir. */
-function OneBuildNote({ state, lang }: { readonly state: PlayerState; readonly lang: Lang }) {
-  const building = state.construction;
-  if (building === null || state.tier >= BALANCE.buildQueue.tier) return null;
+function OneBuildNote({ nextIn, lang }: { readonly nextIn: number; readonly lang: Lang }) {
   return (
     <p className="sheet-note" data-testid="sheet-one-build">
-      {translate(lang, "queue.one").replace(
-        "{t}",
-        formatDuration(building.endsAt - state.now, lang),
-      )}
+      {translate(lang, "queue.one").replace("{t}", formatDuration(nextIn, lang))}
     </p>
   );
 }
@@ -65,6 +62,7 @@ export function SheetOffer(props: Props) {
   const { state, lang, id, level, planned, busy, capped, affordable, onGoFurther, onOpen, onAct } =
     props;
   const held = props.held === true;
+  const nextIn = props.nextIn ?? null;
   const t = (key: TextKey): string => translate(lang, key);
   const toLevel = planned + 1;
   const cost = levelCost(state, id, toLevel);
@@ -113,7 +111,7 @@ export function SheetOffer(props: Props) {
       )}
       {!capped && (
         <>
-          {held && <OneBuildNote state={state} lang={lang} />}
+          {nextIn !== null && <OneBuildNote nextIn={nextIn} lang={lang} />}
           {id !== "vacuole" && (
             <StorageHint state={state} cost={cost} lang={lang} onOpenStore={openStore} />
           )}

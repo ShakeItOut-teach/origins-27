@@ -114,5 +114,9 @@ sans saut d'un rang au suivant (90 s puis 405 s, soit ×4,5, puis ×1,5 jusqu'au
     au lieu de 270. La chasse part 195 à 248 s après l'ouverture (cible : moins de 300), et elle
     est gagnée 263 à 316 s après (cible : moins de 480), sur les huit graines. La durée de base
     du Noyau ne pouvait pas servir : elle fixe aussi celle de ses rangs 6 à 20.
+- Compatible avec ce qui est déjà en ligne (règle C-16) : aucun ordre, aucun état ni aucune
+  clé ne change de forme. Une page restée ouverte sur l'ancienne version montre l'ancien prix et
+  l'ancienne durée du Noyau 2 jusqu'au rechargement, sans danger : le serveur décide du prix
+  payé et de la durée du chantier, et l'état qu'il renvoie les dit.
 - Avec ses récoltes, le joueur de la première session reste parfois jusqu'à 200 s sans chantier
   (son filament est dehors : jamais plus de 117 s sans chantier ni filament, cible 180).

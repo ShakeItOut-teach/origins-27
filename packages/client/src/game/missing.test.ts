@@ -82,3 +82,17 @@ describe("un producteur en chantier", () => {
     expect(bricks?.waitMs).toBeNull();
   });
 });
+
+describe("des troupes qui mangent plus que la production", () => {
+  it("un chantier qui ne produit pas d'ATP ne promet rien : pas de « prêt dans » faux", () => {
+    const base = player();
+    const hungry: PlayerState = {
+      ...base,
+      troops: { ...base.troops, hunter: 5000 },
+      construction: { organelle: "cilia", toLevel: 1, endsAt: NOW + 30_000, helped: false },
+    };
+    expect(netRate(hungry, "sugar")).toBeLessThanOrEqual(0);
+    const [sugar] = shortfalls(hungry, { sugar: 70 * MICRO, bricks: 0, proteins: 0 });
+    expect(sugar?.waitMs).toBeNull();
+  });
+});

@@ -81,6 +81,7 @@ describe("un chantier en cours, et la file ne peut pas le prendre", () => {
         planned: state.organelles.cilia,
         busy: true,
         held: isHeld,
+        nextIn: isHeld ? 90_000 : null,
         capped: false,
         affordable: true,
         pinned: true,
@@ -92,11 +93,7 @@ describe("un chantier en cours, et la file ne peut pas le prendre", () => {
 
   it("le prix reste dit, le bouton s'éteint, et il ne promet pas une file fermée", () => {
     setScience(false);
-    const base = { ...player({ cilia: 1, mitochondrion: 3, ribosome: 3 }), tier: 2 };
-    const state: PlayerState = {
-      ...base,
-      construction: { organelle: "vacuole", toLevel: 2, endsAt: base.now + 90_000, helped: false },
-    };
+    const state = { ...player({ cilia: 1, mitochondrion: 3, ribosome: 3 }), tier: 2 };
     const html = held(state, true);
     // Avant la file : on dit quand le suivant pourra partir.
     expect(words(html)).toContain(
@@ -108,5 +105,6 @@ describe("un chantier en cours, et la file ne peut pas le prendre", () => {
     const queued = held(state, false);
     expect(queued).toMatch(/<button[^>]*data-testid="sheet-action"[^>]*>Mettre en file/);
     expect(queued).not.toMatch(/disabled=""[^>]*data-testid="sheet-action"/);
+    expect(queued).not.toContain("Un chantier à la fois");
   });
 });

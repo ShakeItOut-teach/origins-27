@@ -406,3 +406,25 @@ describe("un but déjà atteint dans la partie (le Réticulum lancé depuis la c
     );
   });
 });
+
+describe("« Espionner » et « Attaquer » finissent par ce que fait le jeu", () => {
+  const spy = { ...openSession(none, 0), running: startTutorial("Spy", 0) };
+  const attack = { ...openSession(none, 0), running: startTutorial("Attack", 0) };
+
+  it("une sonde envoyée, même perdue, finit « Espionner » : jamais bloqué, sondes épuisées", () => {
+    const lost: GameEvent = { type: "rivalSpyFailed", at: 0, rival: "r1" };
+    const seen: GameEvent = { type: "rivalSpied", at: 0, rival: "r1", level: 1 };
+    for (const event of [lost, seen]) {
+      const move = happened(spy, [event], 5000);
+      expect(move.session.memory.done.has("Spy")).toBe(true);
+      expect(move.gestures).toContain("tutoOkSpy");
+    }
+  });
+
+  it("un pillage parti finit « Attaquer » ; une sonde, non", () => {
+    const sent: GameEvent = { type: "raidSent", at: 0, rival: "r1", arrivesAt: 1, returnsAt: 2 };
+    expect(happened(attack, [sent], 5000).session.memory.done.has("Attack")).toBe(true);
+    const lost: GameEvent = { type: "rivalSpyFailed", at: 0, rival: "r1" };
+    expect(happened(attack, [lost], 5000).session).toBe(attack);
+  });
+});

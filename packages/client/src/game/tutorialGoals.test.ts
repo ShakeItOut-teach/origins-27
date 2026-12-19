@@ -1,49 +1,144 @@
 import { describe, expect, it } from "vitest";
-import { createPlayer } from "@o27/core";
+import {
+  DAY_MS,
+  MICRO,
+  applyOrder,
+  createPlayer,
+  partyOf,
+  reachableRivals,
+  visiblePlaces,
+  visiblePrey,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import type { Order, TutorialId } from "@o27/data";
+import { ORGANELLE_IDS, TUTORIAL_IDS } from "@o27/data";
 import { tutorialGoal } from "./tutorialGoals";
 
-const base = createPlayer(1, 0, 1000);
-const building = (state: PlayerState, organelle: "ribosome" | "nucleus"): PlayerState => ({
-  ...state,
-  construction: { organelle, toLevel: 1, endsAt: 5000, helped: false },
-});
+/**
+ * Le but de chaque tuto, lu dans la partie : un cas « atteint » et un cas « pas atteint » par but,
+ * les cas « atteint » obtenus par de vrais ordres du moteur quand c'est possible.
+ */
+const SEASON = 1_800_000_000_000;
+const NOW = SEASON + 6 * DAY_MS;
+const WORLD = { worldSeed: 27, slot: 4 };
+const rich = 5_000 * MICRO;
+
+/** Un joueur du palier 6, riche, avec une Pouponnière et des cellules, rien en route. */
+function player(): PlayerState {
+  const base = createPlayer(7, SEASON, NOW, WORLD);
+  return {
+    ...base,
+    tier: 6,
+    energy: 50,
+    organelles: { ...base.organelles, nucleus: 3, nursery: 1, mitochondrion: 2 },
+    troops: partyOf({ hunter: 3 }),
+    resources: { sugar: rich, bricks: rich, proteins: 100 * MICRO },
+  };
+}
+
+/** Le même, son Noyau encore au niveau de départ et sa rotation faite. */
+function nucleusOne(): PlayerState {
+  const state = player();
+  // Sa ligne de rotation bâtie au niveau 1 : chaque organite à 1, le Noyau compris.
+  const organelles = ORGANELLE_IDS.reduce((all, id) => ({ ...all, [id]: 1 }), state.organelles);
+  return { ...state, organelles };
+}
+
+/** Un joueur tout neuf : rien n'est fait. */
+const fresh = createPlayer(1, 0, 1000);
+
+function after(state: PlayerState, ...orders: Order[]): PlayerState {
+  return orders.reduce((current, order) => {
+    const result = applyOrder(current, order, current.now);
+    if (!result.ok) throw new Error(`ordre refusé : ${result.error}`);
+    return result.state;
+  }, state);
+}
+
+function first<T>(list: readonly T[]): T {
+  const found = list[0];
+  if (found === undefined) throw new Error("cible attendue");
+  return found;
+}
+
+const PLACE = first(visiblePlaces(WORLD.worldSeed, WORLD.slot)).id;
+const PREY = first(visiblePrey(WORLD.worldSeed, WORLD.slot)).id;
+const RIVAL = first(reachableRivals(player()).filter((rival) => !rival.human)).id;
+const ONE = partyOf({ hunter: 1 });
+
+/** Pour chaque but : une partie où il n'est pas atteint, une où il l'est. */
+const CASES: Readonly<Partial<Record<TutorialId, readonly [PlayerState, PlayerState]>>> = {
+  Build: [fresh, after(player(), { type: "build", organelle: "cilia" })],
+  Mutate: [fresh, { ...fresh, counters: { ...fresh.counters, mutationsChosen: 1 } }],
+  Bricks: [fresh, after(player(), { type: "build", organelle: "ribosome" })],
+  Nucleus: [fresh, after(nucleusOne(), { type: "upgrade", organelle: "nucleus" })],
+  Expedition: [player(), after(player(), { type: "sendExpedition", place: PLACE })],
+  Divide: [
+    { ...player(), troops: partyOf() },
+    after({ ...player(), troops: partyOf() }, { type: "trainTroop", troop: "hunter", count: 1 }),
+  ],
+  Hunt: [player(), after(player(), { type: "sendHunt", prey: PREY, party: ONE })],
+  AutoHarvest: [player(), after(player(), { type: "setAutoHarvest", on: true })],
+  BuildQueue: [
+    after(player(), { type: "build", organelle: "cilia" }),
+    after(
+      player(),
+      { type: "build", organelle: "cilia" },
+      { type: "upgrade", organelle: "mitochondrion" },
+    ),
+  ],
+  Attack: [player(), after(player(), { type: "sendRaid", rival: RIVAL, party: ONE })],
+  Night: [player(), after(player(), { type: "setNight", minute: 22 * 60 })],
+};
 
 describe("le but d'un tuto, lu dans la partie", () => {
-  it("« Bâtir le Réticulum » : atteint dès qu'il est en chantier, en file ou bâti", () => {
-    expect(tutorialGoal("Bricks", base)).toBe(false);
-    expect(tutorialGoal("Bricks", building(base, "ribosome"))).toBe(true);
-    expect(
-      tutorialGoal("Bricks", {
-        ...base,
-        buildQueue: [{ organelle: "ribosome", toLevel: 1, paid: { sugar: 0, bricks: 0 } }],
-      }),
-    ).toBe(true);
-    expect(
-      tutorialGoal("Bricks", { ...base, organelles: { ...base.organelles, ribosome: 1 } }),
-    ).toBe(true);
-    // Un autre chantier n'est pas le sien.
-    expect(tutorialGoal("Bricks", building(base, "nucleus"))).toBe(false);
+  for (const [id, pair] of Object.entries(CASES)) {
+    it(`« ${id} » : pas atteint, puis atteint`, () => {
+      const tutorial = TUTORIAL_IDS.find((entry) => entry === id);
+      if (tutorial === undefined) throw new Error(`tuto inconnu : ${id}`);
+      expect(tutorialGoal(tutorial, pair[0])).toBe(false);
+      expect(tutorialGoal(tutorial, pair[1])).toBe(true);
+    });
+  }
+
+  it("chaque tuto qui a un but a ses deux cas ici", () => {
+    const withGoal = TUTORIAL_IDS.filter((id) => tutorialGoal(id, fresh) !== null);
+    expect(withGoal.sort()).toEqual(Object.keys(CASES).sort());
   });
 
-  it("« Monter le Noyau » : le Noyau de départ (niveau 1) ne compte pas", () => {
-    expect(base.organelles.nucleus).toBe(1);
-    expect(tutorialGoal("Nucleus", base)).toBe(false);
-    expect(tutorialGoal("Nucleus", building(base, "nucleus"))).toBe(true);
-    expect(
-      tutorialGoal("Nucleus", { ...base, organelles: { ...base.organelles, nucleus: 2 } }),
-    ).toBe(true);
+  it("« Bâtir le Réticulum » : en file ou bâti compte aussi ; le chantier d'un autre, non", () => {
+    const queued = {
+      ...fresh,
+      buildQueue: [{ organelle: "ribosome" as const, toLevel: 1, paid: { sugar: 0, bricks: 0 } }],
+    };
+    expect(tutorialGoal("Bricks", queued)).toBe(true);
+    const built = { ...fresh, organelles: { ...fresh.organelles, ribosome: 1 } };
+    expect(tutorialGoal("Bricks", built)).toBe(true);
+    const other = { ...fresh, construction: { ...nucleusBuild(), organelle: "cilia" as const } };
+    expect(tutorialGoal("Bricks", other)).toBe(false);
   });
 
-  it("« Envoyer une récolte » : une expédition en route, ou une déjà rentrée", () => {
-    expect(tutorialGoal("Expedition", base)).toBe(false);
-    expect(
-      tutorialGoal("Expedition", { ...base, counters: { ...base.counters, mapHarvests: 1 } }),
-    ).toBe(true);
+  it("« Monter le Noyau » : le Noyau de départ (niveau 1) ne compte pas, le niveau 2 si", () => {
+    expect(fresh.organelles.nucleus).toBe(1);
+    const two = { ...fresh, organelles: { ...fresh.organelles, nucleus: 2 } };
+    expect(tutorialGoal("Nucleus", two)).toBe(true);
   });
 
-  it("un tuto dont le but ne se lit pas dans la partie : rien", () => {
-    expect(tutorialGoal("Harvest", base)).toBeNull();
-    expect(tutorialGoal("Calendar", base)).toBeNull();
+  it("« Envoyer une récolte » : une récolte déjà rentrée compte", () => {
+    const back = { ...fresh, counters: { ...fresh.counters, mapHarvests: 1 } };
+    expect(tutorialGoal("Expedition", back)).toBe(true);
+  });
+
+  it("« Attaquer » : une attaque subie ne le fait pas (seul son propre pillage compte)", () => {
+    const defended = { ...player(), counters: { ...player().counters, rivalFights: 3 } };
+    expect(tutorialGoal("Attack", defended)).toBe(false);
+  });
+
+  it("« Espionner » ne se lit pas dans la partie : une sonde perdue le finit par son événement", () => {
+    expect(tutorialGoal("Spy", player())).toBeNull();
   });
 });
+
+function nucleusBuild(): NonNullable<PlayerState["construction"]> {
+  return { organelle: "nucleus", toLevel: 2, endsAt: 5000, helped: false };
+}

@@ -152,12 +152,18 @@ export function touch(session: TutorialSession, mark: TutorialMark, scene: Scene
  * un coffre de quête, un coffre gardé (défi, ligue…) ou le cadeau d'alliance, pas seulement le
  * bouton de la page des quêtes (demande du propriétaire du 10/12/2026). Un coffre ouvert tout
  * seul, parce que trop attendaient, n'est pas un geste du joueur : il ne compte pas.
+ * « Espionner » finit à l'envoi d'une sonde, même perdue ; « Attaquer » au départ d'un pillage
+ * (observations de jeu du 19/12/2026, `tutorialGoals.ts`).
  */
 const DONE_BY: Partial<Readonly<Record<TutorialId, (event: GameEvent) => boolean>>> = {
   Chest: (event) =>
     event.type === "chestOpened" ||
     event.type === "allianceGift" ||
     (event.type === "rewardOpened" && !event.auto),
+  // Une sonde envoyée, qu'elle revienne avec un rapport ou qu'elle soit perdue.
+  Spy: (event) => event.type === "rivalSpied" || event.type === "rivalSpyFailed",
+  // Un pillage parti, d'où qu'on l'ait lancé ; jamais une attaque subie.
+  Attack: (event) => event.type === "raidSent",
 };
 
 /** Le jeu vient de produire ces événements : le tuto en cours est fini s'ils en sont le but. */

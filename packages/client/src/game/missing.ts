@@ -1,4 +1,4 @@
-import { capacity, crisisRate, productionRate, upkeepRate } from "@o27/core";
+import { advance, capacity, crisisRate, productionRate, upkeepRate } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, RESOURCE_IDS } from "@o27/data";
 import type { OrganelleId, ResourceId } from "@o27/data";
@@ -23,22 +23,23 @@ export function netRate(state: PlayerState, resource: ResourceId): number {
 }
 
 /**
- * Le temps pour gagner `missing` de cette ressource : avec la production d'aujourd'hui, ou, s'il
- * n'y en a pas, avec celle qu'apportera le chantier en cours (le Réticulum qui se bâtit donnera
- * des lipides). `null` si rien ne la produira.
+ * Le temps pour avoir `cost` de cette ressource : avec ce que la cellule gagne aujourd'hui, ou,
+ * si elle n'en gagne pas, avec ce qu'apportera le chantier en cours (le Réticulum qui se bâtit
+ * donnera des lipides). `null` si rien ne la donnera : jamais un « prêt dans » faux.
  */
-function waitFor(state: PlayerState, resource: ResourceId, missing: number): number | null {
+function waitFor(state: PlayerState, resource: ResourceId, cost: number): number | null {
   const rate = netRate(state, resource);
-  if (rate > 0) return Math.ceil(missing / rate);
+  if (rate > 0) return Math.ceil((cost - state.resources[resource]) / rate);
   const building = state.construction;
   if (building === null || building.endsAt <= state.now) return null;
-  const after: PlayerState = {
-    ...state,
-    organelles: { ...state.organelles, [building.organelle]: building.toLevel },
-  };
+  // Le moteur amène la partie à la fin du chantier : l'organite bâti, la réserve à jour.
+  const after = advance(state, building.endsAt).state;
   const later = netRate(after, resource);
-  if (later <= 0) return null;
-  return building.endsAt - state.now + Math.ceil(missing / later);
+  // Seul un chantier qui la produit compte : des cellules filles mortes de faim entre-temps, ou
+  // une production qui ne couvre toujours pas ce qu'elles mangent, ne promettent rien.
+  if (later <= 0 || productionRate(after, resource) <= productionRate(state, resource)) return null;
+  const left = Math.max(0, cost - after.resources[resource]);
+  return building.endsAt - state.now + Math.ceil(left / later);
 }
 
 /** Ce qui manque pour payer un prix, ressource par ressource. Vide si le joueur peut payer. */
@@ -49,7 +50,7 @@ export function shortfalls(
   return RESOURCE_IDS.filter((id) => cost[id] > state.resources[id]).map((id) => {
     const missing = cost[id] - state.resources[id];
     const fits = cost[id] <= capacity(state, id);
-    return { resource: id, missing, waitMs: fits ? waitFor(state, id, missing) : null };
+    return { resource: id, missing, waitMs: fits ? waitFor(state, id, cost[id]) : null };
   });
 }
 
