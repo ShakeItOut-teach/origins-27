@@ -1,64 +1,127 @@
 /*
- * Le tableau de la Cellule (ADR 0134) : des lignes de sommaire séparées d'un filet fin, jamais de
- * boîtes empilées (G-49). Chaque ligne se touche sur toute sa largeur (48 px de haut au moins).
+ * Le tableau de la Cellule (ADR 0137) : une grille d'icônes, quatre par rangée, qui tient sur un
+ * téléphone sans défiler. Des médaillons comme sur la lame, sans boîte autour (G-49) ni filet de
+ * trop : le médaillon, son étiquette de niveau, le nom.
  */
 .slide-table {
   display: grid;
   width: min(100%, 560px);
-  border-top: var(--line);
 }
 
-.slide-table-row {
+.slide-table-back {
+  justify-self: end;
+  min-width: 0;
+  margin-bottom: var(--space-2);
+}
+
+.slide-table-grid {
   display: grid;
-  grid-template-columns: 24px auto 1fr auto;
-  align-items: center;
-  column-gap: var(--space-2);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: var(--space-2);
+}
+
+/* Une case : toute sa surface se touche ; l'appui long du noyau n'y sélectionne rien. */
+.slide-tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
   min-height: var(--touch);
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-1) 0 var(--space-2);
   border: 0;
-  border-bottom: 1px solid var(--rule);
   background: transparent;
   color: var(--ink);
   font-family: var(--font-text);
-  font-weight: 500;
-  font-size: var(--font-size-4);
-  text-align: left;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-.slide-table-row:hover {
-  background: var(--paper-deep);
-}
-
-.slide-table-row:focus-visible {
+.slide-tile:focus-visible {
   outline: 3px solid var(--prussian);
   outline-offset: -3px;
 }
 
-.slide-table-glyph {
-  width: 24px;
-  height: 24px;
+/* Le médaillon de papier, cerclé d'un filet ; le pictogramme de 40 px au milieu (G-05). */
+.slide-tile-disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--touch) + var(--space-2));
+  aspect-ratio: 1;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--paper) var(--paper-grain);
 }
 
-.slide-table-dots {
-  align-self: end;
-  margin-bottom: 0.4em;
-  border-bottom: 2px dotted var(--ink-soft);
+.slide-tile .organelle-glyph {
+  width: 40px;
+  height: 40px;
 }
 
-.slide-table-level {
+/* Pas encore bâti : pâle, cerclé de pointillés (G-07). En chantier : pâle, puis l'encre monte. */
+.slide-tile:not(.is-built, .is-building) .slide-tile-disc {
+  border-style: dashed;
+  border-color: var(--ink-soft);
+  background: var(--paper-deep);
+}
+
+.slide-tile:not(.is-built, .is-building) .organelle-glyph,
+.slide-tile.is-building .slide-tile-disc > .organelle-glyph {
+  opacity: 0.3;
+}
+
+.slide-tile-ink {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  clip-path: inset(0 0 calc((1 - var(--done, 0)) * 100%) 0);
+}
+
+/* Le niveau, ou le minuteur d'un chantier : l'étiquette de papier accrochée en bas (G-06). */
+.slide-tile-level {
+  position: absolute;
+  top: calc(100% - var(--space-2));
+  left: 50%;
+  min-width: 22px;
   padding: 0 var(--space-1);
+  transform: translateX(-50%);
   border: 1px solid var(--ink);
   border-radius: var(--radius);
+  background: var(--paper) var(--paper-grain);
   font-family: var(--font-number);
-  font-size: var(--font-size-2);
+  font-weight: 500;
+  font-size: var(--font-size-1);
+  line-height: 16px;
+  white-space: nowrap;
+  text-align: center;
 }
 
-.slide-table-state {
-  display: flex;
-  gap: var(--space-3);
-  grid-column: 2 / -1;
-  color: var(--ink-soft);
+/* Possible maintenant : la marque « + » au coin (G-07), sur la gomme-gutte des récompenses. */
+.slide-tile-ready {
+  position: absolute;
+  top: calc(-1 * var(--space-1));
+  left: calc(-1 * var(--space-1));
+  min-width: 18px;
+  border-radius: var(--radius);
+  background: var(--gamboge);
   font-family: var(--font-number);
+  font-weight: 500;
+  font-size: var(--font-size-1);
+  line-height: 18px;
+  text-align: center;
+}
+
+.slide-tile-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 500;
   font-size: var(--font-size-2);
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }

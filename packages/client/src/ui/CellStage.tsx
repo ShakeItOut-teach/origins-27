@@ -1,17 +1,20 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId, TextKey } from "@o27/data";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { noteGesture } from "../game/gestures";
-import { TABLE_OPENS_WITH, cellParts } from "../game/slideLook";
-import type { CellView } from "../game/slideLook";
-import { useCellView } from "../game/useSlideLook";
+import { MENU_GESTURES, NucleusMenuContext, menuEntries } from "../game/nucleusMenu";
+import type { MenuEntry, OpenMenu, SlidePanel } from "../game/nucleusMenu";
+import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH, cellParts, tipPending } from "../game/slideLook";
+import { useHold } from "../game/useHold";
+import { useCellView, useSlideLook, useSlideTip } from "../game/useSlideLook";
 import { BuildQueue } from "./BuildQueue";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { Slide } from "./Slide";
-import { CellViewSwitch, NextStep, SlideTable } from "./SlideParts";
+import { NextStep, NucleusMenu, SlideTable } from "./SlideParts";
 
 interface Props {
   readonly state: PlayerState;
@@ -28,38 +31,97 @@ interface Props {
 }
 
 /**
- * L'onglet Cellule (ADR 0134) : en haut, la bascule Lame ⇄ Tableau ; la lame et sa cellule, ou le
- * tableau des organites ; dessous, le prochain pas et la file des chantiers. La cellule vivante
- * reste montée dans les deux vues : la cacher ne l'arrête pas, elle ne se recharge pas.
+ * L'onglet Cellule (ADR 0134, 0137) : la lame et sa cellule, ou le tableau des organites ; dessous,
+ * le prochain pas et la file des chantiers. Un appui long sur le noyau ouvre son menu : la vue en
+ * tableau, les couleurs, le fond, remettre en place. La cellule vivante reste montée dans les deux
+ * vues : la cacher ne l'arrête pas, elle ne se recharge pas.
  */
 export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, children }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [view, setView] = useCellView();
-  const pickView = (next: CellView): void => {
-    // La vue Tableau ouverte est comptée (règle C-17).
-    if (next === "table" && view !== "table") noteGesture("cellTable");
-    setView(next);
-  };
+  const [look, saveLook] = useSlideLook();
+  const [tip, markTip] = useSlideTip();
+  const [menu, setMenu] = useState<HTMLElement | null>(null);
+  const [panel, setPanel] = useState<SlidePanel | null>(null);
+  const entries = menuEntries(state.tier, view);
   const parts = cellParts(shown, isVisible(TABLE_OPENS_WITH, state.tier), view);
+  // Le menu ouvert est compté une fois (règle C-17), et l'astuce de l'appui long l'apprend.
+  const openMenu: OpenMenu | null =
+    shown && entries.length > 0
+      ? (trigger) => {
+          if (menu === null) noteGesture("nucleusMenu");
+          markTip("menu");
+          setMenu(trigger);
+        }
+      : null;
+  const tableHold = useHold(openMenu);
+  const choose = (entry: MenuEntry): void => {
+    noteGesture(MENU_GESTURES[entry]);
+    setMenu(null);
+    setView(entry === "table" ? "table" : "world");
+    if (entry === "reset") saveLook({ ...look, layout: {} });
+    setPanel(entry === "colors" || entry === "stain" ? entry : null);
+  };
+  const tipShown = isVisible(ARRANGE_OPENS_WITH, state.tier) && tipPending(tip);
   return (
-    <>
-      {parts.switch && <CellViewSwitch lang={lang} view={view} onView={pickView} />}
-      <Slide state={state} lang={lang} shown={parts.slide} onPick={onPick}>
+    <NucleusMenuContext value={openMenu}>
+      <Slide
+        state={state}
+        lang={lang}
+        shown={parts.slide}
+        onPick={onPick}
+        look={look}
+        onLook={saveLook}
+        panel={panel}
+        onPanel={setPanel}
+        onLift={() => {
+          markTip("lift");
+        }}
+      >
         {children}
       </Slide>
+      {menu !== null && openMenu !== null && (
+        <NucleusMenu
+          lang={lang}
+          entries={entries}
+          anchor={menu}
+          onChoose={choose}
+          onClose={() => {
+            setMenu(null);
+          }}
+        />
+      )}
       {shown && (
         <>
           {parts.table ? (
-            <SlideTable state={state} lang={lang} onPick={onPick} Glyph={OrganelleGlyph} />
+            <SlideTable
+              state={state}
+              lang={lang}
+              onPick={onPick}
+              onSlide={() => {
+                noteGesture("slideFromTable");
+                setView("world");
+              }}
+              hold={tableHold}
+              Glyph={OrganelleGlyph}
+            />
           ) : (
-            <p className="lens-caption" data-testid="cell-caption">
-              {t("label.cellFigure")}
-            </p>
+            <>
+              {tipShown && (
+                <p className="lens-caption" data-testid="slide-tip">
+                  {t("slide.tip")}
+                </p>
+              )}
+              {/* L'échelle quitte la cellule pour la légende (ADR 0137). */}
+              <p className="lens-caption" data-testid="cell-caption">
+                {t("label.cellFigure")} <span className="lens-scale">{t("slide.scale")}</span>
+              </p>
+            </>
           )}
           <NextStep state={state} lang={lang} onOpen={onOpen} Glyph={OrganelleGlyph} />
           <BuildQueue state={state} lang={lang} onUnqueue={onUnqueue} />
         </>
       )}
-    </>
+    </NucleusMenuContext>
   );
 }

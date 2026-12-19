@@ -1,4 +1,5 @@
 import type { PigmentId } from "@o27/data";
+import { useEffect, useRef } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
 import type { SlotLook } from "../game/cellSlots";
 import { swatchColor } from "../game/pigment";
@@ -17,15 +18,42 @@ interface Props {
   readonly progress: number | null;
   readonly wash: PigmentId | undefined;
   readonly timers: boolean;
-  /** Choisi en mode Arranger. */
+  /** Choisi pour changer sa couleur. */
   readonly picked: boolean;
+  /** Il se déplace : d'un appui long, ou aux flèches du clavier, qu'il annonce. */
+  readonly movable: boolean;
   /** Le décalage du doigt qui le glisse, en pixels. */
   readonly drag: { readonly dx: number; readonly dy: number } | null;
   readonly onClick: () => void;
   readonly onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
-  /** Le glisser, en mode Arranger. */
+  /** Soulever et glisser, après un appui long. */
   readonly handlers: DragHandlers;
+  /** Un organite est-il soulevé ? Le doigt ne fait alors plus défiler la page. */
+  readonly lifting: () => boolean;
 }
+
+/**
+ * Le doigt qui glisse un organite soulevé ne fait pas défiler la page ; avant, si. Le navigateur
+ * ne l'accepte que d'un écouteur posé avant le doigt, et déclaré actif (`passive: false`).
+ */
+function useScrollHold(lifting: () => boolean) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (node === null) return;
+    const hold = (event: TouchEvent): void => {
+      if (lifting()) event.preventDefault();
+    };
+    node.addEventListener("touchmove", hold, { passive: false });
+    return () => {
+      node.removeEventListener("touchmove", hold);
+    };
+  }, [lifting]);
+  return ref;
+}
+
+/** Les flèches qui le font passer d'une case à la voisine. */
+const ARROWS = "ArrowLeft ArrowRight ArrowUp ArrowDown";
 
 /** Ce que dit l'organite à voix haute : son nom et son niveau, ou qu'il est à construire. */
 function spoken(lang: Lang, slot: SlotLook): string {
@@ -48,13 +76,15 @@ function placed(props: Props): CSSProperties {
 }
 
 /**
- * Un organite posé sur la lame (ADR 0134) : sa gravure sur un médaillon de papier, son lavis au
- * choix du joueur, son niveau sur une étiquette (G-06). Pas encore bâti : son esquisse pâle, cerclée
- * de pointillés. En chantier : l'esquisse s'encre de haut en bas au rythme du minuteur, un trait de
- * plume au bord (« le chantier vivant ») ; rien n'y bouge de lui-même, le dessin suit le temps.
+ * Un organite posé sur la lame (ADR 0134) : sa gravure détourée, posée dans l'eau de la lame, sans
+ * médaillon (ADR 0137), sa couleur au choix du joueur, son niveau sur une étiquette (G-06). Pas
+ * encore bâti : son esquisse pâle, cerclée de pointillés. En chantier : l'esquisse s'encre de haut
+ * en bas au rythme du minuteur, sans trait au bord (« le chantier vivant ») ; rien n'y bouge de
+ * lui-même, le dessin suit le temps.
  */
 export function SlideOrganelle(props: Props) {
   const { lang, slot, progress, wash, drag } = props;
+  const ref = useScrollHold(props.lifting);
   const looks = [
     "slide-organelle",
     slot.looks,
@@ -64,11 +94,13 @@ export function SlideOrganelle(props: Props) {
   ].filter((look) => look !== "");
   return (
     <button
+      ref={ref}
       type="button"
       className={looks.join(" ")}
       style={placed(props)}
       aria-label={spoken(lang, slot)}
       aria-pressed={props.picked ? true : undefined}
+      aria-keyshortcuts={props.movable ? ARROWS : undefined}
       data-testid={`slot-${slot.id}`}
       onClick={props.onClick}
       onKeyDown={props.onKeyDown}

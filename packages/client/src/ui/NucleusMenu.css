@@ -1,0 +1,48 @@
+/*
+ * Le menu du noyau (ADR 0137), chargé à la demande (règle F-15) : une feuille de papier cerclée
+ * d'un filet, posée sous le noyau ; ses entrées sont des lignes de sommaire séparées d'un filet fin
+ * (G-49). Rien d'autre : ni titre, ni ombre (G-47).
+ */
+.nucleus-menu {
+  position: fixed;
+  /* Devant la page, les onglets et les fiches, comme un tuto : il ne dure qu'un geste. */
+  z-index: var(--layer-tuto);
+  display: grid;
+  min-width: 240px;
+  max-width: calc(100vw - var(--space-4));
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper) var(--paper-grain);
+}
+
+/* Avant d'être mesuré, il ne se voit pas : il se pose d'un coup, à sa place. */
+.nucleus-menu.is-placing {
+  visibility: hidden;
+}
+
+.nucleus-menu-item {
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-top: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: var(--font-size-4);
+  text-align: left;
+  cursor: pointer;
+}
+
+.nucleus-menu-item:first-child {
+  border-top: 0;
+}
+
+.nucleus-menu-item:hover {
+  background: var(--paper-deep);
+}
+
+.nucleus-menu-item:focus-visible {
+  outline: 3px solid var(--prussian);
+  outline-offset: -3px;
+}

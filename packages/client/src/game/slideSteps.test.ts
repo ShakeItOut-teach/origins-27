@@ -2,7 +2,7 @@ import { MICRO, applyOrder, createPlayer, levelDuration } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { buildProgress, nextStep } from "./slideSteps";
+import { buildProgress, canStep, nextStep } from "./slideSteps";
 import { isOrganelleOpen } from "./unlock";
 
 const RICH = { sugar: 1e7 * MICRO, bricks: 1e7 * MICRO, proteins: 1e7 * MICRO } as const;
@@ -72,5 +72,22 @@ describe("le prochain pas : une seule carte, l'amélioration utile", () => {
 
   it("au palier 0, aucun organite n'est ouvert : rien à proposer", () => {
     expect(nextStep(player(0))).toBeNull();
+  });
+});
+
+describe("canStep : ce que le moteur accepterait maintenant", () => {
+  it("dit oui seulement pour un organite ouvert que le moteur bâtirait ou monterait", () => {
+    for (const rich of [true, false]) {
+      const state = player(4, rich);
+      for (const id of ORGANELLE_IDS) {
+        const type = state.organelles[id] === 0 ? "build" : "upgrade";
+        const engine =
+          isOrganelleOpen(id, state.tier) &&
+          applyOrder(state, { type, organelle: id }, state.now).ok;
+        expect(canStep(state, id)).toBe(engine);
+      }
+    }
+    expect(ORGANELLE_IDS.some((id) => canStep(player(4), id))).toBe(true);
+    expect(ORGANELLE_IDS.some((id) => canStep(player(0), id))).toBe(false);
   });
 });
