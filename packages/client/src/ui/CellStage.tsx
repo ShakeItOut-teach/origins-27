@@ -11,10 +11,10 @@ import type { MenuEntry, OpenMenu, SlidePanel } from "../game/nucleusMenu";
 import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH, cellParts, tipPending } from "../game/slideLook";
 import { useHold } from "../game/useHold";
 import { useCellView, useSlideLook, useSlideTip } from "../game/useSlideLook";
-import { BuildQueue } from "./BuildQueue";
+import { ResourceIcon } from "./icons";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { Slide } from "./Slide";
-import { NextStep, NucleusMenu, SlideTable } from "./SlideParts";
+import { BuildQueue, NextStep, NucleusMenu, SlideTable } from "./SlideParts";
 
 interface Props {
   readonly state: PlayerState;
@@ -119,7 +119,13 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
             </>
           )}
           <NextStep state={state} lang={lang} onOpen={onOpen} Glyph={OrganelleGlyph} />
-          <BuildQueue state={state} lang={lang} onUnqueue={onUnqueue} />
+          <BuildQueue
+            state={state}
+            lang={lang}
+            onUnqueue={onUnqueue}
+            Glyph={OrganelleGlyph}
+            Icon={ResourceIcon}
+          />
         </>
       )}
     </NucleusMenuContext>

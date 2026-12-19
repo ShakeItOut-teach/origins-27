@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import type { BuildQueue as BuildQueueNow } from "./BuildQueue";
 import { createPart } from "../game/lazyPart";
 import type { NextStep as NextStepNow } from "./NextStep";
 import type { NucleusMenu as NucleusMenuNow } from "./NucleusMenu";
@@ -10,7 +11,7 @@ import type { SlideTools as SlideToolsNow } from "./SlideTools";
 /**
  * Ce qui fait la lame, au-delà de son cadre, se charge à la demande (règle F-15, ADR 0134) : les
  * organites et leurs gravures, les réglages de la lame, le menu du noyau, le tableau, le prochain
- * pas (ADR 0134, 0137). Une partie neuve n'en a pas besoin au premier écran. Pendant l'attente, la lame reste là,
+ * pas, la file des chantiers (ADR 0134, 0137). Une partie neuve n'en a pas besoin au premier écran. Pendant l'attente, la lame reste là,
  * vide autour de la cellule.
  */
 
@@ -19,6 +20,7 @@ const slideTools = createPart(() => import("./SlideTools").then((module) => modu
 const slideTable = createPart(() => import("./SlideTable").then((module) => module.SlideTable));
 
 const nucleusMenu = createPart(() => import("./NucleusMenu").then((module) => module.NucleusMenu));
+const buildQueue = createPart(() => import("./BuildQueue").then((module) => module.BuildQueue));
 const nextStep = createPart(() => import("./NextStep").then((module) => module.NextStep));
 
 const nothing = (): null => null;
@@ -46,4 +48,9 @@ export function NextStep(props: ComponentProps<typeof NextStepNow>) {
 /** Le tableau de la Cellule. */
 export function SlideTable(props: ComponentProps<typeof SlideTableNow>) {
   return <OnDemand part={slideTable} props={props} />;
+}
+
+/** La file des chantiers, sous le prochain pas. */
+export function BuildQueue(props: ComponentProps<typeof BuildQueueNow>) {
+  return <OnDemand part={buildQueue} props={props} still={nothing} />;
 }

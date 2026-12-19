@@ -4,12 +4,11 @@ import { useContext } from "react";
 import { SLOT_POSITION } from "../cell/slots";
 import { cellSlots } from "../game/cellSlots";
 import type { SlotLook } from "../game/cellSlots";
-import { translate } from "../game/text";
+import { formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { NucleusMenuContext } from "../game/nucleusMenu";
 import { isVisible } from "../game/unlock";
 import { useHold } from "../game/useHold";
-import { SlotTimer } from "./BuildQueue";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 
 interface Props {
@@ -26,6 +25,11 @@ function SlotLevel({ slot, lang }: { readonly slot: SlotLook; readonly lang: Lan
       {`${translate(lang, "label.levelShort")} ${String(slot.level)}`}
     </span>
   );
+}
+
+/** Le minuteur du chantier en cours, sous son emplacement : « 45 s », « 1 min 30 », « 20 h 12 ». */
+function SlotTimer({ ms, lang }: { readonly ms: number; readonly lang: Lang }) {
+  return <span className="slot-timer">{formatDuration(ms, lang)}</span>;
 }
 
 /**

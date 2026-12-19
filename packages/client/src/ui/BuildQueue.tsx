@@ -1,15 +1,21 @@
 import type { PlayerState } from "@o27/core";
 import { queueLines } from "../game/buildQueue";
-import { formatDuration, translate } from "../game/text";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { ResourceIcon } from "./icons";
-import { OrganelleGlyph } from "./OrganelleGlyph";
+import type { ResourceIcon } from "./icons";
+import type { OrganelleGlyph } from "./OrganelleGlyph";
 import "./BuildQueue.css";
 
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly onUnqueue: () => void;
+  /**
+   * Le pictogramme et le signe des ressources, passés par la Cellule : chargée à la demande, la file
+   * n’importe rien de ce que le premier écran porte déjà (règle F-15).
+   */
+  readonly Glyph: typeof OrganelleGlyph;
+  readonly Icon: typeof ResourceIcon;
 }
 
 /**
@@ -17,7 +23,7 @@ interface Props {
  * l'ordre, sur une page d'atlas, des lignes séparées d'un filet fin. L'organite et le niveau
  * visé, ce qu'il a coûté, sa durée et l'heure de fin prévue. Le dernier porte le bouton qui le retire. Rien si elle est vide.
  */
-export function BuildQueue({ state, lang, onUnqueue }: Props) {
+export function BuildQueue({ state, lang, onUnqueue, Glyph, Icon }: Props) {
   const lines = queueLines(state, lang);
   if (lines.length === 0) return null;
   return (
@@ -32,7 +38,7 @@ export function BuildQueue({ state, lang, onUnqueue }: Props) {
             <span className="build-queue-rank" aria-hidden="true">
               {line.rank}
             </span>
-            <OrganelleGlyph id={line.organelle} />
+            <Glyph id={line.organelle} />
             <span className="build-queue-what">
               <span className="build-queue-name">
                 {line.name} <span className="build-queue-level">{line.level}</span>
@@ -40,7 +46,7 @@ export function BuildQueue({ state, lang, onUnqueue }: Props) {
               <span className="build-queue-facts">
                 {line.costs.map((cost) => (
                   <span key={cost.id} className="build-queue-cost">
-                    <ResourceIcon id={cost.id} />
+                    <Icon id={cost.id} />
                     {cost.amount}
                   </span>
                 ))}
@@ -64,9 +70,4 @@ export function BuildQueue({ state, lang, onUnqueue }: Props) {
       <p className="build-queue-note">{translate(lang, "queue.note")}</p>
     </section>
   );
-}
-
-/** Le minuteur du chantier en cours, sous son emplacement : « 45 s », « 1 min 30 », « 20 h 12 ». */
-export function SlotTimer({ ms, lang }: { readonly ms: number; readonly lang: Lang }) {
-  return <span className="slot-timer">{formatDuration(ms, lang)}</span>;
 }
