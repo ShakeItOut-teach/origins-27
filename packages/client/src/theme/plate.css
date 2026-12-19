@@ -18,9 +18,11 @@
  * dessous (sa légende, la file des chantiers) : elle part du haut, à une distance qui ne dépend
  * que de l'écran : la moitié de la place qui reste une fois comptées la planche, sa légende et
  * 56 px. Sur un écran court, elle commence au moins à `--lens-clear` sous l'en-tête, sur les
- * deux onglets. La bulle d'un repère, posée devant elle, ne la déplace pas.
+ * deux onglets. La bulle d'un repère, posée devant elle, ne la déplace pas. La lame de la cellule
+ * (ADR 0140) part du haut, elle aussi : une partie neuve ne la voit pas descendre au milieu.
  */
 .page:has(> .lens-cell:not(.is-aside)),
+.page:has(> .slide:not(.is-away)),
 .page:has(> .lens-drop:not([hidden])) {
   justify-content: flex-start;
   gap: var(--space-5);
