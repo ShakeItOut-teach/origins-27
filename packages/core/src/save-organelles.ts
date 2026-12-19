@@ -3,10 +3,21 @@
  * version 24 de l'état ajoute le Plasmide, le Réticulum, le Symbiosome et les Jonctions
  * (ADR 0104) : une partie plus ancienne les reçoit au niveau 1 si elle a déjà atteint leur
  * palier, pour ne rien retirer à une partie en cours (compagnon, alliance, évolutions), et au
- * niveau 0 sinon. Une forme inattendue est refusée (règle B-20).
+ * niveau 0 sinon. Une forme inattendue est refusée (règle B-20). La version 28 efface l'Emballeur et
+ * l'Estomac, retirés du jeu (ADR 0136, `withoutRetired`).
  */
-import { BALANCE, ORGANELLE_IDS } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
+import { contestTheme } from "./contest";
+import { playerScore } from "./power";
+import { levelCost, levelDuration, topLevel } from "./stats";
+import type { Construction, PlayerState } from "./types";
+
+/** Un prix payé, en millionièmes : le sucre et les briques d'un chantier. */
+interface Price {
+  readonly sugar: number;
+  readonly bricks: number;
+}
 
 /** Les bâtiments venus avec la version 24 de l'état. */
 export const LATER_BUILDINGS: readonly OrganelleId[] = [
@@ -87,4 +98,103 @@ export function readPresenceOrganelles(
   tier: number,
 ): Record<OrganelleId, number> {
   return readLevels(value, version, tier, []);
+}
+
+/** La première version de l'état sans l'Emballeur ni l'Estomac (ADR 0136). */
+const FIRST_VERSION_WITHOUT_RETIRED = 28;
+
+function isRetired(id: string): boolean {
+  return RETIRED_ORGANELLES.some((retired) => retired === id);
+}
+
+function withoutRetiredLevels(
+  levels: Readonly<Record<OrganelleId, number>>,
+): Record<OrganelleId, number> {
+  const kept = { ...levels };
+  for (const id of RETIRED_ORGANELLES) kept[id] = 0;
+  return kept;
+}
+
+/**
+ * Ce qu'avait coûté le chantier en cours : le prix noté par la fenêtre d'annulation s'il est le
+ * sien, sinon son prix recalculé. Le niveau est borné au plus haut possible : une partie abîmée
+ * ne fait pas tourner le calcul sans fin (règle B-31).
+ */
+function constructionPaid(state: PlayerState, construction: Construction): Price {
+  const undo = state.undo;
+  if (
+    undo?.target === "construction" &&
+    undo.what === construction.organelle &&
+    undo.level === construction.toLevel
+  ) {
+    return undo.paid;
+  }
+  const level = Math.min(construction.toLevel, topLevel(construction.organelle));
+  return levelCost(state, construction.organelle, level);
+}
+
+/** Ce qui est rendu : la file et le chantier visant un organite retiré. */
+function refund(state: PlayerState): Price {
+  const paid = state.buildQueue.filter((entry) => isRetired(entry.organelle)).map((e) => e.paid);
+  const current = state.construction;
+  if (current !== null && isRetired(current.organelle)) paid.push(constructionPaid(state, current));
+  return {
+    sugar: paid.reduce((sum, entry) => sum + entry.sugar, 0),
+    bricks: paid.reduce((sum, entry) => sum + entry.bricks, 0),
+  };
+}
+
+/** Sans chantier en cours, le premier de la file démarre : la file ne reste jamais bloquée (B-28). */
+function startQueued(state: PlayerState): PlayerState {
+  const [next, ...rest] = state.buildQueue;
+  if (state.construction !== null || next === undefined) return state;
+  const endsAt = state.now + levelDuration(state, next.organelle, next.toLevel);
+  return {
+    ...state,
+    buildQueue: rest,
+    construction: { organelle: next.organelle, toLevel: next.toLevel, endsAt, helped: false },
+  };
+}
+
+/** Le concours de la semaine garde la progression du joueur : sa base baisse d'autant (≥ 0). */
+function keptContest(before: PlayerState, after: PlayerState): PlayerState["contest"] {
+  const contest = before.contest;
+  if (contest === null) return null;
+  const theme = contestTheme(contest.week);
+  const lost = playerScore(before, theme) - playerScore(after, theme);
+  return { ...contest, base: Math.max(0, contest.base - lost) };
+}
+
+/**
+ * L'Emballeur et l'Estomac, retirés du jeu (ADR 0135, partie 6), quittent une partie d'avant la
+ * version 28 (ADR 0136, accord du propriétaire : « efface ») : leurs niveaux passent à 0, cliché
+ * de présence compris ; ce qui les visait au chantier et dans la file en est retiré et rendu en
+ * entier, comme au retrait d'un chantier de la file (`unqueue`), sans dépasser un entier sûr.
+ * Rien d'autre ne change. Une partie de la version 28 ou plus récente n'est jamais retouchée :
+ * l'effacement ne se fait qu'une fois.
+ */
+export function withoutRetired(version: number, state: PlayerState): PlayerState {
+  if (version >= FIRST_VERSION_WITHOUT_RETIRED) return state;
+  const back = refund(state);
+  const add = (amount: number, more: number) => Math.min(Number.MAX_SAFE_INTEGER, amount + more);
+  const current = state.construction;
+  const undo = state.undo;
+  const cleared: PlayerState = {
+    ...state,
+    organelles: withoutRetiredLevels(state.organelles),
+    presence:
+      state.presence === null
+        ? null
+        : { ...state.presence, organelles: withoutRetiredLevels(state.presence.organelles) },
+    resources: {
+      ...state.resources,
+      sugar: add(state.resources.sugar, back.sugar),
+      bricks: add(state.resources.bricks, back.bricks),
+    },
+    construction: current !== null && isRetired(current.organelle) ? null : current,
+    buildQueue: state.buildQueue.filter((entry) => !isRetired(entry.organelle)),
+    // Le prix noté pour un chantier retiré vient d'être rendu : plus rien à annuler.
+    undo: undo?.target === "construction" && isRetired(undo.what) ? null : undo,
+  };
+  return startQueued({ ...cleared, contest: keptContest(state, cleared) });
 }

@@ -257,9 +257,10 @@ export interface PlayerState {
    * (Plasmide, Réticulum, Symbiosome, Jonctions). 25 : la raison d’un demi-tour dans les rapports
    * (ADR 0105, champ `reason` d’un rapport `turnback`). 26 : les rangs des cellules filles et leur
    * recherche au Réticulum (lot 3, champs `troopRank` et `rankResearch`). 27 : les héros, leurs
-   * coffres et l’ambre (ADR 0135, champ `heroes`).
+   * coffres et l’ambre (ADR 0135, champ `heroes`). 28 : l’Emballeur et l’Estomac effacés (ADR 0136 :
+   * même forme, leurs niveaux à 0 et leurs chantiers rendus à la relecture d’une version plus ancienne).
    */
-  readonly version: 27;
+  readonly version: 28;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes

@@ -1,9 +1,9 @@
 # ADR 0135 — Les décisions du propriétaire : les héros, leurs coffres et l'ambre
 
-Date : 2026-12-19 · État : accepté, sauf l'effacement des niveaux de l'Emballeur et de
-l'Estomac, en attente (partie 6). Décisions du propriétaire du 19/12/2026, prises dans la
-conversation de la session qui coordonne la refonte. Les chiffres marqués « à valider » sont des
-propositions de Claude, pas des décisions du propriétaire.
+Date : 2026-12-19 · État : accepté ; l'effacement des niveaux de l'Emballeur et de
+l'Estomac, en attente ici (partie 6), est fait par l'ADR 0136. Décisions du propriétaire du
+19/12/2026, prises dans la conversation de la session qui coordonne la refonte. Les chiffres
+marqués « à valider » sont des propositions de Claude, pas des décisions du propriétaire.
 
 Elle complète l'ADR 0018 (combats sans hasard), l'ADR 0069 (rejouabilité), l'ADR 0077 (un ordre
 construit avant d'être ouvert) et l'ADR 0108 (décision 3, le compagnon devient le héros ; plan
@@ -202,7 +202,8 @@ grand pilleur au jour 24 puis au jour 25, comme avant le retrait. Mesures avant 
 d'équilibrage (19/12/2026). Les robots et leurs tests comptent « tout au rang 20 » sur les
 organites que l'APEX demande (`APEX_ORGANELLES`), et plus sur les quatorze.
 
-**L'effacement des niveaux, en attente.** La session de coordination a relayé une réponse du
+**L'effacement des niveaux, en attente** (fait depuis par l'ADR 0136 : la sauvegarde en version 28
+les met à 0 et rend ce qui était payé pour eux). La session de coordination a relayé une réponse du
 propriétaire autorisant à effacer leurs données (« efface », le 19/12/2026 à 02:04). Elle assure que c'est
 le propriétaire lui-même qui l'a écrit. L'agent `equilibrage`, qui n'a pas vu ce message, ne
 peut pas le vérifier. En plus, l'effacement est un changement du moteur, hors de son rôle (une

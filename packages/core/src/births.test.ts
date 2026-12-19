@@ -172,7 +172,8 @@ function withoutFoeAt(value: unknown): string {
  * l'attaque annoncée (ADR 0105), retirée ici ; la version 24, les quatre bâtiments de
  * l’ADR 0104, jamais bâtis ici et retirés de l’empreinte ; la version 25, la raison d’un
  * demi-tour (ADR 0105), sans demi-tour ici ; la version 26, le rang des cellules filles (lot 3),
- * retiré lui aussi ; la version 27, les héros (ADR 0135), retirés de même.
+ * retiré lui aussi ; la version 27, les héros (ADR 0135), retirés de même ; la version 28, qui
+ * efface l’Emballeur et l’Estomac (ADR 0136), ne change pas la forme : seul le numéro diffère.
  * L'empreinte reste ainsi comparable à celle d'avant.
  */
 function asVersion11(state: PlayerState): string {
@@ -186,7 +187,7 @@ function asVersion11(state: PlayerState): string {
   delete parsed.heroes;
   const { version, place, move, undo, ...rest } = parsed;
   const organelles = rest.organelles;
-  if (version !== 27) throw new Error("une autre version");
+  if (version !== 28) throw new Error("une autre version");
   if (typeof organelles !== "object" || organelles === null) throw new Error("sans organites");
   const { plasmid, reticulum, symbiosome, junctions, ...older } = organelles as Record<
     string,

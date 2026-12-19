@@ -135,6 +135,11 @@ function seaTop(organelle: OrganelleId): number {
   return Math.max(BALANCE.organelles[organelle].maxLevel, BALANCE.higherRanks.maxLevel);
 }
 
+/** Le plus haut niveau qu'un organite puisse jamais avoir : le dernier rang de la terre ferme. */
+export function topLevel(organelle: OrganelleId): number {
+  return seaTop(organelle) + BALANCE.apex.landRanks.levels;
+}
+
 /**
  * Niveau maximum d'un organite pour ce joueur : le plus haut rang de la mer, ouvert dès le premier
  * jour, et sur la terre ferme les rangs de plus de l'APEX (ADR 0115, décision 6).
@@ -155,8 +160,7 @@ export function upgradeBlock(
   level: number,
 ): "maxLevel" | "needsLand" | "needsNucleus" | null {
   if (level >= maxLevelOf(state, organelle)) {
-    const landTop = seaTop(organelle) + BALANCE.apex.landRanks.levels;
-    return onLand(state) || level >= landTop ? "maxLevel" : "needsLand";
+    return onLand(state) || level >= topLevel(organelle) ? "maxLevel" : "needsLand";
   }
   return level + 1 > nucleusCap(state, organelle) ? "needsNucleus" : null;
 }
