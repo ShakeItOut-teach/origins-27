@@ -33,6 +33,8 @@ describe("la mesure des héros", () => {
         cells: 0,
         arrival: true,
         guaranteed: false,
+        rank: "standard",
+        boosts: 1,
       },
       { type: "heroGained", at: AT, hero: "heros-limule", stars: 0, amber: 0 },
       {
@@ -42,6 +44,8 @@ describe("la mesure des héros", () => {
         cells: 3,
         arrival: false,
         guaranteed: false,
+        rank: "standard",
+        boosts: 1,
       },
       { type: "heroGained", at: AT, hero: "heros-tiktaalik", stars: 0, amber: 0 },
       { type: "heroLeveled", at: AT, hero: "heros-limule", level: 2, amber: 10 },

@@ -5,6 +5,7 @@ import type {
   ApexLineage,
   BannerId,
   BoostTarget,
+  ChestRank,
   ChestReward,
   DrillId,
   EvolutionId,
@@ -32,8 +33,12 @@ export type GameEvent =
       readonly cells: number;
       /** Un coffre d'arrivée : jamais mieux que Commun. */
       readonly arrival: boolean;
-      /** Le héros garanti, au plus tard tous les cent coffres. */
+      /** Le héros garanti : Peu commun ou mieux au plus tard tous les cent coffres, Légendaire tous les cinquante. */
       readonly guaranteed: boolean;
+      /** Le rang du coffre (ADR 0139) : il fixe ses cellules et ses accélérateurs. */
+      readonly rank: ChestRank;
+      /** Les accélérateurs que donne ce coffre. */
+      readonly boosts: number;
     }
   /** Un héros obtenu, ou une étoile de plus ; à cinq étoiles, le doublon devient de l'ambre. */
   | {

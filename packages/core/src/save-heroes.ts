@@ -1,6 +1,7 @@
 /**
  * Les héros dans la sauvegarde (version 27 de l’état, ADR 0135). Une partie d’avant n’en a aucun :
- * elle reçoit les coffres d’arrivée, comme un joueur qui vient de naître. Une forme inattendue
+ * elle reçoit les coffres d’arrivée, comme un joueur qui vient de naître. Depuis la version 29, le
+ * coffre de plus des tâches du jour est gardé à part ; avant, aucun n’attend. Une forme inattendue
  * est refusée (règle B-20). Les héros possédés s’écrivent dans l’ordre de la table : deux états
  * égaux donnent le même texte.
  */
@@ -34,6 +35,7 @@ export function writeHeroes(state: PlayerState): { heroes: Heroes } {
       amber: heroes.amber,
       chests: heroes.chests,
       arrival: heroes.arrival,
+      bonus: heroes.bonus,
       opened: heroes.opened,
       sinceGuaranteed: heroes.sinceGuaranteed,
       cells: Object.fromEntries(HERO_IDS.map((id) => [id, heroes.cells[id]])) as Record<
@@ -82,16 +84,18 @@ function readCells(value: unknown): Record<HeroId, number> {
   ) as Record<HeroId, number>;
 }
 
-function readCounts(value: Record<string, unknown>) {
+function readCounts(value: Record<string, unknown>, version: number) {
   const { amber, chests, arrival, opened, sinceGuaranteed } = value;
+  const bonus = version < 29 ? 0 : value.bonus;
   if (!isCount(amber) || !isCount(chests) || !isCount(arrival) || !isCount(opened)) invalid();
-  if (!isCount(sinceGuaranteed) || arrival > chests) invalid();
-  return { amber, chests, arrival, opened, sinceGuaranteed };
+  if (!isCount(sinceGuaranteed) || !isCount(bonus) || arrival + bonus > chests) invalid();
+  return { amber, chests, arrival, bonus, opened, sinceGuaranteed };
 }
 
 /** Les héros d'une sauvegarde ; avant la version 27, ceux d'une partie neuve. */
 export function readHeroes(raw: Readonly<Record<string, unknown>>): { heroes: Heroes } {
-  if (typeof raw.version !== "number" || raw.version < 27) return { heroes: newHeroes() };
+  const version = raw.version;
+  if (typeof version !== "number" || version < 27) return { heroes: newHeroes() };
   const value = raw.heroes;
   if (!isRecord(value)) return invalid();
   const owned = readOwned(value.owned);
@@ -99,7 +103,7 @@ export function readHeroes(raw: Readonly<Record<string, unknown>>): { heroes: He
   if (offense !== null && offense === defense) invalid();
   return {
     heroes: {
-      ...readCounts(value),
+      ...readCounts(value, version),
       cells: readCells(value.cells),
       owned,
       offense,

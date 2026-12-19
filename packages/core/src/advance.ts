@@ -7,13 +7,14 @@ import { awaitsDuel, bounceRaid, escortBack, escortDue, holdMs } from "./escort"
 import { apexDue, apexLand } from "./apex";
 import { earnChest } from "./chests";
 import { contestStep } from "./contest";
+import { earnHeroChests } from "./hero-chests";
 import { autoHarvest } from "./expeditions";
 import { anoxiaEdge } from "./events";
 import { leviathanDue, leviathanStrike } from "./leviathan";
 import { moveArrives } from "./moves";
 import { leagueStep } from "./power";
 import { trackReports } from "./reports";
-import { BALANCE, PLACE_RESOURCE, SEASON_DAYS, TROOP_IDS } from "@o27/data";
+import { BALANCE, HEROES, PLACE_RESOURCE, SEASON_DAYS, TROOP_IDS } from "@o27/data";
 import type { GeneFamily } from "@o27/data";
 import { capacity, levelDuration, modifierPercent } from "./stats";
 import { partyOf, partySize, resolveHunt, trainMs } from "./hunt";
@@ -283,15 +284,19 @@ function atMidnight(ready: PlayerState, at: number): Step {
   return { state: league.state, events: [...daily.events, ...league.events] };
 }
 
+/** Un chantier fini ; un niveau du Noyau donne en plus ses coffres de héros (ADR 0139). */
 function buildDone(ready: PlayerState, at: number): Step {
   const construction = ready.construction;
   if (construction === null) return idle(ready);
-  return startNext(complete(ready, construction), at, {
+  const done = startNext(complete(ready, construction), at, {
     type: "constructionDone",
     at,
     organelle: construction.organelle,
     level: construction.toLevel,
   });
+  if (construction.organelle !== "nucleus") return done;
+  const chests = earnHeroChests(done.state, HEROES.nucleusChests, at);
+  return { state: chests.state, events: [...done.events, ...chests.events] };
 }
 
 function researchDone(ready: PlayerState, at: number): Step {

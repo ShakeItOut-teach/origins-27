@@ -16,6 +16,7 @@ export function newHeroes(): Heroes {
     amber: 0,
     chests: HEROES.arrivalChests,
     arrival: HEROES.arrivalChests,
+    bonus: 0,
     opened: 0,
     sinceGuaranteed: 0,
     cells: Object.fromEntries(HERO_IDS.map((id) => [id, 0])) as Record<HeroId, number>,

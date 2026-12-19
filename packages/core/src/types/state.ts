@@ -208,6 +208,11 @@ export interface Heroes {
   readonly chests: number;
   /** Les coffres d'arrivée encore fermés : ils ne donnent que du Commun. */
   readonly arrival: number;
+  /**
+   * Les coffres de plus des tâches du jour encore fermés : ils tirent leur rang plus
+   * généreusement (`HEROES.bonusRankPercent`). Ils s'ouvrent après ceux d'arrivée.
+   */
+  readonly bonus: number;
   /** Les coffres déjà ouverts cette saison : le numéro du suivant fixe son tirage. */
   readonly opened: number;
   /** Les coffres ouverts depuis le dernier héros Peu commun ou mieux tiré d'un coffre. */
@@ -259,8 +264,9 @@ export interface PlayerState {
    * recherche au Réticulum (lot 3, champs `troopRank` et `rankResearch`). 27 : les héros, leurs
    * coffres et l’ambre (ADR 0135, champ `heroes`). 28 : l’Emballeur et l’Estomac effacés (ADR 0136 :
    * même forme, leurs niveaux à 0 et leurs chantiers rendus à la relecture d’une version plus ancienne).
+   * 29 : le coffre de plus des tâches du jour gardé à part (champ `bonus` des héros).
    */
-  readonly version: 28;
+  readonly version: 29;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes

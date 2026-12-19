@@ -114,6 +114,27 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
     expect(after.owned["heros-limule"]?.level).toBe(2);
   });
 
+  it("le coffre de plus des tâches se garde en base (version 29) et s'ouvre plus généreux", async () => {
+    const deps = await stored((state) => ({
+      ...state,
+      heroes: { ...state.heroes, chests: 1, arrival: 0, bonus: 1, opened: 20 },
+    }));
+    expect(await heroes(deps)).toMatchObject({ chests: 1, bonus: 1 });
+    const body = { orderId: id(1), order: { type: "openHeroChest", count: 1 } };
+    const reply = await handleOrder(deps, ALICE, body);
+    if (reply.status !== "done" || !("outcome" in reply) || !reply.outcome.ok) {
+      throw new Error("ouverture attendue");
+    }
+    const chest = reply.outcome.events.find((event) => event.type === "heroChestOpened");
+    if (chest?.type !== "heroChestOpened") throw new Error("coffre attendu");
+    expect(HEROES.bonusRankPercent[chest.rank]).toBeGreaterThan(0);
+    const seen = await handleState(deps, ALICE);
+    if (seen.status !== "done") throw new Error("état attendu");
+    expect(seen.state.version).toBe(29);
+    expect(seen.state.heroes).toMatchObject({ chests: 0, bonus: 0 });
+    expect(seen.state.boosts).toBe(HEROES.chestRanks[chest.rank].boosts);
+  });
+
   it("deux ouvertures simultanées n'ouvrent jamais plus de coffres que d'ordres acceptés", async () => {
     const { deps } = setup();
     const open = (n: number) =>
