@@ -42,7 +42,7 @@
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 103,
       "packages/client/src/ui/WorldView.tsx": 146,
-      "packages/core/src/apply.ts": 70,
+      "packages/core/src/apply.ts": 12,
       "packages/core/src/player.ts": 376,
       "packages/core/src/versus.ts": 58
     },
