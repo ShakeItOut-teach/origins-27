@@ -3,7 +3,7 @@ import type { PlayerState } from "@o27/core";
 import { HEROES } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import type { ChestLoot } from "../game/chestLoot";
-import { chancePercent, rarityName } from "../game/heroView";
+import { capsuleImage, chancePercent, rarityName } from "../game/heroView";
 import { noteGesture } from "../game/gestures";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -102,9 +102,13 @@ export function HeroChests(props: Props) {
   return (
     <section className="hero-chests" data-testid="hero-chests">
       <div className="hero-chest-head">
-        <span className="hero-chest-icon">
-          <LineIcon name="chest" size={24} />
-        </span>
+        {chests > 0 ? (
+          <img className="hero-chest-capsule" src={capsuleImage(false)} alt="" />
+        ) : (
+          <span className="hero-chest-icon">
+            <LineIcon name="chest" size={24} />
+          </span>
+        )}
         <span>
           <strong>{t(waitingKey(chests)).replace("{n}", String(chests))}</strong>
           <span>

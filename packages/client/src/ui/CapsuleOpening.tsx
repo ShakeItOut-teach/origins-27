@@ -9,6 +9,7 @@ import { capsuleImage, heroName } from "../game/heroView";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { Dialog } from "./Dialog";
+import { HeroMedal } from "./HeroPlate";
 import { LineIcon } from "./LineIcon";
 import { RevealCard } from "./RevealCard";
 import "./CapsuleOpening.css";
@@ -20,14 +21,20 @@ interface Props {
   readonly onSeeHeroes: () => void;
 }
 
-/**
- * Le temps de chaque pas d'une capsule enchaînée (s'ouvrir, puis laisser lire) : celui d'une
- * victoire, pris dans les jetons (`--dur-victory`), jamais écrit ici.
- */
-function chainDelay(): number {
-  const token = getComputedStyle(document.documentElement).getPropertyValue("--dur-victory");
-  const seconds = Number.parseFloat(token);
+/** Une durée des jetons, en millisecondes (G-50 : jamais écrite ici). */
+function tokenMs(name: string): number {
+  const seconds = Number.parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue(name),
+  );
   return Number.isFinite(seconds) ? seconds * 1000 : 0;
+}
+
+/**
+ * Le temps d'un pas « à la suite » : une capsule fermée s'ouvre vite (l'apparition), une carte
+ * retournée se laisse lire le temps de deux victoires.
+ */
+function chainDelay(open: boolean): number {
+  return open ? 2 * tokenMs("--dur-victory") : 2 * tokenMs("--dur-appear");
 }
 
 /** Le bilan : les héros nouveaux, les étoiles, les cellules. */
@@ -44,6 +51,14 @@ function Summary({ reveals, lang, onSeeHeroes }: Omit<Props, "onClose">) {
       </p>
       {summary.stars > 0 && <p>{t("hero.summaryStars").replace("{n}", String(summary.stars))}</p>}
       {summary.cells > 0 && <p>{t("hero.summaryCells").replace("{n}", String(summary.cells))}</p>}
+      <ul className="capsule-summary-list">
+        {summary.heroes.map((hero) => (
+          <li key={hero}>
+            <HeroMedal hero={hero} />
+            <span>{heroName(lang, hero)}</span>
+          </li>
+        ))}
+      </ul>
       <button
         type="button"
         className="button"
@@ -74,19 +89,16 @@ export function CapsuleOpening(props: Props) {
     if (!steps.chain || steps.done) return undefined;
     const timer = window.setTimeout(() => {
       act("tick");
-    }, chainDelay());
+    }, chainDelay(steps.open));
     return () => {
       window.clearTimeout(timer);
     };
   }, [steps]);
   const reveal = reveals[steps.index];
   const left = capsulesLeft(steps, total);
-  const head =
-    reveal?.arrival === true
-      ? t("hero.capsuleArrival")
-      : t("hero.capsuleOf")
-          .replace("{n}", String(steps.index + 1))
-          .replace("{max}", String(total));
+  const head = t(reveal?.arrival === true ? "hero.capsuleArrival" : "hero.capsuleOf")
+    .replace("{n}", String(steps.index + 1))
+    .replace("{max}", String(total));
   return (
     <Dialog
       veilClassName="veil capsule-veil"

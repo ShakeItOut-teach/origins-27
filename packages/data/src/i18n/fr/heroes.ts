@@ -41,6 +41,7 @@ export const frHeroes = {
   "hero.slotEmpty": "Place libre",
   "hero.slotEmptyNote": "Un héros de la collection",
   "hero.choose": "Choisir",
+  "hero.slotNoneNote": "Aucun héros pour cette place. Il viendra des coffres.",
   "hero.amber": "{n} ambre",
   "hero.amberNote": "fait monter vos héros",
   "hero.stronger": "Devenir plus fort",
@@ -60,7 +61,7 @@ export const frHeroes = {
   "hero.chestsNoneNote": "Chaque tâche du jour en donne un.",
   "hero.chestsNoneEarly": "D’autres viendront en jouant.",
   "hero.openOne": "Ouvrir",
-  "hero.openMany": "Ouvrir {n} à la suite",
+  "hero.openMany": "Ouvrir les {n}",
   "hero.guaranteedOne": "Peu commun ou mieux garanti au prochain coffre",
   "hero.guaranteedMany": "Peu commun ou mieux garanti dans {n} coffres",
   "hero.arrival":
@@ -108,7 +109,7 @@ export const frHeroes = {
   "hero.notFound": "Pas encore trouvé",
   "hero.howToGet":
     "Il sort d’un coffre\u00a0: entier, {whole} par coffre\u00a0; ou par {n} cellules, {cells} par coffre. Il en faut {need} pour le former.",
-  "hero.toChests": "Vos coffres",
+  "hero.toChests": "Ouvrir vos coffres",
 
   "hero.devourPick": "Qui sera dévoré\u00a0?",
   "hero.devourPickNote": "{name} garde {n}\u00a0% de la force de celui qu’il dévore.",
@@ -122,11 +123,11 @@ export const frHeroes = {
   "hero.back": "Retour",
 
   "hero.capsuleOf": "Capsule {n} sur {max}",
-  "hero.capsuleArrival": "Coffres d’arrivée",
+  "hero.capsuleArrival": "Coffre d’arrivée {n} sur {max}",
   "hero.capsuleTap": "Touchez la capsule pour l’ouvrir.",
   "hero.capsuleOpen": "Ouvrir la capsule",
-  "hero.next": "Capsule suivante",
-  "hero.chain": "Ouvrir les {n} autres à la suite",
+  "hero.next": "Suivante",
+  "hero.chain": "Les {n} autres à la suite",
   "hero.newHero": "Nouveau héros",
   "hero.newStar": "Une étoile de plus\u00a0: {n} sur {max}",
   "hero.dupAmber": "Déjà à toutes ses étoiles\u00a0: +{n} ambre",

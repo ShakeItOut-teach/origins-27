@@ -5,6 +5,10 @@
  */
 .heroes-view {
   display: grid;
+  justify-self: stretch;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
   gap: var(--space-5);
   padding-bottom: var(--space-6);
 }

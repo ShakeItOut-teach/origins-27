@@ -27,6 +27,12 @@
   color: var(--gold);
 }
 
+.hero-chest-capsule {
+  flex: none;
+  width: calc(var(--touch) * 2);
+  height: auto;
+}
+
 .hero-actions {
   display: flex;
   flex-wrap: wrap;

@@ -85,6 +85,8 @@ export function revealsOf(events: readonly GameEvent[], before: Heroes): Reveal[
 
 /** Le bilan d'une ouverture : les héros nouveaux, les étoiles et les cellules gagnées. */
 export interface RevealSummary {
+  /** Les héros sortis des capsules, chacun une fois, dans l'ordre. */
+  readonly heroes: readonly HeroId[];
   readonly newHeroes: readonly HeroId[];
   readonly stars: number;
   readonly cells: number;
@@ -95,6 +97,7 @@ export function summaryOf(reveals: readonly Reveal[]): RevealSummary {
   const fresh = (reveal: Reveal) =>
     reveal.kind === "new" || (reveal.kind === "formed" && reveal.stars === 0);
   return {
+    heroes: [...new Set(reveals.map((reveal) => reveal.hero))],
     newHeroes: reveals.filter(fresh).map((reveal) => reveal.hero),
     stars: reveals.filter(
       (reveal) => !fresh(reveal) && reveal.kind !== "cells" && reveal.amber === 0,

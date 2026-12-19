@@ -146,6 +146,26 @@
   text-align: center;
 }
 
+.capsule-summary-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.capsule-summary-list li {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  width: calc(var(--touch) * 1.6);
+  color: var(--text-soft);
+  font-size: var(--font-size-1);
+  text-align: center;
+}
+
 .capsule-summary p {
   margin: 0;
   color: var(--text-soft);

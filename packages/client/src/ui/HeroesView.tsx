@@ -60,6 +60,9 @@ export function HeroesView(props: Props) {
           onCollection={() => {
             props.onView("collection");
           }}
+          onChests={() => {
+            props.onView("chests");
+          }}
         />
       )}
       {props.view === "chests" && (

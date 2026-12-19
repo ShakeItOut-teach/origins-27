@@ -87,6 +87,11 @@
   text-align: right;
 }
 
+.hero-lines dd.is-off {
+  color: var(--text-soft);
+  font-family: var(--font-text);
+}
+
 .hero-lines small {
   color: var(--text-soft);
   font-family: var(--font-text);

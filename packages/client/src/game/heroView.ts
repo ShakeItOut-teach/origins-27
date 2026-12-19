@@ -73,6 +73,11 @@ export function slotFits(hero: HeroId, slot: HeroSlot): boolean {
   return slotAccepts(HEROES.heroes[hero].role, slot);
 }
 
+/** Un héros trouvé va-t-il à cette place ? Sinon, la place libre mène aux coffres. */
+export function hasHeroFor(heroes: Heroes, slot: HeroSlot): boolean {
+  return HERO_IDS.some((hero) => heroes.owned[hero] !== undefined && slotFits(hero, slot));
+}
+
 /** La place que tient ce héros, s'il en tient une. */
 export function slotOf(heroes: Heroes, hero: HeroId): HeroSlot | null {
   return HERO_SLOTS.find((slot) => heroes[slot] === hero) ?? null;

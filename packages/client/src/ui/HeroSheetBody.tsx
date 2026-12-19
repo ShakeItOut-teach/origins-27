@@ -31,15 +31,18 @@ function Bonuses({ lang, hero, owned }: { lang: Lang; hero: HeroId; owned: Owned
   const t = (key: TextKey): string => translate(lang, key);
   return (
     <dl className="hero-lines">
-      {HERO_SLOTS.map((slot) => (
-        <div key={slot}>
-          <dt>
-            <LineIcon name={slot === "offense" ? "attack" : "defense"} size={16} />
-            {t(slot === "offense" ? "hero.atOffense" : "hero.atDefense")}
-          </dt>
-          <dd>{slotBonusText(lang, hero, owned, slot) ?? t("hero.notThere")}</dd>
-        </div>
-      ))}
+      {HERO_SLOTS.map((slot) => {
+        const bonus = slotBonusText(lang, hero, owned, slot);
+        return (
+          <div key={slot}>
+            <dt>
+              <LineIcon name={slot === "offense" ? "attack" : "defense"} size={16} />
+              {t(slot === "offense" ? "hero.atOffense" : "hero.atDefense")}
+            </dt>
+            <dd className={bonus === null ? "is-off" : undefined}>{bonus ?? t("hero.notThere")}</dd>
+          </div>
+        );
+      })}
       <div>
         <dt>
           <LineIcon name="star" size={16} />

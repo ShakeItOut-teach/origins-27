@@ -1,7 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import { HEROES, HERO_SLOT_KEYS, HERO_SLOTS, SEASON_DAYS } from "@o27/data";
 import type { HeroId, HeroSlot, TextKey } from "@o27/data";
-import { heroName, slotBonusText } from "../game/heroView";
+import { hasHeroFor, heroName, slotBonusText } from "../game/heroView";
 import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
@@ -14,23 +14,36 @@ interface Props {
   readonly lang: Lang;
   readonly onOpenHero: (hero: HeroId) => void;
   readonly onCollection: () => void;
+  readonly onChests: () => void;
 }
 
 /** Une place de l'équipe : son héros en grand, ou la place libre et de quoi la remplir. */
-function Place({ state, lang, onOpenHero, onCollection, slot }: Props & { slot: HeroSlot }) {
+function Place({
+  state,
+  lang,
+  onOpenHero,
+  onCollection,
+  onChests,
+  slot,
+}: Props & { slot: HeroSlot }) {
   const t = (key: TextKey): string => translate(lang, key);
   const hero = state.heroes[slot];
   const owned = hero === null ? undefined : state.heroes.owned[hero];
   if (hero === null || owned === undefined) {
+    const fits = hasHeroFor(state.heroes, slot);
     return (
       <div className="hero-place is-empty" data-testid={`hero-place-${slot}`}>
         <span className="hero-caps">{t(HERO_SLOT_KEYS[slot])}</span>
         <div className="hero-place-free">
           <strong>{t("hero.slotEmpty")}</strong>
-          <span>{t("hero.slotEmptyNote")}</span>
+          <span>{t(fits ? "hero.slotEmptyNote" : "hero.slotNoneNote")}</span>
         </div>
-        <button type="button" className="button button-quiet" onClick={onCollection}>
-          {t("hero.choose")}
+        <button
+          type="button"
+          className="button button-quiet"
+          onClick={fits ? onCollection : onChests}
+        >
+          {t(fits ? "hero.choose" : "hero.toChests")}
         </button>
       </div>
     );
