@@ -109,7 +109,7 @@ d'attaque à sa demande (« oui ») : ADR 0139.
 - Un coffre ordinaire donne un héros entier avec les chances du propriétaire : Mythique 0,002 %,
   Légendaire 0,01 %, Épique, Rare et Peu commun 0,1 %, Commun 1 %. Sinon, **3 cellules** d'un héros :
   Mythique 5 %, Légendaire 7 % (chiffres du propriétaire), puis Épique 11 %, Rare 18 %,
-  Peu commun 25 %, Commun 34 % (**à valider**, c'est « le reste »).
+  Peu commun 25 %, Commun 34 % (« le reste », validé par le propriétaire le 19/12 : ADR 0139).
 - Cellules pour réunir un héros : Légendaire 100, Mythique 500 (propriétaire) ; Commun 10,
   Peu commun 20, Rare 40, Épique 70 (**à valider**). Les cellules d'un héros déjà là le font monter
   d'une étoile, jusqu'à 5 ; au-delà, un doublon donne de l'ambre (**à valider**).

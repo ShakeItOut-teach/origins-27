@@ -115,6 +115,79 @@ plus) et `human.test.ts` (le robot « dix connexions par jour » n'atteint pas l
 Peu commun. Elle pourra dire « un Légendaire ou mieux dans N coffres » avec `chestsToLegendary` :
 c'est l'objectif de la saison pour qui fait toutes ses tâches.
 
+## Le contenu des coffres (décisions du 19/12, chantier à part)
+
+**Les mots du propriétaire**, relayés mot pour mot par la session de coordination le 19/12/2026.
+À la question sur les parts des cellules choisies par Claude (Épique 11 %, Rare 18 %, Peu commun
+25 %, Commun 34 %) :
+
+> « Alors ces chiffres me vont. Ils peuvent donner 3 essences de héros par tirage + une ressource
+> aléatoire. Par contre, le niveau de notre noyau détermine la quantité de ressources fournies.
+> Minimum une heure de production du niveau du noyau. Car en fin de partie, quand le coffre donne
+> 200 atp, c'est ridiculement petit. Et une dernière ressource : accélérateurs, plus la rareté du
+> coffre augmente plus la quantité d'accélérateurs fournis augmente. On part de une heure et on
+> peut aller lors des coffres exceptionnels à 10h. »
+
+Puis, sur le rythme de la saison (« las » se lit « pas ») :
+
+> « Je veux que le jeu finisse en 27 jours et las 23. S'ils finissent plus tôt ils feront juste une
+> plus grosse armée et tant mieux pour les super actifs pilleurs. »
+
+**Ce qui est décidé.** Les parts des cellules (Épique 11 %, Rare 18 %, Peu commun 25 %,
+Commun 34 %) sont validées : la mention « à valider » quitte l'ADR 0135. Les « essences » sont
+les cellules de héros. La saison dure 27 jours ; un joueur qui finit plus tôt grossit son armée,
+et ce n'est pas un défaut à freiner.
+
+**Ce que le jeu a déjà, et ce qui manque.**
+
+- Une tâche prise donne déjà son coffre de héros (3 cellules ou un héros entier) **et** une
+  ressource tirée au sort parmi le sucre, les briques, les protéines et l'énergie, en quantité
+  fixe (`BALANCE.chests.normal` : 80, 40, 6, 2 ; le défi : deux tirages de 200, 100, 15, 4). Les
+  « 200 atp » du propriétaire sont le sucre d'un défi.
+- Les accélérateurs existent : `state.boosts`, une heure de chantier ou d'évolution chacun
+  (`BALANCE.boost.minutes`). Les coffres de classement en donnent déjà de 1 à 10.
+- **Un coffre de héros n'a pas de rareté.** Seul ce qui en sort en a une (le héros, ou le héros
+  dont ce sont les cellules). Le plus proche des « coffres exceptionnels » est donc un coffre qui
+  donne un héros ou des cellules rares. C'est une lecture, à valider.
+- **Le Noyau ne produit rien** : la production passive vient des organites (`productionRate`),
+  que le Noyau plafonne, et seulement pour le sucre et les briques. Les protéines viennent de la
+  chasse, l'énergie se recharge. « Une heure de production » n'a pas de sens pour elles : il faut
+  les garder à leur quantité fixe, ou les retirer du tirage.
+
+Ces trois points demandent des règles nouvelles du moteur, pas seulement des chiffres : ce
+chantier n'est pas écrit dans ce lot. Il revient à `backend-senior` pour le moteur (`chestLoot`
+de `quests.ts`, l'ouverture de `hero-chests.ts`), à `interface-senior` pour la capsule, qui devra
+montrer les accélérateurs, et à `equilibrage` pour les chiffres et les seuils des robots.
+
+**La mesure** (agent `equilibrage`, 19/12/2026). Un correctif d'essai du moteur, jamais commité
+et retiré tout de suite : le sucre ou les briques d'une tâche valent au moins une heure de la
+production actuelle de la cellule ; un coffre de héros ouvert donne des accélérateurs selon la
+rareté de ce qui en sort (Commun 1, Peu commun 2, Rare 3, Épique 5, Légendaire 7, Mythique 10).
+Robots `simulateHuman`, monde 27, place 4, graines 7 et 1 (deux chiffres par case). Ces robots
+ne font pas toutes leurs tâches : environ 4 coffres par jour.
+
+| Mesure                                   | Avant         | Ressource seule | + 1 accélérateur par coffre | + accélérateurs selon la rareté |
+| ---------------------------------------- | ------------- | --------------- | --------------------------- | ------------------------------- |
+| Présent : tout au rang 20, jour          | 26 ; 27       | 25 ; 26         | 23 ; 24                     | 22 ; 23                         |
+| Présent : sortie des eaux, jour          | 27 ; jamais   | 26 ; 27         | 25 ; 25                     | 24 ; 25                         |
+| Présent : place à la fermeture           | 31 ; 5        | 30 ; 4          | 13 ; 5                      | 5 ; 5                           |
+| Présent : accélérateurs dépensés         | 34 ; 34       | 35 ; 35         | 150 ; 141                   | 289 ; 329                       |
+| Présent : cellules filles au jour 27     | 1 147 ; 1 505 | 1 165 ; 1 571   | 1 290 ; 1 608               | 1 571 ; 1 695                   |
+| Pilleur (6 pillages/j) : tout au rang 20 | 24 ; 24       | 23 ; 24         | 22 ; 22                     | 21 ; 21                         |
+| Pilleur : sortie des eaux, jour          | 25 ; 25       | 24 ; 25         | 24 ; 23                     | 22 ; 22                         |
+
+La ressource en heures de production avance la saison d'environ un jour. Les accélérateurs pèsent
+bien plus : trois à quatre jours selon la rareté. Le joueur présent sort alors des eaux vers le
+jour 24 ou 25, le pilleur vers le jour 22. Le propriétaire l'accepte (« tant mieux pour les super
+actifs pilleurs ») : la ressource n'est pas réduite. Mais les tests des robots fixent aujourd'hui
+« tout au rang 20 » entre les jours 25 et 27 pour le joueur présent, et 24 à 26 pour le pilleur
+(ADR 0108). Le chantier devra abaisser ces bornes basses en citant la phrase du propriétaire, et
+mesurer ce qu'il reste d'utile à faire après la sortie (la terre ferme, son niveau 21).
+
+**Questions ouvertes pour le propriétaire.** (1) La « rareté du coffre » est-elle celle de ce qui
+en sort (une capsule Épique donne plus d'accélérateurs qu'une capsule Commune) ? (2) Les protéines
+et l'énergie, qui ne se produisent pas : quantité fixe, ou hors du tirage ?
+
 ## Ce que l'écran fait
 
 L'onglet Héros a trois vues, qui sont ses rubriques : **Équipe**, **Coffres**, **Collection**.

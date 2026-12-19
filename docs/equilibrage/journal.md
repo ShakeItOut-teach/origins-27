@@ -4051,3 +4051,22 @@ du héros dans la force d'un APEX et tous leurs seuils ne changent pas.
 **À surveiller.** Un Légendaire au jour 23 pèse sur les quatre derniers jours, au moment de la
 course à l'APEX : à mesurer quand les robots sauront faire toutes leurs tâches. Le jour 23 et le
 cinquième pour le Mythique restent à valider par le propriétaire.
+
+## 2026-12-19 — Le contenu des coffres : une heure de production et des accélérateurs (mesure, ADR 0139)
+
+**L'intention.** Décisions du propriétaire du 19/12/2026 (ADR 0139, ses mots) : la ressource
+d'un coffre vaut au moins une heure de production ; les accélérateurs vont de 1 h à 10 h selon la
+rareté du coffre ; la saison dure 27 jours, et finir plus tôt n'est pas un défaut. Rien n'est
+changé dans les données : le moteur n'a ni rareté de coffre ni production du Noyau, le chantier
+est à part.
+
+**La mesure** (correctif d'essai du moteur, jamais commité). Robots `simulateHuman`, monde 27,
+place 4, graines 7 ; 1. Tout au rang 20 : présent 26 ; 27 → 25 ; 26 (ressource seule) → 23 ; 24
+(plus un accélérateur par coffre de héros) → 22 ; 23 (accélérateurs selon la rareté, de 1 à 10).
+Pilleur : 24 ; 24 → 23 ; 24 → 22 ; 22 → 21 ; 21. Sortie des eaux du présent : 27 ; jamais →
+24 ; 25 au plus fort. Accélérateurs dépensés par le présent : 34 → environ 300. Tableau complet
+dans l'ADR 0139.
+
+**À surveiller.** Les bornes des tests des robots (présent au rang 20 entre les jours 25 et 27,
+pilleur entre 24 et 26) ne tiendront pas : le chantier devra les revoir, avec la phrase du
+propriétaire, et mesurer ce qui reste utile après la sortie des eaux.
