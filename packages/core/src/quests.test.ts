@@ -89,12 +89,19 @@ function ids(quests: DailyQuests | null): QuestId[] {
 }
 
 describe("tirage des quêtes du jour", () => {
-  it("pas de quêtes avant le palier prévu, trois quêtes et un défi dès qu'on y arrive", () => {
+  it("pas de quêtes avant le palier prévu, cinq tâches et un défi dès qu'on y arrive (ADR 0135)", () => {
     expect(advance(createPlayer(7, T0, T0, WORLD), T0 + 1000).state.quests).toBeNull();
     const quests = atTier4().quests;
     expect(quests?.day).toBe(1);
-    expect(quests?.items.map((entry) => entry.challenge)).toEqual([false, false, false, true]);
-    expect(new Set(ids(quests)).size).toBe(4);
+    expect(quests?.items.map((entry) => entry.challenge)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+    ]);
+    expect(new Set(ids(quests)).size).toBe(6);
   });
 
   it("chaque joueur a son propre tirage, et il ne suit aucune rotation", () => {
@@ -481,7 +488,7 @@ describe("garanties du moteur avec les quêtes", () => {
     const old = Object.fromEntries(Object.entries(current).filter(([key]) => key !== "quests"));
     const back = deserializeState(JSON.stringify({ ...old, version: 3 }));
     expect(back.quests).toBeNull();
-    expect(advance(back, T0 + 1000).state.quests?.items).toHaveLength(4);
+    expect(advance(back, T0 + 1000).state.quests?.items).toHaveLength(BALANCE.quests.perDay + 1);
   });
 
   it("refuse une sauvegarde dont les quêtes sont abîmées", () => {

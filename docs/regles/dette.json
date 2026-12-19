@@ -1,7 +1,7 @@
 {
   "ecarts": {
     "C-03/chemins": {
-      "packages/bots/src/human.ts › act": 37,
+      "packages/bots/src/human.ts › act": 34,
       "packages/bots/src/human.ts › build": 3,
       "packages/bots/src/human.ts › harvest": 3,
       "packages/bots/src/human.ts › simulateHuman": 2,
@@ -36,19 +36,19 @@
       "packages/server/src/war.ts › afterCommit": 3
     },
     "C-03/fichier": {
-      "packages/bots/src/human.ts": 43,
+      "packages/bots/src/human.ts": 41,
       "packages/client/src/App.tsx": 574,
       "packages/client/src/cell/draw.ts": 225,
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 103,
       "packages/client/src/ui/WorldView.tsx": 146,
-      "packages/core/src/apply.ts": 12,
+      "packages/core/src/apply.ts": 17,
       "packages/core/src/player.ts": 376,
       "packages/core/src/versus.ts": 55
     },
     "C-03/fonction": {
-      "packages/bots/src/human.ts › act": 6,
-      "packages/bots/src/human.ts › simulateHuman": 279,
+      "packages/bots/src/human.ts › act": 3,
+      "packages/bots/src/human.ts › simulateHuman": 276,
       "packages/bots/src/simulate.ts › simulate": 171,
       "packages/client/src/App.tsx › App": 599,
       "packages/client/src/cell/draw.ts › drawScene": 391,

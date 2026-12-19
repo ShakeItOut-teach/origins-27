@@ -21,6 +21,7 @@ import { PATH_TROOPS } from "./paths";
 import { readTrainingQueue, writeTrainingQueue } from "./save-births";
 import { readIncoming, writeIncoming } from "./save-incoming";
 import { readPresenceOrganelles } from "./save-organelles";
+import { readHeroes, writeHeroes } from "./save-heroes";
 import { readRanks, writeRanks } from "./save-ranks";
 import type { CellMove, OceanCell, PlayerState, Presence, RewardChest, UndoWindow } from "./types";
 
@@ -88,6 +89,7 @@ type Extras = Pick<
   | "incoming"
   | "troopRank"
   | "rankResearch"
+  | "heroes"
 >;
 
 /**
@@ -108,6 +110,7 @@ export function writeExtras(state: PlayerState): Partial<Extras> {
     ...writeTrainingQueue(state),
     ...writeIncoming(state),
     ...writeRanks(state),
+    ...writeHeroes(state),
   };
 }
 
@@ -137,6 +140,7 @@ export function readExtras(raw: Readonly<Record<string, unknown>>): Extras {
     trainingQueue: readTrainingQueue(raw),
     incoming: readIncoming(raw),
     ...readRanks(raw),
+    ...readHeroes(raw),
   };
 }
 

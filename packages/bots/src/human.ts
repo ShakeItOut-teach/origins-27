@@ -70,6 +70,7 @@ import type { DayReport } from "./day-report";
 export type { DayReport } from "./day-report";
 import { pathOrder, previews, withPathTroop, type PathPreview } from "./paths";
 import { raidTarget, trainChoice, upkeepBudget } from "./raider";
+import { collectRewards } from "./heroes";
 import type { Closing, HumanProfile } from "./profiles";
 
 const DAY_MS = 86_400_000;
@@ -356,13 +357,10 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     if (state.raid !== null && state.raid.outcome === null && now >= state.raid.arrivesAt) {
       send({ type: "strikeRaid" }, now);
     }
-    for (let guard = 0; guard < 6 && state.chests.length > 0; guard++) {
-      send({ type: "openReward", index: 0 }, now);
-    }
-    (state.quests?.items ?? []).forEach((quest, index) => {
-      if (!quest.claimed && quest.progress >= quest.target)
-        send({ type: "claimQuest", index }, now);
-    });
+    collectRewards(
+      () => state,
+      (order) => send(order, now),
+    );
     const genes = genesToChoose(state, planFor(options.raidsPerDay));
     if (genes !== null) send(genes, now);
     if (state.tier >= 5 && !nightSet && send({ type: "setNight", minute: 23 * 60 }, now)) {

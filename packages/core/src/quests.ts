@@ -4,9 +4,10 @@
  * facultatif. Le tirage dépend de la graine du joueur et du jour : il est différent pour
  * chacun, ne suit aucune rotation, et le serveur comme l'appareil trouvent le même.
  */
-import { BALANCE, CHEST_REWARDS, QUEST_IDS } from "@o27/data";
+import { BALANCE, CHEST_REWARDS, HEROES, QUEST_IDS } from "@o27/data";
 import type { ChestReward, QuestId } from "@o27/data";
 import { earnChest } from "./chests";
+import { earnHeroChests } from "./hero-chests";
 import { canChooseGenes } from "./gene-grid";
 import { maxLevelOf } from "./stats";
 import { createRng } from "./rng";
@@ -99,7 +100,7 @@ function bornIn(event: { readonly count?: number }): number {
 /**
  * Ce qui ne fait avancer aucune quête : se déplacer (R-141), recevoir la récompense d'un tuto,
  * prendre une branche des 27 chemins, voir le rival annoncé faire demi-tour (ADR 0105),
- * acquérir un niveau de cellules filles (lot 3).
+ * acquérir un niveau de cellules filles (lot 3), tout ce qui touche aux héros (ADR 0135).
  */
 type Idle =
   | "moveStarted"
@@ -107,7 +108,12 @@ type Idle =
   | "tutorialRewarded"
   | "pathChosen"
   | "attackTurnedBack"
-  | "troopRankDone";
+  | "troopRankDone"
+  | "heroChestOpened"
+  | "heroGained"
+  | "heroLeveled"
+  | "heroDevoured"
+  | "heroChestsEarned";
 type QuestEvent = Exclude<GameEvent, { readonly type: Idle }>;
 
 function forQuests(event: GameEvent): event is QuestEvent {
@@ -118,6 +124,11 @@ function forQuests(event: GameEvent): event is QuestEvent {
     "pathChosen",
     "attackTurnedBack",
     "troopRankDone",
+    "heroChestOpened",
+    "heroGained",
+    "heroLeveled",
+    "heroDevoured",
+    "heroChestsEarned",
   ] satisfies Idle[];
   return !idle.includes(event.type);
 }
@@ -246,6 +257,32 @@ function chestLoot(state: PlayerState, day: number, index: number, challenge: bo
   return loot;
 }
 
+/** Les tâches du jour : les quêtes qui ne sont pas des défis (ADR 0135). */
+function tasks(items: readonly Quest[]): readonly Quest[] {
+  return items.filter((quest) => !quest.challenge);
+}
+
+/**
+ * Les coffres de héros d'une tâche ouverte (ADR 0135) : un par tâche, et un de plus quand c'est
+ * la dernière des tâches du jour. Un défi n'en donne pas.
+ */
+function heroChestsOnClaim(items: readonly Quest[], index: number): number {
+  if (items[index]?.challenge !== false) return 0;
+  const allDone = tasks(items).every((quest) => quest.claimed);
+  return HEROES.daily.perQuest + (allDone ? HEROES.daily.allDone : 0);
+}
+
+/**
+ * Les coffres de héros des tâches finies mais pas ouvertes avant minuit : rien n'est perdu, le
+ * coffre de plus non plus si toutes étaient faites.
+ */
+function heroChestsAtMidnight(items: readonly Quest[]): number {
+  const pending = tasks(items).filter((quest) => !quest.claimed && quest.progress >= quest.target);
+  const allDone = tasks(items).every((quest) => quest.claimed || quest.progress >= quest.target);
+  if (pending.length === 0) return 0;
+  return pending.length * HEROES.daily.perQuest + (allDone ? HEROES.daily.allDone : 0);
+}
+
 /**
  * Ouvre le coffre d'une quête terminée. Un coffre est un cadeau : son contenu entre même si
  * la réserve ou la jauge est pleine.
@@ -256,9 +293,10 @@ export function openChest(state: PlayerState, index: number, at: number): Step {
   if (quests === null || quest === undefined) return { state, events: [] };
   const loot = chestLoot(state, quests.day, index, quest.challenge);
   const items = quests.items.map((entry, i) => (i === index ? { ...entry, claimed: true } : entry));
+  const heroes = earnHeroChests(state, heroChestsOnClaim(items, index), at);
   return {
     state: {
-      ...state,
+      ...heroes.state,
       quests: { ...quests, items },
       energy: state.energy + (loot.energy ?? 0),
       resources: {
@@ -267,7 +305,10 @@ export function openChest(state: PlayerState, index: number, at: number): Step {
         proteins: state.resources.proteins + (loot.proteins ?? 0) * MICRO,
       },
     },
-    events: [{ type: "chestOpened", at, index, challenge: quest.challenge, loot }],
+    events: [
+      { type: "chestOpened", at, index, challenge: quest.challenge, loot },
+      ...heroes.events,
+    ],
   };
 }
 
@@ -307,8 +348,9 @@ export function renewQuests(state: PlayerState, at: number): Step {
     current = step.state;
     events.push(...step.events);
   });
+  const heroes = earnHeroChests(current, heroChestsAtMidnight(quests?.items ?? []), at);
   return {
-    state: { ...current, quests: drawQuests(current, seasonDay(current, at)) },
-    events,
+    state: { ...heroes.state, quests: drawQuests(heroes.state, seasonDay(current, at)) },
+    events: [...events, ...heroes.events],
   };
 }

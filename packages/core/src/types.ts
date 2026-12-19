@@ -30,6 +30,8 @@ export type {
   DailyQuests,
   DailyRecord,
   Expedition,
+  Heroes,
+  OwnedHero,
   IncomingRaid,
   OceanCell,
   PathChoice,

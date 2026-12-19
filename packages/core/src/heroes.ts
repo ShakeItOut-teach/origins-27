@@ -1,0 +1,180 @@
+/**
+ * Les héros (ADR 0135) : deux places, l'offensif et le défensif. Un héros donne un bonus connu,
+ * sans hasard, qui entre dans la prévision comme dans le combat (ADR 0018) : sa force, qui grandit
+ * avec ses niveaux (l'ambre), ses étoiles (les doublons) et les héros qu'il a dévorés, plus un
+ * bonus propre à chacun. Le hasard n'est que dans les coffres (`hero-chests.ts`).
+ */
+import { HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
+import type { HeroId, HeroRole, HeroSlot, StatId } from "@o27/data";
+import type { GameEvent, Heroes, OrderErrorCode, OwnedHero, PlayerState, Step } from "./types";
+
+type Outcome = Step | { readonly error: OrderErrorCode };
+
+/** Les héros d'une partie neuve : rien, sauf les coffres d'arrivée. */
+export function newHeroes(): Heroes {
+  return {
+    amber: 0,
+    chests: HEROES.arrivalChests,
+    arrival: HEROES.arrivalChests,
+    opened: 0,
+    sinceGuaranteed: 0,
+    cells: Object.fromEntries(HERO_IDS.map((id) => [id, 0])) as Record<HeroId, number>,
+    owned: {},
+    offense: null,
+    defense: null,
+  };
+}
+
+/** La force d'un héros, en dixièmes de pour cent : rareté, niveaux, étoiles, héros dévorés. */
+export function heroPower(hero: HeroId, owned: OwnedHero): number {
+  const rarity = HEROES.rarities[HEROES.heroes[hero].rarity];
+  return (
+    rarity.base +
+    rarity.perLevel * (owned.level - 1) +
+    rarity.perStar * owned.stars +
+    owned.absorbed
+  );
+}
+
+/** Une place accepte-t-elle ce rôle : l'attaque devant, la défense derrière, les autres partout. */
+export function slotAccepts(role: HeroRole, slot: HeroSlot): boolean {
+  if (role === "attack") return slot === "offense";
+  if (role === "defense") return slot === "defense";
+  return true;
+}
+
+/** Ce que la force d'un héros renforce, à cette place. */
+function mainStat(role: HeroRole, slot: HeroSlot): StatId {
+  if (role === "movement") return "travelTime";
+  return slot === "offense" ? "attack" : "defense";
+}
+
+/** Ce que les héros en place ajoutent à une statistique, en pour cent (entier). */
+export function heroPercent(state: PlayerState, stat: StatId): number {
+  let total = 0;
+  for (const slot of HERO_SLOTS) {
+    const hero = state.heroes[slot];
+    const owned = hero === null ? undefined : state.heroes.owned[hero];
+    if (hero === null || owned === undefined) continue;
+    const data = HEROES.heroes[hero];
+    if (mainStat(data.role, slot) === stat) {
+      const power = heroPower(hero, owned);
+      // Un héros de mouvement raccourcit les trajets d'une part de sa force.
+      total +=
+        stat === "travelTime"
+          ? -Math.trunc((power * HEROES.movementPercent) / 1000)
+          : Math.trunc(power / 10);
+    }
+    if (data.unique.stat === stat) total += data.unique.percent;
+  }
+  return total;
+}
+
+/** La première place libre qui accepte ce héros, s'il y en a une. */
+function freeSlot(heroes: Heroes, hero: HeroId): HeroSlot | null {
+  const role = HEROES.heroes[hero].role;
+  return HERO_SLOTS.find((slot) => heroes[slot] === null && slotAccepts(role, slot)) ?? null;
+}
+
+/**
+ * Un héros gagné (coffre ou cellules réunies) : nouveau, il prend une place libre qui lui va ;
+ * déjà là, il gagne une étoile ; à cinq étoiles, le doublon devient de l'ambre.
+ */
+export function gainHero(heroes: Heroes, hero: HeroId, at: number, events: GameEvent[]): Heroes {
+  const owned = heroes.owned[hero];
+  if (owned === undefined) {
+    events.push({ type: "heroGained", at, hero, stars: 0, amber: 0 });
+    const gained = {
+      ...heroes,
+      owned: { ...heroes.owned, [hero]: { level: 1, stars: 0, absorbed: 0 } },
+    };
+    const slot = freeSlot(gained, hero);
+    return slot === null ? gained : { ...gained, [slot]: hero };
+  }
+  if (owned.stars < HEROES.maxStars) {
+    const stars = owned.stars + 1;
+    events.push({ type: "heroGained", at, hero, stars, amber: 0 });
+    return { ...heroes, owned: { ...heroes.owned, [hero]: { ...owned, stars } } };
+  }
+  const amber = HEROES.rarities[HEROES.heroes[hero].rarity].duplicateAmber;
+  events.push({ type: "heroGained", at, hero, stars: owned.stars, amber });
+  return { ...heroes, amber: heroes.amber + amber };
+}
+
+/** Des cellules d'un héros : chaque fois qu'il y en a assez, elles forment le héros. */
+export function addCells(
+  heroes: Heroes,
+  hero: HeroId,
+  count: number,
+  context: { readonly at: number; readonly events: GameEvent[] },
+): Heroes {
+  const need = HEROES.rarities[HEROES.heroes[hero].rarity].cells;
+  let cells = heroes.cells[hero] + count;
+  let current = heroes;
+  while (cells >= need) {
+    cells -= need;
+    current = gainHero(current, hero, context.at, context.events);
+  }
+  return { ...current, cells: { ...current.cells, [hero]: cells } };
+}
+
+/** Mettre un héros à une place (il quitte l'autre s'il y était), ou la vider. */
+export function assignHero(state: PlayerState, slot: HeroSlot, hero: HeroId | null): Outcome {
+  const heroes = state.heroes;
+  if (hero === null)
+    return { state: { ...state, heroes: { ...heroes, [slot]: null } }, events: [] };
+  if (heroes.owned[hero] === undefined) return { error: "noHero" };
+  if (!slotAccepts(HEROES.heroes[hero].role, slot)) return { error: "wrongSlot" };
+  const other: HeroSlot = slot === "offense" ? "defense" : "offense";
+  const freed = heroes[other] === hero ? { ...heroes, [other]: null } : heroes;
+  return { state: { ...state, heroes: { ...freed, [slot]: hero } }, events: [] };
+}
+
+/** Faire monter un héros d'un niveau : de l'ambre, de plus en plus. */
+export function levelUpHero(state: PlayerState, hero: HeroId): Outcome {
+  const heroes = state.heroes;
+  const owned = heroes.owned[hero];
+  if (owned === undefined) return { error: "noHero" };
+  if (owned.level >= HEROES.maxLevel) return { error: "maxLevel" };
+  const amber = HEROES.rarities[HEROES.heroes[hero].rarity].amberPerLevel * owned.level;
+  if (heroes.amber < amber) return { error: "insufficient" };
+  const level = owned.level + 1;
+  return {
+    state: {
+      ...state,
+      heroes: {
+        ...heroes,
+        amber: heroes.amber - amber,
+        owned: { ...heroes.owned, [hero]: { ...owned, level } },
+      },
+    },
+    events: [{ type: "heroLeveled", at: state.now, hero, level, amber }],
+  };
+}
+
+/** Un héros en dévore un autre : il garde une part de sa force ; l'autre disparaît. */
+export function devourHero(state: PlayerState, eater: HeroId, eaten: HeroId): Outcome {
+  const heroes = state.heroes;
+  const big = heroes.owned[eater];
+  const small = heroes.owned[eaten];
+  if (eater === eaten) return { error: "sameHero" };
+  if (big === undefined || small === undefined) return { error: "noHero" };
+  const absorbed = Math.trunc((heroPower(eaten, small) * HEROES.devourPercent) / 100);
+  const owned: Partial<Record<HeroId, OwnedHero>> = {};
+  for (const id of HERO_IDS) {
+    const entry = id === eater ? { ...big, absorbed: big.absorbed + absorbed } : heroes.owned[id];
+    if (id !== eaten && entry !== undefined) owned[id] = entry;
+  }
+  return {
+    state: {
+      ...state,
+      heroes: {
+        ...heroes,
+        owned,
+        offense: heroes.offense === eaten ? null : heroes.offense,
+        defense: heroes.defense === eaten ? null : heroes.defense,
+      },
+    },
+    events: [{ type: "heroDevoured", at: state.now, eater, eaten, absorbed }],
+  };
+}

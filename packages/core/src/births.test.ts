@@ -172,7 +172,7 @@ function withoutFoeAt(value: unknown): string {
  * l'attaque annoncée (ADR 0105), retirée ici ; la version 24, les quatre bâtiments de
  * l’ADR 0104, jamais bâtis ici et retirés de l’empreinte ; la version 25, la raison d’un
  * demi-tour (ADR 0105), sans demi-tour ici ; la version 26, le rang des cellules filles (lot 3),
- * retiré lui aussi.
+ * retiré lui aussi ; la version 27, les héros (ADR 0135), retirés de même.
  * L'empreinte reste ainsi comparable à celle d'avant.
  */
 function asVersion11(state: PlayerState): string {
@@ -182,9 +182,11 @@ function asVersion11(state: PlayerState): string {
   // Le rang des cellules filles (version 26) non plus.
   delete parsed.troopRank;
   delete parsed.rankResearch;
+  // Les héros (version 27, ADR 0135) non plus.
+  delete parsed.heroes;
   const { version, place, move, undo, ...rest } = parsed;
   const organelles = rest.organelles;
-  if (version !== 26) throw new Error("une autre version");
+  if (version !== 27) throw new Error("une autre version");
   if (typeof organelles !== "object" || organelles === null) throw new Error("sans organites");
   const { plasmid, reticulum, symbiosome, junctions, ...older } = organelles as Record<
     string,
@@ -210,7 +212,10 @@ function asVersion11(state: PlayerState): string {
  * entière, tous les autres événements dans leur ordre, et le nombre de naissances.
  */
 function digest(step: Step): string {
-  const others = step.events.filter((event) => event.type !== "troopBorn");
+  // Les coffres de héros des tâches du jour (ADR 0135) n'existaient pas quand l'empreinte a été figée.
+  const others = step.events.filter(
+    (event) => event.type !== "troopBorn" && event.type !== "heroChestsEarned",
+  );
   const total = step.events.reduce(
     (sum, event) => sum + (event.type === "troopBorn" ? (event.count ?? 1) : 0),
     0,
@@ -237,6 +242,11 @@ function oneByOne(absence: Absence, extra: Extra = NO_EXTRA): Step {
   return { state: last.state, events: [...events, ...last.events] };
 }
 
+/**
+ * Les empreintes ci-dessous ont été refaites une fois, le 19/12/2026, pour les cinq tâches du jour
+ * (ADR 0135) : le tirage des quêtes change la sauvegarde. Avec trois tâches, elles redonnaient
+ * exactement celles d'avant, ce qui prouve que le rattrapage des naissances n'a pas changé.
+ */
 describe("rattraper les naissances : le résultat d'avant, figé", () => {
   it(
     "des absences tirées au sort donnent exactement l'état calculé naissance par naissance",
@@ -244,54 +254,54 @@ describe("rattraper les naissances : le résultat d'avant, figé", () => {
       const cases = fc.sample(absences, { seed: 27, numRuns: 48 });
       expect(cases.map((absence) => digest(caught(absence)))).toMatchInlineSnapshot(`
         [
-          "f25a8c6b 3ac01d8d 0",
-          "a5299db4 e5429193 10",
-          "7b33a517 741638a5 17",
-          "8545f10b df74d8c7 2992",
-          "04982779 741638a5 0",
-          "652bd923 741638a5 93",
-          "88782852 11e9882d 2935",
-          "5ff03210 741638a5 0",
-          "b1b6f7dc d592ef64 2",
-          "c4474089 741638a5 0",
-          "606f9890 bd1cfa28 2996",
-          "c1621649 2b5de80d 966",
-          "db23f0d6 2c7f6a4f 1",
-          "bb21f922 5d773615 2775",
-          "db0374b1 636eca5d 430",
-          "1bcca356 741638a5 4",
-          "e8bf64b9 741638a5 226",
-          "f5e3c372 741638a5 315",
-          "d2a0f694 741638a5 2",
-          "b8a97b2f 741638a5 32",
-          "6126607b 19216b8b 2565",
-          "273b03d1 be984941 2625",
-          "c79a3c0c 6c17169c 2993",
-          "06572761 741638a5 0",
-          "e96d3c1d 741638a5 67",
-          "9016c6ba 741638a5 134",
-          "b257f051 c78e9805 2146",
-          "fdf4028d 741638a5 37",
-          "19f390d6 9cad0ff2 195",
-          "11e7c783 741638a5 144",
-          "f2db6e40 741638a5 194",
-          "e356c3ba e861e92e 6",
-          "4b2350ad c93187f1 1798",
-          "2425dc1a e0b65c16 2996",
-          "3ef43cbf 407f1652 2",
-          "2ea05bd5 c793e620 1479",
-          "8d0e208c 330c21cb 204",
-          "e2c9aa36 fb84eaa2 10",
-          "f67a58be 09344b7b 2869",
-          "f3eb54d4 741638a5 123",
-          "cc3038f9 9a116b95 2345",
-          "3445747a 741638a5 116",
-          "1578e7e2 741638a5 0",
-          "514a23ea e40795c9 1070",
-          "be33430d 994d5d0d 2741",
-          "ba95fbbf 741638a5 190",
-          "7794e28a 741638a5 0",
-          "21d37fd3 741638a5 23",
+          "210febb9 3ac01d8d 0",
+          "2f05379d e5429193 10",
+          "768d7f28 741638a5 17",
+          "140911cc 24436d5a 2992",
+          "35165da7 741638a5 0",
+          "56739d32 741638a5 93",
+          "112a86c3 11e9882d 2935",
+          "f2a8d8d9 741638a5 0",
+          "0b541e6f d592ef64 2",
+          "49b107eb 741638a5 0",
+          "835ad4ab bd1cfa28 2996",
+          "d797c461 1756ac34 966",
+          "20896ab4 2c7f6a4f 1",
+          "5198d247 5d773615 2775",
+          "7efd9fe4 636eca5d 430",
+          "236f09f1 741638a5 4",
+          "7221997a 741638a5 226",
+          "df830308 741638a5 315",
+          "0145cf13 741638a5 2",
+          "6189ca53 741638a5 32",
+          "9daa59a7 19216b8b 2565",
+          "07a939ab f0ed30d5 2625",
+          "84e57a78 f6af4c0d 2993",
+          "393d3d15 741638a5 0",
+          "0781b7c1 741638a5 67",
+          "dd1d40a9 741638a5 134",
+          "e3f770d6 c78e9805 2146",
+          "f90c9e4d 741638a5 37",
+          "d1518afc 9cad0ff2 195",
+          "aa9addd1 741638a5 144",
+          "75742c79 741638a5 194",
+          "3e2517de e861e92e 6",
+          "bb6206df c93187f1 1798",
+          "d52d585d e0b65c16 2996",
+          "3dbdffc3 407f1652 2",
+          "d2474ccb c793e620 1479",
+          "2622bcae 330c21cb 204",
+          "31654df4 fb84eaa2 10",
+          "241bf17b 09344b7b 2869",
+          "72c6e097 741638a5 123",
+          "6887c06f 9a116b95 2345",
+          "eb6fdb82 741638a5 116",
+          "34753336 741638a5 0",
+          "c9ffde2d e40795c9 1070",
+          "9cedd15e 994d5d0d 2741",
+          "4b6ec18b 741638a5 190",
+          "abf9220a 741638a5 0",
+          "14c1d596 741638a5 23",
         ]
       `);
     },
@@ -318,66 +328,66 @@ describe("rattraper les naissances : le résultat d'avant, figé", () => {
       expect(cases.map(([absence, extra]) => digest(caught(absence, extra))))
         .toMatchInlineSnapshot(`
           [
-            "f5d27f20 88fa482c 280",
-            "4b6b6d69 1c594521 1079",
-            "34298c81 3be2eab3 1417",
-            "e310dec4 d82d78c1 2",
-            "db8cf52d 24a36f09 482",
-            "21203d7b 741638a5 94",
-            "1c299245 834bbb5b 1137",
-            "afa589f8 d9df505c 2",
-            "5bb94482 feeb2dd9 4",
-            "c33af6e0 097186ef 565",
-            "7b7f827a d6e321c4 1179",
-            "348b7ca6 741638a5 138",
-            "9d07db09 cf4fc7f5 1",
-            "1e160973 19bf141c 7",
-            "1a4ccb2b 0972338b 364",
-            "46ede49f 8e2184a7 0",
-            "d95298ef a924454c 0",
-            "bcd03c9c 84413d9b 579",
-            "7f6f0780 3bf2849c 312",
-            "134bfd3a 4150b4cc 1326",
-            "defef663 e591e0d3 963",
-            "1fbfdbe5 13aeb641 9",
-            "47e8c1f8 ee08661a 1187",
-            "11c376f3 1d038f1b 1385",
-            "75930064 741638a5 855",
-            "48e5561b 741638a5 5",
-            "a5a8fb65 27e641f3 1493",
-            "7faf2cfa 6a0f2bc2 1232",
-            "c98f82a0 741638a5 0",
-            "f4b9c769 cfe73473 5",
-            "d13a854e 44e9f7f5 583",
-            "43b0f397 741638a5 344",
-            "71873321 0b67c49f 1061",
-            "06e4a703 954fa0cb 2",
-            "bb33f7e8 eed42f92 1079",
-            "20022348 83445ea4 5",
-            "5219b76f 37df70cd 749",
-            "a202d2cc f2dbb8e2 995",
-            "1ca01e9c 35310218 1",
-            "c6034ac6 741638a5 0",
-            "4e0bf31b d41f0e4e 556",
-            "56bf5f3d 741638a5 0",
-            "7b94a26b 0b046dab 10",
-            "4208d83b 741638a5 0",
-            "46ef90de 741638a5 9",
-            "cdeb1359 733b3107 760",
-            "a9c9ba22 add8a245 567",
-            "a90a220f a815f0e4 1490",
-            "0487de12 73e03c63 710",
-            "d4354ed7 f01ba297 101",
-            "f0a761ef 86d7a0a5 69",
-            "d6499d89 741638a5 183",
-            "d486a66e 022071e7 1105",
-            "867b91cb 780af82f 134",
-            "71b9e2c6 776c7eb0 1014",
-            "d917243c 885b6ad4 3",
-            "7d2659e5 741638a5 0",
-            "e0e2e6ab df0adf45 523",
-            "c4d889fc e3051377 1084",
-            "85960b5c 48e5c158 866",
+            "589e34d1 88fa482c 280",
+            "d176ef67 f670771b 1079",
+            "b0d3719c 3be2eab3 1417",
+            "1b489714 d82d78c1 2",
+            "e7f32a28 24a36f09 482",
+            "b1647ae2 741638a5 94",
+            "085b7e48 c348a8a6 1137",
+            "27f58fc5 d9df505c 2",
+            "77886983 feeb2dd9 4",
+            "a9471499 f9a249f3 565",
+            "a4ae2873 d6e321c4 1179",
+            "1a20af65 741638a5 138",
+            "c9958e0c cf4fc7f5 1",
+            "9d3603da 19bf141c 7",
+            "6387fe4a 0972338b 364",
+            "592cbcbc 8e2184a7 0",
+            "74625572 a924454c 0",
+            "6dc891e8 84413d9b 579",
+            "4d5b14fb 3bf2849c 312",
+            "c7673643 4150b4cc 1326",
+            "bce732ee e591e0d3 963",
+            "37ab0fd3 13aeb641 9",
+            "1eb564df ee08661a 1187",
+            "59257044 1d038f1b 1385",
+            "394fe1fe 741638a5 855",
+            "e3295bc1 741638a5 5",
+            "3488569f 27e641f3 1493",
+            "802f4b7f 6a0f2bc2 1232",
+            "de72841e 741638a5 0",
+            "07313306 cfe73473 5",
+            "45e68ddd 44e9f7f5 583",
+            "abd98ed3 741638a5 344",
+            "cf2ceb7e 0b67c49f 1061",
+            "7c696a54 954fa0cb 2",
+            "cac9a757 eed42f92 1079",
+            "3f3bb862 83445ea4 5",
+            "d1067507 37df70cd 749",
+            "44bcbe64 f2dbb8e2 995",
+            "14b22949 35310218 1",
+            "95802f81 741638a5 0",
+            "9d71a80a d41f0e4e 556",
+            "662bbd81 741638a5 0",
+            "c14ddf65 0b046dab 10",
+            "bbfd381c 741638a5 0",
+            "a889dbdb 741638a5 9",
+            "c2893cf6 733b3107 760",
+            "f270fa46 add8a245 567",
+            "e25e3c63 a815f0e4 1490",
+            "9d77552a 73e03c63 710",
+            "c30a01c6 f01ba297 101",
+            "ec7f623d 86d7a0a5 69",
+            "bbb3387e 741638a5 183",
+            "23af041c 022071e7 1105",
+            "44cb251c 780af82f 134",
+            "5104f1fa 776c7eb0 1014",
+            "31a9a5a2 885b6ad4 3",
+            "daa3a830 741638a5 0",
+            "ab9605ce df0adf45 523",
+            "6f60bc5e 07f8cd1b 1084",
+            "7875d6f2 48e5c158 866",
           ]
         `);
     },
@@ -414,6 +424,6 @@ describe("rattraper les naissances : le résultat d'avant, figé", () => {
       absenceMs: 1_782_768,
     };
     const extra: Extra = { mitochondrion: 4, armored: 106, swift: 248, belowCap: null };
-    expect(digest(caught(absence, extra))).toMatchInlineSnapshot(`"8b362db2 741638a5 156"`);
+    expect(digest(caught(absence, extra))).toMatchInlineSnapshot(`"c76d8e4b 741638a5 156"`);
   });
 });

@@ -29,7 +29,8 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     condition: null,
     minDay: null,
     ui: ["cell", "sugarCounter"],
-    orders: ["harvest", "claimTutorial", "choosePigment"],
+    // Les héros dès l'arrivée : dix coffres, un premier héros (ADR 0135).
+    orders: ["harvest", "claimTutorial", "choosePigment", "openHeroChest", "assignHero"],
   },
   {
     tier: 1,
@@ -67,6 +68,9 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
       "openReward",
       "setAutoHarvest",
       "unqueue",
+      // L'ambre se gagne au combat : monter un héros, en dévorer un, arrive avec les troupes.
+      "levelUpHero",
+      "devourHero",
     ],
   },
   {

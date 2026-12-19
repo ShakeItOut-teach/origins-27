@@ -104,6 +104,12 @@ export type OrderErrorCode =
   | "noCredits"
   | "energyFull"
   | "noChest"
+  /** Le héros n'est pas (ou plus) au joueur (ADR 0135). */
+  | "noHero"
+  /** Ce héros ne va pas à cette place : un héros d'attaque ne garde pas la cellule. */
+  | "wrongSlot"
+  /** Un héros ne se dévore pas lui-même. */
+  | "sameHero"
   | "noBoost"
   /** Ni chantier ni évolution en cours : rien à hâter. */
   | "nothingToBoost"

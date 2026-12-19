@@ -9,6 +9,7 @@ import { playerAnoxia } from "./events";
 import { drillPercent } from "./drills";
 import { evolutionPercent } from "./evolutions";
 import { lineagePercent } from "./genes";
+import { heroPercent } from "./heroes";
 import { anoxiaProof, pathPercent } from "./paths";
 import { MICRO } from "./types";
 import type { PlayerState } from "./types";
@@ -49,7 +50,8 @@ export function nucleusCap(state: PlayerState, organelle: OrganelleId): number {
 /**
  * Les pourcentages apportés à une statistique, un par source : le Noyau, les lignées, les
  * évolutions exprimées, le compagnon (et le Symbiosome qui l'accueille), l'alliance, les pouvoirs militaires, les branches des 27
- * chemins, chaque organite qui donne un bonus par niveau, chaque mutation.
+ * chemins, les héros en place (ADR 0135), chaque organite qui donne un bonus par niveau, chaque
+ * mutation.
  */
 function modifierParts(state: PlayerState, stat: StatId): number[] {
   const parts = [
@@ -61,6 +63,7 @@ function modifierParts(state: PlayerState, stat: StatId): number[] {
     alliancePercent(state, stat),
     drillPercent(state, stat),
     pathPercent(state, stat),
+    heroPercent(state, stat),
   ];
   for (const id of BONUS_ORGANELLES) {
     const effect = BALANCE.organelles[id].effect;

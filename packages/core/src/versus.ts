@@ -12,7 +12,7 @@ import type { ResourceId, TroopId } from "@o27/data";
 import { advance } from "./advance";
 import { attackTroops, defenseTroops, duelViews, line, partyDefense, side } from "./battle";
 import { humansBySlot } from "./crowd";
-import { trackDaily } from "./daily";
+import { trackFights } from "./amber";
 import { duelDefenderEvent } from "./duel-events";
 import { awaitsDuel, bounceRaid } from "./escort";
 import { combatLossPercent, partyOf, partySize, spared, takeLosses } from "./hunt";
@@ -331,7 +331,7 @@ export interface DuelResult {
 
 /** Ce que les rapports, les quêtes et la Gazette retiennent d'événements arrivés hors d'un ordre. */
 function told(state: PlayerState, events: readonly GameEvent[]): PlayerState {
-  return trackReports(trackDaily(trackQuests(state, events), events), events);
+  return trackReports(trackFights(trackQuests(state, events), events), events);
 }
 
 function joined(first: Step, state: PlayerState, events: readonly GameEvent[]): Step {

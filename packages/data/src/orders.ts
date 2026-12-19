@@ -18,6 +18,7 @@ import {
   TUTORIAL_IDS,
   UNDO_TARGETS,
 } from "./ids";
+import { HERO_IDS, HERO_SLOTS, HEROES } from "./heroes";
 import { PIGMENT_IDS } from "./pigments";
 import { PartySchema } from "./party";
 
@@ -172,6 +173,25 @@ export const OrderSchema = z.discriminatedUnion("type", [
     type: z.literal("moveCell"),
     x: z.number().int().min(-999).max(999),
     y: z.number().int().min(-999).max(999),
+  }),
+  /** Ouvrir des coffres de héros, un ou plusieurs d'un coup (ADR 0135). */
+  z.strictObject({
+    type: z.literal("openHeroChest"),
+    count: z.number().int().min(1).max(HEROES.openAtOnce),
+  }),
+  /** Mettre un héros à une place, ou la laisser vide (`null`). */
+  z.strictObject({
+    type: z.literal("assignHero"),
+    slot: z.enum(HERO_SLOTS),
+    hero: z.enum(HERO_IDS).nullable(),
+  }),
+  /** Faire monter un héros d'un niveau, en payant de l'ambre. */
+  z.strictObject({ type: z.literal("levelUpHero"), hero: z.enum(HERO_IDS) }),
+  /** Un héros en dévore un autre : il garde une part de sa force, l'autre disparaît. */
+  z.strictObject({
+    type: z.literal("devourHero"),
+    eater: z.enum(HERO_IDS),
+    eaten: z.enum(HERO_IDS),
   }),
 ]);
 export type Order = z.infer<typeof OrderSchema>;

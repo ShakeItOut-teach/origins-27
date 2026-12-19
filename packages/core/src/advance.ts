@@ -2,7 +2,7 @@
 import { autoHelp, ensureAlliance } from "./alliance";
 import { allianceDue } from "./banners";
 import { born, bornBatch, hungerAt, produce, starve } from "./births";
-import { trackDaily } from "./daily";
+import { trackFights } from "./amber";
 import { awaitsDuel, bounceRaid, escortBack, escortDue, holdMs } from "./escort";
 import { apexDue, apexLand } from "./apex";
 import { earnChest } from "./chests";
@@ -372,7 +372,7 @@ function settleTurn(step: Step, at: number): Step {
     ...allied.events,
   ];
   const tracked = trackQuests(ensureIncoming(ensureQuests(allied.state, at), at), events);
-  return { state: trackReports(trackDaily(tracked, events), events), events };
+  return { state: trackReports(trackFights(tracked, events), events), events };
 }
 
 /**

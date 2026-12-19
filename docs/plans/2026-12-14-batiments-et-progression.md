@@ -112,6 +112,10 @@ montré au propriétaire, téléphone et ordinateur, avant la mise en ligne.
   devient le héros : il gagne de l'expérience à chaque combat et renforce les troupes qu'il
   mène. Le joueur qui ne fait que récolter ne rattrape jamais celui qui combat. Son classement
   vient avec lui (ADR 0080, décision 6). Maquettes montrées au propriétaire avant de coder.
+- **Remplacé (19/12/2026, ADR 0135) :** le héros ne vient plus du compagnon mais de coffres
+  gagnés (dix à l'arrivée, un par tâche du jour). Il grandit par l'ambre, gagnée au combat : le
+  joueur qui combat le monte plus vite. Le compagnon reste cette saison ; son apprivoisement
+  partira avec l'arrivée de l'écran des héros.
 
 ### BP-08 — La carte agrandie de 30 %
 

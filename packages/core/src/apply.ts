@@ -7,7 +7,7 @@ import { declareWar, makePeace, voteLeader } from "./politics";
 import { leaveWater } from "./apex";
 import { rewardOrder } from "./chests";
 import { drill } from "./drills";
-import { trackDaily } from "./daily";
+import { trackFights } from "./amber";
 import { eventCovers, findEvent } from "./events";
 import { cancelExpedition, gather, sendExpedition } from "./expeditions";
 import { leviathanBeaten, leviathanKind, leviathanOffer } from "./leviathan";
@@ -37,6 +37,8 @@ import { build, upgrade } from "./construction";
 import { cancelHunt, cancelRaid } from "./recall";
 import { researchRank } from "./troop-ranks";
 import { geneOrder, isGeneOrder } from "./gene-grid";
+import { heroOrder, isHeroOrder } from "./hero-orders";
+import type { HeroOrder } from "./hero-orders";
 import type { GeneOrder } from "./gene-grid";
 import { migrate, startMove, waitsForMove } from "./moves";
 import type { MoveContext } from "./moves";
@@ -328,7 +330,9 @@ function strikeRaid(state: PlayerState): Outcome {
  */
 type CellOrder = Exclude<
   Order,
-  GeneOrder | { readonly type: "moveCell" | "choosePath" | "undoStart" | "researchRank" }
+  | GeneOrder
+  | HeroOrder
+  | { readonly type: "moveCell" | "choosePath" | "undoStart" | "researchRank" }
 >;
 
 /** Où va un ordre : se déplacer, prendre une branche, annuler, un rang, des gènes, ou le reste. */
@@ -342,6 +346,7 @@ function dispatch(
   if (order.type === "undoStart") return undoStart(state, order.target);
   if (order.type === "researchRank") return researchRank(state);
   if (isGeneOrder(order)) return geneOrder(state, order);
+  if (isHeroOrder(order)) return heroOrder(state, order);
   return execute(state, order, context);
 }
 
@@ -452,7 +457,7 @@ export function applyOrder(
   // Une expédition rappelée tout près de la cellule peut rentrer dans la même milliseconde.
   const after = advance(
     trackReports(
-      trackDaily(trackQuests(outcome.state, outcome.events), outcome.events),
+      trackFights(trackQuests(outcome.state, outcome.events), outcome.events),
       outcome.events,
     ),
     now,

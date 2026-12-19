@@ -119,7 +119,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   },
   quests: {
     tier: 4,
-    perDay: 3,
+    perDay: 5,
     pool: {
       tapSugar: { tier: 4, challenge: false, min: 5, max: 12 },
       build: { tier: 4, challenge: false, min: 1, max: 2 },

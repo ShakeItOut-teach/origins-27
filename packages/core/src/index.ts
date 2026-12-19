@@ -400,3 +400,5 @@ export { autoHelp } from "./alliance";
 export { readPolitics } from "./crowd";
 // Le tournoi des APEX et le Hall of Fame (ADR 0111).
 export * from "./tournament-api";
+// Les héros, leurs coffres et l'ambre (ADR 0135).
+export * from "./heroes-api";

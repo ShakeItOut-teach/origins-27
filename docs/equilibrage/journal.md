@@ -3879,3 +3879,34 @@ mondes (`packages/bots/src/tournoi-mondes.test.ts`) reste à 16/16.
 prédateur range 25 % de moins par duel gagné, et le défenseur perd autant qu'avant. Les duels
 gardent la branche de chaque camp et le vainqueur (`summary.paths`) ; le butin rangé est dans le
 rapport de l'attaquant. Mesures : `research_notes/…/tournoi/mesures/tournoi-rg-gp.md`.
+
+## 2026-12-19 — Les héros, leurs coffres, l'ambre ; cinq tâches par jour (ADR 0135)
+
+**L'intention.** Décisions du propriétaire du 19/12/2026 (ADR 0135) : des héros tirés de coffres
+gagnés, cinq tâches par jour avec un coffre chacune et un de plus pour toutes, l'ambre gagnée au
+combat pour monter les héros.
+
+**Les changements.**
+
+- `BALANCE.quests.perDay` : 3 → **5** (décision du propriétaire).
+- Nouveaux chiffres, tous dans `packages/data/src/heroes.ts` : chances d'un héros entier et parts
+  des cellules (Légendaire et Mythique : propriétaire ; le reste : **à valider**), cellules par
+  rareté (Commun 10, Peu commun 20, Rare 40, Épique 70 : **à valider** ; Légendaire 100,
+  Mythique 500 : propriétaire), force (base, par niveau, par étoile), ambre par niveau, ambre des
+  combats, garanti au 100ᵉ coffre (Peu commun 70 %, Rare 25 %, Épique 5 % : **à valider**).
+- Bonus propres : ceux de récolte, de butin et de chasse commencent au Rare (mesuré ci-dessous).
+
+**La mesure (Claude, 19/12/2026).** Robot « dix connexions par jour », graine 7 :
+
+| Mesure (`human.test.ts`)                                   | sans héros    | héros, bonus de récolte au Peu commun | héros, bonus de récolte au Rare |
+| ---------------------------------------------------------- | ------------- | ------------------------------------- | ------------------------------- |
+| connexions à réserve pleine, à partir du jour 10 (≤ 10 %)  | dans le seuil | 22 sur ≈ 180 (hors seuil)             | dans le seuil                   |
+| connexions trop pauvres pour lancer quoi que ce soit (≤ 3) | dans le seuil | 5 (hors seuil)                        | dans le seuil                   |
+
+Le robot finit la saison avec une Ammonite niveau 21, 5 étoiles (défense +27 %, réserve +5 %) et
+un Tiktaalik niveau 14 (attaque +18 %), après 109 coffres. Tous les tests des robots passent,
+aucun seuil n'a bougé. Les espérances de tirage sur une saison sont dans l'ADR 0135.
+
+**Le retrait de l'Emballeur et de l'Estomac**, mesuré mais pas sorti : tout au rang 20 dès le
+jour 22 (au lieu de 25 à 27), réserve pleine à 105 connexions sur 180, 9 tests des robots hors
+seuil. À rééquilibrer par l'agent `equilibrage` avant de sortir (ADR 0135, partie 6).

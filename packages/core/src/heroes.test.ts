@@ -1,0 +1,297 @@
+import { HEROES, HERO_IDS } from "@o27/data";
+import type { HeroId } from "@o27/data";
+import fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import {
+  applyOrder,
+  createPlayer,
+  deserializeState,
+  heroPercent,
+  heroPower,
+  modifierPercent,
+  newHeroes,
+  openHeroChests,
+  serializeState,
+} from "./index";
+import type { GameEvent, Heroes, PlayerState } from "./index";
+import { addCells, gainHero } from "./heroes";
+
+const T0 = 1_800_000_000_000;
+
+function born(seed = 7): PlayerState {
+  return createPlayer(seed, T0, T0, { worldSeed: 27, slot: 4 });
+}
+
+function withHeroes(patch: Partial<Heroes>, seed = 7): PlayerState {
+  const state = born(seed);
+  return { ...state, heroes: { ...state.heroes, ...patch } };
+}
+
+function opened(state: PlayerState, count: number): { state: PlayerState; events: GameEvent[] } {
+  const step = openHeroChests(state, count);
+  if ("error" in step) throw new Error(step.error);
+  return { state: step.state, events: [...step.events] };
+}
+
+function rarity(hero: HeroId): string {
+  return HEROES.heroes[hero].rarity;
+}
+
+const OWN = { level: 1, stars: 0, absorbed: 0 };
+
+describe("les coffres d'arrivée (ADR 0135)", () => {
+  it("un nouveau joueur a dix coffres, et peut les ouvrir dès le palier 0, par le moteur", () => {
+    const state = born();
+    expect(state.heroes.chests).toBe(10);
+    expect(state.heroes.arrival).toBe(10);
+    const result = applyOrder(state, { type: "openHeroChest", count: 10 }, T0 + 1000);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.heroes.chests).toBe(0);
+    expect(result.state.heroes.opened).toBe(10);
+  });
+
+  it("forcément un héros Commun, jamais mieux, quelle que soit la graine", () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 2 ** 32 - 1 }), (seed) => {
+        const { state, events } = opened(born(seed), 10);
+        const owned = HERO_IDS.filter((id) => state.heroes.owned[id] !== undefined);
+        expect(owned.length).toBeGreaterThanOrEqual(1);
+        for (const id of owned) expect(rarity(id)).toBe("common");
+        for (const event of events) {
+          if (event.type === "heroChestOpened") {
+            expect(event.arrival).toBe(true);
+            expect(rarity(event.hero)).toBe("common");
+          }
+        }
+        // Le premier héros prend sa place : un Commun garde la cellule.
+        expect(state.heroes.defense).not.toBeNull();
+      }),
+      { numRuns: 200, seed: 27 },
+    );
+  });
+
+  it("le premier coffre donne le héros entier, les suivants des cellules", () => {
+    const { events } = opened(born(), 3);
+    const chests = events.filter((event) => event.type === "heroChestOpened");
+    expect(chests.map((event) => event.cells)).toEqual([0, 3, 3]);
+  });
+});
+
+describe("le tirage d'un coffre", () => {
+  it("même graine, même numéro de coffre : même tirage ; ouvrir d'un coup ou un à un, pareil", () => {
+    const state = withHeroes({ arrival: 0, chests: 30 });
+    const once = opened(state, 10).state;
+    let oneByOne = state;
+    for (let i = 0; i < 10; i++) oneByOne = opened(oneByOne, 1).state;
+    expect(serializeState(oneByOne)).toBe(serializeState(once));
+    expect(serializeState(opened(state, 10).state)).toBe(serializeState(once));
+  });
+
+  it("au centième coffre sans héros Peu commun ou mieux, ce héros est garanti", () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 2 ** 32 - 1 }), (seed) => {
+        const state = withHeroes({ arrival: 0, chests: 1, sinceGuaranteed: 99 }, seed);
+        const { state: after, events } = opened(state, 1);
+        const chest = events.find((event) => event.type === "heroChestOpened");
+        expect(chest?.cells).toBe(0);
+        if (chest?.type === "heroChestOpened") expect(rarity(chest.hero)).not.toBe("common");
+        expect(after.heroes.sinceGuaranteed).toBe(0);
+      }),
+      { numRuns: 200, seed: 27 },
+    );
+  });
+
+  it("le compteur garanti avance à chaque coffre sans héros Peu commun ou mieux", () => {
+    const state = withHeroes({ arrival: 0, chests: 5 });
+    const after = opened(state, 5).state;
+    expect(after.heroes.sinceGuaranteed).toBe(5);
+  });
+
+  it("sur 20 000 coffres, les chances suivent la table", () => {
+    let heroes = 0;
+    let mythicCells = 0;
+    let cellChests = 0;
+    for (let seed = 0; seed < 2000; seed++) {
+      const state = withHeroes({ arrival: 0, chests: 10, sinceGuaranteed: 0 }, seed);
+      for (const event of opened(state, 10).events) {
+        if (event.type !== "heroChestOpened") continue;
+        if (event.cells === 0) heroes++;
+        else {
+          cellChests++;
+          if (rarity(event.hero) === "mythic") mythicCells++;
+        }
+      }
+    }
+    // Héros entier : 1,312 % en tout ; cellules de Mégalodon : 5 % des coffres à cellules.
+    expect(heroes).toBeGreaterThan(180);
+    expect(heroes).toBeLessThan(350);
+    expect(mythicCells / cellChests).toBeGreaterThan(0.04);
+    expect(mythicCells / cellChests).toBeLessThan(0.06);
+  });
+
+  it("sans coffre, l'ordre est refusé ; il n'en ouvre jamais plus qu'il n'en reste", () => {
+    expect(openHeroChests(withHeroes({ chests: 0, arrival: 0 }), 1)).toEqual({ error: "noChest" });
+    expect(opened(withHeroes({ chests: 2, arrival: 0 }), 10).state.heroes.chests).toBe(0);
+  });
+});
+
+describe("cellules, étoiles, doublons", () => {
+  it("dix cellules d'un Commun forment le héros ; les suivantes lui donnent une étoile", () => {
+    const events: GameEvent[] = [];
+    const context = { at: T0, events };
+    let heroes = addCells(newHeroes(), "heros-limule", 9, context);
+    expect(heroes.owned["heros-limule"]).toBeUndefined();
+    heroes = addCells(heroes, "heros-limule", 3, context);
+    expect(heroes.owned["heros-limule"]).toEqual(OWN);
+    expect(heroes.cells["heros-limule"]).toBe(2);
+    heroes = addCells(heroes, "heros-limule", 18, context);
+    expect(heroes.owned["heros-limule"]?.stars).toBe(2);
+    expect(heroes.cells["heros-limule"]).toBe(0);
+  });
+
+  it("à cinq étoiles, un doublon devient de l'ambre", () => {
+    const events: GameEvent[] = [];
+    const full = { ...newHeroes(), owned: { "heros-megalodon": { ...OWN, stars: 5 } } };
+    const after = gainHero(full, "heros-megalodon", T0, events);
+    expect(after.owned["heros-megalodon"]?.stars).toBe(5);
+    expect(after.amber).toBe(HEROES.rarities.mythic.duplicateAmber);
+  });
+});
+
+describe("les places, le bonus connu (ADR 0018)", () => {
+  const limule = { ...newHeroes(), owned: { "heros-limule": OWN, "heros-megalodon": OWN } };
+
+  it("un héros de défense ne mène pas l'attaque ; un héros quitte l'autre place s'il y était", () => {
+    const state = withHeroes(limule);
+    const order = (slot: "offense" | "defense", hero: HeroId | null) =>
+      applyOrder(state, { type: "assignHero", slot, hero }, T0 + 1);
+    expect(order("offense", "heros-limule")).toMatchObject({ ok: false, error: "wrongSlot" });
+    expect(order("offense", "heros-mosasaure")).toMatchObject({ ok: false, error: "noHero" });
+    const placed = order("defense", "heros-limule");
+    expect(placed.ok && placed.state.heroes.defense).toBe("heros-limule");
+    const mixed = withHeroes({ owned: { "heros-tiktaalik": OWN }, offense: "heros-tiktaalik" });
+    const moved = applyOrder(
+      mixed,
+      { type: "assignHero", slot: "defense", hero: "heros-tiktaalik" },
+      T0 + 1,
+    );
+    expect(moved.ok && [moved.state.heroes.offense, moved.state.heroes.defense]).toEqual([
+      null,
+      "heros-tiktaalik",
+    ]);
+    const emptied = applyOrder(mixed, { type: "assignHero", slot: "offense", hero: null }, T0 + 1);
+    expect(emptied.ok && emptied.state.heroes.offense).toBeNull();
+  });
+
+  it("le héros en place ajoute sa force, connue d'avance, à la défense ou à l'attaque", () => {
+    const without = withHeroes(limule);
+    const guarded = withHeroes({ ...limule, defense: "heros-limule", offense: "heros-megalodon" });
+    const limulePower = heroPower("heros-limule", OWN);
+    expect(modifierPercent(guarded, "defense") - modifierPercent(without, "defense")).toBe(
+      Math.trunc(limulePower / 10),
+    );
+    expect(modifierPercent(guarded, "attack") - modifierPercent(without, "attack")).toBe(
+      Math.trunc(heroPower("heros-megalodon", OWN) / 10),
+    );
+    // Le bonus propre de la Limule : moins de pertes.
+    expect(heroPercent(guarded, "losses")).toBe(HEROES.heroes["heros-limule"].unique.percent);
+    // Le même pour toutes les graines : aucun tirage dans le bonus (règle B-25).
+    for (const seed of [1, 2, 3]) {
+      const other = { ...guarded, seed, rngState: seed };
+      expect(modifierPercent(other, "attack")).toBe(modifierPercent(guarded, "attack"));
+    }
+  });
+
+  it("un héros de mouvement raccourcit les trajets, à l'une ou l'autre place", () => {
+    const own = { "heros-ichtyosaure": OWN };
+    const state = withHeroes({ owned: own, offense: "heros-ichtyosaure" });
+    const expected = -Math.trunc(
+      (heroPower("heros-ichtyosaure", OWN) * HEROES.movementPercent) / 1000,
+    );
+    expect(heroPercent(state, "travelTime")).toBe(expected);
+    expect(heroPercent(state, "attack")).toBe(0);
+    const behind = withHeroes({ owned: own, defense: "heros-ichtyosaure" });
+    expect(heroPercent(behind, "travelTime")).toBe(expected);
+  });
+});
+
+describe("monter un héros, en dévorer un", () => {
+  function tier4(patch: Partial<Heroes>): PlayerState {
+    return { ...withHeroes(patch), tier: 4 };
+  }
+
+  it("monter coûte de l'ambre, de plus en plus ; refusé avant les troupes, sans ambre, au plus haut", () => {
+    const owned = { "heros-limule": OWN };
+    const order = { type: "levelUpHero", hero: "heros-limule" } as const;
+    expect(applyOrder(withHeroes({ owned, amber: 99 }), order, T0 + 1)).toMatchObject({
+      ok: false,
+      error: "locked",
+    });
+    const cost = HEROES.rarities.common.amberPerLevel;
+    const leveled = applyOrder(tier4({ owned, amber: cost }), order, T0 + 1);
+    expect(leveled.ok && leveled.state.heroes).toMatchObject({
+      amber: 0,
+      owned: { "heros-limule": { level: 2 } },
+    });
+    expect(applyOrder(tier4({ owned, amber: cost - 1 }), order, T0 + 1)).toMatchObject({
+      error: "insufficient",
+    });
+    const top = { "heros-limule": { ...OWN, level: HEROES.maxLevel } };
+    expect(applyOrder(tier4({ owned: top, amber: 10 ** 6 }), order, T0 + 1)).toMatchObject({
+      error: "maxLevel",
+    });
+    expect(applyOrder(tier4({ amber: 99 }), order, T0 + 1)).toMatchObject({ error: "noHero" });
+  });
+
+  it("le dévoreur garde le quart de la force du dévoré ; le dévoré disparaît, et sa place se vide", () => {
+    const owned = { "heros-limule": OWN, "heros-megalodon": { level: 5, stars: 2, absorbed: 0 } };
+    const state = tier4({ owned, offense: "heros-megalodon", defense: "heros-limule" });
+    const eaten = heroPower("heros-megalodon", { level: 5, stars: 2, absorbed: 0 });
+    const result = applyOrder(
+      state,
+      { type: "devourHero", eater: "heros-limule", eaten: "heros-megalodon" },
+      T0 + 1,
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.state.heroes.owned["heros-megalodon"]).toBeUndefined();
+    expect(result.state.heroes.owned["heros-limule"]?.absorbed).toBe(Math.trunc(eaten / 4));
+    expect(result.state.heroes.offense).toBeNull();
+    expect(result.state.heroes.defense).toBe("heros-limule");
+    const self = { type: "devourHero", eater: "heros-limule", eaten: "heros-limule" } as const;
+    expect(applyOrder(state, self, T0 + 1)).toMatchObject({ error: "sameHero" });
+    const ghost = { type: "devourHero", eater: "heros-limule", eaten: "heros-mosasaure" } as const;
+    expect(applyOrder(state, ghost, T0 + 1)).toMatchObject({ error: "noHero" });
+  });
+});
+
+describe("les héros dans la sauvegarde (version 27)", () => {
+  it("sérialiser puis relire redonne exactement les héros", () => {
+    const owned = {
+      "heros-limule": OWN,
+      "heros-coelacanthe": { level: 3, stars: 1, absorbed: 12 },
+    };
+    const state = withHeroes({
+      owned,
+      defense: "heros-limule",
+      offense: "heros-coelacanthe",
+      amber: 40,
+    });
+    const again = deserializeState(serializeState(state));
+    expect(again.heroes).toEqual(state.heroes);
+    expect(serializeState(again)).toBe(serializeState(state));
+  });
+
+  it("une forme abîmée est refusée : héros inconnu, place d'un héros absent, niveau 0", () => {
+    const state = withHeroes({ owned: { "heros-limule": OWN } });
+    const written = JSON.parse(serializeState(state)) as Record<string, unknown>;
+    const broken = (heroes: object) => () =>
+      deserializeState(JSON.stringify({ ...written, heroes: { ...state.heroes, ...heroes } }));
+    expect(broken({ owned: { "heros-dragon": OWN } })).toThrow(TypeError);
+    expect(broken({ offense: "heros-megalodon" })).toThrow(TypeError);
+    expect(broken({ owned: { "heros-limule": { ...OWN, level: 0 } } })).toThrow(TypeError);
+    expect(broken({ amber: -1 })).toThrow(TypeError);
+    expect(broken({ offense: "heros-limule", defense: "heros-limule" })).toThrow(TypeError);
+  });
+});

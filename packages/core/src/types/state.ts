@@ -6,6 +6,7 @@ import type {
   DrillId,
   EvolutionId,
   GeneFamily,
+  HeroId,
   MutationId,
   OrganelleId,
   PathFork,
@@ -189,6 +190,37 @@ export interface DailyQuests {
   readonly items: readonly Quest[];
 }
 
+/** Un héros que le joueur possède (ADR 0135). */
+export interface OwnedHero {
+  /** De 1 au niveau le plus haut ; il monte avec l'ambre. */
+  readonly level: number;
+  /** De 0 à 5 : un doublon lui donne une étoile. */
+  readonly stars: number;
+  /** La force prise aux héros qu'il a dévorés, en dixièmes de pour cent. */
+  readonly absorbed: number;
+}
+
+/** Les héros du joueur, leurs coffres et l'ambre (ADR 0135). Tout repart à zéro chaque saison. */
+export interface Heroes {
+  /** L'ambre en réserve, en unités entières. */
+  readonly amber: number;
+  /** Les coffres de héros à ouvrir, coffres d'arrivée compris. */
+  readonly chests: number;
+  /** Les coffres d'arrivée encore fermés : ils ne donnent que du Commun. */
+  readonly arrival: number;
+  /** Les coffres déjà ouverts cette saison : le numéro du suivant fixe son tirage. */
+  readonly opened: number;
+  /** Les coffres ouverts depuis le dernier héros Peu commun ou mieux tiré d'un coffre. */
+  readonly sinceGuaranteed: number;
+  /** Les cellules réunies de chaque héros. */
+  readonly cells: Readonly<Record<HeroId, number>>;
+  /** Les héros possédés. */
+  readonly owned: Readonly<Partial<Record<HeroId, OwnedHero>>>;
+  /** Le héros qui mène les attaques, et celui qui garde la cellule ; `null` : place vide. */
+  readonly offense: HeroId | null;
+  readonly defense: HeroId | null;
+}
+
 /** Une case de l'océan. */
 export interface OceanCell {
   readonly x: number;
@@ -224,9 +256,10 @@ export interface PlayerState {
    * 23 : l’attaque annoncée (ADR 0105, champ `incoming`). 24 : les quatre bâtiments de l’ADR 0104
    * (Plasmide, Réticulum, Symbiosome, Jonctions). 25 : la raison d’un demi-tour dans les rapports
    * (ADR 0105, champ `reason` d’un rapport `turnback`). 26 : les rangs des cellules filles et leur
-   * recherche au Réticulum (lot 3, champs `troopRank` et `rankResearch`).
+   * recherche au Réticulum (lot 3, champs `troopRank` et `rankResearch`). 27 : les héros, leurs
+   * coffres et l’ambre (ADR 0135, champ `heroes`).
    */
-  readonly version: 26;
+  readonly version: 27;
   /**
    * Les autres humains de la saison. Donnée par le serveur avant chaque calcul et renvoyée à
    * l'appareil ; jamais sauvegardée dans la partie. Absente : l'océan n'a que des organismes
@@ -365,4 +398,6 @@ export interface PlayerState {
   readonly move: CellMove | null;
   /** Ce que le joueur a déjà pris dans chaque gisement encore présent, en millionièmes d'unité. */
   readonly taken: Readonly<Record<string, number>>;
+  /** Les héros, leurs coffres et l’ambre ; depuis la version 27 de l’état (ADR 0135). */
+  readonly heroes: Heroes;
 }

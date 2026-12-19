@@ -11,6 +11,7 @@ import type {
   PathFork,
   PathId,
   GeneFamily,
+  HeroId,
   MutationId,
   OrganelleId,
   RankingId,
@@ -23,6 +24,42 @@ import type {
 import type { Battle } from "./combat";
 
 export type GameEvent =
+  /** Un coffre de héros ouvert (ADR 0135) : un héros entier (`cells` à 0) ou de ses cellules. */
+  | {
+      readonly type: "heroChestOpened";
+      readonly at: number;
+      readonly hero: HeroId;
+      readonly cells: number;
+      /** Un coffre d'arrivée : jamais mieux que Commun. */
+      readonly arrival: boolean;
+      /** Le héros garanti, au plus tard tous les cent coffres. */
+      readonly guaranteed: boolean;
+    }
+  /** Un héros obtenu, ou une étoile de plus ; à cinq étoiles, le doublon devient de l'ambre. */
+  | {
+      readonly type: "heroGained";
+      readonly at: number;
+      readonly hero: HeroId;
+      readonly stars: number;
+      readonly amber: number;
+    }
+  | {
+      readonly type: "heroLeveled";
+      readonly at: number;
+      readonly hero: HeroId;
+      readonly level: number;
+      readonly amber: number;
+    }
+  | {
+      readonly type: "heroDevoured";
+      readonly at: number;
+      readonly eater: HeroId;
+      readonly eaten: HeroId;
+      /** Ce que le héros a gardé de la force du dévoré, en dixièmes de pour cent. */
+      readonly absorbed: number;
+    }
+  /** Des coffres de héros gagnés : les tâches du jour (ADR 0135). */
+  | { readonly type: "heroChestsEarned"; readonly at: number; readonly count: number }
   | { readonly type: "harvested"; readonly at: number; readonly amount: number }
   | {
       readonly type: "constructionStarted";
