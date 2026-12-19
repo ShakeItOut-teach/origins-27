@@ -31,16 +31,21 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
 
 ## Décision
 
-1. **Ouvrir l'aide efface la pastille de la bouée.** Les tutos qu'elle comptait sont retenus
-   comme vus (`game/helpSeen.ts`) ; elle ne compte plus que ceux qu'elle n'a pas encore montrés
+1. **Ouvrir l'aide efface la pastille de la bouée.** Les tutos qu'elle comptait, et celui qui se
+   joue, sont retenus comme vus (`helpShown`, `game/help.ts` ; `game/helpSeen.ts` ;
+   `game/useHelpBadge.ts`) ; elle ne compte plus que ceux qu'elle n'a pas encore montrés
    (`helpWaiting`, `game/help.ts`).
 2. **Elle revient quand un nouveau tuto s'ouvre**, et ne compte que lui : un chapitre qui
-   s'ouvre ajoute ses tutos, pas ceux déjà vus.
+   s'ouvre ajoute ses tutos, pas ceux déjà vus. Le tuto en cours, passé après avoir ouvert
+   l'aide, ne la rallume pas.
 3. **La petite main est remplacée par un guide dans le thème** : une petite bactérie gravée,
    comme sur les planches de l'atlas, la tête là où il faut toucher (`--tuto-guide`,
    `--tuto-guide-halo`, `theme/tokens.css` ; `ui/TutorialLayer.css`).
 4. **Elle s'active quand on la touche** : toucher l'élément qu'elle montre la fait partir de sa
    place exacte (`ui/TutorialGuide.tsx`, `game/tutorialGuide.ts`).
+
+Les points 1 et 2 sortent seuls d'abord (branche `aide-pastille`) ; les points 3 et 4 suivent
+dans un second changement (branche `tuto-guide`), qui renvoie à cet ADR (règle C-13).
 
 ## Lecture de Claude (proposition, pas de lui)
 

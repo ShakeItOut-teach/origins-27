@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TUTORIALS, tutorialChapter } from "@o27/data";
 import type { Gesture, TutorialId } from "@o27/data";
 import { HELP_SEEN_KEY } from "./helpSeen";
+import { startTutorial } from "./tutorial";
 import { openSession } from "./tutorialRun";
 import type { TutorialSession } from "./tutorialRun";
 import { useHelpBadge } from "./useHelpBadge";
@@ -59,6 +60,14 @@ describe("la pastille de la bouée, vue (ADR 0137, règles C-17 et F-19)", () =>
     vi.stubGlobal("window", { localStorage: device() });
     bouee();
     expect(bouee().notes).toEqual([]);
+  });
+
+  it("le tuto en cours devient vu : passé ensuite, il ne rallume pas la pastille", () => {
+    vi.stubGlobal("window", { localStorage: device() });
+    const building = { ...fresh, running: startTutorial("Build", 0) };
+    expect(bouee(building).after).toBe(0);
+    const skipped = openSession({ done: new Set<TutorialId>(), skipped: new Set(["Build"]) }, 0);
+    expect(bouee(skipped).before).toBe(0);
   });
 
   it("sans appareil, ou un appareil qui refuse d'écrire : elle s'efface le temps de la visite", () => {

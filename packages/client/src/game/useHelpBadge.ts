@@ -8,7 +8,7 @@ import { useState } from "react";
 import type { Gesture, TutorialId } from "@o27/data";
 import { deviceShelf } from "./autoHarvestNotice";
 import { noteGesture } from "./gestures";
-import { helpLeft, helpWaiting } from "./help";
+import { helpShown, helpWaiting } from "./help";
 import { markHelpSeen, readHelpSeen } from "./helpSeen";
 import type { HelpSeen } from "./helpSeen";
 import type { Waiting } from "./tabs";
@@ -34,7 +34,7 @@ export function useHelpBadge(
     waiting,
     open: () => {
       if (waiting.count > 0) note("helpOnBadge");
-      const shown = helpLeft(tier, session);
+      const shown = helpShown(tier, session);
       setSeen(markHelpSeen(deviceShelf() ?? NOWHERE, seen, { season, shown }));
     },
   };

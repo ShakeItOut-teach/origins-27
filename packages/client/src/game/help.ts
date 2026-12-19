@@ -71,6 +71,16 @@ export function helpLeft(tier: number, session: TutorialSession): TutorialId[] {
 }
 
 /**
+ * Ce que montre la pastille quand l'aide s'ouvre, et qui devient vu : les tutos qui attendent, et
+ * celui qui se joue (passé plus tard, il ne la rallume pas : elle revient seulement pour un tuto
+ * nouveau, ADR 0137).
+ */
+export function helpShown(tier: number, session: TutorialSession): TutorialId[] {
+  const running = session.running?.id;
+  return running === undefined ? helpLeft(tier, session) : [...helpLeft(tier, session), running];
+}
+
+/**
  * La pastille garance de la bouée (l'aide) : les tutos ouverts pas encore faits, sauf celui qui se joue
  * déjà. Un tuto passé compte : il reste à faire. Ceux qu'elle a déjà montrés, l'aide ouverte, ne
  * comptent plus (ADR 0137).

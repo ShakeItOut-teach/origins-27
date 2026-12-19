@@ -58,7 +58,8 @@ passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) ra
     jour 2 »), ou « en jouant » quand il s'ouvre par un geste et non par une date. Rien n'est
     dévoilé avant l'heure (règle F-03).
 
-  Un carré garance sur la bouée compte les tutos pas encore faits.
+  Un carré garance sur la bouée compte les tutos pas encore faits que l’aide n’a pas encore
+  montrés : ouvrir l’aide l’efface, il revient seulement pour un tuto nouveau (ADR 0137).
 
 - **Disparaissent :** l'annonce de palier, les fiches « Nouveau », « Le guide » et l'ouverture
   d'office de « Les mots du jeu », qui reste dans « Ma partie », entrée « Les mots du jeu » (ADR 0068 ; ADR 0098, point 7).
@@ -260,6 +261,7 @@ fois les tutos à l'écran (TU-03).
 | `tutoReplay`                                                          | un tuto rejoué depuis l’aide                                                     |
 | `tutoReward`                                                          | une récompense de tuto reçue (ADR 0070)                                          |
 | `helpOpen`, `helpInTuto`                                              | l’aide ouverte ; ouvert pendant un tuto                                          |
+| `helpOnBadge`                                                         | l’aide ouverte quand la bouée portait sa pastille (ADR 0137)                     |
 | `faq<Id>`                                                             | une question fréquente ouverte                                                   |
 
 Un tuto rejoué depuis l’aide n'est compté que par `tutoReplay` : ni commencé, ni fini, ni
