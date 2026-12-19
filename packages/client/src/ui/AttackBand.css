@@ -1,6 +1,6 @@
 /*
  * La bande de l'attaque (ADR 0102, choix 14A) : une rangée de la barre des compteurs, sous les
- * ressources, sur chaque écran. Papier, double filet de garance, le temps en Plex Mono à droite.
+ * ressources, sur chaque écran. Un panneau au filet corail, le temps en Plex Mono à droite.
  * Elle grandit la barre, donc la page et l'océan descendent d'autant : rien n'est caché.
  */
 /* Sa rangée à elle ; sur un écran large, à droite de la colonne des onglets. */
@@ -19,7 +19,7 @@
   min-height: var(--touch);
   margin: var(--space-1) auto 0;
   padding: 0 var(--space-3);
-  border: 3px double var(--madder);
+  border: 1px solid var(--coral);
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--madder);

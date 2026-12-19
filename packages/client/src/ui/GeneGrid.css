@@ -62,7 +62,7 @@
 }
 
 .gene-grid-cells li.has-trait-second::before {
-  border-left: 3px double var(--ink);
+  border-left: var(--line);
 }
 
 .gene-grid-cell {

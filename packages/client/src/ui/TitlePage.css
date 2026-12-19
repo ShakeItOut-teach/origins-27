@@ -13,7 +13,7 @@
   gap: var(--space-3);
   padding: max(var(--space-5), env(safe-area-inset-top)) var(--space-5)
     max(var(--space-5), env(safe-area-inset-bottom));
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   text-align: center;
   animation: fade 0.5s ease-out;
 }
@@ -27,7 +27,7 @@
   justify-content: space-between;
   align-items: baseline;
   padding-bottom: var(--space-2);
-  border-bottom: 3px double var(--ink);
+  border-bottom: var(--line);
   font-size: 13px;
   letter-spacing: 0.2em;
   text-transform: uppercase;

@@ -38,5 +38,5 @@
   border: var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
 }

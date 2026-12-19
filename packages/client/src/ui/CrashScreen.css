@@ -10,7 +10,7 @@
   gap: var(--space-4);
   padding: max(var(--space-5), env(safe-area-inset-top)) var(--space-5)
     max(var(--space-5), env(safe-area-inset-bottom));
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--ink);
   text-align: center;
 }
@@ -22,14 +22,14 @@
   max-width: 26em;
   margin: var(--space-5) auto;
   padding: var(--space-4);
-  border-top: 3px double var(--ink);
-  border-bottom: 3px double var(--ink);
+  border-top: var(--line);
+  border-bottom: var(--line);
 }
 
 .crash-title {
   margin: 0;
   padding-bottom: var(--space-2);
-  border-bottom: 3px double var(--ink);
+  border-bottom: var(--line);
   font-family: var(--font-title);
   font-weight: 600;
   font-size: var(--font-size-6);

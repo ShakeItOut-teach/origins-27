@@ -10,7 +10,7 @@
   padding: 3px;
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   box-shadow: var(--shadow);
   color: var(--ink);
 }

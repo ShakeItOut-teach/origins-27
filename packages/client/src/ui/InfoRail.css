@@ -63,7 +63,7 @@
   height: var(--touch);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   box-shadow: var(--shadow);
   color: var(--ink);
   cursor: pointer;
@@ -120,7 +120,7 @@
   padding: var(--space-2);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   box-shadow: var(--shadow);
 }
 

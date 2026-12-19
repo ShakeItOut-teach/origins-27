@@ -10,7 +10,7 @@
   width: var(--touch);
   height: var(--touch);
   padding: 0;
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--ink);
   -webkit-touch-callout: none;
   user-select: none;

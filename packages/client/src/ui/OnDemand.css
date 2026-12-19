@@ -19,8 +19,8 @@
 }
 
 section.on-demand-failed {
-  border-top: 3px double var(--ink);
-  border-bottom: 3px double var(--ink);
+  border-top: var(--line);
+  border-bottom: var(--line);
 }
 
 .on-demand-title {

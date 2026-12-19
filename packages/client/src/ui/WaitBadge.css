@@ -1,38 +1,34 @@
 /*
- * La pastille d'attente (ADR 0062) : un petit cartouche aux coins de la charte, cerné de
- * papier pour se détacher de l'onglet, comme le point du menu (CountDot).
+ * La pastille d'attente (ADR 0062, dessinée v3 par l'ADR 0138) : une pilule ronde, son nombre
+ * en sombre. Corail pour une menace ou une tâche ; or pour une récompense. Le nombre la double
+ * toujours : jamais la couleur seule.
  */
 .wait-badge {
   display: inline-grid;
   place-items: center;
-  min-width: 20px;
-  height: 20px;
+  min-width: 18px;
+  height: 18px;
   padding: 0 var(--space-1);
-  border: 1.5px solid var(--paper);
-  border-radius: var(--radius);
+  border-radius: var(--radius-pill);
+  background: var(--coral);
+  color: var(--on-light);
   font-family: var(--font-number);
   font-size: var(--font-size-1);
-  font-weight: 500;
-}
-
-.wait-badge.is-alert {
-  background: var(--madder);
-  color: var(--paper);
+  font-weight: 700;
 }
 
 .wait-badge.is-reward {
-  background: var(--gamboge);
-  color: var(--ink);
+  background: var(--gold);
 }
 
-/* Au téléphone, dans le coin de l'onglet, sans cacher le cœur de l'icône gravée (ADR 0089). */
+/* Au téléphone, dans le coin de l'onglet, sans cacher le cœur de l'icône. */
 .wait-badge.on-tab {
   position: absolute;
   top: 2px;
-  right: 2px;
+  right: calc(50% - 22px);
 }
 
-/* À cheval sur le filet du haut : la case garde son icône gravée lisible dessous (ADR 0089). */
+/* À cheval sur le filet du haut : la case garde son icône lisible dessous. */
 .wait-badge.on-rubric {
   position: absolute;
   top: calc(-1 * var(--space-3));

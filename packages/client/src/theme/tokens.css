@@ -1,29 +1,58 @@
 /*
- * Jetons de design : l'identité « Atlas » (docs/identite/charte.md, ADR 0014).
- * Un atlas d'histoire naturelle gravé : papier, encre, hachures, lavis d'aquarelle.
- * Aucune couleur, aucune police n'est écrite ailleurs que dans ce fichier.
+ * Jetons de design : la charte v3 (docs/identite/charte.md, ADR 0138, qui remplace l'Atlas).
+ * L'interface est sombre et nette, ses icônes sont au trait ; le monde est fait des gravures
+ * du propriétaire. Aucune couleur, aucune police n'est écrite ailleurs que dans ce fichier.
  */
 :root {
-  /* Le papier et l'encre. */
-  --ink: #1e1b18;
-  --ink-soft: #5a5148;
-  --paper: #ede6d6;
-  --paper-deep: #e0d7c3;
-  --rule: rgba(30, 27, 24, 0.16);
+  /* L'interface : la nuit, les panneaux, ce qui est levé, le trait qui sépare. */
+  --night: #090c14;
+  --bar: #0a0d13;
+  --panel: #141a28;
+  --raised: #191f32;
+  --empty: #282f40;
+  --edge: #343a4c;
+  --text: #e8ecf5;
+  --text-soft: #9aa5c0;
+  /* Le trait des icônes, et l'accent de ce qui est choisi (l'icône de l'onglet ouvert, le focus). */
+  --icon: #d9cfb8;
+  --accent: #ffa47d;
+  /* Le bouton blanc (l'action principale) et le texte sombre posé sur une couleur claire. */
+  --white: #eef1f7;
+  --on-light: #0d1018;
 
-  /* Les teintes d'aquarelle. Chacune a un rôle, et un seul. */
-  --prussian: #1d4f73; /* agir : le bouton principal, ce qui est choisi */
-  --madder: #a63d60; /* alerter : ce qui manque, ce qui menace */
-  --gamboge: #d9a520; /* récompenser : jamais en texte sur le papier */
-  --verdigris: #356b5e; /* gagner : production, vie, ce qui pousse */
+  /* Les teintes. Chacune a un rôle, et un seul. */
+  --coral: #ff7a6b; /* ce qui manque, ce qui menace, ce qui attend (pastille) */
+  --green: #5fc9b0; /* gagner : production, vie, ce qui pousse */
+  --gold: #f2c14e; /* récompenser : coffres, niveaux, le point or d'un onglet */
+  /* Le dégradé signature : votre cellule, l'action précieuse, le prochain pas, le Mythique. */
+  --signature: linear-gradient(135deg, #ffc6a9, #ffa47d 30%, #f57e65 55%, #dc607a 78%, #c3428e);
 
-  /* La planche noire : le fond des vues vivantes (cellule, carte). */
+  /* Le code couleur de la carte, le même partout : le monde (PVE), les autres joueurs (PVP), vos
+     alliés. Chaque teinte a sa version claire, pour un texte ou un anneau sur le fond sombre. */
+  --pve: #3f8a78;
+  --pve-text: #7cc7b2;
+  --pvp: #e0533f;
+  --pvp-text: #ff9a8c;
+  --ally: #3b6fd4;
+  --ally-text: #9cbcff;
+
+  /* Les raretés des héros, la couleur de leur cadre ; le Mythique prend le dégradé signature. */
+  --rarity-common: #a39a88;
+  --rarity-uncommon: #5fae98;
+  --rarity-rare: #6f9fe0;
+  --rarity-epic: #b384d6;
+  --rarity-legendary: #e3b54a;
+  --rarity-mythic: var(--signature);
+
+  /* Le voile sous une fiche, et l'ombre de ce qui flotte au-dessus de la page. */
+  --veil: rgba(6, 8, 13, 0.55);
+  --float: 0 10px 30px rgba(0, 0, 0, 0.45);
+
+  /* La planche noire : le fond des vues vivantes (cellule, carte), jusqu'à leur lot (ADR 0138). */
   --plate: #14110e;
-  --plate-glow: #221d18;
   --plate-shadow: #000; /* le trait d'ombre d'une gravure posée sur la planche (charte § 7) */
   --bone: #f1ebdd;
-  /* Les mêmes teintes, éclaircies : seulement sur la planche noire, où les teintes du papier
-     seraient trop sombres. PixiJS les lit dans src/cell/plate.ts. */
+  /* Les teintes éclaircies de la planche. PixiJS les lit dans src/cell/plate.ts. */
   --plate-prussian: #8fb4cf;
   --plate-madder: #d98ba6;
   --plate-gamboge: #e6b94a;
@@ -31,17 +60,17 @@
   --plate-moss: #b9c48a;
 
   /* L’étiquette du rang d’une cellule fille (ADR 0107, choix 17A) : vert tendre, bleu clair,
-     violet clair, ocre clair, puis l’encre au rang 5. Les teintes de quatre pigments (ADR 0075),
-     très claires : le chiffre à l’encre s’y lit (contraste de 9 au moins). */
+     violet clair, ocre clair, puis le texte clair au rang 5. Le chiffre y est sombre
+     (`--on-light`). */
   --rank-1: hsl(85 40% 80%);
   --rank-2: hsl(220 40% 80%);
   --rank-3: hsl(280 40% 80%);
   --rank-4: hsl(35 40% 80%);
-  --rank-5: var(--ink);
+  --rank-5: var(--text);
 
   /* Le nuancier de la cellule (ADR 0075) : la teinte que le joueur donne à sa cellule. Pour chaque
-     pigment, la pastille mate sur le papier, son bord plus foncé, et son lavis sur la planche
-     noire. Leur teinte est celle de PIGMENT_HUES (packages/data/src/pigments.ts). */
+     pigment, la pastille, son bord, et son lavis sur la planche. Leur teinte est celle de
+     PIGMENT_HUES (packages/data/src/pigments.ts). */
   --pigment-madder: hsl(340 34% 52%);
   --pigment-madder-edge: hsl(340 38% 38%);
   --pigment-madder-wash: hsl(340 45% 42%);
@@ -61,32 +90,41 @@
   --pigment-violet-edge: hsl(280 38% 38%);
   --pigment-violet-wash: hsl(280 45% 42%);
 
-  /* Alliés, neutres, ennemis (demande du propriétaire du 28/11/2026) : bleu, blanc, rouge.
-     Sur le papier, le blanc est l'os cerné d'encre ; sur la planche noire, l'os seul. */
-  --ally: var(--prussian);
-  --neutral: var(--bone);
-  --enemy: var(--madder);
-  --plate-ally: var(--plate-prussian);
-  --plate-neutral: var(--bone);
-  --plate-enemy: var(--plate-madder);
-
-  /* Anciens noms, gardés pour le code déjà écrit. Le code neuf emploie les noms ci-dessus. */
-  --grid: var(--rule);
-  --eosin: var(--madder);
-  --algae: var(--verdigris);
-  --iodine: var(--gamboge);
-  --slide: var(--prussian);
-  --lens-center: var(--plate-glow);
+  /*
+   * Les noms de l'Atlas, renvoyés vers la v3 (ADR 0138) : toute l'interface a basculé d'un coup.
+   * Le code neuf emploie les noms ci-dessus ; ceux-ci disparaissent lot après lot.
+   */
+  --ink: var(--text);
+  --ink-soft: var(--text-soft);
+  --paper: var(--panel);
+  --paper-deep: var(--raised);
+  --rule: var(--edge);
+  --prussian: var(--white);
+  --madder: var(--coral);
+  --gamboge: var(--gold);
+  --verdigris: var(--green);
+  --plate-ally: var(--ally-text);
+  --plate-neutral: var(--pve-text);
+  --plate-enemy: var(--pvp-text);
+  --enemy: var(--pvp-text);
+  --grid: var(--edge);
+  --eosin: var(--coral);
+  --algae: var(--green);
+  --iodine: var(--gold);
+  --slide: var(--white);
+  --lens-center: var(--plate);
   --lens-edge: var(--plate);
-  --on-dark: var(--bone);
-  --action: var(--prussian);
+  --on-dark: var(--text);
+  --action: var(--white);
 
   /*
-   * Titres en Spectral gras, sans capitales (choix A du propriétaire, ADR 0117), texte en
-   * Spectral, chiffres en Plex Mono.
+   * Les polices de la v3 : celles du système, sans rien télécharger (Segoe UI sur Windows, San
+   * Francisco sur Apple, Roboto sur Android) ; des capitales serrées pour les étiquettes ; les
+   * chiffres en Plex Mono, déjà embarqué, pour qu'ils soient les mêmes sur chaque appareil.
    */
-  --font-title: "Spectral", Georgia, "Times New Roman", serif;
-  --font-text: "Spectral", Georgia, "Times New Roman", serif;
+  --font-title: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-text: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-caps: Bahnschrift, "Segoe UI", system-ui, sans-serif;
   --font-number: "IBM Plex Mono", ui-monospace, monospace;
 
   /* L'échelle des tailles de texte (charte, § 4) : 12 · 13 · 15 · 17 · 19 · 23 · 34 · 40 px. Pas
@@ -111,28 +149,24 @@
   --space-5: 24px;
   --space-6: 32px;
 
-  /* Le filet : un trait d'encre. Le double filet remplace les anciennes ombres dures. */
-  --line: 1.5px solid var(--ink);
-  --shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--ink);
-  --shadow-big: 0 0 0 3px var(--paper), 0 0 0 4.5px var(--ink);
-  /* Le relief : l'ombre portée d'un objet posé sur la planche noire. La lumière vient d'en
-     haut à gauche. Jamais sur le papier, où le double filet suffit. */
+  /* Le trait : un filet fin, couleur du bord. Ni double filet ni ombre dure (épuré, ADR 0138). */
+  --line: 1px solid var(--edge);
+  --shadow: none;
+  --shadow-big: var(--float);
+  /* Le relief : l'ombre portée d'un objet posé sur la planche noire. */
   --relief: 3px 5px 7px rgba(0, 0, 0, 0.7);
   /* La planche noire s’assombrit vers son bord, comme sous l’objectif. */
   --plate-shade: inset 0 0 40px 10px rgba(0, 0, 0, 0.55);
-  --radius: 2px;
+  /* Les coins : arrondis pour un panneau, une étiquette ; en pilule pour un bouton ou une pastille ;
+     plus larges en haut d'une fiche qui monte. */
+  --radius: 12px;
+  --radius-pill: 999px;
+  --radius-sheet: 26px;
   --touch: 48px;
-
-  /* Le papier patiné (ADR 0064) : un grain d'encre très fin et quelques taches de patine, tirés
-     du papier lui-même. Ni dégradé, ni quadrillage : le papier d'un vieil atlas. */
-  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 -1.1 0.62'/%3E%3C/filter%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.011' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.36 0 0 0 0 0.2 0 0 0 -1.4 0.8'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)' opacity='0.16'/%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='0.22'/%3E%3C/svg%3E");
+  /* Le grain du papier n'existe plus (ADR 0138) : vide, pour les feuilles de la lame (lot 1). */
+  --paper-grain: none;
   /* La petite main du tuto, le doigt en haut : une forme, sans couleur (ADR 0092). */
   --tuto-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.2 2.2c0-.9.7-1.6 1.6-1.6s1.6.7 1.6 1.6v8.3c.2-.9 1-1.5 1.9-1.4.9.1 1.5.8 1.5 1.7v.6c.3-.7 1-1.1 1.8-1 .9.1 1.5.8 1.5 1.7v.8c.3-.5.9-.8 1.5-.7.8.1 1.4.8 1.4 1.6V17c0 3.6-2.9 6.4-6.4 6.4h-1.7c-2.2 0-4.2-1.1-5.4-2.9L3.4 15.6c-.5-.8-.3-1.8.5-2.3.8-.5 1.8-.3 2.3.4l2.1 2.6c.6.7 1.9.3 1.9-.6z'/%3E%3C/svg%3E");
-  /* La couronne graduée qui entoure une planche noire, côté papier : un trait tous les 2°, un
-     plus long tous les 10°, comme le limbe d'un instrument. */
-  --plate-ring-fine: repeating-conic-gradient(var(--ink) 0deg 0.45deg, transparent 0.45deg 2deg);
-  --plate-ring-long: repeating-conic-gradient(var(--ink) 0deg 0.7deg, transparent 0.7deg 10deg);
-
   /* Le mouvement (charte, § 8) : des durées et des courbes, une par effet. Rien ne rebondit,
      rien ne clignote. « Réduire les animations » les coupe toutes. */
   --dur-press: 0.1s; /* toucher un bouton */

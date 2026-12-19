@@ -270,7 +270,8 @@
 
 /* Au plus haut niveau : l'étiquette passe à la gomme-gutte, la couleur des niveaux. */
 .is-maxed .research-tree-tag {
-  background: var(--gamboge);
+  background: var(--gold);
+  color: var(--on-light);
 }
 
 .research-tree-node:hover .research-tree-disc {

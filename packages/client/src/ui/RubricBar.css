@@ -50,7 +50,7 @@
   -webkit-touch-callout: none;
   user-select: none;
   border: 0;
-  background: var(--paper) var(--paper-grain);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-text);
   font-size: var(--font-size-2);
