@@ -16,25 +16,24 @@ interface Props {
   readonly onPick: (id: OrganelleId) => void;
 }
 
-/** Le niveau, lisible d'un coup d'œil sur chaque bâtiment (G-06) ; « Niv. 5 » pour le Noyau. */
+/** Le niveau du Noyau, lisible d'un coup d'œil (G-06) : « Niv. 5 ». */
 function SlotLevel({ slot, lang }: { readonly slot: SlotLook; readonly lang: Lang }) {
-  const core = slot.id === "nucleus";
   return (
-    <span className="slot-level" data-testid={core ? "nucleus-level" : `slot-level-${slot.id}`}>
-      {core ? `${translate(lang, "label.levelShort")} ${String(slot.level)}` : slot.level}
+    <span className="slot-level" data-testid="nucleus-level">
+      {`${translate(lang, "label.levelShort")} ${String(slot.level)}`}
     </span>
   );
 }
 
 /**
- * Les médaillons des bâtiments, posés sur la cellule (ADR 0104) : le Noyau au centre, les autres
- * autour, chacun à sa place. Un bâtiment que le palier n'a pas encore ouvert n'existe pas à
- * l'écran. Une case libre porte « + » ; un bâtiment bâti, son pictogramme gravé et son niveau.
+ * Le Noyau, au centre de la cellule (ADR 0104), avec son pictogramme gravé et son niveau. Les autres
+ * bâtiments sont posés autour, sur la lame (ADR 0134, composant Slide).
  */
 export function CellSlots({ state, lang, onPick }: Props) {
   if (!isVisible("buildSlots", state.tier)) return null;
   const timers = isVisible("constructionTimer", state.tier);
-  return cellSlots(state).map((slot) => (
+  const core = cellSlots(state).filter((slot) => slot.id === "nucleus");
+  return core.map((slot) => (
     <button
       key={slot.id}
       type="button"

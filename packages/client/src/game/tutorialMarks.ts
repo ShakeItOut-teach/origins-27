@@ -13,13 +13,14 @@ const startsWith = (prefix: string): string => `[data-testid^="${prefix}"]`;
 /** Le sélecteur de chaque repère. Un repère ajouté à la liste sans sélecteur est refusé. */
 export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   cell: id("cell"),
-  slotFree: `button.slot${startsWith("slot-")}:not(.is-built):not(.is-building)`,
+  // Un bâtiment pas encore bâti, posé sur la lame (ADR 0134).
+  slotFree: `button.slide-organelle${startsWith("slot-")}:not(.is-built):not(.is-building)`,
   slotNucleus: id("slot-nucleus"),
   slotRibosome: id("slot-ribosome"),
   slotNursery: id("slot-nursery"),
-  // La Paroi mène à la défense (ADR 0125) : visée seulement sur la cellule ouverte, jamais cachée
+  // La Paroi mène à la défense (ADR 0125) : visée seulement sur la lame ouverte, jamais cachée
   // sous un autre onglet, où l'onglet Cellule y ramène.
-  slotWall: `.lens:not(.is-aside) ${id("slot-wall")}`,
+  slotWall: `.slide:not(.is-away) ${id("slot-wall")}`,
   sheetAction: id("sheet-action"),
   // Le bandeau d'arrivée en haut de la page où un bâtiment a mené : il ouvre sa fiche.
   arrivalBand: id("building-arrival"),

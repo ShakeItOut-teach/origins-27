@@ -67,7 +67,7 @@ import { ApexNote } from "./ui/ApexNote";
 import { bannerLabel } from "./game/banner";
 import { BattleSheet } from "./ui/BattleSheet";
 import type { BattleReport } from "./game/reportText";
-import { BuildQueue } from "./ui/BuildQueue";
+import { CellStage } from "./ui/CellStage";
 import { CellSlots } from "./ui/CellSlots";
 import { canAfford } from "./game/afford";
 import { OrganelleOpener } from "./game/organelleOpener";
@@ -617,41 +617,37 @@ export function App({
           />
         )}
 
-        <section
-          className={`lens lens-cell${newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
+        <CellStage
+          state={state}
+          lang={lang}
+          shown={onSlide(here)}
+          onPick={arrived.touch}
+          onUnqueue={() => {
+            store.send({ type: "unqueue" });
+          }}
         >
-          {!onSlide(here) && (
-            <button
-              type="button"
-              className="lens-back"
-              aria-label={t("tabs.backToCell")}
-              data-testid="lens-back"
-              onClick={() => {
-                go("cell", "slide");
-              }}
-            />
-          )}
-          <CellCanvas scene={scene} label={t("label.cell")} onTap={tap} lang={lang} />
-          <span className="scale-bar" aria-hidden="true">
-            10 µm
-          </span>
-          {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
-          <CellSlots state={state} lang={lang} onPick={arrived.touch} />
-        </section>
-        {onSlide(here) && (
-          <>
-            <p className="lens-caption" data-testid="cell-caption">
-              {t("label.cellFigure")}
-            </p>
-            <BuildQueue
-              state={state}
-              lang={lang}
-              onUnqueue={() => {
-                store.send({ type: "unqueue" });
-              }}
-            />
-          </>
-        )}
+          <section
+            className={`lens lens-cell${newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
+          >
+            {!onSlide(here) && (
+              <button
+                type="button"
+                className="lens-back"
+                aria-label={t("tabs.backToCell")}
+                data-testid="lens-back"
+                onClick={() => {
+                  go("cell", "slide");
+                }}
+              />
+            )}
+            <CellCanvas scene={scene} label={t("label.cell")} onTap={tap} lang={lang} />
+            <span className="scale-bar" aria-hidden="true">
+              10 µm
+            </span>
+            {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
+            <CellSlots state={state} lang={lang} onPick={arrived.touch} />
+          </section>
+        </CellStage>
 
         {tabs.length > 1 && (
           <TabBar

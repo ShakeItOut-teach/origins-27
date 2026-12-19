@@ -37,7 +37,8 @@ export function OnDemand<P extends { readonly lang: Lang }>({
   sheet = false,
   still,
 }: Props<P>) {
-  const state = useSyncExternalStore(part.subscribe, part.read);
+  // Le même état au rendu sur le serveur (un essai) : on y voit l'attente.
+  const state = useSyncExternalStore(part.subscribe, part.read, part.read);
   const titleId = useId();
   const [closed, setClosed] = useState(false);
   useEffect(() => {

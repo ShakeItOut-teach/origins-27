@@ -29,6 +29,7 @@ import { enRanks } from "./en/ranks";
 import { enLand } from "./en/land";
 import { enTournament } from "./en/tournament";
 import { enGenes } from "./en/genes";
+import { enSlide } from "./en/slide";
 
 export const en = {
   ...enCell,
@@ -57,4 +58,5 @@ export const en = {
   ...enLand,
   ...enTournament,
   ...enGenes,
+  ...enSlide,
 } as const satisfies Record<TextKey, string>;

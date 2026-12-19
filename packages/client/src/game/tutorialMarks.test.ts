@@ -92,7 +92,7 @@ describe("la Paroi mène à la défense : son tuto passe par le bandeau d'arriv�
   });
 
   it("un médaillon n'est visé que sur la cellule ouverte, jamais caché sous un autre onglet", () => {
-    expect(MARK_SELECTORS.slotWall).toBe('.lens:not(.is-aside) [data-testid="slot-wall"]');
+    expect(MARK_SELECTORS.slotWall).toBe('.slide:not(.is-away) [data-testid="slot-wall"]');
   });
 });
 

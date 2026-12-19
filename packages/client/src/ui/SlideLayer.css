@@ -1,0 +1,102 @@
+/*
+ * Les organites posés sur la lame (ADR 0134), chargés avec elle à la demande (règle F-15) : leur
+ * médaillon, leur gravure, le chantier vivant, leur niveau.
+ */
+/* Un organite : une case de la grille, son médaillon de papier au milieu. */
+.slide-organelle {
+  position: absolute;
+  top: calc(var(--row) * 100% / 6);
+  left: calc(var(--col) * 100% / 6);
+  display: grid;
+  place-items: center;
+  width: calc(100% / 6);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.slide-organelle:focus-visible {
+  outline: 3px solid var(--plate-prussian);
+  outline-offset: -2px;
+}
+
+.slide-disc {
+  position: relative;
+  width: calc(100% - var(--space-2));
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--paper) var(--paper-grain);
+  box-shadow:
+    0 0 0 1.5px var(--bone),
+    var(--relief);
+}
+
+.slide-gravure,
+.slide-ink {
+  position: absolute;
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+}
+
+.slide-gravure {
+  object-fit: contain;
+}
+
+/* Pas encore bâti : l'esquisse pâle, sur le papier foncé, cerclée de pointillés (G-07). */
+.slide-organelle:not(.is-built, .is-building) .slide-disc {
+  background: var(--paper-deep);
+  box-shadow: none;
+  outline: 1.5px dashed var(--bone);
+}
+
+.slide-organelle:not(.is-built, .is-building) .slide-gravure,
+.slide-organelle.is-building .slide-gravure {
+  opacity: 0.3;
+}
+
+/* Le chantier vivant : la gravure s'encre de haut en bas, un trait de plume à son bord. */
+.slide-ink {
+  background: var(--gravure) center / contain no-repeat;
+  clip-path: inset(0 0 calc((1 - var(--done, 0)) * 100%) 0);
+}
+
+.slide-ink::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--done, 0) * 100%);
+  right: 0;
+  left: 0;
+  border-top: 1.5px solid var(--ink);
+}
+
+/* Le niveau, sur son étiquette de papier (G-06). */
+.slide-level {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  min-width: 22px;
+  padding: 0 var(--space-1);
+  transform: translateX(-50%);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper) var(--paper-grain);
+  color: var(--ink);
+  font-family: var(--font-number);
+  font-weight: 500;
+  font-size: var(--font-size-1);
+  line-height: 1;
+  text-align: center;
+  animation: level-pop var(--dur-level) var(--ease-natural);
+}
+
+.slide-organelle .slot-timer {
+  top: auto;
+  bottom: 0;
+  margin: 0;
+}

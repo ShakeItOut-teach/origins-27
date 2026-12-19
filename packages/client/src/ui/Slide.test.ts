@@ -1,0 +1,128 @@
+import { MICRO, createPlayer, speciesOf } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { ORGANELLE_IDS } from "@o27/data";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { cellSlots } from "../game/cellSlots";
+import type { SlotLook } from "../game/cellSlots";
+import { SPOTS } from "../game/slideLayout";
+import type { Movable } from "../game/slideLayout";
+import { isOrganelleOpen, isVisible } from "../game/unlock";
+import { CellStage } from "./CellStage";
+import { SlideLayer } from "./SlideLayer";
+import { SlideOrganelle } from "./SlideOrganelle";
+
+/**
+ * La lame de la cellule (ADR 0134) : la cellule vivante au milieu, les organites gravés autour,
+ * leur niveau visible ; la lame n'existe qu'avec les organites ; ailleurs que sur la Cellule,
+ * elle est cachée sans être retirée.
+ */
+const NOW = Date.UTC(2026, 11, 19, 9, 0);
+const RICH = { sugar: 1e7 * MICRO, bricks: 1e7 * MICRO, proteins: 1e7 * MICRO } as const;
+
+function player(tier: number, rich = false): PlayerState {
+  const base = createPlayer(3, NOW - 86_400_000, NOW);
+  return {
+    ...base,
+    tier,
+    organelles: { ...base.organelles, mitochondrion: 4, nucleus: 2 },
+    resources: rich ? { ...base.resources, ...RICH } : base.resources,
+  };
+}
+
+const noop = (): void => undefined;
+const stage = (state: PlayerState, shown = true): string =>
+  renderToStaticMarkup(
+    createElement(CellStage, {
+      state,
+      lang: "fr",
+      shown,
+      onPick: noop,
+      onUnqueue: noop,
+      children: createElement("section", {
+        className: "lens lens-cell",
+        "data-testid": "the-cell",
+      }),
+    }),
+  );
+
+/** Les organites de la lame, chargés à la demande : dessinés ici sans attendre. */
+function layer(state: PlayerState): string {
+  const slots = cellSlots(state).filter(
+    (slot): slot is SlotLook & { readonly id: Movable } => slot.id !== "nucleus",
+  );
+  return renderToStaticMarkup(
+    createElement(SlideLayer, { state, lang: "fr", slots, onPick: noop }),
+  );
+}
+
+/** Le premier palier où les organites se montrent. */
+const SLOTS_TIER = Array.from({ length: 30 }, (_, tier) => tier).find((tier) =>
+  isVisible("buildSlots", tier),
+);
+
+describe("la lame de la cellule (ADR 0134)", () => {
+  it("avant les organites : la cellule seule, sans lame", () => {
+    const tier = (SLOTS_TIER ?? 1) - 1;
+    const markup = stage(player(tier));
+    expect(markup).toContain('data-testid="the-cell"');
+    expect(markup).not.toContain('data-testid="slide"');
+  });
+
+  it("la cellule vivante au milieu de la lame, son étiquette", () => {
+    const state = player(SLOTS_TIER ?? 1);
+    const markup = stage(state);
+    expect(markup).toMatch(/data-testid="slide"[\s\S]*data-testid="the-cell"/);
+    expect(markup).toContain(speciesOf(state).name);
+  });
+
+  it("chaque organite ouvert, gravé, à sa place ; le Noyau reste au cœur de la cellule", () => {
+    const state = player(SLOTS_TIER ?? 1);
+    const markup = layer(state);
+    for (const id of ORGANELLE_IDS) {
+      if (id === "nucleus") {
+        // Le Noyau reste au cœur de la cellule (CellSlots), jamais sur le tour de la lame.
+        expect(markup).not.toContain('data-testid="slot-nucleus"');
+        continue;
+      }
+      const open = isOrganelleOpen(id, state.tier);
+      expect(markup.includes(`data-testid="slot-${id}"`), id).toBe(open);
+      if (open) expect(markup).toContain(`/organites/organite-${id}.webp`);
+    }
+    // Le niveau se lit sur l'étiquette (G-06).
+    expect(markup).toMatch(/class="slide-level"[^>]*>4</);
+    expect(markup).toContain('aria-label="Mitochondrie, niveau 4"');
+  });
+
+  it("ailleurs que sur la Cellule : la lame est cachée, la cellule y garde sa place", () => {
+    const markup = stage(player(SLOTS_TIER ?? 1, true), false);
+    expect(markup).toContain('class="slide is-away"');
+    expect(markup).toContain('data-testid="the-cell"');
+  });
+});
+
+describe("un organite sur la lame", () => {
+  const state = player(SLOTS_TIER ?? 1);
+  const slot = cellSlots(state).find((one) => one.id === "mitochondrion");
+  const drawn = (progress: number | null): string =>
+    slot === undefined
+      ? ""
+      : renderToStaticMarkup(
+          createElement(SlideOrganelle, {
+            lang: "fr",
+            slot,
+            spot: SPOTS[3] ?? { col: 0, row: 0 },
+            now: NOW,
+            progress,
+            timers: true,
+            onClick: noop,
+          }),
+        );
+
+  it("le chantier vivant : la part faite du minuteur encre la gravure", () => {
+    expect(drawn(0.25)).toContain("--done:0.25");
+    expect(drawn(0.25)).toContain('class="slide-ink"');
+    expect(drawn(null)).not.toContain("slide-ink");
+  });
+});
