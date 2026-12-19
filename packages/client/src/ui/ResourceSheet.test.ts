@@ -33,3 +33,30 @@ describe("la fiche d'une ressource, touchée dans la barre du haut", () => {
     expect(sugar).not.toContain("défi");
   });
 });
+
+/** Les feuilles de style telles qu'elles sont écrites (le client n'a pas les types de Node). */
+const disk = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+const sheetCss = disk.readFileSync(new URL("./ResourceSheet.css", import.meta.url), "utf8");
+
+describe("la fiche d'une ressource à sa place (G-16)", () => {
+  it("monte du bas au téléphone, et se pose à droite sur un écran large", () => {
+    for (const id of ["sugar", "proteins"] as const) {
+      expect(html(id)).toMatch(/class="veil veil-bottom resource-veil"/);
+    }
+    const wide = sheetCss.slice(sheetCss.indexOf("@media (min-width: 1100px)"));
+    // Une seule colonne, de la largeur du bandeau de droite, poussée au bord droit et en bas.
+    expect(wide).toMatch(
+      /\.resource-veil \{\s*place-content: end;\s*grid-template-columns: var\(--page-side\);\s*\}/,
+    );
+    // Un demi-écran au plus : la cellule en petit, au-dessus, reste visible.
+    expect(wide).toMatch(/\.resource-veil > \.sheet \{\s*max-height: 50dvh;\s*\}/);
+  });
+});

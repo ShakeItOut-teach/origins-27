@@ -56,6 +56,7 @@ export function ResourceSheet({ state, lang, id, onClose }: Props) {
     <SheetFrame
       title={t(`resource.${id}`)}
       testId="resource-sheet"
+      veilClass="resource-veil"
       closeLabel={t("action.close")}
       onClose={onClose}
     >
