@@ -32,6 +32,7 @@ describe("la mesure des notifications", () => {
         lost: 0,
         late: 4,
       },
+      { kind: "crisis", subscribers: 0, ...zero },
     ]);
   });
 

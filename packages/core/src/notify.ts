@@ -1,9 +1,10 @@
 /**
  * Les prochains instants où prévenir le joueur sur son téléphone (QV-20, ADR 0083) : la fin du
- * chantier en cours, une heure avant la fin du bouclier, et l'instant où l'attaque d'un rival
- * simulé devient visible (le même avertissement qu'à l'écran). Le serveur les écrit en base
- * après chaque visite et chaque ordre ; une sorte que le palier n'a pas ouverte n'est jamais
- * prévue. Seuls les instants à venir comptent : le joueur qui est là voit déjà le reste.
+ * chantier en cours, une heure avant la fin du bouclier, l'instant où l'attaque d'un rival
+ * simulé devient visible (le même avertissement qu'à l'écran), et le début de la crise de saison
+ * (RD-02). Le serveur les écrit en base après chaque visite et chaque ordre ; une sorte que le
+ * palier n'a pas ouverte n'est jamais prévue. Seuls les instants à venir comptent : le joueur
+ * qui est là voit déjà le reste.
  *
  * Les attaques ne s'arrêtent pas à la prochaine : le moteur fait avancer la partie sans le
  * joueur, attaque après attaque, et annonce aussi celles qui suivront s'il ne revient pas
@@ -12,6 +13,7 @@
 import { NOTIFY, NOTIFY_KINDS, NOTIFY_UNLOCK, UNLOCKS } from "@o27/data";
 import type { NotifyKind } from "@o27/data";
 import { advance } from "./advance";
+import { crisisStartsAt } from "./crisis";
 import { warningMinutes } from "./paths";
 import { incomingRaid } from "./incoming-raid";
 import type { PlayerState } from "./types";
@@ -55,14 +57,15 @@ function attackMoments(state: PlayerState): number[] {
   return seen;
 }
 
-function momentOf(state: PlayerState, kind: "shield" | "build"): number | null {
+function momentOf(state: PlayerState, kind: Exclude<NotifyKind, "attack">): number | null {
   if (kind === "build") return state.construction?.endsAt ?? null;
+  if (kind === "crisis") return crisisStartsAt(state.seasonStart);
   return state.shieldUntil - NOTIFY.shieldLeadMinutes * MINUTE_MS;
 }
 
 /**
  * Les instants à venir, dans l'ordre des sortes : les attaques (de la plus proche à la plus
- * lointaine), puis le bouclier et le chantier, une fois chacun.
+ * lointaine), puis le bouclier, le chantier et la crise, une fois chacun.
  */
 export function notifyMoments(state: PlayerState): NotifyMoment[] {
   const moments: NotifyMoment[] = [];

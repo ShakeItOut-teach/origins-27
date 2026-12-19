@@ -4442,6 +4442,88 @@ begin
 end;
 $$;
 
+-- 8 duodecies bis. La notification de la crise de saison (RD-02) : un appareil s'abonne aux
+-- quatre sortes ; la crise est prévue avec les autres, une seule fois, jusqu'à 6 instants ;
+-- elle part dans un lot, se note sur l'appareil, et ses envois se comptent.
+do $
+declare
+  alice constant uuid := '00000000-0000-4000-8000-00000000000a';
+  fcm constant text := 'https://fcm.googleapis.com/fcm/send/alice-crise';
+  cle constant text := repeat('B', 87);
+  secret constant text := repeat('s', 22);
+  le_jour constant date := '2027-01-05';
+  heure constant bigint := 3600000;
+  envois jsonb;
+  premiere text;
+begin
+  perform public.ecrire_abonnement(alice, fcm, cle, secret,
+    array['crisis', 'build', 'shield', 'attack'], 'fr', 1000, le_jour, 5);
+  if public.lire_abonnement(alice, fcm) is distinct from array['attack', 'build', 'crisis', 'shield']
+    or (select t.abonnements from public.stats_notifications t
+        where t.jour = le_jour and t.sorte = 'crisis') <> 1 then
+    raise exception 'ECHEC : l''abonnement à la crise n''est pas gardé ou pas compté';
+  end if;
+  begin
+    perform public.ecrire_abonnement(alice, fcm, cle, secret,
+      array['crisis', 'build', 'shield', 'attack', 'cafe'], 'fr', 1000, le_jour, 5);
+    raise exception 'ECHEC : une cinquième sorte inconnue est gardée';
+  exception when check_violation then null;
+  end;
+
+  -- Trois attaques, le bouclier, le chantier et la crise : 6 instants, tous prévus.
+  perform public.prevoir_notifications(alice, '[{"kind":"attack","at":2000},'
+    '{"kind":"attack","at":3000},{"kind":"attack","at":4000},{"kind":"shield","at":5000},'
+    '{"kind":"build","at":6000},{"kind":"crisis","at":7000}]', 1000, false, le_jour, heure);
+  if (select count(*) from public.notifications_prevues n where n.joueur = alice) <> 6
+    or not exists (select 1 from public.notifications_prevues n
+      where n.joueur = alice and n.sorte = 'crisis' and n.a = 7000) then
+    raise exception 'ECHEC : la crise n''est pas prévue avec les autres instants';
+  end if;
+  foreach premiere in array array[
+    '[{"kind":"crisis","at":5000},{"kind":"crisis","at":6000}]',
+    '[{"kind":"attack","at":1},{"kind":"attack","at":2},{"kind":"attack","at":3},'
+      '{"kind":"shield","at":4},{"kind":"build","at":5},{"kind":"crisis","at":6},'
+      '{"kind":"cafe","at":7}]'
+  ] loop
+    begin
+      perform public.prevoir_notifications(alice, premiere::jsonb, 1000, false, le_jour, heure);
+      raise exception 'ECHEC : des instants de crise mal formés sont gardés : %', premiere;
+    exception when raise_exception then
+      if sqlerrm <> 'moments' then
+        raise;
+      end if;
+    end;
+  end loop;
+
+  -- Seule la crise est due : elle part, et se note sur l'appareil.
+  perform public.prevoir_notifications(alice, '[{"kind":"crisis","at":7000}]', 1000, false,
+    le_jour, heure);
+  envois := public.prendre_notifications(7000, 10, heure, le_jour);
+  if (envois ->> 'prises')::integer <> 1
+    or jsonb_array_length(envois -> 'envois') <> 1
+    or envois -> 'envois' -> 0 ->> 'kind' <> 'crisis'
+    or envois -> 'envois' -> 0 ->> 'endpoint' <> fcm
+    or (select a.envoye_sorte from public.abonnements_push a where a.adresse = fcm) <> 'crisis' then
+    raise exception 'ECHEC : la crise ne part pas dans le lot : %', envois;
+  end if;
+  perform public.noter_envois(le_jour, '{"crisis": 1}', array[]::text[], 90, 7000, heure * 24);
+  if (select t.envoyees from public.stats_notifications t
+      where t.jour = le_jour and t.sorte = 'crisis') <> 1 then
+    raise exception 'ECHEC : l''envoi de la crise n''est pas compté';
+  end if;
+  -- La visite qui suit compte pour la crise.
+  perform public.prevoir_notifications(alice, '[]', 7500, true, le_jour, heure);
+  if (select t.visites from public.stats_notifications t
+      where t.jour = le_jour and t.sorte = 'crisis') <> 1 then
+    raise exception 'ECHEC : la visite après la crise n''est pas comptée';
+  end if;
+
+  perform public.retirer_abonnement(alice, fcm, le_jour);
+  delete from public.notifications_prevues n where n.joueur = alice;
+  delete from public.stats_notifications t where t.jour = le_jour;
+end;
+$;
+
 -- Ni un joueur ni un visiteur ne lit ces tables ou n'appelle ces fonctions sans le serveur.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';

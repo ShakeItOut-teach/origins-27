@@ -29,6 +29,11 @@ export function crisisFamily(kind: CrisisKind): GeneFamily {
   return RULES.kinds[kind].family;
 }
 
+/** L'instant où la crise commence pour toute la saison (l'annonce vient `warningDays` avant). */
+export function crisisStartsAt(seasonStart: number): number {
+  return seasonStart + (RULES.day - 1) * DAY_MS;
+}
+
 export type CrisisPhase = "warning" | "on" | "done";
 
 export interface Crisis {
@@ -59,7 +64,7 @@ function spared(state: PlayerState, kind: CrisisKind, percent: number): number {
 /** La crise telle que ce joueur la vit à l'instant de son état ; `null` avant son annonce. */
 export function crisisOf(state: PlayerState): Crisis | null {
   if (state.tier < RULES.tier) return null;
-  const startsAt = state.seasonStart + (RULES.day - 1) * DAY_MS;
+  const startsAt = crisisStartsAt(state.seasonStart);
   const endsAt = startsAt + RULES.days * DAY_MS;
   if (state.now < startsAt - RULES.warningDays * DAY_MS) return null;
   const kind = crisisKind(state.worldSeed);
@@ -80,7 +85,7 @@ export function crisisOf(state: PlayerState): Crisis | null {
 /** Ce que la crise ajoute (ou retire) à la production du joueur en ce moment, en pourcentage. */
 export function crisisPercent(state: PlayerState): number {
   if (state.tier < RULES.tier) return 0;
-  const startsAt = state.seasonStart + (RULES.day - 1) * DAY_MS;
+  const startsAt = crisisStartsAt(state.seasonStart);
   if (state.now < startsAt || state.now >= startsAt + RULES.days * DAY_MS) return 0;
   return crisisOf(state)?.percent ?? 0;
 }
