@@ -106,9 +106,17 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
               Glyph={OrganelleGlyph}
             />
           ) : (
-            <p className="lens-caption" data-testid="cell-caption">
-              {t(tipShown ? "slide.tip" : "label.cellFigure")}
-            </p>
+            <>
+              {tipShown && (
+                <p className="lens-caption" data-testid="slide-tip">
+                  {t("slide.tip")}
+                </p>
+              )}
+              {/* L'échelle quitte la cellule pour la légende (ADR 0137). */}
+              <p className="lens-caption" data-testid="cell-caption">
+                {t("label.cellFigure")} <span className="lens-scale">{t("slide.scale")}</span>
+              </p>
+            </>
           )}
           <NextStep state={state} lang={lang} onOpen={onOpen} Glyph={OrganelleGlyph} />
           <BuildQueue state={state} lang={lang} onUnqueue={onUnqueue} />

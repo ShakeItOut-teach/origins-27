@@ -80,3 +80,11 @@
   -webkit-user-select: none;
   user-select: none;
 }
+
+/* L'échelle de la cellule, à côté de sa légende (ADR 0137) : un trait et sa longueur. */
+.lens-scale {
+  border-bottom: 1.5px solid;
+  font-family: var(--font-number);
+  font-style: normal;
+  white-space: nowrap;
+}

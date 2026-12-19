@@ -1,6 +1,7 @@
 /** Textes français : la lame de la cellule, son menu du noyau, son tableau et le prochain pas (ADR 0134, 0137). */
 export const frSlide = {
   "slide.label": "La lame de votre cellule",
+  "slide.scale": "10\u00A0µm",
   "slide.organelle": "{o}, niveau {n}",
   "slide.organelleNew": "{o}, à construire",
   "slide.tip":

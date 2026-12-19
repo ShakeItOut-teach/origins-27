@@ -136,6 +136,15 @@ describe("la lame de la cellule (ADR 0134)", () => {
     expect(stage(player(tierOf(ARRANGE_OPENS_WITH)))).toContain("Gardez le doigt sur un organite");
   });
 
+  it("l'échelle « 10 µm » est dans la légende « Fig. 1 », sous la lame (ADR 0137)", () => {
+    const markup = stage(player(SLOTS_TIER ?? 1));
+    expect(markup).toMatch(
+      /data-testid="cell-caption">Fig\. 1\.[^<]*<span class="lens-scale">10\u00A0µm<\/span>/,
+    );
+    // Avant les organites aussi, la cellule seule en grand.
+    expect(stage(player((SLOTS_TIER ?? 1) - 1))).toContain("lens-scale");
+  });
+
   it("chaque organite ouvert, gravé, à sa place ; le Noyau reste au cœur de la cellule", () => {
     const state = player(SLOTS_TIER ?? 1);
     const markup = layer(state);

@@ -640,9 +640,6 @@ export function App({
               />
             )}
             <CellCanvas scene={scene} label={t("label.cell")} onTap={tap} lang={lang} />
-            <span className="scale-bar" aria-hidden="true">
-              10 µm
-            </span>
             {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
             <CellSlots state={state} lang={lang} onPick={arrived.touch} />
           </section>
