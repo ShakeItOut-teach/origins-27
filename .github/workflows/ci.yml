@@ -64,14 +64,15 @@ jobs:
 
   # Les dates de la saison rejouées dans huit mondes (ADR 0142) : une saison entière par rythme et
   # par monde, trop long pour `pnpm check`. Ce travail tourne en même temps que les
-  # vérifications et finit avant elles : il n'allonge pas la CI. La mise en ligne l'attend.
+  # vérifications ; ses saisons prennent de 50 à 81 secondes sur le poste de travail (sur GitHub :
+  # à relever au premier passage). La mise en ligne l'attend.
   mondes:
     name: Robots sur plusieurs mondes
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v4.4.0
+      - uses: pnpm/action-setup@v4.4.0
+      - uses: actions/setup-node@v4.4.0
         with:
           node-version-file: .nvmrc
           cache: pnpm

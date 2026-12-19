@@ -38,7 +38,8 @@ Chaque palier est livré complet avant de commencer le suivant.
 
 - `pnpm check` — format, lint, types, frontières, règles, essai de la fonction du serveur, tests.
   **À lancer et à coller avant de dire « terminé ».** La CI lance en plus la construction, le
-  poids et la base de données (ADR 0133).
+  poids et la base de données (ADR 0133), et les dates de la saison dans huit mondes,
+  `pnpm test:mondes` (ADR 0142).
 - `docs/regles/pieges.md` — les pièges qui font refuser le plus souvent, et comment attaquer son
   travail avant le gardien (ADR 0133).
 - `pnpm regles` — les contrôles du livre de règles, et ce qu'il reste de dette.

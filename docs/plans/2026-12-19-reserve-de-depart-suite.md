@@ -36,6 +36,8 @@ hors de ce changement.
 
 ## RD-03 — `human.test.ts` sur plusieurs graines
 
+**Fait** (ADR 0142) : `pnpm test:mondes`, huit mondes, lancé par la CI.
+
 - **Rôle :** `tests-qualite`, avec `equilibrage`
 - **Quoi :** les dates de `packages/bots/src/human.test.ts` (tout au rang 20 au jour 23 à un
   jour près pour le présent, au jour 22 pour le grand pilleur) ne sont vérifiées que dans un

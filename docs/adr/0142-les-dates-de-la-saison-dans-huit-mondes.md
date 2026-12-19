@@ -29,13 +29,14 @@ allongerait la CI (l'étape des tests prend déjà 5 min 36 s).
 2. **Une configuration à part**, `vitest.mondes.config.ts`, lancée par `pnpm test:mondes`
    (commande ajoutée au `package.json` de la racine). Le dossier est hors de `packages/*/src` : il
    n'entre ni dans `pnpm test` ni dans le calcul de la couverture, qui reste celle d'aujourd'hui.
-   Le `tsconfig` de la racine l'inclut, pour que les types et le lint le vérifient comme le reste.
+   `tsconfig.json` (à la racine) l'inclut, pour que les types et le lint le vérifient comme le reste.
 3. **Un travail de plus dans la CI** (`.github/workflows/ci.yml`, travail `mondes`, « Robots sur
-   plusieurs mondes »), à chaque PR et à chaque push sur `main`, en même temps que les
-   vérifications. Ses 24 saisons prennent 50 secondes sur ce poste ; sur GitHub, même deux à trois
-   fois plus lentes, elles finissent avant les vérifications (7 min 26 s au dernier passage) : la
-   CI n'est pas plus longue. Les deux mises en ligne l'attendent (`needs`) : une date
-   qui sort de sa fourchette dans un monde bloque la sortie.
+   plusieurs mondes », actions à version exacte, règle C-18), à chaque PR et à chaque push sur
+   `main`, en même temps que les vérifications. Ses 24 saisons prennent de 50 à 81 secondes sur ce
+   poste, selon sa charge. Le temps sur GitHub n'est pas encore mesuré : la CI ne tourne que sur
+   une PR ou un push sur `main`. Il est à relever au premier passage, et à comparer aux
+   vérifications (7 min 26 s au dernier passage), qu'il ne doit pas dépasser. Les deux mises en
+   ligne l'attendent (`needs`) : une date qui sort de sa fourchette dans un monde bloque la sortie.
 
 Pourquoi pas des saisons plus courtes : les fourchettes portent sur les jours 21 à 27 ; couper
 la saison au jour 24 ne gagne que trois jours sur vingt-sept. Pourquoi pas la nuit seulement :
@@ -91,5 +92,5 @@ monde 11).
 - Une date qui glisse dans un seul monde se voit avant la fusion, avec sa graine pour la rejouer.
 - Changer une fourchette demande, comme pour `human.test.ts`, une décision du propriétaire et un
   ADR.
-- Coût : un travail GitHub de plus par passage, environ une minute d'installation et deux à trois
-  minutes de saisons, en parallèle. Le temps réel sur GitHub reste à relever au premier passage.
+- Coût : un travail GitHub de plus par passage, en parallèle des vérifications : l'installation,
+  puis les saisons (de 50 à 81 secondes sur ce poste ; sur GitHub, à relever au premier passage).
