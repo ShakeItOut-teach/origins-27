@@ -1,0 +1,109 @@
+import { GESTURES } from "@o27/data";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { NucleusMenu } from "../ui/NucleusMenu";
+import { MENU_GESTURES, menuEntries, menuKey, menuSpot } from "./nucleusMenu";
+import type { MenuEntry } from "./nucleusMenu";
+import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH } from "./slideLook";
+import { isVisible } from "./unlock";
+
+const TIERS = Array.from({ length: 30 }, (_, tier) => tier);
+const tierOf = (id: Parameters<typeof isVisible>[0]): number =>
+  TIERS.find((tier) => isVisible(id, tier)) ?? 99;
+
+describe("le menu du noyau (ADR 0137) : ses entrées et leurs paliers", () => {
+  it("avant le palier de l'ancien Arranger, pas de menu du tout", () => {
+    const arrange = tierOf(ARRANGE_OPENS_WITH);
+    for (const tier of TIERS.filter((one) => one < arrange)) {
+      expect(menuEntries(tier, "world"), String(tier)).toEqual([]);
+    }
+  });
+
+  it("couleurs, fond, remettre en place au palier de l'ancien Arranger ; la vue en tableau, à celui de l'ancienne bascule, en tête", () => {
+    const arrange = tierOf(ARRANGE_OPENS_WITH);
+    const table = tierOf(TABLE_OPENS_WITH);
+    expect(arrange).toBeLessThan(table);
+    expect(menuEntries(arrange, "world")).toEqual(["colors", "stain", "reset"]);
+    expect(menuEntries(table - 1, "world")).toEqual(["colors", "stain", "reset"]);
+    expect(menuEntries(table, "world")).toEqual(["table", "colors", "stain", "reset"]);
+  });
+
+  it("depuis le tableau, la première entrée ramène à la lame", () => {
+    const table = tierOf(TABLE_OPENS_WITH);
+    expect(menuEntries(table, "table")).toEqual(["slide", "colors", "stain", "reset"]);
+  });
+
+  it("chaque entrée choisie est comptée par un geste que le serveur connaît (règle C-17)", () => {
+    const names = new Set<string>(GESTURES);
+    for (const gesture of Object.values(MENU_GESTURES)) expect(names.has(gesture)).toBe(true);
+    expect(MENU_GESTURES.table).toBe("cellTable");
+    expect(new Set(Object.values(MENU_GESTURES)).size).toBe(5);
+  });
+});
+
+describe("où se pose le menu", () => {
+  const screen = { width: 375, height: 812 };
+  const size = { width: 260, height: 200 };
+
+  it("sous le noyau, centré sur lui", () => {
+    const spot = menuSpot({ left: 157, top: 300, width: 60, height: 60 }, size, screen);
+    expect(spot.top).toBe(368);
+    expect(spot.left + size.width / 2).toBe(187);
+  });
+
+  it("au-dessus s'il n'y a pas la place dessous ; jamais hors de l'écran", () => {
+    const low = menuSpot({ left: 0, top: 700, width: 60, height: 60 }, size, screen);
+    expect(low.top).toBe(700 - 8 - 200);
+    expect(low.left).toBeGreaterThanOrEqual(8);
+    const cramped = menuSpot({ left: 0, top: 100, width: 60, height: 60 }, size, {
+      width: 375,
+      height: 300,
+    });
+    expect(cramped.top).toBe(8);
+  });
+});
+
+describe("le menu au clavier (règle F-11)", () => {
+  it("les flèches tournent d'une entrée à l'autre ; début et fin ; Échap et Tab ferment", () => {
+    expect(menuKey("ArrowDown", 0, 4)).toBe(1);
+    expect(menuKey("ArrowDown", 3, 4)).toBe(0);
+    expect(menuKey("ArrowUp", 0, 4)).toBe(3);
+    expect(menuKey("ArrowUp", -1, 4)).toBe(3);
+    expect(menuKey("ArrowDown", -1, 4)).toBe(0);
+    expect(menuKey("Home", 2, 4)).toBe(0);
+    expect(menuKey("End", 0, 4)).toBe(3);
+    expect(menuKey("Escape", 1, 4)).toBe("close");
+    expect(menuKey("Tab", 1, 4)).toBe("close");
+    expect(menuKey("a", 1, 4)).toBeNull();
+  });
+
+  it("un rôle menu, une entrée par ligne, chacune un verbe", () => {
+    const entries: MenuEntry[] = ["table", "colors", "stain", "reset"];
+    const markup = renderToStaticMarkup(
+      createElement(NucleusMenu, {
+        lang: "fr",
+        entries,
+        anchor: {} as HTMLElement,
+        onChoose: () => undefined,
+        onClose: () => undefined,
+      }),
+    );
+    expect(markup).toContain('role="menu"');
+    expect(markup).toContain('aria-label="Réglages de la lame"');
+    expect(markup.match(/role="menuitem"/g)).toHaveLength(4);
+    expect(markup).toMatch(
+      /Voir en tableau[\s\S]*Changer les couleurs des organites[\s\S]*Changer le fond de la lame[\s\S]*Remettre en place/,
+    );
+    const back = renderToStaticMarkup(
+      createElement(NucleusMenu, {
+        lang: "en",
+        entries: ["slide"],
+        anchor: {} as HTMLElement,
+        onChoose: () => undefined,
+        onClose: () => undefined,
+      }),
+    );
+    expect(back).toContain("See the slide");
+  });
+});

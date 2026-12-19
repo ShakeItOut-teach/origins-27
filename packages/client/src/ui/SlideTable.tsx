@@ -4,6 +4,7 @@ import { cellSlots } from "../game/cellSlots";
 import { formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
+import type { HoldHandlers } from "../game/useHold";
 import type { OrganelleGlyph } from "./OrganelleGlyph";
 import "./SlideTable.css";
 
@@ -12,6 +13,10 @@ interface Props {
   readonly lang: Lang;
   /** Une ligne touchée : comme l'organite sur la lame, elle mène à sa page ou ouvre sa fiche. */
   readonly onPick: (id: OrganelleId) => void;
+  /** Revient à la lame. */
+  readonly onSlide: () => void;
+  /** L'appui long du noyau, qui ouvre son menu comme sur la lame ; `null` sans menu. */
+  readonly hold: HoldHandlers | null;
   /** Le pictogramme, passé par la Cellule : chargé à la demande, le tableau n'importe rien de ce que le premier écran porte déjà (règle F-15). */
   readonly Glyph: typeof OrganelleGlyph;
 }
@@ -22,12 +27,20 @@ interface Props {
  * minuteur d'un chantier et ce qui attend dans la file. Rien ne s'y fait qu'on ne fasse sur la
  * lame : toucher une ligne mène au même endroit que toucher l'organite.
  */
-export function SlideTable({ state, lang, onPick, Glyph }: Props) {
+export function SlideTable({ state, lang, onPick, onSlide, hold, Glyph }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   if (!isVisible("buildSlots", state.tier)) return null;
   const timers = isVisible("constructionTimer", state.tier);
   return (
     <section className="slide-table" aria-label={t("slide.table")} data-testid="slide-table">
+      <button
+        type="button"
+        className="button button-quiet button-small slide-table-back"
+        data-testid="table-to-slide"
+        onClick={onSlide}
+      >
+        {t("slide.toSlide")}
+      </button>
       {cellSlots(state).map((slot) => {
         const name = t(`organelle.${slot.id}.name`);
         return (
@@ -36,6 +49,7 @@ export function SlideTable({ state, lang, onPick, Glyph }: Props) {
             type="button"
             className="slide-table-row"
             data-testid={`table-${slot.id}`}
+            {...(slot.id === "nucleus" ? hold : null)}
             onClick={() => {
               onPick(slot.id);
             }}

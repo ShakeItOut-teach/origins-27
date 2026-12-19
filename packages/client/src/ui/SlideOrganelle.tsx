@@ -18,8 +18,10 @@ interface Props {
   readonly progress: number | null;
   readonly wash: PigmentId | undefined;
   readonly timers: boolean;
-  /** Choisi en mode Arranger. */
+  /** Choisi pour changer sa couleur. */
   readonly picked: boolean;
+  /** Il se déplace : d'un appui long, ou aux flèches du clavier, qu'il annonce. */
+  readonly movable: boolean;
   /** Le décalage du doigt qui le glisse, en pixels. */
   readonly drag: { readonly dx: number; readonly dy: number } | null;
   readonly onClick: () => void;
@@ -49,6 +51,9 @@ function useScrollHold(lifting: () => boolean) {
   }, [lifting]);
   return ref;
 }
+
+/** Les flèches qui le font passer d'une case à la voisine. */
+const ARROWS = "ArrowLeft ArrowRight ArrowUp ArrowDown";
 
 /** Ce que dit l'organite à voix haute : son nom et son niveau, ou qu'il est à construire. */
 function spoken(lang: Lang, slot: SlotLook): string {
@@ -94,6 +99,7 @@ export function SlideOrganelle(props: Props) {
       style={placed(props)}
       aria-label={spoken(lang, slot)}
       aria-pressed={props.picked ? true : undefined}
+      aria-keyshortcuts={props.movable ? ARROWS : undefined}
       data-testid={`slot-${slot.id}`}
       onClick={props.onClick}
       onKeyDown={props.onKeyDown}

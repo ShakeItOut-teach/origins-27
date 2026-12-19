@@ -1,11 +1,14 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
+import { useContext } from "react";
 import { SLOT_POSITION } from "../cell/slots";
 import { cellSlots } from "../game/cellSlots";
 import type { SlotLook } from "../game/cellSlots";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { NucleusMenuContext } from "../game/nucleusMenu";
 import { isVisible } from "../game/unlock";
+import { useHold } from "../game/useHold";
 import { SlotTimer } from "./BuildQueue";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 
@@ -27,9 +30,11 @@ function SlotLevel({ slot, lang }: { readonly slot: SlotLook; readonly lang: Lan
 
 /**
  * Le Noyau, au centre de la cellule (ADR 0104), avec son pictogramme gravé et son niveau. Les autres
- * bâtiments sont posés autour, sur la lame (ADR 0134, composant Slide).
+ * bâtiments sont posés autour, sur la lame (ADR 0134, composant Slide). Un toucher mène à sa page ;
+ * un appui long, le clic droit ou la touche Menu ouvrent le menu de la lame (ADR 0137).
  */
 export function CellSlots({ state, lang, onPick }: Props) {
+  const hold = useHold(useContext(NucleusMenuContext));
   if (!isVisible("buildSlots", state.tier)) return null;
   const timers = isVisible("constructionTimer", state.tier);
   const core = cellSlots(state).filter((slot) => slot.id === "nucleus");
@@ -41,6 +46,8 @@ export function CellSlots({ state, lang, onPick }: Props) {
       style={SLOT_POSITION[slot.id]}
       aria-label={translate(lang, `organelle.${slot.id}.name`)}
       data-testid={`slot-${slot.id}`}
+      aria-keyshortcuts={hold === null ? undefined : "Shift+F10"}
+      {...hold}
       onClick={() => {
         onPick(slot.id);
       }}

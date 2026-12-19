@@ -1,9 +1,9 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CELL_VIEW_KEY, SLIDE_LOOK_DEFAULT, SLIDE_LOOK_KEY } from "./slideLook";
-import type { CellView, SlideLook } from "./slideLook";
-import { useCellView, useSlideLook } from "./useSlideLook";
+import { CELL_VIEW_KEY, SLIDE_LOOK_DEFAULT, SLIDE_LOOK_KEY, SLIDE_TIP_KEY } from "./slideLook";
+import type { CellView, SlideLook, SlideTip } from "./slideLook";
+import { useCellView, useSlideLook, useSlideTip } from "./useSlideLook";
 
 /** Un appareil en mémoire ; `refuse` : il n'écrit rien (navigation privée, stockage plein). */
 function device(start: Record<string, string> = {}, refuse = false) {
@@ -69,5 +69,41 @@ describe("les choix de la lame gardés sur l'appareil (ADR 0134, règle F-19)", 
     expect(seen(useSlideLook, ARRANGED).at(-1)).toEqual(ARRANGED);
     expect(seen<CellView>(useCellView, "table").at(-1)).toBe("table");
     expect(refusing.items.size).toBe(0);
+  });
+});
+
+describe("l'astuce de l'appui long, gardée sur l'appareil (ADR 0137)", () => {
+  /** Le hook dans un rendu : ce qu'il lit, puis ce qu'il montre après un appui long noté. */
+  function tipSeen(done: keyof SlideTip): SlideTip[] {
+    const values: SlideTip[] = [];
+    const Probe = () => {
+      const [tip, mark] = useSlideTip();
+      values.push(tip);
+      if (values.length === 1) mark(done);
+      return null;
+    };
+    renderToStaticMarkup(createElement(Probe));
+    return values;
+  }
+
+  it("un appui long noté est gardé, l'autre reste à faire", () => {
+    const shelf = device({ [SLIDE_TIP_KEY]: JSON.stringify({ lift: true, menu: false }) });
+    vi.stubGlobal("window", { localStorage: shelf });
+    expect(tipSeen("menu")).toEqual([
+      { lift: true, menu: false },
+      { lift: true, menu: true },
+    ]);
+    expect(JSON.parse(shelf.items.get(SLIDE_TIP_KEY) ?? "null")).toEqual({
+      lift: true,
+      menu: true,
+    });
+  });
+
+  it("déjà noté : rien n'est réécrit ; sans appareil, l'astuce se montre", () => {
+    const shelf = device({ [SLIDE_TIP_KEY]: JSON.stringify({ lift: true, menu: false }) });
+    vi.stubGlobal("window", { localStorage: shelf });
+    expect(tipSeen("lift")).toEqual([{ lift: true, menu: false }]);
+    vi.stubGlobal("window", undefined);
+    expect(tipSeen("lift")[0]).toEqual({ lift: false, menu: false });
   });
 });

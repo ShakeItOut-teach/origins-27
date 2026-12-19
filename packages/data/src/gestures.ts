@@ -63,7 +63,11 @@ import { UPDATE_GESTURES } from "./updates";
  * organite déplacé (glissé, posé sur une place libre ou aux flèches) ; `slideWash`, le lavis d'un
  * organite changé ; `slideStain`, le fond de la lame changé ; `cellTable`, la vue Tableau ouverte ;
  * `nextStep`, la carte du prochain pas touchée. L'appui long (ADR 0137) : `slideLift`, un organite
- * soulevé pour être glissé.
+ * soulevé pour être glissé ; `nucleusMenu`, le menu du noyau ouvert ; puis chaque entrée choisie :
+ * `cellTable` (« Voir en tableau », le nom d'avant gardé), `menuSlide`, `menuColors`, `menuStain`,
+ * `menuReset` ; `slideFromTable`, « Voir la lame » touché dans le tableau. `slideArrange` n'est plus
+ * envoyé (Arranger a disparu) : il reste pour les sites encore ouverts dans leur version d'avant et
+ * pour relire les totaux déjà comptés.
  */
 export const GESTURES = [
   "goTo",
@@ -150,6 +154,12 @@ export const GESTURES = [
   "cellTable",
   "nextStep",
   "slideLift",
+  "nucleusMenu",
+  "menuSlide",
+  "menuColors",
+  "menuStain",
+  "menuReset",
+  "slideFromTable",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,
