@@ -1,5 +1,6 @@
 /** Des clés de texte construites sans collage : chaque clé est écrite en entier et vérifiée. */
 import type { RewardChestKind, StatId, TroopId, ZoneEventKind } from "../ids";
+import type { HeroId, HeroRarity, HeroRole, HeroSlot } from "../heroes";
 import type { TextKey } from "./fr";
 
 /** Le nom de chaque zone de l'océan, de la plus profonde (0) à la terre ferme (la dernière). */
@@ -185,3 +186,45 @@ export const TROOP_ROLE_KEYS = {
   volvox: "troop.volvox.role",
   ctenophore: "troop.ctenophore.role",
 } as const satisfies Record<TroopId, TextKey | null>;
+
+/** Le nom de chaque héros (ADR 0135). */
+export const HERO_NAME_KEYS = {
+  "heros-ammonite": "hero.heros-ammonite.name",
+  "heros-limule": "hero.heros-limule.name",
+  "heros-bothriolepis": "hero.heros-bothriolepis.name",
+  "heros-coelacanthe": "hero.heros-coelacanthe.name",
+  "heros-tiktaalik": "hero.heros-tiktaalik.name",
+  "heros-archelon": "hero.heros-archelon.name",
+  "heros-helicoprion": "hero.heros-helicoprion.name",
+  "heros-ichtyosaure": "hero.heros-ichtyosaure.name",
+  "heros-plesiosaure": "hero.heros-plesiosaure.name",
+  "heros-dunkleosteus": "hero.heros-dunkleosteus.name",
+  "heros-basilosaurus": "hero.heros-basilosaurus.name",
+  "heros-liopleurodon": "hero.heros-liopleurodon.name",
+  "heros-mosasaure": "hero.heros-mosasaure.name",
+  "heros-megalodon": "hero.heros-megalodon.name",
+} as const satisfies Readonly<Record<HeroId, TextKey>>;
+
+/** Le nom de chaque rareté de héros (ADR 0135). */
+export const HERO_RARITY_KEYS = {
+  common: "heroRarity.common",
+  uncommon: "heroRarity.uncommon",
+  rare: "heroRarity.rare",
+  epic: "heroRarity.epic",
+  legendary: "heroRarity.legendary",
+  mythic: "heroRarity.mythic",
+} as const satisfies Readonly<Record<HeroRarity, TextKey>>;
+
+/** Le nom de chaque rôle de héros : ce que sa force renforce (ADR 0135). */
+export const HERO_ROLE_KEYS = {
+  attack: "heroRole.attack",
+  defense: "heroRole.defense",
+  mixed: "heroRole.mixed",
+  movement: "heroRole.movement",
+} as const satisfies Readonly<Record<HeroRole, TextKey>>;
+
+/** Le nom de chaque place de héros (ADR 0135). */
+export const HERO_SLOT_KEYS = {
+  offense: "heroSlot.offense",
+  defense: "heroSlot.defense",
+} as const satisfies Readonly<Record<HeroSlot, TextKey>>;
