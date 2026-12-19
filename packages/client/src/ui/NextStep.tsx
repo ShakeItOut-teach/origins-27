@@ -1,5 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { OrganelleId, TextKey } from "@o27/data";
+import { noteGesture } from "../game/gestures";
 import { nextStep } from "../game/slideSteps";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -34,6 +35,7 @@ export function NextStep({ state, lang, onOpen, Glyph }: Props) {
       className="button button-quiet next-step"
       data-testid="next-step"
       onClick={() => {
+        noteGesture("nextStep");
         onOpen(step.id);
       }}
     >

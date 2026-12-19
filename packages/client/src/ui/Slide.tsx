@@ -1,5 +1,6 @@
 import { speciesOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { zoneNameKey } from "@o27/data";
 import type { OrganelleId, TextKey } from "@o27/data";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -10,9 +11,11 @@ import type { Movable } from "../game/slideLayout";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
+import { noteGesture } from "../game/gestures";
+import type { SlideLook } from "../game/slideLook";
 import { useSlideDrag } from "../game/useSlideDrag";
 import { useSlideLook } from "../game/useSlideLook";
-import { stainOf } from "../game/slideLook";
+import { ARRANGE_OPENS_WITH, stainOf } from "../game/slideLook";
 import { PigmentPicker } from "./PigmentPicker";
 import { SlideLayer, SlideTools } from "./SlideParts";
 import "./Slide.css";
@@ -40,7 +43,13 @@ const onRing = (slot: SlotLook): slot is SlotLook & { readonly id: Movable } =>
  */
 export function Slide({ state, lang, shown, onPick, children }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
-  const [look, onLook] = useSlideLook();
+  const [look, saveLook] = useSlideLook();
+  // Chaque choix de la lame est compté (règle C-17) : le lavis, le fond.
+  const onLook = (next: SlideLook): void => {
+    if (next.stain !== look.stain) noteGesture("slideStain");
+    if (next.wash !== look.wash) noteGesture("slideWash");
+    saveLook(next);
+  };
   const [arranging, setArranging] = useState(false);
   const [picked, setPicked] = useState<Movable | null>(null);
   const field = useRef<HTMLDivElement>(null);
@@ -50,13 +59,15 @@ export function Slide({ state, lang, shown, onPick, children }: Props) {
     look.layout,
   );
   const move = (id: Movable, spot: number): void => {
-    onLook({ ...look, layout: placeOn(layout, id, spot) });
+    noteGesture("slideMove");
+    saveLook({ ...look, layout: placeOn(layout, id, spot) });
   };
   const { drag, bind } = useSlideDrag(field, arranging, move);
-  const editing = arranging && shown;
+  const arrangeable = isVisible(ARRANGE_OPENS_WITH, state.tier);
+  const editing = arranging && shown && arrangeable;
   // Avant le premier organite, la cellule seule, en grand : la lame vient avec eux.
   if (slots.length === 0) return children;
-  const zone = translate(lang, `zone.${String(state.zone)}.name` as TextKey);
+  const zone = translate(lang, zoneNameKey(state.zone));
   return (
     <section
       className={`slide${shown ? "" : " is-away"}${editing ? " is-arranging" : ""}`}
@@ -69,18 +80,21 @@ export function Slide({ state, lang, shown, onPick, children }: Props) {
           <span className="slide-species">{speciesOf(state).name}</span>
           <span className="slide-zone">{zone}</span>
         </p>
-        <button
-          type="button"
-          className={editing ? "button button-small" : "button button-quiet button-small"}
-          aria-pressed={editing}
-          data-testid="slide-arrange"
-          onClick={() => {
-            setArranging(!editing);
-            setPicked(null);
-          }}
-        >
-          {t(editing ? "slide.done" : "slide.arrange")}
-        </button>
+        {arrangeable && (
+          <button
+            type="button"
+            className={editing ? "button button-small" : "button button-quiet button-small"}
+            aria-pressed={editing}
+            data-testid="slide-arrange"
+            onClick={() => {
+              if (!editing) noteGesture("slideArrange");
+              setArranging(!editing);
+              setPicked(null);
+            }}
+          >
+            {t(editing ? "slide.done" : "slide.arrange")}
+          </button>
+        )}
       </header>
       <div className="slide-field" ref={field}>
         {children}
@@ -107,7 +121,7 @@ export function Slide({ state, lang, shown, onPick, children }: Props) {
           onLook={onLook}
           Picker={PigmentPicker}
           onReset={() => {
-            onLook({ ...look, layout: {} });
+            saveLook({ ...look, layout: {} });
           }}
         />
       )}

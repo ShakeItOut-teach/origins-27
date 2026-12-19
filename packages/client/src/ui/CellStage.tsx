@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
-import { cellParts } from "../game/slideLook";
+import { noteGesture } from "../game/gestures";
+import { TABLE_OPENS_WITH, cellParts } from "../game/slideLook";
+import type { CellView } from "../game/slideLook";
 import { useCellView } from "../game/useSlideLook";
 import { BuildQueue } from "./BuildQueue";
 import { OrganelleGlyph } from "./OrganelleGlyph";
@@ -33,10 +35,15 @@ interface Props {
 export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, children }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [view, setView] = useCellView();
-  const parts = cellParts(shown, isVisible("buildSlots", state.tier), view);
+  const pickView = (next: CellView): void => {
+    // La vue Tableau ouverte est comptée (règle C-17).
+    if (next === "table" && view !== "table") noteGesture("cellTable");
+    setView(next);
+  };
+  const parts = cellParts(shown, isVisible(TABLE_OPENS_WITH, state.tier), view);
   return (
     <>
-      {parts.switch && <CellViewSwitch lang={lang} view={view} onView={setView} />}
+      {parts.switch && <CellViewSwitch lang={lang} view={view} onView={pickView} />}
       <Slide state={state} lang={lang} shown={parts.slide} onPick={onPick}>
         {children}
       </Slide>

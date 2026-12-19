@@ -6,9 +6,18 @@
  * appareil qui refuse d'écrire garde le choix le temps de l'ouverture (règle F-19).
  */
 import { ORGANELLE_IDS, PIGMENT_IDS } from "@o27/data";
-import type { OrganelleId, PigmentId } from "@o27/data";
+import type { OrganelleId, PigmentId, UiElementId } from "@o27/data";
 import type { CSSProperties } from "react";
 import type { Layout } from "./slideLayout";
+
+/**
+ * Arranger s'ouvre un peu après la lame, avec le bouton Améliorer (palier 2) : il y a alors
+ * plusieurs organites à placer. La bascule Lame / Tableau vient avec la file des chantiers
+ * (palier 4), quand la lame en porte assez pour qu'une liste aide. Deux éléments déjà dans la
+ * table de déblocage : une ligne à eux demanderait un tuto chacun, et sa récompense (ADR 0134).
+ */
+export const ARRANGE_OPENS_WITH: UiElementId = "upgradeButton";
+export const TABLE_OPENS_WITH: UiElementId = "buildQueue";
 
 export const SLIDE_LOOK_KEY = "o27.lame.v1";
 export const CELL_VIEW_KEY = "o27.cellule-vue.v1";
@@ -98,7 +107,7 @@ export function saveCellView(storage: Shelf, view: CellView): boolean {
   }
 }
 
-/** Ce que montre l'onglet Cellule : la bascule et le tableau n'existent qu'avec les organites. */
+/** Ce que montre l'onglet Cellule : la bascule et le tableau n'existent qu'une fois débloqués. */
 export interface CellParts {
   /** La bascule Lame ⇄ Tableau. */
   readonly switch: boolean;
@@ -108,9 +117,9 @@ export interface CellParts {
   readonly slide: boolean;
 }
 
-/** `shown` : la Cellule ouverte, sur sa lame ; `organelles` : les organites se montrent. */
-export function cellParts(shown: boolean, organelles: boolean, view: CellView): CellParts {
-  const withView = shown && organelles;
+/** `shown` : la Cellule ouverte, sur sa lame ; `switchable` : la bascule est débloquée. */
+export function cellParts(shown: boolean, switchable: boolean, view: CellView): CellParts {
+  const withView = shown && switchable;
   const table = withView && view === "table";
   return { switch: withView, table, slide: shown && !table };
 }

@@ -100,12 +100,13 @@ describe("la lame de la cellule (ADR 0134)", () => {
     expect(markup).not.toContain('data-testid="slide"');
   });
 
-  it("la cellule vivante au milieu de la lame, son étiquette et Arranger", () => {
+  it("la cellule vivante au milieu de la lame, son étiquette ; Arranger un palier plus tard", () => {
     const state = player(SLOTS_TIER ?? 1);
     const markup = stage(state);
     expect(markup).toMatch(/data-testid="slide"[\s\S]*data-testid="the-cell"/);
     expect(markup).toContain(speciesOf(state).name);
-    expect(markup).toContain('data-testid="slide-arrange"');
+    expect(markup).not.toContain('data-testid="slide-arrange"');
+    expect(stage(player((SLOTS_TIER ?? 1) + 1))).toContain('data-testid="slide-arrange"');
   });
 
   it("chaque organite ouvert, gravé, à sa place ; le Noyau reste au cœur de la cellule", () => {

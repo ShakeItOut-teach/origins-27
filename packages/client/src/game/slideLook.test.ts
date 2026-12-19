@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { UNLOCKS } from "@o27/data";
+import { isVisible } from "./unlock";
 import {
+  ARRANGE_OPENS_WITH,
+  TABLE_OPENS_WITH,
   cellParts,
   CELL_VIEW_KEY,
   SLIDE_LOOK_DEFAULT,
@@ -87,7 +91,16 @@ describe("les choix de la lame sur l'appareil (règle F-19)", () => {
 });
 
 describe("ce que montre l'onglet Cellule (ADR 0134)", () => {
-  it("la bascule et le tableau n'existent qu'avec les organites, la Cellule ouverte", () => {
+  it("Arranger vient un palier après la lame, la bascule Lame / Tableau avec la file des chantiers", () => {
+    const slide = UNLOCKS.find((unlock) => unlock.ui.includes("buildSlots"))?.tier ?? 0;
+    expect(slide).toBe(1);
+    expect(isVisible(ARRANGE_OPENS_WITH, slide)).toBe(false);
+    expect(isVisible(ARRANGE_OPENS_WITH, slide + 1)).toBe(true);
+    expect(isVisible(TABLE_OPENS_WITH, 3)).toBe(false);
+    expect(isVisible(TABLE_OPENS_WITH, 4)).toBe(true);
+  });
+
+  it("la bascule et le tableau n'existent qu'une fois débloqués, la Cellule ouverte", () => {
     expect(cellParts(true, false, "table")).toEqual({ switch: false, table: false, slide: true });
     expect(cellParts(true, true, "world")).toEqual({ switch: true, table: false, slide: true });
     expect(cellParts(true, true, "table")).toEqual({ switch: true, table: true, slide: false });
