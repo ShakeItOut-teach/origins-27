@@ -30,6 +30,7 @@ import {
   SAVE_V24,
   SAVE_V25,
   SAVE_V26,
+  SAVE_V27,
 } from "./saves.fixture";
 import { compoundPercent } from "./stats";
 import { LATER_BUILDINGS } from "./save-organelles";
@@ -339,6 +340,22 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     expect(done.events.filter((event) => event.type === "troopRankDone")).toEqual([
       { type: "troopRankDone", at: 1800860400000, rank: 4 },
     ]);
+  });
+
+  it("une partie de la version 27 garde ses héros, et se réécrit à l'identique (règle B-20)", () => {
+    const state = deserializeState(SAVE_V27);
+    expect(state.version).toBe(27);
+    expect(state.heroes).toMatchObject({
+      amber: 140,
+      chests: 7,
+      arrival: 4,
+      opened: 6,
+      offense: "heros-coelacanthe",
+      defense: "heros-limule",
+    });
+    expect(state.heroes.owned["heros-limule"]).toEqual({ level: 3, stars: 1, absorbed: 0 });
+    expect(state.heroes.cells["heros-tiktaalik"]).toBe(9);
+    expect(serializeState(state)).toBe(SAVE_V27);
   });
 
   it("un rang ou une recherche abîmés sont refusés (règle B-20)", () => {
