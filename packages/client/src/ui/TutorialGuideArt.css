@@ -1,0 +1,171 @@
+/*
+ * Le guide du tuto (ADR 0137), au repos et à la nage, chargé à la demande avec
+ * `ui/TutorialGuideArt.tsx` dès que la couche du tuto paraît : ces styles ne pèsent pas sur le
+ * premier chargement (règle F-15). Le cadre, et la place du guide sur l'élément
+ * (`--tuto-guide-top`, `--tuto-guide-left`, `--tuto-guide-ink`), restent dans
+ * `ui/TutorialLayer.css` ; ses dessins et sa taille sont des jetons.
+ */
+
+/*
+ * Le guide (ADR 0137, demande du propriétaire du 19/12/2026 : « quelque chose dans le thème et qui
+ * s'active quand on clic dessus ») : une petite bactérie gravée, la tête là où il faut toucher (un
+ * peu au-dessus du milieu, à 28 points du bord droit d'un élément large), le corps et le flagelle
+ * dessous. Encre au `::after`, détour de papier plein au `::before` pour se lire sur un bouton
+ * bleu comme sur la planche noire. Elle ne capte aucun toucher. L'attribut est écrit deux fois
+ * pour passer devant le `::before` et le `::after` qu'un élément aurait déjà.
+ */
+[data-tuto-ring][data-tuto-ring]::before,
+[data-tuto-ring][data-tuto-ring]::after {
+  content: "";
+  position: absolute;
+  z-index: var(--layer-tuto-guide);
+  top: var(--tuto-guide-top);
+  left: var(--tuto-guide-left);
+  width: var(--tuto-guide-size);
+  height: var(--tuto-guide-size);
+  -webkit-mask: var(--tuto-guide-shape) center / contain no-repeat;
+  mask: var(--tuto-guide-shape) center / contain no-repeat;
+  pointer-events: none;
+  transition: opacity var(--dur-appear) var(--ease-enter);
+}
+
+[data-tuto-ring][data-tuto-ring]::before {
+  --tuto-guide-shape: var(--tuto-guide-halo);
+
+  background: var(--paper);
+}
+
+[data-tuto-ring][data-tuto-ring]::after {
+  --tuto-guide-shape: var(--tuto-guide);
+
+  background: var(--tuto-guide-ink);
+}
+
+/* Touchée, la bactérie part à la nage (`ui/TutorialGuide.tsx`) : sa place reste vide le temps
+   qu'elle file, puis elle reparaît si l'élément est encore à toucher. */
+[data-tuto-ring][data-tuto-ring][data-tuto-swim]::before,
+[data-tuto-ring][data-tuto-ring][data-tuto-swim]::after {
+  opacity: 0;
+  transition: none;
+}
+
+/* « Réduire les animations » pris pendant une nage : la nage n'arrive jamais à son terme, le
+   guide reparaît aussitôt à sa place. Écrit après la règle qui le cache, de même poids. */
+@media (prefers-reduced-motion: reduce) {
+  [data-tuto-ring][data-tuto-ring][data-tuto-swim]::before,
+  [data-tuto-ring][data-tuto-ring][data-tuto-swim]::after {
+    opacity: 1;
+  }
+}
+
+/*
+ * La bactérie qui file, posée à sa place exacte : un coup de flagelle de 12° d'un côté puis de
+ * l'autre, elle file tête en avant en pâlissant, et trois bulles montent derrière elle
+ * (`tuto-swim`, `tuto-bubble`, plus bas), de l'encre qu'elle avait au repos
+ * (`--tuto-swim-ink`, lue sur l'élément touché : le bleu de la planche sur la cellule). Rien ne
+ * grossit ; rien ne capte un toucher.
+ */
+.tuto-swim {
+  --tuto-swim-ink: var(--prussian);
+
+  position: fixed;
+  z-index: var(--layer-tuto);
+  width: var(--tuto-guide-size);
+  height: var(--tuto-guide-size);
+  pointer-events: none;
+}
+
+.tuto-swim-cell {
+  position: absolute;
+  inset: 0;
+  transform-origin: 30% 28%;
+  animation: tuto-swim var(--dur-tuto-swim) var(--ease-natural) forwards;
+}
+
+.tuto-swim-cell::before,
+.tuto-swim-cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--tuto-guide-shape) center / contain no-repeat;
+  mask: var(--tuto-guide-shape) center / contain no-repeat;
+}
+
+.tuto-swim-cell::before {
+  --tuto-guide-shape: var(--tuto-guide-halo);
+
+  background: var(--paper);
+}
+
+.tuto-swim-cell::after {
+  --tuto-guide-shape: var(--tuto-guide);
+
+  background: var(--tuto-swim-ink);
+}
+
+.tuto-swim-bubble {
+  position: absolute;
+  top: 55%;
+  left: 55%;
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--tuto-swim-ink);
+  border-radius: 50%;
+  background: var(--paper);
+  opacity: 0;
+  animation: tuto-bubble calc(var(--dur-tuto-swim) * 5 / 7) var(--ease-enter) forwards;
+}
+
+.tuto-swim-bubble:nth-child(3) {
+  top: 66%;
+  left: 46%;
+  width: 4px;
+  height: 4px;
+  animation-delay: calc(var(--dur-tuto-swim) / 7);
+}
+
+.tuto-swim-bubble:nth-child(4) {
+  top: 74%;
+  left: 60%;
+  width: 3px;
+  height: 3px;
+  animation-delay: calc(var(--dur-tuto-swim) * 2 / 7);
+}
+
+/*
+ * Le guide du tuto touché (`--dur-tuto-swim`, ADR 0137) : la petite bactérie bat du flagelle de
+ * 12° d'un côté puis de l'autre, et file tête en avant en pâlissant ; trois bulles montent derrière
+ * elle et s'effacent. Rien ne grossit (ui/TutorialLayer.css).
+ */
+@keyframes tuto-swim {
+  20% {
+    transform: rotate(12deg);
+  }
+
+  45% {
+    opacity: 1;
+    transform: translate(-3px, -4px) rotate(-12deg);
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-22px, -26px) rotate(0deg);
+  }
+}
+
+@keyframes tuto-bubble {
+  30% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tuto-swim {
+    display: none;
+  }
+}

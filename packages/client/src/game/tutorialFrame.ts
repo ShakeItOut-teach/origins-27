@@ -2,7 +2,7 @@
  * Le cadre du tuto posé sur l'élément lui-même (ADR 0092, demande du propriétaire du 10/12/2026 :
  * « Il faut que ce soit encadré sans aucun calcul »). On ne mesure plus sa place à l'écran pour
  * dessiner un anneau par-dessus : l'élément montré porte une marque, et sa feuille de style
- * (`ui/TutorialLayer.css`) le cerne et y colle le guide (ADR 0137). Il défile, bouge et disparaît avec
+ * (`ui/TutorialLayer.css`) le cerne, et `ui/TutorialGuideArt.css` y colle le guide (ADR 0137). Il défile, bouge et disparaît avec
  * lui.
  */
 

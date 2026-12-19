@@ -1,6 +1,6 @@
 /**
  * Le guide du tuto (ADR 0137, demande du propriétaire du 19/12/2026) : une petite bactérie gravée
- * posée sur l'élément à toucher (`ui/TutorialLayer.css`). Touchée, elle file à la nage depuis sa
+ * posée sur l'élément à toucher (`ui/TutorialGuideArt.css`). Touchée, elle file à la nage depuis sa
  * place exacte (`ui/TutorialGuide.tsx`). Ici, ce qui se décide sans écran : où elle se tient, et
  * quelles nages restent à l'écran.
  */

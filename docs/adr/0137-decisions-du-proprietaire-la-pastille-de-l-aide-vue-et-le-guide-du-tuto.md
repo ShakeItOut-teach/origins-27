@@ -40,9 +40,9 @@ Ce qui n'est pas entre guillemets n'est pas de lui.
    l'aide, ne la rallume pas.
 3. **La petite main est remplacée par un guide dans le thème** : une petite bactérie gravée,
    comme sur les planches de l'atlas, la tête là où il faut toucher (`--tuto-guide`,
-   `--tuto-guide-halo`, `theme/tokens.css` ; `ui/TutorialLayer.css`).
+   `--tuto-guide-halo`, `theme/tokens.css` ; `ui/TutorialGuideArt.css`).
 4. **Elle s'active quand on la touche** : toucher l'élément qu'elle montre la fait partir de sa
-   place exacte (`ui/TutorialGuide.tsx`, `game/tutorialGuide.ts`).
+   place exacte (`ui/TutorialGuide.tsx`, `ui/TutorialGuideArt.tsx`, `game/tutorialGuide.ts`).
 
 Les points 1 et 2 sont sortis d'abord (branche `aide-pastille`) ; les points 3 et 4 sont sortis
 ensuite, dans un second changement (branche `tuto-guide`), qui a complété cet ADR (règle C-13).
@@ -94,3 +94,7 @@ ensuite, dans un second changement (branche `tuto-guide`), qui a complété cet 
   prochain tuto qui s'ouvre. La page de l'aide les montre toujours (« 1 à faire »).
 - Le guide dépasse un peu de l'élément qu'il montre, en bas à droite, quand l'élément est petit :
   il ne capte aucun toucher, et passe sous l'en-tête et les onglets quand la page défile.
+- Son dessin et sa nage dépassaient le budget de poids des styles du premier chargement (20,1 Ko
+  pour 20, règle F-15) : ils se chargent à la demande, dès que la couche du tuto paraît
+  (`ui/TutorialGuideArt.tsx` et sa feuille). Tant qu'ils ne sont pas arrivés, ou si le réseau les
+  refuse, seul le cadre montre l'élément ; un toucher ne fait pas filer un guide encore absent.
