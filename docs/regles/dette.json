@@ -37,7 +37,7 @@
     },
     "C-03/fichier": {
       "packages/bots/src/human.ts": 35,
-      "packages/client/src/App.tsx": 573,
+      "packages/client/src/App.tsx": 571,
       "packages/client/src/cell/draw.ts": 225,
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 103,
