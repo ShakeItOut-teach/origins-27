@@ -68,9 +68,10 @@ vient quatre fois par jour), 3,8 heures (débutant), jamais chez l'assidu, qui d
 À l'écran, ce jour-là, le compteur dit « Réserve pleine » et son « max » baisse ; la fiche de
 la ressource dit « Réserve pleine : ce qui arrive en plus est perdu tant que vous n'en
 dépensez pas. » Rien n'explique encore pourquoi le « max » a baissé. **Ce qui manque à
-l'interface** (lot de l'agent `interface-senior`, hors de ce changement) : une ligne dans la
-fiche de la ressource, du jour 1 au jour 10, qui dise que la réserve garde sept heures de
-production en plus jusqu'à la fin du jour 10, et l'annonce de la fin la veille.
+l'interface** (lot de l'agent `interface-senior`, hors de ce changement, tâche RD-01 de
+`docs/plans/2026-12-19-reserve-de-depart-suite.md`) : une ligne dans la fiche de la ressource,
+du jour 1 au jour 10, qui dise que la réserve garde sept heures de production en plus jusqu'à
+la fin du jour 10, et l'annonce de la fin la veille.
 
 ### 3. Deux recherches un peu plus fortes : Enzymes et Sobriété
 
@@ -118,8 +119,10 @@ réglages »).
 - **Le pillage reste utile** : le grand pilleur finit avant le joueur présent, le récolteur ne
   finit jamais. Mais l'écart de puissance à la fermeture se resserre : 1,29 au lieu de 1,51
   (le test demande plus de 1,25).
-- **Les morts de faim** de l'assidu, autour de la crise du jour 19, ne sont pas réglées ici (la
-  notification de la crise est traitée ailleurs) : elles touchent les 5 saisons avant comme après.
+- **Les morts de faim** de l'assidu, autour de la crise du jour 19, ne sont pas réglées ici :
+  elles touchent les 5 saisons avant comme après. La notification de la crise, que le
+  propriétaire a acceptée (« oui notif quand ça arrive »), reste à faire : tâche RD-02 de
+  `docs/plans/2026-12-19-reserve-de-depart-suite.md`.
 
 ## Le conflit avec les dates de l'ADR 0108 : tranché par le propriétaire
 
@@ -127,9 +130,10 @@ L'ADR 0108 (décision du propriétaire du 14/12/2026, puis sa réponse 12A) fixe
 au rang 20 au jour 26 et sort au jour 27, le grand pilleur au jour 24 et sort au jour 25. Le prix
 à +65 % seul les avance déjà d'un à deux jours (le rapport le disait). Avec les trois réglages,
 le présent finit au jour 23 et sort au jour 25, le grand pilleur au jour 22 et sort au jour 24.
-Les tests des robots qui portent ces dates (`packages/bots/src/human.test.ts`) sont donc mis aux
-dates mesurées : présent 23 à 25, grand pilleur 22 à 24, sortie 23 à 25. Aucun autre seuil ne
-bouge. Un test nouveau porte l'intention de la décision 1 : le joueur qui vient quatre fois par
+Les tests des robots qui portent ces dates (`packages/bots/src/human.test.ts`) sont mis aux
+dates mesurées, puis centrés sur le choix du propriétaire (plus bas) : tout au rang 20 aux
+jours 22 à 24 pour le présent, 21 à 23 pour le grand pilleur ; sortie des eaux du grand pilleur
+aux jours 23 à 25. Aucun autre seuil ne bouge. Un test nouveau porte l'intention de la décision 1 : le joueur qui vient quatre fois par
 jour a tout au rang 20 aux jours 24 à 26 et sort avant la fermeture.
 
 L'autre voie a été mesurée : garder les dates de l'ADR 0108 en allongeant les rangs 13 à 20
@@ -141,8 +145,23 @@ l'ADR 0108 : « Mais si je ralenti les très actifs, ça ralenti de fait les moi
 plus ». Le choix entre les deux voies est le sien.
 
 Sa réponse, le 19/12/2026, à la question « on garde ça, ou on le ralentit ? » : « Garde le jour
-23 ». Les dates mesurées ci-dessus remplacent donc celles de l'ADR 0108 pour le présent et le
-grand pilleur ; les tests de `packages/bots/src/human.test.ts` les portent.
+23 ». Puis, le même jour, il a précisé : « Je veux que le jeu finisse en 27 jours et las 23. S'ils
+finissent plus tôt ils feront juste une plus grosse armée et tant mieux pour les super actifs
+pilleurs. » (« las » se lit « pas » : lecture de la session de coordination, pas de lui.) La
+saison dure toujours 27 jours ; finir ses organites au jour 23 est voulu, et le joueur passe le
+temps qui reste à grossir son armée. La session de coordination lui a ensuite demandé si sortir
+des eaux vers le jour 25 terminait trop tôt la partie du présent (la question elle-même n'a pas
+été transmise mot pour mot) ; il a répondu : « Non quand on sort de l'eau il y a tout
+un monde plus riche sur la terre ferme à exploiter aussi avec le fameux niveau 21 donc c'est
+bon ».
+
+Les dates mesurées ci-dessus remplacent donc celles de l'ADR 0108 pour le présent et le grand
+pilleur ; les tests de `packages/bots/src/human.test.ts` les portent, centrés sur le jour 23 à
+un jour près pour le présent et sur le jour 22 pour le grand pilleur. Les organismes simulés
+gardent leur premier jour de sortie (`BALANCE.apex.simulated.firstDay`, jour 26) : ils
+sortent maintenant après les meilleurs joueurs, qui gardent ainsi les premières places de la
+terre ferme, ce que vérifie déjà `human.test.ts` (le présent dans les cinquante premiers, le
+grand pilleur dans les dix premiers).
 
 ## Contrôles
 
@@ -155,8 +174,11 @@ grand pilleur ; les tests de `packages/bots/src/human.test.ts` les portent.
   et `ocean.test.ts` (« la récolte auto repart vers le gisement garni ») échouent.
 - `packages/data/src/start-reserve.test.ts` : le schéma refuse un jour hors de la saison, une
   durée nulle ou de plus de 24 heures, un nombre à virgule, une clé manquante ou en trop.
-- `packages/bots/src/human.test.ts` : les dates ci-dessus, et le joueur qui vient quatre fois par
-  jour. Contre-épreuve faite : avec les chiffres d'avant, les tests du présent et du joueur à
+- `packages/bots/src/human.test.ts` : les dates ci-dessus, centrées sur « Garde le jour 23 »
+  (présent 22 à 24, grand pilleur 21 à 23), et le joueur qui vient quatre fois par jour.
+  Contre-épreuve faite pour les deux fourchettes centrées : avec les chiffres d'avant (données et
+  moteur de `main`), le présent finit au jour 26 et le grand pilleur au jour 24, et les deux
+  tests échouent. Contre-épreuve faite aussi : avec les chiffres d'avant, les tests du présent et du joueur à
   quatre connexions échouent.
 - Les tests qui portaient les anciens chiffres sont mis à jour : `higher-ranks.test.ts`,
   `nucleus-price.test.ts` (prix des rangs 5 à 20 relevés de nouveau ; le rang 5 n'a pas bougé),
@@ -176,6 +198,18 @@ grand pilleur ; les tests de `packages/bots/src/human.test.ts` les portent.
   prix, ADR 0140), la réserve grandit, les deux évolutions s'appliquent aux niveaux déjà
   exprimés. Si la saison a passé le jour 10, la réserve de départ ne s'applique pas.
 - Mesure d'usage (règle C-17) : les robots mesurent la réserve pleine au retour, et le stock
-  au-dessus du plafond au jour 11. Aucune mesure en ligne n'est encore écrite : il faudrait que le
-  serveur compte, sans le joueur, les retours des jours 1 à 10 où le stock dépasse la réserve
-  ordinaire, et ceux du jour 11 où il dépasse le plafond (travail de l'agent `backend-senior`).
+  au-dessus du plafond au jour 11. En ligne, le serveur compte, sans le joueur, après chaque
+  visite (`/etat`) d'une partie qui existait déjà (`packages/server/src/reserveMeasure.ts`,
+  appelé par `play.ts`) : les retours des jours 1 à 10 (`early:returns`) et ceux où un stock
+  dépasse la réserve ordinaire (`early:above`), les retours du jour 11 (`dayEleven:returns`) et
+  ceux où un stock dépasse le plafond (`dayEleven:above`) ; la quantité dit combien de
+  ressources dépassent. Un retour est une ouverture ou un rechargement du jeu. La base garde des
+  totaux par saison (migration `20261219000002_mesure_de_la_reserve_de_depart.sql`, table
+  `mesures_reserve`, `noter_reserve`, purge des saisons plus anciennes par lots de 100) ; un
+  gardien les lit dans `/stats` (`reserve`, `statistiques_reserve`). Contrôles :
+  `packages/server/src/reserveMeasure.test.ts` (jours 1, 10 et 11, la frontière au stock égal
+  au plafond, la partie qui naît, la visite refusée, le passage par le serveur ; contre-épreuve
+  faite : en mesurant au plafond au lieu de la réserve ordinaire, trois tests échouent ; en
+  comptant la partie qui naît, deux), `stats.test.ts` (`/stats`, sorti de `router.test.ts`, qui dépassait 800 lignes), `scripts/try-function.cjs`
+  et `supabase/tests/acces.sql` (partie 8 terdecies ter : totaux, refus, purge bornée, droits,
+  plan par la clé ; lancé par la CI seulement, aucune base n'est disponible sur ce poste).
