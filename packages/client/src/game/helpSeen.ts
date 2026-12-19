@@ -2,12 +2,12 @@
  * La marque de la bouée, vue (ADR 0137, choix du propriétaire du 19/12/2026 : « Marque vue =
  * effacée ») : ouvrir l'aide efface la pastille. L'appareil retient les tutos qu'elle comptait ;
  * elle revient quand un tuto qu'elle n'a pas encore montré s'ouvre. Une nouvelle saison repart de
- * zéro. Un stockage absent, bloqué, plein ou abîmé ne casse rien : la pastille revient, ou on
+ * zéro. Le crochet qui s'en sert est `useHelpBadge.ts`. Un stockage absent, bloqué, plein ou abîmé ne casse rien : la pastille revient, ou on
  * oublie simplement d'écrire.
  */
-import { useState } from "react";
 import { TUTORIALS } from "@o27/data";
 import type { TutorialId } from "@o27/data";
+import { isRecord } from "./read";
 
 type Shelf = Pick<Storage, "getItem" | "setItem">;
 
@@ -29,10 +29,9 @@ export function readHelpSeen(storage: Shelf, season: number | null): HelpSeen {
   const none = { season, ids: new Set<TutorialId>() };
   try {
     const saved: unknown = JSON.parse(storage.getItem(HELP_SEEN_KEY) ?? "null");
-    if (typeof saved !== "object" || saved === null) return none;
-    const { season: savedSeason, ids } = saved as { season?: unknown; ids?: unknown };
-    if ((savedSeason ?? null) !== season || !Array.isArray(ids)) return none;
-    return { season, ids: new Set(ids.filter(isTutorialId)) };
+    if (!isRecord(saved) || (saved.season ?? null) !== season || !Array.isArray(saved.ids))
+      return none;
+    return { season, ids: new Set(saved.ids.filter(isTutorialId)) };
   } catch {
     return none;
   }
@@ -69,29 +68,4 @@ export function unseenLeft(
 ): TutorialId[] {
   if (seen.season !== season) return [...left];
   return left.filter((id) => !seen.ids.has(id));
-}
-
-/** Le stockage de l'appareil, s'il y en a un (pas sur le serveur qui fabrique une page). */
-function shelf(): Shelf | null {
-  return typeof window === "undefined" ? null : window.localStorage;
-}
-
-/** Ce que la bouée a déjà montré, et comment le marquer vu à l'ouverture de l'aide. */
-export function useHelpSeen(season: number | null): {
-  readonly seen: HelpSeen;
-  readonly mark: (shown: readonly TutorialId[]) => void;
-} {
-  const [seen, setSeen] = useState(() => {
-    const storage = shelf();
-    return storage === null
-      ? { season, ids: new Set<TutorialId>() }
-      : readHelpSeen(storage, season);
-  });
-  return {
-    seen,
-    mark: (shown) => {
-      const storage = shelf() ?? { getItem: () => null, setItem: () => undefined };
-      setSeen(markHelpSeen(storage, seen, { season, shown }));
-    },
-  };
 }
