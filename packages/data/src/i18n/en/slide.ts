@@ -23,6 +23,9 @@ export const enSlide = {
   "slide.view": "Cell view",
   "slide.view.world": "Slide",
   "slide.view.table": "Table",
+  "slide.next": "Next step",
+  "slide.next.build": "Build: {o}",
+  "slide.next.upgrade": "Upgrade: {o}, level {n}",
   "slide.table": "Your organelles",
   "slide.table.queued": "{n} queued",
   "gesture.slideArrange": "Slide: Arrange opened",
@@ -30,4 +33,5 @@ export const enSlide = {
   "gesture.slideWash": "Slide: wash changed",
   "gesture.slideStain": "Slide: ground changed",
   "gesture.cellTable": "Cell: Table view opened",
+  "gesture.nextStep": "Next step touched",
 } as const satisfies Record<keyof typeof frSlide, string>;

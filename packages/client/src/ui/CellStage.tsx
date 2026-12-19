@@ -11,7 +11,7 @@ import { useCellView } from "../game/useSlideLook";
 import { BuildQueue } from "./BuildQueue";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { Slide } from "./Slide";
-import { CellViewSwitch, SlideTable } from "./SlideParts";
+import { CellViewSwitch, NextStep, SlideTable } from "./SlideParts";
 
 interface Props {
   readonly state: PlayerState;
@@ -20,6 +20,8 @@ interface Props {
   readonly shown: boolean;
   /** Un organite touché, sur la lame ou dans le tableau : sa page, ou sa fiche (ADR 0125). */
   readonly onPick: (id: OrganelleId) => void;
+  /** Ouvre la fiche d'un organite. */
+  readonly onOpen: (id: OrganelleId) => void;
   readonly onUnqueue: () => void;
   /** La cellule vivante. */
   readonly children: ReactNode;
@@ -27,10 +29,10 @@ interface Props {
 
 /**
  * L'onglet Cellule (ADR 0134) : en haut, la bascule Lame ⇄ Tableau ; la lame et sa cellule, ou le
- * tableau des organites ; dessous, la file des chantiers. La cellule vivante
+ * tableau des organites ; dessous, le prochain pas et la file des chantiers. La cellule vivante
  * reste montée dans les deux vues : la cacher ne l'arrête pas, elle ne se recharge pas.
  */
-export function CellStage({ state, lang, shown, onPick, onUnqueue, children }: Props) {
+export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, children }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [view, setView] = useCellView();
   const pickView = (next: CellView): void => {
@@ -54,6 +56,7 @@ export function CellStage({ state, lang, shown, onPick, onUnqueue, children }: P
               {t("label.cellFigure")}
             </p>
           )}
+          <NextStep state={state} lang={lang} onOpen={onOpen} Glyph={OrganelleGlyph} />
           <BuildQueue state={state} lang={lang} onUnqueue={onUnqueue} />
         </>
       )}

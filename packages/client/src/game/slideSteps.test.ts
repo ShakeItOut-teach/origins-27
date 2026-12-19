@@ -1,7 +1,9 @@
-import { MICRO, createPlayer, levelDuration } from "@o27/core";
+import { MICRO, applyOrder, createPlayer, levelDuration } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { buildProgress } from "./slideSteps";
+import { buildProgress, nextStep } from "./slideSteps";
+import { isOrganelleOpen } from "./unlock";
 
 const RICH = { sugar: 1e7 * MICRO, bricks: 1e7 * MICRO, proteins: 1e7 * MICRO } as const;
 
@@ -37,5 +39,38 @@ describe("le chantier vivant (ADR 0134) : la gravure s'encre au rythme du minute
     expect(at(total * 3)).toBe(0);
     // Un autre organite n'est pas en chantier.
     expect(buildProgress(base, "vacuole")).toBeNull();
+  });
+});
+
+describe("le prochain pas : une seule carte, l'amélioration utile", () => {
+  it("propose un organite que le moteur accepterait maintenant, le plus bas d'abord", () => {
+    const state = player(4);
+    const step = nextStep(state);
+    expect(step).not.toBeNull();
+    if (step === null) return;
+    const type = state.organelles[step.id] === 0 ? "build" : "upgrade";
+    expect(applyOrder(state, { type, organelle: step.id }, state.now).ok).toBe(true);
+    for (const id of ORGANELLE_IDS) {
+      if (!isOrganelleOpen(id, state.tier)) continue;
+      const kind = state.organelles[id] === 0 ? "build" : "upgrade";
+      if (applyOrder(state, { type: kind, organelle: id }, state.now).ok) {
+        expect(state.organelles[id]).toBeGreaterThanOrEqual(step.toLevel - 1);
+      }
+    }
+  });
+
+  it("dit « Construire » pour un organite pas encore bâti, et le niveau qu'il atteindra", () => {
+    const state = player(4);
+    const step = nextStep(state);
+    expect(step?.build).toBe(state.organelles[step?.id ?? "nucleus"] === 0);
+    expect(step?.toLevel).toBe(state.organelles[step?.id ?? "nucleus"] + 1);
+  });
+
+  it("rien de possible (rien pour payer) : la carte se tait", () => {
+    expect(nextStep(player(4, false))).toBeNull();
+  });
+
+  it("au palier 0, aucun organite n'est ouvert : rien à proposer", () => {
+    expect(nextStep(player(0))).toBeNull();
   });
 });

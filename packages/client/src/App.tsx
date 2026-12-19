@@ -621,6 +621,7 @@ export function App({
           lang={lang}
           shown={onSlide(here)}
           onPick={arrived.touch}
+          onOpen={openOrganelle}
           onUnqueue={() => {
             store.send({ type: "unqueue" });
           }}

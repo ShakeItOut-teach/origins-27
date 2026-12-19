@@ -12,6 +12,7 @@ import { SLIDE_LOOK_DEFAULT } from "../game/slideLook";
 import { isOrganelleOpen, isVisible } from "../game/unlock";
 import { CellStage } from "./CellStage";
 import { CellViewSwitch } from "./CellViewSwitch";
+import { NextStep } from "./NextStep";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { SlideLayer } from "./SlideLayer";
 import { SlideOrganelle } from "./SlideOrganelle";
@@ -43,6 +44,7 @@ const stage = (state: PlayerState, shown = true): string =>
       lang: "fr",
       shown,
       onPick: noop,
+      onOpen: noop,
       onUnqueue: noop,
       children: createElement("section", {
         className: "lens lens-cell",
@@ -141,6 +143,17 @@ describe("la lame de la cellule (ADR 0134)", () => {
     const markup = stage(player(SLOTS_TIER ?? 1, true), false);
     expect(markup).toContain('class="slide is-away"');
     expect(markup).toContain('data-testid="the-cell"');
+  });
+
+  it("le prochain pas n'est là que s'il y a quelque chose à faire maintenant", () => {
+    const tier = (SLOTS_TIER ?? 1) + 3;
+    const card = (state: PlayerState): string =>
+      renderToStaticMarkup(
+        createElement(NextStep, { state, lang: "fr", onOpen: noop, Glyph: OrganelleGlyph }),
+      );
+    expect(card(player(tier, true))).toContain('data-testid="next-step"');
+    expect(card(player(tier, true))).toContain("Prochain pas");
+    expect(card(player(tier, false))).toBe("");
   });
 });
 

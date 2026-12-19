@@ -238,7 +238,7 @@ charge à la demande, avec sa feuille de style (`ui/SlideParts.tsx`) : les organ
 neuve n'en a pas besoin au premier écran. Ces morceaux n'importent rien de ce que le premier écran
 porte déjà (le nuancier et le pictogramme leur sont passés) : sinon le découpage ajouterait des
 fichiers au premier chargement. Mesuré : styles du premier chargement 19,6 Ko avant (le site en
-ligne), 19,9 Ko après, pour un plafond de 20 Ko ; code 339,9 Ko avant, 344,6 Ko après (plafond
+ligne), 19,9 Ko après, pour un plafond de 20 Ko ; code 339,9 Ko avant, 345,1 Ko après (plafond
 375 Ko). La marge des styles est presque nulle : le prochain ajout au premier écran devra en
 alléger d'autant.
 
