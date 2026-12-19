@@ -182,9 +182,13 @@ lieu de 10 % au plus (ADR 0080 et 0108). Deux raisons. L'Estomac donnait +10 % d
 niveau à chaque chasse : sans lui, le joueur présent n'a plus de quoi faire naître son armée. Et les
 deux organites pesaient environ 20 % des prix de la cellule.
 
-À l'écran, la cellule montre 12 médaillons au lieu de 14, la jauge de l'APEX compte 12 marques,
-et ni « Il vous manque » ni les fiches des ressources ne les citent plus. Captures du téléphone
-(375 px) et de l'ordinateur (1 280 px), hors dépôt, dans `capture/retrait-emballeur-estomac/`.
+À l'écran, la lame de la cellule montre 11 gravures autour du Noyau au lieu de 13, la jauge de
+l'APEX compte 12 marques, et ni « Il vous manque », ni les fiches des ressources, ni « Aller plus
+loin » (« Au-delà du niveau 5 : 12 / 12 ») ne les citent plus ; la cellule figée de la fin de
+saison non plus. Captures du téléphone (375 px) et de l'ordinateur (1 280 px), hors dépôt, dans
+`capture/retrait-emballeur-estomac/`. Leurs deux gravures de la lame
+(`public/organites/organite-golgi.webp` et `organite-lysosome.webp`, ADR 0134) quittent le
+dépôt ; les originaux restent hors du dépôt.
 
 Le rééquilibrage (agent `equilibrage`) change trois chiffres de `data`, sans baisser aucun seuil
 des robots :
