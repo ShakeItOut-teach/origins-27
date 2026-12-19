@@ -42,7 +42,7 @@ export const EVOLUTIONS = {
   frugal: {
     branch: "defense",
     stat: "upkeep",
-    percentPerLevel: -2,
+    percentPerLevel: -3,
     cost: { sugar: 120, bricks: 480, proteins: 15 },
     seconds: 600,
   },
@@ -63,7 +63,7 @@ export const EVOLUTIONS = {
   enzymes: {
     branch: "harvest",
     stat: "sugarProduction",
-    percentPerLevel: 5,
+    percentPerLevel: 6,
     cost: { sugar: 140, bricks: 400, proteins: 15 },
     seconds: 600,
   },

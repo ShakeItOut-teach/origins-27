@@ -102,9 +102,13 @@ describe("équilibrage", () => {
     expect(BalanceSchema.safeParse({ ...BALANCE, surprise: 1 }).success).toBe(false);
   });
 
-  it("l'entretien de la version B (ADR 0093) : 9 millièmes de base, Sobriété à −2 % par niveau", () => {
+  it("l'entretien de la version B (ADR 0093) : 9 millièmes de base, Sobriété à −3 % par niveau (ADR 0141)", () => {
     expect(BALANCE.troopUpkeep.milliPerSecond).toBe(9);
-    expect(BALANCE.evolutions.frugal).toMatchObject({ stat: "upkeep", percentPerLevel: -2 });
+    expect(BALANCE.evolutions.frugal).toMatchObject({ stat: "upkeep", percentPerLevel: -3 });
+    expect(BALANCE.evolutions.enzymes).toMatchObject({
+      stat: "sugarProduction",
+      percentPerLevel: 6,
+    });
   });
 
   it("aucune évolution, à son plus haut niveau, ne retire tout d'une statistique", () => {
