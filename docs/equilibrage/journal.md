@@ -4070,3 +4070,48 @@ dans l'ADR 0139.
 **À surveiller.** Les bornes des tests des robots (présent au rang 20 entre les jours 25 et 27,
 pilleur entre 24 et 26) ne tiendront pas : le chantier devra les revoir, avec la phrase du
 propriétaire, et mesurer ce qui reste utile après la sortie des eaux.
+
+## 2026-12-19 — Le contenu des coffres écrit : rangs, accélérateurs, Noyau, Légendaire tous les 50 (ADR 0139)
+
+**L'intention.** Les mots du propriétaire du 19/12/2026 (ADR 0139) : « Ils peuvent donner 3
+essences de héros par tirage + une ressource aléatoire. [...] Minimum une heure de production du
+niveau du noyau. [...] accélérateurs, plus la rareté du coffre augmente plus la quantité
+d'accélérateurs fournis augmente. On part de une heure et on peut aller lors des coffres
+exceptionnels à 10h. » ; « légendaire assuré au 50 ème », « Tous les 50 » ; « Augmenter les
+coffres possibles, exemple 10 quand on monte de niveau notre noyau » ; « les rangs me vont » ;
+« Je veux que le jeu finisse en 27 jours et las 23. S'ils finissent plus tôt ils feront juste une
+plus grosse armée et tant mieux pour les super actifs pilleurs. » Écrite comme tests des robots
+(`hero-chances.test.ts`, `human.test.ts`) : qui fait tout reçoit un Légendaire ou un Mythique
+tous les 50 coffres ; le présent finit avant la fin de la saison, sans frein.
+
+**Le changement.** `HEROES.chestRanks` (Courant 70 % / 3 cellules / 1 accélérateur, Rare 20 % /
+5 / 3, Précieux 8 % / 7 / 6, Exceptionnel 2 % / 10 / 10), `HEROES.bonusRankPercent` (0, 55, 33,
+12 : à valider), `HEROES.nucleusChests: 10`, `HEROES.legendaryGuaranteed: { every: 50,
+mythicPercent: 20 }` (au lieu de `chest: 138`), `BALANCE.chests.productionHours: 1`. Règles du
+moteur par l'agent `backend-senior`.
+
+**La mesure** (monde 27, place 4, graines 7 ; 1 ; qui fait tout : 400 joueurs, vrais tirages).
+
+| Mesure                                      | Avant       | Après        |
+| ------------------------------------------- | ----------- | ------------ |
+| Qui fait tout : coffres dans la saison      | 172         | 372          |
+| Qui fait tout : Légendaires / Mythiques     | 0,8 / 0,2   | 5,6 / 1,5    |
+| Qui fait tout : premier Légendaire, jour    | 23          | 1            |
+| Qui fait tout : premier Mythique, jour      | jamais      | 7            |
+| Légendaire par les essences seules          | jamais      | jamais       |
+| Mythique par les essences seules            | jamais      | jamais       |
+| Présent : coffres                           | 109         | 311 ; 303    |
+| Présent : accélérateurs dépensés            | 34 ; 34     | 597 ; 617    |
+| Présent : tout au rang 20, jour             | 26 ; 27     | 22 ; 23      |
+| Présent : sortie des eaux, jour             | 27 ; jamais | 23 ; 24      |
+| Présent : connexions à court (sur 270)      | 3 au plus   | 33 ; 48      |
+| Pilleur : tout au rang 20 / sortie des eaux | 24 / 25     | 21 ; 20 / 22 |
+| Récolteur : tout au rang 20                 | jamais      | 27           |
+
+Essai sans le garder : la ressource à 2 h puis 3 h de production ramène les connexions à court du
+présent à 17 ; 27 puis 11 ; 16, et avance la fin d'un à deux jours de plus. Non retenu : « minimum
+une heure » est le chiffre du propriétaire.
+
+**À surveiller.** Le premier Légendaire au jour 1 (les cinq premiers niveaux du Noyau donnent 50
+coffres le premier jour). Les connexions à court entre les jours 15 et 21. La fusion avec `main`
+(ADR 0141) avancera encore la fin : les bornes basses de `human.test.ts` seront à remesurer.

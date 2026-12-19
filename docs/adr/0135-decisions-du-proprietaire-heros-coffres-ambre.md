@@ -257,8 +257,9 @@ du Légendaire et du Mythique.
 | Légendaire | 1 %                                   | 885 (≈ 5 saisons)                  |
 | Mythique   | 0 % (0,3 % attendu par tirage direct) | 3 362 (≈ 19 saisons)               |
 
-**Depuis l'ADR 0139** (réponse du propriétaire du 19/12), le 138ᵉ coffre ordinaire donne un
-Légendaire, ou un Mythique une fois sur cinq : les lignes Légendaire et Mythique ci-dessus sont
+**Depuis l'ADR 0139** (décisions du propriétaire du 19/12 : « Tous les 50 »), chaque 50ᵉ coffre
+ordinaire donne un Légendaire, ou un Mythique une fois sur cinq, et chaque niveau du Noyau donne
+dix coffres : les lignes Légendaire et Mythique ci-dessus sont
 celles d'avant ce garanti. Avec la remise à zéro à chaque saison, un Légendaire se voyait chez
 environ 5 joueurs sur 500 et un Mythique chez 1 ou 2 par serveur, presque toujours par chance
 pure. Le robot « dix connexions par jour » ouvre environ 4 coffres par jour (il ne finit pas

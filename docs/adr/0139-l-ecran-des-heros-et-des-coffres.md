@@ -57,7 +57,11 @@ autres chiffres marqués « à valider » dans l'ADR 0135 le restent.
    La question surestimait les chances : mesuré, c'est environ une saison sur quatre-vingts (voir
    « Le Légendaire garanti » plus bas).
 
-## Le Légendaire garanti (réglage de l'agent `equilibrage`, à valider)
+## Le Légendaire garanti (réglage de l'agent `equilibrage`, remplacé)
+
+**Remplacé le même jour** par le garanti tous les 50 coffres, décidé par le propriétaire (« légendaire
+assuré au 50 ème », « Tous les 50 ») : voir « Le contenu des coffres » plus bas. Ce qui suit est
+l'histoire du premier réglage et de sa mesure.
 
 **L'intention.** Un joueur qui fait toutes ses tâches chaque jour (six coffres par jour, 172 sur la
 saison) a un Légendaire ou un Mythique à chaque saison, par son seul effort et sans dépendre de la
@@ -115,7 +119,7 @@ plus) et `human.test.ts` (le robot « dix connexions par jour » n'atteint pas l
 Peu commun. Elle pourra dire « un Légendaire ou mieux dans N coffres » avec `chestsToLegendary` :
 c'est l'objectif de la saison pour qui fait toutes ses tâches.
 
-## Le contenu des coffres (décisions du 19/12, chantier à part)
+## Le contenu des coffres (décisions du 19/12, écrit)
 
 **Les mots du propriétaire**, relayés mot pour mot par la session de coordination le 19/12/2026.
 À la question sur les parts des cellules choisies par Claude (Épique 11 %, Rare 18 %, Peu commun
@@ -128,65 +132,148 @@ c'est l'objectif de la saison pour qui fait toutes ses tâches.
 > coffre augmente plus la quantité d'accélérateurs fournis augmente. On part de une heure et on
 > peut aller lors des coffres exceptionnels à 10h. »
 
-Puis, sur le rythme de la saison (« las » se lit « pas ») :
+Il a confirmé que la fourchette de 1 h à 10 h vaut pour les accélérateurs seulement (« Tu as bien
+compris »). Puis, dans l'ordre :
+
+> « Non, légendaire assuré au 50 ème. Il nous faudrait par la suite plus de légendaires
+> possibles. »
+
+À la question « un seul, ou tous les 50 ? » : « Tous les 50 ».
+
+> « Augmenter les coffres possibles, exemple 10 quand on monte de niveau notre noyau »
+
+> « Le noyau ne produit rien c'est bien comme ça. »
+
+Il a choisi « plus d'essences par coffre rare : par exemple 3 dans un coffre courant, jusqu'à 10
+dans un coffre exceptionnel ». Sur les quatre rangs proposés (tableau plus bas) : « les rangs me
+vont ». Sur le coffre de plus des cinq tâches : « Si je veux que ça soit une meilleure récompense
+de finir ses coffres quotidiens ».
+
+Sur le rythme de la saison (« las » se lit « pas »), et « Garde le jour 23 » (ADR 0141) :
 
 > « Je veux que le jeu finisse en 27 jours et las 23. S'ils finissent plus tôt ils feront juste une
 > plus grosse armée et tant mieux pour les super actifs pilleurs. »
 
-**Ce qui est décidé.** Les parts des cellules (Épique 11 %, Rare 18 %, Peu commun 25 %,
-Commun 34 %) sont validées : la mention « à valider » quitte l'ADR 0135. Les « essences » sont
-les cellules de héros. La saison dure 27 jours ; un joueur qui finit plus tôt grossit son armée,
-et ce n'est pas un défaut à freiner.
+**Ce qui est décidé et écrit.**
 
-**Ce que le jeu a déjà, et ce qui manque.**
+1. **Les parts des cellules** (Épique 11 %, Rare 18 %, Peu commun 25 %, Commun 34 %) sont
+   validées ; la mention « à valider » quitte l'ADR 0135. Les « essences » sont les cellules de
+   héros.
+2. **Le rang d'un coffre**, tiré à son ouverture (`HEROES.chestRanks`). Un coffre d'arrivée est
+   toujours courant. Validé (« les rangs me vont ») :
 
-- Une tâche prise donne déjà son coffre de héros (3 cellules ou un héros entier) **et** une
-  ressource tirée au sort parmi le sucre, les briques, les protéines et l'énergie, en quantité
-  fixe (`BALANCE.chests.normal` : 80, 40, 6, 2 ; le défi : deux tirages de 200, 100, 15, 4). Les
-  « 200 atp » du propriétaire sont le sucre d'un défi.
-- Les accélérateurs existent : `state.boosts`, une heure de chantier ou d'évolution chacun
-  (`BALANCE.boost.minutes`). Les coffres de classement en donnent déjà de 1 à 10.
-- **Un coffre de héros n'a pas de rareté.** Seul ce qui en sort en a une (le héros, ou le héros
-  dont ce sont les cellules). Le plus proche des « coffres exceptionnels » est donc un coffre qui
-  donne un héros ou des cellules rares. C'est une lecture, à valider.
-- **Le Noyau ne produit rien** : la production passive vient des organites (`productionRate`),
-  que le Noyau plafonne, et seulement pour le sucre et les briques. Les protéines viennent de la
-  chasse, l'énergie se recharge. « Une heure de production » n'a pas de sens pour elles : il faut
-  les garder à leur quantité fixe, ou les retirer du tirage.
+   | Rang         | Chance | Cellules (s'il ne donne pas un héros entier) | Accélérateurs (1 h chacun) |
+   | ------------ | ------ | -------------------------------------------- | -------------------------- |
+   | Courant      | 70 %   | 3                                            | 1                          |
+   | Rare         | 20 %   | 5                                            | 3                          |
+   | Précieux     | 8 %    | 7                                            | 6                          |
+   | Exceptionnel | 2 %    | 10                                           | 10                         |
 
-Ces trois points demandent des règles nouvelles du moteur, pas seulement des chiffres : ce
-chantier n'est pas écrit dans ce lot. Il revient à `backend-senior` pour le moteur (`chestLoot`
-de `quests.ts`, l'ouverture de `hero-chests.ts`), à `interface-senior` pour la capsule, qui devra
-montrer les accélérateurs, et à `equilibrage` pour les chiffres et les seuils des robots.
+   Le rang se tire après tout le reste du coffre : le héros ou la rareté des cellules ne changent
+   pas. Le schéma vérifie que chaque rang est plus rare et donne plus que le précédent, et qu'un
+   coffre courant donne les 3 cellules que cite l'écran.
 
-**La mesure** (agent `equilibrage`, 19/12/2026). Un correctif d'essai du moteur, jamais commité
-et retiré tout de suite : le sucre ou les briques d'une tâche valent au moins une heure de la
-production actuelle de la cellule ; un coffre de héros ouvert donne des accélérateurs selon la
-rareté de ce qui en sort (Commun 1, Peu commun 2, Rare 3, Épique 5, Légendaire 7, Mythique 10).
-Robots `simulateHuman`, monde 27, place 4, graines 7 et 1 (deux chiffres par case). Ces robots
-ne font pas toutes leurs tâches : environ 4 coffres par jour.
+3. **Le coffre de plus des tâches du jour** tire son rang sur une table plus généreuse
+   (`HEROES.bonusRankPercent`) : jamais courant, Rare 55 %, Précieux 33 %, Exceptionnel 12 %.
+   **Ces parts sont une proposition de Claude, à valider par le propriétaire.** Il est gardé à
+   part dans la partie (champ `heroes.bonus`, sauvegarde en version 29) et s'ouvre juste après
+   ceux d'arrivée.
+4. **La ressource d'un coffre de tâche ou de défi** : le sucre ou les briques valent au moins une
+   heure de la production du joueur à l'ouverture (`BALANCE.chests.productionHours: 1`), la
+   quantité fixe d'avant restant le plancher. Le Noyau ne produit rien (« c'est bien comme ça ») :
+   c'est la production des organites, que le Noyau plafonne, qui compte. Les protéines et
+   l'énergie, qui ne se produisent pas, gardent leur quantité fixe (choix de Claude, à valider).
+5. **Le Légendaire garanti tous les 50 coffres** (`HEROES.legendaryGuaranteed: { every: 50,
+mythicPercent: 20 }`) : chaque coffre ordinaire dont le numéro dans la saison est un multiple
+   de 50 (les coffres d'arrivée ne comptent pas) donne un héros entier, Mythique une fois sur
+   cinq, sinon Légendaire. Il remplace le garanti unique du 138ᵉ coffre (section précédente). Il
+   passe avant le garanti Peu commun sans remettre son compteur à zéro : le Peu commun vient au
+   coffre suivant. `chestsToLegendary` dit toujours le prochain.
+6. **Dix coffres de héros à chaque niveau du Noyau** (`HEROES.nucleusChests: 10`), gagnés quand
+   le chantier finit, pour tous les joueurs.
+7. **La saison dure 27 jours** ; un joueur qui finit plus tôt grossit son armée, et ce n'est pas
+   un défaut à freiner. Aucun chiffre n'est réduit pour retarder la fin.
 
-| Mesure                                   | Avant         | Ressource seule | + 1 accélérateur par coffre | + accélérateurs selon la rareté |
-| ---------------------------------------- | ------------- | --------------- | --------------------------- | ------------------------------- |
-| Présent : tout au rang 20, jour          | 26 ; 27       | 25 ; 26         | 23 ; 24                     | 22 ; 23                         |
-| Présent : sortie des eaux, jour          | 27 ; jamais   | 26 ; 27         | 25 ; 25                     | 24 ; 25                         |
-| Présent : place à la fermeture           | 31 ; 5        | 30 ; 4          | 13 ; 5                      | 5 ; 5                           |
-| Présent : accélérateurs dépensés         | 34 ; 34       | 35 ; 35         | 150 ; 141                   | 289 ; 329                       |
-| Présent : cellules filles au jour 27     | 1 147 ; 1 505 | 1 165 ; 1 571   | 1 290 ; 1 608               | 1 571 ; 1 695                   |
-| Pilleur (6 pillages/j) : tout au rang 20 | 24 ; 24       | 23 ; 24         | 22 ; 22                     | 21 ; 21                         |
-| Pilleur : sortie des eaux, jour          | 25 ; 25       | 24 ; 25         | 24 ; 23                     | 22 ; 22                         |
+Moteur écrit par l'agent `backend-senior` (`hero-chests.ts`, `quests.ts`, `advance.ts`, version
+de sauvegarde 29), chiffres et robots par l'agent `equilibrage`.
 
-La ressource en heures de production avance la saison d'environ un jour. Les accélérateurs pèsent
-bien plus : trois à quatre jours selon la rareté. Le joueur présent sort alors des eaux vers le
-jour 24 ou 25, le pilleur vers le jour 22. Le propriétaire l'accepte (« tant mieux pour les super
-actifs pilleurs ») : la ressource n'est pas réduite. Mais les tests des robots fixent aujourd'hui
-« tout au rang 20 » entre les jours 25 et 27 pour le joueur présent, et 24 à 26 pour le pilleur
-(ADR 0108). Le chantier devra abaisser ces bornes basses en citant la phrase du propriétaire, et
-mesurer ce qu'il reste d'utile à faire après la sortie (la terre ferme, son niveau 21).
+**La mesure** (agent `equilibrage`, 19/12/2026). Robots `simulateHuman`, monde 27, place 4,
+graines 7 ; 1 (deux chiffres par case). « Avant » : la branche avant ce chantier (mesure de la
+section précédente et du journal) ; « après » : les règles ci-dessus. Le joueur qui fait tout
+(`seasonHeroes` et `farmerSchedule` de `packages/bots/src/hero-chances.ts`, 400 joueurs, vrais
+tirages) : 10 coffres d'arrivée, ses six coffres de tâches chaque jour (le coffre de plus
+compris), et dix coffres par niveau du Noyau au rythme du robot présent (graine 7 : niveau 6 le
+soir du jour 1, 20 au jour 20, 21 sur la terre ferme).
 
-**Questions ouvertes pour le propriétaire.** (1) La « rareté du coffre » est-elle celle de ce qui
-en sort (une capsule Épique donne plus d'accélérateurs qu'une capsule Commune) ? (2) Les protéines
-et l'énergie, qui ne se produisent pas : quantité fixe, ou hors du tirage ?
+| Mesure                                                   | Avant       | Après                      |
+| -------------------------------------------------------- | ----------- | -------------------------- |
+| Qui fait tout : coffres ouverts dans la saison           | 172         | 372                        |
+| Qui fait tout : Légendaires reçus (moyenne, garantis)    | 0,8 (0,8)   | 5,6 (5,5)                  |
+| Qui fait tout : Mythiques reçus (moyenne, garantis)      | 0,2 (0,2)   | 1,5 (1,5)                  |
+| Qui fait tout : jour du premier Légendaire ou Mythique   | 23          | 1                          |
+| Qui fait tout : jour du premier Mythique (médiane)       | jamais      | 7                          |
+| Qui fait tout : Légendaire formé par les essences seules | jamais      | jamais (0,8 % des joueurs) |
+| Qui fait tout : Mythique formé par les essences seules   | jamais      | jamais (0 %)               |
+| Cellules du Légendaire le plus avancé, fin de saison     | —           | 56 sur 100                 |
+| Cellules du Mythique, fin de saison                      | —           | 70 sur 500                 |
+| Présent : coffres sur la saison                          | 109         | 311 ; 303                  |
+| Présent : accélérateurs dépensés                         | 34 ; 34     | 597 ; 617                  |
+| Présent : tout au rang 20, jour                          | 26 ; 27     | 22 ; 23                    |
+| Présent : sortie des eaux, jour                          | 27 ; jamais | 23 ; 24                    |
+| Présent : place sur la terre ferme                       | 31 ; 5      | 1 ; 1                      |
+| Présent : connexions à court (sur 270)                   | 3 au plus   | 33 ; 48                    |
+| Pilleur (6 pillages/j) : tout au rang 20                 | 24 ; 24     | 21 ; 20                    |
+| Pilleur : sortie des eaux                                | 25 ; 25     | 22 ; 22                    |
+| Récolteur (aucun pillage) : tout au rang 20              | jamais      | 27                         |
+
+Les essences seules ne forment presque jamais un Légendaire dans une saison : à ce rythme, il en
+faudrait environ deux pour 100 cellules d'un même Légendaire, et sept pour les 500 d'un Mythique
+(estimation par la règle de trois, tout repartant à zéro chaque saison). Les Légendaires et
+Mythiques viennent du garanti.
+
+La ressource à une heure de production compte peu ; les accélérateurs pèsent le plus (environ
+600 heures sur la saison, contre 34). Une ressource à 2 h ou 3 h ramène les connexions à court de
+33 ; 48 à 17 ; 27 puis 11 ; 16 (graines 7 ; 1), et avance encore la fin d'un à deux jours : elle
+n'est pas changée, « minimum une heure » est le chiffre du propriétaire.
+
+**Les tests.** `packages/data/src/heroes.test.ts` (les rangs, le coffre de plus, le garanti tous
+les 50) ; `packages/core/src/heroes.test.ts`, `hero-rewards.test.ts`, `saves.test.ts` (le rang à
+l'ouverture, les accélérateurs, la ressource en heures, les coffres du Noyau, la version 29) ;
+`packages/server/src/heroes.test.ts` ; `packages/bots/src/hero-chances.test.ts` (372 coffres,
+sept garantis, le premier au jour 1, les essences seules jamais) et `human.test.ts`, dont les
+bornes sont revues avec la phrase du propriétaire : présent tout au rang 20 entre les jours 21 et
+24 (au lieu de 25 à 27), pilleur entre 19 et 23 (au lieu de 24 à 26) et sortie des eaux entre 20
+et 24, récolteur au plus tôt au jour 26, au plus 45 connexions à court (au lieu de 3), au moins
+cinq Légendaires garantis pour le présent.
+
+**Risques, à dire au propriétaire.**
+
+- **Le premier Légendaire arrive dès le jour 1**, pour tout le monde : le Noyau monte de cinq
+  niveaux le premier jour (50 coffres), et le 50ᵉ coffre ordinaire s'ouvre le soir même. Le
+  Légendaire n'est plus le fruit du « farming intenses » de la réponse du 19/12, mais un cadeau du
+  premier jour. Si le propriétaire veut le garder pour plus tard, il faudra soit ne pas compter les
+  coffres du Noyau dans le garanti (une règle du moteur), soit moins de coffres aux premiers
+  niveaux (une formule plutôt que 10 fixes).
+- **Le joueur présent est à court plus souvent** (33 à 48 connexions sur 270, entre les jours 15
+  et 21) : il a des accélérateurs mais pas les ressources pour lancer le chantier suivant. Il a
+  toujours à chasser, piller ou entraîner.
+- **Les dix connexions finissent tôt** : tout au rang 20 au jour 22 ou 23, ce qui tient « Garde le
+  jour 23 » (ADR 0141) sur cette branche, mais la branche ne contient pas encore les réglages de
+  l'ADR 0141 (environ trois jours de gagnés à eux seuls).
+
+**La fusion avec `main`.** `main` a l'ADR 0141 : les rangs 6 à 12 à +65 %, la réserve de départ,
+Enzymes et Sobriété, et les bornes de `human.test.ts` qui vont avec (présent 22 à 24, pilleur 21
+à 23, sortie du pilleur 23 à 25, et un joueur à quatre connexions par jour, 24 à 26). Les deux
+avancent la saison : ensemble, le présent devrait finir vers le jour 19 ou 20. La fusion devra
+résoudre `human.test.ts`, `balance.ts`, l'ADR 0135 et le journal d'équilibrage, puis refaire
+tourner les robots et redescendre les bornes basses (présent, pilleur, quatre connexions) avec la
+phrase du propriétaire, en gardant les bornes hautes (sortie des eaux avant le jour 27). La
+version de sauvegarde de `main` est toujours la 28 : la 29 de cette branche ne se heurte à rien.
+
+**Ce qui reste à l'écran** (lot de l'interface) : la capsule doit montrer son rang et ses
+accélérateurs (champs `rank` et `boosts` de l'évènement `heroChestOpened`, et `boostGained`), la
+vue Coffres le prochain Légendaire garanti (`chestsToLegendary`) et le coffre de plus comme une
+meilleure récompense.
 
 ## Ce que l'écran fait
 
