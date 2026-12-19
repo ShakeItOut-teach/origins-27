@@ -4445,7 +4445,7 @@ $$;
 -- 8 duodecies bis. La notification de la crise de saison (RD-02) : un appareil s'abonne aux
 -- quatre sortes ; la crise est prévue avec les autres, une seule fois, jusqu'à 6 instants ;
 -- elle part dans un lot, se note sur l'appareil, et ses envois se comptent.
-do $
+do $$
 declare
   alice constant uuid := '00000000-0000-4000-8000-00000000000a';
   fcm constant text := 'https://fcm.googleapis.com/fcm/send/alice-crise';
@@ -4522,7 +4522,7 @@ begin
   delete from public.notifications_prevues n where n.joueur = alice;
   delete from public.stats_notifications t where t.jour = le_jour;
 end;
-$;
+$$;
 
 -- Ni un joueur ni un visiteur ne lit ces tables ou n'appelle ces fonctions sans le serveur.
 set local role authenticated;

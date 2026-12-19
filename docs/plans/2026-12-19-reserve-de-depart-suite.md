@@ -20,7 +20,7 @@ hors de ce changement.
 - **Mesure :** la réserve de départ est déjà mesurée en ligne (`reserveMeasure.ts`,
   `/stats` → `reserve`).
 
-## RD-02 — Une notification quand la crise arrive
+## RD-02 — Une notification quand la crise arrive — fait le 19/12/2026
 
 - **Rôle :** `backend-senior`, puis `interface-senior` pour le choix de la sorte à l'écran
 - **Quoi :** le propriétaire a dit « oui notif quand ça arrive ». Une sorte de notification de
