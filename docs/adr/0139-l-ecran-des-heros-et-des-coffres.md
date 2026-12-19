@@ -3,7 +3,8 @@
 Date : 2026-12-19 · État : proposé (lot « Héros et coffres » de la refonte v3, branche
 `refonte-v3-heros`). Il complète l'ADR 0134 (cinq onglets), l'ADR 0135 (les héros, leurs coffres et
 l'ambre) et l'ADR 0138 (la charte v3), et ouvre les quatre ordres des héros que l'ADR 0135 gardait
-fermés (ADR 0077).
+fermés (ADR 0077). Les recherches à vingt niveaux, le plafond de la part du héros et la
+ressource des coffres à deux heures sont l'ADR 0145.
 
 ## Contexte : les mots du propriétaire
 
@@ -175,11 +176,13 @@ Sur le rythme de la saison (« las » se lit « pas »), et « Garde le jour 23 
 
 3. **Le coffre de plus des tâches du jour** tire son rang sur une table plus généreuse
    (`HEROES.bonusRankPercent`) : jamais courant, Rare 55 %, Précieux 33 %, Exceptionnel 12 %.
-   **Ces parts sont une proposition de Claude, à valider par le propriétaire.** Il est gardé à
+   Proposées par Claude, ces parts sont validées par le propriétaire le 19/12/2026, mot pour mot :
+   « Les chances du coffre bonus me vont ». Il est gardé à
    part dans la partie (champ `heroes.bonus`, sauvegarde en version 29) et s'ouvre juste après
    ceux d'arrivée.
 4. **La ressource d'un coffre de tâche ou de défi** : le sucre ou les briques valent au moins une
-   heure de la production du joueur à l'ouverture (`BALANCE.chests.productionHours: 1`), la
+   heure de la production du joueur à l'ouverture (`BALANCE.chests.productionHours: 1` ; deux
+   heures depuis l'ADR 0145, « Mettons 2h alors », propriétaire, 19/12/2026), la
    quantité fixe d'avant restant le plancher. Le Noyau ne produit rien (« c'est bien comme ça ») :
    c'est la production des organites, que le Noyau plafonne, qui compte. Les protéines et
    l'énergie, qui ne se produisent pas, gardent leur quantité fixe (choix de Claude, à valider).

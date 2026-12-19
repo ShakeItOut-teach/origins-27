@@ -4437,3 +4437,48 @@ pour les super actifs pilleurs. » (« las » se lit « pas » : lecture de la s
 donc écartée. Les tests de `human.test.ts` sont centrés sur ce choix : tout au rang 20 aux jours
 22 à 24 pour le présent, 21 à 23 pour le grand pilleur (avec les chiffres d'avant : jours 26 et
 24, les deux tests échouent). Les organismes simulés gardent leur premier jour de sortie (jour 26) : ils sortent après les meilleurs joueurs.
+
+## 2026-12-19 — Les recherches, grand poste de dépense ; le plafond du héros (ADR 0145)
+
+**L'intention** (propriétaire, 19/12/2026 : « mettons les plus cher avec toutes les ressources
+nécessaires », « Mettons 2h alors », « le héros ne dépasse pas les 25% de la puissance de notre
+armée sans l'APEX »). Le joueur présent finit ses organites autour du jour 23, pas au jour 19 ;
+les recherches absorbent ce que donnent les coffres ; le reste de la saison sert l'armée et les
+recherches. On ne freine pas les super-actifs. La part du héros ne dépasse jamais 25 %.
+
+**Les changements, un par un** (graine 7, monde 27 ; graine 1, monde 11 ; présent, grand
+pilleur, quatre connexions, récolteur). Avant : la branche après la fusion de `main` (`cb358219`).
+
+| Étape | Changement                                                     | Présent r20 | Pilleur r20 | Quatre r20 | À court (présent) |
+| ----- | -------------------------------------------------------------- | ----------- | ----------- | ---------- | ----------------- |
+| 0     | avant                                                          | 19 ; 19     | 18 ; 18     | 21 ; 21    | 7 ; 16            |
+| 1     | ressource des coffres 1 h → 2 h                                | 18 ; 18     | 18 ; 18     | 20 ; 19    | 3 ; 4             |
+| 2     | 20 niveaux, 100/200/2, 600 s, ×1,25 en durée                   | 18 ; 18     | 19 ; 20     | 20 ; 20    | 48 ; 52           |
+| 3     | durée ×1,35                                                    | 19 ; 19     | 19 ; 19     | 20 ; 20    | 38 ; 39           |
+| 4     | 300/600/3, 1 800 s, ×1,30                                      | 22 ; 23     | 23 ; 22     | 22 ; 21    | 35 ; 51           |
+| 5     | trois recherches des héros (+5 %/niveau) et le plafond de 25 % | 22 ; 23     | 23 ; 23     | 20 ; 21    | 26 ; 45           |
+| 6     | protéines 3 → 2 (la sortie des eaux attendait une journée)     | 23 ; 24     | 24 ; 22     | 21 ; 22    | —                 |
+| 7     | le robot fait naître ses cellules filles avant d'exprimer      | 22 ; 22     | 23 ; 23     | 20 ; 22    | 43 ; 35           |
+| 8     | Porteuse 50 → 65 de charge (60 et 70 : une lignée gagne tout)  | 22 ; 23     | 24 ; 22     | 20 ; 20    | 54 ; 38           |
+
+Avec, sans effet sur les dates : armées des organismes simulés relevées des jours 9 à 27
+(`ranking.median.troops`, le présent était premier 11 jours sur 19, 0 après) ; traversée de la
+zone 0 à 270 briques (4,0 heures de production → six).
+
+**Essayés et écartés.** Durées longues (3 000 s, ×1,30 ; 1 200 s ou 900 s, ×1,40) : les
+accélérateurs vont aux recherches, les chantiers vont plus vite, le présent finit au jour 20 et
+sa réserve est pleine à 54 à 67 retours sur 180. Prix 500/1 000/4 : présent au jour 23 mais
+grand pilleur au jour 24. Sucre des rivaux ×2 ou ×1,36 par jour : le grand pilleur finit au
+jour 18 à 21 et le présent au jour 20. Points de puissance par niveau d'évolution 15 → 8 : sans
+effet sur le classement (ce sont les armées qui comptent).
+
+**La mesure finale, neuf mondes** : présent J22 à 24 (sortie 23 à 25) ; grand pilleur J22 à 24
+(sortie 23 à 25) ; quatre connexions J20 à 21 ; récolteur J24 à 26 ou jamais ; présent à court
+25 à 54 connexions sur 270 ; niveaux de recherche en fin 14 à 16 (présent), 15 à 16 (pilleur),
+12 à 15 (quatre) ; part du héros 25,0 % au plus ; puissance de fermeture du présent 120 172 et
+177 572 (96 532 et 120 197 avant) ; grand pilleur sur récolteur 1,32 (graine 7).
+
+**Ce qui n'est pas atteint.** Le joueur à quatre connexions finit avant le présent (il reçoit les
+mêmes coffres et accélérateurs, et paie moins de recherches) ; le grand pilleur ne finit plus un
+jour avant le présent ; le présent est à court une connexion sur cinq. Détail et pistes :
+ADR 0145.

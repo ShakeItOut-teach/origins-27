@@ -1,0 +1,175 @@
+# ADR 0145 — Les recherches, grand poste de dépense, et le plafond de la part du héros
+
+Date : 2026-12-19 · État : accepté pour les décisions du propriétaire ; les points marqués « à
+valider » sont des choix de Claude. Lot « Héros et coffres » de la refonte v3, branche
+`refonte-v3-heros`. Il complète l'ADR 0139 (le contenu des coffres) et l'ADR 0141 (« Garde le
+jour 23 »). Chiffres et robots : agent `equilibrage` ; moteur : agent `backend-senior` ; dessins des
+trois recherches nouvelles : agent `interface-senior`.
+
+## Contexte : les mots du propriétaire
+
+La session qui coordonne la refonte a posé trois questions le 19/12/2026 et a transmis ses
+réponses, mot pour mot. Mesure d'avant : après la fusion de `main` (ADR 0141) dans la branche,
+le joueur présent finissait tous ses organites au jour 19 et sortait des eaux au jour 20 (graine 7),
+le grand pilleur au jour 18.
+
+- « le Légendaire dès le jour 1 pour tout le monde (50 coffres gagnés le premier jour avec le
+  Noyau) : on garde, ou on le retarde ? » : « On garde ça fidélise ».
+- « la ressource des coffres à 3 h au lieu d'1 h ? » : « Mettons 2h alors ».
+- Sur « finir vers le jour 19-20 » :
+
+  > « Les recherches faites par les protéines seulement, mettons les plus cher avec toutes les
+  > ressources nécessaires pour le gain de statistiques. Rajoutons aussi des statistiques pour le
+  > héros dans ce recherches, ça fera utiliser des ressources (prix exponentiels avec stats qui
+  > font bien la différence de type x1.5 par lvl en plus) On garde l'idée que le héros ne dépasse
+  > pas les 25% de la puissance de notre armée sans l'APEX. »
+
+- Déjà dit (ADR 0139, ADR 0141) : « Je veux que le jeu finisse en 27 jours et las 23. S'ils
+  finissent plus tôt ils feront juste une plus grosse armée et tant mieux pour les super actifs
+  pilleurs. »
+
+**Ce que dit le code.** Les évolutions (les « recherches » de l'écran) coûtaient déjà du sucre,
+des briques et des protéines, et leur prix montait déjà de ×1,5 par niveau. Mais leurs dix
+niveaux coûtaient en tout 186 000 de sucre et 544 000 de briques, quand le joueur présent en
+récolte 10,6 et 14,3 millions sur la saison : seules les protéines (25 000 sur 200 000) pesaient.
+C'est ce que le propriétaire a vu.
+
+**Lecture de « x1.5 par lvl ».** Claude la lit comme le prix : ×1,5 par niveau, ce qui était
+déjà le cas et le reste. Lue comme un gain de statistique ×1,5 par niveau, la phrase donnerait 57
+fois l'effet du premier niveau au dixième : aucune statistique du jeu ne le supporte. Les gains
+« qui font bien la différence » viennent ici de dix niveaux de plus. **À valider** par le
+propriétaire.
+
+## Décisions
+
+### 1. La ressource des coffres à deux heures (décision du propriétaire)
+
+`BALANCE.chests.productionHours` passe de 1 à **2**. Mesure seule (graines 7 ; 1) : le présent
+finit au jour 18 au lieu de 19, et n'est plus à court qu'à 3 et 4 connexions sur 270.
+
+### 2. Vingt niveaux de recherche, chers dans les trois ressources (décision du propriétaire, chiffres de Claude)
+
+- `research.maxLevel` 10 → **20** ; le Plasmide doit toujours avoir le niveau qu'on exprime (il
+  monte jusqu'à 20 sous l'eau).
+- Prix de chaque évolution au niveau 1 : **300 de sucre, 600 de briques, 2 protéines** (au lieu
+  de 120 à 150, 320 à 480 et 15 à 25) ; ×1,5 à chaque niveau (`costGrowthPercent: 150`,
+  inchangé). Le niveau 20 coûte environ 665 000 de sucre, 1,33 million de briques et 4 400
+  protéines. Les protéines restent légères : avec 3 protéines au niveau 1, la recherche vidait
+  les protéines du présent et il attendait une journée entière, réserve pleine, les 1 200 de la
+  sortie des eaux.
+- Durée : **30 minutes** au niveau 1, ×1,3 par niveau (`timeGrowthPercent` 180 → 130 ; avec 180,
+  le niveau 20 aurait duré des mois). Le niveau 20 dure environ 73 heures, 15 heures avec le
+  Réticulum au rang 20 : les accélérateurs des coffres y trouvent un emploi.
+- Les quatre réductions passent à **−3 % par niveau** (Division de guerre, Nage rapide,
+  Réparation rapide : −5 % et −4 % ; Sobriété l'était déjà) : à 20 niveaux, −5 % retirerait tout
+  (le schéma l'interdit) ; −60 % au niveau 20. Les autres gains par niveau ne changent pas : leur
+  effet au niveau 20 double.
+
+### 3. Trois recherches de plus, pour les héros (décision du propriétaire)
+
+Férocité (branche Combat), Rempart (Défense), Courant porteur (Récolte) : chaque niveau
+renforce de **5 %** la force du héros à la place offensive, à la place défensive, ou celle d'un
+héros de mouvement (`heroAttack`, `heroDefense`, `heroSpeed`). Même prix et même durée que les
+autres. Le bonus propre d'un héros ne change pas. Moteur : `heroSlotBonus` et
+`heroSlotBonusIn` (`packages/core/src/heroes.ts`). Sauvegarde en **version 30** : une partie
+d'avant reçoit les trois recherches à 0 (règle B-20). Le chiffre 5 et les noms sont **à
+valider**.
+
+### 4. Le plafond : le héros ne pèse jamais plus de 25 % de l'armée (décision du propriétaire, règle nouvelle)
+
+Il n'existait pas dans le moteur (le test du tournoi ne mesure que le compagnon). Pour l'attaque
+et la défense, la part des héros en place ne dépasse jamais
+`(100 + autres parts) × p / (100 − p)`, avec `p = HEROES.maxArmySharePercent = 25` (entier de 1 à
+99, validé par le schéma). Dans la force finale de l'armée (100 + toutes les parts), le héros pèse
+alors au plus 25 %. L'unité APEX du tournoi n'est pas une part : elle reste en dehors (« sans
+l'APEX »). Un malus n'est pas plafonné. Le calcul est dans `modifierPercent`
+(`packages/core/src/stats.ts`) : prévision, combat et tournoi lisent le même chiffre. L'écran lit
+`heroSlotBonusIn(state, slot)` (`counted` : la part qui compte).
+
+### 5. Ce qu'il a fallu régler avec (choix de Claude, à valider)
+
+- **Les armées des organismes simulés** (`ranking.median.troops`, jours 9 à 27, ×1,3 à ×2,3) :
+  depuis les coffres, le présent était premier du classement 8 à 11 jours sur 19 (le test en
+  permet 3). Après : 0 (graine 7).
+- **La charge d'une Porteuse** (`rivals.raid.carryPerCell` 50 → 65) : depuis les coffres, le
+  récolteur finissait aussi fort que le grand pilleur (rapport de puissance 1,19, puis 1,01 ; le
+  test demande 1,25). Après : 1,32. À 55, le rapport retombe sous 1,25 ; à 60 ou 70, une lignée du tournoi gagne toutes ses rencontres avec l'armée du grand pilleur : la fenêtre est étroite. « faut piller et basta » (ADR 0141).
+- **Le prix d'une traversée** de la zone 0 en briques (180 → 270) : six heures de production,
+  comme les autres zones (elle était tombée à 4,0 heures depuis la fusion).
+- **Le robot fait naître ses cellules filles avant d'exprimer une évolution**
+  (`packages/bots/src/human.ts`) : sinon les recherches vidaient la réserve du grand pilleur,
+  qui ne nourrissait plus son armée avec son butin, et il perdait le tournoi contre le présent.
+
+## La mesure
+
+Robots `simulateHuman`, mêmes graines que les tests (graine 7, monde 27, place 4 ; graine 1,
+monde 11, place 3). « Avant » : la branche juste après la fusion de `main` (commit `cb358219`) ;
+« après » : ce changement. Puis neuf mondes (les huit de l'ADR 0142 et celui des tests).
+
+| Mesure                                            | Avant (g7 ; g1)   | Après (g7 ; g1)   | Après, neuf mondes        |
+| ------------------------------------------------- | ----------------- | ----------------- | ------------------------- |
+| Présent (10 connexions) : tout au rang 20         | J19 ; J19         | J22 ; J23         | J22 à J24                 |
+| Présent : sortie des eaux                         | J20 ; J21         | J23 ; J24         | J23 à J25                 |
+| Grand pilleur (6 pillages/j) : tout au rang 20    | J18 ; J18         | J24 ; J22         | J22 à J24                 |
+| Grand pilleur : sortie des eaux                   | J19 ; J19         | J25 ; J23         | J23 à J25                 |
+| Quatre connexions par jour : tout au rang 20      | J21 ; J21         | J20 ; J20         | J20 à J21                 |
+| Récolteur (aucun pillage) : tout au rang 20       | J21 ; J24         | J25 ; J26         | J24 à J26, ou jamais      |
+| Présent : connexions à court (sur 270)            | 7 ; 16            | 54 ; 38           | 25 à 54                   |
+| Présent : réserve pleine au retour, dès J10       | 41 ; 41 sur 180   | 5 ; 0 sur 180     | 0 à 37                    |
+| Présent : jours premier du classement (≥ J9)      | 8 ; 14            | 0 ; 3             | 0 à 10                    |
+| Présent : niveaux des recherches en fin           | 10 sur 10         | 14 à 15 sur 20    | 14 à 16                   |
+| Grand pilleur : niveaux des recherches            | 10 sur 10         | 15 à 16           | 15 à 16                   |
+| Quatre connexions : niveaux des recherches        | 9 à 10            | 12 à 13           | 12 à 15                   |
+| Part du héros dans l'attaque, au plus             | 16,9 % ; 19,0 %   | 24,2 % ; 25,0 %   | 25,0 % au plus            |
+| Présent : puissance à la fermeture                | 96 532 ; 120 197  | 120 172 ; 177 572 | 120 000 à 179 000         |
+| Grand pilleur : puissance à la fermeture          | 119 167 ; 123 115 | 182 185 ; 211 817 | 182 000 à 228 000         |
+| Récolteur : puissance à la fermeture              | 100 225 ; 106 947 | 137 632 ; 128 457 | 128 000 à 144 000         |
+| Présent : dépensé en recherches (sucre ; briques) | 0,19 M ; 0,54 M   | 3,2 M ; 6,5 M     | 3,1 à 4,3 M ; 6,3 à 8,7 M |
+
+Le joueur présent dépense maintenant en recherches environ le quart de ce qu'il récolte, au lieu
+de 2 %. Les accélérateurs se partagent : 222 sur les recherches, 374 sur les chantiers (122 et
+439 avant).
+
+## Les tests
+
+- `packages/core/src/hero-strength.test.ts` : la force aux trois places, le plafond avec les
+  trois recherches au niveau 20 et un Mégalodon au maximum (contre-épreuve : sans le plafond, deux
+  tests échouent), un héros faible non touché, une propriété sur des parties tirées au sort.
+- `packages/data/src/hero-research.test.ts`, `packages/server/src/hero-research.test.ts`
+  (l'ordre `research` accepte les trois recherches, refuse une inconnue).
+- `packages/core/src/births.test.ts` : les empreintes refaites ; avec les chiffres d'avant, le
+  code redonne exactement les anciennes.
+- `packages/bots/src/human.test.ts` et `packages/bots/mondes/saison.ts`, bornes revues :
+  présent 22 à 24 (inchangé dans les mondes) ; grand pilleur 21 à 24 (au lieu de 19 à 23) et
+  sortie 22 à 25 (au lieu de 20 à 24) ; récolteur au jour 25 au plus tôt et après le grand
+  pilleur (au lieu du jour 26) ; quatre connexions 19 à 23 (au lieu de 24 à 26) ; au plus 60
+  connexions à court sur 270 (au lieu de 45). Les bornes du pilleur, du récolteur et du joueur à
+  quatre connexions étaient déjà rouges après la fusion de `main`, avant ce changement.
+- `packages/bots/src/tournoi.test.ts` et `deplacements.test.ts` : verts, sans changer de seuil.
+- `packages/client/src/ui/TroopSummary.test.ts` : le joueur en crise a 450 chétognathes au lieu
+  de 400. La crise frappe plus fort qui est haut au classement ; avec les armées des organismes
+  simulés relevées, 400 ne le plaçaient plus assez haut pour que son gain passe sous zéro. Le
+  seuil du test ne change pas.
+
+## Ce qui n'est pas atteint, à dire au propriétaire
+
+- **Le joueur qui vient quatre fois par jour finit avant le joueur présent** (jour 20 ou 21
+  contre 22 à 24). Les coffres des tâches et du Noyau lui donnent autant de ressources et
+  d'accélérateurs ; il exprime moins de recherches (une par connexion), donc il en dépense moins,
+  et ses chantiers avancent aussi vite. Les recherches ne peuvent pas le retenir sans retenir
+  d'abord le présent. Pistes, à décider par le propriétaire : des coffres de tâches qui dépendent
+  du temps joué, des accélérateurs plafonnés par jour, ou accepter.
+- **Le grand pilleur ne finit plus avant le présent** (jour 22 à 24 contre 22 à 24) : son butin
+  paie une armée plus grosse et plus de recherches. Il garde la tête au classement et au tournoi.
+- **Le joueur présent est à court à une connexion sur cinq** (54 sur 270), presque toujours pour
+  une recherche de plus : c'est le grand poste de dépense voulu.
+- **La part du héros touche le plafond** (25 %) dans la plupart des mondes en fin de saison : les
+  recherches des héros servent surtout avant ce moment, et à un héros moins fort.
+
+## Conséquences
+
+- En pleine saison (règle C-16), rien n'est retiré : les niveaux déjà exprimés restent, les
+  trois recherches nouvelles commencent à 0, le prix des niveaux 1 à 10 monte (un niveau déjà
+  payé garde son prix).
+- L'écran : trois dessins (`glyphsEvolutions.ts`), la carte d'une place de l'équipe lit
+  `counted`. Reste à faire : une phrase « plafonné à 25 % » sur la carte du héros (clé de texte).
