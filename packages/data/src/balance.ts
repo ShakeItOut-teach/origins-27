@@ -59,10 +59,12 @@ export const BALANCE: Balance = BalanceSchema.parse({
   geneGrid: { rowTiers: [2, 8, 11], perRow: 2, price: { resource: "sugar", base: 20 } },
   research: {
     tier: 7,
-    // Les niveaux 6 à 10 sont les apprentissages poussés : il faut un Plasmide du même niveau.
-    maxLevel: 10,
+    // Il faut un Plasmide du même niveau que celui qu’on exprime. Vingt niveaux, chacun 50 % plus
+    // cher et 30 % plus long que le précédent (ADR 0145) : les recherches absorbent ce que donnent
+    // les coffres, et le joueur présent finit ses organites vers le jour 23.
+    maxLevel: 20,
     costGrowthPercent: 150,
-    timeGrowthPercent: 180,
+    timeGrowthPercent: 130,
   },
   evolutions: EVOLUTIONS,
   companion: {
@@ -149,7 +151,8 @@ export const BALANCE: Balance = BalanceSchema.parse({
     normal: { sugar: 80, bricks: 40, proteins: 6, energy: 2 },
     challenge: { sugar: 200, bricks: 100, proteins: 15, energy: 4 },
     challengeDraws: 2,
-    productionHours: 1,
+    // « Mettons 2h alors » (propriétaire, 19/12/2026, ADR 0145) : deux heures de production au moins.
+    productionHours: 2,
   },
   rivals: RIVALS,
   ocean: OCEAN,
@@ -172,15 +175,19 @@ export const BALANCE: Balance = BalanceSchema.parse({
         [21, 2800],
         [27, 3000],
       ],
+      // Les armées des organismes simulés suivent celles des joueurs : relevées du jour 9 à la fin
+      // avec les coffres, leurs accélérateurs et les recherches à vingt niveaux (ADR 0145). Le
+      // joueur présent était premier du classement 11 jours sur 19 ; il redevient « rarement la
+      // tête ».
       troops: [
         [1, 100],
         [4, 300],
-        [9, 2400],
-        [13, 3600],
-        [17, 5200],
-        [21, 10000],
-        [25, 11300],
-        [27, 12600],
+        [9, 3300],
+        [13, 7000],
+        [17, 12000],
+        [21, 14000],
+        [25, 15000],
+        [27, 16000],
       ],
       loot: [
         [1, 0],

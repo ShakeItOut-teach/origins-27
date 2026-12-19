@@ -221,7 +221,11 @@ export const RIVALS: Rivals = RivalsSchema.parse({
     stepSeconds: 240,
     /** Attraper la bulle pendant le combat : l'attaque frappe d'autant plus fort. */
     strikeAttackPercent: 25,
-    carryPerCell: 50,
+    /**
+     * 50 avant le 19/12/2026 ; 65 depuis les coffres et les recherches à vingt niveaux, pour que
+     * le grand pilleur finisse plus fort que le récolteur (ADR 0145, « faut piller et basta »).
+     */
+    carryPerCell: 65,
     restHours: 2,
     proteinWeight: 4,
     proteinSharePercent: 30,

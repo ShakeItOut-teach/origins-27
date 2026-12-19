@@ -399,7 +399,8 @@ export const HEROES = HeroRulesSchema.parse({
     precious: { percent: 8, essences: 7, boosts: 6 },
     exceptional: { percent: 2, essences: 10, boosts: 10 },
   },
-  // Proposition de Claude, à valider : jamais courant, un exceptionnel sur huit environ.
+  // Jamais courant, un exceptionnel sur huit environ : proposé par Claude, validé par le
+  // propriétaire le 19/12/2026 (« Les chances du coffre bonus me vont », ADR 0139).
   bonusRankPercent: { standard: 0, rare: 55, precious: 33, exceptional: 12 },
   nucleusChests: 10,
   guaranteedEvery: 100,

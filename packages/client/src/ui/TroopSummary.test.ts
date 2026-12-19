@@ -35,7 +35,10 @@ const html = (state: PlayerState) =>
 
 describe("l'en-tête du Centrosome : les cellules filles mangent-elles trop ?", () => {
   it("pendant la crise, il le dit dès que le gain net de sucre passe sous zéro (règle F-01)", () => {
-    const state = inCrisis(20, 400);
+    // 450 chétognathes (400 avant l'ADR 0145) : la crise frappe d'autant plus fort que le joueur
+    // est haut au classement ; avec les armées des organismes simulés relevées, 400 ne le placent
+    // plus assez haut pour que la crise fasse passer son gain sous zéro.
+    const state = inCrisis(20, 450);
     // L'entretien reste sous la production : seule la crise fait passer le gain sous zéro.
     expect(upkeepRate(state)).toBeLessThan(productionRate(state, "sugar"));
     expect(netRate(state, "sugar")).toBeLessThan(0);

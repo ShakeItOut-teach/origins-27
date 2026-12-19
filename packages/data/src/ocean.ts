@@ -176,9 +176,10 @@ export const OCEAN = {
     // Six heures de production nette d’un robot qui vient dix fois par jour, divisées par le
     // diamètre de la zone (journal, 03/12/2026 ; remesurées avec les coûts de RA-03, 08/12/2026 ;
     // zone 3, sucre : remesuré après le lot 3, 14/12/2026 ; zones 0 et 2, sucre : remesurés avec
-    // la grille des gènes, 15/12/2026, ADR 0112).
+    // la grille des gènes, 15/12/2026, ADR 0112 ; zone 0, briques : remesurées avec les coffres
+    // et les recherches à vingt niveaux, 19/12/2026, ADR 0145).
     perCell: [
-      { sugar: 76, bricks: 180 },
+      { sugar: 76, bricks: 270 },
       { sugar: 165, bricks: 420 },
       { sugar: 330, bricks: 795 },
       { sugar: 480, bricks: 1405 },

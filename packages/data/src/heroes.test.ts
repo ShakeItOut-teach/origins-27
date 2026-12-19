@@ -98,7 +98,7 @@ describe("les héros (ADR 0135)", () => {
     expect(ranks.map((rank) => rank.percent)).toEqual([70, 20, 8, 2]);
     expect(BALANCE.boost.minutes).toBe(60);
     expect(HEROES.nucleusChests).toBe(10);
-    expect(BALANCE.chests.productionHours).toBe(1);
+    expect(BALANCE.chests.productionHours).toBe(2);
     const broken = (chestRanks: object) =>
       HeroRulesSchema.safeParse({ ...HEROES, chestRanks }).success;
     const { standard, rare } = HEROES.chestRanks;
