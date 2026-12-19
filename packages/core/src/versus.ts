@@ -13,6 +13,7 @@ import { advance } from "./advance";
 import { attackTroops, defenseTroops, duelViews, line, partyDefense, side } from "./battle";
 import { humansBySlot } from "./crowd";
 import { trackDaily } from "./daily";
+import { duelDefenderEvent } from "./duel-events";
 import { awaitsDuel, bounceRaid } from "./escort";
 import { combatLossPercent, partyOf, partySize, spared, takeLosses } from "./hunt";
 import { partyCarry, reserveRoom } from "./loot";
@@ -471,18 +472,14 @@ export function resolveDuel(input: DuelInput): DuelResult {
   const attackerLost = partySize(attackerLosses);
   const defenderLost = partySize(defenderLosses);
   const rival = `o:${String(a.slot)}`;
-  const defenderEvent: GameEvent = won
-    ? {
-        type: "attackSuffered",
-        at: when,
-        rival,
-        sugar: taken.sugar,
-        bricks: taken.bricks,
-        proteins: taken.proteins,
-        troopsLost: defenderLost,
-        battle: asDefender,
-      }
-    : { type: "attackRepelled", at: when, rival, troopsLost: defenderLost, battle: asDefender };
+  const defenderEvent = duelDefenderEvent({
+    won,
+    at: when,
+    rival,
+    taken,
+    troopsLost: defenderLost,
+    battle: asDefender,
+  });
   const defended: PlayerState = {
     ...d,
     troops,
