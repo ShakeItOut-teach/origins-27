@@ -156,7 +156,6 @@ export function stainOf(stain: Stain): CSSProperties {
   return { "--slide-stain": `var(--slide-${stain})` } as CSSProperties;
 }
 
-/** Les zones de la carte, des Abysses à la terre ferme : chacune a sa lumière sous la lame. */
 /** Le lavis d'un organite changé : « d'origine » (`null`) l'efface. */
 export function withWash(look: SlideLook, id: OrganelleId, pigment: PigmentId | null): SlideLook {
   const kept = Object.entries(look.wash).filter(([one]) => one !== id);

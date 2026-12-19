@@ -108,9 +108,11 @@ ils s'arrêtent (F-16).
 Tous sur la nuit de la charte v3 :
 
 - **Le menu du noyau** : un panneau qui flotte (`--float`), des lignes séparées du filet. Échap et
-  Tab le ferment et rendent le focus au bouton qui l'a ouvert. Le noyau, la cellule et la case du
-  noyau dans le tableau disent qu'ils ouvrent un menu (`aria-haspopup`), s'il est ouvert
-  (`aria-expanded`) et leur touche (`aria-keyshortcuts`) (relecture du gardien, point 20).
+  Tab le ferment et rendent le focus au bouton qui l'a ouvert. Le noyau et la case du noyau
+  dans le tableau disent qu'ils ouvrent un menu (`aria-haspopup`), s'il est ouvert
+  (`aria-expanded`) et leur touche (`aria-keyshortcuts`) (relecture du gardien, point 20). La
+  cellule ne l'annonce pas : la toucher récolte, et seul le noyau ouvre le menu ; un lecteur
+  d'écran qui entendrait « menu » sur elle se tromperait d'action.
 - **Les réglages** (couleurs, fond) : un panneau sous le champ. Les quatre fonds, deux par rangée,
   montrent chacun leur teinte sur l'eau de la lame ; chacun est un bouton discret (G-10). Le
   nuancier est uni, sans dégradé (G-59).
