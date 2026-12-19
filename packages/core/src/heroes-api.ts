@@ -7,6 +7,7 @@ export {
   heroPercent,
   heroPower,
   heroSlotBonus,
+  heroStrengthPercent,
   levelUpCost,
   newHeroes,
   slotAccepts,
@@ -21,5 +22,6 @@ export {
 } from "./hero-chests";
 export type { ChestChance } from "./hero-chests";
 export { amberOf } from "./amber";
+export { heroArmyPercent, heroSlotBonusIn } from "./stats";
 export type { Heroes, OwnedHero } from "./types";
 export { HERO_ORDER_TYPES } from "./hero-orders";

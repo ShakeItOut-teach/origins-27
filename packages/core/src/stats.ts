@@ -1,6 +1,6 @@
 /** Valeurs dérivées de l'état : production, stockage, coûts, durées. Entiers uniquement. */
-import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
-import type { OrganelleId, ResourceId, StatId } from "@o27/data";
+import { BALANCE, HEROES, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
+import type { HeroSlot, OrganelleId, ResourceId, StatId } from "@o27/data";
 import { onLand } from "./apex";
 import { alliancePercent } from "./banners";
 import { symbiosomePercent } from "./buildings";
@@ -9,7 +9,7 @@ import { playerAnoxia } from "./events";
 import { drillPercent } from "./drills";
 import { evolutionPercent } from "./evolutions";
 import { lineagePercent } from "./genes";
-import { heroPercent } from "./heroes";
+import { heroPercent, heroSlotBonus } from "./heroes";
 import { earlyNucleusDuration, earlyNucleusPrice, isEarlyNucleusRank } from "./nucleus-price";
 import type { SugarBricks } from "./nucleus-price";
 import { anoxiaProof, pathPercent } from "./paths";
@@ -54,12 +54,12 @@ export function nucleusCap(state: PlayerState, organelle: OrganelleId): number {
 }
 
 /**
- * Les pourcentages apportés à une statistique, un par source : le Noyau, les lignées, les
- * évolutions exprimées, le compagnon (et le Symbiosome qui l'accueille), l'alliance, les pouvoirs militaires, les branches des 27
- * chemins, les héros en place (ADR 0135), chaque organite qui donne un bonus par niveau, chaque
- * mutation.
+ * Les pourcentages apportés à une statistique par toutes les sources sauf les héros : le Noyau,
+ * les lignées, les évolutions exprimées, le compagnon (et le Symbiosome qui l'accueille),
+ * l'alliance, les pouvoirs militaires, les branches des 27 chemins, chaque organite qui donne un
+ * bonus par niveau, chaque mutation.
  */
-function modifierParts(state: PlayerState, stat: StatId): number[] {
+function otherParts(state: PlayerState, stat: StatId): number[] {
   const parts = [
     nucleusPercent(state, stat),
     lineagePercent(state, stat),
@@ -69,7 +69,6 @@ function modifierParts(state: PlayerState, stat: StatId): number[] {
     alliancePercent(state, stat),
     drillPercent(state, stat),
     pathPercent(state, stat),
-    heroPercent(state, stat),
   ];
   for (const id of BONUS_ORGANELLES) {
     const effect = BALANCE.organelles[id].effect;
@@ -82,6 +81,65 @@ function modifierParts(state: PlayerState, stat: StatId): number[] {
     if (mutation.stat === stat) parts.push(mutation.percent);
   }
   return parts;
+}
+
+/** Les statistiques qui font la force de l'armée : la part des héros y est plafonnée. */
+const ARMY_STATS: ReadonlySet<StatId> = new Set<StatId>(["attack", "defense"]);
+
+/**
+ * La part des héros, plafonnée (propriétaire, 19/12/2026 : « le héros ne dépasse pas les 25% de la
+ * puissance de notre armée sans l'APEX »). Avec un plafond p (25), les héros ajoutent au plus
+ * (100 + les autres parts) × p / (100 − p), soit le tiers : dans la force finale (100 + toutes les
+ * parts), leur part est alors p % au plus. L'unité APEX du tournoi n'est pas une part : elle reste
+ * en dehors. Un malus des héros n'est jamais plafonné.
+ */
+function cappedHeroPart(hero: number, others: number): number {
+  if (hero <= 0) return hero;
+  const share = HEROES.maxArmySharePercent;
+  const limit = Math.max(0, Math.floor(((100 + others) * share) / (100 - share)));
+  return Math.min(hero, limit);
+}
+
+/** Ce que les héros en place ajoutent à une statistique, plafond compris, sachant les autres parts. */
+function heroPart(state: PlayerState, stat: StatId, others: readonly number[]): number {
+  const hero = heroPercent(state, stat);
+  if (!ARMY_STATS.has(stat)) return hero;
+  return cappedHeroPart(
+    hero,
+    others.reduce((sum, percent) => sum + percent, 0),
+  );
+}
+
+/** Les pourcentages apportés à une statistique, un par source, les héros (ADR 0135) compris. */
+function modifierParts(state: PlayerState, stat: StatId): number[] {
+  const others = otherParts(state, stat);
+  return [...others, heroPart(state, stat, others)];
+}
+
+/**
+ * Ce que les héros en place ajoutent vraiment à une statistique, en pour cent : renforcés par les
+ * recherches, puis plafonnés en attaque et en défense. C'est la part que lit `modifierPercent`.
+ */
+export function heroArmyPercent(state: PlayerState, stat: StatId): number {
+  return heroPart(state, stat, otherParts(state, stat));
+}
+
+/**
+ * Ce que le héros d'une place donne, pour l'écran : la statistique, sa force renforcée par la
+ * recherche de sa place (`percent`), et ce qui en compte vraiment une fois le plafond de l'armée
+ * appliqué (`counted`). `null` si la place est vide.
+ */
+export function heroSlotBonusIn(
+  state: PlayerState,
+  slot: HeroSlot,
+): { readonly stat: StatId; readonly percent: number; readonly counted: number } | null {
+  const hero = state.heroes[slot];
+  const owned = hero === null ? undefined : state.heroes.owned[hero];
+  if (hero === null || owned === undefined) return null;
+  const { stat, percent } = heroSlotBonus(hero, owned, slot, state);
+  // Ce que le plafond retire est retiré de la force de la place, jamais de son bonus propre.
+  const cut = Math.max(0, heroPercent(state, stat) - heroArmyPercent(state, stat));
+  return { stat, percent, counted: percent > 0 ? Math.max(0, percent - cut) : percent };
 }
 
 /**

@@ -6,6 +6,7 @@
  */
 import { HEROES, HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { HeroId, HeroRole, HeroSlot, StatId } from "@o27/data";
+import { evolutionPercent } from "./evolutions";
 import type { GameEvent, Heroes, OrderErrorCode, OwnedHero, PlayerState, Step } from "./types";
 
 type Outcome = Step | { readonly error: OrderErrorCode };
@@ -50,30 +51,56 @@ function mainStat(role: HeroRole, slot: HeroSlot): StatId {
   return slot === "offense" ? "attack" : "defense";
 }
 
-/** Ce que la force d'un héros donne à cette place : la statistique, et combien en pour cent. */
+/**
+ * La recherche qui renforce le héros de cette statistique (propriétaire, 19/12/2026) : la Férocité
+ * l'offensif, le Rempart le défensif, le Courant porteur celui de mouvement.
+ */
+const STRENGTH_STAT: Readonly<Partial<Record<StatId, StatId>>> = {
+  attack: "heroAttack",
+  defense: "heroDefense",
+  travelTime: "heroSpeed",
+};
+
+/** Ce que les recherches ajoutent à la force d'un héros qui renforce cette statistique, en %. */
+export function heroStrengthPercent(state: PlayerState, stat: StatId): number {
+  const strength = STRENGTH_STAT[stat];
+  return strength === undefined ? 0 : evolutionPercent(state, strength);
+}
+
+/**
+ * Ce que la force d'un héros donne à cette place : la statistique, et combien en pour cent. Avec
+ * la partie, la force est renforcée par la recherche de sa place ; sans elle, la force seule. Ce
+ * chiffre ne tient pas compte du plafond de l'armée (`heroSlotBonusIn` le donne).
+ */
 export function heroSlotBonus(
   hero: HeroId,
   owned: OwnedHero,
   slot: HeroSlot,
+  state?: PlayerState,
 ): { readonly stat: StatId; readonly percent: number } {
   const stat = mainStat(HEROES.heroes[hero].role, slot);
+  const grown = 100 + (state === undefined ? 0 : heroStrengthPercent(state, stat));
   const power = heroPower(hero, owned);
-  // Un héros de mouvement raccourcit les trajets d'une part de sa force.
+  // Un héros de mouvement raccourcit les trajets d'une part de sa force. Un seul arrondi, vers zéro.
   const percent =
     stat === "travelTime"
-      ? -Math.trunc((power * HEROES.movementPercent) / 1000)
-      : Math.trunc(power / 10);
+      ? -Math.trunc((power * HEROES.movementPercent * grown) / 100_000)
+      : Math.trunc((power * grown) / 1000);
   return { stat, percent };
 }
 
-/** Ce que les héros en place ajoutent à une statistique, en pour cent (entier). */
+/**
+ * Ce que les héros en place ajoutent à une statistique, en pour cent (entier) : leur force
+ * renforcée par les recherches, et leur bonus propre. Avant le plafond de l'armée, que
+ * `modifierPercent` applique (`heroArmyPercent`).
+ */
 export function heroPercent(state: PlayerState, stat: StatId): number {
   let total = 0;
   for (const slot of HERO_SLOTS) {
     const hero = state.heroes[slot];
     const owned = hero === null ? undefined : state.heroes.owned[hero];
     if (hero === null || owned === undefined) continue;
-    const bonus = heroSlotBonus(hero, owned, slot);
+    const bonus = heroSlotBonus(hero, owned, slot, state);
     if (bonus.stat === stat) total += bonus.percent;
     const unique = HEROES.heroes[hero].unique;
     if (unique.stat === stat) total += unique.percent;
