@@ -87,10 +87,12 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
   it("il est rarement à court au point de ne rien pouvoir lancer, et presque jamais sans rien à bâtir", () => {
     // Les accélérateurs des coffres (ADR 0139, de 1 h à 10 h selon le rang) finissent les chantiers
     // plus vite que la récolte ne les paie : 3 connexions à court sur 270 avant, 33 après (graine
-    // 7 ; 48 avec la graine 1), entre les jours 15 et 21. Il attend ses ressources, accélérateurs
-    // en poche ; une ressource de coffre à 3 h de production ne le ramènerait qu'à 11.
+    // 7 ; 48 avec la graine 1). Depuis l'ADR 0145, les recherches à vingt niveaux sont le grand
+    // poste de dépense voulu par le propriétaire (« ça fera utiliser des ressources ») : il y a
+    // presque toujours un niveau de plus à payer, et 54 connexions sur 270 le trouvent à court
+    // (25 à 54 dans neuf mondes), le plus souvent pour une évolution, avec un chantier en cours.
     const poor = report.days.reduce((sum, day) => sum + day.sessionsTooPoor, 0);
-    expect(poor).toBeLessThanOrEqual(45);
+    expect(poor).toBeLessThanOrEqual(60);
     // Dix connexions par jour : il reste presque toujours un chantier à lancer, tant que tout
     // n'est pas au rang 20. Une fois tout bâti, la fin de saison prend le relais (ADR 0109).
     const building = report.days.filter((day) => day.organellesMaxed < APEX_ORGANELLES.length);
@@ -98,18 +100,18 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(idle).toBeLessThanOrEqual(25);
   });
 
-  it("il a tous ses organites au rang 20 vers le jour 22, avant la fin de la saison (ADR 0139)", () => {
-    // Jour 26 avec l'ADR 0108 ; jour 22 (graine 7) et 23 (graine 1) avec les accélérateurs et les
-    // coffres du Noyau. Le propriétaire, le 19/12/2026 : « Je veux que le jeu finisse en 27 jours
-    // et las 23. S'ils finissent plus tôt ils feront juste une plus grosse armée et tant mieux pour
-    // les super actifs pilleurs. » Finir tôt est voulu ; la borne basse garde un garde-fou.
+  it("il a tous ses organites au rang 20 au jour 23, à un jour près (ADR 0141, ADR 0145)", () => {
+    // Jour 26 avec l'ADR 0108 ; jour 19 après la fusion des coffres (ADR 0139) et de l'ADR 0141 ;
+    // jour 22 (graine 7) avec les recherches à vingt niveaux qui absorbent ce que donnent les coffres
+    // (ADR 0145 ; 22 à 24 dans neuf mondes). Le propriétaire, le 19/12/2026 : « Je veux que le jeu
+    // finisse en 27 jours et las 23. »
     const done = report.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length);
-    expect(done?.day).toBeGreaterThanOrEqual(21);
+    expect(done?.day).toBeGreaterThanOrEqual(22);
     expect(done?.day).toBeLessThanOrEqual(24);
   });
 
   it("il prend pied sur la terre ferme avant la fin, dans les places hautes (ADR 0108, 12A)", () => {
-    // Tout au rang 20 vers le jour 22, sortie des eaux en 24 heures : l'APEX vers le jour 23.
+    // Tout au rang 20 au jour 22, sortie des eaux en 24 heures : l'APEX au jour 23 (ADR 0145).
     expect(report.milestones["sortie des eaux"]).toBeLessThanOrEqual(27);
     // Les organismes simulés ne sortent pas avant les meilleurs joueurs : il garde un vrai coffre.
     expect(apexPlace).toBeGreaterThanOrEqual(1);
@@ -226,22 +228,28 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
     expect(raider.closing.power * 100).toBeGreaterThan(farmer.closing.power * 125);
   });
 
-  it("le pilleur a tout au rang 20 vers le jour 21 (ADR 0139), le récolteur à la fin au plus tôt", () => {
+  it("le pilleur a tout au rang 20 vers le jour 23 (ADR 0145), le récolteur après lui", () => {
     const done = (days: typeof raider.days) =>
       days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
-    // Jours 24 (graines 7 et 1) avant les accélérateurs des coffres ; 21 et 20 après. « tant mieux
-    // pour les super actifs pilleurs » (propriétaire, 19/12/2026).
-    expect(done(raider.days)).toBeGreaterThanOrEqual(19);
-    expect(done(raider.days)).toBeLessThanOrEqual(23);
-    // Le récolteur n'y arrivait jamais ; avec les accélérateurs des coffres, le dernier jour (27).
-    expect(done(farmer.days) ?? SEASON_DAYS + 1).toBeGreaterThanOrEqual(26);
+    // Jours 24 (graines 7 et 1) avant les accélérateurs des coffres, 18 après la fusion de
+    // l'ADR 0141 ; 24 et 22 avec les recherches à vingt niveaux (22 à 24 dans neuf mondes) : son
+    // butin paie d'abord son armée, puis plus de recherches que le présent (ADR 0145). « tant
+    // mieux pour les super actifs pilleurs » (propriétaire, 19/12/2026).
+    expect(done(raider.days)).toBeGreaterThanOrEqual(21);
+    expect(done(raider.days)).toBeLessThanOrEqual(24);
+    // Le récolteur n'y arrivait jamais ; avec les coffres et les recherches, aux jours 25 et 26
+    // (ou jamais), toujours après le pilleur.
+    const farmed = done(farmer.days) ?? SEASON_DAYS + 1;
+    expect(farmed).toBeGreaterThanOrEqual(25);
+    expect(farmed).toBeGreaterThan(done(raider.days) ?? SEASON_DAYS);
   });
 
-  it("le grand pilleur prend pied vers le jour 22, parmi les dix premiers arrivés (12A)", () => {
+  it("le grand pilleur prend pied vers le jour 24, parmi les dix premiers arrivés (12A)", () => {
     // Ses mots : « Et les récompenses des premiers arrivés à l'avoir. » Jour 25 avant les
-    // accélérateurs des coffres, jour 22 après (graines 7 et 1, ADR 0139).
-    expect(raider.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(20);
-    expect(raider.milestones["sortie des eaux"]).toBeLessThanOrEqual(24);
+    // accélérateurs des coffres, 19 après la fusion de l'ADR 0141, 23 à 25 dans neuf mondes avec
+    // les recherches à vingt niveaux (ADR 0145).
+    expect(raider.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(22);
+    expect(raider.milestones["sortie des eaux"]).toBeLessThanOrEqual(25);
     expect(raiderPlace).toBeGreaterThanOrEqual(1);
     expect(raiderPlace).toBeLessThanOrEqual(10);
   });
@@ -258,10 +266,14 @@ describe("le joueur qui vient quatre fois par jour (ADR 0141)", () => {
     slot: 4,
   });
 
-  it("il a tout au rang 20 et sort des eaux avant la fermeture, après le joueur assidu", () => {
+  it("il a tout au rang 20 et sort des eaux avant la fermeture (ADR 0141, ADR 0145)", () => {
+    // Jours 24 à 26 avec l'ADR 0141 seul. Les coffres (ADR 0139) lui donnent autant d'accélérateurs
+    // et de ressources qu'au joueur assidu : jour 21 après la fusion, 20 à 21 dans neuf mondes
+    // avec les recherches à vingt niveaux, qu'il paie moins souvent (ADR 0145). Il finit donc
+    // avant le joueur assidu : question posée au propriétaire, signalée dans l'ADR 0145.
     const done = four.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
-    expect(done).toBeGreaterThanOrEqual(24);
-    expect(done).toBeLessThanOrEqual(26);
+    expect(done).toBeGreaterThanOrEqual(19);
+    expect(done).toBeLessThanOrEqual(23);
     expect(four.milestones["sortie des eaux"]).toBeLessThanOrEqual(27);
   });
 });

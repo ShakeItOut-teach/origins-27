@@ -378,6 +378,8 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     for (let more = 0; built === "started" && more < BALANCE.buildQueue.size; more++) {
       if (build(now) !== "started") break;
     }
+    // Les cellules filles avant les évolutions : le butin du pilleur nourrit d'abord son armée.
+    const moving = moveOrTrain(now, ready);
     const researched = ready ? "poor" : research(now);
     if (state.boosts > 0) {
       if (state.research !== null && state.research.endsAt - now > 20 * 60_000) {
@@ -386,7 +388,6 @@ export function simulateHuman(options: HumanOptions): HumanReport {
         send({ type: "useBoost", target: "construction" }, now);
       }
     }
-    const moving = moveOrTrain(now, ready);
     if (state.tier >= BALANCE.apex.tier && state.apex === null) send({ type: "leaveWater" }, now);
     if (state.tier >= 4 && !state.autoHarvest) send({ type: "setAutoHarvest", on: true }, now);
     if (moving) send({ type: "migrate" }, now);
