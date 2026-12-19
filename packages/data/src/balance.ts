@@ -147,6 +147,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     normal: { sugar: 80, bricks: 40, proteins: 6, energy: 2 },
     challenge: { sugar: 200, bricks: 100, proteins: 15, energy: 4 },
     challengeDraws: 2,
+    productionHours: 1,
   },
   rivals: RIVALS,
   ocean: OCEAN,

@@ -63,8 +63,16 @@ export {
   UnlockSchema,
 } from "./unlocks";
 export type { Unlock } from "./unlocks";
-export { HEROES, HERO_IDS, HERO_RARITIES, HERO_ROLES, HERO_SLOTS, HeroRulesSchema } from "./heroes";
-export type { HeroId, HeroRarity, HeroRole, HeroSlot } from "./heroes";
+export {
+  CHEST_RANKS,
+  HEROES,
+  HERO_IDS,
+  HERO_RARITIES,
+  HERO_ROLES,
+  HERO_SLOTS,
+  HeroRulesSchema,
+} from "./heroes";
+export type { ChestRank, HeroId, HeroRarity, HeroRole, HeroSlot } from "./heroes";
 export { PATHS, PathsSchema } from "./paths";
 export { GENE_ROWS } from "./gene-grid";
 export type { Paths } from "./paths";

@@ -243,6 +243,12 @@ const BalanceFields = z.strictObject({
       energy: positiveInt,
     }),
     challengeDraws: positiveInt,
+    /**
+     * Le sucre ou les briques d'un coffre de tâche ou de défi valent au moins ces heures de la
+     * production du joueur à l'ouverture (ADR 0139 : « Minimum une heure de production »). Les
+     * protéines et l'énergie, qui ne se produisent pas, gardent leur quantité fixe.
+     */
+    productionHours: positiveInt,
   }),
   rivals: RivalsSchema,
   ocean: OceanSchema,
