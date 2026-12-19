@@ -1,8 +1,8 @@
 import type { PigmentId } from "@o27/data";
-import { useEffect, useRef } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
 import type { SlotLook } from "../game/cellSlots";
 import { swatchColor } from "../game/pigment";
+import { useScrollHold } from "../game/scrollHold";
 import type { DragHandlers } from "../game/useSlideDrag";
 import { gravureUrl } from "../game/slideGravure";
 import type { Spot } from "../game/slideLayout";
@@ -30,26 +30,6 @@ interface Props {
   readonly handlers: DragHandlers;
   /** Un organite est-il soulevé ? Le doigt ne fait alors plus défiler la page. */
   readonly lifting: () => boolean;
-}
-
-/**
- * Le doigt qui glisse un organite soulevé ne fait pas défiler la page ; avant, si. Le navigateur
- * ne l'accepte que d'un écouteur posé avant le doigt, et déclaré actif (`passive: false`).
- */
-function useScrollHold(lifting: () => boolean) {
-  const ref = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const node = ref.current;
-    if (node === null) return;
-    const hold = (event: TouchEvent): void => {
-      if (lifting()) event.preventDefault();
-    };
-    node.addEventListener("touchmove", hold, { passive: false });
-    return () => {
-      node.removeEventListener("touchmove", hold);
-    };
-  }, [lifting]);
-  return ref;
 }
 
 /** Les flèches qui le font passer d'une case à la voisine. */

@@ -1,6 +1,7 @@
 import type { TextKey } from "@o27/data";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { KeyboardEvent, RefObject } from "react";
+import type { KeyboardEvent } from "react";
+import { useCloseAway } from "../game/closeAway";
 import { menuKey, menuSpot } from "../game/nucleusMenu";
 import type { MenuEntry } from "../game/nucleusMenu";
 import { translate } from "../game/text";
@@ -24,28 +25,6 @@ const LABELS: Readonly<Record<MenuEntry, TextKey>> = {
   stain: "slide.menu.stain",
   reset: "slide.menu.reset",
 };
-
-/** Ferme le menu quand le doigt touche ailleurs, quand la page défile ou change de taille. */
-function useCloseAway(menu: RefObject<HTMLDivElement | null>, onClose: () => void) {
-  const latest = useRef(onClose);
-  latest.current = onClose;
-  useEffect(() => {
-    const close = (): void => {
-      latest.current();
-    };
-    const away = (event: PointerEvent): void => {
-      if (!(event.target instanceof Node) || menu.current?.contains(event.target) !== true) close();
-    };
-    document.addEventListener("pointerdown", away, true);
-    window.addEventListener("scroll", close, { passive: true });
-    window.addEventListener("resize", close);
-    return () => {
-      document.removeEventListener("pointerdown", away, true);
-      window.removeEventListener("scroll", close);
-      window.removeEventListener("resize", close);
-    };
-  }, [menu]);
-}
 
 /**
  * Le petit menu du noyau (ADR 0137) : une feuille de papier posée sous le noyau, des entrées en
