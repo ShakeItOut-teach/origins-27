@@ -4,7 +4,7 @@ import { BALANCE } from "@o27/data";
 import type { TextKey } from "@o27/data";
 import { battleRuleNumbers } from "../game/battleRules";
 import { landWordKey } from "../game/eventNames";
-import { formatAmount, formatCount, translate } from "../game/text";
+import { formatAmount, formatCount, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
 
@@ -31,6 +31,8 @@ export function BattleDetail({ state, lang, report, names }: Props) {
   const n = (value: number): string => formatCount(value, lang);
   const battle = report.battle;
   const raid = battle.mine === "attacker";
+  const attack = battle.attacker.total;
+  const attackShare = Math.round((100 * attack) / Math.max(1, attack + battle.defender.total));
   const foeName = rivalName(state, report.who) || t("reports.someone");
   const taken = !report.won && !raid;
   const sides: readonly { id: "attacker" | "defender"; side: BattleSide }[] = [
@@ -39,6 +41,18 @@ export function BattleDetail({ state, lang, report, names }: Props) {
   ];
   return (
     <>
+      <div className="battle-scale" aria-hidden="true">
+        <span className="battle-scale-attack" style={{ width: `${String(attackShare)}%` }} />
+      </div>
+      <p className="battle-scale-legend" data-testid="battle-share">
+        <span>
+          {t("battle.attack")} {n(attack)} · {attackShare} %
+        </span>
+        <span>
+          {t("battle.defense")} {n(battle.defender.total)} · {100 - attackShare} %
+        </span>
+      </p>
+
       {sides.map(({ id, side }) => (
         <SideView key={id} {...{ id, side, t, n }} mine={id === battle.mine} land={onLand(state)}>
           {names !== undefined ? names[id] : id === battle.mine ? t("battle.you") : foeName}
@@ -54,8 +68,7 @@ export function BattleDetail({ state, lang, report, names }: Props) {
               .map((id) => (
                 <span key={id}>
                   <ResourceIcon id={id} />
-                  {taken ? "−" : "+"}
-                  {formatAmount(report[id], lang)}
+                  {formatSigned(taken ? -report[id] : report[id], lang)}
                 </span>
               ))}
           </p>
@@ -128,7 +141,7 @@ function SideView(props: {
                   </td>
                   <td>{Math.round((100 * total) / Math.max(1, side.total))} %</td>
                   <td className={entry.lost > 0 ? "is-lost" : ""}>
-                    {entry.lost > 0 ? `−${n(entry.lost)}` : "0"}
+                    {entry.lost > 0 ? t("amount.minus").replace("{n}", n(entry.lost)) : "0"}
                   </td>
                 </tr>
               );
@@ -142,14 +155,12 @@ function SideView(props: {
           {side.lines.map((entry, index) => {
             // La première ligne d'un camp sans cellules est son point de départ : sans signe.
             const start = index === 0 && side.troops.length === 0;
-            const sign = start ? "" : entry.value < 0 ? "−" : "+";
+            const value = n(Math.abs(entry.value));
+            const signed = entry.value < 0 ? "amount.minus" : "amount.plus";
             return (
               <li key={`${entry.key}-${String(index)}`} data-testid={`battle-line-${entry.key}`}>
                 <span>{lineLabel(t, entry, id, props.land)}</span>
-                <span>
-                  {sign}
-                  {n(Math.abs(entry.value))}
-                </span>
+                <span>{start ? value : t(signed).replace("{n}", value)}</span>
               </li>
             );
           })}

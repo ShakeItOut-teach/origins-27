@@ -31,35 +31,49 @@ autrement ; rien ne disparaît.
 ## Décision
 
 1. **La liste des récits** (`ui/JournalSheet.tsx`, `ui/JournalRow.tsx`) : un combat est une seule
-   ligne qu'on touche, avec le portrait d'en face (la vignette des rivaux, cerclée vert pour un
-   organisme simulé, corail pour un joueur, comme sur la carte), le titre, la sorte et l'heure, le
-   butin ou les pertes, et un point corail tant qu'il n'a pas été vu. Les onglets Tous, Combats et
+   ligne qu'on touche, avec le portrait d'en face (la vignette des rivaux à leur teinte de la
+   carte, ou le pictogramme de la proie, cerclé vert pour le monde, corail pour un joueur), le
+   titre, la sorte et l'heure, le butin ou les pertes (« 1 cellule perdue », accordé au nombre), et
+   un point corail tant qu'il n'a pas été vu. Ce « déjà vu » est figé par l'application à
+   l'ouverture de la page, avant qu'elle ne marque tout comme lu : la page, chargée à la demande,
+   le reçoit (`reportsOpening`, `game/reports-seen.ts`). Les onglets Tous, Combats et
    Récoltes, le filtre « seulement les rapports avec… », les récoltes regroupées et les
    demi-tours restent. La phrase d'introduction de la page s'en va : la liste se comprend seule.
-2. **Le récit** (`ui/StoryReader.tsx`, chargé à la demande) : quatre barres en haut, une planche
-   noire numérotée « Pl. I » à « Pl. IV », une légende de deux ou trois phrases dessous. Une
+2. **Le récit** (`ui/StoryReader.tsx`, chargé à la demande) : quatre barres en haut, un panneau
+   sombre de la charte v3 (`--panel`, pas la planche noire de l'Atlas) numéroté « Pl. I » à
+   « Pl. IV », une légende de deux ou trois phrases dessous. Une
    attaque, une chasse ou un raid : l'approche, le choc, la clé, le retour. Une défense, un
    Léviathan ou des renforts : l'approche, le choc, la clé, l'après. Chaque image avance seule
    après `--dur-story` (6 s), sauf si « réduire les animations » est demandé ou si le détail est
-   ouvert ; les flèches de la planche reculent et avancent, au doigt comme au clavier.
+   ouvert ; les flèches de l'image reculent et avancent, au doigt comme au clavier. Au bord du récit,
+   une flèche disparaît ; si elle avait le focus, l'autre le prend, et le focus ne quitte jamais la
+   fenêtre (F-12).
 3. **Tout vient du rapport, rien n'est inventé.** `game/story.ts` tire le récit du seul
    `Report.battle` : les sortes de cellules et leur nombre, les forces, les pertes, le butin, la
    réserve pleine, le lieu d'en face. La clé nomme la sorte qui pesait le plus, ou, en défense, ce
    que comptaient la membrane et la Paroi, et dit « sans elles, c'était perdu » seulement si le
    juge du combat du moteur (`battleAdvice`, ADR 0018) le confirme. Le récit ne parle jamais de
-   chance : il n'y en a pas.
-4. **Le détail chiffré**, replié sous la légende (`<details>`), est exactement la fiche de combat
-   d'avant (`ui/BattleDetail.tsx`, sortie de `ui/BattleSheet.tsx`) : les deux camps, chaque sorte
+   chance : il n'y en a pas. Les phrases s'accordent au nombre, par la règle de pluriel de la
+   langue (`pluralForm`) : « Votre cellule fille part », « Vos cellules filles partent ». La clé
+   est la même que celle du rapport entier (`game/battleKey.ts`) ; une attaque perdue y dit ce qui
+   manquait pour passer (l'écart plus un, car à égalité la garde tient), une seule fois.
+4. **Le détail chiffré**, replié sous la légende (`<details>`), est la fiche de combat d'avant
+   (`ui/BattleDetail.tsx`, sortie de `ui/BattleSheet.tsx`) : la part de chaque camp en pour cent
+   (`battle-share`), les deux camps, chaque sorte
    avec son nombre, sa force, sa part et ses pertes, les lignes ajoutées, les pertes en pour cent,
-   le butin, les règles du combat, et le lieu d'en face avec « Voir sur la carte ». Le fil de
-   l'alliance garde la fiche entière (`ui/BattleWindow.tsx` choisit).
-5. **La suite** (`ui/StoryNext.tsx`) : ce qui manquait, « Refaire » (le même ordre, refusé avec sa
+   le butin, les règles du combat, et le lieu d'en face avec « Voir sur la carte ». Seuls le verdict et
+   la clé n'y sont pas répétés : l'image et sa légende les disent. Seul un combat dont le joueur
+   garde le rapport se raconte (`ownReport`) ; un combat lu dans le fil de l'alliance, dont le
+   butin n'est pas connu, s'ouvre en fiche entière (`ui/BattleWindow.tsx` choisit), pour ne
+   jamais dire « sans butin » à tort.
+5. **La suite** (`ui/StoryNext.tsx`) : « Refaire », le seul bouton principal de la fenêtre
+   (« Voir sur la carte » y est discret, G-10), (le même ordre, refusé avec sa
    raison s'il ne peut pas partir), « Renforcer à la Pouponnière » après des pertes, et le filtre
    sur l'adversaire. Ce sont les actions de la fiche d'avant, aux mêmes repères de test.
 6. **La cellule du joueur n'est pas dessinée dans les images.** Elle appartient au lot Cellule ; le
    propriétaire a refusé la gravure du prototype. Le camp du joueur se voit à ses cellules filles
-   gravées (avec leur niveau, G-06) et, en défense, au pictogramme de la Paroi. La planche est
-   noire, sans quadrillage.
+   gravées (avec leur niveau, G-06) et, en défense, au pictogramme de la Paroi. L'image est un
+   panneau sombre, sans quadrillage.
 7. **La charte** : `--dur-story` (6 s, une image d'un récit) rejoint le tableau des durées ; G-05
    permet, dans l'image d'un récit, 64 px pour une cellule fille (80 sur un écran large), 96 px
    pour le portrait d'en face et la Paroi, 128 px pour la figure de la clé ; le tableau « où vit
@@ -84,6 +98,9 @@ Ces trois manques sont signalés, pas comblés : le récit ne les invente pas.
 
 ## Conséquences
 
+- `reports.text` (la phrase d'introduction) et `reports.missing` (dite désormais par la clé)
+  quittent les textes ; `battle.advice.troops` et `battle.advice.home` prennent une forme au
+  singulier et une au pluriel.
 - Le premier chargement s'allège : la liste des récits et le lecteur se chargent à la demande
   (`ui/OnDemandViews.tsx`, F-15).
 - `ui/BattleSheet.tsx` passe de 4 chemins et 44 lignes de fonction au-dessus des règles à zéro ;
@@ -93,6 +110,8 @@ Ces trois manques sont signalés, pas comblés : le récit ne les invente pas.
 ## Fichiers
 
 Dans `packages/client/src/` : `game/story.ts`, `game/storyText.ts`, `game/story.test.ts`,
+`game/battleKey.ts`, `game/reports-seen.ts`, `game/text.ts`, `ui/StoryFoeFace.tsx`,
+`ui/RivalVignette.tsx`, `ui/BattleFoeAt.tsx`, `ui/BattleWindow.test.ts`,
 `game/gesture-stats.ts`, `ui/StoryReader.tsx`, `ui/StoryReader.test.ts`, `ui/StoryPlate.tsx`,
 `ui/StoryScene.tsx`, `ui/StoryScene.css`, `ui/StoryNext.tsx`, `ui/Story.css`,
 `ui/BattleDetail.tsx`, `ui/BattleWindow.tsx`, `ui/BattleSheet.tsx`, `ui/JournalSheet.tsx`,
@@ -100,4 +119,4 @@ Dans `packages/client/src/` : `game/story.ts`, `game/storyText.ts`, `game/story.
 `ui/TabPages.tsx`, `App.tsx`, `theme/tokens.css`, et les tests `ui/JournalSheet.test.ts`,
 `ui/BattleFoeAt.test.ts`, `ui/ArrivalBand.test.ts`, `ui/PageHead.test.ts`.
 Dans `packages/data/src/` : `i18n/fr/stories.ts`, `i18n/en/stories.ts`, `i18n/fr.ts`,
-`i18n/en.ts`, `gestures.ts`. Et `docs/identite/charte.md`, `docs/regles/dette.json`.
+`i18n/en.ts`, `i18n/*/rivals.ts`, `i18n/*/comfort.ts`, `gestures.ts`. Et `docs/identite/charte.md`, `docs/regles/dette.json`.

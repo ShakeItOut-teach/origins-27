@@ -2,7 +2,18 @@ import { DAY_MS, createPlayer } from "@o27/core";
 import type { Battle, PlayerState, Report } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import type { BattleReport } from "./reportText";
-import { byCount, losesWithout, plateNumber, stepAt, storyFoe, storyOf, storySide } from "./story";
+import { reportsOpening } from "./reports-seen";
+import {
+  arrowToKeep,
+  byCount,
+  losesWithout,
+  ownReport,
+  plateNumber,
+  stepAt,
+  storyFoe,
+  storyOf,
+  storySide,
+} from "./story";
 import { lostCells, storyLines, storyWhen, troopList } from "./storyText";
 
 /** Le récit d'un combat (ADR 0144) : quatre images tirées du seul rapport, aucune invention. */
@@ -86,7 +97,7 @@ describe("le récit d'un combat", () => {
     const raid = report("raid", raidWon);
     const story = storyOf(state(), raid, raidWon);
     // 6 × 9 = 54 contre 4 × 12 = 48 : les porteuses pèsent le plus.
-    expect(story.decisive).toEqual({ troop: "carrier", value: 54, needed: true });
+    expect(story.decisive).toEqual({ troop: "carrier", count: 6, value: 54, needed: true });
     expect(story.lost).toBe(1);
     // 102 − 54 = 48, sous la garde de 62 : sans elles, c'était perdu.
     const lines = storyLines("fr", state(), raid, story, "key");
@@ -121,11 +132,12 @@ describe("le récit d'un combat", () => {
   it("l'approche nomme les cellules qui partent, ou celles qui arrivent", () => {
     const raid = report("raid", raidWon);
     const lines = storyLines("fr", state(), raid, storyOf(state(), raid, raidWon), "approach");
-    expect(lines[0]).toMatch(/^6 .+ et 4 .+ partent vers .+\.$/);
+    expect(lines[0]).toMatch(/^Vos cellules filles partent vers .+\.$/);
+    expect(lines[1]).toBe(`Noctiluque${NBSP}: 6 et Phagocyte${NBSP}: 4.`);
     const held = report("defense", defenseHeld);
     const story = storyOf(state(), held, defenseHeld);
     expect(storyLines("fr", state(), held, story, "approach")[0]).toMatch(
-      /envoie 4 .+ vers votre cellule\.$/,
+      /envoie ses cellules filles vers votre cellule\.$/,
     );
     // En face, des cellules simulées : on ne sait pas lesquelles.
     const unseen: Battle = { ...defenseHeld, attacker: { ...defenseHeld.attacker, troops: [] } };
@@ -182,10 +194,98 @@ describe("le récit d'un combat", () => {
     const foe = storyFoe(state(), raid, raidWon);
     expect(foe.camp).toBe("pve");
     expect(foe.seed).toBe("o:12");
+    expect(foe.prey).toBeNull();
     expect(storyFoe(state(), raid, raidWon).hue).toBe(foe.hue);
-    // Une proie n'a pas de teinte sur la carte : celle de son tempérament.
-    const hunt = report("hunt", raidWon, { who: "h:3" });
-    expect(storyFoe(state(), hunt, raidWon).hue).toBe(150);
+    // Une proie n'a pas de teinte sur la carte : son pictogramme, aucune teinte inventée.
+    const hunt = report("hunt", raidWon, { who: "h:10:20" });
+    expect(storyFoe(state(), hunt, raidWon)).toMatchObject({ hue: null, prey: "soft" });
+  });
+
+  it("une cellule seule s'accorde au singulier, en français comme en anglais (G-35)", () => {
+    const alone: Battle = {
+      ...raidWon,
+      attacker: {
+        ...raidWon.attacker,
+        troops: [{ troop: "hunter", count: 1, each: 12, strong: false, lost: 0 }],
+        total: 102,
+      },
+    };
+    const raid = report("raid", alone);
+    const fr = storyLines("fr", state(), raid, storyOf(state(), raid, alone), "approach");
+    expect(fr[0]).toMatch(/^Votre cellule fille part vers .+\.$/);
+    expect(fr[1]).toBe(`Phagocyte${NBSP}: 1.`);
+    const en = storyLines("en", state(), raid, storyOf(state(), raid, alone), "approach");
+    expect(en[0]).toMatch(/^Your daughter cell sets off towards .+\.$/);
+    // Contre-épreuve : plusieurs cellules, le pluriel revient.
+    const many = storyLines(
+      "en",
+      state(),
+      report("raid", raidWon),
+      storyOf(state(), report("raid", raidWon), raidWon),
+      "approach",
+    );
+    expect(many[0]).toMatch(/^Your daughter cells set off/);
+  });
+
+  it("la sorte décisive seule, et le conseil d'une seule cellule, au singulier", () => {
+    const pair: Battle = {
+      ...raidWon,
+      attacker: {
+        ...raidWon.attacker,
+        troops: [
+          { troop: "carrier", count: 1, each: 60, strong: false, lost: 0 },
+          { troop: "hunter", count: 4, each: 12, strong: false, lost: 0 },
+        ],
+        total: 108,
+      },
+    };
+    const raid = report("raid", pair);
+    const lines = storyLines("fr", state(), raid, storyOf(state(), raid, pair), "key");
+    expect(lines).toContain(
+      `Votre cellule «${NBSP}Noctiluque${NBSP}» compte pour 60 à elle seule.`,
+    );
+    expect(lines).toContain("Sans elle, c’était perdu.");
+    // Il manquait 1 de force à une attaque perdue : une seule cellule aurait suffi.
+    const short: Battle = {
+      ...raidWon,
+      attackerWon: false,
+      defender: { ...raidWon.defender, total: 102 },
+    };
+    const lost = report("raid", short, { won: false });
+    const advice = storyLines("fr", state(), lost, storyOf(state(), lost, short), "key");
+    expect(advice).toContain(
+      `Avec une cellule «${NBSP}Phagocyte${NBSP}» de plus, vous l’emportiez.`,
+    );
+    expect(advice.join(" ")).toContain("Il vous manquait 1 de force");
+  });
+
+  it("seul le rapport du joueur se raconte : un combat lu dans le fil n'invente pas de butin", () => {
+    const kept = report("raid", raidWon, { sugar: 3_000_000 });
+    const mine = state([kept]);
+    // Le fil de l'alliance refait le combat sans butin : on retrouve le vrai rapport.
+    const fromFeed = { ...kept, sugar: 0 };
+    expect(ownReport(mine, fromFeed)).toBe(kept);
+    // Contre-épreuve : un combat que le joueur ne garde pas ne se raconte pas.
+    expect(ownReport(mine, { ...kept, at: kept.at - 1 })).toBeNull();
+    expect(ownReport(state(), fromFeed)).toBeNull();
+  });
+
+  it("au bord du récit, l'autre flèche garde le focus (F-12)", () => {
+    expect(arrowToKeep("next", 1, 4)).toBe("next");
+    expect(arrowToKeep("next", 3, 4)).toBe("previous");
+    expect(arrowToKeep("previous", 2, 4)).toBe("previous");
+    expect(arrowToKeep("previous", 0, 4)).toBe("next");
+  });
+
+  it("le dernier vu d'avant la visite est figé à l'ouverture des Récits", () => {
+    const closed = { reading: false, before: 100 };
+    // La page s'ouvre : on garde le dernier vu de cet instant, avant qu'il ne soit marqué lu.
+    const opened = reportsOpening(closed, true, 300);
+    expect(opened).toEqual({ reading: true, before: 300 });
+    // Pendant la visite, le dernier vu avance (tout est lu) : l'ouverture ne bouge pas.
+    expect(reportsOpening(opened, true, 900)).toBe(opened);
+    // Contre-épreuve : la visite suivante repart du nouveau dernier vu.
+    expect(reportsOpening(reportsOpening(opened, false, 900), true, 900).before).toBe(900);
   });
 
   it("les planches se numérotent en chiffres romains, et on ne sort pas du récit", () => {

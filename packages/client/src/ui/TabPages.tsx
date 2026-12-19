@@ -35,6 +35,8 @@ interface Props {
   readonly lang: Lang;
   /** L'onglet et la rubrique ouverts ; la lame n'a pas de page ici, elle est dessinée dans App. */
   readonly place: Place;
+  /** Le dernier rapport vu avant cette visite des Récits : les plus récents sont nouveaux. */
+  readonly seen: number;
   /** Ce qui attend derrière chaque porte de Plus. */
   readonly waiting: Partial<Record<Rubric, Waiting>>;
   /** Une porte de Plus touchée : sa page s'ouvre. */
@@ -114,8 +116,8 @@ const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode
   contest: ({ state, lang }) => <ContestSheet state={state} lang={lang} onClose={stay} />,
   rivals: ({ state, lang, onOrder }) => <RivalsView state={state} lang={lang} onOrder={onOrder} />,
   defense: (props) => <Defense {...props} />,
-  reports: ({ state, lang, onOrder, onOpenOrganelle }) => (
-    <JournalSheet {...{ state, lang, onOrder, onOpenOrganelle }} onClose={stay} />
+  reports: ({ state, lang, onOrder, onOpenOrganelle, seen }) => (
+    <JournalSheet {...{ state, lang, onOrder, onOpenOrganelle, seen }} onClose={stay} />
   ),
   power: ({ state, lang }) => <RankingSheet state={state} lang={lang} onClose={stay} />,
   gazette: ({ state, lang }) => <GazetteSheet state={state} lang={lang} onClose={stay} />,

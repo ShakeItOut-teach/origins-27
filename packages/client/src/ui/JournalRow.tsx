@@ -8,7 +8,7 @@ import { formatAmount, formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon } from "./icons";
 import { LineIcon } from "./LineIcon";
-import { RivalVignette } from "./RivalVignette";
+import { StoryFoeFace } from "./StoryFoeFace";
 import { hasBattle, reportTitle, turnbackWhy } from "../game/reportText";
 import type { BattleReport } from "../game/reportText";
 
@@ -91,7 +91,7 @@ export function JournalRow({ state, lang, report, fresh = false, onRead, onFoe }
           }}
         >
           <span className={`story-row-face is-${foe.camp}`} aria-hidden="true">
-            <RivalVignette hue={foe.hue} seed={foe.seed} />
+            <StoryFoeFace foe={foe} />
           </span>
           {text}
           {mark}

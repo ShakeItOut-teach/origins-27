@@ -62,6 +62,7 @@ function tabPage(place: Place, arrival: OrganelleId | null): string {
       state: player(),
       lang: "fr",
       place,
+      seen: 0,
       waiting: {},
       onRubric: () => undefined,
       community: null,

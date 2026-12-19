@@ -114,7 +114,13 @@ export function StoryReader({ state, lang, report, onClose, ...actions }: Props)
               <LineIcon name="table" size={20} />
               {t("story.detail")}
             </summary>
-            <BattleFoeAt lang={lang} battle={report.battle} at={report.at} onClose={onClose} />
+            <BattleFoeAt
+              lang={lang}
+              battle={report.battle}
+              at={report.at}
+              onClose={onClose}
+              quiet
+            />
             <BattleDetail state={state} lang={lang} report={report} />
           </details>
           <StoryNext state={state} lang={lang} report={report} onClose={onClose} {...actions} />

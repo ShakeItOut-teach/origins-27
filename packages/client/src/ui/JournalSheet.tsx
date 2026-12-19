@@ -6,7 +6,6 @@ import { noteGesture } from "../game/gestures";
 import { foeReports, groupHarvests, inTab } from "../game/journal";
 import type { JournalEntry, JournalTab } from "../game/journal";
 import type { BattleReport } from "../game/reportText";
-import { readReportsSeen } from "../game/reports-seen";
 import { formatAway, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { JournalRow, ReportGains } from "./JournalRow";
@@ -20,26 +19,24 @@ const TABS: readonly JournalTab[] = ["all", "fights", "harvests"];
 interface Props extends Omit<StoryActions, "onFoe"> {
   readonly state: PlayerState;
   readonly lang: Lang;
+  /**
+   * L'instant du dernier rapport vu avant cette visite : ce qui est plus récent est « nouveau ».
+   * Figé par l'application à l'ouverture de la page, avant qu'elle ne marque tout comme lu.
+   */
+  readonly seen: number;
   readonly onClose: () => void;
-}
-
-/** L'instant du dernier rapport vu, avant cette visite : ce qui est plus récent est « nouveau ». */
-function seenBefore(): number {
-  return typeof window === "undefined" ? 0 : readReportsSeen(window.localStorage);
 }
 
 /**
  * Les Récits (ADR 0144) : attaques envoyées et subies, chasses, récoltes, du plus récent au plus
  * ancien. Un combat se touche, et son récit s'ouvre en quatre images.
  */
-export function JournalSheet({ state, lang, onClose, ...actions }: Props) {
+export function JournalSheet({ state, lang, seen, onClose, ...actions }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [tab, setTab] = useState<JournalTab>("all");
   // QV-05 : les rapports d'un seul rival, quand le joueur a touché son nom.
   const [foe, setFoe] = useState<string | null>(null);
   const [open, setOpen] = useState<BattleReport | null>(null);
-  // Lu une fois, à l'arrivée : la page marque tout comme lu en s'affichant (reports-seen).
-  const [seen] = useState(seenBefore);
   const reports = foe === null ? state.reports : foeReports(state.reports, foe);
   const entries = groupHarvests(reports.filter((report) => inTab(tab, report)));
   const onFoe = (id: string): void => {

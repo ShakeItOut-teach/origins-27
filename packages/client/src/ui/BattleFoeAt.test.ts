@@ -105,7 +105,7 @@ describe("la case de l'autre camp dans le rapport", () => {
     const shown = report({ ...fought, foeAt: { x: 12, y: -40 } });
     const state = player([shown, report(fought)]);
     const html = renderToStaticMarkup(
-      createElement(JournalSheet, { state, lang: "fr", onClose: noop }),
+      createElement(JournalSheet, { state, lang: "fr", seen: 0, onClose: noop }),
     );
     expect(html.match(/data-testid="journal-battle"/g)).toHaveLength(2);
     const story = storyOf(state, shown, shown.battle);

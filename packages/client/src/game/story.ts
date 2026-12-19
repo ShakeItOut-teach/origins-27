@@ -7,6 +7,8 @@
 import { battleAdvice, humansBySlot, seasonDay, seenOrganisms, visibleRivals } from "@o27/core";
 import type { Battle, BattleTroop, PlayerState, Report } from "@o27/core";
 import type { PreyKind, ReportKind, TroopId } from "@o27/data";
+import { hasBattle } from "./reportText";
+import type { BattleReport } from "./reportText";
 
 /** De quel côté le joueur a vécu le combat. */
 export type StorySide = "raid" | "hunt" | "defense" | "escort";
@@ -16,11 +18,15 @@ export type StoryStep = "approach" | "clash" | "key" | "return" | "after";
 /** Le monde (PVE) ou un autre joueur (PVP) en face : le code de la carte (charte, § 3). */
 export type StoryCamp = "pve" | "pvp";
 
-/** Le portrait de l'autre camp : celui du rival (`RivalVignette`), sa graine et sa teinte. */
+/**
+ * Le portrait de l'autre camp : celui du rival (`RivalVignette`), sa graine et sa teinte sur la
+ * carte ; une proie, son pictogramme. Sans teinte connue, le portrait prend celle de son camp.
+ */
 export interface StoryFoe {
   readonly seed: string;
-  readonly hue: number;
+  readonly hue: number | null;
   readonly camp: StoryCamp;
+  readonly prey: PreyKind | null;
 }
 
 export interface Story {
@@ -40,6 +46,7 @@ export interface Story {
   /** En attaque : la sorte qui a pesé le plus, et si sans elle l'attaque échouait. */
   readonly decisive: {
     readonly troop: TroopId;
+    readonly count: number;
     readonly value: number;
     readonly needed: boolean;
   } | null;
@@ -65,13 +72,6 @@ const STEPS: Readonly<Record<StorySide, readonly StoryStep[]>> = {
   defense: ["approach", "clash", "key", "after"],
   escort: ["approach", "clash", "key", "after"],
 };
-
-/**
- * La teinte d'une proie ou d'une bête, qui n'en ont pas sur la carte : un simple décor du
- * portrait, fixé par son tempérament. Jamais une couleur de l'interface.
- */
-const PREY_HUES: Readonly<Record<PreyKind, number>> = { soft: 150, aggressive: 12, fleeing: 200 };
-const BEAST_HUE = 222;
 
 /** Le côté du joueur dans ce combat. */
 export function storySide(report: Report, battle: Battle): StorySide {
@@ -104,7 +104,12 @@ function decisiveOf(battle: Battle, won: boolean): Story["decisive"] {
   }
   if (best === null) return null;
   const value = best.count * best.each;
-  return { troop: best.troop, value, needed: won && losesWithout(battle, value) };
+  return {
+    troop: best.troop,
+    count: best.count,
+    value,
+    needed: won && losesWithout(battle, value),
+  };
 }
 
 /** Ce que la membrane et la Paroi ont compté dans la défense du joueur. */
@@ -123,16 +128,28 @@ export function storyFoe(state: PlayerState, report: Report, battle: Battle): St
   if (ocean !== null) {
     const slot = Number(ocean[1]);
     const human = humansBySlot(state).get(slot);
-    if (human !== undefined) return { seed, hue: human.hue, camp: "pvp" };
+    if (human !== undefined) return { seed, hue: human.hue, camp: "pvp", prey: null };
     const organism = seenOrganisms(state, seasonDay(state, state.now)).find(
       (found) => found.slot === slot,
     );
-    if (organism !== undefined) return { seed, hue: organism.hue, camp: "pve" };
+    if (organism !== undefined) return { seed, hue: organism.hue, camp: "pve", prey: null };
   }
   const rival = visibleRivals(state.worldSeed, state.slot).find((found) => found.id === report.who);
-  if (rival !== undefined) return { seed, hue: rival.hue, camp: "pve" };
-  const prey = battle.kind;
-  return { seed, hue: prey === null ? BEAST_HUE : PREY_HUES[prey], camp: "pve" };
+  if (rival !== undefined) return { seed, hue: rival.hue, camp: "pve", prey: null };
+  // Une proie, une bête : pas de teinte sur la carte, seulement leur sorte.
+  return { seed, hue: null, camp: "pve", prey: battle.kind };
+}
+
+/**
+ * Le rapport du joueur lui-même pour ce combat, s'il le garde : seul lui sait le butin et les
+ * pertes. Un combat lu dans le fil de l'alliance n'en a pas ; il ne se raconte pas, il se lit
+ * en entier (ADR 0144), pour ne jamais dire « sans butin » d'un combat dont on ignore le butin.
+ */
+export function ownReport(state: PlayerState, report: Report): BattleReport | null {
+  const own = state.reports.find(
+    (kept) => kept.at === report.at && kept.kind === report.kind && kept.who === report.who,
+  );
+  return own !== undefined && hasBattle(own) ? own : null;
 }
 
 /** Le récit d'un rapport qui porte son combat. */
@@ -169,4 +186,16 @@ export function plateNumber(index: number): string {
 /** L'image suivante ou précédente, sans sortir du récit. */
 export function stepAt(index: number, count: number): number {
   return Math.max(0, Math.min(count - 1, index));
+}
+
+export type StoryArrow = "previous" | "next";
+
+/**
+ * La flèche qui garde le focus quand l'image change : la même, sauf au bord du récit, où elle
+ * disparaît et où l'autre la remplace. Le focus ne sort jamais de la fenêtre (règle F-12).
+ */
+export function arrowToKeep(held: StoryArrow, index: number, count: number): StoryArrow {
+  if (held === "next" && index >= count - 1) return "previous";
+  if (held === "previous" && index <= 0) return "next";
+  return held;
 }

@@ -1,11 +1,11 @@
 import type { BattleTroop, Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
-import { formatAmount, formatCount, translate } from "../game/text";
+import { formatCount, formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { Story, StoryStep } from "../game/story";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { ResourceIcon, TroopIcon } from "./icons";
-import { RivalVignette } from "./RivalVignette";
+import { StoryFoeFace } from "./StoryFoeFace";
 import "./StoryScene.css";
 
 interface Props {
@@ -34,7 +34,7 @@ function Troops({ troops, big = false }: { troops: readonly BattleTroop[]; big?:
 function Foe({ story, big = false }: { story: Story; big?: boolean }) {
   return (
     <span className={`story-foe is-${story.foe.camp}${big ? " is-big" : ""}`}>
-      <RivalVignette hue={story.foe.hue} seed={story.foe.seed} />
+      <StoryFoeFace foe={story.foe} />
     </span>
   );
 }
@@ -91,8 +91,7 @@ function Loot({ lang, report, taken }: { lang: Lang; report: Report; taken: bool
       {found.map((id) => (
         <span key={id}>
           <ResourceIcon id={id} />
-          {taken ? "−" : "+"}
-          {formatAmount(report[id], lang)}
+          {formatSigned(taken ? -report[id] : report[id], lang)}
         </span>
       ))}
     </span>
@@ -100,7 +99,7 @@ function Loot({ lang, report, taken }: { lang: Lang; report: Report; taken: bool
 }
 
 /**
- * Une image du récit (ADR 0144) : sur la planche noire, les deux camps posés là où en est
+ * Une image du récit (ADR 0144) : sur un panneau sombre, les deux camps posés là où en est
  * l'histoire. Ce qui est dit est dans la légende ; l'image est muette pour un lecteur d'écran.
  */
 export function StoryScene({ lang, report, story, step }: Props) {

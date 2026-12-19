@@ -547,7 +547,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   dans une liste, 20 px dans un texte (ADR 0107) ; dans une armée où combat un APEX, deux fois
   moins : 16, 12 et 10 px (ADR 0116). L'APEX en unité prend les tailles d'une cellule fille. La
   gravure d'un organite sur la lame prend la taille de sa case de la grille (ADR 0134). Dans l'image
-  d'un récit, sur la planche noire, une cellule fille prend 64 px (80 sur un écran large), le
+  d'un récit, sur son panneau sombre, une cellule fille prend 64 px (80 sur un écran large), le
   portrait d'en face et la Paroi 96 px, la figure de la clé 128 px (ADR 0144). —
   _Machine, à construire._
 - **G-06 — Toujours un niveau visible.** Ce qui a un niveau le porte sur son icône : une étiquette

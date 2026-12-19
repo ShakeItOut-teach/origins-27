@@ -1,6 +1,6 @@
 /*
  * Les récits (ADR 0144) : un rapport de combat en quatre images, jouées comme des histoires.
- * La fenêtre est la nuit ; l'image, la planche noire où sont posés les deux camps, gravés. Un seul
+ * La fenêtre est la nuit ; l'image, un panneau sombre où sont posés les deux camps, gravés. Un seul
  * filet, aucun cadre dans un cadre (G-46, G-49). Chargé avec le récit, hors du premier chargement.
  */
 .story-veil {
@@ -90,14 +90,14 @@
   text-transform: uppercase;
 }
 
-/* L'image : la planche noire, le filet de l'issue (vert gagné, corail perdu, doublé d'un mot). */
+/* L'image : un panneau de la charte v3, le filet de l'issue (vert gagné, corail perdu, doublé d'un mot). */
 .story-plate {
   position: relative;
   height: 340px;
   overflow: hidden;
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--plate);
+  background: var(--panel);
 }
 
 .story-plate.is-won {
@@ -112,7 +112,7 @@
   position: absolute;
   top: var(--space-3);
   right: var(--space-3);
-  color: var(--bone);
+  color: var(--text-soft);
   font-family: var(--font-number);
   font-size: var(--font-size-2);
   font-weight: 500;
@@ -130,7 +130,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--bone);
+  color: var(--icon);
   cursor: pointer;
 }
 
@@ -202,19 +202,11 @@
   gap: var(--space-2);
 }
 
-.story-missing,
 .story-refusal {
   flex-basis: 100%;
   margin: 0;
-  font-size: var(--font-size-2);
-}
-
-.story-missing {
-  color: var(--coral);
-}
-
-.story-refusal {
   color: var(--text-soft);
+  font-size: var(--font-size-2);
 }
 
 @media (min-width: 900px) {

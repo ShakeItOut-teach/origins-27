@@ -1,5 +1,5 @@
 /*
- * L'image d'un récit (ADR 0144) : les deux camps posés sur la planche noire, gravés, à la place
+ * L'image d'un récit (ADR 0144) : les deux camps posés sur un panneau sombre, gravés, à la place
  * où en est l'histoire. Les cellules filles prennent 64 px, la figure de la clé 128 px (G-05, la
  * taille d'une gravure dans un récit). Ce qui bouge ne fait bouger que `transform` (G-54).
  */
@@ -10,7 +10,7 @@
 }
 
 .story-scene .glyph {
-  --glyph-paper: var(--plate);
+  --glyph-paper: var(--panel);
   --glyph-shade: var(--plate-shadow);
   --glyph-wash-opacity: 0.6;
   --glyph-prussian: var(--plate-prussian);
@@ -54,25 +54,33 @@
   flex: none;
   border: 2px solid var(--pve);
   border-radius: 50%;
+  color: var(--pve-text);
 }
 
 .story-foe.is-pvp {
   border-color: var(--pvp);
+  color: var(--pvp-text);
 }
 
-.story-foe .rival-vignette {
+.story-foe .rival-vignette,
+.story-foe .icon-prey {
   display: block;
   width: 96px;
   height: 96px;
 }
 
-.story-foe.is-big .rival-vignette {
+.story-foe .icon-prey {
+  padding: var(--space-5);
+}
+
+.story-foe.is-big .rival-vignette,
+.story-foe.is-big .icon-prey {
   width: 128px;
   height: 128px;
 }
 
 .story-foe .rival-vignette-plate {
-  fill: var(--plate);
+  fill: var(--panel);
 }
 
 .story-foe .rival-vignette-ring {

@@ -85,6 +85,12 @@ export function formatOrdinal(place: number, lang: Lang): string {
   return translate(lang, key).replace("{n}", String(place));
 }
 
+/** La forme d'un nom ou d'un verbe pour ce nombre, selon la règle de pluriel de la langue. */
+export function pluralForm(n: number, lang: Lang): "one" | "other" {
+  const rule = new Intl.PluralRules(lang === "fr" ? "fr-FR" : "en-GB");
+  return rule.select(n) === "one" ? "one" : "other";
+}
+
 /** Un nombre entier (une force, un nombre de cellules), écrit à la façon de la langue. */
 export function formatCount(value: number, lang: Lang): string {
   return Math.round(value).toLocaleString(lang === "fr" ? "fr-FR" : "en-GB");

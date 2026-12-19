@@ -363,7 +363,7 @@ export function App({
   const hit = state.now - hitAt < ALARM_FLASH_MS;
   const alarm = screenAlarm(warning !== null, strikeSoon, hit) === "thin";
   // Les rapports affichés sont lus : l'appareil s'en souvient.
-  const newReports = useNewReports(state.reports, {
+  const { fresh: newReports, before: seenReports } = useNewReports(state.reports, {
     reading: readsReports(here),
     now: state.now,
     shown: news.cardShown,
@@ -546,6 +546,7 @@ export function App({
           state={state}
           lang={lang}
           place={here}
+          seen={seenReports}
           waiting={rubricWaiting}
           onRubric={(rubric) => {
             go(tabOfRubric(rubric), rubric);
@@ -697,8 +698,7 @@ export function App({
           {battle !== null && (
             <BattleWindow
               report={battle}
-              names={battleNames}
-              {...{ state, lang, onOpenOrganelle: openOrganelle }}
+              {...{ state, lang, onOpenOrganelle: openOrganelle, names: battleNames }}
               onOrder={(order) => store.send(order).ok}
               onClose={() => {
                 setBattle(null);

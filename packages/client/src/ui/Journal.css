@@ -49,20 +49,27 @@
   flex: none;
   border: 2px solid var(--pve);
   border-radius: 50%;
+  color: var(--pve-text);
 }
 
 .story-row-face.is-pvp {
   border-color: var(--pvp);
+  color: var(--pvp-text);
 }
 
-.story-row-face .rival-vignette {
+.story-row-face .rival-vignette,
+.story-row-face .icon-prey {
   display: block;
   width: 40px;
   height: 40px;
 }
 
+.story-row-face .icon-prey {
+  padding: var(--space-2);
+}
+
 .story-row-face .rival-vignette-plate {
-  fill: var(--plate);
+  fill: var(--night);
 }
 
 .story-row-face .rival-vignette-ring {
