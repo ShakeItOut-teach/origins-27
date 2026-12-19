@@ -1,0 +1,31 @@
+import type { frSlide } from "../fr/slide";
+
+/** Textes anglais : la lame de la cellule. Mêmes clés que `fr/slide.ts`, vérifiées par le compilateur. */
+export const enSlide = {
+  "slide.label": "Your cell’s slide",
+  "slide.organelle": "{o}, level {n}",
+  "slide.organelleNew": "{o}, to build",
+  "slide.arrange": "Arrange",
+  "slide.done": "Done",
+  "slide.hint": "Touch an organelle, or drag it, to move it or change its wash.",
+  "slide.picked": "{o}: touch a free place.",
+  "slide.freeSpot": "Free place",
+  "slide.color": "Wash",
+  "slide.colorOf": "The wash of {o}",
+  "slide.colorOriginal": "Original",
+  "slide.stain": "Ground",
+  "slide.stainTitle": "The ground of the slide",
+  "slide.stain.plain": "No stain",
+  "slide.stain.gram": "Gram violet",
+  "slide.stain.methylene": "Methylene blue",
+  "slide.stain.eosin": "Eosin",
+  "slide.reset": "Put back in order",
+  "slide.view": "Cell view",
+  "slide.view.world": "Slide",
+  "slide.view.table": "Table",
+  "slide.next": "Next step",
+  "slide.next.build": "Build: {o}",
+  "slide.next.upgrade": "Upgrade: {o}, level {n}",
+  "slide.table": "Your organelles",
+  "slide.table.queued": "{n} queued",
+} as const satisfies Record<keyof typeof frSlide, string>;

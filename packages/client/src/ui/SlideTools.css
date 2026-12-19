@@ -1,0 +1,50 @@
+/* Les outils du mode Arranger (ADR 0134), chargés à la demande (règle F-15) : une feuille de papier
+   sous la lame. */
+.slide-tools {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper) var(--paper-grain);
+  color: var(--ink);
+}
+
+.slide-hint {
+  margin: 0;
+  font-size: var(--font-size-3);
+}
+
+.slide-tool-row,
+.slide-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.slide-tool-row .button,
+.button.slide-stain-pick {
+  min-width: 0;
+}
+
+.button.slide-stain-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.button.slide-stain-pick[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.slide-swatch {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--slide-ground);
+}

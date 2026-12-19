@@ -1,0 +1,76 @@
+import { MICRO, applyOrder, createPlayer, levelDuration } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { ORGANELLE_IDS } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import { buildProgress, nextStep } from "./slideSteps";
+import { isOrganelleOpen } from "./unlock";
+
+const RICH = { sugar: 1e7 * MICRO, bricks: 1e7 * MICRO, proteins: 1e7 * MICRO } as const;
+
+function player(tier: number, rich = true): PlayerState {
+  const base = createPlayer(1, 0, 1000);
+  return { ...base, tier, resources: rich ? { ...base.resources, ...RICH } : base.resources };
+}
+
+describe("le chantier vivant (ADR 0134) : la gravure s'encre au rythme du minuteur", () => {
+  it("rien en chantier : pas de progression", () => {
+    expect(buildProgress(player(1), "mitochondrion")).toBeNull();
+  });
+
+  it("à mi-chemin du minuteur, la moitié ; au bout, tout ; jamais hors de 0 à 1", () => {
+    const base = player(1);
+    const total = levelDuration(base, "mitochondrion", 1);
+    const at = (left: number) =>
+      buildProgress(
+        {
+          ...base,
+          construction: {
+            organelle: "mitochondrion",
+            toLevel: 1,
+            endsAt: base.now + left,
+            helped: false,
+          },
+        },
+        "mitochondrion",
+      );
+    expect(at(total / 2)).toBeCloseTo(0.5);
+    expect(at(0)).toBe(1);
+    expect(at(-5000)).toBe(1);
+    expect(at(total * 3)).toBe(0);
+    // Un autre organite n'est pas en chantier.
+    expect(buildProgress(base, "vacuole")).toBeNull();
+  });
+});
+
+describe("le prochain pas : une seule carte, l'amélioration utile", () => {
+  it("propose un organite que le moteur accepterait maintenant, le plus bas d'abord", () => {
+    const state = player(4);
+    const step = nextStep(state);
+    expect(step).not.toBeNull();
+    if (step === null) return;
+    const type = state.organelles[step.id] === 0 ? "build" : "upgrade";
+    expect(applyOrder(state, { type, organelle: step.id }, state.now).ok).toBe(true);
+    for (const id of ORGANELLE_IDS) {
+      if (!isOrganelleOpen(id, state.tier)) continue;
+      const kind = state.organelles[id] === 0 ? "build" : "upgrade";
+      if (applyOrder(state, { type: kind, organelle: id }, state.now).ok) {
+        expect(state.organelles[id]).toBeGreaterThanOrEqual(step.toLevel - 1);
+      }
+    }
+  });
+
+  it("dit « Construire » pour un organite pas encore bâti, et le niveau qu'il atteindra", () => {
+    const state = player(4);
+    const step = nextStep(state);
+    expect(step?.build).toBe(state.organelles[step?.id ?? "nucleus"] === 0);
+    expect(step?.toLevel).toBe(state.organelles[step?.id ?? "nucleus"] + 1);
+  });
+
+  it("rien de possible (rien pour payer) : la carte se tait", () => {
+    expect(nextStep(player(4, false))).toBeNull();
+  });
+
+  it("au palier 0, aucun organite n'est ouvert : rien à proposer", () => {
+    expect(nextStep(player(0))).toBeNull();
+  });
+});

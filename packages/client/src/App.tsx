@@ -45,9 +45,9 @@ import { noteMove } from "./game/noteMove";
 import { strikeNoteKey } from "./game/eventNames";
 import { ALARM_FLASH_MS, screenAlarm } from "./game/attack";
 import {
-  isAlliancePart,
   moveTo,
   onSlide,
+  readsFeeds,
   readsReports,
   rubricsOf,
   rubricsWaiting,
@@ -67,7 +67,7 @@ import { ApexNote } from "./ui/ApexNote";
 import { bannerLabel } from "./game/banner";
 import { BattleSheet } from "./ui/BattleSheet";
 import type { BattleReport } from "./game/reportText";
-import { BuildQueue } from "./ui/BuildQueue";
+import { CellStage } from "./ui/CellStage";
 import { CellSlots } from "./ui/CellSlots";
 import { canAfford } from "./game/afford";
 import { OrganelleOpener } from "./game/organelleOpener";
@@ -322,8 +322,7 @@ export function App({
   // Les fils d'alliance : lus quand on regarde l'alliance, ou les rivaux depuis l'océan.
   const { feeds, refresh: refreshFeeds } = useFeeds(
     community,
-    isAlliancePart(here.rubric) ||
-      ((here.rubric === "rivals" || here.tab === "stories") && state.tier >= BALANCE.ocean.tier),
+    readsFeeds(here, state.tier >= BALANCE.ocean.tier),
   );
   // Les chemins vers un bâtiment (ADR 0125) : le toucher mène à sa page, sous son bandeau
   // d'arrivée, ou à sa fiche ; la fiche s'ouvre sur la cellule, depuis n'importe quelle page.
@@ -333,8 +332,7 @@ export function App({
     setSelected(null);
     setAdvancedOpen(false);
     // Le compagnon est dans Héros ; les autres recherches, sous la lame (ADR 0134).
-    if (next === "companion") go("heroes", next);
-    else go("cell", next);
+    go(next === "companion" ? "heroes" : "cell", next);
   };
   // Les tutos (ADR 0068) : un tuto commence quand rien d'autre n'est ouvert.
   const sheetOpen =
@@ -623,41 +621,38 @@ export function App({
           />
         )}
 
-        <section
-          className={`lens lens-cell${newborn ? " is-newborn" : ""}${slideShown ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
+        <CellStage
+          state={state}
+          lang={lang}
+          shown={slideShown}
+          onPick={arrived.touch}
+          onOpen={openOrganelle}
+          onUnqueue={() => {
+            store.send({ type: "unqueue" });
+          }}
         >
-          {!slideShown && (
-            <button
-              type="button"
-              className="lens-back"
-              aria-label={t("tabs.backToCell")}
-              data-testid="lens-back"
-              onClick={() => {
-                go("cell");
-              }}
-            />
-          )}
-          <CellCanvas scene={scene} label={t("label.cell")} onTap={tap} lang={lang} />
-          <span className="scale-bar" aria-hidden="true">
-            10 µm
-          </span>
-          {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
-          <CellSlots state={state} lang={lang} onPick={arrived.touch} />
-        </section>
-        {slideShown && (
-          <>
-            <p className="lens-caption" data-testid="cell-caption">
-              {t("label.cellFigure")}
-            </p>
-            <BuildQueue
-              state={state}
-              lang={lang}
-              onUnqueue={() => {
-                store.send({ type: "unqueue" });
-              }}
-            />
-          </>
-        )}
+          <section
+            className={`lens lens-cell${newborn ? " is-newborn" : ""}${slideShown ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
+          >
+            {!slideShown && (
+              <button
+                type="button"
+                className="lens-back"
+                aria-label={t("tabs.backToCell")}
+                data-testid="lens-back"
+                onClick={() => {
+                  go("cell");
+                }}
+              />
+            )}
+            <CellCanvas scene={scene} label={t("label.cell")} onTap={tap} lang={lang} />
+            <span className="scale-bar" aria-hidden="true">
+              10 µm
+            </span>
+            {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
+            <CellSlots state={state} lang={lang} onPick={arrived.touch} />
+          </section>
+        </CellStage>
 
         {tabs.length > 1 && (
           <TabBar

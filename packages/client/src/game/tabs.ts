@@ -253,6 +253,15 @@ export function moveTo(
   return { place, memory: { ...memory, [place.tab]: place.rubric }, gestures };
 }
 
+/**
+ * Les fils d'alliance se lisent quand on regarde l'alliance, ou, une fois l'océan ouvert, les
+ * rivaux et les récits (ADR 0134).
+ */
+export function readsFeeds(place: Place, ocean: boolean): boolean {
+  if (isAlliancePart(place.rubric)) return true;
+  return ocean && (place.rubric === "rivals" || place.tab === "stories");
+}
+
 /** Les rapports se lisent dans leur rubrique : l'ouvrir les marque comme lus. */
 export function readsReports(place: Place): boolean {
   return place.tab === "stories" && place.rubric === "reports";

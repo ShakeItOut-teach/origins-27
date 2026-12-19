@@ -28,6 +28,7 @@ import { frRanks } from "./fr/ranks";
 import { frLand } from "./fr/land";
 import { frTournament } from "./fr/tournament";
 import { frGenes } from "./fr/genes";
+import { frSlide } from "./fr/slide";
 
 export const fr = {
   ...frCell,
@@ -56,6 +57,7 @@ export const fr = {
   ...frLand,
   ...frTournament,
   ...frGenes,
+  ...frSlide,
 } as const;
 
 export type TextKey = keyof typeof fr;

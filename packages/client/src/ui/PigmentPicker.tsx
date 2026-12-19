@@ -12,6 +12,8 @@ interface Props {
   /** Le pigment marqué comme pris : celui de la cellule, ou celui proposé à la naissance. */
   readonly picked: PigmentId | null;
   readonly onPick: (pigment: PigmentId) => void;
+  /** Le titre du nuancier ; par défaut, « Votre teinte » (la cellule). */
+  readonly title?: string;
 }
 
 /**
@@ -19,13 +21,13 @@ interface Props {
  * Une pastille est un bouton de 44 px ; celle qui est prise porte le double filet, et
  * `aria-pressed` le dit (règle F-11).
  */
-export function PigmentPicker({ lang, picked, onPick }: Props) {
+export function PigmentPicker({ lang, picked, onPick, title }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const label = useId();
   return (
     <div className="pigments" role="group" aria-labelledby={label}>
       <p className="pigments-label" id={label}>
-        {t("pigment.label")}
+        {title ?? t("pigment.label")}
       </p>
       <ul className="pigments-row">
         {PIGMENT_IDS.map((id) => (

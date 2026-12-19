@@ -14,6 +14,7 @@ import {
   moveTo,
   onSlide,
   placeIn,
+  readsFeeds,
   readsReports,
   rubricsWaiting,
   waitingLabel,
@@ -267,6 +268,15 @@ describe("passer d'un onglet à l'autre", () => {
     expect(readsReports({ tab: "stories", rubric: "reports" })).toBe(true);
     expect(readsReports({ tab: "stories", rubric: "defense" })).toBe(false);
     expect(readsReports(home)).toBe(false);
+  });
+
+  it("les fils d'alliance : l'alliance toujours ; les rivaux et les récits, l'océan ouvert", () => {
+    expect(readsFeeds({ tab: "more", rubric: "chat" }, false)).toBe(true);
+    expect(readsFeeds({ tab: "map", rubric: "rivals" }, false)).toBe(false);
+    expect(readsFeeds({ tab: "map", rubric: "rivals" }, true)).toBe(true);
+    expect(readsFeeds({ tab: "stories", rubric: "defense" }, true)).toBe(true);
+    expect(readsFeeds({ tab: "more", rubric: "power" }, true)).toBe(false);
+    expect(readsFeeds(home, true)).toBe(false);
   });
 });
 

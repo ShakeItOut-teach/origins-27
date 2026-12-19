@@ -1,0 +1,85 @@
+/*
+ * La lame de microscope (ADR 0134) : la planche noire, teintée de la coloration choisie, cerclée
+ * du double filet ; l'étiquette de papier porte le nom latin ; dessous, le champ quadrillé d'une
+ * cellule de comptage (6 × 6 cases), la cellule vivante sur les 4 × 4 du milieu, les organites
+ * gravés sur les cases du tour.
+ */
+.slide {
+  position: relative;
+  width: min(100%, 560px);
+  padding: var(--space-2);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--slide-ground);
+  box-shadow: var(--shadow-big);
+  color: var(--bone);
+}
+
+/* Ailleurs que sur la lame, elle ne prend aucune place ; la cellule y garde son rang (app.css). */
+.slide.is-away {
+  position: fixed;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+
+.slide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+/* L'étiquette collée sur le verre : papier patiné, filet d'encre, le nom latin à la plume. */
+.slide-tag {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--paper) var(--paper-grain);
+  color: var(--ink);
+  line-height: 1.1;
+}
+
+.slide-species {
+  overflow: hidden;
+  font-style: italic;
+  font-weight: 600;
+  font-size: var(--font-size-4);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.slide-zone {
+  color: var(--ink-soft);
+  font-size: var(--font-size-1);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Le champ : le bord de la lamelle, et le quadrillage de comptage. */
+.slide-field {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1.5px solid var(--slide-line);
+  background: var(--slide-grid);
+}
+
+/* La cellule vivante, sur les 4 × 4 cases du milieu. Ailleurs, elle garde ses règles (app.css). */
+.slide .lens:not(.is-aside) {
+  position: absolute;
+  top: calc(100% / 6);
+  left: calc(100% / 6);
+  width: calc(100% * 4 / 6);
+  margin: 0;
+}
+
+/* Le bouton Arranger, à côté de l'étiquette : sa largeur, pas celle d'un bouton de page. */
+.slide-head .button {
+  flex: none;
+  min-width: 0;
+  padding: 0 var(--space-3);
+}
