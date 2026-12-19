@@ -149,9 +149,13 @@
 /*
  * La bactérie qui file, posée à sa place exacte : un coup de flagelle de 12° d'un côté puis de
  * l'autre, elle file tête en avant en pâlissant, et trois bulles montent derrière elle
- * (`tuto-swim`, `tuto-bubble`, `theme/motion.css`). Rien ne grossit ; rien ne capte un toucher.
+ * (`tuto-swim`, `tuto-bubble`, `theme/motion.css`), de l'encre qu'elle avait au repos
+ * (`--tuto-swim-ink`, lue sur l'élément touché : le bleu de la planche sur la cellule). Rien ne
+ * grossit ; rien ne capte un toucher.
  */
 .tuto-swim {
+  --tuto-swim-ink: var(--prussian);
+
   position: fixed;
   z-index: var(--layer-tuto);
   width: var(--tuto-guide-size);
@@ -184,7 +188,7 @@
 .tuto-swim-cell::after {
   --tuto-guide-shape: var(--tuto-guide);
 
-  background: var(--prussian);
+  background: var(--tuto-swim-ink);
 }
 
 .tuto-swim-bubble {
@@ -193,7 +197,7 @@
   left: 55%;
   width: 6px;
   height: 6px;
-  border: 1px solid var(--prussian);
+  border: 1px solid var(--tuto-swim-ink);
   border-radius: 50%;
   background: var(--paper);
   opacity: 0;

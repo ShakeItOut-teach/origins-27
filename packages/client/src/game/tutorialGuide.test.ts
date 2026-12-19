@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MAX_SWIMS, addSwim, endSwim, guideSpot } from "./tutorialGuide";
 import type { Swim } from "./tutorialGuide";
 
-const swim = (id: number, element: string): Swim<string> => ({ id, element, x: 0, y: 0 });
+const swim = (id: number, element: string): Swim<string> => ({ id, element, ink: "", x: 0, y: 0 });
 
 describe("le guide du tuto qui file (ADR 0137)", () => {
   it("part de sa place exacte : le coin intérieur de l'élément plus la place que lui donne sa feuille", () => {

@@ -17,10 +17,12 @@ export interface Spot {
   readonly y: number;
 }
 
-/** Une nage à l'écran : d'où elle part, et l'élément dont le guide s'est absenté. */
+/** Une nage à l'écran : d'où elle part, de quelle encre, et l'élément dont le guide s'est absenté. */
 export interface Swim<E> extends Spot {
   readonly id: number;
   readonly element: E;
+  /** L'encre du guide au repos (`--tuto-guide-ink`), vide si l'élément n'en dit rien. */
+  readonly ink: string;
 }
 
 /**

@@ -61,9 +61,21 @@ describe("le guide du tuto (ADR 0137)", () => {
     }
   });
 
+  it("il file de l'encre qu'il avait au repos : le bleu de la planche sur la cellule", () => {
+    const css = sheet("./TutorialLayer.css");
+    expect(css).toMatch(/\.tuto-swim-cell::after \{[^}]*background: var\(--tuto-swim-ink\);/);
+    expect(css).toMatch(/\.tuto-swim-bubble \{[^}]*border: 1px solid var\(--tuto-swim-ink\);/);
+  });
+
+  it("le réglage pris pendant une nage : le guide reparaît aussitôt à sa place (G-53)", () => {
+    expect(sheet("../theme/motion.css")).toMatch(
+      /\[data-tuto-ring\]\[data-tuto-ring\]\[data-tuto-swim\]::after \{\s*opacity: 1;/,
+    );
+  });
+
   it("« réduire les animations » : il ne file pas (G-53)", () => {
     expect(sheet("../theme/motion.css")).toMatch(
-      /@media \(prefers-reduced-motion: reduce\) \{\s*\.tuto-swim \{\s*display: none;\s*\}\s*\}/,
+      /@media \(prefers-reduced-motion: reduce\) \{\s*\.tuto-swim \{\s*display: none;\s*\}/,
     );
   });
 });

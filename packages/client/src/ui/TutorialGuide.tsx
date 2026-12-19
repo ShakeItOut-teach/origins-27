@@ -1,10 +1,19 @@
 import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { reducedMotion } from "../game/motion";
 import { FRAME } from "../game/tutorialFrame";
 import { SWIM, addSwim, endSwim, guideSpot } from "../game/tutorialGuide";
 import type { Swim, SwimsAfter } from "../game/tutorialGuide";
 
 type Swims = readonly Swim<Element>[];
+
+type SwimStyle = CSSProperties & Readonly<Partial<Record<"--tuto-swim-ink", string>>>;
+
+/** Sa place, et l'encre qu'il avait au repos quand l'élément en donne une. */
+function swimStyle(swim: Swim<Element>): SwimStyle {
+  const place = { left: swim.x, top: swim.y };
+  return swim.ink === "" ? place : { ...place, "--tuto-swim-ink": swim.ink };
+}
 
 /** Où se tient le guide de l'élément touché, lu dans sa feuille (`ui/TutorialLayer.css`). */
 function spotOf(framed: Element, event: PointerEvent) {
@@ -37,7 +46,8 @@ export function TutorialGuide() {
       const framed = event.target.closest(`[${FRAME}]`);
       if (framed === null) return;
       next.current += 1;
-      const swim = { id: next.current, element: framed, ...spotOf(framed, event) };
+      const ink = getComputedStyle(framed).getPropertyValue("--tuto-guide-ink").trim();
+      const swim = { id: next.current, element: framed, ink, ...spotOf(framed, event) };
       framed.setAttribute(SWIM, "");
       settle(addSwim(swims.current, swim));
     };
@@ -51,7 +61,7 @@ export function TutorialGuide() {
     <span
       key={swim.id}
       className="tuto-swim"
-      style={{ left: swim.x, top: swim.y }}
+      style={swimStyle(swim)}
       aria-hidden="true"
       data-testid="tuto-swim"
     >

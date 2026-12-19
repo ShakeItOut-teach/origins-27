@@ -34,10 +34,11 @@ passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) ra
   d'un toucher, elle reste, et « Passer » avec elle ;
   son icône porte l'étape (« 2 / 3 »). L'objectif porte, en légende, « Chap. II · Objectif »
   et les gestes qui restent (● ○, ou « 3 / 10 »), puis l'objectif en une ligne et « Passer ».
-- **Le cadre et la main** (ADR 0092). L'élément à toucher porte lui-même son cadre : un
+- **Le cadre et le guide** (ADR 0092, ADR 0137). L'élément à toucher porte lui-même son cadre : un
   double filet épais de bleu de Prusse, qui respire doucement (son encre pâlit puis revient) ;
-  sur la planche noire, le bleu de la planche. Une petite main, détourée de papier, est collée
-  au bouton, le doigt dessus. Cadre et main défilent avec l'élément : rien n'est mesuré pour
+  sur la planche noire, le bleu de la planche. Une petite bactérie gravée, détourée de papier,
+  est posée sur le bouton, la tête là où il faut toucher ; touchée, elle file en laissant trois
+  bulles, puis reparaît si l'élément est encore à toucher. Cadre et guide défilent avec l'élément : rien n'est mesuré pour
   les dessiner, ils ne peuvent ni traîner ni passer sur l'en-tête. Ils ne captent aucun
   toucher : tout l'écran reste jouable, sans voile. Rien ne clignote ni ne grossit, et
   « Réduire les animations » laisse le cadre fixe (charte, § 8). Quand l'élément visé n'est
