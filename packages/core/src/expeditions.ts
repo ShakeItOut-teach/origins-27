@@ -9,7 +9,7 @@ import type { Deposit } from "./ocean";
 import { capacity } from "./stats";
 import type { ResourceId } from "@o27/data";
 import type { Expedition, GameEvent, OrderErrorCode, PlayerState, Step } from "./types";
-import { placeOffer, visiblePlaces } from "./world";
+import { cancelReturnMs, placeOffer, refundedEnergy, visiblePlaces } from "./world";
 
 type Outcome =
   | { readonly state: PlayerState; readonly events: readonly GameEvent[] }
@@ -39,6 +39,23 @@ export function sendExpedition(state: PlayerState, placeId: string): Outcome {
       },
     },
     events: [{ type: "expeditionSent", at: state.now, place: placeId, returnsAt }],
+  };
+}
+
+/** Rappeler la récolte en cours : l'énergie est rendue, le filament rentre à vide. */
+export function cancelExpedition(state: PlayerState): Outcome {
+  const expedition = state.expedition;
+  if (expedition === null || expedition.cancelled) return { error: "noExpedition" };
+  const returnsAt =
+    state.now + cancelReturnMs(expedition.startedAt, expedition.returnsAt, state.now);
+  return {
+    state: {
+      ...state,
+      // L'énergie est rendue tout de suite ; le filament, lui, met un instant à rentrer.
+      energy: refundedEnergy(state.energy, expedition.energy),
+      expedition: { ...expedition, returnsAt, cancelled: true },
+    },
+    events: [{ type: "expeditionCancelled", at: state.now, returnsAt }],
   };
 }
 

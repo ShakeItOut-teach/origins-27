@@ -9,7 +9,7 @@ import { rewardOrder } from "./chests";
 import { drill } from "./drills";
 import { trackDaily } from "./daily";
 import { eventCovers, findEvent } from "./events";
-import { gather, sendExpedition } from "./expeditions";
+import { cancelExpedition, gather, sendExpedition } from "./expeditions";
 import { leviathanBeaten, leviathanKind, leviathanOffer } from "./leviathan";
 import { releaseCompanion, shareGene } from "./companion";
 import { research } from "./evolutions";
@@ -132,22 +132,6 @@ function upgrade(state: PlayerState, organelle: OrganelleId): Outcome {
   const blocked = upgradeBlock(state, organelle, level);
   if (blocked !== null) return { error: blocked };
   return startConstruction(state, organelle, level + 1);
-}
-
-function cancelExpedition(state: PlayerState): Outcome {
-  const expedition = state.expedition;
-  if (expedition === null || expedition.cancelled) return { error: "noExpedition" };
-  const returnsAt =
-    state.now + cancelReturnMs(expedition.startedAt, expedition.returnsAt, state.now);
-  return {
-    state: {
-      ...state,
-      // L'énergie est rendue tout de suite ; le filament, lui, met un instant à rentrer.
-      energy: refundedEnergy(state.energy, expedition.energy),
-      expedition: { ...expedition, returnsAt, cancelled: true },
-    },
-    events: [{ type: "expeditionCancelled", at: state.now, returnsAt }],
-  };
 }
 
 function sendHunt(
