@@ -57,19 +57,23 @@ export function helpChapters(tier: number, memory: TutorialMemory): HelpChapter[
   });
 }
 
+/** Les tutos ouverts pas encore faits, sauf celui qui se joue déjà. Un tuto passé reste à faire. */
+export function helpLeft(tier: number, session: TutorialSession): TutorialId[] {
+  const running = session.running?.id ?? null;
+  return TUTORIALS.filter(
+    (tutorial) =>
+      isTierOpen(tutorialChapter(tutorial), tier) &&
+      !session.memory.done.has(tutorial.id) &&
+      tutorial.id !== running,
+  ).map((tutorial) => tutorial.id);
+}
+
 /**
  * La pastille garance de la bouée (l'aide) : les tutos ouverts pas encore faits, sauf celui qui se joue
  * déjà. Un tuto passé compte : il reste à faire.
  */
 export function helpWaiting(tier: number, session: TutorialSession): Waiting {
-  const running = session.running?.id ?? null;
-  const count = TUTORIALS.filter(
-    (tutorial) =>
-      isTierOpen(tutorialChapter(tutorial), tier) &&
-      !session.memory.done.has(tutorial.id) &&
-      tutorial.id !== running,
-  ).length;
-  return { count, tone: "alert" };
+  return { count: helpLeft(tier, session).length, tone: "alert" };
 }
 
 /** Le geste compté quand une question s'ouvre (règle C-17). */
