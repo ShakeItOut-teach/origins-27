@@ -4898,7 +4898,7 @@ delete from public.mesures_heros;
 -- sienne ni aux plus récentes ; les lignes partent aussi avec leur saison ; personne ne les lit
 -- ni ne les écrit sans le serveur.
 reset role;
-do $
+do $$
 declare
   alice constant uuid := '00000000-0000-4000-8000-00000000000a';
   bob constant uuid := '00000000-0000-4000-8000-00000000000b';
@@ -4992,12 +4992,12 @@ begin
   end if;
   delete from public.saisons z where z.id in (s_ancienne, s_recente);
 end;
-$;
+$$;
 
 -- Ni un joueur ni un visiteur ne lit les mesures ou n'appelle ces fonctions sans le serveur.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","role":"authenticated"}';
-do $
+do $$
 begin
   begin
     perform count(*) from public.mesures_reserve;
@@ -5015,10 +5015,10 @@ begin
   exception when insufficient_privilege then null;
   end;
 end;
-$;
+$$;
 set local role anon;
 set local request.jwt.claims = '{"role":"anon"}';
-do $
+do $$
 begin
   begin
     perform count(*) from public.mesures_reserve;
@@ -5031,7 +5031,7 @@ begin
   exception when insufficient_privilege then null;
   end;
 end;
-$;
+$$;
 
 -- Le plan (règle B-12) : les mesures d'une saison se lisent par la clé.
 reset role;
@@ -5042,7 +5042,7 @@ from public.saisons z,
 on conflict do nothing;
 analyze public.mesures_reserve;
 set local enable_seqscan = off;
-do $
+do $$
 declare
   s bigint;
 begin
@@ -5058,7 +5058,7 @@ begin
     'order by v.saison, v.mesure limit 100', s),
     'mesures_reserve', 'mesures_reserve_pkey');
 end;
-$;
+$$;
 set local enable_seqscan = on;
 delete from public.mesures_reserve;
 
