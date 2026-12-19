@@ -1,7 +1,8 @@
 # ADR 0135 — Les décisions du propriétaire : les héros, leurs coffres et l'ambre
 
 Date : 2026-12-19 · État : accepté ; l'effacement des niveaux de l'Emballeur et de
-l'Estomac, en attente ici (partie 6), est fait par l'ADR 0136. Décisions du propriétaire du
+l'Estomac, en attente ici (partie 6), est fait par l'ADR 0136. L'écran des héros, la Limule
+en attaque et trois points validés le 19/12 sont l'ADR 0139. Décisions du propriétaire du
 19/12/2026, prises dans la conversation de la session qui coordonne la refonte. Les chiffres
 marqués « à valider » sont des propositions de Claude, pas des décisions du propriétaire.
 
@@ -79,16 +80,17 @@ place ou l'une des deux : « non c"est un choix parmis les héros ».
 
 | Rareté     | Héros                                 | Rôle                            |
 | ---------- | ------------------------------------- | ------------------------------- |
-| Commun     | Ammonite, Limule, Bothriolepis        | défense                         |
+| Commun     | Ammonite, Limule, Bothriolepis        | défense, **attaque**, défense   |
 | Peu commun | Cœlacanthe, Tiktaalik, Archelon       | mixte, mixte, défense           |
 | Rare       | Hélicoprion, Ichtyosaure, Plésiosaure | attaque, **mouvement**, attaque |
 | Épique     | Dunkleosteus, Basilosaurus            | attaque, **mouvement**          |
 | Légendaire | Liopleurodon, Mosasaure               | attaque                         |
 | Mythique   | Mégalodon                             | attaque                         |
 
-Les identifiants sont `heros-<nom>` (`packages/data/src/heroes.ts`). Le choix des quatorze animaux,
-des rôles et des deux héros de mouvement (l'Ichtyosaure, le Basilosaurus) est de Claude : **à
-valider**.
+Les identifiants sont `heros-<nom>` (`packages/data/src/heroes.ts`). Le choix des quatorze animaux
+et des rôles est de Claude : **à valider**. Les deux héros de mouvement (l'Ichtyosaure, le
+Basilosaurus) sont validés par le propriétaire le 19/12 (« OK »), et la Limule devient un héros
+d'attaque à sa demande (« oui ») : ADR 0139.
 
 - Place offensive : un héros d'attaque, mixte ou de mouvement. Place défensive : un héros de
   défense, mixte ou de mouvement. Un héros n'occupe qu'une place. Pas de troisième place.
@@ -135,7 +137,9 @@ après un défilement.
 
 « Les PNJ ne nous attaquent pas a priori » : dans le jeu, les proies ne se battent pas, les
 organismes simulés (`incoming.ts`, `attackBy`) attaquent un peu, et les autres espèces humaines
-attaquent par duel (`versus.ts`). L'ambre suit cet ordre, du moins au plus (**à valider**) :
+attaquent par duel (`versus.ts`). L'ambre suit cet ordre, du moins au plus. L'ambre selon la
+source, 30 contre un joueur et 15 pour un pillage, est validée par le propriétaire le 19/12
+(« ok », ADR 0139) ; les autres chiffres du tableau restent **à valider** :
 
 | Adversaire                         | Victoire (pillage / défense) | Une ambre par … cellules tuées |
 | ---------------------------------- | ---------------------------- | ------------------------------ |
@@ -265,7 +269,8 @@ Peu commun prennent les pertes, les trajets et la réserve (test `heroes.test.ts
 
 **Question ouverte pour le propriétaire.** Les trois Commun sont des héros de défense : un
 nouveau joueur n'a pas de héros offensif avant son premier Peu commun (vers le 70ᵉ coffre), alors
-qu'il a demandé « un héros défensif et un offensif ».
+qu'il a demandé « un héros défensif et un offensif ». **Réponse du 19/12** : la Limule devient
+un héros d'attaque (« oui », ADR 0139).
 
 ## Conséquences
 
