@@ -158,9 +158,14 @@
   --dur-clash: 1.6s;
   --dur-loss: 0.9s;
 
-  /* La lame (ADR 0134) : la cellule posée sur une lame de microscope, sur la planche noire. Le
-     quadrillage d'une cellule de comptage : un filet couleur d'os à chaque case de la grille
-     (6 × 6), un trait fin au quart. */
+  /* La lame (ADR 0134) : la cellule posée sur une lame de microscope, la planche noire teintée par
+     une coloration de laboratoire au choix du joueur (sans coloration, violet de Gram, bleu de
+     méthylène, éosine). Le trait reste couleur d'os sur chacune. Le quadrillage d'une cellule de
+     comptage : un filet couleur d'os à chaque case de la grille (6 × 6), un trait fin au quart. */
+  --slide-plain: var(--plate);
+  --slide-gram: #1d1526;
+  --slide-methylene: #0f1922;
+  --slide-eosin: #24121b;
   --slide-line: color-mix(in srgb, var(--bone) 24%, transparent);
   --slide-line-fine: color-mix(in srgb, var(--bone) 9%, transparent);
   --slide-grid:

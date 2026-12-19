@@ -1,6 +1,25 @@
-/** Textes français : la lame de la cellule (ADR 0134). */
+/** Textes français : la lame de la cellule, son mode Arranger (ADR 0134). */
 export const frSlide = {
   "slide.label": "La lame de votre cellule",
   "slide.organelle": "{o}, niveau {n}",
   "slide.organelleNew": "{o}, à construire",
+  "slide.arrange": "Arranger",
+  "slide.done": "Finir d’arranger",
+  "slide.hint": "Touchez un organite, ou faites-le glisser, pour le déplacer ou changer son lavis.",
+  "slide.picked": "{o}\u00A0: touchez une place libre.",
+  "slide.freeSpot": "Place libre",
+  "slide.color": "Changer le lavis",
+  "slide.colorOf": "Le lavis de {o}",
+  "slide.colorOriginal": "D’origine",
+  "slide.stain": "Changer le fond",
+  "slide.stainTitle": "Le fond de la lame",
+  "slide.stain.plain": "Sans coloration",
+  "slide.stain.gram": "Violet de Gram",
+  "slide.stain.methylene": "Bleu de méthylène",
+  "slide.stain.eosin": "Éosine",
+  "slide.reset": "Remettre en ordre",
+  "gesture.slideArrange": "Lame\u00A0: Arranger ouvert",
+  "gesture.slideMove": "Lame\u00A0: organite déplacé",
+  "gesture.slideWash": "Lame\u00A0: lavis changé",
+  "gesture.slideStain": "Lame\u00A0: fond changé",
 } as const;

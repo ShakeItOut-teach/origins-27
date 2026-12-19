@@ -1,6 +1,7 @@
 /*
  * Les organites posés sur la lame (ADR 0134), chargés avec elle à la demande (règle F-15) : leur
- * médaillon, leur gravure, le chantier vivant, leur niveau.
+ * médaillon, leur gravure, leur lavis, le chantier vivant, leur niveau, et les places libres du
+ * mode Arranger.
  */
 /* Un organite : une case de la grille, son médaillon de papier au milieu. */
 .slide-organelle {
@@ -17,6 +18,9 @@
   color: var(--ink);
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-touch-callout: none;
+  user-select: none;
+  transform: translate(var(--dx, 0px), var(--dy, 0px));
 }
 
 .slide-organelle:focus-visible {
@@ -37,6 +41,7 @@
 }
 
 .slide-gravure,
+.slide-wash,
 .slide-ink {
   position: absolute;
   inset: 8%;
@@ -46,6 +51,13 @@
 
 .slide-gravure {
   object-fit: contain;
+}
+
+/* Le lavis choisi : la teinte du pigment posée sur la gravure, son trait gardé. */
+.slide-wash {
+  background: var(--slide-wash);
+  mask: var(--gravure) center / contain no-repeat;
+  mix-blend-mode: color;
 }
 
 /* Pas encore bâti : l'esquisse pâle, sur le papier foncé, cerclée de pointillés (G-07). */
@@ -99,4 +111,39 @@
   top: auto;
   bottom: 0;
   margin: 0;
+}
+
+/* En mode Arranger : on saisit ; l'organite choisi porte le double filet couleur d'os. */
+.slide.is-arranging .slide-organelle {
+  cursor: grab;
+}
+
+.slide-organelle.is-picked .slide-disc {
+  box-shadow:
+    0 0 0 2px var(--slide-ground),
+    0 0 0 3.5px var(--bone),
+    var(--relief);
+}
+
+.slide-organelle.is-dragged {
+  z-index: 2;
+  cursor: grabbing;
+}
+
+.slide-spot {
+  position: absolute;
+  top: calc(var(--row) * 100% / 6);
+  left: calc(var(--col) * 100% / 6);
+  width: calc(100% / 6 - var(--space-2));
+  aspect-ratio: 1;
+  margin: var(--space-1);
+  padding: 0;
+  border: 1.5px dashed var(--bone);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.slide-spot:focus-visible {
+  outline: 3px solid var(--plate-prussian);
 }

@@ -1,7 +1,8 @@
 /*
- * La lame de microscope (ADR 0134) : la planche noire, cerclée du double filet ; l'étiquette de
- * papier porte le nom latin ; dessous, le champ quadrillé d'une cellule de comptage (6 × 6 cases),
- * la cellule vivante sur les 4 × 4 du milieu, les organites gravés sur les cases du tour.
+ * La lame de microscope (ADR 0134) : la planche noire, teintée de la coloration choisie, cerclée
+ * du double filet ; l'étiquette de papier porte le nom latin ; dessous, le champ quadrillé d'une
+ * cellule de comptage (6 × 6 cases), la cellule vivante sur les 4 × 4 du milieu, les organites
+ * gravés sur les cases du tour.
  */
 .slide {
   position: relative;
@@ -9,7 +10,7 @@
   padding: var(--space-2);
   border: var(--line);
   border-radius: var(--radius);
-  background: var(--plate);
+  background: var(--slide-ground);
   box-shadow: var(--shadow-big);
   color: var(--bone);
 }
@@ -74,4 +75,11 @@
   left: calc(100% / 6);
   width: calc(100% * 4 / 6);
   margin: 0;
+}
+
+/* Le bouton Arranger, à côté de l'étiquette : sa largeur, pas celle d'un bouton de page. */
+.slide-head .button {
+  flex: none;
+  min-width: 0;
+  padding: 0 var(--space-3);
 }

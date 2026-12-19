@@ -59,6 +59,9 @@ import { UPDATE_GESTURES } from "./updates";
  * `tournamentMeeting` : une rencontre du joueur ouverte, combat par combat (ADR 0111).
  * `geneGrid` : la grille des gènes ouverte ; `geneRowConfirm` : la confirmation d’une ligne de gènes
  * montrée ; `geneTraitsSwap` : les deux traits croisés avant de prendre ses gènes (ADR 0112).
+ * La lame de la Cellule (ADR 0134) : `slideArrange`, le mode Arranger ouvert ; `slideMove`, un
+ * organite déplacé (glissé, posé sur une place libre ou aux flèches) ; `slideWash`, le lavis d'un
+ * organite changé ; `slideStain`, le fond de la lame changé.
  */
 export const GESTURES = [
   "goTo",
@@ -138,6 +141,10 @@ export const GESTURES = [
   "geneGrid",
   "geneRowConfirm",
   "geneTraitsSwap",
+  "slideArrange",
+  "slideMove",
+  "slideWash",
+  "slideStain",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,
