@@ -1,7 +1,7 @@
 # ADR 0141 — Les décisions du propriétaire après l'essai des cinq saisons
 
-Date : 2026-12-19 · État : accepté pour les trois réglages demandés ; **le conflit avec les
-dates de l'ADR 0108 (plus bas) attend l'arbitrage du propriétaire avant la sortie.** Réglages
+Date : 2026-12-19 · État : accepté. Le propriétaire a tranché le conflit avec les dates de
+l'ADR 0108 (plus bas) : « Garde le jour 23 ». Réglages
 et règle écrits par l'agent `equilibrage`. Il remplace, dans l'ADR 0135 (partie 6), le prix des rangs 6
 à 12 (170 % par rang), et dans l'ADR 0093 (version B), le chiffre de Sobriété (−2 % par niveau).
 
@@ -121,7 +121,7 @@ réglages »).
 - **Les morts de faim** de l'assidu, autour de la crise du jour 19, ne sont pas réglées ici (la
   notification de la crise est traitée ailleurs) : elles touchent les 5 saisons avant comme après.
 
-## Le conflit avec les dates de l'ADR 0108 : à trancher par le propriétaire
+## Le conflit avec les dates de l'ADR 0108 : tranché par le propriétaire
 
 L'ADR 0108 (décision du propriétaire du 14/12/2026, puis sa réponse 12A) fixe : le présent a tout
 au rang 20 au jour 26 et sort au jour 27, le grand pilleur au jour 24 et sort au jour 25. Le prix
@@ -139,6 +139,10 @@ L'autre voie a été mesurée : garder les dates de l'ADR 0108 en allongeant les
 10, au-dessus de la cible de l'ADR 0080 (18 au plus). Le propriétaire avait écrit, pour
 l'ADR 0108 : « Mais si je ralenti les très actifs, ça ralenti de fait les moins actifs d'autant
 plus ». Le choix entre les deux voies est le sien.
+
+Sa réponse, le 19/12/2026, à la question « on garde ça, ou on le ralentit ? » : « Garde le jour
+23 ». Les dates mesurées ci-dessus remplacent donc celles de l'ADR 0108 pour le présent et le
+grand pilleur ; les tests de `packages/bots/src/human.test.ts` les portent.
 
 ## Contrôles
 
