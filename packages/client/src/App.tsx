@@ -305,7 +305,6 @@ export function App({
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
   const here = settlePlace(place, tabsContext);
   const choosing = useFirstRowChoice(state, here, show("mutationChoice")) && !news.shown;
-  const onMap = here.tab === "map" && here.rubric === "chart";
   /** Ouvre un onglet, à la rubrique voulue ou à celle qu'on y lisait ; compte le geste (C-17). */
   function go(tab: Tab, rubric?: Rubric): void {
     const move = moveTo(here, memory, { tab, rubric }, tabsContext);
@@ -395,7 +394,6 @@ export function App({
     allianceToDo,
     state,
   });
-  const rubricsHere = rubricsOf(here.tab, tabsContext);
   /** Le stock : monté partout, pour la pastille et les vols ; sa page s'ouvre dans l'onglet Quêtes. */
   const stock = (open: boolean) => (
     <Stock
@@ -540,7 +538,7 @@ export function App({
         )}
         {show("map") && (
           <MapView
-            hidden={!onMap}
+            hidden={here.tab !== "map" || here.rubric !== "chart"}
             state={state}
             hue={creature.hue}
             lang={lang}
@@ -560,7 +558,7 @@ export function App({
           state={state}
           lang={lang}
           place={here}
-          rubrics={here.tab === "cell" ? [] : rubricsHere}
+          rubrics={here.tab === "cell" ? [] : rubricsOf(here.tab, tabsContext)}
           waiting={rubricWaiting}
           onRubric={(rubric) => {
             go(here.tab, rubric);
