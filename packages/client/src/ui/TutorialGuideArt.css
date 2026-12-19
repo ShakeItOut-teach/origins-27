@@ -135,7 +135,7 @@
 /*
  * Le guide du tuto touché (`--dur-tuto-swim`, ADR 0137) : la petite bactérie bat du flagelle de
  * 12° d'un côté puis de l'autre, et file tête en avant en pâlissant ; trois bulles montent derrière
- * elle et s'effacent. Rien ne grossit (ui/TutorialLayer.css).
+ * elle et s'effacent. Rien ne grossit (`.tuto-swim`, plus haut).
  */
 @keyframes tuto-swim {
   20% {
