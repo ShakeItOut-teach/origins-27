@@ -307,9 +307,6 @@ export function App({
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
   const here = settlePlace(place, tabsContext);
   const choosing = useFirstRowChoice(state, here, show("mutationChoice")) && !news.shown;
-  const onMap = here.tab === "map" && here.rubric === "chart";
-  /** La lame est sous les yeux : la cellule ouverte, hors de ses rubriques d'évolution. */
-  const slideShown = onSlide(here);
   /** Ouvre un onglet, à la rubrique voulue ou à celle qu'on y lisait ; compte le geste (C-17). */
   function go(tab: Tab, rubric?: Rubric): void {
     const move = moveTo(here, memory, { tab, rubric }, tabsContext);
@@ -400,7 +397,6 @@ export function App({
     allianceToDo,
     state,
   });
-  const rubricsHere = rubricsOf(here.tab, tabsContext);
   /** Le stock : monté partout, pour la pastille et les vols ; sa page s'ouvre dans l'onglet Héros. */
   const stock = (open: boolean) => (
     <Stock
@@ -545,7 +541,7 @@ export function App({
         )}
         {show("map") && (
           <MapView
-            hidden={!onMap}
+            hidden={here.tab !== "map" || here.rubric !== "chart"}
             state={state}
             hue={creature.hue}
             lang={lang}
@@ -565,7 +561,7 @@ export function App({
           state={state}
           lang={lang}
           place={here}
-          rubrics={rubricsHere}
+          rubrics={rubricsOf(here.tab, tabsContext)}
           waiting={rubricWaiting}
           onRubric={(rubric) => {
             go(here.tab, rubric);
@@ -624,7 +620,7 @@ export function App({
         <CellStage
           state={state}
           lang={lang}
-          shown={slideShown}
+          shown={onSlide(here)}
           onPick={arrived.touch}
           onOpen={openOrganelle}
           onUnqueue={() => {
@@ -632,9 +628,9 @@ export function App({
           }}
         >
           <section
-            className={`lens lens-cell${newborn ? " is-newborn" : ""}${slideShown ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
+            className={`lens lens-cell${newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
           >
-            {!slideShown && (
+            {!onSlide(here) && (
               <button
                 type="button"
                 className="lens-back"
