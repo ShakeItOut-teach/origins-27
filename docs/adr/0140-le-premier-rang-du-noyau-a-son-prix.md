@@ -1,6 +1,6 @@
-# ADR 0140 — Le premier rang du Noyau a son propre prix
+# ADR 0140 — Le premier rang du Noyau a son propre prix et sa propre durée
 
-Date : 2026-12-19 · État : proposé (une cible des robots reste à trancher, voir « Conséquences »).
+Date : 2026-12-19 · État : accepté.
 Une règle du moteur, proposée par l'agent d'équilibrage et écrite par l'agent `backend-senior`
 pour répondre à une demande du propriétaire. Les mots du propriétaire sont cités plus bas ; les
 chiffres et la forme de la règle sont des choix de Claude.
@@ -33,45 +33,62 @@ dès le rang 5, comme avant.
 
 ## Décision
 
-1. **Le rang 2 du Noyau a son propre prix** : `BALANCE.nucleusRule.firstRank`, aujourd'hui
-   120 ATP et 40 lipides (`packages/data/src/balance.ts`), vérifié par le schéma (entiers
-   positifs, `packages/data/src/schema.ts`).
-2. **Les rangs suivants rejoignent le prix ordinaire en progression régulière** : du rang 2 au
-   rang `BALANCE.nucleusRule.regularFromRank` (aujourd'hui 5, borné de 3 à 10 par le schéma),
-   chaque rang coûte le même multiple du précédent. Le prix du rang r est la racine
-   (R − 2)-ième de premier^(R − r) × ordinaire^(r − 2), où R est le rang du retour au prix
-   ordinaire et « ordinaire » le prix d'avant de ce rang-là. Le calcul est fait en entiers
-   exacts (grands entiers), puis arrondi à l'unité inférieure : il donne le même prix sur le
-   serveur et sur tous les navigateurs. Deux paramètres de données, aucun tableau.
-3. **Rien ne change à partir du rang R** : le prix ordinaire reprend. Les bonus de prix
-   (`buildCost`) s'appliquent aux premiers rangs comme aux autres.
-4. **Le calcul est à un seul endroit** : `levelCost` (`packages/core/src/stats.ts`), qui
-   appelle `earlyNucleusPrice` (`packages/core/src/nucleus-price.ts`). Le serveur (la fonction
-   `jeu`, qui embarque `packages/server` et `core`), l'écran (`packages/client/src/game/afford.ts`,
+1. **Le rang 2 du Noyau a son propre prix et sa propre durée** : `BALANCE.nucleusRule.firstRank`,
+   aujourd'hui 120 ATP, 40 lipides et un chantier de 90 s, comme un organite du début
+   (`packages/data/src/balance.ts`), vérifiés par le schéma (entiers positifs,
+   `packages/data/src/schema.ts`).
+2. **Les rangs suivants rejoignent l'ordinaire en progression régulière** : du rang 2 au rang
+   `BALANCE.nucleusRule.regularFromRank` (aujourd'hui 5, borné de 3 à 10 par le schéma), chaque
+   rang coûte et dure le même multiple du précédent. La valeur du rang r est la racine
+   (R − 2)-ième de premier^(R − r) × ordinaire^(r − 2), où R est le rang du retour à
+   l'ordinaire et « ordinaire » la valeur d'avant de ce rang-là. Le calcul est fait en entiers
+   exacts (grands entiers), puis arrondi à l'unité (prix) ou à la seconde (durée) inférieure : il
+   donne la même valeur sur le serveur et sur tous les navigateurs. Trois chiffres et un rang,
+   aucun tableau.
+3. **Rien ne change à partir du rang R** : le prix et la durée ordinaires reprennent. Les bonus
+   de prix (`buildCost`) et de durée (`buildTime`) s'appliquent aux premiers rangs comme aux
+   autres.
+4. **Le calcul est à un seul endroit** : `levelCost` et `levelDuration`
+   (`packages/core/src/stats.ts`), qui appellent `earlyNucleusPrice` et `earlyNucleusDuration`
+   (`packages/core/src/nucleus-price.ts`). Le serveur (la fonction `jeu`, qui embarque
+   `packages/server` et `core`), l'écran (`packages/client/src/game/afford.ts`,
    `packages/client/src/ui/SheetOffer.tsx`, le prochain pas qui passe par `applyOrder`) et les
-   robots (`first-session.ts`, `human.ts`) lisent tous ce prix par `levelCost`. Aucun texte ne
-   porte ce prix en dur.
+   robots (`first-session.ts`, `human.ts`, `simulate.ts`) passent tous par ces deux fonctions.
+   Aucun texte ne porte ce prix ni cette durée en dur.
 5. **Aucun effet rétroactif.** Un chantier déjà payé garde son prix : la file note ce qu'elle a
    payé (`paid`), la minute d'annulation aussi (`undo.paid`), et c'est ce prix-là qui est rendu
-   si le joueur annule. C'est une baisse de prix : aucun remboursement. La forme de la sauvegarde
-   ne change pas : pas de nouvelle version.
+   si le joueur annule. C'est une baisse de prix : aucun remboursement. Un chantier en cours garde
+   son heure de fin (`construction.endsAt`), notée à son départ ; un chantier de la file prend sa
+   durée quand il démarre, comme avant. La forme de la sauvegarde ne change pas : pas de nouvelle
+   version.
 
-## Les prix (sans bonus)
+### Pourquoi les rangs 3 et 4 suivent aussi la progression pour la durée
 
-| Rang du Noyau | Avant (ATP ; lipides) | Après (ATP ; lipides) |
-| ------------- | --------------------- | --------------------- |
-| 2             | 320 ; 600             | 120 ; 40              |
-| 3             | 512 ; 960             | 266 ; 157             |
-| 4             | 819 ; 1 536           | 590 ; 622             |
-| 5 à 20        | inchangés             | inchangés             |
+Deux formes ont été mesurées (journal) : le rang 2 seul à 90 s, les rangs 3 et 4 gardant leur
+durée d'avant (405 et 608 s) ; ou les rangs 3 et 4 en progression régulière vers le rang 5
+(194 et 421 s). Les mesures des robots sont les mêmes : première session, première chasse,
+saison. La progression est retenue : la même règle que pour le prix, sans paramètre de plus, et
+sans saut d'un rang au suivant (90 s puis 405 s, soit ×4,5, puis ×1,5 jusqu'au rang 5).
+
+## Les prix et les durées (sans bonus)
+
+| Rang du Noyau | Avant (ATP ; lipides ; durée) | Après (ATP ; lipides ; durée) |
+| ------------- | ----------------------------- | ----------------------------- |
+| 2             | 320 ; 600 ; 4 min 30 s        | 120 ; 40 ; 1 min 30 s         |
+| 3             | 512 ; 960 ; 6 min 45 s        | 266 ; 157 ; 3 min 14 s        |
+| 4             | 819 ; 1 536 ; 10 min 7 s      | 590 ; 622 ; 7 min 1 s         |
+| 5 à 20        | inchangés                     | inchangés                     |
 
 ## Contrôles (existent déjà, dans ce changement)
 
-- `packages/core/src/nucleus-price.test.ts` : le prix du rang 2, ceux des rangs 3 et 4 et leur
-  progression régulière, les bonus appliqués, les autres organites inchangés, et les prix des
-  rangs 5 à 20 comparés à ceux relevés avant la règle.
-- `packages/data/src/buildings.test.ts` : le schéma refuse un prix nul ou fractionnaire et un
-  retour au prix ordinaire hors de 3 à 10.
+- `packages/core/src/nucleus-price.test.ts` : le prix et la durée du rang 2, ceux des rangs 3
+  et 4 et leur progression régulière, les bonus appliqués, les autres organites inchangés, les
+  prix et les durées des rangs 5 à 20 comparés à ceux relevés avant la règle, et un chantier du
+  Noyau 2 lancé avant la règle qui finit à son heure d'avant.
+- `packages/data/src/buildings.test.ts` : le schéma refuse un prix ou une durée nuls,
+  fractionnaires ou absents, et un retour à l'ordinaire hors de 3 à 10.
+- `packages/bots/src/cibles.test.ts` (existant) : la première chasse du joueur appliqué part
+  moins de 5 minutes après l'ouverture du palier 4.
 - `packages/bots/src/first-session.test.ts` : sans récolte, jamais plus de 3 minutes sans
   chantier pendant les vingt premières minutes, et le Noyau 2 lancé dans les dix premières minutes,
   sur huit mondes.
@@ -80,29 +97,22 @@ dès le rang 5, comme avant.
 
 ## Conséquences
 
-- Mesures avant et après : journal d'équilibrage, entrée du 19/12/2026 « Le premier rang du
-  Noyau a son prix ». Sans récolte, le Noyau 2 part à 9 min 16 s, le Noyau 3 à 22 min 47 s ; la
-  plus longue attente des vingt premières minutes passe de 770 à 137 secondes. La saison du
-  joueur présent ne bouge presque pas.
-- Le chantier du Noyau 2 dure 4 min 30 s (270 s), plus que les 2 à 3 minutes visées pour une
-  attente : la cellule a un chantier en cours, mais le joueur sans file ne peut rien lancer
-  d'autre pendant ce temps. Non changé ici ; signalé à l'équilibrage.
-- Deux cibles des robots tombaient avec cette règle, sans qu'aucun seuil ait été touché (détail,
-  essais et mesures : journal d'équilibrage, entrée du 19/12/2026 « Après le premier rang du
-  Noyau : la première chasse et les lignées du tournoi »).
+- Mesures avant et après : journal d'équilibrage, entrées du 19/12/2026 « Le premier rang du
+  Noyau a son prix », « Après le premier rang du Noyau : la première chasse et les lignées du
+  tournoi » et « Le premier rang du Noyau a sa durée ». Sans récolte, le Noyau 2 part à
+  9 min 16 s ; la plus longue attente sans chantier des vingt premières minutes passe de 770 à
+  137 secondes. La saison du joueur présent ne bouge presque pas.
+- Deux cibles des robots tombaient avec le seul prix, sans qu'aucun seuil ait été touché.
   - Les lignées du tournoi (`packages/bots/src/tournoi.test.ts`) : avec le joueur paisible, le
     Tyrannosaure gagnait ses 8 rencontres. Tranché par l'équilibrage, dans les données : un point
     de défense d'une lignée vaut 3 points d'attaque au lieu de 3,5 (`TOURNAMENT.defenseWeightPercent`,
     `packages/data/src/tournament.ts`), le rapport mesuré sur les armées des robots. Au plus 7
     victoires sur 8, avec chacune des quatre armées.
   - La première chasse du joueur appliqué (`packages/bots/src/cibles.test.ts`) : le robot bâtit
-    maintenant la Pouponnière avant tout autre organite au palier 4 (`packages/bots/src/simulate.ts`) ;
-    la chasse gagnée revient sous les 8 minutes (267 à 469 s). La chasse envoyée reste à 199 à
-    401 s (cible : moins de 300) : le chantier du Noyau 2, lancé juste avant le palier 4, occupe
-    la cellule 270 s et la Pouponnière attend sa fin. **Proposé, pas encore écrit** : que le
-    rang 2 du Noyau ait aussi sa propre durée, 90 s, comme un organite du début (une donnée de
-    plus dans `nucleusRule.firstRank`, lue par `levelDuration`). Imité dans le robot, la
-    chasse envoyée passe à 195 à 248 s sur les huit graines. La durée de base du Noyau ne peut
-    pas servir : elle fixe aussi celle de ses rangs 6 à 20.
-    Tant que cette durée n'est pas écrite, ce changement ne passe pas `pnpm check` (un test) et
-    ne peut pas sortir.
+    maintenant la Pouponnière avant tout autre organite au palier 4 (`packages/bots/src/simulate.ts`),
+    et le chantier du Noyau 2, lancé juste avant le palier 4, n'occupe plus la cellule que 90 s
+    au lieu de 270. La chasse part 195 à 248 s après l'ouverture (cible : moins de 300), et elle
+    est gagnée 263 à 316 s après (cible : moins de 480), sur les huit graines. La durée de base
+    du Noyau ne pouvait pas servir : elle fixe aussi celle de ses rangs 6 à 20.
+- Avec ses récoltes, le joueur de la première session reste parfois jusqu'à 200 s sans chantier
+  (son filament est dehors : jamais plus de 117 s sans chantier ni filament, cible 180).

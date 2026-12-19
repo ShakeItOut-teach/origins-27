@@ -328,8 +328,11 @@ const BalanceFields = z.strictObject({
   nucleusRule: z.strictObject({
     statPercentPerLevel: z.number().int().min(0).max(20),
     storageAhead: z.number().int().min(0).max(5),
-    /** Le prix du rang 2 du Noyau, en unités : le premier chantier de la cellule (ADR 0140). */
-    firstRank: z.strictObject({ sugar: positiveInt, bricks: positiveInt }),
+    /**
+     * Le prix du rang 2 du Noyau, en unités, et la durée de son chantier, en secondes : le premier
+     * chantier de la cellule (ADR 0140).
+     */
+    firstRank: z.strictObject({ sugar: positiveInt, bricks: positiveInt, seconds: positiveInt }),
     /**
      * Le rang où le Noyau retrouve son prix ordinaire ; les rangs d'avant le rejoignent depuis
      * `firstRank` en progression régulière (ADR 0140).

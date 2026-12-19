@@ -1,11 +1,11 @@
 /**
- * Le prix des premiers rangs du Noyau (ADR 0140) : le rang 2 a son propre prix, les rangs
- * suivants rejoignent le prix ordinaire par une progression régulière, et rien ne change à
- * partir du rang où le prix ordinaire revient.
+ * Le prix et la durée des premiers rangs du Noyau (ADR 0140) : le rang 2 a les siens, les rangs
+ * suivants rejoignent l'ordinaire par une progression régulière, et rien ne change à partir du
+ * rang où l'ordinaire revient.
  */
 import { BALANCE, ORGANELLE_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { MICRO, createPlayer, levelCost, modifierPercent } from "./index";
+import { MICRO, advance, createPlayer, levelCost, levelDuration, modifierPercent } from "./index";
 import type { PlayerState } from "./index";
 
 const T0 = 1_800_000_000_000;
@@ -98,5 +98,75 @@ describe("le prix des premiers rangs du Noyau (ADR 0140)", () => {
       expect(cost.sugar, id).toBe(Math.floor((data.buildCost.sugar * MICRO * rate) / 100));
       expect(cost.bricks, id).toBe(data.upgradeBricks * MICRO);
     }
+  });
+});
+
+/**
+ * Les durées du chantier du Noyau des rangs 5 à 20, relevées avant la règle (19/12/2026), en
+ * millisecondes. La règle ne doit en changer aucune.
+ */
+const BEFORE_MS: Readonly<Record<number, number>> = {
+  5: 911_250,
+  6: 4_200_000,
+  7: 8_400_000,
+  8: 12_600_000,
+  9: 16_800_000,
+  10: 21_000_000,
+  11: 25_200_000,
+  12: 37_392_100,
+  13: 47_114_046,
+  14: 59_363_697,
+  15: 74_798_258,
+  16: 94_245_805,
+  17: 118_749_714,
+  18: 149_624_639,
+  19: 188_527_045,
+  20: 237_544_076,
+};
+
+describe("la durée des premiers rangs du Noyau (ADR 0140)", () => {
+  it("le rang 2 se bâtit en 90 s ; les rangs 3 et 4 rejoignent le rang 5, à la seconde près", () => {
+    const seconds = (rank: number) => levelDuration(bare(), "nucleus", rank) / 1000;
+    expect(seconds(2)).toBe(RULE.firstRank.seconds);
+    expect([seconds(2), seconds(3), seconds(4)]).toEqual([90, 194, 421]);
+    // Même rapport d'un rang au suivant, du rang 2 au rang 5 : à 1 % près (arrondi à la seconde).
+    const ratios = [2, 3, 4].map((rank) => seconds(rank + 1) / seconds(rank));
+    for (const ratio of ratios) expect(Math.abs(ratio / (ratios[0] ?? 1) - 1)).toBeLessThan(0.01);
+  });
+
+  it("rien ne change à partir du rang 5 : les durées des rangs 5 à 20 sont celles d'avant", () => {
+    for (let rank = 5; rank <= BALANCE.higherRanks.maxLevel; rank++) {
+      expect(levelDuration(bare(), "nucleus", rank), `Noyau ${String(rank)}`).toBe(BEFORE_MS[rank]);
+    }
+  });
+
+  it("les bonus de durée s'appliquent aussi aux premiers rangs", () => {
+    const state = { ...bare(), organelles: { ...bare().organelles, nucleus: 3 } };
+    const percent = modifierPercent(state, "buildTime");
+    expect(percent).toBeLessThan(0);
+    expect(levelDuration(state, "nucleus", 4)).toBe(Math.floor((421_000 * (100 + percent)) / 100));
+  });
+
+  it("seul le Noyau a cette durée : les autres organites gardent la leur", () => {
+    for (const id of ORGANELLE_IDS.filter((organelle) => organelle !== "nucleus")) {
+      const data = BALANCE.organelles[id];
+      const rate = BALANCE.upgrade.timeGrowthPercent;
+      expect(levelDuration(bare(), id, 2), id).toBe(
+        Math.floor((data.buildSeconds * 1000 * rate) / 100),
+      );
+    }
+  });
+
+  it("un chantier du Noyau 2 lancé avant la règle finit à son heure d'avant", () => {
+    // Lancé avec l'ancienne durée (270 s) : la partie garde sa fin, la règle ne la raccourcit pas.
+    const fresh = bare();
+    const state: PlayerState = {
+      ...fresh,
+      construction: { organelle: "nucleus", toLevel: 2, endsAt: T0 + 270_000, helped: false },
+    };
+    const midway = advance(state, T0 + 200_000).state;
+    expect(midway.organelles.nucleus).toBe(1);
+    expect(midway.construction?.endsAt).toBe(T0 + 270_000);
+    expect(advance(midway, T0 + 270_000).state.organelles.nucleus).toBe(2);
   });
 });

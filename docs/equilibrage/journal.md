@@ -4164,3 +4164,43 @@ l'Ankylosaure ne gagnait aucune rencontre, avec aucune armée.
 Aussi essayés : 2, 2,5, 4 et 4,5 (une lignée à 8 avec au moins une armée, sauf 2,5 qui frôle
 7,5) ; une valeur de 210 ou 250 au lieu de 230 (max 7). Les six tests du tournoi et les deux du
 tournoi des mondes passent avec 3.
+
+## 2026-12-19 — Le premier rang du Noyau a sa durée (ADR 0140)
+
+**L'intention.** Écrire la durée proposée dans l'entrée précédente : le chantier du Noyau 2 dure
+90 s (`nucleusRule.firstRank.seconds`), comme un organite du début, au lieu de 270 s. Rien ne
+change à partir du rang 5. Lue par `levelDuration` (`packages/core/src/stats.ts`), calculée par
+`earlyNucleusDuration` (`packages/core/src/nucleus-price.ts`).
+
+**Les rangs 3 et 4 : deux formes mesurées (Claude, 19/12/2026).** A : rang 2 à 90 s, rangs 3 et
+4 inchangés. B : rangs 3 et 4 en progression régulière de 90 s jusqu'au rang 5, comme le prix.
+
+| Durée du chantier du Noyau (sans bonus) | Avant       | A          | B (retenue) |
+| --------------------------------------- | ----------- | ---------- | ----------- |
+| Rang 2                                  | 4 min 30 s  | 1 min 30 s | 1 min 30 s  |
+| Rang 3                                  | 6 min 45 s  | 6 min 45 s | 3 min 14 s  |
+| Rang 4                                  | 10 min 7 s  | 10 min 7 s | 7 min 1 s   |
+| Rang 5                                  | 15 min 11 s | inchangée  | inchangée   |
+
+| Mesure (robots)                                                      | A                               | B                  |
+| -------------------------------------------------------------------- | ------------------------------- | ------------------ |
+| Première chasse envoyée, s après l'ouverture du palier 4 (8 graines) | 195 à 248                       | 195 à 248          |
+| Première chasse gagnée, s après l'ouverture                          | 263 à 316                       | 263 à 316          |
+| Première session sans récolte : plus longue attente sans chantier    | 137 s                           | 137 s              |
+| Première session sans récolte : Noyau 2 ; Noyau 3                    | 9,3 min ; 22,7 min              | 9,3 min ; 22,7 min |
+| Avec récoltes : plus longue attente sans chantier                    | 107 à 200 s                     | 107 à 200 s        |
+| Avec récoltes : sans chantier ni filament dehors                     | 32 à 117 s                      | 32 à 117 s         |
+| Avec récoltes : Noyau 2 ; Noyau 3                                    | 6,0 à 7,1 min ; 15,3 à 18,8 min | identique          |
+| Saison assidue, 5 graines : tout au rang 20 ; sortie des eaux        | inchangés                       | inchangés          |
+| Saison assidue : puissance à la fermeture (graine 7 ; graine 4)      | 48 712 ; 58 825                 | 48 725 ; 58 825    |
+
+Les deux formes donnent les mêmes mesures : les rangs 3 et 4 arrivent trop tard pour peser sur
+la première session et sur la première chasse. B est retenue : la même règle que pour le prix,
+sans chiffre de plus, et sans saut (90 s puis 405 s, ×4,5). Le Noyau 3 se bâtit en 3 min 14 s au
+lieu de 6 min 45 s.
+
+**À surveiller.** Avec ses récoltes, le joueur de la première session reste jusqu'à 200 s sans
+chantier (83 à 146 s avec la seule règle du prix) : son Noyau 2 finit plus tôt, puis il attend
+de quoi payer la suite. Son filament est dehors pendant ce temps (jamais plus de 117 s sans
+chantier ni filament, cible 180). La saison, elle, ne bouge pas : sur la graine 4, la puissance à
+la fermeture reste à 58 825 (58 765 avec la seule règle du prix ; 62 820 avant l'ADR 0140).

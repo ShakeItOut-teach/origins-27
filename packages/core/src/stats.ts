@@ -10,7 +10,7 @@ import { drillPercent } from "./drills";
 import { evolutionPercent } from "./evolutions";
 import { lineagePercent } from "./genes";
 import { heroPercent } from "./heroes";
-import { earlyNucleusPrice, isEarlyNucleusRank } from "./nucleus-price";
+import { earlyNucleusDuration, earlyNucleusPrice, isEarlyNucleusRank } from "./nucleus-price";
 import type { SugarBricks } from "./nucleus-price";
 import { anoxiaProof, pathPercent } from "./paths";
 import { MICRO } from "./types";
@@ -384,7 +384,13 @@ export function levelDuration(state: PlayerState, organelle: OrganelleId, toLeve
     higher: higher.timeGrowthPercent,
     late: higher.late?.timeGrowthPercent ?? higher.timeGrowthPercent,
   };
-  const grown = growLevels(data.buildSeconds * 1000, rates, 1, toLevel, data.maxLevel);
+  const ordinary = (level: number): number =>
+    growLevels(data.buildSeconds * 1000, rates, 1, level, data.maxLevel);
+  // Les premiers rangs du Noyau ont leur propre durée (ADR 0140).
+  const grown =
+    organelle === "nucleus" && isEarlyNucleusRank(toLevel)
+      ? earlyNucleusDuration(toLevel, ordinary(BALANCE.nucleusRule.regularFromRank))
+      : ordinary(toLevel);
   // Un niveau supérieur est un vrai chantier : il dure au moins tant de minutes par rang.
   const ranks = levelsIn(0, toLevel, data.maxLevel);
   const minutes =
