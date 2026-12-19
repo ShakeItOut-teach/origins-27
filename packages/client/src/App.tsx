@@ -93,7 +93,6 @@ import { TroopPanel } from "./ui/TroopPanel";
 import { HelpButton } from "./ui/HelpButton";
 import { HelpSheet } from "./ui/HelpSheet";
 import { GlyphButton } from "./ui/GlyphButton";
-import { helpWaiting } from "./game/help";
 import { TutorialLayer } from "./ui/TutorialLayer";
 import { Counters } from "./ui/Counters";
 import { TAP_IDLE_MS } from "./game/taps";
@@ -423,7 +422,7 @@ export function App({
         {show("buildSlots") && (
           <HelpButton
             lang={lang}
-            waiting={helpWaiting(state.tier, tutorial.session)}
+            help={{ tier: state.tier, session: tutorial.session }}
             onOpen={() => {
               setHelpOpen(true);
               tutorial.helpOpened();

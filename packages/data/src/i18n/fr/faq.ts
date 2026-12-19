@@ -18,6 +18,7 @@ export const frFaq = {
   "stats.help.title": "Aide : ouverte, tutos rejoués, questions lues",
   "gesture.helpOpen": "Aide ouverte",
   "gesture.helpInTuto": "Aide ouverte pendant un tuto",
+  "gesture.helpOnBadge": "Aide ouverte sur sa pastille",
   "gesture.tutoReplay": "Tuto rejoué",
   "faq.Offline.q": "Que fait ma cellule quand je ne joue pas ?",
   "faq.Offline.a":

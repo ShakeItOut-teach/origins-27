@@ -5,6 +5,8 @@
  */
 import { FAQS, TUTORIALS, chapterDay, faqTier, tutorialChapter } from "@o27/data";
 import type { Faq, Gesture, TutorialId } from "@o27/data";
+import { unseenLeft } from "./helpSeen";
+import type { HelpSeen } from "./helpSeen";
 import type { Waiting } from "./tabs";
 import type { TutorialMemory } from "./tutorial";
 import type { TutorialSession } from "./tutorialRun";
@@ -70,10 +72,12 @@ export function helpLeft(tier: number, session: TutorialSession): TutorialId[] {
 
 /**
  * La pastille garance de la bouée (l'aide) : les tutos ouverts pas encore faits, sauf celui qui se joue
- * déjà. Un tuto passé compte : il reste à faire.
+ * déjà. Un tuto passé compte : il reste à faire. Ceux qu'elle a déjà montrés, l'aide ouverte, ne
+ * comptent plus (ADR 0137).
  */
-export function helpWaiting(tier: number, session: TutorialSession): Waiting {
-  return { count: helpLeft(tier, session).length, tone: "alert" };
+export function helpWaiting(tier: number, session: TutorialSession, seen: HelpSeen): Waiting {
+  const season = session.memory.season ?? null;
+  return { count: unseenLeft(helpLeft(tier, session), seen, season).length, tone: "alert" };
 }
 
 /** Le geste compté quand une question s'ouvre (règle C-17). */

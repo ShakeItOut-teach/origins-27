@@ -59,12 +59,13 @@ export function faqTier(faq: Faq): number {
 }
 
 /**
- * Les gestes de la page « Aide » (règle C-17) : ouverte, ouverte pendant un tuto, un tuto
- * rejoué, une question ouverte.
+ * Les gestes de la page « Aide » (règle C-17) : ouverte, ouverte pendant un tuto, ouverte quand
+ * la bouée portait sa pastille (ADR 0137), un tuto rejoué, une question ouverte.
  */
 export const HELP_GESTURES = [
   "helpOpen",
   "helpInTuto",
+  "helpOnBadge",
   "tutoReplay",
   ...FAQ_IDS.map((id) => `faq${id}` as const),
 ] as const;

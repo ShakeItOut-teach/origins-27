@@ -142,6 +142,7 @@ function tutorialTiming(counts: ReadonlyMap<string, number>): GestureTotal[] {
 const HELP_NAMES: readonly (readonly [Gesture, TextKey])[] = [
   ["helpOpen", "gesture.helpOpen"],
   ["helpInTuto", "gesture.helpInTuto"],
+  ["helpOnBadge", "gesture.helpOnBadge"],
   ["tutoReplay", "gesture.tutoReplay"],
   ...FAQ_IDS.map((id) => [`faq${id}`, `faq.${id}.q`] as const),
 ];
