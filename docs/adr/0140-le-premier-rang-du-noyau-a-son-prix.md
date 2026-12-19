@@ -1,6 +1,6 @@
 # ADR 0140 — Le premier rang du Noyau a son propre prix
 
-Date : 2026-12-19 · État : proposé (deux cibles des robots à trancher, voir « Conséquences »).
+Date : 2026-12-19 · État : proposé (une cible des robots reste à trancher, voir « Conséquences »).
 Une règle du moteur, proposée par l'agent d'équilibrage et écrite par l'agent `backend-senior`
 pour répondre à une demande du propriétaire. Les mots du propriétaire sont cités plus bas ; les
 chiffres et la forme de la règle sont des choix de Claude.
@@ -87,10 +87,22 @@ dès le rang 5, comme avant.
 - Le chantier du Noyau 2 dure 4 min 30 s (270 s), plus que les 2 à 3 minutes visées pour une
   attente : la cellule a un chantier en cours, mais le joueur sans file ne peut rien lancer
   d'autre pendant ce temps. Non changé ici ; signalé à l'équilibrage.
-- Deux cibles des robots tombent avec cette règle, sans qu'aucun seuil ait été touché (détail
-  et essais : même entrée du journal). La première chasse du joueur appliqué
-  (`packages/bots/src/cibles.test.ts`) arrive 244 à 489 s après l'ouverture du palier 4 au lieu
-  de moins de 300 : le mur du Noyau 2 lui faisait garder les lipides de la Pouponnière. Et le
-  joueur paisible de `packages/bots/src/tournoi.test.ts` finit avec une armée où une lignée gagne
-  8 rencontres sur 8 (7,5 avant, seuil : moins de 8). Tant qu'elles ne sont pas tranchées par
-  l'équilibrage, ce changement ne passe pas `pnpm check` et ne peut pas sortir.
+- Deux cibles des robots tombaient avec cette règle, sans qu'aucun seuil ait été touché (détail,
+  essais et mesures : journal d'équilibrage, entrée du 19/12/2026 « Après le premier rang du
+  Noyau : la première chasse et les lignées du tournoi »).
+  - Les lignées du tournoi (`packages/bots/src/tournoi.test.ts`) : avec le joueur paisible, le
+    Tyrannosaure gagnait ses 8 rencontres. Tranché par l'équilibrage, dans les données : un point
+    de défense d'une lignée vaut 3 points d'attaque au lieu de 3,5 (`TOURNAMENT.defenseWeightPercent`,
+    `packages/data/src/tournament.ts`), le rapport mesuré sur les armées des robots. Au plus 7
+    victoires sur 8, avec chacune des quatre armées.
+  - La première chasse du joueur appliqué (`packages/bots/src/cibles.test.ts`) : le robot bâtit
+    maintenant la Pouponnière avant tout autre organite au palier 4 (`packages/bots/src/simulate.ts`) ;
+    la chasse gagnée revient sous les 8 minutes (267 à 469 s). La chasse envoyée reste à 199 à
+    401 s (cible : moins de 300) : le chantier du Noyau 2, lancé juste avant le palier 4, occupe
+    la cellule 270 s et la Pouponnière attend sa fin. **Proposé, pas encore écrit** : que le
+    rang 2 du Noyau ait aussi sa propre durée, 90 s, comme un organite du début (une donnée de
+    plus dans `nucleusRule.firstRank`, lue par `levelDuration`). Imité dans le robot, la
+    chasse envoyée passe à 195 à 248 s sur les huit graines. La durée de base du Noyau ne peut
+    pas servir : elle fixe aussi celle de ses rangs 6 à 20.
+    Tant que cette durée n'est pas écrite, ce changement ne passe pas `pnpm check` (un test) et
+    ne peut pas sortir.

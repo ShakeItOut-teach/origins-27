@@ -4109,3 +4109,58 @@ naissances) ; aucune tendance (moyenne des cinq : 79 172 → 78 361, −1 %).
    (graine 7) : la première lignée gagne 8 rencontres sur 8 au lieu de 7,5 (seuil : moins
    de 8). La cible était déjà au bord (7,5 avant) ; un petit changement du début de saison
    suffit à la faire passer.
+
+## 2026-12-19 — Après le premier rang du Noyau : la première chasse et les lignées du tournoi
+
+Deux cibles des robots tombaient avec l'ADR 0140, sans qu'aucun seuil ait été touché.
+
+**La première chasse du joueur appliqué** (`cibles.test.ts` : envoyée moins de 5 minutes après
+l'ouverture du palier 4, gagnée en moins de 8). La cause, suivie ordre par ordre (graine 1) : le
+Noyau 2, devenu payable, part à 387 s, juste avant le palier 4 (417 s). Son chantier dure 270 s
+et occupe la cellule jusqu'à 657 s. La Pouponnière attend derrière, et le Plasmide, payable
+quand elle ne l'était pas encore, passe devant elle dans la file : Pouponnière bâtie à 834 s,
+première chasse à 893 s.
+
+1. **Le robot bâtit la Pouponnière avant tout autre organite au palier 4**
+   (`packages/bots/src/simulate.ts`). Il gardait déjà de quoi la construire pour ses
+   améliorations ; il ne bâtit plus le Plasmide avant elle. C'est aussi ce que montre le prochain
+   pas quand elle est payable (le plus bas d'abord, puis l'ordre de la table).
+2. **Ce qui reste : le chantier du Noyau 2.** Tant qu'il dure 270 s, la Pouponnière ne peut pas
+   partir avant sa fin. Imité dans le robot (durée posée à 90 s, comme un organite du début), la
+   cible passe sur les huit graines. C'est une règle du moteur, pas une donnée : la durée de base
+   du Noyau sert aussi à ses rangs 6 à 20. Proposée, pas écrite (voir l'ADR 0140).
+
+| Première chasse, s après l'ouverture du palier 4 (graines 1 à 8) | Envoyée (< 300) | Gagnée (< 480) |
+| ---------------------------------------------------------------- | --------------- | -------------- |
+| Avant l'ADR 0140                                                 | 150 à 244       | 218 à 312      |
+| Avec l'ADR 0140                                                  | 244 à 489       | 312 à 557      |
+| + Pouponnière d'abord (ce changement)                            | 199 à 401       | 267 à 469      |
+| + Noyau 2 en 90 s (imité, pas écrit)                             | 195 à 248       | 263 à 316      |
+
+Une Pouponnière sans lipides (40 → 0) ne change rien tant que le chantier du Noyau 2 la bloque :
+essayée, retirée.
+
+**Les lignées du tournoi** (`tournoi.test.ts` : à armée égale, aucune lignée ne gagne ses
+8 rencontres). Avec le joueur paisible, le Tyrannosaure les gagnait toutes. La cause : toutes les
+lignées ont la même valeur, un point de défense comptant 3,5 points d'attaque, parce qu'une armée
+d'APEX frappait environ 3,5 fois plus fort qu'elle ne tenait. Mesuré aujourd'hui, avec le
+héros, sur les quatre armées des robots : 3,78 (grand pilleur), 2,95 (présent), 3,41
+(récolteur), 2,47 (paisible), en moyenne 3,15. La défense des lignées était surpayée en attaque :
+l'Ankylosaure ne gagnait aucune rencontre, avec aucune armée.
+
+3. **Un point de défense vaut 3 points d'attaque** (`TOURNAMENT.defenseWeightPercent` : 350 →
+   300, `packages/data/src/tournament.ts`). Chaque lignée garde sa défense ; son attaque est
+   recalculée pour que toutes vaillent toujours 230 : Tyrannosaure 167 → 176, Dromaeosaure
+   132 → 146, Brachiosaure et Stégosaure 55 → 80, Tricératops 104 → 122, Ankylosaure 20 → 50,
+   Parasaurolophus 76 → 98, Ptérosaure 90 → 110, Premier oiseau 125 → 140.
+
+| Victoires par lignée (Ty, Dr, Br, Tr, An, St, Pa, Pt, Po) | Défense = 3,5 attaques            | Défense = 3 attaques            |
+| --------------------------------------------------------- | --------------------------------- | ------------------------------- |
+| Grand pilleur                                             | 3,5 6 3 4,5 0 3 5 6 5 (max 6)     | 0 2 5 5 4,5 5 6 5 3,5 (max 6)   |
+| Présent                                                   | 5 7 1,5 6 0 1,5 3 5 7 (max 7)     | 1 5,5 4 6,5 0 4 5 5,5 4,5 (6,5) |
+| Récolteur                                                 | 3 6 2,5 5,5 0 2,5 5 5,5 6 (6)     | 0 2 5,5 5 2,5 5,5 5,5 6 4 (6)   |
+| Paisible                                                  | 8 6,5 1,5 5,5 0 1,5 3,5 3,5 6 (8) | 4 7 1,5 6 0 1,5 4,5 4,5 7 (7)   |
+
+Aussi essayés : 2, 2,5, 4 et 4,5 (une lignée à 8 avec au moins une armée, sauf 2,5 qui frôle
+7,5) ; une valeur de 210 ou 250 au lieu de 230 (max 7). Les six tests du tournoi et les deux du
+tournoi des mondes passent avec 3.
