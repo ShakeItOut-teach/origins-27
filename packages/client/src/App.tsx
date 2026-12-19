@@ -363,7 +363,6 @@ export function App({
       ? raid.resolveAt - state.now
       : null;
   const rivalName = (id: string): string => nameOfRival(state, id);
-  const upcoming = nextOpening(state);
   // Ce qui pèse sur la cellule en ce moment : une zone anoxique, un Léviathan à portée.
   const anoxia = show("zoneEvents") ? playerAnoxia(state) : null;
   const threat = show("zoneEvents") ? leviathanThreat(state) : null;
@@ -514,7 +513,7 @@ export function App({
           t={t}
           lang={lang}
           state={state}
-          upcoming={show("calendar") ? upcoming : null}
+          upcoming={show("calendar") ? nextOpening(state) : null}
           crisis={crisis}
           anoxia={anoxia}
           threat={threat}
