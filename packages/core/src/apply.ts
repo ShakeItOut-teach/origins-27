@@ -43,6 +43,7 @@ import type { VersusContext } from "./versus";
 import { orderTier, seasonDay } from "./unlock";
 import { orderMissing } from "./rotation";
 import { unqueue } from "./build-queue";
+import { cancelHunt, cancelRaid } from "./recall";
 import { researchRank } from "./troop-ranks";
 import { geneOrder, isGeneOrder } from "./gene-grid";
 import type { GeneOrder } from "./gene-grid";
@@ -51,7 +52,7 @@ import type { MoveContext } from "./moves";
 import { playerCell } from "./ocean";
 import type { PreyOffer } from "./world";
 import { findPredator, predatorOffer } from "./predators";
-import { cancelReturnMs, preyOffer, refundedEnergy, visiblePrey } from "./world";
+import { preyOffer, visiblePrey } from "./world";
 
 type Outcome =
   | { readonly state: PlayerState; readonly events: readonly GameEvent[] }
@@ -303,22 +304,6 @@ function strikeHunt(state: PlayerState): Outcome {
 }
 
 /** Rappeler le groupe n'est possible que tant qu'il n'a pas atteint la proie. */
-function cancelHunt(state: PlayerState): Outcome {
-  const hunt = state.hunt;
-  if (hunt === null || hunt.cancelled) return { error: "noHunt" };
-  if (state.now >= hunt.arrivesAt) return { error: "tooLate" };
-  const returnsAt =
-    state.now + cancelReturnMs(hunt.startedAt, 2 * hunt.arrivesAt - hunt.startedAt, state.now);
-  return {
-    state: {
-      ...state,
-      energy: refundedEnergy(state.energy, hunt.energy),
-      hunt: { ...hunt, returnsAt, cancelled: true },
-    },
-    events: [{ type: "huntCancelled", at: state.now, returnsAt }],
-  };
-}
-
 function spyRival(state: PlayerState, rivalId: string, context?: VersusContext): Outcome {
   const rival = reachableRivals(state).find((entry) => entry.id === rivalId);
   if (rival === undefined) return { error: "unknownRival" };
@@ -401,22 +386,6 @@ function strikeRaid(state: PlayerState): Outcome {
     return { state: { ...state, raid: { ...raid, struck: true } }, events: [] };
   }
   return resolveRaid(state, raid, state.now, true);
-}
-
-function cancelRaid(state: PlayerState): Outcome {
-  const raid = state.raid;
-  if (raid === null || raid.cancelled) return { error: "noRaid" };
-  if (state.now >= raid.arrivesAt) return { error: "tooLate" };
-  const returnsAt =
-    state.now + cancelReturnMs(raid.startedAt, 2 * raid.arrivesAt - raid.startedAt, state.now);
-  return {
-    state: {
-      ...state,
-      energy: refundedEnergy(state.energy, raid.energy),
-      raid: { ...raid, returnsAt, cancelled: true },
-    },
-    events: [{ type: "raidCancelled", at: state.now, returnsAt }],
-  };
 }
 
 /**
