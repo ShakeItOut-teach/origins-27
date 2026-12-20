@@ -59,7 +59,7 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
     expect(playFirstSession(options)).toEqual(playFirstSession(options));
   });
 
-  it("avec ses récoltes, il a toujours quelque chose en cours : jamais 3 minutes sans chantier ni filament", () => {
+  it("avec ses récoltes, il a toujours quelque chose en cours, et l'arrivée tient en 20 minutes (ADR 0147)", () => {
     for (const [seed, worldSeed, slot] of WORLDS) {
       const report = playFirstSession({
         seed,
@@ -71,6 +71,13 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
       });
       expect(report.fabriqueSeconds).not.toBeNull();
       expect(report.longestIdleSeconds).toBeLessThanOrEqual(180);
+      // Les coffres et le premier chantier dans la première minute, la carte avant 5 minutes,
+      // la chasse (le premier combat) ouverte avant la fin des 20 minutes.
+      const { chests, build, map, hunt } = report.arrival;
+      expect(chests).toBe(0);
+      expect(build).toBeLessThanOrEqual(60);
+      expect(map).toBeLessThanOrEqual(5 * 60);
+      expect(hunt).toBeLessThanOrEqual(FIRST_MINUTES_SECONDS);
     }
   });
 
