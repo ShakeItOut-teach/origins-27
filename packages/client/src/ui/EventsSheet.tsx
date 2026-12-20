@@ -10,8 +10,11 @@ import {
 } from "@o27/core";
 import type { PlayerState, ZoneEvent } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
+import { useState } from "react";
 import { depthFact, eventsLegend, leftFact, whereFact } from "../game/eventFacts";
 import { zoneEventKeys } from "../game/eventNames";
+import { noteGesture } from "../game/gestures";
+import { PageFrame } from "../game/pageFrame";
 import { formatCountdown, formatDepth, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineFact } from "./LineFact";
@@ -32,16 +35,35 @@ interface ListProps {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly onClose: () => void;
-  /** Toucher un événement : l'ouvrir ou le montrer sur la carte. */
-  readonly onPick?: (event: ZoneEvent) => void;
+  /** Envoie un ordre ; renvoie vrai s'il a été accepté (la chasse au Léviathan part d'ici). */
+  readonly onOrder: (order: Order) => boolean;
 }
 
-/** La liste des événements en cours dans les zones que le joueur peut atteindre. */
-export function EventsSheet({ state, lang, onClose, onPick }: ListProps) {
+/**
+ * La page des événements : la liste, et la fiche de celui qu'on a touché. C'est le seul endroit
+ * d'où l'on ouvre un événement, et d'où part la chasse au Léviathan (la carte ne les montre pas,
+ * ADR 0143, point 12).
+ */
+export function EventsSheet(props: ListProps) {
+  const [open, setOpen] = useState<string | null>(null);
+  return <EventsView {...props} open={open} onPick={setOpen} />;
+}
+
+/** La même page, sans état : la fiche ouverte est celle qu'on lui donne. */
+export function EventsView(
+  props: ListProps & {
+    /** L'identifiant de l'événement dont la fiche est ouverte. */
+    readonly open: string | null;
+    /** Un événement touché (son identifiant), ou sa fiche fermée (`null`). */
+    readonly onPick: (id: string | null) => void;
+  },
+) {
+  const { state, lang, onClose, onPick } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const events = visibleEvents(state).filter(
     (event) => event.zone <= state.zone || eventCovers(event, playerCell(state)),
   );
+  const picked = events.find((event) => event.id === props.open) ?? null;
   return (
     <SheetFrame
       title={t("label.events")}
@@ -62,9 +84,9 @@ export function EventsSheet({ state, lang, onClose, onPick }: ListProps) {
               className={`event-row is-${event.kind}`}
               data-testid={`event-row-${event.id}`}
               data-kind={event.kind}
-              disabled={onPick === undefined}
               onClick={() => {
-                onPick?.(event);
+                noteGesture("eventSheet");
+                onPick(event.id);
               }}
             >
               <span className="event-dot" aria-hidden="true" />
@@ -84,6 +106,20 @@ export function EventsSheet({ state, lang, onClose, onPick }: ListProps) {
           entries={() => eventsLegend(state, lang, events.slice(0, 12))}
           testId="events-legend"
         />
+      )}
+      {picked !== null && (
+        // Dans un onglet, la fiche reste une fiche qui monte du bas, au-dessus de la page (G-16).
+        <PageFrame.Provider value={false}>
+          <EventSheet
+            state={state}
+            lang={lang}
+            event={picked}
+            onClose={() => {
+              onPick(null);
+            }}
+            onOrder={props.onOrder}
+          />
+        </PageFrame.Provider>
       )}
     </SheetFrame>
   );

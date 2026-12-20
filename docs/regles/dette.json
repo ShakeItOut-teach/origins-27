@@ -70,9 +70,6 @@
       "packages/bots/src/simulate.ts › simulate": 2
     },
     "F-08/couleur": {
-      "packages/client/src/theme/app.css › background: #6fb34a;": 1,
-      "packages/client/src/theme/app.css › background: #8a6fd1;": 1,
-      "packages/client/src/theme/app.css › background: #f08a3c;": 1,
       "packages/client/src/theme/app.css › border-color: #8fd36b;": 1,
       "packages/client/src/theme/app.css › border-color: #b79bff;": 1,
       "packages/client/src/theme/app.css › border-color: #f08a3c;": 1,
@@ -83,7 +80,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 1638
+      "packages/client/src/theme/app.css": 1592
     }
   },
   "controles_a_construire": [

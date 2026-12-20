@@ -27,6 +27,7 @@ export const enIcons = {
   "slide.withQueue": "{o}, {n} queued",
   "gesture.legendSheet": "Organelle card: “?” legend opened",
   "gesture.legendEvents": "Events: “?” legend opened",
+  "gesture.eventSheet": "Events: an event’s sheet opened",
   "gesture.legendHeader": "Header: “?” legend opened, in the help",
   "gesture.legendRail": "Alerts and events: “?” legend opened",
   "gesture.legendApex": "Leaving the water: “?” legend opened",
