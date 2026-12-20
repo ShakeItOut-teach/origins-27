@@ -44,7 +44,7 @@ const ROLE_ICONS: Readonly<Record<HeroRole, readonly FactLine[]>> = {
   attack: ["attack"],
   defense: ["defense"],
   mixed: ["attack", "defense"],
-  movement: ["travel"],
+  movement: ["route"],
 };
 
 /** La place, en icône ; son nom pour les lecteurs d'écran. */

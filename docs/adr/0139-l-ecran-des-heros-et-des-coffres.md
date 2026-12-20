@@ -453,7 +453,9 @@ ambre, temps restant.
   remplace celui de l'aide : la règle du Plasmide y est dite sous la légende, une seule bulle.
 - **Une icône, un sens** (G-04) : chaque effet a sa combinaison d'icônes (`STAT_ICONS`, testé) ;
   la tour est la défense, la pointe l'attaque, la rosette un garanti, la couronne le bonus propre,
-  le chronomètre une durée, la double flèche un accélérateur, la gemme le rang d'un coffre.
+  le chronomètre une durée, la double flèche un accélérateur, quatre barres le rang d'un coffre
+  (la pierre taillée reste le gisement de la carte) ; un trajet reprend la flèche « Trajet » de la
+  carte.
 - **Restent écrits** : les noms des héros, ceux des raretés (le nom double la couleur, G-57), le
   texte des quêtes (il dit quoi faire), les titres « Quêtes du jour » et « Défi du jour », les
   verbes des boutons (G-14), le chemin d'un refus (« L'ambre se gagne au combat », G-38) et

@@ -5,7 +5,6 @@ import { engraved, rubricGlyph, SCREEN_GLYPHS, TAB_GLYPHS } from "./glyphs";
 import { BRANCH_GLYPHS, BRANCH_TONES } from "./glyphsBranches";
 import { EVOLUTION_GLYPHS } from "./glyphsEvolutions";
 import { GENE_GLYPHS } from "./glyphsGenes";
-import { MAP_GLYPHS } from "./glyphsMap";
 import { ORGANELLE_GLYPHS } from "./glyphsOrganelles";
 import { troopLook } from "./glyphsTroops";
 import { rubricsOf, TABS } from "./tabs";
@@ -28,7 +27,6 @@ function otherDrawings(): Set<string> {
       ...TABS.map((tab) => TAB_GLYPHS[tab]),
       ...rubrics,
       ...Object.values(SCREEN_GLYPHS),
-      ...Object.values(MAP_GLYPHS),
     ].map(drawn),
   );
 }

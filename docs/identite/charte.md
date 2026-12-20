@@ -143,7 +143,7 @@ fait (§ 7), jamais à l'interface.
 | Bande de l'attaque    | Une attaque annoncée (ADR 0102) : une rangée sous les pastilles, sur chaque écran. Panneau bordé d'un filet corail, l'icône d'alerte au trait en corail, « Une attaque approche », le temps qui reste en Plex Mono. Un toucher ouvre l'océan centré sur la cellule et sa fiche.                                                                                                                                                                                                           |
 | Focus                 | Au clavier, un contour de 2 px en accent (`--accent`), décalé de 2 px.                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Lame                  | Là où vit la cellule (ADR 0140) : une eau sombre (`--slide-water`), bordée d'un seul filet, sans verre ni grille. Dessus, le nom latin de l'espèce en italique, la zone en capitales serrées. Au milieu, la cellule dessinée par le jeu ; autour, les organites détourés. Dessous, sa légende : « Fig. 1. — Votre cellule, vue au microscope. · 10 µm ».                                                                                                                                  |
-| Planche noire         | Un reste de l'Atlas, écart compté jusqu'au lot Carte, qui la refait (§ 7) : le disque de la goutte et de l'océan, dessinés par le code. Sans couronne graduée ni double filet. Aucun écran neuf n'en pose une.                                                                                                                                                                                                                                                                            |
+| Coupe de l'océan      | La carte (ADR 0143) : l'océan vu en coupe, une zone sous l'autre, chacune une eau sombre de son palier (`--cut-water-*`). Les êtres sont des gravures dans l'anneau de leur couleur (§ 3) ; ce qui s'y lit est une étiquette (`--cut-pill`). Ni disque, ni couronne graduée, ni double filet.                                                                                                                                                                                             |
 
 ## 7. Illustration : le monde gravé
 
@@ -157,11 +157,11 @@ nuit ou sur la lame (les organites, les APEX, puis la carte, les héros et les c
 lot). **La cellule, elle, est dessinée par le jeu**, en direct.
 
 **Ce que le code dessine** (la cellule, les icônes gravées par `engrave.ts`, les cellules filles,
-les planches d'APEX du film, et, jusqu'à leur lot, la goutte, l'océan et le coffre champignon)
+les planches d'APEX du film, et, jusqu'à son lot, le coffre champignon)
 suit les règles de dessin qui suivent. Elles ne touchent jamais l'interface (parties 3 à 6), et
 la planche noire autour des dessins est un reste de l'Atlas, écart compté jusqu'au lot qui refait
-chaque vue : Carte pour la goutte, l'océan et les cellules filles en route, Héros et coffres pour
-le coffre. La cellule, elle, vit sur la lame (§ 6, ADR 0140). Dans l'ordre où le code dessine :
+chaque vue : Héros et coffres pour le coffre. La cellule vit sur la lame (§ 6, ADR 0140), la carte
+est la coupe de l'océan (§ 6, ADR 0143). Dans l'ordre où le code dessine :
 
 1. **Le trait d'ombre** : la forme en encre, décalée de 2 px vers le bas à droite.
 2. **Le papier** : la forme remplie couleur papier, qui cache ce qui est derrière.
@@ -197,14 +197,12 @@ avec leur étiquette de niveau (G-06), chacune sous un petit cadenas gravé, san
 dessous, ce qui manque pour les ouvrir. Un « ? » en tête dit ce qui est requis pour les ouvrir, et
 ce que veut dire chaque signe.
 
-Sur la carte, un groupe en route montre au plus trois silhouettes, pertes comprises, avec leur rang,
-tête toujours à droite, gravées pour la planche noire (trait couleur d'os, lavis éclaircis), sans
-rond de papier dessous ni ombre (le groupe bouge au choc, G-54). L'hexagone du butin garde la teinte du
-compteur de sucre. Le camp se
-lit au cerne, aux couleurs de la carte (§ 3) : simple, bleu des alliés (`--plate-ally`), pour le
-joueur ; corail-rouge des autres joueurs (`--plate-enemy`) pour l'ennemi, en cerne double.
-Ce cerne double est un écart compté à G-46, jusqu'au lot Carte, qui le remplace. Le groupe
-ne cache jamais la cellule du joueur, ni la proie qu'il faut toucher pendant le combat (ADR 0107).
+Sur la coupe de l'océan (ADR 0143), un groupe en route montre au plus trois silhouettes, tête
+toujours à droite, sans cerne, sans rond dessous ni ombre : seules les sorties du joueur y sont
+dessinées, et le pointillé qui part de sa cellule dit le camp (corail à l'aller, or au retour). Une
+attaque qui vient se dit par la bande de l'attaque (§ 6), pas sur la coupe. Une récolte avance sous
+le signe de ce qu'elle rapporte. Le groupe ne cache jamais la cellule du joueur, ni la proie qu'il
+faut toucher pendant le combat (ADR 0107).
 
 **L'APEX en unité de combat** (ADR 0116, choix du propriétaire du 15/12/2026 : « Proposition C ») :
 au tournoi, l'APEX qui combat parmi ses cellules filles se montre par **sa gravure**, la même que
@@ -321,22 +319,26 @@ laboratoire posée sur l'eau (`--slide-gram`, `--slide-methylene`, `--slide-eosi
 lit (niveau, minuteur, « en file », le nom de l'organite visé) est une étiquette : une pilule sur
 `--panel`, au filet.
 
-**Les cartes** (la goutte, l'océan) restent des planches noires, avec les règles de l'Atlas
-ci-dessous, jusqu'au lot Carte, qui les refait :
+**La carte** est la coupe de l'océan (ADR 0143) :
 
-- Rien ne brille : pas de halo autour d'un lieu ou d'un être vivant. Chacun porte son ombre
-  (voir « Le relief »). Un lieu est un médaillon
-  au trait (un cercle, des graduations, un lavis, du pointillé).
-- L'eau est noire au large et se lave de bleu de Prusse **par paliers** vers le rivage, comme
-  les teintes de profondeur d'une carte marine. Jamais un dégradé lisse.
-- **La terre ferme est en papier**, cernée d'encre, avec les hachures du rivage : sortir de
-  l'eau, c'est atteindre le papier. Elle porte une **forêt originelle** qui donne envie d'y
-  arriver : conifères, fougères arborescentes et feuillus au trait, un lavis vert qui suit la
-  côte, un lac et sa rivière en bleu de Prusse, des prairies plus tendres, quelques collines
-  hachurées, une plage en pointillé. De loin, les arbres sont des points verts
-  (`packages/client/src/cell/land.ts`).
+- Rien ne brille : pas de halo autour d'un lieu ou d'un être vivant. Un être est sa gravure, dans
+  l'anneau de sa couleur (le monde, les autres joueurs, vos alliés, § 3), son nom et son niveau
+  sur une étiquette dessous.
+- L'eau est sombre partout et s'éclaircit à peine **par paliers** des Abysses vers la surface,
+  comme les teintes de profondeur d'une carte marine (`--cut-water-0` à `--cut-water-3`).
+  Jamais un dégradé lisse.
+- **La terre ferme** est le dernier palier, une terre sombre (`--cut-water-4`) : sortir de l'eau,
+  c'est l'atteindre.
 - Le danger est en garance (prédateurs, Léviathan), la chaleur en gomme-gutte (sources,
   éruptions), la vie qui pousse en vert-de-gris (plancton).
+- **La règle** mesure comme une carte marine : des crans et des nombres au bord haut et au bord
+  droit (la distance à votre cellule, en cases), jamais une ligne tirée sur l'eau. Une case marquée
+  est un cercle pointillé, une arrivée un cercle plein, au trait, avec ses coordonnées sur une
+  étiquette.
+- **De loin**, la carte montre tout l'océan (ADR 0143) : un être n'est plus qu'un point de sa
+  couleur, dont la forme dit le camp (un rond pour le monde, un losange pour un autre joueur, un
+  anneau pour un allié) ; trop serrés, les points se regroupent en une pastille qui dit combien ils
+  sont, sans qu'aucun ne disparaisse. Les cartes et les décors se taisent.
 
 **Une planche d'APEX** porte toujours : un numéro (« Pl. I »), le nom en titre, le
 nom latin en italique, la figure principale, et les faits réels (époque, âge, longueur). La
@@ -539,7 +541,7 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   la cellule et ses organites sur la lame, la carte, les APEX, les cellules filles, les héros, les
   coffres, les figures des pages. Jamais une gravure pour un bouton de l'interface, jamais une
   icône au trait posée dans le monde. Écart compté, qui disparaît avec le lot qui refait chaque
-  écran : les icônes gravées des boutons de la goutte et de l'océan, des signes du Centrosome, de
+  écran : les icônes gravées des signes du Centrosome, de
   la grille des gènes, de l'arbre des évolutions et des marques d'allié et d'ennemi dans les
   listes. — _Machine, à construire._
 - **G-02 — Jamais de dessin écrit dans un écran.** Aucun `<svg>`, `<path>`, `<circle>`… dans un
@@ -655,11 +657,15 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   ouverte attend son tour (la file des combats, des coffres, des tutos). Une fiche ouverte se ferme
   avant qu'une autre s'ouvre. — _Gardien._
 - **G-19 — Jamais une action qu'on ne trouve que par un geste caché** (appui long, glisser, double
-  toucher). L'appui long montre le nom d'une icône ; sur la lame seulement, il soulève un organite
-  et, sur le noyau, ouvre le menu de la lame (ADR 0137) : « Voir en tableau », « Changer les
-  couleurs des organites », « Changer le fond de la lame », « Remettre en place ». Là, une ligne
-  sous la lame l'explique tant qu'il n'a pas servi, et le clavier y mène aussi (les flèches, la
-  touche Menu). — _Gardien._
+  toucher). L'appui long montre le nom d'une icône ; il ne fait rien d'autre, sauf à deux endroits.
+  Sur la lame, il soulève un organite et, sur le noyau, ouvre le menu de la lame (ADR 0137) :
+  « Voir en tableau », « Changer les couleurs des organites », « Changer le fond de la lame »,
+  « Remettre en place ». Sur la carte (ADR 0143, le propriétaire le 20/12/2026 : « j'aime l'idée
+  de l'appuie long ! »), sur votre cellule, il ouvre le menu de la carte (le tableau, la coupe,
+  déménager) ; sur l'eau, il propose de déménager sur cette case. À ces deux endroits, une ligne
+  l'explique tant qu'il n'a pas servi, et un autre chemin y mène aussi : le clavier sur la lame
+  (les flèches, la touche Menu) ; sur la carte, le clic droit et la touche Menu pour le menu,
+  « Aller à » et la case marquée pour déménager. — _Gardien._
 - **G-20 — Toujours le coût avant l'action** : le signe de la ressource et son chiffre sont sur le
   bouton ou juste au-dessus, en corail s'il manque. — _Gardien._
 
@@ -709,14 +715,14 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
 - **G-27 — Toujours la nuit, pour l'interface comme pour ce qui vit.** Pages, fiches, fenêtres,
   barres : la nuit et ses panneaux (`--night`, `--panel`, `--raised`), jamais de papier clair. La
   cellule : sur la lame, une eau sombre (`--slide-water`), sans grille ni verre clair (ADR 0140,
-  réponse du propriétaire). La goutte, l'océan : la planche noire et ses gravures (ADR 0138),
-  jusqu'au lot Carte. — _Gardien._
+  réponse du propriétaire). La carte : la coupe de l'océan, chaque zone une eau sombre de son
+  palier (`--cut-water-*`), ce qui s'y lit sur une étiquette (`--cut-pill`) (ADR 0143). — _Gardien._
 - **G-28 — Toujours la lumière d'en haut à gauche** : reflet couleur d'os à gauche, ombre portée en
   bas à droite, hachures du côté de l'ombre. — _Gardien._
-- **G-29 — La profondeur se dit par paliers.** Des Abysses à la Zone éclairée, l'eau passe du noir
-  au bleu de Prusse par paliers nets, jamais par un dégradé lisse ; chaque zone change sa vie
-  (plancton, prédateurs, sources chaudes), jamais ses boutons ni ses polices. La terre ferme est en
-  papier. Un reste de l'Atlas, jusqu'au lot Carte, qui réécrit cette règle. — _Gardien._
+- **G-29 — La profondeur se dit par paliers.** Des Abysses à la Zone éclairée, l'eau sombre passe
+  d'un palier à l'autre (`--cut-water-*`) par marches nettes, une zone après l'autre, jamais par
+  un dégradé lisse (ADR 0143) ; chaque zone change sa vie (plancton, prédateurs, sources chaudes),
+  jamais ses boutons ni ses polices. La terre ferme est le dernier palier. — _Gardien._
 - **G-30 — Jamais de lumière qui brille** : ni halo, ni néon, ni reflet animé. — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._
 - **G-59 — Toujours une couleur des jetons.** Une couleur s'écrit `var(--…)` d'un jeton de
   `theme/tokens.css` (CSS) ou vient de `cell/plate.ts` (PixiJS). Jamais un code `#…`, `rgb()`, `hsl()`,

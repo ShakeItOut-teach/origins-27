@@ -1,0 +1,136 @@
+/*
+ * La fiche d'une cible depuis la carte (ADR 0143) : sa gravure et qui elle est, puis la
+ * prévision du combat, ses deux barres et la façon d'y arriver.
+ */
+.target-head {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.target-head img {
+  width: 132px;
+  height: 132px;
+  object-fit: contain;
+}
+
+.target-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--text-soft);
+  font: 600 var(--font-size-1) var(--font-caps);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.target-head.is-pve .target-kicker {
+  color: var(--pve-text);
+}
+
+.target-head.is-pvp .target-kicker {
+  color: var(--pvp-text);
+}
+
+.target-head.is-ally .target-kicker {
+  color: var(--ally-text);
+}
+
+/* À même la fiche, sans panneau (G-49) : des icônes, des barres et des chiffres. */
+.forecast {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.forecast p {
+  margin: 0;
+}
+
+/* La phrase n'est dite qu'à voix haute ; à l'écran, l'icône et le chiffre (ADR 0143). */
+.forecast-say {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.forecast-verdict,
+.forecast-need {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: 700 var(--font-size-5) var(--font-number);
+}
+
+.forecast-need {
+  color: var(--text-soft);
+  font-size: var(--font-size-3);
+}
+
+.forecast.is-win .forecast-verdict {
+  color: var(--green);
+}
+
+.forecast.is-lose .forecast-verdict {
+  color: var(--coral);
+}
+
+.forecast-duel {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--font-size-2);
+}
+
+.forecast-duel b {
+  font: 600 var(--font-size-2) var(--font-number);
+  text-align: right;
+}
+
+.forecast-bar {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transform-origin: 0 50%;
+  transition: transform var(--dur-level) var(--ease-precise);
+}
+
+.forecast-bar.is-guard {
+  background: var(--text-soft);
+}
+
+.forecast-actions .glyph-button {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.forecast-actions .glyph-button:hover {
+  background: var(--raised);
+}
+
+.forecast-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forecast-bar {
+    transition: none;
+  }
+}

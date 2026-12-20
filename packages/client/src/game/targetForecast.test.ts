@@ -1,0 +1,135 @@
+import { createPlayer, DAY_MS, foePower, huntForce, partyOf, preyOffer } from "@o27/core";
+import { TROOP_IDS } from "@o27/data";
+import type { TroopId } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import { cutTargets, CUT_LIMITS } from "./cutTargets";
+import { FORECAST_ICONS, forecastVoice, guardText, missingText, signed } from "./cutText";
+import {
+  fightOf,
+  justEnough,
+  keptToSend,
+  shortfall,
+  tableVerdict,
+  verdictOf,
+} from "./targetForecast";
+import type { Fight, Guard } from "./targetForecast";
+
+type Party = Record<TroopId, number>;
+const [STRONG, WEAK] = TROOP_IDS as unknown as [TroopId, TroopId];
+/** Un combat d'essai : 5 par cellule forte, 2 par cellule faible. */
+const fight = (guard: Guard): Fight => ({
+  force: (party) => party[STRONG] * 5 + party[WEAK] * 2,
+  bubble: { percent: 25, force: (party) => party[STRONG] * 6 + party[WEAK] * 3 },
+  guard,
+});
+const army = (strong: number, weak: number): Party => ({
+  ...partyOf(),
+  [STRONG]: strong,
+  [WEAK]: weak,
+});
+
+/**
+ * La prévision (ADR 0143) : il faut être strictement plus fort, comme dans le moteur. Contre une
+ * garde exacte, « Juste assez » ; contre une fourchette, assez au pire ; sans rien, espionner.
+ */
+describe("le verdict", () => {
+  it("à égalité, la garde tient ; un point de plus, c'est gagné", () => {
+    expect(verdictOf(fight({ known: "exact", value: 10 }), army(2, 0))).toBe("lose");
+    expect(verdictOf(fight({ known: "exact", value: 10 }), army(2, 1))).toBe("win");
+  });
+
+  it("dans une fourchette, incertain ; au-dessus, gagné ; à son bas, perdu", () => {
+    const range = fight({ known: "range", low: 10, high: 20 });
+    expect(verdictOf(range, army(3, 0))).toBe("maybe");
+    expect(verdictOf(range, army(5, 0))).toBe("win");
+    expect(verdictOf(range, army(2, 0))).toBe("lose");
+  });
+
+  it("sans espionnage, la garde d'un joueur est inconnue", () => {
+    expect(verdictOf(fight({ known: "none" }), army(9, 9))).toBe("unknown");
+  });
+});
+
+describe("« Juste assez » et ce qui manque", () => {
+  it("le plus petit groupe qui gagne : une cellule de moins, et il perd", () => {
+    const exact = fight({ known: "exact", value: 11 });
+    const best = justEnough(exact, army(5, 5));
+    if (best === null) throw new Error("rien ne suffit");
+    expect(exact.force(best)).toBeGreaterThan(11);
+    for (const id of [STRONG, WEAK]) {
+      if (best[id] === 0) continue;
+      expect(exact.force({ ...best, [id]: best[id] - 1 })).toBeLessThanOrEqual(11);
+    }
+  });
+
+  it("contre une fourchette, assez pour son haut ; sans garde connue, rien", () => {
+    const best = justEnough(fight({ known: "range", low: 5, high: 14 }), army(5, 5));
+    expect(best === null ? 0 : fight({ known: "none" }).force(best)).toBeGreaterThan(14);
+    expect(justEnough(fight({ known: "none" }), army(5, 5))).toBeNull();
+  });
+
+  it("toute l'armée ne suffit pas : rien n'est proposé, et la fiche le dit", () => {
+    const tough = fight({ known: "exact", value: 100 });
+    expect(justEnough(tough, army(2, 2))).toBeNull();
+    const missing = shortfall(tough, army(2, 2), army(2, 2));
+    expect(missing).toEqual({ need: 87, add: null });
+    if (missing === null) throw new Error("rien ne manque");
+    expect(missingText(missing, "fr")).toBe("Toute votre armée n’y suffit pas encore.");
+  });
+
+  it("ce qui manque : l'attaque, et la façon la plus courte de l'ajouter", () => {
+    const exact = fight({ known: "exact", value: 11 });
+    const missing = shortfall(exact, army(1, 0), army(4, 4));
+    expect(missing?.need).toBe(7);
+    expect(missing?.add).toEqual({ troop: STRONG, count: 2 });
+    expect(shortfall(exact, army(3, 0), army(4, 4))).toBeNull();
+  });
+
+  it("le groupe choisi devient ce qu'on garde à la maison", () => {
+    expect(keptToSend(army(4, 4), army(1, 3))).toEqual(army(3, 1));
+  });
+});
+
+describe("la prévision en icônes et chiffres (ADR 0143)", () => {
+  it("chaque verdict a son icône ; la marge s'écrit signée, la phrase est dite à voix haute", () => {
+    expect(new Set(Object.values(FORECAST_ICONS)).size).toBe(5);
+    expect(FORECAST_ICONS.empty).toBeNull();
+    expect(signed(4, "fr")).toBe("+4");
+    expect(signed(-3, "fr")).toBe("\u22123");
+    expect(signed(0, "fr")).toBe("0");
+    expect(forecastVoice("win", 4, "fr")).toBe("Victoire prévue · +4");
+    expect(forecastVoice("unknown", null, "en")).toBe("Guard unknown");
+    expect(guardText({ known: "range", low: 10, high: 20 }, "fr")).toBe("10–20");
+  });
+});
+
+describe("contre le monde, la garde est exacte", () => {
+  const state = {
+    ...createPlayer(7, 1_800_000_000_000, 1_800_000_000_000 + 5 * DAY_MS, {
+      worldSeed: 27,
+      slot: 4,
+    }),
+    tier: 9,
+  };
+
+  it("une proie : la force et la garde de core, sans la bulle attrapée", () => {
+    const prey = cutTargets(state, { prey: true, world: false, predators: false }, CUT_LIMITS).find(
+      (target) => target.kind === "prey",
+    );
+    if (prey?.kind !== "prey") throw new Error("aucune proie");
+    const found = fightOf(state, prey);
+    expect(found?.guard).toEqual({
+      known: "exact",
+      value: foePower(state, preyOffer(prey.prey, state).power),
+    });
+    const party = army(3, 1);
+    expect(found?.force(party)).toBe(huntForce(party, prey.prey.kind, false));
+  });
+
+  it("un lieu se récolte : pas de combat", () => {
+    const place = cutTargets(state, { prey: false, world: false, predators: false }, CUT_LIMITS)[0];
+    if (place === undefined) throw new Error("aucun lieu");
+    expect(fightOf(state, place)).toBeNull();
+    expect(tableVerdict(state, place)).toBe("harvest");
+  });
+});

@@ -14,7 +14,6 @@ import {
   weekRichWaters,
 } from "./move";
 import { translate } from "./text";
-import { cellAtPoint, project, visibleSpot } from "./worldView";
 
 const SEASON = 1_800_000_000_000;
 
@@ -97,23 +96,6 @@ describe("les eaux riches à dessiner", () => {
   });
 });
 
-describe("la case sous le doigt", () => {
-  it("rend la case qu'on voit à cet endroit, quelle que soit la forme de l'écran", () => {
-    const camera = { x: 12, y: -40, span: 30 };
-    for (const aspect of [0.5, 1, 2.1]) {
-      for (const cell of [
-        { x: 12, y: -40 },
-        { x: 20, y: -35 },
-        { x: 5, y: -52 },
-      ]) {
-        const point = project(camera, cell.x, cell.y, aspect);
-        expect(cellAtPoint(camera, point.x, point.y, aspect)).toEqual(cell);
-      }
-    }
-    expect(cellAtPoint(camera, 0.5, 0.5)).toEqual({ x: 12, y: -40 });
-  });
-});
-
 describe("remonter vers la zone suivante", () => {
   const at = (day: number) =>
     createPlayer(7, SEASON, SEASON + day * DAY_MS, { worldSeed: 27, slot: 4 });
@@ -175,14 +157,5 @@ describe("l'endroit touché", () => {
       x: 0.5,
       y: 0.5,
     });
-  });
-});
-
-describe("une marque sur la carte", () => {
-  it("se montre loin des bords, et pas au ras", () => {
-    const camera = { x: 0, y: 0, span: 30 };
-    expect(visibleSpot(camera, 0, 0)).toEqual(project(camera, 0, 0, 1));
-    expect(visibleSpot(camera, 15, 0)).toBeNull();
-    expect(visibleSpot(camera, 0, -15)).toBeNull();
   });
 });

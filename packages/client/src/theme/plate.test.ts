@@ -29,11 +29,11 @@ function valueOf(rule: string, property: string): string | null {
   return new RegExp(`(?:^|;|\\s)${property}\\s*:\\s*([^;]+);`).exec(rule)?.[1]?.trim() ?? null;
 }
 
-const LENS = ".lens-cell:not(.is-aside),\n.lens-drop";
+const LENS = ".lens-cell:not(.is-aside)";
 
 /**
- * La goutte et le microscope restent à la même place l'une que l'autre (ADR 0097), et la planche
- * ne commence jamais trop près de l'en-tête. Épurée (ADR 0138) : ni couronne graduée, ni cadre.
+ * La planche de la cellule ne commence jamais trop près de l'en-tête (ADR 0097 ; la goutte, qui
+ * la suivait, est devenue la carte, ADR 0143). Épurée (ADR 0138) : ni couronne graduée, ni cadre.
  */
 describe("la planche, sous l'en-tête, sans cadre (ADR 0138)", () => {
   it("sa distance au haut de la page n'est jamais plus petite que --lens-clear", () => {

@@ -61,7 +61,7 @@ export type FactLine =
   | "carry"
   | "build"
   | "price"
-  | "travel";
+  | "route";
 
 /** Une icône d'un fait : au trait, ou la gravure d'une cellule fille, ou celle de la Paroi. */
 export type FactIcon =
@@ -142,7 +142,7 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   carry: "stat.carry",
   build: "legend.build",
   price: "legend.price",
-  travel: "legend.travel",
+  route: "legend.travel",
 };
 
 /** Les mots d'un écran pour une icône, quand le sens reste mais que la phrase change (G-04). */

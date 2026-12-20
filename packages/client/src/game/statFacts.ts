@@ -21,7 +21,7 @@ export const STAT_ICONS: Readonly<Record<StatId, readonly FactLine[]>> = {
   buildCost: ["build", "price"],
   defense: ["defense"],
   upkeep: ["upkeep"],
-  travelTime: ["travel", "time"],
+  travelTime: ["route", "time"],
   huntProteins: ["proteins"],
   carry: ["carry"],
   trainTime: ["cells", "time"],
@@ -30,7 +30,7 @@ export const STAT_ICONS: Readonly<Record<StatId, readonly FactLine[]>> = {
   losses: ["fallen"],
   heroAttack: ["heroes", "attack"],
   heroDefense: ["heroes", "defense"],
-  heroSpeed: ["heroes", "travel"],
+  heroSpeed: ["heroes", "route"],
 };
 
 /** Les icônes d'un effet, sans chiffre. */

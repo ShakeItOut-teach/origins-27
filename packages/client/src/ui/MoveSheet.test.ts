@@ -3,8 +3,6 @@ import type { OceanCell, PlayerState } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { weekRichWaters } from "../game/move";
-import { MoveMarks } from "./MoveMarks";
 import { MoveSheet } from "./MoveSheet";
 
 /**
@@ -103,47 +101,5 @@ describe("la fiche « Se déplacer ici »", () => {
       move: { ...cell, startsAt: NOW - 60_000, arrivesAt: NOW + 3_600_000 },
     };
     expect(sheet(moving, freeCell(state, true))).toContain("Un trajet est déjà en cours");
-  });
-});
-
-describe("ce que la carte montre des déplacements", () => {
-  const marks = (state: PlayerState, picked: OceanCell | null, named: boolean): string =>
-    renderToStaticMarkup(
-      createElement(MoveMarks, {
-        state,
-        camera: { x: picked?.x ?? 0, y: picked?.y ?? 0, span: 30 },
-        aspect: 1,
-        lang: "fr",
-        picked,
-        waters: weekRichWaters(state),
-        named,
-      }),
-    );
-
-  it("la case choisie porte une marque", () => {
-    const state = player();
-    const cell = freeCell(state, false);
-    expect(marks(state, cell, true)).toContain('data-testid="move-mark"');
-    expect(marks(state, null, true)).not.toContain('data-testid="move-mark"');
-  });
-
-  it("pendant un trajet, le bout du chemin dit l'heure d'arrivée", () => {
-    const state = player();
-    const cell = freeCell(state, false);
-    const moving = {
-      ...state,
-      move: { ...cell, startsAt: NOW - 60_000, arrivesAt: NOW + 3_600_000 },
-    };
-    const html = marks(moving, cell, true);
-    expect(html).toContain('data-testid="move-target"');
-    expect(html).toContain("Arrivée à");
-  });
-
-  it("de près, les eaux riches portent leur nom ; de loin, non", () => {
-    const state = player();
-    const water = weekRichWaters(state).find((entry) => entry.zone === state.zone);
-    if (water === undefined) throw new Error("eaux riches attendues");
-    expect(marks(state, water, true)).toContain("Eaux riches");
-    expect(marks(state, water, false)).not.toContain("Eaux riches");
   });
 });

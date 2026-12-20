@@ -3,7 +3,6 @@ export const frMap = {
   "place.sugarCluster.name": "Amas de sucre",
   "place.debris.name": "Débris",
   "label.energy": "Énergie",
-  "label.map": "La goutte autour de votre cellule",
   "action.send": "Envoyer",
   "action.cancelExpedition": "Rappeler",
   "state.away": "En route",
@@ -16,13 +15,10 @@ export const frMap = {
   "loss.title": "Butin perdu",
   "loss.text": "La réserve était pleine. Améliorez la Réserve pour tout garder.",
 
-  "action.world": "Voir l’océan",
-  "action.worldBack": "Vue proche",
   "action.zoomIn": "Agrandir",
   "action.zoomOut": "Réduire",
   "action.gather": "Récolter",
   "action.migrate": "Remonter",
-  "label.world": "L’océan",
   "label.you": "Votre cellule",
   "label.backToCell": "Votre cellule : y retourner",
   "label.worldHint": "Agrandissez pour toucher un organisme ou un gisement.",
@@ -30,7 +26,6 @@ export const frMap = {
   "label.zoneDay": "{zone} · jour {n}",
   // Une espace insécable devant : dans une boîte flexible, une espace ordinaire serait mangée.
   "label.depth": "{n} m",
-  "label.opensDay": "ouvre au jour {n}",
   "label.left": "Reste",
   "label.shared": "Gisement commun : tous les organismes s’y servent. Il se vide.",
   "label.migrateToZone": "Remonter vers {zone}",
@@ -126,7 +121,6 @@ export const frMap = {
   "state.badCoords": "Écrivez deux nombres, par exemple 12 E 40 N.",
   "state.coordsOutside": "C’est hors de l’océan : chaque nombre va jusqu’à {n}.",
   "action.moveHere": "Se déplacer ici",
-  "label.movePick": "Choisir une case de l’océan",
   "label.moveText":
     "Un trajet lent, payé au départ : on ne peut pas l’annuler. Votre cellule reste à sa case jusqu’à l’arrivée. Impossible tant qu’une attaque vous vise.",
   "label.moveTrip": "{n} cases · {d} · arrivée à {t}",

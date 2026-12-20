@@ -22,14 +22,12 @@
  * (ADR 0140) part du haut, elle aussi : une partie neuve ne la voit pas descendre au milieu.
  */
 .page:has(> .lens-cell:not(.is-aside)),
-.page:has(> .slide:not(.is-away)),
-.page:has(> .lens-drop:not([hidden])) {
+.page:has(> .slide:not(.is-away)) {
   justify-content: flex-start;
   gap: var(--space-5);
 }
 
-.lens-cell:not(.is-aside),
-.lens-drop {
+.lens-cell:not(.is-aside) {
   --lens-clear: calc(var(--space-2) + 56px);
   --lens-top: max(
     var(--lens-clear),

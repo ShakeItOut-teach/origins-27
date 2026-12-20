@@ -13,7 +13,8 @@ import { DevourPick, DevourPreview } from "./HeroDevour";
 import { HeroPlate, HeroStars } from "./HeroPlate";
 import { HeroSheetBody } from "./HeroSheetBody";
 import { FactView } from "./FactView";
-import { IconLegend, LegendButton, useLegend } from "./IconLegend";
+import { IconLegend, LegendButton } from "./IconLegend";
+import { useLegend } from "../game/useLegend";
 import { LineIcon } from "./LineIcon";
 import "./HeroSheet.css";
 

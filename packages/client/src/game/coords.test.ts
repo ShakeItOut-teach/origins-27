@@ -1,6 +1,13 @@
 import { depthAt, oceanRadius } from "@o27/core";
 import { describe, expect, it } from "vitest";
-import { axisLabel, coordsRefusal, formatCoords, placeLine, readCoords } from "./coords";
+import {
+  axisLabel,
+  coordsHint,
+  coordsRefusal,
+  formatCoords,
+  placeLine,
+  readCoords,
+} from "./coords";
 import { formatDepth } from "./text";
 
 describe("les coordonnées d'une case", () => {
@@ -63,6 +70,18 @@ describe("lire des coordonnées écrites par le joueur", () => {
       `C’est hors de l’océan\u00a0: chaque nombre va jusqu’à ${String(oceanRadius())}.`,
     );
     expect(coordsRefusal("en", "outside")).toContain(String(oceanRadius()));
+  });
+});
+
+describe("ce que l'alerte d'« Aller à » montre", () => {
+  it("illisible : l'exemple à recopier, qui se lit lui-même", () => {
+    for (const lang of ["fr", "en"] as const) {
+      expect("spot" in readCoords(coordsHint(lang, "unreadable"))).toBe(true);
+    }
+  });
+
+  it("hors de l'océan : de 0 au bord, avec le trait des textes", () => {
+    expect(coordsHint("fr", "outside")).toBe(`0–${String(oceanRadius())}`);
   });
 });
 

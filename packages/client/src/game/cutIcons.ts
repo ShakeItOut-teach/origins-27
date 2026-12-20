@@ -1,0 +1,107 @@
+/**
+ * Ce que dit le « ? » de la carte (ADR 0143, règle du propriétaire du 20/12/2026 : « des icônes
+ * à la place des mots. Un petit point d'interrogation pour que les gens comprennent ce que sont
+ * tous ces icônes ») : chaque icône de la coupe, de la fiche et du tableau, et son nom. C'est le
+ * seul endroit où ces noms s'écrivent à l'écran ; ailleurs, ils ne sont dits qu'à voix haute.
+ */
+import type { TextKey, UiElementId } from "@o27/data";
+import type { MapLayer } from "./mapFilter";
+import { isVisible } from "./unlock";
+
+export type CutIcon =
+  | "wild"
+  | "rival"
+  | "ally"
+  | "attack"
+  | "defense"
+  | "won"
+  | "beaten"
+  | "maybe"
+  | "spy"
+  | "fit"
+  | "strike"
+  | "add"
+  | "approach"
+  | "homeward"
+  | "rest"
+  | "route"
+  | "harvest"
+  | "deposit"
+  | "march"
+  | "cell"
+  | "cycle"
+  | "map"
+  | "table"
+  | "relocate"
+  | "goto"
+  | "next"
+  | "layers"
+  | "rise"
+  | "day"
+  | "rich"
+  | "lock"
+  | "zoomIn"
+  | "zoomOut";
+
+export interface CutIconName {
+  readonly icon: CutIcon;
+  readonly name: TextKey;
+  /** Le camp, dont la pastille de couleur précède l'icône. */
+  readonly side?: "pve" | "pvp" | "ally";
+  /** Ce qui doit être débloqué pour que l'icône existe à l'écran (F-03) ; rien : dès la goutte. */
+  readonly needs?: UiElementId;
+}
+
+/** Qui est qui : l'icône double la couleur (G-57). */
+export const SIDE_NAMES: readonly CutIconName[] = [
+  { icon: "wild", name: "cut.legend.pve", side: "pve" },
+  { icon: "rival", name: "cut.legend.pvp", side: "pvp", needs: "worldMap" },
+  { icon: "ally", name: "cut.legend.ally", side: "ally", needs: "alliances" },
+];
+
+/** Les icônes du combat, de la marche et des outils. */
+export const ICON_NAMES: readonly CutIconName[] = [
+  { icon: "attack", name: "cut.icon.attack", needs: "hunt" },
+  { icon: "defense", name: "cut.icon.guard", needs: "hunt" },
+  { icon: "won", name: "cut.fore.win", needs: "hunt" },
+  { icon: "beaten", name: "cut.fore.lose", needs: "hunt" },
+  { icon: "maybe", name: "cut.fore.maybe", needs: "rivals" },
+  { icon: "spy", name: "cut.fore.spy", needs: "spy" },
+  { icon: "fit", name: "cut.fore.justEnough", needs: "hunt" },
+  { icon: "add", name: "cut.fore.add", needs: "hunt" },
+  { icon: "strike", name: "cut.icon.bubble", needs: "hunt" },
+  { icon: "approach", name: "cut.icon.out" },
+  { icon: "homeward", name: "cut.icon.back" },
+  { icon: "rest", name: "cut.icon.rest" },
+  { icon: "route", name: "cut.sort.trip" },
+  { icon: "harvest", name: "cut.icon.harvest" },
+  { icon: "deposit", name: "map.layer.deposits", needs: "deposits" },
+  { icon: "march", name: "map.layer.marches", needs: "worldMap" },
+  { icon: "rise", name: "cut.icon.rise", needs: "worldMap" },
+  { icon: "rich", name: "cut.icon.rich", needs: "worldMap" },
+  { icon: "lock", name: "cut.icon.lock", needs: "worldMap" },
+  { icon: "day", name: "cut.icon.day", needs: "worldMap" },
+  { icon: "cell", name: "cut.toYou" },
+  { icon: "cycle", name: "autoHarvest.name", needs: "autoHarvest" },
+  { icon: "table", name: "cut.toTable" },
+  { icon: "map", name: "cut.toCut" },
+  { icon: "relocate", name: "cut.move", needs: "migration" },
+  { icon: "goto", name: "action.goTo", needs: "worldMap" },
+  { icon: "next", name: "action.showCoords", needs: "worldMap" },
+  { icon: "layers", name: "map.filter", needs: "worldMap" },
+  { icon: "zoomIn", name: "action.zoomIn", needs: "worldMap" },
+  { icon: "zoomOut", name: "action.zoomOut", needs: "worldMap" },
+];
+
+/** Ce que le « ? » nomme à ce palier : seulement ce qui existe déjà à l'écran (F-03). */
+export function namesAt(names: readonly CutIconName[], tier: number): CutIconName[] {
+  return names.filter((entry) => entry.needs === undefined || isVisible(entry.needs, tier));
+}
+
+/** L'icône de chaque calque. */
+export const LAYER_ICONS: Readonly<Record<MapLayer, CutIcon>> = {
+  marches: "march",
+  allies: "ally",
+  rivals: "rival",
+  deposits: "deposit",
+};

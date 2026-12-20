@@ -1,15 +1,17 @@
-import { foePower, partySize } from "@o27/core";
+import { partySize } from "@o27/core";
+import { fightStatus } from "../game/cutText";
 import type { PlayerState, PreyOffer } from "@o27/core";
-import { BALANCE, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
+import { STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, PreyKind, TextKey, TroopId } from "@o27/data";
 import { preyBlocked } from "../game/blocked";
-import { huntVerdict } from "../game/huntVerdict";
+import { huntFight } from "../game/targetForecast";
 import { preyTarget } from "../game/partyMemory";
 import { formatAmount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { EnergyIcon, ResourceIcon, TroopIcon } from "./icons";
 import { SheetFrame } from "./SheetFrame";
 import { PartyRows, useParty } from "./PartyPicker";
+import { TargetForecast } from "./TargetForecast";
 import { TameAction } from "./TameAction";
 import type { Tame } from "./TameAction";
 
@@ -33,9 +35,6 @@ interface Props {
   readonly onOrder: (order: Order) => boolean;
 }
 
-/** Le temps pendant lequel le joueur peut toucher la proie, à l'arrivée du groupe. */
-const WINDOW_MS = BALANCE.hunt.strikeWindowSeconds * 1000;
-
 /** Fiche d'une chasse : le point faible, le groupe à envoyer, l'issue annoncée, un bouton. */
 export function PreySheet(props: Props) {
   const { state, lang, target, offer, onClose, onOrder } = props;
@@ -46,9 +45,6 @@ export function PreySheet(props: Props) {
   // Par défaut, tout le monde part. Le joueur peut en garder à la maison.
   const pick = useParty(state, preyTarget(target.id));
   const { party } = pick;
-  // Les bonus d'attaque du joueur affaiblissent ce qu'il affronte.
-  const verdict = (struck: boolean): string =>
-    huntVerdict(lang, party, target.kind, foePower(state, offer.power), struck);
 
   const blocked = preyBlocked(state, props, lang);
 
@@ -65,7 +61,8 @@ export function PreySheet(props: Props) {
       {props.note !== undefined && <p className="sheet-role">{props.note}</p>}
       <div className="costs">
         <span className="cost cost-gain">
-          <ResourceIcon id="proteins" />+{formatAmount(offer.proteins, lang)}
+          <ResourceIcon id="proteins" />
+          {t("amount.plus").replace("{n}", formatAmount(offer.proteins, lang))}
         </span>
         <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
         <span className={`cost${state.energy < offer.energy ? " is-missing" : ""}`}>
@@ -81,8 +78,7 @@ export function PreySheet(props: Props) {
       {mine !== null ? (
         <>
           <p className="sheet-building" data-testid="prey-status">
-            {face ? t("state.fighting") : undecided ? t("state.away") : t("state.returning")} ·{" "}
-            {formatDuration(mine.returnsAt - state.now, lang)}
+            {fightStatus(lang, face, undecided, mine.returnsAt - state.now)}
           </p>
           {face && (
             <button
@@ -114,19 +110,13 @@ export function PreySheet(props: Props) {
           {blocked === null && (
             <>
               <PartyRows {...pick} state={state} lang={lang} />
-              <div className="chance" data-testid="prey-chance">
-                <p>
-                  {t("label.chance")} : <strong>{verdict(false)}</strong>
-                </p>
-                <p data-testid="prey-chance-there">
-                  {t("label.chanceThere")} : <strong>{verdict(true)}</strong>
-                </p>
-                <small className="chance-sure">
-                  {t("label.chanceWhen")
-                    .replace("{t}", formatDuration((offer.durationMs - WINDOW_MS) / 2, lang))
-                    .replace("{s}", String(BALANCE.hunt.strikeWindowSeconds))}
-                </small>
-              </div>
+              <TargetForecast
+                state={state}
+                lang={lang}
+                fight={huntFight(state, target.kind, offer.power)}
+                pick={pick}
+                testId="prey-chance"
+              />
             </>
           )}
           {blocked !== null && (

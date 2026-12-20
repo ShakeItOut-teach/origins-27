@@ -15,7 +15,8 @@ import { HeroChests } from "./HeroChests";
 import { HeroCollection } from "./HeroCollection";
 import { HeroSheet } from "./HeroSheet";
 import { HeroTeam } from "./HeroTeam";
-import { IconLegend, LegendButton, useLegend } from "./IconLegend";
+import { IconLegend, LegendButton } from "./IconLegend";
+import { useLegend } from "../game/useLegend";
 import "./Heroes.css";
 import "./HeroLists.css";
 

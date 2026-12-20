@@ -11,7 +11,8 @@ import type { Lang } from "../game/text";
 import { BattleDetail } from "./BattleDetail";
 import { BattleFoeAt } from "./BattleFoeAt";
 import { FactView } from "./FactView";
-import { IconLegend, LegendButton, useLegend } from "./IconLegend";
+import { useLegend } from "../game/useLegend";
+import { IconLegend, LegendButton } from "./IconLegend";
 import { SheetFrame } from "./SheetFrame";
 
 interface Props {

@@ -29,6 +29,7 @@ import { frLand } from "./fr/land";
 import { frTournament } from "./fr/tournament";
 import { frGenes } from "./fr/genes";
 import { frSlide } from "./fr/slide";
+import { frCut } from "./fr/cut";
 import { frHeroes } from "./fr/heroes";
 import { frStories } from "./fr/stories";
 
@@ -60,6 +61,7 @@ export const fr = {
   ...frTournament,
   ...frGenes,
   ...frSlide,
+  ...frCut,
   ...frHeroes,
   ...frStories,
 } as const;

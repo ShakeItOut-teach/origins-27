@@ -15,7 +15,8 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { HeroMedal } from "./HeroPlate";
-import { IconLegend, LegendButton, useLegend } from "./IconLegend";
+import { IconLegend, LegendButton } from "./IconLegend";
+import { useLegend } from "../game/useLegend";
 import { LineIcon } from "./LineIcon";
 
 interface Props {

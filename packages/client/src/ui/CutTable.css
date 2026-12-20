@@ -1,0 +1,101 @@
+/* La carte en tableau (ADR 0143) : une ligne par cible, sa couleur doublée d'un mot. */
+.cut-table {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  padding: var(--space-3) var(--space-3) var(--space-6);
+}
+
+.cut-table-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.cut-table-head .cut-round {
+  position: static;
+  width: var(--touch);
+  height: var(--touch);
+}
+
+.cut-sort {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.cut-sort .glyph-button {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.cut-sort .glyph-button.is-on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cut-table ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cut-row {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-2) 0;
+  border: 0;
+  border-bottom: var(--line);
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cut-row img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+
+.cut-row-name {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 600;
+}
+
+.cut-row-name small {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-soft);
+  font: 500 var(--font-size-1) var(--font-number);
+}
+
+.cut-verdict {
+  display: grid;
+  color: var(--text-soft);
+}
+
+.cut-verdict.is-win {
+  color: var(--green);
+}
+
+.cut-verdict.is-lose {
+  color: var(--coral);
+}

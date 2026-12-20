@@ -14,7 +14,8 @@ import { HeroMedal } from "./HeroPlate";
 import { LineIcon } from "./LineIcon";
 import { RevealCard } from "./RevealCard";
 import { FactView } from "./FactView";
-import { IconLegend, LegendButton, useLegend } from "./IconLegend";
+import { IconLegend, LegendButton } from "./IconLegend";
+import { useLegend } from "../game/useLegend";
 import "./CapsuleOpening.css";
 
 interface Props {

@@ -41,6 +41,11 @@ const PATHS = {
   events: ["M4 6h16v14H4zM4 10h16M8 3.5v4M16 3.5v4"],
   close: ["M6 6l12 12M18 6L6 18"],
   lock: ["M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3"],
+  // La richesse d'une zone de l'océan : une goutte pleine.
+  rich: [
+    "M12 3.5c3.5 4.6 5.5 7.6 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.9 2-5.9 5.5-10.5z",
+    "M12 11v6M9 14h6",
+  ],
   next: ["M9 5l7 7-7 7"],
   previous: ["M15 5l-7 7 7 7"],
   // Le détail chiffré d'un récit : un tableau (ADR 0144).
@@ -83,6 +88,30 @@ const PATHS = {
     "M8 3.5c0 4.5 8 4.5 8 8.5s-8 4-8 8.5M16 3.5c0 4.5-8 4.5-8 8.5s8 4 8 8.5",
   ],
   power: ["M12 3l2.6 5.8 6.4.6-4.8 4.3 1.4 6.3L12 16.8 6.4 20l1.4-6.3L3 9.4l6.4-.6z"],
+  // La carte (ADR 0143) : revenir à soi, remonter, le trajet, la garde, ajouter.
+  rise: ["M5 4h14M12 20V8M7 13l5-5 5 5"],
+  route: ["M5 19L19 5M13 5h6v6M5 13v6h6"],
+  add: ["M12 5v14M5 12h14"],
+  // Le zoom de la carte : la loupe, plus ou moins.
+  zoomIn: [ring(10.5, 10.5, 6.5), "M15.5 15.5L20.5 20.5M8 10.5h5M10.5 8v5"],
+  zoomOut: [ring(10.5, 10.5, 6.5), "M15.5 15.5L20.5 20.5M8 10.5h5"],
+  // « Aller à… » : la mire posée sur une case ; les calques : trois feuilles posées l'une sur l'autre.
+  goto: [ring(12, 12, 7), "M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"],
+  layers: ["M12 4l8.5 4.5L12 13 3.5 8.5z", "M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"],
+  // La prévision, la marche et les calques en icônes (ADR 0143, règle du propriétaire du
+  // 20/12/2026 : « des icônes à la place des mots »).
+  maybe: ["M4 12h16M7.5 8.5L4 12l3.5 3.5M16.5 8.5L20 12l-3.5 3.5"],
+  fit: ["M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5", "M9 12h6"],
+  rest: ["M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"],
+  relocate: [ring(8, 15, 4), "M11 12l8-8M14 4h5v5"],
+  wild: ["M3.5 15c2.5-4 5.5-6 8.5-6s6 2 8.5 6M7.5 15c1.4-2 2.9-3 4.5-3s3.1 1 4.5 3"],
+  rival: [ring(8, 12, 4.5), ring(16, 12, 4.5), "M12 6v12"],
+  deposit: ["M12 3.5l6.5 7L12 20.5 5.5 10.5z", "M5.5 10.5h13"],
+  march: ["M4 20l2-2M8.5 15.5l2-2M13 11l2-2M17.5 6.5L20 4M15.5 4H20v4.5"],
+  cycle: [
+    "M19.5 10A7.5 7.5 0 0 0 6 6.5L4.5 8M4.5 3.5V8H9",
+    "M4.5 14A7.5 7.5 0 0 0 18 17.5l1.5-1.5M19.5 20.5V16H15",
+  ],
   // Les signes des ressources, les mêmes partout (G-09).
   sugar: ["M12 3l7.5 4.3v8.4L12 20l-7.5-4.3V7.3z", "M12 3v8.5l7.5 4.2M12 11.5l-7.5 4.2"],
   bricks: [
@@ -129,8 +158,8 @@ const PATHS = {
   time: [ring(12, 13.5, 7.5), "M12 13.5V10M10 3h4M12 3v3M18 6.5l1.5-1.5"],
   // Un accélérateur : l'avance rapide.
   boost: ["M5 6l6 6-6 6M12 6l6 6-6 6"],
-  // Le rang d'un coffre : une pierre taillée.
-  rank: ["M7 4h10l4 5-9 11L3 9z", "M3 9h18M10 4L8.5 9 12 20l3.5-11L14 4"],
+  // Le rang d'un coffre : quatre barres qui montent (la pierre taillée est le gisement de la carte).
+  rank: ["M5 20v-4M10 20v-8M15 20v-12M20 20V4"],
   // Un garanti : la rosette.
   guaranteed: [ring(12, 9, 5.5), "M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"],
   // Le bonus propre d'un héros : la couronne.
@@ -148,7 +177,6 @@ const PATHS = {
   carry: [ring(12, 6.5, 2.5), "M7 10h10l2 10H5z"],
   build: ["M14 4.5l5.5 5.5-2.5 2.5-5.5-5.5z", "M13.2 10.8L4.5 19.5"],
   price: ["M3.5 12.5l9-9h8v8l-9 9z", ring(16, 8, 1.3)],
-  travel: [ring(12, 12, 9), "M15.5 8.5l-2 5-5 2 2-5z"],
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
 export type LineIconName = keyof typeof PATHS;

@@ -511,12 +511,10 @@ export function App({
           <MapView
             hidden={here.tab !== "map" || here.rubric !== "chart"}
             state={state}
-            hue={creature.hue}
             lang={lang}
             showPrey={show("hunt")}
             showWorld={show("worldMap")}
             showPredators={show("predators")}
-            showEvents={show("zoneEvents")}
             onOrder={(order) => store.send(order).ok}
             onOpenStore={openStore}
             onHome={() => {
