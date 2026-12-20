@@ -9,6 +9,7 @@ import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
 import { HeroMedal } from "./HeroPlate";
 import { LineIcon } from "./LineIcon";
+import "../theme/buttons.css";
 
 interface Props {
   readonly heroes: Heroes;
