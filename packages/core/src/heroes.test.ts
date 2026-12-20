@@ -3,6 +3,7 @@ import type { HeroId, Order } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import {
+  afterDevour,
   applyOrder,
   createPlayer,
   deserializeState,
@@ -468,6 +469,10 @@ describe("monter un héros, en dévorer un", () => {
     if (!result.ok) return;
     expect(result.state.heroes.owned["heros-megalodon"]).toBeUndefined();
     expect(result.state.heroes.owned["heros-limule"]?.absorbed).toBe(Math.trunc(eaten / 4));
+    // L'aperçu de l'écran lit la même formule que l'ordre (F-01).
+    expect(result.state.heroes.owned["heros-limule"]).toEqual(
+      afterDevour(OWN, "heros-megalodon", { level: 5, stars: 2, absorbed: 0 }),
+    );
     expect(result.state.heroes.offense).toBeNull();
     expect(result.state.heroes.defense).toBe("heros-limule");
     // Ses cellules réunies vers une prochaine copie restent : elles pourront le reformer (à valider).

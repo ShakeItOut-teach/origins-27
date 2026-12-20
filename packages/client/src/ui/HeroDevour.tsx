@@ -1,4 +1,4 @@
-import { devourGain } from "@o27/core";
+import { afterDevour } from "@o27/core";
 import type { Heroes, OrderResult } from "@o27/core";
 import { HERO_SLOTS } from "@o27/data";
 import type { HeroId, Order, TextKey } from "@o27/data";
@@ -65,7 +65,7 @@ export function DevourPreview(
   const big = heroes.owned[eater];
   const small = heroes.owned[eaten];
   if (big === undefined || small === undefined) return null;
-  const after = { ...big, absorbed: big.absorbed + devourGain(eaten, small) };
+  const after = afterDevour(big, eaten, small);
   return (
     <>
       <div className="hero-devour">

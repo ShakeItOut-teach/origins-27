@@ -201,6 +201,11 @@ export function devourGain(eaten: HeroId, owned: OwnedHero): number {
   return Math.trunc((heroPower(eaten, owned) * HEROES.devourPercent) / 100);
 }
 
+/** Le dévoreur après le repas : la part de la force du dévoré s'ajoute à ce qu'il a absorbé. */
+export function afterDevour(eater: OwnedHero, eaten: HeroId, owned: OwnedHero): OwnedHero {
+  return { ...eater, absorbed: eater.absorbed + devourGain(eaten, owned) };
+}
+
 /**
  * Dévorer un héros : le dévoreur garde une part de sa force, le dévoré disparaît avec ses niveaux
  * et ses étoiles. Ses cellules réunies vers une prochaine copie restent (choix à valider, ADR 0135).
@@ -214,7 +219,7 @@ export function devourHero(state: PlayerState, eater: HeroId, eaten: HeroId): Ou
   const absorbed = devourGain(eaten, small);
   const owned: Partial<Record<HeroId, OwnedHero>> = {};
   for (const id of HERO_IDS) {
-    const entry = id === eater ? { ...big, absorbed: big.absorbed + absorbed } : heroes.owned[id];
+    const entry = id === eater ? afterDevour(big, eaten, small) : heroes.owned[id];
     if (id !== eaten && entry !== undefined) owned[id] = entry;
   }
   return {

@@ -3,6 +3,7 @@
  * Rangé à part pour que `index.ts` reste sous sa taille (règle C-03).
  */
 export {
+  afterDevour,
   devourGain,
   heroPercent,
   heroPower,
