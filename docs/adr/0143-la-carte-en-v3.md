@@ -1,4 +1,4 @@
-# ADR 0141 — La Carte en v3 : la coupe de l'océan
+# ADR 0143 — La Carte en v3 : la coupe de l'océan
 
 Date : 2026-12-19 · État : proposée (lot Carte de la refonte totale, branche `refonte-v3-carte`,
 partie de `refonte-v3-cellule`). Les choix marqués « choix de Claude » attendent la validation du

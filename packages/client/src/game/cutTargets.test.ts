@@ -23,7 +23,7 @@ const DROP = { prey: true, world: false, predators: false };
 const WORLD = { prey: true, world: true, predators: true };
 
 /**
- * La coupe de l'océan (ADR 0141) : une seule liste de cibles, moitié moins sur la coupe que dans
+ * La coupe de l'océan (ADR 0143) : une seule liste de cibles, moitié moins sur la coupe que dans
  * le tableau, chacune avec sa couleur, son trajet venu de son offre.
  */
 describe("les cibles de la coupe", () => {

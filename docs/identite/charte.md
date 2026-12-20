@@ -672,13 +672,13 @@ toucher d'une cellule fille sous cadenas joue déjà `refuse`, à la demande du 
   clair. La cellule : la lame de
   verre éclairée par la lumière de sa zone (`--slide-field-*`), seul objet clair du jeu ; ce qui s'y
   lit est posé sur une pastille sombre (ADR 0140). La carte : la coupe de l'océan, chaque zone dans
-  la même lumière que la lame de sa zone, ce qui s'y lit sur une étiquette sombre (ADR 0141).
+  la même lumière que la lame de sa zone, ce qui s'y lit sur une étiquette sombre (ADR 0143).
   — _Gardien._
 - **G-28 — Toujours la lumière d'en haut à gauche** : reflet couleur d'os à gauche, ombre portée en
   bas à droite, hachures du côté de l'ombre. — _Gardien._
 - **G-29 — La profondeur se dit par paliers.** Des Abysses à la Zone éclairée, l'eau passe d'une
   lumière à l'autre (`--slide-field-*`) par paliers nets, une zone après l'autre, jamais par un
-  dégradé lisse (ADR 0141) ; chaque zone change sa vie
+  dégradé lisse (ADR 0143) ; chaque zone change sa vie
   (plancton, prédateurs, sources chaudes), jamais ses boutons ni ses polices. La terre ferme est en
   papier. — _Gardien._
 - **G-30 — Jamais de lumière qui brille** : ni halo, ni néon, ni reflet animé. — _Machine, à construire (aucun `filter: blur`, `drop-shadow` ou `text-shadow` hors des jetons) ; Gardien._

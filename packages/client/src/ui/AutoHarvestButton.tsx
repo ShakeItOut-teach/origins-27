@@ -12,7 +12,7 @@ const device = (): NoticeDevice => ({ storage: deviceShelf(), note: noteGesture 
 
 /**
  * La récolte automatique sur la carte (ADR 0090, revenue par l'ADR 0101) : un bouton rond à
- * l'icône de trait (ADR 0141), allumé quand elle est en marche. L'activer ouvre une fenêtre qui
+ * l'icône de trait (ADR 0143), allumé quand elle est en marche. L'activer ouvre une fenêtre qui
  * dit ce qu'elle fait et ce qu'elle coûte, jusqu'à ce que le joueur coche « J'ai compris ».
  */
 export function AutoHarvestButton(props: {

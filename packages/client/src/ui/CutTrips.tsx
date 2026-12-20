@@ -7,7 +7,7 @@ import { LineIcon } from "./LineIcon";
 import { ResourceIcon, TroopIcon } from "./icons";
 
 /**
- * Les sorties en route sur la coupe (ADR 0141) : le chemin en pointillé de la cellule à sa cible,
+ * Les sorties en route sur la coupe (ADR 0143) : le chemin en pointillé de la cellule à sa cible,
  * le groupe qui avance dessus (au plus trois silhouettes, tête à droite, ADR 0107) et son
  * minuteur. Une récolte n'emmène pas de cellules filles : le signe de ce qu'elle rapporte avance
  * à leur place. Ce n'est qu'une image : l'issue est calculée par le moteur.

@@ -28,7 +28,7 @@ const army = (strong: number, weak: number): Party => ({
 });
 
 /**
- * La prévision (ADR 0141) : il faut être strictement plus fort, comme dans le moteur. Contre une
+ * La prévision (ADR 0143) : il faut être strictement plus fort, comme dans le moteur. Contre une
  * garde exacte, « Juste assez » ; contre une fourchette, assez au pire ; sans rien, espionner.
  */
 describe("le verdict", () => {

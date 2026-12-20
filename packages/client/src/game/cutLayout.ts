@@ -1,5 +1,5 @@
 /**
- * La mise en page de la coupe de l'océan (ADR 0141) : les zones empilées, la terre ferme en haut,
+ * La mise en page de la coupe de l'océan (ADR 0143) : les zones empilées, la terre ferme en haut,
  * les Abysses en bas, et votre zone deux fois plus haute que les autres. Ce n'est qu'un dessin :
  * la place d'une cible dans la coupe dit seulement son ordre de distance, le trajet vient de son
  * offre. Rien ici ne change une règle de jeu.

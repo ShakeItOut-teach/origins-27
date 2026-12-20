@@ -1,4 +1,4 @@
-/* La carte en tableau (ADR 0141) : une ligne par cible, sa couleur doublée d'un mot. */
+/* La carte en tableau (ADR 0143) : une ligne par cible, sa couleur doublée d'un mot. */
 .cut-table {
   position: absolute;
   inset: 0;

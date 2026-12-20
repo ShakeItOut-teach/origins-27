@@ -15,7 +15,7 @@ import {
 
 /**
  * « Voir sur la carte » depuis un rapport de combat (ADR 0063) : l'onglet Carte s'ouvre,
- * la coupe prend la case une seule fois et la garde marquée (ADR 0141).
+ * la coupe prend la case une seule fois et la garde marquée (ADR 0143).
  */
 const SPOT = { x: 12, y: -40 };
 

@@ -1,5 +1,5 @@
 /**
- * Le fil de la coupe (ADR 0141) : ce qu'elle retient sur l'appareil, le moment qu'elle met en
+ * Le fil de la coupe (ADR 0143) : ce qu'elle retient sur l'appareil, le moment qu'elle met en
  * scène (une remontée, l'océan qui s'ouvre), la largeur qu'elle mesure, et son défilement vers la
  * cellule du joueur. « Réduire les animations » : le défilement va droit au but.
  */

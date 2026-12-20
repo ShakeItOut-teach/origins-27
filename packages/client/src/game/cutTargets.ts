@@ -1,5 +1,5 @@
 /**
- * Ce que montre la coupe de l'océan (ADR 0141) : une seule liste de cibles, pour la coupe, son
+ * Ce que montre la coupe de l'océan (ADR 0143) : une seule liste de cibles, pour la coupe, son
  * tableau et la fiche. Chaque cible dit qui elle est (le monde, un autre joueur, un allié), sa
  * gravure et son trajet ; tout chiffre vient d'une offre de `core`. La coupe en montre moitié moins
  * que le tableau : les plus proches de chaque sorte (« deux fois plus d'espace, moitié moins

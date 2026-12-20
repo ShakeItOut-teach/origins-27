@@ -1,4 +1,4 @@
-/** English texts: the cross-section of the ocean, a target's sheet and its forecast (ADR 0141). */
+/** English texts: the cross-section of the ocean, a target's sheet and its forecast (ADR 0143). */
 export const enCut = {
   "cut.label": "A cross-section of the ocean",
   "cut.legend": "Key",

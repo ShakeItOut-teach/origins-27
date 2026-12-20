@@ -2,7 +2,7 @@ import { ZONE_COUNT } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { cutBands, cutHeight, cutSpots, tripPath, zoneAtY } from "./cutLayout";
 
-/** La mise en page de la coupe (ADR 0141) : un dessin, qui ne change aucune règle. */
+/** La mise en page de la coupe (ADR 0143) : un dessin, qui ne change aucune règle. */
 describe("les zones de la coupe", () => {
   it("l'océan ouvert : la terre ferme en haut, les abysses en bas, votre zone plus haute", () => {
     const bands = cutBands(1, 10, { world: true, wide: false, count: 6 });

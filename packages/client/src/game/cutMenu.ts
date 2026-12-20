@@ -1,5 +1,5 @@
 /**
- * Le menu de la carte (ADR 0141) : ouvert d'un appui long sur votre cellule, du clic droit ou de
+ * Le menu de la carte (ADR 0143) : ouvert d'un appui long sur votre cellule, du clic droit ou de
  * la touche Menu. Il montre la carte en tableau (ou rend la coupe) et, l'océan ouvert, mène au
  * déménagement vers les eaux riches de la semaine, s'il y en a dans votre zone.
  */

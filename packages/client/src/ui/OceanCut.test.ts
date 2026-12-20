@@ -33,7 +33,7 @@ const cut = (world: boolean): string =>
 const count = (html: string, pattern: RegExp): number => html.match(pattern)?.length ?? 0;
 
 /**
- * L'onglet Carte en v3 (ADR 0141) : « la goutte devient l'océan quand celui-ci s'ouvre au
+ * L'onglet Carte en v3 (ADR 0143) : « la goutte devient l'océan quand celui-ci s'ouvre au
  * joueur ». Avant, une seule zone et le monde ; après, toutes les zones, les autres joueurs, la
  * jauge et la carte du seuil.
  */

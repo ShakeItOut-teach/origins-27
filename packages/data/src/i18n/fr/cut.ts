@@ -1,4 +1,4 @@
-/** Textes français : la coupe de l'océan, la fiche d'une cible et sa prévision (ADR 0141). */
+/** Textes français : la coupe de l'océan, la fiche d'une cible et sa prévision (ADR 0143). */
 export const frCut = {
   "cut.label": "La coupe de l’océan",
   "cut.legend": "Légende",

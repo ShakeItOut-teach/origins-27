@@ -1,7 +1,7 @@
 /**
  * « Voir sur la carte » depuis un rapport de combat (ADR 0063) : le rapport demande une case et
  * se ferme, l'onglet Carte s'ouvre (ADR 0062), et la coupe ouvre la fiche de ce qui s'y trouve
- * (ADR 0141).
+ * (ADR 0143).
  * Un petit relais entre écrans qui ne se connaissent pas, pour ne pas faire grossir `App`.
  * La logique est en fonctions simples, testées ; les hooks ne font que les brancher.
  */
@@ -92,7 +92,7 @@ export function useMapTabOnFocus(go: (tab: "map", rubric: "chart") => void): voi
 }
 
 /**
- * La coupe reçoit la case demandée (ADR 0141) : une seule fois, même si elle se monte après la
+ * La coupe reçoit la case demandée (ADR 0143) : une seule fois, même si elle se monte après la
  * demande (elle se charge à la demande). Elle y ouvre la fiche de l'organisme qui s'y trouve, ou
  * se pose sur la cellule du joueur.
  */

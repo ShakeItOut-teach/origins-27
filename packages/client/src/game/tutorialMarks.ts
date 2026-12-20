@@ -36,7 +36,7 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   genesRubric: id("rubric-genes"),
   // Les évolutions et les gènes ont leur porte dans Plus (ADR 0138).
   evolveTab: id("tab-more"),
-  // Sur la coupe de l'océan, chaque cible porte sa sorte (ADR 0141).
+  // Sur la coupe de l'océan, chaque cible porte sa sorte (ADR 0143).
   place: `button${id("cut-target-place")}`,
   prey: `button${id("cut-target-prey")}`,
   placeSend: id("place-send"),
@@ -54,7 +54,7 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   raidSend: id("rival-raid"),
   spySend: id("rival-spy"),
   nightSet: id("night-set"),
-  // L'océan s'ouvre de lui-même sur la coupe : le tuto fait ouvrir sa légende (ADR 0141).
+  // L'océan s'ouvre de lui-même sur la coupe : le tuto fait ouvrir sa légende (ADR 0143).
   worldOpen: `button${id("cut-legend-open")}`,
   deposit: `button${id("cut-target-deposit")}`,
   depositSend: id("deposit-send"),

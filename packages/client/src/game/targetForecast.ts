@@ -1,5 +1,5 @@
 /**
- * La prévision de la fiche d'une cible (ADR 0141) : ce que l'on sait de la garde à battre, et le
+ * La prévision de la fiche d'une cible (ADR 0143) : ce que l'on sait de la garde à battre, et le
  * groupe qui suffit. Aucun calcul de combat ici : la force d'un groupe et la garde viennent des
  * fonctions de `core` (huntForce, raidForce, foePower, guardEstimate), les mêmes que le moteur.
  * Contre le monde, la garde est exacte (« Juste assez ») ; contre un rival non espionné, une

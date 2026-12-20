@@ -1,5 +1,5 @@
 /**
- * Les sorties du joueur sur la coupe (ADR 0141) : la récolte, la chasse et l'attaque en cours,
+ * Les sorties du joueur sur la coupe (ADR 0143) : la récolte, la chasse et l'attaque en cours,
  * chacune vers sa cible, avec où elle en est et son minuteur. Les heures viennent de l'état ; la
  * façon d'avancer est celle des filaments de la goutte (`filamentReach`).
  */

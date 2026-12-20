@@ -1,5 +1,5 @@
 /**
- * Ce que la coupe dessine maintenant (ADR 0141) : ses cibles, leur place, ses zones, ses sorties
+ * Ce que la coupe dessine maintenant (ADR 0143) : ses cibles, leur place, ses zones, ses sorties
  * en route, et la hauteur de votre cellule. Une seule fonction, que la coupe lit à chaque image.
  */
 import { seasonDay } from "@o27/core";

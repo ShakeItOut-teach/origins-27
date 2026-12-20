@@ -1,4 +1,4 @@
-/* Ce qui se pose sur la coupe (ADR 0141) : ses cartes, la légende, la jauge des zones, les boutons ronds. */
+/* Ce qui se pose sur la coupe (ADR 0143) : ses cartes, la légende, la jauge des zones, les boutons ronds. */
 /* Les cartes posées dans la coupe : le seuil, la zone fermée, l'objectif. */
 .cut-card {
   position: absolute;

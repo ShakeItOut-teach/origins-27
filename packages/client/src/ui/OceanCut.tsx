@@ -33,7 +33,7 @@ interface Props {
 }
 
 /**
- * L'onglet Carte en v3 (ADR 0141) : la coupe verticale de l'océan, qu'on fait défiler de bas en
+ * L'onglet Carte en v3 (ADR 0143) : la coupe verticale de l'océan, qu'on fait défiler de bas en
  * haut, chaque être cerné de sa couleur (le monde, les autres joueurs, les alliés). La goutte est
  * la zone du joueur : quand l'océan s'ouvre, elle devient l'océan. Un appui long sur sa cellule
  * montre la carte en tableau.

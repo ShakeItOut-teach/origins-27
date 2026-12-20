@@ -1,5 +1,5 @@
 /**
- * Ce que la coupe retient sur l'appareil (ADR 0141) : la dernière zone vue et si l'océan a déjà
+ * Ce que la coupe retient sur l'appareil (ADR 0143) : la dernière zone vue et si l'océan a déjà
  * été vu ouvert (pour mettre en scène une remontée ou l'océan qui s'ouvre une seule fois), la vue
  * choisie (la coupe ou le tableau) et si l'astuce de l'appui long a servi. Rien ne compte pour le
  * jeu. Une valeur absente, ancienne ou abîmée rend les choix de départ ; un appareil qui refuse
