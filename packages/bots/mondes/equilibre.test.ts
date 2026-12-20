@@ -9,7 +9,7 @@
  */
 import { APEX_LINEAGES } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { bestLineageWins, closedSeason, median, reserveWatch } from "../src/equilibre";
+import { bestLineageWins, closedSeason, median, raiderAhead, reserveWatch } from "../src/equilibre";
 import { HUMAN_TEN_A_DAY } from "../src/profiles";
 import { MONDES } from "./saison";
 
@@ -31,10 +31,12 @@ describe("l'équilibre en médiane sur les huit mondes (ADR 0145)", () => {
   });
 
   it("à présence égale, six pillages par jour finissent devant aucun (ADR 0080)", () => {
-    const ahead = seasons.map(
-      ({ raider, farmer }) => farmer.report.closing.rank - raider.report.closing.rank,
+    // Devant au rang ; à rang égal, devant par la puissance (+25 %) : quand les deux finissent
+    // premiers, le rang sature et ne départage plus rien (six mondes sur huit, ADR 0145).
+    const ahead = seasons.map(({ raider, farmer }) =>
+      raiderAhead(raider.report.closing, farmer.report.closing) ? 1 : 0,
     );
-    expect(median(ahead)).toBeGreaterThan(0);
+    expect(median(ahead)).toBeGreaterThan(0.5);
     const ratio = seasons.map(
       ({ raider, farmer }) => (raider.report.closing.power * 100) / farmer.report.closing.power,
     );

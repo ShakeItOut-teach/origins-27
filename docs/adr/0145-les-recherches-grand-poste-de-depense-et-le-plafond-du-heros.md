@@ -217,7 +217,18 @@ de 2 %. Les accélérateurs se partagent : 222 sur les recherches, 374 sur les c
   - dans `pnpm check`, la réserve pleine se mesure dans le monde médian des neuf mesurés
     (graine 3, monde 33 : 5 connexions sur 180) au lieu du monde 27 ; les deux autres restent dans
     le monde 27, où elles passent.
-  - Les aides de ces mesures (`reserveWatch`, `closedSeason`, `bestLineageWins`, `median`)
+  - **Le rang du pilleur départagé par la puissance** (décision de la session qui coordonne,
+    20/12/2026) : dans six mondes sur huit, le grand pilleur et le récolteur finissent tous deux
+    premiers. Le rang sature et ne départage plus rien ; le but du test reste « le pilleur finit
+    devant ». À rang égal, il doit donc avoir 25 % de puissance de plus, le seuil du même test
+    (`raiderAhead`). Aucun seuil n'est abaissé.
+  - **L'ankylosaure** passe de 50/60 à **62/56** (attaque/défense, même valeur : 62 + 3 × 56 =
+    230 ; il reste la lignée la plus défensive). Avec la courbe des évolutions, l'armée du grand
+    pilleur le faisait gagner contre toutes les autres lignées dans six mondes sur huit (médiane
+    8 rencontres sur 8). Mesuré sur les mêmes parties figées des neuf mondes : 56/58 laisse la
+    médiane du présent à 8 ; 62/56 donne 7, 7 et 7 (pilleur, présent, récolteur). Une lignée du
+    tournoi plutôt que la Carapace : seule une lignée était en cause, et la Carapace sert à tous.
+  - Les aides de ces mesures (`reserveWatch`, `closedSeason`, `bestLineageWins`, `raiderAhead`, `median`)
     sont dans `packages/bots/src/equilibre.ts`, partagées par les deux.
 - `packages/core/src/higher-ranks.test.ts` et `nucleus-price.test.ts` : les durées des rangs 13
   à 20 relevées de nouveau (+24 % par rang) ; celles des rangs 5 à 12 ne bougent pas.

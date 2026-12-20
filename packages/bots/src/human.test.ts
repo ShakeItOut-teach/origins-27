@@ -1,7 +1,7 @@
 import { APEX_ORGANELLES } from "@o27/core";
 import { BALANCE, EVOLUTION_IDS, HEROES, OrderSchema, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
-import { reserveWatch } from "./equilibre";
+import { raiderAhead, reserveWatch } from "./equilibre";
 import { ALL_TASKS_PER_DAY } from "./hero-chances";
 import { simulateHuman } from "./human";
 import { HUMAN_ABSENT, HUMAN_LATE, HUMAN_TEN_A_DAY, discoveryDay, sessionsOn } from "./profiles";
@@ -223,7 +223,9 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
   const farmer = simulateHuman({ ...HUMAN_TEN_A_DAY, ...world, raidsPerDay: 0 });
 
   it("à présence égale, six pillages par jour finissent devant aucun", () => {
-    expect(raider.closing.rank).toBeLessThan(farmer.closing.rank);
+    // Devant au rang ; à rang égal (le rang sature quand les deux finissent premiers), devant
+    // par la puissance, avec le seuil ci-dessous (ADR 0145).
+    expect(raiderAhead(raider.closing, farmer.closing)).toBe(true);
     // Avant RA-03 : 8 % de puissance de plus que le récolteur ; après : 36 %.
     expect(raider.closing.power * 100).toBeGreaterThan(farmer.closing.power * 125);
   });

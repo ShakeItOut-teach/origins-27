@@ -4510,3 +4510,10 @@ mêmes seuils (ADR 0145).
 **Retenu.** Calage 12, rangs 13 à 20 à +24 % de durée, Carapace à 5 %. Puissance de fermeture :
 présent 191 580, grand pilleur 244 023, quatre connexions 136 110, récolteur 163 808 ; part du
 héros 25 % au plus ; recherches atteintes 14,6 (présent), 15,5 (pilleur), 13,5 (quatre).
+
+**Ensuite (même jour).** Médianes des huit mondes : réserve pleine 4,5 sur 180 ; puissance du
+pilleur sur le récolteur 150 % (139 à 167) ; rang : les deux premiers dans six mondes, départagés
+désormais par la puissance au même seuil. Meilleure lignée avec l'armée du pilleur : 8 sur 8 dans
+six mondes (l'ankylosaure). Essais sur les mêmes parties figées, médianes pilleur / présent /
+récolteur : 50/60 → 8 / 7 / 7 ; 56/58 → 7,5 / 8 / 7 ; **62/56 → 7 / 7 / 7 (retenu)** ; 68/54 →
+7 / 7 / 7 ; 74/52 → 7 / 7 / 7.

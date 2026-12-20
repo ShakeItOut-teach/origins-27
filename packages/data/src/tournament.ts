@@ -111,7 +111,9 @@ export const TOURNAMENT: Tournament = TournamentSchema.parse({
     dromaeosaur: { attackPercent: 146, defensePercent: 28 },
     brachiosaur: { attackPercent: 80, defensePercent: 50 },
     triceratops: { attackPercent: 122, defensePercent: 36 },
-    ankylosaur: { attackPercent: 50, defensePercent: 60 },
+    // 50/60 avant la courbe des évolutions : avec elle, l’armée du grand pilleur faisait gagner
+    // l’ankylosaure contre toutes les autres lignées dans six mondes sur huit (ADR 0145).
+    ankylosaur: { attackPercent: 62, defensePercent: 56 },
     stegosaur: { attackPercent: 80, defensePercent: 50 },
     parasaurolophus: { attackPercent: 98, defensePercent: 44 },
     pterosaur: { attackPercent: 110, defensePercent: 40 },
