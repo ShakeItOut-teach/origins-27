@@ -95,3 +95,10 @@
     right: calc(var(--page-side) + var(--space-4));
   }
 }
+
+/* Le temps d'une alerte ou d'une ouverture : son icône au trait, puis le compte à rebours (G-60). */
+.season-next-left {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}

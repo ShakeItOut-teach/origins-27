@@ -33,13 +33,29 @@ interface Props {
   readonly onEvents: () => void;
 }
 
-/** Le nom d'une alerte et le temps qui reste, comme dans les anciens bandeaux. */
-function StripText({ name, left }: { readonly name: string; readonly left: string }) {
+/** Le temps d'une alerte en icône et en chiffre (G-60) ; la phrase reste dite aux lecteurs d'écran. */
+interface Left {
+  readonly icon: "approach" | "time" | "attack";
+  readonly text: string;
+  readonly label: string;
+}
+
+/** Le nom d'une alerte, puis son icône et le compte à rebours. */
+function StripText({ name, left }: { readonly name: string; readonly left: Left | null }) {
   return (
     <>
       <strong>{name}</strong>
-      <span className="season-next-left">{left}</span>
+      {left !== null && <StripLeft left={left} />}
     </>
+  );
+}
+
+function StripLeft({ left }: { readonly left: Left }) {
+  return (
+    <span className="season-next-left" role="img" aria-label={left.label}>
+      <LineIcon name={left.icon} size={20} />
+      {left.text}
+    </span>
   );
 }
 
@@ -83,21 +99,26 @@ function leftText(key: TextKey, ms: number, props: Props): string {
   return fillText(props.t(key), { t: formatCountdown(ms, props.lang) });
 }
 
-function crisisLeft(crisis: Crisis, props: Props): string {
-  return crisis.phase === "warning"
-    ? leftText("rail.left.crisisWarning", crisis.startsAt - props.state.now, props)
-    : leftText("rail.left.crisisOn", crisis.endsAt - props.state.now, props);
+/** Le compte à rebours, son icône et sa phrase. */
+function left(icon: Left["icon"], key: TextKey, ms: number, props: Props): Left {
+  return { icon, text: formatCountdown(ms, props.lang), label: leftText(key, ms, props) };
 }
 
-/** Le temps qui reste avant (ou pendant) une alerte. */
-function alertLeft(alert: ScreenAlert, props: Props): string {
+function crisisLeft(crisis: Crisis, props: Props): Left {
+  return crisis.phase === "warning"
+    ? left("approach", "rail.left.crisisWarning", crisis.startsAt - props.state.now, props)
+    : left("time", "rail.left.crisisOn", crisis.endsAt - props.state.now, props);
+}
+
+/** Le temps qui reste avant (ou pendant) une alerte : ce qui arrive, ce qui finit, la frappe. */
+export function alertLeft(alert: ScreenAlert, props: Props): Left | null {
   const { crisis, anoxia, threat } = props;
   const now = props.state.now;
   if (alert === "crisis" && crisis !== null) return crisisLeft(crisis, props);
   if (alert === "anoxia" && anoxia !== null)
-    return leftText("rail.left.endsIn", anoxia.endsAt - now, props);
-  if (threat !== null) return leftText("rail.left.nextStrike", threat.strikesAt - now, props);
-  return "";
+    return left("time", "rail.left.endsIn", anoxia.endsAt - now, props);
+  if (threat !== null) return left("attack", "rail.left.nextStrike", threat.strikesAt - now, props);
+  return null;
 }
 
 function alertsItem(alerts: readonly ScreenAlert[], props: Props): RailItem {
@@ -154,9 +175,7 @@ function eventsItem(props: Props): RailItem | null {
       >
         <span className="season-next-label">{t("label.nextOpening")}</span>
         <strong>{openingName(lang, upcoming)}</strong>
-        <span className="season-next-left">
-          {leftText("rail.left.in", upcoming.at - now, props)}
-        </span>
+        <StripLeft left={left("time", "rail.left.in", upcoming.at - now, props)} />
       </button>
     ),
   };
