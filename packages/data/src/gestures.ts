@@ -3,6 +3,7 @@
  * par palier, rien de personnel. Un geste qui n'est pas dans cette liste n'est pas compté.
  */
 import { z } from "zod";
+import { ARRIVAL_GESTURES } from "./arrival";
 import { COMFORT_GESTURES } from "./comfort";
 import { HELP_GESTURES } from "./faq";
 import { PIGMENT_GESTURES } from "./pigments";
@@ -207,6 +208,8 @@ export const GESTURES = [
   ...PIGMENT_GESTURES,
   ...COMFORT_GESTURES,
   ...UPDATE_GESTURES,
+  // L’arrivée, les vingt premières minutes (ADR 0147).
+  ...ARRIVAL_GESTURES,
 ] as const;
 export type Gesture = (typeof GESTURES)[number];
 /**

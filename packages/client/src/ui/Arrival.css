@@ -1,0 +1,194 @@
+/*
+ * L'arrivée (ADR 0147) : l'objectif devant l'APEX, la descente par paliers, la naissance.
+ * Une page entière, dans l'eau de chaque zone (--cut-water-*), comme la coupe de l'océan.
+ */
+
+.arrival-veil {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-arrival);
+  background: var(--night);
+}
+
+.arrival {
+  height: 100%;
+  overflow: auto;
+}
+
+.arrival:focus {
+  outline: none;
+}
+
+.arrival-scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 100%;
+  padding: max(var(--space-5), env(safe-area-inset-top)) var(--space-5)
+    max(var(--space-5), env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+/* En haut, la terre ferme ; en bas, l'eau la plus profonde. */
+.arrival-scene.is-apex {
+  background: var(--cut-water-4);
+}
+
+.arrival-scene.is-birth {
+  background: var(--cut-water-0);
+}
+
+.arrival-scene.is-descent {
+  padding: 0;
+}
+
+.arrival-scene > * {
+  max-width: 440px;
+}
+
+.arrival-kicker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--text-soft);
+  font-family: var(--font-caps);
+  font-size: var(--font-size-2);
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.arrival-apex {
+  display: block;
+  width: min(80vw, 320px);
+  height: auto;
+}
+
+@media (min-width: 768px) {
+  .arrival-apex {
+    width: 440px;
+  }
+}
+
+.arrival-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: var(--font-size-6);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.arrival-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+/* La légende du « ? » se lit comme partout : alignée à gauche, sur toute la largeur. */
+.arrival-scene .legend {
+  width: 100%;
+  text-align: left;
+}
+
+.arrival-tip {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-3);
+  line-height: 1.35;
+}
+
+/* La descente : un toucher la passe. Les eaux glissent d'un palier à l'autre. */
+.arrival-descent {
+  position: fixed;
+  inset: 0;
+  display: block;
+  max-width: none;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: var(--night);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.arrival-waters {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform: translateY(calc(var(--at) * -100%));
+  transition: transform var(--dur-descent) var(--ease-natural);
+}
+
+.arrival-water {
+  display: block;
+  height: 100%;
+  background: var(--cut-field);
+}
+
+.arrival-depth {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  animation: arrival-depth-in var(--dur-appear) var(--ease-enter);
+}
+
+.arrival-meters {
+  color: var(--text);
+  font-family: var(--font-number);
+  font-size: var(--font-size-7);
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1;
+  text-transform: none;
+}
+
+.arrival-kicker .arrival-meters {
+  font-size: var(--font-size-5);
+}
+
+@keyframes arrival-depth-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* La naissance : la gravure de la bactérie, et le lavis du pigment pris (ADR 0075). */
+.arrival-cell {
+  position: relative;
+  width: min(64vw, 260px);
+  aspect-ratio: 1;
+}
+
+.arrival-cell img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.arrival-wash {
+  position: absolute;
+  inset: 0;
+  background: var(--wash);
+  mask: url("/figures/bacterie.webp") center / contain no-repeat;
+  mix-blend-mode: color;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrival-waters,
+  .arrival-depth {
+    transition: none;
+    animation: none;
+  }
+}

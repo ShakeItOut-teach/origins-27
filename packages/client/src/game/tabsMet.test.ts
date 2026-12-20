@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { TABS_MET_KEY, meet, newTab, readTabsMet, saveTabsMet, shownTabs } from "./tabsMet";
+import type { Tab } from "./tabs";
+
+function shelf(value: string | null = null): Pick<Storage, "getItem" | "setItem"> & {
+  saved: string | null;
+} {
+  return {
+    saved: value,
+    getItem() {
+      return this.saved;
+    },
+    setItem(_key: string, next: string) {
+      this.saved = next;
+    },
+  };
+}
+
+describe("les onglets qui apparaissent un à un (ADR 0147)", () => {
+  it("à la naissance, les héros seuls : les coffres d'arrivée d'abord", () => {
+    expect(shownTabs(["cell", "heroes"], [])).toEqual(["heroes"]);
+    expect(newTab(["cell", "heroes"], [])).toBe("heroes");
+  });
+
+  it("les héros visités, la cellule se montre, nouvelle", () => {
+    expect(shownTabs(["cell", "heroes"], ["heroes"])).toEqual(["cell", "heroes"]);
+    expect(newTab(["cell", "heroes"], ["heroes"])).toBe("cell");
+  });
+
+  it("tant que les coffres d'arrivée attendent, la cellule attend aussi ; jamais une barre vide", () => {
+    expect(shownTabs(["cell", "heroes"], ["heroes"], true)).toEqual(["heroes"]);
+    expect(newTab(["cell", "heroes"], ["heroes"], true)).toBeNull();
+    expect(shownTabs(["cell", "heroes"], [], true)).toEqual(["heroes"]);
+  });
+
+  it("un seul nouveau à la fois, Plus en dernier, toujours dans l'ordre de la barre", () => {
+    const open: Tab[] = ["cell", "map", "heroes", "stories", "more"];
+    expect(shownTabs(open, ["heroes", "cell"])).toEqual(["cell", "map", "heroes"]);
+    expect(shownTabs(open, ["heroes", "cell", "map", "stories"])).toEqual(open);
+    expect(newTab(open, ["heroes", "cell", "map", "stories"])).toBe("more");
+  });
+
+  it("jamais un onglet que la table n'a pas ouvert, même déjà visité", () => {
+    expect(shownTabs(["cell", "heroes"], ["heroes", "cell", "map"])).toEqual(["cell", "heroes"]);
+    expect(newTab(["cell", "heroes"], ["heroes", "cell"])).toBeNull();
+  });
+
+  it("visiter un onglet le range parmi ceux vus, une fois", () => {
+    expect(meet([], "cell")).toEqual(["cell"]);
+    const met = meet(["cell"], "heroes");
+    expect(met).toEqual(["heroes", "cell"]);
+    expect(meet(met, "heroes")).toBe(met);
+  });
+
+  it("un joueur d'avant cette règle a déjà vu ses onglets ; une partie neuve, aucun", () => {
+    expect(readTabsMet(shelf(), ["cell", "map", "heroes"], false)).toEqual([
+      "cell",
+      "map",
+      "heroes",
+    ]);
+    expect(readTabsMet(shelf(), ["cell", "heroes"], true)).toEqual([]);
+    expect(readTabsMet(shelf("{abîmé"), ["cell"], false)).toEqual(["cell"]);
+  });
+
+  it("ce qui est gardé se relit, sans rien d'inconnu", () => {
+    const store = shelf();
+    saveTabsMet(store, ["heroes", "cell"]);
+    expect(store.saved).toBe('["heroes","cell"]');
+    expect(readTabsMet(shelf('["cell","nope","heroes"]'), [], true)).toEqual(["heroes", "cell"]);
+    expect(TABS_MET_KEY).toBe("o27.onglets.v1");
+  });
+
+  it("un appareil qui refuse d'écrire ne bloque rien", () => {
+    const refusing = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error("plein");
+      },
+    };
+    expect(() => {
+      saveTabsMet(refusing, ["cell"]);
+    }).not.toThrow();
+  });
+});

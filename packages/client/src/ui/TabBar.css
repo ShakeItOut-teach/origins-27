@@ -59,6 +59,52 @@
   color: var(--accent);
 }
 
+/* L'onglet qui vient d'apparaître (ADR 0147) : un seul filet, en accent, jusqu'à la première visite. */
+.tabbar-tab.is-new {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Son annonce, posée au-dessus de la barre, qui paraît une fois (« Nouveau : Cellule »). */
+.tabbar-new {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  box-shadow: var(--float);
+  color: var(--text);
+  font-size: var(--font-size-2);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: tab-new-in var(--dur-appear) var(--ease-enter);
+  pointer-events: none;
+}
+
+.tabbar-new .line-icon {
+  color: var(--accent);
+}
+
+@keyframes tab-new-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabbar-new {
+    animation: none;
+  }
+}
+
 .tabbar-name {
   white-space: nowrap;
 }
@@ -75,6 +121,13 @@
 
   .tabbar-list {
     flex-direction: column;
+  }
+
+  .tabbar-new {
+    position: static;
+    margin-bottom: var(--space-3);
+    transform: none;
+    white-space: normal;
   }
 
   .tabbar-tab {

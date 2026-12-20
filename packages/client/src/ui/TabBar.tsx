@@ -1,5 +1,6 @@
 import type { TextKey } from "@o27/data";
 import type { Ref } from "react";
+import { fillText } from "../game/researchTree";
 import { waitingLabel } from "../game/tabs";
 import type { Tab, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
@@ -18,6 +19,8 @@ interface Props {
   readonly onPick: (tab: Tab) => void;
   /** Le bouton des héros, où est le stock : les objets qui y arrivent volent jusqu'à lui. */
   readonly questsRef?: Ref<HTMLButtonElement>;
+  /** L'onglet qui vient d'apparaître, pas encore visité (ADR 0147) : annoncé et mis en lumière. */
+  readonly fresh?: Tab | null;
 }
 
 /**
@@ -26,12 +29,18 @@ interface Props {
  * dessous. Ce qui attend : une pastille avec son nombre, ou le point or d'une récompense ; les
  * lecteurs d'écran disent le nombre. Sur ordinateur, les touches 1 à 5 ouvrent les onglets (QV-03).
  */
-export function TabBar({ lang, tabs, current, waiting, onPick, questsRef }: Props) {
+export function TabBar({ lang, tabs, current, waiting, onPick, questsRef, fresh = null }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   useKeyShortcuts(tabs, onPick);
   useIdleMeasure(waiting);
   return (
     <nav className="tabbar" aria-label={t("tabs.label")} data-testid="tabbar">
+      {fresh !== null && (
+        <p className="tabbar-new" role="status" data-testid="tab-new">
+          <LineIcon name={fresh} size={20} />
+          {fillText(t("tabs.new"), { tab: t(`tab.${fresh}`) })}
+        </p>
+      )}
       <div className="tabbar-list" role="tablist">
         {tabs.map((tab) => {
           const name = t(`tab.${tab}`);
@@ -44,7 +53,7 @@ export function TabBar({ lang, tabs, current, waiting, onPick, questsRef }: Prop
               role="tab"
               aria-selected={tab === current}
               aria-label={waitingLabel(lang, name, wait)}
-              className={`tabbar-tab${tab === current ? " is-on" : ""}`}
+              className={`tabbar-tab${tab === current ? " is-on" : ""}${tab === fresh ? " is-new" : ""}`}
               data-testid={`tab-${tab}`}
               data-page-tab=""
               onClick={() => {

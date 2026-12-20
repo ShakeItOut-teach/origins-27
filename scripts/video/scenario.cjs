@@ -24,9 +24,11 @@ const PLANS = [
     start: "fresh",
     caption: "Vous naissez bactérie.",
     legend: "Fig. 1. — Jour 1. Une cellule, rien d'autre.",
-    // « Naître » sur la page de titre, puis vingt-six touches : assez pour que la cellule
-    // propose de grandir.
+    // L’arrivée passée (« Descendre », un toucher sur la descente, « Naître »), puis vingt-six
+    // touches : assez pour que la cellule propose de grandir.
     steps: [
+      tap(200, '[data-testid="arrival-descend"]'),
+      tap(350, '[data-testid="arrival-skip"]'),
       tap(500, '[data-testid="opening-start"]'),
       ...Array.from({ length: 26 }, (_, index) => tap(2200 + index * 150, ".lens-canvas")),
     ],

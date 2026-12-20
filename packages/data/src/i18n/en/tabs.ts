@@ -77,4 +77,6 @@ export const enTabs = {
   "tab.more": "More",
   "rub.slide": "The slide",
   "rub.alliance": "Alliance",
+  // The tab that has just appeared (ADR 0147).
+  "tabs.new": "New: {tab}",
 } as const satisfies Record<keyof typeof frTabs, string>;

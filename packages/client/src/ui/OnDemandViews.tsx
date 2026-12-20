@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import type { AddressMoveSheet as AddressMoveNow } from "./AddressMoveSheet";
 import type { ApexAnnounceSheet as ApexAnnounceNow } from "./ApexAnnounceSheet";
+import type { Arrival as ArrivalNow } from "./Arrival";
 import type { ApexSheet as ApexSheetNow, MuseumSheet as MuseumSheetNow } from "./ApexSheets";
 import type { BattleSheet as BattleSheetNow } from "./BattleSheet";
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
@@ -33,6 +34,7 @@ const addressMove = createPart(() =>
 const apexAnnounce = createPart(() =>
   import("./ApexAnnounceSheet").then((module) => module.ApexAnnounceSheet),
 );
+const arrival = createPart(() => import("./Arrival").then((module) => module.Arrival));
 const apexSheet = createPart(() => import("./ApexSheets").then((module) => module.ApexSheet));
 const museumSheet = createPart(() => import("./ApexSheets").then((module) => module.MuseumSheet));
 const battleSheet = createPart(() => import("./BattleSheet").then((module) => module.BattleSheet));
@@ -184,6 +186,23 @@ export function TournamentSection(props: ComponentProps<typeof TournamentSection
 /** L'onglet Héros et ses styles (ADR 0139) : ils ne sont pas du premier chargement. */
 export function HeroesView(props: ComponentProps<typeof HeroesViewNow>) {
   return <OnDemand part={heroesView} props={props} />;
+}
+
+/**
+ * L'arrivée (ADR 0147) : elle ne sert qu'une fois, à une partie neuve. Pendant qu'elle vient,
+ * la nuit couvre le jeu, pour que le premier écran soit bien elle. Si elle ne vient pas, le jeu
+ * reste là, jouable : un toucher fait naître la cellule, sa teinte se choisit au Noyau.
+ */
+export function Arrival(props: ComponentProps<typeof ArrivalNow>) {
+  return (
+    <OnDemand
+      part={arrival}
+      props={props}
+      still={(gap) =>
+        gap.kind === "waiting" ? <div className="arrival-wait" aria-hidden="true" /> : null
+      }
+    />
+  );
 }
 
 /**

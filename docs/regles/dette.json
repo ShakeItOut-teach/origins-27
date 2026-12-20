@@ -8,7 +8,7 @@
       "packages/bots/src/human.ts › sortie": 7,
       "packages/bots/src/simulate.ts › simulate": 82,
       "packages/client/src/App.tsx › (sans nom)": 1,
-      "packages/client/src/App.tsx › App": 72,
+      "packages/client/src/App.tsx › App": 71,
       "packages/client/src/App.tsx › OrganelleSheet": 6,
       "packages/client/src/cell/draw.ts › drawScene": 56,
       "packages/client/src/cell/oceanLife.ts › drawOrganism": 2,
@@ -31,7 +31,7 @@
     },
     "C-03/fichier": {
       "packages/bots/src/human.ts": 35,
-      "packages/client/src/App.tsx": 538,
+      "packages/client/src/App.tsx": 533,
       "packages/client/src/cell/draw.ts": 216,
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 63,
@@ -43,7 +43,7 @@
       "packages/bots/src/human.ts › act": 3,
       "packages/bots/src/human.ts › simulateHuman": 276,
       "packages/bots/src/simulate.ts › simulate": 168,
-      "packages/client/src/App.tsx › App": 566,
+      "packages/client/src/App.tsx › App": 562,
       "packages/client/src/cell/draw.ts › drawScene": 382,
       "packages/client/src/cell/oceanLife.ts › drawOrganism": 43,
       "packages/client/src/cell/oceanLife.ts › drawPredator": 29,
@@ -68,12 +68,6 @@
     },
     "C-03/profondeur": {
       "packages/bots/src/simulate.ts › simulate": 2
-    },
-    "F-07/texte": {
-      "packages/client/src/ui/TitlePage.tsx › « Origins · XXVII »": 1,
-      "packages/client/src/ui/TitlePage.tsx › « Origins »": 1,
-      "packages/client/src/ui/TitlePage.tsx › « Pl. I »": 1,
-      "packages/client/src/ui/TitlePage.tsx › « XXVII »": 1
     },
     "F-08/couleur": {
       "packages/client/src/theme/app.css › background: #6fb34a;": 1,
