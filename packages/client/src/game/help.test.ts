@@ -57,8 +57,8 @@ describe("les tutos du « ? », chapitre par chapitre", () => {
       chapter: 0,
       open: true,
       tutorials: [
-        { id: "Harvest", done: true },
         { id: "Heroes", done: true },
+        { id: "Harvest", done: true },
       ],
       left: 0,
     });

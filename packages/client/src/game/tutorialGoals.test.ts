@@ -68,6 +68,7 @@ const ONE = partyOf({ hunter: 1 });
 
 /** Pour chaque but : une partie où il n'est pas atteint, une où il l'est. */
 const CASES: Readonly<Partial<Record<TutorialId, readonly [PlayerState, PlayerState]>>> = {
+  Heroes: [fresh, { ...fresh, heroes: { ...fresh.heroes, arrival: fresh.heroes.arrival - 1 } }],
   Build: [fresh, after(player(), { type: "build", organelle: "cilia" })],
   Mutate: [fresh, { ...fresh, counters: { ...fresh.counters, mutationsChosen: 1 } }],
   Bricks: [fresh, after(player(), { type: "build", organelle: "ribosome" })],

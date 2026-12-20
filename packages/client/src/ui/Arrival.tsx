@@ -1,0 +1,237 @@
+import type { PigmentId, TextKey } from "@o27/data";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
+import { stepGesture } from "../game/arrival";
+import {
+  GOAL_WORDS,
+  birthDepth,
+  depthText,
+  descentStops,
+  goalFacts,
+  screenPace,
+} from "../game/arrivalScreen";
+import type { ArrivalScene } from "../game/arrivalScreen";
+import { apexFigureSrc } from "../game/apexFigure";
+import { factIcons, legendOf } from "../game/facts";
+import { noteGesture } from "../game/gestures";
+import { reducedMotion } from "../game/motion";
+import { washColor } from "../game/pigment";
+import { fillText } from "../game/researchTree";
+import { formatCount, translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { useLegend } from "../game/useLegend";
+import { Dialog } from "./Dialog";
+import { FactView } from "./FactView";
+import { IconLegend, LegendButton } from "./IconLegend";
+import { PigmentPicker } from "./PigmentPicker";
+import "./Arrival.css";
+
+interface Props {
+  readonly lang: Lang;
+  /** Le pigment proposé d'office : le plus proche de la teinte que la cellule a déjà. */
+  readonly suggested: PigmentId;
+  /** « Naître » touché : la cellule naît de ce pigment, l'arrivée se lève. */
+  readonly onBorn: (pigment: PigmentId) => void;
+}
+
+/** Le geste d'un écran de l'arrivée, selon le temps qu'il est resté affiché (C-17). */
+function noteScreen(step: "Apex" | "Born", since: number): void {
+  noteGesture(stepGesture(step, screenPace(performance.now() - since)));
+}
+
+/**
+ * L'arrivée (lot 5 de la refonte v3, ADR 0147) : la première chose que voit une partie neuve.
+ * D'abord l'objectif, tout en haut, devant un APEX sur la terre ferme ; puis la descente, zone
+ * après zone, jusqu'à la cellule, tout en bas ; enfin la naissance, la teinte et « Naître ». Un
+ * écran, une idée ; un geste suffit à chacun. Elle remplace la page de titre (ADR 0075).
+ */
+export function Arrival({ lang, suggested, onBorn }: Props) {
+  const [scene, setScene] = useState<ArrivalScene>("apex");
+  const since = useRef(performance.now());
+  const sceneRef = useRef<HTMLDivElement>(null);
+  // Un écran remplace l'autre : le focus passe à son seul geste, jamais hors de la fenêtre (F-12).
+  useEffect(() => {
+    sceneRef.current?.querySelector<HTMLElement>("[data-arrival-go]")?.focus();
+  }, [scene]);
+  return (
+    <Dialog veilClassName="arrival-veil" className="arrival" testId="arrival">
+      {(titleId) => (
+        <div ref={sceneRef} className={`arrival-scene is-${scene}`} data-scene={scene}>
+          {scene === "apex" && (
+            <Goal
+              lang={lang}
+              titleId={titleId}
+              onDescend={() => {
+                noteScreen("Apex", since.current);
+                since.current = performance.now();
+                setScene(reducedMotion() ? "birth" : "descent");
+              }}
+            />
+          )}
+          {scene === "descent" && (
+            <Descent
+              lang={lang}
+              titleId={titleId}
+              onEnd={(skipped) => {
+                if (skipped) noteGesture("arriveSkip");
+                since.current = performance.now();
+                setScene("birth");
+              }}
+            />
+          )}
+          {scene === "birth" && (
+            <Birth
+              lang={lang}
+              titleId={titleId}
+              suggested={suggested}
+              onBorn={(pigment) => {
+                noteScreen("Born", since.current);
+                onBorn(pigment);
+              }}
+            />
+          )}
+        </div>
+      )}
+    </Dialog>
+  );
+}
+
+/** L'objectif, tout en haut : l'APEX, sortir de l'eau, en icônes et en chiffres (G-60). */
+function Goal(props: { lang: Lang; titleId: string; onDescend: () => void }) {
+  const { lang } = props;
+  const t = (key: TextKey): string => translate(lang, key);
+  const legend = useLegend();
+  const facts = useMemo(() => goalFacts(lang), [lang]);
+  const depth = useMemo(() => birthDepth(), []);
+  // La légende ne se calcule qu'ouverte (F-16).
+  const entries = legend.open ? legendOf(lang, factIcons(facts), t, GOAL_WORDS) : [];
+  return (
+    <>
+      <p className="arrival-kicker">{t("arrival.goal")}</p>
+      <img
+        className="arrival-apex"
+        src={apexFigureSrc("tyrannosaur")}
+        alt={t("arrival.apexAlt")}
+        width="320"
+        height="200"
+      />
+      <h1 className="arrival-title" id={props.titleId}>
+        {t("arrival.title")}
+      </h1>
+      <p className="arrival-facts" data-testid="arrival-facts">
+        {facts.map((fact) => (
+          <FactView key={fact.label} fact={fact} />
+        ))}
+        <LegendButton legend={legend} label={t("legend.open")} />
+      </p>
+      <IconLegend legend={legend} label={t("legend.title")} entries={entries} />
+      <p className="arrival-tip">{fillText(t("arrival.tip"), { n: formatCount(depth, lang) })}</p>
+      <button
+        type="button"
+        className="button"
+        data-testid="arrival-descend"
+        data-arrival-go=""
+        onClick={props.onDescend}
+      >
+        {t("arrival.descend")}
+      </button>
+    </>
+  );
+}
+
+/**
+ * La descente, par paliers (G-29) : l'eau change d'une zone à l'autre, la profondeur aussi, à la
+ * fin de chaque glissement. Un toucher la passe. « Réduire les animations » n'y entre jamais.
+ */
+function Descent(props: { lang: Lang; titleId: string; onEnd: (skipped: boolean) => void }) {
+  const { lang, onEnd } = props;
+  const t = (key: TextKey): string => translate(lang, key);
+  const stops = useMemo(() => descentStops(), []);
+  const [at, setAt] = useState(0);
+  const stop = stops[at] ?? stops[0];
+  // Le premier glissement part après la première image, pour que la transition se joue.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setAt(1);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return (
+    <button
+      type="button"
+      className="arrival-descent"
+      aria-label={t("arrival.skip")}
+      data-testid="arrival-skip"
+      data-arrival-go=""
+      onClick={() => {
+        onEnd(true);
+      }}
+    >
+      <span
+        className="arrival-waters"
+        style={{ "--at": at } as CSSProperties}
+        onTransitionEnd={() => {
+          if (at < stops.length - 1) setAt(at + 1);
+          else onEnd(false);
+        }}
+      >
+        {stops.map((entry) => (
+          <span
+            key={entry.zone}
+            className="arrival-water"
+            style={{ "--cut-field": `var(--cut-water-${String(entry.zone)})` } as CSSProperties}
+          />
+        ))}
+      </span>
+      {stop !== undefined && (
+        <span className="arrival-depth" key={stop.zone}>
+          <span className="arrival-kicker" id={props.titleId}>
+            {t(stop.name)}
+          </span>
+          <span className="arrival-meters">{depthText(lang, stop.depth)}</span>
+        </span>
+      )}
+    </button>
+  );
+}
+
+/** La naissance, tout en bas : la cellule, sa teinte, « Naître » (ADR 0075). */
+function Birth(props: {
+  lang: Lang;
+  titleId: string;
+  suggested: PigmentId;
+  onBorn: (pigment: PigmentId) => void;
+}) {
+  const { lang } = props;
+  const t = (key: TextKey): string => translate(lang, key);
+  const [picked, setPicked] = useState<PigmentId>(props.suggested);
+  const bottom = useMemo(() => descentStops().at(-1), []);
+  return (
+    <>
+      {bottom !== undefined && (
+        <p className="arrival-kicker" id={props.titleId}>
+          {t(bottom.name)}
+          <span className="arrival-meters">{depthText(lang, bottom.depth)}</span>
+        </p>
+      )}
+      <div className="arrival-cell" style={{ "--wash": washColor(picked) } as CSSProperties}>
+        <img src="/figures/bacterie.webp" alt="" width="400" height="400" />
+        <span className="arrival-wash" aria-hidden="true" />
+      </div>
+      <PigmentPicker lang={lang} picked={picked} onPick={setPicked} />
+      <button
+        type="button"
+        className="button"
+        data-testid="opening-start"
+        data-arrival-go=""
+        onClick={() => {
+          props.onBorn(picked);
+        }}
+      >
+        {t("opening.start")}
+      </button>
+    </>
+  );
+}

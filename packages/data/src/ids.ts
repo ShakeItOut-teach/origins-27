@@ -426,8 +426,8 @@ export type UiElementId = (typeof UI_ELEMENT_IDS)[number];
  * dans les noms de gestes (`tutoGoHarvest`).
  */
 export const TUTORIAL_IDS = [
-  "Harvest",
   "Heroes",
+  "Harvest",
   "Build",
   "Mutate",
   "Bricks",

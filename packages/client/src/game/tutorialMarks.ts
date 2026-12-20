@@ -5,7 +5,7 @@
  */
 import type { TutorialMark, TutorialPlace, TutorialStep } from "@o27/data";
 import { HOMES, isHome, onSlide, settlePlace } from "./tabs";
-import type { Place, TabsContext } from "./tabs";
+import type { Place, Tab, TabsContext } from "./tabs";
 
 const id = (testId: string): string => `[data-testid="${testId}"]`;
 const startsWith = (prefix: string): string => `[data-testid^="${prefix}"]`;
@@ -69,6 +69,8 @@ export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
   crisis: id("crisis-strip"),
   // Le bouton de la crise est rangé dans le repère « Alertes », dans la barre du haut (ADR 0085, ADR 0128).
   alerts: id("rail-alerts"),
+  // « Ouvrir les 10 » : les coffres d’arrivée, dans Héros (ADR 0147).
+  heroOpen: id("hero-open-many"),
 };
 
 /** L'onglet et la rubrique de chaque endroit des tutos. */
@@ -115,6 +117,18 @@ export function canReach(place: TutorialPlace, context: TabsContext): boolean {
 /** Un tuto ne commence que si tous ses endroits existent : sans alliance, pas de tuto d'alliance. */
 export function canTeach(steps: readonly TutorialStep[], context: TabsContext): boolean {
   return steps.every((step) => !("at" in step) || canReach(step.at, context));
+}
+
+/**
+ * Les onglets par où passe un tuto : ceux que son cadre entoure pour mener à ses endroits
+ * (`placeSelector`). La barre les montre tant qu'il court, même pas encore visités (ADR 0147).
+ */
+export function tutorialTabs(steps: readonly TutorialStep[]): Tab[] {
+  return steps.flatMap((step) => {
+    if (!("at" in step)) return [];
+    const wanted = TUTORIAL_PLACE_OF[step.at];
+    return [isHome(wanted.rubric ?? HOMES[wanted.tab]) ? wanted.tab : "more"];
+  });
 }
 
 /**

@@ -390,6 +390,7 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
   | La cellule touchée qui frissonne | 0,7 s  | `--dur-shiver`      | elle penche de 2° d'un côté, puis de l'autre, et se repose, une fois (ADR 0140)                                                                 |
   | Un organite qui flotte           | 6,5 s  | `--dur-float`       | sa gravure glisse de 2 points et tourne d'un degré, chacun à son rythme, sans fin (ADR 0140)                                                    |
   | L'anneau du prochain pas         | 1,8 s  | `--dur-aim`         | l'anneau signature de l'organite visé pâlit puis revient, sans fin (ADR 0140)                                                                   |
+  | Un palier de la descente         | 0,9 s  | `--dur-descent`     | à l'arrivée, l'eau glisse d'une zone à la suivante, puis la profondeur paraît (ADR 0147)                                                        |
   | Des cils qui battent             | 0,42 s | `--dur-beat`        | une couronne de cils d'une cellule fille bascule de 9°, et revient (ADR 0107)                                                                   |
   | Un coup de fouet ou de patte     | 0,9 s  | `--dur-stroke`      | un flagelle, une queue, une patte bat de 12° d'un côté puis de l'autre                                                                          |
   | Un balancement lent              | 1,6 s  | `--dur-sway`        | un bras, une proie tenue, une rame se balance de 7°                                                                                             |
@@ -413,15 +414,17 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
   la ressource, au trait : hexagone, briques, grains. Un grain pour une miette, neuf au plus. La
   production, elle, monte sans bruit (`packages/client/src/ui/GainFlights.tsx`).
 - Un niveau qui change fait sursauter son étiquette, une fois.
-- **Le premier écran** d'une partie neuve est la page de titre (jusqu'au lot Arrivée, qui la
-  refait) : la planche noire,
-  le titre, la promesse en une phrase, la cellule à naître, puis le nuancier « Votre teinte » :
-  six pastilles sur une ligne et le nom du pigment pris (ADR 0075). Un pigment est déjà
-  proposé d'office : **un seul geste suffit pour entrer**, « Naître ». Toucher une pastille
-  teinte la cellule de la page tout de suite, et on peut en changer plus tard, gratuitement,
-  depuis la fiche du Noyau. La page se lève et la cellule naît d'un point, en une seconde et
-  demie. Rien d'autre à lire ni à toucher ; un joueur qui a déjà joué ne la revoit pas
-  (`packages/client/src/ui/TitlePage.tsx`).
+- **Le premier écran** d'une partie neuve est l'arrivée (ADR 0147), trois écrans d'un seul
+  geste chacun. **L'objectif d'abord** : sur la terre ferme, un APEX gravé, « Sortir de l'eau,
+  devenir l'APEX », le but en icônes et en chiffres (tous les organites au niveau 20, 27 jours)
+  avec son « ? », une ligne d'astuce et « Descendre jusqu'à vous ». **La descente** : l'eau passe
+  d'une zone à l'autre par paliers (G-29), la profondeur à chacun, jusqu'aux abysses ; un toucher
+  la passe, et « réduire les animations » n'y entre jamais. **La naissance** : la bactérie gravée,
+  le nuancier « Votre teinte » (six pastilles, un pigment proposé d'office, ADR 0075) et
+  « Naître ». La cellule naît d'un point, en une seconde et demie, et le joueur arrive dans Héros,
+  devant ses dix coffres d'arrivée. Puis **les onglets paraissent un à un**, chacun annoncé
+  au-dessus de la barre (« Nouveau : Cellule »), sans filet sur l'onglet ; Plus vient en dernier,
+  et l'onglet où mène un tuto en cours se montre toujours. Un joueur qui a déjà joué ne revoit rien de tout cela (`packages/client/src/ui/Arrival.tsx`).
 - Un retour dure moins d'une seconde (la victoire seule va jusqu'à 1,2 s) et ne bloque
   jamais le geste suivant.
 - « Réduire les animations » coupe tout mouvement de l'interface ; la cellule reste dessinée, immobile.

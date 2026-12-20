@@ -27,6 +27,8 @@ import type {
 export const TUTORIALS_KEY = "o27.tutos.v1";
 /** Le temps de jeu entre la fin d'un tuto et le début du suivant, sauf pour un chapitre neuf. */
 export const TUTORIAL_GAP_MS = 60_000;
+/** Le chapitre de l'arrivée : ses tutos s'enchaînent, sans attente entre eux (ADR 0147). */
+export const ARRIVAL_CHAPTER = 0;
 
 type Shelf = Pick<Storage, "getItem" | "setItem">;
 
@@ -139,7 +141,7 @@ function opensChapter(tutorial: Tutorial): boolean {
  * chapitre : jamais un chapitre à rebours, même quand le palier suivant s'ouvre avant que les
  * tutos du chapitre d'avant soient faits. Le premier tuto du chapitre ouvert commence tout de
  * suite ; les autres attendent `TUTORIAL_GAP_MS` après `since` (la fin du dernier tuto, ou
- * l'ouverture du jeu). Un tuto que `canStart` refuse (un endroit qui n'existe pas pour ce
+ * l'ouverture du jeu). Ceux du chapitre 0, l'arrivée, s'enchaînent sans attendre (ADR 0147). Un tuto que `canStart` refuse (un endroit qui n'existe pas pour ce
  * joueur, l'alliance sans alliance) attend son heure sans bloquer les suivants.
  */
 export function nextTutorial(input: {
@@ -153,6 +155,7 @@ export function nextTutorial(input: {
   const first = pendingTutorials(input.tier, input.memory).find(canStart);
   if (first === undefined) return null;
   if (tutorialChapter(first) === input.tier && opensChapter(first)) return first;
+  if (tutorialChapter(first) === ARRIVAL_CHAPTER) return first;
   return input.now - input.since < TUTORIAL_GAP_MS ? null : first;
 }
 

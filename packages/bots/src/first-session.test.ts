@@ -1,6 +1,10 @@
 import { MICRO, advance, createPlayer } from "@o27/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FIRST_MINUTES_SECONDS, nextStepOrder, playFirstSession } from "./first-session";
+
+// Huit mondes joués vingt minutes, seconde par seconde : comme les autres simulations des
+// robots, le temps d'un test est large, pour tenir quand la machine est chargée.
+vi.setConfig({ testTimeout: 30_000 });
 
 const SEASON = 1_800_000_000_000;
 /** Huit mondes et places différents : graine, graine du monde, place. */
@@ -59,7 +63,7 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
     expect(playFirstSession(options)).toEqual(playFirstSession(options));
   });
 
-  it("avec ses récoltes, il a toujours quelque chose en cours : jamais 3 minutes sans chantier ni filament", () => {
+  it("avec ses récoltes, il a toujours quelque chose en cours, et l'arrivée tient en 20 minutes (ADR 0147)", () => {
     for (const [seed, worldSeed, slot] of WORLDS) {
       const report = playFirstSession({
         seed,
@@ -71,6 +75,13 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
       });
       expect(report.fabriqueSeconds).not.toBeNull();
       expect(report.longestIdleSeconds).toBeLessThanOrEqual(180);
+      // Les coffres et le premier chantier dans la première minute, la carte avant 5 minutes,
+      // la chasse (le premier combat) ouverte avant la fin des 20 minutes.
+      const { chests, build, map, hunt } = report.arrival;
+      expect(chests).toBe(0);
+      expect(build).toBeLessThanOrEqual(60);
+      expect(map).toBeLessThanOrEqual(5 * 60);
+      expect(hunt).toBeLessThanOrEqual(FIRST_MINUTES_SECONDS);
     }
     // Plusieurs mondes joués chacun sur vingt minutes : 2 s seul, plus de 5 s quand toute la suite
     // tourne avec d'autres vérifications sur la machine. On garde tous les mondes ; on attend plus.

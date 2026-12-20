@@ -5,6 +5,7 @@
  */
 import { FAQ_IDS, TUTORIAL_IDS, TUTORIAL_TIMING_GESTURES } from "@o27/data";
 import type { Gesture, TextKey, TutorialId } from "@o27/data";
+import { ARRIVAL_GESTURE_NAMES } from "./arrivalMeasure";
 import { COMFORT_GESTURE_NAMES } from "./comfortMeasure";
 import { num, rows, text } from "./read";
 import { PIGMENT_GESTURE_NAMES } from "./pigment";
@@ -119,6 +120,8 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   legendHeroSheet: "gesture.legendHeroSheet",
   legendCapsule: "gesture.legendCapsule",
   legendResearch: "gesture.legendResearch",
+  legendKnow: "gesture.legendKnow",
+  ...ARRIVAL_GESTURE_NAMES,
   ...SOUND_GESTURE_NAMES,
   ...PIGMENT_GESTURE_NAMES,
   ...COMFORT_GESTURE_NAMES,

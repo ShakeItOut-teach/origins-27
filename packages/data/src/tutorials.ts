@@ -79,6 +79,8 @@ export const TUTORIAL_MARKS = [
   "allianceHelp",
   "crisis",
   "alerts",
+  // Le bouton qui ouvre les coffres d’arrivée, dans Héros (ADR 0147).
+  "heroOpen",
 ] as const;
 export type TutorialMark = (typeof TUTORIAL_MARKS)[number];
 
@@ -135,13 +137,14 @@ const TutorialSchema = z.object({
 });
 
 export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
+  // L’arrivée (ADR 0147) : les dix coffres d’arrivée d’abord, dans Héros › Coffres (ADR 0139),
+  // puis la cellule, qu’on touche pour récolter. Les tutos du chapitre 0 s’enchaînent sans attente.
+  { id: "Heroes", ui: ["heroes"], steps: [at("quests"), touch("heroOpen")] },
   {
     id: "Harvest",
     ui: ["cell", "sugarCounter"],
     steps: [at("cell"), { touch: "cell", times: firstHarvests }],
   },
-  // Les dix coffres d'arrivée attendent dans Héros › Coffres (ADR 0139) : le tuto y mène.
-  { id: "Heroes", ui: ["heroes"], steps: [at("quests")] },
   {
     id: "Build",
     ui: ["buildSlots", "productionRate", "constructionTimer"],

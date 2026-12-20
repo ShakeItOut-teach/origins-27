@@ -20,7 +20,6 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { GainFlights } from "./ui/GainFlights";
 import { ApexAnnounce } from "./ui/ApexAnnounce";
 import { geneRowReady, useFirstRowChoice } from "./game/geneWindow";
-import { TitlePage } from "./ui/TitlePage";
 import { LossNote } from "./ui/LossNote";
 import { DoneNote } from "./ui/DoneNote";
 import { doneNoteOf } from "./game/doneNote";
@@ -60,7 +59,6 @@ import { TabPages } from "./ui/TabPages";
 import type { ResearchPart } from "./game/research";
 import { isVisible } from "./game/unlock";
 import { NucleusPart } from "./ui/NucleusPart";
-import { nearestPigment, takePigment } from "./game/pigment";
 import { AccountSheet } from "./ui/AccountSheet";
 import { ApexNote } from "./ui/ApexNote";
 import { bannerLabel } from "./game/banner";
@@ -73,7 +71,8 @@ import { CellSlots } from "./ui/CellSlots";
 import { canAfford } from "./game/afford";
 import { OrganelleOpener } from "./game/organelleOpener";
 import { ResourceIcon } from "./ui/icons";
-import { MapView, MutationChoice } from "./ui/OnDemandViews";
+import { Arrival, MapView, MutationChoice } from "./ui/OnDemandViews";
+import { useArrival } from "./game/useArrival";
 import { CellLive } from "./ui/CellLive";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
@@ -184,9 +183,6 @@ export function App({
   const t = (key: TextKey): string => translate(lang, key);
   const [selected, setSelected] = useState<OrganelleId | null>(null);
   const [touched, setTouched] = useState(state.counters.harvests > 0);
-  // Une partie neuve s'ouvre sur la page de titre ; « Naître » la lève et fait naître la cellule.
-  const [titlePage, setTitlePage] = useState(state.counters.harvests === 0);
-  const [newborn, setNewborn] = useState(false);
   const [fullFlash, setFullFlash] = useState(0);
 
   // Les cartes de combat, puis le bilan du retour : ils s'ouvrent d'eux-mêmes, un à un.
@@ -276,6 +272,16 @@ export function App({
     setMemory(move.memory);
     setPlace(move.place);
   }
+  const tabs = tabsOf(tabsContext);
+  // L'arrivée, puis les onglets un à un, chaque pas mesuré ; les coffres d'abord (ADR 0147).
+  const arrival = useArrival({
+    state,
+    store,
+    open: tabs,
+    here: barTab(here),
+    hue: creature.hue,
+    go,
+  });
   // « Voir sur la carte » dans un rapport de combat ouvre l'onglet Carte (ADR 0063).
   useMapTabOnFocus(go);
   // Les fils d'alliance : lus quand on regarde l'alliance, ou les rivaux depuis l'océan.
@@ -311,12 +317,12 @@ export function App({
     store,
     here,
     tabs: tabsContext,
-    free: !news.pending && !titlePage && !sheetOpen,
+    free: !news.pending && !arrival.covered && !sheetOpen,
     choosing,
   });
   // Une carte ou le bilan attend la fin du tuto en cours, et que l'écran soit libre.
   const { running, know } = tutorial.session;
-  useReturnGate(news, titlePage || running !== null || know !== null, state.now);
+  useReturnGate(news, arrival.covered || running !== null || know !== null, state.now);
   // Au bout du chemin ordinaire, « Aller plus loin » s'ouvre de lui-même, une fois, quand plus
   // rien d'autre n'est ouvert (G-18).
   useAdvancedOnce(setAdvancedOpen, {
@@ -326,7 +332,6 @@ export function App({
     choosing,
     tutorial: running !== null,
   });
-  const tabs = tabsOf(tabsContext);
   const raid = state.raid;
   /** Le groupe se bat chez un rival : le joueur peut l'aider. */
   const raidStrikeLeft =
@@ -467,7 +472,7 @@ export function App({
           rateOf={(id) => netRate(state, id)}
           chestOpen={opening !== null}
         />
-        <TutorialLayer t={t} view={tutorial} />
+        <TutorialLayer t={t} lang={lang} view={tutorial} />
         <Counters
           state={state}
           lang={lang}
@@ -567,19 +572,8 @@ export function App({
         />
         {here.rubric !== "stock" && show("stock") && stock(false)}
 
-        {titlePage && state.counters.harvests === 0 && (
-          <TitlePage
-            lang={lang}
-            suggested={nearestPigment(creature.hue)}
-            onStart={(pigment) => {
-              takePigment(store.send, pigment, {
-                birth: true,
-                suggested: nearestPigment(creature.hue),
-              });
-              setTitlePage(false);
-              setNewborn(true);
-            }}
-          />
+        {arrival.covered && (
+          <Arrival lang={lang} suggested={arrival.suggested} onBorn={arrival.born} />
         )}
 
         <CellStage
@@ -593,7 +587,7 @@ export function App({
           }}
         >
           <section
-            className={`lens lens-cell${newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
+            className={`lens lens-cell${arrival.newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
           >
             {!onSlide(here) && (
               <button
@@ -612,10 +606,11 @@ export function App({
           </section>
         </CellStage>
 
-        {tabs.length > 1 && (
+        {arrival.bar(running).length > 1 && (
           <TabBar
             lang={lang}
-            tabs={tabs}
+            tabs={arrival.bar(running)}
+            fresh={arrival.fresh}
             current={barTab(here)}
             waiting={tabsWaiting(rubricWaiting, tabsContext, state)}
             onPick={(tab) => {

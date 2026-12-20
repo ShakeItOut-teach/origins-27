@@ -96,9 +96,14 @@ describe("ce que l'appareil retient des tutos", () => {
 
 describe("quel tuto commence", () => {
   it("le premier tuto d'un chapitre neuf commence tout de suite", () => {
-    expect(nextTutorial({ tier: 0, memory: none, since: 0, now: 0 })?.id).toBe("Harvest");
+    expect(nextTutorial({ tier: 0, memory: none, since: 0, now: 0 })?.id).toBe("Heroes");
     const memory: TutorialMemory = { done: new Set(["Harvest", "Heroes"]), skipped: new Set() };
     expect(nextTutorial({ tier: 1, memory, since: 0, now: 1 })?.id).toBe("Build");
+  });
+
+  it("l'arrivée s'enchaîne : après les coffres, la récolte commence sans attendre (ADR 0147)", () => {
+    const memory: TutorialMemory = { done: new Set(["Heroes"]), skipped: new Set() };
+    expect(nextTutorial({ tier: 0, memory, since: 1000, now: 1000 })?.id).toBe("Harvest");
   });
 
   it("les autres attendent une minute de jeu après le tuto d'avant", () => {
@@ -146,7 +151,7 @@ describe("quel tuto commence", () => {
     };
     expect(pendingTutorials(1, memory)).toEqual([]);
     expect(nextTutorial({ tier: 1, memory, since: 0, now: TUTORIAL_GAP_MS })).toBeNull();
-    expect(pendingTutorials(0, none).map((tutorial) => tutorial.id)).toEqual(["Harvest", "Heroes"]);
+    expect(pendingTutorials(0, none).map((tutorial) => tutorial.id)).toEqual(["Heroes", "Harvest"]);
   });
 
   it("un tuto qui ne peut pas commencer laisse passer le suivant", () => {

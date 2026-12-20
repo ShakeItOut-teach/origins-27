@@ -1,7 +1,7 @@
 /**
  * Le joueur de la première session (demande du propriétaire du 19/12/2026 : « les 20 mins du
- * debut doivent etre fluides ») : il fait ce que l'écran lui montre, rien de plus. Il bâtit le
- * prochain pas, choisit ses gènes dès qu'il le peut, reçoit les récompenses des tutos qu'il vient
+ * debut doivent etre fluides ») : il fait ce que l'écran lui montre, rien de plus. Il ouvre ses
+ * dix coffres d'arrivée d'abord (ADR 0147), bâtit le prochain pas, choisit ses gènes dès qu'il le peut, reçoit les récompenses des tutos qu'il vient
  * de faire et ouvre ses coffres. Il ne chasse pas et ne fait pas naître de cellules : le prochain
  * pas ne l'y mène pas.
  *
@@ -20,7 +20,7 @@ import {
   visiblePlaces,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
+import { BALANCE, HEROES, ORGANELLE_IDS, RETIRED_ORGANELLES, UNLOCKS } from "@o27/data";
 import type { Order, TutorialId } from "@o27/data";
 import { genesToChoose } from "./genes";
 
@@ -42,7 +42,28 @@ export interface FirstSessionOptions {
   readonly tapsWhenShort: number;
 }
 
+/**
+ * Les pas de l'arrivée (ADR 0147), à la seconde où le joueur les fait, comptée depuis sa
+ * naissance ; `null` : pas fait pendant la session. Pas tout à fait ceux que mesure l'interface
+ * (`arrival.ts` du client, C-17) : la cellule, le chantier et la carte se comptent pareil ; mais
+ * le robot attend les dix coffres ouverts (l'interface, le premier) et la chasse ouverte par la
+ * table de déblocage (l'interface, la première chasse lancée ou gagnée).
+ */
+export interface ArrivalSeconds {
+  /** Les dix coffres d'arrivée ouverts (l'interface compte dès le premier). */
+  readonly chests: number | null;
+  /** Le premier toucher sur la cellule. */
+  readonly cell: number | null;
+  /** Le premier chantier. */
+  readonly build: number | null;
+  /** La première récolte sur la carte. */
+  readonly map: number | null;
+  /** La chasse ouverte par la table de déblocage (l'interface compte la première chasse lancée). */
+  readonly hunt: number | null;
+}
+
 export interface FirstSessionReport {
+  readonly arrival: ArrivalSeconds;
   /** Seconde où la Fabrique est bâtie (son niveau 1 atteint). */
   readonly fabriqueSeconds: number | null;
   /** Sucre et briques en réserve quand la Fabrique est bâtie, en unités entières. */
@@ -145,6 +166,26 @@ function countWaits(waits: Waits, state: PlayerState, second: number): void {
   waits.longestIdle = Math.max(waits.longestIdle, waits.idle);
 }
 
+/** Le palier qui ouvre la chasse, lu dans la table de déblocage. */
+const HUNT_TIER =
+  UNLOCKS.find((unlock) => unlock.ui.includes("hunt"))?.tier ?? Number.POSITIVE_INFINITY;
+
+type Mutable<T> = { -readonly [K in keyof T]: T[K] };
+
+/** Les pas de l'arrivée faits à cette seconde : chacun ne se note qu'une fois. */
+function noteArrival(seen: Mutable<ArrivalSeconds>, state: PlayerState, second: number): void {
+  const done: Readonly<Record<keyof ArrivalSeconds, boolean>> = {
+    chests: state.heroes.arrival === 0,
+    cell: state.counters.harvests > 0,
+    build: state.counters.organellesBuilt > 0 || state.construction !== null,
+    map: state.counters.mapHarvests > 0,
+    hunt: state.tier >= HUNT_TIER,
+  };
+  for (const key of Object.keys(done) as (keyof ArrivalSeconds)[]) {
+    if (done[key] && seen[key] === null) seen[key] = second;
+  }
+}
+
 /** Fait jouer la première session et dit où le joueur a attendu. */
 export function playFirstSession(options: FirstSessionOptions): FirstSessionReport {
   let state = createPlayer(options.seed, SEASON_START, SEASON_START, {
@@ -155,6 +196,13 @@ export function playFirstSession(options: FirstSessionOptions): FirstSessionRepo
   let fabriqueStock: FirstSessionReport["fabriqueStock"] = null;
   const nucleusSeconds: number[] = [];
   const waits: Waits = { withoutWork: 0, idle: 0, longestWithoutWork: 0, longestIdle: 0 };
+  const arrival: Mutable<ArrivalSeconds> = {
+    chests: null,
+    cell: null,
+    build: null,
+    map: null,
+    hunt: null,
+  };
   for (let second = 0; second <= options.seconds; second++) {
     const now = SEASON_START + second * 1000;
     const send: Send = (order) => {
@@ -163,6 +211,8 @@ export function playFirstSession(options: FirstSessionOptions): FirstSessionRepo
       return result.ok;
     };
     state = advance(state, now).state;
+    // Les coffres d'arrivée d'abord : l'écran mène à Héros dès la naissance.
+    if (state.heroes.arrival > 0) send({ type: "openHeroChest", count: HEROES.openAtOnce });
     if (state.tier < 1 || (options.tapsWhenShort > 0 && nucleusLack(state).sugar > 0)) {
       send({ type: "harvest", taps: Math.max(1, options.tapsWhenShort) });
     }
@@ -181,8 +231,10 @@ export function playFirstSession(options: FirstSessionOptions): FirstSessionRepo
       };
     }
     countWaits(waits, state, second);
+    noteArrival(arrival, state, second);
   }
   return {
+    arrival,
     fabriqueSeconds,
     fabriqueStock,
     nucleusSeconds,

@@ -1,11 +1,14 @@
 import type { TextKey } from "@o27/data";
 import { fillText } from "../game/researchTree";
 import { tutorialText } from "../game/tutorial";
-import { bandMarks, chapterNumeral } from "../game/tutorialRun";
+import { bandStep, chapterNumeral } from "../game/tutorialRun";
 import type { Band } from "../game/tutorialRun";
 import { rewardGains } from "../game/tutorialReward";
 import type { TutorialReward } from "../game/tutorialReward";
 import type { TutorialView } from "../game/useTutorial";
+import type { Lang } from "../game/text";
+import { LineIcon } from "./LineIcon";
+import { KnowFacts } from "./OnDemandViews";
 import { ResourceIcon } from "./icons";
 import { TutorialGuide } from "./TutorialGuide";
 import "./TutorialLayer.css";
@@ -29,7 +32,7 @@ export function TutorialBand({
   onSkipAll: (() => void) | null;
 }) {
   const goal: TextKey = `tuto.${band.id}.goal`;
-  const { marks, step } = bandMarks(band, { done: t("tuto.markDone"), left: t("tuto.markLeft") });
+  const { step, total } = bandStep(band);
   return (
     <section className="tuto-band" data-testid="tuto-band">
       <div className="tuto-band-text">
@@ -41,7 +44,7 @@ export function TutorialBand({
             aria-label={fillText(t("tuto.steps"), { n: step, m: band.total })}
           >
             {band.taps === null
-              ? marks
+              ? fillText(t("tuto.taps"), { n: step, m: total })
               : fillText(t("tuto.taps"), { n: band.taps.done, m: band.taps.of })}
           </span>
         </p>
@@ -91,7 +94,7 @@ function TutorialGains({ t, reward }: { t: Translate; reward: TutorialReward }) 
  * (ADR 0092, `game/tutorialFrame.ts`) ; sa bactérie, touchée, file à la nage (ADR 0137). Rien ne bloque : « Passer » est toujours là, « À savoir »
  * s'efface au premier toucher.
  */
-export function TutorialLayer({ t, view }: { t: Translate; view: TutorialView }) {
+export function TutorialLayer({ t, lang, view }: { t: Translate; lang: Lang; view: TutorialView }) {
   const know = view.session.know;
   const text: TextKey | null = know === null ? null : `tuto.${know.id}.know`;
   return (
@@ -99,7 +102,11 @@ export function TutorialLayer({ t, view }: { t: Translate; view: TutorialView })
       <TutorialGuide />
       {text !== null && (
         <aside className="tuto-know" data-tuto-know="" data-testid="tuto-know" aria-live="polite">
-          <p className="tuto-kicker">{t("tuto.done")}</p>
+          <p className="tuto-kicker">
+            <LineIcon name="done" size={20} />
+            {t("tuto.done")}
+          </p>
+          {know !== null && <KnowFacts lang={lang} id={know.id} />}
           <p className="tuto-know-text">{tutorialText(t(text), t)}</p>
           <button
             type="button"

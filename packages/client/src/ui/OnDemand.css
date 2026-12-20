@@ -7,6 +7,14 @@
   text-align: center;
 }
 
+/* L'arrivée qui vient (ADR 0147) : la nuit couvre le jeu, rien d'autre. */
+.arrival-wait {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-arrival);
+  background: var(--night);
+}
+
 .on-demand-failed {
   display: flex;
   flex-direction: column;

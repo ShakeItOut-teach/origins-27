@@ -53,11 +53,11 @@ describe("les tutos", () => {
     expect(chapters).toEqual([...chapters].sort((a, b) => a - b));
   });
 
-  it("le premier tuto d'un chapitre mène au suivant : récolter, construire, muter, la goutte, se diviser", () => {
+  it("le premier tuto d'un chapitre : les coffres d'arrivée (ADR 0147), construire, muter, la goutte, se diviser", () => {
     const first = (chapter: number): string | undefined =>
       TUTORIALS.find((tutorial) => tutorialChapter(tutorial) === chapter)?.id;
     expect([0, 1, 2, 3, 4].map(first)).toEqual([
-      "Harvest",
+      "Heroes",
       "Build",
       "Mutate",
       "Expedition",

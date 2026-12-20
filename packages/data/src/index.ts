@@ -41,6 +41,8 @@ export type {
   CheatSanctionRead,
   CheatMeasuresRead,
 } from "./cheat";
+export { ARRIVAL_GESTURES, ARRIVAL_PACES, ARRIVAL_STEPS } from "./arrival";
+export type { ArrivalPace, ArrivalStep } from "./arrival";
 export { PIGMENT_GESTURES, PIGMENT_HUES, PIGMENT_IDS, PigmentHuesSchema } from "./pigments";
 export type { PigmentId } from "./pigments";
 export { GESTURE_KEEP_DAYS, GESTURE_MAX, GESTURES, GestureCountSchema } from "./gestures";

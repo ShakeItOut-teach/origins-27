@@ -6,12 +6,10 @@
 export const frTutorials = {
   "tuto.kicker": "Chap. {n} · Objectif",
   "tuto.skip": "Passer",
-  "tuto.done": "✓ Fait · À savoir",
+  "tuto.done": "Fait · À savoir",
   "tuto.gotIt": "Compris",
   "tuto.steps": "Geste {n} sur {m}",
   "tuto.taps": "{n} / {m}",
-  "tuto.markDone": "●",
-  "tuto.markLeft": "○",
 
   "stats.tutorials.title": "Tutos (30 jours)",
   "stats.tutorials.text": "Chaque tuto : commencé, fini, passé.",
@@ -49,11 +47,10 @@ export const frTutorials = {
 
   "tuto.Harvest.title": "Récolter",
   "tuto.Harvest.goal": "Touchez la cellule : récoltez {harvests} fois.",
-  "tuto.Harvest.know": "{r:sugar} : le carburant de votre cellule. Chaque toucher en récolte.",
+  "tuto.Harvest.know": "{r:sugar} : le carburant de votre cellule.",
   "tuto.Heroes.title": "Vos premiers héros",
   "tuto.Heroes.goal": "Ouvrez vos coffres d’arrivée, dans Héros.",
-  "tuto.Heroes.know":
-    "Un héros mène l’attaque, un autre garde la cellule. Son bonus est connu d’avance.",
+  "tuto.Heroes.know": "Leur bonus compte dans chaque combat, connu d’avance.",
   "tuto.Build.title": "Construire un organite",
   "tuto.Build.goal": "Construisez votre premier organite.",
   "tuto.Build.know":
@@ -180,4 +177,14 @@ export const frTutorials = {
   "tuto.Museum.goal": "Ouvrez le Muséum.",
   "tuto.Museum.know":
     "En fin de saison, votre espèce y entre telle qu’elle est. Vos planches restent.",
+  // « À savoir » en icônes et en chiffres (G-60, ADR 0147).
+  "know.tapFact": "Chaque toucher : +{n} {r}",
+  "know.heroesFact": "{n} héros cette saison",
+  "know.slotsFact": "Un héros en attaque, un en défense",
+  "know.buildFact": "{n} chantier à la fois",
+  "know.legendHeroes": "Les héros de la saison",
+  "know.legendAttack": "La place du héros en attaque",
+  "know.legendDefense": "La place du héros en défense",
+  "know.legendBuild": "Les chantiers en même temps",
+  "gesture.legendKnow": "Légende d’« À savoir » ouverte",
 } as const;

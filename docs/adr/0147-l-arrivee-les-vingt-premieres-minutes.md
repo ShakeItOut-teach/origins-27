@@ -1,0 +1,77 @@
+# ADR 0147 — L'arrivée : les vingt premières minutes
+
+Date : 2026-12-20 · État : proposée (branche `refonte-v3-arrivee`, lot 5 de la refonte v3, qui
+sort d'un seul tenant ; jamais seule sur `main`).
+Remplace la page de titre de l'ADR 0075 (le nuancier reste). S'appuie sur l'ADR 0068 (les tutos),
+l'ADR 0135 (les héros et leurs dix coffres d'arrivée), la règle C-17 (mesurer) et G-60 (des
+icônes et des chiffres plutôt que des mots).
+
+## Contexte
+
+Ce qui n'est pas entre guillemets n'est pas de lui.
+
+Le plan de la refonte v3 dit, pour ce lot : « Les 20 premières minutes : arrivée devant l'APEX,
+descente, 10 coffres, onglets un à un. Les fonctionnements expliqués simplement, là où on en a
+besoin. Plus. » Le propriétaire a fixé le cap : « les évolutions viennent au joueur », et
+« l'objectif final se voit dans les 20 premières minutes ». Pour les explications : « on doit
+mettre des icônes à la place des mots. Un petit point d'interrogation pour que les gens
+comprennent ce que sont tous ces icônes (au cas où) et les chiffres et basta ».
+
+Jusqu'ici, une partie neuve s'ouvrait sur une page de titre (le nom du jeu, une promesse, le
+nuancier, « Naître »), puis sur la cellule et le tuto de la récolte. Le but de la saison, l'APEX
+sur la terre ferme, ne se voyait nulle part. Les dix coffres d'arrivée attendaient dans Héros sans
+que rien n'y mène, et tous les onglets ouverts par la table paraissaient d'un coup.
+
+## Décision
+
+1. **L'arrivée remplace la page de titre** (`ui/Arrival.tsx`, chargée à la demande : elle ne sert
+   qu'une fois). Trois écrans, un seul geste chacun :
+   - **L'objectif** : sur la terre ferme, un APEX gravé, « Sortir de l'eau, devenir l'APEX », le
+     but en icônes et en chiffres (tous les organites au niveau de l'APEX, `BALANCE.apex`, et les
+     jours de la saison, `SEASON_DAYS`) avec leur « ? », une ligne d'astuce (la profondeur où l'on
+     naît) et « Descendre jusqu'à vous ».
+   - **La descente** : de la terre ferme aux Abysses, une zone par palier (G-29), sa profondeur
+     tirée de `BALANCE.ocean.zones`. Un toucher la passe ; « réduire les animations » la saute.
+   - **La naissance** : la bactérie gravée, le nuancier de l'ADR 0075 et « Naître ».
+2. **Les coffres d'abord.** La cellule née, le joueur arrive dans Héros. Le premier tuto du
+   chapitre 0 est « Ouvrez vos coffres d'arrivée » (`Heroes`, qui montre « Ouvrir les 10 ») ; la
+   récolte vient aussitôt après, sans l'attente d'une minute entre deux tutos : le chapitre 0 de
+   l'arrivée s'enchaîne (`ARRIVAL_CHAPTER`).
+3. **Les onglets paraissent un à un.** La table de déblocage ne change pas : elle dit quels
+   onglets sont ouverts. L'appareil retient ceux que le joueur a vus (`o27.onglets.v1`) ; un seul
+   onglet nouveau se montre à la fois, dans l'ordre Héros, Cellule, Carte, Récits, Plus (Plus en
+   dernier : c'est le « Plus » du plan), annoncé par « Nouveau : … » au-dessus de la barre, sans
+   filet sur l'onglet (G-46). Tant que les dix coffres sont fermés, les Héros restent toujours
+   là et les autres onglets attendent ; si l'arrivée n'a pas pu se montrer et que la cellule a
+   été vue d'abord, les Héros ne disparaissent pas. Un tuto en cours montre toujours l'onglet où
+   il mène, même jamais visité. Un joueur
+   d'avant ce changement, sans rien de retenu, voit tous ses onglets.
+4. **« À savoir » en icônes et en chiffres** (G-60). Les tutos de l'arrivée disent ce qu'il faut
+   savoir par des faits : le toucher et le sucre qu'il rapporte, les héros (combien, une place en
+   attaque, une en défense), un chantier à la fois. Le « ? » ouvre la légende sur place ; la phrase
+   reste, courte, en ligne d'astuce. Le chiffre de l'objectif d'un tuto devient « 1 / 2 » au lieu
+   de ronds pleins et vides, et « ✓ » laisse place à l'icône (G-03). La file des chantiers n'est
+   pas dite : elle n'ouvre qu'au palier 4, un chiffre en avance serait de trop.
+5. **Chaque pas est mesuré** (C-17). Les écrans de l'arrivée comptent le temps passé
+   (`arriveApexFast`, `arriveApexSlow`, `arriveApexLate` : moins de 5 s, jusqu'à 30 s, plus ; de
+   même pour `arriveBorn`) et la descente passée (`arriveSkip`). Après la naissance, les cinq pas du jeu (les coffres, le premier
+   toucher, le premier chantier, la première récolte sur la carte, la première chasse) se comptent
+   une fois, avec le temps depuis la naissance (moins de 5 minutes, jusqu'à 20, plus), retenu par
+   l'appareil (`o27.arrivee.v1`). L'écran du gardien les nomme tous. On voit ainsi où les joueurs
+   s'arrêtent (la somme des trois allures d'un pas, comparée à celle du pas d'avant) et combien
+   de temps prend chaque pas.
+6. **Le robot de la première session** (`bots/src/first-session.ts`) ouvre ses coffres d'arrivée
+   d'abord et note la seconde de chaque pas. Son test vérifie, dans huit mondes, que les coffres
+   et le premier chantier tiennent dans la première minute, la carte avant 5 minutes, et la chasse
+   (le premier combat) ouverte avant la fin des 20 minutes. Mesuré : coffres à 0 s, premier
+   chantier à 4 s, carte à 2 min 29, chasse ouverte entre 7 et 10 minutes.
+
+## Conséquences
+
+- La page de titre, ses styles et ses textes morts (`opening.text`, `opening.note`) disparaissent ;
+  « Naître » garde son repère (`opening-start`) pour les scripts. Le film de présentation passe
+  l'arrivée en trois touchers.
+- Deux clés de stockage de plus, versionnées, tolérantes (F-19) : absentes ou abîmées, le jeu
+  montre tout.
+- Ni la table de déblocage ni l'équilibrage ne changent.
+- Le premier chargement ne grossit pas : l'arrivée est une partie chargée à la demande.

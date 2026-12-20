@@ -2197,7 +2197,7 @@ body.trial {
 /* Sur la planche noire, les pictogrammes prennent les teintes éclaircies. */
 
 /* Les grains qui volent jusqu'au compteur sont dans theme/motion.css. */
-/* La page de titre d'une partie neuve est dans ui/TitlePage.css. */
+/* L'arrivée d'une partie neuve est dans ui/Arrival.css (ADR 0147). */
 /* La naissance : la cellule part d'un point et prend sa place. */
 .lens.is-newborn {
   animation: birth 1.6s cubic-bezier(0.2, 0.8, 0.2, 1);

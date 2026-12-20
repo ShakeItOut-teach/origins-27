@@ -7,7 +7,10 @@ import {
   canTeach,
   isAtPlace,
   placeSelector,
+  tutorialTabs,
 } from "./tutorialMarks";
+import { shownTabs } from "./tabsMet";
+import type { Tab } from "./tabs";
 
 /** Le code de l'interface, tests exclus. */
 const code = Object.values(
@@ -185,5 +188,25 @@ describe("les repères des tutos à l'écran", () => {
     expect(placeSelector({ tab: "more", rubric: "hub" }, "allianceHelp")).toBe(
       '[data-testid="rubric-help"]',
     );
+  });
+});
+
+describe("les onglets où mène un tuto (ADR 0147)", () => {
+  it("chaque endroit : l'onglet même que le cadre entoure pour y mener", () => {
+    for (const place of TUTORIAL_PLACES) {
+      const [tab] = tutorialTabs([{ at: place }]);
+      expect(placeSelector({ tab: "cell", rubric: "slide" }, place)).toBe(
+        `[data-testid="tab-${String(tab)}"]`,
+      );
+    }
+    expect(tutorialTabs([{ touch: "heroOpen" }])).toEqual([]);
+  });
+
+  it("le tuto du classement montre Plus, même si Récits n'a jamais été visité", () => {
+    const rank = TUTORIALS.find((tutorial) => tutorial.id === "Rank");
+    const open: Tab[] = ["cell", "map", "heroes", "stories", "more"];
+    const need = tutorialTabs(rank?.steps ?? []);
+    expect(need).toEqual(["more"]);
+    expect(shownTabs(open, ["heroes", "cell", "map"], false, need)).toContain("more");
   });
 });

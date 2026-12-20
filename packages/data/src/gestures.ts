@@ -3,6 +3,7 @@
  * par palier, rien de personnel. Un geste qui n'est pas dans cette liste n'est pas compté.
  */
 import { z } from "zod";
+import { ARRIVAL_GESTURES } from "./arrival";
 import { COMFORT_GESTURES } from "./comfort";
 import { HELP_GESTURES } from "./faq";
 import { PIGMENT_GESTURES } from "./pigments";
@@ -173,6 +174,8 @@ export const GESTURES = [
   "legendHeroSheet",
   "legendCapsule",
   "legendResearch",
+  // La légende d’« À savoir », les faits d’un tuto de l’arrivée (ADR 0147).
+  "legendKnow",
   "slideArrange",
   "slideMove",
   "slideWash",
@@ -214,6 +217,8 @@ export const GESTURES = [
   ...PIGMENT_GESTURES,
   ...COMFORT_GESTURES,
   ...UPDATE_GESTURES,
+  // L’arrivée, les vingt premières minutes (ADR 0147).
+  ...ARRIVAL_GESTURES,
 ] as const;
 export type Gesture = (typeof GESTURES)[number];
 /**

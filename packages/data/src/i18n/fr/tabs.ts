@@ -75,4 +75,6 @@ export const frTabs = {
   "tab.more": "Plus",
   "rub.slide": "La lame",
   "rub.alliance": "Alliance",
+  // L’onglet qui vient d’apparaître (ADR 0147).
+  "tabs.new": "Nouveau : {tab}",
 } as const;

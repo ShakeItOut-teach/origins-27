@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import type { AddressMoveSheet as AddressMoveNow } from "./AddressMoveSheet";
 import type { ApexAnnounceSheet as ApexAnnounceNow } from "./ApexAnnounceSheet";
+import type { Arrival as ArrivalNow } from "./Arrival";
 import type { ApexSheet as ApexSheetNow, MuseumSheet as MuseumSheetNow } from "./ApexSheets";
 import type { BattleSheet as BattleSheetNow } from "./BattleSheet";
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
@@ -10,6 +11,7 @@ import { createPart } from "../game/lazyPart";
 import type { GazetteSheet as GazetteSheetNow } from "./GazetteSheet";
 import type { HeroesView as HeroesViewNow } from "./HeroesView";
 import type { JournalSheet as JournalSheetNow } from "./JournalSheet";
+import type { KnowFacts as KnowFactsNow } from "./KnowFacts";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { OceanCut as MapViewNow } from "./OceanCut";
 import type { MutationChoice as MutationChoiceNow } from "./MutationChoice";
@@ -33,6 +35,7 @@ const addressMove = createPart(() =>
 const apexAnnounce = createPart(() =>
   import("./ApexAnnounceSheet").then((module) => module.ApexAnnounceSheet),
 );
+const arrival = createPart(() => import("./Arrival").then((module) => module.Arrival));
 const apexSheet = createPart(() => import("./ApexSheets").then((module) => module.ApexSheet));
 const museumSheet = createPart(() => import("./ApexSheets").then((module) => module.MuseumSheet));
 const battleSheet = createPart(() => import("./BattleSheet").then((module) => module.BattleSheet));
@@ -48,6 +51,7 @@ const heroesView = createPart(() => import("./HeroesView").then((module) => modu
 const journalSheet = createPart(() =>
   import("./JournalSheet").then((module) => module.JournalSheet),
 );
+const knowFacts = createPart(() => import("./KnowFacts").then((module) => module.KnowFacts));
 const linkArrival = createPart(() =>
   import("./LinkArrivalSheet").then((module) => module.LinkArrivalSheet),
 );
@@ -189,4 +193,29 @@ export function TournamentSection(props: ComponentProps<typeof TournamentSection
 /** L'onglet Héros et ses styles (ADR 0139) : ils ne sont pas du premier chargement. */
 export function HeroesView(props: ComponentProps<typeof HeroesViewNow>) {
   return <OnDemand part={heroesView} props={props} />;
+}
+
+/**
+ * L'arrivée (ADR 0147) : elle ne sert qu'une fois, à une partie neuve. Pendant qu'elle vient,
+ * la nuit couvre le jeu, pour que le premier écran soit bien elle. Si elle ne vient pas, le jeu
+ * reste là, jouable : un toucher fait naître la cellule, sa teinte se choisit au Noyau.
+ */
+export function Arrival(props: ComponentProps<typeof ArrivalNow>) {
+  return (
+    <OnDemand
+      part={arrival}
+      props={props}
+      still={(gap) =>
+        gap.kind === "waiting" ? <div className="arrival-wait" aria-hidden="true" /> : null
+      }
+    />
+  );
+}
+
+/**
+ * Les faits d'« À savoir » (ADR 0147) : rien ne se montre pendant qu'ils arrivent, ni s'ils ne
+ * viennent pas ; la phrase du tuto reste, elle dit déjà l'essentiel.
+ */
+export function KnowFacts(props: ComponentProps<typeof KnowFactsNow>) {
+  return <OnDemand part={knowFacts} props={props} still={() => null} />;
 }
