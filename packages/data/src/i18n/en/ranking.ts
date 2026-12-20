@@ -22,7 +22,6 @@ export const enRanking = {
   "label.quests": "Daily quests",
   "label.challenge": "Daily challenge",
   "label.challengeNote": "Optional. The chest is bigger.",
-  "label.renews": "New quests in",
   "action.openChest": "Open the chest",
   "state.chestOpened": "Chest opened",
   "chest.title": "In the chest",

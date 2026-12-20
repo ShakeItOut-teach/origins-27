@@ -46,7 +46,7 @@ function Place({
       <div
         className="hero-place is-empty"
         role="group"
-        aria-label={`${t("hero.slotEmpty")} ${t(fits ? "hero.slotEmptyNote" : "hero.slotNoneNote")}`}
+        aria-label={t(fits ? "hero.slotFreeFits" : "hero.slotFreeNone")}
         data-testid={`hero-place-${slot}`}
       >
         <FactView fact={slotFact(lang, slot)} />

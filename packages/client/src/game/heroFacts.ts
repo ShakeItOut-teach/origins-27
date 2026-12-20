@@ -138,8 +138,14 @@ export function chanceFacts(lang: Lang, hero: HeroId): Fact[] {
   const whole = chancePercent(lang, chance?.wholePpm ?? 0);
   const cells = chancePercent(lang, chance?.cellsPpm ?? 0);
   return [
-    { label: `${head.whole.label} ${whole}`, parts: [...head.whole.parts, { text: whole }] },
-    { label: `${head.cells.label} ${cells}`, parts: [...head.cells.parts, { text: cells }] },
+    {
+      label: fillText(t(lang, "hero.chanceWholeLine"), { p: whole }),
+      parts: [...head.whole.parts, { text: whole }],
+    },
+    {
+      label: fillText(t(lang, "hero.chanceCellsLine"), { ...cellsRange(), p: cells }),
+      parts: [...head.cells.parts, { text: cells }],
+    },
   ];
 }
 
@@ -231,19 +237,25 @@ export function bonusChestFact(lang: Lang, done: number, all: number): Fact {
 export function renewFact(lang: Lang, ms: number): Fact {
   const away = formatAway(ms, lang);
   return {
-    label: `${t(lang, "label.renews")} ${away}`,
+    label: fillText(t(lang, "hero.renewsIn"), { t: away }),
     parts: [{ icon: line("time"), text: away }],
   };
 }
 
-/** Les chances d'un coffre : un héros entier, ou ses cellules (par lot). */
+/** Les cellules d'un lot : du coffre courant au coffre exceptionnel, lues dans les données. */
+export function cellsRange(): { readonly min: number; readonly max: number } {
+  const counts = CHEST_RANKS.map((rank) => HEROES.chestRanks[rank].essences);
+  return { min: Math.min(...counts), max: Math.max(...counts) };
+}
+
+/** Les chances d'un coffre : un héros entier, ou un lot de ses cellules (selon le rang). */
 export function chancesHeadFacts(lang: Lang): { readonly whole: Fact; readonly cells: Fact } {
-  const cells = String(HEROES.cellsPerChest);
+  const range = cellsRange();
   return {
     whole: { label: t(lang, "hero.chancesWhole"), parts: [{ icon: line("heroes") }] },
     cells: {
-      label: fillText(t(lang, "hero.chancesCells"), { n: cells }),
-      parts: [{ icon: line("heroCells"), text: cells }],
+      label: fillText(t(lang, "hero.chancesCells"), range),
+      parts: [{ icon: line("heroCells"), text: fillText(t(lang, "hero.cellsRange"), range) }],
     },
   };
 }

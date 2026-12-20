@@ -1,6 +1,6 @@
 import { createPlayer, drawQuests, openHeroChests } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { HEROES, HERO_IDS } from "@o27/data";
+import { CHEST_RANKS, HEROES, HERO_IDS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import type { Fact } from "./facts";
@@ -8,6 +8,8 @@ import {
   amberMissingFact,
   bonusChestFact,
   capsuleFact,
+  cellsRange,
+  chancesHeadFacts,
   cellsFact,
   chanceFacts,
   chestsFact,
@@ -92,6 +94,16 @@ describe("l'onglet Héros en icônes et en chiffres (G-60)", () => {
       expectOnlyNumbers(facts);
     });
   }
+
+  it("le lot de cellules d'un coffre va du rang courant au rang exceptionnel, lu dans les données", () => {
+    const counts = CHEST_RANKS.map((rank) => HEROES.chestRanks[rank].essences);
+    expect(cellsRange()).toEqual({ min: Math.min(...counts), max: Math.max(...counts) });
+    const { cells } = chancesHeadFacts("fr");
+    expect(cells.parts.at(-1)?.text).toBe(
+      `${String(cellsRange().min)}–${String(cellsRange().max)}`,
+    );
+    expect(cells.label).toContain(String(cellsRange().max));
+  });
 
   it("le nombre de coffres s'accorde : aucun, un, plusieurs", () => {
     const labels = [0, 1, 5].map((n) => chestsFact("fr", n).label);

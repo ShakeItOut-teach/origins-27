@@ -11,6 +11,7 @@ import {
   rarityName,
   slotOf,
 } from "../game/heroView";
+import { fillText } from "../game/researchTree";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
@@ -57,7 +58,9 @@ function Card({
         type="button"
         className={`hero-card${unknown ? " is-unknown" : ""}`}
         aria-label={
-          unknown ? `${heroName(lang, hero)} ${translate(lang, "hero.toFind")}` : undefined
+          unknown
+            ? fillText(translate(lang, "hero.cardToFind"), { name: heroName(lang, hero) })
+            : undefined
         }
         data-testid={`hero-card-${hero}`}
         onClick={() => {
