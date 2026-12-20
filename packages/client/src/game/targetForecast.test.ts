@@ -19,6 +19,7 @@ const [STRONG, WEAK] = TROOP_IDS as unknown as [TroopId, TroopId];
 /** Un combat d'essai : 5 par cellule forte, 2 par cellule faible. */
 const fight = (guard: Guard): Fight => ({
   force: (party) => party[STRONG] * 5 + party[WEAK] * 2,
+  bubble: { percent: 25, force: (party) => party[STRONG] * 6 + party[WEAK] * 3 },
   guard,
 });
 const army = (strong: number, weak: number): Party => ({

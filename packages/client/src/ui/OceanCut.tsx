@@ -1,9 +1,11 @@
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { Point } from "../game/cutLayout";
 import type { CutMemory } from "../game/cutMemory";
+import { CUT_MENU_GESTURES } from "../game/cutMenu";
 import { cutScene, targetAt } from "../game/cutScene";
+import { noteGesture } from "../game/gestures";
 import { SHOW_ALL } from "../game/mapFilter";
 import { useFocusSpot } from "../game/mapFocus";
 import { translate } from "../game/text";
@@ -50,13 +52,19 @@ interface Props {
  */
 export function OceanCut(props: Props) {
   const { state, lang, hidden } = props;
-  const show = { prey: props.showPrey, world: props.showWorld, predators: props.showPredators };
+  const { showPrey, showWorld, showPredators } = props;
+  const show = useMemo(
+    () => ({ prey: showPrey, world: showWorld, predators: showPredators }),
+    [showPrey, showWorld, showPredators],
+  );
   const thread = useCutThread(state.zone, show.world, hidden);
   const [open, setOpen] = useState<CutOpen | null>(null);
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const [filter, setFilter] = useState(SHOW_ALL);
   const [mark, setMark] = useState<Point | null>(null);
-  const scene = cutScene(state, show, filter);
+  // La scène ne change qu'avec la partie, ce qui est montré et les calques : pas au défilement,
+  // qui redessine la vue à chaque image (F-16).
+  const scene = useMemo(() => cutScene(state, show, filter), [state, show, filter]);
   const moment = thread.moment;
   const old = moment?.type === "ascent" ? scene.bands.find((b) => b.zone === moment.from) : null;
   const table = thread.memory.view === "table";
@@ -84,6 +92,7 @@ export function OceanCut(props: Props) {
   const moving = show.world && isOrderOpen("moveCell", state.tier);
   const openMenu = (trigger: HTMLElement): void => {
     thread.noteHeld();
+    noteGesture("cutMenu");
     setMenu(trigger);
   };
   return (
@@ -110,6 +119,7 @@ export function OceanCut(props: Props) {
                 moving
                   ? (cell) => {
                       thread.notePicked();
+                      noteGesture("cutPickCell");
                       setMark(cell);
                       setOpen({ type: "cell", cell });
                     }
@@ -137,6 +147,7 @@ export function OceanCut(props: Props) {
           anchor={menu}
           onChoose={(entry) => {
             setMenu(null);
+            noteGesture(CUT_MENU_GESTURES[entry]);
             if (entry === "move") setOpen({ type: "move" });
             else thread.setView(entry === "table" ? "table" : "cut");
           }}

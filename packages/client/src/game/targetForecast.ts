@@ -19,7 +19,7 @@ import {
   spyReveal,
 } from "@o27/core";
 import type { PlayerState, Rival } from "@o27/core";
-import { TROOP_IDS } from "@o27/data";
+import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { PreyKind, TroopId } from "@o27/data";
 import type { CutTarget } from "./cutTargets";
 
@@ -35,13 +35,25 @@ export interface Fight {
   /** La force d'un groupe contre cette cible, sans la bulle attrapée au combat. */
   readonly force: (party: Party) => number;
   readonly guard: Guard;
+  /**
+   * La bulle (ancien jeu) : attrapée pendant le combat, un geste d'adresse et non de hasard, elle
+   * fait frapper plus fort ; son gain, et la force du groupe qui l'attrape (fonctions de `core`).
+   */
+  readonly bubble: { readonly percent: number; readonly force: (party: Party) => number };
 }
 
 export type Verdict = "win" | "lose" | "maybe" | "unknown";
 
 /** Une chasse : la force du groupe contre cette sorte, la garde exacte de la bête. */
 export function huntFight(state: PlayerState, kind: PreyKind, power: number): Fight {
-  return { force: (party) => huntForce(party, kind, false), guard: exact(foePower(state, power)) };
+  return {
+    force: (party) => huntForce(party, kind, false),
+    guard: exact(foePower(state, power)),
+    bubble: {
+      percent: BALANCE.hunt.strikeAttackPercent,
+      force: (party) => huntForce(party, kind, true),
+    },
+  };
 }
 
 /**
@@ -53,9 +65,12 @@ export function rivalFight(state: PlayerState, rival: Rival): Fight {
   if (rival.human) {
     const bonus = modifierPercent(state, "attack");
     const intel = state.intel[rival.id];
+    const boosted = (struck: boolean) => (party: Party) =>
+      Math.floor((raidForce(party, rival.kind, struck) * (100 + bonus)) / 100);
     return {
-      force: (party) => Math.floor((raidForce(party, rival.kind, false) * (100 + bonus)) / 100),
+      force: boosted(false),
       guard: intel !== undefined && intel.defense > 0 ? exact(intel.defense) : { known: "none" },
+      bubble: { percent: RAID_BUBBLE, force: boosted(true) },
     };
   }
   const guard = raidOffer(state, rival, state.now).guard;
@@ -63,6 +78,7 @@ export function rivalFight(state: PlayerState, rival: Rival): Fight {
   const range = guardEstimate(guard);
   return {
     force: (party) => raidForce(party, rival.kind, false),
+    bubble: { percent: RAID_BUBBLE, force: (party) => raidForce(party, rival.kind, true) },
     guard: spied
       ? exact(foePower(state, guard))
       : { known: "range", low: foePower(state, range.low), high: foePower(state, range.high) },
@@ -83,6 +99,12 @@ export function fightOf(state: PlayerState, target: CutTarget): Fight | null {
 }
 
 const exact = (value: number): Guard => ({ known: "exact", value });
+const RAID_BUBBLE = BALANCE.rivals.raid.strikeAttackPercent;
+
+/** Le verdict si l'on attrape la bulle pendant le combat. */
+export function bubbleVerdict(fight: Fight, party: Party): Verdict {
+  return verdictOf({ ...fight, force: fight.bubble.force }, party);
+}
 
 /** La garde à dépasser pour gagner à coup sûr ; `null` si on ne la connaît pas. */
 export function worstGuard(guard: Guard): number | null {

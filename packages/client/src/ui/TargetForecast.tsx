@@ -1,9 +1,24 @@
 import { partySize } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { CSSProperties } from "react";
-import { justEnough, keptToSend, shortfall, verdictOf, worstGuard } from "../game/targetForecast";
+import { noteGesture } from "../game/gestures";
+import {
+  bubbleVerdict,
+  justEnough,
+  keptToSend,
+  shortfall,
+  verdictOf,
+  worstGuard,
+} from "../game/targetForecast";
 import type { Fight, Shortfall, Verdict } from "../game/targetForecast";
-import { FORECAST_ICONS, forecastVoice, guardText, missingText, signed } from "../game/cutText";
+import {
+  bubbleVoice,
+  FORECAST_ICONS,
+  forecastVoice,
+  guardText,
+  missingText,
+  signed,
+} from "../game/cutText";
 import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { LineIcon } from "./LineIcon";
@@ -14,7 +29,7 @@ import "./TargetForecast.css";
 /**
  * La prévision d'un combat, sous le choix du groupe (prototype v3), en icônes et chiffres (règle du
  * propriétaire du 20/12/2026, ADR 0143) : le verdict et sa marge, deux barres (votre attaque, sa
- * garde), ce qui manque, et trois boutons ronds : le plus petit groupe qui gagne, ajouter ce qui
+ * garde), ce qui manque, ce que donne la bulle attrapée, et trois boutons ronds : le plus petit groupe qui gagne, ajouter ce qui
  * manque, espionner. Les phrases ne sont dites qu'à voix haute ; le « ? » de la carte nomme les
  * icônes. Les chiffres viennent de `core`.
  */
@@ -28,7 +43,6 @@ export function TargetForecast(props: {
   readonly onSpy?: (() => void) | undefined;
 }) {
   const { state, lang, fight, pick } = props;
-  const t = translate.bind(null, lang);
   const empty = partySize(pick.party) === 0;
   const verdict = empty ? "empty" : verdictOf(fight, pick.party);
   const force = fight.force(pick.party);
@@ -54,46 +68,95 @@ export function TargetForecast(props: {
         </div>
       )}
       {missing !== null && <ForecastNeed missing={missing} lang={lang} />}
-      <div className="forecast-actions">
-        {best !== null && (
-          <button
-            type="button"
-            className="glyph-button"
-            aria-label={t(fight.guard.known === "range" ? "cut.fore.worst" : "cut.fore.justEnough")}
-            data-testid="forecast-just"
-            onClick={() => {
-              pick.setKept(keptToSend(state.troops, best));
-            }}
-          >
-            <LineIcon name="fit" />
-          </button>
-        )}
-        {add !== null && (
-          <button
-            type="button"
-            className="glyph-button"
-            aria-label={t("cut.fore.add")}
-            data-testid="forecast-add"
-            onClick={() => {
-              pick.setKept({ ...pick.kept, [add.troop]: pick.kept[add.troop] - add.count });
-            }}
-          >
-            <LineIcon name="add" />
-          </button>
-        )}
-        {fight.guard.known === "none" && props.onSpy !== undefined && (
-          <button
-            type="button"
-            className="glyph-button"
-            aria-label={t("cut.fore.spy")}
-            data-testid="forecast-spy"
-            onClick={props.onSpy}
-          >
-            <LineIcon name="spy" />
-          </button>
-        )}
-      </div>
+      {guard !== null && !empty && <ForecastBubble fight={fight} pick={pick} lang={lang} />}
+      <ForecastActions {...props} best={best} add={add} />
     </div>
+  );
+}
+
+type Party = Parameters<Fight["force"]>[0];
+
+/** Les trois boutons ronds : le plus petit groupe qui gagne, ajouter ce qui manque, espionner. */
+function ForecastActions(props: {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly fight: Fight;
+  readonly pick: PartyPick;
+  readonly best: Party | null;
+  readonly add: Shortfall["add"];
+  readonly onSpy?: (() => void) | undefined;
+}) {
+  const { pick, best, add, fight } = props;
+  const t = translate.bind(null, props.lang);
+  return (
+    <div className="forecast-actions">
+      {best !== null && (
+        <button
+          type="button"
+          className="glyph-button"
+          aria-label={t(fight.guard.known === "range" ? "cut.fore.worst" : "cut.fore.justEnough")}
+          data-testid="forecast-just"
+          onClick={() => {
+            noteGesture("forecastJust");
+            pick.setKept(keptToSend(props.state.troops, best));
+          }}
+        >
+          <LineIcon name="fit" />
+        </button>
+      )}
+      {add !== null && (
+        <button
+          type="button"
+          className="glyph-button"
+          aria-label={t("cut.fore.add")}
+          data-testid="forecast-add"
+          onClick={() => {
+            noteGesture("forecastAdd");
+            pick.setKept({ ...pick.kept, [add.troop]: pick.kept[add.troop] - add.count });
+          }}
+        >
+          <LineIcon name="add" />
+        </button>
+      )}
+      {fight.guard.known === "none" && props.onSpy !== undefined && (
+        <button
+          type="button"
+          className="glyph-button"
+          aria-label={t("cut.fore.spy")}
+          data-testid="forecast-spy"
+          onClick={() => {
+            noteGesture("forecastSpy");
+            props.onSpy?.();
+          }}
+        >
+          <LineIcon name="spy" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * La bulle (ancien jeu) : « si vous attrapez la bulle : +25 % », en icône et chiffre, et le verdict
+ * qu'elle donnerait. La bulle s'attrape d'un geste d'adresse pendant le combat, sans hasard.
+ */
+function ForecastBubble(props: {
+  readonly fight: Fight;
+  readonly pick: PartyPick;
+  readonly lang: Lang;
+}) {
+  const { fight, lang } = props;
+  const verdict = bubbleVerdict(fight, props.pick.party);
+  const gain = translate(lang, "cut.fore.percent").replace("{n}", String(fight.bubble.percent));
+  return (
+    <p className="forecast-bubble" data-testid="forecast-bubble">
+      <span className="forecast-say">{bubbleVoice(gain, verdict, lang)}</span>
+      <span className="forecast-need" aria-hidden="true">
+        <LineIcon name="bubble" size={20} />
+        <b>{gain}</b>
+        <LineIcon name={FORECAST_ICONS[verdict]} size={20} />
+      </span>
+    </p>
   );
 }
 

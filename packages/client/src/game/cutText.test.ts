@@ -1,0 +1,66 @@
+import { createPlayer, DAY_MS } from "@o27/core";
+import { describe, expect, it } from "vitest";
+import { cutCellLook } from "./cutCell";
+import { bubbleVoice, guardText, signed, tripLine } from "./cutText";
+import type { CutTrip } from "./cutTrips";
+import { washColor } from "./pigment";
+
+/** Les mots de la coupe (ADR 0143) : une icône et un chiffre à l'écran, la phrase à voix haute. */
+const trip = (phase: CutTrip["phase"], leftMs: number): CutTrip => ({
+  kind: "hunt",
+  target: "p:1",
+  phase,
+  reach: 0.5,
+  leftMs,
+  troops: [],
+  resource: null,
+});
+
+describe("le minuteur d'une sortie", () => {
+  it("à l'aller : l'icône de l'aller, le temps, et la phrase qui le dit", () => {
+    const line = tripLine(trip("out", 90_000), "fr");
+    expect(line.icon).toBe("outbound");
+    expect(line.text).not.toBe("");
+    expect(line.voice).toContain(line.text);
+    expect(line.voice).not.toMatch(/[{}]/);
+  });
+
+  it("au combat : l'icône du combat, sans temps ; au retour, l'icône du retour", () => {
+    expect(tripLine(trip("fight", 0), "fr")).toMatchObject({ icon: "attack", text: "" });
+    expect(tripLine(trip("back", 30_000), "en").icon).toBe("inbound");
+  });
+});
+
+describe("les chiffres signés et la garde", () => {
+  it("le signe vient des textes : +12, −3, 0", () => {
+    expect(signed(12, "fr")).toBe("+12");
+    expect(signed(-3, "fr")).toBe("−3");
+    expect(signed(0, "en")).toBe("0");
+  });
+
+  it("une fourchette s'écrit avec le trait des textes", () => {
+    expect(guardText({ known: "range", low: 120, high: 160 }, "fr")).toBe("120–160");
+    expect(guardText({ known: "exact", value: 40 }, "fr")).toBe("40");
+    expect(guardText({ known: "none" }, "fr")).toBe("");
+  });
+
+  it("la bulle à voix haute : son gain, et le verdict qu'elle donnerait", () => {
+    const voice = bubbleVoice("+25 %", "win", "fr");
+    expect(voice).toContain("bulle");
+    expect(voice).toContain("+25 %");
+    expect(bubbleVoice("+25%", "lose", "en")).not.toMatch(/[{}]/);
+  });
+});
+
+describe("votre cellule sur la coupe", () => {
+  const SEASON = 1_800_000_000_000;
+  const base = createPlayer(7, SEASON, SEASON + 5 * DAY_MS, { worldSeed: 27, slot: 4 });
+
+  it("prend votre pigment, ou à défaut le plus proche de sa teinte", () => {
+    const own = cutCellLook({ ...base, pigment: "cobalt" });
+    expect(own).toMatchObject({ "--cell-wash": washColor("cobalt") });
+    const guessed = cutCellLook({ ...base, pigment: null });
+    expect(String(Object.values(guessed)[0])).not.toBe("");
+    expect(Object.keys(guessed)).toEqual(["--cell-wash", "--cell-edge"]);
+  });
+});

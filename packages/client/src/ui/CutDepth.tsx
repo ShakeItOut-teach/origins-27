@@ -26,7 +26,12 @@ export function CutDepth(props: {
   const t = translate.bind(null, props.lang);
   return (
     <nav className="cut-depth" aria-label={t("cut.depth")}>
-      <ZoomButton name={t("action.zoomIn")} icon="add" testId="zoom-in" onZoom={props.onZoomIn} />
+      <ZoomButton
+        name={t("action.zoomIn")}
+        icon="zoomIn"
+        testId="zoom-in"
+        onZoom={props.onZoomIn}
+      />
       <div className="cut-depth-zones">
         {props.bands.map((band) => {
           const look = {
@@ -61,7 +66,7 @@ export function CutDepth(props: {
       </div>
       <ZoomButton
         name={t("action.zoomOut")}
-        icon="remove"
+        icon="zoomOut"
         testId="zoom-out"
         onZoom={props.onZoomOut}
       />
@@ -72,7 +77,7 @@ export function CutDepth(props: {
 /** Un bouton de zoom ; au bout du zoom, il s'éteint (on ne peut pas aller plus loin). */
 function ZoomButton(props: {
   readonly name: string;
-  readonly icon: "add" | "remove";
+  readonly icon: "zoomIn" | "zoomOut";
   readonly testId: string;
   readonly onZoom: (() => void) | null;
 }) {

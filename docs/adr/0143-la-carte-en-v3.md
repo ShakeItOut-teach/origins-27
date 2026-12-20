@@ -64,7 +64,7 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
    est la cellule en petit, une membrane et un noyau de votre teinte dans l'anneau signature
    (`game/cutCell.ts`), puisque sa gravure a été refusée (ADR 0140). Le propriétaire l'a validée
    le 20/12/2026 : « oui ». Les boutons de la carte sont
-   au trait (`ui/LineIcon.tsx` : `position`, `rise`, `route`, `guard`, `zoomIn`, `remove`,
+   au trait (`ui/LineIcon.tsx` : `position`, `rise`, `route`, `guard`, `zoomIn`, `zoomOut`,
    `cycle`, `goto`, `help`) : l'écart G-01 des boutons gravés de la goutte et de l'océan est soldé.
 10. **« Voir sur la carte » depuis un rapport** (ADR 0063) : l'onglet Carte s'ouvre ; si un être
     visible sur la coupe est sur cette case, sa fiche s'ouvre (`targetAt`). Sinon, l'océan ouvert,
@@ -127,11 +127,35 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
       votre cellule n'a plus d'étiquette « Vous ».
       Un petit « ? » rond, en haut à gauche, remplace la légende repliée : il dit qui est qui, nomme
       chaque icône (`game/cutIcons.ts`, le seul endroit où ces noms s'écrivent) et porte les
-      calques ; un calque éteint s'y lit en chiffres (« 3/4 »). Les icônes ajoutées sont au trait,
-      dans `ui/LineIcon.tsx`, une par rôle (G-04, vérifié par un test). Restent écrits : le nom des
-      zones et des cibles, les cartes du seuil et de la zone fermée, et les lignes d'astuce, qu'exige
-      G-19 tant que le geste caché n'a pas servi. Les textes qui ne servent plus sont retirés de
-      `@o27/data`.
+      calques ; un calque éteint s'y lit en chiffres (« 3/4 »). Il ne nomme que ce qui existe déjà à
+      l'écran à ce palier (F-03, `namesAt`) : ni l'espionnage, ni les gisements, ni « Aller à »
+      dans la goutte. Les icônes ajoutées sont au trait, dans `ui/LineIcon.tsx`, une par rôle (G-04,
+      vérifié par un test) : le zoom a sa loupe (`zoomIn`, `zoomOut`), distincte d'« Ajouter »
+      (`add`) ; la récolte d'un lieu a son panier (`harvest`), distinct des gisements
+      (`deposit`) ; le calque « mes marches » a sa trace (`march`), distincte de l'aller
+      (`outbound`) ;
+    - les cartes : le seuil dit la zone au-dessus, sa richesse (`rich`, « ×1,4 ») et sa garde
+      (`guard`, « ×1,3 »), et ouvre la remontée d'un bouton rond (`rise`) ; la zone fermée dit
+      le jour où elle s'ouvre (`day`, le jour de la saison comme dans l'en-tête) et sa richesse ;
+      la carte de la remontée, le nom de la zone et ses deux chiffres, et deux boutons ronds
+      (`map` : explorer, `position` : votre cellule) ; le haut de la fiche d'une cible, l'icône
+      de son camp (« Le monde · proie » n'est dit qu'à voix haute) ;
+    - la bulle (ancien jeu, « si vous attrapez la bulle ») revient dans la prévision : l'icône
+      `bubble`, son gain (« +25 % » contre un rival, « +100 % » à la chasse, lus dans les
+      chiffres du jeu) et le verdict qu'elle donnerait. Elle s'attrape d'un geste d'adresse pendant
+      le combat : du talent, pas du hasard (ADR 0018). La force avec la bulle vient de `core`
+      (`huntForce`, `raidForce` avec `struck`).
+      La couleur d'un camp n'est jamais seule (G-57) : de près, l'icône de son camp sous le nom ; un
+      peu plus loin, cette icône au coin de l'anneau ; de loin, la forme du point (un rond pour le
+      monde, un losange pour un autre joueur, un anneau pour un allié). Restent écrits : le nom des
+      zones et des cibles, les lignes d'astuce, qu'exige G-19 tant que le geste caché n'a pas servi,
+      l'objectif de la saison, et les refus, qui disent ce qui manque (G-38). Les textes qui ne
+      servent plus sont retirés de `@o27/data`.
+14. **Mesurer** (C-17) : le menu de la carte ouvert et chacune de ses entrées, le tableau trié ou
+    une cible ouverte depuis lui, les trois boutons de la prévision, une case choisie sur l'eau
+    (`cutMenu`, `cutMenuTable`, `cutMenuCut`, `cutMenuMove`, `cutTableSort`,
+    `cutTableTarget`, `forecastJust`, `forecastAdd`, `forecastSpy`, `cutPickCell`), à côté
+    de « Aller à » (`goTo`) et des calques (`mapFilter`).
 
 ## Ce qui disparaît
 
@@ -160,14 +184,14 @@ moteur. La prévision lit les fonctions du moteur.
   (`useFocusSpot`), `game/tutorialMarks.ts` (les repères des tutos de la carte).
 - Écrans : `ui/OceanCut.tsx`, `ui/CutLame.tsx`, `ui/CutRuler.tsx`, `ui/CutGoTo.tsx`,
   `ui/CutMarks.tsx`, `ui/MoveSheet.tsx`, `ui/CutBand.tsx`, `ui/CutMine.tsx`, `ui/CutYou.tsx`,
-  `ui/CutSeuil.tsx`, `ui/CutTrips.tsx`, `ui/CutControls.tsx`, `ui/CutLegend.tsx`,
+  `ui/CutSeuil.tsx`, `ui/CutFacts.tsx`, `ui/CutTrips.tsx`, `ui/CutControls.tsx`, `ui/CutLegend.tsx`,
   `ui/CutDepth.tsx`, `ui/CutMenu.tsx`, `ui/CutTable.tsx`, `ui/CutSheets.tsx`,
   `ui/CutTargetSheet.tsx`, `ui/CutMomentCard.tsx`, `ui/TargetHead.tsx`, `ui/TargetForecast.tsx`,
   `ui/PlaceSheet.tsx` (sortie de `MapView.tsx`), `ui/PreySheet.tsx`, `ui/RivalsView.tsx`
   (`RivalSheet`), `ui/SheetFrame.tsx`, `ui/AutoHarvestButton.tsx`, `ui/LineIcon.tsx`.
 - Styles : `ui/OceanCut.css`, `ui/CutChrome.css`, `ui/CutTable.css`, `ui/TargetForecast.css`,
   `ui/CutMomentCard.css`.
-- Textes : `packages/data/src/i18n/fr/cut.ts`, `en/cut.ts`.
+- Textes : `packages/data/src/i18n/fr/cut.ts`, `en/cut.ts` ; gestes mesurés : `packages/data/src/gestures.ts`.
 - Gravures : `packages/client/public/monde/` (lieux, gisements, proies, prédateurs, rivaux).
 
 ## Questions au propriétaire

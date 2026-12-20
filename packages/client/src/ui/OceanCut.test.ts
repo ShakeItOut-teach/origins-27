@@ -84,6 +84,10 @@ describe("la coupe de l'océan", () => {
     const html = cut(true);
     expect(html).toMatch(/aria-label="[^"]+, Le monde"/);
     expect(html).toContain("Légende");
+    // Sous chaque nom, l'icône de son camp double sa couleur (G-57).
+    expect(html).toMatch(
+      /class="line-icon cut-side-icon"[^>]*data-icon="wild"|data-icon="wild"[^>]*class="[^"]*cut-side-icon/,
+    );
   });
 
   it("l'appui long sur votre cellule s'annonce, et l'astuce le dit", () => {
@@ -162,7 +166,11 @@ describe("la prévision contre un autre joueur", () => {
       createElement(TargetForecast, {
         state: { ...state, troops },
         lang: "fr",
-        fight: { force: () => 40, guard: { known: "none" } },
+        fight: {
+          force: () => 40,
+          guard: { known: "none" },
+          bubble: { percent: 25, force: () => 50 },
+        },
         pick,
         testId: "rival-chance",
         onSpy: noop,
@@ -174,5 +182,38 @@ describe("la prévision contre un autre joueur", () => {
     expect(html).not.toContain(">Espionner d’abord<");
     expect(html).not.toContain("Juste assez");
     expect(html).not.toContain("forecast-bar");
+    expect(html).not.toContain("forecast-bubble");
+  });
+
+  it("la bulle attrapée (ancien jeu) : son gain en chiffre, et le verdict qu'elle donnerait", () => {
+    const troops = partyOf();
+    for (const id of TROOP_IDS) troops[id] = 5;
+    const pick = {
+      kept: partyOf(),
+      setKept: noop,
+      party: troops,
+      remembered: false,
+      sent: () => true,
+    };
+    const html = renderToStaticMarkup(
+      createElement(TargetForecast, {
+        state: { ...state, troops },
+        lang: "fr",
+        fight: {
+          force: () => 40,
+          guard: { known: "exact", value: 45 },
+          bubble: { percent: 25, force: () => 50 },
+        },
+        pick,
+        testId: "rival-chance",
+      }),
+    );
+    expect(html).toContain('data-testid="forecast-bubble"');
+    expect(html).toContain('data-icon="bubble"');
+    expect(html).toContain("+25\u202F%");
+    expect(html).toContain("Si vous attrapez la bulle");
+    // Sans la bulle, perdu ; en l'attrapant, gagné : les deux icônes sont là.
+    expect(html).toContain('data-icon="lose"');
+    expect(html).toContain('data-icon="win"');
   });
 });

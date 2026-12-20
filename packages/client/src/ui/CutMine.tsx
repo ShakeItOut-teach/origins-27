@@ -5,7 +5,7 @@ import type { CutPlaced } from "../game/cutScene";
 import { targetName } from "../game/cutTargets";
 import type { CutTrip } from "../game/cutTrips";
 import { LineIcon } from "./LineIcon";
-import { targetLine, targetVoice } from "../game/cutText";
+import { SIDE_ICONS, targetLine, targetVoice } from "../game/cutText";
 import type { IconLine } from "../game/cutText";
 import type { ZoomLevel } from "../game/cutZoom";
 import type { Lang } from "../game/text";
@@ -28,8 +28,9 @@ interface Props {
 
 /**
  * Votre cellule et ce qui l'entoure, chaque cible à sa vraie case (ADR 0143) : de près, sa gravure
- * dans l'anneau de sa couleur, son nom et son trajet ; un peu plus loin, la gravure seule ; de
- * loin, un point qu'on ne touche plus (« Agrandissez pour toucher »). Et vos sorties en route.
+ * dans l'anneau de sa couleur, l'icône de son camp, son nom et son trajet ; un peu plus loin, la
+ * gravure et l'icône de son camp ; de loin, un point dont la forme dit le camp, qu'on ne touche
+ * plus (« Agrandissez pour toucher »). La couleur n'est jamais seule (G-57). Et vos sorties.
  */
 export function CutMine(props: Props) {
   const { lang, frame, k, level, placed } = props;
@@ -67,9 +68,14 @@ export function CutMine(props: Props) {
             <span className="cut-ring" aria-hidden="true">
               <img src={target.art} alt="" draggable={false} />
             </span>
+            {level === "mid" && (
+              <span className="cut-side-mark" aria-hidden="true">
+                <LineIcon name={SIDE_ICONS[target.side]} size={20} />
+              </span>
+            )}
             {level === "near" && (
               <span className="cut-label" aria-hidden="true">
-                <i className={`cut-dot is-${target.side}`} />
+                <LineIcon name={SIDE_ICONS[target.side]} size={20} className="cut-side-icon" />
                 {name}
                 {target.kind === "predator" && (
                   <b className="cut-level">{String(target.predator.level + 1)}</b>

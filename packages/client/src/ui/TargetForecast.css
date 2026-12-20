@@ -38,14 +38,12 @@
   color: var(--ally-text);
 }
 
+/* À même la fiche, sans panneau (G-49) : des icônes, des barres et des chiffres. */
 .forecast {
   position: relative;
   display: grid;
   gap: var(--space-2);
   margin: var(--space-3) 0;
-  padding: var(--space-3);
-  border-radius: var(--radius);
-  background: var(--raised);
 }
 
 .forecast p {

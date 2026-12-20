@@ -74,7 +74,7 @@ function Marked(props: Props & { readonly mark: Point }) {
       type="button"
       className="cut-mark"
       style={style}
-      aria-label={`${translate(lang, "action.moveHere")} · ${where}`}
+      aria-label={translate(lang, "cut.moveHereAt").replace("{w}", where)}
       data-testid="cut-mark"
       onClick={() => {
         onMove(mark);

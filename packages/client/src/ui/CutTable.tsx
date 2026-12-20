@@ -1,4 +1,5 @@
 import type { PlayerState } from "@o27/core";
+import { noteGesture } from "../game/gestures";
 import { useState } from "react";
 import { cutTargets, targetName, TABLE_LIMITS } from "../game/cutTargets";
 import type { CutShow } from "../game/cutTargets";
@@ -60,6 +61,7 @@ export function CutTable(props: {
               aria-label={t(`cut.sort.${key}`)}
               aria-pressed={sort === key}
               onClick={() => {
+                noteGesture("cutTableSort");
                 setSort(key);
               }}
             >
@@ -78,14 +80,14 @@ export function CutTable(props: {
               <button
                 type="button"
                 className={`cut-row is-${target.side}`}
-                aria-label={[
-                  targetName(target, lang),
-                  t(`cut.side.${target.side}`),
-                  line.voice,
-                  t(`cut.v.${verdict}`),
-                ].join(", ")}
+                aria-label={t("cut.row")
+                  .replace("{n}", targetName(target, lang))
+                  .replace("{s}", t(`cut.side.${target.side}`))
+                  .replace("{l}", line.voice)
+                  .replace("{v}", t(`cut.v.${verdict}`))}
                 data-testid={`cut-row-${target.kind}`}
                 onClick={() => {
+                  noteGesture("cutTableTarget");
                   props.onOpen({ type: "target", id: target.id });
                 }}
               >

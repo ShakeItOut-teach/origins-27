@@ -54,7 +54,9 @@ const PATHS = {
   route: ["M5 19L19 5M13 5h6v6M5 13v6h6"],
   guard: ["M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"],
   add: ["M12 5v14M5 12h14"],
-  remove: ["M5 12h14"],
+  // Le zoom de la carte : la loupe, plus ou moins.
+  zoomIn: [ring(10.5, 10.5, 6.5), "M15.5 15.5L20.5 20.5M8 10.5h5M10.5 8v5"],
+  zoomOut: [ring(10.5, 10.5, 6.5), "M15.5 15.5L20.5 20.5M8 10.5h5"],
   // « Aller à… » : la mire posée sur une case ; les calques : trois feuilles posées l'une sur l'autre.
   goto: [ring(12, 12, 7), "M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"],
   layers: ["M12 4l8.5 4.5L12 13 3.5 8.5z", "M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"],
@@ -68,6 +70,8 @@ const PATHS = {
     ring(12, 12, 2.5),
   ],
   attack: ["M19.5 4.5L9 15M14.5 4.5h5v5M6 13l5 5M7.5 16.5L4 20"],
+  // La bulle à attraper pendant le combat (ancien jeu) : un rond et son reflet.
+  bubble: [ring(12, 12, 8), "M8.5 10.5a4 4 0 0 1 3-3.5"],
   fit: ["M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5", "M9 12h6"],
   outbound: ["M4 12h14M13 7l5 5-5 5"],
   inbound: ["M20 12H6M11 7l-5 5 5 5"],
@@ -77,6 +81,8 @@ const PATHS = {
   wild: ["M3.5 15c2.5-4 5.5-6 8.5-6s6 2 8.5 6M7.5 15c1.4-2 2.9-3 4.5-3s3.1 1 4.5 3"],
   rival: [ring(8, 12, 4.5), ring(16, 12, 4.5), "M12 6v12"],
   deposit: ["M12 3.5l6.5 7L12 20.5 5.5 10.5z", "M5.5 10.5h13"],
+  harvest: ["M4 11h16l-2 8.5H6z", "M8.5 11V8a3.5 3.5 0 0 1 7 0v3"],
+  march: ["M4 20l2-2M8.5 15.5l2-2M13 11l2-2M17.5 6.5L20 4M15.5 4H20v4.5"],
   cycle: [
     "M19.5 10A7.5 7.5 0 0 0 6 6.5L4.5 8M4.5 3.5V8H9",
     "M4.5 14A7.5 7.5 0 0 0 18 17.5l1.5-1.5M19.5 20.5V16H15",

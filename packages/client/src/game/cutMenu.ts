@@ -4,7 +4,7 @@
  * déménagement vers les eaux riches de la semaine, s'il y en a dans votre zone.
  */
 import type { PlayerState } from "@o27/core";
-import type { TextKey } from "@o27/data";
+import type { Gesture, TextKey } from "@o27/data";
 import type { CutView } from "./cutMemory";
 import { weekRichWaters } from "./move";
 import { isOrderOpen } from "./unlock";
@@ -19,6 +19,13 @@ export const CUT_MENU_LABELS: Readonly<Record<CutMenuEntry, TextKey>> = {
 
 /** L'icône de chaque entrée : le menu se lit en icônes, les mots sont dits à voix haute (ADR 0143). */
 export const CUT_MENU_ICONS = { table: "table", cut: "map", move: "relocate" } as const;
+
+/** Ce que compte chaque entrée choisie (C-17). */
+export const CUT_MENU_GESTURES: Readonly<Record<CutMenuEntry, Gesture>> = {
+  table: "cutMenuTable",
+  cut: "cutMenuCut",
+  move: "cutMenuMove",
+};
 
 /** Les eaux riches de votre zone, cette semaine ; la plus proche d'abord n'est pas jugée ici. */
 export function zoneRichWaters(state: PlayerState) {

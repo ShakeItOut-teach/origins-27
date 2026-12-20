@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ICON_NAMES, LAYER_ICONS, SIDE_NAMES } from "../game/cutIcons";
+import { ICON_NAMES, LAYER_ICONS, namesAt, SIDE_NAMES } from "../game/cutIcons";
 import type { CutIconName } from "../game/cutIcons";
 import { noteGesture } from "../game/gestures";
 import { mapLayers, shownCount, toggleLayer } from "../game/mapFilter";
@@ -11,6 +11,7 @@ import "./Filters.css";
 
 interface Props {
   readonly lang: Lang;
+  readonly tier: number;
   readonly world: boolean;
   readonly inAlliance: boolean;
   readonly filter: MapFilter;
@@ -22,14 +23,15 @@ interface Props {
  * et en chiffres ; un petit point d'interrogation ouvre ce que chacune veut dire. Ouvert, il dit qui
  * est qui (la couleur doublée de l'icône de son camp, G-57), nomme les icônes, et, l'océan ouvert,
  * porte les calques (QV-16, repris de l'ancienne carte) : ce qu'on montre ou cache, au même endroit
- * que ce qui le dit. Un calque éteint se lit fermé, en chiffres (« 3/4 »). Avant l'océan, il n'y a
- * que le monde et vous (F-03).
+ * que ce qui le dit. Un calque éteint se lit fermé, en chiffres (« 3/4 »). Il ne nomme que ce qui
+ * existe déjà à l'écran, palier par palier (F-03).
  */
 export function CutLegend(props: Props) {
   const { lang, world } = props;
   const [open, setOpen] = useState(false);
   const t = translate.bind(null, lang);
-  const sides = world ? SIDE_NAMES : SIDE_NAMES.slice(0, 1);
+  const sides = namesAt(SIDE_NAMES, props.tier);
+  const icons = namesAt(ICON_NAMES, props.tier);
   const layers = world ? mapLayers(props.inAlliance) : [];
   const shown = shownCount(props.filter, layers);
   return (
@@ -89,13 +91,15 @@ export function CutLegend(props: Props) {
             {sides.map((side) => (
               <Named key={side.icon} {...side} lang={lang} />
             ))}
-            {ICON_NAMES.map((entry) => (
+            {icons.map((entry) => (
               <Named key={entry.icon} {...entry} lang={lang} />
             ))}
-            <li className="cut-legend-ruler">
-              <b aria-hidden="true">10</b>
-              {t("cut.icon.ruler")}
-            </li>
+            {world && (
+              <li className="cut-legend-ruler">
+                <b aria-hidden="true">10</b>
+                {t("cut.icon.ruler")}
+              </li>
+            )}
           </ul>
         </div>
       )}

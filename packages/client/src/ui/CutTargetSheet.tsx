@@ -3,6 +3,7 @@ import type { PlayerState, Predator } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { Order, TextKey } from "@o27/data";
 import { placeLine } from "../game/coords";
+import { predatorKeys } from "../game/cutTargets";
 import type { CutTarget } from "../game/cutTargets";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -92,7 +93,7 @@ function PredatorSheet(props: {
 }) {
   const { state, lang, predator } = props;
   const t = (key: TextKey): string => translate(lang, key);
-  const name = t(`predator.${String(predator.level)}.name` as TextKey);
+  const keys = predatorKeys(predator.level);
   const resting = (state.placeReadyAt[predator.id] ?? 0) > state.now;
   const tame: Tame | null =
     state.tier >= BALANCE.companion.tier && state.companion === null
@@ -108,8 +109,12 @@ function PredatorSheet(props: {
       lang={lang}
       target={predator}
       offer={predatorOffer(state, predator, state.now)}
-      title={`${name} · ${t("label.level")} ${String(predator.level + 1)}`}
-      note={`${t(`predator.${String(predator.level)}.text` as TextKey)} ${placeLine(lang, predator, predator.zone)}`}
+      title={t("cut.predatorTitle")
+        .replace("{n}", t(keys.name))
+        .replace("{l}", String(predator.level + 1))}
+      note={t("cut.predatorNote")
+        .replace("{t}", t(keys.text))
+        .replace("{w}", placeLine(lang, predator, predator.zone))}
       closed={resting && state.hunt?.prey !== predator.id ? t("state.predatorGone") : null}
       order={(party) => ({ type: "huntPredator", predator: predator.id, party })}
       {...(tame === null ? {} : { tame })}

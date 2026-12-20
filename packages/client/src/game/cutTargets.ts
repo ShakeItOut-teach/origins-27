@@ -177,6 +177,17 @@ export function cutTargets(state: PlayerState, show: CutShow, limits: CutLimits)
 }
 
 /** Le nom d'une cible, dans la langue du joueur ; un rival garde le sien. */
+const PREDATOR_KEYS = [
+  { name: "predator.0.name", text: "predator.0.text" },
+  { name: "predator.1.name", text: "predator.1.text" },
+  { name: "predator.2.name", text: "predator.2.text" },
+] as const satisfies readonly { readonly name: TextKey; readonly text: TextKey }[];
+
+/** Le nom et la phrase d'un prédateur : trois sortes, le plus haut niveau garde la dernière. */
+export function predatorKeys(level: number): (typeof PREDATOR_KEYS)[number] {
+  return PREDATOR_KEYS[Math.max(0, Math.min(PREDATOR_KEYS.length - 1, level))] ?? PREDATOR_KEYS[0];
+}
+
 export function targetName(target: CutTarget, lang: Lang): string {
   const t = (key: TextKey): string => translate(lang, key);
   switch (target.kind) {
@@ -187,7 +198,7 @@ export function targetName(target: CutTarget, lang: Lang): string {
     case "rival":
       return target.rival.name;
     case "predator":
-      return t(`predator.${String(Math.min(2, target.predator.level))}.name` as TextKey);
+      return t(predatorKeys(target.predator.level).name);
     case "deposit":
       return t(`deposit.${target.deposit.kind}.name`);
   }

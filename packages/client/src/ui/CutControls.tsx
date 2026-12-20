@@ -42,6 +42,7 @@ export function CutControls(props: {
       {world && <CutRuler view={camera.view} you={camera.you} k={camera.k} />}
       <CutLegend
         lang={lang}
+        tier={state.tier}
         world={world}
         inAlliance={state.alliance !== null}
         filter={props.filter}

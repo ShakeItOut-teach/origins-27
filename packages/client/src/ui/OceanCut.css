@@ -134,14 +134,35 @@
 
 .cut-target.is-pve {
   --cut-side: var(--pve);
+  --cut-side-text: var(--pve-text);
 }
 
 .cut-target.is-pvp {
   --cut-side: var(--pvp);
+  --cut-side-text: var(--pvp-text);
 }
 
 .cut-target.is-ally {
   --cut-side: var(--ally);
+  --cut-side-text: var(--ally-text);
+}
+
+/* L'icône du camp double sa couleur (G-57) : dans l'étiquette, et au coin de l'anneau plus loin. */
+.cut-side-icon {
+  color: var(--cut-side-text);
+}
+
+.cut-side-mark {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--cut-pill);
+  color: var(--cut-side-text);
 }
 
 .cut-ring {
@@ -204,9 +225,11 @@
   color: var(--text-soft);
 }
 
-/* La pastille : la couleur, toujours à côté d'un mot (G-57). */
+/* La pastille : sa forme double sa couleur (G-57). Le monde, un rond ; un autre joueur, un
+   losange ; un allié, un anneau ; vous, un rond dans un anneau. */
 .cut-dot {
   display: inline-block;
+  flex: none;
   width: 10px;
   height: 10px;
   border-radius: 50%;
@@ -214,15 +237,20 @@
 }
 
 .cut-dot.is-pvp {
+  border-radius: 1px;
   background: var(--pvp);
+  transform: rotate(45deg) scale(0.9);
 }
 
 .cut-dot.is-ally {
-  background: var(--ally);
+  border: 2.5px solid var(--ally);
+  background: none;
 }
 
 .cut-dot.is-you {
-  background: var(--signature);
+  padding: 2px;
+  border: 1.5px solid var(--signature);
+  background: var(--signature) content-box;
 }
 
 /* Votre cellule : la cellule en petit, dans l'anneau signature. */
@@ -285,6 +313,17 @@
   height: 12px;
   border: 0;
   background: var(--cut-side);
+}
+
+/* De loin, la forme du point dit le camp, comme la pastille. */
+.cut-lame.is-far .is-pvp .cut-ring {
+  border-radius: 1px;
+  transform: rotate(45deg) scale(0.9);
+}
+
+.cut-lame.is-far .is-ally .cut-ring {
+  border: 3px solid var(--cut-side);
+  background: none;
 }
 
 .cut-lame.is-far .cut-target {

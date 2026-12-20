@@ -69,15 +69,26 @@ export function CutGoTo(props: { readonly lang: Lang; readonly onGo: (spot: Poin
           >
             <LineIcon name="next" />
           </button>
-          {wrong !== null && (
-            <p className="cut-goto-wrong" role="alert" data-testid="coords-go-wrong">
-              <span className="cut-say">{coordsRefusal(props.lang, wrong)}</span>
-              <LineIcon name="alert" size={20} />
-              <span aria-hidden="true">{coordsHint(props.lang, wrong)}</span>
-            </p>
-          )}
+          {wrong !== null && <GoToWrong lang={props.lang} wrong={wrong} />}
         </form>
       )}
     </>
+  );
+}
+
+/**
+ * Le refus d'« Aller à » : la phrase, qui dit ce qui manque, à voix haute (G-38) ; à l'écran,
+ * l'alerte et ce qu'il faut écrire : l'exemple à recopier, ou les distances permises.
+ */
+export function GoToWrong(props: {
+  readonly lang: Lang;
+  readonly wrong: "unreadable" | "outside";
+}) {
+  return (
+    <p className="cut-goto-wrong" role="alert" data-testid="coords-go-wrong">
+      <span className="cut-say">{coordsRefusal(props.lang, props.wrong)}</span>
+      <LineIcon name="alert" size={20} />
+      <span aria-hidden="true">{coordsHint(props.lang, props.wrong)}</span>
+    </p>
   );
 }

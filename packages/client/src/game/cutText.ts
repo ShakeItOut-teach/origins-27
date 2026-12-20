@@ -96,7 +96,7 @@ export const TABLE_ICONS = {
   lose: "lose",
   maybe: "maybe",
   unknown: "spy",
-  harvest: "deposit",
+  harvest: "harvest",
   ally: "ally",
   resting: "rest",
 } as const;
@@ -106,8 +106,11 @@ export const SIDE_ICONS = { pve: "wild", pvp: "rival", ally: "ally" } as const;
 
 /** Une marge signée : « +12 », « −3 », « 0 ». */
 export function signed(value: number, lang: Lang): string {
-  if (value > 0) return `+${formatCount(value, lang)}`;
-  return value < 0 ? `−${formatCount(-value, lang)}` : "0";
+  if (value === 0) return "0";
+  return translate(lang, value > 0 ? "amount.plus" : "amount.minus").replace(
+    "{n}",
+    formatCount(Math.abs(value), lang),
+  );
 }
 
 /** Le verdict à voix haute : son nom, et sa marge quand elle se connaît. */
@@ -117,7 +120,17 @@ export function forecastVoice(
   lang: Lang,
 ): string {
   const title = translate(lang, FORECAST_TITLES[verdict]);
-  return margin === null || verdict === "empty" ? title : `${title} · ${signed(margin, lang)}`;
+  if (margin === null || verdict === "empty") return title;
+  return translate(lang, "cut.fore.voice")
+    .replace("{v}", title)
+    .replace("{m}", signed(margin, lang));
+}
+
+/** La bulle à voix haute : « Si vous attrapez la bulle : +25 % · Gagné ». */
+export function bubbleVoice(gain: string, verdict: Verdict, lang: Lang): string {
+  return translate(lang, "cut.fore.bubble")
+    .replace("{p}", gain)
+    .replace("{v}", translate(lang, FORECAST_TITLES[verdict]));
 }
 
 /** Ce qui manque : « Il vous manque 6 d'attaque, soit +2 Chasseuse. », ou l'armée ne suffit pas. */
@@ -132,7 +145,9 @@ export function missingText(missing: Shortfall, lang: Lang): string {
 /** La garde dans la barre : exacte, ou sa fourchette « 120–160 ». */
 export function guardText(guard: Guard, lang: Lang): string {
   if (guard.known === "range") {
-    return `${formatCount(guard.low, lang)}–${formatCount(guard.high, lang)}`;
+    return translate(lang, "label.guardSpan")
+      .replace("{a}", formatCount(guard.low, lang))
+      .replace("{b}", formatCount(guard.high, lang));
   }
   return guard.known === "exact" ? formatCount(guard.value, lang) : "";
 }
