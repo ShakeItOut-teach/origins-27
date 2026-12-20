@@ -55,7 +55,7 @@ export function HeroStars(props: { readonly stars: number; readonly lang: Lang }
   return (
     <span className="hero-stars" role="img" aria-label={label}>
       {Array.from({ length: HEROES.maxStars }, (_, index) => (
-        <LineIcon key={index} name="star" size={16} filled={index < props.stars} />
+        <LineIcon key={index} name="star" size={20} filled={index < props.stars} />
       ))}
     </span>
   );

@@ -188,7 +188,7 @@ export type LineIconName = keyof typeof PATHS;
  */
 export function LineIcon(props: {
   readonly name: LineIconName;
-  readonly size?: 16 | 20 | 24;
+  readonly size?: 20 | 24;
   readonly className?: string;
   readonly filled?: boolean;
 }) {
