@@ -301,7 +301,7 @@ L'onglet Héros a trois vues, qui sont ses rubriques : **Équipe**, **Coffres**,
   confirmer. Un héros pas trouvé dit ses chances et ses cellules, et mène aux coffres.
 - **L'ouverture** : un seul ordre ouvre les coffres choisis (le contenu est fixé par le moteur
   dès cet ordre) ; l'écran montre ensuite les capsules **une à une** : la capsule fermée, le
-  toucher qui l'ouvre, la carte qui se retourne avec le cadre et le lavis de sa rareté, puis
+  toucher qui l'ouvre, la carte qui se retourne dans le cadre de sa rareté (sans halo, G-30), puis
   « Suivante ». « Les N autres à la suite » enchaîne les capsules, chacune passant quand
   même fermée puis ouverte. Un bilan à la fin. « Réduire les animations » coupe tout mouvement
   (bloc universel de `theme/app.css`) ; le contenu ne change pas.

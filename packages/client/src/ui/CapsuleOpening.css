@@ -1,7 +1,7 @@
 /*
  * L'ouverture des coffres, une capsule d'œufs à la fois (ADR 0139). La capsule s'ouvre, la carte
- * de ce qui en sort se retourne, avec le cadre et la lueur de sa rareté. Rien ne grossit, rien ne
- * clignote (G-52) ; « réduire les animations » coupe tout par le bloc universel de app.css.
+ * de ce qui en sort se retourne, dans le cadre de sa rareté, sans halo (G-30). Rien ne grossit,
+ * rien ne clignote (G-52) ; « réduire les animations » coupe tout par le bloc universel de app.css.
  */
 .veil.capsule-veil {
   background: var(--night);
@@ -74,7 +74,6 @@
 
 /* La carte retournée : elle tourne d'un quart de tour vers le joueur. */
 .reveal-card {
-  position: relative;
   display: grid;
   gap: var(--space-2);
   justify-items: center;
@@ -82,17 +81,6 @@
   text-align: center;
   animation: reveal-flip var(--dur-chest) var(--ease-enter);
   transform-origin: center;
-}
-
-/* La lueur de la rareté : un lavis de sa couleur derrière la carte, qui ne bouge pas. */
-.reveal-card::before {
-  position: absolute;
-  inset: calc(var(--space-6) * -1);
-  z-index: -1;
-  background: var(--rarity);
-  content: "";
-  opacity: 0.35;
-  mask-image: radial-gradient(closest-side, var(--white), transparent);
 }
 
 .reveal-card .hero-frame {
