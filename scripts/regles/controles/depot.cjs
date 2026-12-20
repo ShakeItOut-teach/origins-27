@@ -202,6 +202,7 @@ const GARDE_FOUS = [
   [/^scripts\/regles\//, "scripts/regles"],
   [/^\.github\/workflows\//, ".github/workflows"],
   [/^\.claude\/agents\//, ".claude/agents"],
+  [/^\.claude\/skills\//, ".claude/skills"],
   [new RegExp(`${OU_QU_IL_SOIT}[jt]sconfig[^/]*\\.json$`), "tsconfig"],
   [new RegExp(`${OU_QU_IL_SOIT}(eslint\\.config\\.[a-z]+|\\.eslintrc[^/]*|\\.eslintignore)$`)],
   [

@@ -6,9 +6,10 @@ L'audit des 27 chemins a montré que l'attaque ne comportait aucun risque. Le pr
 choisi une réponse systémique (ADR 0080). Ce plan garde ce qui reste à faire.
 
 **Comment s'en servir.** Une tâche = une branche courte partie de `origin/main`, dans un
-sous-dossier de `C:\Users\thier\Desktop\origins-27` nommé comme elle. Le test d'abord, puis le
-code, et `pnpm check` au vert. Ensuite le verdict de `chef-de-projet`, la fusion sur `main`, la
-CI et le contrôle du site en ligne. Ce qui se voit est d'abord montré au propriétaire.
+sous-dossier de `C:\Users\thier\Desktop\origins-27` nommé comme elle. Le test d'abord, puis le code,
+et `pnpm check` au vert. Ensuite la revue `/revue <branche>` close (`pnpm gardien bon "…"`), la
+fusion sur `main`, la CI et le contrôle du site en ligne. Ce qui se voit est d'abord montré au
+propriétaire.
 
 ### RA-01 — Des défensifs bien gardés, un robot qui compte ses pertes
 

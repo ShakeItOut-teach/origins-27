@@ -55,14 +55,17 @@ Chaque palier est livré complet avant de commencer le suivant.
 - Le test d'abord. Un bug corrigé = un test qui échouait avant.
 - Jamais de règle désactivée, de test ignoré ni de seuil abaissé pour faire passer une PR.
   Changer une règle ou un contrôle demande un ADR dans le même changement.
-- **Rien n'arrive sur `main` sans le verdict du gardien.** L'agent `chef-de-projet`, qui n'a pas
-  écrit le changement, le relit en entier puis lance `pnpm gardien bon "…"`. Un commit ajouté
-  après le verdict l'annule. Une branche seulement remise à jour sur `main`, aux fichiers
-  identiques, le garde par `pnpm gardien reporte <verdict>` (ADR 0119), sans nouvelle relecture.
-  Après un refus, le gardien ne relit que ce que donne `pnpm gardien depuis <commit relu>`
-  (ADR 0126). Ce qui ne change que des documents de `docs/` depuis le dernier verdict (hors
-  `docs/regles`, `docs/adr`, `docs/identite` et consignes d'agents) part sans verdict
-  (ADR 0127). Sinon, sans verdict, le push vers `main` est refusé et la CI ne met rien en ligne.
+- **Rien n'arrive sur `main` sans une revue close** (le gardien, ADR 0148). Une branche prête
+  se relit par le skill `/revue <branche>` : des relecteurs neufs, un angle chacun, puis chaque
+  point contre-vérifié ; la liste des points est ensuite gelée. La relecture suivante vérifie
+  cette liste, les fichiers croisés et sortis, et fait relire en entier le code ajouté qu'aucun
+  point ne demande. Un point avéré se corrige, quelle que soit sa gravité. À la clôture,
+  `pnpm gardien bon "…"` inscrit le verdict : un commit ajouté ensuite l'annule. Une branche
+  seulement remise à jour sur `main`, aux fichiers identiques, le garde par
+  `pnpm gardien reporte <verdict>` (ADR 0119). Ce qui ne change que des documents de `docs/`
+  depuis le dernier verdict (hors `docs/regles`, `docs/adr`, `docs/identite` et consignes
+  d'agents) part sans verdict (ADR 0127). Sinon, le push vers `main` est refusé et la CI ne met
+  rien en ligne.
 - Le code d'avant les règles a une dette comptée (`eslint-suppressions.json`,
   `docs/regles/dette.json`). Elle ne peut que baisser : n'y ajoute jamais rien ; quand tu
   corriges un écart, lance `pnpm dette`.
@@ -71,6 +74,5 @@ Chaque palier est livré complet avant de commencer le suivant.
 - Déployer ne demande pas d'accord une fois `pnpm check` et la CI au vert. Demander un accord
   pour : ressource payante, effacement de données de joueurs, ancien site.
 - Agents spécialisés : `.claude/agents/` — `backend-senior` (tient le cahier `B`),
-  `interface-senior` (tient le cahier `F`), `chef-de-projet` (le gardien : relit tout, bloque ce
-  qui enfreint une règle, n'écrit pas de code), `equilibrage`, `tests-qualite`,
-  `memoire-ancien-jeu`.
+  `interface-senior` (tient le cahier `F`), `equilibrage`, `tests-qualite`,
+  `memoire-ancien-jeu`, et `relecteur` (lecture seule, lancé par `/revue`).

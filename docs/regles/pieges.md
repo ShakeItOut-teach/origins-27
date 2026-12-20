@@ -60,8 +60,9 @@ le gardien :
 - Dans ton compte rendu, ajoute une section **« Ce que j'ai essayé de casser »** : chaque
   scénario, le test qui le couvre, et ce qui reste non couvert.
 
-Le gardien ne relit pas moins pour autant : il relit tout. Cette page sert à ce qu'il ne trouve
-rien.
+Le gardien ne relit pas moins pour autant : au premier passage, il relit tout. Ensuite, il vérifie
+sa liste de points gelée, les fichiers croisés et sortis, et fait relire en entier le code ajouté
+qu'aucun point ne demande (ADR 0148). Cette page sert à ce qu'il ne trouve rien.
 
 ## Tenir cette liste à jour
 

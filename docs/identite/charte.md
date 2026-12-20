@@ -526,7 +526,7 @@ elle se vérifie :
   « Machine, à construire » : le contrôle arrive avec le lot qui corrige les écarts de cette
   règle, sans dette nouvelle (ADR 0100) ; d'ici là, le gardien la tient sur les captures et le
   code.
-- **Gardien** : le gardien (`chef-de-projet`) la vérifie sur les captures, au téléphone et à
+- **Gardien** : le gardien (la revue `/revue`, ADR 0148) la vérifie sur les captures, au téléphone et à
   l'ordinateur, et refuse en citant son numéro.
 
 Le propriétaire a tranché six des sept questions des planches de la charte

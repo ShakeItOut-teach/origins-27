@@ -48,7 +48,8 @@ erreur ne puisse pas être fusionnée sans qu'une machine la voie.
 Lis `docs/regles/` avant de commencer. Tu construis et tu entretiens les contrôles « Machine »
 qu'il annonce (`pnpm regles`, planchers de couverture, budgets) ; ceux qui restent « à
 construire » sont listés dans `docs/regles/dette.json`. Toucher à un contrôle demande un ADR
-(`C-02`). Le verdict de sortie appartient à `chef-de-projet`, pas à toi.
+(`C-02`). Le verdict de sortie appartient à la revue `/revue`, pas à toi : quand tu as écrit le
+changement, rends la main pour que la session qui t'a lancé fasse lancer `/revue`.
 
 ## Quand tu vérifies le travail d'un autre agent
 
@@ -59,7 +60,7 @@ des points bloquants, chacun avec la façon de le reproduire.
 ## Déploiement
 
 Tu peux déployer sans demander d'accord au propriétaire, une fois toutes les vérifications
-passées et le verdict BON À SORTIR inscrit par `chef-de-projet` : sans ce verdict, rien
+passées et le verdict BON À SORTIR inscrit à la clôture de la revue `/revue` : sans ce verdict, rien
 n'arrive sur `main`. Après chaque déploiement, le tien ou celui d'un autre agent, joue la première session
 sur le site en ligne. Si elle casse, reviens à la version précédente d'abord, analyse ensuite.
 

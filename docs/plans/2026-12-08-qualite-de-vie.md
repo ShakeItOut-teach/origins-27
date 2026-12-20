@@ -8,12 +8,12 @@ The Ants, pour que le jeu soit plus fluide au quotidien. Les sources (le lien de
 note, et sa date quand elle est connue) sont dans l'étude ; le code de la source suit le nom de chaque tâche.
 
 **Comment s'en servir.** Une tâche = une branche courte partie de `origin/main`, dans un
-sous-dossier de `C:\Users\thier\Desktop\origins-27` nommé comme elle. Un lot peut réunir
-plusieurs tâches proches dans une même branche, une tâche par commit. Le test d'abord, puis le
-code, et `pnpm check` au vert. Ensuite le verdict de `chef-de-projet`, la fusion sur `main`, la
-CI et le contrôle du site en ligne, sans créer de partie de visiteur. Ce qui se voit est montré
-en captures, téléphone et ordinateur. Chaque tâche nomme sa mesure (règle C-17). Rien n'est
-ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant à part.
+sous-dossier de `C:\Users\thier\Desktop\origins-27` nommé comme elle. Un lot peut réunir plusieurs
+tâches proches dans une même branche, une tâche par commit. Le test d'abord, puis le code, et
+`pnpm check` au vert. Ensuite la revue `/revue <branche>` close (`pnpm gardien bon "…"`), la fusion
+sur `main`, la CI et le contrôle du site en ligne, sans créer de partie de visiteur. Ce qui se voit
+est montré en captures, téléphone et ordinateur. Chaque tâche nomme sa mesure (règle C-17). Rien
+n'est ajouté à `App.tsx` (règle C-03) : ce qui doit y entrer va dans un composant à part.
 
 ## Lot 1 — Savoir quand revenir
 
