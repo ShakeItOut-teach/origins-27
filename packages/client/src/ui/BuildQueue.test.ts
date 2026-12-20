@@ -5,14 +5,13 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BuildQueue } from "./BuildQueue";
-import { ResourceIcon } from "./icons";
-import { OrganelleGlyph } from "./OrganelleGlyph";
 
 /**
  * La file des constructions, sous la cellule (demande du propriétaire, 13/12/2026 : « voir le
  * détail de ce qu'il y a dans ma file des bâtiments ») : chaque chantier qui attend, dans
- * l'ordre, avec l'organite, le niveau visé, son coût, sa durée et l'heure de fin prévue ; un
- * bouton retire le dernier, le seul que le moteur sait retirer. Rien quand la file est vide.
+ * l'ordre, avec l'organite, le niveau visé, son coût, sa durée et l'heure de fin prévue, en icônes
+ * et en chiffres (G-60) ; un bouton icône retire le dernier, le seul que le moteur sait retirer.
+ * Rien quand la file est vide.
  */
 const NOW = Date.UTC(2026, 11, 7, 9, 0);
 
@@ -41,8 +40,6 @@ const shown = (state: PlayerState, lang: "fr" | "en" = "fr") =>
       state,
       lang,
       onUnqueue: () => undefined,
-      Glyph: OrganelleGlyph,
-      Icon: ResourceIcon,
     }),
   );
 
@@ -64,34 +61,42 @@ describe("la file des constructions", () => {
     expect(shown(createPlayer(7, 0, 1000))).toBe("");
   });
 
-  it("montre chaque chantier dans l'ordre, avec son organite, son niveau, sa durée et sa fin", () => {
+  it("montre chaque chantier dans l'ordre, en icônes et en chiffres (G-60)", () => {
     const html = shown(queued());
     // Une liste, que les lecteurs d'écran annoncent même sans puces (Safari).
     expect(html).toMatch(/<ol[^>]*role="list"/);
+    expect(html).toContain('aria-label="File des chantiers"');
+    // Pas un mot à l'écran : les rangs, les niveaux en pilule, les chiffres, l'heure.
     const text = seen(html);
-    expect(text).toContain("En file");
-    expect(text.indexOf("Vacuole")).toBeLessThan(text.indexOf("Mitochondrie"));
-    expect(text).toContain("→ niv. 7");
-    expect(text).toContain("→ niv. 5");
-    expect(text.match(/fin vers/g)).toHaveLength(2);
-    // Deux organites, et trois signes de ressource : le coût payé d'avance, sans les briques à zéro.
-    expect(html.split("<svg").length - 1).toBe(2 + 3);
+    expect(text).not.toMatch(/[A-Za-zÀ-ÿ]{4,}/);
+    // Chaque fait dit sa phrase aux lecteurs d'écran, dans l'ordre de la file.
+    expect(html.indexOf('aria-label="Vacuole, niveau 7"')).toBeLessThan(
+      html.indexOf('aria-label="Mitochondrie, niveau 5"'),
+    );
+    expect(html.match(/aria-label="Fin vers /g)).toHaveLength(2);
+    expect(html.match(/aria-label="Durée\u00A0: /g)).toHaveLength(2);
+    // Les icônes : la file, puis par ligne le chronomètre et le cadran, trois signes de ressource
+    // (sans les briques à zéro), et le bouton qui retire.
+    expect(html.match(/data-icon="time"/g)).toHaveLength(2);
+    expect(html.match(/data-icon="clock"/g)).toHaveLength(2);
+    expect(html.match(/data-icon="(sugar|bricks)"/g)).toHaveLength(3);
+    expect(html.match(/data-icon="queue"/g)).toHaveLength(1);
   });
 
-  it("un seul bouton, sur le dernier : il dit que son prix est rendu", () => {
+  it("un seul bouton, sur le dernier : une icône, qui dit que son prix est rendu", () => {
     const html = shown(queued());
     expect(html.match(/<button/g)).toHaveLength(1);
-    expect(html).toContain(
-      'aria-label="Retirer Mitochondrie niv. 5 de la file : son prix vous est rendu."',
+    expect(html).toMatch(
+      /aria-label="Retirer Mitochondrie niv\. 5 de la file\s:\sson prix vous est rendu\."/u,
     );
-    expect(seen(html)).toContain("Seul le dernier chantier se retire ; son prix vous est rendu.");
+    expect(html).toContain('data-icon="remove"');
   });
 
   it("se lit en anglais", () => {
-    const text = seen(shown(queued(), "en"));
-    expect(text).toContain("Queued");
-    expect(text).toContain("Remove");
-    expect(text).toContain("done around");
+    const html = shown(queued(), "en");
+    expect(html).toContain('aria-label="Construction queue"');
+    expect(html).toContain("Remove Mitochondrion lvl 5 from the queue");
+    expect(html).toContain('aria-label="Done around ');
   });
 
   it("retire le dernier chantier quand on touche le bouton", () => {
@@ -102,8 +107,6 @@ describe("la file des constructions", () => {
       onUnqueue: () => {
         removed += 1;
       },
-      Glyph: OrganelleGlyph,
-      Icon: ResourceIcon,
     });
     const found = buttons(tree);
     expect(found).toHaveLength(1);

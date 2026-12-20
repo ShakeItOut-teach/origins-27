@@ -1,0 +1,18 @@
+/**
+ * Textes français de G-60 partout : ce que dit la légende du « ? » de chaque écran pour ses icônes
+ * (la Cellule, ses fiches, sa file…), et les gestes qui comptent son ouverture (C-17).
+ */
+export const frIcons = {
+  "legend.levelUp": "Monter d’un niveau",
+  "legend.build": "Chantiers",
+  "legend.time": "Durée, ou temps qui reste",
+  "legend.clock": "Heure de fin",
+  "legend.queue": "En file\u00A0: le chantier attend son tour",
+  "legend.remove": "Retirer de la file\u00A0: seul le dernier se retire, son prix vous est rendu",
+  "fact.duration": "Durée\u00A0: {d}",
+  "fact.doneAt": "Fin vers {at}",
+  "fact.amount": "{what}\u00A0: {n}",
+  "slide.next.label": "Prochain pas\u00A0: {what}",
+  "slide.withQueue": "{o}, {n} en file",
+  "gesture.legendCell": "Cellule\u00A0: légende du «\u00A0?\u00A0» ouverte",
+} as const;

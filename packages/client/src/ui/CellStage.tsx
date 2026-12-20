@@ -17,10 +17,9 @@ import type { MenuEntry, OpenMenu, SlidePanel } from "../game/nucleusMenu";
 import { ARRANGE_OPENS_WITH, TABLE_OPENS_WITH, cellParts, tipPending } from "../game/slideLook";
 import { useHold } from "../game/useHold";
 import { useCellView, useSlideLook, useSlideTip } from "../game/useSlideLook";
-import { ResourceIcon } from "./icons";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { Slide } from "./Slide";
-import { BuildQueue, NextStep, NucleusMenu, SlideTable } from "./SlideParts";
+import { BuildQueue, CellLegend, NextStep, NucleusMenu, SlideTable } from "./SlideParts";
 
 interface Props {
   readonly state: PlayerState;
@@ -50,7 +49,7 @@ function Caption({ text, scale }: { readonly text: string; readonly scale: strin
 
 /**
  * L'onglet Cellule (ADR 0134, 0137) : la lame et sa cellule, ou le tableau des organites ; dessous,
- * le prochain pas et la file des chantiers. Un appui long sur le noyau ouvre son menu : la vue en
+ * le « ? » de sa légende (G-60), le prochain pas et la file des chantiers. Un appui long sur le noyau ouvre son menu : la vue en
  * tableau, les couleurs, le fond, remettre en place. La cellule vivante reste montée dans les deux
  * vues : la cacher ne l'arrête pas, elle ne se recharge pas.
  */
@@ -136,14 +135,9 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
                 <Caption text={t("slide.caption")} scale={t("slide.scale")} />
               </>
             )}
+            {isVisible("buildSlots", state.tier) && <CellLegend state={state} lang={lang} />}
             <NextStep state={state} lang={lang} onOpen={onOpen} Glyph={OrganelleGlyph} />
-            <BuildQueue
-              state={state}
-              lang={lang}
-              onUnqueue={onUnqueue}
-              Glyph={OrganelleGlyph}
-              Icon={ResourceIcon}
-            />
+            <BuildQueue state={state} lang={lang} onUnqueue={onUnqueue} />
           </>
         )}
       </NucleusMenuShown>

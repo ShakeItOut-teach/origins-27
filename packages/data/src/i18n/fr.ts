@@ -32,6 +32,7 @@ import { frSlide } from "./fr/slide";
 import { frCut } from "./fr/cut";
 import { frHeroes } from "./fr/heroes";
 import { frStories } from "./fr/stories";
+import { frIcons } from "./fr/icons";
 
 export const fr = {
   ...frCell,
@@ -64,6 +65,7 @@ export const fr = {
   ...frCut,
   ...frHeroes,
   ...frStories,
+  ...frIcons,
 } as const;
 
 export type TextKey = keyof typeof fr;

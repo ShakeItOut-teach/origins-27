@@ -112,6 +112,14 @@ const PATHS = {
     "M19.5 10A7.5 7.5 0 0 0 6 6.5L4.5 8M4.5 3.5V8H9",
     "M4.5 14A7.5 7.5 0 0 0 18 17.5l1.5-1.5M19.5 20.5V16H15",
   ],
+  // G-60 partout : la Cellule, ses fiches, sa file. Monter d'un niveau, bâtir, une durée (le
+  // chronomètre), l'heure de fin (le cadran), attendre en file, retirer de la file.
+  levelUp: ["M6 13l6-6 6 6M6 19l6-6 6 6"],
+  build: ["M14 4.5l5.5 5.5-2.5 2.5-5.5-5.5z", "M13.2 10.8L4.5 19.5"],
+  time: [ring(12, 13.5, 7.5), "M12 13.5V10M10 3h4M12 3v3M18 6.5l1.5-1.5"],
+  clock: [ring(12, 12, 8.5), "M12 7.5V12l3 2"],
+  queue: ["M4 6.5h11M4 11.5h11M4 16.5h6", "M18 12v8M15.5 17.5L18 20l2.5-2.5"],
+  remove: [ring(12, 12, 8.5), "M8 12h8"],
   // Les signes des ressources, les mêmes partout (G-09).
   sugar: ["M12 3l7.5 4.3v8.4L12 20l-7.5-4.3V7.3z", "M12 3v8.5l7.5 4.2M12 11.5l-7.5 4.2"],
   bricks: [

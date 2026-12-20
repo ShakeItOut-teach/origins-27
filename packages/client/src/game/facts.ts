@@ -3,7 +3,7 @@
  * une icône et son chiffre à l'écran, la phrase entière gardée pour les lecteurs d'écran. La
  * légende de l'écran se tire des faits qu'il montre : chaque icône vue y est nommée, aucune autre.
  */
-import type { ResourceId, TextKey, TroopId } from "@o27/data";
+import type { OrganelleId, ResourceId, TextKey, TroopId } from "@o27/data";
 import { fillText } from "./researchTree";
 import { formatCount, translate } from "./text";
 import type { Lang } from "./text";
@@ -39,13 +39,21 @@ export type FactLine =
   | "clash"
   | "homeward"
   | "after"
-  | "table";
+  | "table"
+  // G-60 partout : la Cellule, ses fiches et sa file (les mêmes dessins partout, G-04).
+  | "levelUp"
+  | "build"
+  | "time"
+  | "clock"
+  | "queue"
+  | "remove";
 
-/** Une icône d'un fait : au trait, ou la gravure d'une cellule fille, ou celle de la Paroi. */
+/** Une icône d'un fait : au trait, ou la gravure d'une cellule fille, de la Paroi, d'un organite. */
 export type FactIcon =
   | { readonly kind: "line"; readonly name: FactLine }
   | { readonly kind: "troop"; readonly id: TroopId }
-  | { readonly kind: "wall" };
+  | { readonly kind: "wall" }
+  | { readonly kind: "organelle"; readonly id: OrganelleId };
 
 /** Un morceau d'un fait : une icône, un chiffre, un nom propre, un niveau en pilule (G-06). */
 export interface FactPart {
@@ -66,6 +74,7 @@ export interface Fact {
 export const line = (name: FactLine): FactIcon => ({ kind: "line", name });
 export const troopIcon = (id: TroopId): FactIcon => ({ kind: "troop", id });
 export const WALL: FactIcon = { kind: "wall" };
+export const organelleIcon = (id: OrganelleId): FactIcon => ({ kind: "organelle", id });
 
 /** Ce que dit la légende pour chaque icône au trait : son nom, et ce que dit son chiffre. */
 const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
@@ -98,6 +107,12 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   homeward: "story.step.return",
   after: "story.step.after",
   table: "story.detail",
+  levelUp: "legend.levelUp",
+  build: "legend.build",
+  time: "legend.time",
+  clock: "legend.clock",
+  queue: "legend.queue",
+  remove: "legend.remove",
 };
 
 const RESOURCES: readonly string[] = ["sugar", "bricks", "proteins"];
@@ -115,12 +130,14 @@ export interface LegendEntry {
 
 function iconId(icon: FactIcon): string {
   if (icon.kind === "line") return icon.name;
+  if (icon.kind === "organelle") return `organelle-${icon.id}`;
   return icon.kind === "troop" ? `troop-${icon.id}` : "wall";
 }
 
 function iconText(lang: Lang, icon: FactIcon, t: (key: TextKey) => string): string {
   if (icon.kind === "wall") return t("battle.line.wall");
   if (icon.kind === "troop") return t(`troop.${icon.id}.name`);
+  if (icon.kind === "organelle") return t(`organelle.${icon.id}.name`);
   if (isResource(icon.name)) return t(`resource.${icon.name}`);
   return translate(lang, LEGEND[icon.name]);
 }

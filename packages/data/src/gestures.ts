@@ -70,6 +70,7 @@ import { UPDATE_GESTURES } from "./updates";
  * `menuReset` ; `slideFromTable`, « Voir la lame » touché dans le tableau. `slideArrange` n'est plus
  * envoyé (Arranger a disparu) : il reste pour les sites encore ouverts dans leur version d'avant et
  * pour relire les totaux déjà comptés.
+ * G-60 partout : `legendCell`, la légende du « ? » de la Cellule ouverte.
  */
 export const GESTURES = [
   "goTo",
@@ -177,6 +178,8 @@ export const GESTURES = [
   "forecastAdd",
   "forecastSpy",
   "cutPickCell",
+  // G-60 partout : la légende du « ? » ouverte, écran par écran.
+  "legendCell",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,

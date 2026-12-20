@@ -251,8 +251,12 @@ describe("un organite sur la lame", () => {
     expect(drawn(undefined, null, { aimed: true, row: 5 })).toMatch(/is-aimed is-low/);
   });
 
-  it("un chantier qui attend son tour se dit « en file », par une clé de texte", () => {
-    expect(drawn(undefined, null, { queued: 1 })).toMatch(/class="slide-queued"[^>]*>en file</);
+  it("des chantiers qui attendent leur tour : l'icône de la file et leur nombre (G-60)", () => {
+    const markup = drawn(undefined, null, { queued: 2 });
+    expect(markup).toMatch(/class="slide-queued"[^>]*>.*data-icon="queue".*<\/svg>\+2</);
+    // L'organite le dit à voix haute.
+    expect(markup).toContain(", 2 en file");
+    expect(drawn(undefined, null)).not.toContain("slide-queued");
     expect(drawn(undefined, null)).not.toContain("en file");
   });
 

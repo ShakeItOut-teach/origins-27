@@ -58,10 +58,15 @@
   font-family: var(--font-text);
 }
 
+/* D'autres chantiers attendent : l'icône de la file et leur nombre (G-60). */
 .cell-core-queued {
   bottom: calc(100% - var(--space-2));
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-left: var(--space-1);
   color: var(--text-soft);
-  font-weight: 400;
+  font-family: var(--font-number);
 }
 
 .cell-core-aim {

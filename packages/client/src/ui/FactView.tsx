@@ -11,7 +11,7 @@ import "./Facts.css";
 export function FactGlyph({ icon }: { readonly icon: FactIcon }) {
   if (icon.kind === "line") return <LineIcon name={icon.name} size={20} />;
   if (icon.kind === "troop") return <TroopIcon id={icon.id} size={24} />;
-  return <OrganelleGlyph id="wall" />;
+  return <OrganelleGlyph id={icon.kind === "organelle" ? icon.id : "wall"} />;
 }
 
 /** Le niveau en pilule, le chiffre en Plex Mono (G-06). */

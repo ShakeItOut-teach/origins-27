@@ -1,8 +1,8 @@
 /*
  * Le prochain pas (ADR 0134, 0140) : un bouton discret (G-10) sous la lame, transparent, le texte
  * clair ; son filet est le dégradé signature, parce que c'est l'action précieuse (charte § 3).
- * Dedans, le pictogramme de l'organite dans son rond, l'étiquette « Prochain pas » en capitales, ce
- * qu'il propose, et le chevron qui dit qu'on y va. La pilule, l'appui et l'état éteint viennent de
+ * Dedans, le pictogramme de l'organite dans son rond, l'icône de ce qu'il propose et le niveau visé
+ * (G-60), et le chevron qui dit qu'on y va. La pilule, l'appui et l'état éteint viennent de
  * la sorte (`.button`, `.button-quiet`).
  */
 .button.next-step {
@@ -54,27 +54,11 @@
   height: 32px;
 }
 
-.next-step-text {
-  display: grid;
-  flex: 1;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.next-step-kicker {
-  color: var(--text-soft);
-  font: 600 var(--font-size-1) / 1 var(--font-caps);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
+/* Ce qu'on y fera, en icône, et le niveau visé (G-60) ; la carte garde la largeur de la lame. */
 .next-step-what {
-  overflow: hidden;
-  font-weight: 600;
+  flex: 1;
+  min-width: 0;
   font-size: var(--font-size-4);
-  line-height: 1.1;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .next-step-go {

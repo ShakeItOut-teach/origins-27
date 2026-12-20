@@ -38,18 +38,23 @@ describe("les lignes de la file des chantiers", () => {
     expect(queueLines(createPlayer(7, 0, 1000), "fr", ZONE)).toEqual([]);
   });
 
-  it("chaque chantier, dans l'ordre : rang, organite, niveau visé, coût", () => {
+  it("chaque chantier, dans l'ordre : rang, organite, niveau visé, coût, en icônes (G-60)", () => {
     const lines = queueLines(queued(), "fr", ZONE);
-    expect(lines.map((line) => [line.rank, line.organelle, line.name, line.level])).toEqual([
-      ["1", "vacuole", "Vacuole", "→ niv. 7"],
-      ["2", "mitochondrion", "Mitochondrie", "→ niv. 5"],
+    expect(lines.map((line) => [line.rank, line.organelle, line.what.parts])).toEqual([
+      ["1", "vacuole", [{ icon: { kind: "organelle", id: "vacuole" }, level: 7 }]],
+      ["2", "mitochondrion", [{ icon: { kind: "organelle", id: "mitochondrion" }, level: 5 }]],
     ]);
-    expect(lines[0]?.costs).toEqual([
-      { id: "sugar", amount: formatAmount(1200 * MICRO, "fr") },
-      { id: "bricks", amount: "300" },
+    // La phrase d'avant reste pour les lecteurs d'écran.
+    expect(lines[0]?.what.label).toBe("Vacuole, niveau 7");
+    expect(lines[0]?.costs.map((cost) => cost.parts)).toEqual([
+      [{ icon: { kind: "line", name: "sugar" }, text: formatAmount(1200 * MICRO, "fr") }],
+      [{ icon: { kind: "line", name: "bricks" }, text: "300" }],
     ]);
-    // Ce qui n'a rien coûté ne s'écrit pas.
-    expect(lines[1]?.costs).toEqual([{ id: "sugar", amount: formatAmount(2500 * MICRO, "fr") }]);
+    expect(lines[0]?.costs[1]?.label).toBe("Lipides\u00A0: 300");
+    // Ce qui n'a rien coûté ne se montre pas.
+    expect(lines[1]?.costs.map((cost) => cost.parts[0]?.icon)).toEqual([
+      { kind: "line", name: "sugar" },
+    ]);
   });
 
   it("sa durée et l'heure de fin prévue, celles que le moteur prévoit", () => {
@@ -63,8 +68,13 @@ describe("les lignes de la file des chantiers", () => {
       hourCycle: "h23",
       timeZone: ZONE,
     }).format(plan[1]?.endsAt ?? 0);
-    expect(lines[1]?.when).toMatch(new RegExp(`· fin vers (demain |\\S+\\. )?${end}$`));
-    expect(lines[0]?.when).toMatch(/^\d+ (min|h|j)/);
+    const [duration, doneAt] = lines[1]?.when ?? [];
+    expect(doneAt?.parts[0]?.icon).toEqual({ kind: "line", name: "clock" });
+    expect(doneAt?.parts[0]?.text).toMatch(new RegExp(`^(demain |\\S+\\. )?${end}$`));
+    expect(doneAt?.label).toMatch(/^Fin vers /);
+    expect(duration?.parts[0]?.icon).toEqual({ kind: "line", name: "time" });
+    expect(lines[0]?.when[0].parts[0]?.text).toMatch(/^\d+ (min|h|j)/);
+    expect(duration?.label).toMatch(/^Durée\u00A0: \d/);
   });
 
   it("seul le dernier se retire, et le bouton dit que son prix est rendu", () => {
@@ -77,8 +87,9 @@ describe("les lignes de la file des chantiers", () => {
 
   it("se lit en anglais", () => {
     const lines = queueLines(queued(), "en", ZONE);
-    expect(lines[0]?.level).toBe("→ lvl 7");
-    expect(lines[1]?.when).toContain("· done around");
+    expect(lines[0]?.what.label).toBe("Vacuole, level 7");
+    expect(lines[1]?.when[1].label).toMatch(/^Done around /);
+    expect(lines[0]?.costs[0]?.label).toMatch(/: 1,200$/);
     expect(lines[1]?.removeLabel).toBe(
       "Remove Mitochondrion lvl 5 from the queue: its price is given back.",
     );

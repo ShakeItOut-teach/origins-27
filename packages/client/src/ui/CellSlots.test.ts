@@ -44,11 +44,23 @@ describe("le Noyau, au cœur de la cellule", () => {
       organelles: { ...createPlayer(3, 0, NOW).organelles, nucleus: 3 },
     });
     const markup = core(state, false);
-    expect(markup).toMatch(/class="cell-core-level" data-testid="nucleus-level">Niv\. 3</);
+    expect(markup).toMatch(/class="cell-core-level" data-testid="nucleus-level">3</);
     expect(markup).toContain('aria-haspopup="menu"');
     expect(markup).toContain('aria-expanded="false"');
     expect(markup).toContain('aria-keyshortcuts="Shift+F10"');
     expect(core(state, true)).toContain('aria-expanded="true"');
+  });
+
+  it("des chantiers du Noyau en file : l'icône de la file et leur nombre, dits à voix haute (G-60)", () => {
+    const state = player(slots, {
+      organelles: { ...createPlayer(3, 0, NOW).organelles, nucleus: 3 },
+      construction: { organelle: "nucleus", toLevel: 4, endsAt: NOW + 60_000, helped: false },
+      buildQueue: [{ organelle: "nucleus", toLevel: 5, paid: { sugar: 0, bricks: 0 } }],
+    });
+    const markup = core(state);
+    expect(markup).toMatch(/class="cell-core-queued"[^>]*>.*data-icon="queue".*<\/svg>\+1</);
+    expect(markup).toContain('aria-label="Noyau, niveau 3, 1 en file"');
+    expect(core(player(slots))).not.toContain("cell-core-queued");
   });
 
   it("avant les organites, pas de noyau à toucher", () => {

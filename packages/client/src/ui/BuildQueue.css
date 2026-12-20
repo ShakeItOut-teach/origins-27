@@ -1,8 +1,8 @@
 /*
- * La file des constructions, sous le prochain pas (ADR 0140) : sobre, sur la nuit, sans boîte
- * (G-49). Son intitulé, puis une ligne par chantier séparée de la suivante par le
- * filet (G-46) : le rang, l'organite, son nom et le niveau visé, puis ce qu'il a coûté, sa durée
- * et l'heure de fin prévue. Le dernier porte « Retirer », un bouton discret.
+ * La file des constructions, sous le prochain pas (ADR 0140), en icônes et en chiffres (G-60) :
+ * sobre, sur la nuit, sans boîte (G-49). L'icône de la file pour titre, puis une ligne par chantier
+ * séparée de la suivante par le filet (G-46) : le rang, l'organite et le niveau visé, ce qu'il a
+ * coûté, sa durée et l'heure de fin. Le dernier porte le bouton icône qui le retire (G-10).
  */
 .build-queue {
   display: grid;
@@ -11,11 +11,7 @@
 }
 
 .build-queue-title {
-  margin: 0;
   color: var(--text-soft);
-  font-size: var(--font-size-2);
-  font-weight: 600;
-  line-height: 1.1;
 }
 
 .build-queue-list {
@@ -42,72 +38,41 @@
   text-align: right;
 }
 
-.build-queue-what {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-}
-
-.build-queue-name {
-  font-size: var(--font-size-3);
-  font-weight: 600;
-  line-height: 1.1;
-}
-
-.build-queue-level {
-  font-family: var(--font-number);
-  font-size: var(--font-size-2);
-  font-weight: 500;
-  color: var(--text-soft);
-}
-
-/* Le coût, la durée et la fin : chiffres en Plex Mono, à la ligne plutôt que coupés. */
+/* Les faits, à la ligne plutôt que coupés ; la durée et la fin en texte secondaire. */
 .build-queue-facts {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--space-2);
-  color: var(--text-soft);
-  font-family: var(--font-number);
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
   font-size: var(--font-size-2);
 }
 
-.build-queue-cost {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--text);
+.build-queue-facts .is-soft {
+  color: var(--text-soft);
 }
 
-.build-queue-cost svg {
-  width: 20px;
-  height: 20px;
-}
-
-/* Le bouton discret : transparent, texte clair, bordé du filet (G-10). */
+/* Le bouton icône : un rond de 48 px, transparent, l'icône au trait (G-10). */
 .build-queue-remove {
+  display: grid;
+  place-items: center;
   flex: none;
-  min-width: var(--touch);
-  min-height: var(--touch);
-  padding: 0 var(--space-4);
-  border: var(--line);
-  border-radius: var(--radius-pill);
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   background: transparent;
   color: var(--text);
-  font-family: var(--font-text);
-  font-size: var(--font-size-3);
-  font-weight: 700;
   cursor: pointer;
+}
+
+.build-queue-remove:hover {
+  background: var(--raised);
 }
 
 .build-queue-remove:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-.build-queue-note {
-  margin: 0;
-  color: var(--text-soft);
-  font-size: var(--font-size-2);
-  text-align: center;
 }

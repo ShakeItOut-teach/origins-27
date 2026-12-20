@@ -6,8 +6,10 @@ import { useScrollHold } from "../game/scrollHold";
 import type { DragHandlers } from "../game/useSlideDrag";
 import { gravureUrl } from "../game/slideGravure";
 import type { Spot } from "../game/slideLayout";
+import { fillText } from "../game/researchTree";
 import { formatTimer, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { LineIcon } from "./LineIcon";
 
 interface Props {
   readonly lang: Lang;
@@ -40,10 +42,19 @@ interface Props {
 const ARROWS = "ArrowLeft ArrowRight ArrowUp ArrowDown";
 
 /** Ce que dit l'organite à voix haute : son nom et son niveau, ou qu'il est à construire. */
-function spoken(lang: Lang, slot: SlotLook): string {
+function named(lang: Lang, slot: SlotLook): string {
   const name = translate(lang, `organelle.${slot.id}.name`);
   if (slot.level === 0) return translate(lang, "slide.organelleNew").replace("{o}", name);
   return translate(lang, "slide.organelle").replace("{o}", name).replace("{n}", String(slot.level));
+}
+
+/** Et, s'il en a, ses chantiers en file : l'icône de la lame le montre, la voix le dit. */
+function spoken(lang: Lang, slot: SlotLook): string {
+  if (slot.queued === 0) return named(lang, slot);
+  return fillText(translate(lang, "slide.withQueue"), {
+    o: named(lang, slot),
+    n: slot.queued,
+  });
 }
 
 /** Sa case de la grille, sa gravure, son lavis, la part faite de son chantier, le doigt qui le glisse. */
@@ -62,7 +73,8 @@ function placed(props: Props): CSSProperties {
 
 /**
  * Ses pastilles, posées sur la lame, qui ne flottent pas avec lui : le minuteur de son chantier ou
- * son niveau (G-06, G-07), « en file » si un autre chantier attend, son nom s'il est visé.
+ * son niveau (G-06, G-07), l'icône de la file et leur nombre si d'autres chantiers attendent (G-60),
+ * son nom s'il est visé.
  */
 function Marks(props: Props) {
   const { lang, slot } = props;
@@ -78,8 +90,9 @@ function Marks(props: Props) {
         </span>
       )}
       {slot.queued > 0 && (
-        <span className="slide-queued" data-testid={`slot-queue-${slot.id}`}>
-          {translate(lang, "slide.queued")}
+        <span className="slide-queued" aria-hidden="true" data-testid={`slot-queue-${slot.id}`}>
+          <LineIcon name="queue" size={20} />
+          {fillText(translate(lang, "slide.queuedMark"), { n: slot.queued })}
         </span>
       )}
       {props.aimed && (
@@ -96,7 +109,7 @@ function Marks(props: Props) {
  * rythme, sans médaillon (ADR 0137) ; sa couleur au choix du joueur, son niveau sur une pastille
  * (G-06), qui ne bouge pas avec lui (G-51). Pas encore bâti : son esquisse pâle, cerclée de
  * pointillés. En chantier : l'encre monte dans l'esquisse au rythme du minuteur, sans trait au
- * bord (« le chantier vivant »), le minuteur dessous ; un autre chantier attend : « en file ». Visé
+ * bord (« le chantier vivant »), le minuteur dessous ; d'autres chantiers attendent : l'icône de la file. Visé
  * par le prochain pas : l'anneau signature et son nom.
  */
 export function SlideOrganelle(props: Props) {
