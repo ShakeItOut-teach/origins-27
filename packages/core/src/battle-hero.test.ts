@@ -7,6 +7,7 @@ import { heroSide } from "./battle-hero";
 import { attackBy } from "./incoming";
 import {
   advance,
+  applyOrder,
   createPlayer,
   DAY_MS,
   deserializeState,
@@ -111,6 +112,86 @@ describe("le héros et la Paroi dans le rapport d'une défense (ADR 0146)", () =
     const attack = rivalStats(raider(state), 2).attack;
     const battle = fought(state);
     expect(battle.attackerWon).toBe(battle.defender.total < attack);
+  });
+});
+
+/** Une attaque contre le premier voisin, partie avec `offense` en héros offensif. */
+function sentWith(offense: PlayerState["heroes"]["offense"]): PlayerState {
+  const base = defender(12, false);
+  const armed: PlayerState = {
+    ...base,
+    counters: {
+      ...base.counters,
+      harvests: 10,
+      organellesBuilt: 4,
+      mutationsChosen: 1,
+      mapHarvests: 5,
+      huntsWon: 1,
+    },
+    heroes: {
+      ...base.heroes,
+      owned: { "heros-helicoprion": OWNED, "heros-archelon": { ...OWNED, level: 5 } },
+      offense,
+    },
+  };
+  const result = applyOrder(
+    armed,
+    { type: "sendRaid", rival: raider(armed).id, party: partyOf({ hunter: 12 }) },
+    T0,
+  );
+  if (!result.ok) throw new Error(result.error);
+  return result.state;
+}
+
+/** L'attaque menée jusqu'au retour, après `change` pendant le trajet : le combat raconté. */
+function raidedAfter(sent: PlayerState, change: (state: PlayerState) => PlayerState): Battle {
+  const raid = sent.raid;
+  if (raid === null) throw new Error("attaque attendue");
+  const back = advance(change(sent), raid.returnsAt).state;
+  const battle = back.reports[0]?.battle;
+  if (battle === undefined) throw new Error("rapport détaillé attendu");
+  return battle;
+}
+
+describe("le héros d'une attaque contre un organisme : celui du départ (ADR 0146, C-10)", () => {
+  it("l'attaque garde le héros parti avec elle, celui dont le bonus a fixé la garde", () => {
+    const sent = sentWith("heros-helicoprion");
+    expect(sent.raid?.hero).toEqual(heroSide(sent, "offense").hero);
+    expect(sent.raid?.hero?.hero).toBe("heros-helicoprion");
+  });
+
+  it("héros changé en route : le rapport nomme celui du départ, à son niveau d'alors", () => {
+    const sent = sentWith("heros-helicoprion");
+    const departed = sent.raid?.hero;
+    const swapped = raidedAfter(sent, (state) => ({
+      ...state,
+      heroes: {
+        ...state.heroes,
+        owned: { ...state.heroes.owned, "heros-helicoprion": { ...OWNED, level: 9 } },
+        offense: "heros-archelon",
+      },
+    }));
+    expect(swapped.attacker.hero).toEqual(departed);
+  });
+
+  it("parti sans héros, puis un héros mis en route : le rapport n'en nomme aucun", () => {
+    const sent = sentWith(null);
+    expect(sent.raid?.hero).toBeUndefined();
+    const battle = raidedAfter(sent, (state) => ({
+      ...state,
+      heroes: { ...state.heroes, offense: "heros-helicoprion" },
+    }));
+    expect(battle.attacker.hero).toBeUndefined();
+  });
+
+  it("l'attaque en route garde son héros dans la sauvegarde ; une attaque d'avant, aucun", () => {
+    const sent = sentWith("heros-helicoprion");
+    expect(deserializeState(serializeState(sent)).raid).toEqual(sent.raid);
+    const raw = JSON.parse(serializeState(sent)) as { raid: Record<string, unknown> };
+    delete raw.raid.hero;
+    expect(deserializeState(JSON.stringify(raw)).raid?.hero).toBeUndefined();
+    raw.raid.hero = { hero: "heros-dragon", level: 1, stars: 0, percent: 1 };
+    expect(() => deserializeState(JSON.stringify(raw))).toThrow(TypeError);
   });
 });
 

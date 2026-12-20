@@ -623,6 +623,41 @@ describe("le héros et la Paroi dans le rapport d'un duel (ADR 0146)", () => {
     expect(theirs?.defender.hero?.hero).toBe("heros-limule");
     expect(theirs?.attacker.hero?.hero).toBe("heros-helicoprion");
   });
+
+  it("héros changé en route : le duel compte et nomme le héros de l'heure du combat (C-10)", () => {
+    // Contre un humain, la force se calcule au combat, avec le bonus de ce moment-là : le héros
+    // nommé est celui qui a compté, pas celui du départ.
+    const { a, d } = pair(40, 10);
+    const leader: PlayerState = {
+      ...a,
+      heroes: {
+        ...a.heroes,
+        owned: { "heros-helicoprion": { level: 2, stars: 0, absorbed: 0 } },
+        offense: "heros-helicoprion",
+      },
+    };
+    const sent = send(leader, d, 40);
+    if (!sent.ok) throw new Error("envoi attendu");
+    expect(sent.state.raid?.hero).toBeUndefined();
+    const duel = (attacker: PlayerState) =>
+      resolveDuel({ attack: "x", attacker, defender: d, helpers: [] });
+    const raised: PlayerState = {
+      ...sent.state,
+      heroes: {
+        ...sent.state.heroes,
+        owned: { "heros-helicoprion": { level: 9, stars: 0, absorbed: 0 } },
+      },
+    };
+    const before = duel(sent.state);
+    const after = duel(raised);
+    const named = after.attacker.state.raid?.outcome?.battle?.attacker.hero;
+    expect(named?.level).toBe(9);
+    expect(named?.percent).toBeGreaterThan(
+      before.attacker.state.raid?.outcome?.battle?.attacker.hero?.percent ?? 0,
+    );
+    // Le bonus nommé est bien dans la force du combat.
+    expect(after.summary?.attackerForce).toBeGreaterThan(before.summary?.attackerForce ?? 0);
+  });
 });
 
 describe("le plafond de pillage de la semaine", () => {

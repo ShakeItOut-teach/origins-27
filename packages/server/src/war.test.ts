@@ -431,6 +431,51 @@ describe("la file des attaques entre humains", () => {
     );
   });
 
+  it("héros changé en route : le combat entre humains nomme celui de l'heure du combat (ADR 0146)", async () => {
+    // Contre un humain, la force se calcule au combat : le héros nommé est celui qui a compté.
+    const { repo, war, time, deps, bob0 } = await world(SEASON, null, {
+      alice: (state) => ({
+        ...state,
+        heroes: {
+          ...state.heroes,
+          owned: { "heros-helicoprion": { level: 4, stars: 2, absorbed: 0 } },
+          offense: "heros-helicoprion",
+        },
+      }),
+      bob: (state) => state,
+    });
+    await handleOrder(deps, ALICE, {
+      orderId: id(1),
+      order: { type: "sendRaid", rival: `o:${String(bob0.slot)}`, party: partyOf({ hunter: 60 }) },
+    });
+    // Pendant le trajet, le héros d'Alice monte au niveau 9.
+    const stored = await repo.load(ALICE);
+    if (stored === null) throw new Error("partie attendue");
+    const before = deserializeState(stored.state);
+    const raised: PlayerState = {
+      ...before,
+      heroes: {
+        ...before.heroes,
+        owned: { "heros-helicoprion": { level: 9, stars: 2, absorbed: 0 } },
+      },
+    };
+    await repo.commit({
+      playerId: ALICE,
+      expectedVersion: stored.version,
+      state: serializeState(raised),
+      order: null,
+    });
+    const queued = war.attacks()[0];
+    if (queued === undefined) throw new Error("attaque attendue");
+    time.now = queued.record.resolveAt + 1000;
+    expect((await handleState(deps, BOB)).status).toBe("done");
+    expect(war.attacks()[0]?.battle?.attacker.hero).toMatchObject({
+      hero: "heros-helicoprion",
+      level: 9,
+    });
+    expect((await stateOf(repo, ALICE)).raid?.outcome?.battle?.attacker.hero?.level).toBe(9);
+  });
+
   it("chaque camp garde la case de l'autre au moment du combat, même s'il bouge ensuite (ADR 0063)", async () => {
     const { repo, war, time, deps, alice0, bob0 } = await world();
     const aliceHome = playerCell(alice0);

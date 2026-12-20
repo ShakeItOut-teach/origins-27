@@ -35,7 +35,7 @@ function foeAtOf(value: unknown, bad: () => never): Pick<Battle, "foeAt"> {
 }
 
 /** Le héros d'un camp (ADR 0146), recopié ; rien s'il est absent (rapport d'avant, ou sans héros). */
-function heroOf(value: unknown, bad: () => never): { hero?: BattleHero } {
+export function heroOf(value: unknown, bad: () => never): { hero?: BattleHero } {
   if (value === undefined) return {};
   if (!isRecord(value)) return bad();
   const hero = HERO_IDS.find((id) => id === value.hero);
@@ -45,6 +45,12 @@ function heroOf(value: unknown, bad: () => never): { hero?: BattleHero } {
     return bad();
   }
   return { hero: { hero, level, stars, percent } };
+}
+
+/** Le héros d'un camp ou d'une attaque en route, dans un ordre de clés fixe ; rien sans héros. */
+export function writeHero(hero: BattleHero | undefined): { hero?: BattleHero } {
+  if (hero === undefined) return {};
+  return { hero: { hero: hero.hero, level: hero.level, stars: hero.stars, percent: hero.percent } };
 }
 
 /** Le détail d'un combat, dans un ordre de clés fixe. */
@@ -66,16 +72,7 @@ export function writeBattle(battle: Battle): Battle {
     })),
     total: entry.total,
     lossPercent: entry.lossPercent,
-    ...(entry.hero === undefined
-      ? {}
-      : {
-          hero: {
-            hero: entry.hero.hero,
-            level: entry.hero.level,
-            stars: entry.hero.stars,
-            percent: entry.hero.percent,
-          },
-        }),
+    ...writeHero(entry.hero),
   });
   return {
     mine: battle.mine,

@@ -17,6 +17,7 @@ import {
 } from "@o27/data";
 import type { CounterId, MutationId, ResourceId } from "@o27/data";
 import { readBattle, writeBattle } from "./save-battle";
+import { readRaidExtras, writeRaidExtras } from "./save-raid";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
 import { readOrganelles, withoutRetired } from "./save-organelles";
@@ -274,8 +275,7 @@ export function serializeState(state: PlayerState): string {
                       : { battle: writeBattle(state.raid.outcome.battle) }),
                   },
             cancelled: state.raid.cancelled,
-            ...(state.raid.versus === undefined ? {} : { versus: state.raid.versus }),
-            ...(state.raid.struck === true ? { struck: true } : {}),
+            ...writeRaidExtras(state.raid),
           },
     escort:
       state.escort === null
@@ -685,8 +685,7 @@ function readRaid(value: unknown): Raid | null {
     returnsAt,
     outcome: result,
     cancelled,
-    ...(isCount(value.versus) ? { versus: value.versus } : {}),
-    ...(value.struck === true ? { struck: true } : {}),
+    ...readRaidExtras(value),
   };
 }
 

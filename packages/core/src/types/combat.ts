@@ -194,6 +194,11 @@ export interface Raid {
   readonly versus?: number;
   /** Contre un humain : le joueur a attrapé la bulle pendant la fenêtre du combat. */
   readonly struck?: boolean;
+  /**
+   * Contre un organisme simulé : le héros offensif au départ, celui dont le bonus a compté dans
+   * la garde fixée à ce moment (ADR 0146). Absent sans héros, ou d'une attaque partie avant.
+   */
+  readonly hero?: BattleHero;
 }
 
 /** Des cellules filles parties défendre un allié humain attaqué. */

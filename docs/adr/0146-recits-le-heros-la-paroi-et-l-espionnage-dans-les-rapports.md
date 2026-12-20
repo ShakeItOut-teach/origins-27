@@ -26,7 +26,12 @@ tu le veux ». Il a répondu « oui ».
    Il est écrit dans les trois combats qui ont un camp humain : la défense contre un organisme
    simulé (`incoming.ts`), l'attaque contre un organisme simulé (`rivals.ts`), et le combat entre
    humains (`versus.ts`), des deux côtés. Les lignes d'une défense s'écrivent à un seul endroit
-   (`defenseLines`).
+   (`defenseLines`). **Le héros nommé est celui qui a compté** (C-10) : contre un organisme
+   simulé, la garde est fixée au départ avec le bonus de ce moment-là, donc l'attaque garde le
+   héros parti avec elle (`Raid.hero`, `departingHero`), et un héros changé ou monté en route
+   n'y change rien ; contre un humain, la force se calcule à l'heure du combat, et le héros
+   nommé est celui de cette heure-là. Une attaque partie avant ce changement n'a pas de héros
+   gardé : son rapport n'en nomme aucun.
 2. **Le niveau de la Paroi** (`BattleLine.level`, seulement sur la ligne `wall`) : celui de la
    partie à l'instant du combat ; 0 veut dire la membrane seule.
 3. **L'espionnage devient un rapport** (`ReportKind` « spy »). Réussi, il garde ce que la sonde a
@@ -49,7 +54,8 @@ tu le veux ». Il a répondu « oui ».
    héros défensif et ce qu'il a ajouté, celle d'une attaque l'offensif ; la ligne de la Paroi dit
    son niveau. Seulement si le rapport les donne. Un espionnage est une ligne du journal, sans
    récit en images : son titre, son heure, et ce que la sonde a vu, dessous, en une phrase par
-   chose vue (`game/spyText.ts`). Tous les textes passent par `@o27/data`, avec la règle du
+   chose vue (`game/spyText.ts`). Un espionnage complet nomme toutes les sortes de cellules
+   filles vues, pas seulement les trois premières comme le récit d'un combat. Tous les textes passent par `@o27/data`, avec la règle du
    pluriel ; les noms des héros reprennent les clés `hero.<id>.name` de la branche des héros.
 
 Rien de tout cela ne parle de chance : il n'y en a pas (ADR 0018).
@@ -72,12 +78,15 @@ Rien de tout cela ne parle de chance : il n'y en a pas (ADR 0018).
 
 Dans `packages/core/src/` : `types/combat.ts`, `types/events.ts`, `types/state.ts`, `types.ts`,
 `index.ts`, `battle.ts` (`side` reçoit le héros), `battle-hero.ts`, `incoming.ts`, `rivals.ts`, `versus.ts`, `spy.ts`, `reports.ts`,
-`save-battle.ts`, `save-spy.ts`, `save-reports.ts`, `save-version.ts`, `player.ts`,
+`save-battle.ts`, `save-spy.ts`, `save-raid.ts` (ce que l'attaque en route garde en plus,
+sorti de `player.ts`, qui perd une ligne), `save-reports.ts`, `save-version.ts`, `player.ts`,
+`apply.ts` (l'attaque part avec son héros),
 `saves.fixture.ts`, et les tests `battle-hero.test.ts`, `spy-report.test.ts`, `versus.test.ts`,
 `saves.test.ts`, `births.test.ts`, `paths-sense.test.ts` et ceux qui lisent le numéro de version.
 `packages/data/src/report-ids.ts`. `packages/server/src/war.test.ts`, `buildings.test.ts`,
 `service.test.ts`. `supabase/tests/acces.sql`. `docs/regles/dette.json`, qui baisse : `versus.ts`
-perd quatre lignes au-dessus du plafond, et `resolveDuel` trois.
+perd quatre lignes au-dessus du plafond, `resolveDuel` trois, et `player.ts` une ligne, deux chemins dans `readRaid` et dans
+`serializeState`.
 Dans `packages/client/src/` : `game/story.ts`, `game/storyText.ts`, `game/spyText.ts`,
 `game/reportText.ts`, `game/journal.ts`, `ui/JournalRow.tsx`, et les tests
 `game/story-data.test.ts`, `game/story.test.ts`, `ui/JournalSheet.test.ts`. Dans
