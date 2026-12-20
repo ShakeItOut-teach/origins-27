@@ -1,6 +1,10 @@
 import { MICRO, advance, createPlayer } from "@o27/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { FIRST_MINUTES_SECONDS, nextStepOrder, playFirstSession } from "./first-session";
+
+// Huit mondes joués vingt minutes, seconde par seconde : comme les autres simulations des
+// robots, le temps d'un test est large, pour tenir quand la machine est chargée.
+vi.setConfig({ testTimeout: 30_000 });
 
 const SEASON = 1_800_000_000_000;
 /** Huit mondes et places différents : graine, graine du monde, place. */
