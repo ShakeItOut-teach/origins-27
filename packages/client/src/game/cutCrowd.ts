@@ -35,6 +35,13 @@ export interface Crowd {
  */
 export const CROWD_PX = 36;
 
+/**
+ * Votre cellule n'est jamais cachée ni touchée (goût du propriétaire) : de loin, son anneau fait
+ * 56 points ; aucun point ne se pose à moins de son rayon, plus la demi-diagonale d'une pastille,
+ * plus un peu d'air.
+ */
+export const YOU_CLEAR_PX = 50;
+
 const shown = (filter: MapFilter, layer: MapLayer | null): boolean =>
   layer === null || filter[layer];
 
@@ -75,9 +82,16 @@ export function oceanBeings(
  * Les points à dessiner à ce zoom (`k` points par case) : chaque être rejoint le premier point
  * déjà posé à moins de `CROWD_PX` de lui ; sinon il en pose un nouveau, là où il est. Les points
  * posés sont donc tous à `CROWD_PX` au moins les uns des autres. Une grille les retrouve vite.
+ * Un être trop près de votre cellule est d'abord posé au bord de l'espace qu'elle garde.
  */
-export function crowd(beings: readonly Being[], k: number, px = CROWD_PX): Crowd[] {
+export function crowd(
+  beings: readonly Being[],
+  k: number,
+  you: PlanePoint,
+  px = CROWD_PX,
+): Crowd[] {
   const reach = px / k;
+  const clear = YOU_CLEAR_PX / k;
   const grid = new Map<string, number[]>();
   const points: { id: string; at: PlanePoint; count: number; side: CutSide | null }[] = [];
   const cellOf = (at: PlanePoint): [number, number] => [
@@ -99,15 +113,26 @@ export function crowd(beings: readonly Being[], k: number, px = CROWD_PX): Crowd
     return undefined;
   };
   for (const being of beings) {
-    const near = nearPoint(being.at);
+    const at = awayFrom(you, being.at, clear);
+    const near = nearPoint(at);
     if (near !== undefined) {
       near.count += 1;
       if (near.side !== being.side) near.side = null;
       continue;
     }
-    const key = cellOf(being.at).map(String).join(":");
+    const key = cellOf(at).map(String).join(":");
     grid.set(key, [...(grid.get(key) ?? []), points.length]);
-    points.push({ id: being.id, at: being.at, count: 1, side: being.side });
+    points.push({ id: being.id, at, count: 1, side: being.side });
   }
   return points;
+}
+
+/** Un point trop près de votre cellule, poussé au bord de l'espace qu'elle garde, dans sa direction. */
+function awayFrom(you: PlanePoint, at: PlanePoint, clear: number): PlanePoint {
+  const du = at.u - you.u;
+  const dr = at.r - you.r;
+  const far = Math.hypot(du, dr);
+  if (far >= clear) return at;
+  if (far === 0) return { u: you.u + clear, r: you.r };
+  return { u: you.u + (du / far) * clear, r: you.r + (dr / far) * clear };
 }

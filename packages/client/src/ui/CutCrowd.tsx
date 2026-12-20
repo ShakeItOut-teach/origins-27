@@ -8,7 +8,7 @@ import type { PlaneFrame } from "../game/cutLayout";
  * La coupe dézoomée (ADR 0143, « tout l'océan dezoomé ») : chaque être de l'océan est un point à sa
  * case, dont la forme dit le camp (G-57) ; trop serrés, ils se regroupent en une pastille qui dit
  * combien ils sont, la forme du camp devant si tous en sont. De si loin, on ne touche plus :
- * « Agrandissez pour toucher ». Le regroupement ne se refait qu'au changement de zoom (F-16).
+ * « Agrandissez pour toucher ». Aucun ne touche votre cellule. Le regroupement ne se refait qu'au changement de zoom (F-16).
  */
 export function CutCrowd(props: {
   readonly frame: PlaneFrame;
@@ -16,7 +16,8 @@ export function CutCrowd(props: {
   readonly beings: readonly Being[];
 }) {
   const { frame, k, beings } = props;
-  const points = useMemo(() => crowd(beings, k), [beings, k]);
+  const r0 = frame.r0;
+  const points = useMemo(() => crowd(beings, k, { u: 0, r: r0 }), [beings, k, r0]);
   return (
     <div className="cut-crowd" aria-hidden="true" data-testid="cut-crowd">
       {points.map((point) => {

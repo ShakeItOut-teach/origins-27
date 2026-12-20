@@ -174,7 +174,7 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
     l'océan, chacun à sa vraie case (`game/cutCrowd.ts`, `ui/CutCrowd.tsx`) : un point dont la
     forme dit le camp. Trop serrés pour se lire, ils se regroupent en une pastille qui dit combien
     ils sont, avec la forme du camp quand tous en sont ; aucun n'est retiré, et deux points restent
-    à 36 points d'écran au moins l'un de l'autre (vérifié par un test sur l'océan entier). La
+    à 36 points d'écran au moins l'un de l'autre (vérifié par un test sur l'océan entier). Votre cellule n'est jamais cachée ni touchée : un point trop près d'elle est posé au bord d'un cercle de 50 points autour de son anneau, sans être retiré (testé aussi). La
     liste n'est calculée qu'à ce zoom, et le regroupement qu'au changement de zoom (F-16) : un
     millier d'êtres donne quelques centaines de points.
 
