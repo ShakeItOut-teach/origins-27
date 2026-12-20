@@ -10,6 +10,7 @@ import { characterAt } from "./character";
 import { along } from "./curve";
 import { humansBySlot } from "./crowd";
 import { attackTroops, line, side, troopDefense, versusPower, withFoeAt } from "./battle";
+import { heroSide } from "./battle-hero";
 import { NO_PATHS, rivalPaths } from "./paths";
 import type { FoePaths } from "./paths";
 import { anoxiaAt } from "./events";
@@ -400,6 +401,7 @@ export function raidBattle(
     attackTroops(raid.party, raid.kind, losses, foe),
     [line("strike", force - cells, BALANCE.rivals.raid.strikeAttackPercent)],
     lossPercent,
+    heroSide(state, "offense"),
   );
   const defender = guardSide(state, raid);
   // Où était la cible à l'instant du combat (ADR 0063).

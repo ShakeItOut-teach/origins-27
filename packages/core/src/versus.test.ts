@@ -548,6 +548,83 @@ describe("l'espionnage d'un humain", () => {
   });
 });
 
+describe("le rapport d'espionnage d'un humain (ADR 0146)", () => {
+  it("le journal garde ce que la sonde a vu, au niveau de l'espion ; déjouée, rien de vu", () => {
+    const { a, d } = pair();
+    const spy: PlayerState = {
+      ...a,
+      organelles: { ...a.organelles, receptor: 11 },
+      spies: 5,
+      spiesAt: a.now,
+    };
+    const order = { type: "spyRival" as const, rival: `o:${String(d.slot)}` };
+    const seen = applyOrder(spy, order, spy.now, { opponent: d });
+    if (!seen.ok) throw new Error("espionnage attendu");
+    const report = seen.state.reports[0];
+    const intel = seen.state.intel[order.rival];
+    expect(report).toMatchObject({ kind: "spy", won: true, who: order.rival, troops: 0 });
+    expect(report?.spy?.level).toBe(intel?.level);
+    expect(report?.spy?.troops?.hunter).toBe(20);
+    expect(report?.spy?.loot?.sugar).toBe(lootable(d, d.now).sugar);
+    expect(report?.spy?.defense).toBe(intel?.defense);
+    // Les cellules exactes vues : la fourchette ne s'y ajoute pas.
+    expect(report?.spy?.cells).toBeUndefined();
+    expect(deserializeState(serializeState(seen.state)).reports[0]).toEqual(report);
+
+    const guarded = { ...d, organelles: { ...d.organelles, receptor: 12 } };
+    const failed = applyOrder(spy, order, spy.now, { opponent: guarded });
+    if (!failed.ok) throw new Error("ordre accepté attendu");
+    expect(failed.state.reports[0]).toMatchObject({ kind: "spy", won: false, who: order.rival });
+    expect(failed.state.reports[0]?.spy).toBeUndefined();
+  });
+
+  it("un espion de bas niveau ne voit que ce que son niveau révèle", () => {
+    const { a, d } = pair();
+    const spy: PlayerState = { ...a, organelles: { ...a.organelles, receptor: 1 }, spies: 1 };
+    const order = { type: "spyRival" as const, rival: `o:${String(d.slot)}` };
+    const low = { ...d, organelles: { ...d.organelles, receptor: 0 } };
+    const seen = applyOrder({ ...spy, spiesAt: spy.now }, order, spy.now, { opponent: low });
+    if (!seen.ok) throw new Error("espionnage attendu");
+    const report = seen.state.reports[0];
+    expect(report?.kind).toBe("spy");
+    expect(report?.spy?.troops).toBeUndefined();
+    expect(report?.spy?.shieldUntil).toBeUndefined();
+  });
+});
+
+describe("le héros et la Paroi dans le rapport d'un duel (ADR 0146)", () => {
+  it("chaque camp nomme son héros ; la défense garde le niveau de sa Paroi", () => {
+    const { a, d } = pair(40, 10);
+    const owned = { level: 2, stars: 0, absorbed: 0 };
+    const leader: PlayerState = {
+      ...a,
+      heroes: { ...a.heroes, owned: { "heros-helicoprion": owned }, offense: "heros-helicoprion" },
+    };
+    const keeper: PlayerState = {
+      ...d,
+      organelles: { ...d.organelles, wall: 3 },
+      heroes: { ...d.heroes, owned: { "heros-limule": owned }, defense: "heros-limule" },
+    };
+    const sent = send(leader, keeper, 40);
+    if (!sent.ok) throw new Error("envoi attendu");
+    const result = resolveDuel({
+      attack: "x",
+      attacker: sent.state,
+      defender: keeper,
+      helpers: [],
+    });
+    const mine = result.attacker.state.raid?.outcome?.battle;
+    expect(mine?.attacker.hero).toMatchObject({ hero: "heros-helicoprion", level: 2 });
+    expect(mine?.attacker.hero?.percent).toBeGreaterThan(0);
+    expect(mine?.defender.hero).toMatchObject({ hero: "heros-limule", level: 2 });
+    expect(mine?.defender.lines.find((line) => line.key === "wall")?.level).toBe(3);
+    // Le défenseur lit le même combat dans son rapport.
+    const theirs = result.defender.state.reports[0]?.battle;
+    expect(theirs?.defender.hero?.hero).toBe("heros-limule");
+    expect(theirs?.attacker.hero?.hero).toBe("heros-helicoprion");
+  });
+});
+
 describe("le plafond de pillage de la semaine", () => {
   it("ce qu'on a déjà perdu cette semaine réduit ce qu'une attaque peut prendre", () => {
     const { d } = pair();

@@ -34,7 +34,7 @@ import {
   warningMinutes,
   withCrowd,
 } from "./index";
-import { spyOn } from "./spy";
+import { rivalSeen, spyOn } from "./spy";
 import type { OrderErrorCode, PlayerState } from "./index";
 
 const SEASON = 1_800_000_000_000;
@@ -225,7 +225,13 @@ describe("l'Œil espionne deux niveaux plus haut", () => {
     const eye = spyOn(level(seeing("ocellus")), rival, 27);
     if ("error" in eye) throw new Error(eye.error);
     expect(eye.events).toEqual([
-      { type: "rivalSpied", at: NOW, rival: rival.id, level: guard + 1 },
+      {
+        type: "rivalSpied",
+        at: NOW,
+        rival: rival.id,
+        level: guard + 1,
+        seen: rivalSeen(level(seeing("ocellus")), rival, guard + 1),
+      },
     ]);
     expect(spiedLevel(eye.state, rival.id)).toBe(guard + 1);
   });

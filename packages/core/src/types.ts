@@ -3,6 +3,7 @@
 export { DAY_MS, MICRO } from "./types/units";
 export type {
   Battle,
+  BattleHero,
   BattleLine,
   BattleLineKey,
   BattleSide,
@@ -10,6 +11,7 @@ export type {
   Duels,
   Escort,
   HumanIntel,
+  SpySeen,
   Hunt,
   Raid,
   Report,

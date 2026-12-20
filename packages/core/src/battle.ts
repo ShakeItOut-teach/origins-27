@@ -114,15 +114,19 @@ export function line(key: BattleLine["key"], value: number, percent = 0): Battle
   return { key, value, percent };
 }
 
-/** Un camp : ses cellules, ses lignes, et une force qui en est exactement la somme. */
+/**
+ * Un camp : ses cellules, ses lignes, et une force qui en est exactement la somme. `hero` : son
+ * héros, s'il en avait un (ADR 0146) ; il ne compte pas dans la somme, son bonus y est déjà.
+ */
 export function side(
   troops: readonly BattleTroop[],
   lines: readonly BattleLine[],
   lossPercent: number | null,
+  hero: Pick<BattleSide, "hero"> = {},
 ): BattleSide {
   const kept = lines.filter((entry) => entry.value !== 0);
   const total = troopsTotal(troops) + kept.reduce((sum, entry) => sum + entry.value, 0);
-  return { troops, lines: kept, total, lossPercent };
+  return { troops, lines: kept, total, lossPercent, ...hero };
 }
 
 /** Ce qu'il fallait de plus, et avec quoi, pour que le combat tourne autrement. */

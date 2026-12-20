@@ -64,8 +64,18 @@ function human(seed: number, slot: number, hunters: number, banner: BannerId, se
   return { ...rich, alliance: { ...rich.alliance, banner } };
 }
 
-/** Trois humains : Alice attaque Bob ; Carol est du banc de Bob. Alice peut avoir pris un corps. */
-async function world(season = SEASON, aliceBody: PathId | null = null) {
+/** Un camp qui ne change rien : ni héros, ni Paroi. */
+const AS_BORN = (state: PlayerState): PlayerState => state;
+
+/**
+ * Trois humains : Alice attaque Bob ; Carol est du banc de Bob. Alice peut avoir pris un corps ;
+ * `dress` donne à Alice et à Bob ce qu'un test leur ajoute (un héros, une Paroi).
+ */
+async function world(
+  season = SEASON,
+  aliceBody: PathId | null = null,
+  dress: { alice: typeof AS_BORN; bob: typeof AS_BORN } = { alice: AS_BORN, bob: AS_BORN },
+) {
   const repo = createMemoryRepository();
   const war = createMemoryWar(repo);
   const time = { now: NOW };
@@ -90,8 +100,8 @@ async function world(season = SEASON, aliceBody: PathId | null = null) {
   if (spot === undefined) throw new Error("voisin attendu");
   const carol0 = human(9, Number(spot.id.slice(2)), 30, flag(1), season);
   const seeds: [string, PlayerState][] = [
-    [ALICE, alice0],
-    [BOB, bob0],
+    [ALICE, dress.alice(alice0)],
+    [BOB, dress.bob(bob0)],
     [CAROL, carol0],
   ];
   for (const [player, state] of seeds) {
@@ -374,6 +384,51 @@ describe("la file des attaques entre humains", () => {
     expect(alice.intel[rival]?.level).toBe(5);
     expect(alice.intel[rival]?.defense).toBeGreaterThan(0);
     expect(war.spies()).toMatchObject([{ spy: ALICE, target: BOB, success: true }]);
+    // Le rapport d'espionnage du journal (ADR 0146) : ce que la sonde a vu chez Bob.
+    const report = alice.reports[0];
+    expect(report).toMatchObject({ kind: "spy", won: true, who: rival });
+    expect(report?.spy?.level).toBe(5);
+    expect(report?.spy?.defense).toBe(alice.intel[rival]?.defense);
+    const stored = await repo.load(ALICE);
+    expect(stored?.state).toContain(`"kind":"spy"`);
+  });
+
+  it("le combat entre humains nomme le héros de chaque camp et la Paroi du défenseur (ADR 0146)", async () => {
+    const owned = { level: 4, stars: 2, absorbed: 0 };
+    const { repo, war, time, deps, bob0 } = await world(SEASON, null, {
+      alice: (state) => ({
+        ...state,
+        heroes: {
+          ...state.heroes,
+          owned: { "heros-helicoprion": owned },
+          offense: "heros-helicoprion",
+        },
+      }),
+      bob: (state) => ({
+        ...state,
+        organelles: { ...state.organelles, wall: 2 },
+        heroes: { ...state.heroes, owned: { "heros-archelon": owned }, defense: "heros-archelon" },
+      }),
+    });
+    await handleOrder(deps, ALICE, {
+      orderId: id(1),
+      order: { type: "sendRaid", rival: `o:${String(bob0.slot)}`, party: partyOf({ hunter: 60 }) },
+    });
+    const queued = war.attacks()[0];
+    if (queued === undefined) throw new Error("attaque attendue");
+    time.now = queued.record.resolveAt + 1000;
+    expect((await handleState(deps, BOB)).status).toBe("done");
+    // Le détail gardé par la file (celui du fil d'alliance) et le rapport de Bob, relu de sa partie.
+    const kept = war.attacks()[0]?.battle;
+    expect(kept?.attacker.hero).toMatchObject({ hero: "heros-helicoprion", level: 4, stars: 2 });
+    expect(kept?.defender.hero).toMatchObject({ hero: "heros-archelon", level: 4, stars: 2 });
+    const bob = await stateOf(repo, BOB);
+    const defense = bob.reports.find((entry) => entry.kind === "defense")?.battle;
+    expect(defense?.defender.hero?.percent).toBeGreaterThan(0);
+    expect(defense?.defender.lines.find((line) => line.key === "wall")?.level).toBe(2);
+    expect((await stateOf(repo, ALICE)).raid?.outcome?.battle?.attacker.hero?.hero).toBe(
+      "heros-helicoprion",
+    );
   });
 
   it("chaque camp garde la case de l'autre au moment du combat, même s'il bouge ensuite (ADR 0063)", async () => {

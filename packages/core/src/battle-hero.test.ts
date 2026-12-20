@@ -1,0 +1,171 @@
+/**
+ * Ce que le rapport d'un combat garde en plus de ses forces (ADR 0146) : le héros de chaque camp,
+ * ce qu'il a vraiment apporté, et le niveau de la Paroi. Le combat lui-même ne change pas.
+ */
+import { describe, expect, it } from "vitest";
+import { heroSide } from "./battle-hero";
+import { attackBy } from "./incoming";
+import {
+  advance,
+  createPlayer,
+  DAY_MS,
+  deserializeState,
+  MICRO,
+  modifierPercent,
+  partyOf,
+  rivalStats,
+  serializeState,
+  visibleRivals,
+} from "./index";
+import type { Battle, PlayerState, Rival } from "./index";
+import { trackReports } from "./reports";
+import { readBattle, writeBattle } from "./save-battle";
+
+const HOUR = 3_600_000;
+const SEASON = 1_800_000_000_000;
+const T0 = SEASON + DAY_MS + HOUR;
+const OWNED = { level: 3, stars: 1, absorbed: 0 };
+
+/** Un joueur du palier 5, avec sa Paroi au niveau 2, des Chasseuses et un héros défensif. */
+function defender(hunters: number, hero: boolean): PlayerState {
+  const base = createPlayer(7, SEASON, T0, { worldSeed: 27, slot: 4 });
+  const ready: PlayerState = {
+    ...base,
+    tier: 4,
+    mutations: ["thrift"],
+    organelles: { ...base.organelles, mitochondrion: 1, vacuole: 5, nursery: 3, wall: 2 },
+    resources: { sugar: 400 * MICRO, bricks: 200 * MICRO, proteins: 10 * MICRO },
+    troops: { ...partyOf(), hunter: hunters },
+    heroes: {
+      ...base.heroes,
+      owned: hero ? { "heros-limule": OWNED } : {},
+      defense: hero ? "heros-limule" : null,
+    },
+  };
+  const state = advance(ready, T0).state;
+  return { ...state, shieldUntil: T0, nextRaidAt: T0 + HOUR };
+}
+
+function raider(state: PlayerState): Rival {
+  const found = visibleRivals(state.worldSeed, state.slot)[0];
+  if (found === undefined) throw new Error("voisin attendu");
+  return { ...found, character: "raider" };
+}
+
+function fought(state: PlayerState): Battle {
+  const event = attackBy(state, raider(state), T0 + 2 * HOUR).events[0];
+  if (event?.type !== "attackRepelled" && event?.type !== "attackSuffered") {
+    throw new Error("combat attendu");
+  }
+  return event.battle;
+}
+
+describe("le héros et la Paroi dans le rapport d'une défense (ADR 0146)", () => {
+  it("nomme le héros défensif, son niveau, ses étoiles et ce qu'il a ajouté à la défense", () => {
+    const state = defender(4, true);
+    const battle = fought(state);
+    const without = { ...state, heroes: { ...state.heroes, defense: null } };
+    const percent = modifierPercent(state, "defense") - modifierPercent(without, "defense");
+    expect(percent).toBeGreaterThan(0);
+    expect(battle.defender.hero).toEqual({ hero: "heros-limule", level: 3, stars: 1, percent });
+    expect(battle.attacker.hero).toBeUndefined();
+  });
+
+  it("garde le niveau de la Paroi sur sa ligne, et rien sur les autres", () => {
+    const battle = fought(defender(4, true));
+    const wall = battle.defender.lines.find((line) => line.key === "wall");
+    expect(wall?.level).toBe(2);
+    for (const line of battle.defender.lines) {
+      if (line.key !== "wall") expect(line.level).toBeUndefined();
+    }
+  });
+
+  it("sans héros en place, le camp n'en dit rien, et la force est la même qu'avant", () => {
+    const state = defender(4, false);
+    const battle = fought(state);
+    expect(battle.defender.hero).toBeUndefined();
+    expect(heroSide(state, "defense")).toEqual({});
+    // Le héros ne s'ajoute pas comme une ligne : la force reste la somme des cellules et des lignes.
+    const withHero = fought(defender(4, true)).defender;
+    const lines = withHero.lines.reduce((sum, line) => sum + line.value, 0);
+    const cells = withHero.troops.reduce((sum, troop) => sum + troop.count * troop.each, 0);
+    expect(withHero.total).toBe(cells + lines);
+  });
+
+  it("un héros qui n'apporte rien à l'attaque n'est pas nommé à l'offensive", () => {
+    const base = defender(4, false);
+    // Un héros de mouvement à l'offensive raccourcit les trajets, sans rien ajouter à l'attaque.
+    const moving: PlayerState = {
+      ...base,
+      heroes: {
+        ...base.heroes,
+        owned: { "heros-ichtyosaure": OWNED },
+        offense: "heros-ichtyosaure",
+      },
+    };
+    expect(heroSide(moving, "offense")).toEqual({});
+  });
+
+  it("l'issue ne dépend que des forces : le rapport le dit sans hasard", () => {
+    const state = defender(1, true);
+    const attack = rivalStats(raider(state), 2).attack;
+    const battle = fought(state);
+    expect(battle.attackerWon).toBe(battle.defender.total < attack);
+  });
+});
+
+describe("le héros et la Paroi dans la sauvegarde (B-20)", () => {
+  it("se relisent à l'identique", () => {
+    const battle = fought(defender(4, true));
+    const written = writeBattle(battle);
+    expect(readBattle(JSON.parse(JSON.stringify(written)))).toEqual(written);
+    expect(written.defender.hero?.hero).toBe("heros-limule");
+  });
+
+  it("un rapport d'avant, sans héros ni niveau, se relit sans eux : inconnus", () => {
+    const written = JSON.parse(JSON.stringify(writeBattle(fought(defender(4, true))))) as {
+      defender: { hero?: unknown; lines: { level?: unknown }[] };
+    };
+    delete written.defender.hero;
+    for (const line of written.defender.lines) delete line.level;
+    const read = readBattle(written);
+    expect(read.defender.hero).toBeUndefined();
+    expect(read.defender.lines.every((line) => line.level === undefined)).toBe(true);
+  });
+
+  it("un héros ou un niveau abîmés sont refusés", () => {
+    const good = JSON.parse(JSON.stringify(writeBattle(fought(defender(4, true))))) as Record<
+      string,
+      Record<string, unknown>
+    >;
+    const withSide = (patch: Record<string, unknown>): unknown => ({
+      ...good,
+      defender: { ...good.defender, ...patch },
+    });
+    const hero = good.defender?.hero as Record<string, unknown>;
+    expect(() => readBattle(withSide({ hero: { ...hero, hero: "heros-dragon" } }))).toThrow(
+      TypeError,
+    );
+    expect(() => readBattle(withSide({ hero: { ...hero, level: 0 } }))).toThrow(TypeError);
+    expect(() => readBattle(withSide({ hero: { ...hero, percent: 1.5 } }))).toThrow(TypeError);
+    expect(() => readBattle(withSide({ hero: "heros-limule" }))).toThrow(TypeError);
+    const lines = good.defender?.lines as Record<string, unknown>[];
+    // Un niveau sur une autre ligne que la Paroi, ou un niveau négatif.
+    const misplaced = lines.map((line) => (line.key === "wall" ? line : { ...line, level: 1 }));
+    if (misplaced.some((line, index) => line !== lines[index])) {
+      expect(() => readBattle(withSide({ lines: misplaced }))).toThrow(TypeError);
+    }
+    const negative = lines.map((line) => (line.key === "wall" ? { ...line, level: -1 } : line));
+    expect(() => readBattle(withSide({ lines: negative }))).toThrow(TypeError);
+  });
+
+  it("la partie entière garde le rapport, héros et Paroi compris", () => {
+    const state = defender(4, true);
+    const step = attackBy(state, raider(state), T0 + 2 * HOUR);
+    const kept = trackReports(step.state, step.events);
+    const report = kept.reports[0];
+    expect(report?.battle?.defender.hero?.hero).toBe("heros-limule");
+    const back = deserializeState(serializeState(kept));
+    expect(back.reports[0]).toEqual(report);
+  });
+});

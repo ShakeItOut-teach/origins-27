@@ -1,6 +1,6 @@
 /**
  * Les rapports : le journal de ce qui est arrivé à la cellule. Attaques envoyées, attaques
- * subies, chasses, récoltes, frappes du Léviathan, famines. Le moteur le tient dans l'état du
+ * subies, chasses, récoltes, frappes du Léviathan, famines, espionnages (ADR 0146). Le moteur le tient dans l'état du
  * joueur, pour qu'il le retrouve sur n'importe quel appareil et après une longue absence.
  */
 import type { GameEvent, PlayerState, Report } from "./types";
@@ -8,6 +8,8 @@ import type { GameEvent, PlayerState, Report } from "./types";
 /** Nombre de rapports gardés en tout, et parmi eux le nombre de récoltes. */
 export const REPORTS_KEPT = 40;
 export const HARVESTS_KEPT = 15;
+/** Les espionnages gardés : ils ne doivent pas chasser les combats du journal (ADR 0146). */
+export const SPIES_KEPT = 10;
 /** Des vagues de famine rapprochées ne font qu'un seul rapport. */
 const FAMINE_MERGE_MS = 3_600_000;
 
@@ -55,6 +57,20 @@ function defenseReport(event: GameEvent): Report | null {
   };
 }
 
+/** Le rapport d'un espionnage (ADR 0146) : ce que la sonde a vu, ou, déjouée, rien. */
+function spyReport(event: GameEvent): Report | null {
+  if (event.type === "rivalSpied") {
+    return { ...EMPTY, at: event.at, kind: "spy", won: true, who: event.rival, spy: event.seen };
+  }
+  if (event.type !== "rivalSpyFailed") return null;
+  return { ...EMPTY, at: event.at, kind: "spy", won: false, who: event.rival };
+}
+
+/** Ce que d'autres ont fait à la cellule, ou ce qu'elle a appris d'eux : défense, demi-tour, espionnage. */
+function metReport(event: GameEvent): Report | null {
+  return defenseReport(event) ?? spyReport(event);
+}
+
 /** Le rapport que mérite un événement ; `null` pour tout ce qui ne se raconte pas. */
 function reportOf(event: GameEvent): Report | null {
   if (event.type === "expeditionReturned") {
@@ -98,8 +114,8 @@ function reportOf(event: GameEvent): Report | null {
       ...(event.battle === undefined ? {} : { battle: event.battle }),
     };
   }
-  const defense = defenseReport(event);
-  if (defense !== null) return defense;
+  const met = metReport(event);
+  if (met !== null) return met;
   if (event.type === "escortReturned") {
     if (!event.fought) return null;
     return {
@@ -144,12 +160,20 @@ function add(reports: readonly Report[], report: Report): readonly Report[] {
   ) {
     return [{ ...latest, troops: latest.troops + report.troops }, ...reports.slice(1)];
   }
-  // Les récoltes sont fréquentes : les plus anciennes cèdent la place avant les combats.
+  // Les récoltes et les espionnages sont fréquents : les plus anciens cèdent la place avant les
+  // combats.
   let harvests = 0;
+  let spies = 0;
   const kept = [report, ...reports].filter((entry) => {
-    if (entry.kind !== "harvest") return true;
-    harvests += 1;
-    return harvests <= HARVESTS_KEPT;
+    if (entry.kind === "harvest") {
+      harvests += 1;
+      return harvests <= HARVESTS_KEPT;
+    }
+    if (entry.kind === "spy") {
+      spies += 1;
+      return spies <= SPIES_KEPT;
+    }
+    return true;
   });
   return kept.slice(0, REPORTS_KEPT);
 }
