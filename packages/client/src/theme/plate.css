@@ -21,8 +21,7 @@
  * deux onglets. La bulle d'un repère, posée devant elle, ne la déplace pas. La lame de la cellule
  * (ADR 0140) part du haut, elle aussi : une partie neuve ne la voit pas descendre au milieu.
  */
-.page:has(> .lens-cell:not(.is-aside)),
-.page:has(> .slide:not(.is-away)) {
+.page:has(> .lens-cell:not(.is-aside)) {
   justify-content: flex-start;
   gap: var(--space-5);
 }

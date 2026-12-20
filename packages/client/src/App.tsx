@@ -21,6 +21,7 @@ import { GainFlights } from "./ui/GainFlights";
 import { ApexAnnounce } from "./ui/ApexAnnounce";
 import { geneRowReady, useFirstRowChoice } from "./game/geneWindow";
 import { LossNote } from "./ui/LossNote";
+import { MomentNote } from "./ui/MomentNote";
 import { DoneNote } from "./ui/DoneNote";
 import { doneNoteOf } from "./game/doneNote";
 import type { DoneNote as Done } from "./game/doneNote";
@@ -621,55 +622,130 @@ export function App({
           />
         )}
 
-        {/* Les nouvelles du moment : sous la cellule au téléphone, en bandeau à droite sur ordinateur. */}
+        {/* Les nouvelles du moment : en bandeau à droite sur ordinateur ; au téléphone, chacune à sa place. */}
         <div className="hub">
-          {doneNote !== null && (
-            <DoneNote
-              note={doneNote}
-              lang={lang}
-              onClose={() => {
-                setDoneNote(null);
-              }}
-            />
-          )}
-
-          {starved > 0 && (
-            <div className="loss" role="status" data-testid="starve-note">
-              <strong>{t("starve.title")}</strong>
-              <span>
-                {t("starve.text")} : {starved}
-              </span>
-              <button
-                type="button"
-                className="close"
-                aria-label={t("action.close")}
-                onClick={() => {
+          {/* Les notes du moment, ensemble : elles flottent sur la Cellule au téléphone, dans le
+              bandeau de droite sur un écran large (ui/Notes.css, ADR 0149). */}
+          <div className="notes">
+            {doneNote !== null && (
+              <DoneNote
+                note={doneNote}
+                lang={lang}
+                onClose={() => {
+                  setDoneNote(null);
+                }}
+              />
+            )}
+            {starved > 0 && (
+              <MomentNote
+                {...{ lang, testId: "starve-note", good: false, title: t("starve.title") }}
+                onClose={() => {
                   setStarved(0);
                 }}
               >
-                ×
-              </button>
-            </div>
-          )}
-
-          {chestOverlay}
-
-          {contestRank !== null && (
-            <div className="loss is-good" role="status" data-testid="contest-note">
-              <strong>{t("contest.ended")}</strong>
-              <span>{t("contest.endedRank").replace("{n}", String(contestRank))}</span>
-              <button
-                type="button"
-                className="close"
-                aria-label={t("action.close")}
-                onClick={() => {
+                <span>
+                  {t("starve.text")} : {starved}
+                </span>
+              </MomentNote>
+            )}
+            {contestRank !== null && (
+              <MomentNote
+                {...{ lang, testId: "contest-note", good: true, title: t("contest.ended") }}
+                onClose={() => {
                   setContestRank(null);
                 }}
               >
-                ×
-              </button>
-            </div>
-          )}
+                <span>{t("contest.endedRank").replace("{n}", String(contestRank))}</span>
+              </MomentNote>
+            )}
+            {landed !== null && (
+              <ApexNote
+                lang={lang}
+                place={landed}
+                onClose={() => {
+                  setLanded(null);
+                }}
+              />
+            )}
+            {enlisted !== null && (
+              <MomentNote
+                {...{ lang, testId: "alliance-note", good: true }}
+                title={enlisted.auto ? t("alliance.recruited") : t("alliance.joined")}
+                onClose={() => {
+                  setEnlisted(null);
+                }}
+              >
+                <span>{bannerLabel(lang, enlisted.banner)}</span>
+              </MomentNote>
+            )}
+            {beastNote !== null && (
+              <MomentNote
+                {...{ lang, testId: "leviathan-note", good: beastNote.repelled }}
+                title={t(strikeNoteKey(state, beastNote.repelled))}
+                onClose={() => {
+                  setBeastNote(null);
+                }}
+              >
+                {!beastNote.repelled && (
+                  <span className="chest-loot">
+                    {(["sugar", "bricks", "proteins"] as const).map((id) => (
+                      <span key={id}>
+                        <ResourceIcon id={id} />−{formatAmount(beastNote[id], lang)}
+                      </span>
+                    ))}
+                    <span>
+                      {t("hunt.losses")} : {beastNote.troopsLost}
+                    </span>
+                  </span>
+                )}
+              </MomentNote>
+            )}
+            {tamed && state.companion !== null && (
+              <MomentNote
+                {...{ lang, testId: "companion-note", good: true, title: t("companion.tamed") }}
+                onClose={() => {
+                  setTamed(false);
+                }}
+              >
+                <span>{companionName(lang, state.companion)}</span>
+              </MomentNote>
+            )}
+            {huntNote !== null && (
+              <MomentNote
+                {...{ lang, testId: "hunt-note", good: huntNote.won }}
+                title={
+                  <>
+                    {huntNote.won ? t("hunt.won") : t("hunt.lost")}
+                    {huntNote.won && huntNote.gained > 0 && (
+                      <>
+                        {" · "}
+                        <ResourceIcon id="proteins" />+{formatAmount(huntNote.gained, lang)}
+                      </>
+                    )}
+                  </>
+                }
+                onClose={() => {
+                  setHuntNote(null);
+                }}
+              >
+                <span>
+                  {t("hunt.losses")} : {huntNote.losses}
+                </span>
+              </MomentNote>
+            )}
+            {loss !== null && (
+              <LossNote
+                loss={loss}
+                lang={lang}
+                onClose={() => {
+                  setLoss(null);
+                }}
+              />
+            )}
+          </div>
+          {/* Fin des notes du moment. */}
+
+          {chestOverlay}
 
           {battle !== null && (
             <BattleWindow
@@ -699,80 +775,7 @@ export function App({
               onResearch={openResearch}
             />
           )}
-
-          {landed !== null && (
-            <ApexNote
-              lang={lang}
-              place={landed}
-              onClose={() => {
-                setLanded(null);
-              }}
-            />
-          )}
         </div>
-        {enlisted !== null && (
-          <div className="loss is-good" role="status" data-testid="alliance-note">
-            <strong>{enlisted.auto ? t("alliance.recruited") : t("alliance.joined")}</strong>
-            <span>{bannerLabel(lang, enlisted.banner)}</span>
-            <button
-              type="button"
-              className="close"
-              aria-label={t("action.close")}
-              onClick={() => {
-                setEnlisted(null);
-              }}
-            >
-              ×
-            </button>
-          </div>
-        )}
-        {beastNote !== null && (
-          <div
-            className={`loss${beastNote.repelled ? " is-good" : ""}`}
-            role="status"
-            data-testid="leviathan-note"
-          >
-            <strong>{t(strikeNoteKey(state, beastNote.repelled))}</strong>
-            {!beastNote.repelled && (
-              <span className="chest-loot">
-                {(["sugar", "bricks", "proteins"] as const).map((id) => (
-                  <span key={id}>
-                    <ResourceIcon id={id} />−{formatAmount(beastNote[id], lang)}
-                  </span>
-                ))}
-                <span>
-                  {t("hunt.losses")} : {beastNote.troopsLost}
-                </span>
-              </span>
-            )}
-            <button
-              type="button"
-              className="close"
-              aria-label={t("action.close")}
-              onClick={() => {
-                setBeastNote(null);
-              }}
-            >
-              ×
-            </button>
-          </div>
-        )}
-        {tamed && state.companion !== null && (
-          <div className="loss is-good" role="status" data-testid="companion-note">
-            <strong>{t("companion.tamed")}</strong>
-            <span>{companionName(lang, state.companion)}</span>
-            <button
-              type="button"
-              className="close"
-              aria-label={t("action.close")}
-              onClick={() => {
-                setTamed(false);
-              }}
-            >
-              ×
-            </button>
-          </div>
-        )}
         {strikeLeft !== null && (
           <button
             type="button"
@@ -810,47 +813,6 @@ export function App({
               />
             )}
           </>
-        )}
-
-        {huntNote !== null && (
-          <div
-            className={`loss${huntNote.won ? " is-good" : ""}`}
-            role="status"
-            data-testid="hunt-note"
-          >
-            <strong>
-              {huntNote.won ? t("hunt.won") : t("hunt.lost")}
-              {huntNote.won && huntNote.gained > 0 && (
-                <>
-                  {" · "}
-                  <ResourceIcon id="proteins" />+{formatAmount(huntNote.gained, lang)}
-                </>
-              )}
-            </strong>
-            <span>
-              {t("hunt.losses")} : {huntNote.losses}
-            </span>
-            <button
-              type="button"
-              className="close"
-              aria-label={t("action.close")}
-              onClick={() => {
-                setHuntNote(null);
-              }}
-            >
-              ×
-            </button>
-          </div>
-        )}
-
-        {loss !== null && (
-          <LossNote
-            loss={loss}
-            lang={lang}
-            onClose={() => {
-              setLoss(null);
-            }}
-          />
         )}
 
         {selected !== null && (

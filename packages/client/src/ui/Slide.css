@@ -5,12 +5,41 @@
  */
 .slide {
   position: relative;
-  width: min(100%, 560px);
+  width: 100%;
   padding: var(--space-2);
   border: var(--line);
   border-radius: var(--radius);
   background: var(--slide-water);
   color: var(--text);
+}
+
+/*
+ * La place de la lame (ADR 0149) : la page de la Cellule ne défile jamais. La lame prend ce qui
+ * reste de la hauteur, une fois posés l’astuce, la légende et ce qui suit ; son côté est le plus
+ * petit de la largeur et de la hauteur disponibles, et son champ reste carré. La lame mesure son
+ * côté plus son en-tête (`--slide-top`, une hauteur fixée par les jetons, pour que le calcul
+ * tombe juste) ; quand c’est la largeur qui manque, la place ne grandit pas plus que la lame :
+ * la légende reste juste dessous. Ailleurs, la place ne compte pas (la lame est cachée).
+ */
+.slide-room {
+  display: contents;
+  --slide-head: calc(3 * var(--space-1) + var(--font-size-4) * 1.1 + var(--font-size-1));
+  --slide-top: calc(var(--slide-head) + var(--space-2));
+}
+
+.slide-room.is-here {
+  display: grid;
+  flex: 1 1 0;
+  align-items: start;
+  justify-items: center;
+  width: 100%;
+  min-height: 0;
+  max-height: calc(100vw - 2 * var(--page-side, var(--space-4)) + var(--slide-top));
+  container-type: size;
+}
+
+.slide-room.is-here .slide {
+  width: min(100cqw, 100cqh - var(--slide-top));
 }
 
 /* Le fond choisi : une coloration posée sur l'eau, sous ce qui est posé sur la lame. */
@@ -41,6 +70,7 @@
 .slide-head {
   position: relative;
   display: flex;
+  height: var(--slide-head);
   margin-bottom: var(--space-2);
 }
 

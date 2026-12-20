@@ -82,39 +82,45 @@ export function Slide(props: Props) {
   const open = arrangeable ? panel : null;
   const choosing = open === "colors";
   const zone = translate(lang, zoneNameKey(state.zone));
+  // La lame prend la place qui reste sur la page de la Cellule, carrée ; ses réglages se posent
+  // dessous, hors de sa place (ADR 0149).
   return (
-    <section
-      className={`slide${shown ? "" : " is-away"}`}
-      style={stainOf(look.stain)}
-      aria-label={t("slide.label")}
-      data-testid="slide"
-    >
-      <header className="slide-head">
-        <p className="slide-tag">
-          <span className="slide-species">{speciesOf(state).name}</span>
-          <span className="slide-zone">{zone}</span>
-        </p>
-      </header>
-      <div className="slide-field" ref={field}>
-        {children}
-        {slots.length > 0 && (
-          <SlideLayer
-            state={state}
-            lang={lang}
-            slots={slots}
-            layout={layout}
-            look={look}
-            movable={arrangeable}
-            choosing={choosing}
-            picked={choosing ? picked : null}
-            drag={drag}
-            bind={bind}
-            lifting={lifting}
-            onPick={props.onPick}
-            onChoose={setPicked}
-            onMove={move}
-          />
-        )}
+    <>
+      <div className={`slide-room${shown ? " is-here" : ""}`}>
+        <section
+          className={`slide${shown ? "" : " is-away"}`}
+          style={stainOf(look.stain)}
+          aria-label={t("slide.label")}
+          data-testid="slide"
+        >
+          <header className="slide-head">
+            <p className="slide-tag">
+              <span className="slide-species">{speciesOf(state).name}</span>
+              <span className="slide-zone">{zone}</span>
+            </p>
+          </header>
+          <div className="slide-field" ref={field}>
+            {children}
+            {slots.length > 0 && (
+              <SlideLayer
+                state={state}
+                lang={lang}
+                slots={slots}
+                layout={layout}
+                look={look}
+                movable={arrangeable}
+                choosing={choosing}
+                picked={choosing ? picked : null}
+                drag={drag}
+                bind={bind}
+                lifting={lifting}
+                onPick={props.onPick}
+                onChoose={setPicked}
+                onMove={move}
+              />
+            )}
+          </div>
+        </section>
       </div>
       {open !== null && (
         <SlideTools
@@ -130,6 +136,6 @@ export function Slide(props: Props) {
           Picker={PigmentPicker}
         />
       )}
-    </section>
+    </>
   );
 }

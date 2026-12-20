@@ -2330,7 +2330,7 @@ body.trial {
 
 /*
  * Les nouvelles du moment (une évolution finie, un coffre à ouvrir…). Au téléphone, le
- * conteneur ne se voit pas : elles restent à la suite, sous la cellule.
+ * conteneur ne se voit pas ; sur la Cellule, les notes flottent (ui/Notes.css, ADR 0149).
  */
 .hub {
   display: contents;

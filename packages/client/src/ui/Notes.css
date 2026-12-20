@@ -1,0 +1,50 @@
+/*
+ * Les notes du moment (un recrutement, une évolution finie, une proie rentrée…), rangées ensemble
+ * dans `.notes` (App.tsx, ADR 0149). Ailleurs que sur la Cellule, au téléphone, elles restent à la
+ * suite de la page ; sur un écran large, dans le bandeau de droite (`.hub`, theme/app.css).
+ */
+.notes {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+  width: min(100%, 420px);
+}
+
+.notes:empty {
+  display: none;
+}
+
+/*
+ * Sur la Cellule, au téléphone et à la tablette, elles flottent sous l'en-tête, par-dessus la
+ * page, sans la pousser : la page de la Cellule ne défile jamais (ADR 0149). Bornées au quart de
+ * l'écran, elles n'atteignent jamais le noyau, au milieu de la lame, ni la barre des onglets ;
+ * au-delà, elles défilent entre elles.
+ */
+@media (max-width: 1099px) {
+  .page:has(> .cell-stage:not(.is-away)) .notes {
+    position: fixed;
+    top: calc(var(--counters-room) + var(--space-2));
+    right: var(--space-4);
+    left: var(--space-4);
+    z-index: var(--layer-notes);
+    width: auto;
+    max-width: 420px;
+    max-height: 25dvh;
+    margin-inline: auto;
+    overflow-y: auto;
+  }
+
+  /* Sous l'en-tête se pose aussi la bulle d'un repère (l'objectif du tuto, les alertes) : tant
+     qu'elle est ouverte, les notes descendent au-dessus de la barre des onglets. */
+  .page:has(> .cell-stage:not(.is-away)):has(.info-rail-pop) .notes {
+    top: auto;
+    bottom: calc(var(--tabs-room) + var(--space-2));
+  }
+}
+
+/* Sur un écran large, à la largeur du bandeau. */
+@media (min-width: 1100px) {
+  .hub .notes {
+    width: 100%;
+  }
+}

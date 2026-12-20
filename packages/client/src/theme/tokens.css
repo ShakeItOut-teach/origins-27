@@ -234,6 +234,10 @@
   /* La barre des onglets : devant l'océan, qui prend tout l'écran
      (6, theme/app.css), pour qu'on change d'onglet de partout (ADR 0062). */
   --layer-tabs: 7;
+  /* Ce qui flotte sur la page de la Cellule, qui ne défile jamais (ADR 0149) : les notes du
+     moment (ui/Notes.css) et la légende ouverte du « ? » (ui/CellStage.css). Devant la page,
+     derrière l'en-tête (4) et la bulle de ses repères (5), où se lit l'objectif du tuto. */
+  --layer-notes: 3;
   /* L'alerte : le filet corail au bord de l'écran, devant la page et ses bandeaux,
      derrière la page de titre (ADR 0064). */
   --layer-alarm: 30;

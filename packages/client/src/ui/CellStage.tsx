@@ -20,6 +20,7 @@ import { useCellView, useSlideLook, useSlideTip } from "../game/useSlideLook";
 import { OrganelleGlyph } from "./OrganelleGlyph";
 import { Slide } from "./Slide";
 import { BuildQueue, CellLegend, NextStep, NucleusMenu, SlideTable } from "./SlideParts";
+import "./CellStage.css";
 
 interface Props {
   readonly state: PlayerState;
@@ -51,7 +52,8 @@ function Caption({ text, scale }: { readonly text: string; readonly scale: strin
  * L'onglet Cellule (ADR 0134, 0137) : la lame et sa cellule, ou le tableau des organites ; dessous,
  * le « ? » de sa légende (G-60), le prochain pas et la file des chantiers. Un appui long sur le noyau ouvre son menu : la vue en
  * tableau, les couleurs, le fond, remettre en place. La cellule vivante reste montée dans les deux
- * vues : la cacher ne l'arrête pas, elle ne se recharge pas.
+ * vues : la cacher ne l'arrête pas, elle ne se recharge pas. La page tient dans l'écran et ne défile
+ * jamais : la lame y prend la place qui reste (ADR 0149).
  */
 export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, children }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
@@ -83,65 +85,70 @@ export function CellStage({ state, lang, shown, onPick, onOpen, onUnqueue, child
   return (
     <NucleusMenuContext value={openMenu}>
       <NucleusMenuShown value={menu !== null}>
-        <Slide
-          state={state}
-          lang={lang}
-          shown={parts.slide}
-          onPick={onPick}
-          look={look}
-          onLook={saveLook}
-          panel={panel}
-          onPanel={setPanel}
-          onLift={() => {
-            markTip("lift");
-          }}
-        >
-          {children}
-        </Slide>
-        {menu !== null && openMenu !== null && (
-          <NucleusMenu
+        <div className={shown ? "cell-stage" : "cell-stage is-away"}>
+          <Slide
+            state={state}
             lang={lang}
-            entries={entries}
-            anchor={menu}
-            onChoose={choose}
-            onClose={() => {
-              setMenu(null);
+            shown={parts.slide}
+            onPick={onPick}
+            look={look}
+            onLook={saveLook}
+            panel={panel}
+            onPanel={setPanel}
+            onLift={() => {
+              markTip("lift");
             }}
-          />
-        )}
-        {shown && (
-          <>
-            {parts.table ? (
-              <SlideTable
-                state={state}
-                lang={lang}
-                onPick={onPick}
-                onSlide={() => {
-                  noteGesture("slideFromTable");
-                  setView("world");
-                }}
-                hold={tableHold}
-                trigger={menuTrigger(openMenu, menu !== null)}
-                Glyph={OrganelleGlyph}
-              />
-            ) : (
-              <>
-                {tipShown && (
+          >
+            {children}
+          </Slide>
+          {menu !== null && openMenu !== null && (
+            <NucleusMenu
+              lang={lang}
+              entries={entries}
+              anchor={menu}
+              onChoose={choose}
+              onClose={() => {
+                setMenu(null);
+              }}
+            />
+          )}
+          {shown && (
+            <>
+              {parts.table ? (
+                <SlideTable
+                  state={state}
+                  lang={lang}
+                  onPick={onPick}
+                  onSlide={() => {
+                    noteGesture("slideFromTable");
+                    setView("world");
+                  }}
+                  hold={tableHold}
+                  trigger={menuTrigger(openMenu, menu !== null)}
+                  Glyph={OrganelleGlyph}
+                />
+              ) : (
+                tipShown && (
                   <p className="lens-caption slide-tip" data-testid="slide-tip">
                     {t("slide.tip")}
                   </p>
+                )
+              )}
+              {/* La légende et son « ? », sur une seule ligne ; l'échelle quitte la cellule pour la
+                légende (ADR 0137, 0140, 0149). */}
+              <div className="cell-foot">
+                {!parts.table && <Caption text={t("slide.caption")} scale={t("slide.scale")} />}
+                {isVisible("buildSlots", state.tier) && (
+                  <CellLegend state={state} lang={lang} table={parts.table} />
                 )}
-                {/* L'échelle quitte la cellule pour la légende (ADR 0137, 0140). */}
-                <Caption text={t("slide.caption")} scale={t("slide.scale")} />
-              </>
-            )}
-            {isVisible("buildSlots", state.tier) && (
-              <CellLegend state={state} lang={lang} table={parts.table} />
-            )}
-            <NextStep state={state} lang={lang} onOpen={onOpen} Glyph={OrganelleGlyph} />
-            <BuildQueue state={state} lang={lang} onUnqueue={onUnqueue} />
-          </>
-        )}
+              </div>
+              <div className="cell-more">
+                <NextStep state={state} lang={lang} onOpen={onOpen} Glyph={OrganelleGlyph} />
+                <BuildQueue state={state} lang={lang} onUnqueue={onUnqueue} />
+              </div>
+            </>
+          )}
+        </div>
       </NucleusMenuShown>
     </NucleusMenuContext>
   );

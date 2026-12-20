@@ -1,0 +1,105 @@
+/*
+ * La page de la Cellule ne défile jamais (ADR 0149). Le propriétaire, le 20/12/2026 : « pas de
+ * défilement possible lorsque l'on est sur la page principale (noyau). » La page a la hauteur de
+ * l'écran ; dedans, la lame prend ce qui reste (ui/Slide.css), et le reste se pose dessous, à sa
+ * taille : l'astuce de l'appui long, la légende et son « ? », le prochain pas et la file.
+ */
+.page:has(> .cell-stage:not(.is-away)) {
+  height: 100dvh;
+  min-height: 0;
+}
+
+.cell-stage {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 0;
+}
+
+/* Ailleurs que sur la Cellule, le conteneur ne prend aucune place : la cellule y garde son rang. */
+.cell-stage.is-away {
+  display: contents;
+}
+
+/* Les réglages de la lame, sous elle, à la largeur de la page. */
+.cell-stage .slide-tools {
+  flex: none;
+  width: 100%;
+}
+
+.cell-stage .slide-tip {
+  flex: none;
+}
+
+/*
+ * La légende « Fig. 1. — … · 10 µm » et, juste après, le « ? » de l'écran, sur une seule ligne,
+ * au milieu (G-60). La légende ouverte se pose au-dessus de la ligne, sur un panneau qui flotte :
+ * elle ne pousse rien.
+ */
+.cell-foot {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.cell-foot .lens-caption {
+  flex: 0 1 auto;
+  max-width: none;
+  font-size: var(--font-size-2);
+}
+
+.cell-foot .screen-legend {
+  width: auto;
+}
+
+.cell-foot .legend {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  z-index: var(--layer-notes);
+  max-width: 420px;
+  margin-inline: auto;
+  max-height: calc(100dvh - var(--counters-room) - var(--tabs-room) - 3 * var(--touch));
+  padding: var(--space-3);
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--float);
+}
+
+/*
+ * Le prochain pas et la file des chantiers : à leur taille, jusqu'à un tiers de la page. Une file
+ * de cinq chantiers sur un petit téléphone défile alors dans sa propre place : la page, elle, ne
+ * bouge pas, et la lame garde de quoi se voir.
+ */
+.cell-more {
+  display: grid;
+  flex: 0 1 auto;
+  gap: var(--space-2);
+  justify-items: center;
+  width: 100%;
+  min-height: 0;
+  max-height: 33%;
+  overflow-y: auto;
+}
+
+.cell-more:empty {
+  display: none;
+}
+
+/* Le tableau, à la place de la lame : il tient sans défiler ; s'il manque de place, il défile
+   seul, la page jamais. */
+.cell-stage > .slide-table {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
