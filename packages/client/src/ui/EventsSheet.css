@@ -1,7 +1,92 @@
+/*
+ * La liste des événements (G-60) : une ligne par événement, qui se touche et ouvre sa fiche. Ni
+ * filet ni cadre entre les lignes : l'espace les sépare. La pastille double le nom écrit, jamais
+ * seule : l'or pour la richesse, le vert pour la vie, le corail pour la menace (charte, § 3).
+ */
+.event-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-row {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--font-size-3);
+  text-align: left;
+  cursor: pointer;
+}
+
+.event-row:hover {
+  background: var(--raised);
+}
+
+.event-row:active {
+  transform: translateY(1px);
+  transition: transform var(--dur-press) var(--ease-precise);
+}
+
+.event-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.event-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text-soft);
+}
+
+.event-row.is-eruption .event-dot {
+  background: var(--gold);
+}
+
+.event-row.is-bloom .event-dot {
+  background: var(--green);
+}
+
+.event-row.is-leviathan .event-dot {
+  background: var(--coral);
+}
+
+.event-name {
+  display: grid;
+}
+
+.event-name small {
+  color: var(--text-soft);
+  font-size: var(--font-size-1);
+}
+
+.event-left {
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+  color: var(--coral);
+}
+
 /* Le lieu d'un événement : le nom de sa zone, puis sa profondeur et sa distance en icônes (G-60). */
 .event-place {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 var(--space-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-row:active {
+    transform: none;
+  }
 }

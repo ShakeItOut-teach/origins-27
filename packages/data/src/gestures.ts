@@ -83,6 +83,8 @@ import { UPDATE_GESTURES } from "./updates";
  * la fiche d'un organite ; `legendEvents`, celle de la liste des événements ;
  * `legendDrills`, celle des pouvoirs militaires ; `legendAlliance`, celle de l'entraide de l'alliance ; `legendHeader`, celle de l'en-tête, dans l'aide ;
  * `legendRail`, celle des alertes et des événements ; `legendApex`, celle de la sortie des eaux.
+ * `eventSheet` : la fiche d'un événement ouverte d'un toucher dans la liste des événements, le
+ * seul endroit d'où elle s'ouvre et d'où part la chasse au Léviathan.
  */
 export const GESTURES = [
   "goTo",
@@ -214,6 +216,7 @@ export const GESTURES = [
   "legendHeader",
   "legendRail",
   "legendApex",
+  "eventSheet",
   ...TUTORIAL_GESTURES,
   ...TUTORIAL_TIMING_GESTURES,
   ...HELP_GESTURES,

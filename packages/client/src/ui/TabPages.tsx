@@ -106,7 +106,9 @@ const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode
     />
   ),
   chart: () => null,
-  events: ({ state, lang }) => <EventsSheet state={state} lang={lang} onClose={stay} />,
+  events: ({ state, lang, onOrder }) => (
+    <EventsSheet state={state} lang={lang} onClose={stay} onOrder={onOrder} />
+  ),
   calendar: ({ state, lang }) => <CalendarSheet state={state} lang={lang} onClose={stay} />,
   cell: (props) => <Research {...props} part="cell" />,
   troops: (props) => <Research {...props} part="troops" />,

@@ -98,6 +98,7 @@ const OTHER_NAMES: Readonly<Record<OtherGesture, TextKey>> = {
   legendHeader: "gesture.legendHeader",
   legendRail: "gesture.legendRail",
   legendApex: "gesture.legendApex",
+  eventSheet: "gesture.eventSheet",
   cutMenu: "gesture.cutMenu",
   cutMenuTable: "gesture.cutMenuTable",
   cutMenuCut: "gesture.cutMenuCut",

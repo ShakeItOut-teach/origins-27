@@ -28,6 +28,7 @@ export const frIcons = {
   "slide.withQueue": "{o}, {n} en file",
   "gesture.legendSheet": "Fiche d’un organite\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendEvents": "Événements\u00A0: légende du «\u00A0?\u00A0» ouverte",
+  "gesture.eventSheet": "Événements\u00A0: fiche d’un événement ouverte",
   "gesture.legendHeader": "En-tête\u00A0: légende du «\u00A0?\u00A0» ouverte, dans l’aide",
   "gesture.legendRail": "Alertes et événements\u00A0: légende du «\u00A0?\u00A0» ouverte",
   "gesture.legendApex": "Sortir des eaux\u00A0: légende du «\u00A0?\u00A0» ouverte",
