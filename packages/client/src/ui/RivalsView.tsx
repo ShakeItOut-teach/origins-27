@@ -26,6 +26,7 @@ import type { Order, TextKey } from "@o27/data";
 import { useContext, useState } from "react";
 import { outOfReach, raidBlocked } from "../game/blocked";
 import { placeLine } from "../game/coords";
+import { fightStatus, troopList } from "../game/cutText";
 import { SheetLead } from "../game/sheetLead";
 import { rivalFight } from "../game/targetForecast";
 import { guardLine, guardRangeText, weakenedKey } from "../game/rivalGuard";
@@ -331,7 +332,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: SheetProps)
             <p className="sheet-building" data-testid="rival-status">
               {waiting
                 ? t("versus.waiting")
-                : `${face ? t("state.fighting") : undecided ? t("state.away") : t("state.returning")} · ${formatDuration(mine.returnsAt - state.now, lang)}`}
+                : fightStatus(lang, face, undecided, mine.returnsAt - state.now)}
             </p>
             {face && (
               <button
@@ -461,9 +462,7 @@ function HumanReport({
       {reveal.troopsMargin !== null && (
         <p className="sheet-role" data-testid="rival-troops">
           {intel.troops !== null
-            ? TROOP_IDS.filter((id) => (intel.troops?.[id] ?? 0) > 0)
-                .map((id) => `${String(intel.troops?.[id] ?? 0)} ${t(`troop.${id}.name`)}`)
-                .join(" · ")
+            ? troopList(lang, intel.troops)
             : t("spy.troops")
                 .replace("{a}", String(intel.troopsLow))
                 .replace("{b}", String(intel.troopsHigh))}

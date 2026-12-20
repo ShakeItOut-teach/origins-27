@@ -1,4 +1,5 @@
 import { partySize } from "@o27/core";
+import { fightStatus } from "../game/cutText";
 import type { PlayerState, PreyOffer } from "@o27/core";
 import { STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order, PreyKind, TextKey, TroopId } from "@o27/data";
@@ -60,7 +61,8 @@ export function PreySheet(props: Props) {
       {props.note !== undefined && <p className="sheet-role">{props.note}</p>}
       <div className="costs">
         <span className="cost cost-gain">
-          <ResourceIcon id="proteins" />+{formatAmount(offer.proteins, lang)}
+          <ResourceIcon id="proteins" />
+          {t("amount.plus").replace("{n}", formatAmount(offer.proteins, lang))}
         </span>
         <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
         <span className={`cost${state.energy < offer.energy ? " is-missing" : ""}`}>
@@ -76,8 +78,7 @@ export function PreySheet(props: Props) {
       {mine !== null ? (
         <>
           <p className="sheet-building" data-testid="prey-status">
-            {face ? t("state.fighting") : undecided ? t("state.away") : t("state.returning")} ·{" "}
-            {formatDuration(mine.returnsAt - state.now, lang)}
+            {fightStatus(lang, face, undecided, mine.returnsAt - state.now)}
           </p>
           {face && (
             <button

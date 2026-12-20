@@ -1,4 +1,5 @@
 import { capacity, placeOffer } from "@o27/core";
+import { statusTime } from "../game/cutText";
 import type { Place, PlayerState } from "@o27/core";
 import type { Order, TextKey } from "@o27/data";
 import { placeBlocked } from "../game/blocked";
@@ -44,7 +45,8 @@ export function PlaceSheet({
     >
       <div className="costs">
         <span className="cost cost-gain">
-          <ResourceIcon id={offer.resource} />+{formatAmount(offer.loot, lang)}
+          <ResourceIcon id={offer.resource} />
+          {t("amount.plus").replace("{n}", formatAmount(offer.loot, lang))}
         </span>
         <span className="cost cost-time">{formatDuration(offer.durationMs, lang)}</span>
         <span className={`cost${state.energy < offer.energy ? " is-missing" : ""}`}>
@@ -56,8 +58,11 @@ export function PlaceSheet({
       {mine !== null ? (
         <>
           <p className="sheet-building" data-testid="place-status">
-            {mine.cancelled ? t("state.returning") : t("state.away")} ·{" "}
-            {formatDuration(mine.returnsAt - state.now, lang)}
+            {statusTime(
+              lang,
+              mine.cancelled ? "state.returning" : "state.away",
+              mine.returnsAt - state.now,
+            )}
           </p>
           {!mine.cancelled && (
             <button

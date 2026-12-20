@@ -3,7 +3,8 @@
  * le minuteur d'une sortie, le verdict d'une prévision. À l'écran, une icône et un chiffre ; la
  * phrase n'est dite qu'à voix haute. Les textes viennent de `@o27/data`.
  */
-import type { TextKey } from "@o27/data";
+import { TROOP_IDS } from "@o27/data";
+import type { TextKey, TroopId } from "@o27/data";
 import type { CutTarget } from "./cutTargets";
 import type { CutTrip } from "./cutTrips";
 import type { Guard, Shortfall, Verdict } from "./targetForecast";
@@ -64,6 +65,33 @@ export function targetLine(target: CutTarget, trip: CutTrip | undefined, lang: L
   }
   const time = formatDuration(target.durationMs, lang);
   return { icon: null, text: time, voice: time };
+}
+
+/** Où en est une sortie, et dans combien de temps elle rentre : « En route · 3 min ». */
+export function statusTime(lang: Lang, status: TextKey, leftMs: number): string {
+  return translate(lang, "cut.statusTime")
+    .replace("{s}", translate(lang, status))
+    .replace("{t}", formatDuration(leftMs, lang));
+}
+
+/** Une sortie au combat, partie (sans réponse encore) ou sur le retour, et son temps. */
+export function fightStatus(lang: Lang, face: boolean, away: boolean, leftMs: number): string {
+  return statusTime(
+    lang,
+    face ? "state.fighting" : away ? "state.away" : "state.returning",
+    leftMs,
+  );
+}
+
+/** Les cellules vues en espionnant : « 12 Phagocyte · 3 Macrophage », les sortes absentes tues. */
+export function troopList(lang: Lang, troops: Readonly<Record<TroopId, number>>): string {
+  return TROOP_IDS.filter((id) => troops[id] > 0)
+    .map((id) =>
+      translate(lang, "cut.troopCount")
+        .replace("{n}", String(troops[id]))
+        .replace("{t}", translate(lang, `troop.${id}.name`)),
+    )
+    .join(translate(lang, "cut.listSep"));
 }
 
 /** Ce que dit la cible à voix haute : son nom, puis qui elle est. */

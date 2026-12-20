@@ -40,7 +40,10 @@ export function placeLine(lang: Lang, spot: Spot, zone: number): string {
     "{n}",
     formatDepth(depthAt(spot.x, spot.y), lang),
   );
-  return `${translate(lang, zoneNameKey(zone))} · ${depth} · ${formatCoords(lang, spot)}`;
+  return translate(lang, "cut.placeLine")
+    .replace("{z}", translate(lang, zoneNameKey(zone)))
+    .replace("{d}", depth)
+    .replace("{c}", formatCoords(lang, spot));
 }
 
 /** Au plus : deux nombres de quatre chiffres, leurs lettres et de quoi les séparer. */

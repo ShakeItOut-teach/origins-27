@@ -1,7 +1,8 @@
 import { createPlayer, DAY_MS } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { cutCellLook } from "./cutCell";
-import { bubbleVoice, guardText, signed, tripLine } from "./cutText";
+import { partyOf } from "@o27/core";
+import { bubbleVoice, fightStatus, guardText, signed, troopList, tripLine } from "./cutText";
 import type { CutTrip } from "./cutTrips";
 import { washColor } from "./pigment";
 
@@ -49,6 +50,19 @@ describe("les chiffres signés et la garde", () => {
     expect(voice).toContain("bulle");
     expect(voice).toContain("+25 %");
     expect(bubbleVoice("+25%", "lose", "en")).not.toMatch(/[{}]/);
+  });
+});
+
+describe("les lignes d'une fiche, assemblées par les textes", () => {
+  it("une sortie : où elle en est, et son temps", () => {
+    expect(fightStatus("fr", true, false, 60_000)).toMatch(/^.+ · .+$/);
+    expect(fightStatus("en", false, true, 60_000)).not.toMatch(/[{}]/);
+  });
+
+  it("les cellules vues : les sortes présentes seulement, chacune avec son nombre", () => {
+    const troops = { ...partyOf(), hunter: 12 };
+    expect(troopList("fr", troops)).toMatch(/^12 \S+/);
+    expect(troopList("fr", partyOf())).toBe("");
   });
 });
 

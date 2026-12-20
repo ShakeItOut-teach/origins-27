@@ -30,13 +30,13 @@ export function CutFacts(props: {
       )}
       <span>
         <LineIcon name="rich" size={20} />
-        <b aria-hidden="true">×{rich}</b>
+        <b aria-hidden="true">{t("cut.times").replace("{n}", rich)}</b>
         <span className="cut-say">{t("cut.ascentRich").replace("{r}", rich)}</span>
       </span>
       {guard !== null && (
         <span>
           <LineIcon name="guard" size={20} />
-          <b aria-hidden="true">×{guard}</b>
+          <b aria-hidden="true">{t("cut.times").replace("{n}", guard)}</b>
           <span className="cut-say">{t("cut.ascentGuard").replace("{g}", guard)}</span>
         </span>
       )}

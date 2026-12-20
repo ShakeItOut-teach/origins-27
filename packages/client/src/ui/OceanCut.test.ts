@@ -1,10 +1,12 @@
 import { createPlayer, DAY_MS, partyOf, preyOffer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { TROOP_IDS } from "@o27/data";
+import { BALANCE, TROOP_IDS } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { cutTargets, CUT_LIMITS } from "../game/cutTargets";
+import { formatFactor } from "../game/cutText";
+import { translate } from "../game/text";
 import { CutMomentCard } from "./CutMomentCard";
 import { CutTable } from "./CutTable";
 import { OceanCut } from "./OceanCut";
@@ -88,8 +90,13 @@ describe("la coupe de l'océan", () => {
     expect(html).toContain('aria-label="Explorer la zone"');
     expect(html).not.toContain(">Explorer la zone<");
     // À l'écran, le chiffre seul ; la phrase est dite à voix haute.
-    expect(html).toMatch(/<b aria-hidden="true">×\d/);
-    expect(html).toContain('<span class="cut-say">richesse ×');
+    const rich = formatFactor(BALANCE.ocean.zones[1]?.richPercent ?? 100, "fr");
+    expect(html).toContain(
+      `<b aria-hidden="true">${translate("fr", "cut.times").replace("{n}", rich)}</b>`,
+    );
+    expect(html).toContain(
+      `<span class="cut-say">${translate("fr", "cut.ascentRich").replace("{r}", rich)}</span>`,
+    );
   });
 
   it("les outils de l'océan n'existent qu'une fois l'océan ouvert (F-03)", () => {
