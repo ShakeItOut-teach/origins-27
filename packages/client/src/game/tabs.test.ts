@@ -11,6 +11,7 @@ import {
   HOMES,
   barTab,
   isHome,
+  isInner,
   doorsByTab,
   gestureName,
   isAlliancePart,
@@ -34,11 +35,11 @@ import type { Rubric, Tab } from "./tabs";
 const at = (tier: number, inAlliance = true) => ({ tier, inAlliance });
 
 describe("le jeu par cinq onglets (ADR 0134) : chaque onglet arrive avec sa mécanique", () => {
-  it("au tout début, la lame et les dix coffres d'arrivée ; l'équipe et la collection dans Plus (ADR 0139, ADR 0138)", () => {
-    expect(tabsOf(at(0))).toEqual(["cell", "heroes", "more"]);
-    expect(rubricsOf("heroes", at(0))).toEqual(["chests", "team", "collection"]);
-    expect(doorsByTab(at(0))).toEqual([{ title: "tab.heroes", rubrics: ["team", "collection"] }]);
-    expect(tabsOf(at(1))).toEqual(["cell", "heroes", "more"]);
+  it("au tout début, la lame et les dix coffres d'arrivée ; l'équipe en tête des héros, sans porte dans Plus (ADR 0139)", () => {
+    expect(tabsOf(at(0))).toEqual(["cell", "heroes"]);
+    expect(rubricsOf("heroes", at(0))).toEqual(["chests", "collection"]);
+    expect(doorsByTab(at(0))).toEqual([]);
+    expect(tabsOf(at(1))).toEqual(["cell", "heroes"]);
     expect(rubricsOf("cell", at(1))).toEqual([]);
   });
 
@@ -46,17 +47,14 @@ describe("le jeu par cinq onglets (ADR 0134) : chaque onglet arrive avec sa méc
     expect(tabsOf(at(2))).toEqual(["cell", "heroes", "more"]);
     expect(rubricsOf("cell", at(2))).toEqual(["slide", "genes"]);
     expect(rubricsOf("more", at(2))).toEqual(["hub"]);
-    expect(doorsByTab(at(2))).toEqual([
-      { title: "tab.cell", rubrics: ["genes"] },
-      { title: "tab.heroes", rubrics: ["team", "collection"] },
-    ]);
+    expect(doorsByTab(at(2))).toEqual([{ title: "tab.cell", rubrics: ["genes"] }]);
   });
 
   it("la carte arrive au palier 3, le stock rejoint les héros au palier 4", () => {
     expect(tabsOf(at(3))).toEqual(["cell", "map", "heroes", "more"]);
     expect(rubricsOf("map", at(3))).toEqual(["chart"]);
     expect(tabsOf(at(4))).toEqual(["cell", "map", "heroes", "more"]);
-    expect(rubricsOf("heroes", at(4))).toEqual(["chests", "team", "collection", "stock"]);
+    expect(rubricsOf("heroes", at(4))).toEqual(["chests", "collection", "stock"]);
   });
 
   it("les rivaux arrivent au palier 5 : leur liste sur la carte, leurs récits et la défense", () => {
@@ -67,13 +65,7 @@ describe("le jeu par cinq onglets (ADR 0134) : chaque onglet arrive avec sa méc
 
   it("les évolutions et les cellules filles restent de la Cellule ; le compagnon de Héros", () => {
     expect(rubricsOf("cell", at(8))).toEqual(["slide", "cell", "troops", "genes"]);
-    expect(rubricsOf("heroes", at(8))).toEqual([
-      "chests",
-      "team",
-      "collection",
-      "companion",
-      "stock",
-    ]);
+    expect(rubricsOf("heroes", at(8))).toEqual(["chests", "collection", "companion", "stock"]);
   });
 
   it("Plus s'ouvre sur ses portes, puis s'allonge, l'alliance au bout", () => {
@@ -121,12 +113,12 @@ describe("le jeu par cinq onglets (ADR 0134) : chaque onglet arrive avec sa méc
     expect(new Set(now).size).toBe(now.length);
   });
 
-  it("chaque onglet s'ouvre sur une seule page ; toute autre rubrique a sa porte dans Plus (ADR 0138)", () => {
+  it("chaque onglet s'ouvre sur une seule page ; toute autre rubrique a sa porte dans Plus, sauf une page intérieure (ADR 0138, ADR 0139)", () => {
     const top = at(MAX_RELEASED_TIER);
     const doors = doorsByTab(top).flatMap((group) => group.rubrics);
     const pages = TABS.flatMap((tab) => rubricsOf(tab, top));
     for (const rubric of pages) {
-      expect(doors.includes(rubric), rubric).toBe(!isHome(rubric));
+      expect(doors.includes(rubric), rubric).toBe(!isHome(rubric) && !isInner(rubric));
     }
     expect(new Set(doors).size).toBe(doors.length);
     expect(doorsByTab(top).map((group) => group.title)).toEqual([
@@ -148,12 +140,12 @@ describe("le jeu par cinq onglets (ADR 0134) : chaque onglet arrive avec sa méc
     expect(barTab({ tab: "map", rubric: "chart" })).toBe("map");
     expect(barTab({ tab: "cell", rubric: null })).toBe("cell");
     expect(barTab({ tab: "more", rubric: "hub" })).toBe("more");
-    // L'onglet Héros s'ouvre sur les Coffres, où sont les quêtes du jour ; l'Équipe et la
-    // Collection ont leur porte dans Plus (ADR 0139, ADR 0138).
+    // L'onglet Héros s'ouvre sur l'équipe, les coffres et les quêtes du jour ; la collection
+    // s'ouvre depuis l'équipe et garde l'onglet Héros allumé (ADR 0139).
     expect(HOMES.heroes).toBe("chests");
     expect(barTab({ tab: "heroes", rubric: "chests" })).toBe("heroes");
-    expect(barTab({ tab: "heroes", rubric: "team" })).toBe("more");
-    expect(barTab({ tab: "heroes", rubric: "collection" })).toBe("more");
+    expect(barTab({ tab: "heroes", rubric: "collection" })).toBe("heroes");
+    expect(barTab({ tab: "heroes", rubric: "stock" })).toBe("more");
     expect(tabOfRubric("rivals")).toBe("map");
     expect(tabOfRubric("genes")).toBe("cell");
     expect(tabOfRubric("chat")).toBe("more");

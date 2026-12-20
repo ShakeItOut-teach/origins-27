@@ -77,7 +77,7 @@ export const TUTORIAL_PLACE_OF: Readonly<Record<TutorialPlace, Place>> = {
   events: { tab: "map", rubric: "events" },
   calendar: { tab: "map", rubric: "calendar" },
   quests: { tab: "heroes", rubric: "chests" },
-  heroTeam: { tab: "heroes", rubric: "team" },
+  heroTeam: { tab: "heroes", rubric: "chests" },
   contest: { tab: "more", rubric: "contest" },
   rivals: { tab: "map", rubric: "rivals" },
   defense: { tab: "stories", rubric: "defense" },

@@ -146,17 +146,6 @@ export const RUBRIC_GLYPHS_A: Readonly<Record<Part, readonly Layer[]>> = {
     }),
   ],
 
-  // L'équipe des héros (ADR 0139) : le bouclier qui garde, la lance qui mène l'attaque.
-  team: [
-    stroke("M9 39L37 9", 1.8),
-    body("M33 7l7-1-1 7-4-2z", { wash: "madder", line: 1.4 }),
-    body("M24 14l13 5v8c0 8-6 13-13 16-7-3-13-8-13-16v-8z", {
-      wash: "prussian",
-      hatch: { from: 56, cross: 70 },
-    }),
-    stroke("M24 19v19M16 26h16", 1.2, { dash: "1.6 1.2" }),
-  ],
-
   // Les coffres des héros (ADR 0139) : la capsule d'œufs fermée, et ses œufs qu'on devine.
   chests: [
     body("M8 22h32v17a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z", {

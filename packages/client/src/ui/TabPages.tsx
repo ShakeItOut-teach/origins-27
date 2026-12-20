@@ -112,7 +112,6 @@ const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode
   troops: (props) => <Research {...props} part="troops" />,
   genes: (props) => <Research {...props} part="genes" />,
   companion: (props) => <Research {...props} part="companion" />,
-  team: (props) => <Heroes {...props} view="team" />,
   chests: (props) => <Heroes {...props} view="chests" />,
   collection: (props) => <Heroes {...props} view="collection" />,
   stock: (props) => props.stock,
@@ -145,7 +144,7 @@ const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode
   chat: (props) => <Alliance {...props} part="chat" />,
 };
 
-/** L'onglet Héros (ADR 0139) : ses trois vues sont ses rubriques. */
+/** L'onglet Héros (ADR 0139) : sa page d'arrivée, et la collection qui s'ouvre depuis elle. */
 function Heroes(props: Props & { readonly view: HeroView }) {
   return (
     <HeroesView

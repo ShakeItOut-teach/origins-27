@@ -413,3 +413,53 @@ héros » après les capsules). Conséquence : Plus apparaît dès le palier 0, 
 `ui/LineIcon.tsx` (le fichier `game/lineIcons.ts` disparaît) ; la place défensive prend la tour
 `defense` des rapports (G-60), les cellules d'un héros s'appellent `heroCells`. Le passage de ces
 écrans en icônes, et la place de l'Équipe, sont confiés au lot de l'interface.
+
+## La place de l'Équipe et les écrans en icônes (20/12/2026, lot de l'interface)
+
+### L'Équipe en haut de l'onglet, la Collection derrière ses icônes
+
+L'onglet Héros s'ouvre sur **une seule page** (ADR 0138) : l'**Équipe** en haut, puis les
+**Coffres** et les quêtes du jour dessous. Sous les deux places, une ligne d'icônes (les héros et
+« 3 / 14 », puis le chevron) ouvre la **Collection**, une page intérieure de l'onglet : elle n'a
+pas de porte dans Plus, l'onglet Héros reste allumé, et un bouton rond au trait ramène à la page
+d'arrivée (`INNER` dans `game/tabs.ts`). Ni rangée de rubriques, ni bouton de mode.
+
+Pourquoi : l'Équipe est ce que le joueur a gagné, et ce qui joue pour lui en combat ; elle doit se
+voir d'abord, pas derrière une porte. Les coffres la remplissent : ils viennent juste dessous, au
+geste suivant, et une place libre fait défiler jusqu'à eux. La Collection est une consultation :
+une ligne qui dit déjà le compte suffit, sans prendre la place de l'Équipe. Plus est abandonné
+pour ces deux pages : il obligeait à ouvrir un menu pour voir ses propres héros, et faisait
+apparaître Plus dès le palier 0 pour deux portes (trois onglets au début). Avec ce choix, le
+palier 0 retrouve deux onglets, Cellule et Héros. L'identifiant de la page d'arrivée reste
+`chests`, pour garder la suite du geste compté `rubChests` et sa pastille ; `rubTeam` rejoint les
+anciens gestes (`FORMER_TABS`), sa mesure gardée.
+
+### En icônes et en chiffres (G-60, « en règle générale »)
+
+Les mots du propriétaire : « on doit mettre des icônes à la place des mots. Un petit point
+d'interrogation pour que les gens comprennent ce que sont tous ces icônes (au cas où) et les
+chiffres et basta. » Sur les coffres, les quêtes, l'Équipe, la Collection, la fiche, dévorer,
+l'ouverture des capsules et les évolutions de la cellule : une icône et son chiffre à la place de
+la phrase (`game/heroFacts.ts`, `game/statFacts.ts`), la phrase entière gardée pour les lecteurs
+d'écran (`aria-label`). Chaque chiffre d'avant reste : rang du coffre (1 à 4), accélérateurs
+gagnés, garantis (Peu commun, Légendaire), chances, niveau sur le maximum, étoiles, bonus, prix en
+ambre, temps restant.
+
+- **Un seul « ? » par écran**, discret, en haut à droite : il ouvre sur place la légende des
+  icônes que l'écran montre, et seulement celles débloquées (F-03) ; Échap la referme et rend le
+  focus au « ? », sans fermer la fiche qui la porte. Elle n'est calculée qu'ouverte. Les règles
+  qui ne tiennent pas en icônes (le contenu d'un coffre, monter, dévorer, la remise à zéro de la
+  saison, les étoiles) passent dessous, en phrases. Sur les évolutions de la cellule, ce « ? »
+  remplace celui de l'aide : la règle du Plasmide y est dite sous la légende, une seule bulle.
+- **Une icône, un sens** (G-04) : chaque effet a sa combinaison d'icônes (`STAT_ICONS`, testé) ;
+  la tour est la défense, la pointe l'attaque, la rosette un garanti, la couronne le bonus propre,
+  le chronomètre une durée, la double flèche un accélérateur, la gemme le rang d'un coffre.
+- **Restent écrits** : les noms des héros, ceux des raretés (le nom double la couleur, G-57), le
+  texte des quêtes (il dit quoi faire), les titres « Quêtes du jour » et « Défi du jour », les
+  verbes des boutons (G-14), le chemin d'un refus (« L'ambre se gagne au combat », G-38) et
+  l'avertissement de dévorer, qui ne se rattrape pas (F-13).
+- **Gestes comptés** (C-17) : chaque légende ouverte, `legendHeroes`, `legendCollection`,
+  `legendHeroSheet`, `legendCapsule` et `legendResearch` (le « ? » des évolutions avant le
+  Plasmide ; après, il garde `foldHelpCell`).
+
+Les pouvoirs militaires et les gènes gardent leurs phrases : ils sont hors de ce lot.

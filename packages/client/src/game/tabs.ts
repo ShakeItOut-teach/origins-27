@@ -29,8 +29,11 @@ export interface Rubrics {
   /** La lame (la cellule et ses organites), puis ce qui la fait évoluer (ADR 0134). */
   readonly cell: "slide" | Exclude<ResearchPart, "companion">;
   readonly map: "chart" | "rivals" | "events" | "calendar";
-  /** Les héros (ADR 0139) : les coffres et les tâches du jour, l'équipe, la collection. */
-  readonly heroes: "chests" | "team" | "collection" | "companion" | "stock";
+  /**
+   * Les héros (ADR 0139) : la page d'arrivée (l'équipe en tête, les coffres et les quêtes du jour
+   * dessous), la collection qui s'ouvre depuis elle, le compagnon et le stock.
+   */
+  readonly heroes: "chests" | "collection" | "companion" | "stock";
   readonly stories: "reports" | "defense";
   readonly more:
     "hub" | "power" | "gazette" | "species" | "apex" | "museum" | "contest" | AlliancePart;
@@ -73,6 +76,18 @@ export function isHome(rubric: Rubric): boolean {
   return TABS.some((tab) => HOMES[tab] === rubric);
 }
 
+/**
+ * Les pages qui s'ouvrent depuis la page d'arrivée de leur onglet, et nulle part ailleurs : la
+ * collection des héros, touchée sous l'équipe (ADR 0139). Elles n'ont pas de porte dans Plus et
+ * gardent leur onglet allumé : une action, un endroit.
+ */
+const INNER: readonly Rubric[] = ["collection"];
+
+/** Une page ouverte depuis la page d'arrivée de son onglet ? */
+export function isInner(rubric: Rubric): boolean {
+  return INNER.includes(rubric);
+}
+
 /** Les rubriques ouvertes d'un onglet. Aucune : l'onglet n'existe pas (sauf la cellule). */
 export function rubricsOf<T extends Tab>(tab: T, context: TabsContext): Rubrics[T][];
 export function rubricsOf(tab: Tab, context: TabsContext): Rubric[] {
@@ -85,7 +100,9 @@ export function rubricsOf(tab: Tab, context: TabsContext): Rubric[] {
  * onglet, dans l'ordre des onglets.
  */
 export function doorsOf(context: TabsContext): Rubric[] {
-  return TABS.flatMap((tab) => shownRubrics(tab, context).filter((rubric) => !isHome(rubric)));
+  return TABS.flatMap((tab) =>
+    shownRubrics(tab, context).filter((rubric) => !isHome(rubric) && !isInner(rubric)),
+  );
 }
 
 function shownRubrics(tab: Tab, { tier, inAlliance }: TabsContext): Rubric[] {
@@ -104,7 +121,6 @@ function shownRubrics(tab: Tab, { tier, inAlliance }: TabsContext): Rubric[] {
     case "heroes":
       return open([
         ["chests", isVisible("heroes", tier)],
-        ["team", isVisible("heroes", tier)],
         ["collection", isVisible("heroes", tier)],
         ["companion", isVisible("companion", tier)],
         ["stock", isVisible("stock", tier)],
@@ -160,7 +176,7 @@ export interface DoorGroup {
 export function doorsByTab(context: TabsContext): DoorGroup[] {
   const groups = TABS.map((tab): DoorGroup => {
     const rubrics = shownRubrics(tab, context).filter(
-      (one) => !isHome(one) && !isAlliancePart(one),
+      (one) => !isHome(one) && !isInner(one) && !isAlliancePart(one),
     );
     const title: TextKey = tab === "more" ? "doors.season" : `tab.${tab}`;
     return { title, rubrics };
@@ -181,7 +197,8 @@ export function tabOfRubric(rubric: Rubric): Tab {
  * puisque c'est là qu'elle se trouve (ADR 0138).
  */
 export function barTab(place: Place): Tab {
-  return place.rubric === null || isHome(place.rubric) ? place.tab : "more";
+  if (place.rubric === null || isHome(place.rubric) || isInner(place.rubric)) return place.tab;
+  return "more";
 }
 
 /**
@@ -222,12 +239,14 @@ const TAB_GESTURES: Readonly<Record<Tab, Gesture>> = {
 
 /**
  * Les gestes des onglets et des rubriques d'avant : leurs totaux déjà comptés gardent un nom. La
- * rubrique « Du jour » (`rubQuests`) est rangée dans les Coffres de l'onglet Héros (ADR 0139).
+ * rubrique « Du jour » (`rubQuests`) est rangée dans les Coffres de l'onglet Héros, et l'Équipe
+ * (`rubTeam`) en tête de sa page d'arrivée (ADR 0139).
  */
 const FORMER_TABS: ReadonlyMap<string, TextKey> = new Map([
   ["tabEvolve", "tab.evolve"],
   ["tabAlliance", "tab.alliance"],
   ["rubQuests", "rub.quests"],
+  ["rubTeam", "rub.team"],
 ]);
 
 /**
@@ -244,7 +263,6 @@ const RUBRIC_GESTURES: Readonly<Record<Rubric, Gesture | null>> = {
   troops: "rubTroops",
   genes: "rubGenes",
   companion: "rubCompanion",
-  team: "rubTeam",
   chests: "rubChests",
   collection: "rubCollection",
   stock: "rubStock",
