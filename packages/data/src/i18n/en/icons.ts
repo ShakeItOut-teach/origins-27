@@ -2,14 +2,9 @@ import type { frIcons } from "../fr/icons";
 
 /** Textes anglais de G-60 partout. Mêmes clés que `fr/icons.ts`, vérifiées par le compilateur. */
 export const enIcons = {
-  "legend.levelUp": "Level up",
-  "legend.build": "Construction",
-  "legend.time": "Duration, or time left",
   "legend.clock": "Finishing time",
   "legend.queue": "Queued: the work waits its turn",
-  "legend.boost": "Speed-ups: each one shortens a wait",
   "legend.depth": "Depth",
-  "legend.route": "Distance to your cell, in cells",
   "legend.ready": "Possible now: you can build or upgrade it",
   "legend.remove": "Remove from the queue: only the last one, and its price comes back to you",
   "fact.duration": "Duration: {d}",

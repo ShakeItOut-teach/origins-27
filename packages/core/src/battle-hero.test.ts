@@ -2,8 +2,10 @@
  * Ce que le rapport d'un combat garde en plus de ses forces (ADR 0146) : le héros de chaque camp,
  * ce qu'il a vraiment apporté, et le niveau de la Paroi. Le combat lui-même ne change pas.
  */
+import { HEROES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { heroSide } from "./battle-hero";
+import { heroPercent } from "./heroes";
 import { attackBy } from "./incoming";
 import {
   advance,
@@ -21,6 +23,7 @@ import {
 import type { Battle, PlayerState, Rival } from "./index";
 import { trackReports } from "./reports";
 import { readBattle, writeBattle } from "./save-battle";
+import { heroArmyPercent } from "./stats";
 
 const HOUR = 3_600_000;
 const SEASON = 1_800_000_000_000;
@@ -248,5 +251,47 @@ describe("le héros et la Paroi dans la sauvegarde (B-20)", () => {
     expect(report?.battle?.defender.hero?.hero).toBe("heros-limule");
     const back = deserializeState(serializeState(kept));
     expect(back.reports[0]).toEqual(report);
+  });
+});
+
+/** Le défenseur avec l'Archelon (un héros de défense) en garde, à ce niveau, et le Rempart. */
+function guardedBy(level: number, stars: number, rampart: number): PlayerState {
+  const base = defender(4, false);
+  return {
+    ...base,
+    evolutions: { ...base.evolutions, rampart },
+    heroes: {
+      ...base.heroes,
+      owned: { "heros-archelon": { level, stars, absorbed: 0 } },
+      defense: "heros-archelon",
+    },
+  };
+}
+
+describe("l'apport du héros dans le rapport suit les héros de la refonte (ADR 0145, ADR 0146)", () => {
+  it("il compte la recherche qui renforce sa place, le Rempart", () => {
+    const plain = fought(guardedBy(5, 0, 0)).defender.hero;
+    const searched = guardedBy(5, 0, 3);
+    const strong = fought(searched).defender.hero;
+    expect(plain?.hero).toBe("heros-archelon");
+    expect(strong?.percent).toBeGreaterThan(plain?.percent ?? Infinity);
+    expect(strong?.percent).toBe(heroArmyPercent(searched, "defense"));
+  });
+
+  it("il ne dépasse jamais le plafond de 25 % de l'armée, recherche comprise", () => {
+    const state = guardedBy(HEROES.maxLevel, HEROES.maxStars, 5);
+    const percent = fought(state).defender.hero?.percent ?? 0;
+    // Sans plafond, le héros donnerait plus : c'est bien le plafond qui borne le rapport.
+    expect(heroPercent(state, "defense")).toBeGreaterThan(percent);
+    const others = modifierPercent(state, "defense") - percent;
+    const share = HEROES.maxArmySharePercent;
+    expect(percent).toBe(Math.floor(((100 + others) * share) / (100 - share)));
+    // Dans la défense finale (100 + toutes les parts), la part du héros reste sous les 25 %.
+    expect(percent * 100).toBeLessThanOrEqual(share * (100 + others + percent));
+  });
+
+  it("la garde d'une attaque garde, au départ, l'apport plafonné du héros offensif", () => {
+    const sent = sentWith("heros-helicoprion");
+    expect(sent.raid?.hero?.percent).toBe(heroArmyPercent(sent, "attack"));
   });
 });

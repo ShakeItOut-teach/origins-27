@@ -1,0 +1,76 @@
+import { chestChances, createPlayer, heroSlotBonusIn } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { BALANCE, HERO_IDS, HERO_RARITIES } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import {
+  bonusText,
+  chancePercent,
+  collectionCount,
+  collectionShelves,
+  heroImage,
+  preyFor,
+} from "./heroView";
+import { placeBonusFact, slotBonusFact } from "./heroFacts";
+
+describe("l'onglet Héros range et écrit, sans calculer (ADR 0139)", () => {
+  it("la collection va du Mythique au Commun et compte les quatorze héros", () => {
+    const shelves = collectionShelves(createPlayer(1, 0, 1000).heroes);
+    expect(shelves.map((shelf) => shelf.rarity)).toEqual([...HERO_RARITIES].reverse());
+    expect(shelves.flatMap((shelf) => shelf.heroes).sort()).toEqual([...HERO_IDS].sort());
+    expect(collectionCount(createPlayer(1, 0, 1000).heroes)).toEqual({ found: 0, all: 14 });
+  });
+
+  it("une chance s'écrit en pour cent, à la française comme à l'anglaise", () => {
+    expect(chancePercent("fr", 20)).toBe("0,002\u00a0%");
+    expect(chancePercent("en", 10_000)).toBe("1%");
+    const sum = chestChances().reduce((total, one) => total + one.wholePpm + one.cellsPpm, 0);
+    expect(sum).toBe(1_000_000);
+  });
+
+  it("un bonus dit sa statistique et son signe", () => {
+    expect(bonusText("fr", "attack", 12)).toBe("Attaque +12\u00a0%");
+    expect(bonusText("fr", "travelTime", -5)).toMatch(/−5\u00a0%$/);
+  });
+
+  it("une place qui ne prend pas le héros ne promet rien", () => {
+    const owned = { level: 1, stars: 0, absorbed: 0 };
+    expect(slotBonusFact("fr", "heros-limule", owned, "defense")).toBeNull();
+    expect(slotBonusFact("fr", "heros-limule", owned, "offense")).not.toBeNull();
+  });
+
+  it("chaque héros a sa gravure, et on ne se dévore pas soi-même", () => {
+    expect(heroImage("heros-limule")).toBe("/heros/heros-limule.webp");
+    const heroes = {
+      ...createPlayer(1, 0, 1000).heroes,
+      owned: { "heros-limule": { level: 1, stars: 0, absorbed: 0 } },
+    };
+    expect(preyFor(heroes, "heros-limule")).toEqual([]);
+  });
+});
+
+describe("une place de l'équipe dit la force réelle de son héros", () => {
+  const owned = { level: 1, stars: 0, absorbed: 0 };
+  /** Le Limule en attaque, la Férocité à ce niveau. */
+  function seated(ferocity: number): PlayerState {
+    const state = createPlayer(7, 0, 1000);
+    return {
+      ...state,
+      evolutions: { ...state.evolutions, ferocity },
+      heroes: { ...state.heroes, owned: { "heros-limule": owned }, offense: "heros-limule" },
+    };
+  }
+
+  it("la recherche de la place renforce le chiffre ; c'est le moteur qui le donne", () => {
+    const strong = seated(BALANCE.research.bonusAnchorLevel);
+    const real = heroSlotBonusIn(strong, "offense");
+    expect(real).not.toBeNull();
+    expect(placeBonusFact("fr", strong, "offense")?.label).toBe(
+      bonusText("fr", "attack", real?.counted ?? 0),
+    );
+    expect(real?.counted ?? 0).toBeGreaterThan(heroSlotBonusIn(seated(0), "offense")?.counted ?? 0);
+  });
+
+  it("une place vide ne dit rien", () => {
+    expect(placeBonusFact("fr", seated(0), "defense")).toBeNull();
+  });
+});

@@ -8,11 +8,11 @@ import type { PlayerState } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { chestName } from "./stock";
 
-/** Ce que le joueur ouvre : un coffre en attente, le coffre d'une quête finie, le cadeau d'alliance. */
-export type Opening =
-  | { readonly kind: "reward" }
-  | { readonly kind: "quest"; readonly index: number }
-  | { readonly kind: "gift" };
+/**
+ * Ce que le joueur ouvre : un coffre en attente, le cadeau d'alliance. Le coffre d'une tâche du
+ * jour se prend dans Héros › Coffres (ADR 0139).
+ */
+export type Opening = { readonly kind: "reward" } | { readonly kind: "gift" };
 
 /** La couleur du coffre : elle dit d'où il vient. */
 export type ChestTone =
@@ -25,10 +25,6 @@ export function chestTitle(
   t: (key: TextKey) => string,
 ): { title: string; tone: ChestTone } {
   if (opening?.kind === "gift") return { title: t("chest.kind.gift"), tone: "gift" };
-  if (opening?.kind === "quest") {
-    const tone = state.quests?.items[opening.index]?.challenge === true ? "challenge" : "quest";
-    return { title: t(`chest.kind.${tone}`), tone };
-  }
   const first = state.chests[0];
   if (first === undefined) return { title: t("chest.title"), tone: "quest" };
   // Sur la terre ferme, le coffre porte son nom de terre (ADR 0115, décision 5).

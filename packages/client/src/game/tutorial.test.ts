@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TUTORIALS, TUTORIAL_VALUES, fr } from "@o27/data";
+import { TUTORIALS, TUTORIAL_VALUES, fr, tutorialChapter } from "@o27/data";
 import type { TextKey, TutorialPlace } from "@o27/data";
 import {
   TUTORIALS_KEY,
@@ -97,13 +97,13 @@ describe("ce que l'appareil retient des tutos", () => {
 describe("quel tuto commence", () => {
   it("le premier tuto d'un chapitre neuf commence tout de suite", () => {
     expect(nextTutorial({ tier: 0, memory: none, since: 0, now: 0 })?.id).toBe("Harvest");
-    const memory: TutorialMemory = { done: new Set(["Harvest"]), skipped: new Set() };
+    const memory: TutorialMemory = { done: new Set(["Harvest", "Heroes"]), skipped: new Set() };
     expect(nextTutorial({ tier: 1, memory, since: 0, now: 1 })?.id).toBe("Build");
   });
 
   it("les autres attendent une minute de jeu après le tuto d'avant", () => {
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Build", "Mutate"]),
+      done: new Set(["Harvest", "Heroes", "Build", "Mutate"]),
       skipped: new Set(),
     };
     expect(nextTutorial({ tier: 2, memory, since: 1000, now: 1000 })).toBeNull();
@@ -112,21 +112,46 @@ describe("quel tuto commence", () => {
     );
   });
 
+  it("jamais un chapitre à rebours : le palier suivant ouvert, le chapitre d'avant finit d'abord", () => {
+    // La mutation choisie ouvre la carte (chapitre IV) avant « Réticulum » et « Noyau » (III).
+    const memory: TutorialMemory = {
+      done: new Set(["Harvest", "Heroes", "Build", "Mutate"]),
+      skipped: new Set(),
+    };
+    expect(nextTutorial({ tier: 3, memory, since: 1000, now: 1000 })).toBeNull();
+    expect(nextTutorial({ tier: 3, memory, since: 1000, now: 1000 + TUTORIAL_GAP_MS })?.id).toBe(
+      "Bricks",
+    );
+    const later: TutorialMemory = {
+      done: new Set(["Harvest", "Heroes", "Build", "Mutate", "Bricks", "Nucleus"]),
+      skipped: new Set(),
+    };
+    expect(nextTutorial({ tier: 3, memory: later, since: 1000, now: 1000 })?.id).toBe("Expedition");
+  });
+
+  it("la table des tutos est rangée par chapitre", () => {
+    const chapters = TUTORIALS.map((tutorial) => tutorialChapter(tutorial));
+    expect(chapters).toEqual([...chapters].sort((a, b) => a - b));
+  });
+
   it("les briques d'abord : monter le Noyau en demande, et rien d'autre n'en fabrique", () => {
     const ids = TUTORIALS.map((tutorial) => tutorial.id);
     expect(ids.indexOf("Bricks")).toBeLessThan(ids.indexOf("Nucleus"));
   });
 
   it("un tuto passé ne revient pas ; rien d'un chapitre pas encore ouvert", () => {
-    const memory: TutorialMemory = { done: new Set(["Harvest"]), skipped: new Set(["Build"]) };
+    const memory: TutorialMemory = {
+      done: new Set(["Harvest", "Heroes"]),
+      skipped: new Set(["Build"]),
+    };
     expect(pendingTutorials(1, memory)).toEqual([]);
     expect(nextTutorial({ tier: 1, memory, since: 0, now: TUTORIAL_GAP_MS })).toBeNull();
-    expect(pendingTutorials(0, none).map((tutorial) => tutorial.id)).toEqual(["Harvest"]);
+    expect(pendingTutorials(0, none).map((tutorial) => tutorial.id)).toEqual(["Harvest", "Heroes"]);
   });
 
   it("un tuto qui ne peut pas commencer laisse passer le suivant", () => {
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Build", "Mutate"]),
+      done: new Set(["Harvest", "Heroes", "Build", "Mutate"]),
       skipped: new Set(),
     };
     const later = { tier: 2, memory, since: 0, now: TUTORIAL_GAP_MS };

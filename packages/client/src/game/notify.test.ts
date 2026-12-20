@@ -91,7 +91,10 @@ describe("les sortes que le palier ouvre", () => {
   it("aucune au départ, le chantier au palier 1, toutes quand les rivaux arrivent", () => {
     expect(shownKinds(0)).toEqual([]);
     expect(shownKinds(1)).toEqual(["build"]);
-    expect(shownKinds(99)).toEqual(["attack", "shield", "build"]);
+    expect(shownKinds(10)).toEqual(["attack", "shield", "build"]);
+    // La crise de saison : seulement quand la table de déblocage la montre (RD-02).
+    expect(shownKinds(11)).toEqual(["attack", "shield", "build", "crisis"]);
+    expect(shownKinds(99)).toEqual(["attack", "shield", "build", "crisis"]);
   });
 
   it("nomme chaque sorte, le délai du bouclier rempli depuis NOTIFY", () => {

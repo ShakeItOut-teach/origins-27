@@ -9,7 +9,7 @@ import { AdvancedSheet, ordinaryPathDone } from "./AdvancedSheet";
 
 /**
  * « Aller plus loin », partie « Évolutions poussées » : sans tirage de saison (RJ-03), les
- * douze évolutions comptent, dans tous les mondes. Avant, la saison en endormait trois (« / 9 »).
+ * quinze évolutions comptent, dans tous les mondes. Avant, la saison en endormait trois (« / 9 »).
  */
 const SEASON = 1_800_000_000_000;
 const NOW = SEASON + 20 * DAY_MS;
@@ -44,15 +44,15 @@ function evolutionCount(state: PlayerState, lang: Lang): string {
   return line?.[1] ?? "";
 }
 
-describe("« Aller plus loin » compte les douze évolutions (RJ-03)", () => {
-  it("dans tous les mondes, le compte est sur douze", () => {
+describe("« Aller plus loin » compte les quinze évolutions (RJ-03)", () => {
+  it("dans tous les mondes, le compte est sur quinze", () => {
     for (const worldSeed of [0, 1, 7, 27, 40]) {
-      expect(evolutionCount(player(worldSeed), "fr")).toBe("Au-delà du niveau 5 : 3 / 12");
+      expect(evolutionCount(player(worldSeed), "fr")).toBe("Au-delà du niveau 5 : 3 / 15");
     }
   });
 
   it("en anglais aussi", () => {
-    expect(evolutionCount(player(27), "en")).toBe("Beyond level 5: 3 / 12");
+    expect(evolutionCount(player(27), "en")).toBe("Beyond level 5: 3 / 15");
   });
 });
 

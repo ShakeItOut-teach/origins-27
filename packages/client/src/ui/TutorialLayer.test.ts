@@ -17,7 +17,9 @@ describe("le cadre du tuto sur la cellule (C-04)", () => {
   it("vise le canevas de la cellule dessinée, qui existe bien", () => {
     expect(canvas).toContain('className="lens-canvas"');
     expect(css).toMatch(/\.lens \[data-tuto-ring\]:not\(\.lens-canvas\) \{/);
-    expect(css).toMatch(/\.lens-canvas\[data-tuto-ring\] \{[^}]*--tuto-hand-top: 58%;/);
+    expect(css).toMatch(
+      /\.lens-canvas\[data-tuto-ring\] \{[^}]*--tuto-guide-top: calc\(58% - 7px\);/,
+    );
   });
 
   it("ne vise plus la gravure retirée", () => {

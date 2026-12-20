@@ -19,6 +19,7 @@ export const enTroops = {
   "missing.hunt": "earned by hunting or raiding",
   "missing.eaten": "your daughter cells eat all you make",
   "missing.idle": "nothing makes it for now",
+  "missing.build": "build to make it: {o}",
   "hunt.strikeHint": "Your group has reached the prey",
   "action.hunt": "Hunt",
   "action.strike": "Tap the prey.",

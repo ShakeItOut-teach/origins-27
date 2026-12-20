@@ -377,26 +377,27 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 - Une apparition dure 0,2 à 0,35 s. Rien ne rebondit, rien ne clignote, rien ne grossit.
 - **Chaque effet a sa durée et sa courbe** (ADR 0064), en jetons dans `tokens.css` :
 
-  | Effet                            | Durée  | Jeton               | Ce qu'on voit                                                                                           |
-  | -------------------------------- | ------ | ------------------- | ------------------------------------------------------------------------------------------------------- |
-  | Toucher un bouton                | 0,1 s  | `--dur-press`       | il descend d'un point                                                                                   |
-  | Une fiche, une note qui apparaît | 0,3 s  | `--dur-appear`      | elle monte de 8 points en paraissant                                                                    |
-  | Un niveau qui monte              | 0,9 s  | `--dur-level`       | l'étiquette part d'un cran plus haut et se repose, sans anneau ni couleur qui passe                     |
-  | Une attaque reçue                | 0,42 s | `--dur-hit`         | la planche bouge de 3 points, une fois, cerclée de corail                                               |
-  | Un coffre qui s'ouvre            | 0,85 s | `--dur-chest`       | le chapeau se soulève, puis les gains montent un par un (jusqu'au lot Héros et coffres)                 |
-  | Une victoire                     | 1,2 s  | `--dur-victory`     | la note paraît, bordée de son seul filet vert, puis le texte paraît                                     |
-  | Le cadre d'un tuto qui respire   | 1,6 s  | `--dur-tuto-breath` | le cadre du tuto pâlit puis revient, sans fin, sans grossir (ADR 0092)                                  |
-  | La cellule touchée qui frissonne | 0,7 s  | `--dur-shiver`      | elle penche de 2° d'un côté, puis de l'autre, et se repose, une fois (ADR 0140)                         |
-  | Un organite qui flotte           | 6,5 s  | `--dur-float`       | sa gravure glisse de 2 points et tourne d'un degré, chacun à son rythme, sans fin (ADR 0140)            |
-  | L'anneau du prochain pas         | 1,8 s  | `--dur-aim`         | l'anneau signature de l'organite visé pâlit puis revient, sans fin (ADR 0140)                           |
-  | Des cils qui battent             | 0,42 s | `--dur-beat`        | une couronne de cils d'une cellule fille bascule de 9°, et revient (ADR 0107)                           |
-  | Un coup de fouet ou de patte     | 0,9 s  | `--dur-stroke`      | un flagelle, une queue, une patte bat de 12° d'un côté puis de l'autre                                  |
-  | Un balancement lent              | 1,6 s  | `--dur-sway`        | un bras, une proie tenue, une rame se balance de 7°                                                     |
-  | Une dérive                       | 3,2 s  | `--dur-drift`       | la cellule fille qui flotte monte d'un point et demi, puis redescend                                    |
-  | Un tour complet                  | 16 s   | `--dur-spin`        | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                         |
-  | Le choc, sur la carte            | 1,6 s  | `--dur-clash`       | le groupe pousse deux fois de 8 points vers sa cible, puis reprend son souffle, tant que dure le combat |
-  | Une perte qui s'efface           | 0,9 s  | `--dur-loss`        | la silhouette d'une sorte perdue au combat pâlit jusqu'à disparaître                                    |
-  | Une image d'un récit             | 6 s    | `--dur-story`       | sa barre se remplit le temps de la lire, puis l'image suivante vient (ADR 0144)                         |
+  | Effet                            | Durée  | Jeton               | Ce qu'on voit                                                                                                                                   |
+  | -------------------------------- | ------ | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Toucher un bouton                | 0,1 s  | `--dur-press`       | il descend d'un point                                                                                                                           |
+  | Une fiche, une note qui apparaît | 0,3 s  | `--dur-appear`      | elle monte de 8 points en paraissant                                                                                                            |
+  | Un niveau qui monte              | 0,9 s  | `--dur-level`       | l'étiquette part d'un cran plus haut et se repose, sans anneau ni couleur qui passe                                                             |
+  | Une attaque reçue                | 0,42 s | `--dur-hit`         | la planche bouge de 3 points, une fois, cerclée de corail                                                                                       |
+  | Un coffre qui s'ouvre            | 0,85 s | `--dur-chest`       | le chapeau se soulève, puis les gains montent un par un (jusqu'au lot Héros et coffres)                                                         |
+  | Une victoire                     | 1,2 s  | `--dur-victory`     | la note paraît, bordée de son seul filet vert, puis le texte paraît                                                                             |
+  | Le cadre d'un tuto qui respire   | 1,6 s  | `--dur-tuto-breath` | le cadre du tuto pâlit puis revient, sans fin, sans grossir (ADR 0092)                                                                          |
+  | Le guide d’un tuto touché        | 0,7 s  | `--dur-tuto-swim`   | la petite bactérie gravée bat du flagelle de 12° d’un côté puis de l’autre et file en pâlissant ; trois bulles montent derrière elle (ADR 0137) |
+  | La cellule touchée qui frissonne | 0,7 s  | `--dur-shiver`      | elle penche de 2° d'un côté, puis de l'autre, et se repose, une fois (ADR 0140)                                                                 |
+  | Un organite qui flotte           | 6,5 s  | `--dur-float`       | sa gravure glisse de 2 points et tourne d'un degré, chacun à son rythme, sans fin (ADR 0140)                                                    |
+  | L'anneau du prochain pas         | 1,8 s  | `--dur-aim`         | l'anneau signature de l'organite visé pâlit puis revient, sans fin (ADR 0140)                                                                   |
+  | Des cils qui battent             | 0,42 s | `--dur-beat`        | une couronne de cils d'une cellule fille bascule de 9°, et revient (ADR 0107)                                                                   |
+  | Un coup de fouet ou de patte     | 0,9 s  | `--dur-stroke`      | un flagelle, une queue, une patte bat de 12° d'un côté puis de l'autre                                                                          |
+  | Un balancement lent              | 1,6 s  | `--dur-sway`        | un bras, une proie tenue, une rame se balance de 7°                                                                                             |
+  | Une dérive                       | 3,2 s  | `--dur-drift`       | la cellule fille qui flotte monte d'un point et demi, puis redescend                                                                            |
+  | Un tour complet                  | 16 s   | `--dur-spin`        | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                                                                 |
+  | Le choc, sur la carte            | 1,6 s  | `--dur-clash`       | le groupe pousse deux fois de 8 points vers sa cible, puis reprend son souffle, tant que dure le combat                                         |
+  | Une perte qui s'efface           | 0,9 s  | `--dur-loss`        | la silhouette d'une sorte perdue au combat pâlit jusqu'à disparaître                                                                            |
+  | Une image d'un récit             | 6 s    | `--dur-story`       | sa barre se remplit le temps de la lire, puis l'image suivante vient (ADR 0144)                                                                 |
 
   Quatre courbes : `--ease-enter` (ce qui arrive), `--ease-natural` (ce qui vit),
   `--ease-precise` (ce qui frappe), `--ease-steady` (ce qui tourne sans fin, à vitesse égale). Les effets sont rangés dans

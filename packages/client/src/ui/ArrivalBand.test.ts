@@ -69,6 +69,7 @@ function tabPage(place: Place, arrival: OrganelleId | null): string {
       feeds: { news: nothing, politics: nothing, chat: nothing },
       incoming: nothing,
       onOrder: () => true,
+      send: () => ({ ok: false as const, error: "locked" as const }),
       onOpenStore: () => undefined,
       onOpenOrganelle: () => undefined,
       stock: nothing,
@@ -125,7 +126,7 @@ function ruleOf(css: string, selector: string): string {
 }
 
 describe("le « ? » de l'aide ouvert sous le bandeau d'arrivée (F-10)", () => {
-  it.each(["cell", "genes", "companion"] as const)(
+  it.each(["genes", "companion"] as const)(
     "%s : la phrase de l'aide suit le bandeau, dans la même tête de page",
     (part) => {
       const base = player();
@@ -157,6 +158,35 @@ describe("le « ? » de l'aide ouvert sous le bandeau d'arrivée (F-10)", () => 
       expect(head.indexOf('data-testid="help-fold-text"')).toBeGreaterThan(at);
     },
   );
+
+  it("cell : le « ? » de la légende suit le bandeau, dans la même tête de page (G-60)", () => {
+    const base = player();
+    const state = { ...base, organelles: { ...base.organelles, plasmid: 1 } };
+    const band = createElement(ArrivalBand, {
+      state,
+      lang: "fr",
+      id: "plasmid",
+      onOpen: () => undefined,
+      overMap: false,
+    });
+    const html = renderToStaticMarkup(
+      createElement(
+        PageArrival.Provider,
+        { value: band },
+        createElement(ResearchView, {
+          state,
+          lang: "fr",
+          part: "cell",
+          families: false,
+          onOrder: () => undefined,
+          onOpenStore: () => undefined,
+        }),
+      ),
+    );
+    const start = html.indexOf('<div class="research-head');
+    const head = html.slice(start, html.indexOf('data-testid="legend-open"', start));
+    expect(head).toContain('data-testid="building-arrival"');
+  });
 
   it("la tête passe à la ligne : la phrase prend toute la largeur, sous le bandeau, sans l'écraser", () => {
     expect(ruleOf(researchCss, ".research-head")).toContain("flex-wrap: wrap");

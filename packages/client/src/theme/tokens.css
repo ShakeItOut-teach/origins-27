@@ -165,8 +165,11 @@
   --touch: 48px;
   /* Le grain du papier n'existe plus (ADR 0138) : vide, pour les feuilles de la lame (lot 1). */
   --paper-grain: none;
-  /* La petite main du tuto, le doigt en haut : une forme, sans couleur (ADR 0092). */
-  --tuto-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10.2 2.2c0-.9.7-1.6 1.6-1.6s1.6.7 1.6 1.6v8.3c.2-.9 1-1.5 1.9-1.4.9.1 1.5.8 1.5 1.7v.6c.3-.7 1-1.1 1.8-1 .9.1 1.5.8 1.5 1.7v.8c.3-.5.9-.8 1.5-.7.8.1 1.4.8 1.4 1.6V17c0 3.6-2.9 6.4-6.4 6.4h-1.7c-2.2 0-4.2-1.1-5.4-2.9L3.4 15.6c-.5-.8-.3-1.8.5-2.3.8-.5 1.8-.3 2.3.4l2.1 2.6c.6.7 1.9.3 1.9-.6z'/%3E%3C/svg%3E");
+  /* Le guide du tuto (ADR 0137) : une petite bactérie gravée, la tête en haut à gauche, ses cils
+     et son flagelle ; une forme, sans couleur. Son détour de papier, plein, la fait lire partout. */
+  --tuto-guide: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-linecap='round'%3E%3Cg transform='rotate(-35 16 16)'%3E%3Crect x='12.6' y='1.6' width='6.8' height='15.4' rx='3.4' stroke-width='1.6'/%3E%3Cpath d='M17.4 5.2v8.4M15.6 6.6v5.6' stroke-width='.8'/%3E%3Cpath d='M12.4 5.2l-1.9-.9M12.4 8.9h-2.1M12.4 12.6l-1.9.9M19.6 5.2l1.9-.9M19.6 8.9h2.1M19.6 12.6l1.9.9' stroke-width='.9'/%3E%3Cpath d='M16 17.2c-2.4 2 2.4 3.3 0 5.3s2.4 3.3 0 5.3' stroke-width='1.4'/%3E%3C/g%3E%3C/svg%3E");
+  --tuto-guide-halo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-linecap='round'%3E%3Cg transform='rotate(-35 16 16)'%3E%3Crect x='11.2' y='.2' width='9.6' height='18.2' rx='4.8' fill='black' stroke='none'/%3E%3Cpath d='M12.4 5.2l-1.9-.9M12.4 8.9h-2.1M12.4 12.6l-1.9.9M19.6 5.2l1.9-.9M19.6 8.9h2.1M19.6 12.6l1.9.9' stroke-width='2.8'/%3E%3Cpath d='M16 17.2c-2.4 2 2.4 3.3 0 5.3s2.4 3.3 0 5.3' stroke-width='3.6'/%3E%3C/g%3E%3C/svg%3E");
+  --tuto-guide-size: 40px;
   /* Le mouvement (charte, § 8) : des durées et des courbes, une par effet. Rien ne rebondit,
      rien ne clignote. « Réduire les animations » les coupe toutes. */
   --dur-press: 0.1s; /* toucher un bouton */
@@ -176,6 +179,7 @@
   --dur-chest: 0.85s; /* un coffre qui s'ouvre */
   --dur-victory: 1.2s; /* une victoire, une évolution exprimée */
   --dur-tuto-breath: 1.6s; /* le cadre du tuto qui respire, aller puis retour (ADR 0092) */
+  --dur-tuto-swim: 0.7s; /* le guide du tuto touché, qui file en laissant trois bulles (ADR 0137) */
   --dur-shiver: 0.7s; /* votre cellule touchée qui frissonne (ADR 0140) */
   --dur-float: 6.5s; /* un organite qui flotte dans l’eau de la lame (ADR 0140) */
   --dur-aim: 1.8s; /* l’anneau du prochain pas qui respire (ADR 0140) */
@@ -239,9 +243,9 @@
   /* Les tutos (ADR 0068) : « À savoir », devant les fiches et le choix
      d'une mutation qu'ils montrent, derrière la page de titre. */
   --layer-tuto: 70;
-  /* La petite main du tuto, devant le bouton qu'elle montre seulement : elle passe sous l'en-tête
+  /* Le guide du tuto, devant le bouton qu'il montre seulement : il passe sous l'en-tête
      et les onglets quand la page défile (ADR 0092). */
-  --layer-tuto-hand: 1;
+  --layer-tuto-guide: 1;
   /* La fiche d'une recherche, collée en bas de l'écran, devant l'arbre qui défile dessous
      (ui/TreeDetail.css, ADR 0085). */
   --layer-tree-detail: 2;
@@ -258,4 +262,8 @@
   /* La hauteur de l'en-tête, avant qu'elle soit mesurée (game/useRoom.ts) : la ligne de la zone
      et des boutons, puis une ligne de pastilles. */
   --counters-room: calc(max(var(--space-2), env(safe-area-inset-top)) + 44px + 41px);
+  /* Le seul flou permis hors du lavis (G-30) : le héros pas encore découvert, en noir, dont on
+     devine à peine la forme (ui/Heroes.css). « Un flou très fort et le héros en noir, on décrit
+     a peine la futur forme pour le héros non decouvert » (propriétaire, 20/12/2026). */
+  --hero-unknown-blur: 5px;
 }

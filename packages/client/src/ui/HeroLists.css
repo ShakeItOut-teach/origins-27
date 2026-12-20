@@ -1,0 +1,296 @@
+/*
+ * Les coffres, les tâches du jour et la collection de l'onglet Héros (ADR 0139). Des lignes
+ * séparées par un filet, des boutons de 48 px, des chiffres en Plex Mono.
+ */
+.hero-chests,
+.hero-collection,
+.hero-tasks,
+.hero-team {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.hero-chest-head {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+/* Les coffres qui attendent : la capsule, puis leur nombre, en grand. */
+.hero-chest-count {
+  color: var(--gold);
+  font-size: var(--font-size-5);
+}
+
+.hero-chest-capsule {
+  flex: none;
+  width: calc(var(--touch) * 2);
+  height: auto;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.hero-actions .button {
+  display: inline-flex;
+  flex: 1 1 140px;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Le garanti : la rosette, la rareté promise, dans combien de coffres ; dix crans. */
+.hero-guaranteed {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--font-size-2);
+}
+
+.hero-guaranteed-row {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.hero-ticks {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: var(--space-1);
+}
+
+.hero-ticks i {
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--empty);
+}
+
+.hero-ticks i.is-done {
+  background: var(--accent);
+}
+
+/* Ce qu'un coffre peut donner : fermé par défaut, ouvert d'un toucher. */
+.hero-chances summary {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--touch);
+  color: var(--text);
+  font-size: var(--font-size-3);
+  cursor: pointer;
+}
+
+.hero-chances table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-2);
+}
+
+.hero-chances th,
+.hero-chances td {
+  padding: var(--space-2) 0;
+  border-bottom: var(--line);
+  text-align: right;
+  font-weight: 400;
+}
+
+.hero-chances thead th {
+  color: var(--text-soft);
+  font-size: var(--font-size-1);
+}
+
+.hero-chances tbody th {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  text-align: left;
+}
+
+.hero-chances td {
+  font-family: var(--font-number);
+}
+
+.hero-dot {
+  display: inline-block;
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: 50%;
+  background: var(--rarity);
+}
+
+/* Une tâche du jour : ce qu'il faut faire, sa jauge, son coffre. */
+.hero-task {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-bottom: var(--line);
+}
+
+.hero-task-text {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  font-size: var(--font-size-2);
+}
+
+.hero-task-text strong {
+  font-weight: 400;
+  font-size: var(--font-size-3);
+}
+
+.hero-task-count {
+  color: var(--text-soft);
+  font-family: var(--font-number);
+}
+
+.hero-gauge {
+  display: block;
+  height: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--empty);
+}
+
+.hero-gauge span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+}
+
+/* Le titre des quêtes à gauche, le temps avant les suivantes à droite. */
+.hero-tasks-head {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-soft);
+}
+
+.hero-tasks-head .fact {
+  flex: none;
+  white-space: nowrap;
+}
+
+.hero-bonus-chest {
+  color: var(--gold);
+}
+
+.hero-task-taken,
+.hero-task-chest,
+.hero-taken,
+.hero-placed {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.hero-task-chest {
+  color: var(--gold);
+  font-family: var(--font-number);
+}
+
+.button.hero-take {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+}
+
+.hero-taken {
+  flex-wrap: wrap;
+  margin: 0;
+  color: var(--green);
+}
+
+.hero-taken-res {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  color: var(--text);
+  font-family: var(--font-number);
+}
+
+/* La collection : une rareté par rangée de cartes. */
+.hero-shelf {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.hero-shelf-head {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.hero-shelf-head span {
+  margin-left: auto;
+  font-family: var(--font-number);
+  letter-spacing: 0;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-card {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--space-3) var(--space-2);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--font-size-1);
+  text-align: center;
+  cursor: pointer;
+}
+
+.hero-card .hero-medal {
+  width: calc(var(--touch) * 1.4);
+  height: calc(var(--touch) * 1.4);
+}
+
+.hero-card strong {
+  font-size: var(--font-size-2);
+}
+
+.hero-card > span {
+  color: var(--text-soft);
+}
+
+.hero-card-fact {
+  justify-content: center;
+  color: var(--text-soft);
+  font-size: var(--font-size-1);
+}
+
+.hero-card.is-unknown {
+  border-style: dashed;
+  background: transparent;
+}
+
+@media (min-width: 768px) {
+  .hero-places {
+    grid-template-columns: repeat(2, minmax(0, 280px));
+  }
+
+  .hero-grid {
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  }
+}

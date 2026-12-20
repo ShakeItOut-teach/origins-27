@@ -3,7 +3,7 @@ import type { Heroes, PlayerState } from "@o27/core";
 import { HEROES } from "@o27/data";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { collectRewards, heroPreview, nextHeroOrder } from "./heroes";
+import { collectRewards, nextHeroOrder } from "./heroes";
 
 const T0 = 1_800_000_000_000;
 const OWN = { level: 1, stars: 0, absorbed: 0 };
@@ -24,9 +24,18 @@ describe("ce que le robot fait de ses héros (ADR 0135)", () => {
     expect(nextHeroOrder(at(0, { chests: 3 }))).toEqual({ type: "openHeroChest", count: 3 });
   });
 
+  it("un nouveau joueur a un héros d'attaque dès les Communs : la Limule mène l'attaque (ADR 0139)", () => {
+    const owned = { "heros-limule": OWN, "heros-ammonite": OWN };
+    expect(nextHeroOrder(at(0, { owned }))).toEqual({
+      type: "assignHero",
+      slot: "offense",
+      hero: "heros-limule",
+    });
+  });
+
   it("il place son héros le plus fort, jamais un héros de mouvement", () => {
     const owned = {
-      "heros-limule": OWN,
+      "heros-bothriolepis": OWN,
       "heros-ammonite": { level: 5, stars: 0, absorbed: 0 },
       // Plus fort que tous, mais de mouvement : le robot se bat, il ne le place pas.
       "heros-ichtyosaure": { level: 20, stars: 3, absorbed: 0 },
@@ -51,8 +60,8 @@ describe("ce que le robot fait de ses héros (ADR 0135)", () => {
   });
 
   it("avec l'ambre, il fait monter le héros offensif d'abord, puis le défensif", () => {
-    const owned = { "heros-helicoprion": OWN, "heros-limule": OWN };
-    const placed = { owned, offense: "heros-helicoprion", defense: "heros-limule" } as const;
+    const owned = { "heros-helicoprion": OWN, "heros-bothriolepis": OWN };
+    const placed = { owned, offense: "heros-helicoprion", defense: "heros-bothriolepis" } as const;
     const cost = HEROES.rarities.rare.amberPerLevel;
     expect(nextHeroOrder(at(4, { ...placed, amber: cost }))).toEqual({
       type: "levelUpHero",
@@ -61,21 +70,16 @@ describe("ce que le robot fait de ses héros (ADR 0135)", () => {
     // Pas assez pour l'offensif : le défensif, moins cher, passe.
     expect(nextHeroOrder(at(4, { ...placed, amber: cost - 1 }))).toEqual({
       type: "levelUpHero",
-      hero: "heros-limule",
+      hero: "heros-bothriolepis",
     });
     // Avant le palier du contenu, il garde son ambre.
     expect(nextHeroOrder(at(HEROES.growTier - 1, { ...placed, amber: cost }))).toBeNull();
-  });
-
-  it("les ordres des héros passent par l'aperçu, les autres non (ADR 0077)", () => {
-    expect(heroPreview({ type: "openHeroChest", count: 1 })).toBe(true);
-    expect(heroPreview({ type: "harvest", taps: 1 })).toBe(false);
   });
 });
 
 describe("ce que le robot ramasse à chaque connexion", () => {
   it("coffres de récompense, quêtes faites, puis héros ; il s'arrête au premier refus", () => {
-    let state = at(0, { chests: 2, owned: { "heros-limule": OWN } });
+    let state = at(0, { chests: 2, owned: { "heros-bothriolepis": OWN } });
     const sent: Order[] = [];
     collectRewards(
       () => state,
@@ -88,7 +92,7 @@ describe("ce que le robot ramasse à chaque connexion", () => {
       },
     );
     expect(sent[0]).toEqual({ type: "openHeroChest", count: 2 });
-    expect(sent[1]).toEqual({ type: "assignHero", slot: "defense", hero: "heros-limule" });
+    expect(sent[1]).toEqual({ type: "assignHero", slot: "defense", hero: "heros-bothriolepis" });
     expect(sent).toHaveLength(2);
   });
 });

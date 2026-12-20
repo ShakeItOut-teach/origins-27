@@ -1,0 +1,143 @@
+import { chestChances, chestsToGuaranteed } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { HEROES } from "@o27/data";
+import type { TextKey } from "@o27/data";
+import type { ChestLoot } from "../game/chestLoot";
+import { chancesHeadFacts, chestsFact, guaranteedFacts } from "../game/heroFacts";
+import { capsuleImage, chancePercent, rarityName } from "../game/heroView";
+import { noteGesture } from "../game/gestures";
+import { translate } from "../game/text";
+import type { Lang } from "../game/text";
+import { isVisible } from "../game/unlock";
+import { FactView } from "./FactView";
+import { HeroTasks } from "./HeroTasks";
+import { LineIcon } from "./LineIcon";
+
+interface Props {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  /** Ouvre ce nombre de coffres : les capsules se montrent ensuite une à une. */
+  readonly onOpen: (count: number) => void;
+  readonly onClaim: (index: number) => ChestLoot | null;
+  readonly taken: ChestLoot | null;
+}
+
+/**
+ * Les garantis : le Peu commun ou mieux, avec ses dix crans sur le centième, puis le Légendaire
+ * ou mieux. Une rosette, la rareté promise et dans combien de coffres au plus (G-60).
+ */
+function Guaranteed({ state, lang }: Pick<Props, "state" | "lang">) {
+  const facts = guaranteedFacts(lang, state.heroes);
+  const left = chestsToGuaranteed(state.heroes);
+  const filled = Math.floor(((HEROES.guaranteedEvery - left) * 10) / HEROES.guaranteedEvery);
+  return (
+    <div className="hero-guaranteed">
+      {facts.map((fact, index) => (
+        <div key={fact.label} className="hero-guaranteed-row">
+          <FactView fact={fact} testId="hero-guaranteed" />
+          {index === 0 && state.heroes.arrival === 0 && (
+            <span className="hero-ticks" aria-hidden>
+              {Array.from({ length: 10 }, (_, tick) => (
+                <i key={tick} className={tick < filled ? "is-done" : undefined} />
+              ))}
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Ce qu'un coffre ordinaire peut donner, rareté par rareté, avec les vraies chances. */
+function Chances({ lang }: { readonly lang: Lang }) {
+  const t = (key: TextKey): string => translate(lang, key);
+  const head = chancesHeadFacts(lang);
+  return (
+    <details
+      className="hero-chances"
+      onToggle={(event) => {
+        if (event.currentTarget.open) noteGesture("heroChances");
+      }}
+    >
+      <summary aria-label={t("hero.chances")}>
+        <LineIcon name="list" size={20} />
+      </summary>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" />
+            <th scope="col">
+              <FactView fact={head.whole} />
+            </th>
+            <th scope="col">
+              <FactView fact={head.cells} />
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {[...chestChances()].reverse().map((chance) => (
+            <tr key={chance.rarity}>
+              <th scope="row">
+                <i className={`hero-dot rarity-${chance.rarity}`} aria-hidden />
+                {rarityName(lang, chance.rarity)}
+              </th>
+              <td>{chancePercent(lang, chance.wholePpm)}</td>
+              <td>{chancePercent(lang, chance.cellsPpm)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
+
+/**
+ * Les coffres (ADR 0139), sous l'équipe : combien attendent, les ouvrir, les garantis, les
+ * chances, puis les quêtes du jour qui en donnent. Ouvrir montre les capsules d'œufs une à une.
+ */
+export function HeroChests(props: Props) {
+  const { state, lang } = props;
+  const t = (key: TextKey): string => translate(lang, key);
+  const chests = state.heroes.chests;
+  const batch = Math.min(chests, HEROES.openAtOnce);
+  const quests = isVisible("dailyQuests", state.tier);
+  return (
+    <section className="hero-chests" data-testid="hero-chests">
+      <div className="hero-chest-head">
+        {chests > 0 && <img className="hero-chest-capsule" src={capsuleImage(false)} alt="" />}
+        <FactView fact={chestsFact(lang, chests)} className="hero-chest-count" />
+      </div>
+      {chests > 0 && (
+        <div className="hero-actions">
+          <button
+            type="button"
+            className="button"
+            data-testid="hero-open-one"
+            onClick={() => {
+              props.onOpen(1);
+            }}
+          >
+            {t("hero.openOne")}
+          </button>
+          {batch > 1 && (
+            <button
+              type="button"
+              className="button button-quiet"
+              data-testid="hero-open-many"
+              onClick={() => {
+                props.onOpen(batch);
+              }}
+            >
+              {t("hero.openMany").replace("{n}", String(batch))}
+            </button>
+          )}
+        </div>
+      )}
+      <Guaranteed state={state} lang={lang} />
+      <Chances lang={lang} />
+      {quests && (
+        <HeroTasks state={state} lang={lang} onClaim={props.onClaim} taken={props.taken} />
+      )}
+    </section>
+  );
+}

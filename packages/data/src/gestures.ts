@@ -61,6 +61,14 @@ import { UPDATE_GESTURES } from "./updates";
  * `tournamentMeeting` : une rencontre du joueur ouverte, combat par combat (ADR 0111).
  * `geneGrid` : la grille des gènes ouverte ; `geneRowConfirm` : la confirmation d’une ligne de gènes
  * montrée ; `geneTraitsSwap` : les deux traits croisés avant de prendre ses gènes (ADR 0112).
+ * L'onglet Héros (ADR 0139) : `rubTeam`, `rubChests`, `rubCollection`, ses trois vues ;
+ * `heroSheet`, la fiche d'un héros ouverte ; `heroCapsule`, une capsule d'œufs ouverte d'un toucher ;
+ * `heroChain`, les capsules suivantes ouvertes à la suite ; `heroChances`, « Ce qu'un coffre peut
+ * donner » déplié ; `heroDevourPreview`, l'aperçu avant et après de dévorer montré. Ouvrir, placer,
+ * monter et dévorer sont comptés par le serveur, ordre par ordre (`noter_ordre`, `noter_heros`).
+ * La légende du « ? » ouverte (G-60) : `legendHeroes` (la page des héros), `legendCollection`,
+ * `legendHeroSheet` (la fiche d’un héros), `legendCapsule` (un coffre ouvert), `legendResearch`
+ * (une recherche).
  * La lame de la Cellule (ADR 0134) : `slideArrange`, le mode Arranger ouvert ; `slideMove`, un
  * organite déplacé (glissé, posé sur une place libre ou aux flèches) ; `slideWash`, le lavis d'un
  * organite changé ; `slideStain`, le fond de la lame changé ; `cellTable`, la vue Tableau ouverte ;
@@ -152,6 +160,19 @@ export const GESTURES = [
   "geneGrid",
   "geneRowConfirm",
   "geneTraitsSwap",
+  "rubTeam",
+  "rubChests",
+  "rubCollection",
+  "heroSheet",
+  "heroCapsule",
+  "heroChain",
+  "heroChances",
+  "heroDevourPreview",
+  "legendHeroes",
+  "legendCollection",
+  "legendHeroSheet",
+  "legendCapsule",
+  "legendResearch",
   "slideArrange",
   "slideMove",
   "slideWash",

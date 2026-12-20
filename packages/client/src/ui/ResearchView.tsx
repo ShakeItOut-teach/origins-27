@@ -45,23 +45,34 @@ export function ResearchView({ state, lang, part, families, onOrder, onOpenStore
   return (
     <section className="research" data-testid="research-view">
       <div className="research-body" data-testid={`research-${part}`}>
-        <div className="research-head">
-          <PageHead title={t(`research.title.${part}`)} />
-          {help !== null && (
-            <HelpFold
-              lang={lang}
-              text={tutorialText(t(help.text), t)}
-              open={shownHelp === part}
-              onToggle={() => {
-                setHelpOpen(toggleHelp(shownHelp, part));
-              }}
-              id={helpId}
-              gesture={help.gesture}
-            />
-          )}
-        </div>
+        {part !== "cell" && (
+          <div className="research-head">
+            <PageHead title={t(`research.title.${part}`)} />
+            {help !== null && (
+              <HelpFold
+                lang={lang}
+                text={tutorialText(t(help.text), t)}
+                open={shownHelp === part}
+                onToggle={() => {
+                  setHelpOpen(toggleHelp(shownHelp, part));
+                }}
+                id={helpId}
+                gesture={help.gesture}
+              />
+            )}
+          </div>
+        )}
         {part === "cell" && (
-          <EvolutionPanel state={state} lang={lang} onOrder={onOrder} onOpenStore={onOpenStore} />
+          <EvolutionPanel
+            state={state}
+            lang={lang}
+            onOrder={onOrder}
+            onOpenStore={onOpenStore}
+            title={t("research.title.cell")}
+            help={
+              help === null ? null : { text: tutorialText(t(help.text), t), gesture: help.gesture }
+            }
+          />
         )}
         {part === "troops" && (
           <>

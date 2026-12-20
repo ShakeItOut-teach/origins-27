@@ -135,8 +135,10 @@ function opensChapter(tutorial: Tutorial): boolean {
 }
 
 /**
- * Le tuto qui commence maintenant, ou aucun. Le premier tuto du chapitre ouvert commence tout
- * de suite ; les autres attendent `TUTORIAL_GAP_MS` après `since` (la fin du dernier tuto, ou
+ * Le tuto qui commence maintenant, ou aucun. Toujours dans l'ordre de la table, rangée par
+ * chapitre : jamais un chapitre à rebours, même quand le palier suivant s'ouvre avant que les
+ * tutos du chapitre d'avant soient faits. Le premier tuto du chapitre ouvert commence tout de
+ * suite ; les autres attendent `TUTORIAL_GAP_MS` après `since` (la fin du dernier tuto, ou
  * l'ouverture du jeu). Un tuto que `canStart` refuse (un endroit qui n'existe pas pour ce
  * joueur, l'alliance sans alliance) attend son heure sans bloquer les suivants.
  */
@@ -148,14 +150,10 @@ export function nextTutorial(input: {
   readonly canStart?: (tutorial: Tutorial) => boolean;
 }): Tutorial | null {
   const canStart = input.canStart ?? (() => true);
-  const pending = pendingTutorials(input.tier, input.memory);
-  const fresh = pending.find(
-    (tutorial) =>
-      tutorialChapter(tutorial) === input.tier && opensChapter(tutorial) && canStart(tutorial),
-  );
-  if (fresh !== undefined) return fresh;
-  if (input.now - input.since < TUTORIAL_GAP_MS) return null;
-  return pending.find(canStart) ?? null;
+  const first = pendingTutorials(input.tier, input.memory).find(canStart);
+  if (first === undefined) return null;
+  if (tutorialChapter(first) === input.tier && opensChapter(first)) return first;
+  return input.now - input.since < TUTORIAL_GAP_MS ? null : first;
 }
 
 /** Un tuto qui commence. */
@@ -198,6 +196,18 @@ export function touchMark(
   const firstAt = running.firstAt ?? context.now;
   if (taps < (current.step.times ?? 1)) return { ...running, taps, firstAt };
   return { ...running, touched: running.touched + 1, taps: 0, firstAt };
+}
+
+/**
+ * Le dernier toucher n'a pas mené au but (le bouton d'une autre fiche, un ordre refusé) : le tuto
+ * revient à ce geste, à un toucher près de le refaire. `null` s'il n'y a aucun toucher à défaire.
+ */
+export function rewindLastTouch(running: Running): Running | null {
+  if (running.touched === 0) return null;
+  const touches = tutorialOf(running.id).steps.filter((step) => "touch" in step);
+  const last = touches[running.touched - 1];
+  const times = last !== undefined && "touch" in last ? (last.times ?? 1) : 1;
+  return { ...running, touched: running.touched - 1, taps: times - 1 };
 }
 
 /** Une étape « être à un endroit » faite compte aussi comme premier geste. */

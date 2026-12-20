@@ -57,7 +57,7 @@ function leaveAndComeBack(): (OrganelleId | null)[] {
     });
     seen[step] = arrival.id;
     if (step === 0) arrival.touch("wall");
-    if (step === 1) here = { tab: "heroes", rubric: "quests" };
+    if (step === 1) here = { tab: "heroes", rubric: "chests" };
     if (step === 2) here = { tab: "stories", rubric: "defense" };
     if (step < 3) setStep(step + 1);
     return null;

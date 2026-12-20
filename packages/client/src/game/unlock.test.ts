@@ -19,13 +19,20 @@ describe("les ordres permis à chaque palier", () => {
 });
 
 describe("ce que l'écran montre à chaque palier", () => {
-  it("palier 0 : la cellule et le sucre, rien d'autre", () => {
-    expect(visibleElements(0).sort()).toEqual(["cell", "sugarCounter"]);
+  it("palier 0 : la cellule, le sucre et les héros des coffres d'arrivée (ADR 0139)", () => {
+    expect(visibleElements(0).sort()).toEqual(["cell", "heroes", "sugarCounter"]);
   });
 
   it("palier 1 : s'ajoutent les emplacements, la production et le chantier", () => {
     expect(visibleElements(1).sort()).toEqual(
-      ["buildSlots", "cell", "constructionTimer", "productionRate", "sugarCounter"].sort(),
+      [
+        "buildSlots",
+        "cell",
+        "constructionTimer",
+        "heroes",
+        "productionRate",
+        "sugarCounter",
+      ].sort(),
     );
   });
 
@@ -37,6 +44,7 @@ describe("ce que l'écran montre à chaque palier", () => {
         "cell",
         "constructionTimer",
         "creatureTraits",
+        "heroes",
         "mutationChoice",
         "productionRate",
         "sugarCounter",

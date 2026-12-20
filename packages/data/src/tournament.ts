@@ -46,8 +46,9 @@ export const TournamentSchema = z
   .strictObject({
     /**
      * Ce que vaut un point de défense d'une lignée, en points d'attaque, en centièmes. Mesuré : à
-     * l'APEX, une armée frappe environ trois fois et demie plus fort qu'elle ne tient ; la défense
-     * est rare, elle vaut plus. À valeur égale, la meilleure lignée change d'une armée à l'autre.
+     * l'APEX, une armée frappe environ trois fois plus fort qu'elle ne tient (de 2,5 fois pour le
+     * joueur paisible à 3,8 fois pour le grand pilleur, journal du 19/12/2026) ; la défense est
+     * rare, elle vaut plus. À valeur égale, la meilleure lignée change d'une armée à l'autre.
      */
     defenseWeightPercent: z.number().int().min(100).max(1000),
     /**
@@ -103,18 +104,20 @@ export const TournamentSchema = z
 export type Tournament = z.infer<typeof TournamentSchema>;
 
 export const TOURNAMENT: Tournament = TournamentSchema.parse({
-  defenseWeightPercent: 350,
-  // Valeur de chacune : attaque + 3,5 × défense = 230.
+  defenseWeightPercent: 300,
+  // Valeur de chacune : attaque + 3 × défense = 230.
   lineages: {
-    tyrannosaur: { attackPercent: 167, defensePercent: 18 },
-    dromaeosaur: { attackPercent: 132, defensePercent: 28 },
-    brachiosaur: { attackPercent: 55, defensePercent: 50 },
-    triceratops: { attackPercent: 104, defensePercent: 36 },
-    ankylosaur: { attackPercent: 20, defensePercent: 60 },
-    stegosaur: { attackPercent: 55, defensePercent: 50 },
-    parasaurolophus: { attackPercent: 76, defensePercent: 44 },
-    pterosaur: { attackPercent: 90, defensePercent: 40 },
-    earlyBird: { attackPercent: 125, defensePercent: 30 },
+    tyrannosaur: { attackPercent: 176, defensePercent: 18 },
+    dromaeosaur: { attackPercent: 146, defensePercent: 28 },
+    brachiosaur: { attackPercent: 80, defensePercent: 50 },
+    triceratops: { attackPercent: 122, defensePercent: 36 },
+    // 50/60 avant la courbe des évolutions : avec elle, l’armée du grand pilleur faisait gagner
+    // l’ankylosaure contre toutes les autres lignées dans six mondes sur huit (ADR 0145).
+    ankylosaur: { attackPercent: 62, defensePercent: 56 },
+    stegosaur: { attackPercent: 80, defensePercent: 50 },
+    parasaurolophus: { attackPercent: 98, defensePercent: 44 },
+    pterosaur: { attackPercent: 110, defensePercent: 40 },
+    earlyBird: { attackPercent: 140, defensePercent: 30 },
   },
   hero: {
     perGene: 600,

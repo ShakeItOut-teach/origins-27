@@ -69,3 +69,42 @@ describe("la fiche du Noyau dit ce que sa rotation demande, avant de toucher", (
     expect(html).not.toContain('data-testid="missing-buildings"');
   });
 });
+
+describe("un chantier en cours, et la file ne peut pas le prendre", () => {
+  const held = (state: PlayerState, isHeld: boolean): string =>
+    renderToStaticMarkup(
+      createElement(SheetOffer, {
+        state,
+        lang: "fr",
+        id: "cilia",
+        level: state.organelles.cilia,
+        planned: state.organelles.cilia,
+        busy: true,
+        held: isHeld,
+        nextIn: isHeld ? 90_000 : null,
+        capped: false,
+        affordable: true,
+        pinned: true,
+        onGoFurther: () => undefined,
+        onOpen: () => undefined,
+        onAct: () => undefined,
+      }),
+    );
+
+  it("le prix reste dit, le bouton s'éteint, et il ne promet pas une file fermée", () => {
+    setScience(false);
+    const state = { ...player({ cilia: 1, mitochondrion: 3, ribosome: 3 }), tier: 2 };
+    const html = held(state, true);
+    // Avant la file : on dit quand le suivant pourra partir.
+    expect(words(html)).toContain(
+      "Un chantier à la fois\u00A0: le suivant peut commencer dans 1 min 30",
+    );
+    expect(html).toContain('data-testid="sheet-cost-time"');
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*data-testid="sheet-action"[^>]*>Améliorer/);
+    // La file ouverte et libre : le bouton met en file, allumé.
+    const queued = held(state, false);
+    expect(queued).toMatch(/<button[^>]*data-testid="sheet-action"[^>]*>Mettre en file/);
+    expect(queued).not.toMatch(/disabled=""[^>]*data-testid="sheet-action"/);
+    expect(queued).not.toContain("Un chantier à la fois");
+  });
+});

@@ -1,0 +1,166 @@
+import { createPlayer, drawQuests, openHeroChests } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { CHEST_RANKS, HEROES, HERO_IDS } from "@o27/data";
+import type { HeroId } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import type { Fact } from "./facts";
+import {
+  amberMissingFact,
+  bonusChestFact,
+  capsuleFact,
+  cellsRange,
+  chancesHeadFacts,
+  cellsFact,
+  chanceFacts,
+  chestsFact,
+  collectionFact,
+  devourFact,
+  guaranteedFacts,
+  homeLegend,
+  homeNotes,
+  levelFact,
+  renewFact,
+  revealFacts,
+  roleFact,
+  sheetLegend,
+  slotBonusFact,
+  summaryFacts,
+  uniqueFact,
+} from "./heroFacts";
+import { revealsOf, summaryOf } from "./heroReveal";
+import type { Reveal } from "./heroReveal";
+import type { Lang } from "./text";
+
+/**
+ * L'onglet Héros en icônes et en chiffres (G-60) : à l'écran, rien que des icônes, des chiffres
+ * et des noms (héros, raretés) ; chaque phrase gardée pour les lecteurs d'écran ; une légende qui
+ * nomme chaque icône vue une seule fois, et rien de ce qui n'est pas encore débloqué (F-03).
+ */
+
+/** Un chiffre, signé ou non, un pour cent, une durée, ou un compte « 3 / 14 ». */
+const NUMBER = /^[+−]?[\d\s\u00A0\u202F.,/–]*(\u00A0?%|\s?(min|h|j|d|s))*$/;
+
+/** Ouvre les coffres d'arrivée : des héros, des cellules, de quoi remplir chaque écran. */
+function opened(tier: number): { state: PlayerState; reveals: Reveal[] } {
+  const base = createPlayer(7, 0, 1000);
+  const before = { ...base, tier, quests: tier >= 8 ? drawQuests(base, 0) : null };
+  const step = openHeroChests(before, HEROES.openAtOnce);
+  if ("error" in step) throw new Error(step.error);
+  return { state: step.state, reveals: revealsOf(step.events, before.heroes) };
+}
+
+function expectOnlyNumbers(facts: readonly Fact[]): void {
+  for (const fact of facts) {
+    expect(fact.label.trim().length, JSON.stringify(fact)).toBeGreaterThan(0);
+    for (const part of fact.parts) {
+      if (part.text !== undefined) expect(part.text, fact.label).toMatch(NUMBER);
+      if (part.levelShown !== undefined) expect(part.levelShown, fact.label).toMatch(NUMBER);
+    }
+  }
+}
+
+describe("l'onglet Héros en icônes et en chiffres (G-60)", () => {
+  for (const lang of ["fr", "en"] as const satisfies readonly Lang[]) {
+    it(`${lang} : à l'écran, des chiffres ; la phrase entière pour les lecteurs d'écran`, () => {
+      const { state, reveals } = opened(8);
+      const hero = Object.keys(state.heroes.owned)[0] as HeroId;
+      const owned = state.heroes.owned[hero];
+      expect(owned).toBeDefined();
+      if (owned === undefined) return;
+      const facts: Fact[] = [
+        roleFact(lang, hero),
+        levelFact(lang, owned.level),
+        levelFact(lang, owned.level, HEROES.maxLevel),
+        uniqueFact(lang, hero),
+        amberMissingFact(lang, 12, 3),
+        devourFact(lang, hero),
+        ...chanceFacts(lang, hero),
+        collectionFact(lang, 3, HERO_IDS.length),
+        cellsFact(lang, 4, 10),
+        chestsFact(lang, 0),
+        chestsFact(lang, 1),
+        chestsFact(lang, 5),
+        ...guaranteedFacts(lang, state.heroes),
+        bonusChestFact(lang, 2, 3),
+        renewFact(lang, 3_600_000),
+        capsuleFact(lang, 1, 10, true),
+        ...reveals.flatMap((reveal) => revealFacts(lang, reveal)),
+        ...summaryFacts(lang, summaryOf(reveals)),
+      ];
+      const offense = slotBonusFact(lang, hero, owned, "offense");
+      const defense = slotBonusFact(lang, hero, owned, "defense");
+      expect(offense !== null || defense !== null).toBe(true);
+      for (const bonus of [offense, defense]) if (bonus !== null) facts.push(bonus);
+      expectOnlyNumbers(facts);
+    });
+  }
+
+  it("le lot de cellules d'un coffre va du rang courant au rang exceptionnel, lu dans les données", () => {
+    const counts = CHEST_RANKS.map((rank) => HEROES.chestRanks[rank].essences);
+    expect(cellsRange()).toEqual({ min: Math.min(...counts), max: Math.max(...counts) });
+    const { cells } = chancesHeadFacts("fr");
+    expect(cells.parts.at(-1)?.text).toBe(
+      `${String(cellsRange().min)}–${String(cellsRange().max)}`,
+    );
+    expect(cells.label).toContain(String(cellsRange().max));
+  });
+
+  it("le nombre de coffres s'accorde : aucun, un, plusieurs", () => {
+    const labels = [0, 1, 5].map((n) => chestsFact("fr", n).label);
+    expect(new Set(labels).size).toBe(3);
+    expect(labels[2]).toContain("5");
+  });
+
+  it("le garanti nomme sa rareté par son nom, pas par une phrase à l'écran", () => {
+    const { state } = opened(8);
+    for (const fact of guaranteedFacts("fr", state.heroes)) {
+      const [part] = fact.parts;
+      expect(part?.name?.length).toBeGreaterThan(0);
+      expect(part?.icon).toEqual({ kind: "line", name: "guaranteed" });
+    }
+  });
+});
+
+describe("la légende des héros : chaque icône vue, une fois, rien d'avance (F-03, G-04)", () => {
+  it("la page d'arrivée : sans croissance ni quêtes, ni ambre, ni quête dans la légende", () => {
+    const { state } = opened(0);
+    const ids = homeLegend("fr", state, null).map((entry) => entry.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toContain("chest");
+    expect(ids).not.toContain("amber");
+    expect(ids).not.toContain("time");
+    const notes = homeNotes("fr", state);
+    expect(notes.every((note) => note.length > 0 && !note.includes("{"))).toBe(true);
+  });
+
+  it("au palier le plus haut : l'ambre et les quêtes y entrent, chacune une fois", () => {
+    const { state } = opened(8);
+    const entries = homeLegend("fr", state, null);
+    const ids = entries.map((entry) => entry.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids).toContain("amber");
+    expect(ids).toContain("time");
+    expect(entries.every((entry) => entry.text.length > 0)).toBe(true);
+    expect(homeNotes("fr", state).length).toBeGreaterThan(homeNotes("fr", opened(0).state).length);
+  });
+
+  it("la fiche d'un héros : sa légende suit l'étape, sans doublon", () => {
+    const { state } = opened(8);
+    const hero = Object.keys(state.heroes.owned)[0] as HeroId;
+    const missing = HERO_IDS.find((id) => state.heroes.owned[id] === undefined);
+    for (const step of ["hero", "pick", "preview"] as const) {
+      const ids = sheetLegend("fr", state, hero, step, hero).map((entry) => entry.id);
+      expect(new Set(ids).size, step).toBe(ids.length);
+      expect(ids.includes("devour"), step).toBe(true);
+    }
+    expect(missing).toBeDefined();
+    if (missing === undefined) return;
+    const unknown = sheetLegend("fr", state, missing, "hero", null).map((entry) => entry.id);
+    expect(unknown).toContain("heroCells");
+    expect(unknown).not.toContain("devour");
+    // Avant la croissance, ni ambre ni dévorer.
+    const early = sheetLegend("fr", opened(0).state, hero, "hero", null).map((entry) => entry.id);
+    expect(early).not.toContain("amber");
+    expect(early).not.toContain("devour");
+  });
+});

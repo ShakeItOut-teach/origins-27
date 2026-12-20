@@ -7,9 +7,11 @@ import {
   oceanRivals,
   placeOffer,
   playerCell,
+  productionRate,
   tutorialLoot,
   visiblePlaces,
 } from "@o27/core";
+import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { describeTake } from "./community";
 import { createMemoryRepository } from "./memory";
@@ -234,7 +236,7 @@ describe("place dans la goutte", () => {
 
     const back = await handleState(deps, ALICE);
     if (back.status !== "done") throw new Error("état attendu");
-    expect(back.state.version).toBe(31);
+    expect(back.state.version).toBe(32);
     expect(back.state.counters.harvests).toBe(3);
     expect(back.state.worldSeed).toBe(27);
     expect(back.state.slot).toBeGreaterThan(first.state.slot);
@@ -816,8 +818,11 @@ describe("état", () => {
     expect(back.state.organelles.mitochondrion).toBe(1);
     expect(back.absence.elapsedMs).toBe(8 * 3_600_000);
     expect(back.absence.constructionsDone).toEqual([{ organelle: "mitochondrion", level: 1 }]);
-    // La réserve de base plafonne le sucre à 80.
-    expect(back.state.resources.sugar).toBe(80 * MICRO);
+    // La réserve de base plafonne le sucre à 80 ; le premier jour, la réserve de départ garde en
+    // plus sept heures de production de la Centrale (ADR 0141). Huit heures en donnent plus.
+    const night = productionRate(back.state, "sugar") * BALANCE.startReserve.hours * 3_600_000;
+    expect(night).toBeGreaterThan(0);
+    expect(back.state.resources.sugar).toBe(BALANCE.baseStorage.sugar * MICRO + night);
   });
 });
 

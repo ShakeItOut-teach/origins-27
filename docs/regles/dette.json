@@ -6,10 +6,10 @@
       "packages/bots/src/human.ts › harvest": 3,
       "packages/bots/src/human.ts › simulateHuman": 2,
       "packages/bots/src/human.ts › sortie": 7,
-      "packages/bots/src/simulate.ts › simulate": 84,
+      "packages/bots/src/simulate.ts › simulate": 82,
       "packages/client/src/App.tsx › (sans nom)": 1,
       "packages/client/src/App.tsx › App": 72,
-      "packages/client/src/App.tsx › OrganelleSheet": 9,
+      "packages/client/src/App.tsx › OrganelleSheet": 4,
       "packages/client/src/cell/draw.ts › drawScene": 56,
       "packages/client/src/cell/oceanLife.ts › drawOrganism": 2,
       "packages/client/src/cell/oceanLife.ts › drawPredator": 4,
@@ -21,7 +21,7 @@
       "packages/core/src/battle.ts › battleAdvice": 1,
       "packages/core/src/crowd.ts › readCard": 7,
       "packages/core/src/crowd.ts › readPolitics": 6,
-      "packages/core/src/player.ts › deserializeState": 43,
+      "packages/core/src/player.ts › deserializeState": 41,
       "packages/core/src/player.ts › readAlliance": 1,
       "packages/core/src/player.ts › readHunt": 4,
       "packages/core/src/player.ts › readRaid": 7,
@@ -31,18 +31,18 @@
     },
     "C-03/fichier": {
       "packages/bots/src/human.ts": 35,
-      "packages/client/src/App.tsx": 524,
+      "packages/client/src/App.tsx": 518,
       "packages/client/src/cell/draw.ts": 216,
       "packages/client/src/cell/oceanLife.ts": 86,
       "packages/client/src/ui/RivalsView.tsx": 63,
       "packages/core/src/apply.ts": 17,
-      "packages/core/src/player.ts": 375,
+      "packages/core/src/player.ts": 364,
       "packages/core/src/versus.ts": 51
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › act": 3,
       "packages/bots/src/human.ts › simulateHuman": 276,
-      "packages/bots/src/simulate.ts › simulate": 171,
+      "packages/bots/src/simulate.ts › simulate": 168,
       "packages/client/src/App.tsx › App": 566,
       "packages/client/src/cell/draw.ts › drawScene": 382,
       "packages/client/src/cell/oceanLife.ts › drawOrganism": 43,
@@ -50,7 +50,7 @@
       "packages/client/src/game/store.ts › createStore": 49,
       "packages/client/src/ui/RivalsView.tsx › RivalSheet": 112,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
-      "packages/core/src/player.ts › deserializeState": 7,
+      "packages/core/src/player.ts › deserializeState": 6,
       "packages/core/src/player.ts › serializeState": 132,
       "packages/core/src/quests.ts › gain": 10,
       "packages/core/src/versus.ts › resolveDuel": 116
@@ -89,7 +89,7 @@
       "packages/client/src/theme/app.css": 2
     },
     "F-09/taille": {
-      "packages/client/src/theme/app.css": 1724
+      "packages/client/src/theme/app.css": 1658
     }
   },
   "controles_a_construire": [

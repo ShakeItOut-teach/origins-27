@@ -55,3 +55,44 @@ describe("ce qui manque pour payer un prix", () => {
     expect(sugar?.waitMs).toBeNull();
   });
 });
+
+describe("un producteur en chantier", () => {
+  it("le Réticulum qui se bâtit donnera des lipides : la fin du chantier, puis sa production", () => {
+    const base = player();
+    const state: PlayerState = {
+      ...base,
+      organelles: { ...base.organelles, ribosome: 0 },
+      construction: { organelle: "ribosome", toLevel: 1, endsAt: NOW + 30_000, helped: false },
+    };
+    expect(netRate(state, "bricks")).toBe(0);
+    const cost = { sugar: 0, bricks: 80 * MICRO, proteins: 0 };
+    const [bricks] = shortfalls(state, cost);
+    const built = { ...state, organelles: { ...state.organelles, ribosome: 1 } };
+    expect(bricks?.waitMs).toBe(30_000 + Math.ceil((30 * MICRO) / netRate(built, "bricks")));
+  });
+
+  it("un chantier qui ne la produit pas : toujours pas d'attente", () => {
+    const base = player();
+    const state: PlayerState = {
+      ...base,
+      organelles: { ...base.organelles, ribosome: 0 },
+      construction: { organelle: "cilia", toLevel: 1, endsAt: NOW + 30_000, helped: false },
+    };
+    const [bricks] = shortfalls(state, { sugar: 0, bricks: 80 * MICRO, proteins: 0 });
+    expect(bricks?.waitMs).toBeNull();
+  });
+});
+
+describe("des troupes qui mangent plus que la production", () => {
+  it("un chantier qui ne produit pas d'ATP ne promet rien : pas de « prêt dans » faux", () => {
+    const base = player();
+    const hungry: PlayerState = {
+      ...base,
+      troops: { ...base.troops, hunter: 5000 },
+      construction: { organelle: "cilia", toLevel: 1, endsAt: NOW + 30_000, helped: false },
+    };
+    expect(netRate(hungry, "sugar")).toBeLessThanOrEqual(0);
+    const [sugar] = shortfalls(hungry, { sugar: 70 * MICRO, bricks: 0, proteins: 0 });
+    expect(sugar?.waitMs).toBeNull();
+  });
+});

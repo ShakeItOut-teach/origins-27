@@ -30,6 +30,8 @@ const panel = (state: PlayerState, lang: Lang): string =>
       lang,
       onOrder: () => undefined,
       onOpenStore: () => undefined,
+      title: "",
+      help: null,
     }),
   );
 

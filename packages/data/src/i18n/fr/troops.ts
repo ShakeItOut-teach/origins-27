@@ -17,6 +17,7 @@ export const frTroops = {
   "missing.hunt": "à gagner en chassant ou en pillant",
   "missing.eaten": "vos cellules filles mangent toute la production",
   "missing.idle": "rien n’en produit pour l’instant",
+  "missing.build": "à bâtir pour en produire : {o}",
   "hunt.strikeHint": "Votre groupe est sur la proie",
   "action.hunt": "Chasser",
   "action.strike": "Touchez la proie.",

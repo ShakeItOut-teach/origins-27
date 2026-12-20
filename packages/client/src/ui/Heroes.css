@@ -1,0 +1,300 @@
+/*
+ * L'onglet Héros (ADR 0139), chargé à la demande avec sa vue : l'équipe, les coffres, la
+ * collection. Interface v3 (ADR 0138) : des lignes sur le fond sombre, pas de boîtes empilées ;
+ * la gravure du héros sur son papier couleur d'os, dans le cadre de sa rareté.
+ */
+.heroes-view {
+  display: grid;
+  justify-self: stretch;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  gap: var(--space-5);
+  padding-bottom: var(--space-6);
+}
+
+/* Le haut d'une page des héros : revenir à gauche, le « ? » de la légende à droite (G-60). */
+.heroes-top {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.heroes-top .legend-button {
+  margin-left: auto;
+}
+
+/* Un bouton rond, au trait : fermer, revenir (G-10, sorte « icône »). */
+.hero-round {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* Une rareté se dit par sa couleur et toujours aussi par son nom (G-57). */
+.rarity-common {
+  --rarity: var(--rarity-common);
+}
+
+.rarity-uncommon {
+  --rarity: var(--rarity-uncommon);
+}
+
+.rarity-rare {
+  --rarity: var(--rarity-rare);
+}
+
+.rarity-epic {
+  --rarity: var(--rarity-epic);
+}
+
+.rarity-legendary {
+  --rarity: var(--rarity-legendary);
+}
+
+.rarity-mythic {
+  --rarity: var(--rarity-mythic);
+}
+
+/* Les petites capitales d'une étiquette : une place, une partie de la page. */
+.hero-caps {
+  margin: 0;
+  color: var(--text-soft);
+  font-family: var(--font-caps);
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero-section {
+  padding-top: var(--space-4);
+  border-top: var(--line);
+}
+
+.hero-note {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+  line-height: 1.35;
+}
+
+.hero-note .line-icon {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* La planche : le cadre de la rareté, le papier, la gravure. */
+.hero-frame {
+  position: relative;
+  padding: var(--space-1);
+  border-radius: var(--radius);
+  background: var(--rarity);
+}
+
+.hero-paper {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: calc(var(--radius) - var(--space-1));
+  background: var(--bone);
+}
+
+.hero-paper img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.hero-plate-card .hero-paper {
+  aspect-ratio: 4 / 5;
+}
+
+.hero-plate-big .hero-paper {
+  aspect-ratio: 1;
+}
+
+.hero-rarity-tag {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--rarity);
+  color: var(--on-light);
+  font-family: var(--font-caps);
+  font-size: var(--font-size-1);
+  font-weight: 600;
+}
+
+/*
+ * Un héros pas encore trouvé : sa silhouette noire, très floutée, dont on devine à peine la forme,
+ * et le cadenas net par-dessus. « Un flou très fort et le héros en noir, on décrit a peine la futur
+ * forme pour le héros non decouvert » (propriétaire, 20/12/2026), après « Tant qu'on a pas unlcok le héros, leurs images sont très floutees », puis « Non je veux qu'elles soient floues les images tant que c'est pas debloqué. Cadenas en plus c'est bien » (propriétaire, 20/12/2026).
+ */
+.is-unknown .hero-paper img {
+  filter: brightness(0) blur(var(--hero-unknown-blur));
+  opacity: 0.7;
+}
+
+/* Le cadenas, au centre de la silhouette : au trait, rien autour (G-07, G-30). */
+.hero-lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--on-light);
+  pointer-events: none;
+}
+
+.is-unknown .hero-rarity-tag,
+.hero-medal.is-unknown {
+  opacity: 0.6;
+}
+
+.hero-medal {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--rarity);
+}
+
+.hero-medal .hero-paper {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.hero-medal.is-big {
+  width: calc(var(--touch) * 1.5);
+  height: calc(var(--touch) * 1.5);
+}
+
+.hero-stars {
+  display: inline-flex;
+  gap: var(--space-1);
+  color: var(--gold);
+}
+
+/* L'équipe : deux places côte à côte, chacune un bouton qui ouvre la fiche. */
+.hero-places {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.hero-place {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  justify-items: center;
+  padding: var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.hero-place .hero-frame {
+  width: 100%;
+}
+
+.hero-place-name {
+  font-size: var(--font-size-4);
+  font-weight: 600;
+}
+
+.hero-bonus {
+  color: var(--accent);
+  font-family: var(--font-number);
+  font-size: var(--font-size-2);
+}
+
+.hero-place.is-empty {
+  border-style: dashed;
+  background: transparent;
+}
+
+.hero-place-free {
+  display: grid;
+  gap: var(--space-1);
+  place-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.hero-place.is-empty .button {
+  min-width: 0;
+  width: 100%;
+}
+
+/* Le niveau et les étoiles du héros en place, sur une ligne. */
+.hero-place-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+}
+
+/* Sous l'équipe : la porte de la collection à gauche ; l'ambre et le « ? » à droite (G-60). */
+.hero-team-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.hero-team-line .hero-door {
+  margin-right: auto;
+}
+
+.hero-door {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.hero-door:hover {
+  background: var(--raised);
+}
+
+.hero-amber {
+  color: var(--gold);
+}
+
+.hero-tasks ul,
+.hero-prey {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

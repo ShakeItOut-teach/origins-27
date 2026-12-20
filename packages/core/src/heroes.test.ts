@@ -1,8 +1,9 @@
-import { HEROES, HERO_IDS } from "@o27/data";
+import { CHEST_RANKS, HEROES, HERO_IDS } from "@o27/data";
 import type { HeroId, Order } from "@o27/data";
 import fc from "fast-check";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
+  afterDevour,
   applyOrder,
   createPlayer,
   deserializeState,
@@ -39,22 +40,25 @@ function rarity(hero: HeroId): string {
 
 const OWN = { level: 1, stars: 0, absorbed: 0 };
 
-/** Un ordre des héros, joué avec l'aperçu : ils ne sont pas encore ouverts en ligne (ADR 0077). */
+/** Un ordre des héros, joué comme en ligne : ils sont ouverts avec leur écran (ADR 0139). */
 function play(state: PlayerState, order: Order, at: number): OrderResult {
-  return applyOrder(state, order, at, { preview: true });
+  return applyOrder(state, order, at);
 }
 
 describe("les coffres d'arrivée (ADR 0135)", () => {
-  it("sans l'aperçu, les ordres des héros sont refusés à tous, même riches (ADR 0077)", () => {
-    const rich = { ...withHeroes({ owned: { "heros-limule": OWN }, amber: 10 ** 6 }), tier: 12 };
-    const orders: Order[] = [
-      { type: "openHeroChest", count: 1 },
-      { type: "assignHero", slot: "defense", hero: "heros-limule" },
+  it("ouverts avec leur écran (ADR 0139) : ouvrir et placer dès le palier 0, monter et dévorer au palier 4", () => {
+    const owned = { "heros-limule": OWN, "heros-ammonite": OWN };
+    const young = { ...withHeroes({ owned, amber: 10 ** 6, chests: 1 }), tier: 0 };
+    expect(applyOrder(young, { type: "openHeroChest", count: 1 }, T0 + 1).ok).toBe(true);
+    const place = { type: "assignHero", slot: "offense", hero: "heros-limule" } as const;
+    expect(applyOrder(young, place, T0 + 1).ok).toBe(true);
+    const grow: Order[] = [
       { type: "levelUpHero", hero: "heros-limule" },
       { type: "devourHero", eater: "heros-limule", eaten: "heros-ammonite" },
     ];
-    for (const order of orders) {
-      expect(applyOrder(rich, order, T0 + 1)).toMatchObject({ ok: false, error: "locked" });
+    for (const order of grow) {
+      expect(applyOrder(young, order, T0 + 1)).toMatchObject({ ok: false, error: "locked" });
+      expect(applyOrder({ ...young, tier: 4 }, order, T0 + 1).ok).toBe(true);
     }
   });
 
@@ -82,8 +86,9 @@ describe("les coffres d'arrivée (ADR 0135)", () => {
             expect(rarity(event.hero)).toBe("common");
           }
         }
-        // Le premier héros prend sa place : un Commun garde la cellule.
-        expect(state.heroes.defense).not.toBeNull();
+        // Le premier héros prend sa place : un Commun garde la cellule, ou la Limule mène l’attaque
+        // (ADR 0139).
+        expect(state.heroes.defense ?? state.heroes.offense).not.toBeNull();
       }),
       { numRuns: 200, seed: 27 },
     );
@@ -154,6 +159,190 @@ describe("le tirage d'un coffre", () => {
   });
 });
 
+describe("le Légendaire garanti (réponse du propriétaire du 19/12/2026)", () => {
+  const LEGENDARY = HEROES.legendaryGuaranteed;
+  const TOP = new Set(["legendary", "mythic"]);
+  type Open = typeof openHeroChests;
+
+  /** `opened` juste avant le coffre ordinaire numéro `chest` : les coffres d'arrivée d'abord. */
+  function before(chest: number): number {
+    return HEROES.arrivalChests + chest - 1;
+  }
+
+  /** Le même moteur sans le Légendaire garanti : la partie identique de référence. */
+  async function withoutLegendary(): Promise<Open> {
+    vi.resetModules();
+    vi.doMock("@o27/data", async (importOriginal) => {
+      const data = await importOriginal<{ readonly HEROES: typeof HEROES }>();
+      const never = { ...LEGENDARY, every: Number.MAX_SAFE_INTEGER };
+      return { ...data, HEROES: { ...data.HEROES, legendaryGuaranteed: never } };
+    });
+    const module = await import("./hero-chests");
+    vi.doUnmock("@o27/data");
+    return module.openHeroChests;
+  }
+
+  /** Ouvre `count` coffres, par lots comme l'écran ; le tirage de chacun suit. */
+  function openMany(open: Open, state: PlayerState, count: number) {
+    let current = state;
+    const events: GameEvent[] = [];
+    for (let left = count; left > 0; left -= HEROES.openAtOnce) {
+      const step = open(current, Math.min(left, HEROES.openAtOnce));
+      if ("error" in step) throw new Error(step.error);
+      current = step.state;
+      events.push(...step.events);
+    }
+    return { state: current, events };
+  }
+
+  function chestOf(events: readonly GameEvent[]) {
+    const chest = events.find((event) => event.type === "heroChestOpened");
+    if (chest?.type !== "heroChestOpened") throw new Error("coffre attendu");
+    return chest;
+  }
+
+  it("sur 200 graines : les coffres 50, 100 et 150 donnent un Légendaire ou un Mythique, seuls eux changent", async () => {
+    const ordinary = await withoutLegendary();
+    let mythic = 0;
+    let guaranteed = 0;
+    const last = LEGENDARY.every * 3;
+    for (let seed = 0; seed < 200; seed++) {
+      let run = openMany(openHeroChests, withHeroes({ chests: before(last) + 1 }, seed), 10).state;
+      expect(run.heroes.arrival).toBe(0);
+      for (let chest = 1; chest <= last; chest++) {
+        // Le même coffre, ouvert depuis le même état avec et sans le Légendaire garanti.
+        const step = opened(run, 1);
+        const mine = chestOf(step.events);
+        const usual = chestOf(openMany(ordinary, run, 1).events);
+        if (chest % LEGENDARY.every !== 0) {
+          expect(mine).toEqual(usual);
+        } else {
+          // Un héros entier Légendaire ou Mythique, garanti sauf si le tirage le donnait déjà.
+          const alreadyTop = usual.cells === 0 && TOP.has(rarity(usual.hero));
+          expect(mine.cells).toBe(0);
+          expect(TOP.has(rarity(mine.hero))).toBe(true);
+          expect(mine.guaranteed).toBe(!alreadyTop);
+          if (alreadyTop) expect(mine).toEqual(usual);
+          else {
+            guaranteed++;
+            if (rarity(mine.hero) === "mythic") mythic++;
+            // Il ne remet pas le compteur du garanti Peu commun à zéro.
+            expect(step.state.heroes.sinceGuaranteed).toBe(run.heroes.sinceGuaranteed + 1);
+          }
+        }
+        run = step.state;
+      }
+    }
+    // 20 % de Mythique : une borne large, jamais zéro.
+    expect(mythic).toBeGreaterThan(guaranteed * 0.1);
+    expect(mythic).toBeLessThan(guaranteed * 0.3);
+  });
+
+  it("sur le même coffre que le garanti Peu commun, le Légendaire passe ; le Peu commun vient au suivant", () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const due = { arrival: 0, chests: 2, opened: before(LEGENDARY.every) };
+      const state = withHeroes({ ...due, sinceGuaranteed: HEROES.guaranteedEvery - 1 }, seed);
+      const { state: after, events } = opened(state, 2);
+      const [legendary, next] = events.filter((event) => event.type === "heroChestOpened");
+      if (legendary === undefined || next === undefined) throw new Error("deux coffres attendus");
+      expect(TOP.has(rarity(legendary.hero))).toBe(true);
+      expect(legendary.guaranteed).toBe(true);
+      expect(next.cells).toBe(0);
+      expect(rarity(next.hero)).not.toBe("common");
+      expect(after.heroes.sinceGuaranteed).toBe(0);
+    }
+  });
+
+  it("un héros déjà possédé prend une étoile ; un Légendaire tiré par chance remet le compteur", () => {
+    const top = HERO_IDS.filter((id) => TOP.has(rarity(id)));
+    const owned = Object.fromEntries(top.map((id) => [id, OWN]));
+    const due = { arrival: 0, chests: 1, opened: before(LEGENDARY.every) };
+    const state = withHeroes({ ...due, sinceGuaranteed: 3, owned });
+    const { state: after, events } = opened(state, 1);
+    const chest = chestOf(events);
+    expect(chest.guaranteed).toBe(true);
+    expect(after.heroes.owned[chest.hero]?.stars).toBe(1);
+    expect(after.heroes.sinceGuaranteed).toBe(4);
+  });
+
+  it("même graine, même coffre garanti", () => {
+    const state = withHeroes({ arrival: 0, chests: 3, opened: before(LEGENDARY.every) - 1 }, 42);
+    expect(serializeState(opened(state, 3).state)).toBe(serializeState(opened(state, 3).state));
+  });
+});
+
+describe("le rang d'un coffre (ADR 0139, décisions du 19/12/2026)", () => {
+  function chestsOf(events: readonly GameEvent[]) {
+    return events.flatMap((event) => (event.type === "heroChestOpened" ? [event] : []));
+  }
+
+  it("sur 300 graines, les rangs suivent leurs parts", () => {
+    const seen = new Map<string, number>();
+    let total = 0;
+    for (let seed = 0; seed < 300; seed++) {
+      const state = withHeroes({ arrival: 0, chests: 10, opened: HEROES.arrivalChests }, seed);
+      for (const chest of chestsOf(opened(state, 10).events)) {
+        seen.set(chest.rank, (seen.get(chest.rank) ?? 0) + 1);
+        total++;
+      }
+    }
+    for (const rank of CHEST_RANKS) {
+      const share = ((seen.get(rank) ?? 0) * 100) / total;
+      const expected = HEROES.chestRanks[rank].percent;
+      expect(share).toBeGreaterThan(expected * 0.6);
+      expect(share).toBeLessThan(expected * 1.4 + 1);
+    }
+  });
+
+  it("un coffre d'arrivée est toujours courant", () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const chests = chestsOf(opened(born(seed), 10).events);
+      expect(chests).toHaveLength(10);
+      for (const chest of chests) expect(chest.rank).toBe("standard");
+    }
+  });
+
+  it("les cellules et les accélérateurs selon le rang, héros entier compris ; un seul total", () => {
+    for (let seed = 0; seed < 100; seed++) {
+      const state = withHeroes({ arrival: 0, chests: 10, opened: HEROES.arrivalChests }, seed);
+      const { state: after, events } = opened(state, 10);
+      let boosts = 0;
+      for (const chest of chestsOf(events)) {
+        const rank = HEROES.chestRanks[chest.rank];
+        expect(chest.boosts).toBe(rank.boosts);
+        expect(chest.cells).toBe(chest.cells === 0 ? 0 : rank.essences);
+        boosts += chest.boosts;
+      }
+      expect(after.boosts).toBe(state.boosts + boosts);
+      const gained = events.filter((event) => event.type === "boostGained");
+      expect(gained).toEqual([{ type: "boostGained", at: state.now, count: boosts }]);
+    }
+  });
+
+  it("le coffre de plus des tâches tire sur sa table, plus généreuse ; il s'ouvre après l'arrivée", () => {
+    const seen = new Map<string, number>();
+    for (let seed = 0; seed < 300; seed++) {
+      const state = withHeroes({ arrival: 0, bonus: 1, chests: 2, opened: 20 }, seed);
+      const { state: after, events } = opened(state, 2);
+      const [bonus, usual] = chestsOf(events);
+      if (bonus === undefined || usual === undefined) throw new Error("deux coffres attendus");
+      seen.set(bonus.rank, (seen.get(bonus.rank) ?? 0) + 1);
+      expect(after.heroes.bonus).toBe(0);
+    }
+    for (const rank of CHEST_RANKS) {
+      const share = ((seen.get(rank) ?? 0) * 100) / 300;
+      const expected = HEROES.bonusRankPercent[rank];
+      expect(share).toBeGreaterThanOrEqual(expected * 0.6);
+      expect(share).toBeLessThanOrEqual(expected * 1.4 + 1);
+    }
+    // Les coffres d'arrivée d'abord : ils restent courants, le coffre de plus attend.
+    const young = withHeroes({ bonus: 1, chests: HEROES.arrivalChests + 1 });
+    const first = opened(young, HEROES.arrivalChests);
+    expect(chestsOf(first.events).every((chest) => chest.rank === "standard")).toBe(true);
+    expect(first.state.heroes).toMatchObject({ arrival: 0, bonus: 1, chests: 1 });
+  });
+});
+
 describe("cellules, étoiles, doublons", () => {
   it("dix cellules d'un Commun forment le héros ; les suivantes lui donnent une étoile", () => {
     const events: GameEvent[] = [];
@@ -178,16 +367,16 @@ describe("cellules, étoiles, doublons", () => {
 });
 
 describe("les places, le bonus connu (ADR 0018)", () => {
-  const limule = { ...newHeroes(), owned: { "heros-limule": OWN, "heros-megalodon": OWN } };
+  const guard = { ...newHeroes(), owned: { "heros-bothriolepis": OWN, "heros-megalodon": OWN } };
 
   it("un héros de défense ne mène pas l'attaque ; un héros quitte l'autre place s'il y était", () => {
-    const state = withHeroes(limule);
+    const state = withHeroes(guard);
     const order = (slot: "offense" | "defense", hero: HeroId | null) =>
       play(state, { type: "assignHero", slot, hero }, T0 + 1);
-    expect(order("offense", "heros-limule")).toMatchObject({ ok: false, error: "wrongSlot" });
+    expect(order("offense", "heros-bothriolepis")).toMatchObject({ ok: false, error: "wrongSlot" });
     expect(order("offense", "heros-mosasaure")).toMatchObject({ ok: false, error: "noHero" });
-    const placed = order("defense", "heros-limule");
-    expect(placed.ok && placed.state.heroes.defense).toBe("heros-limule");
+    const placed = order("defense", "heros-bothriolepis");
+    expect(placed.ok && placed.state.heroes.defense).toBe("heros-bothriolepis");
     const mixed = withHeroes({ owned: { "heros-tiktaalik": OWN }, offense: "heros-tiktaalik" });
     const moved = play(
       mixed,
@@ -203,17 +392,21 @@ describe("les places, le bonus connu (ADR 0018)", () => {
   });
 
   it("le héros en place ajoute sa force, connue d'avance, à la défense ou à l'attaque", () => {
-    const without = withHeroes(limule);
-    const guarded = withHeroes({ ...limule, defense: "heros-limule", offense: "heros-megalodon" });
-    const limulePower = heroPower("heros-limule", OWN);
+    const without = withHeroes(guard);
+    const guarded = withHeroes({
+      ...guard,
+      defense: "heros-bothriolepis",
+      offense: "heros-megalodon",
+    });
+    const guardPower = heroPower("heros-bothriolepis", OWN);
     expect(modifierPercent(guarded, "defense") - modifierPercent(without, "defense")).toBe(
-      Math.trunc(limulePower / 10),
+      Math.trunc(guardPower / 10),
     );
     expect(modifierPercent(guarded, "attack") - modifierPercent(without, "attack")).toBe(
       Math.trunc(heroPower("heros-megalodon", OWN) / 10),
     );
-    // Le bonus propre de la Limule : moins de pertes.
-    expect(heroPercent(guarded, "losses")).toBe(HEROES.heroes["heros-limule"].unique.percent);
+    // Le bonus propre du Bothriolepis : moins d’entretien.
+    expect(heroPercent(guarded, "upkeep")).toBe(HEROES.heroes["heros-bothriolepis"].unique.percent);
     // Le même pour toutes les graines : aucun tirage dans le bonus (règle B-25).
     for (const seed of [1, 2, 3]) {
       const other = { ...guarded, seed, rngState: seed };
@@ -276,6 +469,10 @@ describe("monter un héros, en dévorer un", () => {
     if (!result.ok) return;
     expect(result.state.heroes.owned["heros-megalodon"]).toBeUndefined();
     expect(result.state.heroes.owned["heros-limule"]?.absorbed).toBe(Math.trunc(eaten / 4));
+    // L'aperçu de l'écran lit la même formule que l'ordre (F-01).
+    expect(result.state.heroes.owned["heros-limule"]).toEqual(
+      afterDevour(OWN, "heros-megalodon", { level: 5, stars: 2, absorbed: 0 }),
+    );
     expect(result.state.heroes.offense).toBeNull();
     expect(result.state.heroes.defense).toBe("heros-limule");
     // Ses cellules réunies vers une prochaine copie restent : elles pourront le reformer (à valider).

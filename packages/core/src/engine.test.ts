@@ -189,7 +189,9 @@ describe("palier 1 : construire", () => {
   });
 
   it("la réserve agrandit le stockage ; rien n'augmente le toucher, qui vaut un dixième", () => {
-    const state = atTier2();
+    // Passé la réserve de départ (ADR 0141), il ne reste que la réserve ordinaire.
+    const built = atTier2();
+    const state = { ...built, now: built.seasonStart + BALANCE.startReserve.lastDay * DAY_MS };
     const vacuole = BALANCE.organelles.vacuole.effect;
     if (vacuole.kind !== "storage") throw new Error("la Vacuole agrandit la réserve");
     expect(capacity(state, "sugar")).toBe(
@@ -420,7 +422,7 @@ describe("garanties du moteur", () => {
 
   it("refuse une sauvegarde abîmée", () => {
     const good = serializeState(atTier2());
-    expect(() => deserializeState(good.replace('"version":31', '"version":99'))).toThrow(TypeError);
+    expect(() => deserializeState(good.replace('"version":32', '"version":99'))).toThrow(TypeError);
     expect(() => deserializeState(good.replace('"sugar":', '"sucre":'))).toThrow(TypeError);
     expect(() => deserializeState("[]")).toThrow(TypeError);
   });

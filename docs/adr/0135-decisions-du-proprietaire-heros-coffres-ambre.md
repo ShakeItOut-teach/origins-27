@@ -1,9 +1,12 @@
 # ADR 0135 — Les décisions du propriétaire : les héros, leurs coffres et l'ambre
 
 Date : 2026-12-19 · État : accepté ; l'effacement des niveaux de l'Emballeur et de
-l'Estomac, en attente ici (partie 6), est fait par l'ADR 0136. Décisions du propriétaire du
-19/12/2026, prises dans la conversation de la session qui coordonne la refonte. Les chiffres
-marqués « à valider » sont des propositions de Claude, pas des décisions du propriétaire.
+l'Estomac, en attente ici (partie 6), est fait par l'ADR 0136 ; le prix des rangs 6 à 12
+(170 % par rang, partie 6) revient à 165 % par l'ADR 0141. L'écran des héros, la Limule en
+attaque, trois points validés le 19/12 et le Légendaire garanti sont l'ADR 0139. Décisions du
+propriétaire du 19/12/2026, prises dans la conversation de la session qui coordonne la
+refonte. Les chiffres marqués « à valider » sont des propositions de Claude, pas des décisions
+du propriétaire.
 
 Elle complète l'ADR 0018 (combats sans hasard), l'ADR 0069 (rejouabilité), l'ADR 0077 (un ordre
 construit avant d'être ouvert) et l'ADR 0108 (décision 3, le compagnon devient le héros ; plan
@@ -79,16 +82,17 @@ place ou l'une des deux : « non c"est un choix parmis les héros ».
 
 | Rareté     | Héros                                 | Rôle                            |
 | ---------- | ------------------------------------- | ------------------------------- |
-| Commun     | Ammonite, Limule, Bothriolepis        | défense                         |
+| Commun     | Ammonite, Limule, Bothriolepis        | défense, **attaque**, défense   |
 | Peu commun | Cœlacanthe, Tiktaalik, Archelon       | mixte, mixte, défense           |
 | Rare       | Hélicoprion, Ichtyosaure, Plésiosaure | attaque, **mouvement**, attaque |
 | Épique     | Dunkleosteus, Basilosaurus            | attaque, **mouvement**          |
 | Légendaire | Liopleurodon, Mosasaure               | attaque                         |
 | Mythique   | Mégalodon                             | attaque                         |
 
-Les identifiants sont `heros-<nom>` (`packages/data/src/heroes.ts`). Le choix des quatorze animaux,
-des rôles et des deux héros de mouvement (l'Ichtyosaure, le Basilosaurus) est de Claude : **à
-valider**.
+Les identifiants sont `heros-<nom>` (`packages/data/src/heroes.ts`). Le choix des quatorze animaux
+et des rôles est de Claude : **à valider**. Les deux héros de mouvement (l'Ichtyosaure, le
+Basilosaurus) sont validés par le propriétaire le 19/12 (« OK »), et la Limule devient un héros
+d'attaque à sa demande (« oui ») : ADR 0139.
 
 - Place offensive : un héros d'attaque, mixte ou de mouvement. Place défensive : un héros de
   défense, mixte ou de mouvement. Un héros n'occupe qu'une place. Pas de troisième place.
@@ -106,7 +110,7 @@ valider**.
 - Un coffre ordinaire donne un héros entier avec les chances du propriétaire : Mythique 0,002 %,
   Légendaire 0,01 %, Épique, Rare et Peu commun 0,1 %, Commun 1 %. Sinon, **3 cellules** d'un héros :
   Mythique 5 %, Légendaire 7 % (chiffres du propriétaire), puis Épique 11 %, Rare 18 %,
-  Peu commun 25 %, Commun 34 % (**à valider**, c'est « le reste »).
+  Peu commun 25 %, Commun 34 % (« le reste », validé par le propriétaire le 19/12 : ADR 0139).
 - Cellules pour réunir un héros : Légendaire 100, Mythique 500 (propriétaire) ; Commun 10,
   Peu commun 20, Rare 40, Épique 70 (**à valider**). Les cellules d'un héros déjà là le font monter
   d'une étoile, jusqu'à 5 ; au-delà, un doublon donne de l'ambre (**à valider**).
@@ -135,7 +139,9 @@ après un défilement.
 
 « Les PNJ ne nous attaquent pas a priori » : dans le jeu, les proies ne se battent pas, les
 organismes simulés (`incoming.ts`, `attackBy`) attaquent un peu, et les autres espèces humaines
-attaquent par duel (`versus.ts`). L'ambre suit cet ordre, du moins au plus (**à valider**) :
+attaquent par duel (`versus.ts`). L'ambre suit cet ordre, du moins au plus. L'ambre selon la
+source, 30 contre un joueur et 15 pour un pillage, est validée par le propriétaire le 19/12
+(« ok », ADR 0139) ; les autres chiffres du tableau restent **à valider** :
 
 | Adversaire                         | Victoire (pillage / défense) | Une ambre par … cellules tuées |
 | ---------------------------------- | ---------------------------- | ------------------------------ |
@@ -252,11 +258,13 @@ du Légendaire et du Mythique.
 | Légendaire | 1 %                                   | 885 (≈ 5 saisons)                  |
 | Mythique   | 0 % (0,3 % attendu par tirage direct) | 3 362 (≈ 19 saisons)               |
 
-Avec la remise à zéro à chaque saison, un Légendaire se voit chez environ 5 joueurs sur 500 et
-un Mythique chez 1 ou 2 par serveur, presque toujours par chance pure. C'est fidèle aux chiffres
-donnés ; si le propriétaire veut qu'un joueur assidu touche un Légendaire dans la saison, il faut
-baisser ses 100 cellules ou monter ses 7 %. Le robot « dix connexions par jour » ouvre environ
-4 coffres par jour (il ne finit pas toutes ses tâches) : 109 coffres sur la saison.
+**Depuis l'ADR 0139** (décisions du propriétaire du 19/12 : « Tous les 50 »), chaque 50ᵉ coffre
+ordinaire donne un Légendaire, ou un Mythique une fois sur cinq, et chaque niveau du Noyau donne
+dix coffres : les lignes Légendaire et Mythique ci-dessus sont
+celles d'avant ce garanti. Avec la remise à zéro à chaque saison, un Légendaire se voyait chez
+environ 5 joueurs sur 500 et un Mythique chez 1 ou 2 par serveur, presque toujours par chance
+pure. Le robot « dix connexions par jour » ouvre environ 4 coffres par jour (il ne finit pas
+toutes ses tâches) : 109 coffres sur la saison.
 
 Mesuré aussi par les robots : un bonus propre qui grossit la récolte ou le butin, sur un héros
 Peu commun, remplit la réserve trop souvent (22 connexions sur 180 au lieu de 18 au plus,
@@ -265,7 +273,8 @@ Peu commun prennent les pertes, les trajets et la réserve (test `heroes.test.ts
 
 **Question ouverte pour le propriétaire.** Les trois Commun sont des héros de défense : un
 nouveau joueur n'a pas de héros offensif avant son premier Peu commun (vers le 70ᵉ coffre), alors
-qu'il a demandé « un héros défensif et un offensif ».
+qu'il a demandé « un héros défensif et un offensif ». **Réponse du 19/12** : la Limule devient
+un héros d'attaque (« oui », ADR 0139).
 
 ## Conséquences
 

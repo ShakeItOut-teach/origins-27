@@ -16,6 +16,8 @@ import { NUCLEUS_ROTATION, TROOP_RANKS } from "./progression";
 export const BALANCE: Balance = BalanceSchema.parse({
   tap: { yieldMilli: 100, minIntervalMs: 100, burst: 30 },
   baseStorage: { sugar: 80, bricks: 100, proteins: 100 },
+  // Une nuit de production gardée pendant les dix premiers jours (ADR 0141).
+  startReserve: { lastDay: 10, hours: 7 },
   modifierFloorPercent: -75,
   upgrade: { costGrowthPercent: 160, timeGrowthPercent: 150 },
   organelles: ORGANELLES,
@@ -57,10 +59,21 @@ export const BALANCE: Balance = BalanceSchema.parse({
   geneGrid: { rowTiers: [2, 8, 11], perRow: 2, price: { resource: "sugar", base: 20 } },
   research: {
     tier: 7,
-    // Les niveaux 6 à 10 sont les apprentissages poussés : il faut un Plasmide du même niveau.
-    maxLevel: 10,
+    // Il faut un Plasmide du même niveau que celui qu’on exprime. Vingt niveaux, chacun 50 % plus
+    // cher et 30 % plus long que le précédent (ADR 0145) : les recherches absorbent ce que donnent
+    // les coffres, et le joueur présent finit ses organites vers le jour 23.
+    maxLevel: 20,
     costGrowthPercent: 150,
-    timeGrowthPercent: 180,
+    timeGrowthPercent: 130,
+    // Le bonus suit une courbe (propriétaire, 20/12/2026, sur « x1.5 par lvl » : « c'était le
+    // prix des recherches et le bonus qu'elles donnaient », puis « 1.12% par niveau alors ») :
+    // chaque niveau rapporte 12 % de plus que le précédent. Au niveau 12, une évolution donne ce
+    // qu'elle donnait avant (12 × son pourcentage par niveau) ; une réduction s'arrête à −60 %.
+    // Calée au niveau 15, le joueur présent finissait au jour 25 dans un monde sur neuf ; au
+    // niveau 10 ou 11, au jour 21 (ADR 0145, mesures de quatre calages).
+    bonusGrowthPercent: 112,
+    bonusAnchorLevel: 12,
+    reductionFloorPercent: -60,
   },
   evolutions: EVOLUTIONS,
   companion: {
@@ -147,6 +160,8 @@ export const BALANCE: Balance = BalanceSchema.parse({
     normal: { sugar: 80, bricks: 40, proteins: 6, energy: 2 },
     challenge: { sugar: 200, bricks: 100, proteins: 15, energy: 4 },
     challengeDraws: 2,
+    // « Mettons 2h alors » (propriétaire, 19/12/2026, ADR 0145) : deux heures de production au moins.
+    productionHours: 2,
   },
   rivals: RIVALS,
   ocean: OCEAN,
@@ -169,15 +184,19 @@ export const BALANCE: Balance = BalanceSchema.parse({
         [21, 2800],
         [27, 3000],
       ],
+      // Les armées des organismes simulés suivent celles des joueurs : relevées du jour 9 à la fin
+      // avec les coffres, leurs accélérateurs et les recherches à vingt niveaux (ADR 0145). Le
+      // joueur présent était premier du classement 11 jours sur 19 ; il redevient « rarement la
+      // tête ».
       troops: [
         [1, 100],
         [4, 300],
-        [9, 2400],
-        [13, 3600],
-        [17, 5200],
-        [21, 10000],
-        [25, 11300],
-        [27, 12600],
+        [9, 3300],
+        [13, 7000],
+        [17, 12000],
+        [21, 14000],
+        [25, 15000],
+        [27, 16000],
       ],
       loot: [
         [1, 0],
@@ -237,27 +256,34 @@ export const BALANCE: Balance = BalanceSchema.parse({
   /**
    * Le Noyau, « hôtel de ville » de la cellule : chaque niveau au-delà du premier ajoute un peu
    * à toutes les statistiques ; aucun organite ne le dépasse, sauf la Vacuole d'un niveau (il
-   * faut bien qu'elle contienne le prix du Noyau suivant).
+   * faut bien qu'elle contienne le prix du Noyau suivant). Son rang 2 coûte peu et se bâtit vite,
+   * pour qu'il monte dans les dix premières minutes avec la seule production de la cellule ; les
+   * rangs 3 et 4 rejoignent en progression régulière le prix et la durée ordinaires, qui reviennent
+   * au rang 5 (ADR 0140).
    */
-  nucleusRule: { statPercentPerLevel: 2, storageAhead: 1 },
+  nucleusRule: {
+    statPercentPerLevel: 2,
+    storageAhead: 1,
+    firstRank: { sugar: 120, bricks: 40, seconds: 90 },
+    regularFromRank: 5,
+  },
   nucleusRotation: NUCLEUS_ROTATION,
   troopRanks: TROOP_RANKS,
   /**
-   * Les rangs 6 à 12 : chaque rang coûte 70 % de plus que le précédent ; dès le rang 13, 27 % de
-   * plus (la réserve grandit au même rythme) et dure 26 % de plus : le chantier en cours couvre
-   * le temps d'amasser le prix du suivant. Douze organites au lieu de quatorze depuis le retrait
-   * de l'Emballeur et de l'Estomac (ADR 0135) : chaque rang coûte et dure un peu plus, pour que
-   * la saison garde son rythme. Assez cher pour qu'un joueur présent dépense ce
-   * qu'il produit, et pille pour lancer son prochain chantier (ADR 0080, décision 3) ; assez lent
-   * pour que le grand pilleur ait tout au rang 20 au jour 24 et le joueur présent au jour 26,
-   * l'APEX aux jours 25 et 27 (ADR 0108, 12A). Mesures : journal d'équilibrage.
+   * Les rangs 6 à 12 : chaque rang coûte 65 % de plus que le précédent (ADR 0141 ; 70 % depuis
+   * l'ADR 0135) ; dès le rang 13, 27 % de plus (la réserve grandit au même rythme) et dure 26 %
+   * de plus : le chantier en cours couvre le temps d'amasser le prix du suivant. Assez cher pour
+   * qu'un joueur présent dépense ce qu'il produit, et pille pour lancer son prochain chantier
+   * (ADR 0080, décision 3) ; assez abordable pour que le joueur qui vient quatre fois par jour
+   * sorte des eaux avant la fin (ADR 0141). Mesures : journal d'équilibrage.
    */
   higherRanks: {
     maxLevel: 20,
-    costGrowthPercent: 170,
+    costGrowthPercent: 165,
     timeGrowthPercent: 170,
     minMinutesPerLevel: 70,
-    late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 126, minMinutesPerLevel: 20 },
+    // Rangs 13 à 20 : ×1,24 de durée par rang (×1,26 avant la courbe des évolutions, ADR 0145).
+    late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 124, minMinutesPerLevel: 20 },
   },
   apex: {
     tier: 12,
@@ -271,11 +297,12 @@ export const BALANCE: Balance = BalanceSchema.parse({
     cost: { sugar: 200000, bricks: 15000, proteins: 1200 },
     hours: 24,
     /**
-     * Les organismes simulés imitent des joueurs : le premier prend pied au début du jour 26, le
-     * premier jour où le meilleur joueur le peut avec six gènes (tout au rang 20 au jour 25, puis
-     * 24 heures ; ADR 0112).
+     * Les organismes simulés imitent des joueurs : le premier prend pied au début du jour 26
+     * (ADR 0112). Depuis l'ADR 0141, le grand pilleur a tout au rang 20 au jour 22 et le joueur
+     * présent au jour 23, puis 24 heures pour sortir des eaux : les simulés sortent après les
+     * meilleurs joueurs, qui gardent les premières places de la terre ferme.
      * Douze par jour ensuite : le grand pilleur arrive parmi les dix premiers, le joueur présent
-     * (jour 27) dans les cinquante premiers. Mesures : journal d'équilibrage (15/12/2026).
+     * dans les cinquante premiers. Mesures : journal d'équilibrage (15/12/2026, 19/12/2026).
      */
     simulated: { firstDay: 26, perDay: 12 },
     /**

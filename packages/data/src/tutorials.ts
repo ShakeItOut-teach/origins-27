@@ -17,6 +17,7 @@ export const TUTORIAL_PLACES = [
   "events",
   "calendar",
   "quests",
+  "heroTeam",
   "contest",
   "rivals",
   "defense",
@@ -139,6 +140,8 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
     ui: ["cell", "sugarCounter"],
     steps: [at("cell"), { touch: "cell", times: firstHarvests }],
   },
+  // Les dix coffres d'arrivée attendent dans Héros › Coffres (ADR 0139) : le tuto y mène.
+  { id: "Heroes", ui: ["heroes"], steps: [at("quests")] },
   {
     id: "Build",
     ui: ["buildSlots", "productionRate", "constructionTimer"],
@@ -165,6 +168,8 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   { id: "Divide", ui: ["troops"], steps: [at("cell"), touch("train", "slotNursery")] },
   { id: "Hunt", ui: ["hunt"], steps: [at("map"), touch("prey"), touch("preySend", "prey")] },
   { id: "Chest", ui: ["dailyQuests", "stock"], steps: [at("quests"), touch("questClaim")] },
+  // Monter un héros et dévorer s'ouvrent avec les troupes (ADR 0135, 0139) : la fiche d'un héros.
+  { id: "HeroGrowth", ui: ["heroGrowth"], steps: [at("heroTeam")] },
   { id: "AutoHarvest", ui: ["autoHarvest"], steps: [at("map"), touch("autoHarvest")] },
   {
     id: "BuildQueue",

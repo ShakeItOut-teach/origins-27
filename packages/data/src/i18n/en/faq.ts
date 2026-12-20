@@ -20,6 +20,7 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
   "stats.help.title": "Help: opened, tutorials replayed, questions read",
   "gesture.helpOpen": "Help opened",
   "gesture.helpInTuto": "Help opened during a tutorial",
+  "gesture.helpOnBadge": "Help opened from its badge",
   "gesture.tutoReplay": "Tutorial replayed",
   "faq.Offline.q": "What does my cell do while I’m away?",
   "faq.Offline.a":

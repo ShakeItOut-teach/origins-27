@@ -20,7 +20,6 @@ export const frRanking = {
   "label.quests": "Quêtes du jour",
   "label.challenge": "Défi du jour",
   "label.challengeNote": "Facultatif. Le coffre est plus gros.",
-  "label.renews": "Nouvelles quêtes dans",
   "action.openChest": "Ouvrir le coffre",
   "state.chestOpened": "Coffre ouvert",
   "chest.title": "Dans le coffre",

@@ -6,7 +6,7 @@ import { BALANCE } from "@o27/data";
 import { gatherOffer, playerDeposit, playerDeposits } from "./gather";
 import { cellDistance, playerCell } from "./ocean";
 import type { Deposit } from "./ocean";
-import { capacity } from "./stats";
+import { capacity, ordinaryCapacity } from "./stats";
 import type { ResourceId } from "@o27/data";
 import type { Expedition, GameEvent, OrderErrorCode, PlayerState, Step } from "./types";
 import { cancelReturnMs, placeOffer, refundedEnergy, visiblePlaces } from "./world";
@@ -108,7 +108,7 @@ export function worthFirst(state: PlayerState, deposits: readonly Deposit[]): De
 
 /**
  * Le besoin le plus fort d'abord (ADR 0099) : la ressource la moins remplie par rapport à sa
- * réserve passe devant. À besoin égal, l'ordre reçu est gardé : le plus proche d'abord dans la
+ * réserve ordinaire passe devant ; la réserve de départ (ADR 0141) ne change pas ce qui manque. À besoin égal, l'ordre reçu est gardé : le plus proche d'abord dans la
  * goutte ; dans l'océan, le gisement de la dernière récolte, puis le plus proche.
  */
 export function byNeed<T>(
@@ -118,7 +118,7 @@ export function byNeed<T>(
 ): T[] {
   const filled = (item: T): number => {
     const resource = resourceOf(item);
-    return state.resources[resource] / Math.max(1, capacity(state, resource));
+    return state.resources[resource] / Math.max(1, ordinaryCapacity(state, resource));
   };
   return items
     .map((item, index) => ({ item, index, filled: filled(item) }))

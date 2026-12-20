@@ -19,6 +19,7 @@ import { chosenGenes } from "./mutationShare";
 import { plannedNotifications } from "./notify";
 import { countFirst, readPodium } from "./podium";
 import { readTournament } from "./tournament";
+import { reserveMeasures } from "./reserveMeasure";
 import { pendingSanction } from "./sanction";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
@@ -140,6 +141,15 @@ export async function playState(
     showCard(deps, playerId, reply.state);
     // Les prochains instants à prévenir sur le téléphone (QV-20) ; rien sans appareil abonné.
     planNotifications(deps, playerId, reply.state, true);
+    // La mesure de la réserve de départ (règle C-17, ADR 0141) : deux appels au plus, sans le
+    // joueur, et seulement les jours 1 à 11.
+    for (const added of reserveMeasures(reply)) {
+      later(deps, "noter_reserve", {
+        p_saison: deps.seasonId,
+        p_mesure: added.measure,
+        p_quantite: added.amount,
+      });
+    }
     const visit = describeVisit(playerId, reply.state, reply.state.now, body);
     later(deps, "noter_visite", {
       p_joueur: playerId,

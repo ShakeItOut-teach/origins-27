@@ -227,12 +227,24 @@ export function treeHeight(tree: Tree): number {
  * donnera le premier niveau ; au plus haut niveau, ce qu'elle donne. Les pourcentages viennent
  * du moteur.
  */
-function effectLine(lang: Lang, stat: StatId, now: number, next: number | null): string {
+/**
+ * Ce qui se montre d'un effet : le chiffre d'après ne suit la flèche que s'il y en a un et qu'il
+ * y a déjà un effet ; sans effet encore, on montre directement ce que donnera le premier niveau.
+ */
+export function shownSteps(
+  now: number,
+  next: number | null,
+): { readonly now: number; readonly next: number | null } {
+  return next !== null && now !== 0 ? { now, next } : { now: next ?? now, next: null };
+}
+
+function effectLine(lang: Lang, stat: StatId, steps: { now: number; next: number | null }): string {
   const name = translate(lang, STAT_NAME_KEYS[stat]);
-  if (next === null || now === 0) {
+  const { now, next } = shownSteps(steps.now, steps.next);
+  if (next === null) {
     return fillText(translate(lang, "tree.effect.now"), {
       stat: name,
-      v: signedPercent(lang, next ?? now),
+      v: signedPercent(lang, now),
     });
   }
   return fillText(translate(lang, "tree.effect.next"), {
@@ -242,13 +254,19 @@ function effectLine(lang: Lang, stat: StatId, now: number, next: number | null):
   });
 }
 
-/** L'effet d'une évolution : ce qu'elle donne, et ce que donnera le niveau suivant. */
-export function evolutionEffect(state: PlayerState, lang: Lang, id: EvolutionId): string {
+/** Ce que donne une évolution, et ce que donnera son niveau suivant (rien au plus haut). */
+export function evolutionSteps(
+  state: PlayerState,
+  id: EvolutionId,
+): { readonly now: number; readonly next: number | null } {
   const level = state.evolutions[id];
   const last = researchOffer(state, id).blocked === "maxLevel";
-  const now = evolutionBonus(id, level);
-  const next = last ? null : evolutionBonus(id, level + 1);
-  return effectLine(lang, BALANCE.evolutions[id].stat, now, next);
+  return { now: evolutionBonus(id, level), next: last ? null : evolutionBonus(id, level + 1) };
+}
+
+/** L'effet d'une évolution : ce qu'elle donne, et ce que donnera le niveau suivant. */
+export function evolutionEffect(state: PlayerState, lang: Lang, id: EvolutionId): string {
+  return effectLine(lang, BALANCE.evolutions[id].stat, evolutionSteps(state, id));
 }
 
 /** L'effet d'un pouvoir militaire : ce qu'il donne, et ce que donnera le niveau suivant. */
@@ -256,7 +274,7 @@ export function drillEffect(state: PlayerState, lang: Lang, id: DrillId): string
   const level = state.drills[id];
   const last = drillOffer(state, id).blocked === "maxLevel";
   const next = last ? null : drillBonus(id, level + 1);
-  return effectLine(lang, BALANCE.drills.powers[id].stat, drillBonus(id, level), next);
+  return effectLine(lang, BALANCE.drills.powers[id].stat, { now: drillBonus(id, level), next });
 }
 
 /** Ce qui empêche d'exprimer une évolution, dit au joueur ; rien si on peut la lancer. */

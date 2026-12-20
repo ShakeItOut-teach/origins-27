@@ -9,13 +9,15 @@ import type { ChestReward, QuestId } from "@o27/data";
 import { earnChest } from "./chests";
 import { earnHeroChests } from "./hero-chests";
 import { canChooseGenes } from "./gene-grid";
-import { maxLevelOf } from "./stats";
+import { maxLevelOf, productionRate } from "./stats";
 import { createRng } from "./rng";
 import type { Rng } from "./rng";
 import { DAY_MS, MICRO } from "./types";
 import type { DailyQuests, GameEvent, OrderErrorCode, PlayerState, Quest, Step } from "./types";
 import { seasonDay } from "./unlock";
 import { visiblePlaces, visiblePrey } from "./world";
+
+const HOUR_MS = 3_600_000;
 
 /** Quêtes dont l'objectif est une quantité de ressource (comptée en millionièmes d'unité). */
 const AMOUNT_QUESTS: readonly QuestId[] = ["tapSugar", "bricksFromMap", "sugarFromMap"];
@@ -244,6 +246,17 @@ export function trackQuests(state: PlayerState, events: readonly GameEvent[]): P
   return changed ? { ...state, quests: { ...quests, items } } : state;
 }
 
+/**
+ * Ce que vaut une récompense d'un coffre, en unités entières. Le sucre et les briques valent au
+ * moins `BALANCE.chests.productionHours` heures de la production du joueur à l'ouverture
+ * (ADR 0139) ; les protéines et l'énergie gardent leur quantité fixe.
+ */
+function rewardAmount(state: PlayerState, kind: ChestReward, fixed: number): number {
+  if (kind !== "sugar" && kind !== "bricks") return fixed;
+  const produced = productionRate(state, kind) * BALANCE.chests.productionHours * HOUR_MS;
+  return Math.max(fixed, Math.floor(produced / MICRO));
+}
+
 /** Contenu d'un coffre, en unités entières : une récompense tirée au sort, deux pour un défi. */
 function chestLoot(state: PlayerState, day: number, index: number, challenge: boolean) {
   const rng = seeded(state.seed, day, 100 + index);
@@ -252,7 +265,7 @@ function chestLoot(state: PlayerState, day: number, index: number, challenge: bo
   const loot: Partial<Record<ChestReward, number>> = {};
   for (let draw = 0; draw < (challenge ? BALANCE.chests.challengeDraws : 1); draw++) {
     const kind = pick(kinds, rng);
-    if (kind !== undefined) loot[kind] = table[kind];
+    if (kind !== undefined) loot[kind] = rewardAmount(state, kind, table[kind]);
   }
   return loot;
 }
@@ -262,25 +275,33 @@ function tasks(items: readonly Quest[]): readonly Quest[] {
   return items.filter((quest) => !quest.challenge);
 }
 
+/** Des coffres de héros gagnés, dont `bonus` coffres de plus des tâches du jour. */
+interface HeroChests {
+  readonly count: number;
+  readonly bonus: number;
+}
+
 /**
  * Les coffres de héros d'une tâche ouverte (ADR 0135) : un par tâche, et un de plus quand c'est
  * la dernière des tâches du jour. Un défi n'en donne pas.
  */
-function heroChestsOnClaim(items: readonly Quest[], index: number): number {
-  if (items[index]?.challenge !== false) return 0;
+function heroChestsOnClaim(items: readonly Quest[], index: number): HeroChests {
+  if (items[index]?.challenge !== false) return { count: 0, bonus: 0 };
   const allDone = tasks(items).every((quest) => quest.claimed);
-  return HEROES.daily.perQuest + (allDone ? HEROES.daily.allDone : 0);
+  const bonus = allDone ? HEROES.daily.allDone : 0;
+  return { count: HEROES.daily.perQuest + bonus, bonus };
 }
 
 /**
  * Les coffres de héros des tâches finies mais pas ouvertes avant minuit : rien n'est perdu, le
  * coffre de plus non plus si toutes étaient faites.
  */
-function heroChestsAtMidnight(items: readonly Quest[]): number {
+function heroChestsAtMidnight(items: readonly Quest[]): HeroChests {
   const pending = tasks(items).filter((quest) => !quest.claimed && quest.progress >= quest.target);
   const allDone = tasks(items).every((quest) => quest.claimed || quest.progress >= quest.target);
-  if (pending.length === 0) return 0;
-  return pending.length * HEROES.daily.perQuest + (allDone ? HEROES.daily.allDone : 0);
+  if (pending.length === 0) return { count: 0, bonus: 0 };
+  const bonus = allDone ? HEROES.daily.allDone : 0;
+  return { count: pending.length * HEROES.daily.perQuest + bonus, bonus };
 }
 
 /**
@@ -293,7 +314,8 @@ export function openChest(state: PlayerState, index: number, at: number): Step {
   if (quests === null || quest === undefined) return { state, events: [] };
   const loot = chestLoot(state, quests.day, index, quest.challenge);
   const items = quests.items.map((entry, i) => (i === index ? { ...entry, claimed: true } : entry));
-  const heroes = earnHeroChests(state, heroChestsOnClaim(items, index), at);
+  const earned = heroChestsOnClaim(items, index);
+  const heroes = earnHeroChests(state, earned.count, at, earned.bonus);
   return {
     state: {
       ...heroes.state,
@@ -348,7 +370,8 @@ export function renewQuests(state: PlayerState, at: number): Step {
     current = step.state;
     events.push(...step.events);
   });
-  const heroes = earnHeroChests(current, heroChestsAtMidnight(quests?.items ?? []), at);
+  const earned = heroChestsAtMidnight(quests?.items ?? []);
+  const heroes = earnHeroChests(current, earned.count, at, earned.bonus);
   return {
     state: { ...heroes.state, quests: drawQuests(heroes.state, seasonDay(current, at)) },
     events: [...events, ...heroes.events],

@@ -3,14 +3,9 @@
  * (la Cellule, ses fiches, sa file…), et les gestes qui comptent son ouverture (C-17).
  */
 export const frIcons = {
-  "legend.levelUp": "Monter d’un niveau",
-  "legend.build": "Chantiers",
-  "legend.time": "Durée, ou temps qui reste",
   "legend.clock": "Heure de fin",
   "legend.queue": "En file\u00A0: le chantier attend son tour",
-  "legend.boost": "Accélérateurs\u00A0: chacun raccourcit une attente",
   "legend.depth": "Profondeur",
-  "legend.route": "Distance à votre cellule, en cases",
   "legend.ready": "Possible maintenant\u00A0: de quoi le bâtir ou le monter",
   "legend.remove": "Retirer de la file\u00A0: seul le dernier se retire, son prix vous est rendu",
   "fact.duration": "Durée\u00A0: {d}",

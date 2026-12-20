@@ -34,10 +34,11 @@ passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) ra
   d'un toucher, elle reste, et « Passer » avec elle ;
   son icône porte l'étape (« 2 / 3 »). L'objectif porte, en légende, « Chap. II · Objectif »
   et les gestes qui restent (● ○, ou « 3 / 10 »), puis l'objectif en une ligne et « Passer ».
-- **Le cadre et la main** (ADR 0092). L'élément à toucher porte lui-même son cadre : un
+- **Le cadre et le guide** (ADR 0092, ADR 0137). L'élément à toucher porte lui-même son cadre : un
   double filet épais de bleu de Prusse, qui respire doucement (son encre pâlit puis revient) ;
-  sur la planche noire, le bleu de la planche. Une petite main, détourée de papier, est collée
-  au bouton, le doigt dessus. Cadre et main défilent avec l'élément : rien n'est mesuré pour
+  sur la planche noire, le bleu de la planche. Une petite bactérie gravée, détourée de papier,
+  est posée sur le bouton, la tête là où il faut toucher ; touchée, elle file en laissant trois
+  bulles, puis reparaît si l'élément est encore à toucher. Cadre et guide défilent avec l'élément : rien n'est mesuré pour
   les dessiner, ils ne peuvent ni traîner ni passer sur l'en-tête. Ils ne captent aucun
   toucher : tout l'écran reste jouable, sans voile. Rien ne clignote ni ne grossit, et
   « Réduire les animations » laisse le cadre fixe (charte, § 8). Quand l'élément visé n'est
@@ -58,7 +59,8 @@ passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) ra
     jour 2 »), ou « en jouant » quand il s'ouvre par un geste et non par une date. Rien n'est
     dévoilé avant l'heure (règle F-03).
 
-  Un carré garance sur la bouée compte les tutos pas encore faits.
+  Un carré garance sur la bouée compte les tutos pas encore faits que l’aide n’a pas encore
+  montrés : ouvrir l’aide l’efface, il revient seulement pour un tuto nouveau (ADR 0137).
 
 - **Disparaissent :** l'annonce de palier, les fiches « Nouveau », « Le guide » et l'ouverture
   d'office de « Les mots du jeu », qui reste dans « Ma partie », entrée « Les mots du jeu » (ADR 0068 ; ADR 0098, point 7).
@@ -121,9 +123,27 @@ passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) ra
    autres (`tutoOk<Id>`, le temps du premier geste), « À savoir » s'affiche et la récompense
    de l'ADR 0070 tombe.
 
-3. **Un seul tuto à la fois.** Le premier tuto d'un chapitre qui s'ouvre démarre aussitôt que
-   l'écran est libre (pas de page de titre, de résumé du retour ni de fenêtre). Les autres
-   attendent `TUTORIAL_GAP_MS`, environ une minute de jeu, après la fin du précédent. Il n'y a
+   **D'autres tutos ont un but qui se lit dans la partie** (`packages/client/src/game/tutorialGoals.ts`,
+   observations de jeu du 19/12/2026 : le tuto demandait de bâtir le Réticulum déjà en
+   chantier). Bâtir, muter, bâtir le Réticulum, monter le Noyau, envoyer une récolte, faire
+   naître, chasser, la récolte automatique, la file des chantiers, attaquer (son propre pillage
+   en route, jamais une attaque subie), la nuit : dès que l'état du joueur montre le but atteint
+   (en chantier, en file, bâti, parti…), le tuto est fini, qu'il soit en cours ou qu'il
+   commence. Deux tutos finissent aussi par un événement de `DONE_BY`, comme le coffre :
+   « Espionner » à l'envoi d'une sonde (`rivalSpied`, ou `rivalSpyFailed` quand elle est
+   perdue : l'état ne garde que les espionnages réussis, et les oublie à l'expiration) ;
+   « Attaquer » au départ d'un pillage (`raidSent`). Un tuto qui commence déjà fait est compté fini
+   sans temps du premier geste ; « À savoir » et la récompense viennent comme pour les autres.
+   À l'inverse, ses gestes faits sans que le but le soit (le bouton d'une autre fiche, un ordre
+   refusé) ne le finissent pas : il revient à son dernier geste. Un tuto rejoué depuis l'aide se
+   refait geste par geste.
+
+3. **Un seul tuto à la fois, dans l'ordre des chapitres.** La table est rangée par chapitre, et
+   le prochain tuto est toujours le premier qui reste, même quand le palier suivant s'ouvre
+   avant que les tutos du chapitre d'avant soient faits : jamais un chapitre à rebours. Le
+   premier tuto d'un chapitre qui s'ouvre démarre aussitôt que l'écran est libre (pas de page
+   de titre, de résumé du retour ni de fenêtre). Les autres attendent `TUTORIAL_GAP_MS`,
+   environ une minute de jeu, après la fin du précédent. Il n'y a
    plus de suite de fenêtres. Une seule fenêtre laisse démarrer un tuto : le choix d'une
    mutation, et seulement un tuto qui commence par toucher ce qu'elle montre (« Choisir une
    mutation »). Le cadre ne se pose jamais sur un élément qu'une fenêtre ouverte recouvre.
@@ -260,6 +280,7 @@ fois les tutos à l'écran (TU-03).
 | `tutoReplay`                                                          | un tuto rejoué depuis l’aide                                                     |
 | `tutoReward`                                                          | une récompense de tuto reçue (ADR 0070)                                          |
 | `helpOpen`, `helpInTuto`                                              | l’aide ouverte ; ouvert pendant un tuto                                          |
+| `helpOnBadge`                                                         | l’aide ouverte quand la bouée portait sa pastille (ADR 0137)                     |
 | `faq<Id>`                                                             | une question fréquente ouverte                                                   |
 
 Un tuto rejoué depuis l’aide n'est compté que par `tutoReplay` : ni commencé, ni fini, ni

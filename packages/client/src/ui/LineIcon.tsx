@@ -112,23 +112,15 @@ const PATHS = {
     "M19.5 10A7.5 7.5 0 0 0 6 6.5L4.5 8M4.5 3.5V8H9",
     "M4.5 14A7.5 7.5 0 0 0 18 17.5l1.5-1.5M19.5 20.5V16H15",
   ],
-  // G-60 partout : la Cellule, ses fiches, sa file. Monter d'un niveau, bâtir, une durée (le
-  // chronomètre), l'heure de fin (le cadran), attendre en file, retirer de la file.
-  levelUp: ["M6 13l6-6 6 6M6 19l6-6 6 6"],
-  build: ["M14 4.5l5.5 5.5-2.5 2.5-5.5-5.5z", "M13.2 10.8L4.5 19.5"],
-  time: [ring(12, 13.5, 7.5), "M12 13.5V10M10 3h4M12 3v3M18 6.5l1.5-1.5"],
+  // G-60 partout : la Cellule, ses fiches, sa file. L'heure de fin (le cadran), attendre en file,
+  // retirer de la file ; monter, bâtir, la durée et accélérer sont ceux des héros, plus bas.
   clock: [ring(12, 12, 8.5), "M12 7.5V12l3 2"],
   queue: ["M4 6.5h11M4 11.5h11M4 16.5h6", "M18 12v8M15.5 17.5L18 20l2.5-2.5"],
   remove: [ring(12, 12, 8.5), "M8 12h8"],
-  // Accélérer : deux chevrons qui filent (le même dessin que l’onglet Héros).
-  boost: ["M5 6l6 6-6 6M12 6l6 6-6 6"],
   // La profondeur : la flèche qui descend vers le fond (l'inverse de « remonter »).
   depth: ["M5 20h14M12 4v12M7 11l5 5 5-5"],
   // Changer (la langue) : deux flèches qui se croisent.
   swap: ["M5 9h13M15 6l3 3-3 3M19 15H6M9 12l-3 3 3 3"],
-  // L'entretien : la fourchette et le couteau, ce que mangent les cellules filles (le même dessin
-  // que l'onglet Héros).
-  upkeep: ["M7 3v6a2 2 0 0 0 4 0V3M9 3v18", "M17 21V3c-2 0-3 2.5-3 5.5S15 13 17 13"],
   // Les signes des ressources, les mêmes partout (G-09).
   sugar: ["M12 3l7.5 4.3v8.4L12 20l-7.5-4.3V7.3z", "M12 3v8.5l7.5 4.2M12 11.5l-7.5 4.2"],
   bricks: [
@@ -142,20 +134,78 @@ const PATHS = {
     "M7.8 14.4l2.4-1.8M13.8 9.4l2.4-1.8",
   ],
   energy: ["M13 3L6 13h5l-1 8 7-10h-5z"],
+  // L'onglet Héros (ADR 0139). Le coffre, l'ambre et dévorer sont les tracés de la maquette
+  // validée par le propriétaire ; mener l'attaque et garder la cellule prennent `attack` et
+  // `defense`, fermer et revenir `close` et `previous`.
+  chest: [
+    "M4 10.5h16v8.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 10.5V8.5a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2M4 14h16M10.4 12.3h3.2v3.6h-3.2z",
+  ],
+  amber: [
+    "M12 3c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11zM9.6 14.6c.7.9 2 1 2.9.3M13.3 10.4a.9.9 0 1 1 0 1.8a.9.9 0 1 1 0-1.8",
+  ],
+  devour: [
+    "M9.5 5.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13M9.5 9.8a2.2 2.2 0 1 1 0 4.4a2.2 2.2 0 1 1 0-4.4M19.6 9.9a2.1 2.1 0 1 1 0 4.2a2.1 2.1 0 1 1 0-4.2M16.9 12h-3.6M14.9 10.2L13.2 12l1.7 1.8",
+  ],
+  // Monter d'un niveau.
+  levelUp: ["M6 13l6-6 6 6M6 19l6-6 6 6"],
+  // Fait, pris, en place.
+  done: ["M5 12.5l4.5 4.5L19 7.5"],
+  // Ce qui ne se rattrape pas.
+  warning: ["M12 3.5L21.5 20h-19zM12 10v4.5M12 17.2v.3"],
+  // Une étoile d'un héros : pleine si elle est gagnée (`filled`).
+  star: ["M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"],
+  // Les cellules d'un héros, qui le forment (pas les cellules filles, `cells`).
+  heroCells: [
+    "M8 6a3 3 0 1 1 0 6a3 3 0 1 1 0-6M15.5 5.5a2.5 2.5 0 1 1 0 5a2.5 2.5 0 1 1 0-5M12 12.5a3.5 3.5 0 1 1 0 7a3.5 3.5 0 1 1 0-7",
+  ],
+  // Une liste : ce qu'un coffre peut donner.
+  list: [
+    "M5 5a2 2 0 1 1 0 4a2 2 0 1 1 0-4M5 10a2 2 0 1 1 0 4a2 2 0 1 1 0-4M5 15a2 2 0 1 1 0 4a2 2 0 1 1 0-4M9.5 7h10M9.5 12h10M9.5 17h7",
+  ],
+  // Les héros, les coffres et les recherches en icônes (G-60) : un rôle chacune (G-04).
+  // Une durée, ou le temps qui reste : le chronomètre (l'heure de `share` est une part).
+  time: [ring(12, 13.5, 7.5), "M12 13.5V10M10 3h4M12 3v3M18 6.5l1.5-1.5"],
+  // Un accélérateur : l'avance rapide.
+  boost: ["M5 6l6 6-6 6M12 6l6 6-6 6"],
+  // Le rang d'un coffre : quatre barres qui montent (la pierre taillée est le gisement de la carte).
+  rank: ["M5 20v-4M10 20v-8M15 20v-12M20 20V4"],
+  // Un garanti : la rosette.
+  guaranteed: [ring(12, 9, 5.5), "M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"],
+  // Le bonus propre d'un héros : la couronne.
+  unique: ["M4 17.5L3 7.5l5 4 4-6.5 4 6.5 5-4-1 10z", "M4.5 20.5h15"],
+  // Les effets des recherches et des héros : récolter au toucher, les réserves, l'entretien, le
+  // butin porté, les chantiers, leur coût, les trajets dans l'océan.
+  tap: [
+    "M10 12V5a1.5 1.5 0 0 1 3 0v6M13 10.5a1.5 1.5 0 0 1 3 0v1.5M16 11.5a1.5 1.5 0 0 1 3 0V15c0 3.3-2.2 5.5-5.5 5.5h-1c-2 0-3.3-.9-4.4-2.4L5.3 15a1.5 1.5 0 0 1 2.4-1.8L10 15.5",
+  ],
+  storage: [
+    "M8 3.5h8M9 3.5v3C6.5 7.5 5 9.5 5 12.5V18a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18v-5.5c0-3-1.5-5-4-6v-3",
+    "M5 13h14",
+  ],
+  upkeep: ["M7 3v6a2 2 0 0 0 4 0V3M9 3v18", "M17 21V3c-2 0-3 2.5-3 5.5S15 13 17 13"],
+  carry: [ring(12, 6.5, 2.5), "M7 10h10l2 10H5z"],
+  build: ["M14 4.5l5.5 5.5-2.5 2.5-5.5-5.5z", "M13.2 10.8L4.5 19.5"],
+  price: ["M3.5 12.5l9-9h8v8l-9 9z", ring(16, 8, 1.3)],
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
 export type LineIconName = keyof typeof PATHS;
 
-/** Une icône au trait, cachée aux lecteurs d'écran : le bouton qui la porte dit son nom. */
+/**
+ * Une icône au trait, cachée aux lecteurs d'écran : le bouton qui la porte dit son nom. `filled` :
+ * une étoile gagnée, pleine ; une étoile à gagner reste au trait (la forme le dit, pas seulement la
+ * couleur).
+ */
 export function LineIcon(props: {
   readonly name: LineIconName;
   readonly size?: 20 | 24;
   readonly className?: string;
+  readonly filled?: boolean;
 }) {
   const size = props.size ?? 24;
+  const classes = ["line-icon", props.filled === true ? "line-icon-filled" : "", props.className];
   return (
     <svg
-      className={`line-icon${props.className === undefined ? "" : ` ${props.className}`}`}
+      className={classes.filter((name) => name !== undefined && name !== "").join(" ")}
       width={size}
       height={size}
       viewBox="0 0 24 24"

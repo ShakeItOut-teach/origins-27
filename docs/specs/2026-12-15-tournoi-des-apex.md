@@ -208,9 +208,9 @@ apex.defense = floor(base × lignée.defensePercent / 100)
   au niveau 20 et la dernière zone ; ce qui les distingue, ce sont les mutations et les
   évolutions.
 - **Choix de Claude :** chaque lignée a sa part d'attaque et de défense (`TOURNAMENT.lineages`) ;
-  le schéma impose **la même valeur pour toutes**, un point de défense comptant 3,5 points
-  d'attaque (`defenseWeightPercent`) : à l'APEX, une armée frappe environ trois fois et demie plus
-  fort qu'elle ne tient, la défense est rare. Aucune lignée n'est meilleure : le Tyrannosaure
+  le schéma impose **la même valeur pour toutes**, un point de défense comptant 3 points
+  d'attaque (`defenseWeightPercent`) : à l'APEX, une armée frappe environ trois fois plus fort
+  qu'elle ne tient, la défense est rare (3,5 jusqu'au 19/12/2026, voir le journal d'équilibrage). Aucune lignée n'est meilleure : le Tyrannosaure
   frappe, l'Ankylosaure tient, le Ptérosaure est entre les deux, et la meilleure change d'une
   armée à l'autre (journal d'équilibrage, BP-05).
 - L'unité s'ajoute à l'armée avant les pourcentages : les bonus la renforcent comme les cellules.

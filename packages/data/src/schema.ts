@@ -5,11 +5,10 @@ import {
   ALLIANCE_BRANCHES,
   ALLIANCE_TECH_IDS,
   DRILL_IDS,
-  EVOLUTION_BRANCHES,
-  EVOLUTION_IDS,
   GENE_FAMILIES,
   QUEST_IDS,
   RANKING_IDS,
+  SEASON_DAYS,
   STAT_IDS,
   TRAIT_IDS,
 } from "./ids";
@@ -21,6 +20,7 @@ import { RivalsSchema } from "./rivals";
 import { CostSchema, TroopsSchema } from "./troops";
 import { PathsSchema } from "./paths";
 import { OrganellesSchema } from "./organelle-schema";
+import { EvolutionsSchema, ResearchSchema } from "./evolution-schema";
 import { NucleusRotationSchema, TroopRanksSchema, troopRanksHold } from "./progression";
 import type { OrganelleSchema } from "./organelle-schema";
 
@@ -65,6 +65,15 @@ const BalanceFields = z.strictObject({
     burst: positiveInt,
   }),
   baseStorage: z.strictObject({ sugar: positiveInt, bricks: positiveInt, proteins: positiveInt }),
+  /**
+   * La réserve de départ (ADR 0141) : jusqu'au jour `lastDay` de la saison compris, la réserve
+   * d'une ressource qui se produit garde en plus `hours` heures de sa production, de quoi tenir
+   * une nuit. Ensuite, seule la réserve ordinaire compte.
+   */
+  startReserve: z.strictObject({
+    lastDay: z.number().int().min(1).max(SEASON_DAYS),
+    hours: z.number().int().min(1).max(24),
+  }),
   /**
    * Les bonus et malus d'une statistique s'additionnent (ceux de l'entretien se multiplient,
    * ADR 0093), mais jamais en dessous de ce pourcentage : une durée, un coût ou un entretien ne
@@ -117,24 +126,8 @@ const BalanceFields = z.strictObject({
   troops: TroopsSchema,
   paths: PathsSchema,
   /** Les évolutions : ce que le Plasmide peut exprimer (ADR 0104). */
-  research: z.strictObject({
-    tier: positiveInt,
-    maxLevel: positiveInt,
-    /** Le coût et la durée sont multipliés par ces pourcentages à chaque niveau. */
-    costGrowthPercent: z.number().int().min(100),
-    timeGrowthPercent: z.number().int().min(100),
-  }),
-  evolutions: z.record(
-    z.enum(EVOLUTION_IDS),
-    z.strictObject({
-      branch: z.enum(EVOLUTION_BRANCHES),
-      stat: z.enum(STAT_IDS),
-      /** Pourcentage ajouté à la statistique par niveau (négatif pour une réduction). */
-      percentPerLevel: z.number().int(),
-      cost: z.strictObject({ sugar: positiveInt, bricks: positiveInt, proteins: positiveInt }),
-      seconds: positiveInt,
-    }),
-  ),
+  research: ResearchSchema,
+  evolutions: EvolutionsSchema,
   /**
    * Le compagnon : un prédateur apprivoisé, qui grandit avec les gènes qu'on lui partage.
    * Sa forme dépend des familles reçues ; chaque forme a une force et une faiblesse.
@@ -243,6 +236,12 @@ const BalanceFields = z.strictObject({
       energy: positiveInt,
     }),
     challengeDraws: positiveInt,
+    /**
+     * Le sucre ou les briques d'un coffre de tâche ou de défi valent au moins ces heures de la
+     * production du joueur à l'ouverture (ADR 0139 : « Minimum une heure de production »). Les
+     * protéines et l'énergie, qui ne se produisent pas, gardent leur quantité fixe.
+     */
+    productionHours: positiveInt,
   }),
   rivals: RivalsSchema,
   ocean: OceanSchema,
@@ -328,6 +327,16 @@ const BalanceFields = z.strictObject({
   nucleusRule: z.strictObject({
     statPercentPerLevel: z.number().int().min(0).max(20),
     storageAhead: z.number().int().min(0).max(5),
+    /**
+     * Le prix du rang 2 du Noyau, en unités, et la durée de son chantier, en secondes : le premier
+     * chantier de la cellule (ADR 0140).
+     */
+    firstRank: z.strictObject({ sugar: positiveInt, bricks: positiveInt, seconds: positiveInt }),
+    /**
+     * Le rang où le Noyau retrouve son prix ordinaire ; les rangs d'avant le rejoignent depuis
+     * `firstRank` en progression régulière (ADR 0140).
+     */
+    regularFromRank: z.number().int().min(3).max(10),
   }),
   /** Ce que le Noyau demande pour monter d'un rang (lot 3, ADR 0104). */
   nucleusRotation: NucleusRotationSchema,
@@ -539,12 +548,11 @@ function helpStaysShort(balance: z.infer<typeof BalanceFields>): boolean {
 
 /**
  * Une évolution à son plus haut niveau ne retire jamais tout : les réductions d'entretien se
- * multiplient (ADR 0093), et une seule qui retirerait tout rendrait les autres sans effet.
+ * multiplient (ADR 0093), et une seule qui retirerait tout rendrait les autres sans effet. Le
+ * bonus suivant une courbe (ADR 0145), c'est le plancher des réductions qui le garantit.
  */
 function evolutionsKeepSome(balance: z.infer<typeof BalanceFields>): boolean {
-  return Object.values(balance.evolutions).every(
-    (evolution) => evolution.percentPerLevel * balance.research.maxLevel > -100,
-  );
+  return balance.research.reductionFloorPercent > -100;
 }
 
 /**

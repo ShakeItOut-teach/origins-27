@@ -1,5 +1,10 @@
 {
   "extends": "./tsconfig.base.json",
-  "include": ["packages/*/src", "vitest.config.ts"],
+  "include": [
+    "packages/*/src",
+    "packages/bots/mondes",
+    "vitest.config.ts",
+    "vitest.mondes.config.ts"
+  ],
   "exclude": ["packages/client"]
 }

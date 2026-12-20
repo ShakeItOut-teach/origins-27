@@ -146,3 +146,14 @@ icônes : `game/facts.ts`, `game/reportFacts.ts`, `game/battleDetail.ts`, `game/
 choses »), `docs/regles/interface.md`, `docs/regles/dette.json`. Dans
 `packages/data/src/i18n/` : `fr/stories.ts`, `en/stories.ts`, `fr/heroes.ts`, `en/heroes.ts`,
 `fr.ts`, `en.ts`, `fr/rivals.ts`, `en/rivals.ts`.
+
+## À la fusion avec la branche des héros (20/12/2026)
+
+- **Version 32.** Les versions 29 et 30 (le coffre de plus, les recherches des héros) et la 31
+  (ce lot) ont été écrites chacune sur la forme de la 28. La 32 les réunit ; une partie de la 31
+  se relit sans coffre de plus en attente et avec les trois recherches des héros à 0
+  (`hasHeroShape`, `save-version.ts`). Aucune de ces versions n'est sortie. Exemples figés :
+  `SAVE_V29` à `SAVE_V32` (`saves.fixture.ts`), relus par `saves.test.ts`.
+- **Le pourcentage du héros** reste « avec lui, moins sans lui » : il compte donc la recherche
+  qui renforce sa place (Férocité, Rempart) et le plafond de 25 % de l'armée (ADR 0145). Testé
+  dans `battle-hero.test.ts` ; l'attaque garde au départ ce pourcentage plafonné (`Raid.hero`).

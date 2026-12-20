@@ -66,6 +66,7 @@ export const frComfort = {
   "notify.kind.attack": "Une attaque arrive",
   "notify.kind.shield": "Mon bouclier tombe dans {minutes} min",
   "notify.kind.build": "Un chantier est fini",
+  "notify.kind.crisis": "La crise de saison commence",
   "notify.ios":
     "Sur iPhone, installez d’abord le jeu sur l’écran d’accueil : les notifications viennent ensuite.",
   "notify.denied":
@@ -77,6 +78,9 @@ export const frComfort = {
   "push.shield.body": "Dans {minutes} min, votre cellule ne sera plus à l’abri.",
   "push.build.title": "Chantier fini",
   "push.build.body": "Un nouveau chantier peut commencer.",
+  "push.crisis.title": "La crise commence",
+  "push.crisis.body":
+    "Une grande extinction frappe l’océan. Ouvrez le jeu pour nourrir votre armée.",
   "notify.on": "Activée",
   "notify.off": "Désactivée",
   "stats.notify.title": "Notifications sur le téléphone",

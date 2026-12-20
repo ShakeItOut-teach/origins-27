@@ -18,6 +18,9 @@ bloque l'évolution des bâtiments », puis « Oui, construis »).
 - **Il donne un peu à tout** : +2 % par niveau au-delà du premier sur toutes les statistiques ;
   −2 % sur les durées, les coûts, l'entretien et les pertes (`statPercentPerLevel`).
 - **Il coûte cher** : ses prix étaient déjà trois à sept fois ceux des premiers organites.
+  Sauf ses premiers rangs (ADR 0140) : le rang 2 coûte 120 ATP et 40 lipides et se bâtit en
+  90 s, pour monter dans les dix premières minutes ; les rangs 3 et 4 rejoignent en progression
+  régulière le prix et la durée du rang 5, qui ne changent pas, pas plus que ceux d'après.
 - **Les évolutions** qu'il exprime à partir du palier 7 ne changent pas.
 - Un organite déjà plus haut que le Noyau dans une partie en cours garde son niveau ; il attend
   que le Noyau le rattrape.

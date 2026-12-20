@@ -1,8 +1,9 @@
-import type { PlayerState } from "@o27/core";
+import type { OrderResult, PlayerState } from "@o27/core";
 import type { Order, OrganelleId, TextKey } from "@o27/data";
 import type { ReactNode } from "react";
 import type { Community } from "../game/community";
 import { PageArrival, PageFrame } from "../game/pageFrame";
+import type { HeroView } from "../game/heroView";
 import type { ResearchPart } from "../game/research";
 import type { Place, Rubric, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
@@ -19,12 +20,12 @@ import {
   ApexSheet,
   EventsSheet,
   GazetteSheet,
+  HeroesView,
   JournalSheet,
   MuseumSheet,
   ResearchView,
   RivalsView,
 } from "./OnDemandViews";
-import { QuestSheet } from "./QuestSheet";
 import { PageHead } from "./PageHead";
 import { RankingSheet } from "./RankingSheet";
 import { useRememberedScroll } from "../game/placeScroll";
@@ -51,6 +52,8 @@ interface Props {
   readonly incoming: ReactNode;
   /** Envoie un ordre ; renvoie vrai s'il a été accepté. */
   readonly onOrder: (order: Order) => boolean;
+  /** Envoie un ordre et rend ce que le moteur en a fait : l'onglet Héros lit les événements. */
+  readonly send: (order: Order) => OrderResult;
   readonly onOpenStore: () => void;
   readonly onOpenOrganelle: (id: OrganelleId) => void;
   /** La rubrique « Stock », montée ailleurs : elle garde la mémoire de ce qui est nouveau. */
@@ -109,9 +112,8 @@ const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode
   troops: (props) => <Research {...props} part="troops" />,
   genes: (props) => <Research {...props} part="genes" />,
   companion: (props) => <Research {...props} part="companion" />,
-  quests: ({ state, lang, onOrder }) => (
-    <QuestSheet state={state} lang={lang} onClose={stay} onOrder={onOrder} />
-  ),
+  chests: (props) => <Heroes {...props} view="chests" />,
+  collection: (props) => <Heroes {...props} view="collection" />,
   stock: (props) => props.stock,
   contest: ({ state, lang }) => <ContestSheet state={state} lang={lang} onClose={stay} />,
   rivals: ({ state, lang, onOrder }) => <RivalsView state={state} lang={lang} onOrder={onOrder} />,
@@ -141,6 +143,19 @@ const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode
   politics: (props) => <Alliance {...props} part="politics" />,
   chat: (props) => <Alliance {...props} part="chat" />,
 };
+
+/** L'onglet Héros (ADR 0139) : sa page d'arrivée, et la collection qui s'ouvre depuis elle. */
+function Heroes(props: Props & { readonly view: HeroView }) {
+  return (
+    <HeroesView
+      state={props.state}
+      lang={props.lang}
+      view={props.view}
+      send={props.send}
+      onView={props.onRubric}
+    />
+  );
+}
 
 /** La rubrique Défense : une page à elle, dans l'onglet Récits (ADR 0134). */
 function Defense(props: Props) {

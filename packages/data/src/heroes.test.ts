@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   BALANCE,
+  CHEST_RANKS,
   HEROES,
   HERO_IDS,
   HERO_RARITIES,
@@ -28,19 +29,20 @@ describe("les héros (ADR 0135)", () => {
     expect(by("mythic")).toEqual(["megalodon"]);
   });
 
-  it("les rôles : défense, mixte, attaque, et deux héros de mouvement", () => {
+  it("les rôles : défense, mixte, attaque, et deux héros de mouvement ; un Commun mène l’attaque", () => {
     const role = (name: string) => {
       const id = HERO_IDS.find((one) => one === `heros-${name}`);
       return id === undefined ? null : HEROES.heroes[id].role;
     };
-    for (const name of ["ammonite", "limule", "bothriolepis", "archelon"]) {
+    for (const name of ["ammonite", "bothriolepis", "archelon"]) {
       expect(role(name)).toBe("defense");
     }
     expect(role("coelacanthe")).toBe("mixed");
     expect(role("tiktaalik")).toBe("mixed");
     expect(role("ichtyosaure")).toBe("movement");
     expect(role("basilosaurus")).toBe("movement");
-    for (const name of ["helicoprion", "plesiosaure", "dunkleosteus", "megalodon"]) {
+    // « A : la Limule devient un héros d’attaque » : « oui » (le propriétaire, 19/12/2026, ADR 0139).
+    for (const name of ["limule", "helicoprion", "plesiosaure", "dunkleosteus", "megalodon"]) {
       expect(role(name)).toBe("attack");
     }
   });
@@ -71,11 +73,52 @@ describe("les héros (ADR 0135)", () => {
     expect(rarity.legendary.cellsPercent).toBe(7);
     expect(HEROES.devourPercent).toBe(25);
     expect(HEROES.maxStars).toBe(5);
-    expect(HEROES.cellsPerChest).toBe(3);
     expect(HEROES.guaranteedEvery).toBe(100);
     expect(HEROES.arrivalChests).toBe(10);
     expect(HEROES.daily).toEqual({ perQuest: 1, allDone: 1 });
     expect(BALANCE.quests.perDay).toBe(5);
+  });
+
+  it("le Légendaire garanti tous les 50 coffres, un Mythique une fois sur cinq (ADR 0139)", () => {
+    // « légendaire assuré au 50 ème », puis « Tous les 50 » (propriétaire, 19/12/2026).
+    expect(HEROES.legendaryGuaranteed).toEqual({ every: 50, mythicPercent: 20 });
+    const broken = (legendaryGuaranteed: object) =>
+      HeroRulesSchema.safeParse({ ...HEROES, legendaryGuaranteed }).success;
+    // Le Mythique reste plus rare que le Légendaire.
+    expect(broken({ every: 50, mythicPercent: 50 })).toBe(false);
+  });
+
+  it("les rangs de coffre : de 3 cellules et 1 accélérateur à 10 et 10 (ADR 0139)", () => {
+    const ranks = CHEST_RANKS.map((rank) => HEROES.chestRanks[rank]);
+    // Les bornes du propriétaire : « 3 dans un coffre courant, jusqu'à 10 dans un coffre
+    // exceptionnel », et des accélérateurs de 1 h à 10 h.
+    expect(ranks.map((rank) => rank.essences)).toEqual([3, 5, 7, 10]);
+    expect(ranks.map((rank) => rank.boosts)).toEqual([1, 3, 6, 10]);
+    expect(ranks.map((rank) => rank.percent)).toEqual([70, 20, 8, 2]);
+    expect(BALANCE.boost.minutes).toBe(60);
+    expect(HEROES.nucleusChests).toBe(10);
+    expect(BALANCE.chests.productionHours).toBe(2);
+    const broken = (chestRanks: object) =>
+      HeroRulesSchema.safeParse({ ...HEROES, chestRanks }).success;
+    const { standard, rare } = HEROES.chestRanks;
+    // Des parts qui ne font pas 100, un rang plus riche qui ne donne pas plus que le précédent.
+    expect(broken({ ...HEROES.chestRanks, standard: { ...standard, percent: 71 } })).toBe(false);
+    expect(broken({ ...HEROES.chestRanks, rare: { ...rare, essences: 3 } })).toBe(false);
+  });
+
+  it("le coffre de plus des tâches tire ses rangs plus généreusement (propriétaire, 19/12/2026)", () => {
+    expect(HEROES.bonusRankPercent).toEqual({
+      standard: 0,
+      rare: 55,
+      precious: 33,
+      exceptional: 12,
+    });
+    const broken = (bonusRankPercent: object) =>
+      HeroRulesSchema.safeParse({ ...HEROES, bonusRankPercent }).success;
+    // Des parts qui ne font pas 100, les parts ordinaires, moins d'exceptionnels que l'ordinaire.
+    expect(broken({ standard: 0, rare: 55, precious: 33, exceptional: 11 })).toBe(false);
+    expect(broken({ standard: 70, rare: 20, precious: 8, exceptional: 2 })).toBe(false);
+    expect(broken({ standard: 0, rare: 91, precious: 8, exceptional: 1 })).toBe(false);
   });
 
   it("le schéma refuse des parts qui ne font pas 100, un garanti Commun, une rareté sans héros", () => {
@@ -107,13 +150,16 @@ describe("les héros (ADR 0135)", () => {
     expect(HERO_RARITIES.map((one) => rarities[one].cells)).toEqual([10, 20, 40, 70, 100, 500]);
   });
 
-  it("construits mais pas encore ouverts tant que l'écran n'existe pas (ADR 0077) ; monter et dévorer avec les troupes", () => {
+  it("ouverts avec leur écran (ADR 0139) : ouvrir et placer au palier 0, monter et dévorer avec les troupes", () => {
     for (const type of ["openHeroChest", "assignHero", "levelUpHero", "devourHero"] as const) {
-      expect(UNOPENED_ORDERS).toContain(type);
-      expect(tierOf(type)).toBeUndefined();
+      expect(UNOPENED_ORDERS).not.toContain(type);
     }
+    expect(tierOf("openHeroChest")).toBe(0);
+    expect(tierOf("assignHero")).toBe(0);
     // Le palier du contenu (ADR 0077, point 5) : monter et dévorer viennent avec les troupes.
     expect(HEROES.growTier).toBe(4);
+    expect(tierOf("levelUpHero")).toBe(HEROES.growTier);
+    expect(tierOf("devourHero")).toBe(HEROES.growTier);
   });
 
   it("les ordres des héros sont bornés par leur schéma", () => {

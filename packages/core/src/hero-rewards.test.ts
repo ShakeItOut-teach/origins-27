@@ -1,4 +1,5 @@
 import { BALANCE, HEROES, RETIRED_ORGANELLES } from "@o27/data";
+import type { OrganelleId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   advance,
@@ -10,6 +11,7 @@ import {
   deserializeState,
   MICRO,
   modifierPercent,
+  productionRate,
   serializeState,
 } from "./index";
 import type { Battle, BattleSide, GameEvent, PlayerState, Quest } from "./index";
@@ -68,8 +70,11 @@ describe("les tâches du jour donnent des coffres de héros (ADR 0135)", () => {
     let state = withTasks([{}, {}, {}, {}, {}, {}]);
     for (let index = 0; index < 4; index++) state = claim(state, index);
     expect(state.heroes.chests).toBe(4 * HEROES.daily.perQuest);
+    expect(state.heroes.bonus).toBe(0);
     state = claim(state, 4);
     expect(state.heroes.chests).toBe(5 * HEROES.daily.perQuest + HEROES.daily.allDone);
+    // Le coffre de plus est gardé à part : il tire ses rangs plus généreusement.
+    expect(state.heroes.bonus).toBe(HEROES.daily.allDone);
     state = claim(state, 5);
     expect(state.heroes.chests).toBe(6);
   });
@@ -78,8 +83,108 @@ describe("les tâches du jour donnent des coffres de héros (ADR 0135)", () => {
     const state = withTasks([{ claimed: true }, { claimed: true }, {}, {}, {}, {}]);
     const next = advance(state, T0 + DAY_MS + 1000).state;
     expect(next.heroes.chests).toBe(3 + HEROES.daily.allDone);
+    expect(next.heroes.bonus).toBe(HEROES.daily.allDone);
     const unfinished = withTasks([{}, {}, {}, {}, { progress: 0 }, {}]);
-    expect(advance(unfinished, T0 + DAY_MS + 1000).state.heroes.chests).toBe(4);
+    expect(advance(unfinished, T0 + DAY_MS + 1000).state.heroes).toMatchObject({
+      chests: 4,
+      bonus: 0,
+    });
+  });
+});
+
+describe("dix coffres de héros à chaque niveau du Noyau (ADR 0139)", () => {
+  function building(organelle: OrganelleId, toLevel: number): PlayerState {
+    const base = createPlayer(7, T0, T0, WORLD);
+    return {
+      ...base,
+      organelles: { ...base.organelles, [organelle]: toLevel - 1 },
+      construction: { organelle, toLevel, endsAt: T0 + 1000, helped: false },
+    };
+  }
+
+  it("chaque niveau du Noyau, au-delà du rang 20 aussi ; rien pour un autre organite", () => {
+    for (const level of [2, 21]) {
+      const step = advance(building("nucleus", level), T0 + 2000);
+      expect(step.state.organelles.nucleus).toBe(level);
+      expect(step.state.heroes.chests).toBe(HEROES.arrivalChests + HEROES.nucleusChests);
+      expect(step.events).toContainEqual({
+        type: "heroChestsEarned",
+        at: T0 + 1000,
+        count: HEROES.nucleusChests,
+      });
+    }
+    const other = advance(building("vacuole", 2), T0 + 2000);
+    expect(other.state.organelles.vacuole).toBe(2);
+    expect(other.state.heroes.chests).toBe(HEROES.arrivalChests);
+  });
+});
+
+describe("la ressource d'un coffre de tâche suit la production (ADR 0139)", () => {
+  const FIXED = BALANCE.chests.normal;
+
+  /** Le contenu du coffre de la première tâche, sur dix jours : chaque jour son tirage. */
+  function loots(patch: Partial<PlayerState>) {
+    return Array.from({ length: 10 }, (_, day) => {
+      const base = withTasks([{}]);
+      const state = {
+        ...base,
+        ...patch,
+        quests: { day: day + 1, items: base.quests?.items ?? [] },
+      };
+      const result = applyOrder(state, { type: "claimQuest", index: 0 }, T0 + 1000);
+      if (!result.ok) throw new Error(result.error);
+      const opened = result.events.find((event) => event.type === "chestOpened");
+      if (opened?.type !== "chestOpened") throw new Error("coffre attendu");
+      return { state: result.state, loot: opened.loot };
+    });
+  }
+
+  it("une cellule riche : au moins une heure de sa production de sucre ou de briques", () => {
+    const base = withTasks([{}]);
+    const organelles = { ...base.organelles, mitochondrion: 20, ribosome: 20 };
+    const rich = { ...base, organelles };
+    const seen = new Set<string>();
+    for (const { loot } of loots({ organelles })) {
+      for (const resource of ["sugar", "bricks"] as const) {
+        const amount = loot[resource];
+        if (amount === undefined) continue;
+        seen.add(resource);
+        const hour = productionRate(rich, resource) * BALANCE.chests.productionHours * 3_600_000;
+        expect(amount).toBe(Math.max(FIXED[resource], Math.floor(hour / MICRO)));
+        expect(amount).toBeGreaterThan(FIXED[resource]);
+      }
+      if (loot.proteins !== undefined) expect(loot.proteins).toBe(FIXED.proteins);
+      if (loot.energy !== undefined) expect(loot.energy).toBe(FIXED.energy);
+    }
+    expect([...seen].sort()).toEqual(["bricks", "sugar"]);
+  });
+
+  it("une cellule neuve : la quantité fixe", () => {
+    for (const { loot } of loots({})) {
+      for (const [resource, amount] of Object.entries(loot)) {
+        expect(amount).toBe(FIXED[resource as keyof typeof FIXED]);
+      }
+    }
+  });
+
+  it("à minuit, un coffre de tâche mis de côté suit aussi la production", () => {
+    const base = withTasks([{}]);
+    const organelles = { ...base.organelles, mitochondrion: 20, ribosome: 20 };
+    let seen = 0;
+    for (let day = 1; day <= 10; day++) {
+      const items = base.quests?.items ?? [];
+      const state = { ...base, organelles, quests: { day, items } };
+      const chest = advance(state, T0 + DAY_MS + 1000).state.chests.find(
+        (entry) => entry.kind === "quest",
+      );
+      if (chest === undefined) throw new Error("coffre attendu");
+      for (const resource of ["sugar", "bricks"] as const) {
+        if (chest[resource] === 0) continue;
+        seen++;
+        expect(chest[resource]).toBeGreaterThan(FIXED[resource] * MICRO);
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
   });
 });
 
@@ -219,7 +324,7 @@ describe("l'Emballeur et l'Estomac retirés (ADR 0135)", () => {
 describe("une partie d'avant les héros (version 26)", () => {
   it("reçoit les dix coffres d'arrivée, sans rien perdre d'autre", () => {
     const state = deserializeState(SAVE_V26);
-    expect(state.version).toBe(31);
+    expect(state.version).toBe(32);
     expect(state.heroes.chests).toBe(HEROES.arrivalChests);
     expect(state.heroes.arrival).toBe(HEROES.arrivalChests);
     expect(state.heroes.owned).toEqual({});

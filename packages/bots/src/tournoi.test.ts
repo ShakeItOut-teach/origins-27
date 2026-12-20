@@ -4,16 +4,15 @@
 import {
   APEX_ORGANELLES,
   advance,
-  cellPower,
   seasonEndsAt,
   simulatedEntries,
   tournamentEntry,
   tournamentMeeting,
 } from "@o27/core";
 import type { PlayerState, TournamentEntry } from "@o27/core";
-import { APEX_LINEAGES, BALANCE, TOURNAMENT, TROOP_IDS } from "@o27/data";
-import type { ApexLineage } from "@o27/data";
+import { APEX_LINEAGES, BALANCE, TROOP_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { bestLineageWins, entryOf } from "./equilibre";
 import { simulateHuman } from "./human";
 import { HUMAN_TEN_A_DAY } from "./profiles";
 import type { HumanProfile } from "./profiles";
@@ -65,15 +64,6 @@ function season(profile: HumanProfile): { frozen: PlayerState; visitsAfter: Visi
   return { frozen: closed.state, visitsAfter: visits };
 }
 
-/** L'entrée d'une partie figée ; « s'il était APEX » pour une partie restée dans l'eau. */
-function entryOf(state: PlayerState, slot: number): TournamentEntry {
-  const apex = state.apex ?? { endsAt: seasonEndsAt(state), place: 0 };
-  const landed = { ...state, apex: { ...apex, place: Math.max(1, apex.place) } };
-  const found = tournamentEntry(landed);
-  if (found === null) throw new Error("entrée attendue");
-  return { ...found, slot, landedAt: slot };
-}
-
 /** Sa force et sa garde face à un adversaire sans branche, comme dans une rencontre. */
 function strength(entry: TournamentEntry): number {
   const cells = (pick: "power" | "defense") =>
@@ -84,22 +74,6 @@ function strength(entry: TournamentEntry): number {
     (cells("defense") + entry.wall + entry.apex.defense + hero.defense) *
     (100 + entry.defensePercent);
   return (force + guard) / 100;
-}
-
-/** La même armée dans une autre lignée : seule l'unité APEX change. */
-function asLineage(state: PlayerState, entry: TournamentEntry, lineage: ApexLineage, slot: number) {
-  const split = TOURNAMENT.lineages[lineage];
-  const base = cellPower(state);
-  return {
-    ...entry,
-    lineage,
-    slot,
-    landedAt: 0,
-    apex: {
-      attack: Math.floor((base * split.attackPercent) / 100),
-      defense: Math.floor((base * split.defensePercent) / 100),
-    },
-  };
 }
 
 const raider = season({ ...HUMAN_TEN_A_DAY, raidsPerDay: 6 });
@@ -146,27 +120,10 @@ describe("le tournoi des APEX joué par les robots (BP-05)", () => {
   });
 
   it("à armée égale, aucune lignée ne gagne toutes ses rencontres", () => {
+    // Dans ce monde-ci, à chaque `pnpm check` ; la médiane des huit mondes est vérifiée en CI
+    // (`packages/bots/mondes/equilibre.test.ts`, ADR 0145), avec le même seuil.
     for (const { frozen } of [raider, present, farmer, peaceful]) {
-      const entry = entryOf(frozen, 0);
-      const wins = APEX_LINEAGES.map(() => 0);
-      APEX_LINEAGES.forEach((one, i) => {
-        APEX_LINEAGES.forEach((other, j) => {
-          if (j <= i) return;
-          // Joué dans les deux ordres : une rencontre que seul le départage décide compte ½.
-          const ahead = tournamentMeeting(
-            asLineage(frozen, entry, one, 1),
-            asLineage(frozen, entry, other, 2),
-          );
-          const behind = tournamentMeeting(
-            asLineage(frozen, entry, other, 1),
-            asLineage(frozen, entry, one, 2),
-          );
-          const first = (ahead.points[0] >= 2 ? 0.5 : 0) + (behind.points[1] >= 2 ? 0.5 : 0);
-          wins[i] = (wins[i] ?? 0) + first;
-          wins[j] = (wins[j] ?? 0) + 1 - first;
-        });
-      });
-      expect(Math.max(...wins)).toBeLessThan(APEX_LINEAGES.length - 1);
+      expect(bestLineageWins(frozen)).toBeLessThan(APEX_LINEAGES.length - 1);
     }
   });
 

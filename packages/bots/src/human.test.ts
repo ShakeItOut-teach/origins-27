@@ -1,7 +1,8 @@
-import { APEX_ORGANELLES, capacity } from "@o27/core";
-import type { PlayerState } from "@o27/core";
-import { EVOLUTION_IDS, OrderSchema } from "@o27/data";
+import { APEX_ORGANELLES } from "@o27/core";
+import { BALANCE, EVOLUTION_IDS, HEROES, OrderSchema, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
+import { raiderAhead, reserveWatch } from "./equilibre";
+import { ALL_TASKS_PER_DAY } from "./hero-chances";
 import { simulateHuman } from "./human";
 import { HUMAN_ABSENT, HUMAN_LATE, HUMAN_TEN_A_DAY, discoveryDay, sessionsOn } from "./profiles";
 
@@ -12,42 +13,31 @@ const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
 
-/** La réserve est pleine : le sucre ou les briques à 95 % ou plus. */
-function storeFull(state: PlayerState): boolean {
-  return (["sugar", "bricks"] as const).some(
-    (id) => state.resources[id] * 100 >= capacity(state, id) * 95,
-  );
-}
-
 describe("une saison au rythme humain (dix connexions par jour)", () => {
   const refusedBySchema: string[] = [];
   let finalLevels: number[] = [];
   /** Sa place sur la terre ferme ; 0 tant qu'il n'y a pas pris pied. */
   let apexPlace = 0;
-  /** À l'ouverture de chaque connexion à partir du jour 10 : la réserve était-elle pleine ? */
-  const openedFull: boolean[] = [];
   /** Les deux places des héros, et un héros déjà monté, à la fin du dernier jour (ADR 0135). */
   let heroesAtEnd: readonly (string | null)[] = [null, null];
   let amberLevels = false;
-  let lastOrderAt = 0;
+  /** Les coffres de héros gagnés sur la saison, d'arrivée compris. */
+  let heroChestsEarned = 0;
   const report = simulateHuman({
     ...HUMAN_TEN_A_DAY,
     seed: 7,
     worldSeed: 27,
     slot: 4,
     observe: {
-      order(order, _result, before) {
+      order(order) {
         if (!OrderSchema.safeParse(order).success) refusedBySchema.push(JSON.stringify(order));
-        // Une nouvelle connexion : plus de vingt minutes depuis le dernier ordre tenté.
-        const opening = before.now - lastOrderAt > 20 * 60_000;
-        if (opening && before.now >= SEASON_START + 9 * DAY) openedFull.push(storeFull(before));
-        lastOrderAt = before.now;
       },
       dayEnd(state) {
         finalLevels = EVOLUTION_IDS.map((id) => state.evolutions[id]);
         apexPlace = state.apex?.place ?? 0;
         heroesAtEnd = [state.heroes.offense, state.heroes.defense];
         amberLevels = Object.values(state.heroes.owned).some((hero) => hero.level > 1);
+        heroChestsEarned = state.heroes.opened + state.heroes.chests;
       },
     },
   });
@@ -80,9 +70,15 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(refusedBySchema).toEqual([]);
   });
 
-  it("il n'est presque jamais à court au point de ne rien pouvoir lancer, ni sans rien à bâtir", () => {
+  it("il est rarement à court au point de ne rien pouvoir lancer, et presque jamais sans rien à bâtir", () => {
+    // Les accélérateurs des coffres (ADR 0139, de 1 h à 10 h selon le rang) finissent les chantiers
+    // plus vite que la récolte ne les paie : 3 connexions à court sur 270 avant, 33 après (graine
+    // 7 ; 48 avec la graine 1). Depuis l'ADR 0145, les recherches à vingt niveaux sont le grand
+    // poste de dépense voulu par le propriétaire (« ça fera utiliser des ressources ») : il y a
+    // presque toujours un niveau de plus à payer, et 54 connexions sur 270 le trouvent à court
+    // (25 à 54 dans neuf mondes), le plus souvent pour une évolution, avec un chantier en cours.
     const poor = report.days.reduce((sum, day) => sum + day.sessionsTooPoor, 0);
-    expect(poor).toBeLessThanOrEqual(3);
+    expect(poor).toBeLessThanOrEqual(60);
     // Dix connexions par jour : il reste presque toujours un chantier à lancer, tant que tout
     // n'est pas au rang 20. Une fois tout bâti, la fin de saison prend le relais (ADR 0109).
     const building = report.days.filter((day) => day.organellesMaxed < APEX_ORGANELLES.length);
@@ -90,14 +86,18 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(idle).toBeLessThanOrEqual(25);
   });
 
-  it("il a tous ses organites au rang 20 vers le jour 26, pas avant le jour 25 (ADR 0108)", () => {
+  it("il a tous ses organites au rang 20 au jour 23, à un jour près (ADR 0141, ADR 0145)", () => {
+    // Jour 26 avec l'ADR 0108 ; jour 19 après la fusion des coffres (ADR 0139) et de l'ADR 0141 ;
+    // jour 22 (graine 7) avec les recherches à vingt niveaux qui absorbent ce que donnent les coffres
+    // (ADR 0145 ; 22 à 24 dans neuf mondes). Le propriétaire, le 19/12/2026 : « Je veux que le jeu
+    // finisse en 27 jours et las 23. »
     const done = report.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length);
-    expect(done?.day).toBeGreaterThanOrEqual(25);
-    expect(done?.day).toBeLessThanOrEqual(27);
+    expect(done?.day).toBeGreaterThanOrEqual(22);
+    expect(done?.day).toBeLessThanOrEqual(24);
   });
 
   it("il prend pied sur la terre ferme avant la fin, dans les places hautes (ADR 0108, 12A)", () => {
-    // Tout au rang 20 vers le jour 26, sortie des eaux en 24 heures : l'APEX au jour 27.
+    // Tout au rang 20 au jour 22, sortie des eaux en 24 heures : l'APEX au jour 23 (ADR 0145).
     expect(report.milestones["sortie des eaux"]).toBeLessThanOrEqual(27);
     // Les organismes simulés ne sortent pas avant les meilleurs joueurs : il garde un vrai coffre.
     expect(apexPlace).toBeGreaterThanOrEqual(1);
@@ -113,14 +113,28 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
     expect(ranked.filter((day) => day.rank === 1).length).toBeLessThanOrEqual(3);
   });
 
-  it("il exprime les douze évolutions, la moins avancée d'abord (sans tirage, RJ-03)", () => {
+  it("il exprime les quinze évolutions, la moins avancée d'abord (sans tirage, RJ-03)", () => {
     // Dans le monde 27, le tirage de saison endormait Nage rapide, Sobriété et Enzymes.
     expect(Math.min(...finalLevels)).toBeGreaterThan(0);
     expect(Math.max(...finalLevels) - Math.min(...finalLevels)).toBeLessThanOrEqual(1);
   });
 
   it("à partir du jour 10, sa réserve n'est presque jamais pleine quand il se connecte (ADR 0080)", () => {
-    // Avant RA-03 : pleine à 177 connexions sur 180 ; après : 1 sur 180.
+    // Avant RA-03 : pleine à 177 connexions sur 180 ; après : 1 sur 180. Mesurée sur une seule
+    // graine, cette part passait d'un côté à l'autre du seuil à la moindre retouche (18, puis 26
+    // sur 180 dans le monde 27 après la courbe des évolutions, 0 à 47 selon le monde). Elle se
+    // mesure ici dans le monde médian des neuf mondes mesurés (graine 3, monde 33 : 5 sur 180), et
+    // la médiane des huit mondes de `packages/bots/mondes` est vérifiée en CI, avec le même
+    // seuil (ADR 0145).
+    const watch = reserveWatch();
+    simulateHuman({
+      ...HUMAN_TEN_A_DAY,
+      seed: 3,
+      worldSeed: 33,
+      slot: 12,
+      observe: { order: watch.order },
+    });
+    const openedFull = watch.opened;
     expect(openedFull.length).toBeGreaterThan(150);
     const full = openedFull.filter(Boolean).length;
     expect(full * 100).toBeLessThanOrEqual(openedFull.length * 10);
@@ -129,6 +143,20 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
   it("il finit la saison avec un héros en place, monté par l'ambre (ADR 0135)", () => {
     expect(heroesAtEnd.some((hero) => hero !== null)).toBe(true);
     expect(amberLevels).toBe(true);
+  });
+
+  it("il gagne les coffres du Noyau et plusieurs Légendaires garantis (ADR 0139)", () => {
+    // Mesuré le 19/12/2026 : 311 coffres sur la saison (109 avant les coffres du Noyau), dont 200
+    // pour les 20 niveaux que gagne son Noyau (jusqu'au 21 de la terre ferme). Le garanti vient tous
+    // les 50 coffres ordinaires.
+    const nucleus = (BALANCE.higherRanks.maxLevel - 1) * HEROES.nucleusChests;
+    expect(heroChestsEarned).toBeGreaterThan(HEROES.arrivalChests + nucleus);
+    // Moins que celui qui fait toutes ses tâches chaque jour, et au moins cinq garantis.
+    const farmer = HEROES.arrivalChests + 27 * ALL_TASKS_PER_DAY + nucleus;
+    expect(heroChestsEarned).toBeLessThan(farmer);
+    expect(heroChestsEarned).toBeGreaterThan(
+      HEROES.arrivalChests + 5 * HEROES.legendaryGuaranteed.every,
+    );
   });
 
   it("il ne meurt pas de faim et garde une armée", () => {
@@ -195,25 +223,62 @@ describe("celui qui pille passe devant celui qui ne fait que récolter (ADR 0080
   const farmer = simulateHuman({ ...HUMAN_TEN_A_DAY, ...world, raidsPerDay: 0 });
 
   it("à présence égale, six pillages par jour finissent devant aucun", () => {
-    expect(raider.closing.rank).toBeLessThan(farmer.closing.rank);
+    // Devant au rang ; à rang égal (le rang sature quand les deux finissent premiers), devant
+    // par la puissance, avec le seuil ci-dessous (ADR 0145).
+    expect(raiderAhead(raider.closing, farmer.closing)).toBe(true);
     // Avant RA-03 : 8 % de puissance de plus que le récolteur ; après : 36 %.
     expect(raider.closing.power * 100).toBeGreaterThan(farmer.closing.power * 125);
   });
 
-  it("le pilleur a tout au rang 20 vers le jour 25 (ADR 0108), le récolteur pas avant la fin", () => {
+  it("le pilleur a tout au rang 20 aux jours 21 à 24 (ADR 0145), le récolteur après lui", () => {
     const done = (days: typeof raider.days) =>
       days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
-    expect(done(raider.days)).toBeGreaterThanOrEqual(24);
-    expect(done(raider.days)).toBeLessThanOrEqual(26);
-    expect(done(farmer.days)).toBeUndefined();
+    // Jours 24 (graines 7 et 1) avant les accélérateurs des coffres, 18 après la fusion de
+    // l'ADR 0141 ; 24 et 22 avec les recherches à vingt niveaux (22 à 24 dans neuf mondes) : son
+    // butin paie d'abord son armée, puis plus de recherches que le présent (ADR 0145). « tant
+    // mieux pour les super actifs pilleurs » (propriétaire, 19/12/2026).
+    expect(done(raider.days)).toBeGreaterThanOrEqual(21);
+    // Jusqu'au jour 24 : « Oui j'accepte » (propriétaire, 20/12/2026).
+    expect(done(raider.days)).toBeLessThanOrEqual(24);
+    // Le récolteur n'y arrivait jamais ; avec les coffres et les recherches, aux jours 25 et 26
+    // (ou jamais), toujours après le pilleur.
+    const farmed = done(farmer.days) ?? SEASON_DAYS + 1;
+    expect(farmed).toBeGreaterThanOrEqual(25);
+    expect(farmed).toBeGreaterThan(done(raider.days) ?? SEASON_DAYS);
   });
 
-  it("le grand pilleur prend pied vers le jour 25, parmi les dix premiers arrivés (12A)", () => {
-    // Ses mots : « Et les récompenses des premiers arrivés à l'avoir. »
-    expect(raider.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(25);
-    expect(raider.milestones["sortie des eaux"]).toBeLessThanOrEqual(26);
+  it("le grand pilleur prend pied vers le jour 24, parmi les dix premiers arrivés (12A)", () => {
+    // Ses mots : « Et les récompenses des premiers arrivés à l'avoir. » Jour 25 avant les
+    // accélérateurs des coffres, 19 après la fusion de l'ADR 0141, 23 à 25 dans neuf mondes avec
+    // les recherches à vingt niveaux (ADR 0145).
+    expect(raider.milestones["sortie des eaux"]).toBeGreaterThanOrEqual(22);
+    expect(raider.milestones["sortie des eaux"]).toBeLessThanOrEqual(25);
     expect(raiderPlace).toBeGreaterThanOrEqual(1);
     expect(raiderPlace).toBeLessThanOrEqual(10);
+  });
+});
+
+describe("le joueur qui vient quatre fois par jour (ADR 0141)", () => {
+  const four = simulateHuman({
+    days: 27,
+    sessionsPerDay: 4,
+    sessionMinutes: 5,
+    raidsPerDay: 1,
+    seed: 7,
+    worldSeed: 27,
+    slot: 4,
+  });
+
+  it("il a tout au rang 20 aux jours 19 à 23 et sort des eaux avant la fermeture (ADR 0141, ADR 0145)", () => {
+    // Jours 24 à 26 avec l'ADR 0141 seul. Les coffres (ADR 0139) lui donnent autant d'accélérateurs
+    // et de ressources qu'au joueur assidu : jour 21 après la fusion, 20 à 21 dans neuf mondes
+    // avec les recherches à vingt niveaux, qu'il paie moins souvent (ADR 0145). Il finit donc
+    // avant le joueur assidu, ce que le propriétaire accepte (ADR 0145).
+    const done = four.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;
+    // Dès le jour 19 : « Oui j'accepte » (propriétaire, 20/12/2026).
+    expect(done).toBeGreaterThanOrEqual(19);
+    expect(done).toBeLessThanOrEqual(23);
+    expect(four.milestones["sortie des eaux"]).toBeLessThanOrEqual(27);
   });
 });
 

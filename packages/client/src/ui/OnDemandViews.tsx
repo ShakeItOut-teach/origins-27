@@ -8,6 +8,7 @@ import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
 import type { EventsSheet as EventsSheetNow } from "./EventsSheet";
 import { createPart } from "../game/lazyPart";
 import type { GazetteSheet as GazetteSheetNow } from "./GazetteSheet";
+import type { HeroesView as HeroesViewNow } from "./HeroesView";
 import type { JournalSheet as JournalSheetNow } from "./JournalSheet";
 import type { LinkArrivalSheet as LinkArrivalNow } from "./LinkArrivalSheet";
 import type { OceanCut as MapViewNow } from "./OceanCut";
@@ -43,6 +44,7 @@ const eventsSheet = createPart(() => import("./EventsSheet").then((module) => mo
 const gazetteSheet = createPart(() =>
   import("./GazetteSheet").then((module) => module.GazetteSheet),
 );
+const heroesView = createPart(() => import("./HeroesView").then((module) => module.HeroesView));
 const journalSheet = createPart(() =>
   import("./JournalSheet").then((module) => module.JournalSheet),
 );
@@ -182,4 +184,9 @@ export function StoryReader(props: ComponentProps<typeof StoryReaderNow>) {
 /** Le tournoi des APEX, sur l'écran de fermeture : il ne sert qu'après la fermeture (ADR 0111). */
 export function TournamentSection(props: ComponentProps<typeof TournamentSectionNow>) {
   return <OnDemand part={tournamentSection} props={props} />;
+}
+
+/** L'onglet Héros et ses styles (ADR 0139) : ils ne sont pas du premier chargement. */
+export function HeroesView(props: ComponentProps<typeof HeroesViewNow>) {
+  return <OnDemand part={heroesView} props={props} />;
 }

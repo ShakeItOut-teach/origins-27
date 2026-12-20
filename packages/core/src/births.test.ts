@@ -183,8 +183,11 @@ function withoutFoeAt(value: unknown): string {
  * demi-tour (ADR 0105), sans demi-tour ici ; la version 26, le rang des cellules filles (lot 3),
  * retiré lui aussi ; la version 27, les héros (ADR 0135), retirés de même ; la version 28, qui
  * efface l’Emballeur et l’Estomac (ADR 0136), ne change pas la forme : seul le numéro diffère ;
- * la version 31, les espionnages des rapports, le héros et le niveau de la Paroi d'un combat
- * (ADR 0146), retirés du détail des combats par `withoutFoeAt`. L'empreinte reste ainsi comparable à celle d'avant.
+ * la version 29, le coffre de plus des tâches, est dans les héros, retirés ; la version 30, les
+ * trois recherches des héros, à 0 ici et retirées des évolutions ; la version 31, les espionnages
+ * des rapports, le héros et le niveau de la Paroi d'un combat (ADR 0146), retirés du détail des
+ * combats par `withoutFoeAt` ; la version 32 réunit les deux. L'empreinte reste ainsi comparable
+ * à celle d'avant.
  */
 function asVersion11(state: PlayerState): string {
   const parsed = JSON.parse(serializeState(state)) as Record<string, unknown>;
@@ -197,12 +200,17 @@ function asVersion11(state: PlayerState): string {
   delete parsed.heroes;
   const { version, place, move, undo, ...rest } = parsed;
   const organelles = rest.organelles;
-  if (version !== 31) throw new Error("une autre version");
+  if (version !== 32) throw new Error("une autre version");
   if (typeof organelles !== "object" || organelles === null) throw new Error("sans organites");
   const { plasmid, reticulum, symbiosome, junctions, ...older } = organelles as Record<
     string,
     unknown
   >;
+  // Les trois recherches des héros (version 30) non plus.
+  const { ferocity, rampart, current, ...evolutions } = rest.evolutions as Record<string, unknown>;
+  if ([ferocity, rampart, current].some((level) => level !== 0)) {
+    throw new Error("une recherche des héros exprimée");
+  }
   if ([plasmid, reticulum, symbiosome, junctions].some((level) => level !== 0)) {
     throw new Error("un bâtiment de l’ADR 0104 bâti");
   }
@@ -213,7 +221,7 @@ function asVersion11(state: PlayerState): string {
   // Les organites gardent leur place dans la sauvegarde : l’empreinte dépend de l’ordre des clés.
   const kept = Object.entries(rest).map(([key, entry]) => [
     key,
-    key === "organelles" ? older : entry,
+    key === "organelles" ? older : key === "evolutions" ? evolutions : entry,
   ]);
   return withoutFoeAt({ version: 11, ...Object.fromEntries(kept) });
 }
@@ -254,7 +262,13 @@ function oneByOne(absence: Absence, extra: Extra = NO_EXTRA): Step {
 }
 
 /**
- * Les empreintes ci-dessous ont été refaites deux fois, le 19/12/2026 (ADR 0135).
+ * Les empreintes ci-dessous ont été refaites quatre fois, le 19/12/2026 (ADR 0135, 0141, 0145).
+ * - Pour l'ADR 0145 : les recherches à vingt niveaux, les coffres à deux heures de production,
+ *   la charge des Porteuses et le prix d'une traversée changent ce que la cellule produit et paie
+ *   pendant l'absence. Avec les chiffres d'avant, le code redonne exactement les empreintes d'avant.
+ * - Pour l'ADR 0141 : 17 des 60 empreintes de `richAbsences` changent avec les rangs 6 à 12 à
+ *   +65 %, Enzymes à +6 % et Sobriété à −3 % par niveau, et la réserve de départ. Avec les chiffres
+ *   d'avant, le code de l'ADR 0141 redonne exactement les empreintes d'avant.
  * - Pour les cinq tâches du jour : le tirage des quêtes change la sauvegarde. Avec trois tâches,
  *   elles redonnaient exactement celles d'avant : le rattrapage des naissances n'avait pas changé.
  * - Pour le retrait de l'Emballeur et de l'Estomac : 17 des 60 empreintes de `richAbsences`
@@ -270,51 +284,51 @@ describe("rattraper les naissances : le résultat d'avant, figé", () => {
       const cases = fc.sample(absences, { seed: 27, numRuns: 48 });
       expect(cases.map((absence) => digest(caught(absence)))).toMatchInlineSnapshot(`
         [
-          "210febb9 3ac01d8d 0",
-          "2f05379d e5429193 10",
+          "210febb9 41e5d40f 0",
+          "5ee25d87 25437a5f 10",
           "768d7f28 741638a5 17",
-          "140911cc 24436d5a 2992",
+          "2066fa67 04535626 2992",
           "35165da7 741638a5 0",
           "56739d32 741638a5 93",
-          "112a86c3 11e9882d 2935",
+          "62a847ea dfca437c 2935",
           "f2a8d8d9 741638a5 0",
           "0b541e6f d592ef64 2",
           "49b107eb 741638a5 0",
-          "835ad4ab bd1cfa28 2996",
-          "d797c461 1756ac34 966",
-          "20896ab4 2c7f6a4f 1",
-          "5198d247 5d773615 2775",
+          "09277e47 0d694da5 2996",
+          "580a0fb4 dc2f77a4 966",
+          "eaee49ff 720d32ab 1",
+          "6b429e40 e2304aba 2775",
           "7efd9fe4 636eca5d 430",
           "236f09f1 741638a5 4",
           "7221997a 741638a5 226",
           "df830308 741638a5 315",
           "0145cf13 741638a5 2",
           "6189ca53 741638a5 32",
-          "9daa59a7 19216b8b 2565",
-          "07a939ab f0ed30d5 2625",
-          "84e57a78 f6af4c0d 2993",
+          "9006d455 195f989b 2565",
+          "9553c567 3bce087e 2625",
+          "84e57a78 d444af4d 2993",
           "393d3d15 741638a5 0",
           "0781b7c1 741638a5 67",
           "dd1d40a9 741638a5 134",
-          "e3f770d6 c78e9805 2146",
+          "e3f770d6 1e79f946 2146",
           "f90c9e4d 741638a5 37",
           "d1518afc 9cad0ff2 195",
           "aa9addd1 741638a5 144",
           "75742c79 741638a5 194",
           "3e2517de e861e92e 6",
-          "bb6206df c93187f1 1798",
-          "d52d585d e0b65c16 2996",
+          "9dbdba36 84ae39de 1798",
+          "29e412c2 bc6d8c00 2996",
           "3dbdffc3 407f1652 2",
-          "d2474ccb c793e620 1479",
+          "9026124c b5316204 1479",
           "2622bcae 330c21cb 204",
-          "31654df4 fb84eaa2 10",
-          "241bf17b 09344b7b 2869",
+          "31654df4 30819b25 10",
+          "83e41bb7 9d5f804a 2869",
           "72c6e097 741638a5 123",
-          "6887c06f 9a116b95 2345",
+          "e86fd82d f682749b 2345",
           "eb6fdb82 741638a5 116",
           "34753336 741638a5 0",
-          "c9ffde2d e40795c9 1070",
-          "9cedd15e 994d5d0d 2741",
+          "9a98ee08 5c0a8165 1070",
+          "4e85b915 099dedbd 2741",
           "4b6ec18b 741638a5 190",
           "abf9220a 741638a5 0",
           "14c1d596 741638a5 23",
@@ -344,66 +358,66 @@ describe("rattraper les naissances : le résultat d'avant, figé", () => {
       expect(cases.map(([absence, extra]) => digest(caught(absence, extra))))
         .toMatchInlineSnapshot(`
           [
-            "da83a98d 0a819cd4 280",
-            "d176ef67 f670771b 1079",
-            "b0d3719c 3be2eab3 1417",
-            "1b489714 d82d78c1 2",
-            "e7f32a28 24a36f09 482",
+            "750885fa ae6f3519 280",
+            "f545552d 7caf527d 1079",
+            "85eccacb 434206b2 1417",
+            "1b489714 78abe5c3 2",
+            "e7f32a28 c5cffb3a 482",
             "b1647ae2 741638a5 94",
-            "7b9ebc9f 0d654310 1137",
+            "cde16d24 5cad232a 1137",
             "27f58fc5 d9df505c 2",
-            "885a8622 c0f89591 4",
-            "40fc029a 73c773dd 565",
-            "a4ae2873 d6e321c4 1179",
-            "dcd89e01 741638a5 138",
-            "c9958e0c cf4fc7f5 1",
+            "77886983 feeb2dd9 4",
+            "a9471499 f9a249f3 565",
+            "403178c6 0919daf7 1179",
+            "1a20af65 741638a5 138",
+            "c9958e0c d0490e5f 1",
             "9d3603da 19bf141c 7",
-            "6276482a 9cf9b182 364",
-            "592cbcbc 8e2184a7 0",
-            "74625572 a924454c 0",
+            "6387fe4a 0972338b 364",
+            "592cbcbc 3e69e6ba 0",
+            "74625572 0b3bacea 0",
             "6dc891e8 84413d9b 579",
             "4d5b14fb 3bf2849c 312",
-            "c7673643 4150b4cc 1326",
-            "bce732ee e591e0d3 963",
+            "e013d551 b02d7af9 1326",
+            "0b75432b 23abbe44 963",
             "37ab0fd3 13aeb641 9",
-            "1eb564df ee08661a 1187",
-            "0a4803a6 1b883c6a 1385",
+            "cdde3642 83f699f1 1187",
+            "d26257ba 34c17d62 1385",
             "394fe1fe 741638a5 855",
             "e3295bc1 741638a5 5",
-            "3488569f 27e641f3 1493",
-            "802f4b7f 6a0f2bc2 1232",
+            "beeb04d5 54f93ff5 1493",
+            "3e595cd1 11a5f478 1232",
             "de72841e 741638a5 0",
-            "648ded47 531cac7c 5",
-            "c5fcc1d7 ed741f7c 583",
+            "07313306 cfe73473 5",
+            "45e68ddd 44e9f7f5 583",
             "abd98ed3 741638a5 344",
-            "b78cc9bd 87ec77e8 1061",
+            "cf2ceb7e 0b67c49f 1061",
             "7c696a54 954fa0cb 2",
             "cac9a757 eed42f92 1079",
-            "5511105f 749b2520 5",
-            "f3263c60 03562139 749",
-            "44bcbe64 f2dbb8e2 995",
+            "3f3bb862 ffa1ed4d 5",
+            "d1067507 37df70cd 749",
+            "50d3372b 58274ce8 995",
             "14b22949 35310218 1",
             "95802f81 741638a5 0",
-            "163a4d61 8efee931 556",
-            "b431c8a2 741638a5 0",
+            "9d71a80a d41f0e4e 556",
+            "662bbd81 741638a5 0",
             "c14ddf65 0b046dab 10",
             "bbfd381c 741638a5 0",
             "a889dbdb 741638a5 9",
-            "c2893cf6 733b3107 760",
-            "e6092726 2fda0957 567",
-            "e25e3c63 a815f0e4 1490",
+            "c2893cf6 b3f88fe2 760",
+            "f270fa46 add8a245 567",
+            "e0eeb857 794a05bf 1490",
             "9d77552a 73e03c63 710",
             "c30a01c6 f01ba297 101",
             "ec7f623d 86d7a0a5 69",
-            "46a07916 741638a5 183",
-            "c84c96b8 e7fed8e8 1105",
+            "bbb3387e 741638a5 183",
+            "eb17aa38 67e9043c 1105",
             "44cb251c 780af82f 134",
             "5104f1fa 776c7eb0 1014",
-            "31a9a5a2 885b6ad4 3",
+            "31a9a5a2 db0087aa 3",
             "daa3a830 741638a5 0",
-            "ab9605ce df0adf45 523",
-            "6f60bc5e 07f8cd1b 1084",
-            "7875d6f2 48e5c158 866",
+            "ab9605ce b7f84cf7 523",
+            "9b694d72 b884b284 1084",
+            "7875d6f2 071a0d32 866",
           ]
         `);
     },

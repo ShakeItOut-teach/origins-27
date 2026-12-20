@@ -71,7 +71,7 @@ export type RailOpening = "wake" | "touch";
 
 /**
  * Le repère ouvert reste-t-il ouvert, une fois posé à l'écran ? Ouvert de lui-même, il se
- * referme s'il cacherait l'élément que montre un tuto : son cadre et la main suffisent, et son
+ * referme s'il cacherait l'élément que montre un tuto : son cadre et le guide suffisent, et son
  * icône reste là. Ouvert d'un toucher, il reste : le joueur l'a voulu, et « Passer » doit
  * toujours être à portée (ADR 0068).
  */

@@ -1,7 +1,7 @@
 import { MICRO, capacity, upkeepRate } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { ResourceId, TextKey } from "@o27/data";
-import { shortfalls } from "../game/missing";
+import { producerToBuild, shortfalls } from "../game/missing";
 import type { Shortfall } from "../game/missing";
 import { formatAmount, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -15,14 +15,21 @@ interface Props {
   readonly brief?: boolean;
 }
 
-/** Pourquoi la production ne donnera pas cette ressource. Rien si la réserve est trop petite. */
-function reason(state: PlayerState, lack: Shortfall): TextKey | null {
+/**
+ * Pourquoi la production ne donnera pas cette ressource, et le chemin pour l'avoir : chasser,
+ * ou bâtir l'organite qui la produit. Rien si la réserve est trop petite.
+ */
+function reason(state: PlayerState, lack: Shortfall, t: (key: TextKey) => string): string | null {
   if (lack.waitMs !== null) return null;
   // Un prix plus grand que la réserve : la ligne de la Vacuole le dit déjà, avec son bouton.
   if (lack.missing + state.resources[lack.resource] > capacity(state, lack.resource)) return null;
-  if (lack.resource === "proteins") return "missing.hunt";
-  if (lack.resource === "sugar" && upkeepRate(state) > 0) return "missing.eaten";
-  return "missing.idle";
+  if (lack.resource === "proteins") return t("missing.hunt");
+  if (lack.resource === "sugar" && upkeepRate(state) > 0) return t("missing.eaten");
+  const producer = producerToBuild(state, lack.resource);
+  if (producer !== null) {
+    return t("missing.build").replace("{o}", t(`organelle.${producer}.name`));
+  }
+  return t("missing.idle");
 }
 
 /**
@@ -40,7 +47,7 @@ export function MissingHint({ state, cost, lang, brief = false }: Props) {
     <p className="missing-hint" data-testid={brief ? "missing-brief" : "missing-hint"}>
       <span>{t("missing.title")}</span>
       {lacks.map((lack) => {
-        const why = brief ? null : reason(state, lack);
+        const why = brief ? null : reason(state, lack, t);
         return (
           <span
             key={lack.resource}
@@ -51,7 +58,7 @@ export function MissingHint({ state, cost, lang, brief = false }: Props) {
               <ResourceIcon id={lack.resource} />
               {formatAmount(Math.ceil(lack.missing / MICRO) * MICRO, lang)}
             </span>
-            {why !== null && <small>{t(why)}</small>}
+            {why !== null && <small>{why}</small>}
           </span>
         );
       })}

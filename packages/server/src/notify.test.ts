@@ -1,5 +1,5 @@
 import { createPlayer, DAY_MS } from "@o27/core";
-import { NOTIFY } from "@o27/data";
+import { BALANCE, NOTIFY } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { createFakeDb } from "./fake-db";
 import {
@@ -50,6 +50,9 @@ describe("POST …/notifications : la demande", () => {
       endpoint: FCM,
     });
     expect(readNotifyRequest(subscribe)).toEqual(subscribe);
+    // Toutes les sortes à la fois, la crise de saison comprise (RD-02).
+    const all = { ...subscribe, kinds: ["attack", "shield", "build", "crisis"] };
+    expect(readNotifyRequest(all)).toEqual(all);
     expect(readNotifyRequest({ action: "unsubscribe", endpoint: FCM })).toEqual({
       action: "unsubscribe",
       endpoint: FCM,
@@ -63,6 +66,7 @@ describe("POST …/notifications : la demande", () => {
       { ...subscribe, kinds: ["attack", "attack"] },
       { ...subscribe, kinds: ["attack", "coffee"] },
       { ...subscribe, kinds: ["attack", "shield", "build", "attack"] },
+      { ...subscribe, kinds: ["attack", "shield", "build", "crisis", "crisis"] },
       { ...subscribe, lang: "de" },
       { ...subscribe, p256dh: "AAAA" },
       { ...subscribe, auth: "AAAA" },
@@ -213,11 +217,64 @@ describe("après une visite ou un ordre", () => {
       at: number;
     }[];
     const attacks = moments.filter((moment) => moment.kind === "attack");
-    // `prevoir_notifications` refuse plus de 3 attaques et plus de 5 instants.
+    // `prevoir_notifications` refuse plus de 3 attaques et plus de 6 instants.
     expect(NOTIFY.attacksAhead).toBeLessThanOrEqual(3);
     expect(attacks).toHaveLength(NOTIFY.attacksAhead);
-    expect(moments.length).toBeLessThanOrEqual(5);
+    expect(moments.length).toBeLessThanOrEqual(6);
     expect(attacks.every((attack) => attack.at > now)).toBe(true);
+  });
+});
+
+describe("la crise de saison (RD-02)", () => {
+  it("prévue à son début pour le joueur qui l'a débloquée, avec tout le reste dans la limite de la base", () => {
+    const start = Date.UTC(2027, 0, 1);
+    const now = start + 17 * DAY_MS;
+    const crisisAt = start + (BALANCE.crisis.day - 1) * DAY_MS;
+    const state = {
+      ...createPlayer(7, start, now, { worldSeed: 27, slot: 3 }),
+      tier: BALANCE.crisis.tier,
+      construction: {
+        organelle: "vacuole" as const,
+        toLevel: 2,
+        endsAt: now + 60_000,
+        helped: false,
+      },
+      shieldUntil: now + 5 * 3_600_000,
+      nightStart: null,
+      nextRaidAt: now + 2 * 3_600_000,
+    };
+    const moments = plannedNotifications("joueur-1", state, false).p_moments as {
+      kind: string;
+      at: number;
+    }[];
+    expect(moments).toContainEqual({ kind: "crisis", at: crisisAt });
+    expect(moments.filter((moment) => moment.kind === "crisis")).toHaveLength(1);
+    // Au plus 3 attaques, un bouclier, un chantier, une crise : ce que la base accepte.
+    expect(moments.length).toBeLessThanOrEqual(6);
+    // Un palier plus bas : la crise n'est pas prévue.
+    const early = plannedNotifications(
+      "joueur-1",
+      { ...state, tier: BALANCE.crisis.tier - 1 },
+      false,
+    ).p_moments as { kind: string }[];
+    expect(early.some((moment) => moment.kind === "crisis")).toBe(false);
+  });
+
+  it("s'abonner à la crise la transmet à la base", async () => {
+    const { db, deps } = notifyDeps();
+    db.answer("ecrire_abonnement", () => null);
+    const reply = await handleNotifications(deps, "joueur-1", { ...subscribe, kinds: ["crisis"] });
+    expect(reply.status).toBe(200);
+    expect(db.argsOf("ecrire_abonnement")[0]).toMatchObject({ p_sortes: ["crisis"] });
+  });
+
+  it("son message ne dit que la sorte, sans chiffre de la partie", () => {
+    for (const lang of ["fr", "en"] as const) {
+      const message = JSON.parse(pushMessage("crisis", lang)) as Record<string, string>;
+      expect(message.kind).toBe("crisis");
+      expect(message.title?.length).toBeGreaterThan(0);
+      expect(`${message.title ?? ""} ${message.body ?? ""}`).not.toMatch(/[0-9{]/);
+    }
   });
 });
 

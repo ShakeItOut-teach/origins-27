@@ -63,6 +63,7 @@ export const enComfort = {
   "notify.kind.attack": "An attack is coming",
   "notify.kind.shield": "My shield drops in {minutes} min",
   "notify.kind.build": "A building is done",
+  "notify.kind.crisis": "The season crisis begins",
   "notify.ios": "On iPhone, first add the game to your Home Screen: notifications come after that.",
   "notify.denied":
     "Notifications are blocked for this game. Turn them on in your browser settings, then come back here.",
@@ -73,6 +74,8 @@ export const enComfort = {
   "push.shield.body": "In {minutes} min, your cell will no longer be safe.",
   "push.build.title": "Building done",
   "push.build.body": "A new building can start.",
+  "push.crisis.title": "The crisis begins",
+  "push.crisis.body": "A mass extinction strikes the ocean. Open the game to feed your army.",
   "notify.on": "On",
   "notify.off": "Off",
   "stats.notify.title": "Phone notifications",
