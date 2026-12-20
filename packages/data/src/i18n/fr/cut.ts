@@ -44,6 +44,8 @@ export const frCut = {
   "cut.toCut": "Voir la coupe",
   "cut.move": "Déménager vers les eaux riches",
   "cut.tip": "Gardez le doigt sur votre cellule pour voir la carte en tableau.",
+  "cut.tipWater": "Gardez le doigt sur l’eau pour choisir une case où déménager.",
+  "cut.rulerUnit": "cases",
   "cut.sort": "Trier",
   "cut.sort.trip": "Trajet",
   "cut.sort.guard": "Garde",

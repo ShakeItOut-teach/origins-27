@@ -44,6 +44,8 @@ export const enCut = {
   "cut.toCut": "See the cross-section",
   "cut.move": "Move to the rich waters",
   "cut.tip": "Hold your finger on your cell to see the map as a table.",
+  "cut.tipWater": "Hold your finger on the water to pick a spot to move to.",
+  "cut.rulerUnit": "spots",
   "cut.sort": "Sort",
   "cut.sort.trip": "Trip",
   "cut.sort.guard": "Guard",

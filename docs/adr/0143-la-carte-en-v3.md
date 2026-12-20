@@ -19,8 +19,8 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
 
 1. **Une seule vue, la coupe** (`ui/OceanCut.tsx`, chargée à la demande, règle F-15). Elle est
    faite d'éléments de page et de gravures (`public/monde/*.webp`, 256 points au plus), plus de
-   PixiJS. Les zones s'empilent, la terre ferme en haut, les Abysses en bas ; la zone du joueur est
-   deux fois plus haute que les autres. Avant le palier de l'océan, la coupe n'a que la zone du
+   PixiJS. Les zones s'empilent, la terre ferme en haut, les Abysses en bas, chacune à sa vraie largeur
+   en cases (point 11). Avant le palier de l'océan, la coupe n'a que la zone du
    joueur, ses lieux et ses proies : c'est la goutte. Quand l'océan s'ouvre, les autres zones
    apparaissent au-dessus et au-dessous, et une carte le met en scène une fois
    (« La goutte devient l'océan »).
@@ -62,25 +62,59 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
    Abysses presque noires à la Zone éclairée, puis la terre ferme, sombre et chaude, jamais un
    dégradé lisse (G-29) ; tout ce qui se lit est sur une étiquette (`--cut-pill`). Votre cellule y
    est la cellule en petit, une membrane et un noyau de votre teinte dans l'anneau signature
-   (`game/cutCell.ts`), puisque sa gravure a été refusée (ADR 0140). Les boutons de la carte sont
+   (`game/cutCell.ts`), puisque sa gravure a été refusée (ADR 0140). Le propriétaire l'a validée
+   le 20/12/2026 : « oui ». Les boutons de la carte sont
    au trait (`ui/LineIcon.tsx` : `position`, `legend`, `rise`, `timer`, `route`, `guard`, `add`,
    `remove`, `cycle`) : l'écart G-01 des boutons gravés de la goutte et de l'océan est soldé.
 10. **« Voir sur la carte » depuis un rapport** (ADR 0063) : l'onglet Carte s'ouvre et la fiche du
     rival qui est sur cette case s'ouvre ; sinon la coupe se pose sur la cellule.
 
-## Ce qui disparaît (choix de Claude)
+11. **Les outils de la grande carte reviennent, dans la coupe** (réponse du propriétaire du
+    20/12/2026 : « On garde le 12345 et le 6 ok »). La coupe devient une vraie carte : elle
+    déroule l'océan autour du centre, comme on ouvre une orange. En largeur, le chemin le long de
+    votre cercle ; en hauteur, la distance au centre, la terre en haut, les Abysses en bas
+    (`game/cutLayout.ts` : `planeFrame`, `toPlane`, `toCell`). Les bandes restent droites et
+    empilées ; leur hauteur est leur vraie largeur en cases. Rivaux, gisements et prédateurs sont
+    posés à leur case ; deux cibles voisines s'écartent juste assez pour ne pas se cacher
+    (`spreadOut`), leur fiche dit la vraie case. Lieux et proies, qui n'ont pas de case, prennent
+    la place libre la plus proche de vous, dans votre zone. Ces outils n'existent qu'une fois
+    l'océan ouvert ; dans la goutte, la coupe ne bouge pas.
+    1. **Zoom et pincement** (`game/cutZoom.ts`, `game/useCutView.ts`) : deux doigts, Ctrl et la
+       molette, les touches + et −, et deux boutons ronds aux bouts de la jauge. Un doigt fait
+       défiler dans les deux sens. Le point sous les doigts reste sous les doigts. De près,
+       gravures et noms ; plus loin, les gravures seules ; de loin, des points, et la ligne
+       d'astuce dit « Agrandissez pour toucher un organisme ou un gisement. ».
+    2. **La règle** (`ui/CutRuler.tsx`) : au bord haut et au bord droit, des crans et des nombres
+       qui disent la distance à votre cellule, en cases, recalculés à chaque zoom (pas de 2, 5, 10,
+       20 ou 50, au moins 64 points entre deux). Des graduations, pas des traits sur l'eau (G-46).
+    3. **Aller à des coordonnées** (`ui/CutGoTo.tsx`) : un bouton rond du coin ouvre un champ
+       (« 12 E 40 N », la lecture de l'ancienne carte, `readCoords`) ; « Montrer » pose la coupe
+       sur la case et la marque d'un cercle pointillé avec ses coordonnées (`ui/CutMarks.tsx`).
+       Une case marquée où l'on peut déménager se touche : « Se déplacer ici ». C'est aussi le
+       chemin au clavier du choix d'une case (G-19).
+    4. **Les calques** (`game/mapFilter.ts`, repris de l'ancienne carte) : dans la légende
+       ouverte, au même endroit que ce qui dit les couleurs, quatre interrupteurs — mes marches,
+       alliés (avec une alliance), rivaux, gisements. Un calque éteint se lit sur la légende
+       fermée : « 3/4 ». Les lieux, les proies et votre cellule restent toujours.
+    5. **Choisir une case libre** : un appui long sur l'eau (ou le clic droit) ouvre la fiche du
+       déménagement sur cette case, la même qu'avant (`ui/MoveSheet.tsx`), avec son coût, son
+       trajet et son refus. Le menu garde « Déménager vers les eaux riches », et les eaux riches de
+       la semaine sont écrites sur l'eau. La ligne d'astuce dit le geste tant qu'il n'a pas servi
+       (`picked` dans `o27.coupe.v1`).
+12. **Les événements de zone restent hors de la carte** (même réponse, « le 6 ok ») : rubrique
+    Événements et alertes.
 
-La grande carte et ses outils : le zoom et le pincement, la règle des distances, l'aller à des
-coordonnées, les calques, le choix d'une case libre pour se déplacer (le déménagement passe par le
-menu), et les événements de zone posés sur la carte (ils restent dans la rubrique Événements et
-dans les alertes). Fichiers retirés : `ui/MapView.tsx`, `ui/WorldView.tsx`, `cell/MapCanvas.tsx`,
-`cell/OceanCanvas.tsx`, `cell/land.ts`, `cell/oceanHome.ts`, `cell/oceanMove.ts`,
-`cell/oceanTrails.ts`, `game/oceanScene.ts`, `game/mapFilter.ts`, `game/worldView.ts`,
-`game/glyphsMap.ts`, `game/huntVerdict.ts`, `ui/DropButtons.tsx`, `ui/DropLegend.tsx`,
-`ui/CoordsGo.tsx`, `ui/MapFilterBar.tsx`, `ui/MoveMarks.tsx`, `ui/EventMarker.tsx`,
-`ui/WorldButtons.tsx`, `ui/WorldRuler.tsx`, `ui/LensGlyphButton.tsx`, `ui/TroopMarch.tsx`,
-`ui/FoeMark.tsx`, leurs feuilles de style et leurs tests ; les règles mortes de `theme/app.css`
-et de `ui/Filters.css`.
+## Ce qui disparaît
+
+L'ancienne grande carte en PixiJS ; ses outils reviennent dans la coupe (point 11), sauf les
+événements de zone posés sur la carte (point 12). Fichiers retirés : `ui/MapView.tsx`,
+`ui/WorldView.tsx`, `cell/MapCanvas.tsx`, `cell/OceanCanvas.tsx`, `cell/land.ts`,
+`cell/oceanHome.ts`, `cell/oceanMove.ts`, `cell/oceanTrails.ts`, `game/oceanScene.ts`,
+`game/worldView.ts`, `game/glyphsMap.ts`, `game/huntVerdict.ts`, `ui/DropButtons.tsx`,
+`ui/DropLegend.tsx`, `ui/CoordsGo.tsx` (sa lecture des coordonnées reste), `ui/MapFilterBar.tsx`,
+`ui/MoveMarks.tsx`, `ui/EventMarker.tsx`, `ui/WorldButtons.tsx`, `ui/WorldRuler.tsx`,
+`ui/LensGlyphButton.tsx`, `ui/TroopMarch.tsx`, `ui/FoeMark.tsx`, leurs feuilles de style et leurs
+tests ; les règles mortes de `theme/app.css`.
 
 ## Aucune règle de jeu ne change
 
@@ -91,10 +125,12 @@ moteur. La prévision lit les fonctions du moteur.
 ## Fichiers
 
 - Logique, testée : `game/cutTargets.ts`, `game/cutLayout.ts`, `game/cutScene.ts`,
-  `game/cutTrips.ts`, `game/cutMemory.ts`, `game/cutMenu.ts`, `game/cutText.ts`,
-  `game/targetForecast.ts`, `game/useCut.ts`, `game/sheetLead.ts`, `game/mapFocus.ts`
+  `game/cutTrips.ts`, `game/cutMemory.ts`, `game/cutZoom.ts`, `game/mapFilter.ts`, `game/cutMenu.ts`, `game/cutText.ts`,
+  `game/targetForecast.ts`, `game/useCut.ts`, `game/useCutView.ts`, `game/useCutCamera.ts`,
+  `game/cutCell.ts`, `game/sheetLead.ts`, `game/mapFocus.ts`
   (`useFocusSpot`), `game/tutorialMarks.ts` (les repères des tutos de la carte).
-- Écrans : `ui/OceanCut.tsx`, `ui/CutBand.tsx`, `ui/CutMine.tsx`, `ui/CutYou.tsx`,
+- Écrans : `ui/OceanCut.tsx`, `ui/CutLame.tsx`, `ui/CutRuler.tsx`, `ui/CutGoTo.tsx`,
+  `ui/CutMarks.tsx`, `ui/MoveSheet.tsx`, `ui/CutBand.tsx`, `ui/CutMine.tsx`, `ui/CutYou.tsx`,
   `ui/CutSeuil.tsx`, `ui/CutTrips.tsx`, `ui/CutControls.tsx`, `ui/CutLegend.tsx`,
   `ui/CutDepth.tsx`, `ui/CutMenu.tsx`, `ui/CutTable.tsx`, `ui/CutSheets.tsx`,
   `ui/CutTargetSheet.tsx`, `ui/CutMomentCard.tsx`, `ui/TargetHead.tsx`, `ui/TargetForecast.tsx`,
@@ -110,4 +146,3 @@ moteur. La prévision lit les fonctions du moteur.
 - Contre un rival simulé non espionné, la fiche donne sa fourchette et « Assez au pire » (règle
   d'avant). Le prototype disait « Juste assez » contre tout le monde : faut-il rendre la garde des
   rivaux simulés exacte sans espionnage ? Ce serait une règle de jeu.
-- Les événements de zone ne sont plus posés sur la carte : les y remettre ?

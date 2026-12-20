@@ -2,46 +2,41 @@ import { ZONE_COUNT, zoneOpenDay } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, zoneNameKey } from "@o27/data";
 import type { CSSProperties } from "react";
-import type { CutBand as Band, CutSpot } from "../game/cutLayout";
-import type { CutTarget } from "../game/cutTargets";
-import type { CutTrip } from "../game/cutTrips";
+import type { CutBand as Band, PlaneFrame } from "../game/cutLayout";
 import { formatFactor } from "../game/cutText";
 import { formatDepth, translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { CutMine } from "./CutMine";
-import type { CutOpen } from "./CutSheets";
+import { isOrderOpen } from "../game/unlock";
+import { CutSeuil } from "./CutSeuil";
 import { LineIcon } from "./LineIcon";
 
 interface Props {
   readonly band: Band;
+  readonly frame: PlaneFrame;
+  /** Points d'écran par case. */
+  readonly k: number;
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly world: boolean;
-  readonly targets: readonly CutTarget[];
-  readonly spots: readonly CutSpot[];
-  readonly trips: readonly CutTrip[];
-  readonly wide: boolean;
-  readonly width: number;
-  readonly onOpen: (open: CutOpen) => void;
-  readonly onHome: () => void;
-  readonly onMenu: (trigger: HTMLElement) => void;
+  readonly onRise: () => void;
 }
 
 /** Le décor gravé d'une zone qu'on ne fait que voir : sa matière la plus courante. */
 const DECOR = ["deposit-sugarCluster", "deposit-debris", "place-carcass", "place-sugarCluster"];
 
 /**
- * Une zone de la coupe : son eau, éclairée de sa lumière (par paliers nets, G-29), son nom et sa
- * profondeur. La zone du joueur porte ses cibles ; au-dessus, ce qui reste à ouvrir et, tout en
+ * Une zone de la coupe : son eau sombre, une marche par zone (G-29), son nom et sa profondeur.
+ * Ce qui s'y lit reste au milieu de l'écran quand la coupe défile de côté. La zone juste au-dessus
+ * de la vôtre porte, en bas, la carte du seuil ; plus haut, ce qui reste à ouvrir et, tout en
  * haut, l'objectif ; au-dessous, les zones traversées.
  */
 export function CutBand(props: Props) {
-  const { band, lang } = props;
+  const { band, lang, frame, k } = props;
   const t = translate.bind(null, lang);
   const water = band.zone < ZONE_COUNT ? BALANCE.ocean.zones[band.zone] : undefined;
   const look = {
-    top: `${String(band.top)}px`,
-    height: `${String(band.height)}px`,
+    top: `${String((band.rFrom - frame.rTop) * k)}px`,
+    height: `${String((band.rTo - band.rFrom) * k)}px`,
     "--cut-field": `var(--cut-water-${String(band.zone)})`,
   } as CSSProperties;
   return (
@@ -51,24 +46,36 @@ export function CutBand(props: Props) {
       data-testid={`cut-band-${String(band.zone)}`}
       aria-label={t(zoneNameKey(band.zone))}
     >
-      {props.world && (
-        <p className="cut-band-name">
-          {t(zoneNameKey(band.zone))}
-          {water !== undefined && <span>{formatDepth(water.depth, lang)}</span>}
-        </p>
-      )}
-      {band.zone === ZONE_COUNT - 1 && props.world && (
-        <span className="cut-surface">{t("cut.surface")}</span>
-      )}
-      {band.mine ? <CutMine {...props} /> : <Elsewhere {...props} />}
+      <div className="cut-band-view">
+        {props.world && (
+          <p className="cut-band-name">
+            {t(zoneNameKey(band.zone))}
+            {water !== undefined && <span>{formatDepth(water.depth, lang)}</span>}
+          </p>
+        )}
+        {band.zone === ZONE_COUNT - 1 && props.world && (
+          <span className="cut-surface">{t("cut.surface")}</span>
+        )}
+        {!band.mine && <Elsewhere {...props} />}
+        {band.mine && band.zone >= ZONE_COUNT && <Seuil {...props} />}
+      </div>
     </section>
   );
 }
 
+/** La carte du seuil, quand la remontée est débloquée. */
+function Seuil({ state, lang, onRise, world }: Props) {
+  if (!world || !isOrderOpen("migrate", state.tier)) return null;
+  return <CutSeuil state={state} lang={lang} onRise={onRise} />;
+}
+
 /** Une zone qui n'est pas celle du joueur. */
-function Elsewhere({ band, lang }: Props) {
+function Elsewhere(props: Props) {
+  const { band, lang, state } = props;
   const t = translate.bind(null, lang);
-  const decor = DECOR[band.zone];
+  if (band.zone === state.zone + 1 && props.world && isOrderOpen("migrate", state.tier)) {
+    return <Seuil {...props} />;
+  }
   if (band.zone === ZONE_COUNT) {
     return (
       <div className="cut-card cut-goal">
@@ -81,6 +88,7 @@ function Elsewhere({ band, lang }: Props) {
       </div>
     );
   }
+  const decor = DECOR[band.zone];
   return (
     <>
       {decor !== undefined && (

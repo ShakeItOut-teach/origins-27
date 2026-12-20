@@ -1,14 +1,18 @@
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { useCallback, useRef, useState } from "react";
-import { cutHeight } from "../game/cutLayout";
+import type { Point } from "../game/cutLayout";
+import type { CutMemory } from "../game/cutMemory";
 import { cutScene, targetAt } from "../game/cutScene";
+import { SHOW_ALL } from "../game/mapFilter";
 import { useFocusSpot } from "../game/mapFocus";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { scrollCutTo, useCutLanding, useCutThread, useCutWidth, WIDE_CUT } from "../game/useCut";
-import { CutBand } from "./CutBand";
+import { isOrderOpen } from "../game/unlock";
+import { useCutThread } from "../game/useCut";
+import { useCutCamera } from "../game/useCutCamera";
 import { CutControls } from "./CutControls";
+import { CutLame } from "./CutLame";
 import { CutMenu } from "./CutMenu";
 import { CutMomentCard } from "./CutMomentCard";
 import { CutSheets } from "./CutSheets";
@@ -16,6 +20,12 @@ import type { CutOpen } from "./CutSheets";
 import { CutTable } from "./CutTable";
 import "./OceanCut.css";
 import "./CutChrome.css";
+
+/** L'astuce d'un appui long qui n'a pas encore servi (G-19) : sur votre cellule, puis sur l'eau. */
+function tipOf(memory: CutMemory, moving: boolean): "cut.tip" | "cut.tipWater" | null {
+  if (!memory.held) return "cut.tip";
+  return moving && !memory.picked ? "cut.tipWater" : null;
+}
 
 interface Props {
   /** La carte reste en place quand on regarde ailleurs : elle est seulement cachée. */
@@ -33,36 +43,45 @@ interface Props {
 }
 
 /**
- * L'onglet Carte en v3 (ADR 0143) : la coupe verticale de l'océan, qu'on fait défiler de bas en
- * haut, chaque être cerné de sa couleur (le monde, les autres joueurs, les alliés). La goutte est
- * la zone du joueur : quand l'océan s'ouvre, elle devient l'océan. Un appui long sur sa cellule
- * montre la carte en tableau.
+ * L'onglet Carte en v3 (ADR 0143) : la coupe de l'océan, déroulé autour de votre cellule, chaque
+ * être à sa case et cerné de sa couleur. La goutte est la zone du joueur : quand l'océan s'ouvre,
+ * elle devient l'océan, avec ses outils (zoom, règle, « Aller à », calques, case où déménager).
+ * Un appui long sur sa cellule montre la carte en tableau ; sur l'eau, il choisit une case.
  */
 export function OceanCut(props: Props) {
   const { state, lang, hidden } = props;
-  const frame = useRef<HTMLDivElement>(null);
-  const width = useCutWidth(frame);
-  const wide = width >= WIDE_CUT;
   const show = { prey: props.showPrey, world: props.showWorld, predators: props.showPredators };
   const thread = useCutThread(state.zone, show.world, hidden);
   const [open, setOpen] = useState<CutOpen | null>(null);
   const [menu, setMenu] = useState<HTMLElement | null>(null);
-  const scene = cutScene(state, show, wide);
-  const { bands, youY, moment } = { ...scene, moment: thread.moment };
-  const from = moment?.type === "ascent" ? bands.find((band) => band.zone === moment.from) : null;
+  const [filter, setFilter] = useState(SHOW_ALL);
+  const [mark, setMark] = useState<Point | null>(null);
+  const scene = cutScene(state, show, filter);
+  const moment = thread.moment;
+  const old = moment?.type === "ascent" ? scene.bands.find((b) => b.zone === moment.from) : null;
   const table = thread.memory.view === "table";
-  useCutLanding(frame, hidden || table, youY, from ? from.top : null);
-  // Un rapport demande une case : la fiche de l'organisme qui s'y trouve s'ouvre.
-  const targets = scene.targets;
+  const camera = useCutCamera(scene.frame, show.world, {
+    hidden: hidden || table,
+    fromR: old ? (old.rFrom + old.rTo) / 2 : null,
+    key: `${String(state.zone)}:${String(scene.frame.r0)}`,
+  });
+  const goTo = (spot: Point): void => {
+    setMark(spot);
+    camera.goCell(spot);
+  };
+  // Un rapport demande une case : la fiche de l'organisme qui s'y trouve, ou la case marquée.
+  const focus = useRef(goTo);
+  focus.current = (spot) => {
+    const found = targetAt(scene.placed, spot);
+    if (found !== null) setOpen({ type: "target", id: found.id });
+    else if (show.world) goTo(spot);
+  };
   useFocusSpot(
-    useCallback(
-      (spot) => {
-        const found = targetAt(targets, spot);
-        if (found !== null) setOpen({ type: "target", id: found.id });
-      },
-      [targets],
-    ),
+    useCallback((spot) => {
+      focus.current(spot);
+    }, []),
   );
+  const moving = show.world && isOrderOpen("moveCell", state.tier);
   const openMenu = (trigger: HTMLElement): void => {
     thread.noteHeld();
     setMenu(trigger);
@@ -78,40 +97,35 @@ export function OceanCut(props: Props) {
         <CutTable state={state} lang={lang} show={show} onOpen={setOpen} onMenu={openMenu} />
       ) : (
         <>
-          <div className="cut-scroll" ref={frame} data-testid="cut">
-            <div className="cut-lame" style={{ height: `${String(cutHeight(bands))}px` }}>
-              {bands.map((band) => (
-                <CutBand
-                  key={band.zone}
-                  {...scene}
-                  band={band}
-                  state={state}
-                  lang={lang}
-                  world={show.world}
-                  targets={band.mine ? scene.targets : []}
-                  trips={band.mine ? scene.trips : []}
-                  wide={wide}
-                  width={width}
-                  onOpen={setOpen}
-                  onHome={props.onHome}
-                  onMenu={openMenu}
-                />
-              ))}
-            </div>
+          <div className="cut-scroll" ref={camera.frame} data-testid="cut">
+            <CutLame
+              {...props}
+              scene={scene}
+              k={camera.k}
+              world={show.world}
+              mark={mark}
+              onOpen={setOpen}
+              onMenu={openMenu}
+              onPick={
+                moving
+                  ? (cell) => {
+                      thread.notePicked();
+                      setMark(cell);
+                      setOpen({ type: "cell", cell });
+                    }
+                  : null
+              }
+            />
           </div>
           <CutControls
-            state={state}
-            lang={lang}
+            {...props}
             world={show.world}
-            bands={bands}
-            tip={!thread.memory.held}
-            onGo={(y) => {
-              scrollCutTo(frame.current, y, true);
-            }}
-            onYou={() => {
-              scrollCutTo(frame.current, youY, true);
-            }}
-            onOrder={props.onOrder}
+            bands={scene.bands}
+            camera={camera}
+            filter={filter}
+            tip={tipOf(thread.memory, moving)}
+            onFilter={setFilter}
+            onGoTo={goTo}
           />
         </>
       )}

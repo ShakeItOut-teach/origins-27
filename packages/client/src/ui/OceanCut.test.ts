@@ -59,6 +59,25 @@ describe("la coupe de l'océan", () => {
     expect(html).toContain("cut-depth");
   });
 
+  it("les outils de l'océan n'existent qu'une fois l'océan ouvert (F-03)", () => {
+    const drop = cut(false);
+    for (const tool of ["zoom-in", "zoom-out", "coords-go-open", "cut-ruler"]) {
+      expect(drop).not.toContain(`data-testid="${tool}"`);
+    }
+    const ocean = cut(true);
+    for (const tool of ["zoom-in", "zoom-out", "coords-go-open", "cut-ruler"]) {
+      expect(ocean).toContain(`data-testid="${tool}"`);
+    }
+    expect(ocean).toContain('aria-label="Agrandir"');
+    expect(ocean).toContain('aria-label="Aller à…"');
+  });
+
+  it("la règle dit la distance à votre cellule, en cases", () => {
+    const html = cut(true);
+    expect(html).toContain("cut-ruler-across");
+    expect(html).toMatch(/\d+ cases/);
+  });
+
   it("chaque cible dit à voix haute qui elle est ; la couleur n'est jamais seule", () => {
     const html = cut(true);
     expect(html).toMatch(/aria-label="[^"]+, Le monde"/);

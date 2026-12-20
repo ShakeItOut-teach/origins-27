@@ -3,41 +3,75 @@ import type { CSSProperties } from "react";
 import type { CutBand } from "../game/cutLayout";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { LineIcon } from "./LineIcon";
 
 /**
- * La jauge des zones, au bord droit de la coupe : une case par zone, dans sa lumière, la vôtre
- * marquée du dégradé signature. Toucher une zone y mène (son nom est dit à voix haute).
+ * La jauge des zones, au bord droit de la coupe : une case par zone, dans son eau, la vôtre
+ * marquée. Toucher une zone y mène (son nom est dit à voix haute). Au-dessus et au-dessous, le
+ * zoom (repris de l'ancienne carte, ADR 0143) : le pincement et Ctrl + molette en sont les
+ * raccourcis, les touches + et − aussi.
  */
 export function CutDepth(props: {
   readonly bands: readonly CutBand[];
   readonly lang: Lang;
-  readonly onGo: (y: number) => void;
+  readonly onGo: (r: number) => void;
+  /** S'approcher (> 1) ou reculer (< 1) ; `null` au bout du zoom de ce côté. */
+  readonly onZoomIn: (() => void) | null;
+  readonly onZoomOut: (() => void) | null;
+}) {
+  const t = translate.bind(null, props.lang);
+  return (
+    <nav className="cut-depth" aria-label={t("cut.depth")}>
+      <ZoomButton name={t("action.zoomIn")} icon="add" testId="zoom-in" onZoom={props.onZoomIn} />
+      <div className="cut-depth-zones">
+        {props.bands.map((band) => {
+          const look = {
+            flexGrow: band.rTo - band.rFrom,
+            "--cut-field": `var(--cut-water-${String(band.zone)})`,
+          } as CSSProperties;
+          const name = t(zoneNameKey(band.zone));
+          return (
+            <button
+              key={band.zone}
+              type="button"
+              className={`cut-depth-zone${band.mine ? " is-mine" : ""}`}
+              style={look}
+              aria-label={t(band.mine ? "cut.you" : "cut.goTo").replace("{z}", name)}
+              aria-current={band.mine ? "location" : undefined}
+              onClick={() => {
+                props.onGo((band.rFrom + band.rTo) / 2);
+              }}
+            />
+          );
+        })}
+      </div>
+      <ZoomButton
+        name={t("action.zoomOut")}
+        icon="remove"
+        testId="zoom-out"
+        onZoom={props.onZoomOut}
+      />
+    </nav>
+  );
+}
+
+/** Un bouton de zoom ; au bout du zoom, il s'éteint (on ne peut pas aller plus loin). */
+function ZoomButton(props: {
+  readonly name: string;
+  readonly icon: "add" | "remove";
+  readonly testId: string;
+  readonly onZoom: (() => void) | null;
 }) {
   return (
-    <nav className="cut-depth" aria-label={translate(props.lang, "cut.depth")}>
-      {props.bands.map((band) => {
-        const look = {
-          flexGrow: band.height,
-          "--cut-field": `var(--cut-water-${String(band.zone)})`,
-        } as CSSProperties;
-        const name = translate(props.lang, zoneNameKey(band.zone));
-        return (
-          <button
-            key={band.zone}
-            type="button"
-            className={`cut-depth-zone${band.mine ? " is-mine" : ""}`}
-            style={look}
-            aria-label={translate(props.lang, band.mine ? "cut.you" : "cut.goTo").replace(
-              "{z}",
-              name,
-            )}
-            aria-current={band.mine ? "location" : undefined}
-            onClick={() => {
-              props.onGo(band.top + band.height * 0.45);
-            }}
-          />
-        );
-      })}
-    </nav>
+    <button
+      type="button"
+      className="glyph-button cut-zoom"
+      aria-label={props.name}
+      data-testid={props.testId}
+      disabled={props.onZoom === null}
+      onClick={props.onZoom ?? undefined}
+    >
+      <LineIcon name={props.icon} size={20} />
+    </button>
   );
 }

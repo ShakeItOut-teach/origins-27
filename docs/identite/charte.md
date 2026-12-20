@@ -331,6 +331,11 @@ lit (niveau, minuteur, « en file », le nom de l'organite visé) est une étiqu
   c'est l'atteindre.
 - Le danger est en garance (prédateurs, Léviathan), la chaleur en gomme-gutte (sources,
   éruptions), la vie qui pousse en vert-de-gris (plancton).
+- **La règle** mesure comme une carte marine : des crans et des nombres au bord haut et au bord
+  droit (la distance à votre cellule, en cases), jamais une ligne tirée sur l'eau. Une case marquée
+  est un cercle pointillé, une arrivée un cercle plein, au trait, avec ses coordonnées sur une
+  étiquette.
+- **De loin**, un être n'est plus qu'un point de sa couleur ; les cartes et les décors se taisent.
 
 **Une planche d'APEX** porte toujours : un numéro (« Pl. I »), le nom en titre, le
 nom latin en italique, la figure principale, et les faits réels (époque, âge, longueur). La

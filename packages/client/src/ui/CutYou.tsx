@@ -1,6 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import { cutCellLook } from "../game/cutCell";
-import type { CutSpot } from "../game/cutLayout";
+import type { Point } from "../game/cutLayout";
 import { spotStyle } from "../game/cutLayout";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
@@ -14,7 +14,7 @@ import { useHold } from "../game/useHold";
 export function CutYou(props: {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly spot: CutSpot;
+  readonly spot: Point;
   readonly onHome: () => void;
   readonly onMenu: (trigger: HTMLElement) => void;
 }) {

@@ -1,5 +1,5 @@
-import type { CutSpot } from "../game/cutLayout";
 import { tripPath } from "../game/cutLayout";
+import type { Point } from "../game/cutLayout";
 import type { CutTrip } from "../game/cutTrips";
 import { tripText } from "../game/cutText";
 import type { Lang } from "../game/text";
@@ -15,25 +15,24 @@ import { ResourceIcon, TroopIcon } from "./icons";
 export function CutTrips(props: {
   readonly trips: readonly CutTrip[];
   readonly lang: Lang;
-  readonly you: CutSpot;
-  /** La largeur de la coupe, en points. */
-  readonly width: number;
-  /** La place de chaque cible dans la zone. */
-  readonly placed: ReadonlyMap<string, CutSpot>;
+  /** Votre cellule, en points. */
+  readonly you: Point;
+  /** La place de chaque cible, en points. */
+  readonly placed: ReadonlyMap<string, Point>;
 }) {
   return (
     <>
       {props.trips.map((trip) => {
         const to = props.placed.get(trip.target);
         if (to === undefined) return null;
-        const path = tripPath(props.you, to, trip.reach, props.width);
+        const path = tripPath(props.you, to, trip.reach);
         const line = {
-          left: `${String(props.you.x * 100)}%`,
+          left: `${String(props.you.x)}px`,
           top: `${String(props.you.y)}px`,
           width: `${String(path.length)}px`,
           transform: `rotate(${String(path.angle)}deg)`,
         };
-        const at = { left: `${String(path.x * 100)}%`, top: `${String(path.y)}px` };
+        const at = { left: `${String(path.x)}px`, top: `${String(path.y)}px` };
         return (
           <div key={trip.kind} className={`cut-trip is-${trip.phase}`} data-testid="cut-trip">
             <span className="cut-trip-line" style={line} aria-hidden="true" />

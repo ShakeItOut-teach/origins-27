@@ -12,9 +12,14 @@
   transform: translateX(-50%);
 }
 
+/* Le seuil, en bas de la zone au-dessus de la vôtre ; sur la terre ferme, sous son nom. */
 .cut-seuil {
-  /* Sous le nom de la zone. */
+  bottom: var(--space-4);
+}
+
+.cut-band.is-mine .cut-seuil {
   top: calc(2 * var(--touch) + var(--space-5));
+  bottom: auto;
 }
 
 .cut-closed,
@@ -103,14 +108,23 @@
   font-size: var(--font-size-1);
 }
 
-/* La jauge des zones, au bord droit : une case par zone, la vôtre marquée. */
+/* La jauge des zones, au bord droit : une case par zone, la vôtre marquée ; le zoom à ses bouts. */
 .cut-depth {
   position: absolute;
   top: calc(var(--touch) + var(--space-4));
   right: var(--space-1);
-  bottom: calc(2 * var(--touch) + var(--space-5));
+  bottom: calc(52px + 2 * var(--space-3) + var(--dock-room, 0px));
   z-index: 8;
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  width: var(--touch);
+}
+
+.cut-depth-zones {
+  display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 3px;
   width: 24px;
@@ -132,11 +146,89 @@
   outline-offset: -3px;
 }
 
-/* Les boutons ronds du coin : revenir à soi, la récolte automatique. */
-.cut-round {
-  position: absolute;
-  z-index: 8;
+.cut-zoom {
   display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  border: 0;
+  border-radius: 50%;
+  background: var(--cut-pill);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.cut-zoom:disabled {
+  color: var(--text-soft);
+  cursor: default;
+}
+
+/* La règle : la distance à votre cellule, au bord haut et au bord droit, un cran et un nombre. */
+.cut-ruler {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  color: var(--text-soft);
+  font: 500 var(--font-size-1) var(--font-number);
+}
+
+.cut-ruler-across,
+.cut-ruler-down {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.cut-ruler-across {
+  top: var(--space-1);
+  flex-direction: column;
+  transform: translateX(-50%);
+}
+
+.cut-ruler-down {
+  right: calc(var(--touch) + var(--space-2));
+  flex-direction: row-reverse;
+  transform: translateY(-50%);
+}
+
+.cut-ruler-across::before,
+.cut-ruler-down::before {
+  content: "";
+  width: 1px;
+  height: 6px;
+  background: currentcolor;
+}
+
+.cut-ruler-down::before {
+  width: 6px;
+  height: 1px;
+}
+
+/* Le coin du bas : l'astuce, la récolte automatique, « Aller à… », revenir à soi. */
+.cut-corner {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: calc(var(--space-3) + var(--dock-room, 0px));
+  z-index: 8;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+
+.cut-corner > * {
+  pointer-events: auto;
+}
+
+.cut-round {
+  position: relative;
+  display: grid;
+  flex: none;
   place-items: center;
   width: 52px;
   height: 52px;
@@ -148,14 +240,7 @@
   cursor: pointer;
 }
 
-.cut-you {
-  right: var(--space-5);
-  bottom: calc(var(--space-3) + var(--dock-room, 0px));
-}
-
 .cut-auto {
-  right: calc(var(--space-5) + 52px + var(--space-3));
-  bottom: calc(var(--space-3) + var(--dock-room, 0px));
   color: var(--text-soft);
 }
 
@@ -165,17 +250,63 @@
 }
 
 .cut-tip {
-  position: absolute;
-  left: var(--space-3);
-  right: calc(2 * 52px + var(--space-5) + 2 * var(--space-3));
-  bottom: calc(var(--space-3) + var(--dock-room, 0px));
-  z-index: 8;
+  flex: 1;
   margin: 0;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius);
   background: var(--cut-pill);
   color: var(--text-soft);
   font-size: var(--font-size-1);
+}
+
+/* « Aller à… » : le champ des coordonnées, posé au-dessus du coin. */
+.cut-goto-form {
+  position: absolute;
+  right: 0;
+  bottom: calc(52px + var(--space-3));
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+  width: min(340px, 100%);
+  padding: var(--space-3);
+  border-radius: var(--radius-sheet);
+  background: var(--panel);
+  box-shadow: var(--float);
+}
+
+.cut-goto-input {
+  min-width: 0;
+  min-height: var(--touch);
+  padding: 0 var(--space-3);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--night);
+  color: var(--text);
+  font: 500 var(--font-size-2) var(--font-number);
+}
+
+.cut-goto-wrong {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--coral);
+  font-size: var(--font-size-1);
+}
+
+/* Les calques, dans la légende ouverte : ce qu'on montre, au même endroit que ce qui le dit. */
+.cut-layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+.cut-layers .cut-kicker {
+  width: 100%;
+}
+
+.cut-legend-mark {
+  color: var(--accent);
+  font: 600 var(--font-size-1) var(--font-number);
 }
 
 @media (prefers-reduced-motion: reduce) {

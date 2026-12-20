@@ -1,7 +1,7 @@
 /**
  * Ce que la coupe retient sur l'appareil (ADR 0143) : la dernière zone vue et si l'océan a déjà
  * été vu ouvert (pour mettre en scène une remontée ou l'océan qui s'ouvre une seule fois), la vue
- * choisie (la coupe ou le tableau) et si l'astuce de l'appui long a servi. Rien ne compte pour le
+ * choisie (la coupe ou le tableau) et si les astuces des appuis longs ont servi. Rien ne compte pour le
  * jeu. Une valeur absente, ancienne ou abîmée rend les choix de départ ; un appareil qui refuse
  * d'écrire garde le choix le temps de l'ouverture (règle F-19).
  */
@@ -17,9 +17,17 @@ export interface CutMemory {
   readonly view: CutView;
   /** L'appui long sur sa cellule a déjà servi : l'astuce se tait. */
   readonly held: boolean;
+  /** L'appui long sur l'eau (choisir une case où déménager) a déjà servi : son astuce se tait. */
+  readonly picked: boolean;
 }
 
-export const CUT_MEMORY_DEFAULT: CutMemory = { zone: null, world: false, view: "cut", held: false };
+export const CUT_MEMORY_DEFAULT: CutMemory = {
+  zone: null,
+  world: false,
+  view: "cut",
+  held: false,
+  picked: false,
+};
 
 type Shelf = Pick<Storage, "getItem" | "setItem">;
 
@@ -44,6 +52,7 @@ export function readCutMemory(shelf: Shelf | null): CutMemory {
     world: raw.world === true,
     view: raw.view === "table" ? "table" : "cut",
     held: raw.held === true,
+    picked: raw.picked === true,
   };
 }
 

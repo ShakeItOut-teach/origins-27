@@ -1,4 +1,4 @@
-import { createPlayer, DAY_MS, partyOf } from "@o27/core";
+import { cellDistance, createPlayer, DAY_MS, partyOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { TROOP_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -10,6 +10,7 @@ import {
   targetAct,
   targetName,
 } from "./cutTargets";
+import { toCell } from "./cutLayout";
 import { cutScene, targetAt } from "./cutScene";
 import { cutTrips } from "./cutTrips";
 
@@ -71,11 +72,11 @@ describe("les cibles de la coupe", () => {
   });
 
   it("une case demandée par un rapport retrouve le rival qui s'y trouve, et rien ailleurs", () => {
-    const targets = cutTargets(ocean, WORLD, TABLE_LIMITS);
-    const rival = targets.find((target) => target.kind === "rival");
+    const placed = cutScene(ocean, WORLD).placed;
+    const rival = placed.map((entry) => entry.target).find((target) => target.kind === "rival");
     if (rival?.kind !== "rival") throw new Error("aucun rival");
-    expect(targetAt(targets, { x: rival.rival.x, y: rival.rival.y })?.id).toBe(rival.id);
-    expect(targetAt(targets, { x: 9999, y: 9999 })).toBeNull();
+    expect(targetAt(placed, { x: rival.rival.x, y: rival.rival.y })?.id).toBe(rival.id);
+    expect(targetAt(placed, { x: 9999, y: 9999 })).toBeNull();
   });
 });
 
@@ -115,12 +116,25 @@ describe("les sorties sur la coupe", () => {
     expect(reach).toEqual([...reach].sort((a, b) => a - b));
   });
 
-  it("la scène place votre cellule dans votre zone, et une place par cible", () => {
-    const scene = cutScene(ocean, WORLD, false);
-    expect(scene.spots).toHaveLength(scene.targets.length);
+  it("la scène place votre cellule dans votre zone, et chaque cible tout près de sa case", () => {
+    const scene = cutScene(ocean, WORLD);
     const mine = scene.bands.find((band) => band.mine);
     if (mine === undefined) throw new Error("pas de zone");
-    expect(scene.youY).toBeGreaterThan(mine.top);
-    expect(scene.youY).toBeLessThan(mine.top + mine.height);
+    expect(scene.frame.r0).toBeGreaterThan(mine.rFrom);
+    expect(scene.frame.r0).toBeLessThan(mine.rTo);
+    for (const { target, at } of scene.placed) {
+      if (target.kind !== "rival") continue;
+      const back = toCell(scene.frame, at);
+      expect(cellDistance(back, target.rival)).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it("les calques cachent rivaux, gisements et marches, jamais votre cellule ni les lieux", () => {
+    const none = { marches: false, allies: false, rivals: false, deposits: false };
+    const kinds = cutScene(ocean, WORLD, none).placed.map((entry) => entry.target.kind);
+    expect(kinds).not.toContain("rival");
+    expect(kinds).not.toContain("deposit");
+    expect(kinds).toContain("place");
+    expect(cutScene(ocean, WORLD, none).trips).toEqual([]);
   });
 });

@@ -33,7 +33,7 @@ describe("la mémoire de la coupe", () => {
   it("abîmée ou d'une autre forme : la valeur de départ, champ par champ", () => {
     expect(readCutMemory(shelf({ [CUT_MEMORY_KEY]: "{pas du json" }))).toEqual(CUT_MEMORY_DEFAULT);
     expect(readCutMemory(shelf({ [CUT_MEMORY_KEY]: "[1,2]" }))).toEqual(CUT_MEMORY_DEFAULT);
-    const odd = JSON.stringify({ zone: -1, world: "oui", view: "carte", held: 1 });
+    const odd = JSON.stringify({ zone: -1, world: "oui", view: "carte", held: 1, picked: "oui" });
     expect(readCutMemory(shelf({ [CUT_MEMORY_KEY]: odd }))).toEqual(CUT_MEMORY_DEFAULT);
     const old = JSON.stringify({ zone: 2 });
     expect(readCutMemory(shelf({ [CUT_MEMORY_KEY]: old }))).toEqual({
@@ -44,7 +44,7 @@ describe("la mémoire de la coupe", () => {
 
   it("écrite puis relue, elle est la même", () => {
     const store = shelf();
-    const memory = { zone: 1, world: true, view: "table", held: true } as const;
+    const memory = { zone: 1, world: true, view: "table", held: true, picked: true } as const;
     expect(saveCutMemory(store, memory)).toBe(true);
     expect(readCutMemory(store)).toEqual(memory);
   });

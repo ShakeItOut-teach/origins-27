@@ -1,17 +1,40 @@
 /**
- * La mise en page de la coupe de l'océan (ADR 0143) : les zones empilées, la terre ferme en haut,
- * les Abysses en bas, et votre zone deux fois plus haute que les autres. Ce n'est qu'un dessin :
- * la place d'une cible dans la coupe dit seulement son ordre de distance, le trajet vient de son
- * offre. Rien ici ne change une règle de jeu.
+ * La mise en page de la coupe de l'océan (ADR 0143) : l'océan, un disque, déroulé autour de votre
+ * cellule. En hauteur, la distance au centre du monde : la terre ferme en haut, les Abysses en
+ * bas ; en largeur, le chemin le long de votre cercle, à droite et à gauche de vous. Près de vous,
+ * une case garde sa vraie taille dans les deux sens : la règle mesure juste, et la case touchée est
+ * la vraie case. Ce n'est qu'un dessin : rien ici ne change une règle de jeu.
  */
-import { ZONE_COUNT, zoneOpenDay } from "@o27/core";
+import { ZONE_COUNT, oceanRadius, zoneInner, zoneOpenDay } from "@o27/core";
 import type { CSSProperties } from "react";
+
+export interface Point {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Un point de la coupe, en cases : `u` le long de votre cercle, `r` la distance au centre. */
+export interface PlanePoint {
+  readonly u: number;
+  readonly r: number;
+}
+
+/** Le déroulé : votre place sur le disque, et ce que la coupe montre de lui. */
+export interface PlaneFrame {
+  readonly r0: number;
+  readonly theta0: number;
+  readonly uMin: number;
+  readonly uMax: number;
+  readonly rTop: number;
+  readonly rBottom: number;
+}
 
 export interface CutBand {
   /** 0 = les Abysses ; `ZONE_COUNT` = la terre ferme. */
   readonly zone: number;
-  readonly top: number;
-  readonly height: number;
+  /** Son bord haut et son bord bas, en distance au centre (cases). */
+  readonly rFrom: number;
+  readonly rTo: number;
   /** La zone du joueur. */
   readonly mine: boolean;
   /** Au-dessus de la zone du joueur. */
@@ -20,106 +43,155 @@ export interface CutBand {
   readonly open: boolean;
 }
 
-export interface CutSpot {
-  /** Part de la largeur, de 0 à 1. */
-  readonly x: number;
-  /** En points, depuis le haut de la zone du joueur. */
-  readonly y: number;
+/** Avant l'océan, la goutte : votre zone, et ce chemin de chaque côté de vous, en cases. */
+export const DROP_HALF = 16;
+
+const wrap = (angle: number): number => {
+  const turn = 2 * Math.PI;
+  const folded = (((angle + Math.PI) % turn) + turn) % turn;
+  return folded - Math.PI;
+};
+
+const zoneOuter = (zone: number): number =>
+  zone >= ZONE_COUNT ? zoneInner(ZONE_COUNT - 1) : zone === 0 ? oceanRadius() : zoneInner(zone - 1);
+
+/** Le déroulé autour de votre case ; avant l'océan, la coupe n'est que votre zone. */
+export function planeFrame(you: Point, zone: number, world: boolean): PlaneFrame {
+  const r0 = Math.max(1, Math.hypot(you.x, you.y));
+  const theta0 = Math.atan2(you.y, you.x);
+  if (world)
+    return { r0, theta0, uMin: -Math.PI * r0, uMax: Math.PI * r0, rTop: 0, rBottom: oceanRadius() };
+  return {
+    r0,
+    theta0,
+    uMin: -DROP_HALF,
+    uMax: DROP_HALF,
+    rTop: zoneInner(zone),
+    rBottom: zoneOuter(zone),
+  };
 }
 
-/** Les mesures, en points : un téléphone, puis un écran large. */
-const SIZES = {
-  phone: { gap: 130, head: 320, foot: 220, other: 420, land: 420 },
-  wide: { gap: 120, head: 300, foot: 200, other: 380, land: 380 },
-} as const;
-
-/** La colonne de gauche et celle de droite, et l'écart d'une cible à l'autre. */
-const COLUMNS = { phone: [0.28, 0.72], wide: [0.3, 0.7] } as const;
-
-const sizes = (wide: boolean) => (wide ? SIZES.wide : SIZES.phone);
-
-/** La hauteur de la zone du joueur : sa carte du seuil en haut, puis ses cibles autour de lui. */
-export function mineHeight(count: number, wide: boolean): number {
-  const size = sizes(wide);
-  const up = Math.ceil(count / 2);
-  const down = Math.floor(count / 2);
-  return size.head + (up + down + 1) * size.gap + size.foot;
+/** Une case de l'océan dans la coupe. Face au centre, ce qui est à votre droite est à droite. */
+export function toPlane(frame: PlaneFrame, cell: Point): PlanePoint {
+  const r = Math.hypot(cell.x, cell.y);
+  return { u: frame.r0 * wrap(frame.theta0 - Math.atan2(cell.y, cell.x)), r };
 }
 
-/** Où est le joueur dans sa zone. */
-export function youSpot(count: number, wide: boolean): CutSpot {
-  const size = sizes(wide);
-  return { x: 0.5, y: size.head + (Math.ceil(count / 2) + 0.5) * size.gap };
+/** L'inverse : la case de l'océan sous un point de la coupe. */
+export function toCell(frame: PlaneFrame, point: PlanePoint): Point {
+  const theta = frame.theta0 - point.u / frame.r0;
+  return { x: Math.round(point.r * Math.cos(theta)), y: Math.round(point.r * Math.sin(theta)) };
+}
+
+/** La place d'un point dans la coupe, en points d'écran, pour `k` points par case. */
+export function planePx(frame: PlaneFrame, k: number, point: PlanePoint): Point {
+  return { x: (point.u - frame.uMin) * k, y: (point.r - frame.rTop) * k };
+}
+
+/** L'inverse : le point de la coupe sous un point de l'écran. */
+export function pxPlane(frame: PlaneFrame, k: number, px: Point): PlanePoint {
+  return { u: px.x / k + frame.uMin, r: px.y / k + frame.rTop };
+}
+
+/** La taille de toute la coupe, en points. */
+export function planeSize(
+  frame: PlaneFrame,
+  k: number,
+): { readonly width: number; readonly height: number } {
+  return { width: (frame.uMax - frame.uMin) * k, height: (frame.rBottom - frame.rTop) * k };
+}
+
+/** Les zones de la coupe, de haut en bas, coupées à ce que la coupe montre. */
+export function cutBands(frame: PlaneFrame, mine: number, day: number): CutBand[] {
+  const bands: CutBand[] = [];
+  for (let zone = ZONE_COUNT; zone >= 0; zone -= 1) {
+    const rFrom = Math.max(frame.rTop, zone >= ZONE_COUNT ? 0 : zoneInner(zone));
+    const rTo = Math.min(frame.rBottom, zoneOuter(zone));
+    if (rTo <= rFrom) continue;
+    const open = zone >= ZONE_COUNT || day >= zoneOpenDay(zone);
+    bands.push({ zone, rFrom, rTo, mine: zone === mine, above: zone > mine, open });
+  }
+  return bands;
+}
+
+/** La zone à cette distance du centre. */
+export function zoneAtR(bands: readonly CutBand[], r: number): number {
+  const band = bands.find((entry) => r >= entry.rFrom && r < entry.rTo);
+  return band?.zone ?? bands[bands.length - 1]?.zone ?? 0;
+}
+
+/** L'écart, en cases, qu'une cible laisse autour d'elle : sa gravure et son étiquette. */
+const ROOM = 5;
+/** Les cercles où l'on cherche une place libre, en écarts, et les directions essayées sur chacun. */
+const SEARCH = [0, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6] as const;
+const TURNS = 12;
+
+interface Within {
+  readonly rFrom: number;
+  readonly rTo: number;
+}
+
+/** La place libre la plus proche de ce point : loin de celles déjà prises, dans ces bords. */
+function freeSpot(point: PlanePoint, used: readonly PlanePoint[], within: Within): PlanePoint {
+  for (const ring of SEARCH) {
+    for (let turn = 0; turn < (ring === 0 ? 1 : TURNS); turn += 1) {
+      const angle = (turn / TURNS) * 2 * Math.PI - Math.PI / 2;
+      const spot = {
+        u: point.u + Math.cos(angle) * ring * ROOM,
+        r: point.r + Math.sin(angle) * ring * ROOM,
+      };
+      if (spot.r < within.rFrom + 1.5 || spot.r > within.rTo - 1.5) continue;
+      if (used.every((other) => Math.hypot(other.u - spot.u, other.r - spot.r) >= ROOM)) {
+        return spot;
+      }
+    }
+  }
+  return point;
 }
 
 /**
- * La place des cibles, de la plus proche à la plus lointaine : en alternance au-dessus et
- * au-dessous du joueur, à gauche puis à droite, de plus en plus loin de lui.
+ * La place des cibles sans case (lieux, proies), de la plus proche à la plus lointaine : la
+ * première place libre autour de vous, dans votre zone, loin des cibles qui ont une case et des
+ * autres.
  */
-export function cutSpots(count: number, wide: boolean): CutSpot[] {
-  const size = sizes(wide);
-  const you = youSpot(count, wide).y;
-  const [left, right] = wide ? COLUMNS.wide : COLUMNS.phone;
-  const spots: CutSpot[] = [];
+export function dropSpots(
+  frame: PlaneFrame,
+  taken: readonly PlanePoint[],
+  count: number,
+  within: Within = { rFrom: frame.rTop, rTo: frame.rBottom },
+): PlanePoint[] {
+  const used = [{ u: 0, r: frame.r0 }, ...taken];
+  const spots: PlanePoint[] = [];
   for (let index = 0; index < count; index += 1) {
-    const ring = Math.floor(index / 2) + 1;
-    const up = index % 2 === 0;
-    spots.push({
-      x: (index + ring) % 2 === 0 ? left : right,
-      y: you + (up ? -ring : ring) * size.gap,
-    });
+    const spot = freeSpot({ u: 0, r: frame.r0 }, used, within);
+    used.push(spot);
+    spots.push(spot);
   }
   return spots;
 }
 
 /**
- * Les zones de la coupe, de haut en bas. Avant l'océan, la coupe n'est que la zone du joueur (la
- * goutte) ; l'océan ouvert, elle s'étend à toutes les zones et à la terre ferme.
+ * Deux cibles sur des cases voisines se cacheraient l'une l'autre : chacune, dans l'ordre, prend
+ * la place libre la plus proche de sa case (et loin de vous). Elle reste dans son voisinage ; sa
+ * fiche et ses coordonnées disent la vraie case.
  */
-export function cutBands(
-  mine: number,
-  day: number,
-  options: { readonly world: boolean; readonly wide: boolean; readonly count: number },
-): CutBand[] {
-  const size = sizes(options.wide);
-  const zones = options.world
-    ? Array.from({ length: ZONE_COUNT + 1 }, (_, index) => ZONE_COUNT - index)
-    : [mine];
-  const bands: CutBand[] = [];
-  let top = 0;
-  for (const zone of zones) {
-    const height =
-      zone === mine
-        ? mineHeight(options.count, options.wide)
-        : zone === ZONE_COUNT
-          ? size.land
-          : size.other;
-    const open = zone >= ZONE_COUNT || day >= zoneOpenDay(zone);
-    bands.push({ zone, top, height, mine: zone === mine, above: zone > mine, open });
-    top += height;
-  }
-  return bands;
+export function spreadOut(frame: PlaneFrame, points: readonly PlanePoint[]): PlanePoint[] {
+  const used: PlanePoint[] = [{ u: 0, r: frame.r0 }];
+  const open = { rFrom: frame.rTop - ROOM, rTo: frame.rBottom + ROOM };
+  return points.map((point) => {
+    const spot = freeSpot(point, used, open);
+    used.push(spot);
+    return spot;
+  });
 }
 
-/** La hauteur de toute la coupe. */
-export function cutHeight(bands: readonly CutBand[]): number {
-  const last = bands[bands.length - 1];
-  return last === undefined ? 0 : last.top + last.height;
-}
-
-/** La zone que l'on regarde, d'après le milieu de l'écran. */
-export function zoneAtY(bands: readonly CutBand[], y: number): number {
-  const band = bands.find((entry) => y >= entry.top && y < entry.top + entry.height);
-  return band?.zone ?? bands[bands.length - 1]?.zone ?? 0;
-}
-
-/** La place d'un point de la zone, en style : une part de la largeur, une hauteur en points. */
-export function spotStyle(spot: CutSpot): CSSProperties {
-  return { left: `${String(spot.x * 100)}%`, top: `${String(spot.y)}px` };
+/** La place d'un point de la coupe, en style. */
+export function spotStyle(spot: Point): CSSProperties {
+  return { left: `${String(spot.x)}px`, top: `${String(spot.y)}px` };
 }
 
 export interface TripPath {
-  /** Où en est le groupe : une part de la largeur, une hauteur en points. */
+  /** Où en est le groupe, en points. */
   readonly x: number;
   readonly y: number;
   /** Le chemin entier, de la cellule à la cible : sa longueur en points et son angle en degrés. */
@@ -128,12 +200,12 @@ export interface TripPath {
 }
 
 /** Le chemin droit d'une sortie, et le point où en est le groupe (`reach` de 0 à 1). */
-export function tripPath(from: CutSpot, to: CutSpot, reach: number, width: number): TripPath {
-  const dx = (to.x - from.x) * width;
+export function tripPath(from: Point, to: Point, reach: number): TripPath {
+  const dx = to.x - from.x;
   const dy = to.y - from.y;
   const part = Math.max(0, Math.min(1, reach));
   return {
-    x: from.x + (to.x - from.x) * part,
+    x: from.x + dx * part,
     y: from.y + dy * part,
     length: Math.hypot(dx, dy),
     angle: (Math.atan2(dy, dx) * 180) / Math.PI,

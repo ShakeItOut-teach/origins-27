@@ -62,6 +62,9 @@ const PATHS = {
   guard: ["M12 3l7.5 3v5.5c0 4.6-3.2 8.2-7.5 9.5-4.3-1.3-7.5-4.9-7.5-9.5V6z"],
   add: ["M12 5v14M5 12h14"],
   remove: ["M5 12h14"],
+  // « Aller à… » : la mire posée sur une case ; les calques : trois feuilles posées l'une sur l'autre.
+  goto: [ring(12, 12, 7), "M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"],
+  layers: ["M12 4l8.5 4.5L12 13 3.5 8.5z", "M3.5 12.5L12 17l8.5-4.5M3.5 16.5L12 21l8.5-4.5"],
   cycle: [
     "M19.5 10A7.5 7.5 0 0 0 6 6.5L4.5 8M4.5 3.5V8H9",
     "M4.5 14A7.5 7.5 0 0 0 18 17.5l1.5-1.5M19.5 20.5V16H15",

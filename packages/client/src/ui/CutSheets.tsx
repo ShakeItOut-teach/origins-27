@@ -10,11 +10,15 @@ import { MigrateSheet } from "./MigrateSheet";
 import { MoveSheet } from "./MoveSheet";
 import { TargetHead } from "./TargetHead";
 
-/** Ce que la coupe a ouvert : la fiche d'une cible, la remontée, le déménagement. */
+/**
+ * Ce que la coupe a ouvert : la fiche d'une cible, la remontée, le déménagement vers les eaux
+ * riches, ou vers une case choisie (gardée du doigt, ou marquée par « Aller à »).
+ */
 export type CutOpen =
   | { readonly type: "target"; readonly id: string }
   | { readonly type: "rise" }
-  | { readonly type: "move" };
+  | { readonly type: "move" }
+  | { readonly type: "cell"; readonly cell: { readonly x: number; readonly y: number } };
 
 interface Props {
   readonly state: PlayerState;
@@ -50,8 +54,8 @@ export function CutSheets(props: Props) {
       />
     );
   }
-  if (open.type === "move") {
-    const water = zoneRichWaters(state)[0];
+  if (open.type === "move" || open.type === "cell") {
+    const water = open.type === "cell" ? open.cell : zoneRichWaters(state)[0];
     if (water === undefined) return null;
     return (
       <MoveSheet
