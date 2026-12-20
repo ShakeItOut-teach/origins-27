@@ -10,10 +10,10 @@ décision 9). Ce plan les range en tâches.
 
 **Comment s'en servir.** Une tâche = une branche courte partie de `origin/main`, dans un
 sous-dossier de `C:\Users\thier\Desktop\origins-27` nommé comme elle
-(`git -C main worktree add ..\<branche> -b <branche> origin/main`). Le test d'abord, puis le
-code. `pnpm check` au vert. Puis le verdict de `chef-de-projet` (`pnpm gardien bon "…"`), la
-fusion sur `main` et la vérification de la CI, qui met le jeu en ligne. On retire ensuite le
-sous-dossier. Prendre une tâche dont tout ce qu'elle « attend » est fait.
+(`git -C main worktree add ..\<branche> -b <branche> origin/main`). Le test d'abord, puis le code.
+`pnpm check` au vert. Puis la revue `/revue <branche>` close (`pnpm gardien bon "…"`), la fusion sur
+`main` et la vérification de la CI, qui met le jeu en ligne. On retire ensuite le sous-dossier.
+Prendre une tâche dont tout ce qu'elle « attend » est fait.
 
 **Les maquettes d'abord.** Une tâche qui change ce que le joueur voit ne part pas sur `main`
 tant que le propriétaire n'a pas vu ses maquettes ou ses captures (téléphone et ordinateur) et

@@ -26,11 +26,11 @@ code retiré de la couverture, de plafond relevé, de fichier ajouté à une lis
 ligne ajoutée à un registre de dette, pour faire passer un changement.
 
 Toucher à un fichier de la barrière demande un ADR nouveau, qui le nomme, dans le même
-changement : `docs/regles`, `scripts/regles`, `.claude/agents`, `.github/workflows`, la
-configuration du lint, des types (tous les `tsconfig`), des tests, des frontières, de la mise
-en forme, des commits et des crochets, `.nvmrc`, `.npmrc`, `pnpm-workspace.yaml`, et les
-commandes et réglages de tout `package.json`. Un fichier de réglage compte où qu'il soit :
-posé dans un sous-dossier, il remplacerait celui de la racine.
+changement : `docs/regles`, `scripts/regles`, `.claude/agents`, `.claude/skills`,
+`.github/workflows`, la configuration du lint, des types (tous les `tsconfig`), des tests, des
+frontières, de la mise en forme, des commits et des crochets, `.nvmrc`, `.npmrc`,
+`pnpm-workspace.yaml`, et les commandes et réglages de tout `package.json`. Un fichier de
+réglage compte où qu'il soit : posé dans un sous-dossier, il remplacerait celui de la racine.
 
 - **Pourquoi :** un contrôle qu'on peut éteindre ne contrôle rien.
 - **Contrôle :** Machine (`pnpm lint`, `pnpm regles`) ; Gardien (l'ADR dit-il vrai ?).

@@ -62,7 +62,8 @@ Lance `pnpm check` — format, lint, types, frontières, règles, essai de la fo
 tests — et colle son résultat. Si une vérification échoue ou n'a pas pu tourner, dis-le
 tel quel. Avant de remettre au gardien, attaque ton propre travail comme `docs/regles/pieges.md` le
 décrit, et ajoute à ton compte rendu la section « Ce que j'ai essayé de casser » (ADR 0133).
-Puis remets le changement à la revue `/revue <branche>` : sans revue close, rien ne sort.
+Puis rends la main pour que la session qui t'a lancé fasse lancer `/revue <branche>` : tu ne la
+lances jamais toi-même, et sans revue close, rien ne sort.
 
 ## Compte rendu
 

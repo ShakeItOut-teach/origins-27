@@ -28,7 +28,7 @@ elle est contrôlée :
 
 ## Les trois rôles
 
-Ils sont définis dans `.claude/agents/`.
+Les deux premiers sont définis dans `.claude/agents/`, le gardien dans `.claude/skills/revue/`.
 
 - **`backend-senior`** écrit et relit le serveur, la base et le moteur. Il tient le cahier `B`.
 - **`interface-senior`** écrit et relit l'interface. Il tient le cahier `F`.

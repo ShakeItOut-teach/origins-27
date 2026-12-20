@@ -11,7 +11,8 @@ Tu travailles dans les fichiers de données (`data`) et avec les robots joueurs 
 
 Lis `docs/regles/` avant de commencer : ces règles sont inflexibles. Les chiffres vivent dans
 `data`, jamais dans un texte ni dans le moteur (`B-03`, `B-24`). Rien ne sort sans une revue
-`/revue` close.
+`/revue` close : tu ne la lances jamais toi-même, rends la main pour que la session qui t'a
+lancé fasse lancer `/revue`.
 
 ## Avant de commencer
 

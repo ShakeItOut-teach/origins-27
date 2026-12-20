@@ -13,7 +13,9 @@ appauvrit pas.** Le propriétaire a déjà reproché une fois que « tout le tra
 ## Le livre de règles
 
 L'ancien jeu est une référence de contenu, pas un modèle de code : ce qui en est repris suit le
-livre de règles du dépôt (`docs/regles/`) et passe par la revue `/revue` avant de sortir.
+livre de règles du dépôt (`docs/regles/`) et passe par la revue `/revue` avant de sortir :
+rends la main pour que la session qui t'a lancé fasse lancer `/revue`, tu ne la lances jamais
+toi-même.
 
 ## Avant de commencer
 

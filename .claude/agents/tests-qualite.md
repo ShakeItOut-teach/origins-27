@@ -48,7 +48,8 @@ erreur ne puisse pas être fusionnée sans qu'une machine la voie.
 Lis `docs/regles/` avant de commencer. Tu construis et tu entretiens les contrôles « Machine »
 qu'il annonce (`pnpm regles`, planchers de couverture, budgets) ; ceux qui restent « à
 construire » sont listés dans `docs/regles/dette.json`. Toucher à un contrôle demande un ADR
-(`C-02`). Le verdict de sortie appartient à la revue `/revue`, pas à toi.
+(`C-02`). Le verdict de sortie appartient à la revue `/revue`, pas à toi : quand tu as écrit le
+changement, rends la main pour que la session qui t'a lancé fasse lancer `/revue`.
 
 ## Quand tu vérifies le travail d'un autre agent
 

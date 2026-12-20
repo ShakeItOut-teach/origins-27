@@ -8,12 +8,12 @@ Le 29/11/2026, cinq relecteurs ont lu tout le code contre le livre de règles. I
 range en tâches. Il ne recopie pas les rapports : pour le détail d'un écart, ouvrir le rapport
 à la ligne citée (« serveur n° 3 » = ligne 3 du tableau de `audit-serveur.md`).
 
-**Comment s'en servir.** Une tâche = une branche courte partie de `main` = une PR. Le test
-d'abord (il doit échouer avant la correction), puis le code. `pnpm check` au vert. Puis le
-verdict de `chef-de-projet` (`pnpm gardien bon "…"`), sans lequel rien n'arrive sur `main`.
-Après une correction qui fait baisser la dette, lancer `pnpm dette` : la ligne du registre doit
-disparaître ou baisser dans la même PR. Prendre une tâche dont tout ce qu'elle « attend » est
-fait. Dans un lot, la plus urgente est en haut.
+**Comment s'en servir.** Une tâche = une branche courte partie de `main` = une PR. Le test d'abord
+(il doit échouer avant la correction), puis le code. `pnpm check` au vert. Puis la revue
+`/revue <branche>` close (`pnpm gardien bon "…"`), sans laquelle rien n'arrive sur `main`. Après une
+correction qui fait baisser la dette, lancer `pnpm dette` : la ligne du registre doit disparaître ou
+baisser dans la même PR. Prendre une tâche dont tout ce qu'elle « attend » est fait. Dans un lot, la
+plus urgente est en haut.
 
 **Un fichier en dette ne peut pas grossir.** Une correction qui doit ajouter du code dans un
 fichier ou une fonction déjà trop longs commence par y faire de la place : soit la tâche de

@@ -376,6 +376,7 @@ test("C-02 : toucher à la barrière demande un ADR qui nomme ce qu'il touche", 
     "packages/client/tsconfig.json",
     ".prettierignore",
     ".claude/agents/relecteur.md",
+    ".claude/skills/revue/SKILL.md",
     "pnpm-workspace.yaml",
     ".nvmrc",
   ].map((chemin) => ({ etat: "M", chemin }));
@@ -628,6 +629,61 @@ test("gardien depuis : lu dans un vrai dépôt, main ayant bougé entre deux rel
     assert.deepEqual(r.sortis, ["t.test.ts"]);
   } finally {
     fs.rmSync(dossier, { recursive: true, force: true });
+  }
+});
+
+test("gardien bon : un commit fait pendant les contrôles ne reçoit pas le verdict (ADR 0148)", () => {
+  const os = require("node:os");
+  const path = require("node:path");
+  const fs = require("node:fs");
+  const { execFileSync, spawnSync } = require("node:child_process");
+  // Lancé par le crochet pre-push, Git donne `GIT_DIR` : on le retire (ADR 0123).
+  for (const cle of Object.keys(process.env)) {
+    if (cle.startsWith("GIT_")) delete process.env[cle];
+  }
+  const atelier = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "gardien-bon-")));
+  const dossier = path.join(atelier, "depot");
+  const origine = path.join(atelier, "origine.git");
+  const outils = path.join(atelier, "outils");
+  fs.mkdirSync(dossier);
+  fs.mkdirSync(outils);
+  const git = (...args) =>
+    execFileSync("git", args, { cwd: dossier, encoding: "utf8", stdio: "pipe" }).trim();
+  // Un faux `pnpm check` : il réussit, mais un commit arrive dans le dossier pendant qu'il tourne.
+  const glisse = "git commit --allow-empty -q -m glisse";
+  fs.writeFileSync(path.join(outils, "pnpm"), `#!/bin/sh\n${glisse}\n`, { mode: 0o755 });
+  fs.writeFileSync(path.join(outils, "pnpm.cmd"), `@${glisse}\r\n`);
+  const env = { ...process.env };
+  const clePath = Object.keys(env).find((cle) => cle.toUpperCase() === "PATH") ?? "PATH";
+  env[clePath] = `${outils}${path.delimiter}${env[clePath] ?? ""}`;
+  try {
+    execFileSync("git", ["init", "-q", "--bare", origine], { stdio: "pipe" });
+    git("init", "-q", "-b", "main");
+    assert.equal(fs.realpathSync(git("rev-parse", "--show-toplevel")), dossier);
+    git("config", "user.email", "essai@exemple.invalid");
+    git("config", "user.name", "essai");
+    git("config", "commit.gpgsign", "false");
+    fs.writeFileSync(path.join(dossier, "a.ts"), "a\n");
+    git("add", "-A");
+    git("commit", "-q", "-m", "x");
+    git("remote", "add", "origin", origine);
+    git("push", "-q", "origin", "main");
+    git("checkout", "-q", "-b", "branche");
+    fs.writeFileSync(path.join(dossier, "a.ts"), "b\n");
+    git("add", "-A");
+    git("commit", "-q", "-m", "y");
+    const reponse = spawnSync(
+      process.execPath,
+      [path.join(__dirname, "gardien.cjs"), "bon", "Un résumé assez long de ce qui a été relu."],
+      { cwd: dossier, encoding: "utf8", env },
+    );
+    // Le faux contrôle a bien tourné : le commit glissé est là.
+    assert.equal(git("log", "-1", "--format=%s", "HEAD").startsWith(TITRE), false);
+    assert.match(git("log", "--format=%s"), /glisse/);
+    assert.notEqual(reponse.status, 0, reponse.stdout);
+    assert.match(reponse.stderr, /HEAD a changé/);
+  } finally {
+    fs.rmSync(atelier, { recursive: true, force: true });
   }
 });
 

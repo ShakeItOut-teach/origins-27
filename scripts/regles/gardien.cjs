@@ -118,7 +118,10 @@ function replier(texte) {
   return [...lignes, ligne].join("\n");
 }
 
-/** Ce qui doit être vrai avant d'inscrire un verdict. Chaque refus dit quoi faire. */
+/**
+ * Ce qui doit être vrai avant d'inscrire un verdict. Chaque refus dit quoi faire. Renvoie la base
+ * et la tête (HEAD) notées avant les contrôles : le verdict ne portera que sur cette tête.
+ */
 function preparer(resume) {
   if (resume.trim().length < 20) {
     refuser(['Dis en une phrase ce qui a été relu : pnpm gardien bon "…".']);
@@ -142,11 +145,11 @@ function preparer(resume) {
   if (arbreDe("HEAD") === arbreDe(base)) {
     refuser(["Rien à relire : la branche a le même contenu que main."]);
   }
-  return base;
+  return { base, tete: git(["rev-parse", "HEAD"]) };
 }
 
 function bon(resume) {
-  const base = preparer(resume);
+  const { base, tete } = preparer(resume);
   if (aUnVerdict("HEAD")) {
     dire(["Ce changement porte déjà son verdict."]);
     return;
@@ -159,7 +162,7 @@ function bon(resume) {
   if (git(["status", "--porcelain"]) !== "") {
     refuser(["Les contrôles ont modifié des fichiers : rien n'est inscrit. Regarde `git status`."]);
   }
-  inscrire(resume, base);
+  inscrire(resume, base, tete);
   dire(["", `BON À SORTIR — verdict inscrit pour l'arbre ${arbreDe("HEAD")}.`]);
 }
 
@@ -177,9 +180,15 @@ function baseFausse(base, tete, dossier = undefined) {
  * Le commit de verdict. Il nomme l'arbre relu (`Arbre-relu`) et le commit de main sur lequel la
  * branche repose (`Base-relue`) : la base dit ce qui n'était pas à relire, et `reporte` s'en sert.
  * La base est celle que `preparer` a notée avant les contrôles, et elle doit être un ancêtre de la
- * branche : un verdict ne ment jamais sur ce qui n'était pas à relire.
+ * branche : un verdict ne ment jamais sur ce qui n'était pas à relire. La tête aussi est celle
+ * d'avant les contrôles : un commit fait pendant qu'ils tournent n'a été ni relu ni contrôlé.
  */
-function inscrire(resume, base) {
+function inscrire(resume, base, tete) {
+  if (git(["rev-parse", "HEAD"]) !== tete) {
+    refuser([
+      "HEAD a changé pendant les contrôles : ce commit n'a pas été contrôlé. Rien n'est inscrit.",
+    ]);
+  }
   const fausse = baseFausse(base, "HEAD");
   if (fausse !== null) refuser([fausse, "Rien n'est inscrit."]);
   const arbre = arbreDe("HEAD");
@@ -280,7 +289,7 @@ function reporter(ancien) {
   if (!estUnVerdict(ancien)) {
     refuser([`${ancien} n'est pas un verdict du gardien : rien à garder.`]);
   }
-  const base = preparer("verdict reporté d'une relecture précédente");
+  const { base, tete } = preparer("verdict reporté d'une relecture précédente");
   if (aUnVerdict("HEAD")) {
     dire(["Ce changement porte déjà son verdict."]);
     return;
@@ -314,7 +323,7 @@ function reporter(ancien) {
   }
   const court = git(["rev-parse", "--short", ancien]);
   const resume = `Verdict reporté de ${court} (ADR 0119) : les mêmes fichiers, octet pour octet, sur une base où main n'a touché à aucun d'eux. Relecture d'origine : ${messageDe(ancien).split("\n\n")[1] ?? ""}`;
-  inscrire(resume, base);
+  inscrire(resume, base, tete);
   dire(["", `BON À SORTIR — verdict de ${court} gardé pour l'arbre ${arbreDe("HEAD")}.`]);
 }
 
