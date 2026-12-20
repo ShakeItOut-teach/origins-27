@@ -37,8 +37,12 @@ C'est ce que le propriétaire a vu.
 **Lecture de « x1.5 par lvl ».** Claude la lit comme le prix : ×1,5 par niveau, ce qui était
 déjà le cas et le reste. Lue comme un gain de statistique ×1,5 par niveau, la phrase donnerait 57
 fois l'effet du premier niveau au dixième : aucune statistique du jeu ne le supporte. Les gains
-« qui font bien la différence » viennent ici de dix niveaux de plus. **À valider** par le
-propriétaire.
+« qui font bien la différence » viennent ici de dix niveaux de plus.
+
+**Sa réponse, le 20/12/2026 :** « c'était le prix des recherches et le bonus qu'elles
+donnaient ». Le gain par niveau doit donc grandir lui aussi ; ×1,5 tel quel donnerait 2 200 fois
+l'effet du premier niveau au vingtième. Des courbes lui sont proposées ; rien n'est codé tant
+qu'il n'a pas choisi. Jusque-là, les gains restent ceux de la décision 2.
 
 ## Décisions
 
@@ -86,7 +90,7 @@ l'APEX »). Un malus n'est pas plafonné. Le calcul est dans `modifierPercent`
 (`packages/core/src/stats.ts`) : prévision, combat et tournoi lisent le même chiffre. L'écran lit
 `heroSlotBonusIn(state, slot)` (`counted` : la part qui compte).
 
-### 5. Ce qu'il a fallu régler avec (choix de Claude, à valider)
+### 5. Ce qu'il a fallu régler avec (choix de Claude, acceptés par le propriétaire le 20/12/2026 : « ok »)
 
 - **Les armées des organismes simulés** (`ranking.median.troops`, jours 9 à 27, ×1,3 à ×2,3) :
   depuis les coffres, le présent était premier du classement 8 à 11 jours sur 19 (le test en
