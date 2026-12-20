@@ -41,8 +41,9 @@ fois l'effet du premier niveau au dixième : aucune statistique du jeu ne le sup
 
 **Sa réponse, le 20/12/2026 :** « c'était le prix des recherches et le bonus qu'elles
 donnaient ». Le gain par niveau doit donc grandir lui aussi ; ×1,5 tel quel donnerait 2 200 fois
-l'effet du premier niveau au vingtième. Des courbes lui sont proposées ; rien n'est codé tant
-qu'il n'a pas choisi. Jusque-là, les gains restent ceux de la décision 2.
+l'effet du premier niveau au vingtième. Trois courbes lui ont été proposées ; il a choisi, le
+même jour : « 1.12% par niveau alors », lu comme : chaque niveau rapporte 12 % de plus que le
+précédent (décision 2 bis).
 
 ## Décisions
 
@@ -68,6 +69,35 @@ finit au jour 18 au lieu de 19, et n'est plus à court qu'à 3 et 4 connexions s
   Réparation rapide : −5 % et −4 % ; Sobriété l'était déjà) : à 20 niveaux, −5 % retirerait tout
   (le schéma l'interdit) ; −60 % au niveau 20. Les autres gains par niveau ne changent pas : leur
   effet au niveau 20 double.
+
+### 2 bis. Le gain de chaque niveau grandit de 12 % (décision du propriétaire du 20/12/2026, règle nouvelle)
+
+« 1.12% par niveau alors ». Le gain du niveau k vaut 1,12^(k−1) fois celui du niveau 1. La courbe
+est calée sur le niveau 15, où arrive le joueur présent : là, le bonus vaut `15 × percentPerLevel`,
+comme avec la règle linéaire. Données : `research.bonusGrowthPercent: 112`,
+`bonusAnchorLevel: 15`, `reductionFloorPercent: -60` (schémas dans
+`packages/data/src/evolution-schema.ts`, sortis de `schema.ts` pour la règle C-03). Moteur :
+`curvedBonus` dans `packages/core/src/evolutions.ts`, en entiers exacts, un seul arrondi (agent
+`backend-senior`). Une réduction ne descend jamais sous −60 % ; la règle « une évolution ne retire
+jamais tout » repose désormais sur ce plancher. Avec `bonusGrowthPercent: 100`, on retrouve
+exactement l'ancienne règle (contre-épreuve testée).
+
+| Niveau        | 1   | 5   | 10  | 15  | 20             |
+| ------------- | --- | --- | --- | --- | -------------- |
+| Venin (+4)    | 2   | 10  | 28  | 60  | 116            |
+| Sobriété (−3) | −1  | −8  | −21 | −45 | −60 (plancher) |
+| Férocité (+5) | 2   | 13  | 35  | 75  | 145            |
+
+Les prix ne changent pas (×1,5 par niveau). Le plafond de la part du héros (25 %) reste.
+
+**Mesure, neuf mondes (20/12/2026) : la cible n'est pas atteinte.** Les premiers niveaux rapportent
+moins (Enzymes, Réparation rapide), les organites finissent environ deux jours plus tard : présent
+J22 à J26 (J25 en médiane, au lieu de J22 à J24), sortie jusqu'au jour 27 ; grand pilleur J22 à J25 ;
+quatre connexions J22 à J23 (au lieu de J20 à J21) ; le récolteur ne finit plus dans sept mondes
+sur neuf. Puissance de fermeture : présent 161 000 (165 000 avant), grand pilleur 219 000
+(211 000), quatre connexions 118 000 (132 000). Deux bornes de `human.test.ts` échouent (grand
+pilleur au jour 25, sortie au jour 26). Les bornes ne sont pas élargies : la courbe attend un
+réglage (par exemple un ancrage au niveau 10 ou 12), à décider.
 
 ### 3. Trois recherches de plus, pour les héros (décision du propriétaire)
 
