@@ -14,7 +14,7 @@ Fichiers de la barrière touchés :
   `.claude/agents/memoire-ancien-jeu.md` (un auteur rend la main, la revue relit) ;
 - `.claude/skills/revue/SKILL.md` (le skill, qui entre dans la barrière : décision 8) ;
 - `docs/regles/README.md` et `docs/regles/communes.md` (qui relit, C-14 ; `.claude/skills` dans
-  C-02) ;
+  C-02), et `docs/regles/pieges.md` (ce que la relecture suivante vérifie) ;
 - `scripts/regles/gardien.cjs` (le message du verrou, et HEAD noté avant les contrôles) ;
 - `scripts/regles/controles/depot.cjs` (`.claude/skills` dans la barrière) ;
 - `scripts/regles/regles.test.cjs` (les chemins d'exemple de ses essais, l'essai de la barrière,
@@ -92,6 +92,6 @@ de règles et applique les règles de kardio adaptées à notre projet ».
   mesuré sur la première revue complète et noté ici.
 - Les ADR passés qui parlent de `chef-de-projet` restent tels quels : ils racontent l'histoire.
 - `docs/regles/pieges.md` garde sa méthode : l'auteur attaque son propre travail avant la revue.
-- Hors du dépôt, le poste doit suivre à la fusion : le `CLAUDE.md` du poste (ses règles 6 et 9
-  parlent encore de `chef-de-projet`), et le lien `.claude/agents` du poste, qui vise des
+- Hors du dépôt, le poste doit suivre à la fusion : le `CLAUDE.md` du poste (sa règle 6 parle
+  encore de `chef-de-projet`), et le lien `.claude/agents` du poste, qui vise des
   fichiers figés ; il n'y a pas encore de lien vers `.claude/skills`.

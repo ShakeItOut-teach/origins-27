@@ -307,7 +307,7 @@ règle la cause, sans rien ajouter que le point ne demande ; vérifier chaque `c
 
 Ce n'est pas une nouvelle revue. Une question : chaque point est-il réglé, sans rien casser ? La
 liste ne grandit jamais, chaque point a deux essais : la boucle se termine toujours. Seul du code
-que personne n'a relu ouvre un tour à part (Traitement, 2).
+que personne n'a relu ouvre un tour à part (Traitement, 3).
 
 **Fichiers à relire** depuis l'ancien `<sha>` (ADR 0126, décision 2), après `git fetch` :
 
@@ -322,9 +322,9 @@ que personne n'a relu ouvre un tour à part (Traitement, 2).
 
 **Delta.** `git merge-base --is-ancestor <ancien-sha> <sha>` :
 
-- vrai : delta = `git diff <ancien-sha> <sha> -- <fichiers de aRelire>`. Ce qu'une fusion de la
-  base apporte tel quel est déjà relu (le comparer au diff à trois points) ; une résolution de
-  conflit ne l'est pas, elle reste dans le delta ;
+- vrai : delta = `git diff <ancien-sha> <sha> -- <EXCLUSIONS>`, limité aux fichiers de `aRelire`.
+  Ce qu'une fusion de la base apporte tel quel est déjà relu (le comparer au diff à trois
+  points) ; une résolution de conflit ne l'est pas, elle reste dans le delta ;
 - faux (historique réécrit) : `git range-diff <base> <ancien-sha> <sha>`.
 
 **Relecteurs.** Un relecteur opus « correctifs » pour 10 points au plus, regroupés par zone. Il en
@@ -347,7 +347,8 @@ les lignes d'un correctif : ce sont eux qui ramènent des points neufs sur du co
 >    n'introduit pas.
 > 3. Fichiers croisés : la base les a changés pendant que la branche les touchait ; leurs effets
 >    croisés cassent-ils quelque chose ? Fichiers sortis : ce qu'ils couvraient (un test, une
->    garde) l'est-il encore, et où ? Un défaut trouvé est une régression.
+>    garde) l'est-il encore, et où ? Un défaut trouvé est une régression, marquée
+>    `croise_ou_sorti` (le nom du fichier) ; sa `ligne_delta` peut être hors du delta.
 > 4. Code sans parent : les lignes du delta qu'aucun point ne demande (`fichier:lignes`),
 >    résolution de conflit comprise.
 >
@@ -355,16 +356,19 @@ les lignes d'un correctif : ce sont eux qui ramènent des points neufs sur du co
 
 **Traitement**, dans cet ordre :
 
-1. Régression avec parent : contre-vérifiée comme en passe 2 ; avérée, elle **rouvre son parent**
+1. Régression marquée `croise_ou_sorti` : jamais rejetée d'office. Elle est contre-vérifiée par
+   un relecteur neuf, comme en passe 2. Avérée, elle rouvre son parent s'il en a un (comme au 2),
+   sinon elle suit le chemin du code sans parent (comme au 3).
+2. Régression avec parent : contre-vérifiée comme en passe 2 ; avérée, elle **rouvre son parent**
    (`essais` + 1, `critere` complété), elle ne crée pas de point.
-2. Régression sans parent, ou ligne `sans_parent` : `ligne_delta` absente de la sortie de la
-   commande du delta, la rejeter (constat mécanique, pas un jugement).
+3. Autre régression sans parent, ou ligne `sans_parent` : `ligne_delta` absente de la sortie de
+   la commande du delta, la rejeter (constat mécanique, pas un jugement).
    Présente, c'est du code que personne n'a relu. Il bloque la clôture et repasse par les passes 1
    à 3, limitées à ces lignes, avec les axes que la table choisit pour leurs fichiers. Ses points
    forment un nouveau tour gelé (`T<n>-1`, `T<n>-2`…), suivi comme les autres.
-3. Régression qui reproche ce qu'un tour précédent a demandé : le point qui l'a demandé passe
+4. Régression qui reproche ce qu'un tour précédent a demandé : le point qui l'a demandé passe
    `à arbitrer`, avec la régression en regard.
-4. Désaccord de l'auteur sur un point avéré : le livre est inflexible, il n'y a pas de refus
+5. Désaccord de l'auteur sur un point avéré : le livre est inflexible, il n'y a pas de refus
    automatique. Le point passe `à arbitrer` et revient au propriétaire, avec les deux positions.
 
 **Deux essais par point.** Un essai se compte quand un correctif tenté a échoué. Un point rouvert se
@@ -389,8 +393,11 @@ attente : clôture.
 Elle se fait avec l'accord de la session qui tient le dossier de la branche (règle 4 du poste).
 
 - **La tête est celle qui a été relue.** `git -C <dossier> rev-parse HEAD` donne le `<sha>` final,
-  et `git -C <dossier> status --porcelain` ne donne rien. Sinon, ne rien inscrire : passe 4 sur
-  l'écart.
+  et `git -C <dossier> status --porcelain` ne donne rien. Exception : HEAD est un commit de
+  verdict (titre `chore(gardien): bon à sortir`) dont le parent est `<sha>` et dont l'arbre est
+  celui de `<sha>` (`git -C <dossier> rev-parse HEAD~1` et `HEAD^{tree}`). Le verdict est déjà
+  inscrit : ne pas relancer `bon`, écrire `clos` puis pousser ou fusionner (« Vers `main` », fin).
+  Sinon, ne rien inscrire : passe 4 sur l'écart.
 - **La base est à jour.** `git merge-base --is-ancestor <base> <sha>`. Faux : l'auteur met la
   branche à jour par une fusion, puis passe 4 sur cette fusion ; si `aRelire`, `croises` et
   `sortis` sont vides, clore au nouveau `<sha>` sans relecteur. Un verdict déjà inscrit avant que
@@ -408,7 +415,7 @@ Elle se fait avec l'accord de la session qui tient le dossier de la branche (rè
   l'entrée faite.
 - **Un commit ajouté après la clôture.** Le commit de verdict (même arbre que le `<sha>` clos) ne
   rouvre rien : réafficher le récap. Tout autre commit rouvre la revue : ses lignes sont du code
-  sans parent (passe 4, Traitement, 2).
+  sans parent (passe 4, Traitement, 3).
 
 ## État
 

@@ -35,9 +35,11 @@ Les deux premiers sont définis dans `.claude/agents/`, le gardien dans `.claude
 - **Le gardien** est la revue `/revue` (`.claude/skills/revue/`, ADR 0148). Elle n'écrit pas
   de code. Des relecteurs neufs (`relecteur`), un angle chacun, relisent tout le changement ;
   chaque point est contre-vérifié avant d'arriver à l'auteur ; la liste des points est ensuite
-  gelée, et la relecture suivante ne vérifie qu'elle. Un point avéré se corrige, quelle que soit
-  sa gravité. Personne ne passe outre, pas même l'auteur d'une règle : un désaccord revient au
-  propriétaire. Le mot « gardien » reste dans les commandes (`pnpm gardien`) et dans les règles.
+  gelée. La relecture suivante vérifie cette liste et les fichiers croisés et sortis ; le code
+  ajouté qu'aucun point ne demande repasse par une relecture complète. Un point avéré se
+  corrige, quelle que soit sa gravité. Personne ne passe outre, pas même l'auteur d'une règle :
+  un désaccord revient au propriétaire. Le mot « gardien » reste dans les commandes
+  (`pnpm gardien`) et dans les règles.
 
 Celui qui écrit un changement n'est jamais celui qui le déclare bon à sortir.
 
@@ -54,10 +56,11 @@ Celui qui écrit un changement n'est jamais celui qui le déclare bon à sortir.
    ajouté ensuite annule le verdict. Sans verdict, le push vers `main` est refusé. Une branche
    seulement remise à jour sur `main`, dont chaque fichier est celui qui a été relu, garde son
    verdict par `pnpm gardien reporte <verdict>` ; n'importe qui peut la lancer, puisque la
-   machine prouve que rien n'a bougé (ADR 0119). Après un refus, la revue ne vérifie que sa liste
-   de points gelée, sur ce qui a changé depuis (ADR 0148). Ce qui ne change que des documents
-   depuis le dernier commit relu (hors règles, décisions, identité et consignes d'agents) part
-   sans verdict (ADR 0127).
+   machine prouve que rien n'a bougé (ADR 0119). Après un refus, la revue vérifie sa liste de
+   points gelée et les fichiers croisés et sortis, sur ce qui a changé depuis ; le code ajouté
+   qu'aucun point ne demande repasse par une relecture complète (ADR 0148). Ce qui ne change que
+   des documents depuis le dernier commit relu (hors règles, décisions, identité et consignes
+   d'agents) part sans verdict (ADR 0127).
 5. La branche rejoint `main` par avance rapide ou par un commit de fusion, jamais en écrasant
    ses commits : le verdict doit rester le dernier commit de la branche.
 6. La CI rejoue tous les contrôles et vérifie le verdict. Verte : le changement part en ligne.

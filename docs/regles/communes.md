@@ -167,8 +167,10 @@ ADR 0119) si elle change les mêmes fichiers, chacun avec le contenu relu octet 
 `main` n'a touché à aucun d'eux depuis la base nommée dans le verdict ; la machine le prouve et
 relance `pnpm check`. Sinon, le gardien relit.
 
-Après un refus, la revue ne vérifie que sa liste de points gelée, sur ce qui a changé depuis
-(ADR 0148) ; `pnpm gardien depuis <commit relu>` donne les fichiers concernés (ADR 0126).
+Après un refus, la revue vérifie sa liste de points gelée et les fichiers croisés et sortis, sur
+ce qui a changé depuis ; le code ajouté qu'aucun point ne demande repasse par une relecture
+complète (ADR 0148). `pnpm gardien depuis <commit relu>` donne les fichiers concernés
+(ADR 0126).
 
 Ce qui ne change que des documents depuis le dernier commit relu part sans verdict (ADR 0127) :
 des fichiers sous `docs/`, hors de `docs/regles`, `docs/adr` et `docs/identite`, et qui ne
