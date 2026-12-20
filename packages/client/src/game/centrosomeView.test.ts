@@ -3,7 +3,15 @@ import type { PlayerState } from "@o27/core";
 import { TROOP_IDS } from "@o27/data";
 import type { Order } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
-import { byLevel, helpItems, lotCount, sendLot, touchClosed } from "./centrosomeView";
+import {
+  byLevel,
+  centrosomeSheetLegend,
+  helpItems,
+  lotCount,
+  sendLot,
+  touchClosed,
+} from "./centrosomeView";
+import { sheetShownFor } from "./sheetLegend";
 import { troopLook } from "./glyphsTroops";
 import { countGesturesOn, pendingGestures } from "./gestures";
 
@@ -113,5 +121,23 @@ describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
     ]);
     // Tous les niveaux acquis : plus rien sous cadenas, l'aide n'en parle plus.
     expect(helpItems({ ...eight, troopRank: 5 })).not.toContain("closed");
+  });
+});
+
+describe("l'unique « ? » du Centrosome bâti nomme aussi sa partie organite (G-60)", () => {
+  it("le niveau, le prix de montée et sa durée ; pas l'ATP, déjà nommé par l'armée", () => {
+    const state = player(8);
+    const shown = sheetShownFor(state, "nursery");
+    const ids = centrosomeSheetLegend(state, "fr").map((entry) => entry.id);
+    expect(shown).toEqual({ level: true, offer: true, capped: false });
+    expect(ids).toEqual(expect.arrayContaining(["level", "time"]));
+    expect(ids).not.toContain("sugar");
+  });
+
+  it("ce que la fiche montre, décidé comme elle : sans organite bâti, pas de niveau", () => {
+    const bare = player(8);
+    const none = { ...bare, organelles: { ...bare.organelles, nursery: 0 } };
+    expect(sheetShownFor(none, "nursery").level).toBe(false);
+    expect(sheetShownFor(none, "nursery").capped).toBe(false);
   });
 });

@@ -4,12 +4,14 @@
  * la durée du prochain niveau. Calculée seulement quand on l'ouvre (F-16).
  */
 import type { PlayerState } from "@o27/core";
-import { levelCost, levelDuration, plannedLevel } from "@o27/core";
+import { levelCost, levelDuration, nucleusCap, plannedLevel } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
 import { buildingFacts, costFacts, queuedHereFact } from "./cellFacts";
 import { factIcons, legendOf, line } from "./facts";
 import type { FactIcon, LegendEntry } from "./facts";
+import { sheetOffer } from "./sheetOffer";
 import type { Lang } from "./text";
+import { isVisible } from "./unlock";
 
 /** Ce que la fiche montre, tel que la fiche l'a décidé (le moteur seul dit ce qui est possible). */
 export interface SheetShown {
@@ -62,4 +64,19 @@ export function sheetHasLegend(state: PlayerState, id: OrganelleId, shown: Sheet
     state.buildQueue.some((entry) => entry.organelle === id) ||
     (shown.offer && !shown.capped)
   );
+}
+
+/**
+ * Ce que montre la fiche d'un organite, décidé comme la fiche le décide (le niveau si on peut le
+ * monter, le prix s'il est offert, le chemin quand le Noyau commande) : pour le « ? » d'une fiche
+ * qui n'est pas la sienne, celui de l'aide du Centrosome.
+ */
+export function sheetShownFor(state: PlayerState, id: OrganelleId): SheetShown {
+  const canUpgrade = isVisible("upgradeButton", state.tier);
+  const planned = plannedLevel(state, id);
+  return {
+    level: state.organelles[id] > 0 && canUpgrade,
+    offer: sheetOffer(state, id, canUpgrade).offers,
+    capped: planned > 0 && planned + 1 > nucleusCap(state, id),
+  };
 }

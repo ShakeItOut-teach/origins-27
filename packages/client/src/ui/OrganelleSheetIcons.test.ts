@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { queuedHereFact } from "../game/cellFacts";
 import { sheetHasLegend, sheetLegend } from "../game/sheetLegend";
 import { BuildingNote } from "./BuildingNote";
+import { CentrosomeHelp } from "./CentrosomeHelp";
 import { CostLine } from "./CostLine";
 import { LineFact } from "./LineFact";
 import { SheetLegend } from "./SheetLegend";
@@ -132,7 +133,7 @@ describe("le « ? » de la fiche", () => {
     expect(ids).toEqual(["level"]);
   });
 
-  it("rien à nommer, pas de « ? » ; ni au Centrosome bâti, qui a le sien", () => {
+  it("rien à nommer, pas de « ? » ; au Centrosome bâti, un seul « ? », celui de son aide", () => {
     const none = { level: false, offer: false, capped: false };
     expect(sheetHasLegend(player(), "vacuole", none)).toBe(false);
     expect(sheetHasLegend(player(), "vacuole", { ...none, offer: true })).toBe(true);
@@ -151,6 +152,20 @@ describe("le « ? » de la fiche", () => {
       }),
     );
     expect(full).toBe("");
+    // L'unique « ? » du Centrosome nomme aussi la partie organite : niveau, chantier, file, prix.
+    const busy: PlayerState = {
+      ...nursery,
+      construction: { organelle: "nursery", toLevel: 3, endsAt: NOW + 24 * MINUTE, helped: false },
+      boosts: 2,
+    };
+    const help = renderToStaticMarkup(
+      createElement(CentrosomeHelp, { state: busy, lang: "fr", id: "centro-help", open: true }),
+    );
+    for (const id of ["level", "build", "time", "clock", "boost"]) {
+      expect(help).toContain(`data-testid="centro-help-sheet-${id}"`);
+    }
+    // Le signe de l'ATP est déjà nommé par l'aide de l'armée (le prix d'une cellule fille).
+    expect(help).not.toContain('data-testid="centro-help-sheet-sugar"');
   });
 
   it("fermé, il n'est qu'un bouton icône qui dit son nom", () => {

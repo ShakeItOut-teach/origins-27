@@ -2,7 +2,8 @@ import { closedRanks } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { ReactNode } from "react";
 import type { TextKey, TroopId } from "@o27/data";
-import { helpItems } from "../game/centrosomeView";
+import { centrosomeSheetLegend, helpItems } from "../game/centrosomeView";
+import type { LegendEntry } from "../game/facts";
 import type { HelpItem } from "../game/centrosomeView";
 import { fillText } from "../game/researchTree";
 import { translate } from "../game/text";
@@ -57,10 +58,21 @@ function sign(item: HelpItem, closed: TroopId | undefined): ReactNode {
   }
 }
 
+/** Le signe d'une icône de la partie organite : son trait, ou la pilule du niveau. */
+function SheetSign({ entry }: { readonly entry: LegendEntry }) {
+  if (entry.icon?.kind === "line") return <LineIcon name={entry.icon.name} size={20} />;
+  return (
+    <span className="sheet-pill" aria-hidden="true">
+      {1}
+    </span>
+  );
+}
+
 /**
  * L'aide du Centrosome, ouverte par son « ? » (ADR 0131) : l'écran ne montre que des signes et
  * des chiffres ; chaque signe est expliqué ici, à côté de sa phrase. Elle ne parle que de ce que
- * l'écran montre (F-03) : la défense avec les rivaux, le cadenas tant qu'un niveau reste fermé.
+ * l'écran montre (F-03) : la défense avec les rivaux, le cadenas tant qu'un niveau reste fermé ;
+ * puis les icônes de la partie organite de la fiche (son seul « ? », G-60).
  */
 export function CentrosomeHelp(props: {
   readonly state: PlayerState;
@@ -83,6 +95,15 @@ export function CentrosomeHelp(props: {
           </dd>
         </div>
       ))}
+      {props.open &&
+        centrosomeSheetLegend(props.state, props.lang).map((entry) => (
+          <div key={entry.id} data-testid={`centro-help-sheet-${entry.id}`}>
+            <dt>
+              <SheetSign entry={entry} />
+            </dt>
+            <dd>{entry.text}</dd>
+          </div>
+        ))}
     </dl>
   );
 }

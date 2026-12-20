@@ -11,6 +11,9 @@ import type { Gesture, Order, TroopId } from "@o27/data";
 import { sendBirths } from "./centrosome";
 import { troopLook } from "./glyphsTroops";
 import { noteGesture } from "./gestures";
+import type { LegendEntry } from "./facts";
+import { sheetLegend, sheetShownFor } from "./sheetLegend";
+import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
 /** Les cellules filles du niveau 1 au niveau 5 ; à niveau égal, dans l'ordre reçu. */
@@ -72,4 +75,15 @@ export function helpItems(state: PlayerState): HelpItem[] {
   items.push("birth", "cost", "pick");
   if (closedRanks(state).length > 0) items.push("closed");
   return items;
+}
+
+/**
+ * Le reste de l'aide, l'unique « ? » du Centrosome bâti (G-60) : les icônes de sa partie organite
+ * (son niveau, son chantier, sa file, son prix de montée). L'ATP en est retiré : l'aide de l'armée
+ * le nomme déjà, au prix d'une cellule fille.
+ */
+export function centrosomeSheetLegend(state: PlayerState, lang: Lang): LegendEntry[] {
+  return sheetLegend(state, "nursery", lang, sheetShownFor(state, "nursery")).filter(
+    (entry) => entry.id !== "sugar",
+  );
 }
