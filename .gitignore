@@ -10,3 +10,6 @@ playwright-report
 supabase/functions/_shared/server.js
 supabase/.temp
 supabase/.branches
+
+# Le cache de TypeScript, fabriqué à chaque vérification (C-13).
+*.tsbuildinfo
