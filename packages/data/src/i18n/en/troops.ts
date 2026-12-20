@@ -47,7 +47,6 @@ export const enTroops = {
   "lexicon.soft": "A soft cell that crawls.",
   "lexicon.aggressive": "A ciliate that attacks other cells.",
   "lexicon.fleeing": "A swimming cell, hard to catch.",
-  "label.upkeep": "Upkeep",
   "label.upkeepText":
     "Each daughter cell uses up sugar. If the store drops to zero, the cells you cannot feed starve.",
   "state.starving": "You are spending more sugar than you make.",

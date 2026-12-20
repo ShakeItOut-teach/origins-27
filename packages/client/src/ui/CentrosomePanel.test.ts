@@ -175,6 +175,8 @@ describe("l'aide « ? » ne parle que de ce qui est ouvert (F-03)", () => {
   it("chaque signe, avec sa phrase ; le cadenas seulement quand un niveau est fermé", () => {
     const early = help(player(true, 4));
     expect(early).toContain('data-glyph="stat-attack"');
+    // L'entretien : la fourchette de la barre du bas, puis le sucre qu'il coûte (G-60).
+    expect(early).toMatch(/data-icon="upkeep"[\s\S]*?data-icon="sugar"/);
     expect(early).not.toContain("centro-help-defense");
     expect(early).not.toContain("centro-help-closed");
     const html = help(player(true));
@@ -311,13 +313,15 @@ describe("la file des naissances (ADR 0096)", () => {
 });
 
 describe("ce qu'un lot ajoute à l'entretien, dans la barre (ADR 0103)", () => {
-  it("« Entretien », l'icône du sucre et « +… / h » ; sans famine quand la production suit", () => {
+  it("l'icône de l'entretien, celle du sucre et « +… / h » (G-60) ; sans famine quand la production suit", () => {
     const fed = player(true);
     const state = { ...fed, organelles: { ...fed.organelles, mitochondrion: 5 } };
     const html = bar(state, "hunter");
     expect(html).toMatch(
-      /data-testid="troop-upkeep">Entretien<strong><svg[\s\S]*?<\/svg>\+\d+ \/ h<\/strong><\/span>/,
+      /data-testid="troop-upkeep"><svg[^>]*data-icon="upkeep"[\s\S]*?<strong><svg[\s\S]*?<\/svg>\+\d+ \/ h<\/strong><\/span>/,
     );
+    // Le mot est dit aux lecteurs d'écran, plus montré.
+    expect(html).toMatch(/aria-label="Entretien\u00A0: \+\d+ \/ h" data-testid="troop-upkeep"/);
     expect(html).not.toContain("troop-outruns");
   });
 

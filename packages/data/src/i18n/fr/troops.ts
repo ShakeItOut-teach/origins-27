@@ -45,7 +45,6 @@ export const frTroops = {
   "lexicon.soft": "Une cellule molle, qui rampe.",
   "lexicon.aggressive": "Un cilié qui attaque d’autres cellules.",
   "lexicon.fleeing": "Une cellule nageuse, difficile à rattraper.",
-  "label.upkeep": "Entretien",
   "label.upkeepText":
     "Chaque cellule fille consomme du sucre. Si la réserve tombe à zéro, les cellules en trop meurent de faim.",
   "state.starving": "Vous dépensez plus de sucre que vous n’en produisez.",

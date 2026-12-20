@@ -8,6 +8,7 @@ import type { Lot } from "../game/centrosomeView";
 import { fillText } from "../game/researchTree";
 import { formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { LineIcon } from "./LineIcon";
 import { MissingHint } from "./MissingHint";
 import { PreyIcon, ResourceIcon, TroopIcon } from "./icons";
 import { TroopCost } from "./TroopFigure";
@@ -77,8 +78,13 @@ export function TroopBar({ state, lang, troop, lot, onLot, onOrder }: Props) {
       </span>
       <p className="troop-bar-price">
         <TroopCost state={state} cost={cost} lang={lang} testId="troop-cost" />
-        <span className="troop-bar-upkeep" data-testid="troop-upkeep">
-          {t("label.upkeep")}
+        <span
+          className="troop-bar-upkeep"
+          role="img"
+          aria-label={fillText(t("centro.voice.upkeep"), { n: upkeep.text })}
+          data-testid="troop-upkeep"
+        >
+          <LineIcon name="upkeep" size={20} />
           <strong>
             <ResourceIcon id="sugar" />
             {upkeep.text}

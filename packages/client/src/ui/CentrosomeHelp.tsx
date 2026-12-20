@@ -8,6 +8,7 @@ import { fillText } from "../game/researchTree";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { ResourceIcon, TroopIcon } from "./icons";
+import { LineIcon } from "./LineIcon";
 import { StatGlyph } from "./TroopFigure";
 
 const KEYS: Readonly<Record<HelpItem, TextKey>> = {
@@ -34,8 +35,15 @@ function sign(item: HelpItem, closed: TroopId | undefined): ReactNode {
     case "birth":
       return <StatGlyph name={item} />;
     case "cost":
-    case "upkeep":
       return <ResourceIcon id="sugar" />;
+    case "upkeep":
+      // L'entretien : la fourchette du bas de l'écran, et l'ATP qu'il coûte.
+      return (
+        <>
+          <LineIcon name="upkeep" size={20} />
+          <ResourceIcon id="sugar" />
+        </>
+      );
     case "closed":
       return (
         <span className="troop-closed-sign">

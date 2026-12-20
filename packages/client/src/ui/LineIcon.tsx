@@ -126,6 +126,9 @@ const PATHS = {
   depth: ["M5 20h14M12 4v12M7 11l5 5 5-5"],
   // Changer (la langue) : deux flèches qui se croisent.
   swap: ["M5 9h13M15 6l3 3-3 3M19 15H6M9 12l-3 3 3 3"],
+  // L'entretien : la fourchette et le couteau, ce que mangent les cellules filles (le même dessin
+  // que l'onglet Héros).
+  upkeep: ["M7 3v6a2 2 0 0 0 4 0V3M9 3v18", "M17 21V3c-2 0-3 2.5-3 5.5S15 13 17 13"],
   // Les signes des ressources, les mêmes partout (G-09).
   sugar: ["M12 3l7.5 4.3v8.4L12 20l-7.5-4.3V7.3z", "M12 3v8.5l7.5 4.2M12 11.5l-7.5 4.2"],
   bricks: [
