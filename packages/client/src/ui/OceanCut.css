@@ -1,6 +1,6 @@
 /*
  * La carte en v3 (ADR 0143), chargée à la demande (règle F-15) : la coupe verticale de l'océan.
- * Chaque zone est une eau éclairée de sa lumière, par paliers nets (G-29) ; les êtres sont des
+ * Chaque zone est une eau sombre de son palier, par marches nettes (G-29) ; les êtres sont des
  * gravures dans l'anneau de leur couleur ; tout ce qui se lit est sur une étiquette sombre.
  */
 .cut {
@@ -37,7 +37,7 @@
   right: 0;
   overflow: hidden;
   background: var(--cut-field);
-  box-shadow: var(--slide-field-shade);
+  box-shadow: var(--cut-shade);
 }
 
 .cut-band.is-closed > :not(.cut-card, .cut-band-name) {
@@ -52,14 +52,14 @@
   z-index: 3;
   display: grid;
   margin: 0;
-  color: var(--slide-label-ink);
+  color: var(--text);
   font: 600 var(--font-size-1) / 1.3 var(--font-caps);
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
 .cut-band-name span {
-  color: var(--slide-label-soft);
+  color: var(--text-soft);
   font: 500 var(--font-size-1) var(--font-number);
   letter-spacing: 0;
   text-transform: none;
@@ -69,7 +69,7 @@
   position: absolute;
   bottom: var(--space-2);
   right: var(--space-5);
-  color: var(--slide-label-soft);
+  color: var(--text-soft);
   font: 600 var(--font-size-1) var(--font-caps);
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -90,7 +90,7 @@
   bottom: var(--space-3);
   left: var(--space-3);
   margin: 0;
-  color: var(--slide-label-soft);
+  color: var(--text-soft);
   font-size: var(--font-size-2);
 }
 
@@ -162,7 +162,7 @@
   max-width: 156px;
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius);
-  background: var(--slide-pill);
+  background: var(--cut-pill);
   font-size: var(--font-size-2);
   font-weight: 600;
   line-height: 1.2;
@@ -201,7 +201,7 @@
   background: var(--signature);
 }
 
-/* Votre cellule : sa gravure lavée de votre teinte, dans l'anneau signature. */
+/* Votre cellule : la cellule en petit, dans l'anneau signature. */
 .cut-you-cell {
   z-index: 5;
   transform: translate(-50%, -52px);
@@ -216,23 +216,29 @@
   background: var(--signature);
 }
 
-.cut-you-gravure,
-.cut-you-wash {
-  grid-area: 1 / 1;
-  width: 100%;
-  height: 100%;
+/* La cellule en petit (ADR 0143) : sur l'eau de la lame, une membrane et un noyau de votre teinte. */
+.cut-cell {
+  position: relative;
   border-radius: 50%;
-  background: var(--cut-field);
+  background: var(--slide-water);
 }
 
-.cut-you-gravure {
-  object-fit: contain;
+.cut-cell::before,
+.cut-cell::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
 }
 
-.cut-you-wash {
+.cut-cell::before {
+  inset: 20%;
+  border: 3px solid var(--cell-edge);
   background: var(--cell-wash);
-  opacity: 0.4;
-  mask: var(--cell-gravure) center / contain no-repeat;
+}
+
+.cut-cell::after {
+  inset: 41%;
+  background: var(--cell-edge);
 }
 
 /* Une sortie en route : le chemin en pointillé, le groupe, son minuteur. */
@@ -263,7 +269,7 @@
 .cut-trip-time {
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-pill);
-  background: var(--slide-pill);
+  background: var(--cut-pill);
   color: var(--text);
   font: 600 var(--font-size-1) var(--font-number);
   white-space: nowrap;

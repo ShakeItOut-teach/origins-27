@@ -66,7 +66,7 @@ import { nearestPigment, takePigment } from "./game/pigment";
 import { AccountSheet } from "./ui/AccountSheet";
 import { ApexNote } from "./ui/ApexNote";
 import { bannerLabel } from "./game/banner";
-import { BattleSheet } from "./ui/BattleSheet";
+import { BattleWindow } from "./ui/BattleWindow";
 import type { BattleReport } from "./game/reportText";
 import { CellStage } from "./ui/CellStage";
 import { CellSlots } from "./ui/CellSlots";
@@ -76,7 +76,7 @@ import { BuildingNote } from "./ui/BuildingNote";
 import { ResourceIcon } from "./ui/icons";
 import { OrganelleGlyph } from "./ui/OrganelleGlyph";
 import { MapView, MutationChoice } from "./ui/OnDemandViews";
-import { CellGravure } from "./ui/CellGravure";
+import { CellLive } from "./ui/CellLive";
 import { useChestOpening } from "./ui/useChestOpening";
 import { Stock } from "./ui/Stock";
 import { sheetShape } from "./game/sheetShape";
@@ -348,7 +348,7 @@ export function App({
   const hit = state.now - hitAt < ALARM_FLASH_MS;
   const alarm = screenAlarm(warning !== null, strikeSoon, hit) === "thin";
   // Les rapports affichés sont lus : l'appareil s'en souvient.
-  const newReports = useNewReports(state.reports, {
+  const { fresh: newReports, before: seenReports } = useNewReports(state.reports, {
     reading: readsReports(here),
     now: state.now,
     shown: news.cardShown,
@@ -529,6 +529,7 @@ export function App({
           state={state}
           lang={lang}
           place={here}
+          seen={seenReports}
           waiting={rubricWaiting}
           onRubric={(rubric) => {
             go(tabOfRubric(rubric), rubric);
@@ -561,7 +562,6 @@ export function App({
             else return store.send(order).ok;
             return true;
           }}
-          onOpenBattle={setBattle}
           onOpenStore={openStore}
           onOpenOrganelle={openOrganelle}
           stock={stock(true)}
@@ -608,7 +608,7 @@ export function App({
                 }}
               />
             )}
-            <CellGravure state={state} label={t("label.cell")} onTap={tap} />
+            <CellLive {...{ state, creature, lang }} label={t("label.cell")} onTap={tap} />
             {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
             <CellSlots state={state} lang={lang} onPick={arrived.touch} />
           </section>
@@ -679,11 +679,10 @@ export function App({
           )}
 
           {battle !== null && (
-            <BattleSheet
-              state={state}
-              lang={lang}
+            <BattleWindow
               report={battle}
-              {...(battleNames === undefined ? {} : { names: battleNames })}
+              {...{ state, lang, onOpenOrganelle: openOrganelle, names: battleNames }}
+              onOrder={(order) => store.send(order).ok}
               onClose={() => {
                 setBattle(null);
                 setBattleNames(undefined);

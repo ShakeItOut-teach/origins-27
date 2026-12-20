@@ -64,7 +64,6 @@ export const frRivals = {
   "reports.fights": "Combats",
   "reports.harvests": "Récoltes",
   "reports.none": "Rien à signaler pour l’instant.",
-  "reports.text": "Ce qui est arrivé à votre cellule, du plus récent au plus ancien.",
   "reports.ago": "il y a {t}",
   "reports.someone": "un rival",
   "reports.raid.won": "Attaque réussie contre {name}",
@@ -91,7 +90,8 @@ export const frRivals = {
     "Votre cellule n’était plus à sa portée, et il ne l’a pas trouvée. Aucun combat, rien n’a été pris.",
   "reports.turnbackWhy.night":
     "Votre nuit protégeait votre cellule, et personne n’attaque pendant la nuit. Aucun combat, rien n’a été pris.",
-  "reports.cells": "cellules perdues",
+  "reports.cells.one": "{n} cellule perdue",
+  "reports.cells.other": "{n} cellules perdues",
   "reports.overflow": "perdu, réserve pleine",
   "battle.title": "Rapport de combat",
   "battle.open": "Voir le rapport",
@@ -109,8 +109,11 @@ export const frRivals = {
   "battle.key.defenseWon":
     "Votre défense ({d}) tenait face à son attaque ({a}), avec {m} d’avance. À égalité, la défense l’emporte.",
   "battle.key.defenseLost": "Son attaque ({a}) dépassait votre défense ({d}) de {m}.",
-  "battle.advice.troops": "Avec {n} cellules « {troop} » de plus, vous l’emportiez.",
-  "battle.advice.home": "Avec {n} cellules « {troop} » de plus à la maison, la défense tenait.",
+  "battle.advice.troops.one": "Avec une cellule « {troop} » de plus, vous l’emportiez.",
+  "battle.advice.troops.other": "Avec {n} cellules « {troop} » de plus, vous l’emportiez.",
+  "battle.advice.home.one": "Avec une cellule « {troop} » de plus à la maison, la défense tenait.",
+  "battle.advice.home.other":
+    "Avec {n} cellules « {troop} » de plus à la maison, la défense tenait.",
   "battle.advice.none": "Il fallait des cellules filles à la maison, ou une Paroi plus haute.",
   "battle.advice.strike": "Toucher la bulle pendant le combat (+{p} %) aurait suffi.",
   "battle.attack": "Attaque",

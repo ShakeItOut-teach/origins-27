@@ -7,14 +7,9 @@ import { describe, expect, it } from "vitest";
 import { NucleusMenuContext, NucleusMenuShown } from "../game/nucleusMenu";
 import { nextStep } from "../game/slideSteps";
 import { isVisible } from "../game/unlock";
-import { CellGravure } from "./CellGravure";
 import { CellSlots } from "./CellSlots";
 
-/**
- * Votre cellule au centre de la lame (ADR 0140) : la gravure de son stade, lavée de votre teinte,
- * qui récolte au toucher et ouvre le menu de la lame d'un appui long ; le Noyau, au cœur, porte son
- * niveau sur une pastille.
- */
+/** Le Noyau, au cœur de la cellule sur la lame (ADR 0140) : son niveau sur une pastille, le menu. */
 const NOW = Date.UTC(2026, 11, 19, 9, 0);
 const noop = (): void => undefined;
 
@@ -39,35 +34,7 @@ function withMenu(node: ReactNode, open: boolean | null): string {
   );
 }
 
-const cell = (state: PlayerState, open: boolean | null = null): string =>
-  withMenu(createElement(CellGravure, { state, label: "Votre cellule", onTap: noop }), open);
-
-describe("la gravure de la cellule (ADR 0140)", () => {
-  it("la gravure de son stade, détourée, servie à part ; un seul bouton, qui se nomme", () => {
-    expect(cell(player(0, { zone: 0 }))).toContain('src="/cellules/cellule-bacterium.webp"');
-    expect(cell(player(0, { zone: 2 }))).toContain('src="/cellules/cellule-eukaryote.webp"');
-    expect(cell(player(0, { zone: 4 }))).toContain("/cellules/cellule-multicellular.webp");
-    const markup = cell(player(0));
-    expect(markup).toMatch(/<button[^>]*aria-label="Votre cellule"[^>]*data-testid="cell"/);
-    expect(markup.match(/<button/g)).toHaveLength(1);
-    expect(markup).toContain('alt=""');
-  });
-
-  it("lavée de la teinte du joueur, un jeton de pigment", () => {
-    expect(cell(player(0, { pigment: "cobalt" }))).toContain("--cell-wash:var(--pigment-cobalt)");
-    expect(cell(player(0, { pigment: "madder" }))).toContain("--cell-wash:var(--pigment-madder)");
-  });
-
-  it("avec le menu de la lame, elle dit qu'elle l'ouvre, s'il est ouvert, et sa touche ; sans, rien", () => {
-    expect(cell(player(0))).not.toContain("aria-haspopup");
-    expect(cell(player(0), false)).toContain('aria-haspopup="menu"');
-    expect(cell(player(0), false)).toContain('aria-expanded="false"');
-    expect(cell(player(0), true)).toContain('aria-expanded="true"');
-    expect(cell(player(0), false)).toContain('aria-keyshortcuts="Shift+F10"');
-  });
-});
-
-describe("le Noyau, au cœur de la gravure", () => {
+describe("le Noyau, au cœur de la cellule", () => {
   const slots = isVisible("buildSlots", 0) ? 0 : tierOf("buildSlots");
   const core = (state: PlayerState, open: boolean | null = null): string =>
     withMenu(createElement(CellSlots, { state, lang: "fr", onPick: noop }), open);

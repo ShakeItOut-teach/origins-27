@@ -28,6 +28,8 @@ import { UPDATE_GESTURES } from "./updates";
  * d'une icône sans texte lu en gardant le doigt dessus (ADR 0089). `barThrough` : un toucher qui
  * traverse la barre des compteurs pour atteindre la cellule, la goutte ou l'océan (ADR 0091).
  * `resourceSheet` : la fiche d'une ressource ouverte en touchant son compteur (ADR 0098).
+ * `storyRead`, `storyEnd`, `storyDetail` : un récit ouvert, lu jusqu’à sa dernière image, son
+ * détail chiffré déplié (ADR 0144).
  * `foldHelp…` : une aide repliée derrière un « ? » ouverte, sur l'onglet Évoluer (ADR 0097),
  * une par aide, pour savoir quelles règles restent obscures : `foldHelpCell` (la règle du
  * Noyau, évolutions de la cellule), `foldHelpGenes` (la mutation, gènes avant les familles),
@@ -153,6 +155,9 @@ export const GESTURES = [
   "slideStain",
   "cellTable",
   "nextStep",
+  "storyRead",
+  "storyEnd",
+  "storyDetail",
   "slideLift",
   "nucleusMenu",
   "menuSlide",

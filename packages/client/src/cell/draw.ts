@@ -208,17 +208,7 @@ export function drawScene(
   const pale = hsl(hue, 0.1, 0.9);
   g.clear();
 
-  // Le cercle gradué de l'objectif : une graduation tous les trois degrés, plus longue tous les trente.
-  for (let i = 0; i < 120; i++) {
-    const angle = (i / 120) * Math.PI * 2;
-    const from = unit * (i % 10 === 0 ? 0.468 : 0.48);
-    g.moveTo(cx + Math.cos(angle) * from, cy + Math.sin(angle) * from).lineTo(
-      cx + Math.cos(angle) * unit * 0.492,
-      cy + Math.sin(angle) * unit * 0.492,
-    );
-  }
-  g.stroke({ width: 1, color: BONE, alpha: 0.32 });
-
+  // Pas de cercle gradué autour : la charte v3 n'en veut plus (§ 2, G-46).
   // Le fond : des taches floues, hors de la mise au point, et le plancton en suspension.
   decor.motes.slice(0, 7).forEach((mote, index) => {
     const x = ((mote.x + t * mote.speed * 0.3) % 1) * width;

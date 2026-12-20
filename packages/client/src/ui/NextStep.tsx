@@ -33,7 +33,7 @@ export function NextStep({ state, lang, onOpen, Glyph }: Props) {
   return (
     <button
       type="button"
-      className="next-step"
+      className="button button-quiet next-step"
       data-testid="next-step"
       onClick={() => {
         noteGesture("nextStep");

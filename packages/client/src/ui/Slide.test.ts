@@ -23,7 +23,7 @@ import { SlideOrganelle } from "./SlideOrganelle";
 import { SlideTable } from "./SlideTable";
 
 /**
- * La lame de la cellule (ADR 0134, 0140) : la gravure de la cellule au milieu, les organites gravés
+ * La lame de la cellule (ADR 0134, 0140) : la cellule dessinée au milieu, les organites gravés
  * autour, leur niveau visible ; la lame est là dès le premier toucher, les organites la rejoignent
  * à leur palier ; ailleurs que sur la Cellule, elle est cachée sans être retirée.
  */
@@ -119,13 +119,10 @@ describe("la lame de la cellule (ADR 0134)", () => {
     expect(markup).not.toContain('role="status"');
   });
 
-  it("sous le verre, la lumière de la zone ; par-dessus, le fond choisi", () => {
+  it("une eau sombre, la même dans chaque zone ; par-dessus, le fond choisi (réponse du propriétaire)", () => {
     const markup = stage({ ...player(SLOTS_TIER ?? 1), zone: 3 });
-    expect(markup).toContain("--slide-field:var(--slide-field-3)");
+    expect(markup).not.toContain("--slide-field");
     expect(markup).toContain("--slide-stain:var(--slide-plain)");
-    expect(stage({ ...player(SLOTS_TIER ?? 1), zone: 0 })).toContain(
-      "--slide-field:var(--slide-field-0)",
-    );
   });
 
   it("la cellule vivante au milieu de la lame, son étiquette ; ni bouton Arranger, ni bascule (ADR 0137)", () => {
@@ -296,5 +293,36 @@ describe("le tableau de la Cellule", () => {
     const before = stage(player(tierOf(TABLE_OPENS_WITH) - 1));
     expect(before).not.toContain("is-away");
     expect(before).toContain('data-testid="cell-caption"');
+  });
+});
+
+/** Les feuilles telles qu'elles sont écrites (le client n'a pas les types de Node). */
+const disk = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+      };
+    };
+  }
+).process.getBuiltinModule("node:fs");
+const sheet = (name: string): string =>
+  disk.readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
+
+describe("une lame cachée ne bouge plus (règle F-16)", () => {
+  it("ailleurs, les organites et l'anneau du prochain pas s'arrêtent", () => {
+    expect(sheet("Slide.css")).toMatch(
+      /\.slide\.is-away \.slide-organelle \*,\s*\.slide\.is-away \.slide-organelle::before \{\s*animation-play-state: paused;/,
+    );
+  });
+
+  it("la cellule en petit : l'anneau du Noyau caché s'arrête aussi", () => {
+    expect(sheet("CellSlots.css")).toMatch(
+      /\.lens\.is-aside \.cell-core::before \{\s*animation-play-state: paused;/,
+    );
+  });
+
+  it("l'anneau du prochain pas reste dans la case de l'organite visé (F-10)", () => {
+    expect(sheet("SlideLayer.css")).toMatch(/\.slide-organelle\.is-aimed::before \{[^}]*inset: 0;/);
   });
 });

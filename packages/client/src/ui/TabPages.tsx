@@ -15,10 +15,15 @@ import { CalendarSheet } from "./CalendarSheet";
 import { ContestSheet } from "./ContestSheet";
 import { DefensePanel } from "./DefensePanel";
 import { EventsSheet } from "./EventsSheet";
-import { JournalSheet } from "./JournalSheet";
 import { MoreDoors } from "./MoreDoors";
-import type { BattleReport } from "../game/reportText";
-import { ApexSheet, GazetteSheet, MuseumSheet, ResearchView, RivalsView } from "./OnDemandViews";
+import {
+  ApexSheet,
+  GazetteSheet,
+  JournalSheet,
+  MuseumSheet,
+  ResearchView,
+  RivalsView,
+} from "./OnDemandViews";
 import { QuestSheet } from "./QuestSheet";
 import { PageHead } from "./PageHead";
 import { RankingSheet } from "./RankingSheet";
@@ -30,6 +35,8 @@ interface Props {
   readonly lang: Lang;
   /** L'onglet et la rubrique ouverts ; la lame n'a pas de page ici, elle est dessinée dans App. */
   readonly place: Place;
+  /** Le dernier rapport vu avant cette visite des Récits : les plus récents sont nouveaux. */
+  readonly seen: number;
   /** Ce qui attend derrière chaque porte de Plus. */
   readonly waiting: Partial<Record<Rubric, Waiting>>;
   /** Une porte de Plus touchée : sa page s'ouvre. */
@@ -44,7 +51,6 @@ interface Props {
   readonly incoming: ReactNode;
   /** Envoie un ordre ; renvoie vrai s'il a été accepté. */
   readonly onOrder: (order: Order) => boolean;
-  readonly onOpenBattle: (report: BattleReport) => void;
   readonly onOpenStore: () => void;
   readonly onOpenOrganelle: (id: OrganelleId) => void;
   /** La rubrique « Stock », montée ailleurs : elle garde la mémoire de ce qui est nouveau. */
@@ -110,8 +116,8 @@ const PAGES: Readonly<Record<Rubric, (props: Props, rubric: Rubric) => ReactNode
   contest: ({ state, lang }) => <ContestSheet state={state} lang={lang} onClose={stay} />,
   rivals: ({ state, lang, onOrder }) => <RivalsView state={state} lang={lang} onOrder={onOrder} />,
   defense: (props) => <Defense {...props} />,
-  reports: ({ state, lang, onOpenBattle, onOrder, onOpenOrganelle }) => (
-    <JournalSheet {...{ state, lang, onOpenBattle, onOrder, onOpenOrganelle }} onClose={stay} />
+  reports: ({ state, lang, onOrder, onOpenOrganelle, seen }) => (
+    <JournalSheet {...{ state, lang, onOrder, onOpenOrganelle, seen }} onClose={stay} />
   ),
   power: ({ state, lang }) => <RankingSheet state={state} lang={lang} onClose={stay} />,
   gazette: ({ state, lang }) => <GazetteSheet state={state} lang={lang} onClose={stay} />,

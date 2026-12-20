@@ -5,7 +5,6 @@ import {
   ARRANGE_OPENS_WITH,
   TABLE_OPENS_WITH,
   cellParts,
-  fieldOf,
   STAINS,
   stainOf,
   CELL_VIEW_KEY,
@@ -147,13 +146,5 @@ describe("la matière de la lame (ADR 0140)", () => {
     for (const stain of STAINS) {
       expect(stainOf(stain)).toEqual({ "--slide-stain": `var(--slide-${stain})` });
     }
-  });
-
-  it("la lumière sous la lame est celle de la zone ; hors de la carte, la plus proche", () => {
-    expect([0, 1, 2, 3, 4].map(fieldOf)).toEqual(
-      [0, 1, 2, 3, 4].map((zone) => ({ "--slide-field": `var(--slide-field-${String(zone)})` })),
-    );
-    expect(fieldOf(-2)).toEqual({ "--slide-field": "var(--slide-field-0)" });
-    expect(fieldOf(7)).toEqual({ "--slide-field": "var(--slide-field-4)" });
   });
 });

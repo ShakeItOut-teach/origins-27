@@ -70,7 +70,7 @@ export function SlideTools({ lang, look, panel, picked, onLook, onClose, Picker 
             <button
               key={stain}
               type="button"
-              className="slide-stain-pick"
+              className="button button-quiet button-small slide-stain-pick"
               aria-pressed={look.stain === stain}
               data-testid={`slide-stain-${stain}`}
               onClick={() => {

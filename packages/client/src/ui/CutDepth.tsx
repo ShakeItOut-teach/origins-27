@@ -18,7 +18,7 @@ export function CutDepth(props: {
       {props.bands.map((band) => {
         const look = {
           flexGrow: band.height,
-          "--cut-field": `var(--slide-field-${String(band.zone)})`,
+          "--cut-field": `var(--cut-water-${String(band.zone)})`,
         } as CSSProperties;
         const name = translate(props.lang, zoneNameKey(band.zone));
         return (

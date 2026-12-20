@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { MICRO } from "@o27/core";
 import {
   formatDuration,
+  formatTimer,
   formatOrdinal,
   formatShort,
   formatSigned,
@@ -81,6 +82,22 @@ describe("une durée de minuteur", () => {
       expect(formatDuration(1211 * MIN + 49_000, lang)).toBe(
         `20 ${translate(lang, "unit.hours")} 12`,
       );
+    }
+  });
+});
+
+describe("un minuteur posé sur la lame, qui tient sous son organite (charte F-10)", () => {
+  const MIN = 60_000;
+  it("une seule unité, arrondie au-dessus, six signes au plus : « 45 s », « 12 min », « 5 h », « 3 j »", () => {
+    expect(formatTimer(45_000, "fr")).toBe("45 s");
+    expect(formatTimer(11 * MIN + 57_000, "fr")).toBe("12 min");
+    expect(formatTimer(59 * MIN + 30_000, "fr")).toBe("1 h");
+    expect(formatTimer(4 * 60 * MIN + MIN, "fr")).toBe("5 h");
+    expect(formatTimer(47 * 60 * MIN, "fr")).toBe("47 h");
+    expect(formatTimer(49 * 60 * MIN, "en")).toBe(`3 ${translate("en", "unit.days")}`);
+    expect(formatTimer(-5, "fr")).toBe("0 s");
+    for (const ms of [1_000, 59_000, 59 * MIN, 47 * 60 * MIN, 99 * 24 * 60 * MIN]) {
+      expect(formatTimer(ms, "fr").length).toBeLessThanOrEqual(6);
     }
   });
 });

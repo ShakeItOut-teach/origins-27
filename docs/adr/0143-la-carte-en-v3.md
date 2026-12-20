@@ -44,7 +44,10 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
 6. **La marche** : la sortie en route trace un pointillé de la cellule à sa cible, le groupe avance
    dessus (au plus trois silhouettes, ADR 0107 ; le signe de la ressource pour une récolte), et un
    minuteur dit « arrivée 4 min », « au combat », « retour 3 min » (`game/cutTrips.ts`,
-   `ui/CutTrips.tsx`).
+   `ui/CutTrips.tsx`). Seules les sorties du joueur y sont dessinées, sans cerne : le pointillé qui
+   part de sa cellule dit le camp (corail à l'aller, or au retour), et une attaque qui vient se dit
+   par la bande de l'attaque. Le cerne double de l'ennemi, écart compté à G-46 « jusqu'au lot
+   Carte », disparaît avec l'ancienne carte : l'écart est soldé.
 7. **La remontée** : en haut de la zone du joueur, la carte du seuil dit ce qu'il y a au-dessus et
    ouvre la fiche de la remontée (le seul endroit d'où l'on remonte) ; son refus dit ce qui manque.
    Après une remontée, la coupe part de l'ancienne zone, monte jusqu'à la nouvelle, et une carte
@@ -54,8 +57,12 @@ mélanger les styles : rien de l'ancien Atlas sur la carte.
    y en a dans sa zone. Le tableau liste toutes les cibles (`TABLE_LIMITS`), triées par trajet ou
    par garde, avec ce que donnerait toute l'armée. Une ligne d'astuce dit le geste tant qu'il n'a
    pas servi (G-19). La vue choisie est retenue sur l'appareil (`o27.coupe.v1`, F-19).
-9. **Les zones sont éclairées comme la lame** (`--slide-field-0..4`), par paliers nets (G-29) ;
-   tout ce qui se lit est sur une étiquette sombre (`--slide-pill`). Les boutons de la carte sont
+9. **Les zones sont une eau sombre, comme la lame** (ADR 0140, réponse du propriétaire du
+   19/12/2026 : « le fond type aquatique sombre ») : une marche par zone (`--cut-water-0..4`), des
+   Abysses presque noires à la Zone éclairée, puis la terre ferme, sombre et chaude, jamais un
+   dégradé lisse (G-29) ; tout ce qui se lit est sur une étiquette (`--cut-pill`). Votre cellule y
+   est la cellule en petit, une membrane et un noyau de votre teinte dans l'anneau signature
+   (`game/cutCell.ts`), puisque sa gravure a été refusée (ADR 0140). Les boutons de la carte sont
    au trait (`ui/LineIcon.tsx` : `position`, `legend`, `rise`, `timer`, `route`, `guard`, `add`,
    `remove`, `cycle`) : l'écart G-01 des boutons gravés de la goutte et de l'océan est soldé.
 10. **« Voir sur la carte » depuis un rapport** (ADR 0063) : l'onglet Carte s'ouvre et la fiche du

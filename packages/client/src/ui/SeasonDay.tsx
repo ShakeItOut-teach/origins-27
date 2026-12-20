@@ -16,12 +16,17 @@ export function SeasonDay({ state, lang }: { readonly state: PlayerState; readon
   const countdown = closingCountdown(state, lang);
   const day = String(Math.min(SEASON_DAYS, seasonDay(state, state.now)));
   const zone = isVisible("worldMap", state.tier) ? translate(lang, zoneNameKey(state.zone)) : null;
+  // Une seule clé dit la ligne (règle F-07) ; la zone y garde sa case, qui se coupe la première.
+  const [before = "", after = ""] =
+    zone === null
+      ? [translate(lang, "label.day").replace("{n}", day)]
+      : translate(lang, "label.zoneDay").replace("{n}", day).split("{zone}");
   return (
     <>
       <p className="season-day" data-testid="season-day">
+        {before !== "" && <span>{before}</span>}
         {zone !== null && <span className="season-zone">{zone}</span>}
-        {zone !== null && <span aria-hidden="true">·</span>}
-        <span>{translate(lang, "label.day").replace("{n}", day)}</span>
+        {after !== "" && <span>{after}</span>}
       </p>
       {countdown !== null && (
         <p className="season-countdown" data-testid="season-countdown">

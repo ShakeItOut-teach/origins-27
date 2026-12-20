@@ -42,7 +42,7 @@ export function CutBand(props: Props) {
   const look = {
     top: `${String(band.top)}px`,
     height: `${String(band.height)}px`,
-    "--cut-field": `var(--slide-field-${String(band.zone)})`,
+    "--cut-field": `var(--cut-water-${String(band.zone)})`,
   } as CSSProperties;
   return (
     <section

@@ -86,12 +86,12 @@
   animation: tuto-breath var(--dur-tuto-breath) var(--ease-natural) infinite alternate;
 }
 
-.lens [data-tuto-ring]:not(.cell-art) {
+.lens [data-tuto-ring]:not(.lens-canvas) {
   --tuto-ink: var(--plate-prussian);
 }
 
-/* La cellule elle-même : le cadre l'entoure, la main se pose sur elle. */
-.cell-art[data-tuto-ring] {
+/* La cellule dessinée (son canevas) : le cadre l'entoure, la main se pose sur elle. */
+.lens-canvas[data-tuto-ring] {
   --tuto-hand-ink: var(--plate-prussian);
   --tuto-hand-top: 58%;
   --tuto-hand-left: calc(50% - 15px);

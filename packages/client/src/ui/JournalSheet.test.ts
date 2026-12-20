@@ -3,7 +3,10 @@ import type { Battle, PlayerState, Report } from "@o27/core";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { storyOf } from "../game/story";
+import { storyLines } from "../game/storyText";
 import { JournalSheet } from "./JournalSheet";
+import { StoryNext } from "./StoryNext";
 
 /** Le confort des rapports (lot 2, ADR 0082), vu à l'écran. */
 const SEASON = 1_800_000_000_000;
@@ -40,17 +43,26 @@ function report(kind: Report["kind"], extra: Partial<Report> = {}): Report {
   };
 }
 
-function render(reports: readonly Report[], full = true): string {
+function render(reports: readonly Report[], full = true, seen = 0): string {
   const state: PlayerState = { ...createPlayer(7, SEASON, NOW), reports };
   const actions = full ? { onOrder: () => true, onOpenOrganelle: noop } : {};
   return renderToStaticMarkup(
     createElement(JournalSheet, {
       state,
       lang: "fr",
+      seen,
       onClose: noop,
-      onOpenBattle: noop,
       ...actions,
     }),
+  );
+}
+
+/** Ce qui suit un récit : les gestes du lot 2 du confort (ADR 0082), sous le récit. */
+function next(shown: Report, full = true): string {
+  const state: PlayerState = { ...createPlayer(7, SEASON, NOW), reports: [shown] };
+  const actions = full ? { onOrder: () => true, onOpenOrganelle: noop } : {};
+  return renderToStaticMarkup(
+    createElement(StoryNext, { state, lang: "fr", report: shown, onClose: noop, ...actions }),
   );
 }
 
@@ -78,23 +90,45 @@ describe("les rapports, lot 2 du confort de jeu", () => {
     expect(html).toContain('data-testid="journal-foe"');
   });
 
-  it("une attaque perdue dit la force qui manquait et mène à la Pouponnière (QV-06)", () => {
+  it("un combat s'ouvre en récit, depuis sa ligne (ADR 0144)", () => {
     const html = render([report("raid", { who: "o:99999", won: false, battle: lost })]);
-    expect(html).toContain("Il manquait 121 de force.");
-    expect(html).toContain('data-testid="journal-loss-fix"');
+    expect(html).toContain('data-testid="journal-battle"');
+    // Le récit dit ce qui suit le combat : la ligne reste épurée.
+    expect(html).not.toContain('data-testid="journal-again"');
+  });
+
+  it("une attaque perdue dit la force qui manquait et mène à la Pouponnière (QV-06)", () => {
+    const shown = { ...report("raid", { who: "o:99999", won: false }), battle: lost };
+    const state: PlayerState = { ...createPlayer(7, SEASON, NOW), reports: [shown] };
+    const key = storyLines("fr", state, shown, storyOf(state, shown, lost), "key").join(" ");
+    // Une seule tournure, et le bon chiffre : 200 − 80 + 1, car à égalité la garde tient.
+    expect(key).toContain("Il vous manquait 121 de force");
+    expect(next(shown)).toContain('data-testid="journal-loss-fix"');
+    expect(next(shown)).not.toContain("Il manquait");
   });
 
   it("« Refaire » refusé dit pourquoi, au lieu d'un bouton mort (QV-08)", () => {
-    const html = render([report("raid", { who: "o:99999", won: false, battle: lost })]);
+    const html = next(report("raid", { who: "o:99999", won: false, battle: lost }));
     expect(html).toContain('data-testid="journal-again-refusal"');
     expect(html).not.toContain('data-testid="journal-again"');
   });
 
   it("sans les gestes branchés, le rapport reste comme avant", () => {
-    const html = render([report("raid", { who: "o:99999", won: false, battle: lost })], false);
+    const html = next(report("raid", { who: "o:99999", won: false, battle: lost }), false);
     expect(html).not.toContain('data-testid="journal-loss-fix"');
     expect(html).not.toContain('data-testid="journal-again-refusal"');
-    expect(html).toContain("Il manquait 121 de force.");
+  });
+
+  it("le point « nouveau » vient du dernier vu d'avant la visite, même chargé à la demande", () => {
+    const reports = [
+      report("raid", { at: NOW - 60_000, who: "o:99999", won: false, battle: lost }),
+      report("raid", { at: NOW - 3_600_000, who: "o:99999", won: false, battle: lost }),
+    ];
+    // Le dernier vu d'avant la visite tombe entre les deux : seul le plus récent est nouveau.
+    const html = render(reports, true, NOW - 600_000);
+    expect(html.match(/data-testid="journal-new"/g)).toHaveLength(1);
+    // Tout déjà vu : aucun point.
+    expect(render(reports, true, NOW)).not.toContain('data-testid="journal-new"');
   });
 });
 

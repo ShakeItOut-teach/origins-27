@@ -1,6 +1,6 @@
 /*
- * Le Noyau, au cœur de la gravure (ADR 0104, 0140) : un bouton de 48 px, transparent, qui porte
- * son niveau sur une pastille sombre, ou le minuteur de son chantier ; « en file » au-dessus quand
+ * Le Noyau, au cœur de la cellule (ADR 0104, 0140) : un bouton de 48 px, transparent, qui porte
+ * son niveau sur une pastille au filet, ou le minuteur de son chantier ; « en file » au-dessus quand
  * un autre attend ; visé par le prochain pas, l'anneau signature et son nom dessous.
  */
 .cell-core {
@@ -33,8 +33,9 @@
 .cell-core-queued,
 .cell-core-aim {
   padding: var(--space-1) var(--space-2);
+  border: var(--line);
   border-radius: var(--radius-pill);
-  background: var(--slide-pill);
+  background: var(--panel);
   color: var(--text);
   font-family: var(--font-number);
   font-weight: 500;
@@ -83,9 +84,14 @@
   pointer-events: none;
 }
 
-/* La cellule en petit, sur un autre onglet de l'ordinateur : on n'y touche que pour revenir. */
+/* La cellule en petit, sur un autre onglet de l'ordinateur : on n'y touche que pour revenir. Le
+   Noyau caché, son anneau ne respire plus (règle F-16). */
 .lens.is-aside .cell-core {
   visibility: hidden;
+}
+
+.lens.is-aside .cell-core::before {
+  animation-play-state: paused;
 }
 
 @keyframes cell-core-pop {

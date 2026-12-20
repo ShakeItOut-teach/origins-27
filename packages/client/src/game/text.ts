@@ -85,6 +85,12 @@ export function formatOrdinal(place: number, lang: Lang): string {
   return translate(lang, key).replace("{n}", String(place));
 }
 
+/** La forme d'un nom ou d'un verbe pour ce nombre, selon la règle de pluriel de la langue. */
+export function pluralForm(n: number, lang: Lang): "one" | "other" {
+  const rule = new Intl.PluralRules(lang === "fr" ? "fr-FR" : "en-GB");
+  return rule.select(n) === "one" ? "one" : "other";
+}
+
 /** Un nombre entier (une force, un nombre de cellules), écrit à la façon de la langue. */
 export function formatCount(value: number, lang: Lang): string {
   return Math.round(value).toLocaleString(lang === "fr" ? "fr-FR" : "en-GB");
@@ -131,6 +137,21 @@ export function formatDuration(ms: number, lang: Lang): string {
   return rest === 0
     ? `${String(minutes)} min`
     : `${String(minutes)} min ${String(rest).padStart(2, "0")}`;
+}
+
+/**
+ * Le minuteur d'un chantier posé sur la lame : une seule unité, arrondie au-dessus, pour tenir sous
+ * son organite sans toucher le voisin (« 45 s », « 12 min », « 5 h », « 3 j »). Le temps exact est
+ * dans la fiche de l'organite.
+ */
+export function formatTimer(ms: number, lang: Lang): string {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  if (seconds < 60) return `${String(seconds)} s`;
+  const minutes = Math.ceil(seconds / 60);
+  if (minutes < 60) return `${String(minutes)} min`;
+  const hours = Math.ceil(minutes / 60);
+  if (hours < 48) return `${String(hours)} ${translate(lang, "unit.hours")}`;
+  return `${String(Math.ceil(hours / 24))} ${translate(lang, "unit.days")}`;
 }
 
 /** Une longue durée, arrondie : « 12 min », « 8 h », « 3 j ». */

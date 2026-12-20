@@ -32,32 +32,27 @@
   gap: var(--space-2);
 }
 
-/* Les quatre fonds, deux par rangée : chacun montre sa teinte sur la lumière de la zone. */
+/* Les quatre fonds, deux par rangée : chacun montre sa teinte sur l'eau de la lame. */
 .slide-panel[role="group"] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.slide-stain-pick {
+/* Un fond : un bouton discret (G-10), son échantillon, puis son nom. */
+.button.slide-stain-pick {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   min-width: 0;
-  min-height: var(--touch);
   padding: 0 var(--space-3) 0 var(--space-2);
-  border: var(--line);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--text);
-  font-family: var(--font-text);
+  font-weight: 400;
   font-size: var(--font-size-2);
   line-height: 1.1;
   text-align: left;
-  cursor: pointer;
 }
 
 /* Choisi : le fond se lève, l'échantillon s'entoure de l'accent (G-07). */
-.slide-stain-pick[aria-pressed="true"] {
+.button.slide-stain-pick[aria-pressed="true"] {
   background: var(--raised);
 }
 
@@ -71,14 +66,14 @@
   outline-offset: 2px;
 }
 
-/* L'échantillon : la lumière de la zone, et la coloration posée dessus. */
+/* L'échantillon : l'eau de la lame, et la coloration posée dessus. */
 .slide-swatch {
   position: relative;
   flex: none;
   width: var(--space-5);
   height: var(--space-5);
   border-radius: 50%;
-  background: var(--slide-field);
+  background: var(--slide-water);
 }
 
 .slide-swatch::after {

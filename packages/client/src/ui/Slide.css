@@ -1,40 +1,25 @@
 /*
- * La lame de microscope (ADR 0134, 0140) : un verre posé sur la lumière de la zone, teinté du fond
- * choisi, son biseau plus clair en haut à gauche ; l'étiquette dépolie porte le nom latin et la
- * zone ; dessous, la grille gravée d'une cellule de comptage (6 × 6 cases), la gravure de la
- * cellule sur les 4 × 4 du milieu, les organites détourés sur les cases du tour, dans l'eau.
+ * La lame de microscope (ADR 0134, 0140) : une eau sombre, teintée du fond choisi, bordée d'un seul
+ * filet ; dessus, le nom latin de l'espèce et la zone ; au milieu, la cellule dessinée par le jeu,
+ * sur les 4 × 4 cases du centre ; autour, les organites détourés, dans l'eau. Ni verre, ni grille.
  */
 .slide {
   position: relative;
   width: min(100%, 560px);
   padding: var(--space-2);
+  border: var(--line);
   border-radius: var(--radius);
-  background: var(--slide-field);
-  box-shadow: var(--slide-field-shade), var(--slide-glass-edge), var(--float);
-  color: var(--slide-label-ink);
+  background: var(--slide-water);
+  color: var(--text);
 }
 
-/* Le fond choisi et le reflet du verre, sous ce qui est posé sur la lame. */
+/* Le fond choisi : une coloration posée sur l'eau, sous ce qui est posé sur la lame. */
 .slide::before {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--slide-glass), var(--slide-stain, var(--slide-plain));
-  pointer-events: none;
-}
-
-/* Le biseau du verre, sur son bord seulement. */
-.slide::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  padding: var(--space-1);
-  border-radius: inherit;
-  background: var(--slide-bevel);
-  mask:
-    var(--mask-fill) content-box exclude,
-    var(--mask-fill);
+  background: var(--slide-stain, var(--slide-plain));
   pointer-events: none;
 }
 
@@ -46,8 +31,10 @@
   visibility: hidden;
 }
 
-/* Ailleurs, les organites cachés ne flottent plus (règle F-16). */
-.slide.is-away .slide-organelle * {
+/* Ailleurs, les organites cachés ne flottent plus, et l'anneau du prochain pas ne respire plus
+   (règle F-16). */
+.slide.is-away .slide-organelle *,
+.slide.is-away .slide-organelle::before {
   animation-play-state: paused;
 }
 
@@ -57,16 +44,14 @@
   margin-bottom: var(--space-2);
 }
 
-/* L'étiquette collée sur le verre : dépolie, le nom latin à l'encre, la zone dessous. */
+/* Le nom latin de l'espèce, en italique, et la zone dessous, en capitales serrées : sans cadre. */
 .slide-tag {
   display: grid;
+  gap: var(--space-1);
   min-width: 0;
   margin: 0;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius);
-  background: var(--slide-label);
-  color: var(--slide-label-ink);
-  line-height: 1.15;
+  padding: var(--space-1) var(--space-2);
+  line-height: 1.1;
 }
 
 .slide-species {
@@ -80,18 +65,18 @@
 
 .slide-zone {
   overflow: hidden;
-  color: var(--slide-label-soft);
-  font-style: italic;
-  font-size: var(--font-size-1);
+  color: var(--text-soft);
+  font: 600 var(--font-size-1) / 1 var(--font-caps);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-/* Le champ : la grille gravée de la cellule de comptage. */
+/* Le champ : 6 × 6 cases invisibles, où se posent la cellule et ses organites. */
 .slide-field {
   position: relative;
   aspect-ratio: 1;
-  background: var(--slide-grid);
 }
 
 /* La cellule, sur les 4 × 4 cases du milieu, dans l'eau : ni planche ni bord (ADR 0140). */
@@ -106,16 +91,9 @@
   background: none;
 }
 
-/* « Touchez votre cellule » : à l'encre de l'étiquette, lisible sur la lumière de la lame. */
-.slide .hint {
-  color: var(--slide-label-ink);
-}
-
-/* La cellule en petit, sur un autre onglet de l'ordinateur : un rond de la même lumière. */
+/* La cellule en petit, sur un autre onglet de l'ordinateur : un rond de la même eau. */
 .slide .lens.is-aside {
-  border: 0;
-  box-shadow: var(--slide-field-shade), var(--float);
-  background: var(--slide-field);
+  background: var(--slide-water);
 }
 
 /* L'astuce de l'appui long, discrète : plus petite que la légende, et sans italique. */

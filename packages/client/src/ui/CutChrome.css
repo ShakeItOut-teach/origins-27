@@ -7,7 +7,7 @@
   width: min(310px, calc(100% - 3 * var(--space-5)));
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sheet);
-  background: var(--slide-pill);
+  background: var(--cut-pill);
   color: var(--text);
   transform: translateX(-50%);
 }
@@ -60,7 +60,7 @@
   z-index: 8;
   max-width: 236px;
   border-radius: var(--radius-sheet);
-  background: var(--slide-pill);
+  background: var(--cut-pill);
   color: var(--text);
 }
 
@@ -173,7 +173,7 @@
   margin: 0;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius);
-  background: var(--slide-pill);
+  background: var(--cut-pill);
   color: var(--text-soft);
   font-size: var(--font-size-1);
 }

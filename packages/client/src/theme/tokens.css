@@ -176,7 +176,6 @@
   --dur-chest: 0.85s; /* un coffre qui s'ouvre */
   --dur-victory: 1.2s; /* une victoire, une évolution exprimée */
   --dur-tuto-breath: 1.6s; /* le cadre du tuto qui respire, aller puis retour (ADR 0092) */
-  --dur-breathe: 5.5s; /* votre cellule qui respire sur la lame, aller puis retour (ADR 0140) */
   --dur-shiver: 0.7s; /* votre cellule touchée qui frissonne (ADR 0140) */
   --dur-float: 6.5s; /* un organite qui flotte dans l’eau de la lame (ADR 0140) */
   --dur-aim: 1.8s; /* l’anneau du prochain pas qui respire (ADR 0140) */
@@ -195,76 +194,31 @@
      et la cellule fille perdue qui s'efface. */
   --dur-clash: 1.6s;
   --dur-loss: 0.9s;
+  --dur-story: 6s; /* une image d’un récit, le temps de la lire (ADR 0144) */
 
-  /* La lame (ADR 0134, 0140) : un verre posé sur la lumière du microscope, un objet du monde, pas un
-     panneau. Sous le verre, la lumière prend la teinte de la zone où vit la cellule, des Abysses à
-     la terre ferme, plus sombre vers le bord. Le fond choisi par le joueur est une coloration de
-     laboratoire posée par-dessus (sans, violet de Gram, bleu de méthylène, éosine). Le verre a son
-     biseau, plus clair en haut à gauche (G-28) ; l’étiquette est dépolie, écrite à l’encre. La
-     grille gravée d’une cellule de comptage : un trait fin au quart de case, trois traits serrés à
-     chaque case (6 × 6) ; c’est un dessin de la lame, pas un filet d’interface (G-46). */
-  --slide-field-0: #8794a0;
-  --slide-field-1: #8a9ab3;
-  --slide-field-2: #9db8b0;
-  --slide-field-3: #cfe0d4;
-  --slide-field-4: #dcc8a2;
-  --slide-field-shade: inset 0 0 70px rgba(10, 16, 24, 0.42);
+  /* La lame (ADR 0134, 0140) : une eau sombre, la nuit de la charte un peu teintée de mer, plus
+     claire au milieu, où vit la cellule. Ni verre, ni grille, ni lumière claire : le propriétaire a
+     préféré le fond aquatique sombre, sans le quadrillage (19/12/2026). Le fond choisi par le joueur
+     est une coloration de laboratoire posée par-dessus (sans, violet de Gram, bleu de méthylène,
+     éosine). */
+  --slide-water: radial-gradient(circle at 50% 48%, #13232b, #0b131b 72%);
   --slide-plain: transparent;
-  --slide-gram: rgba(112, 64, 158, 0.3);
-  --slide-methylene: rgba(52, 104, 190, 0.28);
-  --slide-eosin: rgba(226, 104, 136, 0.27);
-  --slide-glass: linear-gradient(
-    160deg,
-    rgba(255, 255, 255, 0.1),
-    rgba(255, 255, 255, 0.02) 45%,
-    rgba(255, 255, 255, 0.06)
-  );
-  --slide-glass-edge:
-    0 0 0 1px rgba(196, 222, 214, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.4),
-    inset 0 0 26px rgba(225, 245, 240, 0.22);
-  --slide-bevel: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.6),
-    rgba(205, 238, 228, 0.18) 35%,
-    rgba(140, 180, 168, 0.22) 70%,
-    rgba(255, 255, 255, 0.3)
-  );
-  /* Le bord seul d’une forme : le masque qui évide son milieu (biseau, anneau signature). */
+  --slide-gram: rgba(112, 64, 158, 0.22);
+  --slide-methylene: rgba(52, 104, 190, 0.2);
+  --slide-eosin: rgba(226, 104, 136, 0.18);
+  /* Le bord seul d’une forme : le masque qui évide son milieu (anneau signature). */
   --mask-fill: linear-gradient(#000 0 0);
-  --slide-label: rgba(236, 233, 224, 0.86);
-  --slide-label-ink: #2f261c;
-  --slide-label-soft: #5a4a36;
-  /* Ce qui est posé sur la lame claire : la pastille sombre d’un niveau, d’un minuteur, d’un nom ;
-     le pointillé de ce qui n’est pas encore bâti. */
-  --slide-pill: rgba(12, 15, 24, 0.88);
-  --slide-dash: rgba(20, 28, 40, 0.55);
-  --slide-line: rgba(22, 32, 42, 0.2);
-  --slide-line-fine: rgba(22, 32, 42, 0.08);
-  --slide-grid:
-    linear-gradient(
-        to right,
-        var(--slide-line) 0 1px,
-        transparent 1px 2.5px,
-        var(--slide-line) 2.5px 3.5px,
-        transparent 3.5px 5px,
-        var(--slide-line) 5px 6px,
-        transparent 6px
-      ) -3px
-      0 / calc(100% / 6) 100%,
-    linear-gradient(
-        to bottom,
-        var(--slide-line) 0 1px,
-        transparent 1px 2.5px,
-        var(--slide-line) 2.5px 3.5px,
-        transparent 3.5px 5px,
-        var(--slide-line) 5px 6px,
-        transparent 6px
-      )
-      0 -3px / 100% calc(100% / 6),
-    linear-gradient(to right, var(--slide-line-fine) 0 1px, transparent 1px) 0 0 / calc(100% / 24)
-      100%,
-    linear-gradient(to bottom, var(--slide-line-fine) 0 1px, transparent 1px) 0 0 / 100%
-      calc(100% / 24);
+
+  /* La coupe de l'océan (ADR 0143) : la même eau sombre que la lame, une marche par zone, des
+     Abysses (presque la nuit) à la Zone éclairée, puis la terre ferme, sombre et chaude (G-29).
+     Ce qui s'y lit est posé sur une étiquette, et le bord d'une zone s'assombrit un peu. */
+  --cut-water-0: #070a10;
+  --cut-water-1: #0a121b;
+  --cut-water-2: #0e1a24;
+  --cut-water-3: #13252f;
+  --cut-water-4: #1d1a14;
+  --cut-pill: rgba(20, 26, 40, 0.9);
+  --cut-shade: inset 0 0 60px rgba(0, 0, 0, 0.4);
 
   /* Les couches. La plus haute : ce que le joueur doit voir quoi qu'il arrive, devant tout
      le reste, page de titre comprise. */

@@ -1,12 +1,12 @@
 # ADR 0140 — La Cellule en v3
 
-Date : 2026-12-19 · État : proposée (demandes et réponses du propriétaire du 19/12/2026,
-rapportées par la session de coordination ; lot Cellule de la refonte totale, branche
-`refonte-v3-cellule`). Les choix marqués « choix de Claude » attendent sa validation.
-Modifie l'ADR 0134 (§ 7 : la cellule n'est plus dessinée en direct sur la lame) et l'ADR 0137 (le
-double filet de l'organite soulevé, l'encre du chantier). Change, dans la charte v3
-(`docs/identite/charte.md`, ADR 0138), la règle G-27 et la règle G-07 pour la lame, la phrase de la
-§ 7 sur la cellule dessinée en direct, et le tableau des durées de la § 8.
+Date : 2026-12-19 · État : acceptée, sauf trois choix refusés par le propriétaire (la lame claire,
+le stade tiré de la zone, le lavis de la gravure ; § 1 et 2). Demandes et réponses du propriétaire
+du 19/12/2026, rapportées par la session de coordination ; lot Cellule de la refonte totale,
+branche `refonte-v3-cellule`.
+Modifie l'ADR 0137 (le double filet de l'organite soulevé, l'encre du chantier). Change, dans la
+charte v3 (`docs/identite/charte.md`, ADR 0138), les règles G-07, G-27 et G-51 pour la lame, la
+§ 6 (la lame), la § 7 (la cellule et la lame) et le tableau des durées de la § 8.
 
 ## Contexte
 
@@ -31,67 +31,55 @@ Il a aussi gardé, parmi les propositions du prototype v3 (`refonte-ux\v3\`, hor
 cellule respire » et « Le chantier vivant ». Les questions et leurs options ont été écrites par la
 session de coordination, pas par lui.
 
+Devant les captures de la première version de ce lot (une gravure de la cellule selon la zone,
+lavée de sa teinte, sur une lame de verre claire quadrillée), il a écrit, le 19/12/2026, mot pour
+mot :
+
+> « Bon, je préfère l'ancienne cellule que celle proposée. J'aime aussi le fond type aquatique
+> sombre, le quadrillage n'est qu'une surcouche du fond pas fofolle »
+
 ## Décision
 
-### 1. La cellule : la gravure de son stade (sa réponse)
+### 1. La cellule : celle que dessine le jeu (sa réponse)
 
-Au centre de la lame, la cellule dessinée en direct (PixiJS) laisse la place à la gravure faite
-par le propriétaire pour le prototype v3. Quatre gravures, fond retiré, réduites à 400 points de
-large en WebP (26 à 50 Ko), dans `packages/client/public/cellules/`, chargées à part du premier
-écran (règle F-15). Le composant est `ui/CellGravure.tsx` ; il garde `data-testid="cell"`, le
-toucher qui récolte, et le nom dit à voix haute.
+**Refusé par le propriétaire** : la gravure de la cellule au centre de la lame, son stade tiré de
+la zone (bactérie, eucaryote, colonie, pluricellulaire) et le lavis de sa teinte posé sur la
+gravure. Il préfère « l'ancienne cellule ». Les quatre gravures (`public/cellules/`), leur
+composant et la table du stade sont retirés du jeu : plus rien ne les utilisait.
 
-**Le stade suit la zone — choix de Claude, pris du prototype.** Le jeu ne connaît pas de « stade ».
-Le prototype v3 (`refonte-ux\v3\app.js`, `FORME`) en tirait un de la zone ; on garde le sien :
+Au centre de la lame, sur les 4 × 4 cases du milieu, reste donc la cellule dessinée en direct
+(PixiJS, `cell/draw.ts`), à la teinte du joueur, la même qu'en ligne. Elle perd le cercle gradué de
+l'objectif, que la charte v3 ne veut plus (§ 2, G-46). Le composant `ui/CellLive.tsx` la pose sur
+la lame ; il garde `data-testid="cell"` et le toucher qui récolte.
 
-| Zone                    | Gravure         |
-| ----------------------- | --------------- |
-| Abysses, zone de minuit | bactérie        |
-| Zone crépusculaire      | eucaryote       |
-| Zone éclairée           | colonie         |
-| Terre ferme             | pluricellulaire |
+**La cellule respire (sa réponse)** : le dessin respire de lui-même, ses cils ondulent, son
+cytoplasme tourne. **Touchée, elle frissonne** : elle penche de 2° d'un côté puis de l'autre, une
+fois, en 0,7 s (`--dur-shiver`), en plus des ronds dans l'eau du dessin. « Réduire les
+animations » coupe le frisson (bloc universel de `theme/app.css`) et fige le dessin (G-53). Cachée,
+la cellule s'arrête (F-16, `game/liveView.ts`).
 
-Ce n'est pas une règle de jeu : rien n'en dépend (`src/game/cellGravure.ts`).
+**Le Noyau** reste au cœur de la cellule : un bouton de 48 px, transparent, qui porte « Niv. N » sur
+une étiquette (G-06), le minuteur de son chantier (G-07), « en file » si un autre attend. Un
+toucher mène à sa page ; un appui long, le clic droit ou la touche Menu ouvrent le menu de la lame
+(ADR 0137).
 
-**La cellule respire (sa réponse)** : elle se resserre d'un souffle, 97,5 %, puis revient, en
-5,5 s (`--dur-breathe`). Jamais plus grande qu'elle-même (G-52). **Touchée, elle frissonne** :
-elle penche de 2° d'un côté puis de l'autre, une fois, en 0,7 s (`--dur-shiver`). « Réduire les
-animations » coupe les deux (bloc universel de `theme/app.css`, G-53). En petit, sur un autre
-onglet, elle ne respire qu'à l'ordinateur, où on la voit (F-16).
+### 2. La lame : une eau sombre, sans grille (sa réponse)
 
-**Le lavis de sa teinte — choix de Claude, à valider.** Le pigment du joueur (les six de l'ADR 0075) est posé sur la gravure, à 40 %, découpé à sa forme : la cellule garde son trait et prend sa
-couleur. Ce n'est pas un mélange de couleurs (`mix-blend-mode`), pour qu'aucune animation ne porte
-sur une forme mélangée (G-54).
+**Refusé par le propriétaire** : la lame claire, éclairée par la lumière de sa zone, son verre,
+son biseau et la grille d'une cellule de comptage (« le quadrillage n'est qu'une surcouche du fond
+pas fofolle »).
 
-**Le Noyau** reste au cœur de la gravure : un bouton de 48 px, transparent, qui porte « Niv. N » sur
-une pastille sombre (G-06), le minuteur de son chantier (G-07), « en file » si un autre attend.
-Un toucher mène à sa page ; un appui long, le clic droit ou la touche Menu ouvrent le menu de la
-lame, comme sur la cellule elle-même (ADR 0137).
+La lame est **une eau sombre** (`--slide-water`) : la nuit de la charte teintée de mer, un peu plus
+claire au milieu, où vit la cellule. C'est le choix le plus épuré : ni verre, ni biseau, ni grille,
+ni trace de grille ; **un seul filet** la borde (G-46). Les cases (6 × 6) existent encore pour
+placer les organites, mais ne se dessinent pas. Le même fond dans chaque zone.
 
-**Ce que perd la lame** : la cellule dessinée en direct montrait l'animal compagnon qui tourne
-autour, les traits des mutations et les décors des chantiers et des recherches. La gravure ne les
-montre pas. La cellule dessinée en direct (`cell/CellCanvas.tsx`, `cell/draw.ts`,
-`cell/scene.ts`) reste, chargée à la demande, sur l'écran de la saison finie
-(`ui/ClosedSeason.tsx`), et `cell/scene.ts` sert encore à `ui/SeasonGate.tsx`.
-
-### 2. La matière de la lame — choix de Claude, pris du prototype
-
-**Une lame claire.** Le prototype v3 pose la lame sur une lumière moyenne, teintée par zone. On
-la garde : la lame est le seul objet clair du jeu, le reste est la nuit. La règle G-27 disait « la
-planche noire pour ce qui vit » ; elle dit désormais, pour la cellule, « la lame de verre éclairée
-par la lumière de sa zone ». Ce qui s'y lit (niveau, minuteur, « en file », le nom de l'organite
-visé) est posé sur une pastille sombre (`--slide-pill`), pour le contraste (G-56).
-
-- La lumière : un jeton par zone (`--slide-field-0` à `--slide-field-4`), plus sombre au bord.
-- Le fond choisi : une coloration posée par-dessus, en transparence (`--slide-gram`,
+- Le fond choisi : une coloration posée sur l'eau, en transparence (`--slide-gram`,
   `--slide-methylene`, `--slide-eosin`) ; sans coloration, rien.
-- Le verre : son biseau, plus clair en haut à gauche (G-28), et son reflet, fixes (G-30).
-- La grille d'une cellule de comptage : trois traits serrés à chaque case de la grille (6 × 6), un
-  trait fin au quart. C'est un dessin de la lame, pas un filet d'interface : G-46 ne s'y applique
-  pas.
-- L'étiquette dépolie : le nom latin de l'espèce et la zone. **Dans la police du texte, en
-  italique** — choix de Claude : l'écriture à la main du prototype n'est pas une des trois polices
-  permises (G-39), et une police de plus coûterait du poids.
+- Dessus, le nom latin de l'espèce en italique, dans la police du texte, et la zone en capitales
+  serrées, sans étiquette ni cadre.
+- Ce qui s'y lit (niveau, minuteur, « en file », le nom de l'organite visé) est une étiquette : une
+  pilule sur `--panel`, au filet (§ 6 de la charte).
 - La lame est là dès le premier toucher, avant les organites, pour qu'on ne voie qu'une seule
   façon de montrer la cellule ; les organites la rejoignent à leur palier (F-03).
 
@@ -101,14 +89,18 @@ Détourés, ils flottent : 2 points et un degré, chacun à son rythme (`--dur-f
 pastille ne flotte pas avec eux : un chiffre qu'on lit ne bouge pas (G-51). Sur la lame cachée,
 ils s'arrêtent (F-16).
 
-- Le niveau : une pastille sombre en bas à droite, en Plex Mono (G-06).
+- Le niveau : une étiquette en bas à droite, une pilule sur `--panel`, au filet, en Plex Mono (G-06).
 - **Le chantier vivant (sa réponse)** : l'encre monte dans l'esquisse pâle, de bas en haut, sans
-  trait au bord ; le minuteur dessous (G-07).
+  trait au bord ; le minuteur dessous (G-07), d'une seule unité arrondie au-dessus (« 45 s »,
+  « 12 min », « 5 h », « 3 j » : `formatTimer`), pour tenir dans la case de l'organite sans toucher
+  son voisin (F-10) ; le temps exact est dans sa fiche.
 - Un autre chantier attend : « en file », une clé de texte.
 - **Le prochain pas** : l'organite qu'il vise porte l'anneau du dégradé signature, qui pâlit et
-  revient (`--dur-aim`), et son nom. Sur la rangée du bas, le nom passe au-dessus.
+  revient (`--dur-aim`), et son nom. L'anneau reste dans la case de l'organite. Sur la rangée du
+  bas, le nom passe au-dessus. Sur la lame cachée, l'anneau s'arrête, comme celui du Noyau sur la
+  cellule en petit (F-16).
 - **Choisi ou soulevé : un seul anneau à l'accent** (relecture du gardien, point 7 ; G-46). Le
-  double filet couleur d'os de l'ADR 0137 disparaît. G-07 le dit pour la lame claire.
+  double filet couleur d'os de l'ADR 0137 disparaît. G-07 le dit pour la lame.
 - Le lavis d'un organite est posé comme celui de la cellule, sans mélange de couleurs.
 
 ### 4. Le menu, les réglages, le tableau, le prochain pas, la file
@@ -116,18 +108,22 @@ ils s'arrêtent (F-16).
 Tous sur la nuit de la charte v3 :
 
 - **Le menu du noyau** : un panneau qui flotte (`--float`), des lignes séparées du filet. Échap et
-  Tab le ferment et rendent le focus au bouton qui l'a ouvert. Le noyau, la cellule et la case du
-  noyau dans le tableau disent qu'ils ouvrent un menu (`aria-haspopup`), s'il est ouvert
-  (`aria-expanded`) et leur touche (`aria-keyshortcuts`) (relecture du gardien, point 20).
+  Tab le ferment et rendent le focus au bouton qui l'a ouvert. Le noyau et la case du noyau
+  dans le tableau disent qu'ils ouvrent un menu (`aria-haspopup`), s'il est ouvert
+  (`aria-expanded`) et leur touche (`aria-keyshortcuts`) (relecture du gardien, point 20). La
+  cellule ne l'annonce pas : la toucher récolte, et seul le noyau ouvre le menu ; un lecteur
+  d'écran qui entendrait « menu » sur elle se tromperait d'action.
 - **Les réglages** (couleurs, fond) : un panneau sous le champ. Les quatre fonds, deux par rangée,
-  montrent chacun leur teinte sur la lumière de la zone. Le nuancier est uni, sans dégradé (G-59).
+  montrent chacun leur teinte sur l'eau de la lame ; chacun est un bouton discret (G-10). Le
+  nuancier est uni, sans dégradé (G-59).
 - **Le tableau** : quatre icônes par rangée, qui tiennent sur un téléphone sans défiler ; chacune
   dans son rond levé, le niveau sur sa pastille, le nom dessous. La marque « + » (possible
   maintenant) est sombre sur l'or (G-56, point 4 du gardien) ; « + » et « +N » viennent de clés de
-  texte (F-07, point 18). On garde le « + » (point 6) ; la règle G-07, qui parle d'un point or,
-  sera alignée par le lot de la charte.
-- **Le prochain pas** : une carte de la nuit bordée d'un fin trait du dégradé signature, le
-  pictogramme dans son rond, « Prochain pas » en capitales, ce qu'il propose, un chevron.
+  texte (F-07, point 18). On garde le « + » (point 6) ; la règle G-07 le dit désormais : « Prêt :
+  le point or sur un onglet ; sur une case du tableau de la lame, le « + » sombre sur l'or ».
+- **Le prochain pas** : un bouton discret (G-10 : `button button-quiet`), transparent, dont le
+  filet est le dégradé signature, parce que c'est l'action précieuse (charte § 3) ; le pictogramme
+  dans son rond, « Prochain pas » en capitales, ce qu'il propose, un chevron.
 - **La file des chantiers** : sobre, sans filet double ; son intitulé, puis une ligne par chantier.
   Elle se charge maintenant à la demande, avec la lame (F-15).
 
@@ -139,41 +135,30 @@ petite et droite, pour rester discrète.
 
 ## Le poids
 
-Premier chargement, mesuré par `pnpm build` puis `pnpm poids` (octets compressés ; `pnpm poids` dit
-351,7 Ko de code et 19,4 Ko de styles) :
-
-|        | avant          | après          | plafond |
-| ------ | -------------- | -------------- | ------- |
-| Code   | 359 579 octets | 360 113 octets | 375 Ko  |
-| Styles | 19 346 octets  | 19 904 octets  | 20 Ko   |
-
-Les styles montent de 558 octets (la gravure, le noyau, le verre de la lame, ses jetons), le code
-de 534. La file des chantiers, chargée à la demande, libère sa feuille ; les règles des anciens
-emplacements d'organites (`.slot.is-ready`, `.slot-queue`, `.slot .plus`, l'animation `beckon`)
-sont retirées de `theme/app.css`. Les gravures de la cellule ne sont pas dans le paquet : le
-navigateur les demande à part. Aucun plafond n'est relevé.
+Premier chargement, mesuré par `pnpm build` puis `pnpm poids` : 351,6 Ko de code (plafond 375 Ko)
+et 18,8 Ko de styles (plafond 20 Ko). La cellule dessinée se charge à la demande, comme avant ce
+lot ; les quatre gravures de la cellule (163 Ko servis à part) quittent le dépôt. Les règles des
+anciens emplacements d'organites (`.slot.is-ready`, `.slot-queue`, `.slot .plus`, l'animation
+`beckon`) sont retirées de `theme/app.css`. Aucun plafond n'est relevé.
 
 ## Ce qu'on risque
 
-- La lame claire tranche sur la nuit : c'est voulu (le monde est gravé, l'interface est la nuit),
-  mais c'est au propriétaire de le dire en jouant.
-- Un joueur dont la cellule n'est pas une bactérie aux Abysses ne la verra pas changer avant de
-  changer de zone : le stade n'est qu'un dessin, pas un progrès.
-- Le compagnon et les mutations ne se voient plus sur la lame.
+- Les organites gravés, pâles, se détachent moins sur l'eau sombre que sur une lame claire : leur
+  esquisse (pas encore bâtis) est cerclée d'un pointillé clair pour rester visible.
+- Le compagnon tourne toujours autour de la cellule dessinée, dans les 4 × 4 cases du milieu.
 
 ## Conséquences
 
-- Fichiers : `packages/client/public/cellules/` (quatre gravures), `src/game/cellGravure.ts`,
-  `src/game/slideLook.ts` (`fieldOf`, `stainOf`), `src/game/nucleusMenu.ts` (`menuTrigger`,
-  `NucleusMenuShown`), `src/game/closeAway.ts`, `src/game/scrollHold.ts`, `src/ui/CellGravure.tsx`
-  et `.css`, `src/ui/CellSlots.tsx` et `.css`, `src/ui/Slide.*`, `src/ui/SlideLayer.*`,
+- Fichiers : `src/ui/CellLive.tsx` et `.css`, `src/cell/draw.ts` (sans cercle gradué),
+  `src/game/slideLook.ts` (`stainOf`), `src/game/nucleusMenu.ts` (`menuTrigger`,
+  `NucleusMenuShown`), `src/game/closeAway.ts`, `src/game/scrollHold.ts`, `src/game/text.ts`
+  (`formatTimer`), `src/ui/CellSlots.tsx` et `.css`, `src/ui/Slide.*`, `src/ui/SlideLayer.*`,
   `src/ui/SlideOrganelle.tsx`, `src/ui/SlideTools.*`, `src/ui/SlideTable.*`,
   `src/ui/NucleusMenu.*`, `src/ui/NextStep.*`, `src/ui/BuildQueue.*`, `src/ui/SlideParts.tsx`,
   `src/ui/CellStage.tsx`, `src/ui/PigmentPicker.css`, `src/ui/TutorialLayer.css`, `src/App.tsx`,
   `src/theme/tokens.css`, `src/theme/app.css`, `src/theme/plate.css` ; les textes
-  (`packages/data/src/i18n/fr/slide.ts`, `en/slide.ts`) ; la charte.
-- Les tests : `game/cellGravure.test.ts`, `game/slideLook.test.ts`, `game/nucleusMenu.test.ts`,
-  `game/closeAway.test.ts`, `game/scrollHold.test.ts`, `ui/CellGravure.test.ts`,
-  `ui/Slide.test.ts`, `ui/SlideTable.test.ts`, `ui/BuildQueue.test.ts`.
-- À valider par le propriétaire : le lavis de sa teinte sur la cellule ; le stade tiré de la zone ;
-  la lame claire.
+  (`packages/data/src/i18n/fr/slide.ts`, `en/slide.ts`) ; la charte. Retirés : les gravures de
+  la cellule (`public/cellules/`), `src/game/cellGravure.ts`, `src/ui/CellGravure.*`.
+- Les tests : `ui/CellLive.test.ts`, `ui/CellSlots.test.ts`, `game/slideLook.test.ts`,
+  `game/nucleusMenu.test.ts`, `game/closeAway.test.ts`, `game/scrollHold.test.ts`,
+  `game/text.test.ts`, `ui/Slide.test.ts`, `ui/SlideTable.test.ts`, `ui/BuildQueue.test.ts`.

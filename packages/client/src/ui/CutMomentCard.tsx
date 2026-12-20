@@ -4,7 +4,7 @@ import type { CutMoment } from "../game/cutMemory";
 import { formatFactor } from "../game/cutText";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { cellGravureUrl, cellStage } from "../game/cellGravure";
+import { cutCellLook } from "../game/cutCell";
 import { Dialog } from "./Dialog";
 import "./CutMomentCard.css";
 
@@ -36,7 +36,7 @@ export function CutMomentCard(props: {
         <>
           <p className="cut-moment-kicker">{t(ascent ? "cut.ascent" : "cut.ocean")}</p>
           <div className="cut-moment-cell" aria-hidden="true">
-            <img src={cellGravureUrl(cellStage(state.zone))} alt="" draggable={false} />
+            <span className="cut-cell" style={cutCellLook(state)} />
           </div>
           <h2 id={titleId}>{t(ascent ? zoneNameKey(state.zone) : "cut.oceanTitle")}</h2>
           <p id={textId}>{t(ascent ? "cut.ascentText" : "cut.oceanText")}</p>

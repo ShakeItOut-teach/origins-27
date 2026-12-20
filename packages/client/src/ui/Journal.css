@@ -1,56 +1,181 @@
-/* Le confort des rapports (lot 2 du confort de jeu, ADR 0082). */
-.journal-actions {
+/*
+ * La liste des Récits (ADR 0144) : une ligne par rapport, séparée de la suivante par un filet
+ * fin (G-46, G-49). Un combat se touche sur toute sa ligne : le portrait d'en face, son titre, son
+ * heure et ce qu'il a rapporté, le point de ce qui est nouveau, la flèche qui ouvre le récit.
+ */
+.story-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story-row {
+  display: grid;
+  gap: var(--space-1);
+  border-bottom: var(--line);
+}
+
+.story-row-open,
+.story-row-still {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-2) 0;
+  text-align: left;
+}
+
+.story-row-open {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.story-row-open:hover {
+  background: var(--raised);
+}
+
+.story-row-open:active {
+  transform: translateY(1px);
+  transition: transform var(--dur-press) var(--ease-precise);
+}
+
+/* Le portrait d'en face, au code de la carte : le monde, ou un autre joueur (charte, § 3). */
+.story-row-face {
+  flex: none;
+  border: 2px solid var(--pve);
+  border-radius: 50%;
+  color: var(--pve-text);
+}
+
+.story-row-face.is-pvp {
+  border-color: var(--pvp);
+  color: var(--pvp-text);
+}
+
+.story-row-face .rival-vignette,
+.story-row-face .icon-prey {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+.story-row-face .icon-prey {
+  padding: var(--space-2);
+}
+
+.story-row-face .rival-vignette-plate {
+  fill: var(--night);
+}
+
+.story-row-face .rival-vignette-ring {
+  fill: none;
+  stroke: var(--bone);
+  stroke-width: 0.6;
+  stroke-dasharray: 0.6 2.2;
+}
+
+.story-row-text {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.story-row-title {
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.story-row.is-lost .story-row-title {
+  color: var(--coral);
+}
+
+.story-row-time {
+  color: var(--text-soft);
+  font-family: var(--font-caps);
+  font-size: var(--font-size-1);
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.story-row-gains {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-4);
-}
-
-.journal-actions .link-button {
-  min-height: var(--touch);
-  padding: 0;
-  font-size: 13px;
-}
-
-.journal-missing {
-  margin: 0;
-  color: var(--madder);
-  font-size: 13px;
-}
-
-.journal-refusal {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 13px;
-}
-
-/* Pourquoi le rival annoncé a fait demi-tour (ADR 0105) : une phrase, en police du texte (G-39). */
-.journal-turnback {
-  margin: 0;
-  color: var(--ink-soft);
+  gap: var(--space-1) var(--space-3);
+  color: var(--text-soft);
+  font-family: var(--font-number);
   font-size: var(--font-size-2);
 }
 
-.journal-foe {
+.story-row-gains span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Le point de ce qui est nouveau : corail, comme une pastille ; le mot est dit à voix haute. */
+.story-row-new {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--coral);
+}
+
+.story-row-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.story-row-note {
+  margin: 0 0 var(--space-2);
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.story-row > .link-button,
+.story-group > .link-button,
+.story-foe-bar .link-button {
+  justify-self: start;
+  min-height: var(--touch);
+  padding: 0;
+  font-size: var(--font-size-2);
+}
+
+.story-group {
+  padding-top: var(--space-2);
+}
+
+.story-group .story-list {
+  padding-left: var(--space-4);
+  border-top: var(--line);
+}
+
+.story-foe-bar {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: var(--space-2);
   margin: var(--space-2) 0;
-  padding: var(--space-2) var(--space-3);
-  border: var(--line);
-  border-radius: var(--radius);
 }
 
-.journal-foe .link-button {
-  min-height: var(--touch);
-  padding: 0;
+.story-none {
+  color: var(--text-soft);
 }
 
-.journal-group > .link-button {
-  justify-self: start;
-  min-height: var(--touch);
-  padding: 0;
-  font-size: 13px;
+@media (prefers-reduced-motion: reduce) {
+  .story-row-open:active {
+    transform: none;
+  }
 }
