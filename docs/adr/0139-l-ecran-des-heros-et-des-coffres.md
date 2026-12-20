@@ -293,7 +293,11 @@ L'onglet Héros a trois vues, qui sont ses rubriques : **Équipe**, **Coffres**,
   moteur (`chestChances`) ; puis les cinq tâches du jour (palier 4), chacune avec son coffre, le
   coffre de plus quand toutes sont faites, et le défi.
 - **Collection** : les quatorze héros du Mythique au Commun ; un héros pas encore trouvé montre
-  sa silhouette, son nom, « à découvrir » et ses cellules réunies sur le nombre qu'il faut.
+  sa silhouette noire et floue, dont on devine à peine la forme, le cadenas au trait par-dessus,
+  son nom, « à découvrir » et ses cellules réunies sur le nombre qu'il faut. Le propriétaire, le
+  20/12/2026 : « Un flou très fort et le héros en noir, on décrit a peine la futur forme pour le
+  héros non decouvert », et « Cadenas en plus c'est bien ». Ce flou est le seul de l'onglet, tenu
+  par son jeton `--hero-unknown-blur` (G-30).
 - **La fiche d'un héros** monte du bas : planche, niveau sur le maximum, étoiles, ce qu'il donne à
   chaque place, son bonus propre, ses cellules ; le placer ou le retirer ; monter d'un niveau (le
   prix en ambre sur le bouton, ou ce qui manque) ; dévorer en deux temps (règle F-13) : choisir le
