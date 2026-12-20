@@ -67,10 +67,12 @@ export const BALANCE: Balance = BalanceSchema.parse({
     timeGrowthPercent: 130,
     // Le bonus suit une courbe (propriétaire, 20/12/2026, sur « x1.5 par lvl » : « c'était le
     // prix des recherches et le bonus qu'elles donnaient », puis « 1.12% par niveau alors ») :
-    // chaque niveau rapporte 12 % de plus que le précédent. Au niveau 15, une évolution donne ce
-    // qu'elle donnait avant (15 × son pourcentage par niveau) ; une réduction s'arrête à −60 %.
+    // chaque niveau rapporte 12 % de plus que le précédent. Au niveau 12, une évolution donne ce
+    // qu'elle donnait avant (12 × son pourcentage par niveau) ; une réduction s'arrête à −60 %.
+    // Calée au niveau 15, le joueur présent finissait au jour 25 dans un monde sur neuf ; au
+    // niveau 10 ou 11, au jour 21 (ADR 0145, mesures de quatre calages).
     bonusGrowthPercent: 112,
-    bonusAnchorLevel: 15,
+    bonusAnchorLevel: 12,
     reductionFloorPercent: -60,
   },
   evolutions: EVOLUTIONS,
@@ -280,7 +282,8 @@ export const BALANCE: Balance = BalanceSchema.parse({
     costGrowthPercent: 165,
     timeGrowthPercent: 170,
     minMinutesPerLevel: 70,
-    late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 126, minMinutesPerLevel: 20 },
+    // Rangs 13 à 20 : ×1,24 de durée par rang (×1,26 avant la courbe des évolutions, ADR 0145).
+    late: { fromLevel: 13, costGrowthPercent: 127, timeGrowthPercent: 124, minMinutesPerLevel: 20 },
   },
   apex: {
     tier: 12,

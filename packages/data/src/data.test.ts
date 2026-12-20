@@ -133,7 +133,7 @@ describe("équilibrage", () => {
       research: { ...BALANCE.research, ...change },
     });
     // « 1.12% par niveau alors » (propriétaire, 20/12/2026) : chaque niveau rapporte 12 % de plus.
-    expect(BALANCE.research).toMatchObject({ bonusGrowthPercent: 112, bonusAnchorLevel: 15 });
+    expect(BALANCE.research).toMatchObject({ bonusGrowthPercent: 112, bonusAnchorLevel: 12 });
     expect(BalanceSchema.safeParse(research({ bonusGrowthPercent: 100 })).success).toBe(true);
     expect(BalanceSchema.safeParse(research({ bonusGrowthPercent: 99 })).success).toBe(false);
     expect(BalanceSchema.safeParse(research({ bonusGrowthPercent: 112.5 })).success).toBe(false);

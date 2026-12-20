@@ -73,31 +73,56 @@ finit au jour 18 au lieu de 19, et n'est plus à court qu'à 3 et 4 connexions s
 ### 2 bis. Le gain de chaque niveau grandit de 12 % (décision du propriétaire du 20/12/2026, règle nouvelle)
 
 « 1.12% par niveau alors ». Le gain du niveau k vaut 1,12^(k−1) fois celui du niveau 1. La courbe
-est calée sur le niveau 15, où arrive le joueur présent : là, le bonus vaut `15 × percentPerLevel`,
-comme avec la règle linéaire. Données : `research.bonusGrowthPercent: 112`,
-`bonusAnchorLevel: 15`, `reductionFloorPercent: -60` (schémas dans
+est calée sur le niveau 12 (voir plus bas, les quatre calages mesurés) : là, le bonus vaut
+`12 × percentPerLevel`, comme avec la règle linéaire. Données : `research.bonusGrowthPercent: 112`,
+`bonusAnchorLevel: 12`, `reductionFloorPercent: -60` (schémas dans
 `packages/data/src/evolution-schema.ts`, sortis de `schema.ts` pour la règle C-03). Moteur :
 `curvedBonus` dans `packages/core/src/evolutions.ts`, en entiers exacts, un seul arrondi (agent
 `backend-senior`). Une réduction ne descend jamais sous −60 % ; la règle « une évolution ne retire
 jamais tout » repose désormais sur ce plancher. Avec `bonusGrowthPercent: 100`, on retrouve
 exactement l'ancienne règle (contre-épreuve testée).
 
-| Niveau        | 1   | 5   | 10  | 15  | 20             |
-| ------------- | --- | --- | --- | --- | -------------- |
-| Venin (+4)    | 2   | 10  | 28  | 60  | 116            |
-| Sobriété (−3) | −1  | −8  | −21 | −45 | −60 (plancher) |
-| Férocité (+5) | 2   | 13  | 35  | 75  | 145            |
+| Niveau        | 1   | 5   | 10  | 12  | 15  | 20             |
+| ------------- | --- | --- | --- | --- | --- | -------------- |
+| Venin (+4)    | 2   | 13  | 35  | 48  | 74  | 143            |
+| Sobriété (−3) | −1  | −9  | −26 | −36 | −56 | −60 (plancher) |
+| Férocité (+5) | 2   | 16  | 44  | 60  | 93  | 179            |
 
 Les prix ne changent pas (×1,5 par niveau). Le plafond de la part du héros (25 %) reste.
 
-**Mesure, neuf mondes (20/12/2026) : la cible n'est pas atteinte.** Les premiers niveaux rapportent
-moins (Enzymes, Réparation rapide), les organites finissent environ deux jours plus tard : présent
-J22 à J26 (J25 en médiane, au lieu de J22 à J24), sortie jusqu'au jour 27 ; grand pilleur J22 à J25 ;
-quatre connexions J22 à J23 (au lieu de J20 à J21) ; le récolteur ne finit plus dans sept mondes
-sur neuf. Puissance de fermeture : présent 161 000 (165 000 avant), grand pilleur 219 000
-(211 000), quatre connexions 118 000 (132 000). Deux bornes de `human.test.ts` échouent (grand
-pilleur au jour 25, sortie au jour 26). Les bornes ne sont pas élargies : la courbe attend un
-réglage (par exemple un ancrage au niveau 10 ou 12), à décider.
+**Le point de calage (choix de Claude, 20/12/2026).** Le propriétaire a choisi le rythme (×1,12),
+pas le niveau où la courbe rejoint l'ancienne valeur. Quatre calages mesurés dans neuf mondes
+(le monde des tests et les huit de l'ADR 0142) :
+
+| Neuf mondes                 | Calage 15        | 12               | 11          | 10          |
+| --------------------------- | ---------------- | ---------------- | ----------- | ----------- |
+| Présent : tout au rang 20   | J22-26 (méd. 25) | J22-25 (méd. 22) | J21-23      | J21-23      |
+| Grand pilleur               | J22-25           | J22-23           | J21-23      | J21-22      |
+| Quatre connexions           | J22-23           | J21-23           | J20-22      | J20-22      |
+| Récolteur fini (sur 9)      | 2                | 8                | 7           | 9           |
+| Puissance présent / pilleur | 161 / 219 k      | 195 / 243 k      | 202 / 250 k | 212 / 252 k |
+
+Au niveau 15, le présent finit trop tard (jour 25 en médiane) ; aux niveaux 10 et 11, il finit au
+jour 21 dans trois ou quatre mondes, et sept tests d'équilibre échouent au niveau 10 (traversées,
+réserve pleine, organismes simulés battus, lignées du tournoi…). **Calage retenu : 12**, avec deux
+retouches pour ramener le monde 77 du jour 25 au jour 23 sans rien casser d'autre :
+
+- les rangs 13 à 20 des organites durent **×1,24** de plus par rang au lieu de ×1,26
+  (`higherRanks.late.timeGrowthPercent`) : le rang 20 du Noyau dure 2,4 journées brutes au lieu de
+  2,75 ;
+- la **Carapace** passe de **6 à 5 %** par niveau : avec la courbe, la défense des armées
+  pillardes (+111 % au niveau 15 avec 6) faisait gagner une lignée défensive à tous les coups au
+  tournoi.
+
+| Neuf mondes, calage 12 retenu | Tout au rang 20 | Sortie des eaux | Puissance | Recherches | À court |
+| ----------------------------- | --------------- | --------------- | --------- | ---------- | ------- |
+| Présent                       | J22-23          | J23-25          | 191 580   | 14,6       | 49/270  |
+| Grand pilleur                 | J22-24          | J23-25          | 244 023   | 15,5       | 31/270  |
+| Quatre connexions             | J21-22          | J22-23          | 136 110   | 13,5       | 2/108   |
+| Récolteur                     | J25-27, 9 sur 9 | J26-27          | 163 808   | 14,2       | 52/270  |
+
+La part du héros reste à 25 % au plus. Toutes les dates tiennent dans les bornes de l'ADR 0141
+et de cet ADR, sans en élargir aucune.
 
 ### 3. Trois recherches de plus, pour les héros (décision du propriétaire)
 
@@ -180,6 +205,22 @@ de 2 %. Les accélérateurs se partagent : 222 sur les recherches, 374 sur les c
   connexions à court sur 270 (au lieu de 45). Les bornes du pilleur, du récolteur et du joueur à
   quatre connexions étaient déjà rouges après la fusion de `main`, avant ce changement.
 - `packages/bots/src/tournoi.test.ts` et `deplacements.test.ts` : verts, sans changer de seuil.
+- **Les tests d'équilibre au bord de leur seuil se mesurent en médiane** (décision de la session
+  qui coordonne la refonte, 20/12/2026) : la réserve pleine du joueur présent, « six pillages par
+  jour finissent devant aucun » et « aucune lignée ne gagne toutes ses rencontres ». Sur une
+  seule graine, une retouche minime les faisait basculer : la réserve pleine valait 0 à 47
+  connexions sur 180 selon le monde, 18 puis 26 dans le monde 27 ; chaque correction de l'une en
+  faisait tomber une autre. **Les seuils restent identiques** (10 % des connexions, +25 % de
+  puissance et un meilleur rang, moins de 8 rencontres gagnées sur 8) ; seule la mesure change :
+  - en CI (`pnpm test:mondes`), `packages/bots/mondes/equilibre.test.ts` prend la médiane des
+    huit mondes de l'ADR 0142 (24 saisons, trop long pour `pnpm check`) ;
+  - dans `pnpm check`, la réserve pleine se mesure dans le monde médian des neuf mesurés
+    (graine 3, monde 33 : 5 connexions sur 180) au lieu du monde 27 ; les deux autres restent dans
+    le monde 27, où elles passent.
+  - Les aides de ces mesures (`reserveWatch`, `closedSeason`, `bestLineageWins`, `median`)
+    sont dans `packages/bots/src/equilibre.ts`, partagées par les deux.
+- `packages/core/src/higher-ranks.test.ts` et `nucleus-price.test.ts` : les durées des rangs 13
+  à 20 relevées de nouveau (+24 % par rang) ; celles des rangs 5 à 12 ne bougent pas.
 - `packages/client/src/ui/TroopSummary.test.ts` : le joueur en crise a 450 chétognathes au lieu
   de 400. La crise frappe plus fort qui est haut au classement ; avec les armées des organismes
   simulés relevées, 400 ne le plaçaient plus assez haut pour que son gain passe sous zéro. Le

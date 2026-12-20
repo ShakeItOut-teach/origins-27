@@ -219,17 +219,18 @@ describe("ce qu'une évolution donne, niveau par niveau", () => {
   it("chaque niveau rapporte 12 % de plus que le précédent (propriétaire, 20/12/2026)", () => {
     expect(RULES).toMatchObject({
       bonusGrowthPercent: 112,
-      bonusAnchorLevel: 15,
+      bonusAnchorLevel: 12,
       reductionFloorPercent: -60,
     });
-    expect([1, 5, 10, 15, 20].map((level) => evolutionBonus("venom", level))).toEqual([
-      2, 10, 28, 60, 116,
+    // Calée au niveau 12 (ADR 0145, quatre calages mesurés) : 12 fois le pourcentage par niveau.
+    expect([1, 5, 10, 12, 15, 20].map((level) => evolutionBonus("venom", level))).toEqual([
+      2, 13, 35, 48, 74, 143,
     ]);
-    expect([1, 5, 10, 15, 20].map((level) => evolutionBonus("ferocity", level))).toEqual([
-      2, 13, 35, 75, 145,
+    expect([1, 5, 10, 12, 15, 20].map((level) => evolutionBonus("ferocity", level))).toEqual([
+      2, 16, 44, 60, 93, 179,
     ]);
-    expect([1, 5, 10, 15, 20].map((level) => evolutionBonus("frugal", level))).toEqual([
-      -1, -8, -21, -45, -60,
+    expect([1, 5, 10, 12, 15, 20].map((level) => evolutionBonus("frugal", level))).toEqual([
+      -1, -9, -26, -36, -56, -60,
     ]);
   });
 

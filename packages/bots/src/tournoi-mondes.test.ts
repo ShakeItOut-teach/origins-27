@@ -4,9 +4,10 @@
 // monde-là restait gagné. Ici, plusieurs mondes, et toutes leurs paires. Mesuré le 16/12/2026
 // (journal d'équilibrage) : 16 et 16 paires sur 16 avec l'ADR 0124 (14 et 16 avec la seule règle
 // du butin, sans les Porteuses du robot), 8 et 8 avant.
-import { advance, seasonEndsAt, tournamentEntry, tournamentMeeting } from "@o27/core";
+import { advance, seasonEndsAt, tournamentMeeting } from "@o27/core";
 import type { PlayerState, TournamentEntry } from "@o27/core";
 import { describe, expect, it } from "vitest";
+import { entryOf } from "./equilibre";
 import { simulateHuman } from "./human";
 import { HUMAN_TEN_A_DAY } from "./profiles";
 import type { HumanProfile } from "./profiles";
@@ -32,15 +33,6 @@ function closedSeason(profile: HumanProfile, world: (typeof WORLDS)[number]): Pl
   });
   if (closed.state === null) throw new Error("saison sans fermeture");
   return closed.state;
-}
-
-/** L'entrée d'une partie figée ; « s'il était APEX » pour une partie restée dans l'eau. */
-function entryOf(state: PlayerState, slot: number): TournamentEntry {
-  const apex = state.apex ?? { endsAt: seasonEndsAt(state), place: 0 };
-  const landed = { ...state, apex: { ...apex, place: Math.max(1, apex.place) } };
-  const found = tournamentEntry(landed);
-  if (found === null) throw new Error("entrée attendue");
-  return { ...found, slot, landedAt: slot };
 }
 
 const raiders = WORLDS.map((w) =>

@@ -4482,3 +4482,31 @@ effet sur le classement (ce sont les armées qui comptent).
 mêmes coffres et accélérateurs, et paie moins de recherches) ; le grand pilleur ne finit plus un
 jour avant le présent ; le présent est à court une connexion sur cinq. Détail et pistes :
 ADR 0145.
+
+## 2026-12-20 — La courbe des évolutions (+12 % par niveau) et son calage (ADR 0145)
+
+**L'intention.** « 1.12% par niveau alors » (propriétaire, 20/12/2026) : chaque niveau d'une
+évolution rapporte 12 % de plus que le précédent. Le joueur présent garde sa fin vers le jour 23,
+le grand pilleur reste devant en puissance, le récolteur finit ses organites.
+
+**Les mesures (neuf mondes).**
+
+| Étape                                   | Présent r20      | Pilleur r20 | Quatre r20 | Récolteur fini | Tests rouges |
+| --------------------------------------- | ---------------- | ----------- | ---------- | -------------- | ------------ |
+| Courbe calée au niveau 15               | J22-26 (méd. 25) | J22-25      | J22-23     | 2 sur 9        | 2            |
+| Calée au niveau 12                      | J22-25           | J22-23      | J21-23     | 8 sur 9        | non mesurés  |
+| Calée au niveau 11                      | J21-23           | J21-23      | J20-22     | 7 sur 9        | non mesurés  |
+| Calée au niveau 10                      | J21-23           | J21-22      | J20-22     | 9 sur 9        | 7            |
+| 12, rangs 13-20 à +27 % → +26 % de prix | J21-24           | J21-23      | J20-22     | 8 sur 9        | non mesurés  |
+| 12, rangs 13-20 à +24 % de durée        | J22-23           | J22-24      | J21-22     | 9 sur 9        | 2 (tournoi)  |
+| … et Carapace 6 → 5 % (retenu)          | J22-23           | J22-24      | J21-22     | 9 sur 9        | 1 (réserve)  |
+
+Essayés ensuite pour la réserve pleine du monde 27 (26 sur 180, seuil 18) : Réserve à 12 % par
+niveau (le pilleur passe sous +25 % de puissance : 19,65 M contre 19,87 M), Porteuses à 66 (réserve
+et pillage rouges), à 68 (une lignée gagne tout). Ces trois mesures sur une seule graine
+basculaient à la moindre retouche : elles se prennent désormais en médiane sur les huit mondes, aux
+mêmes seuils (ADR 0145).
+
+**Retenu.** Calage 12, rangs 13 à 20 à +24 % de durée, Carapace à 5 %. Puissance de fermeture :
+présent 191 580, grand pilleur 244 023, quatre connexions 136 110, récolteur 163 808 ; part du
+héros 25 % au plus ; recherches atteintes 14,6 (présent), 15,5 (pilleur), 13,5 (quatre).

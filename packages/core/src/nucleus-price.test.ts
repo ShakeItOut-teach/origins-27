@@ -104,7 +104,8 @@ describe("le prix des premiers rangs du Noyau (ADR 0140)", () => {
 
 /**
  * Les durées du chantier du Noyau des rangs 5 à 20, relevées avant la règle (19/12/2026), en
- * millisecondes. La règle ne doit en changer aucune.
+ * millisecondes. La règle ne doit en changer aucune. Rangs 13 à 20 relevés de nouveau quand
+ * leur durée est passée de +26 % à +24 % par rang (ADR 0145) : les rangs 5 à 12 n'ont pas bougé.
  */
 const BEFORE_MS: Readonly<Record<number, number>> = {
   5: 911_250,
@@ -115,14 +116,14 @@ const BEFORE_MS: Readonly<Record<number, number>> = {
   10: 21_000_000,
   11: 25_200_000,
   12: 37_392_100,
-  13: 47_114_046,
-  14: 59_363_697,
-  15: 74_798_258,
-  16: 94_245_805,
-  17: 118_749_714,
-  18: 149_624_639,
-  19: 188_527_045,
-  20: 237_544_076,
+  13: 46_366_204,
+  14: 57_494_092,
+  15: 71_292_674,
+  16: 88_402_915,
+  17: 109_619_614,
+  18: 135_928_321,
+  19: 168_551_118,
+  20: 209_003_386,
 };
 
 describe("la durée des premiers rangs du Noyau (ADR 0140)", () => {

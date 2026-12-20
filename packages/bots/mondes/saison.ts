@@ -19,6 +19,18 @@ export interface World {
   readonly slot: number;
 }
 
+/** Les huit mondes, un par fichier `graine-N.test.ts`, et les médianes de `equilibre.test.ts`. */
+export const MONDES: readonly World[] = [
+  { seed: 1, worldSeed: 11, slot: 3 },
+  { seed: 2, worldSeed: 22, slot: 7 },
+  { seed: 3, worldSeed: 33, slot: 12 },
+  { seed: 4, worldSeed: 44, slot: 20 },
+  { seed: 5, worldSeed: 55, slot: 31 },
+  { seed: 6, worldSeed: 66, slot: 3 },
+  { seed: 7, worldSeed: 77, slot: 10 },
+  { seed: 8, worldSeed: 88, slot: 17 },
+];
+
 /** Le jour où tous les organites sont au rang 20 ; `undefined` si jamais. */
 const allMaxed = (report: HumanReport): number | undefined =>
   report.days.find((day) => day.organellesMaxed === APEX_ORGANELLES.length)?.day;

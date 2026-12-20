@@ -127,15 +127,15 @@ describe("les évolutions de la cellule en arbre", () => {
     const state = player();
     expect(evolutionEffect(state, "fr", "venom")).toBe("Attaque : +2 %");
     const grown = { ...state, evolutions: { ...state.evolutions, venom: 2, repair: 1 } };
-    expect(evolutionEffect(grown, "fr", "venom")).toBe("Attaque : +3 % → +5 %");
+    expect(evolutionEffect(grown, "fr", "venom")).toBe("Attaque : +4 % → +7 %");
     expect(evolutionEffect(grown, "fr", "repair")).toBe("Durée des chantiers : −1 % → −3 %");
   });
 
   it("au plus haut niveau, l'effet ne promet plus de suite", () => {
     const state = player();
     const top = { ...state, evolutions: { ...state.evolutions, venom: 20, shell: 20 } };
-    expect(evolutionEffect(top, "fr", "venom")).toBe("Attaque : +116 %");
-    expect(evolutionEffect(top, "fr", "shell")).toBe("Défense : +174 %");
+    expect(evolutionEffect(top, "fr", "venom")).toBe("Attaque : +143 %");
+    expect(evolutionEffect(top, "fr", "shell")).toBe("Défense : +179 %");
   });
 
   it("celle que le monde 27 endormait avant RJ-03 dit ce qu'elle donnera", () => {

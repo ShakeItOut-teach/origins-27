@@ -9,9 +9,11 @@
  * niveau coûte 300 de sucre, 600 de briques et 2 protéines, et dure 30 minutes ; le vingtième,
  * environ 665 000, 1,33 million et 4 400. Les protéines restent légères : la sortie des eaux en
  * demande 1 200, et seule la chasse en rapporte. Le bonus suit la courbe de `research` : chaque
- * niveau rapporte 12 % de plus que le précédent, et une évolution donne au niveau 15 exactement
- * 15 fois son pourcentage par niveau (propriétaire, 20/12/2026). Les réductions (−3 % par niveau,
- * soit −45 % au niveau 15) s’arrêtent au plancher de −60 %.
+ * niveau rapporte 12 % de plus que le précédent, et une évolution donne au niveau 12 exactement
+ * 12 fois son pourcentage par niveau (propriétaire, 20/12/2026). Les réductions (−3 % par niveau,
+ * soit −36 % au niveau 12) s’arrêtent au plancher de −60 %. La Carapace passe de 6 à 5 : avec la
+ * courbe, la défense des armées pillardes faisait gagner une lignée défensive à tous les coups au
+ * tournoi (ADR 0145).
  */
 export const EVOLUTIONS = {
   venom: {
@@ -45,7 +47,7 @@ export const EVOLUTIONS = {
   shell: {
     branch: "defense",
     stat: "defense",
-    percentPerLevel: 6,
+    percentPerLevel: 5,
     cost: { sugar: 300, bricks: 600, proteins: 2 },
     seconds: 1800,
   },

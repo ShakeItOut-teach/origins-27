@@ -1,7 +1,7 @@
-import { APEX_ORGANELLES, capacity } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import { APEX_ORGANELLES } from "@o27/core";
 import { BALANCE, EVOLUTION_IDS, HEROES, OrderSchema, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
+import { reserveWatch } from "./equilibre";
 import { ALL_TASKS_PER_DAY } from "./hero-chances";
 import { simulateHuman } from "./human";
 import { HUMAN_ABSENT, HUMAN_LATE, HUMAN_TEN_A_DAY, discoveryDay, sessionsOn } from "./profiles";
@@ -13,38 +13,24 @@ const DAY = 86_400_000;
 const HOUR = 3_600_000;
 const MINUTE = 60_000;
 
-/** La réserve est pleine : le sucre ou les briques à 95 % ou plus. */
-function storeFull(state: PlayerState): boolean {
-  return (["sugar", "bricks"] as const).some(
-    (id) => state.resources[id] * 100 >= capacity(state, id) * 95,
-  );
-}
-
 describe("une saison au rythme humain (dix connexions par jour)", () => {
   const refusedBySchema: string[] = [];
   let finalLevels: number[] = [];
   /** Sa place sur la terre ferme ; 0 tant qu'il n'y a pas pris pied. */
   let apexPlace = 0;
-  /** À l'ouverture de chaque connexion à partir du jour 10 : la réserve était-elle pleine ? */
-  const openedFull: boolean[] = [];
   /** Les deux places des héros, et un héros déjà monté, à la fin du dernier jour (ADR 0135). */
   let heroesAtEnd: readonly (string | null)[] = [null, null];
   let amberLevels = false;
   /** Les coffres de héros gagnés sur la saison, d'arrivée compris. */
   let heroChestsEarned = 0;
-  let lastOrderAt = 0;
   const report = simulateHuman({
     ...HUMAN_TEN_A_DAY,
     seed: 7,
     worldSeed: 27,
     slot: 4,
     observe: {
-      order(order, _result, before) {
+      order(order) {
         if (!OrderSchema.safeParse(order).success) refusedBySchema.push(JSON.stringify(order));
-        // Une nouvelle connexion : plus de vingt minutes depuis le dernier ordre tenté.
-        const opening = before.now - lastOrderAt > 20 * 60_000;
-        if (opening && before.now >= SEASON_START + 9 * DAY) openedFull.push(storeFull(before));
-        lastOrderAt = before.now;
       },
       dayEnd(state) {
         finalLevels = EVOLUTION_IDS.map((id) => state.evolutions[id]);
@@ -134,7 +120,21 @@ describe("une saison au rythme humain (dix connexions par jour)", () => {
   });
 
   it("à partir du jour 10, sa réserve n'est presque jamais pleine quand il se connecte (ADR 0080)", () => {
-    // Avant RA-03 : pleine à 177 connexions sur 180 ; après : 1 sur 180.
+    // Avant RA-03 : pleine à 177 connexions sur 180 ; après : 1 sur 180. Mesurée sur une seule
+    // graine, cette part passait d'un côté à l'autre du seuil à la moindre retouche (18, puis 26
+    // sur 180 dans le monde 27 après la courbe des évolutions, 0 à 47 selon le monde). Elle se
+    // mesure ici dans le monde médian des neuf mondes mesurés (graine 3, monde 33 : 5 sur 180), et
+    // la médiane des huit mondes de `packages/bots/mondes` est vérifiée en CI, avec le même
+    // seuil (ADR 0145).
+    const watch = reserveWatch();
+    simulateHuman({
+      ...HUMAN_TEN_A_DAY,
+      seed: 3,
+      worldSeed: 33,
+      slot: 12,
+      observe: { order: watch.order },
+    });
+    const openedFull = watch.opened;
     expect(openedFull.length).toBeGreaterThan(150);
     const full = openedFull.filter(Boolean).length;
     expect(full * 100).toBeLessThanOrEqual(openedFull.length * 10);
