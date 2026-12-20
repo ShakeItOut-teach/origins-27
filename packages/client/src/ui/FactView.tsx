@@ -14,9 +14,15 @@ export function FactGlyph({ icon }: { readonly icon: FactIcon }) {
   return <OrganelleGlyph id="wall" />;
 }
 
-/** Le niveau en pilule, le chiffre en Plex Mono (G-06). */
-export function FactLevel({ level }: { readonly level: number }) {
-  return <span className="fact-level">{String(level)}</span>;
+/** Le niveau en pilule, le chiffre en Plex Mono (G-06) ; `shown` : « 3/20 », écrit par les textes. */
+export function FactLevel({
+  level,
+  shown,
+}: {
+  readonly level: number;
+  readonly shown?: string | undefined;
+}) {
+  return <span className="fact-level">{shown ?? String(level)}</span>;
 }
 
 function Part({ part }: { readonly part: FactPart }) {
@@ -25,7 +31,7 @@ function Part({ part }: { readonly part: FactPart }) {
       {part.icon !== undefined && <FactGlyph icon={part.icon} />}
       {part.name !== undefined && <span className="fact-name">{part.name}</span>}
       {part.text !== undefined && <span className="fact-text">{part.text}</span>}
-      {part.level !== undefined && <FactLevel level={part.level} />}
+      {part.level !== undefined && <FactLevel level={part.level} shown={part.levelShown} />}
     </span>
   );
 }

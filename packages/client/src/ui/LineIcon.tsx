@@ -124,6 +124,31 @@ const PATHS = {
   list: [
     "M5 5a2 2 0 1 1 0 4a2 2 0 1 1 0-4M5 10a2 2 0 1 1 0 4a2 2 0 1 1 0-4M5 15a2 2 0 1 1 0 4a2 2 0 1 1 0-4M9.5 7h10M9.5 12h10M9.5 17h7",
   ],
+  // Les héros, les coffres et les recherches en icônes (G-60) : un rôle chacune (G-04).
+  // Une durée, ou le temps qui reste : le chronomètre (l'heure de `share` est une part).
+  time: [ring(12, 13.5, 7.5), "M12 13.5V10M10 3h4M12 3v3M18 6.5l1.5-1.5"],
+  // Un accélérateur : l'avance rapide.
+  boost: ["M5 6l6 6-6 6M12 6l6 6-6 6"],
+  // Le rang d'un coffre : une pierre taillée.
+  rank: ["M7 4h10l4 5-9 11L3 9z", "M3 9h18M10 4L8.5 9 12 20l3.5-11L14 4"],
+  // Un garanti : la rosette.
+  guaranteed: [ring(12, 9, 5.5), "M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"],
+  // Le bonus propre d'un héros : la couronne.
+  unique: ["M4 17.5L3 7.5l5 4 4-6.5 4 6.5 5-4-1 10z", "M4.5 20.5h15"],
+  // Les effets des recherches et des héros : récolter au toucher, les réserves, l'entretien, le
+  // butin porté, les chantiers, leur coût, les trajets dans l'océan.
+  tap: [
+    "M10 12V5a1.5 1.5 0 0 1 3 0v6M13 10.5a1.5 1.5 0 0 1 3 0v1.5M16 11.5a1.5 1.5 0 0 1 3 0V15c0 3.3-2.2 5.5-5.5 5.5h-1c-2 0-3.3-.9-4.4-2.4L5.3 15a1.5 1.5 0 0 1 2.4-1.8L10 15.5",
+  ],
+  storage: [
+    "M8 3.5h8M9 3.5v3C6.5 7.5 5 9.5 5 12.5V18a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18v-5.5c0-3-1.5-5-4-6v-3",
+    "M5 13h14",
+  ],
+  upkeep: ["M7 3v6a2 2 0 0 0 4 0V3M9 3v18", "M17 21V3c-2 0-3 2.5-3 5.5S15 13 17 13"],
+  carry: [ring(12, 6.5, 2.5), "M7 10h10l2 10H5z"],
+  build: ["M14 4.5l5.5 5.5-2.5 2.5-5.5-5.5z", "M13.2 10.8L4.5 19.5"],
+  price: ["M3.5 12.5l9-9h8v8l-9 9z", ring(16, 8, 1.3)],
+  travel: [ring(12, 12, 9), "M15.5 8.5l-2 5-5 2 2-5z"],
 } as const satisfies Readonly<Record<string, readonly string[]>>;
 
 export type LineIconName = keyof typeof PATHS;

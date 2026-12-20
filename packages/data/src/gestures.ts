@@ -66,6 +66,9 @@ import { UPDATE_GESTURES } from "./updates";
  * `heroChain`, les capsules suivantes ouvertes à la suite ; `heroChances`, « Ce qu'un coffre peut
  * donner » déplié ; `heroDevourPreview`, l'aperçu avant et après de dévorer montré. Ouvrir, placer,
  * monter et dévorer sont comptés par le serveur, ordre par ordre (`noter_ordre`, `noter_heros`).
+ * La légende du « ? » ouverte (G-60) : `legendHeroes` (la page des héros), `legendCollection`,
+ * `legendHeroSheet` (la fiche d’un héros), `legendCapsule` (un coffre ouvert), `legendResearch`
+ * (une recherche).
  * La lame de la Cellule (ADR 0134) : `slideArrange`, le mode Arranger ouvert ; `slideMove`, un
  * organite déplacé (glissé, posé sur une place libre ou aux flèches) ; `slideWash`, le lavis d'un
  * organite changé ; `slideStain`, le fond de la lame changé ; `cellTable`, la vue Tableau ouverte ;
@@ -162,6 +165,11 @@ export const GESTURES = [
   "heroChain",
   "heroChances",
   "heroDevourPreview",
+  "legendHeroes",
+  "legendCollection",
+  "legendHeroSheet",
+  "legendCapsule",
+  "legendResearch",
   "slideArrange",
   "slideMove",
   "slideWash",

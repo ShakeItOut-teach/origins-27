@@ -39,7 +39,29 @@ export type FactLine =
   | "clash"
   | "homeward"
   | "after"
-  | "table";
+  | "table"
+  // Les héros, les coffres et les recherches (G-60, lot de l'interface) : mêmes dessins partout.
+  | "chest"
+  | "amber"
+  | "star"
+  | "heroCells"
+  | "levelUp"
+  | "devour"
+  | "done"
+  | "next"
+  | "list"
+  | "time"
+  | "boost"
+  | "rank"
+  | "guaranteed"
+  | "unique"
+  | "tap"
+  | "storage"
+  | "upkeep"
+  | "carry"
+  | "build"
+  | "price"
+  | "travel";
 
 /** Une icône d'un fait : au trait, ou la gravure d'une cellule fille, ou celle de la Paroi. */
 export type FactIcon =
@@ -55,6 +77,8 @@ export interface FactPart {
   /** Un nom propre (un rival, un héros), dans la police du texte. */
   readonly name?: string;
   readonly level?: number;
+  /** Le niveau et le plus haut, écrits dans la même pilule (« 3/20 », `levelOf`). */
+  readonly levelShown?: string;
 }
 
 /** Ce que voit le joueur (`parts`) et ce qu'entend un lecteur d'écran (`label`, la phrase). */
@@ -98,7 +122,31 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   homeward: "story.step.return",
   after: "story.step.after",
   table: "story.detail",
+  chest: "legend.chest",
+  amber: "legend.amber",
+  star: "legend.star",
+  heroCells: "legend.heroCells",
+  levelUp: "legend.levelUp",
+  devour: "legend.devour",
+  done: "legend.done",
+  next: "legend.next",
+  list: "legend.list",
+  time: "legend.time",
+  boost: "legend.boost",
+  rank: "legend.rank",
+  guaranteed: "legend.guaranteed",
+  unique: "legend.unique",
+  tap: "stat.tapYield",
+  storage: "stat.storage",
+  upkeep: "stat.upkeep",
+  carry: "stat.carry",
+  build: "legend.build",
+  price: "legend.price",
+  travel: "legend.travel",
 };
+
+/** Les mots d'un écran pour une icône, quand le sens reste mais que la phrase change (G-04). */
+export type LegendWords = Partial<Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>>>;
 
 const RESOURCES: readonly string[] = ["sugar", "bricks", "proteins"];
 
@@ -118,27 +166,34 @@ function iconId(icon: FactIcon): string {
   return icon.kind === "troop" ? `troop-${icon.id}` : "wall";
 }
 
-function iconText(lang: Lang, icon: FactIcon, t: (key: TextKey) => string): string {
+function iconText(
+  lang: Lang,
+  icon: FactIcon,
+  t: (key: TextKey) => string,
+  words: LegendWords,
+): string {
   if (icon.kind === "wall") return t("battle.line.wall");
   if (icon.kind === "troop") return t(`troop.${icon.id}.name`);
   if (isResource(icon.name)) return t(`resource.${icon.name}`);
-  return translate(lang, LEGEND[icon.name]);
+  return translate(lang, words[icon.name] ?? LEGEND[icon.name]);
 }
 
 /**
  * La légende d'un écran : chaque icône qu'il montre, une fois, dans l'ordre où elle paraît, puis
- * la pilule du niveau s'il y en a une. `t` traduit avec les mots de la terre ferme s'il le faut.
+ * la pilule du niveau s'il y en a une. `t` traduit avec les mots de la terre ferme s'il le faut ;
+ * `words` donne les mots d'un écran pour une icône (le sens, lui, ne change pas, G-04).
  */
 export function legendOf(
   lang: Lang,
   icons: readonly (FactIcon | "level")[],
   t: (key: TextKey) => string = (key) => translate(lang, key),
+  words: LegendWords = {},
 ): LegendEntry[] {
   const entries = new Map<string, LegendEntry>();
   for (const icon of icons) {
     if (icon === "level") continue;
     const id = iconId(icon);
-    if (!entries.has(id)) entries.set(id, { id, icon, text: iconText(lang, icon, t) });
+    if (!entries.has(id)) entries.set(id, { id, icon, text: iconText(lang, icon, t, words) });
   }
   const found = [...entries.values()];
   return icons.includes("level")
@@ -164,6 +219,11 @@ export function signed(
 ): string {
   if (value === 0) return text;
   return fillText(translate(lang, value > 0 ? "amount.plus" : "amount.minus"), { n: text });
+}
+
+/** Un niveau sur le plus haut, en pilule : « 3/20 », le signe pris aux textes (F-07). */
+export function levelOf(lang: Lang, level: number, max: number): FactPart {
+  return { level, levelShown: fillText(translate(lang, "tree.level"), { n: level, m: max }) };
 }
 
 /** « 12 % » : un pour cent, l'espace insécable venue des textes. */

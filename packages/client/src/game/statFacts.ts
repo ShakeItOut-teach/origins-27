@@ -1,0 +1,61 @@
+/**
+ * Un effet en icônes (G-60, « en règle générale ») : ce que donne une recherche ou un héros se dit
+ * par l'icône de ce qu'il touche et son chiffre, la phrase gardée pour les lecteurs d'écran. Une
+ * durée est l'icône de ce qui dure, suivie du chronomètre ; un coût, celle du coût.
+ */
+import type { PlayerState } from "@o27/core";
+import { BALANCE } from "@o27/data";
+import type { EvolutionId, StatId } from "@o27/data";
+import { line } from "./facts";
+import type { Fact, FactLine, FactPart } from "./facts";
+import { evolutionEffect, evolutionSteps, shownSteps, signedPercent } from "./researchTree";
+import type { Lang } from "./text";
+
+/** Les icônes de chaque effet : deux effets n'ont jamais les mêmes (G-04). */
+export const STAT_ICONS: Readonly<Record<StatId, readonly FactLine[]>> = {
+  tapYield: ["tap"],
+  storage: ["storage"],
+  sugarProduction: ["sugar"],
+  bricksProduction: ["bricks"],
+  buildTime: ["build", "time"],
+  buildCost: ["build", "price"],
+  defense: ["defense"],
+  upkeep: ["upkeep"],
+  travelTime: ["travel", "time"],
+  huntProteins: ["proteins"],
+  carry: ["carry"],
+  trainTime: ["cells", "time"],
+  attack: ["attack"],
+  gather: ["harvest"],
+  losses: ["fallen"],
+  heroAttack: ["heroes", "attack"],
+  heroDefense: ["heroes", "defense"],
+  heroSpeed: ["heroes", "travel"],
+};
+
+/** Les icônes d'un effet, sans chiffre. */
+export function statParts(stat: StatId): FactPart[] {
+  return STAT_ICONS[stat].map((name) => ({ icon: line(name) }));
+}
+
+/**
+ * Un effet : ses icônes, puis son chiffre ; s'il change au niveau suivant, le chiffre d'après
+ * suit la flèche. `label` : la phrase entière, pour les lecteurs d'écran.
+ */
+export function statFact(label: string, stat: StatId, value: string, next?: string): Fact {
+  const parts: FactPart[] = [...statParts(stat), { text: value }];
+  return {
+    label,
+    parts: next === undefined ? parts : [...parts, { icon: line("next"), text: next }],
+  };
+}
+
+/** L'effet d'une évolution en icônes : ce qu'elle donne, puis ce que donnera le niveau suivant. */
+export function evolutionEffectFact(state: PlayerState, lang: Lang, id: EvolutionId): Fact {
+  const steps = evolutionSteps(state, id);
+  const { now, next } = shownSteps(steps.now, steps.next);
+  const stat = BALANCE.evolutions[id].stat;
+  const label = evolutionEffect(state, lang, id);
+  if (next === null) return statFact(label, stat, signedPercent(lang, now));
+  return statFact(label, stat, signedPercent(lang, now), signedPercent(lang, next));
+}
