@@ -1,5 +1,6 @@
 import { DAY_MS, createPlayer, partyOf } from "@o27/core";
 import type { Battle, PlayerState, Report } from "@o27/core";
+import { TROOP_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { reportTitle } from "./reportText";
 import type { BattleReport } from "./reportText";
@@ -7,6 +8,7 @@ import { foeOf } from "./journal";
 import { spyLines } from "./spyText";
 import { storyOf } from "./story";
 import { storyLines } from "./storyText";
+import { translate } from "./text";
 import type { Lang } from "./text";
 
 /**
@@ -170,6 +172,22 @@ describe("le rapport d'espionnage (ADR 0146)", () => {
     expect(told).toContain(`À prendre${NBSP}: ATP 40, Lipides 30 et Protéines 5.`);
     expect(told.some((line) => line.startsWith(`Cellules filles${NBSP}: `))).toBe(true);
     expect(told.at(-1)).toMatch(/^Sous protection, pour .+\.$/);
+  });
+
+  it("un espionnage complet nomme toutes les sortes vues, pas seulement les trois premières", () => {
+    const kinds = TROOP_IDS.slice(0, 5);
+    expect(kinds).toHaveLength(5);
+    const troops = partyOf(Object.fromEntries(kinds.map((id, index) => [id, index + 1])));
+    const told = spyLines("fr", { ...seen, spy: { level: 9, troops } });
+    const line = told.find((entry) => entry.startsWith(`Cellules filles${NBSP}: `)) ?? "";
+    for (const [index, id] of kinds.entries()) {
+      expect(line).toContain(`${translate("fr", `troop.${id}.name`)}${NBSP}: ${String(index + 1)}`);
+    }
+    // De la plus nombreuse à la moins nombreuse, avec un seul « et » à la fin.
+    expect(line.match(/ et /g)).toHaveLength(1);
+    expect(line.indexOf(translate("fr", `troop.${kinds[4] ?? "hunter"}.name`))).toBeLessThan(
+      line.indexOf(translate("fr", `troop.${kinds[0] ?? "hunter"}.name`)),
+    );
   });
 
   it("ne dit que ce qu'il garde : un organisme simulé, sa garde seule", () => {

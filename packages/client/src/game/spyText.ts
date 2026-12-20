@@ -4,10 +4,9 @@
  * vient du rapport : ce qu'il ne garde pas n'est pas dit.
  */
 import { TROOP_IDS } from "@o27/data";
-import type { BattleTroop, Report } from "@o27/core";
+import type { Report } from "@o27/core";
 import type { TextKey } from "@o27/data";
 import { fillText } from "./researchTree";
-import { troopList } from "./storyText";
 import { formatAmount, formatAway, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -23,11 +22,17 @@ function listOf(lang: Lang, parts: readonly string[]): string {
   return fillText(t("story.and"), { a: head, b: parts.at(-1) ?? "" });
 }
 
-/** Les cellules filles vues, de la plus nombreuse à la moins nombreuse. */
-function seenTroops(troops: NonNullable<Seen["troops"]>): BattleTroop[] {
-  return TROOP_IDS.filter((id) => troops[id] > 0)
-    .map((id) => ({ troop: id, count: troops[id], each: 0, strong: false, lost: 0 }))
-    .sort((a, b) => b.count - a.count);
+/**
+ * Toutes les cellules filles vues, de la plus nombreuse à la moins nombreuse : un espionnage
+ * complet n'en cache aucune sorte (le récit d'un combat, lui, s'en tient aux trois premières).
+ */
+function seenTroops(lang: Lang, troops: NonNullable<Seen["troops"]>): string {
+  const t = (key: TextKey): string => translate(lang, key);
+  const seen = TROOP_IDS.filter((id) => troops[id] > 0).sort((a, b) => troops[b] - troops[a]);
+  const parts = seen.map((id) =>
+    fillText(t("story.troops"), { n: formatCount(troops[id], lang), troop: t(`troop.${id}.name`) }),
+  );
+  return listOf(lang, parts);
 }
 
 function lootLine(lang: Lang, loot: NonNullable<Seen["loot"]>): string {
@@ -57,7 +62,7 @@ export function spyLines(lang: Lang, report: Report): string[] {
   }
   if (seen.loot !== undefined) lines.push(lootLine(lang, seen.loot));
   if (seen.troops !== undefined) {
-    lines.push(fillText(t("story.spy.troops"), { list: troopList(lang, seenTroops(seen.troops)) }));
+    lines.push(fillText(t("story.spy.troops"), { list: seenTroops(lang, seen.troops) }));
   } else if (seen.cells !== undefined) {
     lines.push(fillText(t("story.spy.cells"), { a: n(seen.cells.low), b: n(seen.cells.high) }));
   }
