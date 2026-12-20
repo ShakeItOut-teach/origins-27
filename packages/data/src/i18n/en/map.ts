@@ -24,7 +24,6 @@ export const enMap = {
   "label.backToCell": "Your cell: go back to it",
   "label.worldHint": "Zoom in to tap an organism or a deposit.",
   "label.day": "Day {n}",
-  "label.zoneDay": "{zone} · day {n}",
   "label.depth": "{n} m",
   "label.left": "Left",
   "label.shared": "Shared deposit: every organism feeds on it. It runs out.",

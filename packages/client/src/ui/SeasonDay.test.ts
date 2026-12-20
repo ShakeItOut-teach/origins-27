@@ -14,13 +14,22 @@ function line(tier: number, lang: "fr" | "en"): string {
 }
 
 describe("la première ligne de l'en-tête (ADR 0138)", () => {
-  it("« zone · jour N » vient d'une seule clé de texte, en français et en anglais (règle F-07)", () => {
-    expect(line(6, "fr")).toBe("Abysses · jour 3");
-    expect(line(6, "en")).toBe("Abyss · day 3");
+  it("le nom de la zone, puis le jour en icône et en chiffre (G-60) ; « Jour 3 » à voix haute", () => {
+    expect(line(6, "fr")).toBe("Abysses3");
+    expect(line(6, "en")).toBe("Abyss3");
+    const html = renderToStaticMarkup(
+      createElement(SeasonDay, {
+        state: { ...createPlayer(1, 0, 2 * DAY + 1000), tier: 6 },
+        lang: "fr",
+      }),
+    );
+    expect(html).toContain('aria-label="Jour 3"');
+    expect(html).toContain('data-icon="day"');
   });
 
-  it("avant l'océan, le jour seul", () => {
-    expect(line(1, "fr")).toBe("Jour 3");
+  it("avant l'océan, le jour seul, sans zone", () => {
+    expect(line(1, "fr")).toBe("3");
+    expect(line(1, "en")).toBe("3");
   });
 });
 
